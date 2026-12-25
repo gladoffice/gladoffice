@@ -486,6 +486,7 @@ function tableNode(
               styleBorders: cell.styleBorders ?? null,
               collapsedBw: collapsedCellBw(row, cellIndex),
               rawTcPr: cell.rawTcPr ?? null,
+              cellPlace: docxIndex === null ? null : `${docxIndex}.${rowIndex}.${cellIndex}`,
               cellRevision: cell.cellRevision ?? null,
               prChange: trackedProps(cell.tcPrChange),
             },

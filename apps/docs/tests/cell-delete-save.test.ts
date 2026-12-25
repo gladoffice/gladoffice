@@ -4,93 +4,26 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { Editor } from '@tiptap/core'
-import { addRowAfter } from '@tiptap/pm/tables'
-import { parseDocx, saveDocx, type TableModel } from '@gladoffice/docx-engine'
-import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { type TableModel } from '@gladoffice/docx-engine'
 import JSZip from 'jszip'
 import { expect, it } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
+import {
+  box,
+  CHART,
+  control,
+  edit,
+  floating,
+  inLine,
+  inner,
+  NEIGHBOUR,
+  open,
+  p,
+  PICTURE,
+  run,
+  table,
+} from './helpers/cell-file'
 
-const run = (text: string) => `<w:r><w:t>${text}</w:t></w:r>`
-const p = (content = '') => `<w:p>${content}</w:p>`
-const table = (...cells: string[]) =>
-  '<w:tbl><w:tblPr/><w:tblGrid>' +
-  cells.map(() => '<w:gridCol w:w="900"/>').join('') +
-  `</w:tblGrid><w:tr>${cells.map((cell) => `<w:tc>${cell}</w:tc>`).join('')}</w:tr></w:tbl>`
-const control = (content: string) =>
-  `<w:sdt><w:sdtPr><w:id w:val="5"/></w:sdtPr><w:sdtContent>${content}</w:sdtContent></w:sdt>`
-const floating = (uri: string, graphic: string) =>
-  '<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="5" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">' +
-  '<wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="column"><wp:posOffset>0</wp:posOffset></wp:positionH>' +
-  '<wp:positionV relativeFrom="paragraph"><wp:posOffset>0</wp:posOffset></wp:positionV><wp:extent cx="300000" cy="300000"/>' +
-  `<wp:wrapSquare wrapText="bothSides"/><wp:docPr id="9" name="B"/><wp:cNvGraphicFramePr/><a:graphic><a:graphicData uri="${uri}">${graphic}</a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>`
-const SHAPE =
-  '<a:xfrm><a:off x="0" y="0"/><a:ext cx="300000" cy="300000"/></a:xfrm><a:prstGeom prst="rect"/>'
-const PICTURE = floating(
-  'http://schemas.openxmlformats.org/drawingml/2006/picture',
-  '<pic:pic><pic:nvPicPr><pic:cNvPr id="7" name="P"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId10"/>' +
-    `<a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr>${SHAPE}</pic:spPr></pic:pic>`,
-)
-const WPS = 'http://schemas.microsoft.com/office/word/2010/wordprocessingShape'
-const box = (text: string) =>
-  floating(
-    WPS,
-    `<wps:wsp xmlns:wps="${WPS}"><wps:cNvSpPr txBox="1"/><wps:spPr>${SHAPE}</wps:spPr><wps:txbx><w:txbxContent>${p(run(text))}</w:txbxContent></wps:txbx><wps:bodyPr/></wps:wsp>`,
-  )
-const CHART = (place: (uri: string, graphic: string) => string) =>
-  place(
-    'http://schemas.openxmlformats.org/drawingml/2006/chart',
-    '<c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" r:id="rId30"/>',
-  )
-const inLine = (uri: string, graphic: string) =>
-  `<w:r><w:drawing><wp:inline><wp:extent cx="300000" cy="300000"/><wp:docPr id="8" name="C"/><a:graphic><a:graphicData uri="${uri}">${graphic}</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`
-const NEIGHBOUR = p(run('Other') + box('Beside'))
-
-async function open(cell: string) {
-  const bodyXml = table(cell, NEIGHBOUR) + p(run('End'))
-  const file = await edit(await buildDocx({ bodyXml, withImage: true }))
-  const save = async () => {
-    const saved = await file.save()
-    // the cell beside it keeps its bytes
-    expect(saved.xml).toContain(`<w:tc>${NEIGHBOUR}</w:tc>`)
-    return saved
-  }
-  return { ...file, save }
-}
-
-async function edit(bytes: Uint8Array) {
-  const parsed = await parseDocx(bytes)
-  const editor = new Editor({
-    element: document.createElement('div'),
-    extensions: editorExtensions,
-    content: blocksToPmDoc(parsed.blocks) as never,
-  })
-  /** the positions of the nodes of a type, in the document's order */
-  const at = (type: string) => {
-    const found: number[] = []
-    editor.state.doc.descendants((node, pos) => void (node.type.name === type && found.push(pos)))
-    return found
-  }
-  const drop = (pos: number) => editor.view.dispatch(editor.state.tr.delete(pos, pos + 1))
-  const addRow = () => {
-    editor.commands.setTextSelection(at('docParagraph')[0]! + 1)
-    addRowAfter(editor.state, editor.view.dispatch)
-  }
-  const save = async () => {
-    const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
-    const zip = await JSZip.loadAsync(await saveDocx(parsed, plan.saveBlocks))
-    const xml = await zip.file('word/document.xml')!.async('string')
-    return {
-      xml,
-      cell: xml.slice(xml.indexOf('<w:body>'), xml.indexOf(`<w:tc>${NEIGHBOUR}`)),
-      files: Object.keys(zip.files),
-    }
-  }
-  return { editor, at, drop, addRow, save }
-}
-const inner = (text: string) => table(p(run(text)))
 
 for (const [name, cell, left] of [
   ['the only block', inner('Inner') + p(), p()],
@@ -198,11 +131,12 @@ it('a deleted text box takes nothing with it that the editor does not show', asy
   }
 })
 
-it('beside a nested table that stays a deleted text box stays too, and no row is rebuilt', async () => {
+it('a text box deleted beside a nested table is gone, and the table stays', async () => {
   const cell = p(run('Words') + box('Boxed')) + inner('Inner') + p()
   const { at, drop, save } = await open(cell)
   drop(at('docCellBoxes')[0]!)
-  expect((await save()).cell).toContain(`<w:tc>${cell}</w:tc>`)
+  const left = cell.replace(box('Boxed'), '<w:r></w:r>')
+  expect((await save()).cell).toContain(`<w:tc>${left}</w:tc>`)
 })
 
 it('of two floating pictures in one paragraph, shown as boxes, both go', async () => {
@@ -211,18 +145,18 @@ it('of two floating pictures in one paragraph, shown as boxes, both go', async (
   expect((await save()).cell).not.toContain('<w:drawing')
 })
 
-it('two deleted text boxes in one choice take nothing after them along', async () => {
+it('two deleted text boxes in one choice take it along, and nothing after it', async () => {
   const MC = 'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"'
   const both = [box('One'), box('Two')].map((xml) => xml.slice(5, -6)).join('')
   const { at, drop, save } = await open(
     p(
-      `<w:r><mc:AlternateContent ${MC}><mc:Choice Requires="wps">${both}</mc:Choice></mc:AlternateContent></w:r>`,
+      `<w:r><mc:AlternateContent ${MC}><mc:Choice Requires="wps">${both}</mc:Choice><mc:Fallback>${both}</mc:Fallback></mc:AlternateContent></w:r>`,
     ) + p(run('After')),
   )
   drop(at('docCellBoxes')[0]!)
   const { cell } = await save()
   expect(cell).not.toContain('<w:drawing')
-  expect(cell).toContain(`</mc:AlternateContent></w:r></w:p>${p(run('After'))}</w:tc>`)
+  expect(cell).toContain(`<w:tc>${p('<w:r></w:r>')}${p(run('After'))}</w:tc>`)
 })
 
 it('a deleted horizontal rule is gone from its cell', async () => {
@@ -234,11 +168,50 @@ it('a deleted horizontal rule is gone from its cell', async () => {
   expect((await save()).cell).not.toContain('<w:pict')
 })
 
-it('nothing is cut where the tables of the file are not those shown', async () => {
+it('a nested table deleted beside one without rows, which is not shown, is gone', async () => {
   const cell = '<w:tbl><w:tblPr/></w:tbl>' + p() + inner('Inner') + p()
   const { at, drop, save } = await open(cell)
   drop(at('docNestedTable')[0]!)
-  expect((await save()).cell).toContain(cell)
+  const left = cell.replace(inner('Inner'), '')
+  expect((await save()).cell).toContain(`<w:tc>${left}</w:tc>`)
+})
+
+it('a bookmark that starts or ends in a deleted nested table keeps both its ends', async () => {
+  const [start, end] = ['<w:bookmarkStart w:id="4" w:name="b"/>', '<w:bookmarkEnd w:id="4"/>']
+  const own = '<w:bookmarkStart w:id="5" w:name="own"/><w:bookmarkEnd w:id="5"/>'
+  for (const [before, within, after] of [
+    [start, end, ''],
+    ['', start, end],
+  ] as const) {
+    const cell = p(before + run('Before')) + table(p(within + own + run('In'))) + p(run('After') + after)
+    const { at, drop, save } = await open(cell)
+    drop(at('docNestedTable')[0]!)
+    expect((await save()).cell).toContain(
+      `<w:tc>${p(before + run('Before'))}${within}${p(run('After') + after)}</w:tc>`,
+    )
+  }
+})
+
+it('a table with cells merged the old way takes what is typed after and inside them', async () => {
+  const cell = (hMerge: string, content: string) =>
+    `<w:tc><w:tcPr><w:hMerge${hMerge}/></w:tcPr>${content}</w:tc>`
+  const merged = (content: string, text: string) =>
+    `<w:tbl><w:tblPr/><w:tblGrid>${'<w:gridCol w:w="900"/>'.repeat(3)}</w:tblGrid><w:tr>` +
+    `${cell(' w:val="restart"', content)}${cell('', p())}<w:tc>${p(run(text))}</w:tc></w:tr></w:tbl>`
+  const bodyXml = merged(merged(p(run('One')), 'Two') + p(), 'Three') + p()
+  const { editor, at, save } = await edit(await buildDocx({ bodyXml }))
+  const [place] = at('docNestedTable')
+  const { model } = editor.state.doc.nodeAt(place!)!.attrs as { model: TableModel }
+  const typed = (text: string) => [`${text} typed`]
+  const rows = model.rows.map((row) =>
+    row.map((one) => ({ ...one, paras: typed(one.paras[0]!), richParas: undefined })),
+  )
+  editor.view.dispatch(editor.state.tr.setNodeAttribute(place!, 'model', { ...model, rows }))
+  const last = at('docParagraph')[1]!
+  editor.view.dispatch(editor.state.tr.insertText(' typed', last + 1 + 'Three'.length))
+  const { xml } = await save()
+  for (const text of ['One', 'Two', 'Three']) expect(xml).toMatch(new RegExp(`>${text} typed<`))
+  expect(xml.replace(/ typed| xml:space="preserve"/g, '')).toContain(bodyXml)
 })
 
 it('a row added to a table leaves a row with a picture, a text box and a chart as written', async () => {

@@ -183,6 +183,10 @@ declare module '../types' {
     /** the text boxes an edited cell still holds of the opened one, by the paragraph that anchors
      *  them; -1 for one from elsewhere */
     heldBoxes?: number[]
+    /** the paragraphs a cell of a nested table had before it was typed in, for their pictures */
+    typedOver?: TableParagraph[]
+    /** what the cell is written with after its properties; without it that is generated */
+    contentXml?: string
     /** the pictures deleted from a cell of a nested table: the places of their runs among all of
      *  the opened cell */
     gonePictures?: number[]

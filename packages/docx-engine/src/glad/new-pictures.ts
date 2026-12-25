@@ -3,13 +3,12 @@
 // a placeholder token, whose bytes the save lands as a media part (SaveOptions.newPictures).
 import {
   applyImageWrap,
-  generateTableModelXml,
   inlinePictureDrawingXml,
   NEW_PICTURE_SVG_SUFFIX,
   NEW_PICTURE_TOKEN_PREFIX,
 } from '../generate'
 import { retargetImageBlip, type SaveBlock, type SaveOptions } from '../patch'
-import type { HeaderFooter, NewImage, Run, SdtShell, TableModel } from '../types'
+import type { HeaderFooter, NewImage, Run } from '../types'
 import { onPicture } from './picture-runs'
 
 type SaveBlockXml = Extract<SaveBlock, { kind: 'xml' }>
@@ -17,24 +16,20 @@ type SaveBlockXml = Extract<SaveBlock, { kind: 'xml' }>
 type Bytes = Pick<NewImage, 'base64' | 'mime' | 'svgBase64' | 'sourcePart'>
 type Pictures = Record<string, Bytes>
 
-/** a save block as an editor hands it over: upstream's, and tables with new pictures in them */
+const STAND_IN = '<glad:picture '
+/** what stands for the drawing of the `n`th new picture of a table, until `retarget` draws it */
+export const newPictureStandIn = (n: number) => `${STAND_IN}n="${n}"/>`
+
+/** a save block as an editor hands it over: upstream's, and blocks with new pictures in them */
 export type EditorSaveBlock =
   | SaveBlock
   | (Omit<SaveBlockXml, 'replaceImage'> & {
       /** `rId`: the picture replaced (the block's imageRId), else the paragraph's first */
       replaceImage?: SaveBlockXml['replaceImage'] & { rId?: string }
-      /** run pictures given new bytes (a table cell's, written by the cell patch): each
-       * drawing, found by its exact XML, points at its new media part */
+      /** run pictures of a table that are new or were given new bytes: each drawing, found by its
+       * exact XML, points at its new media part; for a stand-in one is made */
       retarget?: { xml: string; image: NewImage }[]
     })
-  | {
-      kind: 'table'
-      table: TableModel
-      originalXml?: string
-      docxIndex?: number
-      sdtShell?: SdtShell
-      revision?: SaveBlock['revision']
-    }
 
 /** above the numbers the engine and the editors give tokens of their own */
 const FIRST_TOKEN = 3_000_000
@@ -72,20 +67,7 @@ function tokens(pictures: Pictures) {
       const xml = run.image.xml ? retarget(run.image.xml, image) : drawing(image)
       return { ...run, image: { ...run.image, xml, newImage: undefined } }
     })
-  const inTable = (table: TableModel): TableModel => ({
-    ...table,
-    rows: table.rows.map((row) =>
-      row.map((cell) => ({
-        ...cell,
-        richParas: cell.richParas?.map((paragraph) => ({
-          ...paragraph,
-          runs: inRuns(paragraph.runs),
-        })),
-        nestedTables: cell.nestedTables?.map(inTable),
-      })),
-    ),
-  })
-  return { retarget, inRuns, inTable }
+  return { retarget, drawing, inRuns }
 }
 
 function inHeaderFooter(hf: HeaderFooter): HeaderFooter {
@@ -110,22 +92,12 @@ export function placeNewPictures(
   options: SaveOptions,
 ): { finalBlocks: SaveBlock[]; options: SaveOptions } {
   const newPictures: Pictures = { ...options.newPictures }
-  const { retarget, inRuns, inTable } = tokens(newPictures)
+  const { retarget, drawing, inRuns } = tokens(newPictures)
   const finalBlocks = blocks.map((fb): SaveBlock => {
     if (fb.kind === 'generated')
       return fb.block.runs.some((r) => r.image?.newImage)
         ? { ...fb, block: { ...fb.block, runs: inRuns(fb.block.runs) } }
         : fb
-    if (fb.kind === 'table') {
-      const { docxIndex, revision, sdtShell: shell } = fb
-      const xml = generateTableModelXml(inTable(fb.table), fb.originalXml)
-      return {
-        kind: 'xml',
-        xml: shell ? shell.openXml + xml + shell.closeXml : xml,
-        docxIndex,
-        ...(revision ? { revision } : {}),
-      }
-    }
     if (fb.kind !== 'xml') return fb
     const {
       replaceImage,
@@ -135,7 +107,9 @@ export function placeNewPictures(
     let { xml } = block
     if (replaceImage) xml = onPicture(xml, replaceImage.rId, (run) => retarget(run, replaceImage))
     for (const { xml: old, image } of drawings ?? [])
-      xml = xml.replace(old, () => retarget(old, image))
+      xml = xml.replace(old, () =>
+        old.startsWith(STAND_IN) ? drawing(image) : retarget(old, image),
+      )
     return { ...block, xml }
   })
   const out: SaveOptions = { ...options }
