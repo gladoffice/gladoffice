@@ -124,6 +124,11 @@ describe('one small edit of a shape changes only that in the file', () => {
     const slide = await saved(TEXT_IN_SHAPE, (el) => type(el, '2027', '2028 & on'))
     expect(slide).toContain(TEXT_IN_SHAPE.replace('for 2027', 'for 2028 &amp; on'))
     expect(slide).toContain(TIMING)
+    // a run without properties of its own gets none
+    const bare = TEXT_IN_SHAPE.replace(/<a:rPr [^>]*>/g, '')
+    expect(await saved(bare, (el) => type(el, '2027', '2028'))).toContain(
+      bare.replace('2027', '2028'),
+    )
   })
 
   it('a word typed into a text with a line break and a field leaves both', async () => {
@@ -251,6 +256,10 @@ describe('one small edit of a shape changes only that in the file', () => {
   it("a new outline width keeps the outline's theme colour", async () => {
     const slide = await saved(shape(), (el) => Object.assign(el, { strokeWidth: 4 }))
     expect(slide).toContain(shape().replace('w="19050"', 'w="25400"'))
+    const styled = shape().replace(/<a:ln .*?<\/a:ln>/, '')
+    expect(await saved(styled, (el) => Object.assign(el, { strokeWidth: 4 }))).toContain(
+      styled.replace('</p:spPr>', '<a:ln w="25400"/></p:spPr>'),
+    )
   })
 
   it("a new opacity changes only the colour's alpha", async () => {

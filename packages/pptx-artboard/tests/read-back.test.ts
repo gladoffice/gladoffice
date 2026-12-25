@@ -33,5 +33,12 @@ it('a shape that misses the edit, or lost something else, does not read back', a
   expect(read(shape(blue + line.replace(' cap="rnd"', '') + glow))).toBe(false)
   expect(read(shape(blue + line))).toBe(false)
   expect(read(shape(blue + line + glow) + shape(red))).toBe(false)
+  // the corners of an outline that had no colour show up with the colour, and are no loss
+  const bare = '<a:ln w="9525"><a:noFill/><a:miter lim="800000"/></a:ln>'
+  const drawn = (rest = '') => `<a:ln w="25400">${blue}${rest}</a:ln>`
+  const outlined = (kept: string) =>
+    readsBack({ opened, index: 0 }, shape(kept), shape(bare), shape(''), shape(drawn()))
+  expect(outlined(drawn('<a:miter lim="800000"/>'))).toBe(true)
+  expect(outlined('<a:ln w="9525"><a:noFill/></a:ln>')).toBe(false)
   expect(opened.archive.readText(path)).toBe(before)
 })

@@ -1083,8 +1083,9 @@ is text, and typing into it keeps the equation`.
 
 - **Read back.** Before a kept shape goes into the file, the engine reads four shapes: this one, the
   one opened, and the export's two (`read-back.ts`). A property the user changed must read as in the
-  new export, and any other as it was opened; the text must read as the text asked for, with the run
-  properties it was opened with on every letter that did not change. Else the shape is written again
+  new export, and any other as it was opened; what the file says of an outline or fill that was
+  "none", such as its corners, may show up with the new one. The text must read as the text asked
+  for, with the run properties it was opened with on every letter that did not change. Else the shape is written again
   as a whole, never half (`a shape that misses the edit, or lost something else, does not read back`).
 - **Table.** Cells, column widths and row heights take their changes one by one (`a word typed into
 a table cell changes only that cell`, `a wider column and a filled cell leave the other cells`).

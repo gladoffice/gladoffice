@@ -213,6 +213,7 @@ function runOf(piece: Piece, parent: El, link: LinkXml): El | null {
     const markup = now.href && link(now.href)
     if (markup) put(own, markup)
   }
+  if (run && !props && serialize(own) === '<a:rPr/>') removeEl(own)
   const t = child(made, 'a:t')!
   if (textOf(t) !== text) {
     t.kids = [escapeText(text)]
@@ -232,7 +233,7 @@ export function carryText(body: El, el: TextElement, was: TextElement, link: Lin
   const says = (l: Held, i: number) =>
     before[i]!.c === l.c || (l.c === '\v' && before[i]!.c === '\n')
   if (held?.length !== before.length || !held.every(says)) return false
-  const propsIn = (l: Held) => serialize(child(l.el, 'a:rPr') ?? l.el)
+  const propsIn = ({ el }: Held) => children(el, 'a:rPr').map(serialize).join('')
   const opened = held.map(propsIn)
   const from = sources(before, after)
   // such a break stays one while the lines on both sides are one paragraph's

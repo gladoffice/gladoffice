@@ -9,17 +9,21 @@ import { same } from './save-compare'
 const APART = new Set(['id', 'nvId', 'name', 'descr', 'anchor', 'transform', 'paragraphs'])
 
 type Model = Record<string, unknown> | undefined
-const every = (models: unknown[], check: (...values: unknown[]) => boolean) =>
+type Four = [kept: unknown, opened: unknown, was: unknown, now: unknown]
+const every = (models: Four, check: (...values: Four) => boolean) =>
   models.every((m) => !m || typeof m === 'object') &&
   [...new Set(models.flatMap((m) => Object.keys(m ?? {})))].every((key) =>
-    check(...models.map((m) => (m as Model)?.[key])),
+    check(...(models.map((m) => (m as Model)?.[key]) as Four)),
   )
 
-/** a property that was changed: each part of it as asked, or as it was where nothing was asked */
-const took = (kept: unknown, opened: unknown, was: unknown, now: unknown): boolean =>
+/** a property that was changed: each part of it as asked, or as it was where nothing was asked. One
+ * the file has under a "none" (the corners of an outline without a colour) shows up with it. */
+const took = (...[kept, opened, was, now]: Four): boolean =>
   same(kept, now) ||
   (same(was, now) && same(kept, opened)) ||
-  (!!kept && !!now && every([kept, opened, was, now], took))
+  (!!kept &&
+    !!now &&
+    every([kept, opened, was, now], (...v) => (!opened && v[3] === undefined) || took(...v)))
 
 /**
  * Whether the shape `kept` says to the engine what it should: what differs between `was` and
@@ -40,7 +44,7 @@ export function readsBack(
   const says = (k: string, v: { type?: string } | null) =>
     APART.has(k) || v?.type === 'none' ? undefined : v
   const models = read.map((el) => JSON.parse(JSON.stringify(el, says)) as Model)
-  return every(models, (kept, opened, was, now) =>
+  return every(models as Four, (kept, opened, was, now) =>
     same(was, now) ? same(kept, opened) : took(kept, opened, was, now),
   )
 }
