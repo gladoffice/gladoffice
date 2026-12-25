@@ -25,6 +25,7 @@ let dispose: () => void
 beforeEach(() => {
   vi.useFakeTimers()
   host = document.body.appendChild(document.createElement('div'))
+  host.setPointerCapture = vi.fn()
   canvas = host.appendChild(document.createElement('canvas'))
   got = []
   for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'])
@@ -251,6 +252,43 @@ describe('a finger on the grid', () => {
     picture.classList.add('selected')
     drag()
     expect(down).toHaveBeenCalledTimes(2)
+    expect(executeCommand).toHaveBeenCalledTimes(1)
+  })
+
+  it('a picture drawn anew under a finger keeps no finger: the scroll and the next tap go on', () => {
+    const picture = host.appendChild(document.createElement('div'))
+    picture.className = 'shape-editable'
+    send('pointerdown', 100, 300, {}, picture)
+    expect(host.setPointerCapture).toHaveBeenCalledWith(1)
+    picture.remove()
+    send('pointermove', 100, 200, {}, host)
+    expect(executeCommand).toHaveBeenCalledTimes(1)
+    // the lift may never be heard of
+    send('pointerdown', 50, 60)
+    send('pointerup', 50, 60)
+    expect(got).toEqual(['pointerdown 50,60', 'pointerup 50,60'])
+  })
+
+  it('a tap on a picture reaches it whole, though the lift comes to the grid around it', () => {
+    const picture = host.appendChild(document.createElement('div'))
+    picture.className = 'shape-editable'
+    const heard: string[] = []
+    for (const type of ['pointerdown', 'pointerup'])
+      picture.addEventListener(type, () => heard.push(type))
+    send('pointerdown', 100, 300, {}, picture)
+    send('pointerup', 100, 300, {}, host)
+    expect(heard).toEqual(['pointerdown', 'pointerup'])
+  })
+
+  it('a press on a picture never means the fill handle, wherever in the picture it is', () => {
+    pick = () => ({ oKey: '__SpreadsheetSelectionFillControl__1' })
+    const picture = host.appendChild(document.createElement('div'))
+    picture.className = 'shape-editable'
+    const down = vi.fn()
+    picture.addEventListener('pointerdown', down)
+    send('pointerdown', 100, 300, {}, picture)
+    send('pointermove', 100, 200, {}, picture)
+    expect(down).not.toHaveBeenCalled()
     expect(executeCommand).toHaveBeenCalledTimes(1)
   })
 })

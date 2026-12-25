@@ -73,6 +73,7 @@ export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): (
 
   /** the way from a press to the fill handle, if a finger may have meant it */
   const toFillHandle = ({ down, scene }: NonNullable<typeof press>) => {
+    if (down.target !== grid()?.canvas) return null
     for (const reach of [4, 8, 12])
       for (const dx of [-reach, 0, reach])
         for (const dy of [-reach, 0, reach])
@@ -97,7 +98,8 @@ export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): (
   }
 
   const begin = (event: PointerEvent) => {
-    held = onHeader = null
+    press = held = onHeader = null
+    endHold()
     if (host.classList.contains('sheet-shape-drawing')) return
     const target = event.target as Element
     const { render, canvas } = grid() ?? {}
@@ -115,6 +117,8 @@ export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): (
         SELECTION.test(key) ||
         target.closest(UNSELECTED_OBJECT))
     ) {
+      // a scroll draws the pictures anew, and one gone from under the finger would take its drag along
+      if (target !== canvas) host.setPointerCapture(event.pointerId)
       press = { down: event, scene: render.scene, x: event.clientX, y: event.clientY, moved: false }
       endHold = longPress(event, () => {
         if (target === canvas) held = event
@@ -137,9 +141,9 @@ export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): (
 
   const onPointer = (event: PointerEvent) => {
     if (handingOn || event.pointerType !== 'touch') return
+    if (event.type === 'pointerdown' && event.isPrimary) return begin(event)
     if (!press) {
-      if (event.type === 'pointerdown' && event.isPrimary) begin(event)
-      else if (event.type === 'pointerup' || event.type === 'pointercancel') lift(event)
+      if (event.type === 'pointerup' || event.type === 'pointercancel') lift(event)
       return
     }
     if (event.pointerId === press.down.pointerId) {
@@ -159,8 +163,13 @@ export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): (
             offsetY: dy / press.scene.scaleY,
           })
         }
-      } else if (event.type === 'pointerup' && !press.moved) return handOn()
-      else press = null
+      } else if (event.type === 'pointerup' && !press.moved) {
+        const { down } = press
+        handOn()
+        // the lift itself comes to the host, which has captured it
+        if (event.target === host) send(down, 'pointerup')
+        return
+      } else press = null
     }
     event.stopPropagation()
   }
