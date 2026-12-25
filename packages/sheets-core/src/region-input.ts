@@ -41,7 +41,7 @@ export function csvAmount(text: string, formats: RegionFormats): RegionValue | n
   const at = text.indexOf(formats.decimal)
   const decimals = at < 0 ? 0 : text.slice(at + 1).search(/\D|$/)
   if (decimals < 3) return read
-  return { v: read.v, z: read.z.replaceAll('.00', `.${'0'.repeat(decimals)}`) }
+  return { v: read.v, z: read.z.replaceAll('.00', () => `.${'0'.repeat(decimals)}`) }
 }
 
 /**

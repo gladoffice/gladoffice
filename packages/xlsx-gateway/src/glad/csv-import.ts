@@ -307,8 +307,8 @@ function csvStylesheet(formats: readonly string[]): string {
   const numFmts = codes.length ? `<numFmts count="${codes.length}">${codes.join('')}</numFmts>` : ''
   // a function, as a format may hold `$`
   return MINIMAL_STYLESHEET_XML.replace('<fonts', () => `${numFmts}<fonts`)
-    .replace('<cellXfs count="1">', `<cellXfs count="${1 + styles.length}">`)
-    .replace('</cellXfs>', `${styles.join('')}</cellXfs>`)
+    .replace('<cellXfs count="1">', () => `<cellXfs count="${1 + styles.length}">`)
+    .replace('</cellXfs>', () => `${styles.join('')}</cellXfs>`)
 }
 
 async function xlsxBufferFromRows(

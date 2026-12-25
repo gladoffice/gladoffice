@@ -2543,6 +2543,16 @@
       "status": "covered"
     },
     {
+      "id": "find.placeholder",
+      "label": "Search field",
+      "surface": "find-bar",
+      "defined": "apps/pdf/src/app/components/FindBar.svelte",
+      "tests": [
+        "apps/pdf/tests/app/pdf-find-mobile.test.ts › PDF Find says its count and gives the focus to the page when it closes"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "find.prev",
       "label": "Previous match",
       "surface": "find-bar",

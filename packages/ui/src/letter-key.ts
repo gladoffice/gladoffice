@@ -38,7 +38,7 @@ export function letterSearch(name = (row: HTMLElement) => row.textContent) {
     last = now
     const letters = [...typed]
     const query = letters.every((letter) => letter === letters[0]) ? letters[0]! : typed
-    const at = rows.findIndex((row) => row.contains(document.activeElement)) + 1
+    const at = rows.findIndex((row) => row.contains(row.ownerDocument.activeElement)) + 1
     const order = [...rows.slice(at), ...rows.slice(0, at)]
     const starts = (text: string) =>
       order.find((row) => name(row).trim().toLocaleLowerCase(lang).startsWith(text))
