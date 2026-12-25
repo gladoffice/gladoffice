@@ -136,6 +136,18 @@ describe('page labels', () => {
     expect(await labels(result.bytes!)).toBe('A-1 3 2 1 iii ii i');
   });
 
+  it('are the numbers of an unlabelled document as it stands when labelled pages come in', async () => {
+    const source = appendix();
+    const ops = [
+      { op: 'pdf_pages_delete', pages: [1] },
+      { op: 'pdf_pages_insert_file', file: 'b.pdf', after: 1 },
+      { op: 'pdf_pages_delete', pages: [1] },
+    ];
+    const result = await applyPdfOps(file(4), ops, { readFile: () => source } as never);
+    if (!result.ok) throw new Error(result.failure.error);
+    expect(await labels(result.bytes!)).toBe('附9 附10 2 3');
+  });
+
   it('are encrypted in a protected file', async () => {
     const locked = await encryptFixture(book(), 'user', 'owner');
     expect(await after(locked, (doc) => deletePages(doc, [6]), 'user')).toBe('i ii iii 1 2 3 A-2');
