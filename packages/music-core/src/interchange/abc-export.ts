@@ -301,7 +301,7 @@ export function exportAbcText(score: MusicDoc): { text: string; report: Intercha
       // each section starts from the global key, meter and tempo (docs/spec/music.md)
       let sectionTempo = doc.global.bpm
       let ramp: { at: number; bpm: number } | undefined
-      for (let line = 0, end = 0; line < part.bars.length; line = end) {
+      for (let line = 0, end: number; line < part.bars.length; line = end) {
         // a new key starts a line: inside one, abcjs plays the overlays after it in the old key
         const sameKey = (b: number) => part.bars[b]?.key === part.bars[line]!.key
         for (end = line + 1; end < line + BARS_PER_LINE && sameKey(end);) end++
