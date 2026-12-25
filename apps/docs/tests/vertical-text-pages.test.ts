@@ -49,9 +49,10 @@ const block = (idx: number, top: number, height: number, more: Partial<BlockBox>
 const ruleOf = (css: string, page: number, idx: number) =>
   css
     .split('\n')
-    .find((r) =>
-      r.startsWith(`.pv-page[data-pv-page="${page}"] .pv-content > [data-idx="${idx}"]{`),
+    .filter((r) =>
+      r.startsWith(`.pv-page[data-pv-page="${page}"] .pv-content > [data-idx="${idx}"]`),
     )
+    .join('\n')
 
 describe('vertical-text pages', () => {
   it('a paragraph that runs over a page end keeps its whole room, so what follows it stays in place', () => {
@@ -115,6 +116,49 @@ describe('vertical-text pages', () => {
     expect(css.split('\n').at(-1)).toBe(
       '.pv-page[data-pv-page="1"] .pv-content > :is(.doc-vert-block,[data-idx="1"],[data-idx="2"]){visibility:hidden;}',
     )
+  })
+
+  it('the space above a vertical paragraph is the measured one, whatever stands before it', () => {
+    const secs = [section(), vertical]
+    const picture = paragraph(2, 'doc-img-float')
+    const image = picture.appendChild(document.createElement('div'))
+    const blocks = [
+      block(0, 0, 332, { el: paragraph(0), spaceAfterPx: 32 }),
+      block(1, 332, 232, { section: 1, spaceAfterPx: 32 }),
+      { ...block(2, 564, 42, { section: 1, spaceAfterPx: 32 }), el: picture },
+      block(3, 606, 100, { section: 1 }),
+      block(4, 706, 100, { section: 1 }),
+    ]
+    const slices: PageSlice[] = [
+      { start: 0, end: 332, section: 0 },
+      { start: 332, end: 806, section: 1 },
+    ]
+    const floats = [
+      { el: image, top: 564, height: 60, anchorTop: 564, pinned: false, pageRelV: false },
+    ]
+    const specs = verticalTextSpecs(blocks, slices, secs, sectionGeoms(secs), floats)
+    expect(specs.flatMap((s) => (s.vertical ? [s.vertical.marginTopPx] : []))).toEqual([32, 32, 0])
+  })
+
+  it('a paragraph with words of its own beside a box is vertical text, its box on its first page', () => {
+    const el = paragraph(0, 'doc-protected-floating doc-vert-block')
+    const words = el.appendChild(document.createElement('div'))
+    words.className = 'doc-textbox-stray'
+    const box = el.appendChild(document.createElement('div'))
+    box.className = 'doc-textbox'
+    const blocks = [block(0, 0, 200, { el })]
+    const slices: PageSlice[] = [
+      { start: 0, end: 100, section: 0 },
+      { start: 100, end: 200, section: 0 },
+    ]
+    const floats = [{ el: box, top: 0, height: 60, anchorTop: 0, pinned: false, pageRelV: false }]
+    expect(verticalTextSpecs(blocks, slices, [vertical], [geom], floats)[0].vertical).toBeDefined()
+    const css = verticalPageCss(blocks, slices, [vertical], [geom], floats)
+    expect(ruleOf(css, 0, 0)).toContain(
+      '.doc-textbox-stray{clip-path:inset(0% 0.000% 0% 50.000%);}',
+    )
+    expect(ruleOf(css, 0, 0)).not.toContain('hidden')
+    expect(ruleOf(css, 1, 0)).toContain('> .doc-textbox{visibility:hidden;}')
   })
 
   it('a continuous section with another text direction starts on its own page', () => {

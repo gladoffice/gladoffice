@@ -8,6 +8,7 @@ import {
   verticalBlockShift,
   verticalExtentPx,
   verticalFloatCarriers,
+  besideBoxes,
   type BlockBox,
   type FloatBox,
   type PageSlice,
@@ -619,10 +620,12 @@ export function verticalPageCss(
         ((100 * Math.max(0, px)) / extent).toFixed(3),
       )
       if (mode === 'btLr') cut.reverse()
-      const clip = cut.some(Number) ? `clip-path:inset(0% ${cut[0]}% 0% ${cut[1]}%);` : ''
+      const words = besideBoxes(b.el) ? `${sel} > .doc-textbox-stray` : sel
+      if (cut.some(Number)) rules.push(`${words}{clip-path:inset(0% ${cut[0]}% 0% ${cut[1]}%);}`)
+      if (from < slice.start - 0.5) rules.push(`${sel} > .doc-textbox{visibility:hidden;}`)
       rules.push(
         `${sel}{visibility:visible;--pv-vdx:${dx.toFixed(2)}px;--pv-vdy:${dy.toFixed(2)}px;` +
-          `--pv-vsx:${(extent / (b.drawnPx || extent)).toFixed(4)};${clip}}`,
+          `--pv-vsx:${(extent / (b.drawnPx || extent)).toFixed(4)};}`,
       )
     }
     for (const [el, carrier] of carriers)

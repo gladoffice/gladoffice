@@ -707,8 +707,9 @@ export function sectionVertical(set: SectionSettings | undefined): TextFlowDirec
 
 /**
  * Where a block of a vertical-text page paints: `off` is its flow offset from
- * the page start (negative for a paragraph continued from the previous page). tbRl/tbRlV fill from the right edge, btLr from
- * the left; the translate lifts the block's flow position back to the page top.
+ * the page start (negative for a paragraph continued from the previous page).
+ * tbRl/tbRlV fill from the right edge, btLr from the left; the translate lifts
+ * the block's flow position back to the page top.
  */
 export function verticalBlockShift(
   mode: TextFlowDirection,
@@ -721,6 +722,10 @@ export function verticalBlockShift(
 }
 
 const FLOAT_CARRIER = '.doc-protected-floating, .doc-img-float'
+
+/** The words of a paragraph that also carries floating boxes. */
+export const besideBoxes = (el: HTMLElement) =>
+  el.querySelector<HTMLElement>(':scope > .doc-textbox-stray')
 
 /**
  * The paragraphs that only carry floating drawings on vertical-text pages, which are no vertical
@@ -736,7 +741,7 @@ export function verticalFloatCarriers(
     const el = f.el.closest<HTMLElement>(FLOAT_CARRIER)
     const page = pinnedFloatPage(slices, f.anchorTop)
     const slice = slices[page]
-    if (el && slice && !slice.regions && geoms[slice.section]?.vertical)
+    if (el && !besideBoxes(el) && slice && !slice.regions && geoms[slice.section]?.vertical)
       carriers.set(el, { page, dy: slice.start - f.anchorTop })
   }
   return carriers
@@ -767,7 +772,9 @@ export function verticalTextSpecs(
   const carriers = verticalFloatCarriers(floats, slices, geoms)
   for (const [el, { dy }] of carriers) specs.push({ el, dx: 0, dy })
   const flow = blocks.filter((b) => b.el && !b.floated)
-  const nextOf = new Map(flow.map((b, i) => [b, flow[i + 1]]))
+  const at = new Map(flow.map((b, i) => [b, i]))
+  const upright = (b: BlockBox | undefined) =>
+    !!b && !!geoms[b.section ?? 0]?.vertical && !carriers.has(b.el!)
   let bi = 0
   for (const slice of slices) {
     const si = Math.max(0, Math.min(slice.section, sections.length - 1))
@@ -786,12 +793,10 @@ export function verticalTextSpecs(
     const used = slice.end - slice.start
     page.forEach((b, i) => {
       const off = b.top - slice.start
-      const next = nextOf.get(b)
-      // a vertical block has no margin above it; any other one brings its own
-      const nextMarginPx =
-        next && !sectionVertical(sections[next.section ?? si]?.settings)
-          ? parseFloat(getComputedStyle(next.el!).marginTop) || 0
-          : 0
+      const [prev, next] = [flow[at.get(b)! - 1], flow[at.get(b)! + 1]]
+      // the room below holds the space above the next block, whose own margin joins in
+      const rest = (next?.top ?? b.top + b.height) - b.top - lineLen
+      const nextMt = next && !upright(next) ? parseFloat(getComputedStyle(next.el!).marginTop) : 0
       const trimPx = i === page.length - 1 ? Math.max(0, used - lineLen) : 0
       specs.push({
         el: b.el!,
@@ -801,7 +806,8 @@ export function verticalTextSpecs(
         ...verticalBlockShift(mode, g.contentHeight, off, b),
         vertical: {
           mode,
-          marginBottomPx: (next?.top ?? b.top + b.height) - b.top - nextMarginPx - lineLen,
+          marginTopPx: upright(prev) ? 0 : (prev?.spaceAfterPx ?? 0),
+          marginBottomPx: rest >= nextMt ? rest : rest - (nextMt || 0),
           ...(trimPx > 0 ? { trimPx } : {}),
         },
       })

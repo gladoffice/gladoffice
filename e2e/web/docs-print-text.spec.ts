@@ -324,7 +324,21 @@ const upright = (tag: string, count: number, repeat = 5) =>
   Array.from({ length: count }, (_, i) =>
     p(`${tag} ${i} ${'縦書きの 文章です。 上から 下へ 進みます。 '.repeat(repeat * 4)}`),
   ).join('')
-const VERTICAL: Record<string, { body: string; direction?: string; landscape?: boolean }> = {
+/** the same with space above and below each */
+const spaced = (tag: string, count: number) =>
+  Array.from({ length: count }, (_, i) =>
+    p(
+      `${tag} ${i} ${'縦書きの 文章です。 上から 下へ 進みます。 '.repeat(12)}`,
+      '<w:spacing w:before="480" w:after="160"/>',
+    ),
+  ).join('')
+interface Vertical {
+  body: string
+  direction?: string
+  landscape?: boolean
+  pictures?: number
+}
+const VERTICAL: Record<string, Vertical> = {
   'paragraphs that run over page ends': { body: upright('Upright', 14) },
   'landscape pages, filled further than they are high': {
     body: upright('Upright', 14),
@@ -332,7 +346,27 @@ const VERTICAL: Record<string, { body: string; direction?: string; landscape?: b
   },
   'a paragraph longer than two pages': { body: upright('Upright', 1, 40) + upright('After', 3) },
   'lines from the left': { body: upright('Upright', 14), direction: 'btLr' },
+  'paragraphs with space above them, after horizontal text and after a picture': {
+    body:
+      lines('First', 10) +
+      `<w:p><w:pPr>${sectPr(false)}</w:pPr></w:p>` +
+      spaced('Before', 3) +
+      `<w:p>${picture(160, 60, 200, 'wrapNone')}</w:p>` +
+      spaced('After', 8),
+    pictures: 1,
+  },
+  'a paragraph with words of its own beside a text box': {
+    body:
+      upright('Before', 3) +
+      p(
+        `Anchor ${'縦書きの 文章です。 上から 下へ 進みます。 '.repeat(8)}`,
+        '',
+        textBox('Boxed words', 120, 60, 20),
+      ) +
+      upright('After', 8),
+  },
   'a picture and a text box over the text': {
+    pictures: 1,
     body:
       upright('Before', 3) +
       `<w:p>${picture(160, 60, 200, 'wrapNone')}</w:p>` +
@@ -340,7 +374,8 @@ const VERTICAL: Record<string, { body: string; direction?: string; landscape?: b
       upright('After', 5),
   },
 }
-for (const [name, { body, direction = 'tbRl', landscape = false }] of Object.entries(VERTICAL)) {
+for (const [name, kind] of Object.entries(VERTICAL)) {
+  const { body, direction = 'tbRl', landscape = false, pictures: drawn = 0 } = kind
   test(`Docs prints every word once in a document with vertical text: ${name}`, async ({
     page,
   }) => {
@@ -371,6 +406,6 @@ for (const [name, { body, direction = 'tbRl', landscape = false }] of Object.ent
       pictures.evaluateAll(
         (all) => all.filter((el) => getComputedStyle(el).visibility === 'visible').length,
       )
-    await expect.poll(shown).toBe(name.startsWith('a picture') ? 1 : 0)
+    await expect.poll(shown).toBe(drawn)
   })
 }

@@ -12,7 +12,8 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
   the same page breaks.
 - A block is drawn as a box as tall as that line, moved to its place on the page. In the flow it
   keeps **exactly its measured room**, also where it runs over a page end, so everything after it
-  stands where it was measured.
+  stands where it was measured. The space above it is the measured one too, after horizontal text
+  or a picture as after vertical text.
 - A sheet shows its own blocks only, and of a paragraph that runs over a page end only its own
   lines. Engines space upright lines a little wider or closer than the horizontal ones that were
   measured, so a box is drawn at the width of its measured room. A box is taller than its room in
@@ -21,6 +22,8 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
 - What floats is no vertical text: a floating picture or text box keeps its own direction and
   stands at its offsets from the page's text area, on the page of the paragraph it hangs from.
   Offsets from the page or the margin stay as they are.
+- A paragraph with words of its own beside a floating box is vertical text. Its box keeps its own
+  direction and place across the page, whole on the page where the paragraph begins.
 - A section with another text direction than the one before it starts on a new page, whatever its
   start type.
 
@@ -34,8 +37,11 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 - `a paragraph that runs over a page end keeps its whole room, so what follows it stays in place`
 - `each page shows only its own lines of a paragraph that runs over its end`
 - `a paragraph with floating drawings is no vertical text and keeps its drawings on its page`
+- `the space above a vertical paragraph is the measured one, whatever stands before it`
+- `a paragraph with words of its own beside a box is vertical text, its box on its first page`
 - `a continuous section with another text direction starts on its own page`
 
 E2E (`e2e/web/docs-print-text.spec.ts`): `Docs prints every word once in a document with vertical
 text`: paragraphs that run over page ends, landscape pages, a paragraph longer than two pages,
-lines from the left, a picture and a text box over the text.
+lines from the left, a picture and a text box over the text, paragraphs with space above them
+after horizontal text and after a picture, a paragraph with words of its own beside a text box.
