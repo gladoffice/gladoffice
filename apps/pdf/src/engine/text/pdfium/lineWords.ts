@@ -28,6 +28,11 @@ export function byObject(letters: DrawnLetter[]): LettersByObject {
   return map;
 }
 
+const WIDE = /^[\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\uff00-\uffef]/;
+/** The space between two texts put on one line: none within Chinese and Japanese. */
+export const glueOf = (above: string, below: string): string =>
+  /\s$/.test(above) || (WIDE.test(above.slice(-1)) && WIDE.test(below)) ? '' : ' ';
+
 /** `text` without spaces and control characters. */
 export const inkOf = (text: string): string =>
   text
@@ -88,6 +93,28 @@ export function markSoftStarts(run: TextRun, letters: LettersByObject): void {
     if (!line || !above) return;
     if (/[-\u2010\u2011]$/.test(inkOf(texts[i - 1]!)) || LIST_MARK.test(texts[i]!)) return;
     const { x, right } = line[0]!;
+    // an indented line begins a paragraph, unless it hangs from a list mark
+    if (x > above[0]!.x + 0.5 * em && !LIST_MARK.test(texts[i - 1]!)) return;
     slots[i]!.softStart = above.at(-1)!.right + 0.2 * em + right - x > edge;
+  });
+}
+
+/** What each object of a line draws of its text; null when their letters are not those of `text`. */
+export function objectTexts(
+  text: string,
+  ptrs: number[],
+  letters: LettersByObject,
+): { at: number; text: string }[] | null {
+  const inks = ptrs.map((ptr) => inkOf((letters.get(ptr) ?? []).map((l) => l.text).join('')));
+  if (inks.join('') !== inkOf(text)) return null;
+  const places = [...text].flatMap((ch, i, all) => {
+    const at = all.slice(0, i).join('').length;
+    return [...inkOf(ch)].flatMap((ink) => Array.from(ink, (_, k) => at + k));
+  });
+  let next = 0;
+  return inks.map((ink) => {
+    const at = places[next] ?? text.length;
+    next += ink.length;
+    return { at, text: ink && text.slice(at, places[next - 1]! + 1) };
   });
 }

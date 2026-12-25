@@ -157,14 +157,23 @@ Wrap decides what a line does that grows as it is typed: off (the default), it w
 right; on, it is broken again within the box. An edit that takes out a line end of a paragraph
 (words replaced across it, Delete at the end of a line) joins two lines the document had
 broken, so with Wrap off as well they are broken again within the width the paragraph had, in
-the same undo step, when they would be wider. The other lines keep their breaks, and every line
-its own left edge, as lines are centred, indented or hanging in a list: what is broken off a
-joined line goes to the edge its words had before, what is broken off another line to that
-line's. Tests (`apps/pdf/tests/app/cov-edit-text-overlay.test.ts`): `Wrap: off breaks lines that
+the same undo step, when they would be wider. Only a line that is too wide is broken. The words
+with no room go before those of the next line when the document had broken the paragraph there for
+its width only and the next line's first word still fits after them; else they get a line of their
+own and the lines below move down. So words run on line by line, and the first line that has room
+for them is the last one changed; every other line keeps its objects. Every line keeps its own
+left edge, as lines are centred, indented or hanging in a list: what is broken off a joined line
+goes to the edge its words had before, what is broken off another line to that line's. A justified
+line that takes words in or gives them away is not stretched again: its words keep their gaps, and
+the new gap is one space wide. Undo brings back the page's own objects in their order. Tests (`apps/pdf/tests/app/cov-edit-text-overlay.test.ts`): `Wrap: off breaks lines that
 an edit joined within the paragraph's width, while typing` and `… when the edit ends`, `Wrap: off
 leaves an edited run that outgrew its box as it is`; `…: a joined line too wide is broken, its
 rest at the edge its words had, the others stay` for centred lines, a first line indented and a
-hanging list (`apps/pdf/tests/engine/text/joined-line-edges.test.ts`); `pdf words replaced across
+hanging list, `words with no room run on, and the first line that takes them is the last one
+changed`, `lines nobody edited keep their objects and places`, `a line end taken out gives the old
+lines back`, `before a hard line end the rest gets a line of its own`, `justified lines lose no
+letter and keep their gaps`, `Undo of a wrap brings back the same objects in the same order`
+(`apps/pdf/tests/engine/text/joined-line-edges.test.ts`); `pdf words replaced across
 a line end stay in the paragraph` (`e2e/web/pdf-edit.spec.ts`).
 
 Which line ends the document made for its width only is decided once, when the page is read

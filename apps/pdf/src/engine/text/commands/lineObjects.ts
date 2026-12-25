@@ -18,19 +18,140 @@ import {
   removeOriginal,
   type ParagraphEditPlan,
 } from './partialEdit';
-import { splitObject } from './splitObject';
+import { byObject, objectTexts } from '@/engine/text/pdfium/lineWords';
+import { lettersOf, splitObject } from './splitObject';
 
 /** A line's objects with the text they draw. */
-interface Line {
+export interface Line {
   slot: ParagraphLineSlot;
   text: string;
+}
+
+/** Moves the objects of a run between its lines, and cuts those that belong to two. */
+export class LineObjects {
+  constructor(
+    private readonly doc: EditorDocument,
+    private readonly page: Page,
+    private readonly run: TextRun,
+    private readonly fallbackFamily: string,
+  ) {
+    // before any object is gone: the advances are measured on the page
+    warmOnPageAdvances(doc.module, page.pagePtr);
+  }
+
+  private originOf(slot: ParagraphLineSlot, k: number): number {
+    const origin = objOriginX(this.doc.module, slot.mergedFromPtrs[k] ?? 0);
+    return origin ?? slot.mergedFromBounds[k]?.x ?? slot.matrixE;
+  }
+
+  spaces(count: number, slot: ParagraphLineSlot): number {
+    const m = this.doc.module;
+    const font = slot.mergedFromPtrs.map((ptr) => objFontPtr(m, ptr)).find(Boolean) ?? 0;
+    const em = onPageAdvanceEm(m, this.page.pagePtr, font, ' ');
+    const space =
+      em === null
+        ? measureWhitespaceAdvancePt(' ', this.fallbackFamily, slot.fontSize)
+        : em * slot.fontSize;
+    return count * (space + this.run.charSpacingPt);
+  }
+
+  /** Move the objects `which` of `from` to the line `to`, whose text has that of `from` at `start`. */
+  private take(
+    to: ParagraphLineSlot,
+    from: ParagraphLineSlot,
+    which: number[],
+    dx: number,
+    start: number,
+  ): void {
+    const dy = to.baselineY - from.baselineY;
+    for (const k of which) {
+      const ptr = from.mergedFromPtrs[k]!;
+      if (Math.abs(dx) > 0.001 || Math.abs(dy) > 0.001) moveOriginal(this.doc.module, ptr, dx, dy);
+      const { x, right } = from.mergedFromBounds[k]!;
+      to.mergedFromPtrs.push(ptr);
+      to.mergedFromTexts.push(from.mergedFromTexts[k]!);
+      to.mergedFromBounds.push({ x: x + dx, right: right + dx });
+      to.mergedFromCharStarts.push(from.mergedFromCharStarts[k]! + start);
+    }
+  }
+
+  /** Make a line say which part of its text each object draws; an edit may have left that inexact. */
+  private fit({ slot, text }: Line): boolean {
+    const starts = slot.mergedFromCharStarts;
+    if (slot.mergedFromTexts.every((part, k) => text.startsWith(part, starts[k]))) return true;
+    const letters = byObject(lettersOf(this.doc.module, this.page.pagePtr));
+    const parts = objectTexts(text, slot.mergedFromPtrs, letters);
+    if (!parts) return false;
+    slot.mergedFromTexts = parts.map((part) => part.text);
+    slot.mergedFromCharStarts = parts.map(({ at }) => at);
+    return true;
+  }
+
+  /** `line` at the height `y`. */
+  at({ slot, text }: Line, y: number): Line {
+    const to = { ...withoutObjects(slot), baselineY: y };
+    this.take(to, slot, [...slot.mergedFromPtrs.keys()], 0, 0);
+    return { slot: to, text };
+  }
+
+  /** Put the objects of `from` after those of `line`, with `glue` between the texts. */
+  append(line: Line, from: Line, glue: string): void {
+    const { slot } = line;
+    line.text += glue;
+    const pen = slot.mergedFromBounds.at(-1)?.right ?? slot.matrixE;
+    const gap =
+      line.text.length - line.text.trimEnd().length + (from.slot.mergedFromCharStarts[0] ?? 0);
+    const dx = pen + this.spaces(gap, slot) - this.originOf(from.slot, 0);
+    this.take(slot, from.slot, [...from.slot.mergedFromPtrs.keys()], dx, line.text.length);
+    line.text += from.text;
+  }
+
+  /**
+   * `line` up to character `at`, and the rest on a line of its own. An object with letters of both
+   * is cut in two; null when it cannot be.
+   */
+  breakAt(line: Line, at: number, x: number, y: number): [Line, Line] | null {
+    if (!this.fit(line)) return null;
+    const { slot, text } = line;
+    const starts = slot.mergedFromCharStarts;
+    const across = starts.findIndex(
+      (start, k) => start < at && start + slot.mergedFromTexts[k]!.length > at,
+    );
+    if (across >= 0 && !cutSlot(this.doc, this.page, slot, across, at)) return null;
+    const head = withoutObjects(slot);
+    const tail: ParagraphLineSlot = {
+      ...withoutObjects(slot),
+      softStart: false,
+      joinedShift: undefined,
+      matrixE: x,
+      baselineY: y,
+    };
+    const all = [...starts.keys()];
+    const after = all.filter((k) => starts[k]! >= at);
+    this.take(
+      head,
+      slot,
+      all.filter((k) => starts[k]! < at),
+      0,
+      0,
+    );
+    const [first] = after;
+    if (first !== undefined) {
+      const dx = x + this.spaces(starts[first]! - at, slot) - this.originOf(slot, first);
+      this.take(tail, slot, after, dx, -at);
+    }
+    return [
+      { slot: head, text: text.slice(0, at) },
+      { slot: tail, text: text.slice(at) },
+    ];
+  }
 }
 
 /**
  * The first half of an edit that changes how many lines `run` has: every object goes to the line it
  * is in from now on, with its font and colour (docs/spec/pdf-reading-ui.md). The plan then turns
- * the text of these lines into `nextLines`, as in an edit within a line. `inserted` are the
- * objects made here; `lettersLost` says that an object a break goes through could not be cut.
+ * the text of these lines into `nextLines`, as in an edit within a line. `lettersLost` says that an
+ * object a break goes through could not be cut.
  */
 export function relayLines(
   doc: EditorDocument,
@@ -40,102 +161,26 @@ export function relayLines(
   nextLines: string[],
   lineHeight: number,
   fallbackFamily: string,
-): { plan: ParagraphEditPlan; inserted: number[]; lettersLost: boolean } {
+): { plan: ParagraphEditPlan; lettersLost: boolean } {
   const m = doc.module;
   const slots = run.paragraphLineSlots;
   const leftX = slots[0]?.matrixE ?? run.matrix.e;
   const top = slots[0]?.baselineY ?? run.matrix.f;
   const match = lineLCS(prevLines, nextLines);
   const baselines = keptLeadingBaselines(nextLines.length, match, slots, top, lineHeight);
-  const inserted: number[] = [];
+  const objects = new LineObjects(doc, page, run, fallbackFamily);
   let lettersLost = false;
-  // before any object is gone: the advances are measured on the page
-  warmOnPageAdvances(m, page.pagePtr);
-
-  const originOf = (slot: ParagraphLineSlot, k: number) =>
-    objOriginX(m, slot.mergedFromPtrs[k] ?? 0) ?? slot.mergedFromBounds[k]?.x ?? slot.matrixE;
-  const spaces = (count: number, slot: ParagraphLineSlot) => {
-    const font = slot.mergedFromPtrs.map((ptr) => objFontPtr(m, ptr)).find(Boolean) ?? 0;
-    const em = onPageAdvanceEm(m, page.pagePtr, font, ' ');
-    const space =
-      em === null
-        ? measureWhitespaceAdvancePt(' ', fallbackFamily, slot.fontSize)
-        : em * slot.fontSize;
-    return count * (space + run.charSpacingPt);
-  };
-
-  /** Move the objects `which` of `from` to the line `to`, whose text has that of `from` at `start`. */
-  const take = (
-    to: ParagraphLineSlot,
-    from: ParagraphLineSlot,
-    which: number[],
-    dx: number,
-    start: number,
-  ) => {
-    const dy = to.baselineY - from.baselineY;
-    for (const k of which) {
-      const ptr = from.mergedFromPtrs[k]!;
-      if (Math.abs(dx) > 0.001 || Math.abs(dy) > 0.001) moveOriginal(m, ptr, dx, dy);
-      const { x, right } = from.mergedFromBounds[k]!;
-      to.mergedFromPtrs.push(ptr);
-      to.mergedFromTexts.push(from.mergedFromTexts[k]!);
-      to.mergedFromBounds.push({ x: x + dx, right: right + dx });
-      to.mergedFromCharStarts.push(from.mergedFromCharStarts[k]! + start);
-    }
-  };
 
   /** The old lines from `first` to before `end` as one, a space between them. */
   const join = (first: number, end: number, y: number): Line => {
-    const slot = { ...withoutObjects(slots[first]!), baselineY: y };
-    let text = '';
-    for (let i = first; i < end; i++) {
+    const line = objects.at({ slot: slots[first]!, text: prevLines[first]! }, y);
+    for (let i = first + 1; i < end; i++) {
       const from = slots[i]!;
-      let dx = 0;
-      if (i > first) {
-        text += ' ';
-        const pen = slot.mergedFromBounds.at(-1)?.right ?? slot.matrixE;
-        const gap = text.length - text.trimEnd().length + (from.mergedFromCharStarts[0] ?? 0);
-        dx = pen + spaces(gap, slot) - originOf(from, 0);
-        if (nextLines.length < prevLines.length)
-          slot.joinedShift ??= from.matrixE - slots[first]!.matrixE;
-      }
-      take(slot, from, [...from.mergedFromPtrs.keys()], dx, text.length);
-      text += prevLines[i]!;
+      objects.append(line, { slot: from, text: prevLines[i]! }, ' ');
+      if (nextLines.length < prevLines.length)
+        line.slot.joinedShift ??= from.matrixE - slots[first]!.matrixE;
     }
-    return { slot, text };
-  };
-
-  /**
-   * `line` up to character `at`, and the rest on a line of its own. An object with letters of both
-   * is cut in two.
-   */
-  const breakAt = ({ slot, text }: Line, at: number, x: number, y: number): [Line, Line] => {
-    const starts = slot.mergedFromCharStarts;
-    const across = starts.findIndex(
-      (start, k) => start < at && start + slot.mergedFromTexts[k]!.length > at,
-    );
-    if (across >= 0) {
-      const made = cutSlot(doc, page, slot, across, at);
-      if (made) inserted.push(...made);
-      else lettersLost = true;
-    }
-    const head = withoutObjects(slot);
-    const tail = { ...withoutObjects(slot), softStart: false, matrixE: x, baselineY: y };
-    const after = [...starts.keys()].filter((k) => starts[k]! >= at);
-    take(
-      head,
-      slot,
-      [...starts.keys()].filter((k) => starts[k]! < at),
-      0,
-      0,
-    );
-    const [first] = after;
-    if (first !== undefined)
-      take(tail, slot, after, x + spaces(starts[first]! - at, slot) - originOf(slot, first), -at);
-    return [
-      { slot: head, text: text.slice(0, at) },
-      { slot: tail, text: text.slice(at) },
-    ];
+    return line;
   };
 
   // the lines that stay go first, so that nothing is drawn over them
@@ -153,8 +198,13 @@ export function relayLines(
       if (last > next) {
         const span = diffSpan(lines[next]!.text, nextLines.slice(next, nextEnd).join('\n'));
         const x = slots[last]?.matrixE ?? leftX;
-        [lines[next], lines[last]] = breakAt(lines[next]!, span.prevEnd, x, baselines[last]!);
+        const halves = objects.breakAt(lines[next]!, span.prevEnd, x, baselines[last]!);
+        if (halves) [lines[next], lines[last]] = halves;
+        else lettersLost = true;
       }
+    } else if (lines[nextEnd]) {
+      // below lines that Enter made
+      lines[nextEnd].slot.softStart = false;
     }
     [next, prev] = [nextEnd + 1, prevEnd + 1];
   }
@@ -183,12 +233,12 @@ export function relayLines(
     prevSlots: slots.map(cloneSlot),
   };
   run.paragraphLineSlots = lines.map(({ slot }) => slot);
-  return { plan, inserted, lettersLost };
+  return { plan, lettersLost };
 }
 
 /**
  * Give object `k` of `slot`, which holds letters of both sides of character `at` of the line, a half
- * for each side. The halves, or null when it cannot be cut exactly.
+ * for each side. False when it cannot be cut exactly.
  */
 function cutSlot(
   doc: EditorDocument,
@@ -196,7 +246,7 @@ function cutSlot(
   slot: ParagraphLineSlot,
   k: number,
   at: number,
-): number[] | null {
+): boolean {
   const [ptr, text, start] = [
     slot.mergedFromPtrs[k]!,
     slot.mergedFromTexts[k]!,
@@ -205,21 +255,21 @@ function cutSlot(
   const head = text.slice(0, at - start);
   const tail = text.slice(at - start).trimStart();
   // only a space goes over: the object stays with its letters
-  if (!tail) return [];
+  if (!tail) return true;
   const tailStart = start + text.length - tail.length;
   if (!head.trim()) {
     slot.mergedFromTexts[k] = tail;
     slot.mergedFromCharStarts[k] = tailStart;
-    return [];
+    return true;
   }
   const halves = splitObject(doc, page, ptr, head, tail);
-  if (!halves) return null;
+  if (!halves) return false;
   const { x } = slot.mergedFromBounds[k]!;
   slot.mergedFromPtrs.splice(k, 1, ...halves);
   slot.mergedFromTexts.splice(k, 1, head, tail);
   slot.mergedFromBounds.splice(k, 1, ...halves.map((half) => objBoundsLR(doc.module, half, x)));
   slot.mergedFromCharStarts.splice(k, 1, start, tailStart);
-  return halves;
+  return true;
 }
 
 const withoutObjects = (slot: ParagraphLineSlot): ParagraphLineSlot => ({

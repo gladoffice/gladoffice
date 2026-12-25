@@ -260,13 +260,8 @@
   /**
    * Which gesture the pointer is over: the frame, or the text interior.
    *
-   * There is deliberately no resize zone. Re-wrapping to an arbitrary width goes
-   * through ReflowWrapCommand, whose word grouping is x-gap based - on a run
-   * whose glyphs are individually positioned (letter-spaced headings, button
-   * labels) every glyph becomes its own "word" and the line breaker splits
-   * inside words, shredding "Open Source" into one character per line. Until
-   * that grouping is token-aware, a drag handle would make the corruption a
-   * one-gesture accident.
+   * There is deliberately no resize zone: a paragraph is broken again only where an edit made a line
+   * too wide.
    */
   type EdgeZone = 'move' | null;
 

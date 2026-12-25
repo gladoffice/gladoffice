@@ -4,14 +4,15 @@ import { readF32, readF64, withAlloc, writeF32 } from '@/engine/pdfium/memory';
 import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 import type { Page } from '@/engine/text/model/Page';
 import { inkOf } from '@/engine/text/pdfium/lineWords';
-import { removeOriginal } from './partialEdit';
+import { recordHalf, removeOriginal } from './partialEdit';
 
-/** A letter or space a page draws: its object, its place and the middle of the room it takes. */
+/** A letter or space a page draws: its object, place, right edge and the middle of its room. */
 export interface Letter {
   text: string;
   ptr: number;
   x: number;
   y: number;
+  right: number;
   middle: number;
 }
 
@@ -21,16 +22,18 @@ const FAR_PT = 20000;
 export function lettersOf(m: WrappedPdfiumModule, pagePtr: number): Letter[] {
   const textPage = m.FPDFText_LoadPage(pagePtr);
   try {
-    return withAlloc(m, 32, (p) =>
+    return withAlloc(m, 64, (p) =>
       Array.from({ length: m.FPDFText_CountChars(textPage) }, (_, i) => {
         m.FPDFText_GetCharOrigin(textPage, i, p, p + 8);
         m.FPDFText_GetLooseCharBox(textPage, i, p + 16);
+        m.FPDFText_GetCharBox(textPage, i, p + 32, p + 40, p + 48, p + 56);
         return {
           text: String.fromCodePoint(m.FPDFText_GetUnicode(textPage, i)),
           ptr:
             m.FPDFText_IsGenerated(textPage, i) === 1 ? 0 : m.FPDFText_GetTextObject(textPage, i),
           x: readF64(m, p),
           y: readF64(m, p + 8),
+          right: readF64(m, p + 40),
           middle: (readF32(m, p + 16) + readF32(m, p + 24)) / 2,
         };
       }).filter(({ ptr }) => ptr),
@@ -102,7 +105,10 @@ export function splitObject(
     if (clones.length < 2 || exact.includes(false)) return null;
     removeOriginal(m, page.pagePtr, ptr);
     const halves = clones.splice(0) as [number, number];
-    halves.forEach((half, k) => m.FPDFPage_InsertObjectAtIndex(page.pagePtr, half, at + k));
+    halves.forEach((half, k) => {
+      m.FPDFPage_InsertObjectAtIndex(page.pagePtr, half, at + k);
+      recordHalf(half);
+    });
     return halves;
   } finally {
     for (const clone of clones) m.FPDFPageObj_Destroy(clone);
