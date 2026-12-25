@@ -1053,6 +1053,29 @@ describe('recorder scope gating', () => {
     expect(ranges[0].from).toBe(blockPos(editor, 7))
     editor.destroy()
   })
+
+  it('many replacements in one step of the user are recorded the same in any order', () => {
+    const recorded = (order: number[]) => {
+      const editor = trackingEditor(Array.from({ length: 8 }, () => para(text('one two one'))))
+      const { tr } = editor.state
+      for (const hit of order) {
+        const at = tr.mapping.map(blockPos(editor, hit >> 1) + 1 + (hit % 2 ? 8 : 0))
+        tr.insertText('three', at, at + 3)
+      }
+      editor.view.dispatch(tr)
+      const json = editor.getJSON()
+      expect(collectRevisions(editor.state.doc)).toHaveLength(32)
+      rejectAllRevisions(editor)
+      expect(editor.state.doc.child(5).textContent).toBe('one two one')
+      editor.destroy()
+      return JSON.stringify(json).replace(/\d{4}-\d\d-\d\dT[\d:.]+Z?/g, '')
+    }
+    const down = Array.from({ length: 16 }, (_, i) => 15 - i)
+    const inside = [7, 2, 15, 0, 9, 8, 1, 14, 3, 6, 5, 4, 13, 10, 12, 11]
+    const first = recorded([...down].reverse())
+    expect(recorded(down)).toBe(first)
+    expect(recorded(inside)).toBe(first)
+  })
 })
 
 describe('IME composition deferral', () => {
