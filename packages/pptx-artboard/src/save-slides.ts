@@ -7,6 +7,7 @@ import {
   type CanvasElement,
   type Page,
 } from '@gladoffice/artboard/model'
+import { forEachElement } from '@gladoffice/artboard/utils/pages'
 import {
   patchConnectionXml,
   deleteElement,
@@ -118,16 +119,33 @@ type Origin = { from: PptxSource['pages'][string]; old: Page }
 
 /**
  * The slide of the original a new page is a copy of (Duplicate, Paste), as if the page came
- * from it: the snapshot's page with the ids of the copy's elements of the same type and name.
- * A copy has the layout of its slide, and at least half of its elements but for their frame.
+ * from it: the snapshot's page with the ids of the copy's elements. `copied` says what each
+ * was copied from. A page it does not have, or a copy of such a page of `doc`, is a copy of a
+ * slide on its layout with at least half of its elements but for their frame, paired by type
+ * and name.
  */
-function copiedFrom(page: Page, base: PptxBase): Origin | null {
+function copiedFrom(
+  page: Page,
+  doc: ArtboardDocument,
+  base: PptxBase,
+  copied: ReadonlyMap<string, string>,
+): Origin | null {
+  /** the one of `known` that `id` was copied from, over copies of copies */
+  const originOf = (id: string, known: Set<string>) => {
+    let at = copied.get(id)
+    while (at && !known.has(at)) at = copied.get(at)
+    return at
+  }
+  const idsOf = (pages: Page[]) => new Set(pages.map((p) => p.id))
+  const origin = originOf(page.id, idsOf(base.snapshot.pages))
+  const unrecorded = idsOf(doc.pages.filter((p) => !copied.has(p.id)))
+  const recorded = copied.has(page.id) && (!!origin || !originOf(page.id, unrecorded))
   const now = new Map(page.elements.map((e) => [e.id, e]))
   let best: Origin | null = null
   let most = 0
   for (const was of base.snapshot.pages) {
     const source = base.source.pages[was.id]
-    if (!source || was.layout !== page.layout) continue
+    if (!source || (recorded ? was.id !== origin : was.layout !== page.layout)) continue
     const ids = new Map<string, string>()
     const pair = (a: CanvasElement[], b: CanvasElement[]) => {
       const left = [...b]
@@ -139,7 +157,18 @@ function copiedFrom(page: Page, base: PptxBase): Origin | null {
         if (e.type === 'group') pair(e.children, (x as typeof e).children)
       }
     }
-    pair(was.elements, page.elements)
+    if (recorded) {
+      const known = new Set<string>()
+      forEachElement(was, (e) => known.add(e.id))
+      forEachElement(page, (e) => {
+        const old = originOf(e.id, known)
+        if (old) ids.set(old, e.id)
+      })
+    }
+    // on a recorded page only the layout's graphics that Paste brings have no record
+    const paired = new Set([...ids].flat())
+    const open = (e: CanvasElement) => !recorded || (e.master && !paired.has(e.id))
+    pair(was.elements.filter(open), page.elements.filter(open))
     const old = JSON.parse(
       JSON.stringify(was, (_key, v) => (typeof v === 'string' ? (ids.get(v) ?? v) : v)),
     ) as Page
@@ -153,7 +182,7 @@ function copiedFrom(page: Page, base: PptxBase): Origin | null {
       const x = now.get(e.id)
       return x && same(unframed(e), unframed(x))
     }).length
-    if (equal < own.length / 2 || equal <= most) continue
+    if (!recorded && (equal < own.length / 2 || equal <= most)) continue
     const renamed = <T>(map: Record<string, T> = {}) =>
       Object.fromEntries(Object.entries(map).map(([id, v]) => [ids.get(id) ?? id, v]))
     most = equal
@@ -215,6 +244,7 @@ export function arrangeSlides(
   doc: ArtboardDocument,
   base: PptxBase,
   layouts: Set<string>,
+  copied: ReadonlyMap<string, string> = new Map(),
 ): Map<string, Origin> {
   const copies = new Map<string, Origin>()
   doc.pages.forEach((page, k) => {
@@ -224,7 +254,7 @@ export function arrangeSlides(
       if (current !== k) moveSlide(opened, current, k)
       return
     }
-    const origin = copiedFrom(page, base)
+    const origin = copiedFrom(page, doc, base, copied)
     if (origin && insertCopy(opened, k, origin.from.slide)) {
       copies.set(page.id, origin)
       return

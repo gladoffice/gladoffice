@@ -405,7 +405,11 @@ export function rangeStyle(el: TextElement, start: number, end: number): TextRun
 }
 
 /** Multiply run font sizes by `factor` too (box scaling); `min` floors every size. */
-export function scaleRunSizes(el: TextElement, factor: number, min: number): void {
+export function scaleRunSizes(
+  el: Pick<TextElement, 'paragraphs'>,
+  factor: number,
+  min: number,
+): void {
   if (!el.paragraphs) return
   el.paragraphs = el.paragraphs.map((p) => ({
     ...p,

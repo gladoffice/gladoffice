@@ -20,7 +20,9 @@ Part of [editors.md](../editors.md).
   and underlined; otherwise the whole element as before. Run links follow in the show
   and in HTML exports (`data-link-*` on the run's span). PPTX: `a:hlinkClick` on the run
   (a slide jump or an external address) both ways; a box linked as a whole keeps an
-  element link.
+  element link. A typed address with spaces in its path (a file's name) is linked with
+  `%20` for each; two addresses in the field are refused (`writes a space after the host as a
+browser does`, `refuses two addresses in one`, `links.test.ts`).
 - **Slide links** (owner decision, 2026-11-28, Alpha): besides a chosen page (`{ page }`,
   "a place in this document") a link on an element or a run in a deck can go to the
   **First slide, Last slide, Next slide or Previous slide**: `ElementLink` `{ show: 'first' |
