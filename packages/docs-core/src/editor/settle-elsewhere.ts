@@ -18,11 +18,20 @@ import { isTypedIn, withoutPictures } from './convert/pm-table-model'
 import { nestedIn } from './convert/save-patches'
 import { TRACK_IGNORE } from './revision-fields'
 
+/** the paragraphs shown but not edited: one with a list form field, a caption, a field's line */
+export const heldWhole = ({ blocks }: ParsedDocFull): ReadonlySet<string> =>
+  new Set(
+    blocks.flatMap(({ type, originalXml }) =>
+      type === 'passthrough' && originalXml ? [originalXml] : [],
+    ),
+  )
+
 /** how many changes the source holds that the editor does not list, by place */
-export function changesElsewhere({ changesOutsideBody, internal }: ParsedDocFull) {
+export function changesElsewhere(parsed: ParsedDocFull) {
+  const { changesOutsideBody, internal } = parsed
   const { documentXml } = internal
   const all = countChanges(documentXml)
-  const rest = all && countChanges(settleInBody(documentXml, 'accept'))
+  const rest = all && countChanges(settleInBody(documentXml, 'accept', '', heldWhole(parsed)))
   const body = all - rest
   return Object.entries({ ...changesOutsideBody, ...(body && { body }) })
 }
@@ -160,10 +169,13 @@ export function takeSettled(
     const { children } = tr.doc.type.schema.nodeFromJSON(json) as Node
     return new Map(children.map((block) => [block.attrs.docxIndex as number, block]))
   })
+  const other: { offset: number; block: Node; next: Node }[] = []
   tr.doc.forEach((block, offset) => {
     const old = before!.get(block.attrs.docxIndex)
     const next = after!.get(block.attrs.docxIndex)
     if (!old || !next || old.eq(next)) return
+    // held as a whole for its field alone, which went
+    if (old.type !== next.type) return void (block.eq(old) && other.push({ offset, block, next }))
     const nodes = nodesOf(block)
     const pairs = pairsFor(
       nodes.map(({ node }) => node),
@@ -178,6 +190,8 @@ export function takeSettled(
       }
     })
   })
+  for (const { offset, block, next } of other.reverse())
+    tr.replaceWith(offset, offset + block.nodeSize, next)
   // by place: what it was, and what it became; without `next` its rows all went
   const nested = new Map<string, { opened: TableModel; next?: TableModel; to?: Settled }>()
   for (const block of was.blocks) {

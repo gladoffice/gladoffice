@@ -70,7 +70,7 @@ const IN_BODY = [
 ] as const
 
 /**
- * A paragraph with a text box, which the editor holds as a whole, without the changes of its own
+ * A paragraph the editor holds as a whole, as one with a text box, without the changes of its own
  * text and properties. A mark that goes would join two blocks: that one stays.
  */
 function settleHolder(xml: string, mode: RevisionXmlMode): string {
@@ -88,15 +88,22 @@ function settleHolder(xml: string, mode: RevisionXmlMode): string {
 
 /** Text boxes, the paragraphs that hold one and nested tables whole; of the body itself, sections,
  *  column grids and row exceptions. */
-export function settleInBody(xml: string, mode: RevisionXmlMode, kept = ''): string {
+export function settleInBody(
+  xml: string,
+  mode: RevisionXmlMode,
+  kept = '',
+  /** the other paragraphs the editor holds as a whole */
+  whole: ReadonlySet<string> = new Set(),
+): string {
   const settle = (part: string) => settleXml(part, mode)
   let out = within(xml, 'w:txbxContent', settle)
-  if (out.includes('<w:txbxContent')) {
+  if (whole.size || out.includes('<w:txbxContent')) {
     // the paragraphs of a cell are the editor's
     const tables = xmlSegments(out, 'w:tbl', 0, out.length)
     const inTable = (at: number) => tables.some(({ start, end }) => start < at && at < end)
+    const isWhole = (part: string) => part.includes('<w:txbxContent') || whole.has(part)
     out = within(out, 'w:p', (part, at) =>
-      part.includes('<w:txbxContent') && !inTable(at) ? settleHolder(part, mode) : part,
+      isWhole(part) && !inTable(at) ? settleHolder(part, mode) : part,
     )
   }
   out = within(out, 'w:tbl', (table) => {

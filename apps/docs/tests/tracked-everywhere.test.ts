@@ -245,6 +245,29 @@ it("a text box's changes are counted once when it has an older copy", async () =
   expect(pending(await parts())).toEqual([])
 })
 
+it('a paragraph whose list form field goes with its change can be typed in again', async () => {
+  const list =
+    '<w:r><w:fldChar w:fldCharType="begin"><w:ffData><w:ddList><w:listEntry w:val="One"/></w:ddList></w:ffData></w:fldChar></w:r>' +
+    '<w:r><w:instrText xml:space="preserve"> FORMDROPDOWN </w:instrText></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>'
+  const text = '<w:r><w:t>Kept</w:t></w:r>'
+  const caption =
+    '<w:p><w:r><w:t xml:space="preserve">Table </w:t></w:r><w:fldSimple w:instr=" SEQ Table "><w:r><w:t>1</w:t></w:r></w:fldSimple>'
+  const bodyXml = `<w:p>${text}<w:ins ${BY}>${list}</w:ins></w:p>${PLAIN}${caption}<w:ins ${BY}><w:r><w:t>new</w:t></w:r></w:ins></w:p>${PLAIN}`
+  const { controller, bytes, parts, all } = await open('text box', () => ({ bodyXml }))
+  const { editor } = controller
+  await all('reject')
+  const { firstChild } = editor.state.doc
+  expect([firstChild!.type.name, firstChild!.textContent]).toEqual(['docParagraph', 'Kept'])
+  const xml = (await parts())['word/document.xml']
+  expect(xml).toContain(`<w:p>${text}</w:p>${PLAIN}${caption}</w:p>${PLAIN}`)
+  editor.commands.insertContentAt(5, '!')
+  expect((await parts())['word/document.xml']).toContain('Kept!</w:t>')
+  editor.commands.undo()
+  editor.commands.undo()
+  flushSync()
+  expect(await parts()).toEqual(await partsOf(bytes))
+})
+
 it('a nested table copied before Accept All and pasted after it is named as left', async () => {
   const { controller, call, all } = await open('nested table')
   const { editor } = controller

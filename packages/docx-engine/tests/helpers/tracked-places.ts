@@ -24,7 +24,11 @@ const box = (text: string) =>
   '<w:p><w:r><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice Requires="wps"><w:drawing><wp:inline><wp:extent cx="1800000" cy="900000"/><wp:docPr id="5" name="Box"/><a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:cNvSpPr txBox="1"/><wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1800000" cy="900000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></wps:spPr>' +
   `<wps:txbx><w:txbxContent>${text}</w:txbxContent></wps:txbx><wps:bodyPr/></wps:wsp></a:graphicData></a:graphic></wp:inline></w:drawing></mc:Choice></mc:AlternateContent></w:r></w:p>`
 const sect = `<w:sectPr><w:pgSz w:w="9000" w:h="12000"/><w:sectPrChange ${by}><w:sectPr><w:pgSz w:w="8000" w:h="12000"/></w:sectPr></w:sectPrChange></w:sectPr>`
-export const PLAIN = `<w:p>${run('Text')}</w:p>`
+/** as Word writes it, without a separate */
+const list = (code: string) =>
+  '<w:r><w:fldChar w:fldCharType="begin"><w:ffData><w:ddList><w:listEntry w:val="One"/><w:listEntry w:val="Two"/></w:ddList></w:ffData></w:fldChar></w:r>' +
+  `<w:r><w:${code} xml:space="preserve"> FORMDROPDOWN </w:${code}></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>`
+export const PLAIN =`<w:p>${run('Text')}</w:p>`
 
 type Options = Parameters<typeof buildDocx>[0]
 const notes = (kind: string): Options => ({
@@ -33,7 +37,7 @@ const notes = (kind: string): Options => ({
   extraRels: rel(`${kind}s`),
 })
 
-/** the thirteen places, each with changes by Bob: "new" inserted, "old" deleted, or a format */
+/** the places, each with changes by Bob: "new" inserted, "old" deleted, or a format */
 export const PLACES: Record<string, Options> = {
   header: { bodyXml: PLAIN, headerXml: both },
   'footer table': { bodyXml: PLAIN, footerXml: table(both) + '<w:p/>' },
@@ -47,6 +51,9 @@ export const PLACES: Record<string, Options> = {
   'text box': { bodyXml: PLAIN + box(both) + PLAIN },
   'content control': {
     bodyXml: `<w:sdt><w:sdtPr><w:id w:val="4"/></w:sdtPr><w:sdtContent>${both}</w:sdtContent></w:sdt>${PLAIN}`,
+  },
+  'list form field': {
+    bodyXml: `<w:p>${run('Kept ')}<w:ins ${by}>${list('instrText')}${run('new')}</w:ins><w:del ${by}>${list('delInstrText')}<w:r><w:delText>old</w:delText></w:r></w:del></w:p>${PLAIN}`,
   },
   'nested table': { bodyXml: table(table(both) + '<w:p/>') + PLAIN },
   'last section': { bodyXml: PLAIN, sectPrXml: sect },
