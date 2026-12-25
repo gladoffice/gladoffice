@@ -5,7 +5,10 @@ import { AudioDoc, keepSourceMedia, readWav, writeWav } from '@gladoffice/audio-
 import { decodeProject, projectBytes, readProject } from '@gladoffice/audio-core/project'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import type { OfficeFile } from '@gladoffice/platform'
+import { encodeFlacFile } from '@gladoffice/audio-core/flac'
+import { commentItem, withTags } from '@gladoffice/audio-core/tags'
 import { readSoundTags } from '@gladoffice/audio-core/tags-file'
+import { projectTags } from '@gladoffice/audio-core/text-tags'
 import { flushSync } from 'svelte'
 import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
 import {
@@ -18,6 +21,7 @@ import {
   ramp,
   setup,
   sources,
+  stubDecoder,
   stubMicrophone,
   ui,
 } from './harness'
@@ -235,6 +239,29 @@ describe('the audio project file', () => {
     // the WAV went in as its own bytes
     const json = strFromU8(unzipSync(next.bytes)['project.json']!)
     expect(json).toContain('"name": "take.wav"')
+  })
+
+  it('Save As .gladaudio keeps the track number and genre, a sound file made from it has them, and the save names a cover', async () => {
+    const tags = { TRACKNUMBER: '3', GENRE: 'Podcast' }
+    const plain = encodeFlacFile([ramp(1), ramp(1)], RATE, 16)
+    const items = Object.entries(tags).map(([name, text]) => commentItem(name, text))
+    const blocks = [{ type: 6, body: new Uint8Array(32) }]
+    const bytes = withTags(plain, {}, { items, blocks })
+    stubDecoder([ramp(1), ramp(1)])
+    await open({ id: 'a', name: 'a.flac', bytes, mimeType: 'audio/flac', lastModified: 1 })
+    const project = await ui.handle!.save({ format: 'gladaudio' })
+    expect(project.notices!.join()).toContain('PICTURE')
+    ui.handle!.saved?.(project)
+    expect(projectTags((await ui.handle!.save({ format: 'flac' })).bytes)).toEqual({
+      tags,
+      left: [],
+    })
+    // named once: the next save is of the project
+    click('toolbar.addTrack')
+    const next = await ui.handle!.save()
+    expect(next.notices ?? []).toEqual([])
+    const { info } = await decodeProject(await readProject(next.bytes))
+    expect(info.tags).toEqual(tags)
   })
 
   it('Import audio takes a project as its mix', async () => {

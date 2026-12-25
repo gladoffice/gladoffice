@@ -135,7 +135,7 @@ test('Home with Save-Data fetches no editor code while idle', async ({ page }) =
   expect(home.requested.some((path) => path.endsWith('.wasm'))).toBe(false)
 })
 
-test.describe(() => {
+test.describe('without the service worker', () => {
   // DevTools throttling does not reach a service worker's own fetches
   test.use({ serviceWorkers: 'block' })
 

@@ -344,6 +344,8 @@ export default {
   restoreTabsFailed: 'Não foi possível restaurar as abas abertas: {error}',
   tabsNotReopened:
     'Não reabertos: {names}. Abra em “Arquivos recentes”; o navegador pode pedir permissão.',
+  openedStoredCopy:
+    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
   updateReady:
     'Uma nova versão do GladOffice está disponível. Recarregue a página para usar a nova versão.',
   newVersionReload:

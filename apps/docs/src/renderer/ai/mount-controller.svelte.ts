@@ -8,8 +8,6 @@ import type {
   Reply,
 } from '@gladoffice/platform'
 import { navigateToBlock, parseDocNavHref } from '@gladoffice/docs-core/ai/doc-nav'
-import { BLANK_BULLET_NUM_ID, BLANK_ORDERED_NUM_ID } from '@gladoffice/docx-engine'
-import { findNumId } from '@gladoffice/docs-core/ai/protocol'
 import { resolveQueue } from '@gladoffice/docs-core/ai/edit-queue'
 import { t } from '@gladoffice/docs-core/i18n/locale'
 import type { DocumentController } from '../document-controller.svelte'
@@ -46,14 +44,6 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
     }
     return { revision, editable }
   }
-  const getNumIds = () => ({
-    bullet:
-      findNumId(controller.doc?.parsed.blocks ?? [], 'bullet') ??
-      (controller.doc?.isBlank ? BLANK_BULLET_NUM_ID : null),
-    ordered:
-      findNumId(controller.doc?.parsed.blocks ?? [], 'ordered') ??
-      (controller.doc?.isBlank ? BLANK_ORDERED_NUM_ID : null),
-  })
   // "Track AI edits as revisions": the document's mode unless the dock overrides it for
   // this mount; a document that forces tracking keeps it on.
   let trackOverride = $state<boolean | null>(null)
@@ -86,7 +76,6 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
     ? createDocsAgentWriter({
         port: context.agentWriter,
         getEditor: () => controller.editor,
-        getNumIds,
       })
     : undefined
   // The tools, guide and catalogue load with the first agent call or AI press, out of Docs'
@@ -94,8 +83,9 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
   // or run, so there is nothing to follow; the store history is the editor's own.
   let adapter: ReturnType<typeof createDocsAgentSurface> | undefined
   const lazy = lazyAgentSurface(() =>
-    import('./agent-surface').then(({ createDocsAgentSurface, hostAttachmentResolver }) => {
-      const made = createDocsAgentSurface({
+    import('./agent-surface').then((agent) => {
+      const getNumIds = () => agent.documentNumIds(controller.doc)
+      const made = agent.createDocsAgentSurface({
         getEditor: () => controller.editor,
         getSourceGeneration: () => currentDocGeneration(controller.editor),
         editable: () => policy().editable,
@@ -105,14 +95,15 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
         getNumIds,
         ...(writer
           ? {
-              getWriter: (run: WriterRun) => writer.forRun(run),
+              getWriter: (run: WriterRun) =>
+                writer.forRun(run, (editor, input) => agent.openDraft(editor, input, getNumIds())),
             }
           : {}),
         getTrack: () => (trackState().track ? { author: 'AI Assistant' } : undefined),
         // pictures the user attached to the run, read through the shell host
         ...(context.agentHost?.readAttachment
           ? {
-              resolveAttachment: hostAttachmentResolver(
+              resolveAttachment: agent.hostAttachmentResolver(
                 context.agentHost.readAttachment.bind(context.agentHost),
               ),
             }

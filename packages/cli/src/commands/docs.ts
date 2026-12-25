@@ -64,7 +64,12 @@ export const docsCommand: CommandDef = {
       description:
         'apply: record content edits as tracked changes (author: --author, default "AI Assistant"); an edit that cannot be recorded (headers, notes, page setup) says so in its answer',
     },
-    { name: 'author', value: 'name', description: 'apply --track: author of the tracked changes' },
+    {
+      name: 'author',
+      value: 'name',
+      description:
+        'apply: author of the tracked changes (--track), and of comments and replies whose op names none',
+    },
     {
       name: 'dry-run',
       description: 'apply: run the batch in memory and report each step without writing',

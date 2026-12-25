@@ -1752,8 +1752,11 @@ editor behind, so its grid draws nothing`, `an editor still opening is asked aga
   results in the saved file; every `create` and `sheet apply` that changes values) prints
   and renders its results; a stored value is kept, and a workbook with array formulas, one
   the engine cannot load or one the save cannot rewrite goes as it is (build-26 coordinator
-  decision, 2026-12-05). Test (`packages/cli/tests/office-export.test.ts`):
-  `a workbook saved without formula values goes to the editor with the engine values`.
+  decision, 2026-12-05). A formula the engine cannot compute, one `IFERROR` hides too, and
+  every formula that rests on it stay without a value, never with a wrong one (2026-12-24).
+  Test (`packages/cli/tests/office-export.test.ts`):
+  `a workbook saved without formula values goes to the editor with the engine values`,
+  `a formula the engine cannot compute, and what rests on it, prints without a value`.
 - **Which sheets (trial, 2026-12-11).** A workbook's PDF holds every visible sheet in tab
   order, each laid out by its own page setup, as Excel's Print › Entire workbook does;
   `--sheet <name>` (MCP `sheet`) prints that sheet alone, a hidden one too. A name the
@@ -2016,7 +2019,18 @@ existing size budget.
 The PowerPoint-to-PDF route reports whether the output has selectable text.
 `detail.text_layer: false` identifies picture-only exports, and
 `detail.text_in_picture` lists the fonts whose unavailable font data kept
-their text in the picture. The PNG guide records the exact size and output name
+their text in the picture. `text_layer: true` says that some text is selectable, not all:
+the warning `text_in_picture` (a design, a deck or a Word file to PDF) names the texts that show on a page and are in its picture only, where
+search and copy do not find them: a chart's words, table cells in a font the renderer has no
+file of, turned text, a line with letters no embedded face has (Arabic, Hebrew, Hindi or Thai
+in a Word file), the words of an SVG picture (an imported deck's 3-D or stacked line chart is
+one). `pictureTexts` (`@gladoffice/pdf-text`) reads them off the laid-out page, so
+nothing is listed by kind; a text wholly under another shape is named too. The texts are given
+once each, the first five, words before numbers. Acceptance:
+`lists the words that show and are in the page picture only`, `lists the words of an SVG
+picture that shows` (`packages/pdf-text/tests/undrawn.test.ts`), `names the texts search does
+not find, each once, the first five`, `names words before the numbers of an axis`
+(`packages/cli/tests/text-in-picture.test.ts`). The PNG guide records the exact size and output name
 for a single 1080 × 1080 page at scale 1. Acceptance
 (`packages/cli/tests/export-front.test.ts`): `discloses raster slide PDFs and exact single-page PNG output`.
 

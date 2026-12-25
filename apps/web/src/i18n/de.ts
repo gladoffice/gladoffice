@@ -346,6 +346,8 @@ export default {
   restoreTabsFailed: 'Geöffnete Tabs konnten nicht wiederhergestellt werden: {error}',
   tabsNotReopened:
     'Nicht erneut geöffnet: {names}. Öffnen Sie über „Zuletzt verwendet“; der Browser fragt eventuell nach der Berechtigung.',
+  openedStoredCopy:
+    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
   updateReady:
     'Eine neue Version von GladOffice ist verfügbar. Laden Sie neu, um sie zu verwenden.',
   newVersionReload:

@@ -81,10 +81,11 @@
       if (!target.text || !ed.doc.layers.includes(target)) return
       const { textAt, restyleText } = await import('./commit')
       const at = textAt(target)
-      await restyleText(ed.ctx, target, () => {
+      const loses = await restyleText(ed.ctx, target, () => {
         const runs = applyStyle(runsOf(at), 0, at.value.length, patch)
         return { ...at, ...fromRuns(runs, { ...baseStyle(at), ...patch }) }
       })
+      if (loses) (await import('./open')).tellPsdLoss(ed.ctx)
     })
     if (!continuous || !ed.queue.lastTurn) return work
     restyling = { layer: target, patch, turn: ed.queue.lastTurn }

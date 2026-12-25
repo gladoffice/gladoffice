@@ -278,6 +278,8 @@ export default {
   lossArtboardsMoved:
     'Memangkas, memutar, membalikkan atau mengubah saiz imej akan mengalih keluar papan seni.',
   lossGuides: 'garis panduan',
+  lossGuidesMoved:
+    'Memangkas, memutar, membalikkan atau mengubah saiz imej akan mengalih keluar garis panduan.',
   lossChannels: 'saluran alfa',
   lossPaths: 'laluan tersimpan',
   lossComps: 'komposisi lapisan',
@@ -285,6 +287,8 @@ export default {
   lossMotion: 'video foto bergerak',
   lossUndrawn:
     'Gambar dipaparkan tanpa perkara berikut, tetapi menyimpan sebagai PSD mengekalkannya: {items}.',
+  lossTextSettings:
+    'Teks ini kehilangan tetapan Photoshop yang tiada dalam editor ini, seperti jarak huruf, jarak baris dan penjajaran. Buat asal akan mengembalikannya.',
   lossHdr:
     'Penyimpanan tidak menyertakan peta gandaan HDR, jadi foto kelihatan kurang terang pada skrin HDR.',
   restoredFlat:

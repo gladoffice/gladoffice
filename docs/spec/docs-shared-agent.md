@@ -719,7 +719,11 @@ Acceptance:
   status stays `ok` and the file is written. `batchCounts` takes the no-op count for any
   `*_apply` with that notion; `sheet apply` already words its no-ops (`clearFilter` on
   a sheet without a filter) as `op_warning`s with their index, and `slides apply`
-  rejects them (`applyHeaderFooter`: nothing changed).
+  rejects them (`applyHeaderFooter`: nothing changed). A `findReplace` that finds nothing is
+  rejected in documents and slides, where one op reads the whole file. In a sheet it is an
+  `op_no_change` with "0 replaced": an op there covers at most 2,000 cells, so a large sheet
+  takes several, and a part without a match is normal (`a replace that finds nothing warns, and
+the batch goes on`, `packages/cli/tests/xlsx.test.ts`).
 - **Track Changes switched on.** `docs apply` without `--track` on a document whose settings
   switch Track Changes on (`w:trackRevisions`) makes the edits untracked, as asked, and
   gives the warning `track_changes_on`, with `--dry-run` too. Comment ops, accepting or
@@ -982,7 +986,12 @@ op catalogue, reference and library tools) loads with the mount's first agent ca
 press or queue send, through `lazyAgentSurface` ([agent-editors.md](agent-editors.md),
 Lifecycle). Docs' first open carries only the mount: its launch, queue (Locate included)
 and track ports; the op registry, validators and runners stay in it, since the paragraph
-controls run their edits through them (`runUiOps`). The surface is a chunk of its own, about
+controls run their edits through them (`runUiOps`). Of the writer it holds the state its card
+shows and Stop, Keep and Discard; the protocol (the context, the HTML reader and writer) and the
+live draft (`renderer/ai/document-writing.ts`) come with the surface that runs the call, about
+17 KB Brotli out of the first open since 2026-12-24 (`Docs fails the build when its navigation
+pane, text-file, chart, shape-gallery or Ask AI parts enter the opening`,
+`tools/tests/check-web-build-lazy.test.mjs`). The surface is a chunk of its own, about
 18 KB Brotli, like the other editors' surfaces, with the small shared attachment and
 library-search helpers it imports. Execution passes its call options (progress) through.
 Nothing needs following before the load: a run, a captured selection or a queued batch

@@ -506,7 +506,9 @@ required parameter is the invalid_argument envelope`, `packages/cli/tests/mcp-pa
 - **A folder that refuses the write.** An output, or a folder made for it, that the system
   refuses (read-only folder or drive, no permission) fails with `not_writable` (exit 2), naming
   the file asked for (`an output in a read-only folder is refused by its own name, not a temporary
-one`, `packages/cli/tests/fs-out.test.ts`).
+one`, `packages/cli/tests/fs-out.test.ts`). So does a file that is write-protected itself (no
+  write permission for anyone): the write is a rename, which asks the folder only (`a
+write-protected file is refused by name and stays as it was`, `packages/cli/tests/write-checked.test.ts`).
 - **A file changed since it was read** (2026-12-24). No write replaces a file the command read
   that another program has changed or deleted since: a second command, Word, a sync. The app does
   the same for its Save (shell.md, Saving). `read-files.ts` keeps the hash of the bytes each

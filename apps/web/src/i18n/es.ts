@@ -346,6 +346,8 @@ export default {
   restoreTabsFailed: 'No se pudieron restaurar las pestañas abiertas: {error}',
   tabsNotReopened:
     'Sin reabrir: {names}. Abre desde «Archivos recientes»; es posible que el navegador pida permiso.',
+  openedStoredCopy:
+    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
   updateReady: 'Hay una nueva versión de GladOffice disponible. Recarga para usarla.',
   newVersionReload: 'Hay una nueva versión de GladOffice disponible. Recarga para continuar.',
   reload: 'Recargar',

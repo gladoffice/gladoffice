@@ -343,6 +343,8 @@ export default {
   restoreTabsFailed: 'Otevřené karty se nepodařilo obnovit: {error}',
   tabsNotReopened:
     'Znovu neotevřeno: {names}. Otevřete z oblasti „Nedávné soubory“; prohlížeč může požádat o oprávnění.',
+  openedStoredCopy:
+    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
   updateReady:
     'Je k dispozici nová verze GladOffice. Načtěte stránku znovu, abyste mohli novou verzi používat.',
   newVersionReload:

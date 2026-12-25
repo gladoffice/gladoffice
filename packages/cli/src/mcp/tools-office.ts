@@ -42,7 +42,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       },
       'sheet',
       { key: 'formatted', kind: 'boolean', description: 'xlsx→csv/tsv: shown text, not values' },
-      { key: 'region', description: 'xlsx→csv, csv→xlsx: XX, e.g. DE (US)' },
+      { key: 'region', description: 'xlsx→csv, csv→xlsx: XX, e.g. DE, US' },
       {
         key: 'delimiter',
         choices: ['auto', 'comma', 'semicolon', 'tab'],
@@ -382,7 +382,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     options: [
       'sheet',
       'range',
-      'cols',
+      { key: 'cols', kind: 'string', description: 'only these columns of the range, e.g. A,C,E:G' },
       'max-rows',
       'where',
       'stats',

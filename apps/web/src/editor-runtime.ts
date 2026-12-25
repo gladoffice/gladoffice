@@ -519,7 +519,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     if (compare) send({ type: 'compare-formats', extensions: compare })
     if (focusAsked) focusGuard.handOver(() => handle?.focus?.())
     // from here on a part that does not arrive can be asked for again (config/whole-imports.ts)
-    Object.assign(globalThis, { gladofficeEditing: true })
+    Object.assign(globalThis, { gladofficeArrived: new Set<string>() })
     send({ type: 'mounted' })
   } catch (error) {
     files?.dispose()

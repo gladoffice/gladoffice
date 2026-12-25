@@ -347,6 +347,8 @@ export default {
   restoreTabsFailed: 'Impossible de restaurer les onglets ouverts : {error}',
   tabsNotReopened:
     'Non rouvert\u00a0: {names}. Ouvrez depuis «\u00a0Fichiers récents\u00a0»\u00a0; le navigateur peut demander une autorisation.',
+  openedStoredCopy:
+    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
   updateReady: 'Une nouvelle version de GladOffice est disponible. Rechargez pour l’utiliser.',
   newVersionReload: 'Une nouvelle version de GladOffice est disponible. Rechargez pour continuer.',
   reload: 'Recharger',

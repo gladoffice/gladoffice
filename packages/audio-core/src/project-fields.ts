@@ -7,7 +7,8 @@
  */
 
 export const GLADAUDIO_SCHEMA = 1
-export const GLADAUDIO_MINOR = 0
+/** 1: `tags` */
+export const GLADAUDIO_MINOR = 1
 
 /** each strict level's fields, in the order of the format's tables (Layout) */
 export const PROJECT_FIELDS = [
@@ -19,6 +20,7 @@ export const PROJECT_FIELDS = [
   'bits',
   'name',
   'meta',
+  'tags',
   'sources',
   'tracks',
   'labels',
@@ -93,6 +95,22 @@ export const COLOURS = [
 /** a name of a growing list: a letter or digit, then up to 99 letters, digits, `.`, `_`, `:` or `-` */
 export const GROWING_NAME = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/
 
+/** a tag's name: what a Vorbis comment allows */
+export const TAG_NAME = /^[ -<>-}]{1,100}$/
+/**
+ * the names no tag of `tags` has: those the tag reader fills `meta` and the labels from, in every
+ * kind of file (`TAG_IDS`, tags.ts; a test holds them equal), pictures, and the sound's own layout
+ */
+export const OWN_TAG = new RegExp(
+  `^(?:${[
+    'TITLE|ARTIST|COMPOSER|LYRICIST|DESCRIPTION|LICENSE|ALBUM|DATE|LANGUAGE|CHAPTER\\d.*',
+    'TIT2|TPE1|TCOM|TEXT|COMM|TCOP|TALB|TDRC|TYER|TDAT|TIME',
+    'INAM|IART|ICMT|IKEY|ICOP|IPRD|ICRD',
+    'METADATA_BLOCK_PICTURE|COVERART|WAVEFORMATEXTENSIBLE_CHANNEL_MASK',
+  ].join('|')})$`,
+  'i',
+)
+
 /** a media entry: the first 16 hex digits of the SHA-256 of its bytes and its extension */
 export const MEDIA_FILE = /^media\/([0-9a-f]{16})\.(wav|flac|mp3|m4a|aac|ogg|opus|weba)$/
 
@@ -138,6 +156,9 @@ export const LIMITS = {
   duckingSeconds: 10,
   trackName: 200,
   text: 1_000,
+  /** the tags beside `meta`, and the UTF-16 units of one */
+  tags: 500,
+  tagText: 65_536,
 } as const
 
 /** A name or label within its limit, counted in code points as the reader counts it. */

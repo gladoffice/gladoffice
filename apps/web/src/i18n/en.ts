@@ -431,6 +431,9 @@ export const en = {
   // {names}: file names, separated by commas; the browser's own question about reading a file
   tabsNotReopened:
     'Not reopened: {names}. Open from Recent files; the browser may ask for permission.',
+  // {names}: file names, separated by commas; may follow "Files restored…"
+  openedStoredCopy:
+    'Could not be read: {names}. The copy kept by GladOffice opened instead; the file may be newer.',
   updateReady: 'A new version of GladOffice is available. Reload to use it.',
   newVersionReload: 'A new version of GladOffice is available. Reload to continue.',
   reload: 'Reload',

@@ -13,6 +13,7 @@ import {
   MP3_TOO_LONG,
   type AudioDoc,
 } from '@gladoffice/audio-core'
+import { chapterLabels, sameLabels } from '@gladoffice/audio-core/chapters'
 import {
   infoFault,
   inPlaceWriterOf,
@@ -32,6 +33,7 @@ import {
   type RecoverySource,
 } from '@gladoffice/audio-core/recovery-source'
 import { soundInfo, tagLoss } from '@gladoffice/audio-core/tags-file'
+import { projectTags } from '@gladoffice/audio-core/text-tags'
 import { inSlices } from '@gladoffice/platform/slices'
 import { withBeat } from './alive'
 import type { AudioController } from './controller.svelte'
@@ -94,6 +96,8 @@ interface SoundSave {
   tagSource: Uint8Array | undefined
   /** the Info the sound file on disk holds, as read */
   diskMeta: AudioDoc['meta']
+  /** the labels it holds */
+  diskLabels: AudioDoc['labels']
   /** the editor's one Info writer, its failure worded in the user's language */
   tagged: (
     bytes: Uint8Array,
@@ -111,13 +115,14 @@ interface SoundSave {
  * planSave): the opened file's own bytes, only when neither the sound (doc.soundEdited) nor
  * the Info changed since it was opened or saved, no format was chosen with a bitrate and the
  * destination's encoding is the file's actual one; else the mix encoded with that encoding's
- * exact writer (a float WAV stays float), with the labels as cue points in a WAV and the Info
- * tagged. `quiet` (a recovery copy, the
+ * exact writer (a float WAV stays float), with the labels as cue points in a WAV, as chapters in
+ * an MP3, FLAC or Ogg, and the Info tagged. `quiet` (a recovery copy, the
  * agent's export) shows no status; `inPlace`: the destination is the source file itself (a
  * plain Save), where Info the file cannot take refuses before anything is written; `chosen`:
  * the format was chosen (Save As, an export), so its own encoding is the destination's;
  * `explicit`: a chosen format with a bitrate; `recovery`: a recovery copy, always the mix
- * encoded, never the file itself (a float WAV's as float). `dropped`: the fields left out.
+ * encoded, never the file itself (a float WAV's as float). `dropped`: the fields left out,
+ * `labels` where the file does not hold them as they are now.
  * Nothing awaits before the encode starts: "Saving…" shows in the same turn as the Save (Long
  * actions).
  */
@@ -131,10 +136,13 @@ async function soundBytes(
     explicit,
     recovery = false,
   }: { inPlace: boolean; chosen: boolean; explicit: boolean; recovery?: boolean },
-  { doc, revision, controller, source, tagSource, diskMeta, tagged, onProgress, signal }: SoundSave,
+  save: SoundSave,
 ): Promise<{ bytes: Uint8Array; state: AudioDoc['state']; rev: number; dropped: string[] }> {
+  const { doc, revision, controller, source, tagSource, diskMeta, diskLabels } = save
+  const { tagged, onProgress, signal } = save
   let state = doc.state
   let rev = revision()
+  let { length, moved } = doc
   const infoChanged = !sameInfo(state.meta, diskMeta)
   // a plain Save of the file on disk is into its actual encoding (sniffed: a float WAV
   // named .flac stays a float WAV); a chosen format is that format's own encoding
@@ -150,7 +158,10 @@ async function soundBytes(
       })
   if (plan?.route === 'refuse')
     throw new Error(controller.t('infoNotWritten', { reason: plan.why }))
-  if (plan?.route === 'keep' && source) return { bytes: source, state, rev, dropped: [] }
+  if (plan?.route === 'keep' && source) {
+    const dropped = sameLabels(state.labels, diskLabels) ? [] : ['labels']
+    return { bytes: source, state, rev, dropped }
+  }
   // an encode with the destination encoding's exact writer (a float WAV as float)
   const float =
     plan?.route === 'encode'
@@ -177,6 +188,7 @@ async function soundBytes(
             async (cancel, progress) => {
               state = doc.state
               rev = revision()
+              ;({ length, moved } = doc)
               return encode(id, await inSlices(mixSteps(doc), cancel), doc.sampleRate, {
                 signal: cancel,
                 progress: (share) => {
@@ -199,15 +211,18 @@ async function soundBytes(
       throw new Error(controller.t('mp3TooLong'), { cause: error })
     throw error
   }
-  // a WAV keeps the labels as cue points; another format cannot (docs/spec/audio.md, Labels)
+  // a WAV keeps the labels as cue points, `tagged` writes them as chapters elsewhere
+  // (docs/spec/audio.md, Labels)
   const labelled =
     (id === 'wav' || id === 'wav24') && state.labels.length
       ? (await import('@gladoffice/audio-core/wav-labels')).withWavLabels(sound, state.labels)
       : sound
   // the Info the format holds is in the file as asked, or the save is refused; what it
   // cannot hold is left out and named; into the file itself nothing may be left out (Tags);
-  // a FLAC from a FLAC carries its cover art
-  const how = { toSource: inPlace, source: tagSource ?? source, from: doc }
+  // a FLAC from a FLAC carries its cover art. The labels are the mixed state's, as the sound is
+  const marked = { labels: state.labels, sampleRate: doc.sampleRate, length }
+  const from = { channelCount: doc.channelCount, sampleRate: doc.sampleRate, moved }
+  const how = { toSource: inPlace, source: tagSource ?? source, from, marked }
   const out = tagged(labelled, state.meta, how)
   return { bytes: out.bytes, state, rev, dropped: out.dropped }
 }
@@ -241,12 +256,17 @@ function recoveryCopy(
 
 /** what the editor takes, as one value (the editor reads it after one dynamic import) */
 export const soundInfoParts = {
+  chapterLabels,
+  // here, as a save loads its parts from its own modules (shell.md, Idle preload)
+  bitrateDialog: () => import('./ask-bitrate'),
   infoFault,
   InfoNotWritten,
   mp3Kbps,
+  projectTags,
   recoveryCopy,
   recoverySource,
   sameInfo,
+  sameLabels,
   soundBytes,
   soundEncoding,
   soundInfo,
