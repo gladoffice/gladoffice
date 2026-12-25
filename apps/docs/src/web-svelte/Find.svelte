@@ -2,7 +2,6 @@
 <!-- Modified by GladOffice. -->
 <script lang="ts">
   import { tick, untrack } from 'svelte'
-  import type { Node } from '@tiptap/pm/model'
   import type { Transaction } from '@tiptap/pm/state'
   import { joinList, type Lang } from '@gladoffice/i18n'
   import { placesLeft } from '@gladoffice/docs-core/ai/find-places'
@@ -76,7 +75,12 @@
   let gotoMiss = $state(false)
   let doc = $state.raw(untrack(() => editor.state.doc))
   // what the last Replace All did, said until the query or an option changes
-  let replaced = $state.raw<{ query: string; options: FindOptions; count: number } | null>(null)
+  let replaced = $state.raw<{
+    query: string
+    options: FindOptions
+    replacement: string
+    count: number
+  } | null>(null)
   let alive = false
   let focusVersion = 0
   const gotoItems = $derived(
@@ -98,15 +102,12 @@
     if (!query || searchState.scanning || (searchState.matches.length && !told)) return []
     const compiled = compileFind(query, options)
     if (!compiled.ok) return []
-    const holds = (p: Node) => findInTextblock(p, 0, compiled.query, options).length > 0
-    // a new text that holds the old one would be named as left
-    if (
-      told &&
-      replacement &&
-      holds(doc.type.schema.node('docParagraph', null, doc.type.schema.text(replacement)))
+    const left = placesLeft(
+      doc,
+      outsideBody?.() ?? [],
+      (p) => findInTextblock(p, 0, compiled.query, options).length > 0,
+      told?.replacement,
     )
-      return []
-    const left = placesLeft(doc, outsideBody?.() ?? [], holds)
     return [...new Set(left.flatMap(({ kind }) => (kind ? [t(PLACE_KEYS[kind])] : [])))]
   })
   $effect(() => {
@@ -217,7 +218,7 @@
         for (const match of matches) applyReplacement(tr, match)
         return true
       })
-    const asked = { query, options, count: matches.length }
+    const asked = { query, options, replacement, count: matches.length }
     replaced = all && !replaceElsewhere ? asked : null
     if (all)
       void replaceElsewhere?.(

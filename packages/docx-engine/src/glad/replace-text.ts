@@ -34,6 +34,11 @@ export function replaceInPart(xml: string, hits: FindHits, author?: string, inBo
     LOCKED.test(/[^]*?<w:sdtContent/.exec(xml.slice(el.start, el.end))?.[0] ?? '')
   const holds = (el: El) => HOLDERS.test(el.name) && !(by && /ins|moveTo/.test(el.name) && !own(el))
 
+  // the runs that hold a text box: the box is changed in them, so their own text stays
+  const anchors = new Set(
+    els.flatMap((el) => (el.name === 'w:txbxContent' ? ancestorsOf(els, el) : [])),
+  )
+
   const lines = new Map<El, { run: El; raw: string; text: string }[]>()
   let field = 0
   for (const el of els) {
@@ -48,9 +53,11 @@ export function replaceInPart(xml: string, hits: FindHits, author?: string, inBo
     if (at < 0 || (inBody && !nested && !boxed)) continue
     let text = attrOf(el, 'w:type') ? undefined : TEXT_OF[el.name]
     if (el.name === 'w:t') text = decodeEntities(xml.slice(el.innerStart, el.innerEnd))
-    if (field || !around.slice(0, at).every(holds) || around.some(locked)) text = undefined
+    if (field || anchors.has(run) || !around.slice(0, at).every(holds) || around.some(locked))
+      text = undefined
     const line = lines.get(around[at]!) ?? []
-    lines.set(around[at]!, [...line, { run, raw: xml.slice(el.start, el.end), text: text ?? '\0' }])
+    lines.set(around[at]!, line)
+    line.push({ run, raw: xml.slice(el.start, el.end), text: text ?? '\0' })
   }
 
   let count = 0
@@ -72,9 +79,14 @@ export function replaceInPart(xml: string, hits: FindHits, author?: string, inBo
     for (const run of new Set(cut.filter((piece) => piece.hits.length).map((piece) => piece.run))) {
       const format = /^<w:r\b[^>]*>(?:\s*<w:rPr>[^]*?<\/w:rPr>(?!\s*<\/w:rPrChange>))?/
       const open = format.exec(xml.slice(run.start, run.end))![0]
-      const runOf = (content: string) =>
-        content && `${open}${content.replaceAll('</w:t><w:t xml:space="preserve">', '')}</w:r>`
       const tracked = by && !ancestorsOf(els, run).some(own)
+      const runOf = (content: string) => {
+        // a recorded format change goes with every piece, each with its own id
+        const start = tracked
+          ? open.replace(/(<w:rPrChange\b[^>]*w:id=")\d+/, (_, head) => head + ++id)
+          : open
+        return content && `${start}${content}</w:r>`
+      }
       let out = ''
       let plain = ''
       const change = (tag: 'ins' | 'del', text: string) => {

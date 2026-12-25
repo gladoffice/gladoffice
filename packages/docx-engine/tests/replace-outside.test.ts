@@ -15,6 +15,8 @@ const r = (text: string, rPr = '') => `<w:r>${rPr}<w:t xml:space="preserve">${te
 const p = (inner: string) => `<w:p>${inner}</w:p>`
 const B = '<w:rPr><w:b/></w:rPr>'
 const by = (author: string) => `w:id="4" w:author="${author}" w:date="2026-12-01T00:00:00Z"`
+/** neighbouring w:t of a run as one */
+const joined = (xml: string) => xml.replaceAll('</w:t><w:t xml:space="preserve">', '')
 const words = (xml: string) => xml.replace(/<w:(?:tab|br)\/>/g, '|').replace(/<[^>]+>/g, '')
 
 it('replaces across runs in the format of the run the match starts in, and keeps the other bytes', () => {
@@ -24,7 +26,7 @@ it('replaces across runs in the format of the run the match starts in, and keeps
     hits('Acme', 'A&B'),
   )
   expect(count).toBe(1)
-  expect(xml).toBe(p(r('My A&amp;B', B) + r(' &lt;x&gt;')) + other)
+  expect(joined(xml)).toBe(p(r('My A&amp;B', B) + r(' &lt;x&gt;')) + other)
 })
 
 it('a match over a tab and a replacement with a tab and a line break', () => {
@@ -68,10 +70,28 @@ it('with an author, the change is tracked: accepted it reads as new, rejected as
 it("the author's own insertion is changed directly, another's stays", () => {
   const inserted = (author: string) => p(`<w:ins ${by(author)}>${r('Acme one')}</w:ins>`)
   const own = replaceInPart(inserted('Ann'), hits('Acme', 'Apex'), 'Ann')
-  expect(own.xml).toBe(inserted('Ann').replace('Acme', 'Apex'))
+  expect(joined(own.xml)).toBe(inserted('Ann').replace('Acme', 'Apex'))
   const bobs = inserted('Bob')
   expect(replaceInPart(bobs, hits('Acme', 'Apex'), 'Ann')).toEqual({ xml: bobs, count: 0 })
   expect(replaceInPart(bobs, hits('Acme', 'Apex')).count).toBe(1)
+})
+
+it('text beside a kept space keeps it, and a run with a text box changes the box alone', () => {
+  const spaced = '<w:r><w:t>abc</w:t><w:t xml:space="preserve">Acme </w:t></w:r>'
+  expect(replaceInPart(p(spaced), hits('Acme', 'Apex')).xml).toContain(
+    '<w:t xml:space="preserve"> </w:t>',
+  )
+  const box = `<w:r><w:t>Acme</w:t><w:pict><w:txbxContent>${p(r('Acme'))}</w:txbxContent></w:pict></w:r>`
+  const { xml, count } = replaceInPart(p(box), hits('Acme', 'Apex'))
+  expect([words(xml), count]).toEqual(['AcmeApex', 1])
+})
+
+it('a recorded format change goes with each piece under its own id', () => {
+  const format = `<w:rPr><w:b/><w:rPrChange ${by('Bob')}><w:rPr/></w:rPrChange></w:rPr>`
+  const { xml } = replaceInPart(p(r('To Acme now', format)), hits('Acme', 'Apex'), 'Ann')
+  expect(xml.match(/<w:rPrChange/g)).toHaveLength(3)
+  const ids = [...xml.matchAll(/w:id="(\d+)"/g)].map(([, id]) => id)
+  expect(new Set(ids).size).toBe(ids.length)
 })
 
 it('in the file: every header, footer, note and text box, and neither the body nor a kept place', async () => {
@@ -97,7 +117,8 @@ it('in the file: every header, footer, note and text box, and neither the body n
     return Object.fromEntries(xml)
   }
   const done = await replaceOutside(bytes, hits('Acme', 'Apex'))
-  expect(done!.count).toBe(3)
+  // the text box is counted by what the session takes of it (takenHits)
+  expect(done!.count).toBe(2)
   expect(await parts(done!.bytes)).toEqual({
     document: 'AcmeApexApex',
     header: 'Apex',

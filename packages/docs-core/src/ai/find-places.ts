@@ -2,7 +2,8 @@
 // Where a text still stands that a replacement in the body does not reach: for the Find panel
 // (docs-navigation-ui.md) and findReplace's answer (docs-shared-agent.md).
 import type { Node as PmNode } from '@tiptap/pm/model'
-import type { Run, TextboxDisplay } from '@gladoffice/docx-engine'
+import type { TextboxDisplay } from '@gladoffice/docx-engine'
+import { liveLine } from '../editor/settle-elsewhere'
 import type { FindPlace } from './ops'
 import type { AiCommentsAccess, AiHeaderFooterAccess } from './tools'
 import type { AiNotesAccess } from './note-ops'
@@ -23,8 +24,6 @@ export const textOutsideBody = (
   })),
 ]
 
-const lineOf = (runs: Run[]) => runs.map((run) => (run.del ? '' : run.text)).join('')
-
 function keptBlock({ attrs }: PmNode, index: number): FindPlace {
   const boxes = attrs.textboxes as TextboxDisplay[] | null
   return {
@@ -33,26 +32,27 @@ function keptBlock({ attrs }: PmNode, index: number): FindPlace {
     // the preview of a text box stays as read when the person edits the box
     text: boxes
       ? [
-          lineOf(attrs.strayRuns ?? []),
-          ...boxes.flatMap((box) => box.paras.map((para) => lineOf(para.runs))),
+          liveLine(attrs.strayRuns ?? []),
+          ...boxes.flatMap((box) => box.paras.map((para) => liveLine(para.runs))),
         ].join('\n')
       : String(attrs.previewText ?? ''),
   }
 }
 
+/** `replacement`: what the text was just replaced with; when it holds the text too, none is named */
 export function placesLeft(
   doc: PmNode,
   outside: FindPlace[],
   found: (paragraph: PmNode) => boolean,
+  replacement?: string,
 ): FindPlace[] {
   const { schema } = doc.type
+  const holds = (line: string) =>
+    !!line && found(schema.nodes.docParagraph!.create(null, schema.text(line)))
+  if (replacement && holds(replacement)) return []
   const places = [...outside]
   doc.forEach((node, _pos, index) => {
     if (node.type.name === 'docProtected') places.push(keptBlock(node, index))
   })
-  return places.filter(({ text }) =>
-    text
-      .split('\n')
-      .some((line) => line && found(schema.nodes.docParagraph!.create(null, schema.text(line)))),
-  )
+  return places.filter(({ text }) => text.split('\n').some(holds))
 }

@@ -1,8 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
-import { readSections, readSectionSettings, type ParsedDocFull } from '@gladoffice/docx-engine'
+import {
+  readSections,
+  readSectionSettings,
+  type FindHits,
+  type ParsedDocFull,
+  type settleOutside,
+} from '@gladoffice/docx-engine'
 import { pmDocOptions } from '@gladoffice/docs-core/editor/convert'
 import { hfDocStrips, trailingTitlePg } from '@gladoffice/docs-core/editor/hf-sections'
-import { holdsElsewhere, takeSettled } from '@gladoffice/docs-core/editor/settle-elsewhere'
+import {
+  holdsElsewhere,
+  takenHits,
+  takeSettled,
+} from '@gladoffice/docs-core/editor/settle-elsewhere'
 import type { Transaction } from '@tiptap/pm/state'
 import {
   captureDocsStores,
@@ -39,17 +49,20 @@ export async function settleElsewhere(
   const was = sourceOf(file)
   if (!was || !holdsElsewhere(was)) return null
   const { settleOutside } = await import('./engine-on-use')
-  return rewriteElsewhere(file, (bytes, kept) => settleOutside(bytes, mode, kept))
+  const done = await rewriteElsewhere(file, (bytes, kept) => settleOutside(bytes, mode, kept))
+  return done && done.tr
 }
 
 /**
  * Changes the places outside the text that the session has not edited: in the file's source and in
- * the stores of `file`, and in the text by the transaction it gives.
+ * the stores of `file`, and in the text by the transaction it gives. With `hits`, how many of them
+ * were replaced; when none, nothing changes.
  */
 export async function rewriteElsewhere(
   file: FileActionContext,
-  rewrite: (bytes: Uint8Array, kept: string) => Promise<Uint8Array | null>,
-): Promise<Transaction | null> {
+  rewrite: (bytes: Uint8Array, kept: string) => ReturnType<typeof settleOutside>,
+  hits?: FindHits,
+): Promise<{ tr: Transaction; count: number } | null> {
   const was = sourceOf(file)
   if (!was) return null
   const edited = Object.entries(storesOf(was)).flatMap(([place, stores]) =>
@@ -59,29 +72,25 @@ export async function rewriteElsewhere(
       ? []
       : [place],
   )
-  const bytes = await rewrite(was.internal.originalBytes, edited.join(' '))
-  if (!bytes) return null
-  const now = await parseDocxOffThread(bytes, { owned: true })
+  const done = await rewrite(was.internal.originalBytes, edited.join(' '))
+  if (!done) return null
+  const now = await parseDocxOffThread(done.bytes, { owned: true })
+  const tr = takeSettled(file.editor!.state.tr, was, now, pmDocOptions)
+  const count = done.count + (hits ? takenHits(tr.before, tr.doc, hits) : 0)
+  if (hits && !count) return null
   const next = Object.entries(storesOf(now)).filter(([place]) => !edited.includes(place))
   const source = (file.doc!.sources ??= [was]).push(now) - 1
   installDocsStores(
     file,
     Object.assign(captureDocsStores(file), { source }, ...next.map(([, stores]) => stores)),
   )
-  return takeSettled(file.editor!.state.tr, was, now, pmDocOptions)
+  return { tr, count }
 }
 
-/** For Accept All itself, which goes on from this transaction, so that one Undo takes all back. */
-export const settledElsewhere = (
-  file: { readonly current: FileActionContext },
-  mode: 'accept' | 'reject',
-) =>
-  asOneStep(
-    () => file.current,
-    (draft) => settleElsewhere(draft, mode),
-  )
-
-/** The transaction with the change of the stores in it; none if they were edited meanwhile. */
+/**
+ * The transaction with the change of the stores in it, so that one Undo takes all back; none if
+ * they were edited meanwhile.
+ */
 export async function asOneStep(
   file: () => FileActionContext,
   change: (draft: FileActionContext) => Promise<Transaction | null>,

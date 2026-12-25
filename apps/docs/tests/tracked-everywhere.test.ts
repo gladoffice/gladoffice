@@ -239,5 +239,5 @@ it('a place the session has edited keeps its changes and the edit, and is named'
 it('the settled file is compressed as the opened one was', async () => {
   const long = PLAIN.repeat(2000)
   const bytes = new Uint8Array(await buildDocx({ ...PLACES.header, bodyXml: long }))
-  expect((await settleOutside(bytes, 'accept'))!.length).toBeLessThan(long.length)
+  expect((await settleOutside(bytes, 'accept'))!.bytes.length).toBeLessThan(long.length)
 })

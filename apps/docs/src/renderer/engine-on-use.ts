@@ -20,15 +20,8 @@ export {
   settleOutside,
 } from '@gladoffice/docx-engine'
 
-export async function replaceElsewhere(file: FileActionContext, hits: FindHits, author?: string) {
-  let count = 0
-  const tr = await rewriteElsewhere(file, async (bytes, kept) => {
-    const done = await replaceOutside(bytes, hits, author, kept)
-    count = done?.count ?? 0
-    return done && done.bytes
-  })
-  return { tr, count }
-}
+export const replaceElsewhere = (file: FileActionContext, hits: FindHits, author?: string) =>
+  rewriteElsewhere(file, (bytes, kept) => replaceOutside(bytes, hits, author, kept), hits)
 
 /** The Find panel's Replace All outside the body. */
 export async function replaceAllElsewhere(
@@ -45,8 +38,8 @@ export async function replaceAllElsewhere(
   try {
     const tr = await asOneStep(file, async (draft) => {
       const done = await replaceElsewhere(draft, hits, enabled ? author : undefined)
-      count = done.count
-      return done.tr
+      count = done?.count ?? 0
+      return done && done.tr
     })
     if (!tr || !editor.isEditable || generation !== currentDocGeneration(editor)) return 0
     if (joins && tr.before === doc) tr.setMeta('appendedTransaction', tr)

@@ -2,6 +2,7 @@
 // Replace All in headers, footers, notes and text boxes (docs-navigation-ui.md; docs-word-fidelity.md, 10).
 import { countTrackedChangesXml } from '@gladoffice/docx-engine'
 import JSZip from 'jszip'
+import type { Node as PmNode } from '@tiptap/pm/model'
 import { flushSync } from 'svelte'
 import { expect, it } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
@@ -9,7 +10,7 @@ import { PLACES } from '../../../packages/docx-engine/tests/helpers/tracked-plac
 import { fixture } from './helpers/agent-controller-fixture'
 
 /** "Kept" in the body, a header, a footer, a footnote and a text box */
-async function open(track = false) {
+async function open(track = false, more = '') {
   const plain = (xml?: string) =>
     (xml ?? '')
       .replace(/<w:ins\b.*?<\/w:ins>|<w:del\b.*?<\/w:del>/g, '')
@@ -20,7 +21,8 @@ async function open(track = false) {
       ...note,
       bodyXml:
         plain(note.bodyXml) +
-        plain(PLACES['text box']!.bodyXml).split('</w:p>').slice(1).join('</w:p>'),
+        plain(PLACES['text box']!.bodyXml).split('</w:p>').slice(1).join('</w:p>') +
+        plain(more),
       extraParts: note.extraParts!.map((part) => ({ ...part, xml: plain(part.xml) })),
       headerXml: plain(PLACES.header!.headerXml),
       footerXml: plain(PLACES.header!.headerXml),
@@ -100,6 +102,23 @@ it('a header edited in this session stays as it is; the other places are replace
   expect(Object.values(after).join('')).toContain('Kept here')
   expect(holding(after, 'Changed')).toEqual(['word/document.xml', 'word/footnotes.xml'])
   expect(controller.editor.can().undo()).toBe(true)
+})
+
+it('counts a text box or nested table only where the document still holds it', async () => {
+  const without = async (gone: (node: PmNode) => boolean) => {
+    const { controller, parts, replaceAll } = await open(false, PLACES['nested table']!.bodyXml)
+    const { doc, tr } = controller.editor.state
+    doc.forEach((node, pos) => {
+      if (gone(node)) tr.delete(tr.mapping.map(pos), tr.mapping.map(pos + node.nodeSize))
+    })
+    controller.editor.view.dispatch(tr)
+    const count = await replaceAll('Kept', 'Changed')
+    expect(holding(await parts(), 'Kept')).toEqual([])
+    return count
+  }
+  expect(await without(() => false)).toBe(5)
+  expect(await without((node) => !!node.attrs.textboxes)).toBe(4)
+  expect(await without((node) => node.type.name === 'docTable')).toBe(4)
 })
 
 it("the assistant's findReplace without a target does the same, and says where the text stays", async () => {

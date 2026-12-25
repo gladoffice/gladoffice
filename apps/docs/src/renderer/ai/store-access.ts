@@ -288,9 +288,9 @@ function accesses(
       },
       replaceElsewhere: async (hits, author) => {
         const { replaceElsewhere } = await import('../engine-on-use')
-        const { tr, count } = await replaceElsewhere(file, hits, author)
-        if (tr) editor.view.dispatch(tr)
-        return count
+        const done = await replaceElsewhere(file, hits, author)
+        if (done) editor.view.dispatch(done.tr)
+        return done?.count ?? 0
       },
       // pending list numbering, carried by the run's store step (docs-shared-agent.md, List numbering)
       lists: {

@@ -480,6 +480,7 @@ it(
     const r = await apply(docx, [op])
     expect(r.code, r.stdout).toBe(0)
     const { output } = r.json().detail.results[0]
+    expect(output).not.toContain('skipped')
     expect(output).toContain('3 replaced in headers, footers, notes and text boxes')
     expect(output).toContain('matches remain where findReplace does not reach: comment 0 (')
     const text = () =>

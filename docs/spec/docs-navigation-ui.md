@@ -41,7 +41,7 @@ where Track Changes is on (docs-word-fidelity.md, 10). It can be pressed when on
 hold the text. Then the panel says how many it replaced, and names the places that still hold
 the text, found by the function the assistant's findReplace uses (`ai/find-places.ts`):
 comments, charts, fields, locked or data-bound content controls, another author's pending
-insertion while changes are tracked, and headers, notes and text boxes edited since the last save, which
+insertion while changes are tracked, the text beside a text box in the paragraph that holds it, and headers, notes and text boxes edited since the last save, which
 no source holds yet. A replacement with `^p` stays in the body. When the new text holds the old
 one, no place is named. The places are named too when the body has no match, so a word seen in
 the header is not reported as missing. The line goes with the query or an option.

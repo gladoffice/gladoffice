@@ -94,10 +94,8 @@ export async function replaceElsewhere(
     const hits = opHits(op, editor.schema)
     const count = await replace(hits)
     all += count
-    // a new text that holds the old one would be named as left
-    const left = hits(String(op.replace)).length
-      ? undefined
-      : matchesLeft(placesLeft(editor.state.doc, outside(), (p) => !!hits(p.textContent).length))
+    const found = (p: PmDocNode) => hits(p.textContent).length > 0
+    const left = matchesLeft(placesLeft(editor.state.doc, outside(), found, String(op.replace)))
     const done = count && `${count} replaced in headers, footers, notes and text boxes`
     if (done || left) says.push(`op #${i} findReplace: ${[done, left].filter(Boolean).join('; ')}`)
   }
@@ -146,7 +144,8 @@ function runFindReplace(op: Op, env: RunEnv): OpResult {
       (from >= scoped.from && to <= scoped.to))
   for (const b of blocks) {
     if (b.node.type.name === 'docProtected') {
-      if (blockText(b.node).includes(find)) skippedProtected++
+      // without a target the places that keep the text are named instead (replaceElsewhere)
+      if (op.target && blockText(b.node).includes(find)) skippedProtected++
       continue
     }
     // a table's paragraphs one by one: matching never crosses a cell or paragraph
