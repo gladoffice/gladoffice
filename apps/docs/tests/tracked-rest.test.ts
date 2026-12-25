@@ -250,6 +250,14 @@ describe('properties', () => {
       ) + TAIL,
       '<w:kinsoku w:val="0"/>',
     ],
+    [
+      'a paragraph, only what the editor has no field for',
+      p(
+        'Text',
+        `<w:kinsoku/><w:jc w:val="right"/>${change('pPr', '<w:kinsoku w:val="0"/><w:jc w:val="right"/>')}`,
+      ) + TAIL,
+      '<w:kinsoku w:val="0"/>',
+    ],
   ] as const)
     it(`${name}: the change is listed and settled`, async () => {
       await act(body, (editor) => {
@@ -269,7 +277,7 @@ describe('properties', () => {
         await act(xml, (editor) => {
           settle(editor)
           doc = JSON.stringify(editor.getJSON(), (key, value) =>
-            /^original|^tblPrSettled$/.test(key) ? null : value,
+            /^original|^tblPrSettled$|^pPrRejected$/.test(key) ? null : value,
           )
         })
         return JSON.parse(doc)
@@ -277,6 +285,78 @@ describe('properties', () => {
       expect(await shown(body, acceptAllRevisions)).toEqual(await shown(open(accepted)))
       expect(await shown(body, rejectAllRevisions)).toEqual(await shown(open(rejected)))
     })
+
+  describe('a rejected change of a property Docs has no field for', () => {
+    const old = '<w:kinsoku w:val="0"/>'
+    const text = (jc: string) =>
+      p('Text', `<w:kinsoku/><w:jc w:val="right"/>${change('pPr', `${old}<w:jc w:val="${jc}"/>`)}`)
+    const center = (editor: Editor) => {
+      editor.commands.setTextSelection(after(editor, 'Te'))
+      editor.commands.updateAttributes('docParagraph', { align: 'center' })
+    }
+    const split = (editor: Editor) => {
+      editor.commands.setTextSelection(after(editor, 'Te'))
+      editor.commands.splitBlock()
+    }
+    const byAnn = (editor: Editor) => {
+      track(editor)
+      center(editor)
+    }
+    const EDITS: Record<string, ((editor: Editor) => void)[]> = {
+      'then centred': [rejectAllRevisions, center],
+      'centred before': [center, rejectAllRevisions],
+      'centred by another author before': [byAnn, rejectAllRevisions],
+      'then centred while tracking': [rejectAllRevisions, byAnn],
+      'then centred while tracking, and rejected': [rejectAllRevisions, byAnn, rejectAllRevisions],
+      'then centred while tracking, and accepted': [rejectAllRevisions, byAnn, acceptAllRevisions],
+      'then split': [rejectAllRevisions, split],
+    }
+    for (const [name, steps] of Object.entries(EDITS))
+      it(`stays rejected, in a cell too: ${name}`, async () => {
+        for (const jc of ['right', 'left'])
+          for (const body of [text(jc) + TAIL, table(row(text(jc))) + TAIL]) {
+            const xml = await act(body, (editor) => steps.forEach((step) => step(editor)))
+            const now = xml.replace(/<w:pPrChange.*?<\/w:pPrChange>/g, '')
+            expect(now).toContain(old)
+            expect(now).not.toContain('<w:kinsoku/>')
+          }
+      })
+  })
+
+  describe('a rejected change in a right-to-left paragraph', () => {
+    const extraStylesXml =
+      '<w:style w:type="paragraph" w:styleId="Rtl"><w:name w:val="Rtl"/><w:pPr><w:bidi/></w:pPr></w:style>'
+    const align = (value: string) => (editor: Editor) => {
+      editor.commands.setTextSelection(after(editor, 'Te'))
+      editor.commands.updateAttributes('docParagraph', { align: value })
+    }
+    // w:jc left is the right side of such a paragraph
+    for (const [name, own] of [
+      ['of its style', '<w:pStyle w:val="Rtl"/>'],
+      ['of its own', '<w:bidi/>'],
+    ] as const)
+      it(`keeps left and right on their sides, in a cell too: direction ${name}`, async () => {
+        const text = p(
+          'Text',
+          `${own}<w:jc w:val="center"/>${change('pPr', `${own}<w:kinsoku w:val="0"/><w:jc w:val="left"/>`)}`,
+        )
+        for (const bodyXml of [text + TAIL, table(row(text)) + TAIL])
+          for (const [steps, jc] of [
+            [[rejectAllRevisions], 'left'],
+            [[rejectAllRevisions, align('left')], 'right'],
+            [[rejectAllRevisions, align('center'), align('right')], 'left'],
+            [[align('left'), rejectAllRevisions], 'left'],
+          ] as const) {
+            const act = (editor: Editor) => {
+              steps.forEach((step) => step(editor))
+              expect(texts(editor)[0]).toBe(`${jc === 'left' ? 'right' : 'left'}:Text`)
+            }
+            const { xml } = saved(await editAndSave({ bodyXml, extraStylesXml }, act))
+            expect(xml).toContain(`<w:jc w:val="${jc}"/>`)
+            expect(xml).toContain('<w:kinsoku w:val="0"/>')
+          }
+      })
+  })
 
   it('a row inserted by one and given a height by another: each settles alone', async () => {
     const height = `<w:trHeight w:val="900" w:hRule="atLeast"/>${ins('Ann', 1)}${change('trPr', '')}`
@@ -288,6 +368,30 @@ describe('properties', () => {
     expect(ann).toContain('<w:trPrChange')
     expect(ann).toContain('w:val="900"')
     expect(ann).not.toContain('<w:ins ')
+  })
+})
+
+describe('a move', () => {
+  const range = (side: string, id: number, inner: string) =>
+    `<w:move${side}RangeStart w:id="${id}" w:name="move1" ${by('Bob').replace(/^\S+ /, '')}/>${inner}<w:move${side}RangeEnd w:id="${id}"/>`
+  const moved = (side: string) => `<w:move${side} ${by('Bob')}>${run('Moved')}</w:move${side}>`
+  const body =
+    `<w:p>${run('One')}${range('From', 1, moved('From'))}</w:p>` +
+    `<w:p>${run('Two')}${range('To', 2, moved('To'))}</w:p>${range('To', 3, TAIL)}`
+
+  for (const [mode, settle] of [
+    ['accepted', acceptAllRevisions],
+    ['rejected', rejectAllRevisions],
+  ] as const)
+    it(`${mode} leaves no mark of where it began or ended`, async () => {
+      expect(await act(body, settle)).not.toMatch(/<w:move/)
+    })
+
+  it('that stays pending keeps the marks of its range', async () => {
+    const xml = await act(body, (editor) =>
+      editor.commands.insertContentAt(after(editor, 'Tail'), '!'),
+    )
+    expect(xml).toContain(range('From', 1, moved('From')))
   })
 })
 

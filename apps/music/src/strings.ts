@@ -171,6 +171,7 @@ export const en = {
   pitchOutOfRange: 'That note would be outside the playable range.',
   tempoRange: 'Tempo must be between {min} and {max}.',
   pasteCut: 'The paste stopped at the end of the section; the rest of the clip was left out.',
+  lyricsCut: 'The track has no more notes for the lyrics; the rest of the words were left out.',
   timeSigRemoved:
     'Notes that no longer fit the new time signature were removed: {count}. Undo brings them back.',
   editRefused: 'That change could not be made.',
@@ -641,7 +642,7 @@ export const en = {
   issueVoiceUnplayable:
     'The sound kept for this track needs a newer GladOffice; the track plays as {fallback}.',
   // review r8 (docs/spec/music/interchange.md, Song metadata)
-  infoDropped: 'This format cannot hold {fields}, so the file was written without them.',
+  infoDropped: 'The file was written without {fields}.',
   sampledFile:
     'This song uses sampled instruments, which this version cannot play yet. It is read-only here; use Save As to keep a copy without the samples.',
   // a Save refused, as the score would not open again (docs/spec/music/format-ops.md, setBar)
@@ -657,6 +658,7 @@ type PendingKey =
   | 'issueVoiceUnplayable'
   | 'sampledFile'
   | 'infoDropped'
+  | 'lyricsCut'
   | 'lyricsVersions'
   | 'lyricsNewVersion'
   | 'lyricsRenameVersion'

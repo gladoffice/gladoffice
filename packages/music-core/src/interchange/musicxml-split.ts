@@ -1,56 +1,145 @@
 // SPDX-License-Identifier: Apache-2.0
+// Measures longer than a bar can be (docs/spec/music/interchange.md, MusicXML).
 import { SLIP, typeBase } from './musicxml-notes'
 import { child, number, value, type Xml } from './musicxml-xml'
 
 /** the longest bar the format holds: 16 whole notes, in ticks */
 export const LONGEST_BAR = 16 * 192
 
+/** a child of a measure at its time; `end` past `start` only for what lasts */
+interface Placed {
+  node: Xml
+  start: number
+  end: number
+}
+interface Timeline {
+  nodes: Placed[]
+  /** where a note or tuplet group starts and ends; a rest ends where it starts, for it may be cut */
+  spans: [number, number][]
+  divisions: number
+  /** its divisions change after its first note, so its pieces cannot count in one unit */
+  mixed: boolean
+}
+
+function timeline(measure: Xml | undefined, divisions: number): Timeline {
+  const nodes: Placed[] = []
+  const spans: [number, number][] = []
+  let mixed = false
+  let at = 0
+  let last = 0
+  /** where the tuplet being read ends: one span of its unit from its first note */
+  let tupletEnd = 0
+  for (const node of measure?.children ?? []) {
+    const ticks = (number(node, 'duration') * 48) / divisions
+    if (node.name === 'backup' || node.name === 'forward') {
+      if (node.name === 'backup') tupletEnd = 0
+      at = Math.max(0, at + (node.name === 'backup' ? -ticks : ticks))
+      continue
+    }
+    if (node.name === 'attributes') {
+      const next = number(node, 'divisions', divisions)
+      mixed ||= next !== divisions && spans.length > 0
+      divisions = next
+    }
+    const lasts = node.name === 'note' && !child(node, 'grace') && !child(node, 'chord')
+    if (!lasts) {
+      nodes.push({
+        node,
+        start: child(node, 'chord') && !child(node, 'grace') ? last : at,
+        end: at,
+      })
+      continue
+    }
+    const ratio = child(node, 'time-modification')
+    if (ratio && at > tupletEnd - SLIP) {
+      const unit = typeBase(value(ratio, 'normal-type') || value(node, 'type')) ?? 4
+      tupletEnd = at + (192 * number(ratio, 'normal-notes')) / unit
+      spans.push([at, tupletEnd])
+    }
+    nodes.push({ node, start: at, end: at + ticks })
+    spans.push([at, child(node, 'rest') ? at : at + ticks])
+    last = at
+    at += ticks
+  }
+  return { nodes, spans, divisions, mixed }
+}
+
+/** Where to cut a measure of every part: where no note sounds and no tuplet is open; none when it fits. */
+function cutTimes(parts: Timeline[]): number[] {
+  if (parts.some((part) => part.mixed)) return []
+  const cuts: number[] = []
+  let from = 0
+  let place = 0
+  let open = 0
+  const reach = (to: number) => {
+    if (to - from >= LONGEST_BAR + SLIP && place > from) cuts.push((from = place))
+    return to - from < LONGEST_BAR + SLIP
+  }
+  for (const [start, end] of parts.flatMap((part) => part.spans).sort((a, b) => a[0] - b[0])) {
+    reach(start)
+    if (start > open - SLIP) place = start
+    if (!reach(end)) return []
+    open = Math.max(open, end)
+  }
+  reach(Math.max(0, ...parts.flatMap((part) => part.nodes.map((n) => n.end))))
+  return cuts
+}
+
+function pieces(measure: Xml, { nodes, divisions }: Timeline, cuts: number[]): Xml[] {
+  return [0, ...cuts].map((from, k) => {
+    const to = cuts[k] ?? Infinity
+    const kids: Xml[] = []
+    let at = from
+    for (const { node, start, end } of nodes) {
+      const closing = node.name === 'barline' && (node.attrs.location ?? 'right') === 'right'
+      // the grace notes and marks at a cut lead into the next piece
+      const own = closing ? to === Infinity : start < to - SLIP && (start > from - SLIP || !k)
+      const rest = end > start && child(node, 'rest') && start < to - SLIP && end > from + SLIP
+      if (!own && !rest) continue
+      const begin = closing ? at : Math.max(start, from)
+      const move = ((begin - at) * divisions) / 48
+      if (Math.abs(move) > 1e-6) kids.push(timed(move < 0 ? 'backup' : 'forward', Math.abs(move)))
+      at = begin
+      if (rest && (start < from - SLIP || end > to + SLIP)) {
+        at = Math.min(end, to)
+        const kept = node.children.filter((c) => !['duration', 'type', 'dot'].includes(c.name))
+        const { children } = timed('', ((at - begin) * divisions) / 48)
+        kids.push({ ...node, children: [...kept, ...children] })
+        continue
+      }
+      kids.push(node)
+      if (node.name === 'note' && !child(node, 'grace') && !child(node, 'chord')) at = end
+    }
+    // implicit: irregular by declaration, so its length is not reported again
+    return { ...measure, attrs: { ...measure.attrs, implicit: 'yes' }, children: kids }
+  })
+}
+
+const timed = (name: string, duration: number): Xml => ({
+  name,
+  attrs: {},
+  text: '',
+  children: [{ name: 'duration', attrs: {}, text: String(duration), children: [] }],
+})
+
 /**
- * The measures of a score's only part, each one longer than a bar can be (chant is often one
- * measure) split between its notes (docs/spec/music/interchange.md, MusicXML). One that steps
- * back for a second voice stays as it is.
+ * The parts' measures, each one longer than a bar can be (chant is often one measure) split at
+ * the same times in every part. One with no such time stays as it is.
  */
 export function splitLongMeasures(
-  measures: Xml[],
+  parts: Xml[][],
   split: (index: number, count: number) => void,
-): Xml[] {
-  let divisions = 1
-  return measures.flatMap((measure, mi) => {
-    const cuts = [0]
-    let from = 0
-    let at = 0
-    // the last place to cut: its time, and the child after the note before it
-    let place = { at: 0, index: 0 }
-    let after = 0
-    /** where the tuplet being read ends: one span of its unit from its first note */
-    let tupletEnd = 0
-    for (const [i, node] of measure.children.entries()) {
-      if (node.name === 'attributes') divisions = number(node, 'divisions', divisions)
-      if (!['note', 'forward'].includes(node.name) || child(node, 'grace')) continue
-      const before = after
-      after = i + 1
-      if (child(node, 'chord')) continue
-      const ratio = child(node, 'time-modification')
-      // cut only where no tuplet is open; the grace notes before the note go with it
-      if (node.name === 'note' && (!ratio || at > tupletEnd - SLIP)) {
-        place = { at, index: before }
-        const unit = typeBase(value(ratio, 'normal-type') || value(node, 'type')) ?? 4
-        tupletEnd = at + (192 * number(ratio, 'normal-notes')) / unit
-      }
-      at += (number(node, 'duration') * 48) / divisions
-      if (at - from < LONGEST_BAR + SLIP) continue
-      if (place.at === from) return [measure]
-      cuts.push(place.index)
-      from = place.at
+): Xml[][] {
+  const out = parts.map((): Xml[] => [])
+  let lines = parts.map((): Timeline => timeline(undefined, 1))
+  for (let mi = 0; mi < Math.max(...parts.map((measures) => measures.length)); mi++) {
+    lines = parts.map((measures, p) => timeline(measures[mi], lines[p]!.divisions))
+    const cuts = cutTimes(lines)
+    if (cuts.length) split(mi, cuts.length + 1)
+    for (const [p, measures] of parts.entries()) {
+      const measure = measures[mi]
+      if (measure) out[p]!.push(...(cuts.length ? pieces(measure, lines[p]!, cuts) : [measure]))
     }
-    if (cuts.length === 1 || child(measure, 'backup')) return [measure]
-    split(mi, cuts.length)
-    // implicit: irregular by declaration, so its length is not reported again
-    const attrs = { ...measure.attrs, implicit: 'yes' }
-    return cuts.map((cut, k) => ({
-      ...measure,
-      attrs,
-      children: measure.children.slice(cut, cuts[k + 1]),
-    }))
-  })
+  }
+  return out
 }

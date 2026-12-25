@@ -91,6 +91,8 @@ it('music ABC gives every reader the same pitches: key changes by voice, acciden
       ),
     }))
     const { text } = exportAbc(doc)
+    // abcjs plays the overlays after a key change inside a line in the old key
+    expect(text).not.toMatch(/^(?!V:).*[A-Ga-g].*\[K:/m)
     const want = doc.tracks.map((t) =>
       doc.sections[0]!.bars.map((bar) => bar.notes[t.id]!.map((e) => e.pitch)),
     )

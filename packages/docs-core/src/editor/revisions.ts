@@ -181,6 +181,10 @@ export function collectRevisions(doc: PmNode): RevisionRange[] {
   return out.sort((a, b) => a.from - b.from)
 }
 
+/** false for a table's change of properties or cells whose file does not say what was before */
+export const hasWayBack = (doc: PmNode, { kind, from }: Pick<RevisionRange, 'kind' | 'from'>) =>
+  kind !== 'tablePrChange' || !!doc.nodeAt(from)!.attrs.prChange.old
+
 /** the number of changes Accept All takes in */
 export const revisionCount = (doc: PmNode): number => collectRevisions(doc).length
 

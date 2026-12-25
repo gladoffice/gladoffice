@@ -1,0 +1,14 @@
+diff --git a/lib/es/index.js b/lib/es/index.js
+index cb481ae..536cf6b 100644
+--- a/lib/es/index.js
++++ b/lib/es/index.js
+@@ -2875,7 +2875,8 @@ const getRuleDescribe = (rule, localeService) => {
+ 			case CFSubRuleType.uniqueValues: return localeService.t("sheets-conditional-formatting-ui.subRuleType.uniqueValues");
+ 			case CFSubRuleType.number: {
+ 				const operator = ruleConfig.operator;
+-				return localeService.t(`sheets-conditional-formatting-ui.preview.describe.${operator}`, ...Array.isArray(ruleConfig.value) ? ruleConfig.value.map((e) => String(e)) : [String(ruleConfig.value || "")]);
++				// Modified by GladOffice: a number stays one, by which panel-numbers.ts knows it from a text
++				return localeService.t(`sheets-conditional-formatting-ui.preview.describe.${operator}`, ...Array.isArray(ruleConfig.value) ? ruleConfig.value : [ruleConfig.value || ""]);
+ 			}
+ 			case CFSubRuleType.text: {
+ 				const operator = ruleConfig.operator;

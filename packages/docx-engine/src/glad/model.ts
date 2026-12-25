@@ -164,6 +164,8 @@ declare module '../types' {
     source?: number
     /** made by Enter at the very start of its source: written before it; set by the editor */
     before?: true
+    /** the w:pPrChange it was opened with was rejected; set by the editor */
+    pPrRejected?: true
     /** as Block.paraMarkIns */
     paraMarkIns?: RevisionInfo
     /** as Block.paraMarkDel */

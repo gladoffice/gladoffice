@@ -154,6 +154,19 @@ describe('excelNumberText', () => {
     expect(formatCellValue('0.00E+00', 1.797e308)).toBe('1.80E+308')
   })
 
+  it('scales by every percent sign, and by thousands beside them', () => {
+    expect(formatCellValue('0%%', 0.5)).toBe('5000%%')
+    expect(formatCellValue('0,.0%', 1234)).toBe('123.4%')
+    expect(formatCellValue('0.0%', 0.125)).toBe('12.5%')
+  })
+
+  it('carries a fraction that rounds to one into the integer before it', () => {
+    expect(formatCellValue('# ?/?', 0.96).trim()).toBe('1')
+    expect(formatCellValue('# ??/??', 2.96)).toBe('2 24/25')
+    expect(formatCellValue('# ??/100', 0.98).trim()).toBe('98/100')
+    expect(formatCellValue('# ?/?', 1.5)).toBe('1 1/2')
+  })
+
   it('applies the 1904 shift before the corrections', () => {
     expect(formatCellValue('[$-411]ggge', 45440 - 1462, { date1904: true })).toBe('令和6')
   })

@@ -4,7 +4,7 @@ import { CellValueType } from '@univerjs/core'
 import { functionDate } from '@univerjs/engine-formula'
 import { usesLocaleDependentFunction } from '../formula-closure'
 import { extractFunctionNames } from '@gladoffice/sheets-core/formula-functions'
-import { byShape, NODE, nodesOf } from '../formula-parser'
+import { byShape, INDEX_AS_RANGE_END, NODE, nodesOf } from '../formula-parser'
 import { TABLE_ROWS } from '../table-references'
 import type { BaseAstNode } from '@univerjs/engine-formula'
 
@@ -87,9 +87,24 @@ function kindOf(reference: BaseAstNode | undefined): string | undefined {
   return isInGrid && (column || row) ? `${column && 'column'}${row && 'row'}` : undefined
 }
 
+const sheetOf = (reference: BaseAstNode | undefined) =>
+  /^(.*)!/.exec(reference?.getToken() ?? '')?.[1]?.toLowerCase()
+
+/** A side of a range: what it names, and the sheet it says. INDEX and OFFSET give a cell of the range
+ *  they are given; one that gives more is told when it is computed. */
+function sideOf(side: BaseAstNode | undefined) {
+  const token = side?.getToken().toUpperCase()
+  const args = side?.getChildren() ?? []
+  const isCell = token === INDEX_AS_RANGE_END || (token === 'OFFSET' && args.length === 3)
+  if (!isCell) return { kind: kindOf(side), sheet: sheetOf(side), isPlain: true }
+  const [first = args[0]] =
+    (args[0]?.nodeType as number) === NODE.union ? args[0]!.getChildren() : []
+  return { kind: kindOf(first) && 'columnrow', sheet: sheetOf(first), isPlain: false }
+}
+
 /** `SUMIF2`: a function that reads a whole range as its third argument. */
 const READS_RANGE =
-  /^(?:(?:AND|AREAS|AVEDEV|AVERAGE|AVERAGEA|COLUMNS|CONCAT|CORREL|COUNT|COUNTA|COUNTBLANK|COVAR|COVARIANCE.P|COVARIANCE.S|DEVSQ|FILTER|GCD|GEOMEAN|HARMEAN|INTERCEPT|KURT|LCM|MAX|MAXA|MEDIAN|MIN|MINA|MODE|MODE.SNGL|OR|PEARSON|PRODUCT|ROWS|RSQ|SKEW|SKEW.P|SLOPE|SORT|SORTBY|STDEV|STDEV.P|STDEV.S|STDEVA|STDEVP|STDEVPA|STEYX|SUM|SUMPRODUCT|SUMSQ|SUMX2MY2|SUMX2PY2|SUMXMY2|TEXTJOIN|UNIQUE|VAR|VAR.P|VAR.S|VARA|VARP|VARPA|XOR)\d+|(?:COUNTIF|INDEX|IRR|LARGE|N|PERCENTILE|PERCENTILE.EXC|PERCENTILE.INC|PERCENTRANK|QUARTILE|QUARTILE.EXC|QUARTILE.INC|SMALL|T|TRIMMEAN)0|(?:HLOOKUP|MATCH|RANK|RANK.AVG|RANK.EQ|VLOOKUP|XMATCH)1|(?:NPV|SUBTOTAL)[1-9]\d*|(?:NETWORKDAYS|WORKDAY)2|XIRR[01]|(?:AGGREGATE|LOOKUP|XLOOKUP|XNPV)[12]|(?:DAVERAGE|DCOUNT|DCOUNTA|DGET|DMAX|DMIN|DSUM)[02]|(?:AVERAGEIFS|MAXIFS|MINIFS|SUMIFS)(?:0|\d*[13579])|(?:AVERAGEIF|COUNTIFS|SUMIF)\d*[02468])$/
+  /^(?:(?:AND|AREAS|AVEDEV|AVERAGE|AVERAGEA|COLUMNS|CONCAT|CORREL|COUNT|COUNTA|COUNTBLANK|COVAR|COVARIANCE.P|COVARIANCE.S|DEVSQ|FILTER|GCD|GEOMEAN|HARMEAN|INTERCEPT|KURT|LCM|MAX|MAXA|MEDIAN|MIN|MINA|MODE|MODE.SNGL|OR|PEARSON|PRODUCT|ROWS|RSQ|SKEW|SKEW.P|SLOPE|SORT|SORTBY|STDEV|STDEV.P|STDEV.S|STDEVA|STDEVP|STDEVPA|STEYX|SUM|SUMPRODUCT|SUMSQ|SUMX2MY2|SUMX2PY2|SUMXMY2|TEXTJOIN|UNIQUE|VAR|VAR.P|VAR.S|VARA|VARP|VARPA|XOR)\d+|(?:COUNTIF|INDEX|INDEX.END|IRR|LARGE|N|PERCENTILE|PERCENTILE.EXC|PERCENTILE.INC|PERCENTRANK|QUARTILE|QUARTILE.EXC|QUARTILE.INC|SMALL|T|TRIMMEAN)0|(?:HLOOKUP|MATCH|RANK|RANK.AVG|RANK.EQ|VLOOKUP|XMATCH)1|(?:NPV|SUBTOTAL)[1-9]\d*|(?:NETWORKDAYS|WORKDAY)2|XIRR[01]|(?:AGGREGATE|LOOKUP|XLOOKUP|XNPV)[12]|(?:DAVERAGE|DCOUNT|DCOUNTA|DGET|DMAX|DMIN|DSUM)[02]|(?:AVERAGEIFS|MAXIFS|MINIFS|SUMIFS)(?:0|\d*[13579])|(?:AVERAGEIF|COUNTIFS|SUMIF)\d*[02468])$/
 
 /** `LEFT0`: what takes a range cell by cell in this argument in Excel as in our engine, in SUMPRODUCT
  *  too, and what only outside of it. A formula with anything else on the way is held. */
@@ -121,12 +136,18 @@ function isUnknown(node: BaseAstNode, _at: number, all: BaseAstNode[]): boolean 
   const [kind, token] = [node.nodeType as number, node.getToken()]
   const isUnion = ({ nodeType }: BaseAstNode) => (nodeType as number) === NODE.union
   const isRange = isUnion(node) || (kind === NODE.parameter && all.some(isUnion))
-  if ((isRange || /^(?:INDEX$|OFFSET$|\{)/i.test(token)) && isCutToOneCell(node)) return true
+  const isSide = isUnion(node.getParent() ?? node) && !isUnion(node)
+  const isMany = isRange || (!isSide && /^(?:INDEX$|OFFSET$|\{)/i.test(token))
+  if (isMany && isCutToOneCell(node)) return true
   // what Univer calls a function, or a name, that it does not have; a table named in a text is none
   if (kind === NODE.function) return /^(?:Error|INDIRECT)$/i.test(token)
   if (kind === NODE.union) {
-    const [from, to] = node.getChildren()
-    return !kindOf(from) || kindOf(from) !== kindOf(to) || to!.getToken().includes('!')
+    const [from, to] = node.getChildren().map(sideOf)
+    // of `Jan!B:Jan!B` Univer makes #REF!
+    const isOfSheet = to?.sheet
+      ? from?.sheet === to.sheet && to.kind === 'columnrow'
+      : !from?.sheet || (from.isPlain && to?.isPlain)
+    return !from?.kind || from.kind !== to?.kind || !isOfSheet
   }
   if (kind === NODE.reference)
     return (
@@ -152,8 +173,9 @@ export const engineLacksFormula = byShape(
     formula.includes('__xludf.') ||
     callsOutsideSource(formula) ||
     usesLocaleDependentFunction(formula) ||
-    // a LAMBDA can lose a variable; Jan:Mar!B2 is other cells when a sheet comes or goes
-    /LAMBDA|:(?:[\p{L}\p{N}_.\\]+|(?:[^:"']|'')*')!/iu.test(formula) ||
+    // a LAMBDA can lose a variable; Jan:Mar!B2 is other cells when a sheet comes or goes, and
+    // Jan!B2:Jan!B5 is not
+    /LAMBDA|(?<!!\$?[A-Z]*\$?\d*):(?:[\p{L}\p{N}_.\\]+|(?:[^:"']|'')*')!/iu.test(formula) ||
     (tree !== undefined && (!tree || nodesOf(tree).some(isUnknown))),
 )
 

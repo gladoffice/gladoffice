@@ -488,7 +488,9 @@ tab closed, reloaded or hidden right after a page turn keeps that place`).
     `packages/pdf-text`: a page picture under real text, loaded on use). Text Carlito
     lacks (Chinese, Japanese, Korean, Arabic, Thai, …) is real text in the GladOffice
     script fallbacks (`fallbackRuns` from Noto Sans, subset by `sfntBytes`, as the
-    viewers' text PDFs do; fetched only on Save As PDF). A character no embedded face
+    viewers' text PDFs do; fetched only on Save As PDF). Each fallback also gets the text's
+    joiners, which shape the letters beside them (`a joiner goes to every face that draws the
+text, so Marathi keeps its eyelash ra`). A character no embedded face
     draws (an emoji: GladOffice hosts no emoji font) stays in the page picture on its own;
     the rest of its paragraph is still real text (E2E `Save As PDF keeps CJK text and the
 words around an emoji as real text`). The chapters keep no legacy `background`

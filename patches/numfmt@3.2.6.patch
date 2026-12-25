@@ -1,0 +1,48 @@
+diff --git a/lib/parseFormatSection.js b/lib/parseFormatSection.js
+index a71fb4907f968d1f38c49703dc646407632d4050..d193bc821d23908a6c01562235593ed8aa3c8047 100644
+--- a/lib/parseFormatSection.js
++++ b/lib/parseFormatSection.js
+@@ -126,7 +126,7 @@ export function parseFormatSection (inputTokens) {
+       add(',', outputTokens);
+     }
+     else if (type === TOKEN_SCALE) {
+-      part.scale = 0.001 ** token.raw.length;
++      part.scale *= 0.001 ** token.raw.length;
+     }
+     else if (type === TOKEN_GROUP) {
+       if (currentPattern === 'int') {
+@@ -388,7 +388,7 @@ export function parseFormatSection (inputTokens) {
+ 
+     // percentage
+     else if (type === TOKEN_PERCENT) {
+-      part.scale = 100;
++      part.scale *= 100;
+       part.percent = true;
+       add('%', outputTokens);
+     }
+diff --git a/lib/runPart.js b/lib/runPart.js
+index 774121edab03dd53f874c07665b1942e6fffc95f..17515e8ff53b868ea84ba67850e7100a206fb968 100644
+--- a/lib/runPart.js
++++ b/lib/runPart.js
+@@ -82,9 +82,20 @@ export function runPart (value, part, opts, l10n_) {
+     mantissa += Math.abs(exp);
+   }
+ 
++  if (part.fractions && part.integer) {
++    // a fraction that rounds to 1 goes to the integer (0.96 as # ?/? is 1)
++    const rest = Math.abs(value % 1);
++    const [ num, den ] = part.denominator
++      ? [ round(rest * part.denominator), part.denominator ]
++      : dec2frac(rest, Infinity, part.den_max);
++    if (rest && num === den) {
++      value = Math.trunc(value) + Math.sign(value);
++    }
++  }
++
+   // integer to text
+   if (part.integer) {
+-    const i = Math.abs(round(value, part.fractions ? 1 : part.frac_max));
++    const i = Math.abs(part.fractions ? Math.trunc(value) : round(value, part.frac_max));
+     integer += (i < 1) ? '' : Math.floor(i);
+   }
+   // integer grouping

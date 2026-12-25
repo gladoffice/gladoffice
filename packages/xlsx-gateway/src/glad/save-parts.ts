@@ -26,7 +26,8 @@ import {
 import type { StructuralOp } from '../gateway/xlsx-structure'
 import { canonicalKind, canonicalPart, NonCanonicalPart, packagePart } from './canonical-xml'
 import { areaText, moveRange } from './move-references'
-import { moveOf } from './sheet-positions'
+import { moveSourceAreas } from './pivot-sources'
+import { isLineMove, moveOf } from './sheet-positions'
 import {
   FormulaResultsError,
   STORED_TWICE,
@@ -159,6 +160,41 @@ export async function partsOfSheet(
   return out
 }
 
+/** Whether lines move in a way a pivot's source on the sheet does not follow: all but inserted rows,
+ *  and those too where a pivot stands on the sheet, as they could part it. */
+export async function holdsPivotSources(
+  pkg: SavePackage,
+  path: string | undefined,
+  ops: readonly StructuralOp[],
+): Promise<boolean> {
+  const lines = ops.filter(isLineMove)
+  if (lines.some(({ kind }) => kind !== 'insert-rows')) return true
+  return lines.length > 0 && (await partsOfSheet(pkg, path, 'pivotTable')).size > 0
+}
+
+/** Moves the areas that `caches` read on a sheet with the rows inserted there. Returns the caches
+ *  still to be checked: all of them where no source may follow. One in `placed` is written by this
+ *  save, with its final area. */
+export async function movePivotSources(
+  pkg: SavePackage,
+  sheetPath: string | undefined,
+  { sheetName, ops }: { readonly sheetName: string; readonly ops: readonly StructuralOp[] },
+  caches: readonly string[],
+  placed: readonly { readonly cachePath: string; readonly relayout?: unknown }[],
+  touched: Set<string>,
+): Promise<readonly string[]> {
+  if (await holdsPivotSources(pkg, sheetPath, ops)) return caches
+  for (const path of caches) {
+    if (placed.some(({ cachePath, relayout }) => relayout && cachePath === path)) continue
+    const xml = await pkg.readText(path)
+    const moved = moveSourceAreas(xml, sheetName, ops)
+    if (moved === xml) continue
+    pkg.write(path, moved)
+    touched.add(path)
+  }
+  return []
+}
+
 /// A pivot table goes with the cells it is written in and keeps its size, which its fields
 /// decide: Excel writes it anew when it is refreshed.
 export async function movePivots(
@@ -268,7 +304,7 @@ export async function worksheetPartPaths(reader: WorkbookReader): Promise<Set<st
 
 const CHART_EX = 'http://schemas.microsoft.com/office/2014/relationships/chartEx'
 /// The kinds of parts beside the sheets that hold formulas; a linked text box is a drawing's.
-export const FORMULA_PARTS = ['chart', CHART_EX, 'table', 'drawing', 'ctrlProp']
+export const FORMULA_PARTS = ['chart', CHART_EX, 'table', 'drawing', 'ctrlProp', 'connections']
 
 /// Every part a relationship of Office's `kinds` (or of a full type) names from any
 /// relationships part, as stored.

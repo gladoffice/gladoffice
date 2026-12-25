@@ -3097,6 +3097,9 @@ front tab only`, `a kept save is dropped when the editor could not open in time`
       passes (a save written though it was reported as failed), and so does one a sync wrote
       again unchanged. A file no longer there is written anew. A folder's text entries that
       differ only in their line ends are the same.
+    - Reading a large folder and planning its save take a while, so the texts the save replaces or
+      removes are compared once more right before the first write (`a Save looks once more right
+before its first write`, `packages/platform/tests/disk-changes.test.ts`).
     - The question names the file, with **Replace**, **Save As** (the primary button, so Enter
       never replaces) and **Cancel**. Save As opens the picker on that button's own click; if
       the browser no longer counts it, "ready to save" asks for another (above), and closes when
@@ -3130,6 +3133,8 @@ tab is recorded opens in a tab of its own`, also from Recent files). Where readi
       file whose length changes while it is read from Recent files, and for one whose reading fails.
       In all these cases Save asks before it replaces a file that differs from the copy. A network
       drive or a cloud folder that does not answer is given 3 s, then the stored copy opens too.
+      A package folder's drive that was silent once is asked nothing more in that opening (`a folder
+whose listing is asked for again opens from its copy without a second wait`).
       When the copy opens because the file could not be read (no answer, changed while it was read,
       a failed reading, a file that is gone), one notice names the file and says so, and that the
       file may be newer (`openedStoredCopy`; decision 2026-12-25): once per opening, and for the

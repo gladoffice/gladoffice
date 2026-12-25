@@ -7,6 +7,7 @@ import {
   SetSelectionsOperation,
   SheetInterceptorService,
 } from '@univerjs/sheets'
+import { TableManager } from '@univerjs/preset-sheets-table'
 import { FilterModel, SheetsFilterService } from '@univerjs/sheets-filter'
 import type { RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
@@ -64,11 +65,12 @@ const filterInGrid = (state: LazyWorkbookState, sheetId: string): string =>
 
 /** A row that any filter hides is filtered for the grid: a deletion and SUBTOTAL pass over it. */
 export function installFilterRows(
-  { univer }: UniverRuntime,
+  runtime: UniverRuntime,
   ref: { readonly current: LazyWorkbookState | null },
 ): void {
   filterTable.of = (sheetId) => ref.current && filterInGrid(ref.current, sheetId)
-  const interceptors = univer.__getInjector().get(SheetInterceptorService)
+  hideAbsentButtons(runtime, ref)
+  const interceptors = runtime.univer.__getInjector().get(SheetInterceptorService)
   interceptors.intercept(INTERCEPTOR_POINT.ROW_FILTERED, {
     priority: 200,
     handler: (filtered, { subUnitId, row }, next) => {
@@ -77,6 +79,24 @@ export function installFilterRows(
       return next(filtered)
     },
   })
+}
+
+/** Univer draws filter buttons on every table; one whose buttons the file has off has no filter. */
+function hideAbsentButtons(
+  runtime: UniverRuntime,
+  ref: { readonly current: LazyWorkbookState | null },
+): void {
+  const injector = runtime.univer.__getInjector()
+  if (!injector.has(TableManager)) return
+  const manager = injector.get(TableManager)
+  const all = manager.getSheetFilterRangeWithState.bind(manager)
+  manager.getSheetFilterRangeWithState = (unitId, sheetId) => {
+    const filters = ref.current ? filtersOn(runtime, ref.current, sheetId) : undefined
+    return all(unitId, sheetId).filter(
+      ({ range }) =>
+        !filters || filters.some((one) => one.table && Rectangle.contains(range, one.range)),
+    )
+  }
 }
 
 /** The table that holds all of `cells` and can have a filter. */

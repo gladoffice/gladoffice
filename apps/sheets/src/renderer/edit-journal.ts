@@ -87,6 +87,8 @@ export interface JournalEntry {
   readonly styleReset?: boolean
   /// The mutations up to the one that gave the file's cell another value (mutationNumber).
   readonly by?: readonly number[]
+  /// The mutation that reset the style, and the style and reset from before it, for its Undo.
+  readonly reset?: Pick<JournalEntry, 'style' | 'styleReset' | 'reset'> & { readonly by: number }
 }
 
 const mutationNumbers = new WeakMap<object, number>()
@@ -98,6 +100,12 @@ export function mutationNumber(params: object): number {
   mutationNumbers.set(params, number)
   return number
 }
+/// Whether a history's `past` params are those of the mutation that runs.
+export const sameMutation = (past: object | undefined, params: unknown): boolean =>
+  !!past && mutationNumber(past) === mutationNumber(params as object)
+/// `params` stands for the mutation of `of`, which runs it.
+export const actsFor = (params: object, of: object): unknown =>
+  mutationNumbers.set(params, mutationNumber(of))
 
 export interface JournalBulkConstantFill extends WorkbookBulkConstantFill {
   readonly journalId: number
@@ -233,6 +241,8 @@ export interface EditJournal {
   /// Tables created this session; the save writes each as a new xl/tables
   /// part registered on its worksheet.
   readonly tableAdds: WorkbookTableAdd[]
+  /// The tables, by name in lower case, that lost a column or went with their deleted lines.
+  readonly cutTables: Set<string>
   /// Pivots created this session; the baked cells ride the normal cell
   /// journal, the save additionally writes native pivot parts.
   readonly pivotAdds: WorkbookPivotAdd[]
@@ -364,6 +374,7 @@ export function createEditJournal(): EditJournal {
     visualAdds: [],
     visualEdits: new Map(),
     tableAdds: [],
+    cutTables: new Set(),
     pivotAdds: [],
     sparklineAdds: [],
     sheets: {

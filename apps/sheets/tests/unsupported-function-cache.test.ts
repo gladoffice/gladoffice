@@ -67,6 +67,7 @@ describe('engineLacksFormula', () => {
       'A1:B',
       'SUM(Jan:Mar!B2)',
       'SUM(B2:INDEX(B2:B5,2))',
+      'SUM(INDEX(Rates!B:B,2):B4)',
       '1+',
     )
   })

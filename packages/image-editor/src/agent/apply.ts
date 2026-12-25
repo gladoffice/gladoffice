@@ -44,7 +44,7 @@ import type { LateKey } from '../late/strings.svelte'
 import { normal, rotateByAngle } from '../rotate/angle'
 import type { TextSpec } from '../text/commit'
 import { textBoxOf } from '../text/extra'
-import { cropPixels } from '../tools/select/crop-frame'
+import { cropDoc } from '../tools/select/crop-frame'
 import {
   boxQuad,
   contentBox,
@@ -454,7 +454,7 @@ async function other(
       if (w < 1 || h < 1) throw fail('the box is empty', def, 'out_of_range')
       if (w > MAX_SIDE || h > MAX_SIDE)
         throw fail(`at most ${MAX_SIDE} px a side`, def, 'out_of_range')
-      doc.resize(w, h, (p) => cropPixels(p, x0, y0, w, h, angle), 'crop')
+      cropDoc(doc, x0, y0, w, h, angle)
       return `cropped to ${size()}`
     }
     case 'imageSize': {

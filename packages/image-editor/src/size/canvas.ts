@@ -4,19 +4,34 @@
 // on the masks; one undo step.
 import type { PictureDoc } from '../doc'
 import { blank, type Pixels } from '../pixels'
+import { translate } from '../text/affine'
+import { resizeMapped } from './map-texts'
 
 /** the anchor: 0–8, row by row from the top left (4: the centre) */
 export type Anchor = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
 
 /** where the old picture's top-left corner lands on the new canvas */
-function anchorOffset(width: number, height: number, newWidth: number, newHeight: number, anchor: Anchor): [number, number] {
+function anchorOffset(
+  width: number,
+  height: number,
+  newWidth: number,
+  newHeight: number,
+  anchor: Anchor,
+): [number, number] {
   const ax = anchor % 3
   const ay = Math.floor(anchor / 3)
   return [Math.floor(((newWidth - width) * ax) / 2), Math.floor(((newHeight - height) * ay) / 2)]
 }
 
 /** `p` placed at (dx, dy) on a new w × h buffer filled with `fill` (a byte, or an RGBA colour) */
-export function place(p: Pixels, w: number, h: number, dx: number, dy: number, fill: number | readonly number[]): Pixels {
+export function place(
+  p: Pixels,
+  w: number,
+  h: number,
+  dx: number,
+  dy: number,
+  fill: number | readonly number[],
+): Pixels {
   const out = blank(w, h)
   if (typeof fill !== 'number') for (let i = 0; i < out.data.length; i += 4) out.data.set(fill, i)
   else if (fill) out.data.fill(fill)
@@ -35,7 +50,13 @@ export function place(p: Pixels, w: number, h: number, dx: number, dy: number, f
  * nothing. `fill` ([r, g, b]): the new area of the bottom pixel layer takes that colour
  * (the agent's canvasSize; the dialog leaves it transparent).
  */
-export function canvasSize(doc: PictureDoc, width: number, height: number, anchor: Anchor, fill?: readonly number[]): void {
+export function canvasSize(
+  doc: PictureDoc,
+  width: number,
+  height: number,
+  anchor: Anchor,
+  fill?: readonly number[],
+): void {
   if (width === doc.width && height === doc.height) return
   const [dx, dy] = anchorOffset(doc.width, doc.height, width, height, anchor)
   const masks = new Set(doc.layers.flatMap((l) => (l.mask ? [l.mask.pixels] : [])))
@@ -49,5 +70,7 @@ export function canvasSize(doc: PictureDoc, width: number, height: number, ancho
   }
   const bottom = doc.layers.find((l) => !l.kind)?.pixels
   const filled = fill ? [fill[0]!, fill[1]!, fill[2]!, 255] : 0
-  doc.resize(width, height, (p) => place(p, width, height, dx, dy, masks.has(p) ? 255 : p === bottom ? filled : 0), 'canvasSize', selection)
+  const placed = (p: Pixels) =>
+    place(p, width, height, dx, dy, masks.has(p) ? 255 : p === bottom ? filled : 0)
+  resizeMapped(doc, width, height, placed, 'canvasSize', translate(dx, dy), selection)
 }

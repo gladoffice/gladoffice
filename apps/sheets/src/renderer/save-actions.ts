@@ -32,6 +32,7 @@ import type { FormatFault } from './format-rules'
 import { fileFormulaAt } from './file-cells'
 import { heldCells } from './held-cells'
 import { t } from './i18n/locale'
+import { deletedAsErrors } from './table-references'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import {
   collectCfStates,
@@ -85,7 +86,11 @@ function withKeptSizes(runtime: UniverRuntime | null, { file, editJournal }: Laz
     const sheet = runtime?.univerAPI.getActiveWorkbook()?.getSheetBySheetId(sheetId)
     // a size the file states itself needs no marker
     if (!sheet || !visual.anchor.explicitTo) continue
-    const anchor = keptAnchor!(sheet, journal.visualEdits.get(id)?.anchor ?? visual.anchor)
+    const anchor = keptAnchor!(
+      sheet,
+      journal.visualEdits.get(id)?.anchor ?? visual.anchor,
+      journal.filterDirty.has(sheetId) ? undefined : journal.structuralOps.get(sheetId),
+    )
     if (anchor) recordVisualEdit(journal, visual, { anchor })
   }
   return journal
@@ -116,6 +121,9 @@ export async function handleSave(
     // brought back by an undo: the file's own, with all the file has around it
     return edit.style || edit.styleReset ? [{ ...rest, writeValue: false }] : []
   })
+  const runtime = ctx.univerRef.current
+  const asWritten = runtime ? deletedAsErrors(runtime, state) : (formula: string) => formula
+  for (const edit of edits) if (edit.formula) edit.formula = asWritten(edit.formula)
   const bulkConstantFills = toSaveBulkConstantFills(state.editJournal)
   const structuralOps = toSaveStructuralOps(state.editJournal)
   const chartEdits = toSaveChartEdits(state.editJournal)
@@ -153,6 +161,7 @@ export async function handleSave(
     ...(update.relayout === undefined ? {} : { relayout: update.relayout }),
   }))
   const definedNamesState = collectDefinedNamesState(ctx.univerRef.current, state)
+  for (const name of definedNamesState?.names ?? []) name.formula = asWritten(name.formula)
   const workbookProtectionState =
     state.editJournal.workbookProtection.desired === null
       ? null

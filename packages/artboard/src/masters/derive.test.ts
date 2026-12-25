@@ -269,6 +269,29 @@ describe('an element on almost every slide becomes a master shape only when draw
     }
   })
 
+  it('a button whose click starts an effect on one slide of many stays on that slide', () => {
+    const doc = deck(false)
+    const button = createShape({ x: 1700, y: 40, width: 120, height: 60, fill: '#224466' })
+    doc.pages = Array.from({ length: 6 }, (_, i) => ({
+      ...structuredClone(doc.pages[0]!),
+      id: `p${i}`,
+      elements: [
+        { ...structuredClone(button), id: `b${i}` },
+        createText({ id: `t${i}`, y: 500, text: `Slide ${i}` }),
+      ],
+    }))
+    doc.pages[5]!.elements[1]!.animation = {
+      effect: 'fade',
+      duration: 400,
+      delay: 0,
+      trigger: 'click',
+      order: 1,
+      clickOn: 'b5',
+    }
+    const derived = withMasters(doc)
+    expect(derived.pages[5]!.elements[0]!.master).toBeUndefined()
+  })
+
   it('a template whose slides share a backdrop gets it as master shapes', () => {
     const derived = withMasters(load('presentation-neighbour-paws-g31352'))
     const master = derived.masters!.find((m) => m.kind === 'master')!

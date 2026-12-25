@@ -71,7 +71,8 @@ interface SheetFeatures {
   }[]
   /** pictures and shapes: id is what editShape and deleteVisual take */
   visuals: { id: string; kind: string; anchor: string; text?: string }[]
-  tables: { name: string | null; range: string }[]
+  /** filter: `active` has criteria, `on` only its buttons */
+  tables: { name: string | null; range: string; filter: 'active' | 'on' | 'off' }[]
   /** output ranges of the sheet's pivot tables */
   pivots: string[]
   /** the rules on the read range, the style in the words --formats uses */
@@ -659,7 +660,11 @@ function sheetFeatures(wb: OpenedWorkbook, meta: SheetMeta, result: RangeResult)
         anchor: `${columnLabel(v.anchor.fromColumn)}${v.anchor.fromRow + 1}`,
         ...(v.text ? { text: v.text } : {}),
       })),
-    tables: (meta.tables ?? []).map((t) => ({ name: t.name ?? null, range: areaLabel(t.range) })),
+    tables: (meta.tables ?? []).map((t) => ({
+      name: t.name ?? null,
+      range: areaLabel(t.range),
+      filter: t.autoFilterXml ? (t.filterActive ? 'active' : 'on') : 'off',
+    })),
     pivots: (meta.pivotTables ?? []).map((p) => p.outputRef),
     conditionalFormats: (result.conditionalRules ?? []).map((rule) => {
       const dxf = rule.dxfIndex === undefined ? undefined : wb.dxfStyles?.[rule.dxfIndex]

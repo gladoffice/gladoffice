@@ -13,7 +13,30 @@ index 2ba09078a3328a67f6d452d3b203360ea71b7e6e..b4dee92352486d2472cc2de2dd246f6b
  			unitId,
  			newText: content,
  			oldTextLen: this._previousIMEContent.length,
-@@ -16782,7 +16784,9 @@ let DocInputController = class DocInputController extends Disposable {
+@@ -16722,6 +16724,8 @@ let DocIMEInputController = class DocIMEInputController extends Disposable {
+ 	_finalizeComposition() {
+ 		const previousActiveRange = this._docImeInputManagerService.getActiveRange();
+ 		if (previousActiveRange == null) return;
++		// Modified by GladOffice: Redo leaves the caret after the word, not before it
++		const end = previousActiveRange.startOffset + this._previousIMEContent.length;
+ 		this._docStateEmitService.emitStateChangeInfo({
+ 			commandId: RichTextEditingMutation.id,
+ 			unitId: this._context.unitId,
+@@ -16729,7 +16733,12 @@ let DocIMEInputController = class DocIMEInputController extends Disposable {
+ 			trigger: IMEInputCommand.id,
+ 			redoState: {
+ 				actions: [],
+-				textRanges: [previousActiveRange]
++				textRanges: [{
++					...previousActiveRange,
++					startOffset: end,
++					endOffset: end,
++					collapsed: true
++				}]
+ 			},
+ 			undoState: {
+ 				actions: [],
+@@ -16782,7 +16791,9 @@ let DocInputController = class DocInputController extends Disposable {
  			const { event, content = "", activeRange } = config;
  			const e = event;
  			const skeleton = this._docSkeletonManagerService.getSkeleton();

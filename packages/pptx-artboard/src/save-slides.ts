@@ -45,7 +45,7 @@ import type { PptxSource } from './import'
 import { placeholderRoles } from './placeholder-roles'
 import { canonical, graphic, same, unframed } from './save-compare'
 import { cxnRef, moveFrame, placementOf } from './save-elements'
-import { masterWithHidden, setHidden, unmark } from './hidden'
+import { hideInPlace, masterWithHidden, unmark } from './hidden'
 
 /** The package a deck was opened from, what each page came from, and the deck as loaded. */
 export interface PptxBase {
@@ -600,7 +600,7 @@ export async function writeMasters(
     const old = before.get(mp.id)
     if (!from || !old) continue
     const map: Record<string, number[]> = {}
-    source.masters[mp.id] = { part: from.part, elements: map }
+    source.masters[mp.id] = { ...from, elements: map }
     // a renamed layout (the agent's renameLayout): its `<p:cSld name>`
     const xml = mp.name !== old.name ? opened.archive.readText(from.part) : undefined
     if (xml)
@@ -633,9 +633,8 @@ export async function writeMasters(
       }
       map[el.id] = spids
       if (!same(el, was) && !same(placementOf(el), placementOf(was))) moveFrame(live, el, was)
-      if (!!el.hidden !== !!was.hidden)
-        setHidden(part, new Map(spids.map((spid) => [spid, !!el.hidden])))
     }
+    hideInPlace(part, mp.page.elements, old.page.elements, from)
     if (
       !same(mp.page.background, old.page.background) ||
       !same(mp.page.backgroundImage, old.page.backgroundImage)

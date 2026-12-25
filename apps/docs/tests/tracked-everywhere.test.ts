@@ -2,6 +2,7 @@
 // Accept All and Reject All in every place a Word file keeps tracked changes
 // (docs-word-fidelity.md, 10).
 import { countTrackedChangesXml, settleOutside } from '@gladoffice/docx-engine'
+import type { Node } from '@tiptap/pm/model'
 import JSZip from 'jszip'
 import { flushSync } from 'svelte'
 import { withoutPictures } from '@gladoffice/docs-core/editor/convert/pm-table-model'
@@ -14,6 +15,7 @@ import {
 import { PLACES, PLAIN } from '../../../packages/docx-engine/tests/helpers/tracked-places'
 import { fixture } from './helpers/agent-controller-fixture'
 
+const BY = 'w:id="9" w:author="Bob" w:date="2026-12-01T00:00:00Z"'
 const ALL = { accept: 'All changes accepted', reject: 'All changes rejected' }
 
 /** the parts of the file as text */
@@ -209,6 +211,58 @@ it.each([
     expect(await parts()).toEqual(after)
   },
 )
+
+it.each([
+  ['accept', 'new', /<w:p><w:pPr><w:jc w:val="center"\/><\/w:pPr><w:r><w:t>Mine<\/w:t>/],
+  ['reject', 'old', /<w:p><w:pPr><w:jc w:val="right"\/><\/w:pPr><w:r><mc:/],
+] as const)(
+  '%s all settles the paragraph a text box stands in, its own words and format too',
+  async (action, word, start) => {
+    const { controller, parts, all } = await open('text box', ({ bodyXml }) => ({
+      bodyXml: bodyXml!.replace(
+        '<w:p><w:r><mc:',
+        `<w:p><w:pPr><w:jc w:val="center"/><w:pPrChange ${BY}><w:pPr><w:jc w:val="right"/></w:pPr></w:pPrChange></w:pPr><w:ins ${BY}><w:r><w:t>Mine</w:t></w:r></w:ins><w:r><mc:`,
+      ),
+    }))
+    expect(controller.revisionsElsewhere).toEqual([['body', 4]])
+    await all(action)
+    expect(controller.revisionsElsewhere).toEqual([])
+    const after = await parts()
+    expect(pending(after)).toEqual([])
+    expect(words(after)).toEqual([word])
+    expect(after['word/document.xml']).toMatch(start)
+  },
+)
+
+it("a text box's changes are counted once when it has an older copy", async () => {
+  const { controller, parts, all } = await open('text box', ({ bodyXml }) => {
+    const text = /<w:txbxContent>.*<\/w:txbxContent>/.exec(bodyXml!)![0]
+    const older = `<mc:Fallback><w:pict><v:shape xmlns:v="urn:schemas-microsoft-com:vml"><v:textbox>${text}</v:textbox></v:shape></w:pict></mc:Fallback>`
+    return { bodyXml: bodyXml!.replace('</mc:AlternateContent>', `${older}$&`) }
+  })
+  expect(controller.revisionsElsewhere).toEqual([['body', 2]])
+  await all('accept')
+  expect(pending(await parts())).toEqual([])
+})
+
+it('a nested table copied before Accept All and pasted after it is named as left', async () => {
+  const { controller, call, all } = await open('nested table')
+  const { editor } = controller
+  const nested = () => {
+    const at: [Node, number][] = []
+    editor.state.doc.descendants(
+      (node, pos) => void (node.type.name === 'docNestedTable' && at.push([node, pos])),
+    )
+    return at[0]!
+  }
+  const [copied] = nested()
+  await call('accept_changes', { all: true })
+  expect((await call('read_revisions', {})).output).not.toContain('also stay')
+  const [node, pos] = nested()
+  const copy = copied.type.create(placeless(copied))
+  editor.view.dispatch(editor.state.tr.insert(pos + node.nodeSize, copy))
+  await all('accept', 'some tracked changes stay in the file')
+})
 
 it('a source that cannot be read again: nothing is changed, and one message says so', async () => {
   const { controller, bytes, parts, call } = await open('header', (options) => ({
@@ -470,8 +524,10 @@ describe('nested tables: what is saved and settled is what stands there', () => 
       })
       editor.view.dispatch(editor.state.tr.setNodeAttribute(pos, 'model', model))
       expect((await xml()).match(/descr="\w+"/g)).toEqual(['descr="Two"'])
-      await all('accept')
+      // with a picture settled away no telling which is which: the table keeps its changes
+      await all('accept', isTracked ? 'some tracked changes stay in the file' : ALL.accept)
       const after = await xml()
+      expect(/<w:del /.test(after)).toBe(isTracked)
       expect(after).not.toContain('descr="One"')
       expect(after).toContain(`${text}</w:t>`)
       if (!isTracked) expect(after).toContain('descr="Two"')

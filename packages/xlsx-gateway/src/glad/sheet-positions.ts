@@ -6,6 +6,7 @@ import type { StructuralOp } from '../gateway/xlsx-structure'
 import {
   areaText,
   cellMover,
+  moveRange,
   moveRanges,
   type Area,
   type Move,
@@ -44,6 +45,13 @@ export const isCellMove = (op: { readonly kind: string }): op is CellMoveOp =>
 /** Whole rows or columns move; sizes, merges, hiding and outlines move no cell. */
 export const isLineMove = (op: { readonly kind: string }): boolean =>
   /^(insert|remove|move)-(rows|cols)$/.test(op.kind)
+
+/** The area a pivot reads, as its file writes it, after `ops` on its sheet: only inserted rows move it. */
+export const pivotSourceAfter = (ref: string, ops: readonly StructuralOp[]): string =>
+  ops.reduce(
+    (area, op) => (op.kind === 'insert-rows' && moveRange(area, '', moveOf(op, '')!)) || area,
+    ref,
+  )
 
 /** The operations in runs of one sheet, each move of cells in a run of its own. */
 export function runsOf(

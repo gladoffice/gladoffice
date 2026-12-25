@@ -6,6 +6,7 @@
 import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
 import { blank, sample, type Pixels } from '../pixels'
+import { resizeWith } from './map-texts'
 import { scaleShape, scaleSource } from './scale-sources'
 import { resizeNearest } from '../pixel/stroke'
 
@@ -78,9 +79,8 @@ export function resizeUniform(
   const sources = doc.layers.flatMap((layer) =>
     layer.text || layer.shape ? [{ layer, text: layer.text, shape: layer.shape }] : [],
   )
-  const last = doc.history.last
-  doc.resize(width, height, pixels, label, undefined, true)
-  if (!sources.length) return
+  const resize = () => doc.resize(width, height, pixels, label, undefined, true)
+  if (!sources.length) return resize()
   const scaled = sources.map(({ layer, text, shape }) => ({
     layer,
     text: text && scaleSource(text, k),
@@ -93,30 +93,9 @@ export function resizeUniform(
       else delete layer.shape
     }
   }
-  put(scaled)
   // back to the resize's own state: the texts as they were, the shapes rasterized
-  const sourcesStep = {
-    label,
-    bytes: 0,
-    undo: () => put(sources.map(({ layer, text }) => ({ layer, text, shape: undefined }))),
-    redo: () => put(scaled),
-  }
-  const resized = doc.history.last
-  // in a group (Smart Upscale, an AI batch) the group makes the steps one; else the resize's step
-  // takes the sources' change
-  if (!resized || resized === last) doc.record(sourcesStep)
-  else
-    doc.history.replaceLast({
-      ...resized,
-      undo: () => {
-        sourcesStep.undo()
-        resized.undo()
-      },
-      redo: () => {
-        resized.redo()
-        sourcesStep.redo()
-      },
-    })
+  const back = () => put(sources.map(({ layer, text }) => ({ layer, text, shape: undefined })))
+  resizeWith(doc, label, resize, () => put(scaled), back)
 }
 
 /** a factor as a fraction, `by` / `of` (Keep proportions: the side typed over the picture's) */

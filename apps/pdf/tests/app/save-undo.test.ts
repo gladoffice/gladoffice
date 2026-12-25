@@ -23,6 +23,7 @@ import { createField, FIELD, readFields } from '@/engine/pdfium/forms';
 import { formActions } from '@/app/forms/formActions';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { createSelfSignedId, signDocument } from '@/engine/sign';
+import type { OfficeConversion, OfficeConversionOptions } from '@/engine/convert/office';
 import { recordToasts } from './toasts';
 
 let toasts = recordToasts();
@@ -33,11 +34,12 @@ vi.mock('@/engine/convert/office', () => ({
   pdfToOffice: async (
     _bytes: Uint8Array,
     target: string,
-    options: { onProgress?: (page: number, total: number) => void },
-  ) => {
+    options: OfficeConversionOptions,
+  ): Promise<OfficeConversion> => {
     options.onProgress?.(1, 2);
     options.onProgress?.(2, 2);
-    return { bytes: new TextEncoder().encode(`converted to ${target}`), scanned: false };
+    const bytes = new TextEncoder().encode(`converted to ${target}`);
+    return { bytes, scanned: false, asPictures: [] };
   },
 }));
 // Identity checks compare with ===: a failed toBe diff would walk into the PDFium module.

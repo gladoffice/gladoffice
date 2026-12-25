@@ -240,7 +240,8 @@ fn result_is_not_equal_to_string(calc_result: &CalcResult, target: &str) -> bool
             }
             false
         }
-        _ => false,
+        // GladOffice: a blank, a number, a logical value or an error is not that text
+        _ => true,
     }
 }
 
@@ -372,6 +373,9 @@ pub(crate) fn build_criteria<'a>(value: &'a CalcResult) -> Box<dyn Fn(&CalcResul
                 } else {
                     Box::new(move |x| result_is_greater_than_string(x, &v.to_lowercase()))
                 }
+            } else if s == "=" {
+                // GladOffice: "=" is the cells without content, not an empty text
+                Box::new(|x| matches!(x, CalcResult::EmptyCell))
             } else {
                 let v = if let Some(a) = s.strip_prefix('=') {
                     a

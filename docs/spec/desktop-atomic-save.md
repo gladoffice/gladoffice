@@ -19,12 +19,23 @@ also supports Windows. This promises atomic visibility on supported local file
 systems, not ordering of simultaneous saves or crash durability on every filesystem.
 
 The app killed in the middle leaves the earlier document, and the cut temporary file beside it.
+On Unix the first save a run makes of a document removes such files of that document
+(`atomic_save_unix.rs`): plain files of exactly the name such a save gives
+(`.gladoffice-save-u<process>-<n>-<tag>.tmp`, the tag a hash of the document's
+name), of the same user, more than a day older than the document just saved (both times are the volume's, and the day covers another computer's save on a shared folder),
+whose process no longer runs on this computer. Another document's stays, as it may be the newest
+whole copy, and so do those of a document saved empty. On Windows they stay, and their name has no `u`: there
+such a file can be the only copy of the document (below), and a shared or synced folder can show it
+to another system.
 A computer switched off is different: a file system may write the new name before the bytes, and
 the document is then empty or cut, so the temporary file is synced (`sync_all`) before it is
 renamed. A sync that fails refuses the save as a failed write does, the document unchanged; a
-volume that knows no such request (some network shares) takes the save without it. The folder is not
-synced: switched off right after a save, the computer may come back with the earlier document, whole,
-or without a file that was new. Not synced: a folder save's staged copies, which only hold room and
+volume that knows no such request (some network shares) takes the save without it. On Unix the
+folder is synced after the rename, before the save answers, so the new name is on the disk too; a
+refusal does not fail the save, whose document is in place. On Windows it is not: switched off right
+after a save, the computer may come back with the earlier document, whole, or without a file that was
+new. The CLI's writer syncs the file as well (`packages/cli/src/fs.ts`; `an output is on the disk before it takes the name; a sync
+that fails leaves the old file`), not the folder. Not synced: a folder save's staged copies, which only hold room and
 are removed before their files are replaced, and the list of granted files, which may be lost.
 
 Directory permission changes and malicious replacement of paths in a shared writable
@@ -35,8 +46,19 @@ temporary file takes the permissions of the existing destination file (on Unix i
 created owner-only, `0600`, when it replaces a file, so a private file's bytes are never
 readable by others even for a moment), so a private
 `0600` file stays private and an executable script stays executable. This is best
-effort (a file system without permission bits keeps its defaults); ownership is not
-copied. On Windows a file's permissions are its ACL, which a rename would replace with
+effort (a file system without permission bits keeps its defaults). On Unix it first takes the
+owner and group, as far as the system lets this user: only root keeps another user's ownership,
+and a member of the file's group keeps the group. On Linux it also takes the file's ACL, its
+`user.` extended attributes and its SELinux label, and none of the entries the folder's default
+ACL gives new files; file capabilities and integrity hashes end with the old content. When the group
+is refused, the new one gets no more than others have, and the ACL goes; the mode is
+as narrow where an ACL cannot be read or copied, as its group bits are then the ACL's mask. When the owner is
+refused, the user, who is the new owner, may always read and write. An NFSv4 ACL is
+treated as a local one (by reading, not tried on a server): the mode a Linux server sends has the
+mask too. An SMB ACL is not copied. Known limit: a user or a group that a lost ACL shut out by name
+has the rights of others afterwards; taking those away too would shut out more people. The mode is set last, so nobody has more in between. A refusal
+of any of these never fails the save. macOS ACLs and extended attributes (Finder tags) are not
+kept yet. On Windows a file's permissions are its ACL, which a rename would replace with
 the folder's inherited entries: an existing destination is replaced with `ReplaceFileW`,
 which keeps its ACL, attributes and streams (owner decision, 2026-12-04). A new
 destination is renamed into place and gets the folder's defaults. `ReplaceFileW` is given
@@ -107,6 +129,13 @@ Acceptance criteria:
 - `a win32 code is read only from a win32 hresult`
 - `replace paths are verbatim`
 - `a long temporary path never drops the destination's ACL` (Windows, in Windows CI)
+- `a save removes only the abandoned temporary files of killed saves` (Unix)
+- `a temporary file that may be the only copy stays` (Unix)
+- `a group that is not the file's gets no more than others and a new owner may write` (Unix)
+- `an ACL goes and leaves no wider rights where the group is refused` (Linux)
+- `a save keeps the file's group` (Unix)
+- `a save keeps the file's ACL and extended attributes` (Linux)
+- `a file without an ACL gets none from its folder` (Linux)
 - `a private file's bytes are written only into a private temporary file`
 - `missing destination parent reports a write failure`
 - `concurrent saves publish complete documents without shared temporary files`
