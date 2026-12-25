@@ -709,6 +709,8 @@ export const es = {
     '{count} fórmulas se recalculan en tiempo real (modo clausura); el resto del libro se carga de forma progresiva bajo demanda.',
   appRecalcPartial:
     'Fórmulas recalculadas según tus ediciones — {count} conservaron valores en caché (funciones que faltan en el motor de reserva).',
+  appHeldValues:
+    'Algunas fórmulas muestran el valor del último cálculo en Excel. Excel las vuelve a calcular al abrir el archivo guardado.',
   appRecalcDone: 'Fórmulas recalculadas según tus ediciones ({count} celdas, motor de reserva).',
   appIndexing: 'Indexando {name}: {rows} filas listas.',
   appStreamingRows: 'Cargando {name} de forma progresiva: {rows} filas disponibles.',

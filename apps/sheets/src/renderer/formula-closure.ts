@@ -113,18 +113,13 @@ export function parseFormulaReferences(formula: string): FormulaReference[] {
   return references
 }
 
-/// True when the formula reads a table, another workbook, or a name `resolves` does not know.
-export function containsUnresolvedNames(
-  formula: string,
-  resolves: (name: string) => boolean = () => false,
-): boolean {
-  if (formula.replace(/"[^"]*"/g, '').includes('[')) return true
+/// True when the formula reads a table, another workbook, an array by its first cell (`G1#`), or
+/// a name.
+export function containsUnresolvedNames(formula: string): boolean {
+  if (/\[|[\w)]#(?!\w)/.test(formula.replace(/"[^"]*"/g, ''))) return true
   return scanSheetReferences(formula, true).some(
     ({ name, end }) =>
-      name !== '' &&
-      !/^(?:TRUE|FALSE|#REF!)$/i.test(name) &&
-      !/^\s*\(/.test(formula.slice(end)) &&
-      !resolves(name),
+      name !== '' && !/^(?:TRUE|FALSE|#REF!)$/i.test(name) && !/^\s*\(/.test(formula.slice(end)),
   )
 }
 

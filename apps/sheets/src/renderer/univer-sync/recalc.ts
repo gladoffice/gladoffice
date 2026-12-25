@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { formatSheetQualifier } from '@gladoffice/xlsx-gateway/glad/sheet-references'
+import type { WorkbookRangeResult } from '../../shared/desktop-api'
 import { changesStructure, isSheetRemoved, toRecalcUserInput } from '../edit-journal'
 import { cellKey, recalcReadRanges, closureFetchRanges } from '../formula-closure'
 import { t } from '../i18n/locale'
-import { heldFormulas } from '../overtaken-values'
+import { heldCells } from '../held-cells'
+import { nameNow } from '../moved-file-state'
 import {
   type UniverRuntime,
   type LazyWorkbookState,
@@ -42,13 +46,14 @@ export function recalcOverBudgetAtOpen(
   return (fileBytes ?? 0) > RECALC_MAX_FILE_BYTES || gridCellCount > RECALC_MAX_GRID_CELLS
 }
 
-const told = new WeakSet<LazyWorkbookState>()
+/** The workbooks that have told of their held values, with how to do it again. */
+const told = new WeakMap<LazyWorkbookState, () => void>()
+export const tellAgain = (state: LazyWorkbookState): void => told.get(state)?.()
 
 /// IronCalc fallback: when closure mode gave up on a streamed workbook, the
 /// pending edits still recalculate — in the sidecar, against the on-disk
 /// file — and the formula cells' engine values overlay the viewport.
-/// Where the grid computes, it says once for the workbook how many held values
-/// an edit has overtaken.
+/// Where the grid computes, it says once for the workbook that it holds values.
 export function queueFormulaRecalc(
   runtime: UniverRuntime,
   lazyWorkbookRef: { current: LazyWorkbookState | null },
@@ -70,10 +75,16 @@ export function queueFormulaRecalc(
     if (lazyWorkbookRef.current !== state) return
     if (!state.formulaMode)
       return void runFormulaRecalc(runtime, lazyWorkbookRef, state, setMessage)
-    const { overtaken } = heldFormulas(runtime, state)
-    if (overtaken === 0) return
-    told.add(state)
-    setMessage(t('appRecalcPartial', { count: overtaken }))
+    told.set(state, () => {
+      told.delete(state)
+      queueFormulaRecalc(runtime, lazyWorkbookRef, setMessage)
+    })
+    const held = heldCells(runtime, state)
+    const names = held
+      .slice(0, 10)
+      .map((area) => `${formatSheetQualifier(nameNow(state, area.sheetId))}!${areaText(area)}`)
+    if (held.length > 10) names.push('…')
+    if (held.length > 0) setMessage(`${t('appHeldValues')} (${names.join(', ')})`)
   }, RECALC_DEBOUNCE_MS)
 }
 
@@ -125,7 +136,7 @@ async function recalcFormulaCellKeys(
 export function storeFormulaText(
   state: LazyWorkbookState,
   sheetId: string,
-  cells: readonly { row: number; column: number; formula?: string | undefined }[],
+  cells: WorkbookRangeResult['cells'],
 ): void {
   let bySheet = state.formulaText.get(sheetId)
   if (!bySheet) {
@@ -136,7 +147,12 @@ export function storeFormulaText(
   // dropping the store only costs formula-bar text for long-unseen cells.
   if (bySheet.size > 200_000) bySheet.clear()
   for (const cell of cells) {
-    if (cell.formula) bySheet.set(`${cell.row}:${cell.column}`, cell.formula)
+    if (!cell.formula) continue
+    bySheet.set(`${cell.row}:${cell.column}`, cell.formula)
+    if (cell.arrayRef) {
+      const arrays = state.arrayFormulas.get(sheetId) ?? new Map<string, string>()
+      state.arrayFormulas.set(sheetId, arrays.set(`${cell.row}:${cell.column}`, cell.formula))
+    }
   }
 }
 

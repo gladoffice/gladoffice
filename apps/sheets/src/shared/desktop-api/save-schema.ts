@@ -27,6 +27,8 @@ export const workbookCellEditSchema = z
     writeValue: z.boolean(),
     value: cellScalarSchema,
     formula: z.string().min(1).max(8_192).optional(),
+    /// The formula fills more cells than its own.
+    spills: z.boolean().optional(),
     style: workbookStyleEditSchema.optional(),
     /// Per-run styling for a rich-text value; `value` holds the joined text.
     rich: z.array(richRunSchema).optional(),

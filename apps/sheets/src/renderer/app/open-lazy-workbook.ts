@@ -28,6 +28,7 @@ import type { WorkbookReadContext } from '../ai/workbook-readers'
 import { applyShowFormulasView } from '../formula-view'
 import { createEditJournal } from '../edit-journal'
 import { t } from '../i18n/locale'
+import { readTables } from '../table-references'
 import { resetCalculationMode } from '../calc-options'
 import type { SlicerUiState, TimelineUiState } from '../panel-models'
 import type { ChartEditData, ChartVectorRead, ShapeEditChanges } from '../WorkbookVisuals'
@@ -160,6 +161,7 @@ export function lazyWorkbookOpener(deps: LazyWorkbookOpenerDeps) {
       flags: { preloadComplete: false, preloadRunning: false },
       closure: { status: 'idle', pinned: new Map() },
       formulaText: new Map(),
+      arrayFormulas: new Map(),
       cachedFormulaValues: new Map(),
       pivotDefinitions: new Map(),
       sheetCopyProblems: new Map(),
@@ -255,8 +257,9 @@ export function lazyWorkbookOpener(deps: LazyWorkbookOpenerDeps) {
     disposeVisuals(visualDisposablesRef.current)
     loadWorkbookSkeleton(univerRef.current, selected)
     applyWorkbookNotes(univerRef.current, selected)
-    applyDefinedNames(univerRef.current, selected, state)
     const runtime = univerRef.current
+    if (runtime) readTables(runtime, state)
+    applyDefinedNames(runtime, selected, state)
     if (runtime) {
       // goes on without a frame too: a hidden page, or a background tab in Firefox, draws none
       void nextPaint().then(() => {

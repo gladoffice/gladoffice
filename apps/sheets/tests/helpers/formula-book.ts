@@ -24,7 +24,8 @@ type FileCell =
 
 function sheetXml(cells: Record<string, FileCell>, tail = '') {
   const rows = new Map<number, string>()
-  for (const [address, given] of Object.entries(cells)) {
+  // a row has its cells in order, all in columns of one letter
+  for (const [address, given] of Object.entries(cells).sort(([a], [b]) => (a < b ? -1 : 1))) {
     const row = Number(/\d+/.exec(address)![0])
     const cell = typeof given === 'string' ? { rich: '<t>' + given + '</t>' } : given
     let xml: string
@@ -115,7 +116,12 @@ const STOCK: Record<string, FileCell> = {
   E3: { f: 'SUM(E2,Ledger!$B$2)', v: 410 },
 }
 
-export function trickyBook(more: Record<string, FileCell> = {}): Uint8Array {
+/** `more` are cells of the first sheet, `inStock` of the last, which has the table. */
+export function trickyBook(
+  more: Record<string, FileCell> = {},
+  moreNames: Record<string, string> = {},
+  inStock: Record<string, FileCell> = {},
+): Uint8Array {
   const type = (part: string, kind: string) =>
     `<Override PartName="/xl/${part}.xml" ContentType="${SML}.${kind}+xml"/>`
   const relation = (id: number, kind: string, target: string) =>
@@ -126,6 +132,7 @@ export function trickyBook(more: Record<string, FileCell> = {}): Uint8Array {
     ['Costs', 'Stock!$B$2:$B$4'],
     ['Loaded', 'Rates!$A$1+1'],
     ['TaxRate', 'Rates!$A$1'],
+    ...Object.entries(moreNames),
   ]
   const parts: Record<string, string> = {
     '[Content_Types].xml': `${HEAD}<Types xmlns="${PKG}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>${type('workbook', 'sheet.main')}${[1, 2, 3].map((n) => type(`worksheets/sheet${n}`, 'worksheet')).join('')}${type('tables/table1', 'table')}${type('metadata', 'sheetMetadata')}</Types>`,
@@ -139,7 +146,7 @@ export function trickyBook(more: Record<string, FileCell> = {}): Uint8Array {
     'xl/worksheets/sheet1.xml': sheetXml({ ...LEDGER, ...more }),
     'xl/worksheets/sheet2.xml': sheetXml(RATES),
     'xl/worksheets/sheet3.xml': sheetXml(
-      STOCK,
+      { ...STOCK, ...inStock },
       '<tableParts count="1"><tablePart r:id="rId1"/></tableParts>',
     ),
     'xl/worksheets/_rels/sheet3.xml.rels': relations(relation(1, 'table', '../tables/table1.xml')),

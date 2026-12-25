@@ -594,21 +594,6 @@ export function tableDisplayName(tableXml: string): string | undefined {
   return name === undefined ? undefined : decodeAttribute(name)
 }
 
-/// True when a defined name that survives the removal mentions the token
-/// (a structured-reference prefix like "DecoTable["). Table names are
-/// case-insensitive in Excel, so the match is too. Names scoped to a
-/// removed sheet die with it and never block.
-export function definedNamesUseToken(
-  workbookXml: string,
-  token: string,
-  removedLocalIds: ReadonlySet<number>,
-): boolean {
-  const needle = token.toLowerCase()
-  return survivingDefinedNameBodies(workbookXml, removedLocalIds).some((body) =>
-    body.toLowerCase().includes(needle),
-  )
-}
-
 /// The decoded bodies of the defined names that survive the removal, read by path.
 function survivingDefinedNameBodies(
   workbookXml: string,

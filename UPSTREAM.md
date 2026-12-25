@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 192           |
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 27            |
-| xlsx-gateway | `6f20ab6380`    | 6928          |
+| xlsx-gateway | `6f20ab6380`    | 6953          |
 | xlsx-engine  | `6f20ab6380`    | 7231          |
 | docx-engine  | `6f20ab6380`    | 3068          |
 
@@ -341,6 +341,10 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-structure.ts`: a written header cell renames its
   table column and the formulas that name it (`src/glad/table-headers.ts`). Test:
   `tests/table-headers.test.ts`.
+- `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-sheets.ts`: a sheet with a table that formulas
+  read may be deleted, and they read `#REF!` (`src/glad/sheet-renames.ts`); a typed `Items[@Cost]`
+  gets the form a file may have (`src/glad/table-references.ts`). Tests:
+  `tests/table-references.test.ts`, `apps/sheets/tests/xlsx-sheets.test.ts`.
 - `vitest.config.ts`: checks the order of the elements of every sheet a test saves
   (`tests/sheet-order.ts`).
 - `src/gateway/xlsx-styles.ts`: distributed alignment. `src/gateway/xlsx-theme.ts`: a `$` in a theme's

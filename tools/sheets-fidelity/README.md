@@ -19,8 +19,8 @@ corpus tools of [`tools/corpus`](../corpus/README.md).
 2. **Formulas.** Every formula cell is recomputed and compared with the value Excel cached in the file,
    by one of two engines (`--engine`):
    - `univer` (the default) is **the editor's**: Univer's formula engine, headless, with the editor's own
-     patches (RATE, the date functions and TEXT, MINIFS and MAXIFS, the criteria cache, the lexer, null
-     results, `CELL("filename")`, 3D and union references, the Excel fixes of `formula-excel-fixes.ts` and
+     patches (RATE, the date functions and TEXT, MINIFS and MAXIFS, the criteria cache, the lexer with
+     table references as cells, null results and the own row of a formula with one result, `CELL("filename")`, 3D and union references, the Excel fixes of `formula-excel-fixes.ts` and
      the functions of `formula-extra-functions.ts`) and its rules for what the grid shows. The sheets are
      sized as the editor sizes them (at least A1:Z1000), hidden rows are hidden (AGGREGATE and SUBTOTAL
      skip them), FORMULATEXT of a kept cell reads the file's formula, and GETPIVOTDATA reads the file's
@@ -30,7 +30,7 @@ corpus tools of [`tools/corpus`](../corpus/README.md).
      (50,000) grid cells is recalculated in one forced pass, as the editor does once it has loaded it;
      a larger one shows the file's cached values, so its formulas are not compared (`mode: cached`).
      A formula the editor keeps the value of (a function Univer lacks, an array master with a cached value,
-     a table reference: `formulaCellKeepsCache`) is installed as that value (`kept`); a result that is an
+     a range between two table references: `formulaCellKeepsCache`) is installed as that value (`kept`); a result that is an
      error shows the cached value instead (`fallback`, unless it is plain arithmetic's own `#VALUE!`:
      `formula-cached-fallback.ts`). Both show the right value; the grid is wrong only where the
      engine answers a value that differs;

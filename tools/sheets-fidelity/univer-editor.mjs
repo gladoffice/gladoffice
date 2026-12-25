@@ -7,7 +7,7 @@
  *
  * - `recalculate`: Univer's formula engine (`engine-formula`, `sheets`, `sheets-formula`) as the
  *   editor configures it, with its patches that change what a formula computes (RATE, the date
- *   functions and TEXT, MINIFS and MAXIFS, the criteria cache, the lexer, null results,
+ *   functions and TEXT, MINIFS and MAXIFS, the criteria cache, the lexer with table references, a formula's own row,
  *   CELL("filename"), 3D and union references, `formula-excel-fixes.ts`, `formula-extra-functions.ts`).
  *   A formula the editor keeps the cached value of (a function Univer lacks, an array master with a
  *   cache) is installed as that value, as `univer-sync/worksheet-patch.ts` does; the others are
@@ -53,22 +53,25 @@ import {
 } from '../../apps/sheets/src/renderer/univer-sync/load'
 import { isPlainArithmeticFormula } from '../../apps/sheets/src/renderer/formula-cached-fallback'
 import { installFormulaLexerFix } from '../../apps/sheets/src/renderer/formula-lexer-fix'
-import { installFormulaNullResultFix } from '../../apps/sheets/src/renderer/formula-null-result'
+import { installFormulaParser } from '../../apps/sheets/src/renderer/formula-parser'
+import { createEditJournal } from '../../apps/sheets/src/renderer/edit-journal'
+import { installFormulaResults } from '../../apps/sheets/src/renderer/formula-null-result'
 import { installIfsEmptySetFix } from '../../apps/sheets/src/renderer/ifs-empty-set'
 import { installRateFallback } from '../../apps/sheets/src/renderer/rate-function'
+import { readTables } from '../../apps/sheets/src/renderer/table-references'
 import {
   formatForMeasure,
   formatGeneral,
   fixFormattedValue,
 } from '../../apps/sheets/src/renderer/numfmt-fix'
 import { isCalendarDatePattern } from '@gladoffice/sheets-core/number-format'
-import { installSupportedFunctionProbe } from '../../apps/sheets/src/renderer/function-registry-probe'
 import {
   cachedFormulaCellData,
   formulaCellKeepsCache,
   hasUsableCachedValue,
 } from '../../apps/sheets/src/renderer/univer-sync/formula-cache'
 import { applyDefinedNames } from '../../apps/sheets/src/renderer/univer-sync/names-notes'
+import { storeFormulaText } from '../../apps/sheets/src/renderer/univer-sync/recalc'
 
 export { FORMULA_MODE_MAX_CELLS }
 
@@ -133,8 +136,8 @@ function waitForCalculation(commandService, timeoutMs) {
 
 /**
  * Recalculates the formula cells of a workbook as the editor does on open.
- * `sheets`: `[{ name, hiddenRows?, pivots?, cells: [{ row, column, value, formula?, arrayRef? }] }]`
- * (`value` the file's value or, for a formula, its cached one; `pivots` the XML of each PivotTable
+ * `sheets`: `[{ name, hiddenRows?, tables?, pivots?, cells: [{ row, column, value, formula?, arrayRef? }] }]`
+ * (`value` the file's value or, for a formula, its cached one; `tables` as the engine lists them; `pivots` the XML of each PivotTable
  * part and its cache, `{ table, cache }`); `definedNames`: the engine's `[{ name, formula, sheetIndex? }]`.
  * Resolves with `{ results, kept, unsupported }`: `results` maps a formula cell's key to
  * `{ kind: 'kept' | 'computed', raw, shown }` (`raw` Univer's answer in the engine's shape, `shown`
@@ -151,14 +154,32 @@ export async function recalculate({
   const patches = []
   // Univer keeps caches keyed by unit and sheet ids: a workbook of its own ids shares none
   const run = ++runs
+  const sheetOrder = sheets.map((_, index) => `sheet-${run}-${index}`)
+  // what the editor knows of an opened file that nobody has edited
+  const state = {
+    file: {
+      definedNames,
+      sheets: sheets.map(({ name, tables = [] }, index) => ({
+        id: sheetOrder[index],
+        name,
+        tables,
+      })),
+    },
+    editJournal: createEditJournal(),
+    formulaText: new Map(),
+    arrayFormulas: new Map(),
+    uninstalledDefinedNames: new Set(),
+  }
+  sheets.forEach(({ cells }, index) => storeFormulaText(state, sheetOrder[index], cells))
   try {
     univer.registerPlugin(UniverFormulaEnginePlugin)
     univer.registerPlugin(UniverSheetsPlugin)
     univer.registerPlugin(UniverSheetsFormulaPlugin)
     const runtime = { univer, univerAPI: FUniver.newAPI(univer) }
     // some patches wrap Univer's own classes, which every workbook of a long-lived process shares
+    installFormulaResults(runtime, { current: state })
     patches.push(
-      installFormulaNullResultFix(runtime),
+      installFormulaParser(runtime),
       installFormulaLexerFix(runtime),
       installCriteriaCompareCacheFix(),
       installIfsEmptySetFix(runtime),
@@ -174,14 +195,12 @@ export async function recalculate({
         path: () => path,
         pivots: (sheetId) => pivots.get(sheetId) ?? [],
       }),
-      installSupportedFunctionProbe(runtime),
     )
     const injector = univer.__getInjector()
     const functions = injector.get(IFunctionService)
 
     // the builtins land in the registry when the engine plugin is ready, which Univer reaches once a
     // unit exists: an empty one stands in while the data is prepared
-    const sheetOrder = sheets.map((_, index) => `sheet-${run}-${index}`)
     univer.createUnit(UniverInstanceType.UNIVER_SHEET, {
       id: `registry-${run}`,
       name: 'registry',
@@ -198,15 +217,12 @@ export async function recalculate({
       if (waited > 5000) throw new Error("Univer's function registry did not fill")
       await new Promise((resolve) => setTimeout(resolve, 20))
     }
-    const installNames = () =>
-      applyDefinedNames(
-        runtime,
-        { definedNames, sheets: sheetOrder.map((id) => ({ id })) },
-        { uninstalledDefinedNames: new Set() },
-      )
-    // which formulas are kept depends on the names
+    const installNames = () => {
+      readTables(runtime, state)
+      applyDefinedNames(runtime, state.file, state)
+    }
+    // which formulas are kept depends on the names and the tables
     installNames()
-    injector.get(IUniverInstanceService).disposeUnit(`registry-${run}`)
 
     const cached = new Map()
     const kept = new Set()
@@ -256,6 +272,8 @@ export async function recalculate({
         rowData: Object.fromEntries((sheet.hiddenRows ?? []).map((row) => [row, { hd: 1 }])),
       }
     })
+    // the parser asks for the names of the open workbook
+    injector.get(IUniverInstanceService).disposeUnit(`registry-${run}`)
     univer.createUnit(UniverInstanceType.UNIVER_SHEET, {
       id: `workbook-${run}`,
       name: 'workbook',

@@ -674,6 +674,8 @@ export const ms = {
     '{count} formula dikira semula secara langsung (mod penutupan); selebihnya buku kerja distrim atas permintaan.',
   appRecalcPartial:
     'Formula dikira semula daripada suntingan anda — {count} mengekalkan nilai cache (fungsi yang tiada pada enjin sandaran).',
+  appHeldValues:
+    'Sesetengah formula memaparkan nilai daripada pengiraan terakhir dalam Excel. Excel mengiranya semula apabila membuka fail yang disimpan.',
   appRecalcDone: 'Formula dikira semula daripada suntingan anda ({count} sel, enjin sandaran).',
   appIndexing: 'Mengindeks {name}: {rows} baris sedia.',
   appStreamingRows: 'Menstrim {name}: {rows} baris tersedia.',

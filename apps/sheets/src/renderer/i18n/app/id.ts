@@ -674,6 +674,8 @@ export const id = {
     '{count} rumus dihitung ulang secara langsung (mode klosur); sisa buku kerja dimuat secara streaming sesuai kebutuhan.',
   appRecalcPartial:
     'Rumus dihitung ulang dari pengeditan Anda — {count} mempertahankan nilai cache (fungsi yang tidak ada di mesin cadangan).',
+  appHeldValues:
+    'Beberapa rumus menampilkan nilai dari penghitungan terakhir di Excel. Excel menghitungnya lagi saat membuka file yang disimpan.',
   appRecalcDone: 'Rumus dihitung ulang dari pengeditan Anda ({count} sel, mesin cadangan).',
   appIndexing: 'Mengindeks {name}: {rows} baris siap.',
   appStreamingRows: 'Memuat {name} secara streaming: {rows} baris tersedia.',

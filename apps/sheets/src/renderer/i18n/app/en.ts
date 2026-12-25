@@ -687,6 +687,8 @@ export const en = {
     '{count} formulas recalculate live (closure mode); the rest of the workbook streams on demand.',
   appRecalcPartial:
     'Formulas recalculated from your edits — {count} kept cached values (functions the fallback engine lacks).',
+  appHeldValues:
+    'Some formulas show their value from the last calculation in Excel. Excel calculates them again when it opens the saved file.',
   appRecalcDone: 'Formulas recalculated from your edits ({count} cells, engine fallback).',
   appIndexing: 'Indexing {name}: {rows} rows ready.',
   appStreamingRows: 'Streaming {name}: {rows} rows available.',

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -14,7 +16,7 @@ const reader: ThresholdReader = {
   readValues: async (sheetName, range) =>
     sheetName === null && range.startRow === 0 && range.startColumn === 0 ? [1] : [],
   definedName: () => null,
-  tableColumn: () => null,
+  cellsOf: (reference) => reference,
 }
 
 describe('relative references in scale thresholds', () => {

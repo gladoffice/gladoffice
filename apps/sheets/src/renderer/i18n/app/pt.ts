@@ -713,6 +713,8 @@ export const pt = {
     '{count} fórmulas recalculam ao vivo (modo de fechamento); o restante da pasta de trabalho é carregado por streaming sob demanda.',
   appRecalcPartial:
     'Fórmulas recalculadas com base nas suas edições — {count} mantiveram valores em cache (funções ausentes no mecanismo de fallback).',
+  appHeldValues:
+    'Algumas fórmulas mostram o valor do último cálculo no Excel. O Excel as recalcula ao abrir o arquivo salvo.',
   appRecalcDone:
     'Fórmulas recalculadas com base nas suas edições ({count} células, mecanismo de fallback).',
   appIndexing: 'Indexando {name}: {rows} linhas prontas.',

@@ -11,7 +11,7 @@ import {
   closureFetchRanges,
   cellKey,
 } from '../formula-closure'
-import { degradeQuadraticFormulaCells } from '../formula-cost'
+import { lazyFormulaCostSheets, quadraticFormulaError } from '../formula-cost'
 import { t, getLang } from '../i18n/locale'
 import { formatNumber } from '../i18n/numbers'
 import { netAxisDelta, screenToFile } from '../view-transform'
@@ -202,23 +202,22 @@ async function extendWindowPastHiddenRows(
   }
 }
 
-/// Over-budget file formulas never reach the engine (a foreign xlsx with a
-/// distinct-count COUNTIF over 40k rows would freeze on open); the cell keeps
-/// the file's cached value, like cache-only defined-name cells.
-export function degradeCostlyFormulas(
+/// The one gate between the file and the engine: a formula the engine would not compute as Excel
+/// does, or not in time (a foreign xlsx with a distinct-count COUNTIF over 40k rows would freeze on
+/// open), stays in the file, and the cell keeps the file's value.
+export function holdFormulas(
   state: LazyWorkbookState,
   sheetName: string,
   cells: WorkbookRangeResult['cells'],
 ): GridCell[] {
-  return degradeQuadraticFormulaCells(
-    cells,
-    sheetName,
-    state.file.sheets.map((sheet) => ({
-      name: sheet.name,
-      rows: sheet.rowCount,
-      columns: sheet.columnCount,
-    })),
-  )
+  const sheets = lazyFormulaCostSheets(state)
+  return cells.map((cell) => {
+    const { formula, ...rest } = cell
+    if (!formula) return cell
+    const isHeld =
+      formulaCellKeepsCache(cell) || quadraticFormulaError(formula, sheetName, sheets) !== null
+    return isHeld ? { ...rest, held: true } : cell
+  })
 }
 
 /// Streams every sheet's formula list, computes the dependency closure, and
@@ -315,7 +314,7 @@ export async function activateFormulaClosure(
       }
       const picked = result.cells.filter((cell) => cells.has(cellKey(cell.row, cell.column)))
       recordCachedFormulaValues(state, sheetId, picked)
-      const wanted = degradeCostlyFormulas(state, sheetMeta.name, picked)
+      const wanted = holdFormulas(state, sheetMeta.name, picked)
       recordRowStyleKeys(state, sheetId, result.rows)
       recordHiddenFileRows(state, sheetId, result.rows, range)
       patchWorksheetRange(
@@ -341,9 +340,7 @@ export async function activateFormulaClosure(
       for (const cell of wanted) {
         pinned.set(
           `${cell.row}:${cell.column}`,
-          cell.formula && !formulaCellKeepsCache(cell)
-            ? { f: cell.formula, v: cell.value }
-            : { v: cell.value },
+          cell.formula ? { f: cell.formula, v: cell.value } : { v: cell.value },
         )
       }
     }

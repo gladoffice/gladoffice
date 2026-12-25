@@ -65,13 +65,10 @@ import {
   installFormulaViewInterceptor,
   installFormulaTextInterceptor,
   applyShowFormulasView,
-  indexedFormulaText,
 } from '../formula-view'
 import { installCachedValueFallbackInterceptor } from '../formula-cached-fallback'
-import { installSupportedFunctionProbe } from '../function-registry-probe'
-import { installCellFilenameFunction } from '../cell-function'
 import { installFormatRules } from '../format-rules'
-import { installFormulaLexerFix } from '../formula-lexer-fix'
+import { installFormulaEngine } from '../formula-engine'
 import { installErrorValueAlignment } from '../error-value-align'
 import { installCellWriteRule } from '../cell-write-rule'
 import { installMultilineText } from '../multiline-text'
@@ -120,21 +117,13 @@ import {
   installInvalidDataMarkerSuppression,
   installStopAlertTitle,
 } from '../data-validation-marker'
-import { installFormulaNullResultFix } from '../formula-null-result'
 import { installNumberFormatFix } from '../numfmt-fix'
 import { installRegionTyping } from '../region-typing'
 import { installTypedWidth } from '../typed-width'
 import { installValidationDates } from '../validation-dates'
 import { provideRegionPaste } from '../region-paste-loader'
-import { installIfsEmptySetFix } from '../ifs-empty-set'
-import { installCriteriaCompareCacheFix } from '../criteria-compare-cache'
-import { installRateFallback } from '../rate-function'
-import { installDateFunctions } from '../formula-functions'
-import { installSheetRangeReferences } from '../formula-3d-reference'
-import { installFormulaExcelFixes } from '../formula-excel-fixes'
-import { installExtraFunctions } from '../formula-extra-functions'
 import { cellEditRefusal } from '../sheet-edit-guard'
-import { pivotAreas, pivotDefinitionsOf } from '../sheet-pivots'
+import { pivotAreas } from '../sheet-pivots'
 import { followCalculation } from '../visual-edit-sync'
 import { hyperlinkEditAt } from '../edit-journal'
 import { getLang, t } from '../i18n/locale'
@@ -142,7 +131,7 @@ import { lastSurvivingScreenLine, netAxisDelta, screenToFile } from '../view-tra
 import { installPictureTransfer } from '../picture-paste'
 import { installWheelZoomSteps } from '../wheel-zoom'
 import { runtimeLifecycle, steadyAfterFirstDraw } from '../steady'
-import { isManualCalculation, onCalculationModeChange, watchEdits } from '../calc-options'
+import { onCalculationModeChange, watchEdits } from '../calc-options'
 import { watchEntries } from '../cell-entry'
 import { clearVisualSelection } from '../visual-state'
 import { installJournalListener, installStructuralListener } from './sheet-listeners'
@@ -405,12 +394,8 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   const cachedValueDisposable = installCachedValueFallbackInterceptor(runtime, lazyWorkbookRef)
   // A plain value's line breaks, in a wrapped cell and in the cell editor.
   const multilineTextDisposable = installMultilineText(runtime)
-  const untouchedEditDisposable = installUntouchedEdit(runtime)
+  const untouchedEditDisposable = installUntouchedEdit(runtime, lazyWorkbookRef)
   const functionCompletionDisposable = installFunctionCompletion(runtime)
-  // A file formula calling a function the engine lacks keeps its cached
-  // value at install time — even when IFERROR/ISERROR would otherwise
-  // swallow the #NAME? into the fallback literal.
-  const functionProbeDisposable = installSupportedFunctionProbe(runtime)
   // Excel-parity number-format display: empty sections, text section,
   // _/* padding, General digit fitting, 1904 date-system serial shift.
   const numberFormatFixDisposable = installNumberFormatFix(
@@ -423,37 +408,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   const validationDatesDisposable = installValidationDates(runtime, date1904)
   provideRegionPaste(runtime, date1904, setMessage)
   const errorAlignDisposable = installErrorValueAlignment(runtime)
-  // CELL("filename") resolves the session's file.
-  const cellFilenameDisposable = installCellFilenameFunction(
-    runtime,
-    () => lazyWorkbookRef.current?.file.path ?? null,
-  )
-  // RATE converges near -100% via bisection instead of erroring.
-  const rateFallbackDisposable = installRateFallback(runtime)
-  const dateFunctionsDisposable = installDateFunctions(
-    runtime,
-    () => lazyWorkbookRef.current?.file.date1904 === true,
-  )
-  // 3D references (Sheet1:Sheet4!C1) read every sheet in the span.
-  const sheetRangeReferencesDisposable = installSheetRangeReferences(runtime)
-  // CEILING/FLOOR.MATH, AGGREGATE's COUNTA, FORMULATEXT of a kept cell, references past the grid.
-  const formulaExcelFixesDisposable = installFormulaExcelFixes(runtime, (sheetId, row, column) =>
-    indexedFormulaText(lazyWorkbookRef.current, sheetId, row, column),
-  )
-  // GETPIVOTDATA from the PivotTables, INFO's offline answers, REGEXTEST.
-  const extraFunctionsDisposable = installExtraFunctions(runtime, {
-    path: () => lazyWorkbookRef.current?.file.path ?? null,
-    pivots: (sheetId) => pivotDefinitionsOf(lazyWorkbookRef.current, sheetId),
-    manual: () => isManualCalculation(runtime),
-  })
-  // MINIFS/MAXIFS over zero matching cells return 0, not blank.
-  const ifsEmptySetDisposable = installIfsEmptySetFix(runtime)
-  // Repeated *IF(S) '=' compares on text columns survive the inverted-
-  // index cache when the criteria was number-coerced ("2026-06").
-  const criteriaCompareCacheDisposable = installCriteriaCompareCacheFix()
-  // Escaped quotes ("") no longer shift lexer indices and silently
-  // rewrite committed formulas.
-  const formulaLexerFixDisposable = installFormulaLexerFix(runtime)
+  const removeFormulaEngine = installFormulaEngine(runtime, lazyWorkbookRef)
   const lineMovesDisposable = installLineMoves(runtime)
   refuseTablePaste(runtime, setMessage)
   // Renaming a sheet to a case variant of itself is not a duplicate.
@@ -511,9 +466,6 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // duplicateValues / uniqueValues compare display text like Excel (1981233
   // and "1981233" are duplicates).
   const cfDisplayKeyDisposable = installCfDisplayKeyCompare(runtime)
-  // Empty-value formula results (IFERROR/IF/CHOOSE over blank refs)
-  // display as 0 like Excel.
-  const nullResultDisposable = installFormulaNullResultFix(runtime)
   // Copy/cut load their selection into the lazy window first so streamed
   // workbooks don't serialize blanks for never-viewed rows.
   const copyMaterializeDisposable = installCopyMaterialize(runtime, lazyWorkbookRef, setMessage)
@@ -894,21 +846,12 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     multilineTextDisposable.dispose()
     untouchedEditDisposable.dispose()
     functionCompletionDisposable.dispose()
-    functionProbeDisposable.dispose()
     numberFormatFixDisposable.dispose()
     regionTypingDisposable.dispose()
     typedWidthDisposable.dispose()
     validationDatesDisposable.dispose()
     errorAlignDisposable.dispose()
-    cellFilenameDisposable.dispose()
-    rateFallbackDisposable.dispose()
-    dateFunctionsDisposable.dispose()
-    sheetRangeReferencesDisposable.dispose()
-    formulaExcelFixesDisposable.dispose()
-    extraFunctionsDisposable.dispose()
-    ifsEmptySetDisposable.dispose()
-    criteriaCompareCacheDisposable.dispose()
-    formulaLexerFixDisposable.dispose()
+    removeFormulaEngine()
     lineMovesDisposable.dispose()
     sheetRenameFixDisposable.dispose()
     selectionWrapGuardDisposable.dispose()
@@ -920,7 +863,6 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     formatPainterDisposable.dispose()
     cfFormulaFoldDisposable.dispose()
     cfDisplayKeyDisposable.dispose()
-    nullResultDisposable.dispose()
     copyMaterializeDisposable.dispose()
     statusBarFileStatsDisposable.dispose()
     statusBarStatsFilterRef.current?.dispose()

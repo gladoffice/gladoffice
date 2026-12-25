@@ -10,7 +10,13 @@ import {
   type Move,
 } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { isCellMove, moveOf, type CellMoveOp } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
-import { resolveDuplicateSource, type EditJournal, type StructuralJournalOp } from './edit-journal'
+import { spillsDynamicArray } from '@gladoffice/xlsx-gateway/gateway/future-functions'
+import {
+  journalCellContentAt,
+  resolveDuplicateSource,
+  type EditJournal,
+  type StructuralJournalOp,
+} from './edit-journal'
 import { givers, inverseOf, timeOf } from './edit-journal-moves'
 import { movesNow, nameNow } from './moved-file-state'
 import { lazySheetMeta, type LazyWorkbookState } from './univer-state'
@@ -49,7 +55,7 @@ function historyOf(
 }
 
 /** The cell of the file that stands at a place of the sheet now; null when the session made it. */
-export function fileCellFinder(
+function fileCellFinder(
   journal: EditJournal,
   sheetId: string,
   before = Infinity,
@@ -155,6 +161,7 @@ export function fileFormulaAt(
   sheetId: string,
   row: number,
   column: number,
+  texts = state.formulaText,
 ): string | undefined {
   const moved = hasMoved(state)
   const cell = moved
@@ -162,8 +169,27 @@ export function fileFormulaAt(
     : { sheetId, row, column, way: new Map() }
   if (!cell) return undefined
   const source = resolveDuplicateSource(state.editJournal, cell.sheetId)
-  const text = source && state.formulaText.get(source)?.get(`${cell.row}:${cell.column}`)
+  const text = source && texts.get(source)?.get(`${cell.row}:${cell.column}`)
   return text && moved ? formulaMover(state)(text, cell) : text
+}
+
+/** The formula of the file at a place where nothing else was written; an undo writes it again. */
+export function keptFormulaAt(
+  state: LazyWorkbookState,
+  ...at: readonly [sheetId: string, row: number, column: number]
+): string | undefined {
+  const text = fileFormulaAt(state, ...at)
+  const written = text && journalCellContentAt(state.editJournal, ...at)
+  return written && written.found && written.formula !== text ? undefined : text
+}
+
+/** Whether the formula at a place is one the file has for a single cell, not for an array. */
+export function isOrdinaryFormula(
+  state: LazyWorkbookState,
+  ...at: readonly [sheetId: string, row: number, column: number]
+): boolean {
+  const text = keptFormulaAt(state, ...at)
+  return !!text && !spillsDynamicArray(text) && !fileFormulaAt(state, ...at, state.arrayFormulas)
 }
 
 /** The sheet to read for the cells the file has on one: a sheet this session made has none of its

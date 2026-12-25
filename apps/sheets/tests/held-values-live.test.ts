@@ -4,9 +4,12 @@
 // (docs/spec/editors/spreadsheet.md, Held values).
 import { strFromU8, unzipSync } from 'fflate'
 import { afterEach, describe, expect, it } from 'vitest'
+import { expectBudget } from '../../../tools/testing/perf-gate.mjs'
 import { trickyBook } from './helpers/formula-book'
 import type { Edit } from './helpers/formula-oracle'
+import { heldCells } from '../src/renderer/held-cells'
 import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
+import { enterCell, text } from './helpers/enter-cell'
 import { perform } from './helpers/perform-edit'
 
 afterEach(closeWorkbooks)
@@ -52,7 +55,6 @@ const typed = (row: number, column: number, text: string): Edit => ({
 const elsewhere = typed(20, 12, '7')
 const HELD = {
   E1: '=SUM(B2:B5*B2:B5) {E1} → 300000',
-  E2: '=SUM(Items[Cost]) → 15',
   E3: '=_xlfn.NOTINUNIVER(B2)*TaxRate → 42',
   // the name has an operator
   I4: '=_xlfn.NOTINUNIVER(B4)*Loaded → 7',
@@ -81,48 +83,161 @@ describe('formulas held to the value of the file', () => {
   }, 60_000)
 
   it("are the file's again when what was typed over them is undone", async () => {
-    const over = [typed(1, 4, '9'), typed(2, 6, '9'), typed(0, 5, '=1+1'), typed(1, 9, '9')]
+    const over = [typed(2, 4, '9'), typed(2, 6, '9'), typed(0, 5, '=1+1'), typed(1, 9, '9')]
     const b = await after(elsewhere, ...over.flatMap((edit) => [edit, 'undo' as const]))
     expect(b.edits().filter(({ hasValue }) => hasValue)).toHaveLength(1)
     expect(cellsOf(await b.save(), 1)).toMatchObject(HELD)
   }, 60_000)
 
-  it('lose it there once an edit changes what they read, and the status bar says so', async () => {
-    const notice = 'kept cached values'
-    const b = await after(elsewhere)
-    expect(b.messages.join()).not.toContain(notice)
-    expect(cellsOf(await b.save(), 1)).toMatchObject({ J4: '=_xlfn.NOTINUNIVER(C7) → 8' })
-    expect(await perform(b, typed(1, 1, '1'))).toBe(true)
+  it('keep it when an edit changes what they read, and the status bar says so once', async () => {
+    const notice = 'last calculation in Excel'
+    const b = await after(typed(1, 1, '1'))
+    expect(b.messages.at(-1)).toContain(notice)
+    expect(b.messages.at(-1)).toMatch(/ \(Ledger!E1, Ledger!F1:F3, Ledger!G1:G4, .*Ledger!E3/)
+    await perform(b, { ...typed(0, 0, '0.5'), sheet: 'Rates' })
+    await perform(b, { kind: 'delete', axis: 'row', sheet: 'Stock', at: 2, count: 1 })
     await b.settle()
-    expect(b.messages.at(-1)).toContain(`7 ${notice}`)
+    expect(b.messages.filter((message) => message.includes(notice))).toHaveLength(1)
     expect(b.cell('Ledger', 'E3')).toBe('=NOTINUNIVER(B2)*TaxRate → 42')
-    expect(cellsOf(await b.save(), 1)).toMatchObject({
-      E1: '=SUM(B2:B5*B2:B5) {E1}',
-      E2: HELD.E2,
-      E3: '=_xlfn.NOTINUNIVER(B2)*TaxRate',
-      F1: '=B2:B4*2 {F1:F3}',
-      F2: '',
-      G1: '=_xlfn._xlws.SORT(B2:B5) {G1}',
-      I4: HELD.I4,
-      J2: HELD.J2,
-      // through C2 and C7, and through E3
-      J4: '=_xlfn.NOTINUNIVER(C7)',
-      J5: "=_xlfn.NOTINUNIVER(E3,Items['# Left])",
+    const saved = await b.save()
+    expect(cellsOf(saved, 1)).toMatchObject({
+      ...HELD,
+      J4: '=_xlfn.NOTINUNIVER(C7) → 8',
+      J5: "=_xlfn.NOTINUNIVER(E3,Items['# Left]) → 9",
+    })
+    expect(strFromU8(unzipSync(saved)['xl/workbook.xml']!)).toContain('fullCalcOnLoad="1"')
+    const again = await liveWorkbook(saved, 'again.xlsx')
+    expect(['E3', 'G1', 'J5'].map((at) => again.sheet('Ledger').getRange(at).getValue())).toEqual([
+      42, 100, 9,
+    ])
+  }, 60_000)
+
+  it('stay, as all others do, when a row or column is resized or hidden, and when a name goes', async () => {
+    const file = trickyBook(
+      {
+        P1: { f: '_xlfn.NOTINUNIVER(B2)', v: 7 },
+        P2: { f: 'B2*NoSuchName', v: 8 },
+        P3: { f: 'Elsewhere*2', v: 9 },
+        P4: { f: 'Double(B2)', v: 800 },
+        P5: { f: 'ROWS(Items)', v: 3 },
+        // the engine has an error where the file has a value
+        P6: { f: '1/0', v: 5 },
+      },
+      { Elsewhere: '[1]Sheet1!$A$1', Double: '_xlfn.LAMBDA(_xlpm.x,_xlpm.x*2)' },
+    )
+    const b = await liveWorkbook(file)
+    const shown = () =>
+      b.runtime.univerAPI
+        .getActiveWorkbook()!
+        .getSheets()
+        .map((sheet) => {
+          const cells = Array.from({ length: 9 * 20 }, (_, at) => [Math.floor(at / 20), at % 20])
+          return cells.map(([row, column]) => sheet.getSheet().getCell(row!, column!)?.v ?? null)
+        })
+    const before = shown()
+    expect(before[0]!.filter((value) => /^#/.test(String(value)))).toEqual([])
+    const sheet = b.sheet('Ledger')
+    sheet.setRowHeight(1, 60)
+    sheet.setColumnWidth(1, 200)
+    await b.settle(1500)
+    expect(shown()).toEqual(before)
+    const resized = await b.save()
+    for (const at of [1, 2, 3]) expect(cellsOf(resized, at)).toEqual(cellsOf(file, at))
+    sheet.hideRows(2, 1)
+    sheet.hideColumns(3, 1)
+    await b.settle(1500)
+    expect(b.state().editJournal.structuralOps.size).toBe(1)
+    expect(shown()).toEqual(before)
+    // SUBTOTAL reads which rows are hidden: a save leaves what is computed to who opens the file
+    const [hidden, asFile] = [cellsOf(await b.save(), 1), cellsOf(file, 1)]
+    for (const [at, cell] of Object.entries(asFile))
+      expect([cell, cell.replace(/ → .*/, '')], at).toContain(hidden[at])
+    for (const at of ['E1', 'E3', 'F1', 'G1', 'P1', 'P2', 'P3', 'P4'])
+      expect(hidden[at], at).toBe(asFile[at])
+    // only what the workbook has no longer is an error
+    b.runtime.univerAPI.getActiveWorkbook()!.deleteDefinedName('TaxRate')
+    await b.settle()
+    const changed = shown()[0]!.flatMap((value, at) =>
+      value === before[0]![at]
+        ? []
+        : [[String.fromCharCode(65 + (at % 20)) + (Math.floor(at / 20) + 1), value]],
+    )
+    expect(Object.fromEntries(changed)).toEqual({
+      ...Object.fromEntries(['C2', 'C3', 'C4', 'C5', 'C7'].map((at) => [at, '#NAME?'])),
+      P6: '#DIV/0!',
     })
   }, 60_000)
 
-  it('lose it too when it came through a name, or a row of the table went', async () => {
-    const b = await after(
-      { ...typed(0, 0, '0.5'), sheet: 'Rates' },
-      { kind: 'delete', axis: 'row', sheet: 'Stock', at: 2, count: 1 },
+  it('are asked about anew when they are typed, entered or pasted again, and end under another content', async () => {
+    const later = (at: number) => ({ f: `B${at}*Later`, v: 42 })
+    const b = await liveWorkbook(
+      trickyBook({ P2: later(2), P3: later(3), P4: later(4), P5: { f: 'P3+1', v: 43 } }),
     )
-    expect(cellsOf(await b.save(), 1)).toMatchObject({
-      E1: HELD.E1,
-      E2: '=SUM(Items[Cost])',
-      E3: '=_xlfn.NOTINUNIVER(B2)*TaxRate',
-      I4: '=_xlfn.NOTINUNIVER(B4)*Loaded',
-      J2: HELD.J2,
+    b.runtime.univerAPI.getActiveWorkbook()!.insertDefinedName('Later', 'Rates!$A$1')
+    await b.settle()
+    const now = (at: string) => at.split(' ').map((a1) => b.sheet('Ledger').getRange(a1).getValue())
+    expect(now('P2 P3 P4 P5')).toEqual([42, 42, 42, 43])
+    const enter = async (a1: string, content: string, dirty: boolean) => {
+      const range = b.sheet('Ledger').getRange(a1)
+      const at = { row: range.getRow(), column: range.getColumn() }
+      await enterCell(
+        { runtime: b.runtime, sheet: b.sheet('Ledger') },
+        { ...at, type: text(content), dirty },
+      )
+      await b.settle()
+    }
+    await enter('P2', '=B2*Later', true)
+    await enter('P3', '=B3*Later', false)
+    await perform(b, {
+      kind: 'paste',
+      sheet: 'Ledger',
+      box: { r0: 3, c0: 15, r1: 3, c1: 15 },
+      row: 3,
+      column: 15,
     })
+    await b.settle()
+    // the engine still lacks this one
+    await enter('E3', '=NOTINUNIVER(B2)*TaxRate', false)
+    // an array stays one
+    await enter('F1', '=B2:B4*2', false)
+    await enter('G1', '=SORT(B2:B5)', false)
+    await enter('E1', '9', true)
+    expect(now('P2 P3 P4 P5 E3 E1')).toEqual([100, 25, 75, 26, 42, 9])
+    expect(now('F1 F2 G1 G4')).toEqual([800, 200, 100, 400])
+    expect(cellsOf(await b.save(), 1)).toMatchObject({
+      P2: '=B2*Later',
+      P3: '=B3*Later',
+      P4: '=B4*Later',
+      E3: HELD.E3,
+      F1: HELD.F1,
+      F2: HELD.F2,
+      G1: HELD.G1,
+      G4: HELD.G4,
+      E1: '9',
+    })
+    for (let step = 0; step < 3; step += 1) await b.run('univer.command.undo')
+    await b.settle()
+    expect(now('P2 P3 P4 E1')).toEqual([100, 42, 42, 300000])
+  }, 60_000)
+
+  it('are saved without a pause, however many they are and however many rows came between', async () => {
+    const many = Array.from({ length: 3000 }, (_, at) => [
+      `K${at + 10}`,
+      { f: `_xlfn.NOTINUNIVER(J${at + 10},J$10:J${at + 10})`, v: 1 },
+    ])
+    const b = await liveWorkbook(trickyBook(Object.fromEntries(many)))
+    for (let row = 0; row < 10; row += 1)
+      await perform(b, {
+        kind: 'insert',
+        axis: 'row',
+        sheet: 'Ledger',
+        at: 100 * row + 20,
+        count: 1,
+      })
+    const start = performance.now()
+    const areas = heldCells(b.runtime, b.state())
+    expectBudget(expect, 'finding 3,000 held cells, ms', performance.now() - start, 500)
+    expect(areas.filter(({ startColumn }) => startColumn === 10)).toHaveLength(11)
   }, 60_000)
 
   it('go with their cells to another sheet, down with a sort and past a new row', async () => {
@@ -130,7 +245,7 @@ describe('formulas held to the value of the file', () => {
       {
         kind: 'move',
         sheet: 'Ledger',
-        box: { r0: 1, c0: 4, r1: 1, c1: 4 },
+        box: { r0: 4, c0: 9, r1: 4, c1: 9 },
         toSheet: 'Rates',
         row: 8,
         column: 2,
@@ -140,13 +255,14 @@ describe('formulas held to the value of the file', () => {
       { kind: 'insert', axis: 'row', sheet: 'Ledger', at: 5, count: 1 },
     )
     const saved = await b.save()
-    expect(cellsOf(saved, 2)).toMatchObject({ C9: HELD.E2 })
+    expect(cellsOf(saved, 2)).toMatchObject({
+      C9: "=_xlfn.NOTINUNIVER(Ledger!E4,Items['# Left]) → 9",
+    })
     expect(cellsOf(saved, 1)).toMatchObject({
-      // the new row stands among the cells it reads
-      E2: '=SUM(B3:B7*B3:B7) {E2}',
+      E2: '=SUM(B3:B7*B3:B7) {E2} → 300000',
       E4: '=_xlfn.NOTINUNIVER(B3)*TaxRate → 42',
       F2: '=B3:B5*2 {F2:F4} → 800',
-      J3: '=SUMPRODUCT(1/COUNTIF(A3:A3003,A3:A3003))',
+      J3: '=SUMPRODUCT(1/COUNTIF(A3:A3003,A3:A3003)) → 4',
     })
   }, 60_000)
 
@@ -166,7 +282,7 @@ describe('formulas held to the value of the file', () => {
     )
     const cells = cellsOf(await b.save(), 1)
     expect(cells).toMatchObject({
-      E6: "=SUM(Items['# Left])+B2 → 409",
+      E6: "=SUM(Items['# Left])+B2",
       E7: "=SUM(Items['# Left])+B3",
       E8: "=SUM(Items['# Left])+B4",
       I10: '=SUM(Items[Cost])',
@@ -205,7 +321,7 @@ describe('formulas held to the value of the file', () => {
     ] as const)
       expect(await perform(b, edit)).toBe(true)
     expect(cellsOf(await b.save(), 4)).toMatchObject({
-      E3: HELD.E2,
+      E3: '=SUM(Items[Cost])',
       E4: '=SUM(Items[Cost])',
     })
   }, 60_000)
@@ -224,9 +340,9 @@ describe('formulas held to the value of the file', () => {
     // an array of one cell goes with its row
     expect(await sorted(4)).toBe(true)
     expect(cellsOf(await b.save(), 1)).toMatchObject({
-      E1: HELD.E2,
+      E1: '=SUM(Items[Cost])',
       // reads one row further down now, as sorted formulas do
-      E2: '=SUM(B3:B6*B3:B6) {E2}',
+      E2: '=SUM(B3:B6*B3:B6) {E2} → 300000',
       F1: HELD.F1,
     })
   }, 60_000)

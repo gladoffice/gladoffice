@@ -10,16 +10,14 @@ import type {
   WorkbookOperation,
   PrimitiveOperation,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
-import {
-  shiftCellArea,
-  StructuralShiftError,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { Rectangle } from '@univerjs/core'
 import { SheetsFilterService } from '@univerjs/sheets-filter'
 import { MAX_PATCH_ENTRY_BYTES } from '../../shared/desktop-api'
 import { type StringKey, t } from '../i18n/locale'
 import { type PivotEditContext, findPivotAt, pivotEditTarget } from '../pivot-actions'
 import { pivotAreas } from '../sheet-pivots'
+import { tablesNow } from '../table-references'
 import {
   isWholeInGrid,
   type LazyWorkbookState,
@@ -294,45 +292,24 @@ export function lazyGateFailure(
 
 /// Name of the first table (file or added this session) whose range
 /// intersects `bounds` on the sheet, or null; with `reachingBeyond` a table
-/// that holds all of `bounds` does not count, if its header can carry the
-/// filter. File tables move through the journaled structural ops by the same
-/// rule shiftTablePart applies at save (not fileRangeToScreenRange, which
-/// drops rows inserted inside the table); session-added tables are recorded in
-/// current coordinates already.
+/// that holds all of `bounds` does not count, if its header can carry the filter.
 export function tableOverlapping(
   state: LazyWorkbookState,
   sheetId: string,
   bounds: RangeBounds,
   reachingBeyond = false,
 ): string | null {
-  const inside = (area: RangeBounds): boolean =>
-    bounds.startRow >= area.startRow &&
-    bounds.endRow <= area.endRow &&
-    bounds.startColumn >= area.startColumn &&
-    bounds.endColumn <= area.endColumn
-  const overlaps = (area: RangeBounds, header = true): boolean =>
-    bounds.startRow <= area.endRow &&
-    bounds.endRow >= area.startRow &&
-    bounds.startColumn <= area.endColumn &&
-    bounds.endColumn >= area.startColumn &&
-    !(reachingBeyond && header && inside(area))
-  const sheetMeta = state.file.sheets.find((sheet) => sheet.id === sheetId)
-  const ops = state.editJournal.structuralOps.get(sheetId) ?? []
-  for (const table of sheetMeta?.tables ?? []) {
-    let area: RangeBounds | null
-    try {
-      area = shiftCellArea(table.range, ops)
-    } catch (error) {
-      // a torn table already dooms the save; refusing here keeps the gate honest
-      if (error instanceof StructuralShiftError) return table.name ?? '(unnamed)'
-      throw error
-    }
-    if (area !== null && overlaps(area, table.headerRowCount > 0)) return table.name ?? '(unnamed)'
-  }
-  for (const table of state.editJournal.tableAdds) {
-    if (table.sheetId === sheetId && overlaps(table.area)) return table.name
-  }
-  return null
+  const table = tablesNow(state).find(
+    ({ sheetId: on, area, headers }) =>
+      on === sheetId &&
+      area &&
+      bounds.startRow <= area.endRow &&
+      bounds.endRow >= area.startRow &&
+      bounds.startColumn <= area.endColumn &&
+      bounds.endColumn >= area.startColumn &&
+      !(reachingBeyond && headers > 0 && Rectangle.contains(area, bounds)),
+  )
+  return table ? table.name || '(unnamed)' : null
 }
 
 /// Where a filter laid on `range` goes: inside a file's table over that whole table without its

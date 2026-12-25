@@ -3,8 +3,13 @@
 import { describe, expect, it } from 'vitest'
 
 import { collectArrayFollowers, formulaCellKeepsCache } from '../src/renderer/univer-sync'
+import { holdFormulas } from '../src/renderer/univer-sync/lazy-window'
 
 type Cells = Parameters<typeof collectArrayFollowers>[1]
+
+/** As the app gives them on: through the gate. */
+const gated = (cells: Cells) =>
+  holdFormulas({ file: { sheets: [] } } as never, 'Sheet1', [...cells])
 
 describe('collectArrayFollowers', () => {
   it('marks every covered cell except the master', () => {
@@ -24,7 +29,7 @@ describe('collectArrayFollowers', () => {
     ] as const) {
       const followers = new Map<string, boolean>()
       const master = { row: 0, column: 0, value, formula: '=TRANSPOSE(B1:C1)', arrayRef: 'A1:A2' }
-      collectArrayFollowers(followers, [master], [])
+      collectArrayFollowers(followers, gated([master]), [])
       expect([...followers]).toEqual([['1:0', isHeld]])
     }
   })
@@ -33,7 +38,7 @@ describe('collectArrayFollowers', () => {
     const followers = new Map<string, boolean>()
     collectArrayFollowers(
       followers,
-      [
+      gated([
         {
           row: 1,
           column: 6,
@@ -42,7 +47,7 @@ describe('collectArrayFollowers', () => {
           arrayRef: 'G2:G22',
         },
         { row: 2, column: 6, value: 'ECO' },
-      ],
+      ]),
       [],
     )
     expect(followers.size).toBe(20)
@@ -53,7 +58,7 @@ describe('collectArrayFollowers', () => {
     const followers = new Map<string, boolean>()
     collectArrayFollowers(
       followers,
-      [
+      gated([
         {
           row: 1,
           column: 0,
@@ -62,7 +67,7 @@ describe('collectArrayFollowers', () => {
           arrayRef: 'A2:L433',
         },
         { row: 2, column: 0, value: 'kept' },
-      ],
+      ]),
       [],
     )
     expect(followers.get('2:0')).toBe(true)

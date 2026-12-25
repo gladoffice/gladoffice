@@ -26,8 +26,9 @@ import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 export function isPlainArithmeticFormula(formula: string): boolean {
   let body = formula.startsWith('=') ? formula.slice(1) : formula
   body = body.replace(/"(?:[^"]|"")*"/g, '""').replace(/\$/g, '')
-  // Structured/external refs, array literals and spill refs are not "plain".
-  if (/[[{#]/.test(body)) return false
+  // Structured/external refs, array literals, spill refs and ranges are not "plain": with a range
+  // the result can be held to the file's value (Own row), which has to be in the cell then.
+  if (/[[{#:]/.test(body)) return false
   body = body.replace(/'(?:[^']|'')*'!/g, '').replace(/[A-Za-z_][\w.]*!/g, '')
   // Scientific literals (1E-3) would otherwise shed a bare E token.
   body = body.replace(/(?<![\w.])\d+(?:\.\d+)?E[+-]?\d+/gi, '0')
@@ -61,24 +62,17 @@ export function installCachedValueFallbackInterceptor(
       const state = lazyWorkbookRef.current
       if (!state) return next(cell)
       const sheetId = location.subUnitId
-      const { arrivals, cells, structuralOps } = state.editJournal
-      // The recorded places are stale once cells moved; user overwrites own
-      // the cell.
-      const moved = structuralOps.get(sheetId)?.some((op) => moveOf(op, sheetId))
-      if (moved || arrivals.has(sheetId)) return next(cell)
+      const { arrivals, cells, definedNames, sheets, structuralOps } = state.editJournal
+      // Once content has changed, on this sheet or another, a computed error
+      // (#DIV/0!, #REF!, ...) may be the true result of the new inputs. The
+      // size of a row changes nothing.
+      const moved = [...structuralOps].some(([id, ops]) => ops.some((op) => moveOf(op, id)))
+      if (moved || arrivals.has(sheetId) || sheets.removed.size > 0 || definedNames.dirty)
+        return next(cell)
       const key = `${location.row}:${location.col}`
-      const edits = cells.get(sheetId)
       // Style-only journal entries (hasValue false) don't change any input.
-      if (edits?.get(key)?.hasValue) return next(cell)
-      // Once the sheet has user content edits, a computed error (#DIV/0!,
-      // #N/A, ...) may be the true result of the new inputs — keep it.
-      // #NAME? still falls back: the engine cannot evaluate that formula
-      // under any inputs, so the file's value remains the best display.
-      if (value !== ErrorType.NAME && edits) {
-        for (const entry of edits.values()) {
-          if (entry.hasValue) return next(cell)
-        }
-      }
+      for (const edits of cells.values())
+        for (const entry of edits.values()) if (entry.hasValue) return next(cell)
       const cached = state.cachedFormulaValues.get(sheetId)?.get(key)
       if (cached === undefined || cached === value) return next(cell)
       return next({

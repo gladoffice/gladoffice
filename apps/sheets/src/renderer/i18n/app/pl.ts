@@ -697,6 +697,8 @@ export const pl = {
     '{count} formuł jest przeliczanych na żywo (tryb domknięcia); reszta skoroszytu jest ładowana strumieniowo na żądanie.',
   appRecalcPartial:
     'Formuły przeliczono na podstawie Twoich zmian — {count} zachowało wartości z pamięci podręcznej (funkcje nieobsługiwane przez silnik zastępczy).',
+  appHeldValues:
+    'Niektóre formuły pokazują wartość z ostatniego obliczenia w programie Excel. Excel obliczy je ponownie po otwarciu zapisanego pliku.',
   appRecalcDone:
     'Formuły przeliczono na podstawie Twoich zmian ({count} komórek, silnik zastępczy).',
   appIndexing: 'Indeksowanie {name}: {rows} wierszy gotowych.',
