@@ -85,11 +85,11 @@ import {
   fromFrame,
   hasMissingPicture,
   loadModel3dFrames,
+  lostInCopies,
   lostWith,
   moveFrame,
   notWritten,
   patchGroup,
-  pictureCopies,
 } from './save-elements'
 import { fitsText, same, unlabelled } from './save-compare'
 import { keepXml } from './save-in-place'
@@ -116,7 +116,7 @@ export async function savePptxOnto(
   // GLB part (scene3d-embed.md, Budgets)
   await loadModel3dFrames(opened)
   const layouts = new Set(listSlideLayouts(opened.archive).map((l) => l.path))
-  const copiedPictures = pictureCopies(opened, base, notice)
+  const nameCopies = lostInCopies(opened, base, notice)
   const books = chartBooks(opened, base)
   const copies = arrangeSlides(opened, doc, base, layouts)
   // the slide size is the document's, whether or not any page changed with it
@@ -155,7 +155,7 @@ export async function savePptxOnto(
         notice,
         books,
       )
-      copiedPictures(index, written)
+      nameCopies(index, page.elements)
       const { members } = grouping(page.elements)
       const children: Record<string, number[]> = {}
       for (const w of written) {
@@ -388,7 +388,7 @@ export async function savePptxOnto(
         below = mapped.at(-1) ?? below
         continue
       }
-      if (!mapped) copiedPictures(index, written)
+      if (!mapped) nameCopies(index, [el])
       if (Array.isArray(mapped) && !kept.has(el.id)) {
         const own = opened.deck.slides[index]!.elements.filter((e) =>
           mapped.includes(elementSpid(e) ?? -1),

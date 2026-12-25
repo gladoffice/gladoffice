@@ -29,6 +29,16 @@ export function canonical(value: unknown): string {
 
 export const same = (a: unknown, b: unknown) => canonical(a) === canonical(b)
 
+/** An element as drawn: without its ids or what a .pptx does not hold (an unlocked master graphic is
+ * the same graphic), and a slide number or date without the number or date it shows (each slide
+ * shows its own). */
+export function graphic(el: CanvasElement): unknown {
+  const { id: _id, locked: _locked, role: _role, section: _section, ...rest } = el
+  if (el.type === 'group') return { ...rest, children: el.children.map(graphic) }
+  if (el.type === 'text' && el.field) return { ...rest, text: '', paragraphs: undefined }
+  return rest
+}
+
 /** An element apart from its frame and its animations, which are the slide's timing: written
  * again for them, a chart would lose its workbook. */
 export const unframed = (el: CanvasElement) => ({

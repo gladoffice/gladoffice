@@ -20,12 +20,12 @@ import {
   type SlideElement,
 } from '@gladoffice/pptx-engine'
 import { linkTarget, writeElements, writeLinks } from './export'
-import type { ExportNotice, LoadImage, Written } from './export'
+import type { ExportNotice, LoadImage } from './export'
 import type { ChartBooks } from './chart'
 import { emu, EMU_PER_PX } from './units'
 import { canonicalMediaTargetXml } from './media-timing'
 import { frameMarkers } from './frame'
-import { fitsText, same } from './save-compare'
+import { canonical, fitsText, graphic, same, unlabelled } from './save-compare'
 import { boxesOf, hasEquation, keepXml } from './save-in-place'
 import type { PptxBase } from './save-slides'
 import { ownIds } from './shape-ids'
@@ -33,41 +33,47 @@ import { ownIds } from './shape-ids'
 /** Whether `xml` holds an embedded or linked object (a workbook, a Word document). */
 const hasObject = (xml: string): boolean => /<p:oleObj\b/.test(xml)
 
-/** Says which written elements are copies of an equation's box or an embedded object: a copy
- * has only its picture. */
-export function pictureCopies(opened: OpenedPptx, base: PptxBase, notice: ExportNotice[]) {
-  const picture = (el: CanvasElement) =>
-    el.type === 'image' ? el.src : 'fillImage' in el ? el.fillImage?.src : undefined
-  const kinds = new Map<string, 'equation' | 'ole'>()
+/** Names the elements that are copies of a shape of the file with something a copy does not have
+ * (`lostWith`): an equation or an embedded object by its picture, a SmartArt diagram by all it
+ * draws. A chart takes its workbook along (./chart-books). */
+export function lostInCopies(opened: OpenedPptx, base: PptxBase, notice: ExportNotice[]) {
+  const look = (el: CanvasElement) =>
+    el.type === 'image'
+      ? el.src
+      : el.type === 'group'
+        ? canonical(graphic(unlabelled(el)))
+        : 'fillImage' in el
+          ? el.fillImage?.src
+          : undefined
+  const kinds = new Map<string, ExportNotice['kind']>()
   for (const { id, elements } of base.snapshot.pages) {
     const from = base.source.pages[id]
     const slide = opened.deck.slides.find((s) => s.path === from?.slide)
-    const pictured = new Map<number, 'equation' | 'ole'>()
+    const lossy = new Map<number, ExportNotice['kind']>()
     const find = (xml: string, spid: number) => {
-      if (!hasEquation(xml) && !hasObject(xml)) return
-      pictured.set(spid, hasEquation(xml) ? 'equation' : 'ole')
-      if (xml.startsWith('<p:grpSp>'))
-        for (const child of groupChildSlices(xml)) find(child.xml, Number(child.nvId))
+      const [kind] = lostWith(xml)
+      if (kind && !xml.startsWith('<p:grpSp>')) lossy.set(spid, kind)
+      else if (kind) for (const c of groupChildSlices(xml)) find(c.xml, Number(c.nvId))
     }
     const xmls = slide?.elements.map((box) => box.anchor.originalXml) ?? []
-    if (!xmls.some((xml) => hasEquation(xml) || hasObject(xml))) continue
+    if (!xmls.some((xml) => lostWith(xml).length)) continue
     ownIds(slide!).forEach((spid, i) => find(xmls[i]!, Number(spid)))
     const walk = (els: CanvasElement[]) => {
       for (const el of els) {
-        const kind = pictured.get(
-          Number([from!.elements[el.id] ?? from!.children?.[el.id]].flat()[0]),
-        )
-        const src = picture(el)
-        if (kind && src) kinds.set(src, kind)
+        const kind = lossy.get(Number([from!.elements[el.id] ?? from!.children?.[el.id]].flat()[0]))
+        const drawn = kind && look(el)
+        if (drawn) kinds.set(drawn, kind)
         if (el.type === 'group') walk(el.children)
       }
     }
     walk(elements)
   }
-  return (page: number, written: Written) => {
-    for (const { el } of written) {
-      const kind = kinds.get(picture(el) ?? '')
+  return function name(page: number, els: CanvasElement[]) {
+    if (!kinds.size) return
+    for (const el of els) {
+      const kind = kinds.get(look(el) ?? '')
       if (kind) notice.push({ page, kind, element: el.name ?? el.id })
+      else if (el.type === 'group') name(page, el.children)
     }
   }
 }

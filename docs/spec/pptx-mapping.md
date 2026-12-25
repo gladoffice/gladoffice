@@ -839,7 +839,9 @@ picture in PowerPoint, and the save says so`; `an equation box with the id of an
 is still the one moved, hidden or copied`). A SmartArt diagram changed in one of its
      shapes, hidden ones too, is written as loose shapes, and counts in the notice as not
      exported (`SmartArt child
-bullets are markers, saved as PowerPoint bullets`). A group only moved
+bullets are markers, saved as PowerPoint bullets`), as do its copies: grouped with something
+     else, cut and pasted, on a new slide (`SmartArt grouped with another shape is loose shapes,
+and the save says so`; `lostInCopies` finds a copy by what it draws). A group only moved
      or turned (its children unchanged) is patched the same way: its `grpSpPr` frame moves,
      `chOff`/`chExt` and every child stay byte for byte (`a moved or turned group keeps its
 children, only its frame changes`). Any other change to a group keeps the group and
