@@ -1146,10 +1146,10 @@ describe("a sound file's own tags", () => {
     expect(writeSoundInfo(plainFlac, {}, { toSource: false, source: twoTitles }).dropped).toEqual([
       'TITLE',
     ])
-    // into another kind of tags nothing carries: every tag left behind is named
-    const flac = flacWith([4, comments('v', enc('TITLE=Song'), enc('GENRE=Folk'))])
-    expect(
-      writeSoundInfo(frames, { title: 'Song' }, { toSource: false, source: flac }).dropped,
-    ).toEqual(['GENRE'])
+    // into another kind of tags the genre goes by its name: every tag left behind is named
+    const flac = flacWith([4, comments('v', enc('TITLE=Song'), enc('GENRE=Folk'), enc('MOOD=x'))])
+    const out = writeSoundInfo(frames, { title: 'Song' }, { toSource: false, source: flac })
+    expect(out.dropped).toEqual(['MOOD'])
+    expect(readSoundTags(out.bytes).kept!.ids).toEqual(['TCON'])
   })
 })

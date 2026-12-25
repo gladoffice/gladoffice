@@ -31,6 +31,23 @@ const NAMES: [name: string, id3: string, wav?: string][] = [
 const EXPORTED =
   /^(?:ALBUMARTIST|TRACKNUMBER|TRACKTOTAL|DISCNUMBER|DISCTOTAL|GENRE|YEAR|COPYRIGHT|TLAN)$/i
 const BLOCKS: Record<number, string> = { 2: 'APPLICATION', 5: 'CUESHEET', 6: 'PICTURE' }
+/** a FLAC's blocks that no other kind of file takes, by name */
+export const blockNames = (source: Uint8Array) =>
+  flacCarried(source).map((block) => BLOCKS[block.type]!)
+
+/** the genres of ID3's numbers from 0 (ID3v2.3, Appendix A.3), which only an MP3 has */
+const GENRES =
+  'Blues|Classic Rock|Country|Dance|Disco|Funk|Grunge|Hip-Hop|Jazz|Metal|New Age|Oldies|Other|Pop|R&B|Rap|Reggae|Rock|Techno|Industrial|Alternative|Ska|Death Metal|Pranks|Soundtrack|Euro-Techno|Ambient|Trip-Hop|Vocal|Jazz+Funk|Fusion|Trance|Classical|Instrumental|Acid|House|Game|Sound Clip|Gospel|Noise|Alternative Rock|Bass|Soul|Punk|Space|Meditative|Instrumental Pop|Instrumental Rock|Ethnic|Gothic|Darkwave|Techno-Industrial|Electronic|Pop-Folk|Eurodance|Dream|Southern Rock|Comedy|Cult|Gangsta|Top 40|Christian Rap|Pop/Funk|Jungle|Native American|Cabaret|New Wave|Psychedelic|Rave|Showtunes|Trailer|Lo-Fi|Tribal|Acid Punk|Acid Jazz|Polka|Retro|Musical|Rock & Roll|Hard Rock'.split(
+    '|',
+  )
+/** an MP3's genres with ID3's numbers, `(17)` or `17`, by name; '' when none has one */
+function genresOf(text: string): string {
+  const names = text.split('; ').flatMap((genre) => {
+    const [, numbers, words] = /^(\d+$|(?:\(\d+\))*)([^]*)$/.exec(genre)!
+    return [...(numbers!.match(/\d+/g) ?? []).map((n) => GENRES[Number(n)]), words]
+  })
+  return [...new Set(names.filter(Boolean))].join('; ')
+}
 
 /** the name and text of a tag as the reader kept it; undefined for one that is no text */
 function textOf(kind: string, id: string, item: Uint8Array): [string, string] | undefined {
@@ -40,6 +57,10 @@ function textOf(kind: string, id: string, item: Uint8Array): [string, string] | 
     return [named(2), new TextDecoder().decode(item.subarray(8)).replace(/\0[^]*$/, '')]
   if (!id.startsWith('T')) return undefined
   const text = id3Value(id, item.subarray(10)) ?? ''
+  if (id === 'TCON' && text) {
+    const genres = genresOf(text)
+    return genres ? ['GENRE', genres] : undefined
+  }
   if (id !== 'TXXX') return [named(1), text]
   // its description, then its text
   const [name, ...rest] = text.split('; ')
@@ -67,7 +88,7 @@ export function projectTags(source: Uint8Array): { tags?: TextTags; left: string
     if (all.length > LIMITS.tagText || tags.size >= LIMITS.tags) left.push(id)
     else if (all) tags.set(name, all)
   }
-  left.push(...flacCarried(source).map((block) => BLOCKS[block.type]!))
+  left.push(...blockNames(source))
   return { ...(tags.size ? { tags: Object.fromEntries(tags) } : {}), left: [...new Set(left)] }
 }
 

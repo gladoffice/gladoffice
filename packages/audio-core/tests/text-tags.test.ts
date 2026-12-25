@@ -2,6 +2,7 @@
 // The text tags a project keeps beside `meta` (docs/format/gladaudio.md, The project's other tags).
 import { describe, expect, it } from 'vitest'
 import { chapterComments, id3Frame } from '../src/chapters'
+import { muxOpus } from '../src/encoders/ogg-mux'
 import { encodeFlacFile } from '../src/flac'
 import { decodeProject, projectBytes, readProject, writeProject } from '../src/project'
 import { parseProjectJson } from '../src/project-json'
@@ -79,6 +80,31 @@ describe("a project's other tags", () => {
     expect(projectTags(own.bytes).tags).toEqual(TAGS)
   })
 
+  it('a file with another kind of tags gets the tags that say what the piece is by name; a cover it does not take is named', () => {
+    const into = (bytes: Uint8Array, from: Uint8Array) => {
+      const { dropped, ...out } = writeSoundInfo(bytes, {}, { toSource: false, source: from })
+      return [dropped, projectTags(out.bytes).tags]
+    }
+    const { TRACKNUMBER, GENRE, ALBUMARTIST } = TAGS
+    const piece = { TRACKNUMBER, GENRE, ALBUMARTIST }
+    expect(into(flac, source)).toEqual([[...NAMED, 'TOFN', 'MOOD'], piece])
+    const wavNamed = [...NAMED, 'ALBUMARTIST', 'TOFN', 'MOOD']
+    expect(into(wav, source)).toEqual([wavNamed, { TRACKNUMBER, GENRE }])
+    const covered = withTags(
+      flac,
+      {},
+      {
+        items: [commentItem('GENRE', 'Jazz')],
+        blocks: [{ type: 6, body: new Uint8Array(32) }],
+      },
+    )
+    expect(into(mp3, covered)).toEqual([['PICTURE'], { GENRE: 'Jazz' }])
+    // Ogg has the same kind of comments, and no such block
+    const opus = muxOpus([{ data: new Uint8Array(3), samples: 960 }], 312, 900, 1)
+    expect(into(opus, covered)).toEqual([['PICTURE'], { GENRE: 'Jazz' }])
+    expect(writeSoundInfo(flac, {}, { toSource: false, source: covered }).dropped).toEqual([])
+  })
+
   it('the tags of a FLAC and a WAV read by the same names; a chapter is a label and no tag', () => {
     const labels = [{ id: 'l1', at: 0, end: 0, text: 'One' }]
     const items = [
@@ -99,6 +125,22 @@ describe("a project's other tags", () => {
       { items: [infoItem('IGNR', 'Jazz'), infoItem('IENG', 'Bo')], chunks: [acid] },
     )
     expect(projectTags(riff)).toEqual({ tags: { GENRE: 'Jazz', IENG: 'Bo' }, left: ['acid'] })
+  })
+
+  it('a genre an MP3 gives by its ID3 number is kept by name; a number without one is named', () => {
+    const genre = (text: string) => projectTags(withTags(mp3, {}, { items: [frame('TCON', text)] }))
+    for (const [text, name] of [
+      ['(17)', 'Rock'],
+      ['17', 'Rock'],
+      ['0', 'Blues'],
+      ['(17)Rock', 'Rock'],
+      ['(4)Eurodisco', 'Disco; Eurodisco'],
+      ['8\x0079\0Swing', 'Jazz; Hard Rock; Swing'],
+      ['1980s', '1980s'],
+      ['(Live)', '(Live)'],
+    ] as const)
+      expect(genre(text)).toEqual({ tags: { GENRE: name }, left: [] })
+    expect(genre('(200)')).toEqual({ left: ['TCON'] })
   })
 
   it('a malformed tag is refused with its name, and left out of a newer minor', () => {

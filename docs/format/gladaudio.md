@@ -405,9 +405,10 @@ out without a word. The reader
 names what it read but cannot carry: an ID3 frame with flags set, an ID3v2.3-only frame, a
 damaged chapter, a second table of chapters, a second value of a
 mapped field, the note of a WAV's cue point that has a label too. Such tags refuse an encode in place, as unreadable ones do (Save
-becomes Save As; an Info edit is refused); into another file, or a file with another kind of
-tags, every tag not carried is named in `infoDropped` (an M4A's cover too, also in an M4A
-written from it, and the labels in any M4A), and tags that could not be read are named as such. **The channel layout is
+becomes Save As; an Info edit is refused). A file with another kind of tags (a FLAC from an MP3)
+gets the text tags that a file made from a project gets, such as the track number and the genre, by
+the same names (The project's other tags). Every tag not carried is named in `infoDropped` (an M4A's cover too, also in an M4A
+written from it, a FLAC's `PICTURE`, `CUESHEET` and `APPLICATION` blocks in any other file, and the labels in any M4A), and tags that could not be read are named as such. **The channel layout is
 kept**: a WAV of more than two channels written from a file that names their speakers (a
 `WAVE_FORMAT_EXTENSIBLE` mask, a FLAC's channel count or its
 `WAVEFORMATEXTENSIBLE_CHANNEL_MASK`) is `WAVE_FORMAT_EXTENSIBLE` with that mask, a FLAC gets the
@@ -1175,7 +1176,8 @@ a sound file tags the file apply writes`.
 
 `packages/audio-core/tests/text-tags.test.ts`: `a project keeps every text tag of the sound it is made
 from, and what is no text is named`, `a FLAC, an MP3 and a WAV made from the project have only
-those that say what the piece is, and name the others`, `the tags of a FLAC and a WAV read by the same names; a chapter is a label and no
+those that say what the piece is, and name the others`, `a file with another kind of tags gets the tags that say
+what the piece is by name; a cover it does not take is named`, `the tags of a FLAC and a WAV read by the same names; a chapter is a label and no
 tag`, `a malformed tag is refused with its name, and left out of a newer minor`;
 `apps/audio/tests/project.test.ts`: `Save As .gladaudio keeps the track number and genre, a sound file
 made from it has them, and the save names a cover`; `packages/cli/tests/audio-project.test.ts`: `a
