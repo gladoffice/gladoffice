@@ -159,6 +159,12 @@
     }
     return installUniverNames(() => names)
   })
+  const opening = $derived(s.openingWorkbook)
+  $effect(() => {
+    // the inert frame lost the focus the grid took as it was drawn
+    if (!opening && document.hasFocus() && document.activeElement === document.body)
+      chrome.actions.focusGrid()
+  })
   $effect(() => {
     const label = t('appSheetTabs')
     const container = document.getElementById('univer-container')!

@@ -2671,6 +2671,10 @@ note`, `only remote IMAGE() sources are replaced`.
   they work. The work Univer defers is creating those few controllers, no download. Acceptance: `the Steady stage follows the first draw at once`, `a grid that
 has drawn already is Steady at once`, `Format Painter clicked right after opening
 paints the next selection` (E2E).
+  While a workbook opens the frame is inert and holds no focus. Once it is open the grid takes the
+  focus, unless another part has it, so that typing lands in A1. Acceptance: `the grid has the focus
+once the workbook is open, unless another part took it`; E2E (`e2e/web/sheets-focus.spec.ts`)
+  `Sheets: a new spreadsheet takes typing without a click`.
 - **A drag at the grid's edge** scrolls on from 15 px before it (`edge-scroll.ts`); Univer's 60 px at
   the right took in the whole last column. Acceptance: `a range drawn in the last column in view does
 not scroll the grid; at the edge it does`.

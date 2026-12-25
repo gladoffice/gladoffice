@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-import { expect, test } from '@playwright/test'
+import { expect, test, type FrameLocator } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
-import { modKey } from './sheets-nightly-helpers'
+import { api, modKey, newSheet, select } from './sheets-nightly-helpers'
 
 type SheetsWindow = Window & {
   __gladofficeDebug?: {
@@ -464,4 +464,19 @@ test('Sheets Alt+= sums the numbers above the cell', async ({ page }) => {
   await page.keyboard.type('5\n7\n')
   await page.keyboard.press('Alt+Equal')
   await expect.poll(a3).toBe('=SUM(A1:A2) 12')
+})
+
+const valueOf = (frame: FrameLocator, a1: string) =>
+  api(frame, `return api.getActiveWorkbook().getActiveSheet().getRange('${a1}').getValue()`)
+
+test('Sheets: a new spreadsheet takes typing without a click', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.locator('.create-card.sheets').click()
+  const frame = await editor(page, 'sheets')
+  // nothing here gives the grid the focus, as other tests do for themselves
+  await expect(frame.locator('#univer-container [contenteditable="true"]:focus')).toHaveCount(1)
+  await page.keyboard.type('Hello')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => valueOf(frame, 'A1')).toBe('Hello')
 })
