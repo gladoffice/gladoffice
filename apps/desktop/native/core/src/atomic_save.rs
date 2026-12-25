@@ -175,10 +175,16 @@ pub const FILE_IN_USE: &str = "file-in-use: The file is in use by another progra
 /// adapter in the user's language.
 const PERMISSION_DENIED: &str = "permission-denied: ";
 
+/// The start of a save's refusal when the disk, or the user's share of it, is full: shown likewise.
+const DISK_FULL: &str = "disk-full: ";
+
 /// A failed write, by the document's own name, never its temporary file's.
 fn cannot_write(destination: &Path, error: io::Error) -> String {
-    let denied = matches!(error.kind(), io::ErrorKind::PermissionDenied | io::ErrorKind::ReadOnlyFilesystem);
-    let start = if denied { PERMISSION_DENIED } else { "" };
+    let start = match error.kind() {
+        io::ErrorKind::PermissionDenied | io::ErrorKind::ReadOnlyFilesystem => PERMISSION_DENIED,
+        io::ErrorKind::StorageFull | io::ErrorKind::QuotaExceeded => DISK_FULL,
+        _ => "",
+    };
     format!("{start}Cannot write {}: {error}", destination.display())
 }
 
@@ -662,6 +668,14 @@ mod tests {
         // and a checked save refuses a folder that is a link when it starts
         assert!(write_checked(&folder.join("b.txt"), b"x").is_err());
         assert!(!outside.join("b.txt").exists());
+    }
+
+    #[test]
+    fn a_full_disk_refuses_the_save_with_its_own_code() {
+        for kind in [io::ErrorKind::StorageFull, io::ErrorKind::QuotaExceeded] {
+            let error = cannot_write(Path::new("report.txt"), kind.into());
+            assert!(error.starts_with("disk-full: Cannot write report.txt"), "{error}");
+        }
     }
 
     /// a rename needs only the folder's leave, so a read-only file would be replaced in silence
