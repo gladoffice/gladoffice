@@ -8,6 +8,7 @@ import {
   verticalBlockShift,
   verticalExtentPx,
   verticalFloatCarriers,
+  verticalTextSpecs,
   besideBoxes,
   type BlockBox,
   type FloatBox,
@@ -583,6 +584,12 @@ export function verticalPageCss(
 ): string {
   const rules: string[] = []
   const carriers = verticalFloatCarriers(floats, slices, geoms)
+  // the canvas measured its rooms with the page gaps between the blocks: a sheet has none
+  for (const { el, vertical } of verticalTextSpecs(blocks, slices, sections, geoms, floats))
+    if (vertical)
+      rules.push(
+        `.pv-content > ${idxSel(el)}{--vert-mb:${vertical.marginBottomPx.toFixed(2)}px !important;}`,
+      )
   const others = ['.doc-vert-block', ...Array.from(carriers.keys(), idxSel)].join(',')
   slices.forEach((slice, i) => {
     const si = Math.max(0, Math.min(slice.section, sections.length - 1))

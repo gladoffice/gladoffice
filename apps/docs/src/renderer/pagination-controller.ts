@@ -749,11 +749,9 @@ export function mountPagination(context: PaginationContext): () => void {
         followUp('suppress')
       }
       // freshly applied wrap widths (section widths, unequal column widths,
-      // vertical-text line lengths) change line breaks, and a page gap that moved changes the room
-      // of a vertical block beside it: one follow-up remeasure with them in the DOM
+      // vertical-text line lengths) change line breaks: one follow-up remeasure with them in the DOM
       const wSig = [...secWSpecs, ...colSpecs, ...vertSpecs]
-        .map((s) => [s.widthPx ?? -1, s.contentWPx ?? -1, s.vertical?.marginBottomPx ?? 0])
-        .map((px) => px.map(Math.round).join(':'))
+        .map((s) => `${Math.round(s.widthPx ?? -1)}:${Math.round(s.contentWPx ?? -1)}`)
         .join(',')
       if (wSig !== secWidthSig) {
         secWidthSig = wSig

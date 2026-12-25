@@ -74,6 +74,10 @@ describe('vertical-text pages', () => {
     ]
     const css = verticalPageCss(blocks, slices, [vertical], [geom])
     expect(ruleOf(css, 0, 0)).not.toContain('clip-path')
+    // the sheets keep the rooms they measured, whatever the canvas had
+    expect(css).toContain(
+      `.pv-content > [data-idx="1"]{--vert-mb:${(210 - LINE).toFixed(2)}px !important;}`,
+    )
     // the box has room for 200, is drawn 250 wide, and its last half belongs to the next page
     expect(ruleOf(css, 0, 1)).toContain('--pv-vsx:0.8000')
     expect(ruleOf(css, 0, 1)).toContain(`--pv-vdx:${(FILL - 700).toFixed(2)}px`)
@@ -297,7 +301,9 @@ describe('vertical-text sections (sectPr w:textDirection)', () => {
       { start: 100, end: 130, section: 0 },
     ]
     const secs = [vert()]
-    const rules = verticalPageCss(blocks, slices, secs, sectionGeoms(secs)).split('\n')
+    const rules = verticalPageCss(blocks, slices, secs, sectionGeoms(secs))
+      .split('\n')
+      .filter((rule) => rule.startsWith('.pv-page'))
     const hide = (i: number) =>
       `.pv-page[data-pv-page="${i}"] .pv-content > [data-idx],` +
       `.pv-page[data-pv-page="${i}"] .pv-content > :is([class*="page-gap"],.page-float-host){visibility:hidden;}`

@@ -12,8 +12,9 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
   the same page breaks.
 - A block is drawn as a box as tall as that line, moved to its place on the page. In the flow it
   keeps **exactly its measured room**, also where it runs over a page end, so everything after it
-  stands where it was measured. The space above it is the measured one too, after horizontal text
-  or a picture as after vertical text.
+  stands where it was measured. After horizontal text or a picture it also keeps the space above it that
+  it was measured with. The sheets take these rooms from their own measurement, which has no page
+  gaps: a gap keeps the margins on its two sides from collapsing, so the canvas may have others.
 - A sheet shows its own blocks only, and of a paragraph that runs over a page end only its own
   lines. Engines space upright lines a little wider or closer than the horizontal ones that were
   measured, so a box is drawn at the width of its measured room. A box is taller than its room in
