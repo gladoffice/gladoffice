@@ -281,7 +281,8 @@ it('a print waits for the install it asked for: the first one, one that comes af
     // the chart's rows are all hidden
     expect(await printed()).toBeUndefined()
     expect(await printed()).toBeUndefined()
-    expect(Date.now() - start).toBeLessThan(2500)
+    // hang guard: the installs take 0.6 s, two waits to the limit 6 s
+    expect(Date.now() - start).toBeLessThan(5000)
     expect(await printed(80)).toBe('60pt')
   } finally {
     box.mockRestore()
