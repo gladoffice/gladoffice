@@ -10,4 +10,5 @@ export default {
   encryptedDamaged: 'הקובץ הזה, המוגן בסיסמה, פגום.',
   savedWithoutPassword:
     'קובץ ה-{format} נשמר בלי סיסמה: רק קובצי Word, Excel ו-PowerPoint יכולים לשמור על סיסמה.',
+  textInPdfPicture: 'חיפוש והעתקה לא ימצאו את הטקסט הזה ב-PDF, כי הוא חלק מתמונת העמוד: {texts}',
 } satisfies Record<keyof typeof en, string>

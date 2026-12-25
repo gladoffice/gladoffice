@@ -11,4 +11,6 @@ export default {
   encryptedDamaged: 'पासवर्ड से सुरक्षित यह फ़ाइल खराब है।',
   savedWithoutPassword:
     '{format} फ़ाइल बिना पासवर्ड के सहेजी गई: सिर्फ़ Word, Excel और PowerPoint फ़ाइलों में ही पासवर्ड बना रह सकता है।',
+  textInPdfPicture:
+    'PDF में खोज और कॉपी करने पर यह टेक्स्ट नहीं मिलता, क्योंकि यह पृष्ठ की छवि का हिस्सा है: {texts}',
 } satisfies Record<keyof typeof en, string>

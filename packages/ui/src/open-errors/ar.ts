@@ -10,4 +10,6 @@ export default {
   encryptedDamaged: 'هذا الملف المحمي بكلمة مرور تالف.',
   savedWithoutPassword:
     'حُفظ ملف {format} دون كلمة مرور: لا يمكن الاحتفاظ بكلمة المرور إلا في ملفات Word وExcel وPowerPoint.',
+  textInPdfPicture:
+    'لن يعثر البحث والنسخ على هذا النص في ملف PDF، لأنه جزء من صورة الصفحة: {texts}',
 } satisfies Record<keyof typeof en, string>

@@ -11,4 +11,6 @@ export default {
   encryptedDamaged: '암호로 보호된 이 파일은 손상되었습니다.',
   savedWithoutPassword:
     '{format} 파일은 암호 없이 저장되었습니다. Word, Excel, PowerPoint 파일만 암호를 유지할 수 있습니다.',
+  textInPdfPicture:
+    '이 텍스트는 페이지 이미지의 일부이므로 PDF에서 검색하거나 복사할 수 없습니다: {texts}',
 } satisfies Record<keyof typeof en, string>
