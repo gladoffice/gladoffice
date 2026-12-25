@@ -15,6 +15,7 @@ import type { CellFormatState, CellScalar } from '@gladoffice/xlsx-gateway/domai
 import { HT_DISTRIBUTED_LAST } from '../distributed-align'
 import { toSelectionFormat } from '../selection-format'
 import { lazyCellReader } from '../univer-sync'
+import { filtersOn } from '../univer-sync/grid-filters'
 import { lazySheetScreenExtent } from '../file-cells'
 import { type LazyWorkbookState, type UniverRuntime } from '../univer-state'
 import { pivotDefinition, pivotSourceSheetId, sheetPivots } from '../sheet-pivots'
@@ -30,8 +31,9 @@ export interface WorkbookReadContext {
 /// Feature-state report for the AI: what already exists before it edits.
 /// Each section is independent so one facade failure never hides the rest.
 export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: string): string {
-  const workbook = ctx.univerRef.current?.univerAPI.getActiveWorkbook()
-  if (!workbook) return 'No workbook is currently open.'
+  const runtime = ctx.univerRef.current
+  const workbook = runtime?.univerAPI.getActiveWorkbook()
+  if (!runtime || !workbook) return 'No workbook is currently open.'
   const worksheet =
     sheetIdInput === undefined
       ? workbook.getActiveSheet()
@@ -124,26 +126,19 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
   }
 
   try {
-    const filter = worksheet.getFilter()
-    if (filter) {
-      const bounds = filter.getRange().getRange()
-      const criteria: string[] = []
-      for (let column = bounds.startColumn; column <= bounds.endColumn; column += 1) {
-        const columnCriteria = filter.getColumnFilterCriteria(column)
-        if (!columnCriteria) continue
-        const values = (columnCriteria.filters?.filters ?? []) as string[]
-        criteria.push(
-          values.length > 0
-            ? `${columnLabel(column)} keeps [${values.slice(0, 10).join(', ')}${values.length > 10 ? ', …' : ''}]`
-            : `${columnLabel(column)} has custom criteria`,
-        )
-      }
+    const filters = state ? filtersOn(runtime, state, sheetId).filter(({ columns }) => columns) : []
+    for (const { table, range, columns } of filters) {
+      const criteria = columns!.map(({ colId, filters: listed }) => {
+        const values = listed?.filters ?? []
+        return values.length > 0
+          ? `${columnLabel(colId)} keeps [${values.slice(0, 10).join(', ')}${values.length > 10 ? ', …' : ''}]`
+          : `${columnLabel(colId)} has custom criteria`
+      })
       lines.push(
-        `AutoFilter: ${a1(bounds)}${criteria.length > 0 ? `;${criteria.join(';')}` : ' (no column criteria)'}`,
+        `${table ? `Filter of table ${table}` : 'AutoFilter'}: ${a1(range)}${criteria.length > 0 ? `;${criteria.join(';')}` : ' (no column criteria)'}`,
       )
-    } else {
-      lines.push('AutoFilter: none')
     }
+    if (filters.length === 0) lines.push('AutoFilter: none')
   } catch {
     lines.push('AutoFilter: read failed')
   }

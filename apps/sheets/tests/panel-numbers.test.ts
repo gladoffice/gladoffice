@@ -24,6 +24,7 @@ import { UniverSheetsFilterPlugin } from '@univerjs/sheets-filter'
 import '@univerjs/sheets-filter/facade'
 import { ComponentManager, IUIPartsService, RediContext, UIPartsService } from '@univerjs/ui'
 import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
+import { recordFilterChange } from '../src/renderer/edit-journal'
 import { installPanelNumbers } from '../src/renderer/panel-numbers'
 import { installValidationDates } from '../src/renderer/validation-dates'
 import { applySheetFilter, collectFilterStates } from '../src/renderer/univer-sync/filters'
@@ -248,7 +249,7 @@ it('a filter condition with a decimal comma hides the smaller numbers only', asy
   await act(() => panel.filterByModel.apply())
   await settle()
   expect(filter.getFilteredOutRows()).toEqual([1, 2])
-  f.state.editJournal.filterDirty.add(sheet.getSheetId())
+  recordFilterChange(f.state.editJournal, sheet.getSheetId())
   expect(collectFilterStates(f.runtime, f.state)[0]!.filter!.columns).toEqual([
     { colId: 0, customs: { filters: [{ val: '2.5', operator: 'greaterThan' }] } },
   ])
@@ -318,7 +319,7 @@ it('a filter read from a file compares sizes with its number and keeps every oth
       autoFilter: { startRow: 0, endRow: 4, startColumn: 0, endColumn: 0 },
       autoFilterColumns: [{ colId: 0, customs: { filters: [{ val, operator }] } }],
     } as unknown as WorkbookRangeResult)
-    f.state.editJournal.filterDirty.add(sheet.getSheetId())
+    recordFilterChange(f.state.editJournal, sheet.getSheetId())
     // any change of a filter compares every row again
     expect(() => sheet.getFilter()!.getFilteredOutRows()).not.toThrow()
     const model = sheet.getFilter()!.getColumnFilterCriteria(0)!.customFilters!.customFilters[0].val

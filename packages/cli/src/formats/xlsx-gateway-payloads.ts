@@ -6,6 +6,7 @@ import type {
   DefinedNamesState,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-defined-names'
 import type { SheetFilterState } from '@gladoffice/xlsx-gateway/gateway/xlsx-filter'
+import type { SheetFilter } from '@gladoffice/sheets-core/sheet-filters'
 import type {
   SheetCfState,
   SheetDvState,
@@ -50,6 +51,7 @@ export const GATEWAY_DSL_OPS = [
   'protectSheet',
   'setFilter',
   'clearFilter',
+  'reapplyFilter',
   'setFilterCriteria',
   'addConditionalFormat',
   'clearConditionalFormats',
@@ -90,13 +92,15 @@ export function refusedOpVariant(
   return undefined
 }
 
+export type FileFilter = SheetFilter & { columns: { colId: number; file: string }[] }
+
 /** Existing per-sheet state the payloads must carry over (the gateway rewrites whole sections). */
 export interface SheetFileState {
   conditionalFormats: number
   validated: boolean
-  autoFilter: { range: RangeBounds; hasCriteria: boolean } | null
-  /** its tables; `filtered`: the table's own filter has criteria */
-  tables: { name: string; range: RangeBounds; totalsRows: number; filtered: boolean }[]
+  /** its own filter and its tables', with the criteria as the file writes them */
+  filters: FileFilter[]
+  tables: { name: string; range: RangeBounds; totalsRows: number }[]
   /** 0-based rows the file hides */
   hiddenRows: number[]
   /** 0-based row / column → the file's outline level (levels 1-7 only) */
@@ -125,8 +129,8 @@ export interface FileTable {
   headerRows: number
   totalsRows: number
   columns: string[]
-  /** its own filter has criteria */
-  filtered: boolean
+  /** its `<autoFilter>` */
+  filterXml?: string | undefined
 }
 
 export interface WorkbookFileState {

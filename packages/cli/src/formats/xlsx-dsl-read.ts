@@ -26,6 +26,7 @@ import {
   parseRelationships,
   type SheetEditPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import { columnsOf } from '@gladoffice/xlsx-gateway/glad/filter-parts'
 import { sheetChild } from '@gladoffice/xlsx-gateway/glad/sheet-children'
 import { workbookParts } from '@gladoffice/xlsx-gateway/glad/workbook-parts'
 import { resolveRelTarget } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
@@ -74,13 +75,23 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
     const refs = [...xml.matchAll(/<mergeCell\b[^>]*\bref="([^"]+)"/g)].map((m) => m[1]!)
     if (refs.length) merges.set(sheet.name, refs)
     const filter = sheetChild(xml, 'autoFilter')
-    const filtered = /\bref="([^"]+)"/.exec(filter ?? '')?.[1]
     states.set(sheet.name, {
       conditionalFormats: (xml.match(/<conditionalFormatting\b/g) ?? []).length,
       validated: /dataValidation\b/.test(xml),
-      autoFilter: filtered
-        ? { range: parseRange(filtered), hasCriteria: /<filterColumn\b/.test(filter!) }
-        : null,
+      filters: [
+        { filterXml: filter },
+        ...own.map(({ name, filterXml }) => ({ table: name, filterXml })),
+      ].flatMap(({ filterXml, ...table }) => {
+        const ref = /\bref="([^"]+)"/.exec(filterXml ?? '')?.[1]
+        const columns = columnsOf(filterXml ?? '').filter(({ criteria }) => criteria !== '')
+        return ref
+          ? {
+              ...table,
+              range: parseRange(ref),
+              columns: columns.map(({ id, criteria }) => ({ colId: id, file: criteria })),
+            }
+          : []
+      }),
       tables: own.map((table) => ({ ...table, range: table.area })),
       hiddenRows: [...xml.matchAll(/<row\b[^>]*\br="(\d+)"[^>]*\bhidden="(?:1|true)"/g)].map(
         (m) => Number(m[1]) - 1,
@@ -162,8 +173,7 @@ async function readTables(
       columns: [...xml.matchAll(/<tableColumn\b[^>]*?\bname="([^"]*)"/g)].map((m) =>
         unescapeXml(m[1]!),
       ),
-      // a column that only hides its button is empty
-      filtered: /<filterColumn\b[^>]*[^/]>\s*<[^/]/.test(xml),
+      filterXml: sheetChild(xml, 'autoFilter'),
     })
   }
   return out

@@ -190,8 +190,10 @@ export const FILTER_AREA_COMMAND_PATTERN =
 export const REFILTER_COMMAND_PATTERN = new RegExp(
   `${FILTER_COMMAND_PATTERN.source}|^sheet\\.command\\.((insert|remove)-(row|col)-by-range|move-range|move-rows|remove-sheet)$`,
 )
-/// The panel of a table's own button: the save reads the sheet's filter only, not this one.
-export const SET_TABLE_FILTER_COMMAND = 'sheet.command.set-table-filter'
+export const SMART_TOGGLE_FILTER_COMMAND = 'sheet.command.smart-toggle-filter'
+/// A table's own button: the panel of the sheet's filter opens in its place, as the save reads
+/// nothing of Univer's table filters.
+export const OPEN_TABLE_FILTER_PANEL_OPERATION = 'sheet.operation.open-table-filter-panel'
 // Sheet management is journaled and replayed at save time. Renames rewrite
 // qualified references file-side; adds create blank parts; removals fail
 // closed when referenced.

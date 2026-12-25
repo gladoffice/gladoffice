@@ -10,7 +10,7 @@ import { isCellMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { formatSheetQualifier } from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import { editTableReferences, tableRequest } from '@gladoffice/xlsx-gateway/glad/table-references'
 import { START_MUTATION } from './calc-options'
-import type { EditJournal } from './edit-journal'
+import { resolveDuplicateSource, type EditJournal } from './edit-journal'
 import { engineChanged } from './formula-parser'
 import { nameNow } from './moved-file-state'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
@@ -44,30 +44,40 @@ function placeNow({ sheets, structuralOps }: EditJournal, sheetId: string, range
   return area && { area, columns: columns.map((column) => column?.startColumn ?? null) }
 }
 
+const fileTables = ({ file, editJournal }: LazyWorkbookState, source?: string, sheetId = source!) =>
+  (file.sheets.find(({ id }) => id === source)?.tables ?? []).map(
+    ({ name = '', range, columns = [], headerRowCount, totalsRowCount }) => {
+      const now = placeNow(editJournal, sheetId, range)
+      const counts = { headers: headerRowCount, totals: totalsRowCount ?? 0 }
+      const known = columns.map(
+        (column, at) => [decodeXlsxEscapes(column), now?.columns[at] ?? null] as Column,
+      )
+      return { name, sheetId, area: now?.area, ...counts, known, isNew: false }
+    },
+  )
+
+const sessionTables = ({ editJournal }: LazyWorkbookState) =>
+  editJournal.tableAdds.map(({ sheetId, name, area, columnNames }) => ({
+    name,
+    sheetId,
+    area: editJournal.sheets.removed.has(sheetId) ? undefined : area,
+    headers: 1,
+    totals: 0,
+    known: columnNames.map((column, at) => [column, area.startColumn + at] as Column),
+    isNew: true,
+  }))
+
 /** The tables of the file and of the session as they are now; one that is deleted has no `area`. */
-export function tablesNow({ file, editJournal }: LazyWorkbookState) {
-  return [
-    ...file.sheets.flatMap(({ id: sheetId, tables: inFile }) =>
-      inFile.map(({ name = '', range, columns = [], headerRowCount, totalsRowCount }) => {
-        const now = placeNow(editJournal, sheetId, range)
-        const counts = { headers: headerRowCount, totals: totalsRowCount ?? 0 }
-        const known = columns.map(
-          (column, at) => [decodeXlsxEscapes(column), now?.columns[at] ?? null] as Column,
-        )
-        return { name, sheetId, area: now?.area, ...counts, known, isNew: false }
-      }),
-    ),
-    ...editJournal.tableAdds.map(({ sheetId, name, area, columnNames }) => ({
-      name,
-      sheetId,
-      area: editJournal.sheets.removed.has(sheetId) ? undefined : area,
-      headers: 1,
-      totals: 0,
-      known: columnNames.map((column, at) => [column, area.startColumn + at] as Column),
-      isNew: true,
-    })),
-  ]
-}
+export const tablesNow = (state: LazyWorkbookState) => [
+  ...state.file.sheets.flatMap(({ id }) => fileTables(state, id)),
+  ...sessionTables(state),
+]
+
+/** Those of one sheet, also of a duplicated one, whose copies have the names of their sources. */
+export const tablesOn = (state: LazyWorkbookState, sheetId: string) => [
+  ...fileTables(state, resolveDuplicateSource(state.editJournal, sheetId), sheetId),
+  ...sessionTables(state).filter((table) => table.sheetId === sheetId),
+]
 
 /** The table with the headers the grid has. A formula of the file has the names of the file, also
  *  after a header was changed. */

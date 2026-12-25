@@ -6,10 +6,11 @@ import {
   IUniverInstanceService,
   type IUndoRedoItem,
 } from '@univerjs/core'
-import { SheetsFilterService } from '@univerjs/sheets-filter'
+import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { aiBulkUndoGate, type LazyWorkbookState, type UniverRuntime } from './univer-state'
 import { preserveStyleReplay } from './style-replay-undo'
 import { attachVisualUndoToLastStep, pushVisualUndo, topUndoElement } from './univer-sync'
+import { filtersOn, type HeldFilter, putFilter } from './univer-sync/grid-filters'
 
 /** A value beside the grid's mutations, and how it is put back (undefined: it was not there). */
 interface Kept {
@@ -85,26 +86,19 @@ function* keptState(runtime: UniverRuntime, state: LazyWorkbookState): Iterable<
       yield* fields(`output ${id} ${at}`, pivot, ['outputRef'])
   }
   yield* members('filter', journal.filterDirty)
-  const workbook = runtime.univerAPI.getActiveWorkbook()
-  const injector = runtime.univer.__getInjector()
-  if (!workbook || !injector.has(SheetsFilterService)) return
-  const filters = injector.get(SheetsFilterService)
-  const unitId = workbook.getId()
-  for (const sheet of workbook.getSheets()) {
+  yield* members('filter of', journal.filtersEdited)
+  const { preloadComplete } = state.flags
+  for (const sheet of runtime.univerAPI.getActiveWorkbook()?.getSheets() ?? []) {
     const sheetId = sheet.getSheetId()
-    const filter = filters.getFilterModel(unitId, sheetId)
-    // The rows are in the step when the edit made the grid calculate them, as its Undo does so
-    // anew, from cells that may have changed since. Where they only moved with inserted or
-    // deleted rows, the grid's Undo moves them back, and those that loaded since with them.
-    const calculated = filter?.getAllFilterColumns().map(([, column]) => column.filteredOutRows)
-    const put = (rows: unknown) => {
-      const now = filters.getFilterModel(unitId, sheetId)
-      if (now && rows) now.filteredOutRows = rows as Set<number>
+    for (const value of filtersOn(runtime, state, sheetId)) {
+      const { table = '', range, columns, rows } = value
+      // The grid's Undo would calculate the rows anew, from cells that may have changed since, and in
+      // the filter it shows. While rows still load it is left to move those that loaded since.
+      const mark = JSON.stringify([columns, ...(preloadComplete ? [areaText(range), ...rows] : [])])
+      const put = (was: unknown) =>
+        putFilter(runtime, state, sheetId, table, was as HeldFilter | undefined)
+      yield [`filter ${sheetId} ${table}`, { value, put, mark }]
     }
-    yield [
-      `hidden ${sheetId}`,
-      { value: filter?.filteredOutRows, put, mark: calculated && [filter, ...calculated] },
-    ]
   }
 }
 

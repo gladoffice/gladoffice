@@ -4,6 +4,7 @@
 import { ICommandService } from '@univerjs/core'
 import { SplitDelimiterEnum } from '@univerjs/sheets'
 import { customFilters } from '@gladoffice/sheets-core/filter-conditions'
+import { filterFor } from '@gladoffice/sheets-core/sheet-filters'
 import {
   mergeRange,
   nextSheetName,
@@ -53,10 +54,11 @@ import {
   recordHyperlinkEdit,
 } from '../edit-journal'
 import { panelsAfterPivotEdit, refreshPivotTables } from '../pivot-actions'
+import { bringFilter, filtersOn, tableAround } from '../univer-sync/grid-filters'
 import { refuseTakenDefinedName } from '../workbook-names'
 import { aiBulkUndoGate, holdsVisuals } from '../univer-state'
 import { inOneStep } from '../undo-batch'
-import { lazyGateFailure, editPivotTarget, tableOverlapping } from '../plan-operations'
+import { lazyGateFailure, editPivotTarget } from '../plan-operations'
 import {
   absRangeRef,
   queueSparklineInstall,
@@ -132,6 +134,13 @@ function duplicateSheet(op: Extract<PlannedOp, { op: 'duplicate_sheet' }>, run: 
 export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
   const { ctx, workbook, sheetById, imageData, notices } = run
   const { runtime, state, lazyWorkbookRef } = ctx
+  const filtersNow = (sheetId: string) =>
+    filtersOn(runtime, state, sheetId).filter(({ columns }) => columns)
+  const bringFilterOf = (which: { sheetId: string } & Parameters<typeof filterFor>[1]) => {
+    const filter = filterFor(filtersNow(which.sheetId), which)
+    bringFilter(runtime, state, which.sheetId, filter.table)
+    return filter
+  }
   // BeforeCommandExecute gates cancel commands silently; re-check them
   // here so a gated op fails loud instead of reporting success.
   const gate = lazyGateFailure(state, op)
@@ -344,40 +353,39 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     recordSheetProtection(state.editJournal, op.sheetId, sheetProtectionWish(op, before), original)
   } else if (op.op === 'set_filter') {
     const target = sheetById(op.sheetId)
+    const table = tableAround(state, op.sheetId, parseRange(op.range))
+    bringFilter(runtime, state, op.sheetId, table)
     const existing = target.getFilter()
-    if (existing) {
+    if (table && existing) existing.removeFilterCriteria()
+    else if (existing) {
       existing.remove()
       // Only count a verified removal — the remove command can be
       // cancelled by an edit gate.
       if (target.getFilter()) throw new Error(t('appAutoFilterRemoveFailed'))
       run.markApplied()
     }
-    if (!target.getRange(op.range).createFilter()) {
+    if (!(table && existing) && !target.getRange(op.range).createFilter()) {
       throw new Error(t('appAutoFilterCreateFailed'))
     }
   } else if (op.op === 'clear_filter') {
     const target = sheetById(op.sheetId)
-    target.getFilter()?.remove()
-    if (target.getFilter()) {
+    if (!op.tableName && !filtersNow(op.sheetId).length) return
+    const { table } = bringFilterOf(op)
+    if (table) target.getFilter()?.removeFilterCriteria()
+    else target.getFilter()?.remove()
+    if (!table && target.getFilter()) {
       throw new Error(t('appAutoFilterRemoveFailed'))
+    }
+  } else if (op.op === 'reapply_filter') {
+    const all = op.tableName ? [] : filtersNow(op.sheetId)
+    const ids = { unitId: workbook.getId(), subUnitId: op.sheetId }
+    for (const { table } of all.length ? all : [bringFilterOf(op)]) {
+      bringFilter(runtime, state, op.sheetId, table)
+      runtime.univerAPI.syncExecuteCommand('sheet.mutation.re-calc-filter', ids)
     }
   } else if (op.op === 'set_filter_criteria') {
     const target = sheetById(op.sheetId)
-    if (!target.getFilter()) {
-      const column = columnIndex(op.column)
-      const table = tableOverlapping(state, op.sheetId, {
-        startRow: 0,
-        endRow: target.getMaxRows() - 1,
-        startColumn: column,
-        endColumn: column,
-      })
-      if (table !== null) {
-        throw new Error(
-          `Column ${op.column} is in table "${table}", whose own filter cannot be set yet, and ` +
-            'a sheet auto-filter cannot overlap a table. Nothing was filtered.',
-        )
-      }
-    }
+    bringFilterOf(op)
     applyFilterCriteria(
       target,
       op.column,

@@ -249,6 +249,7 @@ const TAB_ONLY = new Set([
   'setPageSetup',
   'setFreeze',
   'clearFilter',
+  'reapplyFilter',
   'clearConditionalFormats',
   'editChart',
 ])

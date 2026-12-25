@@ -799,6 +799,13 @@ const setFilterSchema = z.object({
 const clearFilterSchema = z.object({
   op: z.literal('clear_filter'),
   sheetId: z.string().min(1),
+  tableName: z.string().min(1).max(255).optional(),
+})
+
+const reapplyFilterSchema = z.object({
+  op: z.literal('reapply_filter'),
+  sheetId: z.string().min(1),
+  tableName: z.string().min(1).max(255).optional(),
 })
 
 // Column criteria on an existing auto-filter: rows whose cell text is in `values` stay
@@ -808,6 +815,7 @@ const setFilterCriteriaSchema = z
   .object({
     op: z.literal('set_filter_criteria'),
     sheetId: z.string().min(1),
+    tableName: z.string().min(1).max(255).optional(),
     column: columnLabelSchema,
     values: z.array(z.string().max(32_767)).min(1).max(1000).nullable().optional(),
     conditions: z
@@ -1610,6 +1618,7 @@ export const workbookOperationSchema = z.discriminatedUnion('op', [
   protectSheetSchema,
   setFilterSchema,
   clearFilterSchema,
+  reapplyFilterSchema,
   setFilterCriteriaSchema,
   addConditionalFormatSchema,
   clearConditionalFormatsSchema,
@@ -1771,6 +1780,7 @@ export type LayoutOperation =
   | ProtectSheetOperation
   | z.infer<typeof setFilterSchema>
   | z.infer<typeof clearFilterSchema>
+  | z.infer<typeof reapplyFilterSchema>
   | z.infer<typeof setFilterCriteriaSchema>
   | AddConditionalFormatOperation
   | z.infer<typeof clearConditionalFormatsSchema>
@@ -1866,6 +1876,7 @@ const LAYOUT_OPS = new Set([
   'protect_sheet',
   'set_filter',
   'clear_filter',
+  'reapply_filter',
   'set_filter_criteria',
   'add_conditional_format',
   'clear_conditional_formats',
@@ -3019,7 +3030,9 @@ export function layoutOpLabel(op: LayoutOperation): string {
     case 'set_filter':
       return `Add auto-filter on ${op.range}`
     case 'clear_filter':
-      return 'Remove auto-filter'
+      return op.tableName ? `Clear the filter of table "${op.tableName}"` : 'Remove auto-filter'
+    case 'reapply_filter':
+      return 'Reapply filters'
     case 'set_filter_criteria':
       if (op.conditions)
         return `Filter column ${op.column} by ${op.conditions.filters

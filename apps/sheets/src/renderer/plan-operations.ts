@@ -922,7 +922,6 @@ export function proposeOperations(
 }
 
 export { lazyGateError, lazyGateFailure, editPivotTarget } from './plan-operations/gates'
-export { tableOverlapping } from './sheet-gates'
 export {
   streamedRefSheetList,
   collectStreamedFormulaPrecedents,

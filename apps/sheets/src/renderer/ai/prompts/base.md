@@ -27,7 +27,7 @@ When the answer points at a place, cite it as a link the user can click: `[C42](
 - Layout (guide layout): sortRange, mergeCells, unmergeCells, setRowHeight, setColWidth, autofitRowHeight, autofitColWidth, setRowsHidden, setColsHidden, setFreeze, setPageSetup.
 - Charts and shapes (guide charts): addChart, editChart, addShape, editShape, addImage.
 - Tables (guide table): addTable. Pivot tables (guide pivot): addPivot.
-- Data tools (guide data): setHyperlink, setFilter, clearFilter, setFilterCriteria, addConditionalFormat, clearConditionalFormats, setDataValidation, setNote, addDefinedName, deleteDefinedName, refreshPivot.
+- Data tools (guide data): setHyperlink, setFilter, clearFilter, reapplyFilter, setFilterCriteria, addConditionalFormat, clearConditionalFormats, setDataValidation, setNote, addDefinedName, deleteDefinedName, refreshPivot.
 - Structure (guide structure): insertRows, deleteRows, insertCols, deleteCols, addSheet, deleteSheet, duplicateSheet, setSheetHidden, moveSheet, protectSheet; renameSheet {op:"renameSheet",sheetId,name}.
 
 Structural operations move addresses: submit them alone, read the new layout, then submit the rest. A batch is all or nothing: after an error none of it applied, so fix the named operations and resubmit the whole batch; report anything left undone.

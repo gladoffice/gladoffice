@@ -2,8 +2,7 @@
 // docs/spec/editors/spreadsheet-screen.md, The filter of a file's table: a choice made in the
 // panel of a table's own button, through the App's gates and its save.
 import { setToastEmitter } from '@gladoffice/ui/toast-bus'
-import { ICommandService } from '@univerjs/core'
-import { TableManager } from '@univerjs/preset-sheets-table'
+import { CommandType, ICommandService } from '@univerjs/core'
 import { SmartToggleSheetsFilterCommand } from '@univerjs/sheets-filter'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { afterAll, afterEach, expect, it } from 'vitest'
@@ -23,25 +22,23 @@ afterEach(() => {
   f.dispose()
 })
 
-it('a choice in the button of a table that no save writes is refused where it is made', async () => {
+it("the button of a table opens the panel of the grid's filter, which is then the table's", async () => {
   f = await editWorkbook(client, madeWorkbook())
   applyAiTableAdd(f.runtime, f.state, { op: 'add_table', sheetId: 'data', range: 'A1:B10' })
-  const unitId = f.workbook.getId()
-  const [table] = f.runtime.univer
-    .__getInjector()
-    .get(TableManager)
-    .getTablesBySubunitId(unitId, 'data')
-  const toasts: string[] = []
-  setToastEmitter(({ text }) => toasts.push(text))
-  // what the panel's Confirm runs
-  await f.command('sheet.command.set-table-filter', {
-    tableId: table!.getId(),
-    column: 0,
-    tableFilter: { filterType: 'manual', values: ['20'] },
-  })
-  expect(table!.getTableFilterColumn(0)).toBeUndefined()
-  expect(f.worksheet.getSheet().getRowVisible(4)).toBe(true)
-  expect(toasts).toEqual([t('appTableFilterNoEdit')])
+  // the grid's interface registers them
+  const opened: unknown[] = []
+  const commands = f.runtime.univer.__getInjector().get(ICommandService)
+  for (const id of ['sheet.operation.open-table-filter-panel', 'sheet.operation.open-filter-panel'])
+    commands.registerCommand({
+      id,
+      type: CommandType.OPERATION,
+      handler: (_, params) => opened.push([id, params]) > 0,
+    })
+  await f.command('sheet.operation.open-table-filter-panel', { row: 0, col: 1, tableId: 'x' })
+  expect(opened).toEqual([
+    ['sheet.operation.open-filter-panel', expect.objectContaining({ subUnitId: 'data', col: 1 })],
+  ])
+  expect(f.worksheet.getFilter()?.getRange().getA1Notation()).toBe('A1:B10')
 })
 
 it('Ctrl+Shift+L over cells that reach beyond a table is refused, and on the table it is saved', async () => {
@@ -62,7 +59,12 @@ it('Ctrl+Shift+L over cells that reach beyond a table is refused, and on the tab
   expect(toasts).toEqual([t('appAutoFilterCreateFailed')])
   await toggleOver('A1:B10')
   expect(f.worksheet.getFilter()).not.toBeNull()
-  expect(toasts).toHaveLength(1)
+  // the table had its filter once the selection was in it, and keeps it
+  expect(toasts.slice(1)).toEqual([t('appTableFilterNoEdit')])
+  await f.command('sheet.command.set-filter-criteria', {
+    col: 0,
+    criteria: { colId: 0, filters: { filters: ['20'] } },
+  })
   const { parts } = await f.saved()
   const table = Object.keys(parts).find((name) => name.startsWith('xl/tables/'))!
   expect(parts[table]).toContain('<autoFilter ref="A1:B10"')
