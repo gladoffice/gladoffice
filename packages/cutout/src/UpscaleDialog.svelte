@@ -467,7 +467,7 @@
           <p class="upscale-note" data-upscale-first-use>{t('firstUse', { size: firstUseSize })}</p>
         {/if}
         {#if downloading}
-          <progress max="100" value={percent} aria-label={t('downloading', { percent })}></progress>
+          <progress max="100" value={percent} aria-labelledby={headingId}></progress>
           <p class="upscale-note">{t('downloading', { percent })}</p>
         {:else}
           <p class="upscale-note">{t('upscalePreviewing')}</p>
