@@ -226,6 +226,38 @@ it('members that differ only in case are one, on screen, after Refresh and in th
     ])
 })
 
+it.each(['new', "the file's"])(
+  'a PivotTable is not laid over the report filters of another one: %s',
+  async (whose) => {
+    const add = (targetCell: string, more = {}) =>
+      f.runOps([
+        {
+          op: 'add_pivot',
+          sheetId: 'data',
+          sourceRange: 'A1:C5',
+          targetCell,
+          rowFields: ['Region'],
+          values: [{ field: 'Sales', agg: 'sum' }],
+          ...more,
+        },
+      ])
+    expect((await add('F20', { pageFields: [{ field: 'Rep' }] })).ok).toBe(true)
+    const { editJournal, file, pivotDefinitions } = f.state
+    if (whose !== 'new') {
+      const { path, outputRef, name } = sheetPivots(f.state, 'data')[1]!
+      const [sheet] = file.sheets
+      const own = { path: 'xl/pivotTables/pivotTable1.xml', cachePath: null, outputRef, name }
+      pivotDefinitions.set(own.path, pivotDefinition(f.state, path)!)
+      editJournal.pivotAdds.pop()
+      Object.assign(sheet!, { pivotTables: [own], pivotRanges: [] })
+    }
+    // its body begins in row 22; F20:G20 is the filter
+    expect((await add('G17')).ok).toBe(false)
+    expect(cells('F20')).toEqual([['Rep']])
+    expect((await add('H17')).ok).toBe(true)
+  },
+)
+
 it('Refresh All leaves out a PivotTable whose sheet was deleted', async () => {
   await f.runOps([
     {

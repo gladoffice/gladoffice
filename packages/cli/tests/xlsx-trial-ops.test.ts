@@ -96,6 +96,17 @@ describe('sheet apply: the trial ops', () => {
     expect(await part(out, 'xl/pivotTables/pivotTable1.xml')).toContain('<location ref="A16:B19"')
   })
 
+  it('addPivot refuses to lie over the report filters of one before it in the batch', async () => {
+    const out = await budget()
+    const { columnField: _, ...plain } = PIVOT
+    const filtered = { ...plain, pageFields: [{ field: 'Month' }] }
+    const second = { ...plain, targetCell: 'B11', name: 'Second' }
+    const r = await apply(out, [filtered, second])
+    expect(r.code).not.toBe(0)
+    expect(r.json().message).toContain('overlap pivot "ExpensesByMonth"')
+    expect((await apply(out, [filtered, { ...second, targetCell: 'C11' }])).code).toBe(0)
+  })
+
   it('addPivot applies numFmt to every value cell', async () => {
     const out = await budget()
     expect((await apply(out, [PIVOT])).code).toBe(0)

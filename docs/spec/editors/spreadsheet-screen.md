@@ -237,6 +237,10 @@ and by button, and still takes keys`.
 - The cells of a PivotTable, new or the file's, are not cleared, sorted or split into columns, as in
   Excel; a selection that holds the whole of it can be cleared. Until 2026-12-25 the grid did all of
   it, and Refresh then gave numbers without labels.
+- A new PivotTable is not laid over another one, nor over its report filters: they take two columns
+  above its body and the blank row between (`pivotTaken`,
+  `packages/xlsx-gateway/src/glad/pivot-place.ts`, for the editor and the CLI). Until 2026-12-25 only
+  the bodies were compared, and the filters were written over.
 - A PivotTable, new or the file's, reads its source sheet whatever the sheet is called now, also when
   another sheet has taken the old name (`pivotSourceSheetId`). Until 2026-12-25 it said that the
   sheet was missing, or read the other one.
@@ -263,7 +267,9 @@ new PivotTable`, `the assistant is told of a new PivotTable`, `Subtotal beside a
 source is refused before it writes`, `a PivotTable reads its source sheet by any name, not the sheet
 that took the old one`, `Delete, Clear All and Sort leave the cells of a PivotTable, and a whole one
 can be cleared`, `members that differ only in case are one, on screen, after Refresh and in the
-records`, `after Edit PivotTable its slicer shows what is shown, or goes with its field`, `Refresh All
+records`, `after Edit PivotTable its slicer shows what is shown, or goes with its field`, `a PivotTable is not
+laid over the report filters of another one` (the CLI: `addPivot refuses to lie over the report filters
+of one before it in the batch`, `packages/cli/tests/xlsx-trial-ops.test.ts`), `Refresh All
 leaves out a PivotTable whose sheet was deleted`, `a function kept from the first render reads and
 changes the panels there are now` (`apps/sheets/tests/live-state.test.ts`), `rows do not move and
 the sheet is not copied under a new PivotTable, as under a file's`

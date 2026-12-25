@@ -42,7 +42,7 @@ import type {
   SheetVisualAddition,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
-import { placePivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
+import { pivotTaken, placePivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import {
   PASSWORD_REFUSAL,
   protectSheetRefusal,
@@ -773,7 +773,11 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         }
         const clash =
           fileState(targetName).pivots.find((p) => areasOverlap(block, p.range)) ??
-          pivots.find((p) => p.sheetName === targetName && areasOverlap(block, p.location))
+          pivots.find(
+            (p) =>
+              p.sheetName === targetName &&
+              areasOverlap(block, pivotTaken(p.location, p.pageFieldIndices?.length ?? 0)),
+          )
         if (clash) reject(i, op.op, `the pivot output ${ref} would overlap pivot "${clash.name}"`)
         const targetCells = sheetAfter(targetId)?.cells ?? {}
         const occupied = Object.entries(targetCells).filter(([address, cell]) => {
