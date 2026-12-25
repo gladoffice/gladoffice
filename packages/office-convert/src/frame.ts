@@ -96,6 +96,7 @@ export function frameRunner(deps: { createFrame?: (src: string) => ConverterFram
         clearTimeout(late)
         ready()
       } else if (message.type === 'loaded') {
+        clearTimeout(late)
         if (!said)
           late = setTimeout(
             () => instance.current?.({ type: 'error', message: 'The converter did not start.' }),
@@ -207,6 +208,8 @@ function iframe(src: string): ConverterFrame {
       const onLoad = () => handler({ type: 'loaded' })
       addEventListener('message', onMessage)
       frame.addEventListener('load', onLoad)
+      // Safari fires no load for a page it could not reach
+      fetch(src).catch(onLoad)
       return () => {
         removeEventListener('message', onMessage)
         frame.removeEventListener('load', onLoad)
