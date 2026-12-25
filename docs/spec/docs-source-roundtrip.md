@@ -452,7 +452,8 @@ engine.
   other, as if the file had them in one cell; the assistant's merge too. Only a cell that itself
   holds what no patch writes (a drop cap, a nested table from elsewhere or with other rows) is
   generated whole, and loses what the editor does not write. Where it would drop a content control,
-  the save is refused.
+  the save is refused. A control around rows or around cells stays around those of them that still
+  stand together (`controlsAround`, `packages/docx-engine/src/glad/rows.ts`).
   - `a cell that must be generated leaves the other cells of its row as read` (`cell-rebuilt-save.test.ts`, as those below)
   - `a column added on the left keeps what the cells hold, and an edit beside it`, and on the right
   - `a column deleted, a cell filled and a row made higher keep what the other cells hold`
@@ -466,6 +467,8 @@ engine.
   - `a text box deleted from a merged cell is the one that goes`
   - `the assistant merges cells with all they hold`
   - `a paragraph dropped into another cell takes nothing of that cell, and a merge after it`
+  - `the controls around rows and around cells stay when the table is written again`: with a row or
+    a column added or deleted, and the table split
   - `a cleared cell keeps what the page does not show, and nothing that was on it`
   - `a picture put into a cell keeps what that cell and the others hold`
   - `a picture put into a table in a control keeps the control`: the control around the table, also with a row added

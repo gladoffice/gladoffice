@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // What the cells of a table hold stays in the file when their row or table is written again
 // (docs-source-roundtrip.md, Writer hygiene).
-import { deleteColumn, CellSelection, deleteCellSelection } from '@tiptap/pm/tables'
+import type { Command } from '@tiptap/pm/state'
+import { deleteColumn, deleteRow, CellSelection, deleteCellSelection } from '@tiptap/pm/tables'
 import { mergeCells } from '@gladoffice/docs-core/editor/merged-cells'
 import {
   deleteCells,
@@ -221,6 +222,41 @@ it('a paragraph dropped into another cell takes nothing of that cell, and a merg
   expect(xml).toContain(`<w:tc>${left}</w:tc>`)
   mergeOver(file, 0, 1)
   expect((await file.save()).xml).toContain(`${control(p(run('Held')))}${left}</w:tc>`)
+})
+
+const CONTROL = (id: number, content: string) => control(content).replace('"5"', `"${id}"`)
+const ROW = (...cells: string[]) => `<w:tr>${cells.join('')}</w:tr>`
+const CELL = (text: string) => `<w:tc>${p(run(text))}</w:tc>`
+it('the controls around rows and around cells stay when the table is written again', async () => {
+  const body =
+    ROW(CELL('Head'), CELL('Top')) +
+    CONTROL(1, CONTROL(2, ROW(CELL('One'), CONTROL(3, CELL('Two')))) + CONTROL(4, ROW(CELL('Three'), CELL('Four')))) +
+    ROW(CELL('Foot'), CELL('Low'))
+  /** the words of the saved file, a control as its number and brackets */
+  const after = async (words: string, ...commands: Command[]) => {
+    const file = await edit(await buildDocx({ bodyXml: rows(body) + p(run('End')) }))
+    caret(file, words)
+    for (const command of commands) command(file.editor.state, file.editor.view.dispatch)
+    const { xml } = await file.save()
+    return xml
+      .slice(xml.indexOf('<w:body>'))
+      .replace(/<w:id w:val="(\d)"\/>/g, '$1(')
+      .replace(/<\/w:sdt>/g, ')')
+      .replace(/<\/w:tr>/g, '/')
+      .replace(/<\/w:t[ch]>/g, ' ')
+      .replace(/<[^>]+>/g, '')
+      .replace('End', '')
+  }
+  const right = insertRowsOrColumns(1, 'right', 900)
+  expect(await after('Head', right)).toBe('Head  Top /1(2(One  3(Two )/)4(Three  Four /))Foot  Low /')
+  expect(await after('Two', deleteColumn)).toBe('Head /1(2(One /)4(Three /))Foot /')
+  expect(await after('One', insertRowsOrColumns(1, 'below', 900))).toBe(
+    'Head Top /1(2(One 3(Two )/)  /4(Three Four /))Foot Low /',
+  )
+  expect(await after('One', deleteRow)).toBe('Head Top /1(4(Three Four /))Foot Low /')
+  expect(await after('Three', splitTableAtSelection())).toMatch(
+    /^Head Top \/1\(2\(One 3\(Two \)\/\)\).*4\(Three Four \/\)Foot Low \/$/s,
+  )
 })
 
 it('a text box deleted from a merged cell is the one that goes', async () => {

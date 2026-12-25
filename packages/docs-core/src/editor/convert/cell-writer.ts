@@ -3,9 +3,11 @@
 // bytes in the opened file, patched, wherever the cell stands now (docs-source-roundtrip.md,
 // Writer hygiene).
 import {
+  controlsAround,
   patchTableCellTexts,
   tableCellContents,
   unwrapBlockRevision,
+  withControlsAround,
   type Block,
   type TableCell,
   type TableModel,
@@ -21,6 +23,8 @@ interface OpenedCell {
   model: TableCell
   /** what stands in its w:tc after the properties */
   content: string
+  /** its row, and which cell of that row's XML it is */
+  at: { row: number; cell: number }
 }
 
 /** the cells of the editor's row: it has none for one merged into the cell above */
@@ -64,9 +68,10 @@ function asOne(parts: readonly (OpenedCell | undefined)[]): MergedCell {
     const start = starts[Math.floor(source / MERGED_FROM)]
     return start === undefined ? null : start + (source % MERGED_FROM)
   }
-  const { block, node, model } = held[0]!
+  const { block, node, model, at } = held[0]!
   return {
     block,
+    at,
     node: {
       ...node,
       content: held.flatMap((part) => renumbered(part.node, (at) => part.start + at).content ?? []),
@@ -119,10 +124,11 @@ export function cellWriter(
     if (sizes(filed) !== sizes(contents)) return cells
     for (const [r, row] of node.content!.entries())
       for (const [c, cell] of shown(model.rows[r]).entries()) {
-        const content = contents[r]![filed[r]!.indexOf(cell)]
+        const at = { row: r, cell: filed[r]!.indexOf(cell) }
+        const content = contents[r]![at.cell]
         const own = row.content![c]!
         if (content !== undefined)
-          cells.set(own.attrs!.cellPlace, { block, node: own, model: cell, content })
+          cells.set(own.attrs!.cellPlace, { block, node: own, model: cell, content, at })
       }
     return cells
   }
@@ -162,7 +168,35 @@ export function cellWriter(
     return isWritten ? tableCellContents(xml)[0]?.[0] : undefined
   }
 
+  const around = new Map<Block, ReturnType<typeof controlsAround>>()
+  const placed: Parameters<typeof withControlsAround>[4] = new Set()
+
   return {
+    /** the table written as `xml` with the controls that were around its rows and cells */
+    around: (table: PmNode, model: TableModel, xml: string): string => {
+      const opened = (table.content ?? []).map((row) => row.content!.map(openedAs))
+      const block = opened.flat().find(Boolean)?.block
+      if (!block?.originalXml?.includes('<w:sdt')) return xml
+      if (!around.has(block)) around.set(block, controlsAround(bareXml(block)))
+      const { rows, cells } = around.get(block)!
+      // a row's cells may come from others, the row itself is the one it was read as
+      const sources = table.content!.map(({ attrs }, r) =>
+        opened[r]!.some(Boolean) ? ((attrs?.rowSource as number | null | undefined) ?? null) : null,
+      )
+      const withCells = (row: string, r: number) => {
+        const own = sources[r]
+        if (own == null || model.keepRows?.[r] != null || !cells[own]?.length) return row
+        const live = shown(model.rows[r])
+        const from = model.rows[r]!
+          .filter((cell) => !cell.gridGap)
+          .map((cell) => {
+            const at = opened[r]![live.indexOf(cell)]?.at
+            return at?.row === own ? at.cell : null
+          })
+        return withControlsAround(row, 'tc', from, cells[own]!, placed)
+      }
+      return withControlsAround(xml, 'tr', sources, rows, placed, withCells)
+    },
     /** `model` of `table` with the content of the cells the opened file has, but for its `keepRows` */
     write: (table: PmNode, model: TableModel): TableModel => ({
       ...model,

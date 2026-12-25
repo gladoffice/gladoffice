@@ -423,7 +423,8 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
           changedCount++
           // rows the edit left keep their bytes (docs-source-roundtrip.md, Writer hygiene)
           const again = withOpened(node, { ...model, keepRows: rows })
-          const xml = generateTableModelXml(again, patched ?? undefined)
+          const bare = generateTableModelXml(again, patched ?? undefined)
+          const xml = cells.around(node, again, bare)
           // a rebuilt row has no content controls: the save refuses rather than drop one
           // silently (docs-source-roundtrip.md); a deleted row takes its controls with it
           const has = cellControls(xml)
@@ -442,7 +443,10 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         }
       } else {
         changedCount++
-        pushBlock(tableBlock(withOpened(node, model)))
+        const again = withOpened(node, model)
+        const block = tableBlock(again)
+        if (block.kind === 'xml') block.xml = cells.around(node, again, block.xml)
+        pushBlock(block)
       }
       return
     }
