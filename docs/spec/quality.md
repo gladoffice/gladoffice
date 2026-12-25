@@ -985,7 +985,7 @@ none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
   - the page's own copy of the engine's parser (`docx-engine/src/parse.ts`) and JSZip
     (2026-12-24, about 100 KB). The parse worker reads every opened file and makes and reads
     every new document (`parseBlankOffThread`, `renderer/parse-off-thread.ts`); the page parses
-    only when the worker cannot, through `renderer/engine-on-use.ts`, which is in `docs-text`
+    only when the worker cannot, or for a new document while the worker still reads a file, through `renderer/engine-on-use.ts`, which is in `docs-text`
     and so comes while idle and is in the offline copy. When it cannot load, the open fails with
     the worker's own reason. The small helpers of large engine modules that the opening calls
     (`glad/drawing-images.ts`, `glad/field-code.ts`, `glad/page-helpers.ts`) get instances of those
@@ -993,6 +993,7 @@ none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
     (`apps/web/config/engine-slices.ts`), as upstream's text does not move to other files.
     Acceptance: `the Word engine's page helpers bring neither its parser nor a module variable`
     (`apps/web/tests/engine-slices.test.ts`), `a new document is made and parsed in the worker`,
+    `a new document does not wait for a file the worker still reads`,
     `a new document is made on the page after a worker crash, which loses a file`, `a file the
 worker refuses shows the worker's reason when the page's parser cannot load`
     (`apps/docs/tests/parse-off-thread.test.ts`);
