@@ -7,7 +7,7 @@ import { afterAll, afterEach, describe, expect, it } from 'vitest'
 import { t } from '../src/renderer/i18n/locale'
 import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
 import { InProcessWorker } from './helpers/in-process-worker'
-import { SHEET, tablePart, withTable } from './helpers/table-workbook'
+import { SHEET, tablePart, withTable, withTables } from './helpers/table-workbook'
 
 const client = new XlsxWorkerClient({
   workerFactory: () => new InProcessWorker() as unknown as Worker,
@@ -50,6 +50,42 @@ const onScreen = () =>
         .getA1Notation()
     })
 const refOf = (xml: string) => /<table [^>]*?\bref="([^"]+)"/.exec(xml)?.[1]
+
+describe('tables stand on the screen where the file has them, and are back with Undo', () => {
+  const before = ['A2:B5', 'A7:B10']
+  /** Drags whole rows before the row `to`. */
+  const dragRows = (first: number, last: number, to: number) =>
+    f.command('sheet.command.move-rows', {
+      fromRange: rows(first, last),
+      toRange: rows(to, to + last - first),
+      range: rows(first, last),
+    })
+  it.each([
+    ['rows deleted across the end of one', () => deleteRows(4, 6), ['A2:B3', 'A4:B7']],
+    ['rows deleted above', () => deleteRows(1, 1), ['A1:B4', 'A6:B9']],
+    ['the row above dragged below', () => dragRows(1, 1, 12), ['A1:B4', 'A6:B9']],
+    ['a table dragged by its rows', () => dragRows(7, 10, 1), ['A6:B9', 'A1:B4']],
+    ['a row dragged out of one', () => dragRows(4, 4, 12), ['A2:B4', 'A6:B9']],
+  ])('%s', async (_, strike, after) => {
+    f = await editWorkbook(client, withTables(['A2:B5', 'A7:B10']))
+    await strike()
+    const { parts } = await f.saved()
+    const inFile = [0, 1].map((at) => refOf(parts[tablePart(at)]!))
+    expect({ inFile, onScreen: onScreen() }).toEqual({ inFile: after, onScreen: after })
+    await f.command('univer.command.undo')
+    expect(onScreen()).toEqual(before)
+    await f.command('univer.command.redo')
+    expect(onScreen()).toEqual(after)
+  })
+
+  it('rows deleted on another sheet than the open one', async () => {
+    f = await editWorkbook(client, withTable())
+    const range = { startRow: 0, endRow: 2, startColumn: 0, endColumn: 5, rangeType: 1 }
+    await f.command('sheet.command.remove-row-by-range', { subUnitId: 'total', range })
+    expect(f.messages).toEqual([])
+    expect(onScreen()).toEqual(['A1:B10'])
+  })
+})
 
 /** The formulas of F12 and of the name `Total`, as the grid and as the file have them. */
 const formulas = async () => {
