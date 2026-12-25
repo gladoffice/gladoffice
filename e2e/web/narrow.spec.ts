@@ -256,6 +256,8 @@ async function walkRibbon(page: Page, frame: FrameLocator, ribbon: Ribbon) {
     if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.click()
     await expect(tab).toHaveAttribute('aria-selected', 'true')
     if (await ribbon.panel.isHidden()) await clickReachable(frame.locator('.pdf-ribbon-toggle'))
+    // Docs loads a tab's band on its first use, and says so meanwhile
+    await expect(ribbon.panel).not.toHaveAttribute('aria-busy', 'true')
     // A tab's band must not widen the page, even with helpers positioned off screen.
     await expectMobileShell(page, frame)
     await expectChromeRegion(ribbon.tabList, true)

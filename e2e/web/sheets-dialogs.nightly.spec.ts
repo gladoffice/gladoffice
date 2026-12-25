@@ -143,6 +143,7 @@ test('Sheets a format made in the dialog for two ranges is saved for the cell Ex
   const { bytes } = await saveDownload(page, info, 'ranges.xlsx')
   const saved = await JSZip.loadAsync(bytes)
   const sheet = await saved.file('xl/worksheets/sheet1.xml')!.async('string')
-  expect(sheet).toContain('<conditionalFormatting sqref="E8:E9 B5:B6">')
+  // the topmost range first
+  expect(sheet).toContain('<conditionalFormatting sqref="B5:B6 E8:E9">')
   expect(sheet).toMatch(/SEARCH\((?:"|&quot;)late(?:"|&quot;),B5\)/)
 })
