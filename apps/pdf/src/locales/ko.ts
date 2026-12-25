@@ -219,6 +219,8 @@ export default {
     '이 텍스트에 필요한 글꼴을 불러올 수 없습니다. 편집이 적용되지 않았습니다. 인터넷에 연결한 후 다시 시도하세요.',
   'dialogs.error.fontCoverage':
     '이 글꼴은 해당 문자를 모두 지원하지 않습니다. 편집이 적용되지 않았습니다.',
+  'dialogs.error.fontLettersLeftOut':
+    '이 문자에 사용할 글꼴을 불러올 수 없어 다음 문자를 제외했습니다: {characters}',
   'dialogs.error.title': '문제가 발생했습니다',
   'dialogs.error.invalidFile': '"{name}"은(는) 올바른 PDF 파일이 아닙니다.',
   'dialogs.error.unsupportedSecurity': '"{name}"은(는) 지원되지 않는 보안 처리기를 사용합니다.',

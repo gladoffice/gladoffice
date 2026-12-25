@@ -20,6 +20,7 @@
   import { buildExactLines } from '@/engine/text/util/exactLayout';
   import { stackLineBoxes } from '@/engine/text/util/lineLayout';
   import {
+    caretToEnd,
     isLinePainted,
     normalizeContainerCaret,
     type PaintLine,
@@ -113,28 +114,6 @@
     // ITU-R BT.601 luma; 0 = black, 255 = white.
     const luma = (fill.r * 299 + fill.g * 587 + fill.b * 114) / 1000;
     return luma > 160 ? 'rgba(30, 30, 30, 0.85)' : 'rgba(255, 255, 255, 0.9)';
-  }
-
-  // Put the caret at the end of the LAST painted line block rather than at the
-  // container's end. A container-level caret makes Firefox insert typed text as
-  // a bare sibling of the line div, which then reads back as an extra line.
-  function caretToEnd(el: HTMLElement, sel: Selection): void {
-    let node: Node = el;
-    while (node.lastChild) node = node.lastChild;
-    const range = document.createRange();
-    if (node.nodeType === Node.TEXT_NODE) {
-      range.setStart(node, (node.textContent ?? '').length);
-      range.collapse(true);
-    } else if (node !== el && node.parentNode) {
-      // Trailing filler <br>: sit just before it, still inside its block.
-      range.setStartBefore(node);
-      range.collapse(true);
-    } else {
-      range.selectNodeContents(el);
-      range.collapse(false);
-    }
-    sel.removeAllRanges();
-    sel.addRange(range);
   }
 
   interface ExactLayout {
@@ -358,6 +337,13 @@
   // Text content captured when the box gains focus, so blur can tell whether
   // the user actually edited it (and a Wrap reflow is warranted).
   let focusText: string = '';
+  // The edit in progress took out a line end, so two lines the document broke run on as one.
+  let joined = $state(false);
+  const linesIn = (text: string): number => text.split('\n').length;
+  function edit(text: string): void {
+    joined ||= linesIn(text) < linesIn(run.text);
+    onEdit(text);
+  }
   // Drag-to-move state. `dragOffset` is the live cursor delta applied as a
   // CSS transform so the box follows the cursor during the drag.
   let dragOrigin: { x: number; y: number } | null = null;
@@ -680,9 +666,9 @@
   // The reflow shares EditTextCommand's coalesce key and ignores the time
   // window, so running it mid-burst does not fragment undo.
   $effect(() => {
-    void [wantWrap, onWrap, focused, editTick, wrapWidth, font, scale];
+    void [wantWrap, joined, onWrap, focused, editTick, wrapWidth, font, scale];
     return untrack(() => {
-      if (!wantWrap || !onWrap || !focused) return;
+      if (!(wantWrap || joined) || !onWrap || !focused) return;
       const el = element;
       if (!el || composing) return;
       const widest = measureMaxLineWidth(readOverlayText(el), font);
@@ -813,6 +799,7 @@
   }}
   onfocusin={(e) => {
     focused = true;
+    joined = false;
     touched = false;
     maskColor = readMaskColor(e.currentTarget as HTMLDivElement);
     const el = e.currentTarget as HTMLDivElement;
@@ -847,7 +834,7 @@
     }
     // Wrap mode: when the just-edited content overflows the locked box
     // width.
-    if (!wantWrap || !onWrap) return;
+    if (!(wantWrap || joined) || !onWrap) return;
     const el = e.currentTarget as HTMLDivElement;
     const domText = readOverlayText(el);
     if (domText === focusText) return; // not edited
@@ -879,7 +866,7 @@
     setComposed(null);
     // Commit the composed string once, like onInput's non-IME path.
     const el = e.currentTarget as HTMLDivElement;
-    onEdit(readOverlayText(el).replace(/\u00A0/g, ' '));
+    edit(readOverlayText(el).replace(/\u00A0/g, ' '));
   }}
   oninput={(e) => {
     touched = true;
@@ -887,7 +874,7 @@
     editedAtRevision = pageRevision ?? -1;
     const el = e.currentTarget as HTMLDivElement;
     // Skip intermediate IME steps; compositionend commits the result.
-    if (composing) setComposed({ text: readOverlayText(el), edit: onEdit });
+    if (composing) setComposed({ text: readOverlayText(el), edit });
     if (composing || isComposing(e as unknown as InputEvent)) return;
     // Re-fit the token the user just typed into. Its painted width is the
     // PDF's advance for the ORIGINAL string, so leaving it alone lays the
@@ -898,7 +885,7 @@
     // soft-wraps.
     const raw = readOverlayText(el);
     const text = raw.replace(/\u00A0/g, ' ');
-    onEdit(text);
+    edit(text);
     // No per-keystroke reflow: while focused, the box is CAPPED to the page
     // and wraps via CSS, so the editing view is always on-page.
   }}

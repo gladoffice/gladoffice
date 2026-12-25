@@ -882,8 +882,8 @@ export class World {
       if (!asked && old.marks.length)
         this.fault(`a ${old.marks.join(' ')} file was replaced unasked`)
       const { type, saveAs, agent } = this.asked
-      // a duplicate has no file of its own yet: the person picked this one by hand
-      const own = saving[0]?.file && name.endsWith('.odt')
+      // a new document put in the place of an .odt by hand says nothing about what that one held
+      const own = (saving[0]?.file || known) && name.endsWith('.odt')
       if (own && old.marks.length && !type && !saveAs && !agent)
         this.fault('an .odt that lost something was replaced with no word about it')
       if (this.asked.replace) this.replaced.push(before)

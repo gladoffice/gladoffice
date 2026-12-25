@@ -262,6 +262,7 @@
         class="ribbon-tab-list"
         role="tablist"
         tabindex="-1"
+        aria-label={t(current.label)}
         onkeydown={(event) =>
           tabListKeydown(
             event,

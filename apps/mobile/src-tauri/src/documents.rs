@@ -13,6 +13,8 @@ pub const NO_DOCUMENT_PICKER: &str = "Only the Android app saves through the sys
 
 const NOT_GRANTED: &str = "GladOffice can only save to documents you chose for it. Use Save As to choose one again.";
 const FAILED: &str = "The document could not be saved. Use Save As to save it somewhere else.";
+/// Its start is the code the page shows in the user's language (packages/platform/src/desktop.ts).
+const FULL: &str = "disk-full: The document could not be saved, as the device is full.";
 
 /// The plugin's refusals as fixed text: never the document's address or the system's words.
 pub fn refusal(code: Option<&str>) -> String {
@@ -30,6 +32,16 @@ pub struct Picked {
     pub name: String,
 }
 
+#[cfg(unix)]
+fn write_failed(error: std::io::Error) -> String {
+    use std::io::ErrorKind::{QuotaExceeded, StorageFull};
+    if matches!(error.kind(), StorageFull | QuotaExceeded) {
+        FULL.into()
+    } else {
+        refusal(None)
+    }
+}
+
 /// Write the whole file through a descriptor opened for writing (and truncated), then
 /// close it. A regular file is also synced; a provider's pipe cannot be.
 #[cfg(unix)]
@@ -42,9 +54,9 @@ pub fn write_descriptor(fd: i32, bytes: &[u8]) -> Result<(), String> {
     // SAFETY: the plugin detached the descriptor from its ParcelFileDescriptor, so this
     // File is its only owner and closes it when dropped.
     let mut file = unsafe { std::fs::File::from_raw_fd(fd) };
-    file.write_all(bytes).map_err(|_| refusal(None))?;
+    file.write_all(bytes).map_err(write_failed)?;
     if file.metadata().map(|meta| meta.is_file()).unwrap_or(false) {
-        file.sync_all().map_err(|_| refusal(None))?;
+        file.sync_all().map_err(write_failed)?;
     }
     Ok(())
 }
@@ -120,6 +132,14 @@ mod tests {
         for code in [Some("unavailable"), Some("content://secret/document/1"), None] {
             assert_eq!(refusal(code), FAILED);
         }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_full_device_refuses_the_save_with_its_own_code() {
+        use std::os::fd::IntoRawFd;
+        let full = std::fs::OpenOptions::new().write(true).open("/dev/full").unwrap();
+        assert_eq!(write_descriptor(full.into_raw_fd(), b"new"), Err(FULL.to_string()));
     }
 
     #[cfg(unix)]

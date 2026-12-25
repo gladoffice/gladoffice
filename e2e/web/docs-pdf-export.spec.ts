@@ -423,7 +423,7 @@ test.describe('with downloads', () => {
     await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
   })
 
-  test.describe(() => {
+  test.describe('without the service worker', () => {
     // the production service worker precaches the subsetter, and page.route never sees
     // a request the worker answers
     test.use({ serviceWorkers: 'block' })

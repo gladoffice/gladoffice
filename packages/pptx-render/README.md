@@ -31,8 +31,8 @@ Exports `.`, `./preset-geometry`, `./auto-num`, `./image-dpi`:
 
 ## Rules
 
-- Upstream GenOffice code (Apache-2.0): keep edits minimal so upstream fixes cherry-pick
-  cleanly, and put GladOffice additions in other packages. Every edited file says
+- Upstream GenOffice code (Apache-2.0): keep edits minimal so upstream's updates merge
+  cleanly (`UPSTREAM.md`), and put GladOffice additions in other packages. Every edited file says
   `Modified by GladOffice.` after its SPDX line ([AGENTS.md](../../AGENTS.md)). This README is Apache-2.0.
 
 ## Spec

@@ -335,6 +335,8 @@ export default {
   convertReasonTooLong: 'La conversion a pris trop de temps',
   convertReasonNoVideo: 'Ce navigateur ne peut pas exporter de vidéo',
   storageUnavailable: 'Le stockage du navigateur n’est pas disponible : {error}',
+  errorDiskFull:
+    'Le disque est plein. Libérez de l’espace et réessayez, ou enregistrez un document ouvert ailleurs avec « Enregistrer sous ».',
   languageSaveFailed: 'Ce navigateur ne permet pas d’enregistrer le choix de langue.',
   recoveryAvailable: 'Une copie de récupération locale de « {name} » est disponible.',
   recoveryAvailableMany: 'Travail non enregistré d’une session précédente : {n} documents.',
@@ -342,11 +344,15 @@ export default {
   discardRecovery: 'Supprimer',
   restored:
     'Fichiers restaurés depuis la récupération locale : {n}. Enregistrez une copie pour conserver votre travail en dehors de ce navigateur.',
+  openedWithoutChanges:
+    'Ouverture sans les dernières modifications, car aucune copie de récupération n’a été trouvée : {names}.',
   safariKeepsCopies:
     'Safari garde les copies non enregistrées 7 jours ; installez l’app pour les conserver.',
   restoreTabsFailed: 'Impossible de restaurer les onglets ouverts : {error}',
   tabsNotReopened:
     'Non rouvert\u00a0: {names}. Ouvrez depuis «\u00a0Fichiers récents\u00a0»\u00a0; le navigateur peut demander une autorisation.',
+  openedStoredCopy:
+    'Lecture impossible : {names}. La copie conservée par GladOffice a été ouverte à la place ; le fichier est peut-être plus récent.',
   updateReady: 'Une nouvelle version de GladOffice est disponible. Rechargez pour l’utiliser.',
   newVersionReload: 'Une nouvelle version de GladOffice est disponible. Rechargez pour continuer.',
   reload: 'Recharger',

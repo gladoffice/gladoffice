@@ -300,6 +300,27 @@ describe('elements & history', () => {
     expect((findElement(store().doc.pages[0], el.id) as TextElement).height).toBe(222)
   })
 
+  it('what the canvas measures is no edit: Undo stays off and the document saved, an open box too', () => {
+    const el = createText({ id: 'title' })
+    for (const kind of ['deck', 'design'] as const) {
+      const doc = createDocument({ width: 1000, height: 800 })
+      store().loadDoc({ ...doc, kind, pages: [{ ...doc.pages[0]!, elements: [el] }] })
+      const { updatedAt } = store().doc
+      const measured = (height: number) => {
+        store().updateElements(['title'], { height }, { noHistory: true })
+        expect(store().canUndo).toBe(false)
+        expect(store().unsaved).toBe(false)
+        expect(store().doc.updatedAt).toBe(updatedAt)
+      }
+      measured(222)
+      store().startTextEdit('title')
+      measured(333)
+      store().stopTextEdit()
+      expect(store().canUndo).toBe(false)
+      expect(store().unsaved).toBe(false)
+    }
+  })
+
   it('delete prunes the selection', () => {
     const a = createShape({})
     const b = createShape({})

@@ -127,7 +127,7 @@
     lang={locale.current}
     separator={false}
     canSave={!!config.request && editor.unsaved}
-    canUndo={editor.past.length > 0}
+    canUndo={editor.canUndo}
     canRedo={editor.future.length > 0}
     onSave={() => config.request?.('save')}
     onUndo={() => editor.undo()}
@@ -159,13 +159,13 @@
       <button
         type="button"
         onclick={() => config.request?.('save')}
-        title={editor.dirty
+        title={editor.unsaved
           ? t('You have unsaved changes — click to save now')
           : t('All changes saved — click to save again')}
         class="save-state"
       >
-        <span class="save-dot {editor.dirty ? 'dirty' : ''}"></span>
-        <span class="label-sm">{editor.dirty ? t('Unsaved changes') : t('Saved')}</span>
+        <span class="save-dot {editor.unsaved ? 'dirty' : ''}"></span>
+        <span class="label-sm">{editor.unsaved ? t('Unsaved changes') : t('Saved')}</span>
       </button>
     {/if}
 

@@ -24,6 +24,14 @@ agentGateContract('Music', () => {
       return `Typed ${n}`
     },
     kept: () => controller.doc.meta.title === 'Typed 1',
+    others: {
+      // every bar after it has another number
+      'a bar put in': () => {
+        const section = controller.doc.sections[0]!.id
+        controller.apply([{ op: 'addBar', section, at: 1 }])
+        return 'bar '
+      },
+    },
     slow: { name: 'music_apply', input: { ops: [{ op: 'importScore', file: 'attachment:0' }] } },
     attachmentIds: ['a1'],
     content: () => scoreText(controller.doc),

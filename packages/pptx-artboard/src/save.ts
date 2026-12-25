@@ -73,23 +73,24 @@ import {
   rebindConnectors,
   relinkLayout,
   seedSlide,
+  unrouted,
   writeMasters,
   writeNewPage,
   writeSlideSize,
 } from './save-slides'
 import {
-  equationCopies,
   findBySpid,
   frameOnly,
   fromFrame,
   hasEquation,
   hasMissingPicture,
-  hasSmartArt,
   labelEquation,
   loadModel3dFrames,
+  lostWith,
   moveFrame,
   notWritten,
   patchGroup,
+  pictureCopies,
   same,
   typedTextXml,
   unlabelled,
@@ -100,7 +101,8 @@ export { type PptxBase } from './save-slides'
 export async function savePptxOnto(
   doc: ArtboardDocument,
   base: PptxBase,
-  options: { loadImage?: LoadImage } = {},
+  /** `copied`: what each copied page and element was copied from, by its new id */
+  options: { loadImage?: LoadImage; copied?: ReadonlyMap<string, string> } = {},
 ): Promise<{ bytes: Uint8Array; notice: ExportNotice[]; source: PptxSource }> {
   const load = options.loadImage ?? loadDataUrl
   const notice: ExportNotice[] = []
@@ -117,9 +119,9 @@ export async function savePptxOnto(
   // GLB part (scene3d-embed.md, Budgets)
   await loadModel3dFrames(opened)
   const layouts = new Set(listSlideLayouts(opened.archive).map((l) => l.path))
-  const copiedEquations = equationCopies(opened, base, notice)
+  const copiedPictures = pictureCopies(opened, base, notice)
   const books = chartBooks(opened, base)
-  const copies = arrangeSlides(opened, doc, base, layouts)
+  const copies = arrangeSlides(opened, doc, base, layouts, options.copied)
   // the slide size is the document's, whether or not any page changed with it
   if (doc.width !== base.snapshot.width || doc.height !== base.snapshot.height)
     writeSlideSize(opened, emu(doc.width), emu(doc.height))
@@ -131,9 +133,9 @@ export async function savePptxOnto(
   const known = new Set([...inOriginal, ...doc.pages.map((p) => p.id)])
 
   for (const [index, raw] of doc.pages.entries()) {
-    const page = linkedTo(raw, known)
-    const from = base.source.pages[page.id] ?? copies.get(page.id)?.from
-    const asOpened = linkedTo(before.get(page.id) ?? copies.get(page.id)?.old, inOriginal)
+    const from = base.source.pages[raw.id] ?? copies.get(raw.id)?.from
+    const asOpened = linkedTo(before.get(raw.id) ?? copies.get(raw.id)?.old, inOriginal)
+    const page = unrouted(linkedTo(raw, known), asOpened)
     const map: PptxSource['pages'][string]['elements'] = {}
     const entry: PptxSource['pages'][string] = {
       slide: opened.deck.slides[index]!.path,
@@ -156,7 +158,7 @@ export async function savePptxOnto(
         notice,
         books,
       )
-      copiedEquations(index, written)
+      copiedPictures(index, written)
       const { members } = grouping(page.elements)
       const children: Record<string, number[]> = {}
       for (const w of written) {
@@ -259,6 +261,7 @@ export async function savePptxOnto(
       if (!done.typed.every(({ k, j, old }) => paras?.[k]?.runs[j]?.text === old)) return false
       for (const { k, j, text } of done.typed) paras![k]!.runs[j]!.text = text
       live.anchor.originalXml = done.xml
+      if (el.height !== was.height) moveFrame(live, el, was)
       opened.deck.slides[index]!.structureDirty = true
       return true
     }
@@ -394,15 +397,15 @@ export async function savePptxOnto(
         below = mapped.at(-1) ?? below
         continue
       }
-      if (!mapped) copiedEquations(index, written)
+      if (!mapped) copiedPictures(index, written)
       if (Array.isArray(mapped) && !kept.has(el.id)) {
         const own = opened.deck.slides[index]!.elements.filter((e) =>
           mapped.includes(elementSpid(e) ?? -1),
         )
-        if (written.length && own.some((e) => hasEquation(e.anchor.originalXml)))
-          notice.push({ page: index, kind: 'equation', element: el.name ?? el.id })
-        if (written.length && own.some((e) => hasSmartArt(e.anchor.originalXml)))
-          notice.push({ page: index, kind: 'smartart', element: el.name ?? el.id })
+        const xml = own.map((e) => e.anchor.originalXml).join('')
+        if (written.length)
+          for (const kind of lostWith(xml))
+            notice.push({ page: index, kind, element: el.name ?? el.id })
         remove(mapped)
       }
       writeLinks(opened, index, doc, written)

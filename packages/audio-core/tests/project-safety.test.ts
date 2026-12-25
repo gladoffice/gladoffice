@@ -164,7 +164,7 @@ describe('.gladaudio limits and damaged input', () => {
     const odd = new Uint8Array([...ascii('fLaC'), 0x80, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0])
     const file = mediaName(odd, 'flac')
     const entries = editJson(await writeProject(twoTracks(), INFO), (j) => {
-      j.minor = 1
+      j.minor = 2
       ;(j.sources as unknown[]).push({ file, rate: RATE, channels: 1, frames: 10 })
       ;(j.tracks as { clips: unknown[] }[])[0]!.clips.push({
         id: 'odd',

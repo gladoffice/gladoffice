@@ -38,7 +38,7 @@ it.each([
 ])(
   'a part whose %s does not arrive is not imported, and loads once the connection is back',
   async (file, files) => {
-    vi.stubGlobal('gladofficeEditing', true)
+    vi.stubGlobal('gladofficeArrived', new Set())
     const { host, asked, load } = page(files)
     host.down = at(file)
     const lost = await load().catch((error: unknown) => error)
@@ -53,16 +53,23 @@ it.each([
   },
 )
 
-it('before an editor has opened a part is imported at once', async () => {
+it('before a document opens a part is imported at once', async () => {
   const { asked, load } = page()
   expect(await load()).toBe('the part')
   expect(asked).toEqual([])
 })
 
-it('a file asked for before an editor opened is still checked by the first part that needs it after', async () => {
+it("a file the opening's download brought is not read again", async () => {
+  vi.stubGlobal('gladofficeArrived', new Set([at('shared.js')]))
+  const { asked, load } = page(lists['with others'])
+  expect(await load()).toBe('the part')
+  expect(asked).toEqual([at('save.js')])
+})
+
+it('a file asked for before a document opened is still checked by the first part that needs it after', async () => {
   const { host, load } = page(lists['with others'])
   await load()
-  vi.stubGlobal('gladofficeEditing', true)
+  vi.stubGlobal('gladofficeArrived', new Set())
   host.down = at('shared.js')
   expect(isStaleChunkError(await load().catch((error: unknown) => error))).toBe(true)
   host.down = ''

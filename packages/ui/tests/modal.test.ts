@@ -101,6 +101,22 @@ it("keeps Escape and Tab from the editor's own shortcuts and wraps Tab at its ed
   document.body.removeEventListener('keydown', outer)
 })
 
+it('keeps the focus of a control its own press turns off, until it closes', async () => {
+  const node = card('<button>Delete</button><button>Done</button>')
+  const action = modal(node, () => {})
+  const [gone, next] = node.querySelectorAll('button')
+  key(gone!, { key: 'Enter' })
+  gone!.disabled = true
+  await new Promise((resolve) => setTimeout(resolve))
+  expect(document.activeElement).toBe(next)
+  action.destroy()
+  next!.focus()
+  key(next!, { key: 'Enter' })
+  next!.remove()
+  await new Promise((resolve) => setTimeout(resolve))
+  expect(document.activeElement).toBe(document.body)
+})
+
 it('cancel and a close without cancel ask to close; the latest onClose is used', () => {
   const node = card('<input aria-label="a">')
   const first = vi.fn()

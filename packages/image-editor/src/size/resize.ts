@@ -79,7 +79,7 @@ export function resizeUniform(
     layer.text || layer.shape ? [{ layer, text: layer.text, shape: layer.shape }] : [],
   )
   const last = doc.history.last
-  doc.resize(width, height, pixels, label)
+  doc.resize(width, height, pixels, label, undefined, true)
   if (!sources.length) return
   const scaled = sources.map(({ layer, text, shape }) => ({
     layer,
@@ -143,5 +143,5 @@ export function imageSize(
   const resize = (p: Pixels) => resizePixels(p, width, height, resample)
   if (ofRatio(doc.width, ratio) === width && ofRatio(doc.height, ratio) === height)
     resizeUniform(doc, width, height, resize, 'imageSize', ratio[0] / ratio[1])
-  else doc.resize(width, height, resize, 'imageSize')
+  else doc.resize(width, height, resize, 'imageSize', undefined, true)
 }

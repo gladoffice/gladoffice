@@ -352,6 +352,40 @@ it('a linked SVG editor picture opens in the SVG editor, and none with SVG off (
   }
 })
 
+it('a linked Audio tab with more than one track writes its mix into the host and stays unsaved', async () => {
+  const host = workspace.createTab('design', { ...docx, name: 'Talk.glad' })
+  const { context } = await mount(host, () => docx)
+  const sound = (bytes: number[]): OfficeFile => ({
+    id: 'voice-copy',
+    name: 'Take.wav',
+    bytes: new Uint8Array(bytes),
+    mimeType: 'audio/wav',
+    lastModified: 3,
+  })
+  const save = vi.fn(async () => 'saved' as const)
+  context.openLinked!(sound([1]), { label: 'Take', save })
+  await vi.waitFor(() => expect(workspace.workspace.tabs).toHaveLength(2))
+  const tab = workspace.workspace.tabs[1]!
+  const audio = await mount(tab, () => sound([2]))
+  const wav = { id: 'wav', extensions: ['wav'], mimeType: 'audio/wav' }
+  const project = {
+    id: 'gladaudio',
+    extensions: ['gladaudio'],
+    mimeType: 'x',
+    project: true as const,
+  }
+  audio.context.onSaveFormats!([{ ...wav, export: true }, project])
+  audio.context.onDirty(true)
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(save).toHaveBeenCalledTimes(1)
+  // the clip has only the mix: closing the tab still asks
+  expect(tab.dirty).toBe(true)
+  // one track again: the clip holds all of it
+  audio.context.onSaveFormats!([wav, project])
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(tab.dirty).toBe(false)
+})
+
 it("a linked Audio tab's notices name the sound", async () => {
   let answer: 'saved' | 'gone' = 'saved'
   const host = workspace.createTab('design', { ...docx, name: 'Talk.glad' })
@@ -371,6 +405,7 @@ it("a linked Audio tab's notices name the sound", async () => {
   audio.context.onDirty(true)
   expect(await workspace.saveTab(tab)).toBe(true)
   expect(f.notify.mock.calls.some((c) => noticeText(c).startsWith('linkedAudioUpdated'))).toBe(true)
+  expect(tab.dirty).toBe(false)
   answer = 'gone'
   audio.context.onDirty(true)
   expect(await workspace.saveTab(tab)).toBe(false)

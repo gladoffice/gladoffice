@@ -219,6 +219,8 @@ export default {
     'Font yang dibutuhkan teks ini tidak dapat dimuat. Perubahan tidak diterapkan. Sambungkan perangkat ke internet, lalu coba lagi.',
   'dialogs.error.fontCoverage':
     'Font tidak mendukung semua karakter ini. Perubahan tidak diterapkan.',
+  'dialogs.error.fontLettersLeftOut':
+    'Tidak ada font yang dapat dimuat untuk karakter ini, sehingga karakter tersebut dihilangkan: {characters}',
   'dialogs.error.title': 'Terjadi kesalahan',
   'dialogs.error.invalidFile': '"{name}" bukan file PDF yang valid.',
   'dialogs.error.unsupportedSecurity':

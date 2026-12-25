@@ -706,7 +706,11 @@ expanded for the visible range for daily, weekly, monthly and yearly rules) and 
 (vCard 2.1, 3.0, 4.0: names, phones, emails, addresses, organisations, photos). Our own
 parsers.
 
-- ics: a list by date and a month view; clicking an event shows its details.
+- ics: a list by date and a month view; clicking an event shows its details. To-dos (`VTODO`) are
+  neither shown nor exported: a line above both views gives their number, as do the assistant's
+  reader (`todosLeftOut`) and the CLI's `calendar read` and `convert` (`todos_left_out`), so a file
+  of tasks never looks empty (`the to-dos of an ics are said to be left out, to the reader and the
+agent`).
 - **Time zones** (2026-12-17 review): a `TZID` is an IANA zone the browser's `Intl` knows,
   or a Windows zone name (Outlook, Exchange and Outlook.com write `W. Europe Standard Time`,
   `Pacific Standard Time`…), which becomes its main IANA zone through a table taken once from

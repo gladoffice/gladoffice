@@ -231,9 +231,9 @@ export interface SheetRange {
   readonly end: number
 }
 
-/// The formula's references with each two-ended range joined.
-export function scanSheetRanges(formula: string): SheetRange[] {
-  const references = scanSheetReferences(formula)
+/// The formula's references with each two-ended range joined; `all` as for scanSheetReferences.
+export function scanSheetRanges(formula: string, all = false): SheetRange[] {
+  const references = scanSheetReferences(formula, all)
   const ranges: SheetRange[] = []
   for (let index = 0; index < references.length; index++) {
     const first = references[index]!

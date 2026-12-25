@@ -110,6 +110,8 @@ export interface SceneViewLike {
   refresh(): void
   render(): void
   focus(): void
+  /** where on x a new object goes to stand beside what it would stand in, or null */
+  beside(id: string): number | null
   /** the view's centre on the ground: where a library model is added */
   groundCenter(): [number, number, number]
   dispose(): void

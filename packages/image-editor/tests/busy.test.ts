@@ -11,6 +11,7 @@ import { patchFrom } from '../src/clone'
 import { PictureDoc } from '../src/doc'
 import { decodeTga, encodeTga } from '../src/formats/tga'
 import { editDuringSave } from '../../../tools/testing/edit-during-save.mjs'
+import { saveWhenUnsaved } from '../../../tools/testing/save-when-unsaved.mjs'
 import { PACKS } from '../src/packs'
 import { turnImage } from '../src/size/turn'
 import type { PatchRequest } from '../src/patch.worker'
@@ -62,7 +63,7 @@ function speck() {
 async function openTab(
   picture = solid(40, 30, white),
   onDirty = (_dirty: boolean) => {},
-  extra: { onEdit?: (rev: number) => void } = {},
+  extra: { onEdit?: (rev: number) => void; unsaved?: boolean } = {},
 ) {
   const container = document.body.appendChild(document.createElement('div'))
   const handle = await mountTab(container, {
@@ -86,7 +87,7 @@ async function openTab(
   // the canvas takes presses once the mode's check has loaded
   await vi.dynamicImportSettled()
   $('[data-image-editor]')!.focus()
-  return { handle, $, canvas }
+  return { handle, $, canvas, container }
 }
 
 type Tab = Awaited<ReturnType<typeof openTab>>
@@ -1963,6 +1964,11 @@ it('a capture reads the committed document before it awaits: an edit while it en
     saved: (file) => handle.saved!(file, file.rev),
   })
   expect(next.bytes).not.toEqual(capture.bytes)
+})
+
+it('Save is on for a document the shell counts as unsaved, as one restored after a reload', async () => {
+  const { handle, canvas, container } = await openTab(undefined, undefined, { unsaved: true })
+  await saveWhenUnsaved({ host: container, handle, edit: () => clickPixel(canvas, 7, 5) })
 })
 
 it('an edit undone before Save gives the opened bytes back unencoded', async () => {
