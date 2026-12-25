@@ -103,7 +103,7 @@ export function hfTexts(store: HfStore, numbers?: readonly number[]): FindPlace[
         if (!value || owner !== si) return []
         const name = view === 'default' ? kind : `${view}-page ${kind}`
         const section = count > 1 ? ` of section ${numbers?.[si] ?? si}` : ''
-        return [{ name: name + section, text: hfEditText(value) }]
+        return [{ name: name + section, kind, text: hfEditText(value) }]
       }),
     ),
   ).flat()

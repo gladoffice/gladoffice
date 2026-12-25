@@ -795,6 +795,11 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   one Undo takes everything back:
   `accept all settles it, and one Undo and Redo take it back and forth`.
   Accept or Reject of one change, or by author or date, leaves them.
+  Replace All writes to the headers, footers, notes, text boxes and nested tables of the source the
+  same way (`replaceOutside`), with Track Changes on as a deletion and an insertion; what stays
+  is listed in docs-navigation-ui.md:
+  `with an author, the change is tracked: accepted it reads as new, rejected as before`,
+  `leaves fields, struck text, and locked or bound content controls`.
   - What stays is said and stays as written: a place the session has edited (its stores are the
     user's, and a new section break holds a copy of the properties, and of the headers once told apart,
     of the section it cut), a vertical merge of cells (`w:cellMerge`) and an old list number

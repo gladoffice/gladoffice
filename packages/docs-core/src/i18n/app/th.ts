@@ -452,6 +452,8 @@ export const th = {
   appReplacePlaceholder: 'แทนที่ด้วย',
   appReplace: 'แทนที่',
   appReplaceAll: 'แทนที่ทั้งหมด',
+  appReplacedCount: 'Replaced {count}.',
+  appStillElsewhere: 'Still in other places: {places}.',
   appUseWildcards: 'ใช้อักขระตัวแทน (? * [ ] < >)',
   appUseRegex: 'ใช้นิพจน์ทั่วไป',
   appMatchWidth: 'แยกความกว้างครึ่ง/เต็ม',

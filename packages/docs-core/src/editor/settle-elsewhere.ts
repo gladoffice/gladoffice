@@ -133,7 +133,8 @@ export function takeSettled(
   tr: Transaction,
   was: ParsedDocFull,
   now: ParsedDocFull,
-  mode: Mode,
+  /** null: nothing was settled, the texts alone are other */
+  mode: Mode | null,
   options?: (parsed: ParsedDocFull) => ReturnType<typeof pmDocOptions>,
 ): Transaction {
   tr.setMeta(TRACK_IGNORE, true)

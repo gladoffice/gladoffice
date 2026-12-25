@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // findReplace's checks and changes (docs/spec/docs-shared-agent.md): loaded on use with the other
 // more-ops (more-op-catalog.ts, where its signature stays from first open: the agent's most used op).
-import type { Node as PmDocNode } from '@tiptap/pm/model'
+import type { Editor } from '@tiptap/core'
+import type { FindHits } from '@gladoffice/docx-engine'
+import type { Node as PmDocNode, Schema } from '@tiptap/pm/model'
 import type { FindPlace, Op, OpResult, RunEnv } from './ops'
 import type { MoreOpRun } from './more-op-catalog'
+import type { ToolExecution } from './tools'
 import { t } from '../i18n/locale'
-import { blockNumber } from './block-numbers'
 import { isTrackedDeleted } from './doc-utils'
 import {
   compileFind,
@@ -15,11 +17,13 @@ import {
   type FindOptions,
 } from '../editor/find'
 import { replaceText } from '../editor/caret-marks'
+import { placesLeft } from './find-places'
 import { validateShape } from './ops/validate'
 import {
   topLevelBlocks,
   blockText,
   matchTarget,
+  refuseCells,
   scopedRange,
   paragraphsIn,
   insideClip,
@@ -37,6 +41,8 @@ const findOptions = (op: Op): FindOptions => ({
   matchCase: op.matchCase !== false,
   wholeWord: op.wholeWord === true,
   mode: (op.mode ?? 'literal') as FindMode,
+  // the panel's own
+  ...(op.matchWidth === true && { matchWidth: true }),
 })
 
 function validateFindPattern(op: Op, where: string): string | null {
@@ -53,14 +59,54 @@ function validateFindPattern(op: Op, where: string): string | null {
   return null
 }
 
-/** For the answer: where the text is still read, as findReplace changes body text only. */
-function matchesLeft(places: FindPlace[], found: (paragraph: PmDocNode) => boolean, env: RunEnv) {
-  const { schema } = env
-  const left = places.filter(({ text }) =>
-    text
-      .split('\n')
-      .some((line) => line && found(schema.nodes.docParagraph!.create(null, schema.text(line)))),
-  )
+/** what the op replaces in a line outside the body; nothing if the new text splits the line (^p) */
+export function opHits(op: Op, schema: Schema): FindHits {
+  const find = String(op.find)
+  const replace = String(op.replace)
+  const options = findOptions(op)
+  const compiled = usesFindEngine(op) ? compileFind(find, options) : null
+  return (line) => {
+    if (!line) return []
+    const paragraph = schema.nodes.docParagraph!.create(null, schema.text(line))
+    if (!compiled?.ok)
+      return textMatches(paragraph, find, options.matchCase, false).map(
+        ({ offset: from, end: to }) => ({ from, to, text: replace }),
+      )
+    return findInTextblock(paragraph, 0, compiled.query, options).flatMap((match) => {
+      const [text, ...rest] = expandReplacement(replace, match, options.mode!)
+      const { offset: from } = match
+      return rest.length ? [] : [{ from, to: from + match.text.length, text: text! }]
+    })
+  }
+}
+
+/** The ops without a target, outside the body too: after the body's own changes, into its answer. */
+export async function replaceElsewhere(
+  exec: ToolExecution,
+  ops: Op[],
+  editor: Editor,
+  outside: () => FindPlace[],
+  replace: (hits: FindHits) => Promise<number>,
+): Promise<ToolExecution> {
+  let all = 0
+  const says: string[] = []
+  for (const [i, op] of ops.entries()) {
+    if (op.op !== 'findReplace' || op.target) continue
+    const hits = opHits(op, editor.schema)
+    const count = await replace(hits)
+    all += count
+    const found = (p: PmDocNode) => hits(p.textContent).length > 0
+    const left = matchesLeft(placesLeft(editor.state.doc, outside(), found, String(op.replace)))
+    const done = count && `${count} replaced in headers, footers, notes and text boxes`
+    if (done || left) says.push(`op #${i} findReplace: ${[done, left].filter(Boolean).join('; ')}`)
+  }
+  const summary = exec.mutated || !all ? exec.summary : t('aiCmdReplacedCount', { count: all })
+  const first = exec.mutated || !all ? exec.output : summary
+  return { output: [first, ...says].join('\n'), mutated: exec.mutated || all > 0, summary }
+}
+
+/** For the answer: where the text is still read. */
+function matchesLeft(left: FindPlace[]) {
   if (!left.length) return undefined
   const names = left.slice(0, 20).map(({ name }) => name)
   if (left.length > names.length) names.push(`${left.length - names.length} more`)
@@ -72,7 +118,6 @@ function runFindReplace(op: Op, env: RunEnv): OpResult {
   const find = String(op.find)
   const replace = String(op.replace ?? '')
   const matchCase = op.matchCase !== false
-  const places: FindPlace[] = op.target ? [] : (ctx.outsideBody?.() ?? [])
   const blocks = op.target ? matchTarget(tr.doc, targetOf(op), sel) : topLevelBlocks(tr.doc)
   const replacements: Array<{ from: number; to: number; text: string }> = []
   const touchedIndexes = new Set<number>()
@@ -85,11 +130,7 @@ function runFindReplace(op: Op, env: RunEnv): OpResult {
   const query = compiled?.ok ? compiled.query : null
   const del = schema.marks.del
   const scoped = op.target ? scopedRange(targetOf(op), sel) : null
-  if (scoped === sel && sel.cells) {
-    throw new Error(
-      'findReplace: several table cells are selected; select text in one cell, or target the table',
-    )
-  }
+  refuseCells('findReplace', scoped, sel)
   // a text block carries its clip; inside a table a selected range clips each cell's text
   const inScope = (b: (typeof blocks)[number], from: number, to: number) =>
     insideClip(b, from, to) &&
@@ -99,9 +140,8 @@ function runFindReplace(op: Op, env: RunEnv): OpResult {
       (from >= scoped.from && to <= scoped.to))
   for (const b of blocks) {
     if (b.node.type.name === 'docProtected') {
-      const name = `block ${blockNumber(tr.doc, b.index)}`
-      if (!op.target) places.push({ name, text: String(b.node.attrs.previewText ?? '') })
-      if (blockText(b.node).includes(find)) skippedProtected++
+      // without a target the places that keep the text are named instead (replaceElsewhere)
+      if (op.target && blockText(b.node).includes(find)) skippedProtected++
       continue
     }
     // a table's paragraphs one by one: matching never crosses a cell or paragraph
@@ -148,14 +188,6 @@ function runFindReplace(op: Op, env: RunEnv): OpResult {
     skippedProtected,
     skippedDeleted,
     detail: t('aiCmdReplacedCount', { count: replacements.length }),
-    report: matchesLeft(
-      places,
-      (p) =>
-        query
-          ? findInTextblock(p, 0, query, options).length > 0
-          : textMatches(p, find, matchCase, false).length > 0,
-      env,
-    ),
   }
 }
 

@@ -821,7 +821,7 @@ function keepCellPermMarkers(
 
 /** cell paragraph texts carry tabs/breaks as control chars (extractRuns encoding);
  *  they must go back as real elements, not literal characters inside w:t */
-function cellRunContentXml(text: string): string {
+export function cellRunContentXml(text: string): string {
   const CONTROL: Record<string, string> = {
     '\t': '<w:tab/>',
     '\n': '<w:br/>',

@@ -30,8 +30,9 @@ const cellsOf = (table: string) =>
  * The nested tables of a table once it is settled, in order: which one each was, which of its cells
  * each cell was, and how many those were. Each cell is named before, and the engine's own settling
  * carries the names, so nothing here says what goes or moves (Shift cells down moves some).
+ * Without a `mode` nothing is settled and each is what it was.
  */
-export function settledNested(tableXml: string, mode: RevisionXmlMode) {
+export function settledNested(tableXml: string, mode: RevisionXmlMode | null) {
   // last first, so that the places before stay right
   const named = inTable(tableXml).reduceRight((whole, table, t) => {
     const cells = cellsOf(tableXml.slice(table.start, table.end))
@@ -40,7 +41,7 @@ export function settledNested(tableXml: string, mode: RevisionXmlMode) {
       return `${xml.slice(0, at)} glad="${t} ${c} ${cells.length}"${xml.slice(at)}`
     }, whole)
   }, tableXml)
-  return nestedTableXmls(settleInBody(named, mode)).map((table) => {
+  return nestedTableXmls(mode ? settleInBody(named, mode) : named).map((table) => {
     const names = cellsOf(table).map(({ start, end }) => NAME.exec(table.slice(start, end)))
     const [first] = names
     return {

@@ -73,7 +73,10 @@ it('findReplace on a selection inside a table cell changes that cell only', () =
   }
 })
 
-it('findReplace refuses a selection of several table cells and changes nothing', () => {
+it.each([
+  { op: 'findReplace', find: 'TBD', replace: 'done' },
+  { op: 'changeCase', mode: 'lower' },
+])('$op refuses a selection of several table cells and changes nothing', (op) => {
   const editor = editorWith(
     '<table><tbody><tr><td><p>TBD</p></td><td><p>TBD</p></td></tr></tbody></table>',
   )
@@ -84,9 +87,7 @@ it('findReplace refuses a selection of several table cells and changes nothing',
   editor.view.dispatch(
     editor.state.tr.setSelection(CellSelection.create(editor.state.doc, cells[0]!, cells[1]!)),
   )
-  const done = executeOps(editor, [
-    { op: 'findReplace', find: 'TBD', replace: 'done', target: { scope: 'selection' } },
-  ])
+  const done = executeOps(editor, [{ ...op, target: { scope: 'selection' } }])
   expect(done.ok).toBe(false)
   expect(JSON.stringify(done)).toContain('several table cells')
   expect(editor.state.doc.textContent).toBe('TBDTBD')

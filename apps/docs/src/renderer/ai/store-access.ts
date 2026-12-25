@@ -29,6 +29,7 @@ import {
   type ReviewContext,
 } from '../review-actions'
 import type { FileActionContext } from '../file-actions'
+import type { FindPanelProps } from '../find-panel-actions'
 import { settleElsewhere, sourceOf } from '../settle-elsewhere'
 import type { DocsAgentReads } from './agent-surface'
 import {
@@ -55,6 +56,7 @@ export interface DocsAgentStorePort extends DocsStoreAuthority {
   read(): DocsAgentReads
   /** The Info chosen in this session (File › Document properties), if any. */
   info?(): unknown
+  replaceElsewhere: NonNullable<FindPanelProps['replaceElsewhere']>
   prepare(editor: Editor): {
     accesses: DocsAgentReads
     before: DocsStoreSnapshot
@@ -74,6 +76,10 @@ export function createDocsAgentStores(
     install: (next) => installDocsStores(getFile(), next),
     read: () => accesses(getFile(), getReview(), false, getDeletedBreaks, getTrackMode),
     info: () => getFile().docInfo,
+    async replaceElsewhere(...asked) {
+      const { replaceAllElsewhere } = await import('../engine-on-use')
+      return replaceAllElsewhere(getFile, ...asked)
+    },
     prepare(editor) {
       const before = captureDocsStores(getFile())
       const draft = draftDocsContext(getFile(), editor)
@@ -159,7 +165,7 @@ function accesses(
         edits: file.sectionHfEdits,
         links: file.hfLinks,
         docStrips: { header: file.header, footer: file.footer, variants: file.hfVariants },
-        parsed: file.doc?.parsed,
+        parsed: sourceOf(file),
       }),
     setStrips(next) {
       const { edits, links } = storeStrips(editor, sections(), next)
@@ -268,6 +274,12 @@ function accesses(
         const tr = await settleElsewhere(file, mode)
         if (tr) editor.view.dispatch(tr)
         return !!tr
+      },
+      replaceElsewhere: async (hits, author) => {
+        const { replaceElsewhere } = await import('../engine-on-use')
+        const done = await replaceElsewhere(file, hits, author)
+        if (done) editor.view.dispatch(done.tr)
+        return done?.count ?? 0
       },
       // pending list numbering, carried by the run's store step (docs-shared-agent.md, List numbering)
       lists: {

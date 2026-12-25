@@ -465,6 +465,8 @@ export const zh = {
   appReplacePlaceholder: '替换为',
   appReplace: '替换',
   appReplaceAll: '全部替换',
+  appReplacedCount: 'Replaced {count}.',
+  appStillElsewhere: 'Still in other places: {places}.',
   appUseWildcards: '使用通配符（? * [ ] < >）',
   appUseRegex: '使用正则表达式',
   appMatchWidth: '区分全/半角',

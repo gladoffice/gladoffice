@@ -459,6 +459,8 @@ export const es = {
   appReplacePlaceholder: 'Reemplazar con',
   appReplace: 'Reemplazar',
   appReplaceAll: 'Reemplazar todo',
+  appReplacedCount: 'Replaced {count}.',
+  appStillElsewhere: 'Still in other places: {places}.',
   appUseWildcards: 'Usar caracteres comodín (? * [ ] < >)',
   appUseRegex: 'Usar expresiones regulares',
   appMatchWidth: 'Distinguir ancho medio/completo',

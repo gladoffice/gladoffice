@@ -8,7 +8,7 @@ import {
   exportPdf as exportPdfImpl,
 } from './file-actions'
 import { createDocumentCommands } from './document-commands'
-import { settledElsewhere } from './settle-elsewhere'
+import { asOneStep, settleElsewhere } from './settle-elsewhere'
 import { documentProperties } from './document-properties.svelte'
 import { htmlExportDialog } from './html-export-dialog.svelte'
 import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
@@ -218,7 +218,11 @@ export function createDocumentActions(
         get doc() {
           return st.doc
         },
-        settledElsewhere: (mode) => settledElsewhere(fileCtxRef, mode),
+        settledElsewhere: (mode) =>
+          asOneStep(
+            () => fileCtxRef.current,
+            (draft) => settleElsewhere(draft, mode),
+          ),
         dirtyRef,
         setStatus,
         notePrompt,
