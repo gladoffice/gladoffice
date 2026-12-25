@@ -24,7 +24,6 @@ import {
   getSections,
   getSlideAdvanceTime,
   getSlideHidden,
-  getSlideNotes,
   openPptx,
   type PackageArchive,
   unescapeXml,
@@ -44,6 +43,7 @@ import { equationPictures } from './equations'
 import { tableStyleContext } from './table-styles'
 import { readDefaultShape } from './defaults'
 import { readGuides } from './guides'
+import { readNotes } from './notes'
 import { readCustomShows } from './custom-shows'
 import { readShowAnimation, readShowLoop } from './show-props'
 import { EMU_PER_PX } from './units'
@@ -365,7 +365,7 @@ async function importDeck(
     // Advance Slide › After
     const after = getSlideAdvanceTime(slide)
     if (after != null) page.advanceAfter = after
-    const notes = getSlideNotes(archive, slide.path)
+    const notes = readNotes(archive, slide.path)
     if (notes) page.notes = notes
     const { comments, refs } = readComments(archive, slide.path, uid)
     if (comments.length) {

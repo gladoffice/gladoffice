@@ -66,7 +66,7 @@ describe('PDF bookmarks', () => {
     const sheet = document.body.appendChild(document.createElement('div'))
     sheet.className = 'rev-display-none'
     sheet.innerHTML =
-      '<div class="pv-content"><h1>Offer for <span class="doc-del">Acme Secret</span><span class="doc-ins">a client</span></h1><h2>Annual<br>Report</h2></div>'
+      '<div class="pv-content"><h1>Offer for <span class="doc-del">Acme Secret</span><span class="doc-ins">a client</span></h1><h2>Annual<br>Report</h2><div class="doc-li" data-marker="1.1" role="heading" aria-level="2">Staff</div><div class="doc-li" data-marker="1.">Item</div></div>'
     const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
       top: 0,
       bottom: 100,
@@ -80,6 +80,8 @@ describe('PDF bookmarks', () => {
         'Offer for a client',
         // a line break (Shift+Enter) keeps the words apart
         'Annual Report',
+        // a numbered heading with its number, as Word names it
+        '1.1 Staff',
       ])
     } finally {
       rect.mockRestore()

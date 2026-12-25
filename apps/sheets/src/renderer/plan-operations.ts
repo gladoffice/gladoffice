@@ -24,6 +24,7 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { seriesDataProblem } from '@gladoffice/sheets-core/chart-series'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
+import { PASSWORD_REFUSAL } from '@gladoffice/xlsx-gateway/glad/sheet-protection-wish'
 import { sortKeyError, sortKeys } from '@gladoffice/xlsx-gateway/glad/sort-keys'
 import {
   type WorkbookOperation,
@@ -37,7 +38,7 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type { ChangePlan, ApplyOutcome } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { isSheetRemoved } from './edit-journal'
-import { fillFormulaCostError, quadraticFormulaError } from './formula-cost'
+import { fillFormulaCostError, lazyFormulaCostSheets, quadraticFormulaError } from './formula-cost'
 import { themeSchemes, COLOR_SCHEMES, FONT_SCHEMES } from './themes'
 import { buildLazyChangePlan } from './lazy-plan'
 import {
@@ -47,13 +48,13 @@ import {
   lazyRangeEditable,
   lazyCellEditable,
 } from './univer-sync'
+import { pivotAreas, pivotDefinition, sheetPivots } from './sheet-pivots'
 import type { UniverRuntime, LazyWorkbookState } from './univer-state'
 import { convertibleType } from './visual-state'
 import { lazyGateError, editPivotTarget, findReplaceAfterWriteError } from './plan-operations/gates'
 import {
   type StreamedRefSheet,
   streamedRefSheetList,
-  lazyFormulaCostSheets,
   collectStreamedFormulaPrecedents,
   streamedPinBudgetError,
   demoFormulaCostSheets,
@@ -94,6 +95,14 @@ export function proposeOperations(
       })
       const replaceError = findReplaceAfterWriteError(batch.operations)
       if (replaceError) return { ok: false, error: replaceError }
+      // as Excel, which asks for the password before cells or ranges of the sheet are opened
+      const opens = batch.operations.some(
+        (op) =>
+          (op.op === 'set_allow_edit_ranges' ||
+            (op.op === 'format_range' && op.format.locked === false)) &&
+          state.sheetProtections.get(op.sheetId)?.hasPassword,
+      )
+      if (opens) return { ok: false, error: PASSWORD_REFUSAL }
       // find_replace and sort_range plan against the grid; unloaded cells
       // read as empty and would silently miss matches / sort real rows as
       // blanks — fail early instead. Ranges above the per-cell expansion cap
@@ -388,7 +397,8 @@ export function proposeOperations(
         if (operation.op === 'refresh_pivot') {
           const sheetMeta = state.file.sheets.find((sheet) => sheet.id === operation.sheetId)
           if (!sheetMeta) return { ok: false, error: `Unknown sheet: ${operation.sheetId}` }
-          if (sheetMeta.pivotTables.length === 0) {
+          const pivots = sheetPivots(state, sheetMeta.id)
+          if (pivots.length === 0) {
             return { ok: false, error: 'This sheet has no pivot tables.' }
           }
           if (!state.formulaMode || !state.flags.preloadComplete) {
@@ -398,8 +408,8 @@ export function proposeOperations(
                 'Refreshing pivot tables needs the fully-loaded mode — this workbook is too large and was only streamed in.',
             }
           }
-          for (const pivot of sheetMeta.pivotTables) {
-            const definition = state.pivotDefinitions.get(pivot.path)
+          for (const pivot of pivots) {
+            const definition = pivotDefinition(state, pivot.path)
             if (definition && definition.unsupported.length > 0) {
               return {
                 ok: false,
@@ -420,21 +430,14 @@ export function proposeOperations(
           continue
         }
         if (operation.op === 'protect_sheet') {
-          const guard = protectSheetGuard(state, operation.sheetId, operation.protected)
+          const guard = protectSheetGuard(state, operation)
           if (guard) return { ok: false, error: guard }
           continue
         }
         if (operation.op === 'duplicate_sheet') {
           const isAdded = state.editJournal.sheets.added.has(operation.sheetId)
-          if (!isAdded && (!state.formulaMode || !state.flags.preloadComplete)) {
-            return {
-              ok: false,
-              error:
-                'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
-            }
-          }
           const sheetMeta = state.file.sheets.find((sheet) => sheet.id === operation.sheetId)
-          if (sheetMeta && sheetMeta.pivotRanges.length > 0) {
+          if (pivotAreas(state, operation.sheetId).length > 0) {
             return {
               ok: false,
               error: 'This sheet contains a PivotTable — duplicating it is not supported yet.',
@@ -478,7 +481,6 @@ export function proposeOperations(
           // they are not expanded. (find_replace / sort_range only arrive
           // here above the expansion cap.) Unloaded target regions are fine:
           // the apply executor loads them chunk by chunk.
-          const sheetMeta = state.file.sheets.find((sheet) => sheet.id === operation.sheetId)
           const targetSheet = workbook?.getSheetBySheetId(operation.sheetId)
           if (!targetSheet || isSheetRemoved(state.editJournal, operation.sheetId)) {
             return { ok: false, error: `Unknown sheet: ${operation.sheetId}` }
@@ -508,7 +510,7 @@ export function proposeOperations(
             }
           }
           if (
-            sheetMeta?.pivotRanges.some(
+            pivotAreas(state, operation.sheetId).some(
               (range) =>
                 bounds.startRow <= range.endRow &&
                 bounds.endRow >= range.startRow &&
@@ -775,9 +777,8 @@ export function proposeOperations(
         const target = parseAddress(operation.address)
         // Pivot output is baked into the worksheet (same guard as the cell
         // editor); the AI apply path bypasses the editor so check here.
-        const sheetMeta = state.file.sheets.find((sheet) => sheet.id === operation.sheetId)
         if (
-          sheetMeta?.pivotRanges.some(
+          pivotAreas(state, operation.sheetId).some(
             (range) =>
               target.row >= range.startRow &&
               target.row <= range.endRow &&
@@ -920,12 +921,8 @@ export function proposeOperations(
   }
 }
 
-export {
-  lazyGateError,
-  lazyGateFailure,
-  tableOverlapping,
-  editPivotTarget,
-} from './plan-operations/gates'
+export { lazyGateError, lazyGateFailure, editPivotTarget } from './plan-operations/gates'
+export { tableOverlapping } from './sheet-gates'
 export {
   streamedRefSheetList,
   collectStreamedFormulaPrecedents,

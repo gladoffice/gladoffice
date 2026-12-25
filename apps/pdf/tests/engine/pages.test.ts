@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { readBookmarks, writeBookmarks } from '@/engine/pdfium/bookmarks';
-import { readLinks } from '@/engine/pdfium/links';
+import { addLink, readLinks } from '@/engine/pdfium/links';
 import { notCopied } from '@/engine/pdfium/not-copied';
 import {
   chunkRanges,
@@ -82,6 +82,70 @@ describe('page operations', () => {
     const ex = await PdfDocument.open(extracted);
     expect(widths(ex)).toEqual([842, 200]);
     ex.dispose();
+    doc.dispose();
+  });
+
+  it('bookmarks and links to a replaced page open the page in its place', async () => {
+    const doc = await PdfDocument.open(await distinctPages(5));
+    const leaf = (title: string, pageIndex: number) => ({ title, pageIndex, y: 400, children: [] });
+    writeBookmarks(doc, [{ ...leaf('One', 0), children: [leaf('Two', 1)] }, leaf('Four', 3)]);
+    const rect = { left: 10, bottom: 10, right: 50, top: 50 };
+    for (const pageIndex of [0, 1, 2, 3, 4]) addLink(doc, 0, rect, { pageIndex, y: 300 });
+    addLink(doc, 4, rect, { pageIndex: 3 });
+    // two pages for the second, the third and the fourth
+    await replacePages(doc, [3, 1, 2], await distinctPages(7), [5, 6]);
+    const saved = await PdfDocument.open(doc.save());
+    doc.dispose();
+    expect(widths(saved)).toEqual([100, 600, 700, 500]);
+    expect(readBookmarks(saved)).toEqual([
+      { ...leaf('One', 0), children: [leaf('Two', 1)] },
+      leaf('Four', 2),
+    ]);
+    const targets = (page: number) => readLinks(saved, page).map((link) => link.pageIndex);
+    expect([targets(0), targets(3)]).toEqual([[0, 1, 2, 2, 3], [2]]);
+    saved.dispose();
+  });
+
+  it('links as Word writes them, with /Dest, open the page in the place of a replaced one', async () => {
+    const dests = ['[4 0 R /XYZ 0 88 0]', '(taken)', '/old', '[5 0 R /Fit]', '[4 0 R /XYZ 0 77 0]'];
+    const bytes = buildClassicPdf(
+      [
+        {
+          num: 1,
+          body: '<< /Type /Catalog /Pages 2 0 R /Names << /Dests << /Names [(taken) [4 0 R /XYZ 0 150 0]] >> >> /Dests << /old [4 0 R /FitH 120] >> >>',
+        },
+        {
+          num: 2,
+          body: '<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R] /Count 3 /MediaBox [0 0 300 200] >>',
+        },
+        {
+          num: 3,
+          body: `<< /Type /Page /Parent 2 0 R /Annots [${dests.map((_, i) => `${10 + i} 0 R`).join(' ')}] >>`,
+        },
+        { num: 4, body: '<< /Type /Page /Parent 2 0 R >>' },
+        { num: 5, body: '<< /Type /Page /Parent 2 0 R >>' },
+        ...dests.map((dest, i) => ({
+          num: 10 + i,
+          body: `<< /Type /Annot /Subtype /Link /Rect [10 ${20 * i} 90 ${20 * i + 15}] /Dest ${dest} >>`,
+        })),
+      ],
+      1,
+    );
+    let doc = await PdfDocument.open(bytes);
+    const targets = () => readLinks(doc, 0).map((link) => link.pageIndex);
+    for (const width of [100, 200]) {
+      await replacePages(doc, [1], await distinctPages(2), [width / 100 - 1]);
+      expect(targets()).toEqual([1, 1, 1, 2, 1]);
+      const saved = doc.save();
+      doc.dispose();
+      doc = await PdfDocument.open(saved);
+      expect(widths(doc)).toEqual([300, width, 300]);
+      expect(targets()).toEqual([1, 1, 1, 2, 1]);
+    }
+    // the names of a file added later may be the same ones
+    await importFilePages(doc, doc.save(), 3);
+    expect(readLinks(doc, 3).map((link) => link.pageIndex)).toEqual([4, 4, 4, 5, 4]);
+    expect(targets()).toEqual([1, 1, 1, 2, 1]);
     doc.dispose();
   });
 

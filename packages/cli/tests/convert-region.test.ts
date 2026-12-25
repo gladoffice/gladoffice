@@ -163,6 +163,22 @@ it('convert --region reads a CSV as that region writes it', async () => {
   expect(await back()).toBe('09.03.2016,"1.234,50","1,5",192.168.1.1,123456789012345678,007')
 })
 
+it('--region US reads a CSV as the United States write it, no region reads it as before', async () => {
+  const dir = tempDir()
+  const source = join(dir, 'us.csv')
+  writeFileSync(source, 'Date,Price,Code\r\n12/31/2026,"1,234.56",007\r\n')
+  const back = async (...flags: string[]) => {
+    const book = join(dir, 'us.xlsx')
+    const made = await run(['convert', source, '--to', 'xlsx', '--out', book, '--force', ...flags])
+    expect(made.code, made.stderr).toBe(0)
+    const read = await run(['sheet', 'read', book, '--json'])
+    return read.json().detail.rows[1]
+  }
+  expect(await back('--region', 'US')).toEqual([46387, 1234.56, '007'])
+  // the next run without the flag keeps the texts (one MCP server runs many)
+  expect(await back()).toEqual(['12/31/2026', '1,234.56', '007'])
+})
+
 // spreadsheet.md, CSV delimiter (owner decision, 2026-12-08)
 it('convert --delimiter pins the CSV delimiter', async () => {
   const dir = tempDir()

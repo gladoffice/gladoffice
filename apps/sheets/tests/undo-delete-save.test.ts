@@ -11,6 +11,11 @@ import { UniverDataValidationPlugin } from '@univerjs/data-validation'
 import { UniverSheetsDataValidationPlugin } from '@univerjs/sheets-data-validation'
 import '@univerjs/sheets-data-validation/facade'
 import { UniverSheetsNotePlugin } from '@univerjs/preset-sheets-note'
+import {
+  assembleWithJsZip,
+  createBufferEntrySource,
+  planCellEditsToXlsx,
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { workbookMetadata } from '../src/web/bridge'
 import {
@@ -77,8 +82,8 @@ const journal = () => {
 }
 
 /** what the save of `name` writes for the grid's journal, its Data sheet as the first one */
-async function saved(name: string) {
-  const bytes = new Uint8Array(fs.readFileSync(path.join(FIXTURES, name)))
+async function saved(name: string, file?: Uint8Array) {
+  const bytes = file ?? new Uint8Array(fs.readFileSync(path.join(FIXTURES, name)))
   const meta = await workbookMetadata(
     await client.open<Record<string, unknown>>(bytes, name, 'en'),
     { id: 'b', name, bytes },
@@ -321,4 +326,131 @@ it('rows inserted by hand where rows were deleted stay blank rows', async () => 
   expect(kinds()).toEqual(['remove-rows'])
   await undo()
   expect(kinds()).toEqual([])
+})
+
+/** a workbook whose first sheet shows a picture in A30; its value never reaches the grid */
+async function withCellPicture(): Promise<Uint8Array> {
+  const file = fs.readFileSync(path.join(FIXTURES, '23-comments-hyperlinks.xlsx'))
+  const source = await createBufferEntrySource(file)
+  const sheetName = /<sheet [^>]*name="([^"]+)/.exec(await source.readText('xl/workbook.xml'))![1]!
+  const base64 = Buffer.from('TKcellpictureKT').toString('base64')
+  const pictures = [{ sheetName, row: 29, column: 0, mediaType: 'image/png', base64 }]
+  // the pictures are the 28th argument
+  const rest = [[], ...Array.from({ length: 25 }), pictures]
+  const plan = await planCellEditsToXlsx(
+    ...([source, ...rest] as unknown as Parameters<typeof planCellEditsToXlsx>),
+  )
+  return new Uint8Array((await assembleWithJsZip(file, plan)).buffer)
+}
+
+const at = (row: number, column: number) => ({
+  startRow: row,
+  endRow: row,
+  startColumn: column,
+  endColumn: column,
+  rangeType: 0,
+})
+const moveCells = (command: string, ranges: object) =>
+  f.runtime.univerAPI.executeCommand(`sheet.command.${command}`, ranges)
+
+it.each<[string, (() => unknown)[], boolean]>([
+  ['cleared', [() => f.sheet().getRange('A30').clearContent()], false],
+  ['cleared, Undo', [() => f.sheet().getRange('A30').clearContent(), undo], true],
+  ['cleared with its format, Undo', [() => f.sheet().getRange('A30').clear(), undo], true],
+  ['typed over', [() => f.sheet().getRange('A30').setValue('x')], false],
+  ['typed over, Undo', [() => f.sheet().getRange('A30').setValue('x'), undo], true],
+  [
+    'typed over twice, two Undos',
+    [
+      () => f.sheet().getRange('A30').setValue('x'),
+      () => f.sheet().getRange('A30').setValue('y'),
+      undo,
+      undo,
+    ],
+    true,
+  ],
+  [
+    'cleared, typed, one Undo',
+    [
+      () => f.sheet().getRange('A30').clearContent(),
+      () => f.sheet().getRange('A30').setValue('x'),
+      undo,
+    ],
+    false,
+  ],
+  [
+    'cleared, Undo, Redo',
+    [() => f.sheet().getRange('A30').clearContent(), undo, () => f.runtime.univerAPI.redo()],
+    false,
+  ],
+  [
+    'made bold, cleared, two Undos',
+    [
+      () => f.sheet().getRange('A30').setFontWeight('bold'),
+      () => f.sheet().getRange('A30').clearContent(),
+      undo,
+      undo,
+    ],
+    true,
+  ],
+  [
+    'cleared, a row put in above, two Undos',
+    [() => f.sheet().getRange('A30').clearContent(), () => insert(1, 1), undo, undo],
+    true,
+  ],
+  [
+    'cut and pasted, Undo',
+    [() => moveCells('move-range', { fromRange: at(29, 0), toRange: at(29, 6) }), undo],
+    true,
+  ],
+  [
+    'moved down by a cell put in above, Undo',
+    [() => moveCells('insert-range-move-down', { range: at(27, 0) }), undo],
+    true,
+  ],
+  [
+    'sorted, Undo',
+    [
+      () =>
+        moveCells('reorder-range', {
+          unitId: f.runtime.univerAPI.getActiveWorkbook()!.getId(),
+          subUnitId: f.sheet().getSheetId(),
+          range: { ...at(27, 0), endRow: 29 },
+          order: { 27: 29, 28: 27, 29: 28 },
+        }),
+      undo,
+    ],
+    true,
+  ],
+  ['its row deleted, Undo', [() => remove('row', 29, 29), undo], true],
+  [
+    'cleared, Undo, Redo, Undo',
+    [() => f.sheet().getRange('A30').clearContent(), undo, () => f.runtime.univerAPI.redo(), undo],
+    true,
+  ],
+  [
+    'a batch that writes it twice, Undo',
+    [
+      () =>
+        f.runOps([
+          { op: 'set_cell', sheetId: 'data', address: 'A30', value: 'x' },
+          { op: 'set_cell', sheetId: 'data', address: 'A30', value: 'y' },
+        ] as never),
+      undo,
+    ],
+    true,
+  ],
+])('a picture in a cell: %s', async (_name, steps, kept) => {
+  f.sheet().getRange('J30').setValue('kept')
+  await settle()
+  for (const step of steps) {
+    await step()
+    await settle()
+  }
+  const file = parts(await saved('picture.xlsx', await withCellPicture()))
+  const text = Object.values(file)
+    .map((bytes) => Buffer.from(bytes).toString('latin1'))
+    .join()
+  expect(text.includes('TKcellpictureKT')).toBe(kept)
+  expect(/<c r="A30"[^>]* vm="1"/.test(text)).toBe(kept)
 })

@@ -217,6 +217,8 @@ export default {
   'dialogs.error.fontDownload':
     'تعذّر تحميل خط يحتاج إليه هذا النص. لم يُطبَّق التعديل. اتصل بالإنترنت وحاول مرة أخرى.',
   'dialogs.error.fontCoverage': 'لا يغطي الخط كل هذه الأحرف. لم يتم تطبيق التعديل.',
+  'dialogs.error.fontLettersLeftOut':
+    'تعذّر تحميل أي خط لهذه الأحرف، لذلك تم استبعادها: {characters}',
   'dialogs.error.title': 'حدث خطأ ما',
   'dialogs.error.invalidFile': '“{name}” ليس ملف PDF صالحًا.',
   'dialogs.error.unsupportedSecurity': '“{name}” يستخدم معالج حماية غير مدعوم.',

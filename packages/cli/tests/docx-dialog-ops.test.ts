@@ -202,11 +202,11 @@ describe('docs apply dialog fields', () => {
     async () => {
       const dir = tempDir()
       const docx = await docxFrom(dir, '# Chapter Results\n\nFigure shows it.\n\nSee  and .\n')
-      // Word's own cross-reference bookmark on the heading
+      // Word's own cross-reference bookmark, round the heading's text
       const files = unzipSync(new Uint8Array(readFileSync(docx)))
       const xml = strFromU8(files['word/document.xml']!).replace(
-        /(<w:p\b(?:(?!<\/w:p>)[\s\S])*?)(<w:r\b(?:(?!<\/w:p>)[\s\S])*?Chapter Results)/,
-        '$1<w:bookmarkStart w:id="90" w:name="_Ref123"/><w:bookmarkEnd w:id="90"/>$2',
+        /(<w:p\b(?:(?!<\/w:p>)[\s\S])*?)(<w:r\b(?:(?!<\/w:p>)[\s\S])*?Chapter Results<\/w:t><\/w:r>)/,
+        '$1<w:bookmarkStart w:id="90" w:name="_Ref123"/>$2<w:bookmarkEnd w:id="90"/>',
       )
       expect(xml).toContain('_Ref123')
       files['word/document.xml'] = strToU8(xml)

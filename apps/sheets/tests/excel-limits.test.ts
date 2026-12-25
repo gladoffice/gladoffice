@@ -3,10 +3,18 @@
 // docs/spec/editors/spreadsheet.md, Limits: Excel's own limits are held where an edit is
 // recorded, so whatever is done in the grid gives a request the save takes.
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { csvToXlsxBuffer } from '@gladoffice/xlsx-gateway/glad/csv-import'
+import {
+  applyCellEditsToXlsx,
+  readBasicWorkbook,
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import { activeSheetCsvRequest } from '../src/renderer/csv-export'
+import { csvForm } from '../src/renderer/csv-source'
 import { handleApplyHeaderFooter } from '../src/renderer/header-footer-apply'
 import { normalizeLinkTarget } from '../src/renderer/univer-sync'
 import { handleSave } from '../src/renderer/save-actions'
 import { workbookSaveRequestSchema, type WorkbookSaveRequest } from '../src/shared/desktop-api'
+import { characterWidthToPixels, paddedBaseColumnWidth } from '../src/renderer/univer-sync/load'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
 
 let dispose = () => {}
@@ -85,6 +93,19 @@ describe('sheet names', () => {
     await f.save()
   })
 
+  it("a new sheet has Excel's cell size, with which it opens again", async () => {
+    const f = open()
+    await f.command('sheet.command.insert-sheet')
+    const { defaultColumnWidth, defaultRowHeight } = f.workbook
+      .getSheets()
+      .at(-1)!
+      .getSheet()
+      .getConfig()
+    // what a sheet of a file without sizes of its own opens with, measured with this machine's font
+    expect(defaultColumnWidth).toBe(characterWidthToPixels(paddedBaseColumnWidth(null)))
+    expect(defaultRowHeight).toBe(20)
+  })
+
   it('a deleted sheet of the file comes back under its own name', async () => {
     const f = open()
     await f.command('sheet.command.remove-sheet', { subUnitId: 'total' })
@@ -125,13 +146,17 @@ describe('row heights and column widths', () => {
     expect(sizes[2]).toBeLessThanOrEqual(255)
   })
 
-  it('heights an Undo puts back one row at a time are one operation a run of equal rows', async () => {
+  it('widths given one column at a time, as by AutoFit, are one operation a run of equal columns', async () => {
     const f = open()
-    f.sheet().setRowHeightsForced(0, 30, 40)
-    f.runtime.univerAPI.undo()
-    await settle()
-    expect(f.state.editJournal.structuralOps.get('data')!.length).toBeLessThan(5)
-    await f.save()
+    await f.command('sheet.mutation.set-worksheet-col-width', {
+      unitId: f.workbook.getId(),
+      ranges: [{ startRow: 0, endRow: 9, startColumn: 0, endColumn: 9 }],
+      colWidth: Object.fromEntries(Array.from({ length: 10 }, (_, at) => [at, at < 5 ? 90 : 120])),
+    })
+    expect((await f.save())!.structuralOps).toMatchObject([
+      { kind: 'set-col-size', start: 0, end: 4 },
+      { kind: 'set-col-size', start: 5, end: 9 },
+    ])
   })
 })
 
@@ -163,6 +188,27 @@ describe('cell contents', () => {
     const whole = 'c'.repeat(40_000)
     // as loaded: no command, so nothing is held or recorded
     f.grid().getCellMatrix().setValue(1, 1, { v: whole, t: 1 })
+    const text = `a,b\n1,${whole}\n`
+    /** B2 as a real save writes it: of the CSV, and of a workbook that holds the same */
+    const saved = async () => {
+      const moves = () => f.state.editJournal.cellMoves.get('data')
+      const form = csvForm(text, { name: 'a.csv', textDelimiter: ',' }, 'csv', moves)
+      const csv = await activeSheetCsvRequest(f.refs, 'csv', form)
+      const edits = (await f.save())?.edits ?? []
+      const { buffer } = await applyCellEditsToXlsx(
+        await csvToXlsxBuffer(text, 'Data'),
+        edits.map(({ value, formula, sheetId: _, ...edit }) => ({
+          ...edit,
+          sheetName: 'Data',
+          cell: { value, formula },
+        })),
+      )
+      const [sheet] = (await readBasicWorkbook(buffer)).snapshot.sheets
+      return {
+        csv: (csv as { content: string }).content.match(/[cx]{100,}/g),
+        workbook: sheet!.cells.B2?.value,
+      }
+    }
     const b2 = f.sheet().getRange('B2')
     const long = 'x'.repeat(50_000)
     b2.setValue(long)
@@ -172,10 +218,13 @@ describe('cell contents', () => {
       f.runtime.univerAPI.undo()
       await settle()
       expect(b2.getValue() === whole).toBe(true)
-      expect(await values(f)).toEqual([40_000])
+      const undone = await saved()
+      expect(undone.csv!.map((one) => one === whole)).toEqual([true])
+      expect(undone.workbook === whole).toBe(true)
       f.runtime.univerAPI.redo()
       await settle()
       expect(String(b2.getValue())).toHaveLength(32_767)
+      expect((await saved()).workbook).toBe('x'.repeat(32_767))
     }
   })
 

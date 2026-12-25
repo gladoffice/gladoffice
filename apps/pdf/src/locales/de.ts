@@ -224,6 +224,8 @@ export default {
     'Eine für diesen Text benötigte Schriftart konnte nicht geladen werden. Die Änderung wurde nicht angewendet. Stellen Sie eine Internetverbindung her und versuchen Sie es erneut.',
   'dialogs.error.fontCoverage':
     'Die Schriftart enthält nicht alle diese Zeichen. Die Änderung wurde nicht angewendet.',
+  'dialogs.error.fontLettersLeftOut':
+    'Für diese Zeichen konnte keine Schriftart geladen werden, daher wurden sie ausgelassen: {characters}',
   'dialogs.error.title': 'Ein Fehler ist aufgetreten',
   'dialogs.error.invalidFile': '„{name}“ ist keine gültige PDF-Datei.',
   'dialogs.error.unsupportedSecurity':

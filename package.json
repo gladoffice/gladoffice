@@ -23,10 +23,15 @@
     "rollup@4.62.2": "patches/rollup@4.62.2.patch",
     "playwright@1.62.1": "patches/playwright@1.62.1.patch",
     "@univerjs/sheets-note-ui@0.25.1": "patches/@univerjs%2Fsheets-note-ui@0.25.1.patch",
+    "@univerjs/sheets@0.25.1": "patches/@univerjs%2Fsheets@0.25.1.patch",
     "@univerjs/sheets-ui@0.25.1": "patches/@univerjs%2Fsheets-ui@0.25.1.patch",
+    "@univerjs/sheets-data-validation-ui@0.25.1": "patches/@univerjs%2Fsheets-data-validation-ui@0.25.1.patch",
     "@univerjs/sheets-formula-ui@0.25.1": "patches/@univerjs%2Fsheets-formula-ui@0.25.1.patch",
     "@univerjs/sheets-find-replace@0.25.1": "patches/@univerjs%2Fsheets-find-replace@0.25.1.patch",
-    "@univerjs/ui@0.25.1": "patches/@univerjs%2Fui@0.25.1.patch"
+    "@univerjs/sheets-filter-ui@0.25.1": "patches/@univerjs%2Fsheets-filter-ui@0.25.1.patch",
+    "@univerjs/ui@0.25.1": "patches/@univerjs%2Fui@0.25.1.patch",
+    "@univerjs/engine-render@0.25.1": "patches/@univerjs%2Fengine-render@0.25.1.patch",
+    "@univerjs/docs-ui@0.25.1": "patches/@univerjs%2Fdocs-ui@0.25.1.patch"
   },
   "scripts": {
     "postinstall": "node tools/zh-tw.mjs && node tools/packs/packs.mjs hint",

@@ -1,65 +1,105 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+// What the engine reads of a cell, and what a cell gets of its result (docs/spec/editors/spreadsheet.md,
+// Own row, Numbers in Text cells and Empty texts).
+import {
+  BaseReferenceObject,
+  ErrorType,
+  ErrorValueObject,
+  IFormulaRuntimeService,
+  NullValueObject,
+  NumberValueObject,
+  StringValueObject,
+  type ArrayValueObject,
+  type BaseValueObject,
+} from '@univerjs/engine-formula'
+import { CellValueType, type IRange } from '@univerjs/core'
+import { isOrdinaryFormula } from './file-cells'
+import { isHeld } from './held-cells'
+import type { LazyWorkbookState, UniverRuntime } from './univer-state'
+
 /**
- * Empty-value formula results display as 0, like Excel.
- *
- * A bare `=H19` on a missing cell already shows 0: the root reference goes
- * through BaseReferenceObject.getFirstCell(), which maps a missing cell to
- * NumberValueObject(0). But an empty reference passed THROUGH a function
- * (IFERROR, IF, CHOOSE, SWITCH, …) arrives as a NullValueObject, is returned
- * as-is, and the runtime stores `v: null` — a blank cell where Excel shows 0.
- * A bare reference to a cell whose model value is null (a cleared cell, or a
- * `{ v: null }` install) has the same gap: getFirstCell finds the cell object,
- * skips the missing-cell 0, and yields NullValueObject.
- *
- * Coercing at the root keeps intermediate semantics intact: `=IFERROR(H19,
- * "NA")&""` still concatenates the emptiness to "" before the root ever sees
- * it, matching Excel.
+ * An empty result is 0, as in Excel. The engine does so itself only for a bare `=H19` on a missing
+ * cell: an empty one that came through a function (IFERROR, IF, CHOOSE…), or a cleared one, would
+ * leave a blank. Only the result counts: `=IFERROR(H19,"NA")&""` still joins the emptiness.
  */
-import { IFormulaRuntimeService, NumberValueObject } from '@univerjs/engine-formula'
-
-import type { UniverRuntime } from './univer-state'
-
-interface VariantLike {
-  isValueObject?(): boolean
-  isReferenceObject?(): boolean
-  isArray?(): boolean
-  isNull?(): boolean
-  getRangePosition?(): {
-    startRow: number
-    endRow: number
-    startColumn: number
-    endColumn: number
-  }
-  getFirstCell?(): { isNull?(): boolean }
-}
-
 export function coerceNullResult<T>(variant: T): T | NumberValueObject {
-  const value = variant as VariantLike | null | undefined
-  if (value?.isValueObject?.() && !value.isArray?.() && value.isNull?.()) {
-    return NumberValueObject.create(0)
-  }
-  // Single-cell reference root resolving to an empty (style-only) cell:
-  // multi-cell references keep spilling as arrays.
-  if (value?.isReferenceObject?.()) {
-    const range = value.getRangePosition?.()
-    if (
-      range &&
-      range.startRow === range.endRow &&
-      range.startColumn === range.endColumn &&
-      value.getFirstCell?.()?.isNull?.()
-    ) {
-      return NumberValueObject.create(0)
-    }
-  }
-  return variant
+  const value = variant as Partial<BaseReferenceObject> | null | undefined
+  const range = value?.isReferenceObject?.() ? value.getRangePosition!() : undefined
+  const isOne = range?.startRow === range?.endRow && range?.startColumn === range?.endColumn
+  // a reference to several cells spills
+  const cell = (range ? isOne && value!.getFirstCell!() : value) as Partial<BaseValueObject> | null
+  return cell?.isNull?.() && !cell.isArray?.() ? NumberValueObject.create(0) : variant
 }
 
-export function installFormulaNullResultFix(runtime: UniverRuntime): { dispose(): void } {
-  const runtimeService = runtime.univer.__getInjector().get(IFormulaRuntimeService)
-  const original = runtimeService.setRuntimeData.bind(runtimeService)
-  runtimeService.setRuntimeData = (variant) => original(coerceNullResult(variant))
-  return {
-    dispose() {
-      runtimeService.setRuntimeData = original
-    },
+/** The ranges the running formula has read. */
+let read: IRange[] = []
+const asArray = BaseReferenceObject.prototype.toArrayValueObject
+BaseReferenceObject.prototype.toArrayValueObject = function (useCache) {
+  read.push(this.getRangePosition())
+  return asArray.call(this, useCache)
+}
+
+const valueOf = BaseReferenceObject.prototype.getCellValueObject
+BaseReferenceObject.prototype.getCellValueObject = function (cell) {
+  const value = valueOf.call(this, cell)
+  // Univer reads a number in a cell with the format Text as a text; in Excel the type decides
+  return cell.t === CellValueType.NUMBER && value.isString()
+    ? NumberValueObject.create(Number(cell.v))
+    : value
+}
+
+const dataOf = BaseReferenceObject.prototype.getCellData
+BaseReferenceObject.prototype.getCellData = function (row, column) {
+  const cell = dataOf.call(this, row, column)
+  if (cell?.v !== '' || cell.f) return cell
+  // Univer takes "" for no content: right for a cell the user emptied, not for a formula's result
+  const inSheet = this.getCurrentActiveSheetData()?.cellData.getValue(row, column)
+  return cell === inSheet && !isHeld(cell) ? cell : { ...cell, f: '=""' }
+}
+
+const compareText = StringValueObject.prototype.compare
+StringValueObject.prototype.compare = function (other, ...how) {
+  // beside a text an empty cell is "", where Univer has 0
+  return compareText.call(this, other.isNull() ? StringValueObject.create('') : other, ...how)
+}
+
+/** Of the results of a column or a row the one that comes from the formula's own row or column. */
+function ownResult(results: BaseReferenceObject | ArrayValueObject, row: number, column: number) {
+  const { startRow, endRow, startColumn, endColumn } = results.getRangePosition()
+  const [rows, columns] = [endRow - startRow, endColumn - startColumn]
+  if (!rows && !columns) return results
+  const from = results.isReferenceObject() ? [results.getRangePosition()] : read
+  const lines = from.map((of) => (rows ? [of.startRow, of.endRow] : [of.startColumn, of.endColumn]))
+  // Excel takes one of a block, or of ranges in different rows, by rules we do not have
+  if ((rows && columns) || new Set(lines.map(String)).size !== 1) throw new Error('no own row')
+  const at = (rows ? row : column) - lines[0]![0]!
+  if (at < 0 || at > (rows || columns)) return ErrorValueObject.create(ErrorType.VALUE)
+  const cells = results.isReferenceObject()
+    ? (results as BaseReferenceObject).toArrayValueObject()
+    : (results as ArrayValueObject)
+  return (rows ? cells.get(at, 0) : cells.get(0, at)) ?? NullValueObject.create()
+}
+
+/** An empty result is 0, and a formula the file has for one cell takes of a column the cell in its
+ *  own row: `Price*2`. */
+export function installFormulaResults(
+  runtime: UniverRuntime,
+  stateRef: { readonly current: LazyWorkbookState | null },
+): void {
+  const service = runtime.univer.__getInjector().get(IFormulaRuntimeService)
+  const { setCurrent, setRuntimeData } = service
+  service.setCurrent = function (...at) {
+    read = []
+    setCurrent.apply(this, at)
+  }
+  service.setRuntimeData = function (result) {
+    const at = [this.currentSubUnitId, this.currentRow, this.currentColumn] as const
+    const isMany = result.isReferenceObject() || (result.isValueObject() && result.isArray())
+    const own =
+      isMany && stateRef.current && isOrdinaryFormula(stateRef.current, ...at)
+        ? ownResult(result as BaseReferenceObject | ArrayValueObject, at[1], at[2])
+        : result
+    setRuntimeData.call(this, coerceNullResult(own))
   }
 }

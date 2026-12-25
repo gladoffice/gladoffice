@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { editor } from './editorStore.svelte'
 import { createDocument, createLine, createPage, createShape, createText } from '../utils/factory'
 import type { CanvasElement, LineElement, SlideLayout } from '../types'
+import { layoutsOf } from '../layouts/layouts'
 import { sectionRanges } from '../sections/sections'
 
 describe('cut, copy and paste slides', () => {
@@ -244,6 +245,19 @@ describe('background graphics of a new or relaid slide', () => {
     ])
     // below the layout's placeholders
     expect(editor.page.elements.map((e) => !!e.master)).toEqual([true, true, false])
+  })
+
+  it('a new slide on a dark ground has light text where its layout names no colour', () => {
+    const colours = (background: string) => {
+      const doc = createDocument({ width: 1920, height: 1080 })
+      doc.kind = 'deck'
+      doc.pages[0]!.background = background
+      editor.loadDoc(doc)
+      editor.addPage(0, layoutsOf(editor.doc)[0])
+      return editor.page.elements.map((e) => e.type === 'text' && e.color)
+    }
+    expect(colours('#101828')).toEqual(['#ffffff', '#ffffff'])
+    expect(colours('#fdf6e3')).toEqual(['#1f232d', '#1f232d'])
   })
 
   it('New Slide copies the graphics a slide on that layout already has', () => {

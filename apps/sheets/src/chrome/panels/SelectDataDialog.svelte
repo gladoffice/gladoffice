@@ -117,10 +117,19 @@
       <div class="select-data-rows">
         {#each rows as row, index (index)}
           <div class="select-data-row">
-            <input bind:value={row.name} placeholder={t('appSeriesN', { n: index + 1 })} />
-            <input bind:value={row.valuesRange} placeholder={placeholder(row, 'valuesRef')} />
+            <input
+              bind:value={row.name}
+              aria-label={t('appSeriesName')}
+              placeholder={t('appSeriesN', { n: index + 1 })}
+            />
+            <input
+              bind:value={row.valuesRange}
+              aria-label={t('appValuesRange')}
+              placeholder={placeholder(row, 'valuesRef')}
+            />
             <input
               bind:value={row.categoriesRange}
+              aria-label={t('appCategoriesRange')}
               placeholder={placeholder(row, 'categoriesRef')}
             />
             <span>
@@ -157,7 +166,7 @@
         >
       </div>
     {/if}
-    {#if error}<div class="chart-editor-error">{error}</div>{/if}
+    {#if error}<div class="chart-editor-error" role="alert">{error}</div>{/if}
   </div>
   <footer class="gladoffice-dialog-actions">
     <button data-command="panel.closeChartPanel" onclick={close}>{t('appCancel')}</button>

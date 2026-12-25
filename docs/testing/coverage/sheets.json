@@ -1205,7 +1205,8 @@
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
-        "apps/sheets/tests/ribbon-loaded-structure.test.ts › sheet-protect protects the ACTIVE sheet for the save and a second click takes it back"
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › sheet-protect protects the ACTIVE sheet for the save and a second click takes it back",
+        "apps/sheets/tests/protect-sheet-save.test.ts › a save writes the permissions of protectSheet beside those the dialog starts with"
       ],
       "status": "covered"
     },
@@ -1691,16 +1692,6 @@
       "status": "covered"
     },
     {
-      "id": "key.cell-editor-undo",
-      "surface": "shortcut",
-      "defined": "apps/sheets/src/renderer/excel-shortcuts.ts",
-      "tests": [
-        "e2e/web/sheets-focus.spec.ts › Sheets Ctrl+Z undoes typing in the cell editor, then the committed edit; Ctrl+Y redoes",
-        "apps/sheets/tests/excel-shortcuts.test.ts › undo stops at the text the cell was loaded with"
-      ],
-      "status": "covered"
-    },
-    {
       "id": "key.delete-cells",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/excel-shortcuts.ts",
@@ -1840,7 +1831,18 @@
       "defined": "apps/sheets/src/renderer/excel-shortcuts.ts",
       "tests": [
         "e2e/web/sheets-focus.spec.ts › Sheets Ctrl+Z undoes typing in the cell editor, then the committed edit; Ctrl+Y redoes",
-        "apps/sheets/tests/excel-shortcuts.test.ts › Shift redo works on the grid and in the cell editor, not outside the workbook"
+        "apps/sheets/tests/excel-shortcuts.test.ts › Shift redo works on the grid and while a cell is edited, not outside the workbook"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.univer.UndoCommand",
+      "surface": "shortcut",
+      "defined": "apps/sheets/src/renderer/excel-shortcuts.ts",
+      "tests": [
+        "e2e/web/sheets-focus.spec.ts › Sheets Ctrl+Z undoes typing in the cell editor, then the committed edit; Ctrl+Y redoes",
+        "e2e/web/sheets-focus.spec.ts › Sheets Undo pressed while the keyboard composes takes back that word, never the loading of the cell",
+        "apps/sheets/tests/excel-shortcuts.test.ts › Undo by any way ends the word being composed, and never takes back the loading of the cell"
       ],
       "status": "covered"
     },
@@ -2330,7 +2332,8 @@
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
       "tests": [
         "packages/cli/tests/xlsx-gateway-ops.test.ts › manages defined names, protection and sheet tabs",
-        "packages/cli/tests/xlsx-sheet-ops-saved.test.ts › protectSheet changes only the named Archive sheet and false removes saved protection"
+        "packages/cli/tests/xlsx-sheet-ops-saved.test.ts › protectSheet changes only the named Archive sheet and false removes saved protection",
+        "packages/cli/tests/xlsx-sheet-ops-saved.test.ts › protectSheet writes what stays permitted, and a later op without allow keeps it"
       ],
       "status": "covered"
     },
@@ -5168,7 +5171,7 @@
       "tests": [
         "apps/sheets/tests/chrome-a11y.test.ts › the checklist still toggles the aggregates",
         "apps/sheets/tests/status-bar-stats.test.ts › toggles a function on and off, keeping canonical order",
-        "apps/sheets/tests/status-bar-stats.test.ts › filters upstream values to the ticked functions and keeps the pattern"
+        "apps/sheets/tests/status-bar-stats.test.ts › three numbers show the ticked statistics, whichever they are"
       ],
       "status": "covered"
     },

@@ -5,6 +5,8 @@ import { equalFileContent, IndexedDbStorage, PART } from './storage'
 import { sameBytes } from './same-bytes'
 import { checkExtension, ownExtensions, requiredExtensions } from './save-extension'
 import { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
+import type { PackageDirectory } from './package-folder'
+import { answered, answeredBytes } from './slow-drive'
 import type { RangeReader } from './write-guard'
 import {
   isPlatformCancellation,
@@ -159,21 +161,7 @@ async function openTarget(
 export async function sameFileContent(disk: OfficeFile, known: OfficeFile): Promise<boolean> {
   if (sameBytes(disk.bytes, known.bytes)) return true
   if (disk.form !== 'folder' || known.form !== 'folder') return false
-  return (await import('./folder-changes')).sameEntries(disk.bytes, known.bytes)
-}
-
-/** a network drive or a cloud folder may never answer */
-const DISK_WAIT_MS = 3000
-/** what the desktop app is asked for at once: little enough for a slow drive in that time */
-const RANGE_BYTES = 1 << 20
-
-/** What `read` gives, or nothing when that takes too long. */
-async function within<T>(ms: number, read: Promise<T>): Promise<T | undefined> {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const late = new Promise<undefined>((resolve) => {
-    timer = setTimeout(() => resolve(undefined), ms)
-  })
-  return Promise.race([read, late]).finally(() => clearTimeout(timer))
+  return (await import('./folder-changes')).sameFolder(disk.bytes, known.bytes)
 }
 
 function browserId(): string {
@@ -231,6 +219,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
    * them is the file before. An id is the file its tab has (docs/spec/shell.md, Saving).
    */
   const savedElsewhere = new Set<string>()
+  /** the copies given for a file that could not be read (docs/spec/shell.md, Saving) */
+  const unreadCopies = new WeakSet<OfficeFile>()
   const recents = recentFiles(storage)
 
   async function visible<T>(operation: string, fn: () => Promise<T>): Promise<T> {
@@ -362,57 +352,31 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     return importHandles(selected)
   }
 
-  /** Read picked or launched handles, reusing the local ID of a file seen before. */
   /** A file's handle read as it is; a package folder's packed into its ZIP form. */
   async function readHandle(
     handle: BrowserFileHandle | DirectoryHandleLike,
     id: string,
+    dir?: PackageDirectory,
   ): Promise<OfficeFile> {
     if (!isDirectoryHandle(handle)) return readInput(await handle.getFile(), id)
     // the folder code and its ZIP library load only for a folder
-    const read = await (await import('./package-folder')).readFolderHandle(handle)
+    const read = await (await import('./package-folder')).readFolderHandle(handle, dir)
     return { id, name: handle.name, ...read, lastModified: now(), form: 'folder' }
   }
 
-  /**
-   * The same for a file the user waits for, or nothing once its drive gives none of it for
-   * `DISK_WAIT_MS`: however long a large file takes, it is read while the drive answers.
-   */
+  /** The same for one the user waits for, however long while its drive answers, else refused. */
   async function readAnswering(
     handle: BrowserFileHandle | DirectoryHandleLike,
     id: string,
     signal?: AbortSignal,
-  ): Promise<OfficeFile | undefined> {
-    if (isDirectoryHandle(handle)) return within(DISK_WAIT_MS, readHandle(handle, id))
-    // the desktop app's `getFile` reads the whole file first
-    const parts = handle.ranges && (await within(DISK_WAIT_MS, handle.ranges()))
-    const file = handle.ranges
-      ? parts && new File([], handle.name, { lastModified: now() })
-      : await within(DISK_WAIT_MS, handle.getFile())
-    if (!file) return undefined
-    const bytes = new Uint8Array((parts ?? file).size)
-    let at = 0
-    const reader = parts ? undefined : file.stream().getReader()
-    const next = async () =>
-      parts
-        ? at < parts.size && (await parts.read(at, Math.min(at + RANGE_BYTES, parts.size)))
-        : (await reader!.read()).value
-    for (;;) {
-      const part = await within(
-        DISK_WAIT_MS,
-        next().then((value) => ({ value })),
-      )
-      if (!part || signal?.aborted) {
-        void reader?.cancel().catch(() => {})
-        return undefined
-      }
-      if (!part.value || !part.value.length) break
-      bytes.set(part.value, at)
-      at += part.value.length
+  ): Promise<OfficeFile> {
+    if (isDirectoryHandle(handle)) {
+      const { answeringDirectory } = await import('./folder-changes')
+      return readHandle(handle, id, answeringDirectory(handle, signal))
     }
-    // changed while it was read
-    const size = handle.ranges ? (await within(DISK_WAIT_MS, handle.ranges()))?.size : at
-    return at === bytes.length && size === at ? readInput(file, id, bytes) : undefined
+    const read = await answeredBytes(handle, signal)
+    const file = read.file ?? new File([], handle.name, { lastModified: now() })
+    return readInput(file, id, read.bytes)
   }
 
   /** the other ids whose stored handle is this same file or folder */
@@ -507,24 +471,25 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     expected?: readonly Uint8Array[],
   ): Promise<Map<string, Uint8Array> | undefined> {
     await ensureWritable(handle)
+    const guard = await import('./write-guard')
+    const fault = (error: unknown) => {
+      throw guard.diskFault(handle.name, error)
+    }
     // a package folder: only the entries that changed are written; its entries as it holds
     // them now come back
     if (isDirectoryHandle(handle)) {
       if (expected) await (await import('./folder-changes')).assertFolderUnchanged(handle, expected)
-      return (await import('./package-folder')).writeFolderHandle(handle, bytes)
+      return (await import('./package-folder')).writeFolderHandle(handle, bytes).catch(fault)
     }
     // no file is written over an audio project of a newer version, in any format
     // (gladaudio.md, Versions): only its project.json is read, by ranges
-    const guard = await import('./write-guard')
     await guard.assertWritableTarget({
       kind: 'file',
       name: handle.name,
       open: () => openTarget(handle, guard.blobReader, own),
       expected,
     })
-    const writer = await handle.createWritable().catch((error: unknown) => {
-      throw guard.folderMissing(handle.name, error)
-    })
+    const writer = await handle.createWritable().catch(fault)
     try {
       await writer.write(bytes as Uint8Array<ArrayBuffer>)
       await writer.close()
@@ -535,7 +500,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       } catch (abortError) {
         console.error('GladOffice could not abort an incomplete save', abortError)
       }
-      throw error
+      fault(error)
     }
   }
 
@@ -704,7 +669,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
 
   /**
    * The file on disk where another program changed it since its copy was stored, and it may be
-   * read without asking: the copy follows it.
+   * read without asking: the copy follows it. `unread`: reading was allowed, but failed.
    */
   async function changedFile(
     id: string,
@@ -712,7 +677,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     quick: boolean,
     ask: boolean,
     signal?: AbortSignal,
-  ): Promise<OfficeFile | undefined> {
+  ): Promise<OfficeFile | 'unread' | undefined> {
     const live = handles.get(id)
     const stored = savedElsewhere.has(id)
       ? live && { id, handle: live }
@@ -722,10 +687,10 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     if (leave !== 'granted') return undefined
     // moved, deleted or emptied since (a save picker empties its file): the copy is what there is
     const read = ask ? readAnswering(stored.handle, id, signal) : readHandle(stored.handle, id)
-    const file = await (quick && !ask ? within(DISK_WAIT_MS, read) : read).catch(() => undefined)
-    if (!file?.bytes.length || (await sameFileContent(file, copy))) return undefined
-    // a save has taken the id elsewhere meanwhile
-    if (handles.get(id) !== live) return undefined
+    const file = await (quick && !ask ? answered(read) : read).catch(() => undefined)
+    if (!file) return 'unread'
+    if (!file.bytes.length || (await sameFileContent(file, copy))) return undefined
+    if (signal?.aborted || handles.get(id) !== live) return undefined
     await keepOpened([{ file, handle: stored }])
     handles.set(id, stored.handle)
     return officeFile(file)
@@ -738,8 +703,9 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
    */
   async function storedFile(
     id: string,
-    { ask = false, disk = ask, quick = ask, signal }: Parameters<Platform['files']['get']>[1] = {},
+    options: Parameters<Platform['files']['get']>[1] = {},
   ): Promise<OfficeFile | undefined> {
+    const { ask = false, disk = ask, quick = ask, signal } = options
     const live = handles.get(id)
     const entry = await storage.get<StoredFile>('files', id)
     if (ask && savedElsewhere.has(id)) {
@@ -749,12 +715,17 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     }
     if (entry) {
       const changed = disk ? await changedFile(id, entry.file, quick, ask, signal) : undefined
-      if (changed) return changed
+      if (changed && changed !== 'unread') return changed
+      if (signal?.aborted) return undefined
+      // another opening or a save has set the file's handle meanwhile: `entry` may be out of date
+      if (disk && handles.get(id) !== live) return storedFile(id, options)
       const own = ask && ((await storage.get<StoredHandle>('handles', id))?.handle ?? null)
       if (own !== false && handles.get(id) === live) handles.set(id, own)
       await recents.correct(entry)
       if (ask && !signal?.aborted) await recents.opened(id, now())
-      return officeFile(entry.file)
+      const copy = officeFile(entry.file)
+      if (changed) unreadCopies.add(copy)
+      return copy
     }
     const handle = (await storage.get<StoredHandle>('handles', id))?.handle
     if (!handle) return undefined
@@ -763,7 +734,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     if (leave !== 'granted') return undefined
     const read = readHandle(handle, id)
     // moved or deleted since, or on a platform that never reads a document back
-    return (quick ? within(DISK_WAIT_MS, read) : read).catch(() => undefined)
+    return (quick ? answered(read) : read).catch(() => undefined)
   }
 
   /** The user opens a file kept on disk only: its copy is stored again. */
@@ -889,6 +860,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       get: (id, getOptions) => visible('Read file', () => storedFile(id, getOptions)),
       recent: (soFar) => visible('Read recent files', () => recents.list(soFar)),
       notKept: (id) => unkept.get(id),
+      isUnreadCopy: (file) => unreadCopies.has(file),
       limitCopies: (bytes, inUse) =>
         visible('Keep a copy', () => recents.limit(bytes, inUse, onDisk)),
       forget: (ids) =>
@@ -929,12 +901,24 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
           const file = await storage.get<OfficeFile>('autosaves', id)
           return file && officeFile(file)
         }),
-      list: () =>
-        visible('Read recovery copies', async () =>
-          (await storage.all<OfficeFile>('autosaves'))
-            .sort((a, b) => b.lastModified - a.lastModified)
-            .map((file) => officeFile(file)),
-        ),
+      list: (unreadable) =>
+        visible('Read recovery copies', async () => {
+          const files: OfficeFile[] = []
+          if (!unreadable)
+            files.push(
+              ...(await storage.all<OfficeFile>('autosaves')).map((file) => officeFile(file)),
+            )
+          // a transaction each: one read that fails ends its transaction
+          else
+            for (const id of await storage.keys('autosaves'))
+              try {
+                const file = await storage.get<OfficeFile>('autosaves', id)
+                if (file) files.push(officeFile(file))
+              } catch (error) {
+                unreadable(id, error)
+              }
+          return files.sort((a, b) => b.lastModified - a.lastModified)
+        }),
       remove: (id, ifFileEquals) =>
         visible('Remove recovery copy', () =>
           storage.write([

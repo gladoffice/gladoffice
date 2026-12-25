@@ -16,13 +16,14 @@ import {
   cNvPrIdsInXml,
   getSlideAnimations,
   listSlideLayouts,
+  materializeSlide,
   openPptx,
   patchSlideXml,
   reparseDeck,
   setSlideAdvanceTime,
   setSlideHidden,
-  setSlideNotes,
   setSlideBgGraphicsHidden,
+  withParseMemo,
 } from '@gladoffice/pptx-engine'
 import {
   background,
@@ -45,7 +46,15 @@ import { dropOldContentFrom } from '@gladoffice/ooxml-repair/old-content'
 import { chartBooks } from './chart-books'
 import type { PptxSource } from './import'
 import { nearestEffect } from './nearest-effect'
-import { asMain, holdSequences, releaseSequences, triggerIds, triggerSequences } from './triggers'
+import { writeNotes } from './notes'
+import {
+  asMain,
+  dropParagraphEffects,
+  holdSequences,
+  releaseSequences,
+  triggerIds,
+  triggerSequences,
+} from './triggers'
 import { writeComments } from './comments'
 import { hideInPlace, packPptx, slideWithHidden } from './hidden'
 import { slideOfOwnIds } from './shape-ids'
@@ -73,35 +82,41 @@ import {
   rebindConnectors,
   relinkLayout,
   seedSlide,
+  unrouted,
   writeMasters,
   writeNewPage,
   writeSlideSize,
 } from './save-slides'
 import {
-  equationCopies,
   findBySpid,
-  frameOnly,
   fromFrame,
-  hasEquation,
   hasMissingPicture,
-  hasSmartArt,
-  labelEquation,
   loadModel3dFrames,
+  lostInCopies,
+  lostWith,
   moveFrame,
   notWritten,
   patchGroup,
-  same,
-  typedTextXml,
-  unlabelled,
 } from './save-elements'
+import { fitsText, same, unlabelled } from './save-compare'
+import { keepXml, tidy } from './save-in-place'
 
 export { type PptxBase } from './save-slides'
 
-export async function savePptxOnto(
+type Saved = Promise<{ bytes: Uint8Array; notice: ExportNotice[]; source: PptxSource }>
+/** `copied`: what each copied page and element was copied from, by its new id */
+type SaveOptions = { loadImage?: LoadImage; copied?: ReadonlyMap<string, string> }
+
+// every kept shape is read back with its layout, master and theme; one parse of each serves the save
+export function savePptxOnto(
   doc: ArtboardDocument,
   base: PptxBase,
-  options: { loadImage?: LoadImage } = {},
-): Promise<{ bytes: Uint8Array; notice: ExportNotice[]; source: PptxSource }> {
+  options: SaveOptions = {},
+): Saved {
+  return withParseMemo(() => saveOnto(doc, base, options))
+}
+
+async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOptions): Saved {
   const load = options.loadImage ?? loadDataUrl
   const notice: ExportNotice[] = []
   let opened = await openPptx(base.bytes)
@@ -117,9 +132,9 @@ export async function savePptxOnto(
   // GLB part (scene3d-embed.md, Budgets)
   await loadModel3dFrames(opened)
   const layouts = new Set(listSlideLayouts(opened.archive).map((l) => l.path))
-  const copiedEquations = equationCopies(opened, base, notice)
+  const nameCopies = lostInCopies(opened, base, notice)
   const books = chartBooks(opened, base)
-  const copies = arrangeSlides(opened, doc, base, layouts)
+  const copies = arrangeSlides(opened, doc, base, layouts, options.copied)
   // the slide size is the document's, whether or not any page changed with it
   if (doc.width !== base.snapshot.width || doc.height !== base.snapshot.height)
     writeSlideSize(opened, emu(doc.width), emu(doc.height))
@@ -131,9 +146,9 @@ export async function savePptxOnto(
   const known = new Set([...inOriginal, ...doc.pages.map((p) => p.id)])
 
   for (const [index, raw] of doc.pages.entries()) {
-    const page = linkedTo(raw, known)
-    const from = base.source.pages[page.id] ?? copies.get(page.id)?.from
-    const asOpened = linkedTo(before.get(page.id) ?? copies.get(page.id)?.old, inOriginal)
+    const from = base.source.pages[raw.id] ?? copies.get(raw.id)?.from
+    const asOpened = linkedTo(before.get(raw.id) ?? copies.get(raw.id)?.old, inOriginal)
+    const page = unrouted(linkedTo(raw, known), asOpened)
     const map: PptxSource['pages'][string]['elements'] = {}
     const entry: PptxSource['pages'][string] = {
       slide: opened.deck.slides[index]!.path,
@@ -156,7 +171,7 @@ export async function savePptxOnto(
         notice,
         books,
       )
-      copiedEquations(index, written)
+      nameCopies(index, page.elements)
       const { members } = grouping(page.elements)
       const children: Record<string, number[]> = {}
       for (const w of written) {
@@ -249,17 +264,28 @@ export async function savePptxOnto(
       if (done.written) replaced = true
       return true
     }
-    const typed = (el: CanvasElement, was: CanvasElement, spid: number) => {
+    /** what changed of an element is written into its shape's own XML, so all else of it stays
+     * (./save-in-place); false when the shape has to be written again */
+    const pages = doc.pages.map((p) => p.id)
+    let inPlace = false
+    const keepShape = async (el: CanvasElement, was: CanvasElement, spid: number) => {
       const live = findBySpid(opened, index, spid)
-      const done = live && typedTextXml(live.anchor.originalXml, el, was)
-      if (!done) return false
-      // the parsed runs say which glyphs an embedded font subset must keep: they get the text too
-      const paras = (live as { text?: { paragraphs?: { runs: { text: string }[] }[] } }).text
-        ?.paragraphs
-      if (!done.typed.every(({ k, j, old }) => paras?.[k]?.runs[j]?.text === old)) return false
-      for (const { k, j, text } of done.typed) paras![k]!.runs[j]!.text = text
-      live.anchor.originalXml = done.xml
-      opened.deck.slides[index]!.structureDirty = true
+      if (!live) return false
+      const slide = opened.deck.slides[index]!
+      const xml = live.anchor.originalXml
+      const kept = await keepXml({ opened, index, load, pages }, xml, el, was)
+      if (kept === null) return false
+      if (kept !== xml) {
+        live.anchor.originalXml = kept
+        slide.structureDirty = true
+        inPlace = true
+        tidy(opened, index, xml)
+        dropParagraphEffects(slide, spid, kept)
+      }
+      // a box only moved keeps its height, which the canvas measured with its own fonts
+      const only = same(unlabelled(el), unlabelled(was)) && el.width === was.width
+      const now = only && fitsText(el) ? { ...el, height: was.height } : el
+      if (moveFrame(live, now, was)) slide.structureDirty = true
       return true
     }
     for (const el of page.elements) {
@@ -267,28 +293,12 @@ export async function savePptxOnto(
       const mapped = from.elements[el.id]
       if (!stays(mapped)) continue
       if (was && mapped && same(el, was)) kept.add(el.id)
-      // a picture or chart only moved, resized or turned, or a group only moved or turned,
-      // keeps its original (a chart's workbook, an OLE object, an SVG), as does a shape
-      // that holds an equation: its frame, name and link are patched in place
       else if (
         was &&
         Array.isArray(mapped) &&
         mapped.length === 1 &&
-        (frameOnly(el, was) ||
-          (el.type !== 'group' &&
-            same(unlabelled(el), unlabelled(was)) &&
-            hasEquation(findBySpid(opened, index, mapped[0]!)?.anchor.originalXml)))
-      ) {
-        if (!same([el.name, el.link], [was.name, was.link]))
-          labelEquation(opened, index, mapped[0]!, doc, [el, was])
-        const live = findBySpid(opened, index, mapped[0]!)
-        if (live) {
-          if (moveFrame(live, el, was)) opened.deck.slides[index]!.structureDirty = true
-          kept.add(el.id)
-        }
-      }
-      // typed text goes into its shape's runs, which keeps the rest of the shape
-      else if (was && Array.isArray(mapped) && mapped.length === 1 && typed(el, was, mapped[0]!))
+        (await keepShape(el, was, mapped[0]!))
+      )
         kept.add(el.id)
       // any other change to a group keeps the children the user did not change; only
       // the others are written again, inside it
@@ -394,15 +404,15 @@ export async function savePptxOnto(
         below = mapped.at(-1) ?? below
         continue
       }
-      if (!mapped) copiedEquations(index, written)
+      if (!mapped) nameCopies(index, [el])
       if (Array.isArray(mapped) && !kept.has(el.id)) {
         const own = opened.deck.slides[index]!.elements.filter((e) =>
           mapped.includes(elementSpid(e) ?? -1),
         )
-        if (written.length && own.some((e) => hasEquation(e.anchor.originalXml)))
-          notice.push({ page: index, kind: 'equation', element: el.name ?? el.id })
-        if (written.length && own.some((e) => hasSmartArt(e.anchor.originalXml)))
-          notice.push({ page: index, kind: 'smartart', element: el.name ?? el.id })
+        const xml = own.map((e) => e.anchor.originalXml).join('')
+        if (written.length)
+          for (const kind of lostWith(xml))
+            notice.push({ page: index, kind, element: el.name ?? el.id })
         remove(mapped)
       }
       writeLinks(opened, index, doc, written)
@@ -532,9 +542,11 @@ export async function savePptxOnto(
     if (page.advanceAfter !== old.advanceAfter)
       setSlideAdvanceTime(opened.deck.slides[index]!, page.advanceAfter ?? null)
     if (!!page.hidden !== !!old.hidden) setSlideHidden(opened.deck.slides[index]!, !!page.hidden)
-    if ((page.notes ?? '') !== (old.notes ?? '')) setSlideNotes(opened, index, page.notes ?? '')
+    if ((page.notes ?? '') !== (old.notes ?? '')) writeNotes(opened, index, page.notes ?? '')
     if (!same(page.comments, old.comments)) comments(from.comments)
     else if (from.comments) entry.comments = from.comments
+    // embedded fonts are kept for the letters of the slides as parsed
+    if (inPlace) materializeSlide(opened, index)
   }
   await writeMasters(opened, doc, base, load, source)
   // sections only when they changed: untouched decks keep presentation.xml as it was

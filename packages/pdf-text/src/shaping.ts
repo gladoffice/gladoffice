@@ -2,7 +2,7 @@
 // Projects that compile this source (each with its own bidi-js shim) get these types too.
 // eslint-disable-next-line @typescript-eslint/triple-slash-reference -- an ambient shim, not a module
 /// <reference path="./bidi-js.d.ts" />
-import type { Font, GlyphRun } from '@pdf-lib/fontkit'
+import type { Font, Glyph, GlyphRun } from '@pdf-lib/fontkit'
 import bidiFactory from 'bidi-js'
 
 const bidi = bidiFactory()
@@ -44,13 +44,51 @@ export interface ShapedText {
   unitsPerEm: number
 }
 
-/** fontkit's OpenType GSUB/GPOS engine, already loaded for font embedding. */
+/**
+ * Indic shaping draws a vowel before its consonant or a repha after its syllable, while
+ * readers join glyph texts as drawn. The glyphs of such a stretch take its characters as
+ * `text` spells them, one each and the rest the last: a glyph with a width and no text would
+ * read as a space. So would the second half of Thai's sara am, which takes the first's text.
+ */
+function readingOrder(texts: string[], text: string, positions: GlyphRun['positions']): void {
+  const sorted = (value: string) => [...value].sort().join('')
+  let source = 0
+  let start = 0
+  let pending = ''
+  for (const [i, own] of texts.entries()) {
+    pending += own
+    const last = i === texts.length - 1
+    const spelled = text.slice(source, last ? text.length : source + pending.length)
+    if (!last && sorted(pending) !== sorted(spelled)) continue
+    const chars = [...spelled]
+    for (; start < i; start++) texts[start] = chars.shift() ?? ''
+    texts[i] = chars.join('')
+    start = i + 1
+    source += pending.length
+    pending = ''
+  }
+  for (let i = 1; i < texts.length; i++)
+    if (!texts[i] && positions[i]!.xAdvance && !positions[i - 1]!.xAdvance)
+      [texts[i], texts[i - 1]] = [texts[i - 1]!, '']
+}
+
+/** Arabic vowels typed before the shadda that carries them, as Unicode's normal order has them. */
+const BEFORE_SHADDA = /([\u064b-\u0650]+)\u0651/g
+/** A Thai or Lao tone mark and the sara am after it. */
+const TONE_AM = /([\u0e48-\u0e4b\u0ec8-\u0ecb]+[\u0e33\u0eb3])/
+
+/**
+ * fontkit's OpenType GSUB/GPOS engine, already loaded for font embedding. It stacks marks in
+ * the order given; browsers (HarfBuzz) put the shadda under its vowel and the ring of sara am
+ * under the tone first, so that order is made here.
+ */
 export function shapeText(font: Font, text: string, direction: Direction): ShapedText {
+  const drawn = text.replace(BEFORE_SHADDA, '\u0651$1')
   const mirror = (value: string) =>
     [...value].map((c) => bidi.getMirroredCharacter(c) ?? c).join('')
   // The pinned fontkit types omit the supported script/language/direction arguments.
   const layout = font.layout.bind(font) as (
-    text: string,
+    text: string | Glyph[],
     features: Record<string, boolean>,
     script?: string,
     language?: string,
@@ -61,7 +99,19 @@ export function shapeText(font: Font, text: string, direction: Direction): Shape
   // first of them, in this word or an earlier one. During the layout each glyph it hands
   // out carries its own characters, on a view of the cached glyph.
   const cached = font as unknown as {
-    getGlyph(id: number, codePoints?: number[]): { codePoints: number[] } | null
+    getGlyph(id: number, codePoints?: number[]): Glyph | null
+  }
+  const features = { liga: false, clig: false, dlig: false, hlig: false }
+  // by glyph, as a face cut to the text has no character for the ring alone
+  const toneAm = (piece: string): Glyph[] => {
+    const am = piece.at(-1)!
+    const [ring, aa] = layout(am, features).glyphs
+    if (!ring || !aa) return font.glyphsForString(piece)
+    return [
+      cached.getGlyph(ring.id, [])!,
+      ...font.glyphsForString(piece.slice(0, -1)),
+      cached.getGlyph(aa.id, [am.codePointAt(0)!])!,
+    ]
   }
   const getGlyph = cached.getGlyph
   cached.getGlyph = function (id, codePoints = []) {
@@ -71,8 +121,14 @@ export function shapeText(font: Font, text: string, direction: Direction): Shape
   let run: GlyphRun
   try {
     run = layout(
-      direction === 'rtl' ? mirror(text) : text,
-      { liga: false, clig: false, dlig: false, hlig: false },
+      direction === 'rtl'
+        ? mirror(drawn)
+        : TONE_AM.test(drawn)
+          ? drawn
+              .split(TONE_AM)
+              .flatMap((part) => (TONE_AM.test(part) ? toneAm(part) : font.glyphsForString(part)))
+          : drawn,
+      features,
       undefined,
       undefined,
       direction,
@@ -92,10 +148,16 @@ export function shapeText(font: Font, text: string, direction: Direction): Shape
   let source = 0
   for (const i of logical) {
     if (texts[i] === ' ' && run.positions[i]!.xAdvance === 0) {
-      const control = /^\p{Default_Ignorable_Code_Point}/u.exec(text.slice(source))?.[0]
+      const control = /^\p{Default_Ignorable_Code_Point}/u.exec(drawn.slice(source))?.[0]
       if (control) texts[i] = control
     }
     source += texts[i]!.length
+  }
+  if (direction === 'ltr') readingOrder(texts, text, run.positions)
+  else if (drawn !== text) {
+    texts.reverse()
+    readingOrder(texts, text, [...run.positions].reverse())
+    texts.reverse()
   }
   let x = 0
   let y = 0

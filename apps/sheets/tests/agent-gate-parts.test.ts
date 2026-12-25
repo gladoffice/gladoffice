@@ -256,12 +256,16 @@ function look(f: Fixture) {
 }
 
 /** Runs one operation as the AI does, and says what it changed or told outside its own writes. */
-async function walk(op: Op, streaming: boolean) {
+async function walk(op: Op, streaming: boolean, loading = false) {
   const f = opened()
   await fill(f)
   if (op === 'edit_pivot' || op === 'refresh_pivot') addPivot(f)
   await settle()
   if (streaming) stream(f)
+  if (loading) {
+    Object.assign(f.state.flags, { preloadComplete: false, preloadRunning: true })
+    setTimeout(() => Object.assign(f.state.flags, { preloadComplete: true, preloadRunning: false }))
+  }
   const pivotContext = () => ({
     ...f.refs,
     pivotEditContextRef: { current: null },
@@ -329,6 +333,11 @@ describe('the operations of a plan', () => {
       }
     expect(wrong).toEqual({})
   }, 240_000)
+
+  it('a sheet deleted or copied while the workbook loads is a write of the plan after its wait', async () => {
+    expect(await walk('delete_sheet', false, true)).toEqual([])
+    expect(await walk('duplicate_sheet', false, true)).toEqual([])
+  })
 })
 
 describe('what the person does during a Goal Seek', () => {

@@ -11,6 +11,9 @@ import {
   writeStatusBarFuncs,
 } from '../src/renderer/status-bar-stats'
 
+// the question's code is loaded before it is asked
+vi.mock('../src/chrome/dialogs/DelimitedSaveDialog.svelte', () => ({ default: {} }))
+
 // localStorage blocked by the browser while IndexedDB still works: the property itself throws
 const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
 beforeEach(() => {
@@ -36,7 +39,9 @@ describe('Sheets with localStorage blocked', () => {
   it('saving as CSV asks about the text format instead of failing, and Don’t ask again holds', async () => {
     const openDialog = vi.fn()
     void chooseDelimitedSave({ openDialog } as unknown as SheetsChrome, 'csv')
-    expect(openDialog).toHaveBeenCalledWith(expect.objectContaining({ kind: 'delimited-save' }))
+    await vi.waitFor(() =>
+      expect(openDialog).toHaveBeenCalledWith(expect.objectContaining({ kind: 'delimited-save' })),
+    )
     // what DelimitedSaveDialog stores when Keep is chosen with Don't ask again ticked
     writeLocalPref(DELIMITED_SAVE_NO_WARNING, '1')
     await expect(

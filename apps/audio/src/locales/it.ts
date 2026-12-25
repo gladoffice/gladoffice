@@ -126,6 +126,8 @@ export default {
   mix: 'Mix',
   delay: 'Ritardo',
   decay: 'Decadimento',
+  labelsGone:
+    '{count, plural, one {# etichetta è stata rimossa} many {# etichette sono state rimosse} other {# etichette sono state rimosse}} insieme al suono: {names}. Con Annulla vengono ripristinate.',
   tailNote:
     'L’effetto termina alla fine della selezione. Per sentirne la coda, includi anche un po’ di silenzio dopo il suono.',
   highPass: 'Filtro passa-alto',
@@ -151,7 +153,7 @@ export default {
   labelsExported:
     '{count, plural, one {Esportato # intervallo con etichetta.} many {Esportati # intervalli con etichetta.} other {Esportati # intervalli con etichetta.}}',
   labelsNotKept:
-    'Solo i file WAV conservano le etichette. Questo file è stato salvato senza etichette.',
+    'Le etichette nello stato attuale non sono in questo file. Per conservarle, salvalo come WAV, FLAC o progetto .gladaudio.',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
     '{count, plural, one {# suono del progetto non è usato da alcuna clip e verrà omesso al prossimo salvataggio.} many {# di suoni del progetto non sono usati da alcuna clip e verranno omessi al prossimo salvataggio.} other {# suoni del progetto non sono usati da alcuna clip e verranno omessi al prossimo salvataggio.}}',

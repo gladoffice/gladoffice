@@ -10,7 +10,7 @@ import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import type { StructuralOp } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import type { WorkbookFile } from '../src/shared/desktop-api'
 import { save, saveRequest } from './helpers/browser-save'
-import { collectCfStates } from '../src/renderer/univer-sync/conditional-format'
+import { savedFormat } from '../src/renderer/format-rules'
 import { collectDvStates } from '../src/renderer/univer-sync/data-validation'
 import { editWorkbook, madeWorkbook, textParts } from './helpers/edit-workbook'
 import { settle } from './ribbon-ops-harness'
@@ -168,14 +168,13 @@ function copiesInOrder(sheets: { rules: { rule: { style?: object } }[] }[]) {
 }
 
 /** The grid's rules as a save would write them, without the ids each session makes. */
-function rulesOf({ runtime, state }: Grid) {
-  const { cfDirty, dvDirty } = state.editJournal
-  const marked = [cfDirty, dvDirty].map((marks) => marks.has('data'))
-  cfDirty.add('data')
+function rulesOf({ runtime, state, worksheet }: Grid) {
+  const { dvDirty } = state.editJournal
+  const marked = dvDirty.has('data')
   dvDirty.add('data')
-  const rules = [...collectCfStates(runtime, state), ...collectDvStates(runtime, state)]
-  if (!marked[0]) cfDirty.delete('data')
-  if (!marked[1]) dvDirty.delete('data')
+  const formats = worksheet.getConditionalFormattingRules().map(savedFormat)
+  const rules = [{ rules: formats }, ...collectDvStates(runtime, state)]
+  if (!marked) dvDirty.delete('data')
   return JSON.parse(
     JSON.stringify(rules, (key, value) => (['cfId', 'uid'].includes(key) ? undefined : value)),
   )

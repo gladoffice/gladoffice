@@ -128,6 +128,7 @@ export async function captureAs(
       return { footnote: footnotes, endnote: endnotes }
     },
     styles: () => mount.controller()!.ribbonStyles,
+    numbering: () => mount.controller()!.editor.storage.listNumbering,
     info: () => infoToSave(mount.controller()!.fileCtxRef.current) ?? null,
     convert: (format, bytes) =>
       mount.convert(

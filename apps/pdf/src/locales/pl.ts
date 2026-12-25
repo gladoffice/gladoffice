@@ -220,6 +220,8 @@ export default {
     'Nie udało się załadować czcionki potrzebnej do tego tekstu. Zmiana nie została zastosowana. Połącz się z internetem i spróbuj ponownie.',
   'dialogs.error.fontCoverage':
     'Czcionka nie zawiera wszystkich tych znaków. Zmiana nie została zastosowana.',
+  'dialogs.error.fontLettersLeftOut':
+    'Nie udało się wczytać żadnej czcionki dla tych znaków, więc zostały pominięte: {characters}',
   'dialogs.error.title': 'Coś poszło nie tak',
   'dialogs.error.invalidFile': 'Plik „{name}” nie jest prawidłowym plikiem PDF.',
   'dialogs.error.unsupportedSecurity': 'Plik „{name}” używa nieobsługiwanego modułu zabezpieczeń.',

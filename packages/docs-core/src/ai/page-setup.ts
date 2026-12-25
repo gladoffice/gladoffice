@@ -64,8 +64,9 @@ export interface AiPageSetupAccess {
   current(index: number): SectionInfo | undefined
   /** returns an error message, or null on success */
   set(index: number, resolved: ResolvedPageSetup): string | null
-  /** insert a section break after a top-level block (-1 = before the first block) */
-  insertBreak(type: SectionBreakType, afterBlockIndex: number): string | null
+  /** insert a section break after a top-level block (-1 = before the first block), or without
+   *  one where the selection ends */
+  insertBreak(type: SectionBreakType, afterBlockIndex?: number): string | null
 }
 
 export const PAPER_SIZES: ReadonlyArray<{ name: string; w: number; h: number }> = [
@@ -530,8 +531,3 @@ export const SECTION_BREAK_TYPES: ReadonlyArray<SectionBreakType> = [
   'evenPage',
   'oddPage',
 ]
-
-/** the sectPr a new section-break paragraph carries: the current section's, minus nothing (Word copies it whole) */
-export function sectionBreakParagraphXml(sectPrXml: string): string {
-  return `<w:p><w:pPr>${sectPrXml}</w:pPr></w:p>`
-}

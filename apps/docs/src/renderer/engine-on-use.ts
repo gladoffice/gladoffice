@@ -8,4 +8,5 @@ export {
   parseDocx,
   previewFontSettings,
   setAltChunkHtmlConverter,
+  settleOutside,
 } from '@gladoffice/docx-engine'

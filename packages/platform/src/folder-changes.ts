@@ -3,7 +3,15 @@
 // file changed on disk); loaded for a folder only.
 import type { DirectoryHandleLike } from './directory-handle'
 import { PlatformError } from './errors'
-import { fsaDirectory, keepLineEnds, readFolderHandle, unpackPackage } from './package-folder'
+import {
+  fsaDirectory,
+  keepLineEnds,
+  readFolderHandle,
+  unpackPackage,
+  type PackageDirectory,
+} from './package-folder'
+import { folderWork } from './package-formats'
+import { answered, answeredBytes } from './slow-drive'
 import { assertWritableTarget, changedOnDisk } from './write-guard'
 
 /**
@@ -16,6 +24,30 @@ export function sameEntries(disk: Uint8Array, bytes: Uint8Array): boolean {
     const own = known.get(path)
     return !!own && !keepLineEnds(path.split('/').pop()!, there, own)
   })
+}
+
+/** `sameEntries`, off the page where the shell has a worker for it. */
+export async function sameFolder(disk: Uint8Array, bytes: Uint8Array): Promise<boolean> {
+  const here = () => sameEntries(disk, bytes)
+  // a worker that fails has only copies
+  return (await folderWork())?.same(disk, bytes).catch(here) ?? here()
+}
+
+/** A folder the user waits for, read for as long as its drive answers. */
+export function answeringDirectory(
+  handle: DirectoryHandleLike,
+  signal?: AbortSignal,
+): PackageDirectory {
+  const dir = fsaDirectory(handle)
+  return {
+    ...dir,
+    list: (limit) => answered(dir.list(limit), signal),
+    size: (name) => answered(dir.size!(name), signal),
+    read: async (name, max) =>
+      (await answeredBytes(await answered(handle.getFileHandle(name), signal), signal, max)).bytes,
+    directory: async (name) =>
+      answeringDirectory(await answered(handle.getDirectoryHandle(name), signal), signal),
+  }
 }
 
 /** Refuse to write over a folder that holds none of the `expected` packages. */

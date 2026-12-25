@@ -294,6 +294,8 @@ export interface DslOutcome {
   gateway: GatewayPayloads
   plan: string[]
   warnings: string[]
+  /** ops that ran and changed nothing, by their index in the batch */
+  noops: { index: number; op: string; output: string }[]
 }
 
 export async function runWorkbookDsl(
@@ -347,6 +349,7 @@ export async function runWorkbookDsl(
   let live = idByName
   const tables = fileTables(meta.tables, idByName)
   const addedTables = new Set<string>()
+  const noops: DslOutcome['noops'] = []
   const rejected = (index: number, op: string, err: unknown): never => {
     const message = describeError(err)
     throw new CliError(
@@ -525,6 +528,12 @@ export async function runWorkbookDsl(
           OP_REJECTED,
         )
       }
+      if (op.op === 'findReplace' && !plan.cellChanges.length && !plan.structuralChanges.length)
+        noops.push({
+          index,
+          op: op.op,
+          output: `0 replaced: no text in ${String(op.range)} holds "${String(op.find)}", or it already reads "${String(op.replace)}" (formulas and numbers are not searched)`,
+        })
       try {
         adapter.apply(plan)
       } catch (err) {
@@ -619,18 +628,18 @@ export async function runWorkbookDsl(
       TWO_BATCHES,
     )
   }
-  // and a new table next to row/column changes on its own sheet
+  // and a new table next to moved lines or merges on its own sheet; a size moves no cell
   for (const table of ops.filter((op) => op.op === 'addTable')) {
     const clash = ops.find(
       (op) =>
         op !== table &&
-        (STRUCTURAL.has(op.op) || ROW_COL.has(op.op)) &&
+        (STRUCTURAL.has(op.op) || op.op === 'mergeCells' || op.op === 'unmergeCells') &&
         (op.sheetId === undefined || op.sheetId === table.sheetId),
     )
     if (clash) {
       throw new CliError(
         EXIT.usage,
-        `ops rejected: addTable cannot share a batch with row/column, merge or size ops on the same sheet (${clash.op}); run them as two batches`,
+        `ops rejected: addTable cannot share a batch with row/column or merge ops on the same sheet (${clash.op}); run them as two batches`,
         undefined,
         TWO_BATCHES,
       )
@@ -817,6 +826,7 @@ export async function runWorkbookDsl(
     ...(sheetPlan ? { sheetPlan } : {}),
     gateway,
     plan: labels,
+    noops,
     warnings: [
       ...deletedSheetWarnings,
       ...convertWarnings,

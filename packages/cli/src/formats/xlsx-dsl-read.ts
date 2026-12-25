@@ -69,21 +69,26 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
     if (!sheet.path) continue
     const xml = await file(sheet.path)
     if (!xml) continue
-    tables.push(...(await readTables(file, sheet.name, sheet.path)))
+    const own = await readTables(file, sheet.name, sheet.path)
+    tables.push(...own)
     const refs = [...xml.matchAll(/<mergeCell\b[^>]*\bref="([^"]+)"/g)].map((m) => m[1]!)
     if (refs.length) merges.set(sheet.name, refs)
     const filter = sheetChild(xml, 'autoFilter')
     const filtered = /\bref="([^"]+)"/.exec(filter ?? '')?.[1]
     states.set(sheet.name, {
       conditionalFormats: (xml.match(/<conditionalFormatting\b/g) ?? []).length,
-      dataValidations: (xml.match(/<dataValidation\b/g) ?? []).length,
+      validated: /dataValidation\b/.test(xml),
       autoFilter: filtered
         ? { range: parseRange(filtered), hasCriteria: /<filterColumn\b/.test(filter!) }
         : null,
+      tables: own.map((table) => ({ ...table, range: table.area })),
       hiddenRows: [...xml.matchAll(/<row\b[^>]*\br="(\d+)"[^>]*\bhidden="(?:1|true)"/g)].map(
         (m) => Number(m[1]) - 1,
       ),
       ...outlineLevels(xml),
+      passwordProtected: /<(?:[\w.-]+:)?sheetProtection\b[^>]*\s(?:password|hashValue)\s*=/.test(
+        xml,
+      ),
       notes: await readNotes(file, sheet.path),
       pivots: await readPivots(file, sheet.path),
     })
@@ -91,8 +96,9 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
   const tableNames: string[] = []
   for (const path of (await entries.paths()).filter((f) => /^xl\/tables\/[^/]+\.xml$/.test(f))) {
     const xml = await entries.readText(path)
-    const name = /<table\b[^>]*\b(?:displayName|name)="([^"]+)"/.exec(xml)?.[1]
-    if (name) tableNames.push(unescapeXml(name))
+    const root = /<table\b[^>]*>/.exec(xml)?.[0] ?? ''
+    for (const [, name] of root.matchAll(/\s(?:displayName|name)="([^"]+)"/g))
+      tableNames.push(unescapeXml(name!))
   }
   return {
     activeSheet: sheets[active]?.name ?? sheets[0]?.name ?? null,
@@ -156,6 +162,8 @@ async function readTables(
       columns: [...xml.matchAll(/<tableColumn\b[^>]*?\bname="([^"]*)"/g)].map((m) =>
         unescapeXml(m[1]!),
       ),
+      // a column that only hides its button is empty
+      filtered: /<filterColumn\b[^>]*[^/]>\s*<[^/]/.test(xml),
     })
   }
   return out

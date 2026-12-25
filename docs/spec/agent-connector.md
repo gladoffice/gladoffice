@@ -506,7 +506,9 @@ required parameter is the invalid_argument envelope`, `packages/cli/tests/mcp-pa
 - **A folder that refuses the write.** An output, or a folder made for it, that the system
   refuses (read-only folder or drive, no permission) fails with `not_writable` (exit 2), naming
   the file asked for (`an output in a read-only folder is refused by its own name, not a temporary
-one`, `packages/cli/tests/fs-out.test.ts`).
+one`, `packages/cli/tests/fs-out.test.ts`). So does a file that is write-protected itself (no
+  write permission for anyone): the write is a rename, which asks the folder only (`a
+write-protected file is refused by name and stays as it was`, `packages/cli/tests/write-checked.test.ts`).
 - **A file changed since it was read** (2026-12-24). No write replaces a file the command read
   that another program has changed or deleted since: a second command, Word, a sync. The app does
   the same for its Save (shell.md, Saving). `read-files.ts` keeps the hash of the bytes each
@@ -524,7 +526,18 @@ one`, `packages/cli/tests/fs-out.test.ts`).
     may be from before that edit. It is no refusal, as parallel appends and cell edits are
     harmless and the server cannot tell which numbers a call means. A call the client cancelled
     while it waited is not run, as the client may send it again.
-  - Tests in `packages/cli/tests/stale-writes.test.ts`: `an edit of a file another program saved
+  - **Between two commands** nothing is remembered, so `read` of `docs`, `sheet`, `slides`, `pdf`
+    and `design` answers `detail.fingerprint`, the first 16 hex digits of the SHA-256 of the file it
+    read, and `apply` takes it back (`--fingerprint`, MCP `fingerprint`): a file that has changed
+    since is refused with the same `stale` before any op runs. Only the first time the command
+    reads the file counts: what it reads back after its own write is another version. It is
+    optional, and an edit makes another version of the file too, so the next edit that uses it
+    needs a new read. A package folder has none, as it is no one file: its read gives no fingerprint and an `apply` with one is refused
+    (`invalid_argument`). One wrapper does it for every command that lists the option
+    (`fingerprint.ts`).
+  - Tests in `packages/cli/tests/stale-writes.test.ts`: `<kind> apply takes the file its read named
+and refuses another version of it`, `names a .gladdoc and a .gladsheet file, and a folder has none`,
+    `is an argument of the five MCP tools that edit such a file`, `an edit of a file another program saved
 meanwhile is refused as stale and writes nothing`, `a docx, a cleaned file and a file deleted
 meanwhile are refused too`, `a file saved again unchanged, another --out and a second write are
 no conflict`, `a package folder one of whose files changed since it was read is not written at

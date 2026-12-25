@@ -45,6 +45,7 @@
   import NavigationPages from './NavigationPages.svelte'
   import NavigationMenu from './NavigationMenu.svelte'
   import { isComposing } from '@gladoffice/ui/composing'
+  import { tabList } from '@gladoffice/ui/tab-keys'
 
   let {
     editor,
@@ -356,7 +357,7 @@
             : `${searchState.index + 1}/${searchState.matches.length}`}</span
       >{/if}
   </div>
-  <div class="nav-tabs" role="tablist">
+  <div class="nav-tabs" role="tablist" aria-label={t('appNavTitle')} {@attach tabList}>
     {#each ['headings', 'pages', 'results'] as id}
       <button
         role="tab"

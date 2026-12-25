@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { imageSizeFromBytes } from '@gladoffice/pptx-render/image-dpi'
+import { AutoDirectionExtension } from '../direction'
 import { PressSelectionSync } from '../press-selection'
 import { Node } from '@tiptap/core'
 import { UndoRedo } from '@tiptap/extensions'
@@ -895,4 +896,5 @@ export const textboxSubExtensions = withHtmlInertAttributes([
   RprChangeMark,
   RevisionOriginalExtension,
   DocsUndoRedo,
+  AutoDirectionExtension,
 ])

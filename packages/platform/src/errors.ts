@@ -37,6 +37,8 @@ export type PlatformErrorCode =
   | 'file-in-use'
   /** a save refused: the file's drive or folder is not there */
   | 'folder-missing'
+  /** a save refused: the file's disk has no room (`quota-exceeded` is the browser's own storage) */
+  | 'disk-full'
 
 export class PlatformError extends Error {
   readonly code: PlatformErrorCode

@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 import { scaleTable } from './table'
-import type { ArtboardDocument, CanvasElement, LineElement, Page } from '../types'
+import {
+  CHART_STYLE_RANGES,
+  type ArtboardDocument,
+  type CanvasElement,
+  type LineElement,
+  type Page,
+  type TextElement,
+} from '../types'
 import { elementAabb } from './geometry'
 import { uid } from './id'
 import { copyId } from './sample'
@@ -16,6 +23,7 @@ import { rekeyFlyThrough } from '../fly-through/sanitize'
  * proportions) by s = min(rx, ry), then every top-level element is re-anchored
  * per axis to where it lived on the old page:
  *
+ * - on an axis that scales by s  → keeps its (scaled) place
  * - centered on the axis        → stays centered
  * - in the first third          → keeps its (scaled) margin to the start edge
  * - in the last third           → keeps its (scaled) margin to the end edge
@@ -30,8 +38,27 @@ import { rekeyFlyThrough } from '../fly-through/sanitize'
 const SPAN = 0.9
 const CENTER_TOLERANCE = 0.04
 
-/** Scale everything an element draws (type, text margins, strokes, radii, shadows) by s. */
+/** a text's own run sizes, the space around its paragraphs and its imported list markers */
+function scaleParagraphs(of: Pick<TextElement, 'paragraphs'>, s: number) {
+  scaleRunSizes(of, s, 4)
+  for (const p of of.paragraphs ?? []) {
+    if (p.spaceBefore) p.spaceBefore *= s
+    if (p.spaceAfter) p.spaceAfter *= s
+    if (p.marker) {
+      const marker = { ...p.marker }
+      for (const k of ['x', 'indent', 'width', 'height', 'fontSize'] as const)
+        if (marker[k] !== undefined) marker[k] *= s
+      p.marker = marker
+    }
+  }
+}
+
+/** Scale everything an element draws (type, text margins, strokes, radii, effects) by s. */
 export function scaleInternals(el: CanvasElement, s: number) {
+  if ('glow' in el && el.glow) el.glow = { ...el.glow, size: el.glow.size * s }
+  if ('softEdge' in el && el.softEdge) el.softEdge *= s
+  if ('reflection' in el && el.reflection)
+    el.reflection = { ...el.reflection, distance: el.reflection.distance * s }
   if ('shadow' in el && el.shadow) {
     el.shadow = {
       ...el.shadow,
@@ -43,8 +70,9 @@ export function scaleInternals(el: CanvasElement, s: number) {
   switch (el.type) {
     case 'text':
       el.fontSize = Math.max(4, round2(el.fontSize * s))
-      scaleRunSizes(el, s, 4)
+      scaleParagraphs(el, s)
       if (el.strokeWidth) el.strokeWidth *= s
+      if (el.columnGap) el.columnGap *= s
       if (el.insets)
         el.insets = {
           l: el.insets.l * s,
@@ -55,7 +83,22 @@ export function scaleInternals(el: CanvasElement, s: number) {
       break
     case 'shape':
       el.strokeWidth *= s
+      if (el.bevel)
+        el.bevel = { ...el.bevel, width: el.bevel.width * s, height: el.bevel.height * s }
       break
+    case 'chart': {
+      // a chart left at its size keeps its default type and lines unsaid
+      if (s === 1) break
+      const within = ([min, max]: readonly [number, number], px: number) =>
+        Math.min(max, Math.max(min, round2(px * s)))
+      const { fontSize, lineWidth } = CHART_STYLE_RANGES
+      el.chart = {
+        ...el.chart,
+        fontSize: within(fontSize, el.chart.fontSize ?? 20),
+        lineWidth: within(lineWidth, el.chart.lineWidth ?? 3),
+      }
+      break
+    }
     case 'form':
       el.fontSize = Math.max(4, round2(el.fontSize * s))
       el.strokeWidth *= s
@@ -72,6 +115,14 @@ export function scaleInternals(el: CanvasElement, s: number) {
       el.fontSize = Math.max(4, round2(el.fontSize * s))
       el.padding *= s
       el.borderWidth *= s
+      for (const cell of el.rows.flatMap((row) => row.cells)) {
+        scaleParagraphs(cell, s)
+        // new objects: one border may be held by several sides and cells
+        if (cell.borders)
+          cell.borders = Object.fromEntries(
+            Object.entries(cell.borders).map(([side, b]) => [side, { ...b, width: b.width * s }]),
+          )
+      }
       break
     case 'group':
       for (const child of el.children) {
@@ -95,10 +146,12 @@ function canStretch(el: CanvasElement): boolean {
 }
 
 function anchor(start: number, size: number, oldLen: number, newLen: number, newSize: number) {
+  const s = size ? newSize / size : newLen / oldLen
+  // the page itself only scales along this axis: everything keeps its place
+  if (Math.abs(newLen / oldLen - s) < 1e-9) return start * s
   const center = start + size / 2
   const rel = center / oldLen
   if (Math.abs(rel - 0.5) < CENTER_TOLERANCE) return newLen / 2 - newSize / 2
-  const s = newSize / (size || 1)
   if (rel < 1 / 3) return start * s
   if (rel > 2 / 3) return newLen - (oldLen - (start + size)) * s - newSize
   return rel * newLen - newSize / 2
@@ -162,6 +215,43 @@ export function resizeDocument(
 }
 
 /**
+ * A copy of the document with everything on its pages, masters and layouts `s` times as large
+ * and in its place, as for a file of another unit (Resize moves what is near an edge or the
+ * middle on its own).
+ */
+export function scaledWhole(doc: ArtboardDocument, s: number): ArtboardDocument {
+  const copy = structuredClone(doc)
+  copy.width *= s
+  copy.height *= s
+  const place = (at: { x: number; y: number }) => {
+    at.x *= s
+    at.y *= s
+  }
+  const scale = (page: Page) => {
+    // as the children of one group
+    scaleInternals({ type: 'group', children: page.elements } as never, s)
+    for (const comment of page.comments ?? []) place(comment)
+  }
+  copy.pages.forEach(scale)
+  copy.masters?.forEach((master) => scale(master.page))
+  for (const box of copy.layouts?.flatMap((layout) => layout.placeholders) ?? []) {
+    place(box)
+    box.width *= s
+    box.height *= s
+    box.fontSize *= s
+  }
+  for (const guide of copy.guides ?? []) guide.pos *= s
+  return copy
+}
+
+/**
+ * What each copied page and element was copied from, by its new id. Beside the documents: a
+ * save onto a .pptx finds a copy's slide by it (docs/spec/pptx-mapping.md, Saving onto the
+ * original), and Undo takes nothing out of it, as Redo brings the same ids back.
+ */
+export const copiedIds = new Map<string, string>()
+
+/**
  * Deep copy of a page with fresh ids for the page and every element; connectors stay
  * glued to the copies of their elements.
  */
@@ -180,11 +270,13 @@ export function clonePageMappingIds(
 ): Page {
   const copy: Page = JSON.parse(JSON.stringify(page))
   copy.id = idOf(copy)
+  copiedIds.set(copy.id, page.id)
   const lines: LineElement[] = []
   const visit = (els: CanvasElement[]) => {
     for (const e of els) {
       const id = idOf(e)
       ids.set(e.id, id)
+      copiedIds.set(id, e.id)
       e.id = id
       if (e.type === 'group') visit(e.children)
       if (e.type === 'line') lines.push(e)

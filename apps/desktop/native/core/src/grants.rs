@@ -5,7 +5,7 @@ use std::sync::Mutex;
 
 use crate::atomic_save::verbatim;
 use crate::granted_paths::{self, GrantedPaths};
-use crate::write_atomically;
+use crate::atomic_save::write_unsynced;
 
 /// The only paths `read_file` and `write_file` may touch, saved across restarts. Never the
 /// app's own folders: the local agent settings and the granted paths live there.
@@ -79,10 +79,11 @@ impl Grants {
             self.saves.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         }
         if let (true, Some(file)) = (changed, &*self.file.lock().unwrap()) {
-            // A lost list only means asking through a dialog again after a restart.
+            // A lost list only means asking through a dialog again after a restart, and the main
+            // process waits here.
             if let Ok(bytes) = serde_json::to_vec(granted.entries()) {
                 let _ = file.parent().map(std::fs::create_dir_all);
-                let _ = write_atomically(file, &bytes);
+                let _ = write_unsynced(file, &bytes);
             }
         }
     }

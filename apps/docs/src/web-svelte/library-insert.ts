@@ -8,8 +8,7 @@
  * it and places it. Loaded on the first insert, never in Docs' first open.
  */
 import type { Editor } from '@tiptap/core'
-import type { EditorState, Transaction } from '@tiptap/pm/state'
-import { TextSelection } from '@tiptap/pm/state'
+import type { EditorState } from '@tiptap/pm/state'
 import type { LibraryApply, LibraryInsertItem } from '@gladoffice/platform'
 import { isPhasedContentPending } from '@gladoffice/docs-core/phased-content'
 import { toBase64 } from '@gladoffice/platform/base64'
@@ -18,6 +17,7 @@ import {
   rasterPictureAttrs,
   svgPictureAttrsFor,
 } from '@gladoffice/docs-core/editor/image-actions'
+import { caretAt } from '@gladoffice/docs-core/editor/place'
 import type { SvgRasterizer } from '@gladoffice/docs-core/editor/svg-picture'
 import { t } from '@gladoffice/docs-core/i18n/locale'
 import { insertHfPicture } from '@gladoffice/docs-core/editor/hf-editor'
@@ -36,19 +36,6 @@ export async function insertInto(
   const editor = current()
   if (!editor || editor.isDestroyed) return false
   return prepareLibraryItem(editor, item, () => current() === editor, { strip }, at)
-}
-
-/**
- * A collapsed caret at `pos` in `tr`'s document: in a text block as it is; between blocks
- * (a picture was selected, the document's end) in a new empty paragraph there, so the
- * picture goes in as a new block and never replaces a node or a selection.
- */
-function caretAt(tr: Transaction, pos: number): Transaction {
-  if (tr.doc.resolve(pos).parent.isTextblock)
-    return tr.setSelection(TextSelection.create(tr.doc, pos))
-  const paragraph = tr.doc.type.schema.nodes.docParagraph
-  if (paragraph) tr.insert(pos, paragraph.create())
-  return tr.setSelection(TextSelection.create(tr.doc, paragraph ? pos + 1 : pos))
 }
 
 /**
@@ -91,7 +78,7 @@ export async function prepareLibraryItem(
     if (!isCurrent() || editor.isDestroyed || !editor.isEditable) return false
     if (isPhasedContentPending(editor.view)) return false
     const { state } = editor
-    const pos = state.doc === at.doc ? at.selection.from : state.doc.content.size
+    const pos = state.doc === at.doc ? at.selection.to : state.doc.content.size
     editor.view.dispatch(caretAt(state.tr, pos))
     // a strip has no picture blocks: the picture goes in at its caret, an SVG as its PNG form
     if (deps.strip)

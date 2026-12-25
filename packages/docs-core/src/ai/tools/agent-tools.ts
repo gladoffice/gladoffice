@@ -14,7 +14,10 @@ import { DEFINE_STYLE_TOOL, LIST_STYLES_TOOL } from '../style-ops'
 const revisionSelectorSchema: AgentToolDef['inputSchema'] = {
   type: 'object',
   properties: {
-    all: { type: 'boolean', description: 'true = every pending change' },
+    all: {
+      type: 'boolean',
+      description: 'true = every change, also in headers, notes, text boxes and styles',
+    },
     ids: {
       type: 'array',
       items: { type: 'string' },

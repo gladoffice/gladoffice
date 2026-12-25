@@ -29,14 +29,34 @@ export function visibleText(node: PmNode): string {
 }
 
 /**
- * Single heading predicate shared by TOC, nav pane and TOC page backfill (document order).
+ * The heading level of a top-level block, undefined when it is no heading: the one question for
+ * the contents, the navigation pane, the exports, the assistant and the CLI.
  *
  * A paragraph is a heading as a docHeading node, or through its paragraph style:
  * Word's numbered headings keep their numbering in the style (w:pPr/w:numPr → the
  * multilevel list definition), so the parser classifies those paragraphs as list
- * items — Word still lists them in its navigation pane and the TOC, and so does
- * this predicate when the caller supplies the document's styles.
+ * items — Word still lists them in its navigation pane and the TOC.
  */
+export function headingLevelOf(
+  type: string | undefined,
+  attrs: Record<string, unknown> | undefined,
+  styles: HeadingStyles | undefined,
+): number | undefined {
+  if (type === 'docHeading') return Number(attrs?.level) || 1
+  if (HEADING_CAPABLE[type ?? ''] !== true) return undefined
+  const style = styles?.get(String(attrs?.styleId))
+  // w:outlineLvl 9 on the style means body text even when a basedOn ancestor is a heading
+  return style?.headingOutlineOff ? undefined : style?.headingLevel
+}
+
+/** The level a heading is written with: Word has nine, HTML and Markdown six. */
+export const writtenLevel = (level: unknown): number => Math.min(Math.max(Number(level) || 1, 1), 6)
+
+/** The heading level of a drawn block: an h1 to h6, or a numbered heading (list-numbering.ts). */
+export const shownHeadingLevel = (el: Element): number =>
+  Number(/^H([1-6])$/i.exec(el.tagName)?.[1] ?? el.getAttribute('aria-level'))
+
+/** The document's headings, in order. */
 export function collectHeadings(
   doc: PmNode,
   styles?: HeadingStyles,
@@ -44,18 +64,11 @@ export function collectHeadings(
   includeEmpty = false,
 ): HeadingRef[] {
   const out: HeadingRef[] = []
-  const add = (node: PmNode, level: number, pos: number) => {
+  doc.forEach((node, pos) => {
+    const level = headingLevelOf(node.type.name, node.attrs, styles)
+    if (!level) return
     const text = visibleText(node)
     if (text.trim() || (includeEmpty && !node.textContent.trim())) out.push({ text, level, pos })
-  }
-  doc.forEach((node, offset) => {
-    if (node.type.name === 'docHeading') return add(node, Number(node.attrs.level) || 1, offset)
-    if (!styles || HEADING_CAPABLE[node.type.name] !== true) return
-    const styleId = typeof node.attrs?.styleId === 'string' ? node.attrs.styleId : ''
-    const style = styleId ? styles.get(styleId) : undefined
-    // w:outlineLvl 9 on the style means body text even when a basedOn ancestor is a heading
-    if (!style?.headingLevel || style.headingOutlineOff) return
-    add(node, style.headingLevel, offset)
   })
   return out
 }

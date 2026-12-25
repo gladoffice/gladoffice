@@ -247,8 +247,10 @@ function parseRule(text: string, eventZone: Zone): Rule | undefined {
   return rule
 }
 
-export function parseIcs(text: string): { events: CalEvent[] } {
+/** the events, and how many to-dos (`VTODO`) the file has beside them, which are only counted */
+export function parseIcs(text: string): { events: CalEvent[]; todos: number } {
   const lines = contentLines(text)
+  const todos = lines.filter((l) => l.name === 'BEGIN' && /^VTODO$/i.test(l.value.trim())).length
   // the file's own time zones, for names Intl does not know
   const own = new Map<string, Observance[]>()
   let tzid = ''
@@ -303,7 +305,7 @@ export function parseIcs(text: string): { events: CalEvent[] } {
   }
   for (const { uid, instant } of moved)
     for (const event of events) if (event.uid === uid && event.rule) event.exdates.add(instant)
-  return { events }
+  return { events, todos }
 }
 
 function readEvent(

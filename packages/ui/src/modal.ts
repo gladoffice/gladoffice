@@ -2,6 +2,7 @@
 import { on } from 'svelte/events'
 import { isComposing } from './composing'
 import { wrapTab } from './dialog-tab'
+import { keepFocus } from './keep-focus'
 
 /** the controls a modal may hand the first focus to, in document order */
 const FIRST_FOCUS =
@@ -27,7 +28,8 @@ export interface ModalOptions {
  * the editor's own shortcuts. A control the dialog focused itself keeps the focus;
  * otherwise the `[data-autofocus]` control, else its first control (not a `[data-close]`
  * button), else the dialog takes it. On close the opener gets the focus back, unless the
- * user has put it somewhere else meanwhile. It says `aria-modal="true"`, which the editors'
+ * user has put it somewhere else meanwhile. A control that its own press removes or turns off
+ * hands the keyboard's focus on inside the dialog (`keepFocus`). It says `aria-modal="true"`, which the editors'
  * window shortcuts skip (Delete, Ctrl+Z… never reach the selection behind it).
  */
 /**
@@ -58,6 +60,7 @@ export function modal(card: HTMLDialogElement, options: ModalOptions | (() => vo
     card.querySelector<HTMLElement>(FIRST_FOCUS) ??
     card
   target.focus({ preventScroll: true })
+  const letGo = keepFocus(card)
   let closing = false
   const onCancel = (event: Event): void => {
     // a file chooser cancelled inside sends its own `cancel` up through the dialog
@@ -94,6 +97,7 @@ export function modal(card: HTMLDialogElement, options: ModalOptions | (() => vo
       const now = document.activeElement
       const restore = card.contains(now) || now === document.body || now === null
       closing = true
+      letGo()
       card.removeEventListener('cancel', onCancel)
       card.removeEventListener('close', onClosed)
       offKey()

@@ -279,6 +279,17 @@ const EDITS: Array<[string, string, (c: Controller) => unknown]> = [
     },
   ],
   [
+    "the assistant's Change Case",
+    ONE,
+    (c) =>
+      assistant(c, [
+        [
+          'apply_ops',
+          { ops: [{ op: 'changeCase', target: { blockIndexes: [0] }, mode: 'upper' }] },
+        ],
+      ]),
+  ],
+  [
     "the assistant's replacement",
     ONE,
     (c) =>

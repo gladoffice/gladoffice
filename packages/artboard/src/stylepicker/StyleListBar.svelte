@@ -12,6 +12,7 @@
 <script lang="ts">
   import { ArrowLeft, RotateCcw } from 'lucide'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import { tabList } from '@gladoffice/ui/tab-keys'
   import { t } from '../i18n'
 
   /**
@@ -82,7 +83,7 @@
       {count === 1 ? t('1 style') : t('{count} styles', { count })}
     </p>
   {:else}
-    <div role="tablist" class="tablist" aria-label={t('Styles')}>
+    <div role="tablist" class="tablist" aria-label={t('Styles')} {@attach tabList}>
       {#each TABS as item (item.id)}
         <button
           type="button"

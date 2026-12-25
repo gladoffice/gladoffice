@@ -120,9 +120,11 @@ const NOTES: Record<string, string> = {
     "adds to the rules the sheet already has; on a range that has one it replaces it, null removes it; number, date and textLength take an operator, value2 only and always with between / notBetween; every kind takes ignoreBlank, inputTitle, inputMessage, errorStyle, errorTitle and errorMessage (the dialog's Input Message and Error Alert)",
   setFreeze: '0/0 unfreezes',
   setTabColor: 'null removes the color',
+  protectSheet:
+    "allow: what stays permitted; what it leaves out is as Excel's dialog starts (cells can be selected, the rest is locked), without allow a sheet keeps the permissions it has. No password: a sheet protected with one is refused",
   protectWorkbook: 'locks the sheet structure; no password',
   setFilterCriteria:
-    'needs a filter without criteria; values (null clears the column) or conditions, Advanced Filter: "> 100" = {filters: [{operator: greaterThan, value: "100"}]}, two joined by and (default: or)',
+    'needs a filter without criteria (this, setFilter and clearFilter refuse a table whose filter has some: change it in the app or Excel); values (null clears the column) or conditions, Advanced Filter: "> 100" = {filters: [{operator: greaterThan, value: "100"}]}, two joined by and (default: or)',
   setPageSetup:
     'paperSize 9 = A4, 1 = Letter; scale and fitToWidth/fitToHeight are exclusive; margins normal|wide|narrow; printArea/printTitles/header/footer null clears; rowBreaks/colBreaks replace the manual breaks',
   addPivot:
@@ -191,6 +193,9 @@ const EXAMPLES: Record<string, readonly string[]> = {
   setPageSetup: [
     '{"op":"setPageSetup","orientation":"landscape","paperSize":9,"fitToWidth":1,"fitToHeight":0}',
   ],
+  protectSheet: [
+    '{"op":"protectSheet","protected":true,"allow":{"sort":true,"autoFilter":true,"formatCells":true}}',
+  ],
   setNote: ['{"op":"setNote","address":"C1","text":"Unit price in EUR"}'],
   addTable: ['{"op":"addTable","range":"A1:C4","name":"Fruit"}'],
   addChart: ['{"op":"addChart","chartType":"column","dataRange":"A1:B4","title":"Quantity"}'],
@@ -202,6 +207,9 @@ const HEADER = [
   'Excel ops (`gladoffice sheet apply --ops`): a JSON array; every entry has "op". Address a worksheet with',
   '"sheet": "<name>" (omitted = the active sheet; `gladoffice sheet read` lists names). Ranges are A1:D9,',
   'rows are 1-based, columns are letters. Strings starting with "=" are formulas.',
+  'A date written as text stays text. A date is its day number with a number format: 2026-01-15 is 46037',
+  '(1462 less in a workbook with the 1904 date system), and formatRange gives the cell',
+  'format.numberFormat "yyyy-mm-dd".',
   FIELD_NOTATION,
 ]
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { z } from 'zod'
 import { OpError } from '@gladoffice/platform/op-catalog'
-import { setParagraphs, textParagraphs } from '../text/runs'
+import { directed, setParagraphs, textParagraphs } from '../text/runs'
 import type { ArtboardDocument, TextParagraph } from '../types'
 import { element, elementId, paragraphFields, type OpRecord } from './op-common'
 
@@ -57,7 +57,8 @@ export function applyParagraphOp(doc: ArtboardDocument, op: ParagraphOp): OpReco
     el,
     textParagraphs(el).map((p, i) => {
       if (chosen && !chosen.has(i)) return p
-      const next: TextParagraph = { ...p }
+      const next: TextParagraph =
+        op.rtl === undefined || op.align !== undefined ? { ...p } : { ...directed(p, !!op.rtl, el) }
       for (const k of KEYS) {
         const value = op[k]
         if (value === null) delete next[k]

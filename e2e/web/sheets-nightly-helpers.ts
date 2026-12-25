@@ -21,9 +21,9 @@ export async function newSheet(page: Page): Promise<FrameLocator> {
   await page.goto('/')
   await page.locator('.create-card.sheets').click()
   const frame = await editor(page, 'sheets')
-  const cellEditor = frame.locator('#univer-container [contenteditable="true"]').first()
-  await expect(cellEditor).toBeAttached()
-  await cellEditor.focus()
+  // while the workbook opens the frame is inert: it holds no focus and takes no keys
+  await expect(frame.locator('main.app-shell')).toHaveAttribute('aria-busy', 'false')
+  await frame.locator('#univer-container [contenteditable="true"]').first().focus()
   return frame
 }
 

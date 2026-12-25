@@ -4,6 +4,7 @@
  * bitmaps and pictures transferred back, every waiting call refused when the worker fails.
  * No timeout: a render or a search ends, and the page never waits on one.
  */
+import { isStaleChunkError } from '@gladoffice/platform/stale-chunk';
 import { PdfError } from '../errors';
 import type { MirrorRequest, MirrorResult } from './mirror';
 
@@ -36,8 +37,13 @@ export function createPdfiumWorker(): PdfiumWorker | null {
     const entry = waiting.get(data.id);
     if (!entry) return;
     waiting.delete(data.id);
-    if (data.error !== undefined) entry.reject(new PdfError(data.code, data.error));
-    else entry.resolve(data.value ?? null);
+    if (data.error === undefined) {
+      entry.resolve(data.value ?? null);
+      return;
+    }
+    // it keeps a failed import() failed: only a new worker asks the network again
+    if (!waiting.size && isStaleChunkError(data.error)) fail(new Error(data.error));
+    entry.reject(new PdfError(data.code, data.error));
   };
   worker.onerror = (event) => {
     event.preventDefault();

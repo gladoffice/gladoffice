@@ -1,0 +1,45 @@
+diff --git a/lib/es/index.js b/lib/es/index.js
+index d3fe83d..721bbdd 100644
+--- a/lib/es/index.js
++++ b/lib/es/index.js
+@@ -481,7 +481,9 @@ let DataValidationDropdownManagerService = class DataValidationDropdownManagerSe
+ 						defaultValue: cellStr,
+ 						multiple,
+ 						showEdit: (_this$_configService$ = (_this$_configService$2 = this._configService.getConfig("sheets-data-validation-ui.config")) === null || _this$_configService$2 === void 0 ? void 0 : _this$_configService$2.showEditOnDropdown) !== null && _this$_configService$ !== void 0 ? _this$_configService$ : true,
+-						showSearch: (_this$_configService$3 = (_this$_configService$4 = this._configService.getConfig("sheets-data-validation-ui.config")) === null || _this$_configService$4 === void 0 ? void 0 : _this$_configService$4.showSearchOnDropdown) !== null && _this$_configService$3 !== void 0 ? _this$_configService$3 : true
++						// Modified by GladOffice: beside the open cell editor no search field, which took the
++						// focus, and with it what was typed into the cell
++						showSearch: param.trigger !== "editor-bridge" && ((_this$_configService$3 = (_this$_configService$4 = this._configService.getConfig("sheets-data-validation-ui.config")) === null || _this$_configService$4 === void 0 ? void 0 : _this$_configService$4.showSearchOnDropdown) !== null && _this$_configService$3 !== void 0 ? _this$_configService$3 : true)
+ 					}
+ 				};
+ 				break;
+@@ -1524,10 +1526,17 @@ function DataValidationOptions(props) {
+ 
+ //#endregion
+ //#region src/views/components/detail/index.tsx
+-const debounceExecuteFactory = (commandService) => debounce(async (id, params, options, callback) => {
+-	const res = await commandService.executeCommand(id, params, options);
+-	callback === null || callback === void 0 || callback(res);
+-}, 1e3);
++// Modified by GladOffice: each kind of change waits by itself, as in one queue a change of the
++// options within the second dropped the choices; what still waits runs when the rule is left
++const debounceExecuteFactory = (commandService) => {
++	const waiting = new Map();
++	const execute = (id, params) => {
++		if (!waiting.has(id)) waiting.set(id, debounce((latest) => commandService.executeCommand(id, latest), 1e3));
++		waiting.get(id)(params);
++	};
++	execute.flush = () => waiting.forEach((run) => run.flush());
++	return execute;
++};
+ function getSheetIdByName(univerInstanceService, unitId, name) {
+ 	var _univerInstanceServic2;
+ 	if (unitId) {
+@@ -1563,6 +1572,7 @@ function DataValidationDetail() {
+ 		range: i
+ 	})));
+ 	const debounceExecute = useMemo(() => debounceExecuteFactory(commandService), [commandService]);
++	useEffect(() => () => debounceExecute.flush(), [debounceExecute]);
+ 	const [isRangeError, setIsRangeError] = useState(false);
+ 	const [isFocusRangeSelector, setIsFocusRangeSelector] = useState(false);
+ 	const rangeSelectorInstance = useRef(null);

@@ -18,6 +18,7 @@ import {
   type NotEvaluated,
   arrayFormulaCells,
   arrayFormulasWarning,
+  notEvaluatedWarning,
   boundingBox,
   recalcBands,
   recalcRangeForRead,
@@ -227,10 +228,11 @@ export async function sheetToCsv(
       columns: meta.columnCount,
       formulas,
       ...(notEvaluated ? { not_evaluated: notEvaluated } : {}),
-      ...(arrays.length || others.length
+      ...(arrays.length || notEvaluated || others.length
         ? {
             warnings: [
               ...(arrays.length ? [arrayFormulasWarning(arrays)] : []),
+              ...(notEvaluated ? [notEvaluatedWarning(notEvaluated)] : []),
               ...(others.length ? [otherSheetsWarning(meta.name, others, format)] : []),
             ],
           }

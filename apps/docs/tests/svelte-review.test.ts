@@ -60,6 +60,7 @@ function review() {
     revisionDisplay: 'all',
     onRevisionDisplay: vi.fn(),
     revisionCount: 2,
+    revisionsElsewhere: [],
     onAcceptRevision: vi.fn(),
     onRejectRevision: vi.fn(),
     onGotoRevision: vi.fn(),
@@ -170,6 +171,23 @@ it('Docs Svelte Review dispatches comment commands and revision menus', async ()
     else expect(ui.props[handler]).toHaveBeenCalledWith(argument)
     expect(ui.props.dropdown).toBeNull()
   }
+})
+
+it('Docs Svelte Review names the places beside the text that hold changes, and Accept All is open for them alone', async () => {
+  const ui = review()
+  ui.props.revisionCount = 0
+  ui.props.revisionsElsewhere = [
+    ['header', 2],
+    ['footnotes', 1],
+  ]
+  await tick()
+  await ui.click('ribbonAccept')
+  expect(document.querySelector('.also-in')!.textContent).toBe(
+    'Also in: headers (2), footnotes (1)',
+  )
+  expect(ui.button('ribbonAcceptOne', true).disabled).toBe(true)
+  await ui.click('ribbonAcceptAll', true)
+  expect(ui.props.onAcceptRevision).toHaveBeenCalledWith(true)
 })
 
 it('Docs Svelte Review rechecks read-only protection and forced tracking in open menus', async () => {

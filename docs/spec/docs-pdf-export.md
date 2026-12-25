@@ -57,6 +57,21 @@ export waits or renders hides it until the export ends (Progress above).
   orientations keep them in one file. Margins, columns, headers and footers (with
   their page numbers and first/even variants), notes, tables, images, shapes,
   watermarks and borders appear as laid out in the preview.
+- **Every word stands on one sheet, once.** The pages are measured on the editor's canvas,
+  whose column is as wide as the widest section needs, and each sheet shows a window of a
+  copy of the document. The copy is therefore laid out at the canvas's column width on every
+  sheet, whatever the width of the sheet's own section: laid out at the section's width, a
+  box that stood beside a float on the canvas dropped below it, and the lines after it slid
+  out of every window (until 2026-12-24 a portrait page next to a landscape one could lose
+  its last paragraphs). Every top-level block, one of no height too (a
+  picture in front of the text), has the width and the margins of its own section
+  (`--doc-content-w`), and what is placed in it or beside it is placed against those, on the
+  canvas and on the sheet, whether the section is narrower or wider than the canvas. On the
+  canvas a floating picture or text box moves there by `left` and `top`, not by a transform,
+  so it stays over or under the paragraphs beside it.
+- **Print measures in Print Layout.** The preview measures the canvas, so while it is open the
+  canvas is in Print Layout, whatever view the document is in; the view comes back when it
+  closes.
 - Every sheet paints the document's page colour, including `w:background` in an
   opened DOCX, in both the preview and the PDF copy. Text-relative page borders
   measure `w:space` in points (at most 31) to the border's inner edge. A header
@@ -91,7 +106,9 @@ export waits or renders hides it until the export ends (Progress above).
   boxes, page-break bands, header and footer guide lines, resize handles and anchor
   markers, and the display equation's Edit button) is hidden in the copy too;
   the sheet's on-screen page number is removed. The copy then waits for the font faces
-  that are loading in the editor's document (each face's own `loaded`, at most 10 s),
+  that are loading in the editor's document (each face's own `loaded`, at most 10 s, and
+  once per export for a face that does not come: `the PDF copies wait once for a face that
+never settles`),
   never for `document.fonts.ready`: WebKit keeps that font set "loading" with no face
   loading, which held one page 30 s to several minutes (`the PDF copy waits only for
 faces that are loading`, `the PDF copy stops waiting for a face that never settles`).
@@ -162,7 +179,8 @@ spacing, not as wider glyphs`); the text fill colour (`-webkit-text-fill-color`,
   (a table-of-contents leader runs far past its cell; drawn whole, its text overlapped
   the page number). Each face is embedded once per file, cut by hb-subset to the
   characters the document draws. Text no embedded face can draw, rotated or vertical
-  text and text inside SVG or MathML stays in the picture.
+  text and text inside SVG or MathML stays in the picture; the export handed back to the
+  command line names it (`pictureTexts`; conversions.md, Export front door).
 - Equations (MathML, inline and display) are drawn by the browser into the picture as
   they show on screen: radical signs, fraction bars, stretched delimiters and the piecewise
   brace sit where the preview puts them. Their characters are not read as PDF text,
@@ -223,7 +241,20 @@ across Noto Sans SC's files) is split where the face changes (`@gladoffice/pdf-t
 word is the run of letters the browser laid out on one line in reading order: a word
 wrapped in the middle is two words. RTL runs are bidi-resolved and shaped before
 embedding, with their original Unicode text preserved (fonts.md, Script fallback).
-Hangul and other scripts without a face stay in the picture.
+
+Hebrew is drawn by Liberation Sans. Arabic, Thai, Devanagari and Hangul come last, in the
+script fallback every editor shares (`scriptFaces`, `@gladoffice/fonts`; fonts.md, Script
+fallback, Docs and Sheets PDFs), so their words are real text whatever font laid them out
+on the page. They stand on the baseline of the text's own font, whose line box the browser
+reports (`FaceSource.fallback`; `a word in a fallback face stands on the baseline of its own
+font`). Text in a script without a face (Bengali, Tamil, emoji) stays in the picture, its
+whole text node with it.
+
+A picture's subset claims only the characters its page rule claims (`a page picture's CJK
+subsets claim only the characters of the page's own rule`). A line takes its height and
+baseline from the first face with a space: a CJK subset that claimed it made lines of
+Mangal or Leelawadee UI, and mixed lines, 2 px taller in the picture, and everything below
+slid down against the text (`26-mixed-scripts.docx`, table borders through the last rows).
 
 The page pictures replace the large bundled CJK faces with subsets of the same
 fallback (`picture-fonts.ts`), so the export cuts it once and shares it
@@ -353,6 +384,7 @@ Unit (`apps/docs/tests/docs-pdf-export.test.ts`, `apps/docs/tests/document-comma
 - `a PDF export writes GladOffice-font text as real text in that font`
 - `an export without a font's bytes names the font in its notice`
 - `the Docs PDF CJK fallback comes from the GladOffice Noto Sans SC subsets`
+- `Arabic, Hindi, Thai and Korean have faces that draw them, bold ones for bold text; Latin asks for none`
 - `the CJK fallback is cut once for the PDF text and the page pictures`
 - `Docs PDF pages keep each sheet's paper size and orientation`
 - `Docs PDF export writes rendered bytes through the shell export without save receipts`
@@ -415,23 +447,35 @@ Browser (`e2e/web/docs-print.spec.ts`, Chromium):
 
 - `Docs preview browser keeps rich page content, exports a PDF and prints`
 
+Every word on one sheet, once: `Docs prints every word once in a document of two page
+widths: …` (`e2e/web/docs-print-text.spec.ts`, small documents: a text box beside a hanging
+picture; a picture, a frame and a floating table at the right; a right-aligned table over a
+page; pictures in front of the text; a picture over the border; wide margins before slim ones;
+printed from Web Layout, Outline and Read Mode), `a block of no height has the width of its section too, a
+page gap has none` (`apps/docs/tests/pagination.test.ts`), `Docs keeps a picture over or under the
+text beside it where sections differ in width` (`e2e/web/docs-print-text.spec.ts`), `Docs preview lays every sheet out at the width the pages were measured at`
+(`apps/docs/tests/svelte-pagination-preview.test.ts`) and `a float has the room and the place
+of its section, never a width` (`apps/docs/tests/pagination.test.ts`). The same reader goes
+over a corpus of real files with `tools/docs-fidelity/print-text.mjs` (its README, Printed
+text).
+
 ## Bookmarks
 
 Audit D6 (2026-11-18): Word writes a PDF's bookmarks from the headings; so does Docs. Alpha
 (owner decision, 2026-11-19); no feature switch (it adds a
 small module to the PDF export, which loads only when the user exports).
 
-- Every heading 1 to 6 the PDF's pages show (a heading block, `h1`–`h6` directly in a page's
-  text) becomes a bookmark in the PDF's outline, titled with its text (spaces collapsed;
+- Every heading 1 to 6 the PDF's pages show (a heading block directly in a page's text:
+  `h1`–`h6`, or one numbered through its style, which is drawn as a list item with the
+  heading's `aria-level`) becomes a bookmark in the PDF's outline, titled with its number, as
+  in Word, and its text (spaces collapsed;
   an empty heading is left out) and pointing at the top of the heading on the page where
   it starts (`/XYZ` at its top, the zoom kept). Bookmarks nest by level: a heading holds
   the deeper ones after it, a skipped level nests one deep (a heading 4 under a heading 2
   is its child). Every level starts open, and the PDF opens with the bookmarks shown
   (`/PageMode /UseOutlines`). A document without headings gets no outline.
 - Headings come from the laid-out sheets, so the bookmarks follow the pages exactly as
-  exported. Headings inside tables, text boxes, headers and footers, and paragraphs that
-  are headings only through a numbered heading style (`docListItem`, which the navigation
-  pane lists), are not bookmarked (not seen in the sheets as headings; a later round).
+  exported. Headings inside tables, text boxes, headers and footers are not bookmarked.
 - **On by default.** File › Export PDF and the preview's Export PDF always write them. The
   option lives where the PDF export's options already are: the `pdf` group of
   `@gladoffice/platform/export-settings` (`bookmarks`, start on), which `exportAs('pdf',

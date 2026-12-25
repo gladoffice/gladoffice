@@ -66,6 +66,7 @@ export const isRelationshipType = (
     | 'chartsheet'
     | 'dialogsheet'
     | 'sheetMetadata'
+    | 'table'
     | 'xlMacrosheet'
     | 'xlIntlMacrosheet',
 ): boolean =>
@@ -272,7 +273,7 @@ export interface RelationshipTarget {
   readonly type: string
   /** the Target as written, references decoded */
   readonly target: string
-  /** the package path it names; undefined for an external target */
+  /** the package path it names; undefined for an external target or one that names no part */
   readonly part: string | undefined
   readonly external: boolean
 }
@@ -284,8 +285,8 @@ function sourceOfRelationships(relsPath: string): string {
 
 /**
  * Every relationship of a relationships part, read through the canonical reader and
- * resolved from the part it describes. A duplicate Id, an internal target that does not
- * decode or climbs out of the package, or two officeDocument relationships refuse.
+ * resolved from the part it describes. A duplicate Id or two officeDocument relationships
+ * refuse; a target that names no part is the caller's to judge, as only it knows the part it needs.
  */
 export function relationshipTargets(
   relsXml: string,
@@ -313,8 +314,6 @@ export function relationshipTargets(
     if (documents > 1) throw new NonCanonicalPart(relsPath, 'two officeDocument relationships')
     const external = value('TargetMode') === 'External'
     const part = external ? undefined : partPath(from, target.split('#', 1)[0] ?? '')
-    if (!external && part === null)
-      throw new NonCanonicalPart(relsPath, `a target that does not name a part (${target})`)
     found.push({ id, type, target, part: part ?? undefined, external })
   }
   return found

@@ -799,8 +799,7 @@ export function App({
   const chartSyncRef = useRef<{
     timer: ReturnType<typeof setTimeout> | null
     dirty: Map<string, CellBounds>
-    pending: Map<string, CellBounds>
-  }>({ timer: null, dirty: new Map(), pending: new Map() })
+  }>({ timer: null, dirty: new Map() })
 
   function queueChartDataSync(sheetId: string, bounds: CellBounds): void {
     queueChartDataSyncImpl(visualSyncContext(), sheetId, bounds)

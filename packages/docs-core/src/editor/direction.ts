@@ -2,31 +2,16 @@
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { Lang } from '@gladoffice/i18n'
+import { runSides } from '@gladoffice/docx-engine'
+import { firstStrongDir } from '@gladoffice/platform/text-direction'
 import { Extension } from '@tiptap/core'
-import { Plugin, PluginKey } from '@tiptap/pm/state'
-import { Mapping } from '@tiptap/pm/transform'
+import type { Mark, Node as PmNode } from '@tiptap/pm/model'
+import { Plugin, PluginKey, type Transaction } from '@tiptap/pm/state'
+import { createCarriedRanges, type Range } from './carried-ranges'
+import { TRACK_IGNORE } from './revision-fields'
 
 /** paragraph-like blocks that carry the bidi attribute */
 const DIR_BLOCKS = new Set(['docParagraph', 'docHeading', 'docListItem'])
-
-/** strong RTL (UAX#9 R/AL) scripts: Hebrew, Arabic, Syriac, Thaana, NKo, Samaritan, Mandaic */
-const RTL_CHAR =
-  /[\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Samaritan}\p{Script=Mandaic}]/u
-const LETTER = /\p{L}/u
-
-/**
- * Direction of the first strong directional character (dir="auto" semantics),
- * or null if none. Only letters decide: digits, combining marks, format
- * controls and punctuation (including script-Arabic marks like the Arabic
- * comma, which are bidi-neutral despite their script) are all weak.
- */
-export function firstStrongDir(text: string): 'ltr' | 'rtl' | null {
-  for (const ch of text) {
-    if (!LETTER.test(ch)) continue
-    return RTL_CHAR.test(ch) ? 'rtl' : 'ltr'
-  }
-  return null
-}
 
 /** effective direction: explicit w:bidi or the render-only inferred flag */
 export function effectiveBidi(attrs: Record<string, unknown>): boolean {
@@ -136,7 +121,7 @@ export function setParagraphDirection(editor: Editor, dir: 'ltr' | 'rtl'): boole
       state.doc.nodesBetween(from, to, (node, pos) => {
         if (!DIR_BLOCKS.has(node.type.name)) return
         if (node.attrs.bidi === undefined || effectiveBidi(node.attrs) === bidi) return
-        tr.setNodeMarkup(pos, undefined, dirFlipAttrs(node.attrs, bidi))
+        turnParagraph(tr, pos, dirFlipAttrs(node.attrs, bidi))
         changed = true
       })
       if (changed && dispatch) dispatch(tr)
@@ -145,82 +130,181 @@ export function setParagraphDirection(editor: Editor, dir: 'ltr' | 'rtl'): boole
     .run()
 }
 
+const isRtl = (node: PmNode) =>
+  node.marks.some((mark) => mark.type.name === 'docTextStyle' && mark.attrs.rtl)
+
+const plainText = (para: PmNode) =>
+  para.textBetween(0, para.content.size, '', (leaf) =>
+    leaf.type.name === 'hardBreak' ? '\n' : '\ufffc',
+  )
+
+/** Marks the paragraph's text between two offsets w:rtl by script, as Word does (run-sides.ts). */
+function markSides(tr: Transaction, pos: number, from: number, to: number): void {
+  const para = tr.doc.nodeAt(pos)!
+  const text = plainText(para)
+  // the spaces and signs beside new text go by the letters around them, so they are read again
+  while (from > 0 && !/\p{L}/u.test(text[from - 1]!)) from--
+  while (to < text.length && !/\p{L}/u.test(text[to]!)) to++
+  const sides = runSides(text, effectiveBidi(para.attrs))
+  const type = tr.doc.type.schema.marks.docTextStyle!
+  para.forEach((child, offset) => {
+    if (!child.isText || child.marks.some((mark) => mark.type.name === 'del')) return
+    const style = child.marks.find((mark) => mark.type === type)?.attrs
+    const start = Math.max(from, offset)
+    const part = sides.slice(start, Math.max(start, Math.min(to, offset + child.nodeSize)))
+    // a field's result stays one run: cut in two it would be saved as two fields
+    const field = child.marks.some((mark) => /^(instr|ref)Field$/.test(mark.type.name))
+    if (field && part.length < child.nodeSize) return
+    for (const { 0: side, index } of part.matchAll(field ? /.+/g : /l+|r+/g)) {
+      const at = pos + 1 + start + index
+      const rtl = side.includes('r')
+      // a Latin word in a file's own right-to-left run keeps that run's format
+      if (rtl === !!style?.rtl || (!rtl && style?.rawRPr)) continue
+      const attrs = { ...style, rtl: rtl || null, cs: rtl || null }
+      if (Object.values(attrs).some((value) => value !== null))
+        tr.addMark(at, at + side.length, type.create(attrs))
+      else tr.removeMark(at, at + side.length, type)
+    }
+  })
+}
+
+/** Turns a paragraph; the signs between its marked runs then stand on the other side. */
+export function turnParagraph(tr: Transaction, pos: number, attrs: Record<string, unknown>): void {
+  tr.setNodeMarkup(pos, undefined, attrs)
+  const { content } = tr.doc.nodeAt(pos)!
+  if (content.content.some(isRtl)) markSides(tr, pos, 0, content.size)
+}
+
+/** text a person or a tool put in: not a load, an Undo or what a plugin adds to an edit */
+const putsIn = (tr: Transaction): boolean =>
+  (tr.getMeta('appendedTransaction') ?? tr) === tr &&
+  tr.getMeta('addToHistory') !== false &&
+  tr.getMeta('preventUpdate') === undefined &&
+  !tr.getMeta('history$')
+
+/** where new text stands; `over`: letters stood there before */
+interface Added extends Range {
+  over: boolean
+}
+
 /**
- * Auto-detect paragraph direction while typing (Word's "detect language"):
- * when a text insertion gives a paragraph its first strong directional
- * character, the paragraph's bidi flag follows that character. Paragraphs
- * that already contained strong text are never touched, so existing content
- * and explicit direction choices survive edits.
+ * The direction of new text, typed, pasted or written by a tool (docs-direction-controls-ui.md).
+ * A paragraph follows its first letter (Word's "detect language"); one that had letters before
+ * is never turned, so existing content and explicit choices survive edits. The runs are marked
+ * by script, only where the text is new.
  */
 export const AutoDirectionExtension = Extension.create({
   name: 'autoDirection',
 
   addProseMirrorPlugins() {
     const editor = this.editor
+    // kept while an input method composes: new markup would break the text it holds
+    const added = createCarriedRanges<Added>()
     return [
       new Plugin({
         key: new PluginKey('autoDirection'),
+        props: {
+          handleDOMEvents: {
+            // ProseMirror often dispatches nothing when a composition ends
+            compositionend: (view) => {
+              setTimeout(() => {
+                if (added.some() && !view.isDestroyed) view.dispatch(view.state.tr)
+              }, 0)
+              return false
+            },
+          },
+        },
         appendTransaction(transactions, oldState, newState) {
-          if (!transactions.some((tr) => tr.docChanged)) return null
-          // rewriting the paragraph DOM mid-composition would break the IME
-          if (editor.view?.composing) return null
+          for (const tr of transactions)
+            tr.steps.forEach((step, i) => {
+              const old = tr.docs[i]!
+              const map = step.getMap()
+              const fresh: Added[] = []
+              if (putsIn(tr)) {
+                map.forEach((oldFrom, oldTo, from, to) => {
+                  const over =
+                    !!firstStrongDir(old.textBetween(oldFrom, oldTo)) &&
+                    !added.holds(oldFrom, oldTo)
+                  fresh.push({ from, to, over })
+                })
+                // Clear Formatting or a style takes the whole text style off, w:rtl with it
+                const { mark, from, to } = step as { mark?: Mark; from?: number; to?: number }
+                if (mark?.type.name === 'docTextStyle')
+                  old.nodesBetween(from!, to!, (node, pos) => {
+                    if (isRtl(node))
+                      fresh.push({
+                        from: Math.max(pos, from!),
+                        to: Math.min(pos + node.nodeSize, to!),
+                        over: true,
+                      })
+                  })
+              }
+              added.carry(map)
+              fresh.forEach(added.add)
+            })
+          if (editor.view?.composing || transactions.some((tr) => tr.getMeta('composition')))
+            return null
+          const ranges = added.take().filter(({ from, to }) => from < to)
 
-          // only plain text insertions (typing, text paste) qualify; block-level
-          // replacements (document load, Enter splits, AI edits) are skipped
-          let textInserted = false
-          for (const tr of transactions) {
-            for (const step of tr.steps) {
-              const slice = (step as { slice?: { content?: import('@tiptap/pm/model').Fragment } })
-                .slice
-              if (!slice?.content || slice.content.childCount === 0) continue
-              let onlyText = true
-              slice.content.forEach((child) => {
-                if (!child.isText) onlyText = false
-              })
-              if (onlyText) textInserted = true
-              else return null
+          const blocks = new Map<number, { node: PmNode; whole: boolean; parts: Added[] }>()
+          for (const { from, to, over } of ranges)
+            newState.doc.nodesBetween(from, to, (node, pos) => {
+              if (!node.isTextblock) return true
+              const block = blocks.get(pos) ?? { node, whole: false, parts: [] }
+              const part = {
+                from: Math.max(from - pos - 1, 0),
+                to: Math.min(to - pos - 1, node.content.size),
+                over,
+              }
+              if (part.from >= part.to) return false
+              block.whole ||= from <= pos && to >= pos + node.nodeSize
+              block.parts.push(part)
+              blocks.set(pos, block)
+              return false
+            })
+
+          const { tr } = newState
+          let before: Set<unknown> | undefined
+          for (const [pos, { node, whole, parts }] of blocks) {
+            if (whole) {
+              // a block that only moved, or changed its kind, holds no new text
+              if (!before) {
+                const old = (before = new Set<unknown>())
+                oldState.doc.descendants((had) => void old.add(had.content))
+              }
+              if (before.has(node.content)) continue
             }
+            const { attrs } = node
+            const text = plainText(node)
+            const dir = firstStrongDir(text)
+            const bidi = dir === 'rtl'
+            const others = () =>
+              Array.from({ length: text.length }, (_, i) =>
+                parts.some((part) => part.from <= i && i < part.to) ? '' : text[i],
+              ).join('')
+            if (
+              dir &&
+              attrs.bidi !== undefined &&
+              (whole
+                ? bidi && !attrs.bidi
+                : bidi !== effectiveBidi(attrs) && !parts.some((part) => part.over)) &&
+              !firstStrongDir(others())
+            )
+              tr.setNodeMarkup(
+                pos,
+                undefined,
+                // a new block's alignment is the one to show already; at the caret it turns as
+                // with the ribbon's button, so that the two round-trip
+                whole ? { ...attrs, bidi, bidiInferred: false } : dirFlipAttrs(attrs, bidi),
+              )
+            // Markdown and text files hold no runs to mark
+            if (newState.doc.attrs.markdownId) continue
+            for (const { from, to } of parts) markSides(tr, pos, from, to)
           }
-          if (!textInserted) return null
-
-          const $head = newState.selection.$head
-          let depth = 0
-          for (let d = $head.depth; d > 0; d -= 1) {
-            if (DIR_BLOCKS.has($head.node(d).type.name)) {
-              depth = d
-              break
-            }
-          }
-          if (depth === 0) return null
-          const para = $head.node(depth)
-          if (para.attrs.bidi === undefined) return null
-          const dir = firstStrongDir(para.textContent)
-          if (!dir) return null
-          const bidi = dir === 'rtl'
-          if (effectiveBidi(para.attrs) === bidi) return null
-
-          // the flip only happens on the paragraph's first strong character:
-          // if the pre-change paragraph already had one, leave it alone
-          const mapping = new Mapping()
-          for (const tr of transactions) mapping.appendMapping(tr.mapping)
-          const oldPos = Math.min(
-            mapping.invert().map(newState.selection.head),
-            oldState.doc.content.size,
-          )
-          const $old = oldState.doc.resolve(oldPos)
-          for (let d = $old.depth; d > 0; d -= 1) {
-            if (!DIR_BLOCKS.has($old.node(d).type.name)) continue
-            if (firstStrongDir($old.node(d).textContent)) return null
-            break
-          }
-
-          // same attrs as the manual toggle, so auto-detect and ribbon
-          // round-trip to the user's original alignment
-          return newState.tr.setNodeMarkup(
-            $head.before(depth),
-            undefined,
-            dirFlipAttrs(para.attrs, bidi),
-          )
+          if (!tr.docChanged) return null
+          // part of the edit for Undo and Track Changes; what the caret carries stays
+          if (newState.storedMarks) tr.setStoredMarks(newState.storedMarks)
+          return tr.setMeta(TRACK_IGNORE, true)
         },
       }),
     ]

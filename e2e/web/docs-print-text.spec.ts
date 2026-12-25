@@ -1,0 +1,294 @@
+// SPDX-License-Identifier: Apache-2.0
+// Every word of a document stands on one sheet of Print and Export PDF, once
+// (docs/spec/docs-pdf-export.md, Sheets of a document with several page widths). Small
+// documents; tools/docs-fidelity/print-text.mjs reads a corpus with the same reader.
+import { expect, test, type FrameLocator, type Page } from '@playwright/test'
+import { buildDocx, TINY_PNG_BASE64 } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { readPrintedText } from '../../tools/docs-fidelity/printed-text.mjs'
+import { dropFile, editor, fallbackFileApis } from './helpers'
+
+test.slow()
+
+const EMU = 9525
+const p = (text: string, pPr = '', before = '') =>
+  `<w:p><w:pPr>${pPr}</w:pPr>${before}<w:r><w:t xml:space="preserve">${text}</w:t></w:r></w:p>`
+const lines = (tag: string, count: number) =>
+  Array.from({ length: count }, (_, i) => p(`${tag} line ${i + 1} must stand on a page.`)).join('')
+const LONG = 'Words that wrap beside the float, so that their height tells its room. '.repeat(6)
+
+const sectPr = (landscape: boolean, margin = 1440) =>
+  `<w:sectPr><w:pgSz ${landscape ? 'w:w="16838" w:h="11906" w:orient="landscape"' : 'w:w="11906" w:h="16838"'}/>` +
+  `<w:pgMar w:top="1440" w:right="${margin}" w:bottom="1440" w:left="${margin}" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>`
+
+let drawings = 0
+type X = number | 'right' | 'center'
+/** A floating drawing: at `x` in the column, or aligned to it. */
+function anchor(uri: string, body: string, wrap: string, w: number, h: number, x: X, y = 20) {
+  drawings += 1
+  const place =
+    typeof x === 'string' ? `<wp:align>${x}</wp:align>` : `<wp:posOffset>${x * EMU}</wp:posOffset>`
+  return (
+    '<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="114300" distR="114300" simplePos="0" ' +
+    `relativeHeight="${drawings}" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">` +
+    `<wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="column">${place}</wp:positionH>` +
+    `<wp:positionV relativeFrom="paragraph"><wp:posOffset>${y * EMU}</wp:posOffset></wp:positionV>` +
+    `<wp:extent cx="${w * EMU}" cy="${h * EMU}"/><wp:${wrap}/>` +
+    `<wp:docPr id="${drawings}" name="Drawing ${drawings}"/><a:graphic><a:graphicData uri="${uri}">` +
+    `${body}</a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>`
+  )
+}
+const shape = (w: number, h: number) =>
+  `<a:xfrm><a:off x="0" y="0"/><a:ext cx="${w * EMU}" cy="${h * EMU}"/></a:xfrm>` +
+  '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>'
+const picture = (w: number, h: number, x: X, wrap = 'wrapSquare wrapText="bothSides"', y = 20) =>
+  anchor(
+    'http://schemas.openxmlformats.org/drawingml/2006/picture',
+    '<pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="p"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill>' +
+      '<a:blip r:embed="rIdPic"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>' +
+      `<pic:spPr>${shape(w, h)}</pic:spPr></pic:pic>`,
+    wrap,
+    w,
+    h,
+    x,
+    y,
+  )
+const textBox = (text: string, w: number, h: number, x: number) =>
+  anchor(
+    'http://schemas.microsoft.com/office/word/2010/wordprocessingShape',
+    `<wps:wsp><wps:cNvSpPr txBox="1"/><wps:spPr>${shape(w, h)}</wps:spPr>` +
+      `<wps:txbx><w:txbxContent>${p(text)}</w:txbxContent></wps:txbx><wps:bodyPr/></wps:wsp>`,
+    'wrapNone',
+    w,
+    h,
+    x,
+  )
+const table = (tag: string, rows: number, width: number, place: string) => {
+  const cell = (row: number, col: string) =>
+    `<w:tc><w:tcPr><w:tcW w:w="${width / 2}" w:type="dxa"/></w:tcPr>${p(`${tag} ${row} ${col}`)}</w:tc>`
+  const body = Array.from({ length: rows }, (_, i) => `<w:tr>${cell(i, 'a')}${cell(i, 'b')}</w:tr>`)
+  return (
+    `<w:tbl><w:tblPr>${place}<w:tblW w:w="${width}" w:type="dxa"/></w:tblPr><w:tblGrid>` +
+    `<w:gridCol w:w="${width / 2}"/><w:gridCol w:w="${width / 2}"/></w:tblGrid>${body.join('')}</w:tbl>`
+  )
+}
+const frame = (tag: string, x: X = 'right') =>
+  p(
+    `${tag} framed words`,
+    '<w:framePr w:w="3000" w:h="1800" w:hRule="exact" w:hSpace="180" w:wrap="around" ' +
+      `w:vAnchor="text" w:hAnchor="margin" w:xAlign="${x}" w:y="1"/>`,
+  )
+const floatRight =
+  '<w:tblpPr w:leftFromText="180" w:rightFromText="180" w:vertAnchor="text" ' +
+  'w:horzAnchor="margin" w:tblpX="5026" w:tblpY="1"/>'
+
+interface Kind {
+  /** what stands near the top of the first and the last section */
+  body?: (tag: string) => string
+  /** what ends the first two sections */
+  end?: string
+  /** the element whose right edge is its column's, or whose middle is */
+  right?: string
+  center?: string
+  /** side margins of the first and the last section; the pages are then all portrait */
+  margins?: [number, number]
+  /** the layout the document is printed from */
+  view?: 'Web Layout' | 'Outline' | 'Read Mode'
+}
+const FRONT = '.doc-img-float img'
+const KINDS: Record<string, Kind> = {
+  'a picture at the right in front of the text': {
+    body: () => `<w:p>${picture(160, 60, 'right', 'wrapNone')}</w:p>`,
+    right: FRONT,
+  },
+  'a picture in the middle in front of the text': {
+    body: () => `<w:p>${picture(160, 60, 'center', 'wrapNone')}</w:p>`,
+    center: FRONT,
+  },
+  'a picture that reaches below the last line of its section': {
+    end: p('The picture hangs over the border.', '', picture(200, 300, 0)),
+  },
+  'a right-aligned table, wide margins before slim ones': {
+    body: (tag) => table(`${tag} aligned`, 4, 4000, '<w:jc w:val="right"/>'),
+    right: 'table.doc-table',
+    margins: [2880, 720],
+  },
+  'a picture at the right, wide margins before slim ones': {
+    body: (tag) => `<w:p>${picture(160, 60, 'right')}</w:p>` + p(`${tag} ${LONG}`),
+    right: '.doc-protected[class*="-right"]',
+    margins: [2880, 720],
+  },
+  'a centred frame, wide margins before slim ones': {
+    body: (tag) => frame(tag, 'center') + p(`${tag} ${LONG}`),
+    center: '.doc-para-frame',
+    margins: [2880, 720],
+  },
+  'printed from Web Layout': {
+    body: (tag) => p(`${tag} ${LONG}`).repeat(8),
+    view: 'Web Layout',
+  },
+  'printed from Outline': { body: (tag) => p(`${tag} ${LONG}`).repeat(8), view: 'Outline' },
+  'printed from Read Mode': { body: (tag) => p(`${tag} ${LONG}`).repeat(8), view: 'Read Mode' },
+  'a text box beside a picture that hangs from the paragraph before': {
+    body: (tag) =>
+      p(`${tag} The picture hangs here.`, '', picture(80, 100, 0)) +
+      `<w:p>${textBox(`${tag} box`, 120, 60, 200)}</w:p>`,
+  },
+  'a picture at the right with text beside it': {
+    body: (tag) => `<w:p>${picture(260, 200, 'right')}</w:p>` + p(`${tag} ${LONG}`),
+    right: '.doc-protected[class*="-right"]',
+  },
+  'a frame at the right with text beside it': {
+    body: (tag) => frame(tag) + p(`${tag} ${LONG}`),
+    right: '.doc-para-frame-float',
+  },
+  'a floating table at the right with text beside it': {
+    body: (tag) => table(`${tag} floating`, 6, 4000, floatRight) + p(`${tag} ${LONG}`),
+    right: '.doc-table-float-right',
+  },
+  'a right-aligned table that runs over a page': {
+    body: (tag) => table(`${tag} aligned`, 60, 4000, '<w:jc w:val="right"/>'),
+    right: 'table.doc-table',
+  },
+}
+
+async function openKind(page: Page, kind: Kind): Promise<FrameLocator> {
+  const { body = () => '', end = '', margins } = kind
+  const bytes = await buildDocx({
+    bodyXml:
+      lines('First', 3) +
+      body('First') +
+      lines('First again', 40) +
+      end +
+      `<w:p><w:pPr>${sectPr(false, margins?.[0])}</w:pPr></w:p>` +
+      lines('Wide', 30) +
+      end +
+      `<w:p><w:pPr>${sectPr(!margins)}</w:pPr></w:p>` +
+      body('Last') +
+      lines('Last again', 45),
+    sectPrXml: sectPr(false, margins?.[1]),
+    docRootExtraAttrs:
+      'xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"',
+    extraRels:
+      '<Relationship Id="rIdPic" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/p.png"/>',
+    binaryParts: [
+      {
+        path: 'word/media/p.png',
+        base64: TINY_PNG_BASE64,
+        extension: 'png',
+        contentType: 'image/png',
+      },
+    ],
+  })
+  await dropFile(
+    page,
+    'Widths.docx',
+    Buffer.from(bytes),
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  )
+  const docs = await editor(page, 'docs')
+  // the document's own editor comes first: a text box holds one of its own
+  await expect(docs.locator('.editor-scroll .tiptap').first()).toContainText('Last again line 45')
+  return docs
+}
+
+test('Docs keeps a picture over or under the text beside it where sections differ in width', async ({
+  page,
+}) => {
+  const pictures = [picture(160, 60, 300, 'wrapNone'), picture(160, 90, 40, 'wrapNone', -60)]
+  const kind: Kind = {
+    body: (tag) =>
+      p(`${tag} ${LONG}`) +
+      `<w:p>${pictures[1].replace('behindDoc="0"', 'behindDoc="1"')}</w:p>` +
+      p(`${tag} ${LONG}`) +
+      `<w:p>${pictures[0]}</w:p>` +
+      p(`${tag} ${LONG}`),
+  }
+  await fallbackFileApis(page)
+  await page.goto('/')
+  /** each picture: is it painted over the paragraph it reaches into, and how far down it stands */
+  const read = async (shown: Kind) => {
+    const docs = await openKind(page, shown)
+    const blocks = docs.locator('.editor-scroll .tiptap').first()
+    const shifted = blocks.locator(':scope > .doc-img-float.doc-col-block')
+    await expect(shifted).toHaveCount(shown.margins ? 0 : 4)
+    return blocks.evaluate((root) =>
+      [...root.querySelectorAll(':scope > .doc-img-float')].map((wrap) => {
+        const behind = wrap.matches('.img-wrap-behind')
+        const text = behind ? wrap.previousElementSibling! : wrap.nextElementSibling!
+        text.scrollIntoView({ block: 'center' })
+        const drawn = wrap.querySelector('img')!
+        const [a, b] = [drawn.getBoundingClientRect(), text.getBoundingClientRect()]
+        const y = (Math.max(a.top, b.top) + Math.min(a.bottom, b.bottom)) / 2
+        const stack = document.elementsFromPoint((a.left + a.right) / 2, y)
+        return {
+          behind,
+          over: stack.indexOf(drawn) < stack.findIndex((el) => text.contains(el)),
+          hit: stack.includes(drawn),
+          left: Math.round(a.left - b.left),
+          top: Math.round(a.top - b.top),
+        }
+      }),
+    )
+  }
+  const one = await read({ ...kind, margins: [1440, 1440] })
+  expect(one.map(({ behind, over, hit }) => ({ behind, over, hit }))).toEqual([
+    { behind: true, over: false, hit: true },
+    { behind: false, over: true, hit: true },
+    { behind: true, over: false, hit: true },
+    { behind: false, over: true, hit: true },
+  ])
+  await page.goto('/')
+  expect(await read(kind)).toEqual(one)
+})
+
+for (const [name, kind] of Object.entries(KINDS)) {
+  test(`Docs prints every word once in a document of two page widths: ${name}`, async ({
+    page,
+  }) => {
+    await fallbackFileApis(page)
+    await page.goto('/')
+    const docs = await openKind(page, kind)
+    if (kind.view) {
+      const view = docs.getByRole('button', { name: kind.view, exact: true }).first()
+      await view.click()
+      await expect(view).toHaveAttribute('aria-pressed', 'true')
+    }
+    await docs.locator('.editor-scroll .tiptap').first().press('ControlOrMeta+p')
+    // not toBeVisible: the print dialog hides the sheets it stands over
+    await expect(docs.locator('.pv-page').first()).toBeAttached()
+    const read = () => docs.locator('body').evaluate(readPrintedText)
+    await expect
+      .poll(async () => {
+        const { missing, cut, doubled } = await read()
+        return { missing, cut, doubled }
+      })
+      .toEqual({ missing: [], cut: [], doubled: [] })
+    expect((await read()).words).toBeGreaterThan(700)
+
+    // on the first and the last section's first sheet, it stands in its own section's column
+    const placed = kind.right ?? kind.center
+    if (!placed) return
+    for (const [nth, section] of [0, 2].entries()) {
+      const past = await docs
+        .locator(`.pv-page[data-pv-section="${section}"]`)
+        .first()
+        .evaluate(
+          (sheet, { selector, nth, margin, center }) => {
+            const [of, own] = [sheet, sheet.querySelectorAll(selector)[nth]].map((el) =>
+              el.getBoundingClientRect(),
+            )
+            return center
+              ? (own.left + own.right - of.left - of.right) / 2
+              : own.right - (of.right - margin)
+          },
+          {
+            selector: `.pv-content > ${placed}`,
+            nth,
+            margin: (kind.margins?.[nth] ?? 1440) / 15,
+            center: !!kind.center,
+          },
+        )
+      expect(Math.abs(past)).toBeLessThan(8)
+    }
+  })
+}

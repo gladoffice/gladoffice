@@ -423,5 +423,21 @@
   "c3469e6c45142491": "Einzelbilder aus .glad-Dateien: Code, dem Sie vertrauen, in einer Sandbox ausführen, andernfalls Standbilder verwenden",
   "69226b7234a79b3c": "video→gif: s",
   "00caa6b76b6a8cfe": "Video 30, gif/apng/webp 15; video→gif 1-24",
-  "35d1e8fd613ca22a": "svg: px; video→gif: 16-720 (480)"
+  "35d1e8fd613ca22a": "svg: px; video→gif: 16-720 (480)",
+  "a57cc9f54ec05014": "strict (Standard): bei einer abgelehnten Operation wird nichts geschrieben; best-effort: schreibt die gültigen Operationen (image, audio: die vor der ersten abgelehnten) und antwortet mit partial",
+  "665bce9cf831b1fc": "Kennwort einer verschlüsselten Datei (bleibt beim Speichern erhalten)",
+  "d5d4a482686361ff": "Kennwort für eine verschlüsselte PDF-, .docx-, .xlsx- oder .pptx-Datei",
+  "3886db866862b208": "xlsx→csv, csv→xlsx: XX, z. B. DE, US",
+  "5970d1e188f6819e": "Eine Arbeitsmappe aus Daten (data) erstellen: 2-dimensionales Array von Zellwerten, { \"sheets\": [{ \"name\", \"rows\" }] } für mehrere Arbeitsblätter oder eine .csv-/.json-Datei. Zeichenketten mit einem führenden \"=\" sind Formeln; ein Datum ist die Zelle { \"date\": \"2026-01-15\" }. Genau einen der Parameter data oder from angeben. Für Formatierungen, Diagramme und weitere Arbeitsblätter sheet_apply verwenden.",
+  "4477aec88e353ae4": "detail.fingerprint von read; eine seitdem geänderte Datei wird abgelehnt (stale)",
+  "a4a07ed7f9d5f2f7": "Autor der nachverfolgten Änderungen (track) sowie der Kommentare und Antworten, deren Operation keinen nennt",
+  "a6ec6cbc66f283b5": "Inhaltsänderungen als nachverfolgte Änderungen aufzeichnen (Autor: author, Standard \"AI Assistant\"); eine Änderung, die sich nicht aufzeichnen lässt (Kopfzeilen, Fuß- und Endnoten, Seiteneinrichtung), wird in der Antwort genannt",
+  "713a75925646bad3": "listet die Felder (SEQ, REF, DATE, PAGE, TOC …) des Textkörpers mit ihrem Blockindex (lastBlockIndex: wo ein Feld über mehrere Blöcke endet) sowie die der Kopf- und Fußzeilen mit ihrem Teil, nicht die in Fuß- und Endnoten: Feldfunktion, zwischengespeichertes Ergebnis und ob Word es beim Öffnen neu berechnet",
+  "3a2b87a06fdb76ab": "Kennwort einer verschlüsselten Datei",
+  "4ca5740f5870a4c4": "Kennwort einer verschlüsselten Vorlage (bleibt in den zusammengeführten Dateien erhalten)",
+  "3f8ebf835309b440": "Durchsucht die CC0-Bibliothek mit 3D-Modellen: IDs, Namen, Kategorien, Größen in Metern, Dreiecke. Verwenden Sie eine ID als {\"op\":\"addModel3d\",\"page\":0,\"src\":\"model:<id>\"} in design_apply. Meldet es, wenn die Bibliothek nicht installiert ist.",
+  "db281c10543b76c6": "Kennwort für eine verschlüsselte .docx-, .xlsx- oder .pptx-Datei",
+  "44b53741b774fd71": "Kennwort einer verschlüsselten .xlsx-Datei (bleibt beim Speichern erhalten)",
+  "f16fa34aca367638": "nur die angegebenen Spalten des Bereichs, z. B. A,C,E:G",
+  "544dd0cc8e42641d": "Kennwort einer verschlüsselten .pptx-Datei (bleibt beim Speichern erhalten)"
 }

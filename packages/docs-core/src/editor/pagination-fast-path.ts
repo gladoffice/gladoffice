@@ -3,6 +3,7 @@
 import type { Transaction } from '@tiptap/pm/state'
 import { AddMarkStep, RemoveMarkStep, ReplaceStep } from '@tiptap/pm/transform'
 import type { BlockBox, PageSlice } from '../pagination-types'
+import { changedRanges } from './carried-ranges'
 
 /**
  * Word-style fast repagination check. A keystroke inside one paragraph that
@@ -109,26 +110,8 @@ export function blocksKeepSlicing(
  * (document attributes), which means the whole document.
  */
 export function firstChangedTopLevelIndex(tr: Transaction): number | null {
-  const maps = tr.mapping.maps
   let min = Infinity
-  let unknown = false
-  tr.steps.forEach((step, i) => {
-    const carry = (pos: number) => {
-      let p = pos
-      for (let j = i + 1; j < maps.length; j++) p = maps[j].map(p, -1)
-      return p
-    }
-    let moved = false
-    maps[i].forEach((_oldStart, _oldEnd, newStart) => {
-      moved = true
-      min = Math.min(min, carry(newStart))
-    })
-    if (moved) return
-    const s = step as { from?: unknown; pos?: unknown }
-    if (typeof s.from === 'number') min = Math.min(min, carry(s.from))
-    else if (typeof s.pos === 'number') min = Math.min(min, carry(s.pos))
-    else unknown = true
-  })
-  if (unknown || min === Infinity) return null
+  for (const { from } of changedRanges([tr]) ?? []) min = Math.min(min, from)
+  if (min === Infinity) return null
   return tr.doc.resolve(Math.max(0, Math.min(min, tr.doc.content.size))).index(0)
 }

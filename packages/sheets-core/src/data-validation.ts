@@ -8,12 +8,12 @@
  */
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { DvRule } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { dvListText, typedChoices, univerListText } from '@gladoffice/xlsx-gateway/glad/dv-list'
 
 /** Univer's DataValidationErrorStyle: INFO 0, STOP 1, WARNING 2 */
 export const DV_ERROR_STYLES = { information: 0, stop: 1, warning: 2 } as const
 
-/** Excel's lengths, which the op's schema (`dvRuleSchema`) has too: a list joined by commas, and the texts */
-export const DV_LIST_MAX = 255
+/** Excel's lengths, which the op's schema (`dvRuleSchema`) has too */
 export const DV_TEXT_MAX = { errorTitle: 32, error: 255, promptTitle: 32, prompt: 255 } as const
 
 /**
@@ -54,7 +54,7 @@ function criteria(rule: DvRule): Record<string, unknown> {
     case 'list':
       return {
         type: 'list',
-        formula1: rule.values.join(','),
+        formula1: univerListText(rule.values.join(',')),
         showDropDown: rule.showDropdown ?? true,
       }
     case 'listRef':
@@ -248,12 +248,13 @@ export function resolveDvListSource(source: string, file?: DvListSourceContext):
 /**
  * Excel ignores the spaces around a literal list's items (`"Yes, No"`), Univer splits on the
  * bare comma; a quote is doubled on write, so it is undoubled here or each save grows it.
+ * Up to dev.4 a list typed in the panel was saved as Univer's JSON: it reads as its choices.
  */
-function trimListItems(items: string): string {
-  return items
-    .split(',')
-    .map((item) => item.trim().replaceAll('""', '"'))
-    .join(',')
+function trimListItems(literal: string): string {
+  const text = literal.replaceAll('""', '"')
+  if (typedChoices(text)?.length) return dvListText(text) ?? text
+  const items = text.split(',').map((item) => item.trim())
+  return univerListText(items.join(','))
 }
 
 interface DvModelRead {
@@ -271,9 +272,11 @@ interface DvModelRead {
 }
 
 export function dvRuleSummary(rule: DvModelRead): string {
-  const parts = [rule.type, rule.operator, rule.formula1, rule.formula2].filter(
-    (part) => part !== undefined && part !== '',
-  )
+  const { formula1 = '' } = rule
+  const criteria = rule.type?.startsWith('list')
+    ? [dvListText(formula1) ?? formula1]
+    : [rule.operator, formula1, rule.formula2]
+  const parts = [rule.type, ...criteria].filter((part) => part !== undefined && part !== '')
   return [parts.join(' '), ...dvMessages(rule)].join('; ')
 }
 

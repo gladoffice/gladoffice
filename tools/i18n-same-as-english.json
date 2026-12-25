@@ -2650,6 +2650,7 @@
   ],
   "packages/image-editor/src/late/locales|lookSepia": ["de", "es", "nl", "pl", "id", "ms"],
   "packages/image-editor/src/late/locales|lookWarm": ["de", "nl"],
+  "packages/image-editor/src/late/locales|lossKnockout": ["id"],
   "packages/image-editor/src/late/locales|ocrArea": ["it", "id"],
   "packages/image-editor/src/late/locales|paperPastel": ["fr", "es", "pt", "nl", "id", "ms"],
   "packages/image-editor/src/late/locales|pixelEraser": ["fr", "de", "pt", "it", "nl", "cs"],

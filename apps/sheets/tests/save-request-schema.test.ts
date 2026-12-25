@@ -81,6 +81,7 @@ describe('workbookSaveRequestSchema', () => {
         {
           sheetId,
           rules: many(600, () => ({ ranges: many(200, area), stopIfTrue: false, rule: {} })),
+          shown: many(600, (n) => ({ n, type: 'expression', priority: n })),
         },
       ],
       noteStates: [
@@ -118,6 +119,7 @@ describe('workbookSaveRequestSchema', () => {
       values: [{ fieldIndex: 1, agg: 'sum', name: long }],
     }
     const refresh = {
+      path: 'xl/pivotTables/pivotTable1.xml',
       cachePath: 'xl/pivotCache/pivotCacheDefinition1.xml',
       sheetId: 'sheet-1',
       newOutputRef: 'A1:B4',

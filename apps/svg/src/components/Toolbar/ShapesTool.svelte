@@ -88,7 +88,7 @@
       {@attach submenuOf(button)}
     >
       {#if failed}
-        <p class="shapes-flyout-error">{t('shapes.loadFailed')}</p>
+        <p class="shapes-flyout-error" role="alert">{t('shapes.loadFailed')}</p>
       {/if}
       {#if ShapesGallery}<ShapesGallery onPick={pick} />{/if}
     </div>

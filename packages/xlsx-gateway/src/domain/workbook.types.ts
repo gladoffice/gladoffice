@@ -22,6 +22,8 @@ export type CellScalar = string | number | boolean | null
 export interface CellState {
   readonly value: CellScalar
   readonly formula?: string | undefined
+  /** the formula fills more cells than its own; unset, its text decides */
+  readonly spills?: boolean | undefined
   /** raw model value where `value` is the rendered display text (numfmt
    * interceptors rewrite dates/formatted numbers into strings); ops that must
    * not corrupt cell types read this when present */

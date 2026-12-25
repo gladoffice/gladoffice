@@ -239,6 +239,14 @@ class MirrWithoutNaN extends builtin(functionFinancial, 'MIRR') {
   }
 }
 
+/** Univer sorts in place the rows it gets, which every other formula with the same range reads. */
+class SortOfCopy extends builtin(functionLookup, 'SORT') {
+  override calculate(from: BaseValueObject, ...how: BaseValueObject[]): BaseValueObject {
+    const copy = from.isArray() ? (from as ArrayValueObject).mapValue((value) => value) : from
+    return super.calculate(copy, ...how) as BaseValueObject
+  }
+}
+
 /** The formula text of a cell the editor installed as its cached value, by sheet id and position. */
 type KeptFormulaText = (sheetId: string, row: number, column: number) => string | undefined
 
@@ -292,6 +300,7 @@ export function installFormulaExcelFixes(
     sampleStatistic(functionCompatibility, 'STDEV'),
     new TypedHyperlink('HYPERLINK'),
     new MirrWithoutNaN('MIRR'),
+    new SortOfCopy('SORT'),
   ]
   const lists = [
     ...(functionFinancial as [Builtin, string][]),

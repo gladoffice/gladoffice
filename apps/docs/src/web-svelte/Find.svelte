@@ -38,6 +38,7 @@
   import { createNavigationSearch, type SearchState } from '../renderer/navigation-search'
   import { isComposing } from '@gladoffice/ui/composing'
   import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
+  import { tabList } from '@gladoffice/ui/tab-keys'
   let {
     editor,
     onClose,
@@ -73,7 +74,7 @@
   let focusVersion = 0
   const gotoItems = $derived(
     tab === 'goto' && !['page', 'section', 'line'].includes(target)
-      ? listGoToItems(doc, target)
+      ? listGoToItems(doc, target, editor.storage.listNumbering?.styles)
       : [],
   )
   const count = $derived(
@@ -266,7 +267,7 @@
     }
   }}
 >
-  <div class="find-tabs" role="tablist">
+  <div class="find-tabs" role="tablist" aria-label={t('appFindPlaceholder')} {@attach tabList}>
     {#each canEdit ? ['find', 'replace', 'goto'] : ['find', 'goto'] as id (id)}
       <button
         type="button"

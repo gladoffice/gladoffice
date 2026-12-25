@@ -9,7 +9,16 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { check, distance, init, update, vendorCommit, vendorText } from '../upstream.mjs'
+import {
+  check,
+  distance,
+  init,
+  lost,
+  uncalled,
+  update,
+  vendorCommit,
+  vendorText,
+} from '../upstream.mjs'
 import { check as licenceProblems } from '../check-licence-headers.mjs'
 
 const HEADER = '// SPDX-License-Identifier: Apache-2.0\n// Modified by GladOffice.\n'
@@ -235,6 +244,24 @@ test('a squash that carries the trailers is not taken for a vendor commit', (t) 
   assert.equal(vendorCommit(root, 'zip-gate').upstream, second)
 })
 
+test('the Rust engine lives under the Sheets app, and nothing beside it is taken for it', (t) => {
+  const r = repo(t)
+  const folder = 'apps/sheets/native/xlsx-engine/'
+  const first = r.commit({
+    [`${folder}src/lib.rs`]: lines(),
+    'apps/sheets/native/win-clipboard-helper/src/main.rs': 'fn main() {}\n',
+  })
+  r.git('update-ref', 'refs/remotes/upstream/main', first)
+  r.git('checkout', '-q', '--orphan', 'main')
+  r.git('rm', '-rfq', '.')
+  r.commit({ [`${folder}src/lib.rs`]: HEADER + lines(), [`${folder}src/glad/own.rs`]: 'one\n' })
+  init(r.root, 'xlsx-engine', first)
+  const { commit, changed, own } = distance(r.root, 'xlsx-engine')
+  assert.equal(r.git('ls-tree', '-r', '--name-only', commit), `${folder}src/lib.rs`)
+  assert.deepEqual(changed, [{ path: 'src/lib.rs', lines: 2 }])
+  assert.deepEqual(own, [{ path: 'src/glad/own.rs', lines: 1 }])
+})
+
 test('the distance counts changed lines in upstream files, and our own files apart', (t) => {
   const { root, write, git } = updated(t)
   write({ 'packages/zip-gate/src/glad/own.ts': 'one\ntwo\n' })
@@ -248,13 +275,16 @@ test('the distance counts changed lines in upstream files, and our own files apa
 const record = (count, listed = '`src/a.ts`') =>
   `# Upstream\n\n| engine | upstream commit | changed lines |\n|---|---|---|\n| zip-gate | \`abc\` | ${count} |\n\n### zip-gate\n\n- ${listed}: why. Test: a.test.ts\n`
 
-test('the check passes at the recorded distance and fails above it or for an unlisted file', (t) => {
+test('the check passes at the recorded distance only, and fails for an unlisted file', (t) => {
   const { root, git, write } = updated(t)
   write({ 'UPSTREAM.md': record(4).replace('abc', vendorCommit(root, 'zip-gate').upstream) })
   assert.deepEqual(check(root, ['zip-gate']).problems, [])
   const real = vendorCommit(root, 'zip-gate').upstream
   write({ 'UPSTREAM.md': record(3).replace('abc', real) })
   assert.match(check(root, ['zip-gate']).problems.join(), /zip-gate: 4 changed lines, 3 recorded/)
+  // fewer: an update can have taken a call of ours away
+  write({ 'UPSTREAM.md': record(5).replace('abc', real) })
+  assert.match(check(root, ['zip-gate']).problems.join(), /5 recorded.*upstream\.mjs lost zip-gate/)
   write({ 'UPSTREAM.md': record(4, 'nothing').replace('abc', real) })
   assert.match(check(root, ['zip-gate']).problems.join(), /src\/a\.ts is changed but not listed/)
   write({ 'UPSTREAM.md': record(4) })
@@ -262,6 +292,39 @@ test('the check passes at the recorded distance and fails above it or for an unl
   write({ 'UPSTREAM.md': record('open', 'nothing').replace('abc', real) })
   assert.deepEqual(check(root, ['zip-gate']).problems, [])
   git('checkout', '-q', '--', '.')
+})
+
+test('the lines of ours that an update took away are listed', (t) => {
+  const ours = [3, 'export const v3 = "ours"']
+  const { root, git, write, second } = updated(t, lines(ours, [20, 'export const v20 = "ours"']))
+  update(root, 'zip-gate', second)
+  write({ [FILE]: HEADER + lines(ours, [20, 'export const v20 = "upstream"']) })
+  git('commit', '-qa', '--no-edit')
+  // the notice too, as upstream's text has it now, is no line of ours any more
+  assert.deepEqual(lost(root, 'zip-gate', 'HEAD~1'), [
+    'src/a.ts: -export const v20 = 20',
+    'src/a.ts: +export const v20 = "ours"',
+  ])
+})
+
+test('an export of src/glad that no source uses any more fails the check', (t) => {
+  const { root, commit } = updated(t)
+  const real = vendorCommit(root, 'zip-gate').upstream
+  const own = 'packages/zip-gate/src/glad/own.ts'
+  const names = ['inEngine', 'outside', 'handedOn', 'inTests', 'here']
+  commit({
+    'UPSTREAM.md': record(4).replace('abc', real),
+    [own]: names.map((n) => `export function ${n}() {}\n`).join('') + 'here()\n',
+    'packages/zip-gate/src/glad/index.ts': "export {\n  handedOn,\n  outside,\n} from './own'\n",
+    'packages/zip-gate/src/d.ts': "import { inEngine } from './glad/own'\ninEngine()\n",
+    'apps/x/src/a.ts': "import { outside } from '@gladoffice/zip-gate'\noutside()\n",
+    'packages/zip-gate/tests/own.test.ts': 'inTests()\n',
+  })
+  assert.deepEqual(uncalled(root, 'zip-gate'), [
+    'src/glad/own.ts handedOn',
+    'src/glad/own.ts inTests',
+  ])
+  assert.match(check(root, ['zip-gate']).problems.join(), /own\.ts handedOn: nothing calls it/)
 })
 
 test('a checkout without the vendor history is told so, not passed', (t) => {

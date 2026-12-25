@@ -187,6 +187,24 @@ describe('signing', () => {
     doc.dispose();
   });
 
+  it('a signature whose CMS leaves its length open, as LibreOffice writes it, is checked', async () => {
+    const signed = await signDocument(await makeFixture('text'), {
+      id: await testId(),
+      pageIndex: 0,
+    });
+    // `30 82 length … ` as `30 80 … 00 00`: the same signature, in the room the zeros filled
+    const text = Buffer.from(signed).toString('latin1');
+    const [, before, length, rest] = /^(.*\/Contents <30)82(.{4})(.*)$/is.exec(text)!;
+    const size = 2 * parseInt(length!, 16);
+    const open = `${before}80${rest!.slice(0, size)}0000${rest!.slice(size)}`;
+    expect(open).toHaveLength(text.length);
+    const bytes = new Uint8Array(Buffer.from(open, 'latin1'));
+    const doc = await PdfDocument.open(bytes);
+    const [report] = verifySignatures(doc, bytes);
+    doc.dispose();
+    expect(report).toMatchObject({ intact: true, signer: 'Test Signer' });
+  });
+
   it('detects tampering', async () => {
     const id = await testId();
     const signed = await signDocument(await makeFixture('text'), { id, pageIndex: 0 });

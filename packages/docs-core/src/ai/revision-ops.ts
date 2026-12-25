@@ -60,6 +60,7 @@ const TYPE_OF: Record<RevisionRange['kind'], RevisionType> = {
   rowDel: 'deletion',
   cellDel: 'deletion',
   pPrChange: 'formatting',
+  tablePrChange: 'formatting',
   rPrChange: 'formatting',
   moveFrom: 'move',
   moveTo: 'move',

@@ -27,6 +27,7 @@ import { RunPictureExtension } from './extensions/run-picture-plugin'
 import { hfParasOf, hfPictureSize } from './hf-text'
 import { withHtmlInertAttributes } from './html-inert'
 import { namePastedMissing } from './paste-source'
+import { besideSelection, insertInline } from './place'
 import { isComposing } from '@gladoffice/ui/composing'
 
 export type HfFieldKind = 'PAGE' | 'NUMPAGES'
@@ -295,17 +296,13 @@ export function insertHfPicture(
   const dataUrl = `data:${picture.mime};base64,${picture.base64}`
   // its own Undo step, as in Word: neither the typing before nor after it joins it
   editor.view.dispatch(closeHistory(editor.state.tr))
-  const done = editor
-    .chain()
-    .focus()
-    .insertContent({ type: 'docInlineImage', attrs: { dataUrl, ...size } })
-    .run()
+  const done = insertInline(editor, { type: 'docInlineImage', attrs: { dataUrl, ...size } })
   editor.view.dispatch(closeHistory(editor.state.tr))
   return done
 }
 
 export function insertHfField(editor: Editor, kind: HfFieldKind): void {
-  editor.chain().focus().insertContent({ type: 'hfField', attrs: { kind } }).run()
+  insertInline(editor, { type: 'hfField', attrs: { kind } })
 }
 
 /** DATE / TIME / FILENAME: cached result text under the instrField mark, like the body */
@@ -313,6 +310,7 @@ export function insertHfInstrField(editor: Editor, instr: string, value: string)
   editor
     .chain()
     .focus()
+    .command(besideSelection)
     .insertContent({
       type: 'text',
       text: value || ' ',

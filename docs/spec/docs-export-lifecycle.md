@@ -30,7 +30,8 @@ writes what the walk gives:
   HTML, EPUB and text, write the walk's content (an equation in HTML as MathML beside its LaTeX,
   `renderMathInHtml` of `@gladoffice/markdown-docx`), in which a block the editor keeps whole is
   ordinary paragraphs and each note mark has its label. The shared Markdown schema has a node for
-  a note mark (`noteRef`), written `[^1]`; reading Markdown never makes one.
+  a note mark (`noteRef`), written `[^1]`; only the way from Markdown to Word makes one
+  (Notes, below).
 - File › Export › HTML and EPUB keep the page's look, so they are written from the page
   (`apps/docs/src/renderer/html-export.ts`: `buildStandaloneHtml`, and `buildBookHtml` for the
   book, whose sizes are relative and whose face, line height and widths are the reader's). The
@@ -54,6 +55,12 @@ writes what the walk gives:
   so that the format says it could not keep it. A new kind, or a new content of a kept block, needs
   its sample in `apps/docs/tests/export-kinds.test.ts`, which takes each through every export and
   fails on a control drawn without the mark.
+
+- **A heading numbered through its style** is a heading, not a list item, and the number Word
+  shows is the start of its text (`## 3.3 Title`), in Markdown, HTML and EPUB, as in the PDF
+  (`withNumberedHeadings` of `@gladoffice/docs-core/numbered-headings`, over the walk's content;
+  the page's exports take the number as drawn). Its number counts the list's other paragraphs too,
+  and the numbers of ordinary lists do not count it.
 
 What the walk leaves out and keeps:
 
@@ -84,6 +91,21 @@ What the walk leaves out and keeps:
   keep the numbers the page shows, custom marks included; once a note was added or removed they
   count all marks from 1, those in captions and text boxes too. The others number the notes anew (1, 2, 3 and i, ii, iii):
   plain text writes `[1]` and Markdown `[^1]`, in code as well.
+- **Notes from Markdown** (2026-12-24): `markdownToDocx` (the CLI, Code & Text, e-books) makes
+  each mark `[^label]` that has a definition `[^label]: text` a footnote of Word. The reader of
+  the body reads both: a definition holds blocks as a list item does (further ones are indented by
+  four spaces, as our Markdown writes them), ends where a list item ends, and a label is the same
+  in any case. A new note of Word is plain text, a line a paragraph, so what that cannot hold is
+  written out: a list's numbers and signs (`2019. Annual report` too), a heading's `#`, a link's
+  address in brackets after its words. Markdown written from a note escapes such line starts. A
+  second mark of a label gets a note of its own with the same text. What has no counterpart stays
+  text: a mark without a definition, a mark in code or escaped (`\[^1]`), and a definition without
+  a mark or with a label already taken, which goes to the end. A Markdown file open in Docs still
+  shows its footnotes as text: its save writes the source of what was not changed, which a note's
+  plain text could not give back.
+  Acceptance: `footnotes` in `packages/markdown-docx/tests/markdown-docx.test.ts` and
+  `the footnotes of Markdown come back from Word as they were`
+  (`packages/cli/tests/docx-html.test.ts`).
 - In HTML and EPUB from the page, a page reference has the number the layout computed. In HTML and EPUB a block has the names of
   its bookmarks as `id`s, so links to them work; Word's internal bookmarks (`_Toc`, `_Ref`) and
   those in tables and kept blocks only where a link leads to them. Save As › Web Page has none.

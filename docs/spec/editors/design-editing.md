@@ -20,7 +20,9 @@ Part of [editors.md](../editors.md).
   and underlined; otherwise the whole element as before. Run links follow in the show
   and in HTML exports (`data-link-*` on the run's span). PPTX: `a:hlinkClick` on the run
   (a slide jump or an external address) both ways; a box linked as a whole keeps an
-  element link.
+  element link. A typed address with spaces in its path (a file's name) is linked with
+  `%20` for each; two addresses in the field are refused (`writes a space after the host as a
+browser does`, `refuses two addresses in one`, `links.test.ts`).
 - **Slide links** (owner decision, 2026-11-28, Alpha): besides a chosen page (`{ page }`,
   "a place in this document") a link on an element or a run in a deck can go to the
   **First slide, Last slide, Next slide or Previous slide**: `ElementLink` `{ show: 'first' |
@@ -148,7 +150,10 @@ number`, `Change Shape keeps the shape and swaps its outline`, `switch row and c
   PowerPoint shows them (`masterGraphicsFor`): copies of those a slide on that layout
   shows (what the import gave it), else of the master's shapes (unless the layout
   hides them, `hidesMaster`) and the layout's own, never their date and slide-number
-  boxes (a slide shows those only in boxes of its own).
+  boxes (a slide shows those only in boxes of its own). A built-in layout names no text
+  colour: its boxes are dark, and white on a ground where dark text cannot be read (3:1), as in
+  a deck from a dark template. Acceptance: `a new slide on a dark ground has light text where
+its layout names no colour` (`packages/artboard/src/store/slides.test.ts`).
 - **From this template** (owner decision, 2026-12-05): the New slide menu (the chevron
   beside New slide, `data-add-slide-layout`) starts with a group "From this template"
   (`components/pickers/TemplatePages.svelte`, `data-template-pages`, each page

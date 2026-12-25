@@ -7,14 +7,20 @@ import { readF32, withAlloc, writeI32 } from './memory';
 import { FULL, writeDocument } from './write';
 import { assertCopyAllowed, isEncrypted } from './security';
 import { ANNOT } from './annots';
-import { bookmarksOfPages, readBookmarks, writeBookmarks, type Bookmark } from './bookmarks';
+import {
+  bookmarksOfPages,
+  moveBookmarks,
+  readBookmarks,
+  writeBookmarks,
+  type Bookmark,
+} from './bookmarks';
 import { allFields, flattenForms, readFields } from './forms';
 import { countSignatures } from '../sign/verify';
 import type { CanonicalPdf } from '../pdfdoc/compact';
 import { withCopiedFields } from '../pdfdoc/form-copy';
 import { finishOutline } from '../pdfdoc/outline';
 import { copyLabels, keepLabels, labelNames, withLabels } from '../pdfdoc/page-labels';
-import { mendLinks } from './links';
+import { mendLinks, moveLinks } from './links';
 
 interface Box {
   left: number;
@@ -197,7 +203,10 @@ export async function duplicatePages(doc: PdfDocument, indices: number[]): Promi
   return count;
 }
 
-/** Replace `indices` (in the current document) with pages from `source`. */
+/**
+ * Replace `indices` (in the current document) with pages from `source`. Bookmarks and links to a
+ * replaced page open the page that takes its place, the last one where there are fewer.
+ */
 export async function replacePages(
   doc: PdfDocument,
   indices: number[],
@@ -211,10 +220,13 @@ export async function replacePages(
   const first = targets[0]!;
   const inserted = await importFilePages(doc, source, first, sourceIndices, password);
   // The originals moved down by `inserted`.
-  deletePages(
-    doc,
-    targets.map((i) => i + inserted),
-  );
+  const old = targets.map((i) => i + inserted);
+  if (inserted) {
+    const moved = new Map(old.map((i, k) => [i, first + Math.min(k, inserted - 1)]));
+    moveBookmarks(doc, moved);
+    moveLinks(doc, moved);
+  }
+  deletePages(doc, old);
 }
 
 /** A new document made of the given pages (in the given order). */
