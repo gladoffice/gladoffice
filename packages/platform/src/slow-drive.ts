@@ -8,11 +8,14 @@ const DISK_WAIT_MS = 3000
 /** what the desktop app is asked for at once: little enough for a slow drive in that time */
 const RANGE_BYTES = 1 << 20
 
+/** the refusal of a drive that is silent, not of a file it cannot give */
+export class NoAnswer extends Error {}
+
 /** What was asked of a drive; refused when that takes too long or `signal` gives it up. */
 export async function answered<T>(asked: Promise<T>, signal?: AbortSignal): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined
   const late = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error('The drive gave no answer.')), DISK_WAIT_MS)
+    timer = setTimeout(() => reject(new NoAnswer('The drive gave no answer.')), DISK_WAIT_MS)
   })
   const answer = await Promise.race([asked, late]).finally(() => clearTimeout(timer))
   signal?.throwIfAborted()

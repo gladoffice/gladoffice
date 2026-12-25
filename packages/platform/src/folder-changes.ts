@@ -13,7 +13,7 @@ import {
 import { HASH_NAMED } from './package-entries'
 import { folderWork } from './package-formats'
 import { sameBytes } from './same-bytes'
-import { answered, answeredBytes } from './slow-drive'
+import { answered, answeredBytes, NoAnswer } from './slow-drive'
 import { assertWritableTarget, changedOnDisk } from './write-guard'
 
 /**
@@ -37,20 +37,38 @@ export async function sameFolder(disk: Uint8Array, bytes: Uint8Array): Promise<b
   return (await folderWork())?.same(disk, bytes).catch(here) ?? here()
 }
 
-/** A folder the user waits for, read for as long as its drive answers. */
+/**
+ * A folder the user waits for, read for as long as its drive answers. Once it was silent nothing
+ * more is asked of it (`drive`, shared by its folders): a listing that failed in the worker is
+ * read again on the page, and each question would wait as long again.
+ */
 export function answeringDirectory(
   handle: DirectoryHandleLike,
   signal?: AbortSignal,
+  drive: { silent?: NoAnswer } = {},
 ): PackageDirectory {
   const dir = fsaDirectory(handle)
+  const ask = async <T>(question: () => Promise<T>): Promise<T> => {
+    if (drive.silent) throw drive.silent
+    return question().catch((error: unknown) => {
+      if (error instanceof NoAnswer) drive.silent = error
+      throw error
+    })
+  }
   return {
     ...dir,
-    list: (limit) => answered(dir.list(limit), signal),
-    size: (name) => answered(dir.size!(name), signal),
-    read: async (name, max) =>
-      (await answeredBytes(await answered(handle.getFileHandle(name), signal), signal, max)).bytes,
-    directory: async (name) =>
-      answeringDirectory(await answered(handle.getDirectoryHandle(name), signal), signal),
+    list: (limit) => ask(() => answered(dir.list(limit), signal)),
+    size: (name) => ask(() => answered(dir.size!(name), signal)),
+    read: (name, max) =>
+      ask(async () => {
+        const file = await answered(handle.getFileHandle(name), signal)
+        return (await answeredBytes(file, signal, max)).bytes
+      }),
+    directory: (name) =>
+      ask(async () => {
+        const inner = await answered(handle.getDirectoryHandle(name), signal)
+        return answeringDirectory(inner, signal, drive)
+      }),
   }
 }
 

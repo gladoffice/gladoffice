@@ -13,6 +13,8 @@ import {
   writePackageFolder,
 } from '../src/package-folder'
 import { assertFolderUnchanged } from '../src/folder-changes'
+import type { PackageFormat } from '../src/package-entries'
+import { packageFormat, setFolderWork } from '../src/package-formats'
 import { assertWritableTarget } from '../src/write-guard'
 import { fsaHandle } from './fsa-memory'
 import { MemoryStorage } from './memory-storage'
@@ -433,6 +435,31 @@ describe('a package folder on a slow drive, opened from Recent files', () => {
 
   it('a folder that stops answering opens from its copy', async () => {
     expect(await recent((await changed(100, 3)).id)).toBe('monday')
+  })
+
+  it('a folder whose listing is asked for again opens from its copy without a second wait', async () => {
+    const format = (await packageFormat(DOC))!
+    // as the app's worker: a listing that failed there is made again on the page
+    const twice: PackageFormat = {
+      ...format,
+      listedEntries: (listing) =>
+        format.listedEntries(listing).catch(() => format.listedEntries(listing)),
+    }
+    setFolderWork(async () => ({
+      format: () => twice,
+      unpack: async (bytes) => unpackPackage(bytes),
+      pack: async (files) => packPackage(files),
+      same: async () => false,
+    }))
+    try {
+      const { id, asked } = await changed(0, 2)
+      const from = Date.now()
+      expect(await recent(id)).toBe('monday')
+      expect(Date.now() - from).toBeLessThan(4000)
+      expect(asked()).toBe(3)
+    } finally {
+      setFolderWork(undefined)
+    }
   })
 
   it('a folder given up is read no further', async () => {
