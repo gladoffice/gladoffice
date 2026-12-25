@@ -103,7 +103,8 @@ const context = (over: Partial<ArtboardEditorContext> = {}) =>
     } as unknown as Platform,
     lang: 'en',
     onDirty: vi.fn(),
-    onTitle: vi.fn(() => events.push('title')),
+    onTitle: vi.fn(),
+    onDocKind: vi.fn(() => events.push('kind')),
     request: vi.fn(),
     exportFile: vi.fn(async () => true),
     ...over,
@@ -137,7 +138,7 @@ describe('font embedding in the artboard editor', () => {
       'face Test Sans 400 normal',
       'face Test Sans 700 italic',
       // the editor's first report comes once it has drawn
-      'title',
+      'kind',
       ...events.slice(3),
     ])
     expect(
