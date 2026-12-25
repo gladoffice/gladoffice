@@ -1101,7 +1101,9 @@ a table cell changes only that cell`, `a wider column and a filled cell leave th
 keeps the rest`).
 - Its shape id stays, so its animations, those of the other shapes and the glue of connectors do
   too, and an edit that is undone writes the bytes that were opened (`an edit that is undone saves
-the slide as it was opened`). The slide is parsed again after the edits, so a kept embedded font
+the slide as it was opened`). Where effects run on its single paragraphs and it has more or fewer
+  now, the timing is written again (`a paragraph added to or removed from a list that builds by
+paragraph is in the build`). The slide is parsed again after the edits, so a kept embedded font
   subset covers what was typed.
 
 ## Export (artboard → pptx)

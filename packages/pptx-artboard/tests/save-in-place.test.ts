@@ -200,6 +200,31 @@ describe('one small edit of a shape changes only that in the file', () => {
     expect(less).toContain(LIST.replace(para(run('Second')), ''))
   })
 
+  it('a paragraph added to or removed from a list that builds by paragraph is in the build', async () => {
+    const list = TITLE.replace(
+      /<a:p>.*<\/a:p>/,
+      ['One', 'Two', 'Three'].map((t) => para(run(t))).join(''),
+    )
+    const animate: Edit = (el) => {
+      const effect = {
+        effect: 'fade',
+        trigger: 'click',
+        duration: 500,
+        delay: 0,
+        byParagraph: true,
+      }
+      Object.assign(el, { animation: effect })
+    }
+    const built = async (edit: Edit) =>
+      new Set(
+        [...(await saved(list, animate, edit)).matchAll(/<p:pRg st="(\d)"/g)].map((m) => m[1]),
+      )
+    expect(await built((el) => type(el, 'Two', 'Second'))).toEqual(new Set(['0', '1', '2']))
+    expect(await built((el) => lines(el).pop())).toEqual(new Set(['0', '1']))
+    const more = await built((el) => lines(el).push(structuredClone(lines(el)[2]!)))
+    expect(more).toEqual(new Set(['0', '1', '2', '3']))
+  })
+
   it('a word typed before a line break leaves it, in a paragraph with space before it', async () => {
     const xml = TITLE.replace(
       /<a:p>.*<\/a:p>/,

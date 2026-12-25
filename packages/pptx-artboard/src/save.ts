@@ -91,7 +91,7 @@ import {
   patchGroup,
 } from './save-elements'
 import { fitsText, same, unlabelled } from './save-compare'
-import { keepXml, tidy } from './save-in-place'
+import { buildsAnew, keepXml, tidy } from './save-in-place'
 
 export { type PptxBase } from './save-slides'
 
@@ -263,6 +263,7 @@ export async function savePptxOnto(
         slide.structureDirty = true
         inPlace = true
         tidy(opened, index, xml)
+        if (buildsAnew(slide.bodySuffix, spid, xml, kept)) replaced = true
       }
       // a box only moved keeps its height, which the canvas measured with its own fonts
       const only = same(unlabelled(el), unlabelled(was)) && el.width === was.width
