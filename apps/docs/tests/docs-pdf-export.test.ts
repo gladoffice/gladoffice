@@ -918,9 +918,12 @@ describe('Docs PDF export', () => {
 
   it('Docs PDF export returns cancellation without fallback', async () => {
     const declined = setup('A.docx')
+    const notice = vi.spyOn(await import('@gladoffice/pdf-text/picture-notice'), 'pictureNotice')
+    rendering.pictureTexts = ['North']
     declined.exportFile.mockResolvedValueOnce(false)
     expect(await exportPdf(declined.ctx)).toBe(false)
     expect(declined.ctx.setStatus).toHaveBeenLastCalledWith(t('appExportPdfCanceled'))
+    expect(notice).not.toHaveBeenCalled()
     document.body.replaceChildren()
 
     // the platform's own picker, cancelled
