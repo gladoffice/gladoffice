@@ -59,6 +59,15 @@ export function lacksGlyph(m: WrappedPdfiumModule, font: number, ch: string): bo
 /** PDFium reuses freed font pointers across documents. */
 export const resetMissingGlyphs = (): void => missingOutlines.clear();
 
+const ENCODINGS = ['macintosh', 'windows-1252'].map((label) => new TextDecoder(label));
+
+/**
+ * Whether `text` is only what an encoding has at `code`: PDFium reads a glyph without text so, by
+ * the font's Mac or Windows encoding.
+ */
+export const readsAsCode = (text: string, code: number): boolean =>
+  ENCODINGS.some((encoding) => encoding.decode(Uint8Array.of(code)) === text);
+
 /**
  * Whether a font numbers its letters as it likes: LibreOffice gives a simple font's glyphs the
  * codes 1, 2, 3…, whatever letter ASCII has there. `texts` is what the codes read as.

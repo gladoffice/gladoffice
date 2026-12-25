@@ -19,6 +19,7 @@ import { nearestStandardFont } from '@/engine/text/util/fontFamily';
 import {
   lacksGlyph,
   numbersItsLetters,
+  readsAsCode,
   resetMissingGlyphs,
 } from '@/engine/text/util/missing-glyph';
 import { fallbackFontFor, fallbackSegments, familyFontFor } from '@/engine/fonts/fallback';
@@ -1330,8 +1331,8 @@ export function readObjTexts(
 // so PDFium's SetText cannot write those words and they fell back to Times.
 const probedCodes = new Map<number, Map<string, number>>();
 const PROBE_CODES = 768;
-// Letters whose ASCII code a renumbered font gives to a glyph it has no text for (a part of
-// a Hindi syllable): they read as that ASCII letter and draw the part.
+// Letters whose code a renumbered font gives to a glyph it has no text for (a part of
+// a Hindi syllable): the code reads as that letter and draws the part.
 const foreignLetters = new Set<string>();
 
 function probeFontCodes(
@@ -1374,7 +1375,7 @@ function probeFontCodes(
     const renumbered = numbersItsLetters(texts);
     for (let i = 0; i < ptrs.length; i++) {
       const text = (texts[i] ?? '').replace(/ $/, '');
-      if (renumbered && text === String.fromCharCode(codes[i]! & 0xff)) {
+      if (renumbered && readsAsCode(text, codes[i]!)) {
         foreignLetters.add(`${font}:${text}`);
         continue;
       }
@@ -1399,7 +1400,8 @@ function drawsWrong(
   font: number,
   text: string,
 ): boolean {
-  if (/[!-~]/.test(text)) probeFontCodes(m, docPtr, pagePtr, font);
+  // what the encodings of readsAsCode have, but for signs hardly typed
+  if (/[!-~¡-ÿŒœŠšŽžŸƒ–-•…€™]/.test(text)) probeFontCodes(m, docPtr, pagePtr, font);
   return [...text].some(
     (ch) => !!ch.trim() && (foreignLetters.has(`${font}:${ch}`) || lacksGlyph(m, font, ch)),
   );
