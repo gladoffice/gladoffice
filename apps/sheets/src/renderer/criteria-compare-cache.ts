@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * COUNTIF/SUMIFS-family criteria compares reuse the inverted-index cache
  * once a column has been compared before. The cached '=' fast path
@@ -13,24 +15,22 @@ import {
   ArrayValueObject,
   CELL_INVERTED_INDEX_CACHE,
   ERROR_TYPE_SET,
+  type BaseValueObject,
+  type compareToken,
 } from '@univerjs/engine-formula'
 
 type BatchOperatorValue = (
   this: SheetArrayLike,
-  valueObject: CriteriaLike,
+  valueObject: BaseValueObject,
   column: number,
-  result: unknown[],
+  result: BaseValueObject[][],
   batchOperatorType: unknown,
-  operator?: string,
+  operator?: compareToken,
   isCaseSensitive?: boolean,
 ) => void
 
-interface CriteriaLike {
-  isString?(): boolean
-  isError?(): boolean
-}
-
 interface SheetArrayLike {
+  getValueOrDefault(row: number, column: number): BaseValueObject | null | undefined
   getUnitId(): string
   getSheetId(): string
   getCurrentColumn(): number
@@ -123,15 +123,16 @@ export function installCriteriaCompareCacheFix(): { dispose(): void } {
         cache.canUseCache = canUseCache
       }
     }
-    return original.call(
-      this,
-      valueObject,
-      column,
-      result,
-      batchOperatorType,
-      operator,
-      isCaseSensitive,
-    )
+    original.call(this, valueObject, column, result, batchOperatorType, operator, isCaseSensitive)
+    if (!operator || valueObject.isError()) return
+    // the cache has one key for the text "100" and the number 100
+    const isNumberText = (of: BaseValueObject) => of.isString() && !isNaN(Number(of.getValue()))
+    const isAsked = isNumberText(valueObject)
+    result.forEach((row, at) => {
+      const cell = this.getValueOrDefault(at, column)
+      if (cell && !cell.isError() && (isAsked || isNumberText(cell)))
+        row[column] = cell.compare(valueObject, operator, isCaseSensitive)
+    })
   }
   proto._batchOperatorValue = patched
   return {

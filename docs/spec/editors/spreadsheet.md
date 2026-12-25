@@ -3457,7 +3457,11 @@ saves its drawing and undoes`;
   (`apps/sheets/tests/text-format-numbers.test.ts`):
   `a number of the file in a Text cell counts as a number, on opening and after an edit`,
   `a value typed into a Text cell is a text, a number that gets the format stays a number`,
-  `a number in a Text cell is sorted, filtered and copied as one`.
+  `a number in a Text cell is sorted, filtered and copied as one`. So a text `100` is not equal to
+  the number 100 for `=`, `<>`, `<` and `MATCH`, and is for `COUNTIF`. Univer's cache of compared
+  columns has one key for both; `criteria-compare-cache.ts` compares again where such a text is involved.
+  Acceptance (`apps/sheets/tests/text-number-compare.test.ts`):
+  `a text that looks like a number equals no number, at the third comparison as at the first`.
 - **Table headers.** A table's header cell and its column's name are one text in the file, or
   Excel repairs it. A save that writes a header cell (the editor, the CLI and MCP alike, also
   for a table made in the same session) renames the `tableColumn` and every structured
