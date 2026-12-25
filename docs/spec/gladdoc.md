@@ -138,9 +138,15 @@ from a running one for ten minutes: another save is refused, nothing touched`); 
     manifest there does not list, so its reader can be asked without them: the new files as long
     as that save's manifest is not there, and after it the files it had still to remove (`a save
 the computer went off in`, `at any step, twice even, with a page deleted, changed and new, never
-blocks a later save`). A save whose note is no longer the one it planned with is refused before it
-    touches anything, for another took the same files over (`is taken over by one save only: a
-second that planned with it too is refused, nothing touched`). Not covered: a save that stands
+blocks a later save`). A save looks at the note once more just before it writes its own, and is
+    refused before it touches anything when it is no longer the one it planned with, for another
+    took the same files over (`is taken over by one save only: a second that planned with it too is
+refused, nothing touched`): the app says the folder was changed by another program, as for any
+    file (`changed-on-disk`), the CLI ends with exit 2 and the reason `stale` (`a save refused because
+another began in the folder meanwhile is stale, exit 2`). This is no lock, for a browser's folder
+    offers no step that looks and writes at once: a save whose whole work falls between the other's
+    look and its note is not seen, and the folder can end with a manifest that lists a file the
+    other removed (Known limits, below). Not covered either: a save that stands
     still for over ten minutes (a computer asleep, two clocks apart) while another, on a second
     computer, takes its files over, and then goes on. The CLI's own test: `a save run again after
 one that stopped goes through by its note, never over a changed file`. Two saves at once never

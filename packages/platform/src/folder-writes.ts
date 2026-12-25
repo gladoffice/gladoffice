@@ -6,6 +6,7 @@
 import { HASH_NAMED, type PackageFormat, type PackageListing } from './package-entries'
 import { sameBytes } from './same-bytes'
 import { sha256Hex } from './sha256'
+import { changedOnDisk } from './write-guard'
 
 /** the manifests a package's reader starts from: written after every file they name */
 const MANIFESTS = ['document.json', 'workbook.json']
@@ -152,6 +153,8 @@ export async function writeAll(
   made: readonly string[],
   removals: readonly string[],
   before = '',
+  /** the folder's, for the user */
+  name = '',
 ): Promise<void> {
   const fresh = writes.filter((w) => w.fresh)
   const replacing = writes.filter((w) => !w.fresh)
@@ -191,8 +194,7 @@ export async function writeAll(
   }
   // two saves that both planned over one stopped save's files: only the first may have them
   const found = noted && (await files.read(SAVE_NOTE).catch(() => undefined))
-  if (noted && (found ? new TextDecoder().decode(found) : '') !== before)
-    throw new Error('Another save has just changed this folder. Save again.')
+  if (noted && (found ? new TextDecoder().decode(found) : '') !== before) throw changedOnDisk(name)
   try {
     await renewNote()
     for (const { path, bytes } of fresh) {

@@ -778,7 +778,7 @@ describe('package folders', () => {
       }
       await expect(
         writePackageFolder(dir, pages('a'), undefined, format, meanwhile),
-      ).rejects.toThrow(/Another save has just changed this folder/)
+      ).rejects.toMatchObject({ code: 'changed-on-disk', params: { name: 'root' } })
       expect(dir.ops).toEqual([])
       expect(await readPackageFolder(dir)).toEqual(other)
     })

@@ -52,12 +52,13 @@ import {
   TEXT_ENTRY,
   writeAudioFolder,
 } from '@gladoffice/platform/package-folder'
+import { isChangedOnDisk } from '@gladoffice/platform/errors'
 import { GLAD_MIMETYPE, GLADAUDIO_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { DEFAULT_ZIP_LIMITS, type ZipLimits } from '@gladoffice/zip-gate'
 import { assertNotOpen, scopeEnv } from './open-files'
 import { assertAllowed, readInput, realizedPath, writeChecked, writeOutput } from './fs'
 import { nodeDirectory } from './node-directory'
-import { assertFolderUnchanged, noteRead } from './read-files'
+import { assertFolderUnchanged, CHANGED, noteRead, stale } from './read-files'
 import { CliError, EXIT } from './result'
 import { assertWritable } from './write-guard'
 import type { PackageForm } from './sniff'
@@ -784,7 +785,10 @@ export async function writePackageFolder(
     [...folders].filter((f) => !listing.kinds.has(f)).sort((x, y) => x.length - y.length),
     removals,
     note,
-  )
+    basename(root),
+  ).catch((error: unknown) => {
+    throw isChangedOnDisk(error) ? stale(root, CHANGED) : error
+  })
   // then each folder a removal touched, once, deepest first, only when left empty
   pruneEmpty(new Set(removals.map((name) => dirname(at(name)))), root)
   return { written: writes.map((w) => w.path), removed: removals }

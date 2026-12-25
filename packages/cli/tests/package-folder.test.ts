@@ -732,6 +732,29 @@ describe('package folders', () => {
     expect(readdirSync(dir).sort()).toEqual(['b.txt', 'mimetype'])
   })
 
+  it('a save refused because another began in the folder meanwhile is stale, exit 2', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    const next = new Map([
+      ['mimetype', bytes('m')],
+      ['b.txt', bytes('b')],
+    ])
+    // the plan asks the format last, so the other save's note comes after the note was read
+    const meanwhile: PackageFormat = {
+      ...everyFile,
+      refuses: async () => {
+        writeFileSync(join(dir, '.gladoffice-save'), `${Date.now()}\n`)
+        return undefined
+      },
+    }
+    mkdirSync(dir)
+    writeFileSync(join(dir, 'mimetype'), 'm')
+    await expect(writePackageFolder(dir, next, undefined, meanwhile)).rejects.toMatchObject({
+      exitCode: 2,
+      reason: 'stale',
+    })
+    expect(readdirSync(dir).sort()).toEqual(['.gladoffice-save', 'mimetype'])
+  })
+
   it('a new file whose name the walk skips is never written over: save under another name', async () => {
     const dir = join(tempDir(), 'doc.gladdoc')
     await writePackageFolder(dir, new Map([['mimetype', bytes('m')]]))

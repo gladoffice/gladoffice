@@ -702,7 +702,7 @@ async function carryOut(
     await folder?.remove(baseName(path), kind)
   }
   const files = { read, create, write, remove }
-  await saving.writeAll(files, plan.writes, plan.made, plan.removals, plan.note)
+  await saving.writeAll(files, plan.writes, plan.made, plan.removals, plan.note, dir.name)
   // the save is whole by now: a folder another program has open stays
   for (const path of plan.emptied) await remove(path, 'directory').catch(() => {})
   const removed = [...plan.removals, ...plan.emptied]
