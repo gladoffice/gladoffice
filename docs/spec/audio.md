@@ -1185,7 +1185,10 @@ its code loads on the first click, so nothing of it is in the design editor's fi
 - **Save** in the linked tab writes the sound back into the clip as one undoable change
   there: the clip's bytes and type become the saved file's (Save writes the file's own
   format, Formats above), and everything else stays: its name, place, volume, Loop, its
-  Play effect and its `music` record. The host's notice says "Audio updated from its
+  Play effect and its `music` record. While more than one track holds sound the clip gets
+  their mix and the tab stays unsaved, so closing it asks and Save As writes the project
+  (2026-12-25; `apps/web/tests/linked-tabs.test.ts`: `a linked Audio tab with more than one track
+writes its mix into the host and stays unsaved`). The host's notice says "Audio updated from its
   editing tab", with Undo.
 - **The clip is gone** (deleted, or its page): Save says "The audio is no longer in
   <document>" and offers Save As; undoing the deletion makes Save work again (the link
