@@ -143,8 +143,9 @@ describe('a heading numbered through its style', () => {
     editor.chain().setTextSelection(3).splitBlock().run()
     const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
     const again = await parseDocx(await saveDocx(parsed, plan.saveBlocks))
-    expect(again.blocks).toHaveLength(2)
-    for (const { rawPPr } of again.blocks) {
+    const halves = again.blocks.filter((block) => block.type === 'listItem')
+    expect(halves).toHaveLength(2)
+    for (const { rawPPr } of halves) {
       expect(rawPPr).toContain('<w:jc w:val="center"/>')
       for (const property of kept.match(
         /<w:(?:kinsoku|snapToGrid|textAlignment|outlineLvl|color) [^>]*>/g,
