@@ -21,6 +21,7 @@ import {
   installStructuralListener,
 } from '../src/renderer/app/sheet-listeners'
 import { installLineMoves } from '../src/renderer/line-moves'
+import { installStyleReplay } from '../src/renderer/style-replay-undo'
 import { installTakenFormats } from '../src/renderer/taken-format'
 import type { SheetsChrome } from '../src/chrome/store.svelte'
 import type { SheetsAgentOptions } from '../src/renderer/ai/shared-agent'
@@ -114,6 +115,7 @@ export function ribbonOpsFixture(
     layers: { current: new Map<string, { dispose(): void }[]>() },
     draw: (_sheetId: string) => {},
   }
+  installStyleReplay(f.runtime)
   const listeners = [
     installLineMoves(f.runtime),
     installTakenFormats(f.runtime, f.refs.lazyWorkbookRef, setPendingEdits),
