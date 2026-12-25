@@ -240,6 +240,25 @@ describe('text put in as a whole', () => {
     expect(sides(beside)).toEqual([true])
   })
 
+  it('text typed inside a field is marked with its whole result', () => {
+    const field = { type: 'instrField', attrs: { instr: 'DOCPROPERTY Title' } }
+    const editor = editorOf({
+      type: 'doc',
+      content: [
+        {
+          type: 'docParagraph',
+          attrs: { bidi: true },
+          content: [{ type: 'text', text: 'שלום עולם', marks: [field] }],
+        },
+      ],
+    })
+    editor.commands.setTextSelection(4)
+    type(editor, 'ש')
+    const paragraph = blocks(editor)[0]!
+    expect(paragraph.childCount).toBe(1)
+    expect(latin(paragraph)).toEqual([])
+  })
+
   it('a replaced word is marked, and a block that only moves is not', async () => {
     await loadMoreOps()
     const editor = editorOf(`<p>${'שלום'} ABC</p><p>one two</p>`)

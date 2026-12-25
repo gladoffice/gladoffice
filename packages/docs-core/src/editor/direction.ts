@@ -143,6 +143,7 @@ const plainText = (para: PmNode) =>
 function markSides(tr: Transaction, pos: number, from: number, to: number): void {
   const para = tr.doc.nodeAt(pos)!
   const text = plainText(para)
+  const [first, last] = [from, to]
   // the spaces and signs beside new text go by the letters around them, so they are read again
   while (from > 0 && !/\p{L}/u.test(text[from - 1]!)) from--
   while (to < text.length && !/\p{L}/u.test(text[to]!)) to++
@@ -151,10 +152,12 @@ function markSides(tr: Transaction, pos: number, from: number, to: number): void
   para.forEach((child, offset) => {
     if (!child.isText || child.marks.some((mark) => mark.type.name === 'del')) return
     const style = child.marks.find((mark) => mark.type === type)?.attrs
-    const start = Math.max(from, offset)
-    const part = sides.slice(start, Math.max(start, Math.min(to, offset + child.nodeSize)))
+    const end = offset + child.nodeSize
     // a field's result stays one run: cut in two it would be saved as two fields
     const field = child.marks.some((mark) => /^(instr|ref)Field$/.test(mark.type.name))
+    const typedIn = field && first < end && last > offset
+    const start = typedIn ? offset : Math.max(from, offset)
+    const part = sides.slice(start, typedIn ? end : Math.max(start, Math.min(to, end)))
     if (field && part.length < child.nodeSize) return
     for (const { 0: side, index } of part.matchAll(field ? /.+/g : /l+|r+/g)) {
       const at = pos + 1 + start + index
