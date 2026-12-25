@@ -149,7 +149,7 @@ export function executeSyncTool(
         output: slice ? slice + note : empty,
         mutated: false,
         summary: placeSummary(
-          editor.state.doc,
+          editor,
           range.start,
           range.end - range.start + 1,
           'aiSumReadParagraphs',
@@ -195,12 +195,7 @@ export function executeSyncTool(
       return {
         output: `Inserted ${nodes.length} block(s) after block ${blockNumber(editor.state.doc, after)}.`,
         mutated: true,
-        summary: placeSummary(
-          editor.state.doc,
-          Math.max(after, 0),
-          nodes.length,
-          'aiSumInsertedParagraphs',
-        ),
+        summary: placeSummary(editor, Math.max(after, 0), nodes.length, 'aiSumInsertedParagraphs'),
       }
     }
 
@@ -226,7 +221,7 @@ export function executeSyncTool(
       if (refusal) return fail(t('aiSumReplaceContent'), refusal)
       // named before the edit: the heading the replaced range starts with, or sits under
       const summary = placeSummary(
-        editor.state.doc,
+        editor,
         range.start,
         range.end - range.start + 1,
         'aiSumReplacedParagraphs',

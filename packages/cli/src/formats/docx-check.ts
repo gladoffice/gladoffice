@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { PLUGIN_CITATION_FIELD_RE, type Block, type FieldDisplay } from '@gladoffice/docx-engine'
+import { headingLevelOf } from '@gladoffice/docs-core/editor/headings'
 import { excerpt, PLACEHOLDER, type IssueDraft } from '../check'
 import {
   changesLeft,
@@ -32,9 +33,11 @@ const LIST_CAP = 20
 
 interface PmBlock {
   index: number
-  name: string
   text: string
+  /** its level, when it is a heading */
   level?: number
+  /** a heading with a number of its style, which the text has not */
+  numbered?: boolean
   docxIndex?: number
   field?: FieldDisplay
   brokenImage?: boolean
@@ -67,15 +70,13 @@ export function checkDocument(doc: OpenDocument): IssueDraft[] {
     if (b.chart && b.chart.series.every((s) => s.values.every((v) => v === null))) {
       issues.push(issue('chart_empty', 'warning', b, 'chart has no data in any series'))
     }
-    if (b.name === 'docHeading' && !b.text.trim()) {
-      issues.push(
-        issue('empty_heading', 'warning', b, `heading level ${b.level ?? '?'} has no text`),
-      )
+    if (b.level && !b.text.trim()) {
+      issues.push(issue('empty_heading', 'warning', b, `heading level ${b.level} has no text`))
     }
   }
   let lastLevel = 0
   for (const b of blocks) {
-    if (b.name !== 'docHeading' || !b.level || !b.text.trim()) continue
+    if (!b.level || !b.text.trim()) continue
     if (lastLevel && b.level > lastLevel + 1) {
       issues.push(
         issue(
@@ -199,11 +200,12 @@ function pmBlocks(doc: OpenDocument): PmBlock[] {
   const out: PmBlock[] = []
   doc.editor.state.doc.forEach((node, _offset, index) => {
     const attrs = node.attrs as Record<string, unknown>
+    const level = headingLevelOf(node.type.name, attrs, doc.parsed.styles)
     out.push({
       index,
-      name: node.type.name,
       text: node.textContent,
-      ...(typeof attrs.level === 'number' ? { level: attrs.level } : {}),
+      ...(level ? { level } : {}),
+      ...(level && node.type.name === 'docListItem' ? { numbered: true } : {}),
       ...(typeof attrs.docxIndex === 'number' ? { docxIndex: attrs.docxIndex } : {}),
       ...(attrs.fieldDisplay ? { field: attrs.fieldDisplay as FieldDisplay } : {}),
       ...(attrs.brokenImage ? { brokenImage: true } : {}),
@@ -391,14 +393,14 @@ function unescapeAttr(text: string): string {
 function checkToc(blocks: PmBlock[], issues: IssueDraft[]): void {
   const toc = blocks.filter((b) => b.field?.kind === 'tocLine' && !b.field.deleted)
   if (!toc.length) return
-  const headings = blocks
-    .filter((b) => b.name === 'docHeading' && b.text.trim())
-    .map((b) => b.text.trim())
+  const headings = blocks.filter((b) => b.level && b.text.trim())
   const entries = toc.map((b) => (b.field!.left ?? '').trim())
-  const pool = [...headings]
+  const pool = headings.map((b) => b.text.trim())
+  const numbered = new Set(headings.filter((b) => b.numbered).map((b) => b.text.trim()))
   const unmatched: string[] = []
   for (const e of entries) {
-    const i = pool.indexOf(e)
+    // Word writes a heading's number into its entry, before the text
+    const i = pool.findIndex((text) => e === text || (numbered.has(text) && e.endsWith(text)))
     if (i >= 0) pool.splice(i, 1)
     else unmatched.push(e)
   }

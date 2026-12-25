@@ -5,7 +5,8 @@ import { generateTocFieldXml, type TocEntry } from '@gladoffice/docx-engine'
 import { findComposed } from '@gladoffice/platform/composed-text'
 import { isEastAsianFontName } from '../../font-list'
 import { isTrackedDeleted, liveMatches } from '../doc-utils'
-import { headingStyleIdFor } from '../heading-style'
+import { headingLevelIn, headingStyleIdFor } from '../heading-style'
+import { collectHeadings } from '../../editor/headings'
 import { linkRangeAt, safeLinkHref } from '../../editor/link-actions'
 import { rewriteCase, type CaseMode } from '../../editor/case-transform'
 import { charSpacingAttrs, setTextStyleWithScale } from '../../editor/font-dialog-model'
@@ -334,9 +335,9 @@ export function runSetHeadingLevel(op: Op, env: RunEnv): OpResult {
       skippedProtected++
       continue
     }
-    const isHeading = b.node.type.name === 'docHeading'
-    if (level === 0 && b.node.type.name === 'docParagraph') continue
-    if (level > 0 && isHeading && Number(b.node.attrs.level) === level) continue
+    const current = headingLevelIn(env.editor, b.node)
+    if (level === 0 && !current && b.node.type.name === 'docParagraph') continue
+    if (level > 0 && current === level) continue
     const type = level === 0 ? schema.nodes.docParagraph : schema.nodes.docHeading
     // styleId is tied to the old block role: a heading takes the document's style for
     // its new level (the one the save writes), a body paragraph none
@@ -642,7 +643,7 @@ export function runSetList(op: Op, env: RunEnv): OpResult {
       continue
     }
     // headings keep their role; converting them to list items would drop the level
-    if (b.node.type.name === 'docHeading') continue
+    if (headingLevelIn(env.editor, b.node)) continue
     if (b.node.type.name === 'docListItem') {
       if (b.node.attrs.kind === kind) continue
       tr.setNodeMarkup(
@@ -673,7 +674,7 @@ export function runClearList(op: Op, env: RunEnv): OpResult {
       skippedProtected++
       continue
     }
-    if (b.node.type.name !== 'docListItem') continue
+    if (b.node.type.name !== 'docListItem' || headingLevelIn(env.editor, b.node)) continue
     tr.setNodeMarkup(
       b.pos,
       schema.nodes.docParagraph,
@@ -750,12 +751,8 @@ export function runInsertToc(op: Op, env: RunEnv): OpResult {
   const { tr, schema } = env
   const afterBlockIndex = Number(op.afterBlockIndex)
   const blocks = topLevelBlocks(tr.doc)
-  const entries: TocEntry[] = []
-  for (const b of blocks) {
-    if (b.node.type.name === 'docHeading' && b.node.textContent.trim()) {
-      entries.push({ level: Number(b.node.attrs.level) || 1, text: b.node.textContent })
-    }
-  }
+  const headings = collectHeadings(tr.doc, env.editor.storage.listNumbering?.styles)
+  const entries: TocEntry[] = headings.map(({ level, text }) => ({ level, text }))
   if (entries.length === 0) {
     throw new Error(
       'insertToc: the document has no headings (levels 1-6), cannot generate a table of contents',

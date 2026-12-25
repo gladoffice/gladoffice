@@ -549,10 +549,106 @@ describe('markdown pipeline', () => {
     expect(xml).toMatch(/a b/)
   })
 
+  describe('footnotes', () => {
+    /** the document's text with `{id}` for a note's mark, and the notes' paragraphs by id */
+    const converted = async (markdown: string) => {
+      const files = unzipSync(await markdownToDocx(markdown))
+      const text = (xml: string) =>
+        [...xml.matchAll(/<w:p[ >].*?<\/w:p>/gs)].map(([p]) =>
+          p
+            .replace(/<w:footnoteReference w:id="(\d+)"\/>/g, '{$1}')
+            .replace(/<[^>]+>/g, '')
+            .trim(),
+        )
+      const notes = files['word/footnotes.xml'] ? strFromU8(files['word/footnotes.xml']) : ''
+      return {
+        body: text(strFromU8(files['word/document.xml']!)),
+        notes: [...notes.matchAll(/<w:footnote w:id="([1-9]\d*)"[^>]*>(.*?)<\/w:footnote>/gs)].map(
+          ([, id, xml]) => [id, ...text(xml!)],
+        ),
+      }
+    }
+
+    it('become notes of Word, numbered by their marks, in a table and a list too', async () => {
+      const { body, notes } = await converted(
+        'One[^b] and **two**[^a].\n[^a]: First *text*,\nwrapped\n\n    Second [site](https://a.example/)\n\nNext\n\n' +
+          '- item[^c]\n\n| A |\n|---|\n| cell[^b] |\n\n[^b]: B <https://b.example/>\n[^c]: `C`\n',
+      )
+      expect(body).toEqual(['One{1} and two{2}.', 'Next', 'item{3}', 'A', 'cell{4}'])
+      expect(notes).toEqual([
+        ['1', 'B https://b.example/'],
+        ['2', 'First text, wrapped', 'Second site (https://a.example/)'],
+        ['3', 'C'],
+        ['4', 'B https://b.example/'],
+      ])
+    })
+
+    const noteOf = async (note: string) => (await converted(`A[^1]\n\n[^1]: ${note}\n\nEnd`)).notes
+    it.each([
+      ['a year first', '2019. Annual report, p. 4', '2019. Annual report, p. 4'],
+      ['the sign of a heading', '# hash', '# hash'],
+      [
+        'the signs of a list',
+        '- dash\n    - more\n\n    1. one\n    2. two',
+        '- dash|- more|1. one|2. two',
+      ],
+      [
+        'a link named as its file',
+        '[a.pdf](https://a.example/a.pdf)',
+        'a.pdf (https://a.example/a.pdf)',
+      ],
+      ['bare addresses', 'www.a.example, <me@a.example>', 'www.a.example, me@a.example'],
+      ['code', 'As\n\n    ```\n    if a:\n        b\n    ```', 'As|if a:|b'],
+      ['a task', '[x] done', '[x] done'],
+      ['a picture alone', '![Alt one](https://a.example/p.png)', '[Alt one]'],
+      [
+        'a linked picture after words',
+        'Seen:\n\n    [![Alt](https://a.example/p.png)](https://a.example/)',
+        'Seen:|[Alt] (https://a.example/)',
+      ],
+    ])('keep all that is written: %s', async (_name, note, lines) => {
+      expect(await noteOf(note)).toEqual([['1', ...lines.split('|')]])
+    })
+
+    it('go on where a paragraph goes on, and end where it ends', async () => {
+      const wrapped = ['*Journal* 5,', '**bold**', '1.5 m'].join('\n')
+      const { body, notes } = await converted(`A[^1] b[^2]\n\n[^1]: In\n${wrapped}\n[^2]: Two\n- x`)
+      expect(body).toEqual(['A{1} b{2}', 'x'])
+      expect(notes).toEqual([
+        ['1', 'In Journal 5, bold 1.5 m'],
+        ['2', 'Two'],
+      ])
+    })
+
+    it('are found by the reader: beside an address, in any case, not where escaped', async () => {
+      const files = unzipSync(
+        await markdownToDocx('See https://a.example/b[^Note] and \\[^note]\n\n[^note]: N\n'),
+      )
+      expect(strFromU8(files['word/_rels/document.xml.rels']!)).toContain('"https://a.example/b"')
+      const { body, notes } = await converted(
+        'a[^Note] and \\[^note]\n\n> [^note]: N\n\n[^note]: M',
+      )
+      expect(body).toEqual(['a{1} and [^note]', '[^note]: M'])
+      expect(notes).toEqual([['1', 'N']])
+    })
+
+    it('leave alone what is none: a mark without a note, a note without a mark, and code', async () => {
+      const { body, notes } = await converted(
+        'No note[^x], `code[^y]`\n\n```\n[^z]: in code\n```\n\n[^y]: Unmarked\n',
+      )
+      expect(body).toEqual(['No note[^x], code[^y]', '[^z]: in code', '[^y]: Unmarked'])
+      expect(notes).toEqual([])
+    })
+  })
+
   it('converts between Markdown and HTML', async () => {
     expect(await markdownToHtml('# Hi', 'Notes')).toContain('<h1>Hi</h1>')
     expect((await htmlToMarkdown('<h2>Sub</h2><p><strong>bold</strong></p>')).trim()).toBe(
       '## Sub\n\n**bold**',
+    )
+    // a line break would end the heading in Markdown
+    expect((await htmlToMarkdown('<h2>1.3 <br>Outputs</h2><p>a<br>b</p>')).trim()).toBe(
+      '## 1.3 Outputs\n\na  \nb',
     )
   })
 })

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Editor } from '@tiptap/core'
+import type { Node as PmNode } from '@tiptap/pm/model'
 import type { StyleInfo } from '@gladoffice/docx-engine'
+import { headingLevelOf } from '../editor/headings'
 
 /**
  * The open document's paragraph style for a heading level: the first style with that
@@ -15,6 +17,10 @@ export function headingStyleIdFor(editor: Editor, level: number): string | null 
   for (const info of styles?.values() ?? []) if (info.headingLevel === level) return info.styleId
   return null
 }
+
+/** The heading level of a block of the open document (headingLevelOf with its styles). */
+export const headingLevelIn = (editor: Editor, node: PmNode): number | undefined =>
+  headingLevelOf(node.type.name, node.attrs, editor.storage.listNumbering?.styles)
 
 interface JsonBlock {
   type: string

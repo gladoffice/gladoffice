@@ -16,6 +16,7 @@ import {
   notesMarkdown,
   type DocumentNotes,
 } from '@gladoffice/docs-core/export-content'
+import type { HeadingNumbering } from '@gladoffice/docs-core/numbered-headings'
 import { documentPlainText } from '@gladoffice/docs-core/plain-text'
 import {
   DocsFormatError,
@@ -148,6 +149,8 @@ interface DocsEncodeInput {
   notes?(): DocumentNotes
   /** the document's styles (Word's built-ins under localized ids map like Word's own) */
   styles?(): StyleMap | undefined
+  /** the document's lists, for the numbers of its headings */
+  numbering?(): HeadingNumbering
   /** the page title of an HTML file */
   title: string
   /** a converter format from the current DOCX */
@@ -185,6 +188,7 @@ export async function encodeDocsAs(
   if (target === 'txt') return plainText(document, input.notes?.())
   const exported = await lossyMarkdown(document, {
     styles: input.styles?.(),
+    numbering: input.numbering?.(),
     notes: input.notes?.() ?? {},
   })
   const { diagnostics, notes } = exported
@@ -207,7 +211,7 @@ export async function encodeDocsAs(
 
 async function lossyMarkdown(
   document: JSONContent,
-  options: { styles?: StyleMap; notes: DocumentNotes },
+  options: { styles?: StyleMap; numbering?: HeadingNumbering; notes: DocumentNotes },
 ) {
   // the Markdown writer loads on the first such save (docs-text chunk)
   const { exportMarkdownFile } = await import('../renderer/markdown-files')

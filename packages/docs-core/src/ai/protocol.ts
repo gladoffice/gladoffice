@@ -32,7 +32,6 @@ export {
 } from './protocol/context'
 export type { AiHfState, CommentAnchor } from './protocol/context'
 export {
-  CODE_BLOCK_PRESET,
   QUOTE_BLOCK_PRESET,
   findNumId,
   parseHtmlFragment,
@@ -301,6 +300,7 @@ export function inheritBlockFormatting(
   anchors: boolean,
 ): PmNode[] {
   const doc = editor.state.doc
+  const styles = editor.storage.listNumbering?.styles
   const templates: Array<{ node: ProseMirrorNode; at: number; equations: ProseMirrorNode[] }> = []
   const tables: Array<{ node: ProseMirrorNode; at: number }> = []
   for (let i = startIndex; i <= Math.min(endIndex, doc.childCount - 1); i++) {
@@ -326,11 +326,11 @@ export function inheritBlockFormatting(
       return inheritTableFormatting(table.node, next, { anchor })
     }
     if (!TRACKABLE_TYPES.has(next.type)) return next
-    let j = templates.findIndex((t, k) => k >= cursor && sameBlockRole(t.node, next))
+    let j = templates.findIndex((t, k) => k >= cursor && sameBlockRole(t.node, next, styles))
     if (j !== -1) cursor = j + 1
     else {
       for (let k = Math.min(cursor, templates.length) - 1; k >= 0; k--) {
-        if (sameBlockRole(templates[k].node, next)) {
+        if (sameBlockRole(templates[k].node, next, styles)) {
           j = k
           break
         }
@@ -347,6 +347,7 @@ export function inheritBlockFormatting(
       anchor,
       first,
       equations: templates[j].equations,
+      styles,
     })
   })
 }
