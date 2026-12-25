@@ -1260,6 +1260,7 @@ describe('saving and the unsaved state', () => {
           bytes: pptxStub('saved'),
           skipped: 0,
           workbooks: writes ? 0 : 1,
+          leftOut: writes ? [] : ['Lock' as const, 'Weight' as const],
           effects: writes++ ? [] : ['typewriter', 'count-up'],
         }),
       }),
@@ -1272,7 +1273,8 @@ describe('saving and the unsaved state', () => {
     await handle.save()
     expect(lastToast()?.text).toBe(
       'PowerPoint plays 2 animation effects as others or leaves them out. ' +
-        'Changed charts keep only their values in Excel, without formulas or other sheets: 1',
+        'Changed charts keep only their values in Excel, without formulas or other sheets: 1. ' +
+        'PowerPoint leaves out: Lock, Weight',
     )
     clearToast()
     await handle.save()

@@ -4,7 +4,7 @@
 // worker fails, it saves on the page; where that fails too, the next save asks for a worker again.
 import { region } from '@gladoffice/platform/region'
 import { isStaleChunkError } from '@gladoffice/platform/stale-chunk'
-import { pptx, type PptxBase } from '../host/capabilities'
+import { pptx, type PptxBase, type PptxLeftOut } from '../host/capabilities'
 import type { ArtboardDocument } from '../types'
 import { copiedIds } from '../utils/resize'
 
@@ -26,7 +26,8 @@ export type ToSaver =
 /**
  * the saved file, how many objects or changes it could not hold, the elements whose
  * animations it plays as others or leaves out, how many changed charts lost their
- * workbook, and how many equations and embedded objects are pictures now (the save notice)
+ * workbook, how many equations and embedded objects are pictures now, and what its elements
+ * are there without (the save notice)
  */
 type SavedPptx = {
   bytes: Uint8Array
@@ -34,6 +35,7 @@ type SavedPptx = {
   effects: string[]
   workbooks: number
   pictures: number
+  leftOut: PptxLeftOut[]
 }
 
 export type FromSaver =

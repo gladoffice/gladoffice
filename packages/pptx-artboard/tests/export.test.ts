@@ -22,7 +22,7 @@ import {
   type TextElement as PptxText,
 } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
-import { exportLosses, exportPptx, importPptx, type LoadImage } from '../src/index'
+import { exportLosses, exportPptx, importPptx, savePptxOnto, type LoadImage } from '../src/index'
 
 const repo = resolve(import.meta.dirname, '../../..')
 // template pictures are `asset:<file>` in the catalogue
@@ -309,7 +309,7 @@ describe('PPTX export', () => {
       opened.deck.slides[0]!.elements.filter((e) => e.type === 'picture').length,
     ).toBeGreaterThan(0)
     // shapes and lines export too; only the SVG picture needs the browser to rasterise it
-    expect(result.notice.map((n) => n.kind)).toEqual(['image-source'])
+    expect(result.notice.map((n) => n.kind)).toEqual(['image-source', 'left-out'])
     if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
   })
 
@@ -372,7 +372,28 @@ describe('PPTX export', () => {
       workbooks: 0,
       pictures: 0,
       scaled: false,
+      leftOut: [],
     })
+  })
+
+  it('a lock and a weight PowerPoint does not have are named, once, and not as elements left out', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Left out' })
+    const at = { width: 600, height: 90, text: 'Hello' }
+    const semi = createText({ ...at, fontWeight: 600 })
+    const mixed = createText({ ...at, fontWeight: 400 })
+    mixed.paragraphs = [{ runs: [{ text: 'Hel' }, { text: 'lo', fontWeight: 500 }] }]
+    doc.pages[0]!.elements.push(semi, mixed, createText({ ...at, fontWeight: 700 }))
+    const made = await exportPptx(doc)
+    expect(exportLosses(made.notice)).toMatchObject({ lost: [], leftOut: ['Weight'] })
+    const next = structuredClone(doc)
+    next.pages[0]!.elements[2]!.locked = true
+    const base = { bytes: made.bytes, source: made.source, snapshot: doc }
+    const saved = await savePptxOnto(next, base)
+    expect(exportLosses(saved.notice)).toMatchObject({ lost: [], leftOut: ['Lock'] })
+    const moved = structuredClone(next)
+    moved.pages[0]!.elements[1]!.x += 10
+    const again = { bytes: saved.bytes, source: saved.source, snapshot: next }
+    expect(exportLosses((await savePptxOnto(moved, again)).notice).leftOut).toEqual([])
   })
 
   it('PowerPoint gets at steps as a chain', async () => {

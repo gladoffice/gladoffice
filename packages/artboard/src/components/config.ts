@@ -4,6 +4,7 @@
 import { createContext } from 'svelte'
 import type { AgentImage, LibraryId, LibraryOpenOptions } from '@gladoffice/platform'
 import type { ArtboardDocument, DocKind } from '../types'
+import type { PptxLeftOut } from '../host/capabilities'
 import type { EditorStorage, TemplateLibrary } from '../host/catalog-types'
 import type { SemanticAsk } from '../export/semantic'
 
@@ -74,7 +75,7 @@ export interface EditorConfig {
    * animations it plays as others or leaves out, `workbooks` the charts whose own workbook gave
    * way to a new one, `scaled` that its pages were brought into the sizes PowerPoint opens,
    * `flyThroughLosses` what of a fly-through PowerPoint does not play, in words
-   * (fly-through.md, 5). Hidden without it.
+   * (fly-through.md, 5), `leftOut` what elements in the file are there without. Hidden without it.
    */
   toPptx?: (doc: ArtboardDocument) => Promise<{
     bytes: Uint8Array
@@ -85,6 +86,7 @@ export interface EditorConfig {
     pictures?: number
     scaled?: boolean
     flyThroughLosses?: string[]
+    leftOut?: PptxLeftOut[]
   }>
   /** open generated code next to the design (the host's Code & Text) */
   onOpenCode?: (name: string, html: string) => void

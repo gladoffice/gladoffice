@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // PPTX export: loading pictures, placement, fills and slide backgrounds (export.ts).
-import type { BackgroundImage, CanvasElement, Fill } from '@gladoffice/artboard/model'
+import type {
+  ArtboardDocument,
+  BackgroundImage,
+  CanvasElement,
+  Fill,
+} from '@gladoffice/artboard/model'
+import { forEachElement } from '@gladoffice/artboard/utils/pages'
 import {
   setElementImageFill,
   setSlideBackground,
@@ -28,7 +34,8 @@ export interface ExportNotice {
     | 'smartart'
     | 'scaled'
     | 'ole'
-  /** the element's name or id */
+    | 'left-out'
+  /** the element's name or id; what it loses, when it is written without that */
   element: string
 }
 
@@ -46,17 +53,63 @@ export function exportLosses(notice: readonly ExportNotice[]): {
   pictures: number
   /** the pages were scaled into the sizes PowerPoint opens */
   scaled: boolean
+  /** what elements that are in the file are there without */
+  leftOut: LeftOut[]
 } {
   const lost = notice
-    .filter((n) => !['animation-effect', 'workbook', 'scaled', ...PICTURED].includes(n.kind))
+    .filter(
+      (n) => !['animation-effect', 'workbook', 'scaled', 'left-out', ...PICTURED].includes(n.kind),
+    )
     .map((n) => ({ slide: n.page + 1, kind: n.kind === 'image-source' ? 'picture' : n.kind }))
   const effects = notice.filter((n) => n.kind === 'animation-effect').map((n) => n.element)
   const workbooks = notice.filter((n) => n.kind === 'workbook').length
   const scaled = notice.some((n) => n.kind === 'scaled')
   const pictures = notice.filter((n) => PICTURED.includes(n.kind)).length
-  return { lost, effects: [...new Set(effects)], workbooks, pictures, scaled }
+  const leftOut = notice.filter((n) => n.kind === 'left-out').map((n) => n.element as LeftOut)
+  return { lost, effects: [...new Set(effects)], workbooks, pictures, scaled, leftOut }
 }
 const PICTURED = ['equation', 'ole']
+
+/** interface words, which the notice lists in the user's language */
+export type LeftOut = 'Lock' | 'Weight' | 'Embed'
+
+/** a font weight PowerPoint, which has regular and bold, does not know */
+const oddWeight = (value: unknown): boolean =>
+  !!value &&
+  typeof value === 'object' &&
+  Object.entries(value).some(([key, v]) =>
+    key === 'fontWeight' ? typeof v === 'number' && v !== 400 && v !== 700 : oddWeight(v),
+  )
+
+function leftOutOf(el: CanvasElement): LeftOut[] {
+  // a group's children are named by themselves
+  const own = el.type === 'group' ? null : el
+  return [
+    // a master's graphics are locked by the import
+    ...(el.locked && !el.master ? (['Lock'] as const) : []),
+    ...(oddWeight(own) ? (['Weight'] as const) : []),
+    ...(el.type === 'embed' ? (['Embed'] as const) : []),
+  ]
+}
+
+/** Names, each once, what the file has no place for in the elements of `doc`, but for what those
+ * of `before`, the document as last saved, had too. */
+export function nameLeftOut(
+  doc: ArtboardDocument,
+  notice: ExportNotice[],
+  before?: ArtboardDocument,
+): void {
+  const said = new Map<string, LeftOut[]>()
+  for (const page of before?.pages ?? [])
+    forEachElement(page, (el) => void said.set(el.id, leftOutOf(el)))
+  const found = new Map<LeftOut, number>()
+  for (const [index, page] of doc.pages.entries())
+    forEachElement(page, (el) => {
+      for (const element of leftOutOf(el))
+        if (!found.has(element) && !said.get(el.id)?.includes(element)) found.set(element, index)
+    })
+  for (const [element, page] of found) notice.push({ page, kind: 'left-out', element })
+}
 
 export const offset = (el: CanvasElement) => ({
   x: emu(el.x),

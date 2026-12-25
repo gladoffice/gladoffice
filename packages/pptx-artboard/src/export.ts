@@ -88,6 +88,7 @@ import {
   background,
   backgroundImage,
   loadDataUrl,
+  nameLeftOut,
   offset,
   rotate,
   withOpacity,
@@ -569,6 +570,7 @@ async function exportDeck(
   if (doc.motion?.policy === 'never' || doc.motion?.policy === 'hover-only')
     writeShowAnimation(opened, false)
   if (doc.show?.loop) writeShowLoop(opened, true)
+  nameLeftOut(doc, notice)
   return { bytes: await packPptx(opened), notice, source }
 }
 

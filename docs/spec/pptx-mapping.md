@@ -1142,7 +1142,7 @@ is named also when the rest is written again`).
   An effect follows its paragraph, known by its words, else by most of them (`a paragraph
 changed a little keeps its effect when the one before it is deleted`), else by its place among the others (`paragraphs in
 another order or typed again keep their effects`). When paragraphs went and others were typed anew, only the place
-tells which is which, and the notice counts it (`a save says so when it cannot tell which paragraph an effect belongs to`); one whose paragraph is gone goes, whole, in kept click
+  tells which is which, and the notice counts it (`a save says so when it cannot tell which paragraph an effect belongs to`); one whose paragraph is gone goes, whole, in kept click
   sequences too (`a paragraph removed from a list that builds by paragraph takes its own effect, the others go on with theirs`, `an effect goes with its paragraph as a whole: what it does to the
 whole shape after, its sound, and in a click sequence`), and what holds nothing without them goes too
   (`the main sequence goes with its only effect when a sound keeps the timing`, `a click sequence that loses
@@ -1387,7 +1387,11 @@ animation effects as others or leaves them out` (each effect counted once, as
 `exportLosses` lists them; `export/pptx-notice.ts`),
 `Saved to PowerPoint as pictures, no longer editable there: {count}` (an equation, an embedded
 object: in the file, so not among the elements left out), and
-`Changed charts keep only their values in Excel, without formulas or other sheets: {count}` (Chart workbooks). Export › PowerPoint outside the dialog (Save As)
+`Changed charts keep only their values in Excel, without formulas or other sheets: {count}` (Chart workbooks), and
+`PowerPoint leaves out: {list}`: a fly-through's moves, then `Lock` (a locked element), `Weight` (a font weight
+other than 400 and 700) and `Embed` (an embed, now a linked box), each once; a save onto a .pptx names them only
+for elements that did not have them at the last save (`a lock and a weight PowerPoint does not have are named, once,
+and not as elements left out`; the CLI's warning is `settings_left_out`). Export › PowerPoint outside the dialog (Save As)
 has the same text as a notice, and the CLI the warning `chart_workbooks_replaced`. A recovery capture says nothing, and
 what it wrote is said at the next save, whose own notice no longer has it (the capture
 already wrote those slides). A save as .ppt or .odp says the same, once the converter has made
@@ -1399,7 +1403,7 @@ counted as elements left out` (`tests/export.test.ts`), `an unnamed clip is writ
 PowerPoint's name, not its id` (`tests/media.test.ts`), `the PowerPoint warning names each
 element left out and counts no animation` (`packages/cli/tests/design-exports.test.ts`).
 
-- **Font weights** other than 400 and 700 become bold or not bold.
+- **Font weights** other than 400 and 700 become bold or not bold, named in the notice.
 - **One family per run.** The engine writes it into the latin, ea and cs slots. Fonts are
   not embedded.
 - **Run-level shadow** is not written by `generateRunXml` (E/generate.ts:878); only the box shadow is.
@@ -1445,7 +1449,7 @@ validates`.
     the notice.
 - **Editable shape presets** become freeforms for library shapes outside the preset rule.
 - **Group nesting** beyond one level (until `buildGrpSpXml` support lands).
-- **`locked`.**
+- **`locked`**, named in the notice.
 - **Empty-paragraph height:** `generateParagraphXml` writes no `endParaRPr`
   (E/generate.ts:795-856), so empty lines take the 18 pt default.
 
