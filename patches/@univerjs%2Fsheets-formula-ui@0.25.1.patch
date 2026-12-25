@@ -1,8 +1,18 @@
 diff --git a/lib/es/index.js b/lib/es/index.js
-index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..5676b6da299e0a2d3d4b070355b3990c007eef20 100644
+index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..e0f3b06882e41bb6fc6a747fce66b8b72d828ae9 100644
 --- a/lib/es/index.js
 +++ b/lib/es/index.js
-@@ -2671,7 +2671,9 @@ const useFormulaDescribe = (isNeed, formulaText, editor) => {
+@@ -2405,7 +2405,8 @@ let RefSelectionsRenderService = class RefSelectionsRenderService extends BaseSe
+ 		this._checkClearPreviousControls(evt);
+ 		const currentCell = activeSelectionControl === null || activeSelectionControl === void 0 ? void 0 : activeSelectionControl.model.currentCell;
+ 		const expandByShiftKey = evt.shiftKey && currentCell;
+-		const remainLastEnable = this._remainLastEnabled && !evt.ctrlKey && !evt.shiftKey && !this._skipLastEnabled && !this._singleSelectionEnabled;
++		// Modified by GladOffice: Cmd adds a range as Ctrl does; on a Mac Ctrl+click is the context menu
++		const remainLastEnable = this._remainLastEnabled && !evt.ctrlKey && !evt.metaKey && !evt.shiftKey && !this._skipLastEnabled && !this._singleSelectionEnabled;
+ 		if (expandByShiftKey && currentCell) this._makeSelectionByTwoCells(currentCell, cursorCellRangeWithRangeType, skeleton, rangeType, activeSelectionControl);
+ 		else if (remainLastEnable && activeSelectionControl) activeSelectionControl.updateRangeBySelectionWithCoord(selectionCellWithCoord);
+ 		else activeSelectionControl = this.newSelectionControl(scene, skeleton, selectionWithStyle);
+@@ -2671,7 +2672,9 @@ const useFormulaDescribe = (isNeed, formulaText, editor) => {
  	useEffect(() => {
  		if (editor && isNeed) {
  			const d = editor.selectionChange$.pipe(debounceTime(50)).subscribe((e) => {
@@ -13,7 +23,7 @@ index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..5676b6da299e0a2d3d4b070355b3990c
  					const [range] = e.textRanges;
  					if (range.collapsed && isShowRef.current) {
  						const { startOffset } = range;
-@@ -3922,7 +3924,19 @@ const useFormulaSearch = (isNeed, nodes = [], editor) => {
+@@ -3922,7 +3925,19 @@ const useFormulaSearch = (isNeed, nodes = [], editor) => {
  	const [searchText, setSearchText] = useState("");
  	const indexRef = useRef(-1);
  	const stateRef = useStateRef({ nodes });
@@ -34,7 +44,7 @@ index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..5676b6da299e0a2d3d4b070355b3990c
  		setSearchList([]);
  		setSearchText("");
  		indexRef.current = -1;
-@@ -3930,6 +3944,8 @@ const useFormulaSearch = (isNeed, nodes = [], editor) => {
+@@ -3930,6 +3945,8 @@ const useFormulaSearch = (isNeed, nodes = [], editor) => {
  	useEffect(() => {
  		if (editor && isNeed) {
  			const d = editor.input$.pipe(debounceTime(300)).subscribe(() => {
@@ -43,7 +53,7 @@ index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..5676b6da299e0a2d3d4b070355b3990c
  				const selections = editor.getSelectionRanges();
  				if (selections.length === 1) {
  					const nodes = stateRef.current.nodes;
-@@ -3941,6 +3957,7 @@ const useFormulaSearch = (isNeed, nodes = [], editor) => {
+@@ -3941,6 +3958,7 @@ const useFormulaSearch = (isNeed, nodes = [], editor) => {
  						if (currentNode && typeof currentNode !== "string" && currentNode.nodeType === sequenceNodeType.FUNCTION) {
  							indexRef.current = currentNodeIndex;
  							const token = currentNode.token;
@@ -51,7 +61,7 @@ index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..5676b6da299e0a2d3d4b070355b3990c
  							setSearchList(descriptionService.getSearchListByNameFirstLetter(token).slice(0, 10));
  							setSearchText(token);
  							return;
-@@ -3969,6 +3986,7 @@ const useFormulaSearch = (isNeed, nodes = [], editor) => {
+@@ -3969,6 +3987,7 @@ const useFormulaSearch = (isNeed, nodes = [], editor) => {
  		searchList,
  		searchText,
  		handlerFormulaReplace,
@@ -59,7 +69,7 @@ index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..5676b6da299e0a2d3d4b070355b3990c
  		reset
  	};
  };
-@@ -3981,16 +3999,22 @@ function SearchFunctionFactory(props, ref) {
+@@ -3981,16 +4000,22 @@ function SearchFunctionFactory(props, ref) {
  	const editorId = editor.getEditorId();
  	const shortcutService = useDependency(IShortcutService);
  	const commandService = useDependency(ICommandService);
@@ -87,7 +97,7 @@ index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..5676b6da299e0a2d3d4b070355b3990c
  	const handleFunctionSelect = (v, functionType) => {
  		const res = handlerFormulaReplace(v, functionType);
  		if (res) {
-@@ -4000,41 +4024,38 @@ function SearchFunctionFactory(props, ref) {
+@@ -4000,41 +4025,38 @@ function SearchFunctionFactory(props, ref) {
  	};
  	function handleLiMouseEnter(index) {
  		if (!isEnableMouseEnterOrOut.current) return;
@@ -144,7 +154,7 @@ index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..5676b6da299e0a2d3d4b070355b3990c
  					onClose();
  					break;
  			}
-@@ -4057,7 +4078,7 @@ function SearchFunctionFactory(props, ref) {
+@@ -4057,7 +4079,7 @@ function SearchFunctionFactory(props, ref) {
  			return {
  				id: operationId,
  				binding: keyCode,
@@ -153,7 +163,7 @@ index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..5676b6da299e0a2d3d4b070355b3990c
  				priority: 1e3,
  				staticParameters: {
  					eventType: DeviceInputEventType.Keyboard,
-@@ -4161,6 +4182,7 @@ const FormulaEditor = forwardRef((props, ref) => {
+@@ -4161,6 +4183,7 @@ const FormulaEditor = forwardRef((props, ref) => {
  	var _document$getBody$dat, _document$getBody, _configService$getCon, _configService$getCon2;
  	const { errorText, initValue, unitId, subUnitId, isFocus: _isFocus = true, isSupportAcrossSheet = false, onFocus = noop, onBlur = noop, onChange: propOnChange, onVerify, className, editorId: propEditorId, moveCursor = true, onFormulaSelectingChange: propOnFormulaSelectingChange, keyboardEventConfig, onMoveInEditor, resetSelectionOnBlur = true, autoScrollbar = true, isSingle = true, disableSelectionOnClick = false, autofocus = true, disableContextMenu, style, borderless = false, canvasStyle } = props;
  	const editorService = useDependency(IEditorService);
@@ -161,7 +171,7 @@ index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..5676b6da299e0a2d3d4b070355b3990c
  	const sheetEmbeddingRef = useRef(null);
  	const onChange = useEvent(propOnChange);
  	useImperativeHandle(ref, () => ({ isClickOutSide: (e) => {
-@@ -4289,6 +4311,9 @@ const FormulaEditor = forwardRef((props, ref) => {
+@@ -4289,6 +4312,9 @@ const FormulaEditor = forwardRef((props, ref) => {
  		let focusRetryFrame = 0;
  		let finalFocusRetryFrame = 0;
  		const retryFocus = () => {
@@ -171,7 +181,7 @@ index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..5676b6da299e0a2d3d4b070355b3990c
  			if (_isFocus && !(docSelectionRenderService === null || docSelectionRenderService === void 0 ? void 0 : docSelectionRenderService.isFocusing)) focus();
  		};
  		if (_isFocus) {
-@@ -4351,20 +4376,11 @@ const FormulaEditor = forwardRef((props, ref) => {
+@@ -4351,20 +4377,11 @@ const FormulaEditor = forwardRef((props, ref) => {
  	const handleFunctionSelect = (res) => {
  		if (res) {
  			const selections = editor === null || editor === void 0 ? void 0 : editor.getSelectionRanges();

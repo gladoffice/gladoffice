@@ -3208,6 +3208,13 @@ saves its drawing and undoes`;
   `has the header of a new column where it stands after all operations`;
   (E2E, `sheets-notes.nightly.spec.ts`)
   `Sheets a moved block takes its conditional format, link and note along in the saved file`.
+- **Several ranges with the mouse (2026-12-25).** A click or drag with Ctrl adds a range to the
+  selection, on cells and on headers, and an argument to the formula being typed; so does one
+  with Cmd, as on a Mac Ctrl+click opens the context menu
+  (`patches/@univerjs%2Fsheets-ui@0.25.1.patch`,
+  `patches/@univerjs%2Fsheets-formula-ui@0.25.1.patch`). Acceptance (E2E,
+  `sheets-dialogs.nightly.spec.ts`):
+  `Sheets Cmd adds a range with the mouse, on the grid and in a formula`.
 - **Formats of several ranges (2026-12-24).** The formulas of a conditional format are written
   for one cell, and the others count from it. In a file that is the corner of the box around
   all its ranges, also when it lies in none of them (`B3:C6 F1:G2`: B1), as in all rules
