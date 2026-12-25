@@ -52,8 +52,15 @@ describe('framing', () => {
       { op: 'add', id: 'floor', node: { kind: 'primitive', shape: 'plane' } },
       { op: 'add', id: 'sun', node: { kind: 'light', light: 'point' } },
       box('far', [5, 0, 0]),
+      box('touching', [1, 0, 0]),
+      // a thick floor, its top at the ground
+      {
+        op: 'add',
+        id: 'slab',
+        node: { kind: 'primitive', shape: 'box', position: [0, -1, 0], scale: [20, 1, 20] },
+      },
     ])
-    // on a floor, by a light, away from the others: it stays
+    // on two floors, by a light, touching one and away from another: it stays
     expect(place()).toBeNull()
     await doc.apply([box('old'), box('next', [1.2, 0, 0])])
     expect(place()).toBeCloseTo(2.3)

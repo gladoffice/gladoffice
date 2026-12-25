@@ -745,7 +745,7 @@ two panels become drawers opened from the toolbar.
   Frame selection does (leaving a camera's view), so a small object such as the 8 cm Mug
   is not tiny. Undo removes the object and leaves the view where it is. A light or a
   camera is framed at its place. An object added without a place that would stand inside others
-  goes beside them, to their right (2026-12-24); a flat one, such as a floor, is stood on. Add in edit mode leaves edit mode first, so there is one
+  goes beside them, to their right (2026-12-24); one it only touches, such as the floor it stands on, moves it nowhere. Add in edit mode leaves edit mode first, so there is one
   selection.
 - **Viewport:** click selects, Shift+click adds to the selection, a click on nothing
   clears it; the gizmo follows the tool; orbit, pan and zoom as in the viewer; Delete
