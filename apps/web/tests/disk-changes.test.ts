@@ -88,6 +88,8 @@ async function start() {
     tab.closed = true
     clearTimeout(tab.autosaveTimer)
   }
+  // what the app before still loads would meet the new one half made
+  await vi.dynamicImportSettled()
   vi.resetModules()
   for (const key of Object.keys(f.platform)) delete f.platform[key]
   // of the shell's own module graph, so that both know one PlatformError
