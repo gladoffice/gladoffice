@@ -526,7 +526,7 @@ describe('replace_blocks keeps a rewritten table formatted like the table it rep
       '<table><tr><th>指标</th><th>数值</th></tr><tr><td>收入</td><td>100</td></tr><tr><td>合计</td><td>100</td></tr></table>',
       TRACK,
     )
-    const [old, table] = blocks(editor)
+    const [table, old] = blocks(editor)
     expect(old.attrs.blockRevision).toMatchObject({ kind: 'del' })
     expect(old.attrs.docxIndex).toBe(before.attrs.docxIndex)
     expect(table.attrs.blockRevision).toMatchObject({ kind: 'ins' })

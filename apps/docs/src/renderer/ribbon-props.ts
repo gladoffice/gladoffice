@@ -66,6 +66,8 @@ export interface ReviewControlsProps {
   revisionDisplay: RevisionDisplayMode
   onRevisionDisplay: (mode: RevisionDisplayMode) => void
   revisionCount: number
+  /** the changes Accept All and Reject All settle beside those, by place */
+  revisionsElsewhere: [place: string, count: number][]
   onAcceptRevision: (all: boolean) => void
   onRejectRevision: (all: boolean) => void
   onGotoRevision: (dir: 1 | -1) => void
@@ -193,16 +195,12 @@ export interface RibbonProps extends ReviewControlsProps {
   /** a copy drawn off screen for command search (ribbon-drawer.ts): full height, no own keys */
   drawOnly?: boolean
   header: HeaderFooter | null
-  onHeader: (next: HeaderFooter) => void
   onPageNumFormat: () => void
   onInsertField: (instr: string) => void
   footer: HeaderFooter | null
-  onFooter: (next: HeaderFooter) => void
   /** a header/footer strip is being edited: the contextual Header & Footer tab shows */
   hfEditing: HfEditingInfo | null
   onHfAction: (action: HfAction) => void
-  /** Insert → Header/Footer → Edit: open the strip's editor */
-  onHfEdit: (kind: 'header' | 'footer') => void
   showMarks: boolean
   onShowMarks: (v: boolean) => void
   showRuler: boolean

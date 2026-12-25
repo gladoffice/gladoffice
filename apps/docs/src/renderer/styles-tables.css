@@ -24,3 +24,23 @@
 .pv-clip .page-gap-cell-spacer {
   display: none;
 }
+
+/* a transform would keep the z-index of what floats over or under the text inside its wrapper */
+.editor-scroll
+  .doc-page:not(.measuring-columns)
+  .doc-col-block:is(.doc-img-float, .doc-protected-floating) {
+  transform: none;
+  left: calc(var(--col-dx, 0px) + var(--page-cx, 0px));
+  top: var(--col-dy, 0px);
+}
+
+/* in a cell or a text box the column is the cell or the box, not the section */
+.doc-page :is(td, th, .doc-textbox > *) {
+  --doc-content-w: initial;
+}
+
+/* takes its inline `left`: only where sections differ in width, as a positioned table is
+   the containing block of the boxes anchored in its cells */
+.doc-page .doc-col-block.doc-table-centered {
+  position: relative;
+}

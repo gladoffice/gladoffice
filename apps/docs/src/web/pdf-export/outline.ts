@@ -15,6 +15,7 @@ import {
   type PDFPage,
   type PDFRef,
 } from 'pdf-lib'
+import { shownHeadingLevel } from '@gladoffice/docs-core/editor/headings'
 
 /** a heading where it starts: its page and its top, PDF points from the page's top */
 export interface OutlineHeading {
@@ -125,14 +126,16 @@ export function sheetHeadings(sheet: HTMLElement): { title: string; level: numbe
   const origin = sheet.getBoundingClientRect()
   const out: { title: string; level: number; top: number }[] = []
   for (const heading of sheet.querySelectorAll<HTMLElement>(
-    '.pv-content > :is(h1, h2, h3, h4, h5, h6)',
+    '.pv-content > :is(h1, h2, h3, h4, h5, h6, [aria-level])',
   )) {
     const window = heading.closest('.pv-clip')?.getBoundingClientRect() ?? origin
     const box = heading.getBoundingClientRect()
     if (box.height <= 0 || box.top < window.top - 1 || box.top >= window.bottom) continue
-    const title = shownText(heading)
-    if (title.trim())
-      out.push({ title, level: Number(heading.localName[1]), top: box.top - origin.top })
+    const text = shownText(heading)
+    if (!text.trim()) continue
+    // with its number, as Word names its bookmarks
+    const title = `${heading.dataset.marker ?? ''} ${text}`.trim()
+    out.push({ title, level: shownHeadingLevel(heading), top: box.top - origin.top })
   }
   return out
 }

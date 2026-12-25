@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
-import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { t } from '../../i18n/locale'
 import { blockAt } from '../block-numbers'
+import { headingLevelIn } from '../heading-style'
 import type { SelectionScope } from '../protocol'
 import { isBlankDocument } from '../protocol/context'
 import type { WritePosition } from '../doc-writer'
@@ -77,15 +77,16 @@ export const REVISION_MARK_TYPES = new Set(['ins', 'del'])
  * heading they sit under, never block indexes.
  */
 export function placeSummary(
-  doc: ProseMirrorNode,
+  editor: Editor,
   index: number,
   count: number,
   key: 'aiSumReadParagraphs' | 'aiSumInsertedParagraphs' | 'aiSumReplacedParagraphs',
 ): string {
+  const { doc } = editor.state
   let heading = ''
   for (let i = Math.min(index, doc.childCount - 1); i >= 0 && !heading; i--) {
     const node = doc.child(i)
-    if (node.type.name === 'docHeading') heading = node.textContent.trim()
+    if (headingLevelIn(editor, node)) heading = node.textContent.trim()
   }
   if (!heading) return t(key, { count })
   const short = heading.length > 40 ? `${heading.slice(0, 39)}…` : heading

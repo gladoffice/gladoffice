@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { applySectionStartType, sectionFromSectPr, type SectionInfo } from '@gladoffice/docx-engine'
+import { sectionFromSectPr, type SectionInfo } from '@gladoffice/docx-engine'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   applyResolvedPageSetup,
@@ -13,7 +13,6 @@ import {
   type AiPageSetupAccess,
   type ResolvedPageSetup,
 } from '@gladoffice/docs-core/ai/page-setup'
-import { patchPendingSectPr, sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
 import { buildDocContext } from '@gladoffice/docs-core/ai/protocol'
 import { executeTool } from '@gladoffice/docs-core/ai/tools'
 
@@ -28,40 +27,24 @@ afterEach(() => {
   editors.clear()
 })
 
-/** top-level blocks: a string is an original paragraph (docxIndex = its position), `null` an unsaved section-break paragraph */
-function createEditor(texts: Array<string | null>, breakSectPr = LETTER_SECT_PR): Editor {
+/** original paragraphs, docxIndex = position */
+function createEditor(texts: string[]): Editor {
   let docxIndex = 0
   const editor = new Editor({
     element: document.createElement('div'),
     extensions: editorExtensions,
     content: {
       type: 'doc',
-      content: texts.map((t) =>
-        t === null
-          ? {
-              type: 'docProtected',
-              attrs: {
-                docxIndex: null,
-                blockType: 'passthrough',
-                label: 'Section break paragraph',
-                previewText: '',
-                genXml: `<w:p><w:pPr>${breakSectPr}</w:pPr></w:p>`,
-              },
-            }
-          : {
-              type: 'docParagraph',
-              attrs: { docxIndex: docxIndex++ },
-              content: [{ type: 'text', text: t }],
-            },
-      ),
+      content: texts.map((t) => ({
+        type: 'docParagraph',
+        attrs: { docxIndex: docxIndex++ },
+        content: [{ type: 'text', text: t }],
+      })),
     },
   })
   editors.add(editor)
   return editor
 }
-
-const genXmlAt = (editor: Editor, block: number): string =>
-  String(editor.state.doc.child(block).attrs.genXml)
 
 describe('parseTwips', () => {
   it('reads twips, cm, mm, in and pt', () => {
@@ -181,7 +164,7 @@ describe('page setup tools', () => {
         infos[index] = { ...infos[index]!, settings: resolved.settings }
         return null
       },
-      insertBreak: (type, after) => {
+      insertBreak: (type, after = -1) => {
         breaks.push({ type, after })
         return null
       },
@@ -287,51 +270,5 @@ describe('page setup tools', () => {
     )
     const ctx = buildDocContext(editor, undefined, undefined, undefined, single)
     expect(ctx).toContain('Page setup (change with set_page_setup)')
-  })
-})
-
-describe('unsaved section breaks', () => {
-  // two breaks inserted this session, both copies of the same sectPr: the first
-  // (block 2) closes section 0, the second (block 5) closes section 1
-  const pendingSections = (): SectionInfo[] => [
-    { ...sectionFromSectPr(LETTER_SECT_PR, 0, 1), pendingBreak: true },
-    { ...sectionFromSectPr(LETTER_SECT_PR, 2, 3), pendingBreak: true },
-    sectionFromSectPr(LETTER_SECT_PR, 4, 5),
-  ]
-
-  it('blocks after an unsaved break belong to the following section', () => {
-    const editor = createEditor(['a', 'b', null, 'c', 'd', null, 'e', 'f'])
-    const sections = pendingSections()
-    const owners = Array.from({ length: 8 }, (_v, i) =>
-      sectionIndexAtBlock(editor.state.doc, sections, i),
-    )
-    expect(owners).toEqual([0, 0, 0, 1, 1, 1, 2, 2])
-  })
-
-  it('patches the break paragraph closing the addressed section, even when the copies are identical', () => {
-    const editor = createEditor(['a', 'b', null, 'c', 'd', null, 'e', 'f'])
-    const sections = pendingSections()
-    const continuous = applySectionStartType(LETTER_SECT_PR, 'continuous')
-    expect(patchPendingSectPr(editor, sections, 1, continuous)).toBe(true)
-    expect(genXmlAt(editor, 2)).not.toContain('<w:type')
-    expect(genXmlAt(editor, 5)).toContain('<w:type w:val="continuous"/>')
-
-    sections[1] = { ...sections[1]!, sectPrXml: continuous }
-    const landscape = applyResolvedPageSetup(
-      continuous,
-      resolvePageSetup({ orientation: 'landscape' }, sections[1]!) as ResolvedPageSetup,
-    )
-    expect(patchPendingSectPr(editor, sections, 1, landscape)).toBe(true)
-    expect(genXmlAt(editor, 5)).toContain('w:orient="landscape"')
-    expect(genXmlAt(editor, 5)).toContain('<w:type w:val="continuous"/>')
-    expect(genXmlAt(editor, 2)).toBe(`<w:p><w:pPr>${LETTER_SECT_PR}</w:pPr></w:p>`)
-  })
-
-  it('reports a removed break paragraph and refuses saved sections', () => {
-    const editor = createEditor(['a', 'b', null, 'c'])
-    const sections = pendingSections().slice(0, 2)
-    expect(patchPendingSectPr(editor, sections, 1, LETTER_SECT_PR)).toBe(false)
-    editor.commands.deleteRange({ from: 0, to: editor.state.doc.content.size })
-    expect(patchPendingSectPr(editor, sections, 0, LETTER_SECT_PR)).toBe(false)
   })
 })

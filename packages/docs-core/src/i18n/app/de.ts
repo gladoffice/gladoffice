@@ -57,8 +57,6 @@ export const de = {
   appNewFailed: 'Erstellen des Dokuments fehlgeschlagen: {error}',
   appSaveFailed: 'Speichern fehlgeschlagen: {error}',
   appSectionBreakInserted: 'Abschnittsumbruch eingefügt ({type})',
-  appSectionBreakPending:
-    'Abschnittsumbruch eingefügt; der neue Abschnitt wird nach dem Speichern wirksam',
   appBreakNextPage: 'Nächste Seite',
   appBreakContinuous: 'Fortlaufend',
   appBreakEvenPage: 'Gerade Seite',

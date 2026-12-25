@@ -570,7 +570,7 @@ describe('sectionWidthSpecs — differing-width sections wrap at their own conte
     expect(sectionWidthSpecs(blocks, secsList, sectionGeoms(secsList))).toEqual([])
   })
 
-  it('every block wraps at its own section width; tables get vars only; floats are skipped', () => {
+  it('every block wraps at its own section width; tables get vars only', () => {
     const landscape = sec({
       pageWidth: 16838,
       pageHeight: 11906,
@@ -586,13 +586,10 @@ describe('sectionWidthSpecs — differing-width sections wrap at their own conte
       block(0, 100, { section: 0, el: el() }),
       block(100, 100, { section: 1, el: para }),
       block(200, 100, { section: 1, el: table }),
-      block(300, 100, { section: 1, el: el(), floated: true }),
       block(400, 100, { section: 2, el: el() }),
     ]
     const specs = sectionWidthSpecs(blocks, secsList, sectionGeoms(secsList))
     expect(specs).toHaveLength(4)
-    // canvas-width blocks get explicit widths too: preview clones render into
-    // per-section wrap widths, so container-relative blocks would reflow there
     expect(specs[0].widthPx).toBeCloseTo(portraitW, 1)
     expect(specs[0].contentWPx).toBeCloseTo(portraitW, 1)
     expect(specs[1].el).toBe(para)
@@ -3571,7 +3568,8 @@ describe('computeSectionedSlicesF2 — multi-column flow', () => {
       260,
       out,
     )
-    expect(out.colWrapRequests).toContainEqual({ blockTop: 180, headWidthPx: 100, tailWidthPx: 300 })
+    const request = { blockTop: 180, headWidthPx: 100, tailWidthPx: 300 }
+    expect(out.colWrapRequests).toContainEqual(request)
   })
 
   it('a region opened on a shorter host page is bounded by the host capacity (prod-sas 043)', () => {

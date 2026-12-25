@@ -309,21 +309,6 @@ export function createDocumentCoreState(
         : value
   }
 
-  let trailingStartType = $state.raw<SectionInfo['startType'] | null>(null)
-  const setTrailingStartType = (
-    value:
-      | SectionInfo['startType']
-      | null
-      | ((previous: SectionInfo['startType'] | null) => SectionInfo['startType'] | null),
-  ): void => {
-    trailingStartType =
-      typeof value === 'function'
-        ? (value as (previous: SectionInfo['startType'] | null) => SectionInfo['startType'] | null)(
-            trailingStartType,
-          )
-        : value
-  }
-
   let pageColor = $state.raw<string | null>(null)
   const setPageColor = (
     value: string | null | ((previous: string | null) => string | null),
@@ -577,10 +562,6 @@ export function createDocumentCoreState(
       return sectionsDirty
     },
     setSectionsDirty,
-    get trailingStartType() {
-      return trailingStartType
-    },
-    setTrailingStartType,
     get pageColor() {
       return pageColor
     },

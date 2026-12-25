@@ -54,7 +54,6 @@ export const th = {
   appNewFailed: 'สร้างเอกสารไม่สำเร็จ: {error}',
   appSaveFailed: 'บันทึกไม่สำเร็จ: {error}',
   appSectionBreakInserted: 'แทรกตัวแบ่งส่วนแล้ว ({type})',
-  appSectionBreakPending: 'แทรกตัวแบ่งส่วนแล้ว ส่วนใหม่จะมีผลหลังจากบันทึก',
   appBreakNextPage: 'หน้าถัดไป',
   appBreakContinuous: 'ต่อเนื่อง',
   appBreakEvenPage: 'หน้าคู่',

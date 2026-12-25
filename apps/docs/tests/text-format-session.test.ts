@@ -111,7 +111,7 @@ it('Docs HTML sessions keep the title, language, anchors and picture sizes of an
   const view = harness('html')
   const opened = await view.session.open(
     source(
-      '<!doctype html><html lang="de" dir="ltr"><head><title>Preise &amp; "mehr"</title></head><body>' +
+      '<!doctype html><html lang="de" dir="ltr"><head><title>Preise &amp; "mehr"</title></head><body id="top">' +
         '<p><a href="#preise">Preise</a> <a href="#two">Zwei</a></p>' +
         '<section id="preise"><h2>Example</h2></section><p>Body</p>' +
         '<h2 id="two"><a name="old"></a>Example</h2><ul><li id="item">Item</li></ul>' +
@@ -143,6 +143,7 @@ it('Docs HTML sessions keep the title, language, anchors and picture sizes of an
     'de',
     'ltr',
   ])
+  expect(page.body.id).toBe('top')
   const headings = [...page.querySelectorAll('h2')]
   expect(headings.map((each) => each.id)).toEqual(['preise', 'two'])
   expect(headings[1]!.querySelector('a')!.id).toBe('old')

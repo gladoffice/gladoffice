@@ -90,6 +90,13 @@ function docxWith(body: string, comments?: string): Uint8Array {
   })
 }
 
+const withPart = (name: string, inner: string) =>
+  patch(docxWith('<w:p/>'), {
+    [`word/${name}.xml`]: `${HEAD}<w:${name} ${W}>${inner}</w:${name}>`,
+    'word/_rels/document.xml.rels': (old) =>
+      old.includes(`/${name}"`) ? old : addRels(rel('rId30', name, `${name}.xml`))(old),
+  })
+
 describe('Word', () => {
   it('accepted deletions take their pictures and embedded files with them', async () => {
     const source = docxWith(
@@ -103,6 +110,31 @@ describe('Word', () => {
     expect(relsText).toContain('media/kept.jpg')
     expect(Object.keys(unzipSync(out))).toContain('word/media/kept.jpg')
     expect(text(out, '[Content_Types].xml')).not.toContain('secret')
+  })
+
+  it('changes of a row exception and of style and numbering definitions are found and accepted', async () => {
+    const before = `<w:rPr><w:b/><w:rPrChange ${DEL}><w:rPr/></w:rPrChange></w:rPr>`
+    const row = `<w:tblPrEx><w:jc w:val="center"/><w:tblPrExChange ${DEL}><w:tblPrEx/></w:tblPrExChange></w:tblPrEx>`
+    const cases = {
+      'word/document.xml': docxWith(
+        `<w:tbl><w:tblPr/><w:tblGrid/><w:tr>${row}<w:tc><w:p/></w:tc></w:tr></w:tbl><w:p/>`,
+      ),
+      'word/styles.xml': withPart(
+        'styles',
+        `<w:style w:type="paragraph" w:styleId="Mine"><w:name w:val="Mine"/>${before}</w:style>`,
+      ),
+      'word/numbering.xml': withPart(
+        'numbering',
+        `<w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0">${before}</w:lvl></w:abstractNum>`,
+      ),
+    }
+    for (const [name, source] of Object.entries(cases)) {
+      const found = (await inspectHiddenData(source, 'docx')).map((f) => f.category)
+      expect(found, name).toContain('revisions')
+      const xml = text(await removeHiddenData(source, 'docx', ['revisions']), name)!
+      expect(xml, name).not.toContain('Change')
+      expect(xml, name).toMatch(/<w:b\/>|<w:jc w:val="center"\/>/)
+    }
   })
 
   it('hidden runs take their pictures with them', async () => {

@@ -468,6 +468,22 @@ export function blockInlineExtraPx(el: HTMLElement): number {
   return extra
 }
 
+/** The measured blocks and the ones the measuring skips as they have no height, such as
+ *  a picture in front of the text: those stand in a section all the same */
+function topLevelBlocks(blocks: BlockBox[], sections: SectionInfo[]): BlockBox[] {
+  const measured = new Set(blocks.map((b) => b.el))
+  const flat: BlockBox[] = []
+  let docxIndex = 0
+  for (const child of blocks.find((b) => b.el)?.el?.parentElement?.children ?? []) {
+    const el = child as HTMLElement
+    docxIndex = Number(el.dataset.idx ?? docxIndex)
+    if (measured.has(el) || el.matches('.page-gap, .page-float-host, .page-float-carry')) continue
+    flat.push({ el, docxIndex, top: 0, height: 0 })
+  }
+  assignSections(flat, sections)
+  return [...blocks, ...flat]
+}
+
 /**
  * Per-block wrap widths and horizontal placement for documents whose sections
  * disagree on content width or side margins, e.g. a landscape section in a
@@ -476,10 +492,10 @@ export function blockInlineExtraPx(el: HTMLElement): number {
  * width and pads it by the FIRST section's margins (--page-pad), so a section
  * that disagrees needs both its own wrap width and an x offset back onto its
  * own left margin — otherwise every later page keeps the cover's margin-less
- * text column. Every block gets an explicit width (not just the differing
- * sections'): preview clones render into per-section wrap widths, so any
- * container-relative block would reflow there. Tables keep their inline min()
- * width and get the section geometry via --doc-content-w / --doc-margin-* instead.
+ * text column. Every top-level block, one of no height too, gets an explicit width
+ * (not just the differing sections'), as the canvas and every preview clone share one
+ * width, that of no section in particular. Tables and floats keep their own width and
+ * get the section geometry via --doc-content-w / --doc-margin-* instead.
  * Pages narrower than the shared paper (the widest section) are centered on it
  * like Word: their blocks carry that page offset as pageDx.
  */
@@ -504,8 +520,8 @@ export function sectionWidthSpecs(
   }
   if (canvasW === undefined || !geoms.some((_, i) => differsAt(i))) return []
   const specs: ColumnBlockPlacement[] = []
-  for (const b of blocks) {
-    if (!b.el || b.floated) continue
+  for (const b of topLevelBlocks(blocks, sections)) {
+    if (!b.el) continue
     const si = Math.max(0, Math.min(b.section ?? 0, geoms.length - 1))
     const w = geoms[si]?.contentWidth
     if (w === undefined) continue
@@ -521,9 +537,9 @@ export function sectionWidthSpecs(
       marginLeftPx: set ? twipsToPx(set.marginLeft) : 0,
       marginRightPx: set ? twipsToPx(set.marginRight) : 0,
     }
-    // blocks with an own inline width (tables, textboxes) size themselves;
+    // floats and blocks with an own inline width (tables, textboxes) size themselves;
     // paragraphs get the section width minus their indent margins
-    if (!isTableBlock(b.el) && !b.el.style.width) {
+    if (!b.floated && !isTableBlock(b.el) && !b.el.style.width) {
       const cs = getComputedStyle(b.el)
       spec.widthPx = w - (parseFloat(cs.marginLeft) || 0) - (parseFloat(cs.marginRight) || 0)
     }

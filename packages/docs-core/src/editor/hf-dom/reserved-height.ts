@@ -29,6 +29,41 @@ export function hfHasPageField(value: HeaderFooter | null | undefined): boolean 
   )
 }
 
+const parasText = (paras: HfParagraph[]) =>
+  paras
+    .flatMap((p) => [...p.runs, ...(p.cells?.flatMap((c) => c.paras.flat()) ?? [])])
+    .map((r) => r.text)
+    .join('')
+
+/** Page Number: the strip's line with a number goes to `align`; without one, a line of its own
+ *  goes above what the strip holds (docs-insert-ui.md, Headers and footers) */
+export function hfWithPageNumber(
+  value: HeaderFooter | null,
+  images: HfImage[] | undefined,
+  align: 'left' | 'center' | 'right',
+): HeaderFooter {
+  const held = value && hfHasVisibleContent(value, images) ? value : { text: '' }
+  const number = hfUsesLegacyHash(held) ? '#' : PAGE_MARK
+  const lines: HfParagraph[] =
+    held.paras ?? (held.text ? [{ align: 'center', runs: [{ text: held.text }] }] : [])
+  // `align` does not place what stands in a table, in a box or at a tab, nor a line kept as read
+  const placed = (p: HfParagraph) =>
+    !p.cells &&
+    !p.locked &&
+    !p.box &&
+    !p.boxAnchored &&
+    p.txbxIndex === undefined &&
+    parasText([p]).includes(number) &&
+    !parasText([p]).includes('\t')
+  const paras = lines.some(placed)
+    ? lines.map((p) =>
+        // a frame has a place of its own: its line leaves it
+        !placed(p) ? p : p.frameXAlign ? { align, runs: p.runs } : { ...p, align },
+      )
+    : [{ align, runs: [{ text: PAGE_MARK }] }, ...lines]
+  return { ...value, text: parasText(paras), paras, pageNumber: true }
+}
+
 /** Remove Page Numbers: strip PAGE_MARK fields (legacy parts: only the first user-typed '#'), keeping literal '#' text and rich formatting.
  *  Layout-table rows (`cells`) pass through untouched: they are display-only and saving keeps
  *  the part's original w:tbl bytes, so a table-held PAGE field cannot be removed. */
@@ -43,27 +78,19 @@ export function hfWithoutPageMarks(value: HeaderFooter): HeaderFooter {
     return out
   }
   if (!value.paras?.length) return { ...value, text: strip(value.text), pageNumber: false }
-  const paras = value.paras
-    .map((p) =>
-      p.cells
-        ? p
-        : {
-            ...p,
-            runs: p.runs
-              .map((r) => ({ ...r, text: strip(r.text) }))
-              .filter((r) => r.text || r.image),
-          },
-    )
-    // dedicated page-number paragraphs go away entirely; table rows and user-typed blank lines stay
-    .filter((p, i) => p.cells != null || p.runs.length > 0 || value.paras![i].runs.length === 0)
-  const text = paras
-    .map((p) =>
-      [...p.runs, ...(p.cells?.flatMap((c) => c.paras.flat()) ?? [])].map((r) => r.text).join(''),
-    )
-    .join('')
-  if (!text && !paras.some((p) => p.runs.some((r) => r.image)))
-    return { ...value, text: '', paras: undefined, pageNumber: false }
-  return { ...value, text, paras, pageNumber: false }
+  const paras = value.paras.flatMap((p) => {
+    if (p.cells) return [p]
+    // a run without text holds a picture
+    const runs = p.runs.flatMap((r) => {
+      const text = strip(r.text)
+      return text || !r.text ? [{ ...r, text }] : []
+    })
+    // a line of the number alone goes with it, but not one that holds a picture or fills a box
+    const alone = p.runs.length && !runs.length && !p.anchors && p.txbxIndex === undefined
+    return alone ? [] : [{ ...p, runs }]
+  })
+  if (!paras.length) return { ...value, text: '', paras: undefined, pageNumber: false }
+  return { ...value, text: parasText(paras), paras, pageNumber: false }
 }
 
 export function hfHasVisibleContent(

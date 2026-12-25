@@ -68,6 +68,36 @@ describe('protected field and formula editing', () => {
     editor.destroy()
   })
 
+  it('double-click puts the caret into a text of several formatted runs, so typing edits it', async () => {
+    const text = (words: string, props = '') =>
+      `<w:r>${props}<w:t xml:space="preserve">${words}</w:t></w:r>`
+    const mark = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
+    const parsed = await parseDocx(
+      await buildDocx({
+        bodyXml:
+          `<w:p>${text('Table ')}${mark('begin')}<w:r><w:instrText> SEQ Table </w:instrText></w:r>` +
+          `${mark('separate')}${text('2', '<w:rPr><w:b/></w:rPr>')}${mark('end')}${text('. Headcount')}</w:p>`,
+      }),
+    )
+    const element = document.body.appendChild(document.createElement('div'))
+    const editor = new Editor({
+      element,
+      extensions: editorExtensions,
+      content: blocksToPmDoc(parsed.blocks) as never,
+    })
+    try {
+      const field = editor.view.dom.querySelector<HTMLElement>('.doc-field-text')!
+      const bold = [...field.querySelectorAll('span')].find((span) => span.textContent === '2')!
+      bold.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }))
+      bold.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, button: 0 }))
+      expect(field.getAttribute('contenteditable')).toBe('true')
+      expect(document.activeElement).toBe(field)
+    } finally {
+      editor.destroy()
+      element.remove()
+    }
+  })
+
   it('saving commits a field only after input and releases its old key handler', async () => {
     const parsed = await parseDocx(await buildDocx({ bodyXml: TOC }))
     const editor = new Editor({

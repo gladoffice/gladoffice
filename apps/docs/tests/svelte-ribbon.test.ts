@@ -996,6 +996,30 @@ it('keeps focused drafts visible when resizing folds their group and live langua
   expect(document.activeElement).toBe(field)
   expect(root.dir).toBe('rtl')
 })
+it('a choice from a ribbon menu gives the focus to the text', async () => {
+  const view = ui()
+  const text = view.props.editor.view.dom
+  for (const [menu, item] of [
+    ['bulletLib', '.list-gallery-glyph'],
+    ['spacing', '[data-command="home.spaceBefore"]'],
+  ]) {
+    const trigger = view.target.querySelector<HTMLButtonElement>(`[data-paragraph-menu="${menu}"]`)!
+    trigger.focus()
+    trigger.click()
+    await settle()
+    const choice = trigger.closest('.rb-split-wrap')!.querySelector<HTMLButtonElement>(item!)!
+    choice.focus()
+    choice.click()
+    await settle()
+    expect(choice.isConnected).toBe(false)
+    expect(document.activeElement).toBe(text)
+  }
+  const trigger = view.target.querySelector<HTMLButtonElement>('[data-paragraph-menu="spacing"]')!
+  trigger.focus()
+  trigger.click()
+  await settle()
+  expect(document.activeElement).toBe(trigger)
+})
 it('handles Mac density shortcuts and a double-click relative to its first press', async () => {
   platform.apple = true
   const view = ui()

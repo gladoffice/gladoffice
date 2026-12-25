@@ -6,13 +6,11 @@ import type {
   ThemeFonts,
   ThemeColors,
   SourceInfo,
-  HeaderFooter,
 } from '@gladoffice/docx-engine'
 import { addReferenceSource } from '@gladoffice/docs-core/editor/references'
 import type { ListDialogKind } from './list-dialog-model'
 import type { TableDialogKind, TablePropertiesTab } from './table-dialog-values'
 import { editableOrToast, ensureCaretInTable } from '@gladoffice/docs-core/editor/table-ops'
-import type { HfAction } from './header-footer-ui'
 import {
   deleteCommentAtCaret as deleteCommentAtCaretImpl,
   deleteAllComments as deleteAllCommentsImpl,
@@ -31,7 +29,6 @@ import type { DocumentStylesAgent } from './document-styles-agent.svelte'
 import type { DocumentState } from './document-state.svelte'
 import type { DocumentActions } from './document-actions.svelte'
 import type { DocumentLayout } from './document-layout.svelte'
-import type { DocumentHf } from './document-hf.svelte'
 import type { DocumentEvents } from './document-events.svelte'
 
 /**
@@ -46,7 +43,6 @@ export function createDocumentRibbonActions(
   st: DocumentState,
   actions: DocumentActions,
   layout: DocumentLayout,
-  hf: DocumentHf,
   events: DocumentEvents,
 ) {
   const { setListRecentsEpoch, setListDialog } = sect
@@ -76,10 +72,6 @@ export function createDocumentRibbonActions(
   const { openFile, save } = file
   const { launchAgent, withStoreUndo, ribbonStylesRef } = agent
   const {
-    setSections,
-    setSection,
-    setSectionDirty,
-    setSectionsDirty,
     setStatus,
     t,
     setMirrorMargins,
@@ -107,8 +99,7 @@ export function createDocumentRibbonActions(
     compareWithFile,
     cancelNewComment,
   } = actions
-  const { commitHfAt } = hf
-  const { onHfAction, openHfEditor } = events
+  const { onHfAction } = events
   const ribbonActions = $derived({
     allocateNumId: (kind: 'bullet' | 'ordered') => sect.allocateListNumId(kind),
     createListDef: (levels: CustomNumberingLevel[]) => {
@@ -138,17 +129,10 @@ export function createDocumentRibbonActions(
     onSaveAs: () => void save(true),
     onSection: (next: SectionSettings) =>
       withStoreUndo(() => {
-        // layout applies to the cursor's section; the final section's sectPr goes through SaveOptions.section (also drives canvas geometry)
-        setSections((prev) =>
-          prev.map((s, i) => (i === st.activeSection ? { ...s, settings: next } : s)),
-        )
-        if (st.sections.length <= 1 || st.activeSection === st.sections.length - 1) {
-          setSection(next)
-          setSectionDirty(true)
-        } else {
-          setSectionsDirty((d) => (d.includes(st.activeSection) ? d : [...d, st.activeSection]))
+        const { pageSetup } = agent.agentStores.read()
+        pageSetup!.set(st.activeSection, { settings: next })
+        if (st.activeSection < pageSetup!.list().length - 1)
           setStatus(t('appSectionSettingsApplied', { n: st.activeSection + 1 }))
-        }
       }),
     onPaperSizeAll: (
       portraitW: number,
@@ -160,13 +144,8 @@ export function createDocumentRibbonActions(
           ? { ...s, orientation, pageWidth: portraitH, pageHeight: portraitW }
           : { ...s, orientation, pageWidth: portraitW, pageHeight: portraitH }
       withStoreUndo(() => {
-        setSections((prev) => prev.map((s) => ({ ...s, settings: sized(s.settings) })))
-        if (st.section) {
-          setSection(sized(st.section))
-          setSectionDirty(true)
-        }
-        const earlier = st.sections.slice(0, -1).map((_, i) => i)
-        if (earlier.length > 0) setSectionsDirty((d) => [...new Set([...d, ...earlier])])
+        const { list, current, set } = agent.agentStores.read().pageSetup!
+        list().forEach((_, i) => set(i, { settings: sized(current(i)!.settings) }))
       })
     },
     onMirrorMargins: (on: boolean) => {
@@ -176,8 +155,11 @@ export function createDocumentRibbonActions(
         setMirrorMarginsDirty(true)
       })
     },
-    onInsertSectionBreak: (type: 'nextPage' | 'continuous' | 'evenPage' | 'oddPage') =>
-      withStoreUndo(() => sect.insertSectionBreak(type)),
+    onInsertSectionBreak: (type: 'nextPage' | 'continuous' | 'evenPage' | 'oddPage') => {
+      // a header open for typing is written first, while its section is the one it was opened in
+      st.hfEditorRef.current?.exit()
+      withStoreUndo(() => sect.insertSectionBreak(type))
+    },
     onPageColor: (next: string | null) =>
       withStoreUndo(() => {
         setPageColor(next)
@@ -259,13 +241,9 @@ export function createDocumentRibbonActions(
     onAiPreset: (presetId: string) => {
       launchAgent('send-preset', { presetId })
     },
-    onHeader: (next: HeaderFooter) => commitHfAt(0, 'header', st.headerAreaView, next),
     onPageNumFormat: sect.openPgNumModal,
     onInsertField: sect.insertField,
-    onFooter: (next: HeaderFooter) =>
-      commitHfAt(hf.lastSectionIdx, 'footer', st.footerAreaView, next),
-    onHfAction: (action: HfAction) => onHfAction(action),
-    onHfEdit: (kind: 'header' | 'footer') => openHfEditor(kind),
+    onHfAction,
     onShowMarks: setShowMarks,
     onShowRuler: setShowRuler,
     onShowNav: setShowNav,

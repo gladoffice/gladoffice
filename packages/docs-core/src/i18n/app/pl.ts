@@ -56,7 +56,6 @@ export const pl = {
   appNewFailed: 'Nie udało się utworzyć dokumentu: {error}',
   appSaveFailed: 'Zapisywanie nie powiodło się: {error}',
   appSectionBreakInserted: 'Wstawiono podział sekcji ({type})',
-  appSectionBreakPending: 'Wstawiono podział sekcji; nowa sekcja zacznie obowiązywać po zapisaniu',
   appBreakNextPage: 'Następna strona',
   appBreakContinuous: 'Ciągły',
   appBreakEvenPage: 'Strona parzysta',

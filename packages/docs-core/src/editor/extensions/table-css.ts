@@ -19,6 +19,7 @@ import {
   cellPadPx,
 } from '../border-metrics'
 import { borderLineCss } from '../hf-dom'
+import { PAST_SECTION } from '../para-frame'
 import { DK_SIDE, dkBackground, dkBorder, dkColor, dkTableBorders } from '../dark-page'
 import { fillInk } from '../shading-ink'
 
@@ -31,6 +32,7 @@ export const tableCellAttrs = {
   rawTcPr: { default: null as string | null },
   /** tcPr w:cellIns/w:cellDel cell revision ({kind, author, ...} | null) */
   cellRevision: { default: null as Record<string, string> | null },
+  prChange: { default: null as object | null },
   cellMar: { default: null as Record<string, number> | null },
   /** display-only: drawn px of the collapsed left/right lines incl. a neighbour's (convert.ts) */
   collapsedBw: { default: null as Record<string, number> | null },
@@ -407,7 +409,7 @@ export function cellPadCss(
  */
 export function rtlStartMarginCss(widthExpr: string | null, indentPx: number): string[] {
   const indent = `${indentPx.toFixed(1)}px`
-  if (!widthExpr) return ['margin-left:auto', `margin-right:${indent}`]
+  if (!widthExpr) return ['margin-left:auto', `margin-right:calc(${indent} + ${PAST_SECTION})`]
   const shift = indentPx < 0 ? `+ ${(-indentPx).toFixed(1)}px` : `- ${indent}`
   return [`margin-left:calc(var(--doc-content-w,100%) - ${widthExpr} ${shift})`]
 }

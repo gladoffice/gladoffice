@@ -6,7 +6,7 @@ import type { MarkdownDiagnostic, MarkdownSource } from './markdown-files'
 
 const BLOCK = 'h1,h2,h3,h4,h5,h6,p,li,td,th,dt,dd,pre,blockquote,div,img'
 type Kept = { at: number; name: string; value: string }
-type Page = { title: string; lang: string; dir: string; keys: string[]; kept: Kept[] }
+type Page = { title: string; lang: string; dir: string; id: string; keys: string[]; kept: Kept[] }
 type Source = MarkdownSource & { page: Page }
 
 /** The blocks with words of their own and the pictures, in order, and the attributes to keep. */
@@ -41,18 +41,21 @@ function read(page: Document) {
 }
 
 export function readPage(page: Document, source: MarkdownSource) {
-  const { lang, dir } = page.documentElement
-  const { blocks, keys, kept: found } = read(page)
+  const { title, body, documentElement } = page
+  const { lang, dir } = documentElement
+  const { blocks, keys: all, kept: found } = read(page)
   const kept = found.map(({ block, ...each }) => ({ at: blocks.indexOf(block!), ...each }))
-  ;(source as Source).page = { title: page.title, lang, dir, keys: kept.length ? keys : [], kept }
+  const keys = kept.length ? all : []
+  ;(source as Source).page = { title, lang, dir, id: body.id, keys, kept }
 }
 
 export function writePage(html: string, from: MarkdownSource, notes: MarkdownDiagnostic[]): string {
-  const { title, lang, dir, keys, kept } = (from as Source).page
+  const { title, lang, dir, id, keys, kept } = (from as Source).page
   const page = new DOMParser().parseFromString(trustedHtml(html), 'text/html')
   page.title = title
   if (lang) page.documentElement.lang = lang
   if (dir) page.documentElement.dir = dir
+  if (id) page.body.id = id
   const now = read(page)
   // the same words pair in order; between two pairs, as many blocks as before are the edited ones
   const places: number[] = []
