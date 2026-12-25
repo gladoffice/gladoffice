@@ -54,8 +54,172 @@ Part of [editors.md](../editors.md); the other rules of Sheets are in
 - Acceptance (unit, `apps/sheets/tests/clipboard-refused.test.ts`):
   `a refused clipboard is said, and nothing older is pasted`.
 
+### Renaming a sheet at its tab
+
+- A double click on the active tab edits its name and never begins a drag, however soon Enter
+  ends it. Univer started its long-press timer with the second click and did not stop it while
+  the name was edited, so a rename done within half a second left the tab fixed in the page and
+  its sheet out of reach (`patches/@univerjs%2Fsheets-ui@0.25.1.patch`).
+
+### Fills of tables and rules
+
+- A table made in an opened file shows its header and stripes at once. A loaded cell without a
+  fill holds an empty colour, so that a column's fill does not show through it; Univer let that
+  colour, and the black of an automatic font, win over the table's style. A fill or another font
+  colour of the cell itself still wins, as in Excel.
+- An inserted row or column takes its neighbour's own format, never the colour that a conditional
+  format shows there (the file was right; only the grid had it).
+- Both are in `patches/@univerjs%2Fsheets@0.25.1.patch`.
+- Acceptance (unit, `apps/sheets/tests/display-fills.test.ts`): `a table made in an opened file
+shows its style, except over a fill or font colour of the cell`, `an inserted row or column takes
+the format of its neighbour, not the colour a rule shows`.
+
+### The filter of a file's table
+
+- On a sheet without a filter of its own, the grid's filter is that of the first table, from the top
+  and then the left, that has a header and its filter buttons on: with them off the table's part has
+  no `<autoFilter>`, and no choice may write one. A choice in it, from its button, Clear, or
+  `set_filter_criteria`, is saved in the table, with the rows it hides. It opens with the choice the
+  file holds, its totals row is outside it, and what the grid has no form for stays in the file (a
+  date group, a hidden button, the sort), as in the sheet's own filter. Until 2026-12-24 no choice in
+  it was taken, as a save would have lost the criteria of the other columns.
+- It cannot be turned off or laid elsewhere, which a notice says. A line at the foot of the window
+  alone looked as if filtering were broken.
+- The button of every other table, and of one made since the file was opened, is that of Univer's
+  tables, whose choice no save reads: until 2026-12-24 it hid rows that came back with the file. It
+  is refused in the same words.
+- Filter (Ctrl+Shift+L) over cells that reach beyond a table is refused, as the save has no place for
+  such a filter; until 2026-12-24 only the save said so. Within a table made since the file was
+  opened it filters that table. Within a table of the file it covers the whole table without its
+  totals, as the saved filter does.
+- The filter of a file's table never covers its totals row or anything below the table, whoever writes
+  there: a person, an Undo, the assistant or the file as it loads. Univer spreads a filter over what is
+  written just below it, so a choice hid the totals row, in the file too, and Clear did not bring it
+  back once the file was opened again. That growth alone is cut back, to where the table ends now;
+  Univer moves the filter with rows and columns itself. A row inserted above the totals joins the
+  filter once something is written in it. Excel makes a table
+  without totals larger when a row is typed straight below it, and its filter with it; here the table
+  does not grow, so the row stays outside its filter, as in Excel with that automatic option off.
+- The save finds a table by its relationship, in Transitional and Strict workbooks alike. Where the
+  sheet names a table that the save does not find, it refuses the filter: a sheet's filter written
+  over a table makes a file Excel repairs.
+- Acceptance (unit): `the totals row never joins the filter of its table: typed into, undone, below an
+inserted row, opened again`, `what is typed below a table stays out of its filter, as the table does
+not grow, and the save takes it`, `a table whose filter buttons are off gets no filter, and a later table keeps its
+own`, `a filter laid on a table whose buttons are off covers the table's rows without its totals`, `a choice in one column of a file's table keeps the other column's, on screen, in
+the file and opened again`, `what the grid has no form for stays in a table's filter: a date group, a
+hidden button, a sort`, `Clear takes a table's criteria away and shows its rows, and the button
+stays`, `the Undo of a choice in a table's filter leaves nothing to save`, `a choice in a table that
+an inserted row moved is written where the table is`, `a table without a header has no filter, as no
+save could write one`, `the assistant sets a table's filter as its
+button does` (`apps/sheets/tests/table-filter-edit.test.ts`); `the filter of a file's table is not
+turned off, which is said where it is seen` (`apps/sheets/tests/table-filter-notice.test.ts`); `a
+choice in the button of a table that no save writes is refused where it is made`, `Ctrl+Shift+L over
+cells that reach beyond a table is refused, and on the table it is saved`
+  (`apps/sheets/tests/table-filter-choice.test.ts`); `finds the table of a Strict Open XML workbook`,
+  `never lays a sheet's filter over a table it does not find`
+  (`packages/xlsx-gateway/tests/table-filter-persist.test.ts`); Rust:
+  `a_tables_filter_comes_as_the_file_writes_it`.
+
+### Statistics in the status bar
+
+- Selected numbers show Average, Count and Sum, or whichever statistics are ticked in the status
+  bar's menu. Univer shows all but Count only when it is told how many of the cells are numbers, so
+  the ticks choose among what it would show and never take a value from it; until 2026-12-24 the
+  number was withheld unless Numerical Count was ticked, and only Count appeared.
+- Acceptance (unit, `apps/sheets/tests/status-bar-stats.test.ts`): `three numbers show the ticked
+statistics, whichever they are`.
+
+### Numbers typed in the grid library's panels
+
+- A number, percentage or date typed in a panel of Univer (conditional formats, data validation, the
+  filters, and every number field elsewhere) is read by the function that reads one typed in a cell
+  (`typedText`), and shown as the Region writes it. The rule or filter, and the file, hold the plain
+  number. Univer's fields read English notation only: `2,5` became 25 or 0, a validation rule was
+  refused, and a filter hid every row (hand test, 2026-12-24).
+- What is typed stays as typed while the field has it. A date becomes its serial number, as Excel
+  stores it. A formula keeps English notation, as in a cell.
+- A percent sign is a hundredth in a field of plain numbers. In one that counts in per cent already
+  (a colour scale's, data bar's or icon set's limit, the top ten) it is the field's unit: `50%` is 50.
+- A filter condition holds a number where numbers are compared: is equal to, is not equal to,
+  greater, less, between. Every other condition (text contains, text is exactly, …) holds the text
+  as typed.
+- One module does it, loaded with the first panel (`apps/sheets/src/renderer/panel-numbers.ts`): it
+  gives the library's number field its reader. The filter panel's plain text field takes the
+  module's own field instead, for the conditions on numbers
+  (`patches/@univerjs%2Fsheets-filter-ui@0.25.1.patch`).
+- The filter's list of values has the numbers by size, whatever text their format or the Region makes
+  of them; Univer sorted the texts, so 30 stood before 1,5 (the same patch).
+- The Advanced Filter dialog reads its values with the same function, but an equality keeps
+  a text the column holds: `1-2`, `10:30` or `5%` finds it in a column of texts. The message at a
+  refused cell writes the rule's number as the Region does.
+- "Is equal to" a number and "Text is equal to" are one criterion in a file, which names no operator
+  for it. The panel shows it as the condition on numbers when its value is one, whichever of the two
+  made it, and both compare what the cell holds with it as Excel does: a text `30` too.
+- A filter of a file keeps what the file wrote, and is saved with it. One case is read as a number:
+  a greater or less condition with a plain number in the Region's notation, never a date, as an
+  older version saved `2,5` and such a condition with a text hides every row. An equal condition of
+  a file may mean a text or a code (`1-2-2020`).
+- Acceptance (unit, `apps/sheets/tests/panel-numbers.test.ts`): `a number field reads what is typed
+as a cell does and shows the Region's decimal`, `a field that counts in per cent takes a percent
+sign as its unit`, `Data Validation takes a decimal comma and keeps the plain number`, `a filter
+condition with a decimal comma hides the smaller numbers only`, `the rule list writes a rule's
+number as the Region does`, `a filter read from a file compares sizes with its number and keeps
+every other text as written`; (`dialog-results.test.ts`) `reads a value as the Region's cells do`,
+  `finds a text of the column as it is written, also one that reads as a date, a time or a per cent`.
+
+### Undo while a cell is edited
+
+- The Undo and Redo buttons, the shell's menu and the keys take one way, in the cell and in the
+  formula bar: one guard before Univer's two commands. Undo takes back the typing and stops at the
+  text the cell was opened with: loading the cell is no step, as undoing it wrote the previous
+  cell's text into this one.
+- The buttons' Undo is on while a cell is edited; a press on a button that is off took the focus from
+  the text. Both fields hold the same steps, so a step taken back in one leaves the other none.
+- A word the keyboard still composes is no step yet, so it is ended first and then taken back. A
+  phone's keyboard composes nearly every word, and its Undo is the button (hand test, 2026-12-24).
+- Acceptance (unit, `apps/sheets/tests/excel-shortcuts.test.ts`): `Undo by any way ends the word
+being composed, and never takes back the loading of the cell`; (E2E,
+  `e2e/web/sheets-focus.spec.ts`): `Sheets Undo pressed while the keyboard composes takes back that
+word, never the loading of the cell`, `Sheets Undo in the formula bar takes back the typing by key
+and by button, and still takes keys`.
+
+### A new PivotTable
+
+- Refresh, Refresh All, Edit PivotTable, slicers, timelines, GETPIVOTDATA and the assistant work on
+  a PivotTable made since the file was opened as on one of the file, before and after a save. It
+  lives in the edit journal alone: each command reads its definition from there
+  (`apps/sheets/src/renderer/sheet-pivots.ts`,
+  `packages/xlsx-gateway/src/glad/pivot-definition.ts`) and writes what it changed back there, so
+  the save writes it once and Undo takes the change and then the PivotTable back. Until 2026-12-24
+  they needed the workbook saved and opened again.
+- The same limits hold: its cells are not edited, and on its sheet and the sheet of its source no
+  row, column or cell is inserted or deleted, and no row dragged. The refusal says why and what helps: another sheet or
+  a copy of the data. Until then a row inserted above it was accepted, and the save wrote the
+  PivotTable at its old cells. Subtotal, which inserts rows, is refused before it writes: beside a
+  PivotTable of the file, or in its source, it wrote its totals over the data.
+- The cells of a PivotTable, new or the file's, are not cleared, sorted or split into columns, as in
+  Excel; a selection that holds the whole of it can be cleared. Until 2026-12-25 the grid did all of
+  it, and Refresh then gave numbers without labels.
+- A PivotTable, new or the file's, reads its source sheet whatever the sheet is called now, also when
+  another sheet has taken the old name (`pivotSourceSheetId`). Until 2026-12-25 it said that the
+  sheet was missing, or read the other one.
+- Not offered until the file is opened again: a slicer or timeline on one of its report filters.
+- Acceptance (unit): `a new PivotTable reads as its file will`, `what a refresh finds is kept by a
+new PivotTable` (`packages/xlsx-gateway/tests/pivot-definition.test.ts`); `a slicer on a new
+PivotTable filters it, on screen and in the file`, `Edit PivotTable lays a new PivotTable out anew,
+and the file has it once`, `Refresh of a new PivotTable takes a region its source has since`, `Undo
+takes the slicer back, then the PivotTable, which no command finds any more`, `GETPIVOTDATA reads a
+new PivotTable`, `the assistant is told of a new PivotTable`, `Subtotal beside a PivotTable or in its
+source is refused before it writes`, `a PivotTable reads its source sheet by any name, not the sheet
+that took the old one`, `Delete, Clear All and Sort leave the cells of a PivotTable, and a whole one
+can be cleared`, `rows do not move and
+the sheet is not copied under a new PivotTable, as under a file's`
+  (`apps/sheets/tests/new-pivot.test.ts`).
+
 ### Browser tests
 
 `e2e/web/sheets-screen.spec.ts`: `Page Break Preview shows the pages of a landscape file and
 follows a filter`, `Find and Replace All find an accent stored as its own character`, `Paste
-says that the browser refuses the clipboard, and pastes nothing`.
+says that the browser refuses the clipboard, and pastes nothing`, `a sheet renamed quickly at its
+tab is not left in a drag`, `selected numbers show Average, Count and Sum in the status bar`.

@@ -286,7 +286,7 @@ export const sheetsLikely: AfterOpenRule[] = [
   },
   {
     module:
-      /\/apps\/sheets\/src\/chrome\/panels\/FindReplacePanel\.svelte|\/apps\/sheets\/src\/renderer\/(?:find-feature|region-paste|text-to-columns|validation-limits)\.ts$/,
+      /\/apps\/sheets\/src\/chrome\/panels\/FindReplacePanel\.svelte|\/apps\/sheets\/src\/renderer\/(?:find-feature|panel-numbers|region-paste|text-to-columns|validation-limits)\.ts$/,
     why: "Find (⌘F): the panel, Univer's find plugins, the app's find bridges; reading a paste",
   },
   {

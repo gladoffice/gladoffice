@@ -3,7 +3,18 @@
 // Find Previous step the current match (highlighted and scrolled to; the selection stays,
 // as in Univer), Replace changes only the current match. Controls are picked by their coverage id (`data-command`).
 import { expect, test, type FrameLocator } from '@playwright/test'
-import { api, fill, newSheet, ribbonControl, select, selection } from './sheets-nightly-helpers'
+import JSZip from 'jszip'
+import { saveDownload } from './helpers'
+import {
+  api,
+  fill,
+  gridPoint,
+  modKey,
+  newSheet,
+  ribbonControl,
+  select,
+  selection,
+} from './sheets-nightly-helpers'
 
 /** The find service's current match, as A1 notation (null without one). */
 const currentMatch = (frame: FrameLocator) =>
@@ -83,4 +94,55 @@ test('Sheets ribbon Reset Zoom sets the sheet back to 100 %', async ({ page }) =
   await frame.locator('[data-command="tab.View"]').click()
   await frame.locator('[data-command="ribbon.zoom-reset"]').click()
   await expect.poll(zoom).toBe(1)
+})
+
+// docs/spec/editors/spreadsheet.md, Formats of several ranges
+test('Sheets a format made in the dialog for two ranges is saved for the cell Excel counts from', async ({
+  page,
+  browserName,
+}, info) => {
+  const frame = await newSheet(page)
+  const drag = async (column: number, from: number, to: number) => {
+    const [start, end] = [
+      await gridPoint(frame, { row: from, column }),
+      await gridPoint(frame, { row: to, column }),
+    ]
+    await page.mouse.move(start.x, start.y)
+    await page.mouse.down()
+    await page.mouse.move(end.x, end.y, { steps: 4 })
+    await page.mouse.up()
+  }
+  const ranges = () =>
+    api<string[]>(
+      frame,
+      `return api.getActiveWorkbook().getActiveSheet().getSelection().getActiveRangeList()
+        .map((range) => range.getA1Notation())`,
+    )
+  await drag(4, 7, 8)
+  await expect.poll(ranges).toEqual(['E8:E9'])
+  await page.keyboard.down(modKey(browserName))
+  await drag(1, 4, 5)
+  await page.keyboard.up(modKey(browserName))
+  await expect.poll(ranges).toEqual(['E8:E9', 'B5:B6'])
+
+  await (await ribbonControl(frame, 'ribbon.cf-open')).click()
+  // Univer's panel: the list of rules, then a new rule, "Text contains" at first
+  const panel = frame.locator('[data-u-comp="sidebar"][aria-expanded="true"]')
+  await panel.locator('a:has(.univerjs-icon-increase-icon)').click()
+  await panel.locator('input').last().fill('late')
+  await panel.getByRole('button', { name: 'Submit', exact: true }).click()
+  await expect
+    .poll(() =>
+      api<number>(
+        frame,
+        'return api.getActiveWorkbook().getActiveSheet().getConditionalFormattingRules().length',
+      ),
+    )
+    .toBe(1)
+
+  const { bytes } = await saveDownload(page, info, 'ranges.xlsx')
+  const saved = await JSZip.loadAsync(bytes)
+  const sheet = await saved.file('xl/worksheets/sheet1.xml')!.async('string')
+  expect(sheet).toContain('<conditionalFormatting sqref="E8:E9 B5:B6">')
+  expect(sheet).toMatch(/SEARCH\((?:"|&quot;)late(?:"|&quot;),B5\)/)
 })

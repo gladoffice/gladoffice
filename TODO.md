@@ -144,7 +144,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] A paste of 5,000 cells takes about 24 s in jsdom under load, as before the region fix: measure in a browser
     - [ ] The desktop CSV reader takes Indian grouping (1,23,456) as text: it accepts groups of three only (csv_import.rs)
     - [ ] Typing under a table does not extend it
-    - [ ] Print: a picture set to move but not size still changes size over hidden rows; editAs is not read
     - [x] Blank or text cells in a chart series are cached as 0, so the line drops where Excel leaves a gap (chart-series.ts) — done, 9d896198f8
     - [ ] A picture set to move but not size shows and reopens smaller when the assistant hid rows under it before the sheet was shown: its size is not known, and the save keeps the old end marker (univer-sync/visuals.ts, linesAreItsOwn). After an Undo of that it is not measured either, until the journal is as before the act (with alpha/sheets-undo-1224)
     - [ ] Rows hidden after the last cell, as down to the sheet's end, are shown, and a picture set to move but not size that ends below them reopens too tall: the reader gives them (alpha/xlsx-rows-1224, 368d6caab7, not merged), but the first window then takes 16 s for 1.7 s with a million of them. They must reach the grid as runs, and no window may load past the last cell because of them (lazy-window.ts, extendWindowPastHiddenRows)
@@ -153,6 +152,10 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Add or remove series, and Switch Row/Column, in a combo chart: refused; the engine can rebuild a bar and line combo once the chart's reader says which axis each series is on (chart-series.ts, seriesReplaceable)
     - [x] The data validation panel accepts a list over 255 characters, a prompt of 300 or a title of 40, which the assistant refuses — done, 31f48b1e25
     - [ ] Every note of a sheet is written anew, as plain text in default boxes, when one note is new or edited (spec'd, spreadsheet.md)
+    - [ ] `Regions[Sum]` stays in formulas and names once the table's header row, all its data or the column is deleted, where Excel writes `#REF!`: use the reader of `table-references.ts` as `forgetSheets` does (after alpha/sheets-formulas2-1224)
+    - [ ] On screen a table is too short after a delete across its end, and stays in its place when whole rows are dragged; the file is right (Univer's own range change, `moveTables` in line-moves.ts knows only blocks)
+    - [ ] A header cell of a new table dragged away in the same save as an inserted or deleted line keeps its column's old name in the file (`save-actions.ts`: the second phase does not know of the move)
+    - [ ] A note edited and moved in one save loses its box and picture, and a new note in a deleted note's cell gets that note's: the save knows a note by its words, else by its cell (`boxesOf` in move-notes.ts)
     - [ ] The assistant's set_cell texts are read as en-US in other regions: decide whether they count as typed
     - [ ] First open loads the save request schema and opentype.js before they are needed (about 3 KB)
     - [ ] Touch: no glide after a swipe and no pinch zoom (spec'd, spreadsheet.md)
@@ -166,6 +169,9 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Single XML cells, named-sheet-view filters, a query parameter's cell and oleSize do not move with rows, columns and blocks
     - [ ] A column inserted by hand inside a table made in the session may not widen the table's saved range, and the new table may lose its last column (check first)
     - [ ] A new PivotTable may be laid over another one's report filter rows, as only the bodies are compared (workbook-ops.ts)
+    - [ ] Rows and columns can be inserted and deleted where a PivotTable is, or where its source is, for a new one and a file's together (refused now; docs/spec/editors/spreadsheet-screen.md, A new PivotTable). Sizes are estimates, nothing is built
+      - [ ] First, the most annoying case: a row inserted in the source data, with the PivotTable on another sheet. The source area moves and widens with `shiftCellArea`: `sourceArea` in the journal for a new one, `worksheetSource@ref` in the cache and `sourceRef` in the loaded definition for a file's, and back with Undo (`movedWith`); a source that is a table's name moves with its table. A delete that takes the header or the whole source stays refused. The new row counts at the next Refresh. About 80 lines and 6 tests; about an hour of agent time, mostly waiting for tests
+      - [ ] Then the PivotTable's own sheet: `location` in the journal, `location@ref` in its part, `outputRef`, `pivotRanges` and a recorded refresh move with the cells above and left of it; a change that cuts through its output or its report filter rows stays refused, as in Excel. With this a source on the PivotTable's own sheet works too. About 140 lines and 8 tests, a review of its own and one file opened in Excel; about 2 hours of agent time
     - [ ] A table cut and pasted onto another table is refused only by the save, not at once as the drag is (laysTableOnTable)
     - [ ] A formula nested or chained about 4,000 deep stops every calculation without a word, as the grid's engine overflows the stack
     - [ ] A picture placed in a cell is lost on screen and in the save when its cell is moved by a cut, a sort or inserted cells
@@ -272,7 +278,8 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] `sheet check` reports engine results for formulas that hide an engine gap (sheet-run.ts) — done, e8c5e3d092
     - [ ] Two processes writing one file within microseconds can still lose an edit (no lock file; a known limit, docs/spec/agent-connector.md)
     - [ ] `docs read` shows a caption's moved-away text as live (by report)
-    - [ ] Sheets protectSheet with a password and allowed actions, and Place in Cell for addImage, in app, CLI and MCP
+    - [x] Sheets protectSheet with allowed actions, in app, CLI and MCP; a password stays with the user (decision of 2026-12-07, docs/spec/agent-editors.md, Not offered) — done on alpha/assistant-ops-1224
+    - [ ] Sheets: Place in Cell and Place over Cells for a picture, in the editor first (it only shows and keeps a file's pictures in cells; the gateway can write one), then addImage in app, CLI and MCP
     - [x] Find in the assistant and CLI does not match accents stored differently — done, 41921cb3ec
   - Tools
     - [x] WebKit: tts-narration, video-phone and music score export tests are still skipped; try them — done, 415e7e9d4e

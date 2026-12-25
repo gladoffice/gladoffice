@@ -1,8 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { type IRange, BooleanNumber, RANGE_TYPE } from '@univerjs/core'
+import {
+  type Injector,
+  type IRange,
+  type Worksheet,
+  BooleanNumber,
+  RANGE_TYPE,
+  Rectangle,
+} from '@univerjs/core'
 import type { IFilterColumn } from '@univerjs/preset-sheets-filter'
 import { SheetsFilterService, type CustomFilterOperator } from '@univerjs/sheets-filter'
+import { readNumber } from '@gladoffice/platform/region-number'
+import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 import { columnIndex, columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookRangeResult, WorkbookFilterState } from '../../shared/desktop-api'
 import { isSheetRemoved } from '../edit-journal'
@@ -18,27 +27,35 @@ import {
   type LazyWorkbookState,
   journalSuppression,
 } from '../univer-state'
+import { type FileFilterColumn, fileCriteria } from './file-criteria'
 import { forEachRowRun } from './row-properties'
+
+const filterModelOf = (injector: Injector, sheet: Worksheet) =>
+  injector.has(SheetsFilterService)
+    ? injector.get(SheetsFilterService).getFilterModel(sheet.getUnitId(), sheet.getSheetId())
+    : null
 
 export function applySheetFilter(
   runtime: UniverRuntime,
   worksheet: UniverWorksheet,
   state: LazyWorkbookState,
   sheetId: string,
-  autoFilter: WorkbookRangeResult['autoFilter'],
-  autoFilterColumns: WorkbookRangeResult['autoFilterColumns'],
+  { autoFilter, autoFilterColumns, autoFilterXml }: WorkbookRangeResult,
 ): void {
   if (state.appliedFilterSheets.has(sheetId)) return
   const sheet = state.file.sheets.find((candidate) => candidate.id === sheetId)
-  // Excel allows one filter per sheet: worksheet autoFilter wins, else the
-  // first table's own filter range.
-  const area = autoFilter ?? sheet?.tables[0]?.range
+  // The grid holds one filter per sheet: worksheet autoFilter wins, else that of the
+  // first table with a header and its buttons on, without its totals.
+  const table = autoFilter
+    ? undefined
+    : sheet?.tables.find((each) => each.headerRowCount > 0 && each.autoFilterXml)
+  const area = autoFilter ?? table?.range
   if (!area) return
   state.appliedFilterSheets.add(sheetId)
   const range: IRange = {
     startRow: area.startRow,
     startColumn: area.startColumn,
-    endRow: area.endRow,
+    endRow: area.endRow - (table?.totalsRowCount ?? 0),
     endColumn: area.endColumn,
   }
   state.filterOrigins.set(sheetId, {
@@ -50,14 +67,17 @@ export function applySheetFilter(
   try {
     worksheet
       .getRange(
-        area.startRow,
-        area.startColumn,
-        area.endRow - area.startRow + 1,
-        area.endColumn - area.startColumn + 1,
+        range.startRow,
+        range.startColumn,
+        range.endRow - range.startRow + 1,
+        range.endColumn - range.startColumn + 1,
       )
       .createFilter()
-    if (autoFilter && autoFilterColumns.length > 0) {
-      restoreFilterCriteria(runtime, worksheet, state, sheetId, range, autoFilterColumns)
+    const columns = table
+      ? [...(table.filterColumns ?? []), ...fileCriteria(table.autoFilterXml)]
+      : [...autoFilterColumns, ...fileCriteria(autoFilterXml)]
+    if (columns.length > 0) {
+      restoreFilterCriteria(runtime, worksheet, state, sheetId, range, columns)
     }
   } catch {
     // A pre-existing filter is fine.
@@ -83,24 +103,23 @@ function restoreFilterCriteria(
 ): void {
   const unitId = worksheet.getSheet().getUnitId()
   const subUnitId = worksheet.getSheetId()
-  const filterModel = runtime.univer
-    .__getInjector()
-    .get(SheetsFilterService)
-    .getFilterModel(unitId, subUnitId)
+  const filterModel = filterModelOf(runtime.univer.__getInjector(), worksheet.getSheet())
   if (!filterModel) return
   for (const column of autoFilterColumns) {
     // The wire colId is the OOXML offset; the model keys columns absolutely.
     const col = range.startColumn + column.colId
     if (col > range.endColumn) continue
     const filters: IFilterColumn['filters'] =
-      column.values !== undefined || column.blank
+      column.file !== undefined || column.values !== undefined || column.blank
         ? {
             ...(column.blank ? { blank: true as const } : {}),
             ...(column.values === undefined ? {} : { filters: [...column.values] }),
           }
         : undefined
     const toCustom = (custom: { val: string | number; operator?: string | undefined }) => ({
-      val: custom.val,
+      // Versions before 2026-12-24 saved a typed `2,5` as it was. The other conditions compare
+      // texts too, so theirs stays as written (spreadsheet-screen.md, Numbers typed in …)
+      val: /^(?:greater|less)Than/.test(custom.operator ?? '') ? sizeLimit(custom.val) : custom.val,
       ...(custom.operator === undefined || custom.operator === 'equal'
         ? {}
         : { operator: custom.operator as CustomFilterOperator }),
@@ -117,8 +136,10 @@ function restoreFilterCriteria(
       }
     }
     if (!filters && !customFilters) continue
-    const criteria: IFilterColumn = {
+    const criteria: FileFilterColumn = {
       colId: col,
+      file: column.file,
+      date1904: state.file.date1904 === true,
       ...(filters === undefined ? {} : { filters }),
       ...(customFilters === undefined ? {} : { customFilters }),
     }
@@ -142,6 +163,12 @@ function restoreFilterCriteria(
       ranges: rowIndexRanges(worksheet, [...claimed]),
     })
   }
+}
+
+/** The plain number a text is in the Region, never a date; one Excel reads itself stays as it is. */
+function sizeLimit(val: string | number): string | number {
+  if (!Number.isNaN(Number(val))) return val
+  return readNumber(`${val}`, false, regionFormats())?.v ?? val
 }
 
 /// Whole-row IRanges (RANGE_TYPE.ROW) for a set of row indexes, one per
@@ -231,34 +258,40 @@ export function collectFilterStates(
   const workbook = runtime?.univerAPI.getActiveWorkbook()
   if (!workbook) return []
   const filterStates: WorkbookFilterState[] = []
-  for (const sheetId of state.editJournal.filterDirty) {
+  // a filter that went with its header row is no edit, but some rows there are hidden by hand
+  const lost = [...state.editJournal.structuralOps].flatMap(([sheetId, ops]) =>
+    state.filterOrigins.get(sheetId)?.origin === 'worksheet' &&
+    ops.some(({ kind }) => kind === 'remove-rows') &&
+    !workbook.getSheetBySheetId(sheetId)?.getFilter()
+      ? sheetId
+      : [],
+  )
+  for (const sheetId of new Set([...state.editJournal.filterDirty, ...lost])) {
     if (isSheetRemoved(state.editJournal, sheetId)) continue
     const worksheet = workbook.getSheetBySheetId(sheetId)
     if (!worksheet) continue
-    const origin = state.filterOrigins.get(sheetId)
     const filter = worksheet.getFilter()
-    if (!filter) {
-      // The user removed the filter; unhide what it was hiding.
-      if (!origin) continue
-      filterStates.push({
-        sheetId,
-        filter: null,
-        hiddenRows: [],
-        visibilityRange: toCellArea(origin.range),
-      })
+    const range = filter?.getRange().getRange()
+    const areas = [range, state.filterOrigins.get(sheetId)?.range].filter((area) => !!area)
+    if (areas.length === 0) continue
+    const visibilityRange = Rectangle.union(...areas)
+    // a row hidden by hand is not the filter's to show
+    const hidden = new Set(filter?.getFilteredOutRows())
+    for (let row = visibilityRange.startRow + 1; row <= visibilityRange.endRow; row += 1)
+      if (!worksheet.getSheet().getRowRawVisible(row)) hidden.add(row)
+    const rows = { hiddenRows: [...hidden], visibilityRange: toCellArea(visibilityRange) }
+    if (!filter || !range) {
+      filterStates.push({ sheetId, filter: null, ...rows })
       continue
-    }
-    const filterRange = filter.getRange()
-    const range: IRange = {
-      startRow: filterRange.getRow(),
-      startColumn: filterRange.getColumn(),
-      endRow: filterRange.getRow() + filterRange.getHeight() - 1,
-      endColumn: filterRange.getColumn() + filterRange.getWidth() - 1,
     }
     const columns: NonNullable<WorkbookFilterState['filter']>['columns'] = []
     for (let column = range.startColumn; column <= range.endColumn; column += 1) {
-      const criteria = filter.getColumnFilterCriteria(column)
+      const criteria = filter.getColumnFilterCriteria(column) as FileFilterColumn | null
       if (!criteria) continue
+      if (criteria.file !== undefined) {
+        columns.push({ colId: column - range.startColumn, file: criteria.file })
+        continue
+      }
       if (criteria.colorFilters) {
         throw new Error(t('appColorFiltersUnsaveable'))
       }
@@ -280,20 +313,7 @@ export function collectFilterStates(
           : {}),
       })
     }
-    const visibilityRange = origin
-      ? {
-          startRow: Math.min(range.startRow, origin.range.startRow),
-          startColumn: Math.min(range.startColumn, origin.range.startColumn),
-          endRow: Math.max(range.endRow, origin.range.endRow),
-          endColumn: Math.max(range.endColumn, origin.range.endColumn),
-        }
-      : range
-    filterStates.push({
-      sheetId,
-      filter: { range: toCellArea(range), columns },
-      hiddenRows: filter.getFilteredOutRows(),
-      visibilityRange: toCellArea(visibilityRange),
-    })
+    filterStates.push({ sheetId, filter: { range: toCellArea(range), columns }, ...rows })
   }
   return filterStates
 }

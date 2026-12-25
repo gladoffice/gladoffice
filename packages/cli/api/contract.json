@@ -25659,6 +25659,56 @@
           "protect_sheet"
         ],
         "fields": {
+          "allow": {
+            "properties": {
+              "autoFilter": {
+                "type": "boolean"
+              },
+              "deleteColumns": {
+                "type": "boolean"
+              },
+              "deleteRows": {
+                "type": "boolean"
+              },
+              "formatCells": {
+                "type": "boolean"
+              },
+              "formatColumns": {
+                "type": "boolean"
+              },
+              "formatRows": {
+                "type": "boolean"
+              },
+              "insertColumns": {
+                "type": "boolean"
+              },
+              "insertHyperlinks": {
+                "type": "boolean"
+              },
+              "insertRows": {
+                "type": "boolean"
+              },
+              "objects": {
+                "type": "boolean"
+              },
+              "pivotTables": {
+                "type": "boolean"
+              },
+              "scenarios": {
+                "type": "boolean"
+              },
+              "selectLockedCells": {
+                "type": "boolean"
+              },
+              "selectUnlockedCells": {
+                "type": "boolean"
+              },
+              "sort": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
           "protected": {
             "required": true,
             "type": "boolean"

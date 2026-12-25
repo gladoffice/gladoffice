@@ -26,6 +26,15 @@ afterEach(() => {
 const tip = () => document.querySelector<HTMLElement>('.ui-screentip')
 
 describe('screentip keyboard and ARIA', () => {
+  it('a tap shows none: the focus it leaves would put the tip over the menu it opened', () => {
+    const touch = (type: string) =>
+      button.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'touch' }))
+    for (const type of ['pointerover', 'pointerdown', 'pointerup', 'pointerout']) touch(type)
+    button.focus()
+    vi.advanceTimersByTime(1000)
+    expect(tip()?.style.visibility ?? 'hidden').toBe('hidden')
+  })
+
   it('shows on focus and links the anchor through aria-describedby', () => {
     button.focus()
     vi.advanceTimersByTime(500)

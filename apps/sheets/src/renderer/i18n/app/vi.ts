@@ -194,8 +194,7 @@ export const vi = {
   appWorkbookNotReady: 'Sổ làm việc chưa sẵn sàng.',
   appOpenWorkbookFirst: 'Trước tiên hãy mở một sổ làm việc.',
   appOpenXlsxFirst: 'Trước tiên hãy mở một tệp XLSX.',
-  appPivotCreated:
-    'Đã tạo PivotTable tại {cell} — sẽ ghi vào tệp khi lưu; hãy lưu để bật bộ cắt dữ liệu, dòng thời gian và làm mới.',
+  appPivotCreated: 'Đã tạo PivotTable tại {cell}.',
   appPivotCreateFailed: 'Tạo PivotTable thất bại.',
   appPutCursorInPivot: 'Đặt con trỏ vào bên trong đầu ra của PivotTable mà bạn muốn chỉnh sửa.',
   appPivotNoCacheDef: 'PivotTable này không có định nghĩa bộ nhớ đệm và không thể chỉnh sửa.',
@@ -292,7 +291,8 @@ export const vi = {
     'Khi gộp ô, chỉ giá trị đầu tiên được giữ lại. Đã xóa {count, plural, other {# ô}}. Hoàn tác để lấy lại các giá trị.',
   appMergeClearedNoUndo:
     'Khi gộp ô, chỉ giá trị đầu tiên được giữ lại. Đã xóa {count, plural, other {# ô}}. Thao tác này quá lớn nên không thể hoàn tác.',
-  appPivotSheetNoStructural: 'Trang tính này chứa PivotTable — chưa hỗ trợ thay đổi cấu trúc.',
+  appPivotSheetNoStructural:
+    'PivotTable trên trang tính này sẽ không di chuyển cùng các ô của nó — không thể chèn hoặc xóa hàng và cột, cũng không thể hợp nhất ô tại đây. Hãy thực hiện thay đổi trên trang tính không có PivotTable, ví dụ trong một bản sao của dữ liệu.',
   appPivotSourceNoStructural:
     'PivotTable đọc dữ liệu từ trang tính này — không thể chèn hoặc xóa hàng, cột và ô tại đây. Hãy đổi giá trị ngay tại chỗ, hoặc làm việc trên bản sao ở trang tính khác.',
   appSaveErrPivotSourceShift:
@@ -315,7 +315,7 @@ export const vi = {
   appMergeOverTable:
     'Vùng chọn chồng chéo với một bảng Excel — chưa hỗ trợ hợp nhất các ô bên trong bảng.',
   appTableFilterNoEdit:
-    'Bộ lọc của trang tính này thuộc về một bảng Excel — việc chỉnh sửa nó hiện chưa thể lưu.',
+    'Bộ lọc này thuộc về một bảng Excel — thay đổi này đối với bộ lọc hiện chưa thể lưu.',
   appAutofillStreaming: 'Chưa cho phép tự động điền vào khu vực vẫn đang tải theo luồng.',
   appDvNeedsIndexed:
     'Chỉnh sửa xác thực dữ liệu yêu cầu trang tính này phải được lập chỉ mục đầy đủ trước — vui lòng thử lại sau giây lát.',
@@ -326,6 +326,8 @@ export const vi = {
     'Bản sao sẽ hiển thị các biểu đồ, hình ảnh và hình dạng của nó sau khi sổ làm việc được lưu và mở lại, đúng như hiện có trong tệp.',
   appDuplicateScopedNames:
     'Trang tính này có các tên đã xác định trong phạm vi trang tính — chưa hỗ trợ nhân bản trang tính.',
+  appDuplicateNeedsFullLoad:
+    'Duplicating a sheet needs the fully-loaded mode — this workbook is too large and streams partially.',
   appMoveRowsColsUnsaved:
     'Di chuyển toàn bộ cột hiện chưa thể lưu vào sổ làm việc đã nhập — hỗ trợ di chuyển toàn bộ hàng.',
   appNoWorkbookOpen: 'Không có sổ làm việc nào đang mở.',
@@ -333,6 +335,12 @@ export const vi = {
   appDvListFromRange: 'Danh sách (từ vùng {range})',
   appDvListTooLong:
     'Các lựa chọn gộp lại dài hơn {max} ký tự, Excel không mở được. Hãy nhập chúng vào các ô rồi chọn vùng đó.',
+  appDvListChoice:
+    'Trong danh sách của Excel, một lựa chọn không được chứa dấu phẩy hoặc bắt đầu bằng =. Hãy nhập các lựa chọn vào các ô rồi chọn vùng đó.',
+  appDvListLeftOut:
+    'Excel không thể chứa các lựa chọn của những danh sách thả xuống này, nên tệp đã lưu không có danh sách nào tại: {places}. Hãy nhập các lựa chọn vào các ô rồi chọn vùng đó.',
+  appDvMultipleSaved:
+    'Danh sách của Excel chỉ cho chọn một mục mỗi ô, nên những danh sách sau được lưu thành danh sách thả xuống thông thường: {places}.',
   appDvMessageTooLong:
     'Thông báo có thể chứa {max} ký tự, như trong Excel. Phần còn lại không được giữ lại.',
   appRuleBrokenRef: 'Tham chiếu bị hỏng (#REF!) — quy tắc này không bao giờ có thể áp dụng',
@@ -363,7 +371,7 @@ export const vi = {
   appPictureInserted: 'Đã chèn hình ảnh — sẽ ghi vào tệp khi lưu (⌘S).',
   appTableNeedsRows: 'Một bảng cần một hàng tiêu đề cùng ít nhất một hàng dữ liệu.',
   appTableTooWide: 'Một bảng có thể mở rộng tối đa 1.000 cột.',
-  appTableNameUsed: 'Tên bảng "{name}" đã được sử dụng trong phiên này.',
+  appTableNameUsed: 'Sổ làm việc này đã có bảng hoặc tên "{name}".',
   appTableOverlapsSession: 'Vùng chọn chồng chéo với bảng "{name}" được tạo trong phiên này.',
   appTableOverlapsFilter:
     'Vùng chọn chồng chéo với Tự động lọc của trang tính ({range}) — trước tiên hãy tắt bộ lọc; bảng có sẵn các nút lọc riêng.',
@@ -389,7 +397,7 @@ export const vi = {
     'Đầu ra PivotTable sẽ chồng chéo với một PivotTable hiện có trên trang tính đích.',
   appPivotOverlapSession:
     'Đầu ra PivotTable sẽ chồng chéo với PivotTable "{name}" được tạo trong phiên này.',
-  appPivotNameUsed: 'Tên PivotTable "{name}" đã được sử dụng trong phiên này.',
+  appPivotNameUsed: 'Sổ làm việc này đã có PivotTable tên "{name}".',
   appActiveCellFallback: 'ô hiện hoạt',
   appFormulaStartsEquals: 'Công thức phải bắt đầu bằng dấu "=".',
   appUnbalancedParens: 'Dấu ngoặc đơn không cân xứng — vui lòng hoàn tất các đối số.',
@@ -595,10 +603,6 @@ export const vi = {
   appSaveFailed: 'Không thể lưu sổ làm việc.',
   appCfRuleUnsaveable:
     'Quy tắc định dạng có điều kiện này không thể lưu vào xlsx — hãy chuyển sang loại quy tắc khác.',
-  appSaveErrX14Dv:
-    'Trang tính này có xác thực dữ liệu mở rộng (x14); chưa hỗ trợ chỉnh sửa quy tắc xác thực của nó.',
-  appSaveErrMultiSelectList:
-    'Xác thực danh sách đa lựa chọn không thể lưu vào xlsx — hãy xóa quy tắc trước khi lưu.',
   appSaveErrX14Cf: 'Vùng này có định dạng có điều kiện mở rộng (x14) và chưa thể sửa đổi.',
   appSaveErrPivotWithSheetOps:
     'PivotTable mới tạo không thể lưu cùng lúc với các thay đổi quản lý trang tính — hãy lưu PivotTable trước.',
@@ -660,6 +664,8 @@ export const vi = {
     '{count} công thức được tính toán lại trực tiếp (chế độ bao đóng); phần còn lại của sổ làm việc tải theo yêu cầu.',
   appRecalcPartial:
     'Các công thức được tính toán lại từ các chỉnh sửa của bạn — {count} công thức giữ lại giá trị đệm (các hàm mà công cụ dự phòng còn thiếu).',
+  appHeldValues:
+    'Một số công thức hiển thị giá trị từ lần tính gần nhất trong Excel. Excel sẽ tính lại khi mở tệp đã lưu.',
   appRecalcDone:
     'Các công thức đã được tính toán lại từ các chỉnh sửa của bạn ({count} ô, công cụ dự phòng).',
   appIndexing: 'Đang lập chỉ mục {name}: {rows} hàng đã sẵn sàng.',

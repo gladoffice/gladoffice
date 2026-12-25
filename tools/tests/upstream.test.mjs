@@ -235,6 +235,24 @@ test('a squash that carries the trailers is not taken for a vendor commit', (t) 
   assert.equal(vendorCommit(root, 'zip-gate').upstream, second)
 })
 
+test('the Rust engine lives under the Sheets app, and nothing beside it is taken for it', (t) => {
+  const r = repo(t)
+  const folder = 'apps/sheets/native/xlsx-engine/'
+  const first = r.commit({
+    [`${folder}src/lib.rs`]: lines(),
+    'apps/sheets/native/win-clipboard-helper/src/main.rs': 'fn main() {}\n',
+  })
+  r.git('update-ref', 'refs/remotes/upstream/main', first)
+  r.git('checkout', '-q', '--orphan', 'main')
+  r.git('rm', '-rfq', '.')
+  r.commit({ [`${folder}src/lib.rs`]: HEADER + lines(), [`${folder}src/glad/own.rs`]: 'one\n' })
+  init(r.root, 'xlsx-engine', first)
+  const { commit, changed, own } = distance(r.root, 'xlsx-engine')
+  assert.equal(r.git('ls-tree', '-r', '--name-only', commit), `${folder}src/lib.rs`)
+  assert.deepEqual(changed, [{ path: 'src/lib.rs', lines: 2 }])
+  assert.deepEqual(own, [{ path: 'src/glad/own.rs', lines: 1 }])
+})
+
 test('the distance counts changed lines in upstream files, and our own files apart', (t) => {
   const { root, write, git } = updated(t)
   write({ 'packages/zip-gate/src/glad/own.ts': 'one\ntwo\n' })

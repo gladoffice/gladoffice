@@ -1,96 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // docs/spec/editors/spreadsheet.md, Cell writes: what closing the cell editor does to a cell a file
-// filled, through Univer's own commit. Whether the editor counts as edited is given here; the
-// browser test (sheets-csv-save.spec.ts) uses the real flag.
-import {
-  BooleanNumber,
-  CellValueType,
-  ICommandService,
-  IUniverInstanceService,
-  IUndoRedoService,
-  LocaleService,
-  type ICellData,
-  type IDocumentData,
-  type IRange,
-  type Workbook,
-} from '@univerjs/core'
-import { IFunctionService, LexerTreeBuilder } from '@univerjs/engine-formula'
-import { BEFORE_CELL_EDIT, SetRangeValuesMutation, SheetInterceptorService } from '@univerjs/sheets'
-import { EditingRenderController, IEditorBridgeService } from '@univerjs/sheets-ui'
+// filled, through Univer's own commit (helpers/enter-cell.ts); the browser test (sheets-csv-save.spec.ts) uses the real flag.
+import { BooleanNumber, CellValueType, type ICellData, type IRange } from '@univerjs/core'
 import { afterEach, describe, expect, it } from 'vitest'
+import { enterCell as enter, text } from './helpers/enter-cell'
 import { disposeGrids, openedCsv } from './helpers/live-grid'
 
 afterEach(disposeGrids)
 
 type Grid = Awaited<ReturnType<typeof openedCsv>>
 
-/** A cell opened in the editor, changed by `type` and entered; `fill` as Ctrl+Enter does. */
-async function enter(
-  { runtime, sheet }: Grid,
-  {
-    row = 0,
-    type,
-    dirty = !!type,
-    fill,
-  }: { row?: number; type?: (doc: IDocumentData) => void; dirty?: boolean; fill?: IRange } = {},
-) {
-  const injector = runtime.univer.__getInjector()
-  const instances = injector.get(IUniverInstanceService)
-  const interceptors = injector.get(SheetInterceptorService)
-  const commands = injector.get(ICommandService)
-  const at = { unitId: 'book', subUnitId: sheet.getSheetId(), row, col: 0 }
-  if (!injector.has(IEditorBridgeService))
-    injector.add([IEditorBridgeService, { useValue: {} as IEditorBridgeService }])
-  const bridge = Object.assign(injector.get(IEditorBridgeService), {
-    getEditCellState: () => ({ unitId: at.unitId, sheetId: at.subUnitId, row, column: 0 }),
-    getEditorDirty: () => dirty,
-  })
-
-  const worksheet = sheet.getSheet()
-  const cell = interceptors.writeCellInterceptor.fetchThroughInterceptors(BEFORE_CELL_EDIT)(
-    worksheet.getCell(row, 0),
-    {
-      ...at,
-      workbook: instances.getUnit<Workbook>('book')!,
-      worksheet,
-      origin: worksheet.getCellRaw(row, 0),
-    },
-  )!
-  const model = worksheet.getCellDocumentModelWithFormula(cell, row, 0)!.documentModel!
-  const doc = structuredClone(model.getSnapshot())
-  const opened = doc.body!.dataStream
-  type?.(doc)
-
-  let writes = 0
-  const listener = commands.onCommandExecuted(({ id }) => {
-    if (id === SetRangeValuesMutation.id) writes += 1
-  })
-  const selections = { getCurrentLastSelection: () => ({ range: fill }) }
-  const inherited = Object.create(EditingRenderController.prototype, {
-    _workbookSelections: { value: selections },
-  })
-  const controller = Object.assign(inherited, {
-    _editorBridgeService: bridge,
-    _univerInstanceService: instances,
-    _sheetInterceptorService: interceptors,
-    _commandService: commands,
-    _undoRedoService: injector.get(IUndoRedoService),
-    _lexerTreeBuilder: injector.get(LexerTreeBuilder),
-    _localService: injector.get(LocaleService),
-    _functionService: injector.get(IFunctionService),
-  }) as { _submitEdit(doc: IDocumentData, wholeSelection: boolean): Promise<boolean> }
-  await controller._submitEdit(doc, !!fill)
-  listener.dispose()
-  return { opened, writes }
-}
-
-const text = (value: string) => (doc: IDocumentData) => {
-  doc.body = { dataStream: `${value.replace(/\n/g, '\r')}\r\n` }
-  doc.body.paragraphs = [...doc.body.dataStream.matchAll(/\r/g)].map(({ index }) => ({
-    startIndex: index,
-  }))
-}
 const column = (startRow: number, endRow: number): IRange => ({
   startRow,
   endRow,

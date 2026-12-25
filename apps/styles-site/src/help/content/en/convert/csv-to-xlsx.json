@@ -43,7 +43,7 @@
     },
     {
       "text": "Codes with leading zeros (`007`), values with a `+` sign and integers longer than 15 digits, which stay text instead of becoming numbers.",
-      "src": ["apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"]
+      "src": ["apps/sheets/native/xlsx-engine/src/glad/csv_import.rs numeric_value"]
     },
     {
       "text": "Plain numbers, including decimals and exponents such as `1.5e3`, which become numbers you can calculate with.",
@@ -57,7 +57,7 @@
       "text": "Quoted fields with commas or line breaks inside them.",
       "src": [
         "docs/spec/editors.md › Spreadsheet › Large CSVs",
-        "apps/sheets/native/xlsx-engine/src/csv_import.rs"
+        "apps/sheets/native/xlsx-engine/src/glad/csv_import.rs"
       ]
     }
   ],
@@ -67,7 +67,7 @@
       "src": [
         "docs/spec/editors/spreadsheet.md › Region formats (CSV; not in en-US)",
         "docs/spec/editors.md › Spreadsheet › Large CSVs",
-        "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"
+        "apps/sheets/native/xlsx-engine/src/glad/csv_import.rs numeric_value"
       ]
     },
     {

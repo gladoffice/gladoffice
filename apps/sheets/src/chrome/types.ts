@@ -231,7 +231,7 @@ export interface ChromeActions {
   }
   applyProtectedRanges(ranges: readonly AllowEditRange[]): string | null
   applyCells(mode: CellsMode, choice: CellsChoice): void
-  applyAdvancedFilter(criteria: AdvancedFilterCriteria): string | null
+  applyAdvancedFilter(criteria: AdvancedFilterCriteria): Promise<string | null>
   insertSymbol(char: string): void
   insertIcon(dataUrl: string, size: number, name: string): void
   insertEquation(dataUrl: string, width: number, height: number): void

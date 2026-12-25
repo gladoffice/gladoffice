@@ -41,6 +41,33 @@ it('Sheets ribbon tabs take the arrow keys and Tab enters the tab list once', ()
   expect(stops()).toEqual(['Insert'])
 })
 
+it('the grid has the focus once the workbook is open, unless another part took it', () => {
+  const focusGrid = vi.fn()
+  mounted = mountChromePart(Chrome, {}, { actions: { focusGrid } })
+  const { chrome } = mounted
+  const open = () => {
+    for (const openingWorkbook of [true, false]) {
+      chrome.publish({ ...chrome.snapshot, openingWorkbook })
+      flushSync()
+    }
+  }
+  const inFrame = vi.spyOn(document, 'hasFocus').mockReturnValue(true)
+  focusGrid.mockClear()
+  open()
+  expect(focusGrid).toHaveBeenCalledTimes(1)
+  // a later snapshot is no opening
+  chrome.publish({ ...chrome.snapshot, statusMessage: 'Saved' })
+  flushSync()
+  document.body.appendChild(document.createElement('input')).focus()
+  open()
+  // the shell has the focus, or the sheet opens behind another tab
+  ;(document.activeElement as HTMLElement).blur()
+  inFrame.mockReturnValue(false)
+  open()
+  expect(focusGrid).toHaveBeenCalledTimes(1)
+  inFrame.mockRestore()
+})
+
 it('the Watch Window takes the focus, and Escape or its close button gives it back', () => {
   const opener = document.body.appendChild(document.createElement('button'))
   const closeWatch = vi.fn()

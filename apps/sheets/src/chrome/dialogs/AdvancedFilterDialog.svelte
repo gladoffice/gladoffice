@@ -31,12 +31,12 @@
   let and = $state(true)
   let error: string | null = $state(null)
 
-  function ok(): void {
+  async function ok(): Promise<void> {
     if (value1 === '') {
       error = t('dlgAdvFilterNeedValue1')
       return
     }
-    error = chrome.actions.applyAdvancedFilter({
+    error = await chrome.actions.applyAdvancedFilter({
       colId,
       and,
       filters: [

@@ -2,36 +2,19 @@
 // @vitest-environment jsdom
 // docs/spec/editors/spreadsheet.md, Region formats, Typed values and CSV files: Univer's own
 // clipboard service and paste hooks over a live grid.
-import {
-  CellValueType,
-  ICommandService,
-  IUndoRedoService,
-  IUniverInstanceService,
-  LocaleService,
-} from '@univerjs/core'
-import { SheetsSelectionsService } from '@univerjs/sheets'
+import { CellValueType } from '@univerjs/core'
 import { SheetsNumfmtCellContentController } from '@univerjs/sheets-numfmt'
-import {
-  ISheetClipboardService,
-  PREDEFINED_HOOK_NAME_PASTE,
-  SheetClipboardController,
-  SheetClipboardService,
-  type ISheetClipboardHook,
-} from '@univerjs/sheets-ui'
+import { ISheetClipboardService, PREDEFINED_HOOK_NAME_PASTE } from '@univerjs/sheets-ui'
 import { afterEach, expect, it } from 'vitest'
 import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { provideRegionPaste } from '../src/renderer/region-paste-loader'
 import { disposeGrids, openedCsv } from './helpers/live-grid'
+import { sheetClipboard } from './helpers/sheet-clipboard'
 
 afterEach(() => {
   disposeGrids()
   useRegionFormats(undefined)
 })
-
-// jsdom gives a style in a shadow root no sheet, which Univer reads
-Object.defineProperty(HTMLStyleElement.prototype, 'sheet', { get: () => ({ cssRules: [] }) })
-
-type AnyClass = new (...args: unknown[]) => Record<string, (...args: unknown[]) => unknown>
 
 async function grid(region: string | undefined, date1904 = false) {
   useRegionFormats(region)
@@ -42,33 +25,11 @@ async function grid(region: string | undefined, date1904 = false) {
     .get<{ setNumfmtLocal(locale: string): void }>(SheetsNumfmtCellContentController as never)
     .setNumfmtLocal(regionFormats().locale)
   let copied = { text: '', html: '' }
-  const clipboard = new (SheetClipboardService as unknown as AnyClass)(
-    { error() {}, log() {} },
-    injector.get(IUniverInstanceService),
-    injector.get(SheetsSelectionsService),
-    { write: async (text: string, html: string) => void (copied = { text, html }) },
-    injector.get(IUndoRedoService),
-    injector.get(ICommandService),
-    { removeAllShapes() {}, removeShape() {}, addShape: () => 'mark' },
-    { show() {} },
-    {},
-    { getRenderById: () => null, getRenderUnitById: () => null },
-    { getColorFromTheme: () => '#000000' },
-    injector.get(LocaleService),
-    { emit() {} },
+  const clipboard = sheetClipboard(
     injector,
+    () => sheet.getSheet(),
+    async (text, html) => void (copied = { text, html }),
   )
-  const controller = Object.create(SheetClipboardController.prototype, {
-    _injector: { value: injector },
-    _instanceService: { value: injector.get(IUniverInstanceService) },
-    _configService: { value: { getConfig: () => undefined } },
-    _getWorksheet: { value: () => sheet.getSheet() },
-  }) as {
-    _initPastingHook(): ISheetClipboardHook
-    _initSpecialPasteHooks(): ISheetClipboardHook[]
-  }
-  for (const hook of [controller._initPastingHook(), ...controller._initSpecialPasteHooks()])
-    clipboard.addClipboardHook!(hook)
   injector.add([
     ISheetClipboardService,
     { useValue: clipboard as unknown as ISheetClipboardService },

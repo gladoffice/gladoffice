@@ -85,7 +85,8 @@ describe('sheet check', () => {
               "<c r=\"D4\"><f>'Also Gone'!A1+[1]Other!A1+'[Book.xlsx]Far Sheet'!B2+'C:\\Data\\[Book.xlsx]Far Sheet'!B3</f><v>3</v></c>" +
               '<c r="E4"><f>SUM(T!A1:A2)</f><v>1</v></c>' +
               '<c r="F4" t="str"><f>IF(A1="","","")</f><v></v></c>' +
-              '<c r="C4"><f>SUM(A1:A2)</f><v>1</v></c><c r="G4"><f>[1]Other!A1</f></c></row>' +
+              '<c r="C4"><f>SUM(A1:A2)</f><v>1</v></c><c r="G4"><f>[1]Other!A1</f></c>' +
+              '<c r="H4"><f>NOSUCHFUNCTION(A1)</f></c></row>' +
               '<row hidden="1" r="5"><c r="D5"><v>987654321</v></c></row>' +
               '<row r="7"><c r="F7" s="2"><v>44927</v></c></row>' +
               '<row r="6"><c r="E6" s="1"><v>1234567.5</v></c></row></sheetData>',
@@ -127,10 +128,8 @@ describe('sheet check', () => {
     }[]
     const codes = issues.map((i) => i.code)
     expect(codes).toContain('formula_error')
-    // a missing sheet evaluates to #REF!; only the reference into another workbook (G4) does not evaluate
-    expect(issues.find((i) => i.path.endsWith('!B4') && i.code === 'formula_error')?.level).toBe(
-      'warning',
-    )
+    // a missing sheet evaluates to #REF!; only the reference into another workbook (G4) and an
+    // unknown function (H4) do not evaluate
     expect(codes).toContain('defined_name_broken')
     expect(codes).toContain('number_overflow')
     expect(codes).toContain('unresolved_placeholder')
@@ -144,7 +143,11 @@ describe('sheet check', () => {
       path: 't!B3',
       context: '=1/0',
     })
-    expect(issues.find((i) => i.code === 'formula_not_evaluated')?.context).toBe('G4')
+    // the engine computes B4 though the added cell styles name no xfId, as Excel does
+    expect(issues.find((i) => i.code === 'formula_error' && i.path === 't!B4')).toMatchObject({
+      level: 'warning',
+    })
+    expect(issues.find((i) => i.code === 'formula_not_evaluated')?.context).toBe('G4, H4')
     const overflow = issues.find((i) => i.code === 'number_overflow')!
     expect(overflow.suggest).toMatchObject({ op: 'setColWidth', sheet: 't', column: 'C' })
     const columns = issues.filter((i) => i.code === 'number_overflow').map((i) => i.path)

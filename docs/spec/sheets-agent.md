@@ -109,9 +109,21 @@ the cleared cells in its result, not in a toast`.
 - A table and the sheet's auto-filter never overlap: a table keeps its own filter, and
   the save refuses a table over the sheet auto-filter. `addTable` (and Home › Format as
   Table) over the auto-filter is refused with the workbook unchanged, `setFilter` over a
-  table is refused, and `setFilterCriteria` on a sheet whose only filter is a table's
-  says that table filters cannot be set yet. Such a batch used to leave the workbook
-  unsaveable (recovery and Save As failed).
+  table is refused, and `setFilterCriteria` in a table whose filter is not the grid's (editors/
+  spreadsheet-screen.md, The filter of a file's table) says that it cannot be set yet. Such a
+  batch used to leave the workbook unsaveable (recovery and Save As failed).
+- **Names of new tables and PivotTables.** Without a name a table is Table1, Table2, … and a
+  PivotTable Pivot1, Pivot2, … (PivotTable1, … in `sheet apply`): the first that is free
+  (`@gladoffice/sheets-core/free-name`). Taken are the names of the file and of the session, in any
+  case; a table and a defined name never share one, PivotTables have a list of their own. A name that
+  is given and taken is refused at once, for a defined name too, also from Name Manager. Until
+  2026-12-24 only the session's names counted, so a table made in a file with a Table1 left the
+  workbook unsaveable. A copied sheet's tables are named by the save (`Sales_2`), after the tables
+  made in the session. Acceptance (`apps/sheets/tests/workbook-names.test.ts`): `a table made in a
+file that has a Table1 gets the next free name, and the file saves`, the same for a PivotTable,
+  `a name of the user that is taken is refused where it is given`; `sheet apply`
+  (`packages/cli/tests/xlsx-gateway-ops.test.ts`): `a table gets a name that no table and no defined
+name has, in any case`.
 - Deleting rows or columns is never refused for a formula: one that reads only deleted cells
   becomes `#REF!`, as in Excel, in the grid and in the saved file (decision 2026-12-24).
 - `formatRange` alignment maps to the grid's own values (`right` is the facade's
@@ -146,7 +158,9 @@ the cleared cells in its result, not in a toast`.
   native undo for them while they are still the newest entries of the workbook's
   history; after a manual edit it answers `not-latest` and the user undoes with
   Ctrl/Cmd+Z in order. Replacing the source (opening another file in the tab)
-  makes earlier runs `gone`.
+  makes earlier runs `gone`. What an op changes beside the grid (page settings, protection,
+  theme, tables, PivotTables) is in the step as it is for the ribbon
+  (editors/spreadsheet.md, One undo step); no op restores it by itself.
 - The dock asks "Allow this action?" for a large deletion or overwrite only when the
   batch passes the same checks `propose_operations` applies (the DSL, the pivot-source
   and other gates); a batch that would be refused is
@@ -255,14 +269,25 @@ one step`).
   `{sheetId, range, groupBy, columns, function}` runs the Subtotal dialog's core (`insertSubtotals`, now with several value
   columns); it inserts rows, so it is structural and carries the full-load and pivot-sheet
   gates. Headless all three run (see Headless editor ops below).
-- **protectSheet** `{sheetId, protected}` takes no password and no list of what stays allowed
-  yet: both are refused, so that no sheet passes as locked with a password it does not have
-  (`refuses a sheet password instead of dropping it`).
+- **protectSheet** `{sheetId, protected, allow?}`. `allow` names what stays permitted on the
+  protected sheet, by the 15 permissions of Excel's Protect Sheet dialog
+  (`SHEET_PROTECTION_PERMISSIONS`). What it leaves out is as that dialog starts: cells can be
+  selected, the rest is locked. Without `allow` a sheet keeps the permissions it has, in the
+  file or from an earlier op. `allow` with `protected: false` is refused.
+  No op takes a password (agent-editors.md, Not offered; `refuses a sheet password instead of
+dropping it`). On a sheet the file protects with a password, an op neither removes the
+  protection nor changes its permissions, which would drop the password: the refusal names a
+  program that takes the password. Such a sheet's cells are not unlocked (`formatRange` with
+  `locked: false`) and its edit ranges not set by an op either, as Excel refuses both: `nothing opens
+cells of a sheet protected with a password, and other formats go through`.
+  Tests: `protectSheet writes what stays permitted, and a later op without allow keeps it`,
+  `protectSheet leaves a sheet with a password as it is` (CLI), `a sheet with a password keeps its
+protection and permissions`, `a save writes the permissions of protectSheet beside those the dialog
+starts with` (app).
 - **protectWorkbook** `{protected}` and **setAllowEditRanges** `{sheetId, ranges}` run the
   Review › Protection cores (`protection-actions.ts`) the ribbon and the Allow Edit Ranges
   dialog use: the structure lock and the sheet's range list are save payloads in the journal;
-  password-bearing elements are refused. The ops add the undo step the ribbon's toggle does not
-  take, so Undo run reverts them. Headless `protectWorkbook` writes `workbookProtection`
+  password-bearing elements are refused. Headless `protectWorkbook` writes `workbookProtection`
   through the gateway; `setAllowEditRanges` is refused (the CLI does not read the ranges).
 - **applyCellStyle** `{sheetId, range, style}` applies a Home › Cell Styles gallery style.
   The presets moved to the gateway domain (`cell-styles.ts`) so the ribbon, the dock and the CLI
@@ -270,8 +295,7 @@ one step`).
 - **setTheme** `{theme?, colors?, fonts?}` runs Page Layout › Themes (`applyWorkbookTheme`,
   shared with the ribbon): the schemes are journaled for the save's theme rewrite and
   theme-provenance styles re-resolve at once. Ids are the editor's presets, checked when the
-  batch is proposed; the op adds an undo step restoring palette, fonts and styles. Headless it
-  is refused.
+  batch is proposed. Headless it is refused.
 - **setTabColor** `{sheetId, color}` (null removes) runs Univer's tab color command and records
   the color in the sheet's page-setup journal state; the gateway writes it as
   `<sheetPr><tabColor>` (the app had no tab color save before), and the CLI writes it the same
@@ -280,9 +304,7 @@ one step`).
   Edit PivotTable dialog's path: the pivot whose output holds `cell` is checked as the dialog
   checks it (`pivotEditTarget`, no report filters, calculated fields, groupings or filters yet)
   and relaid out over its own source in place (`applyAiPivotAdd` with the relayout), the
-  layout rules shared with `addPivot`. The journal's cache refresh and new definition, and the
-  output's bounds, get an undo step (the dialog's apply has none); the grid writes undo
-  natively. Headless it is refused.
+  layout rules shared with `addPivot`. Headless it is refused.
 - **goalSeek** `{sheetId, setCell, toValue, byCell}` runs the Goal Seek dialog's solver
   (`solveGoalSeek`, now addressable to a sheet); its guesses are journaled writes inside the
   run's batch, so the run's undo reverts them; without a solution the op fails and `byCell` keeps
@@ -367,7 +389,11 @@ From the documents-and-sheets trial (2026-12-11). No feature switch: these fix e
   captions in the header row), `firstDataRow` is the number of header rows and
   `firstDataCol` the number of row-label columns. With one row field (compact layout) the
   definition carries `rowHeaderCaption` and `colHeaderCaption` with the field names, so Excel
-  shows the same words where it would say Row Labels and Column Labels.
+  shows the same words where it would say Row Labels and Column Labels. Report filters
+  (`pageFields`) stand above the body: from the target cell on a row each (the field, then
+  the chosen item or `(All)`), then a blank row; `<location>` stays the body alone, and all
+  of it must fit beside the source and other pivots (`placePivot`,
+  `packages/xlsx-gateway/src/glad/pivot-place.ts`, for the editor and the CLI).
 - **Pivot number format.** A value's `numFmt` is applied to every value cell of the pivot,
   grand totals included, with or without a column field. The pivot's data field names the
   same format: a built-in one by its id, any other by the `<numFmt>` it adds to
@@ -427,6 +453,7 @@ Acceptance (test names):
 - `packages/xlsx-gateway/tests/pivot-layout-excel.test.ts › a pivot with a column field has
 the caption row Excel writes`, `the location and first rows match the baked cells`.
 - `packages/cli/tests/xlsx-trial-ops.test.ts › addPivot writes cells a refresh does not move`,
+  `addPivot puts its report filters above the body`,
   `addPivot applies numFmt to every value cell`, `addPivot and listRef take a sheet-qualified
 range`, `a malformed range is refused in words`, `addPivot rides with column widths and
 names the op that moves rows`, `sheet not found and unknown ops suggest the closest name`,
@@ -664,6 +691,33 @@ older kinds stay valid.
   (`DV_LIST_MAX`, `DV_TEXT_MAX`; `apps/sheets/src/renderer/validation-limits.ts`, loaded with the
   panel): a longer list of choices is not stored and Done says why; of a longer message the first
   255 characters are kept, and the panel says so.
+- **A list typed in the panel (2026-12-24).** Univer keeps it as JSON (`["Pen","Ink"]`) with the
+  choices' colours as a second formula. The file holds Excel's own form, `"Pen,Ink"`, and no
+  second formula, as a list rule has none in Excel. `@gladoffice/xlsx-gateway/glad/dv-list` is the
+  one place that knows both forms: the save, the readers, the panel's list of rules and the op's
+  schema use it. Its limits are the op's: a comma in a choice, a choice that starts with `=`, also
+  after spaces, and more than 255 characters together (without the JSON's own quotes) are not
+  stored, nor is a list without choices, and Done says why. A quote in a choice is doubled in the
+  file. A choice the panel would find a cell in (`XA3`) meets no range.
+  Up to dev.4 the file held the JSON itself, so Excel offered `["Pen"`. Such a list opens with its
+  choices, and the next save, whatever it edits, writes it right on every sheet (`repairLists`, in
+  the gateway that the app and the CLI share). Opening one leaves the tab saved, and the repair is
+  not announced. Where its choices are ones Excel cannot hold, the grid keeps them and that repair
+  leaves the list as it is; once a rule of its sheet changes, a save leaves only the rule's
+  messages there and says at which sheet and cells; it never refuses.
+- **A text is a text (2026-12-24).** A list value that looks like that JSON (`["a"]`, `[]`) stays
+  the text it is in the grid and in the file. The file holds it after a space, which Excel and the
+  readers drop, so it is never taken for a list of an older version; so are the choices 1 and 0,
+  else read as the checkbox below.
+- **A list of several choices for a cell (2026-12-24).** Excel has none, so the panel no longer
+  offers Univer's Dropdown-Multiple. One that a recovery copy or an older workbook holds keeps
+  working in the grid; the save and the recovery copy write it as an ordinary list, and the save
+  names its sheet and cells. Up to dev.4 both refused the whole workbook because of it.
+- **Changes in the panel that still wait (2026-12-24).** Univer waits a second after a change of a
+  rule. Its cells, its choices or limits, and its options each wait by themselves, so ticking an
+  option no longer drops choices typed just before, and what still waits is applied when the rule
+  is left, so a save right after Done has it
+  (`patches/@univerjs%2Fsheets-data-validation-ui@0.25.1.patch`).
 - One model, `packages/sheets-core/src/data-validation.ts` (`dvRuleModel`), turns the op
   into the Univer rule the editor installs and the CLI hands the gateway, whose save writes
   it (`xlsx-dv.ts`), so the two write the same file: a list as a comma list and a
@@ -709,7 +763,18 @@ Acceptance (test names):
 Validation dialog to the Univer rule the save writes`, `carries ignore blank, the input
 message and the error alert`, `gives a 1904-dated workbook's dates in its own system`, `fileDvRuleModel › reads a literal list
 "1,0" as the dropdown the file holds, with its messages`, `reads a limit that is a cell or a
-formula as one, and a number as it is`.
+formula as one, and a number as it is`, `says a list typed in the panel, live or as an older
+version saved it, by its choices`.
+- `apps/sheets/tests/validation-list-save.test.ts › a list typed in the panel is saved as the
+choices Excel offers, without a second formula`, `choices Excel cannot hold leave the messages
+alone`, `a list an older version saved as JSON opens with its own choices`, `names the lists whose
+choices the file does not hold, with their sheet and cells`, `a list of several choices for a cell
+is saved as an ordinary one, and named`, `the next save repairs a list an older version saved as
+JSON, whatever it edits`, `a choice that looks like JSON, or 1 and 0, opens as the list it was`.
+- `apps/sheets/tests/validation-limits.test.ts › the panel's own list counts as Excel does; one
+without choices or with a comma in one is not stored`, `the panel offers no list of several choices
+for a cell, which Excel has not`, `a choice that looks like a cell of the range is a choice; a
+range that meets it is refused`.
 - `apps/sheets/tests/data-validation-limit.test.ts › a limit in a cell refuses a value past it`.
 - `packages/cli/tests/xlsx-gateway-ops.test.ts › writes the Data Validation dialog:
 operators, text length, input message and error alert`, `writes a data-validation date in a
@@ -726,10 +791,13 @@ message`, `Stop alert title › titles Univer's rejection dialog with the rule's
 protection rules with their messages notes names and freeze on the requested sheet`.
 - `packages/cli/tests/xlsx-gateway-ops.test.ts › sheet read lists each data-validation rule
 with its input message and error alert`, `sheet read lists a list rule naming a table column
-as the column's cells`.
+as the column's cells`, `a list value that looks like JSON is written and read as that text; one
+that starts with = after a space is refused`, `repairs a list an older version saved as JSON on
+every sheet it writes`.
 - `e2e/web/sheets-data-validation.spec.ts › a refused entry's Stop dialog carries the rule's
 error title` (Univer's `reject-input-dialog` id, the editor's location and the lazy dialog
-  service, which the unit test stubs).
+  service, which the unit test stubs), `a dropdown list typed in the panel is saved right after
+Done, as Excel lists its choices`.
 
 ### Filter by condition
 
@@ -749,6 +817,10 @@ never both.
   text; the four comparisons need a number on both sides, so a text cell fails them. The CLI
   hides the rows it fails, as the editor does.
 - The CLI still refuses criteria on a file filter that already has some (as for `values`).
+- Where a table's own filter has criteria, `sheet apply` and MCP refuse `setFilter` over the table,
+  `setFilterCriteria` and `clearFilter`, as this writer cannot keep them. The refusal names the table
+  and sends the user to the app or Excel. A table without criteria takes a choice. `setFilter`
+  inside a table covers all its rows and never its totals row, as the table's saved filter does.
 
 Acceptance (test names):
 
@@ -757,7 +829,9 @@ filter on numbers, text and wildcards`.
 - `apps/sheets/tests/editor-ops-data.test.ts › set_filter_criteria with conditions filters
 by a comparison in grid and save with undo`.
 - `packages/cli/tests/xlsx-gateway-ops.test.ts › filters by condition: amount > 100 hides
-the other rows and saves the custom filter`.
+the other rows and saves the custom filter`, `refuses an op that would lose the criteria of a
+table's filter, and names the table`, `setFilter on a table takes all its rows and never its totals
+row`.
 
 ### Format Cells parity
 

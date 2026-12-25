@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+// @vitest-environment jsdom
 import { DataValidationRenderMode } from '@univerjs/core'
 import { SheetDataValidationModel } from '@univerjs/sheets-data-validation'
 import { IEditorBridgeService } from '@univerjs/sheets-ui'

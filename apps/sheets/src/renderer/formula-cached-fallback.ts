@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Display fallback to the file's cached formula results.
  *
@@ -10,19 +12,9 @@
 import { CellValueType } from '@univerjs/core'
 import { ERROR_TYPE_SET, ErrorType } from '@univerjs/engine-formula'
 import { INTERCEPTOR_POINT, SheetInterceptorService } from '@univerjs/sheets'
+import { moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
-
-/// Journal ops that renumber rows/columns; the recorded cache coordinates are
-/// stale after these. Layout-only ops (sizing, hiding, outlining, merging)
-/// leave addresses intact.
-const COORDINATE_SHIFTING_OPS = new Set([
-  'insert-rows',
-  'remove-rows',
-  'insert-cols',
-  'remove-cols',
-  'move-rows',
-])
 
 /**
  * #VALUE! from a formula built only of literals, references and operators is
@@ -34,8 +26,9 @@ const COORDINATE_SHIFTING_OPS = new Set([
 export function isPlainArithmeticFormula(formula: string): boolean {
   let body = formula.startsWith('=') ? formula.slice(1) : formula
   body = body.replace(/"(?:[^"]|"")*"/g, '""').replace(/\$/g, '')
-  // Structured/external refs, array literals and spill refs are not "plain".
-  if (/[[{#]/.test(body)) return false
+  // Structured/external refs, array literals, spill refs and ranges are not "plain": with a range
+  // the result can be held to the file's value (Own row), which has to be in the cell then.
+  if (/[[{#:]/.test(body)) return false
   body = body.replace(/'(?:[^']|'')*'!/g, '').replace(/[A-Za-z_][\w.]*!/g, '')
   // Scientific literals (1E-3) would otherwise shed a bare E token.
   body = body.replace(/(?<![\w.])\d+(?:\.\d+)?E[+-]?\d+/gi, '0')
@@ -69,23 +62,17 @@ export function installCachedValueFallbackInterceptor(
       const state = lazyWorkbookRef.current
       if (!state) return next(cell)
       const sheetId = location.subUnitId
-      const ops = state.editJournal.structuralOps.get(sheetId)
-      // Row/column shifts invalidate the recorded coordinates; user
-      // overwrites own the cell.
-      if (ops?.some((op) => COORDINATE_SHIFTING_OPS.has(op.kind))) return next(cell)
+      const { arrivals, cells, definedNames, sheets, structuralOps } = state.editJournal
+      // Once content has changed, on this sheet or another, a computed error
+      // (#DIV/0!, #REF!, ...) may be the true result of the new inputs. The
+      // size of a row changes nothing.
+      const moved = [...structuralOps].some(([id, ops]) => ops.some((op) => moveOf(op, id)))
+      if (moved || arrivals.has(sheetId) || sheets.removed.size > 0 || definedNames.dirty)
+        return next(cell)
       const key = `${location.row}:${location.col}`
-      const edits = state.editJournal.cells.get(sheetId)
       // Style-only journal entries (hasValue false) don't change any input.
-      if (edits?.get(key)?.hasValue) return next(cell)
-      // Once the sheet has user content edits, a computed error (#DIV/0!,
-      // #N/A, ...) may be the true result of the new inputs — keep it.
-      // #NAME? still falls back: the engine cannot evaluate that formula
-      // under any inputs, so the file's value remains the best display.
-      if (value !== ErrorType.NAME && edits) {
-        for (const entry of edits.values()) {
-          if (entry.hasValue) return next(cell)
-        }
-      }
+      for (const edits of cells.values())
+        for (const entry of edits.values()) if (entry.hasValue) return next(cell)
       const cached = state.cachedFormulaValues.get(sheetId)?.get(key)
       if (cached === undefined || cached === value) return next(cell)
       return next({

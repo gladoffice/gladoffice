@@ -13,6 +13,7 @@
     "./chart-axes": "./src/chart-axes.ts",
     "./chart-series": "./src/chart-series.ts",
     "./table-edits": "./src/table-edits.ts",
+    "./free-name": "./src/free-name.ts",
     "./display-text": "./src/display-text.ts",
     "./csv-field": "./src/csv-field.ts",
     "./json-table": "./src/json-table.ts",

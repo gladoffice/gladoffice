@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { createEditJournal } from '../src/renderer/edit-journal'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
@@ -90,6 +91,7 @@ function lazyCtx(options: {
           ],
         },
         editJournal: {
+          ...createEditJournal(),
           cells: new Map([['sheet-1', entries]]),
           bulkConstantFills: new Map([['sheet-1', options.fills ?? []]]),
           structuralOps: new Map(),

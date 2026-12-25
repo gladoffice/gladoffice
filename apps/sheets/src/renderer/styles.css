@@ -3980,10 +3980,10 @@ textarea:focus {
   border-color: var(--accent);
 }
 
-/* Univer's bottom sheet-switcher: the selected tab label ships in Univer's
-   primary blue (univer-text-primary-700); recolor it to the Excel green. */
+/* Univer's open sheet tab: Excel's green, and held it follows a finger instead of scrolling */
 [data-u-comp='slide-tab-item'][aria-selected='true'] {
   color: var(--accent) !important;
+  touch-action: none;
 }
 
 /* The gridlines toggle at the right of the sheet bar is a two-tone icon whose

@@ -189,6 +189,7 @@ number is named anywhere:
   | `late template part`         | a Design template's part that arrives after the page it belongs to was added                |
   | `chart data after its cells` | a chart keeps a copy of its cells' values, written half a second after them                 |
   | `sheet zoom`                 | Excel keeps a sheet's zoom in the file; each step of the wheel is one                       |
+  | `format taken by a formula`  | a formula shows its source cells' number format, which comes with its result                |
 
 - **A tool takes back what it made** with `run.ifAlone(write)`: `commit` while nobody else changed
   the document, and nothing at all after somebody did. Then the part stays, and the AI hears so.

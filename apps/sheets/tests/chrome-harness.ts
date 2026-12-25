@@ -33,6 +33,7 @@ export function mountChromePart<Props extends Record<string, unknown>>(
       command: (command: string) => void commands.push(command),
       isCellEditing: () => false,
       routeShortcut: () => false,
+      focusGrid: () => {},
       ...options.actions,
     } as ChromeActions,
     { get: (target, name) => target[name as keyof ChromeActions] ?? fallback(String(name)) },

@@ -829,7 +829,13 @@ sizes of the build report`; the whole `editor-preload.json` is not on the path).
   plus 3 % would have raised it. Image 867 (coordinator, 2026-12-07): the owner-mandated shared
   Select (LazySelect, 2.6 KB) for the Layers blend mode, which is on the open screen. Sheets
   15,520 (measured 15,516, 2026-12-23): `zip` 9.10, which fixes three advisories, makes the
-  engine 25 KB Brotli larger (its writer inlines the zopfli encoder calamine turns on). A change that pushes an editor over its time budget is trimmed, merged or
+  engine 25 KB Brotli larger (its writer inlines the zopfli encoder calamine turns on). Since
+  2026-12-25 the engine leaves out what it never runs: zopfli (`packages/xlsx-wasm/rust/no-zopfli`
+  stands in for it), regex's Unicode tables and fallback engines
+  (`packages/xlsx-wasm/vendor/README.md`), and the second copy of the ZIP writer
+  (`File::buffer` in `xlsx-engine/src/glad/memory_files.rs`); and it is built at `opt-level` 2,
+  not 3. Together 113 KiB Brotli, about 560 ms. Regex built for size was refused: wildcard
+  formulas recalculated 39 % slower. A change that pushes an editor over its time budget is trimmed, merged or
   deferred, never budgeted in. The byte caps stay as a second guard: Docs' and Sheets'
   first-open Brotli (below), Slides' first-open CSS, the image editor's first open
   (image-editor.md, Budgets) and each viewer's own code (viewers.md, Budgets). The number of

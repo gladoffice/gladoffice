@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Escaped-quote lexer fix. Univer's LexerTreeBuilder._nodeMaker emits
  * one sequence slot for the two characters of an escaped quote ("") inside a
@@ -21,9 +23,21 @@
  * evaluates and autofill/F4 rewrite the text with the break gone. The wrap
  * swaps CR/LF inside "..." for private guard characters before the lexer
  * sees the text and puts them back in every token it produced.
+ *
+ * Defined names. The lexer puts a name's definition in its place as text. It looks for the name
+ * with the space after it or the minus before it (`Rate * 2`, `-Rate`: #NAME?), and
+ * `Total * 2` with Total for `A1+A2` becomes `A1+A2 * 2`.
  */
-import { LexerTreeBuilder, type sequenceNodeType } from '@univerjs/engine-formula'
+import {
+  IDefinedNamesService,
+  LexerNode,
+  LexerTreeBuilder,
+  type sequenceNodeType,
+} from '@univerjs/engine-formula'
 
+import { offsetFormula } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { fileNames } from './formula-parser'
+import { expandTables } from './table-references'
 import type { UniverRuntime } from './univer-state'
 
 export interface SequenceNodeLike {
@@ -179,9 +193,21 @@ type NodeMaker = (
   matchCurrentNodeIndex?: number,
 ) => unknown
 
+interface NameParam {
+  readonly unitId: string
+  getDirtyDefinedNameMap(): Record<string, Record<string, string> | undefined>
+  getValueByName(
+    unitId: string,
+    name: string,
+  ): { id: string; name: string; formulaOrRefString: string } | null
+}
+
 interface LexerInternals {
   _nodeMaker: NodeMaker
   _currentLexerNode: LexerNodeLike
+  _squareBracketState: number
+  getSequenceNode(sequence: SequenceArrayEntry[]): SequenceEntry[]
+  _handleDefinedName(sequence: SequenceArrayEntry[], param: NameParam): unknown
 }
 
 function restoreTree(node: LexerNodeLike): void {
@@ -198,6 +224,8 @@ function restoreTree(node: LexerNodeLike): void {
 function wrapNodeMaker(lexer: LexerInternals): () => void {
   const original = lexer._nodeMaker
   lexer._nodeMaker = function (this: LexerInternals, formula, sequenceArray, matchIndex) {
+    // Univer keeps it from a formula with a bracket too many, and misreads every one after it
+    this._squareBracketState = 0
     const guarded = guardLiteralNewlines(formula)
     if (guarded === formula) return original.call(this, formula, sequenceArray, matchIndex)
     const firstNew = sequenceArray?.length ?? 0
@@ -220,6 +248,97 @@ function wrapNodeMaker(lexer: LexerInternals): () => void {
   }
 }
 
+function namesApart(node: SequenceEntry): SequenceEntry | SequenceEntry[] {
+  const parts = typeof node === 'string' ? null : /^(-?\s*)(\S.*?)(\s*)$/.exec(node.token)
+  return parts?.[1] || parts?.[3]
+    ? [parts[1]!, { ...(node as SequenceNodeLike), token: parts[2]! }, parts[3]!]
+    : node
+}
+
+/** A definition as one operand: in parentheses when it has an operator outside a call. */
+function asOperand(definition: string): string {
+  const formula = definition.replace(/^=/, '')
+  let outside = formula.replace(/"[^"]*"|'[^']*'/g, '')
+  for (let calls = ''; calls !== outside;) {
+    calls = outside
+    outside = outside.replace(/\([^()]*\)/g, '')
+  }
+  return /[-+*/^&=<>%]/.test(outside) ? `(${formula})` : definition
+}
+
+function wrapDefinedNames(lexer: LexerInternals): () => void {
+  const { _handleDefinedName: original, getSequenceNode: nodesOf } = lexer
+  lexer._handleDefinedName = function (this: LexerInternals, sequence, param) {
+    this.getSequenceNode = (entries) =>
+      nodesOf.call(this, entries).flatMap((node, at, all) =>
+        // a function, whatever name is spelt like it
+        all[at + 1] === '(' && typeof node !== 'string' ? node.token : namesApart(node),
+      )
+    try {
+      return original.call(this, sequence, {
+        ...param,
+        getValueByName(unitId, name) {
+          const found = param.getValueByName(unitId, name)
+          return found && { ...found, formulaOrRefString: asOperand(found.formulaOrRefString) }
+        },
+      })
+    } finally {
+      this.getSequenceNode = nodesOf
+    }
+  }
+  return () => {
+    lexer._handleDefinedName = original
+  }
+}
+
+/** Univer has one definition for a name of two sheets, and reads a relative reference in a name
+ *  from A1, not from the cell that uses the name, nor one to the sheet that does (`!$A$1`). A name
+ *  made here is as the person sees it work. */
+function isMisread({ id, formulaOrRefString: says }: { id: string; formulaOrRefString: string }) {
+  const isDoubled = fileNames.get(id)
+  if (isDoubled === undefined) return false
+  return isDoubled || offsetFormula(says, 1, 1) !== says || /(?<![\p{L}\d_'])!/u.test(says)
+}
+
+const CELL = /^\$?[A-Z]{1,3}\$?\d+$|[:!]/i
+
+/**
+ * What the engine computes: table references as cells, and a new tree each time. Parsing a LET or
+ * LAMBDA changes its tree, so parsed again Univer's stored one computes another value, and Univer
+ * notes neither of a name inside another nor of one it does not know that the formula has it.
+ */
+function wrapTreeBuilder(lexer: LexerTreeBuilder): () => void {
+  const original = lexer.treeBuilder
+  lexer.treeBuilder = function (formula, transformSuffix = true, param) {
+    if (!transformSuffix) return original.call(this, formula, transformSuffix, param)
+    const used = new Set<string>()
+    const names = param as NameParam | undefined
+    const dirty = names?.getDirtyDefinedNameMap()[names.unitId]
+    const node = original.call(
+      this,
+      expandTables(formula, used),
+      transformSuffix,
+      names &&
+        ({
+          ...names,
+          // Univer builds anew a text that has a changed name in it, and every text has ''
+          getDirtyDefinedNameMap: () => ({ [names.unitId]: { ...dirty, '': '1' } }),
+          getValueByName(unitId: string, name: string) {
+            const found = names.getValueByName(unitId, name)
+            if (!found && !CELL.test(name)) used.add(name).add(name.toLowerCase())
+            if (!found || isMisread(found)) return null
+            used.add(found.name)
+            return { ...found, formulaOrRefString: expandTables(found.formulaOrRefString, used) }
+          },
+        } as never),
+    )
+    if (node instanceof LexerNode)
+      node.setDefinedNames([...new Set([...(node.getDefinedNames() ?? []), ...used])])
+    return node
+  }
+  return () => void (lexer.treeBuilder = original)
+}
+
 export function wrapLexer(lexer: LexerTreeBuilder): { dispose(): void } {
   const original = lexer.sequenceNodesBuilder.bind(lexer) as (
     formula: string,
@@ -227,10 +346,14 @@ export function wrapLexer(lexer: LexerTreeBuilder): { dispose(): void } {
   const wrapped = (formula: string) => fixSequenceNodes(formula, original(formula))
   ;(lexer as { sequenceNodesBuilder: typeof wrapped }).sequenceNodesBuilder = wrapped
   const unwrapNodeMaker = wrapNodeMaker(lexer as unknown as LexerInternals)
+  const unwrapNames = wrapDefinedNames(lexer as unknown as LexerInternals)
+  const unwrapTreeBuilder = wrapTreeBuilder(lexer)
   return {
     dispose() {
       delete (lexer as { sequenceNodesBuilder?: typeof wrapped }).sequenceNodesBuilder
       unwrapNodeMaker()
+      unwrapNames()
+      unwrapTreeBuilder()
     },
   }
 }
@@ -239,5 +362,8 @@ export function wrapLexer(lexer: LexerTreeBuilder): { dispose(): void } {
 /// normalization), sheets-formula-ui (highlight), and engine-formula
 /// (autofill/F4 offset rewrites) all resolve the same instance.
 export function installFormulaLexerFix(runtime: UniverRuntime): { dispose(): void } {
-  return wrapLexer(runtime.univer.__getInjector().get(LexerTreeBuilder))
+  const injector = runtime.univer.__getInjector()
+  // in a workbook without names Univer does not say that a formula asks for one
+  injector.get(IDefinedNamesService).getAllDefinedNamesIsEmpty = () => false
+  return wrapLexer(injector.get(LexerTreeBuilder))
 }

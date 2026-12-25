@@ -20,7 +20,7 @@
       "src": [
         "docs/spec/editors/spreadsheet.md › Large CSVs",
         "docs/spec/editors/spreadsheet.md › Engine",
-        "apps/sheets/native/xlsx-engine/src/browser.rs MAX_WORKBOOK_BYTES"
+        "apps/sheets/native/xlsx-engine/src/glad/browser.rs MAX_WORKBOOK_BYTES"
       ]
     },
     {
@@ -88,7 +88,7 @@
       "text": "A CSV opens with as many rows as a sheet holds. The character set and the delimiter are detected for you, and codes with leading zeros stay as text.",
       "src": [
         "docs/spec/editors/spreadsheet.md › Large CSVs",
-        "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"
+        "apps/sheets/native/xlsx-engine/src/glad/csv_import.rs numeric_value"
       ]
     },
     {
