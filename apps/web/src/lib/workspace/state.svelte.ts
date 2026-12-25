@@ -202,6 +202,8 @@ export class Tab {
   newerFormat = $state<NewerFormat | undefined>()
   agentSessionId = crypto.randomUUID()
   agentSession = $state<AgentSession | undefined>()
+  /** the session's code did not load: the dock shows the shell conversation instead */
+  agentFailed = $state(false)
   agentLaunch = $state<AgentLaunchRequest | undefined>()
   agentMount?: WorkspaceAgentMount
   // docs/spec/shell.md, Save state: unsaved is only `editRev > savedRev`

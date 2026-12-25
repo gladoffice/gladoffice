@@ -5294,8 +5294,12 @@ assistant once they prove usable`, `header-open.test.ts`). The user can switch t
   - **Everywhere** (owner, 2026-12-05). The assistant exists on Home and in every editor and
     viewer. On an editor tab with an agent surface it is that tab's conversation, with the
     editor's tools and the workspace tools. On Home, and on a tab whose editor has no agent
-    surface (an editor whose `agent-ready` says `available: false`, or one that is still
-    loading), it is the **shell conversation**: one session kept for the page
+    surface (an editor whose `agent-ready` says `available: false`, or whose session could
+    not load, a tab that failed to open). A tab still opening shows "Opening your workspace…"
+    and no composer until its own conversation is there, as words typed into the shell's would
+    be swapped away
+    (`a tab still opening waits for its own conversation, never the shell one`).
+    The shell conversation is one session kept for the page
     (`shell-conversation.ts`, domain `shell`, thinking off), with no editor tools, the
     workspace tools of the Home conversation (`dockWorkspace(undefined)`: find and show a
     control, new documents, templates, recent files, tabs; loaded at each Send, as an editor
