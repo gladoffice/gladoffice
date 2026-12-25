@@ -238,6 +238,8 @@ describe('text put in as a whole', () => {
     })
     insertBlocksAfter(beside, 0, parseHtmlFragment(table, { bullet: '1', ordered: '2' }))
     expect(sides(beside)).toEqual([true])
+    insertBlocksAfter(beside, 1, parseHtmlFragment(table, { bullet: '1', ordered: '2' }))
+    expect(sides(beside)).toEqual([true, true])
   })
 
   it('text typed inside a field is marked with its whole result', () => {

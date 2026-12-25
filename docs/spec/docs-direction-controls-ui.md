@@ -62,5 +62,5 @@ Acceptance (`packages/docs-core/tests/run-sides.test.ts`, `packages/docx-engine/
 A table inserted from the ribbon in a right-to-left paragraph is a right-to-left table
 (`w:bidiVisual`), drawn and saved: `a table inserted in a right-to-left paragraph has its first
 column at the right` (`apps/docs/tests/table-trailing-paragraph.test.ts`). So is one the assistant or
-the CLI writes after such a paragraph: `a table after a right-to-left paragraph begins at the right`
+the CLI writes after such a paragraph or table: `a table after a right-to-left paragraph begins at the right`
 (`packages/docs-core/tests/run-sides.test.ts`). A table that is rewritten keeps its own side.
