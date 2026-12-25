@@ -75,10 +75,18 @@ export function payloadFileSheets(
     }
     const cell = (row: number, column: number) =>
       shiftBounds({ startRow: row, endRow: row, startColumn: column, endColumn: column }, specs)
-    const filterRange = state.autoFilter ? shiftBounds(state.autoFilter.range, specs) : null
     out.set(name, {
       ...state,
-      autoFilter: filterRange ? { ...state.autoFilter!, range: filterRange } : null,
+      filters: state.filters.flatMap((filter) => {
+        const range = shiftBounds(filter.range, specs)
+        if (!range) return []
+        const columns = filter.columns.flatMap((column) => {
+          const { startRow, startColumn } = filter.range
+          const moved = cell(startRow, startColumn + column.colId)
+          return moved ? [{ ...column, colId: moved.startColumn - range.startColumn }] : []
+        })
+        return [{ ...filter, range, columns }]
+      }),
       tables: state.tables.flatMap((table) => {
         const range = shiftBounds(table.range, specs)
         return range ? [{ ...table, range }] : []

@@ -11,6 +11,7 @@ import type { SheetOperation } from '@gladoffice/sheets-core/op-catalog'
 import { outlineLevelRuns } from '@gladoffice/sheets-core/outline-subtotal'
 import { dvRuleModel } from '@gladoffice/sheets-core/data-validation'
 import { customFilters } from '@gladoffice/sheets-core/filter-conditions'
+import { filterFor } from '@gladoffice/sheets-core/sheet-filters'
 import { freeName } from '@gladoffice/sheets-core/free-name'
 import {
   absRangeRef,
@@ -72,6 +73,7 @@ import {
   loadImage,
   pushHidden,
   sameArea,
+  sharesRows,
   type FilterDraft,
 } from './xlsx-gateway-wire'
 import type {
@@ -128,6 +130,8 @@ interface GatewayBuildInput {
 
 const MAX_SPARKLINES_PER_OP = 200
 
+type FilterChoice = Parameters<typeof filterFor>[1]
+
 const NOTE_AUTHOR = 'GladOffice'
 
 export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<GatewayPayloads> {
@@ -137,7 +141,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
     file.sheets.get(sheetName) ?? {
       conditionalFormats: 0,
       validated: false,
-      autoFilter: null,
+      filters: [],
       tables: [],
       hiddenRows: [],
       rowOutline: new Map(),
@@ -161,17 +165,26 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
   }
   const gone = input.tableEdits?.flatMap((edit) => (edit.remove ? edit.name : [])) ?? []
   const tablesOn = (at: string) => fileState(at).tables.filter((t) => !gone.includes(t.name))
-  /** Refuses an op on the filter of a table that has criteria, which this writer would drop. */
-  const keepTableCriteria = (index: number, op: string, sheet: string, range?: RangeBounds) => {
-    const table = tablesOn(sheet).find(
-      (held) => held.filtered && (!range || areasOverlap(held.range, range)),
+  const filters = new Map<string, FilterDraft[]>()
+  const filtersOn = (sheet: string): FilterDraft[] => {
+    const known = filters.get(sheet)
+    if (known) return known
+    const own = fileState(sheet).filters.flatMap(({ columns, ...filter }) =>
+      filter.table && !tablesOn(sheet).some(({ name: table }) => table === filter.table)
+        ? []
+        : { ...filter, columns: new Map(columns.map(({ colId, ...one }) => [colId, one])) },
     )
-    if (table)
-      reject(
-        index,
-        op,
-        `table "${table.name}" has filter criteria, which the CLI cannot keep; change them in the GladOffice app or Excel, or run setFilter on a range outside the table`,
-      )
+    filters.set(sheet, own)
+    return own
+  }
+  /** The filter the op means, marked for the save. */
+  const filterOf = (index: number, op: string, sheet: string, of: FilterChoice): FilterDraft => {
+    try {
+      const there = filtersOn(sheet).filter(({ off }) => !off)
+      return Object.assign(filterFor(there, of), { changedBy: index })
+    } catch (error) {
+      return reject(index, op, `${sheet}: ${(error as Error).message}`)
+    }
   }
 
   const hyperlinks = new Map<string, SheetHyperlinkEdits['edits'][number][]>()
@@ -180,7 +193,6 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
     -readonly [K in keyof Omit<SheetPageSetupState, 'sheetName'>]: SheetPageSetupState[K]
   }
   const pageSetup = new Map<string, PageSetupPatch>()
-  const filters = new Map<string, FilterDraft>()
   const cf = new Map<string, { rules: CfWireRule[]; cleared: boolean; remove: RangeBounds[] }>()
   const dv = new Map<string, { rules: DvWireRule[]; remove: RangeBounds[] }>()
   const protections = new Map<string, SheetProtectionWish>()
@@ -382,9 +394,13 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
       case 'setFilter': {
         const sheet = name(op.sheetId)
         let range = parseRange(op.range)
-        keepTableCriteria(i, op.op, sheet, range)
         // the save writes a filter inside a table over all its rows but the totals
-        const table = tablesOn(sheet).find(
+        const table = [
+          ...tablesOn(sheet),
+          ...tables.flatMap(({ sheetName, name: added, area }) =>
+            sheetName === sheet ? { name: added, range: area, totalsRows: 0 } : [],
+          ),
+        ].find(
           ({ range: area }) =>
             range.startRow >= area.startRow &&
             range.endRow <= area.endRow &&
@@ -392,48 +408,35 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
             range.endColumn <= area.endColumn,
         )
         if (table) range = { ...table.range, endRow: table.range.endRow - table.totalsRows }
-        filters.set(sheet, { range, columns: new Map(), cleared: false })
+        const own = filtersOn(sheet)
+        const held = own.find((filter) => filter.table === table?.name)
+        const draft = { range, columns: new Map(), changedBy: i, off: false }
+        if (held) Object.assign(held, draft)
+        else own.push({ ...draft, table: table?.name })
         break
       }
       case 'clearFilter': {
         const sheet = name(op.sheetId)
-        const current = filters.get(sheet)?.range ?? fileState(sheet).autoFilter?.range
-        keepTableCriteria(i, op.op, sheet, current)
-        if (!current) {
+        if (!op.tableName && filtersOn(sheet).every(({ off }) => off)) {
           warnings.push(`ops[${i}] (clearFilter): ${sheet} has no filter; nothing to clear`)
           break
         }
-        filters.set(sheet, { range: current, columns: new Map(), cleared: true })
+        const draft = filterOf(i, op.op, sheet, op)
+        draft.columns.clear()
+        draft.off = draft.table === undefined
+        break
+      }
+      case 'reapplyFilter': {
+        const sheet = name(op.sheetId)
+        const all = filtersOn(sheet).filter(({ off }) => !off)
+        if (op.tableName || !all.length) filterOf(i, op.op, sheet, op)
+        else for (const draft of all) draft.changedBy = i
         break
       }
       case 'setFilterCriteria': {
         const sheet = name(op.sheetId)
-        let draft = filters.get(sheet)
-        if (draft?.cleared) {
-          reject(
-            i,
-            op.op,
-            `${sheet}'s filter was cleared earlier in this batch; run setFilter first`,
-          )
-        }
-        if (!draft) {
-          const existing = fileState(sheet).autoFilter
-          keepTableCriteria(i, op.op, sheet, existing?.range)
-          if (!existing) reject(i, op.op, `${sheet} has no filter; run setFilter first`)
-          if (existing!.hasCriteria) {
-            reject(
-              i,
-              op.op,
-              `${sheet}'s filter already has criteria the CLI cannot re-save; run setFilter on the range first (it clears them) or use the GladOffice app`,
-            )
-          }
-          draft = { range: existing!.range, columns: new Map(), cleared: false }
-          filters.set(sheet, draft)
-        }
+        const draft = filterOf(i, op.op, sheet, op)
         const colId = columnIndex(op.column) - draft.range.startColumn
-        if (colId < 0 || colId > draft.range.endColumn - draft.range.startColumn) {
-          reject(i, op.op, `column ${op.column} is outside the filter range`)
-        }
         if (op.conditions) draft.columns.set(colId, { customs: customFilters(op.conditions) })
         else if (op.values) draft.columns.set(colId, { values: [...op.values] })
         else draft.columns.delete(colId)
@@ -653,6 +656,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           ...(op.style === undefined ? {} : { style: op.style }),
           bandedRows: op.bandedRows ?? true,
         })
+        filtersOn(sheet).push({ table: tableName, range: bounds, columns: new Map() })
         break
       }
       case 'addSparkline': {
@@ -843,33 +847,38 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
     ),
   )
   const filterStates: SheetFilterState[] = []
-  for (const [sheetName, draft] of filters) {
+  for (const [sheetName, drafts] of filters) {
+    const changed = drafts.filter(({ changedBy }) => changedBy !== undefined)
+    const last = Math.max(...changed.map(({ changedBy }) => changedBy!))
+    // tables side by side share their rows: one is hidden when any filter hides it
+    const judged = drafts.filter(
+      ({ off, range }) => !off && changed.some((c) => sharesRows(c, range)),
+    )
+    const areas = judged.flatMap(({ range, columns }) =>
+      [...columns.keys()].map((colId) => {
+        const column = range.startColumn + colId
+        return { ...range, startColumn: column, endColumn: column }
+      }),
+    )
     const sheetId = [...namesById].find(([, n]) => n === sheetName)?.[0] ?? ''
-    const areas = [...draft.columns.keys()].map((colId) => {
-      const column = draft.range.startColumn + colId
-      return { ...draft.range, startColumn: column, endColumn: column }
-    })
-    const at = ops
-      .filter((op) => op.op === 'setFilterCriteria' && name(op.sheetId) === sheetName)
-      .at(-1)
     const valued = areas.length
       ? await input.withValues(sheetId, areas, (message) =>
-          reject(at!.__index, 'setFilterCriteria', message),
+          reject(last, ops.find(({ __index }) => __index === last)!.op, message),
         )
       : after
     const state = valued.sheets.find((s) => s.id === sheetId)
-    const hiddenRows = draft.cleared ? [] : filteredRows(draft, state)
-    filterStates.push({
-      sheetName,
-      filter: draft.cleared
-        ? null
-        : {
-            range: draft.range,
-            columns: [...draft.columns].map(([colId, criteria]) => ({ colId, ...criteria })),
-          },
-      hiddenRows,
-      visibilityRange: draft.range,
-    })
+    const hiddenRows = [
+      ...new Set(judged.flatMap((draft) => filteredRows(draft, state, file.date1904 === true))),
+    ].sort((a, b) => a - b)
+    for (const { off, range, columns } of changed)
+      filterStates.push({
+        sheetName,
+        filter: off
+          ? null
+          : { range, columns: [...columns].map(([colId, one]) => ({ colId, ...one })) },
+        hiddenRows,
+        visibilityRange: range,
+      })
   }
 
   return {

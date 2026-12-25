@@ -53,6 +53,7 @@ export const SHEET_OP_GROUPS: Record<string, readonly string[]> = {
     'setFilter',
     'setFilterCriteria',
     'clearFilter',
+    'reapplyFilter',
     'setPageSetup',
     'protectSheet',
     'protectWorkbook',
@@ -124,7 +125,7 @@ const NOTES: Record<string, string> = {
     "allow: what stays permitted; what it leaves out is as Excel's dialog starts (cells can be selected, the rest is locked), without allow a sheet keeps the permissions it has. No password: a sheet protected with one is refused",
   protectWorkbook: 'locks the sheet structure; no password',
   setFilterCriteria:
-    'needs a filter without criteria (this, setFilter and clearFilter refuse a table whose filter has some: change it in the app or Excel); values (null clears the column) or conditions, Advanced Filter: "> 100" = {filters: [{operator: greaterThan, value: "100"}]}, two joined by and (default: or)',
+    'needs a filter; other columns keep their criteria; tableName picks a table where several filters have the column (also in clearFilter and reapplyFilter); values (null clears the column) or conditions, Advanced Filter: "> 100" = {filters: [{operator: greaterThan, value: "100"}]}, two joined by and (default: or)',
   setPageSetup:
     'paperSize 9 = A4, 1 = Letter; scale and fitToWidth/fitToHeight are exclusive; margins normal|wide|narrow; printArea/printTitles/header/footer null clears; rowBreaks/colBreaks replace the manual breaks',
   addPivot:

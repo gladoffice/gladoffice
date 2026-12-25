@@ -324,7 +324,7 @@
 
 ### Changed
 
-- `sheet apply` (MCP `sheet_apply`) refuses `setFilter` over a table whose own filter has criteria, and `setFilterCriteria` and `clearFilter` on such a table's sheet, and names the table; `setFilter` used to drop the criteria. Change them in the GladOffice app or Excel.
+- `sheet apply` (MCP `sheet_apply`) sets, changes and clears the sheet's own filter and each table's: `setFilterCriteria` and `clearFilter` take `tableName`, and the new op `reapplyFilter` hides rows anew after cells changed. Where several tables fit, the op is refused and names them. Criteria it has no form for (a colour, an icon, a date group) stay in the file until their column is changed.
 - `sheet apply` (MCP `sheet_apply`) `setFilter` inside a table covers all the table's rows without its totals row, as the table's saved filter does; criteria could hide the totals row.
 - `sheet apply` (MCP `sheet_apply`) `deleteSheet` takes a sheet that formulas, names or rules elsewhere read, by its cells or by a table on it: they read `#REF!` afterwards, as in Excel. It refused; a chart or PivotTable with its data there still does.
 - A formula with `Table[@Column]` is written as `Table[[#This Row],[Column]]`, the form a file has; as typed, Excel calls the file damaged.
