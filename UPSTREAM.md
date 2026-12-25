@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 192           |
 | pptx-ops     | `6f20ab6380`    | 21            |
 | pptx-render  | `6f20ab6380`    | 27            |
-| xlsx-gateway | `6f20ab6380`    | 6880          |
+| xlsx-gateway | `6f20ab6380`    | 6608          |
 | xlsx-engine  | `6f20ab6380`    | 7208          |
 | docx-engine  | `6f20ab6380`    | 3068          |
 
@@ -255,7 +255,8 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   fixed order (`check:locale-calls`).
 - `src/domain/pivot-grouping.ts`: a date kept as text is read in the Region's order of day and month
   (`src/glad/short-date-text.ts`). Test: `tests/pivot-region-dates.test.ts`.
-- `src/domain/formula-shift.ts`: one reader of references (`src/glad/sheet-references.ts`); a range's
+- `src/domain/formula-shift.ts`: `shiftFormulaRefs` is ours (`src/glad/formula-shift.ts`), with one
+  reader of references (`src/glad/sheet-references.ts`); a range's
   far end stops at the edge of the grid, as in Excel. Test: `tests/formula-shift.test.ts`, where
   upstream expects `#REF!`.
 - `src/domain/chart-visual.ts`: a new chart has one size over any column widths. Test:

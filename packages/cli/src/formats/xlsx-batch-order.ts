@@ -2,7 +2,6 @@
 // Modified by GladOffice.
 import type { RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
-  shiftAddress,
   shiftIndex,
   shiftSpecForOp,
   type ShiftSpec,
@@ -12,6 +11,7 @@ import {
   formatSheetQualifier,
   renameSheetInFormula,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import { shiftAddress } from '@gladoffice/xlsx-gateway/glad/formula-shift'
 import {
   sameSheetName,
   scanSheetReferences,
