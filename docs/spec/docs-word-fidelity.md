@@ -738,7 +738,9 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   - Text alone never takes its paragraph along: rejecting text typed into an empty paragraph leaves
     the empty paragraph.
   - A move (`w:moveFrom`, `w:moveTo`) is a deletion and an insertion of the moved text and mark; live
-    text beside a moved phrase stays.
+    text beside a moved phrase stays. Once no moved content of a side is tracked any more, the save
+    drops the marks of its ranges (`w:moveFromRangeStart` …): `accepted leaves no mark of where it
+began or ended`.
   - A split leaves the tracked change with the last part, whose mark is the old one.
   - Original shows a paragraph with an inserted mark joined with the next, as the final views show
     a deleted one.
@@ -755,6 +757,9 @@ change were accepted (No Markup likewise; Original as if every change were rejec
     recorded as a format change of the second.
   - The author's own insertion is taken out, not struck, a mark too: Backspace after Enter leaves no
     change. Another author's insertion is struck and stays theirs under the deletion.
+  - Bookmarks and comment ends stand where Reject All looks for them: those an own inserted mark
+    holds in front of an old paragraph go to that one when an edit puts something between the two:
+    `a paste before a bookmarked paragraph, typed over: Reject All leaves the bookmark in it`.
   - A struck text or mark is stepped over by Backspace and Delete, which then take the next live
     character, whole: an emoji of several code points is one. With no live character left that way
     in the paragraph, the caret waits at its edge for the next press.
@@ -767,7 +772,11 @@ change were accepted (No Markup likewise; Original as if every change were rejec
     takes the last author's name, so rejecting it gives the original paragraph. A join or a paste is
     no format change of a paragraph another author has reformatted: that one keeps its properties and
     its record. The paragraph a join takes away keeps its own record until the join is accepted.
-    A run's record keeps the first author's name.
+    A run's record (`w:rPrChange`) follows the same rule.
+  - Until the document is closed the record also holds the other author's change it was made over
+    (`over`), which the file has no place for: settling only the last author's changes leaves that
+    one pending. Rejected, they give its format and record back; accepted, they go into its old
+    properties too, so that rejecting it later leaves them (`one author's format over another's`). A file opened with the one record gives the first properties.
   - Text put in place of a selection stands in front of the struck words of its paragraph; whole
     struck paragraphs stay in front of the new text.
   - A table cell is a flow of its own, recorded by the same rules, over several selected cells too;
@@ -800,6 +809,13 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   is listed in docs-navigation-ui.md:
   `with an author, the change is tracked: accepted it reads as new, rejected as before`,
   `leaves fields, struck text, and locked or bound content controls`.
+  - The paragraph a text box stands in, which Docs holds as a whole, is settled in the source with it:
+    its own words, format and mark (a mark that would join it with the next paragraph stays):
+    `accept all settles the paragraph a text box stands in, its own words and format too`.
+  - The changes of a text box are counted once, also when the file holds an older copy of the box
+    (`mc:Fallback`): `a text box's changes are counted once when it has an older copy`.
+  - A nested table copied before its own was settled and pasted after it keeps its marks, and is
+    named as left: `a nested table copied before Accept All and pasted after it is named as left`.
   - What stays is said and stays as written: a place the session has edited (its stores are the
     user's, and a new section break holds a copy of the properties, and of the headers once told apart,
     of the section it cut), a vertical merge of cells (`w:cellMerge`) and an old list number
@@ -811,10 +827,15 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   read a second time with its old properties, and each part with a change keeps what differs
   (`prChange`): Reject puts that back. The raw bytes are settled beside it, the table's own by the
   save. A row whose cells stood over other columns before (another indent, span or merge) cannot be
-  put back: Accept settles it, Reject leaves its changes pending, and Reject All names them.
+  put back: Accept settles it, Reject leaves its changes pending, and Reject All names them. The
+  agent's answer counts none of these as rejected: `a rejected change without a way back is not
+counted as rejected`.
   Rejecting a paragraph's format change gives the old `w:pPr` of the file's record, with what
-  Docs has no field for; where the record differs from the paragraph only in that, both answers keep
-  the paragraph as it is.
+  Docs has no field for, also where the record differs from the paragraph only in that (`a paragraph,
+only what the editor has no field for`). The paragraph keeps a note of it (`pPrRejected`): however it
+  is written after that, in a table cell too, the save starts from those old properties, left and right on the
+  sides that the direction of their style gives them (`a rejected
+change of a property Docs has no field for`).
 - **Two authors on the same content.** Deleting a block another author's pending change inserted
   marks it deleted and keeps that insertion under the deletion, in the file too (a table's rows
   carry both marks), and so does deleting one row: its `w:trPr` keeps the row's own properties. A
@@ -873,7 +894,9 @@ while tracking` (`Backspace at the start of a paragraph strikes the mark before 
 text and the mark between, and the paragraphs stay on show`, `in a table cell strikes the text and keeps the
 paragraphs`, `of whole paragraphs keeps their order`, `into a table cell, out of one or between two
 is refused`, …), and `Backspace behind struck text` (`deletes a whole emoji, and Reject All puts
-it back`); `a paragraph with another author's pending format`; `formatted text` (`that Accept All takes out of a selected paragraph leaves no change
+it back`); `a paragraph with another author's pending format` (`gives Bob's
+alignment and his record back when only the later format is rejected`, …); `formatted text`
+  (`another author's later format takes the record, and rejected gives the first one's back`, `that Accept All takes out of a selected paragraph leaves no change
 behind`, the same for Reject All, `selected when Undo goes
 back to an empty paragraph leaves no change behind`, `is listed apart
 from its insertion or deletion, and settled with it or alone`, `takes back every property when its new

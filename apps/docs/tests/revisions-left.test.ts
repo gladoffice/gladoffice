@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // What Accept All and Reject All say when the file keeps tracked changes (docs-word-fidelity.md, 10).
 import { parseDocx } from '@gladoffice/docx-engine'
+import { applyRevisionSelection } from '@gladoffice/docs-core/ai/revision-ops'
+import { collectRevisions } from '@gladoffice/docs-core/editor/revisions'
 import { t } from '@gladoffice/docs-core/i18n/locale'
 import type { Editor } from '@tiptap/core'
 import { expect, it } from 'vitest'
@@ -31,6 +33,22 @@ async function said(body: string, action: 'accept' | 'reject') {
   )
   return { status, left: /<w:(?:ins|del|\w+Change)\b/.test(xml) }
 }
+
+it('a rejected change without a way back is not counted as rejected', async () => {
+  const body = table(
+    '',
+    `<w:gridSpan w:val="2"/><w:tcPrChange ${by}><w:tcPr><w:tcW w:w="900" w:type="dxa"/></w:tcPr></w:tcPrChange>`,
+  ).replace('<w:gridCol w:w="900"/>', '$&$&')
+  let answers: unknown[] = []
+  await editAndSave(body, (editor: Editor) => {
+    const reject = () => applyRevisionSelection(editor, { all: true }, 'reject')
+    answers = [collectRevisions(editor.state.doc).length, reject(), reject()]
+  })
+  const [listed, first, again] = answers
+  expect(listed).toBe(2)
+  expect(first).toMatchObject({ entries: [{ kind: 'ins' }] })
+  expect(again).toHaveProperty('error')
+})
 
 for (const action of ['accept', 'reject'] as const) {
   const all = action === 'accept' ? 'appAllRevisionsAccepted' : 'appAllRevisionsRejected'

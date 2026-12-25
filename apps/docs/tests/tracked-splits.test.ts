@@ -134,10 +134,200 @@ describe("a paragraph with another author's pending format", () => {
         expect(paragraphs(editor)[1]).toEqual(['docParagraph', 'right', null, 'Bobs'])
       })
     })
+
+    it(`gives Bob's ${name} and his record back when only the later format is rejected`, async () => {
+      const { xml } = saved(
+        await editAndSave(body, (editor) => {
+          const before = paragraphs(editor)
+          track(editor)
+          for (const align of ['both', 'left']) {
+            caret(editor, 'Bobs', 2)
+            const type = editor.state.selection.$from.parent.type.name
+            editor.commands.updateAttributes(type, { align })
+          }
+          applyRevisionsBy(editor, 'Me', 'reject')
+          expect(paragraphs(editor)).toEqual(before)
+        }),
+      )
+      expect(xml.match(/<w:pPrChange [^>]*>.*?<\/w:pPrChange>/g)).toEqual([change])
+      expect(xml).toContain(pPr)
+    })
   }
 })
 
+it('a paste before a bookmarked paragraph, typed over: Reject All leaves the bookmark in it', async () => {
+  const body = `${p('Head')}<w:p><w:bookmarkStart w:id="1" w:name="here"/>${run('Marked')}<w:bookmarkEnd w:id="1"/></w:p>${p('Tail')}`
+  await editAndSave(body, (editor) => {
+    const marks = () => editor.state.doc.children.map((n) => [n.textContent, n.attrs.bookmarks])
+    const before = marks()
+    track(editor)
+    caret(editor, 'Marked', 0)
+    paste(editor, 'One', 'Two')
+    select(editor, 'Head', 'On')
+    editor.commands.insertContent('X')
+    rejectAllRevisions(editor)
+    expect(marks()).toEqual(before)
+  })
+})
+
+describe("one author's format over another's", () => {
+  const FLAGS = ['bold', 'italic', 'strike'] as const
+  const change = (tag: string) =>
+    `<w:${tag}Change w:id="4" w:author="Bob" w:date="2026-12-01T00:00:00Z"><w:${tag}/></w:${tag}Change>`
+  const bold = run('One').replace('<w:r>', `<w:r><w:rPr><w:b/>${change('rPr')}</w:rPr>`)
+  const FILE = `<w:p><w:pPr><w:jc w:val="right"/>${change('pPr')}</w:pPr>${bold}</w:p>${p('Two')}`
+  /** the format of each character and paragraph */
+  const look = (editor: Editor) => {
+    const out: Record<string, unknown> = {}
+    editor.state.doc.descendants((node, pos) => {
+      if (node.isTextblock) out[`${pos} align`] = node.attrs.align ?? null
+      for (let i = 0; node.isText && i < node.text!.length; i++)
+        for (const flag of FLAGS)
+          out[`${pos + i} ${flag}`] = node.marks.some(({ type }) => type.name === flag)
+    })
+    return out
+  }
+  const as = (editor: Editor, author: string) => {
+    track(editor)
+    editor.storage.trackChanges.author = author
+  }
+  /** random formats, one after the other */
+  const format = (editor: Editor, seed: number, author: string) => {
+    let state = seed
+    const random = (n: number) => {
+      state = (state * 1103515245 + 12345) % 2147483648
+      return Math.floor((state / 2147483648) * n)
+    }
+    as(editor, author)
+    for (let i = 0; i < 3; i++) {
+      const from = after(editor, random(2) ? 'One' : 'Two', 0)
+      editor.commands.setTextSelection({ from: from + random(3), to: from + 3 })
+      const flag = FLAGS[random(4)]
+      if (flag) editor.commands.toggleMark(flag)
+      else
+        editor.commands.updateAttributes('docParagraph', {
+          align: ['center', 'both', null][random(3)],
+        })
+    }
+  }
+
+  for (const [name, body] of Object.entries({ 'just made': p('One'), "the file's": FILE }))
+    it(`accepted leaves the other pending, live and saved: ${name}`, async () => {
+      const mine = (editor: Editor) => {
+        const selectAll = () => select(editor, 'One', 'One')
+        if (body !== FILE) {
+          as(editor, 'Bob')
+          selectAll()
+          editor.commands.toggleMark('bold')
+          editor.commands.updateAttributes('docParagraph', { align: 'right' })
+        }
+        as(editor, 'Me')
+        selectAll()
+        editor.commands.toggleMark('italic')
+        editor.commands.updateAttributes('docParagraph', { keepNext: true })
+        applyRevisionsBy(editor, 'Me', 'accept')
+        const left = collectRevisions(editor.state.doc)
+        expect(left.map(({ author, kind }) => [author, kind])).toEqual([
+          ['Bob', 'pPrChange'],
+          ['Bob', 'rPrChange'],
+        ])
+      }
+      const settled = (editor: Editor) => {
+        applyRevisionsBy(editor, 'Bob', 'reject')
+        expect(collectRevisions(editor.state.doc)).toEqual([])
+        expect(look(editor)).toMatchObject({ '0 align': null, '1 bold': false, '1 italic': true })
+        expect(editor.state.doc.firstChild!.attrs.keepNext).toBe(true)
+      }
+      const pending = saved(await editAndSave(body, mine)).xml
+      const reopened = await editAndSave(pending.slice('<w:body>'.length), settled)
+      const live = await editAndSave(body, (editor) => {
+        mine(editor)
+        settled(editor)
+      })
+      for (const { xml } of [saved(live), saved(reopened)]) {
+        expect(xml).toMatch(/<w:keepNext\/>.*<w:i\/>/)
+        expect(xml).not.toMatch(/<w:b\/>|<w:jc |Change/)
+      }
+    })
+
+  it("an accepted font goes into the other's old properties as it is on the text", async () => {
+    const cs = '<w:rFonts w:cs="Arial"/>'
+    const xml = saved(
+      await editAndSave(FILE.replace('<w:rPr/>', `<w:rPr>${cs}</w:rPr>`), (editor) => {
+        as(editor, 'Me')
+        select(editor, 'One', 'One')
+        editor.commands.setMark('docTextStyle', { font: 'Georgia', fontAscii: 'Georgia' })
+        applyRevisionsBy(editor, 'Me', 'accept')
+      }),
+    ).xml
+    expect(xml.match(/<w:rFonts[^>]*>/g)).toHaveLength(2)
+    expect(xml).not.toContain('w:eastAsia')
+  })
+
+  it('random formats of two: settling the one settles nothing of the other', async () => {
+    for (let seed = 1; seed <= 40; seed++)
+      for (const body of [FILE, p('One') + p('Two')])
+        await editAndSave(body, (editor) => {
+          const authors = () => collectRevisions(editor.state.doc).map(({ author }) => author)
+          format(editor, seed, 'Bob')
+          const [bobs, bobsChanges] = [look(editor), authors()]
+          format(editor, seed + 500, 'Me')
+          const mine = look(editor)
+          const both = editor.state
+          rejectAllRevisions(editor)
+          const original = look(editor)
+          editor.view.updateState(both)
+
+          applyRevisionsBy(editor, 'Me', 'reject')
+          expect(look(editor), `#${seed}: mine rejected`).toEqual(bobs)
+          expect(authors()).toEqual(bobsChanges)
+          editor.view.updateState(both)
+
+          applyRevisionsBy(editor, 'Me', 'accept')
+          expect(look(editor), `#${seed}: mine accepted`).toEqual(mine)
+          applyRevisionsBy(editor, 'Bob', 'reject')
+          expect(authors(), `#${seed}`).toEqual([])
+          const want = Object.keys(mine).map((key) => [
+            key,
+            mine[key] === bobs[key] ? original[key] : mine[key],
+          ])
+          expect(look(editor), `#${seed}: then Bob's rejected`).toEqual(Object.fromEntries(want))
+        })
+  })
+})
+
 describe('formatted text', () => {
+  it("another author's later format takes the record, and rejected gives the first one's back", async () => {
+    const old = '<w:rPr><w:lang w:val="fr-FR"/></w:rPr>'
+    const change = `<w:rPrChange ${by(4)}>${old}</w:rPrChange>`
+    const body = `<w:p>${styled('Bobs', `<w:b/><w:lang w:val="fr-FR"/>${change}`)}</w:p>`
+    const records = (xml: string) => xml.match(/<w:rPrChange .*?<\/w:rPrChange>/g)
+    const italic = (editor: Editor) => {
+      track(editor)
+      select(editor, 'Bobs', 'Bobs')
+      editor.commands.toggleMark('italic')
+    }
+    const mine = saved(await editAndSave(body, italic)).xml
+    expect(records(mine)).toHaveLength(1)
+    expect(records(mine)![0]).toContain('w:author="Me"')
+    expect(records(mine)![0]).toContain(old)
+    const rejected = saved(
+      await editAndSave(body, (editor) => {
+        const before = editor.getJSON()
+        italic(editor)
+        applyRevisionsBy(editor, 'Me', 'reject')
+        expect(editor.getJSON()).toEqual(before)
+      }),
+    )
+    expect(records(rejected.xml)).toEqual([change])
+    const all = await editAndSave(body, (editor) => {
+      italic(editor)
+      rejectAllRevisions(editor)
+      expect(changes(editor)).toEqual([])
+    })
+    expect(saved(all).xml).not.toMatch(/<w:(?:b|i|rPrChange)[ /]/)
+  })
+
   const by = (id: number) => `w:id="${id}" w:author="Bob" w:date="2026-12-01T00:00:00Z"`
   const styled = (text: string, rPr = '<w:b/>') =>
     run(text).replace('<w:r>', `<w:r><w:rPr>${rPr}</w:rPr>`)

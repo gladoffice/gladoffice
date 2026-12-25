@@ -19,7 +19,9 @@ import {
   type RevisionInfo,
   type Run,
   type SdtShell,
+  type TableParagraph,
 } from '@gladoffice/docx-engine'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 import { symbolFontCovers } from '../../font-check'
 import { ownOutlineLevel } from '../headings'
 import { parseRunBorderAttr } from '../run-border'
@@ -69,13 +71,6 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
     return
   }
   const formatSame = sameFormat(original.format, generated.format)
-  const settled = generated.pPrChange === null ? original.pPrChangeInfo : undefined
-  // rejected: the file's own record also has what the editor has no field for
-  if (settled && !(structureSame && formatSame) && isAsRecorded(generated, settled.old)) {
-    const old = resolvePropChangeXml(original.rawPPr, 'w:pPrChange', 'reject')
-    generated.rawPPr = withMarks(old, generated)
-    return
-  }
   if (!structureSame) {
     const sectPr = firstElement(original.rawPPr, 'w:sectPr')
     if (sectPr) generated.sectPr = sectPr
@@ -104,17 +99,35 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
 const sameFormat = (a: ParaFormat | undefined, b: ParaFormat | undefined): boolean =>
   JSON.stringify(normalizedFormat(a)) === JSON.stringify(normalizedFormat(b))
 
-/** whether a paragraph has the properties that a tracked format change gives as the old ones */
-function isAsRecorded(
-  { styleId, list, format }: GeneratedBlock,
-  old: NonNullable<Block['pPrChangeInfo']>['old'] = {},
-): boolean {
-  return (
-    (styleId ?? null) === (old.styleId ?? null) &&
-    (list?.numId ?? null) === (old.numId ?? null) &&
-    (list?.ilvl ?? null) === (old.ilvl ?? null) &&
-    sameFormat(old, format)
-  )
+type OldProps = NonNullable<NonNullable<Block['pPrChangeInfo']>['old']>
+
+/** the old properties a file's w:pPrChange gives, as those of a paragraph */
+function oldProps({ type, level, styleId, kind = 'bullet', numId, ilvl = 0, ...format }: OldProps) {
+  const list = numId ? { kind, numId, ilvl } : undefined
+  return { isHeading: type === 'docHeading', level, styleId, list, format: format as ParaFormat }
+}
+
+/** the opened paragraph as it is once the tracked format change it was opened with is rejected */
+export function asRejected(original: Block): Block {
+  const { rawPPr, pPrChangeInfo } = original
+  if (!rawPPr || !pPrChangeInfo) return original
+  const { isHeading, ...old } = oldProps(pPrChangeInfo.old ?? {})
+  return {
+    ...original,
+    ...old,
+    type: old.list ? 'listItem' : isHeading ? 'heading' : 'paragraph',
+    rawPPr: resolvePropChangeXml(rawPPr, 'w:pPrChange', 'reject'),
+    pPrChangeInfo: undefined,
+  }
+}
+
+/** the same of a cell paragraph, with what the editor has a field for */
+export function cellAsRejected(original: TableParagraph): TableParagraph {
+  if (!original.pPrChange) return original
+  const { styleId, list, format } = oldProps(JSON.parse(original.pPrChange).old ?? {})
+  // but the direction of the style: left and right turn with it (cellPPr)
+  for (const key of UNMODELLED_FORMAT) if (key !== 'bidiInherited') delete format[key]
+  return { ...format, styleId, list, runs: original.runs }
 }
 
 /** `rawPPr` with the tracked changes the editor holds for the paragraph's mark */
@@ -631,6 +644,14 @@ function runFromMarks(text: string, marks: PmMark[]): Run {
       }
     }
   }
+  // the record of the file, which the run keeps, is now the author's who changed the format last
+  if (run.rPrChange && run.rawRPr)
+    run.rawRPr = run.rawRPr.replace(/<w:rPrChange\b[^>]*?(?=\/?>)/, (tag) => {
+      const { author, date } = run.rPrChange!
+      const by = ` w:author="${escapeMarkup(author)}"`
+      if (tag.includes(by)) return tag
+      return `<w:rPrChange w:id="0"${by}${date ? ` w:date="${date}"` : ''}`
+    })
   return run
 }
 

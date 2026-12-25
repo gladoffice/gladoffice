@@ -206,6 +206,24 @@ describe('accept_changes / reject_changes tools', () => {
     expect(collectRevisions(editor.state.doc).map((r) => r.author)).toEqual(['Dave', 'Dave'])
   })
 
+  it("lists and accepts one author's format, not another's under it", async () => {
+    const editor = createEditor()
+    const { doc } = editor.state
+    const from = doc.child(0).nodeSize + doc.child(1).nodeSize + 1
+    Object.assign(editor.storage.trackChanges, { enabled: true, author: 'AI' })
+    editor
+      .chain()
+      .setTextSelection({ from, to: from + 8 })
+      .toggleMark('italic')
+      .run()
+    const formats = () =>
+      listRevisionEntries(editor.state.doc).filter(({ kind }) => kind === 'rPrChange')
+    expect(formats()).toMatchObject([{ author: 'AI', change: 'italic: none → yes' }])
+    const input = { author: 'AI' }
+    await executeTool(editor, { id: 't', name: 'accept_changes', input }, NUM_IDS)
+    expect(formats()).toMatchObject([{ author: 'Dave', change: 'bold: none → yes' }])
+  })
+
   it('selects author-less changes as "unknown"', async () => {
     const editor = new Editor({
       element: document.createElement('div'),

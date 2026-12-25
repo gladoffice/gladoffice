@@ -63,7 +63,7 @@ import {
   formulaXmlPatch,
   nestedXmlWriter,
 } from './save-patches'
-import { applyRawPPr, pmNodeToGeneratedBlock, mergeRuns } from './generated-blocks'
+import { applyRawPPr, asRejected, pmNodeToGeneratedBlock, mergeRuns } from './generated-blocks'
 import { blockToPmNode } from './to-pm'
 import { PARAGRAPH_ANCHORS } from '../revision-fields'
 import { signatureOfBlock, signatureOfGenerated } from './signatures'
@@ -805,18 +805,19 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
       // deleted — and may reuse the anchor's original pPr bytes. A split twin
       // (anchor already consumed) gets no rawPPr, so revision records and
       // section props are never duplicated.
+      const base = original && (node.attrs?.pPrRejected ? asRejected(original) : original)
       if (replacesOriginal) {
         usedIndexes.add(idx!)
         mapAnchor(idx!)
-        applyRawPPr(generated, original!)
+        applyRawPPr(generated, base!)
       } else if (original) {
         // A split twin has the settings and the mark's look of its source, but pPrChange and the
         // section's end belong only to the anchored original, and so do the bookmark/comment
         // anchors both hold.
         delete generated.pPrChange
-        const rawPPr = stripPPrChange(original.rawPPr ?? '')
+        const rawPPr = stripPPrChange(base!.rawPPr ?? '')
         const sectPr = firstElement(rawPPr, 'w:sectPr')
-        if (rawPPr) applyRawPPr(generated, { ...original, rawPPr: rawPPr.replace(sectPr, '') })
+        if (rawPPr) applyRawPPr(generated, { ...base!, rawPPr: rawPPr.replace(sectPr, '') })
         const held = markHolders.get(idx)?.attrs
         for (const name of PARAGRAPH_ANCHORS) {
           const left = generated[name]?.filter((id) => !(held?.[name] as string[])?.includes(id))

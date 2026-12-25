@@ -7,6 +7,7 @@ import { changeIds } from './block-numbers'
 import {
   applyRevisions,
   collectRevisions,
+  hasWayBack,
   PARAGRAPH_FORMAT_FIELDS,
   TEXT_STYLE_FIELDS,
   type RevisionRange,
@@ -105,7 +106,7 @@ function runFormatChange(doc: PmNode, r: RevisionRange): string | undefined {
   if (!text) return undefined
   const t = text as PmNode
   const rpr = t.marks.find((m) => m.type.name === 'rprChange')
-  const old = (rpr?.attrs.old ?? {}) as Record<string, unknown>
+  const old = (rpr?.attrs.over?.now ?? rpr?.attrs.old ?? {}) as Record<string, unknown>
   const ts = t.marks.find((m) => m.type.name === 'docTextStyle')
   const cur: Record<string, unknown> = { ...(ts?.attrs ?? {}) }
   for (const flag of ['bold', 'italic', 'underline', 'strike']) {
@@ -122,7 +123,7 @@ function paragraphFormatChange(doc: PmNode, r: RevisionRange): string | undefine
   let old: Record<string, unknown>
   try {
     const info = JSON.parse(raw)
-    old = (info?.old ?? {}) as Record<string, unknown>
+    old = (info?.over?.now ?? info?.old ?? {}) as Record<string, unknown>
     if (old.format && typeof old.format === 'object') old = old.format as Record<string, unknown>
     if (info?.oldAlign !== undefined) old = { ...old, align: info.oldAlign }
   } catch {
@@ -285,7 +286,7 @@ export function selectRevisions(
   return { entries }
 }
 
-/** accept or reject the selected changes in one transaction, last position first */
+/** accept or reject the selected changes in one transaction, last position first; gives those settled */
 export function applyRevisionSelection(
   editor: Editor,
   sel: RevisionSelector,
@@ -293,9 +294,13 @@ export function applyRevisionSelection(
 ): { entries: RevisionEntry[] } | { error: string } {
   const picked = selectRevisions(editor.state.doc, sel)
   if ('error' in picked) return picked
+  const { doc } = editor.state
+  const entries = picked.entries.filter((e) => mode === 'accept' || hasWayBack(doc, e))
+  if (!entries.length)
+    return { error: 'the file does not say what was there before, so this cannot be rejected' }
   applyRevisions(
     editor,
-    picked.entries.map((e) => ({
+    entries.map((e) => ({
       from: e.from,
       to: e.to,
       kind: e.kind,
@@ -303,7 +308,7 @@ export function applyRevisionSelection(
       ...(e.date ? { date: e.date } : {}),
     })),
     mode,
-    mode === 'reject' && !!sel.all,
+    !!sel.all,
   )
-  return picked
+  return { entries }
 }

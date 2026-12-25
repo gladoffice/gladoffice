@@ -2402,10 +2402,11 @@ function pPrChangeInfoOf(pPr: XNode | undefined, ctx: BuildContext): Block['pPrC
   if (attrs['w:id']) info.id = attrs['w:id']
   const oldPPr = findChild(pPrChangeEl, 'w:pPr')
   if (!oldPPr) return info
-  const old: NonNullable<NonNullable<Block['pPrChangeInfo']>['old']> = {
-    ...(extractParaFormat(oldPPr) ?? {}),
-  }
   const oldStyleId = attrsOf(findChild(oldPPr, 'w:pStyle') ?? {})['w:val']
+  const oldBidi = styleBidiOf(ctx, oldStyleId, listRefOf(ctx, oldPPr, oldStyleId))
+  const old: NonNullable<NonNullable<Block['pPrChangeInfo']>['old']> = {
+    ...(extractParaFormat(oldPPr, null, oldBidi) ?? {}),
+  }
   if (oldStyleId) old.styleId = oldStyleId
   const oldNumPr = findChild(oldPPr, 'w:numPr')
   const oldNumId = oldNumPr ? attrsOf(findChild(oldNumPr, 'w:numId') ?? {})['w:val'] : undefined
