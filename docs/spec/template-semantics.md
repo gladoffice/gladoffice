@@ -752,6 +752,12 @@ Architecture refactor K1, 2026-11-15: the shape of a template file is a JSON Sch
   generator joined shapes of one colour without turning them) fails validation, naming the
   shape and `bun tools/fix-winding.ts --write <id>`; a delivery import repairs it first
   (svg-asset-library.md, 13, Templates refuse such joins).
+- **Shape `fillRule` and `path` data.** The validator (`scripts/validate-core.mjs`,
+  `shapePathProblems`) refuses any template element with a `fillRule` other than `"evenodd"`
+  (the `.glad` schema's only value) or a `path` with letters that are no path command, as in `NaN`,
+  naming the template's id, the element's id and the value. Acceptance
+  (`src/elements-validate.test.ts`): `refuses a template with a fillRule the .glad schema does
+not allow`, `refuses a template with NaN in a path`.
 - **Fields the reader keeps.** The schema above does not hold each element type's own fields,
   and the validator did not either, so a delivery's group around a picture, with the picture's
   `filters`, `naturalAspect`, `flipH`, `flipV`, `shadow` or `borderColor` copied onto it, passed
