@@ -73,10 +73,19 @@ const open = async () =>
   )
 const xmlOf = (bytes: Uint8Array, path = FIRST) => strFromU8(unzipSync(bytes)[path]!)
 
+const fill = '<filterColumn colId="0"><colorFilter dxfId="0"/></filterColumn>'
+const icon = '<filterColumn colId="1"><iconFilter iconSet="3Arrows" iconId="2"/></filterColumn>'
+const redFill =
+  '<dxfs count="1"><dxf><fill><patternFill><bgColor rgb="FFFF0000"/></patternFill></fill></dxf></dxfs>'
+
+async function openFilter(...args: Parameters<typeof formatBook>) {
+  const live = await liveWorkbook(await formatBook(...args))
+  live.runtime.univer.__getInjector().createInstance(controllers.get('SheetsCfRenderController')!)
+  return { live, sheet: live.sheet(SHEET) }
+}
+
 it('a filter change distinguishes equal values by their fill and icon', async () => {
-  const fill = '<filterColumn colId="0"><colorFilter dxfId="0"/></filterColumn>'
-  const icon = '<filterColumn colId="1"><iconFilter iconSet="3Arrows" iconId="2"/></filterColumn>'
-  const file = await formatBook(
+  const { live, sheet } = await openFilter(
     { A1: 'A', B1: 'B', C1: 'C', A2: 5, B2: 5, C2: 1, A3: 5, B3: 5, C3: 1, A4: 5, B4: 5, C4: 1 },
     `<autoFilter ref="A1:C4">${fill}${icon}</autoFilter>` +
       block(
@@ -87,11 +96,8 @@ it('a filter change distinguishes equal values by their fill and icon', async ()
         'B2 B4',
         '<cfRule type="iconSet" priority="2"><iconSet iconSet="3Arrows"><cfvo type="num" val="0"/><cfvo type="num" val="2"/><cfvo type="num" val="4"/></iconSet></cfRule>',
       ),
-    '<dxfs count="1"><dxf><fill><patternFill><bgColor rgb="FFFF0000"/></patternFill></fill></dxf></dxfs>',
+    redFill,
   )
-  const live = await liveWorkbook(file)
-  live.runtime.univer.__getInjector().createInstance(controllers.get('SheetsCfRenderController')!)
-  const sheet = live.sheet(SHEET)
   const shown = () => [2, 3, 4].filter((row) => sheet.getSheet().getRowVisible(row - 1))
   applyFilterCriteria(sheet, 'C', { values: ['1'] })
   expect(shown()).toEqual([2])
@@ -100,6 +106,37 @@ it('a filter change distinguishes equal values by their fill and icon', async ()
   expect([...xml.matchAll(/<row r="(\d+)"[^>]*hidden="1"/g)].map((m) => m[1])).toEqual(['3', '4'])
   applyFilterCriteria(sheet, 'B', null)
   expect(shown()).toEqual([2, 3])
+})
+
+it('a filter change keeps rows visible while colours and icons are pending', async () => {
+  const { live, sheet } = await openFilter(
+    { A1: 'Date', B1: 'Due', C1: 'Keep', A2: 60000, B2: 60000, C2: 1, A3: 60001, B3: 60001, C3: 2 },
+    `<autoFilter ref="A1:C3">${fill}${icon}</autoFilter>` +
+      block(
+        'A2:A3',
+        '<cfRule type="colorScale" priority="1"><colorScale><cfvo type="num" val="0"/><cfvo type="formula" val="TODAY()"/><color rgb="FFFFFFFF"/><color rgb="FFFF0000"/></colorScale></cfRule>',
+      ) +
+      block(
+        'B2:B3',
+        '<cfRule type="iconSet" priority="2"><iconSet iconSet="3Arrows"><cfvo type="num" val="0"/><cfvo type="num" val="1"/><cfvo type="formula" val="TODAY()"/></iconSet></cfRule>',
+      ),
+    redFill,
+  )
+  applyFilterCriteria(sheet, 'C', { values: ['1'] })
+  expect(sheet.getSheet().getRowVisible(1)).toBe(true)
+  expect(xmlOf(await live.save()).match(/<row [^>]*hidden="1"/g)).toEqual(['<row r="3" hidden="1"'])
+})
+
+it('a black font filter includes automatic and theme black', async () => {
+  const { sheet } = await openFilter(
+    { A1: 'Name', B1: 'Keep', A2: 'a', B2: 1, A3: 'b', B3: 1, A4: 'c', B4: 1 },
+    '<autoFilter ref="A1:B4"><filterColumn colId="0"><colorFilter cellColor="0" dxfId="0"/></filterColumn></autoFilter>' +
+      over('A2', '1') +
+      over('A4', '1', 1, 2),
+    '<dxfs count="2"><dxf><font><color theme="1"/></font></dxf><dxf><font><color rgb="FFFF0000"/></font></dxf></dxfs>',
+  )
+  applyFilterCriteria(sheet, 'B', { values: ['1'] })
+  expect([2, 3, 4].filter((row) => sheet.getSheet().getRowVisible(row - 1))).toEqual([2, 3])
 })
 
 const original = async () =>

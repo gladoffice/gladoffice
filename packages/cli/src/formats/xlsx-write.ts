@@ -20,10 +20,7 @@ import {
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { CELL_LIMIT_ERROR, fitsCell } from '@gladoffice/xlsx-gateway/glad/excel-limits'
-import { functionCalls } from '@gladoffice/xlsx-gateway/gateway/future-functions'
-import { callArguments, fillsUnmarked } from '@gladoffice/xlsx-gateway/glad/spill-rule'
-import { scanSheetReferences } from '@gladoffice/xlsx-gateway/glad/sheet-references'
-import { areasOf } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { fillsUnmarked } from '@gladoffice/xlsx-gateway/glad/spill-rule'
 import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/glad/canonical-xml'
 import { batchCells, batchChangesValues, withoutFormulaValues } from './xlsx-save-operations'
 import { setChartPartPatch } from '@gladoffice/xlsx-gateway/glad/chart-patch'
@@ -288,33 +285,6 @@ interface WriteOutcome {
   notes?: { code: string; message: string }[]
 }
 
-// The local engine reads a dynamic array as one value, so it misses blocked spills.
-function blockedSpills(edits: readonly CellEdit[]) {
-  const written = edits
-    .filter((e) => e.writeValue && (e.cell.formula || e.cell.value !== null))
-    .sort((a, b) => a.row - b.row || a.column - b.column)
-  return written.filter(({ cell, sheetName, row, column }, index) => {
-    const formula = cell.formula!
-    if (!cell.spills || formula.includes('{')) return false
-    const ranges = scanSheetReferences(formula).filter((r) => r.address.includes(':'))
-    const [range] = ranges
-    if (!range || ranges.some((r) => r.address !== range.address)) return false
-    const [call, more] = functionCalls(formula)
-    if (more || (call && !fillsUnmarked(callArguments(formula, call)[0]!))) return false
-    const area = areasOf(range.address)[0]!
-    let height = area.endRow - area.startRow
-    let width = area.endColumn - area.startColumn
-    if (call?.name.toUpperCase() === 'TRANSPOSE') [height, width] = [width, height]
-    for (let i = index + 1; i < written.length; i++) {
-      const next = written[i]!
-      if (next.row > row + height) break
-      if (next.sheetName === sheetName && next.column >= column && next.column <= column + width)
-        return true
-    }
-    return false
-  })
-}
-
 /**
  * Writes the edits. A batch that changes what formulas may read then leaves every formula
  * without its cached value and asks Excel to recalculate on open: no engine value is ever
@@ -360,14 +330,6 @@ export async function writeWorkbook(
       ? { ...edit, cell: { ...edit.cell, spills: true } }
       : edit,
   )
-  if (edits.some((e) => e.cell.spills)) {
-    const blocked = blockedSpills(edits).map(a1)
-    if (blocked.length)
-      notes.push({
-        code: 'formula_error',
-        message: `#SPILL! in ${blocked.join(', ')}. Clear the cells blocking the array results.`,
-      })
-  }
   const save = async (): Promise<XlsxMutation> => {
     const mutation = await planCellEditsToXlsx(
       await createBufferEntrySource(source),

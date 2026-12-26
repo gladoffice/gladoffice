@@ -333,7 +333,7 @@ describe('formulas held to the value of the file', () => {
     expect(range.getValues()).toEqual([[800], [200], [600]])
   })
 
-  it('of an array give way to a fill over its first cell', async () => {
+  it('of an array return after Fill Formatting Only and Redo', async () => {
     const b = await liveWorkbook(
       trickyBook({
         I1: { f: 'B2:C2*3', ref: 'I1:J1', v: 1200 },
@@ -346,9 +346,14 @@ describe('formulas held to the value of the file', () => {
     await b.settle()
     const range = b.sheet('Ledger').getRange('I2:J2')
     expect(range.getValues()).toEqual([[300, 75]])
-    await b.run('univer.command.undo')
+    await b.run('sheet.command.refill', { type: 'ONLY_FORMAT' })
     await b.settle()
     expect(range.getValues()).toEqual([[200, 50]])
+    await b.run('univer.command.undo')
+    await b.run('univer.command.redo')
+    await b.settle()
+    expect(range.getValues()).toEqual([[200, 50]])
+    expect(cellsOf(await b.save(), 1)).toMatchObject({ I2: '=B3:C3*2 {I2:J2} → 200', J2: '50' })
   })
 
   it('of an array end where a value stands in its way, as Excel then finds it blocked', async () => {

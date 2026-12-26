@@ -1954,18 +1954,12 @@ user's reach the print, but not with fit to pages`.
   `spillFinder` in `save-actions.ts`). The CLI and MCP set `spills` when the text tells
   (`fillsUnmarked`, as in `=B2:B5*2` or `=ROUND(B2:B5,1)`). A sum over the range, a range
   given to a LAMBDA (`=LAMBDA(a,SUM(a))(A1:A3)`) or an explicit intersection with `@` stays an
-  ordinary formula. When another write in the batch blocks the result of an element-wise
-  formula, the CLI and MCP keep the formulas and name the cells with
-  `#SPILL!` in the `formula_error` warning only when the spill dimensions are clear.
-  Repeated uses of the same range in an IF test and its result count once. An array
-  constant beside a sum does not take the dimensions of the range summed.
+  ordinary formula.
   An edit to a fixed array keeps its original `ref` even when the grid reports a spill.
   A dynamic array that still spills keeps its cell metadata.
   Acceptance (`packages/xlsx-gateway/tests/glad/spill-rule.test.ts`)
   `a formula that fills more cells without a spilling function is told, one value never`;
-  (`packages/cli/tests/xlsx-recalculation.test.ts`) `a written formula that fills more cells is saved as a dynamic array`,
-  `sheet apply names only the blocked arrays in a column of formulas`,
-  `sheet apply warns for a blocked IF but ignores the range inside SUM`.
+  (`packages/cli/tests/xlsx-recalculation.test.ts`) `a written formula that fills more cells is saved as a dynamic array`.
   Acceptance (`packages/xlsx-gateway/tests/formula-shift.test.ts`):
   `a formula whose result is a spill reference is marked as a dynamic array`,
   `a spill reference inside a function call does not mark the formula`;
@@ -3257,7 +3251,10 @@ saves its drawing and undoes`;
   spans such as this week keep the limits the file holds: a changed cell or another column does not
   count them again, and neither does applying the filter again. The grid tests a colour or icon
   against the fill, font colour or icon shown on each cell, even when values are equal.
-  Acceptance (`format-file.test.ts`): `a filter change distinguishes equal values by their fill and icon`.
+  A pending colour or icon lets the row through. A black font filter matches automatic and theme black.
+  Acceptance (`format-file.test.ts`): `a filter change distinguishes equal values by their fill and icon`,
+  `a filter change keeps rows visible while colours and icons are pending`,
+  `a black font filter includes automatic and theme black`.
   An unknown criterion stays in the file and lets every row through at that first change.
   A row hidden by hand stays hidden when the filter changes, moves, is taken
   off or goes with its header. The sort and the hidden buttons are kept by the save, while a filter
@@ -3558,9 +3555,11 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
   large to compute here holds every formula.
   - A one-cell array such as `{=SUM(A1:A3*B1:B3)}` computes with all the operands when the
     result is known to be scalar and the operations on the ranges work element by element.
-    The same sum without the array mark stays held. A save keeps the untouched array as the
+    The same sum without the array mark stays held. A whole row or column in an array stays held
+    because the grid may omit empty cells. A save keeps the untouched array as the
     file wrote it, including its stored value. Acceptance (`apps/sheets/tests/formula-gate-live.test.ts`)
-    `a one-cell array sums the products again when an operand changes`.
+    `a one-cell array sums the products again when an operand changes`,
+    `a one-cell array counts blanks below the grid`.
   - Multi-cell arrays with stored results stay held. The reader sends the same `arrayRef`
     for a fixed area and a dynamic spill. To compute fixed areas, carry the anchor's `cm`
     through the range read and resolve it with `dynamicArrayMetadata`. At `setRuntimeData`
@@ -3648,7 +3647,8 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
     `SUBTOTAL` reads which rows are hidden. A `#NAME?` where the file had a value is a name the
     workbook has no longer.
   - Typing, pasting or filling over an array's first cell clears its held results so a new
-    formula can spill. A value the user wrote in the way stays. Undo restores the held array.
+    formula can spill. A value the user wrote in the way stays. Undo and Fill Formatting Only
+    restore the held array.
     Acceptance (`apps/sheets/tests/held-values-live.test.ts`; each begins
     `formulas held to the value of the file`):
     `keep it in the saved file, where the others lose theirs, and show it when opened again`,
@@ -3663,7 +3663,7 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
     `are copied as formulas, and the copies are not held`,
     `of an array give way to a new formula in its first cell and return on Undo`,
     `of an array give way to a paste over its first cell`,
-    `of an array give way to a fill over its first cell`,
+    `of an array return after Fill Formatting Only and Redo`,
     `of an array end where a value stands in its way, as Excel then finds it blocked`,
     `are formulas to the assistant and to who replaces a text`,
     `of a copied sheet are those of its source`,
