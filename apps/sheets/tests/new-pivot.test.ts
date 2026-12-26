@@ -13,6 +13,7 @@ import { t } from '../src/renderer/i18n/locale'
 import { applyChangePlan, planFromOps } from '../src/renderer/op-executor'
 import type { PivotFieldPicker, SlicerUiState } from '../src/renderer/panel-models'
 import {
+  handleCreatePivot,
   handleCreateSlicer,
   handleEditPivotApply,
   handleOpenSlicerPicker,
@@ -84,6 +85,54 @@ beforeEach(async () => {
   await settle()
   expect(cells('F1:G4').at(-1)?.[1]).toBe(15)
 })
+
+it('a date with a custom number format has a member in the new pivot cache', async () => {
+  f.worksheet.getRange('J1:K2').setValues([
+    ['Day', 'Sales'],
+    [45292, 7],
+  ])
+  f.worksheet.getRange('J2').setNumberFormat('yyyy-mm-dd')
+  await f.runOps([
+    {
+      op: 'add_pivot',
+      sheetId: 'data',
+      sourceRange: 'J1:K2',
+      targetCell: 'M1',
+      rowFields: ['Day'],
+      values: [{ field: 'Sales', agg: 'sum' }],
+    },
+  ])
+  const { parts } = await f.saved()
+  expect(parts['xl/pivotCache/pivotCacheDefinition2.xml']).toContain('2024-01-01')
+  expect(parts['xl/pivotCache/pivotCacheRecords2.xml']).toContain('<r><x v="0"/><n v="7"/></r>')
+})
+
+it('a date counted in Rows and a number formatted as a date later keep their cache members', async () => {
+  f.worksheet.getRange('J1:K3').setValues([
+    ['Day', 'Due'],
+    [45292, 45300],
+    [45293, 45301],
+  ])
+  f.worksheet.getRange('J2:J3').setNumberFormat('yyyy-mm-dd')
+  expect(
+    handleCreatePivot(ctx, {
+      sourceRange: 'J1:K3',
+      targetCell: 'M1',
+      rowFieldIndices: [0, 1],
+      colFieldIndices: [],
+      groupings: [],
+      labelFilters: [],
+      valueFilters: [],
+      values: [{ fieldIndex: 0, agg: 'count' }],
+    }),
+  ).toBeNull()
+  f.worksheet.getRange('K2:K3').setNumberFormat('yyyy-mm-dd')
+  const { parts } = await f.saved()
+  expect(parts['xl/pivotCache/pivotCacheRecords2.xml']).toContain(
+    '<r><x v="0"/><x v="0"/></r><r><x v="1"/><x v="1"/></r>',
+  )
+})
+
 const cells = (a1: string) => f.worksheet.getRange(a1).getValues()
 const slicer = () => {
   handleOpenSlicerPicker(ctx)

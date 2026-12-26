@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 //! A tokenizer for spreadsheet formulas.
 //!
 //! This is meant to feed a formula parser.
@@ -264,7 +266,7 @@ impl<'a> Lexer<'a> {
                                     // FIXME: There are faster ways of parsing this
                                     // Like checking that 'number' is integer and that the next token is integer
                                     self.position = position;
-                                    match self.consume_range_a1() {
+                                    match self.consume_range_a1(None) {
                                         Ok(ParsedRange { left, right }) => {
                                             if let Some(right) = right {
                                                 TokenType::Range {
@@ -340,7 +342,7 @@ impl<'a> Lexer<'a> {
                                         && next_char_is_colon)
                                 {
                                     self.position = position - 1;
-                                    match self.consume_range_a1() {
+                                    match self.consume_range_a1(None) {
                                         Ok(ParsedRange { left, right }) => {
                                             if let Some(right) = right {
                                                 return TokenType::Range {
@@ -760,7 +762,7 @@ impl<'a> Lexer<'a> {
 
     fn consume_range(&mut self, sheet: Option<String>) -> TokenType {
         let m = if self.mode == LexerMode::A1 {
-            self.consume_range_a1()
+            self.consume_range_a1(sheet.as_deref())
         } else {
             self.consume_range_r1c1()
         };

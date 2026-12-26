@@ -129,6 +129,14 @@ async function open(
 }
 type Fixture = ReturnType<typeof ribbonOpsFixture>
 
+it('a group prints its contents without a missing visual warning', async () => {
+  const f = await open(over)
+  f.file.visuals.push({ ...f.visual, id: 'group', kind: 'group' })
+  const payload = await sheetPrintPayload({ requestVisualInstall: f.install }, f.sheet, f.state)
+  expect(payload.html).toContain('picture')
+  expect(payload.visualsMissing).toBeFalsy()
+})
+
 it('a picture set not to size with the cells keeps the size it was opened with', async () => {
   for (const editAs of ['oneCell', 'absolute'] as const) {
     const f = await open({ ...over, editAs })

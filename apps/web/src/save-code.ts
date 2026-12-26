@@ -124,6 +124,7 @@ export const saveCode: Record<Exclude<EditorKind, ViewerKindOf>, KindSaves> = {
     formats: ['xlsx', 'xlsm', 'gladsheet', 'csv', 'tsv', 'json', 'encoding', 'recovery'],
     starts: [
       'apps/sheets/src/web/bridge.ts',
+      'apps/sheets/src/web/save-refused.ts',
       'apps/sheets/src/web/gladsheet-format.ts',
       'apps/sheets/src/web/engine-tasks.ts',
       'apps/sheets/src/web/engine.worker.ts',

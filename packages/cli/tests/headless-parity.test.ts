@@ -82,7 +82,7 @@ const OWNER_ADDED = [
 /** owner decisions that added UI commands to notOffered, with how many keys each added; a new entry's reason ends with one */
 const OWNER_NOT_OFFERED: Record<string, number> = {
   // the 14 allowlist candidates of the parity recount (../tmp/parity-recount/GAPS.md)
-  '(owner decision, 2026-12-09)': 37,
+  '(owner decision, 2026-12-09)': 36,
 }
 
 const DOMAINS = ['docs', 'sheets', 'image', 'slides', 'pdf'] as const

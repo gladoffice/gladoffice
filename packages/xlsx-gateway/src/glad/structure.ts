@@ -2,6 +2,7 @@
 // What src/gateway/xlsx-structure.ts hands to ours: references and ranges that follow inserted,
 // deleted and moved cells, read by move-references.ts and written by formula-locations.ts and
 // move-sheet.ts (docs/spec/editors/spreadsheet.md, Moved references).
+import { setAttribute, withoutSpans } from '@gladoffice/ooxml-repair/opc'
 import { parseRange } from '../domain/cell-address'
 import {
   assertSwapKeepsAnchorIntact,
@@ -22,7 +23,7 @@ import { areaText, moveFormula, moveRange, type Move } from './move-references'
 import { moveSheetParts } from './move-sheet'
 import { isCellMove, moveOf, type CellMoveOp } from './sheet-positions'
 import { withTornGroupsWritten } from './torn-groups'
-import { editDefinedNameBodies } from './xlsx-workbook-xml'
+import { editDefinedNameBodies, editOpenTag, workbookElements } from './xlsx-workbook-xml'
 
 type TablePart = ReturnType<typeof parseTablePart>
 
@@ -74,6 +75,22 @@ export function shiftDefinedNames(
   ops: readonly StructuralOp[],
 ): string {
   let xml = workbookXml
+  const ole = xml.includes('oleSize') && workbookElements(xml, ['oleSize'])[0]
+  if (ole) {
+    const view = workbookElements(xml, ['bookViews', 'workbookView'])[0]
+    const active = Number(view?.attributes.get('activeTab') ?? 0)
+    const sheet = workbookElements(xml, ['sheets', 'sheet'])[active]
+    if (sheet?.attributes.get('name') === editedSheetName) {
+      const was = ole.attributes.get('ref')!
+      let ref: string | null = was
+      for (const op of ops) {
+        const move = moveOf(op, editedSheetName)
+        if (move && ref) ref = moveRange(ref, editedSheetName, move)
+      }
+      if (!ref) xml = withoutSpans(xml, [ole])
+      else if (ref !== was) xml = editOpenTag(xml, ole, (tag) => setAttribute(tag, 'ref', ref))
+    }
+  }
   for (const op of ops) {
     const move = moveOf(op, editedSheetName)
     if (!move) continue

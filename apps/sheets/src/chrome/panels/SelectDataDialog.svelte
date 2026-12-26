@@ -1,15 +1,16 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <!-- Excel's Select Data Source: rename, repoint, add, remove and reorder series, or
-     switch row and column. Applies as one full series replacement (one undo step). -->
+     switch row and column. Applies in one undo step. -->
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { transposeChartSeries } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+  import { canTranspose } from '@gladoffice/xlsx-gateway/glad/chart-values'
   import {
-    buildSeriesSet as buildChartSeriesSet,
+    buildSeriesSet,
     ChartSeriesError,
+    seriesDataEdit,
   } from '@gladoffice/sheets-core/chart-series'
-  import type { ChartEditData, ChartPanelState } from '../../renderer/panel-models'
+  import type { ChartPanelState } from '../../renderer/panel-models'
   import { getChrome } from '../context'
   import Dialog from '../dialogs/Dialog.svelte'
 
@@ -49,47 +50,39 @@
     rows[index + delta] = row
   }
 
-  async function buildSeriesSet(): Promise<NonNullable<ChartEditData['seriesSet']>> {
-    try {
-      return await buildChartSeriesSet(
-        chart.series,
-        rows,
-        (range) => chrome.actions.readChartVector(range),
-        (n) => t('appSeriesN', { n }),
-      )
-    } catch (reason) {
-      if (!(reason instanceof ChartSeriesError)) throw reason
-      throw new Error(
-        reason.code === 'keep-one'
-          ? t('appKeepOneSeries')
-          : t('appSeriesNeedsValues', { name: reason.series }),
-        { cause: reason },
-      )
-    }
-  }
-
-  function switchRowColumn(): void {
-    const seriesSet = transposeChartSeries(chart.series, (n) => t('appSeriesN', { n }))
-    if (!seriesSet) {
-      error = t('appNoCategoriesToSwitch')
-      return
-    }
-    chrome.actions.editChart({ seriesSet })
-    close()
-  }
-
-  function apply(): void {
+  async function apply(switchRowColumn: boolean) {
     busy = true
     error = null
-    buildSeriesSet()
-      .then((seriesSet) => {
-        chrome.actions.editChart({ seriesSet })
-        close()
-      })
-      .catch((reason: unknown) => {
-        error = reason instanceof Error ? reason.message : t('appCannotReadDataRange')
-      })
-      .finally(() => (busy = false))
+    const { readChartVector: read, editChart } = chrome.actions
+    const label = (n: number) => t('appSeriesN', { n })
+    const { series } = chart
+    try {
+      if (switchRowColumn) {
+        editChart(await seriesDataEdit(series, { switchRowColumn }, read, label))
+      } else if (rows.length === series.length && rows.every((row, i) => row.source === i)) {
+        const seriesData = rows.flatMap(({ name, valuesRange, categoriesRange }, index) => {
+          const renamed = name === series[index]!.name ? undefined : name.trim() || undefined
+          return renamed || valuesRange.trim() || categoriesRange.trim()
+            ? [{ index, name: renamed, valuesRange, categoriesRange }]
+            : []
+        })
+        if (seriesData.length) editChart(await seriesDataEdit(series, { seriesData }, read, label))
+      } else {
+        editChart({ seriesSet: await buildSeriesSet(series, rows, read, label) })
+      }
+      close()
+    } catch (reason) {
+      error =
+        reason instanceof ChartSeriesError
+          ? reason.code === 'keep-one'
+            ? t('appKeepOneSeries')
+            : t('appSeriesNeedsValues', { name: reason.series })
+          : reason instanceof Error
+            ? reason.message
+            : t('appCannotReadDataRange')
+    } finally {
+      busy = false
+    }
   }
 
   const placeholder = (row: SeriesRow, ref: 'valuesRef' | 'categoriesRef'): string =>
@@ -161,7 +154,7 @@
             rows.push({ name: '', valuesRange: '', categoriesRange: '', source: null })}
           >{t('appAddSeries')}</button
         >
-        <button disabled={chart.series.length === 0} onclick={switchRowColumn}
+        <button disabled={busy || !canTranspose(chart.series)} onclick={() => apply(true)}
           >{t('appSwitchRowColumn')}</button
         >
       </div>
@@ -173,7 +166,7 @@
     <button
       class="gladoffice-dialog-primary"
       disabled={!panel.supported || busy || rows.length === 0}
-      onclick={apply}>{busy ? t('appReading') : t('appOk')}</button
+      onclick={() => apply(false)}>{busy ? t('appReading') : t('appOk')}</button
     >
   </footer>
 </Dialog>

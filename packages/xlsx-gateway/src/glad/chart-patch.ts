@@ -4,6 +4,13 @@
 // runs after the edits of src/gateway/xlsx-chart.ts.
 import { ChartEditError } from '../gateway/xlsx-chart'
 import type { WorkbookChartEdit } from '../shared/edit-schemas'
+import { orderedSeries } from './chart-values'
+
+export function editSeries(xml: string, index: number, edit: (series: string) => string) {
+  const series = orderedSeries(xml)[index]
+  if (!series) throw new ChartEditError(`Chart has no series with index ${index}.`)
+  return xml.slice(0, series.start) + edit(series.xml) + xml.slice(series.start + series.xml.length)
+}
 
 type ChartPartPatch = (chartXml: string, edit: WorkbookChartEdit) => string
 let chartPartPatch: ChartPartPatch | null = null

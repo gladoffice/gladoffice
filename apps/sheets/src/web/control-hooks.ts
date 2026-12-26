@@ -47,6 +47,14 @@ export function sheetsControlHooks(
     mimeType,
     lastModified: Date.now(),
   })
+  const checkExport = () => {
+    if (closed()) throw new AgentSurfaceError('disposed', 'The workbook was closed.')
+    if (actions().hasOpenEntry())
+      throw new AgentSurfaceError(
+        'busy',
+        'The workbook is busy. Try again after the cell entry is finished.',
+      )
+  }
   return {
     // before the controller connects its actions answer null: nothing was undone
     undo: async () => !closed() && (await actions().undo()) === true,
@@ -54,11 +62,11 @@ export function sheetsControlHooks(
     exportFormats: () =>
       SHEETS_EXPORT_FORMATS.map((format) => ({ ...format, extensions: [...format.extensions] })),
     async exportAs(format, options) {
-      if (closed()) throw new AgentSurfaceError('disposed', 'The workbook was closed.')
+      checkExport()
       // asked by an AI or a batch: a partly loaded workbook loads in full first, as the
       // File menu's exports wait for a running full load (spreadsheet.md, Formats and output)
       await actions().fullLoad()
-      if (closed()) throw new AgentSurfaceError('disposed', 'The workbook was closed.')
+      checkExport()
       if (format === 'pdf') {
         const book = options?.settings?.workbook ? await actions().pdfSheets() : undefined
         if (book === null) throw opening()

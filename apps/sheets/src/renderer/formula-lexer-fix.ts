@@ -39,6 +39,7 @@ import {
 } from '@univerjs/engine-formula'
 
 import { offsetFormula } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { formatSheetQualifier } from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import { fileNames, INDEX_AS_RANGE_END } from './formula-parser'
 import { expandTables } from './table-references'
 import type { UniverRuntime } from './univer-state'
@@ -198,6 +199,7 @@ type NodeMaker = (
 
 interface NameParam {
   readonly unitId: string
+  getSheetName(unitId: string, sheetId: string): string
   getDirtyDefinedNameMap(): Record<string, Record<string, string> | undefined>
   getValueByName(
     unitId: string,
@@ -280,6 +282,9 @@ function wrapDefinedNames(lexer: LexerInternals): () => void {
     try {
       return original.call(this, sequence, {
         ...param,
+        // Univer compares the sheet name with the qualifier, quotes included.
+        getSheetName: (unitId, sheetId) =>
+          formatSheetQualifier(param.getSheetName(unitId, sheetId)),
         getValueByName(unitId, name) {
           const found = param.getValueByName(unitId, name)
           return found && { ...found, formulaOrRefString: asOperand(found.formulaOrRefString) }

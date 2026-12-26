@@ -212,7 +212,7 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
 
   if (state) {
     const visuals = [...state.file.visuals, ...state.editJournal.visualAdds].filter(
-      (visual) => visual.sheetId === sheetId && visual.kind !== 'chart',
+      (visual) => visual.sheetId === sheetId && visual.kind !== 'chart' && visual.kind !== 'group',
     )
     if (visuals.length > 0) {
       lines.push(`Shapes/images: ${visuals.length} (charts are listed in get_workbook_context):`)

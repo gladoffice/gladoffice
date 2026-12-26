@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Where a new pivot's cells go (docs/spec/sheets-agent.md, Pivot cells).
-import { parseAddress } from '../domain/cell-address'
+import { parseAddress, parseRange } from '../domain/cell-address'
 import { pivotOutputArea, type PivotLayout } from '../domain/pivot-layout'
 import type { CellArea } from '../gateway/xlsx-structure'
 
@@ -14,6 +14,15 @@ export const pivotTaken = (location: CellArea, filters: number): CellArea =>
         startRow: Math.max(0, location.startRow - filters - 1),
         endColumn: Math.max(location.endColumn, location.startColumn + 1),
       }
+
+export const pivotBlock = (ref: string, xml: string) =>
+  pivotTaken(parseRange(ref), [...xml.matchAll(/<pageField\b/g)].length)
+
+export function splitsPivot(area: CellArea, axis: 'row' | 'column', at: number, delta: number) {
+  const first = axis === 'row' ? area.startRow : area.startColumn
+  const last = axis === 'row' ? area.endRow : area.endColumn
+  return at <= last && (delta > 0 ? at > first : at - delta > first)
+}
 
 /**
  * A layout with its first cell at `targetCell`. Excel gives each report filter a row above the

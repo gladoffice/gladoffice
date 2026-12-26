@@ -5,6 +5,7 @@
 import { Tools, type IRange } from '@univerjs/core'
 import {
   ConditionalFormattingRuleModel,
+  ConditionalFormattingViewModel,
   type IConditionFormattingRule,
 } from '@univerjs/preset-sheets-conditional-formatting'
 import { cfRuleUnsaveableReason } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
@@ -12,6 +13,7 @@ import { formatInGrid } from '@gladoffice/xlsx-gateway/glad/format-origin'
 import { areaText, ownCell, type Move } from '@gladoffice/xlsx-gateway/glad/move-references'
 import type { WorkbookCfState } from '../shared/desktop-api'
 import { movedRule } from './moved-file-state'
+import { installFormatFilters } from './univer-sync/file-criteria'
 import type { UniverRuntime } from './univer-state'
 
 /** Where a format holds formulas. */
@@ -148,6 +150,7 @@ export function savedFormats(
 export function installFormatRules(runtime: UniverRuntime): void {
   const injector = runtime.univer.__getInjector()
   const rules = injector.get(ConditionalFormattingRuleModel)
+  installFormatFilters(injector.get(ConditionalFormattingViewModel))
   const { addRule, setRule } = rules
   rules.addRule = (unitId, sheetId, rule) =>
     addRule.call(rules, unitId, sheetId, formatInGrid(rule))

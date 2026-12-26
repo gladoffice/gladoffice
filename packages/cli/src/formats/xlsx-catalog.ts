@@ -143,7 +143,7 @@ const NOTES: Record<string, string> = {
   addChart:
     'header row and a leading category column are detected; the chart lands two columns right of the data unless anchorCell',
   editChart:
-    'chartPath: a chart id from sheet read (features.charts, visual-1) or its part (xl/charts/chart1.xml); seriesData [{index, name?, valuesRange?, categoriesRange?, sheet?, remove?}] renames or repoints series index, remove: true drops it, an index past the last adds one (needs valuesRange); valueAxis {min?, max?, majorUnit?} sets the value axis, null resets one to automatic; seriesAxis {"1": "secondary"|"primary"} and trendlines {"0": "linear"|"none"} are keyed by series index',
+    'chartPath: a chart id from sheet read (features.charts, visual-1) or its part (xl/charts/chart1.xml); seriesData [{index, name?, valuesRange?, categoriesRange?, sheet?, remove?}] renames or repoints series index, remove: true drops it, an index past the last adds one (needs valuesRange), following the previous plot and axis in a bar and line combo; switchRowColumn: true swaps series and categories (1–24) in a separate edit using current values without range links; valueAxis {min?, max?, majorUnit?} sets the value axis, null resets one to automatic; seriesAxis {"1": "secondary"|"primary"} and trendlines {"0": "linear"|"none"} are keyed by series index',
   addImage: 'path is a local file (absolute or relative) or an https URL',
   addShape: 'shapeType "textbox" for a text box',
   editShape:
@@ -233,7 +233,7 @@ const FOOTER = [
   'styles or metadata alone keep them. sheet read computes them. Formulas a batch writes are checked by the engine:',
   'functions it lacks are named (warning formulas_not_cached), one it cannot parse apart (warning formula_error);',
   'a manually calculated workbook gets manual_calculation (README, Formula engine limits). A formula over a whole',
-  'range (=B2:B5*2) shows one value in Excel (warning formula_fills_one_cell): write one formula per cell.',
+  'range such as =B2:B5*2 spills in Excel. Use =@B2:B5*2 for one value.',
   '',
   ...GLADSHEET_NOTE,
 ]

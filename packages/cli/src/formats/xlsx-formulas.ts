@@ -34,7 +34,7 @@ export const list = (cells: readonly string[]) =>
   cells.slice(0, 3).join(', ') + (cells.length > 3 ? ', …' : '')
 
 /** A cell keyed by the workbook's original sheet name, at its final position. */
-export interface SheetCell {
+interface SheetCell {
   sheetName: string
   row: number
   column: number
@@ -45,7 +45,7 @@ interface FormulaCell extends SheetCell {
   formula: string
 }
 
-export const cellKey = (c: SheetCell) => `${c.sheetName} ${c.row} ${c.column}`
+const cellKey = (c: SheetCell) => `${c.sheetName} ${c.row} ${c.column}`
 
 interface FormulaCellsResult {
   /** `arrayRef`: the cell holds an array formula (`<f t="array">`, a dynamic array included) */
@@ -54,8 +54,8 @@ interface FormulaCellsResult {
   truncated: boolean
 }
 
-const a1 = (sheet: string, cell: { row: number; column: number }) =>
-  `${sheet}!${columnLabel(cell.column)}${cell.row + 1}`
+export const a1 = ({ sheetName, row, column }: SheetCell) =>
+  `${sheetName}!${columnLabel(column)}${row + 1}`
 
 /** A sheet's formula cells from the engine's index, built in the background and whole once it completes. */
 async function sheetFormulaCells(
@@ -92,7 +92,7 @@ export async function arrayFormulaCells(
   const out: string[] = []
   for (const sheet of wb.sheets)
     for (const cell of await checkedFormulaCells(client, wb.sessionId, sheet, out))
-      if (cell.arrayRef) out.push(a1(sheet.name, cell))
+      if (cell.arrayRef) out.push(a1({ ...cell, sheetName: sheet.name }))
   return out
 }
 

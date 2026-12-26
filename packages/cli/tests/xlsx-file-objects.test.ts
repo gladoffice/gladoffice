@@ -4,7 +4,8 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import { describe, expect, it } from 'vitest'
+import { XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { run, tempDir } from './helpers'
 
 const DATA = [
@@ -156,6 +157,22 @@ describe('a file’s own tables, shapes and visuals', () => {
     expect(cell(sheet, 'B4')).toContain('200')
     expect(part(out, '[Content_Types].xml')).not.toContain('table1.xml')
     expect((await features(out)).tables).toEqual([])
+  })
+
+  it('sheet read lists the shapes in a group without its frame', async () => {
+    const out = await book()
+    await apply(out, [{ op: 'addShape', shapeType: 'rect', anchorCell: 'A8', text: 'Draft' }])
+    const open = XlsxEngine.prototype.open
+    const engine = vi.spyOn(XlsxEngine.prototype, 'open').mockImplementationOnce(function (
+      this: XlsxEngine,
+      ...args
+    ) {
+      const wb = open.call(this, ...args)
+      wb.visuals.push({ ...wb.visuals[0], id: 'group', kind: 'group' })
+      return wb
+    })
+    onTestFinished(() => engine.mockRestore())
+    expect((await features(out)).visuals).toMatchObject([{ kind: 'shape', text: 'Draft' }])
   })
 
   it("sheet apply edits and deletes a file's own shape and visuals", async () => {

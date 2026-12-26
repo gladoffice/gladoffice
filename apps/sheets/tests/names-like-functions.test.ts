@@ -2,14 +2,67 @@
 // @vitest-environment jsdom
 // A name may be spelled like a function or a sheet, as in Excel
 // (docs/spec/editors/spreadsheet.md, Names spelled like a function).
-import { strFromU8, unzipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, expect, it } from 'vitest'
+import { calculateNow } from '../src/renderer/calc-options'
 import { namesProtection } from '../src/renderer/app/names-protection'
 import { trickyBook } from './helpers/formula-book'
 import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
 import { perform } from './helpers/perform-edit'
 
 afterEach(closeWorkbooks)
+
+function ledgerNames(bytes: Uint8Array, names: Record<string, string>) {
+  const parts = unzipSync(bytes)
+  const path = 'xl/workbook.xml'
+  const local = Object.entries(names).map(
+    ([name, text]) => `<definedName name="${name}" localSheetId="0">${text}</definedName>`,
+  )
+  parts[path] = strToU8(
+    strFromU8(parts[path]!).replace('</definedNames>', local.join('') + '</definedNames>'),
+  )
+  return zipSync(parts)
+}
+
+it('nested and relative local names keep the file results', async () => {
+  const file = trickyBook(
+    { P1: { f: 'Fee', v: 20 }, P2: { f: 'AmountX', v: 100 } },
+    { RateX: '3', Fee: '2', AmountX: '5' },
+  )
+  const b = await liveWorkbook(
+    ledgerNames(file, { RateX: '10', Fee: 'RateX*2', AmountX: 'Ledger!$B2' }),
+  )
+  expect(b.sheet('Ledger').getRange('P1:P2').getValues()).toEqual([[20], [100]])
+})
+
+it('deleting a sheet does not substitute a workbook name for its local name', async () => {
+  const file = trickyBook({}, { Factor: '3' }, { P1: { f: 'Ledger!Factor', v: 10 } })
+  const b = await liveWorkbook(ledgerNames(file, { Factor: '10' }))
+  await b.run('sheet.command.remove-sheet', b.at('Ledger'))
+  expect(b.sheet('Ledger')).toBeFalsy()
+  calculateNow(b.runtime)
+  await b.settle()
+  expect(b.sheet('Stock').getRange('P1').getValue()).toBe(10)
+  const again = await liveWorkbook(await b.save(), 'again.xlsx')
+  expect(again.sheet('Stock').getRange('P1').getValue()).toBe(10)
+})
+
+it('a formula cut to another sheet keeps its local name', async () => {
+  const file = trickyBook({
+    P1: { f: 'Year+YEAR(1)+TaxRate', v: 1902.25 },
+    P2: { f: 'Costs', v: 4 },
+  })
+  const b = await liveWorkbook(ledgerNames(file, { Year: '2', Costs: '4' }))
+  await perform(b, { kind: 'rename', sheet: 'Ledger', to: 'Last Year' })
+  const box = { r0: 0, c0: 15, r1: 1, c1: 15 }
+  await perform(b, { kind: 'move', sheet: 'Last Year', box, toSheet: 'Stock', row: 0, column: 15 })
+  await b.settle()
+  const formula = "'Last Year'!Year+YEAR(1)+TaxRate"
+  expect(b.cell('Stock', 'P1')).toBe(`=${formula} → 1902.25`)
+  const saved = strFromU8(unzipSync(await b.save())['xl/worksheets/sheet3.xml']!)
+  expect(saved).toContain(`<f>${formula}</f>`)
+  expect(saved).toContain("<f>'Last Year'!Costs</f>")
+})
 
 it('Name Manager takes a name spelled like a function or a sheet, and formulas tell the two apart', async () => {
   const b = await liveWorkbook(trickyBook())
@@ -41,3 +94,17 @@ it('Name Manager takes a name spelled like a function or a sheet, and formulas t
   expect(shown(again)).toEqual(right)
   expect(again.cell('Ledger', 'P1')).toBe('=Rate*4 → 1')
 }, 90_000)
+
+it('a formula taken to another sheet keeps its original local names', async () => {
+  const file = trickyBook({ I1: { f: 'Year+YEAR(1)+TaxRate' } })
+  const b = await liveWorkbook(ledgerNames(file, { Year: 'Ledger!$B$2' }))
+  await perform(b, { kind: 'type', sheet: 'Ledger', row: 1, column: 8, text: '=year+1' })
+  const box = { r0: 0, c0: 8, r1: 1, c1: 8 }
+  expect(
+    await perform(b, { kind: 'move', sheet: 'Ledger', box, toSheet: 'Rates', row: 1, column: 1 }),
+  ).toBe(true)
+  const formulas = (live: typeof b) => live.sheet('Rates').getRange('B2:B3').getFormulas()
+  const wanted = [['=Ledger!Year+YEAR(1)+TaxRate'], ['=Ledger!year+1']]
+  expect(formulas(b)).toEqual(wanted)
+  expect(formulas(await liveWorkbook(await b.save(), 'again.xlsx'))).toEqual(wanted)
+}, 60_000)

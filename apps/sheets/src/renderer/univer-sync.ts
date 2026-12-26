@@ -75,6 +75,7 @@ export {
   restoreVisualJournal,
   readChartGridValues,
   readChartGrid,
+  shownRangeValues,
   CHART_GRID_CELLS,
   readChartRangeVector,
   disposeVisuals,

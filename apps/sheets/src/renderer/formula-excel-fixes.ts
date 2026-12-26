@@ -18,6 +18,7 @@
  * - HYPERLINK keeps a number or logical friendly name as that value; MIRR at a rate of -100 % is
  *   #DIV/0!, not NaN. */
 import {
+  ALL_IMPLEMENTED_FUNCTIONS,
   BaseFunction,
   BaseReferenceObject,
   ErrorType,
@@ -35,7 +36,7 @@ import {
 } from '@univerjs/engine-formula'
 
 import { betaPrecisionExecutors } from './formula-beta-precision'
-import { builtin, elementwise, firstValue, type Builtin } from './formula-functions'
+import { builtin, elementwise, firstValue, isSingleCell } from './formula-functions'
 import { INDEX_AS_RANGE_END } from './formula-parser'
 import type { UniverRuntime } from './univer-state'
 
@@ -139,6 +140,14 @@ const digitRounding = (name: string, rounding: DigitRounding): BaseFunction =>
       })
     }
   })(name)
+
+// Univer wraps B2>5 in an array, so aggregates skip it like a logical cell.
+class Compare extends builtin(ALL_IMPLEMENTED_FUNCTIONS, 'COMPARE') {
+  override calculate(left: BaseValueObject, right: BaseValueObject) {
+    const result = super.calculate(left, right) as BaseValueObject
+    return result.isArray() && isSingleCell(result) ? firstValue(result) : result
+  }
+}
 
 const BuiltinAggregate = builtin(functionMath, 'AGGREGATE')
 
@@ -299,7 +308,16 @@ export function installFormulaExcelFixes(
   keptFormulaText: KeptFormulaText = () => undefined,
 ): { dispose(): void } {
   const service = runtime.univer.__getInjector().get(IFunctionService)
+  const choose = new (builtin(functionLookup, 'CHOOSE'))('CHOOSE')
+  const select = choose.calculate
+  // Univer takes only the first cell of the chosen range when the index is a reference.
+  choose.calculate = function (index, ...choices) {
+    if (index.isReferenceObject() && isSingleCell(index)) index = firstValue(index)
+    return select.call(this, index, ...choices)
+  }
   const executors: BaseFunction[] = [
+    choose,
+    new Compare('COMPARE'),
     new RoundToMultiple('CEILING.MATH', 'ceiling', true),
     new RoundToMultiple('FLOOR.MATH', 'floor', true),
     new RoundToMultiple('CEILING.PRECISE', 'ceiling', false),
@@ -320,16 +338,9 @@ export function installFormulaExcelFixes(
     new SortOfCopy('SORT'),
     new IndexAsRangeEnd(INDEX_AS_RANGE_END),
   ]
-  const lists = [
-    ...(functionFinancial as [Builtin, string][]),
-    ...(functionMath as [Builtin, string][]),
-    ...(functionLookup as [Builtin, string][]),
-    ...(functionStatistical as [Builtin, string][]),
-    ...(functionCompatibility as [Builtin, string][]),
-  ]
   const originals = executors.flatMap((executor) => {
-    const Original = lists.find(([, name]) => name === executor.name)?.[0]
-    return Original ? [new Original(String(executor.name))] : []
+    const Original = ALL_IMPLEMENTED_FUNCTIONS.find(([, name]) => name === executor.name)?.[0]
+    return Original ? [new Original(executor.name)] : []
   })
   service.registerExecutors(...executors)
   // the builtins land on the engine plugin's ready, which may come later

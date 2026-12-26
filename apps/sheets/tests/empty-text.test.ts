@@ -3,8 +3,11 @@
 // The result "" of a formula is a text, and only a cell without a content equals 0 as well as ""
 // (docs/spec/editors/spreadsheet.md, Empty texts). The answers are Excel's, by its rules: a text
 // is more than any number, and arithmetic with "" is #VALUE!.
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, expect, it } from 'vitest'
 import { calculateNow } from '../src/renderer/calc-options'
+import { enterCell, text } from './helpers/enter-cell'
+import { buildEditFixture } from './fixture-builder'
 import { trickyBook } from './helpers/formula-book'
 import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
 import { perform } from './helpers/perform-edit'
@@ -91,7 +94,7 @@ it('the result "" of a formula is a text, and an empty cell equals 0 and ""', as
   sheet.getRange('B2').setValue(5)
   await b.settle()
   expect(now()).toEqual(right)
-  // a cell that was emptied is an empty one: by Delete, and in the editor, which leaves ""
+  // a cell that was emptied is an empty one: by Delete, and by writing ""
   for (const empty of [() => sheet.getRange('N3').clearContent(), () => typeIn('')]) {
     await typeIn('3')
     expect(sheet.getRange('Q11').getValue()).toBe('no')
@@ -116,3 +119,22 @@ it('a held formula with the value "" is a text for the others', async () => {
   await b.settle()
   expect(now()).toEqual(['no', 'yes'])
 }, 60_000)
+
+it('a shared empty string counts until the cell is emptied', async () => {
+  const parts = unzipSync(await buildEditFixture())
+  const strings = 'xl/sharedStrings.xml'
+  parts[strings] = strToU8(strFromU8(parts[strings]!).replace('Hello', ''))
+  const b = await liveWorkbook(zipSync(parts))
+  const sheet = b.sheet('Data')
+  sheet.getRange('D1').setFormula('=COUNTA(A1)')
+  sheet.getRange('D2').setFormula('=IF(A1=0,"yes","no")')
+  await b.settle()
+  const results = sheet.getRange('D1:D2')
+  expect(results.getValues()).toEqual([[1], ['no']])
+  await enterCell({ runtime: b.runtime, sheet }, { type: text('written') })
+  await enterCell({ runtime: b.runtime, sheet }, { type: text('') })
+  await b.settle()
+  expect(results.getValues()).toEqual([[0], ['yes']])
+  const again = await liveWorkbook(await b.save(), 'again.xlsx')
+  expect(again.sheet('Data').getRange('D1:D2').getValues()).toEqual([[0], ['yes']])
+})

@@ -498,6 +498,8 @@ export const ko = {
     '중복된 항목 제거에는 전체 로드 모드가 필요합니다. 이 통합 문서는 너무 커서 스트리밍 방식으로만 로드되었습니다.',
   appCellPicturesNoMove:
     '이 작업은 값만 이동하므로 셀에 배치한 이미지가 사라집니다. 이미지가 없는 범위를 선택하십시오.',
+  appCellPicturesNoCopy:
+    '셀에 있는 이미지는 복사되지 않습니다. 이미지를 옮기려면 잘라내기와 붙여넣기를 사용하십시오.',
   appDedupeSelectRows: '먼저 중복을 확인할 행을 선택하십시오.',
   appNoDuplicates: '선택 영역에 중복 행이 없습니다.',
   appDuplicatesRemoved: '중복 행 {count}개를 제거했습니다.',

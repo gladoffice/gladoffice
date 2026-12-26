@@ -34,6 +34,17 @@ it('Fill Down keeps the whole row when a shifted formula exceeds 8,192 character
   expect(await b.save()).toEqual(bytes)
 })
 
+it('a plain number pasted into a decimal cell reopens as a number', async () => {
+  const b = await liveWorkbook(trickyBook())
+  installRegionPaste(b.runtime, () => false)
+  b.sheet('Ledger').getRange('L1').setNumberFormat('0.00')
+  select(b, 'Ledger', 'L1')
+  await b.clipboard.legacyPaste!('', '12')
+  const again = await liveWorkbook(await b.save(), 'again.xlsx')
+  expect(again.sheet('Ledger').getRange('L1').getRawValue()).toBe(12)
+  expect(again.sheet('Ledger').getRange('L1').getDisplayValue()).toBe('12.00')
+})
+
 it('a costly formula pasted into a Text cell stays literal', async () => {
   const b = await liveWorkbook(trickyBook())
   installRegionPaste(b.runtime, () => false)

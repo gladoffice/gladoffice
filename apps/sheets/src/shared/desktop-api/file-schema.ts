@@ -540,11 +540,12 @@ export const visualObjectSchema = z
     /// cached preview picture (mediaPath) or as an icon+caption placeholder.
     /// `slicer`: a slicer/timeline graphicFrame, read-only — drawn as a
     /// bordered frame with the caption (`text`) in place of the real control.
-    kind: z.enum(['chart', 'image', 'shape', 'ole', 'slicer']),
+    kind: z.enum(['chart', 'image', 'shape', 'ole', 'slicer', 'group']),
     anchor: drawingAnchorSchema,
     chart: z
       .object({
         chartTypes: z.array(z.string()),
+        seriesFixed: z.boolean().optional(),
         barDirection: z.string().optional(),
         title: z.string(),
         series: z.array(
@@ -601,6 +602,7 @@ export const visualObjectSchema = z
               marker: z.string().optional(),
               /// Parent plot group (barChart, lineChart, ...) of the series.
               plot: z.string().optional(),
+              secondaryAxis: z.boolean().optional(),
               /// Label mode the series resolves to: its own `c:dLbls`, else
               /// the plot element's.
               dataLabels: z

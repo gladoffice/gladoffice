@@ -197,8 +197,12 @@ describe('the save request and its status', () => {
     const save = () => handleSave({ ...ctx, univerRef: { current: runtime as never } }, true)
     split(journal)
     journal.sheets.added.set('sheet-1', { name: 'New' })
-    expect(await save()).toBe('failed')
-    expect(saveWorkbookEdits).not.toHaveBeenCalled()
+    saveWorkbookEdits.mockResolvedValueOnce({
+      file: { sessionId: SNAPSHOT_SESSION, sheets: [{ id: 'sheet-2' }] },
+    })
+    expect(await save()).toBe('saved')
+    expect(saveWorkbookEdits.mock.calls[1]![0].tableAdditions[0].sheetId).toBe('sheet-2')
+    saveWorkbookEdits.mockClear()
     journal.structuralOps.set('sheet-1', [{ kind: 'set-col-size', start: 0, end: 0, size: 12 }])
     expect(await save()).toBe('saved')
     expect(saveWorkbookEdits).toHaveBeenCalledTimes(1)

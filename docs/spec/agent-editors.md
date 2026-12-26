@@ -147,9 +147,9 @@ budget, MCP coverage below).
   Code syntax menu, Save with note, the history folder, rename), low value or composable
   from existing ops (Docs shapes and WordArt, Distribute Rows, Sheets Consolidate, the hex
   dump on the command line), and the switched-off 3D and Living Photo commands. Since the
-  owner decision of 2026-12-09 it also holds the parity recount's 14 UI-only commands (picture
-  editing in Docs and Sheets, Sheets chart Switch Row/Column, slicers, timelines, icons and
-  equations, the video poster frame, Image Reselect, Magnetic lasso, Liquify and Mesh warp,
+  owner decision of 2026-12-09 it also holds the remaining UI-only commands (picture
+  editing in Docs and Sheets, slicers, timelines, icons and equations, the video poster
+  frame, Image Reselect, Magnetic lasso, Liquify and Mesh warp,
   Music's reference mix, Code's encoding and line endings, the video viewer's Save frame and
   marks, Batch convert and hidden data in the in-app agent). Every key must name a command of
   its coverage map. The list only grows by an owner decision (Only shrinks, below).

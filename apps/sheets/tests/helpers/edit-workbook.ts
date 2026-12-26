@@ -23,11 +23,8 @@ import { applyDefinedNames, applyWorkbookNotes } from '../../src/renderer/univer
 import { installDecorations } from '../../src/renderer/univer-sync/decorations'
 import { applyRowProperties } from '../../src/renderer/univer-sync/row-properties'
 import { journalSuppression } from '../../src/renderer/univer-state'
-import {
-  workbookSaveRequestSchema,
-  type WorkbookFile,
-  type WorkbookRangeResult,
-} from '../../src/shared/desktop-api'
+import { workbookSaveRequestSchema } from '../../src/shared/desktop-api/save-schema'
+import type { WorkbookFile, WorkbookRangeResult } from '../../src/shared/desktop-api'
 import { ribbonOpsFixture, settle } from '../ribbon-ops-harness'
 import { loadXlsxEngine } from '../xlsx-wasm-engine'
 import { parts, save } from './browser-save'
@@ -130,9 +127,11 @@ export async function editWorkbook(
   })
   Object.assign(state.file.sheets[0]!, sheet, { id: 'data' })
   // the names of the file read its other sheets: the grid's second one stands for the next
-  const next = meta.sheets.find((one) => one !== sheet)
+  const [next, ...rest] = meta.sheets.filter((one) => one !== sheet)
   ;(state.file.sheets as unknown[]).splice(1, 1)
   if (next) Object.assign(f.sheet('total').getSheet().getConfig(), { name: next.name })
+  for (const [i, { id, name }] of rest.entries())
+    f.workbook.getWorkbook().addWorksheet(id, i + 2, { id, name })
   const worksheet = f.sheet()
   Object.assign(worksheet.getSheet().getConfig(), {
     name: sheet.name,
@@ -183,10 +182,12 @@ export async function editWorkbook(
   const saved = async () => {
     let current = bytes
     let why = ''
-    const names = {
+    let names = {
+      sessionId: '22222222-2222-4222-8222-222222222222',
       sheets: [
         { id: 'data', name: sheet.name },
         ...(next ? [{ id: 'total', name: next.name }] : []),
+        ...rest,
       ],
     } as WorkbookFile
     vi.stubGlobal('window', {
@@ -194,9 +195,10 @@ export async function editWorkbook(
         saveWorkbookEdits: async (raw: unknown) => {
           const request = workbookSaveRequestSchema.parse(raw)
           current = (await save(client, current, names, request)).saved
-          return request.reopen
-            ? { file: { sessionId: '22222222-2222-4222-8222-222222222222' } }
-            : {}
+          if (!request.reopen) return {}
+          if (request.sheetOrder.length)
+            names = engine.open(current, 'saved.xlsx', 'en', undefined) as WorkbookFile
+          return { file: names }
         },
       },
     })

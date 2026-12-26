@@ -8,11 +8,7 @@ import '@univerjs/sheets-table/facade'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type { WorkbookPivotDefinition } from '../src/shared/desktop-api'
 import { applyChangePlan, planFromOps } from '../src/renderer/op-executor'
-import {
-  applyShapeEdit,
-  visualPresent,
-  type VisualSyncContext,
-} from '../src/renderer/visual-edit-sync'
+import { visualPresent } from '../src/renderer/visual-edit-sync'
 import {
   toSaveTableAdds,
   toSaveVisualAdds,
@@ -34,21 +30,8 @@ function fixture() {
   return f
 }
 async function apply(f: Fixture, ...ops: WorkbookOperation[]) {
-  const ctx = f.executorContext()
-  // The App wires these handlers; the shared headless fixture leaves them empty.
-  const visualContext: VisualSyncContext = {
-    ...f.refs,
-    chartSyncRef: { current: { timer: null, dirty: new Map() } },
-    setMessage: (message) => f.messages.push(message),
-    setPendingEdits() {},
-    refreshLazyVisuals() {},
-    refreshDemoVisuals() {},
-  }
-  ctx.shapeEditRef = {
-    current: (id, changes) => {
-      applyShapeEdit(visualContext, id, changes)
-    },
-  }
+  const ctx = f.appContext()
+  // The shared fixture wires charts and shapes but leaves pivots to the caller.
   ctx.pivotContext = () => ({
     ...f.refs,
     pivotEditContextRef: { current: null },
@@ -367,6 +350,33 @@ it('add_chart reads live source values into series references and the chart save
   await undo(f)
   expect(visualPresent(f.state, visual.id)).toBe(false)
   expect(toSaveVisualAdds(f.state.editJournal)).toEqual([])
+})
+
+it('the assistant switches an added combo with undo and redo', async () => {
+  const f = fixture()
+  f.sheet()
+    .getRange('A1:C4')
+    .setValues([
+      ['Region', 'Units', 'Cost'],
+      ['West', 10, 7],
+      ['East', 20, 8],
+      ['South', 30, 9],
+    ])
+  await apply(f, { op: 'add_chart', sheetId: 'data', chartType: 'combo', dataRange: 'A1:C4' })
+  const chartPath = f.state.editJournal.visualAdds[0]!.id
+  const saved = () => toSaveVisualAdds(f.state.editJournal)[0]!.chart!.series
+  const before = saved()
+  await apply(f, { op: 'edit_chart', chartPath, switchRowColumn: true })
+  const after = saved()
+  expect(after).toMatchObject([
+    { name: 'West', values: [10, 7], plot: 'barChart', secondaryAxis: false },
+    { name: 'East', values: [20, 8], plot: 'lineChart', secondaryAxis: true },
+    { name: 'South', values: [30, 9], plot: 'lineChart', secondaryAxis: true },
+  ])
+  await undo(f)
+  expect(saved()).toEqual(before)
+  await f.runtime.univerAPI.redo()
+  expect(saved()).toEqual(after)
 })
 
 it('edit_shape updates text fill and anchor while preserving size in the live model and save', async () => {

@@ -14,6 +14,7 @@ export { allocateSheets } from './added-sheets'
 export { readWorkbook } from './basic-workbook'
 export {
   clearRewrittenArrayRanges,
+  newSpill,
   patchCellKeepingStyle,
   patchFormulaCachedValue,
 } from './formula-cells'

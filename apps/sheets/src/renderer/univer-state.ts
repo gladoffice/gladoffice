@@ -131,7 +131,7 @@ export interface LazyWorkbookState {
   /// readWorkbookFormulas, so the formula bar can show formulas even when the
   /// closure gave up and the engine never sees them. Display-only.
   readonly formulaText: Map<string, Map<string, string>>
-  /** those of them the file has as arrays */
+  /** the ranges of those the file has as arrays, by the cell of the formula */
   readonly arrayFormulas: Map<string, Map<string, string>>
   /// File-cached formula results per sheet ('row:col', screen coordinates),
   /// shown in place of the engine's result when its recalculation errors

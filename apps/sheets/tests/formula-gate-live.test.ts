@@ -115,6 +115,8 @@ it('a formula over whole columns of a sheet is right after the sheet is renamed'
   await put(b, 'Inventory', 'B2', 50)
   expect(b.sheet('Ledger').getRange('P1').getFormula()).toContain('Inventory!A:A')
   expect(values(b, 'P1')).toEqual([60])
+  await put(b, 'Ledger', 'P2', '=SUMPRODUCT(SUMIF(Inventory!A:A,L1:L9,Inventory!B:B))')
+  expect(values(b, 'P2')).toEqual([60])
   expect(cellXml(await b.save(), 'P1')).toContain('Inventory!A:A')
 }, 60_000)
 
@@ -173,6 +175,8 @@ it('a sum over sheets keeps its value, whatever sheet comes between', async () =
   const { unitId } = b.at('Ledger')
   await b.run('sheet.command.insert-sheet', { unitId, index: 2, sheet: { id: 'n', name: 'New' } })
   await put(b, 'New', 'B2', 3)
+  await put(b, 'Ledger', 'P3', '=SUMPRODUCT(COUNTIF(New!B:B,New!B1:B9))')
+  expect(values(b, 'P3')).toEqual([1])
   expect(values(b, 'E7 P1 P2')).toEqual([5, 10, 11])
   expect(b.messages.join()).toContain('last calculation in Excel')
   expect(cellXml(await b.save(), 'P1')).toBe(`<c r="P1"><f>${f}</f><v>10</v></c>`)
@@ -192,6 +196,8 @@ it('a formula of a copied sheet that names a table keeps its value, and says so'
   const sheets = b.runtime.univerAPI.getActiveWorkbook()!.getSheets()
   const copy = sheets.map((sheet) => sheet.getSheetName()).find((name) => /Copy/.test(name))!
   await put(b, copy, 'B3', 500)
+  await put(b, 'Ledger', 'P3', `=SUMPRODUCT(COUNTIF('${copy}'!B:B,'${copy}'!B2:B10))`)
+  expect(values(b, 'P3')).toEqual([5])
   await put(b, 'Stock', 'B2', 50)
   expect(values(b, 'F2 F3 F4', copy)).toEqual([15, 8, 512])
   expect(values(b, 'F2 F3 F4', 'Stock')).toEqual([60, 8, 60])
@@ -199,6 +205,38 @@ it('a formula of a copied sheet that names a table keeps its value, and says so'
   const saved = cellXml(await b.save(), 'F2', 4)
   expect(saved).toMatch(/<f>SUM\((?!Items\[)[^[]+\[Cost\]\)<\/f><v>15<\/v>/)
 }, 60_000)
+
+it('a one-cell array counts blanks below the grid', async () => {
+  const file = trickyBook({
+    I1: { f: 'SUM(--ISBLANK(A:A))', ref: 'I1', v: 1048571 },
+    I2: { f: 'I1+1', v: 1048572 },
+  })
+  expect(values(await liveWorkbook(file), 'I1 I2')).toEqual([1048571, 1048572])
+})
+
+it('a one-cell array sums the products again when an operand changes', async () => {
+  const f = 'SUM(B2:B4*C2:C4)'
+  const file = trickyBook({
+    D1: 'Total',
+    I1: { f, ref: 'I1', v: 65000 },
+    I2: { f, v: 40000 },
+    I3: { f: 'I1+1', v: 65001 },
+  })
+  const b = await liveWorkbook(file)
+  expect(await b.save()).toEqual(file)
+  await put(b, 'Ledger', 'B2', 500)
+  expect(values(b, 'I1 I2 I3')).toEqual([87500, 40000, 87501])
+  expect(cellXml(await b.save(), 'I1')).toBe(cellXml(file, 'I1'))
+})
+
+it('editing an array preserves its fixed range or dynamic marker', async () => {
+  const b = await liveWorkbook(trickyBook())
+  await put(b, 'Ledger', 'F1', '=B2:B4*3')
+  await put(b, 'Ledger', 'G1', '=B2:B4*3')
+  const saved = await b.save()
+  expect(cellXml(saved, 'F1')).toBe('<c r="F1"><f t="array" ref="F1:F3">B2:B4*3</f></c>')
+  expect(cellXml(saved, 'G1')).toBe('<c r="G1" cm="1"><f t="array" ref="G1">B2:B4*3</f></c>')
+})
 
 describe('a formula typed here', () => {
   it('that fills more cells than its own does so in the file', async () => {

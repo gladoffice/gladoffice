@@ -110,11 +110,12 @@ vi.mock('../src/web/formula-results', () => ({
 vi.mock('../src/web/print-pages', () => ({ removePrintFrame: vi.fn() }))
 vi.mock('../src/web/screen-capture', () => ({ captureDisplayFrame: vi.fn() }))
 vi.mock('../src/web/lazy-fonts', () => ({ loadValueFonts: vi.fn() }))
-vi.mock('../src/shared/desktop-api', () => {
-  const parse = (value: unknown) => value
-  const identity = { parse, safeParse: (data: unknown) => ({ success: true, data }) }
-  return { workbookFileSchema: identity, workbookSaveRequestSchema: identity }
-})
+vi.mock('../src/shared/desktop-api', () => ({
+  workbookFileSchema: { parse: (value: unknown) => value },
+}))
+vi.mock('../src/shared/desktop-api/save-schema', () => ({
+  workbookSaveRequestSchema: { safeParse: (data: unknown) => ({ success: true, data }) },
+}))
 
 /** A .gladsheet holding `xlsx`, with row ids `ids` and the check's `issues`. */
 function gladsheet(

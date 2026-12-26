@@ -2,13 +2,16 @@
 // @vitest-environment jsdom
 // docs/spec/editors/spreadsheet.md, Region formats, Typed values and CSV files: Univer's own
 // clipboard service and paste hooks over a live grid.
+import { Blob } from 'node:buffer'
 import { CellValueType } from '@univerjs/core'
 import { SheetsNumfmtCellContentController } from '@univerjs/sheets-numfmt'
 import { ISheetClipboardService, PREDEFINED_HOOK_NAME_PASTE } from '@univerjs/sheets-ui'
 import { afterEach, expect, it } from 'vitest'
 import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { provideRegionPaste } from '../src/renderer/region-paste-loader'
+import { trickyBook } from './helpers/formula-book'
 import { disposeGrids, openedCsv } from './helpers/live-grid'
+import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
 import { sheetClipboard } from './helpers/sheet-clipboard'
 
 afterEach(() => {
@@ -66,6 +69,35 @@ async function grid(region: string | undefined, date1904 = false) {
 }
 
 const COLUMN = ['1.234', '1,5', '1.234,56', '1.5.2024', '5,50 €', '007', 'Preis 1.5']
+
+it('plain text reopens with the values used by SUM', async ({ onTestFinished }) => {
+  onTestFinished(closeWorkbooks)
+  const b = await liveWorkbook(trickyBook({ L2: 549, L3: { f: 'SUM(L1:L2)' }, N2: { f: '1+1' } }))
+  provideRegionPaste(b.runtime, () => false, expect.fail)
+  const sheet = b.sheet('Ledger')
+  sheet.getRange('L1').activate()
+  await b.clipboard.legacyPaste!('', '10')
+  sheet.getRange('O2').setNumberFormat('@')
+  sheet.getRange('M1').activate()
+  await b.clipboard.legacyPaste!('', '1,234.50\t12%\t3/4/2024\n007\t10\t007')
+  sheet.getRange('M3').activate()
+  await b.clipboard.legacyPaste!('', '007')
+  useRegionFormats('DE')
+  sheet.getRange('N3').activate()
+  await b.clipboard.paste!({
+    types: ['text/plain'],
+    getType: async () => new Blob(['1.234,50\t12%\t<item>']),
+  })
+  await b.settle()
+  const values = sheet.getRange('L1:P3').getRawValues()
+  const again = await liveWorkbook(await b.save(), 'again.xlsx')
+  expect(values).toEqual([
+    [10, 1234.5, 0.12, 45355, null],
+    [549, 7, 10, '007', null],
+    [559, 7, 1234.5, 0.12, '<item>'],
+  ])
+  expect(again.sheet('Ledger').getRange('L1:P3').getRawValues()).toEqual(values)
+})
 
 it('a column pasted in Germany is read as Germany writes it', async () => {
   const g = await grid('DE')
@@ -131,15 +163,16 @@ it('Paste Values keeps the format of the cell, and a Text cell keeps the text', 
 
 it("Excel's number formats stay where their text has no mark another region reads", async () => {
   const g = await grid('DE')
+  g.sheet.getRange('B2').setNumberFormat('0.00')
   await g.paste(
     'B2',
     '',
     '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><style>.a{mso-number-format:"00000"}' +
       '.b{mso-number-format:"0 \\0022kg\\0022"}.c{mso-number-format:"\\#\\,\\#\\#0"}</style>' +
-      '<table><tr><td class="a">02134</td><td class="b">5 kg</td><td class="c">1.234</td></tr></table></html>',
+      '<table><tr><td class="a">00123</td><td class="b">5 kg</td><td class="c">1.234</td></tr></table></html>',
   )
-  expect(['B2', 'C2', 'D2'].map((address) => g.raw(address)?.v)).toEqual([2134, 5, 1234])
-  expect(['B2', 'C2', 'D2'].map(g.shown)).toEqual(['02134', '5 kg', '1.234'])
+  expect(['B2', 'C2', 'D2'].map((address) => g.raw(address)?.v)).toEqual([123, 5, 1234])
+  expect(['B2', 'C2', 'D2'].map(g.shown)).toEqual(['00123', '5 kg', '1.234'])
 })
 
 /** One row as Excel's HTML writes it: each cell's text and its number format in CSS. */

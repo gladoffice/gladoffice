@@ -55,6 +55,7 @@
     "./modal": "./src/modal.ts",
     "./optional-load": "./src/optional-load.ts",
     "./pasted-html": "./src/pasted-html.ts",
+    "./pinch": "./src/pinch.ts",
     "./plain-click": "./src/plain-click.ts",
     "./region-keys": "./src/region-keys.ts",
     "./shortcut-table": "./src/shortcut-table.ts",

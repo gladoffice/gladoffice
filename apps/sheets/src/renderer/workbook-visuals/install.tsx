@@ -161,18 +161,41 @@ export function seriesColor(series: SeriesLike | undefined, index: number): stri
   return series?.color ?? chartColors[index % chartColors.length] ?? '#4472c4'
 }
 
+export function keepSizes(
+  worksheet: UniverWorksheet,
+  visuals: readonly WorkbookVisualObject[],
+  measurable: (visual: WorkbookVisualObject, from: number, to: number, column: number) => boolean,
+) {
+  const sizes = lineSizes(worksheet)
+  for (const visual of visuals) {
+    const { anchor } = visual
+    if (!anchor.editAs || keptSizes.has(anchor)) continue
+    const fixed = anchor.editAs === 'absolute'
+    if (!measurable(visual, fixed ? 0 : anchor.fromRow, anchor.toRow, anchor.fromColumn)) continue
+    const { columnWidth, rowHeight, ...at } = anchorMarkers(worksheet, anchor, sizes)
+    const width = markerSpan(at.fromX, at.toX, columnWidth)
+    const height = markerSpan(at.fromY, at.toY, rowHeight)
+    if (width <= 0 && !columnWidth(at.fromX.index)) continue
+    if (height <= 0 && !rowHeight(at.fromY.index)) continue
+    keptSizes.set(anchor, {
+      width,
+      height,
+      ...(fixed && {
+        left: markerSpan(CORNER, at.fromX, columnWidth),
+        top: markerSpan(CORNER, at.fromY, rowHeight),
+      }),
+    })
+  }
+  return sizes
+}
+
 export function installWorkbookVisuals(
   runtime: UniverRuntime,
   file: VisualHost,
   sheetId: string,
   chartEditing?: ChartEditing,
   shapeEditing?: ShapeEditing,
-  measurable: (
-    visual: WorkbookVisualObject,
-    from: number,
-    to: number,
-    column: number,
-  ) => boolean = () => true,
+  measurable: Parameters<typeof keepSizes>[2] = () => true,
   before: InstalledVisual[] = [],
 ): InstalledVisual[] {
   const takeOut = () => before.splice(0).forEach((installed) => installed.dispose())
@@ -184,8 +207,10 @@ export function installWorkbookVisuals(
     takeOut()
     return []
   }
-  const sizes = lineSizes(worksheet)
-  for (const visual of file.visuals.filter((candidate) => candidate.sheetId === sheetId)) {
+  const visuals = file.visuals.filter((candidate) => candidate.sheetId === sheetId)
+  const sizes = keepSizes(worksheet, visuals, measurable)
+  for (const visual of visuals) {
+    if (visual.kind === 'group') continue
     const componentKey = `xlsx-${file.sessionId}-${visual.id}`
     const editable =
       isEditableShape(visual) ||
@@ -222,16 +247,7 @@ export function installWorkbookVisuals(
     if (height <= 0 && rowHeight(fromRow) === 0) continue
     const { editAs } = visual.anchor
     if (editAs) {
-      const fixed = editAs === 'absolute'
-      if (
-        !keptSizes.has(visual.anchor) &&
-        measurable(visual, fixed ? 0 : fromRow, toRow, fromColumn)
-      ) {
-        const left = markerSpan(CORNER, at.fromX, columnWidth)
-        const top = markerSpan(CORNER, at.fromY, rowHeight)
-        keptSizes.set(visual.anchor, { width, height, ...(fixed && { left, top }) })
-      }
-      if (fixed) {
+      if (editAs === 'absolute') {
         ;({ index: fromColumn, offset: marginX } = walkMarker(
           at.fromX,
           0,

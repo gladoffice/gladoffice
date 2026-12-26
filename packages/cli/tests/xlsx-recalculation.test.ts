@@ -27,6 +27,29 @@ const FULL_CALC = /<calcPr\b[^>]*\bfullCalcOnLoad="1"/
 const formulaCellsOf = (xml: string) =>
   (xml.match(/<c\b[^>]*?(?:\/>|>[\s\S]*?<\/c>)/g) ?? []).filter((c) => /<f[\s/>]/.test(c))
 
+it('aggregates count comparisons and skip logical cells', async () => {
+  const file = await book(tempDir(), [
+    [
+      true,
+      '=SUM(B2>5,5,A1)',
+      '=AVERAGE(B2>5,5,A1)',
+      '=MAX(B2>5,0)',
+      '=MIN(B2>5,5,A2)',
+      '=COUNT(B2>5,A1)',
+      '=PRODUCT(B2<5,5,A1)',
+    ],
+    [false, 6],
+  ])
+  const read = await run(['sheet', 'read', file, '--range', 'B1:G1', '--json'])
+  expect(read.json().detail.rows).toEqual([[6, 3, 1, 1, 1, 0]])
+})
+
+it('sheet read sums a range that names the same sheet at both ends', async () => {
+  const file = await book(tempDir(), [[1, '=SUM(table!A1:table!A3)'], [2], [3]])
+  const read = await run(['sheet', 'read', file, '--range', 'B1:B1', '--json'])
+  expect(read.json().detail.rows).toEqual([[6]])
+})
+
 it('sheet read computes formulas without a styles part', async () => {
   const file = await book(tempDir(), [[4, '=A1*3']])
   const zip = await JSZip.loadAsync(readFileSync(file))
@@ -209,18 +232,24 @@ it('a style-only apply keeps every stored value', async () => {
   expect((await cells(file, name)).get('D1')).toEqual({ formula: 'A1+1', value: 99 })
 })
 
-it('a written formula that fills more cells is saved as it was and named, as Excel shows one value of it', async () => {
+const set = (address: string, value: string) => ({
+  op: 'setCell',
+  sheet: 'table',
+  address,
+  value,
+})
+
+it('a written formula that fills more cells is saved as a dynamic array', async () => {
   const file = await book(tempDir(), [[2], [3]])
-  const set = (address: string, value: string) => ({
-    op: 'setCell',
-    sheet: 'table',
-    address,
-    value,
-  })
-  const detail = await apply(file, [set('C1', '=A1:A2*2'), set('D1', '=SUM(A1:A2)*2')])
-  const said = messages(detail.warnings, 'formula_fills_one_cell')
-  expect(said).toContain('(table!C1)')
-  expect(await part(file, 'xl/worksheets/sheet1.xml')).toContain('<f>A1:A2*2</f>')
+  await apply(file, [
+    set('C1', '=A1:A2*2'),
+    set('D1', '=SUM(A1:A2)*2'),
+    set('E1', '=LAMBDA(a,SUM(a))(A1:A3)'),
+  ])
+  const xml = await part(file, 'xl/worksheets/sheet1.xml')
+  expect(xml).toContain('<c r="C1" cm="1"><f t="array" ref="C1">A1:A2*2</f>')
+  expect(xml).toContain('<f>SUM(A1:A2)*2</f>')
+  expect(xml).not.toContain('r="E1" cm=')
 })
 
 it('a manual-calculation workbook gets the manual_calculation note', async () => {

@@ -119,8 +119,8 @@ the cleared cells in its result, not in a toast`.
   case; a table and a defined name never share one, PivotTables have a list of their own. A name that
   is given and taken is refused at once, for a defined name too, also from Name Manager. Until
   2026-12-24 only the session's names counted, so a table made in a file with a Table1 left the
-  workbook unsaveable. A copied sheet's tables are named by the save (`Sales_2`), after the tables
-  made in the session. Acceptance (`apps/sheets/tests/workbook-names.test.ts`): `a table made in a
+  workbook unsaveable. A sheet copy names copies of session tables at once (`Sales_2`, `Sales_3`, …)
+  and the save names copies of file tables from the names still free. Acceptance (`apps/sheets/tests/workbook-names.test.ts`): `a table made in a
 file that has a Table1 gets the next free name, and the file saves`, the same for a PivotTable,
   `a name of the user that is taken is refused where it is given`; `sheet apply`
   (`packages/cli/tests/xlsx-gateway-ops.test.ts`): `a table gets a name that no table and no defined
@@ -212,7 +212,12 @@ are listed in `REFUSED_DSL_OPS` (or `refusedOpVariant` for a variant of a suppor
 answer "not available headless … use the GladOffice app".
 
 - `moveRange` moves a block, also to another sheet: the engine expands it to `copyRange` and
-  `clearRange`, so formulas elsewhere that read the block do not follow it.
+  `clearRange`, so formulas elsewhere that read the block do not follow it. Before expansion the
+  assistant and CLI/MCP refuse a cross-sheet move containing a whole table or touching its header
+  or totals, naming the table and suggesting `copyRange`. Body cells alone can move. This includes
+  tables added or shifted earlier in the batch (`A batch cannot move a table after inserting a row`,
+  `A batch cannot move the header of a table it just added`). A table deleted earlier in the
+  batch no longer counts (`A batch can move the cells of a table it deleted`).
 - **Paste Special** is `copyRange` with `paste` (`all` by default, `values`, `formulas`,
   `formats`) and `transpose`. Values paste computed results, formulas paste formulas and
   constants, both keep the target's formats; formats reset the target's formats and lay the
@@ -230,7 +235,8 @@ answer "not available headless … use the GladOffice app".
   never rolls back the agent's step.
   As with every style change, Univer re-reads a cached text result's type (`="00123"`
   shows 123 until recalculated). Transpose swaps the target's size and shifts each formula by
-  its own cell's move. A filtered copy cannot transpose or paste formats. Headless, `formats`
+  its own cell's move. If a shifted formula would freeze the grid, Sheets refuses the copy and
+  tells the assistant why. A filtered copy cannot transpose or paste formats. Headless, `formats`
   is refused and `values` over formula cells is rejected (the CLI holds no formula results).
 - **removeDuplicates** `{sheetId, range, hasHeader?, columns?}` runs the ribbon's Remove
   Duplicates core (`remove-duplicates.ts`): first occurrence kept, text compared
@@ -387,6 +393,9 @@ From the documents-and-sheets trial (2026-12-11). No feature switch: these fix e
 - **Lines beside a PivotTable.** The CLI and MCP insert and delete rows and columns above and beside
   a PivotTable, which goes along; one that would go into it or out of it is refused, as in Excel
   (`rows and columns go in and out beside a pivot on another sheet than its source, not inside`).
+  The CLI and gateway protect the report filters and the blank row above the body as part of the
+  same block (`Inserting above moves both filters and deleting the gap fails`,
+  `sheet apply protects a report filter after inserting rows`).
   The same check applies to rows inserted by a subtotal (`a subtotal cannot insert rows inside a PivotTable on another sheet`).
   The editor changes no lines on a sheet with a PivotTable.
 - A save checks room for a growing PivotTable and writes its new extent after moving rows
@@ -447,7 +456,9 @@ or range such as A1:E10 or Sheet!A1:E10`), never with the pattern the check uses
   when both are given. A chart reads one block of cells, so columns apart (`A1:A5,C1:C5`) are
   refused in words that name the fix: one block, then `editChart` `seriesData` for the rest.
   `addChart.columns` charts only the columns of the block it names (`["A", "C"]`: labels, then
-  one series each), in the app, CLI and MCP alike.
+  one series each), in the app, CLI and MCP alike. The assistant reads the block during planning
+  only if it is loaded and no earlier bulk write in the batch will change it
+  (`allows add_chart over data an earlier fill in the same batch writes`).
 - **Enum values get a guess too.** A value outside an op field's choices (`operator: "less"`)
   gets `did_you_mean` by spelling or by the choice it starts (`lessThan`), from the same helper.
 - **Pivots next to layout ops.** A new pivot pins its source and output coordinates, so a batch
@@ -547,9 +558,22 @@ Ships in Alpha (CLI/MCP parity, 2026-12-06); it widens an existing op.
   computed) is refused as well, naming the cell and the error. A later `editChart` in the
   batch sees the series an
   earlier one left. The chart keeps at least one series.
-- Renames and repoints only are the engine's per-series edit (`series`); an add or a remove
-  is a full series replacement (`seriesSet`, what Select Data writes, single-plot charts
-  only), every kept series carrying its data, refs and colour.
+- Series indices follow the panel's order (`c:order`) across plot groups. Renames and
+  repoints use the engine's per-series edit (`series`), keeping every other series byte
+  for byte. Add, remove and reorder use a full replacement (`seriesSet`). A kept series
+  reads linked values and headers from the cells and keeps its refs, colour and, in a bar and line
+  combo, its plot and value axis. The reader matches each plot's axis IDs to the chart's
+  one or two value axes even when the chart namespace is the default. The two plots
+  may share a category axis.
+  `sheet read` lists a combo's `seriesPlots` in series order, with `plot` and
+  `secondaryAxis` for each one. A new series takes the preceding series' plot and axis.
+- **editChart.switchRowColumn** set to true swaps the current series and categories as
+  Switch Row/Column does, reading linked ranges from the current cells before dropping
+  the links. Each position keeps its plot and axis, with extra series following the last.
+  The switch needs 1–24 categories and equally long series in a combo.
+  Other combos, error bars, trendlines and
+  individual point labels prevent replacement, including a trendline added earlier in
+  a batch. Each edit undoes and redoes in one step.
 - **One core.** `@gladoffice/sheets-core/chart-series` builds both edits from the chart's
   series and a range reader: the Select Data dialog, the editor's assistant
   (`visual-actions.ts`) and the CLI (`xlsx-gateway-ops.ts`) call it.
@@ -557,14 +581,25 @@ Ships in Alpha (CLI/MCP parity, 2026-12-06); it widens an existing op.
 Acceptance (test names):
 
 - `packages/sheets-core/tests/chart-series.test.ts › renames and repoints as series edits`,
+  `a series inserted between plots follows its predecessor`,
+  `switches gaps with the values and refuses to truncate categories`,
   `adds and removes series as a full replacement`,
   `names the empty cells of a range, and forgets those of the range before`, `refuses a new series without values and
 a chart without series`, `refuses a range that is not one row or column, or over 1,000 cells`.
 - `packages/xlsx-gateway/tests/chart-values.test.ts › is told from text, which Excel plots as 0`,
   `has no point in the file of a new line chart`, `has none after an edit of the values or of
 the whole set`.
+- `packages/sheets-core/tests/chart-axes.test.ts › a secondary bar keeps its axis and a
+point label or a trendline blocks replacement`.
 - `packages/cli/tests/xlsx-chart-series.test.ts › editChart repoints, adds and removes series
-headless`, `refuses a series range of two rows and columns, or a whole column`, `a later
+headless`, `adds and removes lines on the secondary axis and keeps untouched series on rename`,
+  `switches a combo on one axis using the current series`,
+  `switches a combo using cells changed in the same batch`,
+  `refuses to switch a combo with unequal series lengths`,
+  `reads and edits a secondary axis combo in the default namespace`,
+  `refuses to rebuild a combo with error bars`,
+  `a pending trendline blocks Switch Row/Column`,
+  `refuses a series range of two rows and columns, or a whole column`, `a later
 editChart sees a series added earlier in the batch`, `a formula set in the same batch is
 refused as a series value, never written as 0`, `a formula error is refused as a series value,
 never written as 0`.
@@ -590,7 +625,8 @@ error in the range is refused, never plotted as 0`.
 Ships in Alpha (CLI/MCP parity SH2, 2026-12-06). `sheet apply` edits the Excel tables, shapes
 and visuals a workbook already holds, addressed by what `sheet read` lists: a table by its
 name (`features.tables`), a shape or picture by its id (`features.visuals`, `visual-3`), a
-chart by its id or part (`features.charts`).
+chart by its id or part (`features.charts`). A group contributes its children only
+(`sheet read lists the shapes in a group without its frame`).
 
 - **Table rows and columns** are whole sheet rows and columns, as the editor inserts them:
   `addTableRow` inserts before data row `row` (1-based under the header; omitted, after the
@@ -884,8 +920,6 @@ the older forms stay valid.
   alongside could not be restored). Like the other rule payloads, a ranged clear must follow
   any row or column shift of its sheet in the batch, and it cannot share a batch with
   `duplicateSheet` of its sheet (the copy is cloned from the file).
-- Switch Row/Column is not offered as an op: `editChart.seriesData` repoints the series
-  (Codex review r1: a cache-only transpose lost unsaved series edits and categories past 24).
 
 Acceptance (test names):
 

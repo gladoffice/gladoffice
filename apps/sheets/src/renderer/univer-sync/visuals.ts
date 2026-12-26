@@ -35,6 +35,7 @@ import {
   setInstalledVisualFrames,
 } from '../visual-state'
 import { fileSparklinesNow } from '../moved-file-state'
+import { cachedFallback } from '../formula-cached-fallback'
 import { loadedWorkbookVisuals, loadWorkbookVisuals } from '../visuals-loader'
 import type { UniverRuntime, UniverWorksheet, LazyWorkbookState } from '../univer-state'
 import { lazyRangeEditable } from './lazy-window'
@@ -159,26 +160,16 @@ export function cellValueBounds(cellValue: unknown): CellBounds | null {
   return bounds
 }
 
-/// Demo counterpart of readChartRangeVector: the demo grid is fully loaded
-/// in Univer, so the range reads straight off the worksheet.
-export async function readDemoChartRangeVector(
-  runtime: UniverRuntime,
-  adapter: InMemoryWorkbookAdapter,
-  visualId: string,
-  rangeText: string,
-): Promise<ChartVectorRead> {
-  const visual = adapter.findVisual(visualId)
+// Chart `c:f` refs carry a sheet qualifier ("Data!$B$2:$B$5"); honor it,
+// falling back to the chart's own sheet for bare ranges.
+function chartRange(runtime: UniverRuntime, rangeText: string, home: () => string) {
   const workbook = runtime.univerAPI.getActiveWorkbook()
   const split = splitSheetRef(rangeText)
   const target = split
     ? workbook
         ?.getSheets()
-        .find(
-          (candidate) => candidate.getSheetName().toLowerCase() === split.sheetName.toLowerCase(),
-        )
-    : visual
-      ? workbook?.getSheetBySheetId(visual.sheetId)
-      : null
+        .find((s) => s.getSheetName().toLowerCase() === split.sheetName.toLowerCase())
+    : workbook?.getSheetBySheetId(home())
   if (!target) throw new Error('Unknown sheet for the chart data.')
   const range = (split?.range ?? rangeText).toUpperCase().replace(/\$/g, '')
   const bounds = parseRange(range)
@@ -187,10 +178,21 @@ export async function readDemoChartRangeVector(
   }
   if (rangeCellCount(bounds) > 1000)
     throw new Error(t('appRangeTooManyCells', { range, max: 1000 }))
-  const vector = (
-    target.getRange(range).getRawValues() as (string | number | boolean | null | undefined)[][]
-  ).flat()
-  return { vector, ref: absRangeRef(target.getSheetName(), range) }
+  return { target, range, bounds, ref: absRangeRef(target.getSheetName(), range) }
+}
+
+/// Demo counterpart of readChartRangeVector: the demo grid is fully loaded
+/// in Univer, so the range reads straight off the worksheet.
+export async function readDemoChartRangeVector(
+  runtime: UniverRuntime,
+  adapter: InMemoryWorkbookAdapter,
+  visualId: string,
+  rangeText: string,
+): Promise<ChartVectorRead> {
+  const home = () => adapter.findVisual(visualId)!.sheetId
+  const { target, range, ref } = chartRange(runtime, rangeText, home)
+  const vector = (target.getRange(range).getRawValues() as ChartGridValue[][]).flat()
+  return { vector, ref }
 }
 
 /// Journal snapshot/restore for one visual, backing the undo closures.
@@ -250,12 +252,35 @@ export async function readChartGridValues(
 /// The largest range a chart is read from.
 export const CHART_GRID_CELLS = 2000
 
+export function shownRangeValues(
+  state: LazyWorkbookState,
+  sheetId: string,
+  target: UniverWorksheet,
+  range: string,
+  bounds: CellBounds,
+) {
+  const fRange = target.getRange(range)
+  const cells = fRange.getCellDatas()
+  const cached = cachedFallback(state, sheetId)
+  const values = (fRange.getRawValues() as ChartGridValue[][]).map((row, r) =>
+    row.map(
+      (value, c) =>
+        cached(bounds.startRow + r, bounds.startColumn + c, value, cells[r]?.[c]?.f) ?? value,
+    ),
+  )
+  return { values, cells }
+}
+
 /// A formula's result as the grid has calculated it, else the file's.
 const shownResult = (
+  cached: ReturnType<typeof cachedFallback>,
   target: UniverWorksheet,
   { row, column, value, formula }: StreamedCellLike,
-): ChartGridValue =>
-  formula === undefined ? value : (target.getRange(row, column).getRawValue() ?? value)
+): ChartGridValue => {
+  if (formula === undefined) return value
+  const live = target.getRange(row, column).getRawValue()
+  return cached(row, column, live, formula) ?? live ?? value
+}
 
 /// Also reports formula cells with no value to read, so the chart sync can
 /// keep the series cache rather than bake them as 0.
@@ -276,11 +301,8 @@ export async function readChartGrid(
     // Raw model values: getValues() reads the view model, where numfmt and
     // formula-view interceptors have replaced numbers with display strings
     // ("12.5%", "=B5*C5"), which chartDataFromValues rejects.
-    const fRange = target.getRange(range)
-    return {
-      values: fRange.getRawValues() as ChartGridValue[][],
-      pendingFormula: hasPendingFormulaCells(fRange.getCellDatas().flat()),
-    }
+    const { values, cells } = shownRangeValues(state, sheetId, target, range, bounds)
+    return { values, pendingFormula: hasPendingFormulaCells(cells.flat()) }
   }
   let screenCells: StreamedCellLike[] = []
   const sheetMeta = state.file.sheets.find((candidate) => candidate.id === sheetId)
@@ -293,9 +315,10 @@ export async function readChartGrid(
     ) {
       throw new Error(t('appSheetStillIndexing'))
     }
+    const cached = cachedFallback(state, sheetId)
     screenCells = (mapped?.screen.cells ?? []).map((cell) => ({
       ...cell,
-      value: shownResult(target, cell),
+      value: shownResult(cached, target, cell),
     }))
   }
   return buildStreamedChartGrid(
@@ -312,39 +335,18 @@ export async function readChartRangeVector(
   chartPath: string,
   rangeText: string,
 ): Promise<ChartVectorRead> {
-  const workbook = runtime.univerAPI.getActiveWorkbook()
-  // Chart `c:f` refs carry a sheet qualifier ("Data!$B$2:$B$5"); honor it,
-  // falling back to the chart's own sheet for bare ranges.
-  const split = splitSheetRef(rangeText)
-  let sheetId: string | undefined
-  if (split) {
-    sheetId = state.file.sheets.find(
-      (candidate) => candidate.name.toLowerCase() === split.sheetName.toLowerCase(),
-    )?.id
-  } else {
-    sheetId = [...state.file.visuals, ...state.editJournal.visualAdds].find(
-      (candidate) => candidate.chartPath === chartPath || candidate.id === chartPath,
-    )?.sheetId
-  }
-  const target = sheetId === undefined ? null : workbook?.getSheetBySheetId(sheetId)
-  if (sheetId === undefined || !target) throw new Error('Unknown sheet for the chart data.')
-  const range = (split?.range ?? rangeText).toUpperCase().replace(/\$/g, '')
-  const bounds = parseRange(range)
-  if (bounds.startRow !== bounds.endRow && bounds.startColumn !== bounds.endColumn) {
-    throw new Error(t('appRangeMustBeVector', { range }))
-  }
-  if (rangeCellCount(bounds) > 1000)
-    throw new Error(t('appRangeTooManyCells', { range, max: 1000 }))
-  const ref = absRangeRef(target.getSheetName(), range)
+  const home = () =>
+    [...state.file.visuals, ...state.editJournal.visualAdds].find(
+      (v) => v.chartPath === chartPath || v.id === chartPath,
+    )!.sheetId
+  const { target, range, bounds, ref } = chartRange(runtime, rangeText, home)
+  const sheetId = target.getSheetId()
   // cells that are still to come would read as empty ones
   const wait = () => new Promise((resolve) => setTimeout(resolve, 150))
   while (state.flags.preloadRunning) await wait()
   if (state.formulaMode) {
     // Raw values: the view model may hold interceptor display strings.
-    const vector = (
-      target.getRange(range).getRawValues() as (string | number | boolean | null | undefined)[][]
-    ).flat()
-    return { vector, ref }
+    return { vector: shownRangeValues(state, sheetId, target, range, bounds).values.flat(), ref }
   }
   const cells = new Map<string, string | number | boolean | null | undefined>()
   const sheetMeta = state.file.sheets.find((candidate) => candidate.id === sheetId)
@@ -359,8 +361,9 @@ export async function readChartRangeVector(
       await wait()
       mapped = await read()
     }
+    const cached = cachedFallback(state, sheetId)
     for (const cell of mapped?.screen.cells ?? []) {
-      cells.set(`${cell.row}:${cell.column}`, shownResult(target, cell))
+      cells.set(`${cell.row}:${cell.column}`, shownResult(cached, target, cell))
     }
   }
   for (const entry of journalEntriesInRange(state.editJournal, sheetId, bounds)) {

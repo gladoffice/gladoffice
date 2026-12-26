@@ -76,6 +76,7 @@ it.each([
   { op: 'sortRange', range: 'A1:B3000', byColumn: 'B', order: 'asc' },
   { op: 'removeDuplicates', range: 'A1:B8' },
   { op: 'moveRange', source: 'A1:B8', target: 'G1' },
+  { op: 'copyRange', source: 'A1:B8', target: 'G1' },
 ])('the assistant is refused $op over a picture in a cell, however few cells', async (op) => {
   await loadWorkbookVisuals()
   await f.begin()
@@ -86,7 +87,7 @@ it.each([
   expect(refused.output).toContain('would lose the pictures placed in cells')
   expect(cellImagesNow(f.state, 'data')).toEqual([{ id: 'image', row: 5, column: 0 }])
   // beside the picture the values may move
-  const free = await propose(op.op === 'moveRange' ? { source: 'A1:B5' } : { range: 'A1:B5' })
+  const free = await propose('source' in op ? { source: 'A1:B5' } : { range: 'A1:B5' })
   expect(free.isError, free.output).not.toBe(true)
   await f.end()
 })

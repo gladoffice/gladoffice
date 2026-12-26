@@ -12,12 +12,9 @@ interface Comment {
   text: string
 }
 
-const encodeNoteText = (author: string, text: string): string =>
-  author ? `${author}:\n${text}` : text
-
 function harness(
   comments: Comment[],
-  live: { id?: string; row: number; col: number; note: string }[],
+  live: { id: string; row: number; col: number; note: string }[],
   sheetId = 'sheet1',
 ) {
   const worksheet = { getNotes: () => live }
@@ -43,30 +40,31 @@ describe('collectNoteStates author marker', () => {
     // Neither the AI set_note op nor the note editor writes an "Author:\n"
     // marker, so an author-less note whose first line ends in a colon used to be
     // read as author="Status" and lost that line on save.
-    const authored = { row: 0, col: 0, note: 'Status:\nOn track' }
+    const authored = { id: 'new', row: 0, col: 0, note: 'Status:\nOn track' }
     const { runtime, state } = harness(
       [{ row: 0, column: 0, author: '', text: authored.note }],
       [authored],
     )
     const [sheet] = collectNoteStates(runtime, state)
-    expect(sheet?.notes).toEqual([{ row: 0, column: 0, author: '', text: 'Status:\nOn track' }])
+    expect(sheet?.notes).toEqual([
+      { row: 0, column: 0, author: '', text: 'Status:\nOn track', picture: null },
+    ])
   })
 
   it('tells a new note in a deleted one’s cell from the file’s note with other words', () => {
     const comment = { row: 1, column: 2, author: 'Dana', text: 'check Q3' }
-    const saved = (id: string, sheetId = 'sheet1') => {
+    const saved = (id: string) => {
       const live = { id, row: 1, col: 2, note: 'other words' }
-      const { runtime, state } = harness([comment], [live], sheetId)
-      return collectNoteStates(runtime, state)[0]?.notes[0]?.isNew
+      const { runtime, state } = harness([comment], [live])
+      return collectNoteStates(runtime, state)[0]?.notes[0]?.picture
     }
-    expect(saved('x7Kq2p')).toBe(true)
+    expect(saved('x7Kq2p')).toBeNull()
     expect(saved('note-sheet1-1-2')).toBeUndefined()
-    expect(saved('x7Kq2p', 'copy')).toBeUndefined()
   })
 
   it('still recovers the author of a note the file installed', () => {
     const comment = { row: 1, column: 2, author: 'Dana', text: 'check Q3\nand Q4' }
-    const live = { row: 1, col: 2, note: encodeNoteText(comment.author, comment.text) }
+    const live = { id: 'note-sheet1-1-2', row: 1, col: 2, note: 'Dana:\ncheck Q3\nand Q4' }
     const { runtime, state } = harness([comment], [live])
     const [sheet] = collectNoteStates(runtime, state)
     expect(sheet?.notes).toEqual([{ row: 1, column: 2, author: 'Dana', text: 'check Q3\nand Q4' }])
@@ -74,7 +72,7 @@ describe('collectNoteStates author marker', () => {
 
   it('keeps an author-less note the file installed verbatim', () => {
     const comment = { row: 0, column: 0, author: '', text: 'TODO:\n- call Bob' }
-    const live = { row: 0, col: 0, note: comment.text }
+    const live = { id: 'note-sheet1-0-0', row: 0, col: 0, note: comment.text }
     const { runtime, state } = harness([comment], [live])
     const [sheet] = collectNoteStates(runtime, state)
     expect(sheet?.notes).toEqual([{ row: 0, column: 0, author: '', text: 'TODO:\n- call Bob' }])
@@ -85,7 +83,7 @@ describe('collectNoteStates author marker', () => {
     // user edited still starts with "Author:\n". Taking the note whole would
     // fold "Dana:" into the text and lose the author column permanently.
     const comment = { row: 1, column: 2, author: 'Dana', text: 'original' }
-    const live = { row: 1, col: 2, note: 'Dana:\nedited this session' }
+    const live = { id: 'note-sheet1-1-2', row: 1, col: 2, note: 'Dana:\nedited this session' }
     const { runtime, state } = harness([comment], [live])
     const [sheet] = collectNoteStates(runtime, state)
     expect(sheet?.notes).toEqual([
@@ -108,14 +106,14 @@ describe('collectNoteStates author marker', () => {
     ])
   })
 
-  it('keeps the authors of the notes of a copied sheet, where a note has a new id', () => {
+  it('keeps the authors of the notes of a copied sheet', () => {
     const comments = [
       { row: 6, column: 6, author: 'Ann', text: 'check this one' },
       { row: 0, column: 0, author: 'Dana', text: 'original' },
     ]
     const live = [
-      { id: 'x1', row: 3, col: 3, note: 'Ann:\ncheck this one' },
-      { id: 'x2', row: 0, col: 0, note: 'Dana:\nedited' },
+      { id: 'note-sheet1-6-6', row: 3, col: 3, note: 'Ann:\ncheck this one' },
+      { id: 'note-sheet1-0-0', row: 0, col: 0, note: 'Dana:\nedited' },
     ]
     const { runtime, state } = harness(comments, live, 'copy')
     expect(collectNoteStates(runtime, state)[0]?.notes).toEqual([
@@ -146,7 +144,7 @@ describe('collectNoteStates author marker', () => {
   it('does not mistake a label first line for the author of an authored note', () => {
     // the author's name must be the one the file recorded, not a shape match
     const comment = { row: 1, column: 2, author: 'Dana', text: 'original' }
-    const live = { row: 1, col: 2, note: 'Status:\nOn track' }
+    const live = { id: 'note-sheet1-1-2', row: 1, col: 2, note: 'Status:\nOn track' }
     const { runtime, state } = harness([comment], [live])
     const [sheet] = collectNoteStates(runtime, state)
     expect(sheet?.notes).toEqual([{ row: 1, column: 2, author: '', text: 'Status:\nOn track' }])

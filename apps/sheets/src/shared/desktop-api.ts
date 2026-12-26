@@ -233,8 +233,3 @@ export interface DesktopApi {
 
 export { workbookFileSchema } from './desktop-api/file-schema'
 export { workbookRangeResultSchema } from './desktop-api/range-schema'
-export {
-  workbookCellEditSchema,
-  workbookVisualAddSchema,
-  workbookSaveRequestSchema,
-} from './desktop-api/save-schema'

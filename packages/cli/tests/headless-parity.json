@@ -175,7 +175,6 @@
     "sheets:context.appRemoveBackground": "picture editing belongs to the Image editor, which cuts out a picture; addImage takes the result (owner decision, 2026-12-09)",
     "sheets:context.appEditPicture": "picture editing belongs to the Image editor; addImage takes the edited picture (owner decision, 2026-12-09)",
     "sheets:context.appEditPictureInTab": "picture editing belongs to the Image editor; addImage takes the edited picture (owner decision, 2026-12-09)",
-    "sheets:ribbon.chart-switch-row-col": "not offered (sheets-agent.md); editChart.seriesData repoints the series (owner decision, 2026-12-09)",
     "sheets:ribbon.slicer-open": "session-only UI state: slicers are not saved to the file (panel-models.ts) (owner decision, 2026-12-09)",
     "sheets:ribbon.timeline-open": "session-only UI state: timelines are not saved to the file (panel-models.ts) (owner decision, 2026-12-09)",
     "sheets:ribbon.insert-icons": "rasterised by the browser's canvas; addImage takes the picture (owner decision, 2026-12-09)",

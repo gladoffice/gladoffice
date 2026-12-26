@@ -224,6 +224,19 @@ it.each(Object.entries(saveCode))(
   },
 )
 
+it('the first Sheets edit keeps the save schema offline', async () => {
+  const { saveParts } = await import('../config/editor-preload')
+  const check = 'apps/sheets/src/web/save-refused.ts'
+  const schema = 'apps/sheets/src/shared/desktop-api/save-schema.ts'
+  const imports = { [check]: { still: [], lazy: [schema] } }
+  const modules = { 'open.js': [check], 'schema.js': [schema] }
+  const kept = { sheets: Object.keys(modules) }
+  const opening = { sheets: ['open.js'] }
+  expect(saveParts(imports, modules, {}, kept, opening, ['sheets']).files.sheets).toContain(
+    'schema.js',
+  )
+})
+
 it('the build also fails on a part that only a part of the save loads', async () => {
   vi.resetModules()
   const { saveParts } = await import('../config/editor-preload')

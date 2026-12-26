@@ -44,6 +44,10 @@ import {
   UpdateDataValidationMutation,
   UpdateRuleType,
 } from '@univerjs/data-validation'
+import type {
+  IUpdateNoteMutationParams,
+  IRemoveNoteMutationParams,
+} from '@univerjs/preset-sheets-note'
 import { SheetDataValidationModel } from '@univerjs/sheets-data-validation'
 import {
   AddSheetTableMutation,
@@ -284,7 +288,7 @@ export function tableMoveRefusal(
 ) {
   const workbook = runtime.univerAPI.getActiveWorkbook()!
   const injector = runtime.univer.__getInjector()
-  const known = gridMoveOf(info, undefined, injector)
+  const known = gridMoveOf(info, undefined, runtime, state)
   if (known?.op?.kind !== 'move-range') return
   if (known.op.toSheet && state) {
     const { from } = known.op
@@ -350,21 +354,20 @@ export function refuseTablePaste(
 }
 
 /** The rows or columns a command deletes, without the rows a filter hides. */
-export function deletedLines({ univer }: UniverRuntime, command: ICommandInfo) {
+export function deletedLines(runtime: UniverRuntime, command: ICommandInfo) {
   const asked = { ...command, id: command.id.replace(/-by-range$/, '') }
-  const moves = gridMoveOf(asked, undefined, univer.__getInjector())?.moves ?? []
+  const moves = gridMoveOf(asked, undefined, runtime, null)?.moves ?? []
   return moves.flatMap((move) => (move.kind === 'delete' ? [move] : []))
 }
 
 /** The message for dragged rows that would part a table from its header or totals row, which the
  *  save refuses. */
 export function partedTable(
-  { univer }: UniverRuntime,
+  runtime: UniverRuntime,
   state: LazyWorkbookState,
   info: ICommandInfo,
 ): StringKey | undefined {
-  const { sheetId = '', moves: [move] = [] } =
-    gridMoveOf(info, undefined, univer.__getInjector()) ?? {}
+  const { sheetId = '', moves: [move] = [] } = gridMoveOf(info, undefined, runtime, state) ?? {}
   if (move?.kind !== 'reorder') return undefined
   const { from, count, before } = move
   // the dragged rows and those they pass change places
@@ -404,7 +407,10 @@ const isMark = (info: IMutationInfo): boolean =>
   isRule(info) ||
   [FILTER_MUTATIONS, NOTE_MUTATIONS, DEFINED_NAME_MUTATIONS].some((marks) => marks.has(info.id))
 
-export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
+export function installLineMoves(
+  runtime: UniverRuntime,
+  state: { readonly current: LazyWorkbookState | null },
+): { dispose(): void } {
   const injector = runtime.univer.__getInjector()
   const instances = injector.get(IUniverInstanceService)
   const interceptors = injector.get(SheetInterceptorService)
@@ -425,7 +431,7 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
   interceptors.onCommandExecute = (info) => {
     // the tables ask again within a deleted column: their columns keep their names in formulas
     if (current) return { redos: [], undos: [] }
-    const known = gridMoveOf(info, asked, injector)
+    const known = gridMoveOf(info, asked, runtime, state.current)
     current = known
     let result: ReturnType<typeof own>
     try {
@@ -435,8 +441,23 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
     }
     const formats =
       injector.has(ConditionalFormattingRuleModel) && injector.get(ConditionalFormattingRuleModel)
-    if (formats && info.id === CopySheetCommand.id)
-      result.redos = copyFormats(formats, info, result.redos)
+    if (info.id === CopySheetCommand.id) {
+      if (formats) result.redos = copyFormats(formats, info, result.redos)
+      // Univer copies notes in source order but gives them new ids. Ids are local to a sheet.
+      const isNote = ({ id }: IMutationInfo) => NOTE_MUTATIONS.has(id)
+      const added = result.redos.filter(isNote)
+      if (added.length) {
+        const { subUnitId } = info.params as { subUnitId: string }
+        const book = runtime.univerAPI.getActiveWorkbook()!
+        const source = book.getSheetBySheetId(subUnitId)!.getNotes()
+        const removed = result.undos.filter(isNote)
+        added.forEach(({ params }, at) => {
+          const { id } = source[at]!
+          ;(params as IUpdateNoteMutationParams).note.id = id
+          ;(removed[at]!.params as IRemoveNoteMutationParams).noteId = id
+        })
+      }
+    }
     const workbook = instances.getCurrentUnitOfType<Workbook>(UniverInstanceType.UNIVER_SHEET)
     // the save has no operation for a new name of cells, so the rules that say it keep the old
     if (!workbook || !known?.moves.some(({ kind }) => kind !== 'rename-name')) return result

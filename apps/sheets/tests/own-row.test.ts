@@ -116,3 +116,23 @@ describe('a formula the file has for one cell', () => {
     expect(b.sheet('Ledger').getRange('Z3').getValue()).toBe('#VALUE!')
   }, 60_000)
 })
+
+it('SUM counts the whole range chosen by IF or CHOOSE with one selector cell', async () => {
+  const b = await liveWorkbook(
+    trickyBook({
+      M1: 1,
+      N1: { f: 'SUM(IF(M1,B2:B5,C2:C5))', v: 1000 },
+      N2: { f: 'SUM(CHOOSE(M1,B2:B5,C2:C5))', v: 1000 },
+    }),
+  )
+  const sheet = b.sheet('Ledger')
+  sheet.getRange('B2').setValue(500)
+  await b.settle()
+  expect(sheet.getRange('N1:N2').getValues()).toEqual([[1100], [1100]])
+  sheet.getRange('M1').setValue(2)
+  await b.settle()
+  expect(sheet.getRange('N2').getValue()).toBe(275)
+  sheet.getRange('M1').setValue(0)
+  await b.settle()
+  expect(sheet.getRange('N1').getValue()).toBe(275)
+})

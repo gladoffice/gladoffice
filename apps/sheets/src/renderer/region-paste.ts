@@ -7,8 +7,10 @@ import {
   DEFAULT_STYLES,
   IUniverInstanceService,
   ObjectMatrix,
+  getNumfmtParseValueFilter,
   isTextFormat,
   numfmt,
+  willLoseNumericPrecision,
   type ICellData,
   type IStyleData,
   type Workbook,
@@ -126,7 +128,13 @@ function readCell(cell: ICellData, own: string | undefined, date1904: boolean): 
   const drawn = foreign && drawnNumber(text, excel, date1904)
   if (drawn) return drawn
   const read = regionTypedCell(cell, textFormat ?? own, date1904)
-  if (read === cell) return null
+  if (read === cell) {
+    // Univer can leave the original string in the mutation the journal saves.
+    if (excel || textFormat || cell.p) return null
+    const number = getNumfmtParseValueFilter(text)
+    if (!number || (!number.z && willLoseNumericPrecision(text))) return null
+    return numberCell({}, { ...number, v: Number(number.v) }, own, date1904)
+  }
   if (read?.t === CellValueType.NUMBER) return read
   if (!textFormat) return { v: text, t: read?.t, p: null }
   return { v: text, t: read?.t, p, s: { n: { pattern: textFormat } } }

@@ -64,8 +64,11 @@ export function sheetClipboard(
     _initPastingHook(): ISheetClipboardHook
     _initSpecialPasteHooks(): ISheetClipboardHook[]
   }
-  clipboard.addClipboardHook!(controller._initCopyingHooks())
-  for (const hook of [controller._initPastingHook(), ...controller._initSpecialPasteHooks()])
+  for (const hook of [
+    controller._initCopyingHooks(),
+    controller._initPastingHook(),
+    ...controller._initSpecialPasteHooks(),
+  ])
     clipboard.addClipboardHook!(hook)
   if (injector.has(FormulaDataModel))
     new (formulaClipboard())(

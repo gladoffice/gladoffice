@@ -7,7 +7,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { expectBudget } from '../../../tools/testing/perf-gate.mjs'
 import { trickyBook } from './helpers/formula-book'
 import type { Edit } from './helpers/formula-oracle'
-import { heldCells } from '../src/renderer/held-cells'
+import { cellAreas, isHeld } from '../src/renderer/held-cells'
+import { installRegionPaste } from '../src/renderer/region-paste'
 import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
 import { enterCell, text } from './helpers/enter-cell'
 import { perform } from './helpers/perform-edit'
@@ -93,7 +94,7 @@ describe('formulas held to the value of the file', () => {
     const notice = 'last calculation in Excel'
     const b = await after(typed(1, 1, '1'))
     expect(b.messages.at(-1)).toContain(notice)
-    expect(b.messages.at(-1)).toMatch(/ \(Ledger!E1, Ledger!F1:F3, Ledger!G1:G4, .*Ledger!E3/)
+    expect(b.messages.at(-1)).toMatch(/ \(Ledger!F1:F3, Ledger!G1:G4, .*Ledger!E3/)
     await perform(b, { ...typed(0, 0, '0.5'), sheet: 'Rates' })
     await perform(b, { kind: 'delete', axis: 'row', sheet: 'Stock', at: 2, count: 1 })
     await b.settle()
@@ -111,6 +112,16 @@ describe('formulas held to the value of the file', () => {
       42, 100, 9,
     ])
   }, 60_000)
+
+  it('name their current places after a sheet rename and a row insertion', async () => {
+    const b = await after(
+      { kind: 'rename', sheet: 'Ledger', to: 'Books' },
+      { kind: 'insert', axis: 'row', sheet: 'Books', at: 0, count: 1 },
+      { ...typed(2, 1, '1'), sheet: 'Books' },
+    )
+    expect(b.messages.at(-1)).toMatch(/last calculation in Excel.*Books!E4/)
+    expect(b.cell('Books', 'E4')).toBe('=NOTINUNIVER(B3)*TaxRate → 42')
+  })
 
   it('stay, as all others do, when a row or column is resized or hidden, and when a name goes', async () => {
     const file = trickyBook(
@@ -235,7 +246,7 @@ describe('formulas held to the value of the file', () => {
         count: 1,
       })
     const start = performance.now()
-    const areas = heldCells(b.runtime, b.state())
+    const areas = cellAreas(b.runtime, b.state(), isHeld)
     expectBudget(expect, 'finding 3,000 held cells, ms', performance.now() - start, 500)
     expect(areas.filter(({ startColumn }) => startColumn === 10)).toHaveLength(11)
   }, 60_000)
@@ -291,6 +302,73 @@ describe('formulas held to the value of the file', () => {
       G6: '400',
     })
   }, 60_000)
+
+  it('of an array give way to a new formula in its first cell and return on Undo', async () => {
+    const edit = typed(0, 5, '=B2:B4*3')
+    const b = await after(edit)
+    const values = (of = b) => of.sheet('Ledger').getRange('F1:F3').getValues()
+    expect(values()).toEqual([[1200], [300], [900]])
+    expect(b.edits()).toHaveLength(1)
+    expect(values(await liveWorkbook(await b.save(), 'again.xlsx'))).toEqual(values())
+    await b.run('univer.command.undo')
+    await b.settle()
+    expect(values()).toEqual([[800], [200], [600]])
+    await perform(b, typed(1, 5, '7'))
+    await perform(b, edit)
+    await b.settle()
+    expect(values()).toEqual([['#SPILL!'], [7], ['']])
+  })
+
+  it('of an array give way to a paste over its first cell', async () => {
+    const b = await after({
+      kind: 'paste',
+      sheet: 'Ledger',
+      box: { r0: 1, c0: 1, r1: 2, c1: 1 },
+      row: 0,
+      column: 5,
+    })
+    const range = b.sheet('Ledger').getRange('F1:F3')
+    expect(range.getValues()).toEqual([[400], [100], [null]])
+    expect(b.edits()).toHaveLength(2)
+    await b.run('univer.command.undo')
+    expect(range.getValues()).toEqual([[800], [200], [600]])
+  })
+
+  it('of an array give way to plain text over its first cell', async () => {
+    const b = await liveWorkbook(book())
+    installRegionPaste(b.runtime, () => false)
+    const range = b.sheet('Ledger').getRange('F1:F3')
+    b.sheet('Ledger').getRange('F1').activate()
+    await b.clipboard.legacyPaste!('', 'paid')
+    const again = await liveWorkbook(await b.save(), 'again.xlsx')
+    expect(again.sheet('Ledger').getRange('F1:F3').getValues()).toEqual([['paid'], [null], [null]])
+    expect(range.getValues()).toEqual([['paid'], [null], [null]])
+    await b.run('univer.command.undo')
+    expect(range.getValues()).toEqual([[800], [200], [600]])
+  })
+
+  it('of an array return after Fill Formatting Only and Redo', async () => {
+    const b = await liveWorkbook(
+      trickyBook({
+        I1: { f: 'B2:C2*3', ref: 'I1:J1', v: 1200 },
+        J1: 300,
+        I2: { f: 'B3:C3*2', ref: 'I2:J2', v: 200 },
+        J2: 50,
+      }),
+    )
+    await perform(b, { kind: 'fill', sheet: 'Ledger', box: { r0: 0, c0: 8, r1: 1, c1: 8 } })
+    await b.settle()
+    const range = b.sheet('Ledger').getRange('I2:J2')
+    expect(range.getValues()).toEqual([[300, 75]])
+    await b.run('sheet.command.refill', { type: 'ONLY_FORMAT' })
+    await b.settle()
+    expect(range.getValues()).toEqual([[200, 50]])
+    await b.run('univer.command.undo')
+    await b.run('univer.command.redo')
+    await b.settle()
+    expect(range.getValues()).toEqual([[200, 50]])
+    expect(cellsOf(await b.save(), 1)).toMatchObject({ I2: '=B3:C3*2 {I2:J2} → 200', J2: '50' })
+  })
 
   it('of an array end where a value stands in its way, as Excel then finds it blocked', async () => {
     const b = await after(typed(2, 6, '9'))

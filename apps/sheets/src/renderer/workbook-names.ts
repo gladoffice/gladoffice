@@ -16,7 +16,7 @@ const tableNames = ({ file, editJournal }: LazyWorkbookState): string[] => [
 const WORKBOOK = 'AllDefaultWorkbook'
 
 /** The grid's defined names and those of the file it could not take, which the save keeps. */
-const definedNames = (
+export const definedNames = (
   runtime: UniverRuntime,
   { file, uninstalledDefinedNames }: LazyWorkbookState,
 ) => [

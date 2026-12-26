@@ -6,7 +6,8 @@ import { ICommandService, LifecycleService, LifecycleStages } from '@univerjs/co
 import { SetFormulaCalculationResultMutation } from '@univerjs/engine-formula'
 import { afterEach, expect, it, vi } from 'vitest'
 import { toSaveChartEdits } from '../src/renderer/edit-journal'
-import { readChartRangeVector } from '../src/renderer/univer-sync'
+import { installCachedValueFallbackInterceptor } from '../src/renderer/formula-cached-fallback'
+import { readChartGrid, readChartRangeVector } from '../src/renderer/univer-sync'
 import { ribbonOpsFixture } from './ribbon-ops-harness'
 
 const opened: { dispose(): void }[] = []
@@ -110,4 +111,64 @@ it('a chart without cached values reads its cells once they are loaded', async (
     .setValues([[1], [2], [3]])
   f.state.flags.preloadRunning = false
   expect((await read).vector).toEqual([1, 2, 3])
+})
+
+it("a chart reads the file's cached value for a formula the engine cannot compute, until the cell is edited", async () => {
+  const stored = chart(CHART, 'Data!$B$1:$B$3', [2, 42, 6])
+  Object.assign(stored.chart.series[0]!, {
+    categories: ['Q1', 'Q2', 'Q3'],
+    categoriesRef: 'Data!$C$1:$C$3',
+  })
+  const f = await open(stored)
+  opened.push(installCachedValueFallbackInterceptor(f.runtime, f.refs.lazyWorkbookRef))
+  await f.change(() => {
+    f.sheet()
+      .getRange('C1:C3')
+      .setValues([['Q1'], ['=CELL("filename",A1)'], ['Q3']])
+    f.sheet().getRange('B2').setValue('=INDIRECT("[other.xlsx]Sheet1!A1")')
+  })
+  // Treat the sheet as freshly opened from a file whose cached results were 42 and Q2.
+  f.state.editJournal.cells.clear()
+  f.state.editJournal.chartEdits.clear()
+  f.state.cachedFormulaValues.set(
+    'data',
+    new Map<string, string | number | boolean>([
+      ['1:1', 42],
+      ['1:2', 'Q2'],
+    ]),
+  )
+  expect(f.sheet().getRange('B2:C2').getValues()).toEqual([[42, 'Q2']])
+  expect((await readChartRangeVector(f.state, f.runtime, CHART, 'Data!$B$1:$B$3')).vector).toEqual([
+    2, 42, 6,
+  ])
+  expect((await readChartRangeVector(f.state, f.runtime, CHART, 'Data!$C$1:$C$3')).vector).toEqual([
+    'Q1',
+    'Q2',
+    'Q3',
+  ])
+  const scans = vi.spyOn(f.state.editJournal.cells, 'values')
+  expect((await readChartGrid(f.state, f.runtime, 'data', 'B1:C3')).values).toEqual([
+    [2, 'Q1'],
+    [42, 'Q2'],
+    [6, 'Q3'],
+  ])
+  expect(scans).toHaveBeenCalledTimes(1)
+  await f.change(() =>
+    f
+      .sheet()
+      .getRange('B2:C2')
+      .setValues([['=CELL("filename",A1)', '=CELL("filename",B1)']]),
+  )
+  expect(f.sheet().getRange('B2:C2').getValues()).toEqual([['#VALUE!', '#VALUE!']])
+  expect((await readChartRangeVector(f.state, f.runtime, CHART, 'Data!$B$1:$B$3')).vector).toEqual([
+    2,
+    '#VALUE!',
+    6,
+  ])
+  expect(toSaveChartEdits(f.state.editJournal)).toMatchObject([
+    {
+      chartPath: CHART,
+      series: [{ index: 0, values: [2, 0, 6], blanks: [1], categories: ['Q1', '#VALUE!', 'Q3'] }],
+    },
+  ])
 })

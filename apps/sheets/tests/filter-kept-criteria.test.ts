@@ -209,23 +209,15 @@ it('a cell changed while another column hides its row is asked again, its number
   expect((await saved()).hidden).toEqual([2, 3, 4, 8, 9, 10])
 })
 
-it('rows of a colour, icon or unknown criterion show once a filter changes, and it stays in the file', async () => {
-  const others =
-    '<filterColumn colId="0"><colorFilter dxfId="0"/></filterColumn><filterColumn colId="2"><iconFilter iconSet="3Arrows" iconId="1"/></filterColumn><filterColumn colId="3"><extLst><ext uri="{1}"/></extLst></filterColumn>'
-  await open(others, 3, 4)
+it('rows of an unknown criterion show once a filter changes, and it stays in the file', async () => {
+  const unknown = '<filterColumn colId="3"><extLst><ext uri="{1}"/></extLst></filterColumn>'
+  await open(unknown, 3, 4)
   expect(onScreen()).toEqual([3, 4])
-  only('B', 21, 31, 41)
-  const { filter: xml, hidden } = await saved()
-  expect(hidden).toEqual([5, 6, 7, 8, 9, 10])
-  expect(xml).toBe(
-    filter(
-      others.replace(
-        '<filterColumn colId="2">',
-        (next) =>
-          `<filterColumn colId="1"><filters><filter val="21"/><filter val="31"/><filter val="41"/></filters></filterColumn>${next}`,
-      ),
-    ),
-  )
+  only('B', 31)
+  expect(await saved()).toEqual({
+    filter: filter(values(1, 31) + unknown),
+    hidden: [2, 4, 5, 6, 7, 8, 9, 10],
+  })
 })
 
 it.each([

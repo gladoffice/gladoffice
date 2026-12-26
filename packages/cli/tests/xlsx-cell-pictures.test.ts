@@ -15,6 +15,7 @@ it.each([
   { op: 'sortRange', range: 'A2:B4', byColumn: 'B', order: 'asc' },
   { op: 'removeDuplicates', range: 'A2:B4' },
   { op: 'moveRange', source: 'A2:B4', target: 'D1' },
+  { op: 'copyRange', source: 'A2:B4', target: 'D1' },
 ])('$op is refused over a picture in a cell, also below an inserted row', async (op) => {
   const dir = tempDir()
   dirs.push(dir)

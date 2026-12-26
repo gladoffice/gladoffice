@@ -106,8 +106,9 @@ the format of its neighbour, not the colour a rule shows`.
 - With the buttons off the table's part has no `<autoFilter>`, the grid shows none on it, and only
   Filter or `setFilter` in it writes one. A table's filter cannot be turned off or laid elsewhere, which a notice says. Filter
   (Ctrl+Shift+L) over cells that reach beyond a table is refused, as the save has no place for it.
-- A duplicated sheet has the file's tables but none made in this session, nor the filter of one: before
-  the copy the grid goes back to the sheet's own filter, and the tables' entries are copied.
+- A duplicated sheet takes each table with its filter, including a table made in this session.
+  Before the copy the grid goes back to the sheet's own filter. The copy's formulas name its
+  own tables, and a table created on the copy keeps its own name, range and filter.
 - Left out: a duplicated sheet applies the sheet's own filter anew, so rows inserted since then hide there; the button of a table whose filter waits looks the same with and without criteria.
 - Paste refuses a move that would leave a whole table behind on another sheet.
   The cut includes rows hidden by a filter, even at the end. Refusal leaves both sheets and
@@ -149,8 +150,8 @@ filter with it, and its Undo brings it back`, `a duplicated sheet has the filter
 screen and in the file`, `the Undo of a dragged table brings its filter back with it, and leaves no
 second one`, `Clear leaves a row that was hidden by hand, also after a look at another table`, `a table
 that was only looked at stays as the file has it`, `side by side, Clear in one table leaves the rows the
-other's colour hides`, `a duplicated sheet, which has no table of this session, does not have its filter
-either`, `the filter of a table made in this session is saved as the table's, also after
+other's colour hides`, `a duplicated sheet takes a new table with its filter and formulas: C2 selected`,
+  `a table created on a copy reopens with its filter and formula`, `the filter of a table made in this session is saved as the table's, also after
 a row went`, `a table made in this session keeps its filter to its rows: typed below, a part of it
 selected, a row inserted`, `a refused table move leaves Undo to clear the filter`,
   `a table shows filter buttons on the screen when the file has them on, or once it gets a
@@ -233,8 +234,10 @@ and by button, and still takes keys`.
 ### A new PivotTable
 
 - Refresh, Refresh All, Edit PivotTable, slicers, timelines, GETPIVOTDATA and the assistant work on
-  a PivotTable made since the file was opened as on one of the file, before and after a save. It
-  lives in the edit journal alone: each command reads its definition from there
+  a PivotTable made since the file was opened as on one of the file, before and after a save.
+  Cache records match the members of the row, column and report filter fields. A numeric
+  member keeps its serial when the field also supplies values or is formatted as a date later.
+  A new PivotTable lives in the edit journal alone: each command reads its definition from there
   (`apps/sheets/src/renderer/sheet-pivots.ts`,
   `packages/xlsx-gateway/src/glad/pivot-definition.ts`) and writes what it changed back there, so
   the save writes it once and Undo takes the change and then the PivotTable back. Until 2026-12-24

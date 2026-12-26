@@ -564,7 +564,7 @@ it('set_note adds updates and removes the cell note in the grid and save', async
     await apply(f, { op: 'set_note', sheetId: 'data', address: 'B2', text })
     expect(f.sheet().getNotes()).toEqual([expect.objectContaining({ row: 1, col: 1, note: text })])
     expect(collectNoteStates(f.runtime, f.state)).toEqual([
-      { sheetId: 'data', notes: [{ row: 1, column: 1, author: '', text, isNew: true }] },
+      { sheetId: 'data', notes: [{ row: 1, column: 1, author: '', text, picture: null }] },
     ])
   }
   await apply(f, { op: 'set_note', sheetId: 'data', address: 'B2', text: null })
@@ -582,7 +582,7 @@ it('set_note undo restores the previous note in the grid and save', async () => 
     expect.objectContaining({ row: 1, col: 1, note: 'Keep this note' }),
   ])
   expect(collectNoteStates(f.runtime, f.state)[0]?.notes).toEqual([
-    { row: 1, column: 1, author: '', text: 'Keep this note', isNew: true },
+    { row: 1, column: 1, author: '', text: 'Keep this note', picture: null },
   ])
 })
 
