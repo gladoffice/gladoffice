@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { importMusicXml, parseMusicFile } from '@gladoffice/music-core'
+import { importMusicXml, mxlFile, parseMusicFile, serializeText } from '@gladoffice/music-core'
 import { crossCheck } from '../scripts/cross-check'
 import {
   importBulk,
@@ -13,7 +13,7 @@ import {
   type BulkEncoding,
   type BulkJob,
 } from '../scripts/classical-bulk'
-import { sameNotes } from '../scripts/classical-scores'
+import { restoreNames, sameNotes } from '../scripts/classical-scores'
 
 const PACKAGE = join(import.meta.dirname, '..')
 
@@ -295,6 +295,25 @@ describe('cross-checked bulk import', () => {
     const fewer = structuredClone(renamed)
     fewer.tracks.pop()
     expect(sameNotes(plain, fewer)).toBe(false)
+  })
+
+  it('restores written note names only when the whole piece pairs', async () => {
+    const dir = mkdtempSync(join(PACKAGE, 'names-'))
+    onTestFinished(() => rmSync(dir, { recursive: true }))
+    const file = join(dir, 'piece.gladmusic')
+    const piece = await doc(score([[n('E', 2) + n('G', 2)]]))
+    piece.meta.title = 'Library title'
+    const before = serializeText(piece)
+    writeFileSync(file, before)
+    const flat = n('F', 2).replace('</step>', '</step><alter>-1</alter>')
+    const pack = (last: string) => mxlFile(score([[flat + n(last, 2)]]))
+    expect(await restoreNames(file, pack('A'), true)).toEqual({ notes: 2, changed: 0, unpaired: 1 })
+    expect(readFileSync(file, 'utf8')).toBe(before)
+    const match = pack('G')
+    expect(await restoreNames(file, match, false)).toEqual({ notes: 2, changed: 1, unpaired: 0 })
+    expect(readFileSync(file, 'utf8')).toBe(before)
+    await restoreNames(file, match, true)
+    expect(readFileSync(file, 'utf8')).toBe(before.replace('E4/', 'Fb4/'))
   })
 
   it('every classical score file imports to the notes of its library piece', async () => {
