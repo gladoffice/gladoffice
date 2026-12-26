@@ -256,6 +256,16 @@ describe('text the font of a field lacks', { timeout: 60_000 }, () => {
       `/FT /Tx /T (${name}) /DA (/Helv 12 Tf 0 g) /V (${value}) /AA << /F << /S /JavaScript /JS (${script}) >> >>`,
     );
 
+  it('a month and year field shows an ISO date as month and year', async () => {
+    const doc = await PdfDocument.open(
+      form([field('50 500 300 520', 'Day', '', 'AFDate_Format(3)')]),
+    );
+    setFieldValue(doc, 0, 1, '2026-01-03');
+    expect(appearance(doc, 0, 1)).toContain('(01/26)');
+    expect(readFields(doc, 0)[1]!.value).toBe('2026-01-03');
+    doc.dispose();
+  });
+
   it('a fill shows Acrobat formats and literal text around the stored value', async () => {
     const doc = await PdfDocument.open(
       form([
@@ -365,6 +375,17 @@ describe('text the font of a field lacks', { timeout: 60_000 }, () => {
     ['12', 'AFSpecial_Format(3);', '12'],
   ])('the value %s with %s shows %s', (value, script, shown) => {
     expect(formattedValue(value, script)).toBe(shown);
+  });
+
+  it('a field without form resources replaces the drawing of its old value', async () => {
+    const original = await PdfDocument.open(form([textField('50 700 300 720')]));
+    setFieldValue(original, 0, 1, 'Old');
+    const bare = Buffer.from(original.save()).toString('latin1').replace('/DR', '/XR');
+    original.dispose();
+    const doc = await PdfDocument.open(Buffer.from(bare, 'latin1'));
+    setFieldValue(doc, 0, 1, 'New');
+    expect(await shown(doc.save())).toBe(letters('New'));
+    doc.dispose();
   });
 
   it('a field whose font the form does not define shows its text in any script', async () => {

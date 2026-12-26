@@ -464,8 +464,9 @@ box in a PDF without a form leaves a form dictionary with its /Fields`,
     stays, and a password stays hidden.
     `AFNumber_Format(…)` and `AFPercent_Format(…)` can put the currency or percent sign first
     or last. `AFDate_Format(…)` and `AFDate_FormatEx(…)` take three numbers in the format's
-    order or with the year first, plus a time when the format has one. `AFTime_Format(…)`
-    and `AFTime_FormatEx(…)` show a time alone. `AFSpecial_Format(…)` shows ZIP codes,
+    order or with the year first, plus a time when the format has one. A year-first date also
+    works when the format omits a part (`a month and year field shows an ISO date as month and year`).
+    `AFTime_Format(…)` and `AFTime_FormatEx(…)` show a time alone. `AFSpecial_Format(…)` shows ZIP codes,
     telephone and social security numbers with the right digit count. A simple assignment to
     `event.value` can add literal text before or after it. With any other script the value shows
     bare (`a fill shows Acrobat formats and literal text around the stored value`).
@@ -484,7 +485,8 @@ another script keeps the number format of the amount beside it`, `e2e/web/pdf-fo
   - A font that cannot be downloaded refuses the change with the connection message. The field
     is not left empty.
   - In a form without font resources PDFium draws no text in a field; its font then becomes
-    Helvetica, in the size and colour it had.
+    Helvetica, in the size and colour it had, even when the previous value had a drawing
+    (`a field without form resources replaces the drawing of its old value`).
   - Acceptance (`apps/pdf/tests/engine/form-text.test.ts`): `a Japanese value shows in a text
 field` (and Polish and Cyrillic, Arabic, Hebrew, Thai, Korean), `joined letters take their
 shapes and right-to-left text runs from the right`, `long text wraps in a multi-line field,
@@ -918,7 +920,8 @@ page's size when inserting, A4 or Letter). Other files are listed as skipped, by
   anywhere onto the dialog are added.
 - **Create** mode (Home › Create › Combine files) builds a new PDF from the list and
   opens it in a new tab through the shell's `openNew`; it never replaces the open
-  document. The open document is the list's first entry, which can be removed.
+  document. The open document is the list's first entry, which can be removed. Its latest
+  bytes already include unsaved comments (`PDF Add files Create includes an unsaved comment without rewriting the open document`).
   Combine starts with zero pages. Deleting a temporary page would force a second copy of
   the output to fill gaps in the cross-reference table. The editor transfers the finished
   bytes to the shell, and the new tab uses the bytes it receives directly.

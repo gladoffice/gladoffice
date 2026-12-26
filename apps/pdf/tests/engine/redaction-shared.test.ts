@@ -4,6 +4,9 @@
 import { unzlibSync } from 'fflate';
 import { expect, it } from 'vitest';
 import './helpers/pdfium';
+import { saveDocument } from '@/app/document/saveDocument';
+import { createSelfSignedId, signDocument, verifySignatures } from '@/engine/sign';
+import { RawPdf } from '@/engine/text/pdfdoc/raw';
 import { getPdfium } from '@/engine/pdfium/module';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { extractPages, importFilePages } from '@/engine/pdfium/pages';
@@ -287,31 +290,43 @@ it('pages taken out of a file or into another leave the pictures of the other pa
     ],
     1,
   );
-  const streams = (bytes: Uint8Array) => {
-    const pdf = readCanonicalPdf(bytes);
-    return pdf.numbers
-      .map((num) => pdf.object(num))
-      .flatMap(({ value, stream }) =>
-        stream ? [toLatin1(get(value, 'Filter') ? unzlibSync(stream) : stream)] : [],
-      )
-      .join();
+  const streams = async (bytes: Uint8Array) => {
+    const pdf = (await RawPdf.parse(bytes))!;
+    const data = [];
+    for (let i = 1; i <= pdf.highestObjectNumber; i++) {
+      const stream = await pdf.streamData(i);
+      if (stream) data.push(toLatin1(stream));
+    }
+    return data.join();
   };
+  const { id } = await createSelfSignedId({ name: 'Insert', password: 'test', days: 1 });
+  const original = await signDocument(twoPages('', ''), { id, pageIndex: 0 });
+  const signed = await PdfDocument.open(original);
   const doc = await PdfDocument.open(source);
   const other = await PdfDocument.open(twoPages('', ''));
   const made = PdfDocument.empty(await getPdfium());
   try {
-    const taken = streams(await extractPages(doc, [0]));
+    const taken = await streams(await extractPages(doc, [0]));
     expect(taken).toContain(PIXELS);
     expect(taken).not.toContain(SECRET);
-    expect(streams(await extractPages(doc, [0, 1]))).toContain(SECRET);
+    expect(await streams(await extractPages(doc, [0, 1]))).toContain(SECRET);
     await importFilePages(other, source, 1, [0]);
-    expect(streams(other.save())).not.toContain(SECRET);
+    expect(await streams(other.save())).not.toContain(SECRET);
     await importFilePages(made, source, 0, [0]);
-    expect(streams(made.save())).not.toContain(SECRET);
+    expect(await streams(made.save())).not.toContain(SECRET);
+    await importFilePages(signed, source, 1, [0]);
+    const saved = saveDocument(signed);
+    expect(Buffer.from(saved.subarray(0, original.length)).equals(original)).toBe(true);
+    const back = await PdfDocument.open(saved);
+    expect(verifySignatures(back, saved)[0]!.intact).toBe(true);
+    expect(pixels(back, 1)).toBe(pixels(doc, 0));
+    back.dispose();
+    expect(await streams(saved)).not.toContain(SECRET);
   } finally {
     doc.dispose();
     other.dispose();
     made.dispose();
+    signed.dispose();
   }
 });
 

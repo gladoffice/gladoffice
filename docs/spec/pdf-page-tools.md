@@ -119,7 +119,8 @@ pages).
 
 Extract and Split copy pages, not what belongs to the whole document. Pages of one file often
 share a table of resources that names the pictures of all of them; what the taken pages do not
-draw goes, here and where some pages of a file are added to another
+draw goes, here and where some pages of a file are added to another. For a signed destination,
+the selected pages lose those resources before import so the signed bytes stay untouched
 (`pages taken out of a file or into another leave the pictures of the other pages behind`,
 `redaction-shared.test.ts`). A note's window stays with its note
 (`a page taken out of a file keeps the window of its note`). The bookmarks that open a
@@ -199,7 +200,7 @@ first free `_2`, `_3`… as Duplicate gives it (`Name` → `Name_2`; `address.ci
 `address_2.city`, so a whole branch moves together), and a radio group stays one group. The
 added copy's own scripts and Reset, Submit and Hide actions follow (`form-rename.ts`): a
 string that is a renamed field's name, or a comma-separated list of the copy's fields, gets
-the new names; a value a script compares with, or assigns to `value`, is an answer and stays.
+the new names; a value a script compares with, on either side, or assigns to `value`, is an answer and stays.
 A string joined with `+` stays as written, even when it is also a field name
 (`"row" + i`). The open document keeps its own scripts. A page import does not bring
 the other document's catalog scripts.

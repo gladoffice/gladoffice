@@ -581,10 +581,11 @@ const setValue = (doc: PdfDocument, annot: number, value: string): boolean =>
 /** Draw one widget as its format shows it; `typed`: what it shows is new, not from the file. */
 function drawField(doc: PdfDocument, pageIndex: number, annot: number, typed: boolean): void {
   const m = doc.m;
-  m.EPDFAnnot_GenerateFormFieldAP(annot);
   const field = readField(doc, annot, 0);
   const { type, flags, options = [], fontSize } = field;
-  // PDFium draws no text object in a font that neither the field nor the form defines
+  // Without font resources PDFium reports success but leaves the old drawing in place.
+  if (type === FIELD.TEXTFIELD) withUtf16(m, '', (p) => m.FPDFAnnot_SetAP(annot, 0, p));
+  m.EPDFAnnot_GenerateFormFieldAP(annot);
   if (field.value && type === FIELD.TEXTFIELD && !/^BT$/m.test(appearanceOf(doc, annot))) {
     const color = field.textColor ?? { r: 0, g: 0, b: 0 };
     setDefaultAppearance(doc, annot, DA_FONT.Helvetica, fontSize ?? 0, color);

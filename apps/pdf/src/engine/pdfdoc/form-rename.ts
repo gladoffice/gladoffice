@@ -27,7 +27,7 @@ export function renameInActions(
       if (
         !quote ||
         /(?:[=!]=|\bvalue\s*=|\bcase|\+)\s*$/.test(source.slice(0, at)) ||
-        /^\s*\+/.test(source.slice(at + all.length))
+        /^\s*(?:\+|[=!]=)/.test(source.slice(at + all.length))
       )
         return all;
       const parts = inner.split(/(\s*,\s*)/);
