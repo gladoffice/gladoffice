@@ -283,14 +283,15 @@ export const NESTED_FIELDS: Readonly<Record<string, string>> = {
   'table.rows[].cells[].borders.top.strokeDash': 'preset values',
   'table.rows[].cells[].fill': 'angle stops type',
   'table.rows[].cells[].fill.stops[]': 'color offset',
-  'table.rows[].cells[].paragraphs[]': 'align level marker rtl runs spaceAfter spaceBefore',
+  'table.rows[].cells[].paragraphs[]':
+    'align inherited level marker rtl runs spaceAfter spaceBefore',
   'table.rows[].cells[].paragraphs[].runs[]':
     'baseline color fontFamily fontSize fontStretch fontWeight highlight href italic letterSpacing strike text textTransform underline',
   'text.calc': 'decimals formula prefix suffix',
   'text.glow': 'color size',
   'text.insets': 'b l r t',
   'text.navState': 'active color style',
-  'text.paragraphs[]': 'align level marker rtl runs spaceAfter spaceBefore',
+  'text.paragraphs[]': 'align inherited level marker rtl runs spaceAfter spaceBefore',
   'text.paragraphs[].runs[]':
     'baseline color fontFamily fontSize fontStretch fontWeight highlight href italic letterSpacing strike text textTransform underline',
   'text.shadow': 'align blur color inner kx ky sx sy x y',

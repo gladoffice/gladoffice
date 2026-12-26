@@ -164,7 +164,12 @@ function markPlaceholders(
     const role = byRole.get(i)
     const spid = elementSpid(p.e)
     const el = spid != null ? ctx.bySpid.get(spid) : undefined
-    if (role && el?.type === 'text' && elements.includes(el)) el.placeholder = role
+    if (role && el?.type === 'text' && elements.includes(el)) {
+      el.placeholder = role
+      const values = el.paragraphs?.[0]?.inherited
+      if (values && !/<a:(?:normAutofit|noAutofit|spAutoFit)\b/.test(p.e.anchor.originalXml))
+        values.autofit = 'none'
+    }
     // PowerPoint's Header and Footer boxes stay what they are (keeping content skips them)
     const footer = FOOTER_PLACEHOLDERS[p.type]
     if (footer && el?.type === 'text' && elements.includes(el)) el.footer = footer
@@ -475,6 +480,22 @@ async function importDeck(
     return [mp]
   })
   if (masters.some((m) => m.kind === 'master')) doc.masters = masters
+  function fit(page: Page, parent: Page | undefined, master = false) {
+    for (const el of page.elements) {
+      if (el.type !== 'text' || !el.placeholder) continue
+      const values = el.paragraphs?.[0]?.inherited
+      if (!values?.autofit) continue
+      const role = master && el.placeholder !== 'title' ? 'body' : el.placeholder
+      const box = parent?.elements.find((b) => b.type === 'text' && b.placeholder === role)
+      if (box?.type !== 'text') continue
+      el.autoHeight = box.autoHeight
+      el.autofit = box.autofit
+      values.autofit = box.autoHeight ? 'resize' : (box.autofit ?? 'none')
+    }
+  }
+  for (const m of masters) if (m.kind === 'layout') fit(m.page, masters[0]?.page, true)
+  for (const page of doc.pages)
+    if (page.layout) fit(page, masters.find((m) => m.layout === page.layout)?.page)
   // a box hidden on its layout is not a new slide's
   for (const layout of doc.layouts ?? []) {
     const boxes = masters

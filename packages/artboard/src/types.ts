@@ -798,6 +798,14 @@ export interface TextRun extends TextRunStyle {
 
 /** the properties a paragraph may set for itself (schema 3); absent = the box's */
 export interface ParagraphProps {
+  inherited?: TextRunStyle & {
+    align?: TextAlign
+    spaceBefore?: number
+    spaceAfter?: number
+    lineHeight?: number
+    marker?: ParagraphProps['marker'] | null
+    autofit?: 'shrink' | 'resize' | 'none'
+  }
   /**
    * Resolved imported list marker, separate from editable text; positions in px. A
    * numbered one keeps its PowerPoint scheme (`buAutoNum` type) and start: its number is

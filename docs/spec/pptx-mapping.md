@@ -1028,7 +1028,8 @@ placeholder where it was`. A text box with a placeholder role (`TextElement.plac
      spacing; anchored at the top), so it looks as on the page and PowerPoint, Reset
      Slide and a reopen still see the placeholder. An empty one is written with no text,
      so PowerPoint shows its prompt. A role the layout has not got is written as a text
-     box. Acceptance: `Change Layout writes the placeholders as the new layout's, an empty
+     box. A rewritten box stores its formats as its own in the .pptx. After reopening,
+     Change Layout leaves those values in place. Acceptance: `Change Layout writes the placeholders as the new layout's, an empty
 one included`, `a new slide is saved on its layout, not on the layout of the slide
 before it`, `an edited placeholder, an empty one typed into included, is saved as its
 layout's placeholder`.

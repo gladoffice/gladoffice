@@ -184,7 +184,14 @@ content placeholder is a bulleted list that shrinks on overflow`;
 - **Change layout:** the page toolbar's Layout menu moves each placeholder of a role to
   the new layout's box for that role, adds the ones missing (empty) and leaves every
   other element where it is; the new layout's background graphics replace the old
-  one's (hidden ones stay hidden).
+  one's (hidden ones stay hidden). Imported placeholders take the layout's text
+  formats, alignment, spacing and bullets with indents by level, and its autofit
+  (from the master if absent). A recorded property follows the layout only while
+  its resolved value matches. A word explicitly matching an inherited value in
+  the same paragraph follows it too. Reset restores layout defaults on marked
+  placeholders. Acceptance: `Change Layout inherits each level and preserves an explicit word on save and return`,
+  `Change Layout keeps corner scaling and assistant fill through reopening`,
+  `Change Layout and Reset undo in one step and leave unmarked glad text on Change Layout alone`.
 - **Acceptance (background graphics):** `New Slide gives the slide the master and layout
 graphics, not the date box`, `New Slide copies the graphics a slide on that layout
 already has`, `New Slide ignores a slide on that layout that shows no background

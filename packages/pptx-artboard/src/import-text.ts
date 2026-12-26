@@ -10,10 +10,12 @@ import {
   type NumberStyle,
   type ElementLink,
   type TextElement,
+  type TextParagraph,
   type TextRun,
 } from '@gladoffice/artboard/model'
 import type { Paragraph, TextBody, TextRun as PptxRun } from '@gladoffice/pptx-engine'
 import type { RenderTextLayout } from '@gladoffice/pptx-render'
+import { authored } from './table-styles'
 import { stepOfAction } from './show-links'
 import { EMU_PER_PX } from './units'
 import { DATE_FIELD_TYPE, type SlideContext, css, note, round } from './import-context'
@@ -83,10 +85,37 @@ function runHref(target: string | undefined, pageIds: string[]): string {
   return safeLinkUrl(target) ?? ''
 }
 
+function inheritedStyle(p: Paragraph, fallback: string) {
+  const values: NonNullable<TextParagraph['inherited']> = {}
+  for (const run of p.runs) {
+    if (run.paraMark && p.runs.length > 1) continue
+    const style = runStyle(run, fallback)
+    for (const key of ['fontFamily', 'fontSize', 'fontWeight', 'italic', 'color'] as const) {
+      if (key === 'fontFamily' && !run.fontImplicit) continue
+      if (!authored(run.styleSrc?.[key === 'fontWeight' ? 'bold' : key]))
+        Object.assign(values, { [key]: style[key] })
+    }
+    if (run.letterSpacing === undefined)
+      values.letterSpacing = (run.letterSpacingInherited ?? 0) / (run.fontSize ?? 18)
+  }
+  return values
+}
+
 /** artboard paragraphs from engine paragraphs; `\n` (a soft break) starts a new one */
-function textRuns(body: TextBody, layout: RenderTextLayout | undefined, pageIds: string[] = []) {
+function textRuns(
+  body: TextBody,
+  placeholder: boolean,
+  layout: RenderTextLayout | undefined,
+  pageIds: string[] = [],
+) {
   const fallback =
     layout?.lines.flatMap((l) => l.runs).find((r) => !r.isBullet)?.fontFamily ?? 'Calibri'
+  const look = (run: PptxRun) => {
+    const style = runStyle(run, fallback, pageIds)
+    if (placeholder && run.letterSpacingInherited)
+      style.letterSpacing = run.letterSpacingInherited / (run.fontSize ?? 18)
+    return style
+  }
   const paragraphs: Array<Array<TextRun & RunStyle>> = []
   const source: Paragraph[] = []
   /** whether each artboard paragraph starts or ends its pptx paragraph (soft breaks split one) */
@@ -97,7 +126,7 @@ function textRuns(body: TextBody, layout: RenderTextLayout | undefined, pageIds:
     const mark = p.runs.find((r) => r.paraMark) ?? p.runs[0]
     for (const run of p.runs) {
       if (run.paraMark) continue
-      const style = runStyle(run, fallback, pageIds)
+      const style = look(run)
       const parts = run.text.split('\n')
       parts.forEach((part, i) => {
         if (i > 0) {
@@ -110,7 +139,7 @@ function textRuns(body: TextBody, layout: RenderTextLayout | undefined, pageIds:
         if (part) line.push({ text: part, ...style })
       })
     }
-    if (!line.length) line.push({ text: '', ...runStyle(mark ?? { text: '' }, fallback, pageIds) })
+    if (!line.length) line.push({ text: '', ...look(mark ?? { text: '' }) })
     paragraphs.push(line)
     source.push(p)
     edges.push({ first, last: true })
@@ -174,7 +203,7 @@ export function textElement(
           ? 'stacked'
           : undefined
   const columns = Math.min(16, Math.max(1, Math.round(body.numCol ?? 1)))
-  const { paragraphs, source, edges } = textRuns(body, layout, ctx.pageIds)
+  const { paragraphs, source, edges } = textRuns(body, empty, layout, ctx.pageIds)
   const all = paragraphs.flat()
   // links and highlights belong to runs (or the whole element), never to the box's base style
   const { href: _href, highlight: _highlight, textTransform, ...base } = commonStyle(all)
@@ -342,6 +371,7 @@ export function textElement(
           }
         : undefined
     return {
+      ...(empty ? { inherited: inheritedStyle(p, base.fontFamily) } : {}),
       ...(marker ? { marker } : {}),
       align: alignOf(p),
       ...(before ? { spaceBefore: before } : {}),
@@ -354,6 +384,16 @@ export function textElement(
   })
   el.text = paragraphs.map((line) => line.map((r) => r.text).join('')).join('\n')
   normalizeText(el)
+  if (empty)
+    el.paragraphs!.forEach((para, i) => {
+      const own = source[i]!.pPrExplicit
+      const values = para.inherited!
+      if (!own?.align) values.align = para.align ?? el.align
+      if (!own?.spcBef && edges[i]!.first) values.spaceBefore = para.spaceBefore ?? 0
+      if (!own?.spcAft && edges[i]!.last) values.spaceAfter = para.spaceAfter ?? 0
+      if (!own?.lnSpc) values.lineHeight = el.lineHeight
+      if (!own?.bullet && !own?.marL && !own?.indent) values.marker = para.marker ?? null
+    })
   return el
 }
 

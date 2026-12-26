@@ -10047,6 +10047,9 @@
                           "align": {
                             "enum": ["left", "center", "right", "justify"]
                           },
+                          "inherited": {
+                            "type": "object"
+                          },
                           "marker": {
                             "type": "object"
                           },
@@ -10754,6 +10757,9 @@
               },
               "align": {
                 "enum": ["left", "center", "right", "justify"]
+              },
+              "inherited": {
+                "type": "object"
               },
               "marker": {
                 "type": "object"

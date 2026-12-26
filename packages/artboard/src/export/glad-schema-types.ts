@@ -89,6 +89,7 @@ const paragraphs = list(
     {
       runs: list(obj({ text: str, ...runStyle }, ['text'], true)),
       align: oneOf(ALIGNS),
+      inherited: object,
       marker: object,
       // the reader keeps only `true` (right to left; absent: left to right)
       rtl: yes,

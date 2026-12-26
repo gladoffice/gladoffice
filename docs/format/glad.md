@@ -425,6 +425,14 @@ Each type adds its own fields. The required ones decide whether the file opens:
 | `lightfield` | `field` with 1 to 8 `layers` | `poster` ([docs/spec/video.md](../spec/video.md), 14) |
 | `code`       | `src` (the script, a `media/` `.js` file), `runtime` | `poster`, `params`, `seek`, `posterTime`, `posterOf` (The code element, below) |
 
+A placeholder paragraph may carry an `inherited` object. It records the resolved
+`fontSize`, `fontFamily`, `color`, `fontWeight`, `italic`, `letterSpacing`, `align`,
+`lineHeight`, `spaceBefore`, `spaceAfter` and `marker` (including indents) it inherits
+at its level, in the same units as the text. No spacing is 0 and no marker is null.
+The first paragraph also records inherited box `autofit` (`none`, `resize` or `shrink`).
+Change Layout updates only properties present here whose resolved values still match.
+Without this object the text keeps its formatting on Change Layout.
+
 An element that misses a required field, or whose `type` is not a string, makes the whole
 file refused with the page and the element named ("Not a valid .glad design file: page 2,
 element "logo" (image) has no position or size"). A field a document, page or element of a

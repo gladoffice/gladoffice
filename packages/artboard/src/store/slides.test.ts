@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copy and paste slides (docs/spec/editors.md, Slides rail).
 import { describe, expect, it } from 'vitest'
+import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
+import { scaleTextFrom } from '../text/runs'
 import { editor } from './editorStore.svelte'
 import { createDocument, createLine, createPage, createShape, createText } from '../utils/factory'
 import type { CanvasElement, LineElement, SlideLayout } from '../types'
@@ -314,6 +316,34 @@ describe('background graphics of a new or relaid slide', () => {
       ['#ff0000', true, false],
       ['#00ff00', true, false],
     ])
+  })
+
+  it('Change Layout and Reset undo in one step and leave unmarked glad text on Change Layout alone', () => {
+    const doc = deck()
+    const title = createText({ text: 'Words', placeholder: 'title', fontSize: 64 })
+    doc.pages[0]!.elements = [title]
+    const open = () => editor.loadDoc(parseGladOfficeFile(serializeDoc(doc)))
+    const change = () => editor.applyPageLayout(editor.doc.layouts![0]!)
+    const size = () => editor.page.elements.find((e) => e.id === title.id)
+    open()
+    change()
+    expect(size()).toMatchObject({ fontSize: 64 })
+    title.paragraphs = [{ inherited: { fontSize: 64 }, runs: [{ text: 'Words' }] }]
+    open()
+    change()
+    expect(size()).toMatchObject({ fontSize: 88 })
+    editor.undo()
+    expect(size()).toMatchObject({ fontSize: 64 })
+    scaleTextFrom(title, title, 1.5, 2)
+    open()
+    change()
+    expect(size()).toMatchObject({ fontSize: 96 })
+    doc.pages[0]!.layout = 'title'
+    open()
+    editor.resetSlide()
+    expect(size()).toMatchObject({ fontSize: 88, paragraphs: [{ inherited: { fontSize: 88 } }] })
+    editor.undo()
+    expect(size()).toMatchObject({ fontSize: 96 })
   })
 
   it('Change Layout gives the slide the new layout graphics, hidden ones staying hidden', () => {

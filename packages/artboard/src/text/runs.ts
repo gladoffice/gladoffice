@@ -102,6 +102,7 @@ const sameOverrides = (a: TextRunStyle, b: TextRunStyle) =>
   RUN_STYLE_KEYS.every((k) => a[k] === b[k])
 
 const PARAGRAPH_KEYS = [
+  'inherited',
   'marker',
   'align',
   'spaceBefore',
@@ -117,6 +118,7 @@ export function paragraphProps(
 ): ParagraphProps {
   const out: ParagraphProps = {}
   if (!p) return out
+  if (p.inherited && typeof p.inherited === 'object') out.inherited = p.inherited
   const m = p.marker as ParagraphProps['marker']
   if (
     m &&

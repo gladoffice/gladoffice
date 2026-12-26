@@ -18,6 +18,8 @@ import {
   type Page,
   type TextElement,
 } from '@gladoffice/artboard/model'
+import { readGlad, writeGlad } from '@gladoffice/artboard/export/glad-package'
+import { applyDesignOpsInPlace } from '@gladoffice/artboard/agent/design-ops'
 import { clonePageWithNewIds, copiedIds } from '@gladoffice/artboard/utils/resize'
 import { createBlankPptx, getSlideAdvanceTime, openPptx } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
@@ -271,6 +273,72 @@ describe('saving new slides onto the original', () => {
     expect(xml).not.toMatch(/showMasterSp="0"/)
     expect(xml).not.toContain('FF0000')
     expect((await importPptx(saved.bytes)).doc.pages[2]!.elements.some((e) => e.master)).toBe(false)
+  })
+
+  it('Change Layout inherits each level and preserves an explicit word on save and return', async () => {
+    const zip = fixture()
+    edit(zip, 'ppt/slides/slide2.xml', (xml) =>
+      xml
+        .replace('Financial results', 'Financial </a:t></a:r><a:r><a:rPr sz="3600"/><a:t>results')
+        .replace(
+          '<a:p><a:r><a:t>Product updates',
+          '<a:p><a:pPr lvl="1"/><a:r><a:t>Product updates',
+        ),
+    )
+    const { doc, base } = await load(zipSync(zip))
+    expect((await savePptxOnto(doc, base)).bytes).toBe(base.bytes)
+    const body = (page: Page) =>
+      page.elements.find((e): e is TextElement => e.type === 'text' && e.placeholder === 'body')!
+    const sizes = (page: Page) => {
+      const el = body(page)
+      return el.paragraphs!.flatMap((p) => p.runs.map((r) => (r.fontSize ?? el.fontSize) / 2))
+    }
+    const change = (layout: string) =>
+      expect(
+        applyDesignOpsInPlace(doc, [{ op: 'setSlideLayout', page: 1, layout }]),
+      ).not.toHaveProperty('failure')
+    const page = doc.pages[1]!
+    change('Two Content')
+    expect(sizes(page)).toEqual([28, 36, 24, 28])
+    expect(body(page).autofit).toBe('shrink')
+    expect(body(page).paragraphs![1]!.marker?.fontSize).toBeCloseTo(48)
+    expect(body(page).paragraphs![0]!.spaceBefore).toBeCloseTo(13.44)
+    const { bytes } = await savePptxOnto(doc, base)
+    const xml = strFromU8(unzipSync(bytes)['ppt/slides/slide2.xml']!)
+    const shape = xml.match(/<p:sp>[\s\S]*?<\/p:sp>/g)!.find((x) => x.includes('Financial'))!
+    expect(shape).toContain('<a:normAutofit')
+    const reopened = (await importPptx(bytes)).doc
+    const glad = await readGlad(await writeGlad(doc))
+    for (const deck of [reopened, glad]) {
+      expect(sizes(deck.pages[1]!)).toEqual([28, 36, 24, 28])
+      applyDesignOpsInPlace(deck, [{ op: 'setSlideLayout', page: 1, layout: 'Title and Content' }])
+      expect(deck.pages[1]!.layout).toBe('ppt/slideLayouts/slideLayout2.xml')
+    }
+    expect(sizes(reopened.pages[1]!)).toEqual([28, 36, 24, 28])
+    expect(sizes(glad.pages[1]!)).toEqual([32, 36, 28, 32])
+    expect(body(glad.pages[1]!).paragraphs![1]!.marker?.fontSize).toBeCloseTo(56)
+    change('Title and Content')
+    expect(sizes(page)).toEqual([32, 36, 28, 32])
+  })
+
+  it('Change Layout keeps corner scaling and assistant fill through reopening', async () => {
+    const { doc, base } = await load(zipSync(fixture()))
+    const body = (page: Page) =>
+      page.elements.find((e): e is TextElement => e.type === 'text' && e.placeholder === 'body')!
+    const el = body(doc.pages[1]!)
+    el.fontSize *= 1.5
+    applyDesignOpsInPlace(doc, [
+      { op: 'setFill', id: el.id, fill: '#123456' },
+      { op: 'setSlideLayout', page: 1, layout: 'Two Content' },
+    ])
+    const look = { fontSize: 96, color: '#123456' }
+    expect(el).toMatchObject(look)
+    const second = doc.pages[1]!.elements.find(
+      (e) => e.type === 'text' && e.placeholder === 'body2',
+    )
+    expect(second).toMatchObject({ fontSize: 56, autofit: 'shrink' })
+    const { bytes } = await savePptxOnto(doc, base)
+    expect(body((await importPptx(bytes)).doc.pages[1]!)).toMatchObject(look)
   })
 
   it("Change Layout writes the placeholders as the new layout's, an empty one included", async () => {

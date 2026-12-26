@@ -1035,7 +1035,7 @@ class EditorStore extends Steps {
     const page = this.doc.pages[i]
     const layout = layoutsOf(this.doc).find((l) => l.id === page?.layout)
     if (!page || !layout) return false
-    this.#mutate((d) => resetPage(d.pages[i]!, layout))
+    this.#mutate((d) => resetPage(d.pages[i]!, layout, d.masters))
     return true
   }
 

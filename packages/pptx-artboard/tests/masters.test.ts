@@ -7,13 +7,15 @@ import { describe, expect, it } from 'vitest'
 import {
   createDocument,
   propagateMasters,
+  styleRange,
+  resolveStyle,
   type ArtboardDocument,
   type CanvasElement,
   type ImageElement,
   type Page,
   type TextElement,
 } from '@gladoffice/artboard/model'
-import { applyDesignOps } from '@gladoffice/artboard/agent/design-ops'
+import { applyDesignOps, applyDesignOpsInPlace } from '@gladoffice/artboard/agent/design-ops'
 import { resizeDocument } from '@gladoffice/artboard/utils/resize'
 import { openPptx } from '@gladoffice/pptx-engine'
 import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
@@ -25,6 +27,51 @@ const business = () =>
   )
 
 describe('an edited layout saves into slideLayoutN.xml and untouched slides stay byte-identical', () => {
+  it('Change Layout respects paragraph and box overrides and a size picked in the editor', async () => {
+    const zip = unzipSync(business())
+    const edit = (path: string, fn: (xml: string) => string) => {
+      zip[path] = strToU8(fn(strFromU8(zip[path]!)))
+    }
+    edit('ppt/slides/slide2.xml', (xml) =>
+      xml.replace(
+        '<a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>Financial results',
+        '<a:bodyPr><a:noAutofit/></a:bodyPr><a:lstStyle/><a:p><a:pPr algn="r"><a:spcBef><a:spcPts val="900"/></a:spcBef><a:buNone/></a:pPr><a:r><a:t>Financial results',
+      ),
+    )
+    edit('ppt/slideLayouts/slideLayout4.xml', (xml) =>
+      xml.replace(
+        '<a:lvl1pPr><a:defRPr sz="2800"/>',
+        '<a:lvl1pPr algn="ctr"><a:defRPr sz="2800" b="1"><a:solidFill><a:srgbClr val="123456"/></a:solidFill><a:latin typeface="Arial"/></a:defRPr>',
+      ),
+    )
+    const original = zipSync(zip)
+    const { doc, source } = await importPptx(original)
+    const base = { bytes: original, source, snapshot: structuredClone(doc) }
+    const body = (page: Page) =>
+      page.elements.find((e): e is TextElement => e.type === 'text' && e.placeholder === 'body')!
+    const el = body(doc.pages[1]!)
+    styleRange(el, 0, 9, { fontSize: 68 })
+    applyDesignOpsInPlace(doc, [{ op: 'setSlideLayout', page: 1, layout: 'Two Content' }])
+    const check = (box: TextElement) => {
+      expect(box.autofit).toBeUndefined()
+      const [a, b] = box.paragraphs!
+      expect(a!.align ?? box.align).toBe('right')
+      expect(a!.spaceBefore).toBe(18)
+      expect(a!.marker?.text ?? '').toBe('')
+      expect(b!.align ?? box.align).toBe('center')
+      expect(resolveStyle(box, a!.runs[0]!)).toMatchObject({
+        fontSize: 68,
+        fontWeight: 700,
+        fontFamily: 'Arial',
+        color: '#123456',
+      })
+      expect(resolveStyle(box, a!.runs[1]!).fontSize).toBe(56)
+    }
+    check(el)
+    const { bytes } = await savePptxOnto(doc, base)
+    check(body((await importPptx(bytes)).doc.pages[1]!))
+  })
+
   it('imports the master and its layouts, and writes a moved placeholder back', async () => {
     const original = business()
     const { doc, source } = await importPptx(original)

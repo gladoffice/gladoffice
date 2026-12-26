@@ -395,7 +395,7 @@ interface StyledTable {
 }
 
 /** Explicit text formatting (including paragraph/list defaults) beats table defaults. */
-const authored = (source: string | undefined) =>
+export const authored = (source: string | undefined) =>
   /(^run$|paragraph defRPr|shape lstStyle|theme hlink| via run$)/.test(source ?? '')
 const STYLE_TEXT = ['color', 'bold', 'italic', 'fontFamily'] as const
 

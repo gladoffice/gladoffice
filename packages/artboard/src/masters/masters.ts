@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Slide Master view (docs/spec/editors.md, Slide Master view): the master and its layouts
 // as pages, and what closing the view does to the slides.
-import { applyLayout, asPlaceholder, layoutsOf, placeholderBox, promptOf } from '../layouts/layouts'
+import {
+  inheritLayoutText,
+  applyLayout,
+  asPlaceholder,
+  layoutsOf,
+  placeholderBox,
+  promptOf,
+} from '../layouts/layouts'
 import type {
   ArtboardDocument,
   CanvasElement,
@@ -184,10 +191,12 @@ export function placeOnLayout(doc: ArtboardDocument, page: Page, layout: SlideLa
   applyLayout(page, layout)
   const lp = doc.masters?.find((m) => m.kind === 'layout' && m.layout === layout.id)
   for (const el of page.elements) {
-    if (had.has(el) || !isPlaceholder(el)) continue
+    if (!isPlaceholder(el)) continue
     const box = lp?.page.elements.find(
       (b): b is TextElement => isPlaceholder(b) && b.placeholder === el.placeholder,
     )
+    if (box && !box.hidden) inheritLayoutText(el, box, !had.has(el))
+    if (had.has(el) || el.paragraphs) continue
     if (box) Object.assign(el, { fontFamily: box.fontFamily, color: box.color, italic: box.italic })
     else if (contrastRatio(el.color, firstColour(page.background)) < 3) el.color = '#ffffff'
   }
