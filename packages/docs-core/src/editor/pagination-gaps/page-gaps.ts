@@ -225,7 +225,9 @@ export function setPageGaps(
         const next = gaps[ordinal + 1]
         const to = next && 'after' in next && next.after === gap.after ? next.tail!.pos : pos - 1
         const style = `--tail-dx:${dx.toFixed(1)}px;--tail-dy:${dy.toFixed(1)}px`
-        decos.push(Decoration.inline(from, to, { class: 'page-gap-tail', style }, { key: style }))
+        decos.push(
+          Decoration.inline(from, to, { class: 'page-gap-tail', style }, { key: style, dy }),
+        )
       }
     } else {
       pos = gap.pos

@@ -80,6 +80,18 @@ it('the pages carry the footnotes whose marks stand in the text now', async () =
   expect(pages().bands).toHaveLength(21)
 })
 
+it('typing keeps the footnote reservation of an unchanged paragraph', async () => {
+  const { controller } = await openWithFootnotes()
+  const { editor } = controller
+  const p = editor.view.dom.querySelector<HTMLElement>('p:has(.doc-note-ref)')!
+  const meta = () => controller.blockMetaOf(Number(p.dataset.idx), p)
+  const before = meta()
+  expect(before!.footnoteExtraPx).toBeGreaterThan(0)
+  editor.commands.insertContentAt(1, 'typed')
+  flushSync()
+  expect(meta()).toBe(before)
+})
+
 it('what the file says of a block is read once, and anew when the document goes on from another source', async () => {
   const { controller } = await openWithFootnotes()
   const doc = controller.doc!

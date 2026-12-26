@@ -28,6 +28,11 @@ export function noteBandHeights(block: BlockBox, lineBoxes: LineBox[]): Float64A
   return bandH
 }
 
+const lineNeed = (block: BlockBox, text: number, notes: number) => {
+  const full = text + notes - (block.lineLeadPx ?? 0)
+  return block.noteLinePx ? Math.min(full, text + block.noteLinePx) : full
+}
+
 /** Whether one of its lines or rows needs more with its notes than an empty page has. */
 export function noteRunsOn(block: BlockBox, pagePx: number): boolean {
   if (block.tableRows) return block.tableRows.some((r) => r.height + (r.notesPx ?? 0) > pagePx)
@@ -52,7 +57,7 @@ export function _placeParaBlock(
   spaceAfterPx: number,
   contentH: number,
   fits: (h: number) => boolean,
-  place: (h: number) => void,
+  place: (h: number, notes?: number) => void,
   pageEmpty: () => boolean,
   newPage: (y: number, section: number) => void,
   curSection: number,
@@ -118,19 +123,23 @@ export function _placeParaBlock(
   const nLines = lineBoxes.length
   const bandH = noteBandHeights(block, lineBoxes)
 
+  // The last line can share the page with just the start of its note.
+  let sumH = spaceBeforePx
+  let splitLine = lineBoxes.findIndex((line, i) => {
+    const notes = bandH?.[i] ?? 0
+    sumH += line.height
+    if (!fits(lineNeed(block, sumH, notes))) return true
+    sumH += notes
+    return false
+  })
+
   if (totalH > contentH) {
     // Word's orphan minimum still gates the first cut of an over-page paragraph:
     // fewer than two lines fitting here start it on the next page (a photo pair
     // whose turned second picture fills a page moves as a whole); float-pushed
     // lead is not a line to keep
     if (widowOn && nLines >= 2 && !pageEmpty() && !lineBoxes[0].lead) {
-      let sumH = spaceBeforePx
-      let fitting = 0
-      for (; fitting < 2; fitting++) {
-        sumH += lineBoxes[fitting].height + (bandH?.[fitting] ?? 0)
-        if (!fits(sumH - lead)) break
-      }
-      if (fitting < 2) newPage(block.top, curSection)
+      if (splitLine === 0 || splitLine === 1) newPage(block.top, curSection)
     }
     // paragraph exceeds one page: hard line-level cut
     _hardCutLines(
@@ -148,28 +157,15 @@ export function _placeParaBlock(
   }
 
   // paragraph <= one page but doesn't fit on the current page: widow/orphan decision
-  // count how many lines fit on the current page (a line with a footnote ref
-  // demands its note's page-bottom reservation along with the line itself)
-  let splitLine = -1 // line break point (-1 = push the whole paragraph)
+  if (splitLine === -1) {
+    // The trailing space may overflow into the bottom margin (corpus 14).
+    const notes = bandH?.[nLines - 1] ?? 0
+    if (block.noteLinePx) place(sumH - notes, notes)
+    else place(totalH)
+    return
+  }
 
   if (widowOn && nLines >= 2) {
-    let sumH = spaceBeforePx
-    for (let li = 0; li < nLines; li++) {
-      sumH += lineBoxes[li].height + (bandH?.[li] ?? 0)
-      if (!fits(sumH - lead)) {
-        splitLine = li // line li doesn't fit
-        break
-      }
-    }
-    if (splitLine === -1) {
-      // only the trailing space overflows: the paragraph stays on this page and
-      // the space overflows into the bottom margin (Word paginates by text only;
-      // corpus 14 PDF measurement: end-of-page text stops at 758.9pt < bottom
-      // bound 769.9, and the overflowing space-after doesn't push the paragraph)
-      place(totalH)
-      return
-    }
-
     // widow/orphan adjustment: at least 2 lines at page bottom, at least 2 at page top
     // tailLines = lines on the current page, headLines = lines on the next page
     const tailLines = splitLine // splitLine lines stay on the current page (0..splitLine-1)
@@ -197,24 +193,6 @@ export function _placeParaBlock(
         if (splitLine < 2) splitLine = -1
       }
     }
-  } else if (!widowOn) {
-    // widowControl off: find the first line that doesn't fit
-    let sumH = spaceBeforePx
-    for (let li = 0; li < nLines; li++) {
-      sumH += lineBoxes[li].height + (bandH?.[li] ?? 0)
-      if (!fits(sumH - lead)) {
-        splitLine = li
-        break
-      }
-    }
-    if (splitLine === -1) {
-      // only the trailing space overflows (see the widow-control twin above)
-      place(totalH)
-      return
-    }
-  } else {
-    // only 1 line: push the whole paragraph
-    splitLine = -1
   }
 
   if (splitLine <= 0) {
@@ -251,11 +229,11 @@ export function _placeParaBlock(
   } else {
     // break the page before line splitLine (each line carries its notes' reservation)
     if (spaceBeforePx > 0) place(spaceBeforePx)
-    for (let li = 0; li < splitLine; li++) place(lineBoxes[li].height + (bandH?.[li] ?? 0))
+    for (let li = 0; li < splitLine; li++) place(lineBoxes[li].height, bandH?.[li])
     // page break (line offsets are element-relative: they start after the space-before)
     newPage(block.top + spaceBeforePx + lineBoxes[splitLine].offsetInBlock, curSection)
     // place remaining lines on the new page
-    for (let li = splitLine; li < nLines; li++) place(lineBoxes[li].height + (bandH?.[li] ?? 0))
+    for (let li = splitLine; li < nLines; li++) place(lineBoxes[li].height, bandH?.[li])
     if (spaceAfterPx > 0) place(spaceAfterPx)
   }
 }
@@ -276,7 +254,7 @@ function _placeBrokenPara(
   spaceAfterPx: number,
   contentH: number,
   fits: (h: number) => boolean,
-  place: (h: number) => void,
+  place: (h: number, notes?: number) => void,
   pageEmpty: () => boolean,
   newPage: (y: number, section: number) => void,
   curSection: number,
@@ -369,13 +347,12 @@ export function _hardCutLines(
   spaceBeforePx: number,
   spaceAfterPx: number,
   fits: (h: number) => boolean,
-  place: (h: number) => void,
+  place: (h: number, notes?: number) => void,
   pageEmpty: () => boolean,
   newPage: (y: number, section: number) => void,
   curSection: number,
 ) {
   const bandH = noteBandHeights(block, lineBoxes)
-  const lead = block.lineLeadPx ?? 0
   if (spaceBeforePx > 0) {
     if (!fits(spaceBeforePx) && !pageEmpty()) {
       newPage(block.top, curSection)
@@ -384,12 +361,13 @@ export function _hardCutLines(
   }
   for (let li = 0; li < lineBoxes.length; li++) {
     const lb = lineBoxes[li]
-    const need = lb.height + (bandH?.[li] ?? 0)
+    const notes = bandH?.[li] ?? 0
+    const need = lineNeed(block, lb.height, notes)
     // the next page may begin with the rest of a note, and be too full as well
-    while (!lb.lead && !fits(need - lead) && !pageEmpty()) {
+    while (!lb.lead && !fits(need) && !pageEmpty()) {
       newPage(block.top + spaceBeforePx + lb.offsetInBlock, curSection)
     }
-    place(need)
+    place(lb.height, notes)
   }
   if (spaceAfterPx > 0) {
     if (!fits(spaceAfterPx) && !pageEmpty()) {
