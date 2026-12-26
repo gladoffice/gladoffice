@@ -50,7 +50,7 @@ const PARTS: Record<string, string> = {
   'xl/worksheets/sheet1.xml': sheet(
     '<row r="5"><c r="A5"><v>1</v></c></row><row r="6"><c r="A6"><v>2</v></c>' +
       '<c r="B6"><f t="dataTable" ref="B6:B7" dt2D="0" dtr="0" r1="A5"/><v>3</v></c></row>' +
-      '<row r="7"><c r="B7"><v>4</v></c></row>',
+      '<row r="7"><c r="B7"><v>4</v></c><c r="E7"><v>1</v></c></row><row r="8"><c r="E8"><v>2</v></c></row>',
     '<drawing r:id="rId1"/><legacyDrawing r:id="rId2"/>',
   ),
   'xl/worksheets/_rels/sheet1.xml.rels': rels(
@@ -82,7 +82,7 @@ const PARTS: Record<string, string> = {
     '<cx:chartSpace xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex"><cx:f>Data!$A$5:$A$6</cx:f></cx:chartSpace>',
   'xl/ctrlProps/ctrlProp1.xml':
     '<formControlPr xmlns="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main" objectType="Drop" fmlaLink="$C$5" fmlaRange="Report!$A$5:$A$6"/>',
-  'xl/pivotTables/pivotTable1.xml': `<pivotTableDefinition xmlns="${MAIN}" name="P" cacheId="1"><location ref="E5:G9" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/></pivotTableDefinition>`,
+  'xl/pivotTables/pivotTable1.xml': `<pivotTableDefinition xmlns="${MAIN}" name="P" cacheId="1"><location ref="E10:G14" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pageFields count="2"><pageField fld="0"/><pageField fld="1"/></pageFields></pivotTableDefinition>`,
   'xl/comments1.xml': `<comments xmlns="${MAIN}"><authors><author>Ann</author></authors><commentList>${note('A5', true)}${note('A6', false)}</commentList></comments>`,
   'xl/drawings/vmlDrawing1.vml': `<xml xmlns:v="urn:v" xmlns:x="urn:x" xmlns:o="urn:o">${box(1025, 4)}${box(1026, 5, '<v:fill o:relid="rId1" type="frame"/>')}</xml>`,
 }
@@ -141,9 +141,20 @@ describe('positions outside the sheet part follow the rows', () => {
 
   it('in the place of a pivot table, which keeps its size', async () => {
     const table = 'xl/pivotTables/pivotTable1.xml'
-    expect(await (await save([insert]))(table)).toContain('ref="E7:G11"')
     const columns: StructuralOp = { kind: 'insert-cols', index: 2, count: 1 }
-    expect(await (await save([columns]))(table)).toContain('ref="F5:H9"')
+    expect(await (await save([columns]))(table)).toContain('ref="F10:H14"')
+    await expect(save([{ ...columns, index: 5 }])).rejects.toThrow(/PivotTable/)
+  })
+
+  it('Inserting above moves both filters and deleting the gap fails', async () => {
+    const part = await save([insert])
+    expect(await part('xl/pivotTables/pivotTable1.xml')).toContain('ref="E12:G16"')
+    const sheet = await part('xl/worksheets/sheet1.xml')
+    expect(sheet).toContain('r="E9"')
+    expect(sheet).toContain('r="E10"')
+    await expect(save([insert, { kind: 'remove-rows', index: 10, count: 1 }])).rejects.toThrow(
+      /PivotTable/,
+    )
   })
 
   it('in the input cell of a data table, which is marked when it is deleted', async () => {

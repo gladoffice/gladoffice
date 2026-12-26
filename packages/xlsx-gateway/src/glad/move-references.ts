@@ -102,7 +102,7 @@ const across = (axis: MoveAxis): MoveAxis => (axis === 'row' ? 'column' : 'row')
 
 const within = ([start, end]: Span, [from, to]: Span) => start >= from && end <= to
 
-const holds = (outer: Area, inner: Area) =>
+export const holds = (outer: Area, inner: Area) =>
   within(spanOf(inner, 'row'), spanOf(outer, 'row')) &&
   within(spanOf(inner, 'column'), spanOf(outer, 'column'))
 

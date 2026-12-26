@@ -10,7 +10,10 @@ import {
   parseAddress,
   type RangeBounds,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { workbookOperationSchema } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import {
+  workbookOperationSchema,
+  type AddTableOperation,
+} from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type { StructuralChange } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import type { SheetTableGrowth } from '@gladoffice/xlsx-gateway/glad/table-growth'
 import { shiftCellArea, type StructuralOp } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
@@ -83,6 +86,7 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
     prependColumns: [] as string[],
   })
   const edits = new Map<LiveTable, ReturnType<typeof noEdit>>()
+  const added: AddTableOperation[] = []
   const produced = new WeakSet<object>()
   /** sheets an append grew a table on: no other row or column change may follow there */
   const appended = new Set<string>()
@@ -97,11 +101,12 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
   }
 
   return {
-    /**
-     * The ops a table op becomes; throws the message for the agent when it cannot apply.
-     * `addedInBatch` names the tables an earlier addTable of the batch creates.
-     */
-    expand(op: Op, addedInBatch: ReadonlySet<string>): Op[] {
+    added,
+    on: (sheetId: string) =>
+      live
+        .filter((t) => !t.removed && t.sheetId === sheetId)
+        .map((t) => ({ ...t, headers: t.headerRows, totals: t.totalsRows })),
+    expand(op: Op): Op[] {
       const parsed = workbookOperationSchema.safeParse(toEngineSheetOp(op))
       if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? 'invalid op')
       const typed = parsed.data as { tableName: string } & Record<string, unknown>
@@ -109,7 +114,7 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
       const table = live.find((t) => !t.removed && t.name.toLowerCase() === wanted)
       if (!table) {
         throw new Error(
-          addedInBatch.has(wanted)
+          added.some((t) => t.name?.toLowerCase() === wanted)
             ? `table "${typed.tableName}" is added in this batch; edit it in a second sheet apply`
             : `no table "${typed.tableName}" in the workbook (sheet read lists features.tables)`,
         )

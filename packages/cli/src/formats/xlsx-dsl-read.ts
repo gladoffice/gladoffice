@@ -24,6 +24,7 @@ import {
   type SheetEditPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { columnsOf } from '@gladoffice/xlsx-gateway/glad/filter-parts'
+import { pivotBlock } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import {
   pivotCacheReadsFromTable,
   sourcesOnSheet,
@@ -210,7 +211,7 @@ async function readPivots(
     if (!xml) continue
     const name = /<pivotTableDefinition\b[^>]*\bname="([^"]*)"/.exec(xml)?.[1]
     const ref = /<location\b[^>]*\bref="([^"]+)"/.exec(xml)?.[1]
-    if (name && ref) out.push({ name: unescapeXml(name), range: parseRange(ref) })
+    if (name && ref) out.push({ name: unescapeXml(name), range: pivotBlock(ref, xml) })
   }
   return out
 }

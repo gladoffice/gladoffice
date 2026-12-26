@@ -23,11 +23,8 @@ import { applyDefinedNames, applyWorkbookNotes } from '../../src/renderer/univer
 import { installDecorations } from '../../src/renderer/univer-sync/decorations'
 import { applyRowProperties } from '../../src/renderer/univer-sync/row-properties'
 import { journalSuppression } from '../../src/renderer/univer-state'
-import {
-  workbookSaveRequestSchema,
-  type WorkbookFile,
-  type WorkbookRangeResult,
-} from '../../src/shared/desktop-api'
+import { workbookSaveRequestSchema } from '../../src/shared/desktop-api/save-schema'
+import type { WorkbookFile, WorkbookRangeResult } from '../../src/shared/desktop-api'
 import { ribbonOpsFixture, settle } from '../ribbon-ops-harness'
 import { loadXlsxEngine } from '../xlsx-wasm-engine'
 import { parts, save } from './browser-save'

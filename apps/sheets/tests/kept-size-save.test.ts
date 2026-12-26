@@ -17,9 +17,9 @@ import { applyRowProperties } from '../src/renderer/univer-sync/row-properties'
 import { linesAreItsOwn } from '../src/renderer/univer-sync/visuals'
 import { EMU_PER_PIXEL, installedVisualFrames } from '../src/renderer/visual-state'
 import { loadWorkbookVisuals } from '../src/renderer/visuals-loader'
+import { workbookSaveRequestSchema } from '../src/shared/desktop-api/save-schema'
 import {
   workbookFileSchema,
-  workbookSaveRequestSchema,
   type WorkbookFile,
   type WorkbookRangeResult,
 } from '../src/shared/desktop-api'

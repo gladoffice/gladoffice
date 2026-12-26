@@ -212,7 +212,12 @@ are listed in `REFUSED_DSL_OPS` (or `refusedOpVariant` for a variant of a suppor
 answer "not available headless … use the GladOffice app".
 
 - `moveRange` moves a block, also to another sheet: the engine expands it to `copyRange` and
-  `clearRange`, so formulas elsewhere that read the block do not follow it.
+  `clearRange`, so formulas elsewhere that read the block do not follow it. Before expansion the
+  assistant and CLI/MCP refuse a cross-sheet move containing a whole table or touching its header
+  or totals, naming the table and suggesting `copyRange`. Body cells alone can move. This includes
+  tables added or shifted earlier in the batch (`A batch cannot move a table after inserting a row`,
+  `A batch cannot move the header of a table it just added`). A table deleted earlier in the
+  batch no longer counts (`A batch can move the cells of a table it deleted`).
 - **Paste Special** is `copyRange` with `paste` (`all` by default, `values`, `formulas`,
   `formats`) and `transpose`. Values paste computed results, formulas paste formulas and
   constants, both keep the target's formats; formats reset the target's formats and lay the
@@ -387,6 +392,9 @@ From the documents-and-sheets trial (2026-12-11). No feature switch: these fix e
 - **Lines beside a PivotTable.** The CLI and MCP insert and delete rows and columns above and beside
   a PivotTable, which goes along; one that would go into it or out of it is refused, as in Excel
   (`rows and columns go in and out beside a pivot on another sheet than its source, not inside`).
+  The CLI and gateway protect the report filters and the blank row above the body as part of the
+  same block (`Inserting above moves both filters and deleting the gap fails`,
+  `sheet apply protects a report filter after inserting rows`).
   The same check applies to rows inserted by a subtotal (`a subtotal cannot insert rows inside a PivotTable on another sheet`).
   The editor changes no lines on a sheet with a PivotTable.
 - **Pivot cells as Excel lays them out.** `addPivot` writes its cached cells where Excel and
@@ -442,7 +450,9 @@ or range such as A1:E10 or Sheet!A1:E10`), never with the pattern the check uses
   when both are given. A chart reads one block of cells, so columns apart (`A1:A5,C1:C5`) are
   refused in words that name the fix: one block, then `editChart` `seriesData` for the rest.
   `addChart.columns` charts only the columns of the block it names (`["A", "C"]`: labels, then
-  one series each), in the app, CLI and MCP alike.
+  one series each), in the app, CLI and MCP alike. The assistant reads the block during planning
+  only if it is loaded and no earlier bulk write in the batch will change it
+  (`allows add_chart over data an earlier fill in the same batch writes`).
 - **Enum values get a guess too.** A value outside an op field's choices (`operator: "less"`)
   gets `did_you_mean` by spelling or by the choice it starts (`lessThan`), from the same helper.
 - **Pivots next to layout ops.** A new pivot pins its source and output coordinates, so a batch

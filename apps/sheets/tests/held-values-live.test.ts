@@ -292,6 +292,22 @@ describe('formulas held to the value of the file', () => {
     })
   }, 60_000)
 
+  it('of an array give way to a new formula in its first cell and return on Undo', async () => {
+    const edit = typed(0, 5, '=B2:B4*3')
+    const b = await after(edit)
+    const values = (of = b) => of.sheet('Ledger').getRange('F1:F3').getValues()
+    expect(values()).toEqual([[1200], [300], [900]])
+    expect(b.edits()).toHaveLength(1)
+    expect(values(await liveWorkbook(await b.save(), 'again.xlsx'))).toEqual(values())
+    await b.run('univer.command.undo')
+    await b.settle()
+    expect(values()).toEqual([[800], [200], [600]])
+    await perform(b, typed(1, 5, '7'))
+    await perform(b, edit)
+    await b.settle()
+    expect(values()).toEqual([['#SPILL!'], [7], ['']])
+  })
+
   it('of an array end where a value stands in its way, as Excel then finds it blocked', async () => {
     const b = await after(typed(2, 6, '9'))
     const cells = cellsOf(await b.save(), 1)

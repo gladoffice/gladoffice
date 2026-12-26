@@ -8,6 +8,7 @@ import {
   rangeAddresses,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
+import { splitsPivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { regionLocale } from '@gladoffice/platform/region'
 import { setSortLocale } from '@gladoffice/xlsx-gateway/glad/text-order'
@@ -25,6 +26,7 @@ import {
   structuralOpLabel,
   workbookOperationSchema,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { tableMoveError } from '@gladoffice/sheets-core/table-edits'
 import {
   sheetOpDiagnostic,
   toEngineSheetOp,
@@ -350,7 +352,6 @@ export async function runWorkbookDsl(
   const formulaCharts: SheetVisual[] = []
   let live = idByName
   const tables = fileTables(meta.tables, idByName)
-  const addedTables = new Set<string>()
   const noops: DslOutcome['noops'] = []
   const rejected = (index: number, op: string, err: unknown): never => {
     const message = describeError(err)
@@ -367,8 +368,6 @@ export async function runWorkbookDsl(
     // sheet is a name too, so it follows a sheet recreated under it
     const fallbackId = fallback ? (live.get(fallback) ?? idByName.get(fallback)) : undefined
     const normalized = normalizeOp(raw, index, new Map([...idByName, ...live]), fallbackId)
-    if (normalized.op === 'addTable' && typeof normalized.name === 'string')
-      addedTables.add(normalized.name.toLowerCase())
     if (VISUAL_OPS.has(normalized.op)) {
       const visual = findFileVisual(resolved.visuals, String(normalized.visualId))
       if (!visual) {
@@ -423,7 +422,7 @@ export async function runWorkbookDsl(
     let expanded: NormalizedOp[] = []
     if (TABLE_OPS.has(normalized.op)) {
       try {
-        expanded = tables.expand(normalized, addedTables)
+        expanded = tables.expand(normalized)
       } catch (err) {
         rejected(index, normalized.op, err)
       }
@@ -465,12 +464,8 @@ export async function runWorkbookDsl(
         const name = imported.sheetNamesById[String(op.sheetId)]!
         for (const pivot of meta.sheets.get(name)?.pivots ?? []) {
           const now = shiftBounds(pivot.range, shiftsAfter(ops, -1, op.sheetId))!
-          const next = shiftBounds(now, shiftsAfter([op], -1, op.sheetId))
-          if (
-            !next ||
-            next.endRow - next.startRow !== now.endRow - now.startRow ||
-            next.endColumn - next.startColumn !== now.endColumn - now.startColumn
-          )
+          const { axis, start, delta } = shiftsAfter([op], -1, op.sheetId)[0]!
+          if (splitsPivot(now, axis, start, delta))
             rejected(
               index,
               normalized.op,
@@ -499,6 +494,7 @@ export async function runWorkbookDsl(
           )
         }
         const typed = parsed.data
+        if (typed.op === 'add_table') tables.added.push(typed)
         const { op: engineName, ...fields } = typed
         Object.assign(op, fields)
         // the checks the schema cannot express (pivot layout, rule thresholds)
@@ -527,11 +523,18 @@ export async function runWorkbookDsl(
         labels.push(sheetId ? label.replaceAll(sheetId, () => idByName_(live, sheetId)) : label)
         continue
       }
-      const chart = workbookOperationSchema.safeParse(engineOp)
-      if (chart.success && chart.data.op === 'add_chart') {
+      const { data } = workbookOperationSchema.safeParse(engineOp)
+      if (data?.op === 'move_range') {
+        const error = tableMoveError(data, tables.on, tables.added, [
+          ...meta.tableNames,
+          ...meta.definedNames.map((n) => n.name),
+        ])
+        if (error) rejected(index, op.op, error)
+      }
+      if (data?.op === 'add_chart') {
         const visual = await chartOverFormulas(
-          chart.data,
-          `demo-chart-${chart.data.sheetId}-f${formulaCharts.length + 1}`,
+          data,
+          `demo-chart-${data.sheetId}-f${formulaCharts.length + 1}`,
           before,
           adapter.getSnapshot(),
           ops.some(movesCells),
@@ -540,7 +543,7 @@ export async function runWorkbookDsl(
         )
         if (visual) {
           formulaCharts.push(visual)
-          labels.push(layoutOpLabel(chart.data))
+          labels.push(layoutOpLabel(data))
           continue
         }
       }

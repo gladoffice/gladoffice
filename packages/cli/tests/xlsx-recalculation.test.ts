@@ -209,7 +209,7 @@ it('a style-only apply keeps every stored value', async () => {
   expect((await cells(file, name)).get('D1')).toEqual({ formula: 'A1+1', value: 99 })
 })
 
-it('a written formula that fills more cells is saved as it was and named, as Excel shows one value of it', async () => {
+it('a written formula that fills more cells is saved as a dynamic array', async () => {
   const file = await book(tempDir(), [[2], [3]])
   const set = (address: string, value: string) => ({
     op: 'setCell',
@@ -217,10 +217,35 @@ it('a written formula that fills more cells is saved as it was and named, as Exc
     address,
     value,
   })
-  const detail = await apply(file, [set('C1', '=A1:A2*2'), set('D1', '=SUM(A1:A2)*2')])
-  const said = messages(detail.warnings, 'formula_fills_one_cell')
-  expect(said).toContain('(table!C1)')
-  expect(await part(file, 'xl/worksheets/sheet1.xml')).toContain('<f>A1:A2*2</f>')
+  await apply(file, [
+    set('C1', '=A1:A2*2'),
+    set('D1', '=SUM(A1:A2)*2'),
+    set('E1', '=LAMBDA(a,SUM(a))(A1:A3)'),
+  ])
+  const xml = await part(file, 'xl/worksheets/sheet1.xml')
+  expect(xml).toContain('<c r="C1" cm="1"><f t="array" ref="C1">A1:A2*2</f>')
+  expect(xml).toContain('<f>SUM(A1:A2)*2</f>')
+  expect(xml).not.toContain('r="E1" cm=')
+})
+
+it('sheet apply names only the blocked arrays in a column of formulas', async () => {
+  const file = await book(tempDir(), [['Qty'], [1, 2], [2, 3], [3, 4], [4, 5]])
+  const ops = ['C2', 'C3', 'C4', 'C5'].map((address) => ({
+    op: 'setCell',
+    sheet: 'table',
+    address,
+    value: '=B2:B5*2',
+  }))
+  ops.unshift({ op: 'setCell', sheet: 'table', address: 'C1', value: '=TRANSPOSE(B2:B5)' })
+  const { warnings } = await apply(file, ops)
+  expect(formulaCellsOf(await part(file, 'xl/worksheets/sheet1.xml'))).toEqual(
+    ops.map(({ address, value }) =>
+      expect.stringContaining(`ref="${address}">${value.slice(1)}</f>`),
+    ),
+  )
+  const warning = messages(warnings, 'formula_error')
+  expect(warning).toContain('#SPILL!')
+  expect(warning.match(/table!C\d/g)).toEqual(['table!C2', 'table!C3', 'table!C4'])
 })
 
 it('a manual-calculation workbook gets the manual_calculation note', async () => {

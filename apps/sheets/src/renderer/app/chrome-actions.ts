@@ -3,6 +3,7 @@
 import type { RefObject, Dispatch, SetStateAction } from 'react'
 import { EditorNotReadyError } from '@gladoffice/platform'
 import type { ChromeActions } from '../../chrome/types'
+import { hasOpenEntry } from '../cell-entry'
 import { afterFullLoad } from '../after-full-load'
 import { liveDelimitedSaveWouldLose } from '../delimited-save'
 import { preloadEntireWorkbook } from '../univer-sync'
@@ -183,6 +184,10 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     },
     toggleStatusBarFunc: toggleStatusBarStat,
     isCellEditing,
+    hasOpenEntry: () => {
+      const runtime = univerRef.current
+      return hasOpenEntry(runtime?.univerAPI.getActiveWorkbook(), runtime)
+    },
     routeShortcut: (event) => routeChromeShortcut(univerRef.current, event),
     runAiPreset,
     sortColumns: sortColumnOptions,

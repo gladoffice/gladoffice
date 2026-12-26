@@ -596,8 +596,13 @@ describe('proposeOperations: gate rejection (lazy workbook)', () => {
   it('allows add_chart over data an earlier fill in the same batch writes', () => {
     // fill/copy run in the same apply lane before the chart; the pre-apply
     // grid cannot show their data, so the numeric probe is skipped.
+    const ctx = lazyContext(lazyState())
+    const read = vi.spyOn(
+      ctx.univerRef.current!.univerAPI.getActiveWorkbook()!.getActiveSheet(),
+      'getRange',
+    )
     const outcome = proposeOperations(
-      lazyContext(lazyState()),
+      ctx,
       [
         { op: 'set_cell', sheetId: 'sh1', address: 'A1', value: 7 },
         { op: 'fill_range', sheetId: 'sh1', source: 'A1:A1', target: 'A1:B3' },
@@ -606,6 +611,7 @@ describe('proposeOperations: gate rejection (lazy workbook)', () => {
       'test',
     )
     expect(outcome.ok).toBe(true)
+    expect(read).not.toHaveBeenCalledWith('A1:B3')
   })
 
   it('rejects add_chart over set_range data from the same batch', () => {

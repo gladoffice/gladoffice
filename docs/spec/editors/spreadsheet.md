@@ -1637,8 +1637,11 @@ fails says so`.
       reads a cell or a formula, so the refused value went out. A value entered with Enter just
       before is waited for as well (`cell-entry.ts` keeps the answers from the sheet's start).
       The save is called off without a message of its own, as the dialog gives the reason. The
-      rule's answer is waited for 30 seconds at most, and not in Manual calculation, where it may never come. An export through the workspace control leaves a person's open edit
-      alone. Acceptance (unit, `apps/sheets/tests/csv-export.test.ts`):
+      rule's answer is waited for 30 seconds at most, and not in Manual calculation, where it
+      may never come. The workspace control replies `busy` to an export until the person
+      finishes the entry and validation answers
+      (`control-hooks.test.ts`, `the workspace control refuses export during a cell entry`).
+      Acceptance (unit, `apps/sheets/tests/csv-export.test.ts`):
       `a cell still being edited is entered before Print and every export`,
       `an edit that cannot be entered stops the export`; (`apps/sheets/tests/edit-refused.test.ts`)
       `a value its rule refuses late is not entered`, `a value entered with Enter and refused late
@@ -1931,17 +1934,19 @@ user's reach the print, but not with fit to pages`.
   UNIQUE, SEQUENCE…) and one whose own result is a spill reference: `F2#`, `Sheet1!F2#`,
   `F2#*2` (a spill reference outside every function call). A spill reference only read
   by a function, as in `ROWS(F2#)`, stays an ordinary formula. The text does not always tell
-  (`=B2:B5*2`, `=Price*2`, `=Items[Cost]`), so the editor also says which written formulas fill
+  (`=Price*2`, `=Items[Cost]`), so the editor also says which written formulas fill
   more cells than their own, or would if nothing stood in the way (`spills` of a cell edit,
-  `spillFinder` in `save-actions.ts`); the CLI has only the text. It saves such a formula as it
-  is written, an ordinary one, and names its cell in the warning `formula_fills_one_cell` when the
-  text tells for sure (`fillsUnmarked`: `=B2:B5*2`, `=ROUND(B2:B5,1)`, not a name or a table's
-  column). It does not mark it by itself: the unmarked form is how a workbook asks for one value.
+  `spillFinder` in `save-actions.ts`). The CLI and MCP set `spills` when the text tells
+  (`fillsUnmarked`, as in `=B2:B5*2` or `=ROUND(B2:B5,1)`). A sum over the range, a range
+  given to a LAMBDA (`=LAMBDA(a,SUM(a))(A1:A3)`) or an explicit intersection with `@` stays an
+  ordinary formula. When another write in the batch blocks the result of an element-wise
+  formula over one range, the CLI and MCP keep the formulas and name the cells with
+  `#SPILL!` in the `formula_error` warning.
   Acceptance (`packages/xlsx-gateway/tests/glad/spill-rule.test.ts`)
   `a formula that fills more cells without a spilling function is told, one value never`;
-  (`packages/cli/tests/xlsx-recalculation.test.ts`) `a written formula that fills more cells is saved
-as it was and named, as Excel shows one value of it`. Acceptance
-  (`packages/xlsx-gateway/tests/formula-shift.test.ts`):
+  (`packages/cli/tests/xlsx-recalculation.test.ts`) `a written formula that fills more cells is saved as a dynamic array`,
+  `sheet apply names only the blocked arrays in a column of formulas`.
+  Acceptance (`packages/xlsx-gateway/tests/formula-shift.test.ts`):
   `a formula whose result is a spill reference is marked as a dynamic array`,
   `a spill reference inside a function call does not mark the formula`;
   (`apps/sheets/tests/formula-gate-live.test.ts`)
@@ -3027,13 +3032,17 @@ the sheet scrolls`, `an object left in place by a scroll lies where a new one wo
   written are read again, all at once, and the new results go into the chart's stored copy as an
   edited number does. A calculation of a workbook nobody has changed writes nothing into its
   charts. A chart the file holds no values for reads its cells once they have loaded. A formula
-  error is a gap, as in the stored points of a file. Acceptance
-  (`apps/sheets/tests/chart-formula-results.test.ts`): `a formula error stays the gap the file
+  error is a gap, as in the stored points of a file. Where the file's cached value stands in for
+  a formula the engine cannot compute (`formula-cached-fallback.ts`), a chart reads that value for
+  its numbers and categories too, until an edit ends the fallback for cell and chart alike.
+  Each range read checks the edit journal at most once for changes to formula inputs.
+  Acceptance (`apps/sheets/tests/chart-formula-results.test.ts`): `a formula error stays the gap the file
 has, in another calculation and its Undo`, `a chart with cached values shows and saves
 the new results, redrawn once`, `a chart without cached values is redrawn once, and nothing is
 written into it`, `a chart over other cells is left alone`, `a calculation without an edit, as
 after opening, changes no chart of the file`, `a chart without cached values reads its cells once
-they are loaded`. The fallback that calculates a large workbook without the grid's engine
+they are loaded`, `a chart reads the file's cached value for a formula the engine cannot compute,
+until the cell is edited`. The fallback that calculates a large workbook without the grid's engine
   announces no results: there a chart follows the cells the user edits only.
 - **Floating panels.** The chart Format pane and Select Data, Find and Replace, the
   slicer and timeline panels, and the Watch Window are Svelte too
@@ -3063,6 +3072,10 @@ they are loaded`. The fallback that calculates a large workbook without the grid
   (conditional formatting, data validation, filters, tables, drawings, notes, sort),
   the xlsx engine with its WASM, and the English dictionaries. Everything else is reached
   through `import()` on first use:
+  - the save request schema, when the bridge first checks a save or recovery copy
+    (`apps/sheets/tests/save-schema-load.test.ts`, `loads the save request schema on the first save`).
+    The first edit fetches it for offline use even on a metered connection
+    (`apps/web/tests/editor-preload.test.ts`, `the first Sheets edit keeps the save schema offline`);
   - the dictionaries of the UI language and any language switched to later, loaded before
     the frame mounts and before a switch takes effect, so no label shows a key or a
     second language;
@@ -3149,8 +3162,9 @@ saves its drawing and undoes`;
   as they were (`an edited note is saved with its new text and leaves the other one as it was`,
   `a new note leaves the others as they were and gets a box of its own`,
   `a new note in a deleted one’s cell has a box of its own, an edited one keeps its box`: the grid's
-  note id tells the two apart). The reader takes a note picture from `legacyDrawing` even
-  when a header picture has its own drawing (`note_picture_beside_a_header_picture`).
+  note id tells the two apart, also on a copied sheet or when the words are the same,
+  `a replacement note on a copied sheet gets a new box in the editor`). The reader takes a note picture
+  from `legacyDrawing` even when a header picture has its own drawing (`note_picture_beside_a_header_picture`).
   A note that a sort takes to another cell in the same save keeps its fonts and its box with
   the picture in it
   (`a note a sort moved keeps its fonts and its box beside an edited one, and a copy has none`,
@@ -3243,8 +3257,9 @@ saves its drawing and undoes`;
   breaks, consolidation sources and the cells of a control. A list that loses its last entry
   goes with it. Outside the sheet follow linked text boxes, charts of both kinds with the ranges
   of a filtered chart, form controls, the cell a query of a connection reads its parameter from,
-  the input cells of a data table, and a pivot table, which
-  goes with its first cell and keeps its size. A name, formula or text box whose cell is deleted
+  the input cells of a data table, and a PivotTable, which goes with its report filters and keeps
+  its size. The save refuses to insert or delete rows or columns inside that block, including the
+  blank row between the filters and the body. A name, formula or text box whose cell is deleted
   reads `#REF!`; a filter whose header row is deleted goes and shows the rows it hid; a break on
   a deleted line goes. An insert that would push content past the last row or column is
   refused, one that pushes only formats is not. An array formula cut in two is refused too.
@@ -3559,8 +3574,8 @@ saves its drawing and undoes`;
     on the screen either; a save then leaves computed formulas to be calculated on opening, as
     `SUBTOTAL` reads which rows are hidden. A `#NAME?` where the file had a value is a name the
     workbook has no longer.
-  - After an array's formula is overwritten here, its other results stay on the screen until the
-    file is opened again; the saved file does not have them.
+  - Typing a new formula in an array's first cell clears its held results so the new formula
+    can spill. A value the user wrote in the way stays. Undo restores the held array.
     Acceptance (`apps/sheets/tests/held-values-live.test.ts`; each begins
     `formulas held to the value of the file`):
     `keep it in the saved file, where the others lose theirs, and show it when opened again`,
@@ -3572,6 +3587,7 @@ saves its drawing and undoes`;
     `go with their cells to another sheet, down with a sort and past a new row`,
     `are not those with a name: one typed here has its value when the saved file is opened`,
     `are copied as formulas, and the copies are not held`,
+    `of an array give way to a new formula in its first cell and return on Undo`,
     `of an array end where a value stands in its way, as Excel then finds it blocked`,
     `are formulas to the assistant and to who replaces a text`,
     `of a copied sheet are those of its source`,

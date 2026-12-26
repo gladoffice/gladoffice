@@ -563,7 +563,7 @@ export async function applySheetNotes(
   if (existingVmlPath !== null && (await pkg.has(existingVmlPath))) {
     const original = await pkg.readText(existingVmlPath)
     // GladOffice: a note has its box from the file, picture and all, until its picture changes
-    const boxes = boxesOf(original, went, notes)
+    const boxes = boxesOf(original, went)
     const carried = noteShapePictures([...boxes.values()].join(''))
     const vml = stripNoteShapes(original)
     const end = vml.lastIndexOf('</xml>')

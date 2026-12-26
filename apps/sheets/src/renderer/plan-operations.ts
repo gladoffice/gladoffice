@@ -23,6 +23,7 @@ import {
   chartDataFromValues,
 } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { seriesDataProblem } from '@gladoffice/sheets-core/chart-series'
+import { tableMoveError } from '@gladoffice/sheets-core/table-edits'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import { PASSWORD_REFUSAL } from '@gladoffice/xlsx-gateway/glad/sheet-protection-wish'
 import { sortKeyError, sortKeys } from '@gladoffice/xlsx-gateway/glad/sort-keys'
@@ -47,8 +48,11 @@ import {
   protectSheetGuard,
   lazyRangeEditable,
   lazyCellEditable,
+  shownRangeValues,
 } from './univer-sync'
 import { pivotAreas, pivotDefinition, sheetPivots } from './sheet-pivots'
+import { tablesOn } from './table-references'
+import { tableAndDefinedNames } from './workbook-names'
 import type { UniverRuntime, LazyWorkbookState } from './univer-state'
 import { convertibleType } from './visual-state'
 import {
@@ -113,7 +117,16 @@ export function proposeOperations(
       // blanks — fail early instead. Ranges above the per-cell expansion cap
       // are exempt: they stay range-level and the apply executor loads each
       // chunk before scanning it.
-      for (const operation of batch.operations) {
+      for (const [index, operation] of batch.operations.entries()) {
+        if (operation.op === 'move_range') {
+          const error = tableMoveError(
+            operation,
+            (id) => tablesOn(state, id),
+            batch.operations.slice(0, index),
+            tableAndDefinedNames(ctx.univerRef.current!, state),
+          )
+          if (error) return { ok: false, error }
+        }
         const pictures = cellPicturesFailure(state, operation)
         if (pictures) return { ok: false, error: pictures.reason }
         if (operation.op !== 'find_replace' && operation.op !== 'sort_range') continue
@@ -352,17 +365,21 @@ export function proposeOperations(
                 write.startColumn <= bounds.endColumn &&
                 write.endColumn >= bounds.startColumn,
             )
-            const values = targetSheet.getRange(operation.dataRange).getRawValues() as (
-              string | number | boolean | null | undefined
-            )[][]
-            const loadedNow = rangeLoaded && !writtenThisBatch
-            if (loadedNow && columns) {
+            if (!rangeLoaded || writtenThisBatch) continue
+            const { values } = shownRangeValues(
+              state,
+              operation.sheetId,
+              targetSheet,
+              operation.dataRange,
+              bounds,
+            )
+            if (columns) {
               try {
                 chartDataFromColumns(values, columns, bounds)
               } catch (error) {
                 return { ok: false, error: (error as Error).message }
               }
-            } else if (loadedNow && !chartDataFromValues(values)) {
+            } else if (!chartDataFromValues(values)) {
               return {
                 ok: false,
                 error:
