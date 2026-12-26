@@ -346,6 +346,7 @@ test.describe('install', () => {
     await expect(hint).toHaveCount(0)
     // the palette still offers the dialog
     await page.keyboard.press('Control+k')
+    await expect(page.locator('#command-palette').getByRole('searchbox')).toBeFocused()
     await page.keyboard.type('Install GladOffice')
     await page.keyboard.press('Enter')
     await expect(dialog).toBeVisible()
