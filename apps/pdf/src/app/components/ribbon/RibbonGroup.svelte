@@ -147,7 +147,10 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    padding-bottom: 0.125rem;
+    /* Thai letters reach past the line: the box that cuts is taller, its margins as much
+       smaller */
+    margin-block: -0.1875rem -0.0625rem;
+    padding-block: 0.1875rem;
     text-align: center;
     font-size: 11px;
     line-height: 1;

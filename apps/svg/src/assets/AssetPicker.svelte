@@ -419,8 +419,10 @@
   }
   .name {
     display: block;
-    margin-top: 0.375rem;
-    padding-inline: 0.125rem;
+    /* Arabic and Thai letters reach past the line: the box that cuts is 3 px taller, its
+       margins as much smaller */
+    margin-block: 0.1875rem -0.1875rem;
+    padding: 0.1875rem 0.125rem;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
