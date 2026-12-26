@@ -461,21 +461,26 @@ box in a PDF without a form leaves a form dictionary with its /Fields`,
     reader would, once, and the saved file no longer asks for it; an incremental save writes
     that as part of its new revision, so signatures stay valid.
     PDFium draws the bare value of a field with a format script (`1234.5`), already when it
-    opens such a form. In this one redraw a field whose whole format script is
-    `AFNumber_Format(…)` or `AFPercent_Format(…)` shows its number as that format does
-    (`$1,234.50`), read from the call's arguments without running it (`formattedValue`); the
-    stored value stays. So does one of `AFDate_FormatEx(…)`, for a date of three numbers in the
-    order of the format or with the year first, and a time when the format has one, and of `AFSpecial_Format(…)` (ZIP codes,
-    telephone and social security numbers), when the digits are as many as it takes. A negative amount in red shows a minus, in black.
+    opens such a form. Every redraw, also after a fill, shows what the format makes of it
+    (`$1,234.50`): `formattedValue` reads the whole script without running it. The stored value
+    stays, and a password stays hidden.
+    `AFNumber_Format(…)` and `AFPercent_Format(…)` can put the currency or percent sign first
+    or last. `AFDate_Format(…)` and `AFDate_FormatEx(…)` take three numbers in the format's
+    order or with the year first, plus a time when the format has one. `AFTime_Format(…)`
+    and `AFTime_FormatEx(…)` show a time alone. `AFSpecial_Format(…)` shows ZIP codes,
+    telephone and social security numbers with the right digit count. A simple assignment to
+    `event.value` can add literal text before or after it. With any other script the value shows
+    bare (`a fill shows Acrobat formats and literal text around the stored value`).
+    A negative amount in red shows a minus, in black.
     The field's length limit counts what is typed and does not cut the formatted number (`the length
 limit of a field does not cut its formatted number`); a comb with too few cells, and a field
-    that inherits its limit, show the bare value instead of a cut one. Bare as before: any
-    other script, a value that is no plain number, and with a decimal comma a value such as
+    that inherits its limit, show the bare value instead of a cut one. A number format leaves
+    a value bare if it is no plain number or if a decimal comma makes it ambiguous, as in
     `1.500`, which may be either amount (`a form whose fields are all drawn again keeps the
 number format of the others`, `apps/pdf/tests/engine/form-text.test.ts`; `filling a name in
 another script keeps the number format of the amount beside it`, `e2e/web/pdf-forms.spec.ts`).
-    PDFium draws every field of such a form anew when the page loads, so Flatten does this redraw
-    first; in a form without the entry it keeps the file's own drawing.
+    Flatten uses the same redraw for a form with `/NeedAppearances`. Otherwise it keeps the
+    file's own drawing.
   - A typed character that no font has refuses the change with the message that names the font
     problem (the CLI and MCP name the characters); text the file already had shows `?` for it.
   - A font that cannot be downloaded refuses the change with the connection message. The field

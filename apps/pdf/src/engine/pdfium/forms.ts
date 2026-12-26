@@ -578,17 +578,8 @@ function* widgetsOf(doc: PdfDocument, field: number) {
 const setValue = (doc: PdfDocument, annot: number, value: string): boolean =>
   withUtf16(doc.m, value, (p) => doc.m.EPDFAnnot_SetFormFieldValue(doc.form, annot, p));
 
-/**
- * Draw one widget; `typed`: what it shows is new, not from the file; `formatted`: as its format
- * shows it.
- */
-function drawField(
-  doc: PdfDocument,
-  pageIndex: number,
-  annot: number,
-  typed: boolean,
-  formatted = false,
-): void {
+/** Draw one widget as its format shows it; `typed`: what it shows is new, not from the file. */
+function drawField(doc: PdfDocument, pageIndex: number, annot: number, typed: boolean): void {
   const m = doc.m;
   m.EPDFAnnot_GenerateFormFieldAP(annot);
   const field = readField(doc, annot, 0);
@@ -599,9 +590,10 @@ function drawField(
     setDefaultAppearance(doc, annot, DA_FONT.Helvetica, fontSize ?? 0, color);
     m.EPDFAnnot_GenerateFormFieldAP(annot);
   }
-  let value = formatted
-    ? formattedValue(field.value, fieldScript(doc, annot, AACTION.FORMAT))
-    : field.value;
+  let value =
+    type === FIELD.TEXTFIELD && !(flags & FIELD_FLAG.PASSWORD)
+      ? formattedValue(field.value, fieldScript(doc, annot, AACTION.FORMAT))
+      : field.value;
   const comb = !!(flags & FIELD_FLAG.COMB);
   // the limit counts what is typed, not what the format draws
   const limit = value !== field.value && !comb ? field.maxLen : undefined;
@@ -652,7 +644,7 @@ export function redrawFields(doc: PdfDocument): void {
   for (const { pageIndex, field } of allFields(doc))
     withWidget(doc, pageIndex, field.index, (annot) => {
       if (drawn.has(field.type) && !doc.undrawnText.has(doc.m.EPDFAnnot_GetObjectNumber(annot)))
-        drawField(doc, pageIndex, annot, false, true);
+        drawField(doc, pageIndex, annot, false);
     });
 }
 
