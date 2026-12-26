@@ -26,7 +26,7 @@ afterAll(() => client.dispose())
 
 async function pictureSheet() {
   const bytes = readFileSync(resolve(__dirname, '../../../fixtures/sheets/22-images-shapes.xlsx'))
-  const f = await editWorkbook(client, bytes, 1)
+  const f = await editWorkbook(client, new Uint8Array(bytes), 1)
   const injector = f.runtime.univer.__getInjector()
   const sheet = f.worksheet
   const write = vi.fn(async () => {})
@@ -49,6 +49,23 @@ it('Fill skips pictures and their destinations and explains once', async ({ onTe
   expect(sheet.getRange('A5:B5').getValues()).toEqual([['Logo', 42]])
   expect(cellImagesNow(f.state, 'data')).toHaveLength(3)
   expect(f.messages).toEqual([notice, notice])
+})
+
+it('Fill upwards keeps labels aligned with pictures', async ({ onTestFinished }) => {
+  const { f, sheet, clipboard } = await pictureSheet()
+  onTestFinished(f.dispose)
+  sheet.getRange('B1').activate()
+  await clipboard.legacyPaste!('', 'keep\nold')
+  sheet.getRange('B5').setValue('label')
+  await f.command('sheet.command.auto-fill', {
+    sourceRange: sheet.getRange('B3:B5').getRange(),
+    targetRange: sheet.getRange('B1:B5').getRange(),
+    applyType: 'COPY',
+  })
+  const again = await editWorkbook(client, (await f.saved()).bytes, 1)
+  onTestFinished(again.dispose)
+  expect(again.worksheet.getRange('B1:B2').getValues()).toEqual([['keep'], ['label']])
+  expect(sheet.getRange('B1:B2').getValues()).toEqual([['keep'], ['label']])
 })
 
 it('Paste and Paste Special skip picture cells and explain once', async ({ onTestFinished }) => {

@@ -8,6 +8,7 @@ import { expectBudget } from '../../../tools/testing/perf-gate.mjs'
 import { trickyBook } from './helpers/formula-book'
 import type { Edit } from './helpers/formula-oracle'
 import { cellAreas, isHeld } from '../src/renderer/held-cells'
+import { installRegionPaste } from '../src/renderer/region-paste'
 import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
 import { enterCell, text } from './helpers/enter-cell'
 import { perform } from './helpers/perform-edit'
@@ -329,6 +330,19 @@ describe('formulas held to the value of the file', () => {
     const range = b.sheet('Ledger').getRange('F1:F3')
     expect(range.getValues()).toEqual([[400], [100], [null]])
     expect(b.edits()).toHaveLength(2)
+    await b.run('univer.command.undo')
+    expect(range.getValues()).toEqual([[800], [200], [600]])
+  })
+
+  it('of an array give way to plain text over its first cell', async () => {
+    const b = await liveWorkbook(book())
+    installRegionPaste(b.runtime, () => false)
+    const range = b.sheet('Ledger').getRange('F1:F3')
+    b.sheet('Ledger').getRange('F1').activate()
+    await b.clipboard.legacyPaste!('', 'paid')
+    const again = await liveWorkbook(await b.save(), 'again.xlsx')
+    expect(again.sheet('Ledger').getRange('F1:F3').getValues()).toEqual([['paid'], [null], [null]])
+    expect(range.getValues()).toEqual([['paid'], [null], [null]])
     await b.run('univer.command.undo')
     expect(range.getValues()).toEqual([[800], [200], [600]])
   })

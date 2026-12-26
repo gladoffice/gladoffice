@@ -7,8 +7,10 @@ import {
   DEFAULT_STYLES,
   IUniverInstanceService,
   ObjectMatrix,
+  getNumfmtParseValueFilter,
   isTextFormat,
   numfmt,
+  willLoseNumericPrecision,
   type ICellData,
   type IStyleData,
   type Workbook,
@@ -20,7 +22,6 @@ import {
   PREDEFINED_HOOK_NAME_PASTE,
   type ISheetDiscreteRangeLocation,
 } from '@univerjs/sheets-ui'
-import { readNumber } from '@gladoffice/platform/region-number'
 import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 import { regionValue } from '@gladoffice/sheets-core/region-input'
 import { numberCell, regionTypedCell, sameEverywhere } from './region-typing'
@@ -128,9 +129,11 @@ function readCell(cell: ICellData, own: string | undefined, date1904: boolean): 
   if (drawn) return drawn
   const read = regionTypedCell(cell, textFormat ?? own, date1904)
   if (read === cell) {
-    const number =
-      own && !excel && !textFormat && !cell.p && readNumber(text, true, regionFormats())
-    return number ? numberCell({}, number, own, date1904) : null
+    // Univer can leave the original string in the mutation the journal saves.
+    if (excel || textFormat || cell.p) return null
+    const number = getNumfmtParseValueFilter(text)
+    if (!number || (!number.z && willLoseNumericPrecision(text))) return null
+    return numberCell({}, { ...number, v: Number(number.v) }, own, date1904)
   }
   if (read?.t === CellValueType.NUMBER) return read
   if (!textFormat) return { v: text, t: read?.t, p: null }
