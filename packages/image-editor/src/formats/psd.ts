@@ -17,6 +17,7 @@ import type { LayerData } from '../codec'
 import { fitScale } from '../doc'
 import { maskValue } from '../layers/mask-value'
 import { blank, type BlendMode, type Pixels } from '../pixels'
+import { ownParts, type OwnParts } from './carry'
 import type { Loss } from './losses'
 import { effectsPatterned, effectsToPsd, effectsUndrawn, styleFromPsd } from './psd-effects'
 import {
@@ -151,6 +152,7 @@ export function decodePsd(file: Uint8Array): {
   width: number
   height: number
   layers: LayerData[]
+  own: OwnParts | undefined
   paper?: PaperId
   /** what the file holds that encodePsd cannot write back */
   loses: Loss[]
@@ -158,6 +160,7 @@ export function decodePsd(file: Uint8Array): {
   undrawn: Loss[]
 } {
   const psd = readPsd(file, { useImageData: true, skipThumbnail: true, skipLinkedFilesData: true })
+  const own = ownParts(file)
   const { width, height } = psd
   // the selected layer (Photoshop's layer selection ids) is the active one
   const selected = new Set(psd.imageResources?.layerSelectionIds?.slice(0, 1) ?? [])
@@ -238,8 +241,9 @@ export function decodePsd(file: Uint8Array): {
       if (lock && (lock.all || (lock.transparency && lock.composite && lock.position)))
         data.locked = true
       else if (lock && Object.values(lock).some(Boolean)) kept.protected = lock
+      if (own) Object.assign(data, own.timing[layer.id! - 1], { id: layer.id })
+      else if (layer.children) data.id = ++ids
       if (layer.children) {
-        data.id = ++ids
         data.kind = 'group'
         if (blend && blend !== 'passThrough') data.blend = blend
         if (!layer.opened) data.folded = true
@@ -284,6 +288,8 @@ export function decodePsd(file: Uint8Array): {
     }
   }
   walk(psd.children ?? [], undefined)
+  // encodePsd numbers layers in editor order, before grouping moves them.
+  if (own) layers.sort((a, b) => a.id! - b.id!)
   // nothing here draws the picture: its own one, not the fill layers' absence
   const drawn = layers.filter((l) => !l.kind).length > empty
   if (!drawn && psd.imageData && (layers.length === empty || loses.has('adjustments'))) {
@@ -304,6 +310,7 @@ export function decodePsd(file: Uint8Array): {
     width,
     height,
     layers,
+    own,
     loses: [...loses],
     undrawn: [...undrawn].filter((loss) => !loses.has(loss)),
     ...(paper ? { paper } : {}),

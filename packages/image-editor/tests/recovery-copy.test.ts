@@ -14,6 +14,7 @@ import { gifFrames } from '../src/formats/gif-frames'
 import { readPngInfo } from '../src/formats/png-info'
 import { decodeTga, encodeTga } from '../src/formats/tga'
 import { decodeTiff } from '../src/formats/tiff'
+import { addAdjustmentLayer, addMask, groupLayer } from '../src/layers/model'
 import type { Layer } from '../src/pixels'
 import { mountEditor } from '../src/shell.svelte'
 import { ascii, exifBlock, icc, jpegFile, page, tiffBlock, XMP_PACKET } from './file-parts'
@@ -155,7 +156,7 @@ describe('a tab restored from its recovery copy', () => {
   it('names the pixel layers from an older copy or an unknown adjustment', async () => {
     const { doc } = adjusted()
     const psd = await saveBytes(doc, 'image/vnd.adobe.photoshop', undefined, undefined)
-    const old = { file: new Uint8Array(), chosen: [], timing: [], flattened: ['Warm'] }
+    const old = { file: new Uint8Array(), chosen: [], timing: [{}, {}, {}], flattened: ['Warm'] }
     const newer = { ...old, adjustments: [{ index: 1, adjustment: { id: 'future', values: {} } }] }
     for (const own of [old, newer]) {
       const tab = await openTab({ ...picture(), bytes: withOwnParts(psd, own) })
@@ -213,6 +214,30 @@ const holds = (b: Uint8Array, part: string) => Buffer.from(b).includes(part)
 const noCanvas = () => vi.stubGlobal('OffscreenCanvas', undefined)
 
 describe('recoveryBytes', () => {
+  it('a grouped Background keeps its pixels under Desaturate', async () => {
+    noCanvas()
+    const doc = new PictureDoc(4, 4, solid(4, 4, white))
+    groupLayer(doc, 'Group')
+    doc.active = 0
+    doc.addLayer(solid(4, 4, black), 'Black')
+    addAdjustmentLayer(doc, 'desaturate', {}, 'Desaturate')
+    const { decoded, doc: back } = await restored(doc, 'image/x-tga')
+    expect(at(decoded.pixels, 0, 0)).toEqual(white)
+    expect(at(back.layers[0]!.pixels, 0, 0)).toEqual(white)
+    expect(back.layers[2]!.adjustment!.id).toBe('desaturate')
+  })
+
+  it('50% red over white stays white after Desaturate and Threshold at 166', async () => {
+    noCanvas()
+    const doc = twoLayers()
+    doc.layers[1]!.opacity = 0.5
+    addMask(doc, 1)
+    addAdjustmentLayer(doc, 'desaturate', {}, 'Desaturate')
+    addAdjustmentLayer(doc, 'threshold', { level: 166 }, 'Threshold')
+    const { decoded } = await restored(doc, 'image/x-tga')
+    expect(at(decoded.pixels, 0, 0)).toEqual(white)
+  })
+
   it('keeps texts, masks, groups, blend modes, opacity, hidden and locked layers, and adjustments', async () => {
     noCanvas()
     const doc = new PictureDoc(40, 30, solid(40, 30, white))
@@ -251,7 +276,7 @@ describe('recoveryBytes', () => {
     expect(written!.parent).toBe(folder!.id)
     expect(folder).toMatchObject({ kind: 'group', folded: true })
     expect(masked!.blend).toBe('multiply')
-    expect(masked!.opacity).toBeCloseTo(0.5, 2)
+    expect(masked!.opacity).toBe(0.5)
     expect(at(masked!.mask!.pixels, 3, 3)).toEqual(black)
     expect(hidden).toMatchObject({ visible: false, locked: true })
     expect(at(hidden!.pixels, 3, 3)).toEqual(red)

@@ -398,8 +398,8 @@ export interface OwnParts {
   file: Uint8Array
   /** the save options chosen for that format */
   chosen: [SaveType, SaveOptions][]
-  /** each layer's place in an animation, which PSD has none of */
-  timing: Pick<LayerData, 'delay' | 'anim'>[]
+  /** PSD has no frame timing and rounds opacity to a byte */
+  timing: Partial<Pick<LayerData, 'delay' | 'anim' | 'opacity'>>[]
   /** the names of the adjustment layers PSD has none of, which are pixels in the copy */
   flattened?: string[]
   adjustments?: { index: number; adjustment: NonNullable<LayerData['adjustment']> }[]

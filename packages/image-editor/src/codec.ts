@@ -710,10 +710,7 @@ export async function recoveryBytes(
           chosen: options ? [[type, options]] : [],
           adjustments,
           flattened: adjustments.map(({ index }) => doc.layers[index]!.name),
-          timing: doc.layers.map(({ delay, anim }) => ({
-            ...(delay !== undefined && { delay }),
-            ...(anim && { anim }),
-          })),
+          timing: doc.layers.map(({ delay, anim, opacity }) => ({ delay, anim, opacity })),
         },
         paper: doc.paper,
       },

@@ -5348,8 +5348,9 @@ none`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG's co
   - An older version of GladOffice (the web app put back, or an older desktop app on the same
     profile) opens such a copy as a PSD under the picture's name: the layers are there, but a Save
     with no edit since writes the PSD's bytes under that name.
-  - For adjustments PSD cannot represent, resource 4719 also keeps the layer index, adjustment
-    id and values. Restore makes these layers editable again. For an older copy without settings
+  - Resource 4719 keeps each layer's exact opacity and, for adjustments PSD cannot represent,
+    the adjustment id and values. Restore uses the PSD layer ids to recover the original order
+    across groups and makes the adjustments editable again. For an older copy without settings
     or a newer adjustment the editor does not know, it keeps the PSD pixels and names those
     layers once in the notice. A text's shadow stays drawn but not editable, and the selection
     and the history are gone. A PSD that cannot be made
@@ -5361,6 +5362,8 @@ none`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG's co
   - Acceptance (`tests/recovery-copy.test.ts`): `shows the layers and saves in the format its name
 says, asking nothing`, `a plain Save that names its own format asks nothing and
 keeps the spelling of the name`, `reopens Temperature and tint with its saved values`,
+    `a grouped Background keeps its pixels under Desaturate`,
+    `50% red over white stays white after Desaturate and Threshold at 166`,
     `names the pixel layers from an older copy or an unknown adjustment`, `keeps the layers and the name of a picture never saved`, `keeps texts,
 masks, groups, blend modes, opacity, hidden and locked layers, and adjustments`, `a restored
 photo's Save keeps its camera data`, `a restored TIFF's Save keeps its text tags and profile, and
