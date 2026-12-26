@@ -638,8 +638,8 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   In Word a bookmark is a position in the text; the editor knows only its paragraph. So after a
   join, Enter leaves all of them with one half, and a cross-reference to the second leads to the
   first; Undo sets them apart. In a table cell each stays at its text, as the cell's writer keeps
-  the file's own. A bookmark that starts in one paragraph and
-  ends in another still loses its end when the paragraph where it ends is joined
+  the file's own. A bookmark that starts in an earlier paragraph ends on the joined paragraph.
+  - `keep the end of a bookmark that starts in an earlier paragraph`
   - `keep each bookmark exactly once in any order of joins, splits, Undo and Redo`
   - `the second half of a split paragraph joined to the end of a section writes them once`
   - `in a table cell each keep their bookmark at its text, also after Enter`

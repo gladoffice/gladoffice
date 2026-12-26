@@ -28,7 +28,7 @@ import { parseRunBorderAttr } from '../run-border'
 import { parseTextOutlineAttr } from '../text-outline'
 import { parseGlowAttr, parseTextEffectAttr } from '../text-effects'
 import type { PmMark, PmNode } from '../convert'
-import { FLAG_MARKS } from '../revision-fields'
+import { FLAG_MARKS, PARAGRAPH_ANCHORS } from '../revision-fields'
 import { WRAPPER_MARKS } from './to-pm-inline'
 import { keptKey, keptLink, keptRun } from './run-kept'
 import { indentSame, normalizedFormat } from './signatures'
@@ -257,10 +257,9 @@ export function nodeFormat(node: PmNode): ParaFormat | undefined {
 export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
   const runs = inlineToRuns(node.content ?? [])
   const format = nodeFormat(node)
-  const bookmarks = nodeBookmarks(node, 'bookmarks')
-  const hiddenBookmarks = nodeBookmarks(node, 'hiddenBookmarks')
-  const commentStarts = nodeBookmarks(node, 'commentStarts')
-  const commentEnds = nodeBookmarks(node, 'commentEnds')
+  const anchors = Object.fromEntries(
+    PARAGRAPH_ANCHORS.map((name) => [name, nodeBookmarks(node, name)]),
+  )
   const sdtShell = nodeShell(node)
   const marks = {
     paraMarkIns: (node.attrs?.paraMarkIns as string | null | undefined) ?? null,
@@ -274,10 +273,7 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
       ...(node.attrs?.outlineOnly ? { outlineOnly: true } : {}),
       styleId: (node.attrs?.styleId as string) ?? undefined,
       format,
-      bookmarks,
-      hiddenBookmarks,
-      commentStarts,
-      commentEnds,
+      ...anchors,
       runs,
       ...(sdtShell ? { sdtShell } : {}),
       ...(pPrChange !== undefined ? { pPrChange: pPrChange ?? null } : {}),
@@ -298,10 +294,7 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
         },
         ...itemOutline(node.attrs?.outlineLevel),
         format,
-        bookmarks,
-        hiddenBookmarks,
-        commentStarts,
-        commentEnds,
+        ...anchors,
         runs,
         ...(sdtShell ? { sdtShell } : {}),
         ...(pPrChange !== undefined ? { pPrChange: pPrChange ?? null } : {}),
@@ -312,10 +305,7 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
     return {
       type: 'paragraph',
       format,
-      bookmarks,
-      hiddenBookmarks,
-      commentStarts,
-      commentEnds,
+      ...anchors,
       runs: [{ text: '• ' }, ...runs],
       ...(sdtShell ? { sdtShell } : {}),
     }
@@ -326,10 +316,7 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
     type: 'paragraph',
     styleId: (node.attrs?.styleId as string) ?? undefined,
     format,
-    bookmarks,
-    hiddenBookmarks,
-    commentStarts,
-    commentEnds,
+    ...anchors,
     runs,
     ...(sdtShell ? { sdtShell } : {}),
     // carry pPrChange through: null means "user accepted/rejected, strip from rawPPr"
@@ -351,7 +338,7 @@ export function nodeShell(node: PmNode): SdtShell | undefined {
 
 export function nodeBookmarks(
   node: PmNode,
-  attr: 'bookmarks' | 'hiddenBookmarks' | 'commentStarts' | 'commentEnds',
+  attr: (typeof PARAGRAPH_ANCHORS)[number],
 ): string[] | undefined {
   const value = node.attrs?.[attr] as string[] | null | undefined
   return Array.isArray(value) && value.length > 0 ? value : undefined

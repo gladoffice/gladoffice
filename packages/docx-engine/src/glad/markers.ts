@@ -37,15 +37,22 @@ function oneMarkerPerComment(xml: string): string {
 
 const BOOKMARK_RE = /<w:bookmark(Start|End)\b[^>]*?(?:\/>|>\s*<\/w:bookmark(?:Start|End)>)/g
 
+function orders(body: string) {
+  const order = new Map<string, string>()
+  for (const [tag, side] of body.matchAll(BOOKMARK_RE))
+    order.set(idOf(tag), (order.get(idOf(tag)) ?? '') + side![0])
+  return order
+}
+
+export function bookmarkEndsOf(xml: string) {
+  if (!xml.includes('<w:bookmarkEnd')) return
+  const ends = [...orders(xml)].flatMap(([id, order]) => (order === 'E' ? [id] : []))
+  return ends.length ? ends : undefined
+}
+
 /** a bookmark that was one pair stays one: its first start and last end after it. Without an end it
  * ends where it starts; an end without its start goes */
 function pairedBookmarks(xml: string, original: string): string {
-  const orders = (body: string) => {
-    const order = new Map<string, string>()
-    for (const [tag, side] of body.matchAll(BOOKMARK_RE))
-      order.set(idOf(tag), (order.get(idOf(tag)) ?? '') + side![0])
-    return order
-  }
   const [was, now, seen] = [orders(original), orders(xml), new Map<string, number>()]
   return xml.replace(BOOKMARK_RE, (tag: string, side: string) => {
     const id = idOf(tag)
