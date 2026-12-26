@@ -286,7 +286,6 @@ export const DocListItem = Node.create({
                     docxIndex: null,
                     bookmarks: null,
                     hiddenBookmarks: null,
-                    bookmarkEnds: null,
                     commentStarts: null,
                     commentEnds: null,
                     // kept on one half only (keepOnSplit: false): the item's own

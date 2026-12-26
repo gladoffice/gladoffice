@@ -2767,8 +2767,6 @@ export function generateParagraphXml(block: GeneratedBlock, ctx: GenerateContext
     crossStarts +
     generateRunsXml(withBookmarkEnds(block.runs, own.ends), ctx) +
     crossEnds +
-    (block.bookmarkEnds?.map((id) => `<w:bookmarkEnd w:id="${escapeXmlAttr(id)}"/>`).join('') ??
-      '') +
     marks.ends
   if (block.rawPPr !== undefined) return `<w:p>${block.rawPPr}${content}</w:p>`
 

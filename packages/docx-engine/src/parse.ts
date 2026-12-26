@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { bookmarkEndsOf } from './glad/markers'
 import { drawingRelSizeOf } from './relative-size'
 import JSZip from 'jszip'
 import { isEastAsianLangTag } from './char-class'
@@ -3115,11 +3114,9 @@ function buildTextParagraph(
       }
     }
   }
-  const textXml = stripTextboxes(xml)
-  const { bookmarks, hiddenBookmarks } = bookmarkNamesOf(textXml, runs)
-  const bookmarkEnds = bookmarkEndsOf(textXml)
+  const { bookmarks, hiddenBookmarks } = bookmarkNamesOf(stripTextboxes(xml), runs)
   const { commentStarts, commentEnds } = crossParaCommentMarkers(
-    textXml,
+    stripTextboxes(xml),
     new Set(runs.flatMap((run) => run.commentIds ?? [])),
   )
 
@@ -3195,7 +3192,6 @@ function buildTextParagraph(
       rawPPr,
       bookmarks,
       hiddenBookmarks,
-      bookmarkEnds,
       commentStarts,
       commentEnds,
       runs,
@@ -3216,7 +3212,6 @@ function buildTextParagraph(
       rawPPr,
       bookmarks,
       hiddenBookmarks,
-      bookmarkEnds,
       commentStarts,
       commentEnds,
       runs,
@@ -3232,7 +3227,6 @@ function buildTextParagraph(
     rawPPr,
     bookmarks,
     hiddenBookmarks,
-    bookmarkEnds,
     commentStarts,
     commentEnds,
     runs,

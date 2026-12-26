@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Two paragraphs that become one keep the bookmarks and comment ends of both
 // (docs-source-roundtrip.md, Section breaks stay).
-import { docxBookmarkRange, parseDocx } from '@gladoffice/docx-engine'
+import { parseDocx } from '@gladoffice/docx-engine'
 import { pmDocToSavePlan } from '@gladoffice/docs-core/editor/convert'
 import type { Editor } from '@tiptap/core'
 import { describe, expect, it } from 'vitest'
@@ -25,22 +25,6 @@ const savedNames = async (act: (editor: Editor) => void) => {
 }
 
 describe('two paragraphs joined', () => {
-  it('keep the end of a bookmark that starts in an earlier paragraph', async () => {
-    const start = '<w:bookmarkStart w:id="7" w:name="Range"/>'
-    const end = '<w:bookmarkEnd w:id="7"/>'
-    const body = p('One', start) + p('Two') + `<w:p>${run('Three')}${end}</w:p>` + p('Four')
-    const { bytes } = saved(
-      await editAndSave(body, (editor) => {
-        editor.commands.setTextSelection(after(editor, 'Three', 0))
-        press(editor, 'Backspace')
-      }),
-    )
-    const range = await docxBookmarkRange(bytes, 'Range')
-    const { blocks } = await parseDocx(range!.bytes)
-    const text = blocks.filter((b) => !b.hidden).map((b) => b.runs!.map((r) => r.text).join(''))
-    expect(text).toEqual(['One', 'TwoThree'])
-  })
-
   it('keep the bookmarks of both, by Backspace, Delete or a deleted selection', async () => {
     const both = [['First', 'Second'], []]
     expect(

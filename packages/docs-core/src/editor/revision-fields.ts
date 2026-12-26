@@ -103,7 +103,6 @@ export const PARAGRAPH_STRUCTURE_FIELDS = [
 export const PARAGRAPH_ANCHORS = [
   'bookmarks',
   'hiddenBookmarks',
-  'bookmarkEnds',
   'commentStarts',
   'commentEnds',
 ] as const

@@ -60,7 +60,6 @@ export function blockToPmNode(
           outlineOnly: block.outlineOnly ?? null,
           bookmarks: block.bookmarks ?? null,
           hiddenBookmarks: block.hiddenBookmarks ?? null,
-          bookmarkEnds: block.bookmarkEnds ?? null,
           commentStarts: block.commentStarts ?? null,
           commentEnds: block.commentEnds ?? null,
           // a heading in a content control (a bibliography's title) carries the control's
@@ -85,7 +84,6 @@ export function blockToPmNode(
           ...ownOutlineLevel(block.rawPPr),
           bookmarks: block.bookmarks ?? null,
           hiddenBookmarks: block.hiddenBookmarks ?? null,
-          bookmarkEnds: block.bookmarkEnds ?? null,
           commentStarts: block.commentStarts ?? null,
           commentEnds: block.commentEnds ?? null,
           sdtShell: block.sdtShell ? JSON.stringify(block.sdtShell) : null,
@@ -104,7 +102,6 @@ export function blockToPmNode(
           aiChanged: false,
           bookmarks: block.bookmarks ?? null,
           hiddenBookmarks: block.hiddenBookmarks ?? null,
-          bookmarkEnds: block.bookmarkEnds ?? null,
           commentStarts: block.commentStarts ?? null,
           commentEnds: block.commentEnds ?? null,
           sdtShell: block.sdtShell ? JSON.stringify(block.sdtShell) : null,
