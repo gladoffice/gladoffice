@@ -39,6 +39,9 @@ const cellsIn = ({ type, content = [] }: PmNode): PmNode[] =>
       ? content.flatMap(cellsIn)
       : []
 
+const isStruck = ({ attrs }: PmNode) =>
+  (attrs?.blockRevision as Block['blockRevision'])?.kind === 'del'
+
 interface MergedCell extends OpenedCell {
   /** a live cell with its paragraphs counted as in this one */
   numbered: (node: PmNode, model: TableCell) => [PmNode, TableCell]
@@ -135,11 +138,13 @@ export function cellWriter(
     return cells
   }
 
-  // the pieces of a split cell share its place: the first, which has its content, is it
+  // the pieces of a split cell share its place: the first, which has its content, is it. A table
+  // struck under Track Changes shares its places with the new one: it is what the file holds
   let holders: Map<unknown, PmNode> | undefined
   const holderOf = (place: unknown) => {
     holders ??= new Map(
-      cellsIn(doc)
+      [...doc.content!.filter(isStruck), ...doc.content!]
+        .flatMap(cellsIn)
         .reverse()
         .flatMap((cell) => placesOf(cell.attrs).map((place) => [place, cell] as const)),
     )
