@@ -15,6 +15,7 @@ export type FaultKind =
   | 'overlap'
   /** a control or text beyond the window or its dialog, out of reach */
   | 'outside'
+  | 'offscreen'
   /** seen in English, wholly cut away in this language (the caller compares) */
   | 'gone'
   /** an empty field's hint is longer than the field */
@@ -24,7 +25,7 @@ export interface Fault {
   kind: FaultKind
   /** pixels over */
   over: number
-  /** whether the text belongs to something a person presses or types in */
+  /** a control, or a surface whose close button or greater part is out of reach */
   control: boolean
   text: string
   /** the other text of an overlap, or the box that cuts */
@@ -116,7 +117,6 @@ export async function measureOverflow({
   }
 
   const dir = document.documentElement
-  if (wide) dir.setAttribute('data-overflow-wide', '')
   let sheet: HTMLStyleElement | undefined
   if (wide) {
     sheet = document.createElement('style')
@@ -310,7 +310,8 @@ export async function measureOverflow({
   const screen: Box = { l: 0, t: 0, r: dir.clientWidth, b: dir.clientHeight }
   const pageScrolls = (document.scrollingElement?.scrollWidth ?? 0) > dir.clientWidth + 1
   const pageScrollsDown = (document.scrollingElement?.scrollHeight ?? 0) > dir.clientHeight + 1
-  const dialogOf = (el: Element) => el.closest('[role="dialog"], [role="alertdialog"], dialog')
+  const dialogs = '[role="dialog"], [role="alertdialog"], dialog'
+  const surfaces = `${dialogs}, [role="menu"], [role="listbox"], :popover-open:not([role="status"], [role="alert"])`
   const seen: { el: Element; box: Box; text: string; path: string; node?: Node }[] = []
 
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
@@ -421,8 +422,34 @@ export async function measureOverflow({
     }
   }
 
+  const reachable = (el: Element, box: Box) => {
+    const view = { ...screen }
+    for (let at = el; at !== dir;) {
+      if (style(at).position === 'fixed' || at.matches(':popover-open, :modal')) break
+      at = at.parentElement!
+      // When the root's overflow is visible, the body sets the viewport's scrolling.
+      const s = style(at === dir && style(dir).overflow === 'visible' ? document.body : at)
+      if (/auto|scroll/.test(s.overflowX) || (at === dir && s.overflowX === 'visible')) {
+        const width = at.scrollWidth - at.clientWidth
+        const left = at.scrollLeft + (s.direction === 'rtl' ? width : 0)
+        view.l -= left
+        view.r += width - left
+      }
+      if (/auto|scroll/.test(s.overflowY) || (at === dir && s.overflowY === 'visible')) {
+        view.t -= at.scrollTop
+        view.b += at.scrollHeight - at.clientHeight - at.scrollTop
+      }
+    }
+    const w = Math.min(box.r, view.r) - Math.max(box.l, view.l)
+    const h = Math.min(box.b, view.b) - Math.max(box.t, view.t)
+    return {
+      over: Math.max(view.l - box.l, box.r - view.r, view.t - box.t, box.b - view.b),
+      area: Math.max(0, w) * Math.max(0, h),
+    }
+  }
+
   // fields: a hint longer than the empty field, and controls out of reach
-  for (const el of document.querySelectorAll<HTMLElement>(CONTROL)) {
+  for (const el of document.querySelectorAll<HTMLElement>(`${CONTROL}, ${surfaces}`)) {
     if (el.closest(`${content}, [inert]`) || !visible(el)) continue
     const box = rectOf(el)
     if (box.r - box.l <= 2 || box.b - box.t <= 2) continue
@@ -430,6 +457,19 @@ export async function measureOverflow({
       el.getAttribute('aria-label') ?? el.getAttribute('title') ?? el.textContent ?? '',
     )
     const at = path(el)
+    if (el.matches(surfaces)) {
+      if (el.role === 'listbox' && !/absolute|fixed/.test(style(el).position)) continue
+      const { over, area } = reachable(el, box)
+      if (over <= 1) continue
+      const close = el.querySelector(
+        '[data-close], button[class*="-close"], button[aria-label="Close" i]',
+      )
+      const control =
+        area * 2 < (box.r - box.l) * (box.b - box.t) ||
+        (!!close && visible(close) && !reachable(close, rectOf(close)).area)
+      add('offscreen', el, name, over, box, at, { control })
+      continue
+    }
     if (
       (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) &&
       el.placeholder &&
@@ -465,9 +505,9 @@ export async function measureOverflow({
       add('outside', el, name, beyond, box, at, { control: true })
       continue
     }
-    const dialog = dialogOf(el)
+    const dialog = el.closest(dialogs)
     // the dialog's own box can be a full window layer: only a painted one is its edge
-    if (dialog && dialog !== el && !/, 0\)$|transparent/.test(style(dialog).backgroundColor)) {
+    if (dialog && !/, 0\)$|transparent/.test(style(dialog).backgroundColor)) {
       const d = rectOf(dialog)
       const past = Math.max(box.r - d.r, d.l - box.l, box.b - d.b, d.t - box.t)
       let placed = false
@@ -544,7 +584,6 @@ export async function measureOverflow({
   }
   out.components = [...components]
   sheet?.remove()
-  dir.removeAttribute('data-overflow-wide')
   if (wide) for (let i = 0; i < 2; i++) await frame()
   return out
 }

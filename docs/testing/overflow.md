@@ -58,7 +58,8 @@ level, four deep, then the context menus of one of each kind of row, tab and can
 a table, a picture or a shape selected (`overflow-samples.ts`). A surface stays open through the
 language switch; one that closes is opened again in that language. What it did not open is listed
 in `missed` with the reason. The report also counts the components that draw a menu, a dialog or a
-popover, in the source and as seen on the page.
+popover, in the source and as seen on the page. The shell reports paths from `apps/web/`,
+so `src/components/BarMenu.svelte` counts as `apps/web/src/components/BarMenu.svelte`.
 
 ## Long content
 
@@ -75,6 +76,10 @@ label gives, a scrollable box, text for screen readers and document content are 
 pass spaces the letters 10 % wider, as another system font would; what only it finds is marked
 `wide`. `overflow.detector.walk.ts` proves it on planted faults and correct look-alikes. It does
 not see text drawn on a canvas or by CSS `content`.
+
+The detector also checks the whole box of a dialog, menu or popover, even when none of its text
+is in sight. Any part outside the window that scrolling cannot bring into view is an `offscreen`
+find. It is P1 if the close button or more than half the area is out of reach, otherwise P2.
 
 ## Output
 

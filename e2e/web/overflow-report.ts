@@ -42,6 +42,7 @@ const rank = (find: Find): Rank => {
   if (find.wide || find.kind === 'ellipsis' || find.kind === 'placeholder') return 'P3'
   // the tail of a letter, no more
   if (find.kind === 'cut-height' && find.over <= 2.5) return 'P3'
+  if (find.kind === 'offscreen' && find.control) return 'P1'
   if (find.control && (find.kind === 'gone' || (find.kind === 'outside' && find.over > 8)))
     return 'P1'
   return 'P2'
@@ -120,7 +121,7 @@ const shown = new Set(
     .flatMap((part) => part.components)
     .map((file) => file.replace(/^.*?\/?((?:apps|packages)\/)/, '$1')),
 )
-const unseen = surfaces.filter((file) => !shown.has(file)).sort()
+const unseen = surfaces.filter((file) => !shown.has(file.replace(/^apps\/web\//, ''))).sort()
 
 const count = (list: { reason: string }[]) => {
   const by = new Map<string, number>()

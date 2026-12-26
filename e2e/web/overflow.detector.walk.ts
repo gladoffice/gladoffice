@@ -9,39 +9,39 @@ const row = 'width: 90px; white-space: nowrap;'
 
 /** each fault's id is the kind the detector must give it */
 const faults: [FaultKind, string, string][] = [
-  ['cut', 'cut', `<button class="t" style="${row} overflow: hidden">${long}</button>`],
+  ['cut', 'cut', `<button style="${row} overflow: hidden">${long}</button>`],
   [
     'cut-height',
     'height',
-    `<div class="t" style="height: 16px; font: 14px/22px sans-serif; overflow: hidden; width: 100px">${long}</div>`,
+    `<div style="height: 16px; font: 14px/22px sans-serif; overflow: hidden; width: 100px">${long}</div>`,
   ],
   [
     'ellipsis',
     'dots',
-    `<div class="t" style="${row} overflow: hidden; text-overflow: ellipsis">${long}</div>`,
+    `<div style="${row} overflow: hidden; text-overflow: ellipsis">${long}</div>`,
   ],
-  ['spill', 'spill', `<button class="t" style="${row}">${long}</button>`],
+  ['spill', 'spill', `<button style="${row}">${long}</button>`],
   [
     'overlap',
     'overlap',
-    `<div style="display: flex; width: 120px; white-space: nowrap"><span class="t" style="width: 60px">${long}</span><span>Other text</span></div>`,
+    `<div style="display: flex; width: 120px; white-space: nowrap"><span style="width: 60px">${long}</span><span>Other text</span></div>`,
   ],
   [
     'outside',
     'window',
-    `<div style="position: fixed; left: calc(100vw - 40px); top: 4px; width: 200px"><button class="t">Apply now</button></div>`,
+    `<div style="position: fixed; left: calc(100vw - 40px); top: 4px; width: 200px"><button>Apply now</button></div>`,
   ],
   [
     'outside',
     'dialog',
-    `<div role="dialog" style="background: #eee; width: 120px; height: 40px; display: flex"><button class="t" style="margin-left: 80px; flex: none">Cancel all</button></div>`,
+    `<div role="dialog" style="background: #eee; width: 120px; height: 40px; display: flex"><button style="margin-left: 80px; flex: none">Cancel all</button></div>`,
   ],
-  ['placeholder', 'hint', `<input class="t" style="width: 60px" placeholder="${long}" />`],
+  ['placeholder', 'hint', `<input style="width: 60px" placeholder="${long}" />`],
   // Thai marks above and below the letters, in a row made for Latin
   [
     'cut-height',
     'thai',
-    `<div class="t" style="height: 12px; font: 16px/12px 'Noto Sans Thai', sans-serif; overflow: hidden">ที่นี่ผู้ใหญ่ญู่</div>`,
+    `<div style="height: 12px; font: 16px/12px 'Noto Sans Thai', sans-serif; overflow: hidden">ที่นี่ผู้ใหญ่ญู่</div>`,
   ],
 ]
 
@@ -131,4 +131,27 @@ test('the detector names every planted fault and nothing else', async ({ page })
     page.evaluate(measureOverflow, { wide, content: CONTENT }).then((m) => m.faults)
   expect(await measure(false)).toEqual([])
   expect(await measure(true)).toMatchObject([{ kind: 'cut', wide: true }])
+})
+
+test('the detector flags surfaces that scrolling cannot reach', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 798 })
+  await page.setContent(`<!doctype html><style>
+    body { overflow: hidden }
+    section { position: fixed; width: 200px; height: 100px; left: 0 }
+  </style>
+  <section role="dialog" aria-label="Model library" style="position: absolute; top: 2546px"></section>
+  <section role="menu" style="top: 760px"></section>
+  <section role="dialog" style="top: -30px"><button data-close>×</button></section>
+  <div popover style="inset: 200px auto auto 210px; margin: 0; border: 0; padding: 0; width: 200px; height: 100px"></div>
+  <div dir="rtl" style="overflow: auto; height: 100px">
+    <div role="menu" style="margin: 900px 500px 0 0; width: 80px; height: 80px"></div>
+  </div>`)
+  await page.evaluate(() => document.querySelector<HTMLElement>('[popover]')!.showPopover())
+  const { faults } = await page.evaluate(measureOverflow, { wide: false, content: CONTENT })
+  expect(faults).toMatchObject([
+    { kind: 'offscreen', text: 'Model library', over: 1848, control: true },
+    { kind: 'offscreen', over: 62, control: true },
+    { kind: 'offscreen', over: 30, control: true },
+    { kind: 'offscreen', over: 20, control: false },
+  ])
 })

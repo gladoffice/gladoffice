@@ -25,18 +25,16 @@ export const carrier: Record<Variant, string> = {
 
 type Texts = Record<string, string>
 type ByLang = Record<string, Texts>
-export interface Dictionaries {
+interface Dictionaries {
   folders: Record<string, ByLang>
   inline: Record<string, { table: string; langs: ByLang }>
 }
 /** per dictionary, the chosen whole translations of the two mixed variants */
-export type Chosen = Record<string, Record<'widest' | 'word', Texts>>
+type Chosen = Record<string, Record<'widest' | 'word', Texts>>
 
 export interface Prepared {
   dictionaries: Dictionaries
   chosen: Chosen
-  /** the fonts the measuring browser had; the choice depends on them */
-  fonts: string
 }
 
 const languagesOf = (d: Dictionaries): [string, ByLang][] => [
@@ -99,6 +97,7 @@ export async function prepare(browser: Browser, cache: string): Promise<Prepared
     maxBuffer: 256 * 1024 * 1024,
     encoding: 'utf8',
   })
+  // the fonts the measuring browser had; the choice depends on them
   const fonts = execFileSync('fc-match', ['Noto Sans', 'family', 'fontversion'], {
     encoding: 'utf8',
   }).trim()
@@ -107,7 +106,7 @@ export async function prepare(browser: Browser, cache: string): Promise<Prepared
   const file = join(cache, `variants-${hash.digest('hex').slice(0, 16)}.json`)
   const dictionaries = JSON.parse(json) as Dictionaries
   if (existsSync(file))
-    return { dictionaries, fonts, chosen: JSON.parse(readFileSync(file, 'utf8')) as Chosen }
+    return { dictionaries, chosen: JSON.parse(readFileSync(file, 'utf8')) as Chosen }
   const jobs: { dictionary: string; key: string; translations: [string, string][] }[] = []
   for (const [dictionary, langs] of languagesOf(dictionaries))
     for (const [key, english] of Object.entries(langs.en!))
@@ -137,7 +136,7 @@ export async function prepare(browser: Browser, cache: string): Promise<Prepared
   }
   mkdirSync(cache, { recursive: true })
   writeFileSync(file, JSON.stringify(chosen))
-  return { dictionaries, chosen, fonts }
+  return { dictionaries, chosen }
 }
 
 /** the texts of `variant` in one dictionary */

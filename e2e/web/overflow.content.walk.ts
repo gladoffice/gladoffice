@@ -2,7 +2,7 @@
 // The overflow walk with long user content (docs/testing/overflow.md, Long content): a file
 // whose own name and inner names are long, as many words and as one word of 120 characters.
 import { editorRoot } from '../sweep/clicker'
-import { dropFile, editor, type Kind } from './helpers'
+import { dropFile, editor } from './helpers'
 import { dealt, leave, minutes, openPage, out, say, test, wanted, widths } from './overflow-fixture'
 import { longFiles } from './overflow-samples'
 import { longWord, longWords, Walk } from './overflow-walk'
@@ -26,7 +26,7 @@ for (const { id, kind, extension, bytes } of longFiles.filter(wanted))
           await leave(page)
           await page.goto('/')
           await dropFile(page, `${text}.${extension}`, file, '')
-          await editor(page, kind as Kind)
+          await editor(page, kind)
           return editorRoot(page, kind)
         }
         const root = await fresh()

@@ -36,7 +36,7 @@ const states: Partial<Record<string, State[]>> = {
   design: [element('text'), element('shape'), element('image')],
 }
 
-export interface Target {
+interface Target {
   id: string
   kind: Kind
   states: State[]
