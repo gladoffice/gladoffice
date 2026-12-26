@@ -17,6 +17,7 @@ it("a card's page has small pictures and leaves the template alone", async () =>
   const before = structuredClone(page)
   const small = structuredClone(before) as unknown as { elements: { src: string }[] }
   small.elements[0]!.src = 'https://app.example.test/card-pictures/sea%20view.webp'
-  expect(cardPage!(page)).toEqual(small)
+  expect(cardPage!(page, [])).toEqual(small)
+  expect(cardPage!(page, [small.elements[0]!.src])).toEqual(before)
   expect(page).toEqual(before)
 })

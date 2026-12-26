@@ -72,13 +72,8 @@
   /** a website card's first hover asks for the whole first page (drawn only then) */
   let full = $state(false)
   const website = $derived(meta.category === 'website')
-  /** a small picture did not load (a newer template than this build's): the full ones show */
-  let smallFailed = $state(false)
-  const firstPage = $derived(
-    template && library.cardPage && !smallFailed
-      ? library.cardPage(template.pages[0])
-      : template?.pages[0],
-  )
+  /** addresses of pictures that did not load: the full one shows in place of a small one */
+  let failed = $state.raw<string[]>([])
   const pageHeight = $derived(template ? (template.pages[0]?.height ?? template.height) : 0)
   /** how far (page px) the hover scroll goes: the page below the first screen the card shows */
   const scrollBy = $derived(
@@ -306,14 +301,15 @@
             }}
           ></video>
         {/if}
-      {:else if template && firstPage && near && PageThumbnail}
+      {:else if template && near && PageThumbnail}
+        {@const firstPage = library.cardPage?.(template.pages[0], failed) ?? template.pages[0]}
         <!-- fill the card box with a scaled live render of page 1; inert: a picture of the
              template, not text of the card (accessibility.md, Home targets and contrast) -->
         <div
           bind:contentRect={bounds}
           class="live"
           inert
-          onerrorcapture={() => (smallFailed = true)}
+          onerrorcapture={(e) => (failed = [...failed, (e.target as HTMLImageElement).src])}
         >
           {#if width > 0}
             <div class="card-scroll">

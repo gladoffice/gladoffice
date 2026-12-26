@@ -2246,12 +2246,14 @@ outside the fixed shards fail the build check`.
     template and picture sites are nearly full. A picture on several cards has the largest size
     needed; one that would not get smaller is copied. The strip's cards read them through
     `TemplateLibrary.cardPage`; the gallery, previews and opened designs keep the full pictures,
-    and so do page backgrounds, shape fills and a phone card's later screens. A card whose small
-    picture does not load draws the full ones. The service worker keeps them in the template
-    cache. Dev servers, sparse builds and the apps' builds (`GLADOFFICE_MODELS_URL`) have none.
+    and so do page backgrounds, shape fills and a phone card's later screens. A small picture
+    that does not load gives way to its full one, alone. The service worker keeps them in the
+    template cache. Offline, a preview has the full pictures only if they were fetched before: a
+    card seen on Home alone has left its small ones. Dev servers, sparse builds and the apps' builds (`GLADOFFICE_MODELS_URL`) have none.
     Acceptance: `writes each card picture at twice the size its card draws it`
     (`apps/web/tests/card-pictures.test.ts`), `a card's page has small pictures and leaves the
-template alone` (`packages/templates/src/card-page.test.ts`), `Home's cards show small
+template alone` (`packages/templates/src/card-page.test.ts`), `only the picture that fails
+falls back to the full one` (`packages/artboard/src/gallery/card-pictures.test.ts`), `Home's cards show small
 pictures and a preview the full ones`, `a Home card without its small picture shows the full
 one` (`e2e/web/template-card-shapes.spec.ts`).
   - Style pictures and thumbnails (2026-10-20). The style pictures of the image library
