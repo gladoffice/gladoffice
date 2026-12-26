@@ -514,6 +514,17 @@ describe('the cells of a row', () => {
   const START =
     grid(2, `<w:tr>${cell('K1')}${cell('K2')}</w:tr><w:tr>${cell('K3')}${cell('K4')}</w:tr>`) + TAIL
 
+  it('a paste that would split a cell across rows leaves the table intact', async () => {
+    await act(START + p('Title', '<w:pStyle w:val="Heading1"/>'), (editor) => {
+      track(editor)
+      const { doc } = editor.state
+      const copy = TextSelection.create(doc, after(editor, 'Tail', 0), after(editor, 'Title'))
+      editor.commands.setTextSelection(after(editor, 'K1', 1))
+      editor.view.dispatch(editor.state.tr.replaceSelection(copy.content()))
+      expect(editor.state.doc.eq(doc)).toBe(true)
+    })
+  })
+
   for (const [name, command, to] of [
     ['merged side by side', mergeCells, 'K2'],
     ['merged one under another', mergeCells, 'K3'],
