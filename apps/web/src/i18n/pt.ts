@@ -303,6 +303,8 @@ export default {
   pickerFailedDownload:
     'A caixa de diálogo de salvamento do navegador não abriu, então “{name}” está sendo baixado em vez disso. Verifique os downloads do navegador.',
   savedName: '“{name}” salvo.',
+  savedWithoutFonts:
+    'Salvo. Outros dispositivos podem exibir fontes diferentes porque não foi possível incorporar {fonts}.',
   downloadedButNoRecovery:
     'O download começou, mas a cópia de recuperação do navegador não pôde ser atualizada: {error}',
   savedButNoRecovery:

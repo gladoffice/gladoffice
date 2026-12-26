@@ -293,6 +293,7 @@ export default {
   pickerFailedDownload:
     '浏览器的保存对话框未能打开，因此改为下载“{name}”。请查看浏览器的下载列表。',
   savedName: '已保存“{name}”。',
+  savedWithoutFonts: '已保存。由于无法嵌入{fonts}，其他设备上显示的字体可能不同。',
   downloadedButNoRecovery: '下载已开始，但浏览器中的恢复副本无法更新：{error}',
   savedButNoRecovery: '文件已保存，但浏览器中的恢复副本无法更新：{error}',
   saveFailed: '无法保存“{name}”：{error}',

@@ -301,6 +301,8 @@ export default {
   pickerFailedDownload:
     'Hộp thoại lưu của trình duyệt không mở được, nên “{name}” đang được tải xuống thay thế. Kiểm tra mục tải xuống của trình duyệt.',
   savedName: 'Đã lưu “{name}”.',
+  savedWithoutFonts:
+    'Đã lưu. Thiết bị khác có thể hiển thị phông chữ khác vì không nhúng được {fonts}.',
   downloadedButNoRecovery:
     'Đã bắt đầu tải xuống nhưng không cập nhật được bản sao khôi phục trong trình duyệt: {error}',
   savedButNoRecovery:

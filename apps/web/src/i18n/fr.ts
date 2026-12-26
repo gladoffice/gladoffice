@@ -306,6 +306,8 @@ export default {
   pickerFailedDownload:
     'La boîte de dialogue d’enregistrement du navigateur ne s’est pas ouverte, donc « {name} » est téléchargé à la place. Consultez les téléchargements de votre navigateur.',
   savedName: '« {name} » enregistré.',
+  savedWithoutFonts:
+    'Enregistré. D’autres appareils peuvent afficher des polices différentes, car il n’a pas été possible d’incorporer {fonts}.',
   downloadedButNoRecovery:
     'Le téléchargement a commencé, mais la copie de récupération du navigateur n’a pas pu être mise à jour : {error}',
   savedButNoRecovery:

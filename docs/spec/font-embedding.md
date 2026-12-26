@@ -189,7 +189,8 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
   the stored face stays as it is.
 - A face that cannot be read (a network error, a file the subsetter refuses) is left out and
   reported in `kept` with `unreadable`. After Save or Save As, Docs, Design and Slides name
-  the chosen families left out once per open document until that set changes. A recovery
+  the chosen families left out once per open document until that set changes (decision
+  2026-12-26, in place of "no save ever reminds about fonts" of 2026-11-24). A recovery
   copy says nothing. PowerPoint exports name them alongside other losses in the export notice.
   Acceptance: `Docs Save and Save As report the fonts left out of the file`,
   `a save names the fonts it could not embed, a recovery copy says nothing`,

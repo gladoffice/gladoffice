@@ -302,6 +302,8 @@ export default {
   pickerFailedDownload:
     'ブラウザーの保存ダイアログを開けなかったため、代わりに「{name}」をダウンロードしています。ブラウザーのダウンロードを確認してください。',
   savedName: '「{name}」を保存しました。',
+  savedWithoutFonts:
+    '保存しました。{fonts}を埋め込めなかったため、他のデバイスでは異なるフォントで表示される可能性があります。',
   downloadedButNoRecovery:
     'ダウンロードは開始しましたが、ブラウザー内の復元用コピーを更新できませんでした: {error}',
   savedButNoRecovery:

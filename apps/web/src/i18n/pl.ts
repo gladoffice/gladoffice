@@ -301,6 +301,8 @@ export default {
   pickerFailedDownload:
     'Okno zapisu w przeglądarce nie otworzyło się, więc plik „{name}” jest pobierany zamiast tego. Sprawdź pobrane pliki w przeglądarce.',
   savedName: 'Zapisano „{name}”.',
+  savedWithoutFonts:
+    'Zapisano. Na innych urządzeniach mogą wyświetlać się inne czcionki, ponieważ nie udało się osadzić: {fonts}.',
   downloadedButNoRecovery:
     'Pobieranie rozpoczęło się, ale nie udało się zaktualizować kopii odzyskiwania w przeglądarce: {error}',
   savedButNoRecovery:
