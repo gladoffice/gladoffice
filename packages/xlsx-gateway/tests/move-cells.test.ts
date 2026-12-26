@@ -164,6 +164,29 @@ describe('a block of cells moved in the file', () => {
     })
   })
 
+  it('qualifies only names scoped to the sheet the formula leaves', async () => {
+    const file = await workbook(
+      {
+        'Tax Data':
+          '<row r="1"><c r="A1"><f>rate+Tax+RATE(12,-100,800)+Report!Rate+"Rate"</f></c></row>',
+        Report: '',
+      },
+      '<definedName name="Rate" localSheetId="0">5</definedName><definedName name="Tax">4</definedName>',
+    )
+    const { cells } = await save(file, [
+      on('Tax Data', {
+        kind: 'move-range',
+        from: area(0, 0),
+        to: area(1, 1),
+        toSheet: 'Report',
+        locals: ['rate'],
+      }),
+    ])
+    expect(cells['Report']!['B2']).toBe(
+      `|<f>'Tax Data'!rate+Tax+RATE(12,-100,800)+Report!Rate+"Rate"</f>`,
+    )
+  })
+
   it('covers the links where it lands, also on another sheet', async () => {
     const links =
       '<hyperlinks><hyperlink ref="A2" display="x"/><hyperlink ref="A3" display="y"/></hyperlinks>'

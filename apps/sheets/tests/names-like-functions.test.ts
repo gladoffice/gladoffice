@@ -64,3 +64,23 @@ it('Name Manager takes a name spelled like a function or a sheet, and formulas t
   expect(shown(again)).toEqual(right)
   expect(again.cell('Ledger', 'P1')).toBe('=Rate*4 → 1')
 }, 90_000)
+
+it('a formula taken to another sheet keeps its original local names', async () => {
+  const parts = unzipSync(
+    trickyBook({ I1: { f: 'Year+YEAR(1)+TaxRate' } }, { Year: 'Ledger!$B$2' }),
+  )
+  const book = 'xl/workbook.xml'
+  parts[book] = strToU8(
+    strFromU8(parts[book]!).replace('name="Year"', 'name="Year" localSheetId="0"'),
+  )
+  const b = await liveWorkbook(zipSync(parts))
+  await perform(b, { kind: 'type', sheet: 'Ledger', row: 1, column: 8, text: '=year+1' })
+  const box = { r0: 0, c0: 8, r1: 1, c1: 8 }
+  expect(
+    await perform(b, { kind: 'move', sheet: 'Ledger', box, toSheet: 'Rates', row: 1, column: 1 }),
+  ).toBe(true)
+  const formulas = (live: typeof b) => live.sheet('Rates').getRange('B2:B3').getFormulas()
+  const wanted = [['=Ledger!Year+YEAR(1)+TaxRate'], ['=Ledger!year+1']]
+  expect(formulas(b)).toEqual(wanted)
+  expect(formulas(await liveWorkbook(await b.save(), 'again.xlsx'))).toEqual(wanted)
+}, 60_000)

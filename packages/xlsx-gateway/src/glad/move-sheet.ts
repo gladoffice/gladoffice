@@ -48,6 +48,8 @@ const CELLS = new Map<string, { at: string; move: MoveRef }>([
   ['cellWatch', { at: 'r', move: moveRange }],
   ['cellSmartTags', { at: 'r', move: moveRange }],
   ['inputCells', { at: 'r', move: moveRange }],
+  ['singleXmlCell', { at: 'r', move: moveRange }],
+  ['nsvFilter', { at: 'ref', move: moveRange }],
   ['autoFilter', { at: 'ref', move: moveRange }],
   ['sortState', { at: 'ref', move: moveRange }],
   ['sortCondition', { at: 'ref', move: moveRange }],
@@ -71,6 +73,7 @@ const LISTS = new Set([
   'smartTags',
   'scenarios',
   'scenario',
+  'sortRules',
   'sortState',
   'rowBreaks',
   'colBreaks',
@@ -257,7 +260,8 @@ function tagAfter(node: Node, sheet: string, move: Move): string | null {
     const attributes = attributesOf(tag)
     const ref = attributes.get(cells.at)
     if (!ref) return tag
-    if (local === 'autoFilter' && filterLosesHeader(ref, sheet, move)) return null
+    if ((local === 'autoFilter' || local === 'nsvFilter') && filterLosesHeader(ref, sheet, move))
+      return null
     const moved = cells.move(ref, sheet, move)
     if (moved === null) return null
     const after = moved === ref ? tag : setAttribute(tag, cells.at, moved)
@@ -291,8 +295,12 @@ function tagAfter(node: Node, sheet: string, move: Move): string | null {
     if (to === id) return tag
     return to ? setAttribute(tag, 'id', String(to)) : null
   }
-  if (local === 'filterColumn' && parent?.local === 'autoFilter') {
-    const ref = attributesOf(parent.tag).get('ref')
+  const filter = local === 'sortRule' || local === 'filter' ? parent?.parent : parent
+  if (
+    (local === 'filterColumn' && filter?.local === 'autoFilter') ||
+    (filter?.local === 'nsvFilter' && attributesOf(tag).has('colId'))
+  ) {
+    const ref = attributesOf(filter.tag).get('ref')
     const moved = ref && moveRange(ref, sheet, move)
     const [was, now] = [ref, moved].map((range) => range && areaOf(range)) as (Area | undefined)[]
     if (!was || !now || !('axis' in move) || move.axis !== 'column') return tag

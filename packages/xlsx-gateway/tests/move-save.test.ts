@@ -40,7 +40,7 @@ const PARTS: Record<string, string> = {
   '_rels/.rels': rels(['officeDocument', 'xl/workbook.xml']),
   'xl/workbook.xml':
     `<workbook xmlns="${MAIN}" xmlns:r="${OFFICE}"><sheets><sheet name="Data" sheetId="1" r:id="rId1"/><sheet name="Report" sheetId="2" r:id="rId2"/></sheets>` +
-    '<definedNames><definedName name="gone">Data!$A$5</definedName><definedName name="part">Data!$A$4:$A$9</definedName></definedNames></workbook>',
+    '<definedNames><definedName name="gone">Data!$A$5</definedName><definedName name="part">Data!$A$4:$A$9</definedName></definedNames><oleSize ref="C5:E7"/></workbook>',
   'xl/_rels/workbook.xml.rels': rels(
     ['worksheet', 'worksheets/sheet1.xml'],
     ['worksheet', 'worksheets/sheet2.xml'],
@@ -59,6 +59,11 @@ const PARTS: Record<string, string> = {
     ['comments', '../comments1.xml'],
     ['ctrlProp', '../ctrlProps/ctrlProp1.xml'],
     ['pivotTable', '../pivotTables/pivotTable1.xml'],
+    ['tableSingleCells', '../tables/cells.xml'],
+    [
+      'http://schemas.microsoft.com/office/2019/04/relationships/namedSheetView',
+      '../views/view.xml',
+    ],
   ),
   'xl/worksheets/sheet2.xml': sheet(
     '<row r="1"><c r="A1"><f>SUM(Data!A5:A6)</f><v>3</v></c></row>',
@@ -80,6 +85,11 @@ const PARTS: Record<string, string> = {
     '<c:f>Data!$A$5:$A$6</c:f><c15:sqref>Data!$A$5:$A$9</c15:sqref></c:chartSpace>',
   'xl/charts/chartEx1.xml':
     '<cx:chartSpace xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex"><cx:f>Data!$A$5:$A$6</cx:f></cx:chartSpace>',
+  'xl/tables/cells.xml': `<singleXmlCells xmlns="${MAIN}"><singleXmlCell id="1" r="E5" connectionId="0"><xmlCellPr id="1"><xmlPr mapId="1" xpath="/A" xmlDataType="string"/></xmlCellPr></singleXmlCell></singleXmlCells>`,
+  'xl/views/view.xml':
+    '<namedSheetViews xmlns="http://schemas.microsoft.com/office/spreadsheetml/2019/namedsheetviews"><namedSheetView name="First"><nsvFilter ref="C5:E7">' +
+    '<columnFilter colId="2"><filter colId="2"/></columnFilter><sortRules><sortRule colId="2"><sortCondition ref="E5:E7"/></sortRule></sortRules>' +
+    '</nsvFilter></namedSheetView></namedSheetViews>',
   'xl/ctrlProps/ctrlProp1.xml':
     '<formControlPr xmlns="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main" objectType="Drop" fmlaLink="$C$5" fmlaRange="Report!$A$5:$A$6"/>',
   'xl/pivotTables/pivotTable1.xml': `<pivotTableDefinition xmlns="${MAIN}" name="P" cacheId="1"><location ref="E10:G14" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pageFields count="2"><pageField fld="0"/><pageField fld="1"/></pageFields></pivotTableDefinition>`,
@@ -111,6 +121,33 @@ async function save(ops: StructuralOp[], notes?: { row: number; text: string }[]
 }
 
 const insert: StructuralOp = { kind: 'insert-rows', index: 0, count: 2 }
+
+it('XML cells, a named view and the embedded area follow rows, columns and a block', async () => {
+  const part = await save([
+    insert,
+    { kind: 'insert-cols', index: 3, count: 1 },
+    {
+      kind: 'move-range',
+      from: { startRow: 6, endRow: 8, startColumn: 2, endColumn: 5 },
+      to: { startRow: 9, endRow: 11, startColumn: 3, endColumn: 6 },
+    },
+  ])
+  expect(await part('xl/tables/cells.xml')).toContain('r="G10"')
+  const view = await part('xl/views/view.xml')
+  expect(view).toContain('<nsvFilter ref="D10:G12">')
+  expect(view).toContain('<columnFilter colId="3"><filter colId="3"/>')
+  expect(view).toContain('<sortRule colId="3"><sortCondition ref="G10:G12"/>')
+  expect(await part('xl/workbook.xml')).toContain('<oleSize ref="D10:G12"/>')
+})
+
+it('deleting the last mapped cell drops its part and leaves the named view', async () => {
+  const part = await save([{ kind: 'remove-rows', index: 4, count: 1 }])
+  expect(await part('xl/worksheets/_rels/sheet1.xml.rels')).not.toContain('tableSingleCells')
+  expect(await part('xl/views/view.xml')).toContain(
+    '<namedSheetView name="First"></namedSheetView>',
+  )
+  expect(await part('xl/workbook.xml')).toContain('<oleSize ref="C5:E6"/>')
+})
 
 describe('positions outside the sheet part follow the rows', () => {
   it('in linked text boxes, whose own sheet is the one they stand on', async () => {

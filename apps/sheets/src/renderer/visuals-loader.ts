@@ -4,14 +4,7 @@
 import type { RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { LazyWorkbookState } from './univer-state'
 
-type WorkbookVisuals = Pick<
-  typeof import('./WorkbookVisuals'),
-  | 'installWorkbookVisuals'
-  | 'installSparklines'
-  | 'installCellImages'
-  | 'cellImagesNow'
-  | 'keptAnchor'
->
+type WorkbookVisuals = typeof import('./WorkbookVisuals')
 
 let loaded: WorkbookVisuals | undefined
 let loading: Promise<WorkbookVisuals> | undefined
@@ -22,14 +15,7 @@ export const loadedWorkbookVisuals = (): WorkbookVisuals | undefined => loaded
 /** Loads the visuals' code once; a failed load can be retried. */
 export function loadWorkbookVisuals(): Promise<WorkbookVisuals> {
   loading ??= import('./WorkbookVisuals').then(
-    ({ installWorkbookVisuals, installSparklines, installCellImages, cellImagesNow, keptAnchor }) =>
-      (loaded = {
-        installWorkbookVisuals,
-        installSparklines,
-        installCellImages,
-        cellImagesNow,
-        keptAnchor,
-      }),
+    (visuals) => (loaded = visuals),
     (error: unknown) => {
       loading = undefined
       throw error

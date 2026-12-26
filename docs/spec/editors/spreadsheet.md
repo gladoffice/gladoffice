@@ -1712,16 +1712,20 @@ but not for ever`). One set not to size with the cells (`editAs` `oneCell` or `a
       reaches as far as it does. Its size, on screen too, is measured once, when its rows are
       loaded: what the file's markers span without the lines the file hides, as Excel saves the
       end marker with those counted as nothing. An offset inside a hidden line is nothing too, and
-      a save writes it as 0, also for one moved by hand. On a sheet whose lines were changed before
-      it was first shown nothing is measured. Lines hidden, filtered out, inserted or given
+      a save writes it as 0, also for one moved by hand. If the assistant hides rows before the sheet
+      is first shown, the picture is measured before they disappear
+      (`a picture keeps its size when the assistant hides rows before first display`).
+      Lines hidden, filtered out, inserted or given
       another size later leave it, and a move or resize by hand writes markers that give it back
       (`kept-visual-size.test.ts`). One set neither to move nor to size (`absolute`) also keeps its
       distance from the corner of the sheet, whatever happens to the lines before it
       (`a picture set neither to move nor to size stays where it is on the sheet`). It is measured
       when all rows above it are loaded; until then it stands with its cell. A save does the same
       for one nobody moved when lines under it (or, for a fixed one, before it) were hidden, shown,
-      filtered or resized and its own ends no longer give that size, and leaves every other drawing
-      as it is (`kept-size-save.test.ts`, `the save leaves the ends of a picture alone while its own
+      filtered or resized and its own ends no longer give that size. The same holds for a
+      group's outer frame and for slicers (`a group and a slicer keep their end markers at the
+      same height after hiding rows`). Every other drawing stays as it is (`kept-size-save.test.ts`,
+      `the save leaves the ends of a picture alone while its own
 still give its size`). A turned shape that sizes with its cells
       keeps its size and place on screen when lines under it are hidden (`a turned shape stays
 where it is when lines under it are hidden`). A print area of hidden cells alone gets no page; with nothing left, Print
@@ -3267,8 +3271,10 @@ saves its drawing and undoes`;
   breaks, consolidation sources and the cells of a control. A list that loses its last entry
   goes with it. Outside the sheet follow linked text boxes, charts of both kinds with the ranges
   of a filtered chart, form controls, the cell a query of a connection reads its parameter from,
-  the input cells of a data table, and a PivotTable, which goes with its report filters and keeps
-  its size. The save refuses to insert or delete rows or columns inside that block, including the
+  single XML cell mappings, named sheet views' filter and sort ranges and columns, the active
+  sheet's embedded display area (`oleSize`), the input cells of a data table, and a PivotTable, which
+  goes with its report filters and keeps its size. The save refuses to insert or delete rows or
+  columns inside that block, including the
   blank row between the filters and the body. A name, formula or text box whose cell is deleted
   reads `#REF!`; a filter whose header row is deleted goes and shows the rows it hid; a break on
   a deleted line goes. An insert that would push content past the last row or column is
@@ -3282,6 +3288,8 @@ saves its drawing and undoes`;
   `in charts of both kinds and in the ranges of a filtered chart`,
   `in the cells of a form control, and leaves those of another sheet`,
   `in the cell a query reads its parameter from`,
+  `XML cells, a named view and the embedded area follow rows, columns and a block`,
+  `deleting the last mapped cell drops its part and leaves the named view`,
   `in the place of a pivot table, which keeps its size`,
   `in the input cell of a data table, which is marked when it is deleted`,
   `and a name, formula or text box whose cell is deleted reads #REF!`,
@@ -3308,7 +3316,10 @@ saves its drawing and undoes`;
   the block covered goes), every reference of the chart parts and the names the editor cannot
   hold; print areas, print titles and page breaks stay where they were. Both sides ask the
   same function (`move-references.ts`). A block moved to another sheet takes its cells, formats
-  and links along; its rules go, and its notes and a table stay on the old sheet. Acceptance
+  and links along. A formula it carries qualifies the old sheet's local names with that
+  sheet's name and leaves workbook names alone (`a formula taken to another sheet keeps its
+  original local names`, `names-like-functions.test.ts`). Its rules go, and its notes and a
+  table stay on the old sheet. Acceptance
   (`moved-block-save.test.ts`):
   `links and chart ranges of a moved block follow it on the screen and come back with Undo`,
   `links and chart ranges of a moved block Undo brings back what the block covered, and leaves the chart that reads it alone`,

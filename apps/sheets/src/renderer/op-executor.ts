@@ -39,6 +39,7 @@ import type {
   ApplyPlanOptions,
   OpRun,
 } from './op-executor/types'
+import { loadWorkbookVisuals } from './visuals-loader'
 import { executeOp } from './op-executor/execute-op'
 
 const SHEET_LIFECYCLE_OPS = new Set([
@@ -146,6 +147,8 @@ async function applyChangePlanNow(
   const notices: string[] = []
   let imageData: Map<string, LoadedImage>
   try {
+    if (plannedOps.length && state.file.visuals.some(({ anchor }) => anchor.editAs))
+      await loadWorkbookVisuals()
     imageData = await prefetchOpImages(plannedOps, options.images)
   } catch (error: unknown) {
     const reason = error instanceof Error ? error.message : t('appCannotReadImage')
