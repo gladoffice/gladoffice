@@ -805,7 +805,7 @@ strip go, from the end, into a "…" button at the strip's end whose menu lists 
 current tab always stays in the strip (it takes the last visible place). The "…" button is
 never cut off: where the current tab and "…" alone are wider than the strip (German at
 320 px, after the Save, Undo and Redo group took its room), the current tab's label is cut
-with an ellipsis and keeps its full name as its accessible name (E2E
+with an ellipsis and keeps its full name as its tooltip and accessible name (E2E
 `e2e/web/pdf-mobile.spec.ts`: `PDF phone tabs and command groups remain reachable before
 and after resize`). The model is `fitTabs` (`apps/pdf/src/app/components/ribbon/ribbon-layout.ts`).
 

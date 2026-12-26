@@ -1,5 +1,5 @@
 diff --git a/lib/es/index.js b/lib/es/index.js
-index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..e0f3b06882e41bb6fc6a747fce66b8b72d828ae9 100644
+index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..c76600a134c74aede2b67db2bfa1e8a709a87017 100644
 --- a/lib/es/index.js
 +++ b/lib/es/index.js
 @@ -2405,7 +2405,8 @@ let RefSelectionsRenderService = class RefSelectionsRenderService extends BaseSe
@@ -163,7 +163,15 @@ index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..e0f3b06882e41bb6fc6a747fce66b8b7
  				priority: 1e3,
  				staticParameters: {
  					eventType: DeviceInputEventType.Keyboard,
-@@ -4161,6 +4183,7 @@ const FormulaEditor = forwardRef((props, ref) => {
+@@ -4121,2 +4143,3 @@
+ 				children: [/* @__PURE__ */ jsxs("span", {
++					title: item.name,
+ 					className: "univer-block univer-truncate univer-text-xs",
+@@ -4128,2 +4151,3 @@
+ 					className: "univer-block univer-text-xs univer-text-gray-400",
++					title: item.desc,
+ 					children: item.desc
+@@ -4161,6 +4185,7 @@ const FormulaEditor = forwardRef((props, ref) => {
  	var _document$getBody$dat, _document$getBody, _configService$getCon, _configService$getCon2;
  	const { errorText, initValue, unitId, subUnitId, isFocus: _isFocus = true, isSupportAcrossSheet = false, onFocus = noop, onBlur = noop, onChange: propOnChange, onVerify, className, editorId: propEditorId, moveCursor = true, onFormulaSelectingChange: propOnFormulaSelectingChange, keyboardEventConfig, onMoveInEditor, resetSelectionOnBlur = true, autoScrollbar = true, isSingle = true, disableSelectionOnClick = false, autofocus = true, disableContextMenu, style, borderless = false, canvasStyle } = props;
  	const editorService = useDependency(IEditorService);
@@ -171,7 +179,7 @@ index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..e0f3b06882e41bb6fc6a747fce66b8b7
  	const sheetEmbeddingRef = useRef(null);
  	const onChange = useEvent(propOnChange);
  	useImperativeHandle(ref, () => ({ isClickOutSide: (e) => {
-@@ -4289,6 +4312,9 @@ const FormulaEditor = forwardRef((props, ref) => {
+@@ -4289,6 +4314,9 @@ const FormulaEditor = forwardRef((props, ref) => {
  		let focusRetryFrame = 0;
  		let finalFocusRetryFrame = 0;
  		const retryFocus = () => {
@@ -181,7 +189,7 @@ index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..e0f3b06882e41bb6fc6a747fce66b8b7
  			if (_isFocus && !(docSelectionRenderService === null || docSelectionRenderService === void 0 ? void 0 : docSelectionRenderService.isFocusing)) focus();
  		};
  		if (_isFocus) {
-@@ -4351,20 +4377,11 @@ const FormulaEditor = forwardRef((props, ref) => {
+@@ -4351,20 +4379,11 @@ const FormulaEditor = forwardRef((props, ref) => {
  	const handleFunctionSelect = (res) => {
  		if (res) {
  			const selections = editor === null || editor === void 0 ? void 0 : editor.getSelectionRanges();

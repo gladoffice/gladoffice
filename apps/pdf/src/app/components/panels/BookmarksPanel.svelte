@@ -269,6 +269,7 @@
           <button
             type="button"
             class="title"
+            title={b.title}
             aria-current={selected?.join('.') === key ? 'true' : undefined}
             onkeydown={(event) => {
               if (event.key === 'F2') {

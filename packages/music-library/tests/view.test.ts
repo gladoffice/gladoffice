@@ -175,6 +175,8 @@ describe('library view', () => {
     )
     const minutes = `${Math.floor(Math.round(first.seconds) / 60)}:${String(Math.round(first.seconds) % 60).padStart(2, '0')}`
     expect(row.textContent).toContain(minutes)
+    const phone = row.querySelector('.ml-phone-meta')!
+    expect(phone.getAttribute('title')).toBe(phone.textContent)
     expect(row.querySelector('.ml-col-num[title]')!.textContent).toBe(
       new Intl.NumberFormat('en').format(first.bpm),
     )
@@ -359,6 +361,7 @@ describe('library view', () => {
     // right after All music
     expect(entries.indexOf(classical)).toBe(1)
     await fireEvent.click(classical)
+    expect(classical.title).toBe('Classical masterpieces')
     const pieces = catalog.pieces.filter((p) => p.collection === 'classical')
     await waitFor(() => expect(rows().length).toBe(Math.min(60, pieces.length)))
     expect(classical.getAttribute('aria-current')).toBe('page')

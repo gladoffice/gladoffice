@@ -713,7 +713,7 @@
             class:is-group={entry.level === 0}
             href={href({ ...view, style: entry.id })}
             aria-current={scope === entry.id ? 'page' : undefined}
-            title={entry.path}
+            title={entry.path ?? entry.label}
             onclick={(event) => follow(event, { ...view, style: entry.id })}
             ><span class="ml-style-name"
               >{#if entry.path}<span class="ml-nav-label">{entry.label}</span><span

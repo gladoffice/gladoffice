@@ -212,6 +212,7 @@
     >
       {#each tabWidths ? visibleTabs : TABS as id (id)}
         {@const shrinks = !!tabWidths && tab === id}
+        {@const label = t(`ribbon.tabs.${id}`)}
         <!-- the current tab gives way so "…" is never cut off (editors.md, PDF ribbon) -->
         <button
           role="tab"
@@ -225,9 +226,8 @@
           style:flex-shrink={shrinks ? 1 : undefined}
           style:min-width={shrinks ? 0 : undefined}
           class={['gladoffice-ribbon-tab', { active: tab === id && !collapsed }]}
-          >{#if shrinks}<span class="tab-label">{t(`ribbon.tabs.${id}`)}</span>{:else}{t(
-              `ribbon.tabs.${id}`,
-            )}{/if}</button
+          >{#if shrinks}<span class="tab-label" title={label}>{label}</span
+            >{:else}{label}{/if}</button
         >
       {/each}
       {#if tabWidths && hiddenTabs.length}

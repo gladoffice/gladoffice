@@ -305,6 +305,7 @@
       <!-- the element's effects in play order on it; the highlighted one is edited below -->
       <ol class="effects" data-effects>
         {#each list as a, i (i)}
+          {@const name = effectName(a)}
           <li class="effect" class:on={i === at && !adding}>
             <button
               type="button"
@@ -315,8 +316,9 @@
                 adding = false
               }}
               class="effect-name"
+              title={name}
             >
-              <span class="step-number">{i + 1}.</span>{effectName(a)}
+              <span class="step-number">{i + 1}.</span>{name}
             </button>
             <button
               type="button"
@@ -471,12 +473,18 @@
           {#each steps as s, i (`${s.id}:${s.index ?? 0}`)}
             {@const el = findElement(page, s.id)}
             {@const step = el && effectsOf(el)[s.index ?? 0]}
+            {@const name = el ? label(el) : s.id}
+            {@const effect = `${effectName(step ?? s)}${s.click ? ` · ${clickLabel(s.on)}` : ''}`}
             <li class="step">
-              <button type="button" onclick={() => editor.select([s.id])} class="step-name">
+              <button
+                type="button"
+                onclick={() => editor.select([s.id])}
+                class="step-name"
+                title="{name} · {effect}"
+              >
                 <!-- inline: spaces between these would show -->
-                <span class="step-number">{i + 1}.</span>{el ? label(el) : s.id}<span
-                  class="step-effect"
-                  >· {effectName(step ?? s)}{s.click ? ` · ${clickLabel(s.on)}` : ''}</span
+                <span class="step-number">{i + 1}.</span>{name}<span class="step-effect"
+                  >· {effect}</span
                 >
               </button>
               <button

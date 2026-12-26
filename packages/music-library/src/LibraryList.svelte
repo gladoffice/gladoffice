@@ -123,6 +123,7 @@
       {#each shown.slice(0, visible) as piece (piece.id)}
         {@const name = nameOf(piece)}
         {@const styleText = rowStyleName(piece)}
+        {@const meta = `${styleText} · ${formatLength(piece.seconds)} · ${t('bpmValue', { n: number.format(piece.bpm) })}`}
         {@const author = catalog.authors[piece.author] ?? ''}
         {@const composer = composerName(author, composers)}
         {@const authorView = valueView(
@@ -176,11 +177,7 @@
             title={styleName(styles.get(piece.style))}
             onclick={(event) => follow(event, valueView('style', piece.style))}>{styleText}</a
           >
-          <span class="ml-phone-meta" title={styleName(styles.get(piece.style))}
-            >{styleText} · {formatLength(piece.seconds)} · {t('bpmValue', {
-              n: number.format(piece.bpm),
-            })}</span
-          >
+          <span class="ml-phone-meta" title={meta}>{meta}</span>
           <span class="ml-col-moods"
             >{#each piece.moods.slice(0, fits) as mood, index (mood)}<a
                 class="ml-tag"

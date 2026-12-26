@@ -120,6 +120,7 @@ it('PDF Bookmarks panel adds, renames, retargets, indents, outdents and deletes 
   fireEvent.keyDown(input, { key: 'Enter' });
   flushSync();
   await outlineIs([leaf('Page 1', 0), leaf('Chapter', 2)]);
+  expect(side.getByText('Chapter')).toHaveAttribute('title', 'Chapter');
 
   // Set target: clicking a bookmark goes to its page; then point it at page 4
   pick('1');
