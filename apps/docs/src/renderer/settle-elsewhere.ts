@@ -19,6 +19,7 @@ import {
   DocsStoreStep,
   draftDocsContext,
   equalStoreValue,
+  installDocsStoreHistory,
   installDocsStores,
 } from './ai/document-stores'
 import type { FileActionContext } from './file-actions'
@@ -96,6 +97,11 @@ export async function asOneStep(
   file: () => FileActionContext,
   change: (draft: FileActionContext) => Promise<Transaction | null>,
 ): Promise<Transaction | undefined> {
+  // without it, as before the first use of an assistant, the step would change no store
+  installDocsStoreHistory(file().editor!, {
+    capture: () => captureDocsStores(file()),
+    install: (next) => installDocsStores(file(), next),
+  })
   const draft = draftDocsContext(file(), file().editor!)
   const before = draft.snapshot()
   const tr = await change(draft.context)

@@ -838,7 +838,8 @@ range`.
   table keeps each cell once (`accept all keeps one copy of the edited neighbour of a removed table`,
   also for Reject All). The
   app, its assistant and the CLI's `acceptChanges` and `rejectChanges` with `all: true` share it, and
-  one Undo takes everything back:
+  one Undo takes everything back, in a session that never used the assistant too
+  (`without an assistant, Reject All takes a tracked Replace All back in every place, and Undo each`):
   `accept all settles it, and one Undo and Redo take it back and forth`.
   Accept or Reject of one change, or by author or date, leaves them.
 - **Accept and Reject of one change** settle the one Next or Previous highlighted, and of several with

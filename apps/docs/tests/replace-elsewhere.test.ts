@@ -3,13 +3,14 @@
 import { countTrackedChangesXml } from '@gladoffice/docx-engine'
 import JSZip from 'jszip'
 import { flushSync } from 'svelte'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
+import { placesLeft } from '@gladoffice/docs-core/editor/unsettled-changes'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { PLACES } from '../../../packages/docx-engine/tests/helpers/tracked-places'
 import { fixture } from './helpers/agent-controller-fixture'
 
 /** "Kept" in the body, a header, a footer, a footnote and a text box */
-async function open(track = false, more = '') {
+async function open(track = false, more = '', options?: Parameters<typeof fixture>[1]) {
   const plain = (xml?: string) =>
     (xml ?? '')
       .replace(/<w:ins\b.*?<\/w:ins>|<w:del\b.*?<\/w:del>/g, '')
@@ -27,7 +28,7 @@ async function open(track = false, more = '') {
       footerXml: plain(PLACES.header!.headerXml),
     }),
   )
-  const file = await fixture(bytes)
+  const file = await fixture(bytes, options)
   const parts = async (): Promise<Record<string, string>> => {
     const zip = await JSZip.loadAsync((await file.serialize()).bytes)
     const names = Object.keys(zip.files).filter((name) => /^word\/(doc|head|foot).*xml$/.test(name))
@@ -89,6 +90,34 @@ it('with Track Changes on every one is a tracked change, which Reject All takes 
   controller.editor.commands.undo()
   flushSync()
   expect(await parts()).toEqual(before)
+})
+
+it('without an assistant, Reject All takes a tracked Replace All back in every place, and Undo each', async () => {
+  // the assistant's surface installs the Undo of the stores too: here nothing has
+  const { controller, parts, replaceAll } = await open(true, '', { stores: undefined })
+  const before = await parts()
+  expect(await replaceAll('Kept', 'Changed')).toBe(4)
+  const tracked = await parts()
+  expect(holding(tracked, 'Changed')).toHaveLength(4)
+  expect(controller.revisionsElsewhere.map(([place]) => place).sort()).toEqual([
+    'body',
+    'footer',
+    'footnotes',
+    'header',
+  ])
+  controller.ribbonActions.onRejectRevision(true, placesLeft)
+  await vi.waitFor(() => expect(controller.status).toBe('All changes rejected'), 20_000)
+  flushSync()
+  expect(controller.revisionsElsewhere).toEqual([])
+  const rejected = await parts()
+  expect(holding(rejected, 'Changed')).toEqual([])
+  expect(holding(rejected, 'Kept')).toEqual(holding(before, 'Kept'))
+  expect(Object.values(rejected).filter((xml) => countTrackedChangesXml(xml))).toEqual([])
+  for (const was of [tracked, before]) {
+    controller.editor.commands.undo()
+    flushSync()
+    expect(await parts()).toEqual(was)
+  }
 })
 
 it('a header edited in this session stays as it is; the other places are replaced', async () => {
