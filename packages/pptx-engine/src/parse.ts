@@ -125,6 +125,7 @@ const EMU_PER_PT = 12700
 export const DEFAULT_BODY_INSETS = { l: 91440, t: 45720, r: 91440, b: 45720 }
 
 export interface ParseContext {
+  includeHidden?: boolean
   theme?: Theme
   /** Effective fill of the enclosing group (<a:grpFill/> in a child resolves to this) */
   groupFill?: Fill
@@ -430,7 +431,7 @@ function parseShapeFragment(
   // <p:cNvPr hidden="1">: PowerPoint never paints the shape (slideshow, PDF export,
   // or editing canvas) — consulting templates hide whole scaffold layers this way.
   // Keep the bytes (silent passthrough) so saves replay them verbatim.
-  if (isHiddenElement(node, sp.name)) {
+  if (!ctx.includeHidden && isHiddenElement(node, sp.name)) {
     const silent = passthrough(anchor, 'unknown', node)
     silent.noChip = true
     return silent
@@ -1174,7 +1175,7 @@ function parseGroupChild(
 ): SlideElement | null {
   // Child byte anchor: no independent byte roundtrip inside a group (whole group passes through), so use an empty anchor.
   const childAnchor: ByteAnchor = { spIndex: -1, originalXml: '', range: [0, 0] }
-  if (isHiddenElement(child, tag)) return null
+  if (!ctx.includeHidden && isHiddenElement(child, tag)) return null
   let el: SlideElement | null
   switch (tag) {
     case 'p:sp':

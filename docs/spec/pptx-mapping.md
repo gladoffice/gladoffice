@@ -740,9 +740,11 @@ read gives, on its slide only`).
   `p14:cNvPr` of ink, is the element's
   `hidden` (Layers, Hide), on groups and on objects in them, both ways (`hidden.ts`). Hiding or
   showing an object of the file changes that attribute alone, so a chart keeps its workbook; a new
-  hidden object is written, hidden. Pictures, PDF and the show leave it out as before. The engine
-  reads a hidden shape as bytes only, so while a slide is read or saved the attribute has another
-  name (an engine option to read hidden shapes like the others would replace that). PowerPoint cannot hide a group a save wrote as its children: they are hidden each. Master
+  hidden object is written, hidden. Pictures, PDF and the show leave it out as before. The editor
+  opens the deck with `includeHidden` so slides, masters and layouts have editable hidden shapes
+  with their original XML. By default the engine skips them when rendering
+  (`tests/hidden.test.ts`: `includeHidden reads a hidden group and its child without changing their XML`).
+  PowerPoint cannot hide a group a save wrote as its children: they are hidden each. Master
   graphics hidden by Hide background graphics are not written, and hidden shapes of a master
   or layout are listed in Slide Master view as hidden, where they can be shown again, and are on no
   slide (`tests/masters.test.ts`: `are listed in Slide Master view as hidden, and drawn on no

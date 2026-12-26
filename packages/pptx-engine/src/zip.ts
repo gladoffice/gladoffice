@@ -68,6 +68,7 @@ export function assertZipWithinLimits(zip: JSZip): void {
 }
 
 export class PackageArchive {
+  includeHidden?: boolean
   private constructor(
     /** Original bytes of every entry, keyed by path inside the zip */
     readonly entries: Map<string, Uint8Array>,
