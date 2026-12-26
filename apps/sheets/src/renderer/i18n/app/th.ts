@@ -356,6 +356,8 @@ export const th = {
   appPictureInserted: 'แทรกรูปภาพแล้ว — จะเขียนลงไฟล์เมื่อบันทึก (⌘S)',
   appTableNeedsRows: 'ตารางต้องมีแถวหัวเรื่องและข้อมูลอย่างน้อยหนึ่งแถว',
   appTableTotalsRow: 'ไม่สามารถลบหรือย้ายแถวผลรวมของตารางได้',
+  appTableMoveAcrossSheets:
+    'Sheets ไม่สามารถย้ายตารางนี้ไปยังชีตอื่นได้ ใช้ “คัดลอก” เพื่อเก็บตารางเดิมไว้',
   appTableTooWide: 'ตารางมีได้สูงสุด 1,000 คอลัมน์',
   appTableNameUsed: 'สมุดงานนี้มีตารางหรือชื่อ "{name}" อยู่แล้ว',
   appTableOverlapsSession: 'ช่วงนี้ทับซ้อนกับตาราง "{name}" ที่สร้างในเซสชันนี้',

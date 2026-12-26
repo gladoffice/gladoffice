@@ -111,7 +111,6 @@ export function holdToExcelLimits(
         const named = withTableName(cell.f, table?.name ?? 'T')
         if (table) cell.f = named
         else if (named !== cell.f) {
-          // a file may not hold it; Univer writes a formula even when the edit is cancelled here
           Object.assign(cell, { v: cell.f, f: null, t: CellValueType.FORCE_STRING })
           said = t('appFormulaNoTable')
         }

@@ -372,6 +372,8 @@ export const ms = {
   appPictureInserted: 'Imej disisipkan — ditulis ke dalam fail semasa disimpan (⌘S).',
   appTableNeedsRows: 'Jadual memerlukan baris pengepala serta sekurang-kurangnya satu baris data.',
   appTableTotalsRow: 'Baris jumlah dalam jadual tidak boleh dipadam atau dipindahkan.',
+  appTableMoveAcrossSheets:
+    'Sheets tidak boleh memindahkan jadual ini ke helaian lain. Gunakan Salin untuk mengekalkan jadual asal.',
   appTableTooWide: 'Jadual boleh merangkumi paling banyak 1,000 lajur.',
   appTableNameUsed: 'Sudah ada jadual atau nama "{name}" dalam buku kerja ini.',
   appTableOverlapsSession: 'Julat bertindih dengan jadual "{name}" yang dicipta dalam sesi ini.',

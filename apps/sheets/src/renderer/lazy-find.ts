@@ -32,6 +32,7 @@ import { FILE_READ_BATCH_CELLS, MAX_SCAN_CELLS } from './workbook-scan'
 import { scalarToText } from './find-replace-session'
 import { getLang, t } from './i18n/locale'
 import { formatNumber } from './i18n/numbers'
+import { formulaRefusal } from './formula-cost'
 import { ownReplacements, replaceAllOccurrences, replacedCell } from './find-replaced-cells'
 import { installSparseFind, type SpillLookup } from './sparse-find'
 import { netAxisDelta } from './view-transform'
@@ -527,16 +528,27 @@ class LazyExtendedFindModel extends FindModel {
   }
 
   async replaceAll(replaceString: string): Promise<IReplaceAllResult> {
+    const extras = this.currentExtras()
+    for (const match of extras) {
+      if (!match.isFormula || !match.replaceable) continue
+      const f = replaceAllOccurrences(match.matchedText!, this.query, replaceString)
+      const reason = formulaRefusal(this.state, match.range.subUnitId, [f])
+      if (!reason) continue
+      this.deps.setMessage(reason)
+      return { success: 0, failure: this.innerMatches().length + extras.length }
+    }
     let success = 0
     let failure = 0
     try {
       const result = await this.inner.replaceAll(replaceString)
+      if (result.failure && !result.success)
+        return { success: 0, failure: result.failure + extras.length }
       success += result.success
       failure += result.failure
     } catch {
       /* the inner session may already be gone; still report the extension's */
     }
-    for (const extra of this.currentExtras()) {
+    for (const extra of extras) {
       if (extra.replaceable !== true) {
         failure += 1
         continue

@@ -399,6 +399,8 @@ export const it = {
   appPictureInserted: 'Immagine inserita — scritta nel file al salvataggio (⌘S).',
   appTableNeedsRows: 'Una tabella richiede una riga di intestazione più almeno una riga di dati.',
   appTableTotalsRow: 'La riga dei totali di una tabella non può essere eliminata né spostata.',
+  appTableMoveAcrossSheets:
+    'Sheets non può spostare questa tabella in un altro foglio. Usa Copia per mantenere la tabella originale.',
   appTableTooWide: 'Una tabella può estendersi al massimo su 1.000 colonne.',
   appTableNameUsed: 'In questa cartella di lavoro esiste già una tabella o un nome "{name}".',
   appTableOverlapsSession:

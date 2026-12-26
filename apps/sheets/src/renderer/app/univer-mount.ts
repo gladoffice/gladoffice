@@ -137,6 +137,7 @@ import { onCalculationModeChange, watchEdits } from '../calc-options'
 import { watchEntries } from '../cell-entry'
 import { clearVisualSelection } from '../visual-state'
 import { installJournalListener, installStructuralListener } from './sheet-listeners'
+import { installFormulaGates } from './command-gates'
 import { installTakenFormats } from '../taken-format'
 import { dateTextKind } from './date-text-kind'
 import type { UniverMountDeps } from './univer-mount-deps'
@@ -180,7 +181,6 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     pageBreakLayersRef,
     installPageBreakLayers,
     refreshLazyVisuals,
-    fullLoadRunning,
     closeSaveRef,
     visualContext,
     selectionDragRef,
@@ -257,6 +257,9 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   keepFileCriteria(runtime.univer.__getInjector())
   // the grid stays light in a dark interface (shell.md, UI consistency)
   installLightCanvas(runtime)
+  // Univer writes formula results in its own before-command listener, installed at workbook creation.
+  const gates = { ...deps, runtime }
+  const structuralDisposable = installStructuralListener(gates)
   loadSnapshotIntoUniver(runtime, initialWorkbook, 'new-workbook', 'Untitled')
   univerRef.current = runtime
   installSortOrder(runtime)
@@ -423,6 +426,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   const arrowCollapseDisposable = installArrowCollapse(runtime)
   const ctrlDragFillDisposable = installCtrlDragFill(runtime)
   installHeldFormulas(runtime, lazyWorkbookRef)
+  installFormulaGates(gates)
   // A context-menu submenu re-hovered within Univer's close delay stays
   // invisible; re-trigger its positioning (gladoffice#337).
   const contextSubmenuReopenDisposable = installContextSubmenuReopenFix()
@@ -662,13 +666,6 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     refreshLazyVisuals,
     sparklineDisposablesRef,
     sparklineTimerRef,
-  })
-  const structuralDisposable = installStructuralListener({
-    runtime,
-    lazyWorkbookRef,
-    setMessage,
-    fullLoadRunning,
-    chrome,
   })
   const takenFormatsDisposable = installTakenFormats(runtime, lazyWorkbookRef, setPendingEdits)
   // The shell asks for the bytes: run the journal save and report the outcome.

@@ -1375,25 +1375,19 @@ export async function planCellEditsToXlsx(
 
   const formats = ours.formatWriters(cfStates, worksheetXmls)
 
-  // Pivot layout expansion: conflict-check and update pivotTableDefinition
-  // location refs before any cell edits are applied, so the worksheetXml
-  // seen by worksheetHasContentInArea reflects the pre-edit state.
-  if (pivotRefreshUpdates.length > 0) {
-    // The renderer only carries the sheet name; resolve it to a part path here
-    // before expanding.
-    const resolvedUpdates: PivotRefreshUpdate[] = []
-    for (const update of pivotRefreshUpdates) {
-      const worksheetPath =
-        update.worksheetPath ??
-        (update.sheetName !== undefined
-          ? await resolveWorksheetPath(pkg, update.sheetName)
-          : undefined)
-      if (worksheetPath === undefined) {
-        throw new Error('A pivot refresh update needs a worksheetPath or sheetName.')
-      }
-      resolvedUpdates.push({ ...update, worksheetPath })
+  // The renderer only carries the sheet name; resolve it to a part path here
+  // before expanding.
+  const resolvedUpdates: PivotRefreshUpdate[] = []
+  for (const update of pivotRefreshUpdates) {
+    const worksheetPath =
+      update.worksheetPath ??
+      (update.sheetName !== undefined
+        ? await resolveWorksheetPath(pkg, update.sheetName)
+        : undefined)
+    if (worksheetPath === undefined) {
+      throw new Error('A pivot refresh update needs a worksheetPath or sheetName.')
     }
-    await applyPivotLayoutExpansions(pkg, resolvedUpdates, touchedEntries)
+    resolvedUpdates.push({ ...update, worksheetPath })
   }
 
   // Stylesheet editor created up front: cell-edit styles and CF need it, and
@@ -1404,6 +1398,7 @@ export async function planCellEditsToXlsx(
   if (
     edits.some((edit) => edit.style !== undefined) ||
     cfStates.length > 0 ||
+    pivotRefreshUpdates.some(({ relayout }) => relayout?.values.some(({ numFmt }) => numFmt)) ||
     structuralOps.some(({ ops }) => ops.some((op) => op.kind === 'set-col-style'))
   ) {
     if (!(await pkg.has(stylesPath))) await addDefaultStylesheet(pkg, touchedEntries)
@@ -1437,6 +1432,7 @@ export async function planCellEditsToXlsx(
   const pivotCacheDefinitionPaths = structuralOps.some(({ ops }) => ops.some(isShiftingOp))
     ? [...(await ours.partsNamedBy(pkg, 'pivotCacheDefinition'))]
     : []
+  const nameByPath = new Map([...worksheetPaths].map(([name, path]) => [path, name]))
   for (const { sheetName, ops } of ours.runsOf(structuralOps)) {
     if (ops.length === 0) continue
     for (const cachePath of await ours.movePivotSources(
@@ -1480,7 +1476,6 @@ export async function planCellEditsToXlsx(
         pendingTableColumnSyncs.push({ sheetName, ...entry })
       }
     }
-    const nameByPath = new Map([...worksheetPaths].map(([name, path]) => [path, name]))
     formulaParts ??= await ours.partsNamedBy(pkg, ...ours.FORMULA_PARTS)
     // the edited sheet's own tables, drawings and controls read it unqualified
     const ownParts = await ours.partsOfSheet(pkg, editedPath)
@@ -1526,6 +1521,18 @@ export async function planCellEditsToXlsx(
       touchedEntries.add(workbookPath)
     }
   }
+
+  const readSheet = async (path: string) => {
+    const name = nameByPath.get(path)
+    return name === undefined ? pkg.readText(path) : worksheetXmls.get(name)!
+  }
+  await applyPivotLayoutExpansions(
+    pkg,
+    resolvedUpdates,
+    touchedEntries,
+    readSheet,
+    stylesheet?.internNumberFormat.bind(stylesheet),
+  )
 
   const spillEdits = edits.filter(
     ({ writeValue, cell: { formula, spills } }) =>

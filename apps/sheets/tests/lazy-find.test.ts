@@ -819,6 +819,19 @@ describe('installLazyFindBridge', () => {
     bridge.dispose()
   })
 
+  it('a refused replacement outside the loaded rows keeps every match', async () => {
+    const harness = facade(state({}))
+    const inner = new FakeInnerModel([match('s1', 1, 1)])
+    harness.providers.add({ find: async () => [inner], terminate() {} })
+    const bridge = installLazyFindBridge(harness)
+    mockRead.mockResolvedValue(mapped([{ row: 500, column: 3, value: 1, formula: '=A1' }]))
+    const [model] = await harnessLookup(harness)(query({ findString: 'A1', findBy: 'formula' }))
+    await vi.waitFor(() => expect(model!.getMatches()).toHaveLength(2))
+    expect(await model!.replaceAll('1'.repeat(8192))).toEqual({ success: 0, failure: 2 })
+    expect(harness.setValues).not.toHaveBeenCalled()
+    bridge.dispose()
+  })
+
   it('replaceAll on out-of-window hits writes numbers back as numbers', async () => {
     const harness = facade(state({}))
     const inner = new FakeInnerModel([])
