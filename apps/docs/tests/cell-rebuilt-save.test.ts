@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // What the cells of a table hold stays in the file when their row or table is written again
 // (docs-source-roundtrip.md, Writer hygiene).
+import { parseDocx } from '@gladoffice/docx-engine'
 import type { Command } from '@tiptap/pm/state'
 import {
   addRowBefore,
@@ -261,6 +262,52 @@ it('a paragraph dropped into another cell takes nothing of that cell, and a merg
 const CONTROL = (id: number, content: string) => control(content).replace('"5"', `"${id}"`)
 const ROW = (...cells: string[]) => `<w:tr>${cells.join('')}</w:tr>`
 const CELL = (text: string) => `<w:tc>${p(run(text))}</w:tc>`
+
+const reopened = async (file: File) =>
+  (await parseDocx((await file.save()).bytes)).blocks[0]!.originalXml!
+
+it('a control follows its cell up a row', async () => {
+  const bodyXml = rows(ROW(CELL('One'), CELL('Two')), ROW(control(CELL('Three')), CELL('Four')))
+  const file = await edit(await buildDocx({ bodyXml }))
+  caret(file, 'One')
+  deleteCells('shiftUp')(file.editor.state, file.editor.view.dispatch)
+  expect(await reopened(file)).toMatch(/<w:sdtContent><w:tc>.*Three.*<\/w:tc><\/w:sdtContent>.*Two/)
+})
+
+it('merging two controlled cells keeps both controls', async () => {
+  const bodyXml = rows(ROW(CONTROL(1, CELL('One')), CONTROL(2, CELL('Two'))))
+  const file = await edit(await buildDocx({ bodyXml }))
+  mergeOver(file, 0, 1)
+  expect(await reopened(file)).toMatch(/w:id w:val="1".*w:id w:val="2".*One.*Two/)
+})
+
+it('a row of vertical continuations keeps its row control', async () => {
+  const start = '<w:tc><w:tcPr><w:vMerge w:val="restart"/></w:tcPr>'
+  const down = '<w:tc><w:tcPr><w:vMerge/></w:tcPr><w:p/></w:tc>'
+  const bodyXml = rows(
+    ROW(CELL('One'), CELL('Two')).replaceAll('<w:tc>', start),
+    control(ROW(down, down)),
+  )
+  const file = await edit(await buildDocx({ bodyXml }))
+  caret(file, 'One')
+  insertRowsOrColumns(1, 'right', 900)(file.editor.state, file.editor.view.dispatch)
+  expect(await reopened(file)).toContain('<w:sdtContent><w:tr>')
+})
+
+it('a cell after a horizontal merge keeps its control', async () => {
+  const pair = '<w:tcPr><w:hMerge w:val="restart"/></w:tcPr>' + p(run('One'))
+  const bodyXml = table(pair, '<w:tcPr><w:hMerge/></w:tcPr>' + p(), p(run('Three'))).replace(
+    CELL('Three'),
+    control(CELL('Three')),
+  )
+  const file = await edit(await buildDocx({ bodyXml }))
+  caret(file, 'One')
+  insertRowsOrColumns(1, 'left', 900)(file.editor.state, file.editor.view.dispatch)
+  const xml = await reopened(file)
+  expect(xml).not.toContain('w:hMerge')
+  expect(xml).toMatch(/<w:sdtContent><w:tc>.*Three.*<\/w:tc><\/w:sdtContent>/)
+})
+
 it('adding a column keeps custom XML around rows and cells', async () => {
   const wrap = (name: string, xml: string) =>
     `<w:customXml w:element="${name}"><w:customXmlPr/>${xml}</w:customXml>`

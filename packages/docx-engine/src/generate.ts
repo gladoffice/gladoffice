@@ -2981,6 +2981,7 @@ function tableCellXml(
       : `<w:tcW w:w="${width}" w:type="dxa"/>`,
   )
   const span = cellSpan(cell)
+  setTcPrChild(children, 'w:hMerge', null)
   setTcPrChild(children, 'w:gridSpan', span > 1 ? `<w:gridSpan w:val="${span}"/>` : null)
   const merge = verticalMerge ?? cell.vMerge
   setTcPrChild(

@@ -1784,6 +1784,7 @@
     "@univerjs/sheets-formula@0.25.1": "patches/@univerjs%2Fsheets-formula@0.25.1.patch",
     "@univerjs/sheets-filter-ui@0.25.1": "patches/@univerjs%2Fsheets-filter-ui@0.25.1.patch",
     "fflate@0.8.3": "patches/fflate@0.8.3.patch",
+    "prosemirror-tables@1.8.5": "patches/prosemirror-tables@1.8.5.patch",
     "@univerjs/engine-render@0.25.1": "patches/@univerjs%2Fengine-render@0.25.1.patch",
     "@univerjs/sheets@0.25.1": "patches/@univerjs%2Fsheets@0.25.1.patch",
     "@univerjs/sheets-formula-ui@0.25.1": "patches/@univerjs%2Fsheets-formula-ui@0.25.1.patch",
