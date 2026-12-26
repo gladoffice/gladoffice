@@ -6,18 +6,38 @@ import { resolve } from 'node:path'
 import { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
 import { TextSelection } from '@tiptap/pm/state'
+import { Transform } from '@tiptap/pm/transform'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { buildBlankDocx, parseDocx, saveDocx, type SaveOptions } from '@gladoffice/docx-engine'
 import { strFromU8, unzipSync } from 'fflate'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { insertBlocksAfter, parseHtmlFragment, replaceBlockRange } from '../src/ai/protocol'
 import { loadMoreOps } from '../src/ai/more-op-catalog'
 import { executeOps } from '../src/ai/ops'
-import { setParagraphDirection } from '../src/editor/direction'
+import { setParagraphDirection, withSides } from '../src/editor/direction'
 import { blocksToPmDoc, pmDocToSavePlan } from '../src/editor/convert'
 import { editorExtensions } from '../src/editor/extensions'
 import { hfDocJson, hfSubExtensions, hfValueFromDoc } from '../src/editor/hf-editor'
 import { applyHfText } from '../src/editor/hf-text'
+
+it('a long Markdown document is marked without a version of it for each paragraph', () => {
+  const content = Array.from({ length: 40 }, () => ({
+    type: 'docParagraph',
+    attrs: { bidiInferred: true },
+    content: [{ type: 'text', text: 'שלום ABC עולם' }],
+  }))
+  const editor = new Editor({ extensions: editorExtensions, content: { type: 'doc', content } })
+  const steps = vi.spyOn(Transform.prototype, 'maybeStep')
+  const sided = withSides(editor.state.doc)
+  const contexts = steps.mock.contexts as Transform[]
+  const versions = Math.max(...contexts.map(({ docs }) => docs.length))
+  steps.mockRestore()
+  expect(versions).toBeLessThan(5)
+  expect(sided.childCount).toBe(40)
+  expect(sided.lastChild!.attrs).toMatchObject({ bidi: true, bidiInferred: false })
+  expect(sided.lastChild!.childCount).toBe(3)
+  editor.destroy()
+})
 
 const ARABIC = 'العقد مع شركة ABC Ltd. بقيمة 1500 جنيه يبدأ في 24/12/2026.'
 const HEBREW = 'קניתי iPhone 15 (Pro Max) ב-24.12.2026 באתר https://example.com/a.'

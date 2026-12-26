@@ -420,4 +420,16 @@ describe('left and right in a paragraph its style turns right to left', () => {
       expect(xml).toContain(`<w:pPr>${style}<w:jc w:val="${jc}"/></w:pPr>`)
     }
   })
+
+  it('a cell paragraph with a direction of its own keeps its side when given the style', async () => {
+    const own = '<w:bidi w:val="0"/><w:jc w:val="right"/>'
+    const bodyXml = cell.replace('<w:pStyle w:val="Rtl"/>', own)
+    const { xml } = saved(
+      await editAndSave({ bodyXml, extraStylesXml }, (editor) => {
+        const at = editor.state.doc.resolve(after(editor, 'Text')).before()
+        editor.view.dispatch(editor.state.tr.setNodeAttribute(at, 'styleId', 'Rtl'))
+      }),
+    )
+    expect(xml).toContain(`<w:pStyle w:val="Rtl"/>${own}</w:pPr>`)
+  })
 })

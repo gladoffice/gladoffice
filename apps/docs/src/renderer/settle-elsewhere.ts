@@ -50,7 +50,7 @@ export async function settleElsewhere(
   if (!was || !holdsElsewhere(was)) return null
   const { settleOutside } = await import('./engine-on-use')
   const done = await rewriteElsewhere(file, mode, (bytes, kept) =>
-    settleOutside(bytes, mode, kept, heldWhole(was)),
+    settleOutside(bytes, mode, kept, heldWhole(was, file.editor!.state.doc)),
   )
   return done && done.tr
 }

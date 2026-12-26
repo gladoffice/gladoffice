@@ -268,6 +268,33 @@ it('a paragraph whose list form field goes with its change can be typed in again
   expect(await parts()).toEqual(await partsOf(bytes))
 })
 
+it('a caption renamed before Reject All keeps the name and its change, and is named as left', async () => {
+  const text = (words: string) => `<w:r><w:t xml:space="preserve">${words}</w:t></w:r>`
+  const seq = `<w:fldSimple w:instr=" SEQ Table ">${text('1')}</w:fldSimple>`
+  const ins = (inner: string) => `<w:ins ${BY}>${inner}</w:ins>`
+  for (const [caption, change] of [
+    [`${text('Table ')}${ins(seq)}${text(' Title')}`, ins(seq)],
+    [`${text('Table ')}${seq}${text(' Title')}${ins(text(' new'))}`, ins(text(' new'))],
+  ] as const) {
+    const bodyXml = `<w:p>${caption}</w:p>${PLAIN}`
+    const { controller, parts } = await open('text box', () => ({ bodyXml }))
+    const { editor } = controller
+    const { fieldDisplay } = editor.state.doc.firstChild!.attrs
+    const left = fieldDisplay.left.replace('Title', 'Headcount')
+    editor.view.dispatch(
+      editor.state.tr.setNodeAttribute(0, 'fieldDisplay', { ...fieldDisplay, left }),
+    )
+    controller.setStatus('')
+    controller.ribbonActions.onRejectRevision(true)
+    await vi.waitFor(() => expect(controller.status).not.toBe(''), 15_000)
+    expect(controller.status).not.toContain(ALL.reject)
+    expect(editor.state.doc.firstChild!.attrs.fieldDisplay.left).toBe(left)
+    const xml = (await parts())['word/document.xml']!
+    expect(xml).toContain('Headcount')
+    expect(xml).toContain(change)
+  }
+})
+
 it('a nested table copied before Accept All and pasted after it is named as left', async () => {
   const { controller, call, all } = await open('nested table')
   const { editor } = controller

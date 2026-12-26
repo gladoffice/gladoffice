@@ -43,7 +43,9 @@ text is therefore marked as Word marks it while it is typed:
   the headings of a new document are bold in both halves.
 - Documents kept as Markdown or plain text hold no runs, so nothing is marked in them. Saved as
   Word (`withSides`) each paragraph gets the direction the page shows and its runs are marked, as in
-  a Markdown file the CLI or Code & Text converts (`packages/markdown-docx/src/docx.ts`).
+  a Markdown file the CLI or Code & Text converts (`packages/markdown-docx/src/docx.ts`). Only text
+  is cut at a change of side; a field or an equation goes whole into one run:
+  `an equation in right-to-left text is written once`.
 - Text typed in a caption or a line of a table of contents, which the page shows by its field, is
   marked where it is written (`packages/docx-engine/src/glad/field-text.ts`).
 

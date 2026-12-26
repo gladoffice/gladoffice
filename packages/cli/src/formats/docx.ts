@@ -298,7 +298,7 @@ export async function settleElsewhere(
   const { heldWhole, holdsElsewhere } = doc.mods.elsewhere
   if (!holdsElsewhere(doc.parsed)) return false
   const done = await rewriteElsewhere(doc, mode, (bytes, kept) =>
-    settleOutside(bytes, mode, kept, heldWhole(doc.parsed)),
+    settleOutside(bytes, mode, kept, heldWhole(doc.parsed, doc.editor.state.doc)),
   )
   return done !== null
 }
@@ -339,13 +339,8 @@ export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
   const pmJson = doc.editor.getJSON()
   const { side, parsed } = doc
   const { pmDocToSavePlan } = doc.mods.convert
-  const plan = pmDocToSavePlan(
-    pmJson as never,
-    parsed.blocks,
-    undefined,
-    side.comments,
-    rtlByStyle(parsed),
-  )
+  const isRtl = rtlByStyle(parsed)
+  const plan = pmDocToSavePlan(pmJson as never, parsed.blocks, undefined, side.comments, isRtl)
   const sectionEdits = sectionSave(doc, plan)
   const options: SaveOptions = {
     ...sectionEdits.options,

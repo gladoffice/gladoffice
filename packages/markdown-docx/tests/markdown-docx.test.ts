@@ -90,6 +90,10 @@ describe('markdown pipeline', () => {
     expect(latin).toEqual([['ABC'], ['iPhone 15'], ['X'], ['b'], ['Plain']])
     expect(paragraphs.map((p) => p.includes('<w:bidi/>'))).toEqual([true, true, true, false, false])
   })
+  it('an equation in right-to-left text is written once', async () => {
+    const xml = documentXml(await markdownToDocx('שלום $\\frac{1}{2}$ עולם\n'))
+    expect(xml.match(/<m:oMath>/g)).toHaveLength(1)
+  })
   it('turns headings, lists, tables and formulas into a Word document', async () => {
     const bytes = await markdownToDocx(
       '# Report\n\n- one\n- two\n\n| A | B |\n|---|---|\n| 1 | 2 |\n\nEuler: $e^{i\\pi}+1=0$\n\n$$\nx^2+y^2\n$$\n',

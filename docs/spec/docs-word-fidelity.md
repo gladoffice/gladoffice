@@ -822,7 +822,9 @@ range`.
   - So is every other paragraph shown but not edited (`heldWhole`: one with a list form field, a
     caption, a line of a table of contents); one that is ordinary text once its field went is
     edited from then on:
-    `a paragraph whose list form field goes with its change can be typed in again`.
+    `a paragraph whose list form field goes with its change can be typed in again`. One whose text
+    was changed on the page since the opening keeps both the text and its tracked changes:
+    `a caption renamed before Reject All keeps the name and its change, and is named as left`.
   - The changes of a text box are counted once, also when the file holds an older copy of the box
     (`mc:Fallback`): `a text box's changes are counted once when it has an older copy`.
   - A nested table copied before its own was settled and pasted after it keeps its marks, and is

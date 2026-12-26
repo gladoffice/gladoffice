@@ -526,7 +526,8 @@ bookmark that ends between rows keeps its place or goes whole`, and starts, and 
   - `left and right in a paragraph its style turns right to left`: `in the body keeps its side in the file`,
     `in a table cell keeps its side in the file`, `a body paragraph given the style takes its direction`,
     `a cell paragraph given or taken the style keeps the side set with it`, or `it had`, also in a row
-    written again (`edited-paragraph.test.ts`)
+    written again; `a cell paragraph with a direction of its own keeps its side when given the style`
+    (`edited-paragraph.test.ts`)
   - `a row written again has the upper cell's format change in the upper cell only`
   - `a row added to a table leaves a row with a picture, a text box and a chart as written` (`apps/docs/tests/cell-delete-save.test.ts`)
 - **What is deleted from a table cell is gone from the file** (2026-12-25): a nested table, by

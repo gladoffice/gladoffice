@@ -5,8 +5,9 @@ import type { Lang } from '@gladoffice/i18n'
 import { runSides } from '@gladoffice/docx-engine'
 import { firstStrongDir } from '@gladoffice/platform/text-direction'
 import { Extension } from '@tiptap/core'
-import type { Mark, Node as PmNode } from '@tiptap/pm/model'
-import { Plugin, PluginKey, type EditorState, type Transaction } from '@tiptap/pm/state'
+import { Fragment, type Mark, type Node as PmNode } from '@tiptap/pm/model'
+import { Plugin, PluginKey, type Transaction } from '@tiptap/pm/state'
+import { Transform } from '@tiptap/pm/transform'
 import { createCarriedRanges, type Range } from './carried-ranges'
 import { TRACK_IGNORE } from './revision-fields'
 
@@ -139,7 +140,7 @@ const plainText = (para: PmNode) =>
   )
 
 /** Marks the paragraph's text between two offsets w:rtl by script, as Word does (run-sides.ts). */
-function markSides(tr: Transaction, pos: number, from: number, to: number): void {
+function markSides(tr: Transform, pos: number, from: number, to: number): void {
   const para = tr.doc.nodeAt(pos)!
   const text = plainText(para)
   const [first, last] = [from, to]
@@ -179,15 +180,14 @@ export function turnParagraph(tr: Transaction, pos: number, attrs: Record<string
 }
 
 /** The document of a Markdown or text file, whose runs are not marked, as a Word file holds it. */
-export function withSides({ doc, tr }: EditorState): PmNode {
-  doc.descendants((node, pos) => {
-    if (!node.isTextblock) return true
-    if (node.attrs.bidiInferred)
-      tr.setNodeMarkup(pos, undefined, { ...node.attrs, bidi: true, bidiInferred: false })
-    markSides(tr, pos, 0, node.content.size)
-    return false
-  })
-  return tr.doc
+export function withSides(node: PmNode): PmNode {
+  if (!node.isTextblock) return node.copy(Fragment.from(node.children.map(withSides)))
+  // each paragraph by itself: every step in the whole document would keep a version of it
+  const tr = new Transform(node.type.schema.topNodeType.create(null, node))
+  if (node.attrs.bidiInferred)
+    tr.setNodeMarkup(0, undefined, { ...node.attrs, bidi: true, bidiInferred: false })
+  markSides(tr, 0, 0, node.content.size)
+  return tr.doc.firstChild!
 }
 
 /** text a person or a tool put in: not a load, an Undo or what a plugin adds to an edit */

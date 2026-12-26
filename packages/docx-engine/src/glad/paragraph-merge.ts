@@ -407,23 +407,24 @@ export const withoutSymbolFont = (rPr: string) => (symbolFontOf(rPr) ? rPr.repla
 /** the pieces of a paragraph for plain text, in which a symbol is the character the page shows */
 function textItems(inner: string): Item[] {
   const items = itemsOf(inner)
-  const texts = new Map<Frame | undefined, string>()
-  for (const item of items)
-    if (item.key.startsWith('char'))
-      texts.set(runOf(item), (texts.get(runOf(item)) ?? '') + item.key.slice(4))
-  // the reader shows a run's letters as symbols only when it can show all of them
-  const decoded = (font: string, text = '') =>
-    decodeSymbolText(font, text, { textGlyphsOnly: true })
+  const decoded = (font: string, { key }: Item) =>
+    decodeSymbolText(font, key.slice(4), { textGlyphsOnly: true })
+  // the symbol font of each run; the reader shows its letters as symbols only when it can show all
+  const fonts = new Map<Frame | undefined, string | undefined>()
+  for (const item of items) {
+    const run = item.key.startsWith('char') ? runOf(item) : undefined
+    if (run && !fonts.has(run)) fonts.set(run, symbolFontOf(run.open))
+    const font = fonts.get(run)
+    if (font && decoded(font, item) === null) fonts.set(run, undefined)
+  }
   return items.map((item) => {
     if (item.key === 'w:sym') {
       const { 'w:font': font = '', 'w:char': char = '' } = attrsOfTag(item.xml)
       const glyph = symbolGlyph(decodeEntities(font), char)
       return glyph === null ? item : { ...item, key: `char${glyph}` }
     }
-    const run = item.key.startsWith('char') ? runOf(item) : undefined
-    const font = run && symbolFontOf(run.open)
-    if (!font || decoded(font, texts.get(run)) === null) return item
-    return { ...item, key: `char${decoded(font, item.key.slice(4))}` }
+    const font = item.key.startsWith('char') && fonts.get(runOf(item))
+    return font ? { ...item, key: `char${decoded(font, item)}` } : item
   })
 }
 /** the text of a paragraph, less what is deleted in Track Changes */

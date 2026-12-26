@@ -47,8 +47,8 @@ export function cellPPr(raw: string, now: CellParaFormat, was: CellParaFormat = 
   const differs = (key: 'styleId' | 'list' | 'dropCap' | 'pPrChange') =>
     JSON.stringify(now[key] ?? null) !== JSON.stringify(was[key] ?? null)
   const style = differs('styleId')
-  // the direction the style gives, which the editor does not hold: left and right turn with it
-  const { bidiInherited } = style ? now : was
+  // left and right turn with the direction the style gives, unless the paragraph has its own
+  const { bidiInherited } = style && !raw.includes('<w:bidi ') ? now : was
   let out = mergeCellParaFormat(raw, { ...now, bidiInherited }, was)
   if (style) {
     const xml = now.styleId ? `<w:pStyle w:val="${escapeXmlAttr(now.styleId)}"/>` : null

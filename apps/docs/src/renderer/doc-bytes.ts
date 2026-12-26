@@ -27,7 +27,7 @@ export async function buildDocBytes(
   if (lifecycle.docGeneration !== generation || ctx.editor?.isDestroyed) return null
   const { doc, editor } = ctx
   if (!doc || !editor) return null
-  const text = editor.state.doc.attrs.markdownId ? withSides(editor.state) : editor.state.doc
+  const text = editor.state.doc.attrs.markdownId ? withSides(editor.state.doc) : editor.state.doc
   const pmJson = text.toJSON() as PmNode
   const { yieldToMain } = await import('@gladoffice/platform/yield-to-main')
   const plan = await pmDocToSavePlanInSteps(
