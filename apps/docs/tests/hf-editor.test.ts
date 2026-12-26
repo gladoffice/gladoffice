@@ -35,6 +35,7 @@ import { buildDocx, TINY_PNG_BASE64 } from '../../../packages/docx-engine/tests/
 import { withPicture } from '@gladoffice/docs-core/ai/hf-access'
 import type { PmNode } from '@gladoffice/docs-core/editor/convert'
 import { box, p, run as r, table } from './helpers/cell-file'
+import { pictureField, pictureFieldDocx } from './helpers/sub-editor-pictures'
 
 const handles: HfEditorHandle[] = []
 afterEach(() => {
@@ -486,6 +487,21 @@ describe("a file's picture on a line of text", () => {
   }
   const strip = (value: HeaderFooter, images?: HfImage[]) =>
     makeGapHfEl({ kind: 'header', value, images, pageNo: 1, pageTotal: 1 })
+
+  it('an INCLUDEPICTURE header draws once and keeps its field when another line changes', async () => {
+    const parsed = await parseDocx(await pictureFieldDocx())
+    const part = parsed.hfParts!.rIdH1!
+    let header = hfFromPart(part)!
+    expect(strip(header, part.images).querySelectorAll('img')).toHaveLength(1)
+    const { editor, handle } = mount(header, (next) => (header = next))
+    editor.commands.insertContentAt(1, 'New ')
+    handle.exit()
+    const saved = await saveDocx(parsed, [{ kind: 'original', docxIndex: 0 }], { header })
+    const xml = await (await JSZip.loadAsync(saved)).file('word/header1.xml')!.async('string')
+    expect(xml).toContain('New Acme')
+    expect(xml).toContain(pictureField)
+    expect(xml.match(/<w:drawing>/g)).toHaveLength(1)
+  })
 
   it('is drawn once, at its place in the line', async () => {
     const { value, images } = await reopenedWithPicture('Acme ', 'Ltd')

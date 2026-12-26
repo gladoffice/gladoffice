@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Header and footer paragraphs that hold only pictures, read as lines of the strip
 // (docs/spec/docs-shared-agent.md, Pictures).
+import { blockLinkFields, breakBlockLinkField } from '../link-fields'
 import type { HfParagraph, Run } from '../types'
 import { childrenOf, findChild, findChildren, serializeXNode, type XNode } from '../xml-utils'
 import { hfDrawingImage } from './drawing-images'
@@ -77,7 +78,11 @@ export function hfPictureLineRanges(
   for (const m of xml.matchAll(/<w:p[\s>][\s\S]*?<\/w:p>/g)) {
     const at = m.index!
     if (inside.some(([s, e]) => at > s && at < e)) continue
-    if (isHfPictureLine(m[0])) out.push([at, at + m[0].length])
+    // hfParagraphs sees only the cached results. Keep the range in the original XML.
+    let line = m[0]
+    for (const { index } of blockLinkFields(line).reverse())
+      line = breakBlockLinkField(line, index)!
+    if (isHfPictureLine(line)) out.push([at, at + m[0].length])
   }
   return out
 }

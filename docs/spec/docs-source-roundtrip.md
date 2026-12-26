@@ -148,7 +148,9 @@ rules those cases hold:
   outside a run, or part of a field over several paragraphs; also a text box's lines when the
   box holds a picture. It keeps its bytes:
   `set_header_footer` refuses to change it and says why, and the strip's editor leaves it out,
-  as a table row.
+  as a table row. A cached INCLUDEPICTURE drawing stays on its line and appears once in
+  the editor, Print Preview, PDF and print, just as in the body. Typing on another line
+  keeps the field and its picture.
   Acceptance in `packages/docx-engine/tests/hf-paragraphs.test.ts`, `hf-corpus.test.ts` and
   `hf-content-control.test.ts`:
   - `an edited line changes its own paragraph only, twice` (every Word file in the repository)
@@ -159,6 +161,8 @@ rules those cases hold:
   - `deleted, emptied or split, it keeps its picture once`
   - `a simple picture field keeps its instruction and picture once`
   - `a picture in a field shifts no line, and its own line keeps its bytes when edited`
+  - `an INCLUDEPICTURE header draws once and keeps its field when another line changes` (`apps/docs/tests/hf-editor.test.ts`)
+  - `INCLUDEPICTURE draws once in the body, header and footer of the print and PDF sheets` (`apps/docs/tests/svelte-pagination-preview.test.ts`)
   - `an emoji beside a picture stays valid and in place when its line is edited`
   - `header text beside the watermark of a gallery control is written once`
   - `text in an inline shape is edited in the shape`
