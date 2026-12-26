@@ -1,0 +1,72 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Opening a plain SVG: what its `<use>` elements show (docs/spec/svg-editor.md, Clones). A
+ * `<use>` stays as written, so the drawn element it names has to give it the same picture.
+ */
+import {
+  createWarningList,
+  elementDeclarations,
+  lengthValue,
+  propertyValue,
+  type ImportContext,
+} from './svg-import-style'
+import { isSvgElement } from './svg-preserve'
+import { formatSvgNumber } from './svg-serialization'
+
+/** Each `<use>` of the drawing with the element it names. */
+function clonesOf(root: Element): Array<{ use: Element; original: Element }> {
+  const named = new Map<string, Element>()
+  const uses: Element[] = []
+  for (const element of Array.from(root.getElementsByTagName('*'))) {
+    const id = element.getAttribute('id')?.trim()
+    if (id && !named.has(id)) named.set(id, element)
+    if (isSvgElement(element, 'use')) uses.push(element)
+  }
+  return uses.flatMap((use) => {
+    const address = (use.getAttribute('href') ?? use.getAttribute('xlink:href'))?.trim()
+    const original = address?.startsWith('#') ? named.get(address.slice(1)) : undefined
+    return original ? [{ use, original }] : []
+  })
+}
+
+/** Whether something of the clone's own is measured from its x and y, or animates them. */
+function readsPlace(use: Element, context: ImportContext): boolean {
+  const declarations = elementDeclarations(use, context)
+  return (
+    ['clip-path', 'mask', 'filter'].some((name) =>
+      propertyValue(use, declarations, name)?.includes('url('),
+    ) ||
+    Array.from(use.children).some((child) =>
+      /^[xy]$/.test(child.getAttribute('attributeName') ?? ''),
+    )
+  )
+}
+
+/**
+ * A layer at the root takes the drawing's `origin` into its own transform, which every clone
+ * of it then shows once more than the source: the clone's x and y take it back. Where they
+ * cannot, the original is kept as written, as its transform is then on a group around it.
+ */
+export function placeClones(
+  context: ImportContext,
+  origin: { x: number; y: number },
+  isLayer: (element: Element) => boolean,
+): void {
+  const { root, measureBBox } = context.preservation
+  if (origin.x === 0 && origin.y === 0) return
+  const clones = clonesOf(root).filter(
+    ({ original }) => original.parentElement === root && isLayer(original),
+  )
+  const quiet = createWarningList()
+  for (const { use, original } of clones)
+    if (readsPlace(use, { ...context, warnings: quiet })) context.keptOriginals.add(original)
+  const moved = clones.filter(({ original }) => !context.keptOriginals.has(original))
+  if (moved.length === 0) return
+  // the first measure copies the whole drawing, which has to be the source as it was
+  measureBBox?.('', root)
+  for (const { use } of moved)
+    for (const axis of ['x', 'y'] as const) {
+      const at = lengthValue(use.getAttribute(axis), 0, context.viewport, axis, quiet, '<use>')
+      use.setAttribute(axis, formatSvgNumber(at + origin[axis]))
+    }
+}

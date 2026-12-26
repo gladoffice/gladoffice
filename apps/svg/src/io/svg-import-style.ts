@@ -199,6 +199,8 @@ export interface ImportContext {
   definitions: Element[]
   /** Those the model holds now: they go, unless something kept still names them. */
   takenOver: Set<Element>
+  /** Drawn originals kept as written, as a layer would show their clones wrong. */
+  keptOriginals: Set<Element>
   documentIds: Set<string>
   nextLayerId: number
   /** The stylesheet rules of each element (`matchRules`). */

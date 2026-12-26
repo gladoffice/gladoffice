@@ -1208,6 +1208,16 @@ its layer`, `a diagonal gradient of the box keeps its angle`, `the canvas and th
     `moved, turned and scaled, its paint and references go along`, `a path made from it looks
 the same`, `resized from its right and bottom sides, its paint and references stay`, `the
 gradient spans the path itself`.
+- **Clones** (`io/svg-import-clones.ts`, `io/svg-clones.test.ts`): a `<use>` stays as written, a
+  kept layer, and shows the element with the id it names, on the canvas as in the file: there the
+  element with the id carries its layer's transform.
+  - A viewBox that does not start at 0 0 moves every layer at the root, by its transform. A clone
+    of such a layer would show that move once more, so its `x` and `y` take it back, wherever the
+    clone is (`a clone is where the source has it, whatever its viewBox`).
+  - Where they cannot (a clip, mask or filter of the clone's own, which is measured from its `x`
+    and `y`, or an animation of these), the original is kept as it was written, a kept layer.
+  - Limit: the same move is not taken back in a `<textPath>` or `<mpath>` that names a path at the
+    root, nor for a root with a `transform`.
 - **Kept paints:** a fill or stroke the model cannot hold (a pattern, an unmapped gradient,
   `context-stroke`, `currentColor`) on the element itself stays verbatim in the layer's kept
   attributes, and the model's paint is none. A layer's own kept stroke paint is a normal

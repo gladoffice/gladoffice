@@ -44,9 +44,14 @@
   const editing = $derived(!ghost && textDraft?.id() === id)
   const shownText = $derived(editing ? textDraft!.value() : node?.type === 'text' ? node.text : '')
   const transform = $derived(node && transformToSvg(node.transform))
-  const shape = $derived(
-    node && node.type !== 'group' && node.type !== 'foreign' ? shapeAttributes(node, idPrefix) : {},
-  )
+  // a clone (`<use>`) shows the element with the id, so that one carries the transform
+  const named = $derived(node?.attrs?.id !== undefined)
+  const shape = $derived.by(() => {
+    if (!node || node.type === 'group' || node.type === 'foreign') return {}
+    const attributes = shapeAttributes(node, idPrefix)
+    if (!named) return attributes
+    return { ...attributes, transform: `${transform} ${attributes.transform ?? ''}`.trim() }
+  })
   // where the shape is drawn in its own coordinates (docs/spec/svg-editor.md, Source coordinates)
   const x = $derived(node?.origin?.x ?? 0)
   const y = $derived(node?.origin?.y ?? 0)
@@ -84,7 +89,7 @@
     <g
       data-node-id={ghost ? undefined : node.id}
       data-node-type={ghost ? undefined : node.type}
-      {transform}
+      transform={named ? undefined : transform}
       style:pointer-events={node.locked ? 'none' : undefined}
     >
       {#if node.type === 'rect'}

@@ -45,6 +45,7 @@ import { shapeFromPath } from './shape-file'
 import { NO_BACKGROUND } from '../model/background'
 import { BACKGROUND_ATTRIBUTE, fallbackLayerName } from './svg-serialization'
 import { arcFromPath } from './svg-arc'
+import { placeClones } from './svg-import-clones'
 import { paintAndStroke, readGradients } from './svg-import-paint'
 import {
   SVG_NAMESPACE,
@@ -452,7 +453,7 @@ function* importElement(
   }
 
   const tag = element.localName
-  const modelled = isModelledElement(element)
+  const modelled = isModelledElement(element) && !context.keptOriginals.has(element)
   const id = nodeId(element, context)
   if (!modelled) {
     const foreign = foreignNodeFromElement(context.preservation, element, id)
@@ -746,6 +747,7 @@ export function* importSvgSteps(
     offsets: new Map(),
     definitions: [],
     takenOver: new Set(),
+    keptOriginals: new Set(),
     documentIds: collectDocumentIds(root),
     nextLayerId: 0,
     matched: stylesheet.matched,
@@ -762,6 +764,7 @@ export function* importSvgSteps(
   readGradients(root, context)
   yield
   yield* bakeStyleSheet(context)
+  placeClones(context, { x: size.minX, y: size.minY }, isModelledElement)
 
   const rootAttributes = collectRootAttributes(root)
   const rootStyle = readStyle(
