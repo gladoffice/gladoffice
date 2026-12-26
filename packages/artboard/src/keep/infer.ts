@@ -7,7 +7,7 @@ import type { ElementRole, PageRole } from '../roles'
 import type { CanvasElement, GroupElement, Page, PlaceholderRole, TextElement } from '../types'
 import { elementAabb, rectsIntersect } from '../utils/geometry'
 import { placedElements } from '../utils/placed'
-import { isSample } from '../utils/sample'
+import { hasPrint, isSample } from '../utils/sample'
 import { holdsContent } from '../utils/take-template'
 import { textCopies } from './copies'
 
@@ -237,7 +237,7 @@ function isThing(el: CanvasElement): boolean {
   if (isSample(el)) return false
   const moves = el.custom?.some((k) => k.startsWith('animation'))
   if (el.rotation || el.opacity < 1 || moves || !hasOwnRoles([el])) return true
-  return !el.role && placedElements(el.children).every(({ el }) => !isSample(el))
+  return !el.role && placedElements(el.children).every(({ el }) => !hasPrint(el))
 }
 
 const holdsThing = (el: CanvasElement): boolean =>

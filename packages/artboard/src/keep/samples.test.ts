@@ -17,6 +17,7 @@ import type {
   Template,
   TextElement,
 } from '../types'
+import { groupElements } from '../utils/arrange'
 import {
   cloneElements,
   createDocument,
@@ -320,6 +321,20 @@ describe("the person's own", () => {
       expect(l).toMatchObject({ color: '#ffffff', text: 'Step one' })
       expect(byId(d, step.id)).toHaveLength(1)
     }
+  })
+
+  it('a grouped template title replaces the sample title once', () => {
+    const plate = box()
+    const d = edited(A, (texts, page) => {
+      const title = texts.find((t) => t.role === 'title')!
+      title.text = 'Night Market'
+      page.elements.push(plate)
+      groupElements(page, [title.id, plate.id], 'sign')
+    })
+    const kept = apply(d, B)
+    const titles = words(kept).filter((w) => w === 'Night Market' || w === 'Sample poster title')
+    expect(titles).toEqual(['Night Market'])
+    expect(byId(kept, plate.id)).toHaveLength(1)
   })
 
   it('a named group stays together when a member has a role', () => {
