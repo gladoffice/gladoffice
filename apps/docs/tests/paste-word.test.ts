@@ -8,22 +8,27 @@ import { setToastEmitter } from '@gladoffice/ui/toast-bus'
 import { setDefaultPasteMode } from '@gladoffice/docs-core/editor/paste-options'
 import { rejectAllRevisions } from '@gladoffice/docs-core/editor/revisions'
 import { mountHfEditor } from '@gladoffice/docs-core/editor/hf-editor'
-import { parseDocx } from '@gladoffice/docx-engine'
+import { setPictureAttrs } from '@gladoffice/docs-core/editor/run-picture'
+import { parseDocx, type HeaderFooter } from '@gladoffice/docx-engine'
+import {
+  buildDocx,
+  TINY_PNG_BASE64 as PNG,
+} from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { insertTextboxAt, focusTextboxEditorAt } from '../src/renderer/insert-actions'
-import { after } from './helpers/checked-save'
+import { box, NEIGHBOUR, p as para, table } from './helpers/cell-file'
+import { after, editAndSave, run, saved } from './helpers/checked-save'
 import { mockClipboard } from './helpers/clipboard'
 import { nativeRetirementDocs } from './helpers/native-retirement-docs'
 
 const hex = (base64: string) =>
   Array.from(atob(base64), (c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join('')
-const PNG =
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
 const JPEG = '/9j/4AAQSkZJRgABAQEAYABgAAD/2Q=='
 
 const FILE = 'file:///C:/Users/me/AppData/Local/Temp/msohtmlclip1/01/clip_image00'
+const ALT = 'A &quot;map&quot; &amp; key'
 const img = (n: number) =>
   `<!--[if gte vml 1]><v:shape id="P${n}" style='width:150pt'><v:imagedata src="${FILE}${n}.png" o:title=""/></v:shape><![endif]-->` +
-  `<![if !vml]><img width=200 height=100 src="${FILE}${n}.png" v:shapes="P${n}"><![endif]>`
+  `<![if !vml]><img width=200 height=100 alt="${ALT}" src="${FILE}${n}.png" v:shapes="P${n}"><![endif]>`
 const word = (body: string) =>
   '<html xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">' +
   '<head><meta name=Generator content="Microsoft Word 15"></head>' +
@@ -50,16 +55,7 @@ async function open() {
   setToastEmitter((toast) => said.push(toast.text))
   const { editor } = docs.controller
   const paste = (html: string, rich = '', text = 'text') => {
-    const event = new Event('paste', { bubbles: true, cancelable: true })
-    const data: Record<string, string> = {
-      'text/html': html,
-      'text/rtf': rich,
-      'text/plain': text,
-    }
-    Object.defineProperty(event, 'clipboardData', {
-      value: { getData: (type: string) => data[type] ?? '', types: [], files: [], items: [] },
-    })
-    editor.view.dom.dispatchEvent(event)
+    pasteInto(editor.view.dom, html, rich, text)
     flushSync()
   }
   const pictures = () => {
@@ -72,7 +68,47 @@ async function open() {
   return { ...docs, editor, paste, pictures }
 }
 
+const media = (bytes: Uint8Array) =>
+  Object.keys(unzipSync(bytes)).filter((path) => path.startsWith('word/media/image-'))
+
 const MIXED = word(p(`Before ${img(1)} middle`) + p(`${img(2)} after`))
+
+it('a Markdown paste saves an embedded picture at its natural size', async () => {
+  const { controller, paste } = await open()
+  const src = `data:image/png;base64,${PNG}`
+  paste('', '', `Map ![key](${src})`)
+  const { bytes } = await controller.serializeDocument({ embedFonts: false })
+  const [line] = (await parseDocx(bytes)).blocks
+  expect(media(bytes)).toHaveLength(1)
+  expect(line.runs![1].image).toMatchObject({ dataUrl: src, widthPx: 1, heightPx: 1 })
+})
+
+it('replacing a copied picture in a table with a text box changes only the copy', async () => {
+  const { controller, editor, paste } = await open()
+  const docxBytes = await buildDocx({ bodyXml: table(para(run('Map')), NEIGHBOUR) })
+  await controller.initializeDocument({
+    file: { id: 'map.docx', name: 'map.docx' },
+    docxBytes,
+    parsed: await parseDocx(docxBytes),
+  })
+  const at = after(editor, 'Map')
+  editor.commands.setTextSelection(at)
+  paste(word(p(img(1))), rtf(pict('pngblip', hex(PNG))))
+  const { view } = editor
+  const copy = view.serializeForClipboard(view.state.doc.slice(at, at + 1))
+  paste(copy.dom.innerHTML, '', copy.text)
+  const { tr, doc } = view.state
+  const imageDataUrl = `data:image/jpeg;base64,${JPEG}`
+  const imageReplace = { mime: 'image/jpeg', base64: JPEG }
+  view.dispatch(setPictureAttrs(tr, at + 1, doc.nodeAt(at + 1)!, { imageDataUrl, imageReplace }))
+  const { bytes } = await controller.serializeDocument({ embedFonts: false })
+  const cell = (await parseDocx(bytes)).blocks[0].table!.rows[0][0]
+  expect(media(bytes)).toHaveLength(2)
+  expect(cell.richParas![0].runs.flatMap((r) => r.image?.dataUrl ?? [])).toEqual([
+    `data:image/png;base64,${PNG}`,
+    imageDataUrl,
+  ])
+})
 
 it.each(['', 'Typed '])('text and pictures from Word paste on a line with "%s"', async (typed) => {
   const { editor, paste, pictures } = await open()
@@ -107,6 +143,13 @@ it('Paste Options keeps the pictures of a Word paste for the next choice', async
   await choose('Source')
   expect(pictures()).toEqual(pasted)
   expect(pasted).toHaveLength(2)
+})
+
+it('pictures pasted from Word keep their alternative text in paragraphs and cells', async () => {
+  const { controller, paste } = await open()
+  paste(word(p('Map ' + img(1)) + `<table><tr><td>${p(img(2))}</td></tr></table>`), TWO)
+  const { bytes } = await controller.serializeDocument({ embedFonts: false })
+  expect(strFromU8(unzipSync(bytes)['word/document.xml']!).split(`descr="${ALT}"`)).toHaveLength(3)
 })
 
 it('a picture in a table copied from Word stays in its cell', async () => {
@@ -182,9 +225,9 @@ it('missing pictures and linked ones are both named', async () => {
   ])
 })
 
-const header = () =>
+const header = (value: HeaderFooter = { text: 'H' }) =>
   mountHfEditor(document.body.appendChild(document.createElement('div')), {
-    value: { text: '', paras: [{ runs: [{ text: 'H' }] }] } as never,
+    value,
     pageNo: '1',
     pageTotal: '1',
     spellcheck: false,
@@ -202,9 +245,9 @@ it('a header names the pictures a Word paste leaves out', async () => {
   strip.discard()
 })
 
-function pastePictures(el: Element) {
+function pasteInto(el: Element, html = MIXED, rich = TWO, text = '') {
   const event = new Event('paste', { bubbles: true, cancelable: true })
-  const data: Record<string, string> = { 'text/html': MIXED, 'text/rtf': TWO }
+  const data: Record<string, string> = { 'text/html': html, 'text/rtf': rich, 'text/plain': text }
   Object.defineProperty(event, 'clipboardData', {
     value: { getData: (type: string) => data[type] ?? '', types: [], files: [], items: [] },
   })
@@ -214,10 +257,14 @@ function pastePictures(el: Element) {
 it('a text box saves the pictures of a Word paste and reopens them in place', async () => {
   const { editor, controller } = await open()
   focusTextboxEditorAt(editor, insertTextboxAt(editor)!)
-  pastePictures(editor.view.dom.querySelector('.doc-textbox-editor')!)
+  pasteInto(editor.view.dom.querySelector('.doc-textbox-editor')!)
   const { bytes } = await controller.serializeDocument({ embedFonts: false })
   const doc = await parseDocx(bytes)
   const [box] = doc.blocks.flatMap((b) => b.textboxes ?? [])
+  const xml = strFromU8(unzipSync(bytes)['word/document.xml']!)
+  const links = xml.match(/<a:blip r:embed="rId\d+"/g)!
+  expect(links).toEqual([links[0], links[1], links[0], links[1]])
+  expect(box.paras[0].runs[1].image!.xml).toContain(`descr="${ALT}"`)
   expect(box.paras.flatMap((p) => p.runs.map((r) => r.image?.dataUrl ?? r.text))).toEqual([
     'Before ',
     `data:image/png;base64,${PNG}`,
@@ -228,17 +275,86 @@ it('a text box saves the pictures of a Word paste and reopens them in place', as
   expect(said).toEqual([])
 })
 
+it('a picture pasted from Word into a header can be resized immediately', async () => {
+  await open()
+  const { editor, discard } = header()
+  pasteInto(editor.view.dom)
+  editor.commands.setNodeSelection(after(editor, 'Before '))
+  const frame = editor.view.dom.parentElement!
+  const handle = await vi.waitUntil(() => frame.querySelector('[data-resize-handle="e"]'))
+  handle.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+  window.dispatchEvent(new MouseEvent('mouseup', { clientX: 50 }))
+  expect(editor.state.selection.$from.nodeAfter!.attrs.widthPx).toBe(250)
+  discard()
+})
+
+function floatPicture(strip: ReturnType<typeof header>, wrap: string) {
+  const { editor } = strip
+  const pos = editor.state.selection.from
+  pasteInto(editor.view.dom, word(p(img(1))), rtf(pict('pngblip', hex(PNG))))
+  const { tr, doc } = editor.state
+  editor.view.dispatch(setPictureAttrs(tr, pos, doc.nodeAt(pos)!, { imageWrap: wrap }))
+  const value = strip.changed()!
+  strip.discard()
+  return value
+}
+
+it('a picture pasted into a header stays when set in front of text', async () => {
+  await open()
+  const value = floatPicture(header({ text: '' }), 'front')
+  const next = header(value)
+  next.editor.commands.insertContentAt(1, 'Title ')
+  const options = {
+    header: value,
+    headerFirst: value,
+    footerEven: next.changed()!,
+    titlePg: true,
+    evenAndOddHeaders: true,
+  }
+  next.discard()
+  const { bytes } = saved(await editAndSave('<w:p/>', () => options))
+  const doc = await parseDocx(bytes)
+  expect(media(bytes)).toHaveLength(1)
+  const src = `data:image/png;base64,${PNG}`
+  expect(doc.headerParas![0].anchors![0].image!.dataUrl).toBe(src)
+  expect(doc.headerFirst!.paras[0].anchors![0].image!.dataUrl).toBe(src)
+  expect(doc.footerEven!.images![0].dataUrl).toBe(src)
+})
+
+it('a footer text box keeps a pasted picture with square wrapping', async () => {
+  await open()
+  const file = { bodyXml: '<w:p/>', footerXml: para(box('Box')) }
+  const { bytes } = saved(
+    await editAndSave(file, (_, doc) => {
+      const strip = header({ text: 'Box', paras: doc.footerParas! })
+      strip.editor.commands.setTextSelection(after(strip.editor, 'Box'))
+      return { footer: floatPicture(strip, 'square-left') }
+    }),
+  )
+  const doc = await parseDocx(bytes)
+  expect(media(bytes)).toHaveLength(1)
+  expect(doc.footerImages![0].dataUrl).toBe(`data:image/png;base64,${PNG}`)
+  expect(strFromU8(unzipSync(bytes)['word/footer1.xml']!)).toMatch(
+    /<w:txbxContent>.*<wp:wrapSquare.*<a:blip r:embed="rId/,
+  )
+})
+
 it('a header takes the pictures of a Word paste from its RTF', async () => {
   await open()
   const strip = header()
-  pastePictures(strip.editor.view.dom)
-  const images = strip.changed()!.paras!.flatMap(({ runs }) => runs.flatMap((r) => r.image ?? []))
+  pasteInto(strip.editor.view.dom)
+  const pasted = strip.changed()!
+  strip.discard()
+  const next = header(pasted)
+  next.editor.commands.insertContentAt(1, 'Title ')
+  const images = next.changed()!.paras!.flatMap(({ runs }) => runs.flatMap((r) => r.image ?? []))
+  expect(images[0].xml).toContain(`descr="${ALT}"`)
   expect(images).toMatchObject([
     { newImage: { base64: PNG, mime: 'image/png', widthPx: 200, heightPx: 100 } },
     { newImage: { base64: JPEG, mime: 'image/jpeg', widthPx: 200, heightPx: 100 } },
   ])
   expect(said).toEqual([])
-  strip.discard()
+  next.discard()
 })
 
 it('a tracked paste of a paragraph and a heading stays in the cell', async () => {
@@ -303,7 +419,6 @@ const control = (more: string, body: string) => `<w:Sdt ${more}>${body}</w:Sdt>`
 const plcHdr = 'ShowingPlcHdr="t" Title="Date"'
 const sdt = (pr: string, content: string) =>
   `<w:sdt><w:sdtPr>${pr}</w:sdtPr><w:sdtContent>${content}</w:sdtContent></w:sdt>`
-const run = (words: string) => `<w:r><w:t xml:space="preserve">${words}</w:t></w:r>`
 const DATE = sdt('<w:alias w:val="Date"/><w:showingPlcHdr/>', run('Click or tap here.'))
 it.each([
   // Word breaks the lines of its HTML at 80 characters

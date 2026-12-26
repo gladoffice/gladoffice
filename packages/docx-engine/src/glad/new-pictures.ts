@@ -9,7 +9,7 @@ import {
 } from '../generate'
 import { retargetImageBlip, type SaveBlock, type SaveOptions } from '../patch'
 import type { HeaderFooter, NewImage, Run } from '../types'
-import { STAND_IN, type EditorSaveBlock } from './picture-blocks'
+import { newPictureStandIn, type EditorSaveBlock } from './picture-blocks'
 import { onPicture } from './picture-runs'
 
 /** `sourcePart`: a media part of the document itself, which the save's landMedia reuses */
@@ -52,14 +52,21 @@ function tokens(pictures: Pictures) {
       const xml = run.image.xml ? retarget(run.image.xml, image) : drawing(image)
       return { ...run, image: { ...run.image, xml, newImage: undefined } }
     })
-  return { retarget, drawing, inRuns }
+  return { retarget, inRuns }
 }
 
+const fresh = (r: Run) => r.image?.newImage
+
 function inHeaderFooter(hf: HeaderFooter): HeaderFooter {
-  if (!hf.paras?.some((p) => p.runs.some((r) => r.image?.newImage))) return hf
+  if (!hf.paras?.some((p) => p.runs.some(fresh) || p.anchors?.some(fresh))) return hf
   const newPictures: Pictures = { ...hf.newPictures }
   const { inRuns } = tokens(newPictures)
-  return { ...hf, paras: hf.paras.map((p) => ({ ...p, runs: inRuns(p.runs) })), newPictures }
+  const paras = hf.paras.map((p) => ({
+    ...p,
+    runs: inRuns(p.runs),
+    anchors: p.anchors && inRuns(p.anchors),
+  }))
+  return { ...hf, paras, newPictures }
 }
 
 const HF_OPTIONS = [
@@ -77,10 +84,10 @@ export function placeNewPictures(
   options: SaveOptions,
 ): { finalBlocks: SaveBlock[]; options: SaveOptions } {
   const newPictures: Pictures = { ...options.newPictures }
-  const { retarget, drawing, inRuns } = tokens(newPictures)
+  const { retarget, inRuns } = tokens(newPictures)
   const finalBlocks = blocks.map((fb): SaveBlock => {
     if (fb.kind === 'generated')
-      return fb.block.runs.some((r) => r.image?.newImage)
+      return fb.block.runs.some(fresh)
         ? { ...fb, block: { ...fb.block, runs: inRuns(fb.block.runs) } }
         : fb
     if (fb.kind !== 'xml') return fb
@@ -91,11 +98,11 @@ export function placeNewPictures(
     } = fb as Extract<EditorSaveBlock, { retarget?: unknown }>
     let { xml } = block
     if (replaceImage) xml = onPicture(xml, replaceImage.rId, (run) => retarget(run, replaceImage))
-    for (const { xml: old, image } of drawings ?? []) {
-      const next = old.startsWith(STAND_IN) ? drawing(image) : retarget(old, image)
-      // a text box and its VML twin share a new drawing
-      xml = xml[old.startsWith(STAND_IN) ? 'replaceAll' : 'replace'](old, () => next)
-    }
+    if (drawings)
+      inRuns(drawings).forEach(({ image }, i) => {
+        // a text box and its VML twin share a new drawing
+        xml = xml.replaceAll(newPictureStandIn(i), () => image!.xml)
+      })
     return { ...block, xml }
   })
   const out: SaveOptions = { ...options }

@@ -80,8 +80,10 @@ function cleanAttributes(el: Element): void {
     if (!URL_ATTRIBUTES.has(attr)) continue
     if (safeLinkHref(value)) continue
     // a picture carried in the Markdown itself: the formats the document saves
-    if (attr === 'src' && el.localName === 'img' && PERSISTABLE_IMAGE_URL.test(value.trim()))
+    if (attr === 'src' && el.localName === 'img' && PERSISTABLE_IMAGE_URL.test(value.trim())) {
+      el.setAttribute('data-inline-image', '1')
       continue
+    }
     el.removeAttribute(name)
   }
   for (const child of Array.from(el.children)) cleanAttributes(child)

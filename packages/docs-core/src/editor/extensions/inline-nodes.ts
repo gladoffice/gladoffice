@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import { fromBase64, parseDataUrl } from '@gladoffice/platform/base64'
+import { newRunPictureXml } from '../run-picture'
 import { imageSizeFromBytes } from '@gladoffice/pptx-render/image-dpi'
 import { AutoDirectionExtension } from '../direction'
 import { PressSelectionSync } from '../press-selection'
@@ -328,13 +330,12 @@ export const DocInlineImage = Node.create({
           const src = img.getAttribute('src') ?? ''
           if (!persistableImage(src)) return false
           let natural: { w: number; h: number } | undefined
-          if (src.startsWith('data:')) {
+          const data = parseDataUrl(src)
+          if (data) {
             try {
-              const bytes = Uint8Array.from(atob(src.slice(src.indexOf(',') + 1)), (ch) =>
-                ch.charCodeAt(0),
-              )
+              const bytes = fromBase64(data.data)
               natural = imageSizeFromBytes(bytes)
-              if (!natural && src.startsWith('data:image/gif;') && bytes.length >= 10) {
+              if (!natural && data.type === 'image/gif' && bytes.length >= 10) {
                 natural = { w: bytes[6] | (bytes[7] << 8), h: bytes[8] | (bytes[9] << 8) }
               }
             } catch {
@@ -345,7 +346,13 @@ export const DocInlineImage = Node.create({
             /^\d+(?:\.\d+)?px$/.test(style) ? Number.parseFloat(style) : 0
           const widthPx = img.width || px(img.style.width) || natural?.w || null
           const heightPx = img.height || px(img.style.height) || natural?.h || null
-          return { dataUrl: src, widthPx, heightPx }
+          const attrs = { dataUrl: src, widthPx, heightPx }
+          if (!data || !widthPx || !heightPx) return attrs
+          return {
+            ...attrs,
+            xml: newRunPictureXml({ widthPx, heightPx, altText: img.alt }),
+            replace: { base64: data.data, mime: data.type },
+          }
         },
       },
       { tag: 'span[data-inline-rule]', getAttrs: (el) => parseInlineRuleEl(el as HTMLElement) },

@@ -285,8 +285,9 @@ rules those cases hold:
   - `an unedited save, and one that bolds everything, of each corpus file with bindings keeps every content control, writes no store and drops no binding`
 - A positional tab (`w:ptab`, a tab to the margin or the centre that ignores tab stops)
   reads as a tab and saves as the `w:ptab` it was, in an edited paragraph too.
-  In a header or footer its alignment follows the tab as other tabs are edited, even
-  when Word put it in a run with text.
+  In a header or footer its alignment follows the tab as other tabs are edited or
+  lines are joined, even when Word put it in a run with text.
+  - `a right positional tab stays at the margin when its header line joins the previous one`
   - `a positional tab in a header keeps the right margin after the tab before it is deleted`
   - `an edited paragraph keeps its positional tab`
 - A table rewritten because its formatting changed keeps each cell paragraph's style
@@ -638,8 +639,10 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   In Word a bookmark is a position in the text; the editor knows only its paragraph. So after a
   join, Enter leaves all of them with one half, and a cross-reference to the second leads to the
   first; Undo sets them apart. In a table cell each stays at its text, as the cell's writer keeps
-  the file's own. A bookmark that starts in one paragraph and
-  ends in another still loses its end when the paragraph where it ends is joined
+  the file's own. In the body, headers, footers and notes, a bookmark that loses its end
+  in a join ends where it starts. An end without its start goes.
+  - `joining header lines closes a bookmark at its surviving start`
+  - `joining footnote paragraphs closes a bookmark at its surviving start`
   - `keep each bookmark exactly once in any order of joins, splits, Undo and Redo`
   - `the second half of a split paragraph joined to the end of a section writes them once`
   - `in a table cell each keep their bookmark at its text, also after Enter`

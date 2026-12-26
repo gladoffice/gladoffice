@@ -39,7 +39,7 @@ const BOOKMARK_RE = /<w:bookmark(Start|End)\b[^>]*?(?:\/>|>\s*<\/w:bookmark(?:St
 
 /** a bookmark that was one pair stays one: its first start and last end after it. Without an end it
  * ends where it starts; an end without its start goes */
-function pairedBookmarks(xml: string, original: string): string {
+export function pairedBookmarks(xml: string, original: string): string {
   const orders = (body: string) => {
     const order = new Map<string, string>()
     for (const [tag, side] of body.matchAll(BOOKMARK_RE))

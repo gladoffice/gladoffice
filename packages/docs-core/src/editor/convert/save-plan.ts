@@ -15,9 +15,7 @@ import {
   blockRunGroups,
   firstElement,
   generateTableModelXml,
-  retargetOf,
   standInPictures,
-  tableBlock,
   stripPPrChange,
   unwrapBlockRevision,
   type Block,
@@ -377,7 +375,7 @@ function* planSave(
           ? originalByIndex.get(idx)
           : undefined
       const model = asStyled(pmTableToModel(node), isRtl)
-      standInPictures(model)
+      const retarget = standInPictures(model)
       if (original?.type === 'table') {
         usedIndexes.add(idx!)
         mapAnchor(idx!)
@@ -413,7 +411,7 @@ function* planSave(
         if (inPlace && (patched || !texts)) {
           if (patched && (texts || revisionCleared)) {
             changedCount++
-            const edited = texts && { docxIndex: idx!, ...retargetOf(model) }
+            const edited = texts && { docxIndex: idx!, retarget }
             pushBlock({ kind: 'xml', xml: patched, ...edited })
           } else pushBlock({ kind: 'original', docxIndex: idx! })
         } else {
@@ -435,15 +433,14 @@ function* planSave(
             xml: before + xml + after,
             // the table keeps its first paragraph's id (agent-editors.md, Docs block ids)
             docxIndex: idx!,
-            ...retargetOf(model),
+            retarget,
           })
         }
       } else {
         changedCount++
         const again = withOpened(node, model)
-        const block = tableBlock(again)
-        if (block.kind === 'xml') block.xml = cells.around(node, again, block.xml)
-        pushBlock(block)
+        const xml = cells.around(node, again, generateTableModelXml(again))
+        pushBlock({ kind: 'xml', xml, retarget })
       }
       return
     }

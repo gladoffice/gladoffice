@@ -4,7 +4,7 @@
 import { colNumber, renameColumns, type Renamed } from '@gladoffice/ooxml-repair/formula-shift'
 import { setAttribute, tagAttributes } from '@gladoffice/ooxml-repair/opc'
 import { emptyStrings, STRING_CELL } from '@gladoffice/ooxml-repair/shared-strings'
-import { relsPathFor, writeSheet } from '@gladoffice/pptx-engine/chart-cells'
+import { writeSheet } from '@gladoffice/pptx-engine/chart-cells'
 import { placeAt, rangeOf, seriesXml } from '@gladoffice/pptx-engine/chart-ranges'
 import {
   materializeSharedFormulaGroups,
@@ -15,10 +15,9 @@ import { withTableName } from '@gladoffice/xlsx-gateway/glad/table-references'
 import type JSZip from 'jszip'
 import { parseChartPartXml } from '../chart'
 import { parseRels, resolveRelationshipTargetPath } from '../parse-package'
+import { relationshipPartPath } from '../resource-cleanup'
 import { loadDocxZip } from '../zip-load'
 import type { ChartEdit } from './chart-copy'
-
-export { relsPathFor }
 
 export async function tableNames(
   zip: JSZip,
@@ -26,7 +25,7 @@ export async function tableNames(
   cells: { r: number; c: number; value: string | number; old?: string }[],
 ) {
   const renames: Renamed[] = []
-  for (const { type, target } of (await parseRels(zip, relsPathFor(path))).values()) {
+  for (const { type, target } of (await parseRels(zip, relationshipPartPath(path))).values()) {
     if (!type.endsWith('/table')) continue
     const part = resolveRelationshipTargetPath(path, target)!
     const table = await zip.file(part)!.async('string')
@@ -120,7 +119,7 @@ export async function editWorkbook(held: string, xml: string, { partPath, patch 
   if (!writes.length) return held
   const zip = await loadDocxZip(Uint8Array.from(atob(held), (c) => c.charCodeAt(0)))
   const book = 'xl/workbook.xml'
-  const rels = await parseRels(zip, relsPathFor(book))
+  const rels = await parseRels(zip, relationshipPartPath(book))
   const workbook = await zip.file(book)!.async('string')
   const renames = []
   for (const [tag] of workbook.matchAll(/<sheet\b[^>]*>/g)) {

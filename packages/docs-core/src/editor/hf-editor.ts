@@ -198,7 +198,7 @@ export function hfDocJson(value: HeaderFooter): PmNode {
     // a floating picture's wrap and place are read from its drawing, as a body run picture's
     const anchors = (para.anchors ?? []).map((r) => ({
       ...r,
-      image: drawingRunImage(r.image!.xml!, r.image!.dataUrl),
+      image: { ...r.image, ...drawingRunImage(r.image!.xml, r.image!.dataUrl) },
     }))
     content.push({
       type: 'docParagraph',
@@ -212,9 +212,10 @@ export function hfDocJson(value: HeaderFooter): PmNode {
 
 function paraFromNode(node: PmNode, template: HfParagraph): HfParagraph {
   const runs = inlineToRuns(fieldJoin(node.content ?? []))
-  const anchors = runs.filter(isAnchorRun)
-  const para: HfParagraph = { ...template, runs: runs.filter((r) => !isAnchorRun(r)) }
-  if (template.ptabAligns)
+  const anchor = (r: Run) => template.txbxIndex === undefined && isAnchorRun(r)
+  const anchors = runs.filter(anchor)
+  const para: HfParagraph = { ...template, runs: runs.filter((r) => !anchor(r)) }
+  if (template.ptabAligns || para.runs.some((run) => run.ptab))
     para.ptabAligns = para.runs.flatMap(({ text, ptab }) =>
       Array.from(text.matchAll(/\t/g), () => (ptab ? ptabAlignment(ptab) : undefined)),
     )

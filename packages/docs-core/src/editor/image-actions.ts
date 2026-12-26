@@ -266,7 +266,7 @@ function inCellImage(attrs: Record<string, unknown>, cell: PmNode): JSONContent 
       heightPx,
       replace: attrs.genImage,
       // the Picture tab edits a drawing; the save writes an SVG only into a drawing of its own
-      xml: attrs.imageSvg ? '' : newRunPictureXml(widthPx, heightPx),
+      xml: attrs.imageSvg ? '' : newRunPictureXml({ widthPx, heightPx }),
     },
   }
 }
