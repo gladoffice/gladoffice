@@ -299,6 +299,12 @@ describe('buildStandaloneHtml', () => {
   })
 })
 
+it('a stop that hangs at a line of the page has its width in the page’s own lines elsewhere', () => {
+  const stop = '<span class="doc-cjkshrink doc-cjkhang" style="letter-spacing:-16px">。</span>'
+  const out = buildStandaloneHtml(mount(`<p>登记${stop}谢谢</p>`), { title: 'T' })
+  expect(out).toContain('<p>登记。谢谢</p>')
+})
+
 it('a label the stylesheet marks as its own is not written, a list’s number is', () => {
   const computed = window.getComputedStyle.bind(window)
   const spy = vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {

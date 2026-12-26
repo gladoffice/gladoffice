@@ -115,6 +115,8 @@ const UNWRAP_CLASSES = new Set([
   'doc-comment-flash',
   // Toggle Field Codes: the export has the result, not the code
   'doc-field-result-hidden',
+  // a stop without width fits the lines of our page only
+  'doc-cjkhang',
 ])
 
 const KEEP_ATTRS = ['href', 'src', 'alt', 'title', 'colspan', 'rowspan', 'dir', 'lang', 'target']

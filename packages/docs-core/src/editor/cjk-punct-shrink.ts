@@ -143,6 +143,9 @@ interface CharBox {
   ea: boolean
   /** natural advance (layout px), independent of active decorations */
   width: number
+  /** where it stands in the DOM */
+  dom: Node
+  i: number
   top: number
   bottom: number
   left: number
@@ -402,6 +405,9 @@ function charAdvancePx(font: string, ch: string): number {
 }
 
 class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
+  /** pulls that took nothing up, by paragraph: asked again they would never settle */
+  private pulledInVain = new WeakMap<ProseMirrorNode, Set<string>>()
+
   constructor(
     view: EditorView,
     private storage: CjkPunctShrinkStorage,
@@ -420,7 +426,10 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
             (storage.enabled ? '' : `;--doc-hang:${s.perChar}px`),
         }),
       // canvas advances measured before a @font-face finished loading are stale
-      fontsLoaded: () => advanceCache.clear(),
+      fontsLoaded: () => {
+        advanceCache.clear()
+        this.pulledInVain = new WeakMap()
+      },
     })
     this.start()
   }
@@ -482,6 +491,24 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
         string | null | undefined
       return usesEastAsianRules(runLang ?? paraLang)
     }
+    // what `width` lacks, asked only of a line whose stop hangs: let go in vain, the stop would
+    // take a character to the next line
+    const extraOf = ({ dom, i, ch }: CharBox): number => {
+      if (!(dom instanceof Text) || ch === OBJECT) return 0
+      const parent = dom.parentElement!
+      // the decoration's own spacing replaces the run's
+      const run = parent.closest('.doc-cjkshrink')?.parentElement ?? parent
+      const spacing = (parseFloat(getComputedStyle(run).letterSpacing) || 0) - baseLs
+      // half of the gap is this margin, half text-autospace
+      const pad = i === 0 ? parent.closest('.doc-autospace-pad') : null
+      const { marginInlineStart, textAutospace } = getComputedStyle(pad ?? parent)
+      const gap = pad ? (textAutospace ? 2 : 1) * parseFloat(marginInlineStart) || 0 : 0
+      if (!COMPRESSIBLE.has(ch)) return spacing + gap
+      // alone, a stop can come from another fallback face than between ideographs
+      const font = fontAt(parent)
+      const between = charAdvancePx(font, `字${ch}字`) - charAdvancePx(font, '字字')
+      return spacing + gap + Math.max(0, between - charAdvancePx(font, ch))
+    }
     let bail = false
     const mapped = mapTextNodes(el, node, pos, eaOf)
     // caret coords do not say where an upright line runs
@@ -504,9 +531,6 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
           field && (parent.closest('.doc-field-cached') || /^[!-~]+$/.test(field.textContent!))
         const dom = whole ? field : slot.dom
         const font = fontAt(parent)
-        // half of the gap beside Latin is this margin, half text-autospace: canvas knows neither
-        const pad = this.storage.enabled ? null : parent.closest('.doc-autospace-pad')
-        const gap = pad ? 2 * parseFloat(getComputedStyle(pad).marginInlineStart) || 0 : 0
         const data = dom instanceof Text ? dom.data : OBJECT
         for (let i = 0; i < data.length; i++) {
           let ch = data[i]
@@ -514,7 +538,7 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
           const box = ch === OBJECT ? boxAt(dom, i) : null
           const width = box
             ? (turn ? box.height : box.width) / zoom
-            : charAdvancePx(font, ch) + baseLs + (i === 0 ? gap : 0)
+            : charAdvancePx(font, ch) + baseLs
           glyphs.push({ ch, from: slot.from + i, ea: slot.ea, width, dom, i, box })
         }
       }
@@ -561,6 +585,8 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
             bottom: a.bottom,
             left: a.left,
             right: a.left + width * zoom,
+            dom: dp.node,
+            i: dp.offset,
           })
         }
       })
@@ -580,7 +606,7 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
     for (const { ch, from, ea, width, dom, i, box } of glyphs) {
       const drawn = box ?? boxAt(dom, i)
       const { top, bottom, left, right } = turn ? turn(drawn) : drawn
-      chars.push({ ch, from, ea, width, top, bottom, left, right })
+      chars.push({ ch, from, ea, width, top, bottom, left, right, dom, i })
     }
 
     // group into rendered lines
@@ -651,8 +677,7 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
       // report their own compressed extent, which would ratchet the keep
       // amount — measure those against the paragraph content box instead
       const ragged = !justified || k === lines.length - 1 || brBetween
-      const room = contentW - (k === 0 ? textIndent : 0)
-      const avail = ragged ? room : (right - left) / zoom
+      const avail = ragged ? contentW - (k === 0 ? textIndent : 0) : (right - left) / zoom
       // spaces after a hung stop stay on its line, in the margin
       let end = line.length
       while (end > 1 && line[end - 1].ch === ' ') end--
@@ -660,10 +685,10 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
       lastGlyphs.push(stop)
       const hung = isClose(stop) && decorated(stop)
       hangModels.push({
-        natural: hung ? line.slice(0, end).reduce((s, c) => s + c.width, 0) : natural,
-        // Firefox and WebKit do not stretch East Asian text: the drawn width is not the room.
-        // Beside a float the room is less, and a stop that then stays inside its line keeps its width
-        avail: !hung ? room : !ragged && mapped ? (stop.right - left) / zoom : avail,
+        natural: hung
+          ? line.reduce((s, c, i) => (i < end ? s + c.width + extraOf(c) : s), 0)
+          : natural,
+        avail: hung && !ragged && mapped ? (stop.right - left) / zoom : avail,
         hung,
         candWidths: k === lines.length - 1 ? [] : candWidths,
         candEndsWithStop: candLast !== null && isClose(candLast),
@@ -683,11 +708,21 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
 
     const out: MeasuredShrink[] = []
     if (!this.storage.enabled) {
-      lines.forEach((_, k) => {
+      const vain = this.pulledInVain.get(node) ?? new Set()
+      this.pulledInVain.set(node, vain)
+      lines.forEach((line, k) => {
         const decision = decideCjkHang(hangModels[k])
         if (decision === null) return
-        const stop =
-          decision === 'keep' ? lastGlyphs[k] : lines[k + 1][hangModels[k].candWidths.length - 1]
+        const last = hangModels[k].candWidths.length - 1
+        const stop = decision === 'keep' ? lastGlyphs[k] : lines[k + 1][last]
+        if (decision === 'pull') {
+          // hanging already and still on the next line: what stands before it has no room here
+          const key = [contentW, paraFont, line[0].from - pos, stop.from - pos].join()
+          // but for a page that ends between the two
+          const joined = stop.top - line[0].bottom < stop.bottom - stop.top
+          if (joined && decorated(stop)) vain.add(key)
+          if (vain.has(key)) return
+        }
         out.push({ from: stop.from, ch: stop.ch, perChar: stop.width, baseLs })
       })
       return out

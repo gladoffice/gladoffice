@@ -187,7 +187,7 @@ it('a stop hung before a space and a digit stays hung, with its own width behind
   Range.prototype.getBoundingClientRect = function () {
     const hung = p.querySelector('.doc-cjkhang')
     const at = editor.view.posAtDOM(this.startContainer, this.startOffset) - 1
-    if (at < 3) return new DOMRect(at * 10, 0, 10, 12)
+    if (at < 3) return new DOMRect(at * (hung ? 10 : 15), 0, hung ? 10 : 15, 12)
     if (hung)
       return at < 6
         ? new DOMRect([30, 45, 45][at - 3], 0, [15, 0, 4][at - 3], 12)
@@ -200,6 +200,55 @@ it('a stop hung before a space and a digit stays hung, with its own width behind
     const stop = p.querySelector<HTMLElement>('.doc-cjkhang')
     expect(stop?.textContent).toBe('。')
     expect(stop?.style.getPropertyValue('--doc-hang')).toBe('10px')
+  } finally {
+    Range.prototype.getBoundingClientRect = original
+  }
+})
+
+it('a stop whose line has no room for the character before it keeps its width in the next line', () => {
+  const editor = editorWith('文文文字。3')
+  const p = layout(editor, 45, false)
+  const original = Range.prototype.getBoundingClientRect
+  Range.prototype.getBoundingClientRect = function () {
+    const at = editor.view.posAtDOM(this.startContainer, this.startOffset) - 1
+    return at < 3 ? new DOMRect(at * 15, 0, 15, 12) : new DOMRect((at - 3) * 10, 12, 10, 12)
+  }
+  try {
+    editor.storage.cjkPunctShrink.hangPunct = true
+    document.dispatchEvent(new Event(DOC_CSS_COMMITTED_EVENT))
+    expect(p.querySelector('.doc-cjkhang')).toBeNull()
+  } finally {
+    Range.prototype.getBoundingClientRect = original
+  }
+})
+
+it('a line of spaced-out characters does not let go of a stop it has no room for', () => {
+  const spaced = {
+    type: 'text',
+    text: '文文文字',
+    marks: [{ type: 'docTextStyle', attrs: { charSpacingTwips: 30 } }],
+  }
+  const editor = editorWith('。', spaced)
+  editor.commands.insertContentAt(6, { type: 'hardBreak' })
+  editor.commands.insertContentAt(7, '文')
+  // jsdom inherits no letter-spacing
+  const style = document.body.appendChild(document.createElement('style'))
+  style.textContent = '[data-doc-style] > span { letter-spacing: 2px }'
+  // four characters of 10 px, each 2 px apart, and no room for the stop: 48 of 51 px
+  const p = layout(editor, 51, false)
+  const original = Range.prototype.getBoundingClientRect
+  Range.prototype.getBoundingClientRect = function () {
+    const hung = p.querySelector('.doc-cjkhang')
+    const at = editor.view.posAtDOM(this.startContainer, this.startOffset) - 1
+    if (at < 3) return new DOMRect(at * (hung ? 12 : 17), 0, hung ? 12 : 17, 12)
+    if (at > 4) return new DOMRect(0, 24, 10, 12)
+    if (hung) return new DOMRect(at === 3 ? 36 : 48, 0, at === 3 ? 12 : 0, 12)
+    return new DOMRect((at - 3) * 12, 12, 10, 12)
+  }
+  try {
+    editor.storage.cjkPunctShrink.hangPunct = true
+    document.dispatchEvent(new Event(DOC_CSS_COMMITTED_EVENT))
+    expect(p.querySelector('.doc-cjkhang')?.textContent).toBe('。')
   } finally {
     Range.prototype.getBoundingClientRect = original
   }
