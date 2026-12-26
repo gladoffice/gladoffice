@@ -298,7 +298,7 @@ function buildNodeInner(
       return buildTable(el as TableElement, box, vp, metrics, media, defaultEaLang)
     case 'chart': {
       const chartEl = el as ChartElement
-      const appCreated = chartEl.descr === 'aislides-chart'
+      const { appCreated } = chartEl
       // Unsupported chart types fall back to a placeholder chip
       const node =
         buildChartNode(

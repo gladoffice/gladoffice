@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /** A chart of the 2014 extension is inserted as a chartEx part, reads back as its kind, and is rebuilt by an edit. */
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
@@ -46,7 +48,7 @@ describe('chartEx insert', () => {
     expect(chart.chart.kind).toBe(kind)
     expect(chart.chart.title).toBe('Cash flow')
     expect(chart.chart.series[0]!.values).toEqual([100, -40, 60])
-    expect(chart.descr).toBe('aislides-chart')
+    expect(chart.descr).toBeUndefined()
   })
 
   it.each([
@@ -89,7 +91,7 @@ describe('chartEx insert', () => {
     expect(back.chart.kind).toBe('funnel')
     expect(back.chart.categories).toEqual(['A', 'B'])
     expect(back.chart.series[0]!.values).toEqual([5, 3])
-    expect(back.descr).toBe('aislides-chart')
+    expect(back.descr).toBeUndefined()
   })
 
   it('a classic chart cannot be turned into one of the extension', async () => {

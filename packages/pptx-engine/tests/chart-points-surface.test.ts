@@ -1,8 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import { chartExtension } from '../src/glad/chart-mark'
 /** A bubble chart's size column header, single point and single series colours, the stock close mark, and surface charts. */
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import {
   addChart,
+  elementAltText,
   createBlankPptx,
   editChartElement,
   getChartElementData,
@@ -161,12 +165,25 @@ describe('stock close mark', () => {
     expect(chart.stock?.appWritten).toBe(true)
   })
 
+  it('an older chart keeps its stock marks without exposing the editing flag', async () => {
+    const opened = await openPptx(await createBlankPptx())
+    addChart(opened, 0, { ...HLC, offset: OFF })
+    const el = chartOf(opened)
+    el.anchor.originalXml = el.anchor.originalXml
+      .replace(chartExtension, '')
+      .replace('<p:cNvPr ', '<p:cNvPr descr="aislides-chart" ')
+    const back = chartOf(await reopen(opened))
+    expect(back.chart.stock?.appWritten).toBe(true)
+    expect(back.descr).toBeUndefined()
+    expect(elementAltText(back)).toBe('')
+  })
+
   it('leaves the same part from another application unmarked', async () => {
     const opened = await openPptx(await createBlankPptx())
     addChart(opened, 0, { ...HLC, offset: OFF })
     const zip = await JSZip.loadAsync(await savePptx(opened))
     const slide = await zip.file('ppt/slides/slide1.xml')!.async('string')
-    zip.file('ppt/slides/slide1.xml', slide.replace(' descr="aislides-chart"', ''))
+    zip.file('ppt/slides/slide1.xml', slide.replace(chartExtension, ''))
     const foreign = await openPptx(await zip.generateAsync({ type: 'uint8array' }))
     const stock = chartOf(foreign).chart.stock!
     expect(stock).toMatchObject({ hiLowLines: true, upDownBars: false })

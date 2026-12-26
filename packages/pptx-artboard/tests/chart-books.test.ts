@@ -375,7 +375,12 @@ it('a chart written again keeps its alternative text, and a new one has none', a
   const zip = unzipSync(await deck())
   const part = 'ppt/slides/slide1.xml'
   const own = 'descr="Sales &amp;&#10;&quot;costs&quot; $&amp; more"'
-  zip[part] = strToU8(strFromU8(zip[part]!).replace('descr="aislides-chart"', () => own))
+  zip[part] = strToU8(
+    strFromU8(zip[part]!).replace(
+      '<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr ',
+      (tag) => tag + own + ' ',
+    ),
+  )
   const { doc, base } = await open(zipSync(zip))
   const charts = chartsIn(doc.pages[0]!.elements)
   for (const { chart } of charts) chart.legend = 'right'

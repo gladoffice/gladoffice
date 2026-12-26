@@ -6,6 +6,7 @@ import setChart from './guide/set-chart.md?raw'
 const blocks = (md: string) => md.slice(md.indexOf('### '))
 
 const ADD_CHART_ROWS = `\
+| descr       | string | Alternative text for screen readers |
 | legend      | \`"none"\` / \`"bottom"\` / \`"top"\` / \`"right"\` / \`"left"\` | Default \`"bottom"\`; use \`"none"\` for a single series (the title names it) |
 | dataLabels  | boolean | Default false; true writes each value on its bar, point or slice |
 | dataLabelFmt | string | Data label number format, e.g. 0% |

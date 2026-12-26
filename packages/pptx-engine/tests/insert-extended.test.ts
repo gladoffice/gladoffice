@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import { chartExtension } from '../src/glad/chart-mark'
 /**
  * Tests for new insert capabilities: chart / SmartArt / audio-video / 3D / hyperlink / header-footer /
  * field textbox / WordArt outline / arbitrary preset geometry shapes.
@@ -330,11 +333,13 @@ describe('editChartElement style edits and preservation', () => {
       series: [{ name: 's', values: [1] }],
       offset: { ...OFF },
     })!
-    // Simulate a foreign chart: strip the descr marker
+    // Simulate a foreign chart: strip the chart extension
     let reopened = await openPptx(await savePptx(opened))
     let el = reopened.deck.slides[0]!.elements.at(-1) as ChartElement
-    el.anchor.originalXml = el.anchor.originalXml.replace(' descr="aislides-chart"', '')
-    delete el.descr
+    el.anchor.originalXml = el.anchor.originalXml
+      .replace(chartExtension, '')
+      .replace('<p:cNvPr ', '<p:cNvPr descr="Sales" ')
+    delete el.appCreated
     expect(editChartElement(reopened, 0, el.id, { gridlines: true })).toBe(false)
 
     expect(markChartEditable(reopened.deck.slides[0]!, el.id)).toBe(true)
@@ -342,7 +347,8 @@ describe('editChartElement style edits and preservation', () => {
 
     reopened = await openPptx(await savePptx(reopened))
     el = reopened.deck.slides[0]!.elements.at(-1) as ChartElement
-    expect(el.descr).toBe('aislides-chart')
+    expect(el.descr).toBe('Sales')
+    expect(el.appCreated).toBe(true)
     expect(el.chart.valAxis?.gridColor).toBeTruthy()
     void r
   })

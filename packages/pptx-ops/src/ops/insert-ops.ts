@@ -440,6 +440,7 @@ register({
     const { index } = resolveSlide(ctx, op)
     const r = addChart(ctx.opened, index, {
       kind: op.kind as NewChartKind,
+      ...(typeof op.descr === 'string' ? { descr: op.descr } : {}),
       ...(op.barDir ? { barDir: op.barDir as 'bar' } : {}),
       ...(typeof op.title === 'string' && op.title ? { title: op.title } : {}),
       categories: op.categories as string[],

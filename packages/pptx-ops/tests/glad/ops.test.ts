@@ -5,7 +5,10 @@ import {
   addTable,
   createBlankPptx,
   groupElements,
+  elementAltText,
   elementDurableId,
+  elementSpid,
+  patchNvPrTag,
   type GroupElement,
   openPptx,
   type OpenedPptx,
@@ -42,6 +45,24 @@ describe('our additions to the ops', () => {
     expect(drawn()).toMatchObject({ kind: 'bar', barDir: 'bar' })
     run({ ...chart, kind: 'column' })
     expect(drawn()).toMatchObject({ kind: 'bar', barDir: 'col' })
+  })
+
+  it('addChart and setChart keep alternative text separate from chart editing', async () => {
+    const op = { ...chart, kind: 'line' }
+    run(op)
+    const last = () => opened.deck.slides[0]!.elements.at(-1)!
+    expect(last().anchor.originalXml).not.toContain('descr=')
+    const descr = 'Sales & costs'
+    run({ ...op, descr })
+    opened = await openPptx(await savePptx(opened))
+    expect(elementAltText(last())).toBe(descr)
+    expect(
+      run({ op: 'setChart', target: { slide: 0, el: last().id }, patch: { title: 'Sales' } })
+        .applied,
+    ).toBe(true)
+    opened = await openPptx(await savePptx(opened))
+    expect(elementAltText(last())).toBe(descr)
+    expect(drawn()?.title).toBe('Sales')
   })
 
   it('addChart sets the legend, labels and text; a wrong field is refused', () => {
@@ -251,6 +272,37 @@ describe('our additions to the ops', () => {
     run({ op: 'duplicateSlide', target })
     const shared = run({ ...set, bytes: b64(0x50, 0x4b, 3, 4, 3) })
     expect(shared.records![0]!.warning).toMatch(/^slides 0, 1 hold/)
+  })
+
+  it('applyHeaderFooter updates only the requested Slides boxes', async () => {
+    for (const role of ['Text', 'Date', 'Slide Number', 'Text 99', 'Text #', 'Text 5 - Speaker']) {
+      const box = addElement(opened.deck.slides[0]!, {
+        kind: 'textbox',
+        offset,
+        paragraphs: [{ runs: [{ text: role }] }],
+      })
+      const name =
+        'Header and Footer ' + (role.startsWith('Text ') ? role : role + ' ' + elementSpid(box))
+      box.anchor.originalXml = patchNvPrTag(box.anchor.originalXml, { name })
+    }
+    opened = await openPptx(await savePptx(opened))
+    const apply = (settings: object) => run({ op: 'applyHeaderFooter', settings })
+    expect(apply({ footer: 'Text' }).failures?.[0]?.error).toMatch(/nothing changed/)
+    expect(apply({ footer: 'Final' }).applied).toBe(true)
+    const texts = async () => {
+      opened = await openPptx(await savePptx(opened))
+      return opened.deck.slides[0]!.elements.flatMap((e) =>
+        e.type === 'text' || e.type === 'shape'
+          ? (e.text?.paragraphs.flatMap((p) => p.runs.map((r) => r.text)) ?? [])
+          : [],
+      )
+    }
+    const own = ['Text 99', 'Text #', 'Text 5 - Speaker']
+    expect(await texts()).toEqual(['Date', 'Slide Number', ...own, 'Final'])
+    expect(apply({ date: null, slideNum: false }).applied).toBe(true)
+    expect(await texts()).toEqual([...own, 'Final'])
+    expect(apply({ footer: null }).applied).toBe(true)
+    expect(await texts()).toEqual(own)
   })
 
   it('the same header and footer settings again are refused', () => {

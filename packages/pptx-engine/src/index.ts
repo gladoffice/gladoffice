@@ -122,6 +122,7 @@ import { stripStaleEmbeddedFonts } from './embedded-fonts'
 import { pruneDanglingContentTypeOverrides } from './resource-cleanup'
 import { placeConnectorsGluedTo, unglueConnectorsFrom } from './connector-follow'
 import { patchObjectBlock } from './member-block'
+import { markChartXml } from './glad/chart-mark'
 import { canGroupElement, ensureCreationId, matchesElementRef } from './identity'
 import { isMasterPartPath, listMasterParts, parseMasterPart, partTheme } from './master-edit'
 import type {
@@ -3836,9 +3837,10 @@ export function elementNvProps(el: SlideElement): {
 
 /** Alt text of an object (<p:cNvPr descr>) */
 export function elementAltText(el: SlideElement): string {
-  return unescapeXml(
+  const text = unescapeXml(
     nvPrAttr(C_NV_PR_OPEN_RE.exec(el.anchor.originalXml)?.[0] ?? '', 'descr') ?? '',
   )
+  return el.type === 'chart' && text === 'aislides-chart' ? '' : text
 }
 
 /** The object these bytes start with, renamed, hidden or locked as `patch` says. */
@@ -4428,7 +4430,7 @@ export function editChartElement(
   const found = findChart(slide, elementId, groupId)
   if (!found) return false
   const chartEl = found.el
-  if (chartEl.descr !== 'aislides-chart') return false // only charts created by this app are editable
+  if (!chartEl.appCreated) return false // only charts created by this app are editable
 
   const { archive } = opened
   const chartPath = ensureOwnedChartPart(opened, slide, found)
@@ -4650,30 +4652,15 @@ export function editChartElement(
   return true
 }
 
-/**
- * Mark a chart not created by this app as editable (cNvPr descr="aislides-chart"):
- * only tags it without rewriting the chart part (the conversion itself is
- * lossless); subsequent edits go through editChartElement's rebuild template, and
- * fine-grained formatting beyond the parsed model (number formats/per-point
- * styles etc.) is dropped at that point.
- */
 export function markChartEditable(slide: Slide, elementId: string, groupId?: string): boolean {
   const found = findChart(slide, elementId, groupId)
   if (!found) return false
   const chartEl = found.el
-  if (chartEl.descr === 'aislides-chart') return true
-  const mark = (xml: string): string => {
-    const m = /<p:cNvPr\b[^>]*\/?>/.exec(xml)
-    if (!m) return xml
-    const tag = m[0].includes('descr="')
-      ? m[0].replace(/descr="[^"]*"/, 'descr="aislides-chart"')
-      : m[0].replace(/(\/?>)$/, ' descr="aislides-chart"$1')
-    return xml.slice(0, m.index) + tag + xml.slice(m.index + m[0].length)
-  }
-  if (mark(found.xml) === found.xml) return false
-  if (!found.member) chartEl.anchor.originalXml = mark(found.xml)
-  else if (!patchGroupMemberXml(found.member.grp, found.member.chain, mark)) return false
-  chartEl.descr = 'aislides-chart'
+  if (chartEl.appCreated && !found.xml.includes(' descr="aislides-chart"')) return true
+  if (markChartXml(found.xml) === found.xml) return false
+  if (!found.member) chartEl.anchor.originalXml = markChartXml(found.xml)
+  else if (!patchGroupMemberXml(found.member.grp, found.member.chain, markChartXml)) return false
+  chartEl.appCreated = true
   slide.structureDirty = true
   return true
 }

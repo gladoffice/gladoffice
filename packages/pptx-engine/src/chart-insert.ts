@@ -13,7 +13,7 @@ import { Buffer } from 'buffer'
 import type { EmuRect, Slide } from './types'
 import type { ChartBarShape } from './chart'
 import {
-  creationIdXml,
+  creationIdExtXml,
   escapeXmlAttr,
   escapeXmlText,
   hasContentTypeOverride,
@@ -21,6 +21,7 @@ import {
 } from './xml-utils'
 import { relsPathFor, resolveTarget, type PackageArchive } from './zip'
 import { appendRawElements, type OpenedPptx } from './index'
+import { chartExtension } from './glad/chart-mark'
 import { nextCNvPrId } from './insert'
 import { collectPart, importSlideParts } from './slide-transfer'
 import { relTarget } from './dgm-write'
@@ -206,6 +207,7 @@ export interface ChartPlotSpec {
 }
 
 export interface NewChartOptions extends ChartStyleOptions {
+  descr?: string
   kind: NewChartKind
   title?: string
   categories: string[]
@@ -1136,9 +1138,8 @@ export function addChart(
   const id = nextCNvPrId(slide)
   const o = opts.offset
   const name = opts.title ? `Chart ${id} - ${opts.title}` : `Chart ${id}`
-  // descr="aislides-chart" marks charts created by this app (like the ink marker); recognized as editable charts on reopen
   const frameXml =
-    `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="${escapeXmlAttr(name)}" descr="aislides-chart">${creationIdXml()}</p:cNvPr>` +
+    `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="${escapeXmlAttr(name)}"${opts.descr ? ` descr="${escapeXmlAttr(opts.descr)}"` : ''}><a:extLst>${creationIdExtXml()}${chartExtension}</a:extLst></p:cNvPr>` +
     '<p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr>' +
     `<p:xfrm><a:off x="${o.x}" y="${o.y}"/><a:ext cx="${o.cx}" cy="${o.cy}"/></p:xfrm>` +
     `<a:graphic><a:graphicData uri="${C_NS}">` +
@@ -1201,7 +1202,7 @@ function addChartEx(
   const frameXml =
     '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">' +
     `<mc:Choice xmlns:cx1="${CHARTEX_MC_NS}" Requires="cx1">` +
-    `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="${escapeXmlAttr(name)}" descr="aislides-chart">${creationIdXml()}</p:cNvPr>` +
+    `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="${escapeXmlAttr(name)}"${opts.descr ? ` descr="${escapeXmlAttr(opts.descr)}"` : ''}><a:extLst>${creationIdExtXml()}${chartExtension}</a:extLst></p:cNvPr>` +
     '<p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr>' +
     `<p:xfrm><a:off x="${o.x}" y="${o.y}"/><a:ext cx="${o.cx}" cy="${o.cy}"/></p:xfrm>` +
     `<a:graphic><a:graphicData uri="${CHARTEX_GRAPHIC_URI}">` +

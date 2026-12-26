@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import { chartExtension } from '../src/glad/chart-mark'
 /** Ink, an extended chart and a 3D model in a group: the member is the markup-compatibility block PowerPoint writes there. */
 import { describe, it, expect } from 'vitest'
 import JSZip from 'jszip'
@@ -283,7 +286,7 @@ describe('a chart inside a group', () => {
     // as a chart from another application: not yet marked as one this app rebuilds
     const zip = await JSZip.loadAsync(await savePptx(opened))
     const xml = await zip.file(SLIDE)!.async('string')
-    zip.file(SLIDE, xml.replace(' descr="aislides-chart"', ''))
+    zip.file(SLIDE, xml.replace(chartExtension, ''))
     return openPptx(await zip.generateAsync({ type: 'uint8array' }))
   }
 
@@ -306,10 +309,7 @@ describe('a chart inside a group', () => {
     expect(
       editChartElement(opened, 0, chart.id, { title: 'Sales', legendPos: 'none' }, grp.id),
     ).toBe(true)
-    // the mark is on the chart's own name, nothing else of the group moved
-    expect(grp.anchor.originalXml).toBe(
-      groupXml.replace(/(<p:cNvPr id="\d+" name="Chart[^"]*")/, '$1 descr="aislides-chart"'),
-    )
+    expect(grp.anchor.originalXml.replace(chartExtension, '')).toBe(groupXml)
     const after = opened.archive.readText(path)!
     expect(after).not.toBe(before)
     expect(after).toContain('Sales')
@@ -318,7 +318,7 @@ describe('a chart inside a group', () => {
     const member = top(again).children.find((c) => c.type === 'chart') as ChartElement
     expect(member.chart.title).toBe('Sales')
     expect(member.chart.legendPos).toBeUndefined()
-    expect(again.archive.readText(SLIDE)!.replace(' descr="aislides-chart"', '')).toBe(source)
+    expect(again.archive.readText(SLIDE)!.replace(chartExtension, '')).toBe(source)
     expect(parts(again)).toEqual(parts(opened))
   })
 })

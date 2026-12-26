@@ -4,6 +4,7 @@ import {
   getSlideNotes,
   isChartexKind,
   reparseDeck,
+  requestedFooter,
   replacedChartWorkbooks,
   type HeaderFooterOptions,
   type Slide,
@@ -269,7 +270,7 @@ function hasHeaderFooter(slide: Slide, index: number, settings: HeaderFooterOpti
     { type: 'sldNum', text: settings.slideNum ? String(index + 1) : '', field: 'slidenum' },
   ]
   return slots.every(({ type, text, field }) => {
-    const placeholders = slide.elements.filter((el) => el.placeholder === type)
+    const placeholders = slide.elements.filter((el) => requestedFooter(el, settings) === type)
     if (!text) return placeholders.length === 0
     const [el] = placeholders
     if (placeholders.length !== 1 || (el?.type !== 'text' && el?.type !== 'shape')) return false

@@ -41,7 +41,7 @@ export function chartBooks(opened: OpenedPptx, base: PptxBase): ChartBooks {
       const frame = byShape.get(Number(spid))
       const part = frame && chartPartOf(opened.archive, slide.path, frame)
       if (!part) continue
-      // the engine marks its own charts with a text (`aislides-chart`), which earlier saves left in
+      // Earlier saves left the editing mark in the chart description.
       const descr = /<p:cNvPr\b[^>]*?\sdescr="(?!aislides-)([^"]*)"/.exec(frame)?.[1]
       const held = { book: chartBook(opened.archive, part), data: dataOf(el), descr }
       byId.set(el.id, held)

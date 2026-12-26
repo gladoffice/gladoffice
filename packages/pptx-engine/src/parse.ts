@@ -67,6 +67,7 @@ import type {
   EmuRect,
 } from './types'
 import { COORD_MAX } from './generate'
+import { chartProperties } from './glad/chart-mark'
 import { parseChartXml } from './chart'
 import { readForeignDiagram } from './dgm-foreign'
 import { layDiagramOut } from './dgm-nodes'
@@ -1603,7 +1604,7 @@ function graphicFramePassthrough(node: any, anchor: ByteAnchor, ctx: ParseContex
         anchor,
         transform: parseXfrm(node['p:xfrm']),
         name: cNvPr?.['@_name'],
-        ...(cNvPr?.['@_descr'] ? { descr: cNvPr['@_descr'] } : {}),
+        ...chartProperties(cNvPr),
         chart: model,
       } satisfies ChartElement
     }
@@ -1637,16 +1638,16 @@ function graphicFramePassthrough(node: any, anchor: ByteAnchor, ctx: ParseContex
     }
     if (model) {
       const cNvPr = node['p:nvGraphicFramePr']?.['p:cNvPr']
-      const descr: string | undefined = cNvPr?.['@_descr'] || undefined
+      const props = chartProperties(cNvPr)
       // any other deck's stock chart keeps the marks it has been drawn with
-      if (model.stock && descr === 'aislides-chart') model.stock.appWritten = true
+      if (model.stock && props.appCreated) model.stock.appWritten = true
       return {
         id: uid('chart'),
         type: 'chart',
         anchor,
         transform: frameXfrm,
         name: cNvPr?.['@_name'],
-        ...(descr ? { descr } : {}),
+        ...props,
         chart: model,
         ...(userShapes.length ? { userShapes } : {}),
       } satisfies ChartElement

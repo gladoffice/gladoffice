@@ -508,7 +508,6 @@ register({
   },
   apply(op, ctx): OpRecord {
     const { index, slide, el, groupId } = resolveChart(ctx, op)
-    // Mark aislides-chart on first edit (the conversion itself is lossless; no re-prompt after one confirmation)
     markChartEditable(slide, el.id, groupId)
     if (
       !editChartElement(

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * pptx-engine data model
  *
@@ -880,6 +882,7 @@ export interface TableElement extends ElementBase {
 // ── Chart (p:graphicFrame → c:chart reference) ───────────────────────
 
 export interface ChartElement extends ElementBase {
+  appCreated?: boolean
   type: 'chart'
   /** Parsed chart data model (see chart.ts) */
   chart: import('./chart').ChartModel

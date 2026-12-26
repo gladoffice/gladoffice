@@ -7,12 +7,12 @@ import { buildRenderSlide } from '../src/build-slide'
 import type { ChartRenderNode } from '../src/render-tree'
 
 const SIZE = { cx: 12192000, cy: 6858000 }
-const nodeOf = (chart: Partial<ChartModel>, descr?: string) => {
+const nodeOf = (chart: Partial<ChartModel>, appCreated = false) => {
   const el = {
     type: 'chart',
     id: 'c1',
     name: 'Chart',
-    ...(descr ? { descr } : {}),
+    appCreated,
     transform: {
       offset: { x: 0, y: 0, cx: 4000000, cy: 3000000 },
       rot: 0,
@@ -197,7 +197,7 @@ describe('one rule for where a bar label sits', () => {
 })
 
 describe('parts drawn for a chart this app wrote', () => {
-  const app = (chart: Partial<ChartModel>) => nodeOf(chart, 'aislides-chart')
+  const app = (chart: Partial<ChartModel>) => nodeOf(chart, true)
   const stubs = (node: ChartRenderNode, dir: 'h' | 'v') =>
     node.axisLines.filter((l) =>
       dir === 'h'
@@ -339,7 +339,7 @@ describe('an X Y chart draws what its layouts set', () => {
         series: [{ name: 'Y', values: [2.7, 3.2, 0.8], xValues: [0.7, 1.8, 2.6], noLine: true }],
         ...chart,
       },
-      'aislides-chart',
+      true,
     )
   const plain = app({})
 
@@ -416,8 +416,8 @@ describe('drop lines of an area chart', () => {
       { name: 'B', values: [2, 1] },
     ]
     const model = { kind: 'area' as const, grouping: 'stacked' as const, series }
-    const plain = nodeOf(model, 'aislides-chart')
-    const drop = nodeOf({ ...model, dropLines: true }, 'aislides-chart')
+    const plain = nodeOf(model, true)
+    const drop = nodeOf({ ...model, dropLines: true }, true)
     const lines = drop.polylines.slice(plain.polylines.length)
     expect(lines).toHaveLength(2)
     // drawn after both bands

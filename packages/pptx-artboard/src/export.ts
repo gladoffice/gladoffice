@@ -31,6 +31,7 @@ import {
   setSlideLayout,
   escapeXmlAttr,
   addChart,
+  chartExtension,
   addMedia,
   appendRawElements,
   elementSpid,
@@ -355,11 +356,13 @@ export async function writeElements(
             )
             const { kept, descr } = books(el, path)
             if (!kept) notice.push({ page: index, kind: 'workbook', element: name })
-            // the engine's mark of its own charts is no text for a screen reader
             const { anchor } = opened.deck.slides[index]!.elements.at(-1)!
-            anchor.originalXml = anchor.originalXml.replace(' descr="aislides-chart"', () =>
-              descr ? ` descr="${descr}"` : '',
-            )
+            anchor.originalXml = anchor.originalXml.replace(chartExtension, '')
+            if (descr)
+              anchor.originalXml = anchor.originalXml.replace(
+                '><a:extLst>',
+                () => ` descr="${descr}"><a:extLst>`,
+              )
           }
       } else if (el.type === 'table') {
         let missingImage = false

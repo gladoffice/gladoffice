@@ -624,7 +624,13 @@ patch field`, `a dry run and an atomic batch report every rejected op with its i
 reads is a field the check allows`; `packages/cli/tests/design-batch.test.ts`: `design ops
 refuse unknown fields with a did you mean`, `a design dry run reports every rejected op
 with its index`).
-- **Slide footers.** `slides_apply` with `applyHeaderFooter` reports “nothing changed”
+- **Chart alternative text.** `addChart` writes only the supplied `descr`. Editing keeps
+  it. Earlier chart marks enable the same drawing without appearing as alternative text
+  (`addChart and setChart keep alternative text separate from chart editing`).
+- **Slide footers.** Only supplied settings change. A slide text box with the exact
+  Header and Footer name for its shape id counts as the corresponding placeholder
+  (`applyHeaderFooter updates only the requested Slides boxes`).
+  `slides_apply` with `applyHeaderFooter` reports “nothing changed”
   and leaves the file untouched when every slide already has the requested footer,
   slide-number visibility and date, including whether the date is fixed or automatic
   (`applyHeaderFooter refuses settings that are already in place`,
