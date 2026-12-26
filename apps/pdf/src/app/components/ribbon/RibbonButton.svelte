@@ -81,7 +81,10 @@
 
   .large {
     height: 66px;
-    width: 4rem;
+    /* a word a little wider than the usual button ("Attachments") is not broken */
+    width: min-content;
+    min-width: 4rem;
+    max-width: 4.5rem;
     flex-shrink: 0;
     flex-direction: column;
     justify-content: flex-start;

@@ -23,8 +23,8 @@
   import { collapseGroups, fitTabs } from './ribbon-layout';
   import { provideCollapsedGroups } from './ribbon-collapse';
 
-  /** A collapsed group: its 64 px menu button, padding and border. */
-  const COLLAPSED_GROUP = 77;
+  /** A collapsed group at its widest: its 72 px menu button, padding and border. */
+  const COLLAPSED_GROUP = 85;
   const MORE_BUTTON = 36;
   const view = viewStore;
   const documentState = documentStore;

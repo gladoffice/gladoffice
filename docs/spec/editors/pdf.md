@@ -993,6 +993,8 @@ element took.
   - `PDF Convert tab keeps only PDF to other formats, OCR and Extract` (unit)
   - `PDF creates a two-page PDF from two pictures in a new tab` (E2E)
   - `PDF inserts a Word document's pages after page 1` (E2E)
+  - `PDF ribbon shows the label Attachments on one line` (E2E): a large button is 64 px wide, up to
+    72 px for a longer word
   - `PDF ribbon has no vertical scrollbar at 1280, 1024 and 768 px` (E2E)
   - `PDF tabs that do not fit go into the overflow menu at 390 px` (E2E)
   - `PDF Edit tab is shown on open` (E2E)
