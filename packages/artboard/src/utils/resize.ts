@@ -216,14 +216,19 @@ function resizeElement(
 /** a picture or box behind the whole page, give or take 1 % */
 function isBackground(el: CanvasElement, page: { width: number; height: number }): boolean {
   if (el.type === 'text' || el.type === 'line' || !canStretch(el)) return false
-  const box = elementAabb(el)
   const [dx, dy] = [page.width / 100, page.height / 100]
   return (
-    box.x <= dx &&
-    box.y <= dy &&
-    box.x + box.width >= page.width - dx &&
-    box.y + box.height >= page.height - dy
+    el.x <= dx &&
+    el.y <= dy &&
+    el.x + el.width >= page.width - dx &&
+    el.y + el.height >= page.height - dy
   )
+}
+
+/** Ensure Fit: the one factor, and where the content's corner comes to lie */
+function ensureFit(from: { width: number; height: number }, to: { width: number; height: number }) {
+  const s = Math.min(to.width / from.width, to.height / from.height)
+  return { s, dx: (to.width - from.width * s) / 2, dy: (to.height - from.height * s) / 2 }
 }
 
 /**
@@ -238,7 +243,7 @@ export function resizePageContent(
   whole = false,
 ) {
   if (from.width === to.width && from.height === to.height) return
-  const s = Math.min(to.width / from.width, to.height / from.height)
+  const { s, dx, dy } = ensureFit(from, to)
   scaleLayout(page, undefined, s)
   for (const el of page.elements) {
     if (!whole || isBackground(el, from)) {
@@ -246,8 +251,8 @@ export function resizePageContent(
       continue
     }
     scaleInternals(el, s)
-    el.x = el.x * s + (to.width - from.width * s) / 2
-    el.y = el.y * s + (to.height - from.height * s) / 2
+    el.x = el.x * s + dx
+    el.y = el.y * s + dy
     el.width *= s
     el.height *= s
     if (el.type === 'table') scaleTable(el, el.width, el.height)
@@ -270,8 +275,21 @@ export function resizeDocument(
   doc.width = width
   doc.height = height
   if (!scaleContent) return
+  const to = { width, height }
   const whole = kind === 'deck'
-  for (const p of doc.pages) resizePageContent(p, from, { width, height }, whole)
+  for (const p of doc.pages) resizePageContent(p, from, to, whole)
+  if (!whole) return
+  // what stands behind the slides moves with them
+  for (const m of doc.masters ?? []) resizePageContent(m.page, from, to, true)
+  const { s, dx, dy } = ensureFit(from, to)
+  for (const box of doc.layouts?.flatMap((l) => l.placeholders) ?? []) {
+    box.x = box.x * s + dx
+    box.y = box.y * s + dy
+    box.width *= s
+    box.height *= s
+    box.fontSize = Math.max(4, round2(box.fontSize * s))
+  }
+  for (const guide of doc.guides ?? []) guide.pos = guide.pos * s + (guide.orient === 'v' ? dx : dy)
 }
 
 /**

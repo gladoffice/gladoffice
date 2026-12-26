@@ -11,6 +11,7 @@ import {
   type ImageElement,
   type TextElement,
 } from '@gladoffice/artboard/model'
+import { resizeDocument } from '@gladoffice/artboard/utils/resize'
 import { openPptx } from '@gladoffice/pptx-engine'
 import { importPptx, savePptxOnto, type PptxBase } from '../src/index'
 
@@ -63,6 +64,29 @@ describe('an edited layout saves into slideLayoutN.xml and untouched slides stay
     )!
     expect(Math.abs(titleBack.y - title.y)).toBeLessThan(1)
   })
+})
+
+it('a resized deck saves its master and layouts where its slides have them', async () => {
+  // the master draws a logo, as every slide shows it
+  const zip = unzipSync(business())
+  const path = 'ppt/slideMasters/slideMaster1.xml'
+  const logo =
+    '<p:sp><p:nvSpPr><p:cNvPr id="97" name="Logo"/><p:cNvSpPr/><p:nvPr userDrawn="1"/></p:nvSpPr>' +
+    '<p:spPr><a:xfrm><a:off x="381000" y="381000"/><a:ext cx="635000" cy="635000"/></a:xfrm>' +
+    '<a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="FF0000"/></a:solidFill></p:spPr></p:sp>'
+  zip[path] = strToU8(strFromU8(zip[path]!).replace('</p:spTree>', `${logo}</p:spTree>`))
+  const original = zipSync(zip)
+  const { doc, source } = await importPptx(original)
+  const base: PptxBase = { bytes: original, source, snapshot: structuredClone(doc) }
+  resizeDocument(doc, doc.width * 2, doc.height, true)
+  const { bytes } = await savePptxOnto(doc, base)
+  const back = (await importPptx(bytes)).doc
+  const places = (d: ArtboardDocument) =>
+    [...d.pages, ...d.masters!.map((m) => m.page)].map((p) =>
+      p.elements.map((e) => [e.x, e.y, e.width].map(Math.round)),
+    )
+  expect(places(doc).flat().length).toBeGreaterThan(0)
+  expect(places(back)).toEqual(places(doc))
 })
 
 describe('a shape hidden in Slide Master view', () => {

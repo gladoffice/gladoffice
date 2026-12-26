@@ -85,6 +85,38 @@ describe('layout-aware resize', () => {
     expect(at(doc.pages[0])[2]).toEqual([40, 900, 300, 100])
   })
 
+  it("a deck's masters, layouts and guides move with its slides", () => {
+    const doc = createDocument({ width: 1440, height: 1080 })
+    doc.kind = 'deck'
+    const logo = () => createShape({ shapeId: 'circle', x: 60, y: 540, width: 80, height: 80 })
+    doc.pages[0].elements.push(logo())
+    const page = { ...createPage(), elements: [logo()] }
+    doc.masters = [{ id: 'm', name: 'Master', kind: 'master', page }]
+    const box = { role: 'title' as const, x: 60, y: 540, width: 800, height: 100, fontSize: 40 }
+    doc.layouts = [{ id: 'l', name: 'Layout', placeholders: [box] }]
+    doc.guides = [
+      { orient: 'v', pos: 60 },
+      { orient: 'h', pos: 540 },
+    ]
+    const places = () => [
+      doc.pages[0].elements[0],
+      doc.masters![0]!.page.elements[0]!,
+      doc.layouts![0]!.placeholders[0]!,
+      { x: doc.guides![0]!.pos, y: doc.guides![1]!.pos },
+    ]
+    const together = (x: number, y: number) => {
+      for (const at of places()) expect([at.x, at.y]).toEqual([x, y])
+    }
+    resizeDocument(doc, 1920, 1080, true)
+    together(300, 540)
+    resizeDocument(doc, 960, 1080, true)
+    together(150, 540)
+    expect(doc.layouts[0]!.placeholders[0]).toMatchObject({ width: 400, height: 50, fontSize: 20 })
+    // the size alone: nothing moves
+    resizeDocument(doc, 1920, 1080, false)
+    together(150, 540)
+  })
+
   it('keeps the place of an object with no height', () => {
     const doc = createDocument(square)
     const rule = createShape({ shapeId: 'rect', x: 100, y: 200, width: 300, height: 0 })
