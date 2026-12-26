@@ -4,7 +4,7 @@ import { latexParserLoaded, latexParserReady } from '../editor/equation'
 import type { Editor } from '@tiptap/core'
 import { DocsHostUnavailableError } from '../host'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
-import type { CommentInfo, FindHits } from '@gladoffice/docx-engine'
+import type { CommentInfo, FindHits, ParsedDoc } from '@gladoffice/docx-engine'
 import type { AgentToolCall } from '../shared/ipc'
 import { t } from '../i18n/locale'
 import { loadModel3dOps, needsModel3dOps } from './model3d-op-catalog'
@@ -68,8 +68,8 @@ export interface AiDocExtras {
   lists?: PendingNumberingPort
   watermark?: AiWatermarkAccess
   trackChanges?: AiTrackChangesAccess
-  /** where tracked changes stay that accept_changes and reject_changes do not list */
-  placesLeft?: () => string[]
+  /** the source after settling changes outside the text */
+  revisionSource?: () => ParsedDoc | undefined
   /** settles those, for `all: true` (editor/settle-elsewhere.ts); false when there are none */
   settleElsewhere?: (mode: 'accept' | 'reject') => Promise<boolean>
   /** findReplace in headers, footers, notes and text boxes (glad/replace-text.ts): how many */

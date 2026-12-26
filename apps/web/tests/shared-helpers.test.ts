@@ -11,7 +11,7 @@ import {
   uiShapes,
 } from '../config/shared-helpers'
 import { sharedLibraryChunk } from '../config/shared-library-chunk'
-import { audioLikely } from '../src/kind-build-rules'
+import { audioLikely, docsLikely } from '../src/kind-build-rules'
 
 const repo = resolve(__dirname, '../../..')
 
@@ -587,6 +587,16 @@ describe("PDF's idle part", () => {
     )
     expect(nodeView).toMatch(/import\('\.\.\/protected-render\/chart-svg'\)/)
     expect(nodeView).not.toMatch(/^import[^\n]*chart-svg/m)
+  })
+
+  it('Docs keeps the save plan offline without loading it on first open', () => {
+    for (const file of ['review-actions', 'ai/store-access']) {
+      const source = readFileSync(resolve(repo, `apps/docs/src/renderer/${file}.ts`), 'utf8')
+      expect(source, file).not.toMatch(/^import (?!type ).*\/unsettled-changes'/m)
+    }
+    const plan = '/repo/packages/docs-core/src/editor/convert/save-plan.ts'
+    expect(sharedLibraryChunk(plan)).toBe('docs-text')
+    expect(docsLikely.some(({ module }) => module.test(plan))).toBe(true)
   })
 
   it("the agent's field ops are in Docs' idle chunk, never in its first open", () => {

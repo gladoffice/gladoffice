@@ -28,7 +28,6 @@ import {
   editComment as editCommentImpl,
   resolveComment as resolveCommentImpl,
   deleteComment as deleteCommentImpl,
-  handleRevision as handleRevisionImpl,
   addInk as addInkImpl,
   removeInks as removeInksImpl,
   clearInks as clearInksImpl,
@@ -299,9 +298,6 @@ export function createDocumentActions(
   const deleteComment = (id: string) =>
     late.withStoreUndo(() => deleteCommentImpl(reviewCtxRef.current, id))
 
-  const handleRevision = (action: 'accept' | 'reject', all: boolean) =>
-    handleRevisionImpl(reviewCtxRef.current, action, all)
-
   const addInk = (annotation: InkAnnotation) =>
     late.withStoreUndo(() => addInkImpl(reviewCtxRef.current, annotation))
 
@@ -341,7 +337,6 @@ export function createDocumentActions(
     editComment,
     resolveComment,
     deleteComment,
-    handleRevision,
     addInk,
     removeInks,
     clearInks,

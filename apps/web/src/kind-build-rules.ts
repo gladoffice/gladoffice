@@ -536,8 +536,8 @@ export const audioWorkerParts: AfterOpenRule[] = [
 export const docsLikely: AfterOpenRule[] = [
   {
     module:
-      /\/apps\/docs\/src\/web\/pdf-export\/|\/packages\/docs-core\/src\/editor\/protected-render\/chart-svg\.ts$|\/apps\/docs\/src\/renderer\/html-export\.ts$/,
-    why: 'Print and Export as PDF (`docs-print`); the reading of a paste, the chart drawing, text files, Save As Markdown and HTML export (`docs-text`)',
+      /\/apps\/docs\/src\/web\/pdf-export\/|\/packages\/docs-core\/src\/editor\/(?:protected-render\/chart-svg|convert\/save-plan)\.ts$|\/apps\/docs\/src\/renderer\/html-export\.ts$/,
+    why: 'Print and Export as PDF (`docs-print`); the save plan, the reading of a paste, the chart drawing, text files, Save As Markdown and HTML export (`docs-text`)',
   },
   {
     module: /\/packages\/pdf-text\/src\/subset\.ts$/,

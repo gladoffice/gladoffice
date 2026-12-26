@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // What Accept All and Reject All say when the file keeps tracked changes (docs-word-fidelity.md, 10).
+import { placesLeft } from '@gladoffice/docs-core/editor/unsettled-changes'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { applyRevisionSelection } from '@gladoffice/docs-core/ai/revision-ops'
 import { collectRevisions } from '@gladoffice/docs-core/editor/revisions'
@@ -28,6 +29,7 @@ async function said(body: string, action: 'accept' | 'reject') {
         { editor, doc, setStatus, dirtyRef: { current: false } } as unknown as ReviewContext,
         action,
         true,
+        placesLeft,
       )
     }),
   )

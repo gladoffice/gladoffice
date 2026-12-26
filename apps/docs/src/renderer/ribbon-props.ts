@@ -5,6 +5,7 @@ import type { Lang } from '@gladoffice/i18n'
 import type { DocsCommandRegistry } from '@gladoffice/docs-core/commands'
 import type { InkTool } from '@gladoffice/docs-core/editor/ink'
 import type { RevisionDisplayMode } from '@gladoffice/docs-core/editor/revision-view'
+import type { placesLeft } from '@gladoffice/docs-core/editor/unsettled-changes'
 import type { PickImageResult } from '@gladoffice/docs-core/shared/ipc'
 import type {
   Block,
@@ -68,8 +69,8 @@ export interface ReviewControlsProps {
   revisionCount: number
   /** the changes Accept All and Reject All settle beside those, by place */
   revisionsElsewhere: [place: string, count: number][]
-  onAcceptRevision: (all: boolean) => void
-  onRejectRevision: (all: boolean) => void
+  onAcceptRevision: (all: boolean, check: typeof placesLeft) => void
+  onRejectRevision: (all: boolean, check: typeof placesLeft) => void
   onGotoRevision: (dir: 1 | -1) => void
   /** an editing restriction or write lock makes the body read-only */
   isProtected: boolean

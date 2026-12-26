@@ -42,7 +42,7 @@ import {
   rejectCurrentRevision,
 } from '@gladoffice/docs-core/editor/revisions'
 import { holdsElsewhere } from '@gladoffice/docs-core/editor/settle-elsewhere'
-import { placesLeft } from '@gladoffice/docs-core/editor/unsettled-changes'
+import type { placesLeft } from '@gladoffice/docs-core/editor/unsettled-changes'
 import { t } from '@gladoffice/docs-core/i18n/locale'
 
 type StateSetter<T> = (value: T | ((previous: T) => T)) => void
@@ -356,6 +356,7 @@ export function handleRevision(
   ctx: ReviewContext,
   action: 'accept' | 'reject',
   all: boolean,
+  check: typeof placesLeft,
 ): void {
   if (!ctx.editor) return
   if (all) {
@@ -365,7 +366,7 @@ export function handleRevision(
       if (editor.isDestroyed || currentDocGeneration(editor) !== generation) return
       applyRevisions(editor, collectRevisions((tr ?? editor.state).doc), action, true, tr)
       const all = action === 'accept' ? 'appAllRevisionsAccepted' : 'appAllRevisionsRejected'
-      const left = ctx.doc && placesLeft(editor.state.doc, ctx.doc.parsed).length
+      const left = ctx.doc && check(editor.state.doc, ctx.doc.parsed).length
       ctx.setStatus(t(left ? 'appRevisionsLeft' : all))
       ctx.dirtyRef.current = true
     }

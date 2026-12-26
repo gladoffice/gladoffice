@@ -996,6 +996,11 @@ none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
     worker, for a document that has such pictures (`docx-engine/src/glad/image-decoders.ts`).
     Acceptance: `a document without EMF, WMF or TIFF pictures does not load the decoders`
     (`packages/docx-engine/tests/lazy-image-decoders.test.ts`);
+  - the save plan and its cell writer load with `doc-bytes.ts` in `docs-text`, fetched while
+    idle for offline saves and recovery copies. Review and the assistant load the same plan
+    with their lazy commands to report which tracked changes remain. Acceptance
+    (`apps/web/tests/shared-helpers.test.ts`): `Docs keeps the save plan offline without
+loading it on first open`;
   - the engine's save (`docx-engine/src/patch.ts`), which the page needs only when the save
     worker cannot start, and for Markdown and HTML files: `renderer/doc-bytes.ts` in
     `docs-text` imports it statically, so it comes with that chunk while idle and is in the

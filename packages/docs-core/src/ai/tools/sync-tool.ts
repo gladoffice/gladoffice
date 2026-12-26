@@ -10,6 +10,7 @@ import { executeOps } from '../ops'
 import { validateFontFields } from '../ops/validate'
 import type { HfTextStyle } from '../../editor/hf-text'
 import { insertBlock } from '../../editor/place'
+import { placesLeft } from '../../editor/unsettled-changes'
 import { withTrackRecorder } from '../../editor/revisions'
 import { hfPictureInput } from '../hf-access'
 import { findText } from '../find-tool'
@@ -349,7 +350,7 @@ export function executeSyncTool(
 
     case 'read_revisions':
       return {
-        output: buildRevisionsContext(editor) + leftNote(extras),
+        output: buildRevisionsContext(editor) + leftNote(editor, extras),
         mutated: false,
         summary: t('aiSumReadRevisions'),
       }
@@ -361,9 +362,9 @@ export function executeSyncTool(
       const sel = validateSelector(call.input)
       if ('error' in sel) return fail(summary, sel.error)
       const r = applyRevisionSelection(editor, sel, mode)
-      if ('error' in r) return fail(summary, `${r.error}.${leftNote(extras, sel.all)}`)
+      if ('error' in r) return fail(summary, `${r.error}.${leftNote(editor, extras, sel.all)}`)
       const left = listRevisionEntries(editor.state.doc)
-      const note = leftNote(extras, sel.all)
+      const note = leftNote(editor, extras, sel.all)
       const verb = mode === 'accept' ? 'Accepted' : 'Rejected'
       return {
         output: `${verb} ${r.entries.length} tracked change(s) (${r.entries.map((e) => e.id).join(', ')}). ${left.length ? `Still ${describePending(left)}.` : note ? 'No listed change remains.' : 'No tracked changes remain.'}${note}`,
@@ -862,8 +863,9 @@ export function executeSyncTool(
   }
 }
 
-function leftNote(extras: AiDocExtras | undefined, all = false): string {
-  const places = extras?.placesLeft?.() ?? []
+function leftNote(editor: Editor, extras: AiDocExtras | undefined, all = false): string {
+  const source = extras?.revisionSource?.()
+  const places = source ? placesLeft(editor.state.doc, source) : []
   return places.length
     ? ` Tracked changes also stay in: ${places.join(', ')}. ${all ? 'These tools cannot settle them; Word can.' : 'accept_changes or reject_changes with all: true settles them.'}`
     : ''
