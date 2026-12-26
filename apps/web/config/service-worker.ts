@@ -110,9 +110,10 @@ function isHtml(response) {
 }
 // Every cached answer goes through here: Chromium's garbage collection ends a cached body
 // still being delivered (ERR_ABORTED, nothing in the console), one made of a blob arrives.
+// Only Chromium has userAgentData: in WebKit a page can wait for ever for one made of a blob.
 async function whole(response) {
   // nothing found, an answer without a body, an opaque one
-  if (!response || !response.body) return response;
+  if (!response || !response.body || !navigator.userAgentData) return response;
   const headers = new Headers(response.headers);
   // a page sees a CORS answer without this header, and an <img> without crossorigin needs it
   if (response.type === 'cors') headers.set('Cross-Origin-Resource-Policy', 'cross-origin');
