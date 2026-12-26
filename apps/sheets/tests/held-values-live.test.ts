@@ -377,6 +377,22 @@ describe('formulas held to the value of the file', () => {
     expect(cells).toMatchObject({ F1: HELD.F1, F3: HELD.F3 })
   }, 60_000)
 
+  it('of a fixed array reopen as shown after a paste outside its first cell', async () => {
+    const b = await after({
+      kind: 'paste',
+      sheet: 'Ledger',
+      box: { r0: 1, c0: 1, r1: 1, c1: 1 },
+      row: 1,
+      column: 5,
+    })
+    const shown = (book = b) => ['F1', 'F2', 'F3'].map((at) => book.cell('Ledger', at))
+    const before = shown()
+    expect(before).toEqual(['=B2:B4*2 → 800', 400, 600])
+    const saved = await b.save()
+    expect(cellsOf(saved, 1)).toMatchObject({ F1: '=B2:B4*2 {F1} → 800' })
+    expect(shown(await liveWorkbook(saved, 'again.xlsx'))).toEqual(before)
+  }, 60_000)
+
   it('are formulas to the assistant and to who replaces a text', async () => {
     const b = await after({ kind: 'insert', axis: 'row', sheet: 'Ledger', at: 0, count: 1 })
     const formulas = b.sheet('Ledger').getRange('E2:F4').getFormulas()

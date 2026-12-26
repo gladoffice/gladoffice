@@ -2023,7 +2023,7 @@ user's reach the print, but not with fit to pages`.
     that typed that value are removed, the formula is kept. So are the cells of every
     array and data-table range (`<f t="array" ref>`, `<f t="dataTable" ref>`: legacy
     arrays, dynamic-array spills, data-table results), whose values come from that
-    formula. The editor keeps the stored results of held formulas and untouched arrays
+    formula. The editor keeps the stored results of held formulas and arrays
     (Held values below).
     `<calcPr fullCalcOnLoad="1">` is set, a new `calcPr` written in schema order
     (CT_Workbook: after `sheets`, `functionGroups`, `externalReferences` and
@@ -2241,7 +2241,8 @@ whose target names no part refuses`.
     review 13; `cm` read as the xsd:unsignedInt it is, so `cm="01"` and `cm=" +1"` are
     record 1) keeps only its own address as its `ref` on such a save, unless it is held: the spill is Excel's to compute on open, and a
     value written inside the old spill is outside every range when the reopened file is
-    saved again. Any other array (no `cm`, or one not marked dynamic) and a data table keep their extents.
+    saved again. A fixed array keeps its extent unless a result was overwritten (Held values
+    below). A data table keeps its extent.
     One reader (`dynamicArrayMetadata`,
     `packages/xlsx-gateway/src/glad/dynamic-array-metadata.ts`) reads the metadata
     part for the planner, which puts the first record marked dynamic on a new spill anchor
@@ -3725,8 +3726,9 @@ same priority, criteria and colours`). Known limit: a new data bar is saved in t
     values as they are; after an edit the status bar, or the answer to the assistant, names those
     in the range (`apps/sheets/tests/held-range-ops.test.ts`).
   - A save sends where the held cells stand, and they keep their `<v>`; an array keeps its
-    `ref` and its results. With a value written among them it does not: Excel finds such an
-    array blocked, and would take the written value for one of its results. In a workbook too
+    `ref` and its results. With a value written among them a spill does not: Excel finds
+    it blocked. A fixed array then keeps its formula and results with its first cell as its
+    `ref`, as Excel would take the written value for one of its results and replace it. In a workbook too
     large to compute nothing is sent: an edit may have changed any of the values.
     A formula without a value is computed when the file is opened here, and what Univer cannot
     compute shows its error.
@@ -3755,6 +3757,7 @@ same priority, criteria and colours`). Known limit: a new data bar is saved in t
     `of an array give way to plain text over its first cell`,
     `of an array return after Fill Formatting Only and Redo`,
     `of an array end where a value stands in its way, as Excel then finds it blocked`,
+    `of a fixed array reopen as shown after a paste outside its first cell`,
     `are formulas to the assistant and to who replaces a text`,
     `of a copied sheet are those of its source`,
     `of an array are not sorted apart`;
