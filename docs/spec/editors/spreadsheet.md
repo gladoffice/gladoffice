@@ -2816,11 +2816,15 @@ it where the cell is` in `undo-delete-save.test.ts`.
   cell is cut to another sheet goes, and a copied sheet lacks the sparklines added to its source.
   Copy keeps the other cells, including their text for other programs. In Sheets, Paste, Paste
   Special and Fill skip in-cell pictures, leave their destinations untouched and say once per
-  operation that Cut and paste moves them. Fill also preserves pictures already in the target
-  and repeats the source in order, even when filling up or left.
+  operation that Cut and paste moves them. Fill repeats the source in order, even when filling
+  up or left. If any remaining write would replace a picture, Fill or Paste refuses the whole
+  operation with a message. This includes Paste Special after Cut and pastes from another workbook.
   Acceptance: `Paste and Paste Special skip picture cells and explain once`;
   `Fill skips pictures and their destinations and explains once`,
-  `Fill upwards keeps labels aligned with pictures`.
+  `Fill upwards keeps labels aligned with pictures`,
+  `Fill Down refuses the whole row when it would replace a picture`,
+  `Paste Special after Cut refuses to replace a picture`,
+  `a paste from another workbook refuses to replace a picture`.
   The assistant, CLI and MCP refuse `copyRange`, `sortRange`, `moveRange` and `removeDuplicates`
   over a picture in a cell, as does Data › Remove Duplicates, however few cells the range has.
   The grid's own Sort and a cut move it. A cell with a formula, such as one that shows
