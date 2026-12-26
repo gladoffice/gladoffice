@@ -11,7 +11,13 @@ import {
   type Rect,
   type TableRect,
 } from '@tiptap/pm/tables'
-import type { CellBorder, CellBorders, StyleInfo, TableLook } from '@gladoffice/docx-engine'
+import {
+  LINE_BORDER_VALS,
+  type CellBorder,
+  type CellBorders,
+  type StyleInfo,
+  type TableLook,
+} from '@gladoffice/docx-engine'
 import { removeRow } from '../editor/revision-fields'
 import { blockNumber } from './block-numbers'
 import type { Op, OpDef, OpResult, RunEnv, Target, TopBlock } from './ops'
@@ -60,6 +66,7 @@ interface BorderInput {
 
 const V_ALIGNS = ['top', 'center', 'bottom'] as const
 const BORDER_SIDES = ['top', 'left', 'bottom', 'right'] as const
+const BORDER_STYLES: readonly string[] = ['none', 'nil', ...LINE_BORDER_VALS]
 const LOOK_KEYS: (keyof TableLook)[] = [
   'firstRow',
   'lastRow',
@@ -1015,8 +1022,8 @@ function checkBorders(value: unknown, where: string, h: TableOpHelpers): string 
     if (b === null) continue
     if (!b || typeof b !== 'object') return `${where}: borders.${side} must be an object (or null)`
     const bi = b as BorderInput
-    if (bi.style !== undefined && (typeof bi.style !== 'string' || !/^[a-zA-Z]+$/.test(bi.style))) {
-      return `${where}: borders.${side}.style must be a Word border name (single, dashed, double, none, …)`
+    if (bi.style !== undefined && !BORDER_STYLES.includes(bi.style)) {
+      return `${where}: borders.${side}.style must be one of ${BORDER_STYLES.join(', ')}`
     }
     if (
       bi.width !== undefined &&

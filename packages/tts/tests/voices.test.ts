@@ -3,9 +3,18 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { settle } from '../src/engine'
 import { VOICES } from '../src/voices'
 
 describe('voices', () => {
+  it('speaks in the voice asked for, else the first of the language, and refuses an unknown one', () => {
+    expect(settle({ text: 'hello', voice: 'bf_vale' }).voice.id).toBe('bf_vale')
+    expect(settle({ text: 'hello' }).voice.id).toBe('af_maple')
+    expect(() => settle({ text: 'hello', voice: 'xyz' })).toThrow(
+      /no voice "xyz"; one of .*bf_vale/,
+    )
+  })
+
   it('ships eight Chinese voices and four English ones, the default first', () => {
     const zh = VOICES.filter((v) => v.lang === 'zh')
     const en = VOICES.filter((v) => v.lang === 'en')

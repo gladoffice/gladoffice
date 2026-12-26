@@ -135,7 +135,7 @@ export function executeReferenceTool(
     case 'add_source': {
       const type = input.type ?? 'Book'
       if (!SOURCE_TYPES.some((s) => s.key === type))
-        return fail('Choose a source type from guide references.')
+        return fail(`type must be one of ${SOURCE_TYPES.map((s) => s.key).join(', ')}.`)
       const source = createReferenceSource(file.sources, {
         type: String(type),
         title: String(input.title ?? ''),
