@@ -241,9 +241,7 @@ test('a layered photo comes back with its layers after a reload and saves over i
   expect(await onDisk(page, 'picked-photo.jpeg'), 'no save picker').toBeNull()
 })
 
-test('a restored picture says once which adjustment layer came back as pixels', async ({
-  page,
-}) => {
+test('a restored picture keeps Desaturate as an adjustment layer', async ({ page }) => {
   await openOnDisk(page, 'photo.jpeg', await cameraPhoto(page))
   const opened = await editor(page, 'image')
   await opened.locator('[data-pe-new-adjustment]').click()
@@ -253,9 +251,7 @@ test('a restored picture says once which adjustment layer came back as pixels', 
 
   await page.reload()
   const image = await editor(page, 'image')
-  await expect(image.locator('.pe-notice')).toHaveText(
-    'Restored from a recovery copy. These adjustment layers are now pixels: Desaturate',
-  )
+  await expect(image.locator('[data-pe-layer-kind="adjustment"]')).toContainText('Desaturate')
   await expect(image.locator('[data-pe-layer]')).toHaveCount(2)
 })
 

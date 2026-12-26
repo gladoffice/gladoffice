@@ -91,6 +91,7 @@ export class History {
     if (this.done.length) {
       this.revisions.set(step, ++this.nextRevision)
       this.done[this.done.length - 1] = step
+      this.trim()
     }
   }
 
@@ -99,6 +100,9 @@ export class History {
     this.revisions.set(step, ++this.nextRevision)
     this.done.push(step)
     this.undone = []
+    this.trim()
+  }
+  private trim(): void {
     let bytes = this.bytes
     while (this.done.length > this.maxSteps || (bytes > this.maxBytes && this.done.length > 1)) {
       const evicted = this.done.shift()!
