@@ -59,7 +59,8 @@ export function applyDefinedNames(
           })
           .build()
         wb.insertDefinedNameBuilder(built)
-        fileNames.set(built.id, groups.get(defined.name.toLowerCase())!.length > 1)
+        const doubled = groups.get(defined.name.toLowerCase())!.length > 1
+        fileNames.set(built.id, localSheetId !== undefined && doubled)
       } catch {
         // Names the engine can't model stay file-only; the save keeps them.
         state.uninstalledDefinedNames.add(defined)

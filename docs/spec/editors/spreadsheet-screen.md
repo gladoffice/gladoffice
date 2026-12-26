@@ -233,8 +233,9 @@ and by button, and still takes keys`.
 ### A new PivotTable
 
 - Refresh, Refresh All, Edit PivotTable, slicers, timelines, GETPIVOTDATA and the assistant work on
-  a PivotTable made since the file was opened as on one of the file, before and after a save. It
-  lives in the edit journal alone: each command reads its definition from there
+  a PivotTable made since the file was opened as on one of the file, before and after a save.
+  Cache records use the same formatted dates as the row, column and report filter fields.
+  A new PivotTable lives in the edit journal alone: each command reads its definition from there
   (`apps/sheets/src/renderer/sheet-pivots.ts`,
   `packages/xlsx-gateway/src/glad/pivot-definition.ts`) and writes what it changed back there, so
   the save writes it once and Undo takes the change and then the PivotTable back. Until 2026-12-24

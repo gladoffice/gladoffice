@@ -13,7 +13,7 @@ import { offsetFormulaRefs } from '@gladoffice/xlsx-gateway/domain/formula-shift
 import { deserializeRangeWithSheet, type BaseAstNode } from '@univerjs/engine-formula'
 import { t } from './i18n/locale'
 import { byShape, NODE, nodesOf, parseFormula } from './formula-parser'
-import type { LazyWorkbookState } from './univer-state'
+import type { ActiveWorkbook, UniverRuntime } from './univer-state'
 
 export interface FormulaCostSheet {
   readonly name: string
@@ -22,11 +22,11 @@ export interface FormulaCostSheet {
   readonly columns: number
 }
 
-export const lazyFormulaCostSheets = (state: LazyWorkbookState): FormulaCostSheet[] =>
-  state.file.sheets.map(({ name, rowCount, columnCount }) => ({
-    name,
-    rows: rowCount,
-    columns: columnCount,
+export const lazyFormulaCostSheets = (workbook: ActiveWorkbook): FormulaCostSheet[] =>
+  workbook.getSheets().map((sheet) => ({
+    name: sheet.getSheetName(),
+    rows: sheet.getMaxRows(),
+    columns: sheet.getMaxColumns(),
   }))
 
 /// Excel grid maximums — the clamp when a whole-axis reference targets a
@@ -144,11 +144,12 @@ export function collectCellFormulaTexts(payload: unknown, out: string[] = []): s
   return out
 }
 
-export function formulaRefusal(state: LazyWorkbookState, sheetId: string, formulas: string[]) {
+export function formulaRefusal(runtime: UniverRuntime, sheetId: string, formulas: string[]) {
   if (!formulas.length) return
   if (!formulas.every(fitsFormula)) return t('appFormulaTooLong')
-  const cost = lazyFormulaCostSheets(state)
-  const host = state.file.sheets.find((sheet) => sheet.id === sheetId)?.name ?? ''
+  const workbook = runtime.univerAPI.getActiveWorkbook()!
+  const cost = lazyFormulaCostSheets(workbook)
+  const host = workbook.getSheetBySheetId(sheetId)!.getSheetName()
   if (formulas.some((f) => quadraticFormulaError(f, host, cost))) return t('appFormulaTooExpensive')
 }
 

@@ -277,6 +277,11 @@ export function applyAiTableColumnAdd(
   })
 }
 
+export function pivotLabel(value: unknown, pattern: string, date1904: boolean) {
+  if (typeof value === 'number' && pattern && !isDefaultFormat(pattern))
+    return formatForMeasure(pattern, value, date1904)
+}
+
 /// Width-independent pivot source read. getValues() goes through the view
 /// interceptors, which clip numbers to the column width (#### fill,
 /// budget-limited General) — lies that must not become pivot labels,
@@ -302,12 +307,10 @@ export function readPivotSourceGrid(
   const patterns = range.getNumberFormats()
   return rawValues.map((row, rowOffset) =>
     row.map((value, columnOffset) => {
-      if (typeof value !== 'number') return value
       // Measures must remain numeric; currency display strings aggregate as blanks.
       if (rowOffset > 0 && valueColumns.has(columnOffset)) return value
       const pattern = patterns[rowOffset]?.[columnOffset] ?? ''
-      if (pattern === '' || isDefaultFormat(pattern)) return value
-      return formatForMeasure(pattern, value, date1904)
+      return pivotLabel(value, pattern, date1904) ?? value
     }),
   )
 }

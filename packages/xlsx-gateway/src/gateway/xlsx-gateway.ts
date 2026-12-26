@@ -67,6 +67,7 @@ import {
 import type { PivotFilterDef } from '../domain/pivot-filters'
 import {
   applyPivotAdditions,
+  type PivotAddition,
   type PivotAddGrouping,
   type PivotAddRowLine,
   type PivotValueSpec,
@@ -949,6 +950,7 @@ export interface SheetTableEdit extends Omit<TableEdit, 'worksheetPath'> {
 }
 
 export interface SheetPivotAddition {
+  readonly labels?: PivotAddition['labels']
   /// Sheet that receives the pivot output.
   readonly sheetName: string
   readonly sourceSheetName: string
@@ -2055,6 +2057,7 @@ export async function planCellEditsToXlsx(
         worksheetPath:
           additionPaths.get(addition.sheetName) ??
           (await resolveWorksheetPath(pkg, addition.sheetName)),
+        labels: addition.labels,
         sourceSheetName: addition.sourceSheetName,
         sourceArea: addition.sourceArea,
         location: addition.location,

@@ -20,6 +20,7 @@ import {
   PREDEFINED_HOOK_NAME_PASTE,
   type ISheetDiscreteRangeLocation,
 } from '@univerjs/sheets-ui'
+import { readNumber } from '@gladoffice/platform/region-number'
 import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 import { regionValue } from '@gladoffice/sheets-core/region-input'
 import { numberCell, regionTypedCell, sameEverywhere } from './region-typing'
@@ -126,7 +127,10 @@ function readCell(cell: ICellData, own: string | undefined, date1904: boolean): 
   const drawn = foreign && drawnNumber(text, excel, date1904)
   if (drawn) return drawn
   const read = regionTypedCell(cell, textFormat ?? own, date1904)
-  if (read === cell) return null
+  if (read === cell) {
+    const number = own && !textFormat && !cell.p && readNumber(text, true, regionFormats())
+    return number ? numberCell({}, number, own, date1904) : null
+  }
   if (read?.t === CellValueType.NUMBER) return read
   if (!textFormat) return { v: text, t: read?.t, p: null }
   return { v: text, t: read?.t, p, s: { n: { pattern: textFormat } } }

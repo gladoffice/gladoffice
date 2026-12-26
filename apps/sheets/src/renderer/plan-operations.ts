@@ -597,10 +597,6 @@ export function proposeOperations(
             // Each source formula evaluates once per filled copy; reject
             // fills whose total cost would freeze the formula engine.
             const copies = rangeCellCount(bounds) / rangeCellCount(sourceBounds)
-            const hostName =
-              state.file.sheets.find((sheet) => sheet.id === operation.sheetId)?.name ??
-              workbook?.getSheetBySheetId(operation.sheetId)?.getSheetName() ??
-              ''
             for (let row = sourceBounds.startRow; row <= sourceBounds.endRow; row += 1) {
               for (
                 let column = sourceBounds.startColumn;
@@ -614,8 +610,8 @@ export function proposeOperations(
                   copies,
                   bounds.endRow - sourceBounds.endRow,
                   bounds.endColumn - sourceBounds.endColumn,
-                  hostName,
-                  lazyFormulaCostSheets(state),
+                  targetSheet.getSheetName(),
+                  lazyFormulaCostSheets(workbook),
                 )
                 if (costError) return { ok: false, error: costError }
               }
@@ -773,14 +769,10 @@ export function proposeOperations(
         // Quadratic array-criteria formulas would freeze Univer's main-thread
         // engine (distinct-count COUNTIF idioms over 80k+ rows take minutes).
         if (operation.op === 'set_formula') {
-          const hostName =
-            state.file.sheets.find((sheet) => sheet.id === operation.sheetId)?.name ??
-            workbook?.getSheetBySheetId(operation.sheetId)?.getSheetName() ??
-            ''
           const costError = quadraticFormulaError(
             operation.formula,
-            hostName,
-            lazyFormulaCostSheets(state),
+            workbook.getSheetBySheetId(operation.sheetId)!.getSheetName(),
+            lazyFormulaCostSheets(workbook),
           )
           if (costError) return { ok: false, error: costError }
           const refSheets = streamedRefSheets()

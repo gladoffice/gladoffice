@@ -115,6 +115,8 @@ it('a formula over whole columns of a sheet is right after the sheet is renamed'
   await put(b, 'Inventory', 'B2', 50)
   expect(b.sheet('Ledger').getRange('P1').getFormula()).toContain('Inventory!A:A')
   expect(values(b, 'P1')).toEqual([60])
+  await put(b, 'Ledger', 'P2', '=SUMPRODUCT(SUMIF(Inventory!A:A,L1:L9,Inventory!B:B))')
+  expect(values(b, 'P2')).toEqual([60])
   expect(cellXml(await b.save(), 'P1')).toContain('Inventory!A:A')
 }, 60_000)
 
@@ -173,6 +175,8 @@ it('a sum over sheets keeps its value, whatever sheet comes between', async () =
   const { unitId } = b.at('Ledger')
   await b.run('sheet.command.insert-sheet', { unitId, index: 2, sheet: { id: 'n', name: 'New' } })
   await put(b, 'New', 'B2', 3)
+  await put(b, 'Ledger', 'P3', '=SUMPRODUCT(COUNTIF(New!B:B,New!B1:B9))')
+  expect(values(b, 'P3')).toEqual([1])
   expect(values(b, 'E7 P1 P2')).toEqual([5, 10, 11])
   expect(b.messages.join()).toContain('last calculation in Excel')
   expect(cellXml(await b.save(), 'P1')).toBe(`<c r="P1"><f>${f}</f><v>10</v></c>`)
@@ -192,6 +196,8 @@ it('a formula of a copied sheet that names a table keeps its value, and says so'
   const sheets = b.runtime.univerAPI.getActiveWorkbook()!.getSheets()
   const copy = sheets.map((sheet) => sheet.getSheetName()).find((name) => /Copy/.test(name))!
   await put(b, copy, 'B3', 500)
+  await put(b, 'Ledger', 'P3', `=SUMPRODUCT(COUNTIF('${copy}'!B:B,'${copy}'!B2:B10))`)
+  expect(values(b, 'P3')).toEqual([5])
   await put(b, 'Stock', 'B2', 50)
   expect(values(b, 'F2 F3 F4', copy)).toEqual([15, 8, 512])
   expect(values(b, 'F2 F3 F4', 'Stock')).toEqual([60, 8, 60])

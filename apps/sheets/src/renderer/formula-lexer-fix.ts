@@ -33,16 +33,23 @@
  */
 import {
   IDefinedNamesService,
+  IFormulaDependencyGenerator,
+  type FormulaDependencyGenerator,
   LexerNode,
   LexerTreeBuilder,
   type sequenceNodeType,
 } from '@univerjs/engine-formula'
 
 import { offsetFormula } from '@gladoffice/xlsx-gateway/glad/move-references'
-import { formatSheetQualifier } from '@gladoffice/xlsx-gateway/glad/sheet-references'
+import {
+  formatSheetQualifier,
+  scanSheetReferences,
+  sameSheetName,
+} from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import { fileNames, INDEX_AS_RANGE_END } from './formula-parser'
 import { expandTables } from './table-references'
-import type { UniverRuntime } from './univer-state'
+import { formulaNow, nameNow } from './moved-file-state'
+import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
 export interface SequenceNodeLike {
   nodeType: sequenceNodeType
@@ -393,9 +400,35 @@ export function wrapLexer(lexer: LexerTreeBuilder): { dispose(): void } {
 /// Wrap the injector's LexerTreeBuilder singleton — sheets-ui (commit
 /// normalization), sheets-formula-ui (highlight), and engine-formula
 /// (autofill/F4 offset rewrites) all resolve the same instance.
-export function installFormulaLexerFix(runtime: UniverRuntime): { dispose(): void } {
+export function installFormulaLexerFix(
+  runtime: UniverRuntime,
+  stateRef: { readonly current: LazyWorkbookState | null },
+): { dispose(): void } {
   const injector = runtime.univer.__getInjector()
   // in a workbook without names Univer does not say that a formula asks for one
   injector.get(IDefinedNamesService).getAllDefinedNamesIsEmpty = () => false
+  // Univer indexes names by spelling alone and caches parsed formulas across sheets.
+  const generator = injector.get(IFormulaDependencyGenerator) as FormulaDependencyGenerator
+  const create = generator['_createFDtree']
+  generator['_createFDtree'] = function (...args) {
+    const tree = create.apply(this, args)
+    const state = stateRef.current
+    if (!state?.uninstalledDefinedNames.size) return tree
+    const refs = scanSheetReferences(tree.formula, true)
+    for (const { start, end, name, qualifier, external } of refs.reverse()) {
+      if (!name || external || /^\s*\(/.test(tree.formula.slice(end))) continue
+      const scope = state.file.sheets.findIndex(({ id }) =>
+        qualifier ? sameSheetName(nameNow(state, id), qualifier.first) : id === tree.subUnitId,
+      )
+      for (const local of state.uninstalledDefinedNames) {
+        if (local.sheetIndex !== scope || local.name.toLowerCase() !== name.toLowerCase()) continue
+        tree.formula =
+          tree.formula.slice(0, start) +
+          asOperand(formulaNow(state, local.formula)) +
+          tree.formula.slice(end)
+      }
+    }
+    return tree
+  }
   return wrapLexer(injector.get(LexerTreeBuilder))
 }

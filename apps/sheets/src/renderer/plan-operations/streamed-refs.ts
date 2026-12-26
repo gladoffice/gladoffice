@@ -11,7 +11,7 @@ import {
   quadraticFormulaError,
   type FormulaCostSheet,
 } from '../formula-cost'
-import { type LazyWorkbookState, CLOSURE_MAX_CELLS } from '../univer-state'
+import { type LazyWorkbookState, type ActiveWorkbook, CLOSURE_MAX_CELLS } from '../univer-state'
 
 export interface StreamedRefSheet {
   readonly id: string
@@ -122,7 +122,7 @@ export function collectStreamedFormulaPrecedents(
  */
 export function carryCopyFormulasPlan(
   state: LazyWorkbookState,
-  workbook: { getSheets(): { getSheetId(): string; getSheetName(): string }[] },
+  workbook: ActiveWorkbook,
   targetSheetId: string,
   targetSheetName: string,
   carried: ReadonlyMap<string, string>,
@@ -133,7 +133,7 @@ export function carryCopyFormulasPlan(
   for (const text of carried.values()) {
     offsetTexts.add(offsetFormulaRefs(text, rowDelta, columnDelta))
   }
-  const costSheets = lazyFormulaCostSheets(state)
+  const costSheets = lazyFormulaCostSheets(workbook)
   for (const text of offsetTexts) {
     if (quadraticFormulaError(text, targetSheetName, costSheets) !== null) {
       return {
