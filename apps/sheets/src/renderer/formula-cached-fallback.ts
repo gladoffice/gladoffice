@@ -41,6 +41,31 @@ export function isPlainArithmeticFormula(formula: string): boolean {
   return true
 }
 
+export function cachedFallbackValue(
+  state: LazyWorkbookState,
+  sheetId: string,
+  row: number,
+  col: number,
+  value: unknown,
+  formula: unknown,
+): string | number | boolean | undefined {
+  if (typeof value !== 'string' || !ERROR_TYPE_SET.has(value as ErrorType)) return undefined
+  if (value === ErrorType.VALUE && typeof formula === 'string' && isPlainArithmeticFormula(formula))
+    return undefined
+  const { arrivals, cells, definedNames, sheets, structuralOps } = state.editJournal
+  // Once content has changed, on this sheet or another, a computed error
+  // (#DIV/0!, #REF!, ...) may be the true result of the new inputs. The
+  // size of a row changes nothing.
+  const moved = [...structuralOps].some(([id, ops]) => ops.some((op) => moveOf(op, id)))
+  if (moved || arrivals.has(sheetId) || sheets.removed.size > 0 || definedNames.dirty)
+    return undefined
+  // Style-only journal entries (hasValue false) don't change any input.
+  for (const edits of cells.values())
+    for (const entry of edits.values()) if (entry.hasValue) return undefined
+  const cached = state.cachedFormulaValues.get(sheetId)?.get(`${row}:${col}`)
+  return cached === undefined || cached === value ? undefined : cached
+}
+
 export function installCachedValueFallbackInterceptor(
   runtime: UniverRuntime,
   lazyWorkbookRef: { readonly current: LazyWorkbookState | null },
@@ -51,30 +76,17 @@ export function installCachedValueFallbackInterceptor(
     // the formula text), above NUMFMT (10).
     priority: 9997,
     handler: (cell, location, next) => {
-      const value = cell?.v
-      if (typeof value !== 'string' || !ERROR_TYPE_SET.has(value as ErrorType)) {
-        return next(cell)
-      }
-      if (value === ErrorType.VALUE) {
-        const formula = location.rawData?.f
-        if (typeof formula === 'string' && isPlainArithmeticFormula(formula)) return next(cell)
-      }
       const state = lazyWorkbookRef.current
       if (!state) return next(cell)
-      const sheetId = location.subUnitId
-      const { arrivals, cells, definedNames, sheets, structuralOps } = state.editJournal
-      // Once content has changed, on this sheet or another, a computed error
-      // (#DIV/0!, #REF!, ...) may be the true result of the new inputs. The
-      // size of a row changes nothing.
-      const moved = [...structuralOps].some(([id, ops]) => ops.some((op) => moveOf(op, id)))
-      if (moved || arrivals.has(sheetId) || sheets.removed.size > 0 || definedNames.dirty)
-        return next(cell)
-      const key = `${location.row}:${location.col}`
-      // Style-only journal entries (hasValue false) don't change any input.
-      for (const edits of cells.values())
-        for (const entry of edits.values()) if (entry.hasValue) return next(cell)
-      const cached = state.cachedFormulaValues.get(sheetId)?.get(key)
-      if (cached === undefined || cached === value) return next(cell)
+      const cached = cachedFallbackValue(
+        state,
+        location.subUnitId,
+        location.row,
+        location.col,
+        cell?.v,
+        location.rawData?.f,
+      )
+      if (cached === undefined) return next(cell)
       return next({
         ...cell,
         v: cached,

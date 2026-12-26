@@ -3029,13 +3029,16 @@ the sheet scrolls`, `an object left in place by a scroll lies where a new one wo
   written are read again, all at once, and the new results go into the chart's stored copy as an
   edited number does. A calculation of a workbook nobody has changed writes nothing into its
   charts. A chart the file holds no values for reads its cells once they have loaded. A formula
-  error is a gap, as in the stored points of a file. Acceptance
-  (`apps/sheets/tests/chart-formula-results.test.ts`): `a formula error stays the gap the file
+  error is a gap, as in the stored points of a file. Where the file's cached value stands in for
+  a formula the engine cannot compute (`formula-cached-fallback.ts`), a chart reads that value for
+  its numbers and categories too, until an edit ends the fallback for cell and chart alike.
+  Acceptance (`apps/sheets/tests/chart-formula-results.test.ts`): `a formula error stays the gap the file
 has, in another calculation and its Undo`, `a chart with cached values shows and saves
 the new results, redrawn once`, `a chart without cached values is redrawn once, and nothing is
 written into it`, `a chart over other cells is left alone`, `a calculation without an edit, as
 after opening, changes no chart of the file`, `a chart without cached values reads its cells once
-they are loaded`. The fallback that calculates a large workbook without the grid's engine
+they are loaded`, `a chart reads the file's cached value for a formula the engine cannot compute,
+until the cell is edited`. The fallback that calculates a large workbook without the grid's engine
   announces no results: there a chart follows the cells the user edits only.
 - **Floating panels.** The chart Format pane and Select Data, Find and Replace, the
   slicer and timeline panels, and the Watch Window are Svelte too
