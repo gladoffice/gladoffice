@@ -390,7 +390,7 @@ export async function createSheetsBridge(
   /** Applies a save request to its session's bytes; the shell writes the result. */
   const write = async (raw: WorkbookSaveRequest) => {
     const sourceSession = sessionFor(raw.sessionId)
-    const request = readSaveRequest(raw, sourceSession.sheetNames, recovering)
+    const request = await readSaveRequest(raw, sourceSession.sheetNames, recovering)
     const from = sourceSession.file.bytes
     const key = request.reopen ? undefined : JSON.stringify(request)
     let bytes: Uint8Array

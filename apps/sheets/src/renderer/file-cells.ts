@@ -4,6 +4,7 @@
 // (docs/spec/editors/spreadsheet.md, Moved references).
 import type { IRange } from '@univerjs/core'
 import {
+  areasOf,
   cellMover,
   moveFormula,
   offsetFormula,
@@ -197,6 +198,28 @@ export function keptFormulaAt(
   const text = fileFormulaAt(state, ...at)
   const written = text && journalCellContentAt(state.editJournal, ...at)
   return written && written.found && written.formula !== text ? undefined : text
+}
+
+/** Match in the file: a moved row can put another array's results among these. */
+export function inArrayAt(state: LazyWorkbookState, sheetId: string, row: number, column: number) {
+  const find = fileCellFinder(state.editJournal, sheetId)
+  const first = find(row, column)
+  if (!first) return
+  const source = resolveDuplicateSource(state.editJournal, first.sheetId)
+  const ref = source && state.arrayFormulas.get(source)?.get(`${first.row}:${first.column}`)
+  if (!ref?.includes(':')) return
+  const [area] = areasOf(ref)
+  if (!area) return
+  return (r: number, c: number) => {
+    const cell = find(r, c)
+    return (
+      cell?.sheetId === first.sheetId &&
+      cell.row >= area.startRow &&
+      cell.row <= area.endRow &&
+      cell.column >= area.startColumn &&
+      cell.column <= area.endColumn
+    )
+  }
 }
 
 /** Whether the formula at a place is one the file has for a single cell, not for an array. */

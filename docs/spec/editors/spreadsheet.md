@@ -3065,6 +3065,8 @@ they are loaded`. The fallback that calculates a large workbook without the grid
   (conditional formatting, data validation, filters, tables, drawings, notes, sort),
   the xlsx engine with its WASM, and the English dictionaries. Everything else is reached
   through `import()` on first use:
+  - the save request schema, when the bridge first checks a save or recovery copy
+    (`apps/sheets/tests/save-schema-load.test.ts`, `loads the save request schema on the first save`);
   - the dictionaries of the UI language and any language switched to later, loaded before
     the frame mounts and before a switch takes effect, so no label shows a key or a
     second language;
@@ -3563,8 +3565,8 @@ saves its drawing and undoes`;
     on the screen either; a save then leaves computed formulas to be calculated on opening, as
     `SUBTOTAL` reads which rows are hidden. A `#NAME?` where the file had a value is a name the
     workbook has no longer.
-  - After an array's formula is overwritten here, its other results stay on the screen until the
-    file is opened again; the saved file does not have them.
+  - Typing a new formula in an array's first cell clears its held results so the new formula
+    can spill. A value the user wrote in the way stays. Undo restores the held array.
     Acceptance (`apps/sheets/tests/held-values-live.test.ts`; each begins
     `formulas held to the value of the file`):
     `keep it in the saved file, where the others lose theirs, and show it when opened again`,
@@ -3576,6 +3578,7 @@ saves its drawing and undoes`;
     `go with their cells to another sheet, down with a sort and past a new row`,
     `are not those with a name: one typed here has its value when the saved file is opened`,
     `are copied as formulas, and the copies are not held`,
+    `of an array give way to a new formula in its first cell and return on Undo`,
     `of an array end where a value stands in its way, as Excel then finds it blocked`,
     `are formulas to the assistant and to who replaces a text`,
     `of a copied sheet are those of its source`,

@@ -12,7 +12,7 @@ import {
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { moveCells } from '@gladoffice/xlsx-gateway/glad/move-cells'
 import { recordHyperlinkEdit, toSaveStructuralOps } from '../src/renderer/edit-journal'
-import { workbookSaveRequestSchema } from '../src/shared/desktop-api'
+import { workbookSaveRequestSchema } from '../src/shared/desktop-api/save-schema'
 import { applyWorkbookNotes, collectNoteStates } from '../src/renderer/univer-sync'
 import type { LazyWorkbookState } from '../src/renderer/univer-state'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'

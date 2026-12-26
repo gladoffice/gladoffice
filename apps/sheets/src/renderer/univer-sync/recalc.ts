@@ -167,7 +167,7 @@ export function storeFormulaText(
     bySheet.set(`${cell.row}:${cell.column}`, cell.formula)
     if (cell.arrayRef) {
       const arrays = state.arrayFormulas.get(sheetId) ?? new Map<string, string>()
-      state.arrayFormulas.set(sheetId, arrays.set(`${cell.row}:${cell.column}`, cell.formula))
+      state.arrayFormulas.set(sheetId, arrays.set(`${cell.row}:${cell.column}`, cell.arrayRef))
     }
   }
 }

@@ -4,14 +4,23 @@
 // has nothing.
 import {
   IUniverInstanceService,
+  ObjectMatrix,
   UniverInstanceType,
   type ICellData,
   type IRange,
   type Workbook,
 } from '@univerjs/core'
 import { FormulaDataModel } from '@univerjs/engine-formula'
-import { IAutoFillService } from '@univerjs/sheets'
+import {
+  IAutoFillService,
+  SetRangeValuesCommand,
+  SetRangeValuesMutation,
+  SetRangeValuesUndoMutationFactory,
+  SheetInterceptorService,
+  type ISetRangeValuesMutationParams,
+} from '@univerjs/sheets'
 import { ISheetClipboardService, type ISheetClipboardHook } from '@univerjs/sheets-ui'
+import { inArrayAt } from './file-cells'
 import { indexedFormulaText } from './formula-view'
 import { isHeld, withoutHold } from './held-cells'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
@@ -85,6 +94,29 @@ export function heldCopyHook(runtime: UniverRuntime, stateRef: StateRef): ISheet
 
 export function installHeldFormulas(runtime: UniverRuntime, stateRef: StateRef): void {
   const injector = runtime.univer.__getInjector()
+  injector.get(SheetInterceptorService).interceptCommand({
+    getMutations({ id, params }) {
+      const state = stateRef.current
+      const none = { redos: [], undos: [] }
+      if (id !== SetRangeValuesCommand.id || !state?.arrayFormulas.size) return none
+      const { unitId, subUnitId, cellValue } = params as ISetRangeValuesMutationParams
+      const clear = new ObjectMatrix<ICellData>()
+      new ObjectMatrix(cellValue).forValue((row, column, cell) => {
+        if (!cell?.f) return
+        const follows = inArrayAt(state, subUnitId, row, column)
+        if (!follows) return
+        cellsOf(runtime, unitId, subUnitId)!.forValue((r, c, old) => {
+          if (isHeld(old) && follows(r, c)) clear.setValue(r, c, { v: null, p: null })
+        })
+      })
+      if (!clear.hasValue()) return none
+      // The save already clears the old results. Only the formula is a journal edit.
+      const redo = { unitId, subUnitId, cellValue: clear.getMatrix(), silent: true }
+      const undo = injector.invoke(SetRangeValuesUndoMutationFactory, redo)
+      const set = SetRangeValuesMutation.id
+      return { redos: [{ id: set, params: redo }], undos: [{ id: set, params: undo }] }
+    },
+  })
   const model = injector.get(FormulaDataModel)
   const textAt = model.getFormulaStringByCell.bind(model)
   model.getFormulaStringByCell = (row, column, sheetId, unitId) => {
