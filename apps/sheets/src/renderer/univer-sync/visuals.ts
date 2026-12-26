@@ -35,6 +35,7 @@ import {
   setInstalledVisualFrames,
 } from '../visual-state'
 import { fileSparklinesNow } from '../moved-file-state'
+import { cachedFallbackValue } from '../formula-cached-fallback'
 import { loadedWorkbookVisuals, loadWorkbookVisuals } from '../visuals-loader'
 import type { UniverRuntime, UniverWorksheet, LazyWorkbookState } from '../univer-state'
 import { lazyRangeEditable } from './lazy-window'
@@ -250,12 +251,42 @@ export async function readChartGridValues(
 /// The largest range a chart is read from.
 export const CHART_GRID_CELLS = 2000
 
+export function shownRangeValues(
+  state: LazyWorkbookState,
+  sheetId: string,
+  target: UniverWorksheet,
+  range: string,
+  bounds: CellBounds,
+) {
+  const fRange = target.getRange(range)
+  const cells = fRange.getCellDatas()
+  const values = (fRange.getRawValues() as ChartGridValue[][]).map((row, r) =>
+    row.map(
+      (value, c) =>
+        cachedFallbackValue(
+          state,
+          sheetId,
+          bounds.startRow + r,
+          bounds.startColumn + c,
+          value,
+          cells[r]?.[c]?.f,
+        ) ?? value,
+    ),
+  )
+  return { values, cells }
+}
+
 /// A formula's result as the grid has calculated it, else the file's.
 const shownResult = (
+  state: LazyWorkbookState,
+  sheetId: string,
   target: UniverWorksheet,
   { row, column, value, formula }: StreamedCellLike,
-): ChartGridValue =>
-  formula === undefined ? value : (target.getRange(row, column).getRawValue() ?? value)
+): ChartGridValue => {
+  if (formula === undefined) return value
+  const live = target.getRange(row, column).getRawValue()
+  return cachedFallbackValue(state, sheetId, row, column, live, formula) ?? live ?? value
+}
 
 /// Also reports formula cells with no value to read, so the chart sync can
 /// keep the series cache rather than bake them as 0.
@@ -276,11 +307,8 @@ export async function readChartGrid(
     // Raw model values: getValues() reads the view model, where numfmt and
     // formula-view interceptors have replaced numbers with display strings
     // ("12.5%", "=B5*C5"), which chartDataFromValues rejects.
-    const fRange = target.getRange(range)
-    return {
-      values: fRange.getRawValues() as ChartGridValue[][],
-      pendingFormula: hasPendingFormulaCells(fRange.getCellDatas().flat()),
-    }
+    const { values, cells } = shownRangeValues(state, sheetId, target, range, bounds)
+    return { values, pendingFormula: hasPendingFormulaCells(cells.flat()) }
   }
   let screenCells: StreamedCellLike[] = []
   const sheetMeta = state.file.sheets.find((candidate) => candidate.id === sheetId)
@@ -295,7 +323,7 @@ export async function readChartGrid(
     }
     screenCells = (mapped?.screen.cells ?? []).map((cell) => ({
       ...cell,
-      value: shownResult(target, cell),
+      value: shownResult(state, sheetId, target, cell),
     }))
   }
   return buildStreamedChartGrid(
@@ -341,10 +369,7 @@ export async function readChartRangeVector(
   while (state.flags.preloadRunning) await wait()
   if (state.formulaMode) {
     // Raw values: the view model may hold interceptor display strings.
-    const vector = (
-      target.getRange(range).getRawValues() as (string | number | boolean | null | undefined)[][]
-    ).flat()
-    return { vector, ref }
+    return { vector: shownRangeValues(state, sheetId, target, range, bounds).values.flat(), ref }
   }
   const cells = new Map<string, string | number | boolean | null | undefined>()
   const sheetMeta = state.file.sheets.find((candidate) => candidate.id === sheetId)
@@ -360,7 +385,7 @@ export async function readChartRangeVector(
       mapped = await read()
     }
     for (const cell of mapped?.screen.cells ?? []) {
-      cells.set(`${cell.row}:${cell.column}`, shownResult(target, cell))
+      cells.set(`${cell.row}:${cell.column}`, shownResult(state, sheetId, target, cell))
     }
   }
   for (const entry of journalEntriesInRange(state.editJournal, sheetId, bounds)) {

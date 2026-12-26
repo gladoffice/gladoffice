@@ -47,6 +47,7 @@ import {
   protectSheetGuard,
   lazyRangeEditable,
   lazyCellEditable,
+  shownRangeValues,
 } from './univer-sync'
 import { pivotAreas, pivotDefinition, sheetPivots } from './sheet-pivots'
 import type { UniverRuntime, LazyWorkbookState } from './univer-state'
@@ -352,9 +353,13 @@ export function proposeOperations(
                 write.startColumn <= bounds.endColumn &&
                 write.endColumn >= bounds.startColumn,
             )
-            const values = targetSheet.getRange(operation.dataRange).getRawValues() as (
-              string | number | boolean | null | undefined
-            )[][]
+            const { values } = shownRangeValues(
+              state,
+              operation.sheetId,
+              targetSheet,
+              operation.dataRange,
+              bounds,
+            )
             const loadedNow = rangeLoaded && !writtenThisBatch
             if (loadedNow && columns) {
               try {
