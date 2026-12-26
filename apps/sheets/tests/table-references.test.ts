@@ -423,6 +423,21 @@ describe('table references', () => {
     120_000,
   )
 
+  it('on a copied sheet follow its own table after Redo', async () => {
+    const b = await liveWorkbook(trickyBook())
+    const { applyAiTableAdd } = await import('../src/renderer/workbook-ops')
+    const sales = { sheetId: b.at('Ledger').subUnitId, range: 'A1:B5', name: 'Sales' }
+    applyAiTableAdd(b.runtime, b.state(), { op: 'add_table', ...sales })
+    await perform(b, typed('Ledger', 9, 9, '=SUM(Sales[Amount])'))
+    await b.settle()
+    await b.run('sheet.command.copy-sheet', b.at('Ledger'))
+    await b.run('univer.command.undo')
+    await b.run('univer.command.redo')
+    const copy = b.runtime.univerAPI.getActiveWorkbook()!.getSheets()[1]!.getSheetName()
+    await put(b, copy, 'B2', 900)
+    expect(b.cell(copy, 'J10')).toBe('=SUM(Sales_2[Amount]) → 1500')
+  })
+
   it('to a column deleted on a copied sheet are #REF! in the file', async () => {
     const b = await liveWorkbook(trickyBook({}, {}, { F2: { f: 'SUM(Items[Cost])', v: 15 } }))
     await b.run('sheet.command.copy-sheet', b.at('Stock'))

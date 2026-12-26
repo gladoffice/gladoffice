@@ -120,7 +120,8 @@ the cleared cells in its result, not in a toast`.
   is given and taken is refused at once, for a defined name too, also from Name Manager. Until
   2026-12-24 only the session's names counted, so a table made in a file with a Table1 left the
   workbook unsaveable. A sheet copy names copies of session tables at once (`Sales_2`, `Sales_3`, …)
-  and the save names copies of file tables from the names still free. Acceptance (`apps/sheets/tests/workbook-names.test.ts`): `a table made in a
+  and the save names copies of file tables from the names still free. Undoing the copy frees its table
+  names. Acceptance (`apps/sheets/tests/workbook-names.test.ts`): `Undo of a sheet copy frees its table names`, `a table made in a
 file that has a Table1 gets the next free name, and the file saves`, the same for a PivotTable,
   `a name of the user that is taken is refused where it is given`; `sheet apply`
   (`packages/cli/tests/xlsx-gateway-ops.test.ts`): `a table gets a name that no table and no defined

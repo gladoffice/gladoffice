@@ -816,7 +816,8 @@ keeps the computer's order after a conversion's region and after a DOM`;
   `regionTypedCell`:
   - a paste from outside, plain text or HTML (`region-paste.ts`). A single value or a block
     of tab-separated rows reopens with the types the grid used to calculate, including
-    numbers in General or decimal formats and leading zeros in Text. Excel's HTML number format
+    numbers in General or decimal formats and leading zeros in Text. Ribbon and keyboard paste
+    keep empty cells at either end of the block. Excel's HTML number format
     takes precedence over the destination's numeric format (`00123` with `00000` keeps its zeros
     even over `0.00`). Where regions read the text differently, Sheets uses the format outside
     en-US only when it reproduces the pasted text (`1,5 kg`). A date is read in the Region's
@@ -833,7 +834,8 @@ keeps the computer's order after a conversion's region and after a DOM`;
   - a text the agent's `find_replace` leaves, in a small range and a large one. These
     three also read what only Univer reads of typing (`1,234` and `12%` in en-US, `12:30`), by `typedText` (`text-to-columns.ts`).
 
-  Acceptance: `plain text reopens with the values used by SUM`,
+  Acceptance: `plain text keeps empty edge cells with Paste and the keyboard`,
+  `plain text reopens with the values used by SUM`,
   `a column pasted in Germany is read as Germany writes it`, `cells copied inside
 GladOffice keep their values`, `cells of Excel's Text columns stay text and keep the format`,
   `text cells of Google Sheets and LibreOffice stay text, their numbers numbers`,
@@ -1116,6 +1118,8 @@ one line, and on its own lines once it wraps`; (`cell-editor-live.test.ts`) `clo
 without a change never changes the cell`, `an edit in the cell editor`;
       (`sheets-csv-save.spec.ts`) `a cell keeps its text and line breaks through Enter without
 typing, Ctrl+Enter and Replace All`.
+  - **Fill upwards** (`table-paste.test.ts`): `Fill upwards shifts relative references`,
+    `Copy Cells after Series upwards repeats the original values`.
   - **Formats a formula takes over** (`taken-format.ts`). A formula typed, filled or pasted into a
     cell without a number format shows the format its result brings (`=A1` over `$12.50`), and the
     save writes that format into the cell, as Excel does when the formula is entered. Arithmetic
@@ -2816,11 +2820,15 @@ it where the cell is` in `undo-delete-save.test.ts`.
   cell is cut to another sheet goes, and a copied sheet lacks the sparklines added to its source.
   Copy keeps the other cells, including their text for other programs. In Sheets, Paste, Paste
   Special and Fill skip in-cell pictures, leave their destinations untouched and say once per
-  operation that Cut and paste moves them. Fill also preserves pictures already in the target
-  and repeats the source in order, even when filling up or left.
+  operation that Cut and paste moves them. A Fill up or to the left from
+  cells with pictures is refused with the same words. If any remaining write would replace a picture, Fill or Paste refuses the whole
+  operation with a message. This includes Paste Special after Cut and pastes from another workbook.
   Acceptance: `Paste and Paste Special skip picture cells and explain once`;
   `Fill skips pictures and their destinations and explains once`,
-  `Fill upwards keeps labels aligned with pictures`.
+  `Fill upwards from cells with pictures is refused`,
+  `Fill Down refuses the whole row when it would replace a picture`,
+  `Paste Special after Cut refuses to replace a picture`,
+  `a paste from another workbook refuses to replace a picture`.
   The assistant, CLI and MCP refuse `copyRange`, `sortRange`, `moveRange` and `removeDuplicates`
   over a picture in a cell, as does Data › Remove Duplicates, however few cells the range has.
   The grid's own Sort and a cut move it. A cell with a formula, such as one that shows
@@ -3604,9 +3612,8 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
     - a sum over sheets (`SUM(Jan:Mar!B2)`): other cells when a sheet comes, goes or moves;
     - every one with `LAMBDA` in its text, as the engine can lose a variable in one, and every one
       with `INDIRECT`, whose text can name cells outside the loaded grid;
-    - on a copied sheet, each formula that names a table: copies of the file's tables get their names
-      when it is saved, and until then the engine would read the source's. One without a value is
-      `#VALUE!`.
+    - on a copied sheet, formulas from the file that name tables. The save names the copied
+      tables, and until then the engine would read the source's. One without a value is `#VALUE!`.
   - The engine reads each formula anew every time (`wrapTreeBuilder` in `formula-lexer-fix.ts`).
     Univer stores the tree of a text, but parsing a `LET` or `LAMBDA` changes its tree, so a tree
     that was parsed before computes another value.
@@ -3732,7 +3739,8 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
     between references of several cells (`Items[a]:Items[b]`, which Excel writes
     `Items[[a]:[b]]`); one of the file is held, one typed here shows an error and is right in
     Excel.
-    In a copied sheet the formulas that name a table are held until the file is opened again.
+    On a copied sheet, formulas that name tables created in this session follow the copy's
+    edits immediately, including after Undo and Redo.
     Acceptance (`apps/sheets/tests/table-references.test.ts`; each begins `table references`):
     `and names spelled like a function are computed at every step, and keep their text`,
     `of one row read the row of their formula, also after rows and columns were added`,
@@ -3746,6 +3754,7 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
     `to a table made here and deleted with its rows are #REF! in the file, its name alone too`,
     `to a column deleted on a copied sheet are #REF! in the file`,
     `of a workbook calculated by hand wait for Calculate Now`,
+    `on a copied sheet follow its own table after Redo`,
     `to a table made here are computed, in a workbook without a name too`;
     (`packages/xlsx-gateway/tests/table-references.test.ts`)
     `are found with their brackets and apostrophes, and nothing else is`,

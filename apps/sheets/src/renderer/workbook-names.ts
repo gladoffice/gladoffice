@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Which names a workbook has (docs/spec/sheets-agent.md, Names of new tables and PivotTables):
 // the file's and the session's, as they are now, so an Undo frees a name by itself.
+import { toSaveTableAdds } from './edit-journal'
 import { t } from './i18n/locale'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 import { univerDefinedNames } from './univer-sync/names-notes'
@@ -10,7 +11,7 @@ const has = (names: readonly string[], name: string) =>
 
 const tableNames = ({ file, editJournal }: LazyWorkbookState): string[] => [
   ...file.sheets.flatMap(({ tables }) => tables.flatMap(({ name }) => name ?? [])),
-  ...editJournal.tableAdds.map(({ name }) => name),
+  ...toSaveTableAdds(editJournal).map(({ name }) => name),
 ]
 
 const WORKBOOK = 'AllDefaultWorkbook'

@@ -15,6 +15,7 @@ import {
   renameSheetReferencesInWorksheet,
   SheetEditError,
 } from './xlsx-sheets'
+import { takeName } from '../glad/excel-limits'
 import { sheetCopyProblem } from '../glad/sheet-copy'
 import { rememberThreadCopies } from '../glad/threads'
 import { PartNames } from '../glad/xlsx-part-names'
@@ -233,11 +234,7 @@ async function clonePart(context: CloneContext, path: string, kind: string): Pro
 function renameClonedTable(context: CloneContext, tableXml: string): string {
   const name = tableAttribute(tableXml, 'displayName') ?? tableAttribute(tableXml, 'name')
   if (name === undefined) return tableXml
-  let copyName = name
-  for (let suffix = 2; context.tableNamesTaken.has(copyName.toLowerCase()); suffix += 1) {
-    copyName = `${name}_${suffix}`
-  }
-  context.tableNamesTaken.add(copyName.toLowerCase())
+  const copyName = takeName(`${name}_`, context.tableNamesTaken, 2)
   context.tableNames.set(name, copyName)
   const id = context.nextTableId
   context.nextTableId += 1

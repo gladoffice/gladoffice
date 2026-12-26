@@ -87,6 +87,15 @@ it('Undo frees the name of a table, and the file saves after each step', async (
   expect(await savedNames()).toEqual(['Table1', 'Table2', 'Table3'])
 })
 
+it('Undo of a sheet copy frees its table names', async () => {
+  f = await editWorkbook(client, madeWorkbook())
+  await run(table('A1:A10', 'Sales'))
+  await f.command('sheet.command.copy-sheet', { subUnitId: 'data' })
+  await f.command('univer.command.undo')
+  await run(table('C1:D10', 'Sales_2'))
+  expect(await savedNames()).toEqual(['Sales', 'Sales_2'])
+})
+
 it("a copied sheet's table takes no name of a table made since", async () => {
   await fileWith(table('A1:A10'))
   await run({ op: 'duplicate_sheet', sheetId: 'data', name: 'Copy' }, table('C1:D10', 'Table1_2'))

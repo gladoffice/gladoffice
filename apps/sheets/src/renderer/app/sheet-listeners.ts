@@ -38,6 +38,7 @@ import {
   DOCS_FORMULA_BAR_EDITOR_UNIT_ID_KEY,
   IUndoRedoService,
   type IRange,
+  type IWorksheetData,
 } from '@univerjs/core'
 import type { CellBounds } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import {
@@ -235,7 +236,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
           ranges?: IRange[]
           order?: Record<number, number>
           name?: string
-          sheet?: { id?: string; name?: string }
+          sheet?: IWorksheetData
         }
       | undefined
     if (params?.unitId !== `file-${state.file.sha256}`) return
@@ -246,19 +247,18 @@ export function installJournalListener(deps: JournalListenerDeps) {
     }
     if (SHEET_LIFECYCLE_MUTATIONS.has(event.id)) {
       if (event.id === 'sheet.mutation.insert-sheet') {
-        const { id, name } = params.sheet ?? {}
-        if (typeof id === 'string' && typeof name === 'string') {
-          if (runningCommand.copySource !== undefined) {
-            recordSheetDuplicate(state.editJournal, id, name, runningCommand.copySource)
-            inheritDuplicateFileState(state, id, runningCommand.copySource)
-            copyTablesAndFilters(runtime, state, id, runningCommand.copySource)
-            if (holdsVisuals(state, runningCommand.copySource)) setMessage(t('appDuplicateVisuals'))
-            runningCommand.copySource = undefined
-          } else {
-            recordSheetInsert(state.editJournal, id, name, !isUndo(params))
-            // back from a deletion, it lacks the rows that were loaded meanwhile
-            if (!state.formulaMode && lazySheetMeta(state, id)) state.flags.preloadComplete = false
-          }
+        const { id, name } = params.sheet!
+        const source = runningCommand.copySource
+        if (source !== undefined) {
+          recordSheetDuplicate(state.editJournal, id, name, source)
+          inheritDuplicateFileState(state, id, source)
+          copyTablesAndFilters(runtime, state, params.sheet!, source)
+          if (holdsVisuals(state, source)) setMessage(t('appDuplicateVisuals'))
+          runningCommand.copySource = undefined
+        } else {
+          recordSheetInsert(state.editJournal, id, name, !isUndo(params))
+          // back from a deletion, it lacks the rows that were loaded meanwhile
+          if (!state.formulaMode && lazySheetMeta(state, id)) state.flags.preloadComplete = false
         }
       } else if (event.id === 'sheet.mutation.remove-sheet') {
         if (typeof params.subUnitId === 'string') {

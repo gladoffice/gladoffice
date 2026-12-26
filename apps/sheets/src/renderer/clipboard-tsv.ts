@@ -9,11 +9,13 @@
  * tabs/newlines/quotes, newlines normalized to \n.
  */
 import {
+  CanceledError,
   CellModeEnum,
   CellValueType,
   IUniverInstanceService,
   extractPureTextFromCell,
   type ICellData,
+  type IMutationInfo,
 } from '@univerjs/core'
 import { IAutoFillService, type ISetRangeValuesMutationParams } from '@univerjs/sheets'
 import { ISheetClipboardService } from '@univerjs/preset-sheets-core'
@@ -89,6 +91,23 @@ export function installCellClipboard(
   const injector = runtime.univer.__getInjector()
   const instanceService = injector.get(IUniverInstanceService)
   const clipboardService = injector.get(ISheetClipboardService)
+  const pictures = (sheetId: string) => {
+    const state = stateRef.current
+    return state?.file.sheets.some((s) => s.cellImages.length) ? cellImagesNow(state, sheetId) : []
+  }
+  const refuse = (images: ReturnType<typeof cellImagesNow>, changes: IMutationInfo[]) => {
+    for (const { id, params } of changes) {
+      if (id !== SET_RANGE_VALUES_MUTATION) continue
+      const { cellValue } = params as ISetRangeValuesMutationParams
+      for (const { row, column } of images) {
+        const cell = cellValue![row]?.[column]
+        if (!cell || !('v' in cell)) continue
+        setMessage(t('appCellPicturesNoMove'))
+        return true
+      }
+    }
+    return false
+  }
   const original = clipboardService.generateCopyContent.bind(clipboardService)
   clipboardService.generateCopyContent = (workbookId, worksheetId, range, options) => {
     const content = original(workbookId, worksheetId, range, options)
@@ -96,10 +115,9 @@ export function installCellClipboard(
     if (!content || (options?.copyHookType && options.copyHookType !== 'default-copy')) {
       return content
     }
-    const state = stateRef.current
     const { rows, cols } = content.discreteRange
-    if (options?.copyType === 'COPY' && state?.file.sheets.some((s) => s.cellImages.length)) {
-      for (const { row, column } of cellImagesNow(state, worksheetId)) {
+    if (options?.copyType === 'COPY') {
+      for (const { row, column } of pictures(worksheetId)) {
         const cell = content.matrixFragment.getValue(rows.indexOf(row), cols.indexOf(column))
         if (cell) cell.custom = { cellPicture: true }
       }
@@ -138,21 +156,26 @@ export function installCellClipboard(
   const apply = fill.onFillData!
   fill.onFillData = (location, direction, type) => {
     const changes = apply(location, direction, type)
-    const state = stateRef.current
-    if (!state?.file.sheets.some((s) => s.cellImages.length)) return changes
     const { source, target, subUnitId } = location
-    const targets = (from: number[], to: number[], at: number) => {
-      if (to.includes(at)) return [at]
-      if (!from.includes(at)) return []
-      const start = to[0]! < from[0]! ? -to.length : 0
-      return to.filter((_, i) => from.at((start + i) % from.length) === at)
+    const images = pictures(subUnitId)
+    if (!images.length) return changes
+    const backward = target.rows[0]! < source.rows[0]! || target.cols[0]! < source.cols[0]!
+    const inSource = (at: { row: number; column: number }) =>
+      source.rows.includes(at.row) && source.cols.includes(at.column)
+    // Univer turns the order of such a fill round for each kind of value: no telling which cells
+    // a picture would go to
+    if (backward && images.some(inSource)) {
+      setMessage(t('appCellPicturesNoCopy'))
+      throw new CanceledError()
     }
+    const targets = (from: number[], to: number[], at: number) =>
+      from.includes(at) ? to.filter((_, i) => from[i % from.length] === at) : []
     let skipped = false
     // Univer clears the target before writing the fill, with a separate undo for each.
     const writes = [...changes.redos, ...changes.undos].filter(
       (m) => m.id === SET_RANGE_VALUES_MUTATION,
     )
-    for (const { row, column } of cellImagesNow(state, subUnitId)) {
+    for (const { row, column } of images) {
       for (const r of targets(source.rows, target.rows, row)) {
         for (const c of targets(source.cols, target.cols, column)) {
           for (const { params } of writes)
@@ -161,11 +184,16 @@ export function installCellClipboard(
         }
       }
     }
+    if (refuse(images, changes.redos)) throw new CanceledError()
     if (skipped) setMessage(t('appCellPicturesNoCopy'))
     return changes
   }
-  const hook = clipboardService.addClipboardHook({
+  const gate = {
     id: 'gladoffice-cell-pictures',
+    refusePaste: (sheetId: string, changes: IMutationInfo[]) => refuse(pictures(sheetId), changes),
+  }
+  const hook = clipboardService.addClipboardHook({
+    ...gate,
     priority: -1, // before Univer clears the cells, after it tiles the copy
     onPasteCells(from, _to, data) {
       let skipped = false

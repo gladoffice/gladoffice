@@ -57,7 +57,7 @@ import type { OoXmlPivotConfig, PivotField } from './dialog-models'
 import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { applyFormatPatchToRange } from './univer-sync'
 import { putFilter, sheetFilterOn } from './univer-sync/grid-filters'
-import { aiBulkUndoGate } from './univer-state'
+import { aiBulkUndoGate, isWholeInGrid } from './univer-state'
 import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
 
 type UniverRange = ReturnType<UniverWorksheet['getRange']>
@@ -360,6 +360,7 @@ export function applyAiPivotAdd(
   ) {
     throw new Error(t('appPivotOnAddedSheet'))
   }
+  if (!isWholeInGrid(state, op.sheetId)) throw new Error(t('appPivotNeedsFullLoad'))
   const source = parseRange(op.sourceRange)
   const sourceRows = source.endRow - source.startRow + 1
   const sourceColumns = source.endColumn - source.startColumn + 1

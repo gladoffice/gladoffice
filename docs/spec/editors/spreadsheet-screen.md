@@ -233,6 +233,9 @@ and by button, and still takes keys`.
 
 ### A new PivotTable
 
+- Create, Edit and Refresh require the whole source sheet in the grid. Until then they report
+  that a full load is needed and leave the output alone. Acceptance (`new-pivot.test.ts`):
+  `Create and Refresh refuse a partially loaded PivotTable source`.
 - Refresh, Refresh All, Edit PivotTable, slicers, timelines, GETPIVOTDATA and the assistant work on
   a PivotTable made since the file was opened as on one of the file, before and after a save.
   Cache records match the members of the row, column and report filter fields. A numeric
