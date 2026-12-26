@@ -127,7 +127,7 @@ export function toUniverDvRule(
     ...model,
     ...(tableList && { tableList }),
     // Text mode keeps the cell's own look; the app overlays only the dropdown arrow.
-    ...(model.type === 'list' ? { renderMode: DataValidationRenderMode.TEXT } : {}),
+    renderMode: DataValidationRenderMode.TEXT,
   }
 }
 

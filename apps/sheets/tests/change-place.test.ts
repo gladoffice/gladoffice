@@ -2,6 +2,7 @@
 import { expect, it } from 'vitest'
 import { placeOf } from '../src/renderer/app/change-place'
 import type { UniverRuntime } from '../src/renderer/univer-state'
+import { parityWorkbook } from './parity-workbook'
 
 const runtime = {
   univerAPI: {
@@ -31,6 +32,17 @@ it('a paste is named with the words of its cells, and how many the model is not 
   expect(written({ 0: { 0: { v: 'x'.repeat(100) } } })).toContain(
     '… (20 more characters not shown)',
   )
+})
+
+it('a filled cell is named with its shifted formula', ({ onTestFinished }) => {
+  const cellValue = { 1: { 1: { si: 'fill', v: 6 } } }
+  const book = parityWorkbook({ 0: { 1: { si: 'fill', f: '=A1*2' } }, ...cellValue }, true)
+  onTestFinished(book.dispose)
+  const change = {
+    id: 'sheet.mutation.set-range-values',
+    params: { cellValue, subUnitId: book.sheet.getSheetId() },
+  }
+  expect(placeOf(book.runtime, change)).toContain('B2 =A2*2')
 })
 
 it('cells with rich text and emptied ones are counted, a change of their format is not', () => {

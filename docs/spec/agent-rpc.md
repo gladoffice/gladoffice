@@ -209,7 +209,8 @@ number is named anywhere:
   difference between the content its AI saw and the content now (`content()`, `changes()`). A
   refusal and a read begin with the places since the caller's look. Above 5,000 characters the
   places come without their words. Sheets names a changed range with the text of its first cells
-  and says how many cells it does not show, emptied cells and rich text among them (`cells with rich
+  (`a filled cell is named with its shifted formula`) and says how many cells it does not show,
+  emptied cells and rich text among them (`cells with rich
 text and emptied ones are counted, a change of their format is not`), and PDF a note by its page
   with its words, up to 200 characters and how many are left out, or without them where the PDF
   forbids copying (`a note in a PDF that forbids copying is named by its page, without its words`),
