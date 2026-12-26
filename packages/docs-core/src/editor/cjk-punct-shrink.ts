@@ -146,9 +146,8 @@ interface CharBox {
   top: number
   bottom: number
   left: number
+  /** Rendered right edge for mapped text, natural advance from the caret otherwise. */
   right: number
-  /** rendered right edge (screen px) when measured straight off the DOM text */
-  rendRight?: number
 }
 
 const shiftShrinks = (r: MeasuredShrink[], d: number) => r.map((s) => ({ ...s, from: s.from + d }))
@@ -468,11 +467,13 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
     const paraFont = fontOf(cs)
     const fontCache = new Map<Element, string>()
     const fontAt = (parent: Element | null): string => {
-      if (!parent) return paraFont
-      let font = fontCache.get(parent)
+      if (!parent || parent === el) return paraFont
+      const ea = parent.parentElement === el && parent.classList.contains('doc-east-asian-font')
+      const key = ea ? el : parent
+      let font = fontCache.get(key)
       if (!font) {
         font = fontOf(window.getComputedStyle(parent))
-        fontCache.set(parent, font)
+        fontCache.set(key, font)
       }
       return font
     }
@@ -485,36 +486,30 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
     const mapped = mapTextNodes(el, node, pos, eaOf)
     // caret coords do not say where an upright line runs
     if (!mapped && turn) return []
+    const range = charRange()
+    const boxAt = (dom: Text | Element, i: number) => {
+      if (!(dom instanceof Text)) return dom.getBoundingClientRect()
+      range.setStart(dom, i)
+      range.setEnd(dom, i + 1)
+      return range.getBoundingClientRect()
+    }
+    const glyphs = []
     if (mapped) {
       breakPositions = mapped.breaks
-      const range = charRange()
       for (const slot of mapped.slots) {
-        if (this.storage.enabled && slot.dom instanceof HTMLElement) return []
         const parent = slot.dom.parentElement!
-        const dom = (!this.storage.enabled && parent.closest('.doc-ref-field')) || slot.dom
+        const field = !this.storage.enabled && parent.closest('.doc-ref-field')
+        const dom = field && parent.closest('.doc-field-cached') ? field : slot.dom
         const font = fontAt(parent)
         const data = dom instanceof Text ? dom.data : OBJECT
         for (let i = 0; i < data.length; i++) {
-          const ch = data[i] === '\t' && !this.storage.enabled ? OBJECT : data[i]
-          let drawn: DOMRect
-          if (dom instanceof Text) {
-            range.setStart(dom, i)
-            range.setEnd(dom, i + 1)
-            drawn = range.getBoundingClientRect()
-          } else drawn = dom.getBoundingClientRect()
-          const r = turn ? turn(drawn) : drawn
-          const width = ch === OBJECT ? r.width / zoom : charAdvancePx(font, ch) + baseLs
-          chars.push({
-            ch,
-            from: slot.from + i,
-            ea: slot.ea,
-            width,
-            top: r.top,
-            bottom: r.bottom,
-            left: r.left,
-            right: r.left + width * zoom,
-            rendRight: r.right,
-          })
+          let ch = data[i]
+          if ((field && !CJK_RE.test(ch)) || (ch === '\t' && !this.storage.enabled)) ch = OBJECT
+          const box = ch === OBJECT ? boxAt(dom, i) : null
+          const width = box
+            ? (turn ? box.height : box.width) / zoom
+            : charAdvancePx(font, ch) + baseLs
+          glyphs.push({ ch, from: slot.from + i, ea: slot.ea, width, dom, i, box })
         }
       }
     }
@@ -563,7 +558,24 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
           })
         }
       })
-    if (bail || chars.length === 0) return []
+    if (bail) return []
+    if (!this.storage.enabled && breakPositions.length === 0) {
+      const text = mapped ? glyphs : chars
+      const hung = simulateCjkHangs(text, contentW - textIndent, contentW)
+      if (hung)
+        return hung.map((k) => {
+          const { from, ch, width } = text[k]
+          return { from, ch, perChar: width, baseLs }
+        })
+    }
+    // Line-by-line hanging can leave a stop inside a rebroken vertical line.
+    if ((!this.storage.enabled && turn) || mapped?.slots.some((s) => s.dom instanceof HTMLElement))
+      return []
+    for (const { ch, from, ea, width, dom, i, box } of glyphs) {
+      const drawn = box ?? boxAt(dom, i)
+      const { top, bottom, left, right } = turn ? turn(drawn) : drawn
+      chars.push({ ch, from, ea, width, top, bottom, left, right })
+    }
 
     // group into rendered lines
     const lines: CharBox[][] = []
@@ -590,8 +602,8 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
       const left = Math.min(...line.map((c) => c.left))
       // rendered right edge: the caret after the line's last character
       const lastChar = line[line.length - 1]
-      let right = lastChar.rendRight ?? Math.max(...line.map((c) => c.right))
-      if (lastChar.rendRight === undefined) {
+      let right = mapped ? lastChar.right : Math.max(...line.map((c) => c.right))
+      if (!mapped) {
         try {
           right = view.coordsAtPos(lastChar.from + 1, -1).left
         } catch {
@@ -606,8 +618,7 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
       // the character after an opening bracket (which cannot end a line);
       // a hard break between the lines forbids pulling entirely
       const next = lines[k + 1]
-      const lastFrom = line[line.length - 1].from
-      const brBetween = next && breakPositions.some((p) => p > lastFrom && p < next[0].from)
+      const brBetween = next && breakPositions.some((p) => p > lastChar.from && p < next[0].from)
       const candWidths: number[] = []
       const candPunctBoxes: CharBox[] = []
       let forced = false
@@ -634,11 +645,10 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
       // amount — measure those against the paragraph content box instead
       const ragged = !justified || k === lines.length - 1 || brBetween
       const avail = ragged ? contentW - (k === 0 ? textIndent : 0) : (right - left) / zoom
-      const last = line[line.length - 1]
       hangModels.push({
         natural,
         avail,
-        hungWidth: isClose(last) && decorated(last) ? last.width : null,
+        hungWidth: isClose(lastChar) && decorated(lastChar) ? lastChar.width : null,
         candWidths: k === lines.length - 1 ? [] : candWidths,
         candEndsWithStop: candLast !== null && isClose(candLast),
       })
@@ -656,20 +666,7 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
     })
 
     const out: MeasuredShrink[] = []
-    if (!this.storage.enabled && breakPositions.length === 0) {
-      const lineW = contentW
-      const hung = simulateCjkHangs(chars, lineW - textIndent, lineW)
-      if (hung) {
-        for (const k of hung) {
-          const stop = chars[k]!
-          out.push({ from: stop.from, ch: stop.ch, perChar: stop.width, baseLs })
-        }
-        return out
-      }
-    }
     if (!this.storage.enabled) {
-      // line by line, a stop hung for lines that broke anew since can end up inside a line
-      if (turn) return out
       lines.forEach((line, k) => {
         const decision = decideCjkHang(hangModels[k])
         if (decision === null) return

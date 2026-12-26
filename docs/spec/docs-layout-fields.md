@@ -183,9 +183,11 @@ sets 34 and hangs the stop, and its pages broke differently from Word's.
   Latin letters or hard breaks) is hung in one pass: the greedy breaker Chromium runs is
   simulated from the measured advances, hanging each trailing stop that does not fit
   when the character after it may start a line, and keeping a closer with its
-  predecessor and an opener with its successor. An inline picture, note mark, tab or field result
-  takes its measured room in the line and leaves the surrounding text eligible for hanging,
-  in horizontal and vertical text. Other horizontal paragraphs keep the per-line rule.
+  predecessor and an opener with its successor. In both writing directions, inline pictures,
+  note marks and tabs take their measured room. Field text can wrap across lines. Typing
+  in a paragraph with note marks or pictures skips per-character layout reads. If mixed
+  text or hard breaks prevent simulation, these paragraphs skip hanging. Other horizontal
+  paragraphs keep the per-line rule.
 - Paragraphs up to 20,000 characters are measured.
 - The hang is a decoration of the editor's DOM, so the canvas, the pagination preview,
   printing and the PDF export break the same lines. In fixture 09 all 159 lines of the
@@ -202,6 +204,8 @@ Acceptance:
 - `the first line is shorter by its indent`
 - `a paragraph with non-East-Asian text or a space is not simulated`
 - `a stop hangs after a footnote mark in horizontal text` (`apps/docs/tests/shrink-view.test.ts`)
+- `a stop hangs after a REF field that wraps onto the second line`
+- `typing a stop after 50 footnotes hangs it without reading character rectangles`
 - `a stop hangs after an inline picture in vertical text`
 - `a vertical line counts a tab and a field result before hanging its stop`
 
