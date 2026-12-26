@@ -140,18 +140,19 @@
     width: 64px;
   }
   /* the options bar: one row of a fixed height whatever the tool; it scrolls sideways when narrow */
-  .pe-options {
-    flex: none;
+  .pe-options,
+  .pe-brush-fields {
     display: flex;
-    flex-wrap: nowrap;
     align-items: center;
     gap: 12px;
+    overflow: auto hidden;
+    scrollbar-width: thin;
+  }
+  .pe-options {
+    flex: none;
     height: 40px;
     padding: 0 12px;
-    overflow-x: auto;
-    overflow-y: hidden;
     white-space: nowrap;
-    scrollbar-width: thin;
     border-bottom: 1px solid var(--border);
     background: var(--surface-subtle);
   }
@@ -172,12 +173,7 @@
   }
   /* Only the fields scroll, leaving Brush settings its own space at the end. */
   .pe-brush-fields {
-    display: flex;
     flex-shrink: 1;
-    align-items: center;
-    gap: inherit;
-    overflow-x: auto;
-    scrollbar-width: thin;
   }
   .pe-brush-settings-button {
     display: inline-flex;
@@ -203,8 +199,6 @@
       width: 44px;
       height: 44px;
     }
-  }
-  @media (pointer: coarse) {
     .pe-options {
       height: 56px;
     }
