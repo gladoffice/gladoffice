@@ -110,6 +110,7 @@ export class Tab {
   file = $state.raw<OfficeFile | undefined>()
   /** the fonts the opened file shows in another face (docs/spec/fonts.md, Font substitution notice) */
   fontReport = $state.raw<FontSubstitution[] | undefined>()
+  unembedded = ''
   get dirty(): boolean {
     return this.editRev > this.savedRev
   }

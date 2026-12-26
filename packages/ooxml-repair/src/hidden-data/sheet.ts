@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Excel's categories (docs/spec/office-hidden-data.md): notes and threaded comments,
 // hidden sheets, hidden rows and columns, linked workbooks.
-import { shiftFormula } from '../formula-shift'
+import { outsideStrings, renameColumns, shiftFormula, type Renamed } from '../formula-shift'
 import { dropSavedFolders, savedFolders } from '../old-content'
 import { attr, children, make, removeAttr, serialize, setAttr, touch, type El } from '../xml'
 import { dropUnnamedPeople, externalRels, found, named, type Handler } from './common'
@@ -73,13 +73,6 @@ function rewrite(el: El, change: (formula: string) => string): void {
   el.kids = [xmlText(after)]
   touch(el)
 }
-
-/** Apply `change` outside the formula's string literals. */
-const outsideStrings = (formula: string, change: (part: string) => string) =>
-  formula
-    .split(/("(?:[^"]|"")*")/)
-    .map((part, i) => (i % 2 ? part : change(part)))
-    .join('')
 
 const NAME = '[A-Za-z_À-￿][\\w.À-￿]*'
 /** a whole reference or name: `Hidden!FY2025_Total` is the name, never the cell FY2025 */
@@ -352,9 +345,6 @@ function hiddenCells(pkg: Pkg): { sheet: Sheet; root: El; cells: { el: El; ref: 
 }
 
 const TABLE_FORMULAS = ['calculatedColumnFormula', 'totalsRowFormula']
-/** a table's old column names (lower case) to their new ones */
-type Renamed = { table: string; names: Map<string, string> }
-
 const letters = (n: number): string =>
   (n > 26 ? letters(Math.floor((n - 1) / 26)) : '') + String.fromCharCode(65 + ((n - 1) % 26))
 
@@ -398,42 +388,6 @@ function renameHeaders(
     if (names.size) tables.push({ table: display, names })
   }
   return headers
-}
-
-/** The end of the bracket opened at `at`, past `'`-escaped characters; -1 when it never closes. */
-function closing(s: string, at: number): number {
-  let depth = 0
-  for (let i = at; i < s.length; i++) {
-    if (s[i] === "'") i++
-    else if (s[i] === '[') depth++
-    else if (s[i] === ']' && --depth === 0) return i
-  }
-  return -1
-}
-
-/** Structured references to the renamed columns (`Staff[Salary]`, `Staff[[#This Row],[Salary]]`). */
-function renameColumns(formula: string, { table, names }: Renamed): string {
-  const escaped = table.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const swap = (name: string) => names.get(name.replace(/'(.)/g, '$1').toLowerCase()) ?? name
-  return outsideStrings(formula, (part) => {
-    const start = new RegExp(`(?<![\\w.À-￿])${escaped}\\[`, 'gi')
-    let out = ''
-    let from = 0
-    for (let m; (m = start.exec(part));) {
-      const open = m.index + m[0].length - 1
-      const end = closing(part, open)
-      if (end < 0) break
-      const inner = part.slice(open + 1, end)
-      out +=
-        part.slice(from, open + 1) +
-        (inner.startsWith('[')
-          ? inner.replace(/\[((?:'.|[^\]'])*)\]/g, (_, name: string) => `[${swap(name)}]`)
-          : swap(inner)) +
-        ']'
-      from = start.lastIndex = end + 1
-    }
-    return out + part.slice(from)
-  })
 }
 
 export const hiddenRowsColumns: Handler = {

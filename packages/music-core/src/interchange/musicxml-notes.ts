@@ -606,7 +606,7 @@ interface TupletGroup {
   stacked: number
   unit: Tuplet['unit']
 }
-const onGrid = (ticks: number) => close(ticks, Math.round(ticks / 3) * 3)
+export const onGrid = (ticks: number) => close(ticks, Math.round(ticks / 3) * 3)
 /** a rest with no mark (a fermata makes it one to keep) */
 const plainRest = (n: RawNote) =>
   n.event.pitch === null && Object.keys(n.event).every((k) => k === 'pitch' || k === 'dur')

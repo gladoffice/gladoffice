@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { rejectAllRevisions } from '@gladoffice/docs-core/editor/revisions'
+import { editAndSave } from './helpers/checked-save'
 import { Editor } from '@tiptap/core'
 import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import { describe, expect, it } from 'vitest'
@@ -23,6 +25,17 @@ const TABLE =
   '</w:tbl>'
 
 describe('table styles in the editor', () => {
+  it('rejecting a table style restores the cell fill', async () => {
+    const change = '<w:tblPrChange w:id="1" w:author="Ann"><w:tblPr/></w:tblPrChange>'
+    const bodyXml = TABLE.replace('</w:tblPr>', change + '</w:tblPr>')
+    await editAndSave({ bodyXml, extraStylesXml: STYLE }, (editor) => {
+      const fill = () => editor.view.dom.querySelector<HTMLElement>('th, td')!.style.backgroundColor
+      expect(fill()).toBe('rgb(68, 114, 196)')
+      rejectAllRevisions(editor)
+      expect(fill()).toBe('')
+    })
+  })
+
   it('renders style-derived header fill and stays byte-identical untouched', async () => {
     const source = await buildDocx({ bodyXml: TABLE, extraStylesXml: STYLE })
     const parsed = await parseDocx(source)

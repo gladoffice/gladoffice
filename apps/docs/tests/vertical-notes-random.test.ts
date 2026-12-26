@@ -3,6 +3,8 @@
 import { expect, it } from 'vitest'
 import { FOOTNOTE_SEPARATOR_H } from '@gladoffice/docs-core/line-metrics'
 import {
+  cellCutYs,
+  cellLinesOf,
   computeSectionedSlicesF2,
   pageAt,
   runOnNotes,
@@ -62,14 +64,6 @@ function faultsOf(seed: number): string[] {
       ...(kind === 'lines'
         ? { lineBoxes: units0.map((n) => ({ offsetInBlock: n * LINE, height: LINE })) }
         : {}),
-      ...(kind === 'rows'
-        ? {
-            tableRows: units0.map((n) => ({
-              height: LINE,
-              notesPx: sum(at(n).map(({ height }) => height)),
-            })),
-          }
-        : {}),
       ...(after ? { spaceAfterPx: after } : {}),
       ...(rnd(6) ? {} : { breakBefore: true }),
       // known gap, also in horizontal text: the separator above a note is not counted where
@@ -78,6 +72,13 @@ function faultsOf(seed: number): string[] {
       ...(rnd(6) ? {} : { keepLines: true }),
       ...(rnd(4) ? {} : { widowControl: false }),
       ...(extra ? { footnoteExtraPx: extra, noteLinePx: NOTE_LINE, noteBands: own } : {}),
+    }
+    if (kind === 'rows') {
+      const cutYs = units0.slice(1).map((n) => n * LINE)
+      block.tableRows =
+        section !== 2 && units > 6 && seed % 2
+          ? [{ height: units * LINE, cutYs, notesPx: extra }]
+          : units0.map((n) => ({ height: LINE, notesPx: sum(at(n).map(({ height }) => height)) }))
     }
     top += units * LINE + after
     kept = !!block.keepNext
@@ -102,10 +103,11 @@ function faultsOf(seed: number): string[] {
       if (fromPx !== shown[no]) faults.push(`note ${no} goes on at ${fromPx}, not at ${shown[no]}`)
       shown[no] = fromPx + height
     }
-    if (!items.length) return
     const { start, end, section } = slices[i]
-    if (section === 2) faults.push(`page ${i}: a note of vertical text on a horizontal page`)
-    const used = end - start + sum(items.map(({ height }) => height)) + FOOTNOTE_SEPARATOR_H
+    if (section === 2 && items.length)
+      faults.push(`page ${i}: a note of vertical text on a horizontal page`)
+    const notesPx = sum(items.map(({ height }) => height))
+    const used = end - start + (notesPx ? notesPx + FOOTNOTE_SEPARATOR_H : 0)
     const over = used - GEOMS[section].contentHeight
     if (over > AFTER + 1) faults.push(`page ${i}: ${Math.round(over)} px too full`)
   })
@@ -129,4 +131,103 @@ it('random vertical text and its footnotes stand once, each page within its room
     .flatMap(faultsOf)
     .sort((a, b) => a.length - b.length)
   expect({ count: faults.length, first: faults.slice(0, 12) }).toEqual({ count: 0, first: [] })
+})
+
+const cells = [
+  [52, 20],
+  [30, 30],
+].map(([length, pitch]) => ({
+  ...cellLinesOf(
+    Array.from({ length }, (_, i) => ({
+      band: [i * pitch, (i + 1) * pitch],
+      child: 0,
+      para: 0,
+    })),
+  ),
+  alignDy: 0,
+  alignFrac: 0,
+}))
+const height = 1040
+const cutYs = cellCutYs(
+  cells.map((c) => c.lines),
+  height,
+)
+
+function checkRow(
+  vertical: SectionGeom['vertical'],
+  notes: { cell: number; offset: number; height: number }[],
+) {
+  const extra = sum(notes.map((n) => n.height))
+  const block: BlockBox = {
+    top: 0,
+    height: height + extra,
+    footnoteExtraPx: extra,
+    noteLinePx: NOTE_LINE,
+    noteBands: notes,
+    tableRows: [{ height, cells, cutYs, notesPx: extra }],
+  }
+  const geom = { ...GEOMS[0], vertical }
+  const out = { rowSplits: [] }
+  const pages = computeSectionedSlicesF2([block], [geom], height, out)
+  const used = pages.map(({ start, end }) => end - start)
+  for (const { cell, offset, height } of notes) {
+    const page = pageAt(pages, offset + 0.5) - 1
+    used[page] += height
+    const [top, bottom] = cells[cell].lines.find(([, end]) => end > offset)!
+    expect(pages.findIndex(({ start, end }) => start <= top && bottom <= end)).toBe(page)
+  }
+  expect(Math.max(...used) + FOOTNOTE_SEPARATOR_H).toBeLessThanOrEqual(geom.contentHeight)
+  expect(out.rowSplits).toEqual([])
+  return pages.length
+}
+
+it('a long vertical row leaves room for a footnote on its last line', () => {
+  for (const vertical of ['tbRl', 'btLr'] as const)
+    expect(checkRow(vertical, [{ cell: 0, offset: 1025, height: 120 }])).toBe(3)
+})
+
+it("vertical cells with different line heights keep each footnote on its mark's page", () => {
+  const rnd = random(1)
+  for (const vertical of ['tbRl', 'btLr'] as const) {
+    checkRow(vertical, [{ cell: 1, offset: 545, height: 20 }])
+    for (let i = 0; i < 500; i++)
+      checkRow(
+        vertical,
+        cells.map(({ lines }, cell) => ({
+          cell,
+          offset: lines[rnd(lines.length)][0] + 5,
+          height: NOTE_LINE * (1 + rnd(6)),
+        })),
+      )
+  }
+})
+
+it('a long vertical row whose cells share no line edge still goes on over the pages', () => {
+  const staggered = [0, LINE / 2].map((lead) => ({
+    ...cellLinesOf(
+      Array.from({ length: 42 }, (_, i) => ({
+        band: [lead + i * LINE, lead + (i + 1) * LINE],
+        child: 0,
+        para: 0,
+      })),
+    ),
+    alignDy: 0,
+    alignFrac: 0,
+  }))
+  const height = 42.5 * LINE
+  const cutYs = cellCutYs(
+    staggered.map((c) => c.lines),
+    height,
+  )
+  const block: BlockBox = {
+    top: 0,
+    height: height + NOTE_LINE,
+    footnoteExtraPx: NOTE_LINE,
+    noteLinePx: NOTE_LINE,
+    noteBands: [{ offset: 5, height: NOTE_LINE }],
+    tableRows: [{ height, cells: staggered, cutYs, notesPx: NOTE_LINE }],
+  }
+  const pages = computeSectionedSlicesF2([block], [GEOMS[0]], height, { rowSplits: [] })
+  expect(pages.length).toBe(3)
+  expect(Math.max(...pages.map(({ start, end }) => end - start))).toBeLessThanOrEqual(600)
 })

@@ -302,6 +302,8 @@ export default {
   pickerFailedDownload:
     'Dialog simpan pelayar tidak dibuka, jadi “{name}” dimuat turun sebagai gantinya. Semak muat turun pelayar anda.',
   savedName: '“{name}” disimpan.',
+  savedWithoutFonts:
+    'Disimpan. Peranti lain mungkin memaparkan fon yang berbeza kerana {fonts} tidak dapat dibenamkan.',
   downloadedButNoRecovery:
     'Muat turun telah bermula, tetapi salinan pemulihan pelayar tidak dapat dikemas kini: {error}',
   savedButNoRecovery:

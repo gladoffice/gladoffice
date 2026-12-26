@@ -25,6 +25,7 @@
     "@gladoffice/math-latex": "*",
     "@gladoffice/ooxml-repair": "*",
     "@gladoffice/pptx-engine": "*",
+    "@gladoffice/xlsx-gateway": "*",
     "@gladoffice/zip-gate": "*",
     "fast-xml-parser": "^5.12.1",
     "jszip": "^3.10.1",

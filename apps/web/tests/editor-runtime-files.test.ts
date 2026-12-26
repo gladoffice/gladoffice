@@ -2,13 +2,14 @@
 // @vitest-environment jsdom
 import { MessageChannel } from 'node:worker_threads'
 import { expect, it, vi } from 'vitest'
+import type { EditorToShell } from '../src/protocol'
 import type { EditorContext } from '@gladoffice/platform'
 
 const state = vi.hoisted(() => ({
   context: undefined as EditorContext | undefined,
   disposed: vi.fn(),
 }))
-vi.mock('@gladoffice/docs/src/web/index.ts', () => ({
+vi.mock('@gladoffice/pdf/web', () => ({
   mountEditor: async (_root: HTMLElement, context: EditorContext) => {
     state.context = context
     return { save: vi.fn(), dispose: state.disposed }
@@ -26,7 +27,7 @@ it('actual iframe runtime retires pending exports before editor disposal and ign
   }))
   document.body.innerHTML = '<div id="editor-root"></div>'
   const channel = new MessageChannel()
-  const messages: { type: string }[] = []
+  const messages: EditorToShell[] = []
   channel.port1.on('message', (value) => messages.push(value))
   try {
     await import('../src/editor-runtime')
@@ -37,7 +38,7 @@ it('actual iframe runtime retires pending exports before editor disposal and ign
         ports: [channel.port2 as unknown as MessagePort],
         data: {
           type: 'initialize',
-          kind: 'docs',
+          kind: 'pdf',
           theme: 'light',
           lang: 'en',
           ai: false,
@@ -54,6 +55,9 @@ it('actual iframe runtime retires pending exports before editor disposal and ign
       lastModified: 1,
     }
     const context = state.context!
+    const bytes = new Uint8Array([37, 80, 68, 70])
+    context.openNew!({ ...file, name: 'combined.pdf', mimeType: 'application/pdf', bytes })
+    expect(bytes.byteLength).toBe(0)
     const pending = context.exportFile!(file)
     await vi.waitFor(() =>
       expect(messages.filter((message) => message.type === 'export')).toHaveLength(1),
@@ -67,7 +71,8 @@ it('actual iframe runtime retires pending exports before editor disposal and ign
     context.openNew!(file)
     await vi.waitFor(() => expect(state.disposed).toHaveBeenCalledOnce())
     expect(messages.filter((message) => message.type === 'export')).toHaveLength(1)
-    expect(messages.some((message) => message.type === 'new-document')).toBe(false)
+    const opened = messages.filter((message) => message.type === 'new-document')
+    expect(opened.map(({ file }) => [...file!.bytes])).toEqual([[37, 80, 68, 70]])
   } finally {
     channel.port1.close()
     channel.port2.close()

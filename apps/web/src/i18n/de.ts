@@ -305,6 +305,8 @@ export default {
   pickerFailedDownload:
     'Der Speicherdialog des Browsers konnte nicht geöffnet werden, daher wird „{name}“ stattdessen heruntergeladen. Prüfen Sie die Downloads Ihres Browsers.',
   savedName: '„{name}“ gespeichert.',
+  savedWithoutFonts:
+    'Gespeichert. Auf anderen Geräten werden möglicherweise andere Schriftarten angezeigt, da das Einbetten von {fonts} nicht möglich war.',
   downloadedButNoRecovery:
     'Der Download wurde gestartet, aber die Wiederherstellungskopie im Browser konnte nicht aktualisiert werden: {error}',
   savedButNoRecovery:

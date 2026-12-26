@@ -681,7 +681,9 @@ jobs, triggers, timings, caches and the commands that run each tier locally;
   (one sparse build and `check-web-build`, then the `push` set of `e2e/web/ci-specs.ts` on
   Chromium in sixteen shards and one merged report). The push set leaves out the specs that
   need the template pictures, another server or local baselines, and the slow ones (`SLOW`:
-  a file over a minute on its own).
+  a file over a minute on its own). Both push and release suites leave out
+  `measure large saves, folder reopen and PDF printing` (`big-files-measure.spec.ts`).
+  Its wall times and longest main-thread tasks are reported without a timing gate.
 - **Release suites**, one reusable workflow (`release-suite.yml`, input `level`), each started
   by hand only (`workflow_dispatch`), early, before a release:
   - **full** (`full.yml`): the `full` set on Chromium, Firefox and WebKit on Linux, macOS and

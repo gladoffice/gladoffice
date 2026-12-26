@@ -7,7 +7,7 @@
 import { PdfError } from '../errors';
 import { getPdfium, type Pdfium } from './module';
 import { firstInfoKey } from './metadata';
-import { free, readF32, readUtf16, withAlloc, writeBytes } from './memory';
+import { alloc, free, heapU8, readF32, readUtf16, withAlloc, writeI32 } from './memory';
 import { FULL, INCREMENTAL, WITHOUT_SECURITY, writeDocument } from './write';
 import { readCanonicalPdf, type CanonicalPdf, type Value } from '../pdfdoc/compact';
 import { finishSave, needAppearances, needsReadable, type RawSave } from '../pdfdoc/finish-save';
@@ -69,8 +69,9 @@ export class PdfDocument {
   private constructor(
     readonly m: Pdfium,
     readonly handle: number,
-    private bufferPtr: number,
-    private bufferLen: number,
+    private releaseFile: (() => void) | null,
+    /** Size of the original buffer this document was opened from. */
+    readonly sourceLength: number,
     private packed: boolean,
   ) {
     this.formless = m.FPDF_GetFormType(handle) === 0;
@@ -83,10 +84,22 @@ export class PdfDocument {
 
   static async open(bytes: Uint8Array, password?: string): Promise<PdfDocument> {
     const m = await getPdfium();
-    const ptr = writeBytes(m, bytes);
-    const handle = m.FPDF_LoadMemDocument64(ptr, bytes.length, password ?? '');
-    if (!handle) {
+    // FPDF_FILEACCESS keeps the input outside PDFium's 2 GiB heap, even while copying pages.
+    const ptr = alloc(m, 12);
+    const block = m.pdfium.addFunction((_: number, at: number, dest: number, size: number) => {
+      heapU8(m).set(bytes.subarray(at, at + size), dest);
+      return 1;
+    }, 'iiiii');
+    writeI32(m, ptr, bytes.length);
+    writeI32(m, ptr + 4, block);
+    writeI32(m, ptr + 8, 0);
+    const release = () => {
+      m.pdfium.removeFunction(block);
       free(m, ptr);
+    };
+    const handle = m.FPDF_LoadCustomDocument(ptr, password ?? '');
+    if (!handle) {
+      release();
       const err = m.FPDF_GetLastError();
       if (err === FPDF_ERR_PASSWORD) {
         throw new PdfError(
@@ -99,7 +112,7 @@ export class PdfDocument {
       }
       throw new PdfError('INVALID_FILE', 'The file is not a valid PDF', err);
     }
-    const doc = new PdfDocument(m, handle, ptr, bytes.length, hasPackedObjects(bytes));
+    const doc = new PdfDocument(m, handle, release, bytes.length, hasPackedObjects(bytes));
     doc.rememberPassword(password ?? '');
     return doc;
   }
@@ -108,17 +121,12 @@ export class PdfDocument {
   static empty(m: Pdfium): PdfDocument {
     const handle = m.FPDF_CreateNewDocument();
     if (!handle) throw new PdfError('INTERNAL', 'FPDF_CreateNewDocument failed');
-    return new PdfDocument(m, handle, 0, 0, false);
+    return new PdfDocument(m, handle, null, 0, false);
   }
 
   get pageCount(): number {
     this.assertAlive();
     return this.m.FPDF_GetPageCount(this.handle);
-  }
-
-  /** Size of the original buffer this document was opened from. */
-  get sourceLength(): number {
-    return this.bufferLen;
   }
 
   pageInfo(index: number): PageInfo {
@@ -231,7 +239,7 @@ export class PdfDocument {
       newForm: this.formless && this.m.FPDF_GetFormType(this.handle) !== 0,
       infoKey: firstInfoKey(this),
     };
-    if (flags === INCREMENTAL) return { ...raw, appendedAt: this.bufferLen };
+    if (flags === INCREMENTAL) return { ...raw, appendedAt: this.sourceLength };
     return {
       ...raw,
       // a copy is read again at once, object by object
@@ -252,7 +260,7 @@ export class PdfDocument {
   }
 
   private write(flags: number): Uint8Array {
-    return writeDocument(this.m, this.handle, flags, this.bufferLen);
+    return writeDocument(this.m, this.handle, flags, this.sourceLength);
   }
 
   /**
@@ -262,7 +270,7 @@ export class PdfDocument {
   keepAppearances(): boolean {
     if (this.appearancesKept) return false;
     // an incremental save writes the form's dictionary again, uncompressed
-    return (this.appearancesKept = needAppearances(this.write(INCREMENTAL), this.bufferLen) > 0);
+    return (this.appearancesKept = needAppearances(this.write(INCREMENTAL), this.sourceLength) > 0);
   }
 
   get isDisposed(): boolean {
@@ -345,8 +353,8 @@ export class PdfDocument {
     this.m.FPDF_CloseDocument(this.handle);
     for (const { doc } of this.sources) doc.dispose();
     this.sources = [];
-    free(this.m, this.bufferPtr);
-    this.bufferPtr = 0;
+    this.releaseFile?.();
+    this.releaseFile = null;
   }
 
   private assertAlive(): void {

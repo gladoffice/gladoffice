@@ -91,7 +91,8 @@ it('PDF host installs stable reading identity before load and copies it on Save 
     keys.push(viewStore.getState().readingKey);
     return native(...args);
   });
-  await open();
+  const context = await open();
+  expect(documentStore.getState().file!.bytes).toBe(context.file!.bytes);
   expect(keys[0]).toBe('source-id');
   captureReadingPosition('source-id', {
     page: 0,
@@ -332,6 +333,7 @@ it('PDF generated files after password cancellation open a new tab and preserve 
   const newFile = vi.mocked(context.openNew!).mock.calls[0]![0];
   expect(newFile.id).not.toBe(context.file!.id);
   expect(newFile.name).toBe('image.pdf');
+  expect(newFile.bytes).toBe(generated);
   const output = await PdfDocument.open(newFile.bytes);
   expect(output.pageCount).toBe(1);
   output.dispose();

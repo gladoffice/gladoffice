@@ -17,6 +17,7 @@ import type {
   Template,
   TextElement,
 } from '../types'
+import { groupElements } from '../utils/arrange'
 import {
   cloneElements,
   createDocument,
@@ -322,6 +323,29 @@ describe("the person's own", () => {
     }
   })
 
+  it('a grouped template title replaces the sample title once', () => {
+    const plate = box()
+    const d = edited(A, (texts, page) => {
+      const title = texts.find((t) => t.role === 'title')!
+      title.text = 'Night Market'
+      page.elements.push(plate)
+      groupElements(page, [title.id, plate.id], 'sign')
+    })
+    const kept = apply(d, B)
+    const titles = words(kept).filter((w) => w === 'Night Market' || w === 'Sample poster title')
+    expect(titles).toEqual(['Night Market'])
+    expect(byId(kept, plate.id)).toHaveLength(1)
+  })
+
+  it('a named group stays together when a member has a role', () => {
+    const children = [box(), createText({ role: 'title', text: 'North' })]
+    const group = createGroup({ name: 'Compass', children })
+    const kept = apply(own([group]), B)
+    expect(byId(kept, group.id)).toMatchObject([
+      { name: 'Compass', children: children.map(({ id }) => ({ id })) },
+    ])
+  })
+
   it('plain shapes and lines of a page made by hand stay with every template', () => {
     for (const kind of ['design', 'deck', 'site'] as const) {
       const band = box({ x: 0, y: 0, width: 1080, height: 90 })
@@ -563,21 +587,24 @@ describe("the person's own", () => {
     const whole = createGroup({ x: 100, y: 900, width: 200, height: 120, link, children: [box()] })
     const after = apply(own([createText({ text: 'My title', fontSize: 90 }), whole]), B)
     expect(holders(after).map((el) => el.id)).toEqual([whole.id])
-    // one taken apart for a drawing with a role leaves it to its drawings
-    const mark = box({ role: 'icon' })
+    // a group taken apart to drop a sample leaves its link to its drawings
+    const sample = box()
+    sample.id = sampleId(sample)
     const parts = createGroup({ x: 100, y: 900, width: 400, height: 420, link })
-    parts.children = [mark, box({ y: 0 })]
+    const drawings = [box({ role: 'icon' }), box({ y: 0 })]
+    parts.children = [sample, ...drawings]
     const drawn = apply(own([createText({ text: 'My title', fontSize: 90 }), parts]), B)
     expect(
       holders(drawn)
         .map((el) => el.id)
         .sort(),
-    ).toEqual(parts.children.map((el) => el.id).sort())
+    ).toEqual(drawings.map((el) => el.id).sort())
     // where every word has a link, one to a page gives way, never a web link of the user's
     const words = ['Shop', 'Home', 'About'].map((text, i) =>
       createText({ text, role: 'label', x: i * 200, width: 180 }),
     )
-    const menu = createGroup({ x: 100, y: 900, width: 580, height: 60, link, children: words })
+    const menu = createGroup({ x: 100, y: 900, width: 580, height: 60, link })
+    menu.children = [sample, ...words]
     const d = own([createText({ text: 'My title', fontSize: 90 }), menu])
     const [shop, home, about] = words
     shop!.link = { url: 'https://shop.example' }

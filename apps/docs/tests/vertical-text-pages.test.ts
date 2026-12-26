@@ -1,9 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 // Vertical-text sections on the canvas and on the sheets (docs/spec/docs-vertical-text.md)
 import { describe, expect, it } from 'vitest'
+import { Editor } from '@tiptap/core'
+import { buildBlankDocx, parseDocx } from '@gladoffice/docx-engine'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import {
+  GAP_BAND,
+  setPageGaps,
+  type PageGapSpec,
+} from '@gladoffice/docs-core/editor/pagination-gaps'
+import { BlockIndex } from '@gladoffice/docs-core/pagination-index'
+import { NO_LAYOUT_FIELDS } from '../src/renderer/layout-fields-pass'
+import { buildPrintPageGaps } from '../src/renderer/pagination-print-gaps'
 import { FOOTNOTE_SEPARATOR_H } from '@gladoffice/docs-core/line-metrics'
 import {
   computeSectionedSlicesF2,
+  createLineRectsCache,
   isResumePage,
   lineStartAnchor,
   measureBlocks,
@@ -253,9 +265,121 @@ describe('vertical-text pages', () => {
     expect(ruleOf(css, 1, 0)).toContain('> .doc-textbox{visibility:hidden;}')
   })
 
+  it('a paragraph-relative band leaves its own place between vertical lines', () => {
+    const el = paragraph(1, 'doc-protected-floating doc-vert-block')
+    el.dataset.band = '200'
+    const box = el.appendChild(document.createElement('div'))
+    box.className = 'doc-textbox'
+    const floats = [
+      { el: box, top: 100, height: 200, anchorTop: 100, pinned: false, pageRelV: false },
+    ]
+    const blocks = [block(0, 0, 100), block(1, 100, 300, { el }), block(2, 400, 100)]
+    const slices = computeSectionedSlicesF2(blocks, [geom], 500)
+    const css = verticalPageCss(blocks, slices, [vertical], [geom], floats)
+    expect(ruleOf(css, 0, 1)).toContain(`--pv-vdx:${(FILL - 400).toFixed(2)}px`)
+  })
+
   it('a continuous section with another text direction starts on its own page', () => {
     const geoms = sectionGeoms([vertical, section({}, 'continuous')])
     expect(geoms[1].forceBreak).toBe(true)
+  })
+
+  it('the line after a long vertical table starts on its last page on the canvas', async () => {
+    const parsed = await parseDocx(await buildBlankDocx())
+    const editor = new Editor({
+      extensions: editorExtensions,
+      content: '<table><tr><td>A</td></tr><tr><td>B</td></tr></table><p>After</p>',
+    })
+    try {
+      const pm = editor.view.dom
+      const table = pm.querySelector('table')!
+      const blocks = [
+        { el: table, top: 0, height: 200 },
+        { el: pm.lastElementChild as HTMLElement, top: 200, height: 20 },
+      ]
+      const sec = section({ textDirection: 'tbRl', pageHeight: 432 * 15, pageWidth: 312 * 15 })
+      const slices = [
+        { start: 0, end: 120, section: 0 },
+        { start: 120, end: 220, section: 0 },
+      ]
+      const [grid, line] = verticalTextSpecs(blocks, slices, [sec], sectionGeoms([sec]))
+      const gaps: PageGapSpec[] = []
+      buildPrintPageGaps({
+        doc: { parsed, filePath: null, fileName: 'Table.docx', hash: '' },
+        section: sec.settings,
+        editor,
+        editNote: () => {},
+        evenOddHf: false,
+        hfResolveAt: () => ({ value: null, owner: 0 }),
+        mirrorMargins: false,
+        pageFootnotesOf: () => [],
+        pendingWatermarkImage: null,
+        singleHfPx: { headerPx: 0, footerPx: 0 },
+        titlePg: false,
+        watermarkDirty: false,
+        pm,
+        factor: 1,
+        canvasTop: 96,
+        pageLeftOf: () => 0,
+        mixedPaper: false,
+        slices,
+        blocks,
+        secList: null,
+        hfHs: null,
+        floatSplits: [],
+        blockIndex: new BlockIndex(blocks),
+        fields: NO_LAYOUT_FIELDS,
+        gaps,
+        carryGaps: new Map(),
+        overlayCutAnchors: [],
+        lineRectsOf: createLineRectsCache(),
+        gapIds: new Set(),
+      })
+      setPageGaps(editor.view, gaps)
+      const gap = pm.querySelector<HTMLElement>('table + .page-gap')!
+      const y = 240 + grid.vertical!.marginBottomPx + parseFloat(gap.style.height) + line.dy
+      expect(y).toBe(432 + GAP_BAND)
+      expect(gap.style.getPropertyValue('--gap-raise')).toBe('80px')
+    } finally {
+      editor.destroy()
+    }
+  })
+
+  it('a vertical table moves a row whole and divides an overlong row between lines', () => {
+    const page = document.createElement('div')
+    const table = page.appendChild(document.createElement('table'))
+    table.className = 'doc-vert-block'
+    table.dataset.idx = '0'
+    table.getBoundingClientRect = () => new DOMRect(0, 0, 260, LINE)
+    let right = 260
+    for (const words of ['H', 'AB', 'CDE', 'FGHIJKL']) {
+      const row = table.insertRow()
+      row.insertCell().appendChild(paragraph(0)).textContent = words
+      const width = words.length * 20
+      right -= width
+      const rect = new DOMRect(right, 0, width, LINE)
+      row.getBoundingClientRect = () => rect
+    }
+    table.rows[0].dataset.repeatHeader = '1'
+    table.rows[3].dataset.cantSplit = '1'
+    const { getClientRects } = Range.prototype
+    Range.prototype.getClientRects = function () {
+      const row = this.startContainer.parentElement!.closest('tr')!
+      const x = row.getBoundingClientRect().right
+      return [...row.textContent!].map(
+        (_, i) => new DOMRect(x - i * 20 - 18, 0, 16, 50),
+      ) as unknown as DOMRectList
+    }
+    try {
+      const { blocks, totalHeight } = measureBlocks(page, 0, 1)
+      const geoms = [{ ...geom, contentHeight: 100 }]
+      const slices = sliceWithLineSplit(blocks, geoms, totalHeight, 1)
+      expect(slices.map((s) => s.end)).toEqual([60, 140, 220, 260])
+      const css = verticalPageCss(blocks, slices, [vertical], geoms)
+      expect(css).toContain('clip-path:inset(-1in 140.00px -1in 40.00px)')
+    } finally {
+      Range.prototype.getClientRects = getClientRects
+    }
   })
 })
 

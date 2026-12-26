@@ -18,12 +18,12 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 181           |
-| pptx-engine  | `6f20ab6380`    | 211           |
+| pptx-engine  | `6f20ab6380`    | 213           |
 | pptx-ops     | `6f20ab6380`    | 37            |
 | pptx-render  | `6f20ab6380`    | 27            |
 | xlsx-gateway | `6f20ab6380`    | 2650          |
 | xlsx-engine  | `6f20ab6380`    | 7244          |
-| docx-engine  | `6f20ab6380`    | 3572          |
+| docx-engine  | `6f20ab6380`    | 3589          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -498,9 +498,10 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   written, our name as the application, headings bold in right-to-left text too. Test:
   `tests/blank-template.test.ts`.
 - `src/chart.ts`: colours of the chart area and title, labels off, a workbook that inflates past the
-  limits and loses the names a chart had before (`src/glad/chart-old-names.ts`), a chart of the 2014
+  limits, changes to chart cells and table names at the chart’s own references
+  (`src/glad/chart-workbook.ts`), a chart of the 2014
   extension marked as shown only. Tests: `tests/chart-insert.test.ts`,
-  `tests/glad/chart-old-names.test.ts`, `tests/chart-workbook-bomb.test.ts`, `apps/docs/tests/ai-chart-tools.test.ts`.
+  `tests/glad/chart-workbook.test.ts`, `tests/chart-workbook-bomb.test.ts`, `apps/docs/tests/ai-chart-tools.test.ts`.
 - `src/parse-block-passes.ts`: the order of a drawing at the base. Test: `tests/drawing-shapes-fidelity.test.ts`.
 - `src/parse-drawing-geometry.ts`, `src/parse-vml.ts`, `src/watermark.ts`: line strokes, and WordArt
   as painted. Tests: `tests/drawing-shapes-fidelity.test.ts`, `tests/watermark-paint.test.ts`.

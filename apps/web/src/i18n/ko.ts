@@ -300,6 +300,8 @@ export default {
   pickerFailedDownload:
     '브라우저의 저장 대화상자를 열지 못해 “{name}”을(를) 대신 다운로드하고 있습니다. 브라우저의 다운로드를 확인하세요.',
   savedName: '“{name}”을(를) 저장했습니다.',
+  savedWithoutFonts:
+    '저장했습니다. {fonts} 글꼴을 포함할 수 없어 다른 기기에서는 다른 글꼴로 표시될 수 있습니다.',
   downloadedButNoRecovery:
     '다운로드는 시작했지만 브라우저의 복구 사본을 업데이트할 수 없습니다: {error}',
   savedButNoRecovery: '파일은 저장했지만 브라우저의 복구 사본을 업데이트할 수 없습니다: {error}',

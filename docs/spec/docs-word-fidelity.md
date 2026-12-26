@@ -772,8 +772,10 @@ range`.
   - The author's own insertion is taken out, not struck, a mark too: Backspace after Enter leaves no
     change. Another author's insertion is struck and stays theirs under the deletion.
   - Bookmarks and comment ends stand where Reject All looks for them: those an own inserted mark
-    holds in front of an old paragraph go to that one when an edit puts something between the two:
-    `a paste before a bookmarked paragraph, typed over: Reject All leaves the bookmark in it`.
+    holds in front of an old paragraph go to that one when an edit puts something between the two
+    or joins the inserted paragraph to the one before it:
+    `a paste before a bookmarked paragraph, typed over: Reject All leaves the bookmark in it`,
+    `Reject All keeps a cell bookmark after Enter and Backspace on the new line`.
   - A struck text or mark is stepped over by Backspace and Delete, which then take the next live
     character, whole: an emoji of several code points is one. With no live character left that way
     in the paragraph, the caret waits at its edge for the next press.
@@ -797,7 +799,10 @@ range`.
   - A table cell is a flow of its own, recorded by the same rules, over several selected cells too;
     only a nested table deleted in it goes for good. The save writes a mark into the paragraph's own
     `w:pPr`; a format change rewrites the row. A deletion from text into a table cell, out of one
-    or between two is refused: no revision can hold it. Merging cells is not recorded, as in Word:
+    or between two is refused, as no revision can hold it. A heading pasted with other text
+    becomes a paragraph inside the cell, so the paste can be recorded without splitting the row
+    (`a tracked paste of a paragraph and a heading stays in the cell`).
+    Merging cells is not recorded, as in Word:
     the text it brings into a cell stays there on Reject.
   - Three things follow Word, not the edit without tracking. Struck text keeps its paragraph, so after
     Accept All a section break stays and bookmarks of a partly deleted paragraph pass on.
@@ -850,8 +855,11 @@ range`.
   `w:tcPrChange`) are read from a file, listed and settled; Docs records none itself. The table is
   read a second time with its old properties, and each part with a change keeps what differs
   (`prChange`): Reject puts that back. The raw bytes are settled beside it, the table's own by the
-  save. A row whose cells stood over other columns before (another indent, span or merge) cannot be
-  put back: Accept settles it, Reject leaves its changes pending, and Reject All names them. The
+  save. The cells show the restored format immediately (`rejecting a table style restores the cell fill`,
+  `rejecting an exact row height removes the cell clip`). Where a split cell's old span covers exactly
+  the inserted cells beside it, rejecting them together restores the span (`Reject All rejoins a
+split cell and keeps its original paragraphs`). For other changes of grid (another indent, span
+  or merge), Accept settles the changes, Reject leaves them pending and Reject All names them. The
   agent's answer counts none of these as rejected: `a rejected change without a way back is not
 counted as rejected`.
   Rejecting a paragraph's format change gives the old `w:pPr` of the file's record, with what

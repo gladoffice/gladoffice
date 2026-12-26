@@ -76,6 +76,9 @@ export default defineConfig({
           '../../packages/ooxml-repair/src/old-content.ts',
         ),
         '@gladoffice/ooxml-repair/opc': local('../../packages/ooxml-repair/src/opc.ts'),
+        '@gladoffice/ooxml-repair/formula-shift': local(
+          '../../packages/ooxml-repair/src/formula-shift.ts',
+        ),
         '@gladoffice/ooxml-repair/shared-strings': local(
           '../../packages/ooxml-repair/src/shared-strings.ts',
         ),

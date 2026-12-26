@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
+import { splitContentPdf } from '../engine/text/pdfFixtures';
+import { heapU8 } from '@/engine/pdfium/memory';
 import { encryptFixture, makeFixture } from '../engine/helpers/fixtures';
 import { initI18n, t } from '@/app/i18n.svelte';
 import { addFilesActions } from '@/app/add-files/actions';
@@ -33,6 +35,20 @@ const platform = (extra: Partial<Platform> = {}): Platform => ({
   saveAs: async () => ({ ok: true }),
   openExternal: async () => {},
   ...extra,
+});
+
+it('Combine reads the input files without keeping a second copy in PDFium', async () => {
+  const bytes = splitContentPdf(Array(32).fill('q Q\n'.repeat(131072)));
+  const first = { name: 'first.pdf', bytes };
+  await documentStore.getState().openBytes(first);
+  const file = await addFilesActions.fromFiles([first, { name: 'second.pdf', bytes }]);
+  const combined = await PdfDocument.open(file!.bytes);
+  expect(combined.pageCount).toBe(2);
+  combined.dispose();
+  const original = documentStore.getState().doc!;
+  expect(original.pageCount).toBe(1);
+  expect(heapU8(original.m).length).toBeLessThan(64 * 2 ** 20);
+  expect(new TextDecoder().decode(file!.bytes.subarray(-2048))).not.toContain('00001 f');
 });
 
 it('PDF add-files build keeps the list order, ranges and blank pages in a new PDF', async () => {

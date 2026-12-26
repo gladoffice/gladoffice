@@ -190,6 +190,22 @@ it('two filled copies of one form keep their own values, choices and calculation
   expect(text.includes(hex('app.alert("a_2, b_2"); f("a, c"); x == "a"'))).toBe(true);
 });
 
+it('PDF merge leaves the parts of a computed field name alone', async () => {
+  const script = 'getField("a" + i); getField(i + "b"); getField("a")';
+  const form = filledForm('Bob', '7');
+  const added = rewriteCanonicalPdf(form, {
+    mutate(pdf) {
+      pdf.object(12).stream = zlibSync(Buffer.from(script));
+    },
+  });
+  const merged = await buildPdf([pdf(form), pdf(added)]);
+  await using(merged, (doc) => {
+    expect(readFormScripts(doc).byName.get('Total_2')!.calculate).toBe(
+      'getField("a" + i); getField(i + "b"); getField("a_2")',
+    );
+  });
+});
+
 it('pdf apply gives the fields of inserted and replacing pages their own names at once', async () => {
   const result = await applyPdfOps(
     filledForm('Alice', '5'),

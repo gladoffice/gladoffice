@@ -356,6 +356,8 @@ export const en = {
   pickerFailedDownload:
     'The browser’s save dialog did not open, so “{name}” is being downloaded instead. Check your browser’s downloads.',
   savedName: 'Saved “{name}”.',
+  savedWithoutFonts:
+    'Saved. Other devices may show different fonts because {fonts} could not be embedded.',
   downloadedButNoRecovery:
     'The download started, but the browser recovery copy could not be updated: {error}',
   savedButNoRecovery:

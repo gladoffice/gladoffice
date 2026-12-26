@@ -147,7 +147,7 @@ whose code cannot load says so and creates nothing`.
     before).
   - **What a save costs** (2026-12-24). PDFium writes into a buffer of ours, block by block
     (`write.ts`): its own file writer doubled in WASM memory that is never given back (1.9 GB
-    for a 300 MB file, now 0.6 GB). A save takes the document again of that memory, and about
+    for a 300 MB file, down to 0.6 GB before block reads). A save takes about the size of the file and
     three times its largest stream, which PDFium copies as it writes: 28 MB for 24 MB in 48
     pictures, 92 MB for one picture of 24 MB (143 MB before). The clean-up reads only the text
     around the streams (`compact.ts`), in Node and the CLI too.
@@ -267,17 +267,15 @@ whose code cannot load says so and creates nothing`.
       the fields and notes that went and the redacted words, which the page then looks for elsewhere
       in the result (What redaction and Remove metadata take out). The JPEG of a marked scan is made
       by the browser's `OffscreenCanvas`, the same encoder on the page and in the worker.
-    - Memory for a 300 MB file: the worker's PDFium grows from 353 MB to 972 MB for Rotate, and to
-      1.5 GB for every page duplicated and as large a file inserted, as it holds the copy it draws,
-      the operation's and what it writes; the page's stays at 880 MB, where Rotate done there took
-      it to 1,173 MB. PDFium gives nothing back, so each next version of a file of 100 MB or more is
-      opened by a new worker. N-up and the grid split change no document: what they took stays with
-      the worker until the next change or the closing.
+    - PDFium reads blocks from the bytes each document already holds (`FPDF_LoadCustomDocument`).
+      The page and the worker keep their own bytes, but neither copies the entire file into the
+      2 GiB WASM heap on open. The heap never shrinks, so a new worker opens each version of a
+      file of 100 MB or more. N-up and the grid split leave the document unchanged, so their
+      memory stays with the worker until the next change or the closing.
     - A file of 200 MB or more is opened with a notice that it may be slow; on a phone or tablet
-      (`pointer: coarse` and `hover: none`) one of 100 MB or more, as an operation takes about six
-      times the file (1.9 GB for 300 MB) and a tab there has less memory (`fileActions.ts`). The
-      100 MB is an estimate, not measured on a phone. A Save makes one copy of its result, the
-      shell's own.
+      (`pointer: coarse` and `hover: none`) one of 100 MB or more, as a tab there has less
+      memory (`fileActions.ts`). The 100 MB is an estimate, not measured on a phone.
+      A Save makes one copy of its result, the shell's own.
   - **What stays on the page:** the other operations: their working copy, their change and PDFium's
     write. Thread time of the page in ms, in Node on a machine at load 30 to 50, without the
     clean-up, for a 50 MB scan of 100 pages and for 2,000 pages of text (5 MB):
@@ -461,21 +459,26 @@ box in a PDF without a form leaves a form dictionary with its /Fields`,
     reader would, once, and the saved file no longer asks for it; an incremental save writes
     that as part of its new revision, so signatures stay valid.
     PDFium draws the bare value of a field with a format script (`1234.5`), already when it
-    opens such a form. In this one redraw a field whose whole format script is
-    `AFNumber_Format(…)` or `AFPercent_Format(…)` shows its number as that format does
-    (`$1,234.50`), read from the call's arguments without running it (`formattedValue`); the
-    stored value stays. So does one of `AFDate_FormatEx(…)`, for a date of three numbers in the
-    order of the format or with the year first, and a time when the format has one, and of `AFSpecial_Format(…)` (ZIP codes,
-    telephone and social security numbers), when the digits are as many as it takes. A negative amount in red shows a minus, in black.
+    opens such a form. Every redraw, also after a fill, shows what the format makes of it
+    (`$1,234.50`): `formattedValue` reads the whole script without running it. The stored value
+    stays, and a password stays hidden.
+    `AFNumber_Format(…)` and `AFPercent_Format(…)` can put the currency or percent sign first
+    or last. `AFDate_Format(…)` and `AFDate_FormatEx(…)` take three numbers in the format's
+    order or with the year first, plus a time when the format has one. `AFTime_Format(…)`
+    and `AFTime_FormatEx(…)` show a time alone. `AFSpecial_Format(…)` shows ZIP codes,
+    telephone and social security numbers with the right digit count. A simple assignment to
+    `event.value` can add literal text before or after it. With any other script the value shows
+    bare (`a fill shows Acrobat formats and literal text around the stored value`).
+    A negative amount in red shows a minus, in black.
     The field's length limit counts what is typed and does not cut the formatted number (`the length
 limit of a field does not cut its formatted number`); a comb with too few cells, and a field
-    that inherits its limit, show the bare value instead of a cut one. Bare as before: any
-    other script, a value that is no plain number, and with a decimal comma a value such as
+    that inherits its limit, show the bare value instead of a cut one. A number format leaves
+    a value bare if it is no plain number or if a decimal comma makes it ambiguous, as in
     `1.500`, which may be either amount (`a form whose fields are all drawn again keeps the
 number format of the others`, `apps/pdf/tests/engine/form-text.test.ts`; `filling a name in
 another script keeps the number format of the amount beside it`, `e2e/web/pdf-forms.spec.ts`).
-    PDFium draws every field of such a form anew when the page loads, so Flatten does this redraw
-    first; in a form without the entry it keeps the file's own drawing.
+    Flatten uses the same redraw for a form with `/NeedAppearances`. Otherwise it keeps the
+    file's own drawing.
   - A typed character that no font has refuses the change with the message that names the font
     problem (the CLI and MCP name the characters); text the file already had shows `?` for it.
   - A font that cannot be downloaded refuses the change with the connection message. The field
@@ -916,6 +919,12 @@ page's size when inserting, A4 or Letter). Other files are listed as skipped, by
 - **Create** mode (Home › Create › Combine files) builds a new PDF from the list and
   opens it in a new tab through the shell's `openNew`; it never replaces the open
   document. The open document is the list's first entry, which can be removed.
+  Combine starts with zero pages. Deleting a temporary page would force a second copy of
+  the output to fill gaps in the cross-reference table. The editor transfers the finished
+  bytes to the shell, and the new tab uses the bytes it receives directly.
+  With the first file open, combining two annotated scans of 16 MiB each took PDFium from
+  124 MiB down to 77 MiB with block reads. Two such scans totalling 638 MB (1,216 pages)
+  took 1,245 MiB of WASM memory and peaked at 4,581 MiB for the Node process during cleanup.
 - **Insert** mode (Pages › Insert, Home › Pages › Insert) adds the pages to the open
   document as one undoable edit, at the start, the end, or before or after page N
   (after the current page by default).
@@ -959,6 +968,7 @@ element took.
   - `Create takes the open document as it is, without writing it again` (unit)
   - `PDF add-files model adds blank pages with their size` (unit)
   - `PDF add-files model resolves insert positions` (unit)
+  - `Combine reads the input files without keeping a second copy in PDFium` (unit)
   - `PDF add-files build keeps the list order, ranges and blank pages in a new PDF` (unit)
   - `PDF add-files build names the file that fails and sends Office files to the shell` (unit)
   - `PDF Add files dialog inserts blank pages and chosen file pages with undo` (unit)

@@ -18,6 +18,7 @@ import {
 import { ommlFragmentsOf, ommlToMathML } from '@gladoffice/math-latex'
 import { dropActiveSubEditor, notifySubEditorState, setActiveSubEditor } from '../active-editor'
 import { inlineToRuns, runsToInline, textboxParaSignature, type PmNode as PmJson } from '../convert'
+import { boxStillEmpty } from '../convert/save-patches'
 import { formulaLatex, inlineMathML } from '../equation'
 import { notExported } from '../not-exported'
 import { namePastedMissing } from '../paste-source'
@@ -622,11 +623,9 @@ export function mountTextboxEditors(
       if (!sub || sub.isDestroyed) return box
       const paras = subEditorParas(sub)
       // the sub-editor of a paras:[] ink box always holds one seeded empty
-      // paragraph — without text that is still "no content", not an edit, and
+      // paragraph — without text or pictures that is still "no content", not an edit, and
       // any measured height is a transient of the emptied text: commit nothing
-      if (box.paras.length === 0 && paras.every((p) => p.runs.every((r) => r.text === ''))) {
-        return box
-      }
+      if (box.paras.length === 0 && boxStillEmpty(paras)) return box
       const same =
         paras.length === box.paras.length &&
         paras.every((p, j) => textboxParaSignature(p) === textboxParaSignature(box.paras[j]))

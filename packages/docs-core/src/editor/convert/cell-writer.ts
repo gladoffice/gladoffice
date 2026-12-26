@@ -32,13 +32,6 @@ interface OpenedCell {
 /** the cells of the editor's row: it has none for one merged into the cell above */
 const shown = (row: TableCell[] = []) => row.filter((cell) => cell.vMerge !== 'continue')
 
-const cellsIn = ({ type, content = [] }: PmNode): PmNode[] =>
-  type === 'docTableRow'
-    ? content
-    : type === 'doc' || type === 'docTable'
-      ? content.flatMap(cellsIn)
-      : []
-
 const isStruck = ({ attrs }: PmNode) =>
   (attrs?.blockRevision as Block['blockRevision'])?.kind === 'del'
 
@@ -144,7 +137,8 @@ export function cellWriter(
   const holderOf = (place: unknown) => {
     holders ??= new Map(
       [...doc.content!.filter(isStruck), ...doc.content!]
-        .flatMap(cellsIn)
+        .flatMap((node) => (node.type === 'docTable' ? node.content! : []))
+        .flatMap((row) => row.content ?? [])
         .reverse()
         .flatMap((cell) => placesOf(cell.attrs).map((place) => [place, cell] as const)),
     )

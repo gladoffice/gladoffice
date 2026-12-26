@@ -27,9 +27,15 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
   Offsets from the page or the margin stay as they are.
 - A paragraph with words of its own beside a floating box is vertical text. Its box keeps its own
   direction and place across the page, whole on the page where the paragraph begins.
+- A top-and-bottom text box takes its own width in the sideways flow and keeps its text horizontal.
+  It stands at its turn in the text instead of at a fixed page offset.
 - A table stands sideways like the text, its columns as wide as its words ask, as a cell's width in
-  the file would be the thickness of its row. On the sheets a repeated header takes its place beside the continued
-  rows, at the edge where the lines begin. It takes no space above them.
+  the file would be the thickness of its row. On the sheets a row without room moves whole to the
+  next page. A row longer than a page continues at each cell's own line end unless it holds
+  footnotes. Then it breaks between lines at a common edge across the row, so each mark and
+  the room for its note stay on the same page.
+  A repeated header stands beside the continued rows, at the edge where the lines begin. It takes
+  no space above them.
 - A section with another text direction than the one before it starts on a new page, whatever its
   start type.
 
@@ -38,9 +44,11 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
   the next page, beginning at its first line's place, and take the caret and typed text there. The
   gap takes no space of its own from the measured flow: the spaces of its two neighbours count
   once, as without it. The same holds for a paragraph in a column (docs-columns.md).
+  A page cut inside a vertical table also leaves a gap after it, so the following line starts on
+  the page where the table ends.
 
-- A stop that hangs at a line's end, and the squeezed punctuation of a full line, are measured along
-  the vertical line, and again once a block first stands upright. A sheet shows vertical text to the
+- Line-end stops, squeezed punctuation and the words and spaces of justified Latin text are measured
+  along the vertical line, and again once a block first stands upright. A sheet shows vertical text to the
   paper's edge at the lines' end, so that a stop of any size that hangs there is printed.
 - Vertical text has no automatic gap between Latin and East Asian characters (`text-autospace`):
   Chromium paints the character after an upright number beside its place. Horizontal boxes in it
@@ -81,19 +89,20 @@ What GladOffice does, alike on the canvas, on the sheets and in the PDF:
 
 - A note with room for some of its lines only does not begin beside its line, as in Word, but
   takes the line to the next page, which leaves the page before it emptier than Word's.
-- On the canvas the notes of a page that ends inside a vertical table are listed below
-  the document, horizontally, and the endnotes after vertical text are horizontal and lie across it. The sheets show both.
+- On the canvas the endnotes after vertical text are horizontal and lie across it. The sheets show them vertically.
 - An endnote longer than a page is not divided.
 - On the canvas a vertical table is not divided at a page end: its rows run on across the page's edge.
 - On the canvas a page gap between two paragraphs keeps their spaces from collapsing while the next
   layout is measured, in every document. Where the page breaks have moved, as when a font arrives
   late, a page may so end some lines earlier than on the sheets, and the canvas may count a page more.
-- In a vertical paragraph with spaces, digits or Latin letters no stop hangs at a line's end: it goes
-  to the next line with the character before it.
+- In vertical text, spaces, digits or Latin letters outside fields still prevent stops from hanging.
+  The stop goes to the next line with the character before it.
 - Columns are not drawn: a vertical section with two or more is laid out in one, its lines as long
   as the page's text area is high. Word sets them as bands, one above the other. The file keeps its columns.
 
 ## Acceptance
+
+Unit (`apps/docs/tests/shrink-view.test.ts`): `vertical justification pulls a word down the line and keeps it there`.
 
 Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 
@@ -104,7 +113,10 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 - `a paragraph with floating drawings is no vertical text and keeps its drawings on its page`
 - `a vertical paragraph keeps the space above it that it was measured with, whatever stands before it`
 - `a paragraph with words of its own beside a box is vertical text, its box on its first page`
+- `a paragraph-relative band leaves its own place between vertical lines`
 - `a continuous section with another text direction starts on its own page`
+- `the line after a long vertical table starts on its last page on the canvas`
+- `a vertical table moves a row whole and divides an overlong row between lines`
 - `a note longer than its page goes on on the next pages, and its end takes room from the text`
 - `the end of a note that leaves no room for the repeated header gets its own page`
 - `the end of a note stays in its section and takes pages of its own at the end of the text`
@@ -117,10 +129,17 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 - `a paragraph is not shown on the page after its last line, though its note needs room`
 - `a vertical section with columns is laid out in one, so no column is lost`
 
+`page-band-textbox.test.ts`: `a top-and-bottom box in vertical text keeps its horizontal words and its own width`.
+
 `svelte-pagination-preview.test.ts`: `a vertical table repeats its header beside the continued rows without lowering the text`.
 
-`vertical-notes-random.test.ts`: `random vertical text and its footnotes stand once, each page within its
-room`: 3,000 layouts of paragraphs, tables and whole boxes, with short and long notes, page breaks and kept blocks.
+`table-row-split-merged.test.ts`: `a long vertical row continues each cell at its own line edge`.
+
+`vertical-notes-random.test.ts`:
+
+- `random vertical text and its footnotes stand once, each page within its room` covers 3,000 layouts of paragraphs, tables with short and overlong rows and whole boxes, with short and long notes, page breaks and kept blocks.
+- `a long vertical row leaves room for a footnote on its last line`
+- `vertical cells with different line heights keep each footnote on its mark's page`
 
 `last-page-footnotes.test.ts`: `a vertical note that began on an earlier page shows its end on the
 last page`.

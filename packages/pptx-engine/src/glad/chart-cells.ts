@@ -8,6 +8,8 @@ import { escapeXmlAttr, escapeXmlText } from '../xml-utils'
 import { PPTX_ZIP_LIMITS, relsPathFor, resolveTarget } from '../zip'
 import { plainAttributes } from './quotes'
 
+export { relsPathFor }
+
 /** A place on a sheet, 1-based */
 export interface Place {
   sheet: string
@@ -139,7 +141,7 @@ export function writeCells(
 }
 
 /** `freed` gets the shared texts of the cells written over. */
-function writeSheet(xml: string, writes: CellWrite[], freed: Set<number>): string {
+export function writeSheet(xml: string, writes: CellWrite[], freed: Set<number>): string {
   const body = need(/<sheetData\s*(?:\/>|>([\s\S]*?)<\/sheetData>)/.exec(xml))
   const rows = new Map<number, { attrs: string; cells: Map<number, string> }>()
   for (const [, attrs, inner] of (body[1] ?? '').matchAll(ROW)) {

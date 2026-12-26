@@ -604,16 +604,16 @@ export function computeSectionedSlicesF2(
       }
       pageFloatBottom = Math.max(pageFloatBottom, block.top + floatDy + block.height)
       if (splitRows && !fits(floatDy + block.height)) {
-        // Word: the portions before the last page fill their pages alone (the
-        // anchor paragraph moves with the last portion), so they charge the
-        // column like in-flow rows; the last portion is the float proper and
-        // charges nothing — the wrapping text beside it carries the extent
+        // Word: the portions before the last page fill their pages alone (the anchor paragraph moves
+        // with the last one), so they charge the column like in-flow rows; the last portion is the
+        // float proper and charges nothing: the wrapping text beside it carries the extent
         const used0 = usedInCol
         place(floatDy)
         const cutYs: number[] = []
         _placeTable(
           { ...block, top: block.top + floatDy },
           splitRows,
+          !!geomOf(curSection).vertical,
           freshColH(),
           fits,
           place,
@@ -704,6 +704,7 @@ export function computeSectionedSlicesF2(
       const chargedNotes = _placeTable(
         block,
         block.tableRows,
+        !!geomOf(curSection).vertical,
         freshColH(),
         fits,
         place,

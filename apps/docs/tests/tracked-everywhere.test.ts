@@ -15,6 +15,7 @@ import {
 } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { PLACES, PLAIN } from '../../../packages/docx-engine/tests/helpers/tracked-places'
 import { fixture } from './helpers/agent-controller-fixture'
+import { notesPart } from './helpers/notes'
 
 const BY = 'w:id="9" w:author="Bob" w:date="2026-12-01T00:00:00Z"'
 const ALL = { accept: 'All changes accepted', reject: 'All changes rejected' }
@@ -492,6 +493,25 @@ describe('nested tables: what is saved and settled is what stands there', () => 
   const red = '<w:shd w:val="clear" w:fill="FF0000"/>'
   const plain = row(cell('K1') + cell('K2'))
   const struck = row(cell('D1', red) + cell('D2'), del)
+
+  it('a deleted nested row takes its notes and comment with it', async () => {
+    const notes = notesPart('footnote', [1, 2, 3])
+    const note = (id: number) =>
+      `<w:tc><w:p><w:r><w:footnoteReference w:id="${id}"/></w:r></w:p></w:tc>`
+    const { all, serialize } = await open('comment', ({ bodyXml, extraParts, extraRels }) => ({
+      bodyXml: outer(
+        table(row(note(1) + `<w:tc>${bodyXml}</w:tc>`, del), row(note(2) + cell('K2'))),
+      ),
+      extraParts: [...notes.extraParts, ...extraParts!],
+      extraRels: notes.extraRels + extraRels,
+    }))
+    await all('accept')
+    const { bytes } = await serialize()
+    const { footnotes, comments } = (await fixture(bytes)).controller.doc!.parsed
+    expect(footnotes.map(({ text }) => text)).toEqual(['note 2', 'note 3'])
+    expect(comments).toEqual([])
+    expect(Object.values(await partsOf(bytes)).join('')).not.toMatch(/note 1|Kept/)
+  })
 
   const start = async (bodyXml: string) => {
     const file = await open('nested table', () => ({ bodyXml, withImage: true }))

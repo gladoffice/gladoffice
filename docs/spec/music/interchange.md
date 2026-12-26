@@ -550,7 +550,9 @@ piano, on two staves`. One section `score`, form
   `overfull measure lengthened …`), as MuseScore plays its irregular measures, so no
   note is cut or dropped. A measure longer than 16 whole notes
   (chant is often one measure) is split into bars of at most that, at the same times in every part
-  and voice: each cut at the last place where no note sounds and no tuplet is open in any of them
+  and voice, counting `<forward>` and `<backup>` even when a forward ends at the cut
+  (`musicxml keeps the silence before a cut in staggered parts`).
+  Each cut falls at the last place where no note sounds and no tuplet is open in any of them
   (a rest is cut in two), before the grace notes that lead into the next note, the
   closing barline on the last (reported as
   `measure longer than 16 whole notes split into N bars`;
@@ -560,10 +562,13 @@ piano, on two staves`. One section `score`, form
   `musicxml cuts a rest that lasts over the cut, and starts each voice at its own time`); a silence of
   all parts longer than a bar is cut every 16 whole notes
   (`musicxml keeps the length of a rest longer than a bar in every part`).
-  Where the voices leave no such place, or the divisions change within the measure, it is not split,
+  Where the voices leave no common cut, a measure of plain pitched notes and rests on the
+  notation grid splits at the limit, tying notes that cross it
+  (`musicxml ties staggered voices at the bar limit without changing playback`).
+  More complex measures without a common cut and measures with changing divisions stay unsplit,
   and the report counts what is past the longest bar, chord notes too, parts of one name together
   (`N notes past the longest bar (16 whole notes) left out`;
-  `musicxml counts every note of one it cannot split`). Cue notes (`<cue/>`) are silent in MusicXML (2026-12-12; until
+  `musicxml counts what two parts of one name leave out together`). Cue notes (`<cue/>`) are silent in MusicXML (2026-12-12; until
   then they played as ordinary notes): a cue note becomes a rest of its length, a cue grace
   note or cue chord member is left out, and so are the graces that lead into a cue note in their
   staff and voice (MuseScore anchors a grace on a hidden cue note; with the note silent the grace would dangle) (reported once per measure: `cue note (silent in

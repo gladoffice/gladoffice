@@ -117,7 +117,12 @@ pages).
 
 ## What extracted pages leave behind
 
-Extract and Split copy pages, not what belongs to the whole document. The bookmarks that open a
+Extract and Split copy pages, not what belongs to the whole document. Pages of one file often
+share a table of resources that names the pictures of all of them; what the taken pages do not
+draw goes, here and where some pages of a file are added to another
+(`pages taken out of a file or into another leave the pictures of the other pages behind`,
+`redaction-shared.test.ts`). A note's window stays with its note
+(`a page taken out of a file keeps the window of its note`). The bookmarks that open a
 page go with it (2026-12-24), at the same height; a title above them whose own page is left out
 stays without a target. So do the page labels, and the links between the copied pages, to
 a named place too (`mendLinks`: PDFium's import drops the target of a link to a page that comes
@@ -195,12 +200,15 @@ first free `_2`, `_3`… as Duplicate gives it (`Name` → `Name_2`; `address.ci
 added copy's own scripts and Reset, Submit and Hide actions follow (`form-rename.ts`): a
 string that is a renamed field's name, or a comma-separated list of the copy's fields, gets
 the new names; a value a script compares with, or assigns to `value`, is an answer and stays.
-A name a script puts together (`"row" + i`) and the document's own scripts are not changed.
+A string joined with `+` stays as written, even when it is also a field name
+(`"row" + i`). The open document keeps its own scripts. A page import does not bring
+the other document's catalog scripts.
 The command line and MCP reopen the document after an insert or a replace, so the next op of
 the batch sees the new names.
 
 - `PDF merge keeps the other pages of an open form apart and undamaged on a second save`
 - `two filled copies of one form keep their own values, choices and calculations`
+- `PDF merge leaves the parts of a computed field name alone`
 - `pdf apply gives the fields of inserted and replacing pages their own names at once`
 
 ## Page labels

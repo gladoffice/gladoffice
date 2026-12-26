@@ -228,6 +228,7 @@ export function floatLeadHeight(rows: TableRowBox[], contentH: number): number {
 export function _placeTable(
   block: BlockBox,
   rows: TableRowBox[],
+  vertical: boolean,
   contentH: number,
   fits: (h: number) => boolean,
   place: (h: number) => void,
@@ -364,15 +365,22 @@ export function _placeTable(
       // TOC pages, prod100r3/50; Word probe 2026-08-23). Rows taller than a
       // full page still split afterwards — from the fresh page.
       let turnedForMinH = false
-      if (row.minHPx !== undefined && row.minHPx > remain() + 0.01 && !pageEmpty()) {
+      if (!vertical && row.minHPx !== undefined && row.minHPx > remain() + 0.01 && !pageEmpty()) {
         if (turnBeforeRow(ri, repeatH)) {
           ri = -1
           continue
         }
         turnedForMinH = true
       }
-      const keepWhole = row.isHeader && ri < leadHeaderRows && row.height <= contentH + 0.01
-      if (row.cells && !row.cantSplit && !keepWhole && onRowSplit) {
+      const keepWhole = vertical
+        ? row.height <= contentH - repeatH + 0.01
+        : row.cantSplit || (row.isHeader && ri < leadHeaderRows && row.height <= contentH + 0.01)
+      // Vertical notes follow the mark's measured offset, so their cells break together where the
+      // lines of all cells leave an edge often enough.
+      const edges = [0, ...(row.cutYs ?? []), row.height]
+      const together =
+        vertical && notes && edges.every((y, i) => !i || y - edges[i - 1]! <= contentH - repeatH)
+      if (row.cells && !keepWhole && onRowSplit && !together) {
         let firstFragment = true
         const turn = (placed: number, y: number) => {
           // the notes ride the first fragment (the references sit in the row head)
@@ -405,7 +413,7 @@ export function _placeTable(
           continue
         }
       }
-      let cuts = !row.cantSplit && !keepWhole && row.cutYs ? [...row.cutYs] : []
+      let cuts = !keepWhole && row.cutYs ? [...row.cutYs] : []
       let segTurns = 0
       let lastTurnPrev = 0
       const placeSegments = (bounds: number[]) => {
@@ -413,8 +421,13 @@ export function _placeTable(
         for (const cut of bounds) {
           const seg = cut - prev
           if (seg <= 0.5) continue
-          // the notes ride the first segment (the references sit in the row head)
-          const need = seg + (prev === 0 ? notes : 0)
+          let need = seg
+          if (vertical && notes) {
+            for (const note of block.noteBands!) {
+              const offset = block.top + note.offset - rowCursor
+              if (offset >= prev && offset < cut) need += note.height
+            }
+          } else if (prev === 0) need += notes
           if (!fits(need) && !pageEmpty()) {
             turnTo(rowCursor + prev, repeatH, need)
             segTurns++
@@ -429,7 +442,10 @@ export function _placeTable(
       // the header rule it takes the header block along
       const firstSegment = (bounds: number[]) => bounds.find((c) => c > 0.5) ?? 0
       const headTurns = (bounds: number[]) =>
-        !fits(firstSegment(bounds) + notes) && !pageEmpty() && !turnedForMinH
+        (!vertical || retractable) &&
+        !fits(firstSegment(bounds) + notes) &&
+        !pageEmpty() &&
+        !turnedForMinH
       // Word probe 2026-08-27 (kr_fill_repro): when a declared-height (atLeast
       // trHeight) row splits across pages, the continuation fragment honors the
       // full declared height again as its own minimum — Word lays the row out
@@ -454,7 +470,7 @@ export function _placeTable(
       // page remainder (Word truncates over-tall rows within the page). Page-sized
       // rows keep the fill glued to the last segment: a clipped fill would desync
       // bookkeeping from DOM height, leaking shading/empty rows past the page edge.
-      if (row.height > contentH + 0.01) {
+      if (!vertical && row.height > contentH + 0.01) {
         if (!row.cantSplit && contentEnd > contentH) {
           // A fixed-height row can be taller than a page while containing only one
           // text band, so DOM line sampling may provide too few natural cuts. Keep
@@ -494,7 +510,7 @@ export function _placeTable(
           continue
         }
         placeSegments([...cuts, row.height])
-        continuationFill()
+        if (!vertical) continuationFill()
         rowCursor += row.height
         if (row.isHeader && ri < headerRows) placedHeader = true
         continue

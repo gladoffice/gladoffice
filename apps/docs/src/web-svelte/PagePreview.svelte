@@ -747,7 +747,7 @@
           <div class="pv-pageno">{i + 1}</div>
         </div>
         {#if markupOn}
-          {@const { contentRight, bubbleLeft, bubbleW, headerH, sliceEnd, placed } = (() => {
+          {@const { contentRight, bubbleLeft, bubbleW, sliceEnd, placed } = (() => {
             const contentRight = pageW - mR
             const bubbleLeft = contentRight + BUBBLE_ENTRY
             const bubbleW = pageW + MARKUP_EXTRA_W - BUBBLE_RIGHT_PAD - bubbleLeft
@@ -852,7 +852,6 @@
               contentRight,
               bubbleLeft,
               bubbleW,
-              headerH,
               sliceEnd,
               placed,
             }

@@ -10,8 +10,7 @@ import { isText, readText, textValue } from './stringSecurity';
 
 // comments are matched too, so a quote in one opens no string; a compared or assigned value is
 // an answer, not a field
-const LITERAL =
-  /\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|(?<!(?:[=!]=|\bvalue\s*=|\bcase)\s*)(["'])((?:\\.|(?!\1)[^\\\r\n])*)\1/g;
+const LITERAL = /\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|(["'])((?:\\.|(?!\1)[^\\\r\n])*)\1/g;
 
 /** `names`: every top-level field of the copy with its new name (its own when it kept it). */
 export function renameInActions(
@@ -24,9 +23,15 @@ export function renameInActions(
     (names.get(root(name)) ?? root(name)) + name.slice(root(name).length);
   // a script also lists names in one string ("a, b"); other text stays as it is
   const script = (source: string) =>
-    source.replace(LITERAL, (all: string, quote: string | undefined, inner: string) => {
-      const parts = quote ? inner.split(/(\s*,\s*)/) : [];
-      return parts.length && parts.every((part, k) => k % 2 || names.has(root(part)))
+    source.replace(LITERAL, (all: string, quote: string | undefined, inner: string, at: number) => {
+      if (
+        !quote ||
+        /(?:[=!]=|\bvalue\s*=|\bcase|\+)\s*$/.test(source.slice(0, at)) ||
+        /^\s*\+/.test(source.slice(at + all.length))
+      )
+        return all;
+      const parts = inner.split(/(\s*,\s*)/);
+      return parts.every((part, k) => k % 2 || names.has(root(part)))
         ? quote + parts.map((part, k) => (k % 2 ? part : renamed(part))).join('') + quote
         : all;
     });

@@ -60,7 +60,9 @@ writes what the walk gives:
   shows is the start of its text (`## 3.3 Title`), in Markdown, HTML and EPUB, as in the PDF
   (`withNumberedHeadings` of `@gladoffice/docs-core/numbered-headings`, over the walk's content;
   the page's exports take the number as drawn). Its number counts the list's other paragraphs too,
-  and the numbers of ordinary lists do not count it.
+  and the numbers of ordinary lists do not count it. A numbered paragraph's own outline level
+  overrides its style, including 9 for body text (`takes the paragraph's own outline level before
+the style's, also after an edit and a save`).
 
 What the walk leaves out and keeps:
 

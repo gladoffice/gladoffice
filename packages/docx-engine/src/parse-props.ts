@@ -1077,18 +1077,19 @@ export function splitImageRun(rNode: XNode): XNode[] {
 }
 
 /**
- * A run mixing w:sym with other text keeps each symbol in a run of its own
- * (rPr copied), so the glyph renders in its symbol font: Run.sym is singular.
+ * Each symbol and positional tab needs its own run (rPr copied): Run.sym and Run.ptab
+ * are singular and apply to the entire run.
  */
 export function splitSymRun(rNode: XNode): XNode[] {
   const kids = childrenOf(rNode).filter((c) => nameOf(c) !== 'w:rPr')
-  if (kids.length < 2 || !kids.some((c) => nameOf(c) === 'w:sym')) return [rNode]
+  const separate = (c: XNode) => nameOf(c) === 'w:sym' || nameOf(c) === 'w:ptab'
+  if (kids.length < 2 || !kids.some(separate)) return [rNode]
   const attrs = rNode[':@']
   const rPr = findChild(rNode, 'w:rPr')
   const parts: XNode[][] = []
   let current: XNode[] = []
   for (const child of kids) {
-    if (nameOf(child) === 'w:sym') {
+    if (separate(child)) {
       if (current.length > 0) parts.push(current)
       parts.push([child])
       current = []

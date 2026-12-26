@@ -33,7 +33,8 @@ export {
   removeRelationshipAndCollectOwnedTarget,
 } from '../resource-cleanup'
 export { decodeNumericCharRefs } from '../xml-utils'
-export { resolveTarget } from '../zip'
+export { writeSheet } from './chart-cells'
+export { relsPathFor, resolveTarget } from '../zip'
 
 export const openPptx: typeof engine.openPptx = (...args) =>
   withParseMemo(() => engine.openPptx(...args))

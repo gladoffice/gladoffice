@@ -377,6 +377,19 @@ describe('random edits while tracking', { timeout: 60_000 }, () => {
       else editor.commands.toggleMark('bold')
     }
   }
+  it('Reject All keeps a cell bookmark after Enter and Backspace on the new line', async () => {
+    const written = await editAndSave(STARTS['a cell']!, (editor) => {
+      rejectAllRevisions(editor)
+      editor.storage.trackChanges.enabled = true
+      edit(editor, 3, 3, 'Bob')
+      edit(editor, 903, 3)
+      rejectAllRevisions(editor)
+    })
+    await editAndSave(saved(written).bytes, (editor) => {
+      expect(editor.state.doc.resolve(after(editor, 'cd')).parent.attrs.bookmarks).toEqual(['here'])
+    })
+  })
+
   const ALL = { accept: acceptAllRevisions, reject: rejectAllRevisions }
   const NEXT = { accept: acceptCurrentRevision, reject: rejectCurrentRevision }
   /** all at once, or one change after another, each time with another selection */

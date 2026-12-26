@@ -519,8 +519,8 @@ export function textboxParaSignature(para: TextboxDisplay['paras'][number]): str
 }
 
 /** all-empty sub-editor content counts as "still no text" for a paras:[] box */
-function boxStillEmpty(paras: TextboxDisplay['paras']): boolean {
-  return paras.every((p) => p.runs.every((r) => r.text === ''))
+export function boxStillEmpty(paras: TextboxDisplay['paras']): boolean {
+  return paras.every((p) => p.runs.every((r) => !r.image && r.text === ''))
 }
 
 /**

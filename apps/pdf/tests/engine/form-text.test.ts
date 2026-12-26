@@ -250,12 +250,38 @@ describe('text the font of a field lacks', { timeout: 60_000 }, () => {
     doc.dispose();
   });
 
+  const field = (rect: string, name: string, value: string, script: string) =>
+    widget(
+      rect,
+      `/FT /Tx /T (${name}) /DA (/Helv 12 Tf 0 g) /V (${value}) /AA << /F << /S /JavaScript /JS (${script}) >> >>`,
+    );
+
+  it('a fill shows Acrobat formats and literal text around the stored value', async () => {
+    const doc = await PdfDocument.open(
+      form([
+        field('50 600 300 620', 'Price', '', "AFNumber_Format(2, 0, 0, 0, '$', 1)"),
+        field('50 550 300 570', 'Rate', '', 'AFPercent_Format(1, 0, true)'),
+        field('50 500 300 520', 'Day', '', 'AFDate_Format(10)'),
+        field('50 450 300 470', 'Start', '', 'AFTime_Format(1)'),
+        field('50 400 300 420', 'End', '', 'AFTime_FormatEx("HH:MM:ss")'),
+        field('50 350 300 370', 'Weight', '', `event.value = "Net: " + event.value + ' kg';`),
+        field('50 300 300 320', 'Length', '', 'event.value += " cm";'),
+        field('50 250 300 270', 'Loss', '', 'AFPercent_Format(1, 0, true)'),
+      ]),
+    );
+    const values = ['1234.5', '0.075', '1/3/26', '14:05', '2:30:10 pm', '45', '80', '-0.125'];
+    values.forEach((value, i) => setFieldValue(doc, 0, i + 1, value));
+    const saved = await PdfDocument.open(doc.save());
+    expect(readFields(saved, 0).map((field) => field.value)).toEqual(['', ...values]);
+    await flattenForms(saved);
+    expect(extractPageText(saved, 0)).toBe(
+      '$1,234.50 %7.5 Jan 3, 2026 2:05 pm 14:30:10 Net: 45 kg 80 cm %-12.5',
+    );
+    saved.dispose();
+    doc.dispose();
+  });
+
   it('Flatten bakes in the number and date formats in a form that has readers draw its fields', async () => {
-    const field = (rect: string, name: string, value: string, script: string) =>
-      widget(
-        rect,
-        `/FT /Tx /T (${name}) /DA (/Helv 12 Tf 0 g) /V (${value}) /AA << /F << /S /JavaScript /JS (${script}) >> >>`,
-      );
     const fields = [
       field('50 600 300 620', 'A', '1234.5', 'AFNumber_Format\\(2, 0, 0, 0, "$", true\\);'),
       field('50 500 300 520', 'D', '1/3/26', 'AFDate_FormatEx\\("dd-mmm-yyyy"\\);'),
@@ -268,17 +294,12 @@ describe('text the font of a field lacks', { timeout: 60_000 }, () => {
   });
 
   it('a form whose fields are all drawn again keeps the number format of the others', async () => {
-    const amount = (name: string, value: string, script: string) =>
-      widget(
-        '50 600 300 620',
-        `/FT /Tx /T (${name}) /DA (/Helv 12 Tf 0 g) /V (${value}) /AA << /F << /S /JavaScript /JS (${script}) >> >>`,
-      );
     const source = form(
       [
         textField('50 700 300 720'),
-        amount('A', '1234.5', 'AFNumber_Format\\(2, 0, 0, 0, "$", true\\);'),
-        amount('B', '0.075', 'AFPercent_Format\\(1, 0\\);'),
-        amount('C', '1234.5', 'custom\\(\\);'),
+        field('50 600 300 620', 'A', '1234.5', 'AFNumber_Format\\(2, 0, 0, 0, "$", true\\);'),
+        field('50 600 300 620', 'B', '0.075', 'AFPercent_Format\\(1, 0\\);'),
+        field('50 600 300 620', 'C', '1234.5', 'custom\\(\\);'),
       ],
       '/NeedAppearances true',
     );

@@ -295,7 +295,9 @@ export function applyRevisionSelection(
   const picked = selectRevisions(editor.state.doc, sel)
   if ('error' in picked) return picked
   const { doc } = editor.state
-  const entries = picked.entries.filter((e) => mode === 'accept' || hasWayBack(doc, e))
+  const entries = picked.entries.filter(
+    (e) => mode === 'accept' || hasWayBack(doc, e, picked.entries),
+  )
   if (!entries.length)
     return { error: 'the file does not say what was there before, so this cannot be rejected' }
   applyRevisions(

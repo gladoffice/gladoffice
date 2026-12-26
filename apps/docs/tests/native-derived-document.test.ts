@@ -189,6 +189,18 @@ async function documentXml(file: OfficeFile) {
   return (await JSZip.loadAsync(file.bytes)).file('word/document.xml')!.async('string')
 }
 
+it('Docs Save and Save As report the fonts left out of the file', async () => {
+  const view = await open()
+  const { editor } = await ready(view)
+  editor.commands.selectAll()
+  editor.commands.setMark('docTextStyle', { fontAscii: 'Lost Sans' })
+  const fonts = { embed: true, scope: 'font' as const, families: ['Lost Sans'] }
+  expect((await view.handle.save({ format: 'gladdoc', fonts })).unembedded).toEqual(['Lost Sans'])
+  expect((await view.handle.save({ format: 'html' })).unembedded).toBeUndefined()
+  expect((await view.handle.save({ background: true })).unembedded).toBeUndefined()
+  expect((await view.handle.save()).unembedded).toEqual(['Lost Sans'])
+})
+
 it('Docs New Window derives a saved document without changing the source', async () => {
   const view = await open()
   const { editor, file } = await ready(view)

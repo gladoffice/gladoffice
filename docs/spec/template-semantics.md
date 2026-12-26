@@ -2199,8 +2199,12 @@ on the page, the template keeps none`). Before (2026-11-05) an imported deck's f
   once after every change of template: on the page, or on one page after it, never in the notes.
   - **Drawings travel as they are:** the user's shapes, lines, freehand drawings, icons,
     equations, sounds, fields, and groups with a turn, an opacity or an animation of their own
-    or with nothing in them that has a role. Whole, with their look and animation, and with the
-    words and pictures without a role that lie on them, in the same arrangement. A hidden element
+    or with nothing in them that has a role. An edited template title grouped with a drawing
+    still fills the new title slot (`a grouped template title replaces the sample title once`).
+    A group made entirely from elements the user created
+    keeps its name and members together even when a member has a role
+    (`a named group stays together when a member has a role`). Drawings keep their look,
+    animation and arrangement, including the words and pictures without a role on them. A hidden element
     stays hidden on the page. A filled shape or a texture over the whole page (the old
     background) is hidden: the template's shows. A frame drawn round the page is not.
   - **A link the user put on a group** that is taken apart, their own or a card of the template,
