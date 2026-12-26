@@ -232,10 +232,11 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Create rewrites the open document once (AddFilesDialog; costs time only)
     - [ ] With Pages open, PDF still lays out all 2,000 thumbnails after an operation, adding about 0.2 s (`PagesPanel.svelte`).
     - [ ] Inserting one page into a large PDF can rescan a shared picture list for every page (`pdfdoc/scrub.ts`).
+    - [ ] PDF to Word: a number of the text near the page's edge that counts with the pages (a table's row numbers 101, 102, 103, the years 2022 to 2024) is taken for a page number and vanishes. Two mends were taken back, as they lost page numbers on facing pages, beside a line of text or on a landscape page (`pdf2docx/src/analyze/furniture.ts`).
     - [x] PDF to Office in the app does not say which comments were left out — done, c61666c1cd
     - [x] PDF redaction: "properties were not searched" also when a JPEG's own Exif block holds no words — done, acd513261e
     - [x] PDF: a word broken off a joined line stands alone on a line — done, 9552774e03
-    - [ ] Vertical Chinese Word document to PDF (`23-chinese-vertical.docx`): the layout differs from run to run, on the older code too, and one variant cuts off the tops of the columns.
+    - [ ] Vertical Chinese Word document to PDF (`23-chinese-vertical.docx`): the layout differs from run to run, on the older code too, and one variant cuts off the tops of the columns. Compare in a browser: the faces loaded as Print Preview measures, the column tops before and after `facesLoaded` (`pdf-export/sheets.ts`), and pages drawn as pictures before their fonts are in (`pdf-text/src/picture.ts`).
     - [x] PDF: an FDF import fails with a non-Flate stream before an object stream, or a value with the word "trailer" — done, 2fd31f2f8a
     - [x] PDF: glyph codes are cut to 8 bits — done, 8be692684a
     - [x] PDF: in a read-only group the first button with the value is still ticked — done, 3b03d6173f
