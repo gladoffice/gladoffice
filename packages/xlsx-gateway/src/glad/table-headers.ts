@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A table's header cell and its column's name are one text, or Excel repairs the file
 // (docs/spec/editors/spreadsheet.md, Table headers).
+import { tagAttributes } from '@gladoffice/ooxml-repair/opc'
 import * as numfmt from 'numfmt'
 import {
   readHeaderCellText,
@@ -13,10 +14,17 @@ import {
 import { takeColumnName } from './excel-limits'
 import { decodeXlsxEscapes, encodeXlsxEscapes } from '../gateway/xlsx-escapes'
 import { listTableColumns, parseTablePart } from '../gateway/xlsx-structure'
-import { columnLabel } from '../domain/cell-address'
+import { columnLabel, parseAddress, type RangeBounds } from '../domain/cell-address'
 import { editFormulaLocations } from './formula-locations'
 import { partsNamedBy, tablesOnSheet, worksheetPartPaths, type SavePackage } from './save-parts'
-import { asItem, editItems, editTableReferences, itemName, tableRequest } from './table-references'
+import {
+  asItem,
+  editItems,
+  editTableReferences,
+  itemName,
+  ownTableName,
+  tableRequest,
+} from './table-references'
 import { editDefinedNameBodies } from './xlsx-workbook-xml'
 
 /** table name → old column name → new one, null when it is deleted; the keys in lower case */
@@ -25,9 +33,9 @@ export type ColumnRenames = ReadonlyMap<string, ReadonlyMap<string, string | nul
 /** The formula with `Table[Old]`, `Table[@Old]`, `Table[[#This Row],[Old]]`… naming the new columns,
  *  and `#REF!` for a reference to a deleted one, as Excel writes it: it repairs a file whose formula
  *  names a column that is not there. */
-export function renameColumnsInFormula(formula: string, renames: ColumnRenames): string {
-  return editTableReferences(formula, (table, asked) => {
-    const columns = renames.get(table.toLowerCase())
+export function renameColumnsInFormula(formula: string, renames: ColumnRenames, own = ''): string {
+  const rename = (table: string, asked: string) => {
+    const columns = renames.get((table || own).toLowerCase())
     if (!columns) return undefined
     if (tableRequest(asked).columns.some((column) => columns.get(column) === null)) return '#REF!'
     // [#All], [#This Row]: no column
@@ -43,7 +51,8 @@ export function renameColumnsInFormula(formula: string, renames: ColumnRenames):
     if (next === undefined) return undefined
     const plain = row ? /^[\p{L}\p{N}_]+$/u : /^[\p{L}\p{N}_ ]+$/u
     return `${table}[${row}${plain.test(next) ? next : `[${asItem(next)}]`}]`
-  })
+  }
+  return editTableReferences(formula, rename, own !== '')
 }
 
 /** What a save wrote on one sheet; `moved` when cells moved by themselves there. */
@@ -71,6 +80,9 @@ export async function syncTableHeaders(
   touched: Set<string>,
 ): Promise<(workbookXml: string) => string> {
   const renames = new Map<string, Map<string, string | null>>()
+  const tableNames = new Map<string, string>()
+  type Table = { name: string; range: RangeBounds }
+  const bySheet = new Map<string, Table[]>()
   const namesIn = (xml: string) =>
     listTableColumns(xml).map(({ name }) => decodeXlsxEscapes(name).toLowerCase())
   const columnsOfOrigin = async (left: readonly string[]) => {
@@ -81,6 +93,8 @@ export async function syncTableHeaders(
     return []
   }
   for (const { path, edits, fills, moved } of sheets) {
+    const tables: Table[] = []
+    bySheet.set(path, tables)
     for (const [part, tableName] of await tablesOnSheet(pkg, path)) {
       let tableXml = await pkg.readText(part)
       const left = namesIn(tableXml)
@@ -91,7 +105,10 @@ export async function syncTableHeaders(
       const deleted = before.filter((name) => !left.includes(name))
       if (deleted.length > 0)
         renames.set(tableName.toLowerCase(), new Map(deleted.map((name) => [name, null])))
-      const { headerRows, startRow: row, startColumn } = parseTablePart(tableXml)
+      const range = parseTablePart(tableXml)
+      tableNames.set(part, tableName)
+      tables.push({ name: tableName, range })
+      const { headerRows, startRow: row, startColumn } = range
       if (headerRows === 0) continue
       const typed = edits.filter((edit) => edit.writeValue && edit.row === row)
       const filled = fills.filter((fill) => fill.startRow <= row && row <= fill.endRow)
@@ -171,9 +188,18 @@ export async function syncTableHeaders(
     }
     const xml = await pkg.readText(path)
     if (!xml.includes('[')) continue
-    const renamed = editFormulaLocations(xml, (text, kind) =>
-      kind === 'location' ? text : renameColumnsInFormula(text, renames),
-    )
+    const tables = bySheet.get(path)
+    const renamed = editFormulaLocations(xml, (text, kind, start) => {
+      if (kind === 'location' || !text.includes('[')) return text
+      let own = tableNames.get(path)
+      if (tables?.length && start !== undefined) {
+        // A worksheet cell's formula is its first child (CT_Cell).
+        const tag = xml.slice(xml.lastIndexOf('<', start - 1), start)
+        const ref = /^<(?:[\w.-]+:)?c\s/.test(tag) && tagAttributes(tag).get('r')
+        if (ref) own = ownTableName(parseAddress(ref), tables)
+      }
+      return renameColumnsInFormula(text, renames, own)
+    })
     if (renamed === xml) continue
     pkg.write(path, renamed)
     touched.add(path)

@@ -44,7 +44,7 @@ type FormulaLocationKind = 'formula' | 'location'
 /// part that is not well-formed fails, since its references could not all be read.
 export function editFormulaLocations(
   xml: string,
-  edit: (text: string, kind: FormulaLocationKind) => string,
+  edit: (text: string, kind: FormulaLocationKind, formulaStart?: number) => string,
   options: {
     /** a slice of a part (the text around or inside sheetData) */
     readonly fragment?: boolean
@@ -78,7 +78,11 @@ export function editFormulaLocations(
           spans.push({ start: element.start, end: element.tagEnd, text: tag })
       }
       if (element.text === undefined) continue
-      const edited = edit(element.text, 'formula')
+      const edited = edit(
+        element.text,
+        'formula',
+        element.local === 'f' ? element.start : undefined,
+      )
       if (edited !== element.text) {
         spans.push({
           start: element.contentStart,

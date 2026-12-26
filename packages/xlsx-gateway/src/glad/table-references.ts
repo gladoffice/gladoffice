@@ -13,35 +13,36 @@ const TOKENS = new RegExp(
 const ITEMS = new RegExp(String.raw`\[(${ITEM})\]`, 'g')
 
 /** The formula with `edit`'s text for each `Table[asked]`; what `edit` leaves undefined stays.
+ *  With `unqualified`, an empty table name means a reference inside its own table.
  *  `isEnd`: it is one end of a range, beside a colon. */
 export function editTableReferences(
   formula: string,
   edit: (table: string, asked: string, isEnd: boolean) => string | undefined,
+  unqualified = false,
 ): string {
   return formula.replace(TOKENS, (match, table?: string, asked?: string, given?: number) => {
     const at = Number(given)
     // after a '!' the name is another workbook's
-    if (table === undefined || formula[at - 1] === '!') return match
+    if (asked === undefined || formula[at - 1] === '!') return match
+    if (
+      table === undefined &&
+      (!unqualified || /^[\p{L}\p{N}_.\\!']/u.test(formula.slice(at + match.length)))
+    )
+      return match
     const isEnd =
       formula.slice(0, at).trimEnd().endsWith(':') ||
       formula
         .slice(at + match.length)
         .trimStart()
         .startsWith(':')
-    return edit(table, asked!, isEnd) ?? match
+    return edit(table ?? '', asked, isEnd) ?? match
   })
 }
 
 /** The formula with the table's name for what a person writes without it inside the table:
  *  `[@Cost]`, `[Cost]`. Before a name or a '!' a bracket is another workbook. */
 export const withTableName = (formula: string, name: string): string =>
-  formula.replace(TOKENS, (match, table?: string, asked?: string, at?: number) =>
-    table !== undefined ||
-    asked === undefined ||
-    /^[\p{L}\p{N}_.\\!']/u.test(formula.slice(Number(at) + match.length))
-      ? match
-      : name + match,
-  )
+  editTableReferences(formula, (table, asked) => (table ? undefined : `${name}[${asked}]`), true)
 
 /** Excel shows a table's own column without the table's name and takes it from a file so:
  *  XlsxWriter writes every total as `SUBTOTAL(109,[Qty])`. The engine needs the name. */
@@ -50,14 +51,21 @@ export function nameOwnTable(
   tables: readonly { name?: string | undefined; range: Area }[],
 ): string | undefined {
   if (!cell.formula?.includes('[')) return
-  const own = tables.find(
+  const own = ownTableName(cell, tables)
+  if (own) return withTableName(cell.formula, own)
+}
+
+export function ownTableName(
+  cell: { row: number; column: number },
+  tables: readonly { name?: string | undefined; range: Area }[],
+) {
+  return tables.find(
     ({ range }) =>
       cell.row >= range.startRow &&
       cell.row <= range.endRow &&
       cell.column >= range.startColumn &&
       cell.column <= range.endColumn,
-  )
-  if (own?.name) return withTableName(cell.formula, own.name)
+  )?.name
 }
 
 /** `asked` with `edit`'s text for each `[item]`; undefined when it is one item without brackets. */

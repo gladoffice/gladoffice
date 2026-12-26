@@ -3897,7 +3897,7 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
     of a `LET` or `LAMBDA` or a defined name goes before the table of that name.
   - A column without its table (`[@Cost]`, `SUM([Cost])`) is read in the table's own cells alone,
     where XlsxWriter writes its totals so (`SUBTOTAL(109,[Qty])`): the grid and CLI name the table for
-    calculation only (`packages/cli/tests/xlsx-file-objects.test.ts`: `sheet read computes a total and its dependent without naming the table on disk`). We never write one: one typed inside a
+    calculation only (`packages/cli/tests/xlsx-file-objects.test.ts`: `sheet read computes a total and its dependent without naming the table on disk`). A new reference typed inside a
     table gets the table's name. Elsewhere, including inside a copy of a file table named only at
     save time, the formula is entered as text, so that nothing typed is lost, and a message says so;
     the assistant is told the same. The CLI and MCP refuse such formulas as input and ask for the name
@@ -4003,7 +4003,9 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
   Excel repairs it. A save that writes a header cell (the editor, the CLI and MCP alike, also
   for a table made in the same session) renames the `tableColumn` and every structured
   reference to it (`Sales[Old]`, `Sales[[#This Row],[Old]]`) in cell formulas, calculated
-  columns and defined names. As in Excel, a header is always text, unique and never empty: a
+  columns and defined names. In the table’s own cells, calculated columns and totals, an existing
+  reference without a table name follows the same rename or deletion and stays unqualified on rename.
+  As in Excel, a header is always text, unique and never empty: a
   number or date becomes the text the cell shows, a duplicate gets a
   number (`Amount2`), an emptied one the first free `ColumnN`; the save writes that text into
   the cell too. Where a block of cells was dragged on the sheet, a name that still stands over a
@@ -4020,6 +4022,8 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
   column as it was until the file is opened again; they calculate the same. Acceptance
   (`table-headers.test.ts`):
   `a renamed header renames the table column and every formula that names it`,
+  `unqualified references follow a renamed header only inside their table`,
+  `unqualified references to a deleted column become #REF! only inside their table`,
   `two headers that change places keep each formula on its own column`,
   `a header dragged over another keeps the formulas that name it, and the lost one is renamed`,
   `an emptied header gets a ColumnN name, a duplicate one a number, as in Excel`,

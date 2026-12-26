@@ -125,6 +125,54 @@ describe('table headers', () => {
     expect(again.report).toContain('SUM(Sales[Amount])')
   })
 
+  async function ownReferences() {
+    const zip = await JSZip.loadAsync(
+      await book((xml) =>
+        xml
+          .replace('ref="A1:C3"', 'ref="A1:C3" totalsRowCount="1"')
+          .replace('Sales[[#This Row],[Amount]]*0.2', '[[#This Row],[Amount]]')
+          .replace(
+            '</tableColumn>',
+            '<totalsRowFormula>SUBTOTAL(109,[Amount])</totalsRowFormula></tableColumn>',
+          ),
+      ),
+    )
+    const path = 'xl/worksheets/sheet1.xml'
+    const sheet = await zip.file(path)!.async('string')
+    zip.file(
+      path,
+      sheet
+        .replace(
+          'Sales[[#This Row],[Amount]]*0.2',
+          '[@Amount]+SUM([[Item]:[Amount]])+N("[Amount]")+[1]Sheet1!A1',
+        )
+        .replace('Sales[[#This Row],[Amount]]*0.2', 'SUBTOTAL(109,[Amount])')
+        .replace('</sheetData>', '<row r="4"><c r="A4"><f>SUM([Amount])</f></c></row></sheetData>'),
+    )
+    return zip.generateAsync({ type: 'nodebuffer' })
+  }
+
+  it('unqualified references follow a renamed header only inside their table', async () => {
+    const { sheet, table } = await save(await ownReferences(), [edit(1, 'Qty')])
+    expect(sheet).toContain('<f>[@Qty]+SUM([[Item]:[Qty]])+N("[Amount]")+[1]Sheet1!A1</f>')
+    expect(sheet).toContain('<f>SUBTOTAL(109,[Qty])</f>')
+    expect(sheet).toContain('<f>SUM([Amount])</f>')
+    expect(table).toContain(
+      '<calculatedColumnFormula>[[#This Row],[Qty]]</calculatedColumnFormula>',
+    )
+    expect(table).toContain('<totalsRowFormula>SUBTOTAL(109,[Qty])</totalsRowFormula>')
+  })
+
+  it('unqualified references to a deleted column become #REF! only inside their table', async () => {
+    const ops = [{ sheetName: 'Data', ops: [{ kind: 'remove-cols', index: 1, count: 1 }] }] as Ops
+    const { sheet, table } = await save(await ownReferences(), [], ops)
+    expect(sheet).toContain('<f>#REF!+SUM(#REF!)+N("[Amount]")+[1]Sheet1!A1</f>')
+    expect(sheet).toContain('<f>SUBTOTAL(109,#REF!)</f>')
+    expect(sheet).toContain('<f>SUM([Amount])</f>')
+    expect(table).toContain('<calculatedColumnFormula>#REF!</calculatedColumnFormula>')
+    expect(table).toContain('<totalsRowFormula>SUBTOTAL(109,#REF!)</totalsRowFormula>')
+  })
+
   it('two headers that change places keep each formula on its own column', async () => {
     const saved = await save(await book(), [edit(0, 'Amount'), edit(1, 'Item')])
     expect(saved.names).toEqual(['Amount', 'Item', 'Tax'])
