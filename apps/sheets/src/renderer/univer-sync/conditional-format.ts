@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { IRange } from '@univerjs/core'
-import { CFValueType, type IValueConfig } from '@univerjs/preset-sheets-conditional-formatting'
+import {
+  CFNumberOperator,
+  CFValueType,
+  type IValueConfig,
+} from '@univerjs/preset-sheets-conditional-formatting'
 import {
   dataBarNeedsLayout,
   dataBarNeedsValues,
@@ -653,16 +657,20 @@ function buildHighlightCondition(
     case 'uniqueValues':
       return builder.setUniqueValues()
     case 'aboveAverage': {
+      const below = rule.aboveAverage === false
+      if (!rule.stdDev) {
+        const op = below ? 'lessThan' : 'greaterThan'
+        const key = rule.equalAverage ? (`${op}OrEqual` as const) : op
+        return builder.setAverage(CFNumberOperator[key])
+      }
       const areas = rule.ranges
         .map(
           (range) =>
             `$${columnLetter(range.startColumn)}$${range.startRow + 1}:$${columnLetter(range.endColumn)}$${range.endRow + 1}`,
         )
         .join(',')
-      const direction = rule.aboveAverage === false ? '<' : '>'
-      const deviation = rule.stdDev
-        ? `${rule.aboveAverage === false ? '-' : '+'}${rule.stdDev}*STDEV.P(${areas})`
-        : ''
+      const direction = below ? '<' : '>'
+      const deviation = `${below ? '-' : '+'}${rule.stdDev}*STDEV.P(${areas})`
       return builder.whenFormulaSatisfied(
         `=AND(ISNUMBER(${anchor}),${anchor}${direction}${rule.equalAverage ? '=' : ''}AVERAGE(${areas})${deviation})`,
       )

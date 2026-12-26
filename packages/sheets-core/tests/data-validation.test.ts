@@ -4,15 +4,16 @@ import {
   dvRuleModel,
   dvRuleSummary,
   fileDvRuleModel,
-  iso1904,
+  validationDate,
   serial1904,
 } from '../src/data-validation'
 
-describe('iso1904', () => {
+describe('validationDate', () => {
   it('reads back what serial1904 writes, and leaves other text as it is', () => {
     for (const iso of ['1904-01-01', '2026-01-01', '2026-12-31 12:00:07', '9999-12-31'])
-      expect(iso1904(serial1904(iso))).toBe(iso)
-    for (const text of ['', ' ', '=B1', '2026-01-01', '-1', '1e9']) expect(iso1904(text)).toBe(text)
+      expect(validationDate(serial1904(iso), true)).toBe(iso)
+    for (const text of ['', ' ', '=B1', '2026-01-01', '-1', '1e9'])
+      expect(validationDate(text, true)).toBe(text)
   })
 })
 

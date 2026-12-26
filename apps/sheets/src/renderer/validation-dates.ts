@@ -15,7 +15,7 @@ import {
   UpdateSheetDataValidationSettingCommand,
 } from '@univerjs/sheets-data-validation'
 import { ComponentManager } from '@univerjs/ui'
-import { iso1904, serial1904 } from '@gladoffice/sheets-core/data-validation'
+import { serial1904, validationDate } from '@gladoffice/sheets-core/data-validation'
 import { regionNumber } from './region-typing'
 import type { UniverRuntime } from './univer-state'
 
@@ -70,10 +70,10 @@ function showDates(injector: Injector, date1904: () => boolean): boolean {
   // read at each drawing: panel-numbers.ts puts its own in, once loaded
   const fields = () => components.get(BASE_FORMULA_INPUT_NAME) as ComponentType<FieldProps>
   if (!validator || !fields()) return false
-  const dates = ({ formula1, formula2 }: Limits): Limits =>
-    date1904()
-      ? { formula1: formula1 && iso1904(formula1), formula2: formula2 && iso1904(formula2) }
-      : { formula1, formula2 }
+  const dates = ({ formula1, formula2 }: Limits): Limits => ({
+    formula1: formula1 && validationDate(formula1, date1904()),
+    formula2: formula2 && validationDate(formula2, date1904()),
+  })
   const name = validator.generateRuleName.bind(validator)
   validator.generateRuleName = (rule) => name({ ...rule, ...dates(rule) } as IDataValidationRule)
   validator.formulaInput = DATE_FIELD

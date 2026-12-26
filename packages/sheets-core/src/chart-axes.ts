@@ -110,8 +110,17 @@ export async function readChartAxes(
       chart.seriesFixed = true
       continue
     }
+    // Both scatter axes are valAx. The title controls use category for X and value for Y.
+    if (chart.chartTypes[0] === 'scatterChart')
+      chart.axisTitles = { category: chart.xAxis?.title, value: chart.yAxis?.title }
     chart.series = series.map(({ position, xml }) => {
       const entry = chart.series[position]!
+      if (
+        entry.lineColor &&
+        entry.lineColor !== 'none' &&
+        (entry.plot === 'lineChart' || entry.plot === 'scatterChart' || entry.plot === 'radarChart')
+      )
+        entry.color ??= entry.lineColor
       const ref = /<c:tx><c:strRef><c:f>([^<]+)<\/c:f>/.exec(xml)
       if (ref) entry.nameRef = decodeXmlText(ref[1]!)
       return entry

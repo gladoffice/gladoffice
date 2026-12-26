@@ -1061,6 +1061,7 @@ full-load budget takes the text the grid shows in the Region`.
   - Imported `aboveAverage` conditional formats compare numeric cells against the
     range mean, offset by `stdDev` population standard deviations when requested;
     `aboveAverage` chooses the direction and `equalAverage` includes equality.
+    Without a deviation the rule reopens in the Average controls.
     Acceptance: `imports_excel_above_average_attributes`,
     `highlights the same above-average and below-standard-deviation cells as Excel`.
   - The toolbar, menus, dialogs and status bar move to Svelte. Univer stays as the grid
@@ -2837,6 +2838,15 @@ deleted with their rows are whole again after Undo`; in
   Acceptance: `a picture in a cell: …` and `a picture in a cell, …: the screen and the save have
 it where the cell is` in `undo-delete-save.test.ts`.
 
+  **Save and reopen.** In an xlsx made here, reopening restores the cell formats, links,
+  notes, sheet layout, rules, drawings and print settings shown before Save. Saving again
+  without an edit returns the same bytes. Acceptance (`made-here.test.ts`):
+  `inserted charts reopen with their edited titles, axes, colours and labels`.
+  The theme restores both fonts and colours (`the theme colours and fonts reopen as selected`
+  in `dialog-unchanged.test.ts`).
+  A PivotTable shows its labels as text from the start, including leading zeroes
+  (`a table keeps its style and banding beside a new PivotTable`).
+
   **Added objects.** The charts, pictures and sparklines made in the session are kept where they
   stand now: every insert, delete, cut and drag of lines moves them and what they read. Each
   operation on lines leaves one record of its mutation (`lineMoves`; Undo and Redo run the same
@@ -3557,6 +3567,11 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
     extension list (most data bars of Excel), of which the file keeps its own version with the
     cells it has now, and a rule Excel's format has no form for. Such a rule can be deleted, and
     its part of the extension list goes too.
+  - A new data bar keeps the grid's full width, solid or gradient fill and negative colour
+    (`conditional formats reopen with the same priority, criteria and colours`).
+  - Known difference (`reopening switches text case and blank comparisons to Excel formulas`):
+    the grid tests text case and skips blanks in a new numeric comparison. On reopening, Excel's
+    formulas can match other letter cases and count a blank as zero. The panel then shows a formula.
   - The ends of a data bar's scale are computed once, when the file is
     opened: the grid keeps them when a row with the largest value goes, and an edited bar is saved
     with these numbers. An untouched one keeps "lowest" and "highest" in the file.

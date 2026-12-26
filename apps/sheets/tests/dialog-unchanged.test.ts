@@ -19,6 +19,8 @@ import { createChromeActions } from '../src/renderer/app/chrome-actions'
 import { handleRibbonCommand, type RibbonCommandContext } from '../src/renderer/ribbon-actions'
 import { toSelectionFormat } from '../src/renderer/selection-format'
 import { applyChangePlan, planFromOps } from '../src/renderer/op-executor'
+import { applyWorkbookTheme } from '../src/renderer/workbook-theme'
+import { THEME_PRESETS } from '../src/renderer/themes'
 import { applyChartEdit } from '../src/renderer/visual-edit-sync'
 import { click, dialogCard, mountChromePart } from './chrome-harness'
 import { cleanSaveProblems, parts } from './helpers/browser-save'
@@ -264,4 +266,18 @@ it('Header & Footer changes nothing on a sheet that is still being read', async 
   click(card.querySelector('.gladoffice-dialog-primary')!)
   expect(ctx.setPendingEdits).not.toHaveBeenCalled()
   ui.destroy()
+})
+
+it('the theme colours and fonts reopen as selected', async () => {
+  const live = await liveWorkbook(file('02-fonts-fills-borders'))
+  const state = live.state()
+  const ember = THEME_PRESETS.find((t) => t.id === 'ember')!
+  applyWorkbookTheme(live.runtime, { current: state }, state, ember)
+  const bytes = await live.save()
+  const book = await liveWorkbook(bytes)
+  expect(book.state().file).toMatchObject({
+    themeColors: ember.colors.values,
+    themeFonts: { major: ember.fonts.major, minor: ember.fonts.minor },
+  })
+  expect(sameBytes(bytes, await book.save())).toBe(true)
 })
