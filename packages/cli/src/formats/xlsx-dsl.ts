@@ -2,12 +2,10 @@
 // Modified by GladOffice.
 import {
   columnIndex,
-  formatAddress,
   parseAddress,
   parseRange,
   rangeAddresses,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import { splitsPivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { regionLocale } from '@gladoffice/platform/region'
@@ -61,6 +59,7 @@ import {
   expandFormulaSort,
   expandMerge,
   idByName_,
+  lostByMove,
   mergePlans,
   type NormalizedOp,
   normalizeOp,
@@ -237,8 +236,14 @@ export const SUPPORTED_DSL_OPS = [...ADAPTER_DSL_OPS, ...GATEWAY_DSL_OPS] as con
 
 /** Gateway ops the adapter refuses to apply to its snapshot (validation still runs through plan()). */
 const ADAPTER_SKIPS = new Set<string>(GATEWAY_DSL_OPS.filter((op) => op !== 'addChart'))
-/** Ops that write values to other cells and leave a picture in a cell behind. */
-const MOVES_VALUES = new Set(['sortRange', 'moveRange', 'copyRange', 'removeDuplicates'])
+/** Ops that write values to other cells and leave behind what only the file's cell holds. */
+const MOVES_VALUES = new Set([
+  'sortRange',
+  'moveRange',
+  'copyRange',
+  'fillRange',
+  'removeDuplicates',
+])
 /** Ops that touch no cell address: they may ride in a structural batch. */
 const TAB_ONLY = new Set([
   'renameSheet',
@@ -404,18 +409,10 @@ export async function runWorkbookDsl(
       rejected(index, 'subtotal', 'a pivot reads this sheet and would count the totals as data')
     if (MOVES_VALUES.has(normalized.op)) {
       const own = String(normalized.sourceSheetId ?? normalized.sheetId)
-      const lost = meta.sheets
-        .get(imported.sheetNamesById[own] ?? '')
-        ?.richCells.map((cell) => shiftBounds(cell, shiftsAfter(ops as BatchOp[], -1, own)))
-        .find(
-          (at) => at && areasOverlap(at, parseRange(String(normalized.source ?? normalized.range))),
-        )
-      if (lost)
-        rejected(
-          index,
-          normalized.op,
-          `${formatAddress(lost.startRow, lost.startColumn)} holds a picture or linked data that ${normalized.op} would lose. Leave its cells out.`,
-        )
+      const state = meta.sheets.get(imported.sheetNamesById[own] ?? '')
+      const shifts = shiftsAfter(ops as BatchOp[], -1, own)
+      const lost = state && lostByMove(normalized, state, (area) => shiftBounds(area, shifts))
+      if (lost) rejected(index, normalized.op, lost)
     }
     // convertToValues expands into several ops that all pin the caller's index
     let expanded: NormalizedOp[] = []

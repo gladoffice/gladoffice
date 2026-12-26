@@ -2919,7 +2919,7 @@ it where the cell is` in `undo-delete-save.test.ts`.
   `Paste after Cut refuses to replace a picture`, `Paste Special after Cut refuses to replace a picture`,
   `a paste from another workbook refuses to replace a picture`.
   The assistant, CLI and MCP refuse `copyRange`, `sortRange`, `moveRange` and `removeDuplicates`
-  over a picture in a cell, as does Data › Remove Duplicates, however few cells the range has.
+  over a picture in a cell (the CLI and MCP `fillRange` from one too), as does Data › Remove Duplicates, however few cells the range has.
   The grid's own Sort and a cut move it. A cell with a formula, such as one that shows
   `#SPILL!`, makes what it shows again and does not count. Acceptance: `cell-drawings.test.ts` (Sheets),
   `xlsx-cell-pictures.test.ts` (CLI).

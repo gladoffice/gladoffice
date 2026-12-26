@@ -12,7 +12,7 @@ import {
   type ImportedXlsx,
 } from '../gateway/xlsx-gateway'
 import { normalizeOoxmlPartPrefix } from '../gateway/xlsx-namespace'
-import { inferWorksheetAddresses } from '../gateway/xlsx-structure'
+import { inferWorksheetAddresses, materializeSharedFormulaGroups } from '../gateway/xlsx-structure'
 import { checkedEntryBytes } from './entry-bytes'
 import { workbookParts } from './workbook-parts'
 
@@ -39,11 +39,14 @@ export async function readWorkbook(stored: EntrySource): Promise<ImportedXlsx> {
       throw error
     }
     const id = `sheet-${number}`
-    sheets.push({
-      id,
-      name,
-      cells: parseWorksheetCells(inferWorksheetAddresses(xml), sharedStrings),
-    })
+    // only the first cell of a shared formula has its text: the others would read as values
+    const written = materializeSharedFormulaGroups(
+      inferWorksheetAddresses(xml),
+      () => true,
+      () => false,
+      'cached-value',
+    )
+    sheets.push({ id, name, cells: parseWorksheetCells(written, sharedStrings) })
     sheetNamesById[id] = name
   }
   if (sheets.length === 0) throw new Error('Workbook contains no readable worksheets.')

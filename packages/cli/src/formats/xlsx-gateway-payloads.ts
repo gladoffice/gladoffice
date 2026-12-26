@@ -111,6 +111,8 @@ export interface SheetFileState {
   notes: SheetNote[]
   /** cells that show a picture or another value only their own markup holds */
   richCells: RangeBounds[]
+  /** array formulas and data tables; `spills`: a copy of the first cell is one again */
+  arrays: { range: RangeBounds; spills: boolean }[]
   pivots: { name: string; range: RangeBounds }[]
   /** a pivot of the workbook reads its data here */
   feedsPivot: boolean

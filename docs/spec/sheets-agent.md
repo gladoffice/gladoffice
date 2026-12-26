@@ -262,6 +262,19 @@ formulas`, `an op that cannot have a value of a formula is refused and writes no
 decides by a formula the engine cannot compute is refused and names the cells`, `an op that decides
 by a formula that reads one the engine cannot compute is refused and names the cells`, `a filter
 takes the error of a formula as a value like any other`.
+- **Formulas of the file headless.** Every op reads a cell of a shared formula with its own
+  formula (`readWorkbook` writes the group out), as Excel and the grid show it. The cells of an array
+  formula or a data table have no formula of their own: `sortRange`, `moveRange`, `copyRange`,
+  `fillRange` (its source) and `removeDuplicates` over them are refused, the first cell named. The
+  first cell alone of a spilling formula (`SORT`, `FILTER`…) can be copied, as its copy spills
+  again, and `copyRange` with `paste: "values"` or a filter copies results. Acceptance
+  (`packages/cli/tests/xlsx-moved-cells.test.ts`):
+  `sortRange takes each cell of a shared formula with its row`,
+  `… reads the formula of a shared cell`,
+  `convertToValues finds the cells of a shared formula, findReplace leaves them`,
+  `rows, columns, names and copies of sheets keep a shared formula`,
+  `… is refused over the results of an array formula or a data table`,
+  `an array formula in one cell cannot be copied as an ordinary one, a spilling one can`.
 - **mergeCells** headless does what the grid's merge does: the merged cell takes the first value
   of the range and the other cells are cleared, as values left under a merge are out of sight
   and still count in sums. The answer warns with the cleared cells (`mergeCells keeps the first

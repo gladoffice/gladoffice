@@ -8,7 +8,9 @@ import {
   parseRange,
   rangeAddresses,
   rangeCellCount,
+  type RangeBounds,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import {
   buildChartVisual,
   type ChartGridValue,
@@ -193,6 +195,40 @@ export async function expandConvertToValues(
     )
   }
   return replacements
+}
+
+/**
+ * What an op that writes values and formulas to other cells would lose of its source, or undefined.
+ * `now` gives where the batch has put an area of the file.
+ */
+export function lostByMove(
+  op: NormalizedOp,
+  { richCells, arrays }: SheetFileState,
+  now: (area: RangeBounds) => RangeBounds | null,
+): string | undefined {
+  const source = parseRange(String(op.source ?? op.range))
+  const taken = (area: RangeBounds) => {
+    const at = now(area)
+    return at && areasOverlap(at, source) ? at : undefined
+  }
+  const name = (at: RangeBounds) => formatAddress(at.startRow, at.startColumn)
+  for (const cell of richCells) {
+    const at = taken(cell)
+    if (at)
+      return `${name(at)} holds a picture or linked data that ${op.op} would lose. Leave its cells out.`
+  }
+  // these paste results
+  if (op.op === 'copyRange' && (op.paste === 'values' || op.filterColumn !== undefined)) return
+  for (const { range, spills } of arrays) {
+    const at = taken(range)
+    const firstOnly =
+      at &&
+      Math.min(at.endRow, source.endRow) === at.startRow &&
+      Math.min(at.endColumn, source.endColumn) === at.startColumn
+    if (at && !(spills && firstOnly))
+      return `${name(at)} is an array formula or data table, and ${op.op} would leave values or an ordinary formula. Leave its cells out.`
+  }
+  return undefined
 }
 
 /**

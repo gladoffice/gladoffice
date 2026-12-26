@@ -30,6 +30,7 @@ import {
   sourcesOnSheet,
 } from '@gladoffice/xlsx-gateway/glad/pivot-sources'
 import { sheetChild } from '@gladoffice/xlsx-gateway/glad/sheet-children'
+import { spillsDynamicArray } from '@gladoffice/xlsx-gateway/glad/spill-rule'
 import { workbookParts } from '@gladoffice/xlsx-gateway/glad/workbook-parts'
 import { resolveRelTarget } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 import type { DefinedNameEntry } from '@gladoffice/xlsx-gateway/gateway/xlsx-defined-names'
@@ -112,6 +113,9 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
       richCells: (xml.match(/<c\b[^>]*\svm="\d+"[^>]*>(?!<f\b)/g) ?? []).map((cell) =>
         parseRange(/\sr="([A-Z]+\d+)"/.exec(cell)?.[1] ?? 'A1'),
       ),
+      arrays: [
+        ...xml.matchAll(/<f\b(?=[^>]*\st="(?:array|dataTable)")[^>]*\sref="([^"]+)"[^>]*>([^<]*)/g),
+      ].map(([, ref, text]) => ({ range: parseRange(ref!), spills: spillsDynamicArray(text!) })),
       pivots: await readPivots(file, sheet.path),
       feedsPivot: caches.some(
         (cache) =>

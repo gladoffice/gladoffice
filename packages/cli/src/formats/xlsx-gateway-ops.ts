@@ -151,6 +151,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
       passwordProtected: false,
       notes: [],
       richCells: [],
+      arrays: [],
       pivots: [],
       feedsPivot: false,
     }

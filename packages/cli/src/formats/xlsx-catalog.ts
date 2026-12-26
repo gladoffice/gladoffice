@@ -167,7 +167,8 @@ const NOTES: Record<string, string> = {
     'range starts with its header row; inserts a "<value> Total" row after each group and a Grand Total row, so later ops address the shifted grid',
   groupRows:
     'group/ungroup move the outline level by one (0-7); hide_detail/show_detail hide or show the span and mark the next row as its summary',
-  copyRange: 'paste values|formulas|formats and transpose are Paste Special; formats need the app',
+  copyRange:
+    'paste values|formulas|formats and transpose are Paste Special; formats need the app; refused over cells of an array formula or a data table, except paste values',
   moveRange:
     'copies source to target as copyRange does (relative references shift, formulas elsewhere that read the block do not follow), then clears the source cells, keeping their formats; sourceSheet for another sheet; the two may not overlap',
   duplicateSheet: 'the copy is cloned from the file; cell edits of the same batch are not in it',
