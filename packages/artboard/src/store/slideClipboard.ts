@@ -21,7 +21,11 @@ interface CopiedSlides {
   layouts?: Pick<SlideLayout, 'id' | 'name'>[]
 }
 
-export const { get: copiedSlides, set: copySlides } = sharedCopy<CopiedSlides>('gladoffice-slides')
+export const {
+  get: copiedSlides,
+  set: copySlides,
+  clear: dropCopiedSlides,
+} = sharedCopy<CopiedSlides>('gladoffice-slides')
 
 /**
  * The layout of this deck a pasted slide is on. Layout ids belong to their deck (an

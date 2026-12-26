@@ -82,6 +82,45 @@ test('words copied elsewhere after a box paste as words', async ({ page, context
   await expect(texts.last()).toContainText('Newer words')
 })
 
+test('a box copied last pastes onto the slide chosen in the rail, a slide copied last as a slide', async ({
+  page,
+  context,
+}) => {
+  await allowClipboard(context)
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await openFile(page, blank)
+  const frame = await editor(page, 'slides')
+  const texts = frame.locator('.artboard-viewport .artboard-page-shell [data-el-type="text"]', {
+    hasText: 'Moving box',
+  })
+  const thumbs = frame.locator('[data-slide-rail] [data-page-thumb]')
+  await frame.locator('[data-add-slide]').click()
+  await expect(thumbs).toHaveCount(2)
+  await thumbs.first().click()
+  await expect(thumbs.first()).toHaveAttribute('aria-current', 'true')
+  const view = (await frame.locator('.artboard-viewport').boundingBox())!
+  await page.mouse.click(view.x + 20, view.y + 20)
+  await frame.locator('body').evaluate(() => navigator.clipboard.writeText('Moving box'))
+  await page.keyboard.press(`${MOD}+V`)
+  await expect(texts).toHaveCount(1)
+  await page.keyboard.press('Escape')
+  await texts.first().click()
+  await page.keyboard.press(`${MOD}+C`)
+
+  await thumbs.nth(1).click()
+  await expect(texts).toHaveCount(0)
+  await page.keyboard.press(`${MOD}+V`)
+  await expect(texts).toHaveCount(1)
+  await expect(thumbs).toHaveCount(2)
+
+  await thumbs.first().click()
+  await expect(thumbs.first()).toHaveAttribute('aria-current', 'true')
+  await page.keyboard.press(`${MOD}+C`)
+  await page.keyboard.press(`${MOD}+V`)
+  await expect(thumbs).toHaveCount(3)
+})
+
 test('Paste in the menu names the keys where the browser refuses the clipboard, and pastes no older box', async ({
   page,
   context,

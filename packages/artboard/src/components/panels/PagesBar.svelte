@@ -14,7 +14,7 @@
     newPageAfter,
     pickBackgroundPicture,
   } from '../actions'
-  import { newComment } from '../canvas/contextMenu'
+  import { newComment, pasteItem } from '../canvas/contextMenu'
   import { showContextMenu } from '../overlays.svelte'
   import { sectionRanges } from '../../sections/sections'
   import { copiedSlides } from '../../store/slideClipboard'
@@ -171,7 +171,10 @@
         },
       },
       { label: t('Copy'), onClick: () => editor.copyPage() },
-      { label: t('Paste'), disabled: !copiedSlides(), onClick: () => editor.pastePages(i) },
+      {
+        label: t('Paste'),
+        onClick: copiedSlides() ? () => editor.pastePages(i) : onSlide(pasteItem().onClick),
+      },
       {
         label: t('Paste: keep source formatting'),
         disabled: !copiedSlides(),
@@ -239,6 +242,8 @@
       // the master and its layouts are not copied, cut or pasted
       if (editor.masterView) return
       if ((e.target as HTMLElement).closest('input, textarea')) return
+      // no slides were copied last: the canvas pastes onto the slide chosen
+      if (key === 'v' && !copiedSlides()) return
       e.preventDefault()
       e.stopPropagation()
       if (key === 'v') editor.pastePages()

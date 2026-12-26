@@ -7,7 +7,10 @@ import { flushSync, tick } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { mountEditor, type ArtboardEditorContext } from '../../mount'
 import { editor } from '../../store/editorStore.svelte'
+import { copiedElements } from '../../store/shared-copy'
+import { GLAD_CLIPBOARD } from '../../slides/paste-route'
 import type { TextElement } from '../../types'
+import { createShape } from '../../utils/factory'
 import { loadLazyParts } from '../lazy-parts'
 import { lastToast } from '../../../dev/src/toasts'
 
@@ -312,6 +315,55 @@ describe('the rail buttons and keys', () => {
     }
     expect(await press(1)).toBe(thumbs(rail)[1])
     expect(rail.contains(await press(1))).toBe(true)
+  })
+
+  it('Ctrl+V in the rail pastes what was copied last: elements onto the slide chosen, else slides', async () => {
+    const { rail } = await open()
+    editor.addElements([createShape({ id: 'a' })])
+    editor.addPage()
+    editor.setPageIndex(0)
+    flushSync()
+    /** the key, then the browser's own paste event when nothing took the key */
+    const paste = () => {
+      const key = { key: 'v', code: 'KeyV', ctrlKey: true, bubbles: true, cancelable: true }
+      if (!thumbs(rail)[1]!.dispatchEvent(new KeyboardEvent('keydown', key))) return
+      const copy = copiedElements.get()!
+      const data: Record<string, string> = { [GLAD_CLIPBOARD]: copy.id }
+      const clipboardData = { types: Object.keys(data), getData: (t: string) => data[t] ?? '' }
+      const event = new Event('paste', { bubbles: true, cancelable: true })
+      document.body.dispatchEvent(Object.assign(event, { clipboardData }))
+      flushSync()
+    }
+    const shapes = () => editor.page.elements.filter((e) => e.type === 'shape').length
+    editor.copyPage(1)
+    editor.select(['a'])
+    editor.copySelection()
+    editor.setPageIndex(1)
+    paste()
+    expect([editor.doc.pages.length, editor.pageIndex, shapes()]).toEqual([2, 1, 1])
+    editor.copyPage(0)
+    paste()
+    expect([editor.doc.pages.length, editor.pageIndex]).toEqual([3, 2])
+  })
+
+  it("the thumbnail menu's Paste puts copied elements on the slide clicked", async () => {
+    const { rail } = await open()
+    editor.addElements([createShape({ id: 'a' })])
+    editor.addPage()
+    editor.setPageIndex(0)
+    editor.select(['a'])
+    editor.copySelection()
+    flushSync()
+    // a shape has no words, and a menu's read never sees the copy's mark
+    const read = async () => []
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { read } })
+    pick(thumbs(rail)[1]!, 'Paste')
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
+    expect(editor.pageIndex).toBe(1)
+    await vi.waitFor(() =>
+      expect(editor.page.elements.filter((e) => e.type === 'shape')).toHaveLength(1),
+    )
+    expect(editor.doc.pages).toHaveLength(2)
   })
 
   it('Ctrl+A in the rail chooses every slide', async () => {

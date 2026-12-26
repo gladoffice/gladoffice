@@ -334,7 +334,7 @@ const sayPasteKeys = () =>
   toast(t('Press {key} to paste', { key: platformShortcuts('⌘V', locale.current) }))
 
 /** The menu's Paste: the system clipboard through the canvas's own paste */
-const pasteItem = (): MenuItem => ({
+export const pasteItem = () => ({
   label: t('Paste'),
   shortcut: '⌘V',
   command: 'canvas.paste',

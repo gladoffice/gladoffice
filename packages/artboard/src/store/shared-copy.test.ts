@@ -65,3 +65,22 @@ it('slides copied before the other deck is opened paste there', async () => {
   expect(other.editor.pastePages(0)).toBe(true)
   expect(other.editor.doc.pages).toHaveLength(2)
 })
+
+it('elements copied after slides are the last copy, in every tab', async () => {
+  const first = await tab()
+  const other = await tab(createShape({ id: 'a' }))
+  first.editor.copyPage(0)
+  await vi.waitFor(() => expect(other.editor.pastePages(0)).toBe(true))
+  other.editor.setPageIndex(0)
+  // nothing selected: nothing is copied, the slides stay
+  other.editor.copySelection()
+  expect(other.editor.pastePages(0)).toBe(true)
+  other.editor.setPageIndex(0)
+  other.editor.select(['a'])
+  other.editor.copySelection()
+  expect(other.editor.pastePages(0)).toBe(false)
+  await vi.waitFor(() => expect(first.editor.pastePages(0)).toBe(false))
+  expect(sessionStorage.getItem('gladoffice-slides')).toBeNull()
+  first.editor.copyPage(0)
+  expect(first.editor.pastePages(0)).toBe(true)
+})

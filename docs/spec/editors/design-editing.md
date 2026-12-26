@@ -365,8 +365,10 @@ template's own design`.
   the three paste options (Paste, Paste: keep source formatting, Paste as image); New
   Slide (the next layout), Duplicate, Delete; Add Section; Reset Slide; Format
   Background (the page toolbar's popover), Change Background Image (a picture file,
-  stretched); Hide or Show; New Comment. Ctrl/⌘+C, X, V work with the rail focused. A
-  copied slide is shared with the app's other editor frames, also with one opened later
+  stretched); Hide or Show; New Comment. Ctrl/⌘+C, X, V work with the rail focused. What was
+  copied last pastes, as with one clipboard: copying elements drops the copied slides in every
+  frame and tab, and the rail's Ctrl/⌘+V and Paste then go to the canvas's own paste, onto the
+  slide chosen (or clicked). A copied slide is shared with the app's other editor frames, also with one opened later
   (Copied elements and the clipboard, below), so it
   pastes into another deck, scaled to that deck's size with new ids. Paste (and Ctrl/⌘+V)
   uses the destination theme: the pasted slide takes the background and background
@@ -417,7 +419,11 @@ id`, `the thumbnail menu follows PowerPoint's`, `deleting a section's first slid
 the section and its other slides`, `moving a section's first slide out keeps the section
 on its other slides`, `cutting every slide copies them and offers no Undo for an unrelated
 edit`, `the rail scrolls the current slide into view past a collapsed section`, `a command
-that changes nothing makes no undo step and leaves the deck saved`.
+that changes nothing makes no undo step and leaves the deck saved`, `Ctrl+V in the rail pastes
+what was copied last: elements onto the slide chosen, else slides`, `the thumbnail menu's Paste
+puts copied elements on the slide clicked`, `elements copied after slides are the last copy, in
+every tab`; E2E `a box copied last pastes onto the slide chosen in the rail, a slide copied last
+as a slide` (`e2e/web/slides-paste.spec.ts`).
 
 ### Bullets and numbering (Slides P3)
 

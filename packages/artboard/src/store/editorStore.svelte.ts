@@ -28,7 +28,7 @@ import { clamp, onDevicePixels } from '../utils/geometry'
 import { clonePageWithNewIds, resizeDocument } from '../utils/resize'
 import { amended } from './edit-stamp'
 import { stackAdded } from './stack'
-import { copiedSlides, copySlides, pastedPages } from './slideClipboard'
+import { copiedSlides, copySlides, dropCopiedSlides, pastedPages } from './slideClipboard'
 import { copiedElements, copyElements } from './shared-copy'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
 import { recordHandEdit } from '../utils/custom'
@@ -840,7 +840,10 @@ class EditorStore extends Steps {
   // ───────────────────────── clipboard
 
   copySelection() {
-    if (copyElements(this.selectedElements)) pasteCount = 0
+    if (!copyElements(this.selectedElements)) return
+    pasteCount = 0
+    // the rail pastes what was copied last
+    dropCopiedSlides()
   }
 
   cutSelection() {
