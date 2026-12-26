@@ -406,10 +406,12 @@ class EditorStore extends Steps {
     return at < 0 ? this.pageIndex : at
   }
 
-  /** add what was started on that page and took time: selected only when its page is shown */
+  /** add what was started on that page and took time, as its own step, also in a drag:
+   * selected only when its page is shown */
   addLate(els: CanvasElement[], pageId: string) {
     const pageIndex = this.landing(pageId)
-    this.addElements(els, { pageIndex, select: pageIndex === this.pageIndex })
+    const select = pageIndex === this.pageIndex
+    this.apart(() => this.addElements(els, { pageIndex, select }))
   }
 
   /** the index of the page with these elements: the page shown, unless what was chosen for
@@ -848,13 +850,13 @@ class EditorStore extends Steps {
     this.deleteElements(this.selection)
   }
 
-  /** paste the copied elements; false without any, or when `id` names another copy */
-  paste(id?: string): boolean {
+  /** paste the copied elements on that page; false without any, or when `id` names another copy */
+  paste(id?: string, pageId = this.page.id): boolean {
     const copy = copiedElements.get()
     if (!copy || (id && id !== copy.id)) return false
     pasteCount++
     const copies = cloneElements(copy.elements, 16 * pasteCount)
-    this.addElements(renameInputCopies(this.doc, copies))
+    this.addLate(renameInputCopies(this.doc, copies), pageId)
     return true
   }
 

@@ -13,6 +13,7 @@ import { editor } from '../store/editorStore.svelte'
 import type { CanvasElement, GroupElement } from '../types'
 import { createImage } from '../utils/factory'
 import { insertElements, pictureWidth } from '../components/actions'
+import { centredOn } from '../components/canvas/dropFiles'
 import {
   pictureStart,
   selectedPlaceholderId,
@@ -123,11 +124,9 @@ export function placeAssetMarkup(
     where.pack,
   )
   if (!where.at) {
-    editor.apart(() => insertElements([group], { from }))
+    insertElements([group], { from })
     return group.id
   }
-  group.x = Math.round(where.at.x - group.width / 2)
-  group.y = Math.round(where.at.y - group.height / 2)
-  editor.apart(() => editor.addLate([group], from.page))
+  editor.addLate([centredOn(group, where.at)], from.page)
   return group.id
 }

@@ -15,7 +15,8 @@
   import { IS_MAC } from '@gladoffice/i18n'
   import { cancelAllDrags, startDrag } from '../../utils/drag'
   import { isJsonFile } from '../../media/artwork'
-  import { isPicture, lottieOf, newPicture, panelItemElement, pictureOf } from './dropFiles'
+  import { centredOn, isPicture, lottieOf, newPicture } from './dropFiles'
+  import { panelItemElement, pictureOf } from './dropFiles'
   import type { PanelItem } from './dropFiles'
   import type { CanvasElement } from '../../types'
   import { pageHeight } from '../../utils/pages'
@@ -765,23 +766,20 @@
       if (!media) continue
       // a video's sound goes on its Music lane (docs/spec/video.md, 3, One place for sound)
       if (editor.soundToLane?.(media)) continue
-      media.x = Math.round(point.x - media.width / 2)
-      media.y = Math.round(point.y - media.height / 2)
-      editor.addLate([media], from.page)
+      editor.addLate([centredOn(media, point)], from.page)
     }
-    const files = dropped.filter((f) => isPicture(f) && !mediaTypeOf(f) && f !== fill)
-    const placed: { src: string; aspect: number }[] = []
-    for (const picture of lotties.values()) if (picture) placed.push(picture)
-    for (const file of files) {
+    const place = (picture: Parameters<typeof newPicture>[0]) =>
+      editor.addLate([newPicture(picture, point)], from.page)
+    for (const picture of lotties.values()) if (picture) place(picture)
+    for (const file of dropped.filter((f) => isPicture(f) && !mediaTypeOf(f) && f !== fill)) {
       if (await placeAssetFile(file, { placeholderId: null, at: point }, from)) continue
       const picture = await pictureOf(file)
-      if (picture) placed.push(picture)
+      if (picture) place(picture)
     }
-    for (const picture of placed) editor.addLate([newPicture(picture, point)], from.page)
   }
 
   $effect(() => {
-    const onPaste = async (e: ClipboardEvent) => {
+    const onPaste = async (e: ClipboardEvent & { from?: PictureStart }) => {
       // a modal dialog over the editor (the template library) owns its clipboard
       if (inModal(e)) return
       const data = e.clipboardData
@@ -795,8 +793,8 @@
         text,
       })
       if (route === 'text') return
-      const from = pictureStart()
-      if (route === 'own' && editor.paste(data!.getData(GLAD_CLIPBOARD))) {
+      const from = e.from ?? pictureStart()
+      if (route === 'own' && editor.paste(data!.getData(GLAD_CLIPBOARD), from.page)) {
         e.preventDefault()
         return
       }
@@ -850,7 +848,7 @@
         return
       }
       // our own copy where the browser kept only its text (WebKit), else what is there now
-      if (text === copiedElements.get()?.text && editor.paste()) {
+      if (text === copiedElements.get()?.text && editor.paste(undefined, from.page)) {
         e?.preventDefault()
         return
       }

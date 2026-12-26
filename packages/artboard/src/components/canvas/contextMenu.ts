@@ -22,7 +22,7 @@ import { canResize } from '../../data/presets'
 import { keepsItsGroup, removeAutoLayout, toggleAutoLayout } from '../responsive/actions'
 import { preview } from '../responsive/preview.svelte'
 import { ui } from '../uiState.svelte'
-import { pickAndFillImage } from './placeholders'
+import { pickAndFillImage, pictureStart } from './placeholders'
 import { tableMenuItems } from './tableCommands'
 import { safeFileName } from '../../export/gladoffice-file'
 import { cancelAllDrags } from '../../utils/drag'
@@ -338,7 +338,11 @@ const pasteItem = (): MenuItem => ({
   label: t('Paste'),
   shortcut: '⌘V',
   command: 'canvas.paste',
-  onClick: () => void pasteFromMenu(document.body, () => editor.paste(), sayPasteKeys),
+  onClick: () => {
+    const from = pictureStart()
+    const pasteOwn = () => editor.paste(undefined, from.page)
+    void pasteFromMenu(document.body, pasteOwn, sayPasteKeys, from)
+  },
 })
 
 /** The slide background's menu, PowerPoint's: paste; ruler, gridlines and guides; the

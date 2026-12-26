@@ -98,6 +98,41 @@ describe('Copied elements and the clipboard', () => {
     expect(elements()).toHaveLength(2)
   })
 
+  it('Paste in the menu goes to the page it was chosen on, also when another is shown before the clipboard is read', async () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 1"/>'
+    const text = (s: string) => ({ text: async () => s })
+    const cases: [string, Record<string, unknown>][] = [
+      ['text', { 'text/plain': text('From Word') }],
+      ['image', { 'image/svg+xml': new Blob([svg], { type: 'image/svg+xml' }) }],
+      // our own copy, by its text
+      ['shape', { 'text/plain': text('Title') }],
+    ]
+    const on = (page: number) => editor.doc.pages[page]!.elements
+    for (const [type, blobs] of cases) {
+      await openEditor([createText({ id: 't', text: 'Title' }), box('a')])
+      copy('t', 'a')
+      const item = { types: Object.keys(blobs), getType: async (t: string) => blobs[t] }
+      systemClipboard({ read: async () => [item] })
+      menuPaste()
+      editor.addPage()
+      editor.addElements([box('other')])
+      await vi.waitFor(() => expect(on(0).length).toBeGreaterThan(2))
+      expect(on(0).at(-1)!.type).toBe(type)
+      expect(on(1).map((e) => e.id)).toEqual(['other'])
+      expect(editor.selection).toEqual(['other'])
+    }
+
+    // the desktop app that may not read it
+    await openEditor([box('a')])
+    copy('a')
+    vi.stubGlobal('gladofficeDesktop', {})
+    systemClipboard({ read: async () => Promise.reject(new Error('refused')) })
+    menuPaste()
+    editor.addPage()
+    await vi.waitFor(() => expect(on(0)).toHaveLength(2))
+    expect(on(1)).toEqual([])
+  })
+
   it('Paste in the menu reads the system clipboard, and in an app that may not, takes our own copy', async () => {
     await openEditor([box('a')])
     copy('a')

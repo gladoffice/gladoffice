@@ -13,7 +13,7 @@ import { libraryAssetText } from '../../media/artwork'
 import { createImage } from '../../utils/factory'
 import { pixelScale } from '../../utils/pixel-art'
 import { insertElements, pictureWidth, startedHere } from '../actions'
-import { newPicture } from './dropFiles'
+import { centredOn, newPicture } from './dropFiles'
 
 type Point = { x: number; y: number }
 
@@ -96,8 +96,8 @@ export function fillWithVideo(id: string, video: VideoSource): void {
   })
 }
 
-/** The empty frame filled with the file: a picture goes in, a video makes it a video. A picture
- * whose frame is gone or filled by then is a new one, centred on `at` when it was dropped. */
+/** The empty frame filled with the file: a picture goes in, a video makes it a video. One whose
+ * frame is gone or filled by then is a new element, centred on `at` when it was dropped. */
 export async function fillImageFromFile(id: string, file: File | Blob, at?: Point): Promise<void> {
   const from = { ...pictureStart(), frame: id }
   if (file instanceof File && mediaTypeOf(file)?.kind === 'video') {
@@ -105,7 +105,9 @@ export async function fillImageFromFile(id: string, file: File | Blob, at?: Poin
     if (!video) throw new UnplayableVideoError(file.name)
     // a file with sound and no picture cannot fill a picture frame
     if (video.kind !== 'video') throw new Error(`${file.name} has no picture`)
-    return fillWithVideo(id, video)
+    if (startedFrame(from)) return fillWithVideo(id, video)
+    if (at) return editor.addLate([centredOn(video, at)], from.page)
+    return insertElements([video], { from })
   }
   if (await placeAssetFile(file, { at }, from)) return
   const picture = await importImageFile(file)

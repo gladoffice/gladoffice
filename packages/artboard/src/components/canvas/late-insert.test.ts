@@ -9,6 +9,7 @@ import { insertLibraryItem } from '../../library-insert'
 import { editor } from '../../store/editorStore.svelte'
 import type { ImageElement } from '../../types'
 import { createImage, createShape } from '../../utils/factory'
+import { pickBackgroundPicture } from '../actions'
 import { closeEditor, cmd, openEditor, stubBrowser } from '../test-editor'
 import { setBackgroundPicture } from '../picture'
 
@@ -228,6 +229,46 @@ it('a library picture stands in the middle of a page that is smaller by then', a
   await vi.waitFor(() => expect(on(0)).toHaveLength(1))
   const { x, y, width, height } = on(0)[0]!
   expect([x + width / 2, y + height / 2]).toEqual([150, 200])
+})
+
+it('Change background image goes to the slide it was chosen for', async () => {
+  await openEditor()
+  const click = vi.spyOn(HTMLInputElement.prototype, 'click').mockReturnValue()
+  pickBackgroundPicture()
+  const input = click.mock.contexts[0] as HTMLInputElement
+  click.mockRestore()
+  Object.defineProperty(input, 'files', { value: [svg()] })
+  input.dispatchEvent(new Event('change'))
+  showAnother()
+  await vi.waitFor(() =>
+    expect(editor.doc.pages.map((p) => p.backgroundImage?.mode)).toContain('fill'),
+  )
+  expect(editor.doc.pages[0]!.backgroundImage?.mode).toBe('fill')
+  expect(editor.page.backgroundImage).toBeUndefined()
+  otherUntouched()
+})
+
+it('a picture that lands during a drag is an Undo step of its own', async () => {
+  for (const start of [paste, drop]) {
+    await openEditor([createShape({ id: 'dragged', x: 0, y: 0 })])
+    start(svg())
+    editor.beginGesture()
+    editor.updateElements(['dragged'], { x: 50 })
+    await vi.waitFor(() => expect(on(0)).toHaveLength(2))
+    editor.updateElements(['dragged'], { x: 90 })
+    editor.endGesture()
+    editor.undo()
+    expect(on(0)).toMatchObject([{ x: 50 }, { type: 'image' }])
+    editor.undo()
+    expect(on(0)).toMatchObject([{ x: 50 }])
+  }
+})
+
+it('an SVG asset and pictures dropped together keep their order', async () => {
+  await openEditor()
+  drop(svg(), svg(ASSET), svg())
+  await vi.waitFor(() => expect(on(0)).toHaveLength(3), 10_000)
+  expect(on(0).map((e) => e.type)).toEqual(['image', 'group', 'image'])
 })
 
 it('a background picture goes to the page it was chosen for, else to the page shown', async () => {

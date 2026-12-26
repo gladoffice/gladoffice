@@ -177,15 +177,14 @@ export function clickFormatBackground() {
   document.querySelector<HTMLElement>('[data-format-background]')?.click()
 }
 
-/** Change Background Picture: a picture file, filling the current page (Fill) */
+/** Change Background Picture: a picture file, filling the page it was chosen for (Fill) */
 export function pickBackgroundPicture() {
+  const { id } = editor.page
   pickPicture((src) => {
-    const image = editor.page.backgroundImage
-    editor.setPageBackgroundImage({
-      src,
-      mode: 'fill',
-      ...(image?.transparency ? { transparency: image.transparency } : {}),
-    })
+    const at = editor.landing(id)
+    const image = editor.doc.pages[at]!.backgroundImage
+    const transparency = image?.transparency ? { transparency: image.transparency } : {}
+    editor.setPageBackgroundImage({ src, mode: 'fill', ...transparency }, at)
   })
 }
 
