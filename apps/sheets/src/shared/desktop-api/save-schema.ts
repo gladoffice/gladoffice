@@ -191,7 +191,16 @@ export const workbookCfStateSchema = z
             bar: z
               .object({
                 rule: z.record(z.string(), z.unknown()),
-                changed: z.array(z.enum(['min', 'max', 'colors', 'isGradient', 'isShowValue'])),
+                changed: z.array(
+                  z.enum([
+                    'min',
+                    'max',
+                    'positiveColor',
+                    'nativeColor',
+                    'isGradient',
+                    'isShowValue',
+                  ]),
+                ),
               })
               .strict()
               .optional(),

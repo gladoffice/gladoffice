@@ -473,10 +473,11 @@ function ownIds(xml: string): string {
     if (turn === 0) return text
     const copy = `${turn} ${id}`
     if (!given.has(copy)) {
-      let own = turn
-      while (used.has(copyId(id, own))) own++
-      given.set(copy, copyId(id, own))
-      used.add(copyId(id, own))
+      let count = turn
+      let own = copyId(id, count)
+      while (used.has(own)) own = copyId(id, ++count)
+      given.set(copy, own)
+      used.add(own)
     }
     return open + given.get(copy)!
   })

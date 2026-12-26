@@ -155,7 +155,7 @@ describe('the rules of the file in a save', () => {
     const config = { ...limits, positiveColor: '#00FF00', nativeColor: '#0000FF', isGradient: true }
     const change: CfKeptRule = {
       ...resized(1, 'C1:C5'),
-      bar: { rule: { type: 'dataBar', config }, changed: ['min', 'colors'] },
+      bar: { rule: { type: 'dataBar', config }, changed: ['min', 'positiveColor', 'nativeColor'] },
     }
     const first = '<cfRule type="duplicateValues" dxfId="7" priority="1"/>'
     const file = spelled(sheet(block('A1:A5', first) + block('C1:C5', BAR), extension(twin)))

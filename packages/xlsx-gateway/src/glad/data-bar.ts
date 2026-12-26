@@ -8,7 +8,8 @@ import { serializeRule, X14_CF_EXT_URI, type CfWireRule } from '../gateway/xlsx-
 import { insertRootExt } from '../gateway/xlsx-root-tail'
 import { areaText } from './move-references'
 
-export type BarSetting = 'min' | 'max' | 'colors' | 'isGradient' | 'isShowValue'
+export type BarSetting =
+  'min' | 'max' | 'positiveColor' | 'nativeColor' | 'isGradient' | 'isShowValue'
 /** What a person changed of a data bar of the file; the rest stays as the file has it. */
 export interface BarChange {
   readonly rule: Record<string, unknown>
@@ -23,21 +24,21 @@ const element = (name: string) =>
 const LIMIT = element('cfvo')
 const NO_DXF = { internDxf: () => 0 }
 
-/** `xml`, one half of a bar, with the changed settings of `rule`. */
-function withSettings(xml: string, { rule, changed }: BarChange): string {
+const inBase = (rule: Record<string, unknown>) =>
+  serializeRule(
+    {
+      ranges: [{ startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 }],
+      stopIfTrue: false,
+      rule,
+    },
+    1,
+    NO_DXF,
+  )
+
+/** `xml`, one half of a bar, with the changed settings of `rule`, which `base` has as a cfRule. */
+function withSettings(xml: string, { rule, changed }: BarChange, base = inBase(rule)): string {
   const config = rule.config as Record<string, unknown>
   const listed = xml.includes('<x14:dataBar')
-  const inBase = (positiveColor: unknown) =>
-    serializeRule(
-      {
-        ranges: [{ startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 }],
-        stopIfTrue: false,
-        rule: { ...rule, config: { ...config, positiveColor } },
-      },
-      1,
-      NO_DXF,
-    )
-  const base = inBase(config.positiveColor)
   const color = (text: string) => /<color [^>]*>/.exec(text)![0]
   const limits = base.match(LIMIT)!.map((limit) => {
     if (!listed) return limit
@@ -56,10 +57,15 @@ function withSettings(xml: string, { rule, changed }: BarChange): string {
     ))
   if (changed.includes('isShowValue')) set('showValue', rule.isShowValue !== false)
   if (listed && changed.includes('isGradient')) set('gradient', config.isGradient === true)
-  if (!changed.includes('colors')) return next
-  if (!listed) return next.replace(element('color'), color(base))
+  const repainted = changed.includes('positiveColor')
+  if (!listed) return repainted ? next.replace(element('color'), color(base)) : next
+  // without a colour of its own the negative one would change with the positive
+  const follows = repainted && !next.includes('<x14:negativeFillColor')
+  if (!changed.includes('nativeColor') && !follows) return next
   set('negativeBarColorSameAsPositive', false)
-  const negative = color(inBase(config.nativeColor)).replace('color', 'x14:negativeFillColor')
+  const negative = color(
+    inBase({ ...rule, config: { ...config, positiveColor: config.nativeColor } }),
+  ).replace('color', 'x14:negativeFillColor')
   return next
     .replace(element('negativeFillColor'), '')
     .replace(
@@ -74,7 +80,8 @@ export function newBar({ rule, ranges }: CfWireRule, base: string) {
   const link = `<extLst><ext uri="{B025F937-C7B1-47D3-B67F-A62EFF666E3E}" xmlns:x14="${X14}"><x14:id>${id}</x14:id></ext></extLst>`
   const bar = withSettings(
     '<x14:dataBar minLength="0" maxLength="100"><x14:cfvo/><x14:cfvo/><x14:axisColor rgb="FF000000"/></x14:dataBar>',
-    { rule, changed: ['min', 'max', 'colors', 'isGradient', 'isShowValue'] },
+    { rule, changed: ['min', 'max', 'nativeColor', 'isGradient', 'isShowValue'] },
+    base,
   )
   return {
     base: base.replace('</cfRule>', () => link + '</cfRule>'),

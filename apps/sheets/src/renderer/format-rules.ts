@@ -107,14 +107,20 @@ const onlyResized = (old: SavedFormat | undefined, now: SavedFormat): boolean =>
 function barChange(old: SavedFormat | undefined, { rule }: SavedFormat): BarChange | undefined {
   if (!old || rule.type !== 'dataBar') return undefined
   const [was, now] = [old.rule, rule].map(({ config, isShowValue }) => {
-    const { min, max, positiveColor, nativeColor, isGradient } = config as IDataBar['config']
+    const { min, max, ...others } = config as IDataBar['config']
     // the dialog gives "lowest" and "highest" a number too
     const limit = ({ type, value }: IValueConfig) =>
       type === 'min' || type === 'max' ? [type] : [type, value]
-    const colors = [positiveColor, nativeColor]
-    return { min: limit(min), max: limit(max), colors, isGradient, isShowValue }
+    return { ...others, min: limit(min), max: limit(max), isShowValue }
   })
-  const settings = ['min', 'max', 'colors', 'isGradient', 'isShowValue'] as const
+  const settings = [
+    'min',
+    'max',
+    'positiveColor',
+    'nativeColor',
+    'isGradient',
+    'isShowValue',
+  ] as const
   return { rule, changed: settings.filter((name) => !equal(was![name], now![name])) }
 }
 

@@ -359,14 +359,29 @@ describe('a data bar is one rule with its part in the extension list', () => {
     const saved = fileRules(xml).filter((rule) => !rule.startsWith(madeRule))
     expect(saved).toEqual(
       fileRules(before)
-        .map((rule) =>
-          rule
-            .replace('FF638EC6', 'FF00FF00')
-            .replace(' axisPosition="middle"', '$& negativeBarColorSameAsPositive="0"'),
-        )
+        .map((rule) => rule.replace('FF638EC6', 'FF00FF00'))
         .sort(),
     )
   }, 60_000)
+
+  it('one colour changed leaves the other one its theme and tint', async () => {
+    const [positive, negative] = [
+      '<color theme="4" tint="0.4"/>',
+      '<x14:negativeFillColor theme="5" tint="-0.2"/>',
+    ]
+    const themed = RICH.replace('<color rgb="FF638EC6"/>', positive).replace(
+      '<x14:negativeFillColor rgb="FFFF0000"/>',
+      negative,
+    )
+    for (const name of ['positiveColor', 'nativeColor'] as const) {
+      const live = await liveWorkbook(await formatBook({ B2: -4, B3: 20 }, themed, STYLES))
+      editBar(live, ({ config }) => (config[name] = '#00FF00'))
+      const xml = xmlOf(await live.save())
+      expect(xml.includes(positive), name).toBe(name === 'nativeColor')
+      expect(xml.includes(negative), name).toBe(name === 'positiveColor')
+      expect(barOf(await reopened(live)).config[name]).toBe('#00FF00')
+    }
+  }, 90_000)
 
   it('one confirmed in the dialog without a change stays as the file has it', async () => {
     const live = await rich()

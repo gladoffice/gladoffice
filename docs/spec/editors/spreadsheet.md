@@ -3599,9 +3599,10 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
     that rule whole and it is edited or resized, the first pair stands for all. A bar that is
     deleted or becomes another kind of rule takes its part along. Known limit: a bar pasted or
     moved to another sheet is a new one there, with what the grid knows of it; the border,
-    direction and axis are Excel's own. Acceptance (`apps/sheets/tests/format-file.test.ts`): the
-    cases of `a data bar is one rule with its part in the extension list`;
-    (`move-sheet.test.ts`)
+    direction and axis are Excel's own. So is the second part of a bar whose limit was changed to
+    a relative formula and which inserted or deleted rows split before the save. Acceptance
+    (`apps/sheets/tests/format-file.test.ts`): the cases of
+    `a data bar is one rule with its part in the extension list`; (`move-sheet.test.ts`)
     `a rule and its part in the extension list keep one id for the two, each time it is split`.
   - Known difference (`reopening switches text case and blank comparisons to Excel formulas`):
     the grid tests text case and skips blanks in a new numeric comparison. On reopening, Excel's
