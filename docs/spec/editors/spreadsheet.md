@@ -1073,6 +1073,14 @@ full-load budget takes the text the grid shows in the Region`.
   `text, a formula and a paste leave it, and so does a column whose width was set`,
   `Ctrl+Enter widens each filled column, a merged cell none`,
   `the file says the width was fitted, and the reader hands that on`.
+- **Selection past the edge (2026-12-26):** when rows or columns leave a sheet, as with the Undo of
+  an insertion, a selection that reached past the new edge ends at it, and an active cell that is
+  gone moves to the last row or column. Before, reading such a selection threw while the App drew
+  and the grid was lost. Acceptance (`selection-in-sheet.test.ts`):
+  `a whole row selected after an inserted column stays in the sheet after Undo`,
+  `a whole column selected after an inserted row stays in the sheet after Undo`,
+  `a selected line that Undo takes away gives way to the last one, its active cell too`,
+  `the selection of a sheet that is not shown is brought back too`.
 - **Phase 7:**
   - Imported `aboveAverage` conditional formats compare numeric cells against the
     range mean, offset by `stdDev` population standard deviations when requested;

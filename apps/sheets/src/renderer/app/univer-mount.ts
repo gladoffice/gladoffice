@@ -85,7 +85,7 @@ import { installUniverMenuKeys } from '../univer-menu-keys'
 import { installUniverMenuFit } from '../univer-menu-fit'
 import { installMenuInputEnter } from '../menu-input-enter'
 import { installClipboardAnchorTile } from '../clipboard-anchor-tile'
-import { installSelectionWrapGuard } from '../selection-wrap-fix'
+import { installSelectionBounds, installSelectionWrapGuard } from '../selection-wrap-fix'
 import { installCellClipAnchorFix } from '../cell-clip-anchor-fix'
 import { installBorderOverflowExclusionFix } from '../border-overflow-exclusion'
 import { installCfEmptySheetFastPath } from '../cf-empty-fast-path'
@@ -421,6 +421,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   const sheetRenameFixDisposable = installSheetRenameFix()
   // Arrow keys stop at the sheet edge instead of wrapping to the far side.
   const selectionWrapGuardDisposable = installSelectionWrapGuard(runtime)
+  const selectionBoundsDisposable = installSelectionBounds(runtime)
   // Arrows on a multi-cell selection collapse to the active cell first,
   // then move one step (Excel), instead of stepping past the range edge.
   const arrowCollapseDisposable = installArrowCollapse(runtime)
@@ -856,6 +857,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     lineMovesDisposable.dispose()
     sheetRenameFixDisposable.dispose()
     selectionWrapGuardDisposable.dispose()
+    selectionBoundsDisposable.dispose()
     arrowCollapseDisposable.dispose()
     ctrlDragFillDisposable.dispose()
     contextSubmenuReopenDisposable.dispose()
