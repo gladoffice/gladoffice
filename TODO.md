@@ -174,10 +174,10 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Found 2026-12-26. Sheets: a total `SUBTOTAL(109,[Qty])` in a totals row, with the column alone in brackets, was seen wrong in a test on real files; to be reproduced first.
     - [ ] Found 2026-12-26. Slides: a slide pasted into another deck brings a chart or an embedded workbook as its picture only.
     - [ ] Found 2026-12-26. Slides: the rail pastes the slide copied before, after text was copied in another program.
-    - [ ] Found 2026-12-26. PDF OCR: the large title of a scanned page is left out.
+    - [ ] Found 2026-12-26. PDF OCR: the large title of a scanned page is left out. Measured on 2026-12-26: Tesseract itself gives no box for a title of 96 pt above text of 14 pt, at 100, 150, 200 and 300 dpi; no filter of ours takes it. To be tried: a second pass over the empty bands of the page, scaled down.
     - [ ] Found 2026-12-26. PDF export of Docs: text in a missing SimSun has a gap at its quotation marks.
     - [ ] Found 2026-12-26. PDF: a form whose check box has the value `☐` and an empty drawing (`FilledUpForm.pdf` of LibreOffice) is shown unchecked, where Poppler draws a cross; how Acrobat shows it is not known.
-    - [ ] Found 2026-12-26. Docs: a save made in the background while the pages are being laid out can keep an old page number in the table of contents.
+    - [ ] Found 2026-12-26. Docs: a save made in the background while the pages are being laid out can keep an old page number in the table of contents. A save that took the numbers of the opened file while a layout is pending was written and not joined on 2026-12-26: they are older than those of the last layout, also in a save the person asks for right after typing. Right: the save has the pending layout run first (`pagination-controller.ts`), also behind another tab.
     - [ ] Typing below a Sheets table leaves the new row out of totals, filters and calculated columns (`workbook-ops.ts`, `table-references.ts`).
     - [x] Blank or text cells in a chart series are cached as 0, so the line drops where Excel leaves a gap (chart-series.ts) — done, 9d896198f8
     - [ ] Hidden rows with elements below a `<dimension>` of 10,000 cells or more reappear (`worksheet.rs` index, `decorations.ts`, picture measuring); CLI readers ignore `zeroHeight`. Rows hidden by `zeroHeight` and hidden columns past the grid stay hidden (hidden-tail-live.test.ts).
