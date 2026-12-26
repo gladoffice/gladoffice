@@ -187,7 +187,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] PivotTable refresh can count a new text code `007` under number 7 until the layout is rebuilt (`pivot-actions.ts`). Two mends were taken back: they parted equal numbers shown in two formats and gave wrong totals.
     - [x] Sheets formulas: a formula held after it was computed here shows the last computed value, not the saved file's — done, 557735f3aa
     - [ ] `TEXT` differs from Excel in rare formats: padding of fractions, placeholders in exponents, scaling with them, repeated elapsed units, irregular grouping, invalid formats (`number-format.ts`). Negative dates and `*` padding are to be looked at in Excel.
-    - [ ] One shared tooltip for texts cut with an ellipsis: function descriptions in Sheets, names in the music, sound and motion libraries, PDF tabs (second overflow walk, 2026-12-26).
+    - [x] One shared tooltip for texts cut with an ellipsis: function descriptions in Sheets, names in the music, sound and motion libraries, PDF tabs (second overflow walk, 2026-12-26). Done, e7f90141a1: native tooltips, no shared code.
     - [ ] Overflow walk, before its third run: a find for a dialog that stands outside the window, and the shell's components counted as seen.
     - [ ] Check phone overflow cases 16–20 and the 20 px shift on Home when “See all” wraps as templates load at 390 px in Polish and Japanese.
     - [ ] Check `MATCH(emptyCell,…,0)` in Excel. The grid finds zero and the Sheets CLI returns `#N/A`.
@@ -198,8 +198,8 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Sheets: `apps/sheets/src/renderer/app/sheet-listeners.ts` has 999 of 1,000 lines — done, 0b0cbf20f8
     - [ ] Sheets refuses to cut a sparkline of the file to another sheet; Excel moves it (`line-moves.ts`).
     - [ ] Sheets PivotTable: open once in Excel a saved file with rows inserted in a PivotTable's source (2026-12-25).
-    - [ ] Pasting over an array result outside its first cell can lose the pasted value on reopening (`held-formulas.ts`).
-    - [ ] Repeated row insertions retain moved sparklines after the Undo steps expire (`edit-journal-structure.ts`).
+    - [x] Pasting over an array result outside its first cell can lose the pasted value on reopening (`held-formulas.ts`). Done, 10abbf18ee, for fixed arrays; a spill ends, as Excel finds it blocked.
+    - [ ] Repeated row insertions retain moved sparklines after the Undo steps expire (`edit-journal-structure.ts`). Univer drops old steps without a notice, so it needs a way to learn of it (2026-12-26).
   - Slides
     - [ ] PowerPoint 365 threaded comments are named on import but cannot be read: decide whether to show them read-only
     - [x] Ungrouping an object that starts effects hands them all to its first child (with alpha/slides-anim-1224) — done, c553538c75
