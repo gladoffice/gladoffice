@@ -289,7 +289,11 @@ describe('source hashes', () => {
     const id = 'website-first-hour-sepsis-day-g33673'
     const dir = tempDir('gladoffice-tr-sources-g33673-')
     mkdirSync(join(dir, 'templates'))
-    cpSync(join(repo, 'templates', `${id}.json`), join(dir, 'templates', `${id}.json`))
+    // a copy of its own, as the shared store's files are read-only
+    writeFileSync(
+      join(dir, 'templates', `${id}.json`),
+      readFileSync(join(repo, 'templates', `${id}.json`)),
+    )
     for (const lang of LANGS) {
       mkdirSync(join(dir, 'translations', lang), { recursive: true })
       cpSync(
@@ -563,7 +567,11 @@ describe('a real template', () => {
     const id = 'presentation-a-chair-turned-inward-g31003'
     const dir = tempDir('gladoffice-tr-sources-g31003-')
     mkdirSync(join(dir, 'templates'))
-    cpSync(join(repo, 'templates', `${id}.json`), join(dir, 'templates', `${id}.json`))
+    // a copy of its own, as the shared store's files are read-only
+    writeFileSync(
+      join(dir, 'templates', `${id}.json`),
+      readFileSync(join(repo, 'templates', `${id}.json`)),
+    )
     for (const lang of LANGS) {
       mkdirSync(join(dir, 'translations', lang), { recursive: true })
       cpSync(
