@@ -2023,8 +2023,8 @@ user's reach the print, but not with fit to pages`.
     that typed that value are removed, the formula is kept. So are the cells of every
     array and data-table range (`<f t="array" ref>`, `<f t="dataTable" ref>`: legacy
     arrays, dynamic-array spills, data-table results), whose values come from that
-    formula. The editor keeps the stored results of held formulas, arrays and data
-    tables (Held values below).
+    formula. The editor keeps the stored results of held formulas and arrays
+    (Held values below).
     `<calcPr fullCalcOnLoad="1">` is set, a new `calcPr` written in schema order
     (CT_Workbook: after `sheets`, `functionGroups`, `externalReferences` and
     `definedNames`, before `oleSize` and the rest). A save that changes only formatting
@@ -2242,8 +2242,7 @@ whose target names no part refuses`.
     record 1) keeps only its own address as its `ref` on such a save, unless it is held: the spill is Excel's to compute on open, and a
     value written inside the old spill is outside every range when the reopened file is
     saved again. A fixed array keeps its extent unless a result was overwritten (Held values
-    below). A data table keeps its extent and, in the CLI, no results; the editor keeps
-    them (Held values below).
+    below). A data table keeps its extent.
     One reader (`dynamicArrayMetadata`,
     `packages/xlsx-gateway/src/glad/dynamic-array-metadata.ts`) reads the metadata
     part for the planner, which puts the first record marked dynamic on a new spill anchor
@@ -2315,7 +2314,7 @@ input used`, and from Codex review 10 `keeps a prefix binding that mc:Choice Req
 mc:Ignorable still names`, `a cell written with whitespace around = keeps one r`, `an anchor written with ref before t clears its former spill`,
     `an anchor with a comment before its formula refuses the save`, `a scalar formula
 over a spill anchor drops the extent and keeps the batch values`, `overwriting a
-data-table master leaves its results to the values rule`, `a worksheet the reader cannot read fails the
+data-table master clears its former range`, `a worksheet the reader cannot read fails the
 save with a clear error`, `a calcPr inside mc:AlternateContent refuses the save`, and from round 12 `an end tag with a space is re-spelled and the next cell survives`, `a comment in the workbook relationships refuses the save`, `a cell formula inside mc:AlternateContent refuses the save`, `a worksheet that binds r to another namespace refuses a new hyperlink`, `a worksheet with a comment refuses the save`, `a worksheet with a SpreadsheetML prefix inside refuses the save`, `a processing instruction before the root refuses the save`, `a workbook written with a SpreadsheetML prefix is refused, not marked`, `shifts a canonical sheet's reference to the edited sheet`, `refuses a prefixed formula on another sheet instead of leaving it unshifted`;
     (`apps/sheets/tests/xlsx-prefixed-namespace.test.ts`) `an unedited save of a prefixed workbook refuses before writing anything`, `refuses a part that binds r to another namespace`;
     (`apps/sheets/tests/array-formula-master-save.test.ts`) `writes a plain formula over a
@@ -3765,11 +3764,6 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
     results, and they stay in the file as plain values, as shown.
     A formula without a value is computed when the file is opened here, and what Univer cannot
     compute shows its error.
-  - The results of a data table (What-If Analysis) are plain values in the grid, never computed
-    here, and the editor saves them as shown, in a workbook of any size. As with a fixed array, a
-    value written over one ends the table's extent at its first cell, or Excel would replace it;
-    written over the first cell, or with that cell deleted, the others stay as values. The CLI
-    empties both kinds of results as before.
   - The size of a row or column is no edit: on the screen every value stays, one the engine has an
     error for too (`formula-cached-fallback.ts`), and so it is in the saved file. Hiding is none
     on the screen either; a save then leaves computed formulas to be calculated on opening, as
@@ -3797,13 +3791,12 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
     `of an array end where a value stands in its way, as Excel then finds it blocked`,
     `of a fixed array reopen as shown after a paste outside its first cell`,
     `of an array reopen as shown after the row of its first cell is deleted`,
-    `of a data table reopen as shown, twice, after …`,
     `are formulas to the assistant and to who replaces a text`,
     `of a copied sheet are those of its source`,
     `of an array are not sorted apart`;
     (`packages/xlsx-gateway/tests/formula-results.test.ts`)
     `leaves a held formula its value, and a held array its results and extent`,
-    `keeps the results of a data table and of a held array without its first cell`;
+    `keeps the results of a held array without its first cell`;
     (`apps/sheets/tests/formula-gate-live.test.ts`, `a formula that throws`)
     `stops no other: held to the value of the file, or an error without one`,
     `has the value of the file again, also after it was computed here`,

@@ -283,19 +283,12 @@ describe('withoutFormulaResults', () => {
     )
   })
 
-  it('keeps the results of a data table and of a held array without its first cell', () => {
-    const rows = (ref: string, b3: string) =>
-      sheet(
-        `<row r="1"><c r="A1"><f t="dataTable" ref="${ref}" r1="E1"/><v>1</v></c><c r="B1"><v>5</v></c></row>` +
-          `<row r="2"><c r="A2"><v>2</v></c><c r="B2"><v>6</v></c></row><row r="3"><c r="A3"><v>3</v></c><c r="B3">${b3}</c></row>`,
-      )
-    const xml = rows('A1:A3', '<v>7</v>')
-    const former = [{ top: 1, left: 2, bottom: 3, right: 2 }]
-    const held = [{ top: 1, left: 2, bottom: 2, right: 2 }]
-    expect(withoutFormulaResults(xml, 'p', { former, held })).toBe(rows('A1:A3', ''))
-    // Excel would write its results over it
-    const written = new Set(['2|1'])
-    expect(withoutFormulaResults(xml, 'p', { former, held, written })).toBe(rows('A1', ''))
+  it('keeps the results of a held array without its first cell', () => {
+    const rows = (b2: string) =>
+      sheet(`<row r="1"><c r="B1"><v>5</v></c></row><row r="2"><c r="B2">${b2}</c></row>`)
+    const former = [{ top: 1, left: 2, bottom: 2, right: 2 }]
+    const held = [{ top: 1, left: 2, bottom: 1, right: 2 }]
+    expect(withoutFormulaResults(rows('<v>6</v>'), 'p', { former, held })).toBe(rows(''))
   })
 
   it('a worksheet given in bands of rows carries its array ranges across bands', () => {

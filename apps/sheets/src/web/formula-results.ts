@@ -212,10 +212,7 @@ export async function withoutFormulaValues(
       (async (part) =>
         large(original.sizes, part)
           ? []
-          : arrayRanges(
-              canonicalPart(await original.reader.readText(part), part),
-              !options.batch?.held,
-            )),
+          : arrayRanges(canonicalPart(await original.reader.readText(part), part))),
     now,
   )
   const replacements: { name: string; bytes: Uint8Array }[] = []

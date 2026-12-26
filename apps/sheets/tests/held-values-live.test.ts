@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // Formulas our engine does not compute keep the file's value through edits and in the saved file
 // (docs/spec/editors/spreadsheet.md, Held values).
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import { strFromU8, unzipSync } from 'fflate'
 import { afterEach, describe, expect, it } from 'vitest'
 import { expectBudget } from '../../../tools/testing/perf-gate.mjs'
 import { trickyBook } from './helpers/formula-book'
@@ -408,41 +408,6 @@ describe('formulas held to the value of the file', () => {
     expect(shown()).toEqual([400, 600, 200, 300, 400])
     expect(shown(await liveWorkbook(await b.save(), 'again.xlsx'))).toEqual(shown())
   }, 60_000)
-
-  it.each<[string, Edit, string, (string | number | null)[]]>([
-    ['an edit elsewhere', elsewhere, 'P1:P3', [5, 6, 7]],
-    ['a value over a result', typed(1, 15, '77'), 'P1', [5, 77, 7]],
-    ['a value over the first cell', typed(0, 15, '77'), '', [77, 6, 7]],
-    [
-      'its first row is deleted',
-      { kind: 'delete', axis: 'row', sheet: 'Ledger', at: 0, count: 1 },
-      '',
-      [6, 7, null],
-    ],
-  ])(
-    'of a data table reopen as shown, twice, after %s',
-    async (_, edit, ref, values) => {
-      const part = 'xl/worksheets/sheet1.xml'
-      const files = unzipSync(trickyBook({ P1: { f: 'TABLE', v: 5 }, P2: 6, P3: 7 }))
-      const xml = strFromU8(files[part]!).replace(
-        '<f>TABLE</f>',
-        '<f t="dataTable" ref="P1:P3" dt2D="0" dtr="0" r1="B2"/>',
-      )
-      let b = await liveWorkbook(zipSync({ ...files, [part]: strToU8(xml) }))
-      for (const next of [edit, typed(22, 12, '8')]) {
-        expect(await perform(b, next)).toBe(true)
-        await b.settle()
-        const saved = await b.save()
-        const table = /<f t="dataTable" ref="([^"]*)"/
-        expect(table.exec(strFromU8(unzipSync(saved)[part]!))?.[1] ?? '').toBe(ref)
-        b = await liveWorkbook(saved, 'again.xlsx')
-        // the helper types a number as text
-        const shown = ['P1', 'P2', 'P3'].map((at) => b.cell('Ledger', at))
-        expect(shown.map((value) => (value === null ? null : Number(value)))).toEqual(values)
-      }
-    },
-    90_000,
-  )
 
   it('are formulas to the assistant and to who replaces a text', async () => {
     const b = await after({ kind: 'insert', axis: 'row', sheet: 'Ledger', at: 0, count: 1 })

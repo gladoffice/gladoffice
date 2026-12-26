@@ -197,24 +197,24 @@ function rewrittenAddresses(cellMutations: CellMutations): Set<string> {
   return rewritten
 }
 
-/// GladOffice: a value or formula written over an array formula's anchor removes the other
-/// cells of its former range (read from the part before the edit), as Excel clears a spill
-/// when its anchor changes; they would otherwise stay as literals no formula owns. Those of
-/// a data table are left to the values rule (formula-results.ts), as the editor's grid still
-/// shows them. This runs before the batch's own edits, so a value the batch writes into the
-/// former range stays. The cells are read with the tag reader (worksheetCells); the part has the
-/// canonical spelling here (canonical-xml.ts), so the quick check for a type can be a text search.
+/// GladOffice: a value or formula written over an array or data-table formula's anchor
+/// removes the other cells of its former range (read from the part before the edit), as
+/// Excel clears a spill when its anchor changes; they would otherwise stay as literals no
+/// formula owns. This runs before the batch's own edits, so a value the batch writes into
+/// the former range stays. The cells are read with the tag reader (worksheetCells); the part
+/// has the canonical spelling here (canonical-xml.ts), so the quick check
+/// for a type can be a text search.
 export function clearRewrittenArrayRanges(
   worksheetXml: string,
   cellMutations: CellMutations,
 ): string {
-  if (!/\bt="array"/.test(worksheetXml)) return worksheetXml
+  if (!/\bt="(?:array|dataTable)"/.test(worksheetXml)) return worksheetXml
   const rewritten = rewrittenAddresses(cellMutations)
   if (rewritten.size === 0) return worksheetXml
   const cells = [...worksheetCells(worksheetXml)]
   const ranges: { anchor: string; area: { r1: number; c1: number; r2: number; c2: number } }[] = []
   for (const { address, formula } of cells) {
-    if (formula?.type !== 'array') continue
+    if (formula?.type !== 'array' && formula?.type !== 'dataTable') continue
     if (address === undefined || !rewritten.has(address) || formula.ref === undefined) continue
     const [start, end = start] = formula.ref.split(':')
     if (!start || !isGridCellAddress(start) || !end || !isGridCellAddress(end)) continue
