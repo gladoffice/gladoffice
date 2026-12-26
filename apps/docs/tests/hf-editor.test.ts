@@ -34,7 +34,7 @@ import JSZip from 'jszip'
 import { buildDocx, TINY_PNG_BASE64 } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { withPicture } from '@gladoffice/docs-core/ai/hf-access'
 import type { PmNode } from '@gladoffice/docs-core/editor/convert'
-import { box, p, run as r } from './helpers/cell-file'
+import { box, p, run as r, table } from './helpers/cell-file'
 
 const handles: HfEditorHandle[] = []
 afterEach(() => {
@@ -183,6 +183,18 @@ describe('the markup in a header line', () => {
     expect(xml).toContain(tab)
     expect(xml).not.toContain('<w:tab/>')
     expect(hfTabSegments(header.paras![0])!.segments[0].left).toEqual({ pct: 100 })
+  })
+
+  it('typing in a table-only header saves the new line below the table', async () => {
+    const xml = await editedHeader(table(p(r('Cell'))), (e) => e.commands.insertContent('Below'))
+    expect(xml).toMatch(/Cell.*<\/w:tbl>.*Below/s)
+  })
+
+  it('splitting a heading above a final table keeps both lines above it', async () => {
+    const xml = await editedHeader(p(r('Heading')) + table(p(r('Cell'))), (e) =>
+      e.chain().setTextSelection(5).splitBlock().run(),
+    )
+    expect(xml).toMatch(/Head.*<\/w:p>.*ing.*<w:tbl>.*Cell/s)
   })
 
   it('a page number added above a table that begins the header is saved above it', async () => {
