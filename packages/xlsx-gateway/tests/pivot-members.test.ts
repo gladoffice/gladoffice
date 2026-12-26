@@ -90,10 +90,10 @@ describe('PivotTable members', () => {
     expect(values(recomputePivotData({ ...definition, fields }, source).data)).toEqual([1, 2, 3])
   })
 
-  it('text keeps its spelling when it looks like a number', () => {
+  it('a member whose cells have another number format since is still found', () => {
     const members = new PivotMembers([7, 'East', null])
     expect(['7.00', '7', 'EAST', '', undefined, 'North'].map((v) => members.indexOf(v))).toEqual([
-      undefined,
+      0,
       0,
       1,
       2,

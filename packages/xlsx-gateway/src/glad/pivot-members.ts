@@ -3,9 +3,14 @@
 // saved (docs/spec/editors/spreadsheet-screen.md, A new PivotTable).
 type Cell = string | number | boolean | null | undefined
 
+/** What a value goes by, the closest first. The last finds the member of a cell that has another
+ *  number format now, "7.00" for 7, and takes "007" and "East " along. */
 function names(value: Cell): string[] {
   const text = String(value ?? '')
-  return [`=${text}`, `~${text.toLowerCase()}`]
+  const bare = text.trim().toLowerCase()
+  const number = Number(bare)
+  const exact = [`=${text}`, `~${text.toLowerCase()}`]
+  return bare === '' ? exact : [...exact, `?${Number.isFinite(number) ? number : bare}`]
 }
 
 export class PivotMembers {
@@ -15,17 +20,6 @@ export class PivotMembers {
 
   constructor(items: readonly Cell[]) {
     for (const item of items) this.add(item)
-  }
-
-  // The cache writer reads raw worksheet numbers without their display format.
-  static forRecords(items: readonly string[]) {
-    const members = new PivotMembers(items)
-    items.forEach((text, index) => {
-      const n = Number(text)
-      if (text.trim() && Number.isFinite(n) && !members.exact.has(String(n)))
-        members.exact.set(String(n), index)
-    })
-    return members
   }
 
   add(item: Cell): void {

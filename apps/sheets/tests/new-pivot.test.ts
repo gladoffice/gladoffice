@@ -71,7 +71,17 @@ beforeEach(async () => {
     ['West', 'Ann', 4],
     ['West', 'Cy', 8],
   ])
-  await addAt('F1')
+  await f.runOps([
+    {
+      op: 'add_pivot',
+      sheetId: 'data',
+      sourceRange: 'A1:C5',
+      targetCell: 'F1',
+      rowFields: ['Region'],
+      values: [{ field: 'Sales', agg: 'sum' }],
+    },
+  ])
+  await settle()
   expect(cells('F1:G4').at(-1)?.[1]).toBe(15)
 })
 const cells = (a1: string) => f.worksheet.getRange(a1).getValues()
@@ -182,65 +192,19 @@ it('a PivotTable reads its source sheet by any name, not the sheet that took the
   expect(readSheetFeatures(f.refs, 'data')).toContain(' source=Sales 2026!A1:C5 ')
 })
 
-async function addAt(targetCell: string, more = {}) {
-  const result = await f.runOps([
+it('members that differ only in case are one, on screen, after Refresh and in the records', async () => {
+  f.worksheet.getRange('A3').setValue('EAST')
+  await f.runOps([
     {
       op: 'add_pivot',
       sheetId: 'data',
       sourceRange: 'A1:C5',
-      targetCell,
+      targetCell: 'J1',
       rowFields: ['Region'],
       values: [{ field: 'Sales', agg: 'sum' }],
-      ...more,
     },
   ])
   await settle()
-  return result
-}
-
-it('a label filter matches the displayed number', async () => {
-  f.worksheet.getRange('A2').setValue(7).setNumberFormat('000')
-  await addAt('J1', { filters: [{ kind: 'label', field: 'Region', op: 'equal', value: '007' }] })
-  expect(cells('J2:K3')).toEqual([
-    ['007', 1],
-    ['Grand Total', 1],
-  ])
-})
-
-it('a report filter matches the displayed number', async () => {
-  f.worksheet.getRange('B2').setValue(7).setNumberFormat('0.00')
-  await addAt('J1', { pageFields: [{ field: 'Rep', item: '7.00' }] })
-  expect(cells('K1')).toEqual([['7.00']])
-  expect(cells('K5')).toEqual([[1]])
-})
-
-it('Refresh keeps distinct labels in totals, slicers and records', async () => {
-  f.worksheet.getRange('A2:A3').setValues([[7], [7]])
-  f.worksheet.getRange('A2:A3').setNumberFormat('0.00')
-  await addAt('J1')
-  expect(cells('J2:K2')).toEqual([['7.00', 3]])
-  f.select('J2')
-  slicer()
-  f.worksheet.getRange('A3').setValue({ v: '007', t: 1 })
-  expect(handleRefreshPivot(ctx)).toBeNull()
-  expect(cells('J2:K5')).toEqual([
-    ['7.00', 1],
-    ['West', 12],
-    ['007', 2],
-    ['Grand Total', 15],
-  ])
-  const { id, members } = slicers[0]!
-  expect(members.map(({ label }) => label)).toEqual(['7.00', 'West', '007'])
-  handleSlicerToggle(ctx, id, members[0]!.member)
-  expect(cells('K2:K4').flat()).toEqual([12, 2, 14])
-  const { parts } = await f.saved()
-  const records = parts['xl/pivotCache/pivotCacheRecords2.xml']!
-  expect([...records.matchAll(/<r><x v="(\d)"/g)].map(([, at]) => at)).toEqual(['0', '2', '1', '1'])
-})
-
-it('members that differ only in case are one, on screen, after Refresh and in the records', async () => {
-  f.worksheet.getRange('A3').setValue('EAST')
-  await addAt('J1')
   const shown = [
     ['East', 3],
     ['West', 12],
@@ -265,7 +229,19 @@ it('members that differ only in case are one, on screen, after Refresh and in th
 it.each(['new', "the file's"])(
   'a PivotTable is not laid over the report filters of another one: %s',
   async (whose) => {
-    expect((await addAt('F20', { pageFields: [{ field: 'Rep' }] })).ok).toBe(true)
+    const add = (targetCell: string, more = {}) =>
+      f.runOps([
+        {
+          op: 'add_pivot',
+          sheetId: 'data',
+          sourceRange: 'A1:C5',
+          targetCell,
+          rowFields: ['Region'],
+          values: [{ field: 'Sales', agg: 'sum' }],
+          ...more,
+        },
+      ])
+    expect((await add('F20', { pageFields: [{ field: 'Rep' }] })).ok).toBe(true)
     const { editJournal, file, pivotDefinitions } = f.state
     if (whose !== 'new') {
       const { path, outputRef, name } = sheetPivots(f.state, 'data')[1]!
@@ -276,9 +252,9 @@ it.each(['new', "the file's"])(
       Object.assign(sheet!, { pivotTables: [own], pivotRanges: [] })
     }
     // its body begins in row 22; F20:G20 is the filter
-    expect((await addAt('G17')).ok).toBe(false)
+    expect((await add('G17')).ok).toBe(false)
     expect(cells('F20')).toEqual([['Rep']])
-    expect((await addAt('H17')).ok).toBe(true)
+    expect((await add('H17')).ok).toBe(true)
   },
 )
 

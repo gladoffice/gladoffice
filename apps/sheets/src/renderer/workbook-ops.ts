@@ -55,7 +55,6 @@ import { showToast } from '@gladoffice/ui/toast-bus'
 import type { OoXmlPivotConfig, PivotField } from './dialog-models'
 import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { applyFormatPatchToRange } from './univer-sync'
-import { constantCell } from './univer-sync/cell-text'
 import { putFilter, sheetFilterOn } from './univer-sync/grid-filters'
 import { aiBulkUndoGate } from './univer-state'
 import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
@@ -289,10 +288,11 @@ export function readPivotSourceGrid(
   range: {
     getRawValues(): unknown[][]
     getNumberFormats(): string[][]
+    getFormulas(): string[][]
   },
   date1904: boolean,
   valueFields: readonly string[] = [],
-) {
+): (string | number | boolean | null)[][] {
   const rawValues = range.getRawValues() as (string | number | boolean | null)[][]
   const valueColumns = new Set(
     (rawValues[0] ?? []).flatMap((header, index) =>
@@ -383,8 +383,7 @@ export function applyAiPivotAdd(
     throw err
   }
   const { width } = layout
-  const { anchor, matrix: rows, headerRows, block, location } = placePivot(layout, op.targetCell)
-  const matrix = rows.map((row) => row.map((value) => constantCell(value, false)))
+  const { anchor, matrix, headerRows, block, location } = placePivot(layout, op.targetCell)
   const height = matrix.length
   if (targetSheetId === op.sheetId && areasOverlap(block, source)) {
     throw new Error(t('appPivotOverlapSource'))
@@ -447,7 +446,11 @@ export function applyAiPivotAdd(
         padded as unknown as Parameters<ReturnType<UniverWorksheet['getRange']>['setValues']>[0],
       )
   } else {
-    targetSheet.getRange(anchor.row, anchor.column, height, width).setValues(matrix)
+    targetSheet
+      .getRange(anchor.row, anchor.column, height, width)
+      .setValues(
+        matrix as unknown as Parameters<ReturnType<UniverWorksheet['getRange']>['setValues']>[0],
+      )
   }
 
   // a value's numFmt covers its data rows and grand total, as Excel formats them
@@ -780,11 +783,13 @@ export function applyGrownPivotOutput(
   const totalColumns = Math.max(width, oldBounds.endColumn - oldBounds.startColumn + 1)
   const padded = Array.from({ length: totalRows }, (_, rowIndex) => {
     const row = block[rowIndex] ?? []
-    return Array.from({ length: totalColumns }, (_, c) => constantCell(row[c], false))
+    return Array.from({ length: totalColumns }, (_, colIndex) => row[colIndex] ?? null)
   })
   target
     .getRange(oldBounds.startRow, oldBounds.startColumn, totalRows, totalColumns)
-    .setValues(padded)
+    .setValues(
+      padded as unknown as Parameters<ReturnType<UniverWorksheet['getRange']>['setValues']>[0],
+    )
 
   return (
     `${columnLabel(oldBounds.startColumn)}${oldBounds.startRow + 1}` +

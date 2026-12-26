@@ -31,6 +31,7 @@ describe('buildPivotLayout', () => {
           ['m/d/yyyy', 'General', '$#,##0'],
           ['m/d/yyyy', 'General', '$#,##0'],
         ],
+        getFormulas: () => [[], [], []],
       },
       false,
       ['Amount'],

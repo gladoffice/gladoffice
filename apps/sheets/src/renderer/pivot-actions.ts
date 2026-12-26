@@ -255,7 +255,6 @@ function refreshSheetPivots(ctx: PivotActionContext, sheetId: string): number {
     } else {
       const newOutputRef = applyGrownPivotOutput(target, grown, data, bounds)
       adoptPivotOutput(state, sheetMeta, pivot, grown, bounds, newOutputRef)
-      syncSlicers(ctx, pivot.path, grown)
     }
     refreshed += 1
   }
@@ -750,19 +749,14 @@ function swapPanel<P extends SlicerUiState | TimelineUiState>(
  * as no command could change or remove it: its field is no longer laid out, or the PivotTable is
  * the file's, whose new definition is read only after a save.
  */
-function syncSlicers(ctx: PivotActionContext, path: string, definition: FoundPivot['definition']) {
-  const { slicers } = ctx
+export function panelsAfterPivotEdit(ctx: PivotActionContext, pivotPath: string): void {
+  const definition = pivotDefinition(ctx.lazyWorkbookRef.current!, pivotPath)
+  const { slicers, timelines } = ctx
   for (const slicer of slicers) {
-    if (slicer.pivotPath !== path) continue
+    if (slicer.pivotPath !== pivotPath) continue
     const shown = definition ? slicerMembers(definition, slicer.field) : null
     swapPanel(ctx, ctx.setSlicers, slicers, slicer, shown && { ...slicer, ...shown })
   }
-}
-
-export function panelsAfterPivotEdit(ctx: PivotActionContext, pivotPath: string): void {
-  const definition = pivotDefinition(ctx.lazyWorkbookRef.current!, pivotPath)
-  syncSlicers(ctx, pivotPath, definition)
-  const { timelines } = ctx
   for (const timeline of timelines) {
     if (timeline.pivotPath !== pivotPath) continue
     const { sharedItems = [], grouping } = definition?.fields[timeline.field] ?? {}
