@@ -229,6 +229,9 @@ function readField(doc: PdfDocument, annot: number, index: number): FormField {
   return field;
 }
 
+/** An operator that paints a path, a text, a picture or a form. */
+const PAINTS = /(?<![\w/])(?:[fFsS]|[fbB]\*?|T[jJ]|['"]|Do|sh|EI)(?!\S)/;
+
 /** The state a button stores when it is on. */
 const buttonState = (doc: PdfDocument, annot: number): string =>
   readUtf16(doc.m, (b, l) => doc.m.EPDFAnnot_GetButtonExportValue(annot, b, l));
@@ -735,10 +738,13 @@ export function setFieldValue(
       m.FORM_ForceToKillFocus(doc.form);
       if (locked) m.FPDFAnnot_SetFormFieldFlags(doc.form, annot, flags);
     }
-    // PDFium has switched the state of the group's buttons: each shows the file's own drawing for it
     if (type !== FIELD.CHECKBOX && type !== FIELD.RADIOBUTTON)
-      redrawField(doc, pageIndex, annot, true);
-    else if (!buttonState(doc, annot)) m.EPDFAnnot_GenerateFormFieldAP(annot);
+      return redrawField(doc, pageIndex, annot, true);
+    // PDFium has switched the state of the group's buttons: each shows the file's own drawing for
+    // it, unless a ticked one's paints nothing
+    const on = m.FPDFAnnot_IsChecked(doc.form, annot);
+    if (!buttonState(doc, annot) || (on && !PAINTS.test(appearanceOf(doc, annot))))
+      m.EPDFAnnot_GenerateFormFieldAP(annot);
   });
 }
 

@@ -408,6 +408,16 @@ describe('forms engine', () => {
       1,
     );
     let doc = await PdfDocument.open(bytes);
+    const ink = () =>
+      renderPage(doc, 0, { scale: 1, forms: false }).data.filter((value) => value !== 255).length;
+    // the file's drawings are empty: a chosen button is drawn all the same
+    expect(ink()).toBe(0);
+    importXfdf(doc, '<xfdf><field name="colour"><value>Red</value></field></xfdf>');
+    await flattenForms(doc);
+    doc = await reopen(doc);
+    expect(ink()).toBeGreaterThan(0);
+    doc.dispose();
+    doc = await PdfDocument.open(bytes);
     const ticked = () => readFields(doc, 0).flatMap((f, i) => (f.checked ? [i] : []));
     const buttons = 'colour Red,colour Groß,size Small,size Large,rating 1,rating 2,rating 3';
     for (const [index, button] of buttons.split(',').entries()) {
