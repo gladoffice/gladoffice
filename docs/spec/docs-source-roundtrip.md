@@ -899,6 +899,11 @@ first time offline`).
   running heads, DATE and TIME; a comment; an edited note), a field is lost when its code went and
   its result has newly come to stand outside a field. In a header or footer that still has text, a
   field without a result counts as lost when its code went.
+- **A page number of a header or footer** is lost when its part had a PAGE field and is written without
+  any, unless an edit of that kind (header or footer) holds no page number or settles tracked changes
+  there. Its digit is never compared, as the same digit in other text refused good saves (decision,
+  2026-12-26). One of several numbers lost in a part, and one lost beside an edited strip of the same
+  kind without a number, go unseen.
 - **Links.** A HYPERLINK field the reader folds into a link counts as its target; in the
   written part a `w:hyperlink` to the same target (`w:anchor="x"` for `"#x"`) counts for it,
   so a link field written as a link saves, and one written as plain text refuses.
@@ -997,6 +1002,8 @@ note; each paragraph that can be typed in is typed in five times, saved and open
 - `a link folded into a field, its paragraph centred, saves as the field`
 - `a footer link held as a HYPERLINK field, written as its text, refuses`
 - `a note holding a MERGEFIELD, written without it, refuses`
+- `the page number of a footer, lost by the writer, refuses, edited or not`
+- `a page number the person took out of a footer, or replaced by its digit, saves`
 - `deleting a note with PAGE and typing Appendix 1 in another saves`
 - `a reference in a cell text box written as text refuses`
 - `a formula column deleted saves`

@@ -109,7 +109,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] An HTML page loses the id on its <body> without a note (html-page.ts) — done, html-page.ts
     - [x] Deleting a comment that has no anchor in the text has no Undo step — done, comment-delete-undo.test.ts
     - [x] Choosing the same place again in the Position gallery for a margin-aligned picture may save it as column or paragraph (untested) — done, block-picture-frame.test.ts
-    - [ ] Word field check: a lost PAGE field in headers and footers goes unseen
+    - [x] Word field check: a lost PAGE field in headers and footers goes unseen — done, field-guard.test.ts "the page number of a footer, lost by the writer, refuses, edited or not"
     - [ ] Docs: a bound text box cut and pasted under Track Changes is bound only in its deleted original. Binding the copy too was built twice and not joined on 2026-12-26: the copy took the binding of another control without an id (alpha/small-docs-1226, ../tmp/rev-docs4).
     - [x] Docs: Accept or Reject after Next settled the inserted cell or row round the highlighted struck word — done, revisions.test.ts
     - [ ] Docs: where a struck word is all the text of an inserted cell or row, both changes have the same highlight, and Accept or Reject settles the cell or row though Previous went to the word; a caret in any struck word there settles the cell or row too (`currentRevision` in `revisions.ts`).

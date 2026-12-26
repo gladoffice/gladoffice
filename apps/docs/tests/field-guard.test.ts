@@ -217,6 +217,36 @@ describe('a field the document holds, lost by the writer, refuses', () => {
     )
   })
 
+  const numbered = { text: `Page ${PAGE_MARK}`, pageNumber: true }
+  const lose = finisher(frozen, 'word/footer1.xml')
+
+  it('the page number of a footer, lost by the writer, refuses, edited or not', async () => {
+    for (const code of ['PAGE', 'PAGE \\* MERGEFORMAT']) {
+      const source = await hf('footer', run('Page ') + field(code, '1'))
+      for (const options of [undefined, { footer: numbered }]) {
+        saved(await editAndSave(source, () => options))
+        const outcome = await editAndSave(source, () => options, lose)
+        expect(outcome.refused).toMatch(/^word\/footer1\.xml: PAGE/)
+      }
+    }
+  })
+
+  it('a page number the person took out of a footer, or replaced by its digit, saves', async () => {
+    const source = await hf('footer', field('PAGE', '1') + run(' of ') + field('PAGE', '1'))
+    for (const footer of [{ text: '1' }, { text: '' }, numbered])
+      saved(await editAndSave(source, () => ({ footer })))
+    // the first page's number stays, the other footer's goes
+    saved(await editAndSave(source, () => ({ footer: { text: '1' }, footerFirst: numbered })))
+    // a deletion of it that another author tracked, accepted
+    const struck = `<w:del w:id="1" w:author="Ann">${field('PAGE', '1').replaceAll('w:instrText', 'w:delInstrText').replaceAll('w:t>', 'w:delText>').replaceAll('<w:t ', '<w:delText ')}</w:del>`
+    const tracked = await hf('footer', run('Plain') + struck)
+    const footer = { text: 'Plain', keepContent: true, revisionsResolved: [{ mode: 'accept' }] }
+    const { bytes } = saved(
+      await editAndSave(tracked, () => ({ footer }) as Parameters<typeof heldFields>[1]),
+    )
+    expect(strFromU8(unzipSync(bytes)['word/footer1.xml']!)).not.toContain('PAGE')
+  })
+
   it('a note holding a MERGEFIELD, written without it, refuses', async () => {
     const source = await notes({ '1': field('MERGEFIELD Name', '«Name»') })
     expect(() => checkFields(source, partAfter(source, 'word/footnotes.xml', frozen), {})).toThrow(

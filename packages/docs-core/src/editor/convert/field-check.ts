@@ -5,6 +5,8 @@
 import {
   convertibleHyperlink,
   decodeEntities as decode,
+  type HeaderFooter,
+  PAGE_MARK,
   type Run,
   type SaveOptions,
   type TextboxDisplay,
@@ -17,6 +19,7 @@ import { fieldRefusal } from './field-refusal'
 
 /** the header and footer reader keeps page numbers and running heads; any other field is text */
 const HF_MODELED = /^(?:PAGE|NUMPAGES|STYLEREF|DATE|TIME)\b/i
+const PAGE = /^(?:locked )?PAGE\b/i
 
 /** a field's markup, and the text its result shows */
 const MARK =
@@ -120,7 +123,8 @@ function writtenLinks(xml: string, rels: string): string[] {
   })
 }
 
-/** the codes of the fields each part's text holds in the editor, by the part's name */
+/** the codes of the fields each part's text holds in the editor, by the part's name; `numbered`: the
+ * kinds, header or footer, of which no edit took a page number out */
 export type HeldFields = Partial<Record<string, string[]>>
 
 /** one field in several runs is those with its id, or without one those with its code */
@@ -168,8 +172,18 @@ export function heldFields(doc: PmNode, options: SaveOptions = {}): HeldFields {
     document: bodyCodes(doc, new Set()),
     footnotes: notes(options.footnotes),
     endnotes: notes(options.endnotes),
+    numbered: (['header', 'footer'] as const).filter((kind) => {
+      const edits = [options[kind], options[`${kind}First`], options[`${kind}Even`]]
+      for (const edit of options.sectionHf ?? []) if (edit.kind === kind) edits.push(edit.hf)
+      return edits.every((hf) => hf === undefined || keepsNumber(hf))
+    }),
   }
 }
+
+/** an accepted or rejected change may have taken a number that the edited lines still show */
+const keepsNumber = (hf: HeaderFooter): boolean =>
+  !hf.revisionsResolved?.length &&
+  (!!hf.pageNumber || JSON.stringify([hf.text, hf.paras]).includes(PAGE_MARK))
 
 const FIELD_MARKUP = ['fldChar', 'fldSimple', 'instrText']
 const relsOf = (part: string) => part.replace(/([^/]*)$/, '_rels/$1.rels')
@@ -212,6 +226,10 @@ export function checkFields(source: Uint8Array, written: Uint8Array, held: HeldF
     const known = new Set(codes)
     const kind = /^word\/([a-z]+)\d*\.xml$/i.exec(name)?.[1]?.toLowerCase() ?? ''
     const gone = lost((held[kind] ?? []).filter((code) => known.has(code)))
+    // of several numbers the person may have taken one out, and its digit alone says nothing
+    const number = codes.find((code) => PAGE.test(code))
+    if (out && number && held.numbered?.includes(kind) && !written.some((code) => PAGE.test(code)))
+      gone.push(number)
     if (kind !== 'document') {
       const missing = new Set(lost(codes).filter((code) => !HF_MODELED.test(code)))
       const times = (s: string, part: string) => s.split(part).length
