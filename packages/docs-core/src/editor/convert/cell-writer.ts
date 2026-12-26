@@ -213,7 +213,17 @@ export function cellWriter(
         const from = model.rows[r]!.filter((cell) => !cell.gridGap).map(
           (cell) => opened[r]![live.indexOf(cell)]?.at ?? [],
         )
-        for (const own of new Set(from.flat().map((at) => at.row))) {
+        const origins = new Set(from.flat().map((at) => at.row))
+        // A wrapper with another cell takes precedence over one confined to the merge.
+        for (const own of origins)
+          for (const { from: start, to } of cells[own]!) {
+            const inside = (at: OpenedCell['at'][number]) =>
+              at.row === own && at.cell >= start && at.cell <= to
+            const hits = from.map((parts) => parts.filter(inside))
+            if (hits.filter((parts) => parts.length).length > 1)
+              for (const [i, parts] of hits.entries()) if (parts.length) from[i] = parts
+          }
+        for (const own of origins) {
           if (!cells[own]!.length) continue
           const places = from.map((parts) => parts.map((at) => (at.row === own ? at.cell : -1)))
           row = withControlsAround(row, 'tc', places, cells[own]!, placed)

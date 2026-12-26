@@ -57,6 +57,11 @@ describe('valueText', () => {
 })
 
 describe('textFunction', () => {
+  it('TEXT keeps fractional and scientific currency prices', () => {
+    expect(textFunction(12.375, '$# ?/8', false)).toBe('$12 3/8')
+    expect(textFunction(0.0012345, '$0.00E+00', false)).toBe('$1.23E-03')
+  })
+
   it('TEXT rounds currency and signed sections without switching to the zero section', () => {
     expect(textFunction(1.005, '$#,##0.00', false)).toBe('$1.01')
     expect(textFunction(-1.005, '#,##0.00;(#,##0.00)', false)).toBe('(1.01)')

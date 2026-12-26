@@ -3,6 +3,7 @@
 import { CellValueType } from '@univerjs/core'
 import { functionDate } from '@univerjs/engine-formula'
 import { usesLocaleDependentFunction } from '../formula-closure'
+import { bareFormat } from '@gladoffice/sheets-core/numfmt-dbnum'
 import { extractFunctionNames } from '@gladoffice/sheets-core/formula-functions'
 import { mayBeArray } from '@gladoffice/xlsx-gateway/glad/spill-rule'
 import { byShape, INDEX_AS_RANGE_END, NODE, nodesOf } from '../formula-parser'
@@ -155,7 +156,7 @@ function isUnknown(node: BaseAstNode, all: BaseAstNode[], array: boolean): boole
   if (kind === NODE.function && /^TEXT$/i.test(token)) {
     const format = node.getChildren()[1]?.getToken()
     if (!format?.startsWith('"')) return false
-    const code = format.slice(1, -1).replace(/""[^"]*""|\\./g, '')
+    const code = bareFormat(format.slice(1, -1))
     return /#_#\/#|e[+-]#+(?![#0?])|\[[hms]+\][^;]*\[[hms]+\]/i.test(code)
   }
   // what Univer calls a function, or a name, that it does not have; a table named in a text is none

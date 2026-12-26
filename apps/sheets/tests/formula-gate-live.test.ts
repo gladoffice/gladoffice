@@ -33,10 +33,11 @@ it('TEXT keeps the saved result for an unsupported literal format only', async (
       P2: { f: 'TEXT(B2,"[h]:mm;-[h]:mm")', v: '9600:00' },
       P3: { f: 'TEXT(B2,"|#_#/#|")', v: 'saved' },
       P4: { f: 'TEXT(B2,"|#%e-#|")', v: 'saved' },
+      P5: { f: 'TEXT(B2,"[h]"" [h]""")', v: '9600 [h]' },
     }),
   )
   await put(b, 'Ledger', 'B2', 2)
-  expect(values(b, 'P1 P2 P3 P4')).toEqual(['#VALUE!', '48:00', 'saved', 'saved'])
+  expect(values(b, 'P1 P2 P3 P4 P5')).toEqual(['#VALUE!', '48:00', 'saved', 'saved', '48 [h]'])
 })
 
 describe('a formula that throws', () => {

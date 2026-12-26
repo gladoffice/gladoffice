@@ -193,6 +193,42 @@ describe('a MusicXML measure longer than a bar can be', () => {
     ])
   })
 
+  it('musicxml keeps note times across forwards and cuts', async () => {
+    const rand = random(42)
+    const forward = (n: number) => `<forward><duration>${n}</duration></forward>`
+    for (let i = 0; i < 50; i++) {
+      const expected: number[][][] = []
+      let end = 0
+      const parts = Array.from({ length: 1 + (i % 3) }, () => {
+        const events: number[][] = []
+        expected.push(events)
+        let xml = attributes(1)
+        let at = 0
+        for (let v = 1; v <= 1 + (i % 2); v++) {
+          if (v === 2) xml += `<backup><duration>${at}</duration></backup>`
+          at = 0
+          const count = i ? 4 + Math.floor(rand() * 55) : 65
+          for (let j = 0; j < count; j++) {
+            const gap = i ? Math.floor(rand() * 4) : Number(j === 63)
+            if (gap) xml += forward(gap)
+            at += gap
+            const dur = i && rand() < 0.5 ? 2 : 1
+            events.push([at, dur, v === 1 ? 60 : 67])
+            xml += `<note><pitch><step>${v === 1 ? 'C' : 'G'}</step><octave>4</octave></pitch><duration>${dur}</duration><voice>${v}</voice></note>`
+            at += dur
+          }
+          end = Math.max(end, at)
+        }
+        return xml + forward(70) + '</measure><measure number="2">' + quarters(1)
+      })
+      const { doc } = await importMusicXml(score(parts))
+      const times = arrange(doc).tracks.map((track) =>
+        track.events.map((e) => [e.start, e.dur, ...e.pitches]).sort(),
+      )
+      expect(times, `bar ${i}`).toEqual(expected.map((events) => [...events, [end, 1, 60]].sort()))
+    }
+  })
+
   it('musicxml ignores a stray forward after a full bar', async () => {
     const { doc } = await importMusicXml(
       score([
