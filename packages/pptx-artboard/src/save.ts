@@ -50,7 +50,7 @@ import { writeNotes } from './notes'
 import { asMain, holdSequences, releaseSequences, triggerIds, triggerSequences } from './triggers'
 import { writeComments } from './comments'
 import { hideInPlace, packPptx, slideWithHidden } from './hidden'
-import { slideOfOwnIds } from './shape-ids'
+import { separateCreationIds, slideOfOwnIds } from './shape-ids'
 import { writeTheme } from './theme'
 import { writeDefaultShape } from './defaults'
 import { writeGuides } from './guides'
@@ -187,7 +187,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       continue
     }
     // `from` names its shapes by the ids the import gave them
-    slideOfOwnIds(opened, index)
+    separateCreationIds(slideOfOwnIds(opened, index))
     slideWithHidden(opened, index)
     const old = {
       ...asOpened,
