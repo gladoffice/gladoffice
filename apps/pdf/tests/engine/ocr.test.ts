@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import {
+  createRectObject,
+  createTextObject,
+  generateContent,
+  insertObject,
+} from '@/engine/pdfium/objects';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { ocrPages, pageHasText } from '@/engine/ocr';
 import { rasterizePage } from '@/engine/pdfium/redact';
@@ -55,3 +61,55 @@ describe('OCR', () => {
     doc.dispose();
   }, 120_000);
 });
+
+async function scanWithHeader(picture: boolean) {
+  const doc = await PdfDocument.open(await makeFixture('blank'));
+  const color = { r: 0, g: 0, b: 0, a: 255 };
+  function line(text: string, size: number, y: number) {
+    insertObject(
+      doc,
+      0,
+      createTextObject(doc, text, { font: 'Helvetica', size, color }, { x: 72, y, anchor: 'left' }),
+    );
+  }
+  if (picture) {
+    for (let i = 0; i < 7; i++)
+      insertObject(
+        doc,
+        0,
+        createRectObject(doc, 72 + 42 * i, 700, 36, 48 + ((i * 37) % 70), {
+          fill: { ...color, b: 160 },
+        }),
+      );
+  } else line('TITLE', 96, 700);
+  for (let i = 0; i < 6; i++) line('The quick brown fox jumps over the lazy dog', 14, 620 - i * 22);
+  generateContent(doc, 0);
+  await rasterizePage(doc, 0, 300);
+  return doc;
+}
+
+it('recovers a large scanned title above body text at its original size', async () => {
+  const doc = await scanWithHeader(false);
+  try {
+    await ocrPages(doc, [0], { assets });
+    expect(extractPageText(doc, 0)).toMatch(/^TITLE\s+The quick/);
+    const box = searchPage(doc, 0, 'TITLE')[0]!.rects[0]!;
+    expect(Math.abs(box.left - 72)).toBeLessThan(6);
+    expect(Math.abs(box.bottom - 700)).toBeLessThan(10);
+    expect(Math.abs(box.right - 328)).toBeLessThan(12);
+  } finally {
+    doc.dispose();
+  }
+}, 120_000);
+
+it('keeps a scanned picture out of the searchable text', async () => {
+  const doc = await scanWithHeader(true);
+  try {
+    await ocrPages(doc, [0], { assets });
+    expect(extractPageText(doc, 0).trim().split(/\s+/)).toEqual(
+      Array(6).fill('The quick brown fox jumps over the lazy dog').join(' ').split(' '),
+    );
+  } finally {
+    doc.dispose();
+  }
+}, 120_000);

@@ -43,6 +43,7 @@ it('OCR pages are encoded through convertToBlob as PNG', async () => {
     const page = renderPage(doc, 0, { scale, annotations: false, forms: false });
     expect(convertToBlob).toHaveBeenCalledWith({ type: 'image/png' });
     expect(raster).toEqual({
+      bands: [],
       png: new Uint8Array([7, 8, 9]),
       width: page.width,
       height: page.height,

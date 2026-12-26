@@ -66,6 +66,11 @@ lack, and a page that cannot be written fails alone`, `cancelling OCR ends every
   `the OCR dialog names the pages that could not be read` (`tests/app/pdf-agent-ocr.test.ts`), `OCR renders through the caller's renderer when given one`
   (`tests/engine/ocr-warm.test.ts`), `PDF OCR renders in the worker's copy of the open
 document` (`tests/app/page-mirror.test.ts`).
+- For the chosen orientation, OCR retries each dense ink band at least 40 pt tall
+  with no recognised word once, reduced to normal letter height. All returned words
+  need a confidence of 80 or the page threshold, whichever is higher. Their boxes return to page coordinates
+  in reading order. Acceptance: `recovers a large scanned title above body text at its original size`,
+  `keeps a scanned picture out of the searchable text` (`tests/engine/ocr.test.ts`).
 - **OCR language** (owner, 2026-11-20): the OCR dialog starts in the language last chosen
   in either OCR dialog, the PDF editor's or the image editor's (localStorage
   `gladoffice.ui.ocrLanguage`, `rememberedOcrLanguage` / `rememberOcrLanguage` in

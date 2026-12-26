@@ -2,6 +2,8 @@
 import type { PdfDocument, Rotation } from '../pdfium/document';
 import { renderPage } from '../pdfium/render';
 import { encodeRgbaAsPng } from '../text/util/externalImageEdit';
+import { inkBands } from '@gladoffice/ocr/bands';
+import { downscaleRgba } from '../pdfium/compress';
 import type { OcrRaster } from '@gladoffice/ocr';
 
 export type { OcrRaster };
@@ -28,6 +30,7 @@ export async function rasterizeForOcr(
   const scale = ocrPageScale(doc, page, dpi);
   const bmp = renderPage(doc, page, { scale, rotation, annotations: false, forms: false });
   return {
+    bands: inkBands(bmp, scale, downscaleRgba),
     png: await encodePng(bmp.data, bmp.width, bmp.height),
     width: bmp.width,
     height: bmp.height,

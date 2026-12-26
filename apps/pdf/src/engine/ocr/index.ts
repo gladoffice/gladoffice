@@ -128,7 +128,13 @@ export async function ocrPages(
             if (error && typeof error === 'object') drawErrors.add(error);
             throw error;
           });
-        return recognizeBestOrientation(worker, drawing, opts.detectOrientation ?? true);
+        return recognizeBestOrientation(
+          worker,
+          drawing,
+          opts.detectOrientation ?? true,
+          undefined,
+          minConfidence,
+        );
       },
       // a page that could not be drawn fails alone; its worker is fine
       pageOnly: (error) => !!error && typeof error === 'object' && drawErrors.has(error),
