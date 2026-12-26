@@ -188,3 +188,24 @@ it('the focus goes to More with the group it is in, and back into the row once M
   await tick()
   expect(document.activeElement).toBe(button('Cut'))
 })
+
+it('a menu open while groups fold or unfold closes, and its button takes the focus', async () => {
+  const { target, resize } = render(
+    [group('a', 'Cut'), group('b', 'Gain'), group('c', 'Zoom')],
+    100,
+    150,
+  )
+  const more = target.querySelector<HTMLButtonElement>('.gladoffice-toolbar-more')!
+  more.click()
+  flushSync()
+  const last = [...target.querySelectorAll<HTMLElement>('[role=menuitem]')].at(-1)!
+  last.focus()
+  // the row grows, but folds as before: the menu stays
+  resize(160)
+  await tick()
+  expect(document.activeElement).toBe(last)
+  resize(250)
+  await tick()
+  expect(target.querySelector('[role=menu]')).toBeNull()
+  expect(document.activeElement).toBe(more)
+})

@@ -5879,7 +5879,8 @@ buttons never fade in from the browser's own colours` (`packages/ui/tests/menu-b
   Image's rows keep their wrapping for now). Where it is too narrow, its trailing toolbar
   groups fold into a "More" (…) menu at the row's end
   (`packages/ui/src/svelte/ToolbarOverflow.svelte`), which lists the folded commands as
-  menu rows, and stays in the window, scrolling where it is longer (`dropdownOf`; Acceptance:
+  menu rows, and stays in the window, scrolling where it is longer; it closes when groups fold or unfold (`dropdownOf`; Acceptance:
+  `a menu open while groups fold or unfold closes, and its button takes the focus`,
   `audio: the last command of the folded toolbar can be reached on a phone`,
   `e2e/web/audio.spec.ts`); the tab title and the shell's end of the header keep their room at 1280 and
   390 px. Each group carries its content width on the element itself (an inline

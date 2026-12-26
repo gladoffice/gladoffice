@@ -75,19 +75,24 @@
     widths.length = elements.length
     const more = moreButton?.hidden ? 0 : (moreButton?.getBoundingClientRect().width ?? 0)
     if (more) moreWidth = more
+    const before = shown
     shown = fitGroups(
       widths.map((width) => width + gap),
       row.clientWidth,
       moreWidth,
     )
-    if (shown >= groups.length) open = false
+    // the menu would list other commands, beside a button that has moved
+    if (shown !== before) open = false
     // a control that hides drops the focus: More takes it from a group that folds, the last
     // group from More
     const focused = document.activeElement
     if ([...elements].findIndex((element) => element.contains(focused)) >= shown)
       void tick().then(() => moreButton?.focus())
-    else if (shown >= groups.length && moreButton?.parentElement?.contains(focused))
-      elements[groups.length - 1]?.querySelector<HTMLElement>('button:enabled')?.focus()
+    else if (shown !== before && moreButton?.parentElement?.contains(focused))
+      (shown < groups.length
+        ? moreButton
+        : elements[groups.length - 1]?.querySelector<HTMLElement>('button:enabled')
+      )?.focus()
   }
 
   // the row and every group are watched: a resized window or a group that grows (a meter
