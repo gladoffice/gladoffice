@@ -3,7 +3,7 @@
 import type JSZip from 'jszip'
 import { assertZipInflatesWithinLimits } from '@gladoffice/zip-gate'
 import { chartWorkbookParts, colLetter } from '@gladoffice/pptx-engine/chart-workbook'
-import { dropOldNames } from './glad/chart-old-names'
+import { dropOldNames, tableNames } from './glad/chart-old-names'
 import type {
   ChartAxis,
   ChartDisplay,
@@ -1212,7 +1212,8 @@ export async function patchChartWorkbookXlsxBase64(
     updatedSheet = updatedSheet.replace(/<dimension[^>]*\/>/, `<dimension ref="A1:${lastRef}"/>`)
 
     zip.file('xl/worksheets/sheet1.xml', updatedSheet)
-    await dropOldNames(zip, series)
+    const cells = series.map(({ name }, i) => ({ r: 1, c: i + 2, value: name }))
+    await dropOldNames(zip, await tableNames(zip, sheetFile.name, cells))
     return await zipToBase64(zip)
   } catch {
     return null

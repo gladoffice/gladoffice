@@ -242,7 +242,7 @@ describe('text put in as a whole', () => {
     expect(blocks(pasted).map((node) => node.attrs.bidi)).toEqual([true, true])
   })
 
-  it('a table after a right-to-left paragraph begins at the right', () => {
+  it('a table after a right-to-left paragraph begins at the right', async () => {
     const table = '<table><tr><td>A</td><td>B</td></tr></table>'
     const sides = (editor: Editor) =>
       editor.state.doc.content.content
@@ -252,6 +252,7 @@ describe('text put in as a whole', () => {
     const html = `${table}<p>${ARABIC}</p>${table}<p>English</p>${table}`
     insertBlocksAfter(editor, 0, parseHtmlFragment(html, { bullet: '1', ordered: '2' }))
     expect(sides(editor)).toEqual([false, true, false])
+    expect(sides((await saved(editor)).again)).toEqual([false, true, false])
     const beside = editorOf({
       type: 'doc',
       content: [{ type: 'docParagraph', attrs: { bidi: true } }],

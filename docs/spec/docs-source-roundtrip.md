@@ -758,9 +758,13 @@ nothing else. It compares the package as opened with the package as written:
 - **People** (`people.xml`) whose last comment or tracked change went.
 - **Names of a chart** whose data were edited: its workbook loses the shared strings no cell of any
   sheet shows (rich and phonetic text too, and what an older version left; the others keep their
-  indexes), and the table over the data takes the new series names. Acceptance
+  indexes). The chart's references choose the sheet and cells to edit. The table over those cells
+  takes the new names wherever it starts, including filter values and references from other sheets.
+  Acceptance
   (`packages/docx-engine/tests/glad/chart-old-names.test.ts`): `old names leave the shared strings;
-what another sheet shows keeps its index`, `the table over the data takes the new names, each once`.
+what another sheet shows keeps its index`, `the table over the data takes the new names, each once`,
+  `a chart edit follows its sheet and leaves other cells alone`, `an offset table and its filter follow the chart edit`,
+  `a formula on another sheet follows a renamed chart column`.
 
 What was unreachable when the file was opened stays, and so does what it leads to. Only the bytes
 written change, never the open document, so Undo after a save brings a comment or note back with
