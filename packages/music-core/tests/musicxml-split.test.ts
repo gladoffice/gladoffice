@@ -2,6 +2,7 @@
 // Measures longer than a bar can be (docs/spec/music/interchange.md, MusicXML): every note is
 // read or counted as left out.
 import { describe, expect, it } from 'vitest'
+import { arrange } from '../src/arrange'
 import { importMusicXml } from '../src/interchange/musicxml'
 import { eventPitches, sectionContexts, type MusicDoc } from '../src/model'
 
@@ -176,26 +177,32 @@ describe('a MusicXML measure longer than a bar can be', () => {
     expect([heads(doc, 0).length, heads(doc, 1).length, leftOut(report)]).toEqual([6, 2, 0])
   })
 
-  it('musicxml counts every note of one it cannot split', async () => {
+  it('musicxml ties staggered voices at the bar limit without changing playback', async () => {
     // the voices are never both between two notes
     const half =
       '<note><pitch><step>C</step><octave>4</octave></pitch><duration>2</duration><voice>2</voice><type>half</type></note>'
-    const held = quarters(1) + half.replaceAll('>2</voice>', '>1</voice>').repeat(34)
+    const held = quarters(1) + half.replace('>2</voice>', '>1</voice>').repeat(34)
+    const other = half.replace('>C<', '>G<').repeat(35)
     const { doc, report } = await importMusicXml(
-      score([attributes(1) + held + '<backup><duration>69</duration></backup>' + half.repeat(35)]),
+      score([attributes(1) + held + '<backup><duration>69</duration></backup>' + other]),
     )
-    expect(leftOut(report)).toBeGreaterThan(0)
-    expect(heads(doc, 0).length + leftOut(report)).toBe(70)
+    expect(leftOut(report)).toBe(0)
+    expect(arrange(doc).tracks[0]!.events.map((e) => [e.start, e.dur, e.pitches])).toEqual([
+      [0, 1, [60]],
+      ...Array.from({ length: 69 }, (_, i) => [i, 2, [i % 2 ? 60 : 67]]),
+    ])
   })
 
   it('musicxml counts what two parts of one name leave out together', async () => {
-    // never both between two notes, so no place to cut
+    // never both between two notes, and the held notes are marked
     const halves = (n: number) =>
       quarters(n).replaceAll('<duration>1<', '<duration>2<').replaceAll('quarter', 'half')
-    const held = quarters(1) + halves(34)
-    const { report } = await importMusicXml(
+    const held =
+      quarters(1) + halves(34).replaceAll('</note>', '<notations><fermata/></notations></note>')
+    const { doc, report } = await importMusicXml(
       score([attributes(1) + held, attributes(1) + halves(35)], ['Voice', 'Voice']),
     )
+    expect(heads(doc, 0).length + heads(doc, 1).length + leftOut(report)).toBe(70)
     expect(report.map((r) => r.what).filter((what) => /left out/.test(what))).toEqual([
       '5 notes past the longest bar (16 whole notes) left out',
     ])

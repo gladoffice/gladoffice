@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Measures longer than a bar can be (docs/spec/music/interchange.md, MusicXML).
-import { SLIP, typeBase } from './musicxml-notes'
+import { onGrid, SLIP, typeBase } from './musicxml-notes'
 import { child, number, value, type Xml } from './musicxml-xml'
 
 /** the longest bar the format holds: 16 whole notes, in ticks */
@@ -64,8 +64,17 @@ function timeline(measure: Xml | undefined, divisions: number): Timeline {
   return { nodes, spans, divisions, mixed }
 }
 
-/** Where to cut a measure of every part: where no note sounds and no tuplet is open, and within a
- * silence longer than a bar; none when it fits. */
+/** A mark on a note can change how it sounds if repeated on both sides of a tie. */
+function plain({ node, start, end }: Placed) {
+  if (node.name !== 'note') return true
+  return (
+    onGrid(start) &&
+    onGrid(end) &&
+    node.children.every((c) => /^(pitch|rest|duration|voice|type|dot|staff)$/.test(c.name))
+  )
+}
+
+/** Prefer cuts between notes and outside tuplets, including within a long silence. */
 function cutTimes(parts: Timeline[]): number[] {
   if (parts.some((part) => part.mixed)) return []
   const cuts: number[] = []
@@ -85,7 +94,10 @@ function cutTimes(parts: Timeline[]): number[] {
   for (const [start, end] of parts.flatMap((part) => part.spans).sort((a, b) => a[0] - b[0])) {
     rest(start)
     if (start > open - SLIP) place = start
-    if (!reach(end)) return []
+    if (!reach(end)) {
+      if (!parts.every((part) => part.nodes.every(plain))) return []
+      cuts.push((from += LONGEST_BAR))
+    }
     open = Math.max(open, end)
   }
   rest(Math.max(0, ...parts.flatMap((part) => part.nodes.map((n) => n.end))))
@@ -101,16 +113,18 @@ function pieces(measure: Xml, { nodes, divisions }: Timeline, cuts: number[]): X
       const closing = node.name === 'barline' && (node.attrs.location ?? 'right') === 'right'
       // the grace notes and marks at a cut lead into the next piece
       const own = closing ? to === Infinity : start < to - SLIP && (start > from - SLIP || !k)
-      const rest = end > start && child(node, 'rest') && start < to - SLIP && end > from + SLIP
-      if (!own && !rest) continue
+      const overlaps = end > start && start < to - SLIP && end > from + SLIP
+      if (!own && !overlaps) continue
       const begin = closing ? at : Math.max(start, from)
       const move = ((begin - at) * divisions) / 48
       if (Math.abs(move) > 1e-6) kids.push(timed(move < 0 ? 'backup' : 'forward', Math.abs(move)))
       at = begin
-      if (rest && (start < from - SLIP || end > to + SLIP)) {
+      if (overlaps && (start < from - SLIP || end > to + SLIP)) {
         at = Math.min(end, to)
         const kept = node.children.filter((c) => !['duration', 'type', 'dot'].includes(c.name))
         const { children } = timed('', ((at - begin) * divisions) / 48)
+        if (end > to + SLIP && child(node, 'pitch'))
+          children.push({ name: 'tie', attrs: { type: 'start' }, text: '', children: [] })
         kids.push({ ...node, children: [...kept, ...children] })
         continue
       }
