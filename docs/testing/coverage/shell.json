@@ -1074,7 +1074,7 @@
       "tests": [
         "apps/web/tests/components/command-palette-run.test.ts › palette New <card> makes a new document of each Home card",
         "apps/web/tests/components/command-palette.test.ts › the command palette offers New for every Home card and New Website opens a website",
-        "e2e/web/i18n.spec.ts › Ctrl+K toggles the command palette and runs a command"
+        "e2e/web/i18n.spec.ts › Ctrl+K opens the command palette and runs a command"
       ],
       "status": "covered"
     },
@@ -1431,7 +1431,7 @@
       "defined": "apps/web/src/shell-keys.ts",
       "tests": [
         "apps/web/tests/shell-keys.test.ts › Ctrl+K toggles the command palette",
-        "e2e/web/i18n.spec.ts › Ctrl+K toggles the command palette and runs a command"
+        "e2e/web/i18n.spec.ts › Ctrl+K opens the command palette and runs a command"
       ],
       "status": "covered"
     },
@@ -1736,7 +1736,7 @@
       "surface": "editor-command",
       "defined": "apps/web/src/protocol.ts",
       "tests": [
-        "e2e/web/i18n.spec.ts › Ctrl+K toggles the command palette and runs a command"
+        "e2e/web/i18n.spec.ts › Ctrl+K opens the command palette and runs a command"
       ],
       "status": "covered"
     },
