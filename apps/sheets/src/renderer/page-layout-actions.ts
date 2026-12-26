@@ -262,7 +262,7 @@ async function activeSheetPrintPayload(
   return sheetPrintPayload(ctx, worksheet, state)
 }
 
-/// What laying a sheet out for print needs (the AI's render tool has no status line).
+/// What laying a sheet out for print needs.
 type PrintPayloadContext = Pick<PageLayoutContext, 'requestVisualInstall'>
 
 /// `worksheet` (the active one) laid out as print HTML with its Page Layout
@@ -517,7 +517,6 @@ const sheetVisuals = (state: LazyWorkbookState | null, sheetId: string) =>
 /// The floating visuals of the sheet with their float DOM laid out. Install
 /// runs on a timer after load and after viewport changes, so an export that
 /// follows the load closely asks for it and waits for that install.
-/// The assistant's render waits only for the first install.
 async function settledVisualFrames(
   ctx: PrintPayloadContext,
   state: LazyWorkbookState | null,
@@ -525,12 +524,12 @@ async function settledVisualFrames(
 ): Promise<readonly InstalledVisualFrame[]> {
   const sheetId = worksheet.getSheetId()
   if (!sheetVisuals(state, sheetId).length) return []
-  const before = ctx.requestVisualInstall ? visualInstalls(sheetId) : 0
+  const before = visualInstalls(sheetId)
   // a filter resizes no frame until the next scroll, so they are always measured again: a
   // chart over the rows it hides, or shows again, would keep its old height
-  ctx.requestVisualInstall?.()
+  ctx.requestVisualInstall()
   // the first install also waits for the grid and the visuals' code, long on a slow machine
-  const deadline = Date.now() + (ctx.requestVisualInstall && before === 0 ? 15_000 : 3000)
+  const deadline = Date.now() + (before === 0 ? 15_000 : 3000)
   // an install gives no frame to an object with only hidden lines under it
   while (Date.now() < deadline && visualInstalls(sheetId) === before) {
     await new Promise((resolve) => setTimeout(resolve, 60))

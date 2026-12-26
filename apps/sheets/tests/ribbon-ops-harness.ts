@@ -173,6 +173,7 @@ export function ribbonOpsFixture(
     lazyWorkbookRef: f.refs.lazyWorkbookRef,
     setMessage,
     setPendingEdits,
+    requestVisualInstall: () => {},
     runOps,
   }
   const unexpected = (): never => {

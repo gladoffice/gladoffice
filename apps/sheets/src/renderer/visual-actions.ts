@@ -80,7 +80,7 @@ export interface VisualActionContext {
   refreshLazyVisuals: (state: LazyWorkbookState) => void
 }
 
-function queueCtxVisualInstall(ctx: VisualActionContext, runtime: UniverRuntime): void {
+export function queueCtxVisualInstall(ctx: VisualActionContext, runtime: UniverRuntime): void {
   queueVisualInstall(
     runtime,
     ctx.lazyWorkbookRef,

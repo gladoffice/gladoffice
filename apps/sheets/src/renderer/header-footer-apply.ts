@@ -26,8 +26,8 @@ export interface PageLayoutContext {
   /// Re-renders the Page Break Preview overlay when page geometry changed.
   refreshPageBreakPreview?: () => void
   /// Re-queues the floating visuals' install so a print right after load finds
-  /// their frames; optional for callers without visuals.
-  requestVisualInstall?: () => void
+  /// their frames.
+  requestVisualInstall: () => void
   /// Page-setup edits run as set_page_setup ops through the shared executor.
   runOps: (
     ops: readonly WorkbookOperation[],

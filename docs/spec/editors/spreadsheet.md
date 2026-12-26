@@ -1798,9 +1798,8 @@ where it is when lines under it are hidden`). A print area of hidden cells alone
       `a ready chart gives a hairline no extra time`), then go on
       without the ones still missing. The status after the print or export says so, as do the
       notice of an agent's export and the text of the AI's render; until 2026-12-24 nothing did.
-      One outside the print area is not counted. The AI waits for the first install, even if it
-      brings no frames (`the assistant prints without waiting again when all charts are hidden`).
-      Print and Export PDF ask for the sheet's
+      One outside the print area is not counted.
+      Print, Export PDF and the AI's render (`render shows the AI a range laid out as printed`) ask for the sheet's
       objects to be put in again and wait for that install, however many it brings; a sheet
       whose objects were never put in, as in a workbook just opened for a conversion, gets 15
       seconds instead of 3. From 2026-12-24 to 2026-12-25 such a sheet was not waited for, and

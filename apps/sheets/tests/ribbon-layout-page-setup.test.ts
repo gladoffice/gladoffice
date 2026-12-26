@@ -309,19 +309,6 @@ it('a print waits for the install it asked for: the first one, one that comes af
   }
 }, 20_000)
 
-it('the assistant prints without waiting again when all charts are hidden', async () => {
-  const f = fixture()
-  f.sheet().getRange('A1').setValue('Sales')
-  const anchor = { fromRow: 1, fromColumn: 0, toRow: 4, toColumn: 2 }
-  Object.assign(f.state.file, { visuals: [{ id: 'v1', sheetId: 'data', kind: 'chart', anchor }] })
-  f.sheet().hideRows(1, 4)
-  setInstalledVisualFrames('data', [])
-  const start = Date.now()
-  expect((await sheetPrintPayload({}, f.sheet(), f.state)).html).toContain('Sales')
-  // hang guard: the payload must not wait for a chart that is hidden
-  expect(Date.now() - start).toBeLessThan(2000)
-})
-
 it('a chart that is not ready is said to be missing from Print and Export PDF, unless it is outside the print area', async () => {
   const f = fixture()
   f.sheet().getRange('A1').setValue(1)
@@ -358,7 +345,11 @@ describe('Page Layout page breaks on an opened file', () => {
     f.select('B3')
     await f.run('page-layout:breaks:insert')
     const marked = async () => {
-      const { html } = await sheetPrintPayload({}, f.sheet(), f.state)
+      const { html } = await sheetPrintPayload(
+        { requestVisualInstall: () => {} },
+        f.sheet(),
+        f.state,
+      )
       const doc = new DOMParser().parseFromString(html, 'text/html')
       const at = (selector: string) =>
         Array.from(doc.querySelectorAll(selector)).flatMap((line, index) =>
