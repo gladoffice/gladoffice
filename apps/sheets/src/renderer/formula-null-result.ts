@@ -76,9 +76,11 @@ const dataOf = BaseReferenceObject.prototype.getCellData
 BaseReferenceObject.prototype.getCellData = function (row, column) {
   const cell = dataOf.call(this, row, column)
   if (cell?.v !== '' || cell.f) return cell
-  // Univer takes "" for no content: right for a cell the user emptied, not for a formula's result
+  // Univer takes "" for no content: right for a cell the user emptied, not for a literal or formula result
   const inSheet = this.getCurrentActiveSheetData()?.cellData.getValue(row, column)
-  return cell === inSheet && !isHeld(cell) ? cell : { ...cell, f: '=""' }
+  return cell === inSheet && !isHeld(cell) && cell.t !== CellValueType.FORCE_STRING
+    ? cell
+    : { ...cell, f: '=""' }
 }
 
 const compareText = StringValueObject.prototype.compare

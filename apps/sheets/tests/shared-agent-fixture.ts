@@ -179,6 +179,7 @@ export function workbookFixture(
     sheetProtectedRanges: new Map(),
     closure: { status: 'active', pinned: new Map() },
     formulaText: new Map(),
+    arrayFormulas: new Map(),
     cachedFormulaValues: new Map(),
   } as unknown as LazyWorkbookState
   const refs = {

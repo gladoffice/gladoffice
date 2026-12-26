@@ -116,3 +116,47 @@ describe('a formula the file has for one cell', () => {
     expect(b.sheet('Ledger').getRange('Z3').getValue()).toBe('#VALUE!')
   }, 60_000)
 })
+
+it('SUM counts the whole range chosen by IF or CHOOSE with one selector cell', async () => {
+  const b = await liveWorkbook(
+    trickyBook({
+      M1: 1,
+      N1: { f: 'SUM(IF(M1,B2:B5,C2:C5))', v: 1000 },
+      N2: { f: 'SUM(CHOOSE(M1,B2:B5,C2:C5))', v: 1000 },
+    }),
+  )
+  const sheet = b.sheet('Ledger')
+  sheet.getRange('B2').setValue(500)
+  await b.settle()
+  expect(sheet.getRange('N1:N2').getValues()).toEqual([[1100], [1100]])
+  sheet.getRange('M1').setValue(2)
+  await b.settle()
+  expect(sheet.getRange('N2').getValue()).toBe(275)
+  sheet.getRange('M1').setValue(0)
+  await b.settle()
+  expect(sheet.getRange('N1').getValue()).toBe(275)
+})
+
+it('INDIRECT follows local addresses and holds table references', async () => {
+  const b = await liveWorkbook(
+    trickyBook({
+      M1: 'Stock!B2:B4',
+      M2: 'Items[Cost]',
+      N1: { f: 'INDIRECT("Stock!$B$2")', v: 5 },
+      N2: { f: 'SUM(INDIRECT(M1))', v: 15 },
+      N3: { f: 'IFERROR(SUM(INDIRECT(M2)),0)', v: 15 },
+      N4: { f: 'N2+1', v: 16 },
+      N5: { f: 'IFERROR(INDIRECT(M2),0)' },
+    }),
+  )
+  const sheet = b.sheet('Ledger')
+  b.sheet('Stock').getRange('B2').setValue(10)
+  await b.settle()
+  expect(sheet.getRange('N1:N3').getValues()).toEqual([[10], [20], [15]])
+  sheet.getRange('M1').setValue('B2:B5')
+  await b.settle()
+  expect(sheet.getRange('N2').getValue()).toBe(1000)
+  sheet.getRange('M1').setValue('Items[Cost]')
+  await b.settle()
+  expect(sheet.getRange('N2:N5').getValues()).toEqual([[15], [15], [16], [0]])
+})

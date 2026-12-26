@@ -109,6 +109,7 @@ back`, `Undo gives back the whole text of a CSV cell past the limit, and it is s
   (`apps/sheets/tests/refused-formulas.test.ts`) `Fill Down keeps the whole row when a shifted
 formula exceeds 8,192 characters`, `a refused paste leaves the grid, Undo and saved file untouched`,
   `a costly formula pasted into a Text cell stays literal`, `Replace All refuses every sheet together`;
+  (`apps/sheets/tests/excel-limits.test.ts`) `a refused formula leaves the other writes of an assistant plan untouched`;
   (`apps/sheets/tests/save-request-schema.test.ts`) `takes any number of changes, and rows and
 columns only at Excel's limits`, `cuts a PivotTable's captions at 255 characters, never
 half a character, and keeps its items whole`; (`apps/sheets/tests/save-refused.test.ts`) `says the sheet
@@ -284,7 +285,7 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
   - Implicit intersection inside a legacy formula: of the result of a whole formula the grid takes
     the formula's own row or column (Own row below). Where Excel takes one cell of a range inside
     the formula (`SUM(Price*2)` in a file from before Excel 365), the engine reads all of it, as a
-    dynamic array does, so such a formula is held (Held values below), and so is each `INDIRECT`
+    dynamic array does, so such a formula is held (Held values below), and so is an `INDIRECT` of a name
     (forum-mso-en4-134670.xlsx, tablerefsnamed.xlsx).
   - The spill reference `F5#` (held, Held values below), the intersection operator (a space), `@`
     on a range and a sheet name holding `!` (`'!"'!A1`) are not read by Univer's lexer; the
@@ -3578,7 +3579,9 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
       `SUM(COUNTIF(r,r))`. Excel takes one cell of the range there, the engine all. A range that
       goes straight into such a function is computed (`SUM(B2:B5)`, `SUMIFS`, `INDEX`, `MATCH`), and
       so is what goes through `SUMPRODUCT`, `LOOKUP` and `AGGREGATE`, but not through an `IF` or
-      `TRANSPOSE` in them;
+      `TRANSPOSE` in them. In `SUM(IF(A1,B2:B5,C2:C5))` and `SUM(CHOOSE(A1,B2:B5,C2:C5))`
+      one cell chooses a whole range. Acceptance (`apps/sheets/tests/own-row.test.ts`)
+      `SUM counts the whole range chosen by IF or CHOOSE with one selector cell`;
     - one that takes a range, for one cell, through a function not known to go cell by cell
       (`TREND`, `ROW(B2:B5)`, `HYPERLINK("x",B2:B5)`), or through a constant (`B2:B5*{1;2}`);
       `READS_RANGE`, `BY_CELL` and `BY_CELL_IN_A_CELL` (`formula-cache.ts`) have the known
@@ -3591,8 +3594,10 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
       (`apps/sheets/tests/range-ends.test.ts`):
       `a range that ends at INDEX or OFFSET follows what they read, typed and from a file`;
     - a sum over sheets (`SUM(Jan:Mar!B2)`): other cells when a sheet comes, goes or moves;
-    - every one with `LAMBDA` in its text, as the engine can lose a variable in one, and every one
-      with `INDIRECT`, whose text can name a table, which the engine does not read there;
+    - every one with `LAMBDA` in its text, as the engine can lose a variable in one, and an `INDIRECT`
+      unless a literal or a cell gives an A1 reference in this workbook. A name or table
+      reference stays held even when supplied by a cell. Acceptance
+      (`apps/sheets/tests/own-row.test.ts`) `INDIRECT follows local addresses and holds table references`;
     - on a copied sheet, each formula that names a table: the copy's own tables get their names
       when it is saved, and until then the engine would read the source's. One without a value is
       `#VALUE!`.
@@ -3649,6 +3654,7 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
     `keep it in the saved file, where the others lose theirs, and show it when opened again`,
     `are the file's again when what was typed over them is undone`,
     `keep it when an edit changes what they read, and the status bar says so once`,
+    `name their current places after a sheet rename and a row insertion`,
     `stay, as all others do, when a row or column is resized or hidden, and when a name goes`,
     `are asked about anew when they are typed, entered or pasted again, and end under another content`,
     `are saved without a pause, however many they are and however many rows came between`,
@@ -3769,11 +3775,13 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
   `a logical value differs from every number and text, and is more than both`.
 - **Empty texts (2026-12-25).** The result `""` of a formula, computed or held, is a text: not equal
   to 0 and more than any number, `COUNTA` counts it, and `+1` on it is `#VALUE!`. An empty cell,
-  also one the user emptied, equals 0 and `""`. Univer takes both for no content
-  (`isNullCell`); `formula-null-result.ts` tells the results of formulas apart. Acceptance
+  also one the user emptied, equals 0 and `""`. An empty shared string or inline text in the file
+  counts as text too. The load uses Univer's `FORCE_STRING` type for it and the editor clears an
+  erased value to null. Acceptance
   (`apps/sheets/tests/empty-text.test.ts`):
   `the result "" of a formula is a text, and an empty cell equals 0 and ""`,
-  `a held formula with the value "" is a text for the others`.
+  `a held formula with the value "" is a text for the others`,
+  `a shared empty string counts until the cell is emptied`.
   In `COUNTIF` and its family (2026-12-25) such a `""` is some content for the criterion `"<>"` and a
   text for `"*"`; as the test of `IF` it is `#VALUE!`, like every text but TRUE and FALSE. The
   criterion `"="` is met only by a cell without a content, `""` by both. An exact `VLOOKUP` or
