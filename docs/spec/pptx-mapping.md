@@ -640,7 +640,9 @@ and the editor all have to honour them. They are listed by visible impact.
 ## Saving onto the original
 
 A deck opened from a `.pptx` saves onto that package instead of a blank one, so
-everything Slides does not change keeps its bytes. Every attribute the engine reads or
+everything Slides does not change keeps its bytes. With no edits the saver returns the
+original package byte for byte (`untouched slide settings`, `untouched inspector fields`).
+Every attribute the engine reads or
 patches is found in either quote style (XML allows both): comments, animations, layout
 and master names, placeholders, header and footer switches, colours, pasted relationships
 and offsets, content types. Acceptance: `comments, animations, layout and master names,

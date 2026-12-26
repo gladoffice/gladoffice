@@ -2,6 +2,7 @@
 // Header and Footer (docs/spec/editors.md, Header and Footer): the date, footer text and
 // slide number boxes at PowerPoint's bottom row.
 import type { ArtboardDocument, Page, TextElement } from '../types'
+import { sameTree } from '../store/same-tree'
 import { createText } from '../utils/factory'
 
 export interface FooterOptions {
@@ -68,9 +69,19 @@ export function slideNumberBox(doc: ArtboardDocument): TextElement {
 /** Apply (to `pages`) the Header and Footer boxes (mutates the pages) */
 export function applyFooter(doc: ArtboardDocument, pages: Page[], o: FooterOptions): void {
   for (const page of pages) {
-    page.elements = page.elements.filter((e) => !(e.type === 'text' && e.footer))
-    if (o.notOnTitle && isTitle(doc, page)) continue
-    if (o.date) {
+    const hide = o.notOnTitle && isTitle(doc, page)
+    const was = footerOf(page)
+    const keep = {
+      date: sameTree(was.date, o.date),
+      text: was.footer === o.footer,
+      number: was.number === o.number,
+    }
+    if (!hide && keep.date && keep.text && keep.number) continue
+    page.elements = page.elements.filter(
+      (e) => e.type !== 'text' || !e.footer || (!hide && keep[e.footer]),
+    )
+    if (hide) continue
+    if (!keep.date && o.date) {
       const el: TextElement = {
         ...footerBox(doc, 'left', o.date.auto ? '' : o.date.text),
         footer: 'date',
@@ -78,8 +89,8 @@ export function applyFooter(doc: ArtboardDocument, pages: Page[], o: FooterOptio
       if (o.date.auto) el.field = 'date'
       page.elements.push(el)
     }
-    if (o.footer !== false)
+    if (!keep.text && o.footer !== false)
       page.elements.push({ ...footerBox(doc, 'center', o.footer), footer: 'text' })
-    if (o.number) page.elements.push({ ...slideNumberBox(doc), footer: 'number' })
+    if (!keep.number && o.number) page.elements.push({ ...slideNumberBox(doc), footer: 'number' })
   }
 }

@@ -187,6 +187,7 @@ function selectField(index: number) {
 }
 function commitInput(input: HTMLInputElement | HTMLTextAreaElement, value: string) {
   fireEvent.input(input, { target: { value } });
+  fireEvent.change(input);
   fireEvent.blur(input);
 }
 

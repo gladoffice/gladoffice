@@ -6,6 +6,9 @@ Part of [editors.md](../editors.md).
 
 ### Editing additions (Slides P2, 2026-10-10)
 
+- **Untouched fields:** in Slides and Design, Enter or leaving an inspector field without
+  typing keeps imported values, including mixed selections, with no undo step
+  (`untouched inspector fields`).
 - **Superscript and subscript:** a run's `baseline` (`super`, `sub`; schema 3), drawn at
   two thirds of the size, raised or lowered (`text/dom.ts`, `export/svg.ts`). The text
   toolbar toggles them; while typing, Ctrl/⌘+Shift+= and Ctrl/⌘+= (PowerPoint's keys).
@@ -17,8 +20,9 @@ Part of [editors.md](../editors.md).
   field imports as one.
 - **Links on text:** a run's `href` (`page:<page id>` or a safe web address; schema 3).
   With text selected while editing, the Link popover links that text, in Office's blue
-  and underlined; otherwise the whole element as before. Run links follow in the show
-  and in HTML exports (`data-link-*` on the run's span). PPTX: `a:hlinkClick` on the run
+  and underlined; otherwise the whole element as before. Accepting the address
+  already shown keeps each link and the text's formatting (`untouched slide settings`).
+  Run links follow in the show and in HTML exports (`data-link-*` on the run's span). PPTX: `a:hlinkClick` on the run
   (a slide jump or an external address) both ways; a box linked as a whole keeps an
   element link. A typed address with spaces in its path (a file's name) is linked with
   `%20` for each; two addresses in the field are refused (`writes a space after the host as a
