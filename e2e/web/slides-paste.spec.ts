@@ -121,6 +121,28 @@ test('a box copied last pastes onto the slide chosen in the rail, a slide copied
   await expect(thumbs).toHaveCount(3)
 })
 
+test('text copied in another program after a slide pastes in the rail as text, not the slide', async ({
+  page,
+  context,
+}) => {
+  await allowClipboard(context)
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await openFile(page, blank)
+  const frame = await editor(page, 'slides')
+  const texts = frame.locator('.artboard-viewport .artboard-page-shell [data-el-type="text"]')
+  const thumbs = frame.locator('[data-slide-rail] [data-page-thumb]')
+  await thumbs.first().click()
+  await expect(thumbs.first()).toBeFocused()
+  await page.keyboard.press(`${MOD}+C`)
+  await frame.locator('body').evaluate(() => navigator.clipboard.writeText('Newer words'))
+  await thumbs.first().click()
+  await expect(thumbs.first()).toBeFocused()
+  await page.keyboard.press(`${MOD}+V`)
+  await expect(texts.filter({ hasText: 'Newer words' })).toHaveCount(1)
+  await expect(thumbs).toHaveCount(1)
+})
+
 test('Paste in the menu names the keys where the browser refuses the clipboard, and pastes no older box', async ({
   page,
   context,

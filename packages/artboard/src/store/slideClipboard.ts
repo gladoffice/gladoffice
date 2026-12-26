@@ -8,8 +8,12 @@ import { masterGraphicsFor } from '../masters/masters'
 import { cloneElements } from '../utils/factory'
 import { clonePageWithNewIds, resizePageContent } from '../utils/resize'
 import type { ArtboardDocument, Page, SlideLayout } from '../types'
+import { copiedElements } from './shared-copy'
 
 interface CopiedSlides {
+  /** as `copiedElements` has them, for the system clipboard */
+  id: string
+  text: string
   pages: Page[]
   /** the source deck's page size, to scale into a deck of another size */
   width: number
@@ -21,11 +25,11 @@ interface CopiedSlides {
   layouts?: Pick<SlideLayout, 'id' | 'name'>[]
 }
 
-export const {
-  get: copiedSlides,
-  set: copySlides,
-  clear: dropCopiedSlides,
-} = sharedCopy<CopiedSlides>('gladoffice-slides')
+const slidesCopy = sharedCopy<CopiedSlides>('gladoffice-slides')
+export const { get: copiedSlides, set: copySlides, clear: dropCopiedSlides } = slidesCopy
+
+/** what was copied last here, slides or elements (copying elements drops the slides) */
+export const lastCopy = () => (copiedSlides() ? slidesCopy : copiedElements)
 
 /**
  * The layout of this deck a pasted slide is on. Layout ids belong to their deck (an

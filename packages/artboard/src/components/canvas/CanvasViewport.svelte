@@ -61,7 +61,7 @@
   import { inAutoLayout } from '../responsive/ops'
   import { canvasClipboard } from './middlePaste'
   import { GLAD_CLIPBOARD, markCopy, pasteRoute } from '../../slides/paste-route'
-  import { copiedElements } from '../../store/shared-copy'
+  import { lastCopy } from '../../store/slideClipboard'
   import {
     IMAGE_DRAG_MIME,
     fillPlaceholder,
@@ -784,7 +784,8 @@
       const data = e.clipboardData
       // the clipboard can only be read now, before the first await
       const html = data?.getData('text/html') ?? ''
-      const text = data?.getData('text/plain') ?? ''
+      // Windows gives our own text back with its line ends
+      const text = (data?.getData('text/plain') ?? '').replaceAll('\r\n', '\n')
       const route = pasteRoute({
         typing: isEditableTarget(e.target),
         types: data?.types ?? [],
@@ -847,7 +848,7 @@
         return
       }
       // our own copy where the browser kept only its text (WebKit), else what is there now
-      if (text === copiedElements.get()?.text && editor.paste(undefined, from.page)) {
+      if (text === lastCopy().get()?.text && editor.paste(undefined, from.page)) {
         e?.preventDefault()
         return
       }

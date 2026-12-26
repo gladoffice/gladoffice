@@ -7,10 +7,8 @@ import { flushSync, tick } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { mountEditor, type ArtboardEditorContext } from '../../mount'
 import { editor } from '../../store/editorStore.svelte'
-import { copiedElements } from '../../store/shared-copy'
-import { GLAD_CLIPBOARD } from '../../slides/paste-route'
 import type { TextElement } from '../../types'
-import { createShape } from '../../utils/factory'
+import { createShape, createText } from '../../utils/factory'
 import { loadLazyParts } from '../lazy-parts'
 import { lastToast } from '../../../dev/src/toasts'
 
@@ -35,6 +33,10 @@ beforeAll(() => {
     unobserve() {}
     disconnect() {}
   } as never
+  document.execCommand = (command) => {
+    clipboardEvent(command)
+    return true
+  }
   Element.prototype.scrollIntoView = () => {}
   window.matchMedia = ((query: string) => ({
     matches: false,
@@ -77,6 +79,28 @@ function pick(target: HTMLElement, label: string) {
   )
   if (!item) throw new Error(`no menu item ${label}`)
   item.click()
+  flushSync()
+}
+/** what the system clipboard holds */
+let system: Record<string, string> = {}
+/** the browser's own copy, cut or paste */
+function clipboardEvent(type: string) {
+  const data = type === 'paste' ? system : {}
+  const clipboardData = {
+    types: Object.keys(data),
+    getData: (t: string) => data[t] ?? '',
+    setData: (t: string, v: string) => (data[t] = v),
+  }
+  const event = new Event(type, { bubbles: true, cancelable: true })
+  // a cancelled copy or cut writes what was set, any other leaves the clipboard as it is
+  if (!document.body.dispatchEvent(Object.assign(event, { clipboardData }))) system = data
+  flushSync()
+}
+/** a clipboard key, then the browser's own event when nothing took the key */
+function clipboardKey(target: HTMLElement, key: 'c' | 'x' | 'v') {
+  const init = { key, code: `Key${key.toUpperCase()}`, ctrlKey: true }
+  const down = new KeyboardEvent('keydown', { ...init, bubbles: true, cancelable: true })
+  if (target.dispatchEvent(down)) clipboardEvent({ c: 'copy', x: 'cut', v: 'paste' }[key])
   flushSync()
 }
 const sectionHead = (rail: HTMLElement, name: string) =>
@@ -323,27 +347,63 @@ describe('the rail buttons and keys', () => {
     editor.addPage()
     editor.setPageIndex(0)
     flushSync()
-    /** the key, then the browser's own paste event when nothing took the key */
-    const paste = () => {
-      const key = { key: 'v', code: 'KeyV', ctrlKey: true, bubbles: true, cancelable: true }
-      if (!thumbs(rail)[1]!.dispatchEvent(new KeyboardEvent('keydown', key))) return
-      const copy = copiedElements.get()!
-      const data: Record<string, string> = { [GLAD_CLIPBOARD]: copy.id }
-      const clipboardData = { types: Object.keys(data), getData: (t: string) => data[t] ?? '' }
-      const event = new Event('paste', { bubbles: true, cancelable: true })
-      document.body.dispatchEvent(Object.assign(event, { clipboardData }))
-      flushSync()
-    }
     const shapes = () => editor.page.elements.filter((e) => e.type === 'shape').length
-    editor.copyPage(1)
+    clipboardKey(thumbs(rail)[1]!, 'c')
     editor.select(['a'])
-    editor.copySelection()
+    clipboardKey(document.body, 'c')
     editor.setPageIndex(1)
-    paste()
+    clipboardKey(thumbs(rail)[1]!, 'v')
     expect([editor.doc.pages.length, editor.pageIndex, shapes()]).toEqual([2, 1, 1])
-    editor.copyPage(0)
-    paste()
+    clipboardKey(thumbs(rail)[0]!, 'c')
+    clipboardKey(thumbs(rail)[1]!, 'v')
     expect([editor.doc.pages.length, editor.pageIndex]).toEqual([3, 2])
+    clipboardKey(thumbs(rail)[2]!, 'x')
+    expect(editor.doc.pages).toHaveLength(2)
+    clipboardKey(thumbs(rail)[1]!, 'v')
+    expect(editor.doc.pages).toHaveLength(3)
+  })
+
+  it('Ctrl+V in the rail pastes text copied in another program after a slide, never the slide', async () => {
+    const { rail } = await open()
+    editor.addElements([createText({ text: 'One\nTwo' })])
+    flushSync()
+    clipboardKey(thumbs(rail)[0]!, 'c')
+    expect(system['text/plain']).toContain('One\nTwo')
+    const [words, count] = [system['text/plain']!, editor.page.elements.length]
+    system = { 'text/plain': 'Newer words' }
+    clipboardKey(thumbs(rail)[0]!, 'v')
+    await vi.waitFor(() => expect(editor.page.elements).toHaveLength(count + 1))
+    expect(editor.page.elements.at(-1)).toMatchObject({ text: 'Newer words' })
+    expect(editor.doc.pages).toHaveLength(1)
+    // where the browser kept only its text, with the line ends of Windows
+    system = { 'text/plain': words.replaceAll('\n', '\r\n') }
+    clipboardKey(thumbs(rail)[0]!, 'v')
+    await vi.waitFor(() => expect(editor.doc.pages).toHaveLength(2))
+  })
+
+  it("the thumbnail menu's Paste reads the clipboard: the slide copied, or newer text", async () => {
+    const { rail } = await open()
+    editor.addElements([createText({ text: 'Title' })])
+    editor.addPage()
+    editor.setPageIndex(0)
+    flushSync()
+    pick(thumbs(rail)[0]!, 'Copy')
+    const read = async () => [
+      {
+        types: ['text/plain'],
+        getType: async () => ({ text: async () => system['text/plain'] }),
+      },
+    ]
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { read } })
+    pick(thumbs(rail)[1]!, 'Paste')
+    await vi.waitFor(() => expect(editor.doc.pages).toHaveLength(3))
+    expect(editor.pageIndex).toBe(2)
+    system = { 'text/plain': 'Newer words' }
+    const count = editor.doc.pages[1]!.elements.length
+    pick(thumbs(rail)[1]!, 'Paste')
+    await vi.waitFor(() => expect(editor.doc.pages[1]!.elements).toHaveLength(count + 1))
+    expect(editor.doc.pages).toHaveLength(3)
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
   })
 
   it("the thumbnail menu's Paste puts copied elements on the slide clicked", async () => {

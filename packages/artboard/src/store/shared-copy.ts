@@ -12,11 +12,16 @@ export const copiedElements = sharedCopy<{ id: string; text: string; elements: C
   'gladoffice-elements',
 )
 
+/** the plain text of copied elements, for the system clipboard */
+export function wordsOf(elements: CanvasElement[]): string {
+  const text: string[] = []
+  forEachElement({ elements } as Page, (e) => void (e.type === 'text' && text.push(e.text)))
+  return text.join('\n')
+}
+
 /** false with nothing to copy: the last copy stays */
 export function copyElements(elements: CanvasElement[]): boolean {
   if (!elements.length) return false
-  const text: string[] = []
-  forEachElement({ elements } as Page, (e) => void (e.type === 'text' && text.push(e.text)))
-  copiedElements.set({ id: uid(), text: text.join('\n'), elements })
+  copiedElements.set({ id: uid(), text: wordsOf(elements), elements })
   return true
 }

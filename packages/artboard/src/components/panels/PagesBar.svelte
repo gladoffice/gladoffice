@@ -158,6 +158,10 @@
       editor.clearSelection()
       fn()
     }
+    const copySlides = () => {
+      editor.copyPage()
+      document.execCommand('copy')
+    }
     showContextMenu(x, y, [
       ...(website && page.role === 'article'
         ? [{ label: t('Post details…'), onClick: () => (postDetailsIndex = i) }, 'divider' as const]
@@ -166,15 +170,12 @@
         label: t('Cut'),
         disabled: all,
         onClick: () => {
-          editor.copyPage()
+          copySlides()
           removePages(chosen)
         },
       },
-      { label: t('Copy'), onClick: () => editor.copyPage() },
-      {
-        label: t('Paste'),
-        onClick: copiedSlides() ? () => editor.pastePages(i) : onSlide(pasteItem().onClick),
-      },
+      { label: t('Copy'), onClick: copySlides },
+      { label: t('Paste'), onClick: onSlide(pasteItem().onClick) },
       {
         label: t('Paste: keep source formatting'),
         disabled: !copiedSlides(),
@@ -232,25 +233,21 @@
     toastWithUndo(t('Slides deleted'))
   }
 
-  // the rail moves with ↑/↓ and keeps the current slide in view; Ctrl+C, X and V copy,
-  // cut and paste slides there
+  // the rail moves with ↑/↓ and keeps the current slide in view; Ctrl+C and X copy and cut
+  // slides there, and the canvas pastes for it
   let rail = $state<HTMLDivElement>()
   const railKey = (e: KeyboardEvent) => {
     const mod = e.ctrlKey || e.metaKey
     const key = letterKey(e)
-    if (mod && !e.altKey && (key === 'c' || key === 'x' || key === 'v')) {
-      // the master and its layouts are not copied, cut or pasted
+    if (mod && !e.altKey && !e.shiftKey && (key === 'c' || key === 'x')) {
+      // the master and its layouts are not copied or cut
       if (editor.masterView) return
       if ((e.target as HTMLElement).closest('input, textarea')) return
-      // no slides were copied last: the canvas pastes onto the slide chosen
-      if (key === 'v' && !copiedSlides()) return
-      e.preventDefault()
-      e.stopPropagation()
-      if (key === 'v') editor.pastePages()
-      else {
-        editor.copyPage()
-        if (key === 'x') removePages(editor.chosenPages)
-      }
+      // the key goes on, so the browser's copy event marks the system clipboard; with nothing
+      // selected the canvas copies no elements over the slides
+      editor.clearSelection()
+      editor.copyPage()
+      if (key === 'x') removePages(editor.chosenPages)
       return
     }
     if (editor.masterView) {

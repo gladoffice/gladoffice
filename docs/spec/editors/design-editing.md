@@ -367,8 +367,9 @@ template's own design`.
   Background (the page toolbar's popover), Change Background Image (a picture file,
   stretched); Hide or Show; New Comment. Ctrl/⌘+C, X, V work with the rail focused. What was
   copied last pastes, as with one clipboard: copying elements drops the copied slides in every
-  frame and tab, and the rail's Ctrl/⌘+V and Paste then go to the canvas's own paste, onto the
-  slide chosen (or clicked). A copied slide is shared with the app's other editor frames, also with one opened later
+  frame and tab, and copying slides marks the system clipboard as copying elements does. The rail's
+  Ctrl/⌘+V and Paste go to the canvas's own paste: the slides copied, after the slide chosen (or
+  clicked), or onto it whatever was copied since, here or in another program. A copied slide is shared with the app's other editor frames, also with one opened later
   (Copied elements and the clipboard, below), so it
   pastes into another deck, scaled to that deck's size with new ids. Paste (and Ctrl/⌘+V)
   uses the destination theme: the pasted slide takes the background and background
@@ -422,8 +423,11 @@ edit`, `the rail scrolls the current slide into view past a collapsed section`, 
 that changes nothing makes no undo step and leaves the deck saved`, `Ctrl+V in the rail pastes
 what was copied last: elements onto the slide chosen, else slides`, `the thumbnail menu's Paste
 puts copied elements on the slide clicked`, `elements copied after slides are the last copy, in
-every tab`; E2E `a box copied last pastes onto the slide chosen in the rail, a slide copied last
-as a slide` (`e2e/web/slides-paste.spec.ts`).
+every tab`, `Ctrl+V in the rail pastes text copied in another program after a slide, never the
+slide`, `the thumbnail menu's Paste reads the clipboard: the slide copied, or newer text`; E2E `a box
+copied last pastes onto the slide chosen in the rail, a slide copied last as a slide`, `text copied
+in another program after a slide pastes in the rail as text, not the slide`
+  (`e2e/web/slides-paste.spec.ts`).
 
 ### Bullets and numbering (Slides P3)
 
@@ -1003,12 +1007,12 @@ Copied elements and slides stay in the app (`store/shared-copy.ts`, over `shared
 sent to the app's other frames and tabs over a same-origin `BroadcastChannel`, given by the
 frame that made it to a frame that opens later, and, under a million characters, kept in the
 tab's `sessionStorage`, so a cut survives closing the document it came from. The system clipboard
-gets the copy's id (`application/x-gladoffice-elements`) and the elements' plain text, never
-their data: no page or program can bring elements in through the clipboard.
+gets the copy's id (`application/x-gladoffice-elements`) and the plain text of the elements, or of
+those on the slides, never their data: no page or program can bring elements in through the clipboard.
 
-A paste takes the copied elements only when the clipboard carries that copy's id, or no more
-than its text where a browser drops the id; anything newer pastes as itself, and an unknown
-id pastes the text beside it. Copy with nothing selected changes nothing. Paste in the
+A paste, on the canvas or in the slide rail, takes the copied elements or slides only when the
+clipboard carries that copy's id, or no more than its text where a browser drops the id; anything
+newer pastes as itself, and an unknown id pastes the text beside it. Copy with nothing selected changes nothing. Paste in the
 right-click menu reads the system clipboard and goes the same way. Where the browser refuses
 the read, it pastes nothing and says which keys paste ("Press Ctrl+V to paste"): until
 2026-12-24 it pasted the editor's own copy, however old. The desktop app allows
@@ -1036,7 +1040,7 @@ text and pictures did not paste and the editor's own copied elements did not mar
 clipboard (Chromium and Firefox fire the events on any focus). The artboard keeps one hidden
 text area as the clipboard target (`@gladoffice/ui/clipboard-target`, the usual canvas-editor
 answer): on a Ctrl/⌘+V, C or X keydown (no Alt or Shift; Ctrl/⌘+Shift+V stays the style
-paste) that no handler took (the slide rail copies and pastes slides itself), with the focus
+paste) that no handler took (the slide rail lets them through), with the focus
 on no editable element and in no modal dialog (other than one that holds the canvas, as the
 Edit image modal holds the image editor), the focus moves to it, the browser's own event
 fires there, and the focus goes back to where it was right after that event (or on the next

@@ -3,13 +3,13 @@
 // part of the canvas paste. The parser itself (`./paste-table`) loads on the paste that
 // needs it.
 import { markCopy as markClipboard } from '@gladoffice/ui/clipboard-target'
-import { copiedElements } from '../store/shared-copy'
+import { lastCopy } from '../store/slideClipboard'
 
-/** set on the system clipboard when elements are copied on the canvas: the copy's id */
+/** set on the system clipboard when elements or slides are copied: the copy's id */
 export const GLAD_CLIPBOARD = 'application/x-gladoffice-elements'
 
-/** the canvas's copy and cut listener */
-export const markCopy = (e: ClipboardEvent) => markClipboard(GLAD_CLIPBOARD, copiedElements, e)
+/** the canvas's and the slide rail's copy and cut listener */
+export const markCopy = (e: ClipboardEvent) => markClipboard(GLAD_CLIPBOARD, lastCopy(), e)
 
 /** a clipboard that may hold a table: HTML with a `<table>`, or text with tabs on lines */
 export const mayHoldTable = (html: string, text: string): boolean =>

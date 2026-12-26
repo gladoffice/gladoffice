@@ -29,7 +29,7 @@ import { clonePageWithNewIds, resizeDocument } from '../utils/resize'
 import { amended } from './edit-stamp'
 import { stackAdded } from './stack'
 import { copiedSlides, copySlides, dropCopiedSlides, pastedPages } from './slideClipboard'
-import { copiedElements, copyElements } from './shared-copy'
+import { copiedElements, copyElements, wordsOf } from './shared-copy'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
 import { recordHandEdit } from '../utils/custom'
 import { findContainer, findElement, pageHeight, replacePage } from '../utils/pages'
@@ -851,8 +851,15 @@ class EditorStore extends Steps {
     this.deleteElements(this.selection)
   }
 
-  /** paste the copied elements on that page; false without any, or when `id` names another copy */
+  /** paste what was copied last here, elements on that page or slides after it; false without
+   * any, or when `id` names another copy */
   paste(id?: string, pageId = this.page.id): boolean {
+    const slides = copiedSlides()
+    if (slides && (!id || id === slides.id)) {
+      const at = this.doc.pages.findIndex((p) => p.id === pageId)
+      this.pastePages(at < 0 ? this.pageIndex : at)
+      return true
+    }
     const copy = copiedElements.get()
     if (!copy || (id && id !== copy.id)) return false
     pasteCount++
@@ -1033,6 +1040,8 @@ class EditorStore extends Steps {
     const pages = (i === undefined ? this.chosenPages : [i]).map((k) => this.doc.pages[k]!)
     if (!pages.length) return
     copySlides({
+      id: uid(),
+      text: wordsOf(pages.flatMap((p) => p.elements)),
       pages,
       width: this.doc.width,
       height: this.doc.height,
