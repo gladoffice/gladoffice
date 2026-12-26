@@ -691,3 +691,57 @@ describe('validator: text that wraps', () => {
     expect(layout({ text: 'ຂໍ້ມູນທີ່ກ່ຽວຂ້ອງແລະຄຳແນະນຳຂອງຜູ້ຈັດ', width: 200 })).toEqual([])
   })
 })
+
+describe('validator: shape fillRule and path data', () => {
+  const tiny = (id: string, shape: Record<string, unknown>) => ({
+    id,
+    created: '2026-10-08T14:03:22Z',
+    uses: [],
+    name: 'Tiny shape',
+    category: 'poster',
+    tags: ['a', 'b', 'c'],
+    width: 800,
+    height: 600,
+    palette: ['#ffffff', '#111111'],
+    i18n: {
+      zh: { name: '图形', tags: ['一', '二', '三'] },
+      fr: { name: 'Forme', tags: ['a', 'b', 'c'] },
+    },
+    pages: [
+      {
+        id: 'p1',
+        background: '#ffffff',
+        elements: [
+          text('Inter'),
+          {
+            id: 'sh1',
+            type: 'shape',
+            shapeId: 'rect',
+            ...box,
+            fill: '#111111',
+            strokeWidth: 0,
+            ...shape,
+          },
+        ],
+      },
+    ],
+  })
+
+  it('refuses a template with a fillRule the .glad schema does not allow', () => {
+    const id = 'poster-fill-rule'
+    expect(validateTemplate(tiny(id, { fillRule: 'evenodd' }), `${id}.json`, cat)).toEqual([])
+    const errors = validateTemplate(tiny(id, { fillRule: 'nonzero' }), `${id}.json`, cat)
+    expect(errors).toHaveLength(1)
+    expect(errors[0]).toMatch(new RegExp(`${id}.*sh1.*nonzero`))
+  })
+
+  it('refuses a template with NaN in a path', () => {
+    const id = 'poster-bad-path'
+    expect(validateTemplate(tiny(id, { path: 'M0 0 L100 100 Z' }), `${id}.json`, cat)).toEqual([])
+    for (const path of ['M0 0 LNaN 10', 'M0 0 L10 undefined']) {
+      const errors = validateTemplate(tiny(id, { path }), `${id}.json`, cat)
+      expect(errors, path).toHaveLength(1)
+      expect(errors[0]).toMatch(new RegExp(`${id}.*sh1.*${path}`))
+    }
+  })
+})
