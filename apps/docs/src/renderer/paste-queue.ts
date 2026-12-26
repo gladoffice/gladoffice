@@ -10,10 +10,11 @@ import {
   moved,
   pasteReader,
   textOnlyPaste,
+  type Place,
 } from '@gladoffice/docs-core/editor/paste-source'
 import { holdContent, isContentHeld } from '@gladoffice/docs-core/phased-content'
 import { closeHistory } from '@tiptap/pm/history'
-import type { SelectionBookmark, Transaction } from '@tiptap/pm/state'
+import type { Transaction } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 import type { StoreUndo } from './document-controller.svelte'
 import type { DocumentPanels } from './document-panels.svelte'
@@ -28,14 +29,6 @@ export const pasteCode = {
     ),
 }
 pasteReader.ready = () => pasteCode.load()
-
-/** A place in the document; text put there later goes after it (`side` -1) or before it (1). */
-interface Place {
-  at: SelectionBookmark
-  side: number
-  /** at the limit of a save that waits; null once it holds no save */
-  late?: (() => void) | null
-}
 
 /** Inserts `ready`'s value where the selection is now; without `late`, null at a save's limit. */
 export type Hold = <T>(
@@ -100,17 +93,9 @@ export function createPasteQueue(
     if (view.isDestroyed) return drop(paste)
     // ProseMirror takes no paste while an input method composes
     if (view.composing) return void setTimeout(land, 50, view, paste, insert)
-    const { state } = view
-    const target = paste.at.resolve(state.doc)
-    const next = places
-      .slice(places.indexOf(paste) + 1)
-      .filter(({ at }) => at.resolve(state.doc).eq(target))
     landing = paste
     try {
-      insertAt(view, paste, () => {
-        insert()
-        for (const place of next) place.at = view.state.selection.getBookmark()
-      })
+      insertAt(view, places, paste, paste.at.resolve(view.state.doc), insert)
     } finally {
       landing = null
       drop(paste)

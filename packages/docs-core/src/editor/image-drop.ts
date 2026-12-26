@@ -53,7 +53,7 @@ export async function insertImageFilesAt(
   const sel = nearestTextSelection(editor.state.doc, pos)
   if (!sel) return 0
   editor.view.dispatch(editor.state.tr.setSelection(sel))
-  return withPlace(editor, async (insert) => {
+  return withPlace(editor, 'picture', async (insert) => {
     const pictures: Record<string, unknown>[] = []
     for (const file of files) {
       const mime = droppedImageMime(file)

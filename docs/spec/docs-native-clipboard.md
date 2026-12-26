@@ -352,7 +352,8 @@ need no permission (`apps/docs/tests/paste-word-picture.test.ts`: `the ribbon’
 paste keys when the clipboard may not be read`). A ribbon paste or Paste Special tracks one
 place through the read and picture decoding. It leaves a newer selection in place and has
 its own Undo step (`ribbon paste undoes separately from typing at its target`,
-`typing elsewhere during picture decoding keeps the new caret`).
+`typing elsewhere during picture decoding keeps the new caret`). In a header, footer or text box,
+the ribbon pastes a bitmap inline like Ctrl+V (`ribbon Paste puts a bitmap in the text box`).
 
 **Text fields.** A table cell inside a nested table, a chart's title and labels, a
 table of contents' title and page numbers, a field's text and other cells edited in

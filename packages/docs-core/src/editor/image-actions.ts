@@ -157,7 +157,7 @@ export function insertImageViaDialog(
   isCurrent: () => boolean,
   pickImage: () => Promise<PickImageResult | null>,
 ) {
-  return withPlace(editor, async (insert) => {
+  return withPlace(editor, 'picture', async (insert) => {
     const attrs = await pickedPicture(await pickImage())
     return !!attrs && isCurrent() && insert(() => placePicture(editor, attrs))
   })
@@ -179,7 +179,7 @@ export async function insertImageFromDataUrl(
   } = {},
 ): Promise<boolean> {
   if (editor.isDestroyed || !editor.isEditable || !isCurrent()) return false
-  return withPlace(editor, async (insert) => {
+  return withPlace(editor, 'picture', async (insert) => {
     const attrs = await pictureAttrsOf(dataUrl, label, size).catch(() => null)
     return !!attrs && isCurrent() && insert(() => placePicture(editor, { ...attrs, ...more }))
   })
@@ -246,7 +246,7 @@ export async function svgPictureAttrsFor(
 
 /**
  * A new picture beside the selection (docs-insert-ui.md, Place), or `over` it as a paste goes:
- * in a line of the table cell the caret is in, else a block of its own.
+ * inline in a cell, header, footer or text box, else a block of its own.
  */
 export function placePicture(
   editor: Editor,
@@ -256,8 +256,8 @@ export function placePicture(
   const chain = focus ? editor.chain().focus() : editor.chain()
   const cell = cellOf(editor.state)
   // a line of text cannot hold a 3D picture
-  if (cell && !attrs.model3d) {
-    const image = inCellImage(attrs, cell)
+  if ((cell || !editor.schema.nodes.docProtected) && !attrs.model3d) {
+    const image = inlineImage(attrs, cell)
     if (over) chain.insertContent(image).run()
     else insertInline(editor, image, chain)
     return
@@ -270,9 +270,9 @@ export function placePicture(
   insertBlock(editor, picture, over && !cell ? { from, to } : undefined, chain)
 }
 
-/** a new picture as a picture in a line of `cell`, no wider than the cell */
-function inCellImage(attrs: Record<string, unknown>, cell: PmNode): JSONContent {
-  const columns = (cell.attrs.colwidth as number[] | null) ?? []
+/** a new picture in a line, no wider than its cell */
+function inlineImage(attrs: Record<string, unknown>, cell: PmNode | null): JSONContent {
+  const columns = (cell?.attrs.colwidth as number[] | null) ?? []
   // Word's cell margins: 108 twips on each side
   const room = columns.reduce((sum, width) => sum + width, 0) - 15
   const [width, height] = [Number(attrs.imageWidthPx), Number(attrs.imageHeightPx)]

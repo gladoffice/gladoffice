@@ -2,6 +2,20 @@
 import { vi } from 'vitest'
 import type { ClipboardPayload } from '@gladoffice/docs-core/editor/paste-actions'
 
+export function picturesLoad() {
+  vi.stubGlobal(
+    'Image',
+    class {
+      naturalWidth = 100
+      naturalHeight = 100
+      onload = () => {}
+      set src(_value: string) {
+        queueMicrotask(() => this.onload())
+      }
+    },
+  )
+}
+
 export function mockClipboard(read: () => Promise<ClipboardPayload>) {
   const clipboard = {
     read: async () => {

@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { insertImageViaDialog } from '@gladoffice/docs-core/editor/image-actions'
 import {
   droppedImageMime,
   imageFilesFromDataTransfer,
@@ -122,6 +123,21 @@ describe('image file drops', () => {
       expect(image.attrs.label).toContain('one.png')
       expect(editor.state.doc.child(0).textContent).toBe('He')
       expect(editor.state.selection.$from.parent.textContent).toBe('llo')
+      editor.destroy()
+    })
+
+    it('two uploads at one caret keep their order', async () => {
+      const editor = openDoc()
+      editor.commands.setTextSelection(3)
+      const upload = (name: string) =>
+        insertImageViaDialog(
+          editor,
+          () => true,
+          async () => ({ name, mime: 'image/png', base64: 'YQ==' }),
+        )
+      await Promise.all([upload('one.png'), upload('two.png')])
+      expect(editor.state.doc.child(1).attrs.label).toContain('one.png')
+      expect(editor.state.doc.child(2).attrs.label).toContain('two.png')
       editor.destroy()
     })
 
