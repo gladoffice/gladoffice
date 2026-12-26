@@ -45,6 +45,7 @@ async function grid(region: string | undefined, date1904 = false) {
   )
   return {
     sheet,
+    clipboard,
     undo: () => runtime.univerAPI.undo(),
     copy: async (address: string) => {
       sheet.getRange(address).activate()
@@ -97,6 +98,17 @@ it('plain text reopens with the values used by SUM', async ({ onTestFinished }) 
     [559, 7, 1234.5, 0.12, '<item>'],
   ])
   expect(again.sheet('Ledger').getRange('L1:P3').getRawValues()).toEqual(values)
+})
+
+it('plain text keeps empty edge cells with Paste and the keyboard', async () => {
+  const { sheet, clipboard, paste } = await grid(undefined)
+  const text = '\t42\n30\t'
+  sheet.getRange('A1:B4').setValue(1)
+  sheet.getRange('A1').activate()
+  await clipboard.paste!({ types: ['text/plain'], getType: async () => new Blob([text]) })
+  await paste('A3', text)
+  const block = ['', 42, 30, '']
+  expect(sheet.getRange('A1:B4').getRawValues().flat()).toEqual([...block, ...block])
 })
 
 it('a column pasted in Germany is read as Germany writes it', async () => {

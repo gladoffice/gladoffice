@@ -12,7 +12,14 @@ index f7987c3ec44423e0448033f832c0741b807c51da..a7302e00473c0036415f81867ab68eae
  	}
  	_makeSelectionByTwoCells(currentCell, startSelectionRange, skeleton, rangeType, activeControl) {
  		const { actualRow, actualColumn, mergeInfo: actualMergeInfo } = currentCell;
-@@ -3937,7 +3938,7 @@
+@@ -3931,13 +3932,13 @@
+ 	return true;
+ }
+ function convertTextToTable(text) {
+-	const rows = text.trim().split("\n");
++	const rows = text.replace(/\r?\n$/, "").split(/\r?\n/);
+ 	let html = "<table>";
+ 	rows.forEach((row) => {
  		const columns = row.split("	");
  		html += "<tr>";
  		columns.forEach((column) => {

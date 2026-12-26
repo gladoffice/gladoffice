@@ -7,12 +7,14 @@ import { afterAll, expect, it, vi } from 'vitest'
 import { TableManager } from '@univerjs/preset-sheets-table'
 import type { FRange } from '@univerjs/sheets/facade'
 import { ISheetClipboardService, PREDEFINED_HOOK_NAME_PASTE } from '@univerjs/sheets-ui'
+import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { cellImagesNow } from '../src/renderer/workbook-visuals/cell-images-now'
 import { installCellClipboard } from '../src/renderer/clipboard-tsv'
 import { refuseTablePaste, TABLE_ON_TABLE } from '../src/renderer/line-moves'
 import type { LazyWorkbookState, UniverRuntime } from '../src/renderer/univer-state'
 import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
+import { trickyBook } from './helpers/formula-book'
 import { InProcessWorker } from './helpers/in-process-worker'
 import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
 import { withTable } from './helpers/table-workbook'
@@ -26,7 +28,7 @@ afterAll(() => client.dispose())
 
 async function pictureSheet() {
   const bytes = readFileSync(resolve(__dirname, '../../../fixtures/sheets/22-images-shapes.xlsx'))
-  const f = await editWorkbook(client, new Uint8Array(bytes), 1)
+  const f = await editWorkbook(client, bytes, 1)
   const injector = f.runtime.univer.__getInjector()
   const sheet = f.worksheet
   const write = vi.fn(async () => {})
@@ -51,21 +53,27 @@ it('Fill skips pictures and their destinations and explains once', async ({ onTe
   expect(f.messages).toEqual([notice, notice])
 })
 
-it('Fill upwards keeps labels aligned with pictures', async ({ onTestFinished }) => {
-  const { f, sheet, clipboard } = await pictureSheet()
-  onTestFinished(f.dispose)
-  sheet.getRange('B1').activate()
-  await clipboard.legacyPaste!('', 'keep\nold')
-  sheet.getRange('B5').setValue('label')
-  await f.command('sheet.command.auto-fill', {
-    sourceRange: sheet.getRange('B3:B5').getRange(),
-    targetRange: sheet.getRange('B1:B5').getRange(),
+it('Fill upwards shifts relative references', async ({ onTestFinished }) => {
+  onTestFinished(closeWorkbooks)
+  const b = await liveWorkbook(trickyBook({ H4: { f: 'A4' }, H5: { f: 'A5' } }))
+  await b.run('sheet.command.auto-fill', {
+    sourceRange: parseRange('H4:H5'),
+    targetRange: parseRange('H1:H5'),
     applyType: 'COPY',
   })
-  const again = await editWorkbook(client, (await f.saved()).bytes, 1)
-  onTestFinished(again.dispose)
-  expect(again.worksheet.getRange('B1:B2').getValues()).toEqual([['keep'], ['label']])
-  expect(sheet.getRange('B1:B2').getValues()).toEqual([['keep'], ['label']])
+  expect(b.sheet('Ledger').getRange('H1:H3').getFormulas()).toEqual([['=A1'], ['=A2'], ['=A3']])
+})
+
+it('Copy Cells after Series upwards repeats the original values', async ({ onTestFinished }) => {
+  onTestFinished(closeWorkbooks)
+  const b = await liveWorkbook(trickyBook({ I5: 5, I6: 6 }))
+  await b.run('sheet.command.auto-fill', {
+    sourceRange: parseRange('I5:I6'),
+    targetRange: parseRange('I1:I6'),
+    applyType: 'SERIES',
+  })
+  await b.run('sheet.command.refill', { type: 'COPY' })
+  expect(b.sheet('Ledger').getRange('I1:I4').getValues()).toEqual([[5], [6], [5], [6]])
 })
 
 it('Paste and Paste Special skip picture cells and explain once', async ({ onTestFinished }) => {

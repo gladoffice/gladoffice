@@ -25,6 +25,14 @@ export const cutText = (text: string, max: number): string =>
 export const longTextAttribute = (items: readonly string[]): string =>
   items.some((item) => item.length > 255) ? ' longText="1"' : ''
 
+/** As in Excel, taken names are compared in lower case. */
+export function takeName(prefix: string, taken: Set<string>, number: number): string {
+  while (taken.has(`${prefix}${number}`.toLowerCase())) number++
+  const name = `${prefix}${number}`
+  taken.add(name.toLowerCase())
+  return name
+}
+
 /** Excel keeps this name, in any case, for its own change log. */
 export const isReservedSheetName = (name: string): boolean => name.toLowerCase() === 'history'
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The filters of a sheet and its tables, of which the grid shows one (docs/spec/editors/
 // spreadsheet-screen.md, The filters of a sheet and its tables).
-import { ObjectMatrix, Rectangle, type ICellData } from '@univerjs/core'
+import { ObjectMatrix, Rectangle, type ICellData, type IWorksheetData } from '@univerjs/core'
 import {
   INTERCEPTOR_POINT,
   SetSelectionsOperation,
@@ -10,6 +10,7 @@ import {
 import { AddSheetTableMutation, TableManager } from '@univerjs/preset-sheets-table'
 import { FilterModel, SheetsFilterService } from '@univerjs/sheets-filter'
 import type { RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { takeName } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { renameTablesInFormula } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheet-clone'
 import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import type { SheetFilter } from '@gladoffice/sheets-core/sheet-filters'
@@ -364,16 +365,15 @@ export function dragFilters(state: LazyWorkbookState, { subUnitId, op, undo }: C
 export function copyTablesAndFilters(
   runtime: UniverRuntime,
   state: LazyWorkbookState,
-  sheetId: string,
+  { id: sheetId, cellData }: IWorksheetData,
   sourceSheetId: string,
 ) {
   const { editJournal: journal } = state
   const copies = new Map<string, string>()
+  const taken = new Set(tableAndDefinedNames(runtime, state).map((name) => name.toLowerCase()))
   for (const table of journal.tableAdds) {
     if (table.sheetId !== sourceSheetId) continue
-    const taken = tableAndDefinedNames(runtime, state).map((name) => name.toLowerCase())
-    let name = table.name
-    for (let n = 2; taken.includes(name.toLowerCase()); n++) name = `${table.name}_${n}`
+    const name = takeName(`${table.name}_`, taken, 2)
     recordTableAdd(journal, { ...table, sheetId, name })
     copies.set(table.name, name)
     if (journal.filtersEdited.delete(`${sheetId} ${table.name}`))
@@ -388,7 +388,10 @@ export function copyTablesAndFilters(
   for (const { row, column, formula } of journal.cells.get(sheetId)?.values() ?? []) {
     if (!formula) continue
     const f = renameTablesInFormula(formula, copies)
-    if (f !== formula) cells.setValue(row, column, { f })
+    if (f === formula) continue
+    // Redo inserts a fresh clone of the command's sheet.
+    cellData[row]![column]!.f = f
+    cells.setValue(row, column, { f })
   }
   if (cells.hasValue())
     runtime.univerAPI.syncExecuteCommand(SET_RANGE_VALUES_MUTATION, {
