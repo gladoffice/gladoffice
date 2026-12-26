@@ -11,10 +11,12 @@ import { createRoot } from 'react-dom/client'
 import { NEVER } from 'rxjs'
 import { ComponentManager, ISidebarService, RediContext } from '@univerjs/ui'
 import { sameBytes } from '@gladoffice/platform/same-bytes'
+import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import Dialogs from '../src/chrome/dialogs/Dialogs.svelte'
 import { selectedChartEcho } from '../src/renderer/app/chrome-echo'
 import { namesProtection } from '../src/renderer/app/names-protection'
 import { selectionHelpers } from '../src/renderer/app/selection-helpers'
+import { installPanelNumbers } from '../src/renderer/panel-numbers'
 import { createChromeActions } from '../src/renderer/app/chrome-actions'
 import { handleRibbonCommand, type RibbonCommandContext } from '../src/renderer/ribbon-actions'
 import { toSelectionFormat } from '../src/renderer/selection-format'
@@ -40,6 +42,8 @@ async function submitRule(live: Awaited<ReturnType<typeof liveWorkbook>>, sheet:
   injector.add([ComponentManager])
   injector.add([ISidebarService, { useValue: { sidebarOptions$: NEVER } as never }])
   injector.createInstance(controllers.get('ConditionalFormattingPanelController')!)
+  useRegionFormats('DE')
+  installPanelNumbers(injector, () => false)
   const Panel = injector.get(ComponentManager).get('sheet.conditional.formatting.panel')
   const rule = gridRules(live, sheet).find((r) => r.ranges[0]!.startColumn === 7)!
   const host = document.body.appendChild(document.createElement('div'))
@@ -50,12 +54,13 @@ async function submitRule(live: Awaited<ReturnType<typeof liveWorkbook>>, sheet:
       createElement(RediContext.Provider, { value: { injector } }, createElement(Panel, { rule })),
     ),
   )
-  expect(host.querySelector('input')!.value).toBe('46327')
+  expect(host.querySelector('input')!.value).toBe('1.11.2026')
   await act(async () => {
     host.querySelectorAll('button')[1]!.click()
     root.unmount()
   })
   host.remove()
+  useRegionFormats(undefined)
   vi.unstubAllGlobals()
 }
 

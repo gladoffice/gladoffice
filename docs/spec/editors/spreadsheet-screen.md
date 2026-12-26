@@ -189,6 +189,14 @@ statistics, whichever they are`.
   refused, and a filter hid every row (hand test, 2026-12-24).
 - What is typed stays as typed while the field has it. A date becomes its serial number, as Excel
   stores it. A formula keeps English notation, as in a cell.
+- Over cells of dates, the limit of a filter condition, of a number rule of the conditional formats
+  (in the list too) and of a decimal or whole number validation (in its name too) is shown as the
+  Region's short date, with the time where it has one; `1.5` came back as 46143. The first number in the
+  first column of the covered cells decides by its format, as a header may stand above; without one
+  in the first 1,000 rows, the last cell looked at. A number no text of the Region gives back
+  exactly, or below 1, stays a number. The stored number never changes, and a rule or condition opened and
+  accepted untouched changes nothing. The panels pass the covered cells on (the two patches below);
+  Data Validation's names its rule. The alert at a refused cell still writes the number.
 - A percent sign is a hundredth in a field of plain numbers. In one that counts in per cent already
   (a colour scale's, data bar's or icon set's limit, the top ten) it is the field's unit: `50%` is 50.
 - A filter condition holds a number where numbers are compared: is equal to, is not equal to,
@@ -216,7 +224,8 @@ statistics, whichever they are`.
 as a cell does and shows the Region's decimal`, `a field that counts in per cent takes a percent
 sign as its unit`, `Data Validation takes a decimal comma and keeps the plain number`, `a filter
 condition with a decimal comma hides the smaller numbers only`, `the rule list writes a rule's
-number as the Region does`, `a filter read from a file compares sizes with its number and keeps
+number as the Region does`, `a filter on a column of dates shows its limit as a date and keeps the
+number`, `a decimal rule on cells of dates shows its limits as dates, in its name too`, `a filter read from a file compares sizes with its number and keeps
 every other text as written`; (`dialog-results.test.ts`) `reads a value as the Region's cells do`,
   `finds a text of the column as it is written, also one that reads as a date, a time or a per cent`.
 

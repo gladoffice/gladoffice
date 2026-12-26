@@ -1,5 +1,5 @@
 diff --git a/lib/es/index.js b/lib/es/index.js
-index 0c811b6..5f4fbef 100644
+index 0c811b6..31f1a4d 100644
 --- a/lib/es/index.js
 +++ b/lib/es/index.js
 @@ -207,7 +207,7 @@ let FilterConditionItems;
@@ -84,21 +84,29 @@ index 0c811b6..5f4fbef 100644
  		const filterColumn = FilterConditionItems.mapToFilterColumn(this.conditionItem, this.filterConditionFormParams);
  		return this._commandService.executeCommand(SetSheetsFilterCriteriaCommand.id, {
  			unitId: this._filterModel.unitId,
-@@ -2074,6 +2069,8 @@ function FilterByCondition(props) {
+@@ -2074,7 +2069,15 @@ function FilterByCondition(props) {
  		model.onConditionFormChange(diffParams);
  	}, [model]);
  	const placeholder = localeService.t("sheets-filter-ui.panel.input-values-placeholder");
-+	// Modified by GladOffice: a number is typed and shown as the Region writes it
++	// Modified by GladOffice: a number is typed and shown as the Region writes it, a date where the column has dates
 +	const NumberInput = useDependency(ComponentManager).get("gladoffice-typed-value") || Input;
++	const typed = NumberInput !== Input && { ranges: [{
++		...model._filterModel.getRange(),
++		startRow: model._filterModel.getRange().startRow + 1,
++		startColumn: model.col
++	}] };
  	function renderSecondaryCondition(operator, val, name) {
++		const isNumber = Object.values(CustomFilterOperator).includes(operator);
  		const shouldRenderInput = FilterConditionItems.getItemByOperator(operator).numOfParameters === 1;
  		return /* @__PURE__ */ jsxs(Fragment, { children: [
-@@ -2093,7 +2090,7 @@ function FilterByCondition(props) {
+ 			name === "operator2" && /* @__PURE__ */ jsxs(RadioGroup, {
+@@ -2093,7 +2096,8 @@ function FilterByCondition(props) {
  				options: secondaryOptions,
  				onChange: (operator) => onFormParamsChange({ [name]: operator })
  			}),
 -			shouldRenderInput && /* @__PURE__ */ jsx("div", { children: /* @__PURE__ */ jsx(Input, {
-+			shouldRenderInput && /* @__PURE__ */ jsx("div", { children: /* @__PURE__ */ jsx(Object.values(CustomFilterOperator).includes(operator) ? NumberInput : Input, {
++			shouldRenderInput && /* @__PURE__ */ jsx("div", { children: /* @__PURE__ */ jsx(isNumber ? NumberInput : Input, {
++				...isNumber && typed,
  				className: "univer-mt-2",
  				value: val,
  				placeholder,

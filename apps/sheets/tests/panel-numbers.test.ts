@@ -15,7 +15,7 @@ import {
   type ICommand,
   type Injector,
 } from '@univerjs/core'
-import { DataValidatorRegistryService } from '@univerjs/data-validation'
+import { DataValidationModel, DataValidatorRegistryService } from '@univerjs/data-validation'
 import { InputNumber } from '@univerjs/design'
 import { UniverSheetsDataValidationUIPlugin } from '@univerjs/preset-sheets-data-validation'
 import { UniverSheetsFilterUIPlugin } from '@univerjs/preset-sheets-filter'
@@ -203,11 +203,14 @@ it('Data Validation takes a decimal comma and keeps the plain number', async () 
   expect(dates.rule()).toEqual({ formula1: '46115', formula2: '2026-12-31' })
 })
 
-it('a filter condition with a decimal comma hides the smaller numbers only', async () => {
+/** The filter's own panel over A1:A5, opened at its condition as often as asked. */
+function filterPanel(values: (string | number)[][], pattern?: string) {
   const f = ribbonOpsFixture(true, (univer) => univer.registerPlugin(UniverSheetsFilterPlugin))
   ends.push(() => f.dispose())
   const sheet = f.sheet()
-  sheet.getRange('A1:A5').setValues([['Preis'], [1.5], [2.5], [3.5], [30]])
+  sheet.getRange('A1:A5').setValues(values)
+  if (pattern)
+    for (const row of [1, 2, 3, 4]) sheet.getSheet().getCellRaw(row, 0)!.s = { n: { pattern } }
   const filter = sheet.getRange('A1:A5').createFilter()!
   const injector = f.runtime.univer.__getInjector()
   injector.add([ComponentManager])
@@ -242,6 +245,17 @@ it('a filter condition with a decimal comma hides the smaller numbers only', asy
     panel.changeFilterBy(2)
     return show(injector, createElement(Panel!))
   }
+  return { f, sheet, filter, injector, panel, open }
+}
+
+it('a filter condition with a decimal comma hides the smaller numbers only', async () => {
+  const { f, sheet, filter, injector, panel, open } = filterPanel([
+    ['Preis'],
+    [1.5],
+    [2.5],
+    [3.5],
+    [30],
+  ])
   const { type, shown } = open()
   act(() => panel.filterByModel.onPrimaryConditionChange('greaterThan'))
   type('2,5')
@@ -293,8 +307,91 @@ it('a filter condition with a decimal comma hides the smaller numbers only', asy
   )
 })
 
+it('a filter on a column of dates shows its limit as a date and keeps the number', async () => {
+  const { filter, panel, open } = filterPanel(
+    [['Datum'], [46142], [46143], [46144.5], [46145]],
+    'dd.mm.yyyy',
+  )
+  const { type, shown } = open()
+  act(() => panel.filterByModel.onPrimaryConditionChange('greaterThan'))
+  type('1.5')
+  expect(shown().at(-1)).toBe('1.5')
+  await act(() => panel.filterByModel.apply())
+  const criteria = () => filter.getColumnFilterCriteria(0)
+  const stored = structuredClone(criteria())
+  expect(stored).toMatchObject({ customFilters: { customFilters: [{ val: '46143' }] } })
+  expect(filter.getFilteredOutRows()).toEqual([1, 2])
+
+  const again = open()
+  expect(again.shown().at(-1)).toBe('1.5.2026')
+  await act(() => panel.filterByModel.apply())
+  expect(criteria()).toEqual(stored)
+  // a time of day is shown too; what no text of the Region gives back stays a number
+  for (const [val, text] of [
+    ['46144.5', '2.5.2026 12:00:00'],
+    ['46144.123456789', '46144,123456789'],
+    ['0.5', '0,5'],
+  ] as const) {
+    filter.setColumnFilterCriteria(0, {
+      colId: 0,
+      customFilters: { customFilters: [{ val, operator: 'greaterThan' as never }] },
+    })
+    expect(open().shown().at(-1)).toBe(text)
+  }
+})
+
+it('a decimal rule on cells of dates shows its limits as dates, in its name too', () => {
+  for (const date1904 of [false, true]) {
+    const book = validationBook(date1904)
+    const { runtime, injector } = book
+    const sheet = runtime.univerAPI.getActiveWorkbook()!.getActiveSheet()
+    sheet.getRange('A1:B3').setValues([
+      ['Datum', 'Preis'],
+      [46143, 1],
+      [46144, 2],
+    ])
+    // the numbers' own format, without the plugin that has the facade's setter
+    for (const row of [1, 2])
+      sheet.getSheet().getCellRaw(row, 0)!.s = { n: { pattern: 'dd.mm.yyyy' } }
+    installPanelNumbers(injector, book.date1904)
+    const registry = injector.get(DataValidatorRegistryService)
+    const locale = injector.get(LocaleService)
+    locale.load({
+      [locale.getCurrentLocale()]: {
+        'sheets-data-validation': { ruleName: { between: '{FORMULA1} … {FORMULA2}' } },
+      },
+    } as never)
+    const [unitId, subUnitId] = ['parity-workbook', 'sheet-1']
+    const model = injector.get(DataValidationModel)
+    const open = (type: string, startColumn: number) => {
+      const uid = type + startColumn
+      const range = { startRow: 0, endRow: 99, startColumn, endColumn: startColumn }
+      const limits = { formula1: '44681', formula2: '=B2' }
+      const rule = { uid, type, operator: 'between', ranges: [range], ...limits } as never
+      model.addRule(unitId, subUnitId, rule, 'command')
+      const validator = registry.getValidatorItem(type)!
+      const Field = injector.get(ComponentManager).get(validator.formulaInput!) as ComponentType<
+        Record<string, unknown>
+      >
+      const onChange = vi.fn()
+      const props = { isTwoFormula: true, unitId, subUnitId, ruleId: uid, value: limits, onChange }
+      const field = show(injector, createElement(Field, props))
+      return { ...field, onChange, name: validator.generateRuleName(rule) }
+    }
+    const date = date1904 ? '1.5.2026' : '30.4.2022'
+    const dates = open('decimal', 0)
+    expect(dates.shown()).toEqual([date, '=B2'])
+    expect(dates.name).toContain(`${date} … =B2`)
+    dates.type('7', 1)
+    expect(dates.onChange).toHaveBeenLastCalledWith({ formula1: '44681', formula2: '7' })
+    // cells of numbers, and a length, which is no date
+    expect(open('decimal', 1).shown()[0]).toBe('44681')
+    expect(open('textLength', 0).shown()[0]).toBe('44681')
+  }
+})
+
 it("the rule list writes a rule's number as the Region does", () => {
-  const { injector, date1904 } = validationBook()
+  const { runtime, injector, date1904 } = validationBook()
   installPanelNumbers(injector, date1904)
   const locale = injector.get(LocaleService)
   const describe = 'sheets-conditional-formatting-ui.preview.describe'
@@ -310,6 +407,13 @@ it("the rule list writes a rule's number as the Region does", () => {
   // one key for both: a number's rule and a text's
   expect(locale.t(`${describe}.equal`, 2.5 as never)).toBe('is 2,5')
   expect(locale.t(`${describe}.equal`, '2.5')).toBe('is 2.5')
+  // over cells of dates the number is one
+  const sheet = runtime.univerAPI.getActiveWorkbook()!.getActiveSheet()
+  sheet.getRange('A2').setValue({ v: 46143, s: { n: { pattern: 'dd.mm.yyyy' } } })
+  const cells = (startColumn: number) =>
+    [{ startRow: NaN, endRow: NaN, startColumn, endColumn: startColumn }] as never
+  expect(locale.t(`${describe}.equal`, 46143 as never, cells(0))).toBe('is 1.5.2026')
+  expect(locale.t(`${describe}.equal`, 46143 as never, cells(1))).toBe('is 46143')
 })
 
 it('a filter read from a file compares sizes with its number and keeps every other text as written', () => {

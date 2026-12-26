@@ -1,8 +1,40 @@
 diff --git a/lib/es/index.js b/lib/es/index.js
-index cb481ae..536cf6b 100644
+index cb481ae..7be7cab 100644
 --- a/lib/es/index.js
 +++ b/lib/es/index.js
-@@ -2642,6 +2642,12 @@
+@@ -1604,6 +1604,7 @@ function HighlightCellInput(props) {
+ 							className: "univer-w-full",
+ 							min: Number.MIN_SAFE_INTEGER,
+ 							max: Number.MAX_SAFE_INTEGER,
++							ranges: props.ranges,
+ 							value: inputNumberValue,
+ 							onChange: _onChange
+ 						})
+@@ -1628,6 +1629,7 @@ function HighlightCellInput(props) {
+ 						children: /* @__PURE__ */ jsx(InputNumber, {
+ 							min: Number.MIN_SAFE_INTEGER,
+ 							max: Number.MAX_SAFE_INTEGER,
++							ranges: props.ranges,
+ 							value: inputNumberMin,
+ 							onChange: onChangeMin
+ 						})
+@@ -1637,6 +1639,7 @@ function HighlightCellInput(props) {
+ 							className: "univer-ml-3",
+ 							min: Number.MIN_SAFE_INTEGER,
+ 							max: Number.MAX_SAFE_INTEGER,
++							ranges: props.ranges,
+ 							value: inputNumberMax,
+ 							onChange: onChangeMax
+ 						})
+@@ -1850,6 +1853,7 @@ const HighlightCellStyleEditor = (props) => {
+ 			type: subType,
+ 			operator,
+ 			rule,
++			ranges: props.ranges,
+ 			onChange: onInputChange
+ 		}, inputRenderKey),
+ 		/* @__PURE__ */ jsx("div", {
+@@ -2642,6 +2646,12 @@ const RuleEdit = (props) => {
  		});
  		return () => disposable.dispose();
  	}, []);
@@ -15,7 +47,7 @@ index cb481ae..536cf6b 100644
  	const onStyleChange = (config) => {
  		result.current = config;
  	};
-@@ -2657,17 +2663,20 @@
+@@ -2657,17 +2667,20 @@ const RuleEdit = (props) => {
  		};
  		const ranges = getRanges();
  		if (interceptorManager.fetchThroughInterceptors(interceptorManager.getInterceptPoints().beforeSubmit)(true, null)) {
@@ -38,13 +70,23 @@ index cb481ae..536cf6b 100644
  					};
  					commandService.executeCommand(SetCfCommand.id, {
  						unitId,
-@@ -2875,7 +2884,8 @@ const getRuleDescribe = (rule, localeService) => {
+@@ -2731,6 +2744,8 @@ const RuleEdit = (props) => {
+ 		/* @__PURE__ */ jsx(StyleEditor, {
+ 			interceptorManager,
+ 			rule: (_props$rule5 = props.rule) === null || _props$rule5 === void 0 ? void 0 : _props$rule5.rule,
++			// Modified by GladOffice: panel-numbers.ts shows a saved rule's limit as its cells do
++			ranges: props.rule?.cfId && props.rule.ranges,
+ 			onChange: onStyleChange
+ 		}),
+ 		/* @__PURE__ */ jsxs("div", {
+@@ -2875,7 +2890,9 @@ const getRuleDescribe = (rule, localeService) => {
  			case CFSubRuleType.uniqueValues: return localeService.t("sheets-conditional-formatting-ui.subRuleType.uniqueValues");
  			case CFSubRuleType.number: {
  				const operator = ruleConfig.operator;
 -				return localeService.t(`sheets-conditional-formatting-ui.preview.describe.${operator}`, ...Array.isArray(ruleConfig.value) ? ruleConfig.value.map((e) => String(e)) : [String(ruleConfig.value || "")]);
-+				// Modified by GladOffice: a number stays one, by which panel-numbers.ts knows it from a text
-+				return localeService.t(`sheets-conditional-formatting-ui.preview.describe.${operator}`, ...Array.isArray(ruleConfig.value) ? ruleConfig.value : [ruleConfig.value || ""]);
++				// Modified by GladOffice: a number stays one, by which panel-numbers.ts knows it from a text,
++				// and the ranges tell it whether that number is a date
++				return localeService.t(`sheets-conditional-formatting-ui.preview.describe.${operator}`, ...Array.isArray(ruleConfig.value) ? ruleConfig.value : [ruleConfig.value || ""], rule.ranges);
  			}
  			case CFSubRuleType.text: {
  				const operator = ruleConfig.operator;
