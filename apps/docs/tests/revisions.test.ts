@@ -1064,15 +1064,31 @@ describe('a change inside the cell, row or paragraph of another', () => {
           }
   })
 
-  it('a caret in a struck word settles the word, beside it in the cell the cell', () => {
-    const editor = open([text('one '), text('two', [del()]), text(' three')])
-    const at = collectRevisions(editor.state.doc).find((r) => r.kind === 'del')!.from
-    editor.commands.setTextSelection(at + 1)
+  it('of two changes with one highlight the first is settled, as Next picks it', () => {
+    const pPrChange = JSON.stringify({ author: 'Ann', oldPPr: '' })
+    const title = para(text('Title', [ins('Ann')]))
+    title.attrs = { ...title.attrs, align: 'center', pPrChange }
+    const editor = createEditor([para(text('Before')), title])
+    editor.commands.setTextSelection(3)
+    expect(gotoRevision(editor, 1)?.kind).toBe('pPrChange')
+    rejectCurrentRevision(editor)
+    expect(editor.state.doc.lastChild!.textContent).toBe('Title')
+    expect(kinds(editor)).toEqual(['ins'])
+    editor.destroy()
+  })
+
+  it('a selection that is no highlight settles the first change at its head', () => {
+    const editor = createEditor([
+      para(
+        text('first', [ins('Ann')]),
+        text(' and '),
+        text('second', [ins('Ann')]),
+        text('it', [del()]),
+      ),
+    ])
+    editor.commands.setTextSelection({ from: 2, to: 17 })
     acceptCurrentRevision(editor)
-    expect(kinds(editor)).toEqual(['cellIns'])
-    editor.commands.setTextSelection(at - 2)
-    acceptCurrentRevision(editor)
-    expect(kinds(editor)).toEqual([])
+    expect(kinds(editor)).toEqual(['ins', 'del'])
     editor.destroy()
   })
 })

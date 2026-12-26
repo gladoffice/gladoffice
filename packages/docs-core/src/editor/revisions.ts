@@ -206,21 +206,20 @@ export function applyRevisionsBy(editor: Editor, author: string, mode: 'accept' 
 const selectionOf = (doc: PmNode, { from, to }: RevisionRange) =>
   TextSelection.between(doc.resolve(from), doc.resolve(to))
 
-/** the revision that is highlighted, else the innermost at the selection's head, else the next one,
- *  else the first */
+/** the revision that is highlighted (the first of several, as Next picks it), else the one at the
+ *  selection's head, else the next one, else the first */
 function currentRevision(editor: Editor): RevisionRange | null {
   const ranges = collectRevisions(editor.state.doc)
   if (ranges.length === 0) return null
   const { doc, selection } = editor.state
   const { head, empty, from, to } = selection
-  const highlighted = ranges.filter((r) => {
-    const shown = !empty && selectionOf(doc, r)
-    return shown && shown.from === from && shown.to === to
-  })
-  const at = ranges.filter((r) => head >= r.from && head <= r.to)
-  const size = (r: RevisionRange) => r.to - r.from
+  const isHighlighted = (r: RevisionRange) => {
+    const shown = selectionOf(doc, r)
+    return shown.from === from && shown.to === to
+  }
   return (
-    (highlighted.length ? highlighted : at).sort((a, b) => size(a) - size(b))[0] ??
+    (empty ? undefined : ranges.find(isHighlighted)) ??
+    ranges.find((r) => head >= r.from && head <= r.to) ??
     ranges.find((r) => r.from > head) ??
     ranges[0]
   )
