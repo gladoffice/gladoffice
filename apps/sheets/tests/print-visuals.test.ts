@@ -19,8 +19,8 @@ function mount(css: string, body: string): void {
   document.body.innerHTML = body
 }
 
-const frame = (id: string): InstalledVisualFrame => ({
-  visual: { id, sheetId: 's1', kind: 'chart' } as unknown as WorkbookVisualObject,
+const frame = (id: string, kind = 'chart'): InstalledVisualFrame => ({
+  visual: { id, sheetId: 's1', kind } as WorkbookVisualObject,
   fromRow: 1,
   fromColumn: 3,
   toRow: 12,
@@ -110,6 +110,21 @@ it("a print waits for a chart's data past two seconds", async () => {
   }
 })
 
+it('a ready chart gives a hairline no extra time', async ({ onTestFinished }) => {
+  mount(
+    '',
+    '<div data-print-visual="line"><div></div></div><div data-print-visual="chart"><figure></figure></div>',
+  )
+  document.querySelector('figure')!.getBoundingClientRect = () => new DOMRect(0, 0, 480, 288)
+  vi.useFakeTimers({ now: 0 })
+  onTestFinished(() => void vi.useRealTimers())
+  const printed = settleVisualNodes(document, [frame('line', 'shape'), frame('chart')])
+  await vi.runAllTimersAsync()
+  await printed
+  expect(Date.now()).toBeGreaterThanOrEqual(2000)
+  expect(Date.now()).toBeLessThan(2100)
+})
+
 it('a print waits for a picture that is still loading, but not for ever', async () => {
   const loading = '<div class="xlsx-visual-loading">Loading image…</div>'
   mount('', `<div data-print-visual="v1">${loading}</div>`)
@@ -120,10 +135,10 @@ it('a print waits for a picture that is still loading, but not for ever', async 
     const node = document.querySelector('[data-print-visual="v1"]')!
     // longer than a node that is missing gets
     setTimeout(() => (node.innerHTML = '<img src="data:,x">'), 150)
-    await settleVisualNodes(document, [frame('v1')], 20)
+    await settleVisualNodes(document, [frame('v1', 'image')], 20)
     expect(snapshotPrintVisuals(document, [frame('v1')]).visuals[0]!.html).toContain('<img')
     node.innerHTML = loading
-    await settleVisualNodes(document, [frame('v1')], 20, 100)
+    await settleVisualNodes(document, [frame('v1', 'image')], 20, 100)
   } finally {
     box.mockRestore()
   }

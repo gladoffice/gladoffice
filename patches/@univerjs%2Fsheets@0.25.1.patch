@@ -163,3 +163,15 @@ index 73d5e00..5b36a4c 100644
  		}
  		if (applyType === "ONLY_FORMAT") {
  			const custom = customApplyFunctions === null || customApplyFunctions === void 0 ? void 0 : customApplyFunctions["ONLY_FORMAT"];
+@@ -17337,1 +17348,1 @@
+-			bArray.forEach((b) => {
++			bArray.forEach((b, i) => {
+@@ -17346,1 +17357,1 @@
+-					last.index.push(b - bArray[0]);
++					last.index.push(i);
+@@ -17351,1 +17362,1 @@
+-						index: [b - bArray[0]]
++						index: [i]
+@@ -17355,1 +17366,1 @@
+-						index: [b - bArray[0]]
++						index: [i]

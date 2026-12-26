@@ -58,9 +58,10 @@ export async function settleVisualNodes(
   loadingMs = 15_000,
 ): Promise<void> {
   const start = Date.now()
-  const charts = frames.some(({ visual }) => visual.kind === 'chart')
-  while (Date.now() - start < (charts || doc.querySelector(LOADING) ? loadingMs : timeoutMs)) {
-    if (frames.every((frame) => laidOut(doc, frame.visual.id))) return
+  const charts = frames.filter(({ visual }) => visual.kind === 'chart')
+  while (Date.now() - start < loadingMs) {
+    const waitFor = Date.now() - start < timeoutMs || doc.querySelector(LOADING) ? frames : charts
+    if (waitFor.every(({ visual }) => laidOut(doc, visual.id))) return
     await new Promise((resolve) => setTimeout(resolve, SETTLE_POLL_MS))
   }
 }

@@ -98,6 +98,51 @@ function fill(
   })
 }
 
+it('Fill skips filtered rows but counts hidden rows', async ({ onTestFinished }) => {
+  onTestFinished(closeWorkbooks)
+  const b = await liveWorkbook(trickyBook())
+  const sheet = b.sheet('Ledger')
+  sheet.getRange('J7:L10').setValues([
+    ['a', '=A7', 10],
+    ['b', '=B8', 11],
+    ['skip', 'skip', 'skip'],
+    ['c', '=C10', 12],
+  ])
+  sheet.getRange('Q7:S10').setValues([
+    ['a', 'b', 'c'],
+    ['=Q1', '=R2', '=S3'],
+    ['skip', 'skip', 'skip'],
+    [10, 11, 12],
+  ])
+  const filter = sheet.getRange('I1:I15')
+  filter.setValues(
+    Array.from({ length: 15 }, (_, i) => [[4, 9, 13].includes(i + 1) ? 'no' : 'yes']),
+  )
+  filter.createFilter()!.setColumnFilterCriteria(8, { colId: 8, filters: { filters: ['yes'] } })
+  sheet.hideRows(2, 1)
+  sheet.hideRows(7, 1)
+  for (const type of ['COPY', 'SERIES'])
+    for (const reverse of [true, false]) {
+      await fill(b, 'J7:L10', reverse ? 'J2:L10' : 'J7:L15', type)
+      await fill(b, 'Q7:S10', reverse ? 'M7:S10' : 'Q7:W10', type)
+      for (let i = 0; i < 4; i++) {
+        const row = (reverse ? [2, 3, 5, 6] : [11, 12, 14, 15])[i]!
+        const col = (reverse ? 'MNOP' : 'TUVW')[i]!
+        const at = reverse ? i - 4 : i + 3
+        const source = (at + 6) % 3
+        const n = 10 + (type === 'SERIES' ? at : source)
+        expect(sheet.getRange('J' + row).getValue()).toBe('abc'[source])
+        expect(sheet.getRange('K' + row).getFormula()).toBe('=' + 'ABC'[source] + row)
+        expect(sheet.getRange('L' + row).getValue()).toBe(n)
+        expect(sheet.getRange(col + '7').getValue()).toBe('abc'[source])
+        expect(sheet.getRange(col + '8').getFormula()).toBe('=' + col + (source + 1))
+        expect(sheet.getRange(col + '9').getValue()).toBeNull()
+        expect(sheet.getRange(col + '10').getValue()).toBe(n)
+      }
+      expect(sheet.getRange(reverse ? 'J4' : 'J13').getValue()).toBeNull()
+    }
+})
+
 it('Fill upwards shifts relative references', async ({ onTestFinished }) => {
   onTestFinished(closeWorkbooks)
   const b = await liveWorkbook(

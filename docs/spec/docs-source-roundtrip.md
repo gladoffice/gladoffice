@@ -483,7 +483,7 @@ engine.
   loses what the editor does not write. Where it would drop a content control, the save is refused. A
   control or custom XML element around rows or cells stays around those that still stand together
   (`controlsAround`, `packages/docx-engine/src/glad/rows.ts`). A control holding only a nested table
-  stays around that table when a paragraph moves past it.
+  moves with it exactly once when a paragraph moves past it, even beside an empty control.
   - `adding a column keeps custom XML around rows and cells`
   - `dragging a paragraph past a nested table keeps the control around the table alone`
   - `a paragraph dragged behind a nested table is saved there, with none before it`, and with one

@@ -9,27 +9,27 @@ import { settleInBody } from './changes-outside'
  * without cells is not read */
 export function nestedSegments(xml: string, from: number) {
   const boxes = xmlSegments(xml, 'w:txbxContent', from, xml.length)
-  return xmlSegments(xml, 'w:tbl', from, xml.length).filter(
+  const tables = xmlSegments(xml, 'w:tbl', from, xml.length).filter(
     ({ start, end }) =>
       !boxes.some((box) => box.start < start && end < box.end) &&
       /<w:tc[\s>]/.test(xml.slice(start, end)),
   )
-}
-
-/** their bytes, in order, including a control that taking out the table would empty */
-export function nestedTableXmls(xml: string): string[] {
   const controls = sdtRanges(xml).reverse()
-  return inTable(xml).map(({ start, end }) => {
+  return tables.map(({ start, end }) => {
     for (const { openStart, openEnd, closeStart, closeEnd } of controls) {
       if (openEnd > start || closeStart < end) continue
       if (xml.slice(openEnd, start).trim() || xml.slice(end, closeStart).trim()) continue
       start = openStart
       end = closeEnd
     }
-    return xml.slice(start, end)
+    return { start, end }
   })
 }
 const inTable = (xml: string) => nestedSegments(xml, xml.indexOf('<w:tbl') + '<w:tbl'.length)
+
+/** their bytes, in order, including a control that taking out the table would empty */
+export const nestedTableXmls = (xml: string) =>
+  inTable(xml).map(({ start, end }) => xml.slice(start, end))
 
 const TABLE = /<glad:tbl n="(\d+)"\/>/
 /**
