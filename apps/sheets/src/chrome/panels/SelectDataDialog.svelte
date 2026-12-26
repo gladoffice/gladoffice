@@ -5,6 +5,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { transposeChartSeries } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+  import { canTranspose } from '@gladoffice/xlsx-gateway/glad/chart-values'
   import {
     buildSeriesSet as buildChartSeriesSet,
     ChartSeriesError,
@@ -69,11 +70,7 @@
   }
 
   function switchRowColumn(): void {
-    const seriesSet = transposeChartSeries(chart.series, (n) => t('appSeriesN', { n }))
-    if (!seriesSet) {
-      error = t('appNoCategoriesToSwitch')
-      return
-    }
+    const seriesSet = transposeChartSeries(chart.series, (n) => t('appSeriesN', { n }))!
     chrome.actions.editChart({ seriesSet })
     close()
   }
@@ -161,8 +158,9 @@
             rows.push({ name: '', valuesRange: '', categoriesRange: '', source: null })}
           >{t('appAddSeries')}</button
         >
-        <button disabled={chart.series.length === 0} onclick={switchRowColumn}
-          >{t('appSwitchRowColumn')}</button
+        <button
+          disabled={!canTranspose(chart.series[0]?.categories.length)}
+          onclick={switchRowColumn}>{t('appSwitchRowColumn')}</button
         >
       </div>
     {/if}

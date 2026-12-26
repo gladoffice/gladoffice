@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 // The Chart Design tab of the ribbon and its chart element options (../commands.ts).
 import type { MenuOption } from '@gladoffice/ui/svelte/menu'
+import { canTranspose } from '@gladoffice/xlsx-gateway/glad/chart-values'
 import type { ChromeKey } from '../i18n'
 import { type RibbonContext, type RibbonTab, check, options, large, largeMenu } from './model'
 import { LEGEND_LABELS } from './layout-to-view'
@@ -140,7 +141,7 @@ export const CHART_DESIGN: RibbonTab = {
           disabled: (c) =>
             !canEditChart(c) ||
             c.s.selectedChart?.seriesFixed === true ||
-            (c.s.selectedChart?.categoryCount ?? 0) === 0,
+            !canTranspose(c.s.selectedChart?.categoryCount),
         }),
         large('appFormatPane', 'appFormatPaneDetail', '🎨', 'chart-format-pane', {
           disabled: (c) => !canEditChart(c),

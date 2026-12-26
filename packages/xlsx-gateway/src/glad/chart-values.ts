@@ -4,6 +4,17 @@
 // (docs/spec/sheets-agent.md, Chart series). Text is 0 in Excel too; a formula error is a gap, as
 // the reader of a file's stored points has it.
 
+import type { ChartSeriesVisualState } from '../domain/chart-visual'
+
+export const canTranspose = (categories = 0) => categories > 0 && categories <= 24
+
+export function seriesPlot(series: Pick<ChartSeriesVisualState, 'plot' | 'secondaryAxis'>) {
+  const { plot, secondaryAxis } = series
+  return secondaryAxis !== undefined && (plot === 'barChart' || plot === 'lineChart')
+    ? ({ plot, secondaryAxis } as const)
+    : {}
+}
+
 const isGap = (cell: unknown): boolean =>
   cell === null ||
   cell === undefined ||

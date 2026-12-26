@@ -557,9 +557,18 @@ Ships in Alpha (CLI/MCP parity, 2026-12-06); it widens an existing op.
   computed) is refused as well, naming the cell and the error. A later `editChart` in the
   batch sees the series an
   earlier one left. The chart keeps at least one series.
-- Renames and repoints only are the engine's per-series edit (`series`); an add or a remove
-  is a full series replacement (`seriesSet`, what Select Data writes, single-plot charts
-  only), every kept series carrying its data, refs and colour.
+- Renames and repoints use the engine's per-series edit (`series`), keeping every other
+  series byte for byte. Add and remove use a full replacement (`seriesSet`, as in Select
+  Data). A kept series carries its data, refs, colour and, in a bar and line combo, its
+  plot and value axis. The reader matches each plot's axis IDs to the chart's one or two
+  value axes. `sheet read` lists a combo's `seriesPlots` in series order, with `plot` and
+  `secondaryAxis` for each one. A new series takes the preceding series' plot and axis.
+- **editChart.switchRowColumn** set to true swaps the current series and categories as
+  Switch Row/Column does, using cached values without cell references. Each position keeps
+  its plot and axis, with extra series following the last. The ribbon and Select Data
+  enable the switch for 1–24 categories. Other combos, error bars, trendlines and
+  individual point labels prevent replacement, including a trendline added earlier in
+  a batch. Each edit undoes and redoes in one step.
 - **One core.** `@gladoffice/sheets-core/chart-series` builds both edits from the chart's
   series and a range reader: the Select Data dialog, the editor's assistant
   (`visual-actions.ts`) and the CLI (`xlsx-gateway-ops.ts`) call it.
@@ -567,14 +576,22 @@ Ships in Alpha (CLI/MCP parity, 2026-12-06); it widens an existing op.
 Acceptance (test names):
 
 - `packages/sheets-core/tests/chart-series.test.ts › renames and repoints as series edits`,
+  `a series inserted between plots follows its predecessor`,
+  `switches gaps with the values and refuses to truncate categories`,
   `adds and removes series as a full replacement`,
   `names the empty cells of a range, and forgets those of the range before`, `refuses a new series without values and
 a chart without series`, `refuses a range that is not one row or column, or over 1,000 cells`.
 - `packages/xlsx-gateway/tests/chart-values.test.ts › is told from text, which Excel plots as 0`,
   `has no point in the file of a new line chart`, `has none after an edit of the values or of
 the whole set`.
+- `packages/sheets-core/tests/chart-axes.test.ts › a secondary bar keeps its axis and a
+point label or a trendline blocks replacement`.
 - `packages/cli/tests/xlsx-chart-series.test.ts › editChart repoints, adds and removes series
-headless`, `refuses a series range of two rows and columns, or a whole column`, `a later
+headless`, `adds and removes lines on the secondary axis and keeps untouched series on rename`,
+  `switches a combo on one axis using the current series`,
+  `refuses to rebuild a combo with error bars`,
+  `a pending trendline blocks Switch Row/Column`,
+  `refuses a series range of two rows and columns, or a whole column`, `a later
 editChart sees a series added earlier in the batch`, `a formula set in the same batch is
 refused as a series value, never written as 0`, `a formula error is refused as a series value,
 never written as 0`.
@@ -894,8 +911,6 @@ the older forms stay valid.
   alongside could not be restored). Like the other rule payloads, a ranged clear must follow
   any row or column shift of its sheet in the batch, and it cannot share a batch with
   `duplicateSheet` of its sheet (the copy is cloned from the file).
-- Switch Row/Column is not offered as an op: `editChart.seriesData` repoints the series
-  (Codex review r1: a cache-only transpose lost unsaved series edits and categories past 24).
 
 Acceptance (test names):
 

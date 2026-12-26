@@ -44,7 +44,10 @@ was ported.
 
 Select Data (rename, repoint, add and remove series) builds its full series set with
 `@gladoffice/sheets-core/chart-series`, which the assistant's and the CLI's
-`editChart.seriesData` share (sheets-agent.md, Chart series).
+`editChart.seriesData` share. Switch Row/Column and `editChart.switchRowColumn` preserve
+the plot and value axis of each position in a bar and line combo (sheets-agent.md, Chart
+series). Acceptance in `editor-ops-objects.test.ts` includes
+`the assistant switches an added combo with undo and redo`.
 
 Fixture 20 rendering is covered by native import and SVG unit tests in
 `visuals/tests.rs` and `chart-blank-points.test.ts`. Other trendline types,

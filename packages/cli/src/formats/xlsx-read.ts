@@ -3,6 +3,7 @@
 // Reading a sheet: ranges, matches, stats, features, cell formats and stored colours (xlsx.ts).
 import JSZip from 'jszip'
 import { columnLabel, parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import type { ChartSeriesVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { WorkbookStyleEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 import type { CsvChoice } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import {
@@ -67,6 +68,7 @@ interface SheetFeatures {
     title: string
     types: string[]
     series: number
+    seriesPlots?: Pick<ChartSeriesVisualState, 'plot' | 'secondaryAxis'>[]
     anchor: string
   }[]
   /** pictures and shapes: id is what editShape and deleteVisual take */
@@ -650,6 +652,14 @@ function sheetFeatures(wb: OpenedWorkbook, meta: SheetMeta, result: RangeResult)
         title: v.chart!.title,
         types: v.chart!.chartTypes,
         series: v.chart!.series.length,
+        ...(v.chart!.chartTypes.length > 1
+          ? {
+              seriesPlots: v.chart!.series.map(({ plot, secondaryAxis }) => ({
+                plot,
+                secondaryAxis,
+              })),
+            }
+          : {}),
         anchor: `${columnLabel(v.anchor.fromColumn)}${v.anchor.fromRow + 1}`,
       })),
     visuals: (wb.visuals ?? [])

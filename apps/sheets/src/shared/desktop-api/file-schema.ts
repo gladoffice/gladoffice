@@ -545,6 +545,7 @@ export const visualObjectSchema = z
     chart: z
       .object({
         chartTypes: z.array(z.string()),
+        seriesFixed: z.boolean().optional(),
         barDirection: z.string().optional(),
         title: z.string(),
         series: z.array(
@@ -601,6 +602,7 @@ export const visualObjectSchema = z
               marker: z.string().optional(),
               /// Parent plot group (barChart, lineChart, ...) of the series.
               plot: z.string().optional(),
+              secondaryAxis: z.boolean().optional(),
               /// Label mode the series resolves to: its own `c:dLbls`, else
               /// the plot element's.
               dataLabels: z

@@ -98,6 +98,7 @@ export const editChartSchema = z.object({
     .optional(),
   /** series index → a linear trendline, or "none" to remove it (bar, column, line, scatter) */
   trendlines: z.record(z.string().regex(/^[0-9]{1,3}$/), z.enum(['linear', 'none'])).optional(),
+  switchRowColumn: z.literal(true).optional(),
   /** an index at or past the series count adds one, remove drops one (sheets-core chart-series) */
   seriesData: z
     .array(

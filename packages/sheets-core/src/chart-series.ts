@@ -10,10 +10,13 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
   chartSupportsSeriesReplace,
+  transposeChartSeries,
   type ChartGridValue,
   type ChartSeriesVisualState,
+  type ChartVisualState,
 } from '@gladoffice/xlsx-gateway/domain/chart-visual'
-import { blanksOf } from '@gladoffice/xlsx-gateway/glad/chart-values'
+import type { EditChartOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { blanksOf, canTranspose, seriesPlot } from '@gladoffice/xlsx-gateway/glad/chart-values'
 import type { WorkbookChartEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 
 /// The cells of a range, in order, and its absolute reference (`'Sheet 1'!$B$2:$B$5`).
@@ -34,15 +37,8 @@ export interface ChartSeriesRow {
   readonly sheetId?: string | undefined
 }
 
-/// editChart.seriesData, as the op schema has it.
-export interface SeriesDataEntry {
-  readonly index: number
-  readonly name?: string | undefined
-  readonly valuesRange?: string | undefined
-  readonly categoriesRange?: string | undefined
-  readonly sheetId?: string | undefined
-  readonly remove?: boolean | undefined
-}
+/// The series changes of editChart, as the op schema has them.
+type SeriesChange = Pick<EditChartOperation, 'seriesData' | 'switchRowColumn'>
 
 type SeriesSet = NonNullable<WorkbookChartEdit['seriesSet']>
 type SeriesEdits = NonNullable<WorkbookChartEdit['series']>
@@ -77,11 +73,9 @@ const numbers = (vector: readonly ChartGridValue[]) =>
 const labels = (vector: readonly ChartGridValue[]) =>
   vector.map((value) => cutText(String(value ?? ''), 255))
 
-/// Whether a chart's series may be replaced as a whole. The engine also rebuilds a bar and line
-/// combo, but only from entries that name each series' plot and axis, and a chart read from a
-/// file does not say which axis a series is on: its lines would turn into bars.
-export const seriesReplaceable = (chartTypes: readonly string[]): boolean =>
-  chartTypes.length === 1 && chartSupportsSeriesReplace(chartTypes)
+/// A full replacement drops details such as error bars and individual point labels.
+export const seriesReplaceable = (chart: ChartVisualState): boolean =>
+  !chart.seriesFixed && chartSupportsSeriesReplace(chart.chartTypes)
 
 /// The full new series set (Select Data): every kept series carries its data, refs and colour.
 export async function buildSeriesSet(
@@ -117,6 +111,7 @@ export async function buildSeriesSet(
       categoriesRef = got.ref
     }
     entries.push({
+      ...seriesPlot(original ?? entries.at(-1) ?? current[0]!),
       name: cutText(name, 255),
       values,
       ...blanks,
@@ -130,15 +125,15 @@ export async function buildSeriesSet(
   return entries
 }
 
-const reshapes = (count: number, entries: readonly SeriesDataEntry[]) =>
+const reshapes = (count: number, entries: NonNullable<SeriesChange['seriesData']>) =>
   entries.some((entry) => entry.remove || entry.index >= count)
 
 /// Why editChart.seriesData cannot apply to a chart with these series and plot types, if it cannot.
 export function seriesDataProblem(
-  count: number,
-  chartTypes: readonly string[],
-  entries: readonly SeriesDataEntry[],
+  chart: ChartVisualState,
+  { seriesData: entries = [], switchRowColumn }: SeriesChange,
 ): string | undefined {
+  const count = chart.series.length
   for (const entry of entries) {
     if (entry.index >= count && (entry.remove || entry.valuesRange === undefined))
       return `the chart has ${count} series (0-${count - 1}); series #${entry.index} would be a new one, which needs valuesRange`
@@ -151,9 +146,13 @@ export function seriesDataProblem(
       if (rangeCellCount(bounds) > 1000) return `${range} covers more than 1000 cells.`
     }
   }
-  if (!reshapes(count, entries)) return undefined
-  if (!seriesReplaceable(chartTypes))
+  if (!switchRowColumn && !reshapes(count, entries)) return undefined
+  if (!seriesReplaceable(chart))
     return 'adding or removing a series needs a chart with one plot (not a combo chart)'
+  if (switchRowColumn)
+    return canTranspose(chart.series[0]?.categories.length)
+      ? undefined
+      : 'Switch Row/Column needs 1 to 24 categories.'
   const removed = new Set(entries.filter((e) => e.remove).map((e) => e.index))
   if (removed.size >= count && !entries.some((e) => e.index >= count))
     return 'a chart keeps at least one series'
@@ -164,10 +163,11 @@ export function seriesDataProblem(
 /// or removed series makes the whole set (`seriesSet`), as Select Data writes it.
 export async function seriesDataEdit(
   current: readonly ChartSeriesVisualState[],
-  entries: readonly SeriesDataEntry[],
+  { seriesData: entries = [], switchRowColumn }: SeriesChange,
   read: ChartRangeReader,
   seriesName: (n: number) => string,
 ): Promise<{ series: SeriesEdits } | { seriesSet: SeriesSet }> {
+  if (switchRowColumn) return { seriesSet: transposeChartSeries(current, seriesName)! }
   if (reshapes(current.length, entries)) {
     const removed = new Set(entries.filter((e) => e.remove).map((e) => e.index))
     const edits = new Map(entries.map((e) => [e.index, e]))
