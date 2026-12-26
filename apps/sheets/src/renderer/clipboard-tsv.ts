@@ -22,9 +22,9 @@ import { ISheetClipboardService } from '@univerjs/preset-sheets-core'
 
 import { displayText } from '@gladoffice/sheets-core/display-text'
 import { SET_RANGE_VALUES_MUTATION } from './app-constants'
-import { cellImagesNow } from './workbook-visuals/cell-images-now'
 import { t } from './i18n/locale'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
+import { loadedWorkbookVisuals } from './visuals-loader'
 
 type ClipboardCell = ICellData & { displayV?: string }
 
@@ -93,9 +93,15 @@ export function installCellClipboard(
   const clipboardService = injector.get(ISheetClipboardService)
   const pictures = (sheetId: string) => {
     const state = stateRef.current
-    return state?.file.sheets.some((s) => s.cellImages.length) ? cellImagesNow(state, sheetId) : []
+    if (!state?.file.sheets.some((s) => s.cellImages.length)) return []
+    // until the visuals' code is in, the pictures stand where the file has them
+    return (
+      loadedWorkbookVisuals()?.cellImagesNow(state, sheetId) ??
+      state.file.sheets.find((s) => s.id === sheetId)?.cellImages ??
+      []
+    )
   }
-  const refuse = (images: ReturnType<typeof cellImagesNow>, changes: IMutationInfo[]) => {
+  const refuse = (images: readonly { row: number; column: number }[], changes: IMutationInfo[]) => {
     for (const { id, params } of changes) {
       if (id !== SET_RANGE_VALUES_MUTATION) continue
       const { cellValue } = params as ISetRangeValuesMutationParams
