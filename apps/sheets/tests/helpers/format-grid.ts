@@ -46,7 +46,7 @@ interface PainterHook {
 }
 
 /** The controllers of Univer's plugin, which exports only one of them. */
-const controllers = new Map<string, AnyClass>()
+export const controllers = new Map<string, AnyClass>()
 ;(
   UniverSheetsConditionalFormattingUIPlugin.prototype as unknown as { onStarting(): void }
 ).onStarting.call({

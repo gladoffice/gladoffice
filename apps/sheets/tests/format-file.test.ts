@@ -10,8 +10,10 @@ import {
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { setToastEmitter } from '@gladoffice/ui/toast-bus'
 import { applyAiConditionalFormat } from '../src/renderer/univer-sync/ai-apply'
+import { applyFilterCriteria } from '../src/renderer/univer-sync/filters'
 import {
   changeLines,
+  controllers,
   fileRules,
   formatBook,
   gridRules,
@@ -70,6 +72,36 @@ const open = async () =>
     ),
   )
 const xmlOf = (bytes: Uint8Array, path = FIRST) => strFromU8(unzipSync(bytes)[path]!)
+
+it('a filter change distinguishes equal values by their fill and icon', async () => {
+  const fill = '<filterColumn colId="0"><colorFilter dxfId="0"/></filterColumn>'
+  const icon = '<filterColumn colId="1"><iconFilter iconSet="3Arrows" iconId="2"/></filterColumn>'
+  const file = await formatBook(
+    { A1: 'A', B1: 'B', C1: 'C', A2: 5, B2: 5, C2: 1, A3: 5, B3: 5, C3: 1, A4: 5, B4: 5, C4: 1 },
+    `<autoFilter ref="A1:C4">${fill}${icon}</autoFilter>` +
+      block(
+        'A2:A3',
+        '<cfRule type="cellIs" dxfId="0" priority="1" operator="equal"><formula>5</formula></cfRule>',
+      ) +
+      block(
+        'B2 B4',
+        '<cfRule type="iconSet" priority="2"><iconSet iconSet="3Arrows"><cfvo type="num" val="0"/><cfvo type="num" val="2"/><cfvo type="num" val="4"/></iconSet></cfRule>',
+      ),
+    '<dxfs count="1"><dxf><fill><patternFill><bgColor rgb="FFFF0000"/></patternFill></fill></dxf></dxfs>',
+  )
+  const live = await liveWorkbook(file)
+  live.runtime.univer.__getInjector().createInstance(controllers.get('SheetsCfRenderController')!)
+  const sheet = live.sheet(SHEET)
+  const shown = () => [2, 3, 4].filter((row) => sheet.getSheet().getRowVisible(row - 1))
+  applyFilterCriteria(sheet, 'C', { values: ['1'] })
+  expect(shown()).toEqual([2])
+  const xml = xmlOf(await live.save())
+  expect(xml).toContain(fill + icon)
+  expect([...xml.matchAll(/<row r="(\d+)"[^>]*hidden="1"/g)].map((m) => m[1])).toEqual(['3', '4'])
+  applyFilterCriteria(sheet, 'B', null)
+  expect(shown()).toEqual([2, 3])
+})
+
 const original = async () =>
   xmlOf(await formatBook({ F1: 10, E1: 'x', B2: 1 }, FORMATS, STYLES)).replace(
     /<sheetData>.*<\/sheetData>/,

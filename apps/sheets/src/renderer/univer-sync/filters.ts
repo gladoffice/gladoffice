@@ -20,7 +20,8 @@ import {
   type LazyWorkbookState,
   journalSuppression,
 } from '../univer-state'
-import { fileCriteria } from '@gladoffice/sheets-core/sheet-filters'
+import { fileCriteria, tagsIn } from '@gladoffice/sheets-core/sheet-filters'
+import { gridIconId } from '@gladoffice/sheets-core/cf-scale-rules'
 import './file-criteria'
 import type { FileFilterColumn } from './file-criteria'
 import { filterModelOf, filtersOn, type HeldFilter, shareRows } from './grid-filters'
@@ -91,13 +92,25 @@ export function putInGrid(
 
 /** A file's criteria as the grid has them; `colId` still counts from the filter's first column. */
 export const gridCriteria = (
-  { file: { date1904 } }: LazyWorkbookState,
+  { file: { date1904, dxfStyles } }: LazyWorkbookState,
   columns: WorkbookRangeResult['autoFilterColumns'] = [],
   xml?: string,
 ): FileFilterColumn[] =>
   [...columns, ...(fileCriteria(xml) as typeof columns)].flatMap((column) => {
+    if (column.file !== undefined) {
+      const { name, iconSet, iconId, dxfId, cellColor } = tagsIn(column.file)[0]!
+      const one: FileFilterColumn = { ...column, filters: {}, date1904: date1904 === true }
+      if (name === 'iconFilter' && iconSet && iconId)
+        one.icon = { iconType: iconSet, iconId: gridIconId(iconSet, Number(iconId)) }
+      const style = name === 'colorFilter' && dxfStyles[Number(dxfId)]
+      if (style) {
+        const key = cellColor === '0' || cellColor === 'false' ? 'cl' : 'bg'
+        one.color = { key, rgb: key === 'cl' ? style.fontColor : style.fillColor }
+      }
+      return one
+    }
     const filters: IFilterColumn['filters'] =
-      column.file !== undefined || column.values !== undefined || column.blank
+      column.values !== undefined || column.blank
         ? {
             ...(column.blank ? { blank: true as const } : {}),
             ...(column.values === undefined ? {} : { filters: [...column.values] }),
@@ -125,7 +138,6 @@ export const gridCriteria = (
     if (!filters && !customFilters) return []
     return {
       colId: column.colId,
-      file: column.file,
       date1904: date1904 === true,
       ...(filters === undefined ? {} : { filters }),
       ...(customFilters === undefined ? {} : { customFilters }),
