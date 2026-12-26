@@ -158,10 +158,6 @@ export function resolveEffectivePageSetup(
           }
         : MARGIN_PRESETS.normal
   const fitToPage = journal.fitToPage ?? file?.fitToPage ?? false
-  // OOXML default when fitToPage is on and fitToWidth/fitToHeight are
-  // absent is 1 page on that axis.
-  const fitToWidth = journal.fitToWidth ?? file?.fitToWidth ?? (file?.fitToPage === true ? 1 : 0)
-  const fitToHeight = journal.fitToHeight ?? file?.fitToHeight ?? (file?.fitToPage === true ? 1 : 0)
   const printArea =
     journal.printArea !== undefined
       ? journal.printArea === null
@@ -200,8 +196,10 @@ export function resolveEffectivePageSetup(
     orientation: journal.orientation ?? file?.orientation ?? 'portrait',
     paperSize: journal.paperSize ?? file?.paperSize ?? regionPaperSize(),
     scale: journal.scale ?? file?.scale ?? 100,
-    fitToWidth,
-    fitToHeight,
+    // OOXML default when fitToPage is on and fitToWidth/fitToHeight are
+    // absent is 1 page on that axis.
+    fitToWidth: fitToPage ? (journal.fitToWidth ?? file?.fitToWidth ?? 1) : 0,
+    fitToHeight: fitToPage ? (journal.fitToHeight ?? file?.fitToHeight ?? 1) : 0,
     fitToPage,
     margins,
     printGridlines: journal.printGridlines ?? file?.printGridlines ?? false,
@@ -228,6 +226,16 @@ export function sheetPageSetup(
     state?.file.sheets.find((sheet) => sheet.id === sheetId) ?? null,
     state?.editJournal.structuralOps.get(sheetId) ?? [],
   )
+}
+
+export default function printLayout(state: LazyWorkbookState | null, sheetId: string) {
+  const setup = sheetPageSetup(state, sheetId)
+  const margins = (Object.keys(MARGIN_PRESETS) as (keyof typeof MARGIN_PRESETS)[]).find((key) =>
+    (Object.keys(setup.margins) as (keyof PrintMargins)[]).every(
+      (side) => MARGIN_PRESETS[key][side] === setup.margins[side],
+    ),
+  )
+  return { ...setup, margins, printArea: setup.printAreas.join(', ') }
 }
 
 /// Splits a defined-name formula on commas outside quoted sheet names.

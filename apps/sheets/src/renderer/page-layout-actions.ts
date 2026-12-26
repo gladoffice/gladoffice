@@ -65,7 +65,6 @@ export function handlePageLayoutCommand(
   const separator = rest.indexOf(':')
   const key = separator === -1 ? rest : rest.slice(0, separator)
   const value = separator === -1 ? '' : rest.slice(separator + 1)
-  const prior = state.editJournal.pageSetup.get(sheetId) ?? {}
   switch (key) {
     case 'orientation':
       if (value !== 'portrait' && value !== 'landscape') return
@@ -103,13 +102,9 @@ export function handlePageLayoutCommand(
     case 'fit-height': {
       const pages = Number(value)
       if (!Number.isInteger(pages) || pages < 0 || pages > 1_000) return
-      // Excel treats the untouched other axis as Automatic (0) once
-      // fit-to-page engages.
-      const fitToWidth = key === 'fit-width' ? pages : (prior.fitToWidth ?? 0)
-      const fitToHeight = key === 'fit-height' ? pages : (prior.fitToHeight ?? 0)
       const fitValue = pages === 0 ? t('appFitAutomatic') : t('appFitPages', { count: pages })
       record(
-        { fitToWidth, fitToHeight },
+        key === 'fit-width' ? { fitToWidth: pages } : { fitToHeight: pages },
         key === 'fit-width'
           ? t('appFitWidthNote', { value: fitValue })
           : t('appFitHeightNote', { value: fitValue }),

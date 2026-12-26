@@ -152,8 +152,11 @@ name has, in any case`.
   cell whose model value is text that parses as a number is marked (digits with an
   optional sign, thousands commas, decimals, exponent or `%`); a formula's result is not
   (`read_range marks a number stored as text with a leading apostrophe`).
+- `read_sheet_features` reports the current view, print settings and manual breaks with edits applied
+  (`the assistant reads the current page setup and breaks`, `06-views-freeze-split opens with its saved features on No grid, zoom 150`).
 - `read_sheet_features` also lists the sheet's Excel tables (name, range and column
-  names; a table added this session reads its names as the save writes them), so the
+  names as saved), including tables without a header row (`17-tables opens with its saved features on Staff`).
+  It uses workbook names so the
   table ops (`addTableRow`, `deleteTable`, …) can name a table the run did not create
   (`read_sheet_features reports the live table name range and columns`).
 - Undo: Univer's history has no public way to merge entries, so each tool call is

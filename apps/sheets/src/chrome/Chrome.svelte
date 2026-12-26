@@ -37,7 +37,11 @@
   let statsMenuAt: { x: number; y: number } | null = $state(null)
   const tabs = $derived(RIBBON.filter((tab) => tab.contextual?.(s) ?? true))
   const current = $derived(tabs.find((tab) => tab.id === activeTab) ?? tabs[0]!)
-  const groups = $derived(current.groups(chrome.context))
+  const groups = $derived(
+    current.id === 'Page Layout' && !chrome.printLayout.need()
+      ? []
+      : current.groups(chrome.context),
+  )
 
   // Groups that do not fit fold from the right into a "group ▾" button, as in
   // Excel, so no command scrolls out of reach.

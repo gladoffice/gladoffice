@@ -27,6 +27,11 @@ Part of [editors.md](../editors.md); the other rules of Sheets are in
 
 ### Page Break Preview
 
+- Page Layout reads the settings Print uses when the tab opens. Changing one fit dimension
+  keeps the other from the file or the last edit. With fixed scaling both read Automatic.
+  `Page Layout shows the saved print settings` (`file-settings.test.ts`),
+  `changing fit height keeps the file’s width` (`ribbon-layout-page-setup.test.ts`).
+
 - The preview uses the page setup that Print uses (`sheetPageSetup`): the file's paper,
   orientation, margins, scale and fit to pages, under what Page Layout changed since. Until
   2026-12-24 it took only the paper from the file, so a landscape sheet showed portrait pages.
