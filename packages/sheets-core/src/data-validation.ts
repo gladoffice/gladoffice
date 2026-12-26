@@ -6,6 +6,7 @@
  * A file's rule comes back as the same model, and the editor's and the CLI's readers describe
  * it in the same words.
  */
+import { formatCellValue } from './number-format'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { DvRule } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { dvListText, typedChoices, univerListText } from '@gladoffice/xlsx-gateway/glad/dv-list'
@@ -39,14 +40,13 @@ export function serial1904(iso: string): string {
   return days >= 0 ? String(days) : iso
 }
 
-/** The date, with its time if it has one, that a 1904-dated workbook's serial is; other text as it is */
-export function iso1904(serial: string): string {
+export function validationDate(serial: string, date1904: boolean): string {
   const days = serial.trim() ? Number(serial) : NaN
   // Excel's last day, 9999-12-31
-  if (!(days >= 0 && days < 2_957_004)) return serial
-  const seconds = Math.round(days * 86_400)
-  const iso = new Date(Date.UTC(1904, 0, 1) + seconds * 1000).toISOString()
-  return seconds % 86_400 ? `${iso.slice(0, 10)} ${iso.slice(11, 19)}` : iso.slice(0, 10)
+  if (!(days >= 0 && days < (date1904 ? 2_957_004 : 2_958_466))) return serial
+  return formatCellValue(Number.isInteger(days) ? 'yyyy-mm-dd' : 'yyyy-mm-dd hh:mm:ss', days, {
+    date1904,
+  })
 }
 
 function criteria(rule: DvRule): Record<string, unknown> {

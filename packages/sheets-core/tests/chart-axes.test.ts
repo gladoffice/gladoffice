@@ -25,14 +25,24 @@ it('a secondary bar keeps its axis and a point label or a trendline blocks repla
     (group) => (group.includes(ser(1)) ? group.replaceAll('lineChart', 'barChart') : group),
   )
   const chartTypes = ['lineChart', 'barChart']
-  const series = chartTypes.map((plot) => ({ plot, name: '', categories: [], values: [] }))
+  const series = chartTypes.map((plot) => ({
+    plot,
+    name: '',
+    categories: [],
+    values: [],
+    color: '#AB1122',
+    lineColor: '#125ABC',
+  }))
   const chart = { title: '', chartTypes, series }
   const read = (part: string) =>
     readChartAxes([{ chartPath: 'chart.xml', chart }], async () => [
       { bytes: new TextEncoder().encode(part) },
     ])
   await read(xml)
-  expect(chart.series).toMatchObject([{ secondaryAxis: false }, { secondaryAxis: true }])
+  expect(chart.series).toMatchObject([
+    { secondaryAxis: false, color: '#AB1122' },
+    { secondaryAxis: true },
+  ])
   expect(seriesReplaceable(chart)).toBe(true)
   await read(xml.replace('<c:cat>', '<c:dLbls><c:dLbl><c:idx val="1"/></c:dLbl></c:dLbls><c:cat>'))
   expect(seriesReplaceable(chart)).toBe(false)

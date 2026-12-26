@@ -90,8 +90,8 @@ it("the panel of a 1904-dated workbook shows a stored rule's dates, not their se
   expect(name()).not.toContain('44561')
 })
 
-it('a formula, and a rule of any other workbook, show as they are stored', async () => {
+it('a reopened 1900-system date shows as a date and a formula stays a formula', async () => {
   expect((await panel(true, { formula1: '=B1', formula2: '' })).shown()).toEqual(['=B1', ''])
   const other = await panel(false, { formula1: '2026-01-01', formula2: '46387' })
-  expect(other.shown()).toEqual(['2026-01-01', '46387'])
+  expect(other.shown()).toEqual(['2026-01-01', '2026-12-31'])
 })

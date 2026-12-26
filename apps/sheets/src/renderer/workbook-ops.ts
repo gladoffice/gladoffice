@@ -9,6 +9,7 @@
  */
 import { isDefaultFormat } from '@univerjs/core'
 import { TableManager } from '@univerjs/preset-sheets-table'
+import { constantCell } from './univer-sync/cell-text'
 import { formatForMeasure } from './numfmt-fix'
 import type {
   AddPivotOperation,
@@ -277,6 +278,9 @@ export function applyAiTableColumnAdd(
   })
 }
 
+const pivotRow = (row: readonly (string | number | null)[]) =>
+  row.map((value) => constantCell(value, false))
+
 export function pivotLabel(value: unknown, pattern: string, date1904: boolean) {
   if (typeof value === 'number' && pattern && !isDefaultFormat(pattern))
     return formatForMeasure(pattern, value, date1904)
@@ -446,15 +450,9 @@ export function applyAiPivotAdd(
     })
     targetSheet
       .getRange(anchor.row, anchor.column, totalRows, totalColumns)
-      .setValues(
-        padded as unknown as Parameters<ReturnType<UniverWorksheet['getRange']>['setValues']>[0],
-      )
+      .setValues(padded.map(pivotRow))
   } else {
-    targetSheet
-      .getRange(anchor.row, anchor.column, height, width)
-      .setValues(
-        matrix as unknown as Parameters<ReturnType<UniverWorksheet['getRange']>['setValues']>[0],
-      )
+    targetSheet.getRange(anchor.row, anchor.column, height, width).setValues(matrix.map(pivotRow))
   }
 
   // a value's numFmt covers its data rows and grand total, as Excel formats them
@@ -691,9 +689,7 @@ export function applyGrownPivotOutput(
   })
   target
     .getRange(oldBounds.startRow, oldBounds.startColumn, totalRows, totalColumns)
-    .setValues(
-      padded as unknown as Parameters<ReturnType<UniverWorksheet['getRange']>['setValues']>[0],
-    )
+    .setValues(padded.map(pivotRow))
 
   return (
     `${columnLabel(oldBounds.startColumn)}${oldBounds.startRow + 1}` +
