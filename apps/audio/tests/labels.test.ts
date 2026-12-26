@@ -4,6 +4,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { unzipSync } from 'fflate'
+import { encodeFlacFile } from '@gladoffice/audio-core/flac'
+import { writeSoundInfo } from '@gladoffice/audio-core/sound-write'
 import { readWav } from '@gladoffice/audio-core'
 import { readWavLabels, withWavLabels } from '@gladoffice/audio-core/wav-labels'
 import { withTags } from '@gladoffice/audio-core/tags'
@@ -18,6 +20,7 @@ import {
   selectFrames,
   setup,
   soundFile,
+  stubDecoder,
   ui,
 } from './harness'
 
@@ -36,6 +39,34 @@ function key(target: Element, k: string) {
 }
 
 describe('audio labels', () => {
+  it.each(['wav', 'flac'])(
+    'leaving a label and volume untouched preserves the tagged %s',
+    async (format) => {
+      const file = soundFile([ramp(1)])
+      const meta = { title: 'Interview', album: 'Talks' }
+      const labels = [{ id: 'l1', at: 123, end: 901, text: 'Intro\nTake 2' }]
+      const bytes =
+        format === 'wav'
+          ? withWavLabels(withTags(file.bytes, meta), labels)
+          : writeSoundInfo(encodeFlacFile([ramp(1)], RATE), meta, {
+              toSource: false,
+              marked: { labels, sampleRate: RATE, length: RATE },
+            }).bytes
+      if (format === 'flac') stubDecoder([ramp(1)])
+      await open({ ...file, name: 'voice.' + format, mimeType: 'audio/' + format, bytes })
+      await strip()
+      key(labelButtons()[0]!, 'Enter')
+      for (const selector of ['.au-label-field', '[data-command="track.volume"]']) {
+        const field = ui.host.querySelector<HTMLInputElement>(selector)!
+        field.focus()
+        key(field, 'Enter')
+        field.blur()
+        expect(button('quick.undo')!.disabled).toBe(true)
+        expect((await ui.handle!.save()).bytes).toEqual(bytes)
+      }
+    },
+  )
+
   it('Add label names the selection and Enter keeps the text typed; a click selects its range', async () => {
     await open(soundFile([ramp(2), ramp(2)]))
     expect(ui.host.querySelector('.au-labels')).toBeNull()
