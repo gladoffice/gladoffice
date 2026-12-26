@@ -2,13 +2,14 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { IUndoRedoService } from '@univerjs/core'
+import { IUndoRedoService, LocaleService } from '@univerjs/core'
 import { strFromU8, strToU8, zipSync } from 'fflate'
 import { flushSync } from 'svelte'
 import { afterAll, expect, it, vi } from 'vitest'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { NEVER } from 'rxjs'
+import { IMarkSelectionService } from '@univerjs/sheets-ui'
 import { ComponentManager, ISidebarService, RediContext } from '@univerjs/ui'
 import { sameBytes } from '@gladoffice/platform/same-bytes'
 import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
@@ -271,6 +272,39 @@ it('Header & Footer changes nothing on a sheet that is still being read', async 
   click(card.querySelector('.gladoffice-dialog-primary')!)
   expect(ctx.setPendingEdits).not.toHaveBeenCalled()
   ui.destroy()
+})
+
+it('the list of conditional formats names a limit of zero', async () => {
+  const live = await liveWorkbook(file('13-cf-cell-rules'))
+  select(live, 'Grades', 'H2')
+  const rule = gridRules(live, 'Grades').find((r) => r.ranges[0]!.startColumn === 7)!
+  Object.assign(rule.rule, { operator: 'greaterThan', value: 0 })
+  const injector = live.runtime.univer.__getInjector()
+  injector.add([ComponentManager])
+  injector.add([ISidebarService, { useValue: { sidebarOptions$: NEVER } as never }])
+  injector.add([IMarkSelectionService, { useValue: {} as never }])
+  injector.add([controllers.get('ConditionalFormattingI18nController')!])
+  injector.createInstance(controllers.get('ConditionalFormattingPanelController')!)
+  const locale = injector.get(LocaleService)
+  locale.load({
+    [locale.getCurrentLocale()]: {
+      'sheets-conditional-formatting-ui': {
+        panel: { managerRuleSelect: '{0}' },
+        preview: { describe: { greaterThan: 'above {0}!' } },
+      },
+    },
+  } as never)
+  const Panel = injector.get(ComponentManager).get('sheet.conditional.formatting.panel')
+  const host = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(host)
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  await act(async () =>
+    root.render(createElement(RediContext.Provider, { value: { injector } }, createElement(Panel))),
+  )
+  expect(host.textContent).toContain('above 0!')
+  await act(async () => root.unmount())
+  host.remove()
+  vi.unstubAllGlobals()
 })
 
 it('the theme colours and fonts reopen as selected', async () => {

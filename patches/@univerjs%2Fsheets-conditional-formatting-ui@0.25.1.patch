@@ -86,7 +86,7 @@ index cb481ae..7be7cab 100644
 -				return localeService.t(`sheets-conditional-formatting-ui.preview.describe.${operator}`, ...Array.isArray(ruleConfig.value) ? ruleConfig.value.map((e) => String(e)) : [String(ruleConfig.value || "")]);
 +				// Modified by GladOffice: a number stays one, by which panel-numbers.ts knows it from a text,
 +				// and the ranges tell it whether that number is a date
-+				return localeService.t(`sheets-conditional-formatting-ui.preview.describe.${operator}`, ...Array.isArray(ruleConfig.value) ? ruleConfig.value : [ruleConfig.value || ""], rule.ranges);
++				return localeService.t(`sheets-conditional-formatting-ui.preview.describe.${operator}`, ...Array.isArray(ruleConfig.value) ? ruleConfig.value : [ruleConfig.value ?? ""], rule.ranges);
  			}
  			case CFSubRuleType.text: {
  				const operator = ruleConfig.operator;
