@@ -104,7 +104,8 @@ Extract and Split copy pages, not what belongs to the whole document. Pages of o
 share a table of resources that names the pictures of all of them; what the taken pages do not
 draw goes, here and where some pages of a file are added to another
 (`pages taken out of a file or into another leave the pictures of the other pages behind`,
-`redaction-shared.test.ts`). The bookmarks that open a
+`redaction-shared.test.ts`). A note's window stays with its note
+(`a page taken out of a file keeps the window of its note`). The bookmarks that open a
 page go with it (2026-12-24), at the same height; a title above them whose own page is left out
 stays without a target. So do the page labels, and the links between the copied pages, to
 a named place too (`mendLinks`: PDFium's import drops the target of a link to a page that comes

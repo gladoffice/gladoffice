@@ -208,6 +208,13 @@ function scrubCopies(
   if (scrub.xmp) for (const num of xmpStreams(pdf)) removed.add(num);
   const tree = pageNumbers(pdf);
   const listed = listedAnnots(pdf, tree);
+  // PDFium leaves the source's number in the /Parent of a copied note's window
+  for (const num of listed) {
+    const { value, gen } = pdf.object(num);
+    const own = get(value, 'Popup');
+    if (own?.kind === 'ref' && listed.has(own.num))
+      set(pdf.object(own.num).value, 'Parent', { kind: 'ref', num, gen });
+  }
   // the window of a deleted note, which would keep it
   for (const num of listed) {
     const note = subtype(pdf, num) === '/Popup' && get(pdf.object(num).value, 'Parent');

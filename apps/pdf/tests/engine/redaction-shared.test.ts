@@ -309,3 +309,39 @@ it('pages taken out of a file or into another leave the pictures of the other pa
     other.dispose();
   }
 });
+
+it('a page taken out of a file keeps the window of its note', async () => {
+  // PDFium leaves the source's number in the window's /Parent: here that is the window itself
+  const doc = await PdfDocument.open(
+    buildClassicPdf(
+      [
+        { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+        { num: 2, body: '<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 /MediaBox [0 0 300 300] >>' },
+        { num: 3, body: '<< /Type /Page /Parent 2 0 R /Annots [6 0 R 5 0 R] >>' },
+        { num: 4, body: '<< /Type /Page /Parent 2 0 R >>' },
+        {
+          num: 5,
+          body: '<< /Type /Annot /Subtype /Popup /Rect [40 10 140 80] /Open true /Parent 6 0 R >>',
+        },
+        {
+          num: 6,
+          body: '<< /Type /Annot /Subtype /Text /Rect [10 10 30 30] /Contents (Note) /Popup 5 0 R >>',
+        },
+      ],
+      1,
+    ),
+  );
+  try {
+    const pdf = readCanonicalPdf(await extractPages(doc, [0]));
+    const found = (type: string) =>
+      pdf.numbers.find((num) => {
+        const value = get(pdf.object(num).value, 'Subtype');
+        return value?.kind === 'atom' && value.raw === type;
+      })!;
+    const window = pdf.object(found('/Popup')).value;
+    expect(get(window, 'Open')).toMatchObject({ raw: 'true' });
+    expect(get(window, 'Parent')).toMatchObject({ num: found('/Text') });
+  } finally {
+    doc.dispose();
+  }
+});

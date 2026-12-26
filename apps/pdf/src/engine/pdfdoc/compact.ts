@@ -150,8 +150,13 @@ export function resolveValue(pdf: CanonicalPdf, value: Value | undefined): Value
 
 /** The resources a page or form draws from, a page's also from the page tree. */
 export function resourcesOf(pdf: CanonicalPdf, object: Value): Value | undefined {
+  const seen = new Set<Value>();
   let holder: Value | undefined = object;
-  while (holder && !get(holder, 'Resources')) holder = resolveValue(pdf, get(holder, 'Parent'));
+  while (holder && !get(holder, 'Resources')) {
+    if (seen.has(holder)) return undefined;
+    seen.add(holder);
+    holder = resolveValue(pdf, get(holder, 'Parent'));
+  }
   return holder && get(holder, 'Resources');
 }
 
