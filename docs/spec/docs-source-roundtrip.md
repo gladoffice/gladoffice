@@ -293,7 +293,11 @@ rules those cases hold:
 - A positional tab (`w:ptab`, a tab to the margin or the centre that ignores tab stops)
   reads as a tab and saves as the `w:ptab` it was, in an edited paragraph too.
   In a header or footer its alignment follows the tab as other tabs are edited or
-  lines are joined, even when Word put it in a run with text.
+  lines are joined, even when Word put it in a run with text. Both ordinary and
+  positional tabs fill the gap with their leader (dot, hyphen, underscore or
+  middle dot) in the strip, Print Preview, PDF and print.
+  - `typing beside a positional tab keeps its dot leader in the header strip and file`
+  - `ordinary and positional tab leaders fill the gaps on print and PDF sheets`
   - `a right positional tab stays at the margin when its header line joins the previous one`
   - `a positional tab in a header keeps the right margin after the tab before it is deleted`
   - `an edited paragraph keeps its positional tab`

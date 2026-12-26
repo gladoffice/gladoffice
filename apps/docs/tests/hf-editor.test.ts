@@ -164,6 +164,22 @@ describe('the markup in a header line', () => {
   })
 
   const tab = '<w:ptab w:relativeTo="margin" w:alignment="right" w:leader="none"/>'
+  it('typing beside a positional tab keeps its dot leader in the header strip and file', async () => {
+    const dot = tab.replace('none', 'dot')
+    const headerXml = p(`<w:r><w:t>Report</w:t>${dot}<w:t>7</w:t></w:r>`)
+    const parsed = await parseDocx(await buildDocx({ bodyXml: p(), headerXml }))
+    const { editor, handle } = mount({ text: '', paras: parsed.headerParas! })
+    editor.commands.insertContentAt(1, 'New ')
+    const header = handle.changed()!
+    handle.discard()
+    const strip = makeGapHfEl({ kind: 'header', value: header, pageNo: 1, pageTotal: 1 })
+    expect(strip.querySelector<HTMLElement>('.doc-tab-leader-dot')!.style.left).toBe('70px')
+    const saved = await saveDocx(parsed, [{ kind: 'original', docxIndex: 0 }], { header })
+    const xml = await (await JSZip.loadAsync(saved)).file('word/header1.xml')!.async('string')
+    expect(xml).toContain('New ')
+    expect(xml).toContain(dot)
+  })
+
   it('a right positional tab stays at the margin when its header line joins the previous one', async () => {
     const headerXml = p(r('A')) + p(`<w:r>${tab}</w:r>` + r('B'))
     const parsed = await parseDocx(await buildDocx({ bodyXml: p(), headerXml }))

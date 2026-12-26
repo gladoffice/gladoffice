@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import type { HfCellParaProps, HfParagraph, HfTableRow, Run } from '@gladoffice/docx-engine'
 import { cssLineHeight, cssRunFontFamily } from '../../line-metrics'
+import { ptabLeader } from '../decoration-extensions/tab-stops'
 import type { HfCellGeometry } from './cell-style'
 import type { HfStripGeom } from './floats'
 
@@ -11,6 +12,7 @@ export interface HfTabSegment {
   /** offset from the text-column left edge; pct = margin-relative (w:ptab / implicit stops) */
   left: { px: number } | { pct: number }
   anchor: 'left' | 'center' | 'right'
+  leader?: { kind: string; from: string; to: string }
   /** laid-out right edge of a px-placed segment (column px) */
   endPx?: number
 }
@@ -110,37 +112,32 @@ export function hfTabSegments(
         (s.val === 'left' || s.val === 'center' || s.val === 'right' || s.val === 'decimal') &&
         Number.isFinite(s.pos),
     )
-    .map((s) => ({ x: s.pos / TWIPS_PER_PX, val: s.val }))
+    .map((s) => ({ ...s, x: s.pos / TWIPS_PER_PX }))
     .sort((a, b) => a.x - b.x)
 
   const segments: HfTabSegment[] = []
   let usedPct = false
   let rest: Run[] | undefined
   let x = (cell?.startPx ?? 0) + hfRunsWidthPx(chunks[0], display)
+  let end = `${x}px`
   for (let k = 1; k < chunks.length; k++) {
     const runs = chunks[k].filter((r) => r.text !== '' || r.image)
+    const segW = hfRunsWidthPx(runs, display)
     // w:ptab carries its own margin-relative alignment and ignores tab stops
     const ptab = para.ptabAligns?.[k - 1]
-    if (ptab) {
-      usedPct = true
-      segments.push({
-        runs,
-        left: { pct: ptab === 'center' ? 50 : ptab === 'right' ? 100 : 0 },
-        anchor: ptab,
-      })
-      continue
-    }
-    if (stops.length === 0 && !cell) {
+    if (ptab || (stops.length === 0 && !cell)) {
       // implicit Word header/footer stops: first tab to the column center, next to its right edge
       usedPct = true
-      segments.push(
-        k === 1
-          ? { runs, left: { pct: 50 }, anchor: 'center' }
-          : { runs, left: { pct: 100 }, anchor: 'right' },
-      )
+      const anchor = ptab ?? (k === 1 ? 'center' : 'right')
+      const pct = anchor === 'center' ? 50 : anchor === 'right' ? 100 : 0
+      const offset = (segW * pct) / 100
+      const kind = ptabLeader(chunks[k][0].ptab)
+      const seg: HfTabSegment = { runs, left: { pct }, anchor }
+      if (kind) seg.leader = { kind, from: end, to: `calc(${pct}% - ${offset}px)` }
+      segments.push(seg)
+      end = `calc(${pct}% + ${segW - offset}px)`
       continue
     }
-    const segW = hfRunsWidthPx(runs, display)
     const stop = stops.find((s) => s.x > x + 0.5)
     const target = stop
       ? stop.x
@@ -167,15 +164,18 @@ export function hfTabSegments(
       val === 'center' ? target - segW / 2 : val === 'left' ? target : target - segW,
     )
     // only an explicit stop may carry text past the column (a default-grid tab wraps in Word)
-    if (runs.length > 0) {
+    const kind = stop?.leader
+    if (runs.length > 0 || kind) {
       segments.push({
         runs,
         left: { px: placed },
         anchor: 'left',
+        ...(kind ? { leader: { kind, from: end, to: `${placed}px` } } : {}),
         ...(stop ? { endPx: placed + segW } : {}),
       })
     }
     x = placed + segW
+    end = `${x}px`
   }
   // absolutely positioned segments add no flow height: an oversized run after a
   // tab (or an empty lead) would collapse to the strip's min-height and clip
