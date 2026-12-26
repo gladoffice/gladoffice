@@ -14,6 +14,7 @@ import {
   isGridCellAddress,
   serializeStyledCell,
   toA1Address,
+  type CellEdit,
   type FormulaCachedValue,
 } from '../gateway/xlsx-gateway'
 import type { CellState } from '../domain/workbook.types'
@@ -105,6 +106,15 @@ function findCell(xml: string, address: string): RegExpExecArray | null {
     if (match[2] === address) return match
   }
   return null
+}
+
+/** A ref that survives even a scalar edit is fixed and must not get a dynamic marker. */
+export function newSpill(xml: string, edits: CellEdit | CellEdit[]) {
+  const edit = Array.isArray(edits) ? edits.filter((e) => e.writeValue).at(-1) : edits
+  if (!edit?.writeValue) return
+  const { formula, spills } = edit.cell
+  if (formula && (spills || spillsDynamicArray(formula)) && !existingArrayRef(xml, undefined))
+    return edit
 }
 
 /// The `ref` of an existing `<f t="array" ref="…">` master, or undefined when

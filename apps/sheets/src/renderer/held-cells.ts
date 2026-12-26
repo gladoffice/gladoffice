@@ -27,10 +27,11 @@ export function withoutHold({ custom }: ICellData): ICellData['custom'] {
 
 type HeldArea = NonNullable<WorkbookSaveRequest['heldCells']>[number]
 
-/** Where the held cells stand now: the save leaves them the file's values. */
-export function heldCells(
+/** Where cells with stored results stand now, grouped by column. */
+export function cellAreas(
   runtime: UniverRuntime | null,
   { formulaMode, flags }: LazyWorkbookState,
+  keep: (cell: Nullable<ICellData>, sheet: string, row: number, column: number) => boolean,
 ): HeldArea[] {
   // a large workbook holds every formula, also those whose value an edit has changed
   if (!formulaMode || !flags.preloadComplete) return []
@@ -40,7 +41,7 @@ export function heldCells(
     const lowest = new Map<number, HeldArea>()
     const cells = sheet.getSheet().getCellMatrix()
     cells.forValue((row, column, cell) => {
-      if (!isHeld(cell)) return
+      if (!keep(cell, sheetId, row, column)) return
       const above = lowest.get(column)
       if (above?.endRow === row - 1) return void (above.endRow = row)
       const area = { sheetId, startRow: row, endRow: row, startColumn: column, endColumn: column }

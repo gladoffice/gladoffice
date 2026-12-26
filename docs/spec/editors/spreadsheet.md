@@ -1956,6 +1956,8 @@ user's reach the print, but not with fit to pages`.
   `#SPILL!` in the `formula_error` warning only when the spill dimensions are clear.
   Repeated uses of the same range in an IF test and its result count once. An array
   constant beside a sum does not take the dimensions of the range summed.
+  An edit to a fixed array keeps its original `ref` even when the grid reports a spill.
+  A dynamic array that still spills keeps its cell metadata.
   Acceptance (`packages/xlsx-gateway/tests/glad/spill-rule.test.ts`)
   `a formula that fills more cells without a spilling function is told, one value never`;
   (`packages/cli/tests/xlsx-recalculation.test.ts`) `a written formula that fills more cells is saved as a dynamic array`,
@@ -1965,7 +1967,8 @@ user's reach the print, but not with fit to pages`.
   `a formula whose result is a spill reference is marked as a dynamic array`,
   `a spill reference inside a function call does not mark the formula`;
   (`apps/sheets/tests/formula-gate-live.test.ts`)
-  `a formula typed here that fills more cells than its own does so in the file`.
+  `a formula typed here that fills more cells than its own does so in the file`,
+  `editing an array preserves its fixed range or dynamic marker`.
 - **Formula results in the saved file (coordinator decision after Codex review 9,
   2026-12-05; replaces the owner decision of 2026-11-13 to cache engine results):** a
   save never writes an engine-computed value into a cell's `<v>`, in the editor and in
@@ -1979,7 +1982,8 @@ user's reach the print, but not with fit to pages`.
     that typed that value are removed, the formula is kept. So are the cells of every
     array and data-table range (`<f t="array" ref>`, `<f t="dataTable" ref>`: legacy
     arrays, dynamic-array spills, data-table results), whose values come from that
-    formula. Only formulas the editor held to the file's value keep it (Held values below).
+    formula. The editor keeps the stored results of held formulas and untouched arrays
+    (Held values below).
     `<calcPr fullCalcOnLoad="1">` is set, a new `calcPr` written in schema order
     (CT_Workbook: after `sheets`, `functionGroups`, `externalReferences` and
     `definedNames`, before `oleSize` and the rest). A save that changes only formatting
@@ -3542,11 +3546,22 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
 - **Held values (2026-12-24).** A formula is held only where our engine does not compute it as
   Excel does and the file has a value for it; every other formula is computed. For a held one the
   grid has the value the file gave it and no formula, so Univer neither reads nor computes it,
-  and what reads the cell reads that value. Held are array formulas with their results, external
-  workbooks, functions the engine lacks or that depend on the locale, outside sources, a range
+  and what reads the cell reads that value. Held are arrays the engine cannot compute safely,
+  external workbooks, functions the engine lacks or that depend on the locale, outside sources, a range
   from one whole table column to another (Table references below), formulas that would take too long,
   and what is not certain: holding too much is acceptable, a wrong value is not. An error Excel computed is a value too; `#NAME?` and an empty text are none. A workbook too
   large to compute here holds every formula.
+  - A one-cell array such as `{=SUM(A1:A3*B1:B3)}` computes with all the operands when the
+    result is known to be scalar and the operations on the ranges work element by element.
+    The same sum without the array mark stays held. A save keeps the untouched array as the
+    file wrote it, including its stored value. Acceptance (`apps/sheets/tests/formula-gate-live.test.ts`)
+    `a one-cell array sums the products again when an operand changes`.
+  - Multi-cell arrays with stored results stay held. The reader sends the same `arrayRef`
+    for a fixed area and a dynamic spill. To compute fixed areas, carry the anchor's `cm`
+    through the range read and resolve it with `dynamicArrayMetadata`. At `setRuntimeData`
+    fit the result to the fixed area after moves, clipping it and filling missing positions
+    with `#N/A`. Check dependents, edits to the anchor, sort, Undo and reopen alongside a
+    dynamic array with the same formula that can still grow or shrink.
   - One gate decides (`holdFormulas` in `univer-sync/lazy-window.ts`), for every cell that is read
     from the file. It asks the engine's own parser (`formula-parser.ts`): the tree Univer would run
     has a node for each function and name it does not know and each operator it misreads
@@ -3621,8 +3636,8 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
     on the screen either; a save then leaves computed formulas to be calculated on opening, as
     `SUBTOTAL` reads which rows are hidden. A `#NAME?` where the file had a value is a name the
     workbook has no longer.
-  - Typing a new formula in an array's first cell clears its held results so the new formula
-    can spill. A value the user wrote in the way stays. Undo restores the held array.
+  - Typing, pasting or filling over an array's first cell clears its held results so a new
+    formula can spill. A value the user wrote in the way stays. Undo restores the held array.
     Acceptance (`apps/sheets/tests/held-values-live.test.ts`; each begins
     `formulas held to the value of the file`):
     `keep it in the saved file, where the others lose theirs, and show it when opened again`,
@@ -3635,6 +3650,8 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
     `are not those with a name: one typed here has its value when the saved file is opened`,
     `are copied as formulas, and the copies are not held`,
     `of an array give way to a new formula in its first cell and return on Undo`,
+    `of an array give way to a paste over its first cell`,
+    `of an array give way to a fill over its first cell`,
     `of an array end where a value stands in its way, as Excel then finds it blocked`,
     `are formulas to the assistant and to who replaces a text`,
     `of a copied sheet are those of its source`,
