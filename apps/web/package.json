@@ -68,6 +68,7 @@
     "jsdom": "^28.1.0",
     "lottie-web": "5.13.0",
     "rollup": "^4.62.2",
+    "sharp": "0.35.5",
     "svelte-check": "^4.7.6",
     "typescript": "~6.0.3",
     "vite": "^7.3.1",

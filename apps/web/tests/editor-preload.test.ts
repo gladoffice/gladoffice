@@ -93,33 +93,39 @@ it("Sheets' lists hold the office converter's client, its opening does not", asy
   expect(lists.opening!.sheets).not.toContain(client)
 })
 
-it("empty permission lists load the original pictures from Sheets' offline files", async () => {
+async function offlinePictures(ui: string, count: number) {
   const { editorSources, repoRoot } = await import('../config/build-env')
   const { editorPreload } = await import('../config/editor-preload')
-  const { permissionPictures } = await import('../config/permission-pictures')
+  const { listPictures } = await import('../config/permission-pictures')
   const { bundle, chunks } = bundleFor(editorSources)
-  const id = `${repoRoot}/node_modules/@univerjs/sheets-ui/lib/es/index.js`
+  const id = `${repoRoot}/node_modules/@univerjs/${ui}/lib/es/index.js`
   const original = readFileSync(id, 'utf8')
   const files: string[] = []
   const emitFile = ({ name, source }: EmittedAsset) => {
     const ref = String(files.length)
-    const fileName = `assets/${name!.replace('.png', `-${ref}.png`)}`
+    const fileName = `assets/${name!.replace('.', `-${ref}.`)}`
     bundle[fileName] = { type: 'asset', fileName, source } as OutputAsset
     files.push(fileName)
     return ref
   }
-  const code = permissionPictures.transform.call({ emitFile } as never, original, id)!
-  expect(files).toHaveLength(2)
-  expect(code.match(/import\.meta\.ROLLUP_FILE_URL_/g)).toHaveLength(3)
+  const code = (await listPictures.transform.call({ emitFile } as never, original, id))!
+  expect(files).toHaveLength(count)
   const preload = editorPreload(bundle, chunks, [], expect.fail)
-  const restored = code.replace(/import\.meta\.ROLLUP_FILE_URL_(\d+)/g, (_, ref) => {
-    const file = files[Number(ref)]
+  for (const file of files) {
     expect(preload.firstOpenAssets.sheets).not.toContain(file)
     expect(preload.editorAssets.sheets).toContain(file)
-    const png = (bundle[file] as OutputAsset).source as Buffer
-    return `"data:image/png;base64,${png.toString('base64')}"`
-  })
-  expect(restored).toBe(original)
+    const picture = (bundle[file] as OutputAsset).source as Buffer
+    expect(picture.toString('latin1', 8, 12)).toBe('WEBP')
+  }
+  return code.match(/import\.meta\.ROLLUP_FILE_URL_/g)
+}
+
+it("empty permission lists load their pictures from Sheets' offline files", async () => {
+  expect(await offlinePictures('sheets-ui', 2)).toHaveLength(3)
+})
+
+it("list pickers load their previews from Sheets' offline files", async () => {
+  expect(await offlinePictures('docs-ui', 12)).toHaveLength(12)
 })
 
 // docs/spec/shell.md, Idle preload of the main editors
