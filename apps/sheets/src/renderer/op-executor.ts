@@ -330,9 +330,16 @@ async function applyChangePlanNow(
     // An AI plan is all or nothing: undo the part that landed, so the model never
     // works on a half-applied batch (docs/spec/sheets-agent.md, Edits and undo); not under a
     // newer edit of the person's.
-    if (anyApplied && agentGuard && undoBatch.step()) {
+    const step = undoBatch.step()
+    if (anyApplied && agentGuard && step) {
       try {
-        await undoLastStep(runtime, workbook.getId(), agentGuard.ifAlone)
+        await undoLastStep(runtime, workbook.getId(), (undo) =>
+          agentGuard.ifAlone(() => {
+            // Univer only puts a step with redo mutations on the redo stack.
+            step.redoMutations.length = 0
+            undo()
+          }),
+        )
         if (!undoBatch.step()) return { ok: false, reason }
       } catch {
         // fall through: report the partial apply

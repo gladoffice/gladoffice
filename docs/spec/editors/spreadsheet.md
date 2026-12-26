@@ -1768,7 +1768,8 @@ where it is when lines under it are hidden`). A print area of hidden cells alone
       `Page Break Preview gives hidden rows and columns no size` (they took their full size
       there until 2026-12-24).
     - **A chart that is not ready.** Print, Export PDF and the AI's printed render wait 3
-      seconds for the charts, pictures and shapes (15 for a picture's bytes) and then go on
+      seconds for installation, then up to 15 seconds for charts to mount and read their
+      series or for picture bytes (`a print waits for a chart's data past two seconds`), then go on
       without the ones still missing. The status after the print or export says so, as do the
       notice of an agent's export and the text of the AI's render; until 2026-12-24 nothing did.
       One outside the print area is not counted. Print and Export PDF ask for the sheet's

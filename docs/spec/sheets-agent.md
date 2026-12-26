@@ -96,8 +96,8 @@ formula keeps the grid's last result").
 - An operation of a plan changes the workbook before its first wait, or in parts of its own after
   one: `every operation changes the workbook and tells of it before its first wait`.
 - A plan that fails part-way (an operation the grid refuses after others landed) is
-  rolled back with the batch's own undo item: the workbook is unchanged and the tool
-  says so. Only when the batch was too large for the undo history does the result
+  rolled back with the batch's own undo item. The tool reports the unchanged workbook
+  and Redo cannot restore the refused edits. Only when the batch was too large for the undo history does the result
   say that the part before the failure stayed: such a plan has no entry of its own, so neither the
   rollback nor Undo run takes anything back, the person's last edit least of all (`a plan that
 grows too large for the history in a later part`). The rollback also drops what the plan

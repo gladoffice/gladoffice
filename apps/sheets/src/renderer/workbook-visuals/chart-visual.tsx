@@ -175,7 +175,7 @@ export function ChartVisual({
           name: nameText === '' ? null : nameText,
         })
       }
-      if (!cancelled && entries.size > 0) setHydration(entries)
+      if (!cancelled) setHydration(entries)
     })()
     return () => {
       cancelled = true
@@ -225,10 +225,11 @@ export function ChartVisual({
     ...(chart.dataLabelStyle?.color ? { '--chart-dlbl-color': chart.dataLabelStyle.color } : {}),
     ...(chart.dataLabelStyle?.size ? { '--chart-dlbl-pt': chart.dataLabelStyle.size } : {}),
   } as React.CSSProperties
+  const busy = needsHydration && !!readVector && !hydration
   if (!primarySeries) {
     // No cached points and nothing hydrated: Excel shows a silent empty
     // frame, never a diagnostic.
-    return <figure className="xlsx-chart" style={areaStyle} />
+    return <figure className="xlsx-chart" aria-busy={busy} style={areaStyle} />
   }
   const types = chart.chartTypes
   const isDoughnut = types.includes('doughnutChart')
@@ -297,6 +298,7 @@ export function ChartVisual({
   return (
     <figure
       className="xlsx-chart"
+      aria-busy={busy}
       style={areaStyle}
       onClick={() => {
         if (selectedEl) setChartElementSelection(visualId, null)

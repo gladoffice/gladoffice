@@ -2042,6 +2042,8 @@ existing size budget.
 ### Export front door (agent Alpha pack, 2026-11-18)
 
 The PowerPoint-to-PDF route reports whether the output has selectable text.
+For Office families the CLI uses the app's metric-compatible substitutes from the
+Word and Excel export files (`slide PDFs get the Office substitutes from the shipped WOFF2 files`).
 Upright labels in a slide's editable charts are selectable when the renderer can embed
 their font (`a slide chart label is searchable in the PDF and absent from the picture`,
 `packages/pdf-text/tests/text-style.test.ts`).
