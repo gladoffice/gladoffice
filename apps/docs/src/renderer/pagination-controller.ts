@@ -77,7 +77,7 @@ import { buildPrintPageGaps } from './pagination-print-gaps'
 import { lastPageFootnoteAreaOf } from './last-page-footnotes'
 import { applyBlockPatches, applyLayoutSpecs } from './pagination-block-patches'
 import { publishPageDebug } from './pagination-debug'
-import { editPassDelay, passesWhenShown, streamingPassDelay } from './pagination-schedule'
+import { editPassDelay, passesWhenShown, layouts, streamingPassDelay } from './pagination-schedule'
 import type { PaginationContext } from './pagination-context'
 
 /** consecutive follow-up passes a pass may schedule for itself */
@@ -973,26 +973,27 @@ export function mountPagination(context: PaginationContext): () => void {
     if (props.transaction.getMeta(floatFlowChangedMeta)) followUp('float-flow')
   }
   editor?.on('transaction', onShrinkTr)
-  // a streamed open settled: the due pass runs now, not at the streaming pace (runtime spec)
-  const onPhasedSettled = () => {
+  const runDuePass = () => {
     if (disposed || editor?.isDestroyed || isPhasedContentPending(editor?.view)) return
     if (!timer && dirtyFrom === Infinity) return
     if (timer) window.clearTimeout(timer)
     remeasure()
   }
-  document.addEventListener(PHASED_CONTENT_SETTLED_EVENT, onPhasedSettled)
+  if (editor) layouts.set(editor, { scroller, runDuePass })
+  document.addEventListener(PHASED_CONTENT_SETTLED_EVENT, runDuePass)
   return () => {
     disposed = true
     for (const frame of frames) cancelAnimationFrame(frame)
     frames.clear()
     if (timer) window.clearTimeout(timer)
     if (hfTimer) window.clearTimeout(hfTimer)
+    if (editor) layouts.delete(editor)
     scroller.removeAttribute('data-layout-pending')
     whenShown.stop()
     stopFonts()
     scroller.removeEventListener('scroll', locate)
     editor?.off('update', onDocUpdate)
     editor?.off('transaction', onShrinkTr)
-    document.removeEventListener(PHASED_CONTENT_SETTLED_EVENT, onPhasedSettled)
+    document.removeEventListener(PHASED_CONTENT_SETTLED_EVENT, runDuePass)
   }
 }

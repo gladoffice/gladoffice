@@ -8,6 +8,9 @@ import { applyBlockMeta } from '@gladoffice/docs-core/pagination'
 import { buildDocx, NESTED_TABLE_XML } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { notesPart } from './helpers/notes'
 import { NS, PICTURE_RELS, pictureRun } from './helpers/sub-editor-pictures'
+import { mountPagination } from '../src/renderer/pagination-controller'
+import { generateTocFieldXml } from '@gladoffice/docx-engine'
+import { strFromU8, unzipSync } from 'fflate'
 import { snapshotPreview } from '../src/renderer/pagination-preview-snapshot'
 import { noteSeparatorPx } from '@gladoffice/docs-core/line-metrics'
 import type { DocsHost } from '../src/web/host'
@@ -156,6 +159,56 @@ it('Print Preview leaves room for the lines and picture of a footnote separator'
   expect(noteSeparatorPx(parsed, section.docGrid)).toBeCloseTo(20 + 20 + 50 + 160 / 15)
   expect((await serialize()).bytes).toEqual(bytes)
 })
+
+it.each([false, true])(
+  'a save during pagination writes the heading page into the contents (recovery %s)',
+  async (recovery) => {
+    const bytes = await buildDocx({
+      bodyXml:
+        generateTocFieldXml([{ level: 1, text: 'Chapter', pageNo: 9 }]).join('') +
+        '<w:p><w:pPr><w:outlineLvl w:val="0"/></w:pPr><w:r><w:t>Chapter</w:t></w:r></w:p><w:p/>',
+    })
+    const { controller, target } = await openWithFootnotes('Contents.docx', bytes)
+    const { editor, paginationContext } = controller
+    Object.defineProperty(document, 'fonts', {
+      configurable: true,
+      value: Object.assign(new EventTarget(), { ready: Promise.resolve() }),
+    })
+    disposals.unshift(() => Reflect.deleteProperty(document, 'fonts'))
+    target.className = 'editor-scroll'
+    target.getBoundingClientRect = () => new DOMRect(0, 0, 600, 800)
+    const pm = editor.view.dom
+    pm.getBoundingClientRect = target.getBoundingClientRect
+    Array.from(pm.children).forEach((el, i) => {
+      el.getBoundingClientRect = () => new DOMRect(0, paginationContext.canvasTop + i * 30, 500, 30)
+    })
+    Range.prototype.getClientRects = () => [] as unknown as DOMRectList
+    disposals.unshift(() => Reflect.deleteProperty(Range.prototype, 'getClientRects'))
+    disposals.unshift(mountPagination({ ...paginationContext, scroller: target }))
+    editor.commands.insertContentAt(1, {
+      type: 'docParagraph',
+      content: [{ type: 'text', text: 'Typed' }],
+    })
+    const section = controller.section!
+    const room = twipsToPx(section.pageHeight - section.marginTop - section.marginBottom)
+    Array.from(pm.children).forEach((el, i) => {
+      el.getBoundingClientRect = () =>
+        new DOMRect(
+          0,
+          paginationContext.canvasTop + [0, 30, room, room + 30][i],
+          500,
+          i === 1 ? room - 30 : 30,
+        )
+    })
+    expect(pm.querySelector('.doc-toc-page')?.textContent).toBe('1')
+    const xml = strFromU8(
+      unzipSync((await controller.serializeDocument({ recovery })).bytes)['word/document.xml']!,
+    )
+    expect(xml).toContain('Typed')
+    expect(pm.querySelector('.doc-toc-page')?.textContent).toBe('2')
+    expect(xml).toMatch(/<w:t[^>]*>2<\/w:t>/)
+  },
+)
 
 it('refreshing a contents page number keeps the measured blocks live for footnotes', async () => {
   const { controller } = await openWithFootnotes()

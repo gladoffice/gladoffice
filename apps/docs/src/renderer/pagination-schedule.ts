@@ -1,5 +1,39 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import type { Editor } from '@tiptap/core'
+
+export const layouts = new WeakMap<Editor, { scroller: HTMLElement; runDuePass: () => void }>()
+
+export function finishLayoutForSave(editor: Editor, recovery = false) {
+  const layout = layouts.get(editor)
+  if (!layout?.scroller.hasAttribute('data-layout-pending')) return
+  const { scroller, runDuePass } = layout
+  if (!recovery) {
+    try {
+      runDuePass()
+    } catch {
+      // A failed measurement must not prevent saving the text.
+      return
+    }
+    if (!scroller.hasAttribute('data-layout-pending')) return
+  }
+
+  // Recovery leaves the typing debounce in place. Follow-up passes need the previous
+  // pass's DOM writes. Continuous typing can defer either past the two-second debounce.
+  return new Promise<void>((resolve) => {
+    const observer = new MutationObserver(() => {
+      if (!scroller.hasAttribute('data-layout-pending')) done()
+    })
+    function done() {
+      observer.disconnect()
+      clearTimeout(limit)
+      resolve()
+    }
+    const limit = setTimeout(done, 3000)
+    observer.observe(scroller, { attributeFilter: ['data-layout-pending'] })
+  })
+}
+
 const STREAMING_PASS_GAP_MS = 1500
 const STREAMING_PASS_DUTY = 4
 const STREAMING_PASS_GAP_MAX_MS = 15_000

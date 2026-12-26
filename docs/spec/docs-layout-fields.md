@@ -125,6 +125,11 @@ with their original instructions and cached results.
   and level. It gets a number, its first one too, unless the field's `\n` says it shows none.
   What an entry shows between its last tab and its page number, the chapter's number and separator
   of `\s` and `\d` ("2-14"), stays before the new page. The chapter's number itself is the file's.
+  Before taking the save snapshot, Docs finishes pending pagination wherever the pages
+  can be measured. A tab with no measurable width keeps the last layout's numbers.
+  Recovery waits up to three seconds for scheduled passes so typing can continue.
+  Test in `apps/docs/tests/document-runtime.test.ts`:
+  `a save during pagination writes the heading page into the contents (recovery %s)`.
 - **A paragraph kept as a passthrough block for its field** (a caption, a heading with a SEQ) is
   edited like a line of text (2026-12-26): one click puts the caret into its text, as in Word;
   Enter starts a paragraph below it wherever the caret stands, the arrow keys leave it at its first
