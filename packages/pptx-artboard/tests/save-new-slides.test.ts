@@ -450,9 +450,8 @@ describe('saving new slides onto the original', () => {
       copy.elements.unshift(createText({ text: 'Added', x: 40, y: 40, width: 300 }))
       doc.pages.splice(at + 1, 0, copy)
       const saved = await savePptxOnto(doc, base)
-      // the timing is written again, with a Zoom as our own (pptx-mapping.md, Animations)
-      const zoom = { page: at + 1, kind: 'animation-effect', element: 'zoom' }
-      expect(saved.notice, name).toEqual(name.startsWith('09') ? [zoom] : [])
+      // no shape with effects was written again: the timing stays, PowerPoint's Zoom with it
+      expect(saved.notice, name).toEqual([])
       const { deck, archive } = await openPptx(saved.bytes)
       const xml = [at, at + 1].map((i) => archive.readText(deck.slides[i]!.path)!)
       const [was, now] = xml.map((x) => x.match(pattern)?.length ?? 0)
