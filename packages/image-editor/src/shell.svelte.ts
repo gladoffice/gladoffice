@@ -484,14 +484,13 @@ export async function mountEditor(
       if (!saidFlat && (flattened ? flattened.length : doc.layers.length > 1))
         void saveOptions().then(async ({ keepsLayers }) => {
           const lang = uiLang(props.lang)
-          let message
-          if (flattened) {
-            const { flattenedText } = await import('./formats/loss-text')
-            message = await flattenedText(flattened, lang, 'savedAdjustments')
-          } else {
-            if (keepsLayers(doc.layers, typeFor(file.name), chosen)) return
-            message = text(await stringsFor(lang), lang, 'savedFlat')
-          }
+          if (!flattened && keepsLayers(doc.layers, typeFor(file.name), chosen)) return
+          const message = text(
+            await stringsFor(lang),
+            lang,
+            flattened ? 'savedAdjustments' : 'savedFlat',
+            { layers: new Intl.ListFormat(lang).format(flattened ?? []) },
+          )
           saidFlat = true
           // a save's part, so not through on-use.ts (docs/spec/shell.md, Idle preload)
           const { default: Notice } = await import('./formats/Notice.svelte')

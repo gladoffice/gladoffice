@@ -351,6 +351,7 @@ export default {
     'תמונה זו ({width} × {height} פיקסלים) נפתחה מוקטנת ל-{scaledWidth} × {scaledHeight} פיקסלים, הגודל הגדול ביותר שאפשר לערוך כאן; בשמירה תישמר התמונה הקטנה יותר.',
   truncated: 'הקובץ הזה פגום: חלק מהתמונה חסר.',
   savedFlat: 'נשמר כתמונה אחת שטוחה: רק קובץ PSD שומר את השכבות.',
+  savedAdjustments: 'שכבות ההתאמה הבאות נשמרו כפיקסלים בקובץ ה-PSD: {layers}',
   rawNoPreview: 'בקובץ ה-RAW הזה מהמצלמה אין תמונת תצוגה מקדימה לפתיחה.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'המרה בכמות',

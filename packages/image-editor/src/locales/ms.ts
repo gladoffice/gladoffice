@@ -352,6 +352,7 @@ export default {
     'Imej ini ({width} × {height} px) dibuka dalam saiz yang dikecilkan kepada {scaledWidth} × {scaledHeight} px, saiz terbesar yang boleh disunting di sini; menyimpan akan menulis imej yang lebih kecil.',
   truncated: 'Fail ini rosak: sebahagian imej tiada.',
   savedFlat: 'Disimpan sebagai satu imej rata: hanya fail PSD yang mengekalkan lapisan.',
+  savedAdjustments: 'Lapisan pelarasan ini telah disimpan sebagai piksel dalam PSD: {layers}',
   rawNoPreview: 'Fail RAW kamera ini tidak mempunyai imej pratonton untuk dibuka.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Tukar kelompok',

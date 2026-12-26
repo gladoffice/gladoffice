@@ -352,6 +352,7 @@ export default {
     'تم فتح هذه الصورة ({width} × {height} بكسل) بعد تصغيرها إلى {scaledWidth} × {scaledHeight} بكسل، وهو أكبر حجم يمكن تحريره هنا؛ وعند الحفظ تُحفظ الصورة الأصغر.',
   truncated: 'هذا الملف تالف: جزء من الصورة مفقود.',
   savedFlat: 'تم الحفظ كصورة واحدة مسطّحة: ملف PSD وحده يحتفظ بالطبقات.',
+  savedAdjustments: 'حُفظت طبقات التعديل التالية كوحدات بكسل في ملف PSD: {layers}',
   rawNoPreview: 'لا يحتوي ملف RAW هذا من الكاميرا على صورة معاينة لفتحها.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'تحويل دفعي',

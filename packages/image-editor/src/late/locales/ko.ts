@@ -285,6 +285,5 @@ export default {
     '이 텍스트에서 자간, 행간, 정렬처럼 이 편집기에 없는 Photoshop 설정이 사라졌습니다. 실행 취소하면 되돌아옵니다.',
   lossHdr: '저장하면 HDR 게인 맵이 빠지므로 HDR 화면에서 사진이 덜 밝게 보입니다.',
   restoredFlat: '복구 사본에서 복원했습니다. 다음 조정 레이어는 이제 픽셀입니다: {layers}',
-  savedAdjustments: '다음 조정 레이어는 PSD에 픽셀로 저장되었습니다: {layers}',
   lossColors: 'sRGB를 벗어난 색상은 sRGB로 변환되었습니다. 저장하면 변환된 색상이 기록됩니다.',
 } satisfies Record<keyof typeof en, string>

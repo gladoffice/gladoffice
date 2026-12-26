@@ -351,6 +351,7 @@ export default {
     '此图片（{width} × {height}像素）已缩小到{scaledWidth} × {scaledHeight}像素后打开，这是此处可编辑的最大尺寸；保存时会写入缩小后的图片。',
   truncated: '此文件已损坏：部分图片内容缺失。',
   savedFlat: '已保存为一张拼合的图片：只有PSD文件会保留图层。',
+  savedAdjustments: '以下调整图层已在PSD中存为像素：{layers}',
   rawNoPreview: '这个相机RAW文件没有可打开的预览图片。',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: '批量转换',

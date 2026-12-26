@@ -353,6 +353,7 @@ export default {
     'Esta imagen ({width} × {height} px) se abrió reducida a {scaledWidth} × {scaledHeight} px, el tamaño máximo que se puede editar aquí; al guardar, se guarda la imagen más pequeña.',
   truncated: 'Este archivo está dañado: falta una parte de la imagen.',
   savedFlat: 'Se guardó como una sola imagen aplanada: solo un archivo PSD conserva las capas.',
+  savedAdjustments: 'Estas capas de ajuste se han guardado como píxeles en el PSD: {layers}',
   rawNoPreview: 'Este archivo RAW de cámara no tiene una imagen de vista previa que abrir.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Conversión por lotes',

@@ -294,7 +294,6 @@ export default {
     'Penyimpanan tidak menyertakan peta gandaan HDR, jadi foto kelihatan kurang terang pada skrin HDR.',
   restoredFlat:
     'Dipulihkan daripada salinan pemulihan. Lapisan pelarasan ini kini menjadi piksel: {layers}',
-  savedAdjustments: 'Lapisan pelarasan ini telah disimpan sebagai piksel dalam PSD: {layers}',
   lossColors:
     'Warna di luar sRGB telah ditukar kepada sRGB; penyimpanan menulis warna yang telah ditukar.',
 } satisfies Record<keyof typeof en, string>

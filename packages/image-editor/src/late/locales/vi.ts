@@ -288,6 +288,5 @@ export default {
   lossHdr: 'Khi lưu, bản đồ độ lợi HDR bị bỏ đi, nên ảnh trông kém sáng hơn trên màn hình HDR.',
   restoredFlat:
     'Đã khôi phục từ bản sao khôi phục. Các lớp điều chỉnh này giờ là điểm ảnh: {layers}',
-  savedAdjustments: 'Các lớp điều chỉnh này đã được lưu thành điểm ảnh trong PSD: {layers}',
   lossColors: 'Các màu ngoài sRGB đã được chuyển sang sRGB; khi lưu sẽ ghi các màu đã chuyển đổi.',
 } satisfies Record<keyof typeof en, string>

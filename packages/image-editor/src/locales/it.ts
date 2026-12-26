@@ -353,6 +353,7 @@ export default {
     'Questa immagine ({width} × {height} px) è stata aperta ridotta a {scaledWidth} × {scaledHeight} px, la dimensione massima modificabile qui; il salvataggio scrive l’immagine più piccola.',
   truncated: 'Questo file è danneggiato: manca una parte dell’immagine.',
   savedFlat: 'Salvato come un’unica immagine appiattita: solo un file PSD conserva i livelli.',
+  savedAdjustments: 'Questi livelli di regolazione sono stati salvati come pixel nel PSD: {layers}',
   rawNoPreview:
     'Questo file RAW della fotocamera non contiene alcuna immagine di anteprima da aprire.',
   // Batch convert (docs/spec/conversions.md, 4)

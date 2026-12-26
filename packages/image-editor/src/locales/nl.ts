@@ -354,6 +354,7 @@ export default {
     'Deze afbeelding ({width} × {height} px) is verkleind geopend op {scaledWidth} × {scaledHeight} px, de grootste afmeting die hier kan worden bewerkt; bij het opslaan wordt de kleinere afbeelding opgeslagen.',
   truncated: 'Dit bestand is beschadigd: een deel van de afbeelding ontbreekt.',
   savedFlat: 'Opgeslagen als één afgevlakte afbeelding: alleen een PSD-bestand behoudt de lagen.',
+  savedAdjustments: 'Deze aanpassingslagen zijn als pixels opgeslagen in de PSD: {layers}',
   rawNoPreview: 'Dit RAW-bestand van de camera bevat geen voorbeeldafbeelding om te openen.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Bulkconversie',

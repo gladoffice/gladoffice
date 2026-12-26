@@ -251,6 +251,7 @@ export const firstOpen = {
     'This image ({width} × {height} px) opened scaled down to {scaledWidth} × {scaledHeight} px, the largest size this editor edits; saving writes the smaller image.',
   truncated: 'This file is damaged: part of the image is missing.',
   savedFlat: 'Saved as one flat image: only a PSD file keeps the layers.',
+  savedAdjustments: 'These adjustment layers were saved as pixels in the PSD: {layers}',
   rawNoPreview: 'This camera RAW file has no preview image to open.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Batch convert',

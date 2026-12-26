@@ -289,6 +289,5 @@ export default {
     'Tento text přišel o nastavení z Photoshopu, která tento editor nemá, například prostrkání písmen, řádkování a zarovnání. Příkaz Zpět je vrátí.',
   lossHdr: 'Uložení vynechá mapu zisku HDR, takže fotografie na obrazovce HDR vypadá méně jasně.',
   restoredFlat: 'Obnoveno z kopie pro obnovení. Tyto korekční vrstvy jsou nyní pixely: {layers}',
-  savedAdjustments: 'Tyto korekční vrstvy byly v PSD uloženy jako pixely: {layers}',
   lossColors: 'Barvy mimo sRGB byly převedeny do sRGB; při uložení se zapíšou převedené barvy.',
 } satisfies Record<keyof typeof en, string>

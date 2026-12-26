@@ -353,6 +353,8 @@ export default {
     'Cette image ({width} × {height} px) a été ouverte réduite à {scaledWidth} × {scaledHeight} px, la plus grande taille modifiable ici ; l’enregistrement écrit l’image réduite.',
   truncated: 'Ce fichier est endommagé : une partie de l’image est manquante.',
   savedFlat: 'Enregistré en une seule image aplatie : seul un fichier PSD conserve les calques.',
+  savedAdjustments:
+    'Ces calques de réglage ont été enregistrés sous forme de pixels dans le PSD : {layers}',
   rawNoPreview: 'Ce fichier RAW d’appareil photo ne contient aucune image d’aperçu à ouvrir.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Conversion par lot',
