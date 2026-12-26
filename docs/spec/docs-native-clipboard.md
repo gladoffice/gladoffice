@@ -91,7 +91,8 @@ Track Changes keeps it:
   id, also stands in what stays of the document loses both, wherever it lands; the original is
   not touched (Word keeps a copy bound and gives it a new id). So a control cut and pasted, or
   dragged, keeps them, and a part of one leaves them with the rest. Text deleted under Track Changes
-  does not count as staying. The parts Enter makes of a control look bound until the save, which
+  does not count as staying, including a control inside a deleted text box. The parts Enter makes
+  of a control look bound until the save, which
   leaves the id and binding to the first with text (`writeDataBindings`). Controls the file itself
   holds twice stay as they are;
 - text pasted into the control it was copied from is that control's text, and an item pasted
@@ -162,6 +163,7 @@ Acceptance (`packages/docs-core/tests/chart-copy.test.ts` for a copied chart's d
 - `Docs paste of a copy inside a bound control writes its new text to what it is bound to`
 - `Docs a copy of a bound control, or of a part of it, writes nothing to its property`
 - `Docs a bound control cut and pasted keeps its id and binding, through Undo and Redo`
+- `Docs a text box moved under Track Changes keeps its binding in the live copy` (`tracked-everywhere.test.ts`)
 - `Docs cutting only the text of a bound paragraph leaves the binding on the original line`
 - `Docs pasting cut text back into its empty paragraph keeps the binding`
 - `Docs a copy of <a text box, a table> with a bound control in it is not bound`

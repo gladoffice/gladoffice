@@ -32,7 +32,7 @@ interface OpenedCell {
 /** the cells of the editor's row: it has none for one merged into the cell above */
 const shown = (row: TableCell[] = []) => row.filter((cell) => cell.vMerge !== 'continue')
 
-const isStruck = ({ attrs }: PmNode) =>
+export const isStruck = ({ attrs }: PmNode) =>
   (attrs?.blockRevision as Block['blockRevision'])?.kind === 'del'
 
 interface MergedCell extends OpenedCell {
