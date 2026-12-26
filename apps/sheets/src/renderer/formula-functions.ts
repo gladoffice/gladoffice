@@ -105,7 +105,10 @@ function textExecutor(is1904: () => boolean): BaseFunction {
           const parsed = isRealNum(raw) ? null : getNumfmtParseValueFilter(raw)
           input = isRealNum(raw) ? Number(raw) : typeof parsed?.v === 'number' ? parsed.v : raw
         }
-        return StringValueObject.create(textFunction(input, code, is1904()))
+        const shown = textFunction(input, code, is1904())
+        return shown === null
+          ? ErrorValueObject.create(ErrorType.VALUE)
+          : StringValueObject.create(shown)
       })
     }
   })('TEXT')

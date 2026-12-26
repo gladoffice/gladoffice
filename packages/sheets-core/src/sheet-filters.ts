@@ -4,8 +4,8 @@
 import type { RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { columnIndex } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { decodeXmlText } from '@gladoffice/xlsx-gateway/gateway/xlsx-escapes'
-import { textFunction } from './display-text'
 import { customFiltersMatch, type FilterOperator } from './filter-conditions'
+import { formatCellValue } from './number-format'
 
 /// `table` is its table's name; the sheet's own filter has none.
 export interface SheetFilter {
@@ -73,7 +73,7 @@ export function criterionTest(file: string, date1904: boolean): (value: unknown)
   const known = new Map<number, boolean>()
   const dated = (asks: (date: string) => boolean) => (value: unknown) => {
     if (typeof value !== 'number') return false
-    const ask = () => asks(textFunction(value, 'yyyy-mm-dd-hh-mm-ss', date1904))
+    const ask = () => asks(formatCellValue('yyyy-mm-dd-hh-mm-ss', value, { date1904 }))
     return known.get(value) ?? known.set(value, ask()).get(value)!
   }
   if (parts.every((part) => /^(?:filters?|dateGroupItem)$/.test(part.name!))) {

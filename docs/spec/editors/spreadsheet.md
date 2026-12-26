@@ -170,7 +170,22 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     Currency (`$#,##0.00`) and formats with sections (`#,##0.00;(#,##0.00)`,
     `0.00%;[Red](0.00%)`) round decimal ties away from zero in the original section.
     A currency fraction or exponent uses the original value.
+    Rare formats follow the results Excel for Mac saved in the corpus (2026-12-26, the numfmt patch,
+    in the grid too):
+    a fraction that is not shown leaves spaces for its whole width when one of its codes is `?`, and
+    nothing when they are `#` or `0`; a `0` in the numerator always shows it (`#:0/#` of 0 is
+    `0/1`), one in the integer keeps the integer (`0 #/#` of 0.75 is `0 3/4`), and a denominator of
+    zeros is padded before its digits (`# 00/00` of 2.5 is `2 01/02`; NumberFormatTests.xlsx).
+    Beside an exponent `%` and a comma do not scale (`#%E+#` of 123456 is `1%E+5`), and zero
+    fills a mantissa without a `0` with zeros (`##.#E+0` is `00.E+0`;
+    NumberFormatApproxTests.xlsx). After `[h]` a plain `h` is the elapsed hours again, and `s` after
+    `[s]` the seconds, without a second sign (ElapsedFormatTests.xlsx). Text between the digits
+    does not stop the grouping (`0,## ## ##` of 1234567890 is `1,234,56 7,8 90`), and `TEXT` of a
+    code numfmt cannot read, such as one with an open quote, is `#VALUE!` (test.xlsx, ed20d4741c89).
     Acceptance (`packages/sheets-core/tests/display-text.test.ts`):
+    `matches Excel on the shared case table`,
+    `TEXT has no text for a code that is no format`,
+    `TEXT pads the denominator before its digits and keeps the shown zero of a fraction`,
     `TEXT carries rounded seconds into the next day and its AM marker`,
     `TEXT keeps the sign of a tiny percentage until it rounds to zero`,
     `TEXT rounds currency and signed sections without switching to the zero section`,
@@ -308,12 +323,8 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     as 0, `INDIRECT("Allo!C3..J14")` Lotus ranges): corn2.xlsx, acceleweflock.xlsx.
   - `MODE` among values that tie only in binary (2.8/0.1 is 27.999999999999996 in Excel,
     28 in Univer's decimal arithmetic): AGGREGATE(13, …) in functions-excel-2010.xlsx.
-  - `TEXT` with Apache POI's exotic fraction and exponent codes (`|#_#/#|`, `|#%e-#|`, an
-    exponent code's `#` digits for zero; about 350 cells of NumberFormatTests.xlsx and
-    NumberFormatApproxTests.xlsx)
-    and a second elapsed token in one section (`[h]` twice): numfmt, the grid's formatter,
-    renders them otherwise, in the grid as in `TEXT`. Quoted text inside a format contributes
-    no tokens. For these literal formats the editor
+  - `TEXT` with a second elapsed token in brackets in one section (`[h]` twice): Excel's answer is
+    not known. Quoted text inside a format contributes no tokens. For these literal formats the editor
     keeps a usable file result under the held rule (`apps/sheets/tests/formula-gate-live.test.ts`,
     `TEXT keeps the saved result for an unsupported literal format only`).
   - `FORMULATEXT` of a dynamic-array formula: the reader writes `_xlfn.ANCHORARRAY(F2)` and

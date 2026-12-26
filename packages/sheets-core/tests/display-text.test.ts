@@ -93,6 +93,23 @@ describe('textFunction', () => {
     )
   })
 
+  it('TEXT has no text for a code that is no format', () => {
+    // test.xlsx (ed20d4741c89) A4: Excel saved #VALUE!
+    expect(textFunction(1.23, '#"°F""', false)).toBeNull()
+    expect(textFunction(1.23, '"######"', false)).toBe('######')
+    // a cell keeps the error text of numfmt
+    expect(displayText(1.23, '#"°F""', false)).toBe('######')
+  })
+
+  it('TEXT pads the denominator before its digits and keeps the shown zero of a fraction', () => {
+    expect(textFunction(2.5, '# 00/00', false)).toBe('2 01/02')
+    expect(textFunction(0.75, '0 #/#', false)).toBe('0 3/4')
+    expect(textFunction(0.5, '# ?/?', false)).toBe(' 1/2')
+    expect(textFunction(5, '# ??/??', false)).toBe('5      ')
+    // an engineering format holds a 0 in the mantissa: Excel's zero is not known, ours stays
+    expect(textFunction(0, '##0.0E+0', false)).toBe('0.0E+0')
+  })
+
   it('answers an empty code with an empty text and applies a text section to text', () => {
     expect(textFunction(12.3, '', false)).toBe('')
     expect(textFunction('abc', '"<"@">"', false)).toBe('<abc>')

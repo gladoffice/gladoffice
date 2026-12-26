@@ -34,10 +34,19 @@ it('TEXT keeps the saved result for an unsupported literal format only', async (
       P3: { f: 'TEXT(B2,"|#_#/#|")', v: 'saved' },
       P4: { f: 'TEXT(B2,"|#%e-#|")', v: 'saved' },
       P5: { f: 'TEXT(B2,"[h]"" [h]""")', v: '9600 [h]' },
+      P6: { f: 'TEXT(B2,"#""°F")', v: 'saved' },
     }),
   )
   await put(b, 'Ledger', 'B2', 2)
-  expect(values(b, 'P1 P2 P3 P4 P5')).toEqual(['#VALUE!', '48:00', 'saved', 'saved', '48 [h]'])
+  // a fraction and an exponent of `#` are computed, and a code that is no format is an error
+  expect(values(b, 'P1 P2 P3 P4 P5 P6')).toEqual([
+    '#VALUE!',
+    '48:00',
+    '|2 /1|',
+    '|2%e0|',
+    '48 [h]',
+    '#VALUE!',
+  ])
 })
 
 describe('a formula that throws', () => {

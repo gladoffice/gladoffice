@@ -157,7 +157,7 @@ function isUnknown(node: BaseAstNode, all: BaseAstNode[], array: boolean): boole
     const format = node.getChildren()[1]?.getToken()
     if (!format?.startsWith('"')) return false
     const code = bareFormat(format.slice(1, -1))
-    return /#_#\/#|e[+-]#+(?![#0?])|\[[hms]+\][^;]*\[[hms]+\]/i.test(code)
+    return /\[[hms]+\][^;]*\[[hms]+\]/i.test(code)
   }
   // what Univer calls a function, or a name, that it does not have; a table named in a text is none
   if (kind === NODE.function) return /^(?:Error|INDIRECT)$/i.test(token)
