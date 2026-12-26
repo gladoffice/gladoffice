@@ -277,8 +277,14 @@
 
   .meta {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
+    column-gap: 0.5rem;
+  }
+
+  /* where the date takes a line of its own, the delete button stays on the first */
+  .reply .date {
+    order: 1;
   }
 
   .author {

@@ -49,6 +49,7 @@ unchanged.
 - `PDF sidebar pointer cancellation restores width and releases its capture`
 - `PDF sidebar keeps the stored width while its frame has no layout width`
 - `PDF narrow bookmark toolbar retains every action without changing the outline`
+- `PDF Comments panel shows whole dates at its default width, of comments and replies`
 - `PDF night display leaves saved bytes and printed page pixels unchanged`
 - `PDF active-tab click collapses and restores the ribbon without losing its command state`
 - `PDF ribbon isolates its tabs from File and collapse controls`
