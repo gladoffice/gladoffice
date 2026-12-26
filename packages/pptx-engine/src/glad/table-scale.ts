@@ -7,12 +7,14 @@ type Size = { cx: number; cy: number }
  * PowerPoint draws a table by them, not by its frame.
  */
 export function scaleTableGrid(xml: string, from: Size, to: Size): string {
-  const by = (scale: number) => (_m: string, open: string, size: string) =>
-    `${open}${Math.max(1, Math.round(Number(size) * scale))}"`
-  let out = xml
-  if (from.cx > 0 && from.cx !== to.cx)
-    out = out.replace(/(<a:gridCol\s(?:[^>]*\s)?w=")(\d+)"/g, by(to.cx / from.cx))
-  if (from.cy > 0 && from.cy !== to.cy)
-    out = out.replace(/(<a:tr\s(?:[^>]*\s)?h=")(\d+)"/g, by(to.cy / from.cy))
-  return out
+  const scaled = (source: string, sizes: RegExp, was: number, now: number) =>
+    was > 0 && was !== now
+      ? source.replace(
+          sizes,
+          (_m, open: string, size: string) =>
+            `${open}${Math.max(1, Math.round((Number(size) * now) / was))}"`,
+        )
+      : source
+  const columns = scaled(xml, /(<a:gridCol\s(?:[^>]*\s)?w=")(\d+)"/g, from.cx, to.cx)
+  return scaled(columns, /(<a:tr\s(?:[^>]*\s)?h=")(\d+)"/g, from.cy, to.cy)
 }

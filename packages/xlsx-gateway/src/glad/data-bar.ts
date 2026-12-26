@@ -58,7 +58,7 @@ function withSettings(xml: string, { rule, changed }: BarChange, base = inBase(r
   if (changed.includes('isShowValue')) set('showValue', rule.isShowValue !== false)
   if (listed && changed.includes('isGradient')) set('gradient', config.isGradient === true)
   const repainted = changed.includes('positiveColor')
-  if (!listed) return repainted ? next.replace(element('color'), color(base)) : next
+  if (!listed) return repainted ? next.replace(element('color'), () => color(base)) : next
   // without a colour of its own the negative one would change with the positive
   const follows = repainted && !next.includes('<x14:negativeFillColor')
   if (!changed.includes('nativeColor') && !follows) return next
