@@ -181,7 +181,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Decide whether Sheets should recalculate a held formula automatically when a missing name, table or function becomes available (`formula-cache.ts`).
     - [ ] PivotTable refresh can count a new text code `007` under number 7 until the layout is rebuilt (`pivot-actions.ts`). Two mends were taken back: they parted equal numbers shown in two formats and gave wrong totals.
     - [x] Sheets formulas: a formula held after it was computed here shows the last computed value, not the saved file's — done, 557735f3aa
-    - [ ] Sheets can keep stale results for `SUM(MAP(…))` and `FILTER` with a condition (`formula-cache.ts`).
     - [ ] Some uncommon `TEXT` formats still give different results in Sheets and Excel (`formula-functions.ts`).
     - [ ] Check phone overflow cases 16–20 and the 20 px shift on Home when “See all” wraps as templates load at 390 px in Polish and Japanese.
     - [ ] Check `MATCH(emptyCell,…,0)` in Excel. The grid finds zero and the Sheets CLI returns `#N/A`.
