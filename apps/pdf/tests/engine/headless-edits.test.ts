@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { applyPdfOps, type PdfApplyEnv } from '@/headless/apply';
 import { ANNOT, readAnnotations } from '@/engine/pdfium/annots';
+import { readBookmarks, writeBookmarks } from '@/engine/pdfium/bookmarks';
 import { readDecorationGroups } from '@/engine/pdfium/decoration-groups';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { readLinks } from '@/engine/pdfium/links';
@@ -193,6 +194,22 @@ describe('headless PDF edits', () => {
       { op: 'pdf_decoration_remove', groupId: watermark.id },
     ]);
     expect(await reopen(removed.bytes!, (doc) => extractPageText(doc, 0))).not.toMatch(/DRAFT/);
+  });
+
+  it('pdf apply inserts pages with their bookmarks, under the name of their file', async () => {
+    const leaf = { title: 'Two', pageIndex: 1, y: 400, children: [] };
+    const doc = await PdfDocument.open(await makeFixture('two-pages'));
+    writeBookmarks(doc, [leaf]);
+    const more = doc.save();
+    doc.dispose();
+    const made = await applyPdfOps(
+      await makeFixture('text'),
+      [{ op: 'pdf_pages_insert_file', file: 'some/more.pdf', after: 1 }],
+      { ...env, readFile: () => more },
+    );
+    expect(await reopen(made.ok ? made.bytes! : more, readBookmarks)).toMatchObject([
+      { title: 'more', pageIndex: 1, children: [{ ...leaf, pageIndex: 2 }] },
+    ]);
   });
 
   it('pdf apply makes a new PDF from nothing, starting with blank pages', async () => {

@@ -8,6 +8,7 @@ import { FULL, writeDocument } from './write';
 import { assertCopyAllowed, isEncrypted } from './security';
 import { ANNOT } from './annots';
 import {
+  addBookmark,
   bookmarksOfPages,
   moveBookmarks,
   readBookmarks,
@@ -127,7 +128,8 @@ export function importPages(
 /**
  * Import pages of another PDF at `insertIndex` (Insert pages from file, Replace pages,
  * Combine), `indices` or all, with their form fields (pdf-page-tools.md, Form fields in added
- * pages). Its copy permission must allow it. Returns how many pages were inserted.
+ * pages). Its copy permission must allow it. With the `name` of the file its bookmarks come too,
+ * under one of that name. Returns how many pages were inserted.
  */
 export async function importFilePages(
   doc: PdfDocument,
@@ -135,6 +137,7 @@ export async function importFilePages(
   insertIndex: number,
   indices?: number[],
   password?: string,
+  name?: string,
 ): Promise<number> {
   const src = await PdfDocument.open(source, password);
   let kept = false;
@@ -146,10 +149,24 @@ export async function importFilePages(
     if (hasForm(src) && (signed || isEncrypted(doc))) await flattenForms(src);
     // Only the incoming pages can be rewritten before an incremental save.
     if (signed && indices?.length && leavesOut(src, indices))
-      return importFilePages(doc, await extractPages(src, indices), insertIndex);
+      return importFilePages(
+        doc,
+        await extractPages(src, indices),
+        insertIndex,
+        undefined,
+        undefined,
+        name,
+      );
     const list = indices ?? Array.from({ length: src.pageCount }, (_, i) => i);
     const count = importPages(doc, src, insertIndex, list);
     if (signed) linkPopups(doc, src, list, insertIndex);
+    const children = name
+      ? bookmarksOfPages(readBookmarks(src), list, insertIndex, !leavesOut(src, list))
+      : [];
+    if (children.length) {
+      const title = name!.replace(/\.[^.]+$/, '');
+      addBookmark(doc, { title, pageIndex: insertIndex, children }, count);
+    }
     const m = doc.m;
     // only annotations refer back to their file: scans and plain pages free its memory now
     if (list.some((i) => m.EPDFPage_GetAnnotCountRaw(src.handle, i) > 0)) {

@@ -168,6 +168,20 @@ be rewritten gives the pages as before, without the form.
 - `PDF Extract keeps the form fields of the extracted pages fillable`
 - `PDF Split gives each part only the fields of its own pages`
 
+## Bookmarks of added pages
+
+Insert and Combine (`insertPieces`, also `pdf_pages_insert_file`) bring the bookmarks of an added
+file, as Acrobat does: under one bookmark with the file's name, which opens its first added page,
+and before the first top-level bookmark of a later page. They open the added pages at the same
+height; a title whose own page was not added stays without a target, as in Extract. Bookmarks that
+open a link or another file come only with a whole file. A file without bookmarks adds none, and
+neither does one that would take the outline past the read limits. Replace adds none: the
+document's own bookmarks open the new pages.
+
+- `combined files keep their bookmarks, each file's under its name`
+- `inserted pages bring their bookmarks, to the place of the pages, and the others stay`
+- `pdf apply inserts pages with their bookmarks, under the name of their file`
+
 ## Form fields in added pages
 
 Insert, Combine and Replace (`importFilePages`, also `pdf_pages_insert_file` and

@@ -17,13 +17,16 @@ import {
 import { documentStore } from '@/app/stores/documentStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { uiStore } from '@/app/stores/uiStore';
+import { readBookmarks, writeBookmarks, type Bookmark } from '@/engine/pdfium/bookmarks';
 import { PdfDocument } from '@/engine/pdfium/document';
+import { insertBlankPage } from '@/engine/pdfium/pages';
 import {
   ALL_PERMISSIONS,
   encryptDocument,
   isEncrypted,
   PERMISSION,
 } from '@/engine/pdfium/security';
+import { createSelfSignedId, signDocument } from '@/engine/sign';
 import { setPlatform, type Platform } from '@/platform';
 import { recordToasts } from './toasts';
 
@@ -97,6 +100,80 @@ it('PDF add-files build names the file that fails and sends Office files to the 
   await expect(preparePieces(locked, DEFAULT_OPTIONS)).rejects.toThrow(/locked\.pdf/);
   const opened = updateEntry<FileEntry>(locked, locked[0]!.id, { password: 'u' });
   expect(await preparePieces(opened, DEFAULT_OPTIONS)).toHaveLength(1);
+});
+
+const leaf = (title: string, pageIndex: number) => ({ title, pageIndex, y: 400, children: [] });
+const site = { title: 'Site', pageIndex: null, uri: 'https://example.com/', children: [] };
+
+/** Three pages with these bookmarks: a title over two chapters, and a link. */
+async function bookmarked(
+  list: Bookmark[] = [{ ...leaf('One', 0), children: [leaf('Two', 1), leaf('Three', 2)] }, site],
+): Promise<Uint8Array> {
+  const doc = await PdfDocument.open(await makeFixture('two-pages'));
+  insertBlankPage(doc, 2, { width: 300, height: 500 });
+  writeBookmarks(doc, list);
+  const bytes = doc.save();
+  doc.dispose();
+  return bytes;
+}
+async function outline(bytes: Uint8Array) {
+  const doc = await PdfDocument.open(bytes);
+  const list = readBookmarks(doc);
+  doc.dispose();
+  return list;
+}
+
+it("combined files keep their bookmarks, each file's under its name", async () => {
+  const bytes = await bookmarked();
+  const plain = await makeFixture('text');
+  const made = await buildPdf([
+    { type: 'pdf', name: 'plain.pdf', bytes: plain },
+    { type: 'pdf', name: 'contract.v2.pdf', bytes },
+    { type: 'blank', count: 1, size: { width: 300, height: 500 } },
+    { type: 'pdf', name: 'tax.docx', bytes, indices: [2, 1] },
+  ]);
+  expect(await outline(made)).toMatchObject([
+    {
+      title: 'contract.v2',
+      pageIndex: 1,
+      children: [{ ...leaf('One', 1), children: [leaf('Two', 2), leaf('Three', 3)] }, site],
+    },
+    {
+      title: 'tax',
+      pageIndex: 5,
+      children: [{ title: 'One', pageIndex: null, children: [leaf('Two', 6), leaf('Three', 5)] }],
+    },
+  ]);
+  expect(await outline(await buildPdf([{ type: 'pdf', name: 'a.pdf', bytes: plain }]))).toEqual([]);
+});
+
+it('inserted pages bring their bookmarks, to the place of the pages, and the others stay', async () => {
+  setPlatform(platform());
+  const bytes = await bookmarked();
+  const plain = await bookmarked([leaf('First', 0), site, leaf('Second', 1), leaf('Third', 2)]);
+  const { id } = await createSelfSignedId({ name: 'Ann', password: 'x' });
+  for (const [open, password] of [
+    [plain],
+    [await encryptFixture(plain, 'reader', 'owner'), 'reader'],
+    [await signDocument(plain, { id, pageIndex: 0 })],
+  ] as const) {
+    await documentStore.getState().openBytes({ name: 'open.pdf', bytes: open }, password);
+    const entries = addFiles([], [{ name: 'more.pdf', bytes }]).entries;
+    expect(await addFilesActions.insert(entries, DEFAULT_OPTIONS, { at: 'after', page: 1 })).toBe(
+      true,
+    );
+    expect(readBookmarks(documentStore.getState().doc!)).toMatchObject([
+      leaf('First', 0),
+      site,
+      {
+        title: 'more',
+        pageIndex: 1,
+        children: [{ ...leaf('One', 1), children: [leaf('Two', 2), leaf('Three', 3)] }, site],
+      },
+      leaf('Second', 4),
+      leaf('Third', 5),
+    ]);
+  }
 });
 
 it('PDF add-files build says a HEIC needs a browser that decodes HEVC', async () => {

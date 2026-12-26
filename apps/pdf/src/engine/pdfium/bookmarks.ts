@@ -157,16 +157,32 @@ export function bookmarksFollowPages(doc: PdfDocument): boolean {
 }
 
 /**
- * The bookmarks of `pages`, for a file of these pages. One whose page is left out stays, without
- * a target, over those it holds.
+ * The bookmarks of `pages`, for a file that has these pages from `first` on. One whose page is
+ * left out stays, without a target, over those it holds; one of no page only when `whole`.
  */
-export function bookmarksOfPages(list: readonly Bookmark[], pages: readonly number[]): Bookmark[] {
+export function bookmarksOfPages(
+  list: readonly Bookmark[],
+  pages: readonly number[],
+  first = 0,
+  whole = false,
+): Bookmark[] {
   return list.flatMap((node) => {
     const at = node.pageIndex === null ? -1 : pages.indexOf(node.pageIndex);
-    const children = bookmarksOfPages(node.children, pages);
-    if (at < 0 && !children.length) return [];
-    return [{ ...node, pageIndex: at < 0 ? null : at, children }];
+    const children = bookmarksOfPages(node.children, pages, first, whole);
+    if (at < 0 && !children.length && !(whole && node.pageIndex === null)) return [];
+    return [{ ...node, pageIndex: at < 0 ? null : first + at, children }];
   });
+}
+
+/**
+ * Adds `node`, the bookmarks of `count` pages just inserted, before the first one of a later page.
+ * An outline that would pass the read limits stays as it is: the pages matter more.
+ */
+export function addBookmark(doc: PdfDocument, node: Bookmark, count: number): void {
+  const { list, complete } = readOutline(doc);
+  const at = list.findIndex(({ pageIndex }) => (pageIndex ?? -1) >= node.pageIndex! + count);
+  list.splice(at < 0 ? list.length : at, 0, node);
+  if (complete && listFits(list)) writeBookmarks(doc, list);
 }
 
 /**
