@@ -71,6 +71,7 @@
 
   function apply(): void {
     if (!valid) return
+    if (value === initial) return chrome.closeDialog()
     if (dialog.kind === 'chart-text') {
       const command = {
         title: 'chart-title',

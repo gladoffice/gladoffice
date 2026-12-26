@@ -2,7 +2,43 @@ diff --git a/lib/es/index.js b/lib/es/index.js
 index cb481ae..536cf6b 100644
 --- a/lib/es/index.js
 +++ b/lib/es/index.js
-@@ -2875,7 +2875,8 @@ const getRuleDescribe = (rule, localeService) => {
+@@ -2642,6 +2642,12 @@
+ 		});
+ 		return () => disposable.dispose();
+ 	}, []);
++	// Modified by GladOffice: compare the editor's two drafts. Its defaults can add a fill to a font-only rule.
++	const readRule = () => interceptorManager.fetchThroughInterceptors(interceptorManager.getInterceptPoints().submit)(null, null);
++	const initial = useRef();
++	useEffect(() => {
++		if (props.rule?.cfId) initial.current = Tools.deepClone(result.current ?? readRule());
++	}, []);
+ 	const onStyleChange = (config) => {
+ 		result.current = config;
+ 	};
+@@ -2657,17 +2663,20 @@
+ 		};
+ 		const ranges = getRanges();
+ 		if (interceptorManager.fetchThroughInterceptors(interceptorManager.getInterceptPoints().beforeSubmit)(true, null)) {
+-			const result = interceptorManager.fetchThroughInterceptors(interceptorManager.getInterceptPoints().submit)(null, null);
++			const result = readRule();
+ 			if (result) {
+ 				const unitId = getUnitId(univerInstanceService);
+ 				const subUnitId = getSubUnitId(univerInstanceService);
+ 				if (!unitId || !subUnitId) throw new Error("No active sheet found");
+ 				let rule = {};
+ 				if (props.rule && props.rule.cfId) {
++					const same = Tools.diffValue(initial.current, result);
++					if (!same && result.style && Tools.diffValue(initial.current.style, result.style)) result.style = props.rule.rule.style;
++					if (same && rangeResult.current.map(serializeRange).join(",") === rangeString) return props.onCancel();
+ 					rule = {
+ 						...props.rule,
+ 						ranges,
+-						rule: result
++						rule: same ? props.rule.rule : result
+ 					};
+ 					commandService.executeCommand(SetCfCommand.id, {
+ 						unitId,
+@@ -2875,7 +2884,8 @@ const getRuleDescribe = (rule, localeService) => {
  			case CFSubRuleType.uniqueValues: return localeService.t("sheets-conditional-formatting-ui.subRuleType.uniqueValues");
  			case CFSubRuleType.number: {
  				const operator = ruleConfig.operator;

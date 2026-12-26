@@ -3224,6 +3224,11 @@ saves its drawing and undoes`;
   says "Advance options"). Acceptance (`univer-locale-switch.test.ts`):
   `no Univer string names Univer in any language`,
   `Univer's clipboard note, Name Manager title and Advanced options come from the Sheets dictionaries`.
+- **Existing settings.** Accepting a dialog without editing a file's settings leaves the
+  grid, Undo and saved workbook unchanged, including values the controls cannot represent.
+  Header & Footer opens with the printed sections and writes only the half edited. Name
+  Manager enables Update after an edit.
+  Acceptance (`dialog-unchanged.test.ts`): `accepting untouched %s keeps the workbook and Undo`.
 - **Notes.** Shift+F2 (and New Note) opens Univer's note popup on the active cell with
   its text area focused, and the keys typed right away are the note's text, however busy
   the page is. Univer's note view read the note in an effect after its first render: on a

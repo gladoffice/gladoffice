@@ -122,7 +122,9 @@
     {/if}
     <button
       class="gladoffice-dialog-primary"
-      disabled={name.trim() === '' || ref.trim() === ''}
+      disabled={name.trim() === '' ||
+        ref.trim() === '' ||
+        (selected && name === selected.name && ref === selected.ref)}
       onclick={() =>
         run(
           selected === null

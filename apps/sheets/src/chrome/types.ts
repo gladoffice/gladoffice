@@ -24,7 +24,6 @@ import type {
   PivotField,
   SubtotalConfig,
 } from '../renderer/dialog-models'
-import type { HeaderFooterParts } from '../renderer/edit-journal'
 import type { GoalSeekResult } from '../renderer/goal-seek'
 import type { CellsChoice, CellsMode } from '../renderer/insert-delete-cells'
 import type {
@@ -85,8 +84,6 @@ export interface PageLayoutEcho {
   readonly showHeadings: boolean
   readonly printArea?: string | null | undefined
   readonly printTitles?: string | null | undefined
-  readonly header?: HeaderFooterParts | null | undefined
-  readonly footer?: HeaderFooterParts | null | undefined
   /// Page Break Preview overlay on for the active sheet (View tab echo).
   readonly pageBreakPreview?: boolean | undefined
 }

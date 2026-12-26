@@ -5,6 +5,7 @@
      (outer first) with grouping and label filters; values carry an aggregate,
      "show values as", an optional value filter, or a calculated formula. -->
 <script lang="ts">
+  import { Tools } from '@univerjs/core'
   import type {
     OoXmlPivotConfig,
     PivotEditSeed,
@@ -113,6 +114,15 @@
   }
 
   function submit(): void {
+    if (
+      initial &&
+      Tools.diffValue(axes.row, initial.rowFieldIndices) &&
+      Tools.diffValue(axes.col, initial.colFieldIndices) &&
+      Tools.diffValue(values, initial.values) &&
+      !Object.keys(groupings).length &&
+      !Object.keys(labelFilters).length
+    )
+      return chrome.closeDialog()
     const rows = axes.row
     const cols = axes.col
     // Repeated levels are meaningless and OOXML forbids them; a field cannot be

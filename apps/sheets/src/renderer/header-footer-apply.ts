@@ -48,8 +48,7 @@ export function handleApplyHeaderFooter(
     return t('appActiveSheetUnavailable')
   }
   if (!headerFooterFits(result.header) || !headerFooterFits(result.footer)) return t('appHfTooLong')
-  const { header, footer } = result
-  inOneStep(runtime, state, () => recordPageSetup(state.editJournal, sheetId, { header, footer }))
+  inOneStep(runtime, state, () => recordPageSetup(state.editJournal, sheetId, result))
   ctx.setPendingEdits(
     journalSize(state.editJournal),
     `${sheetId} header and footer: ${JSON.stringify(result)}`,

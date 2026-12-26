@@ -4,7 +4,7 @@
 import { BooleanNumber } from '@univerjs/core'
 import type { IFilterColumn } from '@univerjs/preset-sheets-filter'
 import type { FilterOperator } from '@gladoffice/sheets-core/filter-conditions'
-import type { HeaderFooterParts } from './edit-journal'
+import type { PageSetupJournalState } from './edit-journal'
 import { t } from './i18n/locale'
 
 // ---- Name Manager ----
@@ -127,10 +127,7 @@ export interface SubtotalConfig {
 
 // ---- Insert > Header & Footer ----
 
-export interface HeaderFooterResult {
-  readonly header: HeaderFooterParts | null
-  readonly footer: HeaderFooterParts | null
-}
+export type HeaderFooterResult = Pick<PageSetupJournalState, 'header' | 'footer'>
 
 // ---- Review > Allow Edit Ranges ----
 
