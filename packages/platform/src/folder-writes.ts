@@ -100,10 +100,9 @@ export const listedDespite = async (
   format: PackageFormat,
   listing: PackageListing,
 ): Promise<ReadonlySet<string> | null> => {
+  if (!unlisted.size) return format.listedEntries(listing)
   const only = (keep: (name: string) => boolean) =>
     format.listedEntries({ ...listing, names: listing.names.filter(keep) })
-  const listed = await format.listedEntries(listing)
-  if (listed || !unlisted.size) return listed
   // a workbook lists no sheets, so one written whole is shown and only an empty one left out
   const written = await only((name) => !unlisted.has(name) || !!left.get(name))
   return written ?? only((name) => !unlisted.has(name))
