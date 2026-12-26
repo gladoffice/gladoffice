@@ -159,7 +159,6 @@ for (const at of looks)
           'border-top-width': '1px',
           'border-top-left-radius': '8px',
           'min-width': '224px',
-          'max-width': '320px',
         })
         expect(svg.row).toMatchObject({
           'padding-top': '7px',

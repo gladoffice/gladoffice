@@ -5774,7 +5774,7 @@ mouse marks no row where a press focuses no button (Safari)`, `packages/ui/tests
   `a row chosen with the keyboard hands the focus to the menu button before it runs; Tab
 closes` (`packages/ui/tests/menu-bar.test.ts`).
 - **Menus** (`.gladoffice-menu`): the File menu's surface: `--surface`, 1 px `--border`,
-  8 px radius, `--shadow-menu`, 4 px padding, at least 224 px and at most 320 px wide,
+  8 px radius, `--shadow-menu`, 4 px padding, at least 224 px wide and as wide as its longest row,
   2 px below the button and kept in the window: on a phone it moves in from the edge with
   an 8 px margin (Menus stay in the window; `menuAt`, `packages/ui/src/menu-position.ts`);
   rows 7 px 10 px with a 5 px radius, `--hover` on hover and
