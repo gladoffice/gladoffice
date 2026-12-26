@@ -9,7 +9,7 @@ import {
   pmDocToSavePlan,
   type PmNode,
 } from '@gladoffice/docs-core/editor/convert'
-import { heldFields } from '@gladoffice/docs-core/editor/convert/field-check'
+import { heldFields, readFields } from '@gladoffice/docs-core/editor/convert/field-check'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { Editor } from '@tiptap/core'
 import { deleteColumn, deleteRow, deleteTable } from '@tiptap/pm/tables'
@@ -17,6 +17,7 @@ import { strFromU8, unzipSync } from 'fflate'
 import { expect, it } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { createDocxBuildHandler } from '../src/renderer/docx-build-handler'
+import { fixture } from './helpers/agent-controller-fixture'
 import { after, run } from './helpers/checked-save'
 
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
@@ -117,6 +118,24 @@ it.each(CODES)('%s deleted, alone or with what it stands in, saves', async (code
   expect(await save(body, whole)).not.toContain(name)
 })
 
+it('deleting selected fields in a cell saves and Undo restores them', async () => {
+  const form = field('FORMTEXT', 'Ada').replace(
+    '"begin"/>',
+    '"begin"><w:ffData><w:name w:val="Name"/><w:textInput/></w:ffData></w:fldChar>',
+  )
+  const fields = field('DOCPROPERTY Title', 'Book') + field('SEQ Figure', '2') + form
+  const bodyXml = table([[run('Left ') + fields + run(' right'), run('Other')]])
+  const { controller, serialize } = await fixture(await buildDocx({ bodyXml }))
+  const { editor } = controller
+  const saved = async () =>
+    readFields(strFromU8(unzipSync((await serialize()).bytes)['word/document.xml']!))
+  editor.commands.setTextSelection({ from: after(editor, 'Left '), to: after(editor, ' right', 0) })
+  editor.commands.deleteSelection()
+  expect(await saved()).toEqual(readFields(bodyXml.replace(fields, '')))
+  editor.commands.undo()
+  expect(await saved()).toEqual(readFields(bodyXml))
+})
+
 it('a link held as a field: a new address, no link, two joined into one, save', async () => {
   const link = field('HYPERLINK "https://example.com/old"', 'Guide')
   const select = (e: Editor) =>
@@ -173,6 +192,36 @@ const header = (inner: string) =>
     p(run('Text')),
     `<w:headerReference xmlns:r="${REL}" w:type="default" r:id="rId40"/>`,
   )
+
+it('typing on a blank line in a note keeps the page number and reference below it', async () => {
+  const lines = p(run('See')) + '<w:p/>' + p(field('PAGE', '1') + field('REF Title', null))
+  const doc = part(
+    'endnotes',
+    `<w:endnotes xmlns:w="${W}"><w:endnote w:id="1">${lines}</w:endnote></w:endnotes>`,
+    p(run('Text') + '<w:r><w:endnoteReference w:id="1"/></w:r>'),
+  )
+  const { controller, serialize } = await fixture(await buildDocx(doc))
+  controller.setNotePrompt({ kind: 'endnote', id: '1' })
+  controller.submitNote(controller.endnotes[0]!.text.replace('\n\n', '\npage\n'))
+  const xml = strFromU8(unzipSync((await serialize()).bytes)['word/endnotes.xml']!)
+  expect(xml).toContain('>page<')
+  expect(readFields(xml).fields).toEqual(readFields(lines).fields)
+})
+
+it('replacing a line break in a comment keeps the fields on the next line', async () => {
+  const fields = field('REF Title', 'Plan') + run(' on page ') + field('PAGE', '1')
+  const lines = p(run('See')) + p(fields)
+  const doc = part(
+    'comments',
+    `<w:comments xmlns:w="${W}"><w:comment w:id="1" w:author="A">${lines}</w:comment></w:comments>`,
+    p(run('Text') + '<w:r><w:commentReference w:id="1"/></w:r>'),
+  )
+  const { controller, serialize } = await fixture(await buildDocx(doc))
+  controller.editComment('1', controller.comments[0]!.text.replace('\n', ' also '))
+  const xml = strFromU8(unzipSync((await serialize()).bytes)['word/comments.xml']!)
+  expect(xml.match(/<w:p\b/g)).toHaveLength(1)
+  expect(readFields(xml)).toEqual(readFields(run('See also ') + fields))
+})
 
 it('a note, a comment or header text with a field in it, deleted, saves', async () => {
   for (const [code, shown] of CODES) {

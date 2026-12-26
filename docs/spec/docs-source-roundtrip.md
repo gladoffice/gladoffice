@@ -426,7 +426,9 @@ keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
   Another title or another number leaves the number in its field. When the whole text is typed
   anew, a letter that is alike by chance can leave text on both sides of the field.
   - `FY 2026 before a caption keeps its SEQ result and bookmark`
-- **A note or a comment** changes only the text of its own `w:t`, and needs no merge.
+- **A note or a comment** patches the text of its own `w:t`. Typing on a blank line adds a
+  run there. Deleting or replacing the break between two lines keeps their fields, with any
+  new words between the lines' runs.
 - **Not merged:** the second half of a paragraph split by Enter is a new paragraph with the
   original's paragraph properties and the look of its mark; the first keeps the original. After
   Enter before a paragraph's text the one with the text keeps it. Joined paragraphs of the body
@@ -946,8 +948,11 @@ note; each paragraph that can be typed in is typed in five times, saved and open
 `apps/docs/tests/deliberate-acts.test.ts`, through the save worker's handler:
 
 - `%s deleted, alone or with what it stands in, saves` (its row, column, table, paragraph)
+- `deleting selected fields in a cell saves and Undo restores them`
 - `a link held as a field: a new address, no link, two joined into one, save`
 - `a note, a comment or header text with a field in it, deleted, saves`
+- `typing on a blank line in a note keeps the page number and reference below it`
+- `replacing a line break in a comment keeps the fields on the next line`
 - `%s the writer drops from a cell is refused`
 - `text typed beside a field: a note and a comment keep it, a header left with its text is refused`
 
