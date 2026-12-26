@@ -1374,6 +1374,8 @@ function probeFontCodes(
     const notdef = codes[0] === 0 ? widths[0] : undefined;
     const renumbered = numbersItsLetters(texts);
     for (let i = 0; i < ptrs.length; i++) {
+      // a simple font takes the low byte of a larger code
+      if (texts[i] && texts[i] === texts[i - 256]) continue;
       const text = (texts[i] ?? '').replace(/ $/, '');
       if (renumbered && readsAsCode(text, codes[i]!)) {
         foreignLetters.add(`${font}:${text}`);
