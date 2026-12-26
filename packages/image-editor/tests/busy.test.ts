@@ -466,7 +466,6 @@ it('a half turn cancels a waiting Rasterize', async () => {
     },
     box: [20, 15, 21, 16],
   }
-  const text = layer.text
   let rotate!: () => void
   const rotated = component.context().enqueue(() => turnImage(doc, 'half'), {
     ready: new Promise<void>((r) => {
@@ -480,7 +479,7 @@ it('a half turn cancels a waiting Rasterize', async () => {
   await rotated
   finish()
   await settled()
-  expect(layer.text).toBe(text)
+  expect(layer.text!.spec.value).toBe('A')
   expect(doc.history.last?.label).toBe('rotate180')
 })
 

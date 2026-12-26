@@ -156,7 +156,7 @@ describe('a tab restored from its recovery copy', () => {
   it('names the pixel layers from an older copy or an unknown adjustment', async () => {
     const { doc } = adjusted()
     const psd = await saveBytes(doc, 'image/vnd.adobe.photoshop', undefined, undefined)
-    const old = { file: new Uint8Array(), chosen: [], timing: [{}, {}, {}], flattened: ['Warm'] }
+    const old = { file: new Uint8Array(), chosen: [], timing: [], flattened: ['Warm'] }
     const newer = { ...old, adjustments: [{ index: 1, adjustment: { id: 'future', values: {} } }] }
     for (const own of [old, newer]) {
       const tab = await openTab({ ...picture(), bytes: withOwnParts(psd, own) })
@@ -221,10 +221,17 @@ describe('recoveryBytes', () => {
     doc.active = 0
     doc.addLayer(solid(4, 4, black), 'Black')
     addAdjustmentLayer(doc, 'desaturate', {}, 'Desaturate')
-    const { decoded, doc: back } = await restored(doc, 'image/x-tga')
-    expect(at(decoded.pixels, 0, 0)).toEqual(white)
+    doc.addLayer(solid(4, 4, white), 'Top', 'newLayer', 4)
+    const { doc: back } = await restored(doc, 'image/x-tga')
     expect(at(back.layers[0]!.pixels, 0, 0)).toEqual(white)
     expect(back.layers[2]!.adjustment!.id).toBe('desaturate')
+    expect(back.layers.map((l) => l.parent === back.layers[3]!.id)).toEqual([
+      true,
+      true,
+      true,
+      false,
+      false,
+    ])
   })
 
   it('50% red over white stays white after Desaturate and Threshold at 166', async () => {

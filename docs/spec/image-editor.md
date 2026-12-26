@@ -5364,7 +5364,8 @@ none`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG's co
   - Acceptance (`tests/recovery-copy.test.ts`): `shows the layers and saves in the format its name
 says, asking nothing`, `a plain Save that names its own format asks nothing and
 keeps the spelling of the name`, `reopens Temperature and tint with its saved values`,
-    `a grouped Background keeps its pixels under Desaturate`,
+    `a grouped Background keeps its pixels under Desaturate` (a new layer joins the group of the
+    layer it is made above, so a group's layers always lie together),
     `50% red over white stays white after Desaturate and Threshold at 166`,
     `names the pixel layers from an older copy or an unknown adjustment`, `keeps the layers and the name of a picture never saved`, `keeps texts,
 masks, groups, blend modes, opacity, hidden and locked layers, and adjustments`, `a restored

@@ -196,7 +196,8 @@ async function layered(
     const { adjustmentDef } = await import('./adjust/registry')
     flattened = []
     for (const { index, adjustment } of own.adjustments) {
-      const layer = sized[index]!
+      // encodePsd numbers the layers in the editor's order, before groups move them
+      const layer = sized.find(({ id }) => id === index + 1)!
       if (adjustmentDef(adjustment.id))
         Object.assign(layer, { kind: 'adjustment', adjustment, pixels: blank(0, 0) })
       else flattened.push(layer.name)

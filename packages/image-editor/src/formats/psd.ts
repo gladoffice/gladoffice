@@ -288,8 +288,6 @@ export function decodePsd(file: Uint8Array): {
     }
   }
   walk(psd.children ?? [], undefined)
-  // encodePsd numbers layers in editor order, before grouping moves them.
-  if (own) layers.sort((a, b) => a.id! - b.id!)
   // nothing here draws the picture: its own one, not the fill layers' absence
   const drawn = layers.filter((l) => !l.kind).length > empty
   if (!drawn && psd.imageData && (layers.length === empty || loses.has('adjustments'))) {
