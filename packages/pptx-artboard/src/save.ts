@@ -86,6 +86,7 @@ import {
   findBySpid,
   followShape,
   fromFrame,
+  hasEffects,
   hasMissingPicture,
   loadModel3dFrames,
   lostInCopies,
@@ -260,7 +261,9 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     /** the children of kept groups: their shape ids in the group */
     const children: Record<string, number[]> = {}
     const patched = new Set<string>()
-    let replaced = false
+    /** a shape with effects, or one the camera moves, has a new id: the timing follows it. For any
+     * other it stays as it is, since written from the model it loses what that has not. */
+    let retimed = false
     const keepGroup = async (el: GroupElement, was: GroupElement, spid: number) => {
       const live = findBySpid(opened, index, spid)
       const done =
@@ -279,8 +282,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
         ))
       if (!done) return false
       Object.assign(children, done.ids)
-      // a child written again has a new shape id: the timing follows it
-      if (done.written) replaced = true
+      if (done.retimed) retimed = true
       return true
     }
     /** what changed of an element is written into its shape's own XML, so all else of it stays
@@ -441,7 +443,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       }
       map[el.id] = written.map((w) => w.spid)
       rewritten.push(...written)
-      replaced = true
+      retimed ||= !!page.camera || hasEffects(el) || hasEffects(oldById.get(el.id))
     }
     const { groups, members } = grouping(page.elements)
     // a group written again is its children's shapes on the slide: a later save finds each
@@ -480,7 +482,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
           !same(e.animations, oldById.get(e.id)?.animations) ||
           (!!page.camera && !same(e.depth, oldById.get(e.id)?.depth)),
       )
-    if (replaced || animationsChanged) {
+    if (retimed || animationsChanged) {
       // a kept group's children keep their own animations, in nested groups too
       const inKept = (els: CanvasElement[]): ReturnType<typeof animatedOf> =>
         els.flatMap((c) => {

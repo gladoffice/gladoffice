@@ -113,7 +113,12 @@ export const fromFrame = (el: CanvasElement, xml: string, spids: number[] | unde
   return spids.every((spid) => marked.has(spid))
 }
 
-export const findBySpid = (opened: OpenedPptx, index: number, spid: number) =>
+/** Whether an element or one in it has effects: written again, they go to its new shapes. */
+export const hasEffects = (el: CanvasElement | undefined): boolean =>
+  !!el &&
+  (effectsOf(el).length > 0 || (el.type === 'group' && el.children.some((c) => hasEffects(c))))
+
+export const findBySpid =(opened: OpenedPptx, index: number, spid: number) =>
   opened.deck.slides[index]!.elements.find((e) => elementSpid(e) === spid)
 
 export const placementOf = (e: CanvasElement) => [e.x, e.y, e.width, e.height, e.rotation]
@@ -308,11 +313,11 @@ function childGlue(
  * a group scaled with its children scales them through its child space, and a child
  * moved or turned on its own only gets its frame moved there. Changed and added children
  * are written as the export writes them, in their place in the group; removed ones go.
- * Returns each child's shape ids in the group, and whether any child was written again,
- * or null when the group has to be written again as a whole: it has no child space or
- * no children, other own properties changed, its kept children changed order, or a
- * video or sound in a nested group changed. A nested group that keeps its place is saved
- * the same way, inside its parent (`nested`).
+ * Returns each child's shape ids in the group, and whether the slide's timing has to be written
+ * for the effects of a child (`retimed`), or null when the group has to be written again as a
+ * whole: it has no child space or no children, other own properties changed, its kept
+ * children changed order, or a video or sound in a nested group changed. A nested group that
+ * keeps its place is saved the same way, inside its parent (`nested`).
  */
 export async function patchGroup(
   opened: OpenedPptx,
@@ -328,7 +333,7 @@ export async function patchGroup(
   /** a group nested in a kept group: its XML in its parent group, and how much slide one
    * unit of the parent's child space is */
   nested?: { group: () => PptxGroup; sx: number; sy: number },
-): Promise<{ ids: Record<string, number[]>; written: boolean } | null> {
+): Promise<{ ids: Record<string, number[]>; retimed: boolean } | null> {
   const ch = live.childOffset
   const spid = elementSpid(live)
   if (!ch || spid == null || !el.children.length) return null
@@ -489,7 +494,7 @@ export async function patchGroup(
   }
 
   const ids: Record<string, number[]> = {}
-  let rewritten = false
+  let retimed = false
   let previous: number[] = []
   for (const c of now) {
     const w = before.get(c.id)
@@ -499,7 +504,7 @@ export async function patchGroup(
     if (w) keepNested(c, true)
     if (w && changed.has(c) && (await keepChild(pieces, c, w))) {
       changed.delete(c)
-      if (!same([c.animation, c.animations], [w.animation, w.animations])) rewritten = true
+      if (!same([c.animation, c.animations], [w.animation, w.animations])) retimed = true
     }
     if (w && !changed.has(c)) {
       const grp = group()
@@ -586,8 +591,8 @@ export async function patchGroup(
         keepNested(c, false)
         Object.assign(ids, inPlace.ids)
         // the slide's timing is rebuilt for the nested group's own animation too
-        if (inPlace.written || !same([c.animation, c.animations], [w.animation, w.animations]))
-          rewritten = true
+        if (inPlace.retimed || !same([c.animation, c.animations], [w.animation, w.animations]))
+          retimed = true
         previous = pieces
         continue
       }
@@ -602,7 +607,7 @@ export async function patchGroup(
     ids[c.id] = done.spids
     keepNested(c, false)
     previous = done.spids
-    rewritten = true
+    retimed ||= hasEffects(c) || hasEffects(w)
   }
   // children that went, with what only they used
   const kept = new Set(now.map((c) => c.id))
@@ -617,5 +622,5 @@ export async function patchGroup(
   // a nested group keeps its place (its parent checked it)
   if (!nested) moveFrame(group(), el, was)
   slide().structureDirty = true
-  return { ids, written: rewritten }
+  return { ids, retimed }
 }

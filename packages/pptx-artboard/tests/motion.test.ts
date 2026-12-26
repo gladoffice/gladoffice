@@ -885,6 +885,48 @@ describe("PowerPoint's Zoom, preset 53 (docs/spec/pptx-mapping.md, Animations)",
     for (const el of opened.pages[0]!.elements.slice(1)) delete el.animation
     expect((await savePptxOnto(opened, base)).notice).toEqual([])
   })
+
+  it("a box added, taken off or written again without effects leaves the slide's timing byte for byte", async () => {
+    const { bytes: made } = await zooms()
+    const part = 'ppt/slides/slide1.xml'
+    const zip = unzipSync(made)
+    // a build level, which the model has not, and a plain box that is there from the start
+    const spid = /<p:cNvPr id="(\d+)"/.exec(strFromU8(zip[part]!).split('<p:sp>')[1]!)![1]!
+    zip[part] = strToU8(
+      strFromU8(zip[part]!).replace(
+        '</p:tnLst>',
+        () =>
+          `</p:tnLst><p:bldLst><p:bldP spid="${spid}" grpId="0" build="p" bldLvl="2"/></p:bldLst>`,
+      ),
+    )
+    const timing = (bytes: Uint8Array) =>
+      /<p:timing>.*<\/p:timing>/s.exec(strFromU8(unzipSync(bytes)[part]!))![0]
+    const bytes = zipSync(zip)
+    const own = timing(bytes)
+    const { doc, source } = await importPptx(bytes)
+    const base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
+    const { elements } = doc.pages[0]!
+    elements.push(createText({ text: 'New', x: 100, y: 900, width: 300, height: 60 }))
+    const added = await savePptxOnto(doc, base)
+    expect(added.notice).toEqual([])
+    expect(timing(added.bytes)).toBe(own)
+    // written again as another kind of element, then gone
+    const next = { bytes: added.bytes, source: added.source, snapshot: structuredClone(doc) }
+    elements[3] = { ...createShape({ shapeId: 'star5', x: 100, y: 900 }), id: elements[3]!.id }
+    const again = await savePptxOnto(doc, next)
+    expect(timing(again.bytes)).toBe(own)
+    const last = { bytes: again.bytes, source: again.source, snapshot: structuredClone(doc) }
+    elements.pop()
+    expect(timing((await savePptxOnto(doc, last)).bytes)).toBe(own)
+    // one of the animated shapes written again: its effect is on the new shape
+    const [, zoomed] = elements
+    elements[1] = {
+      ...createText({ text: 'Zoomed', x: 0, y: 500, width: 200, height: 60 }),
+      ...{ id: zoomed!.id, animation: zoomed!.animation },
+    }
+    const back = (await importPptx((await savePptxOnto(doc, base)).bytes)).doc.pages[0]!
+    expect(back.elements.map((e) => e.animation?.effect)).toEqual(['fade', 'zoom', 'zoom-out'])
+  })
 })
 
 describe('the motion policy in PowerPoint (docs/spec/motion.md, 9.27)', () => {

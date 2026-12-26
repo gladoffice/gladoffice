@@ -926,7 +926,7 @@ other children`, `a child of a nested group keeps its animation when a sibling i
      keeps its playback options (mute, volume and the rest of its timing node), as on
      the slide. A group's lock and roles are not in a `.pptx`, so they change nothing
      there; a child is hidden in place (Hidden objects). Whenever a
-     kept group's child is written again, the slide's timing is
+     kept group's child that has animations is written again, the slide's timing is
      rebuilt so its animations follow it. A group flattened by an earlier save has its own
      effects on each of its shapes, as in Export, whenever the timing is written again (`a group
 written in one save keeps its own animation on every shape in the next`). A group written
@@ -999,9 +999,12 @@ layout's placeholder`.
      Only the size: the document already holds the geometry the user chose (content
      scaled or not), so slides and masters are not rescaled again. Acceptance: `a new
 slide size is saved, whether or not the content was scaled`.
-  6. If any element of a slide was replaced or its animations changed, the slide's
-     timing is rewritten from the model (`setSlideAnimations`), so no animation points
-     at a shape that is gone; otherwise the timing is left as it was.
+  6. If the slide's animations changed, or an element that has some was written again (on a
+     slide with a camera: any element), the slide's timing is rewritten from the model
+     (`setSlideAnimations`), so no animation points at a shape that is gone; otherwise it is
+     left as it was, with the presets, build levels and repeats the model has not, but for the
+     effects of deleted shapes (`a box added, taken off or written again without effects leaves
+the slide's timing byte for byte`, `packages/pptx-artboard/tests/motion.test.ts`).
   7. Connector glue (`a:stCxn`/`a:endCxn`) names shape ids, and every element written
      again has new ones, so once a changed page's elements are written the glue is set
      against the slide's final shape ids, whichever of the connector and its shapes
