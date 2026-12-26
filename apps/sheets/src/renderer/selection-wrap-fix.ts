@@ -14,9 +14,12 @@ import {
   ICommandService,
   IUniverInstanceService,
   UniverInstanceType,
+  type IRange,
   type Workbook,
 } from '@univerjs/core'
 import {
+  alignToMergedCellsBorders,
+  getPrimaryForRange,
   RemoveColMutation,
   RemoveRowMutation,
   SetSelectionsOperation,
@@ -95,36 +98,34 @@ export function installSelectionBounds(runtime: UniverRuntime): { dispose(): voi
   return commands.onCommandExecuted(({ id, params }) => {
     if (id !== RemoveRowMutation.id && id !== RemoveColMutation.id) return
     const { unitId, subUnitId } = params as { unitId: string; subUnitId: string }
-    const sheet = injector
+    const workbook = injector
       .get(IUniverInstanceService)
       .getUnit<Workbook>(unitId, UniverInstanceType.UNIVER_SHEET)
-      ?.getSheetBySheetId(subUnitId)
+    const sheet = workbook?.getSheetBySheetId(subUnitId)
     if (!sheet) return
     const [row, column] = [sheet.getRowCount() - 1, sheet.getColumnCount() - 1]
-    const inside = <T extends SelectionRange>(range: T): T => ({
-      ...range,
-      startRow: Math.min(range.startRow, row),
-      endRow: Math.min(range.endRow, row),
-      startColumn: Math.min(range.startColumn, column),
-      endColumn: Math.min(range.endColumn, column),
-    })
-    const selections = injector
-      .get(SheetsSelectionsService)
-      .getWorkbookSelections(unitId)
-      .getSelectionsOfWorksheet(subUnitId)
-    if (selections.every(({ range }) => range.endRow <= row && range.endColumn <= column)) return
-    commands.syncExecuteCommand(SetSelectionsOperation.id, {
-      unitId,
-      subUnitId,
-      selections: selections.map(({ range, primary, ...rest }) => ({
-        ...rest,
-        range: inside(range),
-        primary: primary && {
-          ...inside(primary),
-          actualRow: Math.min(primary.actualRow, row),
-          actualColumn: Math.min(primary.actualColumn, column),
-        },
-      })),
-    })
+    const inside = (range: IRange): IRange => {
+      const kept = {
+        ...range,
+        startRow: Math.min(range.startRow, row),
+        endRow: Math.min(range.endRow, row),
+        startColumn: Math.min(range.startColumn, column),
+        endColumn: Math.min(range.endColumn, column),
+      }
+      // a merged cell moved back with the lines is selected whole; whole lines cut merges anyway
+      return range.rangeType ? kept : alignToMergedCellsBorders(kept, sheet)
+    }
+    const stored = injector.get(SheetsSelectionsService).getWorkbookSelections(unitId)
+    const old = stored.getSelectionsOfWorksheet(subUnitId)
+    if (old.every(({ range }) => range.endRow <= row && range.endColumn <= column)) return
+    const selections = old.map(({ range, primary, ...rest }) => ({
+      ...rest,
+      range: inside(range),
+      primary: primary && getPrimaryForRange(inside(primary), sheet),
+    }))
+    // the operation shows the sheet it selects cells of
+    if (workbook!.getActiveSheet(true) === sheet)
+      commands.syncExecuteCommand(SetSelectionsOperation.id, { unitId, subUnitId, selections })
+    else stored.setSelectionsOfWorksheet(subUnitId, selections)
   })
 }

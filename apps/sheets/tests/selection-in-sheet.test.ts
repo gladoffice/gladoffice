@@ -2,8 +2,12 @@
 // @vitest-environment jsdom
 // docs/spec/editors/spreadsheet.md, Selection past the edge.
 import { afterAll, afterEach, beforeEach, expect, it } from 'vitest'
-import { RANGE_TYPE } from '@univerjs/core'
-import { SheetsSelectionsService } from '@univerjs/sheets'
+import { ICommandService, RANGE_TYPE } from '@univerjs/core'
+import {
+  getPrimaryForRange,
+  SetSelectionsOperation,
+  SheetsSelectionsService,
+} from '@univerjs/sheets'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { installSelectionBounds } from '../src/renderer/selection-wrap-fix'
 import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
@@ -91,14 +95,49 @@ it('a selected line that Undo takes away gives way to the last one, its active c
   })
 })
 
-it('the selection of a sheet that is not shown is brought back too', async () => {
+it('the selection of a sheet that is not shown is brought back too, and it stays so', async () => {
   const last = f.worksheet.getSheet().getColumnCount() - 1
   f.worksheet.insertColumns(1, 1)
   await settle()
   selectLine('row', 2)
   f.workbook.setActiveSheet(f.sheet('total'))
-  f.worksheet.deleteColumns(1, 1)
   await settle()
+  const selected: unknown[] = []
+  const listener = f.runtime.univer
+    .__getInjector()
+    .get(ICommandService)
+    .onCommandExecuted(({ id, params }) => {
+      if (id === SetSelectionsOperation.id) selected.push(params)
+    })
+  await undo()
+  listener.dispose()
+  expect(f.worksheet.getSheet().getColumnCount()).toBe(last + 1)
+  // the App shows the sheet that this operation selects cells of
+  expect(selected).toEqual([])
+  expect(f.workbook.getActiveSheet().getSheetId()).toBe('total')
   f.workbook.setActiveSheet(f.worksheet)
   expect(active().endColumn).toBe(last)
+})
+
+it('a merged cell at the edge stays selected whole after Undo', async () => {
+  const last = f.worksheet.getSheet().getColumnCount() - 1
+  f.worksheet.getRange(0, last - 1, 1, 2).merge()
+  f.worksheet.getRange(0, last - 1).setValue('label')
+  f.worksheet.insertColumns(1, 1)
+  await settle()
+  const merged = { startRow: 0, endRow: 0, startColumn: last, endColumn: last + 1 }
+  const sheet = f.worksheet.getSheet()
+  selections().setSelections(f.workbook.getId(), 'data', [
+    { range: merged, primary: getPrimaryForRange(merged, sheet), style: null },
+  ])
+  await undo()
+  const back = { startRow: 0, endRow: 0, startColumn: last - 1, endColumn: last }
+  expect(active()).toMatchObject(back)
+  expect(selections().getCurrentLastSelection()!.primary).toMatchObject({
+    ...back,
+    actualColumn: last - 1,
+    isMerged: true,
+  })
+  await f.command('sheet.command.clear-selection-content')
+  expect(sheet.getCellRaw(0, last - 1)?.v ?? null).toBeNull()
 })

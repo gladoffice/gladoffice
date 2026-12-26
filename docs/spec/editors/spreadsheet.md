@@ -1080,7 +1080,8 @@ full-load budget takes the text the grid shows in the Region`.
   `a whole row selected after an inserted column stays in the sheet after Undo`,
   `a whole column selected after an inserted row stays in the sheet after Undo`,
   `a selected line that Undo takes away gives way to the last one, its active cell too`,
-  `the selection of a sheet that is not shown is brought back too`.
+  `the selection of a sheet that is not shown is brought back too, and it stays so`,
+  `a merged cell at the edge stays selected whole after Undo`.
 - **Phase 7:**
   - Imported `aboveAverage` conditional formats compare numeric cells against the
     range mean, offset by `stdDev` population standard deviations when requested;
