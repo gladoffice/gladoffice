@@ -25,7 +25,6 @@
   import Dialogs from './components/Dialogs.svelte'
   import { agentDock as dockState, closeAgentDock } from './lib/agent-dock.svelte'
   import DropOverlay from './components/DropOverlay.svelte'
-  import CommandPalette from './components/CommandPalette.svelte'
   import { followDialogRoute, homePageRoute, ui } from './lib/ui.svelte'
   import type { HomePageId } from './shell-registry'
   import { addressWithoutConvertQuery, convertQuery } from './convert-route'
@@ -44,6 +43,16 @@
   import type { Component } from 'svelte'
   import { lazyOnOpen } from './lib/lazy-on-open.svelte'
   import { firstRunDue, updatePrompts } from './lib/update-prompts.svelte'
+
+  // loads while idle (main.ts), or with the first Ctrl+K
+  const commandPalette = lazyOnOpen(
+    () => ui.paletteOpen,
+    () => import('./components/CommandPalette.svelte'),
+    (error) => {
+      ui.paletteOpen = false
+      notify(() => messageForError(error), true)
+    },
+  )
 
   // The dock and the AI client load once a provider is configured or the AI button opens
   // the dock (its AI settings), and stay.
@@ -280,7 +289,7 @@
 {#if libraryDialog.component && libraries.view}<libraryDialog.component />{/if}
 {#if versionHistory.component}<versionHistory.component />{/if}
 {#if inspectDocument.component}<inspectDocument.component />{/if}
-<CommandPalette bind:open={ui.paletteOpen} />
+{#if commandPalette.component}<commandPalette.component bind:open={ui.paletteOpen} />{/if}
 
 <style>
   .workspace-body {

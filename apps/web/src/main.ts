@@ -173,6 +173,7 @@ else {
     void import('./middle-click').then((module) => module.followMiddleClicks())
     void import('./library-search').then((module) => module.provideLibrarySearch())
     void import('./icon-motion')
+    void import('./components/CommandPalette.svelte')
     void serviceWorker().then(({ registerServiceWorker }) =>
       registerServiceWorker(
         function offer(apply: () => void) {
