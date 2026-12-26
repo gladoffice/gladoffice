@@ -2,6 +2,7 @@
 // Header and Footer (docs/spec/editors.md, Header and Footer): the date, footer text and
 // slide number boxes at PowerPoint's bottom row.
 import type { ArtboardDocument, Page, TextElement } from '../types'
+import { layoutsOf } from '../layouts/layouts'
 import { sameTree } from '../store/same-tree'
 import { createText } from '../utils/factory'
 
@@ -13,11 +14,17 @@ export interface FooterOptions {
   notOnTitle: boolean
 }
 
-/** a page made from a title layout (a subtitle placeholder) */
-const isTitle = (doc: ArtboardDocument, page: Page) =>
-  page.layout === 'title-slide' ||
-  page.elements.some((e) => e.type === 'text' && e.placeholder === 'subtitle') ||
-  !!doc.layouts?.find((l) => l.id === page.layout)?.placeholders.some((p) => p.role === 'subtitle')
+/**
+ * A page on a title layout: one with a subtitle, or named as the export names it. A template's
+ * page is on no layout yet; the export puts it on the one of its role (masters/derive.ts).
+ */
+function isTitle(doc: ArtboardDocument, page: Page): boolean {
+  if (page.layout === 'title-slide') return true
+  if (page.elements.some((e) => e.type === 'text' && e.placeholder === 'subtitle')) return true
+  const layout = layoutsOf(doc).find((l) => l.id === page.layout)
+  if (!layout) return page.role === 'title'
+  return layout.name === 'Title Slide' || layout.placeholders.some((p) => p.role === 'subtitle')
+}
 
 /** what a page shows now, as the dialog's starting point */
 export function footerOf(page: Page): FooterOptions {

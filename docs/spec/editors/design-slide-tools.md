@@ -19,7 +19,10 @@ Part of [editors.md](../editors.md).
   import as `field: 'date'`. A box opened with another format (`datetime2` to
   `datetime13`: a long date, a time) keeps it in `fieldType` and writes it back, so a
   saved time field stays a time (found by the corpus sweep).
-- **Acceptance:** `header and footer boxes go on every slide but the title`, `a date field
+- **The title slide** is one on a title layout (a subtitle placeholder, or named Title Slide), or
+  a template's page whose role is `title`, which the export writes on the layout "Title Slide".
+- **Acceptance:** `header and footer boxes go on every slide but the title`, `a template's title
+slide has no footer boxes when they are not on the title slide, before a save and after`, `a date field
 round-trips through PowerPoint`, `a date field keeps its PowerPoint format when its box is
 saved`.
 

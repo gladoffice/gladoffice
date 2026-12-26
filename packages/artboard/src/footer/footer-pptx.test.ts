@@ -71,6 +71,20 @@ it('a footer the template draws stays on every slide beside the Header and Foote
   expect(count(again.doc, 'Drawn footer')).toEqual([1, 1, 1, 1])
 })
 
+it("a template's title slide has no footer boxes when they are not on the title slide, before a save and after", async () => {
+  const made = deck()
+  made.pages[0]!.role = 'title'
+  made.pages[1]!.role = 'content'
+  // the file names the first slide's layout "Title Slide", though it has no subtitle
+  const { doc } = await open((await exportPptx(made)).bytes)
+  for (const d of [made, doc]) {
+    applyFooter(d, d.pages, FIXED)
+    expect(count(d, 'Draft')).toEqual([1, 1, 1, 1])
+    applyFooter(d, d.pages, { ...FIXED, notOnTitle: true })
+    expect.soft(count(d, 'Draft')).toEqual([0, 1, 1, 1])
+  }
+})
+
 it("a PowerPoint master's own footer, date and number stay beside the Header and Footer boxes", async () => {
   const zip = unzipSync((await exportPptx(deck())).bytes)
   const path = 'ppt/slideMasters/slideMaster1.xml'
