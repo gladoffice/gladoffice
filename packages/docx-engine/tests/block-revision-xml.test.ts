@@ -502,6 +502,19 @@ describe('whole-table revisions in Word form', () => {
     expect(readTableRevision(table(marked('A'), marked('A')))?.mark.author).toBe('A')
   })
 
+  it('editing elsewhere turns an old table wrapper into a tracked table Word can read', async () => {
+    const bodyXml = `<w:ins w:id="7" w:author="Bo">${table(row(para('one')))}</w:ins>`
+    const bytes = await buildDocx({ bodyXml })
+    const parsed = await parseDocx(bytes)
+    const original = { kind: 'original' as const, docxIndex: 0 }
+    expect(await saveDocx(parsed, [original])).toEqual(bytes)
+    const saved = await saveDocx(parsed, [original, { kind: 'xml', xml: para('After') }])
+    const [block] = (await parseDocx(saved)).blocks
+    expect(block!.originalXml).toMatch(/^<w:tbl>.*<w:trPr><w:ins /)
+    expect(block!.blockRevision).toMatchObject({ kind: 'ins', author: 'Bo' })
+    expect(block!.table!.rows[0]![0]!.paras).toEqual(['one'])
+  })
+
   it('a save writes a tracked table as marked rows, which reopen as one block revision', async () => {
     const parsed = await parseDocx(await buildDocx({ bodyXml: para('x') }))
     const xml = generateTableModelXml({ rows: [[{ paras: ['one'] }], [{ paras: ['two'] }]] })

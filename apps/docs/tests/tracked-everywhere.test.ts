@@ -7,6 +7,7 @@ import type { Node } from '@tiptap/pm/model'
 import JSZip from 'jszip'
 import { flushSync } from 'svelte'
 import { withoutPictures } from '@gladoffice/docs-core/editor/convert/pm-table-model'
+import { pasteReader } from '@gladoffice/docs-core/editor/paste-source'
 import { placeless } from '@gladoffice/docs-core/editor/drag-copy'
 import { describe, expect, it, vi } from 'vitest'
 import {
@@ -295,6 +296,24 @@ it('a caption renamed before Reject All keeps the name and its change, and is na
     expect(xml).toContain('Headcount')
     expect(xml).toContain(change)
   }
+})
+
+it('Accept All settles a pasted nested table on the page and after reopening', async () => {
+  const file = await open('nested table')
+  const { editor } = file.controller
+  await pasteReader.ready()
+  editor.commands.setNodeSelection(0)
+  const { dom } = editor.view.serializeForClipboard(editor.state.selection.content())
+  editor.commands.setTextSelection(editor.state.doc.content.size - 1)
+  editor.view.pasteHTML(dom.innerHTML, new Event('paste') as ClipboardEvent)
+  const cells = (view: typeof editor) =>
+    Array.from(view.view.dom.querySelectorAll('.doc-nested-table td'), (cell) => cell.textContent)
+  expect(cells(editor)).toEqual(['Keptnewold', 'Keptnewold'])
+  await file.all('accept')
+  expect(cells(editor)).toEqual(['Keptnew', 'Keptnew'])
+  const { bytes } = await file.serialize()
+  expect(pending(await partsOf(bytes))).toEqual([])
+  expect(cells((await fixture(bytes)).controller.editor)).toEqual(cells(editor))
 })
 
 it('a nested table copied before Accept All and pasted after it is named as left', async () => {

@@ -340,11 +340,20 @@ export function tableRevisionXml(
     else children[at] = trPr
     return children.map((c) => c.xml).join('')
   }
-  return editTable(
+  const table = editTable(
     xml,
     markRow,
     (p) => paragraphRevisionXml(p, { ...mark, id: nextId() }, nextId) ?? p,
   )
+  if (!mark.move) return table
+  const side = mark.kind === 'del' ? 'moveFrom' : 'moveTo'
+  const id = nextId()
+  const start = markerXml({ ...mark, id })
+    .replace(`w:${mark.kind}`, `w:${side}RangeStart`)
+    .replace('/>', ` w:name="${escapeXmlAttr(mark.move)}"/>`)
+  return table
+    .replace(/<w:(?:tr|sdt|customXml)\b/, (tag) => start + tag)
+    .replace(/<\/w:tbl>$/, `<w:${side}RangeEnd w:id="${id}"/></w:tbl>`)
 }
 
 /**
@@ -395,14 +404,27 @@ export function splitSdtShell(xml: string): { head: string; inner: string; tail:
   return { head: xml.slice(0, core[0]), inner: xml.slice(...core), tail: xml.slice(core[1]) }
 }
 
+function wrapper(xml: string) {
+  const kind = /^<w:(ins|del)[\s>]/.exec(xml)?.[1]
+  return kind && xml.endsWith(`</w:${kind}>`) && splitElement(xml)
+}
+
+export function rewriteWrappedTable(xml: string, nextId: () => string): string | null {
+  if (!/<\/w:tbl>\s*<\/w:(?:ins|del)>/.test(xml)) return null
+  const { head, inner, tail } = splitSdtShell(xml)
+  const held = wrapper(inner)
+  if (!held) return null
+  const mark = markOf(inner.startsWith('<w:ins') ? 'ins' : 'del', held.open)
+  return head + tableRevisionXml(held.inner.trim(), mark, nextId) + tail
+}
+
 /**
  * A block's XML without its whole-block revision: Word's paragraph or table form, or the
  * w:ins / w:del around a table that GladOffice wrote before dev.5, found inside any content-control tags the block carries.
  */
 export function unwrapBlockRevision(xml: string): string {
   const { head, inner, tail } = splitSdtShell(xml)
-  const kind = /^<w:(ins|del)[\s>]/.exec(inner)?.[1]
-  const parts = kind && inner.endsWith(`</w:${kind}>`) ? splitElement(inner) : null
+  const parts = wrapper(inner)
   if (parts) return head + parts.inner + tail
   const read = readParagraphRevision(inner) ?? readTableRevision(inner)
   return head + (read?.plainXml ?? inner) + tail
@@ -511,8 +533,15 @@ export function readTableRevision(xml: string): BlockRevision | null {
     const mark = markOf(kind, first.xml)
     const { author } = mark
     if (!rows.every((row) => row.some((c) => isMarkBy(c, kind, author)))) continue
+    const side = kind === 'del' ? 'moveFrom' : 'moveTo'
+    const range = new RegExp(
+      `<w:${side}RangeStart w:id="(\\d+)"[^>]+/>([^]*)<w:${side}RangeEnd w:id="\\1"/></w:tbl>$`,
+    )
     const plainXml = editTable(
-      xml,
+      xml.replace(range, (whole, _, body) => {
+        mark.move = attrsOfTag(whole)['w:name']
+        return body + '</w:tbl>'
+      }),
       (row) => editChild(row, 'w:trPr', (trPr) => withoutMarks(trPr, kind, author)),
       (p) => unmarkParagraph(p, kind, author),
     )

@@ -77,9 +77,11 @@ export async function edit(bytes: Uint8Array) {
   }
   const save = async () => {
     const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
-    const zip = await JSZip.loadAsync(await saveDocx(parsed, plan.saveBlocks))
+    const bytes = await saveDocx(parsed, plan.saveBlocks)
+    const zip = await JSZip.loadAsync(bytes)
     const xml = await zip.file('word/document.xml')!.async('string')
     return {
+      bytes,
       xml,
       cell: xml.slice(xml.indexOf('<w:body>'), xml.indexOf(`<w:tc>${NEIGHBOUR}`)),
       files: Object.keys(zip.files),

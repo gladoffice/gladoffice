@@ -49,7 +49,8 @@ rules those cases hold:
   markers) are told apart by reading the tags, never by the shape of the string. Accepting
   or rejecting a block revision unwraps the block inside that markup and then applies the
   block's pending edits; a table's revision (the marks on its rows, or an older file's wrapper) is read the same way, a `>` inside a
-  quoted attribute being attribute text. A tracked table inside a control reopens as a
+  quoted attribute being attribute text. Saving an edit anywhere in the file replaces an old
+  table wrapper with Word's row and run marks. A tracked table inside a control reopens as a
   member of its own, with its revision. An empty paragraph spelled as one tag with
   attributes (`<w:p w:rsidR="…"/>`) ends there, so a marker after it stays the control's.
   - `takes whitespace and comments between the closing tags into the tail`
@@ -58,6 +59,7 @@ rules those cases hold:
   - `a tracked deletion in the first of two controls nested in another saves well-formed XML`
   - `accepting a tracked picture insertion keeps a pending resize`
   - `accepting an indented control’s tracked picture insertion keeps a pending resize`
+  - `editing elsewhere turns an old table wrapper into a tracked table Word can read`
   - `accepting a tracked table insertion keeps a cell edit`
   - `a tracked table in a control reopens with its revision and the paragraph after it`
   - `an empty paragraph with attributes in a control keeps the bookmark after it`
@@ -540,7 +542,7 @@ bookmark that ends between rows keeps its place or goes whole`, and starts, and 
   and keeps all of these. What the editor does not show in a cell (a chart, ink, an embedded
   object) stays when something beside it is deleted. Tables in headers, footers, notes, comments
   and text boxes are display-only. Deleting a paragraph's boxes removes its grouped and VML
-  text boxes too, including fallback copies and VML WordArt. A table inside a text box goes only
+  text boxes too, including fallback copies and VML WordArt. They stay gone on reopening. A table inside a text box goes only
   with that box.
   The end of a bookmark, comment or permission that stands in a deleted nested table stays where the
   other end does.
@@ -665,8 +667,11 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   result). Comment
   markers between a cell's paragraphs are kept as bookmark markers are. A comment has one
   start (its first), end and reference (its last) in the saved body, so Enter inside its text
-  writes it once, and a range left without its start or end is not written. A comment the
-  user deleted loses its markers at save
+  writes it once, and a range left without its start or end is not written. A tracked table
+  move keeps the whole comment on the inserted table. Accept or Reject on either side of
+  the move settles both sides together. Reject returns the live table with its comment
+  and subsequent untracked edits to the original position.
+  A comment the user deleted loses its markers at save
   (`removeDeletedCommentMarkers`). A link the file wrote as a HYPERLINK field is written back
   as a field (its target and tooltip), not as a `w:hyperlink`; a comment the file anchors by
   its reference alone (no range markers anywhere, as LibreOffice writes) is written back
@@ -691,6 +696,7 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   - `typing into a table cell keeps the part of a field's code the cell holds`
   - `typing into a paragraph keeps a simple field as a simple field`
   - `typing into a paragraph keeps a HYPERLINK field as a field`
+  - `a tracked table move keeps one whole comment through acceptance or rejection`
   - `typing into a paragraph keeps a reference-only comment without a range`
   - `typing into a commented paragraph keeps the comment around its text`
   - `typing into the first paragraph of a comment over two paragraphs leaves it paired`

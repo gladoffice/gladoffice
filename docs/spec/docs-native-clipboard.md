@@ -60,7 +60,9 @@ Acceptance:
 **Own copies.** What a document cuts or copies comes back whole when it is pasted into the
 same document: equations, text boxes, charts, tables of contents, tables with their widths
 and borders, footnotes and endnotes, comments, bookmarks, fields, index entries, phonetic
-guides, tracked changes. The HTML still supplies none of it. The editor keeps the copied
+guides, tracked changes. Accept All settles the changes in both copies of a nested table
+on the page and in the saved file (`Accept All settles a pasted nested table on the page and after reopening`,
+`apps/docs/tests/tracked-everywhere.test.ts`). The HTML still supplies none of it. The editor keeps the copied
 slice in memory (`copies` in `math-clipboard.ts`, one per editor, never stored) and the
 copied HTML carries only a random token, `data-docs-clip`. A paste puts the kept slice in
 place of what the HTML parsed to when the token is the one of the editor's latest copy and

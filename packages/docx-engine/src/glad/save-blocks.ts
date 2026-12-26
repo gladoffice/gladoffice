@@ -9,6 +9,7 @@ import type { GeneratedBlock, SdtShell } from '../types'
 import {
   paragraphRevisionXml,
   readParagraphRevision,
+  rewriteWrappedTable,
   splitSdtShell,
   tableRevisionXml,
   type BlockRevisionMark,
@@ -99,7 +100,7 @@ export function markBlock(
   revision: BlockRevisionMark | undefined,
   allocateId: () => string,
 ): string | null {
-  if (!revision) return null
+  if (!revision) return rewriteWrappedTable(xml, allocateId)
   // patched original bytes may still carry the content control's open (or close) tags: the
   // revision goes on the paragraph inside them, never around them
   const split = splitSdtShell(xml)

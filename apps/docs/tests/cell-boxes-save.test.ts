@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
-import { box, CHART, floating, inLine, inner, open, p, run, WPS } from './helpers/cell-file'
+import { box, CHART, edit, floating, inLine, inner, open, p, run, WPS } from './helpers/cell-file'
 
 const vml =
   '<w:pict><v:shape xmlns:v="urn:schemas-microsoft-com:vml" style="position:absolute;width:60pt;height:30pt">' +
@@ -31,7 +31,10 @@ it('deleting the boxes of a cell removes grouped and VML text, including fallbac
     const { at, drop, save } = await open(p(run('Words') + boxes + CHART(inLine)))
     expect((await save()).xml).toContain(boxes)
     drop(at('docCellBoxes')[0]!)
-    const { xml: saved } = await save()
+    const { xml: saved, bytes } = await save()
+    const reopened = await edit(bytes)
+    expect(reopened.at('docCellBoxes')).toHaveLength(1)
+    reopened.editor.destroy()
     expect(saved).not.toContain('Private')
     expect(saved).toContain(CHART(inLine))
     expect(saved).toContain(run('Words'))

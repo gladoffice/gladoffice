@@ -7,6 +7,9 @@ import { Fragment, Slice, type Mark, type Node as PmNode } from '@tiptap/pm/mode
 import { TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state'
 import { cellAround } from '@tiptap/pm/tables'
 import { ReplaceAroundStep, ReplaceStep, type Step } from '@tiptap/pm/transform'
+import { commentAnchors } from './comments'
+import { placeless } from './drag-copy'
+import { mapNodes } from './math-clipboard'
 import { formatXml } from './convert/generated-blocks'
 import {
   formatSnapshot,
@@ -72,6 +75,7 @@ interface Item {
   own?: Item
   /** made by this edit */
   fresh?: boolean
+  move?: string
   /** an own mark whose anchors went to the old one it was put in front of */
   bare?: boolean
 }
@@ -530,6 +534,19 @@ export function recordChanges(
       if (gap.length) struck.set(item?.match ?? null, gap)
       gap = []
     }
+    for (const old of olds) {
+      if (old.match || old.node.type.name !== 'docTable') continue
+      const moved = news.find((item) => item.fresh && item.node.content.eq(old.node.content))
+      if (!moved || !commentAnchors(old.node).length) continue
+      const content = mapNodes(old.node.content, (node) => {
+        // The live table keeps the source cells, whose XML still holds the comment.
+        if (node.isInline) return node.mark(state.schema.marks.comment!.removeFromSet(node.marks))
+        const attrs = node.attrs.cellPlace ? placeless(node) : node.attrs
+        return node.type.create({ ...attrs, commentStarts: null, commentEnds: null }, node.content)
+      })
+      old.move = moved.move = crypto.randomUUID()
+      old.node = old.node.type.create(placeless(old.node), content)
+    }
     passAnchors(olds, news, struck)
     const anchorsOf = anchorKeeper([...struck.values()].flat(), news)
 
@@ -537,9 +554,9 @@ export function recordChanges(
     const parts = (items: Item[]) => {
       const nodes: PmNode[] = []
       let text: PmNode[] = []
-      for (const { kind, node } of items) {
+      for (const { kind, node, move } of items) {
         if (kind === 'inline') text.push(strike(node, { author, date }))
-        else if (kind === 'block') nodes.push(struckBlock(node, { author, date }))
+        else if (kind === 'block') nodes.push(struckBlock(node, { author, date, move }))
         else {
           nodes.push(
             node.type.create(
@@ -574,7 +591,7 @@ export function recordChanges(
         else if (last.fresh && !inCell)
           tr.setNodeMarkup(last.pos, undefined, {
             ...last.node.attrs,
-            blockRevision: { kind: 'ins', author, date },
+            blockRevision: { kind: 'ins', author, date, move: last.move },
           })
         const before = struck.get(last)
         if (before) tr.insert(last.pos, standing(before))
@@ -832,9 +849,9 @@ function strike(node: PmNode, { author, date }: Reviewer): PmNode {
 /** The table or protected block tracked as deleted. Another author's pending insertion of it stays
  *  pending under the deletion (`over`), so that rejecting that does not accept the block; a deletion
  *  stays its author's. */
-function struckBlock(node: PmNode, { author, date }: Reviewer): PmNode {
+function struckBlock(node: PmNode, by: Reviewer & { move?: string }): PmNode {
   const held = node.attrs.blockRevision
-  const revision = { kind: 'del', author, date, ...(held?.kind === 'ins' ? { over: held } : {}) }
+  const revision = { kind: 'del', ...by, ...(held?.kind === 'ins' ? { over: held } : {}) }
   return node.type.create(
     { ...node.attrs, blockRevision: held?.kind === 'del' ? held : revision },
     node.content,
