@@ -175,7 +175,7 @@
         },
       },
       { label: t('Copy'), onClick: copySlides },
-      { label: t('Paste'), onClick: onSlide(pasteItem().onClick) },
+      { label: t('Paste'), onClick: onSlide(pasteItem(true).onClick) },
       {
         label: t('Paste: keep source formatting'),
         disabled: !copiedSlides(),

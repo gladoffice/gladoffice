@@ -403,6 +403,12 @@ describe('the rail buttons and keys', () => {
     pick(thumbs(rail)[1]!, 'Paste')
     await vi.waitFor(() => expect(editor.doc.pages[1]!.elements).toHaveLength(count + 1))
     expect(editor.doc.pages).toHaveLength(3)
+    // where the browser refuses the clipboard, the slide copied last still pastes
+    pick(thumbs(rail)[0]!, 'Copy')
+    const refuse = () => Promise.reject(new DOMException('no', 'NotAllowedError'))
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { read: refuse } })
+    pick(thumbs(rail)[1]!, 'Paste')
+    await vi.waitFor(() => expect(editor.doc.pages).toHaveLength(4))
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
   })
 

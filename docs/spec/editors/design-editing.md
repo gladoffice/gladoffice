@@ -1025,7 +1025,8 @@ right-click menu reads the system clipboard and goes the same way. Where the bro
 the read, it pastes nothing and says which keys paste ("Press Ctrl+V to paste"): until
 2026-12-24 it pasted the editor's own copy, however old. The desktop app allows
 the read for the click on Paste (desktop-electron.md, Permissions). The mobile apps refuse every
-read; where an app refuses, it still pastes the editor's own copy, and names the keys without one.
+read; where an app refuses, it still pastes the editor's own copy, and names the keys without one. The menu of a
+slide thumbnail pastes slides copied last in GladOffice also where the browser refuses the read.
 
 **Acceptance** (`components/canvas/clipboard.test.ts`): `text copied in another program after
 an element pastes as that text`, `a copied element pastes as the element, also when only its

@@ -29,6 +29,7 @@ import { cancelAllDrags } from '../../utils/drag'
 import { elementAabb, unionRects } from '../../utils/geometry'
 import type { CanvasElement, Page, ShapeDefaults, ShapeElement } from '../../types'
 import { linkHost } from '../../media/link-host'
+import { copiedSlides } from '../../store/slideClipboard'
 import { svgArtworkOf } from '../../media/artwork'
 import { FEATURE_3D, FEATURE_LIVING, FEATURE_SVG } from '@gladoffice/platform/features'
 import { openLivingPanel } from '../panels/living-open'
@@ -333,15 +334,19 @@ export function newComment() {
 const sayPasteKeys = () =>
   toast(t('Press {key} to paste', { key: platformShortcuts('⌘V', locale.current) }))
 
-/** The menu's Paste: the system clipboard through the canvas's own paste */
-export const pasteItem = () => ({
+/** The menu's Paste: the system clipboard through the canvas's own paste. In the slide rail, slides
+ * copied last paste also where the browser refuses the clipboard (`slides`). */
+export const pasteItem = (slides = false) => ({
   label: t('Paste'),
   shortcut: '⌘V',
   command: 'canvas.paste',
   onClick: () => {
     const from = pictureStart()
     const pasteOwn = () => editor.paste(undefined, from.page)
-    void pasteFromMenu(document.body, pasteOwn, sayPasteKeys, from)
+    const refused = () => {
+      if (!slides || !copiedSlides() || !pasteOwn()) sayPasteKeys()
+    }
+    void pasteFromMenu(document.body, pasteOwn, refused, from)
   },
 })
 
