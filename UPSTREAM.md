@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 213           |
 | pptx-ops     | `6f20ab6380`    | 37            |
 | pptx-render  | `6f20ab6380`    | 27            |
-| xlsx-gateway | `6f20ab6380`    | 2650          |
+| xlsx-gateway | `6f20ab6380`    | 2660          |
 | xlsx-engine  | `6f20ab6380`    | 7244          |
 | docx-engine  | `6f20ab6380`    | 3589          |
 

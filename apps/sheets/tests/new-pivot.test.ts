@@ -86,6 +86,26 @@ beforeEach(async () => {
   expect(cells('F1:G4').at(-1)?.[1]).toBe(15)
 })
 
+it('Create and Refresh refuse a partially loaded PivotTable source', () => {
+  f.select('F2')
+  const { initial } = pivotEditInitial(ctx)!
+  f.worksheet.getSheet().setRowCount(10_001)
+  f.state.flags.preloadComplete = false
+  const message = t('appPivotNeedsFullLoad')
+  expect(handleRefreshPivot(ctx)).toBe(message)
+  expect(
+    handleCreatePivot(ctx, {
+      ...initial,
+      sourceRange: 'A1:C10001',
+      targetCell: 'J1',
+      groupings: [],
+      labelFilters: [],
+      valueFilters: [],
+    }),
+  ).toBe(message)
+  expect(cells('J1')).toEqual([[null]])
+})
+
 it('a date with a custom number format has a member in the new pivot cache', async () => {
   f.worksheet.getRange('J1:K2').setValues([
     ['Day', 'Sales'],

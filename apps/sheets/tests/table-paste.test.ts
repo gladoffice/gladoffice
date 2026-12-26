@@ -38,6 +38,21 @@ async function pictureSheet() {
   return { f, sheet, write, clipboard, injector }
 }
 
+const refusal =
+  'This moves values only and would lose the images placed in cells. Select a range without them.'
+
+it('Fill Down refuses the whole row when it would replace a picture', async ({
+  onTestFinished,
+}) => {
+  const { f, sheet } = await pictureSheet()
+  onTestFinished(f.dispose)
+  sheet.getRange('A1:B2').activate()
+  await f.command('sheet.command.copy-down')
+  expect(sheet.getRange('A2').getValue()).toBe('Logo')
+  expect(cellImagesNow(f.state, 'data')).toHaveLength(3)
+  expect(f.messages).toEqual([refusal])
+})
+
 it('Fill skips pictures and their destinations and explains once', async ({ onTestFinished }) => {
   const { f, sheet } = await pictureSheet()
   onTestFinished(f.dispose)
@@ -50,7 +65,22 @@ it('Fill skips pictures and their destinations and explains once', async ({ onTe
   await f.command('sheet.command.copy-down')
   expect(sheet.getRange('A5:B5').getValues()).toEqual([['Logo', 42]])
   expect(cellImagesNow(f.state, 'data')).toHaveLength(3)
-  expect(f.messages).toEqual([notice, notice])
+  expect(f.messages).toEqual([refusal, notice])
+})
+
+it('Fill upwards from cells with pictures is refused', async ({ onTestFinished }) => {
+  const { f, sheet } = await pictureSheet()
+  onTestFinished(f.dispose)
+  sheet.getRange('B1:B2').setValues([['keep'], ['old']])
+  sheet.getRange('B5').setValue('label')
+  await f.command('sheet.command.auto-fill', {
+    sourceRange: sheet.getRange('B3:B5').getRange(),
+    targetRange: sheet.getRange('B1:B5').getRange(),
+    applyType: 'COPY',
+  })
+  expect(sheet.getRange('B1:B2').getValues()).toEqual([['keep'], ['old']])
+  expect(cellImagesNow(f.state, 'data')).toHaveLength(2)
+  expect(f.messages).toEqual(['Pictures in cells are not copied. Use Cut and paste to move them.'])
 })
 
 it('Fill upwards shifts relative references', async ({ onTestFinished }) => {
@@ -74,6 +104,28 @@ it('Copy Cells after Series upwards repeats the original values', async ({ onTes
   })
   await b.run('sheet.command.refill', { type: 'COPY' })
   expect(b.sheet('Ledger').getRange('I1:I4').getValues()).toEqual([[5], [6], [5], [6]])
+})
+
+it('Paste Special after Cut refuses to replace a picture', async ({ onTestFinished }) => {
+  const { f, sheet } = await pictureSheet()
+  onTestFinished(f.dispose)
+  const paste = pasting(f.runtime, f.state, f.messages)
+  const from = sheet.getRange('C1').setFormula('=1+2')
+  await paste(from, sheet.getRange('B2'), 'cut', PREDEFINED_HOOK_NAME_PASTE.SPECIAL_PASTE_VALUE)
+  await paste(from, sheet.getRange('B3'), 'cut', PREDEFINED_HOOK_NAME_PASTE.SPECIAL_PASTE_FORMULA)
+  expect(from.getFormula()).toBe('=1+2')
+  expect(cellImagesNow(f.state, 'data')).toHaveLength(3)
+  expect(f.messages).toEqual([refusal, refusal])
+})
+
+it('a paste from another workbook refuses to replace a picture', async ({ onTestFinished }) => {
+  const { f, sheet, clipboard } = await pictureSheet()
+  onTestFinished(f.dispose)
+  sheet.getRange('A2').activate()
+  await clipboard.legacyPaste!('<table><tr><td>new</td><td>3</td></tr></table>', '')
+  expect(sheet.getRange('A2').getValue()).toBe('Logo')
+  expect(cellImagesNow(f.state, 'data')).toHaveLength(3)
+  expect(f.messages).toEqual([refusal])
 })
 
 it('Paste and Paste Special skip picture cells and explain once', async ({ onTestFinished }) => {
