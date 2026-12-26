@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-import { absentFrom } from '@gladoffice/pdf-text/picture-sample'
 import {
   EditorNotReadyError,
   isDesktopApp,
@@ -645,6 +644,7 @@ export async function createSheetsBridge(
       context.onBusy?.(t('appPdfRendering'))
       try {
         const { bytes, substituted, pictureTexts, layer } = await renderPdf(request)
+        const { absentFrom } = await import('@gladoffice/pdf-text/picture-sample')
         return (await saveExport(request.fileName, bytes, 'application/pdf'))
           ? {
               canceled: false as const,

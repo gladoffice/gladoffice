@@ -3,7 +3,6 @@
 // Workspace control): the QAT's Undo and Redo and File › Export PDF, Export CSV and
 // Export TSV of the active sheet and Export HTML of the visible sheets, the file handed
 // back instead of written.
-import { absentFrom } from '@gladoffice/pdf-text/picture-sample'
 import type { EditorHandle, OfficeFile, SaveFormat } from '@gladoffice/platform'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import type { ChromeActions } from '../chrome/types'
@@ -103,6 +102,7 @@ export function sheetsControlHooks(
         if (book?.hidden.length)
           notices.add(`Hidden sheets are not in the PDF: ${book.hidden.join(', ')}`)
         const { joinPdfs } = await import('@gladoffice/pdf-text')
+        const { absentFrom } = await import('@gladoffice/pdf-text/picture-sample')
         const pictureTexts = absentFrom(inPicture, text)
         const pdf = {
           ...file(name, await joinPdfs(parts), 'application/pdf'),
