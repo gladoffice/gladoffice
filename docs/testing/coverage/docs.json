@@ -7285,7 +7285,7 @@
       "defined": "packages/docs-core/src/ai/floating-ops.ts:189",
       "tests": [
         "apps/docs/tests/shared-agent-mount.test.ts › the dock-hosted Docs inserts a picture attached to the run through the shell host",
-        "apps/docs/tests/ai-style-floating-tools.test.ts › floating pictures carry the anchor into genImage and the display attrs",
+        "apps/docs/tests/ai-style-floating-tools.test.ts › floating pictures carry their anchor on the picture node",
         "packages/cli/tests/docx.test.ts › defines and applies styles, sets a watermark, floats a text box and a picture"
       ],
       "status": "covered",
