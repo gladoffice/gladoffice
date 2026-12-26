@@ -2,7 +2,7 @@
 <!-- A dialog body fetched on first open (editors.md, Sheets chrome, First open). Until
      it arrives the dimmed backdrop shows, busy; Escape or a click on it cancels. -->
 <script lang="ts" generics="Props extends Record<string, unknown>">
-  import type { Component } from 'svelte'
+  import { onDestroy, type Component } from 'svelte'
   import { getChrome } from '../context'
 
   const chrome = getChrome()
@@ -17,11 +17,14 @@
     onCancel?: () => void
   } = $props()
 
+  let gone = false
+  onDestroy(() => (gone = true))
+
   const body = $derived(
     load().catch((error: unknown) => {
       // offline before the chunk was cached: nothing to show, the dialog closes
       console.error(error)
-      onCancel()
+      if (!gone) onCancel()
       return new Promise<never>(() => {})
     }),
   )

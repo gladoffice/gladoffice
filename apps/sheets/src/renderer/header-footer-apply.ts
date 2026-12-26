@@ -36,9 +36,17 @@ export interface PageLayoutContext {
 }
 
 /// What the active sheet prints with now: the file's own, with this session's edits.
-export function headerFooterOfSheet(ctx: PageLayoutContext): HeaderFooterPair {
-  const sheet = ctx.univerRef.current?.univerAPI.getActiveWorkbook()?.getActiveSheet()
-  return sheetPageSetup(ctx.lazyWorkbookRef.current, sheet?.getSheetId() ?? '')
+export function headerFooterOfSheet(
+  ctx: PageLayoutContext,
+): HeaderFooterPair & { readonly error: string | null } {
+  const state = ctx.lazyWorkbookRef.current
+  const sheetId =
+    ctx.univerRef.current?.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId() ?? ''
+  const { header, footer } = sheetPageSetup(state, sheetId)
+  // the file's page setup comes with the end of the sheet's indexing, as its protection does
+  const read =
+    !state || state.sheetProtections.has(sheetId) || state.editJournal.sheets.added.has(sheetId)
+  return { header, footer, error: read ? null : t('appSheetStillIndexing') }
 }
 
 /// Insert → Header & Footer OK: journals the printed header/footer of the

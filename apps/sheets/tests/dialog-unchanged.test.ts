@@ -240,3 +240,28 @@ it.each([
     expect(sheet).toContain(edited)
   },
 )
+
+it('Header & Footer changes nothing on a sheet that is still being read', async () => {
+  const live = await liveWorkbook(file('24-print-setup'))
+  select(live, 'Price list', 'A1')
+  const state = live.state()
+  state.sheetProtections.delete(live.sheet('Price list').getSheetId())
+  const ctx = {
+    univerRef: { current: live.runtime },
+    lazyWorkbookRef: { current: state },
+    setMessage: vi.fn(),
+    setPendingEdits: vi.fn(),
+  }
+  const actions = createChromeActions({ ...ctx, pageLayoutContext: () => ctx } as never)
+  const ui = mountChromePart(Dialogs, {}, { actions })
+  ui.chrome.run('header-footer-open')
+  flushSync()
+  const card = await dialogCard()
+  expect(card.querySelector('[role=alert]')!.textContent).toContain('still indexing')
+  const input = card.querySelector('input')!
+  input.value = 'Mine'
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+  click(card.querySelector('.gladoffice-dialog-primary')!)
+  expect(ctx.setPendingEdits).not.toHaveBeenCalled()
+  ui.destroy()
+})

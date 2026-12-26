@@ -87,12 +87,13 @@
   }
 
   const applyUrl = () => {
-    if (!typed) return
+    if (!typed || (ranged && url === linkedUrl)) return
     const v = normalizeLinkUrl(url)
     invalid = !v
     if (v) {
       url = v
       setLink({ url: v })
+      typed = false
     }
   }
 </script>

@@ -131,6 +131,11 @@ describe('untouched inspector fields', () => {
     await press('toolbar.link.Apply')
     const now = editor.page.elements.filter((e) => [els[3]!.id, els[0]!.id].includes(e.id))
     expect(now.map((e) => e.link)).toEqual([{ url: address }, { url: address }])
+    // what Undo brings back stays when the address is only shown again
+    editor.undo()
+    flushSync()
+    await press('toolbar.link.Apply')
+    expect(editor.page.elements.find((e) => e.id === els[0]!.id)!.link).toBeUndefined()
   })
 })
 describe('untouched slide settings', () => {

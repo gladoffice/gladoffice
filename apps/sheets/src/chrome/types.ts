@@ -225,7 +225,7 @@ export interface ChromeActions {
   createSubtotal(config: SubtotalConfig): string | null
   createConsolidate(config: ConsolidateConfig): string | null
   consolidateDefault(): string
-  headerFooter(): HeaderFooterPair
+  headerFooter(): HeaderFooterPair & { readonly error: string | null }
   applyHeaderFooter(result: HeaderFooterResult): string | null
   goalSeek(setCell: string, toValue: number, byCell: string): Promise<GoalSeekResult>
   protectedRanges(): {
