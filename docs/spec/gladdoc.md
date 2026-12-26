@@ -156,8 +156,8 @@ never leave a manifest whose new files are missing`); a file that was there befo
     project's folder has its own writer and no note.
   - **Opened after a cut-off save** (decision 2026-12-26). A cut leaves the old manifest with new
     files it does not list and some or all texts replaced, or the new manifest with files still to
-    remove. While the note is there the app and the CLI open the folder as it is if its reader takes
-    it, else without the new files that are still empty, else without all the note marks new or to
+    remove. While the note is there the app and the CLI first leave out new files still empty
+    from creation. If the reader refuses the rest, they leave out all the note marks new or to
     remove that the manifest does not list. So a new sheet written whole is shown, as a workbook has
     no list of its sheets, also after a second cut (`a sheet written whole by a cut-off save is
 shown, stays shown through a second cut, and is never deleted`), and a new design page is not:

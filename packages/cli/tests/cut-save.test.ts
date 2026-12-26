@@ -75,7 +75,15 @@ function cutting(dir: PackageDirectory, at: number) {
     list: (limit) => inner.list(limit),
     read: (name, max) => inner.read(name, max),
     ...(inner.size && { size: (name: string) => inner.size!(name) }),
-    write: async (name, bytes) => (step(), inner.write(name, bytes)),
+    async write(name, bytes) {
+      // The browser creates a new file before writing its bytes.
+      if (changes === at && !name.startsWith('.')) {
+        const files = await inner.list()
+        if (!files.some((e) => e.name === name)) await inner.write(name, new Uint8Array())
+      }
+      step()
+      await inner.write(name, bytes)
+    },
     remove: async (name, kind) => (step(), inner.remove(name, kind)),
     directory: async (name, create) => wrap(await inner.directory(name, create)),
   })
@@ -227,7 +235,7 @@ it('a sheet written whole by a cut-off save is shown, stays shown through a seco
       const there = readPackageFolder(path)
       if (!there.has(second!)) writeFileSync(join(path, second!), '')
       const opened = await openPackageFolder(nodeDirectory(path), [GLADSHEET_MIMETYPE])
-      if (there.has(first!) && more && at > 0) {
+      if (there.get(first!)?.length && more && at > 0) {
         expect(opened.has(first!), `shown, cut at ${at}`).toBe(true)
         expect(texts(await readFolderInput(path, gladsheetFolderFormat))).toEqual(texts(opened))
         await writeCli(path, opened, undefined, gladsheetFolderFormat)
