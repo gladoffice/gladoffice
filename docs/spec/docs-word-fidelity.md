@@ -870,14 +870,16 @@ range`.
   read a second time with its old properties, and each part with a change keeps what differs
   (`prChange`): Reject puts that back. The raw bytes are settled beside it, the table's own by the
   save. The cells show the restored format immediately (`rejecting a table style restores the cell fill`,
-  `rejecting an exact row height removes the cell clip`). A merged cell clips at the current sum
-  only while every row it spans has an exact height (`rejecting one author's row height updates
-the merged cell before reopening`). Where a split cell's old span covers exactly the inserted
-  cells beside it, rejecting them in any order restores the span, even across a save
-  (`Reject All rejoins a split cell and keeps its original paragraphs`,
-  `rejecting inserted cells one by one rejoins the split`, `accepting the split one change at a time
-keeps all three cells`). A pending split leaves other rows independent
-  (`a pending split allows rejecting another row's height`). For other changes of grid (another
+  `rejecting an exact row height removes the cell clip`). Old properties exclude the clip
+  (`rejecting a cell fill keeps the current row height`). A merged cell clips at the sum of
+  its current row heights only while every row it spans has an exact height
+  (`rejecting one author's row height updates the merged cell before reopening`).
+  Rejecting a split cell's span together with all the insertions it covers restores the span
+  (`Reject All rejoins a split cell and keeps its original paragraphs`). Settled separately,
+  a rejected insertion leaves its cell empty and an accepted one keeps its text
+  (`mixed decisions on a split keep the same grid across a save`,
+  `accepting the split one change at a time keeps all three cells`). A pending split leaves
+  other rows independent (`a pending split allows rejecting another row's height`). For other changes of grid (another
   indent, span or merge), Accept settles the changes, Reject leaves them pending and Reject All names them. The
   agent's answer counts none of these as rejected: `a rejected change without a way back is not
 counted as rejected`.

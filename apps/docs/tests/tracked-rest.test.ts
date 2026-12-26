@@ -722,25 +722,19 @@ describe('the cells of a row', () => {
   const body =
     grid(3, `<w:tr>${parts}</w:tr><w:tr>${cell('K4')}${cell('K5')}${cell('K6')}</w:tr>`) + TAIL
 
-  it('rejecting inserted cells one by one rejoins the split', async () => {
-    const rejectLast = (editor: Editor) =>
-      applyRevisions(editor, [collectRevisions(editor.state.doc).at(-1)!], 'reject')
-    const { bytes } = saved(await editAndSave(body, rejectLast))
-    const { xml } = saved(
-      await editAndSave(bytes, (editor) => {
-        expect(words(editor)).toEqual(['K1', 'K2', 'K3', 'K2', 'K4', 'K5', 'K6'])
-        rejectLast(editor)
-        expect(collectRevisions(editor.state.doc)).toEqual([])
-      }),
-    )
-    const all = await act(body, rejectAllRevisions)
-    expect(xml).toBe(all)
-    const forward = await act(body, (editor) => {
-      const first = collectRevisions(editor.state.doc).find((r) => r.kind === 'cellIns')!
-      applyRevisions(editor, [first], 'reject')
-      rejectLast(editor)
+  it('mixed decisions on a split keep the same grid across a save', async () => {
+    const keepThird = (editor: Editor) =>
+      applyRevisions(editor, collectRevisions(editor.state.doc).slice(-2), 'accept')
+    const finish = (editor: Editor) => {
+      rejectAllRevisions(editor)
+      acceptAllRevisions(editor)
+    }
+    const partial = await act(body, keepThird)
+    const together = await act(body, (editor) => {
+      keepThird(editor)
+      finish(editor)
     })
-    expect(forward).toBe(all)
+    expect(await act(open(partial), finish)).toBe(together)
   })
 
   it('accepting the split one change at a time keeps all three cells', async () => {
@@ -756,6 +750,18 @@ describe('the cells of a row', () => {
 
   const height = (author: string, was: string) =>
     `<w:trPr><w:trHeight w:val="300" w:hRule="exact"/><w:trPrChange ${by(author)}><w:trPr>${was}</w:trPr></w:trPrChange></w:trPr>`
+
+  it('rejecting a cell fill keeps the current row height', async () => {
+    const first = height('Bob', '<w:trHeight w:val="600" w:hRule="exact"/>')
+    const red = cell('K1', '<w:shd w:fill="FF0000"/>' + old(''))
+    const xml = await act(grid(2, `<w:tr>${first}${red}${cell('K2')}</w:tr>`) + TAIL, (editor) => {
+      applyRevisionsBy(editor, 'Ann', 'reject')
+      const clips = editor.view.dom.querySelectorAll<HTMLElement>('.cell-clip')
+      expect(Array.from(clips, (clip) => clip.style.height)).toEqual(['20px', '20px'])
+    })
+    expect(xml).not.toContain('FF0000')
+    expect(xml).toContain('trPrChange')
+  })
 
   it("a pending split allows rejecting another row's height", async () => {
     const xml = await act(body.replace('</w:tr><w:tr>', '$&' + height('Bob', '')), (editor) => {

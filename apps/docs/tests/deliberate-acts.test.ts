@@ -223,6 +223,22 @@ it('replacing a line break in a comment keeps the fields on the next line', asyn
   expect(readFields(xml)).toEqual(readFields(run('See also ') + fields))
 })
 
+it("joining three lines with spaces keeps the last line's REF in a note and a comment", async () => {
+  const ref = field('REF Title', 'Plan')
+  const lines = [run('See'), run('also'), ref].join('</w:p><w:p>')
+  for (const doc of [notes(lines), comments(lines)]) {
+    const { controller, serialize } = await fixture(await buildDocx(doc))
+    const note = controller.footnotes[0]
+    if (note) {
+      controller.setNotePrompt({ kind: 'footnote', id: '1' })
+      controller.submitNote(note.text.replaceAll('\n', ' '))
+    } else controller.editComment('1', controller.comments[0]!.text.replaceAll('\n', ' '))
+    const path = note ? 'word/footnotes.xml' : 'word/comments.xml'
+    const xml = strFromU8(unzipSync((await serialize()).bytes)[path]!)
+    expect(readFields(xml)).toEqual(readFields(run('See also ') + ref))
+  }
+})
+
 it('a note, a comment or header text with a field in it, deleted, saves', async () => {
   for (const [code, shown] of CODES) {
     const inner = `${run('Lead ')}${field(code, shown)}`
