@@ -375,8 +375,12 @@ export function _placeTable(
       const keepWhole = vertical
         ? row.height <= contentH - repeatH + 0.01
         : row.cantSplit || (row.isHeader && ri < leadHeaderRows && row.height <= contentH + 0.01)
-      // Vertical notes follow the mark's measured offset, so their cells must break together.
-      if (row.cells && !keepWhole && onRowSplit && (!vertical || !notes)) {
+      // Vertical notes follow the mark's measured offset, so their cells break together where the
+      // lines of all cells leave an edge often enough.
+      const edges = [0, ...(row.cutYs ?? []), row.height]
+      const together =
+        vertical && notes && edges.every((y, i) => !i || y - edges[i - 1]! <= contentH - repeatH)
+      if (row.cells && !keepWhole && onRowSplit && !together) {
         let firstFragment = true
         const turn = (placed: number, y: number) => {
           // the notes ride the first fragment (the references sit in the row head)

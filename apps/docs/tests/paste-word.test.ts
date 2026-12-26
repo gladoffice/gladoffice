@@ -241,6 +241,16 @@ it('a tracked paste of a paragraph and a heading stays in the cell', async () =>
   expect(editor.state.doc.eq(doc)).toBe(true)
 })
 
+it('a heading dropped below a table stays one while the caret is in a cell', async () => {
+  const { editor, paste } = await open()
+  editor.commands.setContent('<table><tr><td>AB</td></tr></table><h1>Title</h1>')
+  editor.commands.setTextSelection(after(editor, 'AB'))
+  paste('<p>Web</p>')
+  const dropped = editor.state.doc.slice(editor.state.doc.firstChild!.nodeSize)
+  const slice = editor.view.someProp('transformPasted', (f) => f(dropped, editor.view, false))
+  expect(slice!.content.firstChild!.type.name).toBe('docHeading')
+})
+
 // Word writes a control around the paragraphs of a cell, or inside one
 it('a table copied from Word keeps the content controls in its cells', async () => {
   const { controller, editor, paste } = await open()

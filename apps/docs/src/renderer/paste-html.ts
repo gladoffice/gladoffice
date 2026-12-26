@@ -113,6 +113,8 @@ export function createPasteHandling(
   let copied: CopiedBody[] = []
   /** the HTML of the paste in hand, with the pictures its RTF holds */
   let read = NOTHING_READ
+  /** a paste is on its way; a drop asks transformPasted too, but lands elsewhere than the caret */
+  let pasting = false
   const readPasted = (source: string, rtf = '') => {
     if (read.source !== source) read = { source, ...withRtfPictures(source, rtf) }
     return read
@@ -169,6 +171,7 @@ export function createPasteHandling(
       linkedPictures = 0
       missingPictures = 0
       read = NOTHING_READ
+      pasting = true
       const of = (type: string) => event.clipboardData?.getData(type) ?? ''
       const { html } = readPasted(of('text/html'), of('text/rtf'))
       const armed = beginForeignPaste(html)
@@ -189,7 +192,8 @@ export function createPasteHandling(
       copied = []
       own = ownCopy(view, (...named) => copyBody(panels, copied, ...named), tracked)
       if (own) return own
-      const slice = cellParagraphs(view, freshDragCopy(dropped, view))
+      const fresh = freshDragCopy(dropped, view)
+      const slice = pasting ? cellParagraphs(view, fresh) : fresh
       const mode = consumeForeignPaste()
       if (!mode || mode === 'text') return slice
       const schema = view.state.schema
@@ -217,6 +221,7 @@ export function createPasteHandling(
       )
     },
     handlePaste: (view, event, slice) => {
+      pasting = false
       const data = event.clipboardData
       if (!data) return false
       if (own && slice === own) {

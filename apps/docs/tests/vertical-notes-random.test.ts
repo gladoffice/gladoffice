@@ -201,3 +201,33 @@ it("vertical cells with different line heights keep each footnote on its mark's 
       )
   }
 })
+
+it('a long vertical row whose cells share no line edge still goes on over the pages', () => {
+  const staggered = [0, LINE / 2].map((lead) => ({
+    ...cellLinesOf(
+      Array.from({ length: 42 }, (_, i) => ({
+        band: [lead + i * LINE, lead + (i + 1) * LINE],
+        child: 0,
+        para: 0,
+      })),
+    ),
+    alignDy: 0,
+    alignFrac: 0,
+  }))
+  const height = 42.5 * LINE
+  const cutYs = cellCutYs(
+    staggered.map((c) => c.lines),
+    height,
+  )
+  const block: BlockBox = {
+    top: 0,
+    height: height + NOTE_LINE,
+    footnoteExtraPx: NOTE_LINE,
+    noteLinePx: NOTE_LINE,
+    noteBands: [{ offset: 5, height: NOTE_LINE }],
+    tableRows: [{ height, cells: staggered, cutYs, notesPx: NOTE_LINE }],
+  }
+  const pages = computeSectionedSlicesF2([block], [GEOMS[0]], height, { rowSplits: [] })
+  expect(pages.length).toBe(3)
+  expect(Math.max(...pages.map(({ start, end }) => end - start))).toBeLessThanOrEqual(600)
+})
