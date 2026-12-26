@@ -23,7 +23,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-render  | `6f20ab6380`    | 27            |
 | xlsx-gateway | `6f20ab6380`    | 2410          |
 | xlsx-engine  | `6f20ab6380`    | 7244          |
-| docx-engine  | `6f20ab6380`    | 3569          |
+| docx-engine  | `6f20ab6380`    | 3572          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -445,7 +445,7 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   field code kept as read (`tests/fields-set-symbol.test.ts`, `tests/citation-notes.test.ts`), inline
   content controls (`tests/inline-sdt.test.ts`), the lines, boxes and pictures of headers
   (`tests/hf-paragraphs.test.ts`), a phonetic guide in a header line
-  (`apps/docs/tests/hf-editor.test.ts`), hidden drawings, canvases and side wrap
+  and a text box (`apps/docs/tests/hf-editor.test.ts`, `apps/docs/tests/textbox-edit.test.ts`), hidden drawings, canvases and side wrap
   (`tests/drawing-shapes-fidelity.test.ts`), text beside charts and SmartArt
   (`tests/anchored-drawing-text.test.ts`), linked pictures as a placeholder
   (`tests/linked-image.test.ts`), our equation converter (`tests/math-display.test.ts`), page paper

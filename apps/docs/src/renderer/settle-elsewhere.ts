@@ -9,6 +9,7 @@ import { pmDocOptions } from '@gladoffice/docs-core/editor/convert'
 import { hfDocStrips, trailingTitlePg } from '@gladoffice/docs-core/editor/hf-sections'
 import {
   editedInText,
+  heldWhole,
   holdsElsewhere,
   takeSettled,
 } from '@gladoffice/docs-core/editor/settle-elsewhere'
@@ -48,7 +49,9 @@ export async function settleElsewhere(
   const was = sourceOf(file)
   if (!was || !holdsElsewhere(was)) return null
   const { settleOutside } = await import('./engine-on-use')
-  const done = await rewriteElsewhere(file, mode, (bytes, kept) => settleOutside(bytes, mode, kept))
+  const done = await rewriteElsewhere(file, mode, (bytes, kept) =>
+    settleOutside(bytes, mode, kept, heldWhole(was, file.editor!.state.doc)),
+  )
   return done && done.tr
 }
 

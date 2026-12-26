@@ -3365,7 +3365,7 @@ function collectTxbxParas(
     if (name === 'w:p') {
       // withImages: inline drawings in textbox paragraphs (form checkboxes)
       // must become run images or they are dropped — and lost on first edit
-      const para: TextboxParaDisplay = { runs: extractRuns(child, ctx, [], [], true) }
+      const para: TextboxParaDisplay = { runs: extractRuns(child, ctx, [], rubyOf(child), true) }
       const pPr = findChild(child, 'w:pPr')
       const styleId = pPr ? attrsOf(findChild(pPr, 'w:pStyle') ?? {})['w:val'] : undefined
       const listRef = listRefOf(ctx, pPr, styleId)
@@ -9195,7 +9195,7 @@ export function textboxParagraphs(pNode: XNode, ctx: BuildContext): HfParagraph[
       const txbxIndex = ctx.hfTextboxIndices?.get(node)
       const paras = findChildren(node, 'w:p').map((inner) => ({
         inner,
-        runs: extractRuns(inner, ctx),
+        runs: extractRuns(inner, ctx, [], rubyOf(inner)),
       }))
       // Skip decorative boxes. Keep blank lines in editable boxes so save uses the same offsets.
       if (paras.every(({ runs }) => runs.length === 0)) return

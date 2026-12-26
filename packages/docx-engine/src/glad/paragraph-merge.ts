@@ -3,7 +3,7 @@
 // paragraph): the run writer writes it as opened and as it is now, and only where those two
 // differ do the new bytes take the place of the original's.
 import { decodeEntities } from '../parse-xml-text'
-import { symbolGlyph } from '../symbol-fonts'
+import { decodeSymbolText, isSymbolFont, symbolGlyph } from '../symbol-fonts'
 import { attrsOfTag, closeOf, splitElement, tokens } from './block-revision-xml'
 import { withDropdownText } from './dropdown-text'
 import { firstElement } from './values'
@@ -394,14 +394,39 @@ export function overParagraph(
 
 const isChar = ({ key, path }: Item) =>
   key.startsWith('char') && !path.some((frame) => /^w:(?:del|moveFrom)$/.test(frame.name))
+const FONTS = /<w:rFonts\b[^>]*\/>/
+/** the symbol font of a run with these properties */
+function symbolFontOf(rPr: string): string | undefined {
+  const fonts = attrsOfTag(FONTS.exec(rPr)?.[0] ?? '')
+  const font = fonts['w:ascii'] ?? fonts['w:hAnsi'] ?? fonts['w:eastAsia']
+  return isSymbolFont(font) ? font : undefined
+}
+/** typed text is no symbol: in the font of one, Word would draw it as dingbats */
+export const withoutSymbolFont = (rPr: string) => (symbolFontOf(rPr) ? rPr.replace(FONTS, '') : rPr)
+
 /** the pieces of a paragraph for plain text, in which a symbol is the character the page shows */
-const textItems = (inner: string): Item[] =>
-  itemsOf(inner).map((item) => {
-    if (item.key !== 'w:sym') return item
-    const { 'w:font': font = '', 'w:char': char = '' } = attrsOfTag(item.xml)
-    const glyph = symbolGlyph(decodeEntities(font), char)
-    return glyph === null ? item : { ...item, key: `char${glyph}` }
+function textItems(inner: string): Item[] {
+  const items = itemsOf(inner)
+  const decoded = (font: string, { key }: Item) =>
+    decodeSymbolText(font, key.slice(4), { textGlyphsOnly: true })
+  // the symbol font of each run; the reader shows its letters as symbols only when it can show all
+  const fonts = new Map<Frame | undefined, string | undefined>()
+  for (const item of items) {
+    const run = item.key.startsWith('char') ? runOf(item) : undefined
+    if (run && !fonts.has(run)) fonts.set(run, symbolFontOf(run.open))
+    const font = fonts.get(run)
+    if (font && decoded(font, item) === null) fonts.set(run, undefined)
+  }
+  return items.map((item) => {
+    if (item.key === 'w:sym') {
+      const { 'w:font': font = '', 'w:char': char = '' } = attrsOfTag(item.xml)
+      const glyph = symbolGlyph(decodeEntities(font), char)
+      return glyph === null ? item : { ...item, key: `char${glyph}` }
+    }
+    const font = item.key.startsWith('char') && fonts.get(runOf(item))
+    return font ? { ...item, key: `char${decoded(font, item)}` } : item
   })
+}
 /** the text of a paragraph, less what is deleted in Track Changes */
 export const textOf = (pXml: string) =>
   textItems(partsOf(pXml)[2])
@@ -447,7 +472,10 @@ export function typedParagraph(
   const near = chars[gone.length ? from : from - 1] ?? chars[from]
   const end = items.findIndex((item) => /^w:\w+End:/.test(item.mark ?? ''))
   const at = near ? items.indexOf(near) + +(near === chars[from - 1]) : end < 0 ? items.length : end
-  const run = near?.path.filter((frame) => !TEXT.test(frame.name))
+  const run = near?.path.flatMap((frame) => {
+    const open = withoutSymbolFont(frame.open)
+    return TEXT.test(frame.name) ? [] : open === frame.open ? [frame] : [{ ...frame, open }]
+  })
   const holder = near?.path.find((frame) => TEXT.test(frame.name))
   // spaces at the ends of a text that did not show before it was typed in do not come to show
   const hidden = (item: Item) => !item.key && !item.mark && item.path.includes(holder!)

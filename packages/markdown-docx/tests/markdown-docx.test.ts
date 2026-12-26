@@ -76,6 +76,24 @@ describe('markdown pipeline', () => {
     })
     expect(written.trim()).toBe('`a b` c')
   })
+  it('right-to-left text gets its direction in the Word document, each run by its script', async () => {
+    const bytes = await markdownToDocx(
+      'שלום ABC עולם.\n\n> - פריט **iPhone 15**\n\n| תא X |\n| --- |\n| b |\n\nPlain\n',
+    )
+    const paragraphs = documentXml(bytes).match(/<w:p[ >].*?<\/w:p>/gs)!
+    const latin = paragraphs.map((p) =>
+      p
+        .match(/<w:r[ >].*?<\/w:r>/gs)!
+        .filter((run) => !run.includes('<w:rtl/>'))
+        .map((run) => run.replace(/<[^>]*>/g, '')),
+    )
+    expect(latin).toEqual([['ABC'], ['iPhone 15'], ['X'], ['b'], ['Plain']])
+    expect(paragraphs.map((p) => p.includes('<w:bidi/>'))).toEqual([true, true, true, false, false])
+  })
+  it('an equation in right-to-left text is written once', async () => {
+    const xml = documentXml(await markdownToDocx('שלום $\\frac{1}{2}$ עולם\n'))
+    expect(xml.match(/<m:oMath>/g)).toHaveLength(1)
+  })
   it('turns headings, lists, tables and formulas into a Word document', async () => {
     const bytes = await markdownToDocx(
       '# Report\n\n- one\n- two\n\n| A | B |\n|---|---|\n| 1 | 2 |\n\nEuler: $e^{i\\pi}+1=0$\n\n$$\nx^2+y^2\n$$\n',

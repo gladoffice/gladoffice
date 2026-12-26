@@ -50,9 +50,11 @@ export function runSides(text: string, bidi: boolean): string {
     .replace(/[^lr]/g, () => own!)
 }
 
-/** Runs cut where the side changes, each marked as Word marks it; a field stays one run. */
+const OBJECTS = ['instrField', 'refField', 'math', 'ruby', 'eqLayout', 'mathTypeFieldXml']
+
+/** Runs cut where the side changes, each marked as Word marks it; a field or an object stays one. */
 export function withRunSides<
-  T extends { text: string; rtl?: boolean; cs?: boolean; instrField?: string; rawRPr?: string },
+  T extends { text: string; rtl?: boolean; cs?: boolean; rawRPr?: string },
 >(runs: T[], bidi: boolean): T[] {
   const sides = runSides(runs.map((run) => run.text).join(''), bidi)
   let at = 0
@@ -65,7 +67,7 @@ export function withRunSides<
         text: run.text.slice(from, from + part.length),
         ...(part.includes('r') ? { rtl: true, cs: true } : {}),
       }) as T
-    if (!own || run.instrField !== undefined) return cut(own, 0)
+    if (!own || OBJECTS.some((key) => run[key as keyof T] !== undefined)) return cut(own, 0)
     return Array.from(own.matchAll(/l+|r+/g), (part) => cut(part[0], part.index))
   })
 }

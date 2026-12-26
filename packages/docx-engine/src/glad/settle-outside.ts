@@ -35,9 +35,15 @@ async function rewriteOutside(
   return { bytes: await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' }), count }
 }
 
-export const settleOutside = (bytes: Uint8Array, mode: RevisionXmlMode, kept = ''): Rewritten =>
+/** `whole`: the paragraphs of the body the editor holds as a whole */
+export const settleOutside = (
+  bytes: Uint8Array,
+  mode: RevisionXmlMode,
+  kept = '',
+  whole?: ReadonlySet<string>,
+): Rewritten =>
   rewriteOutside(bytes, kept, (xml, place) => ({
-    xml: place ? settleXml(xml, mode) : settleInBody(xml, mode, kept),
+    xml: place ? settleXml(xml, mode) : settleInBody(xml, mode, kept, whole),
     count: 0,
   }))
 

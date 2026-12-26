@@ -144,6 +144,17 @@ describe('the markup in a header line', () => {
     expect(xml).toContain('typed')
   })
 
+  it("typing beside a phonetic guide in a header's text box keeps its reading", async () => {
+    const guide = `<w:r><w:ruby><w:rubyPr><w:hps w:val="10"/></w:rubyPr><w:rt>${r('かん')}</w:rt><w:rubyBase>${r('漢')}</w:rubyBase></w:ruby></w:r>`
+    const box = `<w:r><w:pict><v:shape id="s1" type="#_x0000_t202" style="width:100pt;height:20pt"><v:textbox><w:txbxContent><w:p>${guide}${r('One')}</w:p></w:txbxContent></v:textbox></v:shape></w:pict></w:r>`
+    const xml = await editedHeader(`<w:p>${box}</w:p>`, (editor) => {
+      expect(editor.getHTML()).toContain('<rt>かん</rt>')
+      editor.commands.insertContentAt(editor.state.doc.content.size - 1, ' typed')
+    })
+    expect(xml).toContain(`<w:p>${guide}`)
+    expect(xml).toContain('typed')
+  })
+
   it('a page number added above a table that begins the header is saved above it', async () => {
     const table = `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="900"/></w:tblGrid><w:tr><w:tc><w:tcPr/><w:p>${r('Cell')}</w:p></w:tc></w:tr></w:tbl>`
     for (const typed of [false, true]) {

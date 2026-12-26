@@ -274,6 +274,25 @@ describe('text box rich-text edit and save', () => {
     )
   })
 
+  it('typing beside a phonetic guide in a text box keeps its reading', async () => {
+    const run = (text: string) => `<w:r><w:t>${text}</w:t></w:r>`
+    const guide = `<w:r><w:ruby><w:rubyPr><w:hps w:val="10"/></w:rubyPr><w:rt>${run('かん')}</w:rt><w:rubyBase>${run('漢')}</w:rubyBase></w:ruby></w:r>`
+    const box = (word: string) =>
+      TEXTBOX_PARAGRAPH.replaceAll(
+        TXBX_CONTENT,
+        `<w:txbxContent><w:p>${guide}${run(word)}</w:p></w:txbxContent>`,
+      )
+    const outcome = await editAndSave(box('One'), (editor) => {
+      const { editor: sub } = editor.view.dom.querySelector<HTMLElement & { editor: Editor }>(
+        '.doc-textbox-editor',
+      )!
+      expect(sub.getHTML()).toContain('<rt>かん</rt>')
+      sub.commands.insertContentAt(sub.state.doc.content.size - 1, 'X')
+      window.dispatchEvent(new Event('ai-docs-commit-tables'))
+    })
+    expect(saved(outcome).xml.replace(/ w14:paraId="[^"]*"/g, '')).toContain(box('OneX'))
+  })
+
   it('sub-editor edits commit into the model on the pre-save broadcast', async () => {
     const { editor, parsed } = await openTextboxDoc()
     const subDom = editor.view.dom.querySelector('.doc-textbox .doc-textbox-editor')
