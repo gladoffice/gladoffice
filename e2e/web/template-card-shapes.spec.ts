@@ -98,11 +98,18 @@ test("Home's cards show small pictures and a preview the full ones", async ({ pa
   expect(await full.getAttribute('src')).not.toContain('/card-pictures/')
 })
 
-test('a Home card without its small picture shows the full one', async ({ page }) => {
-  await page.route('**/card-pictures/**', (route) => route.abort())
-  await page.goto('/')
-  await loaded(page.locator('.templates-section .live img[src$=".webp"]').first())
-  await expect(page.locator('.templates-section .live img[src*="/card-pictures/"]')).toHaveCount(0)
+test.describe('without the small pictures', () => {
+  // on a slow machine the service worker fetches them, where page.route does not reach
+  test.use({ serviceWorkers: 'block' })
+
+  test('a Home card without its small picture shows the full one', async ({ page }) => {
+    await page.route('**/card-pictures/**', (route) => route.abort())
+    await page.goto('/')
+    await loaded(page.locator('.templates-section .live img[src$=".webp"]').first())
+    await expect(page.locator('.templates-section .live img[src*="/card-pictures/"]')).toHaveCount(
+      0,
+    )
+  })
 })
 
 test('reduced motion keeps website cards still', async ({ page }) => {
