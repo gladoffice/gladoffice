@@ -49,6 +49,15 @@ export async function importHtml(
   if (html.querySelectorAll('*').length > MARKUP_LIMITS.maxHtmlElements)
     return { ok: false, diagnostics: [diagnostic(FILE_TOO_COMPLEX, 'error')] }
   const diagnostics: MarkdownDiagnostic[] = []
+  // only what the body holds: a body hidden whole waits for its script to show it
+  const hidden = [
+    ...html.body.querySelectorAll<HTMLElement>('template,noscript,[hidden],[style]'),
+  ].filter(({ localName, style, hidden }) =>
+    // the element's own `display` wins over the `hidden` attribute
+    style.display ? style.display === 'none' : hidden || /^(template|noscript)$/.test(localName),
+  )
+  if (hidden.length) diagnostics.push(diagnostic('html-hidden-removed', 'warning'))
+  for (const element of hidden) element.remove()
   const merged = [...html.querySelectorAll('[colspan],[rowspan]')].filter(
     (node) =>
       Number(node.getAttribute('colspan') ?? 1) > 1 ||

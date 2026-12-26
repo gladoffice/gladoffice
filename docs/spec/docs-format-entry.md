@@ -110,6 +110,12 @@ paragraphs), a size to a partner with the same address. An anchor whose block ha
 named in the save's notes (`html-anchor-removed`), never moved elsewhere. Subscripts, superscripts and the terms of a definition list
 become plain text; the notes name them as the page opens.
 
+What the page hides in its own markup is left out, as a browser shows and prints none of it: an
+element with `display: none` in its `style`, one with `hidden` (unless its `style` gives it another
+`display`), `<template>` and `<noscript>`; the notes say so (`html-hidden-removed`). The page's
+style sheets are not read, so what only a class hides stays. A `body` hidden whole keeps its words:
+it waits for a script.
+
 Capturing bytes does not acknowledge saving. Matching exact-byte receipts adopt a
 baseline; cancellation leaves it alone, later edits remain dirty. Superseded opens,
 source changes, disposal and aborted conversion cannot publish output. Recovery
@@ -175,6 +181,7 @@ Acceptance criteria:
 - `Docs text sessions preserve literal text, encoding, empty lines and edited reopen`
 - `Docs text sessions refuse unrepresentable edits without replacement bytes`
 - `Docs HTML sessions preserve clean bytes and report semantic conversion limits`
+- `Docs HTML sessions leave out what the page hides and name it`
 - `Docs HTML sessions keep the title, language, anchors and picture sizes of an edited page`
 - `Docs HTML anchors stay with their block when blocks before them go or its words change`
 - `Docs HTML anchors of a list item, a wrapper and a picture stay on their own`

@@ -107,6 +107,33 @@ it('Docs HTML sessions preserve clean bytes and report semantic conversion limit
 const paragraphWith = (document: JSONContent, text: string): JSONContent =>
   document.content!.find((block) => JSON.stringify(block).includes(text))!
 
+it('Docs HTML sessions leave out what the page hides and name it', async () => {
+  const open = async (body: string) => {
+    const view = harness('html')
+    const opened = await view.session.open(source(`<html>${body}</html>`, 'html'))
+    if (!opened.ok) throw new Error(JSON.stringify(opened.diagnostics))
+    return {
+      text: JSON.stringify(view.document),
+      codes: opened.diagnostics.map((item) => item.code),
+    }
+  }
+  const { text, codes } = await open(
+    '<body><p>Seen <span style="display:none">SECRET</span>words</p><p hidden>SECRET</p>' +
+      '<div style="color:red; display: none !important"><p>SECRET</p></div>' +
+      '<table style="display:none"><tr><td colspan="2">SECRET</td></tr></table>' +
+      '<template><p>SECRET</p></template><noscript><p>SECRET</p></noscript>' +
+      // the page's own display wins over the attribute
+      '<p hidden style="display:block">Shown</p><details><summary>More</summary>Folded</details></body>',
+  )
+  expect(text).not.toContain('SECRET')
+  for (const words of ['Seen ', 'words', 'Shown', 'More', 'Folded']) expect(text).toContain(words)
+  expect(codes).toContain('html-hidden-removed')
+  // a page hidden whole until its script runs still opens with its words
+  const waiting = await open('<body style="display:none"><p>Body</p></body>')
+  expect(waiting.text).toContain('Body')
+  expect(waiting.codes).not.toContain('html-hidden-removed')
+})
+
 it('Docs HTML sessions keep the title, language, anchors and picture sizes of an edited page', async () => {
   const view = harness('html')
   const opened = await view.session.open(
