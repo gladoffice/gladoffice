@@ -145,6 +145,15 @@ describe('office page modules', () => {
     expect(shipped.filter((url) => !url.startsWith('/asset/'))).toEqual([])
   })
 
+  it('office pages load the glyphless face that sizes CJK lines', () => {
+    // without it every line was as high as another face made it, and the columns of a
+    // vertical page moved when the load failed after they were measured
+    const scripts = [...files.values()].map((file) => file.text ?? '').join('\n')
+    expect(files.has('GladOfficePUABlank.woff2')).toBe(true)
+    expect(scripts).toContain('/asset/GladOfficePUABlank.woff2')
+    expect(scripts).not.toContain('./GladOfficePUABlank.woff2')
+  })
+
   it("office pages' CJK and Arabic fallbacks lay out in the GladOffice fonts", () => {
     // the bundled script subsets are megabytes the pages do not carry: a <style> could not
     // load them and the editor laid CJK and Arabic out in the system's fonts

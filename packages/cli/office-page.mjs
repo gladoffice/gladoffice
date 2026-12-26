@@ -135,6 +135,12 @@ const SCRIPT_FACES = {
   'NotoNaskhArabic-Regular-subset.woff2': 'notonaskharabic',
 }
 
+/**
+ * The glyphless face (324 bytes) Docs sizes its CJK lines with (docs-layout-fields.md, East
+ * Asian line boxes): failing to load, it changed the height of lines already measured.
+ */
+const STRUT_FACE = /[\\/]GladOfficePUABlank\.woff2$/
+
 /** the page module of `kind`'s editor, under ASSET (exports/office.ts) */
 const officeEntry = (kind) => `office-page-${kind}.js`
 
@@ -162,7 +168,7 @@ function bundle(entry, files, format) {
         if (hosted) return { path: `/fonts/${hosted}/faces.json`, external: true }
         // a metric face: the PDF embeds its TrueType sibling, so the page ships it anyway
         const metric = dirname(path) === UI_FONTS && existsSync(path.replace(/\.woff2$/, '.ttf'))
-        return { path: metric ? serve(path) : args.path, external: true }
+        return { path: metric || STRUT_FACE.test(path) ? serve(path) : args.path, external: true }
       })
     },
   }

@@ -1733,6 +1733,8 @@ pages (`print-pages.ts`). Nothing is re-implemented in the CLI.
   - One copy of each metric-compatible face (Carlito, Liberation Sans, Serif and Mono,
     Caladea): the WOFF2 ships, and when the PDF writer asks for the `.ttf` the CLI unpacks
     the WOFF2 into it (`@gladoffice/fonts/woff2`, once per process).
+  - The glyphless face that sizes CJK lines (docs-layout-fields.md, East Asian line boxes)
+    ships too: without it the CLI's CJK lines had other heights than the app's.
   - Files `dist/` already ships beside the bundle (the xlsx engine's WebAssembly, PDFium,
     the font subsetter) are not copied again.
   - No image editor, cut-out dialog or library searches (2026-12-24, 1.9 MB with their
@@ -1903,7 +1905,7 @@ hyphenation, the Markdown worker and the .gladdoc and .gladsheet codecs` (the CL
 page never saves a .docx; were a build asked for, its fetch of the worker fails and the build
 runs on the page, as with the Markdown worker; the save's serialization, `doc-bytes.ts`, is a
 module that refuses there), `office pages leave out the image editor, the cut-out dialog and
-the library searches`, `office pages ship each metric-compatible face once, as WOFF2`, `a TrueType face the PDF asks for is unpacked from its WOFF2`, `office pages stay
+the library searches`, `office pages ship each metric-compatible face once, as WOFF2`, `office pages load the glyphless face that sizes CJK lines`, `a TrueType face the PDF asks for is unpacked from its WOFF2`, `office pages stay
 within 22.5 MB` (21 MB until 2026-11-25; owner decision: +13 KB from Document properties
 Info (doc-info read/write), which the page may need for PDF metadata; stubbing risks
 silently dropping Info; npm download size impact negligible. 22.1 MB since 2026-12-06, owner
