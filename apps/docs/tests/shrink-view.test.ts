@@ -164,7 +164,7 @@ function hangingStop(editor: Editor, vertical: boolean) {
     vertical ? new DOMRect(12 - line, at, 12, length) : new DOMRect(at, line, length, 12)
   for (const atom of p.querySelectorAll('sup, img')) atom.getBoundingClientRect = () => box(0, 20)
   for (const field of p.querySelectorAll('.doc-ref-field'))
-    field.getBoundingClientRect = () => box(12, 8)
+    field.getBoundingClientRect = () => (vertical ? box(12, 8) : new DOMRect(0, 0, 40, 24))
   const original = Range.prototype.getBoundingClientRect
   Range.prototype.getBoundingClientRect = function () {
     const ch = this.toString()
@@ -183,6 +183,38 @@ function hangingStop(editor: Editor, vertical: boolean) {
 it('a stop hangs after a footnote mark in horizontal text', () => {
   const note = { type: 'docNoteRef', attrs: { id: '1' } }
   expect(hangingStop(editorWith('文字。', note), false)).toBe('。')
+})
+
+it('a stop hangs after a REF field that wraps onto the second line', () => {
+  const field = {
+    type: 'text',
+    text: '日本語の文章',
+    marks: [{ type: 'refField', attrs: { name: 'here' } }],
+  }
+  expect(hangingStop(editorWith('文字。', field), false)).toBe('。')
+})
+
+it('typing a stop after 50 footnotes hangs it without reading character rectangles', () => {
+  const runs = Array.from({ length: 50 }, (_, i) => [
+    { type: 'text', text: '文'.repeat(106) },
+    { type: 'docNoteRef', attrs: { id: String(i + 1) } },
+  ])
+  const editor = editorWith('字'.repeat(100), ...runs.flat())
+  const p = layout(editor, 500, false)
+  for (const note of p.querySelectorAll('sup'))
+    note.getBoundingClientRect = () => new DOMRect(0, 0, 20, 12)
+  const original = Range.prototype.getBoundingClientRect
+  const read = vi.fn(() => new DOMRect(0, 0, 10, 12))
+  Range.prototype.getBoundingClientRect = read
+  try {
+    editor.storage.cjkPunctShrink.hangPunct = true
+    editor.commands.insertContentAt(editor.state.doc.content.size - 1, '。')
+    expect(p.querySelector('.doc-cjkshrink')?.textContent).toBe('。')
+    editor.commands.insertContentAt(editor.state.doc.content.size - 1, 'A')
+    expect(read.mock.calls.length).toBe(0)
+  } finally {
+    Range.prototype.getBoundingClientRect = original
+  }
 })
 
 it('a stop hangs after an inline picture in vertical text', () => {
