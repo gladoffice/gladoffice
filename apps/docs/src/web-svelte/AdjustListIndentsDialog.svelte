@@ -22,6 +22,7 @@
     onClose,
     lang,
   }: AdjustListIndentsDialogProps & { lang: Lang } = $props()
+  let touched = false
   let markerTwips = $state(untrack(() => Math.max(0, level.indentLeft - (level.hanging ?? 0))))
   let textTwips = $state(untrack(() => level.indentLeft))
   let suff = $state<Suff>(untrack(() => level.suff ?? 'tab'))
@@ -39,13 +40,15 @@
   {returnFocus}
   {onClose}
   {lang}
-  onApply={() =>
+  onApply={() => {
+    if (!touched) return onClose()
     onApply({
       indentLeft: textTwips,
       hanging: textTwips - Math.min(markerTwips, textTwips),
       suff,
       tabStop: suff === 'tab' && addTab ? tabTwips : undefined,
-    })}
+    })
+  }}
 >
   {#snippet children(_allowed, _isCurrent, submit)}
     <label class="fld list-dialog-num"
@@ -56,6 +59,7 @@
         ariaLabel={t('ribbonNumberPosition')}
         live
         onCommit={(twips) => {
+          touched = true
           markerTwips = twips ?? 0
         }}
         onEnter={submit}
@@ -69,6 +73,7 @@
         ariaLabel={t('ribbonTextIndent')}
         live
         onCommit={(twips) => {
+          touched = true
           textTwips = twips ?? 0
         }}
         onEnter={submit}
@@ -80,6 +85,7 @@
         ariaLabel={t('ribbonFollowNumberWith')}
         options={SUFF_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelKey) }))}
         onPick={(value) => {
+          touched = true
           suff = value as Suff
         }}
       /></label
@@ -90,6 +96,7 @@
         disabled={suff !== 'tab'}
         checked={suff === 'tab' && addTab}
         onchange={(event) => {
+          touched = true
           addTab = event.currentTarget.checked
         }}
       /><span>{t('ribbonAddTabStopAt')}</span></label
@@ -102,6 +109,7 @@
           ariaLabel={t('ribbonAddTabStopAt')}
           live
           onCommit={(twips) => {
+            touched = true
             tabTwips = twips ?? 0
           }}
           onEnter={submit}

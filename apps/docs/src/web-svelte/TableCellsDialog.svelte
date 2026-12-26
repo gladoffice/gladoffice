@@ -45,6 +45,7 @@
   let count = $state(1)
   let mode = $state<DeleteCellsMode>(shiftAllowed ? 'shiftLeft' : 'row')
   let value = $state(untrack(() => tableValueOf(source.getAttributes('docTable'))))
+  const touched = new Set<'margins'>()
   let allowed = $state(false)
   let closed = false
   let session: ReturnType<typeof createTableDialogSession> | undefined
@@ -113,8 +114,7 @@
     if (disabled || closed) return
     if (
       session?.apply(() => {
-        if (kind === 'cellMargins')
-          applyTableValue(source, value, new Set(['margins']), sectionContentWidthPx)
+        if (kind === 'cellMargins') applyTableValue(source, value, touched, sectionContentWidthPx)
         else {
           const command =
             kind === 'splitCells'
@@ -221,6 +221,7 @@
                 ariaLabel={t(label)}
                 live
                 onCommit={(twips) => {
+                  touched.add('margins')
                   value[key] = (twips ?? 0) / TWIPS_PER_CM
                 }}
                 onEnter={submit}
