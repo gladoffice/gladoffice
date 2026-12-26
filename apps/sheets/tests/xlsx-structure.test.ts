@@ -513,6 +513,17 @@ describe('shiftTablePart', () => {
     )
   })
 
+  it('a row inserted above the totals row is in the filter, unless the filter ended earlier', () => {
+    const totals = (filter: string) =>
+      TABLE_XML.replace('totalsRowShown="0"', 'totalsRowCount="1"').replace(
+        '<autoFilter ref="B2:D5"/>',
+        `<autoFilter ref="${filter}"/>`,
+      )
+    const insert = [{ kind: 'insert-rows', index: 4, count: 2 }] as const
+    expect(shiftTablePart(totals('B2:D4'), insert)).toContain('<autoFilter ref="B2:D6"/>')
+    expect(shiftTablePart(totals('B2:D3'), insert)).toContain('<autoFilter ref="B2:D3"/>')
+  })
+
   it('column shifts outside the table move ref without touching the columns', () => {
     const before = shiftTablePart(TABLE_XML, [{ kind: 'insert-cols', index: 0, count: 2 }])
     expect(before).toContain('ref="D2:F5"')

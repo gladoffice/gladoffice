@@ -7,6 +7,7 @@
 import {
   columnIndex,
   columnLabel,
+  formatAddress,
   parseAddress,
   type RangeBounds,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
@@ -14,7 +15,10 @@ import {
   workbookOperationSchema,
   type AddTableOperation,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
-import type { StructuralChange } from '@gladoffice/xlsx-gateway/domain/workbook.types'
+import type {
+  StructuralChange,
+  WorkbookSnapshot,
+} from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import type { SheetTableGrowth } from '@gladoffice/xlsx-gateway/glad/table-growth'
 import { shiftCellArea, type StructuralOp } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import type { WorkbookVisualEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
@@ -64,7 +68,35 @@ interface LiveTable {
   headerRows: number
   totalsRows: number
   columns: string[]
+  calculated: number[]
   removed: boolean
+}
+
+/** What a calculated column gets in the rows added before sheet row `index`: the formula of the
+ *  nearest data row that has one, as a data row may hold a typed value instead. */
+function calculatedFills(
+  table: LiveTable,
+  cells: WorkbookSnapshot['sheets'][number]['cells'],
+  { index, count }: TableEdit,
+) {
+  const first = table.area.startRow + table.headerRows
+  const last = table.area.endRow - table.totalsRows
+  return table.calculated.flatMap((column) => {
+    const hasFormula = (row: number) => cells[formatAddress(row, column)]?.formula !== undefined
+    let row = index - 1
+    while (row >= first && !hasFormula(row)) row--
+    if (row < first) {
+      row = index
+      while (row <= last && !hasFormula(row)) row++
+      if (row > last) return []
+    }
+    const at = columnLabel(column)
+    return {
+      op: 'fillRange',
+      source: `${at}${(row < index ? row : row + count) + 1}`,
+      target: `${at}${index + 1}:${at}${index + count}`,
+    }
+  })
 }
 
 /**
@@ -95,6 +127,11 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
     for (const table of live) {
       if (table.sheetId !== sheetId || table.removed) continue
       const moved = shiftCellArea(table.area, [op])
+      table.calculated = table.calculated.flatMap(
+        (column) =>
+          shiftCellArea({ ...table.area, startColumn: column, endColumn: column }, [op])
+            ?.startColumn ?? [],
+      )
       if (moved) table.area = moved
       else table.removed = true
     }
@@ -106,7 +143,8 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
       live
         .filter((t) => !t.removed && t.sheetId === sheetId)
         .map((t) => ({ ...t, headers: t.headerRows, totals: t.totalsRows })),
-    expand(op: Op): Op[] {
+    /** `sheets`: the workbook as the ops before this one left it */
+    expand(op: Op, sheets: WorkbookSnapshot['sheets']): Op[] {
       const parsed = workbookOperationSchema.safeParse(toEngineSheetOp(op))
       if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? 'invalid op')
       const typed = parsed.data as { tableName: string } & Record<string, unknown>
@@ -138,7 +176,11 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
       let names: string[] = []
       if (op.op === 'addTableRow') {
         edit = tableRowsInsert(bounds, typed.row as number | undefined, count)
-        out = [at({ op: 'insertRows', row: edit.index + 1, count })]
+        const cells = sheets.find((s) => s.id === sheetId)?.cells ?? {}
+        out = [
+          at({ op: 'insertRows', row: edit.index + 1, count }),
+          ...calculatedFills(table, cells, edit).map(at),
+        ]
       } else if (op.op === 'deleteTableRow') {
         edit = tableRowsDelete(bounds, typed.row as number, count)
         out = [at({ op: 'deleteRows', row: edit.index + 1, count })]

@@ -180,10 +180,15 @@ async function readTables(
     const name = open && /\b(?:displayName|name)="([^"]+)"/.exec(open)?.[1]
     const ref = open && /\bref="([^"]+)"/.exec(open)?.[1]
     if (!xml || !open || !name || !ref) continue
+    const area = parseRange(ref)
+    const columns = [...xml.matchAll(/<tableColumn\b[^>]*?(?:\/>|>[\s\S]*?<\/tableColumn>)/g)]
     out.push({
       sheetName,
       name: unescapeXml(name),
-      area: parseRange(ref),
+      area,
+      calculated: columns.flatMap(([column], i) =>
+        column.includes('<calculatedColumnFormula') ? [area.startColumn + i] : [],
+      ),
       headerRows: Number(/\bheaderRowCount="(\d+)"/.exec(open)?.[1] ?? 1),
       totalsRows: Number(/\btotalsRowCount="(\d+)"/.exec(open)?.[1] ?? 0),
       columns: [...xml.matchAll(/<tableColumn\b[^>]*?\bname="([^"]*)"/g)].map((m) =>

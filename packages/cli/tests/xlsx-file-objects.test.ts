@@ -108,6 +108,64 @@ describe('a file’s own tables, shapes and visuals', () => {
     expect(after.json().message).toContain('second sheet apply')
   })
 
+  /** A1:D4 as Excel writes it: a filter over the data, a calculated Amount and a totals row */
+  async function withTotals(): Promise<string> {
+    const amount = 'T[[#This Row],[Qty]]*T[[#This Row],[Price]]'
+    const out = await book()
+    const made = await apply(out, [
+      {
+        op: 'setRange',
+        start: 'A1',
+        values: [
+          ['Item', 'Qty', 'Price', 'Amount'],
+          ['a', 1, 10, null],
+          ['b', 2, 20, null],
+          ['Total', null, null, null],
+        ],
+      },
+      { op: 'addTable', range: 'A1:D4', name: 'T' },
+    ])
+    expect(made.code, made.stdout).toBe(0)
+    const files = unzipSync(readFileSync(out))
+    const path = 'xl/tables/table1.xml'
+    files[path] = strToU8(
+      strFromU8(files[path]!)
+        .replace(/ totalsRowShown="\d"/, '')
+        .replace('<table ', '<table totalsRowCount="1" ')
+        .replace(/<autoFilter ref="A1:D4"/, '<autoFilter ref="A1:D3"')
+        .replace(
+          /(<tableColumn [^>]*name="Amount")[^>]*\/>/,
+          `$1 totalsRowFunction="sum"><calculatedColumnFormula>${amount}</calculatedColumnFormula></tableColumn>`,
+        ),
+    )
+    writeFileSync(out, zipSync(files))
+    const filled = await apply(out, [
+      { op: 'setCell', address: 'D2', value: `=${amount}` },
+      { op: 'setCell', address: 'D3', value: `=${amount}` },
+      { op: 'setCell', address: 'D4', value: '=SUBTOTAL(109,T[Amount])' },
+      { op: 'setCell', address: 'F1', value: '=SUM(T[Price])' },
+      { op: 'setCell', address: 'F2', value: '=SUM(T[Amount])' },
+    ])
+    expect(filled.code, filled.stdout).toBe(0)
+    return out
+  }
+
+  it('sheet apply addTableRow above a totals row takes the row into the filter, the calculated column and the total', async () => {
+    const out = await withTotals()
+    const added = await apply(out, [
+      { op: 'addTableRow', tableName: 'T' },
+      { op: 'setRange', start: 'A4', values: [['c', 3, 30]] },
+      { op: 'addTableRow', tableName: 'T', row: 1, count: 2 },
+      { op: 'setRange', start: 'A2', values: [['d', 4, 1]] },
+    ])
+    expect(added.code, added.stdout).toBe(0)
+    const table = part(out, 'xl/tables/table1.xml')!
+    expect(table).toMatch(/<table [^>]*ref="A1:D7"/)
+    expect(table).toContain('<autoFilter ref="A1:D6"')
+    const { rows } = (await run(['sheet', 'read', out, '--json'])).json().detail
+    expect(rows.slice(1).map((row: unknown[]) => Number(row[3]))).toEqual([4, 0, 10, 40, 90, 144])
+  })
+
   it('sheet read finds a table by an absolute relationship target', async () => {
     const out = await book()
     expect((await apply(out, [{ op: 'addTable', range: 'A1:C4', name: 'Sales' }])).code).toBe(0)

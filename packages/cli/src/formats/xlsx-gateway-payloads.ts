@@ -133,6 +133,8 @@ export interface FileTable {
   headerRows: number
   totalsRows: number
   columns: string[]
+  /** the sheet's columns that its calculated columns are in */
+  calculated: number[]
   /** its `<autoFilter>` */
   filterXml?: string | undefined
 }

@@ -644,6 +644,9 @@ chart by its id or part (`features.charts`). A group contributes its children on
   save (`appendRows`, `appendColumns`, `prependRows`, `prependColumns`). A column name
   already in the table is refused. A batch may not shift rows or columns on the sheet after
   such a grow of one of its tables (two batches).
+  As in Excel, a row added above a totals row is in the filter's range (the editor's save does
+  this too), and `addTableRow` fills the calculated columns (`calculatedColumnFormula`) of the new
+  rows with the formula of the nearest data row that has one.
 - **deleteTable** turns a table back into a plain range: its cells, values and formats
   stay; the table part, its relationship, its `tablePart` and its content type go. A table
   that a formula or defined name names in any form (`Sales`, `Sales[Amount]`, `Sales[#All]`,
@@ -676,7 +679,8 @@ none`.
 - `packages/cli/tests/xlsx-file-objects.test.ts › sheet apply edits a file's own table rows and
 columns`, `sheet read finds a table by an absolute relationship target`, `sheet apply grows a
 table by a column at its left edge`, `sheet apply deletes a file's own table`, `sheet apply
-edits and deletes a file's own shape and visuals`.
+edits and deletes a file's own shape and visuals`, `sheet apply addTableRow above a totals row
+takes the row into the filter, the calculated column and the total`.
 
 ### Icon sets and thresholds
 

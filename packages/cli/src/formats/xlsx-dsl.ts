@@ -421,7 +421,7 @@ export async function runWorkbookDsl(
     let expanded: NormalizedOp[] = []
     if (TABLE_OPS.has(normalized.op)) {
       try {
-        expanded = tables.expand(normalized)
+        expanded = tables.expand(normalized, adapter.getSnapshot().sheets)
       } catch (err) {
         rejected(index, normalized.op, err)
       }

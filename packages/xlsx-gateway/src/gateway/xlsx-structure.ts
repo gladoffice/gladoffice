@@ -876,7 +876,7 @@ export function shiftTablePart(
     const shift = toShift(op)
     if (axis === 'row') assertTableRowShiftSupported(table, shift)
     else xml = reshapeTableColumns(xml, table, shift, insertions)
-    xml = moveSheetParts(xml, '', moveOf(op, '')!)
+    xml = ours.filterToTotals(moveSheetParts(xml, '', moveOf(op, '')!), xml)
   }
   return xml
 }

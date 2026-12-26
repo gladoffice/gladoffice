@@ -13,12 +13,13 @@ import {
   tableColumnsOrAbort,
   toShift,
   type CellArea,
-  type parseTablePart,
+  parseTablePart,
   type Shift,
   type StructuralOp,
 } from '../gateway/xlsx-structure'
+import { parseRange } from '../domain/cell-address'
 import { moveFormulaLocations } from './formula-locations'
-import { moveFormula, moveRange } from './move-references'
+import { areaText, moveFormula, moveRange } from './move-references'
 import { moveSheetParts } from './move-sheet'
 import { isCellMove, moveOf, shiftCellArea, type CellMoveOp } from './sheet-positions'
 import { withTornGroupsWritten } from './torn-groups'
@@ -27,6 +28,22 @@ import { editDefinedNameBodies, editOpenTag, workbookElements } from './xlsx-wor
 export { shiftCellArea }
 
 type TablePart = ReturnType<typeof parseTablePart>
+
+const TABLE_FILTER = /(<autoFilter\b[^>]*?\sref=")([^"]*)/
+
+/// A table's filter ends above its totals row. A row inserted between them is below the filter's
+/// range, which would leave it out: when the filter reached the totals before, it does after.
+export function filterToTotals(tableXml: string, before: string): string {
+  const reach = (xml: string) => {
+    const ref = TABLE_FILTER.exec(xml)?.[2]
+    const { endRow, totalsRows } = parseTablePart(xml)
+    return { area: ref ? parseRange(ref) : undefined, last: endRow - totalsRows }
+  }
+  const [was, now] = [reach(before), reach(tableXml)]
+  if (!now.area || was.area?.endRow !== was.last || now.area.endRow === now.last) return tableXml
+  const ref = areaText({ ...now.area, endRow: now.last })
+  return tableXml.replace(TABLE_FILTER, (_, open: string) => open + ref)
+}
 
 /// Embedded objects follow the cells, and a form control's anchor in `<controls>` too unless it is
 /// set not to move with cells.
