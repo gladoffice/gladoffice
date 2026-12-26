@@ -823,11 +823,15 @@ range`.
   - A row deleted in a block of vertically merged cells is struck in the table as it was, merges
     included. Only when the deletion is accepted, or an inserted row there rejected, does the row go as
     Delete Row takes it: a cell merged from above gets shorter, one that goes on below moves down with
-    its words, but for those struck with the row, which are a change of their own there. When the same
-    step also changed something else in the table, the whole table is struck and put in anew
+    its words, but for those struck with the row, which are a change of their own there and stay when the
+    row's deletion alone is rejected. What the same step changed elsewhere in the table, or in the merged
+    cell itself, is recorded as ever, and nothing else in the table is touched
     (`apps/docs/tests/tracked-merged-rows.test.ts`: `the upper row: Reject All gives the table of before,
 Accept All what the deletion gives`, the same for `the lower row`, `both rows at once` and others,
-    `together with a word typed in the same step strikes the table and puts it in anew`,
+    `in one step with a word typed in another row, both are tracked and the table stays itself`, the same
+    for the merged cell and for a row inserted beside it,
+    `together with one the author inserted in the merge, which goes for good`,
+    `a word struck in a merged cell stays struck when the deletion of its row is rejected`,
     `a row inserted in a vertical merge while tracking is settled with the merge`,
     `struck words of the merged cell go too, as in Word`). In the views that hide the row it keeps its
     place in the grid at no height, so the cells below stay in their columns; the words of a merged cell

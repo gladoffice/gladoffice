@@ -6,10 +6,20 @@ import {
   acceptCurrentRevision,
   collectRevisions,
   rejectAllRevisions,
+  rejectCurrentRevision,
 } from '@gladoffice/docs-core/editor/revisions'
 import { executeOps } from '@gladoffice/docs-core/ai/ops'
 import type { Editor } from '@tiptap/core'
-import { addRowAfter, CellSelection, deleteColumn, deleteRow, deleteTable } from '@tiptap/pm/tables'
+import type { Node as PmNode } from '@tiptap/pm/model'
+import { EditorState, TextSelection, type Transaction } from '@tiptap/pm/state'
+import {
+  addRowAfter,
+  addRowBefore,
+  CellSelection,
+  deleteColumn,
+  deleteRow,
+  deleteTable,
+} from '@tiptap/pm/tables'
 import { describe, expect, it } from 'vitest'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
 
@@ -33,6 +43,13 @@ const BUDGET = table([
   ['|', 'm1', 'm2', 'm3'],
   ['South', 's1', 's2', 's3'],
 ])
+  .replace(
+    p('s1'),
+    `<w:p><w:bookmarkStart w:id="5" w:name="here"/>${run('s1')}<w:bookmarkEnd w:id="5"/></w:p>`,
+  )
+  .replace(START, `${START}<w:tcBorders><w:bottom w:val="double" w:sz="4"/></w:tcBorders>`)
+/** what a table that is made anew loses; the writer repeats a border in each row of a merged cell */
+const kept = (xml: string) => new Set(xml.match(/w:name="here"|<w:bottom w:val="double"/g))
 const THREE = table([
   ['V Long', 'a1', 'V Right', 'a3'],
   ['|', 'b1', '|', 'b3'],
@@ -94,9 +111,9 @@ async function settles(body: string, edit: Edit) {
     edit(editor)
     expect(collectRevisions(editor.state.doc)).not.toHaveLength(0)
   })
-  for (const [settle, wanted] of [
-    [rejectAllRevisions, was],
-    [acceptAllRevisions, plain.live],
+  for (const [settle, wanted, source] of [
+    [rejectAllRevisions, was, body],
+    [acceptAllRevisions, plain.live, plain.xml],
   ] as const) {
     const inSession = await act(body, (editor) => {
       track(editor)
@@ -105,9 +122,11 @@ async function settles(body: string, edit: Edit) {
       expect(collectRevisions(editor.state.doc)).toHaveLength(0)
     })
     expect(inSession.live).toEqual(wanted)
+    expect(kept(inSession.xml)).toEqual(kept(source))
     expect(await reopened(inSession.body)).toEqual(wanted)
     const later = await act(pending.body, settle)
     expect(later.live).toEqual(wanted)
+    expect(kept(later.xml)).toEqual(kept(source))
     expect(later.xml).not.toMatch(/<w:(?:ins|del)\b/)
   }
   return pending
@@ -147,38 +166,61 @@ describe('a row deleted in a vertical merge while tracking', () => {
       expect(xml.match(/<w:tr[ >]/g)).toHaveLength(body.match(/<w:tr>/g)!.length)
     })
 
-  it('together with a word typed in the same step strikes the table and puts it in anew', async () => {
-    await settles(BUDGET, (editor) => {
+  type Command = (state: EditorState, dispatch: (tr: Transaction) => void) => unknown
+  /** the commands in one step, as an assistant's batch is */
+  const atOnce =
+    (commands: Command[]): Edit =>
+    (editor) => {
       const { tr } = editor.state
-      caretIn(editor, 'm1')
-      deleteRow(editor.state, (deletion) => {
-        for (const step of deletion.steps) tr.step(step)
-      })
-      let at = 0
-      tr.doc.descendants((node, pos) => {
-        if (node.text === 'n1') at = pos
-      })
-      editor.view.dispatch(tr.insertText('new ', at))
+      for (const command of commands)
+        command(EditorState.create({ doc: tr.doc }), (made) => {
+          for (const step of made.steps) tr.step(step)
+        })
+      editor.view.dispatch(tr)
+    }
+  const placeIn = (doc: PmNode, word: string) => {
+    let at = -1
+    doc.descendants((node, pos) => {
+      if (at < 0 && node.text?.includes(word)) at = pos
     })
-  })
+    return at
+  }
+  const inRow =
+    (word: string, command = deleteRow): Command =>
+    (state, dispatch) => {
+      const caret = TextSelection.create(state.doc, placeIn(state.doc, word))
+      command(state.apply(state.tr.setSelection(caret)), dispatch)
+    }
+  const typed =
+    (word: string): Command =>
+    ({ doc, tr }, dispatch) =>
+      dispatch(tr.insertText('new ', placeIn(doc, word)))
 
-  it('beside a cell merged both ways: Reject All gives the table of before', async () => {
-    const wide = table([
-      ['2 V A', 'x', 'V B'],
-      ['2 |', 'y', '|'],
-      ['1', '2', '3', '4'],
-    ])
-    for (const word of ['x', 'y'])
-      for (const later of [false, true]) {
-        const edit: Edit = (editor) => {
-          track(editor)
-          rowOf(word)(editor)
-          if (!later) rejectAllRevisions(editor)
-        }
-        const { live, body } = await act(wide, edit)
-        const rejected = later ? await reopened(body, rejectAllRevisions) : live
-        expect(rejected).toEqual(await reopened(wide))
-      }
+  for (const [name, commands] of [
+    ['a word typed in another row', [typed('n1'), inRow('m1')]],
+    ['a word typed in the cell that moves down', [inRow('n1'), typed('North')]],
+    ['a word typed in the cell that gets shorter', [inRow('m1'), typed('North')]],
+    ['a row inserted above it', [inRow('n1', addRowBefore), inRow('n1')]],
+    ['a row inserted below it', [inRow('n1', addRowAfter), inRow('n1')]],
+    ['a row inserted in its place', [inRow('n1'), inRow('m1', addRowBefore)]],
+    ['a row inserted between two', [inRow('n1', addRowAfter), inRow('n1'), inRow('m1')]],
+  ] as Array<[string, Command[]]>)
+    it(`in one step with ${name}, both are tracked and the table stays itself`, async () => {
+      const { xml } = await settles(BUDGET, atOnce(commands))
+      expect(xml.match(/<w:tbl>/g)).toHaveLength(1)
+    })
+
+  it('together with one the author inserted in the merge, which goes for good', async () => {
+    const { xml } = await settles(BUDGET, (editor) => {
+      caretIn(editor, 'n1')
+      addRowAfter(editor.state, editor.view.dispatch)
+      const { doc, selection, tr } = editor.state
+      const inserted = selection.$from.after(-2) + 1
+      const last = doc.resolve(after(editor, 'm1')).before(-1)
+      editor.view.dispatch(tr.setSelection(CellSelection.create(doc, inserted, last)))
+      deleteRow(editor.state, editor.view.dispatch)
+    })
+    expect(xml.match(/<w:tr[ >]/g)).toHaveLength(5)
   })
 
   it('leaves the caret in the row that follows, so that a second press deletes that one', async () => {
@@ -223,6 +265,32 @@ it('a row inserted in a vertical merge while tracking is settled with the merge'
     caretIn(editor, 'n1')
     addRowAfter(editor.state, editor.view.dispatch)
   })
+})
+
+it('a word struck in a merged cell stays struck when the deletion of its row is rejected', async () => {
+  const strikeBoth: Edit = (editor) => {
+    track(editor)
+    const end = after(editor, 'North')
+    editor.view.dispatch(editor.state.tr.delete(end - 2, end))
+    rowOf('n1')(editor)
+  }
+  const settleBoth: Edit = (editor) => {
+    const { doc, tr } = editor.state
+    const row = collectRevisions(doc).find(({ kind }) => kind === 'rowDel')!
+    const highlight = TextSelection.between(doc.resolve(row.from), doc.resolve(row.to))
+    editor.view.dispatch(tr.setSelection(highlight))
+    rejectCurrentRevision(editor)
+    expect(collectRevisions(editor.state.doc).map(({ kind }) => kind)).toEqual(['del'])
+    acceptAllRevisions(editor)
+  }
+  const wanted = await reopened(BUDGET.replace('North', 'Nor'))
+  const { body } = await act(BUDGET, strikeBoth)
+  expect(await reopened(body, settleBoth)).toEqual(wanted)
+  const inSession = await act(BUDGET, (editor) => {
+    strikeBoth(editor)
+    settleBoth(editor)
+  })
+  expect(inSession.live).toEqual(wanted)
 })
 
 it('a table with vertical merges deleted while tracking is struck as a whole', async () => {

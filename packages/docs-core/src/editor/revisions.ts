@@ -22,6 +22,7 @@ import {
   isIgnored,
   isParagraph,
   markRevision,
+  outlivesRow,
   type RevisionRange,
   takesFormat,
   TRACK_IGNORE,
@@ -109,12 +110,7 @@ export function collectRevisions(doc: PmNode): RevisionRange[] {
     const { kind, author = '' } = rev
     const add = (from: number, { nodeSize }: PmNode) =>
       suppressed.push({ from, to: from + nodeSize, kind, author })
-    // a cell merged with a row that has not this change outlives its own row
-    const goesOn = ({ attrs: { rowspan } }: PmNode) =>
-      rowspan > 1 &&
-      parent!.children.slice(index + 1, index + rowspan).some(({ attrs: { rowRevision } }) => {
-        return rowRevision?.kind !== kind || (rowRevision.author ?? '') !== author
-      })
+    const goesOn = (cell: PmNode) => outlivesRow(parent!, index, cell)
     if (!isRow || !node.children.some(goesOn)) add(pos, node)
     else node.forEach((cell, offset) => goesOn(cell) || add(pos + 1 + offset, cell))
   })

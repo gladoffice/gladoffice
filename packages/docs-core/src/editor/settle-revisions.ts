@@ -19,6 +19,7 @@ import {
   PARAGRAPH_FORMAT_FIELDS,
   PARAGRAPH_STRUCTURE_FIELDS,
   parsed,
+  outlivesRow,
   paragraphSnapshot,
   type RevisionRange,
   stripTrackMarker,
@@ -437,7 +438,13 @@ export function applyRevisions(
               ),
             }
         tr.setNodeMarkup(r.from, undefined, attrs)
-        settleWithin(tr, r.from, node, revKind, r.author)
+        const $row = doc.resolve(r.from)
+        if (!isRow) settleWithin(tr, r.from, node, revKind, r.author)
+        else
+          node.forEach((cell, offset, i) => {
+            if (!outlivesRow($row.parent, $row.index(), $row.nodeAfter!.child(i)))
+              settleWithin(tr, r.from + 1 + offset, cell, revKind, r.author)
+          })
       }
       continue
     }

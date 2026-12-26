@@ -27,6 +27,15 @@ export function takeRow(tr: Transform, pos: number): void {
   removeRow(tr as Transaction, rect as TableRect, $row.index())
 }
 
+/** Whether a cell of the inserted or deleted row `index` is merged with a row that has not this
+ *  change: it outlives its own row, and changes in it are not the row's. */
+export function outlivesRow(table: PmNode, index: number, { attrs: { rowspan } }: PmNode): boolean {
+  const { kind, author } = table.child(index).attrs.rowRevision
+  return table.children.slice(index + 1, index + rowspan).some(({ attrs: { rowRevision } }) => {
+    return rowRevision?.kind !== kind || (rowRevision.author ?? '') !== (author ?? '')
+  })
+}
+
 export interface RevisionRange {
   from: number
   to: number

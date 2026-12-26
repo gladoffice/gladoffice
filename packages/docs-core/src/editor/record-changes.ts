@@ -5,7 +5,7 @@
 // what they added is marked inserted.
 import { Fragment, Slice, type Mark, type Node as PmNode } from '@tiptap/pm/model'
 import { TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state'
-import { cellAround, colCount } from '@tiptap/pm/tables'
+import { cellAround, colCount, TableMap } from '@tiptap/pm/tables'
 import { ReplaceAroundStep, ReplaceStep, StepMap, Transform, type Step } from '@tiptap/pm/transform'
 import { formatXml } from './convert/generated-blocks'
 import {
@@ -83,6 +83,26 @@ interface Flow {
   start: number
   from: number
   to: number
+}
+
+interface Row {
+  node: PmNode
+  pos: number
+  match?: PmNode
+  /** where the matched row stood */
+  was?: number
+}
+
+/** a cell of the new table at `pos`, and what it was at `at`, null: its text is not compared */
+interface Cell {
+  old: PmNode | null
+  at: number
+  cell: PmNode
+  pos: number
+  /** the rows it no longer spans, as they are struck */
+  lost: number
+  /** the place it moved down from */
+  home?: string
 }
 
 type Attrs = Record<string, unknown>
@@ -536,10 +556,6 @@ export function recordChanges(
 
   function recordFlow(old: Flow, now: Flow, inCell: boolean) {
     const [olds, news] = align(old, now)
-    // no revision holds a merge that changed beside other edits: the table is struck and put in anew
-    for (const item of news)
-      if (item.kind === 'block' && item.match && cutsMerge(item.match, item) === 'mixed')
-        unpair(item)
     /** what goes back in front of an item, or at the end */
     const struck = new Map<Item | null, Item[]>()
     let gap: Item[] = []
@@ -726,16 +742,17 @@ export function recordChanges(
       tr.removeMark(pos, to, held)
   }
 
-  /** The rows of a table before and after, those that stayed with their counterpart; null: they cannot
-   *  be told apart. */
-  function pairRows(old: Item, now: Item) {
+  /** The rows that came or went, and the text of the cells that stayed. The rows are struck in the
+   *  table as it was: a merged cell gets back its height, or its place in a row that went. */
+  function recordTable(old: Item, now: Item) {
+    if (old.node === now.node || !now.node.type.spec.tableRole) return
     const rowsOf = ({ node, pos }: Item) => {
-      const rows: Array<{ node: PmNode; pos: number; match?: PmNode; was?: number }> = []
+      const rows: Row[] = []
       node.forEach((row, offset) => rows.push({ node: row, pos: pos + 1 + offset }))
       return rows
     }
     const [olds, news] = [rowsOf(old), rowsOf(now)]
-    const join = (a: (typeof olds)[0] | undefined, b: (typeof news)[0] | undefined) => {
+    const join = (a: Row | undefined, b: Row | undefined) => {
       if (!a || !b) return
       a.match = b.node
       b.match = a.node
@@ -759,52 +776,20 @@ export function recordChanges(
         if (!a || !b || !a.node.eq(b.node)) break
         join(a, b)
       }
-      if (olds.some(({ match }) => !match) && news.some(({ match }) => !match)) return null
+      if (olds.some(({ match }) => !match) && news.some(({ match }) => !match)) return
     }
-    return { olds, news }
-  }
-
-  /** Whether rows were deleted through a vertical merge, whose cell got shorter or moved down with
-   *  it: `alone`, or with a further edit in the table. */
-  function cutsMerge(old: Item, now: Item): 'alone' | 'mixed' | null {
-    if (old.node === now.node || !now.node.type.spec.tableRole) return null
-    const { olds, news } = pairRows(old, now) ?? { olds: [], news: [] }
-    const gone = olds.filter(({ match }) => !match)
-    const isOwnRow = ({ node }: { node: PmNode }) =>
-      node.attrs.rowRevision?.kind === 'ins' && node.attrs.rowRevision.author === author
-    if (gone.length === olds.length || gone.every(isOwnRow)) return null
-    const left = new Transform(edit.before)
-    for (const { pos } of gone.reverse()) takeRow(left, pos)
-    const table = left.doc.nodeAt(old.pos)!
-    const stayed = olds.filter(({ match }) => match)
-    if (table.children.every((row, i) => row === stayed[i]!.node)) return null
-    const isAlone = table.content.eq(now.node.content) && news.every(({ match }) => match)
-    return isAlone && !gone.some(isOwnRow) ? 'alone' : 'mixed'
-  }
-
-  /** Gives a row its cells of before a deletion that only moved and shortened merged ones. */
-  function restoreCells(old: PmNode, row: PmNode, pos: number) {
-    const moved: Range[] = []
-    let next = 0
-    row.forEach((cell, offset) => {
-      const from = pos + 1 + offset
-      const was = old.maybeChild(next)
-      if (was?.type === cell.type && was.content.eq(cell.content)) {
-        if (!was.eq(cell)) tr.setNodeMarkup(from, undefined, was.attrs)
-        next++
-      } else moved.push({ from, to: from + cell.nodeSize })
+    // the table of before without the author's own rows that went, which go for good
+    const base = new Transform(edit.before)
+    const stay = olds.filter(({ node: { attrs }, match }) => {
+      return match || attrs.rowRevision?.kind !== 'ins' || attrs.rowRevision.author !== author
     })
-    for (const { from, to } of moved.reverse()) tr.delete(from, to)
-  }
-
-  /** The rows that came or went, and the text of the cells that stayed. */
-  function recordTable(old: Item, now: Item) {
-    if (old.node === now.node || !now.node.type.spec.tableRole) return
-    const rows = pairRows(old, now)
-    if (!rows) return
-    const { olds, news } = rows
-    // the merged cells go back, so that the rows are struck in the table as it was
-    const isCut = cutsMerge(old, now)
+    const lasting = new Set(stay)
+    if (stay.length)
+      for (const row of [...olds].reverse()) if (!lasting.has(row)) takeRow(base, row.pos)
+    const table = base.doc.nodeAt(old.pos)!
+    const struck = stay.filter(({ match }) => !match)
+    /** the cells that go back into struck rows, by row and place in it */
+    const moved = new Map<string, PmNode>()
     const marked = ({ attrs }: PmNode, kind: 'ins' | 'del') => {
       // a new row may be a copy with the changes of the row it was made from
       const [raw, over] = kind === 'del' ? [attrs.rawTrPr, attrs.rowRevision] : []
@@ -814,56 +799,100 @@ export function recordChanges(
         rawTrPr: withTrackMarker(raw ?? null, kind, { author, date }),
       }
     }
-    const goneBefore = (match: PmNode | undefined) => {
-      const end = match ? olds.findIndex(({ node }) => node === match) : olds.length
-      const gone: PmNode[] = []
-      for (let i = end - 1; i >= 0 && !olds[i]!.match; i--) {
-        const row = olds[i]!.node
-        const { kind, author: by } = row.attrs.rowRevision ?? {}
-        if (kind === 'ins' && by === author) continue
-        gone.unshift(kind === 'del' ? row : row.type.create(marked(row, 'del'), row.content))
-      }
-      return gone
+    const strikeRows = (pos: number, from: number, to: number) => {
+      const rows = table.children.slice(from, to).map((row, i) => {
+        const cells = row.children.map((cell, at) => moved.get(`${from + i} ${at}`) ?? cell)
+        const isStruck = row.attrs.rowRevision?.kind === 'del'
+        return row.type.create(isStruck ? row.attrs : marked(row, 'del'), cells)
+      })
+      if (rows.length) tr.insert(pos, rows)
     }
-    const tail = goneBefore(undefined)
-    if (tail.length) tr.insert(now.pos + now.size - 1, tail)
-    for (const row of news.reverse()) {
-      if (!row.match) {
-        tr.setNodeMarkup(row.pos, undefined, marked(row.node, 'ins'))
+    const wentAt = ({ pos }: Row) => edit.steps.reduce((at, { step }) => step.getMap().map(at), pos)
+    // the struck rows in front of each, as a range of `stay`
+    let next = 0
+    const places = [...news, undefined].map((row) => {
+      const from = next
+      while (stay[next] && !stay[next]!.match) {
+        if (row && !row.match && wentAt(stay[next]!) > row.pos) break
+        next++
+      }
+      return { row, from, to: row?.match ? next++ : next }
+    })
+    for (const { row, from, to } of places.reverse()) {
+      if (!row) {
+        strikeRows(now.pos + now.size - 1, from, to)
         continue
       }
-      if (isCut) restoreCells(row.match, row.node, row.pos)
-      else recordCells(row.match, row.was!, row.node, row.pos)
-      const gone = goneBefore(row.match)
-      if (gone.length) tr.insert(row.pos, gone)
+      if (!row.match) tr.setNodeMarkup(row.pos, undefined, marked(row.node, 'ins'))
+      const cells = [...cellsThatStayed(row), ...cellsMovedInto(row, to)]
+      for (const { old, at, cell, pos, home, lost } of cells.sort((a, b) => b.pos - a.pos)) {
+        const flow = (container: PmNode, start: number): Flow => {
+          return { container, start, from: start, to: start + container.content.size }
+        }
+        if (old && !cell.content.eq(old.content))
+          recordFlow(flow(old, at + 1), flow(cell, pos + 1), true)
+        const { type, attrs, content, nodeSize } = tr.doc.nodeAt(pos)!
+        const taller = { ...attrs, rowspan: attrs.rowspan + lost }
+        if (home) {
+          moved.set(home, type.create(taller, content))
+          tr.delete(pos, pos + nodeSize)
+        } else if (lost) tr.setNodeMarkup(pos, undefined, taller)
+      }
+      strikeRows(row.pos, from, to)
     }
-  }
 
-  function recordCells(oldRow: PmNode, oldPos: number, row: PmNode, pos: number) {
-    if (oldRow === row) return
-    const cells: Array<[Flow, Flow]> = []
-    oldRow.forEach((old, offset) => {
-      const at = oldPos + 1 + offset
-      const place = placeOf(at)
-      const now = place !== undefined && place > pos ? row.nodeAt(place - pos - 1) : null
-      if (!now || now.content.eq(old.content)) return
-      // a merge is no tracked change, as in Word: the text it moves here has left its own cell for good
-      if (now.attrs.colspan !== old.attrs.colspan || now.attrs.rowspan !== old.attrs.rowspan) return
-      // A vertical merge in a row above can shift the paste to another column.
-      if (
-        placeOf(at + 1) === undefined &&
-        colCount(edit.before.resolve(at)) !== colCount(state.doc.resolve(place!))
-      )
-        return
-      const flow = (cell: PmNode, start: number) => ({
-        container: cell,
-        start,
-        from: start,
-        to: start + cell.content.size,
+    function cellsThatStayed(row: Row): Cell[] {
+      if (!row.match || row.match === row.node) return []
+      const cells: Cell[] = []
+      const top = olds.findIndex(({ pos }) => pos === row.was)
+      row.match.forEach((old, offset) => {
+        const at = row.was! + 1 + offset
+        const pos = placeOf(at)
+        const cell = pos !== undefined && pos > row.pos ? row.node.nodeAt(pos - row.pos - 1) : null
+        if (!cell) return
+        const { colspan, rowspan } = old.attrs
+        const gone = olds.slice(top + 1, top + rowspan).filter(({ match }) => !match)
+        const isSame =
+          // a merge is no tracked change, as in Word: the text it moves here has left its own cell for good
+          cell.attrs.colspan === colspan &&
+          cell.attrs.rowspan + gone.length === rowspan &&
+          // A vertical merge in a row above can shift the paste to another column.
+          (placeOf(at + 1) !== undefined ||
+            colCount(edit.before.resolve(at)) === colCount(state.doc.resolve(pos!)))
+        const lost = gone.filter((row) => lasting.has(row)).length
+        if (lost || !cell.content.eq(old.content))
+          cells.push({ old: isSame ? old : null, at, cell, pos: pos!, lost })
       })
-      cells.push([flow(old, at + 1), flow(now, place! + 1)])
-    })
-    for (const [old, now] of cells.reverse()) recordFlow(old, now, true)
+      return cells
+    }
+
+    /** the merged cells whose own row went, with that row as their `home`; `to`: the place of `row` */
+    function cellsMovedInto(row: Row, to: number): Cell[] {
+      const [index, beside] = row.match ? [to, to - 1] : [to - 1, to]
+      if (!struck.length || !stay[index] || !stay[beside]) return []
+      const [map, grid] = [TableMap.get(table), TableMap.get(now.node)]
+      const rowOf = (at: number) => map.map.slice(at * map.width, (at + 1) * map.width)
+      const other = rowOf(beside)
+      const cells: Cell[] = []
+      for (const at of new Set(rowOf(index).filter((pos, col) => pos === other[col]))) {
+        const { left, top, bottom } = map.findCell(at)
+        if (stay[top]!.match) continue
+        const was = table.nodeAt(at)!
+        row.node.forEach((cell, offset) => {
+          const pos = row.pos + 1 + offset
+          if (cameFrom(pos) !== undefined) return
+          const isIt =
+            map.width === grid.width
+              ? grid.colCount(pos - now.pos - 1) === left
+              : cell.content.eq(was.content)
+          if (!isIt) return
+          const lost = stay.slice(top, bottom).filter(({ match }) => !match).length
+          const home = `${top} ${table.resolve(at).index()}`
+          cells.push({ old: was, at: old.pos + 1 + at, cell, pos, home, lost })
+        })
+      }
+      return cells
+    }
   }
 
   recordFlow(...flows, false)
