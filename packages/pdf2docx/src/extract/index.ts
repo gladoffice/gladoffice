@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Extraction layer — the ONLY layer that talks to PDFium. Produces plain data
  * (chars, images, page geometry, quality flags) for the pure-geometry analysis
@@ -15,6 +17,7 @@ import {
   printContentBox,
   rectArea,
 } from '../geometry'
+import { isLargeTick } from '../glad/large-ticks'
 import type { PdfChar, PageRender, RawPath, RawSubpath } from '../ir'
 import { pageAnchorName } from '../ir'
 import { isEastAsianScript, scriptOf } from '../script'
@@ -2615,7 +2618,7 @@ function readWidgetChars(m: PdfiumModule, doc: number, page: number): WidgetChar
             continue
           }
           const side = Math.max(box.x1 - box.x0, box.y1 - box.y0)
-          if (side < WIDGET_BOX_MIN_PT || side > WIDGET_BOX_MAX_PT) continue
+          if (side < WIDGET_BOX_MIN_PT || (side > WIDGET_BOX_MAX_PT && !isLargeTick(box))) continue
           // IsChecked misses widgets whose value lives on the parent field
           // dict only — the appearance state name is the standard fallback
           // ('Off' = unchecked, any on-state name = checked)

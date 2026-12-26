@@ -167,6 +167,8 @@ that no test misses. A whole engine takes hours.
   `tests/glad/hairlines.test.ts`.
 - `src/analyze/lists.ts`, `src/extract/fontname.ts`: the symbol-font bullets, and `SimSun,Bold`, as
   Word writes them. Test: `tests/glad/names-and-bullets.test.ts`.
+- `src/extract/index.ts`: a check box or radio button larger than 24 pt keeps its mark
+  (`src/glad/large-ticks.ts`). Test: `tests/glad/large-ticks.test.ts`.
 - `src/rebuild-pptx/rebuild.ts`: a fill painted twice is one shape. Test: `tests/glad/fills.test.ts`.
 - `src/rebuild-xlsx/rebuild.ts`, `src/rebuild-xlsx/workbook.ts`: a cell keeps the first link of its
   text (`src/glad/cell-links.ts`). Test: `tests/glad/cell-links.test.ts`.

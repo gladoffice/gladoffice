@@ -1967,7 +1967,10 @@ page text (`shownText`): a text field's value as its number, date or special for
 the chosen labels of a drop-down or list, ☒ ☐ for a check box and ◉ ○ for a radio button; a
 hidden field and a password show nothing. The Office converter reads text fields, check boxes
 and radio buttons itself, so `withShownFields` hands it a copy whose drop-downs and lists are
-text fields and whose hidden fields are gone. `txt` puts each value beside the words of its
+text fields and whose hidden fields are gone; of the boxes and buttons it leaves out those over an
+inch both ways, which cover a picture or a part of the page
+(`packages/pdf2docx/tests/glad/large-ticks.test.ts`: `a check box larger than its text keeps its
+answer in Word, Excel and PowerPoint`). `txt` puts each value beside the words of its
 line, after those on its left or else before those on its right, and one without words on its
 line at the page's end. Tests (`apps/pdf/tests/engine/convert-form-values.test.ts`): `To Text
 writes what a filled form shows beside its labels`, `Word, Excel and PowerPoint hold the chosen
