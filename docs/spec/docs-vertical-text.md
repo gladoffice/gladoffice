@@ -27,9 +27,13 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
   Offsets from the page or the margin stay as they are.
 - A paragraph with words of its own beside a floating box is vertical text. Its box keeps its own
   direction and place across the page, whole on the page where the paragraph begins.
+- A top-and-bottom text box takes its own width in the sideways flow and keeps its text horizontal.
+  It stands at its turn in the text instead of at a fixed page offset.
 - A table stands sideways like the text, its columns as wide as its words ask, as a cell's width in
-  the file would be the thickness of its row. On the sheets a repeated header takes its place beside the continued
-  rows, at the edge where the lines begin. It takes no space above them.
+  the file would be the thickness of its row. On the sheets a row without room moves whole to the
+  next page. A row longer than a page continues between lines, at each cell's own line end.
+  A repeated header stands beside the continued rows, at the edge where the lines begin. It takes
+  no space above them.
 - A section with another text direction than the one before it starts on a new page, whatever its
   start type.
 
@@ -104,7 +108,9 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 - `a paragraph with floating drawings is no vertical text and keeps its drawings on its page`
 - `a vertical paragraph keeps the space above it that it was measured with, whatever stands before it`
 - `a paragraph with words of its own beside a box is vertical text, its box on its first page`
+- `a paragraph-relative band leaves its own place between vertical lines`
 - `a continuous section with another text direction starts on its own page`
+- `a vertical table moves a row whole and divides an overlong row between lines`
 - `a note longer than its page goes on on the next pages, and its end takes room from the text`
 - `the end of a note that leaves no room for the repeated header gets its own page`
 - `the end of a note stays in its section and takes pages of its own at the end of the text`
@@ -117,10 +123,14 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 - `a paragraph is not shown on the page after its last line, though its note needs room`
 - `a vertical section with columns is laid out in one, so no column is lost`
 
+`page-band-textbox.test.ts`: `a top-and-bottom box in vertical text keeps its horizontal words and its own width`.
+
 `svelte-pagination-preview.test.ts`: `a vertical table repeats its header beside the continued rows without lowering the text`.
 
+`table-row-split-merged.test.ts`: `a long vertical row continues each cell at its own line edge`.
+
 `vertical-notes-random.test.ts`: `random vertical text and its footnotes stand once, each page within its
-room`: 3,000 layouts of paragraphs, tables and whole boxes, with short and long notes, page breaks and kept blocks.
+room`: 3,000 layouts of paragraphs, tables with short and overlong rows and whole boxes, with short and long notes, page breaks and kept blocks.
 
 `last-page-footnotes.test.ts`: `a vertical note that began on an earlier page shows its end on the
 last page`.

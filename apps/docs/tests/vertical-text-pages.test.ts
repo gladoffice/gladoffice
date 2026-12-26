@@ -253,9 +253,60 @@ describe('vertical-text pages', () => {
     expect(ruleOf(css, 1, 0)).toContain('> .doc-textbox{visibility:hidden;}')
   })
 
+  it('a paragraph-relative band leaves its own place between vertical lines', () => {
+    const el = paragraph(1, 'doc-protected-floating doc-vert-block')
+    el.dataset.band = '200'
+    const box = el.appendChild(document.createElement('div'))
+    box.className = 'doc-textbox'
+    const floats = [
+      { el: box, top: 100, height: 200, anchorTop: 100, pinned: false, pageRelV: false },
+    ]
+    const blocks = [block(0, 0, 100), block(1, 100, 300, { el }), block(2, 400, 100)]
+    const slices = computeSectionedSlicesF2(blocks, [geom], 500)
+    const css = verticalPageCss(blocks, slices, [vertical], [geom], floats)
+    expect(ruleOf(css, 0, 1)).toContain(`--pv-vdx:${(FILL - 400).toFixed(2)}px`)
+  })
+
   it('a continuous section with another text direction starts on its own page', () => {
     const geoms = sectionGeoms([vertical, section({}, 'continuous')])
     expect(geoms[1].forceBreak).toBe(true)
+  })
+
+  it('a vertical table moves a row whole and divides an overlong row between lines', () => {
+    const page = document.createElement('div')
+    const table = page.appendChild(document.createElement('table'))
+    table.className = 'doc-vert-block'
+    table.dataset.idx = '0'
+    table.getBoundingClientRect = () => new DOMRect(0, 0, 260, LINE)
+    let right = 260
+    for (const words of ['H', 'AB', 'CDE', 'FGHIJKL']) {
+      const row = table.insertRow()
+      row.insertCell().appendChild(paragraph(0)).textContent = words
+      const width = words.length * 20
+      right -= width
+      const rect = new DOMRect(right, 0, width, LINE)
+      row.getBoundingClientRect = () => rect
+    }
+    table.rows[0].dataset.repeatHeader = '1'
+    table.rows[3].dataset.cantSplit = '1'
+    const { getClientRects } = Range.prototype
+    Range.prototype.getClientRects = function () {
+      const row = this.startContainer.parentElement!.closest('tr')!
+      const x = row.getBoundingClientRect().right
+      return [...row.textContent!].map(
+        (_, i) => new DOMRect(x - i * 20 - 18, 0, 16, 50),
+      ) as unknown as DOMRectList
+    }
+    try {
+      const { blocks, totalHeight } = measureBlocks(page, 0, 1)
+      const geoms = [{ ...geom, contentHeight: 100 }]
+      const slices = sliceWithLineSplit(blocks, geoms, totalHeight, 1)
+      expect(slices.map((s) => s.end)).toEqual([60, 140, 220, 260])
+      const css = verticalPageCss(blocks, slices, [vertical], geoms)
+      expect(css).toContain('clip-path:inset(-1in 140.00px -1in 40.00px)')
+    } finally {
+      Range.prototype.getClientRects = getClientRects
+    }
   })
 })
 

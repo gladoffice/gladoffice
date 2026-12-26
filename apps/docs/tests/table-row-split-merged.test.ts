@@ -4,6 +4,7 @@ import {
   type SliceOutputs,
   computeSectionedSlicesF2,
   planRowSplit,
+  rowSplitCss,
   type BlockBox,
   type TableRowBox,
 } from '@gladoffice/docs-core/pagination'
@@ -26,6 +27,21 @@ const table = (rows: TableRowBox[]): BlockBox => ({
   modernTableHeaders: true,
 })
 const page = [{ contentHeight: 200, forceBreak: false }]
+
+it('a long vertical row continues each cell at its own line edge', () => {
+  const block = table([{ height: 300, cells: [linesOf(15, 20, 15), linesOf(9, 30, 9)] }])
+  const el = document.createElement('table')
+  el.className = 'doc-vert-block'
+  el.innerHTML = '<tr><td><p>First</p></td><td><p>Second</p></td></tr>'
+  block.el = el
+  const out: SliceOutputs = { rowSplits: [] }
+  const pages = computeSectionedSlicesF2([block], [{ ...page[0], vertical: 'tbRl' }], 300, out)
+  expect(pages.map((s) => s.start)).toEqual([0, 200])
+  const css = rowSplitCss(out.rowSplits!, [block], pages)
+  expect(css).toContain('clip-path:inset(0 200.0px 0 0.0px)')
+  expect(css).toContain('clip-path:inset(0 180.0px 0 0.0px)')
+  expect(css).toContain('transform:translateX(-20.0px)')
+})
 
 describe('table rows with a vertically merged cell (docs-word-fidelity.md §9)', () => {
   it('a merged cell line below its first row does not lengthen that row', () => {
