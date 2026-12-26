@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { afterRead } from './paste-source'
 import type { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
 import type { Node as PmNode } from '@tiptap/pm/model'
@@ -57,8 +58,9 @@ export async function insertImageFilesAt(
   for (const file of files) {
     const mime = droppedImageMime(file)
     if (!mime) continue
-    const dataUrl = await readImageDataUrl(file, mime)
+    const { value: dataUrl, restore } = await afterRead(editor, readImageDataUrl(file, mime))
     if (!dataUrl) continue
+    if (!restore()) break
     if (await insertImageFromDataUrl(editor, dataUrl, t('ribbonPictureLabel', { name: file.name })))
       inserted++
   }
