@@ -65,8 +65,9 @@ describe('the ribbon renders every tab from the command registry', () => {
     expect(tabButtons().map((button) => button.textContent)).toEqual([...fixed, 'Chart Design'])
   })
 
-  it('renders each tab’s groups, labelled for assistive tech', () => {
+  it('renders each tab’s groups, labelled for assistive tech', async () => {
     mounted = mountChromePart(Chrome, {}, { snapshot: { selectedChart: chart } })
+    await mounted.chrome.printLayout.load()
     const c = context(chart)
     for (const [index, tab] of RIBBON.entries()) {
       click(tabButtons()[index]!)

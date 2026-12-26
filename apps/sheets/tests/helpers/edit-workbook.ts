@@ -126,7 +126,10 @@ export async function editWorkbook(
   const commands = f.runtime.univer.__getInjector().get(ICommandService)
   Object.assign(f.runtime.univerAPI, {
     syncExecuteCommand: (id: string, params: object) => commands.syncExecuteCommand(id, params),
+    // the test grid draws no element over a cell, which a late install of sparklines asks for
+    registerComponent: () => ({ dispose() {} }),
   })
+  Object.assign(f.sheet().constructor.prototype, { addFloatDomToRange: () => null })
   // the open sheet is the fixture's "data"; every other name and id is the file's own
   const { state } = f
   Object.assign(state.file, {
