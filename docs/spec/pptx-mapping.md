@@ -74,8 +74,8 @@ frame`);
    on every page as normal elements at the bottom of the z-order, with `locked: true`.
    The report says "flattened" (info). A slide's own date, footer and slide-number
    placeholders import as Header and Footer boxes (`footer: 'date' | 'text' | 'number'`;
-   `a slide’s date, footer and slide number boxes import as Header and Footer boxes`). Export writes the same placeholders so
-   applying the dialog again replaces them (`Header and Footer reopens with the same boxes`).
+   `a slide’s date, footer and slide number boxes import as Header and Footer boxes`). On export they become ordinary slide shapes; the
+   master linkage is lost.
 5. **Theme colours and fonts are baked** into literal values on import. Export writes
    explicit values only. The theme itself (colour scheme and Latin major/minor fonts)
    round-trips as `doc.theme`, and it follows Colors (editors/design-formatting.md › Themes), so

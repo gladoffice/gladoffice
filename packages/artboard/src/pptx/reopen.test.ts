@@ -2,7 +2,6 @@
 import { beforeEach, expect, it } from 'vitest'
 import { exportPptx, importPptx, savePptxOnto } from '@gladoffice/pptx-artboard'
 import { setTransition } from '../animation/effects'
-import { applyFooter, footerOf } from '../footer/footer'
 import { editor } from '../store/editorStore.svelte'
 import { paragraphMarkers } from '../text/list'
 import { formatParagraphs, resolveStyle, styleRange } from '../text/runs'
@@ -22,19 +21,6 @@ async function reopen() {
   expect(again.bytes).toEqual(bytes)
   return editor.doc.pages[0]!
 }
-
-it('Header and Footer reopens with the same boxes', async () => {
-  const options = {
-    date: { auto: true },
-    footer: 'Draft',
-    number: true,
-    notOnTitle: false,
-  } as const
-  editor.mapDocument((d) => applyFooter(d, d.pages, options))
-  const page = await reopen()
-  expect(footerOf(page)).toEqual(options)
-  expect(page.elements).toHaveLength(3)
-})
 
 it('a fade keeps its duration and advance time', async () => {
   editor.mapDocument((d) => {

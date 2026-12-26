@@ -3567,8 +3567,9 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
     extension list (most data bars of Excel), of which the file keeps its own version with the
     cells it has now, and a rule Excel's format has no form for. Such a rule can be deleted, and
     its part of the extension list goes too.
-  - A new data bar keeps the grid's full width, solid or gradient fill and negative colour
-    (`conditional formats reopen with the same priority, criteria and colours`).
+  - New rules keep their priority, criteria and colours (`conditional formats reopen with the
+same priority, criteria and colours`). Known limit: a new data bar is saved in the base
+    schema, so its negative colour, solid fill and full width are Excel's own after reopening.
   - Known difference (`reopening switches text case and blank comparisons to Excel formulas`):
     the grid tests text case and skips blanks in a new numeric comparison. On reopening, Excel's
     formulas can match other letter cases and count a blank as zero. The panel then shows a formula.

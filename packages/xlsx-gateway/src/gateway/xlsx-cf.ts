@@ -233,7 +233,7 @@ function linkedMessage(block: string): string {
 /// The base halves live in <conditionalFormatting> blocks; the twins live
 /// here linked by x14:id (mirroring how x14 data validation parks in its
 /// own extension in xlsx-dv.ts).
-export const X14_CF_EXT_URI = '{78C0D931-6437-407d-A8EE-F0AAD7539E65}'
+const X14_CF_EXT_URI = '{78C0D931-6437-407d-A8EE-F0AAD7539E65}'
 const X14_CF_EXT_OPEN_RE = new RegExp(
   `<ext\\b[^>]*\\buri="${X14_CF_EXT_URI.replace(/[{}]/g, '\\$&')}"[^>]*>`,
   'i',
@@ -513,7 +513,8 @@ function dataBarRule(rule: Record<string, unknown>, priority: number, stopIfTrue
     throw new CfEditError('A data bar rule has no configuration.')
   }
   const showValue = rule.isShowValue === false ? ' showValue="0"' : ''
-  // The base schema stores one bar color. The negative color belongs to the x14 twin.
+  // The base schema stores one bar color; the negative color is x14-only and
+  // is dropped.
   return (
     `<cfRule ${attributes('dataBar', priority, stopIfTrue)}>` +
     `<dataBar${showValue}>${serializeCfvo(config.min)}${serializeCfvo(config.max)}` +
@@ -627,7 +628,7 @@ function parseColor(input: string): string | undefined {
   return `#${channels}`.toUpperCase()
 }
 
-export function requireColor(input: unknown, what: string): string {
+function requireColor(input: unknown, what: string): string {
   const parsed = typeof input === 'string' ? parseColor(input) : undefined
   if (parsed === undefined) {
     throw new CfEditError(`The ${what} color "${String(input)}" cannot be saved.`)

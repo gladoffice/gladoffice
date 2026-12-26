@@ -79,7 +79,7 @@ export function paragraphs(
   const out: Paragraph[] = []
   let next = el.numberStart ?? 1
   let startAt = next
-  for (const [i, p] of textParagraphs(el).entries()) {
+  for (const p of textParagraphs(el)) {
     const written = writtenParagraph(el, p, hyperlink, fallback)
     const prev = out[out.length - 1]
     // Slides counts across levels. PowerPoint starts a separate sequence at each level.
@@ -89,7 +89,7 @@ export function paragraphs(
       if (p.runs.some((r) => r.text.trim())) next++
     }
     // the line after a soft break goes back into its paragraph, after an <a:br/>
-    if (p.marker?.soft && prev && i > 0) prev.runs.push({ text: '\n' }, ...written.runs)
+    if (p.marker?.soft && prev) prev.runs.push({ text: '\n' }, ...written.runs)
     else out.push(written)
   }
   return out
@@ -191,12 +191,6 @@ export function text(
   pages: string[],
   ph?: PlaceholderSlot,
 ): void {
-  if (el.footer)
-    ph = {
-      date: { type: 'dt', idx: '10' },
-      text: { type: 'ftr', idx: '11' },
-      number: { type: 'sldNum', idx: '12' },
-    }[el.footer]
   const slide = opened.deck.slides[index]!
   // a slide number or date box is PowerPoint's field, its cached text the number or date
   const shown = withPageNumber(el, index + 1)
@@ -236,7 +230,7 @@ export function text(
         spaceBefore: p.spaceBefore ?? 0,
         spaceAfter: p.spaceAfter ?? 0,
         bullet: p.bullet ?? { type: 'none' as const },
-        ...(shown.text ? {} : { runs: [] }),
+        ...(el.text ? {} : { runs: [] }),
       }))
     : written
   const added = addElement(slide, {
