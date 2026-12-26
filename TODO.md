@@ -165,6 +165,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Typing below a Sheets table leaves the new row out of totals, filters and calculated columns (`workbook-ops.ts`, `table-references.ts`).
     - [x] Blank or text cells in a chart series are cached as 0, so the line drops where Excel leaves a gap (chart-series.ts) — done, 9d896198f8
     - [ ] Hidden rows with elements below a `<dimension>` of 10,000 cells or more reappear (`worksheet.rs` index, `decorations.ts`, picture measuring); CLI readers ignore `zeroHeight`. Rows hidden by `zeroHeight` and hidden columns past the grid stay hidden (hidden-tail-live.test.ts).
+    - [ ] Sheets, rare: on a sheet whose rows without an element are hidden, a row inserted by hand right below the grid's last row is hidden like the rows a paste adds there (`sheet-listeners.ts`; known limit, 2026-12-26). Undo and Redo of a paste past the grid's end leave as many extra empty cells below it in the save, on every sheet.
     - [x] The data validation panel accepts a list over 255 characters, a prompt of 300 or a title of 40, which the assistant refuses — done, 31f48b1e25
     - [x] Every note of a sheet is written anew, as plain text in default boxes, when one note is new or edited (spec'd, spreadsheet.md) — done, xlsx-notes.test.ts
     - [ ] The assistant's set_cell texts are read as en-US in other regions: decide whether they count as typed

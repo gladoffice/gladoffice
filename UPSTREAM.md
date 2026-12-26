@@ -21,8 +21,8 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 278           |
 | pptx-ops     | `6f20ab6380`    | 37            |
 | pptx-render  | `6f20ab6380`    | 27            |
-| xlsx-gateway | `6f20ab6380`    | 2695          |
-| xlsx-engine  | `6f20ab6380`    | 7244          |
+| xlsx-gateway | `6f20ab6380`    | 2698          |
+| xlsx-engine  | `6f20ab6380`    | 7262          |
 | docx-engine  | `6f20ab6380`    | 3653          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
