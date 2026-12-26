@@ -9195,7 +9195,7 @@ export function textboxParagraphs(pNode: XNode, ctx: BuildContext): HfParagraph[
       const txbxIndex = ctx.hfTextboxIndices?.get(node)
       const paras = findChildren(node, 'w:p').map((inner) => ({
         inner,
-        runs: extractRuns(inner, ctx),
+        runs: extractRuns(inner, ctx, [], rubyOf(inner)),
       }))
       // Skip decorative boxes. Keep blank lines in editable boxes so save uses the same offsets.
       if (paras.every(({ runs }) => runs.length === 0)) return
