@@ -2,8 +2,7 @@
 import type { Editor, EditorEvents } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
 import type { EditorView } from '@tiptap/pm/view'
-import { GapCursor } from '@tiptap/pm/gapcursor'
-import { Selection, type SelectionBookmark, type Transaction } from '@tiptap/pm/state'
+import type { Selection, SelectionBookmark, Transaction } from '@tiptap/pm/state'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { getLang, t } from '../i18n/locale'
@@ -116,13 +115,7 @@ export function withPlace<T>(
   const follow = ({ transaction, appendedTransactions }: EditorEvents['transaction']) => {
     for (const tr of [transaction, ...appendedTransactions]) {
       if (tr.getMeta('preventUpdate') !== undefined) replaced = true
-      if (!tr.docChanged) continue
-      if (ordered && place.side < 0) {
-        // A text bookmark would skip past the next picture when the paragraph disappears.
-        const $pos = tr.doc.resolve(tr.mapping.map(place.at.resolve(tr.before).from, -1))
-        const text = $pos.parent.inlineContent || $pos.nodeBefore?.isTextblock
-        place.at = (text ? Selection.near($pos, -1) : new GapCursor($pos)).getBookmark()
-      } else place.at = moved(place.at, place.side, tr)
+      if (tr.docChanged) place.at = moved(place.at, place.side, tr)
     }
   }
   editor.on('transaction', follow)

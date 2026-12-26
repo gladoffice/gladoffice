@@ -34,14 +34,9 @@ Routing follows the original document boundary: cover/blank pages/page breaks,
 block pictures, floating shapes/text boxes/WordArt and charts act on the captured main document.
 Dropped and uploaded pictures, including header and footer uploads, follow their insertion point through edits,
 keep a newer selection and undo separately from typing. Pictures started at the same caret
-stay in the order chosen even if they finish out of order or replace an empty
-paragraph. Undoing the first leaves the next at the original caret,
-even just before an existing picture
+stay in the order chosen, even while they load
 (`a picture follows its drop point through typing`, `a header upload keeps its original caret`,
-`two uploads at one caret keep their order`,
-`uploads in an empty paragraph keep their order when the second finishes first`,
-`the middle upload lands between two pictures that finished earlier`,
-`undoing the first upload keeps the second before an existing picture`).
+`two uploads at one caret keep their order`).
 Inline insertions never fall back to the main document when an active subeditor
 lacks the required node, mark or paragraph attribute. Table, Drop Cap, bookmark,
 reference, equation and field entry points reflect those schema capabilities.
