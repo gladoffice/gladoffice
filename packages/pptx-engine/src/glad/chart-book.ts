@@ -12,17 +12,9 @@ import type { OpenedPptx } from '../index'
 import { ensureDefaultContentType } from '../media-insert'
 import { appendRelationship } from '../part-registry'
 import { removeRelationshipAndCollectOwnedTarget } from '../resource-cleanup'
-import { unescapeXml } from '../notes'
 import { escapeXmlAttr, escapeXmlText, hasContentTypeOverride } from '../xml-utils'
 import { relsPathFor, resolveTarget, type PackageArchive, type Relationship } from '../zip'
-import {
-  type Area,
-  cellName,
-  type CellWrite,
-  colNumber,
-  type Place,
-  writeCells,
-} from './chart-cells'
+import { type Area, cellName, type CellWrite, type Place, writeCells } from './chart-cells'
 import { isExtended, placeAt, type Range, rangeOf, seriesXml } from './chart-ranges'
 
 /** A chart part and its workbook, as they are now */
