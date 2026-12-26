@@ -108,6 +108,12 @@ export function verticalFloatCarriers(
   const carriers = new Map<HTMLElement, { page: number; dy: number }>()
   for (const [el, { page, top }] of floatCarriers(floats, slices)) {
     const slice = slices[page]
+    if (
+      el.dataset.band &&
+      !el.dataset.bandKeep &&
+      !el.querySelector(':scope > .doc-textbox ~ .doc-textbox')
+    )
+      continue
     if (!besideBoxes(el) && slice && !slice.regions && geoms[slice.section]?.vertical)
       carriers.set(el, { page, dy: slice.start - top })
   }

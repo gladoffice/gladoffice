@@ -62,14 +62,6 @@ function faultsOf(seed: number): string[] {
       ...(kind === 'lines'
         ? { lineBoxes: units0.map((n) => ({ offsetInBlock: n * LINE, height: LINE })) }
         : {}),
-      ...(kind === 'rows'
-        ? {
-            tableRows: units0.map((n) => ({
-              height: LINE,
-              notesPx: sum(at(n).map(({ height }) => height)),
-            })),
-          }
-        : {}),
       ...(after ? { spaceAfterPx: after } : {}),
       ...(rnd(6) ? {} : { breakBefore: true }),
       // known gap, also in horizontal text: the separator above a note is not counted where
@@ -78,6 +70,13 @@ function faultsOf(seed: number): string[] {
       ...(rnd(6) ? {} : { keepLines: true }),
       ...(rnd(4) ? {} : { widowControl: false }),
       ...(extra ? { footnoteExtraPx: extra, noteLinePx: NOTE_LINE, noteBands: own } : {}),
+    }
+    if (kind === 'rows') {
+      const cutYs = units0.slice(1).map((n) => n * LINE)
+      block.tableRows =
+        section !== 2 && units > 6 && seed % 2
+          ? [{ height: units * LINE, cutYs, notesPx: extra }]
+          : units0.map((n) => ({ height: LINE, notesPx: sum(at(n).map(({ height }) => height)) }))
     }
     top += units * LINE + after
     kept = !!block.keepNext
@@ -102,10 +101,11 @@ function faultsOf(seed: number): string[] {
       if (fromPx !== shown[no]) faults.push(`note ${no} goes on at ${fromPx}, not at ${shown[no]}`)
       shown[no] = fromPx + height
     }
-    if (!items.length) return
     const { start, end, section } = slices[i]
-    if (section === 2) faults.push(`page ${i}: a note of vertical text on a horizontal page`)
-    const used = end - start + sum(items.map(({ height }) => height)) + FOOTNOTE_SEPARATOR_H
+    if (section === 2 && items.length)
+      faults.push(`page ${i}: a note of vertical text on a horizontal page`)
+    const notesPx = sum(items.map(({ height }) => height))
+    const used = end - start + (notesPx ? notesPx + FOOTNOTE_SEPARATOR_H : 0)
     const over = used - GEOMS[section].contentHeight
     if (over > AFTER + 1) faults.push(`page ${i}: ${Math.round(over)} px too full`)
   })

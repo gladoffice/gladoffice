@@ -614,6 +614,7 @@ export function computeSectionedSlicesF2(
         _placeTable(
           { ...block, top: block.top + floatDy },
           splitRows,
+          !!geomOf(curSection).vertical,
           freshColH(),
           fits,
           place,
@@ -704,6 +705,7 @@ export function computeSectionedSlicesF2(
       const chargedNotes = _placeTable(
         block,
         block.tableRows,
+        !!geomOf(curSection).vertical,
         freshColH(),
         fits,
         place,

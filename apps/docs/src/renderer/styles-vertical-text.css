@@ -38,13 +38,25 @@
 .doc-page .doc-vert-block :is(td, th) {
   width: auto !important;
 }
-/* a box beside a paragraph's own words keeps its direction and its place across the page */
-.doc-page .doc-vert-block > .doc-textbox {
+/* A page-wide horizontal float cannot exclude text from a sideways flow. */
+.doc-vert-block > .doc-textbox-band {
+  display: contents;
+}
+.doc-vert-block > .doc-textbox-band > .doc-textbox {
+  margin-left: 0;
+}
+.doc-page .doc-vert-block .doc-textbox {
   writing-mode: horizontal-tb;
   text-autospace: normal;
 }
-.doc-page:not(.measuring-columns) .doc-vert-block > .doc-textbox {
+.doc-page:not(.measuring-columns) .doc-vert-block:not([data-band]) > .doc-textbox {
   translate: calc(-1 * var(--pv-vdx, var(--col-dx, 0px))) var(--page-float-dy, 0px);
+}
+.doc-vert-block[data-band] > .doc-textbox {
+  position: static !important;
+}
+.doc-vert-block:is([data-band], .doc-protected-pageband) > .doc-anchor-strut {
+  display: none;
 }
 /* areas of notes in vertical text: the separator stands beside them, as long as Word's; where
    a note goes on from the page before it runs all along, like Word's continuation separator */
