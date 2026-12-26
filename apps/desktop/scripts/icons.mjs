@@ -22,9 +22,18 @@ function icon(source, size) {
   return sharp(Buffer.from(sized)).png()
 }
 
+/** sharp stores the SVG's 72 dpi, by which Office sizes a tiled picture: the pHYs chunk goes */
+async function bytes(image) {
+  const png = await image.toBuffer()
+  const at = png.indexOf('pHYs') - 4
+  return Buffer.concat([png.subarray(0, at), png.subarray(at + 21)])
+}
+
+const save = async (file, image) => writeFileSync(file, await bytes(image))
+
 async function ico(file, source, sizes) {
   const frames = []
-  for (const size of sizes) frames.push({ size, png: await icon(source, size).toBuffer() })
+  for (const size of sizes) frames.push({ size, png: await bytes(icon(source, size)) })
   writeFileSync(file, encodeIco(frames))
 }
 
@@ -32,7 +41,7 @@ await ico(join(web, 'favicon.ico'), svg, [16, 32, 48])
 await ico(join(icons, 'icon.ico'), svg, [16, 20, 24, 32, 40, 48, 64, 128, 256])
 for (const size of [44, 150, 50]) {
   const name = size === 50 ? 'StoreLogo' : `Square${size}x${size}Logo`
-  await icon(svg, size).toFile(join(icons, `${name}.png`))
+  await save(join(icons, `${name}.png`), icon(svg, size))
 }
 
 function chunk(type, data) {
@@ -46,34 +55,37 @@ const mac = []
 const sizes = { icp4: 16, icp5: 32, ic07: 128, ic08: 256, ic09: 512 }
 const retina = { ic11: 32, ic12: 64, ic13: 256, ic14: 512, ic10: 1024 }
 for (const [type, size] of Object.entries({ ...sizes, ...retina })) {
-  mac.push(chunk(type, await icon(desktop, size).toBuffer()))
+  mac.push(chunk(type, await bytes(icon(desktop, size))))
 }
 writeFileSync(join(icons, 'icon.icns'), chunk('icns', Buffer.concat(mac)))
 for (const size of [32, 64, 128, 256, 512]) {
   const name = size === 512 ? 'icon' : size === 256 ? '128x128@2x' : `${size}x${size}`
-  await icon(desktop, size).toFile(join(icons, `${name}.png`))
+  await save(join(icons, `${name}.png`), icon(desktop, size))
 }
 
 for (const size of [16, 32, 48, 128]) {
-  await icon(svg, size).toFile(join(apps, `extension/icons/icon-${size}.png`))
+  await save(join(apps, `extension/icons/icon-${size}.png`), icon(svg, size))
 }
 const pwa = { 'apple-touch-icon': 180, 'icon-192': 192, 'icon-512': 512, 'icon-maskable-512': 512 }
 for (const [name, size] of Object.entries(pwa)) {
   const file = join(web, `${name}.png`)
-  await icon(touch, size).flatten({ background: ground }).toFile(file)
+  await save(file, icon(touch, size).flatten({ background: ground }))
 }
 
 const logo = readFileSync(join(web, 'gladoffice-logo.svg'), 'utf8')
 const share = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><g transform="translate(226 240) scale(1.5)">${logo}</g></svg>`
-await sharp(Buffer.from(share)).flatten({ background: '#F8FAFC' }).toFile(join(web, 'og-image.png'))
+await save(
+  join(web, 'og-image.png'),
+  sharp(Buffer.from(share)).flatten({ background: '#F8FAFC' }).png(),
+)
 
 const adaptive = svg.replace('0 0 16 16', '-10.75 -10.75 37.5 37.5')
 for (const [density, scale] of Object.entries({ m: 1, h: 1.5, xh: 2, xxh: 3, xxxh: 4 })) {
   const name = join(res, `mipmap-${density}dpi/ic_launcher`)
-  await icon(adaptive, 108 * scale).toFile(`${name}_foreground.png`)
+  await save(`${name}_foreground.png`, icon(adaptive, 108 * scale))
   for (const [suffix, radius] of Object.entries({ '': 5, _round: 12.5 })) {
     const back = `<rect x="-4.5" y="-4.5" width="25" height="25" rx="${radius}" fill="${ground}"/>`
     const launcher = touch.replace('<circle', back + '<circle')
-    await icon(launcher, 48 * scale).toFile(`${name}${suffix}.png`)
+    await save(`${name}${suffix}.png`, icon(launcher, 48 * scale))
   }
 }
