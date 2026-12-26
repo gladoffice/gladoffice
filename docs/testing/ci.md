@@ -264,7 +264,7 @@ record new visual-diff baselines after an intended change:
   missing (`dist-usercontent/` on macOS and on Linux, 2026-12-21), so it checks every file the
   build job listed (`tools/ci/web-dist-files.mjs`), downloads once more, and fails by name when
   one is still missing.
-- `linux`: the `full` set (everything but the server and baseline specs) on Chromium,
+- `linux`: the `full` set (excluding server, baseline and manual measurement specs) on Chromium,
   Firefox and WebKit, in 6, 8 and 10 shards (Release suite times, below); `windows-shards`: the same three browsers on Windows
   against the Linux build; `report`: one HTML report per system, and its failed and flaky
   tests by name in the run's summary (`tools/ci/failed-tests.mjs`). The `full` set leaves out

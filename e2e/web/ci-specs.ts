@@ -112,9 +112,11 @@ export const LOAD_SENSITIVE = ['sheets-large-csv.spec.ts']
  */
 export const NIGHTLY = ['**/*.nightly.spec.ts']
 
+const MANUAL = ['big-files-measure.spec.ts']
+
 const SETS: Record<string, string[]> = {
-  push: [...NEEDS_PICTURES, ...NEEDS_SERVERS, ...NEEDS_BASELINES, ...SLOW],
-  full: [...NEEDS_SERVERS, ...NEEDS_BASELINES, ...LOAD_SENSITIVE],
+  push: [...NEEDS_PICTURES, ...NEEDS_SERVERS, ...NEEDS_BASELINES, ...SLOW, ...MANUAL],
+  full: [...NEEDS_SERVERS, ...NEEDS_BASELINES, ...LOAD_SENSITIVE, ...MANUAL],
 }
 
 /** globs each set leaves out besides its spec files */
