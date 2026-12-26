@@ -161,9 +161,10 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Notes with the same author and text can swap their fonts when they move; editing one note rewrites the sheet's notes without fonts or box sizes — done, 71ddf855d4 for moves; the editing part is in the line on notes written anew below
     - [x] An allow-edit range on deleted rows or columns stays shortened or gone after Undo — done, undo-delete-save.test.ts
     - [x] A row inserted while formulas calculate gets zeros in formula columns — done, not reproduced at eight delays (6abc6b9e3d)
-    - [ ] Measure the cost of shifting 40,000 formulas on a quiet machine (`move-references.ts`, `formula-locations.ts`).
+    - [x] Measure the cost of shifting 40,000 formulas (`move-references.ts`, `formula-locations.ts`) — done 2026-12-26, Chromium, best and middle of three at load 6 to 7: a row inserted above them takes 5.6 and 6.0 s, with one freeze of 3.1 and 3.4 s, of which our rewriting is about 0.35 s; the save after it 1.2 and 1.3 s. In the file alone (Node, load 20) 0.40 and 0.47 s. Found on the way and mended: 10,000 `=IF(A1>5,…)` compared 100 million values, so a save soon after opening waited 16.6 and 16.8 s, now 6.2 and 6.4 s (`criteria-compare-cache.ts`)
+    - [ ] A row inserted above 40,000 formulas freezes Sheets for about 3 s: 2.5 s of it is Univer taking the old references out of its index one by one (`removeFormulaDependency`, `bulkRemove`)
     - [x] Text cells pasted from Google Sheets and LibreOffice become numbers (region-paste.ts reads only Excel's format) — done, db34068aee
-    - [ ] Measure the pause when pasting 5,000 cells in Chromium (`region-paste.ts`, Univer clipboard).
+    - [x] Measure the pause when pasting 5,000 cells in Chromium (`region-paste.ts`, Univer clipboard) — done 2026-12-26, 500 × 10 cells, best and middle of three at load 7 to 9: one freeze of 0.64 and 0.73 s from Excel's HTML, 0.67 and 0.77 s from Google Sheets', 0.52 and 0.52 s from plain text; nothing changed
     - [x] The desktop CSV reader takes Indian grouping (1,23,456) as text (csv_import.rs) — done, ed66e961ac
     - [ ] Typing below a Sheets table leaves the new row out of totals, filters and calculated columns (`workbook-ops.ts`, `table-references.ts`).
     - [x] Blank or text cells in a chart series are cached as 0, so the line drops where Excel leaves a gap (chart-series.ts) — done, 9d896198f8
@@ -288,9 +289,9 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Menu Paste cannot read the clipboard: decide whether it may, on the person's click and only on our own page — done, e8d7636daf: it may
   - Shell
     - [x] Windows-1250, 1251 and 1253 are not offered as encodings, and long CJK UTF-16 without a byte-order mark reads as binary — done, 10fd4ab0d7
-    - [ ] Browser storage: measure the longest hold of a save at 350 MB in Chromium on a quiet machine (aim under 100 ms)
+    - [ ] Browser storage: the longest hold of a save at 350 MB in Chromium is 148 and 154 ms (best and middle of three at load 8, 2026-12-26; the save takes 2.6 and 2.7 s), over the aim of 100 ms: measure once more on a quiet machine
     - [ ] A window of dev.4 still open drops the value 'opened' from a recovery copy, so restoring such a copy of a newer file there saves without asking
-    - [ ] PDFium still saves on the page thread (`write.ts`). Measure PDF printing on a quiet machine (`big-files-measure.spec.ts`).
+    - [ ] PDFium still saves on the page thread (`write.ts`). Measured 2026-12-26 with a 50 MB PDF of 10 pages in Chromium (`big-files-measure.spec.ts`, best and middle of three at load 8): the save takes 0.89 and 0.94 s with a freeze of 0.44 and 0.44 s, preparing the print at 150 dpi 1.7 and 2.0 s with a freeze of 0.42 and 0.49 s.
     - [x] Shell: the font row of the Save As dialog should keep its place when it arrives late — done, 08045f4a76
     - [x] Converter: `ready` takes over 5 s when only the fetch breaks — done, e9104d91aa
     - [x] Folder save: on a full disk or a missing folder the "could not be put back" message is hidden — done, cff5b44d77
@@ -314,9 +315,9 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Excel engine split 2 done; `xlsx-gateway.ts` at 431 changed lines (plan 330)
     - [ ] Browser extension store listings: screenshots, lint, step list, accounts (the user), store ids before dev.5 if a draft gives them
     - [x] Tests: split the sample AWS key in `packages/agent-core/tests/sanitize-payload.test.ts` so that secret scanning does not report it again — done, 913fd8aed0
-- [ ] Verify the Firefox extension in the browser (2026-10-17)
+- [ ] Verify the Firefox extension in the browser (2026-10-17): a round trip passed on 2026-12-26 in headless Firefox 157 (development build as a temporary add-on, the CLI's own relay): the tab listed, the question allowed by a mouse click, a text document made and edited, the tab closed. Left for a person: the popup and the options page, and the signed add-on on gladoffice.com with the host that `gladoffice setup` registers
 - [ ] Fill in `CHROME_STORE_EXTENSION_IDS` once the extension is in the Chrome/Edge stores (2026-10-17)
-- [ ] Changed browser tests: run the style site tests once in Firefox and WebKit. [2026-12-24: `paste-privacy.spec.ts` showed no failure in run 51471824885, 20 times at throttle 4; the header of `style-favourites.spec.ts` is corrected (a453e0ce72)]
+- [x] Changed browser tests: run the style site tests once in Firefox and WebKit. Done 2026-12-26: 57 passed and 2 skipped in each; the one failure, the guard's own test, came from the picture policy of a `--local-assets` build, and passes in Chromium, Firefox and WebKit since its mend. [2026-12-24: `paste-privacy.spec.ts` showed no failure in run 51471824885, 20 times at throttle 4; the header of `style-favourites.spec.ts` is corrected (a453e0ce72)]
 - [x] Image editor: a brush stroke pressed while a background recovery copy encodes is no longer lost (2026-12-23; alpha/image-stroke-1223): the copy takes the layers' pixels in its queue turn and encodes them after it — spec: docs/spec/image-editor.md, Busy
 - [x] Safari never fires `loadingdone` on `document.fonts` (2026-12-23; alpha/image-stroke-1223): measured in WebKit 26.5 with a late font, Home's format bubbles, the Sheets and Docs ribbons after a language change, and Docs' page breaks, justified lines and tab stops kept the fallback font's measurements; they and the Sheets grid now share `onFontsLoaded` (`@gladoffice/platform/font-loads`) — spec: docs/spec/fonts.md, Late fonts
 - [x] Docs PDF copy in Safari: a page copy waits for a font WebKit is still fetching, which it reads as "error", until the font loads or fails (2026-12-23; held Carlito: text 273 pt wide before, 238 pt after, as in Chromium) — spec: docs/spec/docs-pdf-export.md, Pages
