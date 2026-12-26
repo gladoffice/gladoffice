@@ -4,6 +4,7 @@
 // layers, each one undo step with a name. The stack is flat, bottom first; a group sits right
 // above its layers, which name it as `parent` (see `Layer` in `src/pixels.ts`).
 import { makeLayer, type FullModel, type PictureDoc } from '../doc'
+import { same } from '../formats/psd-effects'
 import type { Step } from '../history'
 import type { Key } from '../i18n'
 import { blank, clone, type BlendMode, type Layer, type LayerStyle, type Pixels } from '../pixels'
@@ -249,8 +250,7 @@ export function setStyle(doc: PictureDoc, i: number, style: LayerStyle | undefin
   if (
     doc.lockedLayer(layer) ||
     layer.kind ||
-    JSON.stringify(empty(layer.style) ? {} : layer.style) ===
-      JSON.stringify(empty(style) ? {} : style)
+    same(empty(layer.style) ? {} : layer.style, empty(style) ? {} : style)
   )
     return
   restructure(doc, 'layerStyle', () => {
@@ -379,8 +379,8 @@ export function setAdjustment(
   values: Record<string, unknown>,
   label: Key,
 ): void {
-  const id = layer.adjustment!.id
-  if (doc.lockedLayer(layer)) return
+  const { id, values: current } = layer.adjustment!
+  if (doc.lockedLayer(layer) || same(current, values)) return
   restructure(doc, label, () => {
     layer.adjustment = { id, values }
   })

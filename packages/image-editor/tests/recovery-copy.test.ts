@@ -16,9 +16,10 @@ import { decodeTga, encodeTga } from '../src/formats/tga'
 import { decodeTiff } from '../src/formats/tiff'
 import { addAdjustmentLayer, addMask, groupLayer } from '../src/layers/model'
 import type { Layer } from '../src/pixels'
+import { baseStyle } from '../src/text/runs'
 import { mountEditor } from '../src/shell.svelte'
 import { ascii, exifBlock, icc, jpegFile, page, tiffBlock, XMP_PACKET } from './file-parts'
-import { at, found, press, solid, stubBrowser } from './harness'
+import { at, clickMenu, found, press, solid, stubBrowser } from './harness'
 
 vi.mock('@gladoffice/fonts', () => ({ ensureFont: vi.fn() }))
 // the default tools, not Pixel art's, on a small picture
@@ -100,6 +101,69 @@ async function layered(file?: OfficeFile) {
 }
 /** the copy as the shell stores it */
 const stored = ({ rev: _, ...file }: EditorCapture): OfficeFile => file
+
+it.each([
+  ['name', 'layer-rename'],
+  ['opacity', 'opacity-field'],
+  ['text', 'font-size'],
+  ['stroke', 'text-stroke'],
+  ['style', 'style-slider="dropShadow.distance"'],
+  ['adjustment', 'adjust-ok'],
+  ['imageSize', 'size-width'],
+  ['canvasSize', 'canvas-width'],
+])('confirming %s untouched keeps the opened PSD byte for byte', async (part, selector) => {
+  const { doc } = adjusted()
+  const layer = doc.layers[0]!
+  layer.name = 'Pier '
+  layer.opacity = 0.536
+  layer.style = { dropShadow: { color: '#102030', opacity: 65, angle: 73, distance: 3, size: 2 } }
+  const style = baseStyle({ font: 'Inter', size: 12.75, bold: false, color: '#123456' })
+  const runs = [
+    { text: 'Pi', style: { ...style, size: 48 } },
+    { text: 'er', style },
+  ]
+  layer.text = {
+    spec: { ...style, value: 'Pier', runs, x: 0, y: 0, box: { extra: {}, css: '' } },
+    box: [0, 0, 4, 4],
+  }
+  doc.layers[2]!.adjustment!.values.level = 91
+  const mimeType = 'image/vnd.adobe.photoshop'
+  const bytes = await saveBytes(doc, mimeType, undefined, undefined)
+  const { handle, $ } = await openTab({ ...picture(), name: 'pier.psd', mimeType, bytes })
+  const row = await found($, '[data-pe-layer="0"] .pe-layer-name')
+  await fireEvent.click(row)
+  if (part === 'name') await fireEvent.dblClick(row)
+  if (part === 'text' || part === 'stroke') await press('t')
+  if (part === 'stroke') {
+    const canvas = await found($, '[data-pe-canvas]')
+    const at = { clientX: 200, clientY: 150, button: 0, pointerId: 1 }
+    await fireEvent.pointerDown(canvas, { ...at, buttons: 1 })
+    await fireEvent.pointerUp(canvas, at)
+    await found($, '[data-pe-text]')
+  }
+  if (part === 'style') await fireEvent.click(await found($, '[data-pe-layer-style]'))
+  if (part === 'adjustment') await fireEvent.dblClick(await found($, '[data-pe-layer="2"]'))
+  if (part === 'imageSize' || part === 'canvasSize') {
+    await clickMenu($, 'image')
+    await fireEvent.click(await found($, `[data-pe-command-${part}]`))
+  }
+  const field = await found<HTMLInputElement>($, `[data-pe-${selector}]`)
+  if (part === 'text') expect(field.value).toBe('')
+  field.focus()
+  if (part === 'adjustment') await fireEvent.click(field)
+  else await press('Enter', {}, field)
+  field.blur()
+  await vi.dynamicImportSettled()
+  expect(await handle.save()).toMatchObject({ rev: 0, bytes })
+  if (part === 'text') {
+    await fireEvent.input(field, { target: { value: '48' } })
+    await fireEvent.change(field)
+    const changed = await handle.save()
+    const back = await decode(new Blob([changed.bytes.slice()]), { bytes: changed.bytes })
+    expect(back.layers![0]!.text!.spec.size).toBe(48)
+    expect(back.layers![0]!.text!.spec.runs).toBeUndefined()
+  }
+})
 
 describe('a tab restored from its recovery copy', () => {
   it('shows the layers and saves in the format its name says, asking nothing', async () => {

@@ -5,6 +5,7 @@
 // `box` carries what a pack's Text options add (vertical text, stroke, shadow) and the CSS the
 // live text box gets for it.
 import { fontExtents } from '@gladoffice/ui/css-baseline'
+import { same } from '../formats/psd-effects'
 import type { Step, TileEdit } from '../history'
 import type { Layer, Pixels } from '../pixels'
 import { shapeMoves, withShape, type PictureDoc } from '../doc'
@@ -252,8 +253,17 @@ export async function editText(
   spec: TextSpec,
 ): Promise<boolean> {
   if (!spec.value.trim() || !layer.text) return false
+  const content = (s: TextSpec) => [
+    s.x,
+    s.y,
+    runsOf(s),
+    textExtra(s.box.extra),
+    s.frame,
+    s.path,
+    s.warp,
+  ]
+  if (same(content(spec), content(textAt(layer)))) return false
   const loses = psdOnly(layer)
-  if (loses && JSON.stringify(spec) === JSON.stringify(textAt(layer))) return false
   const transform = transformOf(layer)
   const { pixels } = await render(ctx.doc, spec, transform)
   // the layer stopped being text while the lettering was drawn (rasterized, removed): the
