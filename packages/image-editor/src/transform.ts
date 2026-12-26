@@ -211,14 +211,16 @@ export function placePixels(
   const { width: bw, height: bh } = lifted
   const back = inverse(homography([0, 0, bw, bh], quad))
   // Whole-pixel moves and flips need no interpolation.
-  const [mx, my] = quad[0]
-  const [ex, ey] = quad[2]
+  const [[mx, my], [x1, y1], [ex, ey], [x3, y3]] = quad
   const whole =
     Number.isInteger(mx) &&
     Number.isInteger(my) &&
     Math.abs(ex - mx) === bw &&
     Math.abs(ey - my) === bh &&
-    boxQuad([mx, my, ex, ey]).every(([x, y], i) => x === quad[i]![0] && y === quad[i]![1])
+    x1 === ex &&
+    y1 === my &&
+    x3 === mx &&
+    y3 === ey
   const xs = quad.map((c) => c[0])
   const ys = quad.map((c) => c[1])
   const dx0 = Math.max(0, clip[0], Math.floor(Math.min(...xs)))
