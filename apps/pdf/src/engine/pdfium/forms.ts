@@ -306,7 +306,7 @@ export function shownText(doc: PdfDocument, pageIndex: number, field: FormField)
       return options.flatMap((option) => (option.selected ? option.label : [])).join('\n');
     if (type === FIELD.COMBOBOX) return value;
     if (type !== FIELD.TEXTFIELD || flags & FIELD_FLAG.PASSWORD) return '';
-    return formattedValue(value, fieldScript(doc, annot, AACTION.FORMAT));
+    return formattedValue(value, fieldScript(doc, annot, AACTION.FORMAT)) ?? value;
   });
 }
 
@@ -578,30 +578,22 @@ function* widgetsOf(doc: PdfDocument, field: number) {
 const setValue = (doc: PdfDocument, annot: number, value: string): boolean =>
   withUtf16(doc.m, value, (p) => doc.m.EPDFAnnot_SetFormFieldValue(doc.form, annot, p));
 
-/**
- * Draw one widget; `typed`: what it shows is new, not from the file; `formatted`: as its format
- * shows it.
- */
-function drawField(
-  doc: PdfDocument,
-  pageIndex: number,
-  annot: number,
-  typed: boolean,
-  formatted = false,
-): void {
+/** `typed`: what the widget shows is new, not from the file. */
+function drawField(doc: PdfDocument, pageIndex: number, annot: number, typed: boolean): void {
   const m = doc.m;
-  m.EPDFAnnot_GenerateFormFieldAP(annot);
   const field = readField(doc, annot, 0);
   const { type, flags, options = [], fontSize } = field;
+  const script = type === FIELD.TEXTFIELD ? fieldScript(doc, annot, AACTION.FORMAT) : '';
+  const formatted = script ? formattedValue(field.value, script) : field.value;
+  if (!typed && formatted === undefined && m.EPDFAnnot_HasAppearanceStream(annot, 0)) return;
+  let value = formatted ?? field.value;
+  m.EPDFAnnot_GenerateFormFieldAP(annot);
   // PDFium draws no text object in a font that neither the field nor the form defines
   if (field.value && type === FIELD.TEXTFIELD && !/^BT$/m.test(appearanceOf(doc, annot))) {
     const color = field.textColor ?? { r: 0, g: 0, b: 0 };
     setDefaultAppearance(doc, annot, DA_FONT.Helvetica, fontSize ?? 0, color);
     m.EPDFAnnot_GenerateFormFieldAP(annot);
   }
-  let value = formatted
-    ? formattedValue(field.value, fieldScript(doc, annot, AACTION.FORMAT))
-    : field.value;
   const comb = !!(flags & FIELD_FLAG.COMB);
   // the limit counts what is typed, not what the format draws
   const limit = value !== field.value && !comb ? field.maxLen : undefined;
@@ -646,13 +638,28 @@ function drawField(
   }
 }
 
+export function hasFormattedDrawing(doc: PdfDocument): boolean {
+  const { m, handle } = doc;
+  for (let p = 0; p < doc.pageCount; p++)
+    for (let i = m.EPDFPage_GetAnnotCountRaw(handle, p) - 1; i >= 0; i--) {
+      const annot = m.EPDFPage_GetAnnotRaw(handle, p, i);
+      const formatted =
+        m.FPDFAnnot_GetSubtype(annot) === ANNOT.WIDGET &&
+        m.EPDFAnnot_HasAppearanceStream(annot, 0) &&
+        fieldScript(doc, annot, AACTION.FORMAT);
+      m.FPDFPage_CloseAnnot(annot);
+      if (formatted) return true;
+    }
+  return false;
+}
+
 /** Draw what every field shows, except in those with text still to be drawn. */
 export function redrawFields(doc: PdfDocument): void {
   const drawn = new Set<number>([FIELD.TEXTFIELD, FIELD.COMBOBOX, FIELD.LISTBOX]);
   for (const { pageIndex, field } of allFields(doc))
     withWidget(doc, pageIndex, field.index, (annot) => {
       if (drawn.has(field.type) && !doc.undrawnText.has(doc.m.EPDFAnnot_GetObjectNumber(annot)))
-        drawField(doc, pageIndex, annot, false, true);
+        drawField(doc, pageIndex, annot, false);
     });
 }
 
@@ -694,6 +701,7 @@ export function setFieldValue(
   const m = doc.m;
   withWidget(doc, pageIndex, index, (annot) => {
     const type = m.FPDFAnnot_GetFormFieldType(doc.form, annot);
+    if (type === FIELD.TEXTFIELD && value === readField(doc, annot, index).value) return;
     let text: string;
     const has = (is: (option: FieldOption) => boolean) =>
       type === FIELD.COMBOBOX && !!readField(doc, annot, index).options?.some(is);
