@@ -437,6 +437,7 @@ describe('one small edit of a shape changes only that in the file', () => {
 
   it('a connector follows the shape moved, and keeps its style and glue', async () => {
     const glued = LINE.replace('id="40"', 'id="41"')
+      .replace('11111111', '22222222')
       .replace('<p:cNvCxnSpPr/>', '<p:cNvCxnSpPr><a:stCxn id="40" idx="3"/></p:cNvCxnSpPr>')
       .replace('prst="line"', 'prst="bentConnector3"')
       .replace(frame(914400, 3657600, 3657600, 914400), frame(4572000, 4114800, 2743200, 914400))
@@ -476,8 +477,15 @@ describe('one small edit of a shape changes only that in the file', () => {
     )
   })
 
+  it('a group and its child keep separate creation ids after an edit', async () => {
+    const slide = await saved(GROUP, (el) => (el.x += 10))
+    const ids = [...slide.matchAll(/<a16:creationId[^>]* id="([^"]+)"/g)].map((m) => m[1])
+    expect(ids[0]).toBe('{11111111-2222-3333-4444-555555555555}')
+    expect(new Set(ids).size).toBe(2)
+  })
+
   it('a shape in a group typed into, filled and moved keeps the rest', async () => {
-    const slide = await saved(GROUP, (el) => {
+    const slide = await saved(GROUP.replace('11111111', '22222222'), (el) => {
       const inner = (el as { children: CanvasElement[] }).children[0]!
       type(inner, 'Plan', 'Plans')
       inner.x += 10
