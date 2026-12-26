@@ -1068,9 +1068,10 @@ that encoding as compressed MusicXML (`.mxl`): the verified **source**, never an
 its library piece`, `tests/classical-bulk.test.ts`; words aside, whose lyric versions are the
   library's). The pack build imports every file before it lists it; the test checks every
   file against its pin and imports every tenth again (all 2,092 take longer than a test runs).
-- **Written names.** `bun scripts/classical-scores.ts --names <pieces>` reimports the pack's
+- **Written names.** `bun scripts/classical-scores.ts --names` reimports the pack's
   scores and reports notes, changed names and unpaired pieces. With `--write` it restores
-  only the spellings, after comparing the saved piece with the original without names.
+  only the spellings, after comparing the saved piece with the original without names, and
+  writes the index files with the new sizes.
   Acceptance (`tests/classical-bulk.test.ts`): `restores written note names only when the whole piece pairs`.
 - **Outside git.** The `.mxl` files and the README are a packed group, `music-scores`
   (`packages/music-library/library/scores/`; architecture.md, Large files outside git),

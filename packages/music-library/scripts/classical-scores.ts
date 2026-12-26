@@ -10,7 +10,7 @@
  */
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   barEvents,
@@ -29,6 +29,7 @@ import {
 import { escapeMarkup as x } from '@gladoffice/platform/escape'
 import { CLASSICAL_SOURCE, classicalMetas } from './classical'
 import { CLASSICAL_LICENSE } from './classical-batches'
+import { readIndex, writeIndex } from './library-files'
 import { PACKAGE } from './names'
 
 export interface ScoreIdentity {
@@ -241,23 +242,26 @@ export function writePack(
 }
 
 if (import.meta.main && process.argv[2] === '--names') {
-  const pieces = process.argv[3]!
-  const scores = join(PACKAGE, 'library', 'scores')
+  const library = join(PACKAGE, 'library')
+  const scores = join(library, 'scores')
+  const { catalog, descriptions } = readIndex(library)
   const write = process.argv.includes('--write')
   const total = { pieces: 0, notes: 0, changed: 0, unpaired: 0 }
   console.log('piece\tnotes\tnames changed\tnot paired')
   for (const name of readdirSync(scores).sort()) {
     if (!name.endsWith('.mxl')) continue
     const id = name.slice(0, -4)
-    const file = join(pieces, `${id}.gladmusic`)
+    const file = join(library, 'pieces', `${id}.gladmusic`)
     if (!existsSync(file)) continue
     const result = await restoreNames(file, readFileSync(join(scores, name)), write)
     console.log(`${id}\t${result.notes}\t${result.changed}\t${result.unpaired}`)
+    catalog.pieces.find((piece) => piece.id === id)!.bytes = statSync(file).size
     total.pieces++
     total.notes += result.notes
     total.changed += result.changed
     total.unpaired += result.unpaired
   }
+  if (write && total.changed) writeIndex(catalog, descriptions, library)
   console.log(`Total (${total.pieces})\t${total.notes}\t${total.changed}\t${total.unpaired}`)
 } else if (import.meta.main) {
   // --existing <classical source>: the pieces before the bulk imports get their score files first;

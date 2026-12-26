@@ -20,6 +20,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import {
   LOAD_SENSITIVE,
+  MANUAL,
   NEEDS_BASELINES,
   NEEDS_PICTURES,
   NEEDS_SERVERS,
@@ -97,14 +98,13 @@ test('every spec that mocks the AI provider blocks the service worker', () => {
 })
 
 test('a push run leaves out the picture, server, baseline and slow specs, the full run the server, baseline and load-sensitive specs', () => {
-  const manual = 'big-files-measure.spec.ts'
   assert.deepEqual(ignoredSpecs('push'), [
-    ...globs([...NEEDS_PICTURES, ...NEEDS_SERVERS, ...NEEDS_BASELINES, ...SLOW, manual]),
+    ...globs([...NEEDS_PICTURES, ...NEEDS_SERVERS, ...NEEDS_BASELINES, ...SLOW, ...MANUAL]),
     ...NIGHTLY,
   ])
   assert.deepEqual(
     ignoredSpecs('full'),
-    globs([...NEEDS_SERVERS, ...NEEDS_BASELINES, ...LOAD_SENSITIVE, manual]),
+    globs([...NEEDS_SERVERS, ...NEEDS_BASELINES, ...LOAD_SENSITIVE, ...MANUAL]),
   )
   // local runs and the full tier's own jobs, which name their spec files
   assert.deepEqual(ignoredSpecs(undefined), [])
