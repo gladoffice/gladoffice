@@ -16,7 +16,6 @@ import { Buffer } from 'buffer'
  */
 import type { GroupElement, Slide } from './types'
 import { escapeXmlAttr, maxRelationshipIdNumber } from './xml-utils'
-import { sliceGroupChildXmls } from './parse'
 import { relsPathFor, resolveTarget } from './zip'
 import { cleanupSupersededSlideResources } from './resource-cleanup'
 import { materializeSlide, patchedElementXml, patchSlideXml, type OpenedPptx } from './index'
@@ -323,8 +322,6 @@ export function getElementLink(
 /**
  * All element hyperlinks on a slide (groups scanned recursively) — the slideshow
  * uses this to hit-test clicks and follow slide jumps (Zoom) / external URLs.
- * Group children have empty anchors (their bytes live only inside the group's
- * fragment), so each child's XML is sliced out of the group XML by index.
  */
 export function getSlideLinks(
   opened: OpenedPptx,
@@ -333,25 +330,18 @@ export function getSlideLinks(
   const slide = opened.deck.slides[slideIndex]
   if (!slide) return []
   const out: Array<{ elementId: string; target: LinkTarget }> = []
-  const walk = (elements: Slide['elements'], xmlOf: (i: number) => string) => {
-    for (let i = 0; i < elements.length; i++) {
-      const el = elements[i]!
-      const xml = xmlOf(i)
-      if (el.type === 'group') {
-        // Restrict the group's own match to its nvGrpSpPr header so a child link
-        // doesn't make the whole group clickable
-        const own = /<p:nvGrpSpPr\b[^>]*>[\s\S]*?<\/p:nvGrpSpPr>/.exec(xml)?.[0] ?? ''
-        const target = resolveLinkInXml(opened, slide, own)
-        if (target) out.push({ elementId: el.id, target })
-        // Child fragments are in document order, matching (grp as GroupElement).children
-        const childXmls = sliceGroupChildXmls(xml)
-        walk((el as GroupElement).children, (j) => childXmls[j] ?? '')
-        continue
-      }
+  const walk = (elements: Slide['elements']) => {
+    for (const el of elements) {
+      let xml = el.anchor.originalXml
+      // Restrict the group's own match to its nvGrpSpPr header so a child link
+      // doesn't make the whole group clickable
+      if (el.type === 'group')
+        xml = /<p:nvGrpSpPr\b[^>]*>[\s\S]*?<\/p:nvGrpSpPr>/.exec(xml)?.[0] ?? ''
       const target = resolveLinkInXml(opened, slide, xml)
       if (target) out.push({ elementId: el.id, target })
+      if (el.type === 'group') walk(el.children)
     }
   }
-  walk(slide.elements, (i) => slide.elements[i]!.anchor.originalXml)
+  walk(slide.elements)
   return out
 }

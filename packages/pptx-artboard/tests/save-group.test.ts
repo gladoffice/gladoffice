@@ -6,15 +6,19 @@ import { resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import {
+  createChart,
   createDocument,
   createImage,
+  createLine,
   createShape,
   createText,
   type CanvasElement,
   type GroupElement,
+  type ImageRecolor,
   type MediaElement,
   type TextElement,
 } from '@gladoffice/artboard/model'
+import { ungroupElements } from '@gladoffice/artboard/utils/arrange'
 import {
   addChart,
   addElement,
@@ -22,10 +26,12 @@ import {
   createBlankPptx,
   elementSpid,
   getSlideAnimations,
+  getSlideLinks,
   groupChildSlices,
   groupElements,
   openPptx,
   savePptx,
+  type GroupElement as PptxGroup,
 } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { scaleRunSizes } from '../../artboard/src/text/runs'
@@ -216,6 +222,72 @@ const media = (bytes: Uint8Array) => {
 }
 
 describe('a changed group saved onto the original pptx', () => {
+  it('group children keep the same properties as on the slide through an edit and ungroup', async () => {
+    const src = `data:image/png;base64,${Buffer.from(read('apps/web/public/icon-192.png')).toString('base64')}`
+    const effects: ImageRecolor[] = [
+      { kind: 'grayscale' },
+      { kind: 'duotone', colors: ['#002244', '#ffffff'] },
+      { kind: 'biLevel', threshold: 0.4 },
+      { kind: 'clrChange', from: '#ffffff', to: '#112233', useA: false },
+    ]
+    const deck = createDocument({ width: 1920, height: 1080 })
+    deck.pages[0]!.elements = [
+      createText({ x: 0, y: 0, text: 'Draft', link: { url: 'https://example.org/draft' } }),
+      createText({ text: 'Open', fontWeight: 700, link: { url: 'https://example.org/open' } }),
+      createShape({ id: 'a', x: 100, y: 200, height: 100, fillImage: { src, mode: 'fill' } }),
+      createShape({ id: 'b', x: 900, y: 600, height: 100 }),
+      createLine({
+        x: 300,
+        y: 250,
+        width: 600,
+        height: 400,
+        endCap: 'arrow',
+        connector: { kind: 'elbow', start: { id: 'a', site: 3 }, end: { id: 'b', site: 1 } },
+      }),
+      ...effects.map((recolor, i) => createImage({ src, recolor, alt: '', x: i * 400, y: 700 })),
+      createChart({ type: 'column' }),
+    ]
+    const { bytes } = await exportPptx(deck)
+    const alone = (await importPptx(bytes)).doc.pages[0]!.elements
+    const pptx = await openPptx(bytes)
+    groupElements(
+      pptx,
+      0,
+      pptx.deck.slides[0]!.elements.map((e) => e.id),
+    )
+    const original = await savePptx(pptx)
+    const { doc, base, group } = await open(original)
+    const properties = (els: CanvasElement[]) =>
+      JSON.parse(
+        JSON.stringify(els, (key, value) => {
+          if (key === 'extensions') return
+          return key === 'id' ? els.findIndex((e) => e.id === value) : value
+        }),
+      )
+    expect(properties(group.children)).toEqual(properties(alone))
+    expect(group.link).toBeUndefined()
+    expect((await savePptxOnto(doc, base)).bytes).toEqual(original)
+
+    for (const els of [group.children, alone])
+      Object.assign(els[0]!, { hidden: true, text: 'Revised' })
+    const saved = await savePptxOnto(doc, base)
+    const again = await open(saved.bytes)
+    expect(properties(again.group.children)).toEqual(properties(alone))
+    const cli = await openPptx(saved.bytes)
+    const visible = cli.deck.slides[0]!.elements[0] as PptxGroup
+    expect(getSlideLinks(cli, 0)).toEqual([
+      {
+        elementId: visible.children[0]!.id,
+        target: { kind: 'url', url: 'https://example.org/open' },
+      },
+    ])
+    ungroupElements(again.doc, again.doc.pages[0]!, [again.group.id])
+    const loose = await savePptxOnto(again.doc, again.base)
+    expect(properties((await importPptx(loose.bytes)).doc.pages[0]!.elements)).toEqual(
+      properties(alone),
+    )
+  })
+
   it('the group deck imports its SVG picture, chart, OLE object and text as group children', async () => {
     const bytes = groupDeck()
     if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])

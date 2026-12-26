@@ -17,7 +17,7 @@ import {
 } from '@gladoffice/artboard/model'
 import {
   elementSpid,
-  getElementLink,
+  getSlideLinks,
   listMasterParts,
   listSlideLayouts,
   type SlideLayoutInfo,
@@ -274,7 +274,7 @@ async function importDeck(
       tableStyles: tableStyleContext(archive, slide.path),
       bySpid: new Map(),
       childSpids: new Map(),
-      links: new Map(),
+      links: new Map(getSlideLinks(opened, index).map((l) => [l.elementId, l.target])),
       frames,
       size: { width, height },
       model3d: (el) => {
@@ -295,10 +295,6 @@ async function importDeck(
         return bytes ? new TextDecoder().decode(bytes) : null
       },
       palette,
-    }
-    for (const el of slide.elements) {
-      const link = getElementLink(opened, index, el.id)
-      if (link) ctx.links.set(el.id, link)
     }
     const render = buildRenderSlide(slide, deck.size, {
       fitWidthPx: width,
@@ -344,7 +340,7 @@ async function importDeck(
       if (el.type === 'group' && !node.decoration) inGroup(el.children)
       elements.push(el)
     }
-    glueConnectors(ctx, elements)
+    glueConnectors(ctx)
     from.triggers = importAnimations(slide, ctx, opened)
     for (const { spid, loop } of readMediaTiming(slide.bodySuffix)) {
       const el = ctx.bySpid.get(spid)

@@ -565,7 +565,7 @@ function parseSpShape(
   const prstGeom = spPr['a:prstGeom']
   const presetGeometry = prstGeom?.['@_prst']
   const adjust = parseAvLst(prstGeom?.['a:avLst'])
-  // custGeom needs an order-preserving command stream → parse from the raw bytes (group children get their slice via rawXml)
+  // custGeom needs an order-preserving command stream → parse from the raw bytes
   const customGeometry =
     spPr['a:custGeom'] != null
       ? parseCustGeom(rawXml || anchor.originalXml, transform.offset.cx, transform.offset.cy)
@@ -1110,9 +1110,7 @@ function parseGroup(
   }
   if (depth >= MAX_GROUP_DEPTH || budget.remaining <= 0) return group
 
-  // Recursively parse children. Child byte anchors are group-local (only for
-  // render/editor positioning; saving still uses the whole group's originalXml:
-  // if any child is dirty the whole group regenerates).
+  // Readers need each child's original XML. Saves still patch the whole group.
   const groupXml = rawXml || anchor.originalXml
   const slices = sliceGroupChildren(groupXml)
   const byTag: Record<string, GroupChildSlice[]> = {}
@@ -1125,9 +1123,9 @@ function parseGroup(
     list.forEach((child, i) => {
       if (budget.remaining <= 0) return
       budget.remaining--
-      const slice = byTag[tag]?.[i]
-      const el = parseGroupChild(tag, child, childCtx, slice?.xml, depth + 1, budget)
-      if (el) ordered.push({ el, start: slice?.start ?? Number.MAX_SAFE_INTEGER })
+      const slice = byTag[tag]![i]!
+      const el = parseGroupChild(tag, child, childCtx, slice.xml, depth + 1, budget)
+      if (el) ordered.push({ el, start: slice.start })
     })
     if (budget.remaining <= 0) break
   }
@@ -1147,7 +1145,7 @@ function parseGroup(
     } else {
       el = parseAlternateContent(
         block,
-        { spIndex: -1, originalXml: '', range: [0, 0] },
+        { spIndex: -1, originalXml: slice.xml, range: [0, 0] },
         childCtx,
         slice.xml,
       )
@@ -1164,25 +1162,23 @@ function parseGroup(
   return group
 }
 
-/** Parse a group child (uses the child node's own bytes as originalXml, only for regeneration positioning). */
 function parseGroupChild(
   tag: string,
   child: any,
   ctx: ParseContext,
-  rawXml?: string,
-  depth = 0,
-  budget: GroupParseBudget = { remaining: MAX_GROUP_DESCENDANTS },
+  rawXml: string,
+  depth: number,
+  budget: GroupParseBudget,
 ): SlideElement | null {
-  // Child byte anchor: no independent byte roundtrip inside a group (whole group passes through), so use an empty anchor.
-  const childAnchor: ByteAnchor = { spIndex: -1, originalXml: '', range: [0, 0] }
+  const childAnchor: ByteAnchor = { spIndex: -1, originalXml: rawXml, range: [0, 0] }
   if (!ctx.includeHidden && isHiddenElement(child, tag)) return null
   let el: SlideElement | null
   switch (tag) {
     case 'p:sp':
-      el = parseSpShape(child, childAnchor, ctx, rawXml)
+      el = parseSpShape(child, childAnchor, ctx)
       break
     case 'p:pic':
-      el = parsePicture(child, childAnchor, ctx, rawXml)
+      el = parsePicture(child, childAnchor, ctx)
       break
     case 'p:grpSp':
       el = parseGroup(child, childAnchor, ctx, rawXml, depth, budget)
