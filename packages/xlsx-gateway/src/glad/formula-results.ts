@@ -115,7 +115,7 @@ export interface BatchCells {
    * the saved sheet's coordinates; a cell inside one counts as written
    */
   readonly filled?: ReadonlyMap<string, readonly Area[]>
-  /** where formulas stand that keep their value, 0-based likewise */
+  /** where cells stand that keep their value, 0-based likewise; only the editor gives it */
   readonly held?: ReadonlyMap<string, readonly Area[]>
   /** the row and column operations, in order */
   readonly structural: ReadonlyMap<string, readonly StructuralOp[]>
@@ -172,13 +172,13 @@ const unreadable = (part: string) =>
  * whole part or from one band of it (the part's start, some rows, its end): a large sheet
  * read in bands collects them band by band. Throws XmlUnreadable on markup it cannot read.
  */
-export function arrayRanges(xml: string): Area[] {
+export function arrayRanges(xml: string, dataTables = true): Area[] {
   const ranges: Area[] = []
   for (const tag of xmlTags(xml)) {
     if (tag.kind !== 'start' || tag.local !== 'f' || !ours(tag)) continue
     const type = attributeValue(tag, 't')
     const ref = attributeValue(tag, 'ref')
-    if ((type !== 'array' && type !== 'dataTable') || !ref) continue
+    if (!(type === 'array' || (dataTables && type === 'dataTable')) || !ref) continue
     const area = areaOf(ref)
     if (!area) throw new XmlUnreadable()
     ranges.push(area)
@@ -220,8 +220,10 @@ export interface StripOptions {
   readonly filled?: readonly Area[]
   /** the original file's ranges in the saved sheet's coordinates (shiftedRanges) */
   readonly former?: readonly Area[]
-  /** the formulas that keep their value, 1-based; an array keeps its extent and results with it.
-   *  A write among them ends a spill, and leaves a fixed array its results without the extent */
+  /** the cells that keep their value, 1-based; an array keeps its extent and results with it.
+   *  A write among them ends a spill, and leaves a fixed array its results without the extent.
+   *  Given at all, even empty, it comes from the editor, whose grid has the results of data
+   *  tables as plain values: these are kept as a fixed array's */
   readonly held?: readonly Area[]
   /** the part, named in a refusal */
   readonly part?: string
@@ -313,7 +315,9 @@ export function formulaResultsStripper(options: StripOptions = {}): (xml: string
         !written.has(`${current.row}|${current.column}`) &&
         !filled.some((area) => contains(area, current.row, current.column)) &&
         !kept.has(current.row, current.column) &&
-        (active.has(current.row, current.column) || former.has(current.row, current.column))
+        (active.has(current.row, current.column) ||
+          // the results of an array whose first cell was deleted are shown on
+          (former.has(current.row, current.column) && !held.has(current.row, current.column)))
       if (!current.formula && !ranged) return
       const edits = current.extent ? [current.extent] : []
       if (!current.held) {
@@ -352,13 +356,14 @@ export function formulaResultsStripper(options: StripOptions = {}): (xml: string
             if (index !== undefined && cm === undefined)
               throw new FormulaResultsError(part, `has a cell metadata index cm="${index}"`)
             const spills = cm !== undefined && dynamic.has(cm)
+            if (type === 'dataTable' && options.held) cell.held = true
             const over = cell.held && isWrittenInto(area)
             // Excel finds a spill blocked by the value, but would write a fixed array over it
             const renewed = written.has(`${cell.row}|${cell.column}`)
-            if (over && (spills || renewed || type === 'dataTable')) cell.held = false
+            if (over && (spills || renewed)) cell.held = false
             ;(cell.held ? kept : active).add(area)
             cell.anchor = true
-            if (type === 'array' && ref !== own && (cell.held ? over : spills))
+            if (ref !== own && (cell.held ? over : spills))
               cell.extent = {
                 from: tag.start,
                 to: tag.end,
@@ -487,7 +492,7 @@ export async function sheetStripOptions(
     if (originalRanges) return originalRanges(part)
     const xml = canonicalPart(await original!.readText(part), part)
     try {
-      return arrayRanges(xml)
+      return arrayRanges(xml, !batch?.held)
     } catch (error) {
       if (error instanceof XmlUnreadable) throw unreadable(part)
       throw error
@@ -527,8 +532,8 @@ export async function sheetStripOptions(
     const filled = (added ? (added.filled ?? []) : (batch?.filled?.get(from!) ?? [])).map(
       toStripper,
     )
-    const held = (added ? (added.held ?? []) : (batch?.held?.get(from!) ?? [])).map(toStripper)
-    plan.set(sheet, { written, filled, former, held, dynamic })
+    const held = batch?.held && ((added ? added.held : batch.held.get(from!)) ?? []).map(toStripper)
+    plan.set(sheet, { written, filled, former, ...(held && { held }), dynamic })
   }
   return plan
 }

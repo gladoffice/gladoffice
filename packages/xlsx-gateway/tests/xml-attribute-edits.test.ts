@@ -17,7 +17,11 @@ import { normalizeOoxmlPartPrefix } from '../src/gateway/xlsx-namespace'
 import { NonCanonicalPart } from '../src/glad/canonical-xml'
 import { patchFormulaCachedValue } from '../src/glad/formula-cells'
 import { ensureFullCalcOnLoad, hasFullCalcOnLoad } from '../src/glad/full-calc'
-import { workbookWithFullCalc } from '../src/glad/formula-results'
+import {
+  formulaResultsRemoved,
+  workbookWithFullCalc,
+  type BatchCells,
+} from '../src/glad/formula-results'
 
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 const STRICT = 'http://purl.oclc.org/ooxml/spreadsheetml/main'
@@ -418,17 +422,32 @@ describe('the edit path reads every spelling with the tag reader (Codex review 1
     )
   })
 
-  it('overwriting a data-table master clears its former range', async () => {
-    const xml = await savedSheet(
-      await book(
-        `<row r="1"><c r="A1"><v>1</v></c><c r="B1"><f t="dataTable" ref="B1:B2" dt2D="0" dtr="0" r1="A1"/><v>3</v></c></row>` +
-          `<row r="2"><c r="B2" s="3"><v>4</v></c><c r="C2"><v>8</v></c></row>`,
-      ),
-      [valueEdit('Data', 'B1', 7)],
+  it('overwriting a data-table master leaves its results to the values rule', async () => {
+    const bytes = await book(
+      `<row r="1"><c r="A1"><v>1</v></c><c r="B1"><f t="dataTable" ref="B1:B2" dt2D="0" dtr="0" r1="A1"/><v>3</v></c></row>` +
+        `<row r="2"><c r="B2" s="3"><v>4</v></c><c r="C2"><v>8</v></c></row>`,
     )
+    const xml = await savedSheet(bytes, [valueEdit('Data', 'B1', 7)])
     expect(cellOf(xml, 'B1')).toContain('<v>7</v>')
-    expect(cellOf(xml, 'B2')).toBe('<c r="B2" s="3"/>')
     expect(cellOf(xml, 'C2')).toContain('<v>8</v>')
+    const part = 'xl/worksheets/sheet1.xml'
+    const zip = await JSZip.loadAsync(bytes)
+    zip.file(part, xml)
+    const saved = await createBufferEntrySource(await zip.generateAsync({ type: 'nodebuffer' }))
+    const b2 = async (held?: BatchCells['held']) => {
+      const batch: BatchCells = {
+        written: new Map([['Data', [{ row: 0, column: 1 }]]]),
+        structural: new Map(),
+        renames: new Map(),
+        ...(held && { held }),
+      }
+      const original = await createBufferEntrySource(bytes)
+      const { replaced } = await formulaResultsRemoved(saved, original, batch)
+      return cellOf(replaced.get(part) ?? xml, 'B2')
+    }
+    // the CLI clears them; the editor shows them, and so keeps them
+    expect(await b2()).toBe('<c r="B2" s="3"></c>')
+    expect(await b2(new Map())).toBe('<c r="B2" s="3"><v>4</v></c>')
   })
 
   it('a worksheet the reader cannot read fails the save with a clear error', async () => {
