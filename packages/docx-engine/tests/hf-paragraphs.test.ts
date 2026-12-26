@@ -211,6 +211,13 @@ describe('a header paragraph with a picture and text', () => {
     expect(inner).not.toContain('Acme')
   })
 
+  it('a simple picture field keeps its instruction and picture once', async () => {
+    const field = `<w:fldSimple w:instr=" INCLUDEPICTURE logo.png ">${picture()}</w:fldSimple>`
+    const line = paragraph(field + text('Name'))
+    const parsed = await open(line + TEL, true)
+    expect((await save(parsed, type(0, 'Edited'))).inner).toBe(line + TEL)
+  })
+
   it('a picture in a field shifts no line, and its own line keeps its bytes when edited', async () => {
     const field = (inner: string) =>
       `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText> INCLUDEPICTURE "a.png" </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>${inner}<w:r><w:fldChar w:fldCharType="end"/></w:r>`

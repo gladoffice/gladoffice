@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { EditorView } from '@tiptap/pm/view'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { getLang, t } from '../i18n/locale'
@@ -21,7 +20,7 @@ export const pasteReader = {
   cellBorders: (_cell: HTMLElement): Borders | null => null,
   control: (_el: HTMLElement): Record<string, unknown> | false => false,
   /** a header's or text box's paste, which says what it leaves out: all pictures, until loaded */
-  pictures: (html: string, _view: EditorView): string => {
+  pictures: (html: string): string => {
     if (isForeignPasteHtml(html) && UNREAD.test(html)) noteMissingPictures()
     return html
   },
@@ -48,5 +47,4 @@ export function textOnlyPaste(html: string, text: string, files: boolean): strin
 }
 
 /** transformPastedHTML of the header and text-box editors */
-export const namePastedMissing = (html: string, view: EditorView) =>
-  pasteReader.pictures(html, view)
+export const namePastedMissing = (html: string) => pasteReader.pictures(html)

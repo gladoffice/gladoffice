@@ -8,6 +8,8 @@ import { setToastEmitter } from '@gladoffice/ui/toast-bus'
 import { setDefaultPasteMode } from '@gladoffice/docs-core/editor/paste-options'
 import { rejectAllRevisions } from '@gladoffice/docs-core/editor/revisions'
 import { mountHfEditor } from '@gladoffice/docs-core/editor/hf-editor'
+import { parseDocx } from '@gladoffice/docx-engine'
+import { insertTextboxAt, focusTextboxEditorAt } from '../src/renderer/insert-actions'
 import { after } from './helpers/checked-save'
 import { mockClipboard } from './helpers/clipboard'
 import { nativeRetirementDocs } from './helpers/native-retirement-docs'
@@ -200,15 +202,36 @@ it('a header names the pictures a Word paste leaves out', async () => {
   strip.discard()
 })
 
-it('a header takes the pictures of a Word paste from its RTF', async () => {
-  await open()
-  const strip = header()
+function pastePictures(el: Element) {
   const event = new Event('paste', { bubbles: true, cancelable: true })
   const data: Record<string, string> = { 'text/html': MIXED, 'text/rtf': TWO }
   Object.defineProperty(event, 'clipboardData', {
     value: { getData: (type: string) => data[type] ?? '', types: [], files: [], items: [] },
   })
-  strip.editor.view.dom.dispatchEvent(event)
+  el.dispatchEvent(event)
+}
+
+it('a text box saves the pictures of a Word paste and reopens them in place', async () => {
+  const { editor, controller } = await open()
+  focusTextboxEditorAt(editor, insertTextboxAt(editor)!)
+  pastePictures(editor.view.dom.querySelector('.doc-textbox-editor')!)
+  const { bytes } = await controller.serializeDocument({ embedFonts: false })
+  const doc = await parseDocx(bytes)
+  const [box] = doc.blocks.flatMap((b) => b.textboxes ?? [])
+  expect(box.paras.flatMap((p) => p.runs.map((r) => r.image?.dataUrl ?? r.text))).toEqual([
+    'Before ',
+    `data:image/png;base64,${PNG}`,
+    ' middle',
+    `data:image/jpeg;base64,${JPEG}`,
+    ' after',
+  ])
+  expect(said).toEqual([])
+})
+
+it('a header takes the pictures of a Word paste from its RTF', async () => {
+  await open()
+  const strip = header()
+  pastePictures(strip.editor.view.dom)
   const images = strip.changed()!.paras!.flatMap(({ runs }) => runs.flatMap((r) => r.image ?? []))
   expect(images).toMatchObject([
     { newImage: { base64: PNG, mime: 'image/png', widthPx: 200, heightPx: 100 } },

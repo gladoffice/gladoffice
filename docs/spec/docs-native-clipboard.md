@@ -273,7 +273,7 @@ beside the HTML, which a browser gives to a paste by the keyboard (`text/rtf` of
 event). `packages/docs-core/src/editor/paste-word.ts` takes them from there: PNG and JPEG,
 matched to the HTML's pictures by their order, in the line of text and in table cells, at the
 size the HTML gives. A picture cropped in Word pastes whole, at the same scale. Paste Options
-and the Paste Special field keep them. A header's or footer's editor takes them the same way.
+and the Paste Special field keep them. Header, footer and text box editors take them the same way.
 
 What cannot be had, on the web or in the desktop app:
 
@@ -285,8 +285,7 @@ What cannot be had, on the web or in the desktop app:
   several pictures in one drawing, and any one whose size in the RTF is not the HTML's (over 2 px
   and 3 % apart): a wrong picture is worse than a missing one;
 - the pictures of footnotes, endnotes and comments, which the two hold in different places;
-- pictures pasted into a text box, whose saved XML has no way to add a picture's bytes, and into
-  a header or footer before the code that reads pastes has loaded.
+- pictures pasted into a text box, header or footer before the code that reads pastes has loaded.
 
 HTML of nothing but one such picture then pastes the bitmap that is on the clipboard, on an
 empty line too. Every other paste leaves the picture out, keeps the text, and says: "Some images
@@ -319,6 +318,7 @@ Acceptance (`apps/docs/tests/paste-word.test.ts`, `paste-word-picture.test.ts`):
 - `a floating picture has the size of its shape`
 - `missing pictures and linked ones are both named`
 - `a header names the pictures a Word paste leaves out`
+- `a text box saves the pictures of a Word paste and reopens them in place`
 - `a header takes the pictures of a Word paste from its RTF`
 - `Keep Text Only names no missing pictures`
 - `text between Word pictures survives beside a picture from another site`

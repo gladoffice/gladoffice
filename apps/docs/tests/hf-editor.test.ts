@@ -23,6 +23,7 @@ import {
   type HfEditorHandle,
 } from '@gladoffice/docs-core/editor/hf-editor'
 import {
+  hfTabSegments,
   hfWithoutPageMarks,
   hfWithPageNumber,
   makeGapHfEl,
@@ -33,7 +34,7 @@ import JSZip from 'jszip'
 import { buildDocx, TINY_PNG_BASE64 } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { withPicture } from '@gladoffice/docs-core/ai/hf-access'
 import type { PmNode } from '@gladoffice/docs-core/editor/convert'
-import { box, p } from './helpers/cell-file'
+import { box, inner, p } from './helpers/cell-file'
 
 const handles: HfEditorHandle[] = []
 afterEach(() => {
@@ -152,6 +153,21 @@ describe('the markup in a header line', () => {
     )
     expect(xml).toContain('typed')
     expect(xml).toContain(guide)
+  })
+
+  it('a positional tab in a header keeps the right margin after the tab before it is deleted', async () => {
+    const tab = '<w:ptab w:relativeTo="margin" w:alignment="right" w:leader="none"/>'
+    const headerXml = p(`<w:r><w:tab/><w:t>A</w:t>${tab}<w:t>B</w:t></w:r>`)
+    const parsed = await parseDocx(await buildDocx({ bodyXml: p(), headerXml }))
+    const { editor, handle } = mount({ text: '', paras: parsed.headerParas! })
+    editor.commands.deleteRange({ from: 1, to: 2 })
+    const header = handle.changed()!
+    handle.discard()
+    const saved = await saveDocx(parsed, [{ kind: 'original', docxIndex: 0 }], { header })
+    const xml = await (await JSZip.loadAsync(saved)).file('word/header1.xml')!.async('string')
+    expect(xml).toContain(tab)
+    expect(xml).not.toContain('<w:tab/>')
+    expect(hfTabSegments(header.paras![0])!.segments[0].left).toEqual({ pct: 100 })
   })
 
   it('a page number added above a table that begins the header is saved above it', async () => {

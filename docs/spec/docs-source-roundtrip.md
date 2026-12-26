@@ -141,7 +141,7 @@ rules those cases hold:
   - `a replaced or removed watermark leaves the text of its paragraph`
   - `joins an edit of the same part made in another section`
   - `a watermark stands in every section and leaves its header text as it is` (CLI)
-- A line is locked (`canRewriteHfPara`) when its paragraph has a picture inside a field or
+- A line is locked (`canRewriteHfPara`) when its paragraph has a picture inside a simple or complex field or
   outside a run, or part of a field over several paragraphs; also a text box's lines when the
   box holds a picture. It keeps its bytes:
   `set_header_footer` refuses to change it and says why, and the strip's editor leaves it out,
@@ -154,6 +154,7 @@ rules those cases hold:
   - `is edited beside a picture it shows, in one run with it and with an older copy of it`
   - `a picture in a content control keeps the control, in a line or around it`
   - `deleted, emptied or split, it keeps its picture once`
+  - `a simple picture field keeps its instruction and picture once`
   - `a picture in a field shifts no line, and its own line keeps its bytes when edited`
   - `an emoji beside a picture stays valid and in place when its line is edited`
   - `header text beside the watermark of a gallery control is written once`
@@ -282,6 +283,9 @@ rules those cases hold:
   - `an unedited save, and one that bolds everything, of each corpus file with bindings keeps every content control, writes no store and drops no binding`
 - A positional tab (`w:ptab`, a tab to the margin or the centre that ignores tab stops)
   reads as a tab and saves as the `w:ptab` it was, in an edited paragraph too.
+  In a header or footer its alignment follows the tab as other tabs are edited, even
+  when Word put it in a run with text.
+  - `a positional tab in a header keeps the right margin after the tab before it is deleted`
   - `an edited paragraph keeps its positional tab`
 - A table rewritten because its formatting changed keeps each cell paragraph's style
   (`w:pStyle`).
