@@ -185,6 +185,21 @@ describe('a file’s own tables, shapes and visuals', () => {
     expect(cell(sheet, 'D6')).not.toContain('<f')
   })
 
+  it('sheet apply deleteTableColumn warns by the headers the batch ends with', async () => {
+    const warned = async (ops: object[]) => {
+      const r = await apply(await withTotals(), ops)
+      expect(r.code, r.stdout).toBe(0)
+      return JSON.stringify(r.json().warnings ?? [])
+    }
+    const cut = { op: 'deleteTableColumn', tableName: 'T', column: 3 }
+    expect(await warned([{ op: 'setCell', address: 'C1', value: 'Cost' }, cut])).toContain(
+      '(#REF!): sales!E1, sales!C2, sales!C3',
+    )
+    expect(await warned([cut, { op: 'setCell', address: 'B1', value: 'Price' }])).not.toContain(
+      'will break',
+    )
+  })
+
   it('sheet apply deleteTableColumn warns of the formulas that name the column', async () => {
     const out = await withTotals()
     const cut = await apply(out, [{ op: 'deleteTableColumn', tableName: 'T', column: 3 }])

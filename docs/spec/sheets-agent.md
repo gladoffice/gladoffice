@@ -649,7 +649,9 @@ chart by its id or part (`features.charts`). A group contributes its children on
   rows with the formula of the data row directly above them, else directly below; when neither has
   one the cells stay empty, as a row further away may hold an exception. `deleteTableColumn` warns, as
   `deleteRows` does, of the formulas that become `#REF!`, those that name the column
-  (`Sales[Price]`) included.
+  (`Sales[Price]`) included. That is judged when the batch is done: formulas have the column names
+  of the file, so a column renamed and then deleted warns, and a deleted name that another header
+  has at the end does not.
 - **deleteTable** turns a table back into a plain range: its cells, values and formats
   stay; the table part, its relationship, its `tablePart` and its content type go. A table
   that a formula or defined name names in any form (`Sales`, `Sales[Amount]`, `Sales[#All]`,
@@ -685,7 +687,8 @@ table by a column at its left edge`, `sheet apply deletes a file's own table`, `
 edits and deletes a file's own shape and visuals`, `sheet apply addTableRow above a totals row
 takes the row into the filter, the calculated column and the total`, `sheet apply addTableRow
 takes the formula of the row beside it, never of one further away`, `sheet apply
-deleteTableColumn warns of the formulas that name the column`.
+deleteTableColumn warns of the formulas that name the column`, `sheet apply deleteTableColumn
+warns by the headers the batch ends with`.
 
 ### Icon sets and thresholds
 

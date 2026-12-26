@@ -9,8 +9,10 @@ import {
   columnLabel,
   formatAddress,
   parseAddress,
+  parseRange,
   type RangeBounds,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import {
   workbookOperationSchema,
   type AddTableOperation,
@@ -71,6 +73,9 @@ interface LiveTable {
   totalsRows: number
   columns: string[]
   calculated: number[]
+  /** the file's columns that are still there, by sheet column, and the names of those deleted */
+  fileColumns: { name: string; at: number }[]
+  deleted: string[]
   removed: boolean
 }
 
@@ -97,34 +102,32 @@ function calculatedFills(
   })
 }
 
-/** The cells outside the deleted columns whose formula names one of them (`T[Price]`), where they
- *  stand after the delete. The in-memory workbook warns of the A1 references itself. */
+/** The cells whose formula names a deleted column (`T[Price]`), in the workbook the batch ends with:
+ *  as in the save, formulas have the file's column names, and a name a header has now is not gone.
+ *  The in-memory workbook warns of the A1 references itself. */
 function namingDeletedColumns(
-  table: LiveTable,
+  tables: readonly LiveTable[],
   sheets: WorkbookSnapshot['sheets'],
-  { index, count }: TableEdit,
 ): string[] {
-  const { startRow, endRow, startColumn, endColumn } = table.area
-  // a header cell is the column's name, also after the batch's own column changes
-  const headers = table.headerRows ? sheets.find((s) => s.id === table.sheetId)?.cells : undefined
-  const gone = Array.from({ length: count }, (_, i) =>
-    String(
-      headers?.[formatAddress(startRow, index + i)]?.value ??
-        table.columns[index + i - startColumn],
-    ).toLowerCase(),
+  const renames = new Map(
+    tables.flatMap(({ name, sheetId, area, headerRows, deleted }) => {
+      const cells = sheets.find((s) => s.id === sheetId)?.cells
+      if (!cells || deleted.length === 0) return []
+      const headers = new Set<string>()
+      for (let column = area.startColumn; headerRows && column <= area.endColumn; column++)
+        headers.add(String(cells[formatAddress(area.startRow, column)]?.value).toLowerCase())
+      const gone = deleted.map((column) => column.toLowerCase()).filter((c) => !headers.has(c))
+      return [[name.toLowerCase(), new Map(gone.map((column) => [column, null]))] as const]
+    }),
   )
-  const renames = new Map([[table.name.toLowerCase(), new Map(gone.map((name) => [name, null]))]])
+  if (renames.size === 0) return []
   return sheets.flatMap((sheet) =>
     Object.entries(sheet.cells).flatMap(([address, { formula }]) => {
       if (!formula) return []
-      const { row, column } = parseAddress(address)
-      const beside = sheet.id === table.sheetId
-      if (beside && column >= index && column < index + count) return []
-      const inside =
-        beside && row >= startRow && row <= endRow && column >= startColumn && column <= endColumn
-      const named = inside ? withTableName(formula, table.name) : formula
-      if (renameColumnsInFormula(named, renames) === named) return []
-      return `${sheet.name}!${formatAddress(row, beside && column > index ? column - count : column)}`
+      const cell = parseRange(address)
+      const home = tables.find((t) => t.sheetId === sheet.id && areasOverlap(t.area, cell))
+      const named = home ? withTableName(formula, home.name) : formula
+      return renameColumnsInFormula(named, renames) === named ? [] : `${sheet.name}!${address}`
     }),
   )
 }
@@ -138,7 +141,16 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
     const sheetId = idByName.get(table.sheetName)
     return sheetId === undefined
       ? []
-      : [{ ...table, sheetId, columns: [...table.columns], removed: false }]
+      : [
+          {
+            ...table,
+            sheetId,
+            columns: [...table.columns],
+            fileColumns: table.columns.map((name, i) => ({ name, at: table.area.startColumn + i })),
+            deleted: [],
+            removed: false,
+          },
+        ]
   })
   const noEdit = () => ({
     remove: undefined as true | undefined,
@@ -157,11 +169,15 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
     for (const table of live) {
       if (table.sheetId !== sheetId || table.removed) continue
       const moved = shiftCellArea(table.area, [op])
-      table.calculated = table.calculated.flatMap(
-        (column) =>
-          shiftCellArea({ ...table.area, startColumn: column, endColumn: column }, [op])
-            ?.startColumn ?? [],
-      )
+      const follow = (column: number) =>
+        shiftCellArea({ ...table.area, startColumn: column, endColumn: column }, [op])?.startColumn
+      table.calculated = table.calculated.flatMap((column) => follow(column) ?? [])
+      table.fileColumns = table.fileColumns.flatMap(({ name, at }) => {
+        const now = follow(at)
+        if (now !== undefined) return { name, at: now }
+        table.deleted.push(name)
+        return []
+      })
       if (moved) table.area = moved
       else table.removed = true
     }
@@ -174,7 +190,7 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
         .filter((t) => !t.removed && t.sheetId === sheetId)
         .map((t) => ({ ...t, headers: t.headerRows, totals: t.totalsRows })),
     /** `sheets`: the workbook as the ops before this one left it */
-    expand(op: Op, sheets: WorkbookSnapshot['sheets'], warnings: string[]): Op[] {
+    expand(op: Op, sheets: WorkbookSnapshot['sheets']): Op[] {
       const parsed = workbookOperationSchema.safeParse(toEngineSheetOp(op))
       if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? 'invalid op')
       const typed = parsed.data as { tableName: string } & Record<string, unknown>
@@ -234,11 +250,6 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
           )
       } else {
         edit = tableColumnsDelete(bounds, typed.column as number, count)
-        const broken = namingDeletedColumns(table, sheets, edit)
-        if (broken.length)
-          warnings.push(
-            `Formulas reference deleted targets and will break (#REF!): ${broken.join(', ')}`,
-          )
         out = [at({ op: 'deleteCols', column: columnLabel(edit.index), count })]
       }
       if (!edit.append && appended.has(sheetId)) throw new Error(AFTER_APPEND)
@@ -274,6 +285,17 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
         if (appended.has(sheet)) throw new Error(AFTER_APPEND)
         shift(sheet, shiftOp)
       }
+    },
+
+    /** `sheets`: the workbook the batch ends with */
+    warnings(sheets: WorkbookSnapshot['sheets']): string[] {
+      const broken = namingDeletedColumns(
+        live.filter((t) => !t.removed),
+        sheets,
+      )
+      return broken.length
+        ? [`Formulas reference deleted targets and will break (#REF!): ${broken.join(', ')}`]
+        : []
     },
 
     /** The save's table edits, by the sheets' final names. */
