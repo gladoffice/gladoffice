@@ -604,7 +604,9 @@ export async function writeMasters(
   if (!base.source.masters) return
   source.masters = {}
   const before = new Map((base.snapshot.masters ?? []).map((m) => [m.id, m]))
-  for (const mp of doc.masters ?? []) {
+  // the layouts before their master: a box without a place of its own is read at its master's,
+  // and would be moved twice once that is written
+  for (const mp of [...(doc.masters ?? [])].reverse()) {
     const from = base.source.masters[mp.id]
     const old = before.get(mp.id)
     if (!from || !old) continue

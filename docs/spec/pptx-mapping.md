@@ -1009,7 +1009,8 @@ before it`, `an edited placeholder, an empty one typed into included, is saved a
 layout's placeholder`.
   5. A changed slide size is written to `p:sldSz` whether or not any page changed.
      Only the size: the document already holds the geometry the user chose (content
-     scaled or not), so slides and masters are not rescaled again. Acceptance: `a new
+     scaled or not), so slides and masters are not rescaled again. Layouts are written before their
+     master, as their boxes may take their place from it. Acceptance: `a new
 slide size is saved, whether or not the content was scaled`.
   6. If the slide's animations changed, or an element that has some was written again (on a
      slide with a camera: any element), the slide's timing is rewritten from the model

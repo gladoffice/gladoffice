@@ -5,15 +5,18 @@ import { resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import {
+  createDocument,
   propagateMasters,
   type ArtboardDocument,
   type CanvasElement,
   type ImageElement,
+  type Page,
   type TextElement,
 } from '@gladoffice/artboard/model'
+import { applyDesignOps } from '@gladoffice/artboard/agent/design-ops'
 import { resizeDocument } from '@gladoffice/artboard/utils/resize'
 import { openPptx } from '@gladoffice/pptx-engine'
-import { importPptx, savePptxOnto, type PptxBase } from '../src/index'
+import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
 
 const repo = resolve(import.meta.dirname, '../../..')
 const business = () =>
@@ -66,27 +69,98 @@ describe('an edited layout saves into slideLayoutN.xml and untouched slides stay
   })
 })
 
-it('a resized deck saves its master and layouts where its slides have them', async () => {
-  // the master draws a logo, as every slide shows it
-  const zip = unzipSync(business())
-  const path = 'ppt/slideMasters/slideMaster1.xml'
-  const logo =
-    '<p:sp><p:nvSpPr><p:cNvPr id="97" name="Logo"/><p:cNvSpPr/><p:nvPr userDrawn="1"/></p:nvSpPr>' +
-    '<p:spPr><a:xfrm><a:off x="381000" y="381000"/><a:ext cx="635000" cy="635000"/></a:xfrm>' +
-    '<a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="FF0000"/></a:solidFill></p:spPr></p:sp>'
-  zip[path] = strToU8(strFromU8(zip[path]!).replace('</p:spTree>', `${logo}</p:spTree>`))
-  const original = zipSync(zip)
-  const { doc, source } = await importPptx(original)
-  const base: PptxBase = { bytes: original, source, snapshot: structuredClone(doc) }
-  resizeDocument(doc, doc.width * 2, doc.height, true)
-  const { bytes } = await savePptxOnto(doc, base)
-  const back = (await importPptx(bytes)).doc
-  const places = (d: ArtboardDocument) =>
-    [...d.pages, ...d.masters!.map((m) => m.page)].map((p) =>
-      p.elements.map((e) => [e.x, e.y, e.width].map(Math.round)),
+describe('masters and layouts of a resized deck', () => {
+  /** the fixture with a logo its master draws, and a second master whose layout slide 2 is on */
+  function twoMasters() {
+    const zip = unzipSync(business())
+    const edit = (path: string, change: (xml: string) => string, to = path) =>
+      (zip[to] = strToU8(change(strFromU8(zip[path]!))))
+    const logo =
+      '<p:sp><p:nvSpPr><p:cNvPr id="97" name="Logo"/><p:cNvSpPr/><p:nvPr userDrawn="1"/></p:nvSpPr>' +
+      '<p:spPr><a:xfrm><a:off x="381000" y="381000"/><a:ext cx="635000" cy="635000"/></a:xfrm>' +
+      '<a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="FF0000"/></a:solidFill></p:spPr></p:sp>'
+    edit('ppt/slideMasters/slideMaster1.xml', (xml) =>
+      xml.replace('</p:spTree>', `${logo}</p:spTree>`),
     )
-  expect(places(doc).flat().length).toBeGreaterThan(0)
-  expect(places(back)).toEqual(places(doc))
+    const second = (text: string) =>
+      text
+        .replace(/slideMaster1\.xml/g, 'slideMaster2.xml')
+        .replace(/slideLayout(\d+)\.xml/g, 'slideLayout2$1.xml')
+        .replace(/(<p:sldLayoutId id="21474)8/g, '$19')
+    for (const path of Object.keys(zip))
+      if (/^ppt\/slide(Masters|Layouts)\//.test(path)) edit(path, second, second(path))
+    edit('ppt/slides/_rels/slide2.xml.rels', second)
+    edit('ppt/presentation.xml', (xml) =>
+      xml.replace(
+        '</p:sldMasterIdLst>',
+        '<p:sldMasterId id="2147493000" r:id="rId99"/></p:sldMasterIdLst>',
+      ),
+    )
+    edit('ppt/_rels/presentation.xml.rels', (xml) =>
+      xml.replace(
+        '</Relationships>',
+        '<Relationship Id="rId99" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster2.xml"/></Relationships>',
+      ),
+    )
+    edit('[Content_Types].xml', (xml) =>
+      xml.replace(/<Override [^>]*slide(?:Master|Layout)\d+\.xml"[^>]*>/g, (m) => m + second(m)),
+    )
+    return zipSync(zip)
+  }
+  async function open(bytes: Uint8Array) {
+    const { doc, source } = await importPptx(bytes)
+    return { doc, base: { bytes, source, snapshot: structuredClone(doc) } satisfies PptxBase }
+  }
+  const at = (page: Page) => page.elements.map((e) => [e.x, e.y, e.width].map(Math.round))
+  const places = (d: ArtboardDocument) => ({
+    slides: d.pages.map(at),
+    masters: d.masters!.map((m) => [m.name, at(m.page)]),
+  })
+  const resized = (doc: ArtboardDocument) => resizeDocument(doc, doc.width * 2, doc.height, true)
+  const LAYOUTS = /^ppt\/slide(Masters|Layouts)\/[^/]+\.xml$/
+
+  it('a resized deck saves its master and layouts where its slides have them', async () => {
+    const original = twoMasters()
+    const { doc, base } = await open(original)
+    expect(doc.pages[1]!.layout).toBe('ppt/slideLayouts/slideLayout22.xml')
+    resized(doc)
+    const { bytes } = await savePptxOnto(doc, base)
+    expect(places((await open(bytes)).doc)).toEqual(places(doc))
+    // Slide Master view has the first master alone: the second's parts stay as they are
+    const [was, now] = [unzipSync(original), unzipSync(bytes)]
+    for (const path of ['slideMasters/slideMaster2.xml', 'slideLayouts/slideLayout22.xml'])
+      expect(strFromU8(now[`ppt/${path}`]!), path).toBe(strFromU8(was[`ppt/${path}`]!))
+  })
+
+  it('a layout added in the session is exported in its place, and one the file has not got spoils none', async () => {
+    const deck = createDocument({ width: 1440, height: 1080 })
+    deck.kind = 'deck'
+    const done = applyDesignOps(deck, [
+      { op: 'addLayout', name: 'Quote', placeholders: ['title', 'body'] },
+      { op: 'setSlideLayout', page: 0, layout: 'Quote' },
+    ])
+    if ('failure' in done) throw new Error(done.failure.error)
+    resizeDocument(done.doc, 1920, 1080, true)
+    const quote = (d: ArtboardDocument) => at(d.masters!.find((m) => m.name === 'Quote')!.page)
+    expect(quote(done.doc).length).toBe(2)
+    const exported = (await open((await exportPptx(done.doc)).bytes)).doc
+    expect(quote(exported)).toEqual(quote(done.doc))
+
+    const { doc, base } = await open(business())
+    resized(doc)
+    const want = places(doc)
+    doc.masters!.push(structuredClone(done.doc.masters!.find((m) => m.name === 'Quote')!))
+    expect(places((await open((await savePptxOnto(doc, base)).bytes)).doc)).toEqual(want)
+  })
+
+  it('an unedited deck keeps its slides, masters and layouts byte for byte', async () => {
+    const original = twoMasters()
+    const { doc, base } = await open(original)
+    const [was, now] = [unzipSync(original), unzipSync((await savePptxOnto(doc, base)).bytes)]
+    const parts = Object.keys(was).filter((p) => LAYOUTS.test(p) || /^ppt\/slides\/[^/]+$/.test(p))
+    expect(parts.length).toBe(2 + 22 + 5)
+    for (const path of parts) expect(strFromU8(now[path]!), path).toBe(strFromU8(was[path]!))
+  })
 })
 
 describe('a shape hidden in Slide Master view', () => {
