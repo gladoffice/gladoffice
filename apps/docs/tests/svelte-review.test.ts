@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { placesLeft } from '@gladoffice/docs-core/editor/unsettled-changes'
 import { presetPrompt } from './docs-preset-prompt'
 import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount, type ComponentProps } from 'svelte'
@@ -152,14 +153,14 @@ it('Docs Svelte Review dispatches comment commands and revision menus', async ()
     if (argument === undefined) expect(ui.props[handler]).toHaveBeenCalledWith()
     else expect(ui.props[handler]).toHaveBeenCalledWith(argument)
   }
-  for (const [menu, item, handler, argument] of [
-    ['ribbonDeleteComment', 'ribbonDeleteComment', 'onDeleteComment', undefined],
+  for (const [menu, item, handler, ...args] of [
+    ['ribbonDeleteComment', 'ribbonDeleteComment', 'onDeleteComment'],
     ['ribbonDeleteComment', 'ribbonDeleteResolvedComments', 'onDeleteAllComments', true],
     ['ribbonDeleteComment', 'ribbonDeleteAllComments', 'onDeleteAllComments', false],
-    ['ribbonAccept', 'ribbonAcceptOne', 'onAcceptRevision', false],
-    ['ribbonAccept', 'ribbonAcceptAll', 'onAcceptRevision', true],
-    ['ribbonReject', 'ribbonRejectOne', 'onRejectRevision', false],
-    ['ribbonReject', 'ribbonRejectAll', 'onRejectRevision', true],
+    ['ribbonAccept', 'ribbonAcceptOne', 'onAcceptRevision', false, placesLeft],
+    ['ribbonAccept', 'ribbonAcceptAll', 'onAcceptRevision', true, placesLeft],
+    ['ribbonReject', 'ribbonRejectOne', 'onRejectRevision', false, placesLeft],
+    ['ribbonReject', 'ribbonRejectAll', 'onRejectRevision', true, placesLeft],
     ['ribbonRevDisplay', 'ribbonRevDisplaySimple', 'onRevisionDisplay', 'simple'],
     ['ribbonRevDisplay', 'ribbonRevDisplayAll', 'onRevisionDisplay', 'all'],
     ['ribbonRevDisplay', 'ribbonRevDisplayNone', 'onRevisionDisplay', 'none'],
@@ -167,8 +168,7 @@ it('Docs Svelte Review dispatches comment commands and revision menus', async ()
   ] as const) {
     await ui.click(menu)
     await ui.click(item, true)
-    if (argument === undefined) expect(ui.props[handler]).toHaveBeenCalledWith()
-    else expect(ui.props[handler]).toHaveBeenCalledWith(argument)
+    expect(ui.props[handler]).toHaveBeenCalledWith(...args)
     expect(ui.props.dropdown).toBeNull()
   }
 })
@@ -187,7 +187,7 @@ it('Docs Svelte Review names the places beside the text that hold changes, and A
   )
   expect(ui.button('ribbonAcceptOne', true).disabled).toBe(true)
   await ui.click('ribbonAcceptAll', true)
-  expect(ui.props.onAcceptRevision).toHaveBeenCalledWith(true)
+  expect(ui.props.onAcceptRevision).toHaveBeenCalledWith(true, placesLeft)
 })
 
 it('Docs Svelte Review rechecks read-only protection and forced tracking in open menus', async () => {

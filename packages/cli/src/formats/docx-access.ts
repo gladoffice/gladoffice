@@ -642,7 +642,7 @@ type DocExtras = NonNullable<Parameters<Modules['tools']['executeTool']>[10]>
 /** styles.xml catalog plus this batch's define_style entries, and the header watermark. */
 export function docExtras(doc: OpenDocument): DocExtras {
   return {
-    placesLeft: () => changesLeft(doc),
+    revisionSource: () => doc.parsed,
     settleElsewhere: (mode) => settleElsewhere(doc, mode),
     replaceElsewhere: (hits, author) => replaceElsewhere(doc, hits, author),
     styles: {

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Accept All and Reject All in every place a Word file keeps tracked changes
 // (docs-word-fidelity.md, 10).
+import { placesLeft } from '@gladoffice/docs-core/editor/unsettled-changes'
 import { countTrackedChangesXml, settleOutside } from '@gladoffice/docx-engine'
 import { addRowAfter, deleteRow } from '@tiptap/pm/tables'
 import type { Node } from '@tiptap/pm/model'
@@ -40,7 +41,7 @@ async function open(name: string, change = (options: (typeof PLACES)[string]) =>
   const all = async (action: 'accept' | 'reject', says: string = ALL[action]) => {
     file.controller.setStatus('')
     const { onAcceptRevision, onRejectRevision } = file.controller.ribbonActions
-    ;(action === 'accept' ? onAcceptRevision : onRejectRevision)(true)
+    ;(action === 'accept' ? onAcceptRevision : onRejectRevision)(true, placesLeft)
     await vi.waitFor(() => expect(file.controller.status).toContain(says), 15_000)
     flushSync()
   }
@@ -288,7 +289,7 @@ it('a caption renamed before Reject All keeps the name and its change, and is na
       editor.state.tr.setNodeAttribute(0, 'fieldDisplay', { ...fieldDisplay, left }),
     )
     controller.setStatus('')
-    controller.ribbonActions.onRejectRevision(true)
+    controller.ribbonActions.onRejectRevision(true, placesLeft)
     await vi.waitFor(() => expect(controller.status).not.toBe(''), 15_000)
     expect(controller.status).not.toContain(ALL.reject)
     expect(editor.state.doc.firstChild!.attrs.fieldDisplay.left).toBe(left)
@@ -345,7 +346,7 @@ it('a source that cannot be read again: nothing is changed, and one message says
   const before = controller.editor.getJSON()
   internal.originalBytes = new Uint8Array([1, 2, 3])
   controller.setStatus('')
-  controller.ribbonActions.onAcceptRevision(true)
+  controller.ribbonActions.onAcceptRevision(true, placesLeft)
   await vi.waitFor(() => expect(controller.status).toMatch(/^Open failed: /), 15_000)
   await expect(call('accept_changes', { all: true })).rejects.toThrow(/nothing was changed/)
   internal.originalBytes = originalBytes

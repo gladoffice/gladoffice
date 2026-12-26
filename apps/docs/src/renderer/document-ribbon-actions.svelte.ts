@@ -15,12 +15,14 @@ import {
   deleteCommentAtCaret as deleteCommentAtCaretImpl,
   deleteAllComments as deleteAllCommentsImpl,
   gotoComment as gotoCommentImpl,
+  handleRevision,
 } from './review-actions'
 import {
   type RevisionDisplayMode,
   revisionHiddenIn,
 } from '@gladoffice/docs-core/editor/revision-view'
 import { nextRevision, selectRevision } from '@gladoffice/docs-core/editor/revisions'
+import type { placesLeft } from '@gladoffice/docs-core/editor/unsettled-changes'
 import type { DocumentSections } from './document-sections.svelte'
 import type { DocumentPanels } from './document-panels.svelte'
 import type { DocumentEditor } from './document-editor.svelte'
@@ -91,14 +93,7 @@ export function createDocumentRibbonActions(
     setSplitView,
     setShowPagePreview,
   } = st
-  const {
-    clearInks,
-    startNewComment,
-    reviewCtxRef,
-    handleRevision,
-    compareWithFile,
-    cancelNewComment,
-  } = actions
+  const { clearInks, startNewComment, reviewCtxRef, compareWithFile, cancelNewComment } = actions
   const { onHfAction } = events
   const ribbonActions = $derived({
     allocateNumId: (kind: 'bullet' | 'ordered') => sect.allocateListNumId(kind),
@@ -262,8 +257,10 @@ export function createDocumentRibbonActions(
       markupPickedRef.current = true
       setRevisionDisplay(mode)
     },
-    onAcceptRevision: (all: boolean) => handleRevision('accept', all),
-    onRejectRevision: (all: boolean) => handleRevision('reject', all),
+    onAcceptRevision: (all: boolean, check: typeof placesLeft) =>
+      handleRevision(reviewCtxRef.current, 'accept', all, check),
+    onRejectRevision: (all: boolean, check: typeof placesLeft) =>
+      handleRevision(reviewCtxRef.current, 'reject', all, check),
     onGotoRevision: (dir: 1 | -1) => {
       if (!editor) return
       const target = nextRevision(editor, dir)
