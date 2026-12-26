@@ -949,8 +949,9 @@ title and the tooltip name the kind in English and Chinese` (`apps/web/tests/doc
 - **Language menu.**
   - The app and static site top bars share FontPixel's header-menu motion (owner,
     2026-10-26): opacity 0 → 1 and scale 0.8 → 1, from top center, over 200 ms with
-    `cubic-bezier(0.24, 0.22, 0.015, 1.56)`. Closing reverses the transition before
-    display becomes none; a closed menu cannot receive input. Opening uses
+    `cubic-bezier(0.24, 0.22, 0.015, 1.56)`. The same list stays mounted as it opens
+    and closes. Both opacity and scale reverse on close before display becomes none.
+    A closing menu cannot receive input. Opening uses
     `@starting-style`, and display uses `allow-discrete`. A browser that cannot
     transition `display` (Firefox 153) closes the menu at once, still out of reach of
     input. With `prefers-reduced-motion: reduce`, both directions are immediate, without
