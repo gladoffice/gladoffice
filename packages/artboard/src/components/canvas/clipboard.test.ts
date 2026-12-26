@@ -6,7 +6,7 @@ import { flushSync } from 'svelte'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { clearToast, lastToast } from '../../../dev/src/toasts'
 import { editor } from '../../store/editorStore.svelte'
-import { createShape, createText } from '../../utils/factory'
+import { createImage, createShape, createText } from '../../utils/factory'
 import { closeEditor, elements, openEditor, stubBrowser } from '../test-editor'
 import { pageItems } from './contextMenu'
 
@@ -121,6 +121,17 @@ describe('Copied elements and the clipboard', () => {
       expect(on(1).map((e) => e.id)).toEqual(['other'])
       expect(editor.selection).toEqual(['other'])
     }
+
+    // into the empty frame selected then
+    await openEditor([createImage({ id: 'frame', src: '' })])
+    editor.select(['frame'])
+    const blob = new Blob([svg], { type: 'image/svg+xml' })
+    systemClipboard({ read: async () => [{ types: [blob.type], getType: async () => blob }] })
+    menuPaste()
+    editor.addPage()
+    await vi.waitFor(() => expect([...on(0), ...on(1)].some((e) => 'src' in e && e.src)).toBe(true))
+    expect(on(0)).toMatchObject([{ id: 'frame', src: expect.stringContaining('data:') }])
+    expect(on(1)).toEqual([])
 
     // the desktop app that may not read it
     await openEditor([box('a')])

@@ -406,12 +406,10 @@ class EditorStore extends Steps {
     return at < 0 ? this.pageIndex : at
   }
 
-  /** add what was started on that page and took time, as its own step, also in a drag:
-   * selected only when its page is shown */
+  /** add what was started on that page and took time: selected only when its page is shown */
   addLate(els: CanvasElement[], pageId: string) {
     const pageIndex = this.landing(pageId)
-    const select = pageIndex === this.pageIndex
-    this.apart(() => this.addElements(els, { pageIndex, select }))
+    this.addElements(els, { pageIndex, select: pageIndex === this.pageIndex })
   }
 
   /** the index of the page with these elements: the page shown, unless what was chosen for

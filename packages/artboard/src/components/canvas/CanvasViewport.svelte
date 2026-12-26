@@ -759,22 +759,21 @@
       placeholderId && dropped.find((f) => isVideo(f) || (isPicture(f) && !mediaTypeOf(f)))
     // (an SVG library asset takes the frame's place and selects itself: svg-asset-library.md, 11)
     if (fill && findElement(editor.page, placeholderId)) editor.select([placeholderId])
-    if (fill) await fillPlaceholder(placeholderId, fill, point)
-    // video and audio go in as Insert › Video and Audio make them (docs/spec/editors.md)
-    for (const file of dropped.filter((f) => mediaTypeOf(f) && f !== fill)) {
-      const media = await importMedia(file, editor.doc.width)
-      if (!media) continue
-      // a video's sound goes on its Music lane (docs/spec/video.md, 3, One place for sound)
-      if (editor.soundToLane?.(media)) continue
-      editor.addLate([centredOn(media, point)], from.page)
-    }
-    const place = (picture: Parameters<typeof newPicture>[0]) =>
-      editor.addLate([newPicture(picture, point)], from.page)
-    for (const picture of lotties.values()) if (picture) place(picture)
-    for (const file of dropped.filter((f) => isPicture(f) && !mediaTypeOf(f) && f !== fill)) {
-      if (await placeAssetFile(file, { placeholderId: null, at: point }, from)) continue
-      const picture = await pictureOf(file)
-      if (picture) place(picture)
+    if (fill) await fillPlaceholder(placeholderId, fill, point, from)
+    for (const file of dropped.filter((f) => f !== fill && !others.includes(f))) {
+      // video and audio go in as Insert › Video and Audio make them (docs/spec/editors.md)
+      if (mediaTypeOf(file)) {
+        const media = await importMedia(file, editor.doc.width)
+        // a video's sound goes on its Music lane (docs/spec/video.md, 3, One place for sound)
+        if (media && !editor.soundToLane?.(media))
+          editor.addLate([centredOn(media, point)], from.page)
+        continue
+      }
+      const lottie = lotties.get(file)
+      if (lottie == null && (await placeAssetFile(file, { placeholderId: null, at: point }, from)))
+        continue
+      const picture = lottie ?? (await pictureOf(file))
+      if (picture) editor.addLate([newPicture(picture, point)], from.page)
     }
   }
 
@@ -829,7 +828,7 @@
         if (clip && mediaTypeOf(clip)) {
           e?.preventDefault()
           const frame = mediaTypeOf(clip)?.kind === 'video' && startedFrame(from)
-          if (frame) return void (await fillPlaceholder(frame.id, clip))
+          if (frame) return void (await fillPlaceholder(frame.id, clip, undefined, from))
           const media = await importMedia(clip, editor.doc.width)
           if (media && !editor.soundToLane?.(media)) insertElements([media], { from })
           return
@@ -839,7 +838,7 @@
         if (!file) continue
         e?.preventDefault()
         const frame = !lottie && startedFrame(from)
-        if (frame) return void (await fillPlaceholder(frame.id, file))
+        if (frame) return void (await fillPlaceholder(frame.id, file, undefined, from))
         const picture = lottie ? await lottieOf(file) : await pictureOf(file)
         // a .json that is no Lottie animation: the rest of the clipboard
         if (picture === null) continue

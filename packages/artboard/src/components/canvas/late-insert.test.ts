@@ -248,27 +248,24 @@ it('Change background image goes to the slide it was chosen for', async () => {
   otherUntouched()
 })
 
-it('a picture that lands during a drag is an Undo step of its own', async () => {
-  for (const start of [paste, drop]) {
-    await openEditor([createShape({ id: 'dragged', x: 0, y: 0 })])
-    start(svg())
-    editor.beginGesture()
-    editor.updateElements(['dragged'], { x: 50 })
-    await vi.waitFor(() => expect(on(0)).toHaveLength(2))
-    editor.updateElements(['dragged'], { x: 90 })
-    editor.endGesture()
-    editor.undo()
-    expect(on(0)).toMatchObject([{ x: 50 }, { type: 'image' }])
-    editor.undo()
-    expect(on(0)).toMatchObject([{ x: 50 }])
+it('SVG assets, pictures and Lottie animations dropped together keep their order', async () => {
+  const layer = { ty: 1, nm: 'Red', ip: 0, op: 30, st: 0, sw: 50, sh: 50, sc: '#ff0000', ks: {} }
+  const animation = { v: '5.7.0', fr: 30, ip: 0, op: 30, w: 100, h: 100, layers: [layer] }
+  const lottie = new File([JSON.stringify(animation)], 'a.json', { type: 'application/json' })
+  for (const [files, types] of [
+    [[svg(), svg(ASSET), svg()], 'image group image'],
+    [[svg(ASSET), lottie], 'group image'],
+    [[lottie, svg(ASSET)], 'image group'],
+  ] as const) {
+    await openEditor()
+    drop(...files)
+    await vi.waitFor(() => expect(on(0)).toHaveLength(files.length), 10_000)
+    expect(
+      on(0)
+        .map((e) => e.type)
+        .join(' '),
+    ).toBe(types)
   }
-})
-
-it('an SVG asset and pictures dropped together keep their order', async () => {
-  await openEditor()
-  drop(svg(), svg(ASSET), svg())
-  await vi.waitFor(() => expect(on(0)).toHaveLength(3), 10_000)
-  expect(on(0).map((e) => e.type)).toEqual(['image', 'group', 'image'])
 })
 
 it('a background picture goes to the page it was chosen for, else to the page shown', async () => {

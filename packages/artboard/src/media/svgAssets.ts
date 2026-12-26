@@ -124,9 +124,10 @@ export function placeAssetMarkup(
     where.pack,
   )
   if (!where.at) {
-    insertElements([group], { from })
+    editor.apart(() => insertElements([group], { from }))
     return group.id
   }
-  editor.addLate([centredOn(group, where.at)], from.page)
+  centredOn(group, where.at)
+  editor.apart(() => editor.addLate([group], from.page))
   return group.id
 }

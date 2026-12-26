@@ -318,8 +318,8 @@ shown by then`).
   A picture, table, sound or clip that is pasted, dropped or taken from a library there goes to
   the page it was started on, also when that page was moved, and into the frame selected then
   while it is still empty, else it is a new element; when the page is gone it goes to the page
-  shown. It is selected only when its page is shown, else the selection stays as it is. It is
-  its own Undo step, also when it lands in a drag, and pictures dropped together keep their order
+  shown. It is selected only when its page is shown, else the selection stays as it is.
+  Files dropped together keep their order
   (`packages/artboard/src/components/canvas/late-insert.test.ts`). Paste in the menu goes to the
   page shown when it was chosen, not when the clipboard is read (`clipboard.test.ts` there), and
   so does Change background image.

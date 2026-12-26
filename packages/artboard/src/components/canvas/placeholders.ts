@@ -98,8 +98,13 @@ export function fillWithVideo(id: string, video: VideoSource): void {
 
 /** The empty frame filled with the file: a picture goes in, a video makes it a video. One whose
  * frame is gone or filled by then is a new element, centred on `at` when it was dropped. */
-export async function fillImageFromFile(id: string, file: File | Blob, at?: Point): Promise<void> {
-  const from = { ...pictureStart(), frame: id }
+export async function fillImageFromFile(
+  id: string,
+  file: File | Blob,
+  at?: Point,
+  start = pictureStart(),
+): Promise<void> {
+  const from = { ...start, frame: id }
   if (file instanceof File && mediaTypeOf(file)?.kind === 'video') {
     const video = await mediaFromFile(file, editor.doc.width)
     if (!video) throw new UnplayableVideoError(file.name)
@@ -140,9 +145,14 @@ export async function placeAssetFile(
 }
 
 /** the placeholder filled with the file; false after the could-not-import toast */
-export async function fillPlaceholder(id: string, file: File, at?: Point): Promise<boolean> {
+export async function fillPlaceholder(
+  id: string,
+  file: File,
+  at?: Point,
+  start?: PictureStart,
+): Promise<boolean> {
   try {
-    await fillImageFromFile(id, file, at)
+    await fillImageFromFile(id, file, at, start)
     return true
   } catch (error) {
     // a clip that cannot be played says so, with the Linux desktop app's install advice
