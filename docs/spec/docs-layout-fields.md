@@ -123,6 +123,17 @@ with their original instructions and cached results.
   and level. It gets a number, its first one too, unless the field's `\n` says it shows none.
   What an entry shows between its last tab and its page number, the chapter's number and separator
   of `\s` and `\d` ("2-14"), stays before the new page. The chapter's number itself is the file's.
+- **A paragraph kept as a passthrough block for its field** (a caption, a heading with a SEQ) is
+  edited like a line of text (2026-12-26): one click puts the caret into its text, as in Word;
+  Enter starts a paragraph below it wherever the caret stands, the arrow keys leave it at its first
+  and last line, and Escape selects the block. Text typed while such a block, a contents line, a
+  text box, an equation or a chart is selected goes into a new paragraph below it and never
+  replaces it; Delete and Backspace remove it. A selected picture is replaced, as in Word.
+  Known limit: Track Changes does not record what is typed in such a paragraph.
+  Tests: `apps/docs/tests/protected-text-edit.test.ts`:
+  - `one click puts the caret into the text of a caption, and Enter there starts a line below it`
+  - `one click leaves the text alone where the document cannot be edited`
+  - `typing while a block with text is selected goes on a line of its own, typed or composed`
 - **TIME, DATE** and the other document fields keep their cached results (Word refreshes
   TIME when it prints; we do not).
 

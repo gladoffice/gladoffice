@@ -52,7 +52,8 @@ const TOC_LEADER_GLYPH: Record<NonNullable<FieldDisplay['leader']>, string> = {
   middleDot: '\u00b7',
 }
 
-/** Rendering of a field result; safe visible text becomes editable on double-click. */
+/** Rendering of a field result; safe visible text becomes editable: a contents line on
+ *  double-click, any other on a click. */
 export function renderFieldSpec(field: FieldDisplay, leftOut?: unknown): DomSpec | null {
   const text = textSpecs(leftOut)
   if (field.kind === 'tocLine') {

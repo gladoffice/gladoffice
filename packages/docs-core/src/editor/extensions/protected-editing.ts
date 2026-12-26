@@ -5,7 +5,7 @@ import { isComposing } from '@gladoffice/ui/composing'
 import { pastePlainText } from '@gladoffice/ui/pasted-html'
 import { Editor } from '@tiptap/core'
 import { DOMSerializer, type Node as PmNode } from '@tiptap/pm/model'
-import { NodeSelection } from '@tiptap/pm/state'
+import { NodeSelection, Plugin, TextSelection, type EditorState } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 import { t } from '../../i18n/locale'
 import {
@@ -53,8 +53,45 @@ export function buildProtectedDom(node: PmNode): HTMLElement {
 }
 
 export interface ProtectedContentEditor {
+  /** its text is a line of the document: one click puts the caret there, as in Word */
+  opensOnClick?: boolean
   setEditable(editable: boolean): void
   commit(): void
+}
+
+/** a new paragraph after the selected block, with the caret and `text` in it */
+function startLineBelow({ state, dispatch }: EditorView, text = '') {
+  const { tr, schema, selection } = state
+  tr.insert(selection.to, schema.nodes.docParagraph!.create())
+  tr.setSelection(TextSelection.create(tr.doc, selection.to + 1))
+  dispatch((text ? tr.insertText(text) : tr).scrollIntoView())
+}
+
+/**
+ * ProseMirror puts a typed letter in place of a selected block. One that holds text, a field or a
+ * drawing goes only by Delete or Backspace: what is typed gets a paragraph of its own below it.
+ * A picture is replaced, as in Word.
+ */
+export function typingBesideBlock(): Plugin {
+  const isKept = ({ selection }: EditorState) =>
+    selection instanceof NodeSelection &&
+    selection.node.type.name === 'docProtected' &&
+    selection.node.attrs.blockType !== 'image'
+  return new Plugin({
+    props: {
+      handleTextInput: (view, _from, _to, text) => {
+        if (!isKept(view.state)) return false
+        startLineBelow(view, text)
+        return true
+      },
+      handleDOMEvents: {
+        compositionstart: (view) => {
+          if (isKept(view.state)) startLineBelow(view)
+          return false
+        },
+      },
+    },
+  })
 }
 
 /**
@@ -123,7 +160,7 @@ export function wireProtectedInteractionMode(
     selectObject()
   }
   const onDoubleClick = (event: MouseEvent) => {
-    if (!contentEditor) return
+    if (!contentEditor || !view.editable) return
     const target = event.target as HTMLElement | null
     const content = target?.closest<HTMLElement>(EDITABLE_PROTECTED_SELECTOR)
     if (!content || !dom.contains(content)) return
@@ -139,6 +176,10 @@ export function wireProtectedInteractionMode(
     const at = caretFromPoint(event.clientX, event.clientY)
     if (at && field.contains(at.node)) selection.collapse(at.node, at.offset)
   }
+  const onClick = (event: MouseEvent) => {
+    const isPlain = !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey
+    if (contentEditor?.opensOnClick && isPlain) onDoubleClick(event)
+  }
   const onDocumentMouseDown = (event: MouseEvent) => {
     const target = event.target
     if (
@@ -149,22 +190,37 @@ export function wireProtectedInteractionMode(
       setEditing(false)
     }
   }
+  /** a line of text is left as any other: by an arrow key at its first or last line, by Enter */
+  const isLeaving = ({ key, shiftKey, target }: KeyboardEvent) => {
+    if (!contentEditor?.opensOnClick || shiftKey) return false
+    if (key === 'Enter') return true
+    if (key !== 'ArrowUp' && key !== 'ArrowDown') return false
+    const selection = getSelection()
+    const caret = selection?.rangeCount ? selection.getRangeAt(0).getClientRects()[0] : null
+    if (!caret) return true
+    const box = (target as HTMLElement).getBoundingClientRect()
+    return (key === 'ArrowUp' ? caret.top - box.top : box.bottom - caret.bottom) < caret.height
+  }
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape' || isComposing(event)) return
-    if (!dom.classList.contains('doc-content-editing')) return
+    if (isComposing(event) || !dom.classList.contains('doc-content-editing')) return
+    if (event.key !== 'Escape' && !isLeaving(event)) return
     setEditing(false)
     selectObject()
-    dom.focus()
+    // an arrow key goes on to the document, which moves from the selected block
+    view.focus()
+    if (event.key === 'Enter') startLineBelow(view)
   }
 
   setEditing(false)
   dom.addEventListener('mousedown', onMouseDown, true)
   dom.addEventListener('dblclick', onDoubleClick, true)
+  dom.addEventListener('click', onClick, true)
   document.addEventListener('mousedown', onDocumentMouseDown, true)
   dom.addEventListener('keydown', onKeyDown, true)
   return () => {
     dom.removeEventListener('mousedown', onMouseDown, true)
     dom.removeEventListener('dblclick', onDoubleClick, true)
+    dom.removeEventListener('click', onClick, true)
     document.removeEventListener('mousedown', onDocumentMouseDown, true)
     dom.removeEventListener('keydown', onKeyDown, true)
   }
@@ -312,7 +368,7 @@ export function wireFieldEditing(
   )
   if (targets.length === 0) return null
 
-  return wireProtectedTextEditing(dom, targets, () => {
+  const editor = wireProtectedTextEditing(dom, targets, () => {
     const current = getNode()
     const currentField = current.attrs.fieldDisplay as FieldDisplay | null
     if (!currentField) return
@@ -336,6 +392,7 @@ export function wireFieldEditing(
       view.state.tr.setNodeMarkup(pos, undefined, { ...current.attrs, fieldDisplay: next }),
     )
   })
+  return { ...editor, opensOnClick: field.kind === 'text' }
 }
 
 /** hover button beside each display formula of the block: full re-edit of its LaTeX */

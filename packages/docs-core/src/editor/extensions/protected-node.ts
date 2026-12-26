@@ -38,6 +38,7 @@ import {
   wireFormulaEditing,
   attrsEqualExcept,
   mountTextboxEditors,
+  typingBesideBlock,
 } from './protected-editing'
 import { protectedDomSpec } from './protected-spec'
 import {
@@ -373,6 +374,11 @@ export const DocProtected = Node.create({
     }
   },
   addProseMirrorPlugins() {
-    return [imageResizePlugin(), floatingObjectDragPlugin(), runPicturePlugin()]
+    return [
+      imageResizePlugin(),
+      floatingObjectDragPlugin(),
+      runPicturePlugin(),
+      typingBesideBlock(),
+    ]
   },
 })
