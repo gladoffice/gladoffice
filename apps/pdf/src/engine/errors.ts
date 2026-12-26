@@ -31,6 +31,13 @@ export class PdfError extends Error {
   }
 }
 
+/** Of the code callers already map; the editor recognises the class to say why. */
+export class ProtectedPdfError extends PdfError {
+  constructor(message: string) {
+    super('UNSUPPORTED', message);
+  }
+}
+
 export function isPdfError(e: unknown, code?: PdfErrorCode): e is PdfError {
   return e instanceof PdfError && (code === undefined || e.code === code);
 }

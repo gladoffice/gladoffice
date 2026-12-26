@@ -91,6 +91,9 @@ signatures both count), without the trust check.
   says no changes are allowed and Sign stays off, and the engine refuses it (it follows the
   catalog's `/Perms /DocMDP` signature to its `/Reference` and `/TransformParams`, each
   inline or indirect; `/P` defaults to 2).
+- A password-protected PDF is not signed: Sign and Certify are off, and their tip says to remove
+  the security first; an empty signature field asked for there says the same
+  (`a protected PDF is not signed and gets no signature field, and the reason is said`).
 - `/Name`, `/Reason`, `/Location`, `/ContactInfo` and the field name keep every character
   (a UTF-16 text string when they are not plain ASCII). The visible box draws a line
   Helvetica can draw (WinAnsi) in Helvetica; any other line is drawn piece by piece in the

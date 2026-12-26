@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { t } from '@/app/i18n.svelte';
-import { isPdfError } from '@/engine/errors';
+import { isPdfError, ProtectedPdfError } from '@/engine/errors';
 import { CopyNotAllowedError } from '@/engine/pdfium/security';
 import { FallbackFontError } from '@/engine/fonts/fallback';
 
@@ -11,6 +11,7 @@ export class UserFacingError extends Error {}
 export function errorMessage(error: unknown): string {
   if (error instanceof UserFacingError) return error.message;
   if (error instanceof CopyNotAllowedError) return t('dialogs.error.copyNotAllowed');
+  if (error instanceof ProtectedPdfError) return t('protect.alreadyEncrypted');
   if (error instanceof FallbackFontError)
     return t(
       error.reason === 'download' ? 'dialogs.error.fontDownload' : 'dialogs.error.fontCoverage',

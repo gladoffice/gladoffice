@@ -45,11 +45,18 @@
   };
 </script>
 
-{#snippet toolBtn(id: Tool, icon: typeof Lock, label: string, testId: string, hint?: string)}
+{#snippet toolBtn(
+  id: Tool,
+  icon: typeof Lock,
+  label: string,
+  testId: string,
+  hint?: string,
+  disabled = d,
+)}
   <RibbonButton
     {icon}
     {label}
-    disabled={d}
+    {disabled}
     active={tool === id}
     onclick={() => viewStore.getState().setTool(tool === id ? 'hand' : id)}
     {testId}
@@ -90,17 +97,18 @@
     FileKey2,
     t('ribbon.protect.sign'),
     'protect-sign',
-    t('protect.signHint'),
+    t(encrypted ? 'protect.alreadyEncrypted' : 'protect.signHint'),
+    d || encrypted,
   )}
   <RibbonButton
     icon={BadgeCheck}
     label={t('ribbon.protect.certify')}
     command="ribbon.protect.certify"
-    disabled={d}
+    disabled={d || encrypted}
     onclick={() =>
       openDialog('sign', { pageIndex: viewStore.getState().currentPage, certify: true })}
     testId="protect-certify"
-    hint={t('protect.certifyHint')}
+    hint={t(encrypted ? 'protect.alreadyEncrypted' : 'protect.certifyHint')}
   />
   <RibbonButton
     icon={ShieldCheck}

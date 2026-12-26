@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
+import { screen } from '@testing-library/dom';
+import { flushSync, mount, unmount } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import '../engine/helpers/pdfium';
 import { encryptFixture, makeFixture } from '../engine/helpers/fixtures';
+import ProtectTab from '@/app/components/ribbon/tabs/ProtectTab.svelte';
+import { formActions } from '@/app/forms/formActions';
+import { t } from '@/app/i18n.svelte';
+import { uiStore } from '@/app/stores/uiStore';
 import { documentStore } from '@/app/stores/documentStore';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { pageActions } from '@/app/document/pageActions';
@@ -38,6 +44,34 @@ describe('protect actions', () => {
     const plain = await PdfDocument.open(after.file!.bytes);
     expect(plain.pageInfo(0).rotation).toBe(1);
     plain.dispose();
+  });
+
+  it('a protected PDF is not signed and gets no signature field, and the reason is said', async () => {
+    const encrypted = await encryptFixture(await makeFixture('two-pages'), 'user', 'owner');
+    await documentStore.getState().openBytes({ name: 'enc.pdf', bytes: encrypted }, 'user');
+    const tab = mount(ProtectTab, { target: document.body });
+    flushSync();
+    for (const id of ['protect-sign', 'protect-certify']) {
+      expect(screen.getByTestId(id)).toBeDisabled();
+      expect(screen.getByTestId(id).dataset.tipDetail).toBe(t('protect.alreadyEncrypted'));
+    }
+    const { id } = await createSelfSignedId({ name: 'Ann', password: 'x' });
+    signStore.getState().setId(id);
+    const rect = { left: 10, bottom: 10, right: 90, top: 40 };
+    for (const refused of [
+      () => protectActions.sign({ pageIndex: 0 }),
+      () => formActions.createSignatureField(0, rect),
+    ]) {
+      expect(await refused()).toBe(false);
+      expect(uiStore.getState().errorDialog?.message).toBe(t('protect.alreadyEncrypted'));
+      uiStore.getState().clearError();
+    }
+    signStore.getState().setId(null);
+    expect(await protectActions.removeSecurity('owner')).toBe(true);
+    flushSync();
+    expect(screen.getByTestId('protect-sign')).toBeEnabled();
+    expect(screen.getByTestId('protect-certify')).toBeEnabled();
+    await unmount(tab);
   });
 
   it('removing security can be undone and redone', async () => {
