@@ -46,7 +46,6 @@
   "packages/pptx-artboard/src/export-paint.ts": 2,
   "packages/pptx-artboard/src/export-shapes.ts": 7,
   "packages/pptx-artboard/src/export-text.ts": 3,
-  "packages/pptx-artboard/src/export-timing.ts": 2,
   "packages/pptx-artboard/src/export.ts": 3,
   "packages/pptx-artboard/src/guides.ts": 6,
   "packages/pptx-artboard/src/masters-export.ts": 1,
