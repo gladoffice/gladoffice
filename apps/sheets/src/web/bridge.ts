@@ -9,7 +9,6 @@ import {
   type OfficeFile,
 } from '@gladoffice/platform'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
-import { readChartAxes } from '@gladoffice/sheets-core/chart-axes'
 import { loadReadFonts } from './range-fonts'
 import { createBrowserServices } from './browser-services'
 import { contentDigest } from '@gladoffice/platform/content-digest'
@@ -321,7 +320,10 @@ export async function createSheetsBridge(
     if (lasting?.length) raw = { ...raw, lastingCells: lasting }
     if (newer) raw = { ...raw, newerMinor: true }
     const metadata = await workbookMetadata(raw, file, isNew, sha256)
-    await readChartAxes(metadata.visuals, (paths) => client.readEntries(file.bytes, paths, saved))
+    if (metadata.visuals.some((visual) => visual.chart)) {
+      const { readChartAxes } = await import('@gladoffice/sheets-core/chart-axes')
+      await readChartAxes(metadata.visuals, (paths) => client.readEntries(file.bytes, paths, saved))
+    }
     const session = {
       officeInput,
       file,

@@ -286,8 +286,8 @@ export const sheetsLikely: AfterOpenRule[] = [
   },
   {
     module:
-      /\/apps\/sheets\/src\/chrome\/panels\/FindReplacePanel\.svelte|\/apps\/sheets\/src\/renderer\/(?:find-feature|merge-workbooks|panel-numbers|region-paste|text-to-columns|validation-limits)\.ts$/,
-    why: "Find (⌘F): the panel, Univer's find plugins, the app's find bridges; reading a paste; Merge Workbooks",
+      /\/apps\/sheets\/src\/chrome\/panels\/FindReplacePanel\.svelte|\/apps\/sheets\/src\/renderer\/(?:app\/inspect-workbook|find-feature|goal-seek|merge-workbooks|panel-numbers|region-paste|text-to-columns|validation-limits)\.ts$/,
+    why: "Find (⌘F): the panel, Univer's find plugins, the app's find bridges; reading a paste; Merge Workbooks, Goal Seek, the inspector",
   },
   {
     module:
@@ -298,6 +298,10 @@ export const sheetsLikely: AfterOpenRule[] = [
     module:
       /\/apps\/sheets\/src\/(?:web\/print-pages|web\/pdf-fonts|renderer\/print-html|renderer\/print-visuals|renderer\/page-layout-actions)\.ts$/,
     why: 'Print and Export as PDF (File menu), the Page Layout commands',
+  },
+  {
+    module: /\/packages\/sheets-core\/src\/chart-axes\.ts$/,
+    why: 'opening a workbook that has charts',
   },
   {
     module: /\/packages\/office-convert\/src\/index\.ts$/,

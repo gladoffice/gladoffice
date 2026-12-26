@@ -57,7 +57,6 @@ import {
 } from '../header-footer-apply'
 import { activeSheetCsvRequest, withSaveStatus, type CsvExportContext } from '../csv-export'
 import { t } from '../i18n/locale'
-import { solveGoalSeek } from '../goal-seek'
 import { watchKey, type WatchCell, type WatchRowValue } from '../watch-cells'
 import type { DefinedNameRow, DefinedNameAction } from '../dialog-models'
 import type { ChartDialogKind, ChartEditData, ChartVectorRead } from '../WorkbookVisuals'
@@ -223,9 +222,10 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     createConsolidate: (config) => handleCreateConsolidateImpl(dataToolsContext(), config),
     consolidateDefault: () => consolidateDefaultReferenceImpl(dataToolsContext()),
     applyHeaderFooter: (result) => handleApplyHeaderFooterImpl(pageLayoutContext(), result),
-    goalSeek: (setCell, toValue, byCell) => {
+    goalSeek: async (setCell, toValue, byCell) => {
+      const { solveGoalSeek } = await import('../goal-seek')
       const runtime = univerRef.current
-      if (!runtime) return Promise.reject(new Error(t('appWorkbookNotReady')))
+      if (!runtime) throw new Error(t('appWorkbookNotReady'))
       return solveGoalSeek(runtime, { setCell, toValue, byCell })
     },
     protectedRanges: protectedRangesSnapshot,
