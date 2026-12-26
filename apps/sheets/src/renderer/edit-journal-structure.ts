@@ -3,6 +3,7 @@
 // The edit journal's structural ops: inserted, deleted and moved rows and columns, and the visuals they shift (edit-journal.ts).
 import { keptSizes } from './visual-state'
 import type { WorkbookTableAdd, WorkbookVisualObject } from '../shared/desktop-api'
+import type { ChartSeriesVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { moveFormula, type Move } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { isCellMove, moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
@@ -179,20 +180,28 @@ function shiftVisualAnchor(
       }
 }
 
+const refs = ['nameRef', 'valuesRef', 'categoriesRef'] as const
+
+export const mapSeriesRefs =
+  (chart: string, change: (ref: string | undefined, key: string) => string | undefined) =>
+  <T extends Pick<ChartSeriesVisualState, (typeof refs)[number]>>(entry: T, at: number) => {
+    const next = { ...entry }
+    for (const field of refs) {
+      const moved = change(entry[field], `${chart}:${at}:${field}`)
+      if (moved === undefined) delete next[field]
+      else next[field] = moved
+    }
+    return next
+  }
+
 /// A destroyed reference drops so the save falls back to literal values.
-function shiftSeriesEntry<
-  T extends { valuesRef?: string | undefined; categoriesRef?: string | undefined },
->(entry: T, move: Move, shift: RowColumnShift, key: string): T {
-  const next = { ...entry }
-  for (const field of ['valuesRef', 'categoriesRef'] as const) {
-    const moved = shiftOrRestore(shift, `${key}:${field}`, entry[field], (ref) => {
+function shiftSeries(chart: string, move: Move, shift: RowColumnShift) {
+  return mapSeriesRefs(chart, (ref, key) =>
+    shiftOrRestore(shift, key, ref, () => {
       const goes = ref && moveFormula(ref, '', move)
       return goes?.includes('#REF!') ? undefined : goes
-    })
-    if (moved === undefined) delete next[field]
-    else next[field] = moved
-  }
-  return next
+    }),
+  )
 }
 
 /// Shifts one visual's anchor (own sheet) and chart references (matched by
@@ -216,9 +225,7 @@ export function shiftVisualForStructuralOp(
       ? visual.chart
       : {
           ...visual.chart,
-          series: visual.chart.series.map((series, at) =>
-            shiftSeriesEntry(series, move, shift, `${visual.id}:${at}`),
-          ),
+          series: visual.chart.series.map(shiftSeries(visual.id, move, shift)),
         }
   return { ...visual, anchor, ...(chart === undefined ? {} : { chart }) }
 }
@@ -478,22 +485,13 @@ export function recordStructuralOp(
   if (move !== null) {
     for (const [chartPath, edit] of journal.chartEdits) {
       if (edit.series === undefined && edit.seriesSet === undefined) continue
+      const map = shiftSeries(chartPath, move, shift)
       journal.chartEdits.set(chartPath, {
         ...edit,
-        ...(edit.series === undefined
-          ? {}
-          : {
-              series: edit.series.map((entry) =>
-                shiftSeriesEntry(entry, move, shift, `${chartPath}:${entry.index}`),
-              ),
-            }),
-        ...(edit.seriesSet === undefined
-          ? {}
-          : {
-              seriesSet: edit.seriesSet.map((entry, at) =>
-                shiftSeriesEntry(entry, move, shift, `${chartPath}:set:${at}`),
-              ),
-            }),
+        ...(edit.series && { series: edit.series.map((entry) => map(entry, entry.index)) }),
+        ...(edit.seriesSet && {
+          seriesSet: edit.seriesSet.map(shiftSeries(`${chartPath}:set`, move, shift)),
+        }),
       })
     }
   }

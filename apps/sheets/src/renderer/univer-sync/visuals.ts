@@ -160,26 +160,16 @@ export function cellValueBounds(cellValue: unknown): CellBounds | null {
   return bounds
 }
 
-/// Demo counterpart of readChartRangeVector: the demo grid is fully loaded
-/// in Univer, so the range reads straight off the worksheet.
-export async function readDemoChartRangeVector(
-  runtime: UniverRuntime,
-  adapter: InMemoryWorkbookAdapter,
-  visualId: string,
-  rangeText: string,
-): Promise<ChartVectorRead> {
-  const visual = adapter.findVisual(visualId)
+// Chart `c:f` refs carry a sheet qualifier ("Data!$B$2:$B$5"); honor it,
+// falling back to the chart's own sheet for bare ranges.
+function chartRange(runtime: UniverRuntime, rangeText: string, home: () => string) {
   const workbook = runtime.univerAPI.getActiveWorkbook()
   const split = splitSheetRef(rangeText)
   const target = split
     ? workbook
         ?.getSheets()
-        .find(
-          (candidate) => candidate.getSheetName().toLowerCase() === split.sheetName.toLowerCase(),
-        )
-    : visual
-      ? workbook?.getSheetBySheetId(visual.sheetId)
-      : null
+        .find((s) => s.getSheetName().toLowerCase() === split.sheetName.toLowerCase())
+    : workbook?.getSheetBySheetId(home())
   if (!target) throw new Error('Unknown sheet for the chart data.')
   const range = (split?.range ?? rangeText).toUpperCase().replace(/\$/g, '')
   const bounds = parseRange(range)
@@ -188,10 +178,21 @@ export async function readDemoChartRangeVector(
   }
   if (rangeCellCount(bounds) > 1000)
     throw new Error(t('appRangeTooManyCells', { range, max: 1000 }))
-  const vector = (
-    target.getRange(range).getRawValues() as (string | number | boolean | null | undefined)[][]
-  ).flat()
-  return { vector, ref: absRangeRef(target.getSheetName(), range) }
+  return { target, range, bounds, ref: absRangeRef(target.getSheetName(), range) }
+}
+
+/// Demo counterpart of readChartRangeVector: the demo grid is fully loaded
+/// in Univer, so the range reads straight off the worksheet.
+export async function readDemoChartRangeVector(
+  runtime: UniverRuntime,
+  adapter: InMemoryWorkbookAdapter,
+  visualId: string,
+  rangeText: string,
+): Promise<ChartVectorRead> {
+  const home = () => adapter.findVisual(visualId)!.sheetId
+  const { target, range, ref } = chartRange(runtime, rangeText, home)
+  const vector = (target.getRange(range).getRawValues() as ChartGridValue[][]).flat()
+  return { vector, ref }
 }
 
 /// Journal snapshot/restore for one visual, backing the undo closures.
@@ -334,30 +335,12 @@ export async function readChartRangeVector(
   chartPath: string,
   rangeText: string,
 ): Promise<ChartVectorRead> {
-  const workbook = runtime.univerAPI.getActiveWorkbook()
-  // Chart `c:f` refs carry a sheet qualifier ("Data!$B$2:$B$5"); honor it,
-  // falling back to the chart's own sheet for bare ranges.
-  const split = splitSheetRef(rangeText)
-  let sheetId: string | undefined
-  if (split) {
-    sheetId = state.file.sheets.find(
-      (candidate) => candidate.name.toLowerCase() === split.sheetName.toLowerCase(),
-    )?.id
-  } else {
-    sheetId = [...state.file.visuals, ...state.editJournal.visualAdds].find(
-      (candidate) => candidate.chartPath === chartPath || candidate.id === chartPath,
-    )?.sheetId
-  }
-  const target = sheetId === undefined ? null : workbook?.getSheetBySheetId(sheetId)
-  if (sheetId === undefined || !target) throw new Error('Unknown sheet for the chart data.')
-  const range = (split?.range ?? rangeText).toUpperCase().replace(/\$/g, '')
-  const bounds = parseRange(range)
-  if (bounds.startRow !== bounds.endRow && bounds.startColumn !== bounds.endColumn) {
-    throw new Error(t('appRangeMustBeVector', { range }))
-  }
-  if (rangeCellCount(bounds) > 1000)
-    throw new Error(t('appRangeTooManyCells', { range, max: 1000 }))
-  const ref = absRangeRef(target.getSheetName(), range)
+  const home = () =>
+    [...state.file.visuals, ...state.editJournal.visualAdds].find(
+      (v) => v.chartPath === chartPath || v.id === chartPath,
+    )!.sheetId
+  const { target, range, bounds, ref } = chartRange(runtime, rangeText, home)
+  const sheetId = target.getSheetId()
   // cells that are still to come would read as empty ones
   const wait = () => new Promise((resolve) => setTimeout(resolve, 150))
   while (state.flags.preloadRunning) await wait()
