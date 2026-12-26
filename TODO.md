@@ -188,7 +188,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Sheets formulas: a formula held after it was computed here shows the last computed value, not the saved file's — done, 557735f3aa
     - [ ] `TEXT` differs from Excel in rare formats: padding of fractions, placeholders in exponents, scaling with them, repeated elapsed units, irregular grouping, invalid formats (`number-format.ts`). Negative dates and `*` padding are to be looked at in Excel.
     - [x] One shared tooltip for texts cut with an ellipsis: function descriptions in Sheets, names in the music, sound and motion libraries, PDF tabs (second overflow walk, 2026-12-26). Done, e7f90141a1: native tooltips, no shared code.
-    - [ ] Overflow walk, before its third run: a find for a dialog that stands outside the window, and the shell's components counted as seen.
+    - [x] Overflow walk, before its third run: a find for a dialog that stands outside the window, and the shell's components counted as seen. Done, 7b41a5566e.
     - [ ] Check phone overflow cases 16–20 and the 20 px shift on Home when “See all” wraps as templates load at 390 px in Polish and Japanese.
     - [ ] Check `MATCH(emptyCell,…,0)` in Excel. The grid finds zero and the Sheets CLI returns `#N/A`.
     - [x] Sheets formulas: a formula with LET( or LAMBDA( no longer reads a bare table name — done, c199d25a5b
