@@ -58,7 +58,7 @@ export function pastedPages(
   const here = d.pages[i] ?? d.pages[0]!
   return slides.pages.map((p) => {
     const copy = clonePageWithNewIds(p)
-    resizePageContent(copy, slides, { width: d.width, height: d.height }, resolveKind(d) === 'deck')
+    resizePageContent(copy, slides, d, resolveKind(d) === 'deck')
     if (mode === 'theme') {
       // (JSON: the destination slide is a draft, which structuredClone refuses)
       copy.background = JSON.parse(JSON.stringify(here.background)) as Page['background']
