@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { compressDocument, downscaleRgba, type JpegEncoder } from '@/engine/pdfium/compress';
+import { compressDocument, type JpegEncoder } from '@/engine/pdfium/compress';
+import { downscaleRgba } from '@/engine/pdfium/downscale';
 import { readPageImages } from '@/engine/pdfium/page-images';
 import { get } from '@/engine/pdfdoc/compact';
 import { createImageObject, generateContent, insertObject } from '@/engine/pdfium/objects';
