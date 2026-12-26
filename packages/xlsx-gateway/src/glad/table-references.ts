@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { CellCoordinates } from '../domain/cell-address'
 import type { Area } from './move-references'
 
 // The one reader of table references in formula text (docs/spec/editors/spreadsheet.md, Table
@@ -66,6 +67,20 @@ export function ownTableName(
       cell.column >= range.startColumn &&
       cell.column <= range.endColumn,
   )?.name
+}
+
+export function leavingTable(
+  formula: string,
+  from: CellCoordinates,
+  to: CellCoordinates,
+  before: readonly { name: string; range: Area }[],
+  after: readonly { name: string; range: Area }[],
+): string {
+  if (!formula.includes('[')) return formula
+  const name = ownTableName(from, before)
+  if (!name || name === ownTableName(to, after)) return formula
+  const named = withTableName(formula, name)
+  return named === formula ? formula : withStoredRows(named)
 }
 
 /** `asked` with `edit`'s text for each `[item]`; undefined when it is one item without brackets. */

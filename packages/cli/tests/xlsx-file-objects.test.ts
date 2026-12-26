@@ -150,6 +150,43 @@ describe('a file’s own tables, shapes and visuals', () => {
     return out
   }
 
+  async function implicitTotal() {
+    const out = await book()
+    const made = await apply(out, [
+      { op: 'addTable', range: 'A1:C4', name: 'Sales' },
+      { op: 'setRange', start: 'E1', values: [['q1'], [3]] },
+      { op: 'addTable', range: 'E1:E2', name: 'Other' },
+    ])
+    expect(made.code, made.stdout).toBe(0)
+    const files = unzipSync(readFileSync(out))
+    const path = 'xl/worksheets/sheet1.xml'
+    const xml = strFromU8(files[path]!)
+    files[path] = strToU8(xml.replace(cell(xml, 'C2'), '<c r="C2"><f>SUM([q1])</f></c>'))
+    writeFileSync(out, zipSync(files))
+    return out
+  }
+
+  it('sheet apply names the source table on copy, fill and move outside it', async () => {
+    const out = await implicitTotal()
+    const result = await apply(out, [
+      { op: 'copyRange', source: 'C2', target: 'E2' },
+      { op: 'fillRange', source: 'C2', target: 'C4:C5' },
+      { op: 'moveRange', source: 'C2', target: 'G2' },
+    ])
+    expect(result.code, result.stdout).toBe(0)
+    const sheet = part(out, 'xl/worksheets/sheet1.xml')!
+    expect(cell(sheet, 'C4')).toContain('<f>SUM([q1])</f>')
+    for (const address of ['E2', 'C5', 'G2'])
+      expect.soft(cell(sheet, address)).toContain('<f>SUM(Sales[q1])</f>')
+  })
+
+  it('sheet apply refuses to remove a table read implicitly by its cells', async () => {
+    const out = await implicitTotal()
+    const result = await apply(out, [{ op: 'deleteTable', tableName: 'Sales' }])
+    expect(result.code).toBe(1)
+    expect(result.json().message).toContain('reads table "Sales"')
+  })
+
   it('sheet read computes a total and its dependent without naming the table on disk', async () => {
     const out = await withTotals()
     const files = unzipSync(readFileSync(out))

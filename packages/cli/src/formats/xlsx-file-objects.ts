@@ -16,16 +16,20 @@ import { calculatedColumns } from '@gladoffice/xlsx-gateway/glad/calculated-colu
 import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import {
+  copySourceOffset,
+  type WorkbookOperation,
   workbookOperationSchema,
   type AddTableOperation,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type {
+  ChangePlan,
   StructuralChange,
   WorkbookSnapshot,
 } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import type { SheetTableGrowth } from '@gladoffice/xlsx-gateway/glad/table-growth'
 import { renameColumnsInFormula } from '@gladoffice/xlsx-gateway/glad/table-headers'
-import { withTableName } from '@gladoffice/xlsx-gateway/glad/table-references'
+import type { SortedOp } from './xlsx-sort'
+import { leavingTable, withTableName } from '@gladoffice/xlsx-gateway/glad/table-references'
 import { shiftCellArea, type StructuralOp } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import type { WorkbookVisualEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 import { toEngineSheetOp } from '@gladoffice/sheets-core/op-catalog'
@@ -190,6 +194,40 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
   return {
     added,
     rowsFor,
+    carry(
+      plan: ChangePlan,
+      op: Extract<WorkbookOperation, { op: 'copy_range' | 'move_range' | 'fill_range' }> | SortedOp,
+    ): ChangePlan {
+      const sorted = '__sorted' in op ? op.__sorted : undefined
+      const sheet = ('sourceSheetId' in op && op.sourceSheetId) || op.sheetId
+      const tables = live
+        .filter((t) => t.sheetId === sheet)
+        .map(({ name, area }) => ({ name, range: area }))
+      if (!tables.length) return plan
+      const source = '__sorted' in op ? op.__sorted.area : parseRange(op.source)
+      const target = '__sorted' in op ? source : parseRange(op.target)
+      const transpose = 'transpose' in op && op.transpose
+      const cellChanges = plan.cellChanges.map((change) => {
+        const text = change.after.formula
+        if (!text?.includes('[')) return change
+        const to = parseAddress(change.address)
+        const offset = copySourceOffset(
+          { transpose },
+          to.row - target.startRow,
+          to.column - target.startColumn,
+        )
+        const from = {
+          row: sorted
+            ? sorted.rows[offset.row]!
+            : source.startRow + (offset.row % (source.endRow - source.startRow + 1)),
+          column:
+            source.startColumn + (offset.column % (source.endColumn - source.startColumn + 1)),
+        }
+        const formula = leavingTable(text, from, to, tables, sheet === op.sheetId ? tables : [])
+        return { ...change, after: { ...change.after, formula } }
+      })
+      return { ...plan, cellChanges }
+    },
     add(table: AddTableOperation, op: Op) {
       added.push(table)
       additions.set(table, op)

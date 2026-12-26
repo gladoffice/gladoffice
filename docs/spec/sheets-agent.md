@@ -685,6 +685,8 @@ chart by its id or part (`features.charts`). A group contributes its children on
   that a formula or defined name names in any form (`Sales`, `Sales[Amount]`, `Sales[#All]`,
   any case, outside string literals and quoted sheet names), or that a pivot table reads, is
   refused, as is one with parts of its own (a query table).
+  This includes references without a table name in its own cells
+  (`sheet apply refuses to remove a table read implicitly by its cells`).
 - **editShape** on a file shape replaces its text (one paragraph per line, keeping the first
   paragraph's and run's properties), sets its fill to a solid colour, or moves it to
   `anchorCell` keeping its size. Text and fill need a shape (`xdr:sp`), not a picture,

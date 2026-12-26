@@ -10,10 +10,13 @@ import { inferWorksheetAddresses } from '../gateway/xlsx-structure'
 import { editFormulaLocations, moveFormulaLocations } from './formula-locations'
 import { cellMover, moveFormula, offsetFormula, type Area, type Move } from './move-references'
 import { moveSheetParts } from './move-sheet'
-import { moveOf, type CellMoveOp } from './sheet-positions'
+import { leavingTable } from './table-references'
+import { moveOf, shiftCellArea, type CellMoveOp } from './sheet-positions'
 import { editSheetData } from './structure'
 import { withTornGroupsWritten } from './torn-groups'
 import { worksheetCells } from './xlsx-worksheet-cells'
+
+type Tables = readonly { name: string; range: Area }[]
 
 interface Place {
   readonly sheet: string
@@ -22,15 +25,25 @@ interface Place {
 }
 
 /** A cell's element at its new place, its formula and array range with it. */
-function carried(cell: string, move: Move, from: Place, to: Place): string {
+function carried(
+  cell: string,
+  move: Move,
+  from: Place,
+  to: Place,
+  before: Tables,
+  after: Tables,
+): string {
   const rows = to.row - from.row
   const columns = to.column - from.column
   const moved = editFormulaLocations(
     cell,
-    (text) =>
-      move.kind === 'sort'
-        ? offsetFormula(text, rows, columns)
-        : moveFormula(text, from.sheet, move, to.sheet),
+    (text) => {
+      const shifted =
+        move.kind === 'sort'
+          ? offsetFormula(text, rows, columns)
+          : moveFormula(text, from.sheet, move, to.sheet)
+      return leavingTable(shifted, from, to, before, from.sheet === to.sheet ? after : [])
+    },
     { fragment: true, anchor: (ref) => offsetFormula(ref, rows, columns) },
   )
   const body = moved.indexOf('>') + 1
@@ -43,7 +56,16 @@ function carried(cell: string, move: Move, from: Place, to: Place): string {
  * `op` on `sheet`, in the worksheets `xmls` holds by name: the sheet's own and those that get
  * its cells. Their other formulas and what stands beside the cells follow; returns their names.
  */
-export function moveCells(xmls: Map<string, string>, sheet: string, op: CellMoveOp): string[] {
+export function moveCells(
+  xmls: Map<string, string>,
+  sheet: string,
+  op: CellMoveOp,
+  tables: Tables,
+): string[] {
+  const after = tables.flatMap((table) => {
+    const range = shiftCellArea(table.range, [op])
+    return range ? [{ name: table.name, range }] : []
+  })
   const move = moveOf(op, sheet)!
   const receivers = op.kind === 'move-range' ? (op.into ?? [op.toSheet ?? sheet]) : [sheet]
   const involved = [...new Set([sheet, ...receivers])]
@@ -75,7 +97,7 @@ export function moveCells(xmls: Map<string, string>, sheet: string, op: CellMove
       if (to)
         placed.push({
           to,
-          cell: carried(plain.slice(start, end), move, { sheet: name, ...from }, to),
+          cell: carried(plain.slice(start, end), move, { sheet: name, ...from }, to, tables, after),
         })
     }
     // the formulas read the sheets as the move names them, the ranges what is covered here

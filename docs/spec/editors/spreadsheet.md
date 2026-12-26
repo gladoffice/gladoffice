@@ -4005,6 +4005,11 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
   reference to it (`Sales[Old]`, `Sales[[#This Row],[Old]]`) in cell formulas, calculated
   columns and defined names. In the table’s own cells, calculated columns and totals, an existing
   reference without a table name follows the same rename or deletion and stays unqualified on rename.
+  A cut, sort, copy or fill that takes a formula outside its table, even into another table,
+  writes the original table's name before its column references. Inside the same table the
+  references keep their form. Acceptance (`table-headers.test.ts`, `xlsx-file-objects.test.ts`)
+  `a cut or sort names the original table only when the formula leaves it`,
+  `sheet apply names the source table on copy, fill and move outside it`.
   As in Excel, a header is always text, unique and never empty: a
   number or date becomes the text the cell shows, a duplicate gets a
   number (`Amount2`), an emptied one the first free `ColumnN`; the save writes that text into

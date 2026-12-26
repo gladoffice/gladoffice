@@ -152,6 +152,35 @@ describe('table headers', () => {
     return zip.generateAsync({ type: 'nodebuffer' })
   }
 
+  it('a cut or sort names the original table only when the formula leaves it', async () => {
+    const source = await ownReferences()
+    const at = (column: number) => ({
+      startRow: 2,
+      endRow: 2,
+      startColumn: column,
+      endColumn: column,
+    })
+    const cut = (column: number) =>
+      save(
+        source,
+        [],
+        [{ sheetName: 'Data', ops: [{ kind: 'move-range', from: at(2), to: at(column) }] }],
+      )
+    expect((await cut(1)).sheet).toContain('<c r="B3"><f>SUBTOTAL(109,[Amount])</f>')
+    expect((await cut(4)).sheet).toContain('<c r="E3"><f>SUBTOTAL(109,Sales[Amount])</f>')
+    const sorted = await save(
+      source,
+      [],
+      [
+        {
+          sheetName: 'Data',
+          ops: [{ kind: 'sort-rows', area: { ...at(2), endRow: 3 }, rows: [3, 2] }],
+        },
+      ],
+    )
+    expect(sorted.sheet).toContain('<c r="C4"><f>SUBTOTAL(109,Sales[Amount])</f>')
+  })
+
   it('unqualified references follow a renamed header only inside their table', async () => {
     const { sheet, table } = await save(await ownReferences(), [edit(1, 'Qty')])
     expect(sheet).toContain('<f>[@Qty]+SUM([[Item]:[Qty]])+N("[Amount]")+[1]Sheet1!A1</f>')

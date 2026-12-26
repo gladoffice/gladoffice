@@ -436,7 +436,7 @@ export async function runWorkbookDsl(
         __sorted: await resolveSort(normalized, before, current, names, opts.sourcePath),
       }
       moveGiven(ops, sorted)
-      const plan = sortPlan(current, sorted)
+      const plan = tables.carry(sortPlan(current, sorted), sorted)
       adapter.apply(plan)
       ops.push(sorted)
       plans.push(plan)
@@ -590,6 +590,8 @@ export async function runWorkbookDsl(
           OP_REJECTED,
         )
       }
+      if (data?.op === 'copy_range' || data?.op === 'move_range' || data?.op === 'fill_range')
+        plan = tables.carry(plan, data)
       if (op.op === 'findReplace' && !plan.cellChanges.length && !plan.structuralChanges.length)
         noops.push({
           index,

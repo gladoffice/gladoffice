@@ -185,9 +185,11 @@ export async function applyEntry(
         )
   }
   const [first] = ops
-  return first && isCellMove(first)
-    ? { done: moveCells(xmls, sheetName, first), lines: [] }
-    : { done: [sheetName], lines: ops }
+  if (!first || !isCellMove(first)) return { done: [sheetName], lines: ops }
+  const tables = []
+  for (const [part, name] of await tablesOnSheet(pkg, path))
+    tables.push({ name, range: parseTablePart(await pkg.readText(part)) })
+  return { done: moveCells(xmls, sheetName, first, tables), lines: [] }
 }
 
 /** A chart sheet holds one chart and no cells, nor has an Excel 5 dialog sheet any; both are kept
