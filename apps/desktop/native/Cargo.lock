@@ -1944,7 +1944,7 @@ dependencies = [
 
 [[package]]
 name = "gladoffice-cli-native"
-version = "1.0.0-alpha.0.dev.5"
+version = "1.0.0-alpha.0.dev.6"
 dependencies = [
  "gladoffice-desktop-core",
  "napi",
@@ -1955,7 +1955,7 @@ dependencies = [
 
 [[package]]
 name = "gladoffice-desktop-core"
-version = "1.0.0-alpha.0.dev.5"
+version = "1.0.0-alpha.0.dev.6"
 dependencies = [
  "flate2",
  "getrandom 0.3.4",
@@ -1982,7 +1982,7 @@ dependencies = [
 
 [[package]]
 name = "gladoffice-desktop-node"
-version = "1.0.0-alpha.0.dev.5"
+version = "1.0.0-alpha.0.dev.6"
 dependencies = [
  "gladoffice-desktop-core",
  "napi",
