@@ -127,9 +127,8 @@ into the picture's drawing in that editor's paragraphs, so the save writes it in
 `w:txbxContent` or the header part, every other byte of the drawing kept; a rewritten header
 part keeps its root's namespace declarations. The commands that write new picture bytes
 (Remove Background, Crop, Replace Picture, Edit Picture and Edit Picture in New Tab) stay with
-body pictures: a text box's paragraphs are written back into the shape's XML, which has no way
-to add picture bytes, and a header's editor closes when the user leaves it for a dialog or a
-tab, so the result would have nothing to land in.
+body pictures. Pasting from Word can add picture bytes directly in a text box or header
+without leaving the editor for a dialog or tab.
 
 - `a run picture in a text box resizes in its sub-editor and saves into the text box's XML`
 - `a run picture in a header resizes in its editor and saves into the header part`

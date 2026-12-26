@@ -132,6 +132,7 @@ rules those cases hold:
   tables, content controls (one whose text changed, around the line or in it, loses its data
   binding, or Word would put the old text back) and paragraphs without a line. Text in a text box, floating or in line,
   is edited in the box. Typing beside a phonetic guide there keeps its reading.
+  A line added after the last table stays below it, even when the file ends with the table.
 - A watermark set, changed or removed goes into the headers of every section, as in Word (each
   section's own or the one it inherits, first-page and even ones too when they are in use), after
   the other header edits of the save; no line is touched, and text beside the old watermark in
@@ -141,7 +142,7 @@ rules those cases hold:
   - `a replaced or removed watermark leaves the text of its paragraph`
   - `joins an edit of the same part made in another section`
   - `a watermark stands in every section and leaves its header text as it is` (CLI)
-- A line is locked (`canRewriteHfPara`) when its paragraph has a picture inside a field or
+- A line is locked (`canRewriteHfPara`) when its paragraph has a picture inside a simple or complex field or
   outside a run, or part of a field over several paragraphs; also a text box's lines when the
   box holds a picture. It keeps its bytes:
   `set_header_footer` refuses to change it and says why, and the strip's editor leaves it out,
@@ -154,6 +155,7 @@ rules those cases hold:
   - `is edited beside a picture it shows, in one run with it and with an older copy of it`
   - `a picture in a content control keeps the control, in a line or around it`
   - `deleted, emptied or split, it keeps its picture once`
+  - `a simple picture field keeps its instruction and picture once`
   - `a picture in a field shifts no line, and its own line keeps its bytes when edited`
   - `an emoji beside a picture stays valid and in place when its line is edited`
   - `header text beside the watermark of a gallery control is written once`
@@ -163,6 +165,7 @@ rules those cases hold:
   - `Enter inside a content control of a header writes its id once` (`apps/docs/tests/hf-editor.test.ts`)
   - `typing beside a phonetic guide in a header keeps its reading` (the same file)
   - `editing a header text box keeps the reading of a phonetic guide` (the same file)
+  - `typing in a table-only header saves the new line below the table` (the same file)
   - `a page number added above a table that begins the header is saved above it` (the same file)
   - `a footer edit keeps the pictures and tables of a content control, once`
   - `set_header_footer keeps the text after a symbol and refuses a locked line` (docs-core)
@@ -282,6 +285,9 @@ rules those cases hold:
   - `an unedited save, and one that bolds everything, of each corpus file with bindings keeps every content control, writes no store and drops no binding`
 - A positional tab (`w:ptab`, a tab to the margin or the centre that ignores tab stops)
   reads as a tab and saves as the `w:ptab` it was, in an edited paragraph too.
+  In a header or footer its alignment follows the tab as other tabs are edited, even
+  when Word put it in a run with text.
+  - `a positional tab in a header keeps the right margin after the tab before it is deleted`
   - `an edited paragraph keeps its positional tab`
 - A table rewritten because its formatting changed keeps each cell paragraph's style
   (`w:pStyle`).

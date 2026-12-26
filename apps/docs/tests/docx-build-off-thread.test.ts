@@ -374,7 +374,7 @@ it("the save worker reads the opened file's font embedding", async () => {
 
 /** what the save reads of the editor; the documents here have one section */
 const editorOf = (json: unknown) =>
-  ({ state: { doc: { toJSON: () => json, children: [] } } }) as unknown as Editor
+  ({ state: { doc: { attrs: {}, toJSON: () => json, children: [] } } }) as unknown as Editor
 
 describe('the fields of a document saved in the worker', () => {
   const run = (inner: string) => `<w:r>${inner}</w:r>`

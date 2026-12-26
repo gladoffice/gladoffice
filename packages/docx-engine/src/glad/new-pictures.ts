@@ -5,6 +5,8 @@ import {
   applyImageWrap,
   generateTableModelXml,
   inlinePictureDrawingXml,
+  patchTextboxParas,
+  type TextboxParasPatchSet,
   NEW_PICTURE_SVG_SUFFIX,
   NEW_PICTURE_TOKEN_PREFIX,
 } from '../generate'
@@ -18,7 +20,7 @@ type Bytes = Pick<NewImage, 'base64' | 'mime' | 'svgBase64' | 'sourcePart'>
 type Pictures = Record<string, Bytes>
 
 const STAND_IN = '<glad:picture '
-/** what stands for the drawing of the `n`th new picture of a table, until `retarget` draws it */
+/** what stands for the drawing of the `n`th new picture of a table or text box, until `retarget` draws it */
 const newPictureStandIn = (n: number) => `${STAND_IN}n="${n}"/>`
 
 /** a save block as an editor hands it over: upstream's, and blocks with new pictures in them */
@@ -27,7 +29,7 @@ export type EditorSaveBlock =
   | (Omit<SaveBlockXml, 'replaceImage'> & {
       /** `rId`: the picture replaced (the block's imageRId), else the paragraph's first */
       replaceImage?: SaveBlockXml['replaceImage'] & { rId?: string }
-      /** run pictures of a table that are new or were given new bytes: each drawing, found by its
+      /** run pictures of a table or text box that are new or were given new bytes: each drawing, found by its
        * exact XML, points at its new media part; for a stand-in one is made */
       retarget?: { xml: string; image: NewImage }[]
     })
@@ -61,6 +63,22 @@ function retargetedPictures(table: TableModel): { xml: string; image: NewImage }
 export function retargetOf(table: TableModel) {
   const retarget = retargetedPictures(table)
   return retarget.length ? { retarget } : {}
+}
+
+export function textboxBlock(xml: string, patches: TextboxParasPatchSet | null): EditorSaveBlock {
+  if (!patches) return { kind: 'xml', xml }
+  const retarget: { xml: string; image: NewImage }[] = []
+  const { byIndex = [], inject = [] } = patches
+  for (const para of [...byIndex.flat(), ...inject.flatMap((b) => b.paras)]) {
+    if (!para) continue
+    for (const run of para.runs) {
+      if (!run.image?.newImage) continue
+      const xml = newPictureStandIn(retarget.length)
+      retarget.push({ xml, image: run.image.newImage })
+      run.image = { ...run.image, xml }
+    }
+  }
+  return { kind: 'xml', xml: patchTextboxParas(xml, patches), retarget }
 }
 
 /** a new table as a save block, its new pictures with it */
@@ -144,10 +162,11 @@ export function placeNewPictures(
     } = fb as Extract<EditorSaveBlock, { retarget?: unknown }>
     let { xml } = block
     if (replaceImage) xml = onPicture(xml, replaceImage.rId, (run) => retarget(run, replaceImage))
-    for (const { xml: old, image } of drawings ?? [])
-      xml = xml.replace(old, () =>
-        old.startsWith(STAND_IN) ? drawing(image) : retarget(old, image),
-      )
+    for (const { xml: old, image } of drawings ?? []) {
+      const next = old.startsWith(STAND_IN) ? drawing(image) : retarget(old, image)
+      // a text box and its VML twin share a new drawing
+      xml = xml[old.startsWith(STAND_IN) ? 'replaceAll' : 'replace'](old, () => next)
+    }
     return { ...block, xml }
   })
   const out: SaveOptions = { ...options }

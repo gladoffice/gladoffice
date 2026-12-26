@@ -22,6 +22,7 @@ import {
 } from '@gladoffice/docx-engine'
 import { dropActiveSubEditor, notifySubEditorState, setActiveSubEditor } from './active-editor'
 import { inlineToRuns, runsToInline, type PmNode } from './convert'
+import { ptabAlignment } from './decoration-extensions/tab-stops'
 import { TextboxParagraph, textboxSubExtensions } from './extensions'
 import { RunPictureExtension } from './extensions/run-picture-plugin'
 import { hfParasOf, hfPictureSize } from './hf-text'
@@ -213,6 +214,10 @@ function paraFromNode(node: PmNode, template: HfParagraph): HfParagraph {
   const runs = inlineToRuns(fieldJoin(node.content ?? []))
   const anchors = runs.filter(isAnchorRun)
   const para: HfParagraph = { ...template, runs: runs.filter((r) => !isAnchorRun(r)) }
+  if (template.ptabAligns)
+    para.ptabAligns = para.runs.flatMap(({ text, ptab }) =>
+      Array.from(text.matchAll(/\t/g), () => (ptab ? ptabAlignment(ptab) : undefined)),
+    )
   if (anchors.length) para.anchors = anchors
   else delete para.anchors
   delete para.cells

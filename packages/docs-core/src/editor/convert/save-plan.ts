@@ -11,7 +11,7 @@ import {
   patchDrawingExtent,
   patchTextboxSizes,
   patchShapeStyles,
-  patchTextboxParas,
+  textboxBlock,
   blockRunGroups,
   firstElement,
   generateTableModelXml,
@@ -55,6 +55,7 @@ import {
   imagePatchOf,
   tableTextsPatch,
   tableTextsPatchFromModel,
+  boxStillEmpty,
   textboxParasPatch,
   textboxSizesPatch,
   textboxStylesPatch,
@@ -598,7 +599,6 @@ function* planSave(
         ) {
           changedCount++
           let xml = original.originalXml
-          if (textboxTexts) xml = patchTextboxParas(xml, textboxTexts)
           if (textboxSizes) xml = patchTextboxSizes(xml, textboxSizes)
           if (textboxStyles) xml = patchShapeStyles(xml, textboxStyles)
           for (const change of [...shapeWrapChanges].sort((a, b) => b.index - a.index)) {
@@ -636,7 +636,7 @@ function* planSave(
               rank,
             )
           }
-          pushBlock({ kind: 'xml', xml })
+          pushBlock(textboxBlock(xml, textboxTexts))
         } else if (fieldText && original.originalXml) {
           changedCount++
           pushBlock({ kind: 'xml', xml: patchFieldParagraphXml(original.originalXml, fieldText) })
@@ -699,18 +699,14 @@ function* planSave(
         }
         // patch textbox paragraphs for newly-inserted textboxes/shapes with text
         const genTextboxes = node.attrs?.textboxes as TextboxDisplay[] | null
-        const hasNonEmptyTextbox =
-          genTextboxes != null &&
-          genTextboxes.length > 0 &&
-          genTextboxes.some((box) => box.paras.some((p) => p.runs.some((r) => r.text !== '')))
-        if (hasNonEmptyTextbox) {
-          // editor-built XML has exactly one txbxContent per box, in box order
-          xml = patchTextboxParas(xml, {
-            byIndex: genTextboxes!.map((box) =>
-              box.paras.map((p) => ({ runs: mergeRuns(p.runs), align: p.align ?? null })),
-            ),
-          })
-        }
+        // editor-built XML has exactly one txbxContent per box, in box order
+        const patches = genTextboxes?.some((box) => !boxStillEmpty(box.paras))
+          ? {
+              byIndex: genTextboxes.map((box) =>
+                box.paras.map((p) => ({ runs: mergeRuns(p.runs), align: p.align ?? null })),
+              ),
+            }
+          : null
         // persist resize/autogrow of newly-inserted single-box shapes/lines;
         // horizontal lines keep their zero-height extent (display box is a grab band)
         const genBox = genTextboxes?.length === 1 ? genTextboxes[0] : null
@@ -739,7 +735,7 @@ function* planSave(
         }
         const genZ = node.attrs?.imageZOrder != null ? Number(node.attrs.imageZOrder) : undefined
         if (genZ !== undefined) xml = applyShapeZOrderAt(xml, { boxIndex: 0 }, genZ)
-        pushBlock({ kind: 'xml', xml })
+        pushBlock(textboxBlock(xml, patches))
       } else if (node.attrs?.genImage) {
         changedCount++
         const image = { ...(node.attrs.genImage as NewImage) }

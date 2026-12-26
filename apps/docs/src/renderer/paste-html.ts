@@ -51,11 +51,10 @@ import type { Hold } from './paste-queue'
 Object.assign(pasteReader, {
   cellBorders: pastedCellBorders,
   control: pastedControl,
-  // ProseMirror hands over the HTML only; a text box has no part to put a picture in
-  pictures: (source: string, view: EditorView) => {
+  // ProseMirror hands over the HTML only.
+  pictures: (source: string) => {
     const event = window.event as ClipboardEvent | undefined
-    const header = view.dom.classList.contains('page-hf-editor')
-    const rtf = header && event?.clipboardData?.getData('text/rtf')
+    const rtf = event?.clipboardData?.getData('text/rtf')
     const { html, missing } = withRtfPictures(source, rtf || '')
     if (missing) noteMissingPictures()
     return html

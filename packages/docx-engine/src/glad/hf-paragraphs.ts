@@ -12,7 +12,7 @@ import {
 } from '../types'
 import { attrsOf, type XNode } from '../xml-utils'
 import type { InlineSdt } from './model'
-import { editedParagraph, isReadAs } from './paragraph-merge'
+import { editedParagraph, isReadAs, itemsOf, partsOf } from './paragraph-merge'
 import { RUN_PICTURES } from './picture-runs'
 import { firstElement } from './values'
 
@@ -93,9 +93,10 @@ const PICTURE = new RegExp(`<(?:${[...RUN_PICTURES].join('|')})[\\s/>]`)
  */
 function canRewriteHfPara(pXml: string, model: HfParagraph): boolean {
   let depth = 0
-  for (const piece of pXml.split(/(?=w:fldCharType="(?:begin|end)")/)) {
-    if (piece.startsWith('w:fldCharType="')) depth += piece.includes('="begin"') ? 1 : -1
-    if (depth < 0 || (depth > 0 && holdsPicture(piece))) return false
+  for (const { key, xml } of itemsOf(partsOf(pXml)[2])) {
+    if (key === 'w:fldCharbegin') depth++
+    if (key === 'w:fldCharend') depth--
+    if (depth < 0 || (depth > 0 && holdsPicture(xml))) return false
   }
   if (depth) return false
   return !holdsPicture(pXml) || isReadAs(pXml, lineWriter(pXml, model, model, {})(model))
