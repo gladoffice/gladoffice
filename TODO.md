@@ -202,6 +202,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Two screens: check by hand that a web link clicked in the presenter window opens where the presenter sees it
     - [x] macOS: Cmd+Q during Presenter View, then Cancel, closes the presenter window — done, eee8204d3f
     - [ ] Test a .ppt protected by PowerPoint itself
+    - [ ] Slides and Design: a pasted, dropped or library picture lands on the page shown when it has loaded, not on the page it was started on (2026-12-26; a mend that moved the whole paste path was not taken: ../tmp/cx/lateselection-artboard.patch).
     - [x] An opened deck under PowerPoint's 1 inch minimum size (728 x 90 px saves 0.625 in) is saved without a word (by report) — done, 744d6eb657
     - [x] Save as PowerPoint: effects follow the paragraph's number, not its text — done, 37186c84b8, e93302ebde
     - [x] Save as PowerPoint: an empty first line before a break, joined with the next, turns a later break into a new paragraph — done, a0cec8466f
