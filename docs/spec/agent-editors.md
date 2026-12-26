@@ -895,6 +895,19 @@ Acceptance (`packages/platform/tests/op-alias.test.ts`, `packages/cli/tests/batc
 - `a unit is never read from a word in a description`
 - `image setLayer opacity below 1 warns opacity_scale`
 
+## Choices
+
+A field that takes one of a list of values refuses any other value, and the refusal names the
+values it takes; an op never falls back to a default (an unknown `tableStructure.kind` once
+deleted a column). Slides ops have no schemas: their choices are in `CHOICES`
+(`packages/pptx-ops/src/glad/choices.ts`), checked before the op runs. Only a value that may have
+several shapes (a colour, a fill) is refused without the names. Two tests send a nonsense value
+to every such field; they take the fields from the catalogs, so a new op is covered or fails:
+
+- `packages/cli/tests/op-choices.test.ts` (every domain but Slides):
+  `a field with a list of values refuses another value and names the choices`
+- `packages/pptx-ops/tests/glad/choices.test.ts` (Slides)
+
 ## Lifecycle
 
 Both editors build their surface with `createAgentSurface` from

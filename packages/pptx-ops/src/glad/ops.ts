@@ -23,6 +23,7 @@ import {
 } from '../ops/registry'
 import { resolveChart } from '../ops/table-ops'
 import { chartPatch, chartTextFields } from './chart-fields'
+import { requireChoices } from './choices'
 import './layout-ops'
 import { refuseRepeatedIds } from './repeated-ids'
 
@@ -281,6 +282,7 @@ function hasHeaderFooter(slide: Slide, index: number, settings: HeaderFooterOpti
 for (const name of opNames())
   extend(name, (theirs) => ({
     validate(op, ctx) {
+      requireChoices(op)
       refuseRepeatedIds(op, ctx)
       theirs.validate(op, ctx)
     },
