@@ -3,7 +3,7 @@
 // Refresh on one made since the file was opened, before and after a save.
 import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
-import { ICommandService } from '@univerjs/core'
+import { CellValueType, ICommandService } from '@univerjs/core'
 import { SortRangeCommand } from '@univerjs/sheets-sort'
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { readSheetFeatures } from '../src/renderer/ai/workbook-readers'
@@ -259,6 +259,17 @@ it('a PivotTable reads its source sheet by any name, not the sheet that took the
   expect(cells('F2:G3').map((row) => row[1])).toEqual([13, 13])
   expect(pivotSourceSheetId(f.state, 'xl/pivotTables/pivotTable1.xml')).toBe('data')
   expect(readSheetFeatures(f.refs, 'data')).toContain(' source=Sales 2026!A1:C5 ')
+})
+
+it('Refresh keeps a new text code 007 apart from 7', async () => {
+  f.select('F2')
+  f.worksheet.getRange('A2').setValue(7)
+  expect(handleRefreshPivot(ctx)).toBeNull()
+  f.worksheet.getRange('A2').setNumberFormat('000')
+  f.worksheet.getRange('A3').setValue({ v: '007', t: CellValueType.STRING })
+  expect(handleRefreshPivot(ctx)).toBeNull()
+  expect(cells('G4:G6')).toEqual([[1], [2], [15]])
+  expect((await saved())[0]!.rows).toEqual([['East', 'West', '7', '007']])
 })
 
 it('members that differ only in case are one, on screen, after Refresh and in the records', async () => {

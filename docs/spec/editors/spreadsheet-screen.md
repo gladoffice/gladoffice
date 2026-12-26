@@ -278,8 +278,9 @@ and by button, and still takes keys`.
   in Excel; "007" and 7, or "East" with a space behind and without, are two. Making, Refresh, a slicer
   and the saved records place a row in the same member (`packages/xlsx-gateway/src/glad/pivot-members.ts`).
   At Refresh a cell that is no member's text goes to the one with the same number, such as 7 shown as
-  7.00 since, or the same text without the spaces around it: "007" or "East " typed since joins 7 or
-  "East" until the PivotTable is laid out anew.
+  7.00 since, or the same text without the spaces around it. A text code with leading zeros keeps
+  its own row even when typed after the PivotTable was made.
+  Acceptance: `Refresh keeps a new text code 007 apart from 7`.
   Until 2026-12-25 "East" and "east" were two rows, and Refresh wrote the sum of both in each.
 - After Edit PivotTable, by the dialog or the assistant, its slicers show the members that are shown and
   its timelines no range. A panel goes when the new layout has nothing for it: its field was taken out,
