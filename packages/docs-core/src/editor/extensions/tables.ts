@@ -425,7 +425,8 @@ export const DocTable = Node.create({
       const sizeGrid = (decos: readonly Decoration[]) => {
         const vertical = decos.some((d) => d.spec.vertical)
         if (!cols.length || vertical === !!cols[0].style.height) return
-        table.style.setProperty('height', vertical ? table.style.width : '', 'important')
+        const height = table.style.width.replaceAll('--doc-content-w', '--col-w')
+        table.style.setProperty('height', vertical ? height : '', 'important')
         for (const col of cols) col.style.height = vertical ? col.style.width : ''
       }
       sizeGrid(decorations)

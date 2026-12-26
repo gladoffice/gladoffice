@@ -37,7 +37,7 @@ import {
 } from '@gladoffice/docs-core/pagination'
 import { flowRects } from '@gladoffice/docs-core/upright-rects'
 import type { SectionInfo } from '@gladoffice/docx-engine'
-import { verticalPageCss } from '../src/renderer/pagination-preview-model'
+import { cloneBlockHtml, verticalPageCss } from '../src/renderer/pagination-preview-model'
 
 const section = (
   over: Partial<SectionInfo['settings']> = {},
@@ -61,6 +61,10 @@ const section = (
   }) as unknown as SectionInfo
 
 const vertical = section({ textDirection: 'tbRl' })
+const verticalCss = readFileSync(
+  join(__dirname, '../src/renderer/styles-vertical-text.css'),
+  'utf8',
+)
 const [geom] = sectionGeoms([vertical])
 const FILL = geom.contentHeight
 const LINE = geom.contentWidth!
@@ -341,10 +345,7 @@ describe('vertical-text pages', () => {
 
   it('consecutive page gaps after a vertical paragraph leave the same page breaks as print', () => {
     const style = document.head.appendChild(document.createElement('style'))
-    style.textContent = readFileSync(
-      join(__dirname, '../src/renderer/styles-vertical-text.css'),
-      'utf8',
-    )
+    style.textContent = verticalCss
     const page = document.body.appendChild(document.createElement('div'))
     page.className = 'doc-page measuring-columns measuring-natural'
     const gap = document.createElement('div')
@@ -462,6 +463,44 @@ describe('vertical-text pages', () => {
       expect(cols.map((col) => col.style.cssText)).toEqual(horizontal)
     })
     expect(saved(result).bytes).toEqual(bytes)
+  })
+
+  it('vertical tables keep their alignment and indent on the canvas and sheets', async () => {
+    const sheet = document.body.appendChild(document.createElement('div'))
+    sheet.className = 'pv-page'
+    sheet.dataset.pvPage = '0'
+    try {
+      for (const align of ['center', 'left', 'right', 'indent']) {
+        const prop =
+          align === 'indent' ? '<w:tblInd w:w="360" w:type="dxa"/>' : `<w:jc w:val="${align}"/>`
+        const table =
+          `<w:tbl><w:tblPr>${prop}<w:tblW w:type="dxa" w:w="9015"/></w:tblPr>` +
+          '<w:tblGrid><w:gridCol w:w="9015"/></w:tblGrid><w:tr><w:tc><w:p/></w:tc></w:tr></w:tbl>'
+        await editAndSave({ bodyXml: table + '<w:p/>' + table }, ({ view }) => {
+          const canvas = document.body.appendChild(view.dom)
+          canvas.classList.add('doc-page')
+          const tables = [...canvas.querySelectorAll('table')]
+          const margins = tables.map(({ style }) => [style.marginLeft, style.marginRight])
+          const blocks = tables.map((el, i) => block(i, i * 60, 30, { el, fixedWidthPx: 601 }))
+          const slices = [{ start: 0, end: 90, section: 0 }]
+          setColumnLayout(view, verticalTextSpecs(blocks, slices, [vertical], [geom]))
+          const css = verticalPageCss(blocks, slices, [vertical], [geom])
+          sheet.innerHTML = `<style>${verticalCss}${css}</style><div class="doc-page pv-content">${tables.map(cloneBlockHtml).join('')}</div>`
+          for (const page of [canvas, sheet]) {
+            const drawn = [...page.querySelectorAll('table')]
+            expect(drawn.map(({ style }) => [style.marginLeft, style.marginRight])).toEqual(margins)
+            for (const el of drawn) {
+              expect(getComputedStyle(el).getPropertyValue('--doc-content-w')).toBe('')
+              expect(el.style.height).toContain('601px')
+              expect(el.style.height).toContain('--col-w')
+            }
+          }
+          canvas.remove()
+        })
+      }
+    } finally {
+      sheet.remove()
+    }
   })
 
   it('a vertical table moves a row whole and divides an overlong row between lines', () => {

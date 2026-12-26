@@ -11,7 +11,7 @@ import { leftOutPieces, markLeftOut, type DisplayStyles } from './left-out-text'
 import { firstElement } from './values'
 
 export function separatorOf(paras: string[], read: NoteParagraphReader) {
-  const [first, ...rest] = paras.map((xml) => {
+  return paras.map((xml) => {
     const { styleId, spacing } = read(xml)
     const pictureHeights = xml.split(/<w:(?:br|cr)\b[^>]*>/).map((line) => {
       let height = 0
@@ -21,7 +21,6 @@ export function separatorOf(paras: string[], read: NoteParagraphReader) {
     })
     return { styleId, spacing, pictureHeights }
   })
-  return first && { ...first, rest }
 }
 
 /** the note's display run, raised, lowered or hidden as the run it was read from, an empty field labelled */

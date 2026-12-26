@@ -680,14 +680,14 @@ describe('separator paragraph', () => {
       'footnote',
       standaloneNoteParagraphReader(),
     )
-    expect(sep?.spacing).toMatchObject({ afterTwips: 0, lineRule: 'auto', lineRawTwips: 240 })
-    expect(sep?.styleId).toBeUndefined()
+    expect(sep![0].spacing).toMatchObject({ afterTwips: 0, lineRule: 'auto', lineRawTwips: 240 })
+    expect(sep![0].styleId).toBeUndefined()
   })
 
   it('a bare separator paragraph resolves through the defaults like any note paragraph', () => {
     const sep = parseNoteSeparator(part(''), 'footnote', standaloneNoteParagraphReader())
-    expect(sep).toBeDefined()
-    expect(sep?.spacing?.lineRawTwips).toBeUndefined()
+    expect(sep).toHaveLength(1)
+    expect(sep![0].spacing?.lineRawTwips).toBeUndefined()
   })
 
   it('does not read a self-closing separator entry as the opener of the next entry', () => {

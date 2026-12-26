@@ -38,9 +38,6 @@
 .doc-page table.doc-vert-block :is(td, th) > * {
   --doc-lead-shift: 0px !important;
 }
-.doc-page table.doc-vert-block {
-  --doc-content-w: var(--col-w);
-}
 /* a cell's width would be the thickness of its row */
 .doc-page .doc-vert-block :is(td, th) {
   width: auto !important;

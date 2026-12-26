@@ -1614,11 +1614,10 @@ export interface NoteInfo {
   revisionsResolved?: RevisionResolution[]
 }
 
-/** the notes part's separator paragraph (w:type="separator"): its style and resolved spacing size the separator row */
-export interface NoteSeparator {
-  styleId?: string
-  spacing?: NoteInfo['spacing']
-}
+/** the separator paragraphs (w:type="separator"): their styles and resolved spacing size the separator row */
+export type NoteSeparator = Array<
+  Pick<NoteInfo, 'styleId' | 'spacing'> & { pictureHeights: number[] }
+>
 
 /** display-only run of a field result: the Run subset the passthrough renderer paints */
 export type FieldRun = Pick<

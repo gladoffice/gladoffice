@@ -76,11 +76,6 @@ declare module '../notes' {
 }
 
 declare module '../types' {
-  interface NoteSeparator {
-    pictureHeights: number[]
-    rest: Omit<NoteSeparator, 'rest'>[]
-  }
-
   interface NoteRun {
     /** drawn in place of the text a field without a result does not have (display only) */
     label?: string

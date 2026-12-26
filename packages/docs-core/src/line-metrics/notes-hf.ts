@@ -341,7 +341,7 @@ export function noteSeparatorPx(
   const sep = parsed.footnoteSeparator
   if (!sep) return undefined
   let height = 0
-  for (const p of [sep, ...sep.rest]) {
+  for (const p of sep) {
     const style = resolveNoteStyle(parsed, p.styleId, p.spacing)
     const line = noteLineHeightPx(docGrid, style)
     height += (style.spaceBeforeTwips! + style.spaceAfterTwips!) / 15

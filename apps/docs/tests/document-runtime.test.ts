@@ -4,7 +4,11 @@ import { flushSync } from 'svelte'
 import type { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
 import { applyTocPageDisplays } from '@gladoffice/docs-core/editor/toc-refresh'
-import { applyBlockMeta } from '@gladoffice/docs-core/pagination'
+import {
+  applyBlockMeta,
+  applyRowNotes,
+  computeSectionedSlicesF2,
+} from '@gladoffice/docs-core/pagination'
 import { buildDocx, NESTED_TABLE_XML } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { notesPart } from './helpers/notes'
 import { NS, PICTURE_RELS, pictureRun } from './helpers/sub-editor-pictures'
@@ -88,22 +92,27 @@ it('the pages carry the footnotes whose marks stand in the text now', async () =
   expect(pages().bands).toHaveLength(21)
 })
 
-it('a footnote in a nested table takes room on the page of its row', async () => {
+it('a nested footnote and its separator take room only on the page of their row', async () => {
   const bodyXml = NESTED_TABLE_XML.replace(
     '<w:tr>',
-    '<w:tr><w:tc><w:p/></w:tc><w:tc><w:p/></w:tc></w:tr><w:tr>',
+    '<w:tr><w:tc><w:p/></w:tc><w:tc><w:p/></w:tc></w:tr>'.repeat(2) + '<w:tr>',
   ).replace('<w:t>InnerA</w:t>', '<w:footnoteReference w:id="1"/>')
   const bytes = await buildDocx({ bodyXml, ...notesPart('footnote', [1]) })
   const { controller } = await openWithFootnotes('Nested.docx', bytes)
   const el = controller.editor.view.dom.querySelector('table')!
   el.querySelector('[data-note-ref]')!.getBoundingClientRect = () => new DOMRect(0, 110, 8, 12)
-  const blocks = [{ el, top: 0, height: 150 }]
+  const tableRows = Array.from(el.rows, () => ({ height: 50 }))
+  const blocks = [{ el, top: 0, height: 150, tableRows }]
   applyBlockMeta(blocks, controller.blockMetaOf)
-  const pages = controller.pageFootnotesOf(blocks, [
-    { start: 0, end: 100, section: 0 },
-    { start: 100, end: 150, section: 0 },
-  ])
-  expect(pages.map((page) => page.map((n) => n.text))).toEqual([[], ['note 1']])
+  applyRowNotes(el, tableRows, controller.blockMetaOf(undefined, el)!.footnoteBands!)
+  const slices = computeSectionedSlicesF2(
+    [...blocks, { top: 150, height: 20 }],
+    [{ contentHeight: 100, forceBreak: false }],
+    170,
+  )
+  expect(slices.map((s) => s.start)).toEqual([0, 100, 150])
+  const pages = controller.pageFootnotesOf(blocks, slices)
+  expect(pages.map((page) => page.map((n) => n.text))).toEqual([[], ['note 1'], []])
   expect(blocks[0].height).toBe(150 + pages[1][0].height)
 })
 
