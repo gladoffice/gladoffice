@@ -3,6 +3,7 @@
 // docs/spec/editors/spreadsheet.md, Cell writes: what closing the cell editor does to a cell a file
 // filled, through Univer's own commit (helpers/enter-cell.ts); the browser test (sheets-csv-save.spec.ts) uses the real flag.
 import { BooleanNumber, CellValueType, type ICellData, type IRange } from '@univerjs/core'
+import { INTERCEPTOR_POINT, SheetInterceptorService } from '@univerjs/sheets'
 import { afterEach, describe, expect, it } from 'vitest'
 import { enterCell as enter, text } from './helpers/enter-cell'
 import { disposeGrids, openedCsv } from './helpers/live-grid'
@@ -50,6 +51,32 @@ describe('closing the cell editor without a change never changes the cell', () =
     expect(cell(grid, 2)?.f).toBeUndefined()
     // nothing to fill
     expect(await enter(grid, { fill: column(0, 0) })).toMatchObject({ writes: 0 })
+  })
+})
+
+describe('Ctrl+Enter over rows a filter hides', () => {
+  const filtered = async (text: string, hidden: number[]) => {
+    const grid = await openedCsv(text)
+    const interceptors = grid.runtime.univer.__getInjector().get(SheetInterceptorService)
+    interceptors.intercept(INTERCEPTOR_POINT.ROW_FILTERED, {
+      handler: (_filtered, { row }) => hidden.includes(row),
+    })
+    return grid
+  }
+
+  it('fills the rows that show and leaves the others, in one Undo step', async () => {
+    const before = 'a,end\r\nb,end\r\nc,end\r\nd,end\r\ne,end\r\n'
+    const grid = await filtered(before, [1, 2, 4])
+    await enter(grid, { type: text('99'), fill: column(0, 4) })
+    expect(await grid.save()).toBe('99,end\r\nb,end\r\nc,end\r\n99,end\r\ne,end\r\n')
+    await grid.runtime.univerAPI.undo()
+    expect(await grid.save()).toBe(before)
+  })
+
+  it('a write of a program over the range fills every row', async () => {
+    const grid = await filtered('a,end\r\nb,end\r\nc,end\r\n', [1])
+    grid.sheet.getRange('A1:A3').setValue('x')
+    expect(await grid.save()).toBe('x,end\r\nx,end\r\nx,end\r\n')
   })
 })
 

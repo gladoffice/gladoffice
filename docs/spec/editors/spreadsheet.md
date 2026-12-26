@@ -1144,6 +1144,10 @@ workbooks`, `xlsm opens and keeps its macros on save`.
       is a number, and so is the text typed, deleted and typed again. Ctrl+Enter without a change
       fills the selection with the cell as it is, as in Excel (a patch to `@univerjs/sheets-ui`).
       A formula is not covered: Univer already leaves an unchanged one alone.
+    - **Ctrl+Enter leaves the rows a filter hides as they are** (2026-12-26, `cell-entry.ts`), as
+      Delete, Ctrl+D and a paste do, and as Excel does; it overwrote them without a word
+      (`cell-editor-live.test.ts`: `fills the rows that show and leaves the others, in one Undo step`,
+      `a write of a program over the range fills every row`).
     - Acceptance (`apps/sheets/tests/cell-writes-live.test.ts`): `a write that names no value
 changes neither value nor type`, `a plain value replaces rich text`, `text with line breaks draws on
 one line, and on its own lines once it wraps`; (`cell-editor-live.test.ts`) `closing the cell editor

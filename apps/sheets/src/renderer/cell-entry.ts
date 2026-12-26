@@ -2,7 +2,13 @@
 /// Whether the value just entered in a cell stays (docs/spec/editors/spreadsheet.md, An open
 /// cell edit). Univer enters it, asks the cell's validation, and takes a refused value back
 /// only when a rule that reads a cell or a formula has its result.
-import { SheetInterceptorService } from '@univerjs/sheets'
+import { ICommandService, ObjectMatrix, type ICellData } from '@univerjs/core'
+import {
+  getVisibleRanges,
+  SetRangeValuesCommand,
+  SheetInterceptorService,
+  type ISetRangeValuesCommandParams,
+} from '@univerjs/sheets'
 import { isManualCalculation } from './calc-options'
 import type { UniverRuntime } from './univer-state'
 
@@ -37,6 +43,32 @@ export function watchEntries(runtime: UniverRuntime): void {
     void Promise.resolve(verdict).then(given, given)
     return verdict
   }
+  fillShownRows(runtime)
+}
+
+/** Ctrl+Enter leaves the rows a filter hides as they are, as Delete, Ctrl+D and a paste do. */
+function fillShownRows(runtime: UniverRuntime): void {
+  const injector = runtime.univer.__getInjector()
+  injector.get(ICommandService).beforeCommandExecuted(({ id, params }) => {
+    if (id !== SetRangeValuesCommand.id) return
+    const entry = params as ISetRangeValuesCommandParams
+    const { range, value, unitId, subUnitId } = entry
+    // only the cell editor names its Undo step
+    if (!entry.redoUndoId || !range || range.startRow === range.endRow) return
+    const shown = injector.invoke((get) => getVisibleRanges([range], get, unitId, subUnitId))
+    if (
+      shown.length === 1 &&
+      shown[0]!.startRow === range.startRow &&
+      shown[0]!.endRow === range.endRow
+    )
+      return
+    const cells = new ObjectMatrix<ICellData>()
+    for (const { startRow, endRow, startColumn, endColumn } of shown)
+      for (let row = startRow; row <= endRow; row += 1)
+        for (let column = startColumn; column <= endColumn; column += 1)
+          cells.setValue(row, column, value as ICellData)
+    entry.value = cells.getMatrix()
+  })
 }
 
 /** Whether a cell is being edited, or a value entered has no answer yet. */
