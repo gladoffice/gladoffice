@@ -24,6 +24,7 @@ import {
   setSlideAdvanceTime,
   setSlideHidden,
   setSlideBgGraphicsHidden,
+  ungroupElement,
   withParseMemo,
 } from '@gladoffice/pptx-engine'
 import {
@@ -92,6 +93,7 @@ import {
   moveFrame,
   notWritten,
   patchGroup,
+  unflip,
   UNPLAYED,
 } from './save-elements'
 import { fitsText, same, unlabelled } from './save-compare'
@@ -142,7 +144,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   const known = new Set([...inOriginal, ...doc.pages.map((p) => p.id)])
 
   for (const [index, raw] of doc.pages.entries()) {
-    const from = base.source.pages[raw.id] ?? copies.get(raw.id)?.from
+    let from = base.source.pages[raw.id] ?? copies.get(raw.id)?.from
     const asOpened = linkedTo(before.get(raw.id) ?? copies.get(raw.id)?.old, inOriginal)
     const page = unrouted(linkedTo(raw, known), asOpened)
     const map: PptxSource['pages'][string]['elements'] = {}
@@ -189,6 +191,26 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     }
     // `from` names its shapes by the ids the import gave them
     separateCreationIds(slideOfOwnIds(opened, index))
+    const onPage = new Set(page.elements.map((e) => e.id))
+    // Ungroup in the file too, so the ordinary slide patch keeps the children's XML.
+    for (const g of asOpened.elements) {
+      if (g.type !== 'group' || onPage.has(g.id) || !g.children.some((c) => onPage.has(c.id)))
+        continue
+      const ids = from.elements[g.id]
+      if (!Array.isArray(ids) || ids.length !== 1) continue
+      const live = findBySpid(opened, index, ids[0]!)
+      if (live?.type !== 'group') continue
+      const { flipH, flipV } = live.transform
+      // The frame patch below applies the editor's rotation, including non-quarter turns.
+      live.transform.rot = 0
+      ungroupElement(opened, index, live.id)
+      from = { ...from, elements: { ...from.elements } }
+      for (const child of g.children) {
+        const c = unflip(child, g.width, g.height, flipH, flipV)
+        asOpened.elements.push({ ...c, x: g.x + c.x, y: g.y + c.y })
+        from.elements[c.id] = from.children![c.id]!
+      }
+    }
     const old = {
       ...asOpened,
       elements: hideInPlace(opened.deck.slides[index]!, page.elements, asOpened.elements, from),
@@ -348,7 +370,6 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
         }
       }
     }
-    const onPage = new Set(page.elements.map((e) => e.id))
     for (const el of old.elements) {
       const mapped = from.elements[el.id]
       if (kept.has(el.id) || !Array.isArray(mapped)) continue

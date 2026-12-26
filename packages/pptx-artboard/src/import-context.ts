@@ -123,7 +123,7 @@ export interface SlideContext {
   bySpid: Map<number, CanvasElement>
   /** the children of a slide's groups by element id: their shape id in the group */
   childSpids?: Map<string, number>
-  /** element links of the slide's top-level elements, by engine element id */
+  /** element links by engine element id, including group children */
   links: Map<string, LinkTarget>
   media: Map<string, Uint8Array>
   /** the chartex part a chart frame points at, as text */
@@ -164,7 +164,7 @@ export function indexFrames(els: SlideElement[] | undefined, into: Map<string, s
     const markers = frameMarkers(top.anchor?.originalXml ?? '')
     if (!markers.size) continue
     const visit = (el: SlideElement) => {
-      const spid = elementSpid(el) ?? (Number(el.nvId) || null)
+      const spid = elementSpid(el)
       const marker = spid != null ? markers.get(spid) : undefined
       if (marker && el.type !== 'group') into.set(el.id, marker)
       if (el.type === 'group') el.children.forEach(visit)

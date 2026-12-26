@@ -221,7 +221,7 @@ const hasMedia = (el: CanvasElement): boolean =>
 
 /** A child of a flipped group as it is in the group's own child space: the import mirrors
  * them, and mirroring again undoes it. */
-function unflip(c: CanvasElement, w: number, h: number, flipH: boolean, flipV: boolean) {
+export function unflip(c: CanvasElement, w: number, h: number, flipH: boolean, flipV: boolean) {
   if (!flipH && !flipV) return c
   const m = { ...c } as CanvasElement
   if (flipH) m.x = w - c.x - c.width
@@ -478,9 +478,7 @@ export async function patchGroup(
       return null
     }
     writeLinks(opened, index, doc, written)
-    // a connector written again keeps its glue to the group's other children (the import
-    // glues top-level shapes only); its glue to shapes outside the group is written once
-    // the page is (rebindConnectors)
+    // Glue to shapes outside the group is written once the page is (rebindConnectors).
     const glue = c.type === 'line' ? childGlue(c, ids, spids, group().anchor.originalXml) : null
     let xml = ''
     for (const x of written) {

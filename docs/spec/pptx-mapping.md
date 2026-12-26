@@ -393,6 +393,10 @@ Target: `GroupElement` (A/types.ts:229).
 
 - Children are group-local px with the scaling already applied, which is exactly the
   artboard convention. (a)
+- Each child reads its own XML as it would on the slide. Saving, reopening and
+  ungrouping keep names, picture effects, decorative marks, picture fill crops, visibility,
+  connector ends and links. A hidden child never shifts another child's link in
+  `slides read` (`group children keep the same properties as on the slide through an edit and ungroup`).
 - Group rotation → `rotation`. (a)
 - Group flips mirror child positions and geometry recursively, including the subgroups
   that hold a shape and its text; text stays readable
@@ -608,8 +612,8 @@ too, account included (`an author goes with the last comment of theirs, and the 
 
 ### Hyperlinks
 
-Element links come from `getElementLink(opened, slideIndex, elementId)`
-(E/hyperlink.ts:265), which returns a `LinkTarget` (E/hyperlink.ts:31):
+Element links come from `getSlideLinks(opened, slideIndex)` (E/hyperlink.ts),
+which pairs each linked element with its `LinkTarget`:
 
 - `{kind:'url'}` → `{ url }`, kept only if `safeLinkUrl` (A/utils/links.ts) accepts it;
 - `{kind:'slide', slideIndex}` → `{ page: pages[slideIndex].id }`;
@@ -671,7 +675,8 @@ layout`.
   engine element, or `decoration` for master and layout shapes. One engine element is one top-level artboard element (a shape with
   text is one group; a table is one table; a chart is one picture). Each element in a
   top-level PowerPoint group, in nested groups too, also gets the spid it has in its group
-  (`children`); a child a save wrote again maps to the shapes it became.
+  (`children`); a child a save wrote again maps to the shapes it became. On Ungroup,
+  the save lifts the original children onto the slide and patches them there by those ids.
 - **Shapes that share an id.** A file may give several shapes of a slide one id (pandoc does).
   Import and save then see each with an id of its own (`shape-ids.ts`): the first in document
   order keeps it, since animations, connectors and comments name that one; each other gets a
@@ -986,8 +991,8 @@ slide size is saved, whether or not the content was scaled`.
      again has new ones, so once a changed page's elements are written the glue is set
      against the slide's final shape ids, whichever of the connector and its shapes
      changed. An end the document glues goes to its element's shape. An end glued only
-     in the file (the import leaves out glue whose site is not ours, and glue in a
-     group) follows its shape's original id to the new one, or comes unglued when that
+     in the file (the import leaves out glue whose site is not ours) follows its
+     shape's original id to the new one, or comes unglued when that
      shape went (a new shape may take a removed one's id). Glue that does not change
      leaves the connector's XML as it was. Acceptance: `saving onto the original keeps
 the glue when only the connector changed`, `… when only a shape it is glued to

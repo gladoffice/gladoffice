@@ -195,6 +195,8 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
 - `src/index.ts`, `src/zip.ts`, `src/parse.ts`, `src/master-edit.ts`: `includeHidden` lets the editor
   read hidden shapes in slides, masters and layouts. Tests: `packages/pptx-artboard/tests/hidden.test.ts`
   and `packages/pptx-artboard/tests/masters.test.ts`.
+- `src/parse.ts`, `src/hyperlink.ts`: a group member carries its own XML for the same property
+  and link readers as a slide shape (`packages/pptx-artboard/tests/save-group.test.ts`).
 - `src/parse.ts`, `src/placeholder.ts`, `src/theme.ts`: the parser that keeps a master's and a
   theme's tree for every slide. Tests: `tests/glad/parse-memo.test.ts`,
   `packages/pptx-artboard/tests/save-parses.test.ts`. In `parse.ts` also a SmartArt node filled with a picture. Test:
