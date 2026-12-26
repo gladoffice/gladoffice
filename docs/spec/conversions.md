@@ -692,9 +692,10 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
   every slide keeps its page's lines, running headers included (2026-11-19; before, they
   were removed from every slide and lost). A line leaves the page only when it is written in
   the header or footer; a third repeated line stays in the text of every page. The one
-  exception is a line that is only a page number and counts with the pages: when it cannot
-  become a PAGE field (numbering from 5, or i, ii, iii), it is removed from Word's text and
-  kept in Excel's cells (2026-12-22).
+  exception is a page number that counts with the pages in a consistent position (which can
+  alternate on facing pages), outside the body but possibly beside another running line.
+  When it cannot become a PAGE field (numbering from 5, or i, ii, iii), Word omits it and
+  Excel keeps it in the cells (`Word keeps running row numbers in the body`).
 - **Links in PDF → Excel** (`packages/pdf2docx/src/glad/cell-links.ts`, 2026-12-25): a cell links to
   the site or page that its text links to; a page is cell A1 of the sheet that holds it. A cell
   holds one link in Excel, so the first is kept, and one longer than 2,079 characters is left out,

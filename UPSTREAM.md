@@ -17,7 +17,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | font-metrics | `6f20ab6380`    | 14            |
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
-| pdf2docx     | `6f20ab6380`    | 181           |
+| pdf2docx     | `6f20ab6380`    | 215           |
 | pptx-engine  | `6f20ab6380`    | 226           |
 | pptx-ops     | `6f20ab6380`    | 37            |
 | pptx-render  | `6f20ab6380`    | 27            |
@@ -159,8 +159,8 @@ that no test misses. A whole engine takes hours.
   numbered list goes on counting over a page break. Tests: `tests/glad/margins.test.ts`,
   `tests/glad/list-over-pages.test.ts`.
 - `src/analyze/furniture.ts`, `src/analyze/footnotes.ts`: a repeated line leaves the page only when
-  the header or footer carries it; a two-page document has headers too. Page numbers must
-  line up at the page edge (`src/glad/page-numbers.ts`). Tests:
+  the header or footer carries it. A two-page document has headers too. Page numbers align
+  by page parity outside the body (`src/glad/page-numbers.ts`). Tests:
   `tests/glad/furniture.test.ts`, and `tests/furniture.test.ts`, where upstream expects one copy
   to stay.
 - `src/analyze/vector.ts`: a watermark over the text is not rasterized with it, nor a small table
