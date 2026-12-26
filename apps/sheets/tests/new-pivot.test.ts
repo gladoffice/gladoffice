@@ -326,6 +326,53 @@ it.each(['new', "the file's"])(
   },
 )
 
+describe('a PivotTable laid out anew', () => {
+  /** the rows by one field, with the Sum of Sales or with that and the Count */
+  const edit = (field: number, ...aggs: string[]) => {
+    f.select('F2')
+    const { sourceRange } = pivotEditInitial(ctx)!
+    return handleEditPivotApply(ctx, {
+      sourceRange,
+      rowFieldIndices: [field],
+      colFieldIndices: [],
+      groupings: [],
+      labelFilters: [],
+      valueFilters: [],
+      values: aggs.map((agg) => ({ fieldIndex: 2, agg })),
+      targetCell: 'F1',
+    } as never)
+  }
+
+  it('leaves the cells beside it that neither layout has', () => {
+    expect(edit(1, 'sum')).toBeNull()
+    expect(cells('F5:G5')[0]![1]).toBe(15)
+    f.worksheet.getRange('H5').setValue('mine')
+    // a column more and a row less: F1:G5 becomes F1:H4
+    expect(edit(0, 'sum', 'count')).toBeNull()
+    expect(cells('F4:H5')).toEqual([
+      ['Grand Total', 15, 4],
+      [null, null, 'mine'],
+    ])
+  })
+
+  it('is refused over a formula that shows an empty text', async () => {
+    const formula = '=IF(A3="East","","X")'
+    f.worksheet.getRange('H3').setValue({ f: formula, v: '' })
+    f.worksheet.getRange('F5').setValue({ f: formula, v: '' })
+    await settle()
+    const before = cells('F1:H5')
+    expect(edit(0, 'sum', 'count')).toBe(t('appPivotRelayoutOverlap'))
+    f.worksheet.getRange('A5').setValue('North')
+    f.select('F2')
+    expect(handleRefreshPivot(ctx)).toBe(t('appPivotGrowConflict'))
+    expect(cells('F1:H5')).toEqual(before)
+    expect(['H3', 'F5'].map((at) => f.worksheet.getRange(at).getFormulas()[0]![0])).toEqual([
+      formula,
+      formula,
+    ])
+  })
+})
+
 it('Refresh All leaves out a PivotTable whose sheet was deleted', async () => {
   await f.runOps([
     {

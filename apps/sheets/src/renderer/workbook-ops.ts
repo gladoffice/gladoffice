@@ -38,6 +38,7 @@ import {
   PIVOT_SOURCE_COL_LIMIT,
   PIVOT_SOURCE_ROW_LIMIT,
   PivotLayoutError,
+  type PivotArea,
   type PivotLayout,
   type PivotLayoutErrorCode,
 } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
@@ -336,6 +337,32 @@ const LAYOUT_ERROR_KEYS = {
   needsValues: 'appPivotNeedsValues',
 } satisfies Partial<Record<PivotLayoutErrorCode, Parameters<typeof t>[0]>>
 
+/** Lays a PivotTable's new cells over its old ones and touches no cell of neither. What else stands
+ *  where it grows refuses it, a formula also when it shows an empty text. */
+function replacePivotCells(
+  sheet: UniverWorksheet,
+  old: PivotArea,
+  at: { row: number; column: number },
+  block: readonly (readonly (string | number | null)[])[],
+  refusal: 'appPivotRelayoutOverlap' | 'appPivotGrowConflict',
+): void {
+  const now = sheet.getRange(at.row, at.column, block.length, block[0]!.length)
+  const formulas = now.getFormulas()
+  const isTaken = now.getValues().some((line, r) =>
+    line.some((value, c) => {
+      const [row, column] = [at.row + r, at.column + c]
+      const cell = { startRow: row, endRow: row, startColumn: column, endColumn: column }
+      return ((value ?? '') !== '' || formulas[r]![c]) && !areasOverlap(cell, old)
+    }),
+  )
+  if (isTaken) throw new Error(t(refusal))
+  const [rows, columns] = [old.endRow - old.startRow + 1, old.endColumn - old.startColumn + 1]
+  sheet
+    .getRange(old.startRow, old.startColumn, rows, columns)
+    .setValues(Array.from({ length: rows }, () => pivotRow(Array<null>(columns).fill(null))))
+  now.setValues(block.map(pivotRow))
+}
+
 export function applyAiPivotAdd(
   runtime: UniverRuntime,
   state: LazyWorkbookState,
@@ -420,37 +447,7 @@ export function applyAiPivotAdd(
 
   if (relayout) {
     const old = relayout.oldBounds
-    // Grown parts must be empty (same criteria as refresh growth); shrunken
-    // parts are cleared via the union write.
-    const assertEmpty = (row: number, column: number, rows: number, columns: number): void => {
-      if (rows <= 0 || columns <= 0) return
-      const values = targetSheet.getRange(row, column, rows, columns).getValues() as (
-        string | number | boolean | null | undefined
-      )[][]
-      if (
-        values.some((line) =>
-          line.some((value) => value !== null && value !== undefined && value !== ''),
-        )
-      ) {
-        throw new Error(t('appPivotRelayoutOverlap'))
-      }
-    }
-    assertEmpty(old.endRow + 1, old.startColumn, location.endRow - old.endRow, width)
-    assertEmpty(
-      old.startRow,
-      old.endColumn + 1,
-      Math.min(old.endRow, location.endRow) - old.startRow + 1,
-      location.endColumn - old.endColumn,
-    )
-    const totalRows = Math.max(height, old.endRow - old.startRow + 1)
-    const totalColumns = Math.max(width, old.endColumn - old.startColumn + 1)
-    const padded = Array.from({ length: totalRows }, (_, rowIndex) => {
-      const row = matrix[rowIndex] ?? []
-      return Array.from({ length: totalColumns }, (_, colIndex) => row[colIndex] ?? null)
-    })
-    targetSheet
-      .getRange(anchor.row, anchor.column, totalRows, totalColumns)
-      .setValues(padded.map(pivotRow))
+    replacePivotCells(targetSheet, old, anchor, matrix, 'appPivotRelayoutOverlap')
   } else {
     targetSheet.getRange(anchor.row, anchor.column, height, width).setValues(matrix.map(pivotRow))
   }
@@ -598,30 +595,8 @@ export function applyGrownPivotOutput(
   const width = labelCols + (data[0]?.length ?? 0)
   const height = 1 + data.length
 
-  // Newly occupied areas (the downward/rightward growth) must be empty to
-  // avoid overwriting user content.
-  const assertAreaEmpty = (row: number, column: number, rows: number, columns: number): void => {
-    if (rows <= 0 || columns <= 0) return
-    const values = target.getRange(row, column, rows, columns).getValues() as (
-      string | number | boolean | null | undefined
-    )[][]
-    if (
-      values.some((line) =>
-        line.some((value) => value !== null && value !== undefined && value !== ''),
-      )
-    ) {
-      throw new Error(t('appPivotGrowConflict'))
-    }
-  }
   const newEndRow = oldBounds.startRow + height - 1
   const newEndColumn = oldBounds.startColumn + width - 1
-  assertAreaEmpty(oldBounds.endRow + 1, oldBounds.startColumn, newEndRow - oldBounds.endRow, width)
-  assertAreaEmpty(
-    oldBounds.startRow,
-    oldBounds.endColumn + 1,
-    Math.min(oldBounds.endRow, newEndRow) - oldBounds.startRow + 1,
-    newEndColumn - oldBounds.endColumn,
-  )
 
   // Header row: row-field names + each column line's caption.
   const headerRow: (string | number | null)[] = [
@@ -679,17 +654,8 @@ export function applyGrownPivotOutput(
     block.push([...labels, ...(data[index] ?? [])])
   })
 
-  // The write area is the union of old and new: when the layout shrinks, the
-  // old area's extra rows/columns are cleared too.
-  const totalRows = Math.max(height, oldBounds.endRow - oldBounds.startRow + 1)
-  const totalColumns = Math.max(width, oldBounds.endColumn - oldBounds.startColumn + 1)
-  const padded = Array.from({ length: totalRows }, (_, rowIndex) => {
-    const row = block[rowIndex] ?? []
-    return Array.from({ length: totalColumns }, (_, colIndex) => row[colIndex] ?? null)
-  })
-  target
-    .getRange(oldBounds.startRow, oldBounds.startColumn, totalRows, totalColumns)
-    .setValues(padded.map(pivotRow))
+  const at = { row: oldBounds.startRow, column: oldBounds.startColumn }
+  replacePivotCells(target, oldBounds, at, block, 'appPivotGrowConflict')
 
   return (
     `${columnLabel(oldBounds.startColumn)}${oldBounds.startRow + 1}` +

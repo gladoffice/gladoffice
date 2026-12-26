@@ -301,6 +301,11 @@ and by button, and still takes keys`.
   its timelines no range. A panel goes when the new layout has nothing for it: its field was taken out,
   or the PivotTable is the file's, whose new definition is read after a save. Undo brings it back. The
   assistant is registered once, so the panels are read live (`apps/sheets/src/renderer/app/live-state.ts`).
+- Edit PivotTable, Refresh and a slicer write only cells of the old and the new layout
+  (`replacePivotCells`, `apps/sheets/src/renderer/workbook-ops.ts`). Anything else where the
+  PivotTable grows refuses the change, a formula also when it shows an empty text. Until 2026-12-26 a
+  layout with more columns and fewer rows emptied the cells below its new columns, and such a formula
+  was written over.
 - Refresh All leaves out the PivotTables of a deleted sheet.
 - Not offered until the file is opened again: a slicer or timeline on one of its report filters.
 - Acceptance (unit): `a new PivotTable reads as its file will`, `what a refresh finds is kept by a
@@ -321,7 +326,8 @@ definition that comes after rows were inserted reads the moved source` (the save
 pivot, a subtotal does not`, `packages/cli/tests/xlsx-trial-ops.test.ts`), `a PivotTable is not
 laid over the report filters of another one` (the CLI: `addPivot refuses to lie over the report filters
 of one before it in the batch`, `packages/cli/tests/xlsx-trial-ops.test.ts`), `Refresh All
-leaves out a PivotTable whose sheet was deleted`, `a function kept from the first render reads and
+leaves out a PivotTable whose sheet was deleted`, `a PivotTable laid out anew` (`leaves the cells
+beside it that neither layout has`, `is refused over a formula that shows an empty text`), `a function kept from the first render reads and
 changes the panels there are now` (`apps/sheets/tests/live-state.test.ts`), `rows do not move and
 the sheet is not copied under a new PivotTable, as under a file's`
   (`apps/sheets/tests/new-pivot.test.ts`).
