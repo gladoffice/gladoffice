@@ -3878,7 +3878,9 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
     the table's data it is `#VALUE!`.
   - A table's name alone is its data (`ROWS(Items)`), also in a defined name and in the headless engine. A variable
     of a `LET` or `LAMBDA` or a defined name goes before the table of that name.
-  - A file may not have a column without its table (`[@Cost]`, `SUM([Cost])`). One typed inside a
+  - A column without its table (`[@Cost]`, `SUM([Cost])`) is read in the table's own cells alone,
+    where XlsxWriter writes its totals so (`SUBTOTAL(109,[Qty])`): the grid names the table, the
+    file keeps its words. We never write one: one typed inside a
     table gets the table's name. Elsewhere, including inside a copy of a file table named only at
     save time, the formula is entered as text, so that nothing typed is lost, and a message says so;
     the assistant is told the same. The CLI and MCP refuse every such formula and ask for the name
@@ -3904,6 +3906,7 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
     `make a running total, from the file and typed, from the header or down to the totals`,
     `leave a running total of the file its value while its table has one row, and compute it again after`,
     `may be a table alone, or a column alone inside of the table`,
+    `make a total of the column alone in the totals row, typed and from the file`,
     `without a table are text outside one and on a copied sheet, and a defined name goes before a table`,
     `follow a renamed column, a renamed sheet and a table dragged whole`,
     `to a deleted sheet or column are #REF!, on the screen and in the file, until an Undo`,

@@ -296,6 +296,32 @@ describe('table references', () => {
     expect(now(await liveWorkbook(saved, 'again.xlsx'))).toEqual(answers)
   }, 120_000)
 
+  it('make a total of the column alone in the totals row, typed and from the file', async () => {
+    const b = await liveWorkbook(
+      tablesBook({ N5: { f: 'SUBTOTAL(109,[Fee])', v: 6 }, P4: { f: 'N5*1', v: 6 } }),
+    )
+    const now = (of: Live) => ['N5', 'O5', 'P4'].map((a1) => value(of, 'Ledger', a1))
+    await perform(b, typed('Ledger', 4, 14, '=SUBTOTAL(109,[Fee])'))
+    await b.settle()
+    expect(now(b)).toEqual([6, 6, 6])
+    await put(b, 'Ledger', 'N3', 20)
+    expect(now(b)).toEqual([24, 24, 24])
+    // a row above the totals row belongs to the total, a hidden one does not
+    await perform(b, insert('Ledger', 4))
+    await put(b, 'Ledger', 'N5', 100)
+    const moved = (of: Live) => ['N6', 'O6', 'P4'].map((a1) => value(of, 'Ledger', a1))
+    expect(moved(b)).toEqual([124, 124, 124])
+    b.sheet('Ledger').hideRows(1, 1)
+    await b.settle()
+    expect(moved(b)).toEqual([123, 123, 123])
+    const saved = await b.save()
+    // the file's own words stay
+    expect(strFromU8(unzipSync(saved)['xl/worksheets/sheet1.xml']!)).toMatch(
+      /<f>SUBTOTAL\(109,\[Fee\]\)<\/f>.*<f>SUBTOTAL\(109,Fees\[Fee\]\)<\/f>/,
+    )
+    expect(moved(await liveWorkbook(saved, 'again.xlsx'))).toEqual([123, 123, 123])
+  }, 120_000)
+
   it('without a table are text outside one and on a copied sheet, and a defined name goes before a table', async () => {
     const b = await liveWorkbook(
       trickyBook({ Q1: { f: 'Items*2', v: 1 } }, { Items: 'Rates!$A$1' }),

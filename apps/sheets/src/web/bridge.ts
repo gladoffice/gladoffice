@@ -9,6 +9,7 @@ import {
   type OfficeFile,
 } from '@gladoffice/platform'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
+import { nameOwnTable } from './own-table'
 import { loadReadFonts } from './range-fonts'
 import { createBrowserServices } from './browser-services'
 import { contentDigest } from '@gladoffice/platform/content-digest'
@@ -51,8 +52,10 @@ import {
   type WorkbookExportCsvRequest,
   type WorkbookExportPdfRequest,
   type WorkbookFile,
+  type WorkbookRangeResult,
   type WorkbookSaveRequest,
 } from '../shared/desktop-api'
+import type { WorkbookFormulaCellsResult } from '../shared/desktop-api/range-schema'
 
 // Opening an xlsx needs only the engine. The CSV pipeline (with its zip writer), save
 // planning, PivotTable parsing and printing load on first use (editors.md, First open).
@@ -526,16 +529,13 @@ export async function createSheetsBridge(
     },
     readWorkbookRange: async (request: Parameters<DesktopApi['readWorkbookRange']>[0]) => {
       const session = sessionFor(request.sessionId)
-      const result =
-        await client.readRange<Awaited<ReturnType<DesktopApi['readWorkbookRange']>>>(request)
+      const result = await client.readRange<WorkbookRangeResult>(request)
       await loadReadFonts(result, session.metadata.styles)
-      return result
+      return nameOwnTable(result, session.metadata, request.sheetId)
     },
-    readWorkbookFormulas: (request: Parameters<DesktopApi['readWorkbookFormulas']>[0]) => {
-      sessionFor(request.sessionId)
-      return client.readFormulaCells<Awaited<ReturnType<DesktopApi['readWorkbookFormulas']>>>(
-        request,
-      )
+    readWorkbookFormulas: async (request: Parameters<DesktopApi['readWorkbookFormulas']>[0]) => {
+      const result = await client.readFormulaCells<WorkbookFormulaCellsResult>(request)
+      return nameOwnTable(result, sessionFor(request.sessionId).metadata, request.sheetId)
     },
     recalcWorkbook: async (request: Parameters<DesktopApi['recalcWorkbook']>[0]) => {
       const session = sessionFor(request.sessionId)
