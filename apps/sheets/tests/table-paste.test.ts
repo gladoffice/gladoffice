@@ -11,6 +11,7 @@ import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { cellImagesNow } from '../src/renderer/workbook-visuals/cell-images-now'
 import { installCellClipboard } from '../src/renderer/clipboard-tsv'
+import { loadWorkbookVisuals } from '../src/renderer/visuals-loader'
 import { refuseTablePaste, TABLE_ON_TABLE } from '../src/renderer/line-moves'
 import type { LazyWorkbookState, UniverRuntime } from '../src/renderer/univer-state'
 import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
@@ -28,6 +29,7 @@ afterAll(() => client.dispose())
 
 async function pictureSheet() {
   const bytes = readFileSync(resolve(__dirname, '../../../fixtures/sheets/22-images-shapes.xlsx'))
+  await loadWorkbookVisuals() // as the opening of a workbook with pictures does
   const f = await editWorkbook(client, bytes, 1)
   const injector = f.runtime.univer.__getInjector()
   const sheet = f.worksheet
@@ -344,4 +346,12 @@ it('Undoing a formula paste leaves no destination edits', async ({ onTestFinishe
   await b.run('univer.command.undo')
   expect(b.edits()).toEqual([])
   expect(await b.save()).toEqual(bytes)
+})
+
+it('a cut over its own picture cell takes the picture along', async ({ onTestFinished }) => {
+  const { f, sheet } = await pictureSheet()
+  onTestFinished(f.dispose)
+  const paste = pasting(f.runtime, f.state, f.messages)
+  expect(await paste(sheet.getRange('A2:B2'), sheet.getRange('B2:C2'))).toBe(true)
+  expect(f.messages).toEqual([])
 })

@@ -126,7 +126,7 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
       worker.files.push({ name, bytes })
       const sessionId = crypto.randomUUID()
       worker.opened.push(sessionId)
-      return { sessionId, name, sheets: [] }
+      return { sessionId, name, sheets: [], visuals: [] }
     }
     openCsvNow(
       text: Uint8Array,
@@ -138,7 +138,7 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
       const sessionId = crypto.randomUUID()
       worker.opened.push(sessionId)
       return {
-        metadata: { sessionId, name, sheets: [] },
+        metadata: { sessionId, name, sheets: [], visuals: [] },
         bytes: worker.csvWorkbook,
         truncatedRows: worker.csvCutRows,
         truncatedColumns: false,
