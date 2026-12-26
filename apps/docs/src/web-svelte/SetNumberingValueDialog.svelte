@@ -20,6 +20,7 @@
     lang,
   }: SetNumberingValueDialogProps & { lang: Lang } = $props()
   let mode = $state<'restart' | 'continue'>('restart')
+  let touched = false
   let advance = $state(false)
   let value = $state(untrack(() => currentValue))
   const valueEnabled = $derived(mode === 'restart' || advance)
@@ -39,13 +40,18 @@
   {onClose}
   {lang}
   okDisabled={mode === 'continue' && !canContinue}
-  onApply={() => onApply(mode, valueEnabled ? value : undefined)}
+  onApply={() =>
+    mode === 'restart' && !touched ? onClose() : onApply(mode, valueEnabled ? value : undefined)}
 >
   {#snippet children()}
     <label class="font-check"
-      ><input type="radio" name="list-value-mode" value="restart" bind:group={mode} /><span
-        >{t('ribbonStartNewList')}</span
-      ></label
+      ><input
+        type="radio"
+        name="list-value-mode"
+        value="restart"
+        bind:group={mode}
+        onclick={() => (touched = true)}
+      /><span>{t('ribbonStartNewList')}</span></label
     >
     <label class="font-check"
       ><input
@@ -74,6 +80,7 @@
         disabled={!valueEnabled}
         {value}
         oninput={(event) => {
+          touched = true
           value = Math.max(0, Math.min(32767, Math.floor(Number(event.currentTarget.value) || 0)))
           event.currentTarget.value = String(value)
         }}

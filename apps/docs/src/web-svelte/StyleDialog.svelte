@@ -78,6 +78,7 @@
   }
   function submit() {
     if (!canSubmit) return
+    if (!creating && !touched.size) return onClose()
     const id =
       target?.styleId ??
       styleIdFor(name, (candidate) => styles.has(candidate) || candidate in pending)

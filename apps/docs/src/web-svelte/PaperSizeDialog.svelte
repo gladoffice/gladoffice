@@ -48,7 +48,8 @@
   )
   function submit() {
     if (!canEdit || outOfRange || tooSmall) return
-    onApply(width, height, scope)
+    const resized = width !== section.pageWidth || height !== section.pageHeight
+    if (resized || (multiSection && scope === 'document')) onApply(width, height, scope)
     onClose()
   }
 </script>

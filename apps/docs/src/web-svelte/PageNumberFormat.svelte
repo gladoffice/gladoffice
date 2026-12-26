@@ -46,7 +46,9 @@
     { value: 'chineseCounting', label: '\u4e00, \u4e8c, \u4e09, …' },
   ]
   function apply() {
-    if (writable && validStart) onApply({ fmt, start: start.trim() })
+    if (!writable || !validStart) return
+    if (fmt === initial.fmt && start === initial.start) return onClose()
+    onApply({ fmt, start: start.trim() })
   }
 </script>
 
