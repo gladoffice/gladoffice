@@ -103,7 +103,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] A content control in a table is lost in a rare row edit (save-plan.ts, keepRows)
     - [x] A floating picture on an indented paragraph is off by the indent; needs a redesign (image-actions.ts) — done, 3aed468c84
     - [x] Data changed in a copied chart is not saved while the original remains (spec limit, docs-native-clipboard.md) — done, chart-copy.test.ts
-    - [ ] Header and footer: positional tabs, bookmarks in text boxes, picture fields, a last line after a table and per-section watermarks are not handled (docx-engine)
+    - [ ] Header and footer: a picture field (INCLUDEPICTURE) shows its picture twice, and a positional tab has no dot leader. Both, and text-box bookmarks, a last line after a table and per-section watermarks, stay through edits and saves (looked at 2026-12-26).
     - [x] .md: a formula block replaced by a sentence is still written as a formula (markdown-files.ts, near line 667) — done, 05cae551b8
     - [x] Markdown to Word: wrapped lines become breaks and embedded pictures lose their links (engine); check after the wrapped-line fixes — done, a913a0e1af and 18658604cb
     - [x] The ruler shows no first-line indent beside a lone equation when the indent comes from a style (ruler-model.ts) — done, ruler-indent.test.ts
@@ -111,11 +111,9 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] An HTML page loses the id on its <body> without a note (html-page.ts) — done, html-page.ts
     - [x] Deleting a comment that has no anchor in the text has no Undo step — done, comment-delete-undo.test.ts
     - [x] Choosing the same place again in the Position gallery for a margin-aligned picture may save it as column or paragraph (untested) — done, block-picture-frame.test.ts
-    - [ ] Word field check: losses go unseen for MERGEFIELD, REF and PAGE in text boxes, REF and PAGE in notes and comments, and PAGE in headers and footers; deleting a DOCPROPERTY, SEQ or form field in a table cell is refused
+    - [ ] Word field check: a lost PAGE field in headers and footers goes unseen
     - [ ] Docs: a bound text box cut and pasted under Track Changes is bound only in its deleted original
     - [ ] Moving a commented table under Track Changes can leave the comment start in the inserted table and its end in the deleted one (`record-changes.ts`).
-    - [ ] Rejecting inserted cells individually can leave the split pending. A split can also block rejection of another row’s height (`settle-revisions.ts`).
-    - [ ] Rejecting one author’s height change to vertically merged rows can clip text until reopening when another author changed the other row (`to-pm.ts`).
     - [x] Docs: a bound paragraph cut and pasted into a table cell loses its control — done, own-copy-paste.test.ts "a bound paragraph cut and pasted into a table cell keeps its control and binding"
     - [ ] Docs has no control to reverse the columns of an existing table (`w:bidiVisual`, `TableLayout.svelte`).
     - [x] Docs Track Changes: a `w:kinsoku`-only paragraph format change in a table cell keeps the new value when rejected — done, gone already (checked in the third Track Changes round, 212a23dad6)
