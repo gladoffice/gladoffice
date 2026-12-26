@@ -673,6 +673,10 @@ export function recordSheetRename(
   else journal.sheets.renamed.set(sheetId, name)
 }
 
+export function renameSparklineRefs(cells: SparklineAddEntry['cells'], from: string, to: string) {
+  return cells.map((c) => ({ ...c, sourceRef: renameSheetInFormula(c.sourceRef, from, to) }))
+}
+
 /// Every journaled formula, link target and sparkline source that names `before` names
 /// `after` instead (the gateway's one sheet-reference parser: quoted names, any letter
 /// case, other workbooks untouched).
@@ -691,14 +695,8 @@ function renameSheetInJournal(journal: EditJournal, before: string, after: strin
       if (target !== null) links.set(key, renameSheetInLinkTarget(target, before, after))
     }
   }
-  journal.sparklineAdds.forEach((entry, index) => {
-    journal.sparklineAdds[index] = {
-      ...entry,
-      cells: entry.cells.map((cell) => ({
-        ...cell,
-        sourceRef: renameSheetInFormula(cell.sourceRef, before, after),
-      })),
-    }
+  journal.sparklineAdds.forEach((entry, i) => {
+    journal.sparklineAdds[i] = { ...entry, cells: renameSparklineRefs(entry.cells, before, after) }
   })
 }
 
