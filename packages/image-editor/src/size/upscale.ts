@@ -10,7 +10,8 @@
 import { masked } from '../adjust/maths'
 import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
-import { fitInto, type Layer, type Pixels } from '../pixels'
+import { fitInto } from '../fit-into'
+import type { Layer, Pixels } from '../pixels'
 import { dropSource } from '../shape/drop-source'
 import { resizePixels, resizeUniform } from './resize'
 

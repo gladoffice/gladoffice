@@ -574,7 +574,7 @@ export const upscaleParts =
  * joined a 287 KB Brotli chunk with three.js and Audio's encoders (2026-12-12).
  */
 export const imageOnUse =
-  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer|on-use)|packs\/on-use|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source|paste|cutout|stroke|brush\/(?:preview|choice|media|presets|begin|fields|bristles|grain|ink|random|wet))\.ts$|(?:formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker|PresetButton))\.svelte(?:\?|$))/
+  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer|on-use)|packs\/on-use|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source|paste|fit-into|cutout|stroke|brush\/(?:preview|choice|media|presets|begin|fields|bristles|grain|ink|random|wet))\.ts$|(?:formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker|PresetButton))\.svelte(?:\?|$))/
 
 /**
  * The image editor's pixel filters (`src/filters/<name>.ts`, 0.3 to 1.4 KB Brotli each) as ONE

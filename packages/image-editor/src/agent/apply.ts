@@ -20,7 +20,8 @@ import {
   setBlend,
   toggleMask,
 } from '../layers/model'
-import { blank, fitInto, type BlendMode, type Pixels } from '../pixels'
+import { fitInto } from '../fit-into'
+import { blank, type BlendMode, type Pixels } from '../pixels'
 import { cutAlpha, masksAway } from './cut-out'
 import blurBackground from '../filters/blur-background'
 import { hasSubject } from '../photo/blur-background'
