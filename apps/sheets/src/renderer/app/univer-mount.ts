@@ -51,7 +51,7 @@ import {
   SET_NUMFMT_MUTATION,
   REMOVE_NUMFMT_MUTATION,
 } from '../app-constants'
-import { cellAtClientPoint, handleInsertPictureFile } from '../visual-actions'
+import { cellAtClientPoint, handleInsertPicture } from '../visual-actions'
 import { installCellClipboard } from '../clipboard-tsv'
 import { installPastePrivacy } from '../paste-privacy'
 import { installRemoteImageGuard } from '../remote-image'
@@ -679,7 +679,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     installPictureTransfer(gridHost, {
       isCellEditing: () => editingCellRef.current,
       cellAtPoint: (x, y) => cellAtClientPoint(runtime, x, y),
-      insert: (file, anchor) => handleInsertPictureFile(visualContext(), file, anchor),
+      insert: (file, anchor) => handleInsertPicture(visualContext(), file, anchor),
     })
   const disposeWheelZoom =
     gridHost &&
