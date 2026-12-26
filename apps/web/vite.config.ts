@@ -8,6 +8,7 @@ import { resolve, dirname } from 'node:path'
 import { defineConfig } from 'vite'
 import { precomputedCjkRegex } from './config/cjk-regex'
 import { noLanguageDetection } from './config/franc-min'
+import { permissionPictures } from './config/permission-pictures'
 import { hasMotionPreviews, templateSiteBase } from './config/template-site'
 import { buildVersion } from './config/build-version'
 import { newLinks } from './config/new-links'
@@ -101,6 +102,7 @@ export default defineConfig(({ command }) => ({
     webBoundary(),
     precomputedCjkRegex(),
     noLanguageDetection(),
+    permissionPictures,
     // the Word parser stays out of Docs' first open (config/engine-slices.ts)
     engineSlices(),
     // /new/<type> to the app's hash route (docs/spec/shell.md, New links)

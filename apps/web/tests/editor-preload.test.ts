@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // editor-preload.json from an in-memory chunk graph (config/editor-preload.ts): an editor whose
 // feature switch is off is in no list, even when the registry names on-use parts for it.
-import type { OutputBundle, OutputChunk } from 'rollup'
+import { readFileSync } from 'node:fs'
+import type { EmittedAsset, OutputAsset, OutputBundle, OutputChunk } from 'rollup'
 import { afterEach, expect, it, vi } from 'vitest'
 import { kindRegistry, type KindBuild, type KindEntry } from '../src/shell-registry'
 import { saveCode, savedFormats } from '../src/save-code'
@@ -90,6 +91,35 @@ it("Sheets' lists hold the office converter's client, its opening does not", asy
   expect(lists.likely!.sheets).toContain(client)
   expect(lists.editors!.sheets).toContain(client)
   expect(lists.opening!.sheets).not.toContain(client)
+})
+
+it("empty permission lists load the original pictures from Sheets' offline files", async () => {
+  const { editorSources, repoRoot } = await import('../config/build-env')
+  const { editorPreload } = await import('../config/editor-preload')
+  const { permissionPictures } = await import('../config/permission-pictures')
+  const { bundle, chunks } = bundleFor(editorSources)
+  const id = `${repoRoot}/node_modules/@univerjs/sheets-ui/lib/es/index.js`
+  const original = readFileSync(id, 'utf8')
+  const files: string[] = []
+  const emitFile = ({ name, source }: EmittedAsset) => {
+    const ref = String(files.length)
+    const fileName = `assets/${name!.replace('.png', `-${ref}.png`)}`
+    bundle[fileName] = { type: 'asset', fileName, source } as OutputAsset
+    files.push(fileName)
+    return ref
+  }
+  const code = permissionPictures.transform.call({ emitFile } as never, original, id)!
+  expect(files).toHaveLength(2)
+  expect(code.match(/import\.meta\.ROLLUP_FILE_URL_/g)).toHaveLength(3)
+  const preload = editorPreload(bundle, chunks, [], expect.fail)
+  const restored = code.replace(/import\.meta\.ROLLUP_FILE_URL_(\d+)/g, (_, ref) => {
+    const file = files[Number(ref)]
+    expect(preload.firstOpenAssets.sheets).not.toContain(file)
+    expect(preload.editorAssets.sheets).toContain(file)
+    const png = (bundle[file] as OutputAsset).source as Buffer
+    return `"data:image/png;base64,${png.toString('base64')}"`
+  })
+  expect(restored).toBe(original)
 })
 
 // docs/spec/shell.md, Idle preload of the main editors

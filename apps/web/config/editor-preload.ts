@@ -321,6 +321,7 @@ export function editorPreload(
   // parent chunk's importedAssets metadata. Include the known engine binary
   // explicitly so precompile remains after-paint and off the main thread.
   for (const file of Object.keys(bundle)) {
+    if (file.startsWith('assets/sheets-permission-')) editorAssets.sheets!.push(file)
     if (/gladoffice_xlsx_wasm_bg[^/]*\.wasm$/.test(file)) {
       editorAssets.sheets!.push(file)
       firstOpenAssets.sheets!.push(file)

@@ -1093,7 +1093,11 @@ fails the build check, except app icons and share pictures`.
   after, 19,803 B under; the visuals chunk is 24,800 B; with one Svelte runtime chunk,
   1,681,737 B). Find and Replace (Univer's find plugins and the app's find bridges) loads
   on its first use, fetched while idle (editors/spreadsheet.md, First open; owner decision,
-  2026-12-13: first open was 1,704,326 B, 634 B under). Checked by
+  2026-12-13: first open was 1,704,326 B, 634 B under). The build emits Univer's two
+  empty permission list illustrations as local PNGs. Only the panels request them,
+  and Sheets keeps them offline. The protection background stays in the grid code.
+  Acceptance: `empty permission lists load the original pictures from Sheets' offline files`
+  (`apps/web/tests/editor-preload.test.ts`). The first-open budget is checked by
   `tools/check-web-build.mjs`; acceptance:
   `Sheets first open stays within its Brotli budget`, `Sheets first open excludes the print
 layout`, `Sheets first open excludes the workbook visuals`, `Sheets first open excludes Find
