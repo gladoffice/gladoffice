@@ -2,7 +2,7 @@
 import type { Editor, EditorEvents } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
 import type { EditorView } from '@tiptap/pm/view'
-import type { SelectionBookmark, Transaction } from '@tiptap/pm/state'
+import type { Selection, SelectionBookmark, Transaction } from '@tiptap/pm/state'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { getLang, t } from '../i18n/locale'
@@ -64,33 +64,53 @@ export function moved(at: SelectionBookmark, side: number, { before, mapping }: 
   } as typeof mapping)
 }
 
+/** A place in the document; text put there later goes after it (`side` -1) or before it (1). */
+export interface Place {
+  at: SelectionBookmark
+  side: number
+  /** at the limit of a save that waits; null once it holds no save */
+  late?: (() => void) | null
+}
+
 /** While the paste lands, the bookmark follows the user's newer selection. */
 export function insertAt(
   view: EditorView,
-  place: { at: SelectionBookmark; side: number },
+  places: Place[],
+  place: Place,
+  target: Selection,
   insert: () => void | boolean,
 ) {
   const { state } = view
-  const target = place.at.resolve(state.doc)
+  const next = places
+    .slice(places.indexOf(place) + 1)
+    .filter(({ at }) => at.resolve(state.doc).eq(target))
   const here = target.eq(state.selection)
   place.at = state.selection.getBookmark()
   place.side = 1
   // each paste is one Undo step
   view.dispatch(closeHistory(here ? state.tr : state.tr.setSelection(target)))
   const done = insert()
+  for (const later of next) later.at = view.state.selection.getBookmark()
   const { tr } = view.state
   if (!here) tr.setSelection(place.at.resolve(tr.doc)).setStoredMarks(state.storedMarks)
   view.dispatch(closeHistory(tr))
   return done !== false
 }
 
+const pictures = new WeakMap<Editor, Place[]>()
+
 /** The selection a clipboard or picture read started on, mapped as for a native paste. */
 export function withPlace<T>(
   editor: Editor,
+  kind: 'picture' | 'paste',
   read: (insert: (action: () => void | boolean) => boolean) => Promise<T>,
 ) {
   const { selection } = editor.state
   const place = { at: selection.getBookmark(), side: -1 }
+  const ordered = kind === 'picture' && selection.empty
+  const places = (ordered && pictures.get(editor)) || []
+  if (ordered) pictures.set(editor, places)
+  places.push(place)
   let replaced = false
   const follow = ({ transaction, appendedTransactions }: EditorEvents['transaction']) => {
     for (const tr of [transaction, ...appendedTransactions]) {
@@ -101,7 +121,11 @@ export function withPlace<T>(
   editor.on('transaction', follow)
   return read((insert) => {
     if (replaced || editor.isDestroyed || !editor.isEditable) return false
-    if (!place.at.resolve(editor.state.doc).content().eq(selection.content())) return false
-    return insertAt(editor.view, place, insert)
-  }).finally(() => editor.off('transaction', follow))
+    const target = place.at.resolve(editor.state.doc)
+    if (!target.content().eq(selection.content())) return false
+    return insertAt(editor.view, places, place, target, insert)
+  }).finally(() => {
+    places.splice(places.indexOf(place), 1)
+    editor.off('transaction', follow)
+  })
 }

@@ -101,7 +101,7 @@ export function pastePayload(
   if (editor.isDestroyed || !editor.isEditable || !canApply()) return false
   const image = bitmap(payload, mode)
   if (image) {
-    void withPlace(editor, async (insert) => {
+    void withPlace(editor, 'paste', async (insert) => {
       const attrs = await pastedPicture(image)
       if (attrs && canApply()) insert(() => placePicture(editor, attrs, { over: true }))
     })
@@ -153,7 +153,7 @@ export async function pasteFromClipboard(
   onRefused: () => void = () => {},
 ): Promise<boolean> {
   if (editor.isDestroyed || !editor.isEditable || !canApply()) return false
-  return withPlace(editor, async (insert) => {
+  return withPlace(editor, 'paste', async (insert) => {
     const payload = await readClipboardPayload()
     if (payload.refused) onRefused()
     const image = bitmap(payload, mode)

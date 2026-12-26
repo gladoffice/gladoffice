@@ -4,6 +4,8 @@
 import { flushSync } from 'svelte'
 import { expect, it, vi } from 'vitest'
 import { setToastEmitter } from '@gladoffice/ui/toast-bus'
+import { focusTextboxEditorAt, insertTextboxAt } from '../src/renderer/insert-actions'
+import { mockClipboard, picturesLoad } from './helpers/clipboard'
 import { nativeRetirementDocs } from './helpers/native-retirement-docs'
 
 const PNG = Uint8Array.from(
@@ -20,17 +22,7 @@ const WORD =
   '<o:p></o:p></p><!--EndFragment--></body></html>'
 
 it.each(['', 'Typed '])('a picture copied from Word pastes on a line with "%s"', async (typed) => {
-  vi.stubGlobal(
-    'Image',
-    class {
-      naturalWidth = 100
-      naturalHeight = 100
-      onload = () => {}
-      set src(_value: string) {
-        queueMicrotask(() => this.onload())
-      }
-    },
-  )
+  picturesLoad()
   const { controller } = await nativeRetirementDocs()
   const { editor } = controller
   if (typed) editor.commands.insertContent(typed)
@@ -49,6 +41,20 @@ it.each(['', 'Typed '])('a picture copied from Word pastes on a line with "%s"',
     flushSync()
     expect(JSON.stringify(editor.getJSON())).toContain('data:image/png')
   })
+})
+
+it('ribbon Paste puts a bitmap in the text box', async () => {
+  picturesLoad()
+  const { controller, target } = await nativeRetirementDocs()
+  const { editor } = controller
+  focusTextboxEditorAt(editor, insertTextboxAt(editor)!)
+  flushSync()
+  const image = new Blob([PNG], { type: 'image/png' })
+  mockClipboard(async () => ({ html: '', text: '', image }))
+  target.querySelector<HTMLButtonElement>('[data-command="home.paste"]')!.click()
+  await vi.waitFor(() =>
+    expect(target.querySelector('.doc-textbox-editor img[src^="data:image/png"]')).toBeTruthy(),
+  )
 })
 
 it('the ribbon’s Paste names the paste keys when the clipboard may not be read', async () => {

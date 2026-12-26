@@ -8,20 +8,15 @@ import { translate } from '@gladoffice/docs-core/i18n/locale'
 import type { ClipboardPayload } from '@gladoffice/docs-core/editor/paste-actions'
 import PasteSpecial from '../src/web-svelte/PasteSpecial.svelte'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
-import { mockClipboard } from './helpers/clipboard'
+import { mockClipboard, picturesLoad } from './helpers/clipboard'
 
 vi.mock('react', () => {
   throw new Error('Svelte Paste Special must not load React')
 })
-const insertImage = vi.hoisted(() => vi.fn(async () => true))
-vi.mock('@gladoffice/docs-core/editor/image-actions', () => ({
-  insertImageFromDataUrl: insertImage,
-}))
 const disposers: (() => void | Promise<void>)[] = []
 afterEach(async () => {
   for (const dispose of disposers.splice(0).reverse()) await dispose()
   vi.unstubAllGlobals()
-  insertImage.mockClear()
   document.body.replaceChildren()
 })
 const empty: ClipboardPayload = { html: '', text: '', image: null }
@@ -105,6 +100,7 @@ it.each(['html', 'text'])(
 )
 
 it('Docs Paste Special double-click pastes the selected picture flavor', async () => {
+  picturesLoad()
   const image = new Blob(['bitmap'], { type: 'image/png' })
   const ui = setup(async () => ({ ...rich, image }))
   await ui.ready()
@@ -113,15 +109,12 @@ it('Docs Paste Special double-click pastes the selected picture flavor', async (
   ui.radio('picture')
     .closest('label')!
     .dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
-  await vi.waitFor(() => expect(insertImage).toHaveBeenCalledOnce())
-  expect(insertImage).toHaveBeenCalledWith(
-    ui.editor,
-    'data:image/png;base64,Yml0bWFw',
-    'Image (pasted)',
-    expect.any(Function),
-    { over: true },
+  await vi.waitFor(() =>
+    expect(ui.editor.state.doc.firstChild!.attrs.imageDataUrl).toBe(
+      'data:image/png;base64,Yml0bWFw',
+    ),
   )
-  expect(ui.editor.getText()).toBe('Original')
+  expect(ui.editor.state.doc.textContent).toBe('')
   expect(ui.onClose).toHaveBeenCalledOnce()
 })
 

@@ -411,7 +411,7 @@ export function createDocumentEvents(
   const addHfPicture = async () => {
     const strip = hfEditorRef.current
     if (!strip) return
-    await withPlace(strip.editor, async (insert) => {
+    await withPlace(strip.editor, 'picture', async (insert) => {
       const attrs = await pickedPicture(await options.host.pickImage())
       if (attrs && hfEditorRef.current === strip)
         insert(() =>
