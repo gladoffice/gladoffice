@@ -648,7 +648,6 @@ export const ja = {
   appSaveFailed: 'ブックを保存できません。',
   appCfRuleUnsaveable:
     'この条件付き書式ルールはxlsxに保存できません — 別のルールの種類をお使いください。',
-  appSaveErrX14Cf: 'この範囲には拡張(x14)の条件付き書式があり、今のところ変更できません。',
   appSaveErrPivotWithSheetOps:
     '新規作成したピボットテーブルはシート管理の変更と一緒に保存できません — 先にピボットテーブルを保存してください。',
   appSaveErrPivotWithRowCol:

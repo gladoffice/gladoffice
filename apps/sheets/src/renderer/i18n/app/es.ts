@@ -656,8 +656,6 @@ export const es = {
   appSaveFailed: 'No se puede guardar el libro.',
   appCfRuleUnsaveable:
     'Esta regla de formato condicional no se puede guardar en xlsx — usa otro tipo de regla.',
-  appSaveErrX14Cf:
-    'Este rango tiene formato condicional extendido (x14) y por ahora no se puede modificar.',
   appSaveErrPivotWithSheetOps:
     'Una tabla dinámica recién creada no se puede guardar junto con cambios de gestión de hojas — guarda primero la tabla dinámica.',
   appSaveErrPivotWithRowCol:

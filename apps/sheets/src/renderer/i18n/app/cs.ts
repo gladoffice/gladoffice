@@ -627,7 +627,6 @@ export const cs = {
   appSaveFailed: 'Sešit nelze uložit.',
   appCfRuleUnsaveable:
     'Toto pravidlo podmíněného formátování nelze uložit do xlsx — přepněte na jiný typ pravidla.',
-  appSaveErrX14Cf: 'Tato oblast má rozšířené (x14) podmíněné formátování a zatím ji nelze měnit.',
   appSaveErrPivotWithSheetOps:
     'Nově vytvořenou kontingenční tabulku nelze uložit společně se změnami správy listů — nejprve uložte kontingenční tabulku.',
   appSaveErrPivotWithRowCol:

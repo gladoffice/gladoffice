@@ -646,8 +646,6 @@ export const pl = {
   appSaveFailed: 'Nie można zapisać skoroszytu.',
   appCfRuleUnsaveable:
     'Tej reguły formatowania warunkowego nie można zapisać w xlsx — użyj innego typu reguły.',
-  appSaveErrX14Cf:
-    'Ten zakres ma rozszerzone (x14) formatowanie warunkowe i na razie nie można go zmieniać.',
   appSaveErrPivotWithSheetOps:
     'Nowo utworzonej tabeli przestawnej nie można zapisać razem ze zmianami zarządzania arkuszami — najpierw zapisz tabelę przestawną.',
   appSaveErrPivotWithRowCol:

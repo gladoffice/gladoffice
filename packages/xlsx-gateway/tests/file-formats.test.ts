@@ -143,6 +143,42 @@ describe('the rules of the file in a save', () => {
     )
   })
 
+  it('a data bar of LibreOffice, whose empty elements have end tags, takes other settings', () => {
+    const spelled = (text: string) =>
+      text.replace(/<((?:x14:)?(?:cfvo|\w*[cC]olor))( [^>]*)\/>/g, '<$1$2></$1>')
+    const twin = TWIN.replace(
+      '<x14:dataBar/>',
+      '<x14:dataBar maxLength="100" minLength="0"><x14:cfvo type="autoMin" value="0"/><x14:cfvo type="autoMax" value="0"/>' +
+        '<x14:negativeFillColor rgb="FFFF0000"/><x14:axisColor rgb="FF000000"/></x14:dataBar>',
+    )
+    const limits = { min: { type: 'num', value: 3 }, max: { type: 'max' } }
+    const config = { ...limits, positiveColor: '#00FF00', nativeColor: '#0000FF', isGradient: true }
+    const change: CfKeptRule = {
+      ...resized(1, 'C1:C5'),
+      bar: { rule: { type: 'dataBar', config }, changed: ['min', 'colors'] },
+    }
+    const first = '<cfRule type="duplicateValues" dxfId="7" priority="1"/>'
+    const file = spelled(sheet(block('A1:A5', first) + block('C1:C5', BAR), extension(twin)))
+    const shown = [
+      { n: 0, type: 'duplicateValues', priority: 1 },
+      { n: 1, ...bar },
+    ]
+    expect(save(file, [same(0), change], shown)).toBe(
+      file
+        .replace('<cfvo type="min"></cfvo>', '<cfvo type="num" val="3"/>')
+        .replace('<color rgb="FF638EC6"></color>', '<color rgb="FF00FF00"/>')
+        .replace(' minLength="0"', '$& negativeBarColorSameAsPositive="0"')
+        .replace(
+          /<x14:cfvo type="autoMin".*?<\/x14:cfvo>/,
+          '<x14:cfvo type="num"><xm:f>3</xm:f></x14:cfvo>',
+        )
+        .replace(
+          /<x14:negativeFillColor.*?<\/x14:negativeFillColor>/,
+          '<x14:negativeFillColor rgb="FF0000FF"/>',
+        ),
+    )
+  })
+
   it('a formula is written for the first of the new cells', () => {
     const over = (cell: string) =>
       `<cfRule type="expression" dxfId="7" priority="1"><formula>${cell}&gt;$F$1</formula></cfRule>`

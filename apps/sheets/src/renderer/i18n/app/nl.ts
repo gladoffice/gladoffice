@@ -654,8 +654,6 @@ export const nl = {
   appSaveFailed: 'Kan de werkmap niet opslaan.',
   appCfRuleUnsaveable:
     'Deze regel voor voorwaardelijke opmaak kan niet in xlsx worden opgeslagen — gebruik een ander regeltype.',
-  appSaveErrX14Cf:
-    'Dit bereik heeft uitgebreide (x14) voorwaardelijke opmaak en kan voorlopig niet worden gewijzigd.',
   appSaveErrPivotWithSheetOps:
     'Een nieuw gemaakte draaitabel kan niet samen met bladbeheerwijzigingen worden opgeslagen — sla eerst de draaitabel op.',
   appSaveErrPivotWithRowCol:

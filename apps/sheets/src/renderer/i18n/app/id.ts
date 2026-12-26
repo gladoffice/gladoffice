@@ -623,8 +623,6 @@ export const id = {
   appSaveFailed: 'Tidak dapat menyimpan buku kerja.',
   appCfRuleUnsaveable:
     'Aturan pemformatan bersyarat ini tidak dapat disimpan ke xlsx — gunakan jenis aturan lain.',
-  appSaveErrX14Cf:
-    'Rentang ini memiliki pemformatan bersyarat yang diperluas (x14) dan untuk saat ini tidak dapat diubah.',
   appSaveErrPivotWithSheetOps:
     'PivotTable yang baru dibuat tidak dapat disimpan bersama perubahan pengelolaan lembar — simpan PivotTable terlebih dahulu.',
   appSaveErrPivotWithRowCol:

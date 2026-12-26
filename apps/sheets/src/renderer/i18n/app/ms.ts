@@ -622,8 +622,6 @@ export const ms = {
   appSaveFailed: 'Tidak dapat menyimpan buku kerja.',
   appCfRuleUnsaveable:
     'Peraturan pemformatan bersyarat ini tidak boleh disimpan ke xlsx — gunakan jenis peraturan lain.',
-  appSaveErrX14Cf:
-    'Julat ini mempunyai pemformatan bersyarat lanjutan (x14) dan buat masa ini tidak boleh diubah.',
   appSaveErrPivotWithSheetOps:
     'Jadual Pangsi yang baru dicipta tidak boleh disimpan bersama perubahan pengurusan helaian — simpan Jadual Pangsi dahulu.',
   appSaveErrPivotWithRowCol:

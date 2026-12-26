@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 278           |
 | pptx-ops     | `6f20ab6380`    | 37            |
 | pptx-render  | `6f20ab6380`    | 27            |
-| xlsx-gateway | `6f20ab6380`    | 2698          |
+| xlsx-gateway | `6f20ab6380`    | 2700          |
 | xlsx-engine  | `6f20ab6380`    | 7262          |
 | docx-engine  | `6f20ab6380`    | 3653          |
 
@@ -400,7 +400,7 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/gateway/xlsx-cf.ts`, `src/gateway/xlsx-dv.ts`: upstream rewrites every format of a sheet and
   refuses the save for an extended data bar; ours writes the edited ones only, in place, and the
   formulas for the cell Excel counts from (`src/glad/cf-rules.ts`, `src/glad/file-formats.ts`,
-  `src/glad/format-origin.ts`).
+  `src/glad/format-origin.ts`), and a data bar with its x14 half (`src/glad/data-bar.ts`).
   Test: `tests/file-formats.test.ts`.
 - `src/gateway/xlsx-dv.ts` (`prepareRule`), `src/glad/dsl-schemas.ts`: a list typed in Univer's
   panel, which is JSON there, is written as Excel's own (`src/glad/dv-list.ts`), one of several

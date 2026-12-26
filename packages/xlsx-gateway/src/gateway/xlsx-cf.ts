@@ -233,7 +233,7 @@ function linkedMessage(block: string): string {
 /// The base halves live in <conditionalFormatting> blocks; the twins live
 /// here linked by x14:id (mirroring how x14 data validation parks in its
 /// own extension in xlsx-dv.ts).
-const X14_CF_EXT_URI = '{78C0D931-6437-407d-A8EE-F0AAD7539E65}'
+export const X14_CF_EXT_URI = '{78C0D931-6437-407d-A8EE-F0AAD7539E65}'
 const X14_CF_EXT_OPEN_RE = new RegExp(
   `<ext\\b[^>]*\\buri="${X14_CF_EXT_URI.replace(/[{}]/g, '\\$&')}"[^>]*>`,
   'i',

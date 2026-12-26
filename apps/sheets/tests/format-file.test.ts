@@ -242,26 +242,219 @@ describe('an Excel data bar keeps its part in the extension list with', () => {
   )
 })
 
-describe('the rules of the file', () => {
-  it("a data bar with another colour is named, stays the file's and stops no save", async () => {
-    const live = await open()
-    const { cfId, ranges, rule, stopIfTrue } = ruleOn(live, 1)
-    const changed = structuredClone(rule) as unknown as { config: { positiveColor: string } }
-    changed.config.positiveColor = '#00FF00'
-    live.sheet(SHEET).setConditionalFormattingRule(cfId, {
-      cfId,
-      ranges,
-      stopIfTrue,
-      rule: changed as unknown as typeof rule,
+type Bar = {
+  type: string
+  isShowValue: boolean
+  config: Record<'positiveColor' | 'nativeColor', string> & {
+    isGradient: boolean
+    min: { type: string; value?: number | string }
+    max: { type: string; value?: number | string }
+  }
+}
+const bars = (live: Live, sheet = SHEET) =>
+  gridRules(live, sheet).filter(({ rule }) => rule.type === 'dataBar')
+/** As the dialog does: the whole rule again, under its id. */
+function editBar(live: Live, change: (bar: Bar) => void, sheet = SHEET, at = 0) {
+  const { cfId, ranges, rule, stopIfTrue } = bars(live, sheet)[at]!
+  const changed = structuredClone(rule) as unknown as Bar
+  // the dialog gives "lowest" and "highest" a number too
+  changed.config.min.value ??= 0
+  changed.config.max.value ??= 100
+  change(changed)
+  const next = { cfId, ranges, stopIfTrue, rule: changed as unknown as typeof rule }
+  live.sheet(sheet).setConditionalFormattingRule(cfId, next)
+}
+const makeBar = (live: Live, limits = {}, range = 'B2:B5') =>
+  applyAiConditionalFormat(live.sheet(SHEET), {
+    range,
+    rule: { kind: 'dataBar', color: '#AB1122', ...limits },
+  } as Parameters<typeof applyAiConditionalFormat>[1])
+/** The link of each bar and the cells of both its halves; fails when they do not go in pairs. */
+function pairsOf(xml: string) {
+  const own = [
+    ...xml.matchAll(/sqref="([^"]*)"><cfRule type="dataBar"(?:(?!<\/cfRule>).)*<x14:id>([^<]*)/g),
+  ].map(([, cells, id]) => `${id} ${cells}`)
+  const listed = [
+    ...xml.matchAll(/<x14:cfRule type="dataBar" id="([^"]*)".*?<xm:sqref>([^<]*)/g),
+  ].map(([, id, cells]) => `${id} ${cells}`)
+  expect(listed).toEqual(own)
+  expect(new Set(own.map((pair) => pair.split(' ')[0])).size).toBe(own.length)
+  return own.map((pair) => pair.slice(pair.indexOf(' ') + 1))
+}
+
+describe('a data bar is one rule with its part in the extension list', () => {
+  const ID = '{1F2E3D4C-0001-4A5B-8C7D-000000000001}'
+  // as Excel writes one with a border, right to left and its axis in the middle
+  const RICH = FORMATS.replace(
+    /<x14:dataBar .*<\/x14:dataBar>/,
+    '<x14:dataBar minLength="0" maxLength="100" border="1" direction="rightToLeft"' +
+      ' negativeBarBorderColorSameAsPositive="0" axisPosition="middle"><x14:cfvo type="autoMin"/>' +
+      '<x14:cfvo type="autoMax"/><x14:borderColor theme="4"/><x14:negativeFillColor rgb="FFFF0000"/>' +
+      '<x14:negativeBorderColor rgb="FF00FF00"/><x14:axisColor rgb="FF112233"/></x14:dataBar>',
+  )
+  const rich = async (cells = {}) =>
+    liveWorkbook(await formatBook({ B2: -4, B3: 20, ...cells }, RICH, STYLES))
+  const barOf = (live: Live) => bars(live)[0]!.rule as unknown as Bar
+  const reopened = async (live: Live) => liveWorkbook(await live.save(), 'again.xlsx')
+
+  it('its halves go in pairs when inserted rows split it in the file, time and again', async () => {
+    const made = await liveWorkbook(await formatBook({ B2: 1, B3: 2, D3: 9 }, ''))
+    makeBar(made, { max: { type: 'formula', value: '=D3' } })
+    const live = await reopened(made)
+    await insertRow(live, 3)
+    make(live)
+    const once = xmlOf(await live.save())
+    expect(pairsOf(once).length).toBeGreaterThan(1)
+    await insertRow(live, 4)
+    const bytes = await live.save()
+    pairsOf(xmlOf(bytes))
+    const again = await liveWorkbook(bytes, 'third.xlsx')
+    for (const { cfId } of bars(again)) again.sheet(SHEET).deleteConditionalFormattingRule(cfId)
+    expect(xmlOf(await again.save())).not.toMatch(/dataBar|x14:cfRule/)
+  }, 90_000)
+
+  it('split in the file and edited in the grid, it is the one the grid shows', async () => {
+    const made = await liveWorkbook(await formatBook({ B2: 1, B3: 2, D3: 9 }, ''))
+    makeBar(made, { max: { type: 'formula', value: '=D3' } })
+    const live = await reopened(made)
+    await insertRow(live, 3)
+    editBar(live, ({ config }) => (config.positiveColor = '#00FF00'))
+    const bytes = await live.save()
+    expect(pairsOf(xmlOf(bytes))).toEqual(['B2:B6'])
+    expect(barOf(await liveWorkbook(bytes, 'third.xlsx')).config.positiveColor).toBe('#00FF00')
+  }, 90_000)
+
+  it('one made here takes a new colour, fill, limits and values after reopening', async () => {
+    const made = await liveWorkbook(await formatBook({ B2: -1, B3: 2 }, ''))
+    makeBar(made)
+    const live = await reopened(made)
+    editBar(live, (bar) => {
+      Object.assign(bar.config, { positiveColor: '#00FF00', nativeColor: '#0000FF' })
+      Object.assign(bar.config, { isGradient: true, max: { type: 'num', value: 7 } })
+      bar.isShowValue = false
     })
+    const { xml, said } = await saveSaying(live)
+    expect(said).toEqual([])
+    expect(pairsOf(xml)).toEqual(['B2:B5'])
+    expect(barOf(await reopened(live))).toEqual({
+      type: 'dataBar',
+      isShowValue: false,
+      config: {
+        positiveColor: '#00FF00',
+        nativeColor: '#0000FF',
+        isGradient: true,
+        min: { type: 'min' },
+        max: { type: 'num', value: 7 },
+      },
+    })
+  }, 90_000)
+
+  it("a colour of Excel's is changed, and everything else stays the file's", async () => {
+    const live = await rich()
+    const before = xmlOf(await live.save())
+    editBar(live, ({ config }) => (config.positiveColor = '#00FF00'))
     make(live)
     const { xml, said } = await saveSaying(live)
-    expect(said).toEqual([expect.stringContaining(`${SHEET}!B2:B9: `)])
-    const saved = fileRules(xml)
-    expect(saved.filter((entry) => !entry.startsWith(madeRule))).toEqual(await moved([]))
-    expect(saved).toHaveLength((await moved([])).length + 1)
+    expect(said).toEqual([])
+    const saved = fileRules(xml).filter((rule) => !rule.startsWith(madeRule))
+    expect(saved).toEqual(
+      fileRules(before)
+        .map((rule) =>
+          rule
+            .replace('FF638EC6', 'FF00FF00')
+            .replace(' axisPosition="middle"', '$& negativeBarColorSameAsPositive="0"'),
+        )
+        .sort(),
+    )
   }, 60_000)
 
+  it('one confirmed in the dialog without a change stays as the file has it', async () => {
+    const live = await rich()
+    const before = fileRules(xmlOf(await live.save()))
+    editBar(live, () => {})
+    const { xml, said } = await saveSaying(live)
+    expect(said).toEqual([])
+    expect(fileRules(xml)).toEqual(before)
+  }, 60_000)
+
+  it('a limit is changed in both halves, and the other one stays automatic', async () => {
+    const live = await rich()
+    editBar(live, ({ config }) => (config.max = { type: 'num', value: 50 }))
+    const xml = xmlOf(await live.save())
+    expect(xml).toContain('<dataBar><cfvo type="min"/><cfvo type="num" val="50"/>')
+    expect(xml).toContain(
+      '<x14:cfvo type="autoMin"/><x14:cfvo type="num"><xm:f>50</xm:f></x14:cfvo>',
+    )
+    expect(xml).toContain('<x14:borderColor theme="4"/>')
+  }, 60_000)
+
+  it('one that shares its colour with negative values keeps the grid’s when it changes', async () => {
+    const live = await open()
+    const was = barOf(live).config.nativeColor
+    editBar(live, ({ config }) => (config.positiveColor = '#00FF00'))
+    expect(barOf(await reopened(live)).config).toMatchObject({
+      positiveColor: '#00FF00',
+      nativeColor: was,
+    })
+  }, 60_000)
+
+  it('one with other cells and another fill has both, and Undo gives the file back', async () => {
+    const live = await rich()
+    const before = fileRules(xmlOf(await live.save()))
+    await paste(live, SHEET, 'B4', 'B12')
+    editBar(live, ({ config }) => (config.isGradient = false))
+    const xml = xmlOf(await live.save())
+    expect(pairsOf(xml)).toEqual(['B2:B9 B12'])
+    expect(xml).toContain('gradient="0"')
+    expect(xml).toContain('direction="rightToLeft"')
+    await live.run('univer.command.undo')
+    await live.run('univer.command.undo')
+    expect(fileRules(xmlOf(await live.save()))).toEqual(before)
+  }, 60_000)
+
+  it('one changed to another kind of rule takes its part in the extension list along', async () => {
+    const live = await open()
+    const { cfId, ranges, stopIfTrue } = bars(live)[0]!
+    const rule = { type: 'highlightCell', subType: 'number', operator: 'greaterThan', value: 5 }
+    const next = { cfId, ranges, stopIfTrue, rule: { ...rule, style: {} } }
+    live.sheet(SHEET).setConditionalFormattingRule(cfId, next as never)
+    const { xml, said } = await saveSaying(live)
+    expect(said).toEqual([])
+    expect(xml).not.toMatch(/dataBar|x14:cfRule/)
+    expect(fileRules(xml)).toContainEqual(expect.stringMatching(/^B2:B9 <cfRule type="cellIs"/))
+  }, 60_000)
+
+  it('one edited in a copy of the sheet leaves the first sheet as it was', async () => {
+    const live = await rich()
+    await live.run('sheet.command.copy-sheet', live.at(SHEET))
+    const book = live.runtime.univerAPI.getActiveWorkbook()!
+    const copy = book
+      .getSheets()
+      .find((sheet) => sheet.getSheetName() !== SHEET)!
+      .getSheetName()
+    editBar(live, ({ config }) => (config.positiveColor = '#00FF00'), copy)
+    const bytes = await live.save()
+    const second = xmlOf(bytes, 'xl/worksheets/sheet2.xml')
+    expect(pairsOf(second)).toEqual(['B2:B9'])
+    expect(second).toContain('<color rgb="FF00FF00"/>')
+    expect(second).toContain('border="1" direction="rightToLeft"')
+    expect(xmlOf(bytes)).toContain('<color rgb="FF638EC6"/>')
+    expect(xmlOf(bytes)).toContain(ID)
+  }, 60_000)
+
+  it('a limit on another sheet follows its new name in both halves', async () => {
+    const made = await liveWorkbook(await formatBook({ B2: 1, B3: 2 }, ''))
+    expect(await made.run('sheet.command.insert-sheet', { sheet: { name: 'Data' } })).toBe(true)
+    makeBar(made, { max: { type: 'formula', value: '=Data!$A$1' } })
+    const live = await reopened(made)
+    live.runtime.univerAPI.getActiveWorkbook()!.getSheetByName('Data')!.setName('Zahlen')
+    const xml = xmlOf(await live.save())
+    expect(xml).toContain('val="Zahlen!$A$1"')
+    expect(xml).toContain('<xm:f>Zahlen!$A$1</xm:f>')
+  }, 60_000)
+})
+
+describe('the rules of the file', () => {
   it('a new one on the cells of a deleted data bar is a new one', async () => {
     const live = await open()
     live.sheet(SHEET).deleteConditionalFormattingRule(ruleOn(live, 1).cfId)

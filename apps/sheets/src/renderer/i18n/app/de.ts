@@ -665,8 +665,6 @@ export const de = {
   appSaveFailed: 'Die Arbeitsmappe kann nicht gespeichert werden.',
   appCfRuleUnsaveable:
     'Diese Regel für bedingte Formatierung kann nicht in xlsx gespeichert werden — verwenden Sie einen anderen Regeltyp.',
-  appSaveErrX14Cf:
-    'Dieser Bereich enthält erweiterte (x14) bedingte Formatierung und kann vorerst nicht geändert werden.',
   appSaveErrPivotWithSheetOps:
     'Eine neu erstellte PivotTable kann nicht zusammen mit Blattverwaltungsänderungen gespeichert werden — speichern Sie zuerst die PivotTable.',
   appSaveErrPivotWithRowCol:

@@ -145,7 +145,7 @@ export function moveSheetParts(worksheetXml: string, sheet: string, move: Move):
   const lands = move.kind === 'block' && sameSheetName(sheet, move.toSheet)
   return aroundCells(worksheetXml, (xml) =>
     lands || sameSheetName(sheet, move.sheet) || /!|<dataRef/.test(xml)
-      ? elementAfter(xml, treeOf(xml), sheet, move).join('')
+      ? ownIds(elementAfter(xml, treeOf(xml), sheet, move).join(''))
       : xml,
   )
 }
@@ -182,17 +182,22 @@ function aroundCells(worksheetXml: string, edit: (xml: string) => string): strin
 /**
  * Gives conditional formats other ranges, by the priority of the rule. Its formulas are written for
  * the first of its cells, so they go along; so does its part in the extension list, by the id.
+ * Of a rule the move split in the file, which the grid has whole, the first part stands for all.
  */
 export function resizeFormats(worksheetXml: string, ranges: ReadonlyMap<number, string>): string {
   if (ranges.size === 0) return worksheetXml
-  const linked = new Map<string, string>()
+  const linked = new Map<string, string | undefined>()
+  const taken = new Set<string>()
   const resize = (rule: Rule, element: Node): Rule[] => {
     const attributes = attributesOf(element.tag)
-    const to =
-      ranges.get(Number(attributes.get('priority'))) ?? linked.get(attributes.get('id') ?? '')
-    if (to === undefined) return [rule]
+    const [id, priority] = [attributes.get('id') ?? '', attributes.get('priority') ?? '']
+    const given = ranges.get(Number(priority))
+    if (given === undefined && !linked.has(id)) return [rule]
+    const to = taken.has(priority) ? undefined : (given ?? linked.get(id))
+    if (given !== undefined) taken.add(priority)
     for (const { local, text } of descendants(element))
       if (local === 'id' && text) linked.set(text, to)
+    if (to === undefined) return []
     const [was, now] = [rule.ranges, to].map((list) => ownCell('format', areasOf(list)))
     const rows = now!.startRow - was!.startRow
     const columns = now!.startColumn - was!.startColumn
@@ -430,14 +435,6 @@ function rulesAfter(
         spans.push({ start: owner.start, end: owner.end, text: '' })
         return
       }
-      // an x14 rule is known by its id
-      const id = turn > 0 && owner !== node ? attributesOf(owner.tag).get('id') : undefined
-      if (id)
-        spans.push({
-          start: owner.start,
-          end: owner.tagEnd,
-          text: setAttribute(owner.tag, 'id', copyId(id, turn)),
-        })
       own[turn]!.formulas.forEach((formula, index) => {
         const place = places[at]![index]!
         if (formula === place.text) return
@@ -460,8 +457,36 @@ function rulesAfter(
   })
 }
 
+/**
+ * A rule and its part in the extension list know each other by an id. A move splits both alike, so
+ * the second of each with one id belong together, and get one of their own.
+ */
+function ownIds(xml: string): string {
+  const ids = /(<x14:id>|<x14:cfRule\b[^>]*?\sid=")([^<"]*)/g
+  const used = new Set([...xml.matchAll(ids)].map(([, , id]) => id!))
+  const given = new Map<string, string>()
+  const seen = new Map<string, number>()
+  return xml.replace(ids, (text, open: string, id: string) => {
+    const half = `${open === '<x14:id>'} ${id}`
+    const turn = seen.get(half) ?? 0
+    seen.set(half, turn + 1)
+    if (turn === 0) return text
+    const copy = `${turn} ${id}`
+    if (!given.has(copy)) {
+      let own = turn
+      while (used.has(copyId(id, own))) own++
+      given.set(copy, copyId(id, own))
+      used.add(copyId(id, own))
+    }
+    return open + given.get(copy)!
+  })
+}
+
 /** `{…-0000000000A1}` with its last eight digits counted on, so the same save gives the same file. */
 const copyId = (id: string, copy: number) =>
-  id.replace(/[0-9a-f]{8}(?=\}?$)/i, (digits) =>
-    ((parseInt(digits, 16) + copy * 0x10001) >>> 0).toString(16).toUpperCase().padStart(8, '0'),
+  id.replace(/[0-9a-f]{0,8}(?=\}?$)/i, (digits) =>
+    ((parseInt(digits || '0', 16) + copy * 0x10001) >>> 0)
+      .toString(16)
+      .toUpperCase()
+      .padStart(8, '0'),
   )

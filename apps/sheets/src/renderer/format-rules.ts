@@ -7,8 +7,11 @@ import {
   ConditionalFormattingRuleModel,
   ConditionalFormattingViewModel,
   type IConditionFormattingRule,
+  type IDataBar,
+  type IValueConfig,
 } from '@univerjs/preset-sheets-conditional-formatting'
 import { cfRuleUnsaveableReason } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
+import type { BarChange } from '@gladoffice/xlsx-gateway/glad/data-bar'
 import { formatInGrid } from '@gladoffice/xlsx-gateway/glad/format-origin'
 import { areaText, ownCell, type Move } from '@gladoffice/xlsx-gateway/glad/move-references'
 import type { WorkbookCfState } from '../shared/desktop-api'
@@ -86,7 +89,7 @@ export interface FileFormat {
   readonly n: number
   /** its `cfId`, which the first part of a split rule keeps, and a copy of the sheet has too */
   readonly id: string
-  /** a part of it is in the extension list, which the save can move but not edit */
+  /** a data bar with its part in the extension list, which can have settings the grid has not */
   readonly linked: boolean
   readonly type: string
   readonly priority: number
@@ -99,7 +102,21 @@ const onlyResized = (old: SavedFormat | undefined, now: SavedFormat): boolean =>
   old?.stopIfTrue === now.stopIfTrue &&
   equal(formatInGrid({ ...now, rule: old.rule }).rule, now.rule)
 
-export type FormatFault = 'appSaveErrX14Cf' | 'appCfRuleUnsaveable'
+/** What a person changed of a data bar whose part in the extension list has more than the grid;
+ *  undefined when it is none any more. */
+function barChange(old: SavedFormat | undefined, { rule }: SavedFormat): BarChange | undefined {
+  if (!old || rule.type !== 'dataBar') return undefined
+  const [was, now] = [old.rule, rule].map(({ config, isShowValue }) => {
+    const { min, max, positiveColor, nativeColor, isGradient } = config as IDataBar['config']
+    // the dialog gives "lowest" and "highest" a number too
+    const limit = ({ type, value }: IValueConfig) =>
+      type === 'min' || type === 'max' ? [type] : [type, value]
+    const colors = [positiveColor, nativeColor]
+    return { min: limit(min), max: limit(max), colors, isGradient, isShowValue }
+  })
+  const settings = ['min', 'max', 'colors', 'isGradient', 'isShowValue'] as const
+  return { rule, changed: settings.filter((name) => !equal(was![name], now![name])) }
+}
 
 /** The rules of a sheet for the save. What still is a rule of the file stays the file's. One that
  *  cannot be written is told to `fault`, and the file keeps what it had for it. */
@@ -108,7 +125,7 @@ export function savedFormats(
   file: readonly FileFormat[],
   sheet: string,
   moves: readonly Move[],
-  fault: (kind: FormatFault, place: string) => void,
+  fault: (place: string) => void,
 ) {
   const grid = rules.map((rule) => ({ id: rule.cfId, now: savedFormat(rule) }))
   const kept = new Map<(typeof grid)[number] | undefined, number | undefined>()
@@ -129,14 +146,11 @@ export function savedFormats(
     const [old, was] = [...edited].find(([old]) => old.id === id) ?? []
     const cannot = cfRuleUnsaveableReason(now.rule) !== null
     const resized = onlyResized(was, now)
-    if (!resized && (cannot || old?.linked))
-      fault(
-        cannot ? 'appCfRuleUnsaveable' : 'appSaveErrX14Cf',
-        `${sheet}!${areaText(now.ranges[0]!)}`,
-      )
-    if (old && was && (resized || cannot || old.linked)) {
+    if (!resized && cannot) fault(`${sheet}!${areaText(now.ranges[0]!)}`)
+    const bar = old?.linked && !resized && !cannot ? barChange(was, now) : undefined
+    if (old && was && (resized || cannot || bar)) {
       edited.delete(old)
-      return [{ file: old.n, same: true, ranges: now.ranges }]
+      return [{ file: old.n, same: true, ranges: now.ranges, bar }]
     }
     if (cannot) return []
     const { style } = now.rule

@@ -678,8 +678,6 @@ export const fr = {
   appSaveFailed: "Impossible d'enregistrer le classeur.",
   appCfRuleUnsaveable:
     'Cette règle de mise en forme conditionnelle ne peut pas être enregistrée en xlsx — utilisez un autre type de règle.',
-  appSaveErrX14Cf:
-    'Cette plage comporte une mise en forme conditionnelle étendue (x14) et ne peut pas être modifiée pour le moment.',
   appSaveErrPivotWithSheetOps:
     "Un tableau croisé dynamique nouvellement créé ne peut pas être enregistré avec des changements de gestion des feuilles — enregistrez d'abord le tableau croisé dynamique.",
   appSaveErrPivotWithRowCol:

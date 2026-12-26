@@ -188,6 +188,13 @@ export const workbookCfStateSchema = z
             file: z.number().int().nonnegative(),
             same: z.literal(true),
             ranges: z.array(cellAreaSchema).min(1).optional(),
+            bar: z
+              .object({
+                rule: z.record(z.string(), z.unknown()),
+                changed: z.array(z.enum(['min', 'max', 'colors', 'isGradient', 'isShowValue'])),
+              })
+              .strict()
+              .optional(),
           })
           .strict(),
         z

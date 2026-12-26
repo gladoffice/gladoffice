@@ -162,6 +162,22 @@ describe('rules', () => {
     )
   })
 
+  it('a rule and its part in the extension list keep one id for the two, each time it is split', () => {
+    const id = '{00000000-0000-0000-0000-0000000000A1}'
+    const bar =
+      '<conditionalFormatting sqref="B2:B9"><cfRule type="dataBar" priority="1"><dataBar><cfvo type="min"/><cfvo type="formula" val="D3"/><color rgb="FF638EC6"/></dataBar>' +
+      `<extLst><ext uri="u"><x14:id>${id}</x14:id></ext></extLst></cfRule></conditionalFormatting><extLst><ext uri="v"><x14:conditionalFormattings><x14:conditionalFormatting>` +
+      `<x14:cfRule type="dataBar" id="${id}"><x14:dataBar><x14:cfvo type="min"/><x14:cfvo type="formula"><xm:f>D3</xm:f></x14:cfvo></x14:dataBar></x14:cfRule><xm:sqref>B2:B9</xm:sqref></x14:conditionalFormatting></x14:conditionalFormattings></ext></extLst>`
+    const moved = [3, 6, 3].reduce((xml, at) => after(xml, change('insert', 'row', at)), bar)
+    const halves = (of: RegExp) => [...moved.matchAll(of)].map((match) => match.slice(1))
+    const own = halves(/sqref="([^"]*)".*?val="([^"]*)".*?<x14:id>([^<]*)/g)
+    expect(own.length).toBeGreaterThan(2)
+    expect(new Set(own.map(([, , of]) => of)).size).toBe(own.length)
+    expect(
+      halves(/<x14:cfRule type="dataBar" id="([^"]*)".*?<xm:f>([^<]*).*?<xm:sqref>([^<]*)/g),
+    ).toEqual(own.map(([cells, limit, of]) => [of, limit, cells]))
+  })
+
   it('a rule of another sheet that reads the moved cells follows them', () => {
     expect(after(cf('A1:A3', 'Data!$B$5&gt;A1'), change('insert', 'row', 1), 'Other')).toBe(
       cf('A1:A3', 'Data!$B$6&gt;A1'),

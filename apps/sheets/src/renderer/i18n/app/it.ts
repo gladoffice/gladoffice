@@ -655,8 +655,6 @@ export const it = {
   appSaveFailed: 'Impossibile salvare la cartella di lavoro.',
   appCfRuleUnsaveable:
     'Questa regola di formattazione condizionale non può essere salvata in xlsx — usa un altro tipo di regola.',
-  appSaveErrX14Cf:
-    'Questo intervallo ha una formattazione condizionale estesa (x14) e per ora non può essere modificato.',
   appSaveErrPivotWithSheetOps:
     'Una tabella pivot appena creata non può essere salvata insieme a modifiche di gestione dei fogli — salva prima la tabella pivot.',
   appSaveErrPivotWithRowCol:

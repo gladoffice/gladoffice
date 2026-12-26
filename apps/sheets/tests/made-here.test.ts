@@ -566,6 +566,7 @@ it('conditional formats reopen with the same priority, criteria and colours', as
     { kind: 'top10', rank: 3, bottom: true, format },
     { kind: 'formula', formula: '=A2>30', format },
     { kind: 'colorScale', minColor: '#FF0000', midColor: '#FFFFFF', maxColor: '#00FF00' },
+    { kind: 'dataBar', color: '#AB1122' },
     { kind: 'iconSet', icons: '3Arrows', reverse: true, showValue: false },
   ]
   for (const rule of rules)
@@ -582,7 +583,7 @@ it('conditional formats reopen with the same priority, criteria and colours', as
   const shown = (sheet: typeof f.worksheet) =>
     sheet.getConditionalFormattingRules().map(({ rule }) => rule)
   const before = shown(f.sheet())
-  expect(before).toHaveLength(10)
+  expect(before).toHaveLength(11)
   const { grid } = await reopen()
   expect(shown(grid)).toMatchObject(before)
 })

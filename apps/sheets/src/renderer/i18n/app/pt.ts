@@ -661,8 +661,6 @@ export const pt = {
   appSaveFailed: 'Não foi possível salvar a pasta de trabalho.',
   appCfRuleUnsaveable:
     'Esta regra de formatação condicional não pode ser salva em xlsx — use outro tipo de regra.',
-  appSaveErrX14Cf:
-    'Este intervalo tem formatação condicional estendida (x14) e por enquanto não pode ser modificado.',
   appSaveErrPivotWithSheetOps:
     'Uma Tabela Dinâmica recém-criada não pode ser salva junto com alterações de gerenciamento de planilhas — salve a Tabela Dinâmica primeiro.',
   appSaveErrPivotWithRowCol:

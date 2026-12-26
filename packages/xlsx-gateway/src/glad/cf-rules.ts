@@ -11,13 +11,16 @@ import {
   type CfWireRule,
   type DxfSink,
 } from '../gateway/xlsx-cf'
+import { listBars, newBar, type BarChange } from './data-bar'
 import { placeElement } from './sheet-children'
 
-/** A rule of the file that stays as the file has it, but for its ranges when they are given. */
+/** A rule of the file that stays as the file has it, but for the ranges and the settings of a data
+ *  bar that are given. */
 export interface CfKeptRule {
   readonly file: number
   readonly same: true
   readonly ranges?: readonly CfCellArea[] | undefined
+  readonly bar?: BarChange | undefined
 }
 
 export interface ShownCfRules {
@@ -46,16 +49,21 @@ export function applyCfRules(
     priority += 1
     return priority
   }
+  let bars = ''
   const body = rules
     .map((rule) => {
       const { dxfId, priority: own = nextPriority() } = rule
-      return serializeRule(rule, own, dxfId === undefined ? dxfs : { internDxf: () => dxfId })
+      const text = serializeRule(rule, own, dxfId === undefined ? dxfs : { internDxf: () => dxfId })
+      if (rule.rule.type !== 'dataBar') return text
+      const { base, listed } = newBar(rule, text)
+      bars += listed
+      return base
     })
     .join('')
   let end = -1
   for (const block of xml.matchAll(CF_BLOCK_RE)) end = block.index + block[0].length
-  if (end !== -1) return xml.slice(0, end) + body + xml.slice(end)
-  return placeElement(xml, body)
+  const written = end === -1 ? placeElement(xml, body) : xml.slice(0, end) + body + xml.slice(end)
+  return listBars(written, bars)
 }
 
 function removeCfSections(xml: string, remove: readonly CfCellArea[]): string {

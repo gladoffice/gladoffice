@@ -6,6 +6,7 @@ import { setAttribute, strictTagAttributes } from '@gladoffice/ooxml-repair/opc'
 import { removeX14CfTwins, type CfWireRule, type DxfSink } from '../gateway/xlsx-cf'
 import type { SheetCfState } from '../gateway/xlsx-gateway'
 import { applyCfRules } from './cf-rules'
+import { changeBars } from './data-bar'
 import { areaText } from './move-references'
 import { resizeFormats } from './move-sheet'
 
@@ -83,9 +84,10 @@ export function keepFileFormats(
     )
     order.splice(next < 0 ? order.length : next, 0, rule)
   }
-  const wider = rules.flatMap(({ same, file: n, ranges }) => {
-    const rule = at(n)
-    return same && ranges && rule ? [{ rule, to: ranges.map(areaText).join(' ') }] : []
+  const wider = rules.flatMap((made) => {
+    const rule = at(made.file)
+    if (!made.same || !made.ranges || !rule) return []
+    return [{ rule, to: made.ranges.map(areaText).join(' '), bar: made.bar }]
   })
   // a wider one is found by its number, so that has to be its own
   const numbered =
@@ -103,8 +105,12 @@ export function keepFileFormats(
   })
   sheets.set(sheetName, removeX14CfTwins(kept, [...gone].filter(isLinked)))
   const resized = new Map(wider.map(({ rule, to }) => [order.indexOf(rule) + 1, to]))
+  const bars = new Map(
+    wider.flatMap(({ rule, bar }) => (bar ? [[order.indexOf(rule) + 1, bar] as const] : [])),
+  )
   const made = order.flatMap((rule, index) =>
     'made' in rule ? [{ ...rule.made, priority: index + 1 }] : [],
   )
-  return (moved, dxfs) => applyCfRules(resizeFormats(moved, resized), made, dxfs, remove)
+  return (moved, dxfs) =>
+    applyCfRules(changeBars(resizeFormats(moved, resized), bars), made, dxfs, remove)
 }

@@ -3587,19 +3587,29 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
     ranges in both and its formulas for the first of them. The rule is known by its id in the
     grid, not by its ranges.
   - No conditional format stops a save. What cannot be written is named with its sheet and range
-    in a notice, and everything else is saved: an edit of a rule whose settings are in the
-    extension list (most data bars of Excel), of which the file keeps its own version with the
-    cells it has now, and a rule Excel's format has no form for. Such a rule can be deleted, and
-    its part of the extension list goes too.
-  - New rules keep their priority, criteria and colours (`conditional formats reopen with the
-same priority, criteria and colours`). Known limit: a new data bar is saved in the base
-    schema, so its negative colour, solid fill and full width are Excel's own after reopening.
+    in a notice, and everything else is saved: a rule Excel's format has no form for.
+  - New rules keep their priority, criteria and colours (test:
+    `conditional formats reopen with the same priority, criteria and colours`).
+  - **A data bar is one rule in two elements (2026-12-26):** the `cfRule` and its part in the
+    extension list (`x14:cfRule` with the same id), which holds the negative colour, the solid
+    fill and the full width. Both are written in one place (`glad/data-bar.ts`): a new bar gets
+    both; an edited one of the file changes in both, only in what the person changed, so its
+    border, direction, axis, automatic limits and all else stay the file's. Where a move splits a
+    rule in the file, `moveSheetParts` gives the second pair an id of its own; when the grid has
+    that rule whole and it is edited or resized, the first pair stands for all. A bar that is
+    deleted or becomes another kind of rule takes its part along. Known limit: a bar pasted or
+    moved to another sheet is a new one there, with what the grid knows of it; the border,
+    direction and axis are Excel's own. Acceptance (`apps/sheets/tests/format-file.test.ts`): the
+    cases of `a data bar is one rule with its part in the extension list`;
+    (`move-sheet.test.ts`)
+    `a rule and its part in the extension list keep one id for the two, each time it is split`.
   - Known difference (`reopening switches text case and blank comparisons to Excel formulas`):
     the grid tests text case and skips blanks in a new numeric comparison. On reopening, Excel's
     formulas can match other letter cases and count a blank as zero. The panel then shows a formula.
   - The ends of a data bar's scale are computed once, when the file is
-    opened: the grid keeps them when a row with the largest value goes, and an edited bar is saved
-    with these numbers. An untouched one keeps "lowest" and "highest" in the file.
+    opened: the grid keeps them when a row with the largest value goes. The file keeps "lowest",
+    "highest" and "automatic" until a person changes that end; an edited bar without a part in
+    the extension list is saved with the numbers.
   - The order is the grid's, a new rule first, in the CLI and MCP too; what the grid does not show
     keeps its place among the others, and of rules with the same number the first in the file is
     first. When that changes a number, all rules of the sheet are numbered from 1, as Excel does.

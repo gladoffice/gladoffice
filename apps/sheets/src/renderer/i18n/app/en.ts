@@ -635,8 +635,6 @@ export const en = {
     'The workbook was not saved, as an Excel file cannot hold what is at {place}. Change or undo that, then save again.',
   appCfRuleUnsaveable:
     'This conditional formatting rule cannot be saved to xlsx — switch to another rule type.',
-  appSaveErrX14Cf:
-    'This range has extended (x14) conditional formatting and cannot be modified yet.',
   appSaveErrPivotWithSheetOps:
     'A newly created PivotTable cannot be saved together with sheet-management changes — save the PivotTable first.',
   appSaveErrPivotWithRowCol:

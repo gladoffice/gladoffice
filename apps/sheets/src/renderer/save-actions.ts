@@ -30,7 +30,6 @@ import {
   toSaveVisualAdds,
   toSaveVisualEdits,
 } from './edit-journal'
-import type { FormatFault } from './format-rules'
 import { fileFormulaAt } from './file-cells'
 import { cellAreas, isHeld as held } from './held-cells'
 import { t } from './i18n/locale'
@@ -162,10 +161,8 @@ export async function handleSave(
   } catch (error: unknown) {
     return fail(error instanceof Error ? error.message : t('appFilterSnapshotFailed'))
   }
-  const faults = new Map<FormatFault, string[]>()
-  const cfStates = collectCfStates(ctx.univerRef.current, state, (kind, place) =>
-    faults.set(kind, [...(faults.get(kind) ?? []), place]),
-  )
+  const unsaveable: string[] = []
+  const cfStates = collectCfStates(ctx.univerRef.current, state, (place) => unsaveable.push(place))
   const dvStates = collectDvStates(ctx.univerRef.current, state)
   const sheetProtections = [...state.editJournal.sheetProtection]
     .filter(([sheetId]) => !isSheetRemoved(state.editJournal, sheetId))
@@ -369,7 +366,8 @@ export async function handleSave(
       if (threads > (saidThreads.get(state) ?? 0))
         showToast(t('appThreadsBecameNotes', { count: threads }), 'info')
       saidThreads.set(state, threads)
-      for (const [kind, places] of faults) showToast(`${places.join(', ')}: ${t(kind)}`, 'info')
+      if (unsaveable.length > 0)
+        showToast(`${unsaveable.join(', ')}: ${t('appCfRuleUnsaveable')}`, 'info')
     }
     return 'saved'
   } catch (error: unknown) {
