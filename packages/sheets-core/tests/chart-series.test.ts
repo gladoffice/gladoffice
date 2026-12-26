@@ -10,20 +10,22 @@ import {
   type ChartRangeReader,
 } from '../src/chart-series'
 
-const series = (name: string, values: number[], color?: string): ChartSeriesVisualState => ({
-  name,
-  categories: ['a', 'b'],
-  values,
-  valuesRef: `'S'!$B$1:$B$2`,
-  categoriesRef: `'S'!$A$1:$A$2`,
-  ...(color ? { color } : {}),
-})
-const CURRENT = [series('one', [1, 2], '#FF0000'), series('two', [3, 4])]
+const CURRENT: ChartSeriesVisualState[] = [
+  { name: 'one', categories: ['a', 'b'], values: [1, 2], color: '#FF0000' },
+  {
+    name: 'two',
+    categories: ['a', 'b'],
+    values: [8, 9],
+    valuesRef: `'S'!$B$1:$B$2`,
+    categoriesRef: `'S'!$A$1:$A$2`,
+  },
+]
 const chart = { title: '', chartTypes: ['lineChart'], series: CURRENT }
-const read: ChartRangeReader = async (range) => ({
-  vector: range.startsWith('A') ? ['x', 'y'] : [7, '8'],
-  ref: `'S'!${range}`,
-})
+const read: ChartRangeReader = async (range) => {
+  if (range === CURRENT[1]!.valuesRef) return { vector: [3, 4], ref: range }
+  if (range === CURRENT[1]!.categoriesRef) return { vector: ['a', 'b'], ref: range }
+  return { vector: range.startsWith('A') ? ['x', 'y'] : [7, '8'], ref: `'S'!${range}` }
+}
 const name = (n: number) => `Series${n}`
 
 describe('chart series', () => {

@@ -557,16 +557,20 @@ Ships in Alpha (CLI/MCP parity, 2026-12-06); it widens an existing op.
   computed) is refused as well, naming the cell and the error. A later `editChart` in the
   batch sees the series an
   earlier one left. The chart keeps at least one series.
-- Renames and repoints use the engine's per-series edit (`series`), keeping every other
-  series byte for byte. Add and remove use a full replacement (`seriesSet`, as in Select
-  Data). A kept series carries its data, refs, colour and, in a bar and line combo, its
-  plot and value axis. The reader matches each plot's axis IDs to the chart's one or two
-  value axes. `sheet read` lists a combo's `seriesPlots` in series order, with `plot` and
+- Series indices follow the panel's order (`c:order`) across plot groups. Renames and
+  repoints use the engine's per-series edit (`series`), keeping every other series byte
+  for byte. Add, remove and reorder use a full replacement (`seriesSet`). A kept series
+  reads linked values and headers from the cells and keeps its refs, colour and, in a bar and line
+  combo, its plot and value axis. The reader matches each plot's axis IDs to the chart's
+  one or two value axes even when the chart namespace is the default. The two plots
+  may share a category axis.
+  `sheet read` lists a combo's `seriesPlots` in series order, with `plot` and
   `secondaryAxis` for each one. A new series takes the preceding series' plot and axis.
 - **editChart.switchRowColumn** set to true swaps the current series and categories as
-  Switch Row/Column does, using cached values without cell references. Each position keeps
-  its plot and axis, with extra series following the last. The ribbon and Select Data
-  enable the switch for 1–24 categories. Other combos, error bars, trendlines and
+  Switch Row/Column does, reading linked ranges from the current cells before dropping
+  the links. Each position keeps its plot and axis, with extra series following the last.
+  The switch needs 1–24 categories and equally long series in a combo.
+  Other combos, error bars, trendlines and
   individual point labels prevent replacement, including a trendline added earlier in
   a batch. Each edit undoes and redoes in one step.
 - **One core.** `@gladoffice/sheets-core/chart-series` builds both edits from the chart's
@@ -589,6 +593,9 @@ point label or a trendline blocks replacement`.
 - `packages/cli/tests/xlsx-chart-series.test.ts › editChart repoints, adds and removes series
 headless`, `adds and removes lines on the secondary axis and keeps untouched series on rename`,
   `switches a combo on one axis using the current series`,
+  `switches a combo using cells changed in the same batch`,
+  `refuses to switch a combo with unequal series lengths`,
+  `reads and edits a secondary axis combo in the default namespace`,
   `refuses to rebuild a combo with error bars`,
   `a pending trendline blocks Switch Row/Column`,
   `refuses a series range of two rows and columns, or a whole column`, `a later

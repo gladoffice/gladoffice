@@ -5,7 +5,7 @@
 // journal and in the chart part the save writes. chart-layout:* has its own file
 // (chart-layout-parity.test.ts); this one covers the other Chart Design commands.
 import JSZip from 'jszip'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { applyCellEditsToXlsx } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import { buildChartXml, type ChartAdd } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 import type { ChartSeriesVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
@@ -278,10 +278,12 @@ describe('Chart Design › Switch Row/Column', () => {
       series,
     })
     run(book, 'chart-switch-row-col')
-    expect(pending()?.seriesSet).toEqual([
-      { name: 'Q1', values: [3, 4], categories: ['North', 'South'] },
-      { name: 'Q2', values: [5, 6], categories: ['North', 'South'] },
-    ])
+    await vi.waitFor(() =>
+      expect(pending()?.seriesSet).toEqual([
+        { name: 'Q1', values: [3, 4], categories: ['North', 'South'] },
+        { name: 'Q2', values: [5, 6], categories: ['North', 'South'] },
+      ]),
+    )
     const chart = await save()
     expect(chart).toContain('Q1')
     expect(chart).toContain('North')

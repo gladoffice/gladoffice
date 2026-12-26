@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { fitLabelPlaces, plotsWithOwnLabels } from '../glad/chart-labels'
-import { patchChartPart } from '../glad/chart-patch'
-import { numPoints } from '../glad/chart-values'
+import { editSeries, patchChartPart } from '../glad/chart-patch'
+import { numPoints, prefixChart } from '../glad/chart-values'
 import type { WorkbookChartEdit } from '../shared/edit-schemas'
 
 /// Surgical edits to a chart part (xl/charts/chartN.xml): title text, chart
@@ -177,7 +177,7 @@ function replacePlots(chartXml: string, plots: readonly PlotMatch[], replacement
 }
 
 export function applyChartEdit(chartXml: string, edit: WorkbookChartEdit): string {
-  let xml = chartXml
+  let xml = prefixChart(chartXml)
   // Full series replacement runs BEFORE a type conversion in the same batch:
   // a journal merges both when the user re-points data and later converts the
   // chart, and the conversion must have the final word — a tagged (combo)
@@ -557,16 +557,11 @@ function replaceComboSeries(
   let secondaryValXml = ''
   let secondaryCatXml = ''
   if (wantsSecondary) {
-    if (
-      secondaryVal &&
-      secondaryCat &&
-      secondaryVal.id !== undefined &&
-      secondaryCat.id !== undefined
-    ) {
+    if (secondaryVal?.id !== undefined) {
       secondaryValId = secondaryVal.id
-      secondaryCatId = secondaryCat.id
+      secondaryCatId = secondaryVal.crossAx
       secondaryValXml = secondaryVal.xml
-      secondaryCatXml = secondaryCat.xml
+      if (secondaryCat) secondaryCatXml = secondaryCat.xml
     } else {
       ;[secondaryCatId, secondaryValId] = nextAxisIds(plotAreaInner, 2) as [string, string]
       secondaryCatXml = hiddenCatAxisXml(secondaryCatId, secondaryValId)
@@ -664,9 +659,13 @@ function buildSeriesReplacement(
           : `<c:strLit><c:ptCount val="${categories.length}"/>${catPoints}</c:strLit>`) +
         '</c:cat>'
   const val = `<c:val>${numDataXml(entry.valuesRef, entry.values, entry.blanks)}</c:val>`
+  const name = `<c:v>${escapeXmlText(entry.name)}</c:v>`
+  const tx = entry.nameRef
+    ? `<c:strRef><c:f>${escapeXmlText(entry.nameRef)}</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0">${name}</c:pt></c:strCache></c:strRef>`
+    : name
   return (
     `<c:ser><c:idx val="${index}"/><c:order val="${index}"/>` +
-    `<c:tx><c:v>${escapeXmlText(entry.name)}</c:v></c:tx>${spPr}${cat}${val}</c:ser>`
+    `<c:tx>${tx}</c:tx>${spPr}${cat}${val}</c:ser>`
   )
 }
 
@@ -873,13 +872,7 @@ function setSeriesData(
   entry: NonNullable<WorkbookChartEdit['series']>[number],
 ): string {
   const isScatter = /<c:scatterChart[\s>]/.test(chartXml)
-  const seriesPattern = /<c:ser>[\s\S]*?<\/c:ser>/g
-  let found = false
-  let position = -1
-  const result = chartXml.replace(seriesPattern, (serXml) => {
-    position += 1
-    if (position !== entry.index) return serXml
-    found = true
+  return editSeries(chartXml, entry.index, (serXml) => {
     let next = serXml
     if (entry.name !== undefined) {
       const tx = `<c:tx><c:v>${escapeXmlText(entry.name)}</c:v></c:tx>`
@@ -978,8 +971,6 @@ function setSeriesData(
     }
     return next
   })
-  if (!found) throw new ChartEditError(`Chart has no series with index ${entry.index}.`)
-  return result
 }
 
 /// Scatter X data (c:xVal): categories numericized, a non-numeric entry
@@ -1220,16 +1211,7 @@ function setSeriesColor(chartXml: string, seriesIndex: number, color: string): s
   const spPr =
     `<c:spPr><a:solidFill><a:srgbClr val="${argb}"/></a:solidFill>` +
     `<a:ln><a:solidFill><a:srgbClr val="${argb}"/></a:solidFill></a:ln></c:spPr>`
-  const seriesPattern = /<c:ser>[\s\S]*?<\/c:ser>/g
-  let found = false
-  // Document position, not c:idx: the sidecar numbers series by document
-  // order, so a file whose c:idx values are shuffled must still edit the
-  // series the UI showed as N.
-  let position = -1
-  const result = chartXml.replace(seriesPattern, (serXml) => {
-    position += 1
-    if (position !== seriesIndex) return serXml
-    found = true
+  return editSeries(chartXml, seriesIndex, (serXml) => {
     // The series-level spPr precedes any c:dPt; don't clobber a point's spPr.
     const dPtAt = serXml.indexOf('<c:dPt>')
     const scope = dPtAt === -1 ? serXml : serXml.slice(0, dPtAt)
@@ -1242,23 +1224,15 @@ function setSeriesColor(chartXml: string, seriesIndex: number, color: string): s
     const insertAt = anchor.index + anchor[0].length
     return serXml.slice(0, insertAt) + spPr + serXml.slice(insertAt)
   })
-  if (!found) throw new ChartEditError(`Chart has no series with index ${seriesIndex}.`)
-  return result
 }
 
-/// Per-point fills via c:dPt on the series at the given document position.
+/// Per-point fills via c:dPt on the series at the given panel position.
 function setPointColors(
   chartXml: string,
   seriesIndex: number,
   points: Record<string, string>,
 ): string {
-  const seriesPattern = /<c:ser>[\s\S]*?<\/c:ser>/g
-  let found = false
-  let position = -1
-  const result = chartXml.replace(seriesPattern, (serXml) => {
-    position += 1
-    if (position !== seriesIndex) return serXml
-    found = true
+  return editSeries(chartXml, seriesIndex, (serXml) => {
     let next = serXml
     const entries = Object.entries(points)
       .map(([point, color]) => [Number(point), color] as const)
@@ -1268,8 +1242,6 @@ function setPointColors(
     }
     return next
   })
-  if (!found) throw new ChartEditError(`Chart has no series with index ${seriesIndex}.`)
-  return result
 }
 
 function upsertPointColor(serXml: string, pointIndex: number, color: string): string {

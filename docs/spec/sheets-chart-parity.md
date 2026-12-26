@@ -42,12 +42,16 @@ the current tree without production changes. The original Codex branch left
 this spec uncommitted and without tests; the tests were written when the spec
 was ported.
 
-Select Data (rename, repoint, add and remove series) builds its full series set with
+Select Data edits only the series renamed or repointed. It replaces the set on add,
+remove or reorder. Both edits use
 `@gladoffice/sheets-core/chart-series`, which the assistant's and the CLI's
 `editChart.seriesData` share. Switch Row/Column and `editChart.switchRowColumn` preserve
 the plot and value axis of each position in a bar and line combo (sheets-agent.md, Chart
 series). Acceptance in `editor-ops-objects.test.ts` includes
-`the assistant switches an added combo with undo and redo`.
+`the assistant switches an added combo with undo and redo`. Other acceptance tests
+are `Select Data renames one combo series without unlinking the other headers` in
+`sheets-panels.test.ts` and `a cell edit follows a combo series moved across plots`
+in `xlsx-chart.test.ts`.
 
 Fixture 20 rendering is covered by native import and SVG unit tests in
 `visuals/tests.rs` and `chart-blank-points.test.ts`. Other trendline types,

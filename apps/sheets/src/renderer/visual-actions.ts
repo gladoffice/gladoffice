@@ -54,6 +54,7 @@ import {
   pushVisualUndo,
   queueVisualInstall,
   readChartGridValues,
+  readChartRangeVector,
 } from './univer-sync'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 import type { ChartEditData, ChartVectorRead, ShapeEditChanges } from './WorkbookVisuals'
@@ -506,17 +507,13 @@ export async function buildAiChartEdit(
   const seriesEdit = await seriesDataEdit(
     chart.series,
     op,
-    async (range, entrySheet) => {
-      const sheetId = entrySheet ?? visual.sheetId
-      const target = workbook?.getSheetBySheetId(sheetId)
-      if (!target || !runtime) {
-        throw new Error(`Unknown sheet for the chart data: ${sheetId}`)
-      }
+    (range, sheetId) => {
+      const ref =
+        sheetId === undefined
+          ? range
+          : absRangeRef(workbook!.getSheetBySheetId(sheetId)!.getSheetName(), range)
       // Sidecar-backed read: streamed-out cells read as empty from the grid.
-      return {
-        vector: (await readChartGridValues(state, runtime, sheetId, range)).flat(),
-        ref: absRangeRef(target.getSheetName(), range),
-      }
+      return readChartRangeVector(state, runtime!, chartPath, ref)
     },
     (n) => t('appSeriesN', { n }),
   )

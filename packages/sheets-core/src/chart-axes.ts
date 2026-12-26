@@ -7,6 +7,8 @@ import {
   isComboChartTypes,
   type ChartVisualState,
 } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { orderedSeries, prefixChart } from '@gladoffice/xlsx-gateway/glad/chart-values'
+import { decodeXmlText } from '@gladoffice/xlsx-gateway/gateway/xlsx-escapes'
 
 export class ChartAxesError extends Error {}
 
@@ -91,13 +93,6 @@ function plotGroups(chartXml: string): Group[] {
   return groups
 }
 
-function seriesOf(groupXml: string): { xml: string; index: number }[] {
-  return [...groupXml.matchAll(/<c:ser>[\s\S]*?<\/c:ser>/g)].map((m) => ({
-    xml: m[0],
-    index: Number(/<c:idx val="(\d+)"\/>/.exec(m[0])?.[1] ?? -1),
-  }))
-}
-
 export async function readChartAxes(
   visuals: { chartPath?: string | undefined; chart?: ChartVisualState | undefined }[],
   read: (paths: string[]) => Promise<{ bytes: Uint8Array }[]>,
@@ -107,9 +102,15 @@ export async function readChartAxes(
   const parts = await read(charts.map((v) => v.chartPath!))
   for (const [i, { bytes }] of parts.entries()) {
     const chart = charts[i]!.chart!
-    const xml = new TextDecoder().decode(bytes)
+    const xml = prefixChart(new TextDecoder().decode(bytes))
     const plots = plotGroups(xml)
+    const series = orderedSeries(xml)
     chart.seriesFixed = /<c:(?:errBars|trendline|dLbl|serAx)\b/.test(xml)
+    if (series.length !== chart.series.length) {
+      chart.seriesFixed = true
+      continue
+    }
+    chart.series = series.map(({ position }) => chart.series[position]!)
     if (plots.length === 1 && chart.chartTypes.length === 1) continue
     const axes = [...xml.matchAll(new RegExp(VAL_AX.source, 'g'))]
     const right =
@@ -118,20 +119,21 @@ export async function readChartAxes(
     const id = right && /<c:axId val="(\d+)"/.exec(right[0])?.[1]
     chart.seriesFixed ||=
       !isComboChartTypes(plots.map((p) => p.name)) || axes.length !== (id ? 2 : 1)
-    // Both the engine reader and the writer count series in document order.
-    const secondary = plots.flatMap((plot) =>
-      seriesOf(plot.xml).map(() => !!id && plot.axIds.includes(id)),
-    )
-    chart.series.forEach((series, index) => (series.secondaryAxis = secondary[index]))
+    const secondary = plots.filter((plot) => id && plot.axIds.includes(id))
+    series.forEach(({ start, xml }, index) => {
+      const entry = chart.series[index]!
+      entry.secondaryAxis = secondary.some((p) => p.start < start && start < p.end)
+      const ref = /<c:tx><c:strRef><c:f>([^<]+)<\/c:f>/.exec(xml)
+      if (ref) entry.nameRef = decodeXmlText(ref[1]!)
+    })
   }
 }
 
 function findSeries(chartXml: string, index: number): { group: Group; ser: string } {
-  for (const group of plotGroups(chartXml)) {
-    const ser = seriesOf(group.xml).find((entry) => entry.index === index)
-    if (ser) return { group, ser: ser.xml }
-  }
-  throw new ChartAxesError(`Chart has no series ${index}.`)
+  const ser = orderedSeries(chartXml)[index]
+  if (!ser) throw new ChartAxesError(`Chart has no series ${index}.`)
+  const group = plotGroups(chartXml).find((p) => p.start < ser.start && ser.start < p.end)!
+  return { group, ser: ser.xml }
 }
 
 function replaceAt(xml: string, start: number, end: number, replacement: string): string {
@@ -154,10 +156,9 @@ export function setSeriesAxis(
   const onPrimary = group.axIds.join(' ') === primaryIds
   if ((axis === 'primary') === onPrimary) return chartXml
   const without = group.xml.replace(ser, '')
+  const emptied = !without.includes('<c:ser>')
   if (axis === 'secondary') {
-    if (seriesOf(without).length === 0) {
-      throw new ChartAxesError('A chart needs a series on its primary axis.')
-    }
+    if (emptied) throw new ChartAxesError('A chart needs a series on its primary axis.')
     const used = [...chartXml.matchAll(/<c:axId val="(\d+)"\/>/g)].map((m) => Number(m[1]))
     const catId = String(Math.max(900000100, ...used) + 1)
     const valId = String(Number(catId) + 1)
@@ -208,11 +209,9 @@ export function setSeriesAxis(
   )
   if (!home) throw new ChartAxesError(`The primary axis has no ${group.name} to take the series.`)
   let xml = chartXml
-  const homeSeries = seriesOf(home.xml)
-  const last = homeSeries.at(-1)
-  const homeXml = last ? home.xml.replace(last.xml, (own) => own + ser) : home.xml
+  const at = home.xml.lastIndexOf('</c:ser>') + '</c:ser>'.length
+  const homeXml = replaceAt(home.xml, at, at, ser)
   // replace the later group first so the earlier offsets stay valid
-  const emptied = seriesOf(without).length === 0
   if (group.start > home.start) {
     xml = replaceAt(xml, group.start, group.end, emptied ? '' : without)
     xml = replaceAt(xml, home.start, home.end, homeXml)

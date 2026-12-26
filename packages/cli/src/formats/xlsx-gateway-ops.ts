@@ -5,6 +5,7 @@ import {
   columnLabel,
   parseAddress,
   parseRange,
+  rangeCellCount,
   type RangeBounds,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { SheetOperation } from '@gladoffice/sheets-core/op-catalog'
@@ -22,7 +23,7 @@ import type {
   WorkbookSnapshot,
   WorksheetState,
 } from '@gladoffice/xlsx-gateway/domain/workbook.types'
-import { applyChartStateEdit } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { applyChartStateEdit, splitSheetRef } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { CfWireRule } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
 import type { DefinedNameEntry } from '@gladoffice/xlsx-gateway/gateway/xlsx-defined-names'
 import type { DvWireRule } from '@gladoffice/xlsx-gateway/gateway/xlsx-dv'
@@ -523,13 +524,18 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           if (!chart) reject(i, op.op, `no chart ${op.chartPath} in the file`)
           const problem = seriesDataProblem(chart!, op)
           if (problem) reject(i, op.op, problem)
-          const read = async (range: string, sheetId?: string) => {
+          const read = async (ref: string, sheetId?: string) => {
+            const split = splitSheetRef(ref)
+            const range = split?.range ?? ref
+            const sheetName = split?.sheetName ?? chart!.sheetName
             const sheet =
               sheetId === undefined
-                ? after.sheets.find((s) => s.name === chart!.sheetName)
+                ? after.sheets.find((s) => s.name === sheetName)
                 : sheetAfter(sheetId)
-            if (!sheet) return reject(i, op.op, `no sheet ${sheetId ?? chart!.sheetName}`)
+            if (!sheet) return reject(i, op.op, `no sheet ${sheetId ?? sheetName}`)
             const bounds = parseRange(range)
+            if (rangeCellCount(bounds) > 1000)
+              reject(i, op.op, `${ref} covers more than 1000 cells.`)
             const cells: [string, number, number][] = []
             for (let r = bounds.startRow; r <= bounds.endRow; r++)
               for (let c = bounds.startColumn; c <= bounds.endColumn; c++)
