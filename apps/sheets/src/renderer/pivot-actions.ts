@@ -225,7 +225,6 @@ function refreshSheetPivots(ctx: PivotActionContext, sheetId: string): number {
       sourceSheet.getRange(definition.sourceRef),
       ctx.lazyWorkbookRef.current?.file.date1904 === true,
       pivotSourceValueFields(definition),
-      definition.fields,
     )
     // (3) Automatic layout growth: when source data has new categories outside
     // the cache, first fold the new members into the layout (in memory), then
@@ -710,7 +709,6 @@ function applySlicerSelection(
       sourceSheet.getRange(definition.sourceRef),
       ctx.lazyWorkbookRef.current?.file.date1904 === true,
       pivotSourceValueFields(definition),
-      definition.fields,
     )
     const next = applyPivotSlicer(definition, sourceValues, slicer.field, selectedMembers)
     if (next === definition) return null

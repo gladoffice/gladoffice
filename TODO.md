@@ -188,7 +188,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] In Sheets, typing `=INDIRECT("Items[Cost]")` gives `#REF!` because `INDIRECT` cannot resolve a table column (`formula-excel-fixes.ts`).
     - [ ] Sheets panels: a date typed as a limit (`1.5` in German is 1 May, as in a cell) shows as its serial number 46143 when a filter condition, a conditional format or a decimal rule is opened again: the rule holds a plain number only (older; date rules of Data Validation show the date)
     - [ ] Decide whether Sheets should recalculate a held formula automatically when a missing name, table or function becomes available (`formula-cache.ts`).
-    - [ ] PivotTable refresh can count a new text code `007` under number 7 until the layout is rebuilt (`pivot-actions.ts`).
+    - [ ] PivotTable refresh can count a new text code `007` under number 7 until the layout is rebuilt (`pivot-actions.ts`). Two mends were taken back: they parted equal numbers shown in two formats and gave wrong totals.
     - [ ] Alt+Down can open a list offscreen in a frozen column after scrolling vertically (`data-validation-dropdown.tsx`).
     - [ ] Down immediately after Alt+Down can move the selection before the list takes focus (`data-validation-dropdown.tsx`).
     - [ ] Typing on a list choice with an input method can lose the first keystroke (`data-validation-dropdown.tsx`).
