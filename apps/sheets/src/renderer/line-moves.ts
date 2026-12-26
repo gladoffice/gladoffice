@@ -80,7 +80,7 @@ import { sheetFilterOn } from './univer-sync/grid-filters'
 import { installFormulaMoves } from './formula-moves'
 import { gridMoveOf, type GridMove } from './grid-moves'
 import { t, type StringKey } from './i18n/locale'
-import { fileSparklinesNow, movedRule } from './moved-file-state'
+import { movedRule } from './moved-file-state'
 import { tablesOn } from './table-references'
 import { nameFilter, type LazyWorkbookState, type UniverRuntime } from './univer-state'
 
@@ -301,10 +301,6 @@ export function tableMoveRefusal(
       const total = totals && from.endRow > area.endRow - totals
       if (header || total || Rectangle.contains(from, area)) return t('appTableMoveAcrossSheets')
     }
-    const move = known.moves[0]!
-    for (const { cells } of fileSparklinesNow(state, known.sheetId))
-      if (cells.some(({ cell }) => moveRange(cell, move.sheet, move) === null))
-        return `${t('appGroupSparklines')} — ${t('appVisualNoMove')}`
     return
   }
   const places = moveTables(injector, workbook.getId(), known)

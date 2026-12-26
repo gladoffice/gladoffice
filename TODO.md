@@ -207,7 +207,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Sheets tables: a deleted table column in a sheet duplicated in the same save keeps references — done, 54f748e08c
     - [x] Sheets tables: after a table made in the session is deleted, its bare name stays as written in the file — done, 54f748e08c
     - [x] Sheets: `apps/sheets/src/renderer/app/sheet-listeners.ts` has 999 of 1,000 lines — done, 0b0cbf20f8
-    - [ ] Sheets refuses to cut a sparkline of the file to another sheet; Excel moves it (`line-moves.ts`). Looked at on 2026-12-26, more than a small mend: the save must take the cut sparklines out of their group (`move-sheet.ts` refuses there) and write a group with the same settings into the extension list of the other sheet, made where there is none; the screen (`fileSparklinesNow`) must follow them there, also through a second move, a copied sheet and Undo.
     - [ ] Sheets PivotTable: open once in Excel a saved file with rows inserted in a PivotTable's source (2026-12-25).
     - [x] Pasting over an array result outside its first cell can lose the pasted value on reopening (`held-formulas.ts`). Done, 10abbf18ee, for fixed arrays; a spill ends, as Excel finds it blocked.
     - [x] Sheets, rare: after a paste among the results of a fixed array, deleting the row of its first cell loses the other results on reopening (`formula-results.ts`, review mix-19). Done 2026-12-26; it needed no paste.

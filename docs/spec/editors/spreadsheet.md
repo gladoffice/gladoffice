@@ -2901,12 +2901,12 @@ it where the cell is` in `undo-delete-save.test.ts`.
   sheet shows those of its source and reads its own cells, including sparklines added before
   the copy. Copy and Rename use the same rule to rewrite the sheet name in those sources.
   Acceptance: `a copied sheet reads its added sparklines from its own cells`.
-  A cut within a sheet moves the file's sparklines with their cells. If even one cell of a
-  group would leave the sheet, Sheets explains and refuses the paste before changing either
-  sheet or the Undo history. The save also refuses such a move.
-  Acceptance: `Cut across sheets keeps file sparklines and original bytes`,
-  `Undo skips a refused cut of part of a sparkline group`,
-  `the save refuses to cut a copied sheet's sparkline to another sheet`.
+  Cut moves file sparklines with their cells, including across sheets. Each destination
+  gets a group with the same settings. Empty groups disappear. Source ranges follow the
+  cut only when included in it.
+  Acceptance: `Cut moves part of a sparkline group across sheets and back through Undo and Redo`,
+  `Cut takes a copied sheet's sparkline and its data together`,
+  `the save moves a copied sheet's sparkline and preserves group settings`.
   Copy keeps the other cells, including their text for other programs. In Sheets, Paste, Paste
   Special and Fill skip in-cell pictures, leave their destinations untouched and say once per
   operation that Cut and paste moves them. Fill up and left count picture positions from the end

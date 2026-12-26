@@ -340,38 +340,52 @@ const sparklineBook = madeWorkbook(
     '</x14:sparklines></x14:sparklineGroup></x14:sparklineGroups></ext></extLst>',
 )
 
-it('Cut across sheets keeps file sparklines and original bytes', async ({ onTestFinished }) => {
+it('Cut moves part of a sparkline group across sheets and back through Undo and Redo', async ({
+  onTestFinished,
+}) => {
   onTestFinished(closeWorkbooks)
   const f = await liveWorkbook(sparklineBook)
   const paste = pasting(f.runtime, f.state(), f.messages)
-  const from = f.sheet('Data').getRange('D2:D3')
-  const to = f.sheet('Other').getRange('B2')
-  expect(await paste(from, to)).toBe(false)
-  expect(f.messages.at(-1)).toContain('Sparklines — This visual cannot be moved')
-  expect(from.getValues()).toEqual([[23], [33]])
-  expect(to.getValue()).toBeNull()
-  expect(await f.save()).toEqual(sparklineBook)
+  const groups = (name: string) => fileSparklinesNow(f.state(), f.at(name).subUnitId)
+  const other = f.sheet('Other').getRange('B2')
+  expect(await paste(f.sheet('Data').getRange('D2'), other)).toBe(true)
+  const stayed = { type: 'column', cells: [{ cell: 'D3', sourceRef: 'Data!A3:C3' }] }
+  const moved = { type: 'column', cells: [{ cell: 'B2', sourceRef: 'Data!A2:C2' }] }
+  expect(other.getValue()).toBe(23)
+  expect(groups('Data')).toMatchObject([stayed])
+  expect(groups('Other')).toMatchObject([moved])
+  expect(await paste(other, f.sheet('Data').getRange('F4'))).toBe(true)
+  const back = { type: 'column', cells: [{ cell: 'F4', sourceRef: 'Data!A2:C2' }] }
+  expect(groups('Data')).toMatchObject([stayed, back])
+  expect(groups('Other')).toEqual([])
+  await f.run('univer.command.undo')
+  expect(groups('Other')).toMatchObject([moved])
+  expect(groups('Data')).toMatchObject([stayed])
+  await f.run('univer.command.redo')
+  expect(groups('Data')).toMatchObject([stayed, back])
+  const reopened = await liveWorkbook(await f.save(), 'again.xlsx')
+  expect(reopened.state().file.sheets[0]!.sparklines).toMatchObject([stayed, back])
+  expect(reopened.state().file.sheets[1]!.sparklines).toEqual([])
 })
 
-it('Undo skips a refused cut of part of a sparkline group', async ({ onTestFinished }) => {
+it("Cut takes a copied sheet's sparkline and its data together", async ({ onTestFinished }) => {
   onTestFinished(closeWorkbooks)
   const f = await liveWorkbook(sparklineBook)
   const paste = pasting(f.runtime, f.state(), f.messages)
-  const moved = f.sheet('Data').getRange('F4')
-  expect(await paste(f.sheet('Data').getRange('D2'), moved)).toBe(true)
-  expect(await paste(moved, f.sheet('Other').getRange('B2'))).toBe(false)
-  const cells = [
-    { cell: 'F4', sourceRef: 'Data!A2:C2' },
-    { cell: 'D3', sourceRef: 'Data!A3:C3' },
-  ]
-  const group = [{ type: 'column', cells }]
-  expect(fileSparklinesNow(f.state(), f.at('Data').subUnitId)).toMatchObject(group)
-  await f.run('univer.command.undo')
-  expect(moved.getValue()).toBeNull()
-  expect(await f.save()).toEqual(sparklineBook)
-  await f.run('univer.command.redo')
-  const reopened = await liveWorkbook(await f.save(), 'again.xlsx')
-  expect(reopened.state().file.sheets[0]!.sparklines).toMatchObject(group)
+  await f.run('sheet.command.copy-sheet', f.at('Data'))
+  const copy = f.runtime.univerAPI
+    .getActiveWorkbook()!
+    .getSheets()
+    .find((s) => !['Data', 'Other'].includes(s.getSheetName()))!
+  expect(await paste(copy.getRange('A2:D2'), f.sheet('Other').getRange('B4'))).toBe(true)
+  const moved = [{ type: 'column', cells: [{ cell: 'E4', sourceRef: 'Other!B4:D4' }] }]
+  expect(fileSparklinesNow(f.state(), f.at('Other').subUnitId)).toMatchObject(moved)
+  expect(fileSparklinesNow(f.state(), copy.getSheetId())[0]!.cells).toHaveLength(1)
+  expect(fileSparklinesNow(f.state(), f.at('Data').subUnitId)[0]!.cells).toHaveLength(2)
+  const reopened = await liveWorkbook(await f.save(), 'copy.xlsx')
+  expect(reopened.state().file.sheets.find((s) => s.name === 'Other')!.sparklines).toMatchObject(
+    moved,
+  )
 })
 
 it('Cut across sheets warns and preserves bytes even with the last row filtered', async () => {

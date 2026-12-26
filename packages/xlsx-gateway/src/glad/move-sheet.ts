@@ -149,11 +149,16 @@ const descendants = (node: Node): Node[] =>
  * A worksheet part after `move`, its cells left as they are. `sheet` is the name of the part's
  * own sheet, '' when it is not known (then it is another one than the move's).
  */
-export function moveSheetParts(worksheetXml: string, sheet: string, move: Move): string {
+export function moveSheetParts(
+  worksheetXml: string,
+  sheet: string,
+  move: Move,
+  outgoing?: string[],
+): string {
   const lands = move.kind === 'block' && sameSheetName(sheet, move.toSheet)
   return aroundCells(worksheetXml, (xml) =>
     lands || sameSheetName(sheet, move.sheet) || /!|<dataRef/.test(xml)
-      ? ownIds(elementAfter(xml, treeOf(xml), sheet, move).join(''))
+      ? ownIds(elementAfter(xml, treeOf(xml), sheet, move, outgoing).join(''))
       : xml,
   )
 }
@@ -226,8 +231,16 @@ export function resizeFormats(worksheetXml: string, ranges: ReadonlyMap<number, 
 }
 
 /** An element's text after the move: none when it goes, several when a rule is split. */
-function elementAfter(xml: string, node: Node, sheet: string, move: Move): string[] {
+function elementAfter(
+  xml: string,
+  node: Node,
+  sheet: string,
+  move: Move,
+  outgoing?: string[] | 'carry',
+): string[] {
   const { local } = node
+  if (local === 'sparklineGroup' && Array.isArray(outgoing))
+    outgoing.push(...elementAfter(xml, node, sheet, move, 'carry'))
   const text = xml.slice(node.start, node.end)
   const goes = local === 'autoFilter' && move.kind === 'block' && move.toSheet === move.sheet
   const stays = NOT_WITH_CELLS.has(local) && !goes && node.parent?.local !== 'table'
@@ -237,10 +250,13 @@ function elementAfter(xml: string, node: Node, sheet: string, move: Move): strin
   const tag = tagAfter(node, sheet, move)
   if (tag === null) return []
   if (node.text !== undefined && node.children.length === 0) {
+    const carry = outgoing === 'carry' && move.kind === 'block'
+    // The second pass keeps just the departing cells, using the same offsets as a local cut.
+    if (carry && local === 'sqref' && moveRanges(node.text, sheet, move) !== null) return []
     const value = VITAL.has(local)
-      ? moveRanges(node.text, sheet, move)
+      ? moveRanges(node.text, sheet, carry ? { ...move, toSheet: sheet } : move)
       : local === 'f'
-        ? moveFormula(node.text, sheet, move)
+        ? moveFormula(node.text, sheet, move, carry ? move.toSheet : sheet)
         : node.text
     if (value === null) return []
     const content =
@@ -250,12 +266,8 @@ function elementAfter(xml: string, node: Node, sheet: string, move: Move): strin
   const spans: { start: number; end: number; text: string }[] = []
   const left: string[] = []
   for (const child of node.children) {
-    const after = elementAfter(xml, child, sheet, move)
-    if (after.length === 0 && VITAL.has(child.local)) {
-      if (local === 'sparkline' && move.kind === 'block' && !sameSheetName(sheet, move.toSheet))
-        throw new StructuralShiftError('A sparkline cannot be moved to another sheet.')
-      return []
-    }
+    const after = elementAfter(xml, child, sheet, move, outgoing)
+    if (after.length === 0 && VITAL.has(child.local)) return []
     left.push(...after)
     const text = after.join('')
     if (text !== xml.slice(child.start, child.end))

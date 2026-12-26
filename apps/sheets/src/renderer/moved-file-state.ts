@@ -20,7 +20,7 @@ import {
 } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { resolveDuplicateSource, type StructuralJournalOp } from './edit-journal'
-import { operationsOf } from './edit-journal-moves'
+import { givers, operationsOf } from './edit-journal-moves'
 import type { LazyWorkbookState } from './univer-state'
 
 /** Allow-edit ranges after `ops` of their sheet; one whose cells are all deleted goes. */
@@ -137,22 +137,61 @@ export function movedRule(
 
 /** The file's sparklines of a sheet where the save has them; those of a copied sheet read it. */
 export function fileSparklinesNow(state: LazyWorkbookState, sheetId: string) {
-  const origin = resolveDuplicateSource(state.editJournal, sheetId)
-  const groups = state.file.sheets.find(({ id }) => id === origin)?.sparklines ?? []
-  if (origin === undefined || groups.length === 0) return []
-  const { sheet, moves } = movesFor(state, sheetId)
-  // the save makes the copy between the new names and the other moves
-  const at = moves.findIndex(({ kind }) => kind !== 'rename')
-  const copy: Move = { kind: 'rename', sheet: nameNow(state, origin), newName: sheet }
-  moves.splice(at < 0 ? moves.length : at, 0, ...(origin === sheetId ? [] : [copy]))
-  return groups.map((group) => ({
-    ...group,
-    cells: group.cells.flatMap(({ cell, sourceRef }) => {
-      const now = moves.reduce<string | null>((to, move) => to && moveRange(to, sheet, move), cell)
-      const reads = moves.reduce((ref, move) => moveFormula(ref, sheet, move), sourceRef)
-      return now ? [{ cell: now, sourceRef: reads }] : []
-    }),
-  }))
+  const { file, editJournal } = state
+  const moves = movesNow(state)
+  const names = moves.filter(({ move }) => move.kind === 'rename').map(({ move }) => move)
+  const originals = new Map(file.sheets.map(({ id, sparklines }) => [id, sparklines]))
+  const ids = [...originals.keys(), ...editJournal.sheets.added.keys()]
+  // The save copies the original parts after renaming, before replaying the cuts.
+  let groups = ids.flatMap((id) => {
+    const origin = resolveDuplicateSource(editJournal, id)
+    if (origin === undefined) return []
+    const sheet = nameNow(state, id)
+    const changes: Move[] = [...names]
+    if (origin !== id)
+      changes.push({ kind: 'rename', sheet: nameNow(state, origin), newName: sheet })
+    return originals.get(origin)!.map((group) => ({
+      id,
+      group: {
+        ...group,
+        cells: group.cells.map(({ cell, sourceRef }) => ({
+          cell,
+          sourceRef: changes.reduce((ref, move) => moveFormula(ref, sheet, move), sourceRef),
+        })),
+      },
+    }))
+  })
+  const from = givers(editJournal)
+  for (const { move, op, sheetId: giver } of moves) {
+    if (move.kind === 'rename') continue
+    const receivers =
+      move.kind === 'block' && op?.kind === 'move-range' && op.toSheet && from.get(op) === giver
+        ? ids.filter((id) => editJournal.arrivals.get(id)?.includes(op))
+        : []
+    const arriving: typeof groups = []
+    groups = groups.flatMap(({ id, group }) => {
+      const sheet = nameNow(state, id)
+      const here =
+        move.kind === 'block' && receivers.includes(id) ? { ...move, toSheet: sheet } : move
+      const sent: typeof group.cells = []
+      const cells = group.cells.flatMap(({ cell, sourceRef }) => {
+        const to = moveRange(cell, sheet, here)
+        if (to) return [{ cell: to, sourceRef: moveFormula(sourceRef, sheet, here) }]
+        if (move.kind === 'block' && id === giver && receivers.length)
+          sent.push({
+            cell: moveRange(cell, sheet, { ...move, toSheet: sheet })!,
+            sourceRef: moveFormula(sourceRef, sheet, move, move.toSheet),
+          })
+        return []
+      })
+      if (sent.length)
+        for (const receiver of receivers)
+          arriving.push({ id: receiver, group: { ...group, cells: sent } })
+      return cells.length ? [{ id, group: { ...group, cells } }] : []
+    })
+    groups.push(...arriving)
+  }
+  return groups.filter(({ id }) => id === sheetId).map(({ group }) => group)
 }
 
 /** The file's validations after everything that moved cells. */

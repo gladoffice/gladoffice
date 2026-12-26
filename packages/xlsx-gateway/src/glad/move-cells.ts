@@ -5,6 +5,7 @@
 import { setAttribute } from '@gladoffice/ooxml-repair/opc'
 import { formatAddress, parseAddress } from '../domain/cell-address'
 import { expandWorksheetDimensionToCells, transformWorksheetCells } from '../gateway/xlsx-gateway'
+import { insertSparklineGroups } from '../gateway/xlsx-sparkline'
 import { inferWorksheetAddresses } from '../gateway/xlsx-structure'
 import { editFormulaLocations, moveFormulaLocations } from './formula-locations'
 import { cellMover, moveFormula, offsetFormula, type Area, type Move } from './move-references'
@@ -46,6 +47,7 @@ export function moveCells(xmls: Map<string, string>, sheet: string, op: CellMove
   const move = moveOf(op, sheet)!
   const receivers = op.kind === 'move-range' ? (op.into ?? [op.toSheet ?? sheet]) : [sheet]
   const involved = [...new Set([sheet, ...receivers])]
+  const groups: string[] = []
   const placed: { readonly to: Place; readonly cell: string }[] = []
   /** what is written where, '' for no cell: by sheet, row (from 1) and column */
   const written = new Map<string, Map<number, Map<number, string>>>()
@@ -78,10 +80,15 @@ export function moveCells(xmls: Map<string, string>, sheet: string, op: CellMove
     }
     // the formulas read the sheets as the move names them, the ranges what is covered here
     const moved = editSheetData(plain, (cells) => moveFormulaLocations(cells, name, move, true))
-    xmls.set(name, moveSheetParts(moved, name, here))
+    const sends = name === sheet && move.kind === 'block' && move.toSheet !== sheet
+    xmls.set(name, moveSheetParts(moved, name, here, sends ? groups : undefined))
   }
-  for (const name of receivers)
+  for (const name of receivers) {
     for (const { to, cell } of placed) write(name, to.row, to.column, cell)
+    // Excel's id of a group: its prefix may be unknown to this sheet, and the group left has it too
+    const arrived = groups.join('').replace(/\sxr2:uid="[^"]*"/g, '')
+    if (arrived) xmls.set(name, insertSparklineGroups(xmls.get(name)!, arrived))
+  }
   for (const name of involved)
     xmls.set(
       name,
