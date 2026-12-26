@@ -70,6 +70,7 @@ import { signatureOfBlock, signatureOfGenerated } from './signatures'
 import { normalizeZoteroFieldParts } from './zotero-fields'
 import { keepCommentEnds } from './comment-ends'
 import { cellWriter } from './cell-writer'
+import { asDirected, asStyled, type RtlByStyle } from './table-direction'
 import { groupTags, movedGroups, shellRoundHalves, type Halves } from './sdt-group'
 
 export { normalizeZoteroFieldParts }
@@ -143,23 +144,12 @@ export function pmDocToSavePlan(
   originalBlocks: Block[],
   elements?: ElementRanges,
   comments?: CommentInfo[],
+  isRtl?: RtlByStyle,
 ) {
-  const steps = savePlanSteps(inputDoc, originalBlocks, elements, comments)
+  const steps = savePlanSteps(inputDoc, originalBlocks, elements, comments, isRtl)
   let step = steps.next()
   while (!step.done) step = steps.next()
   return step.value
-}
-
-/** `model` with the right-to-left direction its paragraphs' styles give, which no editor node holds */
-function asDirected(model: TableModel, { table }: Block): TableModel {
-  model.rows.forEach((row, r) =>
-    row.forEach((cell, c) =>
-      cell.richParas?.forEach((paragraph, p) => {
-        if (table?.rows[r]?.[c]?.richParas?.[p]?.bidiInherited) paragraph.bidiInherited = true
-      }),
-    ),
-  )
-  return model
 }
 
 /** the block as it was opened, by the way an edited one takes: the save compares the two */
@@ -175,10 +165,11 @@ export async function pmDocToSavePlanInSteps(
   originalBlocks: Block[],
   elements: ElementRanges | undefined,
   comments: CommentInfo[],
+  isRtl: RtlByStyle | undefined,
   between: () => Promise<void>,
   budgetMs = 12,
 ) {
-  const steps = savePlanSteps(inputDoc, originalBlocks, elements, comments)
+  const steps = savePlanSteps(inputDoc, originalBlocks, elements, comments, isRtl)
   let start = performance.now()
   for (let step = steps.next(); ; step = steps.next()) {
     if (step.done) return step.value
@@ -194,9 +185,10 @@ function* savePlanSteps(
   originalBlocks: Block[],
   elements?: ElementRanges,
   comments?: CommentInfo[],
+  isRtl?: RtlByStyle,
 ): Generator<void, SavePlan & { materializedNumIds?: string[] }, void> {
   inputDoc = keepCommentEnds(inputDoc, originalBlocks, comments)
-  const plan = yield* planSave(inputDoc, originalBlocks)
+  const plan = yield* planSave(inputDoc, originalBlocks, isRtl)
   const groups = elements ? altChunkGroups(originalBlocks, elements) : []
   const keptAt = (idx: number) =>
     plan.saveBlocks.findIndex((block) => block.kind === 'original' && block.docxIndex === idx)
@@ -221,10 +213,14 @@ function* savePlanSteps(
       return { ...node, attrs: { ...node.attrs, docxIndex: null } }
     }),
   }
-  return { ...(yield* planSave(doc, originalBlocks)), materializedNumIds: [...numIds] }
+  return { ...(yield* planSave(doc, originalBlocks, isRtl)), materializedNumIds: [...numIds] }
 }
 
-function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, SavePlan, void> {
+function* planSave(
+  inputDoc: PmNode,
+  originalBlocks: Block[],
+  isRtl?: RtlByStyle,
+): Generator<void, SavePlan, void> {
   const zoteroDoc = normalizeZoteroFieldParts(inputDoc)
   const originalByIndex = new Map<number, Block>()
   for (const block of originalBlocks) {
@@ -379,7 +375,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         idx !== null && idx !== undefined && !usedIndexes.has(idx)
           ? originalByIndex.get(idx)
           : undefined
-      const model = pmTableToModel(node)
+      const model = asStyled(pmTableToModel(node), isRtl)
       standInPictures(model)
       if (original?.type === 'table') {
         usedIndexes.add(idx!)

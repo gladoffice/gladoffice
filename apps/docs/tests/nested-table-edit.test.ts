@@ -153,6 +153,30 @@ describe('symbols, note marks and equations in a cell of a nested table', () => 
     }
   })
 
+  it('a line with a letter in a symbol font keeps it, and what is typed is in no symbol font', async () => {
+    const fonts = (font: string) => `<w:rFonts w:ascii="${font}" w:hAnsi="${font}"/>`
+    const look = (font: string) => `<w:rPr><w:b/>${fonts(font)}</w:rPr>`
+    for (const [char, font] of [
+      ['ü', 'Wingdings'],
+      ['\uf0fc', 'Wingdings'],
+      ['C', 'Wingdings'],
+      ['a', 'Symbol'],
+      ['n', 'Webdings'],
+    ] as const) {
+      const sym = run(char, look(font))
+      const file = await open(p(sym + run(' Yes')) + p(sym))
+      const td = file.tds()[0]!
+      for (const line of [...td.children]) line.append('!')
+      td.append(Object.assign(document.createElement('div'), { textContent: 'New' }))
+      file.commit(td)
+      const saved = await file.save()
+      expect(saved.startsWith(p(sym + run(' Yes!')) + p(sym + run('!', BOLD)))).toBe(true)
+      expect(saved.split(fonts(font))).toHaveLength(3)
+      expect(saved).toContain('New')
+      file.editor.destroy()
+    }
+  })
+
   it('a deleted symbol is gone', async () => {
     const file = await open(p(SYM('F0A8') + run('Yes')))
     file.tds()[0]!.children[0]!.textContent = 'Yes'

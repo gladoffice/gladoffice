@@ -18,13 +18,24 @@ import { isTypedIn, withoutPictures } from './convert/pm-table-model'
 import { nestedIn } from './convert/save-patches'
 import { TRACK_IGNORE } from './revision-fields'
 
+/** the paragraphs held as a whole, as one with a list form field or a caption, that the file settles:
+ *  not one whose text was changed in `doc` since, which would lose the change or bring it back */
+export function heldWhole({ blocks }: ParsedDocFull, doc?: Node): ReadonlySet<string> {
+  const held = blocks.filter(({ type }) => type === 'passthrough')
+  const whole = new Set(held.map(({ originalXml }) => originalXml ?? ''))
+  const live = new Map(doc?.children.map(({ attrs }) => [attrs.docxIndex, attrs.fieldDisplay]))
+  for (const { docxIndex, originalXml, fieldDisplay } of held)
+    if (!same(live.get(docxIndex) ?? fieldDisplay, fieldDisplay)) whole.delete(originalXml ?? '')
+  return whole
+}
+
 /** how many changes the source holds that the editor does not list, by place */
-export function changesElsewhere({ changesOutsideBody, internal }: ParsedDocFull) {
-  const { documentXml } = internal
+export function changesElsewhere(parsed: ParsedDocFull) {
+  const { documentXml } = parsed.internal
   const all = countChanges(documentXml)
-  const rest = all && countChanges(settleInBody(documentXml, 'accept'))
+  const rest = all && countChanges(settleInBody(documentXml, 'accept', '', heldWhole(parsed)))
   const body = all - rest
-  return Object.entries({ ...changesOutsideBody, ...(body && { body }) })
+  return Object.entries({ ...parsed.changesOutsideBody, ...(body && { body }) })
 }
 
 export const holdsElsewhere = (parsed: ParsedDocFull) => changesElsewhere(parsed).length > 0
@@ -160,10 +171,14 @@ export function takeSettled(
     const { children } = tr.doc.type.schema.nodeFromJSON(json) as Node
     return new Map(children.map((block) => [block.attrs.docxIndex as number, block]))
   })
+  const last: (() => void)[] = []
   tr.doc.forEach((block, offset) => {
     const old = before!.get(block.attrs.docxIndex)
     const next = after!.get(block.attrs.docxIndex)
     if (!old || !next || old.eq(next)) return
+    // held as a whole for its field or box alone, which went
+    if (old.isAtom && !next.isAtom)
+      return void last.unshift(() => tr.replaceWith(offset, offset + block.nodeSize, next))
     const nodes = nodesOf(block)
     const pairs = pairsFor(
       nodes.map(({ node }) => node),
@@ -178,6 +193,7 @@ export function takeSettled(
       }
     })
   })
+  for (const replace of last) replace()
   // by place: what it was, and what it became; without `next` its rows all went
   const nested = new Map<string, { opened: TableModel; next?: TableModel; to?: Settled }>()
   for (const block of was.blocks) {

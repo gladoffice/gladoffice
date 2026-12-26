@@ -82,18 +82,18 @@ function inlineFormattingSignature(content: PmNode[] | undefined): string[] {
   const styles: string[] = []
   for (const node of content ?? []) {
     // the schema re-sorts marks by rank on load, so the parse-side order must not count
-    const style =
-      node.type === 'text'
-        ? JSON.stringify(
-            [...(node.marks ?? [])]
-              .filter((mark) => !PATCHED_MARKS.has(mark.type))
-              .sort((a, b) => a.type.localeCompare(b.type, 'en'))
-              .map((mark) => [mark.type, mark.attrs ?? null]),
-          )
-        : // an edited or replaced run picture (run-picture.ts) goes to the cell patch
-          node.type === 'docInlineImage'
-          ? `${node.type}${node.attrs?.xml ?? ''}${node.attrs?.replace ? ' replaced' : ''}`
-          : node.type
+    const marks = JSON.stringify(
+      [...(node.marks ?? [])]
+        .filter((mark) => !PATCHED_MARKS.has(mark.type))
+        .sort((a, b) => a.type.localeCompare(b.type, 'en'))
+        .map((mark) => [mark.type, mark.attrs ?? null]),
+    )
+    // an edited or replaced run picture (run-picture.ts) goes to the cell patch
+    const picture =
+      node.type === 'docInlineImage'
+        ? `${node.attrs?.xml ?? ''}${node.attrs?.replace ? ' replaced' : ''}`
+        : ''
+    const style = node.type === 'text' ? marks : `${node.type}${picture}${marks}`
     if (styles[styles.length - 1] !== style) styles.push(style)
   }
   return styles

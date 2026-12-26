@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Apart from changes-outside.ts, which the page loads at once: this needs the zip reader.
 import JSZip from 'jszip'
+import { resolveMainDocumentPath } from '../parse-package'
 import type { RevisionXmlMode } from '../revision-xml'
 import { placeOf, settleInBody, settleXml } from './changes-outside'
 import { replaceInPart, type FindHits } from './replace-text'
+import { dropUnreachable } from './unreachable'
 
 type Rewritten = Promise<{ bytes: Uint8Array; count: number } | null>
 
@@ -18,10 +20,13 @@ async function rewriteOutside(
   change: (xml: string, place: string | null) => { xml: string; count: number },
 ): Rewritten {
   const zip = await JSZip.loadAsync(bytes)
+  const docPath = (await resolveMainDocumentPath(zip))!
+  const was = new JSZip()
+  Object.assign(was.files, zip.files)
   let changed = false
   let count = 0
   for (const file of Object.values(zip.files)) {
-    const body = /^word\/document\d*\.xml$/.test(file.name)
+    const body = file.name === docPath
     const place = placeOf(file.name)
     if (!body && (!place || kept.includes(place))) continue
     const xml = await file.async('string')
@@ -32,12 +37,20 @@ async function rewriteOutside(
     count += next.count
   }
   if (!changed) return null
+  // The next save sees this file as its original, with the old anchors already gone.
+  await dropUnreachable(was, zip, docPath)
   return { bytes: await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' }), count }
 }
 
-export const settleOutside = (bytes: Uint8Array, mode: RevisionXmlMode, kept = ''): Rewritten =>
+/** `whole`: the paragraphs of the body the editor holds as a whole */
+export const settleOutside = (
+  bytes: Uint8Array,
+  mode: RevisionXmlMode,
+  kept = '',
+  whole?: ReadonlySet<string>,
+): Rewritten =>
   rewriteOutside(bytes, kept, (xml, place) => ({
-    xml: place ? settleXml(xml, mode) : settleInBody(xml, mode, kept),
+    xml: place ? settleXml(xml, mode) : settleInBody(xml, mode, kept, whole),
     count: 0,
   }))
 

@@ -185,6 +185,7 @@ import { placeNewPictures, type EditorSaveBlock } from './glad/new-pictures'
 import { settleNotes } from './glad/notes'
 import { nameParagraphs } from './glad/para-id'
 import { withoutOldPicture } from './glad/picture-runs'
+import { rtlByStyle } from './glad/rtl-by-style'
 import { blockIds, markBlock, paragraphWriter, replaceHfRefs } from './glad/save-blocks'
 import {
   injectIntoParagraph,
@@ -955,7 +956,9 @@ function patchCoreProps(xml: string, savedAt?: string): string | null {
 }
 
 /** the paragraph style unstyled paragraphs resolve to (w:default), by id */
-function defaultParagraphStyleId(styles: ReadonlyMap<string, StyleInfo>): string | undefined {
+export function defaultParagraphStyleId(
+  styles: ReadonlyMap<string, StyleInfo>,
+): string | undefined {
   for (const info of styles.values())
     if (info.type === 'paragraph' && info.isDefault) return info.styleId
   return undefined
@@ -1197,11 +1200,7 @@ export async function saveDocx(
     headingStyleIds,
     listParagraphStyleId: parsed.listParagraphStyleId,
     allocateHyperlinkRel,
-    rtlByStyle: (styleId?: string, list?: GeneratedBlock['list']) =>
-      (list && parsed.numbering.get(list.numId)?.levels[list.ilvl]?.bidi) ??
-      parsed.styles.get(styleId ?? defaultParagraphStyleId(parsed.styles) ?? '')?.display?.bidi ??
-      parsed.docDefaults?.bidi ??
-      false,
+    rtlByStyle: rtlByStyle(parsed),
     allocateBookmarkId: nextBookmarkIdAllocator(documentXml + preRenderedXml),
     allocateRevisionId: nextRevisionIdAllocator(
       [documentXml, preRenderedXml, ...(await storyPartsXml(zip))],

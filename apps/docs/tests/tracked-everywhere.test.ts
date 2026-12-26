@@ -15,6 +15,7 @@ import {
 } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { PLACES, PLAIN } from '../../../packages/docx-engine/tests/helpers/tracked-places'
 import { fixture } from './helpers/agent-controller-fixture'
+import { notesPart } from './helpers/notes'
 
 const BY = 'w:id="9" w:author="Bob" w:date="2026-12-01T00:00:00Z"'
 const ALL = { accept: 'All changes accepted', reject: 'All changes rejected' }
@@ -246,6 +247,56 @@ it("a text box's changes are counted once when it has an older copy", async () =
   expect(pending(await parts())).toEqual([])
 })
 
+it('a paragraph whose list form field goes with its change can be typed in again', async () => {
+  const list =
+    '<w:r><w:fldChar w:fldCharType="begin"><w:ffData><w:ddList><w:listEntry w:val="One"/></w:ddList></w:ffData></w:fldChar></w:r>' +
+    '<w:r><w:instrText xml:space="preserve"> FORMDROPDOWN </w:instrText></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>'
+  const text = '<w:r><w:t>Kept</w:t></w:r>'
+  const caption =
+    '<w:p><w:r><w:t xml:space="preserve">Table </w:t></w:r><w:fldSimple w:instr=" SEQ Table "><w:r><w:t>1</w:t></w:r></w:fldSimple>'
+  const bodyXml = `<w:p>${text}<w:ins ${BY}>${list}</w:ins></w:p>${PLAIN}${caption}<w:ins ${BY}><w:r><w:t>new</w:t></w:r></w:ins></w:p>${PLAIN}`
+  const { controller, bytes, parts, all } = await open('text box', () => ({ bodyXml }))
+  const { editor } = controller
+  await all('reject')
+  const { firstChild } = editor.state.doc
+  expect([firstChild!.type.name, firstChild!.textContent]).toEqual(['docParagraph', 'Kept'])
+  const xml = (await parts())['word/document.xml']
+  expect(xml).toContain(`<w:p>${text}</w:p>${PLAIN}${caption}</w:p>${PLAIN}`)
+  editor.commands.insertContentAt(5, '!')
+  expect((await parts())['word/document.xml']).toContain('Kept!</w:t>')
+  editor.commands.undo()
+  editor.commands.undo()
+  flushSync()
+  expect(await parts()).toEqual(await partsOf(bytes))
+})
+
+it('a caption renamed before Reject All keeps the name and its change, and is named as left', async () => {
+  const text = (words: string) => `<w:r><w:t xml:space="preserve">${words}</w:t></w:r>`
+  const seq = `<w:fldSimple w:instr=" SEQ Table ">${text('1')}</w:fldSimple>`
+  const ins = (inner: string) => `<w:ins ${BY}>${inner}</w:ins>`
+  for (const [caption, change] of [
+    [`${text('Table ')}${ins(seq)}${text(' Title')}`, ins(seq)],
+    [`${text('Table ')}${seq}${text(' Title')}${ins(text(' new'))}`, ins(text(' new'))],
+  ] as const) {
+    const bodyXml = `<w:p>${caption}</w:p>${PLAIN}`
+    const { controller, parts } = await open('text box', () => ({ bodyXml }))
+    const { editor } = controller
+    const { fieldDisplay } = editor.state.doc.firstChild!.attrs
+    const left = fieldDisplay.left.replace('Title', 'Headcount')
+    editor.view.dispatch(
+      editor.state.tr.setNodeAttribute(0, 'fieldDisplay', { ...fieldDisplay, left }),
+    )
+    controller.setStatus('')
+    controller.ribbonActions.onRejectRevision(true)
+    await vi.waitFor(() => expect(controller.status).not.toBe(''), 15_000)
+    expect(controller.status).not.toContain(ALL.reject)
+    expect(editor.state.doc.firstChild!.attrs.fieldDisplay.left).toBe(left)
+    const xml = (await parts())['word/document.xml']!
+    expect(xml).toContain('Headcount')
+    expect(xml).toContain(change)
+  }
+})
+
 it('a nested table copied before Accept All and pasted after it is named as left', async () => {
   const { controller, call, all } = await open('nested table')
   const { editor } = controller
@@ -442,6 +493,25 @@ describe('nested tables: what is saved and settled is what stands there', () => 
   const red = '<w:shd w:val="clear" w:fill="FF0000"/>'
   const plain = row(cell('K1') + cell('K2'))
   const struck = row(cell('D1', red) + cell('D2'), del)
+
+  it('a deleted nested row takes its notes and comment with it', async () => {
+    const notes = notesPart('footnote', [1, 2, 3])
+    const note = (id: number) =>
+      `<w:tc><w:p><w:r><w:footnoteReference w:id="${id}"/></w:r></w:p></w:tc>`
+    const { all, serialize } = await open('comment', ({ bodyXml, extraParts, extraRels }) => ({
+      bodyXml: outer(
+        table(row(note(1) + `<w:tc>${bodyXml}</w:tc>`, del), row(note(2) + cell('K2'))),
+      ),
+      extraParts: [...notes.extraParts, ...extraParts!],
+      extraRels: notes.extraRels + extraRels,
+    }))
+    await all('accept')
+    const { bytes } = await serialize()
+    const { footnotes, comments } = (await fixture(bytes)).controller.doc!.parsed
+    expect(footnotes.map(({ text }) => text)).toEqual(['note 2', 'note 3'])
+    expect(comments).toEqual([])
+    expect(Object.values(await partsOf(bytes)).join('')).not.toMatch(/note 1|Kept/)
+  })
 
   const start = async (bodyXml: string) => {
     const file = await open('nested table', () => ({ bodyXml, withImage: true }))

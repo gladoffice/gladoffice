@@ -349,6 +349,8 @@ one; an unedited paragraph costs nothing.
 
 - **Text that changes its look keeps its place.** Formatting, Accept, Reject and a tracked
   deletion change what is round a character, not the character: marks between the characters stay.
+  In a table cell too, where the change holds no text: `a tracked index entry, accepted or rejected,
+keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
 - **Deleted text goes, and what stood unseen inside it** (a proofing mark, an object the reader
   does not know). The ends of a range and the parts of a field begun in another paragraph stay,
   as their other end is elsewhere, and so does a picture the text does not show (a header's logo). A bookmark goes when the document no longer has it. A comment
@@ -379,9 +381,11 @@ keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
 - **A cell of a nested table** hands back only the texts of its paragraphs. What changed of a text
   is typed in its original, and bookmarks, comments, pictures and the control round the paragraph
   stay; a field or control in the line becomes text. A symbol is the character the page shows, and
-  stays until it is deleted. A cell with a note mark, an equation or a phonetic guide takes no
+  stays until it is deleted; what is typed beside a letter in a symbol font takes its look without
+  that font. A cell with a note mark, an equation or a phonetic guide takes no
   typing, as they would become text; a click says so.
   - `typing in a line with a symbol keeps it, also one with no plain character`
+  - `a line with a letter in a symbol font keeps it, and what is typed is in no symbol font`
   - `a deleted symbol is gone`
   - `a cell with a note mark takes no typing in any line, and a click says so`, and with an equation
     or a phonetic guide
@@ -519,10 +523,10 @@ bookmark that ends between rows keeps its place or goes whole`, and starts, and 
   - `a paragraph setting changed in a cell changes that setting only`
   - `a paragraph turned right to left in a cell keeps the row`
   - `left and right in a paragraph its style turns right to left`: `in the body keeps its side in the file`,
-    `in a table cell keeps its side in the file`, `a body paragraph given the style takes its
-direction` (`edited-paragraph.test.ts`). Limit: a cell paragraph given such a style, with
-    a side of its own from before or set with it, and one in a row written again, show on the
-    other side when the file is opened
+    `in a table cell keeps its side in the file`, `a body paragraph given the style takes its direction`,
+    `a cell paragraph given or taken the style keeps the side set with it`, or `it had`, also in a row
+    written again; `a cell paragraph with a direction of its own keeps its side when given the style`
+    (`edited-paragraph.test.ts`)
   - `a row written again has the upper cell's format change in the upper cell only`
   - `a row added to a table leaves a row with a picture, a text box and a chart as written` (`apps/docs/tests/cell-delete-save.test.ts`)
 - **What is deleted from a table cell is gone from the file** (2026-12-25): a nested table, by
@@ -741,7 +745,9 @@ nothing else. It compares the package as opened with the package as written:
 - **Notes and comments** whose last reference or range mark went from the body, headers, footers
   and notes, with a comment's replies and its entries in `commentsExtended`, `commentsIds` and
   `commentsExtensible`. An anchor inside a tracked deletion is still an anchor; accepting the
-  deletion takes it away. A comment deleted by itself takes its entries too.
+  deletion takes it away. This includes nested tables on Accept All and Reject All
+  (`a deleted nested row takes its notes and comment with it`, `apps/docs/tests/tracked-everywhere.test.ts`).
+  A comment deleted by itself takes its entries too.
 - **Tasks** (`documenttasks`) of such a comment; the part goes with its last task. The others keep
   their bytes.
 - **Relationships** their part names no more, in every part and not only the body: pictures, links,

@@ -12,6 +12,7 @@ import {
   readSections,
   saveDocx,
   replaceOutside,
+  rtlByStyle,
   settleOutside,
   type CommentInfo,
   type FindHits,
@@ -294,8 +295,11 @@ export async function settleElsewhere(
   doc: OpenDocument,
   mode: 'accept' | 'reject',
 ): Promise<boolean> {
-  if (!doc.mods.elsewhere.holdsElsewhere(doc.parsed)) return false
-  const done = await rewriteElsewhere(doc, mode, (bytes, kept) => settleOutside(bytes, mode, kept))
+  const { heldWhole, holdsElsewhere } = doc.mods.elsewhere
+  if (!holdsElsewhere(doc.parsed)) return false
+  const done = await rewriteElsewhere(doc, mode, (bytes, kept) =>
+    settleOutside(bytes, mode, kept, heldWhole(doc.parsed, doc.editor.state.doc)),
+  )
   return done !== null
 }
 
@@ -335,7 +339,8 @@ export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
   const pmJson = doc.editor.getJSON()
   const { side, parsed } = doc
   const { pmDocToSavePlan } = doc.mods.convert
-  const plan = pmDocToSavePlan(pmJson as never, parsed.blocks, undefined, side.comments)
+  const isRtl = rtlByStyle(parsed)
+  const plan = pmDocToSavePlan(pmJson as never, parsed.blocks, undefined, side.comments, isRtl)
   const sectionEdits = sectionSave(doc, plan)
   const options: SaveOptions = {
     ...sectionEdits.options,

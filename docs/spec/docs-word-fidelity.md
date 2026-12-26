@@ -772,8 +772,10 @@ range`.
   - The author's own insertion is taken out, not struck, a mark too: Backspace after Enter leaves no
     change. Another author's insertion is struck and stays theirs under the deletion.
   - Bookmarks and comment ends stand where Reject All looks for them: those an own inserted mark
-    holds in front of an old paragraph go to that one when an edit puts something between the two:
-    `a paste before a bookmarked paragraph, typed over: Reject All leaves the bookmark in it`.
+    holds in front of an old paragraph go to that one when an edit puts something between the two
+    or joins the inserted paragraph to the one before it:
+    `a paste before a bookmarked paragraph, typed over: Reject All leaves the bookmark in it`,
+    `Reject All keeps a cell bookmark after Enter and Backspace on the new line`.
   - A struck text or mark is stepped over by Backspace and Delete, which then take the next live
     character, whole: an emoji of several code points is one. With no live character left that way
     in the paragraph, the caret waits at its edge for the next press.
@@ -832,6 +834,12 @@ range`.
   - The paragraph a text box stands in, which Docs holds as a whole, is settled in the source with it:
     its own words, format and mark (a mark that would join it with the next paragraph stays):
     `accept all settles the paragraph a text box stands in, its own words and format too`.
+  - So is every other paragraph shown but not edited (`heldWhole`: one with a list form field, a
+    caption, a line of a table of contents); one that is ordinary text once its field went is
+    edited from then on:
+    `a paragraph whose list form field goes with its change can be typed in again`. One whose text
+    was changed on the page since the opening keeps both the text and its tracked changes:
+    `a caption renamed before Reject All keeps the name and its change, and is named as left`.
   - The changes of a text box are counted once, also when the file holds an older copy of the box
     (`mc:Fallback`): `a text box's changes are counted once when it has an older copy`.
   - A nested table copied before its own was settled and pasted after it keeps its marks, and is
@@ -839,7 +847,8 @@ range`.
   - What stays is said and stays as written: a place the session has edited (its stores are the
     user's, and a new section break holds a copy of the properties, and of the headers once told apart,
     of the section it cut), a vertical merge of cells (`w:cellMerge`) and an old list number
-    (`w:numberingChange`) on Reject, which hold no way back, and changes in protected blocks.
+    (`w:numberingChange`) on Reject, which hold no way back, and changes in protected blocks that are no
+    such paragraph.
     The agent's tools, the CLI's `docs read --revisions` (`revisions_elsewhere`) and
     `docs check` name the places; `clean` accepts every one (office-hidden-data.md).
 - **Property changes of a table, a row or a cell** (`w:tblPrChange`, `w:trPrChange`,

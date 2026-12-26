@@ -380,17 +380,17 @@ export function recordChanges(
       else if (isOwn(source)) item.own = source
       else pair(source, item)
     }
-    keepAnchors(was, is)
     const olds = was.filter((item) => !isOwn(item) && !within(taken, item.pos))
     if (now.to === now.start + now.container.content.size) pairLast(olds, is)
     pairInGaps(olds, is)
     slide(olds, is, now.to === now.start + now.container.content.size)
+    keepAnchors(was, is)
     return [olds, is]
   }
 
   /** The anchors of an own mark that is gone pass to the next mark, as in a join. */
   function keepAnchors(was: Item[], is: Item[]) {
-    const left = new Set(is.map(({ own }) => own))
+    const left = new Set(is.map(({ match, own }) => match ?? own))
     let gone: PmNode | null = null
     for (const item of was) {
       if (item.kind === 'block') gone = null

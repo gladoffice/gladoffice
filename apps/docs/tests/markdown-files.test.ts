@@ -10,8 +10,12 @@ import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { moveBlocks } from '@gladoffice/docs-core/editor/move-block'
 import { importMarkdownFile, exportMarkdownFile } from '../src/renderer/markdown-files'
 import { MarkdownMetadata } from '../src/renderer/markdown-metadata'
+import { buildDocBytes } from '../src/renderer/doc-bytes'
 import { importHtml } from '../src/renderer/html-import'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
+import { readSections } from '@gladoffice/docx-engine'
+import { strFromU8, unzipSync } from 'fflate'
+import { fileActionContext } from './helpers/save-editor'
 
 // jsdom has no ClipboardEvent; ProseMirror's pasteHTML only needs the constructor
 ;(globalThis as { ClipboardEvent?: unknown }).ClipboardEvent ??= class extends Event {}
@@ -111,6 +115,32 @@ it('Markdown files keep a wrapped line wrapped, and a forced break forced', asyn
   expect((await view.save()).markdown).toBe(`# XTitle\n\n${body}`)
   // the canvas shows the lines of the file
   expect(view.editor.state.doc.child(1).textBetween(0, 20, '', '|')).toBe('Wrapped at a|fixed w')
+})
+
+it('right-to-left text of a Markdown file is saved as Word with its direction, and the file holds none', async () => {
+  const body = 'שלום ABC עולם.\n\n- פריט iPhone 15\n\n| תא X |\n| --- |\n| b |\n\nPlain\n'
+  const view = await open(body)
+  view.editor.commands.insertContentAt(view.editor.state.doc.content.size - 1, ' text')
+  const { ctx, state } = fileActionContext(view.editor)
+  const { parsed } = view.imported
+  Object.assign(state, { doc: { parsed }, sections: readSections(parsed) })
+  const xml = strFromU8(unzipSync((await buildDocBytes(ctx))!)['word/document.xml']!)
+  const paragraphs = xml.match(/<w:p[ >].*?<\/w:p>/gs)!.map((p) => ({
+    bidi: p.includes('<w:bidi/>'),
+    latin: p
+      .match(/<w:r[ >].*?<\/w:r>/gs)!
+      .filter((run) => !run.includes('<w:rtl/>'))
+      .map((run) => run.replace(/<[^>]*>/g, '')),
+  }))
+  expect(paragraphs).toEqual([
+    { bidi: true, latin: ['ABC'] },
+    { bidi: true, latin: ['iPhone 15'] },
+    // the page draws an unmarked cell from the left
+    { bidi: false, latin: [' X'] },
+    { bidi: false, latin: ['b'] },
+    { bidi: false, latin: ['Plain text'] },
+  ])
+  expect((await view.save()).markdown).toBe(body.replace('Plain', 'Plain text'))
 })
 
 it('a wrapped paragraph gets no forced break when pasted, rewritten by the agent or saved as Word', async () => {
