@@ -292,6 +292,8 @@ function crossVerticalCut(view: EditorView, event: KeyboardEvent): boolean {
     }
     if (distance <= 0) break
   }
+  // never between the halves of an emoji
+  if (/^[\uDC00-\uDFFF]/.test(doc.textBetween(pos, pos + 1))) pos++
   const target = TextSelection.create(doc, event.shiftKey ? selection.anchor : pos, pos)
   view.dispatch(view.state.tr.setSelection(target).scrollIntoView())
   return true

@@ -332,6 +332,10 @@ describe('vertical-text pages', () => {
     })
   })
 
+  it('ArrowLeft across a vertical page cut never lands inside an emoji', () => {
+    expect(crossCut('甲😀乙', [0, 1, 1, 2], false).head).toBe(8)
+  })
+
   it('an old page gap between vertical paragraphs leaves the same page breaks as print', () => {
     const style = document.head.appendChild(document.createElement('style'))
     style.textContent = readFileSync(
@@ -569,12 +573,6 @@ describe('footnotes of vertical text', () => {
     const slices = slicesOf(flow([15, 0], [1, 400], [1, 0]))
     expect(slices.map((s) => s.end)).toEqual([480, 510])
     expect(shown(slices, [[note('1', 400)]])).toEqual([[['1', 0, 100]], [['1', 100, 300]]])
-  })
-
-  it('a partial footnote on the third line leaves two lines on each page', () => {
-    const blocks = flow([10, 0], [4, 480])
-    blocks[1].noteBands = [{ offset: 60, height: 480 }]
-    expect(slicesOf(blocks).map((s) => s.end)).toEqual([360, 420])
   })
 
   it('a line with two marks moves until both notes can begin beside it', () => {

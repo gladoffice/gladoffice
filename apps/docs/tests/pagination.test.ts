@@ -1524,6 +1524,12 @@ describe('computeSectionedSlicesF2 — mid-paragraph page breaks (innerBreaks)',
     ])
   })
 
+  it('a kept paragraph longer than a page before its break leaves no single line behind', () => {
+    const para = lineBlock(180, Array(12).fill(20), { innerBreaks: [220], keepLines: true })
+    const slices = computeSectionedSlicesF2([block(0, 180), para], geoms1, 420)
+    expect(slices.map((s) => s.start)).toEqual([0, 180, 380, 400])
+  })
+
   it('snaps an ink-top break Y to the line box holding it', () => {
     const para = lineBlock(0, [20, 20, 20, 20, 20], { innerBreaks: [43] })
     const slices = computeSectionedSlicesF2([para], geoms1, 100)

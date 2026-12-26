@@ -77,8 +77,8 @@ What GladOffice does, alike on the canvas, on the sheets and in the PDF:
   one. Under `beneathText` they follow the text's last line. The separator stands beside them, two
   inches long.
 - A paragraph line stays on the page when each footnote it marks can begin there, in order.
-  Only the last note can be split. Widow control keeps the last two body lines together when
-  a partial note would leave one alone. For a paragraph longer than a page, orphan control
+  Only the last note can be split; it can leave the paragraph's last line alone on the next
+  page. For a paragraph longer than a page, orphan control
   checks only the first two lines before placing it.
 - A note that outgrows the space beside its mark is cut between two of its lines, takes
   whole pages while it needs them, and its end takes room from the next page of its section. There
@@ -116,6 +116,7 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 - `a continuous section with another text direction starts on its own page`
 - `ArrowLeft crosses a vertical page cut in one press at the same height`
 - `Shift+ArrowLeft lands at the same height inside a reversed run`
+- `ArrowLeft across a vertical page cut never lands inside an emoji`
 - `an old page gap between vertical paragraphs leaves the same page breaks as print`
 - `the line after a long vertical table starts on its last page on the canvas`
 - `a vertical table moves a row whole and divides an overlong row between lines`
@@ -123,7 +124,6 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 - `the end of a note that leaves no room for the repeated header gets its own page`
 - `the end of a note stays in its section and takes pages of its own at the end of the text`
 - `a footnote starts beside its mark when only part of it fits`
-- `a partial footnote on the third line leaves two lines on each page`
 - `a line with two marks moves until both notes can begin beside it`
 - `orphan control reads only the first two lines before placing an overlong paragraph`
 - `the space below a paragraph whose note goes on does not open the next page`
