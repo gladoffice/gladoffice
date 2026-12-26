@@ -35,7 +35,10 @@ describe('header and footer', () => {
     const gradient = {
       type: 'linear' as const,
       angle: 90,
-      stops: [{ offset: 0, color: '#101820' }],
+      stops: [
+        { offset: 0, color: '#000000' },
+        { offset: 1, color: '#b3b3b3' },
+      ],
     }
     const grounds = ['#ffffff', '#f4ecd8', '#146244', '#000000', gradient, 'transparent']
     doc.pages = grounds.map((background) => ({ ...createPage(), background }))
@@ -44,9 +47,10 @@ describe('header and footer', () => {
       return doc.pages.map((p) => p.elements.map((e) => (e as TextElement).color))
     }
     const colors = apply()
-    expect([colors[0], colors[1], colors[5]]).toEqual(Array(3).fill(['#7f7f7f', '#7f7f7f']))
-    for (const i of [2, 3, 4]) {
-      const ground = i === 4 ? '#101820' : (grounds[i] as string)
+    // a gradient may be light where the boxes stand
+    for (const i of [0, 1, 4, 5]) expect(colors[i]).toEqual(['#7f7f7f', '#7f7f7f'])
+    for (const i of [2, 3]) {
+      const ground = grounds[i] as string
       const [text, number] = colors[i]!
       expect(number).toBe(text)
       expect(contrastRatio(text!, ground)).toBeGreaterThan(4)

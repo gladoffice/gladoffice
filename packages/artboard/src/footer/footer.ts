@@ -4,7 +4,7 @@
 import type { ArtboardDocument, Page, TextElement } from '../types'
 import { layoutsOf } from '../layouts/layouts'
 import { sameTree } from '../store/same-tree'
-import { contrastRatio, firstColour, luminance, mixColors, parseColor } from '../utils/color'
+import { contrastRatio, luminance, mixColors, parseColor } from '../utils/color'
 import { createText } from '../utils/factory'
 import { themeOf } from '../utils/theme'
 
@@ -46,9 +46,10 @@ export function footerOf(page: Page): FooterOptions {
   }
 }
 
-/** PowerPoint's grey; on a dark slide the theme's text colour that shows there, softened */
+/** PowerPoint's grey; on a plain dark colour the theme's text colour that shows there, softened */
 function footerColor(doc: ArtboardDocument, page: Page): string {
-  const ground = firstColour(page.background)
+  const ground = page.background
+  if (typeof ground !== 'string' || page.backgroundImage) return '#7f7f7f'
   if (!parseColor(ground)?.a || luminance(ground) >= 0.5) return '#7f7f7f'
   const { dk1, lt1 } = themeOf(doc).colors
   const text = contrastRatio(dk1, ground) > contrastRatio(lt1, ground) ? dk1 : lt1
