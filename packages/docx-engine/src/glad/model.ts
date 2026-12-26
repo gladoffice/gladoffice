@@ -84,6 +84,7 @@ declare module '../types' {
   }
 
   interface Run {
+    sectionPagesResult?: string
     /** a field without a result, whole as read: the run has no text and stands in an index
      * entry's slot (an empty `xeTerm`), its instruction in `instrField` */
     fldXml?: string

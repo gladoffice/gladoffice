@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import {
   PAGE_MARK,
+  SECTION_PAGES_MARK,
   TOTAL_PAGES_MARK,
   type HeaderFooter,
   type HfImage,
@@ -97,10 +98,18 @@ export function makeGapHfEl(opts: {
 }): HTMLElement {
   const { kind, images, pageNo, pageTotal, geom } = opts
   const fielded = opts.fieldText ? withHfFieldResults(opts.value, opts.fieldText) : opts.value
-  const value = opts.original ? mapHfRuns(fielded, runAsOriginal) : fielded
+  const count = opts.fieldText?.('SECTIONPAGES') ?? opts.value.fieldResults?.sectionPages
+  const shown =
+    count == null
+      ? mapHfRuns(fielded, (r) =>
+          r.sectionPagesResult === undefined ? r : { ...r, text: r.sectionPagesResult },
+        )
+      : fielded
+  const value = opts.original ? mapHfRuns(shown, runAsOriginal) : shown
   const legacyHash = hfUsesLegacyHash(value)
   const display = (text: string) => {
     const substituted = text
+      .replaceAll(SECTION_PAGES_MARK, String(count ?? ''))
       .replaceAll(TOTAL_PAGES_MARK, String(pageTotal))
       .replaceAll(PAGE_MARK, String(pageNo))
     return legacyHash ? substituted.replace('#', String(pageNo)) : substituted

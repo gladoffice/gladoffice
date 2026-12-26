@@ -100,6 +100,8 @@ display only: they live in decorations and header/footer strips, never in the do
 model, so opening and closing a file leaves it unchanged and saving writes the fields
 with their original instructions and cached results.
 
+- **SECTIONPAGES** in a simple or complex header or footer field shows the page count
+  of the current section in the editor and PDF export, or its cached result before layout.
 - **STYLEREF** in a header or footer (`STYLEREF "Heading 1"`, or the style id) shows,
   on each page, the text of the first paragraph of that style on the page; with none on
   the page, the last one before it; with none before, the first one after it. The style
@@ -139,6 +141,7 @@ with their original instructions and cached results.
 
 Acceptance:
 
+- `shows cached SECTIONPAGES until layout counts the pages in each section`
 - `STYLEREF follows the headings page by page` (`packages/docs-core/tests/layout-fields.test.ts`)
 - `STYLEREF falls back to the last heading before the page, then the first after it`
 - `PAGEREF resolves bookmarks to formatted page numbers`

@@ -79,6 +79,19 @@ export function lockHfParagraphs(partXml: string, paras: HfParagraph[]): HfParag
     const own = sources[para.source ?? -1]
     if (own && !canRewriteHfPara(partXml.slice(own.start, own.end), para)) para.locked = true
   }
+  if (/SECTIONPAGES/i.test(partXml)) {
+    const results = pageResults(partXml).filter(([name]) => name === 'SECTIONPAGES')
+    let i = 0
+    for (const p of paras) {
+      for (const run of [...p.runs, ...(p.cells ?? []).flatMap((c) => c.paras.flat())]) {
+        if (run.text.includes(SECTION_PAGES_MARK))
+          run.sectionPagesResult = run.text.replaceAll(
+            SECTION_PAGES_MARK,
+            () => results[i++]?.[1] ?? '',
+          )
+      }
+    }
+  }
   return paras
 }
 
@@ -141,14 +154,18 @@ export const lineRunsXml = (line: HfParagraph, results: Results, typed = () => f
 const PAGE_FIELD =
   /(?:w:instr="|<w:instrText\b[^>]*>)\s*(PAGE|NUMPAGES|SECTIONPAGES)\b([^]*?)(?:<w:fldChar\b[^>]*"end"|<\/w:fldSimple>)/gi
 
+function pageResults(pXml: string) {
+  return [...pXml.matchAll(PAGE_FIELD)].map(([, name, rest]): [string, string] => [
+    name!.toUpperCase(),
+    [...rest!.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)/g)].map((t) => t[1]).join(''),
+  ])
+}
+
 /** writes `line`, or the `model` it was opened as, with the properties of its paragraph `pXml` */
 function lineWriter(pXml: string, model: HfParagraph, line: HfParagraph, results: Results) {
   const raw = rawPPrOf(pXml) ?? '<w:pPr/>'
   // a number the file has stays until Word counts again
-  const own = [...pXml.matchAll(PAGE_FIELD)].map(([, name, rest]): [string, string] => [
-    name!.toUpperCase(),
-    [...rest!.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)/g)].map((t) => t[1]).join(''),
-  ])
+  const own = pageResults(pXml)
   const shown = { ...results, ...Object.fromEntries(own.reverse()) }
   // the writer puts anchored pictures first: unchanged ones stay where the file has them
   const same = JSON.stringify(line.anchors) === JSON.stringify(model.anchors)

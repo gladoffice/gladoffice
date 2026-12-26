@@ -356,6 +356,8 @@ export function buildPrintPageGaps(
     v ? `${v.text}·${v.pageNumber ? 1 : 0}·${v.paras?.length ?? 0}` : ''
   // this page's field results baked into a strip (STYLEREF)
   const hfFieldSig = (v: HeaderFooter | null | undefined, pageIdx: number) =>
+    (fields.hfField('SECTIONPAGES', pageIdx) ?? '') +
+    '·' +
     (v?.paras ?? [])
       .flatMap((p) => p.runs)
       .map((r) => (r.instrField ? (fields.hfField(r.instrField, pageIdx) ?? '') : ''))

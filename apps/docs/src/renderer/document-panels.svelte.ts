@@ -133,6 +133,8 @@ export function createDocumentPanels(st: DocumentState, late: DocumentPanelsLate
     lastLayoutFields = fields
     const collect = (v: HeaderFooter | null | undefined, pageIdx: number) => {
       const out = new Map<string, string>()
+      const count = fields.hfField('SECTIONPAGES', pageIdx)
+      if (count !== null) out.set('SECTIONPAGES', count)
       for (const p of v?.paras ?? []) {
         for (const r of [...p.runs, ...(p.cells ?? []).flatMap((c) => c.paras.flat())]) {
           if (r.instrField === undefined) continue
