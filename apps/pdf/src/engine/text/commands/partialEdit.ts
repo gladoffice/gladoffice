@@ -922,8 +922,9 @@ export function applyPartialEditPlan(
       return origins[i + 1]! - origins[i]!;
     const ink = b.right - Math.min(b.x, origins[i]!) + trailingWs(text) * spaceAdv;
     const advance = textAdvance(text, objFontPtr(m, plan.prevMergedFromPtrs[i] ?? 0)) ?? ink;
-    // a justified object, or one in another size than the run's first, is not as wide as its glyphs
-    return Math.abs(advance - ink) > run.fontSize / 4 ? ink : advance;
+    // ink where justified or of another size; but a full-width comma inks only a corner of its square
+    const blank = /[\u3001-\u303f\uff01-\uff60]$/.test(text) ? 1 : 1 / 4;
+    return ink - advance > run.fontSize / 4 || advance - ink > run.fontSize * blank ? ink : advance;
   }
   /** Pen advance of `text` in `font` from on-page glyph advances (null if a glyph is unknown). */
   function textAdvance(text: string, font: number): number | null {

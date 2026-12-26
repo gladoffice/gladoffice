@@ -216,6 +216,10 @@ nothing to undo`, `Enter cuts an object also when PDFium leaves a gradient of th
 of the content it writes` (`apps/pdf/tests/engine/text/joined-line-styles.test.ts`), `Enter in a Hebrew line
 keeps every letter` (`apps/pdf/tests/engine/text/undrawable-letters.test.ts`).
 
+A letter typed at the end of a line stands where the pen is after the one before it: a full-width
+comma, stop or bracket takes its whole square, not only its ink (`a full-width stop typed into a line
+takes its whole square, not only its ink`, `apps/pdf/tests/engine/cjk.test.ts`).
+
 Typing never stops for a font. A letter the text's font lacks may have to wait for its font
 (fonts.md, PDF editor); whatever is typed, pasted, composed or deleted in the text box meanwhile
 goes into the box at once and into the document in the same order, once the font is there. The
