@@ -749,7 +749,8 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   one author inserted and another deleted it), for every paragraph, heading and list item of the
   body and of its table cells. Nested tables stay as the file has them, and a cell of one that holds
   tracked changes takes no typing until they are settled, as typing there leaves plain text. A click into such a
-  cell, or into one that holds a further table, says so.
+  cell, or into one that holds a further table, says so. Typing in any other nested cell is not recorded
+  with Track Changes on (a known limit, TODO.md).
   - A change in the list covers text and the mark after it when one author made both alike; a mark
     alone is a change of its own. For agents a mark reads as `¶`.
   - Accept and Reject settle the text first, then the marks from the last to the first. A mark that
