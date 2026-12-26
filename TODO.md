@@ -167,7 +167,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Measure the pause when pasting 5,000 cells in Chromium (`region-paste.ts`, Univer clipboard) — done 2026-12-26, 500 × 10 cells, best and middle of three at load 7 to 9: one freeze of 0.64 and 0.73 s from Excel's HTML, 0.67 and 0.77 s from Google Sheets', 0.52 and 0.52 s from plain text; nothing changed
     - [x] The desktop CSV reader takes Indian grouping (1,23,456) as text (csv_import.rs) — done, ed66e961ac
     - [x] Found 2026-12-26. Sheets editor: adding a table row leaves the calculated columns empty, where `sheet apply addTableRow` fills them — done, calculated-columns.test.ts
-    - [ ] A table made in the session has no calculated columns, in the editor and in `sheet apply` alike: a row added to it has no formulas, also after a save, as `addTable` writes no `calculatedColumnFormula`.
     - [x] Found 2026-12-26. Sheets: sorting a table takes the colours of its banded rows along with the cells — done, table-stripe-sort.test.ts
     - [x] Found 2026-12-26. Sheets: a total `SUBTOTAL(109,[Qty])` in a totals row, with the column alone in brackets, was seen wrong in a test on real files — done, table-references.test.ts: one from a file kept its old value after an edit; one typed was right
     - [ ] A save does not rename a table's unqualified column reference (`SUBTOTAL(109,[Qty])`) with its header or make it `#REF!` when it is deleted, nor give it the table's name when its cell leaves the table (`editTableReferences` steps over it).

@@ -690,7 +690,9 @@ chart by its id or part (`features.charts`). A group contributes its children on
   `anchorCell` keeping its size. Text and fill need a shape (`xdr:sp`), not a picture,
   chart or group. **deleteVisual** removes a chart, picture or shape from its drawing, with
   the parts only it used (the editor's own removal).
-- Tables, shapes and visuals added in the same batch are not addressable by these ops: run
+- `addTableRow` can follow a named `addTable` in the same batch. It fills columns whose data
+  rows all have the same row-relative formula (`sheet apply fills a calculated column in a new table`).
+  Otherwise tables, shapes and visuals added in the same batch are not addressable by these ops: run
   them in a second batch (the gateway pins a new table's range).
 - **One core.** `@gladoffice/sheets-core/table-edits` places a table row or column edit
   (the sheet index to insert before or delete, the table's new area, whether it is an

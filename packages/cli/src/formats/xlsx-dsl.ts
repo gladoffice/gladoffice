@@ -514,7 +514,7 @@ export async function runWorkbookDsl(
           )
         }
         const typed = parsed.data
-        if (typed.op === 'add_table') tables.added.push(typed)
+        if (typed.op === 'add_table') tables.add(typed, op)
         const { op: engineName, ...fields } = typed
         Object.assign(op, fields)
         // the checks the schema cannot express (pivot layout, rule thresholds)
@@ -687,6 +687,7 @@ export async function runWorkbookDsl(
     const clash = ops.find(
       (op) =>
         op !== table &&
+        tables.rowsFor.get(op) !== table &&
         (STRUCTURAL.has(op.op) || op.op === 'mergeCells' || op.op === 'unmergeCells') &&
         (op.sheetId === undefined || op.sheetId === table.sheetId),
     )

@@ -342,3 +342,17 @@ describe('a file’s own tables, shapes and visuals', () => {
     expect(gone.json().message).toContain('no visual')
   })
 })
+
+it('sheet apply fills a calculated column in a new table', async () => {
+  const out = await book()
+  const result = await apply(out, [
+    ...[2, 3, 4].map((row) => ({ op: 'setFormula', address: `C${row}`, formula: `=B${row}*2` })),
+    { op: 'addTable', range: 'A1:C4', name: 'Sales' },
+    { op: 'addTableRow', tableName: 'Sales' },
+  ])
+  expect(result.code, result.stdout + result.stderr).toBe(0)
+  expect(cell(part(out, 'xl/worksheets/sheet1.xml')!, 'C5')).toContain('<f>B5*2</f>')
+  const table = part(out, 'xl/tables/table1.xml')!
+  expect(table).toContain('ref="A1:C5"')
+  expect(table).toContain('<calculatedColumnFormula>B2*2</calculatedColumnFormula>')
+})

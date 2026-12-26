@@ -1193,14 +1193,23 @@ export async function planCellEditsToXlsx(
         'save the slicers first.',
     )
   }
-  // A pending table add pins final coordinates; row/column shifts on the same
-  // sheet would desync the recorded range. The renderer saves before allowing
-  // further structural work, so this is a defensive fail-closed check.
+  // addTableRow has already grown the new table over the inserted rows.
   if (tableAdditions.length > 0) {
-    const tableSheets = new Set(tableAdditions.map((table) => table.sheetName))
     if (
-      structuralOps.some(
-        (sheet) => sheet.ops.some(ours.isLineMove) && tableSheets.has(sheet.sheetName),
+      tableAdditions.some(({ sheetName, area }) =>
+        structuralOps.some(
+          (sheet) =>
+            sheet.sheetName === sheetName &&
+            sheet.ops.some(
+              (op) =>
+                ours.isLineMove(op) &&
+                !(
+                  op.kind === 'insert-rows' &&
+                  op.index > area.startRow &&
+                  op.index + op.count - 1 <= area.endRow
+                ),
+            ),
+        ),
       )
     ) {
       throw new Error(

@@ -12,6 +12,8 @@ import {
   parseRange,
   type RangeBounds,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { calculatedColumns } from '@gladoffice/xlsx-gateway/glad/calculated-columns'
+import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import {
   workbookOperationSchema,
@@ -81,7 +83,7 @@ interface LiveTable {
 }
 
 function calculatedFills(
-  table: LiveTable,
+  table: Pick<LiveTable, 'area' | 'headerRows' | 'totalsRows' | 'calculated'>,
   cells: WorkbookSnapshot['sheets'][number]['cells'],
   { index, count }: TableEdit,
 ) {
@@ -161,6 +163,8 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
   })
   const edits = new Map<LiveTable, ReturnType<typeof noEdit>>()
   const added: AddTableOperation[] = []
+  const additions = new Map<AddTableOperation, Op>()
+  const rowsFor = new Map<Op, Op>()
   const produced = new WeakSet<object>()
   /** sheets an append grew a table on: no other row or column change may follow there */
   const appended = new Set<string>()
@@ -185,6 +189,11 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
 
   return {
     added,
+    rowsFor,
+    add(table: AddTableOperation, op: Op) {
+      added.push(table)
+      additions.set(table, op)
+    },
     on: (sheetId: string) =>
       live
         .filter((t) => !t.removed && t.sheetId === sheetId)
@@ -196,9 +205,44 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
       const typed = parsed.data as { tableName: string } & Record<string, unknown>
       const wanted = typed.tableName.toLowerCase()
       const table = live.find((t) => !t.removed && t.name.toLowerCase() === wanted)
+      const fresh = added.find((t) => t.name?.toLowerCase() === wanted)
+      if (!table && fresh && op.op === 'addTableRow') {
+        const { sheetId } = fresh
+        const area = parseRange(fresh.range)
+        const bounds = { ...area, headerRows: 1, totalsRows: 0 }
+        const edit = tableRowsInsert(bounds, typed.row as number | undefined, typed.count as number)
+        const cells = sheets.find((s) => s.id === sheetId)!.cells
+        const scan = calculatedColumns(area)
+        for (let c = area.startColumn; c <= area.endColumn; c++) {
+          for (let r = area.startRow + 1; r <= area.endRow; r++) {
+            const formula = cells[formatAddress(r, c)]?.formula
+            if (!formula) break
+            scan.add(r, c, formula)
+          }
+        }
+        const calculated = [...scan.formulas().keys()]
+        const insert = {
+          op: 'insertRows',
+          row: edit.index + 1,
+          count: edit.count,
+          sheetId,
+          __index: op.__index,
+        }
+        const addition = additions.get(fresh)!
+        rowsFor.set(insert, addition)
+        addition.range = fresh.range = areaText(edit.area)
+        return [
+          insert,
+          ...calculatedFills({ area, ...bounds, calculated }, cells, edit).map((fill) => ({
+            ...fill,
+            sheetId,
+            __index: op.__index,
+          })),
+        ]
+      }
       if (!table) {
         throw new Error(
-          added.some((t) => t.name?.toLowerCase() === wanted)
+          fresh
             ? `table "${typed.tableName}" is added in this batch; edit it in a second sheet apply`
             : `no table "${typed.tableName}" in the workbook (sheet read lists features.tables)`,
         )

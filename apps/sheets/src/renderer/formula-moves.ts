@@ -23,6 +23,7 @@ import {
   offsetFormula,
   type Move,
 } from '@gladoffice/xlsx-gateway/glad/move-references'
+import type { sessionColumns } from './calculated-columns'
 import type { GridMove } from './grid-moves'
 import type { UniverRuntime } from './univer-state'
 
@@ -82,6 +83,7 @@ function movedFormulas(
   move: ReferenceMove,
   moves: readonly Move[],
   workbook: Workbook,
+  session: ReturnType<typeof sessionColumns>,
 ): FormulaData {
   const crosses = moves.find((step) => step.kind === 'block' && step.toSheet !== step.sheet)
   const changed: Record<string, SheetFormulas> = {}
@@ -98,9 +100,12 @@ function movedFormulas(
         const to = go?.(Number(row), Number(column))
         if (to === null) continue
         const other = to && to.sheet !== home ? to : undefined
+        const original = offsetFormula(f, y, x)
+        if (sheetId === move.sheetId)
+          for (const { scan } of session) scan.add(Number(row), Number(column), original)
         const text = moves.reduce(
           (formula, step) => moveFormula(formula, home, step, other?.sheet),
-          offsetFormula(f, y, x),
+          original,
         )
         if (other) put(move.targetSheetId!, other.row, other.column, text)
         // the cells of a shared formula part ways when their references do
@@ -116,7 +121,7 @@ const mark = (params: CellsMovedParams): IMutationInfo => ({ id: CELLS_MOVED_MUT
  *  are asked about; `follows` marks what is no edit, as the journal has the move itself. */
 export function installFormulaMoves(
   runtime: UniverRuntime,
-  current: () => GridMove | undefined,
+  current: () => (GridMove & { session: ReturnType<typeof sessionColumns> }) | undefined,
   follows: (params: object) => void,
 ): void {
   const injector = runtime.univer.__getInjector()
@@ -148,7 +153,7 @@ export function installFormulaMoves(
     if (move.rangeFilteredRows && move.range)
       move.rangeFilteredRows =
         workbook.getSheetBySheetId(known.sheetId)?.getRangeFilterRows(move.range) ?? []
-    return { newFormulaData: movedFormulas(formulas, move, known.moves, workbook) }
+    return { newFormulaData: movedFormulas(formulas, move, known.moves, workbook, known.session) }
   }
   rewriter._getUpdateFormula = (command) => {
     const mutations = update(command)

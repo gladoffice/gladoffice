@@ -74,7 +74,7 @@ import {
   MOVE_RANGE_COMMAND,
   NOTE_MUTATIONS,
 } from './app-constants'
-import { calculatedCells } from './calculated-columns'
+import { calculatedCells, sessionColumns } from './calculated-columns'
 import { inverseOf } from './edit-journal-moves'
 import { KeepFilteredRows, keepFilteredRows } from './filter-moves'
 import { movedFormat } from './format-rules'
@@ -422,7 +422,7 @@ export function installLineMoves(
   const interceptors = injector.get(SheetInterceptorService)
   const own = interceptors.onCommandExecute.bind(interceptors)
   /** the command the plugins are asked about */
-  let current: GridMove | undefined
+  let current: (GridMove & { session: ReturnType<typeof sessionColumns> }) | undefined
   installFormulaMoves(runtime, () => current, follows)
   // Univer hands the deletes on without the sheet they were asked for; a dragged row has none
   let asked: string | undefined
@@ -438,7 +438,8 @@ export function installLineMoves(
     // the tables ask again within a deleted column: their columns keep their names in formulas
     if (current) return { redos: [], undos: [] }
     const known = gridMoveOf(info, asked, runtime, state.current)
-    current = known
+    const session = known ? sessionColumns(state.current, known.sheetId, known.moves[0]) : []
+    current = known && { ...known, session }
     let result: ReturnType<typeof own>
     try {
       result = own(info)
@@ -536,7 +537,7 @@ export function installLineMoves(
     const others = (list: IMutationInfo[] | undefined) =>
       (list ?? []).filter((mutation) => !wrong(mutation) && counts(mutation))
     const at = { unitId, subUnitId: known.sheetId }
-    rules.redos.push(...calculatedCells(runtime, state.current, at, moves[0]))
+    rules.redos.push(...calculatedCells(runtime, state.current, at, moves[0], session))
     const found = {
       preRedos: [...others(result.preRedos), ...restripe(at, moves[0])],
       redos: [...others(result.redos), ...rules.redos, ...restripeRows(at, moves)],

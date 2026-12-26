@@ -421,3 +421,23 @@ it('inserted columns use the first free names in the grid, formulas and file thr
     [...parts[tablePart(0)]!.matchAll(/<tableColumn .*?name="([^"]+)"/g)].map((m) => m[1]),
   ).toEqual(names)
 })
+
+it('a session table fills only uniform calculated columns', async () => {
+  await sessionTable()
+  f.worksheet
+    .getRange('A2:C5')
+    .setValues(
+      [2, 3, 4, 5].map((row) => [
+        { v: row },
+        { f: `=A${row}*2+$D$1` },
+        { f: `=A${row}*${row === 5 ? 3 : 2}` },
+      ]),
+    )
+  await f.command('sheet.command.insert-row-by-range', { range: rows(3, 3) })
+  expect(f.worksheet.getRange('B3').getFormula()).toBe('=A3*2+$D$1')
+  expect(f.worksheet.getRange('C3').getFormula()).toBe('')
+  const { parts } = await f.saved()
+  expect(parts[tablePart(0)]).toContain(
+    '<calculatedColumnFormula>A2*2+$D$1</calculatedColumnFormula>',
+  )
+})

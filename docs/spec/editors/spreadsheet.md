@@ -3554,7 +3554,11 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
   Rows inserted into a table of the file have the formulas of its calculated columns, in the same
   Undo step, by the rule of `sheet apply addTableRow` (`calculatedSource`): the formula of the row
   of data directly above, else directly below, else none. The reader says which columns have a
-  `calculatedColumnFormula` (`calculatedColumns`); a table made in the session has none.
+  `calculatedColumnFormula` (`calculatedColumns`). For a table made in the session, insertion and save
+  infer a calculated column when every data row has the same row-relative formula. The save
+  writes the first data formula without its leading equals sign.
+  Acceptance: `a session table fills only uniform calculated columns` (table-lines.test.ts),
+  `writes only complete row-relative formulas into the table` (xlsx-table-add.test.ts).
   Acceptance (`calculated-columns.test.ts`): `rows inserted into a table of the file get the formula
 of the column`, `stay empty between exceptions, outside the table and in other columns`.
   A save writes `#REF!` for a reference to a deleted column of a table, or to a table of the
