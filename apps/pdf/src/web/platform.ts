@@ -9,6 +9,14 @@ import {
 import { PDF_FILTER, type OpenedFile, type Platform } from '@/platform';
 import { UserFacingError } from '@/app/error-message';
 
+const shellFile = ({ name, bytes }: OpenedFile) => ({
+  id: crypto.randomUUID(),
+  name,
+  bytes,
+  mimeType: mimeTypeForName(name),
+  lastModified: Date.now(),
+});
+
 export function gladofficePlatform(
   host: GladOfficePlatform,
   options: {
@@ -34,16 +42,7 @@ export function gladofficePlatform(
             file: OpenedFile,
             convert?: Parameters<NonNullable<Platform['convertToPdf']>>[1],
           ) {
-            const pdf = await options.convertToPdf!(
-              {
-                id: crypto.randomUUID(),
-                name: file.name,
-                bytes: file.bytes,
-                mimeType: mimeTypeForName(file.name),
-                lastModified: Date.now(),
-              },
-              convert,
-            );
+            const pdf = await options.convertToPdf!(shellFile(file), convert);
             return pdf.bytes;
           },
         }
@@ -52,13 +51,7 @@ export function gladofficePlatform(
       ? {
           openNew(file: OpenedFile) {
             if (options.isCurrent?.() === false || !file.bytes.length) return false;
-            options.openNew!({
-              id: crypto.randomUUID(),
-              name: file.name,
-              bytes: file.bytes.slice(),
-              mimeType: mimeTypeForName(file.name),
-              lastModified: Date.now(),
-            });
+            options.openNew!(shellFile(file));
             return true;
           },
         }
