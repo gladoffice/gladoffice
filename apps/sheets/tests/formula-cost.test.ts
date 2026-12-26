@@ -138,6 +138,17 @@ describe('collectCellFormulaTexts', () => {
     ).toEqual(['=COUNTIF(D:D,D:D)'])
   })
 
+  it('checks all pasted formulas without reading cell styles', () => {
+    const cell = {
+      v: 1,
+      get s() {
+        throw new Error('read the style')
+      },
+    }
+    const row = [...Array(4999).fill(cell), { f: '=A1+1' }]
+    expect(collectCellFormulaTexts([{ params: { cellValue: [row] } }])).toEqual(['=A1+1'])
+  })
+
   it('ignores payloads without formulas', () => {
     expect(collectCellFormulaTexts({ v: 42 })).toEqual([])
     expect(collectCellFormulaTexts(null)).toEqual([])

@@ -14,7 +14,19 @@ let got: string[]
 let under: object
 let pick: (x: number, y: number) => object
 const cells = { oKey: '__SpreadsheetRender__' }
-const executeCommand = vi.fn(async (_id: string, _params: object) => true)
+const view = { viewportScrollX: 0, viewportScrollY: 0 }
+const executeCommand = vi.fn(async (_id: string, { offsetX, offsetY }) => {
+  view.viewportScrollX = Math.max(0, view.viewportScrollX + offsetX)
+  view.viewportScrollY = Math.max(0, view.viewportScrollY + offsetY)
+  return true
+})
+const scene = {
+  pick: ({ x, y }: { x: number; y: number }) => pick(x, y),
+  getMainViewport: () => view,
+  scaleX: 2,
+  scaleY: 2,
+}
+const sheet = { zoom: (ratio: number) => (scene.scaleX = scene.scaleY = ratio) }
 let selections: object[]
 const setSelections = vi.fn()
 const range = (startRow: number, endRow: number, startColumn = 0, endColumn = 0) => ({
@@ -37,14 +49,19 @@ beforeEach(() => {
   selections = [range(1, 1)]
   under = cells
   pick = () => under
+  sheet.zoom(2)
+  view.viewportScrollX = view.viewportScrollY = 0
   const render = {
     engine: { getCanvasElement: () => canvas },
     mainComponent: cells,
-    scene: { pick: ({ x, y }: { x: number; y: number }) => pick(x, y), scaleX: 2, scaleY: 2 },
+    scene,
   }
   dispose = installTouchScroll(
     {
-      univerAPI: { getActiveWorkbook: () => ({ getId: () => 'book' }), executeCommand },
+      univerAPI: {
+        getActiveWorkbook: () => ({ getId: () => 'book', getActiveSheet: () => sheet }),
+        executeCommand,
+      },
       univer: {
         __getInjector: () => ({
           get: () => ({
@@ -63,6 +80,7 @@ afterEach(() => {
   host.remove()
   executeCommand.mockClear()
   setSelections.mockClear()
+  vi.unstubAllGlobals()
   vi.useRealTimers()
 })
 
@@ -142,12 +160,94 @@ describe('a finger on the grid', () => {
     expect(executeCommand).not.toHaveBeenCalled()
   })
 
-  it('a second finger, or a press the system takes, changes nothing', () => {
+  function swipe() {
+    send('pointerdown', 100, 300)
+    vi.advanceTimersByTime(16)
+    send('pointermove', 100, 268)
+    send('pointerup', 100, 268)
+  }
+
+  it('a swipe glides more slowly to a stop', () => {
+    swipe()
+    expect(view.viewportScrollY).toBe(16)
+    vi.advanceTimersToNextFrame()
+    const first = view.viewportScrollY - 16
+    expect(first).toBeCloseTo(15.48)
+    vi.advanceTimersToNextFrame()
+    const second = view.viewportScrollY - 16 - first
+    expect(second).toBeGreaterThan(0)
+    expect(second).toBeLessThan(first)
+    vi.runAllTimers()
+    expect(view.viewportScrollY).toBeCloseTo(256, -1)
+  })
+
+  it('a touch stops the glide', () => {
+    swipe()
+    vi.advanceTimersToNextFrame()
+    const y = view.viewportScrollY
+    send('pointerdown', 100, 100, {}, document.body)
+    vi.advanceTimersToNextFrame()
+    expect(view.viewportScrollY).toBe(y)
+  })
+
+  it('a swipe the system cancels does not glide', () => {
+    send('pointerdown', 100, 300)
+    send('pointermove', 100, 200)
+    send('pointercancel', 100, 200)
+    vi.runAllTimers()
+    expect(view.viewportScrollY).toBe(50)
+    expect(got).toEqual([])
+  })
+
+  it('the grid edge stops the glide', () => {
+    view.viewportScrollY = 20
+    send('pointerdown', 100, 100)
+    vi.advanceTimersByTime(16)
+    send('pointermove', 100, 132)
+    send('pointerup', 100, 132)
+    vi.runAllTimers()
+    expect(view.viewportScrollY).toBe(0)
+    expect(executeCommand.mock.calls.length).toBeLessThanOrEqual(3)
+  })
+
+  it('reduced motion stops the glide', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    swipe()
+    vi.runAllTimers()
+    expect(view.viewportScrollY).toBe(16)
+  })
+
+  it('closing the workbook stops the glide', () => {
+    swipe()
+    dispose()
+    vi.runAllTimers()
+    expect(view.viewportScrollY).toBe(16)
+  })
+
+  it('a pinch keeps the sheet point between the fingers within the zoom limits', () => {
+    canvas.getBoundingClientRect = () => new DOMRect(20, 40, 600, 500)
+    view.viewportScrollX = 1000
+    view.viewportScrollY = 3000
+    send('pointerdown', 100, 300)
+    send('pointerdown', 200, 300, { pointerId: 2 })
+    send('pointermove', 250, 300, { pointerId: 2 })
+    expect(scene.scaleX).toBe(3)
+    expect(view.viewportScrollX + 155 / scene.scaleX).toBeCloseTo(1065)
+    expect(view.viewportScrollY + 260 / scene.scaleY).toBeCloseTo(3130)
+    send('pointermove', 30, 300)
+    expect(scene.scaleX).toBe(4)
+    send('pointermove', 249, 300)
+    expect(scene.scaleX).toBe(0.1)
+    expect(view.viewportScrollY + 260 / scene.scaleY).toBeCloseTo(3130)
+  })
+
+  it('lifting either finger ends the pinch without a tap or glide', () => {
     send('pointerdown', 100, 300)
     send('pointerdown', 200, 300, { pointerId: 2 })
     send('pointerup', 200, 300, { pointerId: 2 })
-    send('pointercancel', 100, 300)
-    vi.advanceTimersByTime(1000)
+    send('pointermove', 100, 200)
+    send('pointerup', 100, 200)
+    vi.runAllTimers()
     expect(got).toEqual([])
     expect(executeCommand).not.toHaveBeenCalled()
   })
@@ -282,6 +382,7 @@ describe('a finger on the grid', () => {
     vi.advanceTimersByTime(600)
     send('pointermove', 100, 200, {}, host)
     send('pointerup', 100, 200, {}, host)
+    vi.runAllTimers()
     expect(executeCommand).toHaveBeenCalledTimes(1)
     expect(document.activeElement).not.toBe(picture)
     send('pointerdown', 100, 300, {}, picture)

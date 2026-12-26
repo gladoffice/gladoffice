@@ -23,9 +23,10 @@ import {
   tableDisplayName,
   type SheetElement,
 } from '../gateway/xlsx-sheets'
-import type { StructuralOp } from '../gateway/xlsx-structure'
+import { StructuralShiftError, type StructuralOp } from '../gateway/xlsx-structure'
 import { canonicalKind, canonicalPart, NonCanonicalPart, packagePart } from './canonical-xml'
 import { areaText, moveRange } from './move-references'
+import { pivotBlock, splitsPivot } from './pivot-place'
 import { moveSourceAreas } from './pivot-sources'
 import { isLineMove, moveOf } from './sheet-positions'
 import {
@@ -208,7 +209,16 @@ export async function movePivots(
     const moved = ops.reduce((text, op) => {
       const move = moveOf(op, '')
       const ref = /<location\b[^>]*\bref="([^"]+)"/.exec(text)?.[1]
-      const start = ref && move && moveRange(ref, '', move)
+      if (!ref || !move) return text
+      if (move.kind === 'insert' || move.kind === 'delete') {
+        const block = pivotBlock(ref, text)
+        const delta = move.kind === 'insert' ? move.count : -move.count
+        if (splitsPivot(block, move.axis, move.at, delta))
+          throw new StructuralShiftError(
+            `Insert or delete outside the PivotTable at ${areaText(block)}.`,
+          )
+      }
+      const start = moveRange(ref, '', move)
       if (!start || start === ref) return text
       const [was, now] = [parseRange(ref), parseRange(start)]
       const area = {

@@ -501,6 +501,8 @@ export const cs = {
     'Odstranění duplicit vyžaduje režim úplného načtení — tento sešit je příliš velký a načítá se po částech.',
   appCellPicturesNoMove:
     'Tato akce přesouvá jen hodnoty a obrázky umístěné v buňkách by se ztratily. Vyberte oblast bez nich.',
+  appCellPicturesNoCopy:
+    'Obrázky v buňkách se nekopírují. Chcete-li je přesunout, použijte příkazy Vyjmout a Vložit.',
   appDedupeSelectRows: 'Nejprve vyberte řádky, ve kterých se mají hledat duplicity.',
   appNoDuplicates: 'Ve výběru nebyly nalezeny žádné duplicitní řádky.',
   appDuplicatesRemoved: 'Odstraněno duplicitních řádků: {count}.',

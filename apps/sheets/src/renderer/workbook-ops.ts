@@ -20,6 +20,7 @@ import type {
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { renameRefSheet } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { mapSeriesRefs } from './edit-journal-structure'
 import {
   newColumnNames,
   tableColumnsDelete,
@@ -277,6 +278,11 @@ export function applyAiTableColumnAdd(
   })
 }
 
+export function pivotLabel(value: unknown, pattern: string, date1904: boolean) {
+  if (typeof value === 'number' && pattern && !isDefaultFormat(pattern))
+    return formatForMeasure(pattern, value, date1904)
+}
+
 /// Width-independent pivot source read. getValues() goes through the view
 /// interceptors, which clip numbers to the column width (#### fill,
 /// budget-limited General) — lies that must not become pivot labels,
@@ -302,12 +308,10 @@ export function readPivotSourceGrid(
   const patterns = range.getNumberFormats()
   return rawValues.map((row, rowOffset) =>
     row.map((value, columnOffset) => {
-      if (typeof value !== 'number') return value
       // Measures must remain numeric; currency display strings aggregate as blanks.
       if (rowOffset > 0 && valueColumns.has(columnOffset)) return value
       const pattern = patterns[rowOffset]?.[columnOffset] ?? ''
-      if (pattern === '' || isDefaultFormat(pattern)) return value
-      return formatForMeasure(pattern, value, date1904)
+      return pivotLabel(value, pattern, date1904) ?? value
     }),
   )
 }
@@ -617,19 +621,7 @@ export function editChartRefs(
   state: LazyWorkbookState,
   change: (ref: string, key: string) => string,
 ): void {
-  const editSeries =
-    (chart: string) =>
-    <T extends { valuesRef?: string | undefined; categoriesRef?: string | undefined }>(
-      entry: T,
-      at: number,
-    ): T => {
-      const next = { ...entry }
-      for (const field of ['valuesRef', 'categoriesRef'] as const) {
-        const ref = entry[field]
-        if (ref !== undefined) next[field] = change(ref, `${chart}:${at}:${field}`)
-      }
-      return next
-    }
+  const editSeries = (chart: string) => mapSeriesRefs(chart, (ref, key) => ref && change(ref, key))
   const editVisual = (visual: WorkbookVisualObject): WorkbookVisualObject => {
     if (!visual.chart) return visual
     const series = visual.chart.series.map(editSeries(visual.id))

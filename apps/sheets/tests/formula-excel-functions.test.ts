@@ -32,7 +32,7 @@ async function results(
   options: {
     hiddenRows?: number[]
     date1904?: boolean
-    kept?: (sheetId: string, row: number, column: number) => string | undefined
+    kept?: Parameters<typeof installFormulaExcelFixes>[1]
     pivots?: readonly PivotDefinition[]
     path?: string
   } = {},
@@ -56,6 +56,22 @@ async function results(
     book.dispose()
   }
 }
+
+it('aggregates count comparisons and skip logical cells', async () => {
+  expect(
+    await results(
+      [
+        '=SUM(B2>5,5,A1)',
+        '=AVERAGE(B2>5,5,A1)',
+        '=MAX(B2>5,0)',
+        '=MIN(B2>5,5,A2)',
+        '=COUNT(B2>5,A1)',
+        '=PRODUCT(B2<5,5,A1)',
+      ],
+      { B2: 6, A1: true, A2: false },
+    ),
+  ).toEqual([6, 3, 1, 1, 1, 0])
+})
 
 describe('TEXT', () => {
   it('TEXT formats with the grid formatter in the workbook epoch', async () => {

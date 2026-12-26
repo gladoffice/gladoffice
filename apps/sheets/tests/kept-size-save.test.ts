@@ -8,8 +8,9 @@ import { FUniver } from '@univerjs/core/lib/facade'
 import { UniverSheetsFilterPlugin } from '@univerjs/sheets-filter'
 import '@univerjs/sheets-filter/facade'
 import { UniverSheetsNumfmtPlugin } from '@univerjs/sheets-numfmt'
-import { strFromU8, strToU8, zipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { applyChangePlan, planFromOps } from '../src/renderer/op-executor'
 import { sheetPrintPayload } from '../src/renderer/page-layout-actions'
 import { handleSave } from '../src/renderer/save-actions'
 import { loadWorkbookSkeleton } from '../src/renderer/univer-sync'
@@ -17,9 +18,9 @@ import { applyRowProperties } from '../src/renderer/univer-sync/row-properties'
 import { linesAreItsOwn } from '../src/renderer/univer-sync/visuals'
 import { EMU_PER_PIXEL, installedVisualFrames } from '../src/renderer/visual-state'
 import { loadWorkbookVisuals } from '../src/renderer/visuals-loader'
+import { workbookSaveRequestSchema } from '../src/shared/desktop-api/save-schema'
 import {
   workbookFileSchema,
-  workbookSaveRequestSchema,
   type WorkbookFile,
   type WorkbookRangeResult,
 } from '../src/shared/desktop-api'
@@ -73,7 +74,6 @@ afterEach(() => {
 
 async function open(bytes: Uint8Array) {
   const engine = await loadXlsxEngine()
-  const { installWorkbookVisuals } = await loadWorkbookVisuals()
   const file = workbookFileSchema.parse({
     ...(engine.open(bytes, 'book.xlsx', 'en', undefined) as object),
     sha256: '0'.repeat(64),
@@ -105,14 +105,15 @@ async function open(bytes: Uint8Array) {
   document.body.innerHTML = `<div data-print-visual="${id}"><i>picture</i></div>`
   state.flags.preloadComplete = true
   const measurable = linesAreItsOwn(state, meta.id)
-  const requestVisualInstall = () =>
-    void installWorkbookVisuals(runtime, file, meta.id, undefined, undefined, measurable)
   const undo = async () => {
     await FUniver.newAPI(runtime.univer).undo()
     await settle()
   }
   /** Its height on screen in px and on paper. */
   const height = async () => {
+    const { installWorkbookVisuals } = await loadWorkbookVisuals()
+    const requestVisualInstall = () =>
+      void installWorkbookVisuals(runtime, file, meta.id, undefined, undefined, measurable)
     const { html } = await sheetPrintPayload({ requestVisualInstall }, sheet as never, state)
     const doc = new DOMParser().parseFromString(html, 'text/html')
     const paper = doc.querySelector<HTMLElement>('.pv')?.style.height
@@ -128,7 +129,7 @@ async function open(bytes: Uint8Array) {
     const client = await new XlsxTestEngine().archive()
     return (await save(client as never, bytes, file, request)).saved
   }
-  return { sheet, height, saved, undo }
+  return { sheet, height, saved, undo, context: { ...f.executorContext(), workbook: book } }
 }
 
 const KEPT = [80, '60pt']
@@ -156,6 +157,28 @@ it('a picture over rows hidden, shown again or filtered has its size again when 
   expect(await filtered.height()).toEqual(KEPT)
 }, 60_000)
 
+it('a group and a slicer keep their end markers at the same height after hiding rows', async () => {
+  const files = unzipSync(workbook('oneCell'))
+  const xml = strFromU8(files[DRAWING]!)
+  const frame = '<a:xfrm><a:off x="0" y="0"/><a:ext cx="952500" cy="762000"/></a:xfrm>'
+  const group = `<xdr:grpSp><xdr:grpSpPr>${frame}</xdr:grpSpPr><xdr:sp><xdr:spPr>${frame}</xdr:spPr></xdr:sp></xdr:grpSp>`
+  const slicer =
+    '<xdr:graphicFrame><a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/drawing/2010/slicer"><slicer name="Years"/></a:graphicData></a:graphic></xdr:graphicFrame>'
+  files[DRAWING] = strToU8(
+    xml.replace(/<xdr:twoCellAnchor.*<\/xdr:twoCellAnchor>/, (anchor) =>
+      [group, slicer].map((body) => anchor.replace(/<xdr:pic>.*<\/xdr:pic>/, body)).join(''),
+    ),
+  )
+  const f = await open(zipSync(files))
+  await f.height()
+  f.sheet.hideRows(2, 2)
+  await settle()
+  const saved = strFromU8(drawing(await f.saved())!)
+  expect(saved.match(/<xdr:row>7<\/xdr:row>/g)).toHaveLength(2)
+  expect(saved).toContain(group)
+  expect(saved).toContain(slicer)
+}, 60_000)
+
 it('a row the file hides, shown and saved, leaves the size', async () => {
   const f = await open(workbook('absolute', 3))
   expect(await f.height()).toEqual(KEPT)
@@ -181,21 +204,24 @@ it('a picture set neither to move nor to size is where it was in the saved file 
 
 const drawing = (bytes: Uint8Array) => parts(bytes)[DRAWING]
 
-it('rows the assistant hid before the sheet was shown are not measured', async () => {
-  for (const undone of [true, false]) {
-    const bytes = workbook('oneCell')
-    const f = await open(bytes)
-    f.sheet.hideRows(2, 2)
-    await settle()
-    await f.height()
-    if (undone) {
-      await f.undo()
-      expect(f.sheet.getSheet().getRowVisible(2)).toBe(true)
-      expect(await f.height()).toEqual(KEPT)
-    }
-    f.sheet.getRange('A8').setValue(9)
-    expect(drawing(await f.saved())).toEqual(drawing(bytes))
-  }
+it('a picture keeps its size when the assistant hides rows before first display', async () => {
+  const bytes = workbook('oneCell', 3)
+  const f = await open(bytes)
+  const plan = planFromOps(
+    [{ op: 'set_rows_hidden', sheetId: f.sheet.getSheetId(), row: 4, count: 2, hidden: true }],
+    f.context.workbook,
+    'Hide rows',
+  )
+  expect(await applyChangePlan(plan, f.context)).toMatchObject({ ok: true })
+  expect(f.sheet.getSheet().getRowVisible(3)).toBe(false)
+  expect(await f.height()).toEqual(KEPT)
+  const saved = await f.saved()
+  await f.undo()
+  expect(f.sheet.getSheet().getRowVisible(3)).toBe(true)
+  expect(await f.height()).toEqual(KEPT)
+  f.sheet.getRange('A8').setValue(9)
+  expect(drawing(await f.saved())).toEqual(drawing(bytes))
+  expect(await (await open(saved)).height()).toEqual(KEPT)
 }, 60_000)
 
 it('a picture that starts in a hidden row starts at its edge in the file, as in those of Excel', async () => {

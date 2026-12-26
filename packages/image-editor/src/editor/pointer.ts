@@ -2,13 +2,14 @@
 // The image editor's pointer, touch and wheel input on the canvas (docs/spec/image-editor.md,
 // Code layout).
 import { untilAborted } from '@gladoffice/platform/worker-task'
+import { fingers, startPinch } from '@gladoffice/ui/pinch'
 import { copyBrush } from '../brush/start'
 import { Smoother, smudgeFeel } from '../paint'
 import { PressedStroke } from './pressed-stroke'
 import { lassoMask, rectMask, selectByColor, selectMode } from '../selection'
 import type { ToolPointer } from '../tools/context'
 import { insideQuad, type Quad } from '../transform'
-import { pinch, step, toPicture, zoomAbout, type Fingers } from '../view'
+import { limitZoom, step, toPicture, zoomAbout } from '../view'
 import { contentAwareFill } from './actions'
 import { draw, marqueeQuad, mover, pixelArt, recomposite } from './canvas'
 import { capturePaintTarget, refusesLocked } from './lock'
@@ -41,9 +42,9 @@ export function onContextMenu(ed: EditorState, e: MouseEvent) {
   ed.menu = { id: 'layers', x: e.clientX, y: e.clientY, layers }
 }
 
-function fingers(ed: EditorState): Fingers {
-  const [[ax, ay], [bx, by]] = [...ed.touches.values()] as [[number, number], [number, number]]
-  return { x: (ax + bx) / 2, y: (ay + by) / 2, d: Math.hypot(bx - ax, by - ay) }
+function touches(ed: EditorState) {
+  const [a, b] = ed.touches.values()
+  return fingers(...a!, ...b!)
 }
 /** a second finger: what the first one started (a stroke, an outline, a drag) is dropped */
 export function dropGesture(ed: EditorState) {
@@ -215,7 +216,7 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     if (ed.pinching) return
     if (ed.touches.size === 2) {
       dropGesture(ed)
-      ed.pinching = { ...fingers(ed), view: ed.view }
+      ed.pinching = startPinch(touches(ed), ed.view, limitZoom)
       return
     }
     // once a pen has been used, a finger pans instead of painting
@@ -411,7 +412,7 @@ export function onPointerMove(ed: EditorState, e: PointerEvent) {
     ed.touches.set(e.pointerId, [sx, sy])
     if (ed.pinching === 'ending') return
     if (ed.pinching) {
-      ed.view = pinch(ed.pinching.view, ed.pinching, fingers(ed))
+      ed.view = ed.pinching(touches(ed))
       return
     }
   }

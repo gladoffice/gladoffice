@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { RefObject, Dispatch, SetStateAction } from 'react'
+import { linesAreItsOwn } from '../univer-sync/visuals'
+import { loadedWorkbookVisuals } from '../visuals-loader'
 import { workbookStructureLocked } from '../univer-sync'
 import { heldNotice } from '../univer-sync/recalc'
 import {
@@ -19,12 +21,12 @@ import { showToast } from '@gladoffice/ui/toast-bus'
 import { IAutoFillService } from '@univerjs/sheets'
 import { ISheetClipboardService } from '@univerjs/sheets-ui'
 import { holdToExcelLimits } from '../excel-limits'
-import { collectCellFormulaTexts, formulaRefusal } from '../formula-cost'
+import { collectCellFormulaTexts, formulaCheck } from '../formula-cost'
 import { iconSetSaveable, cfRuleUnsaveableReason } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
 import {
+  AXIS_ATTR_MUTATIONS,
   COPY_SHEET_COMMAND,
   REMOVE_SHEET_COMMAND,
-  SET_RANGE_VALUES_MUTATION,
   SHEET_LIFECYCLE_MUTATIONS,
   DV_MUTATIONS,
   MOVE_RANGE_MUTATION,
@@ -63,8 +65,9 @@ interface StructuralListenerDeps {
 }
 
 function refused(deps: StructuralListenerDeps, sheetId: string, cells: unknown) {
-  const state = deps.lazyWorkbookRef.current
-  const reason = state && formulaRefusal(state, sheetId, collectCellFormulaTexts(cells))
+  const reason =
+    deps.lazyWorkbookRef.current &&
+    formulaCheck(deps.runtime)(sheetId, collectCellFormulaTexts(cells))
   if (reason) deps.setMessage(reason)
   return !!reason
 }
@@ -87,6 +90,16 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
     const state = lazyWorkbookRef.current
     if (journalSuppression.active || !state) return
     if (bringForCommand(runtime, state, event)) return
+    if (AXIS_ATTR_MUTATIONS[event.id]) {
+      const { subUnitId } = event.params as { subUnitId: string }
+      const visuals = state.file.visuals.filter((visual) => visual.sheetId === subUnitId)
+      if (visuals.length)
+        loadedWorkbookVisuals()?.keepSizes(
+          runtime.univerAPI.getActiveWorkbook()!.getSheetBySheetId(subUnitId)!,
+          visuals,
+          linesAreItsOwn(state, subUnitId),
+        )
+    }
     // a command refused below never ends; the next one starts anew
     if (REFILTER_COMMAND_PATTERN.test(event.id))
       runningCommand.endStep = watchKeptState(runtime, state)

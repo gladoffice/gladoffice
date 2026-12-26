@@ -45,7 +45,7 @@ import {
   styleHasThemeColor,
   flattenThemeColors,
 } from './xlsx-read'
-import { cellKey, list, evaluateFormulas, type SheetCell } from './xlsx-formulas'
+import { a1, list, evaluateFormulas } from './xlsx-formulas'
 
 // ── writing ────────────────────────────────────────────────────────────
 
@@ -281,7 +281,7 @@ interface WriteOutcome {
   warning?: string
   /** formulas the engine could not parse — reported apart from `warning`, which is about missing functions */
   formulaError?: string
-  /** side effects a program should know about that are not formula related */
+  /** warnings known before the engine checks the written formulas */
   notes?: { code: string; message: string }[]
 }
 
@@ -325,16 +325,11 @@ export async function writeWorkbook(
         'the workbook has no theme part, so theme colors were written as their Office-theme rgb values',
     })
   }
-  const filling = edits.filter(
-    ({ writeValue, cell }) => writeValue && cell.formula && fillsUnmarked(cell.formula),
+  edits = edits.map((edit) =>
+    edit.writeValue && edit.cell.formula && fillsUnmarked(edit.cell.formula)
+      ? { ...edit, cell: { ...edit.cell, spills: true } }
+      : edit,
   )
-  if (filling.length) {
-    const cells = filling.map((e) => `${e.sheetName}!${toA1Address(e.row, e.column)}`)
-    notes.push({
-      code: 'formula_fills_one_cell',
-      message: `${filling.length} formula(s) calculate with a whole range but are saved as ordinary formulas, of which Excel shows one value (${list(cells)}): write one formula per cell (=B2*2, =B3*2…), or put @ before the range if one value is meant`,
-    })
-  }
   const save = async (): Promise<XlsxMutation> => {
     const mutation = await planCellEditsToXlsx(
       await createBufferEntrySource(source),
@@ -419,31 +414,20 @@ export async function writeWorkbook(
   if (opts.finish) output = Buffer.from(await opts.finish(output))
   await writeChecked(outputPath, output)
   // the formulas this batch wrote are checked with the engine, for the report only
-  const writtenCells = edits
-    .filter((e) => e.cell.formula)
-    .map((e) => ({
-      sheetName: e.sheetName,
-      row: e.row,
-      column: e.column,
-      formula: e.cell.formula!,
-    }))
+  const writtenCells = edits.flatMap(({ sheetName, row, column, cell }) =>
+    cell.formula ? [{ sheetName, row, column, formula: cell.formula }] : [],
+  )
   if (writtenCells.length === 0 || !xlsxWasmPath()) return base
   try {
     const evaluated = await evaluateFormulas(outputPath, writtenCells)
-    const a1 = (cells: readonly SheetCell[]) =>
-      cells.map((c) => `${c.sheetName}!${toA1Address(c.row, c.column)}`)
-    const uncached = a1(evaluated.uncached)
-    const unparsed = a1(evaluated.unparsed)
-    const written = new Set(writtenCells.map(cellKey))
+    const uncached = evaluated.uncached.map(a1)
+    const unparsed = evaluated.unparsed.map(a1)
     // a formula this batch wrote that points at a missing sheet or cell
-    const failing = evaluated.errorCells.filter((c) => written.has(cellKey(c)))
-    const broken = failing
-      .filter((c) => c.error === '#REF!')
-      .map((c) => `${c.sheetName}!${toA1Address(c.row, c.column)}`)
+    const broken = evaluated.errorCells.filter((c) => c.error === '#REF!').map(a1)
     // #DIV/0!, #VALUE!, #N/A…: the formula is valid, its inputs give no result
-    const erring = failing
+    const erring = evaluated.errorCells
       .filter((c) => c.error !== '#REF!')
-      .map((c) => `${c.sheetName}!${toA1Address(c.row, c.column)} ${c.error}`)
+      .map((c) => `${a1(c)} ${c.error}`)
     const brokenNote =
       [
         broken.length
@@ -455,9 +439,6 @@ export async function writeWorkbook(
       ]
         .filter(Boolean)
         .join('; ') || undefined
-    if (uncached.length === 0 && unparsed.length === 0) {
-      return { ...base, ...(brokenNote ? { formulaError: brokenNote } : {}) }
-    }
     return {
       ...base,
       ...(uncached.length ? { uncached } : {}),
@@ -488,7 +469,6 @@ export async function writeWorkbook(
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
 export const XLSX_WRITE_WARNING_CODES = [
   'theme_colors_flattened',
-  'formula_fills_one_cell',
   'manual_calculation',
   // no longer given (no write keeps a value the engine could not compute, and a part the
   // writer cannot read refuses the write); listed until API 2

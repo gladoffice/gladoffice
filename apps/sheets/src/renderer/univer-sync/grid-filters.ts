@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // The filters of a sheet and its tables, of which the grid shows one (docs/spec/editors/
 // spreadsheet-screen.md, The filters of a sheet and its tables).
-import { Rectangle } from '@univerjs/core'
+import { ObjectMatrix, Rectangle, type ICellData } from '@univerjs/core'
 import {
   INTERCEPTOR_POINT,
   SetSelectionsOperation,
   SheetInterceptorService,
 } from '@univerjs/sheets'
-import { TableManager } from '@univerjs/preset-sheets-table'
+import { AddSheetTableMutation, TableManager } from '@univerjs/preset-sheets-table'
 import { FilterModel, SheetsFilterService } from '@univerjs/sheets-filter'
 import type { RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { renameTablesInFormula } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheet-clone'
 import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import type { SheetFilter } from '@gladoffice/sheets-core/sheet-filters'
 import {
@@ -18,15 +19,18 @@ import {
   OPEN_FILTER_PANEL_OPERATION,
   OPEN_TABLE_FILTER_PANEL_OPERATION,
   SMART_TOGGLE_FILTER_COMMAND,
+  SET_RANGE_VALUES_MUTATION,
 } from '../app-constants'
 import {
   movedWith,
   recordFilterChange,
+  recordTableAdd,
   resolveDuplicateSource,
   type StructuralJournalOp,
 } from '../edit-journal'
 import type { CellsMovedParams } from '../formula-moves'
 import { mapFilterRange } from '../moved-file-state'
+import { tableAndDefinedNames } from '../workbook-names'
 import { tablesOn } from '../table-references'
 import { filterTable, type LazyWorkbookState, type UniverRuntime } from '../univer-state'
 import type { FileFilterColumn } from './file-criteria'
@@ -274,6 +278,12 @@ export function bringForCommand(
   }
   const sheetId = subUnitId ?? univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
   if (!sheetId) return false
+  if (event.id === AddSheetTableMutation.id) {
+    const table = state.editJournal.tableAdds.find(
+      (t) => t.sheetId === sheetId && Rectangle.equals(t.area, to.range!),
+    )
+    if (table) (event.params as { name: string }).name = table.name
+  }
   if (FILTER_MUTATIONS.has(event.id)) {
     // a step in a filter that is not in the grid now
     if (typeof to.table === 'string') bringFilter(runtime, state, sheetId, to.table)
@@ -282,7 +292,7 @@ export function bringForCommand(
       (column as unknown as { __clearCache(): void }).__clearCache()
     return false
   }
-  // the grid copies the one it shows, and `copyFilters` those of the tables that the copy has
+  // the grid copies the one it shows, and `copyTablesAndFilters` those of the tables that the copy has
   if (event.id === COPY_SHEET_COMMAND) bringFilter(runtime, state, sheetId)
   const { row = 0, col = 0 } = to
   const follows = event.id === SetSelectionsOperation.id
@@ -350,9 +360,40 @@ export function dragFilters(state: LazyWorkbookState, { subUnitId, op, undo }: C
   }
 }
 
-/** A duplicated sheet has the filters of its source; the session's tables are not copied. */
-export function copyFilters(state: LazyWorkbookState, sheetId: string, sourceSheetId: string) {
-  const names = ['', ...tablesOn(state, sheetId).map(({ name }) => name)]
-  for (const [table, held] of waitingIn.get(state)?.get(sourceSheetId) ?? [])
-    if (names.includes(table)) waitingOn(state, sheetId).set(table, held)
+/// The save clones only tables already in the file. The journal owns the others.
+export function copyTablesAndFilters(
+  runtime: UniverRuntime,
+  state: LazyWorkbookState,
+  sheetId: string,
+  sourceSheetId: string,
+) {
+  const { editJournal: journal } = state
+  const copies = new Map<string, string>()
+  for (const table of journal.tableAdds) {
+    if (table.sheetId !== sourceSheetId) continue
+    const taken = tableAndDefinedNames(runtime, state).map((name) => name.toLowerCase())
+    let name = table.name
+    for (let n = 2; taken.includes(name.toLowerCase()); n++) name = `${table.name}_${n}`
+    recordTableAdd(journal, { ...table, sheetId, name })
+    copies.set(table.name, name)
+    if (journal.filtersEdited.delete(`${sheetId} ${table.name}`))
+      recordFilterChange(journal, sheetId, name)
+  }
+  for (const [from, held] of waitingIn.get(state)?.get(sourceSheetId) ?? []) {
+    const table = copies.get(from) ?? from
+    waitingOn(state, sheetId).set(table, { ...held, table })
+  }
+  if (!copies.size) return
+  const cells = new ObjectMatrix<ICellData>()
+  for (const { row, column, formula } of journal.cells.get(sheetId)?.values() ?? []) {
+    if (!formula) continue
+    const f = renameTablesInFormula(formula, copies)
+    if (f !== formula) cells.setValue(row, column, { f })
+  }
+  if (cells.hasValue())
+    runtime.univerAPI.syncExecuteCommand(SET_RANGE_VALUES_MUTATION, {
+      unitId: runtime.univerAPI.getActiveWorkbook()!.getId(),
+      subUnitId: sheetId,
+      cellValue: cells.getMatrix(),
+    })
 }

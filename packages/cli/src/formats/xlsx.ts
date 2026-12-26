@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { XlsxEngineClient } from './xlsx-engine'
+import type { ChartVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { FileDvRule } from '@gladoffice/sheets-core/data-validation'
 import { CliError, EXIT } from '../result'
@@ -83,7 +84,7 @@ export interface OpenedWorkbook {
     drawingIndex?: number
     anchor: DrawingAnchor
     text?: string
-    chart?: { chartTypes: string[]; title: string; series: unknown[] }
+    chart?: ChartVisualState
   }[]
   date1904?: boolean
 }

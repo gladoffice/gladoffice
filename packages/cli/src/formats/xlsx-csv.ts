@@ -4,7 +4,7 @@
 import { displayText, valueText } from '@gladoffice/sheets-core/display-text'
 import { csvField, regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
 import { sheetRecordsJson } from '@gladoffice/sheets-core/json-table'
-import type { ChartSeriesVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import type { ChartVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { CliError, EXIT, type Warning } from '../result'
 import {
   readRangeIndexed,
@@ -47,11 +47,9 @@ interface SheetCsv {
 type SheetTextFormat = 'csv' | 'tsv' | 'json'
 
 /** A chart that came with the file: its part, sheet, plot types and series. */
-export interface FileChart {
+export interface FileChart extends ChartVisualState {
   chartPath: string
   sheetName: string
-  chartTypes: string[]
-  series: ChartSeriesVisualState[]
 }
 
 /** A chart, picture or shape that came with the file, where its drawing holds it. */
@@ -70,16 +68,7 @@ export async function fileVisuals(path: string): Promise<Map<string, FileVisual>
       out.set(v.id, {
         ...v,
         sheetName,
-        ...(v.chartPath
-          ? {
-              chart: {
-                chartPath: v.chartPath,
-                sheetName,
-                chartTypes: chart?.chartTypes ?? [],
-                series: (chart?.series ?? []) as ChartSeriesVisualState[],
-              },
-            }
-          : {}),
+        ...(v.chartPath && chart ? { chart: { ...chart, chartPath: v.chartPath, sheetName } } : {}),
       })
     }
     return out

@@ -18,11 +18,13 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
   CHART_EDIT_TYPES,
+  applyChartStateEdit,
   chartCellLimitError,
   chartDataFromColumns,
   chartDataFromValues,
 } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { seriesDataProblem } from '@gladoffice/sheets-core/chart-series'
+import { tableMoveError } from '@gladoffice/sheets-core/table-edits'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import { PASSWORD_REFUSAL } from '@gladoffice/xlsx-gateway/glad/sheet-protection-wish'
 import { sortKeyError, sortKeys } from '@gladoffice/xlsx-gateway/glad/sort-keys'
@@ -47,8 +49,11 @@ import {
   protectSheetGuard,
   lazyRangeEditable,
   lazyCellEditable,
+  shownRangeValues,
 } from './univer-sync'
 import { pivotAreas, pivotDefinition, sheetPivots } from './sheet-pivots'
+import { tablesOn } from './table-references'
+import { tableAndDefinedNames } from './workbook-names'
 import type { UniverRuntime, LazyWorkbookState } from './univer-state'
 import { convertibleType } from './visual-state'
 import {
@@ -113,7 +118,16 @@ export function proposeOperations(
       // blanks — fail early instead. Ranges above the per-cell expansion cap
       // are exempt: they stay range-level and the apply executor loads each
       // chunk before scanning it.
-      for (const operation of batch.operations) {
+      for (const [index, operation] of batch.operations.entries()) {
+        if (operation.op === 'move_range') {
+          const error = tableMoveError(
+            operation,
+            (id) => tablesOn(state, id),
+            batch.operations.slice(0, index),
+            tableAndDefinedNames(ctx.univerRef.current!, state),
+          )
+          if (error) return { ok: false, error }
+        }
         const pictures = cellPicturesFailure(state, operation)
         if (pictures) return { ok: false, error: pictures.reason }
         if (operation.op !== 'find_replace' && operation.op !== 'sort_range') continue
@@ -141,12 +155,8 @@ export function proposeOperations(
       // current sheet names with file extents for the streaming-mode
       // precedent collector; the apply path pins the collected cells.
       const streamedNeeds = new Map<string, Set<number>>()
-      let streamedRefSheetsCache: StreamedRefSheet[] | undefined
-      const streamedRefSheets = (): StreamedRefSheet[] | null => {
-        if (state.formulaMode) return null
-        streamedRefSheetsCache ??= streamedRefSheetList(state, workbook)
-        return streamedRefSheetsCache
-      }
+      let refSheets: StreamedRefSheet[] | undefined
+      let costSheets: ReturnType<typeof lazyFormulaCostSheets>
       // Bulk writes seen so far in this batch, per sheet. Apply runs the
       // structural lane (fill/copy/visual ops) in op order BEFORE cell
       // changes, so a later add_chart can chart data an earlier fill/copy in
@@ -223,15 +233,12 @@ export function proposeOperations(
             (candidate) =>
               candidate.chartPath === operation.chartPath || candidate.id === operation.chartPath,
           )
-          if (!visual) {
+          if (!visual?.chart) {
             return { ok: false, error: `Unknown chart: ${operation.chartPath}` }
           }
           // Save-time chart patching fails closed on non-convertible plots;
           // reject here so the user never sees Apply succeed and ⌘S fail.
-          if (
-            operation.chartType !== undefined &&
-            (!visual.chart || convertibleType(visual.chart) === null)
-          ) {
+          if (operation.chartType !== undefined && convertibleType(visual.chart) === null) {
             return {
               ok: false,
               error: `Chart ${operation.chartPath} cannot be converted to another type (only single-plot column/bar/line/area/pie/doughnut charts can).`,
@@ -239,7 +246,7 @@ export function proposeOperations(
           }
           if (
             operation.axisTitles !== undefined &&
-            visual.chart?.chartTypes.some((type) => /pie|doughnut/i.test(type))
+            visual.chart.chartTypes.some((type) => /pie|doughnut/i.test(type))
           ) {
             return {
               ok: false,
@@ -250,15 +257,15 @@ export function proposeOperations(
             const targetTypes =
               operation.chartType !== undefined
                 ? (CHART_EDIT_TYPES[operation.chartType]?.chartTypes ?? [])
-                : (visual.chart?.chartTypes ?? [])
+                : visual.chart.chartTypes
             if (!targetTypes.some((type) => /^(barChart|lineChart|areaChart)$/.test(type))) {
               return { ok: false, error: 'Only bar, line, and area charts support grouping.' }
             }
           }
+          const pending = state.editJournal.chartEdits.get(operation.chartPath)
           const seriesProblem = seriesDataProblem(
-            visual.chart?.series.length ?? 0,
-            visual.chart?.chartTypes ?? [],
-            operation.seriesData ?? [],
+            applyChartStateEdit(visual.chart, pending),
+            operation,
           )
           if (seriesProblem)
             return { ok: false, error: `Chart ${operation.chartPath}: ${seriesProblem}` }
@@ -352,17 +359,21 @@ export function proposeOperations(
                 write.startColumn <= bounds.endColumn &&
                 write.endColumn >= bounds.startColumn,
             )
-            const values = targetSheet.getRange(operation.dataRange).getRawValues() as (
-              string | number | boolean | null | undefined
-            )[][]
-            const loadedNow = rangeLoaded && !writtenThisBatch
-            if (loadedNow && columns) {
+            if (!rangeLoaded || writtenThisBatch) continue
+            const { values } = shownRangeValues(
+              state,
+              operation.sheetId,
+              targetSheet,
+              operation.dataRange,
+              bounds,
+            )
+            if (columns) {
               try {
                 chartDataFromColumns(values, columns, bounds)
               } catch (error) {
                 return { ok: false, error: (error as Error).message }
               }
-            } else if (loadedNow && !chartDataFromValues(values)) {
+            } else if (!chartDataFromValues(values)) {
               return {
                 ok: false,
                 error:
@@ -582,10 +593,6 @@ export function proposeOperations(
             // Each source formula evaluates once per filled copy; reject
             // fills whose total cost would freeze the formula engine.
             const copies = rangeCellCount(bounds) / rangeCellCount(sourceBounds)
-            const hostName =
-              state.file.sheets.find((sheet) => sheet.id === operation.sheetId)?.name ??
-              workbook?.getSheetBySheetId(operation.sheetId)?.getSheetName() ??
-              ''
             for (let row = sourceBounds.startRow; row <= sourceBounds.endRow; row += 1) {
               for (
                 let column = sourceBounds.startColumn;
@@ -599,8 +606,8 @@ export function proposeOperations(
                   copies,
                   bounds.endRow - sourceBounds.endRow,
                   bounds.endColumn - sourceBounds.endColumn,
-                  hostName,
-                  lazyFormulaCostSheets(state),
+                  targetSheet.getSheetName(),
+                  (costSheets ??= lazyFormulaCostSheets(workbook)),
                 )
                 if (costError) return { ok: false, error: costError }
               }
@@ -758,18 +765,14 @@ export function proposeOperations(
         // Quadratic array-criteria formulas would freeze Univer's main-thread
         // engine (distinct-count COUNTIF idioms over 80k+ rows take minutes).
         if (operation.op === 'set_formula') {
-          const hostName =
-            state.file.sheets.find((sheet) => sheet.id === operation.sheetId)?.name ??
-            workbook?.getSheetBySheetId(operation.sheetId)?.getSheetName() ??
-            ''
           const costError = quadraticFormulaError(
             operation.formula,
-            hostName,
-            lazyFormulaCostSheets(state),
+            workbook.getSheetBySheetId(operation.sheetId)!.getSheetName(),
+            (costSheets ??= lazyFormulaCostSheets(workbook)),
           )
           if (costError) return { ok: false, error: costError }
-          const refSheets = streamedRefSheets()
-          if (refSheets) {
+          if (!state.formulaMode) {
+            refSheets ??= streamedRefSheetList(state, workbook)
             collectStreamedFormulaPrecedents(
               operation.formula,
               operation.sheetId,

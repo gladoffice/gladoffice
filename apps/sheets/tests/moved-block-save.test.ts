@@ -12,7 +12,7 @@ import {
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { moveCells } from '@gladoffice/xlsx-gateway/glad/move-cells'
 import { recordHyperlinkEdit, toSaveStructuralOps } from '../src/renderer/edit-journal'
-import { workbookSaveRequestSchema } from '../src/shared/desktop-api'
+import { workbookSaveRequestSchema } from '../src/shared/desktop-api/save-schema'
 import { applyWorkbookNotes, collectNoteStates } from '../src/renderer/univer-sync'
 import type { LazyWorkbookState } from '../src/renderer/univer-state'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
@@ -264,14 +264,32 @@ describe('notes of a moved block', () => {
     expect(notes()).toContainEqual([7, 1, 'Ben', 'in the way'])
   })
 
+  it('a replacement note on a copied sheet gets a new box in the editor', async () => {
+    await f.runOps([{ op: 'duplicate_sheet', sheetId: 'data', name: 'Copy' }])
+    const sheetId = f.workbook.getSheetByName('Copy')!.getSheetId()
+    const set = (address: string, text: string | null) =>
+      f.runOps([{ op: 'set_note', sheetId, address, text }])
+    await set('B2', null)
+    await set('B2', 'replacement')
+    await set('B8', 'edited')
+    const notes = collectNoteStates(f.runtime, f.state).find((s) => s.sheetId === sheetId)!.notes
+    expect(notes.find((n) => n.row === 1)!.picture).toBeNull()
+    expect(notes.find((n) => n.row === 7)!.picture).toBeUndefined()
+  })
+
   it('of a copied sheet stay the note of their thread, moved and edited before the save', async () => {
     const thread = { row: 1, column: 1, author: 'tc={AA}', text: 'first' }
     for (const sheet of f.state.file.sheets)
       Object.assign(sheet, { comments: sheet.id === 'total' ? [thread] : [] })
-    f.state.editJournal.sheets.added.set('data', { name: 'Copy', sourceSheetId: 'total' })
-    const note = { id: 'new', row: 8, col: 2, width: 9, height: 9, note: 'tc={AA}:\nfirst, edited' }
-    f.sheet().getRange('C9').createOrUpdateNote(note)
-    await settle()
+    applyWorkbookNotes(f.runtime, f.state.file)
+    await f.runOps([{ op: 'duplicate_sheet', sheetId: 'total', name: 'Copy' }])
+    const sheetId = f.workbook.getSheetByName('Copy')!.getSheetId()
+    await command('sheet.command.move-range', {
+      subUnitId: sheetId,
+      fromRange: area('B2'),
+      toRange: area('C9'),
+    })
+    await f.runOps([{ op: 'set_note', sheetId, address: 'C9', text: 'first, edited' }])
     expect(notes()).toContainEqual([8, 2, 'tc={AA}', 'first, edited'])
   })
 

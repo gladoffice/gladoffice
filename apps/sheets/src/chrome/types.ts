@@ -55,7 +55,7 @@ export interface SelectedChartRibbon {
   /// Whether the save pipeline can write plot-level data labels for this
   /// chart family (scatter/radar cannot).
   readonly canLabel: boolean
-  /// A combo chart: Switch Row/Column would redraw its lines as bars.
+  /// Switch Row/Column would lose details of this chart.
   readonly seriesFixed?: boolean | undefined
   readonly seriesCount: number
   readonly categoryCount: number
@@ -193,6 +193,7 @@ export interface ChromeActions {
   toggleStatusBarFunc(func: StatusBarFunc): void
   /// Univer's in-cell editor is open (Backspace edits text then).
   isCellEditing(): boolean
+  hasOpenEntry(): boolean
   /// A Ctrl/⌘ chord pressed on the chrome, handed to the grid: true when Univer ran it.
   routeShortcut(event: KeyboardEvent): boolean
   /// Open the shell agent dock and send this trusted preset (agent-panel-sheets-presets).

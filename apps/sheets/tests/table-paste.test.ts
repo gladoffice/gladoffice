@@ -3,11 +3,13 @@
 // docs/spec/editors/spreadsheet.md, Moved blocks: a table cut and pasted.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { afterAll, expect, it } from 'vitest'
+import { afterAll, expect, it, vi } from 'vitest'
 import { TableManager } from '@univerjs/preset-sheets-table'
 import type { FRange } from '@univerjs/sheets/facade'
 import { ISheetClipboardService, PREDEFINED_HOOK_NAME_PASTE } from '@univerjs/sheets-ui'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
+import { cellImagesNow } from '../src/renderer/workbook-visuals/cell-images-now'
+import { installCellClipboard } from '../src/renderer/clipboard-tsv'
 import { refuseTablePaste, TABLE_ON_TABLE } from '../src/renderer/line-moves'
 import type { LazyWorkbookState, UniverRuntime } from '../src/renderer/univer-state'
 import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
@@ -21,6 +23,75 @@ const client = new XlsxWorkerClient({
   timeoutMs: 60_000,
 })
 afterAll(() => client.dispose())
+
+async function pictureSheet() {
+  const bytes = readFileSync(resolve(__dirname, '../../../fixtures/sheets/22-images-shapes.xlsx'))
+  const f = await editWorkbook(client, new Uint8Array(bytes), 1)
+  const injector = f.runtime.univer.__getInjector()
+  const sheet = f.worksheet
+  const write = vi.fn(async () => {})
+  const clipboard = sheetClipboard(injector, () => sheet.getSheet(), write)
+  injector.add([ISheetClipboardService, { useValue: clipboard as never }])
+  installCellClipboard(f.runtime, f.refs.lazyWorkbookRef, f.ribbon.setMessage)
+  return { f, sheet, write, clipboard, injector }
+}
+
+it('Fill skips pictures and their destinations and explains once', async ({ onTestFinished }) => {
+  const { f, sheet } = await pictureSheet()
+  onTestFinished(f.dispose)
+  sheet.getRange('A2:B2').activate()
+  await f.command('sheet.command.copy-right')
+  expect(cellImagesNow(f.state, 'data')).toHaveLength(3)
+  const notice = 'Pictures in cells are not copied. Use Cut and paste to move them.'
+  sheet.getRange('B5').setValue(42)
+  sheet.getRange('A2:B5').activate()
+  await f.command('sheet.command.copy-down')
+  expect(sheet.getRange('A5:B5').getValues()).toEqual([['Logo', 42]])
+  expect(cellImagesNow(f.state, 'data')).toHaveLength(3)
+  expect(f.messages).toEqual([notice, notice])
+})
+
+it('Fill upwards keeps labels aligned with pictures', async ({ onTestFinished }) => {
+  const { f, sheet, clipboard } = await pictureSheet()
+  onTestFinished(f.dispose)
+  sheet.getRange('B1').activate()
+  await clipboard.legacyPaste!('', 'keep\nold')
+  sheet.getRange('B5').setValue('label')
+  await f.command('sheet.command.auto-fill', {
+    sourceRange: sheet.getRange('B3:B5').getRange(),
+    targetRange: sheet.getRange('B1:B5').getRange(),
+    applyType: 'COPY',
+  })
+  const again = await editWorkbook(client, (await f.saved()).bytes, 1)
+  onTestFinished(again.dispose)
+  expect(again.worksheet.getRange('B1:B2').getValues()).toEqual([['keep'], ['label']])
+  expect(sheet.getRange('B1:B2').getValues()).toEqual([['keep'], ['label']])
+})
+
+it('Paste and Paste Special skip picture cells and explain once', async ({ onTestFinished }) => {
+  const { f, sheet, write, clipboard, injector } = await pictureSheet()
+  onTestFinished(f.dispose)
+  sheet.getRange('B6').setValue(42)
+  sheet.getRange('A2:B2').activate()
+  await clipboard.copy!()
+  expect(write).toHaveBeenCalledWith('Logo\t', expect.stringContaining('Logo'))
+  const id = injector.get(ISheetClipboardService).copyContentCache().getLastCopyId()
+  sheet.getRange('A6').activate()
+  await clipboard.pasteByCopyId!(id)
+  expect(sheet.getRange('A6:B6').getValues()).toEqual([['Logo', 42]])
+  expect(f.messages).toEqual(['Pictures in cells are not copied. Use Cut and paste to move them.'])
+  await f.command('univer.command.undo')
+  expect(sheet.getRange('A6:B6').getValues()).toEqual([[null, 42]])
+  sheet.getRange('B7').setValue('keep')
+  sheet.getRange('B2').setValue('changed after copy')
+  sheet.getRange('A6:B7').activate()
+  await clipboard.pasteByCopyId!(id, PREDEFINED_HOOK_NAME_PASTE.SPECIAL_PASTE_VALUE)
+  expect(sheet.getRange('A6:B7').getValues()).toEqual([
+    ['Logo', 42],
+    ['Logo', 'keep'],
+  ])
+  expect(f.messages).toHaveLength(2)
+})
 
 function pasting(runtime: UniverRuntime, state: LazyWorkbookState, messages: string[]) {
   const injector = runtime.univer.__getInjector()

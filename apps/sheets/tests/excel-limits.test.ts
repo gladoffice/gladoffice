@@ -3,6 +3,7 @@
 // docs/spec/editors/spreadsheet.md, Limits: Excel's own limits are held where an edit is
 // recorded, so whatever is done in the grid gives a request the save takes.
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import * as shift from '@gladoffice/xlsx-gateway/domain/formula-shift'
 import { csvToXlsxBuffer } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import {
   applyCellEditsToXlsx,
@@ -13,8 +14,10 @@ import { csvForm } from '../src/renderer/csv-source'
 import { handleApplyHeaderFooter } from '../src/renderer/header-footer-apply'
 import { normalizeLinkTarget } from '../src/renderer/univer-sync'
 import { handleSave } from '../src/renderer/save-actions'
-import { workbookSaveRequestSchema, type WorkbookSaveRequest } from '../src/shared/desktop-api'
+import { workbookSaveRequestSchema } from '../src/shared/desktop-api/save-schema'
+import type { WorkbookSaveRequest } from '../src/shared/desktop-api'
 import { characterWidthToPixels, paddedBaseColumnWidth } from '../src/renderer/univer-sync/load'
+import { installFormulaParser } from '../src/renderer/formula-parser'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
 
 let dispose = () => {}
@@ -265,6 +268,53 @@ describe('cell contents', () => {
       .setFormula(`="${'q'.repeat(8_150)}"`)
     await settle()
     expect((await f.save())!.edits.map((edit) => edit.row)).toEqual([1])
+  })
+
+  it('a transposed copy reports an expensive shifted formula and keeps the target', async ({
+    onTestFinished,
+  }) => {
+    const f = open()
+    onTestFinished(installFormulaParser(f.runtime).dispose)
+    f.sheet().getRange('D3').setValue(42)
+    f.sheet().getRange('B1').setFormula('=COUNTIF(F$1:F1999,G$1:G1999)')
+    const result = await f.runOps([
+      { op: 'copy_range', sheetId: 'data', source: 'A1:B1', target: 'D3', transpose: true },
+    ])
+    expect(f.sheet().getRange('D3:D4').getValues()).toEqual([[42], [null]])
+    expect(result).toMatchObject({ ok: false, reason: expect.stringMatching(/freeze/) })
+  })
+
+  it('a streamed copy shifts the formula once for pinning and writing', async () => {
+    const f = ribbonOpsFixture(false)
+    dispose = f.dispose
+    vi.stubGlobal('desktopApi', {
+      readWorkbookRange: async () => ({
+        cells: [{ row: 0, column: 0, formula: '=B1+1', value: 3 }],
+        rows: [],
+        merges: [],
+        hyperlinks: [],
+        indexingComplete: true,
+      }),
+    })
+    const offsets = vi.spyOn(shift, 'offsetFormulaRefs')
+    const result = await f.runOps([
+      { op: 'copy_range', sheetId: 'data', source: 'A1', target: 'C1' },
+    ])
+    expect(result).toMatchObject({ ok: true })
+    expect(f.sheet().getRange('C1').getFormula()).toBe('=D1+1')
+    expect(offsets).toHaveBeenCalledTimes(1)
+  })
+
+  it('an assistant write of simple formulas needs no sheet list', async ({ onTestFinished }) => {
+    const f = open()
+    onTestFinished(installFormulaParser(f.runtime).dispose)
+    const sheets = vi.spyOn(f.workbook, 'getSheets')
+    const result = await f.runOps([
+      { op: 'set_range', sheetId: 'data', start: 'A1', values: [['=1'], ['=2'], ['=3']] },
+    ])
+    expect(result.ok).toBe(true)
+    expect(f.sheet().getRange('A1:A3').getFormulas()).toEqual([['=1'], ['=2'], ['=3']])
+    expect(sheets).not.toHaveBeenCalled()
   })
 
   it('a refused formula leaves the other writes of an assistant plan untouched', async () => {

@@ -177,7 +177,10 @@ const FORMULA_TEXT =
   '"[^"]*"|&quot;[\\s\\S]*?&quot;|\'[^\']*\'|&apos;[\\s\\S]*?&apos;' +
   "|\\[(?:'.|[^\\[\\]']|\\[(?:'.|[^\\[\\]'])*\\])*\\]"
 
-function renameTablesInFormula(formula: string, tableNames: ReadonlyMap<string, string>): string {
+export function renameTablesInFormula(
+  formula: string,
+  tableNames: ReadonlyMap<string, string>,
+): string {
   const copies = new Map([...tableNames].map(([from, to]) => [from.toLowerCase(), to]))
   const names = [...tableNames.keys()].sort((a, b) => b.length - a.length).map(escapeRegExp)
   return formula.replace(

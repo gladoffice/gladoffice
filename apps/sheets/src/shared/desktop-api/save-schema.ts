@@ -92,6 +92,7 @@ export const workbookStructuralOpSchema = z.union([
       to: cellAreaSchema,
       /// ids of the sheets a block goes to that leaves its own
       toSheet: z.string().min(1).optional(),
+      locals: z.array(z.string()).readonly().optional(),
       into: z.array(z.string().min(1)).max(1_000).optional(),
     })
     .strict(),
@@ -386,6 +387,8 @@ export const workbookVisualAddSchema = z
                 valuesRef: z.string().max(512).optional(),
                 categoriesRef: z.string().max(512).optional(),
                 color: hexColorSchema.optional(),
+                plot: z.enum(['barChart', 'lineChart']).optional(),
+                secondaryAxis: z.boolean().optional(),
                 /// Per-point fills (`c:dPt`), keyed by 0-based point index.
                 pointColors: z.record(z.string().regex(/^[0-9]{1,3}$/), hexColorSchema).optional(),
                 explosionPct: z.number().int().min(0).max(400).optional(),
@@ -463,7 +466,7 @@ export const workbookNoteStateSchema = z
           author: z.string().max(255),
           text: z.string().max(CELL_TEXT_MAX),
           /// written in this session, not a note of the file with other words
-          isNew: z.literal(true).optional(),
+          picture: z.null().optional(),
         })
         .strict(),
     ),
@@ -517,6 +520,7 @@ export const workbookPivotAddSchema = z
     /// are cells' whole texts here and below: the cache's records find them by their text.
     pageLevelItems: z.array(z.array(z.string())).max(4).optional(),
     pageItems: z.array(z.number().int().nonnegative().nullable()).max(4).optional(),
+    labels: z.record(z.string(), z.string()).optional(),
     /// Distinct row/column item captions in baked (first-appearance) order.
     rowItems: z.array(z.string()).min(1),
     /// Deduplicated member lists per row level (required for multi-level rows;

@@ -11,7 +11,7 @@ import {
   closureFetchRanges,
   cellKey,
 } from '../formula-closure'
-import { lazyFormulaCostSheets, quadraticFormulaError } from '../formula-cost'
+import { quadraticFormulaError } from '../formula-cost'
 import { t, getLang } from '../i18n/locale'
 import { formatNumber } from '../i18n/numbers'
 import { netAxisDelta, screenToFile } from '../view-transform'
@@ -210,7 +210,11 @@ export function holdFormulas(
   sheetName: string,
   cells: WorkbookRangeResult['cells'],
 ): GridCell[] {
-  const sheets = lazyFormulaCostSheets(state)
+  const sheets = state.file.sheets.map(({ name, rowCount, columnCount }) => ({
+    name,
+    rows: rowCount,
+    columns: columnCount,
+  }))
   return cells.map((cell) => {
     const { formula, ...rest } = cell
     if (!formula) return cell

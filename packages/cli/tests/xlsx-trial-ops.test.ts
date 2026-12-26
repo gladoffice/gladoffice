@@ -51,6 +51,27 @@ const PIVOT = {
 }
 
 describe('sheet apply: the trial ops', () => {
+  const table = { op: 'addTable', sheet: 'Expenses', range: 'A1:C4' }
+  const move = { op: 'moveRange', sourceSheet: 'Expenses', sheet: 'Summary', target: 'A2' }
+
+  it('A batch cannot move a table after inserting a row', async () => {
+    const out = await budget()
+    expect((await apply(out, [{ ...table, name: 'Costs' }])).code).toBe(0)
+    const before = readFileSync(out)
+    const r = await apply(out, [
+      { op: 'insertRows', sheet: 'Expenses', row: 1, count: 1 },
+      { ...move, source: 'A2:C5' },
+    ])
+    expect(r.json().message).toMatch(/Costs.*copyRange/)
+    expect(readFileSync(out)).toEqual(before)
+  })
+
+  it('A batch cannot move the header of a table it just added', async () => {
+    const out = await budget()
+    const r = await apply(out, [table, { ...move, source: 'B1' }])
+    expect(r.json().message).toMatch(/Table1.*copyRange/)
+  })
+
   it('addPivot writes cells a refresh does not move', async () => {
     const out = await budget()
     const r = await apply(out, [PIVOT])
@@ -105,6 +126,18 @@ describe('sheet apply: the trial ops', () => {
     expect(r.code).not.toBe(0)
     expect(r.json().message).toContain('overlap pivot "ExpensesByMonth"')
     expect((await apply(out, [filtered, { ...second, targetCell: 'C11' }])).code).toBe(0)
+  })
+
+  it('sheet apply protects a report filter after inserting rows', async () => {
+    const out = await budget()
+    const pivot = { ...PIVOT, columnField: undefined, pageFields: [{ field: 'Month' }] }
+    expect((await apply(out, [pivot])).code).toBe(0)
+    const sheet = 'Summary'
+    const r = await apply(out, [
+      { op: 'insertRows', sheet, row: 14, count: 2 },
+      { op: 'deleteRows', sheet, row: 16, count: 1 },
+    ])
+    expect(r.json().message).toContain('PivotTable "ExpensesByMonth" stands at A16:B21')
   })
 
   it('rows go into the source of a pivot, a subtotal does not', async () => {

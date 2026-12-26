@@ -5,6 +5,7 @@ import {
   columnLabel,
   parseAddress,
   parseRange,
+  rangeCellCount,
   type RangeBounds,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { SheetOperation } from '@gladoffice/sheets-core/op-catalog'
@@ -22,7 +23,7 @@ import type {
   WorkbookSnapshot,
   WorksheetState,
 } from '@gladoffice/xlsx-gateway/domain/workbook.types'
-import { applyChartStateEdit } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { applyChartStateEdit, splitSheetRef } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { CfWireRule } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
 import type { DefinedNameEntry } from '@gladoffice/xlsx-gateway/gateway/xlsx-defined-names'
 import type { DvWireRule } from '@gladoffice/xlsx-gateway/gateway/xlsx-dv'
@@ -207,8 +208,8 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
   const visuals: SheetVisualAddition[] = []
   const chartEdits: WorkbookChartEdit[] = []
   const visualEdits = new Map<string, WorkbookVisualEdit>()
-  /** chart part → the chart as this batch's editChart seriesData ops have left it */
-  const editedCharts = new Map<string, FileChart>()
+  /** chart part → the chart as this batch's editChart ops have left it */
+  const editedCharts = new Map(input.charts)
   const pivots: SheetPivotAddition[] = []
   const baked: BakedCell[] = []
   const sparklines: SheetSparklineAddition[] = []
@@ -516,21 +517,25 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
             'chartPath must be a chart of the file: its id from sheet read (visual-1) or its part (xl/charts/chartN.xml)',
           )
         }
-        const edit: Record<string, unknown> = { chartPath: op.chartPath }
+        const chart = editedCharts.get(op.chartPath)
+        const edit: WorkbookChartEdit = { chartPath: op.chartPath }
         // renamed, repointed, added or removed series, as Select Data writes them (sheets-core)
-        if (op.seriesData !== undefined) {
-          // the chart as the batch's earlier editChart ops left it
-          const chart = editedCharts.get(op.chartPath) ?? input.charts.get(op.chartPath)
+        if (op.seriesData || op.switchRowColumn) {
           if (!chart) reject(i, op.op, `no chart ${op.chartPath} in the file`)
-          const problem = seriesDataProblem(chart!.series.length, chart!.chartTypes, op.seriesData)
+          const problem = seriesDataProblem(chart!, op)
           if (problem) reject(i, op.op, problem)
-          const read = async (range: string, sheetId?: string) => {
+          const read = async (ref: string, sheetId?: string) => {
+            const split = splitSheetRef(ref)
+            const range = split?.range ?? ref
+            const sheetName = split?.sheetName ?? chart!.sheetName
             const sheet =
               sheetId === undefined
-                ? after.sheets.find((s) => s.name === chart!.sheetName)
+                ? after.sheets.find((s) => s.name === sheetName)
                 : sheetAfter(sheetId)
-            if (!sheet) return reject(i, op.op, `no sheet ${sheetId ?? chart!.sheetName}`)
+            if (!sheet) return reject(i, op.op, `no sheet ${sheetId ?? sheetName}`)
             const bounds = parseRange(range)
+            if (rangeCellCount(bounds) > 1000)
+              reject(i, op.op, `${ref} covers more than 1000 cells.`)
             const cells: [string, number, number][] = []
             for (let r = bounds.startRow; r <= bounds.endRow; r++)
               for (let c = bounds.startColumn; c <= bounds.endColumn; c++)
@@ -562,10 +567,8 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
             })
             return { vector, ref: absRangeRef(sheet.name, range) }
           }
-          const made = await seriesDataEdit(chart!.series, op.seriesData, read, (n) => `Series${n}`)
+          const made = await seriesDataEdit(chart!.series, op, read, (n) => `Series${n}`)
           Object.assign(edit, made)
-          const { series } = applyChartStateEdit({ title: '', ...chart! }, made)
-          editedCharts.set(op.chartPath, { ...chart!, series })
         }
         for (const k of [
           'title',
@@ -579,10 +582,11 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           'seriesAxis',
           'trendlines',
         ] as const) {
-          if (op[k] !== undefined) edit[k] = op[k]
+          if (op[k] !== undefined) Object.assign(edit, { [k]: op[k] })
         }
         if (Object.keys(edit).length === 1) reject(i, op.op, 'set at least one chart property')
-        chartEdits.push(edit as WorkbookChartEdit)
+        if (chart) editedCharts.set(op.chartPath, { ...chart, ...applyChartStateEdit(chart, edit) })
+        chartEdits.push(edit)
         break
       }
       case 'editShape':

@@ -46,7 +46,7 @@ const DATE_PARTS = ['year', 'month', 'day', 'hour', 'minute', 'second']
 export const plain = (text: string) =>
   text.replace(/(?<=[1-9]\d{0,2}|\d{3})[\s.,'’](?=\d{3}(?!\d))/g, '').replace(/,(?=\d+\D*$)/, '.')
 
-const tagsIn = (xml: string): Record<string, string>[] =>
+export const tagsIn = (xml: string): Record<string, string>[] =>
   Array.from(xml.matchAll(new RegExp(TAG, 'g')), ([, name = '', text = '']) => ({
     ...Object.fromEntries(
       Array.from(text.matchAll(/(\w+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g), ([, key, a, b]) => [

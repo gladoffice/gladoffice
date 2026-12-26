@@ -23,8 +23,8 @@ const STACKED: [string, string] = ['A1:B5', 'A7:B10']
 const BESIDE: [string, string] = ['A1:B10', 'C1:D10']
 
 const open = async (bytes: Uint8Array) => (f = await editWorkbook(client, bytes, 0, { rows: true }))
-const criteria = (tableName: string, column: string, ...values: string[]): WorkbookOperation => ({
-  op: 'set_filter_criteria',
+const criteria = (tableName: string, column: string, ...values: string[]) => ({
+  op: 'set_filter_criteria' as const,
   sheetId: 'data',
   tableName,
   column,
@@ -335,7 +335,7 @@ it('a duplicated sheet has the filters of all its tables, on screen and in the f
 })
 
 it.each(['C2', 'A2'])(
-  'a duplicated sheet, which has no table of this session, does not have its filter either: %s selected',
+  'a duplicated sheet takes a new table with its filter and formulas: %s selected',
   async (cell) => {
     await open(withTables(STACKED))
     await run(
@@ -343,27 +343,53 @@ it.each(['C2', 'A2'])(
       { op: 'add_table', sheetId: 'data', name: 'Mine', range: 'C1:D8' },
       criteria('Mine', 'C', '32', '42'),
     )
+    f.worksheet.getRange('F1').setValue({ f: '=SUM(Mine[13])' })
     await select(cell)
-    expect(hidden()).toEqual([2, 4, 5, 6, 7, 8])
+    const before = hidden()
+    expect(before).toEqual([2, 4, 5, 6, 7, 8])
     await run({ op: 'duplicate_sheet', sheetId: 'data', name: 'Copy' })
     const copy = f.workbook.getSheetByName('Copy')!
-    const hiddenThere = () => rows.filter((row) => !copy.getSheet().getRowVisible(row - 1))
-    const rows = Array.from({ length: 12 }, (_, row) => row + 1)
-    expect(hiddenThere()).toEqual([4, 5])
+    const { bytes, parts } = await f.saved()
+    expect(f.workbook.getTableInfoByName('Mine_2')?.subUnitId).toBe(copy.getSheetId())
+    expect(copy.getRange('F1').getFormula()).toBe('=SUM(Mine_2[13])')
+    expect(parts[SHEET]).toContain('<f>SUM(Mine[13])</f>')
+    expect(parts['xl/worksheets/sheet3.xml']).toContain('<f>SUM(Mine_2[13])</f>')
     f.workbook.setActiveSheet(copy)
     for (const at of ['C2', 'A2', 'C2']) {
       copy.setActiveRange(copy.getRange(at))
-      expect(copy.getFilter()?.getRange().getA1Notation()).not.toBe('C1:D8')
-      expect(hiddenThere()).toEqual([4, 5])
+      expect(copy.getFilter()?.getRange().getA1Notation()).toBe(at === 'C2' ? 'C1:D8' : 'A1:B5')
     }
-    expect(hidden()).toEqual([2, 4, 5, 6, 7, 8])
-    const { parts } = await f.saved()
-    const inCopy = [
-      ...parts['xl/worksheets/sheet3.xml']!.matchAll(/<row r="(\d+)"[^>]*hidden="1"/g),
-    ]
-    expect(inCopy.map(([, row]) => Number(row))).toEqual([4, 5])
+    f.dispose()
+    f = await editWorkbook(client, bytes, 1, { rows: true })
+    expect(f.state.file.sheets[0]!.tables.find((t) => t.name === 'Mine_2')).toMatchObject({
+      range: { startRow: 0, endRow: 7, startColumn: 2, endColumn: 3 },
+      autoFilterXml: expect.stringContaining('val="32"'),
+    })
+    expect(hidden()).toEqual(before)
   },
 )
+
+it('a table created on a copy reopens with its filter and formula', async () => {
+  await open(madeWorkbook())
+  await run({ op: 'duplicate_sheet', sheetId: 'data', name: 'Copy' })
+  const copy = f.workbook.getSheetByName('Copy')!
+  const sheetId = copy.getSheetId()
+  await run(
+    { op: 'add_table', sheetId, name: 'Local', range: 'A1:B5' },
+    { ...criteria('Local', 'A', '20'), sheetId },
+  )
+  copy.getRange('F1').setValue({ f: '=SUM(Local[11])' })
+  const { bytes, parts } = await f.saved()
+  expect(parts['xl/worksheets/sheet3.xml']).toContain('<f>SUM(Local[11])</f>')
+  f.dispose()
+  f = await editWorkbook(client, bytes, 1, { rows: true })
+  expect(f.state.file.sheets[0]!.tables[0]).toMatchObject({
+    name: 'Local',
+    range: { startRow: 0, endRow: 4, startColumn: 0, endColumn: 1 },
+    autoFilterXml: expect.stringContaining('val="20"'),
+  })
+  expect(hidden()).toEqual([3, 4, 5])
+})
 
 it('the Undo of a dragged table brings its filter back with it, and leaves no second one', async () => {
   await open(withTables(STACKED))

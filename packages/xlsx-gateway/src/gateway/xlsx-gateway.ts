@@ -67,6 +67,7 @@ import {
 import type { PivotFilterDef } from '../domain/pivot-filters'
 import {
   applyPivotAdditions,
+  type PivotAddition,
   type PivotAddGrouping,
   type PivotAddRowLine,
   type PivotValueSpec,
@@ -949,6 +950,7 @@ export interface SheetTableEdit extends Omit<TableEdit, 'worksheetPath'> {
 }
 
 export interface SheetPivotAddition {
+  readonly labels?: PivotAddition['labels']
   /// Sheet that receives the pivot output.
   readonly sheetName: string
   readonly sourceSheetName: string
@@ -1534,12 +1536,7 @@ export async function planCellEditsToXlsx(
     stylesheet?.internNumberFormat.bind(stylesheet),
   )
 
-  const spillEdits = edits.filter(
-    ({ writeValue, cell: { formula, spills } }) =>
-      writeValue && formula && (spills || spillsDynamicArray(formula)),
-  )
-  const dynamicArrayCm =
-    spillEdits.length > 0 ? await ensureDynamicArrayMetadata(pkg, touchedEntries) : null
+  const spillEdits: CellEdit[] = []
 
   // Withheld cells travel in a package part of their own, so they are written
   // here rather than with the worksheets. A sheet renamed or removed in this
@@ -1598,9 +1595,10 @@ export async function planCellEditsToXlsx(
             stylesheet,
           )
         }
-        return mutation.edits
-          ? applyCellEdits(result, rowNumber, column, mutation.edits, stylesheet)
-          : result
+        if (!mutation.edits) return result
+        const spill = ours.newSpill(result, mutation.edits)
+        if (spill) spillEdits.push(spill)
+        return applyCellEdits(result, rowNumber, column, mutation.edits, stylesheet)
       },
       true,
       dimensionPatch?.patch,
@@ -1613,6 +1611,8 @@ export async function planCellEditsToXlsx(
         : edited,
     )
   }
+  const dynamicArrayCm =
+    spillEdits.length > 0 ? await ensureDynamicArrayMetadata(pkg, touchedEntries) : null
   if (dynamicArrayCm !== null) {
     for (const [sheetName, group] of groupBySheet(spillEdits)) {
       let worksheetXml = worksheetXmls.get(sheetName) ?? ''
@@ -2055,6 +2055,7 @@ export async function planCellEditsToXlsx(
         worksheetPath:
           additionPaths.get(addition.sheetName) ??
           (await resolveWorksheetPath(pkg, addition.sheetName)),
+        labels: addition.labels,
         sourceSheetName: addition.sourceSheetName,
         sourceArea: addition.sourceArea,
         location: addition.location,

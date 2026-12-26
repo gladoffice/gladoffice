@@ -44,10 +44,14 @@ impl WorkbookSessions {
         let opened =
             self.open_with_locale(&path, locale, short_date_format, &AtomicBool::new(false));
         match opened {
-            Ok(metadata) => Ok(WorkbookMetadata {
-                name: name.to_owned(),
-                ..metadata
-            }),
+            Ok(mut metadata) => {
+                if let Err(error) = super::visuals::keep_frames(&mut metadata, &path) {
+                    self.close(&metadata.session_id)?;
+                    return Err(error);
+                }
+                metadata.name = name.to_owned();
+                Ok(metadata)
+            }
             Err(error) => {
                 memory_files::forget(&path);
                 Err(error)

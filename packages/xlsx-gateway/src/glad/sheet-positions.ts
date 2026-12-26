@@ -28,6 +28,7 @@ export type CellMoveOp =
       readonly from: Area
       readonly to: Area
       readonly toSheet?: string | undefined
+      readonly locals?: readonly string[] | undefined
       readonly into?: readonly string[] | undefined
     }
   | {
@@ -105,6 +106,7 @@ export function moveOf(op: StructuralOp, sheet: string): Move | null {
         sheet,
         from: op.from,
         toSheet: op.toSheet ?? sheet,
+        locals: op.locals,
         toRow: op.to.startRow,
         toColumn: op.to.startColumn,
       }

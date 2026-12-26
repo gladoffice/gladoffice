@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs'
 import { basename, extname } from 'node:path'
 import initXlsxWasm, { set_text_format, XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
 import { textFunction } from '@gladoffice/sheets-core/display-text'
+import { readChartAxes } from '@gladoffice/sheets-core/chart-axes'
+import type { OpenedWorkbook } from './xlsx'
 import { MINIMAL_STYLESHEET_XML } from '@gladoffice/xlsx-gateway/gateway/xlsx-default-styles'
 import { lazyEntrySource } from '@gladoffice/xlsx-gateway/glad/basic-workbook'
 import { at } from '@gladoffice/platform/zip-names'
@@ -94,7 +96,10 @@ export class XlsxEngineClient {
       name = `${stem}.xlsx`
     }
     if (forCalculation) bytes = await withStyles(engine, bytes)
-    return engine.open(bytes, name, locale, shortDateFormat)
+    const wb = engine.open(bytes, name, locale, shortDateFormat) as OpenedWorkbook
+    if (wb.visuals)
+      await readChartAxes(wb.visuals, async (paths) => engine.read_entries(bytes, paths))
+    return wb
   }
 
   /**

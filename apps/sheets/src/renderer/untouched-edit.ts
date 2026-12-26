@@ -4,6 +4,7 @@
 // Enter on the text "007" made it the number 7. The text alone cannot tell: "100" typed over the
 // text "100" is meant to become a number. Entering a held formula again (held-cells.ts) asks anew
 // whether the engine computes it.
+import { CellValueType } from '@univerjs/core'
 import { AFTER_CELL_EDIT, SheetInterceptorService } from '@univerjs/sheets'
 import { IEditorBridgeService } from '@univerjs/sheets-ui'
 
@@ -39,9 +40,12 @@ export function installUntouchedEdit(
         // by a picture pasted on a cell, which is entered without the editor
         (cell?.f && cell.f !== raw.v && !isStillHeld()) ||
         cell?.p?.drawingsOrder?.length
-      )
+      ) {
+        // An erased value would inherit FORCE_STRING from the previous text.
+        if (cell?.v === '' && !cell.p && cell.t !== CellValueType.FORCE_STRING) cell.v = null
         // the editor starts from the cell as it is, its mark included
         return next(cell && isHeld(cell) ? { ...cell, custom: withoutHold(cell) } : cell)
+      }
       // the nulls clear what Ctrl+Enter fills
       return { ...raw, p: raw.p ?? null, f: null, si: null }
     },

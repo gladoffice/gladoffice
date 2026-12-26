@@ -2,8 +2,11 @@
 import { Rectangle } from '@univerjs/core'
 import { IRenderManagerService, Vector2, type Scene } from '@univerjs/engine-render'
 import { SheetsSelectionsService } from '@univerjs/sheets'
+import { motionLevel } from '@gladoffice/platform/motion-level'
 import { longPress } from '@gladoffice/ui/long-press'
+import { fingers, startPinch } from '@gladoffice/ui/pinch'
 import type { UniverRuntime } from './univer-state'
+import { clampZoomRatio } from './zoom-range'
 
 /** the selection's outline over the cells; its fill handle keeps its own drag */
 const SELECTION = /^__SpreadsheetSelection(?!FillControl)/
@@ -15,6 +18,8 @@ const UNSELECTED_OBJECT = '.shape-editable:not(.selected)'
 const objectAt = (down: PointerEvent) =>
   (down.target as Element).closest<HTMLElement>(UNSELECTED_OBJECT)
 const MOVED = 10
+const DECAY_MS = 240
+const lifted = (e: PointerEvent) => e.type === 'pointerup' || e.type === 'pointercancel'
 
 const keyAt = (scene: Scene, x: number, y: number): string => {
   const over = scene.pick(Vector2.FromArray([x, y]))
@@ -28,8 +33,11 @@ const keyAt = (scene: Scene, x: number, y: number): string => {
  * press held still and lifted opens the menu, as Univer does only for a right click.
  */
 export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): () => void {
-  let press: { down: PointerEvent; scene: Scene; x: number; y: number; moved: boolean } | null =
-    null
+  let press: { down: PointerEvent; scene: Scene; last: PointerEvent; moved: boolean } | null = null
+  let pinch: ((event: PointerEvent) => void) | null = null
+  let frame = 0
+  let vx: number
+  let vy: number
   /** a press on a header, which Univer has: it may still be held */
   let onHeader: PointerEvent | null = null
   /** a press on another sheet's tab, withheld from Univer */
@@ -40,6 +48,56 @@ export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): (
   let handingOn = false
 
   const injector = runtime.univer.__getInjector()
+
+  const scroll = (offsetX: number, offsetY: number) =>
+    void runtime.univerAPI.executeCommand('sheet.command.set-scroll-relative', { offsetX, offsetY })
+
+  const stopGlide = (event: PointerEvent) => {
+    if (event.pointerType === 'touch') cancelAnimationFrame(frame)
+  }
+
+  const glide = (scene: Scene) => {
+    const view = scene.getMainViewport()
+    let time = performance.now()
+    const step = () => {
+      if (motionLevel() !== 'full') return
+      const now = performance.now()
+      const decay = Math.exp((time - now) / DECAY_MS)
+      time = now
+      const { viewportScrollX: x, viewportScrollY: y } = view
+      const distance = DECAY_MS * (1 - decay)
+      scroll((vx * distance) / scene.scaleX, (vy * distance) / scene.scaleY)
+      vx *= decay
+      vy *= decay
+      if (view.viewportScrollX === x && view.viewportScrollY === y) return
+      if (Math.hypot(vx, vy) > 0.02) frame = requestAnimationFrame(step)
+    }
+    frame = requestAnimationFrame(step)
+  }
+
+  const beginPinch = (a: PointerEvent, b: PointerEvent, scene: Scene) => {
+    const { left, top } = (b.target as Element).getBoundingClientRect()
+    const pair = () => fingers(a.clientX - left, a.clientY - top, b.clientX - left, b.clientY - top)
+    const view = scene.getMainViewport()
+    const z = scene.scaleX
+    const start = { zoom: z, x: -view.viewportScrollX * z, y: -view.viewportScrollY * z }
+    const move = startPinch(pair(), start, clampZoomRatio)
+    const sheet = runtime.univerAPI.getActiveWorkbook()!.getActiveSheet()
+    press = null
+    pinch = (event) => {
+      event.stopPropagation()
+      if (event.pointerId === a.pointerId) a = event
+      else if (event.pointerId === b.pointerId) b = event
+      else return
+      if (lifted(a) || lifted(b)) {
+        if (lifted(a) && lifted(b)) pinch = null
+        return
+      }
+      const { zoom, x, y } = move(pair())
+      if (zoom !== scene.scaleX) sheet.zoom(zoom)
+      scroll(-x / zoom - view.viewportScrollX, -y / zoom - view.viewportScrollY)
+    }
+  }
 
   /** the grid's scene and canvas */
   const grid = () => {
@@ -111,7 +169,7 @@ export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): (
   }
 
   const begin = (event: PointerEvent) => {
-    press = held = onHeader = onTab = null
+    pinch = press = held = onHeader = onTab = null
     endHold()
     if (host.classList.contains('sheet-shape-drawing')) return
     const target = event.target as Element
@@ -143,7 +201,7 @@ export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): (
           held = event
           handOn()
         })
-      press = { down: event, scene: render.scene, x: event.clientX, y: event.clientY, moved: false }
+      press = { down: event, scene: render.scene, last: event, moved: false }
     }
     if (press || onHeader)
       selected = [...injector.get(SheetsSelectionsService).getCurrentSelections()]
@@ -165,29 +223,37 @@ export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): (
   const onPointer = (event: PointerEvent) => {
     if (handingOn || event.pointerType !== 'touch') return
     if (event.type === 'pointerdown' && event.isPrimary) return begin(event)
+    if (pinch) return pinch(event)
     if (!press) {
-      if (event.type === 'pointerup' || event.type === 'pointercancel') lift(event)
+      if (lifted(event)) lift(event)
       return
     }
-    if (event.pointerId === press.down.pointerId) {
+    const { down, scene, last } = press
+    if (event.type === 'pointerdown' && event.target === down.target && !objectAt(down))
+      beginPinch(last, event, scene)
+    else if (event.pointerId === down.pointerId) {
       if (event.type === 'pointermove') {
-        const dx = press.x - event.clientX
-        const dy = press.y - event.clientY
+        const from = press.moved ? last : down
+        const dx = from.clientX - event.clientX
+        const dy = from.clientY - event.clientY
+        press.last = event
         if (!press.moved && Math.hypot(dx, dy) >= MOVED) {
           press.moved = true
           const way = toFillHandle(press)
           if (way) return handOn(...way)
         }
         if (press.moved) {
-          press.x = event.clientX
-          press.y = event.clientY
-          void runtime.univerAPI.executeCommand('sheet.command.set-scroll-relative', {
-            offsetX: dx / press.scene.scaleX,
-            offsetY: dy / press.scene.scaleY,
-          })
+          const dt = Math.max(8, event.timeStamp - from.timeStamp)
+          vx = dx / dt
+          vy = dy / dt
+          scroll(dx / scene.scaleX, dy / scene.scaleY)
         }
       } else if (event.type === 'pointerup' && !press.moved) return handOn()
-      else press = null
+      else {
+        if (event.type === 'pointerup' && event.timeStamp - last.timeStamp < 100 && !objectAt(down))
+          glide(scene)
+        press = null
+      }
     }
     event.stopPropagation()
   }
@@ -204,9 +270,12 @@ export function installTouchScroll(runtime: UniverRuntime, host: HTMLElement): (
 
   // on the way in, ahead of Univer's own listeners on its canvas
   const types = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'] as const
+  window.addEventListener('pointerdown', stopGlide, true)
   for (const type of types) host.addEventListener(type, onPointer, true)
   host.addEventListener('contextmenu', onMenu, true)
   return () => {
+    window.removeEventListener('pointerdown', stopGlide, true)
+    cancelAnimationFrame(frame)
     endHold()
     for (const type of types) host.removeEventListener(type, onPointer, true)
     host.removeEventListener('contextmenu', onMenu, true)

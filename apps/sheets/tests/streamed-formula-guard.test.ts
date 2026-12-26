@@ -13,7 +13,11 @@ import {
   type PlanContext,
   type StreamedRefSheet,
 } from '../src/renderer/plan-operations'
-import { CLOSURE_MAX_CELLS, type LazyWorkbookState } from '../src/renderer/univer-state'
+import {
+  CLOSURE_MAX_CELLS,
+  type ActiveWorkbook,
+  type LazyWorkbookState,
+} from '../src/renderer/univer-state'
 import { useEngineParser } from './helpers/engine-parser'
 
 useEngineParser()
@@ -140,8 +144,15 @@ describe('carryCopyFormulasPlan', () => {
     closure: { status: 'unavailable', pinned: new Map() },
   } as unknown as LazyWorkbookState
   const workbook = {
-    getSheets: () => [{ getSheetId: () => 'd1', getSheetName: () => 'Data' }],
-  }
+    getSheets: () => [
+      {
+        getSheetId: () => 'd1',
+        getSheetName: () => 'Data',
+        getMaxRows: () => 20000,
+        getMaxColumns: () => 26,
+      },
+    ],
+  } as unknown as ActiveWorkbook
   it('carries small sets, pinning the offset references', () => {
     // =SUM(A2:A100) offsets to =SUM(H2:H100). In-block references pin like
     // any other precedent: copied cells are plain journal cells, and
@@ -284,12 +295,15 @@ describe('proposeOperations: streaming-mode budget rejection (lazy workbook)', (
   })
 
   it('rejects "="-strings smuggled in through set_range past the budget', () => {
-    const outcome = propose({
-      op: 'set_range',
-      sheetId: 'new1',
-      start: 'A2',
-      values: [['=SUM(Data!A1:F20000)']],
-    })
+    const ctx = lazyContext(streamedState())
+    const sheets = vi.spyOn(ctx.univerRef.current!.univerAPI.getActiveWorkbook()!, 'getSheets')
+    const values = [['=1', '=2', '=SUM(Data!A1:F20000)']]
+    const outcome = proposeOperations(
+      ctx,
+      [{ op: 'set_range', sheetId: 'new1', start: 'A2', values }],
+      'test',
+    )
+    expect(sheets).toHaveBeenCalledTimes(2) // grid sizes for cost, file extents for pinning
     expect(outcome.ok).toBe(false)
     if (!outcome.ok) expect(outcome.error).toContain('session budget')
   })

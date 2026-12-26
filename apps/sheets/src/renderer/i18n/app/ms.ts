@@ -494,6 +494,8 @@ export const ms = {
     'Mengalih keluar pendua memerlukan mod muat penuh — buku kerja ini terlalu besar dan distrim sebahagian.',
   appCellPicturesNoMove:
     'Tindakan ini hanya memindahkan nilai dan imej yang diletakkan dalam sel akan hilang. Pilih julat yang tidak mengandunginya.',
+  appCellPicturesNoCopy:
+    'Imej dalam sel tidak disalin. Gunakan Potong dan Tampal untuk memindahkannya.',
   appDedupeSelectRows: 'Pilih baris untuk disemak pendua dahulu.',
   appNoDuplicates: 'Tiada baris pendua ditemui dalam pilihan.',
   appDuplicatesRemoved: '{count} baris pendua dialih keluar.',

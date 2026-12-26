@@ -25,6 +25,7 @@
     "./xml": "./src/xml.ts",
     "./rules": "./src/rules.ts",
     "./formula-shift": "./src/formula-shift.ts",
+    "./formulas": "./src/formulas.ts",
     "./opc": "./src/opc.ts",
     "./shared-strings": "./src/shared-strings.ts",
     "./main-part": "./src/main-part.ts",

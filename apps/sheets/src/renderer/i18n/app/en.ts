@@ -492,6 +492,7 @@ export const en = {
     'Removing duplicates needs the fully-loaded mode — this workbook is too large and streams partially.',
   appCellPicturesNoMove:
     'This moves values only and would lose the images placed in cells. Select a range without them.',
+  appCellPicturesNoCopy: 'Pictures in cells are not copied. Use Cut and paste to move them.',
   appDedupeSelectRows: 'Select the rows to check for duplicates first.',
   appNoDuplicates: 'No duplicate rows found in the selection.',
   appDuplicatesRemoved: 'Removed {count} duplicate row(s).',

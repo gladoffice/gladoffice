@@ -45,36 +45,37 @@ describe('a request the save check refuses (spreadsheet.md, Limits)', () => {
   const names = new Map([['sheet-1', 'Data']])
   const tooLong = cell(4, { formula: 'x'.repeat(9_000) })
 
-  it('says the sheet and the cell in a sentence, never the check\u2019s own words', () => {
+  it('says the sheet and the cell in a sentence, never the check\u2019s own words', async () => {
     const read = (over: object = {}) =>
       readSaveRequest(request([cell(0), tooLong], over), names, false)
-    expect(() => read()).toThrow(/^The workbook was not saved, .* at Data!B5\. /)
+    await expect(read()).rejects.toThrow(/^The workbook was not saved, .* at Data!B5\. /)
     const renamed = [{ kind: 'rename-sheet', sheetId: 'sheet-1', newName: 'Sales' }]
-    expect(() => read({ sheetOps: renamed })).toThrow(/ at Sales!B5\. /)
+    await expect(read({ sheetOps: renamed })).rejects.toThrow(/ at Sales!B5\. /)
     const height = { sheetId: 'sheet-1', kind: 'set-row-size', start: 0, end: 0, size: 999 }
-    expect(() => readSaveRequest(request([], { structuralOps: [height] }), names, false)).toThrow(
-      / at Data\. /,
-    )
+    await expect(
+      readSaveRequest(request([], { structuralOps: [height] }), names, false),
+    ).rejects.toThrow(/ at Data\. /)
     const note = { row: 2, column: 2, author: '', text: 'n'.repeat(32_768) }
     const noteStates = [{ sheetId: 'sheet-1', notes: [{ ...note, row: 0, text: 'n' }, note] }]
-    expect(() => readSaveRequest(request([], { noteStates }), names, false)).toThrow(
+    await expect(readSaveRequest(request([], { noteStates }), names, false)).rejects.toThrow(
       / at Data!C3\. /,
     )
   })
 
-  it('a recovery copy is written without the part at fault and says once where it is', () => {
+  it('a recovery copy is written without the part at fault and says once where it is', async () => {
     const toasts: string[] = []
     setToastEmitter(({ text }) => toasts.push(text))
-    const recover = (...edits: unknown[]) => readSaveRequest(request(edits), names, true).edits
+    const recover = async (...edits: unknown[]) =>
+      (await readSaveRequest(request(edits), names, true)).edits
     for (let copy = 0; copy < 3; copy += 1)
-      expect(recover(cell(0), tooLong, cell(6)).map((edit) => edit.row)).toEqual([0, 6])
+      expect((await recover(cell(0), tooLong, cell(6))).map((edit) => edit.row)).toEqual([0, 6])
     expect(toasts).toEqual([expect.stringMatching(/ at Data!B5\. /)])
-    expect(recover(cell(0), { ...tooLong, row: 8 })).toHaveLength(1)
+    expect(await recover(cell(0), { ...tooLong, row: 8 })).toHaveLength(1)
     expect(toasts.at(-1)).toMatch(/ at Data!B9\. /)
     setToastEmitter(null)
     const height = { sheetId: 'sheet-1', kind: 'set-row-size', start: 0, end: 0, size: 999 }
-    expect(() =>
+    await expect(
       readSaveRequest(request([cell(0)], { structuralOps: [height] }), names, true),
-    ).toThrow(/ at Data\. /)
+    ).rejects.toThrow(/ at Data\. /)
   })
 })

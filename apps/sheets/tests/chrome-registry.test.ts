@@ -80,18 +80,21 @@ describe('the ribbon renders every tab from the command registry', () => {
     }
   })
 
-  it('offers Switch Row/Column for a plain chart, not for a combo', () => {
-    for (const seriesFixed of [false, true]) {
+  it('offers Switch Row/Column when the series can be replaced', () => {
+    const disabled = (selectedChart: SelectedChartRibbon) => {
       mounted?.destroy()
-      mounted = mountChromePart(
-        Chrome,
-        {},
-        { snapshot: { selectedChart: { ...chart, seriesFixed } } },
-      )
+      mounted = mountChromePart(Chrome, {}, { snapshot: { selectedChart } })
       click(tabButtons().at(-1)!)
-      const button = document.querySelector<HTMLButtonElement>('[data-tip="Switch Row/Column"]')!
-      expect(button.disabled).toBe(seriesFixed)
+      return document.querySelector<HTMLButtonElement>('[data-tip="Switch Row/Column"]')!.disabled
     }
+    const bars = { name: 'Bars', categories: ['a', 'b'], values: [1, 2] }
+    const combo = { ...chart, series: [bars, { ...bars, name: 'Line' }] }
+    expect(disabled(combo)).toBe(false)
+    expect(disabled({ ...combo, seriesFixed: true })).toBe(true)
+    expect(disabled({ ...combo, series: [bars, { ...bars, values: [1] }] })).toBe(true)
+    expect(disabled({ ...chart, series: [{ ...bars, categories: Array(25).fill('a') }] })).toBe(
+      true,
+    )
   })
 
   it('runs a button’s command through the controller and opens chrome dialogs itself', () => {

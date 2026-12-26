@@ -14,10 +14,8 @@ import { SET_ROW_IS_AUTO_HEIGHT_COMMAND } from './autofit-multi-row'
 import { fullRowSpans, fullColumnSpans } from './autofit-selection'
 import { applyFormatPainterClick } from './format-painter'
 import { nextSheetName } from './workbook-ops'
-import {
-  type ChartSeriesVisualState,
-  transposeChartSeries,
-} from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import type { ChartSeriesVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { seriesDataEdit } from '@gladoffice/sheets-core/chart-series'
 import type { WorkbookVisualObject, WorkbookChartEdit } from '../shared/desktop-api'
 import {
   CHART_TYPE_COMMANDS,
@@ -213,11 +211,17 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
       const text = command.slice('chart-axis-val:'.length).slice(0, 255)
       ctx.chartEditRef.current(editKey, { axisTitles: { value: text || null } })
     } else if (command === 'chart-switch-row-col') {
-      const seriesSet = transposeChartSeries(ctx.selectedChart?.series ?? [], (n) =>
-        t('appSeriesN', { n }),
+      if (!ctx.selectedChart?.series[0]?.categories.length)
+        return ctx.setMessage(t('appNoCategoriesToSwitch'))
+      void seriesDataEdit(
+        ctx.selectedChart.series,
+        { switchRowColumn: true },
+        (range) => ctx.visualContext().chartVectorRef.current(editKey, range),
+        (n) => t('appSeriesN', { n }),
+      ).then(
+        (edit) => ctx.chartEditRef.current(editKey, edit),
+        (reason) => ctx.setMessage(reason.message),
       )
-      if (seriesSet) ctx.chartEditRef.current(editKey, { seriesSet })
-      else ctx.setMessage(t('appNoCategoriesToSwitch'))
     }
     return
   }

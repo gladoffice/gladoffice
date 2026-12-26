@@ -193,21 +193,18 @@ async function series(seed: number) {
   expect(criteria, where).toHaveLength(Object.keys(now.kept).length)
   const copy = f.workbook.getSheetByName('Copy')
   // the copy stands behind its source
-  const [files, there] = [[0, ...(copy ? [1] : [])], [here]]
+  const there = [here]
   if (copy) {
     const copied = filtersOf(f, copy.getSheetId())
     there.push(copied)
-    // the copy has no table of this session, and so not its filter
-    const kept = Object.entries(now.kept).filter(([key]) => !key.startsWith('Mine'))
-    const inCopy = { ...now, kept: Object.fromEntries(kept) }
     const seen = now.lines.filter((line, row) => line && copied.hidden.includes(row))
-    expect(copied.filters, where).toEqual(here.filters.filter((one) => !one.startsWith('C')))
-    expect(seen, where).toEqual(now.lines.filter((line) => line && isHidden(inCopy, line)))
+    expect(copied.filters, where).toEqual(here.filters)
+    expect(seen, where).toEqual(now.lines.filter((line) => line && isHidden(now, line)))
   }
   f.dispose()
-  for (const [n, at] of files.entries()) {
+  for (const [at, expected] of there.entries()) {
     const g = await editWorkbook(client, bytes, at, { rows: true })
-    expect(filtersOf(g), `${where}; sheet ${at}`).toEqual(there[n])
+    expect(filtersOf(g), `${where}; sheet ${at}`).toEqual(expected)
     g.dispose()
   }
 }
