@@ -10,7 +10,7 @@
  *  - repeated lines: same normalized text at the same edge distance on
  *    enough pages → header/footer;
  *  - page numbers: digit/roman-only lines (with decorations, "Page N of M"
- *    style included) at a shared edge distance on ≥2 pages → a PAGE field.
+ *    style included) aligned at the edge on ≥2 pages, allowing for facing pages → a PAGE field.
  *
  * A line that gets no place in the header or footer stays in the body on every page;
  * only page numbers that count with the pages go all the same (not from cell data).
@@ -20,7 +20,8 @@
  */
 import type { PdfChar } from '../ir'
 import { groupIntoLines, isSpaceCode } from './lines'
-import { countingLines } from '../glad/page-numbers'
+import type { Rect } from '../geometry'
+import { alignedNumbers, countingLines } from '../glad/page-numbers'
 
 /** a line is header/footer material only within this distance of the page edge */
 const BAND_PT = 96
@@ -72,6 +73,7 @@ const isPageNumberLine = (text: string): boolean => {
 
 interface BandLine {
   page: number
+  box: Rect
   /** distance from the page edge the band hugs */
   edgeDist: number
   chars: PdfChar[]
@@ -261,19 +263,16 @@ export function detectFurniture(
   const top: BandLine[] = []
   const bottom: BandLine[] = []
   for (const { page, at } of textPages) {
-    for (const raw of groupIntoLines(page.chars)) {
-      const text = raw.chars
-        .filter(isVisible)
-        .map((c) => c.text)
-        .join('')
+    for (const { chars, box, baseline } of groupIntoLines(page.chars)) {
+      const visible = chars.filter(isVisible)
+      const text = visible.map((c) => c.text).join('')
       const norm = normalize(text)
       if (!norm) continue
-      const visible = raw.chars.filter(isVisible)
       if (Math.max(...visible.map((c) => c.fontSize)) < FURNITURE_MIN_FONT_PT) continue
-      const line = { page: at, chars: raw.chars, norm, pageNo: isPageNumberLine(text) }
-      const fromTop = page.heightPt - raw.baseline
+      const line = { page: at, chars, box, norm, pageNo: isPageNumberLine(text) }
+      const fromTop = page.heightPt - baseline
       if (fromTop <= BAND_PT) top.push({ ...line, edgeDist: fromTop })
-      else if (raw.baseline <= BAND_PT) bottom.push({ ...line, edgeDist: raw.baseline })
+      else if (baseline <= BAND_PT) bottom.push({ ...line, edgeDist: baseline })
     }
   }
 
@@ -288,11 +287,19 @@ export function detectFurniture(
     ['bottom', bottom],
   ] as const) {
     let emitted = 0
+    const repeated = slotsOf(band.filter((l) => !l.pageNo)).filter((s) => s.pages.size >= repeatMin)
+    const consumed = new Set(repeated.flatMap((s) => s.lines))
+    const outer: BandLine[] = []
+    for (const line of band) {
+      if (consumed.has(line)) continue
+      const prev = outer[line.page]
+      if (!prev || line.edgeDist < prev.edgeDist) outer[line.page] = line
+    }
     // page-number slots first: all page numbers share one normalized key ('#')
     // only per decoration style, so cluster them together regardless of text
-    const numbered = band.filter((l) => l.pageNo)
+    const numbered = outer.filter((l) => l.pageNo)
     for (const slot of slotsOf(numbered.map((l) => ({ ...l, norm: '#pageno' })))) {
-      if (slot.pages.size < PAGENO_MIN_PAGES) continue
+      if (slot.pages.size < PAGENO_MIN_PAGES || !alignedNumbers(slot.lines, EDGE_TOL_PT)) continue
       // a slot only re-emits when it covers most pages — a two-page fluke
       // must not stamp a page number onto the whole document
       const entry =
@@ -313,10 +320,7 @@ export function detectFurniture(
         droppedLines++
       }
     }
-    const consumed = new Set<BandLine>()
-    for (const slot of slotsOf(band.filter((l) => !l.pageNo))) {
-      if (slot.pages.size < repeatMin) continue
-      for (const l of slot.lines) consumed.add(l)
+    for (const slot of repeated) {
       const entry = emitted < HF_MAX_PER_BAND ? textHf(bandName, slot, firstTextPage) : null
       const ordered = [...slot.lines].sort((a, b) => a.page - b.page)
       if (entry) {
