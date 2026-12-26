@@ -17,7 +17,7 @@
   const labels = $derived(c.labels)
   /** the label being dragged and how far, in frames */
   let drag = $state<{ id: string; x: number; frames: number; moved: boolean } | null>(null)
-  let shown: string
+  let typed: boolean
   let field = $state<HTMLInputElement>()
 
   const x = (frame: number) => (frame - c.scroll) / c.zoom
@@ -29,7 +29,7 @@
   // the new or renamed label's field takes the keyboard, its text selected
   $effect(() => {
     if (c.editingLabel && field) {
-      shown = field.value
+      typed = false
       field.focus()
       field.select()
     }
@@ -74,7 +74,7 @@
   async function done(label: Label, keep: boolean) {
     const text = field!.value
     c.editingLabel = null
-    if (keep && text !== shown) c.setLabel(label.id, { text })
+    if (keep && typed) c.setLabel(label.id, { text })
     await tick()
     document.querySelector<HTMLElement>(`.au-label[data-label="${label.id}"]`)?.focus()
   }
@@ -99,6 +99,7 @@
             value={label.text}
             aria-label={c.t('labelText')}
             bind:this={field}
+            oninput={() => (typed = true)}
             onkeydown={(event) => {
               event.stopPropagation()
               if (isComposing(event)) return

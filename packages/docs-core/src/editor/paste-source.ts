@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Editor, EditorEvents } from '@tiptap/core'
+import { closeHistory } from '@tiptap/pm/history'
+import type { EditorView } from '@tiptap/pm/view'
 import type { SelectionBookmark, Transaction } from '@tiptap/pm/state'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
@@ -62,27 +64,44 @@ export function moved(at: SelectionBookmark, side: number, { before, mapping }: 
   } as typeof mapping)
 }
 
+/** While the paste lands, the bookmark follows the user's newer selection. */
+export function insertAt(
+  view: EditorView,
+  place: { at: SelectionBookmark; side: number },
+  insert: () => void | boolean,
+) {
+  const { state } = view
+  const target = place.at.resolve(state.doc)
+  const here = target.eq(state.selection)
+  place.at = state.selection.getBookmark()
+  place.side = 1
+  // each paste is one Undo step
+  view.dispatch(closeHistory(here ? state.tr : state.tr.setSelection(target)))
+  const done = insert()
+  const { tr } = view.state
+  if (!here) tr.setSelection(place.at.resolve(tr.doc)).setStoredMarks(state.storedMarks)
+  view.dispatch(closeHistory(tr))
+  return done !== false
+}
+
 /** The selection a clipboard or picture read started on, mapped as for a native paste. */
-export async function afterRead<T>(editor: Editor, ready: Promise<T>) {
+export function withPlace<T>(
+  editor: Editor,
+  read: (insert: (action: () => void | boolean) => boolean) => Promise<T>,
+) {
   const { selection } = editor.state
-  let at: SelectionBookmark | null = selection.getBookmark()
+  const place = { at: selection.getBookmark(), side: -1 }
+  let replaced = false
   const follow = ({ transaction, appendedTransactions }: EditorEvents['transaction']) => {
     for (const tr of [transaction, ...appendedTransactions]) {
-      if (tr.getMeta('preventUpdate') !== undefined) at = null
-      if (at && tr.docChanged) at = moved(at, -1, tr)
+      if (tr.getMeta('preventUpdate') !== undefined) replaced = true
+      if (tr.docChanged) place.at = moved(place.at, place.side, tr)
     }
   }
   editor.on('transaction', follow)
-  const value = await ready.finally(() => editor.off('transaction', follow))
-  return {
-    value,
-    restore() {
-      if (!at || editor.isDestroyed || !editor.isEditable) return false
-      const target = at.resolve(editor.state.doc)
-      if (!target.content().eq(selection.content())) return false
-      if (!target.eq(editor.state.selection))
-        editor.view.dispatch(editor.state.tr.setSelection(target))
-      return true
-    },
-  }
+  return read((insert) => {
+    if (replaced || editor.isDestroyed || !editor.isEditable) return false
+    if (!place.at.resolve(editor.state.doc).content().eq(selection.content())) return false
+    return insertAt(editor.view, place, insert)
+  }).finally(() => editor.off('transaction', follow))
 }

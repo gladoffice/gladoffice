@@ -274,8 +274,6 @@ export async function sheetPrintPayload(
   printAreas?: readonly string[],
 ): Promise<PdfExportRequest> {
   const sheetId = worksheet.getSheetId()
-  const journal = state?.editJournal.pageSetup.get(sheetId) ?? {}
-  const fileSetup = state?.sheetFilePageSetups.get(sheetId) ?? null
   const fileSheet = state?.file.sheets.find((sheet) => sheet.id === sheetId)
   const setup = sheetPageSetup(state, sheetId)
   const baseName = (state?.file.name ?? 'Book1').replace(/\.[^.]+$/, '')
@@ -291,14 +289,10 @@ export async function sheetPrintPayload(
   const chartSheet = fileSheet?.chartSheet === true
   // Excel ignores manual page breaks while the sheet is fitted to pages
   const breaks = state && !setup.fitToPage ? effectivePageBreaks(state, sheetId) : null
-  // Excel prints a chart sheet in landscape unless its page setup says otherwise.
-  const orientation = chartSheet
-    ? (journal.orientation ?? fileSetup?.orientation ?? 'landscape')
-    : setup.orientation
   const snapshot = snapshotPrintVisuals(document, frames)
   const payload = buildSheetPrintPayload(
     worksheet as unknown as PrintWorksheet,
-    { ...setup, ...breaks, orientation, ...(printAreas ? { printAreas } : {}) },
+    { ...setup, ...breaks, ...(printAreas ? { printAreas } : {}) },
     `${baseName}.pdf`,
     worksheet.getSheetName(),
     pictures,

@@ -32,7 +32,8 @@ Apache-2.0 extraction of them, attributed to the former packages/ui/src/shape-ga
 
 Routing follows the original document boundary: cover/blank pages/page breaks,
 block pictures, floating shapes/text boxes/WordArt and charts act on the captured main document.
-Dropped pictures and header or footer uploads follow their insertion point through edits
+Dropped and uploaded pictures, including header and footer uploads, follow their insertion point through edits,
+keep a newer selection and undo separately from typing
 (`a picture follows its drop point through typing`, `a header upload keeps its original caret`).
 Inline insertions never fall back to the main document when an active subeditor
 lacks the required node, mark or paragraph attribute. Table, Drop Cap, bookmark,

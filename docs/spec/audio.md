@@ -880,7 +880,8 @@ changed since the save.
   the cursor); a drag moves it (a range keeps its length; within the sound), one undo step
   on release; a double click, Enter or F2 opens its text in a field (Enter keeps it, Escape
   or an empty text leaves it as it was, leaving the field keeps it). Without typing,
-  the original text keeps even line breaks the field cannot show. Delete or Backspace on a
+  the original text keeps even line breaks the field cannot show. Retyping the displayed
+  text removes those breaks. Delete or Backspace on a
   focused label removes it. On touch the strip and its labels are 44 px high.
 - **Edit › Add label** (⌘B / Ctrl+B): a label at the selection, a range when it is one, else
   a point at the cursor, named "Label n" (n: the number of labels after it), whose text

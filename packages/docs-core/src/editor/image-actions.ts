@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { afterRead } from './paste-source'
+import type { PickImageResult } from '../shared/ipc'
+import { withPlace } from './paste-source'
 import type { Editor, JSONContent } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
-import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
+import { blobToDataUrl, fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { t } from '../i18n/locale'
 import { cellOf, insertBlock, insertInline } from './place'
 import { newRunPictureXml } from './run-picture'
@@ -136,7 +137,31 @@ async function uprightJpeg(base64: string, natural: { width: number; height: num
   return drawnPicture(await browserConvertPicture()?.(bytes, 'image/jpeg', 'scan', natural))
 }
 
-/** Insert an image from a dataURL at the cursor (shared by paste/dialog; size scaled to content width) */
+/** an unreadable picture pastes nothing */
+export function pastedPicture(blob: Blob) {
+  return blobToDataUrl(blob)
+    .then((url) => pictureAttrsOf(url, 'Image (pasted)'))
+    .catch(() => null)
+}
+
+export function pickedPicture(picked: PickImageResult | null) {
+  if (!picked) return null
+  const url = `data:${picked.mime};base64,${picked.base64}`
+  return pictureAttrsOf(url, t('ribbonPictureLabel', { name: picked.name })).catch(() => null)
+}
+
+export function insertImageViaDialog(
+  editor: Editor,
+  isCurrent: () => boolean,
+  pickImage: () => Promise<PickImageResult | null>,
+) {
+  return withPlace(editor, async (insert) => {
+    const attrs = await pickedPicture(await pickImage())
+    return !!attrs && isCurrent() && insert(() => placePicture(editor, attrs))
+  })
+}
+
+/** Insert an image from a data URL at the cursor, scaled to the content width. */
 export async function insertImageFromDataUrl(
   editor: Editor,
   dataUrl: string,
@@ -145,24 +170,17 @@ export async function insertImageFromDataUrl(
   {
     size,
     attrs: more,
-    over,
   }: {
     /** the display size of a 3D picture, and its attributes (docs-model3d.md) */
     size?: { width: number; height: number }
     attrs?: Record<string, unknown>
-    /** a paste: the picture replaces the selection */
-    over?: boolean
   } = {},
 ): Promise<boolean> {
   if (editor.isDestroyed || !editor.isEditable || !isCurrent()) return false
-  try {
-    const { value: attrs, restore } = await afterRead(editor, pictureAttrsOf(dataUrl, label, size))
-    if (!attrs || !isCurrent() || !restore()) return false
-    placePicture(editor, { ...attrs, ...more }, { over })
-    return true
-  } catch {
-    return false
-  }
+  return withPlace(editor, async (insert) => {
+    const attrs = await pictureAttrsOf(dataUrl, label, size).catch(() => null)
+    return !!attrs && isCurrent() && insert(() => placePicture(editor, { ...attrs, ...more }))
+  })
 }
 
 /** A picture's attributes from a data URL, SVG or raster; null when it is no picture Word holds. */

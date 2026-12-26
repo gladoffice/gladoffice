@@ -12,7 +12,7 @@ import {
   imageFilesFromDataTransfer,
   insertImageFilesAtCoords,
 } from '@gladoffice/docs-core/editor/image-drop'
-import { insertImageFromDataUrl } from '@gladoffice/docs-core/editor/image-actions'
+import { insertImageViaDialog } from '@gladoffice/docs-core/editor/image-actions'
 import { createPasteQueue } from './paste-queue'
 import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { NodeSelection } from '@tiptap/pm/state'
@@ -43,7 +43,7 @@ export function createDocumentEditor(
   late: DocumentEditorLate,
 ) {
   const { editorRef, forceRender, dirtyRef } = panels
-  const { host, t } = st
+  const { host } = st
   const pasting = createPasteQueue(panels, late.withNextEdit, () =>
     host.changed('a paste that is still loading'),
   )
@@ -188,14 +188,7 @@ export function createDocumentEditor(
       st.doc?.parsed === owner &&
       isRequestCurrent()
     if (!owner || !isCurrent()) return
-    const picked = await host.pickImage()
-    if (!picked || !isCurrent()) return
-    await insertImageFromDataUrl(
-      editor,
-      `data:${picked.mime};base64,${picked.base64}`,
-      t('ribbonPictureLabel', { name: picked.name }),
-      isCurrent,
-    )
+    await insertImageViaDialog(editor, isCurrent, () => host.pickImage())
   }
   const releaseHost = bindDocsHost(editor, host)
   // the math font, declared once the document holds an equation (fonts.md, The math font)

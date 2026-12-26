@@ -54,7 +54,8 @@ field-code display and table selection. All document mutations, including list,
 wrapping and comments, require permission. A confirmed action closes once before
 its synchronous callback. Old menu nodes and disposed callbacks cannot act again.
 Pending clipboard reads cannot act on a different target or after cancellation;
-rejected clipboard promises do not leak errors.
+rejected clipboard promises do not leak errors. Once the menu closes for a picture paste,
+the picture and any newer selection follow edits through decoding.
 
 Mouse hover and touch/click open submenus. Keyboard opening (Shift+F10, the Menu key)
 focuses the first enabled visible entry with the focus ring; a menu opened with the mouse

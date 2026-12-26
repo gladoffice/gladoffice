@@ -29,9 +29,8 @@ import {
   fillMissingRunFonts,
   isForeignPasteHtml,
 } from '@gladoffice/docs-core/editor/paste-web-html'
-import { blobToDataUrl } from '@gladoffice/platform/base64'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
-import { pictureAttrsOf, placePicture } from '@gladoffice/docs-core/editor/image-actions'
+import { pastedPicture, placePicture } from '@gladoffice/docs-core/editor/image-actions'
 import {
   looksLikeMarkdown,
   markdownPasteHtmlOffThread,
@@ -332,11 +331,7 @@ export function createPasteHandling(
       // image-only copies keep the bitmap even when text/plain carries the
       // source URL (browser "Copy image" does that) — Word pastes the picture
       if (imageFile && (!text.trim() || imageOnlyHtml)) {
-        // an unreadable picture pastes nothing
-        const picture = blobToDataUrl(imageFile)
-          .then((dataUrl) => pictureAttrsOf(dataUrl, 'Image (pasted)'))
-          .catch(() => null)
-        hold(view, picture, noteMissingPictures, (attrs) => {
+        hold(view, pastedPicture(imageFile), noteMissingPictures, (attrs) => {
           if (attrs && editorRef.current)
             placePicture(editorRef.current, attrs, { over: true, focus: false })
         })

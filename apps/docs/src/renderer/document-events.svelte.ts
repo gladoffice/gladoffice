@@ -19,8 +19,8 @@ import {
   hfWithoutPageMarks,
   hfWithPageNumber,
 } from '@gladoffice/docs-core/editor/hf-dom'
-import { afterRead } from '@gladoffice/docs-core/editor/paste-source'
-import { pictureAttrsOf } from '@gladoffice/docs-core/editor/image-actions'
+import { withPlace } from '@gladoffice/docs-core/editor/paste-source'
+import { pickedPicture } from '@gladoffice/docs-core/editor/image-actions'
 import { focusDocumentNow } from './ribbon-focus'
 import { appIpc } from '@gladoffice/platform/desktop-window'
 import { untrack } from 'svelte'
@@ -411,14 +411,13 @@ export function createDocumentEvents(
   const addHfPicture = async () => {
     const strip = hfEditorRef.current
     if (!strip) return
-    const read = options.host.pickImage().then((picked) => {
-      if (!picked) return null
-      const url = `data:${picked.mime};base64,${picked.base64}`
-      return pictureAttrsOf(url, '').catch(() => null)
+    await withPlace(strip.editor, async (insert) => {
+      const attrs = await pickedPicture(await options.host.pickImage())
+      if (attrs && hfEditorRef.current === strip)
+        insert(() =>
+          insertHfPicture(strip.editor, attrs.genImage as Parameters<typeof insertHfPicture>[1]),
+        )
     })
-    const { value: attrs, restore } = await afterRead(strip.editor, read)
-    if (!attrs || hfEditorRef.current !== strip || !restore()) return
-    insertHfPicture(strip.editor, attrs.genImage as Parameters<typeof insertHfPicture>[1])
   }
 
   const onHfAction = (action: HfAction) => {

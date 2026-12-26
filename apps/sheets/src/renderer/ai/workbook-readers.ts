@@ -7,6 +7,7 @@
  * WorkbookReadContext closing over its refs.
  */
 import type { IRange } from '@univerjs/core'
+import { displayText } from '@gladoffice/sheets-core/display-text'
 import { dvRuleSummary } from '@gladoffice/sheets-core/data-validation'
 import { columnLabel, parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { MAX_PATCH_ENTRY_BYTES } from '../../shared/desktop-api'
@@ -18,6 +19,8 @@ import { lazyCellReader } from '../univer-sync'
 import { sheetView } from '../app/chrome-echo'
 import { sheetPageSetup } from '../print-settings'
 import { effectivePageBreaks } from '../page-break-preview'
+import { takeColumnName } from '@gladoffice/xlsx-gateway/glad/excel-limits'
+import { journalCellContentAt } from '../edit-journal'
 import { tablesOn } from '../table-references'
 import { filtersOn } from '../univer-sync/grid-filters'
 import { lazySheetScreenExtent } from '../file-cells'
@@ -116,8 +119,22 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
   const tables = state ? tablesOn(state, sheetId).filter(({ area }) => area) : []
   if (tables.length > 0) {
     lines.push(`Tables: ${tables.length}:`)
-    for (const { name, area, known } of tables) {
-      const columns = known.filter(([, at]) => at !== null).map(([label]) => label)
+    for (const { name, area, known, headers } of tables) {
+      const row = area!.startRow
+      const cells = known.flatMap(([label, at]) => {
+        if (at === null) return []
+        const cell = headers && journalCellContentAt(state!.editJournal, sheetId, row, at)
+        if (!cell || !cell.found || cell.formula) return [{ label, text: label }]
+        const format = state!.editJournal.cells.get(sheetId)?.get(`${row}:${at}`)
+          ?.style?.numberFormat
+        return [{ label, text: displayText(cell.value, format, false) }]
+      })
+      const taken = new Set(
+        cells.flatMap(({ label, text }) => (text === label ? [label.toLowerCase()] : [])),
+      )
+      const columns = cells.map(({ label, text }) =>
+        text === label ? label : takeColumnName(text, taken),
+      )
       lines.push(`- ${name} ${a1(area!)} columns[${columns.join(', ')}]`)
     }
   }

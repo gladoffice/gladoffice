@@ -665,7 +665,7 @@ export function insertAiShapeVisual(
   queueCtxVisualInstall(ctx, runtime)
 }
 
-function pictureTarget(ctx: VisualActionContext, anchor: PictureAnchor | null = null) {
+function pictureTarget(ctx: VisualActionContext, anchor?: PictureAnchor | null) {
   const state = ctx.lazyWorkbookRef.current
   if (!state) {
     ctx.setMessage(t('appPictureNeedsFile'))

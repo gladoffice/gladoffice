@@ -137,7 +137,10 @@ it('Insert › Image inserts the picked picture into the document, one undo step
     click(button(target, 'insert.Picture'))
     flushSync()
     expect(target.querySelector('[data-command="insert.Picture.imageLibrary"]')).toBeNull()
+    editor.commands.setTextSelection(6)
     click(button(target, 'insert.Picture.upload'))
+    editor.commands.setTextSelection(16)
+    editor.commands.insertContent('!')
     let picture: Record<string, unknown> | null = null
     await vi.waitFor(() => {
       editor.state.doc.forEach((node) => {
@@ -150,6 +153,8 @@ it('Insert › Image inserts the picked picture into the document, one undo step
       imageWidthPx: 40,
       imageHeightPx: 20,
     })
+    expect(editor.state.doc.firstChild!.textContent).toBe('Alpha')
+    expect(editor.state.selection.$from.parent.textContent).toBe(' paragraph!')
     expect(String(picture!.label)).toContain('Dot')
     expect(props.onError).not.toHaveBeenCalled()
     editor.commands.undo()

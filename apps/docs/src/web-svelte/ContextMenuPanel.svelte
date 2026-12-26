@@ -33,7 +33,6 @@
   let closed = $state(false)
   let busy = $state(false)
   let disposed = false
-  let committed = false
   const rtl = $derived(htmlDir(props.lang) === 'rtl')
   function targetValid(edit = false) {
     return (
@@ -41,8 +40,8 @@
       !source.isDestroyed &&
       Object.is(documentKey, props.documentKey) &&
       (getActiveSubEditor() ?? source) === source &&
-      source.state.doc === initial.doc &&
-      source.state.selection.eq(initial.selection) &&
+      (closed ||
+        (source.state.doc === initial.doc && source.state.selection.eq(initial.selection))) &&
       (!edit || (props.canEdit !== false && !props.readOnly && source.isEditable))
     )
   }
@@ -95,9 +94,8 @@
   function restoreFocus() {
     if (!source.isDestroyed) (props.returnFocus ?? editorDom).focus({ preventScroll: true })
   }
-  function close(focus = false, action = false) {
+  function close(focus = false) {
     if (closed || disposed) return
-    committed = action
     closed = true
     if (focus) restoreFocus()
     props.onClose()
@@ -190,14 +188,11 @@
       try {
         const payload = await readClipboardPayload()
         if (disposed || closed || !targetValid(true)) return
-        close(true, true)
+        close(true)
         if (payload.refused) return sayPasteKeys(props.lang)
         source.view.dispatch(closeHistory(source.state.tr))
-        pastePayload(
-          source,
-          payload,
-          item.paste === 'text' ? 'text' : undefined,
-          () => committed && targetValid(true),
+        pastePayload(source, payload, item.paste === 'text' ? 'text' : undefined, () =>
+          targetValid(true),
         )
         if (!source.isDestroyed) source.view.dispatch(closeHistory(source.state.tr))
       } catch {
@@ -210,7 +205,7 @@
     // a header, footer or text box closes when the body takes the focus: give it back to the
     // editor that holds the misspelled word
     const holder = item.spelling ? props.menu.spell?.editor : undefined
-    close(!holder, true)
+    close(!holder)
     if (holder && !holder.isDestroyed) holder.view.focus()
     if (item.requiresAi && props.aiAvailable === false) return
     if (item.edit) source.view.dispatch(closeHistory(source.state.tr))

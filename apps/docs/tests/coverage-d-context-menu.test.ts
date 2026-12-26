@@ -9,12 +9,14 @@ import { NodeSelection } from '@tiptap/pm/state'
 import type { Lang } from '@gladoffice/i18n'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
+import { mockClipboard } from './helpers/clipboard'
 import ContextMenu from '../src/web-svelte/ContextMenu.svelte'
 import type { EditorContextMenuProps } from '../src/renderer/context-menu-props'
 
 const cleanups: (() => void | Promise<void>)[] = []
 afterEach(async () => {
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup()
+  vi.unstubAllGlobals()
   document.body.replaceChildren()
 })
 
@@ -67,6 +69,23 @@ const item = (target: HTMLElement, id: string) => {
 const text = (value: string): JSONContent => ({
   type: 'docParagraph',
   content: [{ type: 'text', text: value }],
+})
+
+it('a confirmed context picture paste keeps a newer selection', async () => {
+  const editor = makeEditor([text('Before'), text('After')])
+  const image = new Blob(['x'], { type: 'image/png' })
+  mockClipboard(async () => ({ html: '', text: ' ', image }))
+  const decoded = new Image()
+  vi.stubGlobal('Image', function () {
+    return decoded
+  })
+  item(render(editor).target, 'paste').click()
+  await vi.waitFor(() => expect(decoded.src).toContain('data:image/png'))
+  editor.commands.setTextSelection({ from: 9, to: 14 })
+  decoded.dispatchEvent(new Event('load'))
+  await vi.waitFor(() => expect(editor.state.doc.firstChild!.attrs.blockType).toBe('image'))
+  editor.commands.insertContent('Changed')
+  expect(editor.state.doc.textContent).toBe('BeforeChanged')
 })
 
 it.each([

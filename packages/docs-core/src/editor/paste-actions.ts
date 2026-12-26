@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { blobToDataUrl } from '@gladoffice/platform/base64'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 /**
  * Clipboard pastes started from the UI (ribbon Paste, its split menu, Paste
@@ -9,7 +8,7 @@ import { trustedHtml } from '@gladoffice/platform/trusted-types'
  * the paste-mode handshake behave exactly as on a native Ctrl+V.
  */
 import type { Editor } from '@tiptap/core'
-import { insertImageFromDataUrl } from './image-actions'
+import { pastedPicture, placePicture } from './image-actions'
 import {
   beginForeignPaste,
   defaultPasteMode,
@@ -17,7 +16,7 @@ import {
   stashPastePayload,
   type PasteMode,
 } from './paste-options'
-import { afterRead, isForeignPasteHtml, pasteReader, textOnlyPaste } from './paste-source'
+import { withPlace, isForeignPasteHtml, pasteReader, textOnlyPaste } from './paste-source'
 
 export type ClipboardPayload = {
   html: string
@@ -81,15 +80,11 @@ function htmlText(html: string): string {
   }
 }
 
-/** an unreadable picture pastes nothing */
-function insertBlobImage(editor: Editor, blob: Blob, canApply: () => boolean): void {
-  void afterRead(editor, blobToDataUrl(blob)).then(
-    ({ value: dataUrl, restore }) => {
-      if (canApply() && restore())
-        void insertImageFromDataUrl(editor, dataUrl, 'Image (pasted)', canApply, { over: true })
-    },
-    () => {},
-  )
+// image priority mirrors Ctrl+V: a bitmap wins over missing or
+// whitespace-only plain text (OS clipboards often advertise an empty
+// text/plain beside image/png)
+function bitmap({ image, html, text }: ClipboardPayload, mode?: PasteChoice) {
+  return mode === 'picture' || (!html && !text.trim() && mode !== 'text') ? image : null
 }
 
 /**
@@ -104,12 +99,16 @@ export function pastePayload(
   canApply: () => boolean = () => true,
 ): boolean {
   if (editor.isDestroyed || !editor.isEditable || !canApply()) return false
-  const { html, text, image } = payload
-  if (mode === 'picture') {
-    if (!image) return false
-    insertBlobImage(editor, image, canApply)
+  const image = bitmap(payload, mode)
+  if (image) {
+    void withPlace(editor, async (insert) => {
+      const attrs = await pastedPicture(image)
+      if (attrs && canApply()) insert(() => placePicture(editor, attrs, { over: true }))
+    })
     return true
   }
+  if (mode === 'picture') return false
+  const { html, text } = payload
   if (html) {
     // Only the document editor installs the transformPasted / handlePaste
     // lanes that consume the mode handshake; text-box and header/footer
@@ -141,13 +140,6 @@ export function pastePayload(
     editor.commands.focus()
     return true
   }
-  // image priority mirrors Ctrl+V: a bitmap wins over missing or
-  // whitespace-only plain text (OS clipboards often advertise an empty
-  // text/plain beside image/png)
-  if (image && !text.trim() && mode !== 'text') {
-    insertBlobImage(editor, image, canApply)
-    return true
-  }
   if (!text) return false
   editor.view.pasteText(text, createPasteEvent(null, text))
   editor.commands.focus()
@@ -161,9 +153,13 @@ export async function pasteFromClipboard(
   onRefused: () => void = () => {},
 ): Promise<boolean> {
   if (editor.isDestroyed || !editor.isEditable || !canApply()) return false
-  const { value: payload, restore } = await afterRead(editor, readClipboardPayload())
-  if (payload.refused) onRefused()
-  return (
-    !payload.refused && canApply() && restore() && pastePayload(editor, payload, mode, canApply)
-  )
+  return withPlace(editor, async (insert) => {
+    const payload = await readClipboardPayload()
+    if (payload.refused) onRefused()
+    const image = bitmap(payload, mode)
+    if (!image)
+      return !payload.refused && canApply() && insert(() => pastePayload(editor, payload, mode))
+    const attrs = await pastedPicture(image)
+    return !!attrs && canApply() && insert(() => placePicture(editor, attrs, { over: true }))
+  })
 }
