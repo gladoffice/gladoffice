@@ -13,6 +13,7 @@ import { cellImagesNow } from '../src/renderer/workbook-visuals/cell-images-now'
 import { installCellClipboard } from '../src/renderer/clipboard-tsv'
 import { loadWorkbookVisuals } from '../src/renderer/visuals-loader'
 import { refuseTablePaste, TABLE_ON_TABLE } from '../src/renderer/line-moves'
+import { fileSparklinesNow } from '../src/renderer/moved-file-state'
 import type { LazyWorkbookState, UniverRuntime } from '../src/renderer/univer-state'
 import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
 import { trickyBook } from './helpers/formula-book'
@@ -329,6 +330,48 @@ it('is refused at once where another table stands, a copy and another place are 
     [11, 2],
   ])
   f.dispose()
+})
+
+const sparklineBook = madeWorkbook(
+  '<extLst><ext uri="{05C60535-1F16-4fd2-B633-F4F36F0B64E0}"><x14:sparklineGroups>' +
+    '<x14:sparklineGroup type="column"><x14:sparklines>' +
+    '<x14:sparkline><xm:f>Data!A2:C2</xm:f><xm:sqref>D2</xm:sqref></x14:sparkline>' +
+    '<x14:sparkline><xm:f>Data!A3:C3</xm:f><xm:sqref>D3</xm:sqref></x14:sparkline>' +
+    '</x14:sparklines></x14:sparklineGroup></x14:sparklineGroups></ext></extLst>',
+)
+
+it('Cut across sheets keeps file sparklines and original bytes', async ({ onTestFinished }) => {
+  onTestFinished(closeWorkbooks)
+  const f = await liveWorkbook(sparklineBook)
+  const paste = pasting(f.runtime, f.state(), f.messages)
+  const from = f.sheet('Data').getRange('D2:D3')
+  const to = f.sheet('Other').getRange('B2')
+  expect(await paste(from, to)).toBe(false)
+  expect(f.messages.at(-1)).toContain('Sparklines — This visual cannot be moved')
+  expect(from.getValues()).toEqual([[23], [33]])
+  expect(to.getValue()).toBeNull()
+  expect(await f.save()).toEqual(sparklineBook)
+})
+
+it('Undo skips a refused cut of part of a sparkline group', async ({ onTestFinished }) => {
+  onTestFinished(closeWorkbooks)
+  const f = await liveWorkbook(sparklineBook)
+  const paste = pasting(f.runtime, f.state(), f.messages)
+  const moved = f.sheet('Data').getRange('F4')
+  expect(await paste(f.sheet('Data').getRange('D2'), moved)).toBe(true)
+  expect(await paste(moved, f.sheet('Other').getRange('B2'))).toBe(false)
+  const cells = [
+    { cell: 'F4', sourceRef: 'Data!A2:C2' },
+    { cell: 'D3', sourceRef: 'Data!A3:C3' },
+  ]
+  const group = [{ type: 'column', cells }]
+  expect(fileSparklinesNow(f.state(), f.at('Data').subUnitId)).toMatchObject(group)
+  await f.run('univer.command.undo')
+  expect(moved.getValue()).toBeNull()
+  expect(await f.save()).toEqual(sparklineBook)
+  await f.run('univer.command.redo')
+  const reopened = await liveWorkbook(await f.save(), 'again.xlsx')
+  expect(reopened.state().file.sheets[0]!.sparklines).toMatchObject(group)
 })
 
 it('Cut across sheets warns and preserves bytes even with the last row filtered', async () => {
