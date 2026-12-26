@@ -87,6 +87,27 @@ test('on a phone the active tab shows its name beside another tab', async ({ pag
   }
 })
 
+for (const lang of ['en', 'ar'] as const)
+  test(`on a phone a tap on the middle of a tab behind brings it to the front, and one on its × closes it (${lang})`, async ({
+    page,
+  }) => {
+    await startMobile(page, lang)
+    for (const name of ['a', 'b']) {
+      await dropFile(page, `${name}.txt`, Buffer.from(name), 'text/plain')
+      await editor(page, 'code')
+    }
+    const first = page.locator('.tab', { hasText: 'a.txt' })
+    await expect(first).toHaveAttribute('aria-selected', 'false')
+    await first.tap()
+    await expect(first).toHaveAttribute('aria-selected', 'true')
+    await expect(page.locator('.tab')).toHaveCount(2)
+    const second = page.locator('.tab', { hasText: 'b.txt' })
+    await expect(second).toHaveAttribute('aria-selected', 'false')
+    await second.locator('.tab-close').tap()
+    await expect(second).toHaveCount(0)
+    await expect(first).toHaveAttribute('aria-selected', 'true')
+  })
+
 test('on a phone with four documents open the tabs scroll and the "+" and Menu stay in the window', async ({
   page,
 }) => {

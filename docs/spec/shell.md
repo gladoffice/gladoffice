@@ -215,11 +215,13 @@ button's hover shows on the bar in light theme` and `… in dark theme` (Home an
   for at least the active tab: its title truncated and its close button wholly in view
   and not covered. Beside other tabs the active one keeps 160 px, or the strip's whole width
   where that is less, so its name does not shrink away; the others scroll. On touch screens the
-  tab's close button is a 44 px target. CSS does this from the open tabs (`:has`); nothing
-  measures the bar.
+  tab's close button is a 44 px target; on a tab behind, 100 px wide at its narrowest, only the
+  32 px at the tab's end take the touch, so a tap on the tab's middle brings it to the front.
+  CSS does this from the open tabs (`:has`); nothing measures the bar.
   Acceptance (`e2e/web/shell-phone-topbar.spec.ts`): `on a phone with a document open
 the active tab and its close button fit beside the bar's controls`, `on a phone the active
-tab shows its name beside another tab`, `the app's Home
+tab shows its name beside another tab`, `on a phone a tap on the middle of a tab behind brings
+it to the front, and one on its × closes it` (also right to left), `the app's Home
 keeps the wordmark on a phone until a document opens, its icons in the Menu`.
 
 In right-to-left languages the order mirrors.

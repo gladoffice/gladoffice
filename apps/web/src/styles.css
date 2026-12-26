@@ -252,6 +252,19 @@ input {
     min-height: 44px;
     margin-inline: -8px 0;
   }
+  /* 44 px reach over the middle of a 100 px tab, where a tap brings a tab behind to the front:
+     there only the tab's end takes the touch */
+  .tab[aria-selected='false'] .tab-close {
+    pointer-events: none;
+  }
+  .tab[aria-selected='false'] .tab-close::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 32px;
+    pointer-events: auto;
+  }
 }
 /* the document makes sound (docs/spec/shell.md, Tabs › Playing) */
 .tab-playing {
