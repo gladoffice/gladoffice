@@ -118,7 +118,11 @@ async function touchSheet(page: Page, file?: string) {
   else await page.locator('.create-card.sheets').click()
   const frame = await editor(page, 'sheets')
   const cdp = await page.context().newCDPSession(page)
-  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number, y?: number) =>
+  const touch = (
+    type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel',
+    x?: number,
+    y?: number,
+  ) =>
     cdp.send('Input.dispatchTouchEvent', {
       type,
       touchPoints: x === undefined || y === undefined ? [] : [{ x, y }],
@@ -127,17 +131,44 @@ async function touchSheet(page: Page, file?: string) {
   await expect(async () => {
     await touch('touchStart', at.x, at.y)
     for (const by of [40, 80, 120]) await touch('touchMove', at.x, at.y - by)
-    await touch('touchEnd')
+    await touch('touchCancel')
     expect((await grid(frame)).row).toBeGreaterThan(0)
   }).toPass()
   await expect(async () => {
     await touch('touchStart', at.x, at.y - 100)
     for (const by of [40, 80, 120]) await touch('touchMove', at.x, at.y - 100 + by)
-    await touch('touchEnd')
+    await touch('touchCancel')
     expect((await grid(frame)).row).toBe(0)
   }).toPass()
-  return { frame, touch }
+  return { frame, touch, cdp }
 }
+
+test('Sheets: the grid glides past the swipe', async ({ page }) => {
+  const { frame, touch } = await touchSheet(page)
+  const { x, y } = await gridPoint(frame, { row: 9, column: 2 })
+  const end = await gridPoint(frame, { row: 4, column: 2 })
+  await touch('touchStart', x, y)
+  for (const part of [0.25, 0.5, 0.75, 1]) await touch('touchMove', x, y + (end.y - y) * part)
+  await touch('touchEnd')
+  await expect.poll(async () => (await grid(frame)).row).toBeGreaterThan(5)
+})
+
+test('Sheets: a pinch zooms about the cell between the fingers', async ({ page }) => {
+  const { frame, touch, cdp } = await touchSheet(page)
+  const { x, y } = await gridPoint(frame, { row: 7, column: 2 })
+  const fingers = (span: number) => [
+    { x: x - span, y, id: 1 },
+    { x: x + span, y, id: 2 },
+  ]
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(40) })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: fingers(80) })
+  await touch('touchEnd')
+  await expect
+    .poll(() => api(frame, 'return api.getActiveWorkbook().getActiveSheet().getZoom()'))
+    .toBe(2)
+  await page.touchscreen.tap(x, y)
+  await expect.poll(() => selection(frame)).toBe('C8')
+})
 
 test('Sheets: a finger held still opens the menu of the cells', async ({ page }) => {
   const { frame, touch } = await touchSheet(page)
