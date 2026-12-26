@@ -5258,12 +5258,15 @@ app (see Install), save and save as (while an editor tab is active), Home, switc
 and one AI entry, "Open AI assistant" or "Close AI assistant", which does what the AI button
 does, with or without a provider (owner decision, 2026-11-30). Recent files are on Home; editor commands are in each
 editor's own menus. The closed palette creates no command list or dialog DOM;
-commands are first evaluated when it opens. Acceptance (component):
+commands are first evaluated when it opens. Escape or a second Ctrl/⌘K cancels an opening that
+has not finished. Acceptance (component):
 `the command palette builds commands when opened and runs the chosen command` and
 `the command palette offers New for every Home card and New Website opens a website`
 (`apps/web/tests/components/command-palette.test.ts`), `the palette has one AI entry: it opens
 and closes the agent dock, with or without a provider`
-(`apps/web/tests/components/command-palette-run.test.ts`).
+(`apps/web/tests/components/command-palette-run.test.ts`), `Escape and a second Ctrl+K cancel a
+command palette opening that has not finished`
+(`apps/web/tests/components/palette-cancel.test.ts`).
 
 ## Agent dock
 
