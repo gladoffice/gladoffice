@@ -266,6 +266,7 @@ export default {
   lossEffects: 'niektóre efekty warstw',
   lossBlends: 'niektóre tryby mieszania',
   lossMasks: 'maski przycinające i wektorowe',
+  lossClipping: 'maski przycinające (zastosowane do pikseli przy otwieraniu)',
   lossFill: 'krycie wypełnienia',
   lossBlendIf: 'opcje „Mieszaj, jeśli”',
   lossMaskEdges: 'gęstość i wtapianie masek',
@@ -291,6 +292,7 @@ export default {
   lossHdr: 'Zapis pomija mapę wzmocnienia HDR, więc na ekranie HDR zdjęcie wygląda na mniej jasne.',
   restoredFlat:
     'Przywrócono z kopii odzyskiwania. Te warstwy dopasowania są teraz pikselami: {layers}',
+  savedAdjustments: 'Te warstwy dopasowania zapisano w pliku PSD jako piksele: {layers}',
   lossColors:
     'Kolory spoza sRGB zostały przekonwertowane na sRGB; przy zapisie zapisywane są przekonwertowane kolory.',
 } satisfies Record<keyof typeof en, string>

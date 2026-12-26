@@ -25,6 +25,7 @@ export type Loss =
   | 'effects'
   | 'blends'
   | 'masks'
+  | 'clipping'
   | 'fill'
   | 'blendIf'
   | 'maskEdges'

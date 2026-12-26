@@ -88,7 +88,7 @@ export async function sayOnce(
   if (loses.length || undrawn.length || flattened.length) {
     const { flattenedText, lossText } = await import('../formats/loss-text')
     if (loses.length || undrawn.length) parts.push(await lossText(loses, undrawn, code, asks))
-    if (flattened.length) parts.push(await flattenedText(flattened, code))
+    if (flattened.length) parts.push(await flattenedText(flattened, code, 'restoredFlat'))
   }
   const { default: Notice } = await import('../formats/Notice.svelte')
   tab.editor?.openDialog(Notice, { message: parts.join(' ') })

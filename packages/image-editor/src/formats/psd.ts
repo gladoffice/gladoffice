@@ -180,10 +180,10 @@ export function decodePsd(file: Uint8Array): {
   let ids = 0
   let empty = 0
   const walk = (list: PsdLayer[], parent: number | undefined) => {
+    let base: LayerData | undefined
     for (const layer of list) {
       if (layer.placedLayer) loses.add('smartObjects')
       if (layer.blendMode && !FROM_PSD.has(layer.blendMode)) loses.add('blends')
-      if (layer.clipping) loses.add('masks')
       const kept: Partial<PsdLayer> = {}
       const { effects, knockout, layerColor, artboard } = layer
       if (effects) {
@@ -218,6 +218,7 @@ export function decodePsd(file: Uint8Array): {
         opacity: layer.opacity ?? 1,
         pixels: blank(0, 0),
       }
+      if (!layer.clipping) base = data
       if (parent !== undefined) data.parent = parent
       const blend = layer.blendMode && FROM_PSD.get(layer.blendMode)
       if (layer.mask?.imageData || layer.mask?.defaultColor !== undefined)
@@ -282,6 +283,22 @@ export function decodePsd(file: Uint8Array): {
         // a fill layer (a colour, gradient or pattern over the whole picture) has no pixels
         loses.add('adjustments')
         continue
+      }
+      if (layer.clipping) {
+        const useMask = data.kind || data.text || data.shape
+        if (!base?.pixels.width || (useMask && data.mask?.visible === false)) loses.add('masks')
+        else {
+          loses.add('clipping')
+          if (!base.visible) data.visible = false
+          if (useMask)
+            data.mask ??= { visible: true, pixels: placeMask({ defaultColor: 255 }, width, height) }
+          const target = (useMask ? data.mask!.pixels : data.pixels).data
+          const mask = base.mask?.visible && base.mask.pixels.data
+          for (let i = 3; i < target.length; i += 4) {
+            const alpha = (base.pixels.data[i]! / 255) * base.opacity
+            target[i] = target[i]! * alpha * (mask ? maskValue(mask, i >> 2) : 1)
+          }
+        }
       }
       if (Object.keys(kept).length) data.psdKept = kept
       layers.push(data)

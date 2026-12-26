@@ -389,7 +389,8 @@ light one`, `a circle larger than the cursor limit leaves the cursor to the outl
   editor). **Undo inside the box:** while it is open, Ctrl/⌘+Z, Ctrl/⌘+Shift+Z and Ctrl+Y
   (and Edit › Undo and Redo) step through the box's own changes, as a pending operation
   (Pending operations): each style change is one step, a burst of typing (inputs less
-  than a second apart) one step; with none left, Undo closes the box as Escape does.
+  than a second apart) one step, each paste its own step. With none left, Undo closes the
+  box as Escape does.
   **The box and the drawn text line up** (owner, 2026-11-23): the box has no border of its
   own in the layout (its dashed frame is an outline), and the text is laid out as CSS lays
   out the box, whose spans each carry their font and the unitless line height 1.25 inside
@@ -409,7 +410,7 @@ options bar`, `a tap on the picture commits the word a phone keyboard still comp
 again takes the word a phone keyboard still composes: a turned phone, a style, an undo`, `a font
 or size change applies to the open box`, `the drawn baseline is the CSS
 baseline: half the leading plus the ascent`, `the text options show no hint`, `undo inside
-the box steps back a style change, then the typing`; (`tests/text-runs.test.ts`): `runs
+the box steps back a style change, then the typing`, `Undo after two quick text pastes leaves the first insertion`; (`tests/text-runs.test.ts`): `runs
 model split and merge`, `a style applied to a range changes only that range`, `typing
 inherits the caret style and a pending typing style`, `the range style shows mixed fields
 as blank`, `two sizes on one line share one baseline`, `an empty line takes its newline's
@@ -2085,7 +2086,7 @@ step: the second counts from the end of the last`.
 Following the owner's decision on rich Photoshop-like shortcuts.
 
 - **Ctrl/⌘+V** with a picture on the clipboard pastes it as a new layer above the active
-  one, one undo step named Paste. The picture keeps its size (scaled down only when it is
+  one. Each paste is one undo step named Paste. The picture keeps its size (scaled down only when it is
   larger than the canvas, as Add image as layer does). It is decoded by the editor's own
   decoder (`src/codec.ts`, loaded on the paste), like Add image as layer. **Where it lands**
   (owner decisions, 2026-11-23): a picture this editor copied or cut last (Copy or Cut,
@@ -2149,6 +2150,7 @@ Following the owner's decision on rich Photoshop-like shortcuts.
 Acceptance (`packages/image-editor/tests/clipboard.test.ts`):
 
 - `a pasted picture becomes a new layer centred on the canvas in one undo step`
+- `Undo after two quick pastes leaves the first picture`
 - `a pasted picture is centred in the selection's bounds`
 - `a copy pastes back where it was copied from in the same picture, in view or not`
 - `a copy pasted into another picture keeps its coordinates when it fits there`
@@ -2320,7 +2322,9 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   with only what was changed since: Hue/Saturation's colour ranges and Colorize, a gradient map's
   middle colours, a photo filter's Lab colour, Use Legacy. Where these change the look, the notice
   says that they are not shown. The others are written as their result on
-  a pixel layer. The flattened picture is always written. Other formats save the visible
+  a pixel layer. After Save, the tab's notice names those layers
+  (`tests/recovery-copy.test.ts`: `Save names the adjustments written as pixels in the PSD`).
+  The flattened picture is always written. Other formats save the visible
   result, as before. Known limit (owner decision, 2026-12-17): that pixel layer is
   drawn over what it was made from, so where the picture under such an adjustment is partly
   transparent (a soft cut-out edge, a half-transparent layer) a PSD reader shows it more
@@ -5266,7 +5270,8 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     the EXIF and XMP of an AVIF, the EXIF of a TIFF, a GeoTIFF's position on the map (a cut or
     turned picture would lie elsewhere), a motion photo's video, and a PSD's smart
     objects, layer effects we do not draw, blend modes we do not have, clipping and vector
-    masks, a vector mask's density and feather, the Blend If of a file that is not RGB, what a layer shows outside the
+    masks (the notice says when clipping was applied to pixels), a vector mask's density and feather,
+    the Blend If of a file that is not RGB, what a layer shows outside the
     picture (not a shape layer's, whose outline is kept whole), adjustment and fill layers we do
     not have, alpha channels, saved paths and layer comps. The Image tab names them in its notice as the file
     opens, and its first Save asks where to save (`onSaveAsFirst`, as for a picture scaled
@@ -5314,7 +5319,8 @@ layers`, `a PNG saved as PNG keeps its other texts and the same of its XMP`, `th
     PSD), `IPTC and EXIF keywords go only where a region has their name`, `a PNG's XMP and EXIF in
 ImageMagick's text chunks are treated as its own`, `a PNG's ImageMagick chunks that are not read here stay as they are
 until the picture is cut or turned`, `a keyword is compared as the text it says, and a path by its last part`;
-    (`tests/open-notices.test.ts`): `a PSD says what it keeps though the picture shows without it, and
+    (`tests/open-notices.test.ts`): `clipped layers take the same base alpha and mask on opening`,
+    `a PSD says what it keeps though the picture shows without it, and
 saves in place`, `every Save of the tab carries what the opened file held,
 not what the last Save wrote` (and `tests/save-bytes.test.ts`: `a save fails where the opened file's EXIF and profile cannot be carried`, `the people marked in a photo go once it is cut or turned, and stay when it is scaled`), `a photo with an HDR gain map says so and saves in place, a
 motion photo asks`, `a file with content a save
@@ -5329,7 +5335,7 @@ none`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG's co
 - **Recovery copies** (2026-12-24, `codec.recoveryBytes`): the shell's recovery copy (quality.md,
   Data safety) holds the picture as it is edited, not as its file's format would flatten it.
   - Where the file's own format holds the picture, the copy is what a Save would write: a PSD
-    (unless an adjustment layer in it is one PSD has none of), and one plain layer (visible, at 100 %, no text, shape, mask, style or blend mode; in a JPEG also
+    (unless it has an adjustment or an exact layer opacity PSD cannot store), and one plain layer (visible, at 100 %, no text, shape, mask, style or blend mode; in a JPEG also
     without transparency). So a photo that was only cropped or painted on gets a copy as small as
     its file.
   - Any other picture's copy is a **PSD** with its layers. It keeps the **name and type of the
@@ -5367,6 +5373,7 @@ keeps the spelling of the name`, `reopens Temperature and tint with its saved va
     `a grouped Background keeps its pixels under Desaturate` (a new layer joins the group of the
     layer it is made above, so a group's layers always lie together),
     `50% red over white stays white after Desaturate and Threshold at 166`,
+    `a PSD recovery copy keeps the exact layer opacity`,
     `names the pixel layers from an older copy or an unknown adjustment`, `keeps the layers and the name of a picture never saved`, `keeps texts,
 masks, groups, blend modes, opacity, hidden and locked layers, and adjustments`, `a restored
 photo's Save keeps its camera data`, `a restored TIFF's Save keeps its text tags and profile, and
@@ -5399,6 +5406,10 @@ mirrored as its irot and imir say, once`.
   effects other than ours (Layer styles), smart objects and vector masks are not (the layer's
   pixels are), and the tab says so (What a file holds beside the picture, above). It saves every
   layer the same way, with the flattened picture for programs that read only that.
+  Each run clipped to a pixel layer takes that layer's visible alpha, including its enabled
+  mask and opacity, on opening. This changes the clipped pixels (the mask pixels for a group,
+  adjustment, text or shape), with no live link to the base. Where the base has no pixel
+  surface or the required mask is disabled, the tab reports the clipping as lost.
 - **GIF out** (gifenc, MIT): one visible layer makes a still picture, and so does a plain
   Save of more (Full image editor → Formats, Save options); a Save As of more makes an
   animation, a frame for each visible layer from the bottom, each drawn over the frames

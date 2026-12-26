@@ -265,6 +265,7 @@ export default {
   lossEffects: 'algunos efectos de capa',
   lossBlends: 'algunos modos de fusión',
   lossMasks: 'máscaras de recorte y vectoriales',
+  lossClipping: 'máscaras de recorte (aplicadas a los píxeles al abrir)',
   lossFill: 'opacidad de relleno',
   lossBlendIf: 'opciones «Fusionar si»',
   lossMaskEdges: 'densidad y calado de las máscaras',
@@ -290,6 +291,7 @@ export default {
     'Al guardar se omite el mapa de ganancia HDR, así que la foto se ve menos luminosa en una pantalla HDR.',
   restoredFlat:
     'Restaurado desde una copia de recuperación. Estas capas de ajuste ahora son píxeles: {layers}',
+  savedAdjustments: 'Estas capas de ajuste se han guardado como píxeles en el PSD: {layers}',
   lossColors:
     'Los colores fuera de sRGB se han convertido a sRGB; al guardar se escriben los colores convertidos.',
 } satisfies Record<keyof typeof en, string>

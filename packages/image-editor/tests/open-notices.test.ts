@@ -4,15 +4,16 @@
 // Formats): an image over 4096 px opens scaled down, says so once and counts as unsaved; a
 // file that is no image fails with the editor's own translated message; a PNG or JPEG cut
 // short says so once.
+import { writePsdUint8Array } from 'ag-psd'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { EditorContext, Platform } from '@gladoffice/platform'
 import { encodePng } from '@gladoffice/platform/png'
 import { mountEditor } from '../src/shell.svelte'
 import { exifBlock, icc, jpegFile } from './file-parts'
-import { press, stubBrowser } from './harness'
+import { at, press, solid, stubBrowser } from './harness'
 import { webpChunks } from '@gladoffice/ooxml-repair/webp'
 import { webpLossless } from '../src/formats/webp-lossless'
-import { encodePsd } from '../src/formats/psd'
+import { decodePsd, encodePsd } from '../src/formats/psd'
 
 // the format worker's answers, without a worker
 vi.mock('../src/formats/run', async () => ({
@@ -146,6 +147,33 @@ describe('opening notices', () => {
     // not a change of the picture: an untouched Save still hands back the file itself
     expect(context.onDirty).not.toHaveBeenCalledWith(true)
     expect((await handle.save()).bytes).toBe(context.file!.bytes)
+    handle.dispose()
+  })
+
+  it('clipped layers take the same base alpha and mask on opening', async () => {
+    const base = solid(2, 1, [10, 20, 30, 128])
+    const mask = solid(4, 4, [255, 255, 255, 255])
+    mask.data[8] = 0
+    const bytes = writePsdUint8Array(
+      {
+        width: 4,
+        height: 4,
+        children: [
+          { imageData: base, left: 1, opacity: 0.5, mask: { imageData: mask } },
+          { clipping: true, imageData: solid(4, 4, [0, 0, 255, 128]) },
+          { clipping: true, adjustment: { type: 'invert' } },
+        ],
+      },
+      { noBackground: true },
+    )
+    const { handle, notice } = await opened('clip.psd', bytes, 'image/vnd.adobe.photoshop')
+    await vi.waitFor(() =>
+      expect(notice()).toContain('clipping masks (applied to pixels on opening)'),
+    )
+    expect((await handle.save()).bytes).toBe(bytes)
+    const { layers } = decodePsd((await handle.save({ format: 'psd' })).bytes)
+    expect([0, 1, 2].map((x) => at(layers[1]!.pixels, x, 0)[3])).toEqual([0, 32, 0])
+    expect(at(layers[2]!.mask!.pixels, 1, 0)[0]).toBe(64)
     handle.dispose()
   })
 

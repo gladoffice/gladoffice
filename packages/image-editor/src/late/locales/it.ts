@@ -265,6 +265,7 @@ export default {
   lossEffects: 'alcuni effetti di livello',
   lossBlends: 'alcuni metodi di fusione',
   lossMasks: 'le maschere di ritaglio e vettoriali',
+  lossClipping: 'le maschere di ritaglio (applicate ai pixel all’apertura)',
   lossFill: 'l’opacità del riempimento',
   lossBlendIf: 'le opzioni «Fondi se»',
   lossMaskEdges: 'la densità e la sfumatura delle maschere',
@@ -291,6 +292,7 @@ export default {
     'Il salvataggio omette la mappa di guadagno HDR, quindi la foto appare meno luminosa su uno schermo HDR.',
   restoredFlat:
     'Ripristinato da una copia di ripristino. Questi livelli di regolazione ora sono pixel: {layers}',
+  savedAdjustments: 'Questi livelli di regolazione sono stati salvati come pixel nel PSD: {layers}',
   lossColors:
     'I colori fuori da sRGB sono stati convertiti in sRGB; il salvataggio scrive i colori convertiti.',
 } satisfies Record<keyof typeof en, string>

@@ -268,6 +268,7 @@ export default {
   lossEffects: 'einige Ebeneneffekte',
   lossBlends: 'einige Füllmethoden',
   lossMasks: 'Schnitt- und Vektormasken',
+  lossClipping: 'Schnittmasken (beim Öffnen auf die Pixel angewendet)',
   lossFill: 'Flächendeckkraft',
   lossBlendIf: 'Farbbereich (Blend If)',
   lossMaskEdges: 'Dichte und weiche Kante von Masken',
@@ -294,6 +295,7 @@ export default {
     'Beim Speichern wird die HDR-Verstärkungskarte weggelassen, sodass das Foto auf einem HDR-Bildschirm weniger hell wirkt.',
   restoredFlat:
     'Aus einer Wiederherstellungskopie wiederhergestellt. Diese Einstellungsebenen sind jetzt Pixel: {layers}',
+  savedAdjustments: 'Diese Einstellungsebenen wurden in der PSD als Pixel gespeichert: {layers}',
   lossColors:
     'Farben außerhalb von sRGB wurden in sRGB konvertiert; beim Speichern werden die konvertierten Farben geschrieben.',
 } satisfies Record<keyof typeof en, string>

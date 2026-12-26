@@ -169,6 +169,15 @@ describe('the text box', () => {
     expect(cssBaseline(c, 10)).toBeCloseTo(9.25)
   })
 
+  it('Undo after two quick text pastes leaves the first insertion', async () => {
+    const { area } = await openBox()
+    for (const text of ['A', 'B'])
+      await fireEvent.paste(area, { clipboardData: { getData: () => text } })
+    expect(textOf(area)).toBe('HeABo')
+    await fireEvent.keyDown(area, { key: 'z', ctrlKey: true })
+    expect(textOf(area)).toBe('HeAo')
+  })
+
   it('undo inside the box steps back a style change, then the typing', async () => {
     const { $, doc, area } = await openBox()
     await fireEvent.click($('[data-pe-text-style="italic"]')!)

@@ -262,6 +262,7 @@ export default {
   lossEffects: 'חלק מאפקטי השכבה',
   lossBlends: 'חלק ממצבי המיזוג',
   lossMasks: 'מסכות חיתוך ומסכות וקטוריות',
+  lossClipping: 'מסכות חיתוך (הוחלו על הפיקסלים בעת הפתיחה)',
   lossFill: 'אטימות המילוי',
   lossBlendIf: 'אפשרויות Blend If',
   lossMaskEdges: 'צפיפות המסכות וריכוך הקצוות שלהן',
@@ -283,5 +284,6 @@ export default {
     'הטקסט הזה איבד את הגדרות Photoshop שאינן קיימות בעורך הזה, כמו ריווח אותיות, מרווח בין שורות ויישור. ביטול הפעולה מחזיר אותן.',
   lossHdr: 'השמירה משמיטה את מפת ההגבר של HDR, ולכן התמונה נראית פחות בהירה במסך HDR.',
   restoredFlat: 'שוחזר מעותק שחזור. שכבות ההתאמה הבאות הן כעת פיקסלים: {layers}',
+  savedAdjustments: 'שכבות ההתאמה הבאות נשמרו כפיקסלים בקובץ ה-PSD: {layers}',
   lossColors: 'צבעים שמחוץ ל-sRGB הומרו ל-sRGB; השמירה כותבת את הצבעים המומרים.',
 } satisfies Record<keyof typeof en, string>

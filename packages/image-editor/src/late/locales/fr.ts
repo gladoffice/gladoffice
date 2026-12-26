@@ -267,6 +267,7 @@ export default {
   lossEffects: 'certains effets de calque',
   lossBlends: 'certains modes de fusion',
   lossMasks: 'les masques d’écrêtage et vectoriels',
+  lossClipping: 'les masques d’écrêtage (appliqués aux pixels à l’ouverture)',
   lossFill: 'l’opacité de fond',
   lossBlendIf: 'les options « Fusionner si »',
   lossMaskEdges: 'la densité et le contour progressif des masques',
@@ -293,6 +294,8 @@ export default {
     'L’enregistrement omet la carte de gain HDR ; la photo paraît donc moins lumineuse sur un écran HDR.',
   restoredFlat:
     'Restauré à partir d’une copie de récupération. Ces calques de réglage sont désormais des pixels : {layers}',
+  savedAdjustments:
+    'Ces calques de réglage ont été enregistrés sous forme de pixels dans le PSD : {layers}',
   lossColors:
     'Les couleurs hors sRGB ont été converties en sRGB ; l’enregistrement écrit les couleurs converties.',
 } satisfies Record<keyof typeof en, string>

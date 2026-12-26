@@ -267,6 +267,7 @@ export default {
   lossEffects: 'sesetengah kesan lapisan',
   lossBlends: 'sesetengah mod adunan',
   lossMasks: 'topeng keratan dan topeng vektor',
+  lossClipping: 'topeng keratan (digunakan pada piksel semasa dibuka)',
   lossFill: 'kelegapan isian',
   lossBlendIf: 'tetapan Blend If',
   lossMaskEdges: 'ketumpatan dan kelembutan tepi topeng',
@@ -293,6 +294,7 @@ export default {
     'Penyimpanan tidak menyertakan peta gandaan HDR, jadi foto kelihatan kurang terang pada skrin HDR.',
   restoredFlat:
     'Dipulihkan daripada salinan pemulihan. Lapisan pelarasan ini kini menjadi piksel: {layers}',
+  savedAdjustments: 'Lapisan pelarasan ini telah disimpan sebagai piksel dalam PSD: {layers}',
   lossColors:
     'Warna di luar sRGB telah ditukar kepada sRGB; penyimpanan menulis warna yang telah ditukar.',
 } satisfies Record<keyof typeof en, string>

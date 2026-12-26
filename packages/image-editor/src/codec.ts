@@ -648,7 +648,7 @@ export async function saveBytes(
 }
 
 /** the adjustments PSD has none of: they go there as pixels (layers/psd.ts, forPsd) */
-async function pixelsInPsd(layers: readonly LayerData[]) {
+export async function pixelsInPsd(layers: readonly LayerData[]) {
   if (!layers.some((l) => l.adjustment)) return []
   const { adjustmentDef } = await import('./adjust/registry')
   return layers.flatMap(({ adjustment }, index) =>
@@ -661,8 +661,8 @@ const LAYERED_COPY_PIXELS = 64_000_000
 
 /**
  * A recovery copy's bytes (docs/spec/image-editor.md, Recovery copies): as `saveBytes` where the
- * picture's own format `type` holds the picture (one plain layer, a PSD without an adjustment PSD
- * has none of) or its layers are too large, else a PSD of the layers. That takes along what PSD has
+ * picture's own format `type` holds the picture (one plain layer, a PSD with exact opacities and
+ * adjustments) or its layers are too large, else a PSD of the layers. That takes along what PSD has
  * no place for, and what else a Save writes, as one pixel saved in `type`: a restored tab reads it,
  * and carries from it, as from the opened file.
  * Where the PSD cannot be made (its layers' memory), the flat picture is still a copy.
@@ -686,7 +686,10 @@ export async function recoveryBytes(
     first!.delay === undefined &&
     (type !== 'image/jpeg' || !hasTransparency(first!.pixels))
   const adjustments = await pixelsInPsd(doc.layers)
-  const own = type === 'image/vnd.adobe.photoshop' && !adjustments.length
+  const own =
+    type === 'image/vnd.adobe.photoshop' &&
+    !adjustments.length &&
+    doc.layers.every((l) => Number.isInteger(l.opacity * 255))
   if (plain || own || pixels > LAYERED_COPY_PIXELS)
     return saveBytes(doc, type, options, source, damaged)
   try {
