@@ -75,7 +75,7 @@ interface LiveTable {
 }
 
 /** What a calculated column gets in the rows added before sheet row `index`: the formula of the
- *  nearest data row that has one, as a data row may hold a typed value instead. */
+ *  data row above them, else of the one below. One further away may be an exception: no fill. */
 function calculatedFills(
   table: LiveTable,
   cells: WorkbookSnapshot['sheets'][number]['cells'],
@@ -84,14 +84,10 @@ function calculatedFills(
   const first = table.area.startRow + table.headerRows
   const last = table.area.endRow - table.totalsRows
   return table.calculated.flatMap((column) => {
-    const hasFormula = (row: number) => cells[formatAddress(row, column)]?.formula !== undefined
-    let row = index - 1
-    while (row >= first && !hasFormula(row)) row--
-    if (row < first) {
-      row = index
-      while (row <= last && !hasFormula(row)) row++
-      if (row > last) return []
-    }
+    const row = [index - 1, index].find(
+      (r) => r >= first && r <= last && cells[formatAddress(r, column)]?.formula !== undefined,
+    )
+    if (row === undefined) return []
     const at = columnLabel(column)
     return {
       op: 'fillRange',

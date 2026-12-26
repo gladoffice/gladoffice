@@ -166,6 +166,25 @@ describe('a file’s own tables, shapes and visuals', () => {
     expect(rows.slice(1).map((row: unknown[]) => Number(row[3]))).toEqual([4, 0, 10, 40, 90, 144])
   })
 
+  it('sheet apply addTableRow takes the formula of the row beside it, never of one further away', async () => {
+    const out = await withTotals()
+    const added = await apply(out, [
+      { op: 'setCell', address: 'D2', value: '=B2*C2*0.5' },
+      { op: 'addTableRow', tableName: 'T' },
+      { op: 'setRange', start: 'A4', values: [['c', 3, 30]] },
+      { op: 'setCell', address: 'D3', value: 7 },
+      { op: 'addTableRow', tableName: 'T', row: 3 }, // typed above, the standard formula below
+      { op: 'setRange', start: 'A4', values: [['d', 4, 1]] },
+      { op: 'setCell', address: 'D5', value: 8 },
+      { op: 'addTableRow', tableName: 'T' }, // typed above, the totals below
+    ])
+    expect(added.code, added.stdout).toBe(0)
+    const { rows } = (await run(['sheet', 'read', out, '--json'])).json().detail
+    expect(rows.slice(1).map((row: unknown[]) => Number(row[3]))).toEqual([5, 7, 4, 8, 0, 24])
+    const sheet = part(out, 'xl/worksheets/sheet1.xml')!
+    expect(cell(sheet, 'D6')).not.toContain('<f')
+  })
+
   it('sheet apply deleteTableColumn warns of the formulas that name the column', async () => {
     const out = await withTotals()
     const cut = await apply(out, [{ op: 'deleteTableColumn', tableName: 'T', column: 3 }])
