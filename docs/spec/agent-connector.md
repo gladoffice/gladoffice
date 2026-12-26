@@ -337,6 +337,8 @@ refused`, `packages/cli/tests/live.test.ts`).
 - **Reads are allowed.** Read tools read the file on disk; when that file is open with
   unsaved changes, the answer adds the warning `open_in_app_unsaved` (the disk copy is
   older than what the user sees; read the tab with `live_tab_inspect` instead).
+- **A package folder whose last save was cut off** is read with the warning `save_cut_off`
+  ([gladdoc.md](gladdoc.md), Opened after a cut-off save).
 - **Open in an Office program** (2026-12-24). A written file with the lock file of Word, Excel or
   PowerPoint (`~$` before the name; Word puts it in place of a long name's first two letters) or
   LibreOffice (`.~lock.<name>#`) beside it gives the warning `open_in_office`: the program shows

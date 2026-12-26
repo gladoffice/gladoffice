@@ -221,6 +221,13 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   const savedElsewhere = new Set<string>()
   /** the copies given for a file that could not be read (docs/spec/shell.md, Saving) */
   const unreadCopies = new WeakSet<OfficeFile>()
+  const cutOffs = new WeakSet<OfficeFile>()
+  /** a file just read, as the shell gets it; its stored copy never says it was cut off */
+  const readFile = (file: OfficeFile & { cutOff?: boolean }): OfficeFile => {
+    const given = officeFile(file)
+    if (file.cutOff) cutOffs.add(given)
+    return given
+  }
   const recents = recentFiles(storage)
 
   async function visible<T>(operation: string, fn: () => Promise<T>): Promise<T> {
@@ -357,7 +364,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     handle: BrowserFileHandle | DirectoryHandleLike,
     id: string,
     dir?: PackageDirectory,
-  ): Promise<OfficeFile> {
+  ): Promise<OfficeFile & { cutOff?: boolean }> {
     if (!isDirectoryHandle(handle)) return readInput(await handle.getFile(), id)
     // the folder code and its ZIP library load only for a folder
     const read = await (await import('./package-folder')).readFolderHandle(handle, dir)
@@ -369,7 +376,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     handle: BrowserFileHandle | DirectoryHandleLike,
     id: string,
     signal?: AbortSignal,
-  ): Promise<OfficeFile> {
+  ): ReturnType<typeof readHandle> {
     if (isDirectoryHandle(handle)) {
       const { answeringDirectory } = await import('./folder-changes')
       return readHandle(handle, id, answeringDirectory(handle, signal))
@@ -428,7 +435,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     await keepOpened(opened)
     if (moved()) return importHandles(selected)
     for (const { handle } of opened) handles.set(handle.id, handle.handle)
-    return opened.map(({ file }) => officeFile(file))
+    return opened.map(({ file }) => readFile(file))
   }
 
   /**
@@ -692,11 +699,12 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     const read = ask ? readAnswering(stored.handle, id, signal) : readHandle(stored.handle, id)
     const file = await (quick && !ask ? answered(read) : read).catch(() => undefined)
     if (!file) return 'unread'
-    if (!file.bytes.length || (await sameFileContent(file, copy))) return undefined
+    if (!file.bytes.length || (!file.cutOff && (await sameFileContent(file, copy))))
+      return undefined
     if (signal?.aborted || handles.get(id) !== live) return undefined
     await keepOpened([{ file, handle: stored }])
     handles.set(id, stored.handle)
-    return officeFile(file)
+    return readFile(file)
   }
 
   /**
@@ -737,7 +745,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     if (leave !== 'granted') return undefined
     const read = readHandle(handle, id)
     // moved or deleted since, or on a platform that never reads a document back
-    return (quick ? answered(read) : read).catch(() => undefined)
+    return (quick ? answered(read) : read).then(readFile).catch(() => undefined)
   }
 
   /** The user opens a file kept on disk only: its copy is stored again. */
@@ -754,7 +762,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     if (signal?.aborted) return file
     await keepOpened([{ file, handle: stored }])
     handles.set(id, handle)
-    return officeFile(file)
+    return readFile(file)
   }
 
   /**
@@ -864,6 +872,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       recent: (soFar) => visible('Read recent files', () => recents.list(soFar)),
       notKept: (id) => unkept.get(id),
       isUnreadCopy: (file) => unreadCopies.has(file),
+      isCutOff: (file) => cutOffs.has(file),
       limitCopies: (bytes, inUse) =>
         visible('Keep a copy', () => recents.limit(bytes, inUse, onDisk)),
       sweep: async () => storage.sweep?.(),

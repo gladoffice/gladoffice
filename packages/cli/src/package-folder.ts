@@ -52,12 +52,13 @@ import {
   TEXT_ENTRY,
   writeAudioFolder,
 } from '@gladoffice/platform/package-folder'
+import { isChangedOnDisk } from '@gladoffice/platform/errors'
 import { GLAD_MIMETYPE, GLADAUDIO_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { DEFAULT_ZIP_LIMITS, type ZipLimits } from '@gladoffice/zip-gate'
-import { assertNotOpen, scopeEnv } from './open-files'
+import { assertNotOpen, scopeEnv, warnSaveCutOff } from './open-files'
 import { assertAllowed, readInput, realizedPath, writeChecked, writeOutput } from './fs'
 import { nodeDirectory } from './node-directory'
-import { assertFolderUnchanged, noteRead } from './read-files'
+import { assertFolderUnchanged, CHANGED, noteRead, stale } from './read-files'
 import { CliError, EXIT } from './result'
 import { assertWritable } from './write-guard'
 import type { PackageForm } from './sniff'
@@ -271,15 +272,11 @@ export async function readOwnedFolder(
   // listed, nothing read; only the files the format reads or owns are held to the limits (an
   // oversized backup beside the package is not its), by their listed sizes before any read
   const listing = listStamps(root, limits)
-  const read = async (name: string): Promise<Uint8Array> => {
-    assertSizes(root, listing, [name], limits)
-    const { data, stamp } = readEntry(root, join(root, ...name.split('/')), limits.maxPartBytes)
-    if (!sameStamp(stamp, listing.stamps.get(name))) throw changed(name)
-    return data
-  }
+  const read = listedReader(root, listing, limits)
+  const stopped = await stoppedSave(listing.files, read, true)
   let owned: ReadonlySet<string> | null
   try {
-    owned = await format.listedEntries(formatListing(listing, read))
+    owned = await listedDespite(stopped, format, formatListing(listing, read))
   } catch (error) {
     // over its limits by the listed sizes: refused from the listing, nothing more read
     if (error instanceof PackageOverLimits) throw notPackage(root, error.message)
@@ -293,8 +290,22 @@ export async function readOwnedFolder(
   // only its text; a save never reads a medium: its name is its hash)
   for (const name of names)
     entries.set(name, options.unreadMedia && MEDIA.test(name) ? new Uint8Array() : await read(name))
+  cutLeft.set(entries, stopped.unlisted)
+  if (stopped.note && !options.unreadMedia) warnSaveCutOff(root)
   return entries
 }
+
+/** Reads a listed file as the listing found it, and a save's note, a dot-file no listing holds. */
+const listedReader =
+  (root: string, listing: Listing, limits: FolderLimits) => async (name: string) => {
+    if (name !== SAVE_NOTE) assertSizes(root, listing, [name], limits)
+    const { data, stamp } = readEntry(root, join(root, ...name.split('/')), limits.maxPartBytes)
+    if (name !== SAVE_NOTE && !sameStamp(stamp, listing.stamps.get(name))) throw changed(name)
+    return data
+  }
+
+/** what a cut-off save left beside the entries read, which their manifest does not list */
+const cutLeft = new WeakMap<PackageEntries, ReadonlySet<string>>()
 
 const MEDIA = /^media\//
 
@@ -307,7 +318,8 @@ const MEDIA = /^media\//
 export function withUnreadNames(dir: string, entries: PackageEntries): PackageEntries {
   const all = new Map(entries)
   for (const name of listStamps(realpathSync(dir)).files)
-    if (!all.has(name) && !MEDIA.test(name)) all.set(name, new Uint8Array())
+    if (!all.has(name) && !MEDIA.test(name) && !cutLeft.get(entries)?.has(name))
+      all.set(name, new Uint8Array())
   return all
 }
 
@@ -635,20 +647,13 @@ export async function writePackageFolder(
   // read only when the format asks for its text or a write over it compares, never retained,
   // and only while it is still the file the listing found
   const listing = listStamps(root, limits, entries.keys())
-  const read = async (name: string): Promise<Uint8Array> => {
-    assertSizes(root, listing, [name], limits)
-    const { data, stamp } = readEntry(root, at(name), limits.maxPartBytes)
-    if (!sameStamp(stamp, listing.stamps.get(name))) throw changed(name)
-    return data
-  }
+  const read = listedReader(root, listing, limits)
   assertNoLink(root, SAVE_NOTE)
-  // the note is a dot-file, which no listing holds
-  const readNoted = async (name: string) =>
-    name === SAVE_NOTE ? readEntry(root, at(name), limits.maxPartBytes).data : read(name)
-  const { left, unlisted, note, wait } = await stoppedSave(listing.files, readNoted)
+  const stopped = await stoppedSave(listing.files, read)
+  const { left, note, wait } = stopped
   let listed: ReadonlySet<string> | null = null
   try {
-    if (format) listed = await listedDespite(unlisted, format, formatListing(listing, read))
+    if (format) listed = await listedDespite(stopped, format, formatListing(listing, read))
   } catch (error) {
     // over its limits by the listed sizes: it owns nothing (below)
     if (!(error instanceof PackageOverLimits)) throw error
@@ -756,7 +761,7 @@ export async function writePackageFolder(
   // a text removed and put back again is a new file: it keeps the permissions it had
   const modes = new Map<string, number>()
   const files: FolderFiles = {
-    read: readNoted,
+    read,
     create: async (name, bytes) => {
       mkdirSync(dirname(at(name)), { recursive: true })
       // a new file is created exclusively: a name the walk skips (desktop.ini) or an NTFS
@@ -783,8 +788,11 @@ export async function writePackageFolder(
     writes,
     [...folders].filter((f) => !listing.kinds.has(f)).sort((x, y) => x.length - y.length),
     removals,
-    note,
-  )
+    { note, hidden: [...stopped.unlisted].filter((name) => !listed?.has(name)) },
+    basename(root),
+  ).catch((error: unknown) => {
+    throw isChangedOnDisk(error) ? stale(root, CHANGED) : error
+  })
   // then each folder a removal touched, once, deepest first, only when left empty
   pruneEmpty(new Set(removals.map((name) => dirname(at(name)))), root)
   return { written: writes.map((w) => w.path), removed: removals }

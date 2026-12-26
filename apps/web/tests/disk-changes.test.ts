@@ -128,11 +128,12 @@ async function edit(tab: Tab, content: string) {
 /** time for every digest being counted to end, whichever ends last */
 const counted = () => new Promise((resolve) => setTimeout(resolve, 100))
 
-/** the app closed with the tab open, then started */
-async function restart(tab: Tab) {
+/** the app closed with the tab open, then started; `ready` loads what its new modules need */
+async function restart(tab: Tab, ready?: () => Promise<unknown>) {
   const { id, kind, title, dirty } = tab
   const session = { tabs: [{ id, kind, fileId: tab.file!.id, title, dirty }], active: id }
   await start()
+  await ready?.()
   await (f.platform as unknown as Platform).settings.set('shell.session', session)
   await shell.restoreSession('home')
   return shell.workspace.tabs[0]!
@@ -465,6 +466,34 @@ it.each(['a version opened from the history', 'a restored tab tried again'])(
   },
   30_000,
 )
+
+it('a folder whose last save was cut off says so once per opening', async () => {
+  await import('../../../packages/platform/tests/doc-format')
+  const folder = fsaHandle('Report.gladdoc')
+  Object.assign(folder, {
+    isSameEntry: async (other: { name?: string }) => other.name === folder.name,
+    queryPermission: async () => 'granted',
+  })
+  const dir = fsaDirectory(folder)
+  for (const [name, content] of Object.entries({
+    mimetype: 'application/vnd.gladoffice.document+zip',
+    'body.gdt': 'one\n',
+    'document.json': '{"parts":[{"file":"body.gdt"}]}',
+    '.gladoffice-save': `${Date.now()}\n`,
+  }))
+    await dir.write(name, strToU8(content))
+  const [file] = await files.openHandles([folder])
+  const tab = (await shell.openFile(file!, { kind: 'code' }))!
+  expect(said()).toEqual(['openedCutOffSave Report.gladdoc'])
+  f.notify.mockClear()
+  await restart(tab, () => import('../../../packages/platform/tests/doc-format'))
+  expect(said()).toEqual(['openedCutOffSave Report.gladdoc'])
+  f.notify.mockClear()
+  // the next save ended, and took the note away
+  await dir.remove('.gladoffice-save', 'file')
+  await restart(tab, () => import('../../../packages/platform/tests/doc-format'))
+  expect(said()).toEqual([])
+})
 
 it('a package folder with CRLF line ends, saved here and opened again, keeps its tab', async () => {
   const zip = (body: string) =>

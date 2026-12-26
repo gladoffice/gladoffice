@@ -351,6 +351,8 @@ export default {
     'Niet opnieuw geopend: {names}. Open via “Recente bestanden”; de browser kan om toestemming vragen.',
   openedStoredCopy:
     'Kan niet worden gelezen: {names}. In plaats daarvan is de door GladOffice bewaarde kopie geopend; het bestand is mogelijk nieuwer.',
+  openedCutOffSave:
+    'Het opslaan is de laatste keer onderbroken: {names}. Sommige pagina’s of bladen kunnen ontbreken of nog van daarvoor zijn. Controleer de inhoud en sla dan opnieuw op. Ontbrekende blijven in de map staan.',
   updateReady:
     'Er is een nieuwe versie van GladOffice beschikbaar. Laad opnieuw om de nieuwe versie te gebruiken.',
   newVersionReload:

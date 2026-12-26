@@ -4,6 +4,7 @@ import { withOpenScope } from './open-files'
 import { readFileSync, realpathSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { isDeepStrictEqual } from 'node:util'
 import { flagBool, parseArgs, type ParsedArgs } from './args'
 import { appendAudit } from './audit'
 import { withWrites } from './fs'
@@ -247,7 +248,8 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
       (json
         ? (unit, done, total) => io.stdout(JSON.stringify({ event: 'progress', unit, done, total }))
         : (unit, done, total) => io.stderr(`${unit} ${done}/${total}`)),
-    warn: (w) => warnings.push(w),
+    // once: a command may read its input more than once
+    warn: (w) => void (warnings.some((had) => isDeepStrictEqual(had, w)) || warnings.push(w)),
   }
   const started = Date.now()
   const audit = (status: 'ok' | 'error', code: ExitCode, outputPath?: string) =>

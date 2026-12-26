@@ -1937,8 +1937,9 @@ user's reach the print, but not with fit to pages`.
   (`=Price*2`, `=Items[Cost]`), so the editor also says which written formulas fill
   more cells than their own, or would if nothing stood in the way (`spills` of a cell edit,
   `spillFinder` in `save-actions.ts`). The CLI and MCP set `spills` when the text tells
-  (`fillsUnmarked`, as in `=B2:B5*2` or `=ROUND(B2:B5,1)`). A sum over the range or an
-  explicit intersection with `@` stays an ordinary formula.
+  (`fillsUnmarked`, as in `=B2:B5*2` or `=ROUND(B2:B5,1)`). A sum over the range, a range
+  given to a LAMBDA (`=LAMBDA(a,SUM(a))(A1:A3)`) or an explicit intersection with `@` stays an
+  ordinary formula.
   Acceptance (`packages/xlsx-gateway/tests/glad/spill-rule.test.ts`)
   `a formula that fills more cells without a spilling function is told, one value never`;
   (`packages/cli/tests/xlsx-recalculation.test.ts`) `a written formula that fills more cells is saved as a dynamic array`.

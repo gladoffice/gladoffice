@@ -348,6 +348,8 @@ export default {
     'Nie otwarto ponownie: {names}. Otwórz z sekcji „Ostatnie pliki”; przeglądarka może poprosić o uprawnienia.',
   openedStoredCopy:
     'Nie można odczytać: {names}. Zamiast tego otwarto kopię przechowywaną przez GladOffice; plik może być nowszy.',
+  openedCutOffSave:
+    'Ostatni zapis został przerwany: {names}. Niektórych stron lub arkuszy może brakować albo mogą pochodzić sprzed tego zapisu. Sprawdź zawartość, a potem zapisz ponownie. Brakujące pozostają w folderze.',
   updateReady: 'Dostępna jest nowa wersja GladOffice. Wczytaj ponownie, aby z niej korzystać.',
   newVersionReload: 'Dostępna jest nowa wersja GladOffice. Wczytaj ponownie, aby kontynuować.',
   reload: 'Wczytaj ponownie',

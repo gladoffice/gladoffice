@@ -125,7 +125,7 @@ const LIFTED_FUNCTIONS = new Set([
   'VALUE',
 ])
 
-/// The index after the call's closing parenthesis.
+/// The index after the call's last argument list: `LAMBDA(…)(…)` has two.
 function callEnd(formula: string, call: FormulaCall): number {
   let depth = 0
   let cursor = formula.indexOf('(', call.end)
@@ -136,7 +136,7 @@ function callEnd(formula: string, call: FormulaCall): number {
       continue
     }
     if (character === '(') depth += 1
-    else if (character === ')' && --depth === 0) return cursor + 1
+    else if (character === ')' && --depth === 0 && formula[cursor + 1] !== '(') return cursor + 1
     cursor += 1
   }
   return formula.length

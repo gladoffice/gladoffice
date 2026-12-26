@@ -217,10 +217,15 @@ it('a written formula that fills more cells is saved as a dynamic array', async 
     address,
     value,
   })
-  await apply(file, [set('C1', '=A1:A2*2'), set('D1', '=SUM(A1:A2)*2')])
+  await apply(file, [
+    set('C1', '=A1:A2*2'),
+    set('D1', '=SUM(A1:A2)*2'),
+    set('E1', '=LAMBDA(a,SUM(a))(A1:A3)'),
+  ])
   const xml = await part(file, 'xl/worksheets/sheet1.xml')
   expect(xml).toContain('<c r="C1" cm="1"><f t="array" ref="C1">A1:A2*2</f>')
   expect(xml).toContain('<f>SUM(A1:A2)*2</f>')
+  expect(xml).not.toContain('r="E1" cm=')
 })
 
 it('a manual-calculation workbook gets the manual_calculation note', async () => {
