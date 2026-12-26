@@ -22,11 +22,17 @@ export function createDocumentZoom(
         : 0)()
   })
 
+  /** null behind another tab or Home too, where it is 0 wide: a zoom fitted to that is nobody's */
+  const shownScroller = () => {
+    const scroller = options.root()?.querySelector('.editor-scroll')
+    return scroller?.clientWidth ? scroller : null
+  }
+
   const rawFitWidth = $derived.by(() => {
     void [st.section, markupExtra]
     return () => {
       if (!st.section) return null
-      const scroller = options.root()?.querySelector('.editor-scroll')
+      const scroller = shownScroller()
       if (!scroller) return null
       return ((scroller.clientWidth - 48) / (twipsToPx(st.section.pageWidth) + markupExtra)) * 100
     }
@@ -47,7 +53,7 @@ export function createDocumentZoom(
     void [st.section, markupExtra]
     return (mode: ZoomFitMode): number | null => {
       if (!st.section) return null
-      const scroller = options.root()?.querySelector('.editor-scroll')
+      const scroller = shownScroller()
       if (!scroller) return null
       const pad = 48
       const wFit =

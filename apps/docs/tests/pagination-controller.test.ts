@@ -53,6 +53,7 @@ afterEach(() => {
   for (const dispose of disposals.splice(0)) dispose()
   for (const editor of editors.splice(0)) editor.destroy()
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
   vi.useRealTimers()
   if (originalFonts) Object.defineProperty(document, 'fonts', originalFonts)
   else Reflect.deleteProperty(document, 'fonts')
@@ -227,6 +228,39 @@ it('Docs pagination disposes listeners, timers and late font callbacks', async (
   expect(own.context.setLastPageNo).toHaveBeenCalledTimes(lastPage)
   expect(own.context.setPageInfo).toHaveBeenCalledTimes(pageInfo)
   expect(own.setHfMeasureEpoch).not.toHaveBeenCalled()
+})
+
+it('Docs pagination waits behind another tab and lays out what changed when the tab is back', async () => {
+  let resized = () => {}
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(callback: () => void) {
+        resized = callback
+      }
+      observe() {}
+      disconnect() {}
+    },
+  )
+  const own = await fixture(3)
+  disposals.push(mountPagination(own.context))
+  const box = vi.mocked(own.scroller.getBoundingClientRect)
+  const shownBox = own.scroller.getBoundingClientRect()
+  const passes = own.measureSingleFlow.mock.calls.length
+
+  box.mockImplementation(() => new DOMRect(0, 0, 0, 0))
+  fonts.dispatchEvent(new Event('loadingdone'))
+  own.editor.commands.setContent({ type: 'doc', content: [paragraph('Edited page')] })
+  await vi.advanceTimersByTimeAsync(2000)
+  expect(own.measureSingleFlow).toHaveBeenCalledTimes(passes)
+  expect(own.setHfMeasureEpoch).not.toHaveBeenCalled()
+  expect(own.context.pageLayoutRef.current?.slices).toHaveLength(3)
+
+  box.mockImplementation(() => shownBox)
+  resized()
+  await vi.advanceTimersByTimeAsync(2000)
+  expect(own.setHfMeasureEpoch).toHaveBeenCalledTimes(1)
+  expect(own.context.pageLayoutRef.current?.slices).toHaveLength(1)
 })
 
 it('Docs pagination measures the whole document as soon as a streamed open settles', async () => {

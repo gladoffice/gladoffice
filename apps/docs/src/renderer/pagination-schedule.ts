@@ -23,6 +23,29 @@ export function streamingPassDelay(
   return Math.max(300, gap - elapsed)
 }
 
+/** Behind another tab or Home nothing has a size, and a pass would put every block on one page:
+ * `hidden()` is then true, and `shown` runs once the scroller has a width again. */
+export function passesWhenShown(scroller: HTMLElement, shown: () => void) {
+  let observer: ResizeObserver | undefined
+  const stop = () => {
+    observer?.disconnect()
+    observer = undefined
+  }
+  const hidden = () => {
+    if (scroller.getBoundingClientRect().width > 0) return false
+    if (!observer) {
+      observer = new ResizeObserver(() => {
+        if (scroller.getBoundingClientRect().width === 0) return
+        stop()
+        shown()
+      })
+      observer.observe(scroller)
+    }
+    return true
+  }
+  return { hidden, stop }
+}
+
 /** Keep typing responsive on long documents. Layout follow-ups only wait for
  * the previous pass's DOM writes to commit. */
 export function editPassDelay(lastDuration: number, followUp: boolean): number {

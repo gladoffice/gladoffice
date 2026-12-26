@@ -58,6 +58,17 @@ the first section's width in about one open in three).
 
 - `Docs pagination measures the whole document as soon as a streamed open settles`
 
+Behind another tab or Home the document has no size (shell.md, Background tabs rest). Its zoom
+is left alone there, and a pagination pass that falls due (a font that arrived, the rest of a
+file, an edit by an agent) waits for the tab, which then lays the pages out once. So the tab
+comes back at the same zoom and the same place. A chosen fit (Fit width, Text width, Fit
+width & height) is fitted again when the window's size changed meanwhile. Known limit: WebKit
+keeps the zoom but puts a frame's scrollers back to their top when the frame is shown again.
+
+- `Docs pagination waits behind another tab and lays out what changed when the tab is back`
+- `Docs keeps its zoom, pages and reading place while another tab or Home is in front`
+  (`e2e/web/docs-view.spec.ts`, desktop and phone)
+
 The first production Svelte mount remains in its existing isolated frame. Embedded
 font adoption, font metrics, lazy-media lookup, sub-editor routing, note-number formats
 and document CSS currently retain

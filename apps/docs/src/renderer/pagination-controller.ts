@@ -77,7 +77,7 @@ import { buildPrintPageGaps } from './pagination-print-gaps'
 import { lastPageFootnoteAreaOf } from './last-page-footnotes'
 import { applyBlockPatches, applyLayoutSpecs } from './pagination-block-patches'
 import { publishPageDebug } from './pagination-debug'
-import { editPassDelay, streamingPassDelay } from './pagination-schedule'
+import { editPassDelay, passesWhenShown, streamingPassDelay } from './pagination-schedule'
 import type { PaginationContext } from './pagination-context'
 
 /** consecutive follow-up passes a pass may schedule for itself */
@@ -358,9 +358,12 @@ export function mountPagination(context: PaginationContext): () => void {
     }
     return blocksKeepSlicing(items, slices, factor) || reject('geometry')
   }
+  // headers and footers measured meanwhile had no size either
+  const whenShown = passesWhenShown(scroller, () => onFontsChanged(true))
   const remeasure = () => {
     if (disposed || editor?.isDestroyed) return
     timer = null
+    if (whenShown.hidden()) return showPending()
     lastPassAt = performance.now()
     const edited = fastEdits
     fastEdits = new Set()
@@ -921,7 +924,7 @@ export function mountPagination(context: PaginationContext): () => void {
       hfTimer = window.setTimeout(() => {
         hfTimer = undefined
         showPending()
-        setHfMeasureEpoch((e) => e + 1)
+        if (!whenShown.hidden()) setHfMeasureEpoch((e) => e + 1)
       }, 300)
     }
     onUpdate()
@@ -985,6 +988,7 @@ export function mountPagination(context: PaginationContext): () => void {
     if (timer) window.clearTimeout(timer)
     if (hfTimer) window.clearTimeout(hfTimer)
     scroller.removeAttribute('data-layout-pending')
+    whenShown.stop()
     stopFonts()
     scroller.removeEventListener('scroll', locate)
     editor?.off('update', onDocUpdate)
