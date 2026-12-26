@@ -7,6 +7,7 @@ import { prepareCommand, type CommandOptions } from './pointer'
 import { CommandQueue } from './command-queue.svelte'
 import { IS_MAC } from '@gladoffice/i18n'
 import type { FrontSignal } from '@gladoffice/platform/front'
+import type { startPinch } from '@gladoffice/ui/pinch'
 import type { PictureDoc } from '../doc'
 import type { Step, TileEdit } from '../history'
 import { en, text as phrase, uiLang, type Key, type Strings } from '../i18n'
@@ -50,7 +51,7 @@ import {
   type ToolId,
 } from '../tools/registry'
 import type { Box, Point, Quad } from '../transform'
-import { fit as fitTo, type Fingers, type View } from '../view'
+import { fit as fitTo, type View } from '../view'
 import type { SelectionRuns } from '../patch'
 
 /** what the editor reads from its props, as they are when read */
@@ -347,7 +348,7 @@ export class EditorState {
   /** the touch points down on the canvas, in viewport pixels */
   readonly touches = new Map<number, [number, number]>()
   /** a two-finger pinch under way (its start), or 'ending' until the last finger lifts */
-  pinching: (Fingers & { view: View }) | 'ending' | null = null
+  pinching: ReturnType<typeof startPinch> | 'ending' | null = null
   cursor = $state('crosshair')
 
   // ---- text ----

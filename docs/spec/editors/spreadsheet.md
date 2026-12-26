@@ -2996,12 +2996,18 @@ not scroll the grid; at the edge it does`.
   follows a finger to its new place. Another sheet opens at a tap on its tab or a press held there,
   not as the finger comes down, so a swipe over the tabs scrolls them and opens none (`a swipe over
 the sheet tabs opens no sheet; a tap and a held finger do`; E2E `Sheets: a swipe over the sheet tabs
-opens no sheet, a tap does`). Scrolling does not glide on after the finger lifts, and two fingers do not zoom (the status bar's zoom does). Acceptance (`apps/sheets/tests/touch-scroll.test.ts`): `a
-one-finger drag scrolls the grid and selects nothing`, `a tap reaches Univer as one press
+opens no sheet, a tap does`). A swipe starting on cells glides to a stop after release. A touch,
+  the grid edge, reduced motion or closing the workbook stops it. Two fingers over cells zoom
+  from 10% to 400%, keeping the same point under their middle. Acceptance
+  (`apps/sheets/tests/touch-scroll.test.ts`): `a swipe glides more slowly to a stop`,
+  `a touch stops the glide`, `the grid edge stops the glide`, `reduced motion stops the glide`,
+  `closing the workbook stops the glide`, `a swipe the system cancels does not glide`,
+  `a pinch keeps the sheet point between the fingers within the zoom limits`,
+  `a one-finger drag scrolls the grid and selects nothing`, `a tap reaches Univer as one press
 where the finger came down`, `a finger held still selects as it moves on`, `Android's own long
-press, which may come first, selects too`, `a second finger,
-or a press the system takes, changes nothing`, `the fill handle, the scroll bars,
-a mouse and a pen keep their drags`, `a finger held still and lifted opens the menu, and a range it
+press, which may come first, selects too`, `lifting either finger ends the pinch without a tap or glide`,
+  `the fill handle, the scroll bars, a mouse and a pen keep their drags`,
+  `a finger held still and lifted opens the menu, and a range it
 was on stays selected`, `a finger held still on a sheet tab opens its menu, which an iPhone does not
 ask for`, `a finger on a header hovers first, which is when Univer shows the grip of an edge`, `a
 drag from beside the fill handle fills, and a tap there is the cell's`, `a finger passing over a
@@ -3009,6 +3015,7 @@ picture scrolls, a tap selects it, and it hears of neither`, `a selected picture
 itself`, `a picture drawn anew under a finger
 keeps no finger: the scroll and the next tap go on`, `a press on a picture never means the fill
 handle, wherever in the picture it is`; E2E (`e2e/web/phone-touch.spec.ts`)
+  `Sheets: the grid glides past the swipe`, `Sheets: a pinch zooms about the cell between the fingers`,
   `Sheets: a finger scrolls the grid, and a tap selects a cell`, `Sheets: a finger held still opens
 the menu of the cells`, `Sheets: a finger widens a column by its edge`, `Sheets: a finger scrolls
 from a picture, again and again, and a tap still selects a cell`, `Sheets: a tap on a picture selects
