@@ -405,7 +405,10 @@ Target: `GroupElement` (A/types.ts:229).
 - Each child reads its own XML as it would on the slide. Saving, reopening and
   ungrouping keep names, picture effects, decorative marks, picture fill crops, visibility,
   connector ends and links. A hidden child never shifts another child's link in
-  `slides read` (`group children keep the same properties as on the slide through an edit and ungroup`).
+  `slides read` (`group children keep the same properties as on the slide through an edit and ungroup`;
+  every property of every kind of child, `tests/group-leaves.test.ts`: `is read as on the slide,
+whatever it has, and keeps it through a later edit`, `is saved as on the slide, whatever it is
+given`).
 - Group rotation → `rotation`. (a)
 - Group flips mirror child positions and geometry recursively, including the subgroups
   that hold a shape and its text; text stays readable
