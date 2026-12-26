@@ -3240,9 +3240,11 @@ saves its drawing and undoes`;
   notation of whoever saved the file (`4,00` is `4.00`). A condition such as greater than "Apple"
   compares texts in the order Sort has (Region formats); Univer lets none through. Top 10, averages and
   spans such as this week keep the limits the file holds: a changed cell or another column does not
-  count them again, and neither does applying the filter again. Rows hidden by a colour, icon or
-  unknown criterion are shown at that first change, while the criterion stays in the file, where
-  Excel applies it again. A row hidden by hand stays hidden when the filter changes, moves, is taken
+  count them again, and neither does applying the filter again. The grid tests a colour or icon
+  against the fill, font colour or icon shown on each cell, even when values are equal.
+  Acceptance (`format-file.test.ts`): `a filter change distinguishes equal values by their fill and icon`.
+  An unknown criterion stays in the file and lets every row through at that first change.
+  A row hidden by hand stays hidden when the filter changes, moves, is taken
   off or goes with its header. The sort and the hidden buttons are kept by the save, while a filter
   covers the same cells (`keepFilterParts`), also when it was dragged elsewhere with them: one taken
   off and set again over the same cells has them back, though neither hides a row. A table's filter:
