@@ -26,7 +26,7 @@ interface OpenedCell {
   /** what stands in its w:tc after the properties */
   content: string
   /** its row, and which cell of that row's XML it is */
-  at: { row: number; cell: number }
+  at: { row: number; cell: number }[]
 }
 
 /** the cells of the editor's row: it has none for one merged into the cell above */
@@ -66,10 +66,10 @@ function asOne(parts: readonly (OpenedCell | undefined)[]): MergedCell {
     const start = starts[Math.floor(source / MERGED_FROM)]
     return start === undefined ? null : start + (source % MERGED_FROM)
   }
-  const { block, node, model, at } = held[0]!
+  const { block, node, model } = held[0]!
   return {
     block,
-    at,
+    at: held.flatMap((part) => part.at),
     node: {
       ...node,
       content: held.flatMap((part) => renumbered(part.node, (at) => part.start + at).content ?? []),
@@ -126,7 +126,7 @@ export function cellWriter(
         const content = contents[r]![at.cell]
         const own = row.content![c]!
         if (content !== undefined)
-          cells.set(own.attrs!.cellPlace, { block, node: own, model: cell, content, at })
+          cells.set(own.attrs!.cellPlace, { block, node: own, model: cell, content, at: [at] })
       }
     return cells
   }
@@ -204,18 +204,21 @@ export function cellWriter(
       if (!around.has(block)) around.set(block, controlsAround(bareXml(block)))
       const { rows, cells } = around.get(block)!
       // a row's cells may come from others, the row itself is the one it was read as
-      const sources = table.content!.map(({ attrs }, r) =>
-        opened[r]!.some(Boolean) ? ((attrs?.rowSource as number | null | undefined) ?? null) : null,
+      const sources = table.content!.map(({ attrs }) =>
+        attrs?.rowSource == null ? [] : [attrs.rowSource as number],
       )
       const withCells = (row: string, r: number) => {
-        const own = sources[r]
-        if (own == null || model.keepRows?.[r] != null || !cells[own]?.length) return row
+        if (model.keepRows?.[r] != null) return row
         const live = shown(model.rows[r])
-        const from = model.rows[r]!.filter((cell) => !cell.gridGap).map((cell) => {
-          const at = opened[r]![live.indexOf(cell)]?.at
-          return at?.row === own ? at.cell : null
-        })
-        return withControlsAround(row, 'tc', from, cells[own]!, placed)
+        const from = model.rows[r]!.filter((cell) => !cell.gridGap).map(
+          (cell) => opened[r]![live.indexOf(cell)]?.at ?? [],
+        )
+        for (const own of new Set(from.flat().map((at) => at.row))) {
+          if (!cells[own]!.length) continue
+          const places = from.map((parts) => parts.map((at) => (at.row === own ? at.cell : -1)))
+          row = withControlsAround(row, 'tc', places, cells[own]!, placed)
+        }
+        return row
       }
       return withControlsAround(xml, 'tr', sources, rows, placed, withCells)
     },

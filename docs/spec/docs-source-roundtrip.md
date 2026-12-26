@@ -481,11 +481,12 @@ engine.
   between the cell's own paragraphs (`withTables`, `packages/docx-engine/src/glad/nested-tables.ts`).
   Only a cell that itself holds what no patch writes (text turned in a frame) is generated whole, and
   loses what the editor does not write. Where it would drop a content control, the save is refused. A
-  control or custom XML element around rows or cells stays around those that still stand together
+  control or custom XML element follows its rows or cells through shifts and merges
   (`controlsAround`, `packages/docx-engine/src/glad/rows.ts`). A control holding only a nested table
   moves with it exactly once when a paragraph moves past it, even beside an empty control.
-  - `adding a column keeps custom XML around rows and cells`
-  - `dragging a paragraph past a nested table keeps the control around the table alone`
+  - `a control follows its cell up a row`, `merging two controlled cells keeps both controls`
+  - `a row of vertical continuations keeps its row control`, `a cell after a horizontal merge keeps its control`
+  - `adding a column keeps custom XML around rows and cells`, `dragging a paragraph past a nested table keeps the control around the table alone`
   - `a paragraph dragged behind a nested table is saved there, with none before it`, and with one
   - `a drop cap and a new nested table leave all the cell holds` (`cell-rebuilt-save.test.ts`, as those below)
   - `saves with a row of only merged-down cells`

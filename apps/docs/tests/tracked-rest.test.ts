@@ -620,6 +620,24 @@ describe('the cells of a row', () => {
     })
   })
 
+  it('a pasted vertical merge at the bottom right stays selected and reopens merged', async () => {
+    const { bytes } = saved(
+      await editAndSave(START, (editor) => {
+        track(editor)
+        const { tr, doc } = editor.state
+        const at = (word: string) => doc.resolve(after(editor, word)).before(-1)
+        editor.view.dispatch(tr.setSelection(CellSelection.create(doc, at('K1'), at('K4'))))
+        paste(editor, '<table><tr><td>A</td><td rowspan="2">B</td></tr><tr><td>C</td></tr></table>')
+        expect((editor.state.selection as CellSelection).$headCell.nodeAfter!.textContent).toBe('B')
+      }),
+    )
+    await editAndSave(bytes, (editor) => {
+      const row = editor.state.doc.firstChild!.firstChild!
+      expect(row.lastChild!.attrs.rowspan).toBe(2)
+      expect(row.lastChild!.textContent).toBe('B')
+    })
+  })
+
   it('a vertical merge moved by a paste does not pair cells in different columns below it', async () => {
     const body = START.replace(cell('K2'), cell('K2', '<w:vMerge w:val="restart"/>')).replace(
       cell('K4'),
