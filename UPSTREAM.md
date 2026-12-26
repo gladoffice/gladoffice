@@ -18,7 +18,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 181           |
-| pptx-engine  | `6f20ab6380`    | 278           |
+| pptx-engine  | `6f20ab6380`    | 282           |
 | pptx-ops     | `6f20ab6380`    | 37            |
 | pptx-render  | `6f20ab6380`    | 27            |
 | xlsx-gateway | `6f20ab6380`    | 2700          |
@@ -209,7 +209,8 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
   (`tests/glad/layout-frames.test.ts`); the text of merged cells; a save checks what it writes
   (`tests/glad/save-check.test.ts`), leaves a list of content types nobody edited as it is
   (`tests/content-types-prune.test.ts` has it edited first), and puts a changed slide's children in
-  order (`tests/glad/narration-timing.test.ts`).
+  order (`tests/glad/narration-timing.test.ts`); a table that leaves a scaled group has its columns
+  and rows scaled (`src/glad/table-scale.ts`). Test: `tests/ungroup-table.test.ts`.
 - `src/generate.ts`, `src/index.ts`, `src/media-insert.ts`, `src/table-edit.ts`, `src/theme-apply.ts`,
   `src/animation.ts`: text of the document never reaches `String.replace` as a pattern. Test:
   `tests/glad/replacement-patterns.test.ts`.

@@ -23,6 +23,7 @@ import {
   addChart,
   addElement,
   addMedia,
+  appendRawElements,
   createBlankPptx,
   elementSpid,
   getSlideAnimations,
@@ -299,6 +300,30 @@ describe('a changed group saved onto the original pptx', () => {
       'text',
       'shape',
     ])
+  })
+
+  it('a table of a scaled group keeps its drawn columns and rows through Ungroup and a save', async () => {
+    const pptx = await openPptx(await createBlankPptx())
+    const cell = '<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p/></a:txBody><a:tcPr/></a:tc>'
+    const table =
+      '<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="14" name="Table 14"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr>' +
+      xfrm('p:xfrm', 0, 0, 7315200, 1828800) +
+      '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr/>' +
+      '<a:tblGrid><a:gridCol w="1828800"/><a:gridCol w="5486400"/></a:tblGrid>' +
+      `<a:tr h="1828800">${cell}${cell}</a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>`
+    appendRawElements(pptx, 0, [
+      '<p:grpSp><p:nvGrpSpPr><p:cNvPr id="20" name="Group 20"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>' +
+        `<p:grpSpPr>${GROUP}</p:grpSpPr>${table}${BAR}</p:grpSp>`,
+    ])
+    const { doc, base, group } = await open(await savePptx(pptx))
+    ungroupElements(doc, doc.pages[0]!, [group.id])
+    const saved = await savePptxOnto(doc, base)
+    await valid(saved.bytes)
+    const slide = slideOf(saved.bytes)
+    expect(slide).not.toContain('<p:grpSp>')
+    const columns = [...slide.matchAll(/<a:gridCol w="(\d+)"/g)].map((m) => Number(m[1]))
+    expect(columns).toEqual([914400, 2743200])
+    expect(slide).toContain('<a:tr h="914400">')
   })
 
   it('a chart changed in a group keeps its workbook', async () => {

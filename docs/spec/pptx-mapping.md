@@ -409,6 +409,9 @@ Target: `GroupElement` (A/types.ts:229).
   every property of every kind of child, `tests/group-leaves.test.ts`: `is read as on the slide,
 whatever it has, and keeps it through a later edit`, `is saved as on the slide, whatever it is
 given`).
+- A table that leaves a scaled group takes the scale into its columns and rows, not only its
+  frame (`packages/pptx-engine/tests/ungroup-table.test.ts`; `a table of a scaled group keeps its
+drawn columns and rows through Ungroup and a save`).
 - Group rotation → `rotation`. (a)
 - Group flips mirror child positions and geometry recursively, including the subgroups
   that hold a shape and its text; text stays readable

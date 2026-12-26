@@ -153,7 +153,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Slides: `applyHeaderFooter` of the CLI and MCP (`slides_apply`) does not know the Header & Footer boxes made in Slides and adds a second set. Deleting them there was taken back on 2026-12-26: it also removed boxes the settings do not name.
     - [ ] Slides and Design, rare: a copy of a Header and Footer box, retyped and renamed, still goes with the next change of the footer until the file is reopened, as it carries the box's mark (`footer/footer.ts`, 2026-12-26).
     - [x] Home on a wide window: the template cards fetch their pictures at full size (about 2 MB of the 3.3 MB of a first visit; up to 364 KB for a box of 267 × 178 px). Show a small picture of the card, or a smaller size of each picture (docs/perf.md, dev.5) — done, 1,500 KB became 80 KB (architecture.md, Card pictures).
-    - [ ] Slides, rare: a table inside a scaled PowerPoint group (PowerPoint groups no table, other apps do) gets its unscaled column widths after Ungroup and a save: scale `a:gridCol` and `a:tr` when the group is taken apart (`ungroupElement`); writing the group's shapes again instead turned its charts into pictures.
+    - [x] Slides, rare: a table inside a scaled PowerPoint group (PowerPoint groups no table, other apps do) gets its unscaled column widths after Ungroup and a save — done, ungroup-table.test.ts
   - Sheets
     - [x] Renaming a table header that a formula names keeps the old column name, and Excel repairs the file; needs an editor step with Undo — done, aff1b0afe8
     - [x] An empty, number, date or formula table header, or a sheet over 64 MiB, keeps the old column name in the saved file — done, aff1b0afe8 (a sheet too large to rewrite now refuses the save)

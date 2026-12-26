@@ -10,6 +10,7 @@ import { Buffer } from 'buffer'
 import { withMasterFrames } from './glad/layout-frames'
 import { checkParts, typesUntouched } from './glad/save-check'
 import { slideInOrder } from './glad/slide-order'
+import { scaleTableGrid } from './glad/table-scale'
 import { dropSlideFromCustomShows, parseCustomShows } from './custom-shows'
 import { readShowSetup, setShowSetup } from './show-setup'
 import { isLockedXml, patchAspectLockXml, patchLockXml } from './object-lock'
@@ -7290,7 +7291,8 @@ function memberPlacedAt(
     t.flipV === to.flipV &&
     (['x', 'y', 'cx', 'cy'] as const).every((k) => t.offset[k] === to.offset[k])
   if (there && isObjectBlock(xml) && !isMathChoiceBlock(xml)) return xml
-  return inEachBranch(xml, write, { ...el, transform: to })
+  const placed = inEachBranch(xml, write, { ...el, transform: to })
+  return el.type === 'table' ? scaleTableGrid(placed, t.offset, to.offset) : placed
 }
 
 const OWN_XFRM_BLOCK_RE = /<([ap]):xfrm(?:\s[^>]*[^/>])?>([\s\S]*?)<\/\1:xfrm>/
