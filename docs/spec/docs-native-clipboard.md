@@ -121,7 +121,8 @@ again in document order, which Track Changes does not record.
 
 A copied chart names the original's data part while both show the same data. Once one of them
 is changed, the save gives the copy a chart part, workbook, style and colours of its own
-(`glad/chart-copy.ts` in the engine); its pictures and a linked workbook stay shared.
+(`glad/chart-copy.ts` in the engine). Its pictures and a linked workbook stay shared.
+Copying the relationships alone does not load the workbook editor.
 
 Known limits:
 
@@ -241,7 +242,8 @@ Acceptance:
 Pasted content never adds a third-party request or foreign CSS to the page, whatever
 headers the host serves (the app's CSP is a second wall, not the first). A pasted
 inline picture keeps only a `data:` image (or a picture of the open document) from
-its `src`. Colours reach inline styles only as
+its `src`. A data image pasted from Markdown without dimensions saves at its natural size.
+Colours reach inline styles only as
 six hex digits (an OOXML highlight also by its name): run colour, highlight, shading,
 outline, glow and border; paragraph shading and border lines; table fill, cell fill,
 cell text colour, cell and table border lines; list marker colour. This holds for
@@ -253,6 +255,7 @@ Paragraph and table cell alignment reach styles only as CSS `text-align` keyword
 Acceptance:
 
 - `Docs paste keeps a remote inline picture out of the page`
+- `a Markdown paste saves an embedded picture at its natural size`
 - `Docs paste keeps colours from clipboard payloads as hex values`
 - `Docs renders colours from an opened document only as hex values`
 
@@ -275,6 +278,9 @@ matched to the HTML's pictures by their order, in the line of text and in table 
 size the HTML gives, with its alternative text. A picture cropped in Word pastes whole, at
 the same scale. Paste Options and the Paste Special field keep them. Header, footer and text
 box editors take them the same way, with resize handles and Image Format available immediately.
+Replacing a copy changes only that copy, even in a table with a text box. A text box and
+its VML twin share the drawing. Headers and footers keep the picture when it floats,
+including on first and even pages and inside a text box.
 
 What cannot be had, on the web or in the desktop app:
 
@@ -312,6 +318,9 @@ Acceptance (`apps/docs/tests/paste-word.test.ts`, `paste-word-picture.test.ts`):
 - `text and pictures from Word paste on a line with "<text>"`
 - `Paste Options keeps the pictures of a Word paste for the next choice`
 - `a picture in a table copied from Word stays in its cell`
+- `replacing a copied picture in a table with a text box changes only the copy`
+- `a picture pasted into a header stays when set in front of text`
+- `a footer text box keeps a pasted picture with square wrapping`
 - `pictures pasted from Word keep their alternative text in paragraphs and cells`
 - `a picture pasted from Word into a header can be resized immediately`
 - `a picture cropped in Word pastes whole, not squeezed into the cropped size`

@@ -30,7 +30,7 @@ export {
 } from './page-helpers'
 export type { AnchorPlacement, InlineSdt, LeftOutText, WordArtPaint } from './model'
 export { editedChart, type ChartEdit } from './chart-copy'
-export { retargetOf, standInPictures, tableBlock, textboxBlock } from './picture-blocks'
+export { standInPictures, textboxBlock } from './picture-blocks'
 export type { EditorSaveBlock } from './picture-blocks'
 export { paraIdOf } from './para-id'
 export { onPicture } from './picture-runs'

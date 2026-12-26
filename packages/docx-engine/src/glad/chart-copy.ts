@@ -6,11 +6,9 @@ import { patchChartPartXml, type ChartPatch } from '../chart'
 import { CHART_COLOR_STYLE_CONTENT_TYPE, CHART_STYLE_CONTENT_TYPE } from '../chartex-build'
 import { parseRels, resolveRelationshipTargetPath } from '../parse-package'
 import { findChartWorkbookPath, type ParsedDocFull } from '../patch'
+import { relationshipPartPath } from '../resource-cleanup'
 import { escapeXmlAttr } from '../xml-utils'
 import { docxPartBase64 } from './read-part'
-
-// The PowerPoint and Excel engines it needs would be half of what Docs loads to open.
-const workbooks = () => import('./chart-workbook')
 
 export type ChartEdit = { partPath: string; patch: ChartPatch }
 
@@ -25,9 +23,10 @@ export async function editedChart(parsed: ParsedDocFull, edit: ChartEdit) {
   const held = path && (await docxPartBase64(originalBytes, path))
   if (!path || !held) return { xml }
   // a workbook we cannot read stays as it is and never stops the save
+  // The PowerPoint and Excel engines it needs would be half of what Docs loads to open.
   const base64 =
     patch.categories || patch.series
-      ? await (await workbooks()).editWorkbook(held, opened, edit).catch(() => held)
+      ? await (await import('./chart-workbook')).editWorkbook(held, opened, edit).catch(() => held)
       : held
   return { xml, workbook: { path, base64 } }
 }
@@ -49,7 +48,6 @@ export async function ownChart(
 ): Promise<string | null> {
   const own = await editedChart(parsed, edit)
   if (!own) return null
-  const { relsPathFor } = await workbooks()
   // beside the opened part, where its other relationships go on pointing right
   const dir = edit.partPath.slice(0, edit.partPath.lastIndexOf('/') + 1)
   const n = freeNumber(
@@ -58,7 +56,7 @@ export async function ownChart(
   )
   const xlsx = `embeddings/workbook${n}.xlsx`
   let relsXml = ''
-  for (const [id, rel] of await parseRels(zip, relsPathFor(edit.partPath))) {
+  for (const [id, rel] of await parseRels(zip, relationshipPartPath(edit.partPath))) {
     const { type, target, targetMode } = rel
     const outside = targetMode === 'External'
     const from = outside ? null : resolveRelationshipTargetPath(edit.partPath, target)
@@ -77,7 +75,7 @@ export async function ownChart(
   }
   relsXml = `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${relsXml}</Relationships>`
   const path = `${dir}chart${n}.xml`
-  const relsPath = relsPathFor(path)
+  const relsPath = relationshipPartPath(path)
   rels.set(relsPath, relsXml)
   const { workbook } = own
   if (workbook) books.push({ xlsxPath: dir + xlsx, relsPath, relsXml, base64: workbook.base64 })
