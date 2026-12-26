@@ -83,7 +83,9 @@ test('measure large saves, folder reopen and PDF printing', async ({ page }, inf
   await frame.getByText('Normal (150 dpi)').waitFor()
   const [print] = await time(async () => {
     await frame.getByTestId('print-submit').click()
-    await page.waitForFunction('window.gladofficePdfPrinted === 1')
+    await page.waitForFunction(
+      () => (window as unknown as { gladofficePdfPrinted: number }).gladofficePdfPrinted === 1,
+    )
   })
   console.log(JSON.stringify({ big, folder, pdfSave, print }))
 })

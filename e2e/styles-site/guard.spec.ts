@@ -11,7 +11,8 @@ test('no page reaches a live site, in the test’s own context or in one it open
   for (const p of [page, await context.newPage()]) {
     const foreign = outsideRequests(p)
     const all = outsideRequests(p, { ours: true })
-    await p.goto('/styles/calendar')
+    // no page of the site: a --local-assets build's own policy stops pictures of other origins
+    await p.goto('about:blank')
     // the live site would answer 404
     const ours = 'https://img0.gladoffice.com/no-such-picture.webp'
     const answered = p.waitForResponse(ours)
@@ -19,7 +20,6 @@ test('no page reaches a live site, in the test’s own context or in one it open
       new Image().src = src
     }, ours)
     expect((await answered).status()).toBe(204)
-    // opened, not drawn: the page's own policy would stop the picture before guard.ts does
     const other = 'https://example.com/'
     await expect(p.goto(other)).rejects.toThrow()
     expect(foreign).toEqual([other])
