@@ -395,7 +395,10 @@ export async function mountEditor(
               controller && !controller.editor.isDestroyed ? controller.editor.getJSON() : null,
           },
           sourceFormat === 'txt' || sourceFormat === 'html'
-            ? (await import('./text-format-adapter')).createTextFormatAdapter(sourceFormat)
+            ? (await import('./text-format-adapter')).createTextFormatAdapter(
+                sourceFormat,
+                context.conversion,
+              )
             : undefined,
         )
       : undefined

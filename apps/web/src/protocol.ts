@@ -46,6 +46,8 @@ export type ShellToEditor =
       file?: OfficeFile
       /** `file` is not what the tab's own file holds (`EditorContext.unsaved`) */
       unsaved?: boolean
+      /** a hidden editor's (`EditorContext.conversion`) */
+      conversion?: true
       /** the theme in effect: a frame cannot be trusted to see the system setting */
       theme: 'light' | 'dark'
       lang: Lang

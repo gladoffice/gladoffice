@@ -19,8 +19,7 @@ serves both the worker and an inline parse.
 The Docs browser entry installs the converter on the UI thread. It reuses the HTML
 import Docs already uses for `.html` files (`apps/docs/src/web/text-format-adapter.ts`):
 the HTML is parsed detached (no authored node is mounted, no script runs, no
-resource is fetched); scripts, styles, frames, forms, media elements and what the HTML
-hides (docs-format-entry.md) are removed;
+resource is fetched); scripts, styles, frames, forms and media elements are removed;
 the rest becomes Markdown (`htmlToMarkdown`) and then a docx through the Markdown
 import. Headings, paragraphs, bold, italic, strikethrough, links, lists, tables and
 `data:` images (which is how MHT chunks carry theirs) show; colours, fonts, sizes

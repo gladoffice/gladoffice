@@ -25,6 +25,8 @@ const diagnostic = (code: string, severity: 'warning' | 'error'): MarkdownDiagno
 interface HtmlImportOptions {
   /** Show merged table cells unmerged instead of refusing the page. */
   unmergeCells?: boolean
+  /** Leave out what the page's own markup hides, for a file that is not saved back. */
+  dropHidden?: boolean
 }
 
 /**
@@ -49,15 +51,18 @@ export async function importHtml(
   if (html.querySelectorAll('*').length > MARKUP_LIMITS.maxHtmlElements)
     return { ok: false, diagnostics: [diagnostic(FILE_TOO_COMPLEX, 'error')] }
   const diagnostics: MarkdownDiagnostic[] = []
-  // only what the body holds: a body hidden whole waits for its script to show it
-  const hidden = [
-    ...html.body.querySelectorAll<HTMLElement>('template,noscript,[hidden],[style]'),
-  ].filter(({ localName, style, hidden }) =>
-    // the element's own `display` wins over the `hidden` attribute
-    style.display ? style.display === 'none' : hidden || /^(template|noscript)$/.test(localName),
-  )
-  if (hidden.length) diagnostics.push(diagnostic('html-hidden-removed', 'warning'))
-  for (const element of hidden) element.remove()
+  if (options.dropHidden) {
+    // only what the body holds: a body hidden whole waits for its script to show it
+    const hidden = [
+      ...html.body.querySelectorAll<HTMLElement>('template,noscript,[hidden],[style]'),
+    ].filter((el) =>
+      // the element's own `display` wins over the `hidden` attribute
+      el.style.display
+        ? el.style.display === 'none'
+        : el.matches('template,noscript,[hidden]:not([hidden="until-found" i])'),
+    )
+    for (const element of hidden) element.remove()
+  }
   const merged = [...html.querySelectorAll('[colspan],[rowspan]')].filter(
     (node) =>
       Number(node.getAttribute('colspan') ?? 1) > 1 ||

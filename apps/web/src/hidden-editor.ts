@@ -341,6 +341,7 @@ function mountIsland(
         theme: 'light',
         lang: options.lang,
         ai: false,
+        conversion: true,
         agentSessionId: sessionId,
       } satisfies ShellToEditor,
       location.origin,

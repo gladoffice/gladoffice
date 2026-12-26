@@ -1032,6 +1032,23 @@ it.each(['txt', 'html'] as const)(
   },
 )
 
+it.each([true, false])(
+  'Docs browser entry leaves out what an HTML page hides only for a conversion (%s)',
+  async (conversion) => {
+    const file: OfficeFile = {
+      id: 'hidden-html',
+      name: 'page.html',
+      bytes: new TextEncoder().encode('<p>Seen</p><p hidden>Secret</p>'),
+      mimeType: 'text/html',
+      lastModified: 1,
+    }
+    const view = await open(file, undefined, { conversion })
+    await editorReady('Seen')
+    const markdown = await view.handle.save({ format: 'md', agent: true })
+    expect(new TextDecoder().decode(markdown.bytes).includes('Secret')).toBe(!conversion)
+  },
+)
+
 it('Docs browser entry routes injected legacy conversion through save and recovery', async () => {
   const editing = await docx()
   const file: OfficeFile = {

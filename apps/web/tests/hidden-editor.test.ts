@@ -195,6 +195,7 @@ it('an island kind mounts in a hidden frame and talks only to its caller', async
     theme: 'light',
     lang: 'fr',
     ai: false,
+    conversion: true,
     file: { name: 'Data.xlsx' },
   })
   const port = (transfer as MessagePort[])[0]!

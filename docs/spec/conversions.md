@@ -930,7 +930,9 @@ Docs`, `allTargetExtensions lists each extension once`.
   frame, a page kind in a container in the shell page, each laid out at 1280 × 900,
   transparent, inert, `aria-hidden`, behind everything, initialized like a tab (light
   theme, the UI language, no AI, a new agent session id) but talking only to the runner:
-  no tab, no recent file, no recovery copy, no notice. A page kind gets a platform whose
+  no tab, no recent file, no recovery copy, no notice. A frame's editor is told that it only
+  converts (`EditorContext.conversion`; Docs then leaves out what an HTML page hides,
+  docs-format-entry.md). A page kind gets a platform whose
   `dialogs` record an alert as the file's note and answer a confirm with its default (OK),
   and whose `files`, `settings` and `autosave` write nothing (settings are still read).
   API: `openHidden(file, kind, { lang, signal?, pageEditor?, mountTimeoutMs?, idleMs? })` →

@@ -4,7 +4,7 @@ import { decodeText, encodeText, type OfficeFile } from '@gladoffice/platform'
 import type { JSONContent } from '@tiptap/core'
 import { createMarkdownSession } from '../src/web/markdown-session'
 import { createTextFormatAdapter } from '../src/web/text-format-adapter'
-function harness(format: 'txt' | 'html') {
+function harness(format: 'txt' | 'html', conversion = false) {
   let document: JSONContent | null = null
   const session = createMarkdownSession(
     {
@@ -15,7 +15,7 @@ function harness(format: 'txt' | 'html') {
       },
       readDocument: () => document,
     },
-    createTextFormatAdapter(format),
+    createTextFormatAdapter(format, conversion),
   )
   return {
     session,
@@ -107,31 +107,45 @@ it('Docs HTML sessions preserve clean bytes and report semantic conversion limit
 const paragraphWith = (document: JSONContent, text: string): JSONContent =>
   document.content!.find((block) => JSON.stringify(block).includes(text))!
 
-it('Docs HTML sessions leave out what the page hides and name it', async () => {
+it('Docs HTML sessions keep what the page hides through an edit and its save', async () => {
+  const view = harness('html')
+  await view.session.open(
+    source(
+      '<html><head><style>.open{display:block!important}</style></head><body><p>Body</p>' +
+        '<section hidden="until-found"><p>Found by a search</p></section>' +
+        '<p class="open" style="display:none">Shown by the style sheet</p></body></html>',
+      'html',
+    ),
+  )
+  paragraphWith(view.document, 'Body').content![0].text = 'Edited body'
+  const capture = await view.session.serialize()
+  const saved = capture.ok ? decodeText(capture.file.bytes)!.text : ''
+  for (const words of ['Edited body', 'Found by a search', 'Shown by the style sheet'])
+    expect(saved).toContain(words)
+})
+
+it('a conversion of an HTML page leaves out what the page hides', async () => {
   const open = async (body: string) => {
-    const view = harness('html')
+    const view = harness('html', true)
     const opened = await view.session.open(source(`<html>${body}</html>`, 'html'))
     if (!opened.ok) throw new Error(JSON.stringify(opened.diagnostics))
-    return {
-      text: JSON.stringify(view.document),
-      codes: opened.diagnostics.map((item) => item.code),
-    }
+    return JSON.stringify(view.document)
   }
-  const { text, codes } = await open(
+  const text = await open(
     '<body><p>Seen <span style="display:none">SECRET</span>words</p><p hidden>SECRET</p>' +
       '<div style="color:red; display: none !important"><p>SECRET</p></div>' +
       '<table style="display:none"><tr><td colspan="2">SECRET</td></tr></table>' +
       '<template><p>SECRET</p></template><noscript><p>SECRET</p></noscript>' +
       // the page's own display wins over the attribute
-      '<p hidden style="display:block">Shown</p><details><summary>More</summary>Folded</details></body>',
+      '<p hidden style="display:block">Shown</p><details><summary>More</summary>Folded</details>' +
+      // a browser reveals it to a search or a link
+      '<section hidden="until-found"><p>Findable</p></section></body>',
   )
   expect(text).not.toContain('SECRET')
-  for (const words of ['Seen ', 'words', 'Shown', 'More', 'Folded']) expect(text).toContain(words)
-  expect(codes).toContain('html-hidden-removed')
-  // a page hidden whole until its script runs still opens with its words
-  const waiting = await open('<body style="display:none"><p>Body</p></body>')
-  expect(waiting.text).toContain('Body')
-  expect(waiting.codes).not.toContain('html-hidden-removed')
+  for (const words of ['Seen ', 'words', 'Shown', 'More', 'Folded', 'Findable'])
+    expect(text).toContain(words)
+  // a page hidden whole until its script runs still gives its words
+  expect(await open('<body style="display:none"><p>Body</p></body>')).toContain('Body')
 })
 
 it('Docs HTML sessions keep the title, language, anchors and picture sizes of an edited page', async () => {
