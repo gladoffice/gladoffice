@@ -99,8 +99,8 @@ function clearFollowers(runtime: UniverRuntime, { current: state }: StateRef, pa
 // Paste and fill write mutations directly. By the end of the step only untouched followers are held.
 function afterCopy(runtime: UniverRuntime, stateRef: StateRef) {
   const injector = runtime.univer.__getInjector()
-  const step = injector.get(IUndoRedoService).pitchTopUndoElement()!
-  step.redoMutations.forEach(({ id, params }) => {
+  const step = injector.get(IUndoRedoService).pitchTopUndoElement()
+  step?.redoMutations.forEach(({ id, params }) => {
     if (id !== SetRangeValuesMutation.id) return
     const { redos, undos } = clearFollowers(runtime, stateRef, params)
     for (const redo of redos) injector.get(ICommandService).syncExecuteCommand(redo.id, redo.params)
