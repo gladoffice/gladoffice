@@ -142,10 +142,14 @@ export async function importFilePages(
     assertCopyAllowed(src);
     // a signed file grows by a revision, which cannot take fields in, and an encrypted one is not
     // read for it: the answers stay as text
-    if (hasForm(src) && (countSignatures(doc) || isEncrypted(doc))) await flattenForms(src);
+    const signed = countSignatures(doc);
+    if (hasForm(src) && (signed || isEncrypted(doc))) await flattenForms(src);
+    // Only the incoming pages can be rewritten before an incremental save.
+    if (signed && indices?.length && leavesOut(src, indices))
+      return importFilePages(doc, await extractPages(src, indices), insertIndex);
     const list = indices ?? Array.from({ length: src.pageCount }, (_, i) => i);
     const count = importPages(doc, src, insertIndex, list);
-    if (countSignatures(doc)) linkPopups(doc, src, list, insertIndex);
+    if (signed) linkPopups(doc, src, list, insertIndex);
     const m = doc.m;
     // only annotations refer back to their file: scans and plain pages free its memory now
     if (list.some((i) => m.EPDFPage_GetAnnotCountRaw(src.handle, i) > 0)) {

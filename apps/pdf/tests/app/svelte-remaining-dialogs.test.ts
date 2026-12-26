@@ -11,6 +11,7 @@ import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { protectActions, signStore } from '@/app/protect/protectActions';
+import { annotationActions } from '@/app/annotations/annotationActions';
 import { undoDocumentOp } from '@/app/document/runDocumentOp';
 import { openFile } from '@/app/hooks/fileActions';
 import { PdfDocument } from '@/engine/pdfium/document';
@@ -149,6 +150,23 @@ function createFromOpenDocument() {
   flushSync();
   return { close, openNew };
 }
+
+it('PDF Add files Create includes an unsaved comment without rewriting the open document', async () => {
+  await annotationActions.create(0, {
+    subtype: ANNOT.TEXT,
+    contents: 'Keep me',
+    rect: { left: 50, bottom: 600, right: 70, top: 620 },
+  });
+  const write = vi.spyOn(documentStore.getState().doc!, 'rawSave');
+  const { close, openNew } = createFromOpenDocument();
+  await waitFor(() => expect(screen.getByText('PDF · 2 pages')).toBeInTheDocument());
+  expect(write).not.toHaveBeenCalled();
+  click(screen.getByTestId('add-files-submit'));
+  await waitFor(() => expect(close).toHaveBeenCalledOnce());
+  const made = await PdfDocument.open(openNew.mock.calls[0]![0].bytes);
+  expect(readAnnotations(made, 0)[0]!.contents).toBe('Keep me');
+  made.dispose();
+});
 
 it('PDF Add files Create asks for the owner password of an open document that does not allow copying', async () => {
   await documentStore.getState().openBytes({ name: 'locked.pdf', bytes: await noCopyPdf() });

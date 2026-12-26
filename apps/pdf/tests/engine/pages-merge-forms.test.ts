@@ -82,7 +82,7 @@ function filledForm(name: string, amount: string, extra = ''): Uint8Array {
         num: 27,
         body: widget(
           500,
-          '/FT /Btn /T (Clear) /Ff 65536 /A << /S /ResetForm /Fields [(a)] /Next << /S /JavaScript /JS (app.alert\\("a, b"\\); f\\("a, c"\\); x == "a") >> >>',
+          '/FT /Btn /T (Clear) /Ff 65536 /A << /S /ResetForm /Fields [(a)] /Next << /S /JavaScript /JS (app.alert\\("a, b"\\); f\\("a, c"\\); x == "a" || "a" == x) >> >>',
         ),
       },
       { num: 28, body: widget(700, text('Secret', `Hidden-${name}`), 4) },
@@ -187,7 +187,7 @@ it('two filled copies of one form keep their own values, choices and calculation
   const hex = (s: string) => Buffer.from(s, 'latin1').toString('hex');
   expect(text.includes(`/Fields [<${hex('a_2')}>]`)).toBe(true);
   // a list of field names follows them; a text that names something else stays
-  expect(text.includes(hex('app.alert("a_2, b_2"); f("a, c"); x == "a"'))).toBe(true);
+  expect(text.includes(hex('app.alert("a_2, b_2"); f("a, c"); x == "a" || "a" == x'))).toBe(true);
 });
 
 it('PDF merge leaves the parts of a computed field name alone', async () => {

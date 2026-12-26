@@ -71,11 +71,12 @@ function formattedDate(value: string, format: string): string {
     /^(?:(\d{1,4})([-./ ]+)(\d{1,2})\2(\d{1,4})(?: +|$))?(?:(\d{1,2}):(\d\d)(?::(\d\d))?(?: *([ap])m)?)?$/i.exec(
       value.trim(),
     );
+  if (!numbers) return value;
+  const iso = numbers[1] && numbers[1].length > 2;
   // in Acrobat M is a minute; a word in the format is not read here
   const timed = /[HhMst]/.test(format);
   if (
-    !numbers ||
-    [...order].sort().join('') !== (numbers[1] ? 'dmy' : '') ||
+    (iso ? !order.length : [...order].sort().join('') !== (numbers[1] ? 'dmy' : '')) ||
     parts.some(
       (part) => /[a-z]/i.test(part) && !/^(m{1,4}|d{1,4}|yy|yyyy|HH?|hh?|MM?|ss?|tt?)$/.test(part),
     ) ||
@@ -101,7 +102,6 @@ function formattedDate(value: string, format: string): string {
     tt: hour < 12 ? 'am' : 'pm',
   };
   if (numbers[1]) {
-    const iso = numbers[1].length > 2;
     const at = (letter: string) =>
       Number(numbers[[1, 3, 4][(iso ? ['y', 'm', 'd'] : order).indexOf(letter)]!]);
     const [day, month, short] = [at('d'), at('m'), at('y')];
