@@ -213,6 +213,11 @@ function firstLegalCut(
   return Math.max(Math.min(cut + rowBottomPad(row), row.height), minH)
 }
 
+export function floatRow(row: TableRowBox): TableRowBox {
+  const { height, cantSplit, isHeader, vMergeContinue, minHPx, notesPx } = row
+  return { height, cantSplit, isHeader, vMergeContinue, minHPx, notesPx }
+}
+
 /** height a floating table needs on its first page: the leading header rows
  *  plus the first body row (a header block taller than the page cannot stay
  *  together, so only the first row counts) */
@@ -231,7 +236,7 @@ export function _placeTable(
   vertical: boolean,
   contentH: number,
   fits: (h: number) => boolean,
-  place: (h: number) => void,
+  place: (h: number, notes?: number) => void,
   remain: () => number,
   pageEmpty: () => boolean,
   newPage: (y: number, section: number, headerH?: number, headerTop?: number) => void,
@@ -268,6 +273,16 @@ export function _placeTable(
   while (block.modernTableHeaders && leadHeaderRows > 0 && !pageEmpty() && headerBlockH > remain())
     newPage(block.top, curSection)
 
+  const segmentHeight = (row: TableRowBox, top: number, from: number, to: number) => {
+    let height = to - from
+    if (!row.notesPx) return height
+    for (const note of block.noteBands!) {
+      const offset = block.top + note.offset - top
+      if (offset >= from && offset < to) height += note.height
+    }
+    return height
+  }
+  const widow = block.modernTableHeaders === true
   let rowCursor = block.top
   let placedHeader = false
   // footnote heights charged with their referencing rows (Word lays a row's
@@ -317,6 +332,12 @@ export function _placeTable(
 
     // table broken onto a new page: repeat headers only if they already appeared on a prior page (reserve header space at page top)
     const repeatH = placedHeader && ri >= headerRows ? headerHeight : 0
+    // Measured marks stay with their lines when cells break at a shared edge.
+    const together = (r: TableRowBox) => {
+      if (!r.notesPx) return false
+      const edges = [0, ...(r.cutYs ?? []), r.height]
+      return edges.every((y, i) => !i || y - edges[i - 1]! <= contentH - repeatH)
+    }
     const notes = row.notesPx ?? 0
     chargedNotes += notes
     if (ri < leadHeaderRows) {
@@ -331,14 +352,17 @@ export function _placeTable(
     if (row.keepNext && ri > chainUntil) {
       let k = ri
       let need = 0
-      for (; k < rows.length && rows[k].keepNext; k++)
+      let top = rowCursor
+      for (; k < rows.length && rows[k].keepNext; k++) {
+        top += rows[k].height
         need += rows[k].height + (rows[k].notesPx ?? 0)
+      }
       chainUntil = k - 1
       const anchor = rows[k]
-      if (anchor)
-        need +=
-          firstLegalCut(anchor, block.modernTableHeaders === true, contentH, !!onRowSplit) +
-          (anchor.notesPx ?? 0)
+      if (anchor) {
+        const cut = firstLegalCut(anchor, widow, contentH, !!onRowSplit && !together(anchor))
+        need += segmentHeight(anchor, top, 0, cut)
+      }
       if (need <= contentH + 0.01 && !fits(need) && !pageEmpty()) {
         chargedNotes -= notes
         if (turnBeforeRow(ri, repeatH)) {
@@ -375,12 +399,7 @@ export function _placeTable(
       const keepWhole = vertical
         ? row.height <= contentH - repeatH + 0.01
         : row.cantSplit || (row.isHeader && ri < leadHeaderRows && row.height <= contentH + 0.01)
-      // Vertical notes follow the mark's measured offset, so their cells break together where the
-      // lines of all cells leave an edge often enough.
-      const edges = [0, ...(row.cutYs ?? []), row.height]
-      const together =
-        vertical && notes && edges.every((y, i) => !i || y - edges[i - 1]! <= contentH - repeatH)
-      if (row.cells && !keepWhole && onRowSplit && !together) {
+      if (row.cells && !keepWhole && onRowSplit && !together(row)) {
         let firstFragment = true
         const turn = (placed: number, y: number) => {
           // the notes ride the first fragment (the references sit in the row head)
@@ -389,7 +408,6 @@ export function _placeTable(
           newPage(rowCursor + y, curSection, repeatH, block.top)
           return remain()
         }
-        const widow = block.modernTableHeaders === true
         let plan = planRowSplit(row, remain() - notes, contentH, turn, widow)
         if (plan === 'nofit' && !pageEmpty() && !turnedForMinH) {
           if (turnBeforeRow(ri, repeatH)) {
@@ -419,15 +437,8 @@ export function _placeTable(
       const placeSegments = (bounds: number[]) => {
         let prev = 0
         for (const cut of bounds) {
-          const seg = cut - prev
-          if (seg <= 0.5) continue
-          let need = seg
-          if (vertical && notes) {
-            for (const note of block.noteBands!) {
-              const offset = block.top + note.offset - rowCursor
-              if (offset >= prev && offset < cut) need += note.height
-            }
-          } else if (prev === 0) need += notes
+          if (cut - prev <= 0.5) continue
+          const need = segmentHeight(row, rowCursor, prev, cut)
           if (!fits(need) && !pageEmpty()) {
             turnTo(rowCursor + prev, repeatH, need)
             segTurns++
@@ -440,10 +451,9 @@ export function _placeTable(
       }
       // the first segment not fitting is a whole push of the row's head: under
       // the header rule it takes the header block along
-      const firstSegment = (bounds: number[]) => bounds.find((c) => c > 0.5) ?? 0
       const headTurns = (bounds: number[]) =>
         (!vertical || retractable) &&
-        !fits(firstSegment(bounds) + notes) &&
+        !fits(segmentHeight(row, rowCursor, 0, bounds.find((c) => c > 0.5) ?? 0)) &&
         !pageEmpty() &&
         !turnedForMinH
       // Word probe 2026-08-27 (kr_fill_repro): when a declared-height (atLeast
@@ -523,7 +533,7 @@ export function _placeTable(
         continue
       }
     }
-    place(row.height + notes)
+    place(row.height, notes)
     rowCursor += row.height
     if (row.isHeader && ri < headerRows) placedHeader = true
   }
