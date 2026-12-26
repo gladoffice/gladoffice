@@ -193,6 +193,7 @@
         .unsetMark('link')
         .run()
     } else {
+      if (link && linkText === link.text && linkUrl === link.href) return onClose()
       if (!href) return
       if (link) {
         if (text === link.text.trim())

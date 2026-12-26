@@ -57,6 +57,19 @@ describe('valueText', () => {
 })
 
 describe('textFunction', () => {
+  it('TEXT carries rounded seconds into the next day and its AM marker', () => {
+    expect(textFunction(45000.999999, 'yyyy-mm-dd h:mm:ss AM/PM', false)).toBe(
+      '2023-03-16 12:00:00 AM',
+    )
+    expect(textFunction(0.9999999, 'h:mm:ss.0 A/P', false)).toBe('12:00:00.0 A')
+    expect(textFunction(0.999999, '[mm]:ss.0', false)).toBe('1439:59.9')
+  })
+
+  it('TEXT keeps the sign of a tiny percentage until it rounds to zero', () => {
+    expect(textFunction(-1e-9, '0.00000000%', false)).toBe('-0.00000010%')
+    expect(textFunction(-1e-11, '0.00000000%', false)).toBe('0.00000000%')
+  })
+
   it('TEXT keeps fractional and scientific currency prices', () => {
     expect(textFunction(12.375, '$# ?/8', false)).toBe('$12 3/8')
     expect(textFunction(0.0012345, '$0.00E+00', false)).toBe('$1.23E-03')

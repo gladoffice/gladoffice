@@ -7,6 +7,11 @@
 
   const chrome = getChrome()
   const dialog = $derived(chrome.dialog)
+
+  async function withActions<T>(body: Promise<T>): Promise<T> {
+    await chrome.actions.loadDialogActions()
+    return body
+  }
 </script>
 
 {#if dialog}
@@ -31,9 +36,12 @@
       {:else if dialog.kind === 'name-manager'}
         <LazyDialog load={() => import('./NameManagerDialog.svelte')} props={{}} />
       {:else if dialog.kind === 'pivot'}
-        <LazyDialog load={() => import('./PivotDialog.svelte')} props={{}} />
+        <LazyDialog load={() => withActions(import('./PivotDialog.svelte'))} props={{}} />
       {:else if dialog.kind === 'pivot-edit'}
-        <LazyDialog load={() => import('./PivotDialog.svelte')} props={{ seed: dialog.seed }} />
+        <LazyDialog
+          load={() => withActions(import('./PivotDialog.svelte'))}
+          props={{ seed: dialog.seed }}
+        />
       {:else if dialog.kind === 'insert-function'}
         <LazyDialog
           load={async () => {
@@ -50,7 +58,7 @@
       {:else if dialog.kind === 'subtotal'}
         <LazyDialog load={() => import('./SubtotalDialog.svelte')} props={{}} />
       {:else if dialog.kind === 'consolidate'}
-        <LazyDialog load={() => import('./ConsolidateDialog.svelte')} props={{}} />
+        <LazyDialog load={() => withActions(import('./ConsolidateDialog.svelte'))} props={{}} />
       {:else if dialog.kind === 'goto'}
         <LazyDialog load={() => import('./GoToDialog.svelte')} props={{}} />
       {:else if dialog.kind === 'zoom'}
@@ -68,7 +76,7 @@
         />
       {:else if dialog.kind === 'advanced-filter'}
         <LazyDialog
-          load={() => import('./AdvancedFilterDialog.svelte')}
+          load={() => withActions(import('./AdvancedFilterDialog.svelte'))}
           props={{ columns: dialog.columns }}
         />
       {:else if dialog.kind === 'symbol'}

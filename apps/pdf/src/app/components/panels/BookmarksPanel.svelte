@@ -251,7 +251,7 @@
             onblur={() => {
               // Escape gave the name up: its field also blurs as it goes
               if (!editing) return;
-              rename(path, editing.title.trim());
+              if (editing.title !== b.title) rename(path, editing.title.trim());
               editing = null;
             }}
             onkeydown={(event) => {

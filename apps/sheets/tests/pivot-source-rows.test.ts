@@ -7,11 +7,11 @@ import { afterAll, afterEach, beforeEach, expect, it } from 'vitest'
 import { t } from '../src/renderer/i18n/locale'
 import {
   findPivotAt,
-  handleEditPivotApply,
   pivotEditTarget,
   refreshPivotTables,
   type PivotActionContext,
 } from '../src/renderer/pivot-actions'
+import { handleEditPivotApply } from '../src/renderer/pivot-dialog-actions'
 import { pivotDefinition, sheetPivots } from '../src/renderer/sheet-pivots'
 import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
 import { InProcessWorker } from './helpers/in-process-worker'

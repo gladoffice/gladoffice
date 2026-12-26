@@ -30,6 +30,7 @@
       auto = now.date ? now.date.auto : true
       fixed = now.date && !now.date.auto ? now.date.text : today()
       number = now.number
+      notOnTitle = now.notOnTitle
       footer = now.footer !== false
       text = now.footer || ''
     })

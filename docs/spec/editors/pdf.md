@@ -189,6 +189,9 @@ whose code cannot load says so and creates nothing`.
       mode's repairs) go in only when no operation, print or export is open, and never when the
       document has changed since; they hold the document too while they are opened, which is one
       task in the browser. Closing the tab asks while the overlay shows, as before.
+    - Leaving a field, bookmark name or annotation untouched, or accepting document
+      properties unchanged, keeps the original bytes and adds no undo step, even when
+      the control cannot display the stored text exactly (`untouched PDF properties`).
     - **Typed text goes first.** An operation, an undo or a redo leaves the text being typed (a
       form field, a text box, a note, a reply, a property, a bookmark's name; a word an input
       method composes ends as it stands), waits until the document has it, and only then holds

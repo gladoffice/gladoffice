@@ -324,12 +324,15 @@ fn fraction_text(value: f64, sections: &[String]) -> Option<String> {
         .filter(|_| !placeholders(denominator));
     let part = if whole.is_some() { value % 1.0 } else { value };
     let (mut top, mut bottom) = (String::new(), String::new());
+    let mut integer = value.trunc();
     if part != 0.0 {
         let (n, d) = match fixed {
             Some(d) => ((part * f64::from(d)).round(), f64::from(d)),
             None => dec2frac(part, denominator.len() as i32),
         };
-        if !(whole.is_some() && n == 0.0) {
+        if whole.is_some() && n.abs() == d {
+            integer += part.signum();
+        } else if !(whole.is_some() && n == 0.0) {
             (top, bottom) = (format!("{n}"), format!("{d}"));
         }
     } else if whole.is_none() {
@@ -338,7 +341,6 @@ fn fraction_text(value: f64, sections: &[String]) -> Option<String> {
     let have_fraction = !top.is_empty();
     let mut out = String::new();
     if let Some(whole) = whole {
-        let integer = value.trunc();
         if integer != 0.0 || !have_fraction || whole.ends_with('0') {
             out.push_str(&format!("{integer}"));
         }
@@ -565,21 +567,21 @@ fn date_text(value: f64, section: &str, date1904: bool) -> Option<String> {
         })
         .unwrap_or(0);
     let scale = 10f64.powi(decimals as i32);
-    // the time rounded to the shown precision, carried into the day
-    let mut ticks = (value * 86_400.0 * scale).round();
-    let units = |ticks: f64| ticks / scale;
-    let has_date = tokens
-        .iter()
-        .any(|t| matches!(t, Ok(Token::Year(_) | Token::Month(_) | Token::Day(_))));
-    let total_seconds = units(ticks);
-    let mut days = (total_seconds / 86_400.0).floor();
-    let mut in_day = total_seconds - days * 86_400.0;
-    if in_day >= 86_400.0 {
-        days += 1.0;
-        in_day -= 86_400.0;
-        ticks = (days * 86_400.0 + in_day) * scale;
-    }
-    let _ = ticks;
+    // the time rounded to the shown precision, carried into the day; a code without a time
+    // names the day the serial is in
+    let has_time = tokens.iter().any(|t| {
+        !matches!(
+            t,
+            Err(_) | Ok(Token::Year(_) | Token::Month(_) | Token::Day(_))
+        )
+    });
+    let total_seconds = if has_time {
+        (value * 86_400.0 * scale).round() / scale
+    } else {
+        value.floor() * 86_400.0
+    };
+    let days = (total_seconds / 86_400.0).floor();
+    let in_day = total_seconds - days * 86_400.0;
     let whole = in_day.floor();
     let fraction = in_day - whole;
     let (hour, minute, second) = (
@@ -590,7 +592,6 @@ fn date_text(value: f64, section: &str, date1904: bool) -> Option<String> {
     let (year, month, day) = civil(days as i64, date1904);
     let weekday = (days as i64 + if date1904 { 5 } else { 6 }) % 7;
     let twelve = tokens.iter().any(|t| matches!(t, Ok(Token::AmPm(..))));
-    let _ = has_date;
     let mut out = String::new();
     for token in &tokens {
         match token {

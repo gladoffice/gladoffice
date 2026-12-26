@@ -99,7 +99,7 @@
   })
   function submitWatermark() {
     if (!promptTarget || !ribbon.valid(promptTarget)) return
-    onWatermark(watermarkDraft.trim() || null)
+    if (watermarkDraft !== (watermark ?? '')) onWatermark(watermarkDraft.trim() || null)
     promptTarget = null
   }
   // Themes › Import DESIGN.md… (docs/spec/stylepick.md 8.1)

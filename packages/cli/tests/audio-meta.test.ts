@@ -704,7 +704,7 @@ describe('audio meta in the CLI', () => {
     const out = join(dir, 'mix.wav')
     const parts = await cli(['audio', 'render', path, '--labels', '--out', out], dir)
     expect(parts.code, parts.stdout).toBe(0)
-    expect(parts.stdout).toContain('cannot hold smpl')
+    expect(parts.stdout).toContain('written without smpl')
     expect(readFileSync(join(dir, 'mix 01 Intro.wav')).includes('smpl')).toBe(false)
   })
 

@@ -13,6 +13,10 @@ Acceptance criteria in `e2e/web/docs-source-roundtrip.spec.ts`:
 - `upstream kitchen-sink DOCX fixture retains untouched ZIP parts after a browser edit`
 
 An untouched blank or kitchen-sink file downloads with exactly its original bytes.
+Confirming an existing setting without touching it leaves the document and Undo
+history unchanged, even for mixed selections, inherited settings and values the
+controls round for display (`unchanged Paragraph keeps the DOCX and Undo history`
+in `apps/docs/tests/unchanged-dialogs.test.ts`).
 After a plain text edit, the blank document's saved text must parse and reopen in
 Docs. For the kitchen-sink document, the set of non-directory ZIP members must stay
 identical, and every member except `word/document.xml` must retain identical bytes.

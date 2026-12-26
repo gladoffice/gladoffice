@@ -9,7 +9,9 @@ Part of [editors.md](../editors.md).
 - **Insert › Header & Footer** (the Text panel): Date and time, updating automatically
   (today, in the Region's format) or fixed (text as typed); Slide number; Footer (text);
   Don't show on title slide. **Apply** sets the current slide, **Apply to All** every
-  slide; a box switched off is removed.
+  slide; a box switched off is removed. A slide whose settings already match keeps
+  its original boxes, formatting and fields. Each opening starts with Don't show on
+  title slide off (`untouched slide settings`).
 - **Model:** the three boxes are text elements with `footer` (date, text, number) at
   PowerPoint's bottom row (date left, footer centre, number right). An updating date is
   `field: 'date'` (schema 3), drawn as today's date wherever the slide shows.
