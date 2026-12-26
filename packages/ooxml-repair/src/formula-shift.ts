@@ -77,3 +77,49 @@ export function shiftFormula(text: string, dRow: number, dCol: number): string {
     return col + (rd ? rd + rw : String(Number(rw) + dRow))
   })
 }
+
+/** Apply `change` outside the formula's string literals. */
+export const outsideStrings = (formula: string, change: (part: string) => string) =>
+  formula
+    .split(/("(?:[^"]|"")*")/)
+    .map((part, i) => (i % 2 ? part : change(part)))
+    .join('')
+
+/** a table's old column names (lower case) to their new ones */
+export type Renamed = { table: string; names: Map<string, string> }
+
+/** The end of the bracket opened at `at`, past `'`-escaped characters; -1 when it never closes. */
+function closing(s: string, at: number): number {
+  let depth = 0
+  for (let i = at; i < s.length; i++) {
+    if (s[i] === "'") i++
+    else if (s[i] === '[') depth++
+    else if (s[i] === ']' && --depth === 0) return i
+  }
+  return -1
+}
+
+/** Structured references to the renamed columns (`Staff[Salary]`, `Staff[[#This Row],[Salary]]`). */
+export function renameColumns(formula: string, { table, names }: Renamed): string {
+  const escaped = table.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const swap = (name: string) => names.get(name.replace(/'(.)/g, '$1').toLowerCase()) ?? name
+  return outsideStrings(formula, (part) => {
+    const start = new RegExp(`(?<![\\w.À-￿])${escaped}\\[`, 'gi')
+    let out = ''
+    let from = 0
+    for (let m; (m = start.exec(part));) {
+      const open = m.index + m[0].length - 1
+      const end = closing(part, open)
+      if (end < 0) break
+      const inner = part.slice(open + 1, end)
+      out +=
+        part.slice(from, open + 1) +
+        (inner.startsWith('[')
+          ? inner.replace(/\[((?:'.|[^\]'])*)\]/g, (_, name: string) => `[${swap(name)}]`)
+          : swap(inner)) +
+        ']'
+      from = start.lastIndex = end + 1
+    }
+    return out + part.slice(from)
+  })
+}
