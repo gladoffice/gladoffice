@@ -4,6 +4,7 @@ import { isManualCalculation } from './calc-options'
 import { installCellFilenameFunction } from './cell-function'
 import { installCriteriaCompareCacheFix } from './criteria-compare-cache'
 import { installSheetRangeReferences } from './formula-3d-reference'
+import { fileValueAt } from './file-cells'
 import { installFormulaExcelFixes } from './formula-excel-fixes'
 import { installExtraFunctions } from './formula-extra-functions'
 import { installDateFunctions } from './formula-functions'
@@ -33,9 +34,10 @@ export function installFormulaEngine(
     // 3D references (Sheet1:Sheet4!C1) read every sheet in the span.
     installSheetRangeReferences(runtime),
     // CEILING/FLOOR.MATH, AGGREGATE's COUNTA, FORMULATEXT of a kept cell, references past the grid.
-    installFormulaExcelFixes(runtime, (sheetId, row, column) =>
-      indexedFormulaText(stateRef.current, sheetId, row, column),
-    ),
+    installFormulaExcelFixes(runtime, (...at) => {
+      const formula = indexedFormulaText(stateRef.current, ...at)
+      return formula ? { formula, value: fileValueAt(stateRef.current!, ...at) } : undefined
+    }),
     // GETPIVOTDATA from the PivotTables, INFO's offline answers, REGEXTEST.
     installExtraFunctions(runtime, {
       path,

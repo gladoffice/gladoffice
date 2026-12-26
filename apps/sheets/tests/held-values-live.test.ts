@@ -112,6 +112,16 @@ describe('formulas held to the value of the file', () => {
     ])
   }, 60_000)
 
+  it('name their current places after a sheet rename and a row insertion', async () => {
+    const b = await after(
+      { kind: 'rename', sheet: 'Ledger', to: 'Books' },
+      { kind: 'insert', axis: 'row', sheet: 'Books', at: 0, count: 1 },
+      { ...typed(2, 1, '1'), sheet: 'Books' },
+    )
+    expect(b.messages.at(-1)).toMatch(/last calculation in Excel.*Books!E4/)
+    expect(b.cell('Books', 'E4')).toBe('=NOTINUNIVER(B3)*TaxRate → 42')
+  })
+
   it('stay, as all others do, when a row or column is resized or hidden, and when a name goes', async () => {
     const file = trickyBook(
       {

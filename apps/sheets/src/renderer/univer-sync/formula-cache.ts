@@ -6,6 +6,7 @@ import { usesLocaleDependentFunction } from '../formula-closure'
 import { extractFunctionNames } from '@gladoffice/sheets-core/formula-functions'
 import { mayBeArray } from '@gladoffice/xlsx-gateway/glad/spill-rule'
 import { byShape, INDEX_AS_RANGE_END, NODE, nodesOf } from '../formula-parser'
+import { isA1Reference } from '../goto'
 import { TABLE_ROWS } from '../table-references'
 import type { BaseAstNode } from '@univerjs/engine-formula'
 
@@ -113,6 +114,10 @@ const BY_CELL =
   /^(?:(?:R_\d+|[-+*/^&=<>%]+|ABS|CEILING|CHAR|CODE|CONCATENATE|COS|DATE|DATEVALUE|DAY|EXACT|EXP|FIND|FLOOR|HOUR|INT|ISBLANK|ISERROR|ISNUMBER|ISTEXT|LEFT|LEN|LN|LOG|LOG10|LOWER|MID|MINUTE|MOD|MONTH|NOT|POWER|PROPER|REPLACE|RIGHT|ROUND|ROUNDDOWN|ROUNDUP|SEARCH|SIGN|SIN|SQRT|SUBSTITUTE|TEXT|TIME|TRIM|TRUNC|UPPER|VALUE|WEEKDAY|YEAR)\d+|(?:COUNTIF|SUMIF)1|COUNTIFS\d*[13579]|SUMIFS\d*[02468]|MATCH0)$/
 const BY_CELL_IN_A_CELL = /^(?:(?:CHOOSE|IF|IFERROR|IFNA)\d+|AVERAGEIF1|HLOOKUP0|RANK0|VLOOKUP0)$/
 
+const isUnion = ({ nodeType }: BaseAstNode) => (nodeType as number) === NODE.union
+const isCell = (node: BaseAstNode) =>
+  (node.nodeType as number) === NODE.reference && kindOf(node) === 'columnrow'
+
 /** Excel takes one cell of a range in SUM(B2:B5*2) unless entered as an array. In an array
  *  the operations on the way to SUM must work element by element, as in SUMPRODUCT. */
 function isCutToOneCell(range: BaseAstNode, array: boolean): boolean {
@@ -121,7 +126,16 @@ function isCutToOneCell(range: BaseAstNode, array: boolean): boolean {
   const isConstant = range.getToken().startsWith('{')
   for (let node = range, reader; (reader = node.getParent()); node = reader) {
     const name = reader.getToken().trim().toUpperCase()
-    const argument = name + reader.getChildren().indexOf(node)
+    const args = reader.getChildren()
+    const argument = name + args.indexOf(node)
+    if (
+      (name === 'IF' || name === 'CHOOSE') &&
+      args.length === 3 &&
+      isCell(args[0]!) &&
+      args.slice(1).every(isUnion) &&
+      reader.getParent()?.getToken().toUpperCase() === 'SUM'
+    )
+      return false
     const isOfLambda = (reader.nodeType as number) === NODE.root && !!reader.getParent()
     if (isOfLambda || READS_RANGE.test(argument))
       return array || /^(?:AGGREGATE|LOOKUP|SUMPRODUCT)$/.test(name)
@@ -135,13 +149,18 @@ function isCutToOneCell(range: BaseAstNode, array: boolean): boolean {
 /** Whether the engine takes this part of a formula for something else than Excel does. */
 function isUnknown(node: BaseAstNode, all: BaseAstNode[], array: boolean): boolean {
   const [kind, token] = [node.nodeType as number, node.getToken()]
-  const isUnion = ({ nodeType }: BaseAstNode) => (nodeType as number) === NODE.union
   const isRange = isUnion(node) || (kind === NODE.parameter && all.some(isUnion))
   const isSide = isUnion(node.getParent() ?? node) && !isUnion(node)
-  const isMany = isRange || (!isSide && /^(?:INDEX$|OFFSET$|\{)/i.test(token))
+  const isMany = isRange || (!isSide && /^(?:INDEX$|OFFSET$|INDIRECT$|\{)/i.test(token))
   if (isMany && isCutToOneCell(node, array)) return true
   // what Univer calls a function, or a name, that it does not have; a table named in a text is none
-  if (kind === NODE.function) return /^(?:Error|INDIRECT)$/i.test(token)
+  if (kind === NODE.function && /^INDIRECT$/i.test(token)) {
+    const args = node.getChildren()
+    if (args.length !== 1) return true
+    const text = args[0]!.getToken()
+    return text.startsWith('"') ? !isA1Reference(text.slice(1, -1)) : !isCell(args[0]!)
+  }
+  if (kind === NODE.function) return token === 'Error'
   if (kind === NODE.union) {
     const [from, to] = node.getChildren().map(sideOf)
     // of `Jan!B:Jan!B` Univer makes #REF!
