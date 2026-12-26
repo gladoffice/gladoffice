@@ -459,6 +459,18 @@ export function noteAreaPlacement(
   return { top, endnoteShift: top + height - beneath }
 }
 
+export function verticalNotePlacement(
+  height: number,
+  end: number | undefined,
+  slice: PageSlice,
+  fill: number,
+) {
+  const headerH = slice.repeatHeader?.height ?? 0
+  const geom = { pageH: fill, mTop: 0, mBottom: 0, headerH, vOffset: 0 }
+  const { top, endnoteShift } = noteAreaPlacement(height, end, slice, geom)
+  return { top: top ?? fill - height, endnoteShift }
+}
+
 /**
  * Endnote layout: endnotes gather at the end of the document
  * (or section) right after the body (below its last space after), flowing to later
@@ -589,9 +601,9 @@ export function tableHeaderFlags(tableXml: string): boolean[] {
 /** The footnote marks a block draws, in document order, not those its page gaps and repeated
  *  header rows draw again */
 export function footnoteMarks(el: HTMLElement): HTMLElement[] {
-  return Array.from(
-    el.querySelectorAll<HTMLElement>('sup.doc-note-ref[data-note-kind="footnote"]'),
-  ).filter((mark) => !mark.closest('.page-gap, .page-float-host, .page-repeat-header'))
+  return Array.from(el.querySelectorAll<HTMLElement>('[data-note-kind="footnote"]')).filter(
+    (mark) => !mark.closest('.page-gap, .page-float-host, .page-repeat-header'),
+  )
 }
 
 /** In-block virtual offsets of screen `tops`, same space as lineBoxes offsets (in-block inline

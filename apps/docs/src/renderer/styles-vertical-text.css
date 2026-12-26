@@ -26,7 +26,7 @@
   --vert-trim: 0px !important;
 }
 /* The gap would keep the two paragraph margins from collapsing as they do in print. */
-.doc-page.measuring-natural > .doc-vert-block + .page-gap {
+.doc-page.measuring-natural > :is(.doc-vert-block, .page-gap) + .page-gap {
   display: none !important;
 }
 /* these boxes' margins are trims, which share no space with their neighbours' (PageGapSpec.joinPx) */

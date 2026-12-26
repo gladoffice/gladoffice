@@ -4,6 +4,7 @@ import {
   effectiveBottomPx,
   effectiveTopPx,
   verticalNotesBox,
+  verticalNotePlacement,
   pageNumbers,
   sectionFirstPages,
   type PageNoteItem,
@@ -59,6 +60,7 @@ export function lastPageFootnoteArea(input: {
  */
 export function lastPageFootnoteAreaOf(input: {
   pageNotes: PageNoteItem[][]
+  textEnds: number[]
   slices: PageSlice[]
   secList: SectionInfo[] | null
   section: SectionSettings
@@ -85,7 +87,8 @@ export function lastPageFootnoteAreaOf(input: {
     const thickness = items.reduce((sum, n) => sum + n.height, 0) + FOOTNOTE_SEPARATOR_H
     const top = input.paperTop + effectiveTopPx(set, hf.headerPx)
     const page = { left, top, fill: width }
-    return { ...verticalNotesBox(flow, page, width - thickness, thickness), items }
+    const from = verticalNotePlacement(thickness, input.textEnds[k], input.slices[k], width).top
+    return { ...verticalNotesBox(flow, page, from, thickness), items }
   }
   return lastPageFootnoteArea({
     items,

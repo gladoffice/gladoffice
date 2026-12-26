@@ -15,7 +15,8 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
 - A block is drawn as a box as tall as that line, moved to its place on the page. In the flow it
   keeps **exactly its measured room**, also where it runs over a page end, so everything after it
   stands where it was measured. After horizontal text or a picture it also keeps the space above it that
-  it was measured with. The canvas hides page gaps between vertical paragraphs during measurement
+  it was measured with. The canvas hides every gap after a vertical paragraph during measurement,
+  including consecutive gaps when the paragraph spans three or more pages,
   so their margins collapse just as they do on the sheets, even after the breaks move.
   The shortened sheets of a long document (docs-pdf-export.md, Speed) leave the same rooms free.
 - A sheet shows its own blocks only, and of a paragraph that runs over a page end only its own
@@ -74,7 +75,8 @@ What GladOffice does, alike on the canvas, on the sheets and in the PDF:
 - A note is measured as it is drawn: vertical, with lines as long as the body's. Its thickness is the
   room it takes from the body, with the separator's.
 - The notes of a page stand at the end of its text area: at the left edge, for `btLr` at the right
-  one. Under `beneathText` they follow the text's last line. The separator stands beside them, two
+  one. Under `beneathText` they follow the text's last line, including in canvas page gaps and
+  on the last page. The separator stands beside them, two
   inches long.
 - A paragraph line stays on the page when each footnote it marks can begin there, in order.
   Only the last note can be split; it can leave the paragraph's last line alone on the next
@@ -117,7 +119,7 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 - `ArrowLeft crosses a vertical page cut in one press at the same height`
 - `Shift+ArrowLeft lands at the same height inside a reversed run`
 - `ArrowLeft across a vertical page cut never lands inside an emoji`
-- `an old page gap between vertical paragraphs leaves the same page breaks as print`
+- `consecutive page gaps after a vertical paragraph leave the same page breaks as print`
 - `the line after a long vertical table starts on its last page on the canvas`
 - `a vertical table moves a row whole and divides an overlong row between lines`
 - `a note longer than its page goes on on the next pages, and its end takes room from the text`
@@ -148,6 +150,8 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 
 `last-page-footnotes.test.ts`: `a vertical note that began on an earlier page shows its end on the
 last page`.
+
+`pagination-controller.test.ts`: `beneathText follows the last vertical line on each canvas page`.
 
 E2E (`e2e/web/docs-print-text.spec.ts`): `Docs prints every word once in a document with vertical
 text`: paragraphs that run over page ends, landscape pages, Chinese without spaces, Chinese and Japanese with

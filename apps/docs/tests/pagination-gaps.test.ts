@@ -117,6 +117,7 @@ describe('in-row table cut decorations', () => {
         }),
         mirrorMargins: false,
         pageFootnotesOf: () => [],
+        textEnds: [],
         pendingWatermarkImage: null,
         singleHfPx: { headerPx: 0, footerPx: 0 },
         titlePg: false,

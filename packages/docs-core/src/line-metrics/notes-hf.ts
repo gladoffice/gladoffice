@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import type { DocGrid } from '@gladoffice/docx-engine'
+import type { DocGrid, NoteSeparator } from '@gladoffice/docx-engine'
 import { type FontMetricsProvider, lineHeightFactor, computeLineHeight } from './font-metrics'
 import { DEFAULT_FONT_FAMILY, computeLineMetrics } from './simulate'
 
@@ -330,24 +330,24 @@ export function noteLineHeightPx(
 }
 
 /**
- * Height (px) of the footnote separator paragraph: Word reserves its line, in its own
+ * Height (px) of the footnote separator: Word reserves each paragraph in its own
  * style (Normal when it names none) with its spacing, above the notes of every page.
  * Undefined when the document declares no separator (FOOTNOTE_SEPARATOR_H applies).
  */
 export function noteSeparatorPx(
-  parsed: NoteStyleSource & {
-    footnoteSeparator?: {
-      styleId?: string
-      spacing?: Parameters<typeof resolveNoteStyle>[2]
-    }
-  },
+  parsed: NoteStyleSource & { footnoteSeparator?: NoteSeparator },
   docGrid: DocGrid | undefined,
 ): number | undefined {
   const sep = parsed.footnoteSeparator
   if (!sep) return undefined
-  const style = resolveNoteStyle(parsed, sep.styleId, sep.spacing)
-  const spacing = ((style.spaceBeforeTwips ?? 0) + (style.spaceAfterTwips ?? 0)) / 15
-  return noteLineHeightPx(docGrid, style) + spacing
+  let height = 0
+  for (const p of [sep, ...sep.rest]) {
+    const style = resolveNoteStyle(parsed, p.styleId, p.spacing)
+    const line = noteLineHeightPx(docGrid, style)
+    height += (style.spaceBeforeTwips! + style.spaceAfterTwips!) / 15
+    for (const picture of p.pictureHeights) height += Math.max(line, picture)
+  }
+  return height
 }
 
 /** noteLineHeightPx of the default (styleless, 10pt) note model */

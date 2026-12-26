@@ -2,12 +2,27 @@
 // Footnotes and endnotes: what our page draws of them beyond upstream's reader, and ids in
 // reference order (docs/spec/docs-source-roundtrip.md, Writer hygiene).
 import type JSZip from 'jszip'
-import { parseNotesXml, type NoteKind } from '../notes'
+import { parseNotesXml, type NoteKind, type NoteParagraphReader } from '../notes'
+import { drawingSize } from './drawing-images'
 import type { NoteInfo, NoteRun, Run } from '../types'
 import { escapeXmlAttr } from '../xml-utils'
 import { emptyFieldLabel } from './field-code'
 import { leftOutPieces, markLeftOut, type DisplayStyles } from './left-out-text'
 import { firstElement } from './values'
+
+export function separatorOf(paras: string[], read: NoteParagraphReader) {
+  const [first, ...rest] = paras.map((xml) => {
+    const { styleId, spacing } = read(xml)
+    const pictureHeights = xml.split(/<w:(?:br|cr)\b[^>]*>/).map((line) => {
+      let height = 0
+      for (const [image] of line.matchAll(/<wp:inline\b.*?<\/wp:inline>/gs))
+        height = Math.max(height, drawingSize(image).heightPx ?? 0)
+      return height
+    })
+    return { styleId, spacing, pictureHeights }
+  })
+  return first && { ...first, rest }
+}
 
 /** the note's display run, raised, lowered or hidden as the run it was read from, an empty field labelled */
 export function withRaise(note: NoteRun, run: Run): NoteRun {

@@ -11,7 +11,7 @@ import {
 } from '../parse'
 import type { HfImage, Run } from '../types'
 
-function drawingSize(xml: string): { widthPx?: number; heightPx?: number } {
+export function drawingSize(xml: string): { widthPx?: number; heightPx?: number } {
   const extent = /<wp:extent\b[^>]*>/.exec(xml)?.[0] ?? ''
   const cx = Number(/\bcx\s*=\s*["'](\d+)["']/.exec(extent)?.[1])
   const cy = Number(/\bcy\s*=\s*["'](\d+)["']/.exec(extent)?.[1])

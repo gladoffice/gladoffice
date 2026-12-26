@@ -55,6 +55,9 @@ export function createNoteMarks(
     const ids: string[] = []
     block.descendants(({ type, attrs }) => {
       if (type.name === 'docNoteRef' && attrs.kind === 'footnote') ids.push(attrs.id)
+      if (type.name === 'docNestedTable')
+        for (const { kind, id } of noteRefsOf({ table: attrs.model }))
+          if (kind === 'footnote') ids.push(id)
     })
     return ids
   })

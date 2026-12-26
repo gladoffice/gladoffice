@@ -23,7 +23,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-render  | `6f20ab6380`    | 27            |
 | xlsx-gateway | `6f20ab6380`    | 2532          |
 | xlsx-engine  | `6f20ab6380`    | 7244          |
-| docx-engine  | `6f20ab6380`    | 3601          |
+| docx-engine  | `6f20ab6380`    | 3607          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -520,7 +520,8 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
 - `src/metafile.ts`, `src/tiff.ts`: limits before the decoders. Test: `tests/tiff-dims.test.ts`.
 - `src/notes.ts`: the indent of a note, a field without a result at its start, and right-to-left text
   marked as such; `package.json` has `platform` for the direction of letters. Tests:
-  `tests/note-styles.test.ts`, `tests/run-sides.test.ts`.
+  `tests/note-styles.test.ts`, `tests/run-sides.test.ts`. Separator lines and inline picture heights
+  for pagination (`apps/docs/tests/document-runtime.test.ts`).
 - `src/list-markers.ts`: Arabic letters as numbers. Test: `tests/numbering-defs.test.ts`.
 - `src/compare.ts`: a field without a result taken from the other document leaves nothing.
 - `src/resource-cleanup.ts`: its readers of relationships exported for `src/glad/unreachable.ts`, which

@@ -20,6 +20,7 @@ import {
   firstColumnDx,
   sectionVertical,
   verticalNotesBox,
+  verticalNotePlacement,
   pageAt,
   singleCutCell,
   sectionFirstPages,
@@ -191,6 +192,7 @@ interface PrintGapsInput {
   hfResolveAt: PaginationContext['hfResolveAt']
   mirrorMargins: boolean
   pageFootnotesOf: PaginationContext['pageFootnotesOf']
+  textEnds: number[]
   pendingWatermarkImage: PaginationContext['pendingWatermarkImage']
   singleHfPx: SectionHfHeights
   titlePg: boolean
@@ -576,7 +578,7 @@ export function buildPrintPageGaps(
         verticalNotesBox(
           flow,
           { left: bodyLeft, top: 0, fill: contentW },
-          contentW - notesPx,
+          verticalNotePlacement(notesPx, input.textEnds[k], slices[k], contentW).top,
           notesPx,
         )
       const notesLeft = upright?.left ?? bodyLeft

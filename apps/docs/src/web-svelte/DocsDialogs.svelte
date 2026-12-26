@@ -343,7 +343,7 @@
       mirrorMargins={vm.mirrorMargins}
       sectionEnds={vm.sectionEnds}
       hfParts={vm.doc.parsed.hfParts ?? {}}
-      styles={vm.doc.parsed.styles}
+      parsed={vm.doc.parsed}
       pageColor={vm.pageColor}
       colMode={vm.viewMode === 'print' ? vm.colMode : 'none'}
       hf={{
@@ -382,7 +382,6 @@
       watermarkPicture={vm.pendingWatermarkImage}
       blockMetaOf={vm.blockMetaOf}
       pageFootnotesOf={vm.pageFootnotesOf}
-      footnotesBeneathText={vm.doc.parsed.footnoteProps?.pos === 'beneathText'}
       endnoteItems={vm.endnoteItems}
       resolveHf={(secs, si, kind, variant) =>
         hfLayoutResolved(

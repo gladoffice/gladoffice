@@ -3,6 +3,7 @@
 import { applyLinkFieldEdits, blockLinkFields } from './link-fields'
 import { firstStrongDir } from '@gladoffice/platform/text-direction'
 import { withRunSides } from './glad/run-sides'
+import { separatorOf } from './glad/notes'
 import { decodeEntities } from './parse-xml-text'
 import { applyRevisionResolutions } from './revision-xml'
 import { patchParagraphTexts } from './text-patch'
@@ -172,10 +173,7 @@ export function parseNoteSeparator(
   const m = new RegExp(
     `<${entry}\\s(?=[^>]*w:type=(?:"separator"|'separator'))[^>]*[^/>]>([\\s\\S]*?)</${entry}>`,
   ).exec(xml)
-  const pXml = m ? noteParagraphsOf(m[1])[0] : undefined
-  if (!pXml) return undefined
-  const para = read(pXml)
-  return { ...(para.styleId ? { styleId: para.styleId } : {}), spacing: para.spacing }
+  return m ? separatorOf(noteParagraphsOf(m[1]), read) : undefined
 }
 
 /** the entry's paragraph slices in order (self-closing form first: the

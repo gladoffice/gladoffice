@@ -336,7 +336,7 @@ describe('vertical-text pages', () => {
     expect(crossCut('甲😀乙', [0, 1, 1, 2], false).head).toBe(8)
   })
 
-  it('an old page gap between vertical paragraphs leaves the same page breaks as print', () => {
+  it('consecutive page gaps after a vertical paragraph leave the same page breaks as print', () => {
     const style = document.head.appendChild(document.createElement('style'))
     style.textContent = readFileSync(
       join(__dirname, '../src/renderer/styles-vertical-text.css'),
@@ -348,11 +348,12 @@ describe('vertical-text pages', () => {
     gap.className = 'page-gap'
     const paras = Array.from({ length: 54 }, (_, i) => paragraph(i, 'doc-vert-block'))
     page.append(...paras)
-    paras[0].after(gap)
+    paras[0].after(gap, gap.cloneNode())
     try {
       const breaks = () => {
         // 32px before and 10px after collapse unless the old gap separates them.
-        const extra = gap.isConnected && getComputedStyle(gap).display !== 'none' ? 10 : 0
+        const gaps = [...page.querySelectorAll('.page-gap')]
+        const extra = gaps.some((g) => getComputedStyle(g).display !== 'none') ? 10 : 0
         paras.forEach((p, i) => {
           p.getBoundingClientRect = () =>
             new DOMRect(0, i * (LINE + 32) + (i ? extra : 0), 178, LINE)
@@ -361,7 +362,7 @@ describe('vertical-text pages', () => {
         return computeSectionedSlicesF2(blocks, [geom], totalHeight).map((s) => s.end)
       }
       const canvas = breaks()
-      gap.remove()
+      page.replaceChildren(...paras)
       const print = breaks()
       expect(print).toHaveLength(18)
       expect(canvas).toEqual(print)
@@ -400,6 +401,7 @@ describe('vertical-text pages', () => {
         hfResolveAt: () => ({ value: null, owner: 0 }),
         mirrorMargins: false,
         pageFootnotesOf: () => [],
+        textEnds: [],
         pendingWatermarkImage: null,
         singleHfPx: { headerPx: 0, footerPx: 0 },
         titlePg: false,

@@ -12,6 +12,7 @@ import {
   endnotesAnchorY,
   createLineRectsCache,
   measureBlocks,
+  pageTextEnds,
   type LineAnchor,
   pageNumbers,
   sliceWithLineSplit,
@@ -495,8 +496,10 @@ export function mountPagination(context: PaginationContext): () => void {
       lastSecSig = secSig
       sliceIters = sliceOut.iterations ?? 0
       sliceSplit = `${Math.round(sliceOut.fillMs ?? 0)}+${Math.round(sliceOut.sliceRunMs ?? 0)}`
+      const beneath = hasVertical && doc.parsed.footnoteProps?.pos === 'beneathText'
       return {
         blocks,
+        textEnds: beneath ? pageTextEnds(blocks, s) : [],
         secList,
         ends,
         hfHs,
@@ -606,6 +609,7 @@ export function mountPagination(context: PaginationContext): () => void {
           hfResolveAt,
           mirrorMargins,
           pageFootnotesOf,
+          textEnds: measured.textEnds,
           pendingWatermarkImage,
           singleHfPx,
           titlePg,
@@ -814,6 +818,7 @@ export function mountPagination(context: PaginationContext): () => void {
         viewMode === 'print' && !readMode && lastSec && lastPaperBottom !== null
           ? lastPageFootnoteAreaOf({
               pageNotes: pageFootnotesOf(blocks, slices),
+              textEnds: measured.textEnds,
               slices,
               secList,
               section,
@@ -830,15 +835,7 @@ export function mountPagination(context: PaginationContext): () => void {
       )
       // endnote area: Word puts it right after the last body line, not at the page
       // bottom — anchor it to the flow end measured in the final display state
-      setEndnotesAreaTop(
-        endnoteItems.length > 0
-          ? endnotesAnchorY(
-              pm,
-              (pm.closest('.page-wrap') ?? pm).getBoundingClientRect().top,
-              factor,
-            )
-          : null,
-      )
+      setEndnotesAreaTop(endnoteItems.length > 0 ? endnotesAnchorY(pm, wrapBox.top, factor) : null)
       publishPageDebug({
         slices,
         fastPasses,

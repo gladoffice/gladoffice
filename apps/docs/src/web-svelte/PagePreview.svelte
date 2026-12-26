@@ -10,6 +10,7 @@
     effectiveTopPx,
     formatPageNumber,
     noteAreaPlacement,
+    verticalNotePlacement,
     hfVariantOf,
     type PageHf,
     pageHfStrips,
@@ -77,7 +78,7 @@
     mirrorMargins = false,
     sectionEnds,
     hfParts,
-    styles,
+    parsed,
     colMode,
     hf,
     watermark,
@@ -86,7 +87,6 @@
     watermarkPicture,
     blockMetaOf,
     pageFootnotesOf,
-    footnotesBeneathText,
     endnoteItems,
     resolveHf,
     clearPageGaps,
@@ -157,7 +157,7 @@
       mirrorMargins,
       sectionEnds,
       hfParts,
-      styles,
+      parsed,
       colMode,
       hf,
       watermark,
@@ -165,7 +165,6 @@
       watermarkPicture,
       blockMetaOf,
       pageFootnotesOf,
-      footnotesBeneathText,
       endnoteItems,
       resolveHf,
       clearPageGaps,
@@ -371,14 +370,9 @@
       {@const fill = pageW - mL - mR}
       {@const headerH = slice.repeatHeader?.height ?? 0}
       {@const flow = notes[0]?.flow}
-      {@const noteArea = noteAreaPlacement(
-        notesH,
-        textEnds[i],
-        slice,
-        flow
-          ? { pageH: fill, mTop: 0, mBottom: 0, headerH, vOffset: 0 }
-          : { pageH, mTop, mBottom, headerH, vOffset },
-      )}
+      {@const noteArea = flow
+        ? verticalNotePlacement(notesH, textEnds[i], slice, fill)
+        : noteAreaPlacement(notesH, textEnds[i], slice, { pageH, mTop, mBottom, headerH, vOffset })}
       <!-- a stop may hang at the end of a vertical line: the window opens to the paper's edge there -->
       {@const lineEnd = sectionVertical(s)}
       {@const openTop = i === 0 || lineEnd === 'btLr' ? mTop : Math.min(slice.liftTop ?? 0, mTop)}
@@ -682,7 +676,7 @@
                       ...verticalNotesBox(
                         flow,
                         { left: mL, top: mTop, fill },
-                        noteArea.top ?? fill - notesH,
+                        noteArea.top!,
                         notesH,
                       ),
                     }

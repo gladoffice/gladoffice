@@ -45,11 +45,12 @@ it('a note style without a font takes the document default font', () => {
 it('the separator line is sized by its paragraph: Normal with its spacing, or its direct spacing', () => {
   // no properties of its own: Normal (docDefaults here), its 8pt space after included
   const normal = noteLineHeightPx(undefined, resolveNoteStyle(parsed)) + 160 / 15
-  expect(noteSeparatorPx({ ...parsed, footnoteSeparator: {} }, undefined)).toBeCloseTo(normal)
+  const sep = { pictureHeights: [0], rest: [] }
+  expect(noteSeparatorPx({ ...parsed, footnoteSeparator: sep }, undefined)).toBeCloseTo(normal)
   // Word's own separator: single line, no space after
   const single = { afterTwips: 0, lineRawTwips: 240, lineRule: 'auto' as const }
   expect(
-    noteSeparatorPx({ ...parsed, footnoteSeparator: { spacing: single } }, undefined),
+    noteSeparatorPx({ ...parsed, footnoteSeparator: { ...sep, spacing: single } }, undefined),
   ).toBeCloseTo(noteLineHeightPx(undefined, resolveNoteStyle(parsed, undefined, single)))
   expect(noteSeparatorPx(parsed, undefined)).toBeUndefined()
 })

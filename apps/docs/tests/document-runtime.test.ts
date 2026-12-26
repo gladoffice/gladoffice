@@ -4,6 +4,12 @@ import { flushSync } from 'svelte'
 import type { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
 import { applyTocPageDisplays } from '@gladoffice/docs-core/editor/toc-refresh'
+import { applyBlockMeta } from '@gladoffice/docs-core/pagination'
+import { buildDocx, NESTED_TABLE_XML } from '../../../packages/docx-engine/tests/helpers/build-docx'
+import { notesPart } from './helpers/notes'
+import { NS, PICTURE_RELS, pictureRun } from './helpers/sub-editor-pictures'
+import { snapshotPreview } from '../src/renderer/pagination-preview-snapshot'
+import { noteSeparatorPx } from '@gladoffice/docs-core/line-metrics'
 import type { DocsHost } from '../src/web/host'
 import { docsOpened, testHost } from './helpers/docs-host'
 import { runtimeRoot } from './document-runtime-harness.svelte'
@@ -15,9 +21,10 @@ import { SPELLCHECK_KEY } from '../src/renderer/spellcheck-pref'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-async function openWithFootnotes() {
-  const name = '06-with-footnotes.docx'
-  const bytes = new Uint8Array(readFileSync(join(__dirname, 'pagination-corpus/docx', name)))
+async function openWithFootnotes(
+  name = '06-with-footnotes.docx',
+  bytes: Uint8Array = new Uint8Array(readFileSync(join(__dirname, 'pagination-corpus/docx', name))),
+) {
   const opened = runtime({ initialFile: { path: name, name, hash: '', bytes } })
   await docsOpened(opened.controller)
   flushSync()
@@ -79,6 +86,75 @@ it('the pages carry the footnotes whose marks stand in the text now', async () =
   flushSync()
   expect(pages().notes.map(([, text]) => text)).not.toContain(read[0]![1])
   expect(pages().bands).toHaveLength(21)
+})
+
+it('a footnote in a nested table takes room on the page of its row', async () => {
+  const bodyXml = NESTED_TABLE_XML.replace(
+    '<w:tr>',
+    '<w:tr><w:tc><w:p/></w:tc><w:tc><w:p/></w:tc></w:tr><w:tr>',
+  ).replace('<w:t>InnerA</w:t>', '<w:footnoteReference w:id="1"/>')
+  const bytes = await buildDocx({ bodyXml, ...notesPart('footnote', [1]) })
+  const { controller } = await openWithFootnotes('Nested.docx', bytes)
+  const el = controller.editor.view.dom.querySelector('table')!
+  el.querySelector('[data-note-ref]')!.getBoundingClientRect = () => new DOMRect(0, 110, 8, 12)
+  const blocks = [{ el, top: 0, height: 150 }]
+  applyBlockMeta(blocks, controller.blockMetaOf)
+  const pages = controller.pageFootnotesOf(blocks, [
+    { start: 0, end: 100, section: 0 },
+    { start: 100, end: 150, section: 0 },
+  ])
+  expect(pages.map((page) => page.map((n) => n.text))).toEqual([[], ['note 1']])
+  expect(blocks[0].height).toBe(150 + pages[1][0].height)
+})
+
+it('Print Preview leaves room for the lines and picture of a footnote separator', async () => {
+  const notes = notesPart('footnote', [1])
+  const separator =
+    '<w:footnote w:type="separator" w:id="-1"><w:p><w:pPr><w:spacing w:lineRule="exact" w:line="300" w:after="0"/></w:pPr><w:r><w:separator/><w:br/><w:t>Notes</w:t></w:r></w:p>' +
+    `<w:p ${NS}>${pictureRun('Separator', 'rId1')}</w:p></w:footnote>`
+  const part = notes.extraParts[0]
+  part.xml = part.xml.replace('<w:footnote ', separator + '<w:footnote ')
+  notes.extraParts.push({
+    path: 'word/_rels/footnotes.xml.rels',
+    xml: PICTURE_RELS,
+    contentType: 'application/vnd.openxmlformats-package.relationships+xml',
+  })
+  const bytes = await buildDocx({
+    ...notes,
+    withImage: true,
+    bodyXml:
+      '<w:p><w:r><w:t>First</w:t></w:r></w:p><w:p><w:r><w:t>Second</w:t></w:r><w:r><w:footnoteReference w:id="1"/></w:r></w:p>',
+  })
+  const { controller: vm, serialize } = await openWithFootnotes('Separator.docx', bytes)
+  const { parsed } = vm.doc!
+  const source = vm.editor.view.dom
+  const [first, second] = source.children
+  const section = vm.section!
+  const room = twipsToPx(section.pageHeight - section.marginTop - section.marginBottom)
+  first.getBoundingClientRect = () => new DOMRect(0, 0, 500, room - 130)
+  second.getBoundingClientRect = () => new DOMRect(0, room - 130, 500, 30)
+  second.querySelector('sup')!.getBoundingClientRect = second.getBoundingClientRect
+  const { getClientRects } = Range.prototype
+  disposals.push(() => {
+    Range.prototype.getClientRects = getClientRects
+  })
+  Range.prototype.getClientRects = () => [second.getBoundingClientRect()] as unknown as DOMRectList
+  const preview = snapshotPreview({
+    ...vm.paginationContext,
+    source,
+    parsed,
+    section,
+    hf: { header: null, footer: null, ...vm.hfVariants, titlePg: false, evenOddHf: false },
+    hfParts: {},
+    canvasTop: 0,
+    lang: 'en',
+    watermark: null,
+    onClose: vi.fn(),
+    onExportPdf: vi.fn(),
+  })
+  expect(preview.pageNotes.map((page) => page.map((n) => n.text))).toEqual([[], ['note 1']])
+  expect(noteSeparatorPx(parsed, section.docGrid)).toBeCloseTo(20 + 20 + 50 + 160 / 15)
+  expect((await serialize()).bytes).toEqual(bytes)
 })
 
 it('refreshing a contents page number keeps the measured blocks live for footnotes', async () => {

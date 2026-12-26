@@ -7,7 +7,7 @@ import type {
   HfPartInfo,
   SectionInfo,
   SectionSettings,
-  StyleInfo,
+  ParsedDoc,
 } from '@gladoffice/docx-engine'
 
 import {
@@ -35,8 +35,8 @@ export type PreviewProps = {
   sectionEnds: (count: number) => ReadonlySet<Node | null>
   /** rId → header/footer parts (multi-section picks by each section's references) */
   hfParts: Record<string, HfPartInfo>
-  /** paragraph styles (STYLEREF matches them by name; docs-layout-fields.md) */
-  styles?: Map<string, StyleInfo>
+  /** Paragraph styles for STYLEREF (docs-layout-fields.md), separator and w:footnotePr placement. */
+  parsed: Pick<ParsedDoc, 'styles' | 'docDefaults' | 'footnoteSeparator' | 'footnoteProps'>
   /** canvas column mode: 'mixed' = per-block column layout decorations */
   colMode: 'none' | 'mixed'
   hf: HfSet
@@ -50,8 +50,6 @@ export type PreviewProps = {
   blockMetaOf?: BlockMetaOf
   /** Per-page footnote collection (referencing page → entry list), for page-bottom rendering */
   pageFootnotesOf?: (blocks: BlockBox[], slices: PageSlice[]) => PageNoteItem[][]
-  /** w:footnotePr w:pos="beneathText": the note area follows the last body line instead of sitting at the page bottom */
-  footnotesBeneathText?: boolean
   /** Endnote entries (placed together at the document end, take part in slicing, may continue across pages) */
   endnoteItems?: PageNoteItem[]
   /** Multi-section: the strip a section shows (pending edits, Link to Previous, inheritance) */
