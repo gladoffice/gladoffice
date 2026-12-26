@@ -138,6 +138,28 @@ test('one track fills the height, the ruler seeks, Zoom to fit, and Save As MP3 
   expect(kbps[bytes[info + 2]! >> 4]).toBe(128)
 })
 
+// a touch screen's larger buttons fold nearly the whole toolbar: 47 rows
+test.describe('on a touch phone', () => {
+  test.use({ viewport: { width: 390, height: 798 }, hasTouch: true })
+
+  test('audio: the last command of the folded toolbar can be reached on a phone', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    await page.locator('.create-card.audio').click()
+    const root = await audioEditor(page)
+    await root.getByRole('button', { name: 'More', exact: true }).tap()
+    const menu = root.getByRole('menu', { name: 'More', exact: true })
+    const last = menu.getByRole('menuitem').last()
+    await expect(last).not.toBeInViewport()
+    const box = (await menu.boundingBox())!
+    expect(box.y + box.height).toBeLessThanOrEqual(798)
+    await menu.hover()
+    await page.mouse.wheel(0, 5000)
+    await expect(last).toBeInViewport({ ratio: 1 })
+  })
+})
+
 test('audio: the Sound effects popover stays in the window on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')

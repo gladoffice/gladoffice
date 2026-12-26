@@ -299,12 +299,6 @@
     width: 1.75rem;
   }
 
-  /* the bar is at the window's foot: its More menu opens upwards */
-  .views :global(.gladoffice-menu) {
-    top: auto;
-    bottom: 100%;
-  }
-
   @media (width >= 40rem) {
     .dot,
     .page-size {

@@ -37,6 +37,7 @@
   import { Ellipsis } from 'lucide'
   import Icon from './Icon.svelte'
   import { menuBarStyles } from '../menu-bar-styles'
+  import { dropdownOf } from '../menu-position'
   import { onPressOutside } from '../popover-dismiss'
   import { focusFirstRow, menuRowsKey } from './menu'
 
@@ -161,7 +162,13 @@
     >
     {#if open && folded.length}
       <!-- svelte-ignore a11y_interactive_supports_focus -->
-      <div class="gladoffice-menu" role="menu" aria-label={moreLabel} onkeydown={menuKey}>
+      <div
+        class="gladoffice-menu"
+        role="menu"
+        aria-label={moreLabel}
+        onkeydown={menuKey}
+        {@attach dropdownOf(moreButton)}
+      >
         {#each folded as group, index (group.id)}
           {#if index > 0}<div role="separator"></div>{/if}
           {#each group.items() as entry, row (entry === 'separator' ? `separator-${row}` : `${row}-${entry.label}`)}
@@ -212,9 +219,5 @@
     position: relative;
     display: flex;
     flex: none;
-  }
-  /* at the row's end, the menu opens towards the start so it stays in the window */
-  .gladoffice-toolbar-more-wrap > .gladoffice-menu.gladoffice-menu {
-    inset-inline: auto 0;
   }
 </style>

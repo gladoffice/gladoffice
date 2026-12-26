@@ -5879,7 +5879,9 @@ buttons never fade in from the browser's own colours` (`packages/ui/tests/menu-b
   Image's rows keep their wrapping for now). Where it is too narrow, its trailing toolbar
   groups fold into a "More" (…) menu at the row's end
   (`packages/ui/src/svelte/ToolbarOverflow.svelte`), which lists the folded commands as
-  menu rows; the tab title and the shell's end of the header keep their room at 1280 and
+  menu rows, and stays in the window, scrolling where it is longer (`dropdownOf`; Acceptance:
+  `audio: the last command of the folded toolbar can be reached on a phone`,
+  `e2e/web/audio.spec.ts`); the tab title and the shell's end of the header keep their room at 1280 and
   390 px. Each group carries its content width on the element itself (an inline
   `width: max-content`): WebKit does not apply a stylesheet put into the document while
   another one is still loading, so the row can be fitted while it is still a block, where a
