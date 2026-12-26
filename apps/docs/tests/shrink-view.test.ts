@@ -158,13 +158,13 @@ it('vertical justification pulls a word down the line and keeps it there', () =>
   }
 })
 
-function hangingStop(editor: Editor, vertical: boolean) {
+function hangingStop(editor: Editor, vertical: boolean, drawn = () => new DOMRect(0, 0, 40, 24)) {
   const p = layout(editor, 40, vertical)
   const box = (at: number, length: number, line = 0) =>
     vertical ? new DOMRect(12 - line, at, 12, length) : new DOMRect(at, line, length, 12)
   for (const atom of p.querySelectorAll('sup, img')) atom.getBoundingClientRect = () => box(0, 20)
   for (const field of p.querySelectorAll('.doc-ref-field'))
-    field.getBoundingClientRect = () => (vertical ? box(12, 8) : new DOMRect(0, 0, 40, 24))
+    field.getBoundingClientRect = () => (vertical ? box(12, 8) : drawn())
   const original = Range.prototype.getBoundingClientRect
   Range.prototype.getBoundingClientRect = function () {
     const ch = this.toString()
@@ -192,6 +192,17 @@ it('a stop hangs after a REF field that wraps onto the second line', () => {
     marks: [{ type: 'refField', attrs: { name: 'here' } }],
   }
   expect(hangingStop(editorWith('文字。', field), false)).toBe('。')
+})
+
+it('a stop hangs after a field of one word between Japanese text', () => {
+  const field = {
+    type: 'text',
+    text: 'ABC',
+    marks: [{ type: 'refField', attrs: { name: 'here' } }],
+  }
+  const editor = editorWith('文。', { type: 'text', text: '日本' }, field)
+  const word = () => new DOMRect(0, 0, 30, 12)
+  expect(hangingStop(editor, false, word)).toBe('。')
 })
 
 it('typing a stop after 50 footnotes hangs it without reading character rectangles', () => {

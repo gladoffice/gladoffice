@@ -499,7 +499,10 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
       for (const slot of mapped.slots) {
         const parent = slot.dom.parentElement!
         const field = !this.storage.enabled && parent.closest('.doc-ref-field')
-        const dom = field && parent.closest('.doc-field-cached') ? field : slot.dom
+        // a field of one word does not wrap
+        const whole =
+          field && (parent.closest('.doc-field-cached') || /^[!-~]+$/.test(field.textContent!))
+        const dom = whole ? field : slot.dom
         const font = fontAt(parent)
         const data = dom instanceof Text ? dom.data : OBJECT
         for (let i = 0; i < data.length; i++) {

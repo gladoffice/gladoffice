@@ -21,6 +21,7 @@ export async function tableNames(
     const part = resolveRelationshipTargetPath(path, target)!
     const table = await zip.file(part)!.async('string')
     const head = tagAttributes(/<table\b[^>]*>/.exec(table)![0])
+    if (head.get('headerRowCount') === '0') continue
     const [, letters, row, end] = /^([A-Z]+)(\d+):[A-Z]+(\d+)/.exec(head.get('ref')!)!
     const start = colNumber(letters!)
     const names = new Map<string, string>()

@@ -176,6 +176,12 @@ it('the table over the data takes the new names, each once', async () => {
   expect(await read('xl/worksheets/sheet1.xml')).toContain('>same2</t>')
 })
 
+it('a table without a header row gives the chart data no names', async () => {
+  const table = TABLE.replace('<table ', '<table headerRowCount="0" ')
+  const read = await renamed(['New one', 'Kept series'], { 'xl/tables/table1.xml': table })
+  expect(await read('xl/tables/table1.xml')).toBe(table)
+})
+
 it('a workbook with a comment among its cells keeps its strings', async () => {
   const sheet2 = '<worksheet><sheetData><!-- <c/> --></sheetData></worksheet>'
   const read = await renamed(['New one', 'x'], { 'xl/worksheets/sheet2.xml': sheet2 })

@@ -69,7 +69,7 @@ import { PARAGRAPH_ANCHORS } from '../revision-fields'
 import { signatureOfBlock, signatureOfGenerated } from './signatures'
 import { normalizeZoteroFieldParts } from './zotero-fields'
 import { keepCommentEnds } from './comment-ends'
-import { cellWriter, isStruck } from './cell-writer'
+import { cellWriter } from './cell-writer'
 import { asDirected, asStyled, type RtlByStyle } from './table-direction'
 import { groupTags, movedGroups, shellRoundHalves, type Halves } from './sdt-group'
 
@@ -323,6 +323,7 @@ function* planSave(
   const saveBlockIndexByDocx = new Map<number, number>()
   let changedCount = 0
   const usedIndexes = new Set<number>()
+  const blocksInPlace = new Set(doc.content?.map((node) => node.attrs?.docxIndex))
   /** record where an original anchor ended up in saveBlocks (set before push) */
   const mapAnchor = (idx: number) => saveBlockIndexByDocx.set(idx, saveBlocks.length)
 
@@ -450,7 +451,7 @@ function* planSave(
       const idx = place ?? (node.attrs?.copyOf as number | null | undefined)
       if (idx !== null && idx !== undefined && originalByIndex.has(idx)) {
         // a cut and pasted block takes the opened one's place; else the opened block keeps it
-        const copy = usedIndexes.has(idx) || (markHolders.has(idx) && markHolders.get(idx) !== node)
+        const copy = usedIndexes.has(idx) || (place !== idx && blocksInPlace.has(idx))
         const image = copy && imageFromProtectedAttrs(node)
         if (image) {
           changedCount++
@@ -848,13 +849,6 @@ function* planSave(
   /** the anchors written on paragraphs that are not the original */
   const placed = new Set<string>()
   for (const node of doc.content ?? []) {
-    if (node.attrs?.textboxes) {
-      const idx = node.attrs.docxIndex ?? node.attrs.copyOf
-      const held = markHolders.get(idx)
-      if (!held || (!isStruck(node) && (isStruck(held) || node.attrs.docxIndex != null)))
-        markHolders.set(idx, node)
-      continue
-    }
     const first = markHolders.get(node.attrs?.docxIndex)
     const held = first?.attrs
     const later = held?.paraMarkIns || (!first?.content?.length && node.content?.length)

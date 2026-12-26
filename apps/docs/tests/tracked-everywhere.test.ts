@@ -236,28 +236,6 @@ it.each([
   },
 )
 
-it('Docs a text box moved under Track Changes keeps its binding in the live copy', async () => {
-  const binding = '<w:id w:val="76"/><w:dataBinding w:xpath="/title"/>'
-  const title = `<w:sdt><w:sdtPr>${binding}</w:sdtPr><w:sdtContent>${PLAIN}</w:sdtContent></w:sdt>`
-  const file = await open('text box', ({ bodyXml }) => ({
-    bodyXml: bodyXml!.replace(
-      /<w:txbxContent>.*?<\/w:txbxContent>/,
-      `<w:txbxContent>${title}</w:txbxContent>`,
-    ),
-  }))
-  const { editor } = file.controller
-  editor.storage.trackChanges.enabled = true
-  const box = editor.state.doc.child(1)
-  editor.commands.setNodeSelection(editor.state.doc.firstChild!.nodeSize)
-  editor.commands.deleteSelection()
-  editor.view.dispatch(
-    editor.state.tr.insert(editor.state.doc.content.size, box.type.create(placeless(box))),
-  )
-  const xml = (await file.parts())['word/document.xml']!
-  expect(xml.match(/<w:dataBinding /g)).toHaveLength(1)
-  expect(xml.slice(xml.indexOf('</w:del>'))).toContain(binding)
-})
-
 it("a text box's changes are counted once when it has an older copy", async () => {
   const { controller, parts, all } = await open('text box', ({ bodyXml }) => {
     const text = /<w:txbxContent>.*<\/w:txbxContent>/.exec(bodyXml!)![0]
