@@ -200,6 +200,14 @@ it('a formula of a copied sheet that names a table keeps its value, and says so'
   expect(saved).toMatch(/<f>SUM\((?!Items\[)[^[]+\[Cost\]\)<\/f><v>15<\/v>/)
 }, 60_000)
 
+it('a one-cell array counts blanks below the grid', async () => {
+  const file = trickyBook({
+    I1: { f: 'SUM(--ISBLANK(A:A))', ref: 'I1', v: 1048571 },
+    I2: { f: 'I1+1', v: 1048572 },
+  })
+  expect(values(await liveWorkbook(file), 'I1 I2')).toEqual([1048571, 1048572])
+})
+
 it('a one-cell array sums the products again when an operand changes', async () => {
   const f = 'SUM(B2:B4*C2:C4)'
   const file = trickyBook({

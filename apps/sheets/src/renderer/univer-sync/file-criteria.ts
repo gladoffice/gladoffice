@@ -2,7 +2,10 @@
 // The criteria of a file's filter that the grid has no form for, as a test of a cell
 // (docs/spec/editors/spreadsheet.md, Filters).
 import type { IRange, IStyleData, Nullable, Worksheet } from '@univerjs/core'
-import type { IIconSetCellData } from '@univerjs/preset-sheets-conditional-formatting'
+import type {
+  ConditionalFormattingViewModel,
+  IIconSetCellData,
+} from '@univerjs/preset-sheets-conditional-formatting'
 import { FilterBy, FilterColumn } from '@univerjs/sheets-filter'
 import type { IFilterColumn } from '@univerjs/preset-sheets-filter'
 import { customFiltersMatch, type FilterOperator } from '@gladoffice/sheets-core/filter-conditions'
@@ -20,17 +23,25 @@ export type FileFilterColumn = IFilterColumn & {
 
 // Univer passes only a value or a style to the filter function. The icon is on the cell.
 const calc = FilterColumn.prototype.calc
-FilterColumn.prototype.calc = function (context) {
-  const { _criteria, _worksheet, _range, _column } = this as unknown as Tested
-  const { icon } = _criteria
-  if (!icon) return calc.call(this, context)
-  const hidden = new Set<number>()
-  for (let row = _range.startRow + 1; row <= _range.endRow; row++) {
-    const cell: Nullable<IIconSetCellData> = _worksheet.getCell(row, _column)
-    if (cell?.iconSet?.iconType !== icon.iconType || cell.iconSet.iconId !== icon.iconId)
-      hidden.add(row)
+export function installFormatFilters(view: ConditionalFormattingViewModel) {
+  FilterColumn.prototype.calc = function (context) {
+    const { _criteria, _worksheet: sheet, _range, _column } = this as unknown as Tested
+    const { icon, color } = _criteria
+    const hidden = icon ? new Set<number>() : calc.call(this, context)!
+    if (!icon && !color) return hidden
+    if (icon) {
+      for (let row = _range.startRow + 1; row <= _range.endRow; row++) {
+        const cell: Nullable<IIconSetCellData> = sheet.getCell(row, _column)
+        if (cell?.iconSet?.iconType !== icon.iconType || cell.iconSet.iconId !== icon.iconId)
+          hidden.add(row)
+      }
+    }
+    for (const row of hidden) {
+      const rules = view.getCellCfs(sheet.unitId, sheet.getSheetId(), row, _column)
+      if (rules?.some(({ result }) => result === undefined)) hidden.delete(row)
+    }
+    return hidden
   }
-  return hidden
 }
 
 /// Greater than "Apple": Univer lets no text through such a condition.
@@ -54,9 +65,10 @@ own._generateFilterFn = function () {
     customFilters?.customFilters ?? []
   if (color) {
     this._filterBy = FilterBy.COLORS
-    const wanted = normalizeHexColor(color.rgb)
+    const auto = color.key === 'cl' ? '#000000' : undefined
+    const wanted = normalizeHexColor(color.rgb ?? auto)
     this._filterFn = (style) =>
-      normalizeHexColor((style as IStyleData)[color.key]?.rgb ?? null) === wanted
+      normalizeHexColor((style as IStyleData)[color.key]?.rgb ?? auto) === wanted
   } else if (file !== undefined) {
     this._filterBy = FilterBy.CONDITIONS // the value itself, not the text shown
     this._filterFn = criterionTest(file, date1904 === true)

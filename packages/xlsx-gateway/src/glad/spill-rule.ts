@@ -14,7 +14,7 @@ export const ELEMENT_WISE_FUNCTIONS = new Set(['REGEXEXTRACT', 'REGEXREPLACE', '
 
 /// The call's top-level arguments as written, string literals and quoted sheet names
 /// blanked (`""`, `''`).
-export function callArguments(formula: string, call: FormulaCall): string[] {
+function callArguments(formula: string, call: FormulaCall): string[] {
   const args: string[] = []
   let current = ''
   let depth = 0

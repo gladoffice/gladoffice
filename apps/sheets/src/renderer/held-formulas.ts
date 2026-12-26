@@ -14,6 +14,7 @@ import {
 } from '@univerjs/core'
 import { FormulaDataModel } from '@univerjs/engine-formula'
 import {
+  AUTO_FILL_APPLY_TYPE,
   IAutoFillService,
   SetRangeValuesCommand,
   SetRangeValuesMutation,
@@ -160,6 +161,14 @@ export function installHeldFormulas(runtime: UniverRuntime, stateRef: StateRef):
     .find(({ id }) => id === 'default')
   const read = fill?.onBeforeFillData
   if (!fill || !read) return
+  fill.onBeforeSubmit = ({ unitId, subUnitId }, _, type, values) => {
+    if (type !== AUTO_FILL_APPLY_TYPE.ONLY_FORMAT) return
+    const cells = cellsOf(runtime, unitId, subUnitId)!
+    new ObjectMatrix(values).forValue((row, column, cell) => {
+      const old = cells.getValue(row, column)
+      if (isHeld(old)) cell!.custom = old!.custom
+    })
+  }
   fill.onAfterFillData = () => afterCopy(runtime, stateRef)
   fill.onBeforeFillData = (location, direction) => {
     const [rows, columns] = [new Set(location.source.rows), new Set(location.source.cols)]

@@ -144,6 +144,7 @@ function isUnknown(node: BaseAstNode, all: BaseAstNode[], array: boolean): boole
   if (kind === NODE.function) return /^(?:Error|INDIRECT)$/i.test(token)
   if (kind === NODE.union) {
     const [from, to] = node.getChildren().map(sideOf)
+    if (array && from?.kind !== 'columnrow') return true
     // of `Jan!B:Jan!B` Univer makes #REF!
     const isOfSheet = to?.sheet
       ? from?.sheet === to.sheet && to.kind === 'columnrow'
