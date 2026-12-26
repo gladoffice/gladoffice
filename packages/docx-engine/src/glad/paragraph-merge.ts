@@ -2,6 +2,7 @@
 // An edited paragraph keeps its original XML (docs/spec/docs-source-roundtrip.md, An edited
 // paragraph): the run writer writes it as opened and as it is now, and only where those two
 // differ do the new bytes take the place of the original's.
+import { lcs } from '@gladoffice/platform/lcs'
 import { decodeEntities } from '../parse-xml-text'
 import { decodeSymbolText, isSymbolFont, symbolGlyph } from '../symbol-fonts'
 import { attrsOfTag, closeOf, splitElement, tokens } from './block-revision-xml'
@@ -195,9 +196,16 @@ export function pairs(a: readonly Item[], b: readonly Item[], keyOf: (item: Item
     for (; n && m && x[p] === y[q]; n--, m--) out.set(a[p++]!, b[q++]!)
     while (n && m && x[p + n - 1] === y[q + m - 1]) out.set(a[p + --n]!, b[q + --m]!)
     if (n * m > 4e6) {
-      // too long to compare as one: apart on either side of a landmark, or without one an edit
-      const mark = landmark(x.slice(p, p + n), y.slice(q, q + m))
-      if (!mark) return
+      const left = x.slice(p, p + n)
+      const right = y.slice(q, q + m)
+      const mark = landmark(left, right)
+      if (!mark) {
+        // Myers stores about 2d² integers and scans O(d × length) for d edits.
+        const budget = Math.min(1400, Math.floor(4e6 / Math.max(n, m)))
+        for (const [i, j] of lcs(left.map(String), right.map(String), budget))
+          out.set(a[p + i]!, b[q + j]!)
+        return
+      }
       stretch(p, q, mark.i, mark.j)
       return stretch(p + mark.i, q + mark.j, n - mark.i, m - mark.j)
     }

@@ -120,7 +120,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Docs, small: a composition (Chinese, Japanese) begun over a selected caption and cancelled leaves an empty paragraph below it (`protected-editing.ts`). A mend that took it back was not joined on 2026-12-26: it also took back finished text when a click elsewhere ended the composition, and Redo brought the paragraph again.
     - [ ] Docs Track Changes still rebuilds long paragraphs for each hit in Replace All, slowing thousands of replacements (`record-changes.ts`).
     - [x] Docs: a style, a list, shading or another cell paragraph setting refuses the save when its row holds a content control — done, 4ac4f3a16f
-    - [ ] Widely spaced edits to repetitive text can lose proofing marks when no unique 24-item match splits a comparison over four million pairs (`paragraph-merge.ts`).
     - [ ] Docs: a caption typed wholly anew can stand on both sides of its number field where a letter is alike by chance ("Table 2. Headcount" to "New" is "N{SEQ}ew"), or have a word in the field; with number and title both new, two numbers are left when no space stands at the number (as in Chinese; "Figure3Market" to "Figure4Supply" reads "Figure94Supply" after Update Fields) or when the old title holds a digit of the new number ("Figure 3 2024 results" to "Figure 4 Costs" reads "Figure 94 Costs"). Comparing how much is alike was tried and gave "Figure 94 Revenue" (`edit` in `packages/docx-engine/src/glad/field-text.ts`) (older)
     - [x] Docs Change Case by the person: with a column of table cells selected only one cell changes (review 20261225-assistant-ops-1, P3, older)
     - [x] Accepting or rejecting any one change of a tracked split settles the whole split at once (`withWholeSplits`, `settle-revisions.ts`). Only where author, time, columns and content of the marks tell one split; else each mark is settled by itself, as before.
@@ -232,7 +231,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
   - PDF
     - [ ] PDF forms redraw the bare value for custom scripts beyond supported Acrobat calls and literal prefixes or suffixes (`number-format.ts`).
     - [ ] Check in Acrobat how a German number field reads 1.500; GladOffice reads it as 1.5
-    - [ ] Create rewrites the open document once (AddFilesDialog; costs time only)
     - [ ] With Pages open, PDF still lays out all 2,000 thumbnails after an operation, adding about 0.2 s (`PagesPanel.svelte`).
     - [x] Inserting one page into a large PDF can rescan a shared picture list for every page (`pdfdoc/scrub.ts`). Measured on 2026-12-26, left as it is: 0.31 s for 1,000 pages sharing 200 pictures, 0.07 s to gain.
     - [x] PDF to Office in the app does not say which comments were left out — done, c61666c1cd

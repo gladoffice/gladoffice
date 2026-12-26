@@ -289,6 +289,22 @@ describe('an edited paragraph keeps its original XML', () => {
     })
   })
 
+  it('keeps proofing marks between distant edits to repeated text', () => {
+    const words = 'again '.repeat(400)
+    const marked = (start: string, end: string) =>
+      p(
+        r(start + words) +
+          PROOF +
+          r('again') +
+          '<w:proofErr w:type="spellEnd"/>' +
+          r(' ' + words + end),
+      )
+    const plain = (start: string, end: string) => p(r(start + words + 'again ' + words + end))
+    expect(mergeParagraph(marked('A', 'Z'), plain('A', 'Z'), plain('Begin', 'End'))).toBe(
+      marked('Begin', 'End'),
+    )
+  })
+
   it('marks between two edits of a long paragraph keep their places', () => {
     const words = Array.from({ length: 700 }, (_, i) => `word ${i} `).join('')
     const text = (start: string, end: string) => [r(start + words), r('middle'), r(words + end)]
