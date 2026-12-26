@@ -568,9 +568,13 @@ piano, on two staves`. One section `score`, form
   all parts longer than a bar is cut every 16 whole notes
   (`musicxml keeps the length of a rest longer than a bar in every part`).
   Where the voices leave no common cut, the split moves back from the limit until it
-  crosses only plain notes on the notation grid, tying them across the cut
+  crosses only plain notes on the notation grid (a stem, an accidental and words are allowed),
+  tying them across the cut, with the words on the first piece only
   (`musicxml ties staggered voices at the bar limit without changing playback`,
+  `musicxml ties sung notes with stems and accidentals over the cut, each word once`,
   `musicxml moves the cut before a marked note and ties the other voice`).
+  A measure within the limit is never split, whatever ratio a tuplet in it is written with
+  (`musicxml does not split a bar for a tuplet written longer than the bar`).
   Measures without such a cut and measures with changing divisions stay unsplit,
   and the report counts what is past the longest bar, chord notes too, parts of one name together
   (`N notes past the longest bar (16 whole notes) left out`;

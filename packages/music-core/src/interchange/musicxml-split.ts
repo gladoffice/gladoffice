@@ -75,13 +75,16 @@ function plain({ node, start, end }: Placed) {
   return (
     onGrid(start) &&
     onGrid(end) &&
-    node.children.every((c) => /^(pitch|rest|duration|voice|type|dot|staff)$/.test(c.name))
+    node.children.every((c) =>
+      /^(pitch|rest|duration|voice|type|dot|staff|stem|accidental|lyric)$/.test(c.name),
+    )
   )
 }
 
 /** Prefer cuts between notes and outside tuplets, including within a long silence. */
 function cutTimes(parts: Timeline[], length: number): number[] {
-  if (parts.some((part) => part.mixed)) return []
+  // a tuplet's span may end far past the notes: a source can write a ratio longer than its bar
+  if (length < LONGEST_BAR + SLIP || parts.some((part) => part.mixed)) return []
   const cuts: number[] = []
   let from = 0
   let place = 0
@@ -132,7 +135,9 @@ function pieces(measure: Xml, { nodes, divisions }: Timeline, cuts: number[]): X
       at = begin
       if (overlaps && (start < from - SLIP || end > to + SLIP)) {
         at = Math.min(end, to)
-        const kept = node.children.filter((c) => !['duration', 'type', 'dot'].includes(c.name))
+        // a word is sung once, on the first piece
+        const gone = ['duration', 'type', 'dot', ...(start < from - SLIP ? ['lyric'] : [])]
+        const kept = node.children.filter((c) => !gone.includes(c.name))
         const { children } = timed('', ((at - begin) * divisions) / 48)
         if (end > to + SLIP && child(node, 'pitch'))
           children.push({ name: 'tie', attrs: { type: 'start' }, text: '', children: [] })

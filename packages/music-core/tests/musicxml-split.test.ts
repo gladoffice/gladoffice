@@ -229,6 +229,13 @@ describe('a MusicXML measure longer than a bar can be', () => {
     }
   })
 
+  it('musicxml does not split a bar for a tuplet written longer than the bar', async () => {
+    const ratio =
+      '<time-modification><actual-notes>17</actual-notes><normal-notes>64</normal-notes></time-modification>'
+    const { doc } = await importMusicXml(score([attributes(1) + quarters(1) + quarters(3, ratio)]))
+    expect(doc.sections[0]!.bars).toHaveLength(1)
+  })
+
   it('musicxml ignores a stray forward after a full bar', async () => {
     const { doc } = await importMusicXml(
       score([
@@ -281,6 +288,30 @@ describe('a MusicXML measure longer than a bar can be', () => {
       [[0, 1], ...Array.from({ length: 34 }, (_, i) => [2 * i + 1, 2])],
       Array.from({ length: 35 }, (_, i) => [2 * i, 2]),
     ])
+  })
+
+  it('musicxml ties sung notes with stems and accidentals over the cut, each word once', async () => {
+    const sung =
+      '<accidental>natural</accidental><stem>up</stem><lyric><syllabic>single</syllabic><text>la</text></lyric>'
+    const { doc, report } = await importMusicXml(
+      score([
+        attributes(1) + quarters(1, sung) + halves(34, sung),
+        attributes(1) + halves(35, sung),
+      ]),
+    )
+    expect(leftOut(report)).toBe(0)
+    expect(
+      arrange(doc).tracks.map((t) => t.events.map((e) => [e.start, e.dur, e.pitches])),
+    ).toEqual([
+      [[0, 1, [60]], ...Array.from({ length: 34 }, (_, i) => [2 * i + 1, 2, [60]])],
+      Array.from({ length: 35 }, (_, i) => [2 * i, 2, [60]]),
+    ])
+    const words = doc.tracks.map((track) =>
+      doc.sections[0]!.bars.flatMap((bar) =>
+        (bar.notes[track.id] ?? []).flatMap((e) => (e.lyric ?? []).map((l) => l.text)),
+      ),
+    )
+    expect(words).toEqual([Array(35).fill('la'), Array(35).fill('la')])
   })
 
   it('musicxml counts what two parts of one name leave out together', async () => {
