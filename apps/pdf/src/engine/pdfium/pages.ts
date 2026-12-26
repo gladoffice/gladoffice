@@ -16,10 +16,11 @@ import {
 } from './bookmarks';
 import { allFields, flattenForms, readFields } from './forms';
 import { countSignatures } from './signatures';
-import type { CanonicalPdf } from '../pdfdoc/compact';
+import { readCanonicalPdf, type CanonicalPdf } from '../pdfdoc/compact';
 import { withCopiedFields } from '../pdfdoc/form-copy';
 import { finishOutline } from '../pdfdoc/outline';
 import { copyLabels, keepLabels, labelNames, withLabels } from '../pdfdoc/page-labels';
+import { withoutDeleted } from '../pdfdoc/scrub';
 import { mendLinks, moveLinks, type CopiedPlace } from './links';
 
 interface Box {
@@ -90,6 +91,9 @@ export function rotatePages(doc: PdfDocument, indices: number[], quarterTurns: n
   }
 }
 
+/** PDFium copies a table of resources that pages share whole, with the pictures of the others. */
+const leavesOut = (src: PdfDocument, list: number[]) => new Set(list).size < src.pageCount;
+
 /** Copy pages of `src`, which must stay open as long as `doc` when they have annotations. */
 export function importPages(
   doc: PdfDocument,
@@ -113,6 +117,7 @@ export function importPages(
     return doc.m.FPDF_ImportPagesByIndex(doc.handle, src.handle, ptr, list.length, insertIndex);
   });
   if (!ok) throw new PdfError('INTERNAL', 'FPDF_ImportPagesByIndex failed');
+  if (src !== doc && leavesOut(src, list)) doc.scrub.deleted = true;
   labelCopies(insertIndex);
   doc.invalidatePageInfo();
   mendLinks(doc, src, list, insertIndex, copied);
@@ -272,7 +277,14 @@ export async function extractPageRanges(
   for (const indices of ranges) {
     const { bytes, pages } = copyPages(doc, indices, bookmarks);
     const form = hasForm(doc) && indices.some((i) => readFields(doc, i).length);
-    out.push(form ? withCopiedFields(bytes, [{ source, pages }]) : bytes);
+    const made = form ? withCopiedFields(bytes, [{ source, pages }]) : bytes;
+    out.push(
+      leavesOut(doc, indices)
+        ? withoutDeleted(made, { pages: new Set(), info: new Set(), deleted: true }, () =>
+            readCanonicalPdf(made),
+          )
+        : made,
+    );
   }
   return out;
 }

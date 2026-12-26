@@ -4,7 +4,9 @@
 import { unzlibSync } from 'fflate';
 import { expect, it } from 'vitest';
 import './helpers/pdfium';
+import { getPdfium } from '@/engine/pdfium/module';
 import { PdfDocument } from '@/engine/pdfium/document';
+import { extractPages, importFilePages } from '@/engine/pdfium/pages';
 import { applyRedactions, markAreaRedaction } from '@/engine/pdfium/redact';
 import { renderPage } from '@/engine/pdfium/render';
 import { encryptDocument } from '@/engine/pdfium/security';
@@ -258,4 +260,57 @@ it.each([
   expect(new Set(before).size).toBeGreaterThan(2);
   expect(pixels(doc, 1) === before).toBe(true);
   doc.dispose();
+});
+
+it('pages taken out of a file or into another leave the pictures of the other pages behind', async () => {
+  const image = (data: string) =>
+    streamBody(
+      '/Type /XObject /Subtype /Image /Width 8 /Height 8 /ColorSpace /DeviceGray /BitsPerComponent 8',
+      data,
+    );
+  const SECRET = 'secretsecret1234'.repeat(4);
+  const page = (num: number, own: number) => ({
+    num,
+    body: `<< /Type /Page /Parent 2 0 R /Contents ${own} 0 R /Resources 7 0 R >>`,
+  });
+  const source = buildClassicPdf(
+    [
+      { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+      { num: 2, body: '<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 /MediaBox [0 0 300 300] >>' },
+      page(3, 5),
+      page(4, 6),
+      { num: 5, body: streamBody('', 'q 60 0 0 60 20 20 cm /Im1 Do Q') },
+      { num: 6, body: streamBody('', 'q 60 0 0 60 20 20 cm /Im2 Do Q') },
+      { num: 7, body: '<< /XObject << /Im1 8 0 R /Im2 9 0 R >> >>' },
+      { num: 8, body: picture },
+      { num: 9, body: image(SECRET) },
+    ],
+    1,
+  );
+  const streams = (bytes: Uint8Array) => {
+    const pdf = readCanonicalPdf(bytes);
+    return pdf.numbers
+      .map((num) => pdf.object(num))
+      .flatMap(({ value, stream }) =>
+        stream ? [toLatin1(get(value, 'Filter') ? unzlibSync(stream) : stream)] : [],
+      )
+      .join();
+  };
+  const doc = await PdfDocument.open(source);
+  const other = await PdfDocument.open(twoPages('', ''));
+  const made = PdfDocument.empty(await getPdfium());
+  try {
+    const taken = streams(await extractPages(doc, [0]));
+    expect(taken).toContain(PIXELS);
+    expect(taken).not.toContain(SECRET);
+    expect(streams(await extractPages(doc, [0, 1]))).toContain(SECRET);
+    await importFilePages(other, source, 1, [0]);
+    expect(streams(other.save())).not.toContain(SECRET);
+    await importFilePages(made, source, 0, [0]);
+    expect(streams(made.save())).not.toContain(SECRET);
+  } finally {
+    doc.dispose();
+    other.dispose();
+    made.dispose();
+  }
 });
