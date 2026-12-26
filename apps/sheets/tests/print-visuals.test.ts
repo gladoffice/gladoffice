@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // @vitest-environment jsdom
+import { act, createElement } from 'react'
+import { createRoot } from 'react-dom/client'
 import { describe, expect, it, vi } from 'vitest'
+import { ChartVisual, type ChartMetadata } from '../src/renderer/workbook-visuals/chart-visual'
 
 import {
   collectPrintCss,
@@ -70,6 +73,41 @@ describe('collectPrintCss', () => {
       '.chart-legend i',
     ])
   })
+})
+
+it("a print waits for a chart's data past two seconds", async () => {
+  mount('', '<div data-print-visual="v1"></div>')
+  const root = createRoot(document.body.firstElementChild!)
+  const frames = [frame('v1')]
+  const chart = {
+    chartTypes: ['barChart'],
+    series: [{ values: [], valuesRef: 'A1:A2', categories: ['Jan', 'Feb'] }],
+  } as unknown as ChartMetadata
+  let load!: () => void
+  const data = new Promise<void>((resolve) => (load = resolve))
+  vi.useFakeTimers()
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  const box = vi
+    .spyOn(Element.prototype, 'getBoundingClientRect')
+    .mockReturnValue(new DOMRect(0, 0, 480, 288))
+  try {
+    const readVector = () => data.then(() => ({ ref: 'A1:A2', vector: [1, 2] }))
+    const chartEditing = { edits: new Map(), onEdit: vi.fn(), readVector }
+    const printed = settleVisualNodes(document, frames).then(() =>
+      snapshotPrintVisuals(document, frames),
+    )
+    await vi.advanceTimersByTimeAsync(3000)
+    act(() => root.render(createElement(ChartVisual, { chart, visualId: 'v1', chartEditing })))
+    await vi.advanceTimersToNextTimerAsync()
+    await act(async () => load())
+    await vi.advanceTimersToNextTimerAsync()
+    expect((await printed).visuals[0]!.html).toContain('chart-svg')
+  } finally {
+    act(() => root.unmount())
+    box.mockRestore()
+    vi.unstubAllGlobals()
+    vi.useRealTimers()
+  }
 })
 
 it('a print waits for a picture that is still loading, but not for ever', async () => {

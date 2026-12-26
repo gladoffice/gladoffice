@@ -65,6 +65,8 @@ it('a plan that fails part-way leaves the workbook unchanged and says so', async
   expect(f.state.editJournal.cells.get('data')?.get('0:1')?.value ?? null).toBeNull()
   await f.end()
   expect(await f.undo()).toBe('gone')
+  await f.runtime.univerAPI.redo()
+  expect(sheet.getRange('B1').getValue()).toBeNull()
 })
 
 it('a run with a plan too large for the undo history is not said to be undone, and its other plan stays too', async () => {

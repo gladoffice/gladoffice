@@ -381,10 +381,10 @@ export async function designFontAvailability(
 /**
  * The local files a secure design page may fetch (docs/spec/conversions.md, Headless
  * exports), by the addresses its bundle gives them (design-page.mjs): the GladOffice fonts
- * under `/hosted/`, the font subsetter the PDF export embeds text with and the website
+ * under `/hosted/`, Office faces under `/asset/`, the font subsetter for PDF and the website
  * runtimes the HTML export writes into a site under `/runtimes/`. Nothing else.
  */
-function pageFiles(env: NodeJS.ProcessEnv): PageFiles {
+export function pageFiles(env: NodeJS.ProcessEnv): PageFiles {
   const fonts = hostedFontsDir(env)
   const wasm = subsetWasmPath()
   const aac = aacWasmPath()
@@ -396,6 +396,8 @@ function pageFiles(env: NodeJS.ProcessEnv): PageFiles {
     if (path.endsWith('/fdk_aac.wasm'))
       return aac ? localFile(dirname(aac), basename(aac)) : undefined
     if (path.startsWith('/hosted/')) return localFile(fonts, path.slice('/hosted/'.length))
+    if (/^\/asset\/[\w-]+\.(ttf|woff2)$/.test(path))
+      return import('../exports/office').then(({ officeAsset }) => officeAsset(path))
     if (path.startsWith('/runtimes/'))
       return siteRuntime(path.slice('/runtimes/'.length)).then(
         (bytes) => bytes && { type: fileType(path), bytes },

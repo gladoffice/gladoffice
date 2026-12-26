@@ -193,6 +193,19 @@ describe('a MusicXML measure longer than a bar can be', () => {
     ])
   })
 
+  it('musicxml keeps the next measure on time after a long forward and backup', async () => {
+    const { doc } = await importMusicXml(
+      score([
+        attributes(1) +
+          '<forward><duration>134</duration></forward><backup><duration>134</duration></backup>' +
+          quarters(1) +
+          '</measure><measure number="2">' +
+          quarters(2),
+      ]),
+    )
+    expect(arrange(doc).tracks[0]!.events.map((e) => e.start)).toEqual([0, 134, 135])
+  })
+
   it('musicxml keeps the silence before a cut in staggered parts', async () => {
     const note = (beats: number) =>
       `<note><pitch><step>C</step><octave>4</octave></pitch><duration>${beats}</duration></note>`

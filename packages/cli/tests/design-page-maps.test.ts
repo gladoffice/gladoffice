@@ -1,13 +1,33 @@
 // SPDX-License-Identifier: Apache-2.0
 import { build } from 'esbuild'
+import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
-import { bodyMaps } from '../design-page.mjs'
+import { describe, expect, it, vi } from 'vitest'
+import { pageAssets } from '../design-page.mjs'
+import { pageFiles } from '../src/formats/design-render'
+import * as resources from '../src/resources'
+import { loadFontkit } from '@gladoffice/pdf-text/faces'
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
 
 describe("the CLI's design page", () => {
+  it('slide PDFs get the Office substitutes from the shipped WOFF2 files', async () => {
+    using _pages = vi.spyOn(resources, 'officePageFiles').mockResolvedValue({
+      file: (name) =>
+        name.endsWith('.woff2')
+          ? readFileSync(join(repo, 'packages/ui/src/fonts', name))
+          : undefined,
+    })
+    const files = pageFiles({})
+    const kit = await loadFontkit()
+    for (const face of ['Carlito-Regular', 'LiberationSans-Bold']) {
+      const font = await files(`/asset/${face}.ttf`)
+      expect(font?.type).toBe('font/ttf')
+      expect(kit.create(font!.bytes).postscriptName).toContain(face.split('-')[0])
+    }
+  })
+
   it('inlines the space bodies’ maps as data URLs, so a CLI video shows the planets', async () => {
     const { outputFiles } = await build({
       stdin: {
@@ -22,7 +42,7 @@ describe("the CLI's design page", () => {
       logLevel: 'silent',
       loader: { '.webp': 'empty' },
       plugins: [
-        bodyMaps,
+        pageAssets,
         // a picture elsewhere stays empty (as the page's loader leaves it)
         {
           name: 'other',

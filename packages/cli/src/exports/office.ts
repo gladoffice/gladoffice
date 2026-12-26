@@ -60,6 +60,13 @@ export async function officeAssets(
 
 let assets: Promise<(name: string) => Uint8Array | undefined> | undefined
 
+export async function officeAsset(path: string) {
+  assets ??= officePageFiles().then((page) => officeAssets(page.file))
+  assets.catch(() => (assets = undefined))
+  const bytes = (await assets)(path.slice(OFFICE_ASSET.length))
+  return bytes ? { bytes, type: fileType(path) } : undefined
+}
+
 export interface OfficePdf {
   bytes: Uint8Array
   /** the alerts the editor showed while opening or exporting */
@@ -157,19 +164,12 @@ export async function pagePdf<T extends { bytes?: number }>(
     extra?: PageFiles
   } = {},
 ): Promise<{ made: T; bytes: Uint8Array }> {
-  assets ??= officePageFiles().then((page) => officeAssets(page.file))
-  assets.catch(() => (assets = undefined))
-  const asset = await assets
   const fonts = hostedFontsDir(ctx.env)
   const files: PageFiles = (at) => {
     if (at === '/input') return { bytes: input, type: 'application/octet-stream' }
     const more = opts.extra?.(at)
     if (more) return more
-    if (at.startsWith(OFFICE_ASSET)) {
-      const name = at.slice(OFFICE_ASSET.length)
-      const bytes = asset(name)
-      return bytes ? { bytes, type: fileType(name) } : undefined
-    }
+    if (at.startsWith(OFFICE_ASSET)) return officeAsset(at)
     // the GladOffice fonts: /fonts/<family slug>/<file>, the editor's font site
     const font = /^\/fonts\/(([\w-]+)\/[\w.-]+)$/.exec(at)
     // without the hosted fonts, the script fallbacks the package carries itself
