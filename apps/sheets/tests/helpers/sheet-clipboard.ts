@@ -60,10 +60,15 @@ export function sheetClipboard(
     _configService: { value: { getConfig: () => undefined } },
     _getWorksheet: { value: worksheet },
   }) as {
+    _initCopyingHooks(): ISheetClipboardHook
     _initPastingHook(): ISheetClipboardHook
     _initSpecialPasteHooks(): ISheetClipboardHook[]
   }
-  for (const hook of [controller._initPastingHook(), ...controller._initSpecialPasteHooks()])
+  for (const hook of [
+    controller._initCopyingHooks(),
+    controller._initPastingHook(),
+    ...controller._initSpecialPasteHooks(),
+  ])
     clipboard.addClipboardHook!(hook)
   if (injector.has(FormulaDataModel))
     new (formulaClipboard())(

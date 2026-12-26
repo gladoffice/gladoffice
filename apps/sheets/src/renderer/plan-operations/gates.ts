@@ -105,25 +105,24 @@ export function lazyGateError(
   return lazyGateFailure(state, operation)?.reason ?? null
 }
 
-/** A move of values over pictures in cells. A plan asks before the operation becomes writes of
+/** A copy or move of values over pictures in cells. A plan asks before the operation becomes writes of
  *  single cells, which do not say what they came from. */
 export function cellPicturesFailure(
   state: LazyWorkbookState,
   operation: WorkbookOperation | PrimitiveOperation,
 ): GateFailure | null {
+  const block = operation.op === 'move_range' || operation.op === 'copy_range'
   if (
-    (operation.op !== 'sort_range' &&
-      operation.op !== 'remove_duplicates' &&
-      operation.op !== 'move_range') ||
+    (!block && operation.op !== 'sort_range' && operation.op !== 'remove_duplicates') ||
     !holdsCellPictures(
       state,
-      (operation.op === 'move_range' && operation.sourceSheetId) || operation.sheetId,
-      parseRange(operation.op === 'move_range' ? operation.source : operation.range),
+      (block && operation.sourceSheetId) || operation.sheetId,
+      parseRange(block ? operation.source : operation.range),
     )
   )
     return null
   return {
-    reason: `${operation.op} moves values only and would lose the pictures placed in cells of the range — leave those cells out.`,
+    reason: `${operation.op} would lose the pictures placed in cells of the range — leave those cells out.`,
     messageKey: 'appCellPicturesNoMove',
   }
 }

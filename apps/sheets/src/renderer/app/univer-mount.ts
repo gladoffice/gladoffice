@@ -52,7 +52,7 @@ import {
   REMOVE_NUMFMT_MUTATION,
 } from '../app-constants'
 import { cellAtClientPoint, handleInsertPictureFile } from '../visual-actions'
-import { installTsvClipboardFix } from '../clipboard-tsv'
+import { installCellClipboard } from '../clipboard-tsv'
 import { installPastePrivacy } from '../paste-privacy'
 import { installRemoteImageGuard } from '../remote-image'
 import { installFilteredCopyHook } from '../filtered-copy'
@@ -379,7 +379,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   const formatPasteDisposable = installFormulaSafeFormatPaste(runtime)
   installStyleReplay(runtime)
   // Excel-compatible TSV plain text (TRUE/FALSE, quoted newlines).
-  const tsvClipboardDisposable = installTsvClipboardFix(runtime)
+  const cellClipboardDisposable = installCellClipboard(runtime, lazyWorkbookRef, setMessage)
   // Pasted HTML: remote pictures become links, style imports go (paste-privacy.ts).
   const pastePrivacyDisposable = installPastePrivacy(runtime)
   // IMAGE() with a picture from another site shows a placeholder (remote-image.ts).
@@ -839,7 +839,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     dateTextDisposable.dispose()
     filteredCopyDisposable.dispose()
     formatPasteDisposable.dispose()
-    tsvClipboardDisposable.dispose()
+    cellClipboardDisposable.dispose()
     pastePrivacyDisposable.dispose()
     remoteImageDisposable.dispose()
     formulaViewDisposable.dispose()

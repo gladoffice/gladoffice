@@ -2792,9 +2792,12 @@ it where the cell is` in `undo-delete-save.test.ts`.
   moves put them, by the functions the save uses (`fileSparklinesNow`, `cellImagesNow`); a copied
   sheet shows those of its source and reads its own cells. Not yet: a sparkline of the file whose
   cell is cut to another sheet goes, and a copied sheet lacks the sparklines added to its source.
-  What writes values into other cells cannot take a picture along, so the assistant's, the CLI's and
-  MCP's `sortRange`, `moveRange` and `removeDuplicates`, and Data › Remove Duplicates, are refused over such a cell, however few cells the
-  range has; the grid's own Sort and a cut move it. A cell with a formula, such as one that shows
+  Copy keeps the other cells, including their text for other programs. In Sheets, Paste and Paste
+  Special leave the destinations of in-cell pictures untouched and say once per paste that Cut
+  and paste moves them. Acceptance: `Paste and Paste Special skip picture cells and explain once`.
+  The assistant, CLI and MCP refuse `copyRange`, `sortRange`, `moveRange` and `removeDuplicates`
+  over a picture in a cell, as does Data › Remove Duplicates, however few cells the range has.
+  The grid's own Sort and a cut move it. A cell with a formula, such as one that shows
   `#SPILL!`, makes what it shows again and does not count. Acceptance: `cell-drawings.test.ts` (Sheets),
   `xlsx-cell-pictures.test.ts` (CLI).
 

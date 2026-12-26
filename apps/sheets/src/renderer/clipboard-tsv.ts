@@ -18,7 +18,9 @@ import {
 import { ISheetClipboardService } from '@univerjs/preset-sheets-core'
 
 import { displayText } from '@gladoffice/sheets-core/display-text'
-import type { UniverRuntime } from './univer-state'
+import { t } from './i18n/locale'
+import type { LazyWorkbookState, UniverRuntime } from './univer-state'
+import { loadedWorkbookVisuals, loadWorkbookVisuals } from './visuals-loader'
 
 type ClipboardCell = ICellData & { displayV?: string }
 
@@ -77,21 +79,19 @@ export function plainTextFromCells(
     .join('\n')
 }
 
-interface CopyContent {
-  plain: string
-  discreteRange: { rows: number[]; cols: number[] }
-}
-
-export function installTsvClipboardFix(runtime: UniverRuntime): { dispose(): void } {
+export function installCellClipboard(
+  runtime: UniverRuntime,
+  stateRef: { readonly current: LazyWorkbookState | null },
+  setMessage: (text: string) => void,
+): { dispose(): void } {
   const injector = runtime.univer.__getInjector()
   const instanceService = injector.get(IUniverInstanceService)
-  const clipboardService = injector.get(ISheetClipboardService) as {
-    generateCopyContent(
-      workbookId: string,
-      worksheetId: string,
-      range: unknown,
-      options?: { copyHookType?: string },
-    ): CopyContent | null | undefined
+  const clipboardService = injector.get(ISheetClipboardService)
+  const copy = clipboardService.copy.bind(clipboardService)
+  clipboardService.copy = async (options) => {
+    if (!loadedWorkbookVisuals() && stateRef.current?.file.sheets.some((s) => s.cellImages.length))
+      await loadWorkbookVisuals()
+    return copy(options)
   }
   const original = clipboardService.generateCopyContent.bind(clipboardService)
   clipboardService.generateCopyContent = (workbookId, worksheetId, range, options) => {
@@ -100,12 +100,20 @@ export function installTsvClipboardFix(runtime: UniverRuntime): { dispose(): voi
     if (!content || (options?.copyHookType && options.copyHookType !== 'default-copy')) {
       return content
     }
+    const state = stateRef.current
+    const visuals = loadedWorkbookVisuals()
+    const { rows, cols } = content.discreteRange
+    if (options?.copyType === 'COPY' && state && visuals) {
+      for (const { row, column } of visuals.cellImagesNow(state, worksheetId)) {
+        const cell = content.matrixFragment.getValue(rows.indexOf(row), cols.indexOf(column))
+        if (cell) cell.custom = { cellPicture: true }
+      }
+    }
     try {
       const workbook = instanceService.getUniverSheetInstance(workbookId)
       const worksheet = workbook?.getSheetBySheetId(worksheetId)
       if (!workbook || !worksheet) return content
       const styles = workbook.getStyles()
-      const { rows, cols } = content.discreteRange
       const bounds = {
         startRow: Math.min(...rows),
         endRow: Math.max(...rows),
@@ -128,8 +136,26 @@ export function installTsvClipboardFix(runtime: UniverRuntime): { dispose(): voi
       return content
     }
   }
+  const hook = clipboardService.addClipboardHook({
+    id: 'gladoffice-cell-pictures',
+    priority: -1, // before Univer clears the cells, after it tiles the copy
+    onPasteCells(from, _to, data) {
+      let skipped = false
+      if (from)
+        data.forValue((row, col, cell) => {
+          if (cell.custom?.cellPicture) {
+            data.deleteValue(row, col)
+            skipped = true
+          }
+        })
+      if (skipped) setMessage(t('appCellPicturesNoCopy'))
+      return { redos: [], undos: [] }
+    },
+  })
   return {
     dispose: () => {
+      hook.dispose()
+      clipboardService.copy = copy
       clipboardService.generateCopyContent = original
     },
   }
