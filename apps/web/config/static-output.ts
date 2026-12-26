@@ -31,6 +31,7 @@ import { tessdataFolder } from '../../pdf/vite.gladoffice'
 import { cutoutFiles, denoiseShipped, ortFiles, speechFiles } from './heavy-files'
 import { buildSource, type BuildSource } from '../../../tools/build-source.mjs'
 import {
+  cardPictures,
   editorSources,
   feature3d,
   featureSvg,
@@ -222,8 +223,9 @@ export function staticOutput(): Plugin {
           allAssets,
           templatesUrl ?? ownTemplates,
           fontsUrls ?? [ownFonts],
-          // the music library's own origin shares the template cache with the picture sites
-          [...(imagesUrls ?? []), ...(musicUrl ? [musicUrl] : [])],
+          // the music library's own origin and Home's card pictures share the template cache
+          // with the picture sites
+          [...(imagesUrls ?? []), musicUrl, cardPictures].filter((site) => !!site) as string[],
           {
             converter: converterFolders(process.env.GLADOFFICE_CONVERT_DIR),
             ocr: tessdataFolder(),
@@ -288,7 +290,7 @@ export function staticOutput(): Plugin {
       console.log(
         `\nGladOffice shell: ${(report.initialJavaScriptBrotli / 1024).toFixed(1)} KB Brotli JS. Static output: ${outDir}`,
       )
-      writeLastFiles()
+      await writeLastFiles()
       // What the installed web app keeps, light and full, for the Install dialog's sizes
       // and the full offline download (config/offline-plan.ts): written last, never precached.
       const plan = writeOfflinePlan(outDir, {

@@ -17,11 +17,13 @@ import {
   writeTemplateSite,
 } from './template-site'
 import { allowFontSite, writeFontFiles, writeFontSites } from './font-site'
+import { shelfTemplates, writeCardPictures } from './card-pictures'
 import { allowPictureSite, writePictureSites } from './picture-site'
 import { writeStylepickData } from './stylepick-data'
 import { writeConverterFiles } from './convert-files'
 import { cutoutFiles, modelDownloads, ortFiles, speechFiles } from './heavy-files'
 import {
+  cardPictures,
   fontSiteDirs,
   fontsUrls,
   hostedFonts,
@@ -103,7 +105,16 @@ export function writeAssetSites(): void {
  * The template and font files when there is no site for them, Remove Background's files and
  * the office converter: written after the build version is hashed and its report measured.
  */
-export function writeLastFiles(): void {
+export async function writeLastFiles(): Promise<void> {
+  if (cardPictures) {
+    const templates = shelfTemplates(resolve(repoRoot, 'packages/templates'))
+    const count = await writeCardPictures(
+      templates,
+      templatePictures,
+      resolve(outDir, cardPictures),
+    )
+    console.log(`Home's card pictures: ${count} files in ${cardPictures}`)
+  }
   // The template files, when there is no template site: written last, like the
   // converter below, so they are neither precached nor hashed into the version nor
   // measured; the service worker keeps them in its template cache once fetched.

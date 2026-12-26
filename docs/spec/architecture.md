@@ -2239,6 +2239,21 @@ outside the fixed shards fail the build check`.
     sets only `GLADOFFICE_TEMPLATES_URL`) the pictures stay with the template files:
     `dist/templates/img/`, or `img/` on the template site, exactly as before the split,
     so a template-site deploy without a picture site keeps working.
+  - Card pictures (2026-12-26). A card of Home's strip draws page 1 live in a box 168 px high,
+    so every web build also writes, for each template the strip can show on any day and in any
+    language (`src/shelf.json`), the WebP images of its page 1 at twice the size the card
+    draws them: `dist/card-pictures/<name>` (about 1,900 files, 30 MB), on the app's own site, as the
+    template and picture sites are nearly full. A picture on several cards has the largest size
+    needed; one that would not get smaller is copied. The strip's cards read them through
+    `TemplateLibrary.cardPage`; the gallery, previews and opened designs keep the full pictures,
+    and so do page backgrounds, shape fills and a phone card's later screens. A card whose small
+    picture does not load draws the full ones. The service worker keeps them in the template
+    cache. Dev servers, sparse builds and the apps' builds (`GLADOFFICE_MODELS_URL`) have none.
+    Acceptance: `writes each card picture at twice the size its card draws it`
+    (`apps/web/tests/card-pictures.test.ts`), `a card's page has small pictures and leaves the
+template alone` (`packages/templates/src/card-page.test.ts`), `Home's cards show small
+pictures and a preview the full ones`, `a Home card without its small picture shows the full
+one` (`e2e/web/template-card-shapes.spec.ts`).
   - Style pictures and thumbnails (2026-10-20). The style pictures of the image library
     (`packages/templates/IMAGES.md`, Style pictures) are template pictures like any
     other: `assets/img/<style>--<theme>.webp`, on `img0`, resolved with `pictureUrl`. A

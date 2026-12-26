@@ -43,6 +43,7 @@ import {
   featureVideo,
   featureLiving,
   fontsUrls,
+  cardPictures,
   imagesUrls,
   musicUrl,
   outDir,
@@ -158,6 +159,10 @@ export default defineConfig(({ command }) => ({
     ),
     // the picture sites, comma-separated; empty: the pictures are with the template files
     'import.meta.env.GLADOFFICE_IMAGES_URL': JSON.stringify(imagesUrls?.join(',') ?? ''),
+    // Home's card pictures (docs/spec/architecture.md, Card pictures); empty: the full ones
+    'import.meta.env.GLADOFFICE_CARD_PICTURES': JSON.stringify(
+      command === 'build' ? cardPictures : '',
+    ),
     // the music library's own origin; empty: it is with the template files
     'import.meta.env.GLADOFFICE_MUSIC_URL': JSON.stringify(musicUrl ?? ''),
     // the font sites, comma-separated; a build without them serves its own fonts/ folder

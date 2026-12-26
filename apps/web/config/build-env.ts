@@ -36,6 +36,9 @@ export const templatePictures = resolve(repoRoot, 'packages/templates/assets/img
 // with GLADOFFICE_SPARSE_BUILD=1 the build leaves them out and marks gladoffice-build.json,
 // so check-web-build skips their checks and every deploy step refuses the build.
 export const sparse = sparseBuild(process.env)
+// Home's card pictures (docs/spec/architecture.md, Card pictures), in dist itself. The desktop
+// and mobile apps' builds (GLADOFFICE_MODELS_URL) leave them out, as they carry no pictures.
+export const cardPictures = sparse || process.env.GLADOFFICE_MODELS_URL ? '' : 'card-pictures/'
 // the 3D editor's switch (docs/spec/architecture.md, Feature switches): off unless set to on
 export const feature3d = process.env.GLADOFFICE_FEATURE_3D === 'on'
 // the SVG editor's and Video's switches: on unless set to off

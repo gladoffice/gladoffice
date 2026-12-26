@@ -544,4 +544,6 @@ open (Beta, scripts after the first paint).
 - **Home on desktop** is a simulated figure: the largest element is a picture inside a template card
   below the fold's edge, painted 1.8 s into the observed load, while the heading paints at 0.5 to 0.6 s.
   The cards of that row fetch the templates' pictures at full size (3.3 MB in all, single ones up to
-  364 KB for a box of 267 × 178 px): TODO.md.
+  364 KB for a box of 267 × 178 px).
+  Since 2026-12-26 they fetch card pictures (architecture.md, Card pictures): on that day's cards at
+  1440 px, 1,500 KB of pictures became 80 KB (11 files each), at one and two device pixels alike.

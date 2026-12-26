@@ -8,6 +8,7 @@
   import type { TemplateMeta } from '../types'
   import TemplateCard from './TemplateCard.svelte'
   import { galleryHref } from './galleryUrl'
+  import { ROW_HEIGHT } from '../utils/card-ratio'
 
   /**
    * A titled, scrolling row of equal-height template cards (the Home template strip).
@@ -24,7 +25,7 @@
     onSeeAll,
     onCategory,
     badges,
-    rowHeight = 168,
+    rowHeight = ROW_HEIGHT,
     chips = [],
     headingTools,
     titleTools,

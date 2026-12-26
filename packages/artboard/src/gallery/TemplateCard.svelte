@@ -12,6 +12,7 @@
   import { cachedTemplate, fetchTemplate, templateLang } from './templateCache'
   import { DEFAULT_TEMPLATE_VIEW, cardBadges, type CardBadge } from './facets'
   import { templateHref } from './galleryUrl'
+  import { CARD_SHAPES, rowCardRatio } from '../utils/card-ratio'
 
   /**
    * Lazy template card: a palette placeholder until it scrolls into view, then a live
@@ -39,14 +40,6 @@
     height?: number
   } = $props()
 
-  /**
-   * Fixed card shapes by category (docs/spec/shell.md, Card shapes): a phone screen is 9:16
-   * and a website 16:10, on Home and in the gallery; the render shows the top of page 1.
-   */
-  const SHAPES: Record<string, { ratio: number; css: string }> = {
-    'mobile-app': { ratio: 9 / 16, css: '9 / 16' },
-    website: { ratio: 16 / 10, css: '16 / 10' },
-  }
   /** the gallery's tallest card */
   const MAX_HEIGHT = 340
   /** a website card scrolls at this many page px a second, for at most MAX_SCROLL s */
@@ -56,11 +49,8 @@
   const SCREEN_TIME = 1200
   const MAX_SCREENS = 6
 
-  const shape = $derived(SHAPES[meta.category])
-  const ratio = $derived(
-    shape?.ratio ??
-      (height ? Math.min(2.2, Math.max(0.6, meta.width / meta.height)) : meta.width / meta.height),
-  )
+  const shape = $derived(CARD_SHAPES[meta.category])
+  const ratio = $derived(height ? rowCardRatio(meta) : (shape?.ratio ?? meta.width / meta.height))
 
   const shown = $derived(cardBadges(meta, badges))
   const badgeText = (badge: CardBadge) => (badge.raw ? badge.text : t(badge.text, badge.params))
@@ -82,6 +72,13 @@
   /** a website card's first hover asks for the whole first page (drawn only then) */
   let full = $state(false)
   const website = $derived(meta.category === 'website')
+  /** a small picture did not load (a newer template than this build's): the full ones show */
+  let smallFailed = $state(false)
+  const firstPage = $derived(
+    template && library.cardPage && !smallFailed
+      ? library.cardPage(template.pages[0])
+      : template?.pages[0],
+  )
   const pageHeight = $derived(template ? (template.pages[0]?.height ?? template.height) : 0)
   /** how far (page px) the hover scroll goes: the page below the first screen the card shows */
   const scrollBy = $derived(
@@ -309,14 +306,19 @@
             }}
           ></video>
         {/if}
-      {:else if template && near && PageThumbnail}
+      {:else if template && firstPage && near && PageThumbnail}
         <!-- fill the card box with a scaled live render of page 1; inert: a picture of the
              template, not text of the card (accessibility.md, Home targets and contrast) -->
-        <div bind:contentRect={bounds} class="live" inert>
+        <div
+          bind:contentRect={bounds}
+          class="live"
+          inert
+          onerrorcapture={() => (smallFailed = true)}
+        >
           {#if width > 0}
             <div class="card-scroll">
               <PageThumbnail
-                page={template.pages[0]}
+                page={firstPage}
                 width={template.width}
                 height={full ? pageHeight : template.height}
                 targetWidth={width}
