@@ -10,6 +10,7 @@
 import { basename } from 'node:path'
 import { unzipSync } from 'fflate'
 import { PNG } from 'pngjs'
+import { metricCompatible } from '@gladoffice/fonts/metric-compatible'
 import { exportsToSlides } from '@gladoffice/artboard/export/formats'
 import { shownPages } from '@gladoffice/artboard/export/print'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
@@ -122,6 +123,7 @@ async function pdf({ input, from, args, ctx }: ExportCall): Promise<Produced> {
     { scale: scale(args) },
     { onProgress: (done, total) => ctx.log(`page ${done}/${total}`), ...pages(args) },
   )
+  for (const font of fonts.missing) font.fallback = metricCompatible(font.family) ?? font.fallback
   warnFonts(ctx, fonts)
   if (made.missingFonts.length)
     ctx.warn({

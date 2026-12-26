@@ -26,6 +26,19 @@ const cellXml = (bytes: Uint8Array, a1: string, sheet = 1) =>
     strFromU8(unzipSync(bytes)[`xl/worksheets/sheet${sheet}.xml`]!),
   )?.[0]
 
+it('TEXT keeps the saved result for an unsupported literal format only', async () => {
+  const b = await liveWorkbook(
+    trickyBook({
+      P1: { f: 'TEXT(B2,"[h]:mm [h]")', v: '#VALUE!' },
+      P2: { f: 'TEXT(B2,"[h]:mm;-[h]:mm")', v: '9600:00' },
+      P3: { f: 'TEXT(B2,"|#_#/#|")', v: 'saved' },
+      P4: { f: 'TEXT(B2,"|#%e-#|")', v: 'saved' },
+    }),
+  )
+  await put(b, 'Ledger', 'B2', 2)
+  expect(values(b, 'P1 P2 P3 P4')).toEqual(['#VALUE!', '48:00', 'saved', 'saved'])
+})
+
 describe('a formula that throws', () => {
   it('stops no other: held to the value of the file, or an error without one', async () => {
     const functions = functionMath as [typeof BaseFunction, string][]

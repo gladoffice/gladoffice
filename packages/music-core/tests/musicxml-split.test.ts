@@ -220,14 +220,24 @@ describe('a MusicXML measure longer than a bar can be', () => {
     expect(events.at(-1)!.start).toBe(71)
   })
 
+  const halves = (n: number, extra = '') =>
+    quarters(n, extra).replaceAll('<duration>1<', '<duration>2<').replaceAll('quarter', 'half')
+  const marked = '<notations><fermata/></notations>'
+  const held = quarters(1) + halves(34, marked)
+
+  it('musicxml moves the cut before a marked note and ties the other voice', async () => {
+    const { doc } = await importMusicXml(score([attributes(1) + held, attributes(1) + halves(35)]))
+    expect(doc.sections[0]!.bars[0]!.partial).toBe(63 * 48)
+    expect(arrange(doc).tracks.map((t) => t.events.map((e) => [e.start, e.dur]))).toEqual([
+      [[0, 1], ...Array.from({ length: 34 }, (_, i) => [2 * i + 1, 2])],
+      Array.from({ length: 35 }, (_, i) => [2 * i, 2]),
+    ])
+  })
+
   it('musicxml counts what two parts of one name leave out together', async () => {
     // never both between two notes, and the held notes are marked
-    const halves = (n: number) =>
-      quarters(n).replaceAll('<duration>1<', '<duration>2<').replaceAll('quarter', 'half')
-    const held =
-      quarters(1) + halves(34).replaceAll('</note>', '<notations><fermata/></notations></note>')
     const { doc, report } = await importMusicXml(
-      score([attributes(1) + held, attributes(1) + halves(35)], ['Voice', 'Voice']),
+      score([attributes(1) + held, attributes(1) + halves(35, marked)], ['Voice', 'Voice']),
     )
     expect(heads(doc, 0).length + heads(doc, 1).length + leftOut(report)).toBe(70)
     expect(report.map((r) => r.what).filter((what) => /left out/.test(what))).toEqual([

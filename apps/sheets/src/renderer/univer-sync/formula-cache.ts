@@ -152,6 +152,12 @@ function isUnknown(node: BaseAstNode, all: BaseAstNode[], array: boolean): boole
   const isSide = isUnion(node.getParent() ?? node) && !isUnion(node)
   const isMany = isRange || (!isSide && /^(?:INDEX$|OFFSET$|\{)/i.test(token))
   if (isMany && isCutToOneCell(node, array)) return true
+  if (kind === NODE.function && /^TEXT$/i.test(token)) {
+    const format = node.getChildren()[1]?.getToken()
+    if (!format?.startsWith('"')) return false
+    const code = format.slice(1, -1).replace(/""[^"]*""|\\./g, '')
+    return /#_#\/#|e[+-]#+(?![#0?])|\[[hms]+\][^;]*\[[hms]+\]/i.test(code)
+  }
   // what Univer calls a function, or a name, that it does not have; a table named in a text is none
   if (kind === NODE.function) return /^(?:Error|INDIRECT)$/i.test(token)
   if (kind === NODE.union) {
