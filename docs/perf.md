@@ -517,3 +517,31 @@ Still over 3.0 s after these fixes, to confirm on the hosting after the next dep
 (its picture comes from a second origin, so its connection and the four pictures' 115 KB follow
 the page; the B runs' render delay was 0.6 s of a loaded CPU) and Home with the editors' first
 open (Beta, scripts after the first paint).
+
+## Lighthouse LCP on the live site, dev.5 (2026-12-26)
+
+`tools/release-lcp-check.mjs --url https://gladoffice.com --max-load 4`, three runs each, started at a
+1-minute load under 2 with one Codex review beside it; reports in `../tmp/lcp-release-20261226-0725/`.
+
+| Page   | Mobile LCP (s) | Runs (s)         | Desktop LCP (s) |
+| ------ | -------------- | ---------------- | --------------- |
+| home   | 2.17           | 1.45, 2.17, 3.13 | 5.25            |
+| docs   | 2.47           | 2.47, 3.18, 2.22 | 0.92            |
+| sheets | 2.59           | 2.90, 2.59, 1.95 | 0.97            |
+| slides | 2.34           | 2.34, 2.30, 3.84 | 1.01            |
+| design | 2.66           | 1.87, 2.66, 3.46 | 1.03            |
+| web    | 2.30           | 2.16, 2.60, 2.30 | 1.07            |
+| movie  | 2.76           | 2.77, 2.62, 2.76 | 1.07            |
+| pdf    | **3.20**       | 3.76, 3.20, 3.08 | 0.86            |
+| image  | 2.43           | 3.24, 2.43, 2.13 | 0.93            |
+| svg    | 2.74           | 2.44, 3.32, 2.74 | 0.93            |
+| code   | 2.43           | 2.62, 1.99, 2.43 | 0.96            |
+| music  | 2.74           | 3.74, 2.74, 1.82 | 0.87            |
+| audio  | **3.32**       | 3.36, 3.01, 3.32 | 0.97            |
+
+- **PDF and Audio** are 0.2 to 0.3 s over the Alpha target. Their first screen is the same race of the
+  heading against the initial scripts as Home's in dev.1; the runs of one page differ by up to 2 s.
+- **Home on desktop** is a simulated figure: the largest element is a picture inside a template card
+  below the fold's edge, painted 1.8 s into the observed load, while the heading paints at 0.5 to 0.6 s.
+  The cards of that row fetch the templates' pictures at full size (3.3 MB in all, single ones up to
+  364 KB for a box of 267 × 178 px): TODO.md.
