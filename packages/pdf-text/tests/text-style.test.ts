@@ -73,6 +73,17 @@ describe('Export PDF text styles', () => {
     expect(word!.baseline).toBe(0.78)
   })
 
+  it('a slide chart label is searchable in the PDF and absent from the picture', async () => {
+    layOut()
+    const { words, text: drawn } = await exportPage(
+      `<div data-chart data-rect="0,0,200,80"><svg data-rect="0,0,200,80">` +
+        `<text data-rect="10,20,50,12" style="${text}; fill: rgb(0, 0, 255)">North</text></svg></div>`,
+    )
+    expect(drawn).toBe('North')
+    expect(words[0]).toMatchObject({ x: 10, top: 20, color: [0, 0, 1, 1] })
+    expect(document.querySelector('text')!.style.visibility).toBe('hidden')
+  })
+
   it('All caps and small caps text is drawn in the case the page shows', async () => {
     layOut()
     const { words, text: drawn } = await exportPage(

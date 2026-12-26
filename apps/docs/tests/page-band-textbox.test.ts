@@ -5,6 +5,8 @@
  * (the --tblp-dy channel of page-anchored floating tables), so body text flows
  * down to the box and resumes below it wherever the anchor sits.
  */
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { Editor } from '@tiptap/core'
 import { DOMSerializer } from '@tiptap/pm/model'
 import { describe, expect, it } from 'vitest'
@@ -12,6 +14,7 @@ import type { TextboxDisplay } from '@gladoffice/docx-engine'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   computeSectionedSlicesF2,
+  measureBlocks,
   type BlockBox,
   type SectionGeom,
   type SliceOutputs,
@@ -61,6 +64,27 @@ const card: TextboxDisplay = {
 }
 
 describe('page-band textbox rendering', () => {
+  it('a top-and-bottom box in vertical text keeps its horizontal words and its own width', () => {
+    const style = document.head.appendChild(document.createElement('style'))
+    const css = join(__dirname, '../src/renderer/styles-vertical-text.css')
+    style.textContent = readFileSync(css, 'utf8')
+    const page = document.body.appendChild(document.createElement('div'))
+    page.className = 'doc-page'
+    const el = page.appendChild(render({ ...card, paras: [{ runs: [{ text: 'Whole words' }] }] }))
+    el.classList.add('doc-vert-block')
+    const box = el.querySelector('.doc-textbox')!
+    const words = getComputedStyle(box)
+    const band = getComputedStyle(box.parentElement!)
+    el.getBoundingClientRect = () => new DOMRect(0, 0, 300, 900)
+    const { blocks } = measureBlocks(page, 0, 1)
+    page.remove()
+    style.remove()
+    expect(blocks[0].pageBand).toBeUndefined()
+    expect(words.writingMode).toBe('horizontal-tb')
+    expect([words.width, words.height]).toEqual(['300px', '200px'])
+    expect(band.display).toBe('contents')
+  })
+
   it('renders an in-flow anchor paragraph around a column-wide float', () => {
     const el = render(card)
     expect(el.classList.contains('doc-protected-pageband')).toBe(true)

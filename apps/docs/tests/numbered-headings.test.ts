@@ -14,6 +14,7 @@ import { buildDocumentContext, serializeRangeToHtml } from '@gladoffice/docs-cor
 import { executeTool } from '@gladoffice/docs-core/ai/tools'
 import { withNumberedHeadings } from '@gladoffice/docs-core/numbered-headings'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
+import { encodeDocsAs } from '../src/web/save-as'
 import { exportMarkdownFile } from '../src/renderer/markdown-files'
 
 const p = (text: string, props = '') =>
@@ -111,6 +112,12 @@ describe('a heading numbered through its style', () => {
       }),
     )
     expect(headings()).toEqual([['Part', 2]])
+    const { bytes } = await encodeDocsAs('md', {
+      title: 'Book',
+      document: () => editor.getJSON(),
+      numbering: () => ({ defs: parsed.numbering, styles: parsed.styles }),
+    })
+    expect(new TextDecoder().decode(bytes)).toBe('## 1. Part\n\n1. Body\n2. Was one\n')
     // Enter in the middle: both halves have the level, as in Word
     editor.chain().setTextSelection(3).splitBlock().run()
     expect(headings()).toEqual([

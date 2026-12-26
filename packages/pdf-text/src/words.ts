@@ -3,8 +3,8 @@
  * The words of a laid-out page (docs/spec/editors.md, Sheets, Formats and output): where
  * the browser put each word, its font, size and colour. The text read is then hidden, so
  * a picture of the page keeps everything else and `pdf.ts` draws the words over it as
- * real PDF text. Text no embeddable face can draw, rotated text and text in SVG or
- * MathML stays in the picture.
+ * real PDF text. Text no embeddable face can draw, rotated text, MathML and text in SVG
+ * other than a slide chart's labels stay in the picture.
  */
 import { dataUrlBytes } from '@gladoffice/platform/base64'
 import { caseText, shownCase } from '@gladoffice/platform/text-case'
@@ -72,8 +72,7 @@ export type FaceLoader = (face: FaceSource) => Promise<LoadedFace | null>
 export type FaceChooser = (style: CSSStyleDeclaration) => FaceSource[]
 
 /**
- * Reads the words of `page` that show on it and hides the text it read (each text node
- * wrapped in a transparent span), or hands those text nodes to `hide` to hide them
+ * Reads the visible words of `page` and hides them, or hands the text nodes to `hide`
  * elsewhere (in a copy of the page's markup, which spares the laid-out page a change
  * per node). Words outside the page or cut away by an overflow clip are neither read nor
  * hidden: drawn as text, search and copy would still find them. Returns the words in
@@ -97,12 +96,16 @@ export async function readWords(
     if (!text) continue
     const element = node.parentElement
     // MathML lays a token out again once its text is wrapped: equations stay in the picture
-    if (!element || element.closest('svg, math, [data-pdf-picture-text]')) continue
+    if (!element || element.closest('math, [data-pdf-picture-text]')) continue
+    const svg = element.closest('svg')
+    if (svg && !element.matches('[data-chart] > svg > text')) continue
     const style = view.getComputedStyle(element)
     if (style.visibility !== 'visible') continue
     const opacity = uprightOpacity(element, page, view)
     if (!opacity) continue
-    const fill = rgba(style.getPropertyValue('-webkit-text-fill-color')) ?? rgba(style.color)
+    const fill = svg
+      ? rgba(style.fill)
+      : (rgba(style.getPropertyValue('-webkit-text-fill-color')) ?? rgba(style.color))
     const strokeColor = rgba(style.getPropertyValue('-webkit-text-stroke-color'))
     const strokeWidth = parseFloat(style.getPropertyValue('-webkit-text-stroke-width')) || 0
     const stroked = strokeColor && strokeColor[3] > 0 && strokeWidth > 0
@@ -210,9 +213,14 @@ function smallCaps(piece: Piece, lang?: string): Piece[] {
   return out
 }
 
-/** Each node wrapped in a span that hides it. */
+/** Each node wrapped in a span that hides it; an SVG label, which takes no span, hidden itself. */
 export function hideText(nodes: readonly Text[]): void {
   for (const node of nodes) {
+    const element = node.parentElement!
+    if (element.matches('svg > text')) {
+      element.style.visibility = 'hidden'
+      continue
+    }
     const span = node.ownerDocument.createElement('span')
     span.setAttribute('style', HIDDEN_TEXT)
     node.replaceWith(span)

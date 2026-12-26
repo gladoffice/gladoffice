@@ -130,14 +130,13 @@ export type PageGapSpec = {
     }
   | { pos: number; kind?: Exclude<GapKind, 'block'> }
   | {
-      /** a paragraph the canvas has moved into a column would take a gap inside it along: the
-       *  gap follows it, drawn `raisePx` higher at the page end, and the lines from `tail.pos`
-       *  are drawn on the next page */
+      /** A block moved into a column would take a gap inside it along. The gap follows
+       *  the block, raised to the page end. Only paragraphs move their remaining lines. */
       after: HTMLElement
       raisePx: number
       /** the space its two neighbours would share without it (their margins would collapse) */
       joinPx: number
-      tail: { pos: number; dx: number; dy: number }
+      tail: { pos: number; dx: number; dy: number } | null
     }
 )
 
@@ -221,11 +220,13 @@ export function setPageGaps(
       if (!range) continue
       pos = range.to
       kind = 'block'
-      const { pos: from, dx, dy } = gap.tail
-      const next = gaps[ordinal + 1]
-      const to = next && 'after' in next && next.after === gap.after ? next.tail.pos : pos - 1
-      const style = `--tail-dx:${dx.toFixed(1)}px;--tail-dy:${dy.toFixed(1)}px`
-      decos.push(Decoration.inline(from, to, { class: 'page-gap-tail', style }, { key: style }))
+      if (gap.tail) {
+        const { pos: from, dx, dy } = gap.tail
+        const next = gaps[ordinal + 1]
+        const to = next && 'after' in next && next.after === gap.after ? next.tail!.pos : pos - 1
+        const style = `--tail-dx:${dx.toFixed(1)}px;--tail-dy:${dy.toFixed(1)}px`
+        decos.push(Decoration.inline(from, to, { class: 'page-gap-tail', style }, { key: style }))
+      }
     } else {
       pos = gap.pos
       kind = gap.kind ?? 'inline'

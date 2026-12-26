@@ -131,7 +131,7 @@ rules those cases hold:
   line does not show stays. Everything else in the part keeps its bytes:
   tables, content controls (one whose text changed, around the line or in it, loses its data
   binding, or Word would put the old text back) and paragraphs without a line. Text in a text box, floating or in line,
-  is edited in the box.
+  is edited in the box. Typing beside a phonetic guide there keeps its reading.
 - A watermark set, changed or removed goes into the headers of every section, as in Word (each
   section's own or the one it inherits, first-page and even ones too when they are in use), after
   the other header edits of the save; no line is touched, and text beside the old watermark in
@@ -162,8 +162,7 @@ rules those cases hold:
   - `a bound control in a line loses the binding when its own text changes, not the text beside it`
   - `Enter inside a content control of a header writes its id once` (`apps/docs/tests/hf-editor.test.ts`)
   - `typing beside a phonetic guide in a header keeps its reading` (the same file)
-  - `typing beside a phonetic guide in a header's text box keeps its reading` (the same file), and one
-    in a text box of the body (`textbox-edit.test.ts`)
+  - `editing a header text box keeps the reading of a phonetic guide` (the same file)
   - `a page number added above a table that begins the header is saved above it` (the same file)
   - `a footer edit keeps the pictures and tables of a content control, once`
   - `set_header_footer keeps the text after a symbol and refuses a locked line` (docs-core)
@@ -746,7 +745,9 @@ nothing else. It compares the package as opened with the package as written:
 - **Notes and comments** whose last reference or range mark went from the body, headers, footers
   and notes, with a comment's replies and its entries in `commentsExtended`, `commentsIds` and
   `commentsExtensible`. An anchor inside a tracked deletion is still an anchor; accepting the
-  deletion takes it away. A comment deleted by itself takes its entries too.
+  deletion takes it away. This includes nested tables on Accept All and Reject All
+  (`a deleted nested row takes its notes and comment with it`, `apps/docs/tests/tracked-everywhere.test.ts`).
+  A comment deleted by itself takes its entries too.
 - **Tasks** (`documenttasks`) of such a comment; the part goes with its last task. The others keep
   their bytes.
 - **Relationships** their part names no more, in every part and not only the body: pictures, links,
@@ -758,9 +759,19 @@ nothing else. It compares the package as opened with the package as written:
 - **People** (`people.xml`) whose last comment or tracked change went.
 - **Names of a chart** whose data were edited: its workbook loses the shared strings no cell of any
   sheet shows (rich and phonetic text too, and what an older version left; the others keep their
-  indexes), and the table over the data takes the new series names. Acceptance
+  indexes). The chart's references choose the sheet and cells to edit. The table over those cells
+  takes the new names wherever it starts. A repeated heading gets a number on the later column,
+  both in the sheet and in the table. Filters, worksheet formulas and the table's calculated
+  column and totals row formulas follow their original columns. Editing a shared formula saves
+  the new value alongside ordinary edits and keeps the formulas in the other cells.
+  Acceptance
   (`packages/docx-engine/tests/glad/chart-old-names.test.ts`): `old names leave the shared strings;
-what another sheet shows keeps its index`, `the table over the data takes the new names, each once`.
+what another sheet shows keeps its index`, `the table over the data takes the new names, each once`,
+  `a chart edit follows its sheet and leaves other cells alone`, `an offset table and its filter follow the chart edit`,
+  `a formula on another sheet follows a renamed chart column`,
+  `a chart rename numbers the next matching heading and keeps the columns distinct in formulas`,
+  `calculated column and totals row formulas follow a renamed chart column`,
+  `a chart edit saves ordinary and shared formula values together`.
 
 What was unreachable when the file was opened stays, and so does what it leads to. Only the bytes
 written change, never the open document, so Undo after a save brings a comment or note back with

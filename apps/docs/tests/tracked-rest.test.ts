@@ -395,6 +395,16 @@ describe('properties', () => {
       })
   })
 
+  it('rejecting an exact row height removes the cell clip', async () => {
+    const height = '<w:trHeight w:val="900" w:hRule="exact"/>' + change('trPr', '')
+    await act(table(row(p('Row'), height)) + TAIL, (editor) => {
+      const clip = () => editor.view.dom.querySelector('.cell-clip')
+      expect(clip()).toBeTruthy()
+      rejectAllRevisions(editor)
+      expect(clip()).toBeNull()
+    })
+  })
+
   it('a row inserted by one and given a height by another: each settles alone', async () => {
     const height = `<w:trHeight w:val="900" w:hRule="atLeast"/>${ins('Ann', 1)}${change('trPr', '')}`
     const body = table(row(p('Stay')) + row(p('Row'), height)) + TAIL
@@ -514,6 +524,17 @@ describe('the cells of a row', () => {
   const START =
     grid(2, `<w:tr>${cell('K1')}${cell('K2')}</w:tr><w:tr>${cell('K3')}${cell('K4')}</w:tr>`) + TAIL
 
+  it('a paste that would split a cell across rows leaves the table intact', async () => {
+    await act(START + p('Title', '<w:pStyle w:val="Heading1"/>'), (editor) => {
+      track(editor)
+      const { doc } = editor.state
+      const copy = TextSelection.create(doc, after(editor, 'Tail', 0), after(editor, 'Title'))
+      editor.commands.setTextSelection(after(editor, 'K1', 1))
+      editor.view.dispatch(editor.state.tr.replaceSelection(copy.content()))
+      expect(editor.state.doc.eq(doc)).toBe(true)
+    })
+  })
+
   for (const [name, command, to] of [
     ['merged side by side', mergeCells, 'K2'],
     ['merged one under another', mergeCells, 'K3'],
@@ -536,6 +557,26 @@ describe('the cells of a row', () => {
         expect(new Set(words(editor))).toEqual(new Set(moved))
       })
     })
+
+  it('Reject All rejoins a split cell and keeps its original paragraphs', async () => {
+    const old = (pr: string) => `<w:tcPrChange ${by('Ann')}><w:tcPr>${pr}</w:tcPr></w:tcPrChange>`
+    const span = '<w:gridSpan w:val="3"/>'
+    const added = `<w:cellIns ${by('Ann')}/>`
+    const split = cell('K1', old(span)).replace('</w:tc>', p('K2') + p('K3') + '</w:tc>')
+    const row = split + cell('K2', added + old(added)) + cell('K3', added + old(added))
+    const body = grid(3, `<w:tr>${row}</w:tr><w:tr>${cell('K4')}${cell('K5')}${cell('K6')}</w:tr>`)
+    const xml = await act(body + TAIL, (editor) => {
+      const first = collectRevisions(editor.state.doc)[0]!
+      applyRevisions(editor, [first], 'reject')
+      expect(editor.state.doc.firstChild!.firstChild!.childCount).toBe(3)
+      rejectAllRevisions(editor)
+      expect(collectRevisions(editor.state.doc)).toEqual([])
+    })
+    expect(xml).not.toMatch(/tcPrChange|cellIns/)
+    expect(xml).toContain(span)
+    expect(xml.match(/<w:tc>/g)).toHaveLength(4)
+    expect(xml.match(/K\d/g)).toEqual(['K1', 'K2', 'K3', 'K4', 'K5', 'K6'])
+  })
 
   it('moved over a column by a tracked change: Accept settles it, Reject leaves it and every word', async () => {
     const was = (name: string, old: string) =>

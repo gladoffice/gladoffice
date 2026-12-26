@@ -170,7 +170,7 @@ const REFERENCE =
   /^(?:'((?:[^']|'')+)'|([^'!,()[\]]+))!\$?([A-Z]{1,3})\$?(\d+)(?::\$?([A-Z]{1,3})\$?(\d+))?$/
 
 /** The cells `xml` refers to, when they are one row or column of one sheet. */
-function rangeOf(xml: string | undefined, name?: Range): Range | undefined {
+export function rangeOf(xml: string | undefined, name?: Range): Range | undefined {
   const formula = /<cx?:f\b[^>]*>([^<]*)</.exec(xml ?? '')?.[1]
   const m = REFERENCE.exec(unescapeXml(formula ?? '').trim())
   if (!m) return undefined
@@ -188,7 +188,7 @@ function rangeOf(xml: string | undefined, name?: Range): Range | undefined {
   }
 }
 
-const placeAt = ({ sheet, c, r, down }: Range, i: number): Place => ({
+export const placeAt = ({ sheet, c, r, down }: Range, i: number): Place => ({
   sheet,
   c: down ? c : c + i,
   r: down ? r + i : r,
@@ -208,7 +208,7 @@ function formulaOf(range: Range, asRange: boolean): string {
 const isExtended = (xml: string) => /<cx:chartSpace\b/.test(xml)
 
 /** The elements of each series, in the order of the part */
-function seriesXml(xml: string): Array<{ name?: string; categories?: string; values: string[] }> {
+export function seriesXml(xml: string) {
   if (isExtended(xml))
     return [...xml.matchAll(/<cx:series\b[^>]*>[\s\S]*?<\/cx:series>/g)]
       .map(([ser]) => ser)

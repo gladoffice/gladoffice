@@ -38,9 +38,6 @@ const names = (a: Attrs | null): string[] =>
 /** the controls around a paragraph, or around text and check boxes in a line */
 const controlsOf = (node: PmNode | null): string[] =>
   node ? [nameOf(node.attrs.sdtShell), ...node.marks.flatMap((m) => names(m.attrs))] : []
-/** text deleted under Track Changes, and a paragraph with nothing else in it */
-const gone = ({ marks, isTextblock, children }: PmNode): boolean =>
-  marks.some((m) => m.type.name === 'del') || (isTextblock && children.every(gone))
 
 /** What a paste, or a drop `at` a place, brings: of the controls that also stand in what stays of
  *  the document, one in a line has no id or binding, and one around a paragraph goes. */
@@ -48,11 +45,15 @@ export function withoutHeld(content: Fragment, view: EditorView, copying = false
   const { doc, tr, selection } = view.state
   const held = new Set<string>()
   const stays = copying ? doc : tr.deleteSelection().doc
+  const from = doc.resolve(at ?? selection.from)
+  // A paste replaces only the empty paragraph it lands in.
+  const gone = (n: PmNode): boolean =>
+    n.marks.some((m) => m.type.name === 'del') ||
+    (n.isTextblock && (n.childCount ? n.children.every(gone) : n === from.parent))
   stays.descendants((n) => void (gone(n) || controlsOf(n).forEach((name) => held.add(name))))
   // what lands inside the control it comes from is that control's
   const after = controlsOf(doc.resolve(at ?? selection.to).nodeAfter)
-  for (const name of controlsOf(doc.resolve(at ?? selection.from).nodeBefore))
-    if (after.includes(name)) held.delete(name)
+  for (const name of controlsOf(from.nodeBefore)) if (after.includes(name)) held.delete(name)
   held.delete('')
   const own = ++copies * 1e6 // above the keys a file's own controls get
   const bare = (a: Attrs): Attrs => {

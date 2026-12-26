@@ -266,28 +266,57 @@ export function cellClipTwips(
 }
 
 /** attributes that are not a property's: the raw bytes are settled by themselves, columns stay */
-const NOT_OLD = /^(?:raw|original|colspan|rowspan|colwidth|colWidths|widthPx|prChange)|Revision$/
+const NOT_OLD = /^(?:raw|original|rowspan|colwidth|colWidths|widthPx|prChange)|Revision$/
 
 const trackedProps = (info: PropChangeInfo | null | undefined) =>
   info ? { author: info.author, date: info.date, old: null } : null
 
-/** the grid columns and rows the cells of a row take up */
-const gridOf = (row: PmNode | undefined) =>
-  JSON.stringify(row?.content?.map(({ attrs }) => [attrs?.gridGap, attrs?.colspan, attrs?.rowspan]))
+// A split can be undone when the old span takes back the cells inserted beside it.
+function sameGrid(row: PmNode[], old: PmNode[]): boolean {
+  if (row.length !== old.length) return false
+  return row.every(({ attrs }, i) => {
+    const was = old[i]!.attrs!
+    const { gridGap, colspan, rowspan } = attrs!
+    if (gridGap !== was.gridGap || rowspan !== was.rowspan) return false
+    if (colspan === was.colspan) return true
+    if (colspan !== 1 || rowspan !== 1) return false
+    for (let j = i + 1; j < i + Number(was.colspan); j++)
+      if ((row[j]?.attrs!.cellRevision as TableCell['cellRevision'])?.kind !== 'ins') return false
+    return true
+  })
+}
 
 /** Gives each tracked property change of a table, its rows and cells the attributes it had before.
- *  A row whose cells stood over other columns keeps none: Reject leaves its changes pending. */
-function keepOldProps(node: PmNode, before: PmNode | undefined): void {
-  if (!before || (node.type === 'docTableRow' && gridOf(node) !== gridOf(before))) return
-  const { attrs = {} } = node
-  if (attrs.prChange)
-    (attrs.prChange as { old: object }).old = Object.fromEntries(
-      Object.entries(before.attrs ?? {}).filter(
-        ([name, was]) => !NOT_OLD.test(name) && JSON.stringify(was) !== JSON.stringify(attrs[name]),
-      ),
-    )
-  if (attrs.gridGap === undefined)
-    node.content?.forEach((child, i) => keepOldProps(child, before.content![i]))
+ *  A row whose grid cannot be restored keeps none: Reject leaves its changes pending. */
+function keepOldProps(table: PmNode, before: PmNode): void {
+  const change = (node: PmNode) =>
+    node.attrs!.prChange as { old: Record<string, unknown>; cells?: Record<string, object> } | null
+  const style = change(table)
+  const keep = (node: PmNode, was: PmNode, height: ReturnType<typeof change>) => {
+    const attrs = node.attrs!
+    const own = change(node)
+    if (!own && !style && !height) return
+    if (own) own.old = {}
+    for (const [key, value] of Object.entries(was.attrs!)) {
+      if (NOT_OLD.test(key) || JSON.stringify(value) === JSON.stringify(attrs[key])) continue
+      const parent =
+        key === 'clipHeightTwips'
+          ? height
+          : /^(styleFill|styleBorders|bold|color|collapsedBw)$/.test(key) && style
+      if (parent) {
+        const cells = (parent.cells ??= {})
+        Object.assign((cells[attrs.cellPlace as string] ??= {}), { [key]: value })
+      } else if (own) own.old[key] = value
+    }
+    if (own?.old.colspan) own.old.colwidth = was.attrs!.colwidth
+  }
+  keep(table, before, null)
+  table.content!.forEach((row, r) => {
+    const old = before.content![r]!
+    if (!sameGrid(row.content!, old.content!)) return
+    keep(row, old, null)
+    row.content!.forEach((cell, c) => keep(cell, old.content![c]!, change(row)))
+  })
 }
 
 /** free side beside a text-anchored float below which Word's side text is only word fragments */

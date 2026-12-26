@@ -3,7 +3,7 @@
 import type JSZip from 'jszip'
 import { assertZipInflatesWithinLimits } from '@gladoffice/zip-gate'
 import { chartWorkbookParts, colLetter } from '@gladoffice/pptx-engine/chart-workbook'
-import { dropOldNames } from './glad/chart-old-names'
+import { dropOldNames, tableNames } from './glad/chart-old-names'
 import type {
   ChartAxis,
   ChartDisplay,
@@ -1184,10 +1184,10 @@ export async function patchChartWorkbookXlsxBase64(
     // sheets, defined names) survive.
     const inlineStr = (ref: string, text: string) =>
       `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${escapeXmlText(text)}</t></is></c>`
+    const headers = series.map(({ name }, i) => ({ r: 1, c: i + 2, value: name }))
+    const renames = await tableNames(zip, sheetFile.name, headers)
     const headerCells = [inlineStr('A1', '')]
-    for (let j = 0; j < series.length; j++) {
-      headerCells.push(inlineStr(`${colLetter(j)}1`, series[j].name))
-    }
+    for (const { c, value } of headers) headerCells.push(inlineStr(`${colLetter(c - 2)}1`, value))
     const dataRows: string[] = []
     for (let i = 0; i < categories.length; i++) {
       const rowNum = i + 2
@@ -1212,7 +1212,7 @@ export async function patchChartWorkbookXlsxBase64(
     updatedSheet = updatedSheet.replace(/<dimension[^>]*\/>/, `<dimension ref="A1:${lastRef}"/>`)
 
     zip.file('xl/worksheets/sheet1.xml', updatedSheet)
-    await dropOldNames(zip, series)
+    await dropOldNames(zip, renames)
     return await zipToBase64(zip)
   } catch {
     return null

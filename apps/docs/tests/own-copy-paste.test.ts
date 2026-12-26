@@ -910,6 +910,27 @@ describe('copy and paste inside one document', () => {
     )
   })
 
+  it('Docs cutting only the text of a bound paragraph leaves the binding on the original line', async () => {
+    const controller = await open(para('') + WHOLE, { title: 'Plan' })
+    const { editor } = controller
+    selectBlocks(editor, 2)
+    const held = take(editor, 'cut')
+    selectBlocks(editor, 1)
+    paste(editor, held)
+    await vi.waitFor(() => expect(editor.state.doc.child(1).textContent).toBe('Plan'))
+    selectBlocks(editor, 2)
+    act(() => editor.view.dispatch(editor.state.tr.insertText('Budget')))
+    expect(await written(controller)).toEqual([['76'], 1, 1, 'Budget'])
+  })
+
+  it('Docs pasting cut text back into its empty paragraph keeps the binding', async () => {
+    const controller = await open(WHOLE, { title: 'Plan' })
+    const { editor } = controller
+    selectBlocks(editor, 1)
+    paste(editor, take(editor, 'cut'))
+    expect(await written(controller)).toEqual([['76'], 1, 1, 'Plan'])
+  })
+
   it('Docs a bound paragraph cut and pasted into a table cell keeps its control and binding', async () => {
     for (const place of ['c1', 'Around']) {
       const cell = TABLE.replace(

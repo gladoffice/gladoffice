@@ -2041,11 +2041,14 @@ existing size budget.
 ### Export front door (agent Alpha pack, 2026-11-18)
 
 The PowerPoint-to-PDF route reports whether the output has selectable text.
+Upright labels in a slide's editable charts are selectable when the renderer can embed
+their font (`a slide chart label is searchable in the PDF and absent from the picture`,
+`packages/pdf-text/tests/text-style.test.ts`).
 `detail.text_layer: false` identifies picture-only exports, and
 `detail.text_in_picture` lists the fonts whose unavailable font data kept
 their text in the picture. `text_layer: true` says that some text is selectable, not all:
 the warning `text_in_picture` (a design, a deck, a Word file or a workbook to PDF) names the texts that show on a page and are in its picture only, where
-search and copy do not find them: a chart's words, table cells in a font the renderer has no
+search and copy do not find them: a workbook chart's words, table cells in a font the renderer has no
 file of, turned text, a line with letters no embedded face has (Arabic, Hebrew, Hindi or Thai
 in a Word file), the words of an SVG picture (an imported deck's 3-D or stacked line chart is
 one). `pictureTexts` (`@gladoffice/pdf-text`) reads them off the laid-out page, so

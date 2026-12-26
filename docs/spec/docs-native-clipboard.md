@@ -96,7 +96,9 @@ Track Changes keeps it:
   holds twice stay as they are;
 - text pasted into the control it was copied from is that control's text, and an item pasted
   inside its repeating section is one more item of it;
-- a bookmark, or a content control around whole paragraphs, stays with the original. A bookmark
+- a content control around a paragraph stays there, with its binding, when only the text is cut
+  and pasted back or elsewhere. Cutting the paragraph itself takes the control along.
+- a bookmark stays with the original. A bookmark
   whose paragraph is empty in the document, as its text alone was cut, is no original: the paste
   takes it off that line and gives it to the pasted paragraph, or to the one the text joined.
 
@@ -160,6 +162,8 @@ Acceptance (`packages/docs-core/tests/chart-copy.test.ts` for a copied chart's d
 - `Docs paste of a copy inside a bound control writes its new text to what it is bound to`
 - `Docs a copy of a bound control, or of a part of it, writes nothing to its property`
 - `Docs a bound control cut and pasted keeps its id and binding, through Undo and Redo`
+- `Docs cutting only the text of a bound paragraph leaves the binding on the original line`
+- `Docs pasting cut text back into its empty paragraph keeps the binding`
 - `Docs a copy of <a text box, a table> with a bound control in it is not bound`
 - `Docs Enter in a bound control leaves its id and binding to the first part`
 - `Docs Enter <inside, at the start of, at the end of> a bound paragraph keeps one id and binding`

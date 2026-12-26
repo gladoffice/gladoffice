@@ -6,7 +6,9 @@ import { flushSync, tick } from 'svelte'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { setToastEmitter } from '@gladoffice/ui/toast-bus'
 import { setDefaultPasteMode } from '@gladoffice/docs-core/editor/paste-options'
+import { rejectAllRevisions } from '@gladoffice/docs-core/editor/revisions'
 import { mountHfEditor } from '@gladoffice/docs-core/editor/hf-editor'
+import { after } from './helpers/checked-save'
 import { mockClipboard } from './helpers/clipboard'
 import { nativeRetirementDocs } from './helpers/native-retirement-docs'
 
@@ -214,6 +216,39 @@ it('a header takes the pictures of a Word paste from its RTF', async () => {
   ])
   expect(said).toEqual([])
   strip.discard()
+})
+
+it('a tracked paste of a paragraph and a heading stays in the cell', async () => {
+  const { editor, paste } = await open()
+  editor.commands.setContent(
+    '<table><tr><td>AB</td><td>CD</td></tr></table><p>First</p><h1>Title</h1>',
+  )
+  editor.storage.trackChanges.enabled = true
+  const { doc } = editor.state
+  const copy = doc.slice(after(editor, 'First', 0), after(editor, 'Title'))
+  const html = editor.view.serializeForClipboard(copy).dom.innerHTML
+  editor.commands.setTextSelection(after(editor, 'CD'))
+  paste(html)
+  editor.commands.setTextSelection(after(editor, 'AB', 1))
+  paste('<p>Web</p><h2>Heading</h2>')
+  const table = editor.state.doc.firstChild!
+  expect(table.childCount).toBe(1)
+  expect(table.firstChild!.children.map((c) => c.textContent)).toEqual([
+    'AWebHeadingB',
+    'CDFirstTitle',
+  ])
+  rejectAllRevisions(editor)
+  expect(editor.state.doc.eq(doc)).toBe(true)
+})
+
+it('a heading dropped below a table stays one while the caret is in a cell', async () => {
+  const { editor, paste } = await open()
+  editor.commands.setContent('<table><tr><td>AB</td></tr></table><h1>Title</h1>')
+  editor.commands.setTextSelection(after(editor, 'AB'))
+  paste('<p>Web</p>')
+  const dropped = editor.state.doc.slice(editor.state.doc.firstChild!.nodeSize)
+  const slice = editor.view.someProp('transformPasted', (f) => f(dropped, editor.view, false))
+  expect(slice!.content.firstChild!.type.name).toBe('docHeading')
 })
 
 // Word writes a control around the paragraphs of a cell, or inside one

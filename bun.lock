@@ -812,6 +812,7 @@
         "@gladoffice/ooxml-repair": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/pptx-engine": "*",
+        "@gladoffice/xlsx-gateway": "*",
         "@gladoffice/zip-gate": "*",
         "@noble/hashes": "^2.0.1",
         "fast-xml-parser": "^5.12.1",

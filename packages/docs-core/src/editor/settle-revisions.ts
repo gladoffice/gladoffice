@@ -119,6 +119,24 @@ const RAW_PROPS = {
   docTableHeader: ['rawTcPr', 'w:tcPrChange'],
 } as const
 
+/** A table change needs its old properties and, for a split cell, the insertions beside it. */
+export function hasWayBack(doc: PmNode, r: RevisionRange, ranges: RevisionRange[]): boolean {
+  if (r.kind !== 'tablePrChange') return true
+  const { prChange, colspan, rowspan } = doc.nodeAt(r.from)!.attrs
+  const { old } = prChange
+  if (!old?.colspan) return !!old
+  if (colspan !== 1 || rowspan !== 1) return false
+  let pos = r.to
+  for (let i = 1; i < old.colspan; i++) {
+    const added = ranges.find((change) => change.from === pos && change.kind === 'cellIns')
+    if (!added) return false
+    const next = doc.nodeAt(pos)!.attrs
+    if (next.colspan !== 1 || next.rowspan !== 1) return false
+    pos = added.to
+  }
+  return true
+}
+
 export function applyRevisions(
   editor: Editor,
   ranges: RevisionRange[],
@@ -135,7 +153,10 @@ export function applyRevisions(
   const moved = () => tr.mapping.slice(start)
   tr.setMeta(TRACK_IGNORE, true)
   const marks: SettledMark[] = []
-  const isFormat = ({ kind }: RevisionRange) => kind === 'rPrChange' || kind === 'tablePrChange'
+  const isFormat = ({ kind, from }: RevisionRange) =>
+    kind === 'rPrChange' ||
+    (kind === 'tablePrChange' &&
+      !(mode === 'reject' && doc.nodeAt(from)!.attrs.prChange.old?.colspan))
   const formats = ranges.filter(isFormat)
   const others = ranges.filter((r) => !isFormat(r)).sort((a, b) => b.from - a.from)
   // the format of a text or a table first, as its insertion or deletion may take it away; then in
@@ -239,12 +260,25 @@ export function applyRevisions(
 
     if (r.kind === 'tablePrChange') {
       const node = tr.doc.nodeAt(r.from)!
-      if (mode === 'reject' && !node.attrs.prChange.old) continue
+      const { old, cells } = node.attrs.prChange
+      if (mode === 'reject') {
+        if (!hasWayBack(doc, r, ranges)) continue
+        if (old.colspan) {
+          const at = tr.doc.resolve(r.from)
+          tr.delete(to, at.posAtIndex(at.index() + old.colspan))
+        }
+        if (cells)
+          node.descendants(({ attrs }, pos) => {
+            const look = cells[attrs.cellPlace]
+            if (look) tr.setNodeMarkup(r.from + 1 + pos, undefined, { ...attrs, ...look })
+            return attrs.cellPlace === undefined
+          })
+      }
       const part = RAW_PROPS[node.type.name as keyof typeof RAW_PROPS]
       const raw = part && resolvePropChangeXml(node.attrs[part[0]] ?? '', part[1], mode)
       tr.setNodeMarkup(r.from, undefined, {
         ...node.attrs,
-        ...(mode === 'reject' ? node.attrs.prChange.old : {}),
+        ...(mode === 'reject' && old),
         ...(part ? { [part[0]]: raw || null } : { tblPrSettled: mode }),
         prChange: null,
       })
