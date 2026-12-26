@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
+import { editWorkbook } from './helpers/edit-workbook'
+import { InProcessWorker } from './helpers/in-process-worker'
+import { loadXlsxEngine } from './xlsx-wasm-engine'
+import type { WorkbookFile } from '../src/shared/desktop-api'
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 
@@ -342,6 +347,38 @@ async function workbookWithPictureNote(
 }
 
 describe('note pictures', () => {
+  it('Undo restores the picture note and its box while the copy keeps its replacement', async ({
+    onTestFinished,
+  }) => {
+    const client = new XlsxWorkerClient({
+      workerFactory: () => new InProcessWorker() as unknown as Worker,
+    })
+    const f = await editWorkbook(client, new Uint8Array(await workbookWithPictureNote()))
+    f.workbook.getWorkbook().removeSheet('total')
+    onTestFinished(() => {
+      f.dispose()
+      client.dispose()
+    })
+    await f.runOps([{ op: 'duplicate_sheet', sheetId: 'data', name: 'Copy' }])
+    const copy = f.workbook.getSheetByName('Copy')!.getSheetId()
+    const set = (sheetId: string, text: string | null) =>
+      f.runOps([{ op: 'set_note', sheetId, address: 'B1', text }])
+    await set(copy, null)
+    await set(copy, 'replacement')
+    await set('data', null)
+    expect(f.worksheet.getNotes()).toHaveLength(0)
+    await f.command('univer.command.undo')
+    const { bytes, parts } = await f.saved()
+    const engine = await loadXlsxEngine()
+    const book = engine.open(bytes, 'notes.xlsx', 'en', undefined) as WorkbookFile
+    const [original, replaced] = book.sheets.map((sheet) => sheet.comments[0]!)
+    expect(original).toMatchObject({ text: 'note', image: expect.anything() })
+    expect(replaced!.text).toBe('replacement')
+    expect(replaced!.image).toBeUndefined()
+    expect(parts['xl/drawings/vmlDrawing1.vml']).toContain('height:79.5pt')
+    expect(parts['xl/drawings/vmlDrawing2.vml']).not.toContain('height:79.5pt')
+  })
+
   it('keeps the picture a note was carrying when the note is rewritten', async () => {
     // Editing anything else in the sheet and saving must not quietly empty a
     // popup the user had put a photograph in.

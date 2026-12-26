@@ -138,9 +138,8 @@ export function collectCellFormulaTexts(payload: unknown, out: string[] = []): s
   if (!payload || typeof payload !== 'object') return out
   const record = payload as Record<string, unknown>
   if (typeof record.f === 'string' && record.f.startsWith('=')) out.push(record.f)
-  for (const child of Object.values(record)) {
-    if (child && typeof child === 'object') collectCellFormulaTexts(child, out)
-  }
+  if ('v' in record || 's' in record || 'p' in record) return out
+  for (const child of Object.values(record)) collectCellFormulaTexts(child, out)
   return out
 }
 
