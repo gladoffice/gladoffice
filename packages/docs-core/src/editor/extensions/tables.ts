@@ -573,6 +573,62 @@ const holdsMore = ({ nestedTables, richParas }: TableCell): boolean =>
 const holdsMarks = ({ richParas }: TableCell): boolean =>
   !!richParas?.some(({ runs }) => runs.some((run) => run.noteRef || run.math || run.ruby))
 
+const picturesOf = (el: HTMLElement) =>
+  Array.from(el.querySelectorAll<HTMLImageElement>('img.doc-inline-img')).filter(
+    (img) => !img.closest('.doc-cell-boxes'),
+  )
+/** the pictures of each cell of a nested table as drawn */
+const drawnPictures = new WeakMap<Element, HTMLImageElement[]>()
+
+/** the pictures drawn in a cell that it no longer shows; the browser may have put a copy in place
+ *  of one when it joined lines */
+function missingFrom(td: HTMLElement): HTMLImageElement[] {
+  const shown = picturesOf(td)
+  let missing = drawnPictures.get(td) ?? []
+  const isSame = (a: HTMLImageElement, b: HTMLImageElement) => a === b
+  const isCopy = (a: HTMLImageElement, b: HTMLImageElement) => a.isEqualNode(b)
+  const isAlike = (a: HTMLImageElement, b: HTMLImageElement) => a.src === b.src
+  for (const fits of [isSame, isCopy, isAlike])
+    missing = missing.filter((img) => {
+      const at = shown.findIndex((other) => fits(img, other))
+      if (at >= 0) shown.splice(at, 1)
+      return at < 0
+    })
+  return missing
+}
+
+/** a cell shows more of a picture than were drawn there: one was moved to it */
+function showsMore(td: HTMLElement, { src }: HTMLImageElement): boolean {
+  const count = (images: HTMLImageElement[]) => images.filter((img) => img.src === src).length
+  const drawn = drawnPictures.get(td)
+  return !!drawn && count(picturesOf(td)) > count(drawn)
+}
+
+/** where a picture dragged out of the cell it was drawn in went; that cell may be drawn anew since,
+ *  without it, but shows what it did then */
+const movedTo = new WeakMap<HTMLImageElement, HTMLElement>()
+const isMoved = (img: HTMLImageElement) => showsMore(movedTo.get(img) ?? document.body, img)
+/** while a picture is dragged it can be in no cell at all: none counts as deleted */
+let isDragging = false
+
+function noteMoved(from?: HTMLElement[]): void {
+  const all = () => [...document.querySelectorAll<HTMLElement>('.doc-nested-table td')]
+  for (const img of (from ?? all()).flatMap(missingFrom)) {
+    const to = isMoved(img) ? undefined : all().find((td) => showsMore(td, img))
+    if (to) movedTo.set(img, to)
+  }
+}
+function endDrag(): void {
+  noteMoved()
+  isDragging = false
+}
+function startDrag(): void {
+  isDragging = true
+  // the drag's own end does not come when the browser moved the element it began on
+  for (const type of ['dragend', 'pointerdown', 'keydown'])
+    window.addEventListener(type, endDrag, { capture: true, once: true })
+}
+
 /** Nested table inside a cell: read-only atomic child table (editing the outer cell's text
  *  doesn't affect it; saving is byte-faithful via the outer table's originalXml, dropped on structural rebuild — matching old behavior) */
 export const DocNestedTable = Node.create({
@@ -644,26 +700,17 @@ export const DocNestedTable = Node.create({
         return flat
       }
 
-      const picturesOf = (el: HTMLElement) =>
-        Array.from(el.querySelectorAll('img.doc-inline-img')).filter(
-          (img) => !img.closest('.doc-cell-boxes'),
-        )
-      /** the pictures of each cell as drawn */
-      const drawn = new Map<HTMLElement, Element[]>()
-      // a picture dragged out is moved, not deleted: until drawn again the file keeps them all
-      dom.addEventListener('dragstart', () => drawn.clear())
-      /** the cell without the pictures deleted from its `td`: those the page shows nowhere */
+      dom.addEventListener('dragstart', startDrag)
+      /** the cell without the pictures deleted from its `td`: those gone that no other cell got */
       const withoutDeleted = (cell: TableCell, td: HTMLElement): TableCell => {
-        const own = drawn.get(td) ?? []
+        const own = drawnPictures.get(td) ?? []
         const held = cell.richParas ? 'richParas' : 'typedOver'
         const places = (cell[held] ?? [])
           .flatMap(({ runs }) => runs)
           .flatMap(({ image }, i) => (image?.dataUrl && !image.rule ? [i] : []))
-        if (!dom.isConnected || places.length !== own.length) return cell
-        // a page's thumbnail is a copy of it, made before the deletion
-        const images = [...document.images].filter((img) => !img.closest('.nav-thumb'))
-        const shown = new Set(images.map((img) => img.getAttribute('src')))
-        const gone = places.filter((_, i) => !shown.has(own[i]!.getAttribute('src')))
+        if (isDragging || !dom.isConnected || places.length !== own.length) return cell
+        const missing = missingFrom(td)
+        const gone = places.filter((_, i) => missing.includes(own[i]!) && !isMoved(own[i]!))
         if (!gone.length) return cell
         return {
           ...cell,
@@ -689,13 +736,14 @@ export const DocNestedTable = Node.create({
           const rendered = DOMSerializer.renderSpec(document, renderTableSpec(model, true) as never)
           dom.appendChild(rendered.dom)
         }
-        drawn.clear()
-        for (const td of ownTds()) drawn.set(td, picturesOf(td))
+        for (const td of ownTds()) drawnPictures.set(td, picturesOf(td))
         applyEditable()
       }
       render()
 
       const commit = () => {
+        // before a cell is drawn anew
+        noteMoved(isDragging ? undefined : ownTds())
         const model = currentNode.attrs.model as TableModel | null
         if (!model) return
         const tds = ownTds()
@@ -705,9 +753,10 @@ export const DocNestedTable = Node.create({
           row.map((cell) => {
             if (cell.vMerge === 'continue') return cell
             const td = tds[k++]
-            if (!td || cell.nestedTables?.length || !dirty.has(td)) return cell
-            const paras = tdParas(td)
+            if (!td || cell.nestedTables?.length) return cell
+            // also in a cell not typed in now: one moved out of it may be deleted where it went
             const left = withoutDeleted(cell, td)
+            const paras = dirty.has(td) ? tdParas(td) : cellTexts(cell)
             if (paras.join('\n') === cellTexts(cell).join('\n')) {
               changed ||= left !== cell
               return left

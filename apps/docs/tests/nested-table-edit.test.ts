@@ -398,18 +398,112 @@ describe('a picture in a cell of a nested table', () => {
     }
   })
 
-  it('a picture deleted from a cell stays in the file while the page shows the same one elsewhere', async () => {
+  it('a picture deleted from a cell goes though the page shows the same one elsewhere', async () => {
     const cell = p(run('One') + picture(1) + run('Two') + picture(2, 1))
-    const { editor, tds, pictures, commit, save } = await open(cell)
+    const { editor, tds, pictures, commit, save } = await openTables([cell], [p(picture(3, 1))])
     pictures()[0]!.remove()
     commit(tds()[0]!)
-    expect((await save()).alts).toEqual(['Alt1', 'Alt2'])
-    // once neither is shown, both are gone
-    for (const img of [...pictures()]) img.remove()
+    expect((await save()).alts).toEqual(['Alt2', 'Alt3'])
+    // the browser puts a copy in place of a picture when it joins lines
+    pictures()[0]!.replaceWith(pictures()[0]!.cloneNode())
     commit(tds()[0]!)
-    expect(await save()).toMatchObject({ alts: [] })
+    expect((await save()).alts).toEqual(['Alt2', 'Alt3'])
+    pictures()[0]!.remove()
+    commit(tds()[0]!)
+    expect((await save()).alts).toEqual(['Alt3'])
+    editor.commands.undo()
     editor.commands.undo()
     expect((await save()).xml).toContain(cell)
+    editor.destroy()
+  })
+
+  it('a picture deleted after a cancelled, undone or finished drag goes', async () => {
+    const drag = (img: Element) => img.dispatchEvent(new Event('dragstart', { bubbles: true }))
+    const cells = [[p(picture(1))], [p(run('Beside'))]]
+    for (const kind of ['cancelled', 'undone', 'finished']) {
+      const { editor, tds, pictures, commit, save } = await openTables(...cells)
+      const [from, to] = tds()
+      const img = pictures()[0]!
+      const home = img.parentElement!
+      drag(img)
+      if (kind === 'cancelled') img.dispatchEvent(new Event('dragend', { bubbles: true }))
+      else {
+        img.remove()
+        commit(from!)
+        to!.firstElementChild!.append(img.cloneNode())
+        commit(from!, to!)
+        expect(await save(), kind).toMatchObject({ alts: ['Alt1'] })
+        // the element the drag began on is out of the page, and so is its end
+        document.body.dispatchEvent(new Event('keydown', { bubbles: true }))
+        commit(from!, to!)
+        expect(await save(), kind).toMatchObject({ alts: ['Alt1'] })
+        if (kind === 'undone') {
+          pictures()[0]!.remove()
+          home.append(img)
+          commit(from!, to!)
+          expect(await save(), kind).toMatchObject({ alts: ['Alt1'] })
+        }
+      }
+      const shown = pictures()[0]!
+      const td = shown.closest('td')!
+      shown.remove()
+      commit(td)
+      expect(await save(), kind).toMatchObject({ alts: [] })
+      editor.destroy()
+    }
+  })
+
+  it('a picture dragged on, or to a cell that is typed in then, stays in the file', async () => {
+    const press = () => document.body.dispatchEvent(new Event('keydown', { bubbles: true }))
+    const words = (word: string) => [p(run(word))]
+    const moved = [p(run('One') + picture(1))]
+    // the table it goes to may be saved before or after its own
+    for (const cells of [
+      [moved, words('Two'), words('Six')],
+      [words('Two'), moved, words('Six')],
+    ])
+      for (const isEnded of [false, true]) {
+        const { editor, tds, pictures, commit, save } = await openTables(...cells)
+        const td = (word: string) => tds().find((cell) => cell.textContent!.startsWith(word))!
+        for (const word of ['Two', 'Six']) {
+          const img = pictures()[0]!
+          img.dispatchEvent(new Event('dragstart', { bubbles: true }))
+          img.remove()
+          td(word).firstElementChild!.append(img.cloneNode())
+          if (isEnded) press()
+          commit(...tds())
+          expect(pictures()).toHaveLength(1)
+          expect(await save()).toMatchObject({ alts: ['Alt1'] })
+        }
+        td('Six').querySelector('span')!.textContent = 'Sixty'
+        for (let i = 0; i < 2; i++) {
+          commit(td('Six'))
+          press()
+          expect(await save()).toMatchObject({ alts: ['Alt1'] })
+        }
+        editor.destroy()
+      }
+  })
+
+  it('two pictures dragged with the text round them stay in the file', async () => {
+    const { editor, tds, pictures, commit, save } = await openTables(
+      [p(run('Words') + picture(1) + picture(2))],
+      [p(run('Beside'))],
+    )
+    const [from, to] = tds()
+    const line = from!.firstElementChild!
+    line.firstElementChild!.dispatchEvent(new Event('dragstart', { bubbles: true }))
+    const copy = line.cloneNode(true) as Element
+    line.replaceChildren()
+    commit(from!)
+    to!.append(copy)
+    commit(to!)
+    document.body.dispatchEvent(new Event('keydown', { bubbles: true }))
+    commit(tds()[0]!)
+    const { alts, xml } = await save()
+    expect(alts).toEqual(['Alt1', 'Alt2'])
+    expect(xml).toContain('Words')
+    expect(pictures().length).toBeGreaterThanOrEqual(2)
     editor.destroy()
   })
 
@@ -480,6 +574,7 @@ describe('a picture in a cell of a nested table', () => {
             to.lastElementChild!.append(img)
           } else img.remove()
         }
+        if (pick(2)) document.body.dispatchEvent(new Event('keydown', { bubbles: true }))
         if (act !== 4) commit(...(pick(2) ? [from, to] : [to, from]))
         const { xml, media } = await save()
         const name = `seed ${seed}, step ${step}`

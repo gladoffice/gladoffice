@@ -125,7 +125,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Accepting changes one by one leaves HEAD6A separate before a deleted table in `54-writes-word365.docx`. Word and Accept All join it to the next paragraph (`settle-revisions.ts`).
     - [ ] Docs: locks of content controls are not enforced for edits in the body (typing, Replace All); decide with Word's behaviour.
     - [ ] The missing-font notice shifts the Docs ribbon after opening, so a click on File can miss (`EditorPanel.svelte`, `FontNotice.svelte`).
-    - [ ] A deleted nested-cell picture can survive saving if reused or after a cancelled or undone drag (`tables.ts`).
+    - [x] A deleted nested-cell picture can survive saving if reused or after a cancelled or undone drag (`tables.ts`) — done, nested-table-edit.test.ts
     - [ ] Retyping a commented paragraph to match a neighbour and then deleting the neighbours can lose its comment (`cell.ts`, `settle-elsewhere.ts`).
     - [ ] Adding a column in each of two editing sessions can strip pictures from table cells (`cell-writer.ts`). Not reproduced on 2026-12-26; needs the file.
     - [x] Docs: rejecting a tracked outline-level change leaves the navigation pane wrong until reopening — done, e5167beb5e

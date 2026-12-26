@@ -425,8 +425,13 @@ keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
   - `a picture deleted from a nested cell is gone from a row that is written again, the rest as read`
   - `Accept All leaves out a picture deleted from a nested cell` (`tracked-everywhere.test.ts`)
   - `accept all leaves the picture of a nested cell that was typed in on the page`, and reject all (same file)
-  - `a picture deleted from a cell stays in the file while the page shows the same one elsewhere`
-  - `a picture dragged to a cell of this or another nested table stays in the file`, where it was
+  - `a picture deleted from a cell goes though the page shows the same one elsewhere`
+  - `a picture dragged to a cell of this or another nested table stays in the file`, where it was:
+    a picture is moved when a cell shows more of it than were drawn there, and nothing counts as
+    deleted before the drag is over
+  - `a picture deleted after a cancelled, undone or finished drag goes`
+  - `a picture dragged on, or to a cell that is typed in then, stays in the file`
+  - `two pictures dragged with the text round them stay in the file`
   - `whatever is deleted, moved and undone in nested cells, what the page shows is saved`
 - **A header or footer line and a paragraph of a text box** are merged too. A page number keeps
   the result the file has. A box paragraph whose page number shows another number than the one
