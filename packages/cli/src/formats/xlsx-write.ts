@@ -20,7 +20,10 @@ import {
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { CELL_LIMIT_ERROR, fitsCell } from '@gladoffice/xlsx-gateway/glad/excel-limits'
+import { functionCalls } from '@gladoffice/xlsx-gateway/gateway/future-functions'
 import { fillsUnmarked } from '@gladoffice/xlsx-gateway/glad/spill-rule'
+import { scanSheetReferences } from '@gladoffice/xlsx-gateway/glad/sheet-references'
+import { areasOf } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/glad/canonical-xml'
 import { batchCells, batchChangesValues, withoutFormulaValues } from './xlsx-save-operations'
 import { setChartPartPatch } from '@gladoffice/xlsx-gateway/glad/chart-patch'
@@ -45,7 +48,7 @@ import {
   styleHasThemeColor,
   flattenThemeColors,
 } from './xlsx-read'
-import { cellKey, list, evaluateFormulas, type SheetCell } from './xlsx-formulas'
+import { a1, list, evaluateFormulas } from './xlsx-formulas'
 
 // ── writing ────────────────────────────────────────────────────────────
 
@@ -281,8 +284,32 @@ interface WriteOutcome {
   warning?: string
   /** formulas the engine could not parse — reported apart from `warning`, which is about missing functions */
   formulaError?: string
-  /** side effects a program should know about that are not formula related */
+  /** warnings known before the engine checks the written formulas */
   notes?: { code: string; message: string }[]
+}
+
+// The local engine reads a dynamic array as one value, so it misses blocked spills.
+function blockedSpills(edits: readonly CellEdit[]) {
+  const written = edits
+    .filter((e) => e.writeValue && (e.cell.formula || e.cell.value !== null))
+    .sort((a, b) => a.row - b.row || a.column - b.column)
+  return written.filter(({ cell, sheetName, row, column }, index) => {
+    if (!cell.spills) return false
+    const ranges = scanSheetReferences(cell.formula!).filter((r) => r.address.includes(':'))
+    if (ranges.length !== 1) return false
+    const area = areasOf(ranges[0]!.address)[0]!
+    let height = area.endRow - area.startRow
+    let width = area.endColumn - area.startColumn
+    for (const { name } of functionCalls(cell.formula!))
+      if (name.toUpperCase() === 'TRANSPOSE') [height, width] = [width, height]
+    for (let i = index + 1; i < written.length; i++) {
+      const next = written[i]!
+      if (next.row > row + height) break
+      if (next.sheetName === sheetName && next.column >= column && next.column <= column + width)
+        return true
+    }
+    return false
+  })
 }
 
 /**
@@ -330,6 +357,14 @@ export async function writeWorkbook(
       ? { ...edit, cell: { ...edit.cell, spills: true } }
       : edit,
   )
+  if (edits.some((e) => e.cell.spills)) {
+    const blocked = blockedSpills(edits).map(a1)
+    if (blocked.length)
+      notes.push({
+        code: 'formula_error',
+        message: `#SPILL! in ${blocked.join(', ')}. Clear the cells blocking the array results.`,
+      })
+  }
   const save = async (): Promise<XlsxMutation> => {
     const mutation = await planCellEditsToXlsx(
       await createBufferEntrySource(source),
@@ -414,31 +449,20 @@ export async function writeWorkbook(
   if (opts.finish) output = Buffer.from(await opts.finish(output))
   await writeChecked(outputPath, output)
   // the formulas this batch wrote are checked with the engine, for the report only
-  const writtenCells = edits
-    .filter((e) => e.cell.formula)
-    .map((e) => ({
-      sheetName: e.sheetName,
-      row: e.row,
-      column: e.column,
-      formula: e.cell.formula!,
-    }))
+  const writtenCells = edits.flatMap(({ sheetName, row, column, cell }) =>
+    cell.formula ? [{ sheetName, row, column, formula: cell.formula }] : [],
+  )
   if (writtenCells.length === 0 || !xlsxWasmPath()) return base
   try {
     const evaluated = await evaluateFormulas(outputPath, writtenCells)
-    const a1 = (cells: readonly SheetCell[]) =>
-      cells.map((c) => `${c.sheetName}!${toA1Address(c.row, c.column)}`)
-    const uncached = a1(evaluated.uncached)
-    const unparsed = a1(evaluated.unparsed)
-    const written = new Set(writtenCells.map(cellKey))
+    const uncached = evaluated.uncached.map(a1)
+    const unparsed = evaluated.unparsed.map(a1)
     // a formula this batch wrote that points at a missing sheet or cell
-    const failing = evaluated.errorCells.filter((c) => written.has(cellKey(c)))
-    const broken = failing
-      .filter((c) => c.error === '#REF!')
-      .map((c) => `${c.sheetName}!${toA1Address(c.row, c.column)}`)
+    const broken = evaluated.errorCells.filter((c) => c.error === '#REF!').map(a1)
     // #DIV/0!, #VALUE!, #N/A…: the formula is valid, its inputs give no result
-    const erring = failing
+    const erring = evaluated.errorCells
       .filter((c) => c.error !== '#REF!')
-      .map((c) => `${c.sheetName}!${toA1Address(c.row, c.column)} ${c.error}`)
+      .map((c) => `${a1(c)} ${c.error}`)
     const brokenNote =
       [
         broken.length
@@ -450,9 +474,6 @@ export async function writeWorkbook(
       ]
         .filter(Boolean)
         .join('; ') || undefined
-    if (uncached.length === 0 && unparsed.length === 0) {
-      return { ...base, ...(brokenNote ? { formulaError: brokenNote } : {}) }
-    }
     return {
       ...base,
       ...(uncached.length ? { uncached } : {}),

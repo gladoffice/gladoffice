@@ -228,6 +228,26 @@ it('a written formula that fills more cells is saved as a dynamic array', async 
   expect(xml).not.toContain('r="E1" cm=')
 })
 
+it('sheet apply names only the blocked arrays in a column of formulas', async () => {
+  const file = await book(tempDir(), [['Qty'], [1, 2], [2, 3], [3, 4], [4, 5]])
+  const ops = ['C2', 'C3', 'C4', 'C5'].map((address) => ({
+    op: 'setCell',
+    sheet: 'table',
+    address,
+    value: '=B2:B5*2',
+  }))
+  ops.unshift({ op: 'setCell', sheet: 'table', address: 'C1', value: '=TRANSPOSE(B2:B5)' })
+  const { warnings } = await apply(file, ops)
+  expect(formulaCellsOf(await part(file, 'xl/worksheets/sheet1.xml'))).toEqual(
+    ops.map(({ address, value }) =>
+      expect.stringContaining(`ref="${address}">${value.slice(1)}</f>`),
+    ),
+  )
+  const warning = messages(warnings, 'formula_error')
+  expect(warning).toContain('#SPILL!')
+  expect(warning.match(/table!C\d/g)).toEqual(['table!C2', 'table!C3', 'table!C4'])
+})
+
 it('a manual-calculation workbook gets the manual_calculation note', async () => {
   const file = await book(tempDir(), [[2, '=A1*2']])
   await rewritePart(file, 'xl/workbook.xml', (xml) =>

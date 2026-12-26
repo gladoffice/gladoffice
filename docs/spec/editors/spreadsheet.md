@@ -1939,10 +1939,13 @@ user's reach the print, but not with fit to pages`.
   `spillFinder` in `save-actions.ts`). The CLI and MCP set `spills` when the text tells
   (`fillsUnmarked`, as in `=B2:B5*2` or `=ROUND(B2:B5,1)`). A sum over the range, a range
   given to a LAMBDA (`=LAMBDA(a,SUM(a))(A1:A3)`) or an explicit intersection with `@` stays an
-  ordinary formula.
+  ordinary formula. When another write in the batch blocks the result of an element-wise
+  formula over one range, the CLI and MCP keep the formulas and name the cells with
+  `#SPILL!` in the `formula_error` warning.
   Acceptance (`packages/xlsx-gateway/tests/glad/spill-rule.test.ts`)
   `a formula that fills more cells without a spilling function is told, one value never`;
-  (`packages/cli/tests/xlsx-recalculation.test.ts`) `a written formula that fills more cells is saved as a dynamic array`.
+  (`packages/cli/tests/xlsx-recalculation.test.ts`) `a written formula that fills more cells is saved as a dynamic array`,
+  `sheet apply names only the blocked arrays in a column of formulas`.
   Acceptance (`packages/xlsx-gateway/tests/formula-shift.test.ts`):
   `a formula whose result is a spill reference is marked as a dynamic array`,
   `a spill reference inside a function call does not mark the formula`;
@@ -3032,6 +3035,7 @@ the sheet scrolls`, `an object left in place by a scroll lies where a new one wo
   error is a gap, as in the stored points of a file. Where the file's cached value stands in for
   a formula the engine cannot compute (`formula-cached-fallback.ts`), a chart reads that value for
   its numbers and categories too, until an edit ends the fallback for cell and chart alike.
+  Each range read checks the edit journal at most once for changes to formula inputs.
   Acceptance (`apps/sheets/tests/chart-formula-results.test.ts`): `a formula error stays the gap the file
 has, in another calculation and its Undo`, `a chart with cached values shows and saves
 the new results, redrawn once`, `a chart without cached values is redrawn once, and nothing is
@@ -3069,7 +3073,9 @@ until the cell is edited`. The fallback that calculates a large workbook without
   the xlsx engine with its WASM, and the English dictionaries. Everything else is reached
   through `import()` on first use:
   - the save request schema, when the bridge first checks a save or recovery copy
-    (`apps/sheets/tests/save-schema-load.test.ts`, `loads the save request schema on the first save`);
+    (`apps/sheets/tests/save-schema-load.test.ts`, `loads the save request schema on the first save`).
+    The first edit fetches it for offline use even on a metered connection
+    (`apps/web/tests/editor-preload.test.ts`, `the first Sheets edit keeps the save schema offline`);
   - the dictionaries of the UI language and any language switched to later, loaded before
     the frame mounts and before a switch takes effect, so no label shows a key or a
     second language;

@@ -146,11 +146,13 @@ it("a chart reads the file's cached value for a formula the engine cannot comput
     'Q2',
     'Q3',
   ])
+  const scans = vi.spyOn(f.state.editJournal.cells, 'values')
   expect((await readChartGrid(f.state, f.runtime, 'data', 'B1:C3')).values).toEqual([
     [2, 'Q1'],
     [42, 'Q2'],
     [6, 'Q3'],
   ])
+  expect(scans).toHaveBeenCalledTimes(1)
   await f.change(() =>
     f
       .sheet()

@@ -35,7 +35,7 @@ import {
   setInstalledVisualFrames,
 } from '../visual-state'
 import { fileSparklinesNow } from '../moved-file-state'
-import { cachedFallbackValue } from '../formula-cached-fallback'
+import { cachedFallback } from '../formula-cached-fallback'
 import { loadedWorkbookVisuals, loadWorkbookVisuals } from '../visuals-loader'
 import type { UniverRuntime, UniverWorksheet, LazyWorkbookState } from '../univer-state'
 import { lazyRangeEditable } from './lazy-window'
@@ -260,17 +260,11 @@ export function shownRangeValues(
 ) {
   const fRange = target.getRange(range)
   const cells = fRange.getCellDatas()
+  const cached = cachedFallback(state, sheetId)
   const values = (fRange.getRawValues() as ChartGridValue[][]).map((row, r) =>
     row.map(
       (value, c) =>
-        cachedFallbackValue(
-          state,
-          sheetId,
-          bounds.startRow + r,
-          bounds.startColumn + c,
-          value,
-          cells[r]?.[c]?.f,
-        ) ?? value,
+        cached(bounds.startRow + r, bounds.startColumn + c, value, cells[r]?.[c]?.f) ?? value,
     ),
   )
   return { values, cells }
@@ -278,14 +272,13 @@ export function shownRangeValues(
 
 /// A formula's result as the grid has calculated it, else the file's.
 const shownResult = (
-  state: LazyWorkbookState,
-  sheetId: string,
+  cached: ReturnType<typeof cachedFallback>,
   target: UniverWorksheet,
   { row, column, value, formula }: StreamedCellLike,
 ): ChartGridValue => {
   if (formula === undefined) return value
   const live = target.getRange(row, column).getRawValue()
-  return cachedFallbackValue(state, sheetId, row, column, live, formula) ?? live ?? value
+  return cached(row, column, live, formula) ?? live ?? value
 }
 
 /// Also reports formula cells with no value to read, so the chart sync can
@@ -321,9 +314,10 @@ export async function readChartGrid(
     ) {
       throw new Error(t('appSheetStillIndexing'))
     }
+    const cached = cachedFallback(state, sheetId)
     screenCells = (mapped?.screen.cells ?? []).map((cell) => ({
       ...cell,
-      value: shownResult(state, sheetId, target, cell),
+      value: shownResult(cached, target, cell),
     }))
   }
   return buildStreamedChartGrid(
@@ -384,8 +378,9 @@ export async function readChartRangeVector(
       await wait()
       mapped = await read()
     }
+    const cached = cachedFallback(state, sheetId)
     for (const cell of mapped?.screen.cells ?? []) {
-      cells.set(`${cell.row}:${cell.column}`, shownResult(state, sheetId, target, cell))
+      cells.set(`${cell.row}:${cell.column}`, shownResult(cached, target, cell))
     }
   }
   for (const entry of journalEntriesInRange(state.editJournal, sheetId, bounds)) {

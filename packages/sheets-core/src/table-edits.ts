@@ -5,8 +5,8 @@
 import { parseRange, type RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import type {
-  AddTableOperation,
   MoveRangeOperation,
+  WorkbookOperation,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { holds } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { freeName } from './free-name'
@@ -16,13 +16,16 @@ export function tableMoveError(
   tablesOn: (
     sheet: string,
   ) => { name: string; area: RangeBounds | undefined; headers: number; totals: number }[],
-  added: readonly AddTableOperation[],
+  before: readonly WorkbookOperation[],
   names: string[],
 ) {
   if (!move.sourceSheetId || move.sourceSheetId === move.sheetId) return
-  const tables = tablesOn(move.sourceSheetId)
+  let tables = tablesOn(move.sourceSheetId)
   const from = parseRange(move.source)
-  for (const op of added) {
+  for (const op of before) {
+    if (op.op === 'delete_table' && op.sheetId === move.sourceSheetId)
+      tables = tables.filter((t) => t.name.toLowerCase() !== op.tableName.toLowerCase())
+    if (op.op !== 'add_table') continue
     const name = op.name ?? freeName('Table', names)
     names.push(name)
     if (op.sheetId === move.sourceSheetId)

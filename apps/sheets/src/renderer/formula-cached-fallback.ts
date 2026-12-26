@@ -9,7 +9,7 @@
  * the chain continues, so number formats still apply. A cell the user
  * overwrote this session shows the live engine truth instead.
  */
-import { CellValueType } from '@univerjs/core'
+import { CellValueType, type ICellData } from '@univerjs/core'
 import { ERROR_TYPE_SET, ErrorType } from '@univerjs/engine-formula'
 import { INTERCEPTOR_POINT, SheetInterceptorService } from '@univerjs/sheets'
 import { moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
@@ -41,29 +41,29 @@ export function isPlainArithmeticFormula(formula: string): boolean {
   return true
 }
 
-export function cachedFallbackValue(
-  state: LazyWorkbookState,
-  sheetId: string,
-  row: number,
-  col: number,
-  value: unknown,
-  formula: unknown,
-): string | number | boolean | undefined {
-  if (typeof value !== 'string' || !ERROR_TYPE_SET.has(value as ErrorType)) return undefined
-  if (value === ErrorType.VALUE && typeof formula === 'string' && isPlainArithmeticFormula(formula))
-    return undefined
+function inputsUnchanged(state: LazyWorkbookState, sheetId: string) {
   const { arrivals, cells, definedNames, sheets, structuralOps } = state.editJournal
   // Once content has changed, on this sheet or another, a computed error
   // (#DIV/0!, #REF!, ...) may be the true result of the new inputs. The
   // size of a row changes nothing.
   const moved = [...structuralOps].some(([id, ops]) => ops.some((op) => moveOf(op, id)))
-  if (moved || arrivals.has(sheetId) || sheets.removed.size > 0 || definedNames.dirty)
-    return undefined
+  if (moved || arrivals.has(sheetId) || sheets.removed.size > 0 || definedNames.dirty) return false
   // Style-only journal entries (hasValue false) don't change any input.
   for (const edits of cells.values())
-    for (const entry of edits.values()) if (entry.hasValue) return undefined
-  const cached = state.cachedFormulaValues.get(sheetId)?.get(`${row}:${col}`)
-  return cached === undefined || cached === value ? undefined : cached
+    for (const entry of edits.values()) if (entry.hasValue) return false
+  return true
+}
+
+export function cachedFallback(state: LazyWorkbookState, sheetId: string) {
+  let valid: boolean | undefined
+  return (row: number, col: number, value: unknown, formula: ICellData['f']) => {
+    if (typeof value !== 'string' || !ERROR_TYPE_SET.has(value as ErrorType)) return
+    if (value === ErrorType.VALUE && formula && isPlainArithmeticFormula(formula)) return
+    valid ??= inputsUnchanged(state, sheetId)
+    if (!valid) return
+    const cached = state.cachedFormulaValues.get(sheetId)?.get(`${row}:${col}`)
+    return cached === value ? undefined : cached
+  }
 }
 
 export function installCachedValueFallbackInterceptor(
@@ -78,9 +78,7 @@ export function installCachedValueFallbackInterceptor(
     handler: (cell, location, next) => {
       const state = lazyWorkbookRef.current
       if (!state) return next(cell)
-      const cached = cachedFallbackValue(
-        state,
-        location.subUnitId,
+      const cached = cachedFallback(state, location.subUnitId)(
         location.row,
         location.col,
         cell?.v,

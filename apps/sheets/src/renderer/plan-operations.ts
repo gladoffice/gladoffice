@@ -122,7 +122,7 @@ export function proposeOperations(
           const error = tableMoveError(
             operation,
             (id) => tablesOn(state, id),
-            batch.operations.slice(0, index).filter((op) => op.op === 'add_table'),
+            batch.operations.slice(0, index),
             tableAndDefinedNames(ctx.univerRef.current!, state),
           )
           if (error) return { ok: false, error }
@@ -365,6 +365,7 @@ export function proposeOperations(
                 write.startColumn <= bounds.endColumn &&
                 write.endColumn >= bounds.startColumn,
             )
+            if (!rangeLoaded || writtenThisBatch) continue
             const { values } = shownRangeValues(
               state,
               operation.sheetId,
@@ -372,14 +373,13 @@ export function proposeOperations(
               operation.dataRange,
               bounds,
             )
-            const loadedNow = rangeLoaded && !writtenThisBatch
-            if (loadedNow && columns) {
+            if (columns) {
               try {
                 chartDataFromColumns(values, columns, bounds)
               } catch (error) {
                 return { ok: false, error: (error as Error).message }
               }
-            } else if (loadedNow && !chartDataFromValues(values)) {
+            } else if (!chartDataFromValues(values)) {
               return {
                 ok: false,
                 error:
