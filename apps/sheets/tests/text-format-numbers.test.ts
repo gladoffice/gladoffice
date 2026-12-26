@@ -4,15 +4,36 @@
 // (docs/spec/editors/spreadsheet.md, Numbers in Text cells).
 import { CellValueType } from '@univerjs/core'
 import '@univerjs/sheets-sort/lib/facade'
+import { PREDEFINED_HOOK_NAME_PASTE } from '@univerjs/sheets-ui'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, expect, it } from 'vitest'
 import { calculateNow } from '../src/renderer/calc-options'
+import { buildEditFixture } from './fixture-builder'
 import { paste } from './helpers/format-grid'
 import { trickyBook } from './helpers/formula-book'
 import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
 import { perform } from './helpers/perform-edit'
 
 afterEach(closeWorkbooks)
+
+it('restyling quoted text keeps its apostrophe', async () => {
+  const parts = unzipSync(await buildEditFixture())
+  const styles = 'xl/styles.xml'
+  parts[styles] = strToU8(strFromU8(parts[styles]!).replace('applyFont="1"', 'quotePrefix="1" $&'))
+  const b = await liveWorkbook(zipSync(parts))
+  b.sheet('Data').getRange('A1').activate()
+  await b.clipboard._pasteHTML!(
+    '<table><tr><td style="font-style:italic">x</td></tr></table>',
+    PREDEFINED_HOOK_NAME_PASTE.SPECIAL_PASTE_FORMAT,
+  )
+  const saved = await b.save()
+  const again = await liveWorkbook(saved, 'again.xlsx')
+  expect(again.cell('Data', 'A1')).toBe('Hello')
+  expect(again.sheet('Data').getRange('A1').getCellStyleData()?.it).toBe(1)
+  const index = Number(/ s="(\d+)"/.exec(cellXml(saved, 'A1')!)![1])
+  const xml = new DOMParser().parseFromString(strFromU8(unzipSync(saved)[styles]!), 'text/xml')
+  expect(xml.querySelector('cellXfs')!.children[index]!.getAttribute('quotePrefix')).toBe('1')
+})
 
 const TEXT_CELLS = ['L2', 'L3', 'L4', 'L5']
 const FORMULAS: Record<string, [formula: string, value: number | string]> = {

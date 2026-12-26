@@ -813,8 +813,9 @@ keeps the computer's order after a conversion's region and after a DOM`;
 
   Text that arrives in other ways is read as if it were typed, by the same
   `regionTypedCell`:
-  - a paste from outside, plain text or HTML (`region-paste.ts`). A plain number pasted into a
-    cell with a decimal format stays numeric after save and reopen. A number format that
+  - a paste from outside, plain text or HTML (`region-paste.ts`). A single value or a block
+    of tab-separated rows reopens with the types the grid used to calculate, including
+    numbers in General or decimal formats and leading zeros in Text. A number format that
     Excel's HTML names is used; outside en-US, where not every region reads the cell's text
     alike, only when the format draws the number read as that text (`1,5 kg`); a date is read in
     the Region's order, else in its format's (`mm-dd-yyyy`). A cell of an Excel Text column stays text and brings the Text format
@@ -830,7 +831,8 @@ keeps the computer's order after a conversion's region and after a DOM`;
   - a text the agent's `find_replace` leaves, in a small range and a large one. These
     three also read what only Univer reads of typing (`1,234` and `12%` in en-US, `12:30`), by `typedText` (`text-to-columns.ts`).
 
-  Acceptance: `a column pasted in Germany is read as Germany writes it`, `cells copied inside
+  Acceptance: `plain text reopens with the values used by SUM`,
+  `a column pasted in Germany is read as Germany writes it`, `cells copied inside
 GladOffice keep their values`, `cells of Excel's Text columns stay text and keep the format`,
   `text cells of Google Sheets and LibreOffice stay text, their numbers numbers`,
   `the Text format of Google Sheets and LibreOffice comes along`,
@@ -1091,6 +1093,7 @@ workbooks`, `xlsm opens and keeps its macros on save`.
     changes neither the cell's value nor its type: a bold text `007` stays text. A write of a plain
     value removes the rich text the cell had. Both hold in one place, Univer's `set-range-values`
     mutation, which every write, undo and redo ends in (`cell-write-rule.ts`); a caller adds nothing.
+    A style edit also preserves the file's `quotePrefix` (`restyling quoted text keeps its apostrophe`).
     Undo and Redo of a style, Clear Formats too, leave the formulas under it calculating
     (`style-replay-undo.ts`; `taken-format.test.ts`, `a formula goes on calculating after Redo of …`).
     - **Line breaks.** A value with line breaks in a cell that does not wrap is kept as the plain
@@ -2810,9 +2813,11 @@ it where the cell is` in `undo-delete-save.test.ts`.
   cell is cut to another sheet goes, and a copied sheet lacks the sparklines added to its source.
   Copy keeps the other cells, including their text for other programs. In Sheets, Paste, Paste
   Special and Fill skip in-cell pictures, leave their destinations untouched and say once per
-  operation that Cut and paste moves them. Fill also preserves pictures already in the target.
+  operation that Cut and paste moves them. Fill also preserves pictures already in the target
+  and repeats the source in order, even when filling up or left.
   Acceptance: `Paste and Paste Special skip picture cells and explain once`;
-  `Fill skips pictures and their destinations and explains once`.
+  `Fill skips pictures and their destinations and explains once`,
+  `Fill upwards keeps labels aligned with pictures`.
   The assistant, CLI and MCP refuse `copyRange`, `sortRange`, `moveRange` and `removeDuplicates`
   over a picture in a cell, as does Data › Remove Duplicates, however few cells the range has.
   The grid's own Sort and a cut move it. A cell with a formula, such as one that shows
@@ -3646,9 +3651,9 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
     on the screen either; a save then leaves computed formulas to be calculated on opening, as
     `SUBTOTAL` reads which rows are hidden. A `#NAME?` where the file had a value is a name the
     workbook has no longer.
-  - Typing, pasting or filling over an array's first cell clears its held results so a new
-    formula can spill. A value the user wrote in the way stays. Undo and Fill Formatting Only
-    restore the held array.
+  - Typing, pasting (including plain text) or filling over an array's first cell clears its held
+    results so a new formula can spill. A value the user wrote in the way stays. Undo and Fill
+    Formatting Only restore the held array.
     Acceptance (`apps/sheets/tests/held-values-live.test.ts`; each begins
     `formulas held to the value of the file`):
     `keep it in the saved file, where the others lose theirs, and show it when opened again`,
@@ -3663,6 +3668,7 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
     `are copied as formulas, and the copies are not held`,
     `of an array give way to a new formula in its first cell and return on Undo`,
     `of an array give way to a paste over its first cell`,
+    `of an array give way to plain text over its first cell`,
     `of an array return after Fill Formatting Only and Redo`,
     `of an array end where a value stands in its way, as Excel then finds it blocked`,
     `are formulas to the assistant and to who replaces a text`,
