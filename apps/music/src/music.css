@@ -1045,7 +1045,8 @@
     min-width: 0;
   }
   /* a long note name takes lines of its own above the key, the time and the zoom */
-  .music-status {
+  .music-status,
+  .music-status-end {
     flex-wrap: wrap;
     row-gap: 0;
   }

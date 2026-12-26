@@ -1427,17 +1427,6 @@
   stroke: var(--svg-select);
 }
 
-.gladoffice-svg .canvas-hints {
-  position: absolute;
-  z-index: 2;
-  bottom: 14px;
-  left: 14px;
-  display: flex;
-  gap: 14px;
-  font-size: var(--text-sm);
-  pointer-events: none;
-}
-
 .gladoffice-svg .auto-key-canvas-status {
   position: absolute;
   z-index: 2;
@@ -3416,6 +3405,11 @@
   color: var(--text-tertiary);
   font-size: var(--text-xs);
   white-space: nowrap;
+}
+
+.gladoffice-svg .timeline-shortcut-hint > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .gladoffice-svg .timeline-timecode {

@@ -1708,8 +1708,9 @@ th.cell-rev-del {
 }
 
 .layout-num > span:first-child {
-  width: 44px;
-  text-align: right;
+  min-inline-size: 44px;
+  flex: auto;
+  text-align: end;
   color: var(--text-dim);
 }
 
@@ -5142,13 +5143,14 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 }
 
 .table-autofit-menu {
-  width: 238px;
+  inline-size: max-content;
   padding: 6px;
 }
 
 .layout-menu.table-autofit-menu button {
   display: grid;
   grid-template-columns: 22px minmax(0, 1fr) 12px;
+  white-space: normal;
   min-height: 36px;
   padding: 6px 8px;
   align-items: center;
@@ -7149,7 +7151,7 @@ body.docs-crop-active
 }
 
 .table-border-opts .gs-dd {
-  width: 72px;
+  inline-size: 84px;
 }
 
 .table-border-opts .gs-dd-btn {
@@ -8787,7 +8789,7 @@ ruby.doc-ruby rt {
   justify-content: space-between;
   gap: 4px;
   box-sizing: border-box;
-  width: 72px;
+  inline-size: 100%;
   height: 20px;
   min-height: 20px;
   padding: 0 6px;

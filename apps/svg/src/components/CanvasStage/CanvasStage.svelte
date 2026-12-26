@@ -600,3 +600,21 @@
     </div>
   </div>
 </main>
+
+<style>
+  .canvas-hints {
+    position: absolute;
+    z-index: 2;
+    bottom: 14px;
+    left: 14px;
+    font-size: var(--text-sm);
+    pointer-events: none;
+  }
+  @media (max-width: 540px) {
+    /* above the zoom controls, which leave it no room beside them */
+    .canvas-hints {
+      right: 14px;
+      bottom: 58px;
+    }
+  }
+</style>

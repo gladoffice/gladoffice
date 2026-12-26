@@ -39,6 +39,7 @@
 <style>
   .segmented {
     display: flex;
+    flex-wrap: wrap;
     border-radius: 0.5rem;
     background-color: var(--color-ink-100);
     padding: 0.125rem;

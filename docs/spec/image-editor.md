@@ -1530,8 +1530,7 @@ sections that open on demand. Every field of the panel is a field of the `brush`
   passes however often it crosses itself. The tooltips say this in one sentence each.
 - **Brush settings** (`data-pe-brush-settings`, a sliders icon, `aria-expanded`,
   `aria-controls`): opens and closes the Brush settings panel. It stays at the bar's end
-  edge when the bar scrolls sideways (the sticky place of a pending Cancel and Apply), so
-  it is never off screen on a phone.
+  edge with its own space while the fields scroll sideways on a phone.
 
 ### The preset picker
 

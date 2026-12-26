@@ -76,7 +76,8 @@ keyboard focus (Home, End and the arrow keys) scrolls the focused tab into view.
 Every top-level command and folded-group button in the band is either on screen
 or inside the band's own horizontal scroller, so focus or `scrollIntoView` brings
 it on screen. Nothing is clipped by a hidden overflow and no command is removed to
-make the band fit; the desktop layout is unchanged.
+make the band fit. In the folded Rows and Columns group on a phone, the insert
+commands use one column. The desktop layout is unchanged.
 
 AI controls are absent until `aiAvailable` is true. The same capability guards
 callbacks and closes AI menus if a provider is removed. Tests use injected

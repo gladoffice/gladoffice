@@ -120,6 +120,9 @@
   overflow: auto;
   z-index: 160;
 }
+.docs-ribbon .docs-ribbon-panel.table-autofit-menu {
+  min-inline-size: 238px;
+}
 .docs-ribbon-has-folds .ribbon-sep {
   display: none;
 }
@@ -135,6 +138,9 @@
   display: none;
 }
 @media (max-width: 540px) {
+  .docs-ribbon-group-open .table-tool-grid-four {
+    grid-template-columns: auto;
+  }
   .docs-ribbon .ribbon-tabs {
     flex-wrap: wrap;
   }

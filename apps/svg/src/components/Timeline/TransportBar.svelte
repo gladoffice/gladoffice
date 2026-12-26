@@ -73,8 +73,10 @@
 
     <!-- the playback shortcuts, here rather than over the artboard -->
     <div class="timeline-shortcut-hint" aria-label={t('canvas.shortcuts')}>
-      <span><kbd>{t('shortcuts.keys.playPause')}</kbd> {t('canvas.play')}</span>
-      <span
+      <span title={t('canvas.play')}
+        ><kbd>{t('shortcuts.keys.playPause')}</kbd> {t('canvas.play')}</span
+      >
+      <span title={t('canvas.stepFrame')}
         ><kbd>{t('shortcuts.keys.previousFrame')}</kbd> <kbd>{t('shortcuts.keys.nextFrame')}</kbd>
         {t('canvas.stepFrame')}</span
       >

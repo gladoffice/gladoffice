@@ -123,7 +123,8 @@ fov) / 2) · 1.1`, the field of view 45°. **Reset view** is `threeQuarter`.
   be. Without the hook the button is hidden. The island (`src/island.ts`) provides it with
   `pickModel` of `@gladoffice/scene3d/library` (`apps/scene3d/src/library/pick.ts`), imported
   on the first click: the 3D editor's own library browser (`openLibraryBrowser`) in a
-  window-covering layer inside the editor's root, so it takes the editor's theme, with its
+  window-covering layer inside the editor's root. The grid scrolls inside the dialog so
+  its close button stays in view. The browser takes the editor's theme, with its
   strings loaded for the language through the 3D editor's `stringsFor` (no 3D editor needs
   to be mounted) and `--accent` set to the host's kind accent (`var(--color-brand-600)`):
   the browser itself names no kind colour. The picked model comes back as `<name>.glb`.
@@ -315,6 +316,8 @@ Model library (`packages/artboard/src/model3d/library.test.ts`):
 - `From the model library shows only with the host picker and inserts the model it picks`
 - `closing the model library inserts nothing`
 - `From the model library opens the shared browser and inserts the picked model`
+- `the Model library and its close button fit the window in Website and Slides`
+  (`e2e/web/slides-model3d.spec.ts`)
 
 Shell (`apps/web/tests/linked-tabs.test.ts`):
 

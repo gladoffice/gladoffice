@@ -3224,7 +3224,7 @@ textarea:focus {
 }
 
 .pivot-dialog .pivot-level {
-  width: 34px;
+  min-inline-size: 34px;
   color: var(--text-muted);
   font-size: 12px;
 }

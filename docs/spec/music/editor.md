@@ -1273,6 +1273,7 @@ Owner decision, 2026-11-13 (Alpha; report M-B3, M-D3, M-N3).
   & height button and the plain fit a score opened with). Zoom out and Zoom in step ten
   points. Below 640 px the slider is hidden, as in the other editors. The key and time
   labels sit on the bar's middle, level with the zoom group (owner request, 2026-11-20).
+  On a phone the zoom group can wrap onto its own line.
 - **Fit width (up to 100 %)** is the group's fit button as a real toggle (`aria-pressed`,
   pressed in the selection colour, tooltip "Fit width (up to 100 %) (Ctrl+0)"). While it is
   selected the zoom is the smaller of 100 % and the zoom at which a full page (1,100 px at

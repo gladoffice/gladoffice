@@ -1291,8 +1291,8 @@ before`, `copy, paste, a keyed width, undo and redo keep the paint and the width
   last before Zoom out; `?` opens the list too. The Help menu, which held only this list,
   is gone. Test (`hooks/edit-commands.test.ts`): `the shortcuts button, File › Export and
 the mode switch open what they name`.
-- **Drawing tools:** while a shape, text or pen tool is active, one hint line at the
-  bottom of the canvas says how to use it. The pen draws a line from the last point to the
+- **Drawing tools:** while a shape, text or pen tool is active, a hint at the bottom of the
+  canvas says how to use it. On a phone it sits above the zoom controls. The pen draws a line from the last point to the
   pointer between clicks; while its draft has points, Ctrl/Cmd+Z and Backspace remove the
   last point instead of undoing the document.
 - **No Polygon tool** (owner decision, 2026-12-04): the tool rail has no Polygon tool and G
@@ -1564,7 +1564,7 @@ list`, tools/check-web-build).
   plain icon, not a button. The easing name on a key segment is a button that opens the
   key's menu (Delete, Easing) as a right-click does. "No keyframes yet…" shows once, in the
   first layer row without keys. In Animate the shortcut hint (Space Play, `,` `.` Step
-  frame) sits in the transport bar, not on the canvas.
+  frame) sits in the transport bar. Shortened labels show an ellipsis and a tooltip.
 
 ## Trace image
 

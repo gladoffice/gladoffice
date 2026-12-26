@@ -367,6 +367,7 @@
     position: absolute;
     inset: 0;
     display: grid;
+    grid-template-rows: minmax(0, 1fr);
     place-items: center;
     background: var(--color-bg-overlay);
     z-index: 20;

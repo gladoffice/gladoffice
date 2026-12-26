@@ -478,7 +478,8 @@ Owner decision, 2026-11-01. Widths are CSS pixels of the viewport.
 
 - Layouts are fluid (no fixed minimum widths above the viewport); content that is wide by
   nature (a sheet grid, a slide canvas, a code line) scrolls inside its own frame, never the
-  page.
+  page. Translated labels have room beside fields and shortcuts. Menus grow to fit
+  their rows up to the window limit, and buttons grow taller when their labels wrap.
 - Phone screenshots for UI work include 320 px; site-page work also checks 280 px.
 - `hscroll` findings of the language layout matrix are checked at 320 px as well.
 - The matrix includes `phone320` (320 × 640, touch, alongside the existing 390 px
