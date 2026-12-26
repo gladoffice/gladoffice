@@ -580,42 +580,37 @@ const picturesOf = (el: HTMLElement) =>
 /** the pictures of each cell of a nested table as drawn */
 const drawnPictures = new WeakMap<Element, HTMLImageElement[]>()
 
-/** the pictures drawn in a cell that it no longer shows; the browser may have put a copy in place
- *  of one when it joined lines */
-function missingFrom(td: HTMLElement): HTMLImageElement[] {
-  const shown = picturesOf(td)
-  let missing = drawnPictures.get(td) ?? []
-  const isSame = (a: HTMLImageElement, b: HTMLImageElement) => a === b
-  const isCopy = (a: HTMLImageElement, b: HTMLImageElement) => a.isEqualNode(b)
-  const isAlike = (a: HTMLImageElement, b: HTMLImageElement) => a.src === b.src
-  for (const fits of [isSame, isCopy, isAlike])
-    missing = missing.filter((img) => {
-      const at = shown.findIndex((other) => fits(img, other))
-      if (at >= 0) shown.splice(at, 1)
-      return at < 0
-    })
-  return missing
+/** the pictures drawn in a cell that are not in it any more */
+const missingFrom = (td: HTMLElement): HTMLImageElement[] =>
+  (drawnPictures.get(td) ?? []).filter((img) => img.closest('td') !== td)
+
+/** the cell or field a picture was put into on the page alone: the file does not have it there */
+function unsavedIn(img: HTMLImageElement): HTMLElement | null {
+  const field = img.closest<HTMLElement>('td, .doc-cell-boxes, [contenteditable="true"]')
+  const drawn = field && drawnPictures.get(field)
+  const isUnsaved = drawn
+    ? !drawn.includes(img)
+    : field?.matches('[contenteditable="true"]:not(.ProseMirror)')
+  return isUnsaved ? field : null
 }
 
-/** a cell shows more of a picture than were drawn there: one was moved to it */
-function showsMore(td: HTMLElement, { src }: HTMLImageElement): boolean {
-  const count = (images: HTMLImageElement[]) => images.filter((img) => img.src === src).length
-  const drawn = drawnPictures.get(td)
-  return !!drawn && count(picturesOf(td)) > count(drawn)
-}
-
-/** where a picture dragged out of the cell it was drawn in went; that cell may be drawn anew since,
- *  without it, but shows what it did then */
+/** where a picture gone from its cell may be now: the page shows the same one there, unsaved. A
+ *  cell may be drawn anew since, without it, but still tells what it showed then; a field does not */
 const movedTo = new WeakMap<HTMLImageElement, HTMLElement>()
-const isMoved = (img: HTMLImageElement) => showsMore(movedTo.get(img) ?? document.body, img)
+function isMoved({ src }: HTMLImageElement, to?: HTMLElement): boolean {
+  if (!to) return false
+  const shown = [...to.querySelectorAll('img')]
+  return !drawnPictures.has(to) || shown.some((img) => img.src === src && unsavedIn(img))
+}
 /** while a picture is dragged it can be in no cell at all: none counts as deleted */
 let isDragging = false
 
 function noteMoved(from?: HTMLElement[]): void {
-  const all = () => [...document.querySelectorAll<HTMLElement>('.doc-nested-table td')]
-  for (const img of (from ?? all()).flatMap(missingFrom)) {
-    const to = isMoved(img) ? undefined : all().find((td) => showsMore(td, img))
-    if (to) movedTo.set(img, to)
+  const tds = from ?? [...document.querySelectorAll<HTMLElement>('.doc-nested-table td')]
+  for (const img of tds.flatMap(missingFrom)) {
+    if (isMoved(img, movedTo.get(img))) continue
+    const same = [...document.images].find((other) => other.src === img.src && unsavedIn(other))
+    if (same) movedTo.set(img, unsavedIn(same)!)
   }
 }
 function endDrag(): void {
@@ -701,7 +696,7 @@ export const DocNestedTable = Node.create({
       }
 
       dom.addEventListener('dragstart', startDrag)
-      /** the cell without the pictures deleted from its `td`: those gone that no other cell got */
+      /** the cell without the pictures deleted from its `td`: in doubt one stays */
       const withoutDeleted = (cell: TableCell, td: HTMLElement): TableCell => {
         const own = drawnPictures.get(td) ?? []
         const held = cell.richParas ? 'richParas' : 'typedOver'
@@ -710,7 +705,9 @@ export const DocNestedTable = Node.create({
           .flatMap(({ image }, i) => (image?.dataUrl && !image.rule ? [i] : []))
         if (isDragging || !dom.isConnected || places.length !== own.length) return cell
         const missing = missingFrom(td)
-        const gone = places.filter((_, i) => missing.includes(own[i]!) && !isMoved(own[i]!))
+        const gone = places.filter(
+          (_, i) => missing.includes(own[i]!) && !isMoved(own[i]!, movedTo.get(own[i]!)),
+        )
         if (!gone.length) return cell
         return {
           ...cell,
@@ -736,7 +733,7 @@ export const DocNestedTable = Node.create({
           const rendered = DOMSerializer.renderSpec(document, renderTableSpec(model, true) as never)
           dom.appendChild(rendered.dom)
         }
-        for (const td of ownTds()) drawnPictures.set(td, picturesOf(td))
+        for (const td of dom.querySelectorAll('td')) drawnPictures.set(td, picturesOf(td))
         applyEditable()
       }
       render()

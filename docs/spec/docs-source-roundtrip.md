@@ -427,8 +427,10 @@ keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
   - `accept all leaves the picture of a nested cell that was typed in on the page`, and reject all (same file)
   - `a picture deleted from a cell goes though the page shows the same one elsewhere`
   - `a picture dragged to a cell of this or another nested table stays in the file`, where it was:
-    a picture is moved when a cell shows more of it than were drawn there, and nothing counts as
-    deleted before the drag is over
+    a picture goes only when the page shows no same one that is unsaved where it stands, and
+    nothing counts as deleted before the drag is over
+  - `a picture dragged beside another of the same image stays when that one is deleted`
+  - `a picture dragged into another field of the page stays in the file`
   - `a picture deleted after a cancelled, undone or finished drag goes`
   - `a picture dragged on, or to a cell that is typed in then, stays in the file`
   - `two pictures dragged with the text round them stay in the file`

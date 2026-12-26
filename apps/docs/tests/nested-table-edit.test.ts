@@ -485,6 +485,50 @@ describe('a picture in a cell of a nested table', () => {
       }
   })
 
+  it('a picture dragged beside another of the same image stays when that one is deleted', async () => {
+    const large = picture(1).replaceAll('300000', '900000')
+    for (const cells of [
+      [[p(large)], [p(run('Two') + picture(2, 1))]],
+      [[p(run('Two') + picture(2, 1))], [p(large)]],
+    ])
+      for (const isTyped of [false, true]) {
+        const { editor, tds, pictures, commit, save } = await openTables(...cells)
+        const to = tds().find((td) => td.textContent === 'Two')!
+        const img = [...pictures()].find((one) => !to.contains(one))!
+        const small = to.querySelector('.doc-inline-img')!
+        img.dispatchEvent(new Event('dragstart', { bubbles: true }))
+        img.remove()
+        to.firstElementChild!.append(img.cloneNode())
+        document.body.dispatchEvent(new Event('keydown', { bubbles: true }))
+        small.remove()
+        if (isTyped) to.querySelector('span')!.textContent = 'Twos'
+        for (let i = 0; i < 2; i++) {
+          commit(...tds())
+          expect((await save()).alts).toContain('Alt1')
+        }
+        editor.destroy()
+      }
+  })
+
+  it('a picture dragged into another field of the page stays in the file', async () => {
+    const { editor, tds, pictures, commit, save } = await open(p(picture(1)))
+    const field = document.body.appendChild(document.createElement('div'))
+    field.setAttribute('contenteditable', 'true')
+    const img = pictures()[0]!
+    img.dispatchEvent(new Event('dragstart', { bubbles: true }))
+    img.remove()
+    field.append(img.cloneNode())
+    document.body.dispatchEvent(new Event('keydown', { bubbles: true }))
+    commit(tds()[0]!)
+    expect((await save()).alts).toEqual(['Alt1'])
+    // its field drawn anew without it
+    field.replaceChildren()
+    commit(tds()[0]!)
+    expect((await save()).alts).toEqual(['Alt1'])
+    field.remove()
+    editor.destroy()
+  })
+
   it('two pictures dragged with the text round them stay in the file', async () => {
     const { editor, tds, pictures, commit, save } = await openTables(
       [p(run('Words') + picture(1) + picture(2))],
