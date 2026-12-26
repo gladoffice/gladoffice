@@ -187,6 +187,8 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] PivotTable refresh can count a new text code `007` under number 7 until the layout is rebuilt (`pivot-actions.ts`). Two mends were taken back: they parted equal numbers shown in two formats and gave wrong totals.
     - [x] Sheets formulas: a formula held after it was computed here shows the last computed value, not the saved file's — done, 557735f3aa
     - [ ] `TEXT` differs from Excel in rare formats: padding of fractions, placeholders in exponents, scaling with them, repeated elapsed units, irregular grouping, invalid formats (`number-format.ts`). Negative dates and `*` padding are to be looked at in Excel.
+    - [ ] One shared tooltip for texts cut with an ellipsis: function descriptions in Sheets, names in the music, sound and motion libraries, PDF tabs (second overflow walk, 2026-12-26).
+    - [ ] Overflow walk, before its third run: a find for a dialog that stands outside the window, and the shell's components counted as seen.
     - [ ] Check phone overflow cases 16–20 and the 20 px shift on Home when “See all” wraps as templates load at 390 px in Polish and Japanese.
     - [ ] Check `MATCH(emptyCell,…,0)` in Excel. The grid finds zero and the Sheets CLI returns `#N/A`.
     - [x] Sheets formulas: a formula with LET( or LAMBDA( no longer reads a bare table name — done, c199d25a5b
