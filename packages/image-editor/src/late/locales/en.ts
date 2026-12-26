@@ -281,6 +281,7 @@ export const en = {
   lossEffects: 'some layer effects',
   lossBlends: 'some blend modes',
   lossMasks: 'clipping and vector masks',
+  lossClipping: 'clipping masks (applied to pixels on opening)',
   lossFill: 'Fill opacity',
   lossBlendIf: 'Blend If',
   lossMaskEdges: 'mask density and feather',
@@ -303,5 +304,6 @@ export const en = {
     'This text lost its Photoshop settings that this editor does not have, such as letter spacing, line spacing and alignment. Undo brings them back.',
   lossHdr: 'Saving leaves out the HDR gain map, so the photo looks less bright on an HDR screen.',
   restoredFlat: 'Restored from a recovery copy. These adjustment layers are now pixels: {layers}',
+  savedAdjustments: 'These adjustment layers were saved as pixels in the PSD: {layers}',
   lossColors: 'Colors outside sRGB were converted to sRGB; saving writes the converted colors.',
 }

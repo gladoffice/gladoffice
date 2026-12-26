@@ -153,6 +153,18 @@ describe('a tab restored from its recovery copy', () => {
     expect(tab.onSaveAsFirst).not.toHaveBeenCalled()
   })
 
+  it('Save names the adjustments written as pixels in the PSD', async () => {
+    const { doc } = adjusted()
+    addAdjustmentLayer(doc, 'desaturate', {}, 'Grey')
+    const mimeType = 'image/vnd.adobe.photoshop'
+    const bytes = await recoveryBytes(doc, mimeType, undefined, undefined)
+    const { handle, $ } = await openTab({ ...picture(), name: 'picture.psd', mimeType, bytes })
+    handle.saved!(await handle.save())
+    await vi.waitFor(() =>
+      expect($('.pe-notice')!.textContent).toContain('saved as pixels in the PSD: Grey and Warm'),
+    )
+  })
+
   it('names the pixel layers from an older copy or an unknown adjustment', async () => {
     const { doc } = adjusted()
     const psd = await saveBytes(doc, 'image/vnd.adobe.photoshop', undefined, undefined)
@@ -214,6 +226,13 @@ const holds = (b: Uint8Array, part: string) => Buffer.from(b).includes(part)
 const noCanvas = () => vi.stubGlobal('OffscreenCanvas', undefined)
 
 describe('recoveryBytes', () => {
+  it('a PSD recovery copy keeps the exact layer opacity', async () => {
+    const doc = twoLayers()
+    doc.layers[1]!.opacity = 0.5
+    const { doc: back } = await restored(doc, 'image/vnd.adobe.photoshop')
+    expect(back.layers[1]!.opacity).toBe(0.5)
+  })
+
   it('a grouped Background keeps its pixels under Desaturate', async () => {
     noCanvas()
     const doc = new PictureDoc(4, 4, solid(4, 4, white))

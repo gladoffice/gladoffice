@@ -305,7 +305,7 @@ export async function mountEditor(
   const nextSaveRequest = dialogRequests()
 
   /** The shell returns the bytes of the capture it wrote, even after a later recovery capture. */
-  const written = new WeakMap<Uint8Array, SavePoint>()
+  const written = new WeakMap<Uint8Array, SavePoint & { flattened?: string[] }>()
   /**
    * The picture encoded as a long action of its own (docs/spec/image-editor.md, Busy): it
    * starts once what is under way has landed and no other holds the editor (after a Save As's
@@ -333,7 +333,7 @@ export async function mountEditor(
       const picture = background
         ? { layers: doc.layers.map(cloneLayer), width, height, active, paper, info, moved }
         : doc
-      const { recoveryBytes, saveBytes } = await codec()
+      const { recoveryBytes, saveBytes, pixelsInPsd } = await codec()
       bytes = await (background && !small ? recoveryBytes : saveBytes)(
         picture,
         type,
@@ -341,7 +341,10 @@ export async function mountEditor(
         opened,
         editor && ((chunk) => editor.context().t('pngTextDamaged', { chunk })),
       )
-      written.set(bytes, point)
+      if (!background && type === 'image/vnd.adobe.photoshop') {
+        const flattened = (await pixelsInPsd(doc.layers)).map((a) => doc.layers[a.index]!.name)
+        written.set(bytes, { ...point, flattened })
+      } else written.set(bytes, point)
     } finally {
       if (!background) editor?.context().release('save')
     }
@@ -476,15 +479,22 @@ export async function mountEditor(
       }
       if (props.editor) void props.editor.enqueue(adopt, false)
       else adopt()
+      const flattened = point?.flattened
       // a layered image saved to a flat format: said once that only a PSD keeps the layers
-      if (!saidFlat && doc.layers.length > 1)
+      if (!saidFlat && (flattened ? flattened.length : doc.layers.length > 1))
         void saveOptions().then(async ({ keepsLayers }) => {
-          if (keepsLayers(doc.layers, typeFor(file.name), chosen)) return
-          saidFlat = true
           const lang = uiLang(props.lang)
+          let message
+          if (flattened) {
+            const { flattenedText } = await import('./formats/loss-text')
+            message = await flattenedText(flattened, lang, 'savedAdjustments')
+          } else {
+            if (keepsLayers(doc.layers, typeFor(file.name), chosen)) return
+            message = text(await stringsFor(lang), lang, 'savedFlat')
+          }
+          saidFlat = true
           // a save's part, so not through on-use.ts (docs/spec/shell.md, Idle preload)
           const { default: Notice } = await import('./formats/Notice.svelte')
-          const message = text(await stringsFor(lang), lang, 'savedFlat')
           props.editor?.openDialog(Notice, { message })
         })
     },
