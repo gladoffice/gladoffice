@@ -74,8 +74,8 @@ frame`);
    on every page as normal elements at the bottom of the z-order, with `locked: true`.
    The report says "flattened" (info). A slide's own date, footer and slide-number
    placeholders import as Header and Footer boxes (`footer: 'date' | 'text' | 'number'`;
-   `a slide’s date, footer and slide number boxes import as Header and Footer boxes`). On export they become ordinary slide shapes; the
-   master linkage is lost.
+   `a slide’s date, footer and slide number boxes import as Header and Footer boxes`). Export writes the same placeholders so
+   applying the dialog again replaces them (`Header and Footer reopens with the same boxes`).
 5. **Theme colours and fonts are baked** into literal values on import. Export writes
    explicit values only. The theme itself (colour scheme and Latin major/minor fonts)
    round-trips as `doc.theme`, and it follows Colors (editors/design-formatting.md › Themes), so
@@ -1094,7 +1094,7 @@ opens where it was left`). A text box that fits its text and
 box, and a taller shape, get only a new size`, `a connector follows the shape moved, and keeps its
 style and glue`.
 - **Look.** Acceptance: `a new fill of %s changes only its fill`, `a new outline width keeps the
-outline's theme colour`, `a new opacity changes only the colour's alpha`, `a new name or link of %s
+outline's theme colour`, `a new opacity changes only the fill and outline alpha`, `a new name or link of %s
 leaves the rest`, `a shape moved, typed into and filled before one save keeps the rest`.
 - **Text.** The two texts are compared letter by letter, by words first, and each letter of the new
   one has a letter of the file: itself, or for a typed one the letter it takes its formatting
@@ -1336,6 +1336,9 @@ same slides`.
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
 | `TextElement` | `addElement(slide, { kind:'textbox', offset, paragraphs, bodyPr:{ insetsEmu: insets or 0, wrap: 'none' or 'square', anchor } })` (E/insert.ts:207, options at :46) |       |
 
+Formatting a selection preserves both the letters and the extent of the change
+(`only the selected words reopen with their text effects`).
+
 Details for text elements:
 
 - **Paragraphs:** one engine `Paragraph` per `textParagraphs(el)` paragraph
@@ -1344,7 +1347,10 @@ Details for text elements:
   - `lineHeight = el.lineHeight / 1.2 * 100`;
   - `bullet`: `{type:'char', char:'•'}` for `'bullet'`, or
     `{type:'number', numType:'arabicPeriod'}` for `'number'`;
-  - for lists, `marL = 1.4 * fontSizePt * 12700` and `indent = -marL`.
+  - each level indents by 1.4 em. A new list reserves another 1.4 em at the marker's
+    size for its hanging indent (`a new list keeps the space for its bullets at each level`).
+    A new numbered list counts across levels as on the canvas
+    (`indenting an item keeps the numbers shown on the slide`).
 - **Runs:** each run's resolved style comes from `resolveStyle(el, run)` (A/text/runs.ts:52)
   and becomes an engine `TextRun`:
   - `fontSize = px / 2`;
@@ -1422,8 +1428,8 @@ element left out and counts no animation` (`packages/cli/tests/design-exports.te
   same. A group's opacity is multiplied into its children first. A text box's opacity goes into
   its letters' colour (`a:alpha`), as does a run's own translucent colour, and comes back as
   that colour (`a translucent text box fades its letters, and a run's own translucent colour
-stays`). Opacity is lost on gradient fills, on outlines, and on plain lines and connectors (a drawn line
-  keeps it in its layers' alpha). Acceptance (`tests/opacity.test.ts`): `a translucent
+stays`). A shape's gradient stops and outline and a line's stroke include the element opacity
+  (`opacity fades both the gradient and its outline`, `a translucent arrow stays translucent`). Acceptance (`tests/opacity.test.ts`): `a translucent
 picture writes its opacity as alphaModFix in its blip`, `an opaque picture writes no
 alphaModFix`, `a translucent recoloured SVG picture keeps its effects before
 a:extLst`, `a translucent picture comes back with its opacity, an SVG one as its SVG`,
@@ -1439,11 +1445,8 @@ validates`.
 - **Gradient angle** is written with `scaled="1"` (E/generate.ts:1097): an angle that is not
   a multiple of 90° on a non-square box draws differently. Shapes can pass `rawFillXml` to
   `setElementFill` to write `scaled="0"`; backgrounds cannot.
-- **Transition duration:** the engine writes no `spd`/`p14:dur` (E/generate.ts:1536), but
-  for a morph its own `spd="slow" p14:dur="800"`. Patching `slide.bodySuffix` in the new
-  package can add `spd`. The slides op `setTransition` takes `duration` (ms) and writes it as
-  that `spd` (fast up to 600 ms, med up to 875 ms, slow above), as the export does, over
-  the engine's own; where the engine wrote a `p14:dur` (a morph), the exact ms too.
+- **Transition duration:** Slides writes the exact milliseconds in `p14:dur` and a speed
+  for older readers (`a fade keeps its duration and advance time`).
 - **Animation effects** `typewriter` and `count-up` (played as wipe and fade), `loop`,
   `hover` and `scroll` steps and `scroll-parallax` (left out), the page camera when it has
   more than three depth layers or moves an element touching the slide's edge (`drift`).

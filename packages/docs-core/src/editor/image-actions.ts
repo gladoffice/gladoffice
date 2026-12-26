@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import type { PickImageResult } from '../shared/ipc'
 import { withPlace } from './paste-source'
+import type { NewImage } from '@gladoffice/docx-engine'
 import type { Editor, JSONContent } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { blobToDataUrl, fromBase64, toBase64 } from '@gladoffice/platform/base64'
@@ -48,6 +49,7 @@ export function replacedPictureAttrs(
   const currentW = Number(attrs.imageWidthPx) || Math.min(natural.width, MAX_IMAGE_WIDTH_PX)
   const width = Math.max(1, Math.round(currentW))
   const height = Math.max(1, Math.round((currentW * natural.height) / natural.width))
+  const altText = (attrs.genImage as NewImage | null)?.altText
   const isOriginal = attrs.docxIndex !== null && attrs.docxIndex !== undefined
   const bytes = {
     base64: image.base64,
@@ -64,7 +66,7 @@ export function replacedPictureAttrs(
     ...(isOriginal
       ? { imageReplace: bytes }
       : // a fresh genImage: an SVG twin or other payload of the old bytes must not survive
-        { genImage: { ...bytes, widthPx: width, heightPx: height } }),
+        { genImage: { ...bytes, widthPx: width, heightPx: height, altText } }),
   }
 }
 

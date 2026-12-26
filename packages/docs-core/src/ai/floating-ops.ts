@@ -272,13 +272,7 @@ export function pictureNode(
   }
   if (input.float) {
     const { anchor, xEmu, yEmu, wrap } = input.float
-    genImage.wrap = WRAP_TO_IMAGE[wrap]
-    genImage.posOffsetEmu = {
-      x: xEmu,
-      y: yEmu,
-      ...(anchor === 'paragraph' ? {} : { relativeTo: anchor }),
-    }
-    attrs.imageWrap = genImage.wrap
+    attrs.imageWrap = WRAP_TO_IMAGE[wrap]
     attrs.imageOffsetXEmu = xEmu
     attrs.imageOffsetYEmu = yEmu
     if (anchor !== 'paragraph') {

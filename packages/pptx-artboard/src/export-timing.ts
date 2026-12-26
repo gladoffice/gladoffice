@@ -17,6 +17,7 @@ import {
   elementSpid,
   patchSlideTimingXml,
   setSlideAnimations,
+  setSlideTransitionOptions,
   type OpenedPptx,
   type SlideAnimation,
   type SlideElement,
@@ -412,9 +413,9 @@ export function writeTransition(
       /(<p:transition\b[^>]*>)<p:(fade|wipe|push|cover|pull)\b[^>]*\/>/,
       (_m, open: string, kind: string) => `${open}<p:${kind}${options}/>`,
     )
-  // p14:dur is an unsigned int of ms
-  const ms = transition ? Math.max(0, Math.round(transition.duration)) : 0
   if (native && transition) {
+    // p14:dur is an unsigned int of ms
+    const ms = Math.max(0, Math.round(transition.duration))
     const spd = speed(transition.duration)
     live.bodySuffix = live.bodySuffix.replace(
       /<p:transition\b([^>]*)>([\s\S]*?)<\/p:transition>/,
@@ -425,20 +426,15 @@ export function writeTransition(
         `</mc:Choice><mc:Fallback><p:transition${attrs} spd="${spd}">${inner}</p:transition></mc:Fallback>` +
         '</mc:AlternateContent>',
     )
-  }
-  if (effect === 'morph' && transition)
-    // PowerPoint's p159 namespace (2015/09), and the morph's own duration
-    live.bodySuffix = live.bodySuffix
-      .replace(
+  } else if (transition) {
+    // PowerPoint's p159 namespace (2015/09)
+    if (effect === 'morph')
+      live.bodySuffix = live.bodySuffix.replace(
         'xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/main"',
         'xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/09/main"',
       )
-      .replace(/(<p:transition\b[^>]*\bp14:dur=")\d+"/, `$1${ms}"`)
-  if (transition)
-    live.bodySuffix = live.bodySuffix.replace(
-      /<p:transition\b(?![^>]*\bspd=)/,
-      `<p:transition spd="${speed(transition.duration)}"`,
-    )
+    setSlideTransitionOptions(live, { durationMs: transition.duration })
+  }
   // the page's sound, also without a transition (docs/spec/sound-effects.md)
   writeTransitionSound(opened, live, sound)
 }

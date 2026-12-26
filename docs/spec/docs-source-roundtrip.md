@@ -1021,3 +1021,27 @@ keeps that mark` (`apps/web/tests/workspace-recovery.test.ts`)
   (`apps/docs/tests/zotero-field-parts.test.ts`, saved through the check)
 - `a docs apply that would lose a field exits with a conversion error naming the part and the field`
   (`packages/cli/tests/docx-field-guard.test.ts`)
+
+## Formatting a new document
+
+Font effects, highlighting, paragraph settings, table formatting, pictures and page
+layout keep their settings when the DOCX reopens. Saving it again without editing keeps every byte.
+Acceptance in `apps/docs/tests/reopen.test.ts`:
+
+- `Font keeps the effects and advanced spacing on the selected text`
+- `Paragraph keeps the outline, indents, spacing and page breaks`
+- `a shaded right-to-left paragraph keeps its borders and tab leader`
+- `a new table keeps its heading, column width, alignment and cell settings`
+- `a turned picture keeps its text wrap`
+- `a heading keeps its new style and the changes to that style`
+- `a restarted list keeps its second level and custom indent`
+- `a comment and its reply reopen as one thread`
+- `the first page keeps its own header alongside the watermark and columns`
+- `the contents and caption keep their entries and numbering`
+- `Document properties keep the title and primary language`
+- `In Line with Text removes a new picture’s anchor without losing its alternative text`
+- `cropping a new picture keeps its alternative text`
+- `a new text box set in line with text reopens in the paragraph flow`
+
+Choosing In Line with Text before the first save removes the original floating position
+of a picture or text box. Cropping a new picture keeps its alternative text.

@@ -354,10 +354,15 @@ describe('one small edit of a shape changes only that in the file', () => {
     )
   })
 
-  it("a new opacity changes only the colour's alpha", async () => {
+  it('a new opacity changes only the fill and outline alpha', async () => {
     const slide = await saved(shape(), (el) => Object.assign(el, { opacity: 0.5 }))
     expect(slide).toContain(
-      shape().replace('<a:lumMod val="75000"/>', (mod) => `${mod}<a:alpha val="50196"/>`),
+      shape()
+        .replace('<a:lumMod val="75000"/>', (mod) => `${mod}<a:alpha val="50196"/>`)
+        .replace(
+          '<a:schemeClr val="tx2"/>',
+          '<a:schemeClr val="tx2"><a:alpha val="50196"/></a:schemeClr>',
+        ),
     )
   })
 
