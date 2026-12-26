@@ -169,6 +169,15 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Measure the pause when pasting 5,000 cells in Chromium (`region-paste.ts`, Univer clipboard) — done 2026-12-26, 500 × 10 cells, best and middle of three at load 7 to 9: one freeze of 0.64 and 0.73 s from Excel's HTML, 0.67 and 0.77 s from Google Sheets', 0.52 and 0.52 s from plain text; nothing changed
     - [x] The desktop CSV reader takes Indian grouping (1,23,456) as text (csv_import.rs) — done, ed66e961ac
     - [ ] Sheets, from the hands-on test of 2026-12-26: Remove Duplicates with one cell selected refuses only after OK; Excel takes the list around it. The dialog and the button ("In selection") do not say which rows it would take, so the list must be shown selected first (`style-commands.ts`).
+    - [ ] Found 2026-12-26. Sheets editor: adding a table row leaves the calculated columns empty, where `sheet apply addTableRow` fills them (`calculatedFills`, `xlsx-file-objects.ts`). The import drops `calculatedColumnFormula` first (`table_styles.rs`), so the editor cannot know the columns.
+    - [ ] Found 2026-12-26. Sheets: sorting a table takes the colours of its banded rows along with the cells.
+    - [ ] Found 2026-12-26. Sheets: a total `SUBTOTAL(109,[Qty])` in a totals row, with the column alone in brackets, was seen wrong in a test on real files; to be reproduced first.
+    - [ ] Found 2026-12-26. Slides: a slide pasted into another deck brings a chart or an embedded workbook as its picture only.
+    - [ ] Found 2026-12-26. Slides: the rail pastes the slide copied before, after text was copied in another program.
+    - [ ] Found 2026-12-26. PDF OCR: the large title of a scanned page is left out.
+    - [ ] Found 2026-12-26. PDF export of Docs: text in a missing SimSun has a gap at its quotation marks.
+    - [ ] Found 2026-12-26. PDF: a form whose check box has the value `☐` and an empty drawing (`FilledUpForm.pdf` of LibreOffice) is shown unchecked, where Poppler draws a cross; how Acrobat shows it is not known.
+    - [ ] Found 2026-12-26. Docs: a save made in the background while the pages are being laid out can keep an old page number in the table of contents.
     - [ ] Typing below a Sheets table leaves the new row out of totals, filters and calculated columns (`workbook-ops.ts`, `table-references.ts`).
     - [x] Blank or text cells in a chart series are cached as 0, so the line drops where Excel leaves a gap (chart-series.ts) — done, 9d896198f8
     - [ ] Hidden rows with elements below a `<dimension>` of 10,000 cells or more reappear (`worksheet.rs` index, `decorations.ts`, picture measuring); CLI readers ignore `zeroHeight`. Rows hidden by `zeroHeight` and hidden columns past the grid stay hidden (hidden-tail-live.test.ts).
