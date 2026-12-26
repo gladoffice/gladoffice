@@ -126,7 +126,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Docs: locks of content controls are not enforced for edits in the body (typing, Replace All); decide with Word's behaviour.
     - [ ] The missing-font notice shifts the Docs ribbon after opening, so a click on File can miss (`EditorPanel.svelte`, `FontNotice.svelte`).
     - [x] A deleted nested-cell picture can survive saving if reused or after a cancelled or undone drag (`tables.ts`) — done, nested-table-edit.test.ts
-    - [ ] Retyping a commented paragraph to match a neighbour and then deleting the neighbours can lose its comment (`cell.ts`, `settle-elsewhere.ts`).
+    - [ ] Retyping a commented paragraph to match a neighbour and then deleting the neighbours can lose its comment (`cell.ts`, `settle-elsewhere.ts`). The model holds the cell's lines as plain text, the same as when the commented paragraph itself was deleted. A right mend has the editor say which opened paragraph each line is (`commit` in `tables.ts`), told from the elements that hold its text, as a line joined into an emptied one keeps that one's block; the save then places lines by it, and Accept All and Reject All carry it. It needs a real browser to prove; a mend that only decided whether the comment stays put it round the next paragraph (review 20261226-docsave-1).
     - [ ] Adding a column in each of two editing sessions can strip pictures from table cells (`cell-writer.ts`). Not reproduced on 2026-12-26; needs the file.
     - [x] Docs: rejecting a tracked outline-level change leaves the navigation pane wrong until reopening — done, e5167beb5e
     - [ ] Docs: does a paragraph keep its own outline level when it gets another style? Look in Word (same review, P3-4).
