@@ -3,7 +3,7 @@
 // pixels copies its pixels, and nothing is sampled for a selection that is not there.
 import { expect, it, vi } from 'vitest'
 import { blank, sample } from '../src/pixels'
-import { boxQuad, scale, transformPixels, type Box, type Quad } from '../src/transform'
+import { boxQuad, flipH, scale, transformPixels, type Box, type Quad } from '../src/transform'
 
 vi.mock('../src/pixels', async (actual) => {
   const real = await actual<typeof import('../src/pixels')>()
@@ -44,6 +44,15 @@ it.each([
   expect(moved?.length).toBe(reference?.length)
   for (const [i, v] of (moved ?? []).entries())
     expect(Math.abs(v - reference![i]!)).toBeLessThanOrEqual(1)
+})
+
+it('a cropped layer flips pixel for pixel without sampling', () => {
+  vi.mocked(sample).mockClear()
+  const p = picture()
+  const row = p.data.slice(16 * 4, 32 * 4)
+  transformPixels(p, null, box, flipH(boxQuad(box)))
+  expect(p.data.slice(18 * 4, 19 * 4)).toEqual(row.slice(11 * 4, 12 * 4))
+  expect(sample).not.toHaveBeenCalled()
 })
 
 it('a scaled layer without a selection samples each pixel once', () => {
