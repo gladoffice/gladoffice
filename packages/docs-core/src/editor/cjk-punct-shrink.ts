@@ -690,7 +690,7 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
           : natural,
         avail: hung && !ragged && mapped ? (stop.right - left) / zoom : avail,
         hung,
-        candWidths: k === lines.length - 1 ? [] : candWidths,
+        candWidths,
         candEndsWithStop: candLast !== null && isClose(candLast),
       })
       return {
@@ -700,7 +700,7 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
         openCount: punctBoxes.length - closeBoxes.length,
         avgPunctW:
           capBoxes.length > 0 ? capBoxes.reduce((s, c) => s + c.width, 0) / capBoxes.length : 0,
-        candWidths: k === lines.length - 1 ? [] : candWidths,
+        candWidths,
         candPunctCount: candPunctBoxes.length,
         forced,
       }
@@ -717,7 +717,9 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
         const stop = decision === 'keep' ? lastGlyphs[k] : lines[k + 1][last]
         if (decision === 'pull') {
           // hanging already and still on the next line: what stands before it has no room here
-          const key = [contentW, paraFont, line[0].from - pos, stop.from - pos].join()
+          const before = [...line, ...lines[k + 1].slice(0, last)]
+          const widths = before.map((c) => (c.width + extraOf(c)).toFixed(2))
+          const key = [contentW, rect.width.toFixed(2), line[0].from - pos, ...widths].join()
           // but for a page that ends between the two
           const joined = stop.top - line[0].bottom < stop.bottom - stop.top
           if (joined && decorated(stop)) vain.add(key)

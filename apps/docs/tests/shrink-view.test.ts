@@ -129,7 +129,9 @@ function layout(editor: Editor, length: number, vertical: boolean) {
   })
   p.getBoundingClientRect = () => new DOMRect(0, 0, width, height)
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
-    measureText: (ch: string) => ({ width: ch === ' ' ? 4 : 10 }),
+    measureText(ch: string) {
+      return { width: ch === ' ' ? 4 : / 11px /.test((this as { font: string }).font) ? 11 : 10 }
+    },
   } as unknown as CanvasRenderingContext2D)
   return p
 }
@@ -221,6 +223,43 @@ it('a stop whose line has no room for the character before it keeps its width in
     Range.prototype.getBoundingClientRect = original
   }
 })
+
+it.each(['size of a character style', 'spacing of a character style', 'width below a pixel'])(
+  'a stop hung in vain is hung again after a change of the %s',
+  (change) => {
+    const marks = [{ type: 'docTextStyle', attrs: { charStyleId: 'Name' } }]
+    const editor = editorWith('。3', { type: 'text', text: '文文文字', marks })
+    const p = layout(editor, 45, false)
+    const style = document.body.appendChild(document.createElement('style'))
+    const named = (size: number, spacing: number) => {
+      style.textContent = `[data-doc-style] > span { font-size: ${size}px; letter-spacing: ${spacing}px }`
+    }
+    named(11, 1)
+    p.getBoundingClientRect = () => new DOMRect(0, 0, 44.8, 24)
+    let fits = false
+    const original = Range.prototype.getBoundingClientRect
+    Range.prototype.getBoundingClientRect = function () {
+      const at = editor.view.posAtDOM(this.startContainer, this.startOffset) - 1
+      if (at < 3) return new DOMRect(at * 15, 0, 15, 12)
+      if (fits && at < 5 && p.querySelector('.doc-cjkhang')) return new DOMRect(45, 0, 0, 12)
+      return new DOMRect((at - 3) * 10, 12, 10, 12)
+    }
+    try {
+      editor.storage.cjkPunctShrink.hangPunct = true
+      document.dispatchEvent(new Event(DOC_CSS_COMMITTED_EVENT))
+      expect(p.querySelector('.doc-cjkhang')).toBeNull()
+      fits = true
+      if (change.startsWith('size')) named(10, 1)
+      else if (change.startsWith('spacing')) named(11, 0)
+      else p.getBoundingClientRect = () => new DOMRect(0, 0, 45.2, 24)
+      document.dispatchEvent(new Event(DOC_CSS_COMMITTED_EVENT))
+      expect(p.querySelector('.doc-cjkhang')?.textContent).toBe('。')
+    } finally {
+      Range.prototype.getBoundingClientRect = original
+      style.remove()
+    }
+  },
+)
 
 it('a line of spaced-out characters does not let go of a stop it has no room for', () => {
   const spaced = {
