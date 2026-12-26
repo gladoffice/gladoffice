@@ -213,14 +213,17 @@ test('the button of each of three tables opens its own values, and the choices h
 test('Dragging the fill handle upwards skips filtered rows and saves shifted formulas', async ({
   page,
 }, info) => {
-  const frame = await openTables(page, info, [], '<autoFilter ref="A1:A8"/>')
+  const frame = await openTables(page, info, [], '<autoFilter ref="A1:A18"/>')
   await fill(frame, 'B6', [
     [10, '=A6'],
     [99, '=A7'],
     [11, '=B8'],
   ])
   await expect.poll(() => cell(frame, 'C8')).toBe(11)
-  await keep(frame, 'A2', [20, 40, 50, 60, 80], [3, 7])
+  const kept = Array.from({ length: 17 }, (_, i) => (i + 2) * 10).filter(
+    (v) => v !== 30 && v !== 70,
+  )
+  await keep(frame, 'A2', kept, [3, 7])
   await select(frame, 'B6:C8')
   await expect.poll(() => selection(frame)).toBe('B6:C8')
 
