@@ -268,6 +268,17 @@ describe('cell contents', () => {
     expect((await f.save())!.edits.map((edit) => edit.row)).toEqual([1])
   })
 
+  it('a refused formula leaves the other writes of an assistant plan untouched', async () => {
+    const f = open()
+    const result = await f.runOps([
+      { op: 'set_cell', sheetId: 'data', address: 'A1', value: 42 },
+      { op: 'set_formula', sheetId: 'data', address: 'A2', formula: `="${'q'.repeat(8150)}"` },
+    ])
+    expect(result).toMatchObject({ ok: false, reason: expect.stringMatching(/8,192/) })
+    expect(f.sheet().getRange('A1').getValue()).toBe(2)
+    expect(await f.save()).toBeNull()
+  })
+
   it('a link past the limit is not one, with the https:// a bare address gets', () => {
     for (const link of ['https://e.com/', 'e.com/'])
       for (const length of [2_070, 2_079, 2_083, 2_084])

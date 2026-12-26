@@ -80,8 +80,12 @@ durations display negatives and rounded zero`.
     still hold the rest. Formats inside a cut text go. Undo gives back what was there uncut, a
     CSV field past the limit too. Ops and the CLI refuse it with the cell, as an agent can send
     another; where a replace makes a text too long, the op's answer says it was cut.
-  - A formula over 8,192 characters is not entered, and a header or footer whose parts pass 255
-    together (with `&L`, `&C`, `&R`) is refused: cutting either would change what it means.
+  - A formula over 8,192 characters or too expensive to calculate cancels the whole edit with
+    one message, including a paste, fill, Ctrl+Enter, Replace All or assistant write. The grid,
+    journal, saved file and Undo history stay as they were. Plain text pasted into a Text
+    cell stays literal even when it begins with `=`, so formula limits do not apply.
+    A header or footer whose parts pass 255 together (with `&L`, `&C`, `&R`) is refused
+    because cutting it would change its meaning.
   - Quoted text over 255 characters in a formula, a defined name or a conditional format is
     written as pieces joined with `&`; one in an array constant, which takes no `&`, stays
     whole. A formula or a name its pieces take past 8,192 is not entered.
@@ -101,6 +105,9 @@ name fits 31 and the workbook saves`, `row height 0 and column width 0 hide, as 
 Undo shows them again`, `a text over 32,767 characters is cut and said, and Undo takes the edit
 back`, `Undo gives back the whole text of a CSV cell past the limit, and it is saved whole`,
   `any sequence of grid operations gives a request the save takes`;
+  (`apps/sheets/tests/refused-formulas.test.ts`) `Fill Down keeps the whole row when a shifted
+formula exceeds 8,192 characters`, `a refused paste leaves the grid, Undo and saved file untouched`,
+  `a costly formula pasted into a Text cell stays literal`, `Replace All refuses every sheet together`;
   (`apps/sheets/tests/save-request-schema.test.ts`) `takes any number of changes, and rows and
 columns only at Excel's limits`, `cuts a PivotTable's captions at 255 characters, never
 half a character, and keeps its items whole`; (`apps/sheets/tests/save-refused.test.ts`) `says the sheet
@@ -3318,8 +3325,15 @@ saves its drawing and undoes`;
   same function (`move-references.ts`). A block moved to another sheet takes its cells, formats
   and links along. A formula it carries qualifies the old sheet's local names with that
   sheet's name and leaves workbook names alone (`a formula taken to another sheet keeps its
-  original local names`, `names-like-functions.test.ts`). Its rules go, and its notes and a
-  table stay on the old sheet. Acceptance
+  original local names`, `names-like-functions.test.ts`). Its rules go and its notes stay on the old sheet. The grid refuses a move
+  to another sheet if the cut contains a whole table or touches its headers or totals, including
+  tables just created or on a duplicated sheet. Copy, Paste Special Values or Formats and cuts
+  of body cells still work.
+  Undoing a cut and paste of formulas removes the move and leaves no formula edits in the
+  journal. With no other edits, the save returns the original bytes. Acceptance
+  (`table-paste.test.ts`): `Cut across sheets warns and preserves bytes even with the last row filtered`,
+  `Paste Special copies a cut header across sheets without moving it`,
+  `Undoing a formula paste leaves no destination edits`;
   (`moved-block-save.test.ts`):
   `links and chart ranges of a moved block follow it on the screen and come back with Undo`,
   `links and chart ranges of a moved block Undo brings back what the block covered, and leaves the chart that reads it alone`,

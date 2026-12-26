@@ -26,6 +26,7 @@ export interface Save {
   readonly pages?: PlanArguments[12]
   readonly notes?: PlanArguments[13]
   readonly refreshed?: string[]
+  readonly updates?: PlanArguments[17]
   readonly visuals?: PlanArguments[18]
   readonly pictures?: PlanArguments[27]
 }
@@ -43,7 +44,7 @@ export const planOf = async (bytes: Buffer, save: Save, source?: EntrySource) =>
     [],
     [],
     save.refreshed,
-    [],
+    save.updates,
     save.visuals,
     ...([[], [], null, null, [], [], [], []] as const),
     save.pictures,
@@ -57,7 +58,7 @@ export const cell = (
   sheetName: string,
   row: number,
   column: number,
-  value: string | null,
+  value: string | number | null,
 ): CellEdit => ({
   sheetName,
   row,

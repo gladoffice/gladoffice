@@ -2,15 +2,19 @@
 // @vitest-environment jsdom
 // docs/spec/editors/spreadsheet.md, Moved blocks: a table cut and pasted.
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { resolve } from 'node:path'
 import { afterAll, expect, it, vi } from 'vitest'
 import { TableManager } from '@univerjs/preset-sheets-table'
+import type { FRange } from '@univerjs/sheets/facade'
 import { ISheetClipboardService, PREDEFINED_HOOK_NAME_PASTE } from '@univerjs/sheets-ui'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { installCellClipboard } from '../src/renderer/clipboard-tsv'
 import { refuseTablePaste, TABLE_ON_TABLE } from '../src/renderer/line-moves'
+import type { LazyWorkbookState, UniverRuntime } from '../src/renderer/univer-state'
 import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
 import { InProcessWorker } from './helpers/in-process-worker'
+import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
+import { withTable } from './helpers/table-workbook'
 import { sheetClipboard } from './helpers/sheet-clipboard'
 
 const client = new XlsxWorkerClient({
@@ -20,7 +24,7 @@ const client = new XlsxWorkerClient({
 afterAll(() => client.dispose())
 
 it('Paste and Paste Special skip picture cells and explain once', async ({ onTestFinished }) => {
-  const bytes = readFileSync(join(__dirname, '../../../fixtures/sheets/22-images-shapes.xlsx'))
+  const bytes = readFileSync(resolve(__dirname, '../../../fixtures/sheets/22-images-shapes.xlsx'))
   const f = await editWorkbook(client, bytes, 1)
   onTestFinished(f.dispose)
   const injector = f.runtime.univer.__getInjector()
@@ -51,13 +55,27 @@ it('Paste and Paste Special skip picture cells and explain once', async ({ onTes
   expect(f.messages).toHaveLength(2)
 })
 
+function pasting(runtime: UniverRuntime, state: LazyWorkbookState, messages: string[]) {
+  const injector = runtime.univer.__getInjector()
+  const book = runtime.univerAPI.getActiveWorkbook()!
+  if (!injector.has(ISheetClipboardService)) {
+    const made = sheetClipboard(injector, () => book.getActiveSheet().getSheet())
+    injector.add([ISheetClipboardService, { useValue: made as never }])
+  }
+  const clipboard = injector.get(ISheetClipboardService)
+  refuseTablePaste(runtime, { current: state }, (text) => messages.push(text))
+  return async (from: FRange, to: FRange, how: 'cut' | 'copy' = 'cut', type?: string) => {
+    from.activate()
+    await clipboard[how]()
+    to.activate()
+    return clipboard.pasteByCopyId(clipboard.copyContentCache().getLastCopyId()!, type)
+  }
+}
+
 it('is refused at once where another table stands, a copy and another place are not', async () => {
   const f = await editWorkbook(client, madeWorkbook())
   const injector = f.runtime.univer.__getInjector()
-  const clipboard = sheetClipboard(injector, () => f.worksheet.getSheet())
-  injector.add([ISheetClipboardService, { useValue: clipboard as never }])
-  const messages: string[] = []
-  refuseTablePaste(f.runtime, { current: f.state }, (text) => messages.push(text))
+  const paste = pasting(f.runtime, f.state, f.messages)
   for (const [cell, value] of [
     ['A1', 'Item'],
     ['F1', 'Region'],
@@ -74,26 +92,85 @@ it('is refused at once where another table stands, a copy and another place are 
       .getTablesBySubunitId(f.workbook.getId(), 'data')
       .map((table) => table.getRange())
       .map(({ startRow, startColumn }) => [startRow, startColumn])
-  const paste = async (from: string, to: string, how: 'cut' | 'copy' = 'cut') => {
-    f.worksheet.getRange(from).activate()
-    await clipboard[how]!()
-    f.worksheet.getRange(to).activate()
-    const cache = clipboard.copyContentCache!() as { getLastCopyId(): string }
-    return clipboard.pasteByCopyId!(cache.getLastCopyId())
-  }
+  const regions = f.worksheet.getRange('F1:F2')
   expect(tables()).toEqual([
     [0, 0],
     [0, 5],
   ])
-  expect(await paste('F1:F2', 'A2')).toBe(false)
-  expect(messages).toEqual([TABLE_ON_TABLE])
+  expect(await paste(regions, f.worksheet.getRange('A2'))).toBe(false)
+  expect(f.messages.at(-1)).toBe(TABLE_ON_TABLE)
+  expect(await paste(regions, f.sheet('total').getRange('B2'))).toBe(false)
+  expect(f.messages.at(-1)).toContain('Use Copy')
+  const before = f.messages.length
   expect(f.worksheet.getRange('F2').getValue()).toBe('North')
-  await paste('F1:F2', 'A12', 'copy')
-  await paste('F1:F2', 'C12')
-  expect(messages).toHaveLength(1)
+  await paste(regions, f.worksheet.getRange('A12'), 'copy')
+  await paste(regions, f.worksheet.getRange('C12'))
+  expect(f.messages).toHaveLength(before)
   expect(tables()).toEqual([
     [0, 0],
     [11, 2],
   ])
   f.dispose()
+})
+
+it('Cut across sheets warns and preserves bytes even with the last row filtered', async () => {
+  const first = await editWorkbook(client, withTable())
+  await first.runOps([
+    { op: 'set_filter_criteria', sheetId: 'data', tableName: 'Sales', column: 'A', values: ['20'] },
+  ])
+  const { bytes } = await first.saved()
+  first.dispose()
+  const f = await editWorkbook(client, bytes, 0, { rows: true })
+  const paste = pasting(f.runtime, f.state, f.messages)
+  expect(f.worksheet.getSheet().getRowFiltered(9)).toBe(true)
+  expect(await paste(f.worksheet.getRange('A1:B10'), f.sheet('total').getRange('A1'))).toBe(false)
+  expect(f.messages.at(-1)).toBe(
+    "Sheets can't move this table to another sheet. Use Copy to keep the original table.",
+  )
+  expect(f.worksheet.getRange('A1').getValue()).toBe('Item')
+  expect(f.sheet('total').getRange('A1').getValue()).toBeNull()
+  expect((await f.saved()).bytes).toEqual(bytes)
+  f.dispose()
+})
+
+it('Paste Special copies a cut header across sheets without moving it', async () => {
+  const f = await editWorkbook(client, withTable())
+  const paste = pasting(f.runtime, f.state, f.messages)
+  const from = f.worksheet.getRange('A1')
+  const to = f.sheet('total').getRange('C1')
+  from.setFontWeight('bold')
+  await paste(from, to, 'cut', PREDEFINED_HOOK_NAME_PASTE.SPECIAL_PASTE_VALUE)
+  expect(to.getValue()).toBe('Item')
+  await paste(from, to, 'cut', PREDEFINED_HOOK_NAME_PASTE.SPECIAL_PASTE_FORMAT)
+  expect(to.getCellStyleData()?.bl).toBe(1)
+  expect(from.getValue()).toBe('Item')
+  f.dispose()
+})
+
+it('a table on a duplicated sheet can be copied across sheets but not cut', async () => {
+  const f = await editWorkbook(client, withTable())
+  const paste = pasting(f.runtime, f.state, f.messages)
+  await f.runOps([{ op: 'duplicate_sheet', sheetId: 'data', name: 'Copy' }])
+  const from = f.workbook.getSheetByName('Copy')!.getRange('A1:B10')
+  const to = f.sheet('total').getRange('C1')
+  expect(await paste(from, to)).toBe(false)
+  expect(f.messages.at(-1)).toContain('Use Copy')
+  expect(await paste(from, to, 'copy')).toBe(true)
+  expect(to.getValue()).toBe('Item')
+  f.dispose()
+})
+
+it('Undoing a formula paste leaves no destination edits', async ({ onTestFinished }) => {
+  onTestFinished(closeWorkbooks)
+  const bytes = new Uint8Array(
+    readFileSync(resolve(__dirname, '../../../fixtures/sheets/17-tables.xlsx')),
+  )
+  const b = await liveWorkbook(bytes)
+  const paste = pasting(b.runtime, b.state(), b.messages)
+  const to = b.sheet('Staff').getRange('J3')
+  expect(await paste(b.sheet('Sales').getRange('G2:H3'), to)).toBe(true)
+  expect(to.getFormula()).toContain('SalesTbl')
+  await b.run('univer.command.undo')
+  expect(b.edits()).toEqual([])
+  expect(await b.save()).toEqual(bytes)
 })

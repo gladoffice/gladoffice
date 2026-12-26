@@ -16,7 +16,6 @@ import {
 } from '../domain/pivot-value-modes'
 import { relsPathFor, resolveRelTarget, type MutablePackage } from './xlsx-drawing-add'
 import { buildCacheDefinitionXml, buildPivotTableXml, type PivotAddition } from './xlsx-pivot-add'
-import { pivotNumberFormats } from '../glad/pivot-parts'
 
 export class PivotExpandError extends Error {}
 
@@ -191,28 +190,13 @@ function subtractAreas(outer: AreaRef, inner: AreaRef): AreaRef[] {
 
 // ─── Main export ─────────────────────────────────────────────────────────────
 
-/// For each PivotRefreshUpdate whose newOutputRef is larger than the current
-/// location ref, this function:
-///  1. Checks that the newly-added rows/columns in the *original* worksheet
-///     XML are empty (fail-closed on conflict).
-///  2. Updates the pivotTableDefinition <location ref="…"> to newOutputRef.
-///
-/// No-ops (same ref) are silently skipped. Shrinking refs are also silently
-/// skipped (the frontend never sends a smaller ref intentionally, but it is
-/// not an error).
-///
-/// Called from planCellEditsToXlsx after structural shifts but before cell
-/// edits are applied, so the worksheet XML reflects the pre-edit state and
-/// the conflict check sees pre-existing content.
 export async function applyPivotLayoutExpansions(
   pkg: MutablePackage,
   updates: readonly PivotRefreshUpdate[],
   touchedEntries: Set<string>,
+  readSheet: (path: string) => Promise<string>,
+  customNumFmtId: ((pattern: string) => number) | undefined,
 ): Promise<void> {
-  const numberFormats = await pivotNumberFormats(
-    pkg,
-    updates.flatMap((update) => (update.relayout ? [update.relayout] : [])),
-  )
   for (const update of updates) {
     const pivotTablePath = update.path ?? (await findPivotTablePathForCache(pkg, update.cachePath))
     if (!pivotTablePath) {
@@ -244,13 +228,10 @@ export async function applyPivotLayoutExpansions(
 
     const grows = newArea.end.row > oldArea.end.row || newArea.end.col > oldArea.end.col
     if (grows) {
-      if (update.worksheetPath === undefined) {
-        throw new PivotExpandError('Pivot expansion needs a resolved worksheet path.')
-      }
       // Growth — check added cells for pre-existing content. Shrinking needs
       // no check: the renderer already cleared the leftover cells and saved
       // them as ordinary cell edits.
-      const worksheetXml = await pkg.readText(update.worksheetPath)
+      const worksheetXml = await readSheet(update.worksheetPath!)
       const addedAreas = subtractAreas(newArea, oldArea)
       for (const added of addedAreas) {
         if (worksheetHasContentInArea(worksheetXml, added)) {
@@ -275,10 +256,9 @@ export async function applyPivotLayoutExpansions(
       pivotTablePath,
       pivotTableXml,
       touchedEntries,
-      numberFormats.customNumFmtId,
+      customNumFmtId,
     )
   }
-  numberFormats.save(touchedEntries)
 }
 
 /// Layout edit: regenerate the pivotTableDefinition and pivotCacheDefinition
@@ -310,7 +290,7 @@ async function applyPivotRelayout(
   const addition: PivotAddition = {
     ...relayout,
     name,
-    worksheetPath: update.worksheetPath ?? '',
+    worksheetPath: update.worksheetPath!,
     location: refToArea(update.newOutputRef),
   }
   pkg.write(pivotTablePath, buildPivotTableXml(cacheId, addition, customNumFmtId))

@@ -20,6 +20,7 @@ import { FormulaReorderController } from '@univerjs/sheets-formula-ui'
 import { UniverSheetsNotePlugin } from '@univerjs/preset-sheets-note'
 import { UniverSheetsNumfmtPlugin } from '@univerjs/sheets-numfmt'
 import '@univerjs/sheets-numfmt/facade'
+import { ISheetClipboardService } from '@univerjs/sheets-ui'
 import { UniverSheetsSortPlugin } from '@univerjs/sheets-sort'
 import { UniverSheetsTablePlugin } from '@univerjs/sheets-table'
 import '@univerjs/sheets-table/lib/facade'
@@ -31,6 +32,7 @@ import {
   installJournalListener,
   installStructuralListener,
 } from '../../src/renderer/app/sheet-listeners'
+import { installFormulaGates } from '../../src/renderer/app/command-gates'
 import { installCellWriteRule } from '../../src/renderer/cell-write-rule'
 import { journalCellContentAt, type JournalEntry } from '../../src/renderer/edit-journal'
 import { lazySheetScreenExtent, sheetToRead } from '../../src/renderer/file-cells'
@@ -57,6 +59,7 @@ import {
 import { createSheetsBridge } from '../../src/web/bridge'
 import { installFormatControllers } from './format-grid'
 import { InProcessWorker } from './in-process-worker'
+import { sheetClipboard } from './sheet-clipboard'
 
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
@@ -115,17 +118,32 @@ export async function liveWorkbook(
   univer.registerPlugin(UniverSheetsSortPlugin)
   univer.registerPlugin(UniverSheetsTablePlugin)
   const univerAPI = FUniver.newAPI(univer)
+  const runtime = { univer, univerAPI } as unknown as UniverRuntime
+  const ref = <T>(current: T) => ({ current })
+  const lazy = ref<LazyWorkbookState | null>(null)
+  const chrome = { openDialog() {}, closeDialog() {}, dialog: null }
+  const gates = {
+    runtime,
+    lazyWorkbookRef: lazy,
+    setMessage,
+    fullLoadRunning: ref(false),
+    chrome,
+  } as unknown as Parameters<typeof installStructuralListener>[0]
+  installStructuralListener(gates)
   univerAPI.createWorkbook({
     id: 'new-workbook',
     sheetOrder: ['s1'],
     sheets: { s1: { id: 's1', name: 'Sheet1' } },
   })
   // of the formula UI plugin, which needs a canvas: a sort's formulas take their new rows
-  univer.__getInjector().add([FormulaReorderController])
-  univer.__getInjector().get(FormulaReorderController)
-  const runtime = { univer, univerAPI } as unknown as UniverRuntime
-  const ref = <T>(current: T) => ({ current })
-  const lazy = ref<LazyWorkbookState | null>(null)
+  const injector = univer.__getInjector()
+  injector.add([FormulaReorderController])
+  injector.get(FormulaReorderController)
+  const clipboard = sheetClipboard(injector, () =>
+    univerAPI.getActiveWorkbook()!.getActiveSheet().getSheet(),
+  )
+  injector.add([ISheetClipboardService, { useValue: clipboard as never }])
+  installFormulaGates(gates)
   onCalculationModeChange(runtime, () => {})
   installFormulaStreamHold(runtime)
   installCachedValueFallbackInterceptor(runtime, lazy)
@@ -136,7 +154,6 @@ export async function liveWorkbook(
   installHeldFormulas(runtime, lazy)
   installUntouchedEdit(runtime, lazy)
   installFormatControllers(runtime)
-  const chrome = { openDialog() {}, closeDialog() {}, dialog: null }
   installJournalListener({
     runtime,
     editingCellRef: ref(false),
@@ -159,13 +176,6 @@ export async function liveWorkbook(
       },
     },
   } as unknown as Parameters<typeof installJournalListener>[0])
-  installStructuralListener({
-    runtime,
-    lazyWorkbookRef: lazy,
-    setMessage,
-    fullLoadRunning: ref(false),
-    chrome,
-  } as unknown as Parameters<typeof installStructuralListener>[0])
   const file = (await window.desktopApi.selectWorkbook())!
   const opener = lazyWorkbookOpener({
     commitActiveEditor: async () => true,
@@ -229,6 +239,7 @@ export async function liveWorkbook(
   return {
     runtime,
     messages,
+    clipboard,
     settle,
     sheet,
     state: () => lazy.current!,

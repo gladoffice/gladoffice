@@ -14,6 +14,7 @@ import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook
 import type { ChangePlan, ApplyOutcome } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { journalSize, recordNeutralStyleRange } from './edit-journal'
 import type { WorkbookStyleEdit } from '../shared/desktop-api'
+import { formulaRefusal } from './formula-cost'
 import { textCuts } from './excel-limits'
 import { buildLazyChangePlan } from './lazy-plan'
 import { t } from './i18n/locale'
@@ -196,6 +197,9 @@ async function applyChangePlanNow(
       { value: string | number | boolean | null; formula: string | null }
     >()
     for (const change of plan.cellChanges) {
+      const f = change.after.formula
+      const reason = f && formulaRefusal(state, change.sheetId, [f])
+      if (reason) throw new Error(reason)
       const cell = parseRange(change.address)
       if (cell.startRow !== cell.endRow || cell.startColumn !== cell.endColumn) continue
       plannedCellContents.set(`${change.sheetId}:${cell.startRow}:${cell.startColumn}`, {

@@ -2,7 +2,24 @@ diff --git a/lib/es/index.js b/lib/es/index.js
 index ba51f0f..fccec82 100644
 --- a/lib/es/index.js
 +++ b/lib/es/index.js
-@@ -843,6 +843,9 @@ function hitCell(worksheet, row, col, query, cellData) {
+@@ -706,14 +706,8 @@
+ 				value: matrix.getMatrix()
+ 			});
+ 		});
+-		if (!replacements) return {
+-			success: 0,
+-			failure: 0
+-		};
+-		return this._commandService.executeCommand(SheetReplaceCommand.id, {
+-			unitId,
+-			replacements
+-		});
++		// Modified by GladOffice: cancellation returns false before any sheet is written.
++		return await this._commandService.executeCommand(SheetReplaceCommand.id, { unitId, replacements }) || { success: 0, failure: this._matchesCount };
+ 	}
+ 	_getReplacedCellData(match, worksheet, shouldReplaceFormula, findString, replaceString, replaceFlag) {
+ 		var _currentContent$p;
+@@ -843,6 +837,9 @@ function hitCell(worksheet, row, col, query, cellData) {
  function matchCellData(cellData, query) {
  	let value = extractPureValue(cellData);
  	if (!value) return false;

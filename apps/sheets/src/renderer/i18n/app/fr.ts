@@ -410,6 +410,8 @@ export const fr = {
   appPictureInserted: "Image insérée — écrite dans le fichier à l'enregistrement (⌘S).",
   appTableNeedsRows: "Un tableau nécessite une ligne d'en-tête plus au moins une ligne de données.",
   appTableTotalsRow: 'La ligne des totaux d’un tableau ne peut être ni supprimée ni déplacée.',
+  appTableMoveAcrossSheets:
+    'Sheets ne peut pas déplacer ce tableau vers une autre feuille. Utilisez Copier pour conserver le tableau d’origine.',
   appTableTooWide: 'Un tableau peut comporter au maximum 1 000 colonnes.',
   appTableNameUsed: 'Un tableau ou un nom « {name} » existe déjà dans ce classeur.',
   appTableOverlapsSession: 'La plage chevauche le tableau « {name} » créé pendant cette session.',

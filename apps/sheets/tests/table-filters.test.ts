@@ -279,23 +279,20 @@ it('a table made in this session keeps its filter to its rows: typed below, a pa
   expect(inFile).toEqual([3, 5, 6])
 })
 
-it('a table cut to another sheet stays with its filter, and no other row is hidden', async () => {
+it('a refused table move leaves Undo to clear the filter', async () => {
   await open(withTables(STACKED))
-  await run(criteria('One', 'A', '20'))
+  await choose(0, '20')
+  const range = f.worksheet.getRange('A1:C6').getRange()
   await f.command('sheet.command.move-range', {
-    fromRange: f.worksheet.getRange('A1:B5').getRange(),
-    toRange: f.worksheet.getRange('A3:B7').getRange(),
+    fromRange: range,
+    toRange: range,
     fromSubUnitId: 'data',
     toSubUnitId: 'total',
   })
-  expect(inGrid()).toBe('A1:B5')
+  expect(f.messages.at(-1)).toContain('Use Copy')
   expect(hidden()).toEqual([3, 4, 5])
-  const { one, hidden: inFile } = await saved()
-  expect(one).toContain('<autoFilter ref="A1:B5">')
-  expect(inFile).toEqual([3, 4, 5])
-  await f.command('univer.command.undo')
-  expect(inGrid()).toBe('A1:B5')
-  expect(hidden()).toEqual([3, 4, 5])
+  await undo()
+  expect(hidden()).toEqual([])
 })
 
 it('a table shows filter buttons on the screen when the file has them on, or once it gets a filter', async () => {

@@ -335,6 +335,7 @@ export const zh = {
   // Tables
   appTableNeedsRows: '表格需要一行表头加至少一行数据。',
   appTableTotalsRow: '不能删除或移动表格的汇总行。',
+  appTableMoveAcrossSheets: 'Sheets无法将此表格移到其他工作表。请使用“复制”，以保留原表格。',
   appTableTooWide: '表格最多1,000列。',
   appTableNameUsed: '此工作簿中已有名为“{name}”的表格或名称。',
   appTableOverlapsSession: '该区域与本次会话创建的表格“{name}”重叠。',

@@ -377,6 +377,8 @@ export const cs = {
   appPictureInserted: 'Obrázek vložen — do souboru se zapíše při uložení (⌘S).',
   appTableNeedsRows: 'Tabulka potřebuje řádek záhlaví a alespoň jeden datový řádek.',
   appTableTotalsRow: 'Řádek souhrnů tabulky nelze odstranit ani přesunout.',
+  appTableMoveAcrossSheets:
+    'Sheets neumí přesunout tuto tabulku na jiný list. Chcete-li zachovat původní tabulku, použijte příkaz Kopírovat.',
   appTableTooWide: 'Tabulka může mít nejvýše 1 000 sloupců.',
   appTableNameUsed: 'V tomto sešitu už existuje tabulka nebo název „{name}“.',
   appTableOverlapsSession: 'Oblast se překrývá s tabulkou „{name}“ vytvořenou v této relaci.',

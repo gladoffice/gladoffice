@@ -109,7 +109,9 @@ the format of its neighbour, not the colour a rule shows`.
 - A duplicated sheet has the file's tables but none made in this session, nor the filter of one: before
   the copy the grid goes back to the sheet's own filter, and the tables' entries are copied.
 - Left out: a duplicated sheet applies the sheet's own filter anew, so rows inserted since then hide there; the button of a table whose filter waits looks the same with and without criteria.
-- A block cut to another sheet leaves its table behind, and the filter with it, which stays where it is.
+- Paste refuses a move that would leave a whole table behind on another sheet.
+  The cut includes rows hidden by a filter, even at the end. Refusal leaves both sheets and
+  Undo untouched. Paste Special can copy values or formats because the source stays in place.
 - The filter of a table, also of one made in this session, never covers its totals row or anything below the table, whoever writes
   there: a person, an Undo, the assistant or the file as it loads. Univer spreads a filter over what is
   written just below it, so a choice hid the totals row, in the file too, and Clear did not bring it
@@ -150,8 +152,8 @@ that was only looked at stays as the file has it`, `side by side, Clear in one t
 other's colour hides`, `a duplicated sheet, which has no table of this session, does not have its filter
 either`, `the filter of a table made in this session is saved as the table's, also after
 a row went`, `a table made in this session keeps its filter to its rows: typed below, a part of it
-selected, a row inserted`, `a table cut to another sheet stays with its filter, and no other row is
-hidden`, `a table shows filter buttons on the screen when the file has them on, or once it gets a
+selected, a row inserted`, `a refused table move leaves Undo to clear the filter`,
+  `a table shows filter buttons on the screen when the file has them on, or once it gets a
 filter`, `a choice after a row was inserted hides no row by what another column hid before`
   (`apps/sheets/tests/table-filters.test.ts`); `a random series of edits leaves
 every filter as the file has it` (`apps/sheets/tests/table-filter-series.test.ts`); `the

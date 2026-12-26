@@ -371,6 +371,8 @@ export const vi = {
   appPictureInserted: 'Đã chèn hình ảnh — sẽ ghi vào tệp khi lưu (⌘S).',
   appTableNeedsRows: 'Một bảng cần một hàng tiêu đề cùng ít nhất một hàng dữ liệu.',
   appTableTotalsRow: 'Không thể xóa hoặc di chuyển hàng tổng của bảng.',
+  appTableMoveAcrossSheets:
+    'Sheets không thể di chuyển bảng này sang trang tính khác. Hãy dùng Sao chép để giữ lại bảng gốc.',
   appTableTooWide: 'Một bảng có thể mở rộng tối đa 1.000 cột.',
   appTableNameUsed: 'Sổ làm việc này đã có bảng hoặc tên "{name}".',
   appTableOverlapsSession: 'Vùng chọn chồng chéo với bảng "{name}" được tạo trong phiên này.',
