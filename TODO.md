@@ -112,7 +112,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Word field check: a lost PAGE field in headers and footers goes unseen — done, field-guard.test.ts "the page number of a footer, lost by the writer, refuses, edited or not"
     - [ ] Docs: a bound text box cut and pasted under Track Changes is bound only in its deleted original. Binding the copy too was built twice and not joined on 2026-12-26: the copy took the binding of another control without an id (alpha/small-docs-1226, ../tmp/rev-docs4).
     - [x] Docs: Accept or Reject after Next settled the inserted cell or row round the highlighted struck word — done, revisions.test.ts
-    - [ ] Docs: where a struck word is all the text of an inserted cell or row, both changes have the same highlight, and Accept or Reject settles the cell or row though Previous went to the word; a caret in any struck word there settles the cell or row too (`currentRevision` in `revisions.ts`).
     - [ ] Moving a commented table under Track Changes can leave the comment start in the inserted table and its end in the deleted one (`record-changes.ts`).
     - [x] Docs: a bound paragraph cut and pasted into a table cell loses its control — done, own-copy-paste.test.ts "a bound paragraph cut and pasted into a table cell keeps its control and binding"
     - [ ] Docs has no control to reverse the columns of an existing table (`w:bidiVisual`, `TableLayout.svelte`).
@@ -175,7 +174,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Found 2026-12-26. Slides: a slide pasted into another deck brings a chart or an embedded workbook as its picture only.
     - [ ] Found 2026-12-26. Slides: the rail pastes the slide copied before, after text was copied in another program.
     - [ ] Found 2026-12-26. PDF OCR: the large title of a scanned page is left out. Measured on 2026-12-26: Tesseract itself gives no box for a title of 96 pt above text of 14 pt, at 100, 150, 200 and 300 dpi; no filter of ours takes it. To be tried: a second pass over the empty bands of the page, scaled down.
-    - [ ] Found 2026-12-26. PDF export of Docs: text in a missing SimSun has a gap at its quotation marks.
     - [ ] Found 2026-12-26. PDF: a form whose check box has the value `☐` and an empty drawing (`FilledUpForm.pdf` of LibreOffice) is shown unchecked, where Poppler draws a cross; how Acrobat shows it is not known.
     - [ ] Found 2026-12-26. Docs: a save made in the background while the pages are being laid out can keep an old page number in the table of contents. A save that took the numbers of the opened file while a layout is pending was written and not joined on 2026-12-26: they are older than those of the last layout, also in a save the person asks for right after typing. Right: the save has the pending layout run first (`pagination-controller.ts`), also behind another tab.
     - [ ] Typing below a Sheets table leaves the new row out of totals, filters and calculated columns (`workbook-ops.ts`, `table-references.ts`).

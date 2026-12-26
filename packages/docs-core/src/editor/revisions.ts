@@ -14,7 +14,8 @@
 import { Extension, type Editor } from '@tiptap/core'
 import type { RevisionInfo } from '@gladoffice/docx-engine'
 import type { Node as PmNode } from '@tiptap/pm/model'
-import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state'
+import { CellSelection } from '@tiptap/pm/tables'
+import { Plugin, PluginKey, type Selection, TextSelection } from '@tiptap/pm/state'
 import { wordNow } from '@gladoffice/platform/wall-time'
 import { t } from '../i18n/locale'
 import { recordable, withoutReopened, recordChanges, type TrackedEdit } from './record-changes'
@@ -206,25 +207,29 @@ export function applyRevisionsBy(editor: Editor, author: string, mode: 'accept' 
   )
 }
 
-/** what selecting a change highlights; the ends of a row's or cell's are no places in text, so
- *  it snaps to the nearest that are */
-const selectionOf = (doc: PmNode, { from, to }: RevisionRange) =>
-  TextSelection.between(doc.resolve(from), doc.resolve(to))
+// Different revisions can cover exactly the same text. Moving the caret replaces the selection.
+const navigated = new WeakMap<Selection, RevisionRange>()
 
-/** the revision that is highlighted (the first of several, as Next picks it), else the one at the
- *  selection's head, else the next one, else the first */
+function selectionOf(doc: PmNode, { from, to, kind }: RevisionRange) {
+  if (kind === 'cellIns') return CellSelection.create(doc, from)
+  if (kind === 'rowIns' && doc.nodeAt(from)!.childCount === 1)
+    return CellSelection.create(doc, from + 1)
+  return TextSelection.between(doc.resolve(from), doc.resolve(to))
+}
+
 function currentRevision(editor: Editor): RevisionRange | null {
+  const { doc, selection } = editor.state
+  const target = navigated.get(selection)
+  if (target) return target
   const ranges = collectRevisions(editor.state.doc)
   if (ranges.length === 0) return null
-  const { doc, selection } = editor.state
-  const { head, empty, from, to } = selection
-  const isHighlighted = (r: RevisionRange) => {
-    const shown = selectionOf(doc, r)
-    return shown.from === from && shown.to === to
-  }
+  const { head, empty } = selection
+  const atHead = ranges.filter((r) => head >= r.from && head <= r.to)
+  if (empty && atHead.length)
+    return atHead.reduce((inner, r) => (r.from >= inner.from && r.to <= inner.to ? r : inner))
   return (
-    (empty ? undefined : ranges.find(isHighlighted)) ??
-    ranges.find((r) => head >= r.from && head <= r.to) ??
+    ranges.find((r) => selectionOf(doc, r).eq(selection)) ??
+    atHead[0] ??
     ranges.find((r) => r.from > head) ??
     ranges[0]
   )
@@ -248,6 +253,13 @@ export function rejectCurrentRevision(editor: Editor): boolean {
 export function nextRevision(editor: Editor, dir: 1 | -1): RevisionRange | null {
   const ranges = collectRevisions(editor.state.doc)
   if (ranges.length === 0) return null
+  const target = navigated.get(editor.state.selection)
+  if (target) {
+    const index = ranges.findIndex(
+      (r) => r.from === target.from && r.to === target.to && r.kind === target.kind,
+    )
+    return ranges[(index + dir + ranges.length) % ranges.length]
+  }
   // compare range starts so adjacent revisions (shared boundary) still advance
   const anchor = editor.state.selection.from
   return dir === 1
@@ -258,6 +270,7 @@ export function nextRevision(editor: Editor, dir: 1 | -1): RevisionRange | null 
 export function selectRevision(editor: Editor, target: RevisionRange): void {
   const tr = editor.state.tr
   tr.setSelection(selectionOf(tr.doc, target))
+  navigated.set(tr.selection, target)
   tr.scrollIntoView()
   tr.setMeta(TRACK_IGNORE, true)
   editor.view.dispatch(tr)

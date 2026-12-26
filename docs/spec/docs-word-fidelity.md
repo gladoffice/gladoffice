@@ -860,9 +860,10 @@ the grid`).
   (`without an assistant, Reject All takes a tracked Replace All back in every place, and Undo each`):
   `accept all settles it, and one Undo and Redo take it back and forth`.
   Accept or Reject of one change, or by author or date, leaves them.
-- **Accept and Reject of one change** settle the one Next or Previous highlighted, and of several with
-  the same highlight the first in the document, as Next picks it. Without a highlight it is the first
-  at the caret, which is the cell or row round a struck word (`revisions.test.ts`):
+- **Accept and Reject of one change** settle the one Next or Previous highlighted,
+  even when both changes cover the same words. A cell or single-cell row uses the cell highlight.
+  At a caret the innermost change comes first (`revisions.test.ts`):
+  `a caret in a struck word settles it before its inserted cell or row`,
   `Accept and Reject settle the change Next and Previous highlight`,
   `of two changes with one highlight the first is settled, as Next picks it`,
   `a selection that is no highlight settles the first change at its head`.

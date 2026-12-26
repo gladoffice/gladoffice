@@ -1030,7 +1030,7 @@ describe('a change inside the cell, row or paragraph of another', () => {
             attrs: cellIns ? {} : { rowRevision: { kind: 'ins', ...change } },
             content: [
               cell([para(...words)], cellIns ? { cellRevision: { kind: 'ins', ...change } } : {}),
-              cell([para(text('Beside'))]),
+              ...(words.length === 1 ? [] : [cell([para(text('Beside'))])]),
             ],
           },
         ],
@@ -1040,9 +1040,24 @@ describe('a change inside the cell, row or paragraph of another', () => {
   }
   const kinds = (editor: Editor) => collectRevisions(editor.state.doc).map((r) => r.kind)
 
+  it('a caret in a struck word settles it before its inserted cell or row', () => {
+    for (const isCell of [true, false])
+      for (const settle of [acceptCurrentRevision, rejectCurrentRevision]) {
+        const editor = open([text('two', [del()])], isCell)
+        gotoRevision(editor, 1)
+        editor.commands.setTextSelection(collectRevisions(editor.state.doc)[1].from + 1)
+        settle(editor)
+        expect(kinds(editor)).toEqual([isCell ? 'cellIns' : 'rowIns'])
+        settle(editor)
+        expect(kinds(editor)).toEqual([])
+        editor.destroy()
+      }
+  })
+
   it('Accept and Reject settle the change Next and Previous highlight', () => {
     for (const isCell of [true, false])
       for (const words of [
+        [text('two', [del()])],
         [text('one '), text('two', [del()]), text(' three')],
         [text('one '), text('two', [del()])],
       ])
@@ -1054,7 +1069,11 @@ describe('a change inside the cell, row or paragraph of another', () => {
               expect(kinds(editor)).toEqual([outer, 'del'])
               const to = dir > 0 ? 1 : editor.state.doc.content.size - 1
               editor.commands.setTextSelection(to)
-              for (let i = 0; i < 2 && gotoRevision(editor, dir)?.kind !== goal; i++);
+              const first = gotoRevision(editor, dir)
+              const target = first?.kind === goal ? first : gotoRevision(editor, dir)
+              expect(target?.kind).toBe(goal)
+              if (words.length === 1)
+                expect(editor.view.dom.querySelector('.selectedCell') !== null).toBe(goal === outer)
               expect(settle(editor)).toBe(true)
               expect(kinds(editor)).not.toContain(goal)
               // a rejected cell or row takes what stands in it along
