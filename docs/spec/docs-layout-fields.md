@@ -121,6 +121,8 @@ with their original instructions and cached results.
   contents whose entries have no anchors (Update Table and `insertToc` write the entry text
   and a tab) an entry names the next paragraph its own field lists (`\b`, `\o`, `\t`) with its text
   and level. It gets a number, its first one too, unless the field's `\n` says it shows none.
+  What an entry shows between its last tab and its page number, the chapter's number and separator
+  of `\s` and `\d` ("2-14"), stays before the new page. The chapter's number itself is the file's.
 - **TIME, DATE** and the other document fields keep their cached results (Word refreshes
   TIME when it prints; we do not).
 
@@ -137,7 +139,8 @@ Acceptance:
   `an entry takes a heading of its own level`,
   `a table of a bookmarked part keeps the pages of that part after a layout`,
   `a line without a page number gets none from a layout`,
-  `a linked line without a page number gets none from a layout`
+  `a linked line without a page number gets none from a layout`,
+  `a line with a chapter number keeps it before its new page, in the file too`
   (`apps/docs/tests/toc-entry-pages.test.ts`); in Chromium, through the CLI's Word to PDF:
   `a Word PDF's table of contents prints the page each heading prints on`
   (`packages/cli/tests/office-export.test.ts`)

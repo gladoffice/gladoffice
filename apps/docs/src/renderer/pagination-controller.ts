@@ -561,7 +561,8 @@ export function mountPagination(context: PaginationContext): () => void {
         return formatPageNumber(nums[idx - 1] ?? idx, fmt)
       }
       const tr = editor.state.tr
-      if (applyTocPageDisplays(tr, tocTargets(editor, doc?.parsed.blocks ?? []), displayAt)) {
+      const opened = doc?.parsed.blocks ?? []
+      if (applyTocPageDisplays(tr, tocTargets(editor, opened), displayAt, opened)) {
         tr.setMeta('addToHistory', false)
         tr.setMeta(NOBODYS, 'page numbers after layout' satisfies NobodysChange)
         editor.view.dispatch(tr)

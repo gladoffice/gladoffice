@@ -3,7 +3,7 @@
 // (docs/spec/docs-layout-fields.md, docs-references-ui.md).
 import { Editor } from '@tiptap/core'
 import { parseDocx } from '@gladoffice/docx-engine'
-import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { updateReferencesToc } from '@gladoffice/docs-core/editor/references'
 import { tocTargets } from '@gladoffice/docs-core/editor/toc-field'
@@ -64,7 +64,7 @@ function named(blocks: Awaited<ReturnType<typeof open>>) {
 /** the lines as shown after a layout that puts block i on page i */
 function refreshed(blocks: Awaited<ReturnType<typeof open>>) {
   const { tr } = editor.state
-  applyTocPageDisplays(tr, tocTargets(editor, blocks), (pos) => String(indexAt(pos)))
+  applyTocPageDisplays(tr, tocTargets(editor, blocks), (pos) => String(indexAt(pos)), blocks)
   editor.view.dispatch(tr)
   return editor.state.doc.children.flatMap(({ attrs: { fieldDisplay: field } }) =>
     field?.kind === 'tocLine' ? `${field.left}=${field.right ?? ''}` : [],
@@ -179,5 +179,25 @@ describe('TOC entry pages', () => {
         heading(1, 'Two', bookmark('_Toc2')),
     )
     expect(refreshed(blocks)).toEqual(['One=2', 'Two='])
+  })
+
+  it('a line with a chapter number keeps it before its new page, in the file too', async () => {
+    const field = (code: string, result: string) =>
+      `${char('begin')}<w:r><w:instrText xml:space="preserve"> ${code} </w:instrText></w:r>${char('separate')}${run(result)}${char('end')}`
+    const entry = (title: string, anchor: string, chapter: string, page: string) =>
+      `<w:p><w:pPr><w:pStyle w:val="TOC1"/></w:pPr><w:hyperlink w:anchor="${anchor}">${run(title)}<w:r><w:tab/></w:r>` +
+      `${field(`SEQ chapter ${anchor} \\* ARABIC`, chapter)}${run('-')}${field(`PAGEREF ${anchor} \\h`, page)}</w:hyperlink></w:p>`
+    const body =
+      entry('One', '_Toc1', '1', '3') +
+      entry('Two', '_Toc2', '2', '14') +
+      heading(1, 'One', bookmark('_Toc1')) +
+      heading(1, 'Two', bookmark('_Toc2'))
+    const blocks = await open(body)
+    expect(refreshed(blocks)).toEqual(['One=1-2', 'Two=2-3'])
+    const { saveBlocks } = pmDocToSavePlan(editor.getJSON() as PmNode, blocks)
+    expect(saveBlocks.slice(0, 2)).toMatchObject([
+      { xml: entry('One', '_Toc1', '1', '2') },
+      { xml: entry('Two', '_Toc2', '2', '3') },
+    ])
   })
 })

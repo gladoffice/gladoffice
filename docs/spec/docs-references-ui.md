@@ -23,7 +23,9 @@ headings inside that bookmark are listed, its name read without regard to case; 
 from the opened file, and one made in the editor holds its paragraph. The table stays as it is, with
 a message, when the bookmark is missing, has no end or covers only part of a heading, or the range of
 `\n` cannot be read. What Word lists for a heading only partly inside the bookmark was not checked:
-the refusal is our choice. The agent's `update_toc` and the CLI's `updateToc` do the same;
+the refusal is our choice. Known limit: the chapter numbers of `\s` ("2-14") are not written, only
+the page; the instruction keeps `\s`, so Word writes them when it updates the field.
+The agent's `update_toc` and the CLI's `updateToc` do the same;
 missing headings or fields show the existing translated messages without mutation.
 Footnote and endnote insertion dispatch their existing callbacks. Citations use the
 engine formatter. A bibliography keeps its heading and lists the sources by author, then year, in the

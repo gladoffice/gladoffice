@@ -45,7 +45,7 @@ import {
 } from '@gladoffice/docs-core/editor/hf-dom'
 import { footnoteLineHeightPx, FOOTNOTE_SEPARATOR_H } from '@gladoffice/docs-core/line-metrics'
 import type { LayoutFields } from '@gladoffice/docs-core/layout-fields'
-import { tocTargets } from '@gladoffice/docs-core/editor/toc-field'
+import { chapterOf, tocTargets } from '@gladoffice/docs-core/editor/toc-field'
 import type { DocState, HfView } from './doc-state'
 import type { BlockIndex } from '@gladoffice/docs-core/pagination-index'
 import { getLang } from '@gladoffice/docs-core/i18n/locale'
@@ -943,7 +943,8 @@ export function buildPrintPageGaps(
     if (top == null || !pageEl || slices.length === 0) continue
     // pageAt is 1-based; pageNoTextOf indexes nums/slices 0-based
     const pageIdx = Math.max(0, Math.min(pageAt(slices, top + 1) - 1, slices.length - 1))
-    pageEl.textContent = pageNoTextOf(pageIdx)
+    pageEl.textContent =
+      chapterOf(editor.state.doc.nodeAt(line)!, parsed.blocks) + pageNoTextOf(pageIdx)
   }
   return firstPageFloats
 }

@@ -133,6 +133,15 @@ export function xmlOfNode(node: { attrs: Record<string, unknown> }, blocks: Bloc
   const own = block?.docxIndex === index ? block : blocks.find((b) => b.docxIndex === index)
   return own?.originalXml ?? ''
 }
+/** what a contents line shows before its page number: the chapter's number and a separator (\s, \d) */
+export function chapterOf(line: PmNode, blocks: Block[]): string {
+  const [before, page] = xmlOfNode(line, blocks).split(/<w:instrText[^>]*>\s*PAGEREF\s/)
+  const afterTabs = before!.split(/<w:tab\s*\/>/)
+  if (page === undefined || afterTabs.length < 2) return ''
+  const texts = [...afterTabs.at(-1)!.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)</g)]
+  const chapter = decodeEntities(texts.map((m) => m[1]!).join('')).trimStart()
+  return line.attrs.fieldDisplay.right?.startsWith(chapter) ? chapter : ''
+}
 /** the document's tables of contents, with the XML of the blocks each takes */
 export function tocTables(doc: PmNode, blocks: Block[]) {
   const tables: { instruction: string; from: number; to: number; region: string[] }[] = []
