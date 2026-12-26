@@ -3,7 +3,7 @@
 // what the user sees, not the formula text (docs/spec/sheets-priority-parity.md).
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ICellData } from '@univerjs/core'
-import { handleCreateConsolidate } from '../src/renderer/data-tools-actions'
+import { handleCreateConsolidate } from '../src/renderer/consolidate-action'
 import { parityWorkbook } from './parity-workbook'
 
 let books: ReturnType<typeof parityWorkbook>[] = []

@@ -222,7 +222,7 @@ export interface ChromeActions {
   listFunctions(): readonly IFunctionInfo[]
   loadFunctionDescriptions(): Promise<void>
   createSubtotal(config: SubtotalConfig): string | null
-  createConsolidate(config: ConsolidateConfig): string | null
+  createConsolidate(config: ConsolidateConfig): Promise<string | null>
   consolidateDefault(): string
   applyHeaderFooter(result: HeaderFooterResult): string | null
   goalSeek(setCell: string, toValue: number, byCell: string): Promise<GoalSeekResult>

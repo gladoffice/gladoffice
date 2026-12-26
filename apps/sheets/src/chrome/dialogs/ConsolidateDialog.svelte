@@ -28,7 +28,7 @@
     return null
   }
 
-  function ok(): void {
+  async function ok(): Promise<void> {
     // A typed but not yet added reference still counts.
     const pending = input.trim()
     let all = references
@@ -43,7 +43,7 @@
       error = t('dlgConsNeedOneRef')
       return
     }
-    error = chrome.actions.createConsolidate({ fn, references: all, leftLabels })
+    error = await chrome.actions.createConsolidate({ fn, references: all, leftLabels })
     if (error === null) chrome.closeDialog()
   }
 </script>

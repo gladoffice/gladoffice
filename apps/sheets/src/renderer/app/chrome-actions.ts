@@ -40,7 +40,6 @@ import {
   listDefinedNames as listDefinedNamesImpl,
   handleApplyFormula as handleApplyFormulaImpl,
   handleCreateSubtotal as handleCreateSubtotalImpl,
-  handleCreateConsolidate as handleCreateConsolidateImpl,
   consolidateDefaultReference as consolidateDefaultReferenceImpl,
   handleApplyAdvancedFilter as handleApplyAdvancedFilterImpl,
   handleInsertSymbol as handleInsertSymbolImpl,
@@ -219,7 +218,10 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
       return runtime ? readLiveFunctionInfos(runtime) : []
     },
     createSubtotal: (config) => handleCreateSubtotalImpl(dataToolsContext(), config),
-    createConsolidate: (config) => handleCreateConsolidateImpl(dataToolsContext(), config),
+    createConsolidate: async (config) => {
+      const { handleCreateConsolidate } = await import('../consolidate-action')
+      return handleCreateConsolidate(dataToolsContext(), config)
+    },
     consolidateDefault: () => consolidateDefaultReferenceImpl(dataToolsContext()),
     applyHeaderFooter: (result) => handleApplyHeaderFooterImpl(pageLayoutContext(), result),
     goalSeek: async (setCell, toValue, byCell) => {
