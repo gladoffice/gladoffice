@@ -7,6 +7,7 @@ import {
   applyRevisionsBy,
   collectRevisions,
   rejectAllRevisions,
+  type RevisionRange,
 } from '@gladoffice/docs-core/editor/revisions'
 import type { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
@@ -722,9 +723,12 @@ describe('the cells of a row', () => {
   const old = (pr: string) => `<w:tcPrChange ${by('Ann')}><w:tcPr>${pr}</w:tcPr></w:tcPrChange>`
   const added = `<w:cellIns ${by('Ann')}/>`
   const split = cell('K1', old(span)).replace('</w:tc>', p('K2') + p('K3') + '</w:tc>')
-  const parts = split + cell('K2', added + old(added)) + cell('K3', added + old(added))
+  const typed = (text: string, tcPr = added + old(added)) =>
+    cell(text, tcPr).replace(run(text), `<w:ins ${by('Ann')}>${run(text)}</w:ins>`)
+  const parts = split + typed('K2') + typed('K3')
   const row2 = `<w:tr>${cell('K4')}${cell('K5')}${cell('K6')}</w:tr>`
   const body = grid(3, `<w:tr>${parts}</w:tr>${row2}`) + TAIL
+  const LATER = (xml: string) => xml.replaceAll('T00:00:00Z', 'T09:00:00Z')
   const SETTLE = { accept: acceptAllRevisions, reject: rejectAllRevisions }
 
   for (const mode of ['accept', 'reject'] as const)
@@ -748,8 +752,6 @@ describe('the cells of a row', () => {
   it('a split as Word writes it: rejected by one cell, it keeps the struck words of the first', async () => {
     const struck = (text: string) =>
       `<w:p><w:del ${by('Ann')}>${run(text).replaceAll('w:t', 'w:delText')}</w:del></w:p>`
-    const typed = (text: string) =>
-      cell(text, added + old(added)).replace(run(text), `<w:ins ${by('Ann')}>${run(text)}</w:ins>`)
     const first = cell('K1', old(span)).replace('</w:tc>', `${struck('K2')}${struck('K3')}</w:tc>`)
     const word = grid(3, `<w:tr>${first}${typed('K2')}${typed('K3')}</w:tr>${row2}`) + TAIL
     const partial = await act(word, (editor) => {
@@ -771,7 +773,8 @@ describe('the cells of a row', () => {
   })
 
   it("a cell inserted beside a split, and another author's in it, are settled apart", async () => {
-    const two = cell('K1', old('<w:gridSpan w:val="2"/>')) + cell('K2', added) + cell('K3', added)
+    const two =
+      cell('K1', old('<w:gridSpan w:val="2"/>')) + typed('K2', added) + typed('K3', LATER(added))
     await act(grid(3, `<w:tr>${two}</w:tr>${row2}`) + TAIL, (editor) => {
       const { doc } = editor.state
       applyRevisions(editor, [collectRevisions(doc).at(-1)!], 'accept')
@@ -791,6 +794,76 @@ describe('the cells of a row', () => {
       rejectAllRevisions(editor)
       expect(editor.state.doc.firstChild!.firstChild!.childCount).toBe(1)
     })
+  })
+
+  /** rejects one change of the first row at a time: the span, then the last inserted cell */
+  const rejectOne = async (body: string, look: (editor: Editor) => void) => {
+    for (const kind of ['tablePrChange', 'cellIns'])
+      await act(body, (editor) => {
+        const found = collectRevisions(editor.state.doc).filter((r) => r.kind === kind)
+        applyRevisions(editor, [kind === 'cellIns' ? found.at(-1)! : found[0]!], 'reject')
+        look(editor)
+      })
+  }
+
+  it('an added cell split again without tracking keeps what is typed in its new half', async () => {
+    const again = await act(body, (editor) => {
+      const cells = editor.state.doc.firstChild!.firstChild!
+      const second = 2 + cells.child(0).nodeSize
+      editor.view.dispatch(
+        editor.state.tr.setSelection(CellSelection.create(editor.state.doc, second)),
+      )
+      expect(splitCellsInto(1, 2, false)(editor.state, editor.view.dispatch)).toBe(true)
+      const half = second + editor.state.doc.nodeAt(second)!.nodeSize
+      editor.commands.insertContentAt(half + 2, 'Budget')
+      expect(editor.state.doc.firstChild!.firstChild!.child(2).textContent).toBe('Budget')
+    })
+    await rejectOne(open(again), (editor) => expect(texts(editor)).toContain(':Budget'))
+  })
+
+  it('a cell beside a split whose middle is merged with the cell above keeps its place and words', async () => {
+    const above = `<w:tr>${cell('K4')}${cell('K5')}${cell('K6')}${cell('K7')}</w:tr>`
+    const four = grid(4, `${above}<w:tr>${parts}${typed('K8')}</w:tr>`) + TAIL
+    await act(four, (editor) => {
+      const { doc } = editor.state
+      const row = 1 + doc.firstChild!.firstChild!.nodeSize
+      const second = row + 1 + doc.nodeAt(row)!.child(0).nodeSize
+      const above = 2 + doc.firstChild!.firstChild!.child(0).nodeSize
+      editor.view.dispatch(editor.state.tr.setSelection(CellSelection.create(doc, above, second)))
+      expect(mergeCells(editor.state, editor.view.dispatch)).toBe(true)
+      const span = collectRevisions(editor.state.doc).find(({ kind }) => kind === 'tablePrChange')!
+      const before = editor.state.doc
+      applyRevisions(editor, [span], 'reject')
+      expect(editor.state.doc.eq(before)).toBe(true)
+    })
+  })
+
+  it("a fill of an added cell is settled apart, also in the split's own minute", async () => {
+    const fill = `<w:shd w:val="clear" w:fill="FF0000"/>${added}${old(added)}`
+    for (const tcPr of [fill, fill.replace(old(added), LATER(old(added)))]) {
+      const filled = grid(3, `<w:tr>${split}${typed('K2', tcPr)}${typed('K3')}</w:tr>${row2}`)
+      const xml = await act(filled + TAIL, (editor) => {
+        const { doc } = editor.state
+        const isFill = (r: RevisionRange) =>
+          r.kind === 'tablePrChange' && doc.nodeAt(r.from)!.textContent === 'K2'
+        applyRevisions(editor, [collectRevisions(doc).find(isFill)!], 'reject')
+        expect(collectRevisions(editor.state.doc)).toHaveLength(4)
+      })
+      expect(xml).not.toContain('FF0000')
+      expect(xml.match(/K\d/g)).toHaveLength(8)
+    }
+  })
+
+  it('a split whose added cell holds words of another author, or untracked ones, loses none of them', async () => {
+    for (const words of [`<w:ins ${by('Bob')}>${run('Mine')}</w:ins>`, run('Mine')]) {
+      const held = typed('K2').replace('</w:p>', words + '</w:p>')
+      const shared = grid(3, `<w:tr>${split}${held}${typed('K3')}</w:tr>${row2}`) + TAIL
+      await rejectOne(shared, (editor) => expect(texts(editor)).toContain(':K2Mine'))
+      await act(shared, (editor) => {
+        const done = applyRevisionSelection(editor, { ids: ['r1'] }, 'reject')
+        expect(done).toHaveProperty('error')
+      })
+    }
   })
 
   it('an agent that names one change of a split settles and counts all of it', async () => {

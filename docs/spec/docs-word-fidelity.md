@@ -883,9 +883,16 @@ range`.
   the span (`Reject All rejoins a split cell and keeps its original paragraphs`). The words that Word
   strikes in the first cell are changes of their own
   (`a split as Word writes it: rejected by one cell, it keeps the struck words of the first`).
-  Where the marks do not tell a whole split of one author, a rejected insertion leaves its cell empty and an
-  accepted one keeps its text (`a file that no longer tells the split empties a rejected cell`,
-  `a cell inserted beside a split, and another author's in it, are settled apart`). Known limit: two splits in
+  The cells are one split only when the marks say so: one author and one time, as Word writes them, as many
+  inserted cells in a run of columns as the old span says, no other property change on an added cell, and in
+  the added cells only that author's tracked words. In every other case each mark is settled by itself: a
+  rejected insertion leaves its cell empty and an accepted one keeps its text
+  (`a file that no longer tells the split empties a rejected cell`,
+  `a cell inserted beside a split, and another author's in it, are settled apart`,
+  `an added cell split again without tracking keeps what is typed in its new half`,
+  `a cell beside a split whose middle is merged with the cell above keeps its place and words`,
+  `a fill of an added cell is settled apart, also in the split's own minute`,
+  `a split whose added cell holds words of another author, or untracked ones, loses none of them`). Known limit: two splits in
   one row, or a split in a table of one row, are not recognised, so Reject All leaves their cells too. A pending split leaves
   other rows independent (`a pending split allows rejecting another row's height`). For other changes of grid (another
   indent, span or merge), Accept settles the changes, Reject leaves them pending and Reject All names them. The

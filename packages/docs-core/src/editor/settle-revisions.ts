@@ -5,7 +5,8 @@
 import type { Editor } from '@tiptap/core'
 import { Fragment, type Node as PmNode, type ResolvedPos } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
-import { resolvePropChangeXml } from '@gladoffice/docx-engine'
+import { TableMap } from '@tiptap/pm/tables'
+import { resolvePropChangeXml, type RevisionInfo } from '@gladoffice/docx-engine'
 import { cellClipTwips } from './convert/to-pm'
 import {
   FLAG_MARKS,
@@ -120,59 +121,86 @@ const RAW_PROPS = {
   docTableHeader: ['rawTcPr', 'w:tcPrChange'],
 } as const
 
-/** the cells that a tracked split of cell `i` put in after it; none when it is no whole split */
-function splitOff(row: PmNode, i: number): PmNode[] {
-  const cell = row.child(i)
-  const span = cell.attrs.prChange?.old?.colspan ?? 1
-  const added = row.children.slice(i + 1, i + span)
-  const isWhole =
-    added.length === span - 1 &&
-    [cell, ...added].every(({ attrs }) => attrs.colspan === 1 && attrs.rowspan === 1) &&
-    added.every(({ attrs }) => attrs.cellRevision?.kind === 'ins')
-  return isWhole ? added : []
-}
-
 /** A table change needs its old properties and, for a split cell, the insertions beside it. */
 export function hasWayBack(doc: PmNode, r: RevisionRange, ranges: RevisionRange[]): boolean {
   if (r.kind !== 'tablePrChange') return true
-  const { old } = doc.nodeAt(r.from)!.attrs.prChange
+  const { prChange, colspan, rowspan } = doc.nodeAt(r.from)!.attrs
+  const { old } = prChange
   if (!old?.colspan) return !!old
-  const at = doc.resolve(r.from)
-  const next = at.index() + 1
-  const added = splitOff(at.parent, at.index()).map((_, i) => at.posAtIndex(next + i))
-  const isTaken = (pos: number) =>
-    ranges.some(({ kind, from }) => kind === 'cellIns' && from === pos)
-  return added.length > 0 && added.every(isTaken)
+  if (colspan !== 1 || rowspan !== 1) return false
+  let pos = r.to
+  for (let i = 1; i < old.colspan; i++) {
+    const added = ranges.find((change) => change.from === pos && change.kind === 'cellIns')
+    if (!added) return false
+    const next = doc.nodeAt(pos)!.attrs
+    if (next.colspan !== 1 || next.rowspan !== 1) return false
+    pos = added.to
+  }
+  return true
 }
 
-/** `ranges` with the rest of each split they touch: one author's split of a cell is one change,
- *  though Word marks every cell of it, and a file with part of the marks no longer tells it. */
+/** Whether an inserted cell holds nothing but what `author` put in. */
+function holdsOnly(cell: PmNode, author: string): boolean {
+  const isOther = (change: RevisionInfo | null | undefined) => change && change.author !== author
+  let isOnly = true
+  cell.descendants((node) => {
+    const mark = (name: string) => node.marks.find(({ type }) => type.name === name)
+    if (node.isInline || node.isLeaf) isOnly &&= mark('ins')?.attrs.author === author
+    if (mark('del') || mark('rprChange') || node.attrs.pPrChange) isOnly = false
+    if (isParagraph(node) && (isOther(markRevision(node, 'ins')) || markRevision(node, 'del')))
+      isOnly = false
+  })
+  return isOnly
+}
+
+/** The changes of the tracked split that the cell at `at` is part of. Word gives all its marks one
+ *  author and time; in doubt there is no split, as rejecting it takes the added cells away. */
+function splitChanges(at: ResolvedPos): RevisionRange[] {
+  const row = at.parent
+  let first = at.index()
+  while (first > 0 && row.child(first).attrs.cellRevision?.kind === 'ins') first--
+  const { author, date, old } = (row.child(first).attrs.prChange ?? {}) as Partial<
+    RevisionInfo & { old: Record<string, unknown> | null }
+  >
+  if (!old?.colspan || !author || !date) return []
+  const isOf = (change: RevisionInfo) => change.author === author && change.date === date
+  let end = first + 1
+  for (; end < row.childCount; end++) {
+    const { cellRevision } = row.child(end).attrs
+    if (cellRevision?.kind !== 'ins' || !isOf(cellRevision)) break
+  }
+  const cells = row.children.slice(first, end)
+  const map = TableMap.get(at.node(-1))
+  const column = (i: number) => map.colCount(at.posAtIndex(i) - at.start(-1))
+  const isWhole =
+    at.index() < end &&
+    cells.length === old.colspan &&
+    column(end - 1) - column(first) === cells.length - 1 &&
+    cells.every(({ attrs }) => attrs.colspan === 1 && attrs.rowspan === 1) &&
+    cells.slice(1).every((cell) => {
+      const { prChange } = cell.attrs
+      const isSplits = !prChange || (isOf(prChange) && !Object.keys(prChange.old).length)
+      return isSplits && holdsOnly(cell, author)
+    })
+  if (!isWhole) return []
+  return cells.flatMap((cell, i) => {
+    const from = at.posAtIndex(first + i)
+    const range = { from, to: from + cell.nodeSize, author }
+    return [
+      ...(cell.attrs.prChange ? [{ ...range, kind: 'tablePrChange' as const }] : []),
+      ...(i ? [{ ...range, kind: 'cellIns' as const }] : []),
+    ]
+  })
+}
+
+/** `ranges` with the rest of each split they touch: a file with part of its marks no longer tells it. */
 export function withWholeSplits(doc: PmNode, ranges: RevisionRange[]): RevisionRange[] {
-  const place = ({ kind, from }: RevisionRange) => `${kind} ${from}`
-  const out = new Map(ranges.map((r) => [place(r), r]))
+  const out = new Map(ranges.map((r) => [`${r.kind} ${r.from}`, r]))
   for (const { kind, from } of ranges) {
     if (kind !== 'cellIns' && kind !== 'tablePrChange') continue
     const at = doc.resolve(from)
-    const row = at.parent
-    if (row.type.name !== 'docTableRow') continue
-    let first = at.index()
-    while (first > 0 && row.child(first).attrs.cellRevision?.kind === 'ins') first--
-    const added = splitOff(row, first)
-    if (!added.length || at.index() > first + added.length) continue
-    const { author, date } = row.child(first).attrs.prChange
-    const isTheirs = (change: { author?: string } | null) => change?.author === author
-    if (!added.every(({ attrs }) => isTheirs(attrs.cellRevision))) continue
-    if (kind === 'tablePrChange' && !isTheirs(at.nodeAfter!.attrs.prChange)) continue
-    for (let i = first; i <= first + added.length; i++) {
-      const start = at.posAtIndex(i)
-      const cell = row.child(i)
-      const add = (kind: RevisionRange['kind']) => {
-        const r = { from: start, to: start + cell.nodeSize, kind, author: author ?? '', date }
-        out.set(place(r), out.get(place(r)) ?? r)
-      }
-      if (isTheirs(cell.attrs.prChange)) add('tablePrChange')
-      if (i > first) add('cellIns')
-    }
+    if (at.parent.type.name !== 'docTableRow') continue
+    for (const r of splitChanges(at)) out.set(`${r.kind} ${r.from}`, r)
   }
   return [...out.values()]
 }
