@@ -526,6 +526,8 @@ export const es = {
     'Quitar duplicados requiere el modo de carga completa — este libro es demasiado grande y se carga parcialmente de forma progresiva.',
   appCellPicturesNoMove:
     'Esta acción solo mueve valores y se perderían las imágenes colocadas en las celdas. Selecciona un rango sin ellas.',
+  appCellPicturesNoCopy:
+    'Las imágenes de las celdas no se copian. Usa Cortar y Pegar para moverlas.',
   appDedupeSelectRows: 'Selecciona primero las filas que quieres comprobar.',
   appNoDuplicates: 'No se encontraron filas duplicadas en la selección.',
   appDuplicatesRemoved: 'Se quitaron {count} fila(s) duplicada(s).',

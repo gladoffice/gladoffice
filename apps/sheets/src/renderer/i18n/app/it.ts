@@ -525,6 +525,8 @@ export const it = {
     'La rimozione dei duplicati richiede la modalità a caricamento completo — questa cartella di lavoro è troppo grande e viene caricata parzialmente in streaming.',
   appCellPicturesNoMove:
     'Questa operazione sposta solo i valori e le immagini inserite nelle celle andrebbero perse. Seleziona un intervallo che non le contenga.',
+  appCellPicturesNoCopy:
+    'Le immagini nelle celle non vengono copiate. Usa Taglia e Incolla per spostarle.',
   appDedupeSelectRows: 'Seleziona prima le righe da controllare per i duplicati.',
   appNoDuplicates: 'Nessuna riga duplicata trovata nella selezione.',
   appDuplicatesRemoved: '{count} riga/e duplicata/e rimossa/e.',

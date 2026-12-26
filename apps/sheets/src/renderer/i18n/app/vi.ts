@@ -489,6 +489,8 @@ export const vi = {
     'Xóa các giá trị trùng lặp cần chế độ tải đầy đủ — sổ làm việc này quá lớn và được tải từng phần theo luồng.',
   appCellPicturesNoMove:
     'Thao tác này chỉ di chuyển giá trị và sẽ làm mất các hình ảnh được đặt trong ô. Hãy chọn một vùng không chứa chúng.',
+  appCellPicturesNoCopy:
+    'Hình ảnh trong ô không được sao chép. Hãy dùng Cắt và Dán để di chuyển chúng.',
   appDedupeSelectRows: 'Trước tiên hãy chọn các hàng để kiểm tra trùng lặp.',
   appNoDuplicates: 'Không tìm thấy hàng trùng lặp nào trong vùng chọn.',
   appDuplicatesRemoved: 'Đã xóa {count} hàng trùng lặp.',

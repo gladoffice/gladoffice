@@ -496,6 +496,8 @@ export const id = {
     'Menghapus duplikat memerlukan mode muat penuh — buku kerja ini terlalu besar dan dimuat sebagian secara streaming.',
   appCellPicturesNoMove:
     'Tindakan ini hanya memindahkan nilai dan akan menghilangkan gambar yang ditempatkan di dalam sel. Pilih rentang yang tidak berisi gambar tersebut.',
+  appCellPicturesNoCopy:
+    'Gambar di dalam sel tidak disalin. Gunakan Potong dan Tempel untuk memindahkannya.',
   appDedupeSelectRows: 'Pilih dahulu baris yang akan diperiksa duplikatnya.',
   appNoDuplicates: 'Tidak ada baris duplikat pada pilihan.',
   appDuplicatesRemoved: '{count} baris duplikat dihapus.',

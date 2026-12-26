@@ -521,6 +521,8 @@ export const ja = {
     '重複の削除には完全読み込みモードが必要です。このブックは大きすぎるため、ストリーミング読み込みのみ行われました。',
   appCellPicturesNoMove:
     'この操作では値のみが移動するため、セル内に配置された画像は失われます。画像を含まない範囲を選択してください。',
+  appCellPicturesNoCopy:
+    'セル内の画像はコピーされません。移動するには、切り取りと貼り付けを使用してください。',
   appDedupeSelectRows: '先に重複を確認する行を選択してください。',
   appNoDuplicates: '選択範囲に重複行はありません。',
   appDuplicatesRemoved: '重複行を{count}行削除しました。',

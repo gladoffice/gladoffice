@@ -523,6 +523,8 @@ export const nl = {
     'Het verwijderen van dubbele waarden vereist de volledig geladen modus — deze werkmap is te groot en wordt gedeeltelijk streamend geladen.',
   appCellPicturesNoMove:
     'Hierbij worden alleen waarden verplaatst en zouden de in cellen geplaatste afbeeldingen verloren gaan. Selecteer een bereik zonder deze afbeeldingen.',
+  appCellPicturesNoCopy:
+    'Afbeeldingen in cellen worden niet gekopieerd. Gebruik Knippen en Plakken om ze te verplaatsen.',
   appDedupeSelectRows: 'Selecteer eerst de rijen die u op dubbele waarden wilt controleren.',
   appNoDuplicates: 'Geen dubbele rijen gevonden in de selectie.',
   appDuplicatesRemoved: '{count} dubbele rij(en) verwijderd.',
