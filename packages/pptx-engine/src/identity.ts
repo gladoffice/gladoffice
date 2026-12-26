@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
 /**
  * Durable identity (design step 0): ids resolved from the element's own bytes,
  * so they survive save→reopen, reparse, and group/ungroup.
@@ -53,7 +51,10 @@ const CREATION_ID_RE = /<a16:creationId[^>]*\bid="\{?([0-9A-Fa-f-]{36})\}?"/
 export function elementDurableId(el: SlideElement): string | null {
   const xml = el.anchor?.originalXml
   if (!xml) {
-    // Without source XML the persisted cNvPr id still identifies the element.
+    // Group children carry no byte slice of their own (it lives inside the parent
+    // group's XML); their persisted <p:cNvPr id> — parsed as nvId, unique within
+    // the slide part — still identifies them durably. (creationId continuity
+    // while grouped is a known follow-up: the GUID sits in the parent's bytes.)
     const nvId = (el as { nvId?: number | string }).nvId
     return nvId != null ? `e_${nvId}` : null
   }
@@ -136,7 +137,13 @@ export function ensureCreationId(el: SlideElement): void {
   el.anchor.originalXml = xml.slice(0, close) + creationIdXml() + xml.slice(close)
 }
 
-/** The group's current XML may have a creationId added since the child was parsed. */
+/**
+ * Durable id for a group child. Children carry no byte slice of their own —
+ * their bytes (including any a16:creationId) live inside the parent group's
+ * XML — so locate the child's <p:cNvPr> there by its parsed nvId (unique per
+ * slide part) and scope the creationId search to that block. Falls back to
+ * elementDurableId's nvId form, so the id is at worst the same as before.
+ */
 export function groupChildDurableId(grp: SlideElement, child: SlideElement): string | null {
   const nvId = (child as { nvId?: number | string }).nvId
   const xml = grp.anchor?.originalXml
