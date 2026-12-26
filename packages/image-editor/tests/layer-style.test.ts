@@ -152,7 +152,7 @@ describe('layer styles', () => {
       t: (k: string) => k,
     } as unknown as ToolContext
     doc.active = 1
-    await openLayerStyle(ctx)
+    await openLayerStyle(ctx, doc.layer)
     const { values, session } = opened!.props
     expect(values.stroke).toMatchObject({ on: false, size: 3, position: 'outside' })
     const on = { ...values, stroke: { ...values.stroke, on: true, size: 2 } }
@@ -269,6 +269,20 @@ describe('layer style on a phone', () => {
 })
 
 describe('layer style button', () => {
+  it('Layer style applies to the layer chosen before the dialog loads', async () => {
+    const { mountEditor, stubBrowser } = await import('./harness')
+    stubBrowser()
+    const { $, doc } = mountEditor({ doc: picture() })
+    $('[data-pe-layer-style]')!.click()
+    $('[data-pe-layer="0"] [data-pe-layer-thumb]')!.click()
+    await waitFor(() => expect($('[data-pe-style-on="colorOverlay"]')).not.toBeNull())
+    expect(doc.active).toBe(0)
+    $('[data-pe-style-on="colorOverlay"]')!.click()
+    $('[data-pe-adjust-ok]')!.click()
+    await waitFor(() => expect(doc.layers[1]!.style?.colorOverlay).toBeDefined())
+    expect(doc.layers[0]!.style).toBeUndefined()
+  })
+
   it("the Layer style button shows the row badge's fx mark, not a sparkle", async () => {
     const { mountEditor, stubBrowser } = await import('./harness')
     stubBrowser()
