@@ -17,7 +17,7 @@ import { Input, InputNumber } from '@univerjs/design'
 import { BASE_FORMULA_INPUT_NAME } from '@univerjs/sheets-data-validation'
 import { ComponentManager } from '@univerjs/ui'
 import { typedNumber } from '@gladoffice/platform/digits'
-import { formatCellValue, patternType } from '@gladoffice/sheets-core/number-format'
+import { formatCellValue, isCalendarDatePattern } from '@gladoffice/sheets-core/number-format'
 import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 import { regionNumber } from './region-typing'
 import { plainNumber } from './text-to-columns'
@@ -40,7 +40,7 @@ const CF_NUMBERS =
 /** The library keeps digits, a point and a minus of what the reader returns: `1e-7` would be lost. */
 const digits = new Intl.NumberFormat('en-US', { useGrouping: false, maximumFractionDigits: 20 })
 
-/** A header of texts may stand above the dates; a column of texts is not read to its end. */
+/** Enough to tell a column of dates; a long one is not read to its end. */
 const ROWS_LOOKED_AT = 1000
 
 const numberField = InputNumber as unknown as NumberField
@@ -49,7 +49,7 @@ const drawNumberField = numberField.render
 export function installPanelNumbers(injector: Injector, date1904: () => boolean): void {
   const plain = (text: string) => plainNumber(text, date1904())
 
-  /** Whether the first number of the cells, or else the last cell looked at, has a date format. */
+  /** Whether every number of the cells has a date format, or without one the last cell looked at. */
   const holdDates = (ranges: IRange[] | undefined, sheetId?: string) => {
     const book = injector
       .get(IUniverInstanceService)
@@ -64,10 +64,15 @@ export function installPanelNumbers(injector: Injector, date1904: () => boolean)
       first + ROWS_LOOKED_AT - 1,
       sheet.getRowCount() - 1,
     )
-    let row = first
-    while (row < last && typeof sheet.getCellRaw(row, column)?.v !== 'number') row++
-    const pattern = sheet.getComposedCellStyle(row, column)?.n?.pattern
-    return !!pattern && patternType(pattern).startsWith('date')
+    const isDate = (row: number) =>
+      isCalendarDatePattern(sheet.getComposedCellStyle(row, column)?.n?.pattern ?? '')
+    let found = false
+    for (let row = first; row <= last; row++) {
+      if (typeof sheet.getCellRaw(row, column)?.v !== 'number') continue
+      if (!isDate(row)) return false
+      found = true
+    }
+    return found || isDate(last)
   }
   /** A date only where its text is read as the very number again. */
   const shown = (value: string | number | undefined, dates: boolean) => {
@@ -128,8 +133,11 @@ export function installPanelNumbers(injector: Injector, date1904: () => boolean)
       ranges,
       ...rest
     }: { value: string; onChange(value: string): void } & Covered) => {
-      const store = (next: Texts) => onChange(next.value!)
-      const [written, change] = useTyped({ value }, store, holdDates(ranges))
+      const [written, change] = useTyped(
+        { value },
+        (next) => onChange(next.value!),
+        holdDates(ranges),
+      )
       return createElement(Input, {
         ...rest,
         value: written.value!,

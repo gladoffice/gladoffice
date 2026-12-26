@@ -416,6 +416,31 @@ it("the rule list writes a rule's number as the Region does", () => {
   expect(locale.t(`${describe}.equal`, 46143 as never, cells(1))).toBe('is 46143')
 })
 
+it('a date above a column of numbers leaves its limit a number', () => {
+  const { runtime, injector, date1904 } = validationBook()
+  installPanelNumbers(injector, date1904)
+  const locale = injector.get(LocaleService)
+  const describe = 'sheets-conditional-formatting-ui.preview.describe'
+  locale.load({
+    [locale.getCurrentLocale()]: {
+      'sheets-conditional-formatting-ui': { preview: { describe: { greaterThan: '> {0}' } } },
+    },
+  } as never)
+  const sheet = runtime.univerAPI.getActiveWorkbook()!.getActiveSheet()
+  const date = { n: { pattern: 'dd.mm.yyyy' } }
+  const limit = () => {
+    const column = { startRow: 0, endRow: 3, startColumn: 0, endColumn: 0 }
+    return locale.t(`${describe}.greaterThan`, 100 as never, [column] as never)
+  }
+  sheet.getRange('A1:A4').setValues([[{ v: 46143, s: date }], [50], [100], [200]])
+  expect(limit()).toBe('> 100')
+  sheet.getRange('A2:A4').setValues([[{ v: 46144, s: date }], ['offen'], [{ v: 46145, s: date }]])
+  expect(limit()).toBe('> 9.4.1900')
+  // no number yet: the format the empty cells wait with
+  sheet.getRange('A1:A4').setValues([['Datum'], [''], [''], [{ v: '', s: date }]])
+  expect(limit()).toBe('> 9.4.1900')
+})
+
 it('a filter read from a file compares sizes with its number and keeps every other text as written', () => {
   const f = ribbonOpsFixture(true, (univer) => univer.registerPlugin(UniverSheetsFilterPlugin))
   ends.push(() => f.dispose())

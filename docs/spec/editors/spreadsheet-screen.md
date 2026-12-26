@@ -191,9 +191,10 @@ statistics, whichever they are`.
   stores it. A formula keeps English notation, as in a cell.
 - Over cells of dates, the limit of a filter condition, of a number rule of the conditional formats
   (in the list too) and of a decimal or whole number validation (in its name too) is shown as the
-  Region's short date, with the time where it has one; `1.5` came back as 46143. The first number in the
-  first column of the covered cells decides by its format, as a header may stand above; without one
-  in the first 1,000 rows, the last cell looked at. A number no text of the Region gives back
+  Region's short date, with the time where it has one; `1.5` came back as 46143. The first 1,000 rows of
+  the first column of the covered cells decide: there every number has a date format, as a date may
+  also be the heading of a column of numbers. Without a number, the format of the last cell looked at
+  decides. A number no text of the Region gives back
   exactly, or below 1, stays a number. The stored number never changes, and a rule or condition opened and
   accepted untouched changes nothing. The panels pass the covered cells on (the two patches below);
   Data Validation's names its rule. The alert at a refused cell still writes the number.
@@ -225,7 +226,8 @@ as a cell does and shows the Region's decimal`, `a field that counts in per cent
 sign as its unit`, `Data Validation takes a decimal comma and keeps the plain number`, `a filter
 condition with a decimal comma hides the smaller numbers only`, `the rule list writes a rule's
 number as the Region does`, `a filter on a column of dates shows its limit as a date and keeps the
-number`, `a decimal rule on cells of dates shows its limits as dates, in its name too`, `a filter read from a file compares sizes with its number and keeps
+number`, `a decimal rule on cells of dates shows its limits as dates, in its name too`, `a date above a
+column of numbers leaves its limit a number`, `a filter read from a file compares sizes with its number and keeps
 every other text as written`; (`dialog-results.test.ts`) `reads a value as the Region's cells do`,
   `finds a text of the column as it is written, also one that reads as a date, a time or a per cent`.
 
