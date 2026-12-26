@@ -3,6 +3,7 @@
 // be copied says so before the copy (docs/spec/editors/spreadsheet.md, duplicated sheets).
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
+import { parseRange } from '../src/domain/cell-address'
 import { applyCellEditsToXlsx } from '../src/gateway/xlsx-gateway'
 import { sheetCopyProblems } from '../src/glad/sheet-copy'
 
@@ -75,6 +76,19 @@ const DRAWING_RELS = {
 }
 
 describe('a copied sheet', () => {
+  it("the save refuses to cut a copied sheet's sparkline to another sheet", async () => {
+    const saved = await copyData(await workbook(DRAWING_RELS))
+    const op = {
+      kind: 'move-range',
+      from: parseRange('C1'),
+      to: parseRange('B2'),
+      toSheet: 'Other',
+    } as const
+    await expect(
+      applyCellEditsToXlsx(saved.buffer, [], [{ sheetName: 'Copy', ops: [op] }]),
+    ).rejects.toThrow(/sparkline/)
+  })
+
   it('draws its sparklines, linked text boxes and filtered charts from its own cells', async () => {
     const saved = await copyData(await workbook(DRAWING_RELS))
     const zip = await JSZip.loadAsync(saved.buffer)
