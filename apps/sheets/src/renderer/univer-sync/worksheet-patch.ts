@@ -614,8 +614,7 @@ export function patchWorksheetRangeInner(
               // Plain-arithmetic formulas also recompute: the engine handles
               // them at full parity, and Excel's own recalc-on-open shows
               // #VALUE! where a stale cache still holds a number (comma-
-              // decimal text summed before the cells went text). Array
-              // masters with a usable cache never reach here (held).
+              // decimal text summed before the cells went text).
               cell.value === null ||
               cell.value === undefined ||
               (typeof cell.value === 'string' && EXCEL_ERROR_LITERALS.has(cell.value)) ||

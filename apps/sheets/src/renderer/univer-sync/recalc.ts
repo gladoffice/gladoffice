@@ -7,7 +7,7 @@ import type { WorkbookRangeResult } from '../../shared/desktop-api'
 import { changesStructure, isSheetRemoved, journalSize, toRecalcUserInput } from '../edit-journal'
 import { cellKey, recalcReadRanges, closureFetchRanges } from '../formula-closure'
 import { t } from '../i18n/locale'
-import { heldCells } from '../held-cells'
+import { cellAreas, isHeld } from '../held-cells'
 import { nameNow } from '../moved-file-state'
 import {
   type UniverRuntime,
@@ -59,7 +59,7 @@ export function heldNotice(
   within?: { readonly sheetId: string; readonly range: IRange },
 ): string | null {
   if (within && journalSize(state.editJournal) === 0) return null
-  const held = heldCells(runtime, state).filter(
+  const held = cellAreas(runtime, state, isHeld).filter(
     (area) =>
       !within || (area.sheetId === within.sheetId && Rectangle.intersects(area, within.range)),
   )

@@ -4,6 +4,7 @@ import { CellValueType } from '@univerjs/core'
 import { functionDate } from '@univerjs/engine-formula'
 import { usesLocaleDependentFunction } from '../formula-closure'
 import { extractFunctionNames } from '@gladoffice/sheets-core/formula-functions'
+import { mayBeArray } from '@gladoffice/xlsx-gateway/glad/spill-rule'
 import { byShape, INDEX_AS_RANGE_END, NODE, nodesOf } from '../formula-parser'
 import { TABLE_ROWS } from '../table-references'
 import type { BaseAstNode } from '@univerjs/engine-formula'
@@ -112,9 +113,9 @@ const BY_CELL =
   /^(?:(?:R_\d+|[-+*/^&=<>%]+|ABS|CEILING|CHAR|CODE|CONCATENATE|COS|DATE|DATEVALUE|DAY|EXACT|EXP|FIND|FLOOR|HOUR|INT|ISBLANK|ISERROR|ISNUMBER|ISTEXT|LEFT|LEN|LN|LOG|LOG10|LOWER|MID|MINUTE|MOD|MONTH|NOT|POWER|PROPER|REPLACE|RIGHT|ROUND|ROUNDDOWN|ROUNDUP|SEARCH|SIGN|SIN|SQRT|SUBSTITUTE|TEXT|TIME|TRIM|TRUNC|UPPER|VALUE|WEEKDAY|YEAR)\d+|(?:COUNTIF|SUMIF)1|COUNTIFS\d*[13579]|SUMIFS\d*[02468]|MATCH0)$/
 const BY_CELL_IN_A_CELL = /^(?:(?:CHOOSE|IF|IFERROR|IFNA)\d+|AVERAGEIF1|HLOOKUP0|RANK0|VLOOKUP0)$/
 
-/** Whether Excel takes one cell of this range (`SUM(B2:B5*2)`) or of what a function makes of it,
- *  as the file does not have the formula as an array. Our engine goes through all of it. */
-function isCutToOneCell(range: BaseAstNode): boolean {
+/** Excel takes one cell of a range in SUM(B2:B5*2) unless entered as an array. In an array
+ *  the operations on the way to SUM must work element by element, as in SUMPRODUCT. */
+function isCutToOneCell(range: BaseAstNode, array: boolean): boolean {
   const passed: string[] = []
   // the functions take all of a constant, `{1;2}`; for a cell Excel takes its first, not our own row
   const isConstant = range.getToken().startsWith('{')
@@ -123,22 +124,22 @@ function isCutToOneCell(range: BaseAstNode): boolean {
     const argument = name + reader.getChildren().indexOf(node)
     const isOfLambda = (reader.nodeType as number) === NODE.root && !!reader.getParent()
     if (isOfLambda || READS_RANGE.test(argument))
-      return !/^(?:AGGREGATE|LOOKUP|SUMPRODUCT)$/.test(name)
-        ? !isConstant && passed.length > 0
-        : !passed.every((of) => BY_CELL.test(of))
+      return array || /^(?:AGGREGATE|LOOKUP|SUMPRODUCT)$/.test(name)
+        ? !passed.every((of) => BY_CELL.test(of))
+        : !isConstant && passed.length > 0
     passed.push(argument)
   }
   return isConstant || !passed.every((of) => BY_CELL.test(of) || BY_CELL_IN_A_CELL.test(of))
 }
 
 /** Whether the engine takes this part of a formula for something else than Excel does. */
-function isUnknown(node: BaseAstNode, _at: number, all: BaseAstNode[]): boolean {
+function isUnknown(node: BaseAstNode, all: BaseAstNode[], array: boolean): boolean {
   const [kind, token] = [node.nodeType as number, node.getToken()]
   const isUnion = ({ nodeType }: BaseAstNode) => (nodeType as number) === NODE.union
   const isRange = isUnion(node) || (kind === NODE.parameter && all.some(isUnion))
   const isSide = isUnion(node.getParent() ?? node) && !isUnion(node)
   const isMany = isRange || (!isSide && /^(?:INDEX$|OFFSET$|\{)/i.test(token))
-  if (isMany && isCutToOneCell(node)) return true
+  if (isMany && isCutToOneCell(node, array)) return true
   // what Univer calls a function, or a name, that it does not have; a table named in a text is none
   if (kind === NODE.function) return /^(?:Error|INDIRECT)$/i.test(token)
   if (kind === NODE.union) {
@@ -164,28 +165,30 @@ function isUnknown(node: BaseAstNode, _at: number, all: BaseAstNode[]): boolean 
 }
 
 /// Whether the engine's result of a formula would not be Excel's, whatever the inputs.
-export const engineLacksFormula = byShape(
-  (formula, tree) =>
-    // Google Sheets exports unevaluable functions as
-    // IFERROR(__xludf.DUMMYFUNCTION("..."), <literal>); recalculating turns
-    // the float-repr literal (46235.0) into a string that numfmt skips.
-    // The cached <v> IS the computed value — keep it, like Excel does.
-    formula.includes('__xludf.') ||
-    callsOutsideSource(formula) ||
-    usesLocaleDependentFunction(formula) ||
-    // a LAMBDA can lose a variable; Jan:Mar!B2 is other cells when a sheet comes or goes, and
-    // Jan!B2:Jan!B5 is not
-    /LAMBDA|(?<!!\$?[A-Z]*\$?\d*):(?:[\p{L}\p{N}_.\\]+|(?:[^:"']|'')*')!/iu.test(formula) ||
-    (tree !== undefined && (!tree || nodesOf(tree).some(isUnknown))),
-)
+const lacksFormula = (array: boolean) =>
+  byShape(
+    (formula, tree) =>
+      // Google Sheets exports unevaluable functions as
+      // IFERROR(__xludf.DUMMYFUNCTION("..."), <literal>); recalculating turns
+      // the float-repr literal (46235.0) into a string that numfmt skips.
+      // The cached <v> IS the computed value — keep it, like Excel does.
+      formula.includes('__xludf.') ||
+      callsOutsideSource(formula) ||
+      usesLocaleDependentFunction(formula) ||
+      // a LAMBDA can lose a variable; Jan:Mar!B2 is other cells when a sheet comes or goes, and
+      // Jan!B2:Jan!B5 is not
+      /LAMBDA|(?<!!\$?[A-Z]*\$?\d*):(?:[\p{L}\p{N}_.\\]+|(?:[^:"']|'')*')!/iu.test(formula) ||
+      (array && mayBeArray(formula)) ||
+      (tree === undefined
+        ? array
+        : !tree || nodesOf(tree).some((node, _, all) => isUnknown(node, all, array))),
+  )
+export const engineLacksFormula = lacksFormula(false)
+const lacksArray = lacksFormula(true)
 
 /// A formula is held to the file's value only where the engine lacks it and the file has one; with
-/// nothing to keep, the engine's attempt beats a blank cell. An array master (legacy CSE
-/// or dynamic array) with a usable cache always keeps it, like Excel showing
-/// the cached spill on open: the engine's array-context evaluation is
-/// unreliable (AGGREGATE/ROW-division idioms collapse to the IFERROR
-/// fallback), and a master re-spilling while a viewport install left its
-/// followers holding cached values reports #SPILL!.
+/// nothing to keep, the engine's attempt beats a blank cell. A multi-cell array keeps its
+/// results together: a master spilling over cached followers reports #SPILL!.
 export function formulaCellKeepsCache(cell: {
   readonly formula?: string | undefined
   readonly arrayRef?: string | undefined
@@ -195,7 +198,10 @@ export function formulaCellKeepsCache(cell: {
   // Excel's own answer without the connection is the file's last value, an error one included.
   if (cell.value !== null && cell.value !== undefined && callsOutsideSource(cell.formula))
     return true
-  return hasUsableCachedValue(cell.value) && (!!cell.arrayRef || engineLacksFormula(cell.formula))
+  if (!hasUsableCachedValue(cell.value)) return false
+  if (!cell.arrayRef) return engineLacksFormula(cell.formula)
+  const [first, last = first] = cell.arrayRef.split(':')
+  return first !== last || lacksArray(cell.formula)
 }
 
 /// Functions whose value comes from outside the workbook and is never computed here by design:

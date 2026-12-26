@@ -200,6 +200,30 @@ it('a formula of a copied sheet that names a table keeps its value, and says so'
   expect(saved).toMatch(/<f>SUM\((?!Items\[)[^[]+\[Cost\]\)<\/f><v>15<\/v>/)
 }, 60_000)
 
+it('a one-cell array sums the products again when an operand changes', async () => {
+  const f = 'SUM(B2:B4*C2:C4)'
+  const file = trickyBook({
+    D1: 'Total',
+    I1: { f, ref: 'I1', v: 65000 },
+    I2: { f, v: 40000 },
+    I3: { f: 'I1+1', v: 65001 },
+  })
+  const b = await liveWorkbook(file)
+  expect(await b.save()).toEqual(file)
+  await put(b, 'Ledger', 'B2', 500)
+  expect(values(b, 'I1 I2 I3')).toEqual([87500, 40000, 87501])
+  expect(cellXml(await b.save(), 'I1')).toBe(cellXml(file, 'I1'))
+})
+
+it('editing an array preserves its fixed range or dynamic marker', async () => {
+  const b = await liveWorkbook(trickyBook())
+  await put(b, 'Ledger', 'F1', '=B2:B4*3')
+  await put(b, 'Ledger', 'G1', '=B2:B4*3')
+  const saved = await b.save()
+  expect(cellXml(saved, 'F1')).toBe('<c r="F1"><f t="array" ref="F1:F3">B2:B4*3</f></c>')
+  expect(cellXml(saved, 'G1')).toBe('<c r="G1" cm="1"><f t="array" ref="G1">B2:B4*3</f></c>')
+})
+
 describe('a formula typed here', () => {
   it('that fills more cells than its own does so in the file', async () => {
     const b = await liveWorkbook(trickyBook({}, { Price: 'Ledger!$B$2:$B$5' }))

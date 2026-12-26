@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { expectBudget } from '../../../tools/testing/perf-gate.mjs'
 import { trickyBook } from './helpers/formula-book'
 import type { Edit } from './helpers/formula-oracle'
-import { heldCells } from '../src/renderer/held-cells'
+import { cellAreas, isHeld } from '../src/renderer/held-cells'
 import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
 import { enterCell, text } from './helpers/enter-cell'
 import { perform } from './helpers/perform-edit'
@@ -93,7 +93,7 @@ describe('formulas held to the value of the file', () => {
     const notice = 'last calculation in Excel'
     const b = await after(typed(1, 1, '1'))
     expect(b.messages.at(-1)).toContain(notice)
-    expect(b.messages.at(-1)).toMatch(/ \(Ledger!E1, Ledger!F1:F3, Ledger!G1:G4, .*Ledger!E3/)
+    expect(b.messages.at(-1)).toMatch(/ \(Ledger!F1:F3, Ledger!G1:G4, .*Ledger!E3/)
     await perform(b, { ...typed(0, 0, '0.5'), sheet: 'Rates' })
     await perform(b, { kind: 'delete', axis: 'row', sheet: 'Stock', at: 2, count: 1 })
     await b.settle()
@@ -235,7 +235,7 @@ describe('formulas held to the value of the file', () => {
         count: 1,
       })
     const start = performance.now()
-    const areas = heldCells(b.runtime, b.state())
+    const areas = cellAreas(b.runtime, b.state(), isHeld)
     expectBudget(expect, 'finding 3,000 held cells, ms', performance.now() - start, 500)
     expect(areas.filter(({ startColumn }) => startColumn === 10)).toHaveLength(11)
   }, 60_000)
@@ -306,6 +306,39 @@ describe('formulas held to the value of the file', () => {
     await perform(b, edit)
     await b.settle()
     expect(values()).toEqual([['#SPILL!'], [7], ['']])
+  })
+
+  it('of an array give way to a paste over its first cell', async () => {
+    const b = await after({
+      kind: 'paste',
+      sheet: 'Ledger',
+      box: { r0: 1, c0: 1, r1: 2, c1: 1 },
+      row: 0,
+      column: 5,
+    })
+    const range = b.sheet('Ledger').getRange('F1:F3')
+    expect(range.getValues()).toEqual([[400], [100], [null]])
+    expect(b.edits()).toHaveLength(2)
+    await b.run('univer.command.undo')
+    expect(range.getValues()).toEqual([[800], [200], [600]])
+  })
+
+  it('of an array give way to a fill over its first cell', async () => {
+    const b = await liveWorkbook(
+      trickyBook({
+        I1: { f: 'B2:C2*3', ref: 'I1:J1', v: 1200 },
+        J1: 300,
+        I2: { f: 'B3:C3*2', ref: 'I2:J2', v: 200 },
+        J2: 50,
+      }),
+    )
+    await perform(b, { kind: 'fill', sheet: 'Ledger', box: { r0: 0, c0: 8, r1: 1, c1: 8 } })
+    await b.settle()
+    const range = b.sheet('Ledger').getRange('I2:J2')
+    expect(range.getValues()).toEqual([[300, 75]])
+    await b.run('univer.command.undo')
+    await b.settle()
+    expect(range.getValues()).toEqual([[200, 50]])
   })
 
   it('of an array end where a value stands in its way, as Excel then finds it blocked', async () => {

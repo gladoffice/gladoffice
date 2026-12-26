@@ -30,7 +30,7 @@ import {
 } from './edit-journal'
 import type { FormatFault } from './format-rules'
 import { fileFormulaAt } from './file-cells'
-import { heldCells } from './held-cells'
+import { cellAreas, isHeld as held } from './held-cells'
 import { t } from './i18n/locale'
 import { deletedAsErrors } from './table-references'
 import { showToast } from '@gladoffice/ui/toast-bus'
@@ -122,6 +122,7 @@ export async function handleSave(
     return edit.style || edit.styleReset ? [{ ...rest, writeValue: false }] : []
   })
   const runtime = ctx.univerRef.current
+  const arrays = state.arrayFormulas
   const asWritten = runtime ? deletedAsErrors(runtime, state) : (formula: string) => formula
   for (const edit of edits) if (edit.formula) edit.formula = asWritten(edit.formula)
   const bulkConstantFills = toSaveBulkConstantFills(state.editJournal)
@@ -253,7 +254,12 @@ export async function handleSave(
       // the second phase needs the first phase's output as a session of its own
       ...(splitSave ? { reopen: true } : {}),
       edits,
-      heldCells: heldCells(ctx.univerRef.current, state),
+      heldCells: cellAreas(
+        runtime,
+        state,
+        (cell, ...at) =>
+          held(cell) || !!(cell?.f && arrays.size && fileFormulaAt(state, ...at, arrays)),
+      ),
       bulkConstantFills,
       structuralOps,
       chartEdits,
