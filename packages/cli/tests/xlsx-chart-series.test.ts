@@ -47,6 +47,48 @@ const seriesNames = (xml: string) =>
   [...xml.matchAll(/<c:ser>[\s\S]*?<c:tx>[\s\S]*?<c:v>([^<]*)<\/c:v>/g)].map((m) => m[1])
 
 describe('editChart seriesData', () => {
+  it('switches a combo using cells changed in the same batch', async () => {
+    const out = await combo()
+    const result = await apply(out, [
+      { op: 'setCell', address: 'B2', value: 987 },
+      { ...edit, switchRowColumn: true },
+    ])
+    expect(result.code, result.stdout).toBe(0)
+    expect(chartXml(out)).toContain('<c:pt idx="0"><c:v>987</c:v>')
+  })
+
+  it('refuses to switch a combo with unequal series lengths', async () => {
+    const out = await combo()
+    const before = readFileSync(out)
+    const result = await apply(out, [
+      { ...edit, seriesData: [{ index: 0, valuesRange: 'B2:B3', categoriesRange: 'A2:A3' }] },
+      { ...edit, switchRowColumn: true },
+    ])
+    expect(result.json().message).toContain('same length')
+    expect(readFileSync(out)).toEqual(before)
+  })
+
+  it('reads and edits a secondary axis combo in the default namespace', async () => {
+    const out = await combo()
+    const xml = chartXml(out)
+      .replace('xmlns:c=', 'xmlns=')
+      .replaceAll(/<(\/?)c:/g, '<$1')
+      .replace(/<catAx><axId val="100000003"\/>.*?<\/catAx>/, '')
+      .replaceAll('100000003', '100000001')
+      .replace('<tx><v>q2</v></tx>', '<tx><strRef><f>sales!C1</f></strRef></tx>')
+    setChart(out, xml)
+    const read = await run(['sheet', 'read', out, '--json'])
+    expect(read.json().detail.features.charts[0].seriesPlots[1].secondaryAxis).toBe(true)
+    const result = await apply(out, [
+      { ...edit, seriesData: [{ index: 2, name: 'Third', valuesRange: 'D2:D4' }] },
+    ])
+    expect(result.code, result.stdout).toBe(0)
+    const line = chartXml(out).split('<c:lineChart>')[1]!
+    expect(seriesNames(line)).toEqual(['q2', 'Third'])
+    expect(line).toContain('!C1</c:f>')
+    expect(line).toContain('<c:axId val="100000001"/><c:axId val="100000004"/></c:lineChart>')
+  })
+
   it('adds and removes lines on the secondary axis and keeps untouched series on rename', async () => {
     const out = await combo()
     const read = await run(['sheet', 'read', out, '--json'])

@@ -141,7 +141,7 @@ export const CHART_DESIGN: RibbonTab = {
           disabled: (c) =>
             !canEditChart(c) ||
             c.s.selectedChart?.seriesFixed === true ||
-            !canTranspose(c.s.selectedChart?.categoryCount),
+            !canTranspose(c.s.selectedChart!.series),
         }),
         large('appFormatPane', 'appFormatPaneDetail', '🎨', 'chart-format-pane', {
           disabled: (c) => !canEditChart(c),

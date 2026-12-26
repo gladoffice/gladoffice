@@ -35,7 +35,7 @@ export type ChartGridValue = string | number | boolean | null | undefined
 /// renderer's WorkbookVisualObject.chart (structurally identical).
 export interface ChartSeriesVisualState {
   name: string
-  /// `c:tx` cell reference when the name carries no cached text.
+  /// `c:tx` cell reference for a linked name.
   nameRef?: string | undefined
   categories: string[]
   values: number[]
@@ -352,6 +352,7 @@ export interface ChartStateEdit {
   seriesSet?:
     | {
         name: string
+        nameRef?: string | undefined
         values: number[]
         blanks?: number[] | undefined
         categories?: string[] | undefined
@@ -375,7 +376,7 @@ export type ComboPlotFamily = 'barChart' | 'lineChart'
 /// Document order the save pipeline writes combo plot groups in.
 const COMBO_PLOT_ORDER: readonly ComboPlotFamily[] = ['barChart', 'lineChart']
 
-/// Switch Row/Column: cache-based transpose — old series names become the
+/// Switch Row/Column: old series names become the
 /// categories, each old category becomes a series (cell references cannot
 /// survive a transpose). The result must fit the writer's 1–24 series.
 export function transposeChartSeries(
@@ -383,8 +384,8 @@ export function transposeChartSeries(
   seriesLabel: (n: number) => string,
 ): NonNullable<ChartStateEdit['seriesSet']> | null {
   const seriesNames = series.map((entry, index) => entry.name || seriesLabel(index + 1))
-  const categories = series[0]?.categories ?? []
-  if (!canTranspose(categories.length)) return null
+  if (!canTranspose(series)) return null
+  const categories = series[0]!.categories
   return categories.map((category, index) => ({
     ...seriesPlot(series[Math.min(index, series.length - 1)]!),
     name: (category || seriesLabel(index + 1)).slice(0, 255),
@@ -514,15 +515,8 @@ export function applyChartStateEdit(
   // styling — matching the save-side rewrite).
   const baseSeries: ChartSeriesVisualState[] = edit.seriesSet
     ? edit.seriesSet.map((entry) => ({
-        name: entry.name,
+        ...entry,
         categories: entry.categories ?? fallbackCategories.slice(0, entry.values.length),
-        values: entry.values,
-        ...(entry.blanks === undefined ? {} : { blanks: entry.blanks }),
-        ...(entry.valuesRef === undefined ? {} : { valuesRef: entry.valuesRef }),
-        ...(entry.categoriesRef === undefined ? {} : { categoriesRef: entry.categoriesRef }),
-        ...(entry.color === undefined ? {} : { color: entry.color }),
-        ...(entry.plot === undefined ? {} : { plot: entry.plot }),
-        ...(entry.secondaryAxis === undefined ? {} : { secondaryAxis: entry.secondaryAxis }),
       }))
     : chart.series
   const valueAxis = mergeValueAxis(chart.valueAxis, edit.valueAxis)
@@ -567,7 +561,7 @@ export function applyChartStateEdit(
         ...(index === 0 && edit.explosionPct !== undefined
           ? { explosionPct: edit.explosionPct }
           : {}),
-        ...(data?.name === undefined ? {} : { name: data.name }),
+        ...(data?.name === undefined ? {} : { name: data.name, nameRef: undefined }),
         // New values bring their own blank markers.
         ...(data?.values === undefined ? {} : { values: data.values, blanks: data.blanks }),
         // Replacing the categories orphans the parsed outer-level spans.

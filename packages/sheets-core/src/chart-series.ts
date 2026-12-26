@@ -73,6 +73,27 @@ const numbers = (vector: readonly ChartGridValue[]) =>
 const labels = (vector: readonly ChartGridValue[]) =>
   vector.map((value) => cutText(String(value ?? ''), 255))
 
+async function rangeData(
+  read: ChartRangeReader,
+  row: Omit<ChartSeriesRow, 'source'>,
+  original?: ChartSeriesVisualState,
+) {
+  const vector = (range?: string, ref?: string) =>
+    range?.trim() ? read(range.trim(), row.sheetId) : ref && read(ref)
+  const values = await vector(row.valuesRange, original?.valuesRef)
+  const categories = await vector(row.categoriesRange, original?.categoriesRef)
+  const nameRef = !row.name || row.name === original?.name ? original?.nameRef : undefined
+  return {
+    ...(nameRef && { nameRef, name: labels((await read(nameRef)).vector)[0]! }),
+    ...(values && {
+      values: numbers(values.vector),
+      blanks: blanksOf(values.vector).blanks,
+      valuesRef: values.ref,
+    }),
+    ...(categories && { categories: labels(categories.vector), categoriesRef: categories.ref }),
+  }
+}
+
 /// A full replacement drops details such as error bars and individual point labels.
 export const seriesReplaceable = (chart: ChartVisualState): boolean =>
   !chart.seriesFixed && chartSupportsSeriesReplace(chart.chartTypes)
@@ -88,37 +109,17 @@ export async function buildSeriesSet(
   for (const [at, row] of rows.entries()) {
     const original = row.source === null ? undefined : current[row.source]
     const name = row.name?.trim() || original?.name || seriesName(at + 1)
-    const valuesRange = row.valuesRange?.trim()
-    const categoriesRange = row.categoriesRange?.trim()
-    if (!original && !valuesRange)
+    if (!original && !row.valuesRange?.trim())
       throw new ChartSeriesError('needs-values', `The series "${name}" needs a values range.`, name)
-    let values = original?.values ?? []
-    let blanks: { blanks?: number[] | undefined } = original?.blanks
-      ? { blanks: original.blanks }
-      : {}
-    let valuesRef = original?.valuesRef
-    if (valuesRange) {
-      const got = await read(valuesRange, row.sheetId)
-      values = numbers(got.vector)
-      blanks = blanksOf(got.vector)
-      valuesRef = got.ref
-    }
-    let categories = original?.categories
-    let categoriesRef = original?.categoriesRef
-    if (categoriesRange) {
-      const got = await read(categoriesRange, row.sheetId)
-      categories = labels(got.vector)
-      categoriesRef = got.ref
-    }
+    const data = await rangeData(read, row, original)
     entries.push({
       ...seriesPlot(original ?? entries.at(-1) ?? current[0]!),
       name: cutText(name, 255),
-      values,
-      ...blanks,
-      ...(categories === undefined ? {} : { categories }),
-      ...(valuesRef === undefined ? {} : { valuesRef }),
-      ...(categoriesRef === undefined ? {} : { categoriesRef }),
-      ...(original?.color === undefined ? {} : { color: original.color }),
+      values: original?.values ?? data.values!,
+      blanks: original?.blanks,
+      categories: original?.categories,
+      color: original?.color,
+      ...data,
     })
   }
   if (entries.length === 0) throw new ChartSeriesError('keep-one', 'A chart keeps one series.')
@@ -149,15 +150,14 @@ export function seriesDataProblem(
   if (!switchRowColumn && !reshapes(count, entries)) return undefined
   if (!seriesReplaceable(chart))
     return 'adding or removing a series needs a chart with one plot (not a combo chart)'
-  if (switchRowColumn)
-    return canTranspose(chart.series[0]?.categories.length)
-      ? undefined
-      : 'Switch Row/Column needs 1 to 24 categories.'
+  if (switchRowColumn) return canTranspose(chart.series) ? undefined : SWITCH_PROBLEM
   const removed = new Set(entries.filter((e) => e.remove).map((e) => e.index))
   if (removed.size >= count && !entries.some((e) => e.index >= count))
     return 'a chart keeps at least one series'
   return undefined
 }
+
+const SWITCH_PROBLEM = 'Switch Row/Column needs 1 to 24 categories and series of the same length.'
 
 /// editChart.seriesData as a chart edit: renames and repoints are per-series edits; an added
 /// or removed series makes the whole set (`seriesSet`), as Select Data writes it.
@@ -167,7 +167,14 @@ export async function seriesDataEdit(
   read: ChartRangeReader,
   seriesName: (n: number) => string,
 ): Promise<{ series: SeriesEdits } | { seriesSet: SeriesSet }> {
-  if (switchRowColumn) return { seriesSet: transposeChartSeries(current, seriesName)! }
+  if (switchRowColumn) {
+    const live = await Promise.all(
+      current.map(async (s) => ({ ...s, ...(await rangeData(read, {}, s)) })),
+    )
+    const seriesSet = transposeChartSeries(live, seriesName)
+    if (!seriesSet) throw new Error(SWITCH_PROBLEM)
+    return { seriesSet }
+  }
   if (reshapes(current.length, entries)) {
     const removed = new Set(entries.filter((e) => e.remove).map((e) => e.index))
     const edits = new Map(entries.map((e) => [e.index, e]))
@@ -182,17 +189,10 @@ export async function seriesDataEdit(
   }
   const series: SeriesEdits[number][] = []
   for (const entry of entries) {
-    const values = entry.valuesRange && (await read(entry.valuesRange, entry.sheetId))
-    const categories = entry.categoriesRange && (await read(entry.categoriesRange, entry.sheetId))
     series.push({
       index: entry.index,
       ...(entry.name === undefined ? {} : { name: entry.name }),
-      ...(values
-        ? { values: numbers(values.vector), ...blanksOf(values.vector), valuesRef: values.ref }
-        : {}),
-      ...(categories
-        ? { categories: labels(categories.vector), categoriesRef: categories.ref }
-        : {}),
+      ...(await rangeData(read, entry)),
     })
   }
   return { series }

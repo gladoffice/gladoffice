@@ -241,6 +241,7 @@ export const workbookChartEditSchema = z
         z
           .object({
             name: captionSchema,
+            nameRef: z.string().max(512).optional(),
             values: z.array(z.number().finite()).max(1_000),
             /// The empty cells among `values`, which hold 0 there.
             blanks: z.array(z.number().int().min(0)).optional(),
