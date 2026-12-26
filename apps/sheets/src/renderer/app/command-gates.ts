@@ -132,7 +132,8 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       if (replacements.some((item) => refused(deps, item.subUnitId, item))) event.cancel = true
       return
     }
-    if (event.id === SET_RANGE_VALUES_COMMAND || event.id === SET_RANGE_VALUES_MUTATION) {
+    // Not the mutation: a renamed sheet and Undo restate formulas that stood there before.
+    if (event.id === SET_RANGE_VALUES_COMMAND) {
       if (options?.fromFormula) return
       const { subUnitId } = event.params as { subUnitId?: string }
       const id = subUnitId ?? runtime.univerAPI.getActiveWorkbook()!.getActiveSheet().getSheetId()
