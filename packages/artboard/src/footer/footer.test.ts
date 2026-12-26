@@ -2,7 +2,9 @@
 // Header and Footer (docs/spec/editors.md, Header and Footer).
 import { describe, expect, it, vi } from 'vitest'
 import { layoutElements, builtinLayouts } from '../layouts/layouts'
+import { contrastRatio, mixColors } from '../utils/color'
 import { createDocument, createPage, createText } from '../utils/factory'
+import { OFFICE_THEME } from '../utils/theme'
 import { withPageNumber } from '../text/field'
 import type { TextElement } from '../types'
 import { applyFooter, footerOf } from './footer'
@@ -25,6 +27,38 @@ describe('header and footer', () => {
       vi.unstubAllGlobals()
       vi.useRealTimers()
     }
+  })
+
+  it('header and footer boxes are readable on a dark slide, grey on a light one', () => {
+    const doc = createDocument({ width: 1920, height: 1080 })
+    doc.kind = 'deck'
+    const gradient = {
+      type: 'linear' as const,
+      angle: 90,
+      stops: [{ offset: 0, color: '#101820' }],
+    }
+    const grounds = ['#ffffff', '#f4ecd8', '#146244', '#000000', gradient, 'transparent']
+    doc.pages = grounds.map((background) => ({ ...createPage(), background }))
+    const apply = () => {
+      applyFooter(doc, doc.pages, { date: false, number: true, footer: 'A', notOnTitle: false })
+      return doc.pages.map((p) => p.elements.map((e) => (e as TextElement).color))
+    }
+    const colors = apply()
+    expect([colors[0], colors[1], colors[5]]).toEqual(Array(3).fill(['#7f7f7f', '#7f7f7f']))
+    for (const i of [2, 3, 4]) {
+      const ground = i === 4 ? '#101820' : (grounds[i] as string)
+      const [text, number] = colors[i]!
+      expect(number).toBe(text)
+      expect(contrastRatio(text!, ground)).toBeGreaterThan(4)
+      // softened: not the theme's full white
+      expect(text).not.toBe('#ffffff')
+    }
+    // the theme's own light colour, here under its dark name
+    doc.theme = structuredClone(OFFICE_THEME)
+    doc.theme.colors.dk1 = '#ffd700'
+    doc.theme.colors.lt1 = '#101010'
+    doc.pages = [{ ...createPage(), background: '#000000' }]
+    expect(apply()[0]![0]).toBe(mixColors('#ffd700', '#000000', 0.3))
   })
 
   it('header and footer boxes go on every slide but the title', () => {
