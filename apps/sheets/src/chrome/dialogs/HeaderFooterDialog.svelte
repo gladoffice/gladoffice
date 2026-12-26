@@ -32,7 +32,7 @@
 
   const chrome = getChrome()
   const t = $derived(chrome.t)
-  const { header, footer } = chrome.actions.headerFooter()
+  const { header, footer, error: unread } = chrome.actions.headerFooter()
   const values: Record<SectionKey, string> = $state({
     'header-left': header?.left ?? '',
     'header-center': header?.center ?? '',
@@ -41,7 +41,7 @@
     'footer-center': footer?.center ?? '',
     'footer-right': footer?.right ?? '',
   })
-  let error: string | null = $state(null)
+  let error: string | null = $state(unread)
   let focused: SectionKey = 'header-center'
   const inputs: Partial<Record<SectionKey, HTMLInputElement>> = {}
 
@@ -69,6 +69,7 @@
   }
 
   function ok(): void {
+    if (unread !== null) return
     const patch: HeaderFooterResult = {
       header: toParts(values['header-left'], values['header-center'], values['header-right']),
       footer: toParts(values['footer-left'], values['footer-center'], values['footer-right']),
