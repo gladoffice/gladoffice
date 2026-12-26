@@ -180,6 +180,31 @@ function hangingStop(editor: Editor, vertical: boolean, drawn = () => new DOMRec
   }
 }
 
+it('a stop hung before a space and a digit stays hung, with its own width behind it', () => {
+  const editor = editorWith('文文文字。 3')
+  const p = layout(editor, 45, false)
+  const original = Range.prototype.getBoundingClientRect
+  Range.prototype.getBoundingClientRect = function () {
+    const hung = p.querySelector('.doc-cjkhang')
+    const at = editor.view.posAtDOM(this.startContainer, this.startOffset) - 1
+    if (at < 3) return new DOMRect(at * 10, 0, 10, 12)
+    if (hung)
+      return at < 6
+        ? new DOMRect([30, 45, 45][at - 3], 0, [15, 0, 4][at - 3], 12)
+        : new DOMRect(0, 12, 10, 12)
+    return new DOMRect((at - 3) * 10, 12, 10, 12)
+  }
+  try {
+    editor.storage.cjkPunctShrink.hangPunct = true
+    document.dispatchEvent(new Event(DOC_CSS_COMMITTED_EVENT))
+    const stop = p.querySelector<HTMLElement>('.doc-cjkhang')
+    expect(stop?.textContent).toBe('。')
+    expect(stop?.style.getPropertyValue('--doc-hang')).toBe('10px')
+  } finally {
+    Range.prototype.getBoundingClientRect = original
+  }
+})
+
 it('a stop hangs after a footnote mark in horizontal text', () => {
   const note = { type: 'docNoteRef', attrs: { id: '1' } }
   expect(hangingStop(editorWith('文字。', note), false)).toBe('。')

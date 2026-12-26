@@ -3648,6 +3648,18 @@ th.cell-rev-del {
   margin-inline-start: var(--doc-autospace-pad, 0.125em);
 }
 
+/* A hung stop has no advance (cjk-punct-shrink.ts); this space has the stop's. At the end
+   of a line it hangs, elsewhere it keeps the next character off the stop. Not font-size 0:
+   Firefox then does not let the space hang. line-height 0: an exact one made the line taller. */
+.doc-cjkhang::after {
+  content: ' ';
+  font-size: 1px;
+  line-height: 0;
+  letter-spacing: 0;
+  word-spacing: var(--doc-hang);
+  white-space: pre-wrap;
+}
+
 /* a space with a hangul neighbour advances 0.5em in Word whatever the run font
    (line-metrics hangulSpaceOffsets); the half-width space face supplies that
    advance. Keep it a plain baseline inline: line-height:0 or vertical-align:top

@@ -188,6 +188,12 @@ sets 34 and hangs the stop, and its pages broke differently from Word's.
   in a paragraph with note marks or pictures skips per-character layout reads. If mixed
   text or hard breaks prevent simulation, these paragraphs skip hanging. Other horizontal
   paragraphs keep the per-line rule.
+- A hung stop has no advance of its own, and a space with the stop's advance follows it (CSS,
+  not text). At the end of a line that space hangs too; where the stop stands inside a line, it
+  keeps the next character off the stop. Without it a digit, a Latin letter or a space, which
+  is narrower than a stop, still fitted the line and was drawn on the stop (2026-12-26).
+- The per-line rule counts the gap between East Asian and Latin characters, keeps a stop hung
+  when spaces follow it, and lets it go once the line has room for it.
 - Paragraphs up to 20,000 characters are measured.
 - The hang is a decoration of the editor's DOM, so the canvas, the pagination preview,
   printing and the PDF export break the same lines. In fixture 09 all 159 lines of the
@@ -203,6 +209,11 @@ Acceptance:
 - `a stop that fits the line does not hang`
 - `the first line is shorter by its indent`
 - `a paragraph with non-East-Asian text or a space is not simulated`
+- `a stop hung before a space and a digit stays hung, with its own width behind it`
+  (`apps/docs/tests/shrink-view.test.ts`)
+- `keeps a hung stop until the line has room for it` (`apps/docs/tests/cjk-punct-shrink.test.ts`)
+- `Docs hangs no stop under the digits, Latin letters or spaces after it`
+  (`e2e/web/docs-print-text.spec.ts`)
 - `a stop hangs after a footnote mark in horizontal text` (`apps/docs/tests/shrink-view.test.ts`)
 - `a stop hangs after a REF field that wraps onto the second line`
 - `typing a stop after 50 footnotes hangs it without reading character rectangles`

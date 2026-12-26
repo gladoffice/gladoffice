@@ -187,8 +187,8 @@ export interface ShrinkLineChars {
 export interface HangLineChars {
   natural: number
   avail: number
-  /** natural advance of the line's last glyph when it already hangs (decorated) */
-  hungWidth: number | null
+  /** the line's last glyph already hangs (decorated), so everything before it fits */
+  hung: boolean
   /** natural widths of the pull candidate chain; empty = no candidate */
   candWidths: number[]
   /** the chain ends with a stop / closing bracket that may hang */
@@ -198,9 +198,7 @@ export interface HangLineChars {
 /** Word's hang rule (no compressPunctuation): the chain's trailing stop hangs
  *  at zero advance once everything before it fits the line. */
 export function decideCjkHang(line: HangLineChars): 'keep' | 'pull' | null {
-  if (line.hungWidth !== null) {
-    return line.natural - line.hungWidth <= line.avail + NOISE ? 'keep' : null
-  }
+  if (line.hung) return line.natural > line.avail - NOISE ? 'keep' : null
   if (!line.candEndsWithStop || line.candWidths.length === 0) return null
   const body = line.candWidths.slice(0, -1).reduce((s, w) => s + w, 0)
   return line.natural + body <= line.avail + NOISE ? 'pull' : null
@@ -416,8 +414,10 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
       signature: (s) => [s.from, s.perChar, s.baseLs],
       decoration: (s) =>
         Decoration.inline(s.from, s.from + 1, {
-          class: 'doc-cjkshrink',
-          style: shrinkStyle(s.ch, s.perChar, s.baseLs),
+          class: storage.enabled ? 'doc-cjkshrink' : 'doc-cjkshrink doc-cjkhang',
+          style:
+            shrinkStyle(s.ch, s.perChar, s.baseLs) +
+            (storage.enabled ? '' : `;--doc-hang:${s.perChar}px`),
         }),
       // canvas advances measured before a @font-face finished loading are stale
       fontsLoaded: () => advanceCache.clear(),
@@ -504,6 +504,9 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
           field && (parent.closest('.doc-field-cached') || /^[!-~]+$/.test(field.textContent!))
         const dom = whole ? field : slot.dom
         const font = fontAt(parent)
+        // half of the gap beside Latin is this margin, half text-autospace: canvas knows neither
+        const pad = this.storage.enabled ? null : parent.closest('.doc-autospace-pad')
+        const gap = pad ? 2 * parseFloat(getComputedStyle(pad).marginInlineStart) || 0 : 0
         const data = dom instanceof Text ? dom.data : OBJECT
         for (let i = 0; i < data.length; i++) {
           let ch = data[i]
@@ -511,7 +514,7 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
           const box = ch === OBJECT ? boxAt(dom, i) : null
           const width = box
             ? (turn ? box.height : box.width) / zoom
-            : charAdvancePx(font, ch) + baseLs
+            : charAdvancePx(font, ch) + baseLs + (i === 0 ? gap : 0)
           glyphs.push({ ch, from: slot.from + i, ea: slot.ea, width, dom, i, box })
         }
       }
@@ -600,6 +603,7 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
     const punctBoxesPerLine: CharBox[][] = []
     const candPunctBoxesPerLine: CharBox[][] = []
     const hangModels: HangLineChars[] = []
+    const lastGlyphs: CharBox[] = []
     const lineModels: ShrinkLineChars[] = lines.map((line, k) => {
       const natural = line.reduce((s, c) => s + c.width, 0)
       const left = Math.min(...line.map((c) => c.left))
@@ -647,11 +651,20 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
       // report their own compressed extent, which would ratchet the keep
       // amount — measure those against the paragraph content box instead
       const ragged = !justified || k === lines.length - 1 || brBetween
-      const avail = ragged ? contentW - (k === 0 ? textIndent : 0) : (right - left) / zoom
+      const room = contentW - (k === 0 ? textIndent : 0)
+      const avail = ragged ? room : (right - left) / zoom
+      // spaces after a hung stop stay on its line, in the margin
+      let end = line.length
+      while (end > 1 && line[end - 1].ch === ' ') end--
+      const stop = line[end - 1]
+      lastGlyphs.push(stop)
+      const hung = isClose(stop) && decorated(stop)
       hangModels.push({
-        natural,
-        avail,
-        hungWidth: isClose(lastChar) && decorated(lastChar) ? lastChar.width : null,
+        natural: hung ? line.slice(0, end).reduce((s, c) => s + c.width, 0) : natural,
+        // Firefox and WebKit do not stretch East Asian text: the drawn width is not the room.
+        // Beside a float the room is less, and a stop that then stays inside its line keeps its width
+        avail: !hung ? room : !ragged && mapped ? (stop.right - left) / zoom : avail,
+        hung,
         candWidths: k === lines.length - 1 ? [] : candWidths,
         candEndsWithStop: candLast !== null && isClose(candLast),
       })
@@ -670,13 +683,11 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
 
     const out: MeasuredShrink[] = []
     if (!this.storage.enabled) {
-      lines.forEach((line, k) => {
+      lines.forEach((_, k) => {
         const decision = decideCjkHang(hangModels[k])
         if (decision === null) return
         const stop =
-          decision === 'keep'
-            ? line[line.length - 1]
-            : lines[k + 1][hangModels[k].candWidths.length - 1]
+          decision === 'keep' ? lastGlyphs[k] : lines[k + 1][hangModels[k].candWidths.length - 1]
         out.push({ from: stop.from, ch: stop.ch, perChar: stop.width, baseLs })
       })
       return out

@@ -515,22 +515,21 @@ const chinese = (count: number) =>
 /** whole on a sheet or over a page end: each line of 58 characters is full before its stop, which hangs */
 const hanging = (text: string) =>
   p(`${text.repeat(9).slice(0, 58)}。`.repeat(9), '<w:jc w:val="both"/>').repeat(5)
-/** How many stops hang at a line's end on the sheets: their boxes have no length. */
+/** How many stops hang at a line's end on the sheets. */
 const hungStops = (body: Element) =>
-  Array.from(body.querySelectorAll('.pagination-preview .doc-vert-block span')).filter(
-    (el) => el.textContent === '。' && el.getBoundingClientRect().height < 0.5,
+  Array.from(body.querySelectorAll('.pagination-preview .doc-vert-block .doc-cjkhang')).filter(
+    (el) => el.textContent === '。',
   ).length
 /** How many of them a sheet shows on its footnotes: the ink stands behind the line's end. */
 const stopsOnNotes = (body: Element) =>
   Array.from(body.querySelectorAll('.pagination-preview .pv-page')).flatMap((sheet) => {
     const notes = sheet.querySelector('.pv-footnotes')?.getBoundingClientRect()
     if (!notes) return []
-    return Array.from(sheet.querySelectorAll('.doc-vert-block span')).filter((el) => {
+    return Array.from(sheet.querySelectorAll('.doc-vert-block .doc-cjkhang')).filter((el) => {
       const stop = el.getBoundingClientRect()
       const block = el.closest('.doc-vert-block')!
       const style = getComputedStyle(block)
-      if (el.textContent !== '。' || stop.height >= 0.5 || style.visibility !== 'visible')
-        return false
+      if (el.textContent !== '。' || style.visibility !== 'visible') return false
       // the lines of the page before or after are clipped
       const clip = /^inset\((.+)\)$/.exec(style.clipPath)?.[1].split(' ').map(parseFloat)
       const room = block.getBoundingClientRect()
@@ -540,7 +539,7 @@ const stopsOnNotes = (body: Element) =>
       const em = parseFloat(getComputedStyle(el).fontSize)
       return (
         Math.min(stop.right, notes.right) - Math.max(stop.left, notes.left) > 1 &&
-        stop.bottom + em > notes.top &&
+        stop.top + em > notes.top &&
         stop.top - em < notes.bottom
       )
     })
@@ -1007,6 +1006,42 @@ for (const [name, kind] of Object.entries(VERTICAL)) {
     await expect.poll(shown).toBe(drawn)
   })
 }
+
+test('Docs hangs no stop under the digits, Latin letters or spaces after it', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const text =
+    '第2阶段为开发，3月5日开会。请用Chrome打开网页，按Ctrl+S保存。 2025年增长8.3%，他想了很久……'
+  const body = Array.from({ length: 80 }, (_, i) =>
+    p('字'.repeat(i % 40) + text.repeat(3 + (i % 3)), '<w:jc w:val="both"/>'),
+  ).join('')
+  const docs = await openBody(page, body + p('Last again line 45'), sectPr(false))
+  const canvas = docs.locator('.editor-scroll .tiptap').first()
+  await expect.poll(() => canvas.locator('.doc-cjkhang').count()).toBeGreaterThan(10)
+  const covered = () =>
+    canvas.evaluate((root) => {
+      const range = document.createRange()
+      return [...root.querySelectorAll('p')].flatMap((block) => {
+        const out: string[] = []
+        const texts = document.createTreeWalker(block, NodeFilter.SHOW_TEXT)
+        let stop: DOMRect | null = null
+        while (texts.nextNode()) {
+          const node = texts.currentNode as Text
+          for (let at = 0; at < node.length; at++) {
+            if (!node.data[at].trim()) continue
+            range.setStart(node, at)
+            range.setEnd(node, at + 1)
+            const box = range.getBoundingClientRect()
+            if (stop && Math.abs(box.top - stop.top) < stop.height / 2 && box.left - stop.left < 5)
+              out.push(node.data.slice(at, at + 5))
+            stop = node.parentElement!.closest('.doc-cjkhang') ? box : null
+          }
+        }
+        return out
+      })
+    })
+  await expect.poll(covered).toEqual([])
+})
 
 // each of the three directions after each: the paragraph with the note stands at every border
 const DIRECTIONS = ['', '', 'tbRl', 'tbRl', 'btLr', 'btLr', '', 'btLr', 'tbRl', '']

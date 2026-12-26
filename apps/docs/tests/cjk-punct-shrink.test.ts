@@ -138,7 +138,7 @@ describe('decideCjkHang', () => {
     return {
       natural: 616,
       avail: 643,
-      hungWidth: null,
+      hung: false,
       candWidths: [EM, EM],
       candEndsWithStop: true,
       ...over,
@@ -164,9 +164,9 @@ describe('decideCjkHang', () => {
     expect(decideCjkHang(hang({ natural: 602, candWidths: [EM, EM, EM] }))).toBe('pull')
   })
 
-  it('keeps a hung stop while the rest of the line fits', () => {
-    expect(decideCjkHang(hang({ natural: 644, hungWidth: EM }))).toBe('keep')
-    expect(decideCjkHang(hang({ natural: 658, hungWidth: EM }))).toBeNull()
+  it('keeps a hung stop until the line has room for it', () => {
+    expect(decideCjkHang(hang({ natural: 644, hung: true }))).toBe('keep')
+    expect(decideCjkHang(hang({ natural: 642, hung: true }))).toBeNull()
   })
 })
 
