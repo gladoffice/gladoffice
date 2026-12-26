@@ -135,7 +135,7 @@ export const LinkMark = Mark.create({
       rId: { default: null as string | null },
       tooltip: { default: null as string | null },
       plain: { default: false },
-      field: { default: false },
+      field: KEPT_ATTR,
       kept: KEPT_ATTR,
     }
   },

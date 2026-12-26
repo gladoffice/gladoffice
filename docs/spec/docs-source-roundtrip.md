@@ -712,7 +712,9 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   start (its first), end and reference (its last) in the saved body, so Enter inside its text
   writes it once, and a range left without its start or end is not written. A comment the user deleted loses its markers at save
   (`removeDeletedCommentMarkers`). A link the file wrote as a HYPERLINK field is written back
-  as a field (its target and tooltip), not as a `w:hyperlink`; a comment the file anchors by
+  with its original instruction while its target and tooltip stay the same. Quoted addresses
+  and `\l "bookmark"` (with optional `\o "tip"`) become editable links. Other switches
+  keep the field protected. A changed link may use the element form. A comment the file anchors by
   its reference alone (no range markers anywhere, as LibreOffice writes) is written back
   with its reference alone, never given a range. Limits until Beta's strict writer: a comment range kept
   this way covers the whole paragraph; a field's result runs
@@ -734,6 +736,7 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   - `typing into a table cell keeps a form field whose result runs on past the table`
   - `typing into a table cell keeps the part of a field's code the cell holds`
   - `typing into a paragraph keeps a simple field as a simple field`
+  - `a bookmark field links its formatted text and keeps its instruction after typing nearby`
   - `typing into a paragraph keeps a HYPERLINK field as a field`
   - `typing into a paragraph keeps a reference-only comment without a range`
   - `typing into a commented paragraph keeps the comment around its text`

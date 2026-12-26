@@ -2,7 +2,7 @@
 // Fields and inline content controls around runs, for the run writer (runsXml): each opening
 // and closing piece becomes a run of its own that holds nothing but that markup, so the
 // writer's grouping by revision, link and comment needs no knowledge of them.
-import { NO_FIELD_RESULT } from '../parse-props'
+import { convertibleHyperlink, NO_FIELD_RESULT } from '../parse-props'
 import type { Run } from '../types'
 import { escapeXmlAttr, escapeXmlText } from '../xml-utils'
 import type { InlineSdt } from './model'
@@ -104,21 +104,24 @@ function withFieldCodes(input: Run[], instrXml: InstrXml): Run[] {
   return out
 }
 
-/** links read from a HYPERLINK field, written as one again (a quote cannot stand in its code) */
 function withLinkFields(input: Run[]): Run[] {
   const out: Run[] = []
   for (let i = 0; i < input.length;) {
     const link = input[i]!.link
-    if (!link?.field || `${link.href}${link.tooltip ?? ''}`.includes('"')) {
+    const original = link?.field && convertibleHyperlink(link.field)
+    if (
+      !link?.field ||
+      !original ||
+      original.href !== link.href ||
+      original.tooltip !== link.tooltip
+    ) {
       out.push(input[i++]!)
       continue
     }
     const group: Run[] = []
-    while (input[i]?.link?.field && input[i]!.link!.href === link.href)
-      group.push({ ...input[i++]!, link: undefined })
-    const instr = ` HYPERLINK "${link.href}"${link.tooltip ? ` \\o "${link.tooltip}"` : ''} `
+    while (alike(input[i]?.link, link)) group.push({ ...input[i++]!, link: undefined })
     const mark = markupAround(group)
-    out.push({ ...mark, markup: codeIn(mark, codeOf(instrRun(instr))) }, ...group, {
+    out.push({ ...mark, markup: codeIn(mark, codeOf(instrRun(link.field))) }, ...group, {
       ...mark,
       markup: fldChar('end'),
     })

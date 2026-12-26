@@ -328,8 +328,8 @@ export interface Run {
     docLocation?: string
     tooltip?: string
     plain?: boolean
-    /** read from a HYPERLINK field, and written back as one */
-    field?: boolean
+    /** original HYPERLINK instruction */
+    field?: string
   }
   /**
    * ids of comments whose range covers this run. Only set when the whole

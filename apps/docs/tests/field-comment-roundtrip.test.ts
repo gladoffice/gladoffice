@@ -76,6 +76,27 @@ describe('fields survive typing', () => {
     expect(out.xml).toMatch(/fldCharType="begin".*=50\*40.*separate.*2000.*fldCharType="end"/)
   })
 
+  it('a bookmark field links its formatted text and keeps its instruction after typing nearby', async () => {
+    const code = 'HYPERLINK  \\l "bm1" \\o "Go there"'
+    const label = run('Part ') + '<w:r><w:rPr><w:b/></w:rPr><w:t>one</w:t></w:r>'
+    const para = '<w:p>' + run('See ') + field(code, label) + '</w:p>'
+    const body =
+      para +
+      '<w:p><w:bookmarkStart w:id="1" w:name="bm1"/>' +
+      run('Heading') +
+      '<w:bookmarkEnd w:id="1"/></w:p>'
+    const out = saved(
+      await editAndSave(body, (editor) => {
+        const links = editor.view.dom.querySelectorAll('a[href="#bm1"][title="Go there"]')
+        expect(Array.from(links, (link) => link.textContent).join('')).toBe('Part one')
+        typeAt('See')(editor)
+      }),
+    )
+    expect(out.xml).toContain('typed')
+    expect(out.xml.split('> ' + code + ' </w:instrText>')).toHaveLength(2)
+    expect(saved(await editAndSave(body, typeAt('Heading'))).xml).toContain(para)
+  })
+
   it('typing into a paragraph keeps a HYPERLINK field as a field', async () => {
     const out = saved(
       await editAndSave(

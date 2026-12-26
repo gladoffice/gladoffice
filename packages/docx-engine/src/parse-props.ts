@@ -653,14 +653,13 @@ export function fieldCharsBalanced(xml: string): boolean {
  * Their cached result is the visible citation/bibliography text. */
 export const ZOTERO_INLINE_FIELD_RE = PLUGIN_CITATION_FIELD_RE
 
-/** HYPERLINK "url" (optional \o "tip"): the only field form folded into an editable link run;
- * any other switch (\l bookmark, \t frame...) keeps the protected-passthrough path */
+/** Other switches need the protected field path. */
 export function convertibleHyperlink(instr: string): { href: string; tooltip?: string } | null {
-  const m = /^\s*HYPERLINK\s+"([^"\\]+)"\s*(?:\\o\s+"([^"]*)"\s*)?$/.exec(
+  const m = /^\s*HYPERLINK\s+(?:(\\l)\s+)?"([^"\\]+)"\s*(?:\\o\s+"([^"]*)"\s*)?$/.exec(
     decodeNumericCharRefs(instr),
   )
   if (!m) return null
-  return { href: m[1], ...(m[2] ? { tooltip: m[2] } : {}) }
+  return { href: m[1] ? '#' + m[2] : m[2], ...(m[3] ? { tooltip: m[3] } : {}) }
 }
 
 /** every field instruction is EMBED/LINK (the object-field forms of legacy OLE) */

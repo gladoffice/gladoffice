@@ -5402,11 +5402,7 @@ function extractRuns(
           } else if (hyper) {
             // fold the field into plain link runs (the cached result keeps its
             // formatting); regeneration writes the field again
-            const linkVal: Run['link'] = {
-              href: hyper.href,
-              ...(hyper.tooltip ? { tooltip: hyper.tooltip } : {}),
-              field: true,
-            }
+            const linkVal = { ...hyper, field: fieldInstr }
             if (fieldCachedRuns.length > 0) {
               for (const cached of fieldCachedRuns) pushRun({ ...cached, link: linkVal }, rev)
             } else pushRun({ text: hyper.href, link: linkVal }, rev)

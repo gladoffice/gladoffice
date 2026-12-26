@@ -528,7 +528,7 @@ function runFromMarks(text: string, marks: PmMark[]): Run {
         rId: (mark.attrs?.rId as string) ?? undefined,
         tooltip: (mark.attrs?.tooltip as string) ?? undefined,
         ...(mark.attrs?.plain ? { plain: true } : {}),
-        ...(mark.attrs?.field ? { field: true } : {}),
+        ...(mark.attrs?.field ? { field: String(mark.attrs.field) } : {}),
         ...keptLink(mark.attrs),
       }
     } else if (mark.type === 'refField') {

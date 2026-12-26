@@ -955,12 +955,12 @@ describe('HYPERLINK field folding', () => {
       },
     )
     expect(xml).not.toContain('<w:hyperlink')
-    expect(xml).toContain('> HYPERLINK "http://creativets.org" \\o "tip" </w:instrText>')
+    expect(xml).toContain('>HYPERLINK "http://creativets.org" \\o "tip"</w:instrText>')
     expect(xml).toMatch(/fldCharType="separate"[^]*creativets\.org[^]*fldCharType="end"/)
   })
 
-  it('a HYPERLINK with a bookmark switch stays a protected field paragraph', async () => {
-    const para = `<w:p>${hyperlinkField('HYPERLINK \\l "bm1"')}</w:p>`
+  it.each(['\\t', '\\x'])('a HYPERLINK with %s stays a protected field paragraph', async (sw) => {
+    const para = `<w:p>${hyperlinkField('HYPERLINK \\l "bm1" ' + sw + ' "frame"')}</w:p>`
     const doc = await parseDocx(await buildDocx({ bodyXml: para }))
     expect(doc.blocks[0].type).toBe('passthrough')
   })
