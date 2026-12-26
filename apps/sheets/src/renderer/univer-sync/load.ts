@@ -342,7 +342,11 @@ export function loadWorkbookSkeleton(runtime: UniverRuntime | null, file: Workbo
           sheet.columnCount,
           visualColumnCount,
         )
-        const rowCount = Math.max(MINIMUM_SHEET_ROW_COUNT, sheet.rowCount, visualRowCount)
+        const rowCount = Math.max(
+          MINIMUM_SHEET_ROW_COUNT,
+          sheet.gridRows ?? sheet.rowCount,
+          visualRowCount,
+        )
         return [
           sheet.id,
           {

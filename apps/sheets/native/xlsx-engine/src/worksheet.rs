@@ -68,7 +68,7 @@ pub(crate) fn read_worksheet_metadata(
     cancelled: &AtomicBool,
 ) -> Result<(), SidecarError> {
     let mut archive = ZipArchive::new(File::open(workbook_path)?)?;
-    let xml = visuals::read_worksheet_envelope(&mut archive, worksheet_path, cancelled)?;
+    let xml = visuals::read_worksheet_envelope(&mut archive, worksheet_path, cancelled, &mut Default::default())?;
     let hyperlinks = visuals::hyperlink_targets(&mut archive, worksheet_path)?;
     let header_footer = index_worksheet_xml(
         Reader::from_str(&xml),
@@ -262,6 +262,7 @@ fn index_worksheet_xml<R: std::io::BufRead>(
                 first_row = false;
                 next_column = 0;
                 if let Some(property) = row_property(&reader, &element, current_row)? {
+                    latest_row = latest_row.max(property.row);
                     let row_chunk = property.row / CHUNK_ROW_COUNT;
                     if row_chunk != chunk_index {
                         flush_chunk(

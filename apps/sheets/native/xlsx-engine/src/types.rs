@@ -67,6 +67,10 @@ pub struct SheetMetadata {
     /// edits on it, so saves keep its parts as they are.
     pub chart_sheet: bool,
     pub row_count: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_row: Option<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub grid_rows: Option<usize>,
     pub column_count: usize,
     /// Uncompressed worksheet XML size. The host uses this to avoid
     /// background recovery saves whose string-based patch path would require
@@ -475,7 +479,9 @@ impl CellRange {
                 "Range boundaries are reversed.".into(),
             ));
         }
-        if self.end_row >= sheet.row_count || self.end_column >= sheet.column_count {
+        if self.end_row >= sheet.last_row.unwrap_or(sheet.row_count)
+            || self.end_column >= sheet.column_count
+        {
             return Err(SidecarError::InvalidRequest(
                 "Range is outside the worksheet.".into(),
             ));

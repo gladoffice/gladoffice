@@ -42,6 +42,30 @@ const grow = async (live: Live, rowCount: number, columnCount: number, name = 'D
 }
 const ZERO = '<sheetFormatPr defaultRowHeight="15" zeroHeight="1"/>'
 
+it('empty rows beyond the declared dimension keep their visibility and height', async () => {
+  const rows =
+    '<row r="501" hidden="1"/><row r="1200" ht="30" customHeight="1"/><row r="1201" hidden="1"/>'
+  const live = await liveWorkbook(book('<dimension ref="A1:T500"/>', rows))
+  expect(hidden(live)).toBe('501-501 1201-1201')
+  expect(live.sheet('Data').getRowHeight(1199)).toBe(40)
+}, 60_000)
+
+const trusted = (tail = '') =>
+  book('<dimension ref="A1:CV100"/>', '<row r="1201" hidden="1"/>' + tail)
+
+it('a hidden row below a trusted dimension keeps formulas live', async () => {
+  const live = await liveWorkbook(trusted())
+  expect(live.state().formulaMode).toBe(true)
+  expect(hidden(live)).toBe('1201-1201')
+}, 60_000)
+
+it('a final height marker leaves the grid and earlier hidden rows unchanged', async () => {
+  const live = await liveWorkbook(trusted('<row r="1048576" ht="12.8"/>'))
+  expect(live.sheet('Data').getSheet().getRowCount()).toBe(1201)
+  expect(live.state().formulaMode).toBe(true)
+  expect(hidden(live)).toBe('1201-1201')
+}, 60_000)
+
 it('a sheet that hides the rows it does not name keeps them hidden', async () => {
   // a dimension of 10,000 cells is taken at its word on other sheets
   const live = await liveWorkbook(book(`<dimension ref="A1:J1000"/>${ZERO}`))

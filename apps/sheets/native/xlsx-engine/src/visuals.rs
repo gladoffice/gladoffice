@@ -14,6 +14,7 @@ use serde::Serialize;
 use zip::ZipArchive;
 
 use crate::SidecarError;
+use crate::glad::hidden_rows::RowExtent;
 use crate::glad::memory_files::File;
 use crate::glad::visuals::{ChartDataTable, data_table, picture_part, trendline_flag};
 use crate::types::{ThreadInfo, ThreadReplyInfo};
@@ -1965,23 +1966,20 @@ pub(crate) fn read_worksheet_without_cells(
     archive: &mut ZipArchive<File>,
     path: &str,
     cancelled: &AtomicBool,
+    extent: &mut RowExtent,
 ) -> Result<String, SidecarError> {
     let entry = crate::zip_entry(archive, path)?;
-    // The XML parser can spend seconds inside read_to_end_into. Check for
-    // cancellation on buffer refills so parallel scans can stop promptly.
+    // Check on buffer refills so parallel scans can stop promptly.
     let input = WorksheetScanReader { entry, cancelled };
     let result = (|| {
         let mut reader = xml_reader_from_buf(BufReader::with_capacity(64 * 1024, input))?;
         let mut writer = Writer::new(Vec::new());
         let mut buffer = Vec::new();
-        let mut skipped = Vec::new();
         loop {
             match reader.read_event_into(&mut buffer)? {
                 Event::Eof => break,
                 Event::Start(start) if start.local_name().as_ref() == "sheetData" => {
-                    let end = start.to_end().into_owned();
-                    reader.read_to_end_into(end.name(), &mut skipped)?;
-                    skipped.clear();
+                    *extent = crate::glad::hidden_rows::read_rows(&mut reader)?;
                 }
                 Event::Empty(empty) if empty.local_name().as_ref() == "sheetData" => {}
                 event => writer.write_event(event)?,
@@ -2007,29 +2005,33 @@ pub(crate) fn read_worksheet_envelope(
     archive: &mut ZipArchive<File>,
     path: &str,
     cancelled: &AtomicBool,
+    extent: &mut RowExtent,
 ) -> Result<String, SidecarError> {
     {
         let entry = crate::zip_entry(archive, path)?;
         let input = WorksheetScanReader { entry, cancelled };
         let mut input = BufReader::with_capacity(128 * 1024, input);
         if is_utf8_xml(input.fill_buf()?)
-            && let Some(xml) = try_read_utf8_worksheet_envelope(input)?
+            && let Some(xml) = try_read_utf8_worksheet_envelope(input, extent)?
         {
             return String::from_utf8(xml)
                 .map_err(|_| SidecarError::Workbook(format!("{path} is not valid UTF-8.")));
         }
     }
-    read_worksheet_without_cells(archive, path, cancelled)
+    read_worksheet_without_cells(archive, path, cancelled, extent)
 }
 
-fn try_read_utf8_worksheet_envelope(input: impl BufRead) -> Result<Option<Vec<u8>>, SidecarError> {
+fn try_read_utf8_worksheet_envelope(
+    input: impl BufRead,
+    extent: &mut RowExtent,
+) -> Result<Option<Vec<u8>>, SidecarError> {
     let mut reader = Reader::from_reader(input);
     let mut writer = Writer::new(Vec::new());
     let mut buffer = Vec::new();
     loop {
         match reader.read_event_into(&mut buffer)? {
             Event::Start(tag) if tag.name().as_ref() == "sheetData" => {
-                return Ok(skim_cell_data(reader.into_inner())?.map(|tail| {
+                return Ok(skim_cell_data(reader.into_inner(), extent)?.map(|tail| {
                     let mut xml = writer.into_inner();
                     xml.extend(tail);
                     xml
@@ -2044,7 +2046,10 @@ fn try_read_utf8_worksheet_envelope(input: impl BufRead) -> Result<Option<Vec<u8
     }
 }
 
-fn skim_cell_data(mut input: impl Read) -> std::io::Result<Option<Vec<u8>>> {
+fn skim_cell_data(
+    mut input: impl Read,
+    extent: &mut RowExtent,
+) -> std::io::Result<Option<Vec<u8>>> {
     use memchr::memmem::Finder;
     const CLOSE: &[u8] = b"</sheetData>";
     const OVERLAP: usize = CLOSE.len() - 1;
@@ -2055,6 +2060,7 @@ fn skim_cell_data(mut input: impl Read) -> std::io::Result<Option<Vec<u8>>> {
         Finder::new(b"<sheetData"),
     ];
     let mut block = vec![0; 128 * 1024 + OVERLAP];
+    let mut rows = RowExtent::default();
     let mut carry = 0;
     loop {
         let read = input.read(&mut block[carry..])?;
@@ -2069,7 +2075,10 @@ fn skim_cell_data(mut input: impl Read) -> std::io::Result<Option<Vec<u8>>> {
         {
             return Ok(None);
         }
+        let cells = &block[..end_at.unwrap_or(filled)];
+        rows.scan(cells, carry.min(cells.len()));
         if let Some(at) = end_at {
+            *extent = rows;
             let mut tail = block[at + CLOSE.len()..filled].to_vec();
             input.read_to_end(&mut tail)?;
             return Ok(Some(tail));
@@ -2321,7 +2330,7 @@ fn locale_short_date_format(locale: &str) -> &'static str {
 
 #[cfg(test)]
 mod worksheet_without_cells_tests {
-    use super::read_worksheet_without_cells;
+    use super::{RowExtent, read_worksheet_without_cells};
     use crate::glad::memory_files::File;
     use crate::tests::open_fixture;
     use std::sync::atomic::AtomicBool;
@@ -2336,6 +2345,7 @@ mod worksheet_without_cells_tests {
             &mut archive,
             "xl/worksheets/sheet1.xml",
             &AtomicBool::new(false),
+            &mut RowExtent::default(),
         )
         .unwrap()
     }

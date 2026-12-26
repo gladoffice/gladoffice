@@ -325,6 +325,8 @@ fn rejects_oversized_ranges() {
         name: "Sheet1".into(),
         chart_sheet: false,
         row_count: 100_000,
+        last_row: None,
+        grid_rows: None,
         column_count: 100,
         source_xml_bytes: 1024,
         stored_cell_count: None,
@@ -897,6 +899,8 @@ fn omits_empty_sparklines_field_from_metadata_json() {
         name: "Sheet1".into(),
         chart_sheet: false,
         row_count: 1,
+        last_row: None,
+        grid_rows: None,
         column_count: 1,
         source_xml_bytes: 1024,
         stored_cell_count: None,
@@ -1571,6 +1575,45 @@ fn value_extent_ignores_style_only_cells() {
         (sheet.value_row_count, sheet.value_column_count),
         (Some(1), Some(2))
     );
+}
+
+#[test]
+fn empty_rows_beyond_a_trusted_dimension_keep_their_properties() {
+    let xml = br#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+        <dimension ref="A1:CV100"/><sheetData>
+        <row r="10"><c r="A10"><v>7</v></c></row>
+        <row r="101" hidden="1"/><row r="1200" ht="30"/><row r="1201" hidden="1"/>
+        <row r="1048576" ht="12.8"/>
+        </sheetData></worksheet>"#;
+    let bytes = browser::save_archive(
+        include_bytes!("../../../../../packages/xlsx-wasm/tests/fixture.xlsx"),
+        &[browser::BytesEntry {
+            name: "xl/worksheets/sheet1.xml".into(),
+            bytes: xml.to_vec(),
+        }],
+        &[],
+        &[],
+    )
+    .unwrap();
+    let mut sessions = WorkbookSessions::new();
+    let book = sessions.open_bytes(bytes, "rows.xlsx", "en", None).unwrap();
+    assert_eq!(book.sheets[0].row_count, 100);
+    assert_eq!(book.sheets[0].grid_rows, Some(1201));
+    assert_eq!(book.sheets[0].last_row, Some(1048576));
+    let range = CellRange {
+        start_row: 100,
+        end_row: 1200,
+        start_column: 0,
+        end_column: 0,
+    };
+    let result = sessions
+        .read_range(&book.session_id, &book.sheets[0].id, &range)
+        .unwrap();
+    assert_eq!(result.indexed_through_row, Some(1048575));
+    let rows = result.rows;
+    assert_eq!(rows.len(), 3);
+    assert!(rows[0].hidden && rows[2].hidden);
+    assert_eq!(rows[1].height, Some(30.0));
 }
 
 /// A trusted (large) dimension still yields the real stored count — the

@@ -89,7 +89,7 @@ pub(crate) fn notes_drawing<'a>(
     if drawings.next().is_none() {
         return Some(first);
     }
-    let xml = read_worksheet_envelope(archive, path, &AtomicBool::new(false)).ok()?;
+    let xml = read_worksheet_envelope(archive, path, &AtomicBool::new(false), &mut Default::default()).ok()?;
     let document = Document::parse(&xml).ok()?;
     let drawing = document
         .descendants()

@@ -431,15 +431,20 @@ impl WorkbookSessions {
                     })
                 })
                 .collect();
+            let mut extent = glad::hidden_rows::RowExtent::default();
             let (protection, sparklines, ole_objects) = if progressive {
                 (SheetProtectionMetadata::default(), Vec::new(), Vec::new())
             } else {
                 let xml = match scanned {
-                    Some(scanned) => scanned.envelope,
+                    Some(scanned) => {
+                        extent = scanned.extent;
+                        scanned.envelope
+                    }
                     None => visuals::read_worksheet_envelope(
                         &mut archive,
                         worksheet_path,
                         cancelled,
+                        &mut extent,
                     )?,
                 };
                 (
@@ -504,6 +509,8 @@ impl WorkbookSessions {
                 chart_sheet: chart_sheets.contains(&declaration.relationship_id),
                 name: declaration.name,
                 row_count,
+                last_row: (extent.count > row_count).then_some(extent.count),
+                grid_rows: (extent.grid > row_count).then_some(extent.grid),
                 column_count,
                 source_xml_bytes: source.xml_bytes,
                 stored_cell_count: dimensions.stored_cell_count,

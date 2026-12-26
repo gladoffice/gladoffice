@@ -284,10 +284,11 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
       const truncated = !opts.range && (meta.rowCount > READ_ROW_CAP || wider)
       // a range beyond the used area is simply empty, not an error; the sheet-wide
       // features still come with the read, so the request is clamped, not skipped
+      const readableRows = meta.lastRow ?? meta.rowCount
       const empty =
         meta.rowCount === 0 ||
         meta.columnCount === 0 ||
-        bounds.startRow >= meta.rowCount ||
+        bounds.startRow >= readableRows ||
         bounds.startColumn >= meta.columnCount
       const result: RangeResult = await readRangeIndexed(
         client,
@@ -297,7 +298,7 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
           ? { startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 }
           : {
               startRow: bounds.startRow,
-              endRow: Math.min(bounds.endRow, Math.max(meta.rowCount - 1, bounds.startRow)),
+              endRow: Math.min(bounds.endRow, Math.max(readableRows - 1, bounds.startRow)),
               startColumn: bounds.startColumn,
               endColumn: Math.min(
                 bounds.endColumn,

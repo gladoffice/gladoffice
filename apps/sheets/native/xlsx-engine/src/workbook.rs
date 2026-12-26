@@ -157,6 +157,7 @@ pub(crate) fn worksheet_open_sources(
 pub(crate) struct ScannedWorksheet {
     pub(crate) dimensions: Option<SheetDimensions>,
     pub(crate) envelope: String,
+    pub(crate) extent: glad::hidden_rows::RowExtent,
 }
 
 pub(crate) fn scan_worksheet_metadata_batch(
@@ -207,14 +208,17 @@ pub(crate) fn scan_worksheet_metadata_batch(
                         } else {
                             None
                         };
+                        let mut extent = Default::default();
                         let envelope = visuals::read_worksheet_without_cells(
                             &mut archive,
                             &source.path,
                             cancelled,
+                            &mut extent,
                         )?;
                         Ok(ScannedWorksheet {
                             dimensions,
                             envelope,
+                            extent,
                         })
                     })
                     .ok()

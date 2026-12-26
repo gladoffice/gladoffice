@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import type { Dispatch, SetStateAction, RefObject } from 'react'
 import {
+  applyRowProperties,
   clearLazyState,
   disposeVisuals,
   recalcOverBudgetAtOpen,
@@ -258,7 +259,25 @@ export function lazyWorkbookOpener(deps: LazyWorkbookOpenerDeps) {
     loadWorkbookSkeleton(univerRef.current, selected)
     applyWorkbookNotes(univerRef.current, selected)
     const runtime = univerRef.current
-    if (runtime) readTables(runtime, state)
+    if (runtime) {
+      readTables(runtime, state)
+      // One column carries the row settings without preloading the empty rectangle. A file opens
+      // without them rather than not at all.
+      for (const { id, rowCount, gridRows } of selected.sheets) {
+        if (!gridRows) continue
+        const rows = await window.desktopApi
+          .readWorkbookRange({
+            sessionId: selected.sessionId,
+            sheetId: id,
+            range: { startRow: rowCount, endRow: gridRows - 1, startColumn: 0, endColumn: 0 },
+          })
+          .then((read) => read.rows)
+          .catch(() => [])
+        if (lazyWorkbookRef.current !== state) return false
+        const sheet = runtime.univerAPI.getActiveWorkbook()!.getSheetBySheetId(id)!
+        applyRowProperties(runtime, sheet, state, id, rows)
+      }
+    }
     applyDefinedNames(runtime, selected, state)
     if (runtime) {
       // goes on without a frame too: a hidden page, or a background tab in Firefox, draws none

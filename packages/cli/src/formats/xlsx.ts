@@ -40,6 +40,7 @@ export interface OpenedWorkbook {
     id: string
     name: string
     rowCount: number
+    lastRow?: number
     hiddenRowRuns?: { startRow: number; endRow: number }[]
     columnCount: number
     columnWidths?: {

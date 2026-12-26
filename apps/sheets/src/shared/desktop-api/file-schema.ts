@@ -146,6 +146,8 @@ const worksheetMetadataSchema = z
     /// A chart sheet: one chart and no cells, so the grid refuses cell edits.
     chartSheet: z.boolean().default(false),
     rowCount: z.number().int().positive(),
+    lastRow: z.number().int().positive().optional(),
+    gridRows: z.number().int().positive().optional(),
     columnCount: z.number().int().positive(),
     /// Uncompressed worksheet XML size reported by the sidecar. Optional for
     /// compatibility with an older sidecar binary.

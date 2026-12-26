@@ -2981,10 +2981,17 @@ it where the cell is` in `undo-delete-save.test.ts`.
   element of its own, and hides the element it must make for a cell written into a hidden row.
   Rows a paste adds past the grid's end are growth, not inserted ones: they are hidden like the
   rows below, there and in the save, and a copied sheet grows as its source does. Unhide reaches
-  the rows the grid has, so the rows below stay hidden. Known limits: a paste over the grid's
-  right edge shows hidden columns until the file is opened again, and hidden rows
-  with elements below the last row of a `<dimension>` of 10,000 cells or more are not read.
+  the rows the grid has, so the rows below stay hidden. Rows with their own element keep
+  their visibility and height beyond the declared dimension, even without cells. The editor
+  and CLI use the existing worksheet scan to find them. On sheets with a trusted
+  dimension, these rows do not count toward formula, preload or recalculation limits.
+  The editor reads settings outside that dimension only through row 4,096 (one index
+  wait window), so a final height marker cannot expand the grid to a million rows.
+  A paste over the grid's right edge still shows hidden columns until the file is opened again.
   Acceptance (`apps/sheets/tests/hidden-tail-live.test.ts`):
+  `empty rows beyond the declared dimension keep their visibility and height`,
+  `a hidden row below a trusted dimension keeps formulas live`,
+  `a final height marker leaves the grid and earlier hidden rows unchanged`,
   `a sheet that hides the rows it does not name keeps them hidden`,
   `rows a paste adds past the end of the grid are hidden as the rows below, there and in the save`,
   `a copied sheet hides the rows its grid grows by as its source does`,
