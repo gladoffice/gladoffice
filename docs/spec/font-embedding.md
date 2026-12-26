@@ -191,7 +191,8 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
   reported in `kept` with `unreadable`. After Save or Save As, Docs, Design and Slides name
   the chosen families left out once per open document until that set changes (decision
   2026-12-26, in place of "no save ever reminds about fonts" of 2026-11-24). A recovery
-  copy says nothing. PowerPoint exports name them alongside other losses in the export notice.
+  copy says nothing. An assistant's save and a copy in a format
+  without embedded fonts say nothing. PowerPoint exports name them alongside other losses in the export notice.
   Acceptance: `Docs Save and Save As report the fonts left out of the file`,
   `a save names the fonts it could not embed, a recovery copy says nothing`,
   `a save names unembedded fonts only when the set changes`,

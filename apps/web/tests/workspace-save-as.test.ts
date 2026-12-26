@@ -189,10 +189,11 @@ it('a file opened as a new copy in another format is not the tab’s own: its cr
 
 it('a save names unembedded fonts only when the set changes', async () => {
   const tab = await mounted()
-  const write = async (unembedded: string[]) => {
+  const write = async (unembedded: string[], agent = false) => {
     save.mockResolvedValueOnce({ ...source, unembedded })
-    expect(await workspace.saveTab(tab)).toBe(true)
+    expect(await workspace.saveTab(tab, false, { agent })).toBe(true)
   }
+  await write(['A', 'B'], true)
   await write(['A', 'B'])
   await write(['B', 'A'])
   await write(['B'])

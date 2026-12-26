@@ -196,6 +196,7 @@ it('Docs Save and Save As report the fonts left out of the file', async () => {
   editor.commands.setMark('docTextStyle', { fontAscii: 'Lost Sans' })
   const fonts = { embed: true, scope: 'font' as const, families: ['Lost Sans'] }
   expect((await view.handle.save({ format: 'gladdoc', fonts })).unembedded).toEqual(['Lost Sans'])
+  expect((await view.handle.save({ format: 'html' })).unembedded).toBeUndefined()
   expect((await view.handle.save({ background: true })).unembedded).toBeUndefined()
   expect((await view.handle.save()).unembedded).toEqual(['Lost Sans'])
 })

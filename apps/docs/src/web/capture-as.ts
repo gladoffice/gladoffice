@@ -14,7 +14,7 @@ import {
   type DocsConversionResult,
   type DocsFormat,
 } from './docs-formats'
-import { encodeDocsAs, savedName } from './save-as'
+import { encodeDocsAs, fontFormats, savedName } from './save-as'
 import { infoToSave, removesPersonalInfo } from '../renderer/doc-state'
 import { settingsEdited } from '../renderer/doc-dirty'
 import type { createMarkdownSession } from './markdown-session'
@@ -117,7 +117,7 @@ export async function captureAs(
         onSnapshot?.()
         return session.file.bytes
       }
-      unembedded = []
+      if (fontFormats.has(target)) unembedded = []
       return (await controller.serializeDocument({ onSnapshot, left: unembedded })).bytes
     },
     document: () => {

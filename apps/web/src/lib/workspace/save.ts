@@ -30,7 +30,6 @@ import {
   workspace,
 } from './state.svelte'
 import type { FontEmbedSetting, FontEmbedState } from '@gladoffice/platform/font-embed'
-import { saveNotice } from '@gladoffice/platform/font-embed'
 import { hasSignature } from '@gladoffice/ooxml-repair/has-signature'
 import {
   type SaveFontsChoice,
@@ -410,8 +409,6 @@ export async function copyHidden(tab: Tab): Promise<void> {
   await autosave(tab)
   if (running && uncopied()) await autosave(tab)
 }
-
-const savedFonts = saveNotice((fonts) => t('savedWithoutFonts', { fonts }))
 
 /** What a finished save says: written, downloaded, or downloaded because the picker failed. */
 function savedNotice(result: SaveResult | undefined, name: string): string {
@@ -818,10 +815,11 @@ export async function saveTab(
     const result = platform.files.lastSaveResult(saved.id) ?? unrecorded?.result
     if (unrecorded) notifyUnrecorded(unrecorded)
     else notify(savedNotice(result, saved.name))
-    if (unembedded) {
-      const key = unembedded.sort().join('\n')
-      if (key && key !== tab.unembedded) notify(savedFonts(unembedded))
-      tab.unembedded = key
+    // the person's own saves say it, once for each set of fonts
+    if (unembedded && !options.agent) {
+      const fonts = unembedded.sort().join(', ')
+      if (fonts && fonts !== tab.unembedded) notify(t('savedWithoutFonts', { fonts }))
+      tab.unembedded = fonts
     }
     for (const notice of notices) notify(notice)
     if (!unrecorded) forgetCopies(tab, obsolete)

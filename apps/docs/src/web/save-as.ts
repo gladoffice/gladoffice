@@ -61,7 +61,7 @@ export const GLADDOC_FOLDER = 'gladdoc_folder'
 const textFormats = new Set<DocsFormat>(['txt', 'md', 'html'])
 const macroFormats = new Set<DocsFormat>(['docm', 'dotm'])
 /** the formats that carry embedded fonts (docs/spec/font-embedding.md, 2) */
-const fontFormats = new Set<DocsFormat>(['docx', 'docm', 'dotx', 'dotm', 'gladdoc'])
+export const fontFormats = new Set<DocsFormat>(['docx', 'docm', 'dotx', 'dotm', 'gladdoc'])
 
 /**
  * A doc's VBA project never reaches the converter's docx, so its first Save is a Save As and

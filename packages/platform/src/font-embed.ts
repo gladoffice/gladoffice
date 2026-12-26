@@ -90,11 +90,6 @@ export interface KeptFamily {
   reason: EmbedStatus | 'unreadable'
 }
 
-/** A save's one notice: the fonts it could not embed (font-embedding.md, 4), then `losses`. */
-export const saveNotice =
-  (message: (fonts: string) => string) => (fonts: readonly string[], losses?: string | null) =>
-    [fonts.length && message(fonts.join(', ')), losses].filter(Boolean).join('. ')
-
 /** What an editor gives the Save As row and Document properties. */
 export interface FontEmbedState {
   rows: EmbedFontRow[]

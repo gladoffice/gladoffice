@@ -684,7 +684,6 @@ export async function mountEditor(
             name: `${stem}.${format}`,
             bytes: written,
             mimeType: CONVERTED_TYPES[format],
-            unembedded,
             lastModified: Date.now(),
             rev: capturedRev,
           }
