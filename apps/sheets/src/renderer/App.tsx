@@ -95,7 +95,7 @@ import { pageBreakPreview, type PageBreakPreviewDeps } from './app/page-break-pr
 import { selectedChartEcho, activePageLayoutEcho, chartDialogTargetEcho } from './app/chrome-echo'
 import { registerSheetsAgent } from './app/agent-binding'
 import { ribbonDispatch, type RibbonDispatchDeps } from './app/ribbon-dispatch'
-import type { InspectWorkbookDeps } from './app/inspect-workbook'
+import { inspectWorkbook, type InspectWorkbookDeps } from './app/inspect-workbook'
 import { listenSaveComplete, listenSaving, pendingEditsReporter } from './app/save-status'
 import { lazyOnUse } from './lazy-on-use'
 
@@ -607,8 +607,7 @@ export function App({
       setCrossHighlightVisible,
       formulaBarVisible,
       setFormulaBarVisible,
-      reopenText: (choice) =>
-        void inspectWorkbook().then((inspect) => inspect.handleReopenText(choice)),
+      reopenText: (choice) => void inspectWorkbook(inspectWorkbookDeps()).handleReopenText(choice),
     }
   }
 
@@ -732,13 +731,8 @@ export function App({
       setNeedsSave,
     }
   }
-  async function inspectWorkbook() {
-    const inspect = await import('./app/inspect-workbook')
-    return inspect.inspectWorkbook(inspectWorkbookDeps())
-  }
-
-  async function handleInspectWorkbook(): Promise<void> {
-    await (await inspectWorkbook()).handleInspectWorkbook()
+  function handleInspectWorkbook(): Promise<void> {
+    return inspectWorkbook(inspectWorkbookDeps()).handleInspectWorkbook()
   }
 
   /// Save and Save As belong to the shell, which asks this editor for the

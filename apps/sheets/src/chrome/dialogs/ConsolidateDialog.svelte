@@ -5,6 +5,10 @@
      live formulas over the sources. -->
 <script lang="ts">
   import { isValidConsolidateReference, type ConsolidateFn } from '../../renderer/consolidate'
+  import {
+    consolidateDefaultReference,
+    handleCreateConsolidate,
+  } from '../../renderer/consolidate-action'
   import { getChrome } from '../context'
   import { isComposing } from '@gladoffice/ui/composing'
   import Dropdown from '@gladoffice/ui/svelte/Dropdown.svelte'
@@ -15,7 +19,7 @@
   const targetLabel = chrome.actions.activeCell()
   let fn: ConsolidateFn = $state('sum')
   let references: string[] = $state([])
-  let input = $state(chrome.actions.consolidateDefault())
+  let input = $state(consolidateDefaultReference(chrome.actions.dataTools()))
   let leftLabels = $state(false)
   let error: string | null = $state(null)
 
@@ -28,7 +32,7 @@
     return null
   }
 
-  async function ok(): Promise<void> {
+  function ok(): void {
     // A typed but not yet added reference still counts.
     const pending = input.trim()
     let all = references
@@ -43,7 +47,7 @@
       error = t('dlgConsNeedOneRef')
       return
     }
-    error = await chrome.actions.createConsolidate({ fn, references: all, leftLabels })
+    error = handleCreateConsolidate(chrome.actions.dataTools(), { fn, references: all, leftLabels })
     if (error === null) chrome.closeDialog()
   }
 </script>

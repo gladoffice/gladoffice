@@ -19,11 +19,7 @@ import {
   subtotalFormula,
   subtotalGroups,
 } from '@gladoffice/sheets-core/outline-subtotal'
-import {
-  appendSymbol,
-  type AdvancedFilterColumn,
-  type AdvancedFilterCriteria,
-} from './dialog-models'
+import { appendSymbol, type AdvancedFilterColumn } from './dialog-models'
 import {
   isSheetRemoved,
   journalSize,
@@ -42,7 +38,6 @@ import {
   a1RangeRef,
   a1RowRangeRef,
   advancedFilterColumnOptions,
-  applyFilterCriteria,
   columnLetter,
   loadVisibleRange,
   sheetOutline,
@@ -391,41 +386,6 @@ export function openAdvancedFilterDialog(ctx: DataToolsContext): void {
   ctx.openAdvancedFilter(advancedFilterColumnOptions(worksheet, filter))
 }
 
-/// The Advanced Filter dialog's OK: lands through the same
-/// applyFilterCriteria path as the AI op set_filter_criteria. A value is read as one typed in a
-/// cell, but an equality with a text of the column is one: a code 1-2 is no date there.
-export async function handleApplyAdvancedFilter(
-  ctx: DataToolsContext,
-  criteria: AdvancedFilterCriteria,
-): Promise<string | null> {
-  const worksheet = ctx.univerRef.current?.univerAPI.getActiveWorkbook()?.getActiveSheet()
-  const filter = worksheet?.getFilter()
-  if (!worksheet || !filter) return t('appAdvFilterGone')
-  const { startRow, endRow, startColumn } = filter.getRange().getRange()
-  const column = startColumn + criteria.colId
-  const isText = (operator: string, text: string) => {
-    if (operator !== 'equal' && operator !== 'notEqual') return false
-    for (let row = startRow + 1; row <= endRow; row++)
-      if (worksheet.getSheet().getCellRaw(row, column)?.v === text) return true
-    return false
-  }
-  try {
-    const { plainNumber } = await import('./text-to-columns')
-    const date1904 = ctx.lazyWorkbookRef.current?.file?.date1904 === true
-    const filters = criteria.filters.map(({ operator, val }) => ({
-      operator,
-      val: isText(operator, val) ? val : plainNumber(val, date1904),
-    }))
-    applyFilterCriteria(worksheet, columnLabel(column), {
-      customs: { and: criteria.and, filters },
-    })
-  } catch (error: unknown) {
-    return error instanceof Error ? error.message : t('appAdvFilterFailed')
-  }
-  ctx.setMessage(t('appAdvFilterApplied'))
-  return null
-}
-
 export function handleCreateSubtotal(
   ctx: DataToolsContext,
   config: {
@@ -535,16 +495,6 @@ export function insertSubtotals(
     undoBatch.settle()
   }
   return { ok: true, groups: groups.length }
-}
-
-export function consolidateDefaultReference(ctx: DataToolsContext): string {
-  const workbook = ctx.univerRef.current?.univerAPI.getActiveWorkbook()
-  const worksheet = workbook?.getActiveSheet()
-  const range = workbook?.getActiveRange()
-  if (!worksheet || !range || (range.getHeight() === 1 && range.getWidth() === 1)) return ''
-  const name = worksheet.getSheetName()
-  const prefix = /^[A-Za-z_][A-Za-z0-9_.]*$/.test(name) ? name : `'${name.replaceAll("'", "''")}'`
-  return `${prefix}!${range.getA1Notation()}`
 }
 
 /// Outline groups: level edits journal directly (Univer has no outline

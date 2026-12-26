@@ -40,8 +40,6 @@ import {
   listDefinedNames as listDefinedNamesImpl,
   handleApplyFormula as handleApplyFormulaImpl,
   handleCreateSubtotal as handleCreateSubtotalImpl,
-  consolidateDefaultReference as consolidateDefaultReferenceImpl,
-  handleApplyAdvancedFilter as handleApplyAdvancedFilterImpl,
   handleInsertSymbol as handleInsertSymbolImpl,
   type DataToolsContext,
 } from '../data-tools-actions'
@@ -218,11 +216,7 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
       return runtime ? readLiveFunctionInfos(runtime) : []
     },
     createSubtotal: (config) => handleCreateSubtotalImpl(dataToolsContext(), config),
-    createConsolidate: async (config) => {
-      const { handleCreateConsolidate } = await import('../consolidate-action')
-      return handleCreateConsolidate(dataToolsContext(), config)
-    },
-    consolidateDefault: () => consolidateDefaultReferenceImpl(dataToolsContext()),
+    dataTools: dataToolsContext,
     applyHeaderFooter: (result) => handleApplyHeaderFooterImpl(pageLayoutContext(), result),
     goalSeek: async (setCell, toValue, byCell) => {
       const { solveGoalSeek } = await import('../goal-seek')
@@ -236,7 +230,6 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
       const runtime = univerRef.current
       if (runtime) runCellsChoice(runtime, mode, choice)
     },
-    applyAdvancedFilter: (criteria) => handleApplyAdvancedFilterImpl(dataToolsContext(), criteria),
     insertSymbol: (char) => handleInsertSymbolImpl(dataToolsContext(), char),
     insertIcon: (dataUrl, size, name) => handleInsertIconImpl(visualContext(), dataUrl, size, name),
     insertEquation: (dataUrl, width, height) =>

@@ -286,8 +286,8 @@ export const sheetsLikely: AfterOpenRule[] = [
   },
   {
     module:
-      /\/apps\/sheets\/src\/chrome\/panels\/FindReplacePanel\.svelte|\/apps\/sheets\/src\/renderer\/(?:app\/inspect-workbook|consolidate(?:-action)?|find-feature|goal-seek|merge-workbooks|panel-numbers|region-paste|text-to-columns|validation-limits)\.ts$/,
-    why: "Find (⌘F): the panel, Univer's find plugins, the app's find bridges; reading a paste; Merge Workbooks, Consolidate, Goal Seek, the inspector",
+      /\/apps\/sheets\/src\/chrome\/panels\/FindReplacePanel\.svelte|\/apps\/sheets\/src\/renderer\/(?:find-feature|goal-seek|merge-workbooks|panel-numbers|region-paste|text-to-columns|validation-limits)\.ts$/,
+    why: "Find (⌘F): the panel, Univer's find plugins, the app's find bridges; reading a paste; Merge Workbooks, Goal Seek",
   },
   {
     module:

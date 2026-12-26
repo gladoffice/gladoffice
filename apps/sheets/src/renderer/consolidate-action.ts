@@ -94,3 +94,13 @@ export function handleCreateConsolidate(
   )
   return null
 }
+
+export function consolidateDefaultReference(ctx: DataToolsContext): string {
+  const workbook = ctx.univerRef.current?.univerAPI.getActiveWorkbook()
+  const worksheet = workbook?.getActiveSheet()
+  const range = workbook?.getActiveRange()
+  if (!worksheet || !range || (range.getHeight() === 1 && range.getWidth() === 1)) return ''
+  const name = worksheet.getSheetName()
+  const prefix = /^[A-Za-z_][A-Za-z0-9_.]*$/.test(name) ? name : `'${name.replaceAll("'", "''")}'`
+  return `${prefix}!${range.getA1Notation()}`
+}

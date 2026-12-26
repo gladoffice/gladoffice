@@ -4,6 +4,7 @@
      conditions joined by AND or OR, applied the same way as the AI's filter op. -->
 <script lang="ts">
   import type { AdvancedFilterColumn, AdvancedFilterOperator } from '../../renderer/dialog-models'
+  import { handleApplyAdvancedFilter } from '../../renderer/advanced-filter-action'
   import { getChrome } from '../context'
   import Dropdown from '@gladoffice/ui/svelte/Dropdown.svelte'
   import type { SheetsKey } from '../i18n'
@@ -31,12 +32,12 @@
   let and = $state(true)
   let error: string | null = $state(null)
 
-  async function ok(): Promise<void> {
+  function ok(): void {
     if (value1 === '') {
       error = t('dlgAdvFilterNeedValue1')
       return
     }
-    error = await chrome.actions.applyAdvancedFilter({
+    error = handleApplyAdvancedFilter(chrome.actions.dataTools(), {
       colId,
       and,
       filters: [

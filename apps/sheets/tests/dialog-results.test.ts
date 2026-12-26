@@ -13,11 +13,8 @@ import { IEditorBridgeService } from '@univerjs/sheets-ui'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { handleRibbonCommand } from '../src/renderer/ribbon-actions'
-import {
-  goToReference,
-  handleApplyAdvancedFilter,
-  handleInsertSymbol,
-} from '../src/renderer/data-tools-actions'
+import { handleApplyAdvancedFilter } from '../src/renderer/advanced-filter-action'
+import { goToReference, handleInsertSymbol } from '../src/renderer/data-tools-actions'
 import { runCellsChoice } from '../src/renderer/insert-delete-cells'
 import { calculateNow, setManualCalculation } from '../src/renderer/calc-options'
 import { toSaveStructuralOps } from '../src/renderer/edit-journal-moves'
