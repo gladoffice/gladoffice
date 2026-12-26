@@ -3,6 +3,10 @@
 /// Chart axes): the value axis's major unit, a series on the secondary axis and a linear
 /// trendline. `chartAxesPatch` runs after the engine's own chart edit (`xlsx-chart.ts`
 /// `setChartPartPatch`), on the chart part's XML (DrawingML chart, `c:` prefix).
+import {
+  isComboChartTypes,
+  type ChartVisualState,
+} from '@gladoffice/xlsx-gateway/domain/chart-visual'
 
 export class ChartAxesError extends Error {}
 
@@ -92,6 +96,34 @@ function seriesOf(groupXml: string): { xml: string; index: number }[] {
     xml: m[0],
     index: Number(/<c:idx val="(\d+)"\/>/.exec(m[0])?.[1] ?? -1),
   }))
+}
+
+export async function readChartAxes(
+  visuals: { chartPath?: string | undefined; chart?: ChartVisualState | undefined }[],
+  read: (paths: string[]) => Promise<{ bytes: Uint8Array }[]>,
+) {
+  const charts = visuals.filter((v) => v.chartPath && v.chart)
+  if (!charts.length) return
+  const parts = await read(charts.map((v) => v.chartPath!))
+  for (const [i, { bytes }] of parts.entries()) {
+    const chart = charts[i]!.chart!
+    const xml = new TextDecoder().decode(bytes)
+    const plots = plotGroups(xml)
+    chart.seriesFixed = /<c:(?:errBars|trendline|dLbl|serAx)\b/.test(xml)
+    if (plots.length === 1 && chart.chartTypes.length === 1) continue
+    const axes = [...xml.matchAll(new RegExp(VAL_AX.source, 'g'))]
+    const right =
+      axes.length === 2 &&
+      axes.find(([axis]) => /<c:(?:axPos val="r"|crosses val="max")/.test(axis))
+    const id = right && /<c:axId val="(\d+)"/.exec(right[0])?.[1]
+    chart.seriesFixed ||=
+      !isComboChartTypes(plots.map((p) => p.name)) || axes.length !== (id ? 2 : 1)
+    // Both the engine reader and the writer count series in document order.
+    const secondary = plots.flatMap((plot) =>
+      seriesOf(plot.xml).map(() => !!id && plot.axIds.includes(id)),
+    )
+    chart.series.forEach((series, index) => (series.secondaryAxis = secondary[index]))
+  }
 }
 
 function findSeries(chartXml: string, index: number): { group: Group; ser: string } {

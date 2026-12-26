@@ -10,6 +10,7 @@ import {
   type WorkbookVisualObject,
 } from '../shared/desktop-api'
 import { ADDABLE_SHAPE_TYPES } from '@gladoffice/xlsx-gateway/shared/shape-types'
+import { seriesPlot } from '@gladoffice/xlsx-gateway/glad/chart-values'
 import { type EditJournal, isSheetRemoved } from './edit-journal'
 
 export function recordChartEdit(
@@ -362,6 +363,7 @@ export function toSaveVisualAdds(journal: EditJournal): WorkbookVisualAdd[] {
         chartType,
         title: visual.chart.title,
         series: visual.chart.series.map((series) => ({
+          ...seriesPlot(series),
           name: series.name,
           categories: [...series.categories],
           values: series.values,

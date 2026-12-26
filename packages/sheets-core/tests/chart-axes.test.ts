@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/sheets-agent.md, Chart axes.
 import { describe, expect, it } from 'vitest'
-import { chartAxesPatch, ChartAxesError } from '../src/chart-axes'
+import { chartAxesPatch, ChartAxesError, readChartAxes } from '../src/chart-axes'
+import { seriesReplaceable } from '../src/chart-series'
 
 const ser = (index: number) =>
   `<c:ser><c:idx val="${index}"/><c:order val="${index}"/><c:tx><c:v>S${index}</c:v></c:tx>` +
@@ -17,6 +18,27 @@ const CHART =
   '<c:valAx><c:axId val="20"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/>' +
   '<c:axPos val="l"/><c:crossAx val="10"/><c:crosses val="autoZero"/><c:crossBetween val="between"/></c:valAx>' +
   '</c:plotArea></c:chart></c:chartSpace>'
+
+it('a secondary bar keeps its axis and a point label or a trendline blocks replacement', async () => {
+  const xml = chartAxesPatch(CHART, { seriesAxis: { '1': 'secondary' } }).replace(
+    /<c:lineChart>[^]*?<\/c:lineChart>/g,
+    (group) => (group.includes(ser(1)) ? group.replaceAll('lineChart', 'barChart') : group),
+  )
+  const chartTypes = ['lineChart', 'barChart']
+  const series = chartTypes.map((plot) => ({ plot, name: '', categories: [], values: [] }))
+  const chart = { title: '', chartTypes, series }
+  const read = (part: string) =>
+    readChartAxes([{ chartPath: 'chart.xml', chart }], async () => [
+      { bytes: new TextEncoder().encode(part) },
+    ])
+  await read(xml)
+  expect(chart.series).toMatchObject([{ secondaryAxis: false }, { secondaryAxis: true }])
+  expect(seriesReplaceable(chart)).toBe(true)
+  await read(xml.replace('<c:cat>', '<c:dLbls><c:dLbl><c:idx val="1"/></c:dLbl></c:dLbls><c:cat>'))
+  expect(seriesReplaceable(chart)).toBe(false)
+  await read(chartAxesPatch(xml, { trendlines: { '0': 'linear' } }))
+  expect(seriesReplaceable(chart)).toBe(false)
+})
 
 describe('chart axes writers', () => {
   it('the major unit sits after crossBetween and null removes it', () => {

@@ -11,7 +11,11 @@ import {
   FindScope,
   type IFindReplaceState,
 } from '@univerjs/find-replace'
-import type { ChartVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import {
+  comboSeriesSetDefaults,
+  type ChartVisualState,
+} from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { seriesReplaceable } from '@gladoffice/sheets-core/chart-series'
 import Dialogs from '../src/chrome/dialogs/Dialogs.svelte'
 import ChartFormatPane from '../src/chrome/panels/ChartFormatPane.svelte'
 import FindReplacePanel from '../src/chrome/panels/FindReplacePanel.svelte'
@@ -576,11 +580,16 @@ describe('chart panels', () => {
     const readChartVector = vi.fn((range: string) =>
       Promise.resolve({ vector: [5, '6', 'x'], ref: `Sheet1!${range}` }),
     )
+    const chart = {
+      ...barChart,
+      chartTypes: ['barChart', 'lineChart'],
+      series: comboSeriesSetDefaults(barChart.series),
+    }
     const panel: ChartPanelState = {
       kind: 'select-data',
-      chart: barChart,
+      chart,
       element: null,
-      supported: true,
+      supported: seriesReplaceable(chart),
     }
     mounted = mountChromePart(
       SelectDataDialog,
@@ -616,25 +625,28 @@ describe('chart panels', () => {
     await vi.waitFor(() => expect(closeChartPanel).toHaveBeenCalled())
     expect(readChartVector).toHaveBeenCalledWith('D2:D4')
     expect(editChart).toHaveBeenCalledTimes(1)
+    const line = { plot: 'lineChart', secondaryAxis: true }
     expect(editChart).toHaveBeenCalledWith({
       seriesSet: [
         {
+          ...line,
           name: 'South',
           values: [3, 4],
           categories: ['Q1', 'Q2'],
           valuesRef: 'Sheet1!$C$2:$C$3',
         },
-        { name: 'West', values: [5, 6, 0], valuesRef: 'Sheet1!D2:D4' },
+        { ...line, name: 'West', values: [5, 6, 0], valuesRef: 'Sheet1!D2:D4' },
       ],
     })
   })
 
   it('Select Data explains why a combo chart cannot be edited', () => {
+    const chart = { ...barChart, chartTypes: ['barChart', 'areaChart'] }
     const panel: ChartPanelState = {
       kind: 'select-data',
-      chart: barChart,
+      chart,
       element: null,
-      supported: false,
+      supported: seriesReplaceable(chart),
     }
     mounted = mountChromePart(SelectDataDialog, { panel })
     const card = mounted.target.querySelector<HTMLElement>('[role="dialog"]')!

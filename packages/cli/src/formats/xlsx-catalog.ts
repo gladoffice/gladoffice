@@ -143,7 +143,7 @@ const NOTES: Record<string, string> = {
   addChart:
     'header row and a leading category column are detected; the chart lands two columns right of the data unless anchorCell',
   editChart:
-    'chartPath: a chart id from sheet read (features.charts, visual-1) or its part (xl/charts/chart1.xml); seriesData [{index, name?, valuesRange?, categoriesRange?, sheet?, remove?}] renames or repoints series index, remove: true drops it, an index past the last adds one (needs valuesRange); valueAxis {min?, max?, majorUnit?} sets the value axis, null resets one to automatic; seriesAxis {"1": "secondary"|"primary"} and trendlines {"0": "linear"|"none"} are keyed by series index',
+    'chartPath: a chart id from sheet read (features.charts, visual-1) or its part (xl/charts/chart1.xml); seriesData [{index, name?, valuesRange?, categoriesRange?, sheet?, remove?}] renames or repoints series index, remove: true drops it, an index past the last adds one (needs valuesRange), following the previous plot and axis in a bar and line combo; switchRowColumn: true swaps series and categories (1–24) in a separate edit using current values without range links; valueAxis {min?, max?, majorUnit?} sets the value axis, null resets one to automatic; seriesAxis {"1": "secondary"|"primary"} and trendlines {"0": "linear"|"none"} are keyed by series index',
   addImage: 'path is a local file (absolute or relative) or an https URL',
   addShape: 'shapeType "textbox" for a text box',
   editShape:

@@ -55,7 +55,7 @@ export interface SelectedChartRibbon {
   /// Whether the save pipeline can write plot-level data labels for this
   /// chart family (scatter/radar cannot).
   readonly canLabel: boolean
-  /// A combo chart: Switch Row/Column would redraw its lines as bars.
+  /// Switch Row/Column would lose details of this chart.
   readonly seriesFixed?: boolean | undefined
   readonly seriesCount: number
   readonly categoryCount: number

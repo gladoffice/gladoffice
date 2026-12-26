@@ -3,7 +3,8 @@
 // removes series headless, as the editor's Select Data does.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { strFromU8, unzipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import { buildChartXml } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 import { describe, expect, it } from 'vitest'
 import { run, tempDir } from './helpers'
 
@@ -28,11 +29,90 @@ async function apply(path: string, ops: unknown[]) {
   return run(['sheet', 'apply', path, '--ops', file, '--json'])
 }
 
-const chartXml = (path: string) => strFromU8(unzipSync(readFileSync(path))['xl/charts/chart1.xml']!)
+const chartPath = 'xl/charts/chart1.xml'
+const chartXml = (path: string) => strFromU8(unzipSync(readFileSync(path))[chartPath]!)
+const edit = { op: 'editChart', chartPath }
+async function combo() {
+  const out = await book(tempDir())
+  const made = await apply(out, [{ op: 'addChart', chartType: 'combo', dataRange: 'A1:C4' }])
+  expect(made.code, made.stdout).toBe(0)
+  return out
+}
+function setChart(out: string, xml: string) {
+  const zip = unzipSync(readFileSync(out))
+  zip[chartPath] = strToU8(xml)
+  writeFileSync(out, zipSync(zip))
+}
 const seriesNames = (xml: string) =>
   [...xml.matchAll(/<c:ser>[\s\S]*?<c:tx>[\s\S]*?<c:v>([^<]*)<\/c:v>/g)].map((m) => m[1])
 
 describe('editChart seriesData', () => {
+  it('adds and removes lines on the secondary axis and keeps untouched series on rename', async () => {
+    const out = await combo()
+    const read = await run(['sheet', 'read', out, '--json'])
+    expect(read.json().detail.features.charts[0].seriesPlots).toEqual([
+      { plot: 'barChart', secondaryAxis: false },
+      { plot: 'lineChart', secondaryAxis: true },
+    ])
+    const line = chartXml(out).match(/<c:ser>.*?<\/c:ser>/g)![1]!
+    await apply(out, [{ ...edit, seriesData: [{ index: 0, name: 'First' }] }])
+    expect(chartXml(out)).toContain(line)
+    const added = await apply(out, [
+      { ...edit, seriesData: [{ index: 2, name: 'Third', valuesRange: 'D2:D4' }] },
+    ])
+    expect(added.code, added.stdout).toBe(0)
+    const xml = chartXml(out)
+    expect(seriesNames(xml.split('<c:lineChart>')[1]!)).toEqual(['q2', 'Third'])
+    expect(xml).toContain('<c:axId val="100000004"/></c:lineChart>')
+    await apply(out, [{ ...edit, seriesData: [{ index: 1, remove: true }] }])
+    expect(seriesNames(chartXml(out))).toEqual(['First', 'Third'])
+    expect(chartXml(out)).toContain('$D$2:$D$4')
+  })
+
+  it('switches a combo on one axis using the current series', async () => {
+    const out = await combo()
+    const categories = ['A', 'B', 'C']
+    setChart(
+      out,
+      buildChartXml({
+        chartType: 'combo',
+        title: 'Sales',
+        series: [
+          { name: 'Bars', categories, values: [1, 2, 3], plot: 'barChart' },
+          { name: 'Line', categories, values: [4, 5, 6], plot: 'lineChart' },
+        ],
+      }).replace('<c:axPos val="l"/>', '<c:axPos val="r"/>'),
+    )
+    const switched = await apply(out, [
+      { ...edit, seriesData: [{ index: 1, name: 'Target' }] },
+      { ...edit, switchRowColumn: true },
+    ])
+    expect(switched.code, switched.stdout).toBe(0)
+    const xml = chartXml(out)
+    expect(xml.match(/<c:valAx>/g)).toHaveLength(1)
+    expect(seriesNames(xml.split('<c:lineChart>')[1]!)).toEqual(['B', 'C'])
+    expect(xml).toContain('<c:v>Target</c:v>')
+    expect(xml).toContain('<c:pt idx="1"><c:v>6</c:v>')
+  })
+
+  it('refuses to rebuild a combo with error bars', async () => {
+    const out = await combo()
+    setChart(out, chartXml(out).replace('<c:cat>', '<c:errBars/><c:cat>'))
+    const before = readFileSync(out)
+    const result = await apply(out, [{ ...edit, seriesData: [{ index: 1, remove: true }] }])
+    expect(result.json().message).toContain('one plot')
+    expect(readFileSync(out)).toEqual(before)
+  })
+
+  it('a pending trendline blocks Switch Row/Column', async () => {
+    const out = await combo()
+    const result = await apply(out, [
+      { ...edit, trendlines: { '0': 'linear' } },
+      { ...edit, switchRowColumn: true },
+    ])
+    expect(result.json().message).toContain('one plot')
+  })
+
   it('editChart repoints, adds and removes series headless', async () => {
     const out = await book(tempDir())
     const added = await apply(out, [{ op: 'addChart', chartType: 'line', dataRange: 'A1:C4' }])

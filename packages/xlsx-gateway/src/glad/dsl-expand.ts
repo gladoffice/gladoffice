@@ -197,12 +197,15 @@ function checkEditChart(operation: EditChartOperation): void {
     operation.valueAxis === undefined &&
     (!operation.seriesAxis || Object.keys(operation.seriesAxis).length === 0) &&
     (!operation.trendlines || Object.keys(operation.trendlines).length === 0) &&
-    (!operation.seriesData || operation.seriesData.length === 0)
+    !operation.seriesData &&
+    !operation.switchRowColumn
   ) {
     throw new Error(
-      'edit_chart needs at least one of title / chartType / seriesColors / legend / dataLabels / grouping / axisTitles / valueAxis / seriesAxis / trendlines / seriesData.',
+      'edit_chart needs at least one of title / chartType / seriesColors / legend / dataLabels / grouping / axisTitles / valueAxis / seriesAxis / trendlines / seriesData / switchRowColumn.',
     )
   }
+  if (operation.switchRowColumn && operation.seriesData)
+    throw new Error('Use separate edit_chart operations for seriesData and switchRowColumn.')
   const bounds = operation.valueAxis
   if (
     bounds &&

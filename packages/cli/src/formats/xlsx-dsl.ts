@@ -104,7 +104,7 @@ async function resolveChartIds(
   const needed = rawOps.some(
     (op) =>
       byId(op) ||
-      (editChart(op) && (op as { seriesData?: unknown }).seriesData) ||
+      (editChart(op) && ('seriesData' in op || 'switchRowColumn' in op)) ||
       VISUAL_OPS.has((op as { op?: string } | null)?.op ?? ''),
   )
   const visuals =

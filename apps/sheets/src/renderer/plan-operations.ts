@@ -18,6 +18,7 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
   CHART_EDIT_TYPES,
+  applyChartStateEdit,
   chartCellLimitError,
   chartDataFromColumns,
   chartDataFromValues,
@@ -223,15 +224,12 @@ export function proposeOperations(
             (candidate) =>
               candidate.chartPath === operation.chartPath || candidate.id === operation.chartPath,
           )
-          if (!visual) {
+          if (!visual?.chart) {
             return { ok: false, error: `Unknown chart: ${operation.chartPath}` }
           }
           // Save-time chart patching fails closed on non-convertible plots;
           // reject here so the user never sees Apply succeed and ⌘S fail.
-          if (
-            operation.chartType !== undefined &&
-            (!visual.chart || convertibleType(visual.chart) === null)
-          ) {
+          if (operation.chartType !== undefined && convertibleType(visual.chart) === null) {
             return {
               ok: false,
               error: `Chart ${operation.chartPath} cannot be converted to another type (only single-plot column/bar/line/area/pie/doughnut charts can).`,
@@ -239,7 +237,7 @@ export function proposeOperations(
           }
           if (
             operation.axisTitles !== undefined &&
-            visual.chart?.chartTypes.some((type) => /pie|doughnut/i.test(type))
+            visual.chart.chartTypes.some((type) => /pie|doughnut/i.test(type))
           ) {
             return {
               ok: false,
@@ -250,15 +248,15 @@ export function proposeOperations(
             const targetTypes =
               operation.chartType !== undefined
                 ? (CHART_EDIT_TYPES[operation.chartType]?.chartTypes ?? [])
-                : (visual.chart?.chartTypes ?? [])
+                : visual.chart.chartTypes
             if (!targetTypes.some((type) => /^(barChart|lineChart|areaChart)$/.test(type))) {
               return { ok: false, error: 'Only bar, line, and area charts support grouping.' }
             }
           }
+          const pending = state.editJournal.chartEdits.get(operation.chartPath)
           const seriesProblem = seriesDataProblem(
-            visual.chart?.series.length ?? 0,
-            visual.chart?.chartTypes ?? [],
-            operation.seriesData ?? [],
+            applyChartStateEdit(visual.chart, pending),
+            operation,
           )
           if (seriesProblem)
             return { ok: false, error: `Chart ${operation.chartPath}: ${seriesProblem}` }

@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import * as numfmt from 'numfmt'
 
-import { blanksOf } from '../glad/chart-values'
+import { blanksOf, canTranspose, seriesPlot } from '../glad/chart-values'
 import { columnLabel, parseAddress, parseRange, type RangeBounds } from './cell-address'
 
 /// Chart visual built from a data range. Structurally a subset of the shared
@@ -67,8 +67,7 @@ export interface ChartSeriesVisualState {
   /// Parent plot group (barChart, lineChart, ...); combo charts draw each
   /// series with its own group's type.
   plot?: string | undefined
-  /// Combo Select Data: this series rides the secondary axis pair. Only the
-  /// edit pipeline sets it; a reloaded file infers the axis from the group.
+  /// A combo's plot group names the axis pair by its two axId elements.
   secondaryAxis?: boolean | undefined
 }
 
@@ -99,6 +98,7 @@ export interface ChartAxisInfoState {
 
 export interface ChartVisualState {
   chartTypes: string[]
+  seriesFixed?: boolean | undefined
   barDirection?: string | undefined
   title: string
   series: ChartSeriesVisualState[]
@@ -316,6 +316,7 @@ export function withDefaultBarLabels(chart: ChartVisualState): ChartVisualState 
 /// memory (demo snapshot, session adds) take the same edits as file charts.
 export interface ChartStateEdit {
   title?: string | undefined
+  trendlines?: Record<string, 'linear' | 'none'> | undefined
   chartType?: 'column' | 'bar' | 'line' | 'area' | 'pie' | 'doughnut' | undefined
   seriesColors?: Record<string, string> | undefined
   pointColors?: Record<string, Record<string, string>> | undefined
@@ -376,28 +377,25 @@ const COMBO_PLOT_ORDER: readonly ComboPlotFamily[] = ['barChart', 'lineChart']
 
 /// Switch Row/Column: cache-based transpose — old series names become the
 /// categories, each old category becomes a series (cell references cannot
-/// survive a transpose). Null when there are no categories to pivot on.
+/// survive a transpose). The result must fit the writer's 1–24 series.
 export function transposeChartSeries(
   series: readonly ChartSeriesVisualState[],
   seriesLabel: (n: number) => string,
 ): NonNullable<ChartStateEdit['seriesSet']> | null {
   const seriesNames = series.map((entry, index) => entry.name || seriesLabel(index + 1))
   const categories = series[0]?.categories ?? []
-  if (categories.length === 0) return null
-  return categories.slice(0, 24).map((category, index) => ({
+  if (!canTranspose(categories.length)) return null
+  return categories.map((category, index) => ({
+    ...seriesPlot(series[Math.min(index, series.length - 1)]!),
     name: (category || seriesLabel(index + 1)).slice(0, 255),
     values: series.map((entry) => entry.values[index] ?? 0),
+    ...blanksOf(series.map((entry) => (entry.blanks?.includes(index) ? null : 0))),
     categories: seriesNames,
   }))
 }
 
-/// Combo tagging for a full series replacement that carries no plot tags
-/// (Switch Row/Column): clustered columns on the primary axes, the last
-/// series a line on the secondary axis — Insert Chart's combo shape, so a
-/// transposed combo stays a combo instead of degrading to all-bars.
-export function comboSeriesSetDefaults(
-  entries: NonNullable<ChartStateEdit['seriesSet']>,
-): NonNullable<ChartStateEdit['seriesSet']> {
+/// Insert Chart starts with the last series on the secondary axis.
+export function comboSeriesSetDefaults<T>(entries: T[]) {
   return entries.map((entry, index) => {
     const line = entries.length >= 2 && index === entries.length - 1
     return {
@@ -530,6 +528,9 @@ export function applyChartStateEdit(
   const valueAxis = mergeValueAxis(chart.valueAxis, edit.valueAxis)
   return {
     ...chart,
+    ...(edit.trendlines && Object.values(edit.trendlines).includes('linear')
+      ? { seriesFixed: true }
+      : {}),
     ...(derivedTypes === undefined ? {} : { chartTypes: derivedTypes }),
     ...(edit.title === undefined ? {} : { title: edit.title }),
     ...(edit.legend === undefined ? {} : { legend: edit.legend }),
