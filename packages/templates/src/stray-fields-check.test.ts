@@ -3,7 +3,7 @@
 // .glad file, Strict fields): the template validator names a field the reader would refuse.
 import { describe, expect, it } from 'vitest'
 import type { Template } from '@gladoffice/artboard/types'
-import { strayFieldCheck } from '../tools/stray-fields-check'
+import { droppedValueCheck, strayFieldCheck } from '../tools/stray-fields-check'
 
 const FILTERS = { brightness: 100, contrast: 100, saturate: 100, blur: 0, grayscale: 0, sepia: 0 }
 const box = { x: 0, y: 0, width: 100, height: 100, rotation: 0, opacity: 1 }
@@ -79,5 +79,58 @@ describe('stray fields in a template', () => {
     const lines = strayFieldCheck(t)
     expect(lines).toHaveLength(6)
     expect(lines[5]).toBe('website-x-g1.json: and 2 more unknown fields')
+  })
+})
+
+describe('values the reader drops from a template', () => {
+  const sized = (elements: unknown[]) =>
+    ({ ...template(elements), name: 'X', width: 1440, height: 900 }) as unknown as Template
+
+  it('a value the format does not have is named with its path', () => {
+    const icon = { ...shape, id: 'icon', path: 'M50 20 L50 87 CNaN NaN NaN', strokeCap: 'butt' }
+    const text = { responsive: { tablet: { layout: { width: 'fill', margin: { l: 16 } } } } }
+    expect(
+      droppedValueCheck(
+        sized([
+          { ...shape, ...text },
+          stage({ children: [{ ...shape, fillRule: 'nonzero' }, icon] }),
+        ]),
+      ),
+    ).toEqual([
+      'website-x-g1.json: pages[0].elements[0].responsive.tablet.layout.margin: {"l":16} was dropped by the reader',
+      'website-x-g1.json: pages[0].elements[1].children[0].fillRule: "nonzero" was dropped by the reader',
+      'website-x-g1.json: pages[0].elements[1].children[1].path: "M50 20 L50 87 CNaN NaN NaN" was dropped by the reader',
+      'website-x-g1.json: pages[0].elements[1].children[1].strokeCap: "butt" was dropped by the reader',
+    ])
+  })
+
+  it('a run that says what its text says is no dropped value', () => {
+    const text = {
+      id: 't',
+      type: 'text',
+      ...box,
+      text: '9:41',
+      fontFamily: 'Inter',
+      fontSize: 16,
+      fontWeight: 600,
+      color: '#111111',
+      align: 'left',
+      paragraphs: [{ runs: [{ text: '9:41', fontWeight: 600 }], align: 'left' }],
+    }
+    expect(droppedValueCheck(sized([text]))).toEqual([])
+  })
+
+  it('library pictures and models are no dropped values', () => {
+    const t = sized([{ ...shape, fillImage: { src: 'asset:a.webp', mode: 'fill' } }, stage()])
+    Object.assign(t.pages[0]!, {
+      backgroundImage: { src: 'asset:b.webp', mode: 'fill' },
+      flyThrough: {
+        kind: 'model',
+        src: 'model:kenney-space-rover',
+        bounds: { center: [0, 0, 0], radius: 1 },
+        stops: {},
+      },
+    })
+    expect(droppedValueCheck(t)).toEqual([])
   })
 })
