@@ -270,6 +270,15 @@ function marksOf(items: readonly Item[]): Map<string, number> {
   return new Map(items.flatMap(({ key, mark }) => (key && n++, mark ? [[mark, n]] : [])))
 }
 
+function keepComment(mark: string, was: Item[], carried: ReadonlySet<string>) {
+  const id = mark.replace(/.*:/, '')
+  const ref = `w:commentReference:${id}`
+  return (
+    !carried.has(id) &&
+    !was.some((item) => item.mark === ref && item.path.some((f) => f.name === 'w:del'))
+  )
+}
+
 /** a paragraph's own tag, its properties and the rest */
 export function partsOf(pXml: string): [open: string, pPr: string, inner: string] {
   const { open, inner } = splitElement(pXml) ?? { open: pXml.replace(/\s*\/>$/, '>'), inner: '' }
@@ -377,7 +386,7 @@ export function overParagraph(
     const stays = mark
       ? !isMarks.has(mark) &&
         (mark.startsWith('w:comment')
-          ? !carried.has(mark.replace(/.*:/, ''))
+          ? keepComment(mark, was, carried)
           : opened !== undefined && !wasMarks.has(mark))
       : stray.has(item)
         ? !held.has(item)
@@ -504,7 +513,7 @@ export function joinedParagraph(paragraphs: readonly string[], at: number): stri
  * The paragraph `original` with what differs between `opened` and `now`, the two as the writer
  * writes them. Null when the original cannot be told from `opened` piece by piece, or the edit
  * would cut a control or a simple field in two or change a link the original has as a field.
- * A comment whose text went stays at its place, but for one in `carried`, which another paragraph has.
+ * A comment whose text went stays unless another paragraph has it or its deletion was accepted.
  */
 export function mergeParagraph(
   original: string,
@@ -520,7 +529,7 @@ export function mergeParagraph(
   // the writer puts a comment's marks where the original has them: they hold their place as text does
   const [ownMarks, wasMarks, isMarks] = [marksOf(own), marksOf(was), marksOf(is)]
   const kept = ({ mark = '' }: Item) =>
-    mark.startsWith('w:comment') && !isMarks.has(mark) && !carried.has(mark.replace(/.*:/, ''))
+    mark.startsWith('w:comment') && !isMarks.has(mark) && keepComment(mark, was, carried)
   for (const item of [...own, ...was, ...is])
     if (item.mark?.startsWith('w:comment') && ownMarks.get(item.mark) === wasMarks.get(item.mark))
       if (!kept(item)) item.key = item.mark

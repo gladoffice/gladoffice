@@ -2824,7 +2824,8 @@ it where the cell is` in `undo-delete-save.test.ts`.
   **Drawings in cells.** The file's sparklines and pictures in cells are drawn where the session's
   moves put them, by the functions the save uses (`fileSparklinesNow`, `cellImagesNow`); a copied
   sheet shows those of its source and reads its own cells, including sparklines added before
-  the copy. Acceptance: `a copied sheet reads its added sparklines from its own cells`.
+  the copy. Copy and Rename use the same rule to rewrite the sheet name in those sources.
+  Acceptance: `a copied sheet reads its added sparklines from its own cells`.
   A sparkline of the file whose cell is cut to another sheet is still lost.
   Copy keeps the other cells, including their text for other programs. In Sheets, Paste, Paste
   Special and Fill skip in-cell pictures, leave their destinations untouched and say once per

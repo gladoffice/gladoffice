@@ -2,6 +2,7 @@
 // Fields and comment ranges survive typing into their paragraph or table cell
 // (docs/spec/docs-source-roundtrip.md, Fields and comment ranges stay): the real-file round
 // trip (tools/roundtrip) found them lost, so the field guard refused the save.
+import { acceptAllRevisions, rejectAllRevisions } from '@gladoffice/docs-core/editor/revisions'
 import { addReplyToCommentRange } from '@gladoffice/docs-core/editor/comments'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { describe, expect, it } from 'vitest'
@@ -195,6 +196,22 @@ describe('fields survive typing', () => {
 })
 
 describe('comment ranges survive typing', () => {
+  it('a comment follows its deleted text on Accept All and Reject All after reopening', async () => {
+    const marked = cStart(1) + run('One') + cEnd(1) + cRef(1)
+    const { bytes } = saved(
+      await editAndSave(withComments(table([marked])), (editor) => {
+        editor.storage.trackChanges.enabled = true
+        editor.commands.deleteRange({ from: after(editor, 'One', 0), to: after(editor, 'One') })
+      }),
+    )
+    const rejected = saved(await editAndSave(bytes, rejectAllRevisions))
+    expect(rejected.xml).toContain(marked)
+    expect((await parseDocx(rejected.bytes)).comments[0]!.text).toBe('note 1')
+    const accepted = saved(await editAndSave(bytes, acceptAllRevisions))
+    expect(accepted.xml).not.toMatch(/w:del|w:comment|One/)
+    expect((await parseDocx(accepted.bytes)).comments.map((c) => c.id)).toEqual(['2', '3'])
+  })
+
   it('typing into a commented paragraph keeps the comment around its text', async () => {
     const out = saved(
       await editAndSave(
