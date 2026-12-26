@@ -11,7 +11,7 @@ import {
 } from '@gladoffice/docs-core/editor/revisions'
 import type { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
-import { CellSelection, deleteRow, mergeCells } from '@tiptap/pm/tables'
+import { CellSelection, mergeCells } from '@tiptap/pm/tables'
 import { describe, expect, it } from 'vitest'
 import { replaceBlockRange } from '@gladoffice/docs-core/ai/protocol'
 import {
@@ -22,6 +22,7 @@ import {
   deleteCells,
   splitCellsInto,
   splitTableAtSelection,
+  deleteRow,
 } from '@gladoffice/docs-core/editor/table-ops'
 import { IMAGE_PARAGRAPH_XML } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { after, editAndSave, run, saved } from './helpers/checked-save'

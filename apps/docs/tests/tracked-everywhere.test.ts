@@ -3,7 +3,8 @@
 // (docs-word-fidelity.md, 10).
 import { placesLeft } from '@gladoffice/docs-core/editor/unsettled-changes'
 import { countTrackedChangesXml, settleOutside } from '@gladoffice/docx-engine'
-import { addRowAfter, deleteRow } from '@tiptap/pm/tables'
+import { addRowAfter } from '@tiptap/pm/tables'
+import { deleteRow } from '@gladoffice/docs-core/editor/table-ops'
 import type { Node } from '@tiptap/pm/model'
 import JSZip from 'jszip'
 import { flushSync } from 'svelte'

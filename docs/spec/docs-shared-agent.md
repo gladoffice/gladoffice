@@ -279,6 +279,11 @@ before the style's, also after an edit and a save`) and
   `setTableProperties refuses unknown values and an empty change`;
   (`packages/cli/tests/docx-dialog-ops.test.ts`):
   `docs apply setTableProperties and deleteTableCells write the table dialogs`.
+- `deleteTableRow` and Delete Row preserve the grid outside the deleted rows. A merge
+  from above shrinks. A cell starting in a deleted row that extends below the selection
+  keeps its content in the same column of the next surviving row.
+  Acceptance (`apps/docs/tests/table-ops.test.ts`):
+  `deleting rows preserves every surviving grid position and one Undo restores the table`.
 - `deleteTableCells {target, range, shift}` (apply_ops, 2026-12-07): Delete Cells › Shift
   cells left (`left`: the row ends short, as Word writes `w:gridAfter`) or Shift cells up
   (`up`: empty cells fill the bottom), the dialog's `deleteCells` on the cells of `range`

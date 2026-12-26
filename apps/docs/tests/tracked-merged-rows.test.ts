@@ -17,9 +17,9 @@ import {
   addRowBefore,
   CellSelection,
   deleteColumn,
-  deleteRow,
   deleteTable,
 } from '@tiptap/pm/tables'
+import { deleteRow } from '@gladoffice/docs-core/editor/table-ops'
 import { describe, expect, it } from 'vitest'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
 
@@ -351,4 +351,23 @@ it('a column deleted in a table with vertical merges is not tracked and keeps th
   })
   expect(tracked.live).toEqual(await reopened(BUDGET, edit))
   expect(await reopened(tracked.body)).toEqual(tracked.live)
+})
+
+it('a row deleted beside a cell merged both ways: Reject All gives the table of before', async () => {
+  const wide = table([
+    ['2 V A', 'x', 'V B'],
+    ['2 |', 'y', '|'],
+    ['1', '2', '3', '4'],
+  ])
+  for (const word of ['x', 'y'])
+    for (const later of [false, true]) {
+      const edit: Edit = (editor) => {
+        track(editor)
+        rowOf(word)(editor)
+        if (!later) rejectAllRevisions(editor)
+      }
+      const { live, body } = await act(wide, edit)
+      const rejected = later ? await reopened(body, rejectAllRevisions) : live
+      expect(rejected).toEqual(await reopened(wide))
+    }
 })

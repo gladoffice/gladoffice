@@ -8,7 +8,6 @@ import {
   addRowAfter,
   addRowBefore,
   deleteColumn,
-  deleteRow,
   deleteTable,
 } from '@tiptap/pm/tables'
 import type { Lang, Params } from '@gladoffice/i18n'
@@ -28,6 +27,7 @@ import { selectedPicture } from '@gladoffice/docs-core/editor/run-picture'
 import { setTableAutoFit } from '@gladoffice/docs-core/editor/table-properties'
 import { distributeSelectedColumns } from '@gladoffice/docs-core/editor/table-sizing'
 import {
+  deleteRow,
   distributeRowsEvenly,
   inTableOrSelected,
   selectTablePart,

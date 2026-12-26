@@ -9,11 +9,11 @@
     addRowAfter,
     addRowBefore,
     deleteColumn,
-    deleteRow,
     deleteTable,
   } from '@tiptap/pm/tables'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import {
+    deleteRow,
     distributeRowsEvenly,
     selectTablePart,
     setCellAlignment,

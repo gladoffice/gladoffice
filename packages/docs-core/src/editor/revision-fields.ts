@@ -5,7 +5,7 @@ import type { RevisionInfo } from '@gladoffice/docx-engine'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
-import { removeRow, TableMap, type TableRect } from '@tiptap/pm/tables'
+import { TableMap } from '@tiptap/pm/tables'
 import type { Transform } from '@tiptap/pm/transform'
 
 /** transactions carrying this meta are never recorded as revisions */
@@ -17,14 +17,40 @@ export const isIgnored = (tr: Transaction): boolean =>
     (from) => !!from?.getMeta(TRACK_IGNORE) || !!from?.getMeta('history$'),
   )
 
-/** Takes out the table row at `pos` as Delete Row does: a cell merged with a row above it is one row
- *  shorter, and one merged only with rows below moves down. */
+/** Takes out a row of the table whose content starts at `tableStart`: a cell merged with a row above
+ *  is one row shorter, and one merged only with rows below moves down. The library's own
+ *  `removeRow` loses merged cells to the right of one merged both across and down. */
+export function removeRow(tr: Transform, tableStart: number, row: number): void {
+  const table = tr.doc.nodeAt(tableStart - 1)!
+  const map = TableMap.get(table)
+  let from = tableStart
+  for (let i = 0; i < row; i++) from += table.child(i).nodeSize
+  const start = tr.mapping.maps.length
+  tr.delete(from, from + table.child(row).nodeSize)
+  const mapped = (pos: number) => tr.mapping.slice(start).map(tableStart + pos)
+
+  // Derive the map index from the column so a wide merge cannot skip later cells.
+  for (let col = 0; col < map.width;) {
+    const index = row * map.width + col
+    const pos = map.map[index]
+    const cell = table.nodeAt(pos)!
+    const { colspan, rowspan } = cell.attrs
+    if (rowspan > 1) {
+      const attrs = { ...cell.attrs, rowspan: rowspan - 1 }
+      if (pos === map.map[index - map.width]) {
+        tr.setNodeMarkup(mapped(pos), null, attrs)
+      } else {
+        const next = map.positionAt(row + 1, col, table)
+        tr.insert(mapped(next), cell.type.create(attrs, cell.content, cell.marks))
+      }
+    }
+    col += colspan
+  }
+}
+
 export function takeRow(tr: Transform, pos: number): void {
   const $row = tr.doc.resolve(pos)
-  const table = $row.parent
-  const rect = { map: TableMap.get(table), table, tableStart: $row.start() }
-  // it reads no more of a selection's rectangle, and of the transaction only its steps
-  removeRow(tr as Transaction, rect as TableRect, $row.index())
+  removeRow(tr, $row.start(), $row.index())
 }
 
 /** Whether a cell of the inserted or deleted row `index` is merged with a row that has not this

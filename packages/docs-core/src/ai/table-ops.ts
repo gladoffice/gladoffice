@@ -6,13 +6,13 @@ import {
   TableMap,
   addColSpan,
   removeColumn,
-  removeRow,
   rowIsHeader,
   tableNodeTypes,
   type Rect,
   type TableRect,
 } from '@tiptap/pm/tables'
 import type { CellBorder, CellBorders, StyleInfo, TableLook } from '@gladoffice/docx-engine'
+import { removeRow } from '../editor/revision-fields'
 import { blockNumber } from './block-numbers'
 import type { Op, OpDef, OpResult, RunEnv, Target, TopBlock } from './ops'
 import { runCellCommand, setCellText } from './table-cells'
@@ -448,7 +448,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
       )
     }
     for (let i = 0; i < count; i++) {
-      removeRow(env.tr, tableRect(env.tr, pos), row)
+      removeRow(env.tr, pos + 1, row)
     }
     h.markChanged(env.tr, pos, env.ctx)
     return tableResult(op.op, count)

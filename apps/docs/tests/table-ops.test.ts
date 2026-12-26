@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { afterEach, describe, expect, it } from 'vitest'
+import { CellSelection, TableMap } from '@tiptap/pm/tables'
+import { deleteCells, deleteRow } from '@gladoffice/docs-core/editor/table-ops'
 import { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
@@ -161,6 +163,79 @@ describe('table structure ops', () => {
     editor.commands.undo()
     expect(editor.state.doc.toJSON()).toEqual(before)
     expect((await savedTable()).match(/<w:tr[ >]/g)).toHaveLength(2)
+  })
+
+  it('deleting rows preserves every surviving grid position and one Undo restores the table', () => {
+    const grid = (table: PmNode) => {
+      const map = TableMap.get(table)
+      expect(map.problems).toBeNull()
+      return Array.from({ length: map.height }, (_, row) =>
+        map.map
+          .slice(row * map.width, (row + 1) * map.width)
+          .map((pos) => table.nodeAt(pos)!.textContent),
+      )
+    }
+    for (const [top, bottom] of [
+      [0, 0],
+      [1, 1],
+      [2, 2],
+      [3, 3],
+      [0, 1],
+      [1, 2],
+      [2, 3],
+    ]) {
+      for (const command of [deleteRow, deleteCells('row'), null]) {
+        const wide = (name: string, rowspan = 1) =>
+          cell(name, { colspan: 2, rowspan, colwidth: [100, 100] })
+        const rows = [
+          [
+            cell('A'),
+            wide('B', 3),
+            cell('C'),
+            cell('D', { rowspan: 2 }),
+            cell('E', { rowspan: 3 }),
+          ],
+          [cell('F'), cell('G', { rowspan: 3 })],
+          [cell('H'), cell('I', { rowspan: 2 })],
+          [cell('J'), wide('K'), cell('L')],
+        ]
+        const editor = createEditor([
+          para('Intro'),
+          {
+            type: 'docTable',
+            content: rows.map((content, i) => ({
+              type: 'docTableRow',
+              attrs: { repeatHeader: i === 0 },
+              content,
+            })),
+          },
+          para('Outro'),
+        ])
+        const before = tableNode(editor)
+        const expected = grid(before)
+        const count = bottom - top + 1
+        expected.splice(top, count)
+        if (command) {
+          const first = (row: number) =>
+            editor.state.doc.firstChild!.nodeSize +
+            1 +
+            TableMap.get(before).positionAt(row, 0, before)
+          editor.view.dispatch(
+            editor.state.tr.setSelection(
+              CellSelection.create(editor.state.doc, first(top), first(bottom)),
+            ),
+          )
+          expect(command(editor.state, editor.view.dispatch)).toBe(true)
+        } else {
+          const result = executeOps(editor, [{ op: 'deleteTableRow', target, row: top, count }])
+          expect(result.ok, result.error).toBe(true)
+        }
+        expect(grid(tableNode(editor))).toEqual(expected)
+        expect(tableNode(editor).firstChild!.attrs.repeatHeader).toBe(top !== 0)
+        expect(editor.commands.undo()).toBe(true)
+        expect(tableNode(editor).eq(before)).toBe(true)
+      }
+    }
   })
 
   it('deletes rows and refuses to delete them all', () => {

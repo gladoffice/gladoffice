@@ -4,14 +4,8 @@ import type { Fragment, Node as PmNode, Schema } from '@tiptap/pm/model'
 import type { Command, EditorState, Transaction } from '@tiptap/pm/state'
 import { NodeSelection, TextSelection } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
-import {
-  CellSelection,
-  TableMap,
-  deleteColumn,
-  deleteRow,
-  isInTable,
-  selectedRect,
-} from '@tiptap/pm/tables'
+import { CellSelection, TableMap, deleteColumn, isInTable, selectedRect } from '@tiptap/pm/tables'
+import { removeRow } from './revision-fields'
 import { mergeCells } from './merged-cells'
 import { alignAttrFor, effectiveBidi } from './direction'
 import { showToast } from '@gladoffice/ui/toast-bus'
@@ -475,6 +469,18 @@ export function canShiftCells(state: EditorState): boolean {
   if (!isInTable(state)) return false
   const rect = selectedRect(state)
   return gridOf(rect.table).cells.every((c) => c.colspan === 1 && c.rowspan === 1)
+}
+
+export const deleteRow: Command = (state, dispatch) => {
+  if (!isInTable(state)) return false
+  const { top, bottom, tableStart, map } = selectedRect(state)
+  if (top === 0 && bottom === map.height) return false
+  if (dispatch) {
+    const tr = state.tr
+    for (let row = bottom - 1; row >= top; row--) removeRow(tr, tableStart, row)
+    dispatch(tr)
+  }
+  return true
 }
 
 /** Delete Cells… dialog */

@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
-import { addRowAfter, deleteRow } from '@tiptap/pm/tables'
+import { addRowAfter } from '@tiptap/pm/tables'
+import { deleteRow } from '@gladoffice/docs-core/editor/table-ops'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import {
