@@ -26,18 +26,27 @@ export function listenEditorHotkeys() {
   };
 
   const getSelectedText = () => {
-    const ids = new Set(editorStore.selection.value.runIds);
+    const selection = editorStore.selection.value;
+    const ids = new Set(selection.runIds);
     if (ids.size === 0) return null;
     const texts: string[] = [];
     for (const page of editorStore.getState().pages) {
       for (const run of page.runs) if (ids.has(run.id)) texts.push(run.text);
     }
-    return texts.length ? texts.join('\n') : null;
+    if (!texts.length) return null;
+    // The clipboard took only the text, never a picture selected beside it.
+    const deleteText = () => {
+      if (editorStore.selection.value !== selection) return;
+      editorStore.selection.selectMany(selection.runIds);
+      sel.deleteSelection();
+    };
+    return { text: texts.join('\n'), deleteText };
   };
 
   const cutPicture = async () => {
     const doc = editorStore.document;
-    const { imageIds } = editorStore.selection.value;
+    const selection = editorStore.selection.value;
+    const { imageIds } = selection;
     const picture = doc
       ?.loadedPages()
       .flatMap((page) => page.images)
@@ -55,8 +64,8 @@ export function listenEditorHotkeys() {
       showToast(t('dialogs.error.unexpected'), 'error');
       return;
     }
-    const same = editorStore.document === doc;
-    if (same && editorStore.selection.value.imageIds[0] === picture.id) sel.deleteSelection();
+    if (editorStore.document === doc && editorStore.selection.value === selection)
+      sel.deleteSelection();
   };
 
   const insertPastedText = (text: string, stripFormatting: boolean) => {
@@ -103,10 +112,6 @@ export function listenEditorHotkeys() {
   const stopClipboard = listenEditorClipboard({
     getSelectedText,
     cutPicture,
-    deleteText: () => {
-      editorStore.selection.selectMany(editorStore.selection.value.runIds);
-      sel.deleteSelection();
-    },
     insertPastedText,
   });
   return () => {
