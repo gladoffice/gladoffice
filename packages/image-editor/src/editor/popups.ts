@@ -31,15 +31,9 @@ export function popupKey(ed: EditorState, e: KeyboardEvent): boolean {
     ...(ed.popup?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)') ?? []),
   ]
   const at = rows.indexOf(document.activeElement as HTMLElement)
-  const move = { ArrowDown: 1, ArrowUp: -1, Home: -Infinity, End: Infinity }[e.key]
-  if (move === undefined || !rows.length) return false
-  const next =
-    move === -Infinity
-      ? 0
-      : move === Infinity
-        ? rows.length - 1
-        : (at + move + rows.length) % rows.length
-  rows[next]!.focus()
+  const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: -1 }[e.key]
+  if (to === undefined || !rows.length) return false
+  rows.at(to % rows.length)!.focus()
   return true
 }
 

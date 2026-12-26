@@ -132,6 +132,17 @@ describe('tool rail', () => {
     await waitFor(() =>
       expect(document.activeElement?.getAttribute('data-pe-flyout-tool')).toBe('patch'),
     )
+    // Home and End go to its ends, the arrow keys on past them
+    const rows = [...root.querySelectorAll('[data-pe-flyout] [role^="menuitem"]')]
+    for (const [key, row] of [
+      ['End', rows.at(-1)],
+      ['ArrowDown', rows[0]],
+      ['ArrowUp', rows.at(-1)],
+      ['Home', rows[0]],
+    ] as const) {
+      await press(key, {}, document.activeElement!)
+      expect(document.activeElement, key).toBe(row)
+    }
     // Escape closes it and gives the focus back to the button
     await press('Escape', {}, document.activeElement!)
     expect($('[data-pe-flyout]')).toBeNull()
@@ -319,10 +330,12 @@ describe('tool rail', () => {
         ).toBeNull()
       }
     // one row of a fixed height that scrolls sideways instead of wrapping
-    const rule = /\n {2}\.pe-options \{([^}]*)\}/.exec(source)![1]!
-    expect(rule).toMatch(/flex-wrap: nowrap/)
+    const rule = [...source.matchAll(/\n {2}\.pe-options(?:,\n[^{]*)? \{([^}]*)\}/g)]
+      .map((found) => found[1])
+      .join('')
+    expect(rule).not.toMatch(/flex-wrap/)
     expect(rule).toMatch(/\bheight: \d+px/)
-    expect(rule).toMatch(/overflow-x: auto/)
+    expect(rule).toMatch(/overflow: auto hidden/)
     expect(rule).toMatch(/white-space: nowrap/)
   })
 

@@ -176,9 +176,8 @@
     flex-shrink: 1;
   }
   .pe-brush-settings-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    display: inline-grid;
+    place-items: center;
     width: 28px;
     height: 28px;
     margin-inline-start: auto;
