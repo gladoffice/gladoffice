@@ -13,15 +13,16 @@ import { mockClipboard } from './helpers/clipboard'
 vi.mock('react', () => {
   throw new Error('Svelte Paste Special must not load React')
 })
-const insertImage = vi.hoisted(() => vi.fn(async () => true))
+const placePicture = vi.hoisted(() => vi.fn(() => true))
 vi.mock('@gladoffice/docs-core/editor/image-actions', () => ({
-  insertImageFromDataUrl: insertImage,
+  pastedPicture: async (image: Blob) => ({ image }),
+  placePicture,
 }))
 const disposers: (() => void | Promise<void>)[] = []
 afterEach(async () => {
   for (const dispose of disposers.splice(0).reverse()) await dispose()
   vi.unstubAllGlobals()
-  insertImage.mockClear()
+  placePicture.mockClear()
   document.body.replaceChildren()
 })
 const empty: ClipboardPayload = { html: '', text: '', image: null }
@@ -113,14 +114,8 @@ it('Docs Paste Special double-click pastes the selected picture flavor', async (
   ui.radio('picture')
     .closest('label')!
     .dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
-  await vi.waitFor(() => expect(insertImage).toHaveBeenCalledOnce())
-  expect(insertImage).toHaveBeenCalledWith(
-    ui.editor,
-    'data:image/png;base64,Yml0bWFw',
-    'Image (pasted)',
-    expect.any(Function),
-    { over: true },
-  )
+  await vi.waitFor(() => expect(placePicture).toHaveBeenCalledOnce())
+  expect(placePicture).toHaveBeenCalledWith(ui.editor, { image }, { over: true })
   expect(ui.editor.getText()).toBe('Original')
   expect(ui.onClose).toHaveBeenCalledOnce()
 })

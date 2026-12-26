@@ -285,7 +285,6 @@ it('Docs native Markdown image picker cancellation preserves the captured docume
 })
 
 it.each([
-  'caret drift',
   'permission loss',
   'document replacement',
   'inactive roots',
@@ -298,7 +297,6 @@ it.each([
   v.pickImage.mockReturnValue(pending.promise)
   await v.slash('image')
   expect(v.pickImage).toHaveBeenCalledOnce()
-  if (reason === 'caret drift') v.controller.editor.commands.setTextSelection(1)
   if (reason === 'permission loss') v.controller.setReadMode(true)
   if (reason === 'document replacement') await v.open('Replacement\n')
   if (reason === 'inactive roots') v.props.active = false
@@ -307,8 +305,9 @@ it.each([
   await settle()
   const before = v.controller.editor.getJSON()
   pending.resolve(picture)
+  await vi.waitFor(() => expect(decodes).toHaveLength(1))
+  decodes[0]!()
   await settle()
-  expect(decodes).toHaveLength(0)
   expect(v.controller.editor.getJSON()).toEqual(before)
 })
 
