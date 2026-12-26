@@ -501,7 +501,7 @@ export async function pagesToPdf(
   request: PrintRequest,
   /** each page drawn: a long export reports per page, which keeps the workspace control's call alive */
   onPage?: (done: number, total: number) => void,
-): Promise<{ bytes: Uint8Array; substituted: string[]; pictureTexts: string[] }> {
+): Promise<{ bytes: Uint8Array; substituted: string[]; pictureTexts: string[]; layer: string }> {
   const frame = await preparePrintFrame(request)
   try {
     // loaded only when someone exports
@@ -547,8 +547,7 @@ export async function pagesToPdf(
     const all = drawn.flatMap((page) => page.words)
     const faces = await text.embedFaces(pdf, all, load, text.subsetter(text.fetchSubsetWasm))
     for (const { out, words, pxToPt } of drawn) await text.drawWords(out, words, pxToPt, faces)
-    const unfound = text.notInTextLayer(pictureTexts, all)
-    return { bytes: await pdf.save(), substituted, pictureTexts: unfound }
+    return { bytes: await pdf.save(), substituted, pictureTexts, layer: text.textLayer(all) }
   } finally {
     frame.remove()
   }

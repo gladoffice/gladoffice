@@ -23,6 +23,7 @@ export {
   notInTextLayer,
   pictureTexts,
   readWords,
+  textLayer,
   type FaceChooser,
   type FaceLoader,
   type FaceSource,

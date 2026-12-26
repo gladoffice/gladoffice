@@ -642,6 +642,7 @@ it('the tab is busy until a PDF is saved, also when it fails', async () => {
     bytes: new Uint8Array([1]),
     substituted: [],
     pictureTexts: [],
+    layer: '',
   })
   let save = (_: boolean) => {}
   exportFile.mockReturnValueOnce(new Promise((done) => (save = done)))

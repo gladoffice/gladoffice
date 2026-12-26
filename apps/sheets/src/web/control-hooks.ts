@@ -3,6 +3,7 @@
 // Workspace control): the QAT's Undo and Redo and File › Export PDF, Export CSV and
 // Export TSV of the active sheet and Export HTML of the visible sheets, the file handed
 // back instead of written.
+import { absentFrom } from '@gladoffice/pdf-text/picture-sample'
 import type { EditorHandle, OfficeFile, SaveFormat } from '@gladoffice/platform'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import type { ChromeActions } from '../chrome/types'
@@ -14,7 +15,7 @@ export interface SheetsExportWriter {
   renderPdf(
     request: WorkbookExportPdfRequest,
     onPage?: (done: number, total: number) => void,
-  ): Promise<{ bytes: Uint8Array; pictureTexts?: string[] }>
+  ): Promise<{ bytes: Uint8Array; pictureTexts: string[]; layer: string }>
   csvBytes(content: string): Uint8Array
 }
 
@@ -76,6 +77,7 @@ export function sheetsControlHooks(
         const notices = new Set<string>()
         let name = ''
         const inPicture: string[] = []
+        let text = ''
         for (const sheet of sheets) {
           const request = await actions().pdfExportRequest(sheet)
           if (!request) throw opening()
@@ -89,20 +91,22 @@ export function sheetsControlHooks(
           if ('loading' in request) throw new AgentSurfaceError('stale', request.loading)
           name ||= request.fileName
           // a long sheet reports each page, which keeps the control's request alive
-          const { bytes, pictureTexts = [] } = await writer.renderPdf(request, (done, total) =>
+          const { bytes, pictureTexts, layer } = await writer.renderPdf(request, (done, total) =>
             options?.onProgress?.({ done, total }),
           )
           parts.push(bytes)
           inPicture.push(...pictureTexts)
+          text += ' ' + layer
           if (request.formulasPending) notices.add(FORMULAS_PENDING)
           if (request.visualsMissing) notices.add(VISUALS_MISSING)
         }
         if (book?.hidden.length)
           notices.add(`Hidden sheets are not in the PDF: ${book.hidden.join(', ')}`)
         const { joinPdfs } = await import('@gladoffice/pdf-text')
+        const pictureTexts = absentFrom(inPicture, text)
         const pdf = {
           ...file(name, await joinPdfs(parts), 'application/pdf'),
-          ...(inPicture.length ? { pictureTexts: inPicture } : {}),
+          ...(pictureTexts.length ? { pictureTexts } : {}),
         }
         return notices.size ? { ...pdf, notices: [...notices] } : pdf
       }

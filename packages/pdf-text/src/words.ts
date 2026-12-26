@@ -271,7 +271,10 @@ export function pictureTexts(page: HTMLElement, read: ReadonlySet<Text>): string
  * chart's names are often in the cells beside it, where search finds them.
  */
 export function notInTextLayer(texts: readonly string[], words: readonly Word[]): string[] {
-  if (!texts.length) return []
+  return texts.length ? absentFrom(texts, textLayer(words)) : []
+}
+
+export function textLayer(words: readonly Word[]): string {
   let layer = ''
   let last: Word | undefined
   for (const word of words) {
@@ -281,7 +284,7 @@ export function notInTextLayer(texts: readonly string[], words: readonly Word[])
     layer += (joined ? '' : ' ') + word.text
     last = word
   }
-  return absentFrom(texts, layer)
+  return layer
 }
 
 const hasWord = (text: string) => /[\p{L}\p{N}]/u.test(text)

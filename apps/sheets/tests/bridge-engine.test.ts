@@ -313,6 +313,23 @@ it('editing a large workbook returns recalculated values to the requested sheet'
   ])
 })
 
+it('AND and OR compare a one-cell range', async () => {
+  const { sessionId } = await open(await blankXlsxBuffer('S'), 'logical.xlsx')
+  const edits = ['4', '=AND(A1:A1>0,TRUE)', '=OR(0>A1:A1,FALSE)'].map((input, column) => ({
+    sheet: 'S',
+    row: 0,
+    column,
+    input,
+  }))
+  const range = { startRow: 0, endRow: 0, startColumn: 1, endColumn: 2 }
+  const { cells } = await client.recalcCells<{ cells: { formatted: string }[] }>({
+    sessionId,
+    edits,
+    reads: [{ sheet: 'S', range }],
+  })
+  expect(cells.map((cell) => cell.formatted)).toEqual(['TRUE', 'FALSE'])
+})
+
 it('an imported ods recalculates formulas after editing a precedent and saves the formula', async () => {
   const bytes = await client.convertWorkbook(await fixture('converted.ods'))
   const metadata = await open(bytes, 'converted.xlsx')

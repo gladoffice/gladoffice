@@ -541,7 +541,8 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
     single-value argument (`IF($A:$A="x",1,0)`, `=-B1:B3`) is intersected with the
     formula's cell, as Excel does, also on another sheet (`=-Inputs!A1:A3` in row 2 reads
     `Inputs!A2`, `=-Inputs!A1:C1` in column B reads `Inputs!B1`; upstream refused it); one that reaches a function taking arrays
-    (`MAX(-B1:B3)`, `SUM(B1:B3>1)`) is not computed.
+    (`MAX(-B1:B3)`, `SUM(B1:B3>1)`) is not computed. A comparison of a one-cell range
+    still has a single result (`AND and OR compare a one-cell range`).
   - **Numbers compare** after rounding to 15 significant digits with a tolerance relative to
     their size, so `0.1+0.2=0.3` is TRUE and `1E-17>0` is TRUE (upstream's absolute
     tolerance made every number under 2.2E-16 equal to 0), alone and element by element.
@@ -1771,7 +1772,9 @@ where it is when lines under it are hidden`). A print area of hidden cells alone
       seconds for the charts, pictures and shapes (15 for a picture's bytes) and then go on
       without the ones still missing. The status after the print or export says so, as do the
       notice of an agent's export and the text of the AI's render; until 2026-12-24 nothing did.
-      One outside the print area is not counted. Print and Export PDF ask for the sheet's
+      One outside the print area is not counted. The AI waits for the first install, even if it
+      brings no frames (`the assistant prints without waiting again when all charts are hidden`).
+      Print and Export PDF ask for the sheet's
       objects to be put in again and wait for that install, however many it brings; a sheet
       whose objects were never put in, as in a workbook just opened for a conversion, gets 15
       seconds instead of 3. From 2026-12-24 to 2026-12-25 such a sheet was not waited for, and
@@ -3003,7 +3006,10 @@ edge`).
   Opened by the cell's arrow or Alt+Down in the grid, as in Excel, the list has one. ↓ and ↑ go
   through the choices, Enter takes the one with the focus or the first match of what is searched
   for, a letter goes on in the search field, and Escape or Tab closes the list; the focus goes back
-  to the grid each time. A cell out of view is scrolled into view first. A choice sets the value,
+  to the grid each time. A cell out of view is scrolled into view first.
+  `Alt+Down reveals a scrolled-away row in a frozen column`,
+  `Down while the list opens cannot move the grid selection`, and
+  `an input method starts in the search field from a list choice`. A choice sets the value,
   also the one the cell has already (`patches/@univerjs%2Fsheets-ui@0.25.1.patch`); only in a list
   of several choices does it take one away (`apps/sheets/tests/validation-list-choice.test.ts`:
   `choosing the value a cell's list already gave it keeps it, as in Excel`). Acceptance (`apps/sheets/tests/data-validation-dropdown.test.ts`): `Escape in the search field of a cell's list closes the list and goes back to the
@@ -3015,7 +3021,8 @@ arrows, Enter and a letter back to the search`; E2E (`e2e/web/sheets-focus.spec.
   another look is chosen in the panel: one click selects the cell and typing goes into it, as in
   Excel. Univer's own default is a chip, whose click opened the list and gave the typing to its search
   field. The assistant's rules are the same (`validation-dates.ts`). Acceptance: `a list rule made in
-the panel looks as the same rule from a file, unless a look is chosen`; E2E
+the panel looks as the same rule from a file, unless a look is chosen`,
+  `an imported number rule changed to List keeps the cell's own look`; E2E
   (`e2e/web/sheets-focus.spec.ts`): `Sheets: one click on a cell with a new list selects it, and typing
 goes into the cell`.
 - **A drag at the grid's edge** scrolls on from 15 px before it (`edge-scroll.ts`); Univer's 60 px at
