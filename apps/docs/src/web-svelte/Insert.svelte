@@ -30,7 +30,6 @@
     supportsInsert,
     type InsertFeature,
     insertBlankPageAt,
-    insertImageViaDialog,
     insertPageBreakAt,
     insertShapeAt,
     insertTableAt,
@@ -40,6 +39,7 @@
     TEXTBOX_HEIGHT_EMU,
     insertWordArtAt,
   } from '../renderer/insert-actions'
+  import { insertImageViaDialog } from '@gladoffice/docs-core/editor/image-actions'
   import EquationGallery from './InsertEquationGallery.svelte'
   import { pickModelFile } from './model3d-pick'
   import { loadModel3dActions } from './model3d-load'
@@ -235,7 +235,7 @@
       props.onHfAction({ type: 'picture' })
       return
     }
-    const valid = capture(true, true, true)
+    const valid = capture(false, false, true)
     close()
     void insertImageViaDialog(props.editor, valid, props.pickImage).catch((error) => {
       if (valid()) props.onError?.(error)

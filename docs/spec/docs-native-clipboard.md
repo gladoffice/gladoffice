@@ -349,7 +349,10 @@ borders`, `Docs a header takes the picture of a paste from Word`
 browser may refuse (the desktop app allows it for that click: desktop-electron.md,
 Permissions). They then say which keys paste, as those
 need no permission (`apps/docs/tests/paste-word-picture.test.ts`: `the ribbon’s Paste names the
-paste keys when the clipboard may not be read`).
+paste keys when the clipboard may not be read`). A ribbon paste or Paste Special tracks one
+place through the read and picture decoding. It leaves a newer selection in place and has
+its own Undo step (`ribbon paste undoes separately from typing at its target`,
+`typing elsewhere during picture decoding keeps the new caret`).
 
 **Text fields.** A table cell inside a nested table, a chart's title and labels, a
 table of contents' title and page numbers, a field's text and other cells edited in

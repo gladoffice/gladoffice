@@ -24,20 +24,20 @@
   } = $props()
 
   // Writable: the typed draft until it is committed or the value changes.
-  let draft = $derived(String(value))
+  let draft = $derived.by((): string | null => {
+    void value
+    return null
+  })
 
   function commit(input: HTMLInputElement) {
-    if (draft === String(value)) return
+    if (draft === null) return
     const typed = Number(draft)
-    if (!Number.isFinite(typed) || (typed < min && !clampBelow)) {
-      draft = String(value)
-      return
-    }
+    draft = null
+    if (!Number.isFinite(typed) || (typed < min && !clampBelow)) return
     const next = Math.max(min, max === undefined ? typed : Math.min(max, typed))
     const stored = onCommit(next)
-    draft = String(typeof stored === 'number' ? stored : next)
     // the draft may be what the field showed before typing, which leaves the element as typed
-    input.value = draft
+    input.value = String(typeof stored === 'number' ? stored : next)
   }
 </script>
 
@@ -46,7 +46,7 @@
   <span class="timeline-setting-input">
     <input
       type="number"
-      value={draft}
+      value={draft ?? value}
       {min}
       {max}
       {step}
@@ -57,7 +57,7 @@
       onkeydown={(event) => {
         if (event.key === 'Enter') event.currentTarget.blur()
         if (event.key === 'Escape') {
-          draft = String(value)
+          draft = null
           event.currentTarget.blur()
         }
       }}

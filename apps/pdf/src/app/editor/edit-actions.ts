@@ -96,7 +96,8 @@ export function editActions() {
       jpegBytes,
     });
     editorStore.dispatch(cmd);
-    if (cmd.insertedImageId) editorStore.selection.selectImage(cmd.insertedImageId);
+    if (cmd.insertedImageId && pageIndex === viewStore.getState().currentPage)
+      editorStore.selection.selectImage(cmd.insertedImageId);
     return true;
   };
 

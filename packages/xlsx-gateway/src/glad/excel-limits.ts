@@ -33,6 +33,13 @@ export function takeName(prefix: string, taken: Set<string>, number: number): st
   return name
 }
 
+export function takeColumnName(text: string, taken: Set<string>): string {
+  if (!text) return takeName('Column', taken, 1)
+  if (taken.has(text.toLowerCase())) return takeName(text, taken, 2)
+  taken.add(text.toLowerCase())
+  return text
+}
+
 /** Excel keeps this name, in any case, for its own change log. */
 export const isReservedSheetName = (name: string): boolean => name.toLowerCase() === 'history'
 

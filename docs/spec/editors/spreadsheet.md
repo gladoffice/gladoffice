@@ -1562,7 +1562,8 @@ Excel syntax, and they recalculate`. Left for Beta: xls formulas calamine does n
       editor does not change. Print and Export PDF of a chart sheet give one page
       holding its chart, scaled to the printable area with its shape kept, in
       landscape unless the page setup says otherwise (as Excel prints it; checked
-      against Excel 2024's PDF of `fixtures/sheets/21`, 2026-11-06). Acceptance: `an
+      against Excel 2024's PDF of `fixtures/sheets/21`, 2026-11-06).
+      `Page Layout and the assistant use the chart sheet landscape default`. Acceptance: `an
 xlsx with a chart sheet opens and keeps the chart sheet on save`, `a chart
 sheet prints its chart on one page, scaled to the printable area`
       (`print-pages.test.ts`), `a chart sheet's cells cannot be edited`
@@ -3880,7 +3881,8 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
   `a header of a table made in this session dragged away, in one save with an inserted row`).
   A line break is `_x000a_` in the column's name. A
   table without a header row (`headerRowCount="0"`) keeps its names, and so does a column whose
-  header is a formula: a save does not know results. On the screen the formulas go on naming the
+  header is a formula: a save does not know results. The assistant reports the names the save
+  will write (`the assistant reads retyped table headers as saved`). On the screen the formulas go on naming the
   column as it was until the file is opened again; they calculate the same. Acceptance
   (`table-headers.test.ts`):
   `a renamed header renames the table column and every formula that names it`,

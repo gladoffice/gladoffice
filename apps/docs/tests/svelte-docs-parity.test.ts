@@ -436,4 +436,5 @@ it('a header upload keeps its original caret', async () => {
   sub.commands.setTextSelection(5)
   await vi.waitFor(() => expect(sub.state.doc.firstChild!.childCount).toBe(2))
   expect(sub.state.doc.firstChild!.firstChild!.type.name).toBe('docInlineImage')
+  expect(sub.state.selection.from).toBe(6)
 })

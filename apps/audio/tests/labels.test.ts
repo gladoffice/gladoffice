@@ -67,6 +67,19 @@ describe('audio labels', () => {
     },
   )
 
+  it('retyping the displayed label removes the hidden line break', async () => {
+    const file = soundFile([ramp(1)])
+    const bytes = withWavLabels(file.bytes, [{ id: 'l1', at: 123, end: 901, text: 'Take\n2' }])
+    await open({ ...file, bytes })
+    await strip()
+    key(labelButtons()[0]!, 'Enter')
+    const field = ui.host.querySelector<HTMLInputElement>('.au-label-field')!
+    expect(field.value).toBe('Take2')
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+    key(field, 'Enter')
+    expect(labelButtons()[0]!.textContent).toBe('Take2')
+  })
+
   it('Add label names the selection and Enter keeps the text typed; a click selects its range', async () => {
     await open(soundFile([ramp(2), ramp(2)]))
     expect(ui.host.querySelector('.au-labels')).toBeNull()
@@ -76,6 +89,7 @@ describe('audio labels', () => {
     const field = ui.host.querySelector<HTMLInputElement>('.au-label-field')!
     expect(field.value).toBe('Label 1')
     field.value = 'Intro'
+    field.dispatchEvent(new Event('input', { bubbles: true }))
     // an input method's own Escape neither ends the rename nor drops the text
     field.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, bubbles: true }),
@@ -150,6 +164,7 @@ describe('audio labels', () => {
     const field = ui.host.querySelector<HTMLInputElement>('.au-label-field')!
     expect(field.value).toBe('Label 1')
     field.value = 'Verse'
+    field.dispatchEvent(new Event('input', { bubbles: true }))
     key(field, 'Enter')
     expect(labelButtons().map((b) => b.textContent)).toEqual(['Verse'])
     // the rename keeps the moved place
@@ -206,6 +221,7 @@ describe('audio labels', () => {
     await vi.waitFor(() => expect(ui.host.querySelector('.au-label-field')).not.toBeNull())
     const field = ui.host.querySelector<HTMLInputElement>('.au-label-field')!
     field.value = 'Out/ro'
+    field.dispatchEvent(new Event('input', { bubbles: true }))
     key(field, 'Enter')
     click('toolbar.exportLabels')
     await vi.waitFor(() => expect(ctx.exportFile).toHaveBeenCalled())

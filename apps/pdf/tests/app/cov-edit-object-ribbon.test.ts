@@ -388,6 +388,7 @@ describe('PDF Edit tab › Insert and Replace picture', () => {
     });
     await editActions().insertImage();
     expect(images()).toHaveLength(1);
+    expect(editorStore.selection.value.imageIds).toEqual([]);
   });
 
   it('a library picture keeps its page until the write step', async () => {

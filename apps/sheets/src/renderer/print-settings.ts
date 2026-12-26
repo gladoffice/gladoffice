@@ -82,6 +82,7 @@ const MARGIN_PRESETS: Record<'normal' | 'wide' | 'narrow', PrintMargins> = {
 const MAX_MARGIN_INCHES = 3
 
 interface FilePrintNames {
+  readonly chartSheet?: boolean | undefined
   readonly printArea?: string | undefined
   readonly printTitles?: string | undefined
 }
@@ -193,7 +194,9 @@ export function resolveEffectivePageSetup(
       ? { header: decodeOptional(file.evenHeader), footer: decodeOptional(file.evenFooter) }
       : null
   return {
-    orientation: journal.orientation ?? file?.orientation ?? 'portrait',
+    // Excel prints a chart sheet in landscape unless its page setup says otherwise.
+    orientation:
+      journal.orientation ?? file?.orientation ?? (names?.chartSheet ? 'landscape' : 'portrait'),
     paperSize: journal.paperSize ?? file?.paperSize ?? regionPaperSize(),
     scale: journal.scale ?? file?.scale ?? 100,
     // OOXML default when fitToPage is on and fitToWidth/fitToHeight are

@@ -561,7 +561,7 @@ Undo brings it back`.
   bone or layers, drawn on the canvas only, never in the file or an export (svg-bones.md,
   Onion skin and motion paths).
 - Leaving Duration or Frame rate untouched keeps fractional milliseconds and fps from
-  an imported animation.
+  an imported animation. Retyping the displayed number commits that number.
 - **Auto-key** writes a keyframe at the playhead for each changed animatable value. When it
   creates a track at a time after 0, it also writes a key at 0 with the value before the
   edit, so the change animates from the start (bones the same way, svg-bones.md).

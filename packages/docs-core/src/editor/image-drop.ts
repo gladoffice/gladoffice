@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { afterRead } from './paste-source'
+import { withPlace } from './paste-source'
 import type { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { blobToDataUrl } from '@gladoffice/platform/base64'
-import { insertImageFromDataUrl } from './image-actions'
-import { t } from '../i18n/locale'
+import { pickedPicture, placePicture } from './image-actions'
 
 /** same formats as Insert > Picture and the clipboard lane */
 const IMAGE_MIME: Record<string, string> = {
@@ -54,17 +53,21 @@ export async function insertImageFilesAt(
   const sel = nearestTextSelection(editor.state.doc, pos)
   if (!sel) return 0
   editor.view.dispatch(editor.state.tr.setSelection(sel))
-  let inserted = 0
-  for (const file of files) {
-    const mime = droppedImageMime(file)
-    if (!mime) continue
-    const { value: dataUrl, restore } = await afterRead(editor, readImageDataUrl(file, mime))
-    if (!dataUrl) continue
-    if (!restore()) break
-    if (await insertImageFromDataUrl(editor, dataUrl, t('ribbonPictureLabel', { name: file.name })))
-      inserted++
-  }
-  return inserted
+  return withPlace(editor, async (insert) => {
+    const pictures: Record<string, unknown>[] = []
+    for (const file of files) {
+      const mime = droppedImageMime(file)
+      if (!mime) continue
+      const base64 = (await blobToDataUrl(file).catch(() => null))?.split(',')[1]
+      if (!base64) continue
+      const attrs = await pickedPicture({ mime, base64, name: file.name })
+      if (attrs) pictures.push(attrs)
+    }
+    if (!pictures.length) return 0
+    return insert(() => pictures.forEach((attrs) => placePicture(editor, attrs)))
+      ? pictures.length
+      : 0
+  })
 }
 
 export function insertImageFilesAtCoords(
@@ -77,10 +80,4 @@ export function insertImageFilesAtCoords(
   if (!hit) return false
   insertImageFilesAt(editor, files, hit.pos).catch((err) => console.error('image drop failed', err))
   return true
-}
-
-/** the file as a data URL of `mime`; null when it cannot be read or is empty */
-async function readImageDataUrl(file: File, mime: string): Promise<string | null> {
-  const payload = (await blobToDataUrl(file).catch(() => null))?.split(',')[1]
-  return payload ? `data:${mime};base64,${payload}` : null
 }

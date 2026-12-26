@@ -168,6 +168,38 @@ it('a picture paste keeps its place through file read and decode', async () => {
   expect(editor.state.doc.child(2).textContent).toBe('ginal')
 })
 
+it('typing elsewhere during picture decoding keeps the new caret', async () => {
+  vi.stubGlobal('FileReader', DeferredReader)
+  const editor = setup()
+  editor.commands.setTextSelection({ from: 1, to: 4 })
+  const image = new Blob(['bitmap'], { type: 'image/png' })
+  mockClipboard(async () => ({ html: '', text: '', image }))
+  const paste = pasteFromClipboard(editor)
+  editor.commands.setTextSelection(9)
+  await vi.waitFor(() => expect(readers).toHaveLength(1))
+  readers[0]!.onload!()
+  await vi.waitFor(() => expect(images).toHaveLength(1))
+  editor.commands.insertContent('!')
+  images[0]!.onload!()
+  expect(await paste).toBe(true)
+  expect(editor.state.doc.firstChild!.attrs.blockType).toBe('image')
+  editor.commands.insertContent('?')
+  expect(editor.state.doc.textContent).toBe('ginal!?')
+})
+
+it('ribbon paste undoes separately from typing at its target', async () => {
+  const editor = setup()
+  editor.commands.setTextSelection(4)
+  mockClipboard(async () => ({ ...payload, text: '!' }))
+  const paste = pasteFromClipboard(editor)
+  editor.commands.insertContent('abc')
+  editor.commands.setTextSelection(1)
+  await paste
+  expect(editor.state.doc.textContent).toBe('Ori!abcginal')
+  editor.commands.undo()
+  expect(editor.state.doc.textContent).toBe('Oriabcginal')
+})
+
 it('a pending paste leaves text restored by undo intact', async () => {
   const editor = setup()
   editor.commands.insertContent('edited')

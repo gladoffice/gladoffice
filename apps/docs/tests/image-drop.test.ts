@@ -133,6 +133,7 @@ describe('image file drops', () => {
       editor.commands.setTextSelection(11)
       expect(await drop).toBe(1)
       expect(editor.state.doc.child(0).textContent).toBe('XHe')
+      expect(editor.state.selection.$from.parent.textContent).toBe('World')
       editor.destroy()
     })
 

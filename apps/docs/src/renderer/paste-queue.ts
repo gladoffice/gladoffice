@@ -5,7 +5,12 @@
  * it lands, and the document counts as incomplete until then
  * (docs/spec/docs-native-clipboard.md, Loading).
  */
-import { moved, pasteReader, textOnlyPaste } from '@gladoffice/docs-core/editor/paste-source'
+import {
+  insertAt,
+  moved,
+  pasteReader,
+  textOnlyPaste,
+} from '@gladoffice/docs-core/editor/paste-source'
 import { holdContent, isContentHeld } from '@gladoffice/docs-core/phased-content'
 import { closeHistory } from '@tiptap/pm/history'
 import type { SelectionBookmark, Transaction } from '@tiptap/pm/state'
@@ -97,24 +102,18 @@ export function createPasteQueue(
     if (view.composing) return void setTimeout(land, 50, view, paste, insert)
     const { state } = view
     const target = paste.at.resolve(state.doc)
-    const user = { at: state.selection.getBookmark(), side: 1 }
-    const here = target.eq(state.selection)
     const next = places
       .slice(places.indexOf(paste) + 1)
       .filter(({ at }) => at.resolve(state.doc).eq(target))
-    // each paste is one Undo step
-    view.dispatch(closeHistory(here ? state.tr : state.tr.setSelection(target)))
     landing = paste
-    places.push(user)
     try {
-      insert()
+      insertAt(view, paste, () => {
+        insert()
+        for (const place of next) place.at = view.state.selection.getBookmark()
+      })
     } finally {
       landing = null
-      for (const place of next) place.at = view.state.selection.getBookmark()
-      const { tr } = view.state
-      if (!here && places.includes(user))
-        view.dispatch(tr.setSelection(user.at.resolve(tr.doc)).setStoredMarks(state.storedMarks))
-      drop(paste, user)
+      drop(paste)
     }
   }
 

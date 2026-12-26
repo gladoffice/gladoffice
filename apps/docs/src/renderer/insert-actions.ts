@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import type { PickImageResult } from '@gladoffice/docs-core/shared/ipc'
 import type { Editor, JSONContent } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
-import { insertImageFromDataUrl } from '@gladoffice/docs-core/editor/image-actions'
 import { wordArtSolidColor, type WordArtPreset } from '@gladoffice/ui/wordart-presets'
 import { SHAPE_GALLERY_GROUPS } from '@gladoffice/ui/shape-library'
 import {
@@ -68,22 +66,6 @@ export function insertTableAt(editor: Editor, rows: number, cols: number): void 
   if (at === null) return
   const { doc, tr } = editor.state
   editor.view.dispatch(tr.setSelection(TextSelection.near(doc.resolve(at + 1))))
-}
-
-export async function insertImageViaDialog(
-  editor: Editor,
-  isCurrent: () => boolean,
-  pickImage: () => Promise<PickImageResult | null>,
-): Promise<void> {
-  if (editor.isDestroyed || !editor.isEditable || !isCurrent()) return
-  const picked = await pickImage()
-  if (!picked || editor.isDestroyed || !editor.isEditable || !isCurrent()) return
-  await insertImageFromDataUrl(
-    editor,
-    `data:${picked.mime};base64,${picked.base64}`,
-    t('ribbonPictureLabel', { name: picked.name }),
-    isCurrent,
-  )
 }
 
 /** 5 cm × 3 cm default textbox size in EMU (1 cm = 360000 EMU) */

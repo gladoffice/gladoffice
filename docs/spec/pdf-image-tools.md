@@ -179,7 +179,8 @@ an undecodable picture: `insertLibraryItem` answers `false` and the shell opens 
 new file with its notice (libraries.md, 3), never dropped in silence. The libraries' code loads with the
 shell's library, never in the PDF editor's first open.
 
-Upload and library insertion keep the page chosen before decoding. Replace keeps the
+Upload and library insertion keep the page chosen before decoding. Only a picture on the
+current page becomes selected. Replace keeps the
 picture chosen before the picker opened. A closed document or removed picture takes no edit.
 
 Acceptance cases (`apps/pdf/tests/app/cov-edit-object-ribbon.test.ts`):

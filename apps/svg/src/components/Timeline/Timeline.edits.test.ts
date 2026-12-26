@@ -101,6 +101,10 @@ describe('Timeline edits', () => {
       fireEvent.blur(input)
       flushSync()
     }
+    editor.document.replaceProject({ ...project(), duration: 3336.67 }, true)
+    flushSync()
+    commit(field('Duration'), '3.337')
+    expect(editor.document.project.duration).toBe(3337)
     commit(field('Duration'), '3.5')
     expect(editor.document.project.duration).toBe(3500)
     commit(field('Frame rate'), '24')

@@ -6,11 +6,11 @@ import {
   readHeaderCellText,
   readSharedStrings,
   renameTableColumn,
-  uniqueTableColumnName,
   writeHeaderCellText,
   type CellEdit,
   type EntrySource,
 } from '../gateway/xlsx-gateway'
+import { takeColumnName } from './excel-limits'
 import { decodeXlsxEscapes, encodeXlsxEscapes } from '../gateway/xlsx-escapes'
 import { listTableColumns, parseTablePart } from '../gateway/xlsx-structure'
 import { columnLabel } from '../domain/cell-address'
@@ -126,9 +126,7 @@ export async function syncTableHeaders(
         const pattern = typed.filter((edit) => edit.column === column).at(-1)?.style?.numberFormat
         if (pattern && !shown.plain && text !== '' && Number.isFinite(Number(text)))
           text = numfmt.format(pattern, Number(text), { throws: false })
-        for (let n = 1; text === ''; n += 1) if (!taken.has(`column${n}`)) text = `Column${n}`
-        entry.name = uniqueTableColumnName(text, taken, '')
-        taken.add(entry.name.toLowerCase())
+        entry.name = takeColumnName(text, taken)
         if (!shown.plain || entry.name !== shown.text)
           sheetXml = writeHeaderCellText(sheetXml, cell, entry.name)
         if (entry.name === entry.old) continue

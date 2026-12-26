@@ -860,7 +860,8 @@ toggle shows only when the video has a tempo`, `an uploaded clip gives no grid`.
     and Easing (the named easings of the Animate panel, plus Linear). A field left empty
     is a property the keyframe leaves out (interpolated, section 5); each field shows the
     value the step has there as its placeholder. Enter keeps the full precision of untouched
-    values, including the other sides of a clip. Esc or a click outside closes it (Esc gives
+    values, including the other sides of a clip. Retyping a rounded value commits it for
+    that field alone. Esc or a click outside closes it (Esc gives
     the diamond its focus back). The click also selects the keyframe's element, as a
     segment's click does, but leaves the side panel as it is: the popover is the editor here,
     and the Animate panel does not open over it.

@@ -45,6 +45,24 @@ it('Page Layout shows the saved print settings', async () => {
   expect(activePageLayoutEcho(ctx)).toMatchObject({ margins: 'narrow', scale: 85 })
 })
 
+it('Page Layout and the assistant use the chart sheet landscape default', async () => {
+  const ctx = {
+    ...(await open('21-charts-combo-chartsheet')),
+    printLayout: await new SheetsChrome('en').printLayout.load(),
+  }
+  select(ctx.live, 'Chart sheet', 'A1')
+  expect(activePageLayoutEcho(ctx).orientation).toBe('landscape')
+  expect(readSheetFeatures(ctx)).toContain('"orientation":"landscape"')
+})
+
+it('the assistant reads retyped table headers as saved', async () => {
+  const ctx = await open('17-tables')
+  select(ctx.live, 'Sales', 'A1')
+  const headers = ctx.live.sheet('Sales').getRange('A1:B1')
+  headers.setValues([['Invoice', 'Region']])
+  expect(readSheetFeatures(ctx)).toContain('SalesTbl A1:H26 columns[Invoice, Region2, Region')
+})
+
 it('the assistant reads the current page setup and breaks', async () => {
   const ctx = await open('24-print-setup')
   select(ctx.live, 'Letter portrait', 'A1')
