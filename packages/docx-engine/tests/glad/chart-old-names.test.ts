@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // A renamed category or series leaves the workbook behind the chart too.
+import { readFileSync } from 'node:fs'
 import JSZip from 'jszip'
 import { expect, it } from 'vitest'
+import type { ChartPatch } from '../../src'
 import { buildChartPartXml, editedChart, parseDocx, patchChartWorkbookXlsxBase64 } from '../../src'
 import { buildChartDocx } from '../helpers/build-docx'
 
@@ -40,7 +42,7 @@ function workbook(parts: Record<string, string>) {
 const other =
   '<worksheet><sheetData><row r="1"><c r="A1"><v>42</v></c></row></sheetData></worksheet>'
 
-async function offset() {
+async function offset(name = 'New one') {
   const book = await workbook({
     'xl/workbook.xml':
       '<workbook><sheets><sheet name="Notes" r:id="r1"/><sheet name="My data" r:id="r2"/></sheets></workbook>',
@@ -49,7 +51,7 @@ async function offset() {
     'xl/worksheets/sheet1.xml': other,
     'xl/worksheets/sheet7.xml': other.replace(
       '</sheetData>',
-      `<row r="4">${text('C4', 0)}${text('D4', 1)}${text('E4', 2)}</row><row r="5">${text('C5', 3)}</row></sheetData>`,
+      `<row r="4">${text('C4', 0)}${text('D4', 1)}${text('E4', 2)}</row><row r="5">${text('C5', 3)}<c r="F5"><f>Sales[Old one]-Sales[Kept series]</f></c></row></sheetData>`,
     ),
     'xl/sharedStrings.xml': STRINGS,
     'xl/worksheets/_rels/sheet7.xml.rels':
@@ -68,6 +70,10 @@ async function offset() {
     .replaceAll('$B$1', '$D$4')
     .replaceAll('$A$2', '$C$5')
     .replaceAll('$B$2', '$D$5')
+  return edit(book, chart, { categories: ['North'], series: [{ name, values: [99] }] })
+}
+
+async function edit(book: string, chart: string, patch: ChartPatch) {
   const doc = await JSZip.loadAsync(await buildChartDocx())
   const partPath = 'word/charts/chart1.xml'
   doc.file(partPath, chart)
@@ -77,7 +83,6 @@ async function offset() {
   )
   doc.file('word/charts/data.xlsx', book, { base64: true })
   const parsed = await parseDocx(await doc.generateAsync({ type: 'uint8array' }))
-  const patch = { categories: ['North'], series: [{ name: 'New one', values: [99] }] }
   const edited = await editedChart(parsed, { partPath, patch })
   const out = await JSZip.loadAsync(edited!.workbook!.base64, { base64: true })
   return (path: string) => out.file(path)!.async('string')
@@ -101,6 +106,51 @@ it('an offset table and its filter follow the chart edit', async () => {
   expect(table).toContain('<filter val="North"')
 })
 
+it('a chart rename numbers the next matching heading and keeps the columns distinct in formulas', async () => {
+  const read = await offset('Kept series')
+  const sheet = await read('xl/worksheets/sheet7.xml')
+  expect(await read('xl/tables/table7.xml')).toContain('id="3" name="Kept series2"')
+  expect(sheet).toContain('>Kept series2</t>')
+  expect(sheet).toContain('<f>Sales[Kept series]-Sales[Kept series2]</f>')
+})
+
+it('calculated column and totals row formulas follow a renamed chart column', async () => {
+  const table = TABLE.replace(
+    'name="Kept series"/>',
+    'name="Kept series" totalsRowFunction="custom"><calculatedColumnFormula>[[#This Row],Old one]*2</calculatedColumnFormula><totalsRowFormula>SUM(Sales[Old one])</totalsRowFormula></tableColumn>',
+  )
+  const read = await renamed(['Revenue', 'Kept series'], { 'xl/tables/table1.xml': table })
+  const saved = await read('xl/tables/table1.xml')
+  expect(saved).toContain(
+    '<calculatedColumnFormula>Sales[[#This Row],[Revenue]]*2</calculatedColumnFormula>',
+  )
+  expect(saved).toContain('<totalsRowFormula>SUM(Sales[Revenue])</totalsRowFormula>')
+})
+
+it('a chart edit saves ordinary and shared formula values together', async () => {
+  const book = readFileSync(
+    new URL('../../../../fixtures/sheets/08-formulas-basic-shared.xlsx', import.meta.url),
+  )
+  const chart = buildChartPartXml({
+    kind: 'bar',
+    categories: ['First'],
+    series: [
+      { name: 'Qty', values: [12] },
+      { name: 'Total', values: [2988] },
+    ],
+  })
+    .replaceAll('Sheet1!', 'Budget!')
+    .replaceAll('$B$2', '$B$4')
+    .replaceAll('$C$2', '$D$4')
+  const read = await edit(book.toString('base64'), chart, {
+    series: [{ values: [10] }, { values: [2490] }],
+  })
+  const sheet = await read('xl/worksheets/sheet1.xml')
+  expect(sheet).toContain('<c r="B4"><v>10</v></c>')
+  expect(sheet).toContain('<c r="D4" s="3"><v>2490</v></c>')
+  expect(sheet).toContain('<c r="D5" s="3"><f>B5*C5</f>')
+})
+
 it('a formula on another sheet follows a renamed chart column', async () => {
   const sheet = other.replace('<v>42</v>', '<f>SUM(Sales[Old one])+N("Sales[Old one]")</f>')
   const read = await renamed(['New one', 'Kept series'], { 'xl/worksheets/sheet2.xml': sheet })
@@ -115,16 +165,15 @@ it('old names leave the shared strings; what another sheet shows keeps its index
 })
 
 it('the table over the data takes the new names, each once', async () => {
-  const names = async (of: [string, string]) =>
-    [...(await (await renamed(of))('xl/tables/table1.xml')).matchAll(/ name="([^"]*)"/g)].map(
-      ([, name]) => name,
-    )
-  expect(await names(['A & "B"', 'Kept series'])).toEqual([
-    'Corner',
-    'A &amp; &quot;B&quot;',
-    'Kept series',
-  ])
-  expect(await names(['Same', 'same'])).toEqual(['Corner', 'Same', 'Column3'])
+  const escaped = await renamed(['A & "B"', 'Kept series'])
+  expect(await escaped('xl/tables/table1.xml')).toBe(
+    TABLE.replace('Old one', 'A &amp; &quot;B&quot;'),
+  )
+  const read = await renamed(['Same', 'same'])
+  expect(await read('xl/tables/table1.xml')).toBe(
+    TABLE.replace('Old one', 'Same').replace('Kept series', 'same2'),
+  )
+  expect(await read('xl/worksheets/sheet1.xml')).toContain('>same2</t>')
 })
 
 it('a workbook with a comment among its cells keeps its strings', async () => {

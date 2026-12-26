@@ -112,11 +112,15 @@ export function renameColumns(formula: string, { table, names }: Renamed): strin
       const end = closing(part, open)
       if (end < 0) break
       const inner = part.slice(open + 1, end)
+      const row = /^(?:\[#This Row\],|@)([^[].*)$/i.exec(inner)
+      const renamed = row && names.get(row[1]!.toLowerCase())
       out +=
         part.slice(from, open + 1) +
-        (inner.startsWith('[')
-          ? inner.replace(/\[((?:'.|[^\]'])*)\]/g, (_, name: string) => `[${swap(name)}]`)
-          : swap(inner)) +
+        (renamed
+          ? `[#This Row],[${renamed}]`
+          : /^@?\[/.test(inner)
+            ? inner.replace(/\[((?:'.|[^\]'])*)\]/g, (_, name: string) => `[${swap(name)}]`)
+            : swap(inner)) +
         ']'
       from = start.lastIndex = end + 1
     }

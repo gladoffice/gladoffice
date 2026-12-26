@@ -2,12 +2,13 @@
 // The names a chart had before leave its workbook (docs/spec/docs-source-roundtrip.md, What was
 // deleted is gone). The chart's formulas, not the order of the sheets, say where to write.
 import { colNumber, renameColumns, type Renamed } from '@gladoffice/ooxml-repair/formula-shift'
-import { decodeXml, setAttribute, tagAttributes } from '@gladoffice/ooxml-repair/opc'
+import { setAttribute, tagAttributes } from '@gladoffice/ooxml-repair/opc'
 import { emptyStrings, STRING_CELL } from '@gladoffice/ooxml-repair/shared-strings'
 import { relsPathFor } from '@gladoffice/pptx-engine'
+import { editFormulaLocations } from '@gladoffice/xlsx-gateway/glad/formula-locations'
+import { withTableName } from '@gladoffice/xlsx-gateway/glad/table-references'
 import type JSZip from 'jszip'
 import { parseRels, resolveRelationshipTargetPath } from '../parse-package'
-import { escapeXmlText } from '../xml-utils'
 
 export async function tableNames(
   zip: JSZip,
@@ -30,9 +31,11 @@ export async function tableNames(
       .replace(/<tableColumn\b[^>]*>/g, (tag) => {
         const cell = cells.find((w) => w.c === c && w.r === Number(row))
         const old = tagAttributes(tag).get('name')!
-        let name = cell ? String(cell.value) : old
-        if (cell && (!name || taken.has(name.toLowerCase())))
-          cell.value = name = `Column${c - start + 1}`
+        const base = (cell ? String(cell.value) : old) || `Column${c - start + 1}`
+        let name = base
+        for (let n = 2; taken.has(name.toLowerCase()); n++) name = base + n
+        if (cell) cell.value = name
+        else if (name !== old) cells.push({ r: Number(row), c, value: name })
         taken.add(name.toLowerCase())
         c++
         if (old === name) return tag
@@ -58,13 +61,18 @@ export async function tableNames(
 export async function dropOldNames(zip: JSZip, renames: Renamed[]) {
   const strings = zip.file(/^xl\/sharedStrings\.xml$/i)[0]
   const sheets = []
-  for (const f of zip.file(/^xl\/\w*sheets\/[^/]+$/)) {
+  for (const f of zip.file(/^xl\/(?:\w*sheets|tables)\/[^/]+$/)) {
     const xml = await f.async('string')
-    sheets.push(xml)
-    const next = xml.replace(/(<f\b[^>]*>)([^<]*)(?=<\/f>)/g, (all, tag, text) => {
-      const old = decodeXml(text)
+    const table =
+      f.name.startsWith('xl/tables/') &&
+      tagAttributes(/<table\b[^>]*>/.exec(xml)![0]).get('displayName')!
+    if (!table) sheets.push(xml)
+    if (!renames.length) continue
+    const next = editFormulaLocations(xml, (text, kind) => {
+      if (kind === 'location') return text
+      const old = table ? withTableName(text, table) : text
       const name = renames.reduce(renameColumns, old)
-      return old === name ? all : tag + escapeXmlText(name)
+      return old === name ? text : name
     })
     if (next !== xml) zip.file(f.name, next)
   }
