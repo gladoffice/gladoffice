@@ -190,6 +190,18 @@ async function layered(
       ])
   }
   const loses = [...(file.loses ?? [])]
+  const { own } = file
+  let flattened = own?.flattened
+  if (own?.adjustments?.length) {
+    const { adjustmentDef } = await import('./adjust/registry')
+    flattened = []
+    for (const { index, adjustment } of own.adjustments) {
+      const layer = sized[index]!
+      if (adjustmentDef(adjustment.id))
+        Object.assign(layer, { kind: 'adjustment', adjustment, pixels: blank(0, 0) })
+      else flattened.push(layer.name)
+    }
+  }
   // PSD's adjustment layers as ours (src/layers/psd.ts, loaded only for them)
   if (sized.some((l) => l.psd)) {
     const ours = (await import('./layers/psd')).fromPsd(sized)
@@ -204,9 +216,9 @@ async function layered(
     layers: sized,
     ...scaledFrom(width, height),
     ...(file.paper ? { paper: file.paper } : {}),
-    ...(file.own ? { own: file.own } : {}),
-    ...(file.flattened?.length ? { flattened: file.flattened } : {}),
-    ...(file.chosen?.length ? { chosen: file.chosen } : {}),
+    ...(own ? { own: own.file } : {}),
+    ...(flattened?.length ? { flattened } : {}),
+    ...(own?.chosen.length ? { chosen: own.chosen } : {}),
   }
 }
 
@@ -634,12 +646,12 @@ export async function saveBytes(
   return done.bytes
 }
 
-/** the names of the adjustment layers PSD has none of: they go there as pixels (layers/psd.ts, forPsd) */
-async function pixelsInPsd(layers: readonly LayerData[]): Promise<string[]> {
+/** the adjustments PSD has none of: they go there as pixels (layers/psd.ts, forPsd) */
+async function pixelsInPsd(layers: readonly LayerData[]) {
   if (!layers.some((l) => l.adjustment)) return []
   const { adjustmentDef } = await import('./adjust/registry')
-  return layers.flatMap((l) =>
-    l.adjustment && !adjustmentDef(l.adjustment.id)?.psd ? [l.name] : [],
+  return layers.flatMap(({ adjustment }, index) =>
+    adjustment && !adjustmentDef(adjustment.id)!.psd ? [{ index, adjustment }] : [],
   )
 }
 
@@ -672,8 +684,8 @@ export async function recoveryBytes(
     first!.opacity === 1 &&
     first!.delay === undefined &&
     (type !== 'image/jpeg' || !hasTransparency(first!.pixels))
-  const flattened = await pixelsInPsd(doc.layers)
-  const own = type === 'image/vnd.adobe.photoshop' && !flattened.length
+  const adjustments = await pixelsInPsd(doc.layers)
+  const own = type === 'image/vnd.adobe.photoshop' && !adjustments.length
   if (plain || own || pixels > LAYERED_COPY_PIXELS)
     return saveBytes(doc, type, options, source, damaged)
   try {
@@ -696,7 +708,8 @@ export async function recoveryBytes(
         own: {
           file,
           chosen: options ? [[type, options]] : [],
-          flattened,
+          adjustments,
+          flattened: adjustments.map(({ index }) => doc.layers[index]!.name),
           timing: doc.layers.map(({ delay, anim }) => ({
             ...(delay !== undefined && { delay }),
             ...(anim && { anim }),

@@ -5348,10 +5348,11 @@ none`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG's co
   - An older version of GladOffice (the web app put back, or an older desktop app on the same
     profile) opens such a copy as a PSD under the picture's name: the layers are there, but a Save
     with no edit since writes the PSD's bytes under that name.
-  - Not kept, as in a PSD the user saves: an adjustment PSD has none of is its result as pixels
-    (Temperature and tint, Desaturate and others; Layer model → PSD, with its known limit), which the
-    restored tab says once in its notice, with the layers' names; a text's shadow stays
-    drawn but not editable, and the selection and the history are gone. A PSD that cannot be made
+  - For adjustments PSD cannot represent, resource 4719 also keeps the layer index, adjustment
+    id and values. Restore makes these layers editable again. For an older copy without settings
+    or a newer adjustment the editor does not know, it keeps the PSD pixels and names those
+    layers once in the notice. A text's shadow stays drawn but not editable, and the selection
+    and the history are gone. A PSD that cannot be made
     (its memory) leaves a flat copy, as before.
   - Cost (Node, a loaded machine; the copy, its time, the peak memory against a flat copy's): 109 MB,
     5 s, 0.9 GB against 0.5 for two layers of 12 MP; 182 MB, 7 s, 1.4 GB against 0.7 for four; 255 MB,
@@ -5359,8 +5360,8 @@ none`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG's co
     (quality.md, Recovery copies).
   - Acceptance (`tests/recovery-copy.test.ts`): `shows the layers and saves in the format its name
 says, asking nothing`, `a plain Save that names its own format asks nothing and
-keeps the spelling of the name`, `says once which adjustment layers came
-back as pixels, as a PSD cannot hold them`, `keeps the layers and the name of a picture never saved`, `keeps texts,
+keeps the spelling of the name`, `reopens Temperature and tint with its saved values`,
+    `names the pixel layers from an older copy or an unknown adjustment`, `keeps the layers and the name of a picture never saved`, `keeps texts,
 masks, groups, blend modes, opacity, hidden and locked layers, and adjustments`, `a restored
 photo's Save keeps its camera data`, `a restored TIFF's Save keeps its text tags and profile, and
 nothing is told as lost`, `a restored PNG keeps the picture's Info and paper`, `a restored
@@ -5371,8 +5372,7 @@ hold it`, `an animation's copy keeps its frames, their delays, the loop and the 
 picture`, `a picture too large for a PSD gets a flat
 copy rather than none`, `a PSD of the user's, a cut one too, holds no such parts`; in the browser
     (`e2e/web/save-over-original.spec.ts`): `a layered photo comes back with its layers after a
-reload and saves over its file, unasked`, `a restored picture says once which adjustment layer came
-back as pixels`.
+reload and saves over its file, unasked`, `a restored picture keeps Desaturate as an adjustment layer`.
 - **Never a wrong label** (2026-11-12): a format is offered for saving only where it can
   really be written. Safari's canvas cannot encode WebP (it hands back PNG data), so there
   WebP is not offered and a .webp file saves as PNG beside it, counted as unsaved, as for

@@ -9,7 +9,7 @@ import { encodePng } from '@gladoffice/platform/png'
 import { adjustmentDef } from '../src/adjust/registry'
 import { decode, recoveryBytes, saveBytes, type SaveType } from '../src/codec'
 import { docFrom, makeLayer, PictureDoc } from '../src/doc'
-import { ownParts } from '../src/formats/carry'
+import { ownParts, withOwnParts } from '../src/formats/carry'
 import { gifFrames } from '../src/formats/gif-frames'
 import { readPngInfo } from '../src/formats/png-info'
 import { decodeTga, encodeTga } from '../src/formats/tga'
@@ -138,26 +138,35 @@ describe('a tab restored from its recovery copy', () => {
     expect(at(decodeTga(copy.bytes), 20, 15)).toEqual(black)
   })
 
-  it('says once which adjustment layers came back as pixels, as a PSD cannot hold them', async () => {
+  it('reopens Temperature and tint with its saved values', async () => {
     const { doc, warm } = adjusted()
-    for (const [name, type] of [
-      ['picture.tga', 'image/x-tga'],
-      ['picture.psd', 'image/vnd.adobe.photoshop'],
-    ] as const) {
-      const bytes = await recoveryBytes(doc, type, undefined, undefined)
-      const tab = await openTab({ ...picture(), name, mimeType: type, bytes })
+    warm.adjustment!.values.temperature = 53
+    const mimeType = 'image/vnd.adobe.photoshop'
+    const bytes = await recoveryBytes(doc, mimeType, undefined, undefined)
+    const tab = await openTab({ ...picture(), name: 'picture.psd', mimeType, bytes })
+    await fireEvent.dblClick(await found(tab.$, '[data-pe-layer="1"]'))
+    const field = await found<HTMLInputElement>(tab.$, '[data-pe-slider="temperature"]')
+    expect(field.value).toBe('53')
+    // nothing to say where every layer came back
+    expect(tab.$('.pe-notice')!.hidden).toBe(true)
+    expect(tab.onSaveAsFirst).not.toHaveBeenCalled()
+  })
+
+  it('names the pixel layers from an older copy or an unknown adjustment', async () => {
+    const { doc } = adjusted()
+    const psd = await saveBytes(doc, 'image/vnd.adobe.photoshop', undefined, undefined)
+    const old = { file: new Uint8Array(), chosen: [], timing: [], flattened: ['Warm'] }
+    const newer = { ...old, adjustments: [{ index: 1, adjustment: { id: 'future', values: {} } }] }
+    for (const own of [old, newer]) {
+      const tab = await openTab({ ...picture(), bytes: withOwnParts(psd, own) })
       await vi.waitFor(() =>
         expect(tab.$('.pe-notice')?.textContent).toContain(
           'Restored from a recovery copy. These adjustment layers are now pixels: Warm',
         ),
       )
-      expect(tab.onSaveAsFirst).not.toHaveBeenCalled()
       expect(tab.layers()).toBe(3)
+      expect(tab.$('[data-pe-layer="1"]')!.dataset.peLayerKind).toBe('pixels')
     }
-    // nothing to say where every layer came back
-    doc.layers.splice(doc.layers.indexOf(warm), 1)
-    const bytes = await recoveryBytes(doc, 'image/x-tga', undefined, undefined)
-    expect((await decode(new Blob([bytes.slice()]), { bytes })).flattened).toBeUndefined()
   })
 
   it('keeps the layers and the name of a picture never saved', async () => {
