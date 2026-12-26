@@ -339,7 +339,7 @@ export function noteSeparatorPx(
   docGrid: DocGrid | undefined,
 ): number | undefined {
   const sep = parsed.footnoteSeparator
-  if (!sep) return undefined
+  if (!sep?.length) return undefined
   let height = 0
   for (const p of sep) {
     const style = resolveNoteStyle(parsed, p.styleId, p.spacing)
