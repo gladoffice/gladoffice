@@ -2,7 +2,8 @@
 // Modified by GladOffice.
 import { decodeEntities } from './parse-xml-text'
 import { escapeXmlText } from './xml-utils'
-import { realignParagraphs } from './glad/realign-paragraphs'
+import { joinedParagraph } from './glad/paragraph-merge'
+import { plainParagraph, realignParagraphs } from './glad/realign-paragraphs'
 
 /**
  * Paragraph-level surgical text patch (saving edits to rich-text entries such as
@@ -14,8 +15,8 @@ import { realignParagraphs } from './glad/realign-paragraphs'
  *   hyperlinks, images, and fields are all preserved)
  * - Changed paragraphs get a minimal w:t replacement: only the w:t outside the common
  *   prefix/suffix are rewritten, other run bytes stay untouched
- * - If the paragraph count changed, or a changed paragraph has no w:t to anchor to,
- *   returns null and the caller falls back to rebuilding the whole entry
+ * - A paragraph without a w:t takes a new run. When the paragraph count changes,
+ *   realignParagraphs matches the lines to their original paragraphs.
  *
  * stripFirstParaLeadingSpace: footnote/endnote first paragraphs start with a
  * self-reference mark + space run, which the plain-text model drops; when enabled,
@@ -56,9 +57,7 @@ export function patchParagraphTexts(
       out += para.xml
     } else {
       const skipLeading = i === 0 && opts.stripFirstParaLeadingSpace === true
-      const patched = patchOneParagraph(para.xml, newParaTexts[i], skipLeading)
-      if (patched === null) return null
-      out += patched
+      out += patchOneParagraph(para.xml, newParaTexts[i], skipLeading)
     }
     cursor = para.end
   }
@@ -140,9 +139,8 @@ function decodedTextOf(paraXml: string): string {
     .join('')
 }
 
-function patchOneParagraph(paraXml: string, newText: string, skipLeading: boolean): string | null {
+function patchOneParagraph(paraXml: string, newText: string, skipLeading: boolean): string {
   const slices = tSlices(paraXml)
-  if (slices.length === 0) return null
   const raw = slices.map((t) => t.text).join('')
   // First paragraph's leading whitespace (spacer run after the self-reference mark) is
   // excluded from the diff and treated as an immutable prefix
@@ -185,11 +183,7 @@ function patchOneParagraph(paraXml: string, newText: string, skipLeading: boolea
     }
     acc = end
   }
-  if (first === -1) {
-    // Insertion point falls outside every w:t (in theory only an empty paragraph) —
-    // no anchor, give up
-    return null
-  }
+  if (first === -1) return joinedParagraph([paraXml, plainParagraph(newText)], 0)
 
   // Rewrite [first..last]: first takes the prefix remainder + replacement text + last's
   // suffix remainder; the rest are emptied
