@@ -7,7 +7,7 @@
 
 import type { createUniver } from './create-univer'
 
-import { qualifierMatches } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { qualifierMatches } from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import { parseFormulaReferences } from './formula-closure'
 
 type UniverRuntime = ReturnType<typeof createUniver>

@@ -375,3 +375,26 @@ export function clampToGrid(address: string | null): string | null {
   })
   return clamped.some((end) => end === null) ? null : clamped.join(':')
 }
+
+// A1-style token, optionally sheet-qualified: cell, cell range, whole-column
+// range, or whole-row range. The leading guard keeps defined-name characters
+// from being misread as references. The unquoted sheet qualifier accepts any
+// Unicode letter — Excel allows unquoted non-ASCII sheet names (Arabic, CJK),
+// and an ASCII-only qualifier made such references invisible to every
+// consumer (the formula closure then never loaded their precedents).
+export const FORMULA_REFERENCE_PATTERN = new RegExp(
+  "(^|[^\\p{L}\\p{N}_.$'!:])" +
+    "(?:('(?:[^']|'')+'|[\\p{L}_][\\p{L}\\p{N}_.]*)!)?" +
+    '(\\$?[A-Z]{1,3}\\$?[0-9]+(?::\\$?[A-Z]{1,3}\\$?[0-9]+)?' +
+    '|\\$?[A-Z]{1,3}:\\$?[A-Z]{1,3}' +
+    '|\\$?[0-9]+:\\$?[0-9]+)' +
+    '(?![0-9\\p{L}_(])',
+  'gu',
+)
+
+export function qualifierMatches(qualifier: string, sheetName: string): boolean {
+  const unquoted = qualifier.startsWith("'")
+    ? qualifier.slice(1, -1).replaceAll("''", "'")
+    : qualifier
+  return unquoted.toLowerCase() === sheetName.toLowerCase()
+}

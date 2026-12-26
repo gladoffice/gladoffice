@@ -4,7 +4,7 @@
 import { keptSizes } from './visual-state'
 import type { WorkbookTableAdd, WorkbookVisualObject } from '../shared/desktop-api'
 import type { ChartSeriesVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
-import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { shiftCellArea } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { moveFormula, type Move } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { isCellMove, moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import {

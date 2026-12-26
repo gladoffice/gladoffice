@@ -10,7 +10,7 @@
  */
 import { formatAddress, parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { CellScalar } from '@gladoffice/xlsx-gateway/domain/workbook.types'
-import { qualifierMatches } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { qualifierMatches } from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import { hasMovedCells, lazySheetScreenExtent, placeByLines, sheetToRead } from '../file-cells'
 import { containsUnresolvedNames, parseFormulaReferences } from '../formula-closure'
 import { readSheetRangeMapped } from '../univer-sync'

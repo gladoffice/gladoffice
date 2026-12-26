@@ -55,7 +55,7 @@ import {
   TableManager,
 } from '@univerjs/preset-sheets-table'
 import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
-import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { shiftCellArea } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import {
   areasOf,
   areaText,

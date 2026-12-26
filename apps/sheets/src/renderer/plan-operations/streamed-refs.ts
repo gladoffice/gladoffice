@@ -4,7 +4,7 @@
 import { parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { offsetFormulaRefs } from '@gladoffice/xlsx-gateway/domain/formula-shift'
-import { qualifierMatches } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { qualifierMatches } from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import { parseFormulaReferences, cellKey } from '../formula-closure'
 import {
   lazyFormulaCostSheets,

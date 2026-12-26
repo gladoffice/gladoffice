@@ -21,9 +21,11 @@ import {
 import { moveFormulaLocations } from './formula-locations'
 import { areaText, moveFormula, moveRange, type Move } from './move-references'
 import { moveSheetParts } from './move-sheet'
-import { isCellMove, moveOf, type CellMoveOp } from './sheet-positions'
+import { isCellMove, moveOf, shiftCellArea, type CellMoveOp } from './sheet-positions'
 import { withTornGroupsWritten } from './torn-groups'
 import { editDefinedNameBodies, editOpenTag, workbookElements } from './xlsx-workbook-xml'
+
+export { shiftCellArea }
 
 type TablePart = ReturnType<typeof parseTablePart>
 
@@ -129,17 +131,6 @@ export function moveTable(tableXml: string, table: CellArea, op: CellMoveOp): st
   return moveSheetParts(tableXml, '', moveOf({ kind: 'move-range', from, to }, '')!)
 }
 
-/** Whether cells that move by themselves take all of the table along; else it stays, as on screen. */
-function goesWhole(table: CellArea, move: Move): boolean {
-  const to = moveRange(areaText(table), '', move)
-  const area = to === null ? null : parseRange(to)
-  return (
-    area !== null &&
-    area.endRow - area.startRow === table.endRow - table.startRow &&
-    area.endColumn - area.startColumn === table.endColumn - table.startColumn
-  )
-}
-
 /// The filter's columns and the sort conditions go with the table's ranges (moveSheetParts).
 export function removeTableColumns(
   tableXml: string,
@@ -207,18 +198,4 @@ export function editSheetData(xml: string, edit: (cells: string) => string): str
   const cells = xml.slice(start, end)
   const edited = edit(cells)
   return edited === cells ? xml : xml.slice(0, start) + edited + xml.slice(end)
-}
-
-/// Where a file range lands after the journaled ops, by the rule shiftTablePart
-/// applies to a table's ref at save (interior inserts grow it, deletes shrink
-/// it); null when it is deleted outright.
-export function shiftCellArea(area: CellArea, ops: readonly StructuralOp[]): CellArea | null {
-  let now: CellArea | null = area
-  for (const op of ops) {
-    const move = moveOf(op, '')
-    if (!now || !move || (isCellMove(op) && !goesWhole(now, move))) continue
-    const ref = moveRange(areaText(now), '', move)
-    now = ref === null ? null : parseRange(ref)
-  }
-  return now
 }

@@ -8,7 +8,7 @@
 import {
   FORMULA_REFERENCE_PATTERN,
   qualifierMatches,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+} from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import { scanSheetReferences } from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import { swapPosition, toSwapSpans } from './edit-journal'
 

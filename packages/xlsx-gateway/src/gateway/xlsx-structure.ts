@@ -12,11 +12,14 @@ import * as batched from '../glad/batched-ops'
 import { offsetSharedFormula } from '../glad/move-references'
 import { moveSheetParts, pushedOffGrid, showRowsOfLostFilter } from '../glad/move-sheet'
 import { isCellMove, moveOf, type CellMoveOp } from '../glad/sheet-positions'
+import { FORMULA_REFERENCE_PATTERN, qualifierMatches } from '../glad/sheet-references'
 import * as ours from '../glad/structure'
 import { GLAD } from '../glad/switch'
 import type { WorkbookStyleEdit } from '../shared/edit-schemas'
 import { MAX_GRID_COLUMNS, MAX_GRID_ROWS } from '../shared/grid-bounds'
 import { decodeXmlText } from './xlsx-escapes'
+
+export { FORMULA_REFERENCE_PATTERN, qualifierMatches }
 
 export type StructuralOp =
   | CellMoveOp
@@ -1869,22 +1872,6 @@ export function shiftCellArea(area: CellArea, ops: readonly StructuralOp[]): Cel
   return current
 }
 
-// A1-style token, optionally sheet-qualified: cell, cell range, whole-column
-// range, or whole-row range. The leading guard keeps defined-name characters
-// from being misread as references. The unquoted sheet qualifier accepts any
-// Unicode letter — Excel allows unquoted non-ASCII sheet names (Arabic, CJK),
-// and an ASCII-only qualifier made such references invisible to every
-// consumer (the formula closure then never loaded their precedents).
-export const FORMULA_REFERENCE_PATTERN = new RegExp(
-  "(^|[^\\p{L}\\p{N}_.$'!:])" +
-    "(?:('(?:[^']|'')+'|[\\p{L}_][\\p{L}\\p{N}_.]*)!)?" +
-    '(\\$?[A-Z]{1,3}\\$?[0-9]+(?::\\$?[A-Z]{1,3}\\$?[0-9]+)?' +
-    '|\\$?[A-Z]{1,3}:\\$?[A-Z]{1,3}' +
-    '|\\$?[0-9]+:\\$?[0-9]+)' +
-    '(?![0-9\\p{L}_(])',
-  'gu',
-)
-
 /// Shifts A1 references in a formula, preserving `$` markers and other
 /// sheets' qualified references. String literals are left untouched. A
 /// reference fully inside a deleted range aborts (Excel would emit #REF!).
@@ -2060,13 +2047,6 @@ function translateSharedToken(token: string, rowDelta: number, columnDelta: numb
 function translateOrdinal(value: number, delta: number, maximum: number): number | null {
   const moved = value + delta
   return moved < 0 || moved > maximum ? null : moved
-}
-
-export function qualifierMatches(qualifier: string, sheetName: string): boolean {
-  const unquoted = qualifier.startsWith("'")
-    ? qualifier.slice(1, -1).replaceAll("''", "'")
-    : qualifier
-  return unquoted.toLowerCase() === sheetName.toLowerCase()
 }
 
 function parseA1(ref: string): { row: number; column: number } | null {

@@ -154,3 +154,28 @@ export function moveExactRanges(refs: string, sheet: string, move: Move): string
     return joined.map((piece) => areaText({ ...area, ...piece })).join(' ')
   })
 }
+
+/** Whether cells that move by themselves take all of the table along; else it stays, as on screen. */
+function goesWhole(table: Area, move: Move): boolean {
+  const to = moveRange(areaText(table), '', move)
+  const area = to === null ? null : parseRange(to)
+  return (
+    area !== null &&
+    area.endRow - area.startRow === table.endRow - table.startRow &&
+    area.endColumn - area.startColumn === table.endColumn - table.startColumn
+  )
+}
+
+/// Where a file range lands after the journaled ops, by the rule shiftTablePart
+/// applies to a table's ref at save (interior inserts grow it, deletes shrink
+/// it); null when it is deleted outright.
+export function shiftCellArea(area: Area, ops: readonly StructuralOp[]): Area | null {
+  let now: Area | null = area
+  for (const op of ops) {
+    const move = moveOf(op, '')
+    if (!now || !move || (isCellMove(op) && !goesWhole(now, move))) continue
+    const ref = moveRange(areaText(now), '', move)
+    now = ref === null ? null : parseRange(ref)
+  }
+  return now
+}

@@ -4,7 +4,7 @@
 // alone, which the save writes and Undo keeps: its definition is read from there each time.
 import { type IRange, Rectangle } from '@univerjs/core'
 import { newPivotDefinition } from '@gladoffice/xlsx-gateway/glad/pivot-definition'
-import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { shiftCellArea } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { pivotSourceAfter } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import type { WorkbookFile, WorkbookPivotAdd, WorkbookPivotDefinition } from '../shared/desktop-api'

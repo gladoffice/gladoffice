@@ -4,7 +4,7 @@
 import { ICommandService } from '@univerjs/core'
 import { IDefinedNamesService, ISuperTableService } from '@univerjs/engine-formula'
 import { decodeXlsxEscapes } from '@gladoffice/xlsx-gateway/gateway/xlsx-escapes'
-import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { shiftCellArea } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { areaText, type Area } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { isCellMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { formatSheetQualifier } from '@gladoffice/xlsx-gateway/glad/sheet-references'

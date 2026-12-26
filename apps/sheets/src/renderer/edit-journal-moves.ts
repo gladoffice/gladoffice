@@ -2,7 +2,7 @@
 // The journal when cells move (docs/spec/editors/spreadsheet.md, Moved references): the move
 // is one operation, and what the user wrote goes along with it, formulas rewritten as in the
 // file. The file's own cells never go from the journal into the file.
-import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { shiftCellArea } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import {
   cellMover,
   moveFormula,
