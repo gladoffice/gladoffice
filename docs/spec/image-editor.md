@@ -361,7 +361,8 @@ light one`, `a circle larger than the cursor limit leaves the cursor to the outl
   is blank: no family on the font button, an empty size field, a mixed toggle, a striped
   swatch), else the style the box types next at its caret, else (Text tool, no box open,
   the active layer a text layer) the style common to all its characters, else the defaults
-  of the next text. A change applies to the selected characters only; with a caret only,
+  of the next text. Typing a size into a mixed selection sets it even when it matches
+  the default. A change applies to the selected characters only; with a caret only,
   to what is typed next (the pending typing style, dropped when the caret moves) and to
   the defaults; with the text layer selected and no box open, to all its characters,
   redrawn at once, one undo step (Text style) a change, a slider drag or a run of changes
@@ -505,7 +506,8 @@ colour and size and undo brings the text back`.
   to what is drawn (the language, the hyphenation, the frame of a text on no path). Any other setting or value, known to us or
   not, is Photoshop's own (superscript, a kerned pair, an indent, a Light face, a CMYK colour). With one of those
   a scale, turn or flip keeps the transformed pixels, as drawing the text again
-  would lose its look, and a box opened and closed without a change is no step. Once its text or
+  would lose its look. Closing any untouched text box keeps the pixels and text settings
+  with no undo step. Once its text or
   style is changed or it is warped, it is drawn and saved as the editor draws it, without them. The
   notice line says so at that moment (`lossTextSettings`), `editText` in its result, and undo brings
   them back. Acceptance (`tests/psd-kept.test.ts`): `a text of a resized picture is scaled by its
@@ -2294,7 +2296,7 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
 - **Rename** (owner decision, 2026-11-14, #24; usability review I-N6): a double-click on a
   layer's name, in either Layers list, turns it into a text field with the name selected;
   Enter or leaving the field renames the layer (one undo step, Rename layer; an empty or
-  unchanged name changes nothing), Escape keeps the old name. On an adjustment layer a
+  unchanged name keeps even trailing spaces), Escape keeps the old name. On an adjustment layer a
   double-click on the name renames it and a double-click elsewhere on its row opens its
   dialog again, as before.
 - **Blend modes:** Normal, Multiply, Screen, Overlay, Darken, Lighten, Colour dodge, Colour
@@ -2316,7 +2318,7 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
 - **Adjustment layers:** New adjustment layer (a menu in the Layers panel) adds a layer
   without pixels that applies one adjustment (any of Adjustments above and More adjustments
   below) to what is under it in its group, through its own mask, at its opacity. Double-click
-  opens its dialog again with its values; changing them is one undo step.
+  opens its dialog again with its values. OK adds one undo step only if those values changed.
 - **PSD:** blend modes, masks, groups and the adjustment layers that PSD has (the ones
   ag-psd reads and writes) are kept both ways, and one opened from a PSD goes back as it was read
   with only what was changed since: Hue/Saturation's colour ranges and Colorize, a gradient map's

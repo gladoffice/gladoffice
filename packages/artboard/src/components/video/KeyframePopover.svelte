@@ -86,11 +86,12 @@
     if (!lane) return
     const v = parse(input.value, scale)
     const was = lane.keyframe[prop]
+    const initial = was === undefined ? '' : shown(was * scale)
     if (v === undefined) {
-      input.value = was === undefined ? '' : shown(was * scale)
+      input.value = initial
       return
     }
-    if ((v ?? undefined) === was) return
+    if (input.value === initial || (v ?? undefined) === was) return
     editKeyframe(kfRef, { [prop]: v })
   }
 
@@ -103,11 +104,12 @@
       if (lane.keyframe.inset) editKeyframe(kfRef, { inset: null })
       return
     }
+    const was = lane.keyframe.inset
     const inset = texts.map((s, i) => {
+      if (was && s === shown(was[i]!)) return was[i]!
       const n = s === '' ? NaN : Number(s)
       return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : values.inset[i]!
     }) as KeyframeValues['inset']
-    const was = lane.keyframe.inset
     if (was && was.every((n, i) => n === inset[i])) return
     editKeyframe(kfRef, { inset })
   }

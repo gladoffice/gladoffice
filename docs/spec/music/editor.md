@@ -128,7 +128,8 @@ focus back to the score, a keyboard press keeps it`.
   clicked pitch (the key signature's accidental applies) and selects the next event
   (Note entry and editing). N, which inserted a copy of the selected note, is retired.
 - **Chords**: clicking above a bar opens its chord editor at that beat, with the diatonic
-  chords of the key as suggestions; an unknown symbol is refused with a message.
+  chords of the key as suggestions. Confirming the current chord leaves the score clean.
+  An unknown symbol is refused with a message.
   The toolbar's Add/Edit chord button and K open the selected bar and beat (beat 1
   for a bar selection); Escape closes the editor and returns focus to the score.
 - **Bars and sections**: add, duplicate and delete from the toolbar and the bar's context
@@ -810,7 +811,7 @@ full, a muted staff is dimmed and the lowest note shows its name`.
   pressing Enter or F2 on the focused name, turns it into a text field holding the name
   as shown; the track's settings also have a **Name** field under its buttons. Enter or
   leaving the field commits `setTrackName` (one undoable step; an unchanged or blank
-  name commits nothing), Escape restores the name and commits nothing.
+  name commits nothing, even when the name has trailing spaces), Escape restores the name and commits nothing.
 - **Track names** shown (`trackName`, `apps/music/src/names.ts`): a stored name is shown
   as stored, except the default names of new scores (Melody, Low melody, Pad, Arpeggio,
   Bass, Kick, Snare, Hat) and a curated list of standard part names the library uses
@@ -1004,7 +1005,8 @@ written tempos with the song's tempo as one undo step`. The score shows no
 - **The title in place** (owner decision #26, M-N8, 2026-11-14): a double click on the
   score's title opens a text field in its place, as large and bold as the title; Enter
   or leaving it sets the title (`setMeta {title}`, one undo step), Escape keeps the old
-  one, and an empty or blank title keeps the old one. The Song tab's Title field stays.
+  one, and a blank or untouched field keeps the original title, including its spaces.
+  The Song tab's Title field stays.
   Test (`apps/music/tests/editor.test.ts`): `a double click on the title renames the
 song in place`.
 - **Key and time signature** of the song stay in the Song tab (`setGlobal`). A time
@@ -1137,7 +1139,8 @@ the drawn staff reports (`DrawnStaff.lyrics`).
 
   "Write the syllable" means one `setLyric {section, bar, note, track, voice, verse,
 text, syllabic, extend}` when the syllable changed (its text, `syllabic` or `extend`),
-  and nothing when it did not. An empty
+  and nothing when it did not. Enter and Tab keep an untouched syllable's
+  word boundaries even when the previous syllable is missing. An empty
   field removes the note's syllable of that verse (`text: null`). `syllabic` follows from
   how the user ends the syllable and from the syllable before it in the verse: a hyphen
   makes it `begin`, or `middle` when the previous sung note's syllable of the verse is
@@ -1197,6 +1200,7 @@ last note joins the last syllable instead of replacing it`). Text longer than 40
   **Name**; Apply adds a version that copies the shown one (`addLyricVersion {lang, name,
 copyFrom}`) and shows it, in one undo step. **Rename…** opens the same form for the shown
   version (`renameLyricVersion` on that version; choosing another version closes the form).
+  Applying an untouched rename keeps the version and adds no undo step.
   A version whose id is an action's word (`delete`) is a version like any other.
   **Delete version** removes the shown version and its words (`deleteLyricVersion`, one undo
   step) and shows the default that follows. A song without versions shows the menu with

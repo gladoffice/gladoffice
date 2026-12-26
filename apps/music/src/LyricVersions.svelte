@@ -8,7 +8,6 @@
     languageName,
     lyricLangOf,
     newVersionOps,
-    renameVersionOps,
     versionLabel,
   } from './lyric-versions'
   import type { MusicKey } from './strings'
@@ -62,13 +61,19 @@
     event.preventDefault()
     if (!editing) return
     const form = event.currentTarget as HTMLFormElement
-    const chosen = chosenLang
     const name = form.querySelector('input')!.value
-    const ops =
-      editing.kind === 'rename'
-        ? renameVersionOps(editing.version, chosen, name)
-        : newVersionOps(doc, chosen, name)
-    if (apply(ops)) editing = null
+    if (editing.kind === 'new') {
+      if (!apply(newVersionOps(doc, chosenLang, name))) return
+    } else if (name !== formName || chosenLang !== formLang) {
+      const op = {
+        op: 'renameLyricVersion',
+        version: editing.version,
+        ...(chosenLang !== formLang && { lang: chosenLang }),
+        ...(name !== formName && { name: name.trim() || null }),
+      }
+      if (!apply([op])) return
+    }
+    editing = null
   }
 
   /** the form's languages: the interface languages, and the shown version's own */

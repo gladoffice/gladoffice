@@ -17,6 +17,7 @@
   const labels = $derived(c.labels)
   /** the label being dragged and how far, in frames */
   let drag = $state<{ id: string; x: number; frames: number; moved: boolean } | null>(null)
+  let shown: string
   let field = $state<HTMLInputElement>()
 
   const x = (frame: number) => (frame - c.scroll) / c.zoom
@@ -28,6 +29,7 @@
   // the new or renamed label's field takes the keyboard, its text selected
   $effect(() => {
     if (c.editingLabel && field) {
+      shown = field.value
       field.focus()
       field.select()
     }
@@ -70,9 +72,9 @@
   }
 
   async function done(label: Label, keep: boolean) {
-    const text = field?.value ?? ''
+    const text = field!.value
     c.editingLabel = null
-    if (keep) c.setLabel(label.id, { text })
+    if (keep && text !== shown) c.setLabel(label.id, { text })
     await tick()
     document.querySelector<HTMLElement>(`.au-label[data-label="${label.id}"]`)?.focus()
   }

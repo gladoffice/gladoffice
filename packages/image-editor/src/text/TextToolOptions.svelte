@@ -83,7 +83,7 @@
       const at = textAt(target)
       const loses = await restyleText(ed.ctx, target, () => {
         const runs = applyStyle(runsOf(at), 0, at.value.length, patch)
-        return { ...at, ...fromRuns(runs, { ...baseStyle(at), ...patch }) }
+        return { ...at, runs: undefined, ...fromRuns(runs, { ...baseStyle(at), ...patch }) }
       })
       if (loses) (await import('./open')).tellPsdLoss(ed.ctx)
     })

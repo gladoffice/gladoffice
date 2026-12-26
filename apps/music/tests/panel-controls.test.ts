@@ -6,7 +6,7 @@ import { flushSync } from 'svelte'
 import { MusicRenderer, renderScore, type MusicDoc } from '@gladoffice/music-core'
 import { en } from '../src/strings'
 import { open, setup, song } from './harness'
-import { entries } from './select-helpers'
+import { entries, pick } from './select-helpers'
 
 vi.mock('../src/notation', async (original) => ({
   ...(await original<typeof import('../src/notation')>()),
@@ -30,6 +30,71 @@ const maxDiff = (a: Float32Array, b: Float32Array) => {
     max = Math.max(max, Math.abs(a[i]! - b[i]!))
   return max
 }
+
+it.each(['song', 'mixer', 'title', 'track', 'chord', 'lyric', 'version'])(
+  'leaving the %s fields untouched preserves the saved score',
+  async (part) => {
+    const doc = song()
+    doc.meta.title = 'Evening '
+    doc.meta.authors = [
+      { name: 'Lee, Ann', role: 'composer' },
+      { name: 'Jo', role: 'lyricist' },
+    ]
+    const track = doc.tracks.find((t) => t.id === 'melody')!
+    track.name = 'Voice '
+    track.mix.pan = 0.123
+    const bar = doc.sections[0]!.bars[0]!
+    bar.chords = [{ beat: 1, symbol: 'Dm7' }]
+    doc.lyrics = { default: 'en', versions: { en: { lang: 'en', name: 'Chorus ' } } }
+    bar.notes.melody![0]!.lyric = [{ version: 'en', text: 'rain', syllabic: 'end', extend: true }]
+    const ui = await open(doc)
+    const find = (selector: string) => ui.host.querySelector<HTMLInputElement>(selector)!
+    const visit = (...fields: HTMLElement[]) => {
+      for (const field of fields) {
+        field.focus()
+        field.blur()
+        flushSync()
+      }
+    }
+    if (part === 'song') {
+      ui.tab(en.song)
+      visit(
+        ...[en.title, en.composer, en.key, en.timeSignature].map((name) => ui.field(name)),
+        find('.music-tempo input'),
+      )
+    } else if (part === 'mixer') {
+      visit(...ui.row('melody', true).querySelectorAll<HTMLElement>('input, [role=combobox]'))
+    } else if (part === 'title' || part === 'track') {
+      const title = part === 'title'
+      find(title ? '.music-title' : '[data-track="melody"] .music-track-name').dispatchEvent(
+        new MouseEvent('dblclick', { bubbles: true }),
+      )
+      flushSync()
+      visit(find(title ? '.music-title-field' : '.music-track-name-input'))
+    } else if (part === 'version') {
+      ui.tab(en.marks)
+      pick(ui.host.querySelector<HTMLButtonElement>('.music-lyric-versions')!, ':rename')
+      ui.host.querySelector<HTMLFormElement>('.music-lyric-version-form')!.requestSubmit()
+      flushSync()
+    } else {
+      ui.surface().focus()
+      ui.key('ArrowRight')
+      ui.key(part === 'chord' ? 'k' : 'l')
+      if (part === 'chord') {
+        expect(find('.music-popover input').value).toBe('Dm7')
+        ui.host.querySelector<HTMLFormElement>('.music-popover form')!.requestSubmit()
+      } else {
+        await vi.waitFor(() => expect(find('.music-lyric-field')).toBeTruthy())
+        const field = find('.music-lyric-field')
+        expect(field.value).toBe('rain')
+        field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+      }
+      flushSync()
+    }
+    expect(await ui.handle.save()).toMatchObject({ rev: 0, bytes: ui.ctx.file!.bytes })
+    ui.handle.dispose()
+  },
+)
 
 describe('music panel: track settings', () => {
   it('the Instrument choice sets the track’s sound, one undo step', async () => {

@@ -51,7 +51,8 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   syntax menu opens towards the row's start. Tests: `the toolbar buttons are the shared
 icon buttons`, `the syntax menu picks the syntax` (`apps/code/tests/chrome.test.ts`). Saving under a new name (Untitled.txt →
   notes.md) switches the syntax and preview to the new type. The status bar shows line and column, syntax,
-  encoding with its byte-order mark, and LF or CRLF.
+  encoding with its byte-order mark, and LF or CRLF. Confirming the current syntax
+  keeps the original bytes.
 - **Typing cost:** a keystroke never copies the whole text, so a 50–100 MB log types
   without lag. The Outline and the preview follow typing after a 250 ms pause; the text is
   read from the editor when that pause ends, or when a save, export, print or compare needs

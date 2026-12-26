@@ -28,11 +28,19 @@ afterEach(() => document.body.replaceChildren())
 
 describe('Code & Text editor', () => {
   it('saves an unedited file byte for byte, BOM and encoding included', async () => {
-    const original = file('notes.txt', new Uint8Array([0xff, 0xfe, 0x48, 0x00, 0x69, 0x00]))
-    const host = document.body.appendChild(document.createElement('div'))
-    const handle = await mountEditor(host, context(original))
-    expect(await handle.save()).toMatchObject({ bytes: original.bytes, rev: 0 })
-    handle.dispose()
+    for (const original of [
+      file('notes.txt', new Uint8Array([0xff, 0xfe, 0x48, 0x00, 0x69, 0x00])),
+      file('data.json', new TextEncoder().encode('\ufeff{ "n": 1.2300 }\r\n')),
+    ]) {
+      const host = document.body.appendChild(document.createElement('div'))
+      const handle = await mountEditor(host, context(original))
+      host.querySelector<HTMLButtonElement>('[data-code-syntax]')!.click()
+      flushSync()
+      host.querySelector<HTMLButtonElement>('[role="menuitemradio"][aria-checked="true"]')!.click()
+      flushSync()
+      expect(await handle.save()).toMatchObject({ bytes: original.bytes, rev: 0 })
+      handle.dispose()
+    }
   })
 
   it('reports edits and writes them in the original encoding', async () => {

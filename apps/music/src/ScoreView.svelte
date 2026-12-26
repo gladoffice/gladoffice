@@ -116,7 +116,7 @@
   function endRename(field: HTMLInputElement, keep: boolean): void {
     if (!renaming) return
     renaming = false
-    const title = field.value.trim()
+    const title = field.value === controller.doc.meta.title ? '' : field.value.trim()
     if (!keep && title && title !== controller.doc.meta.title) onRename(title)
     host.focus({ preventScroll: true })
   }

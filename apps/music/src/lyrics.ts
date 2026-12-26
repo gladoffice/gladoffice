@@ -253,7 +253,7 @@ export function endLyric(
         ? open(previous)
           ? 'middle'
           : 'begin'
-        : keep && open(current)
+        : keep && (word === current?.text || open(current))
           ? current!.syllabic
           : open(previous)
             ? 'end'

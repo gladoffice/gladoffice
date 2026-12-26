@@ -163,7 +163,8 @@
   let renaming = $state<string | null>(null)
   function rename(track: Track, value: string): void {
     const name = value.trim()
-    if (name && name !== trackName(track, strings))
+    const shown = trackName(track, strings)
+    if (value !== shown && name && name !== shown)
       apply([{ op: 'setTrackName', track: track.id, name }])
   }
   function commitRename(track: Track, input: HTMLInputElement): void {

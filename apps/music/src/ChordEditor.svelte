@@ -40,6 +40,7 @@
   })
 
   function commit(symbol: string | null) {
+    if (symbol === current) return onClose()
     const refused = onSet(symbol === null || !symbol.trim() ? null : symbol.trim())
     if (refused) error = refused
     else onClose()
