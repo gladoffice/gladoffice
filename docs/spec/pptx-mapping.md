@@ -82,8 +82,9 @@ frame`);
    it (`Header and Footer finds and changes its boxes in a reopened file`). They are not written
    as placeholders: a slide's placeholder replaces the one its master or layout draws, which then
    goes from the slide (`a PowerPoint master's own footer, date and number stay beside the Header
-and Footer boxes`). For PowerPoint's own dialog they are ordinary boxes, and a box given another
-   name, such as a Morph name, reopens as one. A box in a group has no such name (`a Header and Footer box in a group is none of the dialog’s, before a save and after`).
+and Footer boxes`). For PowerPoint's own dialog they are ordinary boxes. A box
+   with another name (the user's, a Morph name, a PowerPoint placeholder's) is written under that name and reopens
+   as an ordinary box (`a Header and Footer box named %s by the user stays when the dialog changes the footer`). A box in a group has no such name (`a Header and Footer box in a group is none of the dialog’s, before a save and after`).
 5. **Theme colours and fonts are baked** into literal values on import. Export writes
    explicit values only. The theme itself (colour scheme and Latin major/minor fonts)
    round-trips as `doc.theme`, and it follows Colors (editors/design-formatting.md › Themes), so

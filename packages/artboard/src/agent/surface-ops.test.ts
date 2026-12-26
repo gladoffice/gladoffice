@@ -704,6 +704,20 @@ const CASES: [string, unknown[], () => void][] = [
     },
   ],
   [
+    'applyHeaderFooter leaves the unset boxes of each slide when the title slide has none',
+    [
+      { op: 'applyHeaderFooter', footer: 'A', slideNumber: true, date: 'auto', notOnTitle: true },
+      { op: 'applyHeaderFooter', footer: 'B', notOnTitle: true },
+    ],
+    () => {
+      const boxes = doc().pages.map((p) =>
+        p.elements.flatMap((e) => (e.type === 'text' && e.footer ? [e.footer] : [])).sort(),
+      )
+      const all = ['date', 'number', 'text']
+      expect(boxes).toEqual([[], all, all])
+    },
+  ],
+  [
     'addSection',
     [{ op: 'addSection', page: 1, name: 'Middle' }],
     () => expect(sectionRanges(doc()).map((r) => r.section.name)).toEqual(['One', 'Middle', 'Two']),

@@ -630,9 +630,7 @@ with its index`).
   (`applyHeaderFooter refuses settings that are already in place`,
   `applyHeaderFooter changes the date mode even when its text stays the same` and
   `applyHeaderFooter refuses to clear placeholders a second time`,
-  `packages/cli/tests/slides-ops-core.test.ts`). It replaces the boxes made in the Slides dialog
-  (`applyHeaderFooter replaces the Header and Footer boxes of Slides`,
-  `packages/pptx-ops/tests/glad/ops.test.ts`).
+  `packages/cli/tests/slides-ops-core.test.ts`).
 - **Created ids** (capability audit, 2026-11-18): a `slides_apply` (and `create_pptx`)
   record's `created` is the new element's durable id, computed from its bytes as
   `slides_read` computes it (`e_95295372`), not the executor's parse-time id (`chart_x`,
@@ -1489,7 +1487,8 @@ imported numbered paragraph reads with`, `design read tells autofit resize from 
     graphics, Apply to All), `applyTheme` (a built-in theme and colour or font
     overrides; the app has no Themes button since 2026-11-21), `findReplace` (Replace All, optionally one page; case
     counts unless `matchCase: false`),
-    `applyHeaderFooter` (the dialog; unset fields keep what the slide shows),
+    `applyHeaderFooter` (the dialog; unset fields keep what each slide shows:
+    `applyHeaderFooter leaves the unset boxes of each slide when the title slide has none`),
     `addSection`, `renameSection`, `removeSection`, `moveSection`, `setShowSettings`
     (a deck's Set Up Slide Show: `loop`, Loop until Esc; unset fields keep the setting;
     a design, website or video is refused; owner request, 2026-12-03,

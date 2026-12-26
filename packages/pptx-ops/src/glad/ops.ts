@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // What our ops do beyond upstream's: each is upstream's op with a step before or after it.
 import {
-  deleteElement,
-  footerBoxOf,
   getSlideNotes,
   isChartexKind,
   reparseDeck,
@@ -255,16 +253,8 @@ function remainingMatches(ctx: OpContext, op: Op): string[] {
 extend('applyHeaderFooter', (theirs) => ({
   apply(op, ctx) {
     const settings = op.settings as HeaderFooterOptions
-    const { opened } = ctx
-    // Slides' own boxes give way to the op's placeholders
-    let gone = false
-    for (const slide of opened.deck.slides)
-      for (const el of slide.elements.filter((e) => footerBoxOf(e.name)))
-        gone = deleteElement(opened, slide, el.id) || gone
-    if (opened.deck.slides.every((slide, i) => hasHeaderFooter(slide, i, settings))) {
-      if (gone) return { op, after: settings }
+    if (ctx.opened.deck.slides.every((slide, i) => hasHeaderFooter(slide, i, settings)))
       throw new GuidedError('op "applyHeaderFooter": nothing changed (same settings as before).')
-    }
     return theirs.apply(op, ctx)
   },
 }))

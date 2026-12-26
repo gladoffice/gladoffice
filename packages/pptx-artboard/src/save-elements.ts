@@ -11,7 +11,6 @@ import {
   cNvPrIdsInXml,
   deleteElement,
   elementSpid,
-  escapeXmlAttr,
   groupChildSlices,
   patchedElementXml,
   patchElementXfrm,
@@ -24,7 +23,7 @@ import {
   type OpenedPptx,
   type SlideElement,
 } from '@gladoffice/pptx-engine'
-import { linkTarget, writeElements, writeLinks } from './export'
+import { linkTarget, renamed, writeElements, writeLinks } from './export'
 import type { ExportNotice, LoadImage } from './export'
 import type { ChartBooks } from './chart'
 import { emu, EMU_PER_PX } from './units'
@@ -116,13 +115,6 @@ export const fromFrame = (el: CanvasElement, xml: string, spids: number[] | unde
 
 export const findBySpid = (opened: OpenedPptx, index: number, spid: number) =>
   opened.deck.slides[index]!.elements.find((e) => elementSpid(e) === spid)
-
-/** `xml` with its first shape named `name` */
-const renamed = (xml: string, name = ''): string =>
-  xml.replace(
-    /(<p:cNvPr\b[^>]*?\sname=)("[^"]*"|'[^']*')/,
-    (_all, head: string) => `${head}"${escapeXmlAttr(name)}"`,
-  )
 
 export const placementOf = (e: CanvasElement) => [e.x, e.y, e.width, e.height, e.rotation]
 

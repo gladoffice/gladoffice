@@ -6,10 +6,12 @@ const NAMES = {
   text: 'Header and Footer Text',
   number: 'Header and Footer Slide Number',
 }
-export type FooterBox = keyof typeof NAMES
+type FooterBox = keyof typeof NAMES
 
 /** The name that marks the shape `spid` as a Header and Footer box. */
 export const footerBoxName = (box: FooterBox, spid: number) => `${NAMES[box]} ${spid}`
 
-export const footerBoxOf = (name: string | undefined): FooterBox | undefined =>
-  (Object.keys(NAMES) as FooterBox[]).find((box) => name?.startsWith(NAMES[box]))
+export const footerBoxOf = (name = ''): FooterBox | undefined =>
+  (Object.keys(NAMES) as FooterBox[]).find(
+    (box) => name.replace(/ \d+$/, ' #') === `${NAMES[box]} #`,
+  )

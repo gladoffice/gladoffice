@@ -234,6 +234,13 @@ export function linkTarget(doc: ArtboardDocument, link: ElementLink | undefined)
   return slideIndex >= 0 ? { kind: 'slide' as const, slideIndex } : null
 }
 
+/** `xml` with its first shape named `name` */
+export const renamed = (xml: string, name = ''): string =>
+  xml.replace(
+    /(<p:cNvPr\b[^>]*?\sname=)("[^"]*"|'[^']*')/,
+    (_all, head: string) => `${head}"${escapeXmlAttr(name)}"`,
+  )
+
 /** What each written element became: its pptx shape id (ids change on a reparse) and the
  * top-level artboard element it came from (a group writes one shape per child). */
 export type Written = Array<{ spid: number; el: CanvasElement; top: string }>
@@ -389,14 +396,11 @@ export async function writeElements(
         written.push({ spid, el, top: top.id })
         // a Morph name (`!!…`, docs/spec/fly-through.md 11.6) is the shape's own, so
         // PowerPoint's Morph pairs it with the same name on the next slide
-        const own = el.name?.startsWith('!!')
-          ? el.name
-          : top.type === 'text' && top.footer && footerBoxName(top.footer, spid)
-        if (added && own)
-          added.anchor.originalXml = added.anchor.originalXml.replace(
-            /(<p:cNvPr\b[^>]*?\sname=)("[^"]*"|'[^']*')/,
-            (_all, head: string) => `${head}"${escapeXmlAttr(own)}"`,
-          )
+        const footer = top.type === 'text' && top.footer
+        const own = footer
+          ? el.name || footerBoxName(footer, spid)
+          : el.name?.startsWith('!!') && el.name
+        if (added && own) added.anchor.originalXml = renamed(added.anchor.originalXml, own)
         if (el.type === 'media' && (el.loop || el.volume !== undefined)) {
           live.bodySuffix = patchMediaTimingXml(live.bodySuffix, [
             {

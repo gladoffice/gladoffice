@@ -97,6 +97,22 @@ it("a PowerPoint master's own footer, date and number stay beside the Header and
   expect(back.pages.map(footerOf)).toEqual(Array(4).fill(FIXED))
 })
 
+it.each(['Speaker', 'Header and Footer Text 5 - Speaker'])(
+  'a Header and Footer box named %s by the user stays when the dialog changes the footer',
+  async (name) => {
+    const made = deck()
+    applyFooter(made, made.pages, FIXED)
+    const page = made.pages[0]!
+    const box = page.elements.find((e) => e.type === 'text' && e.footer === 'text') as TextElement
+    page.elements.push({ ...box, id: 'speaker', name, text: 'Prof. Lee', y: 500 })
+    const { doc, save } = await open((await exportPptx(made)).bytes)
+    applyFooter(doc, doc.pages, { ...FIXED, footer: 'Final' })
+    const back = (await open(await save())).doc
+    expect(texts(back)[0]!.find((e) => e.text === 'Prof. Lee')?.name).toBe(name)
+    expect(footerOf(back.pages[0]!).footer).toBe('Final')
+  },
+)
+
 it('a Header and Footer box in a group is none of the dialog’s, before a save and after', async () => {
   const made = deck()
   applyFooter(made, made.pages, FIXED)
