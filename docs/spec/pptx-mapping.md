@@ -730,6 +730,10 @@ refused, with the id of each`).
   - Otherwise (an `.xls` or `.xlsb`, a linked file, a shared or array formula or other content in
     the way) a new `.xlsx` with only the chart's values replaces it. The app's notice counts
     it (Lossy on export), and `setChart` answers with a `warning`.
+  - A rebuilt chart writes the label and primary value axis formats separately with
+    `sourceLinked="0"` so the workbook cannot override the displayed codes.
+    Acceptance in `chart-books.test.ts` includes `a title edit keeps percent labels and value ticks`
+    and `a chart without formats keeps plain values`.
   - When only values, names and category names changed, as many as before, the chart part stays too,
     but for them (`setChartData`, `glad/chart-text.ts`): label formats, gap widths, tick marks and
     whatever else the model has not, also beside a new workbook. Any other change writes the part

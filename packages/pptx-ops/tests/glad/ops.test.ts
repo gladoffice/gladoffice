@@ -45,9 +45,23 @@ describe('our additions to the ops', () => {
   })
 
   it('addChart sets the legend, labels and text; a wrong field is refused', () => {
-    const op = { ...chart, kind: 'line', legend: 'right', dataLabels: true, fontSize: 16 }
+    const op = {
+      ...chart,
+      kind: 'line',
+      dataLabelFmt: '0%',
+      valAxisFmt: '0.0%',
+      legend: 'right',
+      dataLabels: true,
+      fontSize: 16,
+    }
     expect(run(op).records![0]!.op).toEqual(op)
     expect(drawn()).toMatchObject({ kind: 'line', legendPos: 'r', dataLabels: true })
+    expect(drawn()).toMatchObject({ dataLabelFmt: '0%', valAxis: { numFmt: '0.0%' } })
+    const el = opened.deck.slides[0]!.elements.at(-1)!.id
+    expect(
+      run({ op: 'setChart', target: { slide: 0, el }, patch: { valAxisFmt: '0.00' } }).applied,
+    ).toBe(true)
+    expect(drawn()).toMatchObject({ dataLabelFmt: '0%', valAxis: { numFmt: '0.00' } })
     expect(run({ ...op, fontSize: 200 }).failures![0]!.error).toMatch(/6 to 72/)
     expect(
       run({ op: 'setChart', target: { slide: 0, el: 'x' }, patch: { colors: [] } }).applied,

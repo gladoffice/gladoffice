@@ -185,6 +185,8 @@ export interface ChartStyleOptions {
   textSizePt?: number
   /** Format code of the value axis's ticks and of the data labels (c:numFmt, e.g. 0%) */
   numberFormat?: string
+  dataLabelFmt?: string
+  valAxisFmt?: string
   /** Line series: stroke width (pt) and the diameter of the point markers (pt) */
   lineWidthPt?: number
   markerSizePt?: number
@@ -403,11 +405,10 @@ export function buildChartSpaceXml(opts: NewChartOptions, externalDataRId?: stri
             isBubbleKind(opts.kind) ||
             opts.kind.startsWith('stock'))
   const isPie = opts.kind === 'pie' || opts.kind === 'pie3D' || opts.kind === 'doughnut'
-  const numFmt = opts.numberFormat
-    ? `<c:numFmt formatCode="${escapeXmlAttr(opts.numberFormat)}" sourceLinked="0"/>`
-    : ''
+  const numFmt = (code: string | undefined) =>
+    code ? `<c:numFmt formatCode="${escapeXmlAttr(code)}" sourceLinked="0"/>` : ''
   const labelFlags = (s: ChartLabelSpec | null): string =>
-    (s ? numFmt : '') +
+    (s ? numFmt(opts.dataLabelFmt ?? opts.numberFormat) : '') +
     (s && posOk ? `<c:dLblPos val="${s.pos}"/>` : '') +
     `<c:showLegendKey val="0"/><c:showVal val="${s?.value ? 1 : 0}"/>` +
     `<c:showCatName val="${s?.categoryName ? 1 : 0}"/><c:showSerName val="${s?.seriesName ? 1 : 0}"/>` +
@@ -456,7 +457,9 @@ export function buildChartSpaceXml(opts: NewChartOptions, externalDataRId?: stri
     pct ? `<c:overlap val="${Math.round(pct)}"/>` : ''
   const catTitle = opts.catAxisTitle ? axTitleXml(opts.catAxisTitle, false) : ''
   // c:numFmt follows c:title in an axis
-  const valTitle = (opts.valAxisTitle ? axTitleXml(opts.valAxisTitle, true) : '') + numFmt
+  const valTitle =
+    (opts.valAxisTitle ? axTitleXml(opts.valAxisTitle, true) : '') +
+    numFmt(opts.valAxisFmt ?? opts.numberFormat)
   const gapWidth =
     opts.gapWidthPct != null ? `<c:gapWidth val="${Math.round(opts.gapWidthPct)}"/>` : ''
   // Empty names stay empty: no <c:tx> for an unnamed series, no <c:cat> when every category name is empty

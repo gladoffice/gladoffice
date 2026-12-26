@@ -51,7 +51,9 @@ const withKind = (op: Op): Op =>
 
 /** A chart of the 2014 extension has its text in another form, which nothing here writes */
 function refuseChartText(opName: string, fields: object, kind: unknown): void {
-  const text = ['fontSize', 'color', 'fontFamily'].filter((f) => f in fields)
+  const text = ['fontSize', 'color', 'fontFamily', 'dataLabelFmt', 'valAxisFmt'].filter(
+    (f) => f in fields,
+  )
   if (text.length && isChartexKind(kind as string))
     throw new GuidedError(
       `op "${opName}": ${text.map((f) => `"${f}"`).join(', ')} cannot be set on a ${String(kind)} chart; leave it out.`,

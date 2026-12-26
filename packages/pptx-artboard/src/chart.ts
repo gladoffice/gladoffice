@@ -89,7 +89,8 @@ export function chartModel(data: ChartData): ChartModel {
   })
   const line = layout.some((l) => l.secondary) ? true : undefined
   const threeD = !!data.threeD && (pie ? data.type === 'pie' : kind === 'bar' && !combo)
-  const axis = (title: string | undefined, grid: boolean) => ({
+  const axis = (title: string | undefined, grid: boolean, numFmt?: string) => ({
+    ...(numFmt ? { numFmt } : {}),
     ...(title ? { title } : {}),
     ...(grid ? { gridColor: hex(data.gridColor) ?? GRID } : {}),
   })
@@ -125,6 +126,7 @@ export function chartModel(data: ChartData): ChartModel {
     series,
     ...(data.legend !== 'none' ? { legendPos: LEGEND[data.legend] } : {}),
     ...(data.dataLabels ? { dataLabels: true } : {}),
+    ...(data.dataLabelFmt ? { dataLabelFmt: data.dataLabelFmt } : {}),
     // 1.2 times the chart's text, as saved designs have it; the engine's own default is 18 pt
     ...(data.title
       ? { title: data.title, titlePt: 1.2 * (data.fontSize ? data.fontSize / PX_PER_PT : 10) }
@@ -134,7 +136,7 @@ export function chartModel(data: ChartData): ChartModel {
     ...(data.type === 'radar' ? { radarStyle: 'marker' as const } : {}),
     ...(!pie
       ? {
-          valAxis: axis(data.axisTitles?.value, !!data.gridlines),
+          valAxis: axis(data.axisTitles?.value, !!data.gridlines, data.valAxisFmt),
           catAxis: axis(data.axisTitles?.category, false),
         }
       : {}),
@@ -388,6 +390,8 @@ export function chartData(m: ChartModel): ChartData {
     ...(m.title ? { title: m.title } : {}),
     legend: m.legendPos ? POSITIONS[m.legendPos] : 'none',
     ...(m.dataLabels ? { dataLabels: true } : {}),
+    ...(m.dataLabelFmt ? { dataLabelFmt: m.dataLabelFmt } : {}),
+    ...(m.valAxis?.numFmt ? { valAxisFmt: m.valAxis.numFmt } : {}),
     ...(m.valAxis?.gridColor ? { gridlines: true } : {}),
     ...(m.catAxis?.title || m.valAxis?.title
       ? {
@@ -469,6 +473,8 @@ export function chartOptions(data: ChartData, offset: EmuRect): NewChartOptions 
     offset,
     legendPos: data.legend === 'none' ? 'none' : LEGEND[data.legend],
     ...(data.dataLabels ? { dataLabels: true } : {}),
+    dataLabelFmt: data.dataLabelFmt,
+    valAxisFmt: data.valAxisFmt,
     ...(data.gridlines ? { gridlines: true } : {}),
     ...(data.axisTitles?.category ? { catAxisTitle: data.axisTitles.category } : {}),
     ...(data.axisTitles?.value ? { valAxisTitle: data.axisTitles.value } : {}),

@@ -9,7 +9,7 @@
  */
 export const NESTED_FIELDS: Readonly<Record<string, string>> = {
   'chart.chart':
-    'axisTitles background barRadius categories color dataLabels fontFamily fontSize gridColor gridlines grouping legend lineWidth marker palette series style threeD title type',
+    'axisTitles background barRadius categories color dataLabelFmt dataLabels fontFamily fontSize gridColor gridlines grouping legend lineWidth marker palette series style threeD title type valAxisFmt',
   'chart.chart.axisTitles': 'category value',
   'chart.chart.series[]': 'color name plot pointColors secondary values',
   'doc.audio[]':

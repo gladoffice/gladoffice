@@ -15,7 +15,13 @@ const CHART_FONT_PT = [6, 72] as const
 
 type ChartTextOptions = Pick<
   NewChartOptions,
-  'legendPos' | 'dataLabels' | 'defaultTextPt' | 'defaultTextColor' | 'fontFamily'
+  | 'legendPos'
+  | 'dataLabels'
+  | 'dataLabelFmt'
+  | 'valAxisFmt'
+  | 'defaultTextPt'
+  | 'defaultTextColor'
+  | 'fontFamily'
 >
 
 /** The chart text fields of an op (or a setChart patch) as engine options. */
@@ -35,6 +41,13 @@ export function chartTextFields(src: Record<string, unknown>, opName: string): C
       throw new GuidedError(`op "${opName}": "dataLabels" must be true or false.`)
     }
     out.dataLabels = src.dataLabels
+  }
+  for (const key of ['dataLabelFmt', 'valAxisFmt'] as const) {
+    const code = src[key]
+    if (code === undefined) continue
+    if (typeof code !== 'string')
+      throw new GuidedError(`op "${opName}": "${key}" must be a number format string such as "0%".`)
+    out[key] = code
   }
   if (src.fontSize !== undefined) {
     const pt = src.fontSize
@@ -68,6 +81,8 @@ const PATCH_FIELDS = new Set([
   'colorScheme',
   'legend',
   'dataLabels',
+  'dataLabelFmt',
+  'valAxisFmt',
   'fontSize',
   'color',
   'fontFamily',

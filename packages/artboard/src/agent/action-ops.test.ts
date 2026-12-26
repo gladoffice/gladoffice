@@ -245,12 +245,16 @@ describe('fields the editor sets', () => {
         id: 'chart',
         threeD: true,
         axisTitles: { value: 'Sales' },
+        dataLabelFmt: '0%',
+        valAxisFmt: '0.0%',
         palette: 'warm',
       },
     ])
     expect(el<ChartElement>(doc, 'chart').chart).toMatchObject({
       threeD: true,
       axisTitles: { value: 'Sales' },
+      dataLabelFmt: '0%',
+      valAxisFmt: '0.0%',
       palette: 'warm',
     })
     const combo = run([

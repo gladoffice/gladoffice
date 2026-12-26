@@ -18,6 +18,7 @@ import {
   resolveTarget,
   savePptx,
 } from '@gladoffice/pptx-engine'
+import { chartToSvg } from '../src/chart'
 import { exportLosses, importPptx, savePptxOnto, type PptxBase } from '../src/index'
 
 const offset = { x: 914400, y: 914400, cx: 3657600, cy: 2743200 }
@@ -230,6 +231,63 @@ it('whatever is moved, grouped, copied or undone, each chart has its own workboo
     }
   }
 }, 120_000)
+
+function savedChartXml(bytes: Uint8Array) {
+  const zip = unzipSync(bytes)
+  const parts = Object.keys(zip).filter((p) => /^ppt\/charts\/chart\d+\.xml$/.test(p))
+  expect(parts).toHaveLength(1)
+  return strFromU8(zip[parts[0]!]!)
+}
+
+async function shareChart(numberFormat?: string) {
+  const deck = await openPptx(await createBlankPptx())
+  addChart(deck, 0, {
+    kind: 'bar',
+    offset,
+    dataLabels: true,
+    numberFormat,
+    categories: ['A'],
+    series: [{ name: 'Share', values: [0.29] }],
+  })
+  return savePptx(deck)
+}
+
+it('a title edit keeps percent labels and value ticks', async () => {
+  const zip = unzipSync(await shareChart('0%'))
+  const part = 'ppt/charts/chart1.xml'
+  zip[part] = strToU8(
+    strFromU8(zip[part]!).replace(
+      'formatCode="0%" sourceLinked="0"',
+      'formatCode="0.0%" sourceLinked="1"',
+    ),
+  )
+  const { doc, base } = await open(zipSync(zip))
+  const { chart } = chartsIn(doc.pages[0]!.elements)[0]!
+  const formats = { dataLabelFmt: '0.0%', valAxisFmt: '0%' }
+  expect(chart).toMatchObject(formats)
+  const svg = chartToSvg(chart, 800, 500)
+  expect(svg).toContain('>29.0%<')
+  expect(svg).toMatch(/>\d+%</)
+  chart.title = 'Share'
+  const { bytes } = await savePptxOnto(doc, base)
+  const xml = savedChartXml(bytes)
+  expect(xml).toContain('formatCode="0.0%" sourceLinked="0"')
+  expect(xml).toContain('formatCode="0%" sourceLinked="0"')
+  const reopened = await open(bytes)
+  expect(chartsIn(reopened.doc.pages[0]!.elements)[0]!.chart).toMatchObject({
+    ...formats,
+    title: 'Share',
+  })
+})
+
+it('a chart without formats keeps plain values', async () => {
+  const { doc, base } = await open(await shareChart())
+  const { chart } = chartsIn(doc.pages[0]!.elements)[0]!
+  expect(chartToSvg(chart, 800, 500)).toContain('>0.29<')
+  chart.title = 'Share'
+  const { bytes } = await savePptxOnto(doc, base)
+  expect(savedChartXml(bytes)).not.toContain('<c:numFmt')
+})
 
 it('new values and names leave all else of a chart as the file has it, with its workbook or without', async () => {
   const zip = unzipSync(await deck())

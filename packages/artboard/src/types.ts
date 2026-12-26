@@ -1355,6 +1355,8 @@ export interface ChartData {
   title?: string
   legend: 'none' | 'bottom' | 'top' | 'right' | 'left'
   dataLabels?: boolean
+  dataLabelFmt?: string
+  valAxisFmt?: string
   gridlines?: boolean
   axisTitles?: { category?: string; value?: string }
   palette?: ChartPalette

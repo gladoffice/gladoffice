@@ -1451,7 +1451,7 @@ refuses one it lacks`, `setCamera sets, keeps and removes a page camera move`).
     outside agent can recolour a design; parity recount, 2026-12-09). Fields: text runs take `highlight`, `href` (the `.glad` parser's own
     rule, `isRunHref`) and `textTransform`, paragraphs `rtl` (also `formatParagraphs`), so a
     `design read` paragraph writes back as it is; text boxes `autofit` (`none`, `shrink`,
-    `resize`: Text box options' `setAutofit`); charts `threeD`, `axisTitles`, `palette`
+    `resize`: Text box options' `setAutofit`); charts `threeD`, `axisTitles`, `palette`, `dataLabelFmt`, `valAxisFmt`
     and series `pointColors`, `plot`, `secondary` (chart/data.ts `setAxisTitle`,
     `setChartPalette`); shapes `strokeCap`, `strokeJoin`, `strokeCompound`, `adjust` (the
     yellow handles, names checked against `data/adjust.ts`) and `fillPattern`
@@ -1949,7 +1949,7 @@ ids differed from the ids `slides read` shows. Decisions (agent Alpha pack, 2026
   Docs terms: numbered lists, tables, `insert_chart`, a picture with a numbered caption) and
   in `agents.md` under Chart. Guide text only; the guide name and wording tests cover it.
 - **`slides_apply addChart`** takes `legend` (`none`, `bottom`, `top`, `right`, `left`;
-  default `bottom`), `dataLabels` (default false) and `fontSize` (chart text, pt, 6 to 72;
+  default `bottom`), `dataLabels` (default false), `dataLabelFmt`, `valAxisFmt` (number format codes) and `fontSize` (chart text, pt, 6 to 72;
   default the chart's own 10 pt) with design_apply's names, plus the chart text's `color`
   and `fontFamily` (a deck on a dark ground needs light chart text). The engine writes the text
   size, colour and typeface as the chart space's `c:txPr` (`ChartStyleOptions`
@@ -1974,7 +1974,7 @@ data` (same file), `slides read --full says which pictures are clips or 3D model
 a diagram's items as editSmartArtNode names them` (`packages/cli/tests/slides-ops-tables.test.ts`),
   `slides read lists the custom shows an action links to` (same file).
 - **`setChart`** is a documented op of the table group with a validated patch: `kind`,
-  `barDir`, `categories`, `series`, `title`, `colorScheme`, `legend`, `dataLabels`,
+  `barDir`, `categories`, `series`, `title`, `colorScheme`, `legend`, `dataLabels`, `dataLabelFmt`, `valAxisFmt`,
   `fontSize`, `color`, `fontFamily`, `gridlines`, `catAxisTitle`, `valAxisTitle`, `gapWidthPct`, `holeSizePct`,
   `switchRowCol`, `pointColors`; a field it does not name is refused with the list. No
   CLI or MCP text names `edit_chart` for slides.

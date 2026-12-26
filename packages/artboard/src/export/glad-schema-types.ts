@@ -157,6 +157,8 @@ const chart = obj(
     legend: oneOf(['none', 'bottom', 'top', 'right', 'left']),
     threeD: bool,
     dataLabels: bool,
+    dataLabelFmt: text500,
+    valAxisFmt: text500,
     gridlines: bool,
     axisTitles: obj({ category: text500, value: text500 }, [], true),
     palette: oneOf(Object.keys(CHART_PALETTES)),

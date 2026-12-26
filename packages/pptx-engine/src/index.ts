@@ -4388,6 +4388,8 @@ export function editChartElement(
     legendPos?: 'b' | 't' | 'r' | 'l' | 'none'
     /** true without a spec: the values of every series; false: no labels */
     dataLabels?: boolean
+    dataLabelFmt?: string
+    valAxisFmt?: string
     /** Which marks are labelled, with what, and where (implies dataLabels) */
     dataLabelSpec?: ChartLabelSpec
     valAxisTickOut?: boolean
@@ -4631,7 +4633,8 @@ export function editChartElement(
     ...(gapWidthPct != null ? { gapWidthPct } : {}),
     ...(overlapPct ? { overlapPct } : {}),
     ...(valAxisHidden ? { valAxisHidden } : {}),
-    ...(existing.valAxis?.numFmt ? { numberFormat: existing.valAxis.numFmt } : {}),
+    dataLabelFmt: patch.dataLabelFmt ?? existing.dataLabelFmt,
+    valAxisFmt: patch.valAxisFmt ?? existing.valAxis?.numFmt,
     ...(existing.defaultTextPt ? { textSizePt: existing.defaultTextPt } : {}),
     ...(keptLineWidthPt ? { lineWidthPt: keptLineWidthPt } : {}),
     ...(barDir ? { barDir } : {}),

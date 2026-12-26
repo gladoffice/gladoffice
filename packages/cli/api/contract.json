@@ -3362,6 +3362,16 @@
             "required": true,
             "type": "array"
           },
+          "dataLabelFmt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "dataLabels": {
             "type": "boolean"
           },
@@ -3544,6 +3554,16 @@
             ],
             "required": true,
             "type": "string"
+          },
+          "valAxisFmt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "width": {
             "type": "number",
@@ -7524,6 +7544,16 @@
             "minItems": 1,
             "type": "array"
           },
+          "dataLabelFmt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "dataLabels": {
             "type": "boolean"
           },
@@ -7696,6 +7726,16 @@
               "combo"
             ],
             "type": "string"
+          },
+          "valAxisFmt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "group": "tables"
@@ -27047,6 +27087,7 @@
           "categories": {},
           "color": {},
           "colorScheme": {},
+          "dataLabelFmt": {},
           "dataLabels": {},
           "dataSource": {},
           "fontFamily": {},
@@ -27060,7 +27101,8 @@
           "overlapPct": {},
           "series": {},
           "target": {},
-          "title": {}
+          "title": {},
+          "valAxisFmt": {}
         },
         "group": "insert"
       },
@@ -27472,6 +27514,7 @@
           "categories": {},
           "color": {},
           "colorScheme": {},
+          "dataLabelFmt": {},
           "dataLabels": {},
           "dataTable": {},
           "fontFamily": {},
@@ -27492,6 +27535,7 @@
           "switchRowCol": {},
           "target": {},
           "title": {},
+          "valAxisFmt": {},
           "valAxisTitle": {}
         },
         "group": "table"

@@ -63,6 +63,8 @@
 
 ### Added
 
+- Slides and Design chart ops accept `dataLabelFmt` and `valAxisFmt` to format data labels and value ticks independently in the CLI and MCP.
+
 - `sheet apply` `editChart` takes `switchRowColumn: true`: the series and the categories of the chart change places, as Switch Row/Column in the editor.
 - `render` (MCP `render`) of a Word or Excel file gives the warning `editor_notice` for what the editor said while it laid the pages out, such as a chart that is missing, as `convert` to PDF does; it said nothing.
 - Warning `text_in_picture` also for a workbook to PDF: it names the words, such as a chart's, that search and copy do not find.

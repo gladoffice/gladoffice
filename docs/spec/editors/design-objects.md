@@ -133,6 +133,7 @@ round trip through PowerPoint. Shared by Slides, Design and Website & App.
   pies,
   `categories`, `series` (`{ name, values, color?, pointColors?, plot?, secondary? }`,
   `null` for a blank value; `.glad` keeps a combo series' `plot` and `secondary`), `title`, `legend` (none, bottom, top, right, left), `dataLabels`, `gridlines`,
+  optional `dataLabelFmt` and `valAxisFmt` (PowerPoint number format strings for labels and value ticks, used on canvas and in exports),
   `axisTitles` (`{ category, value }`), `palette` (office, blue, warm, cool, mono) and the
   text `fontFamily` and `color`. Scatter series take the categories as x values.
 - **Style fields** (stylepick step 2, set by the chart style item; stylepick.md §4.2):

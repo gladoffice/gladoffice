@@ -2,7 +2,7 @@
 
 ### setChart
 
-`{patch:{kind?,barDir?,categories?,series?,title?,colorScheme?,legend?,dataLabels?,fontSize?,color?,fontFamily?,gridlines?,catAxisTitle?,valAxisTitle?,gapWidthPct?,holeSizePct?,switchRowCol?,pointColors?,seriesColors?,seriesShapes?,overlapPct?,minorGridlines?,catGridlines?,dataTable?}} (group members: add group:"<top-level group id>")`
+`{patch:{kind?,barDir?,categories?,series?,title?,colorScheme?,legend?,dataLabels?,dataLabelFmt?,valAxisFmt?,fontSize?,color?,fontFamily?,gridlines?,catAxisTitle?,valAxisTitle?,gapWidthPct?,holeSizePct?,switchRowCol?,pointColors?,seriesColors?,seriesShapes?,overlapPct?,minorGridlines?,catGridlines?,dataTable?}} (group members: add group:"<top-level group id>")`
 
 Changes a native chart's type, data, colors or elements, keeping its frame and
 z-order. With `group:"<top-level group id>"` beside `target`, `target.el` is a chart
@@ -25,6 +25,8 @@ in the way) is replaced by a new one with only the chart's values, and the answe
 | colorScheme                  | `"#RRGGBB"[]`                                                                                                        | Series colors, cycled                                             |
 | legend                       | `"none"` / `"bottom"` / `"top"` / `"right"` / `"left"`                                                               | As in `addChart`                                                  |
 | dataLabels                   | boolean                                                                                                              | Values on the bars, points or slices                              |
+| dataLabelFmt                 | string                                                                                                               | Data label number format, e.g. 0%                                 |
+| valAxisFmt                   | string                                                                                                               | Value axis number format, e.g. 0.0%                               |
 | fontSize                     | number, pt                                                                                                           | Chart text 6..72; no text fields on a waterfall and its like      |
 | color, fontFamily            | `"#RRGGBB"`, string                                                                                                  | Chart text color and typeface                                     |
 | gridlines                    | boolean                                                                                                              | Major gridlines on the value axis                                 |
