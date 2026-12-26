@@ -79,6 +79,7 @@ import {
   insertAiImageVisual,
   buildAiChartEdit,
 } from '../visual-actions'
+import { sheetPageSetup } from '../print-settings'
 import { afterFullLoad } from '../after-full-load'
 import type { PlannedOp, OpRun } from './types'
 import { executeClearRange, executeFillRange } from './range-fill'
@@ -443,7 +444,6 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     workbook.deleteDefinedName(op.name)
   } else if (op.op === 'set_page_setup') {
     sheetById(op.sheetId)
-    const prior = state.editJournal.pageSetup.get(op.sheetId) ?? {}
     const patch: PageSetupJournalState = {}
     if (op.orientation !== undefined) patch.orientation = op.orientation
     if (op.paperSize !== undefined) patch.paperSize = op.paperSize
@@ -462,8 +462,9 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       patch.scale = op.scale
       patch.fitToPage = false
     } else if (op.fitToWidth !== undefined || op.fitToHeight !== undefined) {
-      patch.fitToWidth = op.fitToWidth ?? prior.fitToWidth ?? 0
-      patch.fitToHeight = op.fitToHeight ?? prior.fitToHeight ?? 0
+      const prior = sheetPageSetup(state, op.sheetId)
+      patch.fitToWidth = op.fitToWidth ?? prior.fitToWidth
+      patch.fitToHeight = op.fitToHeight ?? prior.fitToHeight
       patch.fitToPage = patch.fitToWidth > 0 || patch.fitToHeight > 0
     }
     recordPageSetup(state.editJournal, op.sheetId, patch)

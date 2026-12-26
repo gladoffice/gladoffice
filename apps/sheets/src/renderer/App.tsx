@@ -812,11 +812,6 @@ export function App({
   shapeEditRef.current = (visualId, changes) =>
     applyShapeEditImpl(visualSyncContext(), visualId, changes)
   const selectedChart = selectedChartEcho({ selectedVisual, lazyWorkbookRef, adapterRef })
-  const activePageLayout = activePageLayoutEcho({
-    univerRef,
-    lazyWorkbookRef,
-    pageBreakPreviewSheets,
-  })
   const chartDialogTarget = chartDialogTargetEcho({ chartDialog, lazyWorkbookRef, adapterRef })
 
   // gladoffice CLI (`open --range`, `selection`): the shell evaluates this hook
@@ -860,7 +855,14 @@ export function App({
     workbookProtected: workbookProtectionEcho(),
     formulaBarVisible,
     crossHighlightVisible,
-    pageLayout: activePageLayout,
+    get pageLayout() {
+      return activePageLayoutEcho({
+        univerRef,
+        lazyWorkbookRef,
+        pageBreakPreviewSheets,
+        printLayout: chrome.printLayout.component,
+      })
+    },
     calcManual,
     activeCellA1,
     selectionInPivot: isSelectionInPivotImpl(pivotContext()),

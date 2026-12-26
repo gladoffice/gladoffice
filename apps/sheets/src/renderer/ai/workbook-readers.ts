@@ -15,6 +15,10 @@ import type { CellFormatState, CellScalar } from '@gladoffice/xlsx-gateway/domai
 import { HT_DISTRIBUTED_LAST } from '../distributed-align'
 import { toSelectionFormat } from '../selection-format'
 import { lazyCellReader } from '../univer-sync'
+import { sheetView } from '../app/chrome-echo'
+import { sheetPageSetup } from '../print-settings'
+import { effectivePageBreaks } from '../page-break-preview'
+import { tablesOn } from '../table-references'
 import { filtersOn } from '../univer-sync/grid-filters'
 import { lazySheetScreenExtent } from '../file-cells'
 import { type LazyWorkbookState, type UniverRuntime } from '../univer-state'
@@ -67,8 +71,8 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
   // so until then the grid-backed sections below under-report.
   if (fileMeta && state && !state.sheetProtections.has(sheetId)) {
     lines.push(
-      '⚠️ This sheet is still indexing: the AutoFilter / conditional formatting / data validation ' +
-        'sections below may be missing rules that exist in the file. Do NOT modify or clear those ' +
+      '⚠️ This sheet is still indexing: the AutoFilter / conditional formatting / data validation / page setup ' +
+        'sections below may be incomplete. Do NOT modify or clear those ' +
         'features based on this read — retry after indexing completes.',
     )
   }
@@ -108,21 +112,14 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
     )
   }
 
-  try {
-    const tables = (workbook.getTableList?.() ?? []).filter((table) => table.subUnitId === sheetId)
-    if (tables.length > 0) {
-      lines.push(`Tables: ${tables.length}:`)
-      for (const table of tables) {
-        // a session table's column names as the save writes them
-        const session = state?.editJournal.tableAdds.find(
-          (entry) => entry.sheetId === sheetId && entry.name === table.name,
-        )
-        const columns = session?.columnNames ?? table.columns.map((column) => column.displayName)
-        lines.push(`- ${table.name} ${a1(table.range)} columns[${columns.join(', ')}]`)
-      }
+  // Univer gives file tables synthetic names and skips those without headers.
+  const tables = state ? tablesOn(state, sheetId).filter(({ area }) => area) : []
+  if (tables.length > 0) {
+    lines.push(`Tables: ${tables.length}:`)
+    for (const { name, area, known } of tables) {
+      const columns = known.filter(([, at]) => at !== null).map(([label]) => label)
+      lines.push(`- ${name} ${a1(area!)} columns[${columns.join(', ')}]`)
     }
-  } catch {
-    // the table plugin is not loaded
   }
 
   try {
@@ -237,10 +234,16 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
         )
       }
     }
-    const pageSetup = state.editJournal.pageSetup.get(sheetId)
-    if (pageSetup && Object.keys(pageSetup).length > 0) {
-      lines.push(`Page setup pending save this session: ${JSON.stringify(pageSetup)}`)
+    const view = {
+      ...sheetView(worksheet),
+      zoomScale: Math.round(worksheet.getZoom() * 100),
+      tabColor: worksheet.getTabColor(),
+      showFormulas: state.showFormulaSheets.has(sheetId),
     }
+    lines.push(`View: ${JSON.stringify(view)}`)
+    const breaks = effectivePageBreaks(state, sheetId)
+    if (breaks)
+      lines.push(`Page setup: ${JSON.stringify({ ...sheetPageSetup(state, sheetId), ...breaks })}`)
   }
   return lines.join('\n')
 }

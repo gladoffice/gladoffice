@@ -72,7 +72,7 @@ export interface SelectedChartRibbon {
   readonly grouping?: string | undefined
 }
 
-/** Session page-layout settings of the active sheet (untouched fields show the default). */
+/** View settings and, on Page Layout, the settings Print uses. */
 export interface PageLayoutEcho {
   readonly orientation?: 'portrait' | 'landscape' | undefined
   readonly paperSize?: number | undefined

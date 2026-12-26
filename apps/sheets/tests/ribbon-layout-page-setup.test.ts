@@ -117,9 +117,6 @@ describe('Page Layout print settings run set_page_setup on an opened file', () =
     const f = fixture()
     f.select('A1')
     await f.run('page-layout:fit-width:1')
-    expect(f.applied.at(-1)).toEqual([
-      { op: 'set_page_setup', sheetId: 'data', fitToWidth: 1, fitToHeight: 0 },
-    ])
     expect(saved(f)).toEqual({ sheetId: 'data', fitToWidth: 1, fitToHeight: 0, fitToPage: true })
     await f.run('page-layout:fit-height:2')
     expect(saved(f)).toEqual({ sheetId: 'data', fitToWidth: 1, fitToHeight: 2, fitToPage: true })
@@ -130,6 +127,13 @@ describe('Page Layout print settings run set_page_setup on an opened file', () =
     expect(f.messages.at(-1)).toBe(recorded(t('appFitHeightNote', { value: t('appFitAutomatic') })))
     await f.run('page-layout:fit-width:-1')
     expect(f.applied).toHaveLength(4)
+  })
+
+  it('changing fit height keeps the file’s width', async () => {
+    const f = fixture()
+    f.state.sheetFilePageSetups.set('data', { fitToPage: true, fitToHeight: 0 })
+    await f.run('page-layout:fit-height:2')
+    expect(saved(f)).toMatchObject({ fitToWidth: 1, fitToHeight: 2 })
   })
 
   it('page-layout:scale turns fit-to-page off', async () => {
