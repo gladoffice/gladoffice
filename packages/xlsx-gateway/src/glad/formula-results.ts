@@ -220,14 +220,14 @@ export interface StripOptions {
   readonly filled?: readonly Area[]
   /** the original file's ranges in the saved sheet's coordinates (shiftedRanges) */
   readonly former?: readonly Area[]
-  /** the formulas that keep their value, 1-based; an array keeps its extent and results with it,
-   *  unless the save wrote into them */
+  /** the formulas that keep their value, 1-based; an array keeps its extent and results with it.
+   *  A write among them ends a spill, and leaves a fixed array its results without the extent */
   readonly held?: readonly Area[]
   /** the part, named in a refusal */
   readonly part?: string
   /**
    * the `cm` values the workbook's cell metadata marks as dynamic arrays (fDynamic="1";
-   * dynamicArrayMetadata); only their anchors are shrunk, a fixed array keeps its extent
+   * dynamicArrayMetadata); these shrink on recalculation, fixed arrays only on a write among their results
    */
   readonly dynamic?: ReadonlySet<number>
 }
@@ -303,7 +303,7 @@ export function formulaResultsStripper(options: StripOptions = {}): (xml: string
           anchor: boolean
           open: number | undefined
           drops: { local: string; from: number; to: number }[]
-          /** the dynamic-array anchor's own <f> start tag, rewritten with ref = itself */
+          /** the array anchor's own <f> start tag, rewritten with ref = itself */
           extent: { from: number; to: number; text: string } | undefined
         }
       | undefined
@@ -314,16 +314,17 @@ export function formulaResultsStripper(options: StripOptions = {}): (xml: string
         !filled.some((area) => contains(area, current.row, current.column)) &&
         !kept.has(current.row, current.column) &&
         (active.has(current.row, current.column) || former.has(current.row, current.column))
-      if (current.formula ? current.held : !ranged) return
-      const edits: { from: number; to: number; text: string }[] = []
-      const { tag } = current
-      if (attributeValue(tag, 't') !== undefined)
-        edits.push({ from: tag.start, to: tag.end, text: startTagText(xml, tag, { t: null }) })
-      if (current.extent) edits.push(current.extent)
-      // a formula keeps an inline string it should not have; a range cell loses it with
-      // its type
-      for (const drop of current.drops)
-        if (drop.local === 'v' || !current.formula) edits.push({ ...drop, text: '' })
+      if (!current.formula && !ranged) return
+      const edits = current.extent ? [current.extent] : []
+      if (!current.held) {
+        const { tag } = current
+        if (attributeValue(tag, 't') !== undefined)
+          edits.push({ from: tag.start, to: tag.end, text: startTagText(xml, tag, { t: null }) })
+        // a formula keeps an inline string it should not have; a range cell loses it with
+        // its type
+        for (const drop of current.drops)
+          if (drop.local === 'v' || !current.formula) edits.push({ ...drop, text: '' })
+      }
       for (const edit of edits.sort((x, y) => x.from - y.from)) {
         out.push(xml.slice(copied, edit.from), edit.text)
         copied = edit.to
@@ -345,21 +346,19 @@ export function formulaResultsStripper(options: StripOptions = {}): (xml: string
           if ((type === 'array' || type === 'dataTable') && ref) {
             const area = areaOf(ref)
             if (!area) throw unreadable(part)
-            if (cell.held && isWrittenInto(area)) cell.held = false
+            const own = `${columnLetters(cell.column)}${cell.row}`
+            const index = attributeValue(cell.tag, 'cm')
+            const cm = xsdUnsignedInt(index)
+            if (index !== undefined && cm === undefined)
+              throw new FormulaResultsError(part, `has a cell metadata index cm="${index}"`)
+            const spills = cm !== undefined && dynamic.has(cm)
+            const over = cell.held && isWrittenInto(area)
+            // Excel finds a spill blocked by the value, but would write a fixed array over it
+            const renewed = written.has(`${cell.row}|${cell.column}`)
+            if (over && (spills || renewed || type === 'dataTable')) cell.held = false
             ;(cell.held ? kept : active).add(area)
             cell.anchor = true
-            const own = `${columnLetters(cell.column)}${cell.row}`
-            const written = attributeValue(cell.tag, 'cm')
-            const cm = xsdUnsignedInt(written)
-            if (written !== undefined && cm === undefined)
-              throw new FormulaResultsError(part, `has a cell metadata index cm="${written}"`)
-            if (
-              type === 'array' &&
-              cm !== undefined &&
-              dynamic.has(cm) &&
-              ref !== own &&
-              !cell.held
-            )
+            if (type === 'array' && ref !== own && (cell.held ? over : spills))
               cell.extent = {
                 from: tag.start,
                 to: tag.end,

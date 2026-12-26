@@ -277,6 +277,10 @@ describe('withoutFormulaResults', () => {
     expect(withoutFormulaResults(xml, 'p', way)).toBe(blocked)
     const filled = [{ top: 3, left: 1, bottom: 3, right: 9 }]
     expect(withoutFormulaResults(xml, 'p', { ...options, filled })).toBe(blocked)
+    // a fixed array would be written over them: its extent ends, its results stay
+    expect(withoutFormulaResults(xml, 'p', { ...way, dynamic: new Set() })).toBe(
+      rows('', 'C1">X()</f><v>3</v>', '<v>4</v>'),
+    )
   })
 
   it('a worksheet given in bands of rows carries its array ranges across bands', () => {
