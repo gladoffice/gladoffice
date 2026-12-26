@@ -11,8 +11,6 @@ import { free, readF32, readUtf16, withAlloc, writeBytes } from './memory';
 import { FULL, INCREMENTAL, WITHOUT_SECURITY, writeDocument } from './write';
 import { readCanonicalPdf, type CanonicalPdf, type Value } from '../pdfdoc/compact';
 import { finishSave, needAppearances, needsReadable, type RawSave } from '../pdfdoc/finish-save';
-import { holds } from '../text/pdfdoc/bytes';
-import { hasFormattedDrawing, redrawFields } from './forms';
 import { hasPackedObjects } from './xref';
 import { labelNames, type PageLabels } from '../pdfdoc/page-labels';
 import type { Scrub } from '../pdfdoc/scrub';
@@ -85,24 +83,6 @@ export class PdfDocument {
 
   static async open(bytes: Uint8Array, password?: string): Promise<PdfDocument> {
     const m = await getPdfium();
-    let doc = PdfDocument.load(m, bytes, password);
-    // PDFium replaces custom drawings at page load, so a scripted form needs the redraw first.
-    if (
-      !doc.formless &&
-      (doc.packed || holds(bytes, /\/NeedAppearances\s+true/)) &&
-      hasFormattedDrawing(doc)
-    ) {
-      const raw = doc.rawSave({ incremental: true });
-      if (needAppearances(raw.bytes, bytes.length) > 0) {
-        doc.dispose();
-        doc = PdfDocument.load(m, finishSave({ ...raw, keepAppearances: true }), password);
-        redrawFields(doc);
-      }
-    }
-    return doc;
-  }
-
-  private static load(m: Pdfium, bytes: Uint8Array, password?: string): PdfDocument {
     const ptr = writeBytes(m, bytes);
     const handle = m.FPDF_LoadMemDocument64(ptr, bytes.length, password ?? '');
     if (!handle) {

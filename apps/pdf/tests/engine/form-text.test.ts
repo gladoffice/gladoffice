@@ -25,7 +25,7 @@ import { applyPdfOps } from '@/headless/apply';
 import { pdfPagePixels } from '@/headless/convert';
 import type { RevisionObject } from '@/engine/text/pdfdoc/revision';
 import { configureFonts } from '@/web/fonts';
-import { buildClassicPdf, streamBody } from './text/pdfFixtures';
+import { buildClassicPdf } from './text/pdfFixtures';
 
 const widget = (rect: string, more: string) =>
   `<< /Type /Annot /Subtype /Widget /F 4 /Rect [${rect}] /MK << /BC [0 0 0] >> ${more} >>`;
@@ -266,47 +266,17 @@ describe('text the font of a field lacks', { timeout: 60_000 }, () => {
         field('50 400 300 420', 'End', '', 'AFTime_FormatEx("HH:MM:ss")'),
         field('50 350 300 370', 'Weight', '', `event.value = "Net: " + event.value + ' kg';`),
         field('50 300 300 320', 'Length', '', 'event.value += " cm";'),
+        field('50 250 300 270', 'Loss', '', 'AFPercent_Format(1, 0, true)'),
       ]),
     );
-    const values = ['1234.5', '0.075', '1/3/26', '14:05', '2:30:10 pm', '45', '80'];
+    const values = ['1234.5', '0.075', '1/3/26', '14:05', '2:30:10 pm', '45', '80', '-0.125'];
     values.forEach((value, i) => setFieldValue(doc, 0, i + 1, value));
     const saved = await PdfDocument.open(doc.save());
     expect(readFields(saved, 0).map((field) => field.value)).toEqual(['', ...values]);
     await flattenForms(saved);
     expect(extractPageText(saved, 0)).toBe(
-      '$1,234.50 %7.5 Jan 3, 2026 2:05 pm 14:30:10 Net: 45 kg 80 cm',
+      '$1,234.50 %7.5 Jan 3, 2026 2:05 pm 14:30:10 Net: 45 kg 80 cm %-12.5',
     );
-    saved.dispose();
-    doc.dispose();
-  });
-
-  it('an unknown format keeps the original drawing until the value changes', async () => {
-    const drawing = 'BT /Helv 12 Tf 2 4 Td ($1,234.50) Tj ET';
-    const amount = textField(
-      '50 600 300 620',
-      '/V (1234.5) /AP << /N 40 0 R >> /AA << /F << /S /JavaScript /JS (event.value = "$" + event.value.toFixed(2);) >> >>',
-    );
-    const source = form([amount], '/NeedAppearances true', '', [
-      {
-        num: 40,
-        body: streamBody(
-          '/Type /XObject /Subtype /Form /BBox [0 0 250 20] /Resources << /Font << /Helv 9 0 R >> >>',
-          drawing,
-        ),
-      },
-    ]);
-    const doc = await PdfDocument.open(source);
-    setFieldValue(doc, 0, 0, '山田');
-    await drawUndrawnText(doc);
-    const bytes = doc.save({ incremental: true });
-    expect(bytes.subarray(0, source.length)).toEqual(source);
-    const saved = await PdfDocument.open(bytes);
-    expect(appearance(saved, 0, 1)).toBe(drawing);
-    updateField(saved, 0, 1, { alternateName: 'Price' });
-    setFieldValue(saved, 0, 1, '1234.5');
-    expect(appearance(saved, 0, 1)).toBe(drawing);
-    setFieldValue(saved, 0, 1, '27');
-    expect(appearance(saved, 0, 1)).toContain('(27) Tj');
     saved.dispose();
     doc.dispose();
   });

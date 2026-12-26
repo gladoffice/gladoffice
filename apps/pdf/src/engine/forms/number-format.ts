@@ -39,8 +39,8 @@ const SPECIALS = [
   /^(\d{3})(\d\d)(\d{4})$/,
 ] as const;
 
-/** An unknown script returns undefined so the widget can keep its own drawing. */
-export function formattedValue(value: string, script: string): string | undefined {
+/** `value` as the format `script` shows it; `value` itself when either is anything else. */
+export function formattedValue(value: string, script: string): string {
   const literal = LITERAL.exec(script.replace(/^\s*(event\.value)\s*\+=/, '$1=$1+'));
   if (literal) {
     const [, prefix = '', suffix = ''] = literal;
@@ -49,7 +49,7 @@ export function formattedValue(value: string, script: string): string | undefine
   const date = DATE.exec(script);
   if (date) {
     const format = date[3] ?? (date[1] === 'Time' ? TIMES : DATES)[Number(date[4])];
-    return format && formattedDate(value, format);
+    return format ? formattedDate(value, format) : value;
   }
   const kind = SPECIAL.exec(script)?.[1];
   if (!kind) return formattedNumber(value, script);
@@ -127,9 +127,9 @@ function formattedDate(value: string, format: string): string {
   return parts.map((part) => shown[part] ?? part).join('');
 }
 
-function formattedNumber(value: string, script: string): string | undefined {
+function formattedNumber(value: string, script: string): string {
   const call = CALL.exec(script);
-  if (!call) return;
+  if (!call) return value;
   const [, kind, decimals, style, negative, quoted = '""', before] = call;
   const [thousands, decimal] = MARKS[Number(style)]!;
   // with a decimal comma, 1.500 may be either amount
@@ -140,7 +140,7 @@ function formattedNumber(value: string, script: string): string | undefined {
   try {
     currency = quoted.startsWith("'") ? quoted.slice(1, -1) : (JSON.parse(quoted) as string);
   } catch {
-    return;
+    return value;
   }
   const percent = kind === 'Percent';
   const digits = Number(decimals);
@@ -155,6 +155,8 @@ function formattedNumber(value: string, script: string): string | undefined {
   const number = percent ? amount.slice(0, -1) : amount;
   const shown = before === 'true' || before === '1' ? unit + number : number + unit;
   if (Number(plain) >= 0) return shown;
+  // Acrobat puts the sign of a percentage beside its digits
+  if (percent && before) return `%-${number}`;
   // the red of the other styles is lost, so the minus says it
   return negative === '2' || negative === '3' ? `(${shown})` : `-${shown}`;
 }

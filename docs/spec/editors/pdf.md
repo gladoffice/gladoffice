@@ -460,19 +460,17 @@ box in a PDF without a form leaves a form dictionary with its /Fields`,
     this. When the form has it, all its text, drop-down and list fields are drawn as such a
     reader would, once, and the saved file no longer asks for it; an incremental save writes
     that as part of its new revision, so signatures stay valid.
-    PDFium would replace a formatted amount (`$1,234.50`) with its bare value (`1234.5`) on
-    page load. When a field has both a drawing and a format script, the editor handles the
-    request before PDFium loads the page. On every redraw, including after a fill,
-    `formattedValue` reads the whole script without running it. The stored value stays.
+    PDFium draws the bare value of a field with a format script (`1234.5`), already when it
+    opens such a form. Every redraw, also after a fill, shows what the format makes of it
+    (`$1,234.50`): `formattedValue` reads the whole script without running it. The stored value
+    stays, and a password stays hidden.
     `AFNumber_Format(…)` and `AFPercent_Format(…)` can put the currency or percent sign first
     or last. `AFDate_Format(…)` and `AFDate_FormatEx(…)` take three numbers in the format's
     order or with the year first, plus a time when the format has one. `AFTime_Format(…)`
     and `AFTime_FormatEx(…)` show a time alone. `AFSpecial_Format(…)` shows ZIP codes,
     telephone and social security numbers with the right digit count. A simple assignment to
-    `event.value` can add literal text before or after it. For an unknown script the editor
-    keeps the file's appearance stream until the value changes. A changed value or one without
-    a drawing shows bare (`a fill shows Acrobat formats and literal text around the stored value`,
-    `an unknown format keeps the original drawing until the value changes`).
+    `event.value` can add literal text before or after it. With any other script the value shows
+    bare (`a fill shows Acrobat formats and literal text around the stored value`).
     A negative amount in red shows a minus, in black.
     The field's length limit counts what is typed and does not cut the formatted number (`the length
 limit of a field does not cut its formatted number`); a comb with too few cells, and a field
