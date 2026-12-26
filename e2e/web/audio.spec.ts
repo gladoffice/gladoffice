@@ -155,8 +155,11 @@ test.describe('on a touch phone', () => {
     const box = (await menu.boundingBox())!
     expect(box.y + box.height).toBeLessThanOrEqual(798)
     await menu.hover()
-    await page.mouse.wheel(0, 5000)
-    await expect(last).toBeInViewport({ ratio: 1 })
+    // Firefox goes one page of the menu at most for each turn of the wheel
+    await expect(async () => {
+      await page.mouse.wheel(0, 5000)
+      await expect(last).toBeInViewport({ ratio: 1, timeout: 1000 })
+    }).toPass()
   })
 })
 
