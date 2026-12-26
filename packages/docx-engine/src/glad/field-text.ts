@@ -166,26 +166,6 @@ export function patchFieldParagraphXml(xml: string, patch: FieldTextPatch): stri
     }
   }
 
-  // Match a caption's number separately: a digit of the old title could take its place.
-  const caption = (now: string) => {
-    const marks = own.flatMap(({ key }, i) => (key.startsWith('w:fldChar') ? [i] : []))
-    if (marks.length !== 3) return false
-    const [begin, sep, end] = marks
-    const code = textOf(own.slice(begin + 1, sep).filter(({ key }) => key.startsWith('code')))
-    const number = textOf(own.slice(sep + 1, end).filter(shows))
-    if (!/^\s*SEQ\b/i.test(code) || !/^\d+$/.test(number)) return false
-    const label = textOf(own.slice(0, begin).filter(shows))
-    const left = now.startsWith(label) ? label : ''
-    const rest = now.slice(left.length)
-    const digits = /\d+/.exec(rest)
-    if (digits?.[0] === number) return false
-    const next = digits?.index === 0 && left === label ? digits[0] : ''
-    edit(0, begin, left)
-    edit(sep + 1, end, next)
-    edit(end + 1, own.length, rest.slice(next.length))
-    return true
-  }
-
   // as the reader shows a line of a table of contents: the page number stands after the last tab,
   // and a short text before the first of several is the line's own number
   const tabs = own.flatMap((item, i) => (isTab(item) ? [i] : []))
@@ -193,7 +173,7 @@ export function patchFieldParagraphXml(xml: string, patch: FieldTextPatch): stri
   const end = isWhole ? own.length : (tabs.at(-1) ?? own.length)
   const hasNumber =
     tabs.length > 1 && /^\S{1,15}$/.test(textOf(own.slice(0, tabs[0]).filter(shows)).trim())
-  if (patch.left !== undefined && !(isWhole && caption(patch.left)))
+  if (patch.left !== undefined)
     edit(hasNumber && !isWhole ? tabs[0]! + 1 : 0, end, patch.left, patch.opened?.left)
   if (patch.right !== undefined && tabs.length)
     edit(tabs.at(-1)! + 1, own.length, patch.right, patch.opened?.right)

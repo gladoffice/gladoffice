@@ -293,6 +293,7 @@ export async function mountEditor(
   }
 
   let saidFlat = false
+  let saidPixels = ''
 
   // the save options chosen last on Save As for this file, by type (at first those it was
   // written with), kept for Save and an AI's save (docs/spec/image-editor.md, Full
@@ -305,7 +306,7 @@ export async function mountEditor(
   const nextSaveRequest = dialogRequests()
 
   /** The shell returns the bytes of the capture it wrote, even after a later recovery capture. */
-  const written = new WeakMap<Uint8Array, SavePoint & { flattened?: string[] }>()
+  const written = new WeakMap<Uint8Array, SavePoint>()
   /**
    * The picture encoded as a long action of its own (docs/spec/image-editor.md, Busy): it
    * starts once what is under way has landed and no other holds the editor (after a Save As's
@@ -333,7 +334,7 @@ export async function mountEditor(
       const picture = background
         ? { layers: doc.layers.map(cloneLayer), width, height, active, paper, info, moved }
         : doc
-      const { recoveryBytes, saveBytes, pixelsInPsd } = await codec()
+      const { recoveryBytes, saveBytes } = await codec()
       bytes = await (background && !small ? recoveryBytes : saveBytes)(
         picture,
         type,
@@ -341,10 +342,7 @@ export async function mountEditor(
         opened,
         editor && ((chunk) => editor.context().t('pngTextDamaged', { chunk })),
       )
-      if (!background && type === 'image/vnd.adobe.photoshop') {
-        const flattened = (await pixelsInPsd(doc.layers)).map((a) => doc.layers[a.index]!.name)
-        written.set(bytes, { ...point, flattened })
-      } else written.set(bytes, point)
+      written.set(bytes, point)
     } finally {
       if (!background) editor?.context().release('save')
     }
@@ -394,8 +392,8 @@ export async function mountEditor(
       if (!options?.background && !options?.copy) props.editor?.cancelDialog()
       // a plain Save that names the file's own format is one without a choice
       const wanted = options?.ownFormat ? undefined : options?.format
-      const request =
-        wanted && !options?.background && !options?.agent ? nextSaveRequest() : undefined
+      const userSave = !options?.background && !options?.agent && (!options?.copy || wanted)
+      const request = wanted && userSave ? nextSaveRequest() : undefined
       const perform = async () => {
         const format = formats.find((f) => f.id === wanted)
         const type = format ? (format.mimeType as SaveType) : typeFor(name)
@@ -447,7 +445,24 @@ export async function mountEditor(
         const context = props.editor.context()
         return (await context.enqueue(perform, { check: checkRecovery, finish: true })).file
       }
-      const finished = async () => (await perform()).file
+      const finished = async () => {
+        const file: EditorCapture = await (await perform()).file
+        if (userSave && file.mimeType === 'image/vnd.adobe.photoshop') {
+          const { pixelsInPsd } = await codec()
+          const flat = (await pixelsInPsd(doc.layers)).map(({ index }) => doc.layers[index]!)
+          const ids = flat
+            .map((l) => l.id)
+            .sort()
+            .join()
+          if (ids && ids !== saidPixels) {
+            const lang = uiLang(props.lang)
+            const layers = new Intl.ListFormat(lang).format(flat.map((l) => l.name))
+            file.notices = [text(await stringsFor(lang), lang, 'savedAdjustments', { layers })]
+          }
+          saidPixels = ids
+        }
+        return file
+      }
       const editor = props.editor
       if (!editor) return finished()
       for (;;) {
@@ -479,21 +494,15 @@ export async function mountEditor(
       }
       if (props.editor) void props.editor.enqueue(adopt, false)
       else adopt()
-      const flattened = point?.flattened
       // a layered image saved to a flat format: said once that only a PSD keeps the layers
-      if (!saidFlat && (flattened ? flattened.length : doc.layers.length > 1))
+      if (!saidFlat && doc.layers.length > 1 && file.mimeType !== 'image/vnd.adobe.photoshop')
         void saveOptions().then(async ({ keepsLayers }) => {
-          const lang = uiLang(props.lang)
-          if (!flattened && keepsLayers(doc.layers, typeFor(file.name), chosen)) return
-          const message = text(
-            await stringsFor(lang),
-            lang,
-            flattened ? 'savedAdjustments' : 'savedFlat',
-            { layers: new Intl.ListFormat(lang).format(flattened ?? []) },
-          )
+          if (keepsLayers(doc.layers, typeFor(file.name), chosen)) return
           saidFlat = true
+          const lang = uiLang(props.lang)
           // a save's part, so not through on-use.ts (docs/spec/shell.md, Idle preload)
           const { default: Notice } = await import('./formats/Notice.svelte')
+          const message = text(await stringsFor(lang), lang, 'savedFlat')
           props.editor?.openDialog(Notice, { message })
         })
     },

@@ -153,16 +153,31 @@ describe('a tab restored from its recovery copy', () => {
     expect(tab.onSaveAsFirst).not.toHaveBeenCalled()
   })
 
+  const pixels = 'These adjustment layers were saved as pixels in the PSD: '
+
+  it('Save As PSD names the adjustments written as pixels from a TGA', async () => {
+    noCanvas()
+    const { handle, $ } = await openTab(picture())
+    await fireEvent.click(await found($, '[data-pe-new-adjustment]'))
+    await fireEvent.click(await found($, '[data-pe-adjustment-desaturate]'))
+    await found($, '[data-pe-layer="1"]')
+    const copy = await handle.save({ format: 'psd', copy: true })
+    expect(copy.notices).toEqual([pixels + 'Desaturate'])
+  })
+
   it('Save names the adjustments written as pixels in the PSD', async () => {
     const { doc } = adjusted()
-    addAdjustmentLayer(doc, 'desaturate', {}, 'Grey')
     const mimeType = 'image/vnd.adobe.photoshop'
     const bytes = await recoveryBytes(doc, mimeType, undefined, undefined)
     const { handle, $ } = await openTab({ ...picture(), name: 'picture.psd', mimeType, bytes })
-    handle.saved!(await handle.save())
-    await vi.waitFor(() =>
-      expect($('.pe-notice')!.textContent).toContain('saved as pixels in the PSD: Grey and Warm'),
-    )
+    const { notices, ...file } = await handle.save()
+    expect(notices).toEqual([pixels + 'Warm'])
+    handle.saved!(file)
+    expect((await handle.save({ format: 'psd' })).notices).toBeUndefined()
+    await fireEvent.click(await found($, '[data-pe-new-adjustment]'))
+    await fireEvent.click(await found($, '[data-pe-adjustment-desaturate]'))
+    await found($, '[data-pe-layer="3"]')
+    expect((await handle.save()).notices).toEqual([pixels + 'Desaturate and Warm'])
   })
 
   it('names the pixel layers from an older copy or an unknown adjustment', async () => {

@@ -2322,7 +2322,8 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   with only what was changed since: Hue/Saturation's colour ranges and Colorize, a gradient map's
   middle colours, a photo filter's Lab colour, Use Legacy. Where these change the look, the notice
   says that they are not shown. The others are written as their result on
-  a pixel layer. After Save, the tab's notice names those layers
+  a pixel layer. After Save or Save As writes a PSD, even from another format, the shell
+  names those layers on the first such save and again when the set changes
   (`tests/recovery-copy.test.ts`: `Save names the adjustments written as pixels in the PSD`).
   The flattened picture is always written. Other formats save the visible
   result, as before. Known limit (owner decision, 2026-12-17): that pixel layer is
@@ -5410,6 +5411,8 @@ mirrored as its irot and imir say, once`.
   mask and opacity, on opening. This changes the clipped pixels (the mask pixels for a group,
   adjustment, text or shape), with no live link to the base. Where the base has no pixel
   surface or the required mask is disabled, the tab reports the clipping as lost.
+  A light or dark fringe can show at the soft edge of the base because the base and
+  the clipped layer are drawn separately.
 - **GIF out** (gifenc, MIT): one visible layer makes a still picture, and so does a plain
   Save of more (Full image editor → Formats, Save options); a Save As of more makes an
   animation, a frame for each visible layer from the bottom, each drawn over the frames

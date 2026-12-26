@@ -423,12 +423,9 @@ keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
   its text (`packages/docx-engine/src/glad/field-text.ts`). The new text is compared with the one
   shown when it was opened: a letter that stays keeps its run, a typed one goes where the text it
   replaces was, and beside a field it stands outside the field, in a run of its own if need be.
-  In a caption with one decimal SEQ, the number after the label stays in the field even when
-  the title changes too. A replacement title without a number stays together outside the field.
-  - `a new title without a number stays together after the empty field`
-  - `a word typed over the number stays outside its field`
-  - `a changed caption number touches its new title`
-  - `digits in the old title cannot take the new caption number`
+  Another title or another number leaves the number in its field. When the whole text is typed
+  anew, a letter that is alike by chance can leave text on both sides of the field.
+  - `FY 2026 before a caption keeps its SEQ result and bookmark`
 - **A note or a comment** changes only the text of its own `w:t`, and needs no merge.
 - **Not merged:** the second half of a paragraph split by Enter is a new paragraph with the
   original's paragraph properties and the look of its mark; the first keeps the original. After
@@ -867,9 +864,7 @@ the save worker's own lazy chunks in the offline copy`, `a .docx with a copied f
 first time offline`).
 - **Where the editor holds a field as its text alone** (a header or footer, but for page numbers,
   running heads, DATE and TIME; a comment; an edited note), a field is lost when its code went and
-  its result has newly come to stand outside a field. This includes REF and PAGE in notes and
-  comments and a page number flattened in an untouched header or footer. A page number the
-  user replaces with text may save. In a header or footer that still has text, a
+  its result has newly come to stand outside a field. In a header or footer that still has text, a
   field without a result counts as lost when its code went.
 - **Links.** A HYPERLINK field the reader folds into a link counts as its target; in the
   written part a `w:hyperlink` to the same target (`w:anchor="x"` for `"#x"`) counts for it,
@@ -965,8 +960,7 @@ note; each paragraph that can be typed in is typed in five times, saved and open
 - `a link folded into a field, its paragraph centred, saves as the field`
 - `a footer link held as a HYPERLINK field, written as its text, refuses`
 - `a note holding a MERGEFIELD, written without it, refuses`
-- `a page number in a comment written as text refuses`
-- `a footer page number written as text refuses unless replaced by the user`
+- `deleting a note with PAGE and typing Appendix 1 in another saves`
 - `a reference in a cell text box written as text refuses`
 - `a formula column deleted saves`
 - `a document the field guard refuses still gets its recovery copy`

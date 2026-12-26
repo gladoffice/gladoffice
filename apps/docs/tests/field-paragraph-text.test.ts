@@ -90,29 +90,10 @@ describe('text typed in a paragraph shown by its fields', () => {
     )
   })
 
-  it('a new title without a number stays together after the empty field', async () => {
-    expect(await typed(table, 'Headcount', () => 'New')).toBe(field('SEQ Table', '') + run('New'))
-  })
-
-  it('a word typed over the number stays outside its field', async () => {
-    const before = table.replace('Headcount', '2024 results')
-    expect(await typed(before, 'results', () => 'Table Two. 2024 results')).toBe(
-      run('Table ') + field('SEQ Table', '') + run('Two. 2024 results'),
-    )
-  })
-
-  it('a changed caption number touches its new title', async () => {
-    const before = run('Figure') + field('SEQ F', styled('3')) + run('Market')
-    expect(await typed(before, 'Market', () => 'Figure4Supply')).toBe(
-      run('Figure') + field('SEQ F', styled('4')) + run('Supply'),
-    )
-  })
-
-  it('digits in the old title cannot take the new caption number', async () => {
-    const before = run('Figure ') + field('SEQ F', styled('3')) + run(' 2024 results')
-    expect(await typed(before, 'results', () => 'Figure 4 Costs')).toBe(
-      run('Figure ') + field('SEQ F', styled('4')) + run(' Costs'),
-    )
+  it('another text in place of the whole is all there, and the field once', async () => {
+    const now = (await typed(table, 'Headcount', () => 'New'))!
+    expect(now.replace(/<w:instrText.*?<\/w:instrText>|<[^>]*>/g, '')).toBe('New')
+    expect(now.match(/fldCharType="\w+"/g)).toEqual(table.match(/fldCharType="\w+"/g))
   })
 
   it('another title keeps the number in its field, whatever its length and script', async () => {
@@ -163,14 +144,14 @@ describe('text typed in a paragraph shown by its fields', () => {
     )
   })
 
-  it('in a caption of a real file', async () => {
+  it('FY 2026 before a caption keeps its SEQ result and bookmark', async () => {
     const bytes = new Uint8Array(
       readFileSync(join(__dirname, '../../../fixtures/docs/28-fields-captions.docx')),
     )
     let before = ''
     const outcome = await editAndSave(bytes, (editor, parsed) => {
       before = parsed.internal.documentXml
-      typeIn(editor, 'Headcount by site', (s) => `My ${s}`)
+      typeIn(editor, 'Headcount by site', (s) => `FY 2026 ${s}`)
     })
     const body = (xml: string) =>
       xml
@@ -179,7 +160,9 @@ describe('text typed in a paragraph shown by its fields', () => {
         .replace(/<w:sectPr(?![^]*<w:sectPr)[^]*/, '')
     const at = before.lastIndexOf('>Table ', before.lastIndexOf('Headcount by site'))
     expect(at).toBeGreaterThan(0)
-    expect(body(saved(outcome).xml)).toBe(body(`${before.slice(0, at)}>My ${before.slice(at + 1)}`))
+    expect(body(saved(outcome).xml)).toBe(
+      body(`${before.slice(0, at)}>FY 2026 ${before.slice(at + 1)}`),
+    )
   })
 })
 

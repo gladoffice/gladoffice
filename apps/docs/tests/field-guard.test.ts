@@ -22,7 +22,7 @@ import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-doc
 import { runDocxBuild } from '../src/renderer/docx-build-jobs'
 import { insertTableAt } from '../src/renderer/insert-actions'
 import { after, editAndSave, finisher, run, saved } from './helpers/checked-save'
-import { box, p, run as plain } from './helpers/cell-file'
+import { box, run as plain } from './helpers/cell-file'
 
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
 const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
@@ -224,26 +224,6 @@ describe('a field the document holds, lost by the writer, refuses', () => {
     )
   })
 
-  it('a page number in a comment written as text refuses', async () => {
-    const path = 'word/comments.xml'
-    const source = await withPart(
-      path,
-      'comments',
-      `<w:comments xmlns:w="${W}"><w:comment w:id="1">${p(field('PAGE', '3'))}</w:comment></w:comments>`,
-    )
-    expect(() => checkFields(source, partAfter(source, path, frozen), {})).toThrow(/PAGE/)
-  })
-
-  it('a footer page number written as text refuses unless replaced by the user', async () => {
-    const source = await hf('footer', field('PAGE', '1'))
-    const { bytes } = saved(await editAndSave(source, () => ({ footer: { text: '1' } })))
-    expect(readFields(strFromU8(unzipSync(bytes)['word/footer1.xml']!))).toEqual({
-      fields: [],
-      loose: '1',
-    })
-    expect(() => checkFields(source, bytes, {})).toThrow(/PAGE/)
-  })
-
   it('a reference in a cell text box written as text refuses', async () => {
     const body = table([[box('Name').replace(plain('Name'), field('REF Title', 'Plan')), run('x')]])
     const outcome = await editAndSave(body, () => {}, finisher(frozen))
@@ -402,6 +382,14 @@ describe('edits that keep every field save (review round 3)', () => {
       ),
     )
     expect(out.xml).toMatch(/=SUM\(ABOVE\)/)
+  })
+
+  it('deleting a note with PAGE and typing Appendix 1 in another saves', async () => {
+    const source = await notes({ '1': field('PAGE', '1'), '2': run('Plain') })
+    const written = partAfter(source, 'word/footnotes.xml', () =>
+      notesXml({ '1': run('Appendix 1') }),
+    )
+    expect(() => checkFields(source, written, {})).not.toThrow()
   })
 
   it('notes renumbered, a MERGEFIELD kept in its note, save', async () => {
