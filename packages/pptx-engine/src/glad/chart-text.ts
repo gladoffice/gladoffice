@@ -126,9 +126,19 @@ export function setChartData(
   const kind = book.xml.includes('<c:xVal>') ? 'scatter' : 'bar'
   const data = { kind, categories, series, offset: { x: 0, y: 0, cx: 0, cy: 0 } } as const
   const rel = engine.writeChartWorkbook(opened, chart, data)
-  archive.entries.set(chart, Buffer.from(engine.buildChartSpaceXml(data, rel), 'utf8'))
+  // the writer leaves out a name or categories that are all blank, and with them the cells they
+  // are in: a mark stands for each blank until it has written them
+  const marked = {
+    ...data,
+    categories: categories.map((c) => c || BLANK),
+    series: series.map((s) => ({ ...s, name: s.name || BLANK })),
+  }
+  const xml = engine.buildChartSpaceXml(marked, rel).replace(BLANK_POINT, '')
+  archive.entries.set(chart, Buffer.from(xml, 'utf8'))
   return putChartBook(opened, chart, book, false, true)
 }
+const BLANK = '\uE000'
+const BLANK_POINT = new RegExp(`<c:pt idx="\\d+"><c:v>${BLANK}</c:v></c:pt>`, 'g')
 
 type EditChart = Parameters<typeof engine.editChartElement>
 

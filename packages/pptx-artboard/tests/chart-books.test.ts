@@ -288,6 +288,31 @@ it('new values and names leave all else of a chart as the file has it, with its 
   expect(values).toEqual([first!.chart.series[0]!.values, [77, 0.31]])
 })
 
+it.each<[string, (chart: ChartElement['chart']) => void]>([
+  ['category names', (chart) => chart.categories.fill('')],
+  ['series names', (chart) => (chart.series[0]!.name = '')],
+  ['values', (chart) => chart.series[0]!.values.fill(null)],
+])('cleared %s of a chart stay cleared, and typed again keep its look', async (_what, clear) => {
+  const zip = unzipSync(await deck())
+  for (const part of Object.keys(zip).filter((p) => /^ppt\/charts\/chart\d+\.xml$/.test(p)))
+    zip[part] = strToU8(
+      strFromU8(zip[part]!).replace('<c:axId', () => '<c:gapWidth val="75"/><c:axId'),
+    )
+  const first = await open(zipSync(zip))
+  const [el] = chartsIn(first.doc.pages[0]!.elements)
+  const was = structuredClone(el!.chart)
+  clear(el!.chart)
+  const { bytes, notice } = await savePptxOnto(first.doc, first.base)
+  expect(exportLosses(notice).workbooks ?? 0).toBe(0)
+  const second = await open(bytes)
+  const [back] = chartsIn(second.doc.pages[0]!.elements)
+  expect(back!.chart).toEqual(el!.chart)
+  back!.chart = was
+  const again = unzipSync((await savePptxOnto(second.doc, second.base)).bytes)
+  for (const part of Object.keys(zip).filter((p) => /^ppt\/charts\/chart\d+\.xml$/.test(p)))
+    expect(strFromU8(again[part]!)).toBe(strFromU8(zip[part]!))
+})
+
 it('a chart written again keeps its alternative text, and a new one has none', async () => {
   const zip = unzipSync(await deck())
   const part = 'ppt/slides/slide1.xml'

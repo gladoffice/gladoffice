@@ -34,7 +34,6 @@ import {
 } from '@gladoffice/pptx-engine'
 import {
   imageSizeFromBytes,
-  type ChartRenderNode,
   type GroupRenderNode,
   type PictureRenderNode,
   type RenderFill,
@@ -734,6 +733,8 @@ function nodeElementInner(node: RenderNode, ctx: SlideContext): CanvasElement | 
       return groupNode(node as GroupRenderNode, ctx)
     case 'table':
       return tableNode(node as TableRenderNode, ctx)
+    // the renderer has no chart node for a chart without a value
+    case 'placeholder-chip':
     case 'chart': {
       const src = ctx.byId.get(node.sourceId)
       const name = src?.name
@@ -756,11 +757,15 @@ function nodeElementInner(node: RenderNode, ctx: SlideContext): CanvasElement | 
           ...(name ? { name } : {}),
         }
       }
+      if (node.type !== 'chart') {
+        note(ctx, 'object.unsupported', 'lost')
+        return null
+      }
       // otherwise drawn as a picture; the chart part is saved as it was
       note(ctx, 'object.chart', 'approx')
       const { x, y, w, h } = node.box
       return createImage({
-        src: `data:image/svg+xml;base64,${toBase64(new TextEncoder().encode(chartSvg(node as ChartRenderNode)))}`,
+        src: `data:image/svg+xml;base64,${toBase64(new TextEncoder().encode(chartSvg(node)))}`,
         x: round(x),
         y: round(y),
         width: round(w),

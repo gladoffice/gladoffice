@@ -195,6 +195,39 @@ describe("a chart's workbook", () => {
     for (const part of [TABLE, 'xl/sharedStrings.xml']) expect(parts[part]).toBe(BOOK[part])
   })
 
+  it('has empty cells for cleared names and categories, as the chart has, and takes new ones', async () => {
+    const { 'xl/worksheets/_rels/sheet2.xml.rels': _rels, [TABLE]: _table, ...plain } = BOOK
+    plain[DATA] = plain[DATA]!.replace(/<tableParts.*<\/tableParts>/, '')
+    const d = await deck(zip(plain))
+    const { xml: was } = d.book()
+    const values = [
+      [10, 20],
+      [30, 40],
+    ]
+    const named = (...names: string[]) => names.map((name, i) => ({ name, values: values[i]! }))
+    expect(d.edit({ categories: ['', ''], series: named('', 'South') })).toBe(true)
+    const { parts, xml } = d.book()
+    expect(xml).toBe(was.replace(/<c:pt idx="\d"><c:v>(?:North|Q1|Q2)<\/c:v><\/c:pt>/g, ''))
+    for (const ref of ['B3', 'B4', 'C2']) expect(cell(parts, ref)).not.toContain('<v>')
+    const chart = { categories: ['', ''], series: named('', 'South') }
+    expect(d.opened.deck.slides[0]!.elements).toMatchObject([{ chart }])
+    expect(d.edit({ categories: ['a', 'b'], series: named('c', 'South') })).toBe(true)
+    expect(d.book().xml).toBe(
+      was.replaceAll('>Q1<', '>a<').replaceAll('>Q2<', '>b<').replace('>North<', '>c<'),
+    )
+    expect(replacedChartWorkbooks(d.opened)).toBe(0)
+  })
+
+  it('is replaced for a cleared name, as a column of a table has one, and shows nothing old', async () => {
+    const d = await deck(zip(BOOK))
+    const series = [10, 30].map((v) => ({ name: '', values: [v, v] }))
+    expect(d.edit({ categories: ['', ''], series })).toBe(true)
+    expect(replacedChartWorkbooks(d.opened)).toBe(1)
+    const { xml, refs } = d.book()
+    for (const gone of ['North', 'Q1', 'My data']) expect(xml).not.toContain(gone)
+    expect(refs.slice(0, 3)).toEqual(['Sheet1!$B$1', 'Sheet1!$A$2:$A$3', 'Sheet1!$B$2:$B$3'])
+  })
+
   it('takes new names, a new category and a new series, its table with them', async () => {
     const d = await deck(zip(BOOK))
     const series = [

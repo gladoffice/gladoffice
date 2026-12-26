@@ -733,7 +733,9 @@ refused, with the id of each`).
   - When only values, names and category names changed, as many as before, the chart part stays too,
     but for them (`setChartData`, `glad/chart-text.ts`): label formats, gap widths, tick marks and
     whatever else the model has not, also beside a new workbook. Any other change writes the part
-    from the model, as do a bubble chart and categories in several levels.
+    from the model, as do a bubble chart and categories in several levels. A cleared name or category
+    is an empty cell and no point in the chart, which keeps its reference; a cleared heading of a
+    table, which Excel needs, means a new workbook. A chart without any value stays a chart on import.
 
   Another chart that uses the same workbook keeps it as it was, and a workbook whose part name
   another chart has been given meanwhile takes a free one.
@@ -750,12 +752,15 @@ refused, with the id of each`).
   (`packages/pptx-engine/tests/glad/chart-book.test.ts`): `stays byte for byte, with its
 references, when the title, colours, type or axes change`, `gets the changed values in its cells;
 its other sheets, formulas and formats stay`, `takes new names, a new category and a new series,
-its table with them`, `is replaced, and that is said, when new data would need %s`, `of a copied
+its table with them`, `has empty cells for cleared names and categories, as the chart has, and takes
+new ones`, `is replaced for a cleared name, as a column of a table has one, and shows nothing old`,
+  `is replaced, and that is said, when new data would need %s`, `of a copied
 slide's chart is edited apart from the original's`; (`tests/save.test.ts`) `a chart whose data
 changed gets them in the cells of its workbook, save after save`, `a chart whose title changed
 keeps its workbook, and an .xlsb is replaced, and that said, only for data`; (`tests/save-group.test.ts`)
   `a chart changed in a group keeps its workbook`; (`tests/chart-books.test.ts`) `new values and
-names leave all else of a chart as the file has it, with its workbook or without`, `whatever is moved,
+names leave all else of a chart as the file has it, with its workbook or without`, `cleared %s of a
+chart stay cleared, and typed again keep its look`, `whatever is moved,
 grouped, copied or undone, each chart has its own workbook`, `a chart of a layout is no element, so
 its part and its workbook stay`, `a chart pasted from another deck has a
 new workbook, and the save says so once`; (`packages/pptx-ops/tests/glad/ops.test.ts`)
