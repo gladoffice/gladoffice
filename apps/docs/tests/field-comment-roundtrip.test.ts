@@ -3,11 +3,6 @@
 // (docs/spec/docs-source-roundtrip.md, Fields and comment ranges stay): the real-file round
 // trip (tools/roundtrip) found them lost, so the field guard refused the save.
 import { addReplyToCommentRange } from '@gladoffice/docs-core/editor/comments'
-import { moveBlocks } from '@gladoffice/docs-core/editor/move-block'
-import {
-  acceptCurrentRevision,
-  rejectCurrentRevision,
-} from '@gladoffice/docs-core/editor/revisions'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { describe, expect, it } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
@@ -67,33 +62,6 @@ function commentMarks(xml: string) {
 const typeAt = (text: string) => (editor: Parameters<Parameters<typeof editAndSave>[1]>[0]) => {
   editor.commands.insertContentAt(after(editor, text, 0), 'typed ')
 }
-
-it('a tracked table move keeps one whole comment through acceptance or rejection', async () => {
-  const before = `<w:p>${run('Before')}</w:p>`
-  const body = before + table([cStart(1) + run('Here') + cEnd(1) + cRef(1)])
-  const moved = saved(
-    await editAndSave(withComments(body), (editor) => {
-      editor.storage.trackChanges.enabled = true
-      expect(moveBlocks(editor, 1)).toBe(true)
-    }),
-  )
-  const tables = (xml: string) => xml.match(/<w:tbl>.*?<\/w:tbl>/gs)!.map(commentMarks)
-  expect(tables(moved.xml)).toEqual([{ 1: 'ser' }, {}])
-  for (const settle of [acceptCurrentRevision, rejectCurrentRevision]) {
-    const out = saved(
-      await editAndSave(moved.bytes, (editor) => {
-        typeAt('Here')(editor)
-        settle(editor)
-      }),
-    )
-    expect(out.xml).not.toMatch(/<w:(?:move|ins |del )/)
-    expect(tables(out.xml)).toEqual([{ 1: 'ser' }])
-    expect(out.xml).toContain('typed ')
-    expect(out.xml.indexOf('Here') < out.xml.indexOf('Before')).toBe(
-      settle === acceptCurrentRevision,
-    )
-  }
-})
 
 describe('fields survive typing', () => {
   it('typing into a table cell keeps a formula field', async () => {

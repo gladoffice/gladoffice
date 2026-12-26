@@ -670,11 +670,7 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   result). Comment
   markers between a cell's paragraphs are kept as bookmark markers are. A comment has one
   start (its first), end and reference (its last) in the saved body, so Enter inside its text
-  writes it once, and a range left without its start or end is not written. A tracked table
-  move keeps the whole comment on the inserted table. Accept or Reject on either side of
-  the move settles both sides together. Reject returns the live table with its comment
-  and subsequent untracked edits to the original position.
-  A comment the user deleted loses its markers at save
+  writes it once, and a range left without its start or end is not written. A comment the user deleted loses its markers at save
   (`removeDeletedCommentMarkers`). A link the file wrote as a HYPERLINK field is written back
   as a field (its target and tooltip), not as a `w:hyperlink`; a comment the file anchors by
   its reference alone (no range markers anywhere, as LibreOffice writes) is written back
@@ -699,7 +695,6 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   - `typing into a table cell keeps the part of a field's code the cell holds`
   - `typing into a paragraph keeps a simple field as a simple field`
   - `typing into a paragraph keeps a HYPERLINK field as a field`
-  - `a tracked table move keeps one whole comment through acceptance or rejection`
   - `typing into a paragraph keeps a reference-only comment without a range`
   - `typing into a commented paragraph keeps the comment around its text`
   - `typing into the first paragraph of a comment over two paragraphs leaves it paired`

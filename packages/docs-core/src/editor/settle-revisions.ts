@@ -157,25 +157,6 @@ export function applyRevisions(
     kind === 'rPrChange' ||
     (kind === 'tablePrChange' &&
       !(mode === 'reject' && doc.nodeAt(from)!.attrs.prChange.old?.colspan))
-  for (const r of ranges) {
-    if (r.kind !== 'blockIns' && r.kind !== 'blockDel') continue
-    const table = doc.nodeAt(r.from)!
-    const { move } = table.attrs.blockRevision
-    if (!move) continue
-    doc.forEach((other, from) => {
-      if (from === r.from || other.attrs.blockRevision?.move !== move) return
-      const kind = r.kind === 'blockIns' ? 'blockDel' : 'blockIns'
-      if (!ranges.some((item) => item.from === from && item.kind === kind))
-        ranges = [...ranges, { ...r, kind, from, to: from + other.nodeSize }]
-      else if (r.kind === 'blockDel') return
-      if (mode === 'reject') {
-        const [live, old, pos] =
-          r.kind === 'blockIns' ? [table, other, from] : [other, table, r.from]
-        const at = moved().map(pos)
-        tr.replaceWith(at, at + old.nodeSize, live)
-      }
-    })
-  }
   const formats = ranges.filter(isFormat)
   const others = ranges.filter((r) => !isFormat(r)).sort((a, b) => b.from - a.from)
   // the format of a text or a table first, as its insertion or deletion may take it away; then in

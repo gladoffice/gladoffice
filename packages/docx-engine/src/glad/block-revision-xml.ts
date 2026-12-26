@@ -340,20 +340,11 @@ export function tableRevisionXml(
     else children[at] = trPr
     return children.map((c) => c.xml).join('')
   }
-  const table = editTable(
+  return editTable(
     xml,
     markRow,
     (p) => paragraphRevisionXml(p, { ...mark, id: nextId() }, nextId) ?? p,
   )
-  if (!mark.move) return table
-  const side = mark.kind === 'del' ? 'moveFrom' : 'moveTo'
-  const id = nextId()
-  const start = markerXml({ ...mark, id })
-    .replace(`w:${mark.kind}`, `w:${side}RangeStart`)
-    .replace('/>', ` w:name="${escapeXmlAttr(mark.move)}"/>`)
-  return table
-    .replace(/<w:(?:tr|sdt|customXml)\b/, (tag) => start + tag)
-    .replace(/<\/w:tbl>$/, `<w:${side}RangeEnd w:id="${id}"/></w:tbl>`)
 }
 
 /**
@@ -533,15 +524,8 @@ export function readTableRevision(xml: string): BlockRevision | null {
     const mark = markOf(kind, first.xml)
     const { author } = mark
     if (!rows.every((row) => row.some((c) => isMarkBy(c, kind, author)))) continue
-    const side = kind === 'del' ? 'moveFrom' : 'moveTo'
-    const range = new RegExp(
-      `<w:${side}RangeStart w:id="(\\d+)"[^>]+/>([^]*)<w:${side}RangeEnd w:id="\\1"/></w:tbl>$`,
-    )
     const plainXml = editTable(
-      xml.replace(range, (whole, _, body) => {
-        mark.move = attrsOfTag(whole)['w:name']
-        return body + '</w:tbl>'
-      }),
+      xml,
       (row) => editChild(row, 'w:trPr', (trPr) => withoutMarks(trPr, kind, author)),
       (p) => unmarkParagraph(p, kind, author),
     )
