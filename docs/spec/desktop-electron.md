@@ -1247,7 +1247,7 @@ Done in step 9 (2026-12-11):
   `reqwest` and `sha2`, `Info.plist`, `gladoffice.desktop`, `windows/` and `locales/` (the
   Electron package has its own), the Tauri preflight (`scripts/preflight.mjs`) and the
   `tauri-driver` smoke test (`scripts/smoke.mjs`). `@tauri-apps/cli` stays: the mobile app
-  builds with it and `scripts/icons.mjs` derives the icons with `tauri icon`. The icons and
+  builds with it. The icons and
   the shared-MIME definition moved to `apps/desktop/icons/` and
   `apps/desktop/resources/` (`com.gladoffice.GladOffice.xml` since 2026-12-15); the staged native libraries default to
   `.cache/desktop-libraries/`, as in CI.

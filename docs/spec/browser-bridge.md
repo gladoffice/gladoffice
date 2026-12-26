@@ -528,8 +528,8 @@ client a page's title`); the extension's own popup shows it; `focused` marks the
   `dist/firefox/`, the store zips `gladoffice-bridge-{chrome,firefox}-<version>.zip`
   (sorted entries, fixed dates: reproducible) and the development builds
   `dist/dev-chrome/` and `dist/dev-firefox/`, which never go into a zip. Firefox needs
-  140 or later (`data_collection_permissions`). Icons are the app icon scaled to
-  16/32/48/128.
+  140 or later (`data_collection_permissions`). Icons use the transparent mark at
+  16/32/48/128 px (shell.md, Brand mark).
 - **Languages.** The popup, the options page and the description use `chrome.i18n` (`_locales/<locale>/
 messages.json`, English the source and default): Chrome's folder names for the 21
   languages (`zh_CN`, `pt_BR`, …). `zh_TW` is generated at build time from `zh_CN`

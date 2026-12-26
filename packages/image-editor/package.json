@@ -20,6 +20,7 @@
     "./brush/draw-media": "./src/brush/draw-media.ts",
     "./text/svg": "./src/text/svg.ts",
     "./pixels": "./src/pixels.ts",
+    "./formats/ico": "./src/formats/ico.ts",
     "./formats/tiff": "./src/formats/tiff.ts",
     "./formats/tga": "./src/formats/tga.ts",
     "./formats/psd": "./src/formats/psd.ts",

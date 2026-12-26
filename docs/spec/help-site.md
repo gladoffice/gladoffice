@@ -122,7 +122,7 @@ map marks it`.
   (`.gladoffice-logo-link`), which `prefers-reduced-motion` turns off; the pointer is a hand.
   The lockup is the top bar logo's, in `em` so every language and font size works, CJK
   included (owner, 2026-11-17): the logo's name is 77 logo units to the em, so the mark box
-  is 1.247em, ends 0.312em before the name and has its centre 0.358em above the baseline, on
+  is 1.247em, ends 0.201em before the name and has its centre 0.358em above the baseline, on
   the middle of the name's letters as in the bar. Its margins leave a box of no height and
   the link's `line-height` is 0 (the name's own font would add a pixel under Bricolage
   Grotesque, more under a CJK face), so the link never makes the sentence's line taller;

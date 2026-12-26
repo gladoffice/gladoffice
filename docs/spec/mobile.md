@@ -311,8 +311,8 @@ the template, picture and font sites (Templates, pictures and fonts, above). On 
 `apps/mobile/src-tauri/gen/android` is the project `tauri android init` made (Tauri CLI
 2.12), committed as Tauri recommends; only `gen/schemas` stays ignored. Its additions:
 `KeychainPlugin.kt`, the rustls Maven repository and dependency, and ProGuard keeps for
-both. The launcher icons come from `bunx tauri icon <1024-pixel PNG of
-scripts/app-icon.svg>`.
+both. `apps/desktop/scripts/icons.mjs` draws the launcher icons (shell.md, Brand mark).
+The adaptive icon uses the transparent foreground's alpha for its monochrome layer.
 
 ```bash
 export ANDROID_HOME=~/Android/Sdk NDK_HOME=~/Android/Sdk/ndk/27.0.12077973

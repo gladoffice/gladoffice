@@ -9,7 +9,7 @@ import { join } from 'node:path'
 export const SHARE_WIDTH = 1200
 export const SHARE_HEIGHT = 630
 /** raised when the drawing changes, so every picture is drawn again */
-const SHARE_VERSION = 2
+const SHARE_VERSION = 3
 /** how many style pictures a list's mosaic shows */
 const MOSAIC = 6
 

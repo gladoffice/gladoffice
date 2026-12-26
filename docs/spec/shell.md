@@ -9,11 +9,9 @@ editor's document area.
 
 From the start of the line to the end:
 
-- the GladOffice logo, which goes to Home: the logo kit's horizontal lockup (2026-10-15),
-  a Sky ring with a Coral smile beside the wordmark in Navy; in the dark theme the ring is
-  Sky Light, the smile Coral Light and the wordmark white. The favicon (which follows the
-  system theme), the PWA icons (with a maskable one), the Apple touch icon, the share
-  picture (`og-image.png`) and the desktop icons come from the same kit;
+- the GladOffice logo, which goes to Home, a Sky ring with a Coral smile beside the
+  wordmark (Brand mark, below). In the dark theme the ring is Sky Light and the smile
+  Coral Light. The SVG favicon follows the system theme;
 - the open tabs;
 - **New tab** (the "+", owner decisions 2026-11-20 and 2026-12-05; `NewTabMenu.svelte`):
   always shown in the app, whatever Settings › Home says, like a browser's new-tab button:
@@ -337,6 +335,17 @@ Home, the Information menu, AI settings and the install guide` (`e2e/web/site-pa
   light for text on white and appear only in the logo's mark and other graphics.
   Home's background is a near-white `#F8FAFC` (owner decisions 2026-10-15). These
   colours are chrome only: document content never takes them.
+
+- **Brand mark** (owner, 2026-12-26). On a 16-unit square the Sky ring is centred at
+  (8, 8), radius 7, stroke 2. The Coral smile `M5 9Q8 12 11 9` has a 1.5-unit stroke
+  and round caps. At 16 px the raster smile follows the whole pixels of `A-16.svg`.
+  The mark fills transparent favicons, extension and Windows icons. In the horizontal
+  lockup, 100 units high, 20 units part the ring and the wordmark. Linux and macOS centre
+  the ring at 81% on transparency. Apple touch and web app icons centre it at 64% on a
+  solid white square, including the maskable icon, as iOS and Android need an opaque
+  ground. Android uses 64% of the visible 72 dp on white, with a monochrome layer.
+  Acceptance `all vector copies of the mark share the same ring and smile`
+  (`apps/web/tests/wordmark.test.ts`).
 
 - **Brand wordmark** (owner, 2026-11-14). Where the name GladOffice stands out in running
   text on the sites, it is drawn like the logo's wordmark: "Glad" bold, "Office" not bold.
