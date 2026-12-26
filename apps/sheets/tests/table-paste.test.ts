@@ -68,7 +68,7 @@ it('Fill skips pictures and their destinations and explains once', async ({ onTe
   expect(f.messages).toEqual([refusal, notice])
 })
 
-it('Fill upwards from cells with pictures is refused', async ({ onTestFinished }) => {
+it('Fill upwards skips the picture in a partial repeat', async ({ onTestFinished }) => {
   const { f, sheet } = await pictureSheet()
   onTestFinished(f.dispose)
   sheet.getRange('B1:B2').setValues([['keep'], ['old']])
@@ -78,32 +78,105 @@ it('Fill upwards from cells with pictures is refused', async ({ onTestFinished }
     targetRange: sheet.getRange('B1:B5').getRange(),
     applyType: 'COPY',
   })
-  expect(sheet.getRange('B1:B2').getValues()).toEqual([['keep'], ['old']])
+  expect(sheet.getRange('B1:B2').getValues()).toEqual([['keep'], ['label']])
   expect(cellImagesNow(f.state, 'data')).toHaveLength(2)
   expect(f.messages).toEqual(['Pictures in cells are not copied. Use Cut and paste to move them.'])
 })
 
+function fill(
+  b: Awaited<ReturnType<typeof liveWorkbook>>,
+  source: string,
+  target: string,
+  applyType: string,
+) {
+  return b.run('sheet.command.auto-fill', {
+    sourceRange: parseRange(source),
+    targetRange: parseRange(target),
+    applyType,
+  })
+}
+
 it('Fill upwards shifts relative references', async ({ onTestFinished }) => {
   onTestFinished(closeWorkbooks)
-  const b = await liveWorkbook(trickyBook({ H4: { f: 'A4' }, H5: { f: 'A5' } }))
-  await b.run('sheet.command.auto-fill', {
-    sourceRange: parseRange('H4:H5'),
-    targetRange: parseRange('H1:H5'),
-    applyType: 'COPY',
-  })
-  expect(b.sheet('Ledger').getRange('H1:H3').getFormulas()).toEqual([['=A1'], ['=A2'], ['=A3']])
+  const b = await liveWorkbook(
+    trickyBook({ H4: { f: 'A4' }, H5: { f: 'A5' }, I4: { f: 'A4' }, I5: { f: 'B5' } }),
+  )
+  await fill(b, 'H4:I5', 'H1:I5', 'COPY')
+  expect(b.sheet('Ledger').getRange('H1:I3').getFormulas()).toEqual([
+    ['=A1', '=B1'],
+    ['=A2', '=A2'],
+    ['=A3', '=B3'],
+  ])
+})
+
+it('Fill left shifts each formula to its destination', async ({ onTestFinished }) => {
+  onTestFinished(closeWorkbooks)
+  const b = await liveWorkbook(trickyBook({ D9: { f: 'D8' }, E9: { f: 'E8' }, D10: { f: 'D9' } }))
+  const sheet = b.sheet('Ledger')
+  await fill(b, 'D9:E9', 'A9:E9', 'COPY')
+  expect(sheet.getRange('A9:C9').getFormulas()).toEqual([['=A8', '=B8', '=C8']])
+  await fill(b, 'D10', 'A10:D10', 'COPY')
+  expect(sheet.getRange('A10:C10').getFormulas()).toEqual([['=A9', '=B9', '=C9']])
+  await fill(b, 'D9:E9', 'D9:H9', 'COPY')
+  expect(sheet.getRange('F9:H9').getFormulas()).toEqual([['=F8', '=G8', '=H8']])
+})
+
+it('Fill upwards repeats mixed cells from the end', async ({ onTestFinished }) => {
+  onTestFinished(closeWorkbooks)
+  const b = await liveWorkbook(trickyBook({ I3: 1, I4: 5, I5: 6, J3: 2, J4: 'end', J2: 'old' }))
+  const target = b.sheet('Ledger').getRange('I1:J2')
+  await fill(b, 'I3:J5', 'I1:J5', 'COPY')
+  expect(target.getValues().flat()).toEqual([5, 'end', 6, null])
+  await b.run('univer.command.undo')
+  expect(target.getValues().flat()).toEqual([null, null, null, 'old'])
+  await b.run('univer.command.redo')
+  expect(target.getValues().flat()).toEqual([5, 'end', 6, null])
+})
+
+it('Copy Cells upwards keeps whole blocks in order', async ({ onTestFinished }) => {
+  onTestFinished(closeWorkbooks)
+  const b = await liveWorkbook(trickyBook({ I5: 5, I6: 6 }))
+  await fill(b, 'I5:I6', 'I1:I6', 'COPY')
+  expect(b.sheet('Ledger').getRange('I1:I4').getValues().flat()).toEqual([5, 6, 5, 6])
 })
 
 it('Copy Cells after Series upwards repeats the original values', async ({ onTestFinished }) => {
   onTestFinished(closeWorkbooks)
   const b = await liveWorkbook(trickyBook({ I5: 5, I6: 6 }))
-  await b.run('sheet.command.auto-fill', {
-    sourceRange: parseRange('I5:I6'),
-    targetRange: parseRange('I1:I6'),
-    applyType: 'SERIES',
-  })
+  const column = b.sheet('Ledger').getRange('I1:I4')
+  await fill(b, 'I5:I6', 'I1:I6', 'SERIES')
+  expect(column.getValues().flat()).toEqual([1, 2, 3, 4])
   await b.run('sheet.command.refill', { type: 'COPY' })
-  expect(b.sheet('Ledger').getRange('I1:I4').getValues()).toEqual([[5], [6], [5], [6]])
+  expect(column.getValues().flat()).toEqual([5, 6, 5, 6])
+  await b.run('sheet.command.refill', { type: 'SERIES' })
+  expect(column.getValues().flat()).toEqual([1, 2, 3, 4])
+  await fill(b, 'I5:I6', 'I5:I9', 'COPY')
+  expect(b.sheet('Ledger').getRange('I7:I9').getValues().flat()).toEqual([5, 6, 5])
+})
+
+it('Fill left can switch between a date series and copies', async ({ onTestFinished }) => {
+  onTestFinished(closeWorkbooks)
+  const b = await liveWorkbook(trickyBook({ D9: 45004, E9: 45005 }))
+  const sheet = b.sheet('Ledger')
+  sheet.getRange('D9:E9').setNumberFormat('yyyy-mm-dd')
+  const dates = sheet.getRange('A9:C9')
+  await fill(b, 'D9:E9', 'A9:E9', 'SERIES')
+  expect(dates.getValues()).toEqual([['2023-03-16', '2023-03-17', '2023-03-18']])
+  await b.run('sheet.command.refill', { type: 'COPY' })
+  expect(dates.getValues()).toEqual([['2023-03-20', '2023-03-19', '2023-03-20']])
+  await b.run('sheet.command.refill', { type: 'SERIES' })
+  expect(dates.getValues()).toEqual([['2023-03-16', '2023-03-17', '2023-03-18']])
+})
+
+it('Paste after Cut refuses to replace a picture', async ({ onTestFinished }) => {
+  const { f, sheet } = await pictureSheet()
+  onTestFinished(f.dispose)
+  const paste = pasting(f.runtime, f.state, f.messages)
+  const from = sheet.getRange('A2')
+  expect(await paste(from, sheet.getRange('B2'))).toBe(false)
+  expect(from.getValue()).toBe('Logo')
+  expect(cellImagesNow(f.state, 'data')).toHaveLength(3)
+  expect(f.messages).toEqual([refusal])
 })
 
 it('Paste Special after Cut refuses to replace a picture', async ({ onTestFinished }) => {

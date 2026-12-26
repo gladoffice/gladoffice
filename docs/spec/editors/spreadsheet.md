@@ -1118,7 +1118,10 @@ one line, and on its own lines once it wraps`; (`cell-editor-live.test.ts`) `clo
 without a change never changes the cell`, `an edit in the cell editor`;
       (`sheets-csv-save.spec.ts`) `a cell keeps its text and line breaks through Enter without
 typing, Ctrl+Enter and Replace All`.
-  - **Fill upwards** (`table-paste.test.ts`): `Fill upwards shifts relative references`,
+  - **Fill up and left.** Copy Cells repeats the original block in order, even after Series.
+    A partial repeat takes the end of the block. Each formula shifts from its own source cell.
+    Acceptance (`table-paste.test.ts`) includes `Fill upwards shifts relative references`,
+    `Fill left shifts each formula to its destination` and
     `Copy Cells after Series upwards repeats the original values`.
   - **Formats a formula takes over** (`taken-format.ts`). A formula typed, filled or pasted into a
     cell without a number format shows the format its result brings (`=A1` over `$12.50`), and the
@@ -2820,14 +2823,14 @@ it where the cell is` in `undo-delete-save.test.ts`.
   cell is cut to another sheet goes, and a copied sheet lacks the sparklines added to its source.
   Copy keeps the other cells, including their text for other programs. In Sheets, Paste, Paste
   Special and Fill skip in-cell pictures, leave their destinations untouched and say once per
-  operation that Cut and paste moves them. A Fill up or to the left from
-  cells with pictures is refused with the same words. If any remaining write would replace a picture, Fill or Paste refuses the whole
-  operation with a message. This includes Paste Special after Cut and pastes from another workbook.
+  operation that Cut and paste moves them. Fill up and left count picture positions from the end
+  of the block. If any remaining write would replace a picture, Fill or Paste refuses the whole
+  operation with a message. This includes Paste and Paste Special after Cut and pastes from another workbook.
   Acceptance: `Paste and Paste Special skip picture cells and explain once`;
   `Fill skips pictures and their destinations and explains once`,
-  `Fill upwards from cells with pictures is refused`,
+  `Fill upwards skips the picture in a partial repeat`,
   `Fill Down refuses the whole row when it would replace a picture`,
-  `Paste Special after Cut refuses to replace a picture`,
+  `Paste after Cut refuses to replace a picture`, `Paste Special after Cut refuses to replace a picture`,
   `a paste from another workbook refuses to replace a picture`.
   The assistant, CLI and MCP refuse `copyRange`, `sortRange`, `moveRange` and `removeDuplicates`
   over a picture in a cell, as does Data › Remove Duplicates, however few cells the range has.

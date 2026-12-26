@@ -124,3 +124,42 @@ index 73d5e00..5b36a4c 100644
  		if (!cell || !cell.s) continue;
  		if (!cellValue[row]) cellValue[row] = {};
  		cellValue[row][column] = { s: cell.s };
+@@ -17271,10 +17287,12 @@
+ 			const copyDataInType = copyDataPiece[type];
+ 			if (!copyDataInType) return;
+ 			copyDataInType.forEach((copySquad) => {
+-				const s = getLenS(copySquad.index, rsd);
++				// Modified by GladOffice: a partial repeat starts at the end of the block, across value types.
++				const index = rsd && (direction === Direction.UP || direction === Direction.LEFT) ? copySquad.index.map((i) => (i + rsd) % csLen).sort((a, b) => a - b) : copySquad.index;
++				const s = getLenS(index, rsd);
+ 				const len = copySquad.index.length * num + s;
+ 				const arrData = this._applyFunctions(copySquad, len, direction, applyType, customApplyFunctions, copyDataPiece, location);
+-				const arrIndex = getDataIndex(csLen, asLen, copySquad.index);
++				const arrIndex = getDataIndex(csLen, asLen, index);
+ 				applyDataInTypes[type].push({
+ 					data: arrData,
+ 					index: arrIndex
+@@ -17291,18 +17309,11 @@
+ 	_applyFunctions(copySquad, len, direction, applyType, customApplyFunctions, copyDataPiece, location) {
+ 		const { data } = copySquad;
+ 		const isReverse = direction === Direction.UP || direction === Direction.LEFT;
+-		if (applyType === "COPY") {
+-			const custom = customApplyFunctions === null || customApplyFunctions === void 0 ? void 0 : customApplyFunctions["COPY"];
+-			if (custom) return custom(copySquad, len, direction, copyDataPiece, location);
+-			isReverse && data.reverse();
+-			return fillCopy(data, len);
+-		}
+-		if (applyType === "SERIES") {
+-			const custom = customApplyFunctions === null || customApplyFunctions === void 0 ? void 0 : customApplyFunctions["SERIES"];
+-			if (custom) return custom(copySquad, len, direction, copyDataPiece);
+-			isReverse && data.reverse();
+-			if (customApplyFunctions === null || customApplyFunctions === void 0 ? void 0 : customApplyFunctions["COPY"]) return customApplyFunctions["COPY"](copySquad, len, direction, copyDataPiece, location);
+-			return fillCopy(data, len);
++		if (applyType === "COPY" || applyType === "SERIES") {
++			// Series rules reverse their input in place. Refill needs the original order.
++			if (applyType === "SERIES" && customApplyFunctions.SERIES) return customApplyFunctions.SERIES(isReverse ? { ...copySquad, data: data.slice() } : copySquad, len, direction, copyDataPiece);
++			if (customApplyFunctions.COPY) return customApplyFunctions.COPY(copySquad, len, direction, copyDataPiece, location);
++			return isReverse ? fillCopy(data.slice().reverse(), len).reverse() : fillCopy(data, len);
+ 		}
+ 		if (applyType === "ONLY_FORMAT") {
+ 			const custom = customApplyFunctions === null || customApplyFunctions === void 0 ? void 0 : customApplyFunctions["ONLY_FORMAT"];
