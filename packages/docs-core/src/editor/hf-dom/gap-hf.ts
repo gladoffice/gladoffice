@@ -109,7 +109,7 @@ export function makeGapHfEl(opts: {
   const legacyHash = hfUsesLegacyHash(value)
   const display = (text: string) => {
     const substituted = text
-      .replaceAll(SECTION_PAGES_MARK, String(count ?? ''))
+      .replaceAll(SECTION_PAGES_MARK, () => String(count ?? ''))
       .replaceAll(TOTAL_PAGES_MARK, String(pageTotal))
       .replaceAll(PAGE_MARK, String(pageNo))
     return legacyHash ? substituted.replace('#', String(pageNo)) : substituted
