@@ -491,8 +491,11 @@ export function misread(
       ),
     ),
   )
+  // the grid names the table where the file has a column alone
+  const isShown = (file = '', grid = '') =>
+    file === grid || (/[(,]\[/.test(file) && file === grid.replaceAll(/([(,])[\w.]+(?=\[)/g, '$1'))
   return [...new Set([...want.keys(), ...have.keys()])].flatMap((at) =>
-    want.get(at) === have.get(at)
+    isShown(want.get(at), have.get(at))
       ? []
       : [`${at}: ${want.get(at) ?? 'nothing'} -> ${have.get(at) ?? 'nothing'}`],
   )
