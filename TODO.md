@@ -138,7 +138,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Docs Track Changes: after typing into a run with a pending format, Accept All wrongly says that changes stay — done, 212a23dad6
     - [x] Docs Track Changes: a settled move's range marks stay while another move is pending — done, 89910d0f8c
     - [x] Docs Track Changes: rejecting a run's format change loses the old caps, double strike, scale, kerning, position and shading — done, cf8a8ab17f
-    - [ ] Docs print/PDF: footnotes print across vertical text, unreadable when long (P1, older; `packages/docs-core` pagination-measure.ts:666, PagePreview.svelte:662) (2026-12-25).
+    - [x] Docs print/PDF: footnotes print across vertical text, unreadable when long (P1, older; `packages/docs-core` pagination-measure.ts:666, PagePreview.svelte:662) (2026-12-25). Done, 93c4876eeb and 4a8d9c0b8b.
     - [ ] Chromium can overlap hanging stops with the next character in horizontal Chinese or Japanese mixed with spaces, digits or Latin letters (`cjk-punct-shrink.ts`).
     - [ ] Docs vertical text: columns are not drawn as bands; canvas endnotes lie across the text; notes of pages that end inside a vertical table are listed below the document; a note that only partly fits moves its line to the next page; endnotes longer than a page are not divided. Untested: Firefox, WebKit, Word, `beneathText` (2026-12-25).
     - [ ] Docs vertical text: the canvas counts more pages than print (19 for 18); after a table longer than a page the next line lies on its last border; `justify-shrink.ts` measures vertical Latin across the line; the tests' word reader takes its words from the canvas, not the file (2026-12-25).
@@ -246,6 +246,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] While a large drawing fills in, later draw turns hold the window 0.64 to 1.2 s (first-draw.svelte.ts) — done, 4d181487fa
     - [x] Groups nested 2,000 deep no longer open — done, 97e0b4d7a8: files and edits stop at 50 levels and say so
     - [x] A pasted <use> of another layer does not bring that layer — done, 7e5674eafc
+    - [ ] SVG library, Traditional Chinese: four names and tags read app as Apply (`套用`). At the next packing of the library let the rule of `tools/zh-tw.mjs` for the music library cover `apps/svg/library/translations/` too; until then the file must equal the packed one.
     - [x] Two inserted drawings can repeat the ids of <switch> gradients and <animate> (older) — done, 7e5674eafc
     - [x] Import: a diagonal box gradient on a non-square shape gets the wrong angle (80x20: 650 px differ) — done, 3165e539f8
     - [x] A kept <animateTransform> without additive="sum" plays at the old place after its layer is moved, turned or scaled — done, 3165e539f8
