@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { forAll, SetNodePropsCommand } from '../store/commands'
+import { UngroupCommand } from '../store/structure-commands'
 import { canvas, difference, svg, usePixels } from './canvas-testing'
 import { exportStaticSvg } from './svg-export'
 import { importSvg } from './svg-import'
@@ -52,7 +53,6 @@ const PAINTS: Record<string, string> = {
   'no fill and a stroke': `${BARE}<use href="#a" y="40" style="fill:none;stroke:#d00;stroke-width:6"/>`,
   'a group of unset shapes': `<g id="a"><g>${BARE.replace(' id="a"', '')}<circle cx="20" cy="40" r="6" stroke="blue"/></g></g><use href="#a" x="40" fill="#fc0"/>`,
   'an original in a group': `<g>${BARE}</g><use href="#a" x="40" fill="#fc0" stroke="red"/>`,
-  'an original in a black group': `<g fill="#000" stroke="none">${BARE}</g><use href="#a" x="40" fill="#fc0" stroke="red"/>`,
   'an explicit black': `${BARE.replace('/>', ' fill="black"/>')}<use href="#a" x="40" fill="#fc0"/>`,
   'an explicit no stroke': `${BARE.replace('/>', ' stroke="none"/>')}<use href="#a" x="40" stroke="#fc0" stroke-width="6"/>`,
   'an inner fill': `<g id="a" fill="green">${BARE.replace(' id="a"', '')}</g><use href="#a" x="40" fill="#fc0"/>`,
@@ -77,6 +77,20 @@ describe('clones', () => {
       expect(difference(wanted, exportStaticSvg(set(color))), 'saved').toBeLessThan(5)
     }
     expect(project.nodes.a!.fill).toEqual({ kind: 'solid', color: '#000000' })
+  })
+
+  it.each([
+    ['', 'fill="black" stroke="none"'],
+    ['', 'style="fill:#000;stroke:none"'],
+    ['<style>.k{fill:#000;stroke:none}</style>', 'class="k"'],
+  ])('a black its group says stays when that group goes: %s %s', (sheet, says) => {
+    const source = svg(
+      `${sheet}<g id="a" fill="red" stroke="blue"><g id="n" ${says}>${BARE.replace(' id="a"', '')}</g></g><use href="#a" x="40"/>`,
+    )
+    expectSame(source)
+    const ungrouped = UngroupCommand('n').apply(importSvg(source).project)
+    expect(difference(source, canvas(ungrouped)), 'canvas').toBeLessThan(5)
+    expect(difference(source, exportStaticSvg(ungrouped)), 'saved').toBeLessThan(5)
   })
 
   it.each(Object.entries(PLACES))(

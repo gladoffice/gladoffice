@@ -200,7 +200,7 @@ export interface ImportContext {
   definitions: Element[]
   /** Those the model holds now: they go, unless something kept still names them. */
   takenOver: Set<Element>
-  /** Every element a clone shows: a paint nothing sets stays unset there (`readClones`). */
+  /** What a clone shows and the groups around it: a paint nothing sets stays unset there. */
   cloned: Set<Element>
   /** Drawn originals kept as written, as a layer would show their clones wrong. */
   keptOriginals: Set<Element>
@@ -535,6 +535,16 @@ export function propertyValue(
   name: string,
 ): string | null {
   return declarations.get(name) ?? element.getAttribute(name)
+}
+
+/** Whether the element or one around it, up to the root, sets a property it inherits. */
+export function isSet(element: Element, name: string, context: ImportContext): boolean {
+  const quiet = { ...context, warnings: createWarningList() }
+  for (let at: Element | null = element; at; at = at.parentElement) {
+    const value = propertyValue(at, elementDeclarations(at, quiet), name)
+    if (value !== null && value.trim().toLowerCase() !== 'inherit') return true
+  }
+  return false
 }
 
 function inheritedValue(value: string | null, fallback: string): string {

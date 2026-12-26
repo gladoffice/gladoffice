@@ -35,6 +35,12 @@ it('a text without a font keeps none until it gets one', () => {
   expect(exportStaticSvg(edited.project)).toContain('font-family="Inter"')
   const named = open('viewBox="0 0 9 9"', '<text font-family="serif">Hi</text>')
   expect(exportStaticSvg(named.project)).toContain('font-family="serif"')
+  // a group's font goes from the group onto its text, or the root's would show
+  const grouped = open(
+    'viewBox="0 0 9 9" font-family="Arial"',
+    '<g font-family="serif"><text>Hi</text></g>',
+  )
+  expect(exportStaticSvg(grouped.project)).toMatch(/<text[^>]* font-family="serif"/)
 })
 
 describe("a Save keeps the root's own size", () => {

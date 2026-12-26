@@ -43,13 +43,7 @@ import {
 } from './svg-css'
 import { shapeFromPath } from './shape-file'
 import { NO_BACKGROUND } from '../model/background'
-import {
-  BACKGROUND_ATTRIBUTE,
-  fallbackLayerName,
-  INITIAL_FILL,
-  INITIAL_FONT,
-  UNSET,
-} from './svg-serialization'
+import { BACKGROUND_ATTRIBUTE, fallbackLayerName, UNSET } from './svg-serialization'
 import { arcFromPath } from './svg-arc'
 import { readClones } from './svg-import-clones'
 import { paintAndStroke, readGradients } from './svg-import-paint'
@@ -92,7 +86,7 @@ import {
   exportedTransform,
   transformFromMatrix,
   lengthValue,
-  parseColor,
+  isSet,
   preservedPaint,
   inlineDeclarations,
   elementDeclarations,
@@ -155,20 +149,12 @@ function collectAttrs(
     let paint = preservedPaint(resolved[name], context)
     if (context.cloned.has(element)) {
       // a clone's own paint shows where nothing sets one here, and not where a stroke is none
-      const initial =
-        name === 'fill'
-          ? parseColor(resolved.fill) === INITIAL_FILL
-          : resolved.stroke.toLowerCase() === 'none'
-      if (initial && inherited) paint = UNSET
-      else if (initial && name === 'stroke') paint = 'none'
+      if (!isSet(element, name, context)) paint = UNSET
+      else if (name === 'stroke' && resolved.stroke.toLowerCase() === 'none') paint = 'none'
     }
     if (paint !== null) keep(name, paint)
   }
-  if (
-    element.localName === 'text' &&
-    resolved.fontFamily === INITIAL_FONT &&
-    propertyValue(element, declarations, 'font-family') === null
-  )
+  if (element.localName === 'text' && !isSet(element, 'font-family', context))
     keep('font-family', UNSET)
   if (style.length > 0) keep('style', style.join(';'))
   return Object.keys(attrs).length > 0 ? attrs : undefined

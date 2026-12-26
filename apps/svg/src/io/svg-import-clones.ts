@@ -58,9 +58,12 @@ export function readClones(
 ): void {
   const { root, measureBBox } = context.preservation
   const all = clonesOf(root)
-  for (const original of new Set(all.map((clone) => clone.original)))
-    for (const element of [original, ...Array.from(original.getElementsByTagName('*'))])
+  for (const original of new Set(all.map((clone) => clone.original))) {
+    for (const element of Array.from(original.getElementsByTagName('*')))
       context.cloned.add(element)
+    // the groups around it too: a paint one writes would be set for the original when reopened
+    for (let at: Element | null = original; at; at = at.parentElement) context.cloned.add(at)
+  }
   if (origin.x === 0 && origin.y === 0) return
   const clones = all.filter(({ original }) => original.parentElement === root && isLayer(original))
   const quiet = createWarningList()

@@ -1219,14 +1219,16 @@ gradient spans the path itself`.
     written, a kept layer. Limit: a group's `font-size` goes onto its texts, so an `em` of a clone
     in that group is not of it.
   - A clone's own fill or stroke shows where its original sets none. So in what a clone shows, a
-    paint nothing sets stays unset: the model holds what the original shows (black, no stroke), and
-    a kept attribute (`fill` or `stroke`: `inherit`) leaves it out of the file until the paint is
-    edited, which drops it. A stroke that is said to be none is written there (`none`). A group's
+    paint nothing sets, from the element up to the root, stays unset, as in the groups around it
+    (`a black its group says stays when that group goes`): the model holds what the original
+    shows (black, no stroke), and a kept attribute (`fill` or `stroke`: `inherit`) leaves it out
+    of the file until the paint is edited, which drops it. A stroke that is said to be none is written there (`none`). A group's
     paint is on its canvas element too, as in the file, for a clone in it (`a clone has the paint
 the source gives it`, `an unset fill the user sets reaches the original and its clones, as SVG
 has it`).
-  - Limit: what an original inherits from a painted group outside it is written on it, so a clone
-    elsewhere shows that paint and not its own; so is a stroke width and a font a clone sets anew. A
+  - Limit: what an original inherits from a painted group outside it (one that says black, too, as
+    a new group's markup does) is written on it, so a clone elsewhere shows that paint and not
+    its own; so is a stroke width and a font a clone sets anew. A
     clone's own gradient in user space starts at the original's `x` and `y`. A paint set on
     a group reaches the unset layers of a clone's original in it, which the model does not show.
   - Limit: the same move is not taken back in a `<textPath>` or `<mpath>` that names a path at the
@@ -1258,8 +1260,8 @@ against the viewport`).
     the same way: a percentage of the viewport's width (x lengths), height (y lengths) or
     normalised diagonal (`r`), so a `width="100%"` background stays full size
     (`io/svg-import.test.ts` › `a shape sized in percent keeps the viewport's size`).
-    A `<text>` without a `font-family` draws in the browser's default, `serif`, and is saved
-    without one until it gets a font (`io/svg-save-keeps.test.ts` › `a text without a font keeps
+    A `<text>` without a `font-family`, its own or inherited, draws in the browser's default,
+    `serif`, and is saved without one until it gets a font (`io/svg-save-keeps.test.ts` › `a text without a font keeps
 none until it gets one`). A `<text>`'s `x` and `y` too (`em` of its own size; of a list, the first). A
     `font-size` in `%`, `em` or `ex` is of the parent's size, in `pt` and the like it is
     converted, and an `opacity` or `stop-opacity` may be a percentage
