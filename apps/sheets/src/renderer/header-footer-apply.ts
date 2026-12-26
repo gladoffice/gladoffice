@@ -10,6 +10,7 @@ import type { ApplyOutcome } from '@gladoffice/xlsx-gateway/domain/workbook.type
 import { headerFooterFits } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { isSheetRemoved, journalSize, recordPageSetup } from './edit-journal'
 import type { HeaderFooterResult } from './dialog-models'
+import { sheetPageSetup, type HeaderFooterPair } from './print-settings'
 import { t } from './i18n/locale'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 import { inOneStep } from './undo-batch'
@@ -32,6 +33,12 @@ export interface PageLayoutContext {
     ops: readonly WorkbookOperation[],
     successMessage?: string | null,
   ) => Promise<ApplyOutcome>
+}
+
+/// What the active sheet prints with now: the file's own, with this session's edits.
+export function headerFooterOfSheet(ctx: PageLayoutContext): HeaderFooterPair {
+  const sheet = ctx.univerRef.current?.univerAPI.getActiveWorkbook()?.getActiveSheet()
+  return sheetPageSetup(ctx.lazyWorkbookRef.current, sheet?.getSheetId() ?? '')
 }
 
 /// Insert → Header & Footer OK: journals the printed header/footer of the

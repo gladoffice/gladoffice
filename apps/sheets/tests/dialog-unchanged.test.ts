@@ -159,7 +159,6 @@ it.each([
       pageLayoutContext: () => ctx,
       dataToolsContext: () => ctx,
       pivotContext: () => pivot,
-      sortColumnOptions: () => [...'ABCDEFGH'].map((label, colIndex) => ({ label, colIndex })),
       handleRibbonCommand: dispatch,
     } as never)
     const ui = mountChromePart(
@@ -184,7 +183,7 @@ it.each([
             .soft([...card.querySelectorAll('input')].map((i) => i.value))
             .toContain('Price list')
         const ok = card.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!
-        expect(ok.disabled).toBe(command === 'name-manager-open' || command === 'sort-custom-open')
+        expect(ok.disabled).toBe(command === 'name-manager-open')
         ok.click()
         flushSync()
         if (!ok.disabled) expect(ui.chrome.dialog).toBeNull()
@@ -200,3 +199,44 @@ it.each([
   expect(cleanSaveProblems(bytes, saved)).toEqual([])
   expect(sameBytes(bytes, saved)).toBe(true)
 })
+
+it.each([
+  [
+    'footer',
+    4,
+    '<oddHeader>&amp;L&amp;G&amp;C&amp;"Calibri,Bold"&amp;14Price list&amp;R&amp;D &amp;T</oddHeader>',
+    '&amp;CMine&amp;R&amp;F',
+  ],
+  [
+    'header',
+    2,
+    '<oddFooter>&amp;L&amp;A&amp;CPage &amp;P of &amp;N&amp;R&amp;F</oddFooter>',
+    '&amp;L&amp;G&amp;CPrice list&amp;RMine',
+  ],
+])(
+  'an edited %s keeps the other half, and the words and picture of its own sections',
+  async (_half, box, kept, edited) => {
+    const live = await liveWorkbook(file('24-print-setup'))
+    select(live, 'Price list', 'A1')
+    const ctx = {
+      univerRef: { current: live.runtime },
+      lazyWorkbookRef: { current: live.state() },
+      setMessage: vi.fn(),
+      setPendingEdits: vi.fn(),
+    }
+    const actions = createChromeActions({ ...ctx, pageLayoutContext: () => ctx } as never)
+    const ui = mountChromePart(Dialogs, {}, { actions })
+    ui.chrome.run('header-footer-open')
+    flushSync()
+    const card = await dialogCard()
+    const input = card.querySelectorAll('input')[box]!
+    input.value = 'Mine'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    flushSync()
+    click(card.querySelector('.gladoffice-dialog-primary')!)
+    ui.destroy()
+    const sheet = strFromU8(parts(await live.save())['xl/worksheets/sheet1.xml']!)
+    expect(sheet).toContain(kept)
+    expect(sheet).toContain(edited)
+  },
+)

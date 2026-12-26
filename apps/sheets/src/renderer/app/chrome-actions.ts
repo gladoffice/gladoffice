@@ -46,10 +46,7 @@ import { readLiveFunctionInfos } from '../function-catalog'
 import { routeChromeShortcut } from '../chrome-key-route'
 import { runCellsChoice } from '../insert-delete-cells'
 import type { StatusBarFunc } from '../status-bar-stats'
-import {
-  handleApplyHeaderFooter as handleApplyHeaderFooterImpl,
-  type PageLayoutContext,
-} from '../header-footer-apply'
+import { type PageLayoutContext } from '../header-footer-apply'
 import { activeSheetCsvRequest, withSaveStatus, type CsvExportContext } from '../csv-export'
 import { t } from '../i18n/locale'
 import { watchKey, type WatchCell, type WatchRowValue } from '../watch-cells'
@@ -224,7 +221,9 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     consolidateDefault: () => dialogActions.consolidateDefaultReference(dataToolsContext()),
     applyAdvancedFilter: (criteria) =>
       dialogActions.handleApplyAdvancedFilter(dataToolsContext(), criteria),
-    applyHeaderFooter: (result) => handleApplyHeaderFooterImpl(pageLayoutContext(), result),
+    headerFooter: () => dialogActions.headerFooterOfSheet(pageLayoutContext()),
+    applyHeaderFooter: (result) =>
+      dialogActions.handleApplyHeaderFooter(pageLayoutContext(), result),
     goalSeek: async (setCell, toValue, byCell) => {
       const { solveGoalSeek } = await import('../goal-seek')
       const runtime = univerRef.current

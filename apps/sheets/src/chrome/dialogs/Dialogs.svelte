@@ -66,7 +66,7 @@
       {:else if dialog.kind === 'document-properties'}
         <LazyDialog load={() => import('./DocumentProperties.svelte')} props={{}} />
       {:else if dialog.kind === 'header-footer'}
-        <LazyDialog load={() => import('./HeaderFooterDialog.svelte')} props={{}} />
+        <LazyDialog load={() => withActions(import('./HeaderFooterDialog.svelte'))} props={{}} />
       {:else if dialog.kind === 'allow-edit-ranges'}
         <LazyDialog load={() => import('./AllowEditRangesDialog.svelte')} props={{}} />
       {:else if dialog.kind === 'cells'}

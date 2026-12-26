@@ -5,7 +5,6 @@
      them into the focused section. All-empty sections clear that half. -->
 <script lang="ts">
   import { Tools } from '@univerjs/core'
-  import { sheetPageSetup } from '../../renderer/print-settings'
   import type { HeaderFooterResult } from '../../renderer/dialog-models'
   import type { HeaderFooterParts } from '../../renderer/edit-journal'
   import { getChrome } from '../context'
@@ -33,9 +32,7 @@
 
   const chrome = getChrome()
   const t = $derived(chrome.t)
-  const { univerRef, lazyWorkbookRef } = chrome.actions.dataTools()
-  const sheet = univerRef.current!.univerAPI.getActiveWorkbook()!.getActiveSheet()
-  const { header, footer } = sheetPageSetup(lazyWorkbookRef.current, sheet.getSheetId())
+  const { header, footer } = chrome.actions.headerFooter()
   const values: Record<SectionKey, string> = $state({
     'header-left': header?.left ?? '',
     'header-center': header?.center ?? '',

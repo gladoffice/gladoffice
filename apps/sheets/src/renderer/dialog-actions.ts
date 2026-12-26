@@ -3,4 +3,5 @@
 // such a dialog shows, so that OK acts at once, on the sheet and the selection of that moment.
 export { handleApplyAdvancedFilter } from './advanced-filter-action'
 export { consolidateDefaultReference, handleCreateConsolidate } from './consolidate-action'
+export { handleApplyHeaderFooter, headerFooterOfSheet } from './header-footer-apply'
 export { handleCreatePivot, handleEditPivotApply } from './pivot-dialog-actions'

@@ -25,6 +25,7 @@ import type {
   PivotField,
   SubtotalConfig,
 } from '../renderer/dialog-models'
+import type { HeaderFooterPair } from '../renderer/print-settings'
 import type { GoalSeekResult } from '../renderer/goal-seek'
 import type { CellsChoice, CellsMode } from '../renderer/insert-delete-cells'
 import type {
@@ -204,7 +205,8 @@ export interface ChromeActions {
   definedNameAction(action: DefinedNameAction): string | null
   pivotFields(sourceRange?: string): PivotField[]
   sourceRange(): string
-  /** fetches what OK does in the PivotTable, Consolidate and Advanced Filter dialogs, with the dialog */
+  /** fetches what the PivotTable, Consolidate, Advanced Filter and Header & Footer dialogs do,
+   * with the dialog */
   loadDialogActions(): Promise<void>
   createPivot(config: OoXmlPivotConfig): string | null
   /// null when the selection is not an editable pivot (the controller says why).
@@ -223,6 +225,7 @@ export interface ChromeActions {
   createSubtotal(config: SubtotalConfig): string | null
   createConsolidate(config: ConsolidateConfig): string | null
   consolidateDefault(): string
+  headerFooter(): HeaderFooterPair
   applyHeaderFooter(result: HeaderFooterResult): string | null
   goalSeek(setCell: string, toValue: number, byCell: string): Promise<GoalSeekResult>
   protectedRanges(): {
