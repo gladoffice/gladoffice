@@ -855,8 +855,11 @@ range`.
   `w:tcPrChange`) are read from a file, listed and settled; Docs records none itself. The table is
   read a second time with its old properties, and each part with a change keeps what differs
   (`prChange`): Reject puts that back. The raw bytes are settled beside it, the table's own by the
-  save. A row whose cells stood over other columns before (another indent, span or merge) cannot be
-  put back: Accept settles it, Reject leaves its changes pending, and Reject All names them. The
+  save. The cells show the restored format immediately (`rejecting a table style restores the cell fill`,
+  `rejecting an exact row height removes the cell clip`). Where a split cell's old span covers exactly
+  the inserted cells beside it, rejecting them together restores the span (`Reject All rejoins a
+split cell and keeps its original paragraphs`). For other changes of grid (another indent, span
+  or merge), Accept settles the changes, Reject leaves them pending and Reject All names them. The
   agent's answer counts none of these as rejected: `a rejected change without a way back is not
 counted as rejected`.
   Rejecting a paragraph's format change gives the old `w:pPr` of the file's record, with what
