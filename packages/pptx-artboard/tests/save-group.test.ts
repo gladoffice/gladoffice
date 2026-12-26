@@ -11,6 +11,7 @@ import {
   createImage,
   createLine,
   createShape,
+  createTable,
   createText,
   type CanvasElement,
   type GroupElement,
@@ -286,6 +287,44 @@ describe('a changed group saved onto the original pptx', () => {
     expect(properties((await importPptx(loose.bytes)).doc.pages[0]!.elements)).toEqual(
       properties(alone),
     )
+  })
+
+  it('a table of a scaled group keeps its width after Ungroup', async () => {
+    const deck = createDocument({ width: 1920, height: 1080 })
+    deck.pages[0]!.elements = [
+      createShape({ x: 100, y: 100 }),
+      createTable({ x: 900, y: 100, width: 300 }),
+      createText({ x: 100, y: 700, text: 'Caption' }),
+    ]
+    const pptx = await openPptx((await exportPptx(deck)).bytes)
+    const els = pptx.deck.slides[0]!.elements
+    // PowerPoint groups no table, other apps do
+    const table = els.find((e) => e.anchor.originalXml.includes('<a:tbl>'))!.anchor.originalXml
+    groupElements(
+      pptx,
+      0,
+      els.filter((e) => e.anchor.originalXml !== table).map((e) => e.id),
+    )
+    const zip = unzipSync(await savePptx(pptx))
+    const path = 'ppt/slides/slide1.xml'
+    zip[path] = strToU8(
+      strFromU8(zip[path]!)
+        .replace(table, '')
+        .replace('</p:grpSp>', () => `${table}</p:grpSp>`),
+    )
+    const slide = strFromU8(zip[path]!)
+    const at = slide.indexOf('<a:xfrm', slide.indexOf('<p:grpSp>'))
+    zip[path] = strToU8(
+      slide.slice(0, at) +
+        slide.slice(at).replace(/<a:ext cx="(\d+)"/, (_all, cx) => `<a:ext cx="${cx * 2}"`),
+    )
+    const { doc, base, group } = await open(zipSync(zip))
+    ungroupElements(doc, doc.pages[0]!, [group.id])
+    const frames = (els: CanvasElement[]) =>
+      els.map((e) => [e.type, ...[e.x, e.y, e.width, e.rotation].map(Math.round)])
+    const shown = frames(doc.pages[0]!.elements)
+    const saved = await savePptxOnto(doc, base)
+    expect(frames((await importPptx(saved.bytes)).doc.pages[0]!.elements)).toEqual(shown)
   })
 
   it('the group deck imports its SVG picture, chart, OLE object and text as group children', async () => {
