@@ -110,7 +110,8 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Deleting a comment that has no anchor in the text has no Undo step — done, comment-delete-undo.test.ts
     - [x] Choosing the same place again in the Position gallery for a margin-aligned picture may save it as column or paragraph (untested) — done, block-picture-frame.test.ts
     - [ ] Word field check: a lost PAGE field in headers and footers goes unseen
-    - [ ] Docs: a bound text box cut and pasted under Track Changes is bound only in its deleted original
+    - [ ] Docs: a bound text box cut and pasted under Track Changes is bound only in its deleted original. Binding the copy too was built twice and not joined on 2026-12-26: the copy took the binding of another control without an id (alpha/small-docs-1226, ../tmp/rev-docs4).
+    - [x] Docs: Accept or Reject after Next settled the inserted cell or row round the highlighted struck word — done, revisions.test.ts
     - [ ] Moving a commented table under Track Changes can leave the comment start in the inserted table and its end in the deleted one (`record-changes.ts`).
     - [x] Docs: a bound paragraph cut and pasted into a table cell loses its control — done, own-copy-paste.test.ts "a bound paragraph cut and pasted into a table cell keeps its control and binding"
     - [ ] Docs has no control to reverse the columns of an existing table (`w:bidiVisual`, `TableLayout.svelte`).

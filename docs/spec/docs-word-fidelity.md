@@ -841,6 +841,11 @@ range`.
   one Undo takes everything back:
   `accept all settles it, and one Undo and Redo take it back and forth`.
   Accept or Reject of one change, or by author or date, leaves them.
+- **Accept and Reject of one change** settle the one Next or Previous highlighted, else the innermost
+  at the caret, so a struck word goes before the inserted cell or row round it. Where a word is all
+  the text of such a cell both look the same, and the word is settled first:
+  `Accept and Reject settle the change Next and Previous highlight`,
+  `a caret in a struck word settles the word, beside it in the cell the cell` (`revisions.test.ts`).
   Replace All writes to the headers, footers, notes, text boxes and nested tables of the source the
   same way (`replaceOutside`), with Track Changes on as a deletion and an insertion; what stays
   is listed in docs-navigation-ui.md:

@@ -1015,6 +1015,68 @@ describe('table row/cell revisions (rowIns/rowDel/cellIns/cellDel)', () => {
   })
 })
 
+describe('a change inside the cell, row or paragraph of another', () => {
+  const open = (words: JsonNode[], cellIns = true) => {
+    const change = { author: 'Ann', date: '2026-07-01T10:00:00Z' }
+    const cell = (content: JsonNode[], attrs = {}) => ({ type: 'docTableCell', attrs, content })
+    return createEditor([
+      para(text('Before')),
+      {
+        type: 'docTable',
+        content: [
+          {
+            type: 'docTableRow',
+            attrs: cellIns ? {} : { rowRevision: { kind: 'ins', ...change } },
+            content: [
+              cell([para(...words)], cellIns ? { cellRevision: { kind: 'ins', ...change } } : {}),
+              cell([para(text('Beside'))]),
+            ],
+          },
+        ],
+      },
+      para(text('After')),
+    ])
+  }
+  const kinds = (editor: Editor) => collectRevisions(editor.state.doc).map((r) => r.kind)
+
+  it('Accept and Reject settle the change Next and Previous highlight', () => {
+    for (const isCell of [true, false])
+      for (const words of [
+        [text('one '), text('two', [del()]), text(' three')],
+        [text('one '), text('two', [del()])],
+      ])
+        for (const dir of [1, -1] as const)
+          for (const settle of [acceptCurrentRevision, rejectCurrentRevision]) {
+            const outer = isCell ? 'cellIns' : 'rowIns'
+            for (const goal of [outer, 'del']) {
+              const editor = open(words, isCell)
+              expect(kinds(editor)).toEqual([outer, 'del'])
+              const to = dir > 0 ? 1 : editor.state.doc.content.size - 1
+              editor.commands.setTextSelection(to)
+              for (let i = 0; i < 2 && gotoRevision(editor, dir)?.kind !== goal; i++);
+              expect(settle(editor)).toBe(true)
+              expect(kinds(editor)).not.toContain(goal)
+              // a rejected cell or row takes what stands in it along
+              if (goal === 'del' || settle === acceptCurrentRevision)
+                expect(kinds(editor)).toEqual([goal === 'del' ? outer : 'del'])
+              editor.destroy()
+            }
+          }
+  })
+
+  it('a caret in a struck word settles the word, beside it in the cell the cell', () => {
+    const editor = open([text('one '), text('two', [del()]), text(' three')])
+    const at = collectRevisions(editor.state.doc).find((r) => r.kind === 'del')!.from
+    editor.commands.setTextSelection(at + 1)
+    acceptCurrentRevision(editor)
+    expect(kinds(editor)).toEqual(['cellIns'])
+    editor.commands.setTextSelection(at - 2)
+    acceptCurrentRevision(editor)
+    expect(kinds(editor)).toEqual([])
+    editor.destroy()
+  })
+})
+
 describe('recorder scope gating', () => {
   function trackingEditor(content: JsonNode[]): Editor {
     const editor = createEditor(content)
