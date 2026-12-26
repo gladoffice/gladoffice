@@ -1227,7 +1227,8 @@ export async function planCellEditsToXlsx(
   // desync both. The renderer blocks the combination too.
   if (
     definedNamesState !== null &&
-    (structuralOps.some((sheet) => sheet.ops.length > 0) || sheetPlan !== undefined)
+    (structuralOps.some((sheet) => sheet.ops.some(({ kind }) => kind !== 'sort-rows')) ||
+      sheetPlan !== undefined)
   ) {
     throw new DefinedNameError(
       'Defined-name edits cannot be saved together with row/column or sheet ' +

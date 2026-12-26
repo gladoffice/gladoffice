@@ -2190,7 +2190,8 @@ and long chains`.
   gives the part as `path`) or the chart part (`xl/charts/chart1.xml`). `sortRange`
   over rows with formulas moves the formulas whose references stay in their own row
   (a row total `=SUM(B2:D2)`, absolute references outside the sorted rows) with their
-  rows, shifted as Excel shifts them; a formula that refers to another row of the
+  rows, shifted as Excel shifts them (formats, notes and links go along:
+  `sheets-agent.md`, sortRange); a formula that refers to another row of the
   block, or to a row of another sheet, is refused. A formula the batch wrote that
   evaluates to `#REF!` (a missing sheet or cell) is reported (`formula_error`), and so
   is one that evaluates to another error value (`#DIV/0!`, `#VALUE!`, `#N/A`…) with the

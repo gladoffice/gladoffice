@@ -2,9 +2,11 @@
 // Modified by GladOffice.
 import {
   columnIndex,
+  formatAddress,
   parseAddress,
   parseRange,
   rangeAddresses,
+  rangeCellCount,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { splitsPivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
@@ -42,6 +44,8 @@ import {
   BATCH_WORKBOOK,
   bindLinkTarget,
   bindPendingLinks,
+  cellAfter,
+  moveGiven,
   renamePendingReferences,
   REPLAYED_OPS,
   replayStructure,
@@ -56,14 +60,15 @@ import {
   payloadFileSheets,
   chartOverFormulas,
   expandConvertToValues,
-  expandFormulaSort,
   expandMerge,
   idByName_,
   lostByMove,
   mergePlans,
   type NormalizedOp,
   normalizeOp,
+  resolveSort,
 } from './xlsx-dsl-expand'
+import { isSorted, sortPlan } from './xlsx-sort'
 import { expandSubtotal, expandTextToColumns } from './xlsx-dsl-headless'
 import { valuesRead, withFormulaValues } from './xlsx-op-values'
 import {
@@ -411,8 +416,35 @@ export async function runWorkbookDsl(
       const own = String(normalized.sourceSheetId ?? normalized.sheetId)
       const state = meta.sheets.get(imported.sheetNamesById[own] ?? '')
       const shifts = shiftsAfter(ops as BatchOp[], -1, own)
-      const lost = state && lostByMove(normalized, state, (area) => shiftBounds(area, shifts))
+      const go = cellAfter(ops, -1, own)
+      const lost =
+        state &&
+        lostByMove(normalized, state, (area) => {
+          // a sort takes only an area of one cell elsewhere
+          if (rangeCellCount(area) > 1) return shiftBounds(area, shifts)
+          const at = go(area.startRow, area.startColumn)
+          return at && parseRange(formatAddress(at.row, at.column))
+        })
       if (lost) rejected(index, normalized.op, lost)
+    }
+    if (normalized.op === 'sortRange') {
+      const names = imported.sheetNamesById
+      const current = adapter.getSnapshot()
+      const sorted = {
+        ...normalized,
+        sheetId: String(normalized.sheetId),
+        __sorted: await resolveSort(normalized, before, current, names, opts.sourcePath),
+      }
+      moveGiven(ops, sorted)
+      const plan = sortPlan(current, sorted)
+      adapter.apply(plan)
+      ops.push(sorted)
+      plans.push(plan)
+      const formulas = plan.cellChanges.some(({ after }) => after.formula)
+      labels.push(
+        `Sort ${String(normalized.range)} by ${String(normalized.byColumn)} (${String(normalized.order)})${formulas ? ', formulas moved with their rows' : ''}`,
+      )
+      continue
     }
     // convertToValues expands into several ops that all pin the caller's index
     let expanded: NormalizedOp[] = []
@@ -426,32 +458,24 @@ export async function runWorkbookDsl(
         labels.push(`delete table ${String(normalized.tableName)} (its cells stay)`)
     } else
       expanded =
-        normalized.op === 'sortRange'
-          ? await expandFormulaSort(
+        normalized.op === 'convertToValues'
+          ? await expandConvertToValues(
               normalized,
               before,
               adapter.getSnapshot(),
               imported.sheetNamesById,
               opts.sourcePath,
+              convertWarnings,
+              frozen,
             )
-          : normalized.op === 'convertToValues'
-            ? await expandConvertToValues(
-                normalized,
-                before,
-                adapter.getSnapshot(),
-                imported.sheetNamesById,
-                opts.sourcePath,
-                convertWarnings,
-                frozen,
-              )
-            : normalized.op === 'textToColumns'
-              ? expandTextToColumns(normalized, adapter.getSnapshot())
-              : normalized.op === 'subtotal'
-                ? expandSubtotal(normalized, valued ?? adapter.getSnapshot())
-                : normalized.op === 'mergeCells'
-                  ? expandMerge(normalized, adapter.getSnapshot(), convertWarnings)
-                  : [normalized]
-    // no await from here to the sort: a conversion running beside it sets its own region
+          : normalized.op === 'textToColumns'
+            ? expandTextToColumns(normalized, adapter.getSnapshot())
+            : normalized.op === 'subtotal'
+              ? expandSubtotal(normalized, valued ?? adapter.getSnapshot())
+              : normalized.op === 'mergeCells'
+                ? expandMerge(normalized, adapter.getSnapshot(), convertWarnings)
+                : [normalized]
+    // the filters of the save compare texts by it; a conversion running beside sets its own region
     setSortLocale(regionLocale())
     const labelsBefore = labels.length
     for (const op of expanded) {
@@ -606,14 +630,6 @@ export async function runWorkbookDsl(
     }
     // the cells a merge clears are its warning, not steps of the plan
     if (normalized.op === 'mergeCells') labels.splice(labelsBefore + 1)
-    // a sort expanded into cell writes is still one sort in the plan
-    if (normalized.op === 'sortRange' && expanded[0] !== normalized) {
-      labels.splice(
-        labelsBefore,
-        labels.length - labelsBefore,
-        `Sort ${String(normalized.range)} by ${String(normalized.byColumn)} (${String(normalized.order)}), formulas moved with their rows`,
-      )
-    }
   }
   const plan = mergePlans(plans)
   const built = adapter.getSnapshot()
@@ -698,26 +714,36 @@ export async function runWorkbookDsl(
   // the gateway replays row/column and sheet ops before it writes cells, so the
   // edits are diffed against that replayed state and carry post-shift addresses
   // (renames too: the formulas they rewrite in the file are the save's rename pass, not edits)
-  const base = ops.some((op) => REPLAYED_OPS.has(op.op) || op.op === 'renameSheet')
+  const base = ops.some(
+    (op) => REPLAYED_OPS.has(op.op) || op.op === 'renameSheet' || op.op === 'sortRange',
+  )
     ? replayStructure(before, ops)
     : before
   for (const e of diffCells(base, after, namesById)) edits.set(key(e), e)
   for (const { position, change } of formatChanges) {
     if (!namesById.has(change.sheetId)) continue
     const sheetName = namesById.get(change.sheetId) ?? change.sheetId
-    const bounds = shiftBounds(parseRange(change.range), shiftsAfter(ops, position, change.sheetId))
+    // the range is whole up to the next sort, then each cell goes by itself
+    const sort = ops.findIndex((op, at) => at > position && isSorted(op))
+    const until = sort < 0 ? ops.length : sort
+    const shifts = shiftsAfter(ops.slice(0, until), position, change.sheetId)
+    const bounds = shiftBounds(parseRange(change.range), shifts)
     if (!bounds) continue
+    const go = cellAfter(ops, until - 1, change.sheetId)
     const borderType = change.format.border?.type
     const edgesOnly = borderType !== undefined && borderType !== 'all' && borderType !== 'none'
     const whole = patchToStyleEdit(change.format)
     for (const address of rangeAddresses(bounds)) {
-      const { row, column } = parseAddress(address)
+      const from = parseAddress(address)
+      const at = go(from.row, from.column)
+      if (!at) continue
+      const { row, column } = at
       const style = edgesOnly
         ? patchToStyleEdit(change.format, {
-            Top: row === bounds.startRow,
-            Bottom: row === bounds.endRow,
-            Left: column === bounds.startColumn,
-            Right: column === bounds.endColumn,
+            Top: from.row === bounds.startRow,
+            Bottom: from.row === bounds.endRow,
+            Left: from.column === bounds.startColumn,
+            Right: from.column === bounds.endColumn,
           })
         : whole
       const k = `${sheetName}|${row}|${column}`
@@ -742,6 +768,10 @@ export async function runWorkbookDsl(
       'sheetId' in op && typeof op.sheetId === 'string'
         ? (namesById.get(op.sheetId) ?? imported.sheetNamesById[op.sheetId] ?? op.sheetId)
         : ''
+    if (isSorted(op)) {
+      push(sheetName, op.__sorted)
+      continue
+    }
     const rowColumn = rowColumnOp(op)
     if (rowColumn) {
       push(sheetName, rowColumn)

@@ -3423,7 +3423,9 @@ saves its drawing and undoes`;
   Acceptance (`moved-block-save.test.ts`):
   `stand with their cells and open the cells they opened, also from another sheet`,
   `go with a deleted row and come back with Undo, their own place too`,
-  `open the cells of a moved block where it went`. So do a print area and title rows set before
+  `open the cells of a moved block where it went`. A sort in the file takes the link of one cell
+  along too, and leaves one over several cells (`move-cells.test.ts`:
+  `take the link of a cell along, one of several cells stays`). So do a print area and title rows set before
   the save (`edit-journal.test.ts`:
   `a print area and title rows set in the session follow rows and columns, also with Undo`).
   In the file one function moves every place of a sheet that holds a cell position

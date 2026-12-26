@@ -2,7 +2,7 @@
 // Everything of a worksheet part that holds a cell position beside its cells, after cells moved
 // (docs/spec/editors/spreadsheet.md, What moves with rows and columns): one walk over the text
 // around sheetData, one line of a table per element, and the shared shifter for every position.
-import { parseRange } from '../domain/cell-address'
+import { formatAddress, parseAddress, parseRange } from '../domain/cell-address'
 import {
   escapeElementText,
   scanElements,
@@ -39,10 +39,18 @@ const moveMerge: MoveRef = (ref, sheet, move) => {
   return moved === ref || /^(?!([A-Z]+\d+):\1$)\w+:\w+$/.test(moved ?? '') ? moved : null
 }
 
+/** The link of one cell goes with it in a sort too, as on the screen. */
+const moveLink: MoveRef = (ref, sheet, move) => {
+  if (move.kind !== 'sort' || ref.includes(':')) return moveRange(ref, sheet, move)
+  const { row, column } = parseAddress(ref)
+  const to = cellMover(sheet, move)(row, column)!
+  return formatAddress(to.row, to.column)
+}
+
 /** The attribute that names an element's cells; the element goes with the last of them. */
 const CELLS = new Map<string, { at: string; move: MoveRef }>([
   ['mergeCell', { at: 'ref', move: moveMerge }],
-  ['hyperlink', { at: 'ref', move: moveRange }],
+  ['hyperlink', { at: 'ref', move: moveLink }],
   ['protectedRange', { at: 'sqref', move: moveExactRanges }],
   ['ignoredError', { at: 'sqref', move: moveRanges }],
   ['cellWatch', { at: 'r', move: moveRange }],

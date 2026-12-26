@@ -20,6 +20,7 @@ import { regionLocale } from '@gladoffice/platform/region'
 import { setSortLocale } from '@gladoffice/xlsx-gateway/glad/text-order'
 import type { ChangePlan, WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import {
+  MAX_RANGE_OP_CELLS,
   workbookOperationSchema,
   type WorkbookOperation,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
@@ -32,9 +33,9 @@ import { didYouMean, sheetNotFoundHints } from '../suggest'
 import { computedValues } from './xlsx'
 import { computedForOp, isEngineGap } from './xlsx-formulas'
 import { engineResults } from './xlsx-op-values'
-import { sortWithFormulas } from './xlsx-sort'
+import { sortedRows, type SortRows } from './xlsx-sort'
 import { unknownOpField } from './xlsx-catalog'
-import { shiftBounds, shiftsAfter, type BatchOp } from './xlsx-batch-order'
+import { cellAfter, shiftBounds, shiftsAfter, type BatchOp } from './xlsx-batch-order'
 import {
   editedCells,
   REFUSED_DSL_OPS,
@@ -71,8 +72,13 @@ export function payloadFileSheets(
     const state = fileName === undefined ? undefined : fileSheets.get(fileName)
     if (!state) continue
     const specs = shiftsAfter(ops, -1, id)
+    const go = cellAfter(ops, -1, id)
+    const notes = state.notes.flatMap((note) => {
+      const moved = go(note.row, note.column)
+      return moved ? [{ ...note, ...moved }] : []
+    })
     if (!specs.length) {
-      out.set(name, state)
+      out.set(name, { ...state, notes })
       continue
     }
     const cell = (row: number, column: number) =>
@@ -106,10 +112,7 @@ export function payloadFileSheets(
           return moved ? [[moved.startColumn, level] as const] : []
         }),
       ),
-      notes: state.notes.flatMap((note) => {
-        const moved = cell(note.row, note.column)
-        return moved ? [{ ...note, row: moved.startRow, column: moved.startColumn }] : []
-      }),
+      notes,
     })
   }
   return out
@@ -220,6 +223,8 @@ export function lostByMove(
   // these paste results
   if (op.op === 'copyRange' && (op.paste === 'values' || op.filterColumn !== undefined)) return
   for (const { range, spills } of arrays) {
+    // a sort moves the file's own cell, an array in one cell too
+    if (op.op === 'sortRange' && rangeCellCount(range) === 1) continue
     const at = taken(range)
     const firstOnly =
       at &&
@@ -232,32 +237,17 @@ export function lostByMove(
 }
 
 /**
- * A sort over rows with formulas, which the gateway refuses, becomes the cell writes of
- * the sorted block when every formula stays in its own row (xlsx-sort.ts). A block
- * without formulas is the gateway's own sortRange. Formula keys are the values the
- * engine computes from the file, so cells an earlier op of the batch edited disqualify.
+ * The rows a sortRange takes (xlsx-sort.ts). Formula keys are the values the engine computes
+ * from the file, so cells an earlier op of the batch edited disqualify.
  */
-export async function expandFormulaSort(
+export async function resolveSort(
   op: NormalizedOp,
   before: WorkbookSnapshot,
   current: WorkbookSnapshot,
   namesById: Record<string, string>,
   sourcePath: string | undefined,
-): Promise<NormalizedOp[]> {
+): Promise<SortRows> {
   const index = op.__index
-  const parsed = workbookOperationSchema.safeParse(toEngineSheetOp(op))
-  if (!parsed.success || parsed.data.op !== 'sort_range') return [op]
-  const { sheetId, range, byColumn, order, thenBy, hasHeader } = parsed.data
-  let bounds
-  try {
-    bounds = parseRange(range)
-  } catch {
-    return [op]
-  }
-  const cells = current.sheets.find((s) => s.id === sheetId)?.cells ?? {}
-  if (!rangeAddresses(bounds).some((address) => cells[address]?.formula)) return [op]
-  const sheetName =
-    current.sheets.find((s) => s.id === sheetId)?.name ?? namesById[sheetId] ?? sheetId
   const reject = (message: string): never => {
     throw new CliError(
       EXIT.usage,
@@ -266,6 +256,23 @@ export async function expandFormulaSort(
       OP_REJECTED,
     )
   }
+  const parsed = workbookOperationSchema.safeParse(toEngineSheetOp(op))
+  if (!parsed.success) return reject(describeError(parsed.error))
+  const { sheetId, range, byColumn, order, thenBy, hasHeader } = parsed.data as Extract<
+    WorkbookOperation,
+    { op: 'sort_range' }
+  >
+  let bounds: RangeBounds
+  try {
+    bounds = parseRange(range)
+  } catch (err) {
+    return reject(describeError(err))
+  }
+  if (rangeCellCount(bounds) > MAX_RANGE_OP_CELLS)
+    reject(`sortRange covers more than ${MAX_RANGE_OP_CELLS} cells. Sort a smaller range.`)
+  const cells = current.sheets.find((s) => s.id === sheetId)?.cells ?? {}
+  const sheetName =
+    current.sheets.find((s) => s.id === sheetId)?.name ?? namesById[sheetId] ?? sheetId
   let values: Map<string, { value: unknown; isError: boolean }> | undefined
   const keyColumns = [byColumn, ...(thenBy ?? []).map((key) => key.column)]
   const formulaKey = keyColumns.find((column) => {
@@ -289,7 +296,7 @@ export async function expandFormulaSort(
   }
   setSortLocale(regionLocale())
   try {
-    const writes = sortWithFormulas(
+    return sortedRows(
       { range, byColumn, order, ...(thenBy ? { thenBy } : {}), hasHeader },
       sheetName,
       (address) => cells[address] ?? { value: null },
@@ -300,11 +307,6 @@ export async function expandFormulaSort(
           throw new Error(`the local engine cannot compute the sort key in ${address}`)
         return v && !v.isError ? (v.value as string | number | boolean | null) : null
       },
-    )
-    return writes.map((w) =>
-      'formula' in w
-        ? { op: 'setFormula', sheetId, address: w.address, formula: w.formula, __index: index }
-        : { op: 'setCell', sheetId, address: w.address, value: w.value, __index: index },
     )
   } catch (err) {
     return reject(describeError(err))

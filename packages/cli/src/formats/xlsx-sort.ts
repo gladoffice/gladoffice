@@ -1,16 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
-// sortRange over rows with formulas (docs/spec/ai.md, Sheet ops): a formula whose
-// references stay in its own row (a row total =SUM(B2:D2)) moves with its row and is
-// shifted as Excel shifts it; one that refers to another row of the sorted block is refused.
-import type { CellScalar, CellState } from '@gladoffice/xlsx-gateway/domain/workbook.types'
+// sortRange (docs/spec/sheets-agent.md, Editor operations): the order of the rows, and the workbook
+// after it. The save moves the file's own cells (`sort-rows`), as it does for the grid's Sort, so
+// formats and notes go with them. A formula whose references stay in its own row (a row total
+// =SUM(B2:D2)) is shifted as Excel shifts it; one that refers to another row of the sorted block
+// is refused.
+import type {
+  CellChange,
+  CellScalar,
+  CellState,
+  ChangePlan,
+  WorkbookSnapshot,
+} from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import {
   columnIndex,
   formatAddress,
   parseRange,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { offsetFormulaRefs } from '@gladoffice/xlsx-gateway/domain/formula-shift'
 import { computeSortedRowOrder } from '@gladoffice/xlsx-gateway/domain/sort-range'
+import { offsetFormula } from '@gladoffice/xlsx-gateway/glad/move-references'
+import type { CellMoveOp } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { sortKeyError, sortKeyOffsets, sortKeys } from '@gladoffice/xlsx-gateway/glad/sort-keys'
+
+export type SortRows = Extract<CellMoveOp, { kind: 'sort-rows' }>
 
 interface SortOp {
   range: string
@@ -19,8 +30,6 @@ interface SortOp {
   thenBy?: readonly { column: string; order: 'asc' | 'desc' }[]
   hasHeader?: boolean
 }
-
-type SortWrite = { address: string; value: CellScalar } | { address: string; formula: string }
 
 // string literals are skipped; a ref is [sheet!]$A$1[:$B$2] or a whole-row span [sheet!]2:3
 const STRING_RE = /"(?:[^"]|"")*"/g
@@ -65,17 +74,15 @@ function crossRowReason(
 }
 
 /**
- * The cell writes of a sort over a block with formulas: values and formulas move with
- * their rows, formulas shifted by the rows they move. `keyOf` gives a formula cell's
- * computed value for the sort key. Throws an Error naming the first formula that refers
- * to another row.
+ * The rows of the block in their new order. `keyOf` gives a formula cell's computed value for the
+ * sort key. Throws an Error naming the first formula that refers to another row.
  */
-export function sortWithFormulas(
+export function sortedRows(
   op: SortOp,
   sheetName: string,
   readCell: (address: string) => CellState,
   keyOf: (address: string) => CellScalar,
-): SortWrite[] {
+): SortRows {
   const bounds = parseRange(op.range)
   const keys = sortKeys(op)
   const keyError = sortKeyError(keys, op.range)
@@ -83,9 +90,8 @@ export function sortWithFormulas(
   const keyColumns = new Set(keys.map((key) => columnIndex(key.column)))
   const first = bounds.startRow + (op.hasHeader ? 1 : 0)
   if (first >= bounds.endRow) throw new Error('The sort range needs at least two data rows.')
-  const rows: { cells: CellState[]; values: CellScalar[] }[] = []
+  const rows: CellScalar[][] = []
   for (let row = first; row <= bounds.endRow; row += 1) {
-    const cells: CellState[] = []
     const values: CellScalar[] = []
     for (let column = bounds.startColumn; column <= bounds.endColumn; column += 1) {
       const address = formatAddress(row, column)
@@ -98,39 +104,50 @@ export function sortWithFormulas(
           )
         }
       }
-      cells.push(cell)
-      values.push(
-        keyColumns.has(column)
-          ? cell.formula
-            ? keyOf(address)
-            : cell.rawValue !== undefined
-              ? cell.rawValue
-              : cell.value
-          : null,
-      )
+      values.push(!keyColumns.has(column) ? null : cell.formula ? keyOf(address) : cell.value)
     }
-    rows.push({ cells, values })
+    rows.push(values)
   }
   const [primary, ...thenBy] = sortKeyOffsets(keys, bounds.startColumn)
-  const order = computeSortedRowOrder(
-    rows.map((r) => r.values),
-    primary!.offset,
-    primary!.ascending,
-    thenBy,
-  )
-  const writes: SortWrite[] = []
-  order.forEach((source, offset) => {
-    if (source === offset) return
-    const target = first + offset
-    rows[source]!.cells.forEach((cell, c) => {
-      const address = formatAddress(target, bounds.startColumn + c)
-      if (cell.formula) {
-        const f = cell.formula.startsWith('=') ? cell.formula : `=${cell.formula}`
-        writes.push({ address, formula: offsetFormulaRefs(f, offset - source, 0) })
-      } else {
-        writes.push({ address, value: cell.rawValue !== undefined ? cell.rawValue : cell.value })
-      }
-    })
+  const order = computeSortedRowOrder(rows, primary!.offset, primary!.ascending, thenBy)
+  return {
+    kind: 'sort-rows',
+    area: { ...bounds, startRow: first },
+    rows: order.map((source) => first + source),
+  }
+}
+
+/** A sortRange of the batch with the rows it took. */
+export type SortedOp = { op: string; sheetId: string; __sorted: SortRows }
+export const isSorted = (op: object): op is SortedOp => '__sorted' in op
+
+/** The sort on a workbook as the save makes it in the file: whole cells, formulas shifted. */
+export function sortPlan(snapshot: WorkbookSnapshot, op: SortedOp): ChangePlan {
+  const { sheetId } = op
+  const { area, rows } = op.__sorted
+  const cells = snapshot.sheets.find(({ id }) => id === sheetId)?.cells ?? {}
+  const cellChanges: CellChange[] = []
+  rows.forEach((from, index) => {
+    const row = area.startRow + index
+    if (from === row) return
+    for (let column = area.startColumn; column <= area.endColumn; column += 1) {
+      const address = formatAddress(row, column)
+      const before = cells[address] ?? { value: null }
+      const cell = cells[formatAddress(from, column)] ?? { value: null }
+      const after = cell.formula
+        ? { ...cell, formula: offsetFormula(cell.formula, row - from, 0) }
+        : cell
+      cellChanges.push({ sheetId, address, before, after })
+    }
   })
-  return writes
+  return {
+    transactionId: `gladoffice-sort-${snapshot.revision}`,
+    baseRevision: snapshot.revision,
+    cellChanges,
+    sheetRenames: [],
+    // keeps its place among the row and column ops of the save
+    structuralChanges: cellChanges.length ? [{ op: op as never, label: '' }] : [],
+    formatChanges: [],
+    warnings: [],
+  }
 }

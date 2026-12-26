@@ -267,8 +267,9 @@ takes the error of a formula as a value like any other`.
   formula or a data table have no formula of their own: `sortRange`, `moveRange`, `copyRange`,
   `fillRange` (its source) and `removeDuplicates` over them are refused, the first cell named. The
   first cell alone of a spilling formula (`SORT`, `FILTER`…) can be copied, as its copy spills
-  again, and `copyRange` with `paste: "values"` or a filter copies results. Acceptance
-  (`packages/cli/tests/xlsx-moved-cells.test.ts`):
+  again, and `copyRange` with `paste: "values"` or a filter copies results. `sortRange` takes one in
+  a single cell along. Acceptance (`packages/cli/tests/xlsx-moved-cells.test.ts`):
+  `sortRange takes an array formula in one cell along as one`,
   `sortRange takes each cell of a shared formula with its row`,
   `… reads the formula of a shared cell`,
   `convertToValues finds the cells of a shared formula, findReplace leaves them`,
@@ -359,7 +360,16 @@ starts with` (app).
   one-key rules (blanks last in both directions, numbers before text before booleans, a
   stable sort). Every key must lie inside `range` and name a different column. The same
   comparator (`computeSortedRowOrder`) serves the per-cell preview path, the range-level
-  executor and the CLI's sort with row-local formulas, so all three order rows alike.
+  executor and the CLI's sort, so all three order rows alike.
+  In the CLI and MCP each cell goes whole, as in the grid's own Sort (the save's `sort-rows`): its
+  format, its note and its link go with it, those of the file and those the batch gave before the
+  sort. Validations, conditional formats and sparklines stay where they are, and so does a link over
+  several cells. The assistant's `sort_range` in the editor still moves values only. Acceptance
+  (`packages/cli/tests/xlsx-moved-cells.test.ts`):
+  `sortRange takes the formats of the cells along, also those the batch gave before it`,
+  `sortRange takes notes and links along, and leaves rules where they are`,
+  `sortRange and … go in one batch`,
+  `sortRange orders a sheet the same batch made and filled`.
 - **addImage** in the dock inserts a picture the user attached to the Send:
   `path: "attachment:<index>"` (0-based, as for `merge_attached_workbooks`). The bytes come
   only from the shell host's `readAttachment` (PNG, JPEG or GIF, at most 20 MB, measured before

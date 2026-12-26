@@ -2581,7 +2581,9 @@
         "apps/sheets/tests/workbook-transactions.test.ts › sorts a range into per-cell changes with CAS protection",
         "packages/xlsx-gateway/tests/sort-range.test.ts › sortRange sorts ties on byColumn by the thenBy keys in order",
         "packages/xlsx-gateway/tests/sort-range.test.ts › sortRange refuses a thenBy key outside the range or used twice",
-        "packages/cli/tests/xlsx.test.ts › sortRange with thenBy moves row-local formulas with their rows headless"
+        "packages/cli/tests/xlsx.test.ts › sortRange with thenBy moves row-local formulas with their rows headless",
+        "packages/cli/tests/xlsx-moved-cells.test.ts › sortRange takes the formats of the cells along, also those the batch gave before it",
+        "packages/cli/tests/xlsx-moved-cells.test.ts › sortRange takes notes and links along, and leaves rules where they are"
       ],
       "status": "covered"
     },

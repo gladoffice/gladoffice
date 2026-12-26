@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { expect, it } from 'vitest'
 import { run, tempDir } from './helpers'
-import { book, cells } from './xlsx-helpers'
+import { book, cells, part } from './xlsx-helpers'
 
 const SHEET = 'xl/worksheets/sheet1.xml'
 
@@ -63,6 +63,111 @@ it('sortRange takes each cell of a shared formula with its row', async () => {
   expect(read.json().detail.formulas).toEqual({ D2: '=B2*C2', D3: '=B3*C3', D4: '=B4*C4' })
 })
 
+/** The notes of the file's sheet by cell, and the cells with a link. */
+async function notesAndLinks(file: string) {
+  const comments = await part(file, 'xl/comments1.xml')
+  const notes = [...comments.matchAll(/<comment ref="(\w+)".*?<t(?: [^>]*)?>(.*?)<\/t>/gs)]
+  const links = (await part(file, SHEET)).matchAll(/<hyperlink ref="(\w+)"/g)
+  return {
+    notes: Object.fromEntries(notes.map(([, ref, text]) => [ref, text])),
+    links: [...links].map(([, ref]) => ref),
+  }
+}
+
+const measures = [
+  ['measure', 'value'],
+  ['work', 5],
+  ['female', 0.28],
+  ['age', 41],
+]
+const byName = { op: 'sortRange', range: 'A1:B4', byColumn: 'A', order: 'asc', hasHeader: true }
+
+it('sortRange takes the formats of the cells along, also those the batch gave before it', async () => {
+  const file = await book(tempDir(), measures)
+  await applied(file, [
+    { op: 'formatRange', range: 'B3', format: { numberFormat: '0.0%' } },
+    { op: 'formatRange', range: 'A2', format: { bold: true } },
+  ])
+  await applied(file, [
+    { op: 'formatRange', range: 'A4:B4', format: { italic: true } },
+    { op: 'setCell', address: 'B4', value: 42 },
+    byName,
+    { op: 'insertRows', row: 2, count: 1 },
+    { op: 'formatRange', range: 'B5', format: { numberFormat: '0.00' } },
+  ])
+  const read = await run(['sheet', 'read', file, '--range', 'A3:B5', '--formats', '--json'])
+  const { rows, formats: styles } = read.json().detail
+  expect(rows).toEqual([
+    ['age', 42],
+    ['female', 0.28],
+    ['work', 5],
+  ])
+  expect(styles.A3).toMatchObject({ italic: true })
+  expect(styles.B3).toMatchObject({ italic: true })
+  expect(styles.B4).toMatchObject({ numberFormat: '0.0%' })
+  expect(styles.A5).toMatchObject({ bold: true })
+  expect(styles.B5).toMatchObject({ numberFormat: '0.00' })
+  expect(styles.A4?.bold ?? false).toBe(false)
+})
+
+it('sortRange takes notes and links along, and leaves rules where they are', async () => {
+  const file = await book(tempDir(), measures)
+  await applied(file, [
+    { op: 'setNote', address: 'A2', text: 'years of work' },
+    { op: 'setNote', address: 'B1', text: 'header' },
+    { op: 'setHyperlink', address: 'A4', target: 'https://example.com/age' },
+    { op: 'setDataValidation', range: 'B2', validation: { kind: 'list', values: ['1', '2'] } },
+  ])
+  const rules = async () =>
+    /<dataValidation .*?<\/dataValidation>/.exec(await part(file, SHEET))![0]
+  const rule = await rules()
+  await applied(file, [byName])
+  const found = await notesAndLinks(file)
+  expect(found.notes).toEqual({ B1: 'header', A4: 'years of work' })
+  expect(found.links).toEqual(['A2'])
+  expect(await rules()).toBe(rule)
+  // those the same batch set before the sort go with their cells too, beside those of the file
+  await applied(file, [
+    { op: 'setNote', address: 'A2', text: 'in years' },
+    { op: 'setHyperlink', address: 'B2', target: 'https://example.com/value' },
+    { ...byName, order: 'desc' },
+  ])
+  const back = await notesAndLinks(file)
+  expect(back.notes).toEqual({ B1: 'header', A2: 'years of work', A4: 'in years' })
+  expect(back.links.sort()).toEqual(['A4', 'B4'])
+})
+
+it.each([
+  { op: 'addDefinedName', name: 'Values', ref: 'table!$B$2:$B$4' },
+  { op: 'addTable', range: 'A1:B4' },
+  { op: 'setFilter', range: 'A1:B4' },
+  { op: 'mergeCells', range: 'D1:E1' },
+  { op: 'addSheet', name: 'More' },
+  { op: 'renameSheet', name: 'Renamed' },
+  { op: 'setHyperlink', address: 'A2', target: 'https://example.com/' },
+])('sortRange and $op go in one batch', async (op) => {
+  const file = await book(tempDir(), measures)
+  const sheet = await applied(file, [byName, op])
+  expect(['A2', 'A3', 'A4'].map((a) => sheet.get(a)?.value)).toEqual(['age', 'female', 'work'])
+})
+
+it('sortRange orders a sheet the same batch made and filled', async () => {
+  const file = await book(tempDir(), [['x']])
+  const sheet = 'New'
+  await applied(file, [
+    { op: 'addSheet', name: sheet },
+    { op: 'setCell', sheet, address: 'A1', value: 'b' },
+    { op: 'setCell', sheet, address: 'A2', value: 'a' },
+    { op: 'setCell', sheet, address: 'B2', value: 2 },
+    { op: 'sortRange', sheet, range: 'A1:B2', byColumn: 'A', order: 'asc' },
+  ])
+  const read = await run(['sheet', 'read', file, '--sheet', sheet, '--range', 'A1:B2', '--json'])
+  expect(read.json().detail.rows).toEqual([
+    ['a', 2],
+    ['b', null],
+  ])
+})
+
 it.each([
   { op: 'sortRange', range: 'A2:D4', byColumn: 'A', order: 'asc' },
   { op: 'moveRange', source: 'D3', target: 'F1' },
@@ -87,6 +192,20 @@ it.each([
     expect(refused.stdout + refused.stderr).toMatch(/array formula.*D2|D2 is an array formula/)
     expect(readFileSync(file).equals(before)).toBe(true)
   }
+})
+
+it('sortRange takes an array formula in one cell along as one', async () => {
+  const rows = [
+    ['b', 3, 0],
+    ['a', 1, 0],
+  ]
+  const total = '<f t="array" ref="C1">SUM(B1:B1*2)</f><v>6</v>'
+  const file = await bookWith(rows, { C1: total })
+  const sort = { op: 'sortRange', range: 'A1:C2', byColumn: 'A', order: 'asc' }
+  const copy = { op: 'copyRange', source: 'C2', target: 'E1' }
+  expect((await apply(file, [sort, copy])).code).not.toBe(0)
+  await applied(file, [sort])
+  expect(await part(file, SHEET)).toContain('<f t="array" ref="C2">SUM(B2:B2*2)</f>')
 })
 
 it('an array formula in one cell cannot be copied as an ordinary one, a spilling one can', async () => {

@@ -317,6 +317,23 @@ describe('rows sorted in the file', () => {
     })
     expect(xml['Data']).toContain('<row r="1" ht="30">')
   })
+
+  it('take the link of a cell along, one of several cells stays', async () => {
+    const link = (ref: string) => `<hyperlink ref="${ref}" location="Report!A1"/>`
+    const file = await workbook(
+      {
+        Data:
+          '<row r="1"><c r="A1"><v>2</v></c><c r="B1"><v>4</v></c></row>' +
+          '<row r="2"><c r="A2"><v>1</v></c><c r="B2"><v>2</v></c></row>',
+      },
+      '',
+      { Data: `<hyperlinks>${link('A2')}${link('B1:B2')}${link('C2')}</hyperlinks>` },
+    )
+    const { xml } = await save(file, [
+      on('Data', { kind: 'sort-rows', area: area(0, 0, 1, 1), rows: [1, 0] }),
+    ])
+    expect(xml['Data']).toContain(link('A1') + link('B1:B2') + link('C2'))
+  })
 })
 
 describe('cells inserted and deleted in the file', () => {

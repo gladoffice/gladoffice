@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import type { RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import {
+  formatAddress,
+  parseAddress,
+  type RangeBounds,
+} from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
   shiftIndex,
   shiftSpecForOp,
@@ -12,6 +16,8 @@ import {
   renameSheetInFormula,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { shiftAddress } from '@gladoffice/xlsx-gateway/glad/formula-shift'
+import { cellMover } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import {
   sameSheetName,
   scanSheetReferences,
@@ -21,6 +27,7 @@ import type { StructuralOperation } from '@gladoffice/xlsx-gateway/domain/workbo
 import type { WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { toEngineSheetOp } from '@gladoffice/sheets-core/op-catalog'
 import { CliError, EXIT, type ErrorHints } from '../result'
+import { isSorted, sortPlan, type SortedOp } from './xlsx-sort'
 
 export type BatchOp = Record<string, unknown> & { op: string; __index?: number }
 
@@ -182,6 +189,7 @@ export function replayStructure(
 ): WorkbookSnapshot {
   const adapter = new InMemoryWorkbookAdapter(before, BATCH_WORKBOOK)
   for (const [index, op] of ops.entries()) {
+    if (isSorted(op)) adapter.apply(sortPlan(adapter.getSnapshot(), op))
     // renames keep the replay's name space in step so addSheet may take a freed name
     if (!REPLAYED_OPS.has(op.op) && op.op !== 'renameSheet') continue
     const plan = adapter.plan({
@@ -225,6 +233,34 @@ export function shiftBounds(bounds: RangeBounds, specs: readonly ShiftSpec[]): R
       : { ...current, startColumn: start, endColumn: end }
   }
   return current
+}
+
+/** Where the ops after `index` put a cell of `sheetId`, sorts among them; null when it is deleted. */
+export function cellAfter(ops: readonly BatchOp[], index: number, sheetId: unknown) {
+  type Cell = { row: number; column: number }
+  const steps = ops.slice(index + 1).flatMap((op): ((at: Cell) => Cell | null)[] => {
+    if (op.sheetId === sheetId && isSorted(op)) {
+      const go = cellMover('', moveOf(op.__sorted, '')!)
+      return [({ row, column }) => go(row, column)]
+    }
+    return shiftsAfter([op], -1, sheetId).map((spec) => (at) => {
+      const to = shiftIndex(at[spec.axis], spec)
+      return to === null ? null : { ...at, [spec.axis]: to }
+    })
+  })
+  return (row: number, column: number) =>
+    steps.reduce<Cell | null>((at, step) => at && step(at), { row, column })
+}
+
+/** The notes and links the batch gave before a sort go with their cells, as those of the file do. */
+export function moveGiven(ops: readonly BatchOp[], sorted: SortedOp): void {
+  const go = cellAfter([sorted], -1, sorted.sheetId)
+  for (const op of ops) {
+    if (!['setNote', 'setHyperlink'].includes(op.op) || op.sheetId !== sorted.sheetId) continue
+    const { row, column } = parseAddress(String(op.address))
+    const to = go(row, column)!
+    op.address = formatAddress(to.row, to.column)
+  }
 }
 
 /**
