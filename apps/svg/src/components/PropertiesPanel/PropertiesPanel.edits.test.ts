@@ -4,6 +4,11 @@
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { importLottie } from '../../io/lottie-import'
+import { importSvg } from '../../io/svg-import'
+import { serializeSvgFile } from '../../io/svg-file'
+import EasingEditor from '../EasingEditor/EasingEditor.svelte'
+import TransportBar from '../Timeline/TransportBar.svelte'
 import { makeProject, rect } from '../../bones/testing'
 import { loadLazyParts } from '../../lazy-parts'
 import type { BoneNode } from '../../bones/types'
@@ -43,6 +48,58 @@ function setup(node: BoneNode = rect('card', { x: 10, y: 20 })) {
   }
   return { editor, view, number, type, node: node_, undo }
 }
+
+it('untouched inspector and timing fields preserve imported SVG and animation timing', async () => {
+  const { project } =
+    importSvg(`<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 310.5 128">
+      <defs><linearGradient id="ink"><stop offset="12.345%" stop-color="red"/><stop offset="1" stop-color="blue"/></linearGradient></defs>
+      <g transform="translate(5.3 7)" stroke="navy" stroke-width="1.375">
+        <g transform="rotate(13.45) scale(1.25)">
+          <rect id="a" x="10%" width="50%" height="30" fill="url(#ink)" opacity=".6137" stroke-dasharray="3.25 1"/>
+          <rect id="b" width="80" height="42" stroke-dasharray="2 2"/>
+          <text id="t" x="2em" y="35" font-size="1.25em">June</text>
+        </g>
+      </g></svg>`)
+  const {
+    project: { duration, fps },
+  } = importLottie({ v: '5.7.4', w: 320, h: 240, ip: 0, op: 100, fr: 29.97, layers: [] })
+  project.duration = duration
+  project.fps = fps
+  const easing = { kind: 'bezier' as const, p1: { x: 0.12345, y: 0.4 }, p2: { x: 0.8, y: 1 } }
+  const keyframes = [{ id: 'k', time: 0, value: 0.6137, easing }]
+  project.tracks = [{ id: 'fade', nodeId: 'a', property: 'opacity', keyframes }]
+  const editor = new Editor()
+  editor.document.replaceProject(project, true)
+  enterMode(editor, 'animate')
+  const context = editorContext(editor)
+  const saved = () => serializeSvgFile(editor.document.project)
+  const before = saved()
+  const view = render(PropertiesPanel, { context })
+  const visit = async (...fields: HTMLElement[]) => {
+    expect(fields.length).toBeGreaterThan(0)
+    for (const field of fields) {
+      field.focus()
+      await fireEvent.keyDown(field, { key: 'Enter' })
+      field.blur()
+    }
+    expect(saved()).toBe(before)
+    expect(editor.document.canUndo()).toBe(false)
+  }
+  for (const ids of [[], ['t'], ['a', 'b'], ['a']]) {
+    editor.selection.select(ids)
+    flushSync()
+    await visit(...view.container.querySelectorAll<HTMLElement>('input, textarea'))
+  }
+  await fireEvent.click(view.getByRole('button', { name: 'Edit Fill' }))
+  await visit(await view.findByRole('spinbutton', { name: 'Stop' }))
+  const timing = render(TransportBar, { context })
+  await visit(...timing.container.querySelectorAll<HTMLInputElement>('input[type=number]'))
+  const curve = render(EasingEditor, {
+    context,
+    props: { keyframeIds: ['k'], position: { x: 10, y: 10 }, onClose: () => {} },
+  })
+  await visit(...curve.container.querySelectorAll('input'))
+})
 
 describe('Properties edits', () => {
   it('X, Y, W, H, Rotation, Skew, Scale and the anchor write the transform and size', () => {

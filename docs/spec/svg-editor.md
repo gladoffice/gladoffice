@@ -560,6 +560,8 @@ Undo brings it back`.
   Motion paths): ghosts of the frames around the playhead and the path of the selected
   bone or layers, drawn on the canvas only, never in the file or an export (svg-bones.md,
   Onion skin and motion paths).
+- Leaving Duration or Frame rate untouched keeps fractional milliseconds and fps from
+  an imported animation.
 - **Auto-key** writes a keyframe at the playhead for each changed animatable value. When it
   creates a track at a time after 0, it also writes a key at 0 with the value before the
   edit, so the change animates from the start (bones the same way, svg-bones.md).
@@ -1016,7 +1018,7 @@ artboard into the view`.
   nothing to edit but None and Solid. A gradient stop's colour reads its own alpha
   (`rgba()`, `#rrggbbaa`) with its opacity, and a new colour keeps it. Every number field
   of Properties and the colour picker is one component (`NumberInput`): typing changes
-  nothing in the document; leaving the field or Enter sends the number as one undo step (with a tidy-up such as leaving out an `ry` equal to `rx` in the same step), and empty
+  nothing in the document; leaving the field or Enter sends only a typed number as one undo step (with a tidy-up such as leaving out an `ry` equal to `rx` in the same step), and empty
   or invalid text sends nothing and shows the value again. What is typed is for the document
   and the selection as they are: any change to either before the field is left (an AI
   edit, an undo or redo, another file, a layer or bone selected by a shortcut or the AI)

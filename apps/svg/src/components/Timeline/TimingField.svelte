@@ -27,6 +27,7 @@
   let draft = $derived(String(value))
 
   function commit(input: HTMLInputElement) {
+    if (draft === String(value)) return
     const typed = Number(draft)
     if (!Number.isFinite(typed) || (typed < min && !clampBelow)) {
       draft = String(value)

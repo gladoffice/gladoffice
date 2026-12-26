@@ -557,13 +557,13 @@ describe('editing several layers at once', () => {
     ])
     expect(editor.document.canUndo()).toBe(false)
     fireEvent.focus(dash)
-    dash.value = '6 3'
+    dash.value = '8 4'
     fireEvent.input(dash)
     fireEvent.blur(dash)
     flushSync()
     expect([node('a').stroke?.dash, node('b').stroke?.dash]).toEqual([
-      [6, 3],
-      [6, 3],
+      [8, 4],
+      [8, 4],
     ])
   })
 
