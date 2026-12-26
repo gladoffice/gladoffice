@@ -5,7 +5,6 @@ import {
   IUniverInstanceService,
   UniverInstanceType,
   type ICommandInfo,
-  type Injector,
   type IRange,
   type Workbook,
   type Worksheet,
@@ -19,6 +18,8 @@ import {
   type MoveAxis,
 } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { moveOf, type CellMoveOp } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
+import type { LazyWorkbookState, UniverRuntime } from './univer-state'
+import { definedNames } from './workbook-names'
 
 type RemoveSheet = Extract<Move, { kind: 'remove-sheet' }>
 
@@ -73,8 +74,10 @@ interface Params {
 export function gridMoveOf(
   { id, params }: ICommandInfo,
   asked: string | undefined,
-  injector: Injector,
+  runtime: UniverRuntime,
+  state: LazyWorkbookState | null,
 ): GridMove | undefined {
+  const injector = runtime.univer.__getInjector()
   const workbook = injector
     .get(IUniverInstanceService)
     .getCurrentUnitOfType<Workbook>(UniverInstanceType.UNIVER_SHEET)
@@ -126,7 +129,11 @@ export function gridMoveOf(
         endColumn: startColumn + from.endColumn - from.startColumn,
       }
       const crosses = toSubUnitId !== undefined && toSubUnitId !== sheetId
-      return cells({ kind: 'move-range', from, to, ...(crosses ? { toSheet: toSubUnitId } : {}) })
+      if (!crosses) return cells({ kind: 'move-range', from, to })
+      const locals = definedNames(runtime, state!)
+        .filter(({ scope }) => scope === sheetId)
+        .map(({ name }) => name.toLowerCase())
+      return cells({ kind: 'move-range', from, to, toSheet: toSubUnitId, locals })
     }
     case EffectRefRangId.ReorderRangeCommandId: {
       if (!range || !order) return undefined

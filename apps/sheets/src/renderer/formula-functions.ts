@@ -20,7 +20,7 @@ import { textFunction } from '@gladoffice/sheets-core/display-text'
 import type { UniverRuntime } from './univer-state'
 
 /** A function class of Univer's own. */
-export type Builtin = new (name: string) => BaseFunction
+type Builtin = new (name: string) => BaseFunction
 
 /** Univer's own class of a function, from one of its `function*` lists. */
 export const builtin = (list: unknown, name: string): Builtin =>
@@ -136,7 +136,7 @@ function isoWeekOf(serial: BaseValueObject, fallback: BaseFunction): BaseValueOb
   })
 }
 
-const isSingleCell = (value: BaseValueObject): boolean =>
+export const isSingleCell = (value: BaseValueObject): boolean =>
   (value as ArrayValueObject).getRowCount() === 1 &&
   (value as ArrayValueObject).getColumnCount() === 1
 

@@ -3,6 +3,7 @@
 /// one answer for the app, the CLI and MCP (docs/spec/editors/spreadsheet.md, Moved references).
 /// Text in, text out. References are read by sheet-references.ts; everything that is not a
 /// reference is copied as written, and a text with nothing to change comes back as it was.
+import { parameterPrefixes } from '@gladoffice/ooxml-repair/formulas'
 import { columnIndex, columnLabel } from '../domain/cell-address'
 import {
   formatSheetQualifier,
@@ -54,6 +55,7 @@ export type Move =
       readonly sheet: string
       readonly from: Area
       readonly toSheet: string
+      readonly locals?: readonly string[] | undefined
       readonly toRow: number
       readonly toColumn: number
     }
@@ -311,8 +313,7 @@ function rewrite<T extends { readonly start: number; readonly end: number }>(
 /**
  * A formula that stands on `home` (name before the change; '' for a name or chart of the
  * workbook), rewritten. `movedTo`: the formula itself goes to that sheet with the block, so what
- * it reads unqualified on `home` gets its name; which names belong to `home` alone it cannot
- * know, and leaves them. A sorted formula is a copy: offsetFormula.
+ * it reads unqualified on `home` gets its name. A sorted formula is a copy: offsetFormula.
  */
 export function moveFormula(formula: string, home: string, move: Move, movedTo = home): string {
   if (move.kind === 'rename') return renameSheetInFormula(formula, move.sheet, move.newName)
@@ -322,8 +323,18 @@ export function moveFormula(formula: string, home: string, move: Move, movedTo =
   if (!sameSheetName(home, move.sheet) && !formula.includes('!')) return formula
   const leaves = !sameSheetName(movedTo, home)
   const target = move.kind === 'block' ? move.toSheet : move.sheet
-  return rewrite(formula, scanSheetRanges(formula), ({ first, second, separator }) => {
-    const { qualifier } = first
+  const locals = leaves && move.kind === 'block' ? move.locals : undefined
+  const parameters = locals && parameterPrefixes(formula)
+  return rewrite(formula, scanSheetRanges(formula, !!locals), ({ first, second, separator }) => {
+    const { qualifier, name, end } = first
+    if (
+      locals &&
+      !qualifier &&
+      locals.includes(name.toLowerCase()) &&
+      !parameters!.has(first.start) &&
+      !/^\s*\(/.test(formula.slice(end))
+    )
+      return `${formatSheetQualifier(home)}!${name}`
     if (first.address === '' || qualifier?.last !== undefined) return undefined
     if (!sameSheetName(qualifier?.first ?? home, move.sheet)) return undefined
     const token = second ? `${first.address}:${second.address}` : first.address

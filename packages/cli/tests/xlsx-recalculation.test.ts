@@ -27,6 +27,29 @@ const FULL_CALC = /<calcPr\b[^>]*\bfullCalcOnLoad="1"/
 const formulaCellsOf = (xml: string) =>
   (xml.match(/<c\b[^>]*?(?:\/>|>[\s\S]*?<\/c>)/g) ?? []).filter((c) => /<f[\s/>]/.test(c))
 
+it('aggregates count comparisons and skip logical cells', async () => {
+  const file = await book(tempDir(), [
+    [
+      true,
+      '=SUM(B2>5,5,A1)',
+      '=AVERAGE(B2>5,5,A1)',
+      '=MAX(B2>5,0)',
+      '=MIN(B2>5,5,A2)',
+      '=COUNT(B2>5,A1)',
+      '=PRODUCT(B2<5,5,A1)',
+    ],
+    [false, 6],
+  ])
+  const read = await run(['sheet', 'read', file, '--range', 'B1:G1', '--json'])
+  expect(read.json().detail.rows).toEqual([[6, 3, 1, 1, 1, 0]])
+})
+
+it('sheet read sums a range that names the same sheet at both ends', async () => {
+  const file = await book(tempDir(), [[1, '=SUM(table!A1:table!A3)'], [2], [3]])
+  const read = await run(['sheet', 'read', file, '--range', 'B1:B1', '--json'])
+  expect(read.json().detail.rows).toEqual([[6]])
+})
+
 it('sheet read computes formulas without a styles part', async () => {
   const file = await book(tempDir(), [[4, '=A1*3']])
   const zip = await JSZip.loadAsync(readFileSync(file))

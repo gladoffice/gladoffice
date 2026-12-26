@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // A name may be spelled like a function or a sheet, as in Excel
 // (docs/spec/editors/spreadsheet.md, Names spelled like a function).
-import { strFromU8, unzipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, expect, it } from 'vitest'
 import { namesProtection } from '../src/renderer/app/names-protection'
 import { trickyBook } from './helpers/formula-book'
@@ -10,6 +10,29 @@ import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
 import { perform } from './helpers/perform-edit'
 
 afterEach(closeWorkbooks)
+
+it('a formula cut to another sheet keeps its local name', async () => {
+  const parts = unzipSync(
+    trickyBook({ P1: { f: 'Year+YEAR(1)+TaxRate', v: 1902.25 }, P2: { f: 'Costs', v: 4 } }),
+  )
+  const path = 'xl/workbook.xml'
+  parts[path] = strToU8(
+    strFromU8(parts[path]!).replace(
+      '</definedNames>',
+      '<definedName name="Year" localSheetId="0">2</definedName><definedName name="Costs" localSheetId="0">4</definedName></definedNames>',
+    ),
+  )
+  const b = await liveWorkbook(zipSync(parts))
+  await perform(b, { kind: 'rename', sheet: 'Ledger', to: 'Last Year' })
+  const box = { r0: 0, c0: 15, r1: 1, c1: 15 }
+  await perform(b, { kind: 'move', sheet: 'Last Year', box, toSheet: 'Stock', row: 0, column: 15 })
+  await b.settle()
+  const formula = "'Last Year'!Year+YEAR(1)+TaxRate"
+  expect(b.cell('Stock', 'P1')).toBe(`=${formula} → 1902.25`)
+  const saved = strFromU8(unzipSync(await b.save())['xl/worksheets/sheet3.xml']!)
+  expect(saved).toContain(`<f>${formula}</f>`)
+  expect(saved).toContain("<f>'Last Year'!Costs</f>")
+})
 
 it('Name Manager takes a name spelled like a function or a sheet, and formulas tell the two apart', async () => {
   const b = await liveWorkbook(trickyBook())

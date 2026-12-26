@@ -285,7 +285,7 @@ export function laysTableOnTable(
 ) {
   const workbook = runtime.univerAPI.getActiveWorkbook()!
   const injector = runtime.univer.__getInjector()
-  const known = gridMoveOf(info, undefined, injector)
+  const known = gridMoveOf(info, undefined, runtime, state)
   const places = moveTables(injector, workbook.getId(), known)
   if (!known?.op || known.op.kind === 'remove-sheet' || places.length === 0) return false
   const was = state && sheetFilterOn(runtime, state, known.sheetId)?.range
@@ -327,21 +327,20 @@ export function refuseTablePaste(
 }
 
 /** The rows or columns a command deletes, without the rows a filter hides. */
-export function deletedLines({ univer }: UniverRuntime, command: ICommandInfo) {
+export function deletedLines(runtime: UniverRuntime, command: ICommandInfo) {
   const asked = { ...command, id: command.id.replace(/-by-range$/, '') }
-  const moves = gridMoveOf(asked, undefined, univer.__getInjector())?.moves ?? []
+  const moves = gridMoveOf(asked, undefined, runtime, null)?.moves ?? []
   return moves.flatMap((move) => (move.kind === 'delete' ? [move] : []))
 }
 
 /** The message for dragged rows that would part a table from its header or totals row, which the
  *  save refuses. */
 export function partedTable(
-  { univer }: UniverRuntime,
+  runtime: UniverRuntime,
   state: LazyWorkbookState,
   info: ICommandInfo,
 ): StringKey | undefined {
-  const { sheetId = '', moves: [move] = [] } =
-    gridMoveOf(info, undefined, univer.__getInjector()) ?? {}
+  const { sheetId = '', moves: [move] = [] } = gridMoveOf(info, undefined, runtime, state) ?? {}
   if (move?.kind !== 'reorder') return undefined
   const { from, count, before } = move
   // the dragged rows and those they pass change places
@@ -381,7 +380,10 @@ const isMark = (info: IMutationInfo): boolean =>
   isRule(info) ||
   [FILTER_MUTATIONS, NOTE_MUTATIONS, DEFINED_NAME_MUTATIONS].some((marks) => marks.has(info.id))
 
-export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
+export function installLineMoves(
+  runtime: UniverRuntime,
+  state: { readonly current: LazyWorkbookState | null },
+): { dispose(): void } {
   const injector = runtime.univer.__getInjector()
   const instances = injector.get(IUniverInstanceService)
   const interceptors = injector.get(SheetInterceptorService)
@@ -406,7 +408,7 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
   interceptors.onCommandExecute = (info) => {
     // the tables ask again within a deleted column: their columns keep their names in formulas
     if (current) return { redos: [], undos: [] }
-    const known = gridMoveOf(info, asked, injector)
+    const known = gridMoveOf(info, asked, runtime, state.current)
     current = known
     let result: ReturnType<typeof own>
     try {

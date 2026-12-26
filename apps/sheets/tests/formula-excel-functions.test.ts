@@ -57,6 +57,22 @@ async function results(
   }
 }
 
+it('aggregates count comparisons and skip logical cells', async () => {
+  expect(
+    await results(
+      [
+        '=SUM(B2>5,5,A1)',
+        '=AVERAGE(B2>5,5,A1)',
+        '=MAX(B2>5,0)',
+        '=MIN(B2>5,5,A2)',
+        '=COUNT(B2>5,A1)',
+        '=PRODUCT(B2<5,5,A1)',
+      ],
+      { B2: 6, A1: true, A2: false },
+    ),
+  ).toEqual([6, 3, 1, 1, 1, 0])
+})
+
 describe('TEXT', () => {
   it('TEXT formats with the grid formatter in the workbook epoch', async () => {
     // DateFormatTests.xlsx (1904), Tests!A2, A11, A17, A30, A43, A45: =TEXT(C, B)
