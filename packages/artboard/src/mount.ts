@@ -46,6 +46,7 @@ import { htmlLang } from '@gladoffice/i18n'
 import { exportSettingsFor } from '@gladoffice/platform/export-settings'
 import { designEdits } from './store/edit-stamp'
 import { editor } from './store/editorStore.svelte'
+import { pictureStart } from './components/canvas/placeholders'
 import type { ArtboardDocument, AudioClip } from './types'
 import { templateApplied, templateMusic } from './utils/template-sound'
 import { startTemplateMusic } from './components/template-taken'
@@ -946,8 +947,10 @@ export async function mountEditor(
     },
     dispose,
     // an item an insert-mode library chose (docs/spec/libraries.md, 5); loaded on first use
-    insertLibraryItem: (item) =>
-      import('./library-insert').then(({ insertLibraryItem }) => insertLibraryItem(item, config)),
+    insertLibraryItem: async (item) => {
+      const from = pictureStart()
+      return (await import('./library-insert')).insertLibraryItem(item, config, from)
+    },
     focus() {
       container.querySelector<HTMLElement>('.artboard-viewport')?.focus({ preventScroll: true })
     },

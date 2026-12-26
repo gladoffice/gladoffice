@@ -39,6 +39,17 @@ export const lottieOf = async (file: File) => {
   }
 }
 
+/** a new picture element: a dropped one centred on `point`, a pasted one near the corner */
+export function newPicture(
+  { src, aspect }: { src: string; aspect: number },
+  point?: { x: number; y: number },
+) {
+  const width = 480
+  const height = width / aspect
+  const at = point ? { x: point.x - width / 2, y: point.y - height / 2 } : { x: 120, y: 120 }
+  return createImage({ src, naturalAspect: aspect, ...at, width, height })
+}
+
 /** what a panel item dragged onto the canvas carries (`dragPayload`, ../panels/dragData) */
 export type PanelItem =
   | { kind: 'shape'; shapeId: string }

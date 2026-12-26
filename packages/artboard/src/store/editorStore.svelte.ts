@@ -400,6 +400,18 @@ class EditorStore extends Steps {
     if (opts?.select !== false) this.selection = els.map((e) => e.id)
   }
 
+  /** the index of the page with this id; of the page shown when it is gone */
+  landing(pageId: string): number {
+    const at = this.doc.pages.findIndex((p) => p.id === pageId)
+    return at < 0 ? this.pageIndex : at
+  }
+
+  /** add what was started on that page and took time: selected only when its page is shown */
+  addLate(els: CanvasElement[], pageId: string) {
+    const pageIndex = this.landing(pageId)
+    this.addElements(els, { pageIndex, select: pageIndex === this.pageIndex })
+  }
+
   /** the index of the page with these elements: the page shown, unless what was chosen for
    * another one lands late (docs/spec/quality.md, Late results) */
   pageOf(ids: string[]): number {
@@ -1149,8 +1161,8 @@ class EditorStore extends Steps {
   }
 
   /** the page's background picture, or none (Format Background) */
-  setPageBackgroundImage(image: BackgroundImage | undefined) {
-    this.#mutate((d) => setBackgroundPicture(d.pages[this.pageIndex]!, image))
+  setPageBackgroundImage(image: BackgroundImage | undefined, at = this.pageIndex) {
+    this.#mutate((d) => setBackgroundPicture(d.pages[at]!, image))
   }
 
   /** Hide background graphics: the shapes a PowerPoint master or layout drew */

@@ -15,6 +15,7 @@
   import {
     IMAGE_DRAG_MIME,
     fillWithVideo,
+    pictureStart,
     placePicture,
     selectedPlaceholderId,
   } from '../canvas/placeholders'
@@ -156,10 +157,13 @@
 
   /** an uploaded library asset (its file as a data URL) inserted as native elements */
   const placeUpload = async (item: UploadItem) => {
+    const from = pictureStart()
     try {
       const { placeAssetMarkup } = await import('../../media/svgAssets')
       placeAssetMarkup(
         new TextDecoder().decode(fromBase64(item.src.slice(item.src.indexOf(',') + 1))),
+        {},
+        from,
       )
     } catch (error) {
       errorToast(t('Could not import {name}', { name: '' }), error)

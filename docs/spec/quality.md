@@ -315,6 +315,11 @@ code cannot load says so and can be tried again`, `apps/scene3d/tests/render-loa
   In the design editors every change of elements goes to the page that has them, the page
   shown first (`a picture or a video for a frame goes into it, also when another page is
 shown by then`).
+  A picture, table, sound or clip that is pasted, dropped or taken from a library there goes to
+  the page it was started on, also when that page was moved, and into the frame selected then
+  while it is still empty; when the page is gone it goes to the page shown. It is selected only
+  when its page is shown, else the selection stays as it is
+  (`packages/artboard/src/components/canvas/late-insert.test.ts`).
   A dialog closed while it works changes nothing when the work ends, says nothing and leaves
   a dialog opened since alone (background music, the equation, Print; Sheets' equation and
   icons: `apps/sheets/tests/late-picture-dialogs.test.ts`).

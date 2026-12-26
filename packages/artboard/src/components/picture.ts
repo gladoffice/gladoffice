@@ -54,27 +54,30 @@ export async function setBackgroundPicture(file: File | undefined): Promise<void
 
 /**
  * The picture read (and its tile measured when the page tiles its background), changing
- * nothing; then the synchronous step that sets it as above on the page shown then. The step
- * answers false when the page took up tiling meanwhile (no tile measured): nothing changes.
- * Null for no picture.
+ * nothing; then the synchronous step that sets it as above on the page it was started on (the
+ * page shown when that is gone). The step answers false when the page took up tiling meanwhile
+ * (no tile measured): nothing changes. Null for no picture.
  */
 export async function backgroundPictureStep(
   file: File | undefined,
+  page = editor.page.id,
 ): Promise<(() => boolean) | null> {
+  const background = () => editor.doc.pages[editor.landing(page)]!.backgroundImage
   const src = await readPicture(file)
   if (!src) return null
-  const measured = editor.page.backgroundImage?.mode === 'tile'
+  const measured = background()?.mode === 'tile'
   const tile = measured ? await naturalTile(src) : undefined
   return () => {
-    const image = editor.page.backgroundImage
+    const image = background()
     const mode = image?.mode ?? 'fill'
     if (mode === 'tile' && !measured) return false
-    editor.setPageBackgroundImage({
+    const next = {
       src,
       mode,
       ...(mode === 'tile' ? { tile } : {}),
       ...(image?.transparency ? { transparency: image.transparency } : {}),
-    })
+    }
+    editor.setPageBackgroundImage(next, editor.landing(page))
     return true
   }
 }

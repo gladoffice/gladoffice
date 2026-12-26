@@ -226,6 +226,13 @@ it('a library insert is one undo step: picture, background, SVG asset, sound', a
   const wav = new Uint8Array(await media.files[0]!.arrayBuffer())
   expect(new TextDecoder().decode(wav.slice(0, 4))).toBe('RIFF')
 
+  // on the page it was chosen for, also when another is shown before it is read
+  const pending = insertLibraryItem(sound)
+  editor.addPage()
+  await pending
+  expect(elements()).toHaveLength(4)
+  expect(editor.page.elements).toEqual([])
+
   // in a video: a clip on the sound effects lane at the playhead
   editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'video' })
   timeline.playhead = 1500

@@ -13,7 +13,11 @@ import { editor, findElement } from '../store/editorStore.svelte'
 import type { CanvasElement, GroupElement } from '../types'
 import { createImage } from '../utils/factory'
 import { insertElements, pictureWidth } from '../components/actions'
-import { selectedPlaceholderId } from '../components/canvas/placeholders'
+import {
+  pictureStart,
+  selectedPlaceholderId,
+  startedFrame,
+} from '../components/canvas/placeholders'
 import { libraryAssetText } from './artwork'
 import { assetElements } from './svg-asset-native'
 
@@ -88,7 +92,8 @@ function replaceIn(list: CanvasElement[], id: string, el: CanvasElement): boolea
  * into the empty placeholder `placeholderId` (by default the selected one), fitted and
  * centred in its box, in its place in the stacking order; else centred on `at` (a drop) or
  * on the visible page, at a picture's width. `pack`: the library pack it was read from,
- * recorded on the group (section 13, Provenance). The asset group's id.
+ * recorded on the group (section 13, Provenance). On the page it was started on (`from`),
+ * selected when that page is shown. The asset group's id.
  */
 export function placeAssetMarkup(
   svg: string,
@@ -98,19 +103,21 @@ export function placeAssetMarkup(
     placeholderId?: string | null
     at?: { x: number; y: number }
   } = {},
+  from = pictureStart(),
 ): string {
-  const placeholderId =
-    where.placeholderId === undefined ? selectedPlaceholderId() : where.placeholderId
-  const frame = placeholderId ? findElement(editor.page, placeholderId) : undefined
-  if (placeholderId && frame) {
+  const pageIndex = editor.landing(from.page)
+  const frame =
+    where.placeholderId === undefined
+      ? startedFrame(from)
+      : findElement(editor.doc.pages[pageIndex]!, where.placeholderId ?? '')
+  if (frame) {
     const box = { width: frame.width, height: frame.height }
     const native = assetElements(svg, { box }, where.name)
     const group = withPack(native.group, where.pack)
     group.x = Math.round(frame.x + (box.width - native.frame.width) / 2 + group.x)
     group.y = Math.round(frame.y + (box.height - native.frame.height) / 2 + group.y)
-    const pageIndex = editor.pageIndex
-    editor.mapApart((d) => void replaceIn(d.pages[pageIndex]!.elements, placeholderId, group))
-    editor.select([group.id])
+    editor.mapApart((d) => void replaceIn(d.pages[pageIndex]!.elements, frame.id, group))
+    if (pageIndex === editor.pageIndex) editor.select([group.id])
     return group.id
   }
   const group = withPack(
@@ -118,11 +125,11 @@ export function placeAssetMarkup(
     where.pack,
   )
   if (!where.at) {
-    editor.apart(() => insertElements([group]))
+    editor.apart(() => insertElements([group], { from }))
     return group.id
   }
   group.x = Math.round(where.at.x - group.width / 2)
   group.y = Math.round(where.at.y - group.height / 2)
-  editor.apart(() => editor.addElements([group]))
+  editor.apart(() => editor.addLate([group], from.page))
   return group.id
 }

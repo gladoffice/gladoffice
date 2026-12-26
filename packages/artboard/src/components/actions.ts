@@ -75,19 +75,25 @@ export function visibleCenter(): { x: number; y: number } {
   return { x: (x0 + x1) / 2, y: (y0 + y1) / 2 }
 }
 
+/** The page an insertion that takes time is started on, and what is seen of it then
+ * (docs/spec/quality.md, Late results) */
+export const startedHere = () => ({ page: editor.page.id, center: visibleCenter() })
+export type Started = ReturnType<typeof startedHere>
+
 /**
  * Position freshly created elements (as a unit) on the visible part of the
  * page, stepping diagonally until they no longer land exactly on top of an
  * element that is already there — repeated inserts cascade instead of stacking.
  */
-function placeNew<T extends CanvasElement>(els: T[]): T[] {
+function placeNew<T extends CanvasElement>(els: T[], from: Started): T[] {
   // A light field already fills its page, even when the view is zoomed or another field is there.
   if (!els.length || (els.length === 1 && els[0].type === 'lightfield')) return els
   const box = unionRects(els.map(elementAabb))
-  const c = visibleCenter()
+  const page = editor.doc.pages[editor.landing(from.page)]!
+  const c = page === editor.page ? visibleCenter() : from.center
   let dx = c.x - (box.x + box.width / 2)
   let dy = c.y - (box.y + box.height / 2)
-  const taken = editor.page.elements.map(elementAabb)
+  const taken = page.elements.map(elementAabb)
   for (let i = 0; i < 30; i++) {
     const x = box.x + dx
     const y = box.y + dy
@@ -112,9 +118,12 @@ export function withDefaultShape<T extends CanvasElement>(el: T): T {
 }
 
 /** Add elements at a sensible spot; text can open straight into editing. */
-export function insertElements(els: CanvasElement[], opts: { edit?: boolean } = {}) {
-  editor.addElements(placeNew(els.map(withDefaultShape)))
-  if (opts.edit && els.length === 1 && els[0].type === 'text') editor.startTextEdit(els[0].id)
+export function insertElements(
+  els: CanvasElement[],
+  { edit, from = startedHere() }: { edit?: boolean; from?: Started } = {},
+) {
+  editor.addLate(placeNew(els.map(withDefaultShape), from), from.page)
+  if (edit && els.length === 1 && els[0].type === 'text') editor.startTextEdit(els[0].id)
 }
 
 /** The toast of the change just made, with an Undo that only ever takes back that change. */

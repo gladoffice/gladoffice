@@ -20,8 +20,8 @@ import { editor } from './store/editorStore.svelte'
 import { importImageFile } from './export/images'
 import { mediaFromFile } from './media/import'
 import { isVideo } from './video/model'
-import { insertElements } from './components/actions'
-import { placePicture, placePixelPicture } from './components/canvas/placeholders'
+import { insertElements, type Started } from './components/actions'
+import { pictureStart, placePicture, placePixelPicture } from './components/canvas/placeholders'
 import { isSvgFile, libraryAssetText } from './media/artwork'
 import { backgroundPictureStep } from './components/picture'
 import { ui } from './components/uiState.svelte'
@@ -37,9 +37,11 @@ const done =
 export async function insertLibraryItem(
   item: LibraryInsertItem,
   config: Pick<EditorConfig, 'templates'> = {},
+  from = pictureStart(),
 ): Promise<LibraryApply | false> {
   if (item.library === 'templates') return templateStep(item, config)
-  if (item.library === 'sounds') return isSfxId(item.sound) && soundStep(item.sound, item.name)
+  if (item.library === 'sounds')
+    return isSfxId(item.sound) && soundStep(item.sound, item.name, from)
   const { bytes, name, mimeType } = item.file
   const file = new File([bytes.slice()], name, { type: mimeType })
   try {
@@ -48,27 +50,27 @@ export async function insertLibraryItem(
       // that cannot be read is refused, never a broken background
       if (isSvgFile(file)) await importImageFile(file)
       else (await createImageBitmap(file)).close()
-      return (await backgroundPictureStep(file)) ?? false
+      return (await backgroundPictureStep(file, from.page)) ?? false
     }
     // a library-format SVG asset goes in natively
     const text = await libraryAssetText(file)
     if (text) {
       const { placeAssetMarkup } = await import('./media/svgAssets')
       const where = item.library === 'svg-assets' && item.pack ? { pack: item.pack } : {}
-      return done(() => placeAssetMarkup(text, where))
+      return done(() => placeAssetMarkup(text, where, from))
     }
     const { src, aspect, width, height } = await importImageFile(file)
     // pixel art at a whole multiple of its size, its pixels sharp (design-styles.md)
     if (item.library === 'pictures' && item.pixelated && width && height)
-      return done(() => placePixelPicture(src, width, height))
-    return done(() => placePicture(src, aspect))
+      return done(() => placePixelPicture(src, width, height, from))
+    return done(() => placePicture(src, aspect, from))
   } catch {
     return false
   }
 }
 
 /** a built-in sound: a clip at the playhead in a video, else an audio element as Insert audio */
-async function soundStep(id: Parameters<typeof sfxWav>[0], name: string) {
+async function soundStep(id: Parameters<typeof sfxWav>[0], name: string, from: Started) {
   if (isVideo(editor.doc)) {
     const { addSoundEffect } = await import('./components/video/addClip')
     // the document may have become a deck meanwhile: then it is no clip
@@ -76,7 +78,7 @@ async function soundStep(id: Parameters<typeof sfxWav>[0], name: string) {
   }
   const file = new File([sfxWav(id).slice()], `${name}.wav`, { type: 'audio/wav' })
   const el = await mediaFromFile(file, editor.doc.width).catch(() => null)
-  return !!el && done(() => insertElements([el]))
+  return !!el && done(() => insertElements([el], { from }))
 }
 
 /**

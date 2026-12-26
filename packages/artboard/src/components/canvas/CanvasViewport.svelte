@@ -6,7 +6,7 @@
   import { untrack } from 'svelte'
   import { canvasWheel } from './wheel'
   import { editor, findElement } from '../../store/editorStore.svelte'
-  import { createImage, createText, cloneElements, createShape } from '../../utils/factory'
+  import { createText, cloneElements, createShape } from '../../utils/factory'
   import { renameInputCopies } from '../../calc/model'
   import { elementAabb, rectsIntersect, unionRects, clamp, type Rect } from '../../utils/geometry'
   import { collectSnapCandidates, snapRect } from '../../utils/snapping'
@@ -15,7 +15,8 @@
   import { IS_MAC } from '@gladoffice/i18n'
   import { cancelAllDrags, startDrag } from '../../utils/drag'
   import { isJsonFile } from '../../media/artwork'
-  import { isPicture, lottieOf, panelItemElement, pictureOf, type PanelItem } from './dropFiles'
+  import { isPicture, lottieOf, newPicture, panelItemElement, pictureOf } from './dropFiles'
+  import type { PanelItem } from './dropFiles'
   import type { CanvasElement } from '../../types'
   import { pageHeight } from '../../utils/pages'
   import { tabChangesLevel } from '../../text/runs'
@@ -65,8 +66,11 @@
     fillPlaceholder,
     isImagePlaceholder,
     pickAndFillImage,
+    pictureStart,
     placeAssetFile,
     selectedPlaceholderId,
+    startedFrame,
+    type PictureStart,
   } from './placeholders'
   import { DRAG_MIME } from '../panels/dragData'
 
@@ -726,6 +730,7 @@
       }
     }
 
+    const from = pictureStart()
     let dropped = [...(e.dataTransfer?.files ?? [])]
     // a video takes a subtitle file as its captions (docs/spec/video.md, 10)
     const subtitles =
@@ -762,25 +767,17 @@
       if (editor.soundToLane?.(media)) continue
       media.x = Math.round(point.x - media.width / 2)
       media.y = Math.round(point.y - media.height / 2)
-      editor.addElements([media])
+      editor.addLate([media], from.page)
     }
     const files = dropped.filter((f) => isPicture(f) && !mediaTypeOf(f) && f !== fill)
     const placed: { src: string; aspect: number }[] = []
     for (const picture of lotties.values()) if (picture) placed.push(picture)
     for (const file of files) {
-      if (await placeAssetFile(file, { placeholderId: null, at: point })) continue
+      if (await placeAssetFile(file, { placeholderId: null, at: point }, from)) continue
       const picture = await pictureOf(file)
       if (picture) placed.push(picture)
     }
-    for (const picture of placed)
-      addPicture(picture, point.x - PICTURE_WIDTH / 2, point.y - PICTURE_WIDTH / picture.aspect / 2)
-  }
-
-  /** the width a dropped or pasted picture starts with */
-  const PICTURE_WIDTH = 480
-  function addPicture({ src, aspect }: { src: string; aspect: number }, x: number, y: number) {
-    const size = { width: PICTURE_WIDTH, height: PICTURE_WIDTH / aspect }
-    editor.addElements([createImage({ src, naturalAspect: aspect, x, y, ...size })])
+    for (const picture of placed) editor.addLate([newPicture(picture, point)], from.page)
   }
 
   $effect(() => {
@@ -798,6 +795,7 @@
         text,
       })
       if (route === 'text') return
+      const from = pictureStart()
       if (route === 'own' && editor.paste(data!.getData(GLAD_CLIPBOARD))) {
         e.preventDefault()
         return
@@ -806,43 +804,49 @@
       if (route === 'table') {
         e.preventDefault()
         const files = [...(data?.items ?? [])].map((item) => item.getAsFile())
-        if (await pasteTable(html, text)) return
-        return pasteRest(files, text)
+        if (await pasteTable(html, text, from)) return
+        return pasteRest(files, text, from)
       }
       return pasteRest(
         [...(data?.items ?? [])].map((item) => item.getAsFile()),
         text,
+        from,
         e,
       )
     }
-    const pasteTable = async (html: string, text: string) => {
+    const pasteTable = async (html: string, text: string, from: PictureStart) => {
       const { createPastedTable, tableFromClipboard } = await import('../../slides/paste-table')
       const cells = tableFromClipboard(html, text, true)
-      if (cells) insertElements([createPastedTable(cells, editor.doc)])
+      if (cells) insertElements([createPastedTable(cells, editor.doc)], { from })
       return !!cells
     }
     /** pictures, media, the editor's own elements, plain text; `e` while it can be cancelled */
-    const pasteRest = async (files: (File | null)[], text: string, e?: ClipboardEvent) => {
+    const pasteRest = async (
+      files: (File | null)[],
+      text: string,
+      from: PictureStart,
+      e?: ClipboardEvent,
+    ) => {
       for (const clip of files) {
         if (clip && mediaTypeOf(clip)) {
           e?.preventDefault()
-          const frame = mediaTypeOf(clip)?.kind === 'video' && selectedPlaceholderId()
-          if (frame) return void (await fillPlaceholder(frame, clip))
+          const frame = mediaTypeOf(clip)?.kind === 'video' && startedFrame(from)
+          if (frame) return void (await fillPlaceholder(frame.id, clip))
           const media = await importMedia(clip, editor.doc.width)
-          if (media && !editor.soundToLane?.(media)) insertElements([media])
+          if (media && !editor.soundToLane?.(media)) insertElements([media], { from })
           return
         }
         const lottie = clip && isJsonFile(clip) && !isPicture(clip)
         const file = clip && (lottie || isPicture(clip)) ? clip : null
         if (!file) continue
         e?.preventDefault()
-        const placeholderId = selectedPlaceholderId()
-        if (placeholderId && !lottie) return void (await fillPlaceholder(placeholderId, file))
+        const frame = !lottie && startedFrame(from)
+        if (frame) return void (await fillPlaceholder(frame.id, file))
         const picture = lottie ? await lottieOf(file) : await pictureOf(file)
         // a .json that is no Lottie animation: the rest of the clipboard
         if (picture === null) continue
         if (!picture) return
-        addPicture(picture, 120, 120)
+        editor.addLate([newPicture(picture)], from.page)
         return
       }
       // our own copy where the browser kept only its text (WebKit), else what is there now
@@ -851,7 +855,7 @@
         return
       }
       if (text) {
-        editor.addElements([createText({ text, x: 120, y: 120, width: 420 })])
+        editor.addLate([createText({ text, x: 120, y: 120, width: 420 })], from.page)
         e?.preventDefault()
       }
     }
