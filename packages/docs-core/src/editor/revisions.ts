@@ -226,7 +226,8 @@ function currentRevision(editor: Editor): RevisionRange | null {
   const { head, empty } = selection
   const atHead = ranges.filter((r) => head >= r.from && head <= r.to)
   if (empty && atHead.length)
-    return atHead.reduce((inner, r) => (r.from >= inner.from && r.to <= inner.to ? r : inner))
+    // of several over the same text the first, as Next picks it
+    return atHead.reduce((inner, r) => (r.to - r.from < inner.to - inner.from ? r : inner))
   return (
     ranges.find((r) => selectionOf(doc, r).eq(selection)) ??
     atHead[0] ??
