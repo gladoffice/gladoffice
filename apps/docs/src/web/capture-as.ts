@@ -100,6 +100,7 @@ export async function captureAs(
     session.file ? session.name : (controller.doc?.fileName ?? session.name),
     target,
   )
+  let unembedded: string[] | undefined
   const encoded = await encodeDocsAs(target, {
     title: name.replace(/\.[^.]+$/, ''),
     // the encoder reads the document through one of these, once: the revision is read with
@@ -116,7 +117,8 @@ export async function captureAs(
         onSnapshot?.()
         return session.file.bytes
       }
-      return (await mount.controller()!.serializeDocument({ onSnapshot })).bytes
+      unembedded = []
+      return (await controller.serializeDocument({ onSnapshot, left: unembedded })).bytes
     },
     document: () => {
       const document = mount.controller()!.editor.getJSON()
@@ -167,6 +169,7 @@ export async function captureAs(
     bytes: bytes.slice(),
     mimeType: docsMimeType(target),
     lastModified: Date.now(),
+    unembedded,
     ...(notes.length ? { notices: notes } : {}),
   }
 }

@@ -49,7 +49,6 @@ vi.mock('../src/lib/dialogs.svelte', () => ({
   askSaveFormat: f.askSaveFormat,
 }))
 vi.mock('../src/lib/ui.svelte', () => ({ ui: {} }))
-vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key, currentLang: () => 'en' }))
 vi.mock('../src/prefetch', () => ({
   prefetchEditor: vi.fn(),
   downloadEditor: vi.fn(async () => {}),
@@ -186,6 +185,26 @@ it('a file opened as a new copy in another format is not the tab’s own: its cr
   expect(save).toHaveBeenCalledWith(expect.not.objectContaining({ copy: true }))
   await vi.waitFor(() => expect(workspace.workspace.tabs.includes(tab)).toBe(false))
   expect(workspace.workspace.tabs.some((other) => other.file?.name === 'Report.md')).toBe(true)
+})
+
+it('a save names unembedded fonts only when the set changes', async () => {
+  const tab = await mounted()
+  const write = async (unembedded: string[]) => {
+    save.mockResolvedValueOnce({ ...source, unembedded })
+    expect(await workspace.saveTab(tab)).toBe(true)
+  }
+  await write(['A', 'B'])
+  await write(['B', 'A'])
+  await write(['B'])
+  await write([])
+  await write(['B'])
+  const warning = (fonts: string) =>
+    `Saved. Other devices may show different fonts because ${fonts} could not be embedded.`
+  expect(f.notify.mock.calls.flat().filter((text) => text.includes('embedded'))).toEqual([
+    warning('A, B'),
+    warning('B'),
+    warning('B'),
+  ])
 })
 
 it('the notes a cross-format capture carries are shown once the file is written', async () => {

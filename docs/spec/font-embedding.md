@@ -51,8 +51,7 @@ interface FontEmbedSetting {
 - **.gladdoc**: the docx above, carried by the codec (section 5): its `word/settings.xml`,
   `GladOfficeFontScope` included, travels unchanged, so Used slices survives.
 
-**Plain Save follows the stored setting silently.** No save ever reminds, warns or asks about
-fonts (owner decision, 2026-11-24): the Save As row and File › Document properties are the
+**Plain Save follows the stored setting without asking.** The Save As row and File › Document properties are the
 only places the setting shows. An AI's save (agent-rpc.md, No editor dialog on an AI save)
 also follows the stored setting.
 
@@ -189,9 +188,14 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
   stored face lacks and a source (`hosted` or readable `device`) can give it; with no source
   the stored face stays as it is.
 - A face that cannot be read (a network error, a file the subsetter refuses) is left out and
-  reported in `kept` with `unreadable`; the save still succeeds and, in Design and Slides,
-  its notice names the families kept as names, a recovery copy's says nothing (`a save names the
-fonts it could not embed, a recovery copy says nothing`). On a metered connection a Slides or Design save made offline does
+  reported in `kept` with `unreadable`. After Save or Save As, Docs, Design and Slides name
+  the chosen families left out once per open document until that set changes. A recovery
+  copy says nothing. PowerPoint exports name them alongside other losses in the export notice.
+  Acceptance: `Docs Save and Save As report the fonts left out of the file`,
+  `a save names the fonts it could not embed, a recovery copy says nothing`,
+  `a save names unembedded fonts only when the set changes`,
+  `PowerPoint export names unembedded fonts alongside other losses`.
+  On a metered connection a Slides or Design save made offline does
   not embed fonts it has not embedded before, as the subsetter is not fetched ahead there
   (shell.md, Idle preload of the main editors; decision 2026-12-25).
 - **Faces Word and PowerPoint use** (the owner's check in Word 2024, 2026-12-05; Verification
@@ -236,7 +240,7 @@ fonts it could not embed, a recovery copy says nothing`). On a metered connectio
   service and ignore the embedded copy; with the download blocked they draw a substitute
   (Calibri). Office's copy is the same family, so the document normally looks as intended.
   GladOffice never renames a font to get around this, and nothing in the list, the dialogs or
-  the CLI mentions it (a save never warns, section 1, and a notice would need a catalogue list
+  the CLI mentions it (a notice would need a catalogue list
   kept up to date). One sentence on the Help page Office files (Embedding fonts when you save)
   says it.
 - **Word saving embedded East Asian fonts** (owner decision, 2026-12-09). When Word saves a

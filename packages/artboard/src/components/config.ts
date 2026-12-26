@@ -76,7 +76,10 @@ export interface EditorConfig {
    * `flyThroughLosses` what of a fly-through PowerPoint does not play, in words
    * (fly-through.md, 5). Hidden without it.
    */
-  toPptx?: (doc: ArtboardDocument) => Promise<{
+  toPptx?: (
+    doc: ArtboardDocument,
+    left?: string[],
+  ) => Promise<{
     bytes: Uint8Array
     skipped: number
     effects?: string[]

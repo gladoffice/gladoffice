@@ -26,7 +26,7 @@ export type {
 } from './mount-context'
 import { setTheme } from './components/host.svelte'
 import { closeOverlays, missingPictures, toast } from './components/overlays.svelte'
-import { gladLossNotice, pptxLossNotice, saveNotice } from './export/pptx-notice'
+import { exportNotice, gladLossNotice, pptxLossNotice } from './export/pptx-notice'
 import { ui } from './components/uiState.svelte'
 import { hasMacros } from '@gladoffice/ooxml-repair/has-macros'
 import {
@@ -431,24 +431,18 @@ export async function mountEditor(
   let unsaid = { skipped: 0, effects: new Set<string>(), workbooks: 0, pictures: 0 }
   type Say = (notice: string) => void
   /** a .glad file of `doc`; what it cannot hold is said */
-  const gladFile = async (
-    doc: ArtboardDocument,
-    media?: GladMediaCache,
-    say: Say = toast,
-    left: string[] = [],
-  ) => {
+  const gladFile = async (doc: ArtboardDocument, media?: GladMediaCache, say: Say = toast) => {
     const resets: string[] = []
     const { writeGlad } = await import('./export/glad-package')
     const bytes = await writeGlad(doc, media, { resets })
-    const notice = saveNotice(left, gladLossNotice(resets))
+    const notice = gladLossNotice(resets)
     if (notice) say(notice)
     return bytes
   }
   /** the document as a .glad file, with the faces its setting chooses */
-  const gladBytes = async (doc: ArtboardDocument, say?: Say) => {
+  const gladBytes = async (doc: ArtboardDocument, left: string[] | undefined, say: Say) => {
     const fonts = doc.fonts ? await import('./fonts/embedding') : undefined
-    const left: string[] = []
-    return gladFile(fonts ? await fonts.gladWithFonts(doc, left) : doc, gladMedia, say, left)
+    return gladFile(fonts ? await fonts.gladWithFonts(doc, left) : doc, gladMedia, say)
   }
   // A new design keeps one ID for its whole life, like every other editor's documents.
   let fileId = opened?.id ?? context.file?.id ?? crypto.randomUUID()
@@ -648,6 +642,7 @@ export async function mountEditor(
       const captured = editor.doc.updatedAt
       const capturedRev = edits().rev
       const background = !!options?.background
+      const unembedded: string[] | undefined = background ? undefined : []
       // a user save brings page 1's title, which the shell suggests while the document is
       // untitled (docs/spec/shell.md, First save suggests the first page's title)
       const titled =
@@ -655,8 +650,7 @@ export async function mountEditor(
       if (source) {
         // with the slides, also while Slide Master view is open
         const deck = plainCopy(editor.documentNow)
-        const left: string[] = []
-        const { bytes, skipped, effects, workbooks, pictures } = await savePptx!(deck, left)
+        const { bytes, skipped, effects, workbooks, pictures } = await savePptx!(deck, unembedded)
         // a .ppt or .odp (opened as one, or saved as one) keeps saving in that format;
         // a recovery capture holds the same bytes as a save (editors.md)
         const current = /\.(\w+)$/.exec(fileName!)?.[1]!.toLowerCase()
@@ -674,8 +668,7 @@ export async function mountEditor(
           unsaid = { skipped: 0, effects: new Set(), workbooks: 0, pictures: 0 }
           const [effects, books] = [[...said.effects], said.workbooks]
           const losses = pptxLossNotice(said.skipped, effects, books, [], false, said.pictures)
-          const notice = saveNotice(left, losses)
-          if (notice) toast(notice)
+          if (losses) toast(losses)
         }
         if (format === 'ppt' || format === 'odp') {
           const written = await convertDeck(
@@ -691,6 +684,7 @@ export async function mountEditor(
             name: `${stem}.${format}`,
             bytes: written,
             mimeType: CONVERTED_TYPES[format],
+            unembedded,
             lastModified: Date.now(),
             rev: capturedRev,
           }
@@ -705,16 +699,18 @@ export async function mountEditor(
           name,
           bytes: kept,
           mimeType: pptxType(name),
+          unembedded,
           lastModified: Date.now(),
           rev: capturedRev,
           ...titled,
         }
       }
-      const bytes = await gladBytes(editor.documentNow, background ? () => {} : toast)
+      const bytes = await gladBytes(editor.documentNow, unembedded, background ? () => {} : toast)
       settle(captured, background)
       return {
         id: fileId,
         name: fileName ?? gladofficeFileName(editor.doc.name),
+        unembedded,
         bytes,
         mimeType: GLADOFFICE_MIME,
         lastModified: Date.now(),
@@ -894,7 +890,9 @@ export async function mountEditor(
             elements: left.join(', '),
           })
       } else if (format === 'glad' && source) {
-        const bytes = await gladBytes(doc, (notice) => (lossNotice = notice))
+        const left: string[] = []
+        const bytes = await gladBytes(doc, left, (notice) => (lossNotice = notice))
+        lossNotice = exportNotice(left, lossNotice)
         blob = new Blob([bytes as BlobPart], { type: GLADOFFICE_MIME })
       } else if (format === 'handouts' && kind === 'deck') {
         blob = await (
@@ -903,10 +901,13 @@ export async function mountEditor(
         file = `${name}-handouts.docx`
       } else if (format === 'pptx' && toPptx && toSlides(doc)) {
         const { pptxDocument } = await import('./export/pptx-pages')
-        const made = await toPptx(pptxDocument(doc))
+        const left: string[] = []
+        const made = await toPptx(pptxDocument(doc), left)
         const { effects, workbooks, flyThroughLosses, scaled, pictures } = made
-        lossNotice =
-          pptxLossNotice(made.skipped, effects, workbooks, flyThroughLosses, scaled, pictures) ?? ''
+        lossNotice = exportNotice(
+          left,
+          pptxLossNotice(made.skipped, effects, workbooks, flyThroughLosses, scaled, pictures),
+        )
         blob = new Blob([made.bytes.slice()], { type: PPTX_MIME })
       } else if (format === 'docx' && kind === 'design') {
         // the document's fonts first (docs/spec/design-docx-export.md)

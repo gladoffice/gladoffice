@@ -611,7 +611,7 @@ export async function mountEditor(
     const captures = new Map<string, Capture>()
     cleanups.push(() => captures.clear())
     const digest = digestOnce()
-    const remember = async (file: OfficeFile, capture: Capture) => {
+    const remember = async (file: EditorCapture, capture: Capture) => {
       const key = await digest(file.bytes)
       if (disposed) throw closedError()
       // The shell runs one user save at a time: an earlier capture that was never
@@ -756,7 +756,9 @@ export async function mountEditor(
         }
       }
       const owner = controller.doc?.parsed
+      const unembedded: string[] = []
       const result = await controller.serializeDocument({
+        left: unembedded,
         recovery: purpose === 'recovery',
         onSnapshot,
       })
@@ -794,11 +796,7 @@ export async function mountEditor(
       // the field guard skipped this copy: restored, it never replaces the file unasked
       // (docs-source-roundtrip.md, Every field written once)
       if (purpose === 'recovery') return { ...file, saveAsFirst: true }
-      return background
-        ? file
-        : remember(file, {
-            receipt: result.receipt,
-          })
+      return background ? file : remember({ ...file, unembedded }, { receipt: result.receipt })
     }
     // the font embedding (docs/spec/font-embedding.md, 2) for Save As and Document properties
     bindFontEmbedding({

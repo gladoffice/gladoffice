@@ -38,7 +38,7 @@
   import type { DocKind } from '../../types'
   import { getEditorConfig } from '../config'
   import { confirmExportFonts, errorToast, toast } from '../overlays.svelte'
-  import { gladLossNotice, pptxLossNotice } from '../../export/pptx-notice'
+  import { exportNotice, gladLossNotice, pptxLossNotice } from '../../export/pptx-notice'
   import { copyEditorError } from '@gladoffice/platform/error-report'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
@@ -357,7 +357,7 @@
         // one slide size: a design's pages of other heights fit the first page's
         const { pptxDocument } = await import('../../export/pptx-pages')
         const { bytes, skipped, effects, workbooks, flyThroughLosses, scaled, pictures } =
-          await config.toPptx(pptxDocument(doc))
+          await config.toPptx(pptxDocument(doc), missingFonts)
         saved = await save(
           new Blob([bytes.slice()], {
             type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
@@ -366,6 +366,7 @@
         )
         // the closing toast, in place of "Exported"
         losses = pptxLossNotice(skipped, effects, workbooks, flyThroughLosses, scaled, pictures)
+        losses = exportNotice(missingFonts, losses)
       } else if (format === 'docx') {
         // Design → Word (docs/spec/design-docx-export.md): the converter loads on this
         // export; the document's fonts load first, or text is measured in fallback faces

@@ -417,6 +417,8 @@ export interface EditorCapture extends OfficeFile {
    * show once the file is written; the editor's own status may not outlive the save.
    */
   notices?: string[]
+  /** Chosen families left out by this save's embedding pass (font-embedding.md, 4). */
+  unembedded?: string[]
   /**
    * A sound file written with Info: the fields its format could not hold, left out, named
    * (docs/format/gladaudio.md, One save rule). A live save or export returns them to the

@@ -30,6 +30,7 @@ import {
   workspace,
 } from './state.svelte'
 import type { FontEmbedSetting, FontEmbedState } from '@gladoffice/platform/font-embed'
+import { saveNotice } from '@gladoffice/platform/font-embed'
 import { hasSignature } from '@gladoffice/ooxml-repair/has-signature'
 import {
   type SaveFontsChoice,
@@ -410,6 +411,8 @@ export async function copyHidden(tab: Tab): Promise<void> {
   if (running && uncopied()) await autosave(tab)
 }
 
+const savedFonts = saveNotice((fonts) => t('savedWithoutFonts', { fonts }))
+
 /** What a finished save says: written, downloaded, or downloaded because the picker failed. */
 function savedNotice(result: SaveResult | undefined, name: string): string {
   if (result?.pickerFailed) return t('pickerFailedDownload', { name })
@@ -695,6 +698,7 @@ export async function saveTab(
     // what a Save As in another format changed, in the user's language; not file data
     const {
       notices = [],
+      unembedded,
       saveAsFormat,
       firstTitle,
       infoDropped,
@@ -814,6 +818,11 @@ export async function saveTab(
     const result = platform.files.lastSaveResult(saved.id) ?? unrecorded?.result
     if (unrecorded) notifyUnrecorded(unrecorded)
     else notify(savedNotice(result, saved.name))
+    if (unembedded) {
+      const key = unembedded.sort().join('\n')
+      if (key && key !== tab.unembedded) notify(savedFonts(unembedded))
+      tab.unembedded = key
+    }
     for (const notice of notices) notify(notice)
     if (!unrecorded) forgetCopies(tab, obsolete)
     // an adopt that would reopen the tab on a file without an edit made while it was written
