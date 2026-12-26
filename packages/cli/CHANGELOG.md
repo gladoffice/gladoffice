@@ -63,6 +63,7 @@
 
 ### Added
 
+- `slides apply` `addChart` takes `descr`, the alternative text of the new chart.
 - Slides and Design chart ops accept `dataLabelFmt` and `valAxisFmt` to format data labels and value ticks independently in the CLI and MCP.
 
 - `sheet apply` `editChart` takes `switchRowColumn: true`: the series and the categories of the chart change places, as Switch Row/Column in the editor.
@@ -342,6 +343,7 @@
 
 ### Changed
 
+- On a sheet that hides its rows by default (`zeroHeight`), the rows without an element count as hidden: `sheet read` counts them in `detail.features.hiddenRows`, and `convert --to html` leaves them out. Hidden rows below the declared area of a large sheet are found too.
 - `sheet apply` (MCP `sheet_apply`): the ops read each cell of a shared formula (a column filled in Excel) with its formula. `sortRange`, `moveRange`, `copyRange` and `fillRange` wrote its value, and `convertToValues` found no formula there. Over cells of an array formula or a data table they are refused, and so is `removeDuplicates`.
 - `sheet apply` (MCP `sheet_apply`): `sortRange` takes the formats, notes and links of the cells along with their rows, as the Sort of the editor does; they stayed at their old addresses. Validations and conditional formats stay where they are.
 - `sheet apply`: `insertRows` on a sheet a pivot reads its data from is written if no pivot stands on that sheet, and the pivot's source goes with the rows; merged cells there are written too. Both were refused. `subtotal` and all other ops that move cells there stay refused.
