@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
-import type { ImageWrap, TextboxDisplay } from '@gladoffice/docx-engine'
+import { applyImageWrap, type ImageWrap, type TextboxDisplay } from '@gladoffice/docx-engine'
 import { selectedPicture, setPictureAttrs } from './run-picture'
 
 const EMU_PER_PX = 9525
@@ -80,21 +80,6 @@ export function boxWithZ(box: TextboxDisplay, z: number): TextboxDisplay {
 
 // ---- commands ----
 
-function selectedShapeBoxes(editor: Editor): TextboxDisplay[] | null {
-  const boxes = editor.getAttributes('docProtected').textboxes as TextboxDisplay[] | null
-  return Array.isArray(boxes) && boxes.length > 0 ? boxes : null
-}
-
-/** Write the first box back, mirroring the mode on the node attrs (dropdown + save-path compatibility). */
-function writeFirstBox(editor: Editor, box: TextboxDisplay, mirror: Record<string, unknown>): void {
-  const boxes = selectedShapeBoxes(editor)!
-  editor
-    .chain()
-    .focus()
-    .updateAttributes('docProtected', { ...mirror, textboxes: [box, ...boxes.slice(1)] })
-    .run()
-}
-
 /** tight/through have no box representation: the nearest renderable mode keeps text beside the shape. */
 function normalizedShapeWrap(wrap: string | null): ImageWrap | null | undefined {
   if (
@@ -113,11 +98,21 @@ function normalizedShapeWrap(wrap: string | null): ImageWrap | null | undefined 
 
 /** Wrap Text on the selection: the shape's box model for a shape, the anchor attrs for an image. */
 export function setFloatingWrap(editor: Editor, wrap: string | null): void {
-  const boxes = selectedShapeBoxes(editor)
+  const attrs = editor.getAttributes('docProtected')
+  const boxes = shapeBoxesOf(attrs)
   if (boxes) {
     const mode = normalizedShapeWrap(wrap)
     if (mode === undefined) return
-    writeFirstBox(editor, withWrapFields(boxes[0], mode), { imageWrap: mode })
+    // A new box starts with an anchor in its XML. A null imageWrap alone leaves it there.
+    editor
+      .chain()
+      .focus()
+      .updateAttributes('docProtected', {
+        imageWrap: mode,
+        textboxes: [withWrapFields(boxes[0], mode), ...boxes.slice(1)],
+        ...(mode === null && attrs.genXml ? { genXml: applyImageWrap(attrs.genXml, null) } : {}),
+      })
+      .run()
     return
   }
   const picture = selectedPicture(editor.state)

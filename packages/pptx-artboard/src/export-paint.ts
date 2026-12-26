@@ -131,9 +131,9 @@ export function withOpacity(css: string, opacity: number): string | null {
           .toUpperCase()
 }
 
-export function gradient(fill: Exclude<Fill, string>): GradientFillPatch | null {
+export function gradient(fill: Exclude<Fill, string>, opacity: number): GradientFillPatch | null {
   const stops = fill.stops.flatMap((s) => {
-    const color = hexColor(s.color)
+    const color = withOpacity(s.color, opacity)
     return color ? [{ pos: s.offset, color }] : []
   })
   if (stops.length < 2) return null
@@ -257,6 +257,6 @@ export function background(opened: OpenedPptx, slide: Slide, fill: Fill): void {
     if (color) setSlideBackground(opened, slide, color)
     return
   }
-  const patch = gradient(fill)
+  const patch = gradient(fill, 1)
   if (patch) setSlideBackground(opened, slide, patch)
 }

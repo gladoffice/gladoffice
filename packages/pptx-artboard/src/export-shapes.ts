@@ -197,18 +197,16 @@ export async function shape(
   const sketched = !!el.fillSketch && !el.fillImage && !el.fillPattern
   const solid = typeof el.fill === 'string' && !sketched ? withOpacity(el.fill, el.opacity) : null
   // a drawn outline is a freeform of its own, grouped with the shape (writeElements)
-  const stroke = el.stroke && el.strokeWidth > 0 && !el.strokeKind ? hexColor(el.stroke) : null
   // ink: a highlighter's translucency is its stroke's alpha
-  const inkStroke = el.ink && stroke ? withOpacity(stroke.slice(0, 7), el.opacity) : null
+  const stroke =
+    el.stroke && el.strokeWidth > 0 && !el.strokeKind ? withOpacity(el.stroke, el.opacity) : null
   const box = offset(el)
   const added = addElement(slide, {
     kind: preset?.kind ?? 'rect',
     offset: box,
     ...(preset?.adjustments ? { adjustments: preset.adjustments } : {}),
     ...(solid ? { fillColor: solid } : {}),
-    ...(stroke
-      ? { stroke: { color: inkStroke ?? stroke.slice(0, 7), widthEmu: emu(el.strokeWidth) } }
-      : {}),
+    ...(stroke ? { stroke: { color: stroke, widthEmu: emu(el.strokeWidth) } } : {}),
     ...(el.flipH ? { flipH: true } : {}),
     ...(el.flipV ? { flipV: true } : {}),
   })
@@ -223,7 +221,7 @@ export async function shape(
     setShapeCustomGeometry(slide, added.id, pathToCustGeom(shapeGeometry(el).d, box.cx, box.cy))
   }
   // dashes, a gradient line, caps, joins and compound lines go through the engine's stroke
-  const lineGradient = stroke && el.strokeGradient ? gradient(el.strokeGradient) : null
+  const lineGradient = stroke && el.strokeGradient ? gradient(el.strokeGradient, el.opacity) : null
   const dash = el.strokeDash?.preset ?? (el.strokeStyle ? DASH[el.strokeStyle] : undefined)
   if (stroke && (dash || lineGradient || el.strokeCap || el.strokeJoin || el.strokeCompound)) {
     added.stroke = {
@@ -233,7 +231,7 @@ export async function shape(
             stops: lineGradient.stops,
             angle: lineGradient.angle ?? 0,
           }
-        : { type: 'solid', color: stroke.slice(0, 7) },
+        : { type: 'solid', color: stroke },
       width: emu(el.strokeWidth),
       ...(dash ? { dash } : {}),
       ...(el.strokeCap ? { cap: el.strokeCap } : {}),
@@ -247,7 +245,7 @@ export async function shape(
   if (el.fillPattern) patternFill(slide, added.id, el.fillPattern, el.opacity)
   if (el.bevel) addBevel(slide, added.id, el.bevel)
   if (typeof el.fill !== 'string' && !sketched) {
-    const patch = gradient(el.fill)
+    const patch = gradient(el.fill, el.opacity)
     if (patch) setElementFill(opened, slide, added.id, patch)
   }
   // a picture or texture fill replaces the colour (the notice names a missing picture)
@@ -288,7 +286,7 @@ const ENDS: Partial<Record<LineCap, 'arrow' | 'triangle' | 'stealth' | 'diamond'
 }
 
 export function line(opened: OpenedPptx, index: number, slide: Slide, el: LineElement): void {
-  const color = hexColor(el.stroke)?.slice(0, 7) ?? '#000000'
+  const color = withOpacity(el.stroke, el.opacity) ?? '#000000'
   if (el.connector) return connector(slide, el, color)
   const drawn = drawnLineFreeform(el)
   if (drawn) {
@@ -430,7 +428,6 @@ function lineStroke(added: ReturnType<typeof addElement>, el: LineElement): void
     .join('')
   if (ends) added.anchor.originalXml = added.anchor.originalXml.replace('</a:ln>', `${ends}</a:ln>`)
   const dash = el.strokeDash?.preset ?? DASH[el.strokeStyle]
-  if (!dash && !el.strokeCompound) return
   added.stroke = {
     ...added.stroke!,
     ...(dash ? { dash } : {}),

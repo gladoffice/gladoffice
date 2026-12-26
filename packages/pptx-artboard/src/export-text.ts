@@ -2,6 +2,7 @@
 // PPTX export: text boxes and their paragraphs (export.ts).
 import {
   hrefLink,
+  LIST_INDENT,
   withPageNumber,
   resolveStyle,
   textParagraphs,
@@ -76,10 +77,18 @@ export function paragraphs(
   fallback = true,
 ): Paragraph[] {
   const out: Paragraph[] = []
+  let next = el.numberStart ?? 1
+  let startAt = next
   for (const [i, p] of textParagraphs(el).entries()) {
     const written = writtenParagraph(el, p, hyperlink, fallback)
-    // the line after a soft break goes back into its paragraph, after an <a:br/>
     const prev = out[out.length - 1]
+    // Slides counts across levels. PowerPoint starts a separate sequence at each level.
+    if (!p.marker && written.bullet?.type === 'number') {
+      if (written.level !== prev?.level) startAt = next
+      if (startAt > 1) written.bullet.startAt = startAt
+      if (p.runs.some((r) => r.text.trim())) next++
+    }
+    // the line after a soft break goes back into its paragraph, after an <a:br/>
     if (p.marker?.soft && prev && i > 0) prev.runs.push({ text: '\n' }, ...written.runs)
     else out.push(written)
   }
@@ -92,17 +101,18 @@ function writtenParagraph(
   hyperlink: (href: string) => string | undefined,
   fallback: boolean,
 ): Paragraph {
+  const level = paragraph.level ?? 0
+  const step = LIST_INDENT * el.fontSize
+  const hanging =
+    el.listStyle && el.listStyle !== 'none' ? (step * (el.bulletSize ?? 100)) / 100 : 0
   return {
     align: paragraph.align ?? el.align,
     // a paragraph's own spacing (px) and list level (schema 3)
     ...(paragraph.spaceBefore ? { spaceBefore: ptFromPx(paragraph.spaceBefore) } : {}),
     ...(paragraph.spaceAfter ? { spaceAfter: ptFromPx(paragraph.spaceAfter) } : {}),
-    ...(paragraph.level
-      ? {
-          level: paragraph.level,
-          marL: Math.round(paragraph.level * 1.4 * ptFromPx(el.fontSize) * 12700),
-        }
-      : {}),
+    ...(level ? { level } : {}),
+    ...(level || hanging ? { marL: emu(level * step + hanging) } : {}),
+    ...(hanging ? { indent: -emu(hanging) } : {}),
     // a right-to-left paragraph (PowerPoint's paragraph direction)
     ...(paragraph.rtl ? { rtl: true } : {}),
     lineHeight: Math.round((el.lineHeight / 1.2) * 100),
@@ -114,7 +124,6 @@ function writtenParagraph(
           bullet: {
             type: 'number' as const,
             numType: el.numberStyle ?? 'arabicPeriod',
-            ...(el.numberStart && el.numberStart > 1 ? { startAt: el.numberStart } : {}),
             ...markerLook(el),
           },
         }
@@ -182,6 +191,12 @@ export function text(
   pages: string[],
   ph?: PlaceholderSlot,
 ): void {
+  if (el.footer)
+    ph = {
+      date: { type: 'dt', idx: '10' },
+      text: { type: 'ftr', idx: '11' },
+      number: { type: 'sldNum', idx: '12' },
+    }[el.footer]
   const slide = opened.deck.slides[index]!
   // a slide number or date box is PowerPoint's field, its cached text the number or date
   const shown = withPageNumber(el, index + 1)
@@ -221,7 +236,7 @@ export function text(
         spaceBefore: p.spaceBefore ?? 0,
         spaceAfter: p.spaceAfter ?? 0,
         bullet: p.bullet ?? { type: 'none' as const },
-        ...(el.text ? {} : { runs: [] }),
+        ...(shown.text ? {} : { runs: [] }),
       }))
     : written
   const added = addElement(slide, {
