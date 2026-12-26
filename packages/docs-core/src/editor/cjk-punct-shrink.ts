@@ -5,9 +5,8 @@ import { PluginKey } from '@tiptap/pm/state'
 import { Decoration, type DecorationSet, type EditorView } from '@tiptap/pm/view'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { sameLine } from './justify-shrink'
-import { ShrinkView, shrinkPlugin } from './shrink-view'
+import { ShrinkView, shrinkPlugin, lineMeasure } from './shrink-view'
 import { rangeSlot } from '../dom-range'
-import { linesDown } from '../upright-rects'
 
 /**
  * Word's CJK line breaking (settings characterSpacingControl =
@@ -97,6 +96,7 @@ export function shrinkStyle(ch: string, perChar: number, baseLs: number): string
     ? `margin-left:${px(-perChar)}px`
     : `letter-spacing:${px(baseLs - perChar)}px`
 }
+const OBJECT = '\ufffc'
 const CJK_RE = /[⺀-〿぀-ヿㇰ-䶿一-鿿豈-﫿＀-￯]/
 
 /** voluntary pull cap: Word accepted 25.2% and declined 28.6% per glyph (probes) */
@@ -221,7 +221,8 @@ export function simulateCjkHangs(
   firstLine: number,
   otherLines: number,
 ): number[] | null {
-  if (chars.some((c) => !c.ea || !(CJK_RE.test(c.ch) || KINSOKU_CLOSE.has(c.ch)))) return null
+  for (const { ch, ea } of chars)
+    if (ch !== OBJECT && (!ea || !(CJK_RE.test(ch) || KINSOKU_CLOSE.has(ch)))) return null
   if (chars.some((c) => /\s/.test(c.ch) || /[!%),.:;?\]}([{]/.test(c.ch))) return null
   const hung: number[] = []
   let start = 0
@@ -302,7 +303,7 @@ export function decideCjkShrinks(lines: ShrinkLineChars[]): Array<number | null>
 }
 
 interface TextSlot {
-  dom: Text
+  dom: Text | HTMLElement
   from: number
   ea: boolean
 }
@@ -310,7 +311,7 @@ interface TextSlot {
 /**
  * The paragraph's DOM text nodes mapped to document positions. Valid only when
  * the DOM text is exactly the node's text in order (decorations split text
- * nodes but never add characters); widget text, cursor wrappers or inline
+ * nodes but never add characters); widget text, cursor wrappers or other
  * atoms make it null and the caller falls back to view.coordsAtPos. The direct
  * map avoids ProseMirror's per-position descent through every top-level
  * block, which made per-character measurement scale with document size.
@@ -325,18 +326,24 @@ export function mapTextNodes(
   const breaks: number[] = []
   let atom = false
   node.forEach((child, offset) => {
-    if (child.isText && child.text)
-      pieces.push({ text: child.text, from: pos + 1 + offset, ea: eaOf(child) })
-    else if (child.type.name === 'hardBreak') breaks.push(pos + 1 + offset)
+    const from = pos + 1 + offset
+    const name = child.type.name
+    if (child.isText) pieces.push({ text: child.text!, from, ea: eaOf(child) })
+    else if (name === 'hardBreak') breaks.push(from)
+    else if (name === 'docNoteRef' || (name === 'docInlineImage' && !child.attrs.wrap))
+      pieces.push({ text: OBJECT, from, ea: true })
     else atom = true
   })
   if (atom) return null
   const slots: TextSlot[] = []
   let pi = 0
   let off = 0
-  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
-  for (let tn = walker.nextNode() as Text | null; tn; tn = walker.nextNode() as Text | null) {
-    const data = tn.data
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT)
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const tn = n as Text | HTMLElement
+    if (tn instanceof HTMLElement && !tn.matches('.doc-note-ref, .doc-inline-img')) continue
+    if (tn.parentElement!.matches('.doc-note-ref, .doc-field-result')) continue
+    const data = tn instanceof Text ? tn.data : OBJECT
     if (!data) continue
     const piece = pieces[pi]
     if (!piece || off + data.length > piece.text.length) return null
@@ -447,13 +454,7 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
     // content-box width: capacity reference for the ragged last line, whose
     // rendered extent shrinks with its own compression (using it would ratchet
     // the keep amount by EPS every round)
-    // vertical text is measured along its lines, which run down
-    const upright =
-      cs.writingMode === 'horizontal-tb' ? null : el.closest<HTMLElement>('.doc-vert-block')
-    const turn = upright && linesDown(upright)
-    const contentW = upright
-      ? el.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0)
-      : el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0)
+    const { turn, contentW } = lineMeasure(el, cs)
     const textIndent = parseFloat(cs.textIndent) || 0
     const paraLang = (node.attrs.eaLang as string | null) ?? this.storage.docEastAsiaLang
 
@@ -488,16 +489,23 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
       breakPositions = mapped.breaks
       const range = charRange()
       for (const slot of mapped.slots) {
-        const font = fontAt(slot.dom.parentElement)
-        const data = slot.dom.data
+        if (this.storage.enabled && slot.dom instanceof HTMLElement) return []
+        const parent = slot.dom.parentElement!
+        const dom = (!this.storage.enabled && parent.closest('.doc-ref-field')) || slot.dom
+        const font = fontAt(parent)
+        const data = dom instanceof Text ? dom.data : OBJECT
         for (let i = 0; i < data.length; i++) {
-          range.setStart(slot.dom, i)
-          range.setEnd(slot.dom, i + 1)
-          const drawn = range.getBoundingClientRect()
+          const ch = data[i] === '\t' && !this.storage.enabled ? OBJECT : data[i]
+          let drawn: DOMRect
+          if (dom instanceof Text) {
+            range.setStart(dom, i)
+            range.setEnd(dom, i + 1)
+            drawn = range.getBoundingClientRect()
+          } else drawn = dom.getBoundingClientRect()
           const r = turn ? turn(drawn) : drawn
-          const width = charAdvancePx(font, data[i]) + baseLs
+          const width = ch === OBJECT ? r.width / zoom : charAdvancePx(font, ch) + baseLs
           chars.push({
-            ch: data[i],
+            ch,
             from: slot.from + i,
             ea: slot.ea,
             width,
@@ -515,7 +523,7 @@ class CjkPunctShrinkView extends ShrinkView<MeasuredShrink> {
     if (!mapped)
       node.forEach((child, offset) => {
         if (bail || !child.isText || !child.text) {
-          // atoms (images, tabs, fields) break the char model: skip the paragraph
+          // Unmapped atoms have no advance in the caret coordinates.
           if (!child.isText && child.type.name !== 'hardBreak') bail = true
           else if (!child.isText) breakPositions.push(pos + 1 + offset)
           return

@@ -44,9 +44,11 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
   the next page, beginning at its first line's place, and take the caret and typed text there. The
   gap takes no space of its own from the measured flow: the spaces of its two neighbours count
   once, as without it. The same holds for a paragraph in a column (docs-columns.md).
+  A page cut inside a vertical table also leaves a gap after it, so the following line starts on
+  the page where the table ends.
 
-- A stop that hangs at a line's end, and the squeezed punctuation of a full line, are measured along
-  the vertical line, and again once a block first stands upright. A sheet shows vertical text to the
+- Line-end stops, squeezed punctuation and the words and spaces of justified Latin text are measured
+  along the vertical line, and again once a block first stands upright. A sheet shows vertical text to the
   paper's edge at the lines' end, so that a stop of any size that hangs there is printed.
 - Vertical text has no automatic gap between Latin and East Asian characters (`text-autospace`):
   Chromium paints the character after an upright number beside its place. Horizontal boxes in it
@@ -87,19 +89,20 @@ What GladOffice does, alike on the canvas, on the sheets and in the PDF:
 
 - A note with room for some of its lines only does not begin beside its line, as in Word, but
   takes the line to the next page, which leaves the page before it emptier than Word's.
-- On the canvas the notes of a page that ends inside a vertical table are listed below
-  the document, horizontally, and the endnotes after vertical text are horizontal and lie across it. The sheets show both.
+- On the canvas the endnotes after vertical text are horizontal and lie across it. The sheets show them vertically.
 - An endnote longer than a page is not divided.
 - On the canvas a vertical table is not divided at a page end: its rows run on across the page's edge.
 - On the canvas a page gap between two paragraphs keeps their spaces from collapsing while the next
   layout is measured, in every document. Where the page breaks have moved, as when a font arrives
   late, a page may so end some lines earlier than on the sheets, and the canvas may count a page more.
-- In a vertical paragraph with spaces, digits or Latin letters no stop hangs at a line's end: it goes
-  to the next line with the character before it.
+- In vertical text, spaces, digits or Latin letters outside fields still prevent stops from hanging.
+  The stop goes to the next line with the character before it.
 - Columns are not drawn: a vertical section with two or more is laid out in one, its lines as long
   as the page's text area is high. Word sets them as bands, one above the other. The file keeps its columns.
 
 ## Acceptance
+
+Unit (`apps/docs/tests/shrink-view.test.ts`): `vertical justification pulls a word down the line and keeps it there`.
 
 Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 
@@ -112,6 +115,7 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 - `a paragraph with words of its own beside a box is vertical text, its box on its first page`
 - `a paragraph-relative band leaves its own place between vertical lines`
 - `a continuous section with another text direction starts on its own page`
+- `the line after a long vertical table starts on its last page on the canvas`
 - `a vertical table moves a row whole and divides an overlong row between lines`
 - `a note longer than its page goes on on the next pages, and its end takes room from the text`
 - `the end of a note that leaves no room for the repeated header gets its own page`
