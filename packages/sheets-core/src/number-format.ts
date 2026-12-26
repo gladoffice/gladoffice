@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import * as numfmt from 'numfmt'
 
-import { chineseNumerals } from '@gladoffice/sheets-core/numfmt-dbnum'
+import { bareFormat, chineseNumerals } from '@gladoffice/sheets-core/numfmt-dbnum'
 import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 
 /// The number-format rules the Sheets grid and `displayText` share: `numfmt` (the library under
@@ -242,7 +242,11 @@ export function decimalRoundForPattern(pattern: string, value: number): number |
   const sections = patternSections(pattern)
   const section = sectionFor(sections, value)
   if (!Number.isFinite(value) || section === undefined) return null
-  pattern = section
+  const rounded = roundedForSection(section, value)
+  return rounded !== null && sectionFor(sections, rounded) === section ? rounded : null
+}
+
+function roundedForSection(pattern: string, value: number): number | null {
   let info = formatInfoCache.get(pattern)
   if (!info) {
     try {
@@ -253,11 +257,9 @@ export function decimalRoundForPattern(pattern: string, value: number): number |
     if (formatInfoCache.size > 5_000) formatInfoCache.clear()
     formatInfoCache.set(pattern, info)
   }
-  if (info.type === 'scientific') {
-    const rounded = roundedMantissa(pattern, value, info.maxDecimals)
-    return rounded !== null && sectionFor(sections, rounded) === section ? rounded : null
-  }
+  if (info.type === 'scientific') return roundedMantissa(pattern, value, info.maxDecimals)
   if (!/^(?:number|grouped|percent|currency)$/.test(info.type)) return null
+  if (info.type === 'currency' && /\/|e[+-]/i.test(bareFormat(pattern))) return null
   const decimals = info.maxDecimals
   if (!Number.isInteger(decimals) || decimals < 0 || decimals > 14) return null
   const scaled = value * (info.scale || 1)
@@ -271,8 +273,7 @@ export function decimalRoundForPattern(pattern: string, value: number): number |
   if (digit < 0 || digit > 9) return null
   const truncated = Number(text.slice(0, cut).replace(/\.$/, ''))
   const step = (scaled < 0 ? -1 : 1) * 10 ** -decimals
-  const rounded = (digit >= 5 ? truncated + step : truncated) / (info.scale || 1)
-  return sectionFor(sections, rounded) === section ? rounded : null
+  return (digit >= 5 ? truncated + step : truncated) / (info.scale || 1)
 }
 
 // Plain digit patterns: an optional canonical grouping prefix, integer placeholders, decimals
