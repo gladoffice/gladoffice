@@ -56,11 +56,16 @@ export function realignParagraphs(
     if (oldTexts[from] === text) return paras[from].xml
     const end = k + 1 === m ? n : source[k + 1]
     if (end > from + 1 && text.startsWith(oldTexts[from])) {
-      const tail = oldTexts.slice(from + 1, end).join('')
-      const rest = text.slice(oldTexts[from].length)
-      const lines = paras.slice(from, end).map((p) => p.xml)
-      if (tail && rest.endsWith(tail) && lines.some((xml) => xml.includes('<w:fld'))) {
-        lines.splice(1, 0, plainParagraph(rest.slice(0, -tail.length)))
+      const tail = oldTexts[end - 1]
+      if (text.endsWith(tail) && paras.slice(from, end).some((p) => p.xml.includes('<w:fld'))) {
+        const lines = [paras[from].xml]
+        let at = oldTexts[from].length
+        for (let i = from + 1; i < end; i++) {
+          const next = i === end - 1 ? text.length - tail.length : text.indexOf(oldTexts[i], at)
+          if (next < at) return patch(from, text)
+          lines.push(plainParagraph(text.slice(at, next)), paras[i].xml)
+          at = next + oldTexts[i].length
+        }
         return joinedParagraph(lines, 0)
       }
     }

@@ -268,7 +268,8 @@ export function cellClipTwips(
 }
 
 /** attributes that are not a property's: the raw bytes are settled by themselves, columns stay */
-const NOT_OLD = /^(?:raw|original|rowspan|colwidth|colWidths|widthPx|prChange)|Revision$/
+const NOT_OLD =
+  /^(?:raw|original|rowspan|colwidth|colWidths|widthPx|clipHeightTwips|prChange)|Revision$/
 
 const trackedProps = (info: PropChangeInfo | null | undefined) =>
   info ? { author: info.author, date: info.date, old: null } : null
@@ -282,10 +283,9 @@ function sameGrid(row: PmNode[], old: PmNode[]): boolean {
     const was = old[i]!.attrs!
     const { gridGap, colspan, rowspan } = attrs!
     if (gridGap !== was.gridGap || rowspan !== was.rowspan) return false
-    const extra = Number(was.colspan) - Number(colspan)
-    if (!extra) return true
-    if (extra < 0 || rowspan !== 1) return false
-    for (let j = i + 1; j <= i + extra; j++)
+    if (colspan === was.colspan) return true
+    if (colspan !== 1 || rowspan !== 1) return false
+    for (let j = i + 1; j < i + Number(was.colspan); j++)
       if ((row[j]?.attrs!.cellRevision as TableCell['cellRevision'])?.kind !== 'ins') return false
     return true
   })
