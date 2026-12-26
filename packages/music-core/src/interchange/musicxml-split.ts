@@ -33,6 +33,7 @@ function timeline(measure: Xml | undefined, divisions: number): Timeline {
     const ticks = (number(node, 'duration') * 48) / divisions
     if (node.name === 'backup' || node.name === 'forward') {
       if (node.name === 'backup') tupletEnd = 0
+      else nodes.push({ node, start: at, end: at + ticks })
       at = Math.max(0, at + (node.name === 'backup' ? -ticks : ticks))
       continue
     }
@@ -129,7 +130,7 @@ function pieces(measure: Xml, { nodes, divisions }: Timeline, cuts: number[]): X
         continue
       }
       kids.push(node)
-      if (node.name === 'note' && !child(node, 'grace') && !child(node, 'chord')) at = end
+      if (end > start && !child(node, 'chord')) at = end
     }
     // implicit: irregular by declaration, so its length is not reported again
     return { ...measure, attrs: { ...measure.attrs, implicit: 'yes' }, children: kids }

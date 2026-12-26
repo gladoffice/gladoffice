@@ -177,6 +177,12 @@ describe('a MusicXML measure longer than a bar can be', () => {
     expect([heads(doc, 0).length, heads(doc, 1).length, leftOut(report)]).toEqual([6, 2, 0])
   })
 
+  it('musicxml keeps a forward across a cut and backs up from its end', async () => {
+    const gap = '<forward><duration>68</duration></forward><backup><duration>1</duration></backup>'
+    const { doc } = await importMusicXml(score([attributes(1) + quarters(1) + gap + quarters(1)]))
+    expect(arrange(doc).tracks[0]!.events.map((e) => e.start)).toEqual([0, 68])
+  })
+
   it('musicxml ties staggered voices at the bar limit without changing playback', async () => {
     // the voices are never both between two notes
     const half =
@@ -191,6 +197,20 @@ describe('a MusicXML measure longer than a bar can be', () => {
       [0, 1, [60]],
       ...Array.from({ length: 69 }, (_, i) => [i, 2, [i % 2 ? 60 : 67]]),
     ])
+  })
+
+  it('musicxml keeps the silence before a cut in staggered parts', async () => {
+    const note = (beats: number) =>
+      `<note><pitch><step>C</step><octave>4</octave></pitch><duration>${beats}</duration></note>`
+    const { doc } = await importMusicXml(
+      score([
+        attributes(1) + note(3) + '<forward><duration>1</duration></forward>' + note(2).repeat(34),
+        attributes(1) + note(4) + quarters(1) + note(2).repeat(33) + quarters(1),
+      ]),
+    )
+    const events = arrange(doc).tracks[1]!.events
+    expect(events[0]!.dur).toBe(4)
+    expect(events.at(-1)!.start).toBe(71)
   })
 
   it('musicxml counts what two parts of one name leave out together', async () => {

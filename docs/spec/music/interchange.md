@@ -543,14 +543,16 @@ piano, on two staves`. One section `score`, form
   (`musicxml keeps the notes a rest is stacked over in one voice`,
   `musicxml moves a rest written back over a rest or a cue, as before`). Tuplets retain fractional internal
   offsets exactly when their group closes on the grid.
-  Every voice fills its bar. A measure whose notes (in any part, by their source
+  Every voice fills its bar. A measure whose notes or forwards (in any part, by their source
   `<duration>`s) run past its time signature by a 64th or more lasts as long as they do
   (to the nearest 64th, at most 16 whole notes; less is the rounding of the source's
   divisions) (a long `partial`, schema 4; reported as
   `overfull measure lengthened …`), as MuseScore plays its irregular measures, so no
   note is cut or dropped. A measure longer than 16 whole notes
   (chant is often one measure) is split into bars of at most that, at the same times in every part
-  and voice: each cut at the last place where no note sounds and no tuplet is open in any of them
+  and voice, counting `<forward>` and `<backup>` even when a forward ends at the cut
+  (`musicxml keeps the silence before a cut in staggered parts`).
+  Each cut falls at the last place where no note sounds and no tuplet is open in any of them
   (a rest is cut in two), before the grace notes that lead into the next note, the
   closing barline on the last (reported as
   `measure longer than 16 whole notes split into N bars`;
@@ -559,7 +561,8 @@ piano, on two staves`. One section `score`, form
   `musicxml splits one of several voices or parts at one time in all, every note read`,
   `musicxml cuts a rest that lasts over the cut, and starts each voice at its own time`); a silence of
   all parts longer than a bar is cut every 16 whole notes
-  (`musicxml keeps the length of a rest longer than a bar in every part`).
+  (`musicxml keeps the length of a rest longer than a bar in every part`,
+  `musicxml keeps a forward across a cut and backs up from its end`).
   Where the voices leave no common cut, a measure of plain pitched notes and rests on the
   notation grid splits at the limit, tying notes that cross it
   (`musicxml ties staggered voices at the bar limit without changing playback`).
