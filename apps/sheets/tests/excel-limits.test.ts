@@ -3,6 +3,7 @@
 // docs/spec/editors/spreadsheet.md, Limits: Excel's own limits are held where an edit is
 // recorded, so whatever is done in the grid gives a request the save takes.
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import * as shift from '@gladoffice/xlsx-gateway/domain/formula-shift'
 import { csvToXlsxBuffer } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import {
   applyCellEditsToXlsx,
@@ -281,6 +282,39 @@ describe('cell contents', () => {
     ])
     expect(f.sheet().getRange('D3:D4').getValues()).toEqual([[42], [null]])
     expect(result).toMatchObject({ ok: false, reason: expect.stringMatching(/freeze/) })
+  })
+
+  it('a streamed copy shifts the formula once for pinning and writing', async () => {
+    const f = ribbonOpsFixture(false)
+    dispose = f.dispose
+    vi.stubGlobal('desktopApi', {
+      readWorkbookRange: async () => ({
+        cells: [{ row: 0, column: 0, formula: '=B1+1', value: 3 }],
+        rows: [],
+        merges: [],
+        hyperlinks: [],
+        indexingComplete: true,
+      }),
+    })
+    const offsets = vi.spyOn(shift, 'offsetFormulaRefs')
+    const result = await f.runOps([
+      { op: 'copy_range', sheetId: 'data', source: 'A1', target: 'C1' },
+    ])
+    expect(result).toMatchObject({ ok: true })
+    expect(f.sheet().getRange('C1').getFormula()).toBe('=D1+1')
+    expect(offsets).toHaveBeenCalledTimes(1)
+  })
+
+  it('an assistant write of simple formulas needs no sheet list', async ({ onTestFinished }) => {
+    const f = open()
+    onTestFinished(installFormulaParser(f.runtime).dispose)
+    const sheets = vi.spyOn(f.workbook, 'getSheets')
+    const result = await f.runOps([
+      { op: 'set_range', sheetId: 'data', start: 'A1', values: [['=1'], ['=2'], ['=3']] },
+    ])
+    expect(result.ok).toBe(true)
+    expect(f.sheet().getRange('A1:A3').getFormulas()).toEqual([['=1'], ['=2'], ['=3']])
+    expect(sheets).not.toHaveBeenCalled()
   })
 
   it('a refused formula leaves the other writes of an assistant plan untouched', async () => {

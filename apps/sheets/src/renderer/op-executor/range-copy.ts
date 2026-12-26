@@ -10,7 +10,7 @@ import {
   matchableCellText,
   copySourceOffset,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
-import { formulaRefusal } from '../formula-cost'
+import { formulaCheck } from '../formula-cost'
 import { indexedFormulaText } from '../formula-view'
 import { carryCopyFormulasPlan } from '../plan-operations'
 import { replaceRangeStyles } from '../style-replay-undo'
@@ -235,15 +235,14 @@ export async function executeCopyRange(
     }
     sourceCells.forEach((cells, row) => {
       cells.forEach((cell, column) => {
-        const formula =
-          cell.f ?? carriedFormulas.get(`${src.startRow + row}:${src.startColumn + column}`)
-        if (!formula) return
         const delta = op.transpose ? column - row : 0
-        cell.f = offsetFormulaRefs(formula, rowDelta + delta, columnDelta - delta)
-        shifted.push(cell.f)
+        cell.f = cell.f
+          ? offsetFormulaRefs(cell.f, rowDelta + delta, columnDelta - delta)
+          : (carriedFormulas.get(`${src.startRow + row}:${src.startColumn + column}`) ?? null)
+        if (cell.f) shifted.push(cell.f)
       })
     })
-    const reason = formulaRefusal(runtime, op.sheetId, shifted)
+    const reason = formulaCheck(runtime)(op.sheetId, shifted)
     if (reason) throw new Error(reason)
   }
   // Copied formulas need real neighbor values at the target to

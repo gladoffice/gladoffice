@@ -58,8 +58,7 @@ describe('engineLacksFormula', () => {
       '1+(B2,C4)',
       // what it can compute wrongly, or a constant's first value in a cell
       'LAMBDA(a,b,a+b)(A1,2)',
-      'SUM(INDIRECT("Items[Cost]"))',
-      'SUM(INDIRECT("A1:A9")*2)',
+      'SUM(INDIRECT("A1:A9"))',
       '-A1&{1,2;3,4}',
       'TREND(A1:A9)',
       // no cells of any sheet, a range it does not put together

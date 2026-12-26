@@ -6,7 +6,6 @@ import { usesLocaleDependentFunction } from '../formula-closure'
 import { extractFunctionNames } from '@gladoffice/sheets-core/formula-functions'
 import { mayBeArray } from '@gladoffice/xlsx-gateway/glad/spill-rule'
 import { byShape, INDEX_AS_RANGE_END, NODE, nodesOf } from '../formula-parser'
-import { isA1Reference } from '../goto'
 import { TABLE_ROWS } from '../table-references'
 import type { BaseAstNode } from '@univerjs/engine-formula'
 
@@ -151,16 +150,10 @@ function isUnknown(node: BaseAstNode, all: BaseAstNode[], array: boolean): boole
   const [kind, token] = [node.nodeType as number, node.getToken()]
   const isRange = isUnion(node) || (kind === NODE.parameter && all.some(isUnion))
   const isSide = isUnion(node.getParent() ?? node) && !isUnion(node)
-  const isMany = isRange || (!isSide && /^(?:INDEX$|OFFSET$|INDIRECT$|\{)/i.test(token))
+  const isMany = isRange || (!isSide && /^(?:INDEX$|OFFSET$|\{)/i.test(token))
   if (isMany && isCutToOneCell(node, array)) return true
   // what Univer calls a function, or a name, that it does not have; a table named in a text is none
-  if (kind === NODE.function && /^INDIRECT$/i.test(token)) {
-    const args = node.getChildren()
-    if (args.length !== 1) return true
-    const text = args[0]!.getToken()
-    return text.startsWith('"') ? !isA1Reference(text.slice(1, -1)) : !isCell(args[0]!)
-  }
-  if (kind === NODE.function) return token === 'Error'
+  if (kind === NODE.function) return /^(?:Error|INDIRECT)$/i.test(token)
   if (kind === NODE.union) {
     const [from, to] = node.getChildren().map(sideOf)
     if (array && from?.kind !== 'columnrow') return true

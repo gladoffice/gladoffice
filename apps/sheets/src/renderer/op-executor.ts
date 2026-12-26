@@ -9,12 +9,12 @@
  */
 import { keepOperations, lastOperation } from './edit-journal-moves'
 import { beginUndoBatch, inOneStep, undoLastStep } from './undo-batch'
-import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { parseAddress, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type { ChangePlan, ApplyOutcome } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { journalSize, recordNeutralStyleRange } from './edit-journal'
 import type { WorkbookStyleEdit } from '../shared/desktop-api'
-import { formulaRefusal } from './formula-cost'
+import { formulaCheck } from './formula-cost'
 import { textCuts } from './excel-limits'
 import { buildLazyChangePlan } from './lazy-plan'
 import { t } from './i18n/locale'
@@ -196,16 +196,13 @@ async function applyChangePlanNow(
       string,
       { value: string | number | boolean | null; formula: string | null }
     >()
-    for (const change of plan.cellChanges) {
-      const f = change.after.formula
-      const reason = f && formulaRefusal(runtime, change.sheetId, [f])
+    const check = formulaCheck(runtime)
+    for (const { sheetId, address, after } of plan.cellChanges) {
+      const { value, formula = null } = after
+      const reason = formula && check(sheetId, [formula])
       if (reason) throw new Error(reason)
-      const cell = parseRange(change.address)
-      if (cell.startRow !== cell.endRow || cell.startColumn !== cell.endColumn) continue
-      plannedCellContents.set(`${change.sheetId}:${cell.startRow}:${cell.startColumn}`, {
-        value: change.after.value,
-        formula: change.after.formula ?? null,
-      })
+      const { row, column } = parseAddress(address)
+      plannedCellContents.set(`${sheetId}:${row}:${column}`, { value, formula })
     }
     const run: OpRun = {
       ctx,

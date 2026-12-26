@@ -131,15 +131,16 @@ it('Paste Values keeps the format of the cell, and a Text cell keeps the text', 
 
 it("Excel's number formats stay where their text has no mark another region reads", async () => {
   const g = await grid('DE')
+  g.sheet.getRange('B2').setNumberFormat('0.00')
   await g.paste(
     'B2',
     '',
     '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><style>.a{mso-number-format:"00000"}' +
       '.b{mso-number-format:"0 \\0022kg\\0022"}.c{mso-number-format:"\\#\\,\\#\\#0"}</style>' +
-      '<table><tr><td class="a">02134</td><td class="b">5 kg</td><td class="c">1.234</td></tr></table></html>',
+      '<table><tr><td class="a">00123</td><td class="b">5 kg</td><td class="c">1.234</td></tr></table></html>',
   )
-  expect(['B2', 'C2', 'D2'].map((address) => g.raw(address)?.v)).toEqual([2134, 5, 1234])
-  expect(['B2', 'C2', 'D2'].map(g.shown)).toEqual(['02134', '5 kg', '1.234'])
+  expect(['B2', 'C2', 'D2'].map((address) => g.raw(address)?.v)).toEqual([123, 5, 1234])
+  expect(['B2', 'C2', 'D2'].map(g.shown)).toEqual(['00123', '5 kg', '1.234'])
 })
 
 /** One row as Excel's HTML writes it: each cell's text and its number format in CSS. */

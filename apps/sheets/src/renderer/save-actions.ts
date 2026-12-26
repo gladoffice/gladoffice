@@ -10,6 +10,7 @@
 import { FormulaDataModel } from '@univerjs/engine-formula'
 import { formatAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
+import { pivotAxes } from '@gladoffice/xlsx-gateway/glad/pivot-definition'
 import { isLineMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { sheetProtectionWrite } from '@gladoffice/xlsx-gateway/glad/sheet-protection-wish'
 import type { WorkbookFilterState } from '../shared/desktop-api'
@@ -136,21 +137,19 @@ export async function handleSave(
   const pivotAdditions = toSavePivotAdds(state.editJournal).map((pivot) => {
     const sheet = runtime!.univerAPI.getActiveWorkbook()!.getSheetBySheetId(pivot.sourceSheetId)!
     const { startRow, endRow, startColumn } = pivot.sourceArea
-    const fields = [
-      ...pivot.rowFieldIndices,
-      ...(pivot.columnFieldIndices ?? []),
-      ...(pivot.pageFieldIndices ?? []),
-    ]
-    if (pivot.columnFieldIndex !== undefined) fields.push(pivot.columnFieldIndex)
     const labels: Record<string, string> = {}
-    for (const field of fields) {
-      const col = startColumn + field
-      const range = sheet.getRange(startRow + 1, col, endRow - startRow, 1)
-      const patterns = range.getNumberFormats()
-      range.getRawValues().forEach(([value], i) => {
-        const label = pivotLabel(value, patterns[i]![0]!, state.file.date1904 === true)
-        if (label !== undefined) labels[formatAddress(startRow + 1 + i, col)] = label
-      })
+    for (const { fields, items } of Object.values(pivotAxes(pivot))) {
+      for (const [level, field] of fields.entries()) {
+        const members = new Set(items[level])
+        const col = startColumn + field
+        const range = sheet.getRange(startRow + 1, col, endRow - startRow, 1)
+        const patterns = range.getNumberFormats()
+        range.getRawValues().forEach(([value], i) => {
+          const label = pivotLabel(value, patterns[i]![0]!, state.file.date1904 === true)
+          if (label !== undefined && !members.has(String(value)))
+            labels[formatAddress(startRow + 1 + i, col)] = label
+        })
+      }
     }
     return { ...pivot, labels }
   })

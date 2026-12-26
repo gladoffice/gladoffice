@@ -15,10 +15,7 @@ export function useEngineParser() {
     engine = await computeWorkbook({ Sheet1: { cells: {} } }, ({ univer }) => {
       const univerAPI = { getActiveWorkbook: () => ({ getId: () => 'wb' }) }
       runtime = { univer, univerAPI } as unknown as UniverRuntime
-      const patches = [
-        installFormulaLexerFix(runtime, { current: null }),
-        installFormulaParser(runtime),
-      ]
+      const patches = [installFormulaLexerFix(runtime), installFormulaParser(runtime)]
       installFormulaGuard(runtime, { current: null })
       return patches
     })

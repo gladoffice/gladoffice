@@ -155,12 +155,8 @@ export function proposeOperations(
       // current sheet names with file extents for the streaming-mode
       // precedent collector; the apply path pins the collected cells.
       const streamedNeeds = new Map<string, Set<number>>()
-      let streamedRefSheetsCache: StreamedRefSheet[] | undefined
-      const streamedRefSheets = (): StreamedRefSheet[] | null => {
-        if (state.formulaMode) return null
-        streamedRefSheetsCache ??= streamedRefSheetList(state, workbook)
-        return streamedRefSheetsCache
-      }
+      let refSheets: StreamedRefSheet[] | undefined
+      let costSheets: ReturnType<typeof lazyFormulaCostSheets>
       // Bulk writes seen so far in this batch, per sheet. Apply runs the
       // structural lane (fill/copy/visual ops) in op order BEFORE cell
       // changes, so a later add_chart can chart data an earlier fill/copy in
@@ -611,7 +607,7 @@ export function proposeOperations(
                   bounds.endRow - sourceBounds.endRow,
                   bounds.endColumn - sourceBounds.endColumn,
                   targetSheet.getSheetName(),
-                  lazyFormulaCostSheets(workbook),
+                  (costSheets ??= lazyFormulaCostSheets(workbook)),
                 )
                 if (costError) return { ok: false, error: costError }
               }
@@ -772,11 +768,11 @@ export function proposeOperations(
           const costError = quadraticFormulaError(
             operation.formula,
             workbook.getSheetBySheetId(operation.sheetId)!.getSheetName(),
-            lazyFormulaCostSheets(workbook),
+            (costSheets ??= lazyFormulaCostSheets(workbook)),
           )
           if (costError) return { ok: false, error: costError }
-          const refSheets = streamedRefSheets()
-          if (refSheets) {
+          if (!state.formulaMode) {
+            refSheets ??= streamedRefSheetList(state, workbook)
             collectStreamedFormulaPrecedents(
               operation.formula,
               operation.sheetId,

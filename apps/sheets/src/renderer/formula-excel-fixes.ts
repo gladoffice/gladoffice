@@ -35,12 +35,9 @@ import {
   type BaseValueObject,
 } from '@univerjs/engine-formula'
 
-import { splitSheetLocation } from '@gladoffice/xlsx-gateway/glad/sheet-references'
-import { isA1Reference } from './goto'
 import { betaPrecisionExecutors } from './formula-beta-precision'
 import { builtin, elementwise, firstValue, isSingleCell } from './formula-functions'
 import { INDEX_AS_RANGE_END } from './formula-parser'
-import { hasUsableCachedValue } from './univer-sync/formula-cache'
 import type { UniverRuntime } from './univer-state'
 
 /** Excel's last row and column index (0-based). */
@@ -276,19 +273,15 @@ class SortOfCopy extends builtin(functionLookup, 'SORT') {
   }
 }
 
-/** The formula and value of a cell the file supplied, by sheet id and position. */
-type KeptFormula = (
-  sheetId: string,
-  row: number,
-  column: number,
-) => { formula: string; value: string | number | boolean | undefined } | undefined
+/** The formula text of a cell the editor installed as its cached value, by sheet id and position. */
+type KeptFormulaText = (sheetId: string, row: number, column: number) => string | undefined
 
 const BuiltinFormulatext = builtin(functionLookup, 'FORMULATEXT')
 
 class FormulatextOfKeptCells extends BuiltinFormulatext {
   constructor(
     name: string,
-    private readonly kept: KeptFormula,
+    private readonly kept: KeptFormulaText,
   ) {
     super(name)
   }
@@ -301,7 +294,7 @@ class FormulatextOfKeptCells extends BuiltinFormulatext {
     const { startRow, startColumn } = ref.getRangePosition()
     const text = (row: number, column: number, value: BaseValueObject): BaseValueObject => {
       if (!value.isError() || `${value.getValue()}` !== ErrorType.NA) return value
-      const formula = this.kept(sheetId, startRow + row, startColumn + column)?.formula
+      const formula = this.kept(sheetId, startRow + row, startColumn + column)
       if (!formula) return value
       return StringValueObject.create(formula.startsWith('=') ? formula : `=${formula}`)
     }
@@ -312,7 +305,7 @@ class FormulatextOfKeptCells extends BuiltinFormulatext {
 
 export function installFormulaExcelFixes(
   runtime: UniverRuntime,
-  keptFormula: KeptFormula = () => undefined,
+  keptFormulaText: KeptFormulaText = () => undefined,
 ): { dispose(): void } {
   const service = runtime.univer.__getInjector().get(IFunctionService)
   const choose = new (builtin(functionLookup, 'CHOOSE'))('CHOOSE')
@@ -322,24 +315,8 @@ export function installFormulaExcelFixes(
     if (index.isReferenceObject() && isSingleCell(index)) index = firstValue(index)
     return select.call(this, index, ...choices)
   }
-  const indirect = new (builtin(functionLookup, 'INDIRECT'))('INDIRECT')
-  const { calculate } = indirect
-  indirect.calculate = function (text, ...args) {
-    if (hasUsableCachedValue(keptFormula(this.subUnitId!, this.row, this.column)?.value)) {
-      const address = String(firstValue(text).getValue())
-      const sheet = splitSheetLocation(address)?.sheet
-      if (
-        !isA1Reference(address) ||
-        (sheet &&
-          (sheet.includes('!') || !runtime.univerAPI.getActiveWorkbook()!.getSheetByName(sheet)))
-      )
-        throw new Error('not a local reference')
-    }
-    return calculate.call(this, text, ...args)
-  }
   const executors: BaseFunction[] = [
     choose,
-    indirect,
     new Compare('COMPARE'),
     new RoundToMultiple('CEILING.MATH', 'ceiling', true),
     new RoundToMultiple('FLOOR.MATH', 'floor', true),
@@ -347,7 +324,7 @@ export function installFormulaExcelFixes(
     new RoundToMultiple('ISO.CEILING', 'ceiling', false),
     new RoundToMultiple('FLOOR.PRECISE', 'floor', false),
     new AggregateCountaSkipsErrors('AGGREGATE'),
-    new FormulatextOfKeptCells('FORMULATEXT', keptFormula),
+    new FormulatextOfKeptCells('FORMULATEXT', keptFormulaText),
     digitRounding('ROUND', 'half'),
     digitRounding('ROUNDUP', 'up'),
     digitRounding('ROUNDDOWN', 'down'),

@@ -32,7 +32,7 @@ import { FILE_READ_BATCH_CELLS, MAX_SCAN_CELLS } from './workbook-scan'
 import { scalarToText } from './find-replace-session'
 import { getLang, t } from './i18n/locale'
 import { formatNumber } from './i18n/numbers'
-import { formulaRefusal } from './formula-cost'
+import { formulaCheck } from './formula-cost'
 import { ownReplacements, replaceAllOccurrences, replacedCell } from './find-replaced-cells'
 import { installSparseFind, type SpillLookup } from './sparse-find'
 import { netAxisDelta } from './view-transform'
@@ -529,10 +529,11 @@ class LazyExtendedFindModel extends FindModel {
 
   async replaceAll(replaceString: string): Promise<IReplaceAllResult> {
     const extras = this.currentExtras()
+    const check = formulaCheck(this.deps.runtime)
     for (const match of extras) {
       if (!match.isFormula || !match.replaceable) continue
       const f = replaceAllOccurrences(match.matchedText!, this.query, replaceString)
-      const reason = formulaRefusal(this.deps.runtime, match.range.subUnitId, [f])
+      const reason = check(match.range.subUnitId, [f])
       if (!reason) continue
       this.deps.setMessage(reason)
       return { success: 0, failure: this.innerMatches().length + extras.length }

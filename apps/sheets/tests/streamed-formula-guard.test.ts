@@ -295,12 +295,15 @@ describe('proposeOperations: streaming-mode budget rejection (lazy workbook)', (
   })
 
   it('rejects "="-strings smuggled in through set_range past the budget', () => {
-    const outcome = propose({
-      op: 'set_range',
-      sheetId: 'new1',
-      start: 'A2',
-      values: [['=SUM(Data!A1:F20000)']],
-    })
+    const ctx = lazyContext(streamedState())
+    const sheets = vi.spyOn(ctx.univerRef.current!.univerAPI.getActiveWorkbook()!, 'getSheets')
+    const values = [['=1', '=2', '=SUM(Data!A1:F20000)']]
+    const outcome = proposeOperations(
+      ctx,
+      [{ op: 'set_range', sheetId: 'new1', start: 'A2', values }],
+      'test',
+    )
+    expect(sheets).toHaveBeenCalledTimes(2) // grid sizes for cost, file extents for pinning
     expect(outcome.ok).toBe(false)
     if (!outcome.ok) expect(outcome.error).toContain('session budget')
   })

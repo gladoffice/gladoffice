@@ -285,7 +285,7 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
   - Implicit intersection inside a legacy formula: of the result of a whole formula the grid takes
     the formula's own row or column (Own row below). Where Excel takes one cell of a range inside
     the formula (`SUM(Price*2)` in a file from before Excel 365), the engine reads all of it, as a
-    dynamic array does, so such a formula is held (Held values below), and so is an `INDIRECT` of a name
+    dynamic array does, so such a formula is held (Held values below), and so is each `INDIRECT`
     (forum-mso-en4-134670.xlsx, tablerefsnamed.xlsx).
   - The spill reference `F5#` (held, Held values below), the intersection operator (a space), `@`
     on a range and a sheet name holding `!` (`'!"'!A1`) are not read by Univer's lexer; the
@@ -814,10 +814,11 @@ keeps the computer's order after a conversion's region and after a DOM`;
   Text that arrives in other ways is read as if it were typed, by the same
   `regionTypedCell`:
   - a paste from outside, plain text or HTML (`region-paste.ts`). A plain number pasted into a
-    cell with a decimal format stays numeric after save and reopen. A number format that
-    Excel's HTML names is used; outside en-US, where not every region reads the cell's text
-    alike, only when the format draws the number read as that text (`1,5 kg`); a date is read in
-    the Region's order, else in its format's (`mm-dd-yyyy`). A cell of an Excel Text column stays text and brings the Text format
+    cell with a decimal format stays numeric after save and reopen. Excel's HTML number format
+    takes precedence over the destination's numeric format (`00123` with `00000` keeps its zeros
+    even over `0.00`). Where regions read the text differently, Sheets uses the format outside
+    en-US only when it reproduces the pasted text (`1,5 kg`). A date is read in the Region's
+    order, else in its format's (`mm-dd-yyyy`). A cell of an Excel Text column stays text and brings the Text format
     (Paste Values and Paste Formula: only to a cell without a number format, and `=1+2` stays a text; Paste Formats: the format alone). A text cell
     marked by Google Sheets (`data-sheets-value` of type 2), which LibreOffice (seen in 26.2) writes
     too, stays text in the cell's own format; their Text format (`data-sheets-numberformat` 1,
@@ -3593,10 +3594,8 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
       (`apps/sheets/tests/range-ends.test.ts`):
       `a range that ends at INDEX or OFFSET follows what they read, typed and from a file`;
     - a sum over sheets (`SUM(Jan:Mar!B2)`): other cells when a sheet comes, goes or moves;
-    - every one with `LAMBDA` in its text, as the engine can lose a variable in one, and an `INDIRECT`
-      unless a literal or a cell gives an A1 reference in this workbook. A name or table
-      reference stays held even when supplied by a cell. Acceptance
-      (`apps/sheets/tests/own-row.test.ts`) `INDIRECT follows local addresses and holds table references`;
+    - every one with `LAMBDA` in its text, as the engine can lose a variable in one, and every one
+      with `INDIRECT`, whose text can name cells outside the loaded grid;
     - on a copied sheet, each formula that names a table: the copy's own tables get their names
       when it is saved, and until then the engine would read the source's. One without a value is
       `#VALUE!`.
@@ -3609,9 +3608,9 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
     also when it was computed here before, until the engine gets through it; one typed here, or without a value, is `#VALUE!` on the screen and has no value in
     the file.
   - Defined names are computed (`=B2*TaxRate`), by what they stand for: a name is held only if its
-    definition is, or if Univer cannot have it: a name several sheets define without a workbook
-    definition, a relative one, one that reads the sheet of its cell (`!A1`), one of another workbook.
-    A sheet-scoped name overrides the workbook name on that sheet.
+    definition is, or if Univer cannot have it: a name defined in more than one
+    scope, a relative one, one that reads the sheet of its cell (`!A1`), one of another workbook.
+    A formula that reads an ambiguous name keeps its file value even after a sheet is deleted.
     Univer puts the definition in the place of the name as
     text; `formula-lexer-fix.ts` finds the names it misses (`Rate * 2`, `-Rate`, and `Price`,
     `Year` or `Count`, which are functions only before a parenthesis) and puts a definition with

@@ -243,9 +243,7 @@ describe('FORMULATEXT', () => {
   it('FORMULATEXT of a cell kept at its cached value answers the file formula', async () => {
     // SimpleSpillOperatorFixture.xlsx, SimpleSpillOperator!B1: =FORMULATEXT(B2), B2 an array master
     const kept = (sheetId: string, row: number, column: number) =>
-      sheetId === 'Sheet1' && row === 1 && column === 1
-        ? { formula: '=SORT(A2:A5)', value: 1 }
-        : undefined
+      sheetId === 'Sheet1' && row === 1 && column === 1 ? '=SORT(A2:A5)' : undefined
     expect(
       await results(
         ['=FORMULATEXT(B2)', '=FORMULATEXT(C2)', '=FORMULATEXT(D2)'],

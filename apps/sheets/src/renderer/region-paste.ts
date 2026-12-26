@@ -128,7 +128,8 @@ function readCell(cell: ICellData, own: string | undefined, date1904: boolean): 
   if (drawn) return drawn
   const read = regionTypedCell(cell, textFormat ?? own, date1904)
   if (read === cell) {
-    const number = own && !textFormat && !cell.p && readNumber(text, true, regionFormats())
+    const number =
+      own && !excel && !textFormat && !cell.p && readNumber(text, true, regionFormats())
     return number ? numberCell({}, number, own, date1904) : null
   }
   if (read?.t === CellValueType.NUMBER) return read

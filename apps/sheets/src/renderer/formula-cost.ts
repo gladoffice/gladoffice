@@ -144,13 +144,16 @@ export function collectCellFormulaTexts(payload: unknown, out: string[] = []): s
   return out
 }
 
-export function formulaRefusal(runtime: UniverRuntime, sheetId: string, formulas: string[]) {
-  if (!formulas.length) return
-  if (!formulas.every(fitsFormula)) return t('appFormulaTooLong')
-  const workbook = runtime.univerAPI.getActiveWorkbook()!
-  const cost = lazyFormulaCostSheets(workbook)
-  const host = workbook.getSheetBySheetId(sheetId)!.getSheetName()
-  if (formulas.some((f) => quadraticFormulaError(f, host, cost))) return t('appFormulaTooExpensive')
+export function formulaCheck(runtime: UniverRuntime) {
+  let cost: FormulaCostSheet[]
+  return (sheetId: string, texts: string[]) => {
+    if (!texts.every(fitsFormula)) return t('appFormulaTooLong')
+    if (!texts.some(mayScan)) return
+    const workbook = runtime.univerAPI.getActiveWorkbook()!
+    cost ??= lazyFormulaCostSheets(workbook)
+    const host = workbook.getSheetBySheetId(sheetId)!.getSheetName()
+    if (texts.some((f) => quadraticFormulaError(f, host, cost))) return t('appFormulaTooExpensive')
+  }
 }
 
 /// Model/user-facing guard: null when the formula is fine, otherwise an

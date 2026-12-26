@@ -234,7 +234,8 @@ and by button, and still takes keys`.
 
 - Refresh, Refresh All, Edit PivotTable, slicers, timelines, GETPIVOTDATA and the assistant work on
   a PivotTable made since the file was opened as on one of the file, before and after a save.
-  Cache records use the same formatted dates as the row, column and report filter fields.
+  Cache records match the members of the row, column and report filter fields. A numeric
+  member keeps its serial when the field also supplies values or is formatted as a date later.
   A new PivotTable lives in the edit journal alone: each command reads its definition from there
   (`apps/sheets/src/renderer/sheet-pivots.ts`,
   `packages/xlsx-gateway/src/glad/pivot-definition.ts`) and writes what it changed back there, so

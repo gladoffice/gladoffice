@@ -11,7 +11,7 @@ import { areaText } from './move-references'
 type NewPivot = Omit<PivotAddition, 'worksheetPath' | 'sourceSheetName'>
 
 /** The two axes in one form: a single level may be given in the older one. */
-function axes(add: NewPivot) {
+export function pivotAxes(add: NewPivot) {
   const colItems = add.colLevelItems ?? (add.columnItems ? [add.columnItems] : [])
   const each = (items: readonly string[] = []) =>
     items.map((_, at): PivotAddRowLine => ({ t: 'data', members: [at] }))
@@ -49,7 +49,7 @@ function axisLines(levels: number, lines: readonly PivotAddRowLine[]): PivotLayo
 }
 
 export function newPivotDefinition(add: NewPivot, sourceSheet: string): PivotDefinition {
-  const { rows, cols, pages } = axes(add)
+  const { rows, cols, pages } = pivotAxes(add)
   const calculated = add.values.filter(({ formula }) => formula !== undefined)
   const formulas = calculated.map(({ formula }) =>
     formatPivotFormula(parsePivotFormula(formula!, add.fieldNames)),
@@ -132,7 +132,7 @@ export function pivotWithDefinition<T extends NewPivot>(
     from.flatMap(({ t, members, depth }) =>
       t === 'grand' ? [] : [{ t: t as 'data' | 'default', members: members.slice(0, depth) }],
     ) as { t: 'data' | 'default'; members: number[] }[]
-  const cols = axes(add).cols.fields
+  const cols = pivotAxes(add).cols.fields
   return {
     ...add,
     location,

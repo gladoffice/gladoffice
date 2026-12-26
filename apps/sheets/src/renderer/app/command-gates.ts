@@ -21,7 +21,7 @@ import { showToast } from '@gladoffice/ui/toast-bus'
 import { IAutoFillService } from '@univerjs/sheets'
 import { ISheetClipboardService } from '@univerjs/sheets-ui'
 import { holdToExcelLimits } from '../excel-limits'
-import { collectCellFormulaTexts, formulaRefusal } from '../formula-cost'
+import { collectCellFormulaTexts, formulaCheck } from '../formula-cost'
 import { iconSetSaveable, cfRuleUnsaveableReason } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
 import {
   AXIS_ATTR_MUTATIONS,
@@ -67,7 +67,7 @@ interface StructuralListenerDeps {
 function refused(deps: StructuralListenerDeps, sheetId: string, cells: unknown) {
   const reason =
     deps.lazyWorkbookRef.current &&
-    formulaRefusal(deps.runtime, sheetId, collectCellFormulaTexts(cells))
+    formulaCheck(deps.runtime)(sheetId, collectCellFormulaTexts(cells))
   if (reason) deps.setMessage(reason)
   return !!reason
 }
