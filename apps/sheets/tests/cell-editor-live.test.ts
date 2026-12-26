@@ -64,6 +64,24 @@ describe('Ctrl+Enter over rows a filter hides', () => {
     return grid
   }
 
+  it('Ctrl+Enter offsets formulas from the active cell across visible selections in one Undo step', async () => {
+    const before = 'a,b,c\r\nd,e,f\r\ng,h,i\r\n'
+    const grid = await filtered(before, [1])
+    await enter(grid, {
+      row: 2,
+      column: 2,
+      type: text('=D3+$D3+D$3+$D$3'),
+      fill: [column(0, 2), { ...column(2, 2), startColumn: 1, endColumn: 2 }],
+    })
+    expect(cell(grid)?.f).toBe('=B1+$D1+B$3+$D$3')
+    expect(cell(grid, 1)?.v).toBe('d')
+    expect(grid.sheet.getRange('A3:C3').getFormulas()).toEqual([
+      ['=B3+$D3+B$3+$D$3', '=C3+$D3+C$3+$D$3', '=D3+$D3+D$3+$D$3'],
+    ])
+    await grid.runtime.univerAPI.undo()
+    expect(await grid.save()).toBe(before)
+  })
+
   it('fills the rows that show and leaves the others, in one Undo step', async () => {
     const before = 'a,end\r\nb,end\r\nc,end\r\nd,end\r\ne,end\r\n'
     const grid = await filtered(before, [1, 2, 4])

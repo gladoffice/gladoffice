@@ -7,8 +7,11 @@ import {
   getVisibleRanges,
   SetRangeValuesCommand,
   SheetInterceptorService,
+  SheetsSelectionsService,
   type ISetRangeValuesCommandParams,
 } from '@univerjs/sheets'
+import { IEditorBridgeService } from '@univerjs/sheets-ui'
+import { offsetFormula } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { isManualCalculation } from './calc-options'
 import type { UniverRuntime } from './univer-state'
 
@@ -54,9 +57,32 @@ function fillShownRows(runtime: UniverRuntime): void {
     const entry = params as ISetRangeValuesCommandParams
     const { range, value, unitId, subUnitId } = entry
     // only the cell editor names its Undo step
-    if (!entry.redoUndoId || !range || range.startRow === range.endRow) return
-    const shown = injector.invoke((get) => getVisibleRanges([range], get, unitId, subUnitId))
+    if (!entry.redoUndoId || !range) return
+    // Ctrl+Enter passes the last selection's range itself. Enter creates a fresh range.
+    const selections = injector
+      .get(SheetsSelectionsService)
+      .getWorkbookSelections(unitId!)
+      .getCurrentSelections()
+    if (range !== selections.at(-1)?.range) return
     if (
+      selections.length === 1 &&
+      range.startRow === range.endRow &&
+      range.startColumn === range.endColumn
+    )
+      return
+    const cell = value as ICellData
+    const origin = injector.get(IEditorBridgeService).getEditCellState()!
+    const shown = injector.invoke((get) =>
+      getVisibleRanges(
+        selections.map((s) => s.range),
+        get,
+        unitId,
+        subUnitId,
+      ),
+    )
+    if (
+      !cell.f &&
+      selections.length === 1 &&
       shown.length === 1 &&
       shown[0]!.startRow === range.startRow &&
       shown[0]!.endRow === range.endRow
@@ -66,7 +92,13 @@ function fillShownRows(runtime: UniverRuntime): void {
     for (const { startRow, endRow, startColumn, endColumn } of shown)
       for (let row = startRow; row <= endRow; row += 1)
         for (let column = startColumn; column <= endColumn; column += 1)
-          cells.setValue(row, column, value as ICellData)
+          cells.setValue(
+            row,
+            column,
+            cell.f
+              ? { ...cell, f: offsetFormula(cell.f, row - origin.row, column - origin.column) }
+              : cell,
+          )
     entry.value = cells.getMatrix()
   })
 }

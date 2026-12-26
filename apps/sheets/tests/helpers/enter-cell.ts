@@ -12,7 +12,12 @@ import {
   type Workbook,
 } from '@univerjs/core'
 import { IFunctionService, LexerTreeBuilder } from '@univerjs/engine-formula'
-import { BEFORE_CELL_EDIT, SetRangeValuesMutation, SheetInterceptorService } from '@univerjs/sheets'
+import {
+  BEFORE_CELL_EDIT,
+  SheetsSelectionsService,
+  SetRangeValuesMutation,
+  SheetInterceptorService,
+} from '@univerjs/sheets'
 import type { FWorksheet } from '@univerjs/sheets/facade'
 import { EditingRenderController, IEditorBridgeService } from '@univerjs/sheets-ui'
 import type { UniverRuntime } from '../../src/renderer/univer-state'
@@ -31,7 +36,7 @@ export async function enterCell(
     column?: number
     type?: (doc: IDocumentData) => void
     dirty?: boolean
-    fill?: IRange
+    fill?: IRange | IRange[]
   } = {},
 ) {
   const injector = runtime.univer.__getInjector()
@@ -61,7 +66,12 @@ export async function enterCell(
   const listener = commands.onCommandExecuted(({ id }) => {
     if (id === SetRangeValuesMutation.id) writes += 1
   })
-  const selections = { getCurrentLastSelection: () => ({ range: fill }) }
+  const selections = injector.get(SheetsSelectionsService).getWorkbookSelections(at.unitId)
+  if (fill)
+    selections.setSelectionsOfWorksheet(
+      at.subUnitId,
+      [fill].flat().map((range) => ({ range, primary: null, style: null })),
+    )
   const inherited = Object.create(EditingRenderController.prototype, {
     _workbookSelections: { value: selections },
   })
