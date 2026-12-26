@@ -60,7 +60,7 @@ import { refuseTakenDefinedName } from '../workbook-names'
 import { aiBulkUndoGate, holdsVisuals } from '../univer-state'
 import { inOneStep } from '../undo-batch'
 import { lazyGateFailure, editPivotTarget } from '../plan-operations'
-import { deletedLines } from '../line-moves'
+import { commandLines } from '../line-moves'
 import { tableLinesFailure } from '../sheet-gates'
 import {
   absRangeRef,
@@ -158,7 +158,7 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       ? tableLinesFailure(
           state,
           op.sheetId,
-          deletedLines(runtime, {
+          commandLines(runtime, {
             id: 'sheet.command.remove-row',
             params: {
               subUnitId: op.sheetId,

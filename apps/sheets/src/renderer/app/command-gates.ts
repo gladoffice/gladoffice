@@ -50,7 +50,7 @@ import {
 } from '../app-constants'
 import { afterFullLoad } from '../after-full-load'
 import { holdsArrayResults } from '../held-formulas'
-import { deletedLines, partedTable, tableMoveRefusal } from '../line-moves'
+import { commandLines, partedTable, tableMoveRefusal } from '../line-moves'
 import { t } from '../i18n/locale'
 import { watchKeptState } from '../undo-batch'
 import { netAxisDelta } from '../view-transform'
@@ -176,17 +176,11 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
       }
     }
     if (STRUCTURAL_EDIT_COMMAND_PATTERN.test(event.id)) {
-      // Row/column inserts/removals and merges are allowed in every load
-      // mode: viewport reads translate screen ↔ file coordinates through
-      // the journaled operation stream (view-transform.ts), and the save
-      // replays the same stream against the file. Sheets carrying pivot
-      // tables are the exception — a shift would desync the baked pivot
-      // output from its definition.
       const subUnitId =
         (event.params as { subUnitId?: string } | undefined)?.subUnitId ??
         runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
       if (subUnitId === undefined) return
-      const refusal = structuralFailure(state, subUnitId, event.id, deletedLines(runtime, event))
+      const refusal = structuralFailure(state, subUnitId, event.id, commandLines(runtime, event))
       if (!refusal) return
       event.cancel = true
       setMessage(t(refusal.messageKey!))

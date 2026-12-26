@@ -359,11 +359,11 @@ export function refuseTablePaste(
   }
 }
 
-/** The rows or columns a command deletes, without the rows a filter hides. */
-export function deletedLines(runtime: UniverRuntime, command: ICommandInfo) {
+/** The rows or columns a command inserts or deletes, without the rows a filter hides. */
+export function commandLines(runtime: UniverRuntime, command: ICommandInfo) {
   const asked = { ...command, id: command.id.replace(/-by-range$/, '') }
   const moves = gridMoveOf(asked, undefined, runtime, null)?.moves ?? []
-  return moves.flatMap((move) => (move.kind === 'delete' ? [move] : []))
+  return moves.flatMap((move) => (move.kind === 'delete' || move.kind === 'insert' ? [move] : []))
 }
 
 /** The message for dragged rows that would part a table from its header or totals row, which the

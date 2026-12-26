@@ -6,7 +6,9 @@ import type { RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { Rectangle } from '@univerjs/core'
 import { MAX_PATCH_ENTRY_BYTES } from '../shared/desktop-api'
 import type { StringKey } from './i18n/locale'
-import { pivotAreas } from './sheet-pivots'
+import { pivotTaken, splitsPivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
+import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { pivotAreas, pivotDefinition, sheetPivots } from './sheet-pivots'
 import { tablesOn } from './table-references'
 import {
   isWholeInGrid,
@@ -79,14 +81,24 @@ export function pivotSourceFailure(
   return null
 }
 
-export function pivotSheetFailure(state: LazyWorkbookState, sheetId: string): GateFailure | null {
-  if (pivotAreas(state, sheetId).length > 0) {
+export function pivotSheetFailure(
+  state: LazyWorkbookState,
+  sheetId: string,
+  lines?: readonly Lines[],
+): GateFailure | null {
+  const blocked = lines
+    ? sheetPivots(state, sheetId).some(({ path, outputRef }) => {
+        const definition = pivotDefinition(state, path)
+        // Unread, it may have report filters above its output.
+        if (!definition) return true
+        const block = pivotTaken(parseRange(outputRef), definition.pageFields.length)
+        return lines.some(({ axis, at, count }) => splitsPivot(block, axis, at, count))
+      })
+    : pivotAreas(state, sheetId).length > 0
+  if (blocked) {
     const name = state.file.sheets.find((sheet) => sheet.id === sheetId)?.name ?? sheetId
     return {
-      reason:
-        `Sheet "${name}" contains a PivotTable — row/column inserts, deletions, and merges ` +
-        'are blocked there because a shift would desync the baked pivot output. ' +
-        'Make the change on a sheet without pivot tables.',
+      reason: `Sheet "${name}" contains a PivotTable. Insert or delete whole lines outside its output and report filters.`,
       messageKey: 'appPivotSheetNoStructural',
     }
   }
@@ -136,16 +148,24 @@ export function tableLinesFailure(
   return null
 }
 
-/** Why the grid's command `id` over rows, columns or a merge may not run; `deleted` are its lines. */
-export const structuralFailure = (
+export function structuralFailure(
   state: LazyWorkbookState,
   sheetId: string,
   id: string,
-  deleted: readonly Lines[],
-): GateFailure | null =>
-  pivotSheetFailure(state, sheetId) ??
-  pivotSourceFailure(state, sheetId, id) ??
-  tableLinesFailure(state, sheetId, deleted)
+  lines: readonly Lines[],
+): GateFailure | null {
+  const deleting = id.includes('remove-')
+  const shifts = id.endsWith('merge')
+    ? undefined
+    : deleting
+      ? lines.map((line) => ({ ...line, count: -line.count }))
+      : lines
+  return (
+    pivotSheetFailure(state, sheetId, shifts) ??
+    pivotSourceFailure(state, sheetId, id) ??
+    (deleting ? tableLinesFailure(state, sheetId, lines) : null)
+  )
+}
 
 /** What lazyGateFailure says of a subtotal. */
 export const subtotalFailure = (state: LazyWorkbookState, sheetId: string): GateFailure | null =>

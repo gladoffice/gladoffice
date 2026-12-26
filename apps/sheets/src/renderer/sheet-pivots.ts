@@ -4,6 +4,7 @@
 // alone, which the save writes and Undo keeps: its definition is read from there each time.
 import { type IRange, Rectangle } from '@univerjs/core'
 import { newPivotDefinition } from '@gladoffice/xlsx-gateway/glad/pivot-definition'
+import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { shiftCellArea } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { pivotSourceAfter } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
@@ -102,21 +103,33 @@ export function pivotSourceSheetId(state: LazyWorkbookState, path: string): stri
   )
 }
 
-/** What the journal's PivotTables read on a sheet goes with the rows inserted there, and back with
- *  Undo; for one of the file pivotDefinition moves it. */
 export function movePivotSources(
-  { editJournal: { pivotAdds, pivotRefreshUpdates } }: LazyWorkbookState,
+  state: LazyWorkbookState,
   sheetId: string,
   op: StructuralJournalOp,
 ): void {
-  const moved = (add: WorkbookPivotAdd): WorkbookPivotAdd =>
-    add.sourceSheetId === sheetId
-      ? { ...add, sourceArea: shiftCellArea(add.sourceArea, [op]) ?? add.sourceArea }
-      : add
+  const { pivotAdds, pivotRefreshUpdates } = state.editJournal
+  const shift = (area: WorkbookPivotAdd['location']) => shiftCellArea(area, [op])!
+  const moved = (add: WorkbookPivotAdd): WorkbookPivotAdd => {
+    if (add.sourceSheetId === sheetId) add = { ...add, sourceArea: shift(add.sourceArea) }
+    return add.sheetId === sheetId ? { ...add, location: shift(add.location) } : add
+  }
   for (const [at, add] of pivotAdds.entries()) pivotAdds[at] = moved(add)
-  for (const [path, update] of pivotRefreshUpdates)
+  for (const [path, update] of pivotRefreshUpdates) {
     if (update.relayout)
       pivotRefreshUpdates.set(path, { ...update, relayout: moved(update.relayout) })
+  }
+  const sheet = sheetOf(state, sheetId)
+  if (!sheet) return
+  for (const range of sheet.pivotRanges) Object.assign(range, shift(range))
+  for (const pivot of sheet.pivotTables) {
+    const outputRef = areaText(shift(parseRange(pivot.outputRef)))
+    pivot.outputRef = outputRef
+    const definition = state.pivotDefinitions.get(pivot.path)
+    if (definition) state.pivotDefinitions.set(pivot.path, { ...definition, outputRef })
+    const update = pivotRefreshUpdates.get(pivot.path)
+    if (update) pivotRefreshUpdates.set(pivot.path, { ...update, newOutputRef: outputRef })
+  }
 }
 
 /** The definitions of a sheet's PivotTables that are loaded, for GETPIVOTDATA. */

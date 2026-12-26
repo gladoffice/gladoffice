@@ -424,7 +424,8 @@ From the documents-and-sheets trial (2026-12-11). No feature switch: these fix e
   same block (`Inserting above moves both filters and deleting the gap fails`,
   `sheet apply protects a report filter after inserting rows`).
   The same check applies to rows inserted by a subtotal (`a subtotal cannot insert rows inside a PivotTable on another sheet`).
-  The editor changes no lines on a sheet with a PivotTable.
+  The grid uses the same rule for whole rows and columns (editors/spreadsheet-screen.md).
+  The source can share the output sheet (`inserting above a pivot on its source sheet moves both ranges`).
 - A save checks room for a growing PivotTable and writes its new extent after moving rows
   and columns, before writing the totals. A layout edit and the cells share the same list of
   number formats. An untouched PivotTable stays byte for byte

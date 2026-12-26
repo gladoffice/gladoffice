@@ -1449,7 +1449,6 @@ export async function planCellEditsToXlsx(
     if (ops.length === 0) continue
     for (const cachePath of await ours.movePivotSources(
       pkg,
-      worksheetPaths.get(sheetName),
       { sheetName, ops },
       pivotCacheDefinitionPaths,
       pivotRefreshUpdates,

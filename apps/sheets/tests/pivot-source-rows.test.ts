@@ -191,3 +191,56 @@ it('a definition that comes after rows were inserted reads the moved source', as
   await f.command('univer.command.undo')
   expect(source()).toBe('A1:C5')
 })
+
+it('Refresh and Undo follow the moved output', async () => {
+  ;(await reopened())()
+  f.select('A1', 'total')
+  const sheet = f.sheet('total')
+  const location = async () =>
+    (await f.saved()).parts[path]!.match(/<location\b[^>]*ref="([^"]+)"/)![1]
+  sheet.insertRowsBefore(0, 2)
+  sheet.insertColumnsBefore(0, 1)
+  expect(await location()).toBe('G3:H6')
+  await f.command('univer.command.undo')
+  expect(await location()).toBe('F3:G6')
+  await f.command('univer.command.redo')
+  f.worksheet.getRange('C2').setValue(10)
+  refreshPivotTables(ctx, 'total')
+  expect(sheet.getRange('H6').getValue()).toBe(24)
+  expect(await location()).toBe('G3:H6')
+  sheet.deleteRows(0, 2)
+  sheet.deleteColumns(0, 1)
+  expect(await location()).toBe('F1:G4')
+  expect(sheet.getRange('G4').getValue()).toBe(24)
+})
+
+it('two PivotTables move independently with their report filters', async () => {
+  const row = (op: 'insert_rows' | 'delete_rows', row: number) =>
+    f.runOps([{ op, sheetId: 'total', count: 1, row }])
+  const column = (column: string) =>
+    f.runOps([{ op: 'insert_cols', sheetId: 'total', count: 1, column }])
+  f.select('A1', 'total')
+  const added = await f.runOps([
+    {
+      op: 'add_pivot',
+      sheetId: 'data',
+      targetSheetId: 'total',
+      sourceRange: 'A1:C5',
+      targetCell: 'H10',
+      rowFields: ['Region'],
+      pageFields: [{ field: 'Rep' }],
+      values: [{ field: 'Sales', agg: 'sum' }],
+    },
+  ])
+  expect(added).toMatchObject({ ok: true })
+  expect((await row('insert_rows', 10)).ok).toBe(true)
+  expect((await column('H')).ok).toBe(true)
+  expect((await row('insert_rows', 12)).ok).toBe(false)
+  expect((await row('delete_rows', 11)).ok).toBe(false)
+  expect((await column('J')).ok).toBe(false)
+  const { parts } = await f.saved()
+  expect(parts[path]).toContain('ref="F1:G4"')
+  expect(parts['xl/pivotTables/pivotTable2.xml']).toContain('ref="I13:J16"')
+  expect(parts['xl/worksheets/sheet2.xml']).toContain('r="I11"')
+  expect(f.sheet('total').getRange('I11').getValue()).toBe('Rep')
+})

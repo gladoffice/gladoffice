@@ -60,7 +60,7 @@ export function moveCells(
   xmls: Map<string, string>,
   sheet: string,
   op: CellMoveOp,
-  tables: Tables,
+  tables: Tables = [],
 ): string[] {
   const after = tables.flatMap((table) => {
     const range = shiftCellArea(table.range, [op])

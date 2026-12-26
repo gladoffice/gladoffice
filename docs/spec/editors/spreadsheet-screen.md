@@ -263,15 +263,15 @@ and by button, and still takes keys`.
   `packages/xlsx-gateway/src/glad/pivot-definition.ts`) and writes what it changed back there, so
   the save writes it once and Undo takes the change and then the PivotTable back. Until 2026-12-24
   they needed the workbook saved and opened again.
-- The same limits hold: its cells are not edited, on its sheet no row, column or cell is inserted or
-  deleted, and no row dragged, nor on the sheet of its source, except inserted rows. The refusal says why and what helps: another sheet or
-  a copy of the data. Until then a row inserted above it was accepted, and the save wrote the
-  PivotTable at its old cells. Subtotal, which inserts rows, is refused before it writes: beside a
-  PivotTable of the file, or in its source, it wrote its totals over the data.
+- Whole rows above a PivotTable and columns to its left carry its output and report filters
+  with them on insertion, deletion, Undo and Redo. Lines below or to the right leave it in place.
+  The grid, sheet apply and save use `splitsPivot` to refuse cuts through any body, filter or gap.
+  Refresh writes at the moved location. Cell shifts, merges and dragged rows stay blocked.
+  The editor refuses Subtotal before it can overwrite data on the output or source sheet.
 - The cells of a PivotTable, new or the file's, are not cleared, sorted or split into columns, as in
   Excel; a selection that holds the whole of it can be cleared. Until 2026-12-25 the grid did all of
   it, and Refresh then gave numbers without labels.
-- Rows can be inserted in the source sheet of a PivotTable that stands on another sheet. The area it
+- Rows can be inserted in a PivotTable source even when the output shares its sheet. The area it
   reads goes with the cells, as a table does: rows above its first row move it, rows between its first
   and last row widen it, and rows below it change nothing. The editor moves the area where each kind
   keeps it (`movePivotSources`, `apps/sheets/src/renderer/sheet-pivots.ts`): in the journal for a new
@@ -281,10 +281,9 @@ and by button, and still takes keys`.
   in a cache it writes anew for an edited one, whose area is the final one already; a new one is
   written after the rows. One rule serves both (`pivotSourceAfter`,
   `packages/xlsx-gateway/src/glad/sheet-positions.ts`): only inserted rows move the area, so a source
-  that was cut and pasted is still read where it was. The save refuses the rows where any PivotTable
-  stands on that sheet, as the editor does. The new rows count at the next Refresh, and everything else
-  that inserts or deletes there stays refused, also on the sheet of a table that a PivotTable reads by
-  its name, Subtotal too, in the CLI as in the editor.
+  that was cut and pasted is still read where it was. New rows count at the next Refresh.
+  Other insertions and deletions stay refused, including Subtotal and changes to a source
+  table referenced by name, in the CLI as in the editor.
 - A new PivotTable is not laid over another one, nor over its report filters: they take two columns
   above its body and the blank row between (`pivotTaken`,
   `packages/xlsx-gateway/src/glad/pivot-place.ts`, for the editor and the CLI). Until 2026-12-25 only
@@ -330,9 +329,9 @@ laid over the report filters of another one` (the CLI: `addPivot refuses to lie 
 of one before it in the batch`, `packages/cli/tests/xlsx-trial-ops.test.ts`), `Refresh All
 leaves out a PivotTable whose sheet was deleted`, `a PivotTable laid out anew` (`leaves the cells
 beside it that neither layout has`, `is refused over a formula that shows an empty text`), `a function kept from the first render reads and
-changes the panels there are now` (`apps/sheets/tests/live-state.test.ts`), `rows do not move and
-the sheet is not copied under a new PivotTable, as under a file's`
-  (`apps/sheets/tests/new-pivot.test.ts`).
+changes the panels there are now` (`apps/sheets/tests/live-state.test.ts`), `a new PivotTable refuses a cut and a sheet copy`
+  (`apps/sheets/tests/new-pivot.test.ts`), `Refresh and Undo follow the moved output`,
+  `two PivotTables move independently with their report filters` (`apps/sheets/tests/pivot-source-rows.test.ts`).
 
 ### Browser tests
 

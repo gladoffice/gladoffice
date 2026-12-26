@@ -32,6 +32,7 @@ function lazyState(overrides: Record<string, unknown> = {}): LazyWorkbookState {
         {
           id: 'sh2',
           name: 'Pivot',
+          pivotTables: [{ path: 'report', outputRef: 'A1:C5' }],
           cellImages: [],
           tables: [],
           rowCount: 10,
@@ -41,6 +42,7 @@ function lazyState(overrides: Record<string, unknown> = {}): LazyWorkbookState {
       ],
       visuals: [],
     },
+    pivotDefinitions: new Map([['report', { sourceSheet: 'Other', pageFields: [] }]]),
     editJournal: {
       ...createEditJournal(),
       cells: new Map(),
@@ -80,7 +82,7 @@ describe('lazyGateError', () => {
     'blocks %s on a pivot sheet and names it',
     (op) => {
       const state = lazyState()
-      const error = lazyGateError(state, { op, sheetId: 'sh2', row: 6, count: 1 })
+      const error = lazyGateError(state, { op, sheetId: 'sh2', row: 3, count: 1 })
       expect(error).toContain('Pivot')
       expect(error).toContain('PivotTable')
       expect(lazyGateError(state, { op, sheetId: 'sh1', row: 6, count: 1 })).toBeNull()
@@ -388,7 +390,7 @@ describe('proposeOperations: gate rejection (lazy workbook)', () => {
   }
 
   it('rejects structural ops on a pivot sheet at propose time', () => {
-    const outcome = propose(lazyState(), { op: 'insert_rows', sheetId: 'sh2', row: 8, count: 1 })
+    const outcome = propose(lazyState(), { op: 'insert_rows', sheetId: 'sh2', row: 3, count: 1 })
     expect(outcome.ok).toBe(false)
     if (!outcome.ok) expect(outcome.error).toContain('PivotTable')
   })

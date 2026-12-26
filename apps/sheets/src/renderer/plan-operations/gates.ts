@@ -177,7 +177,25 @@ export function lazyGateFailure(
   const sourceFailure = pivotSourceFailure(state, sheetId, operation.op)
   if (sourceFailure) return sourceFailure
   if (PIVOT_GATED_OPS.has(operation.op)) {
-    const failure = pivotSheetFailure(state, sheetId)
+    const lines =
+      operation.op === 'insert_rows' || operation.op === 'delete_rows'
+        ? [
+            {
+              axis: 'row' as const,
+              at: operation.row - 1,
+              count: operation.op === 'insert_rows' ? operation.count : -operation.count,
+            },
+          ]
+        : operation.op === 'insert_cols' || operation.op === 'delete_cols'
+          ? [
+              {
+                axis: 'column' as const,
+                at: columnIndex(operation.column),
+                count: operation.op === 'insert_cols' ? operation.count : -operation.count,
+              },
+            ]
+          : undefined
+    const failure = pivotSheetFailure(state, sheetId, lines)
     if (failure) return failure
     if (operation.op === 'merge_cells') {
       // The save gateway refuses this (shiftTablePart); fail before the merge

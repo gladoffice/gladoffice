@@ -154,13 +154,14 @@ describe('sheet apply: the trial ops', () => {
     expect(await part(out, cache)).toContain('ref="A1:C6"')
   })
 
-  it('rows are not inserted where a pivot stands on its own source sheet', async () => {
+  it('inserting above a pivot on its source sheet moves both ranges', async () => {
     const out = await budget()
     const beside = { ...PIVOT, targetSheet: 'Expenses', targetCell: 'F1' }
     expect((await apply(out, [beside])).code).toBe(0)
     const r = await apply(out, [{ op: 'insertRows', sheet: 'Expenses', row: 1, count: 1 }])
-    expect(r.code).not.toBe(0)
-    expect(r.stdout).toContain('reads its source data from')
+    expect(r.code, r.stdout).toBe(0)
+    expect(await part(out, 'xl/pivotTables/pivotTable1.xml')).toMatch(/<location\b[^>]*ref="F2:/)
+    expect(await part(out, 'xl/pivotCache/pivotCacheDefinition1.xml')).toContain('ref="A2:C5"')
   })
 
   it('rows and columns go in and out beside a pivot on another sheet than its source, not inside', async () => {

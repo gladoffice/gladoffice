@@ -183,7 +183,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Insert rows inside a filter, filter another column, Undo both: two data rows stay hidden on screen and in the file — done, undo-steps.test.ts
     - [x] A row hidden by hand between a filter's old and new place is shown again in the file after the filter is dragged; a dragged filter loses its sort mark and hidden buttons there (by report) — done, filter-kept-criteria.test.ts
     - [ ] Sheets blocks column changes and row deletions in PivotTable sources. Decide how to handle a deleted header and restore the range on Undo (`sheet-pivots.ts`).
-      - [ ] On the PivotTable’s own sheet, the grid cannot move the output and report filters with rows or columns inserted beside them (`sheet-pivots.ts`).
     - [x] A table cut and pasted onto another table is refused only by the save, not at once as the drag is (laysTableOnTable) — done, table-paste.test.ts
     - [x] A formula nested or chained about 4,000 deep stops every calculation without a word — done, gone already (6abc6b9e3d)
     - [x] Sheets: only a sheet's first table can be filtered — done, d2fd512ffa

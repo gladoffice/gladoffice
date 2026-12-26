@@ -161,30 +161,20 @@ export async function partsOfSheet(
   return out
 }
 
-/** Whether lines move in a way a pivot's source on the sheet does not follow: all but inserted rows,
- *  and those too where a pivot stands on the sheet, as they could part it. */
-export async function holdsPivotSources(
-  pkg: SavePackage,
-  path: string | undefined,
-  ops: readonly StructuralOp[],
-): Promise<boolean> {
-  const lines = ops.filter(isLineMove)
-  if (lines.some(({ kind }) => kind !== 'insert-rows')) return true
-  return lines.length > 0 && (await partsOfSheet(pkg, path, 'pivotTable')).size > 0
-}
+export const holdsPivotSources = (ops: readonly StructuralOp[]) =>
+  ops.some((op) => isLineMove(op) && op.kind !== 'insert-rows')
 
 /** Moves the areas that `caches` read on a sheet with the rows inserted there. Returns the caches
  *  still to be checked: all of them where no source may follow. One in `placed` is written by this
  *  save, with its final area. */
 export async function movePivotSources(
   pkg: SavePackage,
-  sheetPath: string | undefined,
   { sheetName, ops }: { readonly sheetName: string; readonly ops: readonly StructuralOp[] },
   caches: readonly string[],
   placed: readonly { readonly cachePath: string; readonly relayout?: unknown }[],
   touched: Set<string>,
 ): Promise<readonly string[]> {
-  if (await holdsPivotSources(pkg, sheetPath, ops)) return caches
+  if (holdsPivotSources(ops)) return caches
   for (const path of caches) {
     if (placed.some(({ cachePath, relayout }) => relayout && cachePath === path)) continue
     const xml = await pkg.readText(path)

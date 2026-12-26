@@ -541,12 +541,13 @@ describe.each([
     )
   })
 
-  it("rows do not move and the sheet is not copied under a new PivotTable, as under a file's", async () => {
+  it('a new PivotTable refuses a cut and a sheet copy', async () => {
     f.messages.length = 0
+    f.select('A1')
     await f.command('sheet.command.insert-row-after')
     await f.command('sheet.command.copy-sheet')
     expect(f.messages).toEqual([t('appPivotSheetNoStructural'), t('appPivotSheetNoDuplicate')])
-    const outcome = await f.runOps([{ op: 'insert_rows', sheetId: 'data', row: 1, count: 1 }])
+    const outcome = await f.runOps([{ op: 'insert_rows', sheetId: 'data', row: 2, count: 1 }])
     expect(outcome.ok).toBe(false)
     expect(cells('F4:G4')[0]![1]).toBe(15)
     expect(await saved()).toEqual([{ at: 'F1:G4', source: 'Data!A1:C5', rows: [['East', 'West']] }])

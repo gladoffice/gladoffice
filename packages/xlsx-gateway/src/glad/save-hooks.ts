@@ -174,7 +174,7 @@ export async function applyEntry(
   { sheetName, ops }: { readonly sheetName: string; readonly ops: readonly StructuralOp[] },
   pivotCaches: readonly string[],
 ): Promise<{ readonly done: readonly string[]; readonly lines: readonly StructuralOp[] }> {
-  if (pivotCaches.length > 0 && (await holdsPivotSources(pkg, path, ops))) {
+  if (pivotCaches.length > 0 && holdsPivotSources(ops)) {
     const names = [...(await tablesOnSheet(pkg, path)).values()]
     const tables = new Set(names.map((name) => name.toLowerCase()))
     for (const cache of pivotCaches)
