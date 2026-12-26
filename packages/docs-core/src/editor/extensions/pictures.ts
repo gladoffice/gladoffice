@@ -483,13 +483,18 @@ export const zoomOf = (el: Element) => {
  * Inline images (no imageWrap) are auto-converted to anchor on drag start
  * with square wrap and the initial offset derived from the drag delta.
  */
-/** Is the point on an actual text glyph (not just inside a text block's box)? */
-function pointOnTextGlyph(x: number, y: number): boolean {
+/** where in the page's text a press at the point puts the caret */
+export function caretFromPoint(x: number, y: number) {
   // the standard call first; caretRangeFromPoint is WebKit's, missing from older Firefox
   const at = document.caretPositionFromPoint?.(x, y)
-  const range = at ? null : document.caretRangeFromPoint?.(x, y)
-  const tn = at ? at.offsetNode : range?.startContainer
-  const offset = at ? at.offset : (range?.startOffset ?? 0)
+  if (at) return { node: at.offsetNode, offset: at.offset }
+  const range = document.caretRangeFromPoint?.(x, y)
+  return range ? { node: range.startContainer, offset: range.startOffset } : null
+}
+
+/** Is the point on an actual text glyph (not just inside a text block's box)? */
+function pointOnTextGlyph(x: number, y: number): boolean {
+  const { node: tn, offset = 0 } = caretFromPoint(x, y) ?? {}
   // `Node` in this module is TipTap's node class, so use the DOM Text check
   if (!(tn instanceof Text)) return false
   const probe = document.createRange()

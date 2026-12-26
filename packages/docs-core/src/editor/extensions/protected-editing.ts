@@ -24,6 +24,7 @@ import { notExported } from '../not-exported'
 import { namePastedMissing } from '../paste-source'
 import { textboxBoxStyle, textboxIsFilled } from '../protected-render'
 import { textboxSubExtensions } from './inline-nodes'
+import { caretFromPoint } from './pictures'
 // added where a box's editor mounts: in inline-nodes' module-level list it closed an import
 // cycle through pictures.ts that ran the list before this extension existed (office page)
 import { RunPictureExtension } from './run-picture-plugin'
@@ -128,7 +129,15 @@ export function wireProtectedInteractionMode(
     if (!content || !dom.contains(content)) return
     setEditing(true)
     // the press before it selected the block, which left the focus with the document
-    if (!content.contains(document.activeElement)) content.focus()
+    if (content.contains(document.activeElement)) return
+    // a text box takes no focus itself, only the editor in it
+    const field = content.querySelector<HTMLElement>('.ProseMirror') ?? content
+    field.focus()
+    const selection = getSelection()
+    // a word or a stretch that the mouse selected stays
+    if (!selection || (!selection.isCollapsed && field.contains(selection.anchorNode))) return
+    const at = caretFromPoint(event.clientX, event.clientY)
+    if (at && field.contains(at.node)) selection.collapse(at.node, at.offset)
   }
   const onDocumentMouseDown = (event: MouseEvent) => {
     const target = event.target

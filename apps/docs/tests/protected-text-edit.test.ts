@@ -98,6 +98,40 @@ describe('protected field and formula editing', () => {
     }
   })
 
+  const BOX =
+    '<w:p><w:r><w:t>Beside the box</w:t></w:r><w:r><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">' +
+    '<mc:Choice Requires="wps"><w:drawing><wp:anchor><wp:extent cx="3000000" cy="1000000"/>' +
+    '<a:graphic><a:graphicData><wps:wsp xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">' +
+    '<wps:spPr><a:xfrm><a:ext cx="3000000" cy="1000000"/></a:xfrm></wps:spPr>' +
+    '<wps:txbx><w:txbxContent><w:p><w:r><w:t>In the box</w:t></w:r></w:p></w:txbxContent></wps:txbx>' +
+    '</wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></mc:Choice><mc:Fallback/></mc:AlternateContent></w:r></w:p>'
+  async function onPage(bodyXml: string, act: (editor: Editor) => void) {
+    const { blocks } = await parseDocx(await buildDocx({ bodyXml }))
+    const element = document.body.appendChild(document.createElement('div'))
+    const editor = new Editor({
+      element,
+      extensions: editorExtensions,
+      content: blocksToPmDoc(blocks) as never,
+    })
+    try {
+      act(editor)
+    } finally {
+      editor.destroy()
+      element.remove()
+    }
+  }
+  const press = (target: Element, ...types: string[]) => {
+    for (const type of types)
+      target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0 }))
+  }
+
+  it('a double-click on the text of a text box puts the focus into the box', () =>
+    onPage(BOX, (editor) => {
+      const box = editor.view.dom.querySelector('.doc-textbox')!
+      press(box, 'mousedown', 'dblclick')
+      expect(document.activeElement).toBe(box.querySelector('.doc-textbox-editor'))
+    }))
+
   it('saving commits a field only after input and releases its old key handler', async () => {
     const parsed = await parseDocx(await buildDocx({ bodyXml: TOC }))
     const editor = new Editor({
