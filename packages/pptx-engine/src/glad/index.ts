@@ -17,9 +17,6 @@ export {
   type ChartBook,
   chartPartOf,
   putChartBook,
-  placeAt,
-  rangeOf,
-  seriesXml,
   replacedChartWorkbooks,
 } from './chart-book'
 export {
