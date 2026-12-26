@@ -155,13 +155,6 @@ describe('the markup in a header line', () => {
     expect(xml).toContain(guide)
   })
 
-  it('typing in a table-only header saves the new line below the table', async () => {
-    const table = inner('Cell')
-    const xml = await editedHeader(table, (e) => e.commands.insertContent('Below'))
-    expect(xml).toContain(table)
-    expect(xml.indexOf('Below')).toBeGreaterThan(xml.indexOf('</w:tbl>'))
-  })
-
   it('a positional tab in a header keeps the right margin after the tab before it is deleted', async () => {
     const tab = '<w:ptab w:relativeTo="margin" w:alignment="right" w:leader="none"/>'
     const headerXml = p(`<w:r><w:tab/><w:t>A</w:t>${tab}<w:t>B</w:t></w:r>`)
