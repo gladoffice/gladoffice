@@ -302,6 +302,8 @@ export default {
   pickerFailedDownload:
     'Dialog simpan browser tidak terbuka, jadi “{name}” diunduh sebagai gantinya. Periksa unduhan browser Anda.',
   savedName: '“{name}” disimpan.',
+  savedWithoutFonts:
+    'Disimpan. Perangkat lain mungkin menampilkan font yang berbeda karena {fonts} tidak dapat disematkan.',
   downloadedButNoRecovery:
     'Unduhan dimulai, tetapi salinan pemulihan di browser tidak dapat diperbarui: {error}',
   savedButNoRecovery:

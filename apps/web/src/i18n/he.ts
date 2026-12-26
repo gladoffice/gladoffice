@@ -294,6 +294,8 @@ export default {
   pickerFailedDownload:
     'חלון השמירה של הדפדפן לא נפתח, ולכן “{name}” מורד במקום זאת. יש לבדוק בהורדות של הדפדפן.',
   savedName: '“{name}” נשמר.',
+  savedWithoutFonts:
+    'נשמר. במכשירים אחרים ייתכן שיוצגו גופנים אחרים, כי לא ניתן היה להטביע את {fonts}.',
   downloadedButNoRecovery: 'ההורדה התחילה, אבל לא ניתן לעדכן את עותק השחזור בדפדפן: {error}',
   savedButNoRecovery: 'הקובץ נשמר, אבל לא ניתן לעדכן את עותק השחזור בדפדפן: {error}',
   saveFailed: 'לא ניתן לשמור את “{name}”: {error}',

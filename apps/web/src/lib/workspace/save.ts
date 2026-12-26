@@ -695,6 +695,7 @@ export async function saveTab(
     // what a Save As in another format changed, in the user's language; not file data
     const {
       notices = [],
+      unembedded,
       saveAsFormat,
       firstTitle,
       infoDropped,
@@ -814,6 +815,12 @@ export async function saveTab(
     const result = platform.files.lastSaveResult(saved.id) ?? unrecorded?.result
     if (unrecorded) notifyUnrecorded(unrecorded)
     else notify(savedNotice(result, saved.name))
+    // the person's own saves say it, once for each set of fonts
+    if (unembedded && !options.agent) {
+      const fonts = unembedded.sort().join(', ')
+      if (fonts && fonts !== tab.unembedded) notify(t('savedWithoutFonts', { fonts }))
+      tab.unembedded = fonts
+    }
     for (const notice of notices) notify(notice)
     if (!unrecorded) forgetCopies(tab, obsolete)
     // an adopt that would reopen the tab on a file without an edit made while it was written

@@ -161,8 +161,6 @@ describe('font embedding in the artboard editor', () => {
   })
 
   it('a save names the fonts it could not embed, a recovery copy says nothing', async () => {
-    const said =
-      'Exported. Not embedded, so other devices may show another font: Test Sans, Other Sans'
     const kept = ['Test Sans', 'Other Sans'].map((family): KeptFamily => ({
       family,
       reason: 'unreadable',
@@ -177,8 +175,8 @@ describe('font embedding in the artboard editor', () => {
       kind: 'deck' as const,
       fonts: { embed: true, scope: 'characters' as const },
     }
-    const sources: [Partial<ArtboardEditorContext>, string][] = [
-      [{ file: await fontFile() }, said],
+    const sources: [Partial<ArtboardEditorContext>, string | undefined][] = [
+      [{ file: await fontFile() }, undefined],
       [
         {
           file: { id: 'd', name: 'Deck.pptx', bytes: pptx, mimeType: '', lastModified: 0 },
@@ -189,22 +187,25 @@ describe('font embedding in the artboard editor', () => {
             save: async () => ({ bytes: pptx, skipped: 2 }),
           }),
         },
-        `${said}. 2 elements could not be exported to PowerPoint`,
+        '2 elements could not be exported to PowerPoint',
       ],
     ]
     for (const [over, notice] of sources) {
       const handle = await mountEditor(container(), context(over))
       vi.mocked(embedFaces).mockResolvedValue({ faces: [], kept })
       clearToast()
-      await handle.save({ background: true })
+      expect((await handle.save({ background: true })).unembedded).toBeUndefined()
       expect(lastToast()).toBeNull()
-      await handle.save()
+      expect((await handle.save()).unembedded).toEqual(['Test Sans', 'Other Sans'])
       expect(lastToast()?.text).toBe(notice)
+      if (over.fromPptx)
+        expect((await handle.exportAs!('pptx')).notices).toEqual([
+          'Exported. Not embedded, so other devices may show another font: Test Sans, Other Sans. ' +
+            notice,
+        ])
       // the next one could: nothing is left to say of the fonts
       vi.mocked(embedFaces).mockResolvedValue({ faces: [], kept: [] })
-      clearToast()
-      await handle.save()
-      expect(lastToast()?.text ?? '').not.toContain('Not embedded')
+      expect((await handle.save()).unembedded).toEqual([])
       handle.dispose()
     }
   })

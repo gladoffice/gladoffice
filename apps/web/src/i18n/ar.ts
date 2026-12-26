@@ -298,6 +298,7 @@ export default {
   pickerFailedDownload:
     'تعذّر فتح مربع حوار الحفظ في المتصفح، لذلك يجري تنزيل «{name}» بدلاً من ذلك. تحقق من تنزيلات المتصفح.',
   savedName: 'تم حفظ «{name}».',
+  savedWithoutFonts: 'تم الحفظ. قد تعرض الأجهزة الأخرى خطوطًا مختلفة لتعذّر تضمين {fonts}.',
   downloadedButNoRecovery: 'بدأ التنزيل، لكن تعذّر تحديث نسخة الاسترداد في المتصفح: {error}',
   savedButNoRecovery: 'تم حفظ الملف، لكن تعذّر تحديث نسخة الاسترداد في المتصفح: {error}',
   saveFailed: 'تعذّر حفظ «{name}»: {error}',

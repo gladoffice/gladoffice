@@ -305,6 +305,8 @@ export default {
   pickerFailedDownload:
     'No se abrió el cuadro de diálogo de guardado del navegador, así que se está descargando «{name}» en su lugar. Revisa las descargas del navegador.',
   savedName: 'Se guardó «{name}».',
+  savedWithoutFonts:
+    'Guardado. Otros dispositivos pueden mostrar fuentes diferentes porque no se pudo incrustar {fonts}.',
   downloadedButNoRecovery:
     'La descarga se inició, pero no se pudo actualizar la copia de recuperación del navegador: {error}',
   savedButNoRecovery:

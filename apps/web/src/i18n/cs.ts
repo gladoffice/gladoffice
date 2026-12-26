@@ -302,6 +302,8 @@ export default {
   pickerFailedDownload:
     'Dialog pro uložení v prohlížeči se neotevřel, proto se místo toho stahuje „{name}“. Zkontrolujte stažené soubory v prohlížeči.',
   savedName: '„{name}“ uloženo.',
+  savedWithoutFonts:
+    'Uloženo. Na jiných zařízeních se mohou zobrazit jiná písma, protože se nepodařilo vložit {fonts}.',
   downloadedButNoRecovery:
     'Stahování začalo, ale kopii pro obnovení v prohlížeči se nepodařilo aktualizovat: {error}',
   savedButNoRecovery:

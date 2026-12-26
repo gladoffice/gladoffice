@@ -6,8 +6,8 @@
 // (docs/spec/fly-through.md, 5), in one toast (the CLI's warnings say the same: exports/design.ts).
 import { t } from '../i18n'
 
-/** A save's one notice: the fonts it could not embed (font-embedding.md, 4), then `losses`. */
-export const saveNotice = (fonts: readonly string[], losses: string | null): string => {
+/** An export's one notice: the fonts it could not embed (font-embedding.md, 4), then `losses`. */
+export const exportNotice = (fonts: readonly string[], losses: string | null): string => {
   const list = { fonts: fonts.join(', ') }
   const said = t('Exported. Not embedded, so other devices may show another font: {fonts}', list)
   return [fonts.length && said, losses].filter(Boolean).join('. ')

@@ -278,6 +278,7 @@ export function createDocumentLifecycle(
    */
   async function serializeDocument(options?: {
     embedFonts?: boolean
+    left?: string[]
     recovery?: boolean
     /** called in the same step as the document is read, for the shell's revision */
     onSnapshot?: () => void

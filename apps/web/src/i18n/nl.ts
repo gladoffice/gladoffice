@@ -304,6 +304,8 @@ export default {
   pickerFailedDownload:
     'Het opslagvenster van de browser is niet geopend, dus ‘{name}’ wordt in plaats daarvan gedownload. Controleer de downloads van je browser.',
   savedName: '‘{name}’ opgeslagen.',
+  savedWithoutFonts:
+    'Opgeslagen. Op andere apparaten kunnen andere lettertypen worden weergegeven, omdat het insluiten van {fonts} niet is gelukt.',
   downloadedButNoRecovery:
     'De download is gestart, maar de herstelkopie in de browser kon niet worden bijgewerkt: {error}',
   savedButNoRecovery:

@@ -11,11 +11,15 @@ import { ui } from '../uiState.svelte'
 import ExportDialog from './ExportDialog.svelte'
 import { lastToast } from '../../../dev/src/toasts'
 
-const { saveExport } = vi.hoisted(() => ({ saveExport: vi.fn(async () => true) }))
+const config = vi.hoisted(() => ({
+  saveExport: vi.fn(async () => true),
+  toPptx: undefined as import('../config').EditorConfig['toPptx'],
+}))
+const { saveExport } = config
 /** the pages each writer was handed: [format, page ids, page indexes] */
 const handed = vi.hoisted(() => [] as [string, string[], number[] | undefined][])
 const ids = (doc: ArtboardDocument) => doc.pages.map((p) => p.id)
-vi.mock('../config', () => ({ getEditorConfig: () => ({ saveExport }) }))
+vi.mock('../config', () => ({ getEditorConfig: () => config }))
 // the packer itself is tested in export/html/astro.test.ts; the writers in their own tests
 vi.mock('../../export/dialog-exports', async (original) => ({
   ...(await original<typeof import('../../export/dialog-exports')>()),
@@ -86,6 +90,7 @@ vi.mock('../../export/video', () => ({
 }))
 
 afterEach(() => {
+  config.toPptx = undefined
   ui.dialog = null
   document.body.replaceChildren()
 })
@@ -329,6 +334,18 @@ const exportAs = async (format: string, range: RegExp | null, hidden = false) =>
   await fireEvent.click(document.querySelector('dialog .modal-footer button')!)
   await vi.waitFor(() => expect(ui.dialog).toBeNull())
 }
+
+it('PowerPoint export names unembedded fonts alongside other losses', async () => {
+  config.toPptx = async (_doc, left) => {
+    left?.push('Test Sans')
+    return { bytes: new Uint8Array(), skipped: 1 }
+  }
+  await openOn(undefined)
+  await exportAs('pptx', null)
+  expect(lastToast()?.text).toBe(
+    'Exported. Not embedded, so other devices may show another font: Test Sans. 1 elements could not be exported to PowerPoint',
+  )
+})
 
 it('every export leaves hidden slides out unless asked; the current page always goes out', async () => {
   fontsLoaded()

@@ -19,7 +19,7 @@ import type { FileActionContext } from './file-actions'
 /** Serialize the current editor/document state to .docx bytes; no dialogs, no state changes. */
 export async function buildDocBytes(
   ctx: FileActionContext,
-  options: { embedFonts?: boolean; recovery?: boolean; signal?: AbortSignal } = {},
+  options: { embedFonts?: boolean; recovery?: boolean; signal?: AbortSignal; left?: string[] } = {},
 ): Promise<Uint8Array | null> {
   const lifecycle = fileLifecycle(ctx.editor)
   const generation = lifecycle.docGeneration
@@ -111,5 +111,7 @@ export async function buildDocBytes(
     return bytes
   // the fonts the document's setting embeds (docs/spec/font-embedding.md, 5)
   const { applyDocsFontEmbedding } = await import('./font-embed-save')
-  return (await applyDocsFontEmbedding(bytes, doc.parsed, chosen, fontEmbedding)).bytes
+  const saved = await applyDocsFontEmbedding(bytes, doc.parsed, chosen, fontEmbedding)
+  options.left?.push(...saved.kept.map(({ family }) => family))
+  return saved.bytes
 }

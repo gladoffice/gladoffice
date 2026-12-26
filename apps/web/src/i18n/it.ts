@@ -302,6 +302,8 @@ export default {
   pickerFailedDownload:
     'La finestra di salvataggio del browser non si è aperta, quindi «{name}» viene scaricato al suo posto. Controlla i download del browser.',
   savedName: '«{name}» salvato.',
+  savedWithoutFonts:
+    'Salvato. Altri dispositivi potrebbero mostrare font diversi perché non è stato possibile incorporare {fonts}.',
   downloadedButNoRecovery:
     'Il download è iniziato, ma non è stato possibile aggiornare la copia di ripristino del browser: {error}',
   savedButNoRecovery:
