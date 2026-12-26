@@ -26,6 +26,7 @@ export {
   type ChartText,
   type NewChartOptions,
 } from './chart-text'
+export { footerBoxName, footerBoxOf } from './footer-boxes'
 export { withParseMemo } from './parse-memo'
 export { nextCNvPrId } from '../insert'
 export {

@@ -76,6 +76,14 @@ frame`);
    placeholders import as Header and Footer boxes (`footer: 'date' | 'text' | 'number'`;
    `a slide’s date, footer and slide number boxes import as Header and Footer boxes`). On export they become ordinary slide shapes; the
    master linkage is lost.
+   **Header and Footer boxes:** each is written as an ordinary text box whose name says which
+   it is (`Header and Footer Date 4`, `… Text 5`, `… Slide Number 6`; `src/glad/footer-boxes.ts` of
+   the engine), and a text box of the slide with such a name opens as that box, so the dialog finds
+   it (`Header and Footer finds and changes its boxes in a reopened file`). They are not written
+   as placeholders: a slide's placeholder replaces the one its master or layout draws, which then
+   goes from the slide (`a PowerPoint master's own footer, date and number stay beside the Header
+and Footer boxes`). For PowerPoint's own dialog they are ordinary boxes, and a box given another
+   name, such as a Morph name, reopens as one. A box in a group has no such name (`a Header and Footer box in a group is none of the dialog’s, before a save and after`).
 5. **Theme colours and fonts are baked** into literal values on import. Export writes
    explicit values only. The theme itself (colour scheme and Latin major/minor fonts)
    round-trips as `doc.theme`, and it follows Colors (editors/design-formatting.md › Themes), so

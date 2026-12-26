@@ -630,7 +630,9 @@ with its index`).
   (`applyHeaderFooter refuses settings that are already in place`,
   `applyHeaderFooter changes the date mode even when its text stays the same` and
   `applyHeaderFooter refuses to clear placeholders a second time`,
-  `packages/cli/tests/slides-ops-core.test.ts`).
+  `packages/cli/tests/slides-ops-core.test.ts`). It replaces the boxes made in the Slides dialog
+  (`applyHeaderFooter replaces the Header and Footer boxes of Slides`,
+  `packages/pptx-ops/tests/glad/ops.test.ts`).
 - **Created ids** (capability audit, 2026-11-18): a `slides_apply` (and `create_pptx`)
   record's `created` is the new element's durable id, computed from its bytes as
   `slides_read` computes it (`e_95295372`), not the executor's parse-time id (`chart_x`,

@@ -17,6 +17,7 @@ import {
 } from '@gladoffice/artboard/model'
 import {
   elementSpid,
+  footerBoxOf,
   getSlideLinks,
   listMasterParts,
   listSlideLayouts,
@@ -168,6 +169,10 @@ function markPlaceholders(
     const footer = FOOTER_PLACEHOLDERS[p.type]
     if (footer && el?.type === 'text' && elements.includes(el)) el.footer = footer
   })
+  for (const el of elements) {
+    const footer = el.type === 'text' && !el.master && footerBoxOf(el.name)
+    if (footer) el.footer = footer
+  }
   for (let i = elements.length - 1; i >= 0; i--) {
     const el = elements[i]!
     if (el.type === 'text' && !el.text && !el.placeholder) elements.splice(i, 1)

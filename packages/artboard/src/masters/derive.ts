@@ -174,7 +174,9 @@ function shareable(page: Page, size: Size): CanvasElement[] {
 function mayShare(el: CanvasElement, page: Page, size: Size) {
   if (!SHARED_TYPES.has(el.type) || !SHARED_ROLES.has(el.role)) return false
   if (el.hidden || el.master || el.animation || el.animations?.length || el.link) return false
-  if (el.chrome || (el.type === 'text' && (el.placeholder || el.field))) return false
+  if (el.chrome) return false
+  // the dialog changes a Header and Footer box on its slide
+  if (el.type === 'text' && (el.placeholder || el.field || el.footer)) return false
   // a camera move leaves fixed and page-plane elements where they are, and only those
   if (page.camera) {
     const depth = depthOf(el, size)

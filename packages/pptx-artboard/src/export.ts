@@ -35,6 +35,7 @@ import {
   appendRawElements,
   elementSpid,
   ensureRunLinkRels,
+  footerBoxName,
   insertBlankSlide,
   nextCNvPrId,
   openPptx,
@@ -388,10 +389,13 @@ export async function writeElements(
         written.push({ spid, el, top: top.id })
         // a Morph name (`!!…`, docs/spec/fly-through.md 11.6) is the shape's own, so
         // PowerPoint's Morph pairs it with the same name on the next slide
-        if (added && el.name?.startsWith('!!'))
+        const own = el.name?.startsWith('!!')
+          ? el.name
+          : top.type === 'text' && top.footer && footerBoxName(top.footer, spid)
+        if (added && own)
           added.anchor.originalXml = added.anchor.originalXml.replace(
             /(<p:cNvPr\b[^>]*?\sname=)("[^"]*"|'[^']*')/,
-            (_all, head: string) => `${head}"${escapeXmlAttr(el.name!)}"`,
+            (_all, head: string) => `${head}"${escapeXmlAttr(own)}"`,
           )
         if (el.type === 'media' && (el.loop || el.volume !== undefined)) {
           live.bodySuffix = patchMediaTimingXml(live.bodySuffix, [

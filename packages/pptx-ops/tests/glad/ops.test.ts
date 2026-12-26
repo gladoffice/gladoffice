@@ -6,6 +6,7 @@ import {
   createBlankPptx,
   groupElements,
   elementDurableId,
+  footerBoxName,
   type GroupElement,
   openPptx,
   type OpenedPptx,
@@ -243,5 +244,28 @@ describe('our additions to the ops', () => {
     const op = { op: 'applyHeaderFooter', settings: { footer: 'Draft', slideNum: true } }
     expect(run(op).applied).toBe(true)
     expect(run(op).failures![0]!.error).toMatch(/nothing changed/)
+  })
+
+  it.each([
+    ['replaces', { footer: 'Final' }, ['Final']],
+    ['removes', { footer: null }, []],
+  ])('applyHeaderFooter %s the Header and Footer boxes of Slides', async (_, settings, left) => {
+    const slide = opened.deck.slides[0]!
+    const box = addElement(slide, {
+      kind: 'textbox',
+      offset,
+      paragraphs: [{ runs: [{ text: 'Draft' }] }],
+    })
+    box.anchor.originalXml = box.anchor.originalXml.replace(
+      /name="[^"]*"/,
+      `name="${footerBoxName('text', 2)}"`,
+    )
+    opened = await openPptx(await savePptx(opened))
+    expect(run({ op: 'applyHeaderFooter', settings }).applied).toBe(true)
+    const back = await openPptx(await savePptx(opened))
+    const words = back.deck.slides[0]!.elements.map((el) =>
+      'text' in el ? el.text?.paragraphs[0]!.runs[0]!.text : el.type,
+    )
+    expect(words).toEqual(left)
   })
 })

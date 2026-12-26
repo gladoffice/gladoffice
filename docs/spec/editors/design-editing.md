@@ -323,7 +323,8 @@ slide looks: it only adds `masters` and `layouts` and marks what the slides alre
   decoration and the roles `brand`, `logo`, `footer` and `page-number` qualify; never a
   hidden element, one with an animation or a link, one whose click starts an effect (`a button whose
 click starts an effect is never shared, alone or in a group`; clicked on one slide only, it stays
-  that slide's own: `a button whose click starts an effect on one slide of many stays on that slide`), a table, chart, media, embed or form,
+  that slide's own: `a button whose click starts an effect on one slide of many stays on that slide`), a Header and
+  Footer box (the dialog changes it on its slide), a table, chart, media, embed or form,
   nor, on a slide with a camera move, one the camera moves (a depth other than 0 or
   fixed). When the slides having every master shape are under 80%, the least common
   shape is dropped until they are not. A layout with a slide that lacks one hides the
