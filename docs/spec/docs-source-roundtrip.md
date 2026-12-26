@@ -448,7 +448,10 @@ keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
   replaces was, and beside a field it stands outside the field, in a run of its own if need be.
   Another title or another number leaves the number in its field. When the whole text is typed
   anew, a letter that is alike by chance can leave text on both sides of the field.
+  A block content control round such a paragraph stays as it is (2026-12-26).
   - `FY 2026 before a caption keeps its SEQ result and bookmark`
+  - `<a caption alone, first, between, last, in two controls, a heading with a number> takes the new
+text and the control stays whole`
 - **A note or a comment** patches the text of its own `w:t`. Typing on a blank line adds a
   run there. Joining several lines keeps their fields and puts the text replacing each break
   between the corresponding runs.

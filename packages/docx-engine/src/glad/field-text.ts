@@ -14,6 +14,7 @@ import {
   type Item,
 } from './paragraph-merge'
 import { runSides } from './run-sides'
+import { firstElement } from './values'
 
 type Texts = { left?: string; right?: string }
 /** the new texts; `opened`: the ones the paragraph was shown with */
@@ -65,7 +66,13 @@ function fieldsOf(items: readonly Item[]) {
   return { depth, from: (open.at(-1)?.at ?? -1) + 1, to }
 }
 
+/** `xml`: the paragraph, with the tags of the content control that its block begins or ends */
 export function patchFieldParagraphXml(xml: string, patch: FieldTextPatch): string {
+  const paragraph = firstElement(xml, 'w:p')
+  return xml.replace(paragraph, () => patchedParagraph(paragraph, patch))
+}
+
+function patchedParagraph(xml: string, patch: FieldTextPatch): string {
   const [open, pPr, inner] = partsOf(xml)
   const own = itemsOf(inner)
   if (written(own) !== inner) return xml

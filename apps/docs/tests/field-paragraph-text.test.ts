@@ -166,6 +166,46 @@ describe('text typed in a paragraph shown by its fields', () => {
   })
 })
 
+describe('in a block content control', () => {
+  const p = (inner: string) => `<w:p w:rsidR="00AA0001">${inner}</w:p>`
+  const control = (inner: string, pr = '') =>
+    `<w:sdt><w:sdtPr>${pr}<w:id w:val="5"/></w:sdtPr><w:sdtContent>${inner}</w:sdtContent></w:sdt>`
+  const caption = p(`${run('Table ')}${field('SEQ Table', styled('2'))}${run('. Costs')}`)
+  const heading = p(
+    `<w:pPr><w:pStyle w:val="Heading1"/></w:pPr>${field('SEQ H', run('1'))}${run('. Costs')}`,
+  )
+  const tracked = p(
+    `${run('Table ')}${field('SEQ Table', run('2'))}<w:ins w:id="7" w:author="Ann" w:date="2026-01-01T00:00:00Z">${run('. Costs')}</w:ins>`,
+  )
+  const other = p(run('Other'))
+
+  it.each([
+    ['a caption alone', control(caption)],
+    ['a heading with a number', control(heading)],
+    ['a caption with a tracked insertion', control(tracked)],
+    ['a caption first', control(caption + other)],
+    ['a caption between', control(other + caption + other)],
+    ['a caption last', control(other + caption)],
+    ['a caption in two controls', control(control(caption), '<w:alias w:val="Outer"/>')],
+  ])('%s takes the new text and the control stays whole', async (_, body) => {
+    const outcome = await editAndSave(body + other, (editor) =>
+      typeIn(editor, 'Costs', (s) => s.replace('Costs', 'Costs in May')),
+    )
+    const xml = saved(outcome).xml.replace(/ w14:paraId="[^"]*"/g, '')
+    expect(xml).toBe(`<w:body>${(body + other).replace('Costs', 'Costs in May')}`)
+  })
+
+  it('a caption in a control of a table cell takes the new text too', async () => {
+    const cell = control(caption)
+    const body = `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="900"/></w:tblGrid><w:tr><w:tc>${cell}</w:tc></w:tr></w:tbl>${other}`
+    const outcome = await editAndSave(body, (editor) => {
+      editor.view.dispatch(editor.state.tr.insertText(' in May', after(editor, 'Costs')))
+    })
+    const xml = saved(outcome).xml.replace(/ w14:paraId="[^"]*"/g, '')
+    expect(xml).toContain(cell.replace('Costs', 'Costs in May'))
+  })
+})
+
 describe('text typed in a letter with merge fields', () => {
   const date = field('MERGEFIELD OrderDate', styled('«OrderDate»'))
   const city = field('MERGEFIELD City', run('«City»'))
