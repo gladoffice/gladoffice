@@ -199,6 +199,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Sheets refuses to cut a sparkline of the file to another sheet; Excel moves it (`line-moves.ts`).
     - [ ] Sheets PivotTable: open once in Excel a saved file with rows inserted in a PivotTable's source (2026-12-25).
     - [x] Pasting over an array result outside its first cell can lose the pasted value on reopening (`held-formulas.ts`). Done, 10abbf18ee, for fixed arrays; a spill ends, as Excel finds it blocked.
+    - [ ] Sheets, rare: after a paste among the results of a fixed array, deleting the row of its first cell loses the other results on reopening; a value typed over a data table’s result is lost on the second save after a reopening (`formula-results.ts`, review mix-19, both older).
     - [ ] Repeated row insertions retain moved sparklines after the Undo steps expire (`edit-journal-structure.ts`). Univer drops old steps without a notice, so it needs a way to learn of it (2026-12-26).
   - Slides
     - [ ] PowerPoint 365 threaded comments are named on import but cannot be read: decide whether to show them read-only
