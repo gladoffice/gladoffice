@@ -9,8 +9,10 @@ import {
   applyImageWrap,
   applyImageZOrder,
   drawingRunImage,
+  inlinePictureDrawingXml,
   patchImageParagraphXml,
   type ImageWrap,
+  type InlinePictureXmlOptions,
 } from '@gladoffice/docx-engine'
 
 export type Attrs = Record<string, unknown>
@@ -56,20 +58,11 @@ export function isEditableRunPicture(node: PmNode): boolean {
 }
 
 /** the drawing of a new run picture, whose bytes are in `replace` until the save embeds them */
-export function newRunPictureXml(widthPx: number, heightPx: number): string {
-  const size = `cx="${Math.round(widthPx * 9525)}" cy="${Math.round(heightPx * 9525)}"`
-  const id = Math.floor(Math.random() * 900000) + 100000
-  const names = `id="${id}" name="Picture ${id}"`
-  const ns = 'http://schemas.openxmlformats.org/drawingml/2006'
-  return (
-    `<w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent ${size}/>` +
-    `<wp:docPr ${names}/><a:graphic xmlns:a="${ns}/main"><a:graphicData uri="${ns}/picture">` +
-    `<pic:pic xmlns:pic="${ns}/picture"><pic:nvPicPr><pic:cNvPr ${names}/><pic:cNvPicPr/>` +
-    '</pic:nvPicPr><pic:blipFill><a:blip r:embed=""/><a:stretch><a:fillRect/></a:stretch>' +
-    `</pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext ${size}/></a:xfrm>` +
-    '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData>' +
-    '</a:graphic></wp:inline></w:drawing>'
-  )
+export function newRunPictureXml(
+  image: Pick<InlinePictureXmlOptions, 'widthPx' | 'heightPx' | 'altText'>,
+): string {
+  const docPrId = Math.floor(Math.random() * 900000) + 100000
+  return inlinePictureDrawingXml({ ...image, rId: '', docPrId })
 }
 
 /** a run picture in the block picture's attribute names, which the picture commands read */

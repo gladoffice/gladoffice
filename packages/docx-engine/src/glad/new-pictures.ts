@@ -73,7 +73,7 @@ export function textboxBlock(xml: string, patches: TextboxParasPatchSet | null):
     if (!para) continue
     for (const run of para.runs) {
       if (!run.image?.newImage) continue
-      const xml = newPictureStandIn(retarget.length)
+      const xml = run.image.xml || newPictureStandIn(retarget.length)
       retarget.push({ xml, image: run.image.newImage })
       run.image = { ...run.image, xml }
     }
@@ -165,7 +165,7 @@ export function placeNewPictures(
     for (const { xml: old, image } of drawings ?? []) {
       const next = old.startsWith(STAND_IN) ? drawing(image) : retarget(old, image)
       // a text box and its VML twin share a new drawing
-      xml = xml[old.startsWith(STAND_IN) ? 'replaceAll' : 'replace'](old, () => next)
+      xml = xml[xml.includes('<w:txbxContent') ? 'replaceAll' : 'replace'](old, () => next)
     }
     return { ...block, xml }
   })

@@ -12,7 +12,7 @@ import {
 } from '../src/index'
 import { buildDocx } from './helpers/build-docx'
 import { withLeftOut } from '../src/glad/notes'
-import { parseNoteSeparator, parseNotesXml } from '../src/notes'
+import { buildNotesXml, parseNoteSeparator, parseNotesXml } from '../src/notes'
 import { standaloneNoteParagraphReader } from '../src/parse'
 
 const XML_DECL = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'
@@ -66,6 +66,16 @@ describe('single-quoted note attributes', () => {
 })
 
 describe('bookmarks inside notes', () => {
+  it('joining footnote paragraphs closes a bookmark at its surviving start', () => {
+    const start = '<w:bookmarkStart w:id="4" w:name="Noted"/>'
+    const end = '<w:bookmarkEnd w:id="4"/>'
+    const xml = FOOTNOTES_XML.replace(
+      '这是脚注正文</w:t></w:r>',
+      `A</w:t></w:r>${start}</w:p><w:p><w:r><w:t>B</w:t></w:r>${end}`,
+    )
+    expect(buildNotesXml('footnote', [{ id: '2', text: 'AB' }], xml)).toContain(start + end)
+  })
+
   it('names the bookmarks that open in a note, and none on a note without one', () => {
     const xml =
       XML_DECL +

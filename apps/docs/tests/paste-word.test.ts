@@ -21,9 +21,10 @@ const PNG =
 const JPEG = '/9j/4AAQSkZJRgABAQEAYABgAAD/2Q=='
 
 const FILE = 'file:///C:/Users/me/AppData/Local/Temp/msohtmlclip1/01/clip_image00'
+const ALT = 'A &quot;map&quot; &amp; key'
 const img = (n: number) =>
   `<!--[if gte vml 1]><v:shape id="P${n}" style='width:150pt'><v:imagedata src="${FILE}${n}.png" o:title=""/></v:shape><![endif]-->` +
-  `<![if !vml]><img width=200 height=100 src="${FILE}${n}.png" v:shapes="P${n}"><![endif]>`
+  `<![if !vml]><img width=200 height=100 alt="${ALT}" src="${FILE}${n}.png" v:shapes="P${n}"><![endif]>`
 const word = (body: string) =>
   '<html xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">' +
   '<head><meta name=Generator content="Microsoft Word 15"></head>' +
@@ -109,6 +110,13 @@ it('Paste Options keeps the pictures of a Word paste for the next choice', async
   expect(pasted).toHaveLength(2)
 })
 
+it('pictures pasted from Word keep their alternative text in paragraphs and cells', async () => {
+  const { controller, paste } = await open()
+  paste(word(p('Map ' + img(1)) + `<table><tr><td>${p(img(2))}</td></tr></table>`), TWO)
+  const { bytes } = await controller.serializeDocument({ embedFonts: false })
+  expect(strFromU8(unzipSync(bytes)['word/document.xml']!).split(`descr="${ALT}"`)).toHaveLength(3)
+})
+
 it('a picture in a table copied from Word stays in its cell', async () => {
   const { editor, paste, pictures } = await open()
   paste(
@@ -182,9 +190,9 @@ it('missing pictures and linked ones are both named', async () => {
   ])
 })
 
-const header = () =>
+const header = (value = { text: 'H' }) =>
   mountHfEditor(document.body.appendChild(document.createElement('div')), {
-    value: { text: '', paras: [{ runs: [{ text: 'H' }] }] } as never,
+    value,
     pageNo: '1',
     pageTotal: '1',
     spellcheck: false,
@@ -218,6 +226,7 @@ it('a text box saves the pictures of a Word paste and reopens them in place', as
   const { bytes } = await controller.serializeDocument({ embedFonts: false })
   const doc = await parseDocx(bytes)
   const [box] = doc.blocks.flatMap((b) => b.textboxes ?? [])
+  expect(box.paras[0].runs[1].image!.xml).toContain(`descr="${ALT}"`)
   expect(box.paras.flatMap((p) => p.runs.map((r) => r.image?.dataUrl ?? r.text))).toEqual([
     'Before ',
     `data:image/png;base64,${PNG}`,
@@ -228,17 +237,35 @@ it('a text box saves the pictures of a Word paste and reopens them in place', as
   expect(said).toEqual([])
 })
 
+it('a picture pasted from Word into a header can be resized immediately', async () => {
+  await open()
+  const { editor, discard } = header()
+  pastePictures(editor.view.dom)
+  editor.commands.setNodeSelection(after(editor, 'Before '))
+  const frame = editor.view.dom.parentElement!
+  const handle = await vi.waitUntil(() => frame.querySelector('[data-resize-handle="e"]'))
+  handle.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+  window.dispatchEvent(new MouseEvent('mouseup', { clientX: 50 }))
+  expect(editor.state.selection.$from.nodeAfter!.attrs.widthPx).toBe(250)
+  discard()
+})
+
 it('a header takes the pictures of a Word paste from its RTF', async () => {
   await open()
   const strip = header()
   pastePictures(strip.editor.view.dom)
-  const images = strip.changed()!.paras!.flatMap(({ runs }) => runs.flatMap((r) => r.image ?? []))
+  const pasted = strip.changed()!
+  strip.discard()
+  const next = header(pasted)
+  next.editor.commands.insertContentAt(1, 'Title ')
+  const images = next.changed()!.paras!.flatMap(({ runs }) => runs.flatMap((r) => r.image ?? []))
+  expect(images[0].xml).toContain(`descr="${ALT}"`)
   expect(images).toMatchObject([
     { newImage: { base64: PNG, mime: 'image/png', widthPx: 200, heightPx: 100 } },
     { newImage: { base64: JPEG, mime: 'image/jpeg', widthPx: 200, heightPx: 100 } },
   ])
   expect(said).toEqual([])
-  strip.discard()
+  next.discard()
 })
 
 it('a tracked paste of a paragraph and a heading stays in the cell', async () => {

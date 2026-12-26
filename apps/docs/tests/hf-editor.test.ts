@@ -34,7 +34,7 @@ import JSZip from 'jszip'
 import { buildDocx, TINY_PNG_BASE64 } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { withPicture } from '@gladoffice/docs-core/ai/hf-access'
 import type { PmNode } from '@gladoffice/docs-core/editor/convert'
-import { box, inner, p } from './helpers/cell-file'
+import { box, p, run as r } from './helpers/cell-file'
 
 const handles: HfEditorHandle[] = []
 afterEach(() => {
@@ -123,8 +123,6 @@ async function editedHeader(
 }
 
 describe('the markup in a header line', () => {
-  const r = (text: string) => `<w:r><w:t>${text}</w:t></w:r>`
-
   it('Enter inside a content control of a header writes its id once', async () => {
     const id = '<w:id w:val="77"/>'
     const xml = await editedHeader(
@@ -155,8 +153,25 @@ describe('the markup in a header line', () => {
     expect(xml).toContain(guide)
   })
 
+  it('joining header lines closes a bookmark at its surviving start', async () => {
+    const start = '<w:bookmarkStart w:id="4" w:name="Title"/>'
+    const end = '<w:bookmarkEnd w:id="4"/>'
+    const xml = await editedHeader(p(start + r('A')) + p(r('B') + end), (editor) =>
+      editor.commands.deleteRange({ from: 2, to: 4 }),
+    )
+    expect(xml).toContain(start + end)
+  })
+
+  const tab = '<w:ptab w:relativeTo="margin" w:alignment="right" w:leader="none"/>'
+  it('a right positional tab stays at the margin when its header line joins the previous one', async () => {
+    const headerXml = p(r('A')) + p(`<w:r>${tab}</w:r>` + r('B'))
+    const parsed = await parseDocx(await buildDocx({ bodyXml: p(), headerXml }))
+    const { editor, handle } = mount({ text: '', paras: parsed.headerParas! })
+    editor.commands.deleteRange({ from: 2, to: 4 })
+    expect(hfTabSegments(handle.changed()!.paras![0])!.segments[0].left).toEqual({ pct: 100 })
+  })
+
   it('a positional tab in a header keeps the right margin after the tab before it is deleted', async () => {
-    const tab = '<w:ptab w:relativeTo="margin" w:alignment="right" w:leader="none"/>'
     const headerXml = p(`<w:r><w:tab/><w:t>A</w:t>${tab}<w:t>B</w:t></w:r>`)
     const parsed = await parseDocx(await buildDocx({ bodyXml: p(), headerXml }))
     const { editor, handle } = mount({ text: '', paras: parsed.headerParas! })

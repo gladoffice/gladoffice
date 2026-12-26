@@ -272,8 +272,9 @@ only the schema's attributes reach the page), but they vanished without a word.
 beside the HTML, which a browser gives to a paste by the keyboard (`text/rtf` of the paste
 event). `packages/docs-core/src/editor/paste-word.ts` takes them from there: PNG and JPEG,
 matched to the HTML's pictures by their order, in the line of text and in table cells, at the
-size the HTML gives. A picture cropped in Word pastes whole, at the same scale. Paste Options
-and the Paste Special field keep them. Header, footer and text box editors take them the same way.
+size the HTML gives, with its alternative text. A picture cropped in Word pastes whole, at
+the same scale. Paste Options and the Paste Special field keep them. Header, footer and text
+box editors take them the same way, with resize handles and Image Format available immediately.
 
 What cannot be had, on the web or in the desktop app:
 
@@ -311,6 +312,8 @@ Acceptance (`apps/docs/tests/paste-word.test.ts`, `paste-word-picture.test.ts`):
 - `text and pictures from Word paste on a line with "<text>"`
 - `Paste Options keeps the pictures of a Word paste for the next choice`
 - `a picture in a table copied from Word stays in its cell`
+- `pictures pasted from Word keep their alternative text in paragraphs and cells`
+- `a picture pasted from Word into a header can be resized immediately`
 - `a picture cropped in Word pastes whole, not squeezed into the cropped size`
 - `pictures the clipboard does not hold are named: <case>`
 - `a footnote’s picture never takes the place of one in the text`

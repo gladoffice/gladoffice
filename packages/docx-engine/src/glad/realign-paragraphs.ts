@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { escapeXmlText } from '../xml-utils'
+import { pairedBookmarks } from './markers'
 
 type ParaSlice = { start: number; end: number; xml: string }
 
@@ -57,5 +58,6 @@ export function realignParagraphs(
   }
   const body = newTexts.map((_, k) => paragraph(k))
   if (body[0] === '') return null
-  return entryXml.slice(0, paras[0].start) + body.join('') + entryXml.slice(paras[n - 1].end)
+  const xml = entryXml.slice(0, paras[0].start) + body.join('') + entryXml.slice(paras[n - 1].end)
+  return pairedBookmarks(xml, entryXml)
 }

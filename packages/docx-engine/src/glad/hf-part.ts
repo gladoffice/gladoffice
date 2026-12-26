@@ -15,6 +15,7 @@ import { PAGE_MARK, type HeaderFooter, type HfPartInfo } from '../types'
 import { isPictureWatermarkShape, isWatermarkChild, WATERMARK_NS } from '../watermark'
 import { escapeXmlAttr } from '../xml-utils'
 import { hfTextboxPatches } from './hf-boxes'
+import { pairedBookmarks } from './markers'
 import {
   editedLine,
   hfPartParagraphs,
@@ -154,7 +155,7 @@ export function hfPartXml(
   let lead = written.get(undefined) ?? ''
   // a part needs one block
   if (!lead && /^\s*<\/w:(?:hdr|ftr)>/.test(inner)) lead = '<w:p/>'
-  return originalXml.slice(0, open.index) + open[0] + lead + inner
+  return pairedBookmarks(originalXml.slice(0, open.index) + open[0] + lead + inner, originalXml)
 }
 
 /**
