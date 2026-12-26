@@ -875,11 +875,18 @@ range`.
   (`rejecting a cell fill keeps the current row height`). A merged cell clips at the sum of
   its current row heights only while every row it spans has an exact height
   (`rejecting one author's row height updates the merged cell before reopening`).
-  Rejecting a split cell's span together with all the insertions it covers restores the span
-  (`Reject All rejoins a split cell and keeps its original paragraphs`). Settled separately,
-  a rejected insertion leaves its cell empty and an accepted one keeps its text
-  (`mixed decisions on a split keep the same grid across a save`,
-  `accepting the split one change at a time keeps all three cells`). A pending split leaves
+  A tracked split of a cell is one change, though Word marks every cell of it (the old span in the
+  first one's `w:tcPrChange`, `w:cellIns` in the others): accepting or rejecting any one of these
+  marks, by hand or by an agent, settles all of them in one Undo step
+  (`accept of any one change of a split settles all of it, and one Undo takes it back`,
+  `an agent that names one change of a split settles and counts all of it`), and Reject restores
+  the span (`Reject All rejoins a split cell and keeps its original paragraphs`). The words that Word
+  strikes in the first cell are changes of their own
+  (`a split as Word writes it: rejected by one cell, it keeps the struck words of the first`).
+  Where the marks do not tell a whole split of one author, a rejected insertion leaves its cell empty and an
+  accepted one keeps its text (`a file that no longer tells the split empties a rejected cell`,
+  `a cell inserted beside a split, and another author's in it, are settled apart`). Known limit: two splits in
+  one row, or a split in a table of one row, are not recognised, so Reject All leaves their cells too. A pending split leaves
   other rows independent (`a pending split allows rejecting another row's height`). For other changes of grid (another
   indent, span or merge), Accept settles the changes, Reject leaves them pending and Reject All names them. The
   agent's answer counts none of these as rejected: `a rejected change without a way back is not

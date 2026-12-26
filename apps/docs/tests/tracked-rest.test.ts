@@ -14,6 +14,10 @@ import { CellSelection, deleteRow, mergeCells } from '@tiptap/pm/tables'
 import { describe, expect, it } from 'vitest'
 import { replaceBlockRange } from '@gladoffice/docs-core/ai/protocol'
 import {
+  applyRevisionSelection,
+  type RevisionSelector,
+} from '@gladoffice/docs-core/ai/revision-ops'
+import {
   deleteCells,
   splitCellsInto,
   splitTableAtSelection,
@@ -719,33 +723,90 @@ describe('the cells of a row', () => {
   const added = `<w:cellIns ${by('Ann')}/>`
   const split = cell('K1', old(span)).replace('</w:tc>', p('K2') + p('K3') + '</w:tc>')
   const parts = split + cell('K2', added + old(added)) + cell('K3', added + old(added))
-  const body =
-    grid(3, `<w:tr>${parts}</w:tr><w:tr>${cell('K4')}${cell('K5')}${cell('K6')}</w:tr>`) + TAIL
+  const row2 = `<w:tr>${cell('K4')}${cell('K5')}${cell('K6')}</w:tr>`
+  const body = grid(3, `<w:tr>${parts}</w:tr>${row2}`) + TAIL
+  const SETTLE = { accept: acceptAllRevisions, reject: rejectAllRevisions }
 
-  it('mixed decisions on a split keep the same grid across a save', async () => {
-    const keepThird = (editor: Editor) =>
-      applyRevisions(editor, collectRevisions(editor.state.doc).slice(-2), 'accept')
-    const finish = (editor: Editor) => {
-      rejectAllRevisions(editor)
-      acceptAllRevisions(editor)
-    }
-    const partial = await act(body, keepThird)
-    const together = await act(body, (editor) => {
-      keepThird(editor)
-      finish(editor)
+  for (const mode of ['accept', 'reject'] as const)
+    it(`${mode} of any one change of a split settles all of it, and one Undo takes it back`, async () => {
+      const all = await act(body, SETTLE[mode])
+      for (let i = 0; i < 5; i++) {
+        const xml = await act(body, (editor) => {
+          const { doc } = editor.state
+          const changes = collectRevisions(doc)
+          expect(changes).toHaveLength(5)
+          applyRevisions(editor, [changes[i]!], mode)
+          expect(collectRevisions(editor.state.doc)).toEqual([])
+          editor.commands.undo()
+          expect(editor.state.doc.eq(doc)).toBe(true)
+          editor.commands.redo()
+        })
+        expect(xml).toBe(all)
+      }
     })
-    expect(await act(open(partial), finish)).toBe(together)
+
+  it('a split as Word writes it: rejected by one cell, it keeps the struck words of the first', async () => {
+    const struck = (text: string) =>
+      `<w:p><w:del ${by('Ann')}>${run(text).replaceAll('w:t', 'w:delText')}</w:del></w:p>`
+    const typed = (text: string) =>
+      cell(text, added + old(added)).replace(run(text), `<w:ins ${by('Ann')}>${run(text)}</w:ins>`)
+    const first = cell('K1', old(span)).replace('</w:tc>', `${struck('K2')}${struck('K3')}</w:tc>`)
+    const word = grid(3, `<w:tr>${first}${typed('K2')}${typed('K3')}</w:tr>${row2}`) + TAIL
+    const partial = await act(word, (editor) => {
+      const cells = collectRevisions(editor.state.doc).filter(({ kind }) => kind === 'cellIns')
+      applyRevisions(editor, [cells[1]!], 'reject')
+      expect(words(editor)).toEqual(['K1', 'K2', 'K3', 'K4', 'K5', 'K6'])
+      expect(collectRevisions(editor.state.doc).map(({ kind }) => kind)).toEqual(['del', 'del'])
+    })
+    expect(await act(open(partial), rejectAllRevisions)).toBe(await act(word, rejectAllRevisions))
   })
 
-  it('accepting the split one change at a time keeps all three cells', async () => {
-    const partial = await act(body, (editor) =>
-      applyRevisions(editor, [collectRevisions(editor.state.doc).at(-1)!], 'accept'),
-    )
-    const xml = await act(open(partial), (editor) => {
-      for (const change of collectRevisions(editor.state.doc))
-        applyRevisions(editor, [change], 'accept')
+  it('a file that no longer tells the split empties a rejected cell', async () => {
+    const parts = cell('K1') + cell('K2', added) + cell('K3', added)
+    await act(grid(3, `<w:tr>${parts}</w:tr>${row2}`) + TAIL, (editor) => {
+      applyRevisions(editor, [collectRevisions(editor.state.doc)[0]!], 'reject')
+      expect(words(editor)).toEqual(['K1', 'K3', 'K4', 'K5', 'K6'])
+      expect(collectRevisions(editor.state.doc)).toHaveLength(1)
     })
-    expect(xml).toBe(await act(body, acceptAllRevisions))
+  })
+
+  it("a cell inserted beside a split, and another author's in it, are settled apart", async () => {
+    const two = cell('K1', old('<w:gridSpan w:val="2"/>')) + cell('K2', added) + cell('K3', added)
+    await act(grid(3, `<w:tr>${two}</w:tr>${row2}`) + TAIL, (editor) => {
+      const { doc } = editor.state
+      applyRevisions(editor, [collectRevisions(doc).at(-1)!], 'accept')
+      expect(collectRevisions(editor.state.doc)).toHaveLength(2)
+      editor.commands.undo()
+      applyRevisions(editor, [collectRevisions(doc)[1]!], 'reject')
+      expect(words(editor)).toEqual(['K1', 'K3', 'K4', 'K5', 'K6'])
+      expect(collectRevisions(editor.state.doc).map(({ kind }) => kind)).toEqual(['cellIns'])
+    })
+    const bobs = cell('K3', `<w:cellIns ${by('Bob')}/>`)
+    const shared = grid(3, `<w:tr>${split + cell('K2', added) + bobs}</w:tr>${row2}`) + TAIL
+    await act(shared, (editor) => {
+      applyRevisionsBy(editor, 'Bob', 'accept')
+      expect(collectRevisions(editor.state.doc).map(({ author }) => author)).toEqual(['Ann', 'Ann'])
+    })
+    await act(shared, (editor) => {
+      rejectAllRevisions(editor)
+      expect(editor.state.doc.firstChild!.firstChild!.childCount).toBe(1)
+    })
+  })
+
+  it('an agent that names one change of a split settles and counts all of it', async () => {
+    for (const mode of ['accept', 'reject'] as const)
+      for (const pick of [{ ids: ['r1'] }, { ids: ['r3'] }, { type: 'insertion' }] as const)
+        await act(grid(3, `<w:tr>${parts}</w:tr>`) + TAIL, (editor) => {
+          const done = applyRevisionSelection(editor, pick as RevisionSelector, mode)
+          expect('entries' in done && done.entries.map(({ id }) => id)).toEqual([
+            'r1',
+            'r2',
+            'r3',
+            'r4',
+            'r5',
+          ])
+          expect(collectRevisions(editor.state.doc)).toEqual([])
+        })
   })
 
   const height = (author: string, was: string) =>
@@ -806,9 +867,6 @@ describe('the cells of a row', () => {
 
   it('Reject All rejoins a split cell and keeps its original paragraphs', async () => {
     const xml = await act(body, (editor) => {
-      const first = collectRevisions(editor.state.doc)[0]!
-      applyRevisions(editor, [first], 'reject')
-      expect(editor.state.doc.firstChild!.firstChild!.childCount).toBe(3)
       rejectAllRevisions(editor)
       expect(collectRevisions(editor.state.doc)).toEqual([])
     })

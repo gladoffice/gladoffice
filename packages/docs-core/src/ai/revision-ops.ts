@@ -11,6 +11,7 @@ import {
   PARAGRAPH_FORMAT_FIELDS,
   TEXT_STYLE_FIELDS,
   type RevisionRange,
+  withWholeSplits,
 } from '../editor/revisions'
 
 export type RevisionType = 'insertion' | 'deletion' | 'formatting' | 'move'
@@ -246,7 +247,7 @@ export function validateSelector(
   return sel
 }
 
-/** The pending changes a selector picks; an error names what exists when nothing matches. */
+/** The pending changes a selector picks, a split cell's together; an error names what exists when nothing matches. */
 export function selectRevisions(
   doc: PmNode,
   sel: RevisionSelector,
@@ -283,7 +284,8 @@ export function selectRevisions(
       error: `no tracked change matches ${asked || 'the selector'}; ${describePending(all)}`,
     }
   }
-  return { entries }
+  const places = new Set(withWholeSplits(doc, entries).map(({ kind, from }) => `${kind} ${from}`))
+  return { entries: all.filter(({ kind, from }) => places.has(`${kind} ${from}`)) }
 }
 
 /** accept or reject the selected changes in one transaction, last position first; gives those settled */

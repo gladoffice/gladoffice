@@ -120,22 +120,61 @@ const RAW_PROPS = {
   docTableHeader: ['rawTcPr', 'w:tcPrChange'],
 } as const
 
+/** the cells that a tracked split of cell `i` put in after it; none when it is no whole split */
+function splitOff(row: PmNode, i: number): PmNode[] {
+  const cell = row.child(i)
+  const span = cell.attrs.prChange?.old?.colspan ?? 1
+  const added = row.children.slice(i + 1, i + span)
+  const isWhole =
+    added.length === span - 1 &&
+    [cell, ...added].every(({ attrs }) => attrs.colspan === 1 && attrs.rowspan === 1) &&
+    added.every(({ attrs }) => attrs.cellRevision?.kind === 'ins')
+  return isWhole ? added : []
+}
+
 /** A table change needs its old properties and, for a split cell, the insertions beside it. */
 export function hasWayBack(doc: PmNode, r: RevisionRange, ranges: RevisionRange[]): boolean {
   if (r.kind !== 'tablePrChange') return true
-  const { prChange, colspan, rowspan } = doc.nodeAt(r.from)!.attrs
-  const { old } = prChange
+  const { old } = doc.nodeAt(r.from)!.attrs.prChange
   if (!old?.colspan) return !!old
-  if (colspan !== 1 || rowspan !== 1) return false
-  let pos = r.to
-  for (let i = 1; i < old.colspan; i++) {
-    const added = ranges.find((change) => change.from === pos && change.kind === 'cellIns')
-    if (!added) return false
-    const next = doc.nodeAt(pos)!.attrs
-    if (next.colspan !== 1 || next.rowspan !== 1) return false
-    pos = added.to
+  const at = doc.resolve(r.from)
+  const next = at.index() + 1
+  const added = splitOff(at.parent, at.index()).map((_, i) => at.posAtIndex(next + i))
+  const isTaken = (pos: number) =>
+    ranges.some(({ kind, from }) => kind === 'cellIns' && from === pos)
+  return added.length > 0 && added.every(isTaken)
+}
+
+/** `ranges` with the rest of each split they touch: one author's split of a cell is one change,
+ *  though Word marks every cell of it, and a file with part of the marks no longer tells it. */
+export function withWholeSplits(doc: PmNode, ranges: RevisionRange[]): RevisionRange[] {
+  const place = ({ kind, from }: RevisionRange) => `${kind} ${from}`
+  const out = new Map(ranges.map((r) => [place(r), r]))
+  for (const { kind, from } of ranges) {
+    if (kind !== 'cellIns' && kind !== 'tablePrChange') continue
+    const at = doc.resolve(from)
+    const row = at.parent
+    if (row.type.name !== 'docTableRow') continue
+    let first = at.index()
+    while (first > 0 && row.child(first).attrs.cellRevision?.kind === 'ins') first--
+    const added = splitOff(row, first)
+    if (!added.length || at.index() > first + added.length) continue
+    const { author, date } = row.child(first).attrs.prChange
+    const isTheirs = (change: { author?: string } | null) => change?.author === author
+    if (!added.every(({ attrs }) => isTheirs(attrs.cellRevision))) continue
+    if (kind === 'tablePrChange' && !isTheirs(at.nodeAfter!.attrs.prChange)) continue
+    for (let i = first; i <= first + added.length; i++) {
+      const start = at.posAtIndex(i)
+      const cell = row.child(i)
+      const add = (kind: RevisionRange['kind']) => {
+        const r = { from: start, to: start + cell.nodeSize, kind, author: author ?? '', date }
+        out.set(place(r), out.get(place(r)) ?? r)
+      }
+      if (isTheirs(cell.attrs.prChange)) add('tablePrChange')
+      if (i > first) add('cellIns')
+    }
   }
-  return true
+  return [...out.values()]
 }
 
 function updateClips(tr: Transaction, at: ResolvedPos) {
@@ -161,15 +200,16 @@ function updateClips(tr: Transaction, at: ResolvedPos) {
 
 export function applyRevisions(
   editor: Editor,
-  ranges: RevisionRange[],
+  picked: RevisionRange[],
   mode: 'accept' | 'reject',
   /** Accept All or Reject All: an insertion under a deletion goes with it */
   all = false,
-  /** goes on from it: `ranges` are of its document */
+  /** goes on from it: `picked` are of its document */
   tr = editor.state.tr,
 ): void {
-  if (ranges.length === 0 && !tr.steps.length) return
+  if (picked.length === 0 && !tr.steps.length) return
   const { doc } = tr
+  const ranges = withWholeSplits(doc, picked)
   const { state } = editor
   const start = tr.steps.length
   const moved = () => tr.mapping.slice(start)

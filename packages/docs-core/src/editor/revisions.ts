@@ -35,7 +35,7 @@ export {
   TRACK_IGNORE,
   type RevisionRange,
 } from './revision-fields'
-export { applyRevisions, hasWayBack } from './settle-revisions'
+export { applyRevisions, hasWayBack, withWholeSplits } from './settle-revisions'
 
 /** runs `edit`; with `track`, it is recorded under that author, whether or not the user's edits are */
 export function withTrackRecorder<T>(
