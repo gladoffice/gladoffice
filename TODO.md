@@ -256,7 +256,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
   - Image
     - [x] A save names PSD Fill opacity, Blend If, mask density and feather as lost instead of keeping them (psd.ts) — done, c7dad0a070
     - [ ] Recovery copy: keep adjustment layers that PSD cannot hold editable (the restore now says which came back as pixels)
-    - [ ] A move refused as too far from the canvas shows no notice; free transform on a cropped 50 MP layer takes seconds
+    - [ ] A move refused as too far from the canvas shows no notice; free transform on a cropped 50 MP layer takes seconds The refusal exists only on the Beta line (`src/outside.ts`, pixels kept outside the canvas): add the notice there; Alpha moves the layer and cuts it (looked at on 2026-12-26).
     - [ ] Two kept undo steps have no ceiling (the AI's move and the counting of deleted layers are fixed, 9d49740d53)
     - [x] A PSD text that is edited, or a resized picture, drops tracking and leading without a notice (by report); effects using a pattern and guides are lost, and named — done, 3d9729af31 and psd-kept.test.ts
     - [ ] Each empty PSD layer still takes a full-size buffer: every pixel layer of the editor has one to paint on, so a smaller one needs a change of the layer model (the copies made while a PSD is read are gone)
