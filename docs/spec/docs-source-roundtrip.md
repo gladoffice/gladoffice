@@ -760,12 +760,18 @@ nothing else. It compares the package as opened with the package as written:
 - **Names of a chart** whose data were edited: its workbook loses the shared strings no cell of any
   sheet shows (rich and phonetic text too, and what an older version left; the others keep their
   indexes). The chart's references choose the sheet and cells to edit. The table over those cells
-  takes the new names wherever it starts, including filter values and references from other sheets.
+  takes the new names wherever it starts. A repeated heading gets a number on the later column,
+  both in the sheet and in the table. Filters, worksheet formulas and the table's calculated
+  column and totals row formulas follow their original columns. Editing a shared formula saves
+  the new value alongside ordinary edits and keeps the formulas in the other cells.
   Acceptance
   (`packages/docx-engine/tests/glad/chart-old-names.test.ts`): `old names leave the shared strings;
 what another sheet shows keeps its index`, `the table over the data takes the new names, each once`,
   `a chart edit follows its sheet and leaves other cells alone`, `an offset table and its filter follow the chart edit`,
-  `a formula on another sheet follows a renamed chart column`.
+  `a formula on another sheet follows a renamed chart column`,
+  `a chart rename numbers the next matching heading and keeps the columns distinct in formulas`,
+  `calculated column and totals row formulas follow a renamed chart column`,
+  `a chart edit saves ordinary and shared formula values together`.
 
 What was unreachable when the file was opened stays, and so does what it leads to. Only the bytes
 written change, never the open document, so Undo after a save brings a comment or note back with

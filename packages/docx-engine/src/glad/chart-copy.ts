@@ -3,6 +3,10 @@
 // differ from the original's, into parts of its own (docs-native-clipboard.md, Own copies).
 import { tagAttributes } from '@gladoffice/ooxml-repair/opc'
 import { placeAt, rangeOf, relsPathFor, seriesXml, writeSheet } from '@gladoffice/pptx-engine'
+import {
+  materializeSharedFormulaGroups,
+  type SharedFormulaCell,
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import type JSZip from 'jszip'
 import { parseChartPartXml, patchChartPartXml, type ChartPatch } from '../chart'
 import { CHART_COLOR_STYLE_CONTENT_TYPE, CHART_STYLE_CONTENT_TYPE } from '../chartex-build'
@@ -63,7 +67,15 @@ async function editWorkbook(held: string, xml: string, { partPath, patch }: Char
     if (!cells.length) continue
     const path = resolveRelationshipTargetPath(book, rels.get(attrs.get('r:id')!)!.target)!
     renames.push(...(await tableNames(zip, path, cells)))
-    zip.file(path, writeSheet(await zip.file(path)!.async('string'), cells, new Set()))
+    const edited = ({ row, column }: SharedFormulaCell) =>
+      cells.some(({ r, c }) => r === row + 1 && c === column + 1)
+    const sheet = materializeSharedFormulaGroups(
+      await zip.file(path)!.async('string'),
+      ({ anchor, followers }) => edited(anchor) || followers.some(edited),
+      () => false,
+      'throw',
+    )
+    zip.file(path, writeSheet(sheet, cells, new Set()))
   }
   await dropOldNames(zip, renames)
   return zip.generateAsync({ type: 'base64', compression: 'DEFLATE' })
