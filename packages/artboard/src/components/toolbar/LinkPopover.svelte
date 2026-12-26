@@ -55,6 +55,11 @@
     void selectionKey
     return linkedUrl
   })
+  /** only a typed address goes to every element: the one shown is the first element's */
+  let typed = $derived.by(() => {
+    void selectionKey
+    return false
+  })
   let invalid = $derived.by(() => {
     void selectionKey
     return false
@@ -82,7 +87,7 @@
   }
 
   const applyUrl = () => {
-    if (url === linkedUrl) return
+    if (!typed) return
     const v = normalizeLinkUrl(url)
     invalid = !v
     if (v) {
@@ -167,6 +172,7 @@
             value={url}
             oninput={(e) => {
               url = e.currentTarget.value
+              typed = true
               invalid = false
             }}
             onkeydown={(e) => {

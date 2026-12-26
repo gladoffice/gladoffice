@@ -9,8 +9,7 @@
   const dialog = $derived(chrome.dialog)
 
   async function withActions<T>(body: Promise<T>): Promise<T> {
-    await chrome.actions.loadDialogActions()
-    return body
+    return (await Promise.all([body, chrome.actions.loadDialogActions()]))[0]
   }
 </script>
 

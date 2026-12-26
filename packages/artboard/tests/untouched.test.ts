@@ -115,6 +115,23 @@ describe('untouched inspector fields', () => {
     await leave('input[data-command="toolbar.text.Letter spacing"]')
     await check()
   })
+
+  it('an address typed again goes to every selected element', async () => {
+    await open('10-notes-sections-links', 2)
+    const els = editor.page.elements
+    editor.select([els[3]!.id, els[0]!.id])
+    render(ContextToolbar)
+    await press('toolbar.link.Link')
+    const field = document.querySelector<HTMLInputElement>('input.url')!
+    const address = field.value
+    for (const value of ['', address]) {
+      field.value = value
+      field.dispatchEvent(new Event('input', { bubbles: true }))
+    }
+    await press('toolbar.link.Apply')
+    const now = editor.page.elements.filter((e) => [els[3]!.id, els[0]!.id].includes(e.id))
+    expect(now.map((e) => e.link)).toEqual([{ url: address }, { url: address }])
+  })
 })
 describe('untouched slide settings', () => {
   it.each([

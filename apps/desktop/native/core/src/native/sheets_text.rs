@@ -330,8 +330,8 @@ fn fraction_text(value: f64, sections: &[String]) -> Option<String> {
             Some(d) => ((part * f64::from(d)).round(), f64::from(d)),
             None => dec2frac(part, denominator.len() as i32),
         };
-        if whole.is_some() && n.abs() == d {
-            integer += part.signum();
+        if whole.is_some() && n == d {
+            integer += 1.0;
         } else if !(whole.is_some() && n == 0.0) {
             (top, bottom) = (format!("{n}"), format!("{d}"));
         }
