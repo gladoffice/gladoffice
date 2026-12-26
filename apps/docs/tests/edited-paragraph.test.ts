@@ -423,13 +423,20 @@ describe('left and right in a paragraph its style turns right to left', () => {
 
   it('a cell paragraph with a direction of its own keeps its side when given the style', async () => {
     const own = '<w:bidi w:val="0"/><w:jc w:val="right"/>'
-    const bodyXml = cell.replace('<w:pStyle w:val="Rtl"/>', own)
-    const { xml } = saved(
-      await editAndSave({ bodyXml, extraStylesXml }, (editor) => {
-        const at = editor.state.doc.resolve(after(editor, 'Text')).before()
-        editor.view.dispatch(editor.state.tr.setNodeAttribute(at, 'styleId', 'Rtl'))
-      }),
-    )
-    expect(xml).toContain(`<w:pStyle w:val="Rtl"/>${own}</w:pPr>`)
+    // one it had before a tracked change is not its own
+    const old = `<w:pPrChange w:id="1" w:author="A"><w:pPr><w:bidi w:val="0"/></w:pPr></w:pPrChange>`
+    for (const [had, has] of [
+      [own, own],
+      [`<w:jc w:val="right"/>${old}`, `<w:jc w:val="left"/>${old}`],
+    ]) {
+      const bodyXml = cell.replace('<w:pStyle w:val="Rtl"/>', had!)
+      const { xml } = saved(
+        await editAndSave({ bodyXml, extraStylesXml }, (editor) => {
+          const at = editor.state.doc.resolve(after(editor, 'Text')).before()
+          editor.view.dispatch(editor.state.tr.setNodeAttribute(at, 'styleId', 'Rtl'))
+        }),
+      )
+      expect(xml).toContain(`<w:pStyle w:val="Rtl"/>${has}</w:pPr>`)
+    }
   })
 })
