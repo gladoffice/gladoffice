@@ -180,7 +180,8 @@ export async function editWorkbook(
   const saved = async () => {
     let current = bytes
     let why = ''
-    const names = {
+    let names = {
+      sessionId: '22222222-2222-4222-8222-222222222222',
       sheets: [
         { id: 'data', name: sheet.name },
         ...(next ? [{ id: 'total', name: next.name }] : []),
@@ -191,9 +192,10 @@ export async function editWorkbook(
         saveWorkbookEdits: async (raw: unknown) => {
           const request = workbookSaveRequestSchema.parse(raw)
           current = (await save(client, current, names, request)).saved
-          return request.reopen
-            ? { file: { sessionId: '22222222-2222-4222-8222-222222222222' } }
-            : {}
+          if (!request.reopen) return {}
+          if (request.sheetOrder.length)
+            names = engine.open(current, 'saved.xlsx', 'en', undefined) as WorkbookFile
+          return { file: names }
         },
       },
     })

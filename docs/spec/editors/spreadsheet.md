@@ -85,6 +85,7 @@ durations display negatives and rounded zero`.
     costs use current sheet names and sizes, including new sheets and copies. The grid,
     journal, saved file and Undo history stay as they were. Plain text pasted into a Text
     cell stays literal even when it begins with `=`, so formula limits do not apply.
+    The formula check skips cell formatting (`checks all pasted formulas without reading cell styles`).
     A header or footer whose parts pass 255 together (with `&L`, `&C`, `&R`) is refused
     because cutting it would change its meaning.
   - Quoted text over 255 characters in a formula, a defined name or a conditional format is
@@ -1024,7 +1025,8 @@ full-load budget takes the text the grid shows in the Region`.
   gives a width back, so what shows whole does so after reopening. The file gets it with `bestFit`
   beside `customWidth`, as Excel writes it (ISO/IEC 29500-1, 18.3.1.13); a column read with
   `bestFit`, or with a width but no `customWidth`, may still grow. A width moves no cell: a table
-  made in the session is saved beside it, on a new sheet too (`browser-save-snapshot.test.ts`:
+  made in the session is saved beside it, on a new sheet too. After rows or columns move, the second
+  save phase finds the table's sheet by its position in the saved tab order (`browser-save-snapshot.test.ts`:
   `a table on a new sheet is saved at once beside a column width, held only by moved lines`).
   Acceptance (`typed-width.test.ts`): `what shows shows after reopening, digits of %i pixels`,
   `a hidden column and a cell shrunk to its column stay as they are`,
@@ -3199,7 +3201,8 @@ saves its drawing and undoes`;
   `a new note leaves the others as they were and gets a box of its own`,
   `a new note in a deleted one’s cell has a box of its own, an edited one keeps its box`: the grid's
   note id tells the two apart, also on a copied sheet or when the words are the same,
-  `a replacement note on a copied sheet gets a new box in the editor`). The reader takes a note picture
+  `a replacement note on a copied sheet gets a new box in the editor`). Undo of the deletion
+  restores the original box and picture (`Undo restores the picture note and its box while the copy keeps its replacement`). The reader takes a note picture
   from `legacyDrawing` even when a header picture has its own drawing (`note_picture_beside_a_header_picture`).
   A note that a sort takes to another cell in the same save keeps its fonts and its box with
   the picture in it
@@ -3598,7 +3601,7 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
       unless a literal or a cell gives an A1 reference in this workbook. A name or table
       reference stays held even when supplied by a cell. Acceptance
       (`apps/sheets/tests/own-row.test.ts`) `INDIRECT follows local addresses and holds table references`;
-    - on a copied sheet, each formula that names a table: the copy's own tables get their names
+    - on a copied sheet, each formula that names a table: copies of the file's tables get their names
       when it is saved, and until then the engine would read the source's. One without a value is
       `#VALUE!`.
   - The engine reads each formula anew every time (`wrapTreeBuilder` in `formula-lexer-fix.ts`).
@@ -3707,8 +3710,8 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
   - A table's name alone is its data (`ROWS(Items)`), also in a defined name and in the headless engine. A variable
     of a `LET` or `LAMBDA` or a defined name goes before the table of that name.
   - A file may not have a column without its table (`[@Cost]`, `SUM([Cost])`). One typed inside a
-    table gets the table's name. Elsewhere, and on a copied sheet, whose tables get their names in
-    the save, the formula is entered as text, so that nothing typed is lost, and a message says so;
+    table gets the table's name. Elsewhere, including inside a copy of a file table named only at
+    save time, the formula is entered as text, so that nothing typed is lost, and a message says so;
     the assistant is told the same. The CLI and MCP refuse every such formula and ask for the name
     (`packages/cli/tests/formula-syntax.test.ts`).
   - After a header is renamed on the screen, both the file's name of the column and the new one

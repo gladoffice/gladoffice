@@ -212,10 +212,8 @@ export async function handleSave(
   // The gateway fails closed when these additions ride with structural or
   // sheet changes (their coordinates entangle). Instead of bouncing the
   // user, hold them back and save in two sequential phases: structure
-  // first, then the additions against the first phase's output. Pre-existing
-  // sheet ids are stable across saves (`sheet-<sheetId attr>`), so the
-  // held ops stay addressable — ops on sheets created this session are
-  // the exception and keep the explicit error.
+  // first, then the additions against the first phase's output. A new sheet
+  // gets its file id in the first phase, at its place in the saved tab order.
   const hasShifts = structuralOps.length > 0 || sheetOps.length > 0
   const heldPivots = hasShifts ? pivotAdditions : []
   const heldTables = structuralOps.some(isLineMove) ? tableAdditions : []
@@ -224,14 +222,9 @@ export async function handleSave(
     heldTables.some((to) => to.sheetId === sheetId && filter && areasOverlap(to.area, filter.range))
   const heldNames = hasShifts ? definedNamesState : null
   const splitSave = heldPivots.length > 0 || heldTables.length > 0 || heldNames !== null
-  if (splitSave) {
-    const addedSheetIds = state.editJournal.sheets.added
-    const strandedHeld = [
-      ...heldPivots.flatMap((pivot) => [pivot.sheetId, pivot.sourceSheetId]),
-      ...heldTables.map((table) => table.sheetId),
-    ].some((sheetId) => addedSheetIds.has(sheetId))
-    if (strandedHeld) return fail(t('appSaveHeldStranded'))
-  }
+  const added = state.editJournal.sheets.added
+  if (heldPivots.some((pivot) => added.has(pivot.sheetId) || added.has(pivot.sourceSheetId)))
+    return fail(t('appSaveHeldStranded'))
   const total =
     edits.length +
     bulkConstantFills.length +
@@ -270,7 +263,7 @@ export async function handleSave(
   if (sheetOps.length > 0 && sheetOrder.length === 0) return fail(t('appSheetOrderReadFailed'))
   if (!background) ctx.setMessage(t('appSavingEdits', { count: total }))
   try {
-    const result = await window.desktopApi.saveWorkbookEdits({
+    const { file } = await window.desktopApi.saveWorkbookEdits({
       sessionId: state.file.sessionId,
       mode: 'save',
       // the second phase needs the first phase's output as a session of its own
@@ -307,7 +300,11 @@ export async function handleSave(
       protectedRangeStates,
     })
     if (splitSave) {
-      if (!result.file) throw new Error(t('appSaveFailed'))
+      if (!file) throw new Error(t('appSaveFailed'))
+      const inFile = <T extends { sheetId: string }>(entry: T) =>
+        sheetOrder.length
+          ? { ...entry, sheetId: file.sheets[sheetOrder.indexOf(entry.sheetId)]!.id }
+          : entry
       // A header typed in this save names its column only where the save has both.
       const headers = heldTables.map(({ sheetId, area }) => ({
         ...area,
@@ -315,24 +312,26 @@ export async function handleSave(
         row: area.startRow,
       }))
       await window.desktopApi.saveWorkbookEdits({
-        sessionId: result.file.sessionId,
+        sessionId: file.sessionId,
         mode: 'save',
-        edits: edits.filter(({ sheetId, row, column }) =>
-          headers.some(
+        edits: edits.flatMap((edit) => {
+          const { sheetId, row, column } = edit
+          const header = headers.some(
             (at) =>
               at.sheetId === sheetId &&
               at.row === row &&
               at.startColumn <= column &&
               column <= at.endColumn,
-          ),
-        ),
+          )
+          return header ? [inFile(edit)] : []
+        }),
         bulkConstantFills: headers.flatMap((at) =>
           bulkConstantFills.flatMap((fill) => {
             const startColumn = Math.max(fill.startColumn, at.startColumn)
             const endColumn = Math.min(fill.endColumn, at.endColumn)
             const reaches = fill.startRow <= at.row && at.row <= fill.endRow
             return fill.sheetId === at.sheetId && reaches && startColumn <= endColumn
-              ? [{ ...fill, startRow: at.row, endRow: at.row, startColumn, endColumn }]
+              ? [{ ...inFile(fill), startRow: at.row, endRow: at.row, startColumn, endColumn }]
               : []
           }),
         ),
@@ -340,11 +339,11 @@ export async function handleSave(
         chartEdits: [],
         visualEdits: [],
         visualAdditions: [],
-        tableAdditions: heldTables,
+        tableAdditions: heldTables.map(inFile),
         pivotAdditions: heldPivots,
         sheetOps: [],
         sheetOrder: [],
-        filterStates: filterStates.filter(isHeld),
+        filterStates: filterStates.filter(isHeld).map(inFile),
         hyperlinkEdits: [],
         cfStates: [],
         dvStates: [],

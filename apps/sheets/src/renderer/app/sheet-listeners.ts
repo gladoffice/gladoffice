@@ -24,7 +24,7 @@ import { CELLS_MOVED_MUTATION, type CellsMovedParams } from '../formula-moves'
 import { recordCellsMoved, sheetNamesOf } from '../range-move'
 import { holdTableFilter } from '../sheet-gates'
 import {
-  copyFilters,
+  copyTablesAndFilters,
   dragFilters,
   installFilterRows,
   moveFilters,
@@ -251,7 +251,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
           if (runningCommand.copySource !== undefined) {
             recordSheetDuplicate(state.editJournal, id, name, runningCommand.copySource)
             inheritDuplicateFileState(state, id, runningCommand.copySource)
-            copyFilters(state, id, runningCommand.copySource)
+            copyTablesAndFilters(runtime, state, id, runningCommand.copySource)
             if (holdsVisuals(state, runningCommand.copySource)) setMessage(t('appDuplicateVisuals'))
             runningCommand.copySource = undefined
           } else {
