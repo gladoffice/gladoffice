@@ -3,7 +3,6 @@
 // deleted and moved cells, read by move-references.ts and written by formula-locations.ts and
 // move-sheet.ts (docs/spec/editors/spreadsheet.md, Moved references).
 import { setAttribute, withoutSpans } from '@gladoffice/ooxml-repair/opc'
-import { parseRange } from '../domain/cell-address'
 import {
   assertSwapKeepsAnchorIntact,
   axisOf,
@@ -19,7 +18,7 @@ import {
   type StructuralOp,
 } from '../gateway/xlsx-structure'
 import { moveFormulaLocations } from './formula-locations'
-import { areaText, moveFormula, moveRange, type Move } from './move-references'
+import { moveFormula, moveRange } from './move-references'
 import { moveSheetParts } from './move-sheet'
 import { isCellMove, moveOf, shiftCellArea, type CellMoveOp } from './sheet-positions'
 import { withTornGroupsWritten } from './torn-groups'

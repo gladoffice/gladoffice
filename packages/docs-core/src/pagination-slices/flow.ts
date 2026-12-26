@@ -5,7 +5,7 @@ import type { BlockBox, PageSlice, SectionGeom, SliceOutputs } from '../paginati
 import { balanceEqual, balanceUnequal } from './balance'
 import { pageOutput, type SlicedPage } from './page-output'
 import { BAND_KEEP_MIN_H, type SliceResume } from './sectioned'
-import { floatLeadHeight, floatRow, _placeTable } from './place-table'
+import { floatLeadHeight, _placeTable } from './place-table'
 import {
   type ParaView,
   _placeParaBlock,
@@ -192,15 +192,6 @@ export function computeSectionedSlicesF2(
   }
   const startPage = (y: number, section: number, headerH = 0, headerTop = 0) => {
     runNotesOn(y, section, headerH)
-    // A kept paragraph can turn above a mark in the float beside it.
-    if (y < pageFloatBottom && pageNoteSepPx) {
-      for (let i = curBi - 1; i >= 0; i--) {
-        const b = blocks[i]
-        if (b.floated && b.noteBands)
-          for (const note of b.noteBands) if (b.top + note.offset >= y) noteRest += note.height
-        if (b.top < pageStart) break
-      }
-    }
     openPage(y, section, headerH, headerTop)
     besideNote = noteRest > 0
     if (!besideNote) return
@@ -579,7 +570,16 @@ export function computeSectionedSlicesF2(
       // it is in the DOM, and the wrapping text follows the real box
       const splitRows =
         block.floatTable && !flowing && block.tableRows?.length
-          ? block.tableRows.map(floatRow)
+          ? block.tableRows.map(
+              ({ height, cantSplit, isHeader, vMergeContinue, minHPx, notesPx }) => ({
+                height,
+                cantSplit,
+                isHeader,
+                vMergeContinue,
+                minHPx,
+                notesPx,
+              }),
+            )
           : undefined
       // the table opens on the next page when not even its first row (with the
       // leading header rows) fits the remainder
@@ -602,33 +602,36 @@ export function computeSectionedSlicesF2(
         }
         out?.floatVShifts?.push({ blockTop: block.top, dyPx: floatDy })
       }
+      pageFloatBottom = Math.max(pageFloatBottom, block.top + floatDy + block.height)
       if (splitRows && !fits(floatDy + block.height)) {
         // Word: the portions before the last page fill their pages alone (the anchor paragraph moves
-        // with the last one). Text wraps beside the last portion but not beside its notes.
-        let wrapH = floatDy
+        // with the last one), so they charge the column like in-flow rows; the last portion is the
+        // float proper and charges nothing: the wrapping text beside it carries the extent
+        const used0 = usedInCol
         place(floatDy)
-        const cuts: number[] = []
+        const cutYs: number[] = []
         _placeTable(
           { ...block, top: block.top + floatDy },
           splitRows,
           !!geomOf(curSection).vertical,
           freshColH(),
           fits,
-          (h, notes) => {
-            wrapH += h
-            place(h, notes)
-          },
+          place,
           () => Math.max(capColH() - usedInCol, 0),
           colEmpty,
           (y, section, headerH = 0) => {
             advance(y, section, headerH, block.top)
-            wrapH = headerH
-            // A turn at the table's own top is a whole-table push, not a split.
-            if (y > block.top + floatDy + 0.5) cuts.push(y)
+            cutYs.push(y)
           },
           curSection,
         )
-        place(-wrapH)
+        if (cutYs.length > 0) place(-usedInCol)
+        else place(used0 - usedInCol)
+        // the page turns reset the float bottom: the last portion still reaches
+        // the table's bottom on the closing page
+        pageFloatBottom = Math.max(pageFloatBottom, block.top + floatDy + block.height)
+        // a turn at the table's own top is the whole-table push above, not a split
+        const cuts = cutYs.filter((y) => y > block.top + floatDy + 0.5)
         if (cuts.length > 0) {
           out?.floatSplits?.push({
             blockTop: block.top,
@@ -638,11 +641,8 @@ export function computeSectionedSlicesF2(
           })
         }
       } else {
-        place(0, block.footnoteExtraPx)
+        place(0)
       }
-      // Page turns reset the float bottom, but the last portion still reaches the table's bottom.
-      const bottom = block.top + floatDy + block.height - (block.footnoteExtraPx ?? 0)
-      pageFloatBottom = Math.max(pageFloatBottom, bottom)
       queueBreakAfter(block)
       if (block.colBreakAfter) pendingColBreak = true
       continue
