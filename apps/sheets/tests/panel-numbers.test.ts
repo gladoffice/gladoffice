@@ -432,12 +432,18 @@ it('a date above a column of numbers leaves its limit a number', () => {
     const column = { startRow: 0, endRow: 3, startColumn: 0, endColumn: 0 }
     return locale.t(`${describe}.greaterThan`, 100 as never, [column] as never)
   }
-  sheet.getRange('A1:A4').setValues([[{ v: 46143, s: date }], [50], [100], [200]])
+  sheet
+    .getRange('A1:A4')
+    .setValues([[{ v: 46143, s: date }], [{ v: 50 }], [{ v: 100 }], [{ v: 200 }]])
   expect(limit()).toBe('> 100')
-  sheet.getRange('A2:A4').setValues([[{ v: 46144, s: date }], ['offen'], [{ v: 46145, s: date }]])
+  sheet
+    .getRange('A2:A4')
+    .setValues([[{ v: 46144, s: date }], [{ v: 'offen' }], [{ v: 46145, s: date }]])
   expect(limit()).toBe('> 9.4.1900')
   // no number yet: the format the empty cells wait with
-  sheet.getRange('A1:A4').setValues([['Datum'], [''], [''], [{ v: '', s: date }]])
+  sheet
+    .getRange('A1:A4')
+    .setValues([[{ v: 'Datum' }], [{ v: '' }], [{ v: '' }], [{ v: '', s: date }]])
   expect(limit()).toBe('> 9.4.1900')
 })
 
