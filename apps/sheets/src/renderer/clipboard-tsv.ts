@@ -12,19 +12,24 @@ import {
   CanceledError,
   CellModeEnum,
   CellValueType,
+  Direction,
   IUniverInstanceService,
   extractPureTextFromCell,
   type ICellData,
   type IMutationInfo,
 } from '@univerjs/core'
-import { IAutoFillService, type ISetRangeValuesMutationParams } from '@univerjs/sheets'
+import {
+  IAutoFillService,
+  type IMoveRangeMutationParams,
+  type ISetRangeValuesMutationParams,
+} from '@univerjs/sheets'
 import { ISheetClipboardService } from '@univerjs/preset-sheets-core'
 
 import { displayText } from '@gladoffice/sheets-core/display-text'
-import { SET_RANGE_VALUES_MUTATION } from './app-constants'
-import { cellImagesNow } from './workbook-visuals/cell-images-now'
+import { MOVE_RANGE_MUTATION, SET_RANGE_VALUES_MUTATION } from './app-constants'
 import { t } from './i18n/locale'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
+import { loadedWorkbookVisuals } from './visuals-loader'
 
 type ClipboardCell = ICellData & { displayV?: string }
 
@@ -93,15 +98,26 @@ export function installCellClipboard(
   const clipboardService = injector.get(ISheetClipboardService)
   const pictures = (sheetId: string) => {
     const state = stateRef.current
-    return state?.file.sheets.some((s) => s.cellImages.length) ? cellImagesNow(state, sheetId) : []
+    if (!state?.file.sheets.some((s) => s.cellImages.length)) return []
+    // until the visuals' code is in, the pictures stand where the file has them
+    return (
+      loadedWorkbookVisuals()?.cellImagesNow(state, sheetId) ??
+      state.file.sheets.find((s) => s.id === sheetId)?.cellImages ??
+      []
+    )
   }
-  const refuse = (images: ReturnType<typeof cellImagesNow>, changes: IMutationInfo[]) => {
+  const refuse = (images: readonly { row: number; column: number }[], changes: IMutationInfo[]) => {
     for (const { id, params } of changes) {
-      if (id !== SET_RANGE_VALUES_MUTATION) continue
-      const { cellValue } = params as ISetRangeValuesMutationParams
+      const move = id === MOVE_RANGE_MUTATION
+      if (!move && id !== SET_RANGE_VALUES_MUTATION) continue
+      const { from, to } = params as IMoveRangeMutationParams
+      const cellValue = move ? to.value : (params as ISetRangeValuesMutationParams).cellValue!
+      const leaving = move && from.subUnitId === to.subUnitId ? from.value : {}
       for (const { row, column } of images) {
-        const cell = cellValue![row]?.[column]
-        if (!cell || !('v' in cell)) continue
+        const cell = cellValue[row]?.[column]
+        if (move ? cell === undefined : !cell || !('v' in cell)) continue
+        // a picture that is itself cut goes along
+        if (leaving[row]?.[column] !== undefined) continue
         setMessage(t('appCellPicturesNoMove'))
         return true
       }
@@ -159,17 +175,12 @@ export function installCellClipboard(
     const { source, target, subUnitId } = location
     const images = pictures(subUnitId)
     if (!images.length) return changes
-    const backward = target.rows[0]! < source.rows[0]! || target.cols[0]! < source.cols[0]!
-    const inSource = (at: { row: number; column: number }) =>
-      source.rows.includes(at.row) && source.cols.includes(at.column)
-    // Univer turns the order of such a fill round for each kind of value: no telling which cells
-    // a picture would go to
-    if (backward && images.some(inSource)) {
-      setMessage(t('appCellPicturesNoCopy'))
-      throw new CanceledError()
+    const backward = direction === Direction.UP || direction === Direction.LEFT
+    const targets = (from: number[], to: number[], at: number) => {
+      if (!from.includes(at)) return []
+      const offset = backward ? from.length - (to.length % from.length) : 0
+      return to.filter((_, i) => from[(i + offset) % from.length] === at)
     }
-    const targets = (from: number[], to: number[], at: number) =>
-      from.includes(at) ? to.filter((_, i) => from[i % from.length] === at) : []
     let skipped = false
     // Univer clears the target before writing the fill, with a separate undo for each.
     const writes = [...changes.redos, ...changes.undos].filter(

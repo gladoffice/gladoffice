@@ -72,8 +72,8 @@ export const rawText = {
  * page has no app origin to fetch them from, and a video or picture of a 3D space must show
  * the planets with their maps (docs/spec/fly-through.md, 9.5). Other pictures stay empty.
  */
-export const bodyMaps = {
-  name: 'body-maps',
+export const pageAssets = {
+  name: 'page-assets',
   setup(b) {
     b.onResolve({ filter: /\.webp\?url$/ }, (args) =>
       /[\\/]fly-through[\\/]space[\\/]bodies$/.test(args.resolveDir)
@@ -85,6 +85,14 @@ export const bodyMaps = {
         `data:image/webp;base64,${readFileSync(args.path).toString('base64')}`,
       )}`,
       loader: 'js',
+    }))
+    b.onResolve({ filter: /^@gladoffice\/ui\/fonts\/.*\.(ttf|woff2)\?url$/ }, ({ path }) => ({
+      path: basename(path, '?url'),
+      namespace: 'office-font',
+    }))
+    b.onLoad({ filter: /.*/, namespace: 'office-font' }, ({ path }) => ({
+      contents: '/asset/' + path,
+      loader: 'text',
     }))
   },
 }
@@ -219,11 +227,11 @@ export async function bundleDesignPage() {
       '.woff2': 'empty',
       '.ttf': 'empty',
       '.png': 'empty',
-      // other pictures; the 3D space fly-through's body maps are inlined by `bodyMaps`
+      // other pictures; the 3D space fly-through's body maps are inlined by `pageAssets`
       '.webp': 'empty',
       '.svg': 'text',
     },
-    plugins: [rawText, bodyMaps, svelte, pdf2docxInBrowser, noNode, siteRuntimes(runtimes)],
+    plugins: [rawText, pageAssets, svelte, pdf2docxInBrowser, noNode, siteRuntimes(runtimes)],
   })
   return { code: outputFiles[0].text, metafile, runtimes }
 }

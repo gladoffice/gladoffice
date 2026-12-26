@@ -527,28 +527,23 @@ const sheetVisuals = (state: LazyWorkbookState | null, sheetId: string) =>
 
 /// The floating visuals of the sheet with their float DOM laid out. Install
 /// runs on a timer after load and after viewport changes, so an export that
-/// follows the load closely asks for it and waits for the frames
-/// of every visual that is not deleted; visuals without a frame never
-/// install, hence the timeout.
+/// follows the load closely asks for it and waits for that install.
+/// The assistant's render waits only for the first install.
 async function settledVisualFrames(
   ctx: PrintPayloadContext,
   state: LazyWorkbookState | null,
   worksheet: UniverWorksheet,
 ): Promise<readonly InstalledVisualFrame[]> {
   const sheetId = worksheet.getSheetId()
-  const expected = sheetVisuals(state, sheetId).length
-  if (expected === 0) return []
-  const before = visualInstalls(sheetId)
+  if (!sheetVisuals(state, sheetId).length) return []
+  const before = ctx.requestVisualInstall ? visualInstalls(sheetId) : 0
   // a filter resizes no frame until the next scroll, so they are always measured again: a
   // chart over the rows it hides, or shows again, would keep its old height
-  const asked = ctx.requestVisualInstall !== undefined
   ctx.requestVisualInstall?.()
   // the first install also waits for the grid and the visuals' code, long on a slow machine
-  const deadline = Date.now() + (asked && before === 0 ? 15_000 : 3000)
+  const deadline = Date.now() + (ctx.requestVisualInstall && before === 0 ? 15_000 : 3000)
   // an install gives no frame to an object with only hidden lines under it
-  const waiting = () =>
-    asked ? visualInstalls(sheetId) === before : installedVisualFrames(sheetId).length < expected
-  while (Date.now() < deadline && waiting()) {
+  while (Date.now() < deadline && visualInstalls(sheetId) === before) {
     await new Promise((resolve) => setTimeout(resolve, 60))
   }
   const frames = installedVisualFrames(sheetId)

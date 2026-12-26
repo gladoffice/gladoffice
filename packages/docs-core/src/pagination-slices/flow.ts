@@ -803,14 +803,11 @@ export function computeSectionedSlicesF2(
       (b.innerBreaks?.length ?? 0) > 0 || (b.innerColBreaks?.length ?? 0) > 0
     if (block.keepNext && !innerBroken(block) && chainStart[bi] === bi && bi < blocks.length - 1) {
       // chain tail: the last keepNext=true block (excluding the anchor block)
-      const chainEnd = (() => {
-        let j = bi
-        while (j < blocks.length - 1 && blocks[j].keepNext) j++
-        // j is now the first non-keepNext block (the anchor)
-        // the chain tail is j-1 (the last keepNext block), while j is the anchor (next paragraph)
-        // note: the while loop stops at j < length-1, so if the chain tail is at document end, j = length-1
-        return j
-      })()
+      let chainEnd = bi
+      while (chainEnd < blocks.length - 1 && blocks[chainEnd].keepNext) chainEnd++
+      // chainEnd is now the first non-keepNext block (the anchor)
+      // the chain tail is chainEnd-1 (the last keepNext block), while chainEnd is the anchor (next paragraph)
+      // the loop stops at length-1, so if the chain tail is at document end, chainEnd = length-1
       // chainEnd now points at the first non-keepNext block (the anchor), e.g. block[56]
       // the actual keepNext chain is bi..chainEnd-1; the anchor is chainEnd
       const lastKeepNextIdx = chainEnd - 1 // last keepNext block
@@ -824,12 +821,16 @@ export function computeSectionedSlicesF2(
       }
       // a trailing w:br on a chain block ends the chain the same way (Word turns
       // the page there, so the block cannot keep with the next one)
+      // compute the chain height (keepNext blocks) + the anchor's demand
+      let chainH = 0
       let effectiveChainEnd = lastKeepNextIdx
       for (let k = bi; k <= lastKeepNextIdx; k++) {
         if (k > bi && (blocks[k].breakBefore || innerBroken(blocks[k]) || forcedSectStart(k))) {
           effectiveChainEnd = k - 1
           break
         }
+        chainH += blocks[k].height
+        curBlockNotes ||= !!blocks[k].footnoteExtraPx
         if (blocks[k].breakAfter) {
           effectiveChainEnd = k
           break
@@ -847,9 +848,9 @@ export function computeSectionedSlicesF2(
         forcedSectStart(anchorIdx) ||
         !!blocks[effectiveChainEnd].breakAfter
 
-      // compute the chain height (keepNext blocks) + the anchor's demand
-      let chainH = 0
-      for (let k = bi; k <= effectiveChainEnd; k++) chainH += blocks[k].height
+      const tailLead = blocks[effectiveChainEnd].lineLeadPx ?? 0
+      const whole = chainH - tailLead <= freshColH()
+      if (whole && curBlockNotes) pageNoteSepPx = sepOf(curSection)
 
       // anchor demand: the chain keeps only with the anchor's first line (first 2
       // with widow control on — Word's orphan minimum); the anchor is not part of
@@ -902,10 +903,9 @@ export function computeSectionedSlicesF2(
         anchorBlock?.oversizeLineH === undefined
           ? (anchorBlock?.lineLeadPx ?? 0)
           : 0
-      const tailLead = blocks[effectiveChainEnd].lineLeadPx ?? 0
       const stackLead = anchorNeedH > 0 ? anchorLead : tailLead
 
-      if (chainH - tailLead <= freshColH()) {
+      if (whole) {
         // whole chain (keepNext blocks) fits on a page: the chain + anchor demand
         // must share a page (keepNext semantics); if it doesn't fit, push the whole chain
         // to the next page (Word behavior; corpus 04 evidence: section 3.2 chain pushed).
@@ -926,6 +926,7 @@ export function computeSectionedSlicesF2(
         continue
       }
 
+      curBlockNotes = !!block.footnoteExtraPx
       // chain exceeds one page: Word moves its head to a fresh page whenever the page
       // already holds something, then breaks the chain where that page ends
       // (docs-word-fidelity.md 4, Rec2013_023 appendix B)

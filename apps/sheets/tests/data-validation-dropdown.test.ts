@@ -23,6 +23,7 @@ function boot(type = 'list') {
     getLastRow: () => 3,
     getDataValidation: () => ({ getCriteriaType: () => type }),
   }
+  const freeze = { startColumn: 0 }
   const chrome = installActiveCellDataValidationChrome({
     univerAPI: {
       Event: {},
@@ -33,6 +34,8 @@ function boot(type = 'list') {
         isCellEditing: () => editing,
         getActiveCell: () => ({ getRow: () => 3, getColumn: () => 2 }),
         getActiveSheet: () => ({
+          getFreeze: () => freeze,
+          getVisibleRange: () => ({ startRow: 40, startColumn: 8 }),
           getSheetId: () => 'sheet',
           getCellMergeData: () => range,
           getRowHeight: () => 20,
@@ -57,6 +60,7 @@ function boot(type = 'list') {
   return {
     executeCommand,
     focus,
+    freeze,
     press,
     edit: () => (editing = true),
     grid: document.getElementById(DOCS_NORMAL_EDITOR_UNIT_ID_KEY)!,
@@ -101,6 +105,35 @@ it('Alt+Down in the grid opens the list of a list cell', () => {
   edit()
   press(grid, 'ArrowDown', alt)
   expect(executeCommand.mock.calls).toEqual(opened)
+})
+
+it('Alt+Down reveals a scrolled-away row in a frozen column', () => {
+  const { grid, press, executeCommand, freeze } = boot()
+  freeze.startColumn = 3
+  press(grid, 'ArrowDown', { altKey: true })
+  expect(executeCommand.mock.calls).toEqual([
+    [SCROLL, { range: { startRow: 3, endRow: 3, startColumn: 8, endColumn: 8 } }],
+    [SHOW, { unitId: 'book', subUnitId: 'sheet', row: 3, column: 2 }],
+  ])
+})
+
+it('Down while the list opens cannot move the grid selection', () => {
+  const { grid, press } = boot()
+  const move = vi.fn()
+  grid.addEventListener('keydown', move)
+  grid.focus()
+  press(grid, 'ArrowDown', { altKey: true })
+  press(document.activeElement!, 'ArrowDown')
+  expect(move).toHaveBeenCalledTimes(1)
+})
+
+it('an input method starts in the search field from a list choice', () => {
+  const { search, rows, press } = boot()
+  search.focus()
+  press(search, 'ArrowDown')
+  const key = press(rows[0]!, 'Process', { keyCode: 229 })
+  expect(document.activeElement).toBe(search)
+  expect(key.defaultPrevented).toBe(false)
 })
 
 it('Alt+Down on a cell without a list opens nothing', () => {

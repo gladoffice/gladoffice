@@ -261,6 +261,17 @@ it('a paragraph dropped into another cell takes nothing of that cell, and a merg
 const CONTROL = (id: number, content: string) => control(content).replace('"5"', `"${id}"`)
 const ROW = (...cells: string[]) => `<w:tr>${cells.join('')}</w:tr>`
 const CELL = (text: string) => `<w:tc>${p(run(text))}</w:tc>`
+it('adding a column keeps custom XML around rows and cells', async () => {
+  const wrap = (name: string, xml: string) =>
+    `<w:customXml w:element="${name}"><w:customXmlPr/>${xml}</w:customXml>`
+  const body = (middle = '') => wrap('row', ROW(CELL('One'), middle, wrap('cell', CELL('Two'))))
+  const file = await edit(await buildDocx({ bodyXml: rows(body()) }))
+  caret(file, 'One')
+  insertRowsOrColumns(1, 'right', 900)(file.editor.state, file.editor.view.dispatch)
+  const { xml } = await file.save()
+  expect(xml.replace(/<w:tcPr>.*?<\/w:tcPr>/g, '')).toContain(body(`<w:tc>${p()}</w:tc>`))
+})
+
 it('the controls around rows and around cells stay when the table is written again', async () => {
   const body =
     ROW(CELL('Head'), CELL('Top')) +
@@ -514,20 +525,32 @@ it('Enter and a deleted paragraph beside a nested table keep the order', async (
   expect((await file.save()).cell).toMatch(/<\/w:tbl><w:p[^>]*\/><\/w:tc>$/)
 })
 
+function dragPastTable(file: File) {
+  const from = caret(file, 'Moved') - 1
+  const { state, view } = file.editor
+  const node = state.doc.nodeAt(from)!
+  const to = file.at('docNestedTable')[0]! + 1
+  view.dispatch(state.tr.insert(to, node).delete(from, from + node.nodeSize))
+}
+
 it.each([
   ['one more before it', p(run('Lead')), 'LeadInnerMovedBoxedAfter'],
   ['none before it', '', 'InnerMovedBoxedAfter'],
 ])('a paragraph dragged behind a nested table is saved there, with %s', async (_, lead, words) => {
   const cell = lead + p(run('Moved') + box('Boxed')) + inner('Inner') + p(run('After'))
   const file = await edit(await buildDocx({ bodyXml: table(cell) }))
-  const from = caret(file, 'Moved') - 1
-  const { state, view } = file.editor
-  const node = state.doc.nodeAt(from)!
-  const to = file.at('docNestedTable')[0]! + 1
-  view.dispatch(state.tr.insert(to, node).delete(from, from + node.nodeSize))
+  dragPastTable(file)
   expect(file.editor.getText()).toContain('Moved')
   const { xml } = await file.save()
   expect(xml.replace(/<wp:pos[^/]*\/wp:posOffset>|<[^>]+>|\s/g, '')).toBe(words)
+})
+
+it('dragging a paragraph past a nested table keeps the control around the table alone', async () => {
+  const moved = p(run('Moved'))
+  const held = control(inner('Inner'))
+  const file = await edit(await buildDocx({ bodyXml: table(moved + held + p(run('After'))) }))
+  dragPastTable(file)
+  expect((await file.save()).xml).toContain(held + moved)
 })
 
 it('a paragraph put between a nested table and the text after it stays there', async () => {

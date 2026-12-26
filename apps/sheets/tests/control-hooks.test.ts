@@ -71,7 +71,7 @@ const writer: SheetsExportWriter = {
   renderPdf: async (_request, onPage) => {
     onPage?.(1, 2)
     onPage?.(2, 2)
-    return { bytes: new TextEncoder().encode('%PDF-') }
+    return { bytes: new TextEncoder().encode('%PDF-'), pictureTexts: [], layer: '' }
   },
   csvBytes,
 }
@@ -231,7 +231,11 @@ describe('Sheets workspace control hooks', () => {
       const total = html.includes('grand')
       for (let at = 0; at < (total ? 1 : 2); at++) pdf.addPage([total ? 300 : 200, 400])
       onPage?.(1, pdf.getPageCount())
-      return { bytes: await pdf.save(), pictureTexts: [total ? 'Total' : 'North'] }
+      return {
+        bytes: await pdf.save(),
+        pictureTexts: total ? ['Total', 'West'] : ['North', 'Grand'],
+        layer: total ? 'grand' : 'West',
+      }
     }
     const hooks = sheetsControlHooks(
       () => appActions(f),

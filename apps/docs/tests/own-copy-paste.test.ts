@@ -8,6 +8,7 @@ import type { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
 import { NodeSelection, TextSelection } from '@tiptap/pm/state'
 import { mountHfEditor } from '@gladoffice/docs-core/editor/hf-editor'
+import { pasteReader } from '@gladoffice/docs-core/editor/paste-source'
 import { moveBlocks } from '@gladoffice/docs-core/editor/move-block'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import {
@@ -18,7 +19,10 @@ import {
   NATIVE_ROOT_PRELOAD_MS,
 } from './helpers/native-test-ui'
 
-beforeAll(preloadNativeRoot, NATIVE_ROOT_PRELOAD_MS)
+beforeAll(async () => {
+  await preloadNativeRoot()
+  await pasteReader.ready()
+}, NATIVE_ROOT_PRELOAD_MS)
 beforeEach(() => {
   nativeRootEnvironment()
   vi.stubGlobal('ClipboardEvent', class extends Event {})
@@ -271,7 +275,6 @@ describe('cut and paste inside one document', () => {
     selectBookmarked(editor, false)
     const held = take(editor, 'cut')
     selectIn(editor, 'Closing')
-    act(() => editor.view.dispatch(closeHistory(editor.state.tr)))
     paste(editor, held)
     expect(named()).toEqual([['CTargetlosing', ['here']]])
     act(() => editor.commands.undo())
@@ -302,10 +305,8 @@ describe('cut and paste inside one document', () => {
     const held = take(editor, 'copy')
     expect(held.text).not.toMatch(/[«»\u200b]/)
     select(editor, to)
-    for (let i = 0; i < 2; i++) {
-      act(() => editor.view.dispatch(closeHistory(editor.state.tr)))
-      paste(editor, held)
-    }
+    paste(editor, held)
+    paste(editor, held)
     expect([fields(), await count()]).toEqual([3, 3])
     act(() => editor.commands.undo())
     expect(fields()).toBe(2)
@@ -428,7 +429,6 @@ describe('cut and paste inside one document', () => {
       const at = find(editor, 'Smith')
       select(editor, at, at + 5)
       const held = take(editor, 'cut')
-      act(() => editor.view.dispatch(closeHistory(editor.state.tr)))
       paste(editor, held)
       expect(await shape(controller)).toBe(before)
       for (let i = 0; i < 2; i++) act(() => editor.commands.undo())
@@ -507,7 +507,6 @@ describe('copy and paste inside one document', () => {
     const held = take(editor, 'copy')
     for (let i = 0; i < 2; i++) {
       newLine(editor)
-      act(() => editor.view.dispatch(closeHistory(editor.state.tr)))
       paste(editor, held)
     }
     return controller
@@ -697,7 +696,6 @@ describe('copy and paste inside one document', () => {
     else selectBlocks(editor, 1)
     const held = take(editor, 'cut')
     toEnd(editor)
-    act(() => editor.view.dispatch(closeHistory(editor.state.tr)))
     paste(editor, held)
     const ids = controlIds(body(xml))
     expect(controlIds((await saved(controller)).tail)).toEqual(ids)
@@ -802,7 +800,6 @@ describe('copy and paste inside one document', () => {
     step()
     selectBlocks(editor, 1)
     const held = take(editor, 'cut')
-    step()
     toEnd(editor)
     paste(editor, held)
     expect(await written(controller)).toEqual([['76'], 1, 1, 'PlXan'])
@@ -811,7 +808,7 @@ describe('copy and paste inside one document', () => {
     paste(editor, held)
     expect(await written(controller)).toEqual([['76'], 2, 1, 'PlXan'])
     for (const command of ['undo', 'redo'] as const) {
-      for (let i = 0; i < 3; i++) act(() => editor.commands[command]())
+      for (let i = 0; i < 4; i++) act(() => editor.commands[command]())
       const copies = command === 'undo' ? 1 : 2
       expect(await written(controller)).toEqual([['76'], copies, 1, 'PlXan'])
     }

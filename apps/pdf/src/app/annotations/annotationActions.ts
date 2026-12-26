@@ -66,6 +66,13 @@ export function rgbToHex(c: { r: number; g: number; b: number } | null): string 
     .join('')}`;
 }
 
+function annotationsOn(pageIndex: number): AnnotationInfo[] {
+  const { doc, pageRevisions } = documentStore.getState();
+  return doc && !doc.isDisposed
+    ? pageAnnotations(doc, pageIndex, pageRevisions[pageIndex] ?? 0)
+    : [];
+}
+
 export const annotationActions = {
   /** Promote an imported /IRT component in one history step before margin editing. */
   async ensureName(
@@ -73,11 +80,7 @@ export const annotationActions = {
     index: number,
     guard: DocumentOpGuard = {},
   ): Promise<string | null> {
-    const state = documentStore.getState();
-    if (!state.doc || state.doc.isDisposed) return null;
-    const target = pageAnnotations(state.doc, pageIndex, state.pageRevisions[pageIndex] ?? 0).find(
-      (a) => a.index === index,
-    );
+    const target = annotationsOn(pageIndex).find((a) => a.index === index);
     if (!target || target.flags & (64 | 128)) return null;
     if (target.name) {
       try {
@@ -96,12 +99,7 @@ export const annotationActions = {
       guard,
     );
     if (!ok || !name) return null;
-    const current = documentStore.getState();
-    const found =
-      current.doc &&
-      pageAnnotations(current.doc, pageIndex, current.pageRevisions[pageIndex] ?? 0).find(
-        (a) => a.name === name,
-      );
+    const found = annotationsOn(pageIndex).find((a) => a.name === name);
     if (found) annotationStore.getState().select({ pageIndex, index: found.index, name });
     return found ? name : null;
   },
@@ -124,11 +122,7 @@ export const annotationActions = {
       guard,
     );
     if (ok && select && name) {
-      const doc = documentStore.getState().doc;
-      const revision = documentStore.getState().pageRevisions[pageIndex] ?? 0;
-      const found = doc
-        ? pageAnnotations(doc, pageIndex, revision).find((a) => a.name === name)
-        : undefined;
+      const found = annotationsOn(pageIndex).find((a) => a.name === name);
       if (found) annotationStore.getState().select({ pageIndex, index: found.index, name });
     }
     return ok;
@@ -170,7 +164,7 @@ export const annotationActions = {
 
   async remove(pageIndex: number, index: number, guard: DocumentOpGuard = {}): Promise<boolean> {
     const ok = await runDocumentOp(
-      annotates([pageIndex]),
+      annotates([pageIndex], annotationsOn(pageIndex).find((a) => a.index === index)?.contents),
       (doc) => deleteAnnotation(doc, pageIndex, index),
       guard,
     );
@@ -205,12 +199,8 @@ function authorFor(guard: DocumentOpGuard): string {
 /** Re-find the selected annotation after a document swap (indices may shift). */
 function reconcileSelection(): void {
   const { selected } = annotationStore.getState();
-  const doc = documentStore.getState().doc;
-  if (!selected || !doc) return;
-  const revision = documentStore.getState().pageRevisions[selected.pageIndex] ?? 0;
-  const found = pageAnnotations(doc, selected.pageIndex, revision).find(
-    (a) => a.name === selected.name,
-  );
+  if (!selected || !documentStore.getState().doc) return;
+  const found = annotationsOn(selected.pageIndex).find((a) => a.name === selected.name);
   if (!found) annotationStore.getState().select(null);
   else if (found.index !== selected.index)
     annotationStore.getState().select({ ...selected, index: found.index });

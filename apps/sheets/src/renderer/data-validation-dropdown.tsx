@@ -135,11 +135,16 @@ export function openActiveDataValidationDropdown(
   event?.stopPropagation()
   const target = resolveActiveDropdownTarget(runtime)
   if (!target) return
-  const { unitId, sheetId: subUnitId, row, column } = target
+  const { unitId, sheetId: subUnitId, row, column, worksheet } = target
+  // Univer skips vertical reveal in frozen columns. Aim inside the scrolling pane.
+  const col =
+    column < worksheet.getFreeze().startColumn ? worksheet.getVisibleRange()!.startColumn : column
   // as when its editor opens: over a cell out of view Univer hides the list, which has the focus
   void runtime.univerAPI.executeCommand('sheet.operation.scroll-to-range', {
-    range: { startRow: row, endRow: row, startColumn: column, endColumn: column },
+    range: { startRow: row, endRow: row, startColumn: col, endColumn: col },
   })
+  // Univer handles grid keys at window capture, before the list mounts and takes focus.
+  document.activeElement?.closest<HTMLElement>(GRID)?.blur()
   void runtime.univerAPI.executeCommand(SHOW_DROPDOWN_COMMAND, { unitId, subUnitId, row, column })
 }
 
@@ -304,8 +309,11 @@ export function installActiveCellDataValidationChrome(runtime: UniverRuntime): {
 
   const onKeyDown = (event: KeyboardEvent): void => {
     const target = event.target as Element
-    if (isComposing(event)) return
     const list = target.closest(LIST)
+    if (isComposing(event)) {
+      if (list && target.matches(LIST_ROW)) list.querySelector('input')?.focus()
+      return
+    }
     if (list) return listKey(event, list)
     if (event.key !== 'ArrowDown' || !event.altKey) return
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return

@@ -98,6 +98,17 @@ export async function dropOldNames(zip: JSZip, renames: Renamed[]) {
   )
 }
 
+// Inverse of serialDateText, including Excel's extra day in 1900.
+function dateLabel(label: string | null) {
+  const date = label && /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(label)
+  if (!date) return label
+  const [, m, d, y] = date.map(Number)
+  const day = new Date(Date.UTC(y!, m! - 1, d!))
+  if (y! < 1900 || day.getUTCMonth() !== m! - 1 || day.getUTCDate() !== d) return label
+  const serial = day.getTime() / 86400000 + 25569
+  return serial < 61 ? serial - 1 : serial
+}
+
 export async function editWorkbook(held: string, xml: string, { partPath, patch }: ChartEdit) {
   const before = parseChartPartXml(xml, partPath)!
   const put = (ref: string | undefined, values: (string | number | null)[], old: unknown[]) => {
@@ -107,16 +118,22 @@ export async function editWorkbook(held: string, xml: string, { partPath, patch 
       value === null || i >= at.n ? [] : [{ ...placeAt(at, i), value, old: String(old[i]) }],
     )
   }
-  const writes = seriesXml(xml).flatMap(({ name, categories, values }, i) => {
+  const series = seriesXml(xml)
+  let labels: (string | number | null)[] | undefined = patch.categories
+  if (patch.categories && /<c:formatCode>[^<]*[yd]/i.test(series[0]!.categories!)) {
+    labels = patch.categories.map(dateLabel)
+    patch = { ...patch, categories: labels.map((v) => (v === null ? null : String(v))) }
+  }
+  const writes = series.flatMap(({ name, categories, values }, i) => {
     const change = patch.series?.[i]
     const was = before.series[i]!
     return [
-      ...(patch.categories && i === 0 ? put(categories, patch.categories, before.categories) : []),
+      ...(labels && i === 0 ? put(categories, labels, before.categories) : []),
       ...(change?.name !== undefined ? put(name, [change.name], [was.name]) : []),
       ...(change?.values ? put(values[0], change.values, was.values) : []),
     ]
   })
-  if (!writes.length) return held
+  if (!writes.length) return { base64: held, patch }
   const zip = await loadDocxZip(Uint8Array.from(atob(held), (c) => c.charCodeAt(0)))
   const book = 'xl/workbook.xml'
   const rels = await parseRels(zip, relationshipPartPath(book))
@@ -139,5 +156,5 @@ export async function editWorkbook(held: string, xml: string, { partPath, patch 
     zip.file(path, writeSheet(sheet, cells, new Set()))
   }
   await dropOldNames(zip, renames)
-  return zip.generateAsync({ type: 'base64', compression: 'DEFLATE' })
+  return { base64: await zip.generateAsync({ type: 'base64', compression: 'DEFLATE' }), patch }
 }

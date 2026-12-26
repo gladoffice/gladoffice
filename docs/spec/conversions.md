@@ -2041,6 +2041,8 @@ existing size budget.
 ### Export front door (agent Alpha pack, 2026-11-18)
 
 The PowerPoint-to-PDF route reports whether the output has selectable text.
+For Office families the CLI uses the app's metric-compatible substitutes from the
+Word and Excel export files (`slide PDFs get the Office substitutes from the shipped WOFF2 files`).
 Upright labels in a slide's editable charts are selectable when the renderer can embed
 their font (`a slide chart label is searchable in the PDF and absent from the picture`,
 `packages/pdf-text/tests/text-style.test.ts`).
@@ -2053,9 +2055,9 @@ file of, turned text, a line with letters no embedded face has (Arabic, Hebrew, 
 in a Word file), the words of an SVG picture (an imported deck's 3-D or stacked line chart is
 one). `pictureTexts` (`@gladoffice/pdf-text`) reads them off the laid-out page, so
 nothing is listed by kind; a text wholly under another shape is named too. What the text of any
-page of the PDF has as well is left out (`notInTextLayer`; the CLI asks the joined PDF of a workbook's
-sheets, `absentFrom`): a chart's names are often in the cells beside it, and search finds them there,
-whatever their case. A label must match whole words in scripts that separate words with spaces.
+page of the PDF has as well is left out (`notInTextLayer`; the CLI checks the joined PDF and workspace
+control checks the text drawn across all exported sheets, `absentFrom`): a chart's names are often
+in the cells beside it, and search finds them there, whatever their case. A label must match whole words in scripts that separate words with spaces.
 Only a PDF export reads the joined workbook's text for this check. The texts are given
 once each, the first five, words before numbers (`pictureTextSample`). A workbook's PDF says it too.
 The app's own Export PDF in Docs, Sheets and Slides says the same after "Exported", in one text for

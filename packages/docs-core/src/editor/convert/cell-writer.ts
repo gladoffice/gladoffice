@@ -200,7 +200,7 @@ export function cellWriter(
     around: (table: PmNode, model: TableModel, xml: string): string => {
       const opened = (table.content ?? []).map((row) => (row.content ?? []).map(openedAs))
       const block = opened.flat().find(Boolean)?.block
-      if (!block?.originalXml?.includes('<w:sdt')) return xml
+      if (!block || !controlsIn(block.originalXml!)) return xml
       if (!around.has(block)) around.set(block, controlsAround(bareXml(block)))
       const { rows, cells } = around.get(block)!
       // a row's cells may come from others, the row itself is the one it was read as

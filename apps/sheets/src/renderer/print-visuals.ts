@@ -42,15 +42,15 @@ const LOADING = '.xlsx-visual-loading'
 function laidOut(doc: Document, id: string): boolean {
   const node = visualNode(doc, id)
   // a picture mounted again reads its bytes again
-  if (node?.querySelector(LOADING)) return false
+  if (node?.querySelector(`${LOADING}, .xlsx-chart[aria-busy="true"]`)) return false
   const child = node?.firstElementChild
   return child !== undefined && child !== null && child.getBoundingClientRect().width > 0
 }
 
 /// Float DOM attaches a beat after install; wait for every frame's node to
 /// exist and lay out (charts that never paint, e.g. an empty figure, still
-/// have their frame). Gives up quietly: a missing node prints nothing. A picture whose bytes
-/// are on their way gets `loadingMs`.
+/// have their frame). Gives up quietly: a missing node prints nothing. Charts and pictures
+/// whose bytes are on their way get `loadingMs`.
 export async function settleVisualNodes(
   doc: Document,
   frames: readonly InstalledVisualFrame[],
@@ -58,14 +58,16 @@ export async function settleVisualNodes(
   loadingMs = 15_000,
 ): Promise<void> {
   const start = Date.now()
-  while (Date.now() - start < (doc.querySelector(LOADING) ? loadingMs : timeoutMs)) {
+  const charts = frames.some(({ visual }) => visual.kind === 'chart')
+  while (Date.now() - start < (charts || doc.querySelector(LOADING) ? loadingMs : timeoutMs)) {
     if (frames.every((frame) => laidOut(doc, frame.visual.id))) return
     await new Promise((resolve) => setTimeout(resolve, SETTLE_POLL_MS))
   }
 }
 
-/// False for a picture that prints as its loading box.
-export const visualReady = (visual: PrintVisual): boolean => !visual.html.includes(LOADING.slice(1))
+/// False for a picture or chart still loading when printed.
+export const visualReady = (visual: PrintVisual): boolean =>
+  !visual.html.includes(LOADING.slice(1)) && !visual.html.includes('aria-busy="true"')
 
 export function snapshotPrintVisuals(
   doc: Document,

@@ -17,18 +17,17 @@ export async function editedChart(parsed: ParsedDocFull, edit: ChartEdit) {
   const { partPath, patch } = edit
   const opened = parsed.extras.chartParts[partPath]
   if (!opened) return null
-  const xml = patchChartPartXml(opened, patch)
   const { originalBytes } = parsed.internal
   const path = await findChartWorkbookPath(originalBytes, partPath)
   const held = path && (await docxPartBase64(originalBytes, path))
-  if (!path || !held) return { xml }
   // a workbook we cannot read stays as it is and never stops the save
   // The PowerPoint and Excel engines it needs would be half of what Docs loads to open.
-  const base64 =
-    patch.categories || patch.series
-      ? await (await import('./chart-workbook')).editWorkbook(held, opened, edit).catch(() => held)
-      : held
-  return { xml, workbook: { path, base64 } }
+  const data =
+    held && (patch.categories || patch.series)
+      ? await (await import('./chart-workbook')).editWorkbook(held, opened, edit).catch(() => null)
+      : null
+  const xml = patchChartPartXml(opened, data?.patch ?? patch)
+  return path && held ? { xml, workbook: { path, base64: data?.base64 ?? held } } : { xml }
 }
 
 /** the first number that leaves the names `named` gives free */

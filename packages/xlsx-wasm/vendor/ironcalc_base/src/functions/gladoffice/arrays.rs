@@ -8,7 +8,7 @@
 //! `MAX_ARRAY_CELLS`, is not computed. Everywhere else a stored formula is a legacy one: a
 //! range operand where a single value is expected is intersected with the formula's cell, as
 //! Excel does (`legacy_form`), and one that reaches a function taking arrays (MAX, SUM, …)
-//! is not computed.
+//! is not computed unless the comparison has just one cell to read.
 
 use std::cell::Cell;
 
@@ -291,15 +291,22 @@ impl Model<'_> {
         right: CalcResult,
         cell: CellReferenceIndex,
     ) -> Result<(CalcResult, CalcResult), CalcResult> {
-        if !is_grid(&left) && !is_grid(&right) {
-            return Ok(blank_as_false(left, right));
-        }
-        if in_array_context() {
+        if in_array_context() && (is_grid(&left) || is_grid(&right)) {
             return Err(self.compare_elementwise(kind, &left, &right, cell));
         }
         // a range in a single-value argument was intersected already (`legacy_form`); here it
         // reaches a function that would take the whole array (MAX, SUM, …)
-        Err(not_computed(cell, "a comparison over an array"))
+        let mut scalar = |value| match value {
+            CalcResult::Range { left, right } if left == right => match self.evaluate_cell(left) {
+                error @ CalcResult::Error { .. } => Err(error),
+                result => Ok(result),
+            },
+            CalcResult::Range { .. } | CalcResult::Array(_) => {
+                Err(not_computed(cell, "a comparison over an array"))
+            }
+            other => Ok(other),
+        };
+        Ok(blank_as_false(scalar(left)?, scalar(right)?))
     }
 
     /// Arithmetic between two arrays (`arithmetic.rs`), checked before the result is built:

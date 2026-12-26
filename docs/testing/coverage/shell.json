@@ -1430,7 +1430,7 @@
       "surface": "shortcut",
       "defined": "apps/web/src/shell-keys.ts",
       "tests": [
-        "apps/web/tests/shell-keys.test.ts › Ctrl+K opens the command palette",
+        "apps/web/tests/shell-keys.test.ts › Ctrl+K toggles the command palette",
         "e2e/web/i18n.spec.ts › Ctrl+K opens the command palette and runs a command"
       ],
       "status": "covered"

@@ -2,7 +2,10 @@
 // Modified by GladOffice.
 // @vitest-environment jsdom
 import { DataValidationRenderMode } from '@univerjs/core'
-import { SheetDataValidationModel } from '@univerjs/sheets-data-validation'
+import {
+  SheetDataValidationModel,
+  UpdateSheetDataValidationSettingCommand,
+} from '@univerjs/sheets-data-validation'
 import { IEditorBridgeService } from '@univerjs/sheets-ui'
 import { IDialogService } from '@univerjs/ui'
 import { describe, expect, it, vi } from 'vitest'
@@ -19,6 +22,8 @@ import {
   stripInvalidDataMarker,
 } from '../src/renderer/data-validation-marker'
 import { resolveDvListSource } from '@gladoffice/sheets-core/data-validation'
+import { installValidationDates } from '../src/renderer/validation-dates'
+import { parityWorkbook } from './parity-workbook'
 import { toUniverDvRule } from '../src/renderer/univer-sync'
 
 const listRule = {
@@ -30,6 +35,26 @@ const listRule = {
   showInputMessage: true,
   showErrorMessage: true,
 }
+
+it("an imported number rule changed to List keeps the cell's own look", async ({
+  onTestFinished,
+}) => {
+  const book = parityWorkbook({}, true, { validation: true })
+  onTestFinished(book.dispose)
+  installValidationDates(book.runtime, () => false)
+  const at = { unitId: book.workbook.getId(), subUnitId: book.sheet.getSheetId() }
+  const rule = toUniverDvRule({ ...listRule, ruleType: 'whole', formulas: ['1', '10'] }, 'number')
+  book.univerAPI.syncExecuteCommand('data-validation.mutation.addRule', { ...at, rule })
+  await book.univerAPI.executeCommand(UpdateSheetDataValidationSettingCommand.id, {
+    ...at,
+    ruleId: 'number',
+    setting: { type: 'list', formula1: 'Pen,Ink' },
+  })
+  expect(book.sheet.getRange('E2').getDataValidation()!.rule).toMatchObject({
+    type: 'list',
+    renderMode: DataValidationRenderMode.TEXT,
+  })
+})
 
 describe('toUniverDvRule', () => {
   it('keeps plain text rendering without changing dropdown semantics', () => {
@@ -210,6 +235,7 @@ function createDropdownHarness() {
   )
   const worksheet = {
     getSheetId: () => active.sheetId,
+    getFreeze: () => ({ startColumn: 0 }),
     getRange: () => range,
     getCellMergeData: () => (validation.merged ? range : null),
     getRowHeight: () => 20,

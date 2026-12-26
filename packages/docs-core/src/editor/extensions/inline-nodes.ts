@@ -26,6 +26,7 @@ import { t } from '../../i18n/locale'
 import {
   displayMathAlign,
   emptyFieldLabel,
+  runPictureAltOf,
   type EqLayout,
   type TextboxListMarker,
 } from '@gladoffice/docx-engine'
@@ -376,6 +377,7 @@ export const DocInlineImage = Node.create({
     const attrs: Record<string, string> = {
       'data-inline-image': '1',
       class: 'doc-inline-img',
+      alt: runPictureAltOf(node.attrs.xml) ?? '',
       src: String(node.attrs.dataUrl),
     }
     const w = Number(node.attrs.widthPx)
