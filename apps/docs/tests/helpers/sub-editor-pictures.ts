@@ -3,7 +3,7 @@
 // pictures that the text box and header editors edit (docs-picture-tab-ui.md).
 import { buildDocx } from '../../../../packages/docx-engine/tests/helpers/build-docx'
 
-const NS =
+export const NS =
   'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ' +
   'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' +
   'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" ' +
@@ -11,7 +11,7 @@ const NS =
   'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"'
 
 /** a 100 x 50 px inline picture named `name`, its bytes at `rId` */
-const pictureRun = (name: string, rId: string) =>
+export const pictureRun = (name: string, rId: string) =>
   '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">' +
   `<wp:extent cx="952500" cy="476250"/><wp:docPr id="7" name="${name}"/>` +
   '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
@@ -55,7 +55,7 @@ const STRIP = (root: 'hdr' | 'ftr', picture: string, text: string) =>
   `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:${root} ${NS}>` +
   `<w:p>${picture}</w:p><w:p><w:r><w:t>${text}</w:t></w:r></w:p></w:${root}>`
 
-const PICTURE_RELS =
+export const PICTURE_RELS =
   '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
   '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
   '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/>' +

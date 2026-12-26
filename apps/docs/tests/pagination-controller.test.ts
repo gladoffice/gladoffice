@@ -148,6 +148,21 @@ async function fixture(count: number, blockHeight = 500) {
   }
 }
 
+it('beneathText follows the last vertical line on each canvas page', async () => {
+  const { context, editor } = await fixture(2)
+  context.doc = { ...context.doc!, parsed: { ...parsed, footnoteProps: { pos: 'beneathText' } } }
+  context.section = { ...DEFAULT_SECTION, textDirection: 'btLr' }
+  context.hasVertical = true
+  const flow = { mode: 'btLr' as const, linePx: 900 }
+  context.pageFootnotesOf = () =>
+    ['A', 'B'].map((text) => [{ id: text, no: 1, text, height: 20, flow }])
+  context.setFootnotesArea = vi.fn()
+  disposals.push(mountPagination(context))
+  const first = editor.view.dom.querySelector<HTMLElement>('.page-gap-notes')!
+  expect(first.style.left).toBe('596px')
+  expect(context.setFootnotesArea).toHaveBeenCalledWith(expect.objectContaining({ left: 596 }))
+})
+
 it('Docs pagination measures the owning editor and preserves page slices after edits', async () => {
   const other = await fixture(1)
   const own = await fixture(3)

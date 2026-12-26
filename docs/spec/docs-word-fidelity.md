@@ -312,7 +312,8 @@ document through its editor, which puts the selection back with it`
   Vertical text: docs-vertical-text.md, Footnotes.
 - **Which notes.** A page carries the footnotes whose marks stand on it now, with the numbers
   the marks show: a note inserted, moved or deleted since the file was read counts at once, on
-  the canvas, in Print Preview and in the PDF. The endnotes, and the notes at the last page's
+  the canvas, in Print Preview and in the PDF. A mark in a nested table reserves room on the
+  page of its enclosing row. The endnotes, and the notes at the last page's
   bottom, are those whose marks stand in the text, in the order of the marks
   (`renderer/note-marks.ts`). Typing reuses an unchanged block’s note reservations while its
   section, source styles, note numbers and note bodies stay the same. Refreshing a table of
@@ -326,9 +327,11 @@ document through its editor, which puts the selection back with it`
   drawn as read, the caption of a kept picture too, are counted and have their place at the foot
   of the page, but the number drawn there stays as read until the file is
   opened again (`editor/extensions/note-numbers.ts`). Other edits leave the numbers alone.
-- **Separator line.** A page with footnotes reserves the separator entry's paragraph
-  (`w:footnote w:type="separator"` in footnotes.xml) above them: one line in its style
-  (Normal when it names none) with its spacing, its direct `w:spacing` winning. Word writes
+- **Separator line.** On the canvas and in Print Preview a page with footnotes reserves the
+  separator entry's paragraphs (`w:footnote w:type="separator"` in footnotes.xml) above them.
+  Each explicit line takes its paragraph's line height or the height of its tallest inline
+  picture, whichever is greater. Each paragraph uses its style (Normal when it names none)
+  with its spacing, its direct `w:spacing` winning. Word writes
   a single line without spacing (about 18 px in Calibri 11); a separator paragraph with no
   properties takes Normal's line and space after (`use_of_force_technical_report`: 12 pt,
   1.15 lines and 10 pt after, about 35 px). Without a separator entry the page reserves the
@@ -379,6 +382,8 @@ paragraph: Normal with its spacing, or its direct spacing`
 document, not a fixed strip`, `consecutive empty body paragraphs move when the first
 cannot fit above footnotes`
 - `apps/docs/tests/document-runtime.test.ts`:
+  `Print Preview leaves room for the lines and picture of a footnote separator`,
+  `a footnote in a nested table takes room on the page of its row`,
   `the pages carry the footnotes whose marks stand in the text now`,
   `typing keeps the footnote reservation of an unchanged paragraph`,
   `refreshing a contents page number keeps the measured blocks live for footnotes`,

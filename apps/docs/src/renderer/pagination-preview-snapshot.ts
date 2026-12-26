@@ -31,7 +31,11 @@ import {
 } from '@gladoffice/docs-core/pagination'
 import { flowRects } from '@gladoffice/docs-core/upright-rects'
 
-import { hfHeaderGeom, FOOTNOTE_SEPARATOR_H } from '@gladoffice/docs-core/line-metrics'
+import {
+  hfHeaderGeom,
+  FOOTNOTE_SEPARATOR_H,
+  noteSeparatorPx,
+} from '@gladoffice/docs-core/line-metrics'
 
 import { hfReservedHeightPx } from '@gladoffice/docs-core/editor/hf-dom'
 import { twipsToPx } from './units'
@@ -85,7 +89,6 @@ export function snapshotPreview(props: PreviewProps) {
     hf,
     blockMetaOf,
     pageFootnotesOf,
-    footnotesBeneathText,
     endnoteItems,
     resolveHf,
     clearPageGaps,
@@ -153,6 +156,7 @@ export function snapshotPreview(props: PreviewProps) {
     state.endnotesTop = withEndnotes?.top ?? null
     let computed: PageSlice[]
     const splitOut: SliceOutputs = { rowSplits: [] }
+    const noteSepPx = noteSeparatorPx(props.parsed, section.docGrid)
     /** flow-coordinate bottom of page i's clip window (the last page opens to full capacity unless vertically aligned) */
     let winEndOf: (s: PageSlice, i: number) => number
     let liveGeoms: SectionGeom[] = []
@@ -226,6 +230,7 @@ export function snapshotPreview(props: PreviewProps) {
         }
       })
       const geoms = sectionGeoms(sections, hfHs)
+      for (const g of geoms) g.noteSepPx = noteSepPx
       liveGeoms = geoms
       liveHfHs = hfHs
       // when the canvas column layout is inactive, measure as full-width single flow; the geometry drops column flow to match
@@ -281,6 +286,7 @@ export function snapshotPreview(props: PreviewProps) {
         [
           {
             contentHeight: contentH,
+            noteSepPx,
             forceBreak: false,
             ...(firstContentH !== undefined ? { firstContentHeight: firstContentH } : {}),
           },
@@ -436,9 +442,10 @@ export function snapshotPreview(props: PreviewProps) {
       : ''
     state.leakCss = leadLeakCss(blocks, computed)
     state.slices = computed
-    state.fields = domLayoutFields(blocks, computed, props.styles, hfParts)
+    state.fields = domLayoutFields(blocks, computed, props.parsed.styles, hfParts)
     state.pageNotes = pageFootnotesOf ? pageFootnotesOf(blocks, computed) : []
-    state.textEnds = footnotesBeneathText ? pageTextEnds(blocks, computed) : []
+    if (props.parsed.footnoteProps?.pos === 'beneathText')
+      state.textEnds = pageTextEnds(blocks, computed)
     // comment anchors, measured in the same neutralized geometry as the blocks;
     // content-relative X: the pm element is the padded .doc-page, but the
     // preview clones strip that padding and sit inside the sheet's own
