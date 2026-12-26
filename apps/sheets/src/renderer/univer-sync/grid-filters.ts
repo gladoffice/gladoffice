@@ -11,7 +11,7 @@ import { AddSheetTableMutation, TableManager } from '@univerjs/preset-sheets-tab
 import { FilterModel, SheetsFilterService } from '@univerjs/sheets-filter'
 import type { RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { takeName } from '@gladoffice/xlsx-gateway/glad/excel-limits'
-import { renameTablesInFormula } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheet-clone'
+import { renameTablesInFormula } from '@gladoffice/xlsx-gateway/glad/table-names'
 import { shiftCellArea } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import type { SheetFilter } from '@gladoffice/sheets-core/sheet-filters'
 import {

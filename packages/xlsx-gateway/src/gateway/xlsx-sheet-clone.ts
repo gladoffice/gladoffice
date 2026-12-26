@@ -10,13 +10,13 @@ import {
   type MutablePackage,
 } from './xlsx-drawing-add'
 import {
-  escapeRegExp,
   renameSheetReferencesInChart,
   renameSheetReferencesInWorksheet,
   SheetEditError,
 } from './xlsx-sheets'
 import { takeName } from '../glad/excel-limits'
 import { sheetCopyProblem } from '../glad/sheet-copy'
+import { renameTablesInFormula } from '../glad/table-names'
 import { rememberThreadCopies } from '../glad/threads'
 import { PartNames } from '../glad/xlsx-part-names'
 
@@ -172,23 +172,6 @@ export function renameTablesInWorksheet(
 }
 
 const TABLE_FORMULA = /(<(calculatedColumnFormula|totalsRowFormula)\b[^>]*>)([\s\S]*?)(<\/\2>)/g
-
-// string literals, quoted sheet names and bracketed column specifiers are text, not table names
-const FORMULA_TEXT =
-  '"[^"]*"|&quot;[\\s\\S]*?&quot;|\'[^\']*\'|&apos;[\\s\\S]*?&apos;' +
-  "|\\[(?:'.|[^\\[\\]']|\\[(?:'.|[^\\[\\]'])*\\])*\\]"
-
-export function renameTablesInFormula(
-  formula: string,
-  tableNames: ReadonlyMap<string, string>,
-): string {
-  const copies = new Map([...tableNames].map(([from, to]) => [from.toLowerCase(), to]))
-  const names = [...tableNames.keys()].sort((a, b) => b.length - a.length).map(escapeRegExp)
-  return formula.replace(
-    new RegExp(`${FORMULA_TEXT}|(?<![\\w.\\\\!])(?:${names.join('|')})(?![\\w.\\\\(!])`, 'gi'),
-    (match) => copies.get(match.toLowerCase()) ?? match,
-  )
-}
 
 async function clonePart(context: CloneContext, path: string, kind: string): Promise<string> {
   const { pkg } = context
