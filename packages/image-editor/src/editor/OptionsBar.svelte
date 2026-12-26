@@ -97,7 +97,7 @@
     </span>
     <button
       type="button"
-      class="pe-icon-button pe-brush-settings-button"
+      class="pe-brush-settings-button"
       aria-label={ed.t('brushSettings')}
       title="{ed.t('brushSettings')} (F5)"
       aria-expanded={ed.brushSettings.open}
@@ -173,14 +173,13 @@
   }
   /* Only the fields scroll, leaving Brush settings its own space at the end. */
   .pe-brush-fields {
-    flex-shrink: 1;
+    flex: 1;
   }
   .pe-brush-settings-button {
     display: inline-grid;
     place-items: center;
     width: 28px;
     height: 28px;
-    margin-inline-start: auto;
     cursor: pointer;
     color: inherit;
     border: 1px solid transparent;
