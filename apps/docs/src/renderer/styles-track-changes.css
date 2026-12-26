@@ -35,6 +35,23 @@
   display: none;
 }
 
+/* a hidden row that merged cells go through keeps its place in the grid, at no height: without it
+   they would reach into the row below, or leave a hole in it */
+.rev-balloon table:has([rowspan]) tr.row-rev-del,
+.rev-display-none table:has([rowspan]) tr.row-rev-del,
+.rev-display-simple table:has([rowspan]) tr.row-rev-del,
+.rev-display-original table:has([rowspan]) tr.row-rev-ins {
+  display: table-row;
+  visibility: collapse;
+}
+
+.rev-balloon table:has([rowspan]) tr.row-rev-del > * > *,
+.rev-display-none table:has([rowspan]) tr.row-rev-del > * > *,
+.rev-display-simple table:has([rowspan]) tr.row-rev-del > * > *,
+.rev-display-original table:has([rowspan]) tr.row-rev-ins > * > * {
+  display: none;
+}
+
 /* a paragraph whose mark is deleted joins the next paragraph in the final views, and one
    whose mark is inserted joins it in Original: its text and the next paragraph's run on in
    one line (22-accept-across); list items keep their own lines (their markers need a block box) */

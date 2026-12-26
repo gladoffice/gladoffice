@@ -5,6 +5,8 @@ import type { RevisionInfo } from '@gladoffice/docx-engine'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
+import { removeRow, TableMap, type TableRect } from '@tiptap/pm/tables'
+import type { Transform } from '@tiptap/pm/transform'
 
 /** transactions carrying this meta are never recorded as revisions */
 export const TRACK_IGNORE = 'trackIgnore'
@@ -14,6 +16,16 @@ export const isIgnored = (tr: Transaction): boolean =>
   [tr, tr.getMeta('appendedTransaction') as Transaction | undefined].some(
     (from) => !!from?.getMeta(TRACK_IGNORE) || !!from?.getMeta('history$'),
   )
+
+/** Takes out the table row at `pos` as Delete Row does: a cell merged with a row above it is one row
+ *  shorter, and one merged only with rows below moves down. */
+export function takeRow(tr: Transform, pos: number): void {
+  const $row = tr.doc.resolve(pos)
+  const table = $row.parent
+  const rect = { map: TableMap.get(table), table, tableStart: $row.start() }
+  // it reads no more of a selection's rectangle, and of the transaction only its steps
+  removeRow(tr as Transaction, rect as TableRect, $row.index())
+}
 
 export interface RevisionRange {
   from: number

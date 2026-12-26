@@ -819,7 +819,20 @@ range`.
     becomes a paragraph inside the cell, so the paste can be recorded without splitting the row
     (`a tracked paste of a paragraph and a heading stays in the cell`).
     Merging cells is not recorded, as in Word:
-    the text it brings into a cell stays there on Reject.
+    the text it brings into a cell stays there on Reject. Nor is deleting a column, which goes for good.
+  - A row deleted in a block of vertically merged cells is struck in the table as it was, merges
+    included. Only when the deletion is accepted, or an inserted row there rejected, does the row go as
+    Delete Row takes it: a cell merged from above gets shorter, one that goes on below moves down with
+    its words, but for those struck with the row, which are a change of their own there. When the same
+    step also changed something else in the table, the whole table is struck and put in anew
+    (`apps/docs/tests/tracked-merged-rows.test.ts`: `the upper row: Reject All gives the table of before,
+Accept All what the deletion gives`, the same for `the lower row`, `both rows at once` and others,
+    `together with a word typed in the same step strikes the table and puts it in anew`,
+    `a row inserted in a vertical merge while tracking is settled with the merge`,
+    `struck words of the merged cell go too, as in Word`). In the views that hide the row it keeps its
+    place in the grid at no height, so the cells below stay in their columns; the words of a merged cell
+    that begins in it are hidden with it (`a hidden row that merged cells go through keeps its place in
+the grid`).
   - Three things follow Word, not the edit without tracking. Struck text keeps its paragraph, so after
     Accept All a section break stays and bookmarks of a partly deleted paragraph pass on.
     An empty paragraph made by Enter over the end of a heading or a list keeps its look.

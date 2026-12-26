@@ -83,7 +83,7 @@ export function collectRevisions(doc: PmNode): RevisionRange[] {
     const { kind, author = '' } = revision
     suppressed.push({ from: pos, to: pos + node.nodeSize, kind, author })
   })
-  doc.descendants((node, pos) => {
+  doc.descendants((node, pos, parent, index) => {
     const name = node.type.name
     if (name !== 'docTableRow' && name !== 'docTableCell' && name !== 'docTableHeader') return
     const isRow = name === 'docTableRow'
@@ -107,7 +107,16 @@ export function collectRevisions(doc: PmNode): RevisionRange[] {
       ...(rev.date ? { date: rev.date } : {}),
     })
     const { kind, author = '' } = rev
-    suppressed.push({ from: pos, to: pos + node.nodeSize, kind, author })
+    const add = (from: number, { nodeSize }: PmNode) =>
+      suppressed.push({ from, to: from + nodeSize, kind, author })
+    // a cell merged with a row that has not this change outlives its own row
+    const goesOn = ({ attrs: { rowspan } }: PmNode) =>
+      rowspan > 1 &&
+      parent!.children.slice(index + 1, index + rowspan).some(({ attrs: { rowRevision } }) => {
+        return rowRevision?.kind !== kind || (rowRevision.author ?? '') !== author
+      })
+    if (!isRow || !node.children.some(goesOn)) add(pos, node)
+    else node.forEach((cell, offset) => goesOn(cell) || add(pos + 1 + offset, cell))
   })
   // inserted text deleted inside such a block is a change of its own: settling one leaves the other
   const isSuppressed = (pos: number, kind: 'ins' | 'del' | 'both', author: string) =>

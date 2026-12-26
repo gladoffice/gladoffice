@@ -22,6 +22,7 @@ import {
   paragraphSnapshot,
   type RevisionRange,
   stripTrackMarker,
+  takeRow,
   takesFormat,
   TRACK_IGNORE,
   underAccepted,
@@ -242,7 +243,7 @@ export function applyRevisions(
   const start = tr.steps.length
   const moved = () => tr.mapping.slice(start)
   tr.setMeta(TRACK_IGNORE, true)
-  const marks: SettledMark[] = []
+  let marks: SettledMark[] = []
   const isFormat = ({ kind, from }: RevisionRange) =>
     kind === 'rPrChange' ||
     (kind === 'tablePrChange' &&
@@ -394,7 +395,13 @@ export function applyRevisions(
         // the rows after it that go have gone already
         const $pos = tr.doc.resolve(r.from)
         if ($pos.parent.childCount <= 1) tr.delete($pos.before(), $pos.after())
-        else tr.delete(r.from, to)
+        else {
+          // a merged cell may move down from here: its paragraph marks are settled at their old place
+          const isInside = ({ end }: SettledMark) => end > r.from && end < r.to
+          settleMarks(tr, marks.filter(isInside), start)
+          marks = marks.filter((mark) => !isInside(mark))
+          takeRow(tr, r.from)
+        }
       } else if (removeNode) {
         // a cell cannot be removed outright (table grid self-repair would re-add an empty one): clear it in place and strip the marker
         tr.setNodeMarkup(r.from, undefined, {
