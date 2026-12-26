@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // What Univer's formula engine gets from us, for the app and the tests alike.
+import { installBulkReferenceRemoval } from './bulk-reference-removal'
 import { isManualCalculation } from './calc-options'
 import { installCellFilenameFunction } from './cell-function'
 import { installCriteriaCompareCacheFix } from './criteria-compare-cache'
@@ -47,6 +48,7 @@ export function installFormulaEngine(
     // Repeated *IF(S) '=' compares on text columns survive the inverted-
     // index cache when the criteria was number-coerced ("2026-06").
     installCriteriaCompareCacheFix(),
+    installBulkReferenceRemoval(runtime),
     // Escaped quotes ("") no longer shift lexer indices and silently
     // rewrite committed formulas.
     installFormulaLexerFix(runtime),

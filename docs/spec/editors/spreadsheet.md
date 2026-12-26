@@ -3917,6 +3917,14 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
   fewer cells than it holds values are compared directly: a column of `=IF(A1>5,…)` stays in step
   with its length. Acceptance (`apps/sheets/tests/criteria-compare-cache.test.ts`):
   `compares one cell without reading every value its column was compared by`.
+- **Rows inserted above many formulas (2026-12-26).** Every formula that moves leaves Univer's index of
+  references and comes back. To take one out, Univer lists everything that overlaps its range, so
+  10,000 lookups in one table cost 100 million steps. `bulk-reference-removal.ts` keeps the removals
+  until the index is next read or added to; from 100 on they go in one pass. The cells calculated
+  and their values stay the same. Acceptance (`apps/sheets/tests/bulk-reference-removal.test.ts`):
+  `finds the readers of every cell that a removal one by one leaves`,
+  `takes many formulas over one table out without a search for each`,
+  `calculates the same cells to the same values after inserts, deletes, moves, Undo and Redo`.
 - **Logical values compared (2026-12-25).** A logical value differs from every number and text and is
   more than both (`TRUE<>0` is true; Univer said false for `<>`). Acceptance
   (`apps/sheets/tests/text-number-compare.test.ts`):
