@@ -229,8 +229,7 @@ export function _placeTable(
   block: BlockBox,
   rows: TableRowBox[],
   vertical: boolean,
-  freshColH: () => number,
-  reserveNotes: (marked: boolean) => void,
+  contentH: number,
   fits: (h: number) => boolean,
   place: (h: number) => void,
   remain: () => number,
@@ -257,8 +256,7 @@ export function _placeTable(
   // using leadHeaderRows — Word never splits a tblHeader row even when the
   // header block is too tall to repeat
   let headerRows = leadHeaderRows
-  const pageH = freshColH()
-  if (headerHeight > pageH) {
+  if (headerHeight > contentH) {
     headerHeight = 0
     headerRows = 0
   }
@@ -286,7 +284,7 @@ export function _placeTable(
   let headerNotes = 0
   let chainUntil = -1
   let retractable =
-    block.modernTableHeaders && leadHeaderRows > 0 && headerBlockH <= pageH && !pageEmpty()
+    block.modernTableHeaders && leadHeaderRows > 0 && headerBlockH <= contentH && !pageEmpty()
   /** Goes on at `y` on a new page, and on the one after where the end of a note leaves no room. */
   const turnTo = (y: number, repeatH: number, need: number) => {
     newPage(y, curSection, repeatH, block.top)
@@ -320,8 +318,6 @@ export function _placeTable(
     // table broken onto a new page: repeat headers only if they already appeared on a prior page (reserve header space at page top)
     const repeatH = placedHeader && ri >= headerRows ? headerHeight : 0
     const notes = row.notesPx ?? 0
-    reserveNotes(!!notes)
-    const contentH = freshColH()
     chargedNotes += notes
     if (ri < leadHeaderRows) {
       headerPlacedPx += row.height + notes

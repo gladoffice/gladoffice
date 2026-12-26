@@ -314,9 +314,8 @@ document through its editor, which puts the selection back with it`
   Vertical text: docs-vertical-text.md, Footnotes.
 - **Which notes.** A page carries the footnotes whose marks stand on it now, with the numbers
   the marks show: a note inserted, moved or deleted since the file was read counts at once, on
-  the canvas, in Print Preview and in the PDF. A table mark, including one in a nested table,
-  reserves room for its note and separator only on the page of its enclosing row.
-  The endnotes, and the notes at the last page's
+  the canvas, in Print Preview and in the PDF. A mark in a nested table reserves room on the
+  page of its enclosing row. The endnotes, and the notes at the last page's
   bottom, are those whose marks stand in the text, in the order of the marks
   (`renderer/note-marks.ts`). Typing reuses an unchanged block’s note reservations while its
   section, source styles, note numbers and note bodies stay the same. Refreshing a table of
@@ -386,7 +385,7 @@ document, not a fixed strip`, `consecutive empty body paragraphs move when the f
 cannot fit above footnotes`
 - `apps/docs/tests/document-runtime.test.ts`:
   `Print Preview leaves room for the lines and picture of a footnote separator`,
-  `a nested footnote and its separator take room only on the page of their row`,
+  `a footnote in a nested table takes room on the page of its row`,
   `the pages carry the footnotes whose marks stand in the text now`,
   `typing keeps the footnote reservation of an unchanged paragraph`,
   `refreshing a contents page number keeps the measured blocks live for footnotes`,

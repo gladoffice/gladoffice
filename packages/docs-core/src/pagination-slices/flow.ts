@@ -96,7 +96,6 @@ export function computeSectionedSlicesF2(
   let pendingExtraBreaks = 0
   let pendingColBreak = false
   const queueBreakAfter = (b: BlockBox) => {
-    if (b.colBreakAfter) pendingColBreak = true
     if (!b.breakAfter) return
     pendingBreak = true
     if (b.breakForce) pendingForce = true
@@ -123,10 +122,6 @@ export function computeSectionedSlicesF2(
   // bandKeep overflow bottom, consumed by the next startPage (see there)
   let pendingBandBottom = 0
   let curBlockNotes = false
-  const reserveNotes = (marked: boolean) => {
-    curBlockNotes = marked
-    if (marked) pageNoteSepPx = sepOf(blocks[curBi].section ?? curSection)
-  }
 
   // Safety net: a document legitimately needs at most a few column turns per
   // block (forced breaks, line/row splits) — far beyond that means a placement
@@ -370,7 +365,8 @@ export function computeSectionedSlicesF2(
   for (let bi = 0; bi < blocks.length; bi++) {
     const block = blocks[bi]
     curBi = bi
-    reserveNotes(!block.tableRows && !!block.footnoteExtraPx)
+    curBlockNotes = (block.footnoteExtraPx ?? 0) > 0
+    if (curBlockNotes) pageNoteSepPx = sepOf(block.section ?? curSection)
 
     // section change
     const bSection = block.section ?? curSection
@@ -565,6 +561,7 @@ export function computeSectionedSlicesF2(
       out?.floatVShifts?.push({ blockTop: block.top, dyPx: dy })
       place(block.height)
       queueBreakAfter(block)
+      if (block.colBreakAfter) pendingColBreak = true
       continue
     }
 
@@ -617,8 +614,7 @@ export function computeSectionedSlicesF2(
           { ...block, top: block.top + floatDy },
           splitRows,
           !!geomOf(curSection).vertical,
-          freshColH,
-          reserveNotes,
+          freshColH(),
           fits,
           place,
           () => Math.max(capColH() - usedInCol, 0),
@@ -648,6 +644,7 @@ export function computeSectionedSlicesF2(
         place(0)
       }
       queueBreakAfter(block)
+      if (block.colBreakAfter) pendingColBreak = true
       continue
     }
 
@@ -662,6 +659,7 @@ export function computeSectionedSlicesF2(
       if (!fits(block.height)) pendingBandBottom = Math.max(pendingBandBottom, bandBottom)
       place(Math.min(block.height, Math.max(capColH() - usedInCol, 0)))
       queueBreakAfter(block)
+      if (block.colBreakAfter) pendingColBreak = true
       continue
     }
 
@@ -677,6 +675,7 @@ export function computeSectionedSlicesF2(
       if (!fits(block.breakOnlyLineH) && !pageBlank()) startPage(block.top, curSection)
       place(block.height)
       queueBreakAfter(block)
+      if (block.colBreakAfter) pendingColBreak = true
       continue
     }
 
@@ -706,8 +705,7 @@ export function computeSectionedSlicesF2(
         block,
         block.tableRows,
         !!geomOf(curSection).vertical,
-        freshColH,
-        reserveNotes,
+        freshColH(),
         fits,
         place,
         () => Math.max(capColH() - usedInCol, 0),
@@ -734,6 +732,7 @@ export function computeSectionedSlicesF2(
       const restNotes = (block.footnoteExtraPx ?? 0) - chargedNotes
       if (restNotes > 0) place(restNotes)
       queueBreakAfter(block)
+      if (block.colBreakAfter) pendingColBreak = true
       continue
     }
 
@@ -753,6 +752,7 @@ export function computeSectionedSlicesF2(
       })
       place(block.height)
       queueBreakAfter(block)
+      if (block.colBreakAfter) pendingColBreak = true
       continue
     }
 
@@ -793,6 +793,7 @@ export function computeSectionedSlicesF2(
         colTurn,
       )
       queueBreakAfter(block)
+      if (block.colBreakAfter) pendingColBreak = true
     }
 
     // keepNext chain (a keepNext on the document's last block has no anchor — plain placement)
@@ -923,6 +924,7 @@ export function computeSectionedSlicesF2(
         for (let k = bi; k <= effectiveChainEnd; k++) place(blocks[k].height)
         bi = effectiveChainEnd
         queueBreakAfter(blocks[effectiveChainEnd])
+        if (blocks[effectiveChainEnd].colBreakAfter) pendingColBreak = true
         continue
       }
 
@@ -975,6 +977,7 @@ export function computeSectionedSlicesF2(
         place(block.height)
       }
       queueBreakAfter(block)
+      if (block.colBreakAfter) pendingColBreak = true
       continue
     }
 
