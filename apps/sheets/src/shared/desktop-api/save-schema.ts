@@ -92,6 +92,7 @@ export const workbookStructuralOpSchema = z.union([
       to: cellAreaSchema,
       /// ids of the sheets a block goes to that leaves its own
       toSheet: z.string().min(1).optional(),
+      locals: z.array(z.string()).readonly().optional(),
       into: z.array(z.string().min(1)).max(1_000).optional(),
     })
     .strict(),

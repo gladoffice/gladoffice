@@ -310,8 +310,8 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     M22) differs from Excel in the 16th digit, visible only to `ROUND(…,12)`.
   - IronCalc (the CLI and the recalculation overlay) counts `TODAY` and `NOW` in the computer's
     time zone (`today_and_now_are_in_the_given_time_zone`, `recalc_tests.rs`).
-  - IronCalc (the CLI) cannot compute a range whose ends both name the sheet, `Jan!B2:Jan!B5`;
-    the file's value stays.
+  - IronCalc reads `Jan!B2:Jan!B5` as `Jan!B2:B5` when the two sheet names agree.
+    Acceptance: `sheet read sums a range that names the same sheet at both ends`.
   - IronCalc still answers `#VALUE!` for 3D
     references and for `OFFSET` with a negative height or width, `#REF!` for `INDIRECT`
     of a defined name and for a quoted reference to another workbook (the file's
@@ -3456,7 +3456,10 @@ saves its drawing and undoes`;
   - A reference keeps naming the cells it named. A range follows a block only when it lies
     wholly inside it, and shrinks when a part of it is deleted; one with nothing left is
     `#REF!`. A reference to cells that a moved block covers stays as it is, on the screen
-    and in the file. What refers to no moved cell is kept byte for byte.
+    and in the file. A formula cut to another sheet keeps a name local to its source sheet
+    by adding that sheet's qualifier (`Ledger!Rate`). Other references that stay put keep
+    their spelling. Acceptance: `a formula cut to another sheet keeps its local name`,
+    `a LET parameter hides a sheet name only after its value`.
   - A sheet may be deleted though formulas, rules or names of others read it: they read `#REF!`
     afterwards, as in Excel and as the grid shows. The save refuses only what would lose more than
     a reference: a chart or a PivotTable that has its data there. Acceptance
@@ -3712,7 +3715,9 @@ saves its drawing and undoes`;
   `test_gladoffice_functions.rs`), and counts a text or logical value written into `SUM`, `PRODUCT`,
   `MIN` or `MAX` as a constant, a comparison or a join, or given by a function (`SUM("3",5)` and
   `SUM(LEFT("3",1),5)` are 8). Left: it skips one given by `IF`, `IFERROR`, `INDEX` and the others that
-  can give a cell, and the grid's `SUM` skips a comparison (`SUM(B2>5,5)`).
+  can give a cell. In both engines `SUM`, `AVERAGE`, `MAX`, `MIN`, `COUNT` and `PRODUCT` count a
+  direct logical argument (including a scalar comparison) as 1 or 0 and ignore logical cells.
+  Acceptance: `aggregates count comparisons and skip logical cells`.
 - **Table headers.** A table's header cell and its column's name are one text in the file, or
   Excel repairs it. A save that writes a header cell (the editor, the CLI and MCP alike, also
   for a table made in the same session) renames the `tableColumn` and every structured
