@@ -85,6 +85,8 @@ signatures both count), without the trust check.
 
 ## Signing
 
+- A visible signature follows the selected page across page edits. Removing the page
+  disables signing (`the sign dialog follows the selected page after reordering`).
 - The CMS signed attributes are written in DER order (contentType, signingTime,
   messageDigest), so readers that re-encode them before verifying accept the signature.
 - A document certified with "No changes" (DocMDP 1) is not signed again: the Sign dialog

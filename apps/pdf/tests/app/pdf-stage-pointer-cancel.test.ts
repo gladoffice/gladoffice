@@ -139,7 +139,13 @@ it.each(['link', 'sign', 'redact-area'] as const)(
     } else {
       expect(uiStore.getState().dialog).toEqual({
         kind: tool,
-        payload: { pageIndex: 0, rect },
+        payload:
+          tool === 'sign'
+            ? {
+                pageObject: document.m.EPDFDoc_GetPageObjectNumberByIndex(document.handle, 0),
+                rect,
+              }
+            : { pageIndex: 0, rect },
       });
       expect(mark).not.toHaveBeenCalled();
     }

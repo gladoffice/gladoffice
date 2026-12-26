@@ -9,6 +9,7 @@
   import type { Rect } from '@/engine/pdfium/links';
   import { protectActions, signStore } from '@/app/protect/protectActions';
   import { uiStore } from '@/app/stores/uiStore';
+  import { pageIndexOf } from '@/engine/pdfdoc/page-labels';
   import { documentStore } from '@/app/stores/documentStore';
   import { viewStore } from '@/app/stores/viewStore';
   import { isSigned } from '@/app/document/saveDocument';
@@ -29,7 +30,9 @@
   const id = $derived(sign.current.id);
   const doc = $derived(document.current.doc);
   const pageIndex = $derived(
-    (payload?.pageIndex as number | undefined) ?? view.current.currentPage,
+    doc && typeof payload?.pageObject === 'number'
+      ? pageIndexOf(doc, payload.pageObject)
+      : ((payload?.pageIndex as number | undefined) ?? view.current.currentPage),
   );
   const rect = $derived(payload?.rect as Rect | undefined);
   let certify = $state(untrack(() => payload?.certify === true));
@@ -262,7 +265,11 @@
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button
       variant="primary"
-      disabled={!id || submitting || noChanges || (timestamp && !timestampUrl.trim())}
+      disabled={pageIndex < 0 ||
+        !id ||
+        submitting ||
+        noChanges ||
+        (timestamp && !timestampUrl.trim())}
       onclick={submit}
       testId="sign-submit"
     >

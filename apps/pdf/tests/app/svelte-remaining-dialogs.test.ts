@@ -10,6 +10,8 @@ import { setPlatform, type Platform } from '@/platform';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { uiStore } from '@/app/stores/uiStore';
+import { pageActions } from '@/app/document/pageActions';
+import { readFields, FIELD } from '@/engine/pdfium/forms';
 import { protectActions, signStore } from '@/app/protect/protectActions';
 import { annotationActions } from '@/app/annotations/annotationActions';
 import { undoDocumentOp } from '@/app/document/runDocumentOp';
@@ -326,6 +328,28 @@ it('PDF batch dialog reorders files and exports processed PDFs', async () => {
   expect(output.pageInfo(0).rotation).toBe(2);
   output.dispose();
   expect(documentStore.getState().pages[0]!.rotation).toBe(0);
+});
+
+it('the sign dialog follows the selected page after reordering', async () => {
+  const doc = documentStore.getState().doc!;
+  const pageObject = doc.m.EPDFDoc_GetPageObjectNumberByIndex(doc.handle, 0);
+  const rect = { left: 100, bottom: 100, right: 300, top: 180 };
+  const close = vi.fn();
+  mounted.push(
+    mount(SignDialog, {
+      target: document.body,
+      props: { onClose: close, payload: { pageObject, rect } },
+    }),
+  );
+  flushSync();
+  expect(await pageActions.reverse()).toBe(true);
+  const { id } = await createSelfSignedId({ name: 'Signer', password: 'x', days: 5 });
+  flushSync(() => signStore.getState().setId(id));
+  click(screen.getByTestId('sign-submit'));
+  await waitFor(() => expect(close).toHaveBeenCalledOnce(), { timeout: 10000 });
+  expect(readFields(documentStore.getState().doc!, 1)).toContainEqual(
+    expect.objectContaining({ type: FIELD.SIGNATURE, rect }),
+  );
 });
 
 it('PDF sign dialog loads an ID with Enter and certifies the document', async () => {

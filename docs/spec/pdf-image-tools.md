@@ -116,6 +116,7 @@ Additional acceptance criteria:
 - `signature cleanup preserves control focus and preview across live language changes`
 - `moved visual signatures remain associated and deleting the stamp permits replacement`
 - `signature fields inherit read-only and digital values from parent field dictionaries, read once per document`
+- `visual field placement follows its page after insertion and stops after deletion`
 - `visual field placement uses one document undo step and redo preserves the field association`
 - `visual field placement rechecks disposal during the asynchronous document snapshot`
 - `an empty writable signature widget launches its captured visual target`

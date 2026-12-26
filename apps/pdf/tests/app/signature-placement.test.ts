@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { addSignatureField } from '@/engine/sign';
+import { pageActions } from '@/app/document/pageActions';
 import { documentStore } from '@/app/stores/documentStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { readAnnotations, ANNOT } from '@/engine/pdfium/annots';
@@ -26,6 +27,18 @@ async function open() {
 afterEach(() => documentStore.getState().close());
 
 describe('captured signature placement', () => {
+  it('visual field placement follows its page after insertion and stops after deletion', async () => {
+    const target = await open();
+    expect(await pageActions.insertBlank(0)).toBe(true);
+    expect(await placeCapturedVisualSignature(target, image)).toBe(true);
+    expect(
+      readAnnotations(documentStore.getState().doc!, 1).some((a) => a.subtype === ANNOT.STAMP),
+    ).toBe(true);
+    expect(await undoDocumentOp()).toBe(true);
+    expect(await pageActions.delete([1])).toBe(true);
+    expect(await placeCapturedVisualSignature(target, image)).toBe(false);
+  });
+
   it('visual field placement uses one document undo step and redo preserves the field association', async () => {
     const target = await open();
     expect(await placeCapturedVisualSignature(target, image)).toBe(true);

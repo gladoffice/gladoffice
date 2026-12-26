@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { pageObject } from '@/engine/pdfdoc/page-labels';
   import { documentStore } from '@/app/stores/documentStore';
   import { viewStore, RECT_TOOLS } from '@/app/stores/viewStore';
   import PageView from './PageView.svelte';
@@ -355,7 +356,12 @@
         if (rect) uiStore.getState().openDialog('link', { pageIndex: b.page, rect });
       } else if (tool === 'sign') {
         // A click without a drag asks for an invisible signature.
-        uiStore.getState().openDialog('sign', { pageIndex: b.page, ...(rect ? { rect } : {}) });
+        uiStore
+          .getState()
+          .openDialog(
+            'sign',
+            rect ? { pageObject: pageObject(doc, b.page), rect } : { pageIndex: b.page },
+          );
       } else if (tool === 'redact-area') {
         if (rect) void protectActions.markArea(b.page, rect);
       }

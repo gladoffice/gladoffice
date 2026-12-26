@@ -13,6 +13,13 @@ export interface PageLabels {
 const objectOf = (doc: PdfDocument, index: number) =>
   doc.m.EPDFDoc_GetPageObjectNumberByIndex(doc.handle, index);
 
+export { objectOf as pageObject };
+
+export function pageIndexOf(doc: PdfDocument, object: number): number {
+  for (let i = 0; i < doc.pageCount; i++) if (objectOf(doc, i) === object) return i;
+  return -1;
+}
+
 /** Remember the labels before the first change of the pages: PDFium leaves /PageLabels as it is. */
 export function keepLabels(doc: PdfDocument): PageLabels {
   if (doc.pageLabels) return doc.pageLabels;
