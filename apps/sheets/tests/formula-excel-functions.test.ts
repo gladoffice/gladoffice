@@ -9,6 +9,7 @@ import {
 import { describe, expect, it } from 'vitest'
 
 import { FALLBACK_CATALOG } from '../src/chrome/function-fallback'
+import '../src/renderer/formula-null-result'
 import { installFormulaExcelFixes, roundToMultiple } from '../src/renderer/formula-excel-fixes'
 import { groupBy, installExtraFunctions } from '../src/renderer/formula-extra-functions'
 import { buildFunctionCatalog } from '../src/renderer/function-catalog'
@@ -646,4 +647,24 @@ describe('functions the headless engine adds', () => {
       syntax: 'REGEXTEST(text, pattern, [case_sensitivity])',
     })
   })
+})
+
+it('criteria and lookups distinguish a deleted range from an error in a cell', async () => {
+  const deleted = [
+    '=SUMIF(#REF!,">1")',
+    '=SUMIFS(A1:A2,#REF!,">1")',
+    '=COUNTIF(#REF!,">1")',
+    '=COUNTIFS(A1:A2,2,#REF!,">1")',
+    '=AVERAGEIF(#REF!,">1")',
+    '=AVERAGEIFS(#REF!,A1:A2,2)',
+    '=VLOOKUP(2,#REF!,1,FALSE)',
+    '=INDEX(#REF!,1)',
+    '=MATCH(2,#REF!,0)',
+  ]
+  expect(
+    await results(
+      [...deleted, '=COUNTIF(A1:A2,2)', '=INDEX(A1:A2,2)', '=IFERROR(SUMIF(#REF!,2),7)'],
+      { A1: '=#REF!', A2: 2 },
+    ),
+  ).toEqual([...deleted.map(() => '#REF!'), 1, 2, 7])
 })

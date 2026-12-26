@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { createElement, useState, type ComponentType } from 'react'
 import {
+  DataValidationOperator,
   DataValidationRenderMode,
   DataValidationType,
   ICommandService,
@@ -8,6 +9,7 @@ import {
   type IDataValidationRuleBase,
   type Injector,
 } from '@univerjs/core'
+import { SheetsSelectionsService } from '@univerjs/sheets'
 import { DataValidatorRegistryService } from '@univerjs/data-validation'
 import {
   AddSheetDataValidationCommand,
@@ -16,6 +18,9 @@ import {
 } from '@univerjs/sheets-data-validation'
 import { ComponentManager } from '@univerjs/ui'
 import { serial1904, validationDate } from '@gladoffice/sheets-core/data-validation'
+import { DATE_1904_OFFSET } from '@gladoffice/sheets-core/number-format'
+import { todaySerial } from './numfmt-dialog'
+import { holdDates } from './panel-dates'
 import { regionNumber } from './region-typing'
 import type { UniverRuntime } from './univer-state'
 
@@ -130,8 +135,19 @@ export function installValidationDates(
   return injector.get(ICommandService).beforeCommandExecuted(({ id, params }) => {
     // as a file's rule has it: Univer's own default is a chip, whose click opens the list and
     // gives the typing to its search field. On this very object, which the panel goes on with.
-    if (id === AddSheetDataValidationCommand.id)
-      (params as { rule: IDataValidationRule }).rule.renderMode ??= DataValidationRenderMode.TEXT
+    if (id === AddSheetDataValidationCommand.id) {
+      const { rule, subUnitId } = params as { rule: IDataValidationRule; subUnitId: string }
+      rule.renderMode ??= DataValidationRenderMode.TEXT
+      // createDefaultNewRule uses the selection's range itself. An op supplies its own range.
+      if (
+        rule.type === DataValidationType.DECIMAL &&
+        rule.operator === DataValidationOperator.EQUAL &&
+        rule.formula1 === '100' &&
+        rule.ranges[0] === injector.get(SheetsSelectionsService).getCurrentSelections()[0]?.range &&
+        holdDates(injector, rule.ranges, subUnitId)
+      )
+        rule.formula1 = String(Math.floor(todaySerial()) - (date1904() ? DATE_1904_OFFSET : 0))
+    }
     if (!says) says = sayDecimals(injector)
     if (!stores && STORING.has(id)) stores = storeSerials(injector, date1904)
     if (!PANELS.test(id)) return

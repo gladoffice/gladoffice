@@ -135,6 +135,15 @@ for (const name of 'COUNTIF COUNTIFS SUMIF SUMIFS AVERAGEIF AVERAGEIFS MAXIFS MI
   const { calculate } = prototype
   const criteria = /^COUNT|IF$/.test(name) ? 1 : 0
   prototype.calculate = function (...args: BaseValueObject[]) {
+    // Univer rejects a deleted range as the wrong argument type before propagating its error.
+    // An error as the criterion is something to look for.
+    const deleted = args.find(
+      (arg, at) =>
+        !(at && at % 2 === criteria) &&
+        arg instanceof ErrorValueObject &&
+        arg.getValue() === ErrorType.REF,
+    )
+    if (deleted) return deleted
     inCriteria = true
     try {
       return calculate.apply(

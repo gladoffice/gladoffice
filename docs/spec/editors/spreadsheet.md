@@ -151,6 +151,8 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
   `tools/sheets-fidelity`; extended 2026-11-25):** in live recalculation (Univer), with the
   editor's patches (`apps/sheets/src/renderer/formula-functions.ts`, `formula-excel-fixes.ts`,
   `formula-extra-functions.ts`, `formula-3d-reference.ts`; the harness installs the same ones)
+  - Criteria and lookup functions preserve a deleted range as `#REF!`. Errors within a range
+    follow the usual cell rules. Acceptance: `criteria and lookups distinguish a deleted range from an error in a cell`.
   - `TEXT` formats with the grid's own formatter (`formatCellValue` of
     `@gladoffice/sheets-core/number-format`), in the workbook's date system and with spaces
     where the grid lays out padding, whether the format is a literal or a cell: in a 1904

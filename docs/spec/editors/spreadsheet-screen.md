@@ -198,6 +198,8 @@ statistics, whichever they are`.
   exactly, or below 1, stays a number. The stored number never changes, and a rule or condition opened and
   accepted untouched changes nothing. The panels pass the covered cells on (the two patches below);
   Data Validation's names its rule. The alert at a refused cell still writes the number.
+- A new validation rule from the panel over date cells starts at today in the workbook’s date
+  system. Acceptance: `a new panel rule over dates starts at today and keeps an explicit 100`.
 - A percent sign is a hundredth in a field of plain numbers. In one that counts in per cent already
   (a colour scale's, data bar's or icon set's limit, the top ten) it is the field's unit: `50%` is 50.
 - A filter condition holds a number where numbers are compared: is equal to, is not equal to,

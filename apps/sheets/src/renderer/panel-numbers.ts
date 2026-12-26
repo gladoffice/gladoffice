@@ -3,22 +3,15 @@
 // rule or filter holds the plain number (docs/spec/editors/spreadsheet-screen.md, Numbers typed in
 // the grid library's panels). Loaded with the first panel (validation-dates.ts).
 import { createElement, useState, type ComponentProps, type ComponentType, type Ref } from 'react'
-import {
-  DataValidationType,
-  IUniverInstanceService,
-  LocaleService,
-  UniverInstanceType,
-  type Injector,
-  type IRange,
-  type Workbook,
-} from '@univerjs/core'
+import { DataValidationType, LocaleService, type Injector, type IRange } from '@univerjs/core'
 import { DataValidationModel, DataValidatorRegistryService } from '@univerjs/data-validation'
 import { Input, InputNumber } from '@univerjs/design'
 import { BASE_FORMULA_INPUT_NAME } from '@univerjs/sheets-data-validation'
 import { ComponentManager } from '@univerjs/ui'
 import { typedNumber } from '@gladoffice/platform/digits'
-import { formatCellValue, isCalendarDatePattern } from '@gladoffice/sheets-core/number-format'
+import { formatCellValue } from '@gladoffice/sheets-core/number-format'
 import { regionFormats } from '@gladoffice/sheets-core/region-formats'
+import { holdDates } from './panel-dates'
 import { regionNumber } from './region-typing'
 import { plainNumber } from './text-to-columns'
 
@@ -40,40 +33,12 @@ const CF_NUMBERS =
 /** The library keeps digits, a point and a minus of what the reader returns: `1e-7` would be lost. */
 const digits = new Intl.NumberFormat('en-US', { useGrouping: false, maximumFractionDigits: 20 })
 
-/** Enough to tell a column of dates; a long one is not read to its end. */
-const ROWS_LOOKED_AT = 1000
-
 const numberField = InputNumber as unknown as NumberField
 const drawNumberField = numberField.render
 
 export function installPanelNumbers(injector: Injector, date1904: () => boolean): void {
   const plain = (text: string) => plainNumber(text, date1904())
 
-  /** Whether every number of the cells has a date format, or without one the last cell looked at. */
-  const holdDates = (ranges: IRange[] | undefined, sheetId?: string) => {
-    const book = injector
-      .get(IUniverInstanceService)
-      .getCurrentUnitOfType<Workbook>(UniverInstanceType.UNIVER_SHEET)
-    const sheet = sheetId ? book?.getSheetBySheetId(sheetId) : book?.getActiveSheet()
-    if (!sheet || !ranges?.[0]) return false
-    // whole columns and rows have NaN for their ends
-    const [column, first] = [ranges[0].startColumn || 0, ranges[0].startRow || 0]
-    const end = ranges[0].endRow
-    const last = Math.min(
-      Number.isNaN(end) ? Infinity : end,
-      first + ROWS_LOOKED_AT - 1,
-      sheet.getRowCount() - 1,
-    )
-    const isDate = (row: number) =>
-      isCalendarDatePattern(sheet.getComposedCellStyle(row, column)?.n?.pattern ?? '')
-    let found = false
-    for (let row = first; row <= last; row++) {
-      if (typeof sheet.getCellRaw(row, column)?.v !== 'number') continue
-      if (!isDate(row)) return false
-      found = true
-    }
-    return found || isDate(last)
-  }
   /** A date only where its text is read as the very number again. */
   const shown = (value: string | number | undefined, dates: boolean) => {
     const serial = Number(value)
@@ -100,7 +65,8 @@ export function installPanelNumbers(injector: Injector, date1904: () => boolean)
       const read = number(plainField ? text : text.replace(/\s*%\s*$/, ''))
       return read === undefined ? text : digits.format(read)
     }
-    const formatter = (value: string | number | undefined) => shown(value, holdDates(props.ranges))
+    const formatter = (value: string | number | undefined) =>
+      shown(value, holdDates(injector, props.ranges))
     return drawNumberField({ parser, formatter, ...props } as typeof props, ref)
   }
 
@@ -136,7 +102,7 @@ export function installPanelNumbers(injector: Injector, date1904: () => boolean)
       const [written, change] = useTyped(
         { value },
         (next) => onChange(next.value!),
-        holdDates(ranges),
+        holdDates(injector, ranges),
       )
       return createElement(Input, {
         ...rest,
@@ -153,7 +119,8 @@ export function installPanelNumbers(injector: Injector, date1904: () => boolean)
       const { unitId, subUnitId, ruleId } = rest
       const rule = injector.get(DataValidationModel).getRuleById(unitId, subUnitId, ruleId)
       // the same fields hold a text's length
-      const dates = NUMBER_RULES.includes(rule?.type ?? '') && holdDates(rule?.ranges, subUnitId)
+      const dates =
+        NUMBER_RULES.includes(rule?.type ?? '') && holdDates(injector, rule?.ranges, subUnitId)
       const [written, change] = useTyped(value, onChange, dates)
       return createElement(Limits, { ...rest, value: written, onChange: change })
     }) as Fields)
@@ -162,7 +129,7 @@ export function installPanelNumbers(injector: Injector, date1904: () => boolean)
       if (!validator) continue
       const name = validator.generateRuleName.bind(validator)
       validator.generateRuleName = (rule) => {
-        const dates = holdDates((rule as typeof rule & Covered).ranges)
+        const dates = holdDates(injector, (rule as typeof rule & Covered).ranges)
         const [formula1, formula2] = [shown(rule.formula1, dates), shown(rule.formula2, dates)]
         return name({ ...rule, formula1, formula2 })
       }
@@ -176,7 +143,7 @@ export function installPanelNumbers(injector: Injector, date1904: () => boolean)
     if (!CF_NUMBERS.test(key)) return say(key, ...given)
     const ranges = (given as unknown[]).find(Array.isArray) as IRange[] | undefined
     const args = given.filter((arg) => (arg as unknown) !== ranges)
-    const dates = holdDates(ranges)
+    const dates = holdDates(injector, ranges)
     // these two are said of texts too, which stay as written; the patched list leaves a number one
     const either = /[.](?:equal|notEqual)$/.test(key)
     const written = (arg: unknown) =>
