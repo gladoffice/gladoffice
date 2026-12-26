@@ -161,7 +161,9 @@ down as the app does`; test depth, 2026-11-19).
 - **Undo and Redo** keep changes as 64 × 64 px tiles: an edit stores only the tiles it
   touched, before and after. Layer changes (add, delete, move, merge, opacity, visibility)
   are their own steps. The history keeps the last 100 steps and drops the oldest past
-  256 MB, always keeping the newest; a step counts the layers and masks it adds or takes away
+  256 MB (replacing the last step included, never evicting that step itself; `tests/core.test.ts`:
+  `replaceLast evicts older steps past the byte ceiling without evicting the replaced step`),
+  always keeping the newest; a step counts the layers and masks it adds or takes away
   (`tests/layers.test.ts`: `the history counts the layers and masks a step takes away or adds`). Ctrl/⌘+Z undoes, Ctrl+Y or ⇧⌘Z redoes. Every step has a name, and the History
   panel lists them (History panel, below). While an operation is pending (a free
   transform, a crop frame, a warp, an outline), Ctrl/⌘+Z steps back inside it first and
