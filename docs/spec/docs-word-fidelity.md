@@ -315,7 +315,9 @@ document through its editor, which puts the selection back with it`
   the canvas, in Print Preview and in the PDF. The endnotes, and the notes at the last page's
   bottom, are those whose marks stand in the text, in the order of the marks
   (`renderer/note-marks.ts`). Typing reuses an unchanged block’s note reservations while its
-  section, source styles, note numbers and note bodies stay the same.
+  section, source styles, note numbers and note bodies stay the same. Refreshing a table of
+  contents updates its page numbers in place so the measured blocks still belong to the page
+  when it collects its notes.
 - **Numbers.** When a mark is put in, moved or taken out, by hand or by any command, the marks
   after it are numbered anew in the same Undo step, as the reader numbers them: from the start
   number of their section, and from the start again where the file says so (`w:numStart`,
@@ -379,6 +381,7 @@ cannot fit above footnotes`
 - `apps/docs/tests/document-runtime.test.ts`:
   `the pages carry the footnotes whose marks stand in the text now`,
   `typing keeps the footnote reservation of an unchanged paragraph`,
+  `refreshing a contents page number keeps the measured blocks live for footnotes`,
   `a <kind> leaves the foot of the page with its mark, and comes back with it`
 - `apps/docs/tests/note-insert-renumber.test.ts`:
   `a mark deleted by hand moves the later ones up, and one Undo puts all back`,

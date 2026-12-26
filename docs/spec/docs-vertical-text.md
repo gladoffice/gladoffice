@@ -55,7 +55,8 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
   keep the gap.
 - The up and down arrow keys move the caret along the line, the left and right ones to the next
   line. One press reaches the first line of the next page at the same distance down the line
-  when a vertical paragraph crosses a page. In Safari the up and down keys go to the next line, as
+  when a vertical paragraph crosses a page, including inside a run of Hebrew or Arabic.
+  The search measures each glyph at most once. In Safari the up and down keys go to the next line, as
   the browser has it.
 
 ## Footnotes
@@ -75,8 +76,10 @@ What GladOffice does, alike on the canvas, on the sheets and in the PDF:
 - The notes of a page stand at the end of its text area: at the left edge, for `btLr` at the right
   one. Under `beneathText` they follow the text's last line. The separator stands beside them, two
   inches long.
-- A paragraph line stays on the page when there is room for it and at least one line of its
-  footnote, subject to widow and orphan control. Otherwise they move together.
+- A paragraph line stays on the page when each footnote it marks can begin there, in order.
+  Only the last note can be split. Widow control keeps the last two body lines together when
+  a partial note would leave one alone. For a paragraph longer than a page, orphan control
+  checks only the first two lines before placing it.
 - A note that outgrows the space beside its mark is cut between two of its lines, takes
   whole pages while it needs them, and its end takes room from the next page of its section. There
   the separator is as long as the lines, like Word's continuation separator. After the
@@ -112,6 +115,7 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 - `a paragraph-relative band leaves its own place between vertical lines`
 - `a continuous section with another text direction starts on its own page`
 - `ArrowLeft crosses a vertical page cut in one press at the same height`
+- `Shift+ArrowLeft lands at the same height inside a reversed run`
 - `an old page gap between vertical paragraphs leaves the same page breaks as print`
 - `the line after a long vertical table starts on its last page on the canvas`
 - `a vertical table moves a row whole and divides an overlong row between lines`
@@ -119,6 +123,9 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 - `the end of a note that leaves no room for the repeated header gets its own page`
 - `the end of a note stays in its section and takes pages of its own at the end of the text`
 - `a footnote starts beside its mark when only part of it fits`
+- `a partial footnote on the third line leaves two lines on each page`
+- `a line with two marks moves until both notes can begin beside it`
+- `orphan control reads only the first two lines before placing an overlong paragraph`
 - `the space below a paragraph whose note goes on does not open the next page`
 - `a horizontal page never divides a note`
 - `no pass resumes on the page that shows the rest of a note`

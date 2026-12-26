@@ -3,6 +3,7 @@
 import { Extension } from '@tiptap/core'
 import { Plugin, PluginKey, Selection, TextSelection } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
+import { firstStrongDir } from '@gladoffice/platform/text-direction'
 import { zoomOf } from './extensions/pictures'
 import { anchorRange, key as gaps } from './pagination-gaps/gap-plugins'
 
@@ -269,18 +270,27 @@ function crossVerticalCut(view: EditorView, event: KeyboardEvent): boolean {
     range.setEnd(end.node, end.offset)
     return range.getBoundingClientRect()
   }
+  const reversed = () => up !== (firstStrongDir(range.toString()) === 'rtl')
   const caret = glyph(head)
+  const top = reversed() ? caret.bottom : caret.top
   const sameLine = (a: DOMRect, b: DOMRect) =>
     Math.min(a.right, b.right) - Math.max(a.left, b.left) > Math.min(a.width, b.width) / 2
-  if (!sameLine(caret, glyph(next.from - 1))) return false
+  if (head < next.from - 1 && !sameLine(caret, glyph(next.from - 1))) return false
   const here = tails.find((t) => t.from <= head && head < t.to)
-  const y = (up ? caret.bottom : caret.top) + (next.spec.dy - (here?.spec.dy ?? 0)) * zoomOf(block)
+  const y = top + (next.spec.dy - (here?.spec.dy ?? 0)) * zoomOf(block)
   const first = glyph(next.from)
   let pos = next.from
-  while (pos < next.to) {
-    const r = glyph(pos)
-    if (!sameLine(first, r) || (up ? y >= r.top + r.height / 2 : y <= r.top + r.height / 2)) break
-    pos++
+  let best = Infinity
+  for (let i = next.from; i < next.to; i++) {
+    const r = i === next.from ? first : glyph(i)
+    if (!sameLine(first, r)) break
+    const dy = y - (r.top + r.height / 2)
+    const distance = Math.abs(dy) - r.height / 2
+    if (distance < best) {
+      best = distance
+      pos = i + Number(reversed() ? dy < 0 : dy > 0)
+    }
+    if (distance <= 0) break
   }
   const target = TextSelection.create(doc, event.shiftKey ? selection.anchor : pos, pos)
   view.dispatch(view.state.tr.setSelection(target).scrollIntoView())

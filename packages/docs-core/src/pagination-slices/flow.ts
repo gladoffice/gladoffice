@@ -759,7 +759,6 @@ export function computeSectionedSlicesF2(
     // ── Paragraph line-level placement ────────────────────────────────────
     const lineBoxes = block.lineBoxes
     const hasLines = lineBoxes && lineBoxes.length > 0
-    const widowOn = block.widowControl !== false
     const spaceBeforePx = block.spaceBeforePx ?? 0
     const spaceAfterPx = block.spaceAfterPx ?? 0
 
@@ -780,7 +779,6 @@ export function computeSectionedSlicesF2(
       _placeParaBlock(
         view.block,
         view.lineBoxes,
-        widowOn,
         spaceBeforePx,
         spaceAfterPx,
         freshColH(),
@@ -891,7 +889,7 @@ export function computeSectionedSlicesF2(
           let notesH = 0
           for (let li = 0; li < need; li++) {
             anchorNeedH += aLines[li].height
-            notesH += bands?.[li] ?? 0
+            notesH += bands?.[li]?.height ?? 0
           }
           if (notesH > 0) anchorNeedH += notesH + (pageNoteSepPx ? 0 : sepOf(curSection))
         }

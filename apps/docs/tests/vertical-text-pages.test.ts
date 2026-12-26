@@ -2,7 +2,7 @@
 // Vertical-text sections on the canvas and on the sheets (docs/spec/docs-vertical-text.md)
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { buildBlankDocx, parseDocx } from '@gladoffice/docx-engine'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
@@ -286,8 +286,8 @@ describe('vertical-text pages', () => {
     expect(geoms[1].forceBreak).toBe(true)
   })
 
-  it('ArrowLeft crosses a vertical page cut in one press at the same height', () => {
-    const editor = new Editor({ extensions: editorExtensions, content: '<p>abcdefgh</p>' })
+  function crossCut(text: string, order: number[], shiftKey: boolean) {
+    const editor = new Editor({ extensions: editorExtensions, content: `<p>abcd${text}</p>` })
     const { view } = editor
     const { getBoundingClientRect } = Range.prototype
     try {
@@ -302,18 +302,34 @@ describe('vertical-text pages', () => {
           metrics: { marginTop: 40, marginBottom: 40, marginLeft: 40, marginRight: 40 },
         },
       ])
+      let firstReads = 0
       Range.prototype.getBoundingClientRect = function () {
         const next = this.startContainer.parentElement!.closest('.page-gap-tail')
-        return new DOMRect(next ? 100 : 20, (next ? 300 : 0) + this.startOffset * 16, 16, 16)
+        const i = view.posAtDOM(this.startContainer, this.startOffset) - (next ? 5 : 1)
+        if (next && i === 0) firstReads++
+        return new DOMRect(next ? 100 : 20, next ? 300 + order[i] * 16 : i * 16, 16, 16)
       }
       editor.commands.setTextSelection(3)
-      const event = new KeyboardEvent('keydown', { key: 'ArrowLeft' })
+      const event = new KeyboardEvent('keydown', { key: 'ArrowLeft', shiftKey })
       view.someProp('handleKeyDown', (handle) => handle(view, event))
-      expect(editor.state.selection.head).toBe(7)
+      const { head, anchor } = editor.state.selection
+      return { head, anchor, firstReads }
     } finally {
       Range.prototype.getBoundingClientRect = getBoundingClientRect
       editor.destroy()
     }
+  }
+
+  it('ArrowLeft crosses a vertical page cut in one press at the same height', () => {
+    expect(crossCut('efgh', [0, 1, 2, 3], false)).toEqual({ head: 7, anchor: 7, firstReads: 1 })
+  })
+
+  it('Shift+ArrowLeft lands at the same height inside a reversed run', () => {
+    expect(crossCut('甲אבגד乙', [0, 4, 3, 2, 1, 5], true)).toEqual({
+      head: 9,
+      anchor: 3,
+      firstReads: 1,
+    })
   })
 
   it('an old page gap between vertical paragraphs leaves the same page breaks as print', () => {
@@ -553,6 +569,30 @@ describe('footnotes of vertical text', () => {
     const slices = slicesOf(flow([15, 0], [1, 400], [1, 0]))
     expect(slices.map((s) => s.end)).toEqual([480, 510])
     expect(shown(slices, [[note('1', 400)]])).toEqual([[['1', 0, 100]], [['1', 100, 300]]])
+  })
+
+  it('a partial footnote on the third line leaves two lines on each page', () => {
+    const blocks = flow([10, 0], [4, 480])
+    blocks[1].noteBands = [{ offset: 60, height: 480 }]
+    expect(slicesOf(blocks).map((s) => s.end)).toEqual([360, 420])
+  })
+
+  it('a line with two marks moves until both notes can begin beside it', () => {
+    const blocks = flow([17, 0], [1, 200])
+    blocks[1].noteBands = [
+      { offset: 0, height: 100 },
+      { offset: 0, height: 100 },
+    ]
+    expect(slicesOf(blocks).map((s) => s.end)).toEqual([510, 540])
+  })
+
+  it('orphan control reads only the first two lines before placing an overlong paragraph', () => {
+    const blocks = flow([1, 0], [30, 0])
+    const lines = blocks[1].lineBoxes!
+    const height = vi.fn(() => LINE_PX)
+    for (const line of lines) Object.defineProperty(line, 'height', { get: height })
+    expect(slicesOf(blocks)[0].end).toBe(PAGE)
+    expect(height.mock.calls.length).toBeLessThanOrEqual(lines.length + 2)
   })
 
   it('the space below a paragraph whose note goes on does not open the next page', () => {

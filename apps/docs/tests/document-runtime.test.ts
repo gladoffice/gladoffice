@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import type { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
+import { applyTocPageDisplays } from '@gladoffice/docs-core/editor/toc-refresh'
 import type { DocsHost } from '../src/web/host'
 import { docsOpened, testHost } from './helpers/docs-host'
 import { runtimeRoot } from './document-runtime-harness.svelte'
@@ -78,6 +79,26 @@ it('the pages carry the footnotes whose marks stand in the text now', async () =
   flushSync()
   expect(pages().notes.map(([, text]) => text)).not.toContain(read[0]![1])
   expect(pages().bands).toHaveLength(21)
+})
+
+it('refreshing a contents page number keeps the measured blocks live for footnotes', async () => {
+  const { controller } = await openWithFootnotes()
+  const { editor } = controller
+  editor.commands.insertContentAt(0, {
+    type: 'docProtected',
+    attrs: { fieldDisplay: { kind: 'tocLine', left: 'Chapter', right: '1' } },
+  })
+  const blocks = Array.from(editor.view.dom.children as HTMLCollectionOf<HTMLElement>, (el, i) => ({
+    el,
+    top: i * 30,
+    height: 30,
+  }))
+  const tr = editor.state.tr
+  applyTocPageDisplays(tr, new Map([[0, 1]]), () => '2')
+  editor.view.dispatch(tr)
+  const [notes] = controller.pageFootnotesOf(blocks, [{ start: 0, end: 9000, section: 0 }])
+  expect(notes).toHaveLength(20)
+  expect(blocks[0].el.querySelector('.doc-toc-page')!.textContent).toBe('2')
 })
 
 it('typing keeps the footnote reservation of an unchanged paragraph', async () => {

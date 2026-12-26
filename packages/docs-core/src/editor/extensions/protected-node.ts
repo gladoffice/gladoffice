@@ -321,6 +321,18 @@ export const DocProtected = Node.create({
             currentNode = n
             return true
           }
+          // Pagination still needs the measured element after refreshing its page number.
+          const next = n.attrs.fieldDisplay
+          if (
+            next?.kind === 'tocLine' &&
+            field &&
+            attrsEqualExcept(n.attrs, currentNode.attrs, 'fieldDisplay') &&
+            attrsEqualExcept(next, currentNode.attrs.fieldDisplay, 'right')
+          ) {
+            currentNode = n
+            dom.querySelector('.doc-toc-page')!.textContent = next.right
+            return true
+          }
           // textbox commits only swap the textboxes attr; the sub-editors are
           // the source of truth, so keep the DOM (and editing session) alive
           if (textboxes && attrsEqualExcept(n.attrs, currentNode.attrs, 'textboxes')) {
