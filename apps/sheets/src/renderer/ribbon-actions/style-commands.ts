@@ -28,7 +28,6 @@ import {
   removeSparklineAdd,
 } from '../edit-journal'
 import { t } from '../i18n/locale'
-import { mergeWorkbooksIntoCurrent } from '../merge-workbooks'
 import { INDENT_STEP_PX, normalizeHexColor } from '../selection-format'
 import { VT_DISTRIBUTED, HT_DISTRIBUTED_LAST, HT_DISTRIBUTED } from '../distributed-align'
 import { stepFontSize } from '../font-size-ladder'
@@ -420,11 +419,11 @@ export function handleStyleCommand(
       case 'merge-workbooks': {
         const runtime = ctx.univerRef.current
         if (!runtime) return
-        void mergeWorkbooksIntoCurrent({
-          runtime,
-          lazyWorkbookRef: ctx.lazyWorkbookRef,
-          setMessage: ctx.setMessage,
-        })
+        const { lazyWorkbookRef, setMessage } = ctx
+        import('../merge-workbooks').then(
+          (merge) => merge.mergeWorkbooksIntoCurrent({ runtime, lazyWorkbookRef, setMessage }),
+          () => setMessage(t('appMergeWorkbooksFailed')),
+        )
         return
       }
       case 'insert-now': {
