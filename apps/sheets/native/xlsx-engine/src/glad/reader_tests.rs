@@ -572,6 +572,17 @@ fn an_empty_logical_or_error_value_is_no_value() {
     assert!(matches!(value(3), Some(CellValue::Boolean(false))));
 }
 
+#[test]
+fn a_tables_calculated_columns_are_told() {
+    let path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../fixtures/sheets/17-tables.xlsx");
+    let metadata = WorkbookSessions::new().open(&path).unwrap();
+    let table = &metadata.sheets[0].tables[0];
+    // Amount and Share
+    assert_eq!(table.calculated_columns, [6, 7]);
+    assert_eq!(table.columns.len(), 8);
+}
+
 /// A table's own filter comes in the same way; one without criteria has nothing to give. The
 /// tables come from the top down.
 #[test]

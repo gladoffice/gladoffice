@@ -70,6 +70,18 @@ function dataRows(table: TableArea): { first: number; count: number } {
   return { first, count: table.endRow - (table.totalsRows ?? 0) - first + 1 }
 }
 
+/// The row whose formula a calculated column gets in rows added before sheet row `index`, numbered
+/// as before they were added: the data row above them, else the one below. One further away may be
+/// an exception.
+export function calculatedSource(
+  table: TableArea,
+  index: number,
+  hasFormula: (row: number) => boolean,
+): number | undefined {
+  const { first, count } = dataRows(table)
+  return [index - 1, index].find((row) => row >= first && row < first + count && hasFormula(row))
+}
+
 /// addTableRow: `row` is 1-based in the data area; omitted, after the last data row.
 export function tableRowsInsert(
   table: TableArea,

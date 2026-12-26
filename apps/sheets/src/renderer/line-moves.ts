@@ -74,6 +74,7 @@ import {
   MOVE_RANGE_COMMAND,
   NOTE_MUTATIONS,
 } from './app-constants'
+import { calculatedCells } from './calculated-columns'
 import { inverseOf } from './edit-journal-moves'
 import { KeepFilteredRows, keepFilteredRows } from './filter-moves'
 import { movedFormat } from './format-rules'
@@ -535,6 +536,7 @@ export function installLineMoves(
     const others = (list: IMutationInfo[] | undefined) =>
       (list ?? []).filter((mutation) => !wrong(mutation) && counts(mutation))
     const at = { unitId, subUnitId: known.sheetId }
+    rules.redos.push(...calculatedCells(runtime, state.current, at, moves[0]))
     const found = {
       preRedos: [...others(result.preRedos), ...restripe(at, moves[0])],
       redos: [...others(result.redos), ...rules.redos],

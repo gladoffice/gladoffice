@@ -242,6 +242,8 @@ const worksheetMetadataSchema = z
           name: z.string().optional(),
           /// tableColumn/@name in column order, for the formula engine's titleMap.
           columns: z.array(z.string()).optional(),
+          /// Places in `columns` of those with a calculatedColumnFormula.
+          calculatedColumns: z.array(z.number().int().nonnegative()).optional(),
           styleName: z.string().optional(),
           headerFill: z.string().optional(),
           headerFontColor: z.string().optional(),

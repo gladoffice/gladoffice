@@ -3547,6 +3547,12 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
   `tables stand on the screen where the file has them, and are back with Undo` (columns deleted
   while another sheet is open too), `a table made in this session goes from the screen without`
   its header row or all its rows of data.
+  Rows inserted into a table of the file have the formulas of its calculated columns, in the same
+  Undo step, by the rule of `sheet apply addTableRow` (`calculatedSource`): the formula of the row
+  of data directly above, else directly below, else none. The reader says which columns have a
+  `calculatedColumnFormula` (`calculatedColumns`); a table made in the session has none.
+  Acceptance (`calculated-columns.test.ts`): `rows inserted into a table of the file get the formula
+of the column`, `stay empty between exceptions, outside the table and in other columns`.
   A save writes `#REF!` for a reference to a deleted column of a table, or to a table of the
   session that went with its header row, in cells, calculated columns and names, as Excel does,
   which repairs a file that names what is not there. The CLI writes the same. The grid shows the

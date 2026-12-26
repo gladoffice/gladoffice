@@ -28,6 +28,7 @@ import { shiftCellArea, type StructuralOp } from '@gladoffice/xlsx-gateway/gatew
 import type { WorkbookVisualEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 import { toEngineSheetOp } from '@gladoffice/sheets-core/op-catalog'
 import {
+  calculatedSource,
   newColumnNames,
   tableColumnsDelete,
   tableColumnsInsert,
@@ -79,18 +80,17 @@ interface LiveTable {
   removed: boolean
 }
 
-/** What a calculated column gets in the rows added before sheet row `index`: the formula of the
- *  data row above them, else of the one below. One further away may be an exception: no fill. */
 function calculatedFills(
   table: LiveTable,
   cells: WorkbookSnapshot['sheets'][number]['cells'],
   { index, count }: TableEdit,
 ) {
-  const first = table.area.startRow + table.headerRows
-  const last = table.area.endRow - table.totalsRows
+  const { area, headerRows, totalsRows } = table
   return table.calculated.flatMap((column) => {
-    const row = [index - 1, index].find(
-      (r) => r >= first && r <= last && cells[formatAddress(r, column)]?.formula !== undefined,
+    const row = calculatedSource(
+      { ...area, headerRows, totalsRows },
+      index,
+      (r) => cells[formatAddress(r, column)]?.formula !== undefined,
     )
     if (row === undefined) return []
     const at = columnLabel(column)

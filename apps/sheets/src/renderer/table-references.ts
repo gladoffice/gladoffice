@@ -48,13 +48,14 @@ function placeNow({ sheets, structuralOps }: EditJournal, sheetId: string, range
 
 const fileTables = ({ file, editJournal }: LazyWorkbookState, source?: string, sheetId = source!) =>
   (file.sheets.find(({ id }) => id === source)?.tables ?? []).map(
-    ({ name = '', range, columns = [], headerRowCount, totalsRowCount }) => {
+    ({ name = '', range, columns = [], calculatedColumns, headerRowCount, totalsRowCount }) => {
       const now = placeNow(editJournal, sheetId, range)
       const counts = { headers: headerRowCount, totals: totalsRowCount ?? 0 }
       const known = columns.map(
         (column, at) => [decodeXlsxEscapes(column), now?.columns[at] ?? null] as Column,
       )
-      return { name, sheetId, area: now?.area, ...counts, known, isNew: false }
+      const calculated = (calculatedColumns ?? []).flatMap((at) => now?.columns[at] ?? [])
+      return { name, sheetId, area: now?.area, ...counts, known, calculated, isNew: false }
     },
   )
 
@@ -66,6 +67,7 @@ const sessionTables = ({ editJournal }: LazyWorkbookState) =>
     headers: 1,
     totals: 0,
     known: columnNames.map((column, at) => [column, area.startColumn + at] as Column),
+    calculated: [] as number[],
     isNew: true,
   }))
 

@@ -311,6 +311,9 @@ pub struct TableInfo {
     pub name: Option<String>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub columns: Vec<String>,
+    /// Places in `columns` of those with a calculatedColumnFormula.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub calculated_columns: Vec<usize>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub style_name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]

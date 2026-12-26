@@ -700,6 +700,7 @@ pub(crate) fn read_sheet_tables(
         let mut style_name = None;
         let mut name = None;
         let mut columns = Vec::new();
+        let mut calculated_columns = Vec::new();
         let mut filter_active = false;
         // The table part's own <autoFilter>: the same criteria the sheet level
         // parses (worksheet.rs), scoped inside this element. colId is
@@ -847,6 +848,11 @@ pub(crate) fn read_sheet_tables(
                         columns.push(column);
                     }
                 }
+                Event::Start(element)
+                    if element.local_name().as_ref() == "calculatedColumnFormula" =>
+                {
+                    calculated_columns.extend(columns.len().checked_sub(1));
+                }
                 Event::Start(element) | Event::Empty(element)
                     if element.local_name().as_ref() == "tableStyleInfo" =>
                 {
@@ -889,6 +895,7 @@ pub(crate) fn read_sheet_tables(
                     .unwrap_or_default(),
                 name,
                 columns,
+                calculated_columns,
                 style_name,
                 header_fill: palette.header_fill,
                 header_font_color: palette.header_font_color,

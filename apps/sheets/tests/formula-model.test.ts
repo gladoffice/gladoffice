@@ -5,6 +5,7 @@
 // Moved references). SEEDS and FROM run more of them by hand.
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, describe, expect, it } from 'vitest'
 import { findWorkbookCells } from '../src/renderer/ai/workbook-search'
 import { trickyBook } from './helpers/formula-book'
@@ -36,7 +37,14 @@ const files: Record<string, () => Uint8Array> = {
   shared: fixture('08-formulas-basic-shared.xlsx'),
   names: fixture('11-cross-sheet-named-ranges.xlsx'),
   arrays: fixture('12-dynamic-arrays-errors.xlsx'),
-  tables: fixture('17-tables.xlsx'),
+  tables: () => {
+    // the oracle knows nothing of the formulas a row gets in a calculated column
+    const parts = unzipSync(fixture('17-tables.xlsx')())
+    const table = 'xl/tables/table1.xml'
+    const xml = strFromU8(parts[table]!)
+    parts[table] = strToU8(xml.replace(/<(calculatedColumnFormula)>.*?<\/\1>/g, ''))
+    return zipSync(parts)
+  },
 }
 
 const lastOf = <T>(items: readonly T[], is: (item: T) => boolean) =>
