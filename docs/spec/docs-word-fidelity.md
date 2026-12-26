@@ -810,7 +810,8 @@ range`.
     struck paragraphs stay in front of the new text.
   - A table cell is a flow of its own, recorded by the same rules even when a paste replaces
     whole cells at the same grid positions and spans
-    (`Reject All restores the contents of cells overwritten by a table`).
+    (`Reject All restores the contents of cells overwritten by a table`,
+    `Reject All restores both overwritten cells on screen and in the saved document`).
     Only a nested table deleted in a cell goes for good. The save writes a mark into the paragraph's own
     `w:pPr`; a format change rewrites the row. A deletion from text into a table cell, out of one
     or between two is refused, as no revision can hold it. A heading pasted with other text

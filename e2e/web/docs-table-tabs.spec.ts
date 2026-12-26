@@ -1,9 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test, type Page } from '@playwright/test'
 import { parseDocx } from '@gladoffice/docx-engine'
+import { strFromU8, unzipSync } from 'fflate'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
-import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
-import { clickRibbonButton, revealRibbonControl } from './docs-ribbon-helpers'
+import {
+  allowClipboard,
+  clipboardTestOptions,
+  dropFile,
+  editor,
+  fallbackFileApis,
+  saveDownload,
+} from './helpers'
+import { clipboardCarriesHtml, copiedText } from './helpers/clipboard'
+import { clickRibbonButton, openRibbonTab, revealRibbonControl } from './docs-ribbon-helpers'
+
+test.use(clipboardTestOptions)
 
 async function openTable(page: Page) {
   await fallbackFileApis(page)
@@ -101,6 +112,50 @@ test('Docs Table Layout saves structure and restores dimensions with undo', asyn
   expect(model.rowHeightsTwips?.[0]).toBe(720)
   expect(model.repeatHeaderRows?.[0]).toBe(true)
 })
+test('Reject All restores both overwritten cells on screen and in the saved document', async ({
+  page,
+}, info) => {
+  test.skip(
+    !(await clipboardCarriesHtml(page)),
+    'this browser build drops text/html from its clipboard',
+  )
+  await allowClipboard(page.context())
+  const { frame, table } = await openTable(page)
+  await openRibbonTab(frame, 'review')
+  const tracking = frame.getByRole('button', { name: 'Track Changes', exact: true })
+  await tracking.click()
+  await expect(tracking).toHaveAttribute('aria-pressed', 'true')
+
+  const selectRow = async (row: string) => {
+    await table.getByText(row + '1', { exact: true }).hover()
+    await page.mouse.down()
+    await table.getByText(row + '2', { exact: true }).hover()
+    await page.mouse.up()
+    await expect(table.locator('.selectedCell')).toHaveText([row + '1', row + '2'])
+    await expect(frame.locator('.editor-scroll .tiptap')).toBeFocused()
+  }
+  await selectRow('A')
+  await page.keyboard.press('ControlOrMeta+c')
+  await expect.poll(() => copiedText(page)).toMatch(/A1\s+A2/)
+  await selectRow('B')
+  await page.keyboard.press('ControlOrMeta+v')
+  const target = table.locator('tr').nth(1)
+  await expect(target.locator('.doc-ins')).toHaveText(['A1', 'A2'])
+  await expect(target.locator('.doc-del')).toHaveText(['B1', 'B2'])
+
+  await frame.getByRole('button', { name: 'Reject', exact: true }).click()
+  await frame.getByRole('button', { name: 'Reject All Changes', exact: true }).click()
+  const original = ['A1', 'A2', 'B1', 'B2']
+  await expect(table.locator('td, th')).toHaveText(original)
+  const saved = await saveDownload(page, info, 'rejected.docx')
+  const xml = strFromU8(unzipSync(saved.bytes)['word/document.xml']!)
+  expect(xml).not.toMatch(/<w:(ins|del|delText)[ />]/)
+  const cells = [...xml.matchAll(/<w:tc[ >].*?<\/w:tc>/gs)].map(([tc]) =>
+    tc.replace(/<[^>]+>/g, ''),
+  )
+  expect(cells).toEqual(original)
+})
+
 test('clicking the table handle highlights every cell', async ({ page }) => {
   const { frame, table } = await openTable(page)
   const cellOverlay = (cell: number) =>
