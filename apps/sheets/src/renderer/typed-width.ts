@@ -56,8 +56,9 @@ export function installTypedWidth(
 
   let typed: Nullable<ICellData>
   const typing = interceptors.writeCellInterceptor.intercept(AFTER_CELL_EDIT, {
-    // around the Region and the number formats: the cell as it will be written
-    priority: 30,
+    // Univer asks one after the other, the highest first and its own -1 last: after the Region (10),
+    // the number formats (0) and the line breaks (-0.5) the cell is as it will be written
+    priority: -0.9,
     handler: (cell, _context, next) => (typed = next(cell)),
   })
 

@@ -98,6 +98,16 @@ it('a typed date widens the column nobody set, in one Undo step with it', async 
   expect(width(1)).toBe(grown)
 })
 
+it.each([10, 0, -0.5])('a text read as a date at priority %f widens it', async (priority) => {
+  const { writeCellInterceptor } = f.runtime.univer.__getInjector().get(SheetInterceptorService)
+  writeCellInterceptor.intercept(AFTER_CELL_EDIT, {
+    priority,
+    handler: (cell, _context, next) => next({ ...cell, ...date }),
+  })
+  await type(11, 1, { v: '2026-12-24' })
+  expect(width(1)).toBeGreaterThan(DEFAULT)
+})
+
 it('the format Univer sets beside the date counts', async () => {
   const injector = f.runtime.univer.__getInjector()
   const id = 'sheet.mutation.set.numfmt'

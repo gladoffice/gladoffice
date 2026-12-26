@@ -1068,6 +1068,7 @@ full-load budget takes the text the grid shows in the Region`.
   `a hidden column and a cell shrunk to its column stay as they are`,
   `a typed date widens the column nobody set, in one Undo step with it`,
   `the format Univer sets beside the date counts`,
+  `a text read as a date at priority %f widens it`,
   `a long number widens it to eleven characters at most, decimals are rounded instead`,
   `text, a formula and a paste leave it, and so does a column whose width was set`,
   `Ctrl+Enter widens each filled column, a merged cell none`,
