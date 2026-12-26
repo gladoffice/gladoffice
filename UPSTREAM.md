@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 418           |
 | pptx-ops     | `6f20ab6380`    | 39            |
 | pptx-render  | `6f20ab6380`    | 43            |
-| xlsx-gateway | `6f20ab6380`    | 2707          |
+| xlsx-gateway | `6f20ab6380`    | 2755          |
 | xlsx-engine  | `6f20ab6380`    | 7373          |
 | docx-engine  | `6f20ab6380`    | 3668          |
 
@@ -425,6 +425,9 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   (`src/gateway/xlsx-filter.ts`), the dimension and `src/gateway/xlsx-sparkline.ts`: a new element is
   placed by `src/glad/sheet-children.ts`, not before the first tag of a list found anywhere in the text;
   `src/gateway/xlsx-table-add.ts` asks it for the sheet's own filter. Test: `tests/sheet-children.test.ts`.
+- `src/gateway/xlsx-table-add.ts`, `src/gateway/xlsx-gateway.ts`: a new table names its calculated
+  columns (`src/glad/calculated-columns.ts`) and may have rows inserted in the same save
+  (`apps/sheets/tests/xlsx-table-add.test.ts`, `table-lines.test.ts`).
 - `src/gateway/xlsx-filter.ts`: a filter written over the same cells keeps the sort and the hidden
   buttons (`src/glad/filter-parts.ts`), and a column can say its criterion as the file does. Test: `apps/sheets/tests/filter-kept-criteria.test.ts`.
 - `src/gateway/xlsx-table-edit.ts`, `src/gateway/xlsx-table-add.ts`: a Strict workbook's tables are

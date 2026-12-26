@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice.
 import { offsetFormula, type Area } from './move-references'
 
 // The editor already visits every formula when moving rows. Count matches there
