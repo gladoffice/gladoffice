@@ -375,7 +375,7 @@ one; an unedited paragraph costs nothing.
 keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
 - **Deleted text goes, and what stood unseen inside it** (a proofing mark, an object the reader
   does not know). The ends of a range and the parts of a field begun in another paragraph stay,
-  as their other end is elsewhere, and so does a picture the text does not show (a header's logo). A bookmark goes when the document no longer has it. A comment
+  as their other end is elsewhere, and so does a picture the text does not show (a header's logo). A bookmark goes when the document no longer has it. Known limit (decision 2026-12-26): a bookmark hangs on its paragraph or run, not on a position of the text, so after joining or splitting paragraphs, or moving words, it can stand on the wrong half, lose its end or stay behind. A comment
   stays at the place of its text until it is deleted or its text stands in another paragraph.
 - **New content** goes in place of the text it replaces, or beside the text it was typed at. Text
   joins a run of the same look that holds nothing but text, tabs and breaks, and letters of a
