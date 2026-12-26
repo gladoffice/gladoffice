@@ -12,8 +12,20 @@ import { Plugin, type EditorState, type PluginKey, type PluginView } from '@tipt
 import { type Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { onFontsLoaded } from '@gladoffice/platform/font-loads'
+import { linesDown } from '../upright-rects'
 import { SettledParagraphCache, noteFloatTransaction } from './settled-measure'
 import { PHASED_CONTENT_SETTLED_EVENT, isPhasedContentPending } from '../phased-content'
+
+export function lineMeasure(el: HTMLElement, cs: CSSStyleDeclaration) {
+  // vertical text is measured along its lines, which run down
+  const upright =
+    cs.writingMode === 'horizontal-tb' ? null : el.closest<HTMLElement>('.doc-vert-block')
+  const turn = upright && linesDown(upright)
+  const contentW = upright
+    ? el.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0)
+    : el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0)
+  return { turn, contentW }
+}
 
 /** dispatched on document after the doc-scoped <style> commits (App) */
 export const DOC_CSS_COMMITTED_EVENT = 'gladoffice:doc-css'

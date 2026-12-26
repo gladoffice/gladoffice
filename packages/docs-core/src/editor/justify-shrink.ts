@@ -5,7 +5,7 @@ import { PluginKey } from '@tiptap/pm/state'
 import { Decoration, type DecorationSet, type EditorView } from '@tiptap/pm/view'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { rangeSlot } from '../dom-range'
-import { ShrinkView, shrinkPlugin } from './shrink-view'
+import { ShrinkView, shrinkPlugin, lineMeasure } from './shrink-view'
 
 /**
  * Word 2013+ (settings compatibilityMode >= 15) justified line breaking pulls
@@ -253,8 +253,7 @@ class JustifyShrinkView extends ShrinkView<MeasuredShrink> {
     if (cs.direction === 'rtl' || cs.textAlign !== 'justify') return []
     // content-box width (layout px): capacity reference for the ragged last
     // line, whose rendered extent shrinks with its own compression
-    const contentW =
-      el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0)
+    const { turn, contentW } = lineMeasure(el, cs)
     const textIndent = parseFloat(cs.textIndent) || 0
 
     const tokens: Token[] = []
@@ -317,7 +316,8 @@ class JustifyShrinkView extends ShrinkView<MeasuredShrink> {
       } catch {
         return null
       }
-      return Array.from(range.getClientRects()).filter((r) => r.width > 0.01)
+      const rects = Array.from(range.getClientRects())
+      return (turn ? rects.map(turn) : rects).filter((r) => r.width > 0.01)
     }
     const boxOf = (rects: DOMRect[]): WordBox => {
       const box: WordBox = {
@@ -344,7 +344,8 @@ class JustifyShrinkView extends ShrinkView<MeasuredShrink> {
       let rects: DOMRect[] | null
       const dom = t.atom ? view.nodeDOM(t.from) : null
       if (dom instanceof HTMLElement) {
-        rects = [dom.getBoundingClientRect()]
+        const r = dom.getBoundingClientRect()
+        rects = [turn ? turn(r) : r]
       } else {
         rects = rangeRects(t.from, t.to)
         if (!rects) return 'wrapped'

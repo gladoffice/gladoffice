@@ -304,7 +304,7 @@ describe('mapTextNodes', () => {
     const node = fakePara([text('abcd'), hardBreak, text('ef')])
     const mapped = mapTextNodes(p, node, 100, ea)
     expect(mapped).not.toBeNull()
-    expect(mapped!.slots.map((s) => [s.dom.data, s.from])).toEqual([
+    expect(mapped!.slots.map((s) => [s.dom.textContent, s.from])).toEqual([
       ['ab', 101],
       ['c', 103],
       ['d', 104],
@@ -313,7 +313,7 @@ describe('mapTextNodes', () => {
     expect(mapped!.breaks).toEqual([105])
   })
 
-  it('refuses text the document does not have (widgets, cursor wrappers) and atoms', () => {
+  it('refuses text the document does not have (widgets, cursor wrappers) and unmeasured atoms', () => {
     const p = document.createElement('p')
     p.innerHTML = 'ab<span contenteditable="false">[1]</span>cd'
     expect(mapTextNodes(p, fakePara([text('abcd')]), 0, ea)).toBeNull()

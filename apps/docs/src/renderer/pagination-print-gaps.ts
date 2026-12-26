@@ -462,7 +462,9 @@ export function buildPrintPageGaps(
       twipsToPx(prevSec.pageHeight) -
       effectiveTopPx(prevSec, prevHf.headerPx) -
       metrics.marginBottom
-    const used = slices[k].end - slices[k].start + (slices[k].repeatHeader?.height ?? 0)
+    const sideways = slices[k].regions ? undefined : sectionVertical(prevSec)
+    const used =
+      slices[k].end - slices[k].start + (sideways ? 0 : (slices[k].repeatHeader?.height ?? 0))
     const items = pageNotes[k] ?? []
     const flow = items[0]?.flow
     const notesPx =
@@ -666,13 +668,9 @@ export function buildPrintPageGaps(
     }
     // block-relative Y of the cut (a shifted float's rows start at its --tblp-dy)
     const cutOff = slice.start - b.top - (b.spaceBeforePx ?? 0) - (fsBlock ? fsplit!.dyPx : 0)
-    const sideways = slices[k].regions ? undefined : sectionVertical(prevSec)
-    if (b.el.querySelector('tr')) {
-      // the rows of a vertical table stand side by side: a gap row between two would cover them
-      if (sideways) {
-        overlayCutAnchors.push({ node: b.el, charOffset: 0, dy: cutOff })
-        return
-      }
+    const tableCut = b.el.querySelector('tr')
+    // the rows of a vertical table stand side by side: a gap row between two would cover them
+    if (tableCut && !sideways) {
       // in-table cut point: insert an in-table gap row (display:table-row widget)
       // before the broken row (next page's first row). Positioning must subtract the
       // gap's own height: a tr's DOM offset includes in-table gaps above it, so
@@ -843,11 +841,12 @@ export function buildPrintPageGaps(
     // fallback: font-load reflow can leave lineStartAnchor's exact-offset match
     // just outside tolerance; the first line after the cut still gets the gap
     const anchor =
-      breakLineAnchor(b.el, cutOff, factor) ??
-      lineStartAnchor(b.el, cutOff, factor, lineRectsOf) ??
-      nextLineAnchor(b.el, cutOff, factor, lineRectsOf)
+      !tableCut &&
+      (breakLineAnchor(b.el, cutOff, factor) ??
+        lineStartAnchor(b.el, cutOff, factor, lineRectsOf) ??
+        nextLineAnchor(b.el, cutOff, factor, lineRectsOf))
     const pos = anchor ? posFromAnchor(editor.view, anchor) : undefined
-    if (pos == null) {
+    if (pos == null && !tableCut) {
       // no line starts at or below the cut (the tail of a last empty paragraph, a
       // picture the cut crosses): mark the page turn at its Y, like an in-row cut
       overlayCutAnchors.push({ node: b.el, charOffset: 0, dy: cutOff })
@@ -879,12 +878,12 @@ export function buildPrintPageGaps(
         for (const s of slices.slice(k + 1))
           if (s.end <= bottom + 0.5) raisePx -= Math.max(0, s.end - s.start - prevContentH)
       } else raisePx -= Math.max(0, (b.spaceAfterPx ?? 0) - ownSpace)
-      tails.set(b.el, tail)
+      if (!tableCut) tails.set(b.el, tail)
       gaps.push({
         after: b.el,
         raisePx,
         joinPx,
-        tail: { pos, ...tail },
+        tail: pos === undefined ? null : { pos, ...tail },
         boundaryY: slice.start,
         metrics: { ...notesMetrics, marginBottom },
         ...(pullUp > 0.5 ? { pullUp } : {}),
@@ -897,7 +896,7 @@ export function buildPrintPageGaps(
     // fold the block's offset from the paper edge (page margin + indent) into negative margins so the gap spans exactly the paper width
     const elRect = b.el.getBoundingClientRect()
     gaps.push({
-      pos,
+      pos: pos!,
       boundaryY: slice.start,
       metrics: {
         ...notesMetrics,

@@ -1,9 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 // Vertical-text sections on the canvas and on the sheets (docs/spec/docs-vertical-text.md)
 import { describe, expect, it } from 'vitest'
+import { Editor } from '@tiptap/core'
+import { buildBlankDocx, parseDocx } from '@gladoffice/docx-engine'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import {
+  GAP_BAND,
+  setPageGaps,
+  type PageGapSpec,
+} from '@gladoffice/docs-core/editor/pagination-gaps'
+import { BlockIndex } from '@gladoffice/docs-core/pagination-index'
+import { NO_LAYOUT_FIELDS } from '../src/renderer/layout-fields-pass'
+import { buildPrintPageGaps } from '../src/renderer/pagination-print-gaps'
 import { FOOTNOTE_SEPARATOR_H } from '@gladoffice/docs-core/line-metrics'
 import {
   computeSectionedSlicesF2,
+  createLineRectsCache,
   isResumePage,
   lineStartAnchor,
   measureBlocks,
@@ -270,6 +282,67 @@ describe('vertical-text pages', () => {
   it('a continuous section with another text direction starts on its own page', () => {
     const geoms = sectionGeoms([vertical, section({}, 'continuous')])
     expect(geoms[1].forceBreak).toBe(true)
+  })
+
+  it('the line after a long vertical table starts on its last page on the canvas', async () => {
+    const parsed = await parseDocx(await buildBlankDocx())
+    const editor = new Editor({
+      extensions: editorExtensions,
+      content: '<table><tr><td>A</td></tr><tr><td>B</td></tr></table><p>After</p>',
+    })
+    try {
+      const pm = editor.view.dom
+      const table = pm.querySelector('table')!
+      const blocks = [
+        { el: table, top: 0, height: 200 },
+        { el: pm.lastElementChild as HTMLElement, top: 200, height: 20 },
+      ]
+      const sec = section({ textDirection: 'tbRl', pageHeight: 432 * 15, pageWidth: 312 * 15 })
+      const slices = [
+        { start: 0, end: 120, section: 0 },
+        { start: 120, end: 220, section: 0 },
+      ]
+      const [grid, line] = verticalTextSpecs(blocks, slices, [sec], sectionGeoms([sec]))
+      const gaps: PageGapSpec[] = []
+      buildPrintPageGaps({
+        doc: { parsed, filePath: null, fileName: 'Table.docx', hash: '' },
+        section: sec.settings,
+        editor,
+        editNote: () => {},
+        evenOddHf: false,
+        hfResolveAt: () => ({ value: null, owner: 0 }),
+        mirrorMargins: false,
+        pageFootnotesOf: () => [],
+        pendingWatermarkImage: null,
+        singleHfPx: { headerPx: 0, footerPx: 0 },
+        titlePg: false,
+        watermarkDirty: false,
+        pm,
+        factor: 1,
+        canvasTop: 96,
+        pageLeftOf: () => 0,
+        mixedPaper: false,
+        slices,
+        blocks,
+        secList: null,
+        hfHs: null,
+        floatSplits: [],
+        blockIndex: new BlockIndex(blocks),
+        fields: NO_LAYOUT_FIELDS,
+        gaps,
+        carryGaps: new Map(),
+        overlayCutAnchors: [],
+        lineRectsOf: createLineRectsCache(),
+        gapIds: new Set(),
+      })
+      setPageGaps(editor.view, gaps)
+      const gap = pm.querySelector<HTMLElement>('table + .page-gap')!
+      const y = 240 + grid.vertical!.marginBottomPx + parseFloat(gap.style.height) + line.dy
+      expect(y).toBe(432 + GAP_BAND)
+      expect(gap.style.getPropertyValue('--gap-raise')).toBe('80px')
+    } finally {
+      editor.destroy()
+    }
   })
 
   it('a vertical table moves a row whole and divides an overlong row between lines', () => {
