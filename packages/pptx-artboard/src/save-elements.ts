@@ -118,7 +118,7 @@ export const hasEffects = (el: CanvasElement | undefined): boolean =>
   !!el &&
   (effectsOf(el).length > 0 || (el.type === 'group' && el.children.some((c) => hasEffects(c))))
 
-export const findBySpid =(opened: OpenedPptx, index: number, spid: number) =>
+export const findBySpid = (opened: OpenedPptx, index: number, spid: number) =>
   opened.deck.slides[index]!.elements.find((e) => elementSpid(e) === spid)
 
 export const placementOf = (e: CanvasElement) => [e.x, e.y, e.width, e.height, e.rotation]

@@ -231,6 +231,25 @@ it('whatever is moved, grouped, copied or undone, each chart has its own workboo
   }
 }, 120_000)
 
+it('a chart written again keeps its alternative text, and a new one has none', async () => {
+  const zip = unzipSync(await deck())
+  const part = 'ppt/slides/slide1.xml'
+  const own = 'descr="Sales &amp;&#10;&quot;costs&quot; $&amp; more"'
+  zip[part] = strToU8(strFromU8(zip[part]!).replace('descr="aislides-chart"', () => own))
+  const { doc, base } = await open(zipSync(zip))
+  const charts = chartsIn(doc.pages[0]!.elements)
+  for (const { chart } of charts) chart.legend = 'right'
+  doc.pages[0]!.elements.push(newChart(charts[0]!), copyOf(charts[0]!))
+  const saved = await savePptxOnto(doc, base)
+  const frames = strFromU8(unzipSync(saved.bytes)[part]!).match(/<p:graphicFrame>.*?<p:nvPr/gs)!
+  expect(frames.map((xml) => /\bdescr="[^"]*"/.exec(xml)?.[0])).toEqual([
+    own,
+    undefined,
+    undefined,
+    own,
+  ])
+})
+
 it('a chart of a layout is no element, so its part and its workbook stay', async () => {
   const zip = unzipSync(await deck())
   const change = (path: string, edit: (text: string) => string) =>

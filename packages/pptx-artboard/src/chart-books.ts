@@ -26,8 +26,9 @@ const chartsIn = (els: CanvasElement[]): ChartElement[] =>
 
 /** The workbooks of the charts in `base`, read before the save changes anything in `opened` */
 export function chartBooks(opened: OpenedPptx, base: PptxBase): ChartBooks {
-  const byId = new Map<string, { book: ChartBook; data: string }>()
-  const byMark = new Map<unknown, { book: ChartBook; data: string }[]>()
+  type Held = { book: ChartBook; data: string; descr?: string }
+  const byId = new Map<string, Held>()
+  const byMark = new Map<unknown, Held[]>()
   for (const page of base.snapshot.pages) {
     const from = base.source.pages[page.id]
     const charts = chartsIn(page.elements)
@@ -40,7 +41,9 @@ export function chartBooks(opened: OpenedPptx, base: PptxBase): ChartBooks {
       const frame = byShape.get(Number(spid))
       const part = frame && chartPartOf(opened.archive, slide.path, frame)
       if (!part) continue
-      const held = { book: chartBook(opened.archive, part), data: dataOf(el) }
+      // the engine marks its own charts with a text (`aislides-chart`), which earlier saves left in
+      const descr = /<p:cNvPr\b[^>]*?\sdescr="(?!aislides-)([^"]*)"/.exec(frame)?.[1]
+      const held = { book: chartBook(opened.archive, part), data: dataOf(el), descr }
       byId.set(el.id, held)
       const mark = chartMark(el)
       byMark.set(mark, [...(byMark.get(mark) ?? []), held])
@@ -53,7 +56,7 @@ export function chartBooks(opened: OpenedPptx, base: PptxBase): ChartBooks {
     const alike = mark === undefined ? [] : (byMark.get(mark) ?? [])
     const held = byId.get(el.id) ?? alike.find((h) => h.data === data) ?? alike[0]
     return held
-      ? putChartBook(opened, chart, held.book, held.data === data)
+      ? { kept: putChartBook(opened, chart, held.book, held.data === data), descr: held.descr }
       : noChartBooks(el, chart)
   }
 }

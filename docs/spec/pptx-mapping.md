@@ -287,8 +287,10 @@ The source is a `PictureElement` (E/types.ts:560). The render node is a `Picture
 back the SVG, not the PNG`.
 - **Alternative text:** `p:cNvPr descr` ↔ `alt`, both ways, so a picture written again (replaced,
   or on a slide written afresh) keeps it. An equation's is its LaTeX (`equation`), and the
-  engine's own marks (`aislides-…`) are not text. A picture marked as decorative has an empty
-  `alt`, and an empty one is written with that mark. A line break is written as `&#10;`, as an
+  engine's own marks (`aislides-…`) are not text. A chart written again in Slides or Design keeps
+  the text it had in the file, and a new one has none, not the engine's mark (`a chart written
+again keeps its alternative text, and a new one has none`, `tests/chart-books.test.ts`). A picture
+  marked as decorative has an empty `alt`, and an empty one is written with that mark. A line break is written as `&#10;`, as an
   attribute keeps no other (`line breaks in alt text open as such and are written as
 references, and a decorative picture stays one`, `a picture's description is its alt text,
 kept when it is replaced or its slide is duplicated`).

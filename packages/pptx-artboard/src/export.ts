@@ -353,7 +353,13 @@ export async function writeElements(
               path,
               new TextEncoder().encode(chartAreaXml(chartStyleXml(xml, el.chart), el.chart)),
             )
-            if (!books(el, path)) notice.push({ page: index, kind: 'workbook', element: name })
+            const { kept, descr } = books(el, path)
+            if (!kept) notice.push({ page: index, kind: 'workbook', element: name })
+            // the engine's mark of its own charts is no text for a screen reader
+            const { anchor } = opened.deck.slides[index]!.elements.at(-1)!
+            anchor.originalXml = anchor.originalXml.replace(' descr="aislides-chart"', () =>
+              descr ? ` descr="${descr}"` : '',
+            )
           }
       } else if (el.type === 'table') {
         let missingImage = false

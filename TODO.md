@@ -207,6 +207,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Known limit: results of a data table are empty in the saved file until Excel computes them again, as Sheets cannot compute them and an old number would mislead (`formula-results.ts`). A value typed over one is lost at the second save after a reopening.
     - [ ] Repeated row insertions retain moved sparklines after the Undo steps expire (`edit-journal-structure.ts`). Univer drops old steps without a notice, so it needs a way to learn of it (2026-12-26).
   - Slides
+    - [ ] CLI and MCP (`addChart` and `setChart` of `slides_apply`): a chart is written with the alternative text `aislides-chart`, which a screen reader reads out, and `setChart` puts it over the chart's own text (`chart-insert.ts`, `markChartEditable`). Slides and Design no longer write it (2026-12-26). The engine's renderer knows by it which charts to draw tick marks and drop lines for, so the mark needs another place in the file first.
     - [ ] PowerPoint 365 threaded comments are named on import but cannot be read: decide whether to show them read-only
     - [x] Ungrouping an object that starts effects hands them all to its first child (with alpha/slides-anim-1224) — done, c553538c75
     - [x] `slides apply` on a .pptx cannot write click triggers (pptx-ops) — done, animation-group-member.test.ts
