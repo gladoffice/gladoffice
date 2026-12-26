@@ -312,12 +312,12 @@ function hasForeignObjectAncestor(element: Element): boolean {
 const isPicture = (element: Element) =>
   isSvgElement(element, 'image') || isSvgElement(element, 'feImage')
 
-const pictureAddress = (element: Element) =>
+export const addressOf = (element: Element): string | null =>
   element.getAttribute('href') ?? element.getAttribute('xlink:href')
 
 /** A picture's address on another site goes under the name nothing loads (`WEB_ADDRESS`). */
 function keepWebAddress(element: Element): void {
-  const address = isPicture(element) ? pictureAddress(element) : null
+  const address = isPicture(element) ? addressOf(element) : null
   if (address === null || !isWebAddress(address)) return
   element.removeAttribute('href')
   element.removeAttribute('xlink:href')
@@ -332,7 +332,7 @@ function keepsAttribute(element: Element, attribute: Attr): boolean {
     return (
       attribute.name === WEB_ADDRESS &&
       isPicture(element) &&
-      pictureAddress(element) === null &&
+      addressOf(element) === null &&
       isWebAddress(attribute.value)
     )
   if (element.namespaceURI === XHTML_NAMESPACE) {

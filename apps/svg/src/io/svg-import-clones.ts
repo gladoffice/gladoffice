@@ -10,7 +10,7 @@ import {
   propertyValue,
   type ImportContext,
 } from './svg-import-style'
-import { isSvgElement } from './svg-preserve'
+import { addressOf, isSvgElement } from './svg-preserve'
 import { formatSvgNumber } from './svg-serialization'
 
 /** Each `<use>` of the drawing with the element it names. */
@@ -23,16 +23,17 @@ function clonesOf(root: Element): Array<{ use: Element; original: Element }> {
     if (isSvgElement(element, 'use')) uses.push(element)
   }
   return uses.flatMap((use) => {
-    const address = (use.getAttribute('href') ?? use.getAttribute('xlink:href'))?.trim()
+    const address = addressOf(use)?.trim()
     const original = address?.startsWith('#') ? named.get(address.slice(1)) : undefined
     return original ? [{ use, original }] : []
   })
 }
 
-/** Whether something of the clone's own is measured from its x and y, or animates them. */
+/** Whether the clone's x or y is in font units, animated, or what its own clip is measured from. */
 function readsPlace(use: Element, context: ImportContext): boolean {
   const declarations = elementDeclarations(use, context)
   return (
+    ['x', 'y'].some((name) => /e[mx]\s*$/i.test(use.getAttribute(name) ?? '')) ||
     ['clip-path', 'mask', 'filter'].some((name) =>
       propertyValue(use, declarations, name)?.includes('url('),
     ) ||

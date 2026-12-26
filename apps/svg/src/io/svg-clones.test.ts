@@ -43,6 +43,7 @@ const PLACES: Record<string, string> = {
   'an original with a gradient': `<defs>${GRADIENT}</defs>${BOX.replace('#06c', 'url(#g)')}<use href="#a" x="20" y="25"/>`,
   'an original that is clipped': `<clipPath id="c"><rect x="-10" y="-40" width="20" height="80"/></clipPath>${BOX.replace('/>', ' clip-path="url(#c)"/>')}<use href="#a" x="20" y="25"/>`,
   'a place in percent': `${BOX}<use href="#a" x="20%" y="1mm"/>`,
+  'a place in em': `${BOX}<use href="#a" font-size="24" x="1em"/>`,
 }
 
 const BARE = '<rect id="a" x="8" y="8" width="24" height="16"/>'

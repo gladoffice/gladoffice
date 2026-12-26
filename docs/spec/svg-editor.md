@@ -1215,7 +1215,9 @@ gradient spans the path itself`.
     of such a layer would show that move once more, so its `x` and `y` take it back, wherever the
     clone is (`a clone is where the source has it, whatever its viewBox`).
   - Where they cannot (a clip, mask or filter of the clone's own, which is measured from its `x`
-    and `y`, or an animation of these), the original is kept as it was written, a kept layer.
+    and `y`, an animation of these, or one in `em` or `ex`), the original is kept as it was
+    written, a kept layer. Limit: a group's `font-size` goes onto its texts, so an `em` of a clone
+    in that group is not of it.
   - A clone's own fill or stroke shows where its original sets none. So in what a clone shows, a
     paint nothing sets stays unset: the model holds what the original shows (black, no stroke), and
     a kept attribute (`fill` or `stroke`: `inherit`) leaves it out of the file until the paint is
