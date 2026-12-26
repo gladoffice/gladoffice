@@ -164,7 +164,12 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     `e-m-d` stays a date. A comma before the decimal point divides by a thousand as one at the end
     does (`#,.#,` of 1234567 is `1.2`), in the grid too; every percent sign
     multiplies (`0%%` of 0.5 is `5000%%`), and a fraction that rounds to one is carried into the
-    integer (`# ??/??` of 2.96 is `2 24/25`; `patches/numfmt@3.2.6.patch`). Acceptance (`packages/sheets-core/tests/number-format.test.ts`):
+    integer (`# ??/??` of 2.96 is `2 24/25`; `patches/numfmt@3.2.6.patch`).
+    Currency (`$#,##0.00`) and formats with sections (`#,##0.00;(#,##0.00)`,
+    `0.00%;[Red](0.00%)`) round decimal ties away from zero in the original section.
+    Acceptance (`packages/sheets-core/tests/display-text.test.ts`):
+    `TEXT rounds currency and signed sections without switching to the zero section`.
+    Acceptance (`packages/sheets-core/tests/number-format.test.ts`):
     `reads a comma before the decimal point as thousands`,
     `scales by every percent sign, and by thousands beside them`,
     `carries a fraction that rounds to one into the integer before it`,
@@ -301,7 +306,9 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     exponent code's `#` digits for zero; about 350 cells of NumberFormatTests.xlsx and
     NumberFormatApproxTests.xlsx)
     and a second elapsed token in one section (`[h]` twice): numfmt, the grid's formatter,
-    renders them otherwise, in the grid as in `TEXT`.
+    renders them otherwise, in the grid as in `TEXT`. For these literal formats the editor
+    keeps a usable file result under the held rule (`apps/sheets/tests/formula-gate-live.test.ts`,
+    `TEXT keeps the saved result for an unsupported literal format only`).
   - `FORMULATEXT` of a dynamic-array formula: the reader writes `_xlfn.ANCHORARRAY(F2)` and
     `_xlfn.SINGLE(x)` back as `F2#` and `@x` without the spaces and `@` Excel shows
     (`=A42#+ H5#` reads `=A42#+H5#`).

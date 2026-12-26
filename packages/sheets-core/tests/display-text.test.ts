@@ -57,6 +57,13 @@ describe('valueText', () => {
 })
 
 describe('textFunction', () => {
+  it('TEXT rounds currency and signed sections without switching to the zero section', () => {
+    expect(textFunction(1.005, '$#,##0.00', false)).toBe('$1.01')
+    expect(textFunction(-1.005, '#,##0.00;(#,##0.00)', false)).toBe('(1.01)')
+    expect(textFunction(-0.01005, '0.00%;[Red](0.00%)', false)).toBe('(1.01%)')
+    expect(textFunction(0.001, '0.00;(0.00);"-"', false)).toBe('0.00')
+  })
+
   // the CLI's engine runs the same table (packages/cli/tests/xlsx-text-function.test.ts)
   const cases = JSON.parse(
     readFileSync(join(import.meta.dirname, 'text-function-cases.json'), 'utf8'),

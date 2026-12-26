@@ -224,7 +224,7 @@ const CONDITION = /\[(<>|[<>]=?|=)\s*(-?[\d.]+(?:E[+-]?\d+)?)\]/i
 /** The section that shows the value: the one of its sign, or the first whose condition holds. */
 function sectionFor(sections: string[], value: number): string | undefined {
   if (!sections.some((section) => CONDITION.test(section)))
-    return sections[value < 0 ? 1 : 0] ?? sections[0]
+    return sections[value === 0 ? 2 : value < 0 ? 1 : 0] ?? sections[0]
   return sections.slice(0, 3).find((section, index) => {
     const [, sign = index ? '<=>' : '>', operand = 0] = CONDITION.exec(section) ?? []
     const above = value - Number(operand)
@@ -236,8 +236,7 @@ function sectionFor(sections: string[], value: number): string | undefined {
  * Excel rounds the value's 15-significant-digit decimal literal half away from zero; numfmt
  * rounds the binary double (`Math.round(v * 10^d)`), so 1.005 → "1.00" and -2.5 under `0` →
  * "-2", 1035 under `0.00E+00` → "1.03E+03". Returns the decimal-rounded value when the two
- * disagree, else null. Of a pattern with sections only a scientific one qualifies: a fixed one
- * rounded to 0 would show as zero's.
+ * disagree, else null. Rounding must not choose another section, such as zero's.
  */
 export function decimalRoundForPattern(pattern: string, value: number): number | null {
   const sections = patternSections(pattern)
@@ -258,7 +257,7 @@ export function decimalRoundForPattern(pattern: string, value: number): number |
     const rounded = roundedMantissa(pattern, value, info.maxDecimals)
     return rounded !== null && sectionFor(sections, rounded) === section ? rounded : null
   }
-  if (sections.length > 1 || !/^(?:number|grouped|percent)$/.test(info.type)) return null
+  if (!/^(?:number|grouped|percent|currency)$/.test(info.type)) return null
   const decimals = info.maxDecimals
   if (!Number.isInteger(decimals) || decimals < 0 || decimals > 14) return null
   const scaled = value * (info.scale || 1)
@@ -272,8 +271,8 @@ export function decimalRoundForPattern(pattern: string, value: number): number |
   if (digit < 0 || digit > 9) return null
   const truncated = Number(text.slice(0, cut).replace(/\.$/, ''))
   const step = (scaled < 0 ? -1 : 1) * 10 ** -decimals
-  const rounded = digit >= 5 ? truncated + step : truncated
-  return rounded / (info.scale || 1)
+  const rounded = (digit >= 5 ? truncated + step : truncated) / (info.scale || 1)
+  return sectionFor(sections, rounded) === section ? rounded : null
 }
 
 // Plain digit patterns: an optional canonical grouping prefix, integer placeholders, decimals
@@ -462,7 +461,7 @@ function numeralShapeText(pattern: string, text: string): string | null {
  * numfmt's own text (`formatPattern`) is already Excel's. The cases: an empty section
  * (Excel shows nothing), `[DBNum1]`/`[DBNum2]` Chinese numerals, the system date and time
  * codes, Japanese eras, plain digit patterns (15 significant digits, decimal rounding, no
- * exponent form), half-way rounding under other single-section patterns, and numeral shapes.
+ * exponent form), half-way rounding within a section, and numeral shapes.
  */
 export function excelNumberText(
   rawPattern: string,

@@ -173,9 +173,9 @@ describe('excelNumberText', () => {
 })
 
 describe('shared pattern helpers', () => {
-  it('rounds half-way values the decimal way for other single-section patterns', () => {
+  it('rounds half-way values within the original section', () => {
     expect(decimalRoundForPattern('0.00', -1.005)).toBe(-1.01)
-    expect(decimalRoundForPattern('#,##0.0;(#,##0.00)', 1.005)).toBeNull()
+    expect(decimalRoundForPattern('[<1]0.00;0.0', 0.995)).toBeNull()
   })
 
   it('keeps the host separators for [$sym-LCID] tags', () => {

@@ -15,7 +15,7 @@ interface Placed {
 interface Timeline {
   nodes: Placed[]
   /** where a note or tuplet group starts and ends; a rest ends where it starts, for it may be cut */
-  spans: [number, number][]
+  spans: Placed[]
   divisions: number
   /** its divisions change after its first note, so its pieces cannot count in one unit */
   mixed: boolean
@@ -23,7 +23,7 @@ interface Timeline {
 
 function timeline(measure: Xml | undefined, divisions: number): Timeline {
   const nodes: Placed[] = []
-  const spans: [number, number][] = []
+  const spans: Placed[] = []
   let mixed = false
   let at = 0
   let last = 0
@@ -44,21 +44,21 @@ function timeline(measure: Xml | undefined, divisions: number): Timeline {
     }
     const lasts = node.name === 'note' && !child(node, 'grace') && !child(node, 'chord')
     if (!lasts) {
-      nodes.push({
-        node,
-        start: child(node, 'chord') && !child(node, 'grace') ? last : at,
-        end: at,
-      })
+      const start = child(node, 'chord') && !child(node, 'grace') ? last : at
+      const entry = { node, start, end: at }
+      nodes.push(entry)
+      if (start < at) spans.push(entry)
       continue
     }
     const ratio = child(node, 'time-modification')
     if (ratio && at > tupletEnd - SLIP) {
       const unit = typeBase(value(ratio, 'normal-type') || value(node, 'type')) ?? 4
       tupletEnd = at + (192 * number(ratio, 'normal-notes')) / unit
-      spans.push([at, tupletEnd])
+      spans.push({ node, start: at, end: tupletEnd })
     }
-    nodes.push({ node, start: at, end: at + ticks })
-    spans.push([at, child(node, 'rest') ? at : at + ticks])
+    const note = { node, start: at, end: at + ticks }
+    nodes.push(note)
+    spans.push(child(node, 'rest') ? { node, start: at, end: at } : note)
     last = at
     at += ticks
   }
@@ -67,7 +67,6 @@ function timeline(measure: Xml | undefined, divisions: number): Timeline {
 
 /** A mark on a note can change how it sounds if repeated on both sides of a tie. */
 function plain({ node, start, end }: Placed) {
-  if (node.name !== 'note') return true
   return (
     onGrid(start) &&
     onGrid(end) &&
@@ -92,12 +91,18 @@ function cutTimes(parts: Timeline[]): number[] {
     reach(to)
     while (!fits(to) && open < from + LONGEST_BAR + SLIP) cuts.push((from += LONGEST_BAR))
   }
-  for (const [start, end] of parts.flatMap((part) => part.spans).sort((a, b) => a[0] - b[0])) {
+  const spans = parts.flatMap((part) => part.spans).sort((a, b) => a.start - b.start)
+  for (const { start, end } of spans) {
     rest(start)
     if (start > open - SLIP) place = start
     if (!reach(end)) {
-      if (!parts.every((part) => part.nodes.every(plain))) return []
-      cuts.push((from += LONGEST_BAR))
+      const cut = spans.reduceRight(
+        (at, span) =>
+          span.start < at - SLIP && span.end > at + SLIP && !plain(span) ? span.start : at,
+        from + LONGEST_BAR,
+      )
+      if (cut <= from || !onGrid(cut)) return []
+      cuts.push((from = cut))
     }
     open = Math.max(open, end)
   }

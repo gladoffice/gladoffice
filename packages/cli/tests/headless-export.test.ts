@@ -1,9 +1,34 @@
 // SPDX-License-Identifier: Apache-2.0
 // The headless export's watch (docs/spec/conversions.md, Headless exports): only the
 // no-progress window stops an export, never a slow answer to the progress question.
+import { join } from 'node:path'
+import { createDocument, createText } from '@gladoffice/artboard/utils/factory'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { runPageExport } from '../src/formats/headless-export'
-import type { DiagramBrowser } from '../src/formats/diagrams'
+import * as diagrams from '../src/formats/diagrams'
+import { run, tempDir, writeGladFile } from './helpers'
+
+it('slide PDF reports Calibri in Carlito and Arial in Liberation Sans', async () => {
+  const doc = createDocument({ width: 640, height: 360 })
+  doc.pages[0]!.elements = ['Calibri', 'Arial'].map((fontFamily) => createText({ fontFamily }))
+  const file = await writeGladFile(join(tempDir(), 'slides.glad'), { ...doc, kind: 'deck' })
+  using _find = vi.spyOn(diagrams, 'findBrowser').mockReturnValue('browser')
+  using _launch = vi.spyOn(diagrams.DiagramBrowser, 'launch').mockResolvedValue({
+    evaluate: async (call: string) =>
+      call.startsWith('gladofficeExportPdf')
+        ? { pages: 1, missingFonts: [], pictureTexts: [] }
+        : [],
+    close() {},
+  } as unknown as diagrams.DiagramBrowser)
+  const result = await run(['convert', file, '--to', 'pdf', '--json'])
+  expect(result.code, result.stdout).toBe(0)
+  const { detail, warnings } = result.json()
+  expect(detail.fonts.missing).toEqual([
+    { family: 'Arial', fallback: 'Liberation Sans' },
+    { family: 'Calibri', fallback: 'Carlito' },
+  ])
+  expect(warnings[0].message).toMatch(/Liberation Sans.*Carlito/)
+})
 
 afterEach(() => {
   vi.useRealTimers()
@@ -26,7 +51,7 @@ function page(endMs: number, answerMs: number) {
           setTimeout(() => no(new Error('the browser did not answer')), ms),
         ),
       ]),
-  } as unknown as DiagramBrowser
+  } as unknown as diagrams.DiagramBrowser
 }
 
 describe('headless export watch', () => {
