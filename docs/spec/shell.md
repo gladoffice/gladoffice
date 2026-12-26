@@ -1950,9 +1950,11 @@ every UI language the rotation of the full catalogue`, `Home shelf candidates ca
 what a card needs` (`packages/templates/src/catalog.test.ts`). The strip is its own
     chunk, loaded once the page is idle; until it arrives Home keeps its place (an empty
     block of the strip's height), so the recent files below it do not move when it
-    lands (Lighthouse's layout shift, quality.md, Release checks). E2E
-    (`e2e/web/shell-basics.spec.ts`): `the template strip arrives without moving the
-recent files`.
+    lands (Lighthouse's layout shift, quality.md, Release checks). At 650 px and narrower
+    See all has room for two lines in every language, as it wraps in some (Japanese and
+    Polish at 390 px). E2E (`e2e/web/shell-basics.spec.ts`): `the template strip arrives
+without moving the recent files`, `the template strip arrives on a phone at the height
+kept for it`.
     The strip waits for the current interface language's artboard dictionary before
     rendering any labels, keeping the same empty placeholder while it loads. Home
     and the shell paint independently; the dictionary stays in the deferred shelf

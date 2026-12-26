@@ -461,7 +461,7 @@ body:has(.editor-panel:not([hidden]) > .editor-frame[data-editor-modal])::after 
    than this height */
 @media (max-width: 650px) {
   .templates-placeholder {
-    min-height: 377px;
+    min-height: 397px;
   }
   .music-placeholder,
   .home-music-section {

@@ -270,6 +270,12 @@
       width: 100%;
       row-gap: 0.5rem;
     }
+
+    /* two lines' room, as Home keeps the strip's place before its language's text can be
+       measured, and long languages wrap */
+    .see-all {
+      min-height: 2.5rem;
+    }
   }
 
   .see-all {
