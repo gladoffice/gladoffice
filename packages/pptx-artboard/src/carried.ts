@@ -45,9 +45,22 @@ const lookOf = (el: CanvasElement) => {
 const OLD_DRAWING =
   /<mc:AlternateContent\b[^>]*>\s*<mc:Choice\b[^>]*\bRequires="v"[^>]*>[\s\S]*?<\/mc:Choice>\s*<mc:Fallback\b[^>]*>([\s\S]*?)<\/mc:Fallback>\s*<\/mc:AlternateContent>/
 
+/** `frame` with the namespaces it uses that only its slide declares, as another slide may not */
+function declared(frame: string, slideXml: string) {
+  const [tag] = /^<[^>]*>/.exec(frame)!
+  const root = /<p:sld\b[^>]*>/.exec(slideXml)?.[0] ?? ''
+  const names = [...root.matchAll(/\s(xmlns:([\w.-]+)=)(?:"[^"]*"|'[^']*')/g)].filter(
+    ([, name, prefix]) => !tag.includes(name!) && new RegExp(`[<\\s]${prefix}:`).test(frame),
+  )
+  return frame.replace(/^<[\w:]+/, (start) => start + names.map(([all]) => all).join(''))
+}
+
 /** the object `frame` with its parts; undefined when these are not all it needs */
 function itemOf(opened: OpenedPptx, slide: Slide, frame: string) {
-  const originalXml = frame.replace(OLD_DRAWING, (_all, fallback: string) => fallback)
+  const originalXml = declared(
+    frame.replace(OLD_DRAWING, (_all, fallback: string) => fallback),
+    opened.archive.readText(slide.path) ?? '',
+  )
   if (!/<c:chart\b|<p:oleObj\b[\s\S]*<p:pic>/.test(originalXml)) return undefined
   const item = copyElementData(opened, slide, { anchor: { originalXml } } as SlideElement)
   const ids = [...originalXml.matchAll(/\br:\w+=["']([^"']+)["']/g)].map((m) => m[1])
