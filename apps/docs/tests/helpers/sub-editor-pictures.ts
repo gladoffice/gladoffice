@@ -61,6 +61,25 @@ export const PICTURE_RELS =
   '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/>' +
   '</Relationships>'
 
+export const pictureField =
+  '<w:p><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText> INCLUDEPICTURE "logo.png" </w:instrText></w:r>' +
+  '<w:r><w:fldChar w:fldCharType="separate"/></w:r>' +
+  pictureRun('Logo', 'rId10') +
+  '<w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>'
+
+export function pictureFieldDocx() {
+  const rel =
+    '<Relationship Id="rId10" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/>'
+  return buildDocx({
+    withImage: true,
+    bodyXml: pictureField,
+    headerXml: pictureField + '<w:p><w:r><w:t>Acme</w:t></w:r></w:p>',
+    footerXml: pictureField,
+    headerRelsXml: rel,
+    footerRelsXml: rel,
+  })
+}
+
 const strip = (root: 'hdr' | 'ftr', name: string, xml: string) => [
   {
     path: `word/${name}.xml`,
