@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { shiftCellArea } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { keepActiveSheet } from '../sheet-focus'
 import {
   type IRange,
@@ -233,6 +234,7 @@ export function patchWorksheetRange(
         inheritedWrap,
         pinned?.size ? new Set(pinned.keys()) : undefined,
         hiddenRows,
+        journal,
       )
       // Closure cells are engine-owned: streaming skips them entirely (see
       // pinnedKeys in the inner patcher) instead of evict-and-re-pin — every
@@ -464,6 +466,7 @@ export function patchWorksheetRangeInner(
   inheritedWrap?: (row: number, column: number) => boolean,
   pinnedKeys?: ReadonlySet<string>,
   hiddenRows?: HiddenRowsInfo,
+  journal?: EditJournal,
 ): void {
   if (previousRange) {
     // Frozen rows/columns stay visible while scrolling, so never evict them —
@@ -667,6 +670,12 @@ export function patchWorksheetRangeInner(
     }
   }
   const own = tables.length + pivotTables.length > 0 && matrix.map((row) => row.map(({ s }) => s))
+  const ops = journal?.structuralOps.get(worksheet.getSheetId())
+  if (ops?.length)
+    tables = tables.flatMap((table) => {
+      const range = shiftCellArea(table.range, ops)
+      return range ? [{ ...table, range }] : []
+    })
   applyTableBanding(matrix, range, tables, hiddenRows)
   applyPivotStyling(matrix, range, pivotTables)
   if (own)

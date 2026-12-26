@@ -6,6 +6,7 @@ import { textFunction } from '@gladoffice/sheets-core/display-text'
 import { readChartAxes } from '@gladoffice/sheets-core/chart-axes'
 import type { OpenedWorkbook } from './xlsx'
 import { MINIMAL_STYLESHEET_XML } from '@gladoffice/xlsx-gateway/gateway/xlsx-default-styles'
+import { nameOwnTable } from '@gladoffice/xlsx-gateway/glad/table-references'
 import { lazyEntrySource } from '@gladoffice/xlsx-gateway/glad/basic-workbook'
 import { at } from '@gladoffice/platform/zip-names'
 import { heldBytes } from '../fs'
@@ -66,7 +67,10 @@ export class XlsxEngineClient {
   /** what opening a CSV lost, once for each open */
   readonly warnings: Warning[] = []
   /** recalculation needs an open session; one per file for the client's lifetime */
-  private readonly recalcSessions = new Map<string, { id: string; date1904: boolean }>()
+  private readonly recalcSessions = new Map<
+    string,
+    { id: string; date1904: boolean; named: RecalcInput['edits'] }
+  >()
 
   private async instance(): Promise<XlsxEngine> {
     await loadEngine()
@@ -170,18 +174,31 @@ export class XlsxEngineClient {
     const engine = await this.instance()
     let session = this.recalcSessions.get(input.path)
     if (!session) {
-      const opened = (await this.open(input.path, 'en', undefined, {}, true)) as {
-        sessionId: string
-        date1904?: boolean
+      const opened = (await this.open(input.path, 'en', undefined, {}, true)) as OpenedWorkbook
+      const named: RecalcInput['edits'][number][] = []
+      for (const sheet of opened.sheets) {
+        if (!sheet.tables?.length) continue
+        const { cells } = engine.read_formula_cells(opened.sessionId, sheet.id) as {
+          cells: { row: number; column: number; formula: string }[]
+        }
+        for (const cell of cells) {
+          const input = nameOwnTable(cell, sheet.tables)
+          if (input && input !== cell.formula)
+            named.push({ sheet: sheet.name, row: cell.row, column: cell.column, input })
+        }
       }
-      session = { id: opened.sessionId, date1904: opened.date1904 === true }
+      session = { id: opened.sessionId, date1904: opened.date1904 === true, named }
       this.recalcSessions.set(input.path, session)
     }
     const { date1904 } = session
     // TEXT as the editor computes it (IronCalc's own formatter misses Excel's elapsed time,
     // currency and grouping codes); the engine is shared, so per call, with this file's dates
     set_text_format((value: number | string, code: string) => textFunction(value, code, date1904))
-    return engine.recalc_cells(session.id, input.edits, input.reads) as unknown
+    return engine.recalc_cells(
+      session.id,
+      [...session.named, ...input.edits],
+      input.reads,
+    ) as unknown
   }
 
   stop(): void {

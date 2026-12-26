@@ -84,7 +84,7 @@ import { gridMoveOf, type GridMove } from './grid-moves'
 import { t, type StringKey } from './i18n/locale'
 import { movedRule } from './moved-file-state'
 import { tablesOn } from './table-references'
-import { restripe, restripeMutation } from './table-stripes'
+import { restripe, restripeMutation, restripeRows } from './table-stripes'
 import { nameFilter, type LazyWorkbookState, type UniverRuntime } from './univer-state'
 
 // Univer spreads formula mutation parameters when it merges a paste.
@@ -539,9 +539,9 @@ export function installLineMoves(
     rules.redos.push(...calculatedCells(runtime, state.current, at, moves[0]))
     const found = {
       preRedos: [...others(result.preRedos), ...restripe(at, moves[0])],
-      redos: [...others(result.redos), ...rules.redos],
+      redos: [...others(result.redos), ...rules.redos, ...restripeRows(at, moves)],
       preUndos: [...others(result.preUndos), ...restripe(at, inverseOf(moves[0]!))],
-      undos: [...others(result.undos), ...rules.undos],
+      undos: [...others(result.undos), ...rules.undos, ...restripeRows(at, moves, true)],
     }
     // a filter after a drag is an edit of it: other rows may be hidden
     const dragged = moves.some(({ kind }) => kind === 'block')

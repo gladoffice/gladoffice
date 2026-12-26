@@ -4,6 +4,7 @@
 // spreadsheet.md, Moved references).
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, describe, expect, it } from 'vitest'
+import { loadRange } from '../src/renderer/univer-sync/range-loading'
 import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
 import { perform } from './helpers/perform-edit'
 import { SHEET, tablePart, withTable } from './helpers/table-workbook'
@@ -64,3 +65,49 @@ describe('a sorted table', () => {
     expect(styled).toEqual(['B5'])
   }, 60_000)
 })
+
+it('alternates stripes after inserting and deleting rows through Undo and Redo', async () => {
+  const b = await liveWorkbook(striped())
+  const sheet = b.sheet('Data')
+  const fill = (cell: string) => sheet.getRange(cell).getCellStyleData()?.bg?.rgb || ''
+  const stripe = fill('A2')
+  const style = { bg: { rgb: RED }, bl: 1, bd: { l: { s: 1, cl: { rgb: RED } } } } as const
+  sheet.getRange('B5').setValues([[{ v: 42, s: style }]])
+  const check = (end: number) => {
+    for (let row = 2; row <= end; row++)
+      expect(fill('A' + row), 'A' + row).toBe(row % 2 ? '' : stripe)
+    expect(sheet.getRange('B' + (end - 5)).getCellStyleData()).toMatchObject(style)
+  }
+  for (const kind of ['insert', 'delete'] as const) {
+    await perform(b, { kind, axis: 'row', sheet: 'Data', at: 3, count: 1 })
+    check(kind === 'insert' ? 11 : 10)
+    await b.run('univer.command.undo')
+    check(kind === 'insert' ? 10 : 11)
+    await b.run('univer.command.redo')
+    check(kind === 'insert' ? 11 : 10)
+    const saved = strFromU8(unzipSync(await b.save())[SHEET]!)
+    expect(
+      [...saved.matchAll(/<c r="([A-Z]+\d+)"[^>]*\bs="[1-9]/g)].map(([, cell]) => cell),
+    ).toEqual([kind === 'insert' ? 'B6' : 'B5'])
+  }
+}, 60_000)
+
+it('paints the extended table when its last rows load later', async () => {
+  const b = await liveWorkbook(striped())
+  const sheet = b.sheet('Data')
+  const stripe = sheet.getRange('A2').getCellStyleData()?.bg
+  await perform(b, { kind: 'insert', axis: 'row', sheet: 'Data', at: 3, count: 2 })
+  const state = b.state()
+  state.flags.preloadComplete = false
+  state.loadedRanges.delete(sheet.getSheetId())
+  await loadRange(
+    b.runtime,
+    { current: state },
+    sheet,
+    { startRow: 10, endRow: 11, startColumn: 0, endColumn: 1 },
+    () => {},
+  )
+  expect(state.loadedRanges.get(sheet.getSheetId())?.endRow).toBe(11)
+  expect(sheet.getRange('A12').getCellStyleData()?.bg).toEqual(stripe)
+  expect(sheet.getRange('A11').getCellStyleData()?.bg?.rgb).toBeFalsy()
+}, 60_000)

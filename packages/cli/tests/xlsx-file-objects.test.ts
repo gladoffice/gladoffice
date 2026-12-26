@@ -150,6 +150,25 @@ describe('a file’s own tables, shapes and visuals', () => {
     return out
   }
 
+  it('sheet read computes a total and its dependent without naming the table on disk', async () => {
+    const out = await withTotals()
+    const files = unzipSync(readFileSync(out))
+    const path = 'xl/worksheets/sheet1.xml'
+    const xml = strFromU8(files[path]!)
+    files[path] = strToU8(
+      xml
+        .replace(cell(xml, 'D4'), '<c r="D4"><f>SUBTOTAL(109,[Qty])</f></c>')
+        .replace(cell(xml, 'F2'), '<c r="F2"><f>D4*2</f></c>'),
+    )
+    writeFileSync(out, zipSync(files))
+    const before = readFileSync(out)
+    const result = await run(['sheet', 'read', out, '--json'])
+    expect(result.code, result.stdout).toBe(0)
+    const { rows } = result.json().detail
+    expect([rows[3][3], rows[1][5]]).toEqual([3, 6])
+    expect(readFileSync(out)).toEqual(before)
+  })
+
   it('sheet apply addTableRow above a totals row takes the row into the filter, the calculated column and the total', async () => {
     const out = await withTotals()
     const added = await apply(out, [

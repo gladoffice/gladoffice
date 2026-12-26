@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { Area } from './move-references'
+
 // The one reader of table references in formula text (docs/spec/editors/spreadsheet.md, Table
 // references).
 
@@ -40,6 +42,23 @@ export const withTableName = (formula: string, name: string): string =>
       ? match
       : name + match,
   )
+
+/** Excel shows a table's own column without the table's name and takes it from a file so:
+ *  XlsxWriter writes every total as `SUBTOTAL(109,[Qty])`. The engine needs the name. */
+export function nameOwnTable(
+  cell: { row: number; column: number; formula?: string | undefined },
+  tables: readonly { name?: string | undefined; range: Area }[],
+): string | undefined {
+  if (!cell.formula?.includes('[')) return
+  const own = tables.find(
+    ({ range }) =>
+      cell.row >= range.startRow &&
+      cell.row <= range.endRow &&
+      cell.column >= range.startColumn &&
+      cell.column <= range.endColumn,
+  )
+  if (own?.name) return withTableName(cell.formula, own.name)
+}
 
 /** `asked` with `edit`'s text for each `[item]`; undefined when it is one item without brackets. */
 export const editItems = (asked: string, edit: (item: string) => string) =>

@@ -278,6 +278,7 @@ async function remeasureWrapRowsAcrossSheet(
         inheritedWrapLookup(state.file.styles, mapped.screen.rows, sheet.columnWidths),
         pinnedKeys,
         hiddenRowsInfo(state, sheetId),
+        state.editJournal,
       )
     }
   })

@@ -3702,10 +3702,10 @@ of the column`, `stay empty between exceptions, outside the table and in other c
     text and marks (`cm`), whether by whole rows and columns, a sort, a block or cells
     inserted and deleted. The journal has the operation, in order across all sheets, and the
     cells the user wrote, never what the grid shows: a table's stripes are drawn as the
-    cells' style and must not become it. After a sort they are drawn anew, as in Excel: the
+    cells' style and must not become it. After a sort or a row insertion or deletion they are drawn anew, including on later viewport loads: the
     stripes stay with the rows, a cell takes along only its own fill, font and borders
     (`table-stripe-sort.test.ts`: `keeps its stripes in place, while the fill of a cell goes along,
-through Undo and Redo`).
+through Undo and Redo`, `alternates stripes after inserting and deleting rows through Undo and Redo`).
   - A block cut out of a sheet that is deleted later still comes from the opened file: the
     sheet is replayed and then left out. For a copy made in the session that is the sheet it
     was copied from.
@@ -3892,11 +3892,11 @@ through Undo and Redo`).
   - A table's name alone is its data (`ROWS(Items)`), also in a defined name and in the headless engine. A variable
     of a `LET` or `LAMBDA` or a defined name goes before the table of that name.
   - A column without its table (`[@Cost]`, `SUM([Cost])`) is read in the table's own cells alone,
-    where XlsxWriter writes its totals so (`SUBTOTAL(109,[Qty])`): the grid names the table, the
-    file keeps its words. We never write one: one typed inside a
+    where XlsxWriter writes its totals so (`SUBTOTAL(109,[Qty])`): the grid and CLI name the table for
+    calculation only (`packages/cli/tests/xlsx-file-objects.test.ts`: `sheet read computes a total and its dependent without naming the table on disk`). We never write one: one typed inside a
     table gets the table's name. Elsewhere, including inside a copy of a file table named only at
     save time, the formula is entered as text, so that nothing typed is lost, and a message says so;
-    the assistant is told the same. The CLI and MCP refuse every such formula and ask for the name
+    the assistant is told the same. The CLI and MCP refuse such formulas as input and ask for the name
     (`packages/cli/tests/formula-syntax.test.ts`).
   - After a header is renamed on the screen, both the file's name of the column and the new one
     are understood; the formulas go on showing the old one until the file is opened again (Table

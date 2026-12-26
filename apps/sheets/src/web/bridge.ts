@@ -9,7 +9,7 @@ import {
   type OfficeFile,
 } from '@gladoffice/platform'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
-import { nameOwnTable } from './own-table'
+import { nameOwnTables } from './own-table'
 import { loadReadFonts } from './range-fonts'
 import { createBrowserServices } from './browser-services'
 import { contentDigest } from '@gladoffice/platform/content-digest'
@@ -531,11 +531,11 @@ export async function createSheetsBridge(
       const session = sessionFor(request.sessionId)
       const result = await client.readRange<WorkbookRangeResult>(request)
       await loadReadFonts(result, session.metadata.styles)
-      return nameOwnTable(result, session.metadata, request.sheetId)
+      return nameOwnTables(result, session.metadata, request.sheetId)
     },
     readWorkbookFormulas: async (request: Parameters<DesktopApi['readWorkbookFormulas']>[0]) => {
       const result = await client.readFormulaCells<WorkbookFormulaCellsResult>(request)
-      return nameOwnTable(result, sessionFor(request.sessionId).metadata, request.sheetId)
+      return nameOwnTables(result, sessionFor(request.sessionId).metadata, request.sheetId)
     },
     recalcWorkbook: async (request: Parameters<DesktopApi['recalcWorkbook']>[0]) => {
       const session = sessionFor(request.sessionId)
