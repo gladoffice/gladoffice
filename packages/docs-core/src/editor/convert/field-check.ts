@@ -15,8 +15,9 @@ import type { PmNode } from '../convert'
 import { keptRun } from './run-kept'
 import { fieldRefusal } from './field-refusal'
 
-/** the header and footer reader keeps page numbers and running heads; any other field is text */
-const HF_MODELED = /^(?:PAGE|NUMPAGES|STYLEREF|DATE|TIME)\b/i
+/** The strip models these fields. A PAGE can also be compared by its displayed number. */
+const PAGE = /^PAGE\b/i
+const HF_MODELED = /^(?:NUMPAGES|STYLEREF|DATE|TIME)\b/i
 
 /** a field's markup, and the text its result shows */
 const MARK =
@@ -149,7 +150,7 @@ function bodyCodes(node: PmNode, seen: Set<unknown>): string[] {
     const fldCodeXml = attrs.code as string | undefined
     return { ...keptRun(attrs), text, instrField: String(code), fldCodeXml, zoteroFieldId }
   })
-  const boxes = (node.attrs?.textboxes ?? []) as TextboxDisplay[]
+  const boxes = (node.attrs?.textboxes ?? node.attrs?.boxes ?? []) as TextboxDisplay[]
   runs.push(...boxes.flatMap((box) => box.paras.flatMap((para) => para.runs)))
   return [
     ...codeOf(keptRun(node.attrs)),
@@ -164,11 +165,18 @@ export function heldFields(doc: PmNode, options: SaveOptions = {}): HeldFields {
     const seen = new Set<unknown>()
     return list?.flatMap((n) => (n.richParas ?? []).flat().flatMap((run) => codeOf(run, seen)))
   }
-  return {
+  const held: HeldFields = {
     document: bodyCodes(doc, new Set()),
     footnotes: notes(options.footnotes),
     endnotes: notes(options.endnotes),
   }
+  // An edit without a page number can deliberately replace PAGE with its displayed digit.
+  for (const kind of ['header', 'footer'] as const) {
+    const edits = [options[kind], options[`${kind}First`], options[`${kind}Even`]]
+    for (const part of options.sectionHf ?? []) if (part.kind === kind) edits.push(part.hf)
+    if (edits.some((hf) => hf && !hf.pageNumber)) held[kind] = []
+  }
+  return held
 }
 
 const FIELD_MARKUP = ['fldChar', 'fldSimple', 'instrText']
@@ -213,13 +221,15 @@ export function checkFields(source: Uint8Array, written: Uint8Array, held: HeldF
     const kind = /^word\/([a-z]+)\d*\.xml$/i.exec(name)?.[1]?.toLowerCase() ?? ''
     const gone = lost((held[kind] ?? []).filter((code) => known.has(code)))
     if (kind !== 'document') {
-      const missing = new Set(lost(codes).filter((code) => !HF_MODELED.test(code)))
+      const strip = /^(?:header|footer)$/.test(kind)
+      const skipPage = strip && (held[kind] !== undefined || written.some((c) => PAGE.test(c)))
+      const missing = new Set(
+        lost(codes).filter((code) => !HF_MODELED.test(code) && !(skipPage && PAGE.test(code))),
+      )
       const times = (s: string, part: string) => s.split(part).length
       // a field without text shows nobody its loss: a header that still has text lost it
       const asText = ({ text }: Field) =>
-        text
-          ? times(has.loose, text) > times(had.loose, text)
-          : /^(?:header|footer)$/.test(kind) && has.loose
+        text ? times(has.loose, text) > times(had.loose, text) : strip && has.loose
       gone.push(...had.fields.filter((f) => missing.has(f.code) && asText(f)).map((f) => f.code))
     }
     if (gone[0]) throw fieldRefusal(`${name}: ${gone[0].slice(0, 80)}`)

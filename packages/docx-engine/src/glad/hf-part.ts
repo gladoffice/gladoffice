@@ -72,8 +72,9 @@ export function hfPartXml(
   const originals = originalXml ? hfPartParagraphs(originalXml) : []
   const bytes = (i: number) => originalXml!.slice(originals[i]!.start, originals[i]!.end)
   const taken = new Set<number>()
+  const lastRow = lines.map((p) => !!p.cells).lastIndexOf(true)
   /** the lines in the model's order, each with the original paragraph it is written in */
-  const content: { xml: string; source?: number }[] = lines
+  const content: { xml: string; source?: number; below?: boolean }[] = lines
     // table rows and box contents are already in the original w:tbl or drawing kept below
     .filter(
       (para) => !para.cells && !(originalXml && (para.boxAnchored || para.txbxIndex !== undefined)),
@@ -97,7 +98,9 @@ export function hfPartXml(
           : '<w:pPr/>',
         para,
       )
-      return { xml: `<w:p>${pPr}${lineRunsXml(para, results, typedNumber)}</w:p>` }
+      // A split heading still belongs to its source above the table.
+      const below = para.source === undefined && lastRow >= 0 && lines.indexOf(para) > lastRow
+      return { below, xml: `<w:p>${pPr}${lineRunsXml(para, results, typedNumber)}</w:p>` }
     })
   if (!pageEmitted) {
     const field = inlineRunsXml([{ text: results.PAGE, instrField: 'PAGE' }])
@@ -121,7 +124,8 @@ export function hfPartXml(
   const top = lines.find((para) => para.cells || models.has(para.source ?? -1))
   let slot = top?.cells && !lines[0]!.cells ? undefined : (slots[0] ?? models.keys().next().value)
   let next = 0
-  for (const { xml, source } of content) {
+  for (const { xml, source, below } of content) {
+    if (below && next === slots.length) slot = originals.length
     if (source !== undefined) slot = slots[next++]
     written.set(slot, (written.get(slot) ?? '') + xml)
   }
@@ -149,7 +153,9 @@ export function hfPartXml(
     inner += originalXml.slice(at, edit.start) + edit.xml
     at = edit.end
   }
-  inner += originalXml.slice(at)
+  const end = originalXml.lastIndexOf(`</${root}>`)
+  inner +=
+    originalXml.slice(at, end) + (written.get(originals.length) ?? '') + originalXml.slice(end)
   for (let prev = ''; edits.length && prev !== inner;)
     [prev, inner] = [inner, inner.replace(EMPTY_SDT, '')]
   let lead = written.get(undefined) ?? ''

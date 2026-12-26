@@ -134,6 +134,7 @@ rules those cases hold:
   tables, content controls (one whose text changed, around the line or in it, loses its data
   binding, or Word would put the old text back) and paragraphs without a line. Text in a text box, floating or in line,
   is edited in the box. Typing beside a phonetic guide there keeps its reading.
+  A new line below a final table stays below it. A heading split above it stays above.
 - A watermark set, changed or removed goes into the headers of every section, as in Word (each
   section's own or the one it inherits, first-page and even ones too when they are in use), after
   the other header edits of the save; no line is touched, and text beside the old watermark in
@@ -166,6 +167,8 @@ rules those cases hold:
   - `Enter inside a content control of a header writes its id once` (`apps/docs/tests/hf-editor.test.ts`)
   - `typing beside a phonetic guide in a header keeps its reading` (the same file)
   - `editing a header text box keeps the reading of a phonetic guide` (the same file)
+  - `typing in a table-only header saves the new line below the table` (the same file)
+  - `splitting a heading above a final table keeps both lines above it` (the same file)
   - `a page number added above a table that begins the header is saved above it` (the same file)
   - `a footer edit keeps the pictures and tables of a content control, once`
   - `set_header_footer keeps the text after a symbol and refuses a locked line` (docs-core)
@@ -420,8 +423,12 @@ keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
   its text (`packages/docx-engine/src/glad/field-text.ts`). The new text is compared with the one
   shown when it was opened: a letter that stays keeps its run, a typed one goes where the text it
   replaces was, and beside a field it stands outside the field, in a run of its own if need be.
-  Another title or another number leaves the number in its field. When the whole text is typed
-  anew, a letter that is alike by chance can leave text on both sides of the field.
+  In a caption with one decimal SEQ, the number after the label stays in the field even when
+  the title changes too. A replacement title without a number stays together outside the field.
+  - `a new title without a number stays together after the empty field`
+  - `a word typed over the number stays outside its field`
+  - `a changed caption number touches its new title`
+  - `digits in the old title cannot take the new caption number`
 - **A note or a comment** changes only the text of its own `w:t`, and needs no merge.
 - **Not merged:** the second half of a paragraph split by Enter is a new paragraph with the
   original's paragraph properties and the look of its mark; the first keeps the original. After
@@ -847,8 +854,9 @@ asks one question: does the written file have the fields the document holds (dec
 blocks a save; a field dropped behind the person's back does.
 
 - **What is compared.** The app and the CLI hand over the codes the document holds at the save
-  (`heldFields`): a field with a result once for its id, one kept as read with the fields in its
-  code. A code of the file's, written fewer times in its part than the document holds it there,
+  (`heldFields`), including fields in text boxes anchored in cells. A field with a result counts
+  once for its id. A field kept as read counts with the fields in its code.
+  A code of the file's, written fewer times in its part than the document holds it there,
   refuses. No list of field kinds, and no block, row or note mapping. A code is its instruction
   (white space collapsed outside quotes) and its lock; a merge field inside a rule's code is left
   out where the editor holds it as «Name»; a check box typed over is gone. In the app the check
@@ -859,7 +867,9 @@ the save worker's own lazy chunks in the offline copy`, `a .docx with a copied f
 first time offline`).
 - **Where the editor holds a field as its text alone** (a header or footer, but for page numbers,
   running heads, DATE and TIME; a comment; an edited note), a field is lost when its code went and
-  its result has newly come to stand outside a field. In a header or footer that still has text, a
+  its result has newly come to stand outside a field. This includes REF and PAGE in notes and
+  comments and a page number flattened in an untouched header or footer. A page number the
+  user replaces with text may save. In a header or footer that still has text, a
   field without a result counts as lost when its code went.
 - **Links.** A HYPERLINK field the reader folds into a link counts as its target; in the
   written part a `w:hyperlink` to the same target (`w:anchor="x"` for `"#x"`) counts for it,
@@ -955,6 +965,9 @@ note; each paragraph that can be typed in is typed in five times, saved and open
 - `a link folded into a field, its paragraph centred, saves as the field`
 - `a footer link held as a HYPERLINK field, written as its text, refuses`
 - `a note holding a MERGEFIELD, written without it, refuses`
+- `a page number in a comment written as text refuses`
+- `a footer page number written as text refuses unless replaced by the user`
+- `a reference in a cell text box written as text refuses`
 - `a formula column deleted saves`
 - `a document the field guard refuses still gets its recovery copy`
 - `a Word recovery copy, unchecked by the field guard, is marked to save as a new file`
