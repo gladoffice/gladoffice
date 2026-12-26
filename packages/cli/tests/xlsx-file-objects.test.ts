@@ -166,6 +166,17 @@ describe('a file’s own tables, shapes and visuals', () => {
     expect(rows.slice(1).map((row: unknown[]) => Number(row[3]))).toEqual([4, 0, 10, 40, 90, 144])
   })
 
+  it('sheet apply deleteTableColumn warns of the formulas that name the column', async () => {
+    const out = await withTotals()
+    const cut = await apply(out, [{ op: 'deleteTableColumn', tableName: 'T', column: 3 }])
+    expect(cut.code, cut.stdout).toBe(0)
+    expect(cut.json().warnings.map((w: { message: string }) => w.message)).toEqual([
+      'Formulas reference deleted targets and will break (#REF!): sales!E1, sales!C2, sales!C3',
+    ])
+    const quiet = await apply(out, [{ op: 'deleteTableColumn', tableName: 'T', column: 1 }])
+    expect(JSON.stringify(quiet.json().warnings ?? [])).not.toContain('will break')
+  })
+
   it('sheet read finds a table by an absolute relationship target', async () => {
     const out = await book()
     expect((await apply(out, [{ op: 'addTable', range: 'A1:C4', name: 'Sales' }])).code).toBe(0)

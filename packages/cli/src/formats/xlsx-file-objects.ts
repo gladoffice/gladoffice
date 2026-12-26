@@ -20,6 +20,8 @@ import type {
   WorkbookSnapshot,
 } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import type { SheetTableGrowth } from '@gladoffice/xlsx-gateway/glad/table-growth'
+import { renameColumnsInFormula } from '@gladoffice/xlsx-gateway/glad/table-headers'
+import { withTableName } from '@gladoffice/xlsx-gateway/glad/table-references'
 import { shiftCellArea, type StructuralOp } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import type { WorkbookVisualEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 import { toEngineSheetOp } from '@gladoffice/sheets-core/op-catalog'
@@ -99,6 +101,38 @@ function calculatedFills(
   })
 }
 
+/** The cells outside the deleted columns whose formula names one of them (`T[Price]`), where they
+ *  stand after the delete. The in-memory workbook warns of the A1 references itself. */
+function namingDeletedColumns(
+  table: LiveTable,
+  sheets: WorkbookSnapshot['sheets'],
+  { index, count }: TableEdit,
+): string[] {
+  const { startRow, endRow, startColumn, endColumn } = table.area
+  // a header cell is the column's name, also after the batch's own column changes
+  const headers = table.headerRows ? sheets.find((s) => s.id === table.sheetId)?.cells : undefined
+  const gone = Array.from({ length: count }, (_, i) =>
+    String(
+      headers?.[formatAddress(startRow, index + i)]?.value ??
+        table.columns[index + i - startColumn],
+    ).toLowerCase(),
+  )
+  const renames = new Map([[table.name.toLowerCase(), new Map(gone.map((name) => [name, null]))]])
+  return sheets.flatMap((sheet) =>
+    Object.entries(sheet.cells).flatMap(([address, { formula }]) => {
+      if (!formula) return []
+      const { row, column } = parseAddress(address)
+      const beside = sheet.id === table.sheetId
+      if (beside && column >= index && column < index + count) return []
+      const inside =
+        beside && row >= startRow && row <= endRow && column >= startColumn && column <= endColumn
+      const named = inside ? withTableName(formula, table.name) : formula
+      if (renameColumnsInFormula(named, renames) === named) return []
+      return `${sheet.name}!${formatAddress(row, beside && column > index ? column - count : column)}`
+    }),
+  )
+}
+
 /**
  * The batch's view of the file's tables: each table op is expanded against it, and every
  * row or column change of the batch moves it, as the save's structural pass moves the parts.
@@ -144,7 +178,7 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
         .filter((t) => !t.removed && t.sheetId === sheetId)
         .map((t) => ({ ...t, headers: t.headerRows, totals: t.totalsRows })),
     /** `sheets`: the workbook as the ops before this one left it */
-    expand(op: Op, sheets: WorkbookSnapshot['sheets']): Op[] {
+    expand(op: Op, sheets: WorkbookSnapshot['sheets'], warnings: string[]): Op[] {
       const parsed = workbookOperationSchema.safeParse(toEngineSheetOp(op))
       if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? 'invalid op')
       const typed = parsed.data as { tableName: string } & Record<string, unknown>
@@ -204,6 +238,11 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
           )
       } else {
         edit = tableColumnsDelete(bounds, typed.column as number, count)
+        const broken = namingDeletedColumns(table, sheets, edit)
+        if (broken.length)
+          warnings.push(
+            `Formulas reference deleted targets and will break (#REF!): ${broken.join(', ')}`,
+          )
         out = [at({ op: 'deleteCols', column: columnLabel(edit.index), count })]
       }
       if (!edit.append && appended.has(sheetId)) throw new Error(AFTER_APPEND)

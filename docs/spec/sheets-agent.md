@@ -646,7 +646,9 @@ chart by its id or part (`features.charts`). A group contributes its children on
   such a grow of one of its tables (two batches).
   As in Excel, a row added above a totals row is in the filter's range (the editor's save does
   this too), and `addTableRow` fills the calculated columns (`calculatedColumnFormula`) of the new
-  rows with the formula of the nearest data row that has one.
+  rows with the formula of the nearest data row that has one. `deleteTableColumn` warns, as
+  `deleteRows` does, of the formulas that become `#REF!`, those that name the column
+  (`Sales[Price]`) included.
 - **deleteTable** turns a table back into a plain range: its cells, values and formats
   stay; the table part, its relationship, its `tablePart` and its content type go. A table
   that a formula or defined name names in any form (`Sales`, `Sales[Amount]`, `Sales[#All]`,
@@ -680,7 +682,8 @@ none`.
 columns`, `sheet read finds a table by an absolute relationship target`, `sheet apply grows a
 table by a column at its left edge`, `sheet apply deletes a file's own table`, `sheet apply
 edits and deletes a file's own shape and visuals`, `sheet apply addTableRow above a totals row
-takes the row into the filter, the calculated column and the total`.
+takes the row into the filter, the calculated column and the total`, `sheet apply
+deleteTableColumn warns of the formulas that name the column`.
 
 ### Icon sets and thresholds
 
