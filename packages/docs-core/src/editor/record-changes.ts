@@ -3,8 +3,9 @@
 // each table cell, is a flow of inline content, paragraph marks (a paragraph's closing token) and
 // whole blocks. What the edit's steps left of the old flow stays; what they took is put back struck,
 // what they added is marked inserted.
-import { Fragment, Slice, type Mark, type Node as PmNode, type ResolvedPos } from '@tiptap/pm/model'
+import { Fragment, Slice, type Mark, type Node as PmNode } from '@tiptap/pm/model'
 import { TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state'
+import { cellAround } from '@tiptap/pm/tables'
 import { ReplaceAroundStep, ReplaceStep, type Step } from '@tiptap/pm/transform'
 import { formatXml } from './convert/generated-blocks'
 import {
@@ -114,12 +115,6 @@ function restylesBlock({ step, docBefore }: TrackedStep): boolean {
   )
 }
 
-const cellAt = ($pos: ResolvedPos) => {
-  for (let depth = $pos.depth; depth > 0; depth--)
-    if (/^docTable(Cell|Header)$/.test($pos.node(depth).type.name)) return $pos.before(depth)
-  return null
-}
-
 /**
  * A deletion of a cell's first paragraph takes the openings of the table, row and cell too, and puts
  * them in again (deleteRange): the step without them.
@@ -139,17 +134,20 @@ export function withoutReopened(step: Step, doc: PmNode): Step {
   return reopened ? new ReplaceStep(from, step.to, Slice.empty) : step
 }
 
-/** false: a deletion from text into a table cell, out of one or between two, which no revision holds */
+/** false: a deletion from text into a table cell, out of one or between two, or a paste that splits
+ *  the cell, which no revision holds */
 export const recordable = (tr: Transaction): boolean =>
   isIgnored(tr) ||
   !tr.steps.some((taken, i) => {
     const doc = tr.docs[i]!
     const step = withoutReopened(taken, doc)
     if (!(step instanceof ReplaceStep || step instanceof ReplaceAroundStep)) return false
+    const from = doc.resolve(step.from)
+    const cell = cellAround(from)
+    if (cell && from.depth - step.slice.openStart <= cell.depth) return true
     const to = step instanceof ReplaceStep ? step.to : step.gapFrom
     // one token: a cell's own properties
-    if (to - step.from < 2) return false
-    return cellAt(doc.resolve(step.from)) !== cellAt(doc.resolve(to))
+    return to - step.from >= 2 && cell?.pos !== cellAround(doc.resolve(to))?.pos
   })
 
 function keptBy(edit: TrackedEdit, after: PmNode) {
