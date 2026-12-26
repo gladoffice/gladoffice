@@ -9,7 +9,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterAll, afterEach, expect, it } from 'vitest'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { applyFilterCriteria } from '../src/renderer/univer-sync/filters'
-import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
+import { editWorkbook, hiding, madeWorkbook } from './helpers/edit-workbook'
 import { InProcessWorker } from './helpers/in-process-worker'
 
 const client = new XlsxWorkerClient({
@@ -32,14 +32,6 @@ const values = (colId: number, value: number) =>
   `<filterColumn colId="${colId}"><filters><filter val="${value}"/></filters></filterColumn>`
 const filter = (inside: string) => `<autoFilter ref="A1:D10">${inside}</autoFilter>`
 
-/** The workbook with these rows (as Excel counts them) hidden. */
-const hiding = (bytes: Uint8Array, ...rows: number[]) => {
-  const files = unzipSync(bytes)
-  const xml = strFromU8(files[SHEET]!).replace(/<row r="(\d+)"/g, (tag, row: string) =>
-    rows.includes(Number(row)) ? `${tag} hidden="1"` : tag,
-  )
-  return zipSync({ ...files, [SHEET]: strToU8(xml) })
-}
 const open = async (inside: string, ...hidden: number[]) => {
   const bytes = hiding(madeWorkbook(filter(inside)), ...hidden)
   f = await editWorkbook(client, bytes, 0, { rows: true })

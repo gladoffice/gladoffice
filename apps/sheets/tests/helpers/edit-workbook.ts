@@ -84,6 +84,16 @@ export function madeWorkbook(after = '', other = ''): Uint8Array {
   )
 }
 
+/** The workbook with these rows (as Excel counts them) hidden. */
+export const hiding = (bytes: Uint8Array, ...rows: number[]) => {
+  const sheet = 'xl/worksheets/sheet1.xml'
+  const files = parts(bytes)
+  const xml = strFromU8(files[sheet]!).replace(/<row r="(\d+)"/g, (tag, row: string) =>
+    rows.includes(Number(row)) ? `${tag} hidden="1"` : tag,
+  )
+  return zipSync({ ...files, [sheet]: strToU8(xml) })
+}
+
 export const textParts = (bytes: Uint8Array): Record<string, string> =>
   Object.fromEntries(Object.entries(parts(bytes)).map(([name, data]) => [name, strFromU8(data)]))
 
