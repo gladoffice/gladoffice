@@ -6,6 +6,7 @@ import type { Editor } from '@tiptap/core'
 import { Fragment, type Node as PmNode, type ResolvedPos } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import { resolvePropChangeXml } from '@gladoffice/docx-engine'
+import { cellClipTwips } from './convert/to-pm'
 import {
   FLAG_MARKS,
   type FormatChange,
@@ -122,19 +123,47 @@ const RAW_PROPS = {
 /** A table change needs its old properties and, for a split cell, the insertions beside it. */
 export function hasWayBack(doc: PmNode, r: RevisionRange, ranges: RevisionRange[]): boolean {
   if (r.kind !== 'tablePrChange') return true
-  const { prChange, colspan, rowspan } = doc.nodeAt(r.from)!.attrs
-  const { old } = prChange
-  if (!old?.colspan) return !!old
-  if (colspan !== 1 || rowspan !== 1) return false
+  const { prChange, colspan } = doc.nodeAt(r.from)!.attrs
+  if (!prChange.old?.colspan) return !!prChange.old
   let pos = r.to
-  for (let i = 1; i < old.colspan; i++) {
+  for (let i = colspan; i < prChange.old.colspan; i++) {
     const added = ranges.find((change) => change.from === pos && change.kind === 'cellIns')
-    if (!added) return false
-    const next = doc.nodeAt(pos)!.attrs
-    if (next.colspan !== 1 || next.rowspan !== 1) return false
+    if (!added || splitStart(doc.resolve(pos)) !== r.from) return false
     pos = added.to
   }
   return true
+}
+
+function splitStart(at: ResolvedPos): number | null {
+  for (let i = at.index(); i > 0;) {
+    const { colspan, rowspan, cellRevision } = at.parent.child(i).attrs
+    if (colspan !== 1 || rowspan !== 1 || cellRevision?.kind !== 'ins') break
+    const head = at.parent.child(--i).attrs
+    if (head.rowspan === 1 && head.prChange?.old?.colspan >= head.colspan + at.index() - i)
+      return at.posAtIndex(i)
+  }
+  return null
+}
+
+function updateClips(tr: Transaction, at: ResolvedPos) {
+  const { attrs, children: rows } = at.parent
+  const model = {
+    rows,
+    rowHeightsTwips: rows.map((row) => row.attrs.heightTwips),
+    rowHeightRules: rows.map((row) => row.attrs.heightRule),
+    cellMarTwips: attrs.cellMar,
+    borders: attrs.borders,
+  }
+  at.parent.forEach((row, offset, i) => {
+    if (i > at.index()) return
+    row.forEach(({ attrs }, pos) => {
+      if (i + attrs.rowspan <= at.index()) return
+      const cell = { ...attrs, cellMarTwips: attrs.cellMar }
+      const clip = cellClipTwips(model, i, cell, attrs.rowspan)
+      if (clip !== attrs.clipHeightTwips)
+        tr.setNodeAttribute(at.start() + offset + 1 + pos, 'clipHeightTwips', clip)
+    })
+  })
 }
 
 export function applyRevisions(
@@ -153,10 +182,7 @@ export function applyRevisions(
   const moved = () => tr.mapping.slice(start)
   tr.setMeta(TRACK_IGNORE, true)
   const marks: SettledMark[] = []
-  const isFormat = ({ kind, from }: RevisionRange) =>
-    kind === 'rPrChange' ||
-    (kind === 'tablePrChange' &&
-      !(mode === 'reject' && doc.nodeAt(from)!.attrs.prChange.old?.colspan))
+  const isFormat = ({ kind }: RevisionRange) => kind === 'rPrChange' || kind === 'tablePrChange'
   const formats = ranges.filter(isFormat)
   const others = ranges.filter((r) => !isFormat(r)).sort((a, b) => b.from - a.from)
   // the format of a text or a table first, as its insertion or deletion may take it away; then in
@@ -258,30 +284,40 @@ export function applyRevisions(
       continue
     }
 
-    if (r.kind === 'tablePrChange') {
-      const node = tr.doc.nodeAt(r.from)!
+    const split =
+      r.kind === 'cellIns' && mode === 'reject' ? splitStart(tr.doc.resolve(r.from)) : null
+    if (r.kind === 'tablePrChange' || split !== null) {
+      const from = split ?? r.from
+      const node = tr.doc.nodeAt(from)!
       const { old, cells } = node.attrs.prChange
       if (mode === 'reject') {
-        if (!hasWayBack(doc, r, ranges)) continue
-        if (old.colspan) {
-          const at = tr.doc.resolve(r.from)
-          tr.delete(to, at.posAtIndex(at.index() + old.colspan))
+        if (!old || (old.colspan && split === null)) continue
+        if (split !== null) {
+          tr.delete(r.from, to)
+          const colspan = node.attrs.colspan + 1
+          if (colspan < old.colspan) {
+            const colwidth = old.colwidth && old.colwidth.slice(0, colspan)
+            tr.setNodeMarkup(from, undefined, { ...node.attrs, colspan, colwidth })
+            continue
+          }
         }
         if (cells)
           node.descendants(({ attrs }, pos) => {
             const look = cells[attrs.cellPlace]
-            if (look) tr.setNodeMarkup(r.from + 1 + pos, undefined, { ...attrs, ...look })
+            if (look) tr.setNodeMarkup(from + 1 + pos, undefined, { ...attrs, ...look })
             return attrs.cellPlace === undefined
           })
       }
       const part = RAW_PROPS[node.type.name as keyof typeof RAW_PROPS]
       const raw = part && resolvePropChangeXml(node.attrs[part[0]] ?? '', part[1], mode)
-      tr.setNodeMarkup(r.from, undefined, {
+      tr.setNodeMarkup(from, undefined, {
         ...node.attrs,
         ...(mode === 'reject' && old),
         ...(part ? { [part[0]]: raw || null } : { tblPrSettled: mode }),
         prChange: null,
       })
+      if (mode === 'reject' && ('heightTwips' in old || 'heightRule' in old))
+        updateClips(tr, tr.doc.resolve(from))
       continue
     }
 

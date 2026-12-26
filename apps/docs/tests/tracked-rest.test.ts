@@ -714,14 +714,92 @@ describe('the cells of a row', () => {
       })
     })
 
+  const span = '<w:gridSpan w:val="3"/>'
+  const old = (pr: string) => `<w:tcPrChange ${by('Ann')}><w:tcPr>${pr}</w:tcPr></w:tcPrChange>`
+  const added = `<w:cellIns ${by('Ann')}/>`
+  const split = cell('K1', old(span)).replace('</w:tc>', p('K2') + p('K3') + '</w:tc>')
+  const parts = split + cell('K2', added + old(added)) + cell('K3', added + old(added))
+  const body =
+    grid(3, `<w:tr>${parts}</w:tr><w:tr>${cell('K4')}${cell('K5')}${cell('K6')}</w:tr>`) + TAIL
+
+  it('rejecting inserted cells one by one rejoins the split', async () => {
+    const rejectLast = (editor: Editor) =>
+      applyRevisions(editor, [collectRevisions(editor.state.doc).at(-1)!], 'reject')
+    const { bytes } = saved(await editAndSave(body, rejectLast))
+    const { xml } = saved(
+      await editAndSave(bytes, (editor) => {
+        expect(words(editor)).toEqual(['K1', 'K2', 'K3', 'K2', 'K4', 'K5', 'K6'])
+        rejectLast(editor)
+        expect(collectRevisions(editor.state.doc)).toEqual([])
+      }),
+    )
+    const all = await act(body, rejectAllRevisions)
+    expect(xml).toBe(all)
+    const forward = await act(body, (editor) => {
+      const first = collectRevisions(editor.state.doc).find((r) => r.kind === 'cellIns')!
+      applyRevisions(editor, [first], 'reject')
+      rejectLast(editor)
+    })
+    expect(forward).toBe(all)
+  })
+
+  it('accepting the split one change at a time keeps all three cells', async () => {
+    const partial = await act(body, (editor) =>
+      applyRevisions(editor, [collectRevisions(editor.state.doc).at(-1)!], 'accept'),
+    )
+    const xml = await act(open(partial), (editor) => {
+      for (const change of collectRevisions(editor.state.doc))
+        applyRevisions(editor, [change], 'accept')
+    })
+    expect(xml).toBe(await act(body, acceptAllRevisions))
+  })
+
+  const height = (author: string, was: string) =>
+    `<w:trPr><w:trHeight w:val="300" w:hRule="exact"/><w:trPrChange ${by(author)}><w:trPr>${was}</w:trPr></w:trPrChange></w:trPr>`
+
+  it("a pending split allows rejecting another row's height", async () => {
+    const xml = await act(body.replace('</w:tr><w:tr>', '$&' + height('Bob', '')), (editor) => {
+      applyRevisionsBy(editor, 'Bob', 'reject')
+      expect(editor.view.dom.querySelector('.cell-clip')).toBeNull()
+    })
+    expect(xml).not.toMatch(/trHeight|trPrChange/)
+    expect(xml).toContain('<w:cellIns ')
+  })
+
+  it("rejecting one author's row height updates the merged cell before reopening", async () => {
+    const first = height('Ann', '<w:trHeight w:val="600" w:hRule="exact"/>')
+    const merged = grid(
+      2,
+      `<w:tr>${first}${cell('K1', '<w:vMerge w:val="restart"/>')}${cell('K2')}</w:tr>` +
+        `<w:tr>${height('Bob', '')}${cell('', '<w:vMerge/>')}${cell('K4')}</w:tr>`,
+    )
+    const clip = (editor: Editor) =>
+      editor.view.dom.querySelector<HTMLElement>('td[rowspan] .cell-clip')
+    const { bytes } = saved(
+      await editAndSave(merged + TAIL, (editor) => {
+        expect(clip(editor)).toBeTruthy()
+        applyRevisionsBy(editor, 'Bob', 'reject')
+        expect(clip(editor)).toBeNull()
+      }),
+    )
+    const { xml } = saved(
+      await editAndSave(bytes, (editor) => {
+        expect(clip(editor)).toBeNull()
+        applyRevisionsBy(editor, 'Ann', 'reject')
+        expect(clip(editor)).toBeNull()
+      }),
+    )
+    expect(xml).toBe(await act(merged + TAIL, rejectAllRevisions))
+    await act(merged + TAIL, (editor) => {
+      applyRevisionsBy(editor, 'Ann', 'reject')
+      expect(clip(editor)!.style.height).toBe('60px')
+      applyRevisionsBy(editor, 'Bob', 'reject')
+      expect(clip(editor)).toBeNull()
+    })
+  })
+
   it('Reject All rejoins a split cell and keeps its original paragraphs', async () => {
-    const old = (pr: string) => `<w:tcPrChange ${by('Ann')}><w:tcPr>${pr}</w:tcPr></w:tcPrChange>`
-    const span = '<w:gridSpan w:val="3"/>'
-    const added = `<w:cellIns ${by('Ann')}/>`
-    const split = cell('K1', old(span)).replace('</w:tc>', p('K2') + p('K3') + '</w:tc>')
-    const row = split + cell('K2', added + old(added)) + cell('K3', added + old(added))
-    const body = grid(3, `<w:tr>${row}</w:tr><w:tr>${cell('K4')}${cell('K5')}${cell('K6')}</w:tr>`)
-    const xml = await act(body + TAIL, (editor) => {
+    const xml = await act(body, (editor) => {
       const first = collectRevisions(editor.state.doc)[0]!
       applyRevisions(editor, [first], 'reject')
       expect(editor.state.doc.firstChild!.firstChild!.childCount).toBe(3)

@@ -241,9 +241,11 @@ export function collapsedCellBw(
  *  instead of growing the row. A merged cell clips at its rows' summed height when every
  *  row it spans is exact (docs-word-fidelity.md, 9). null = some row is not exact. */
 export function cellClipTwips(
-  model: TableModel,
+  model: Pick<TableModel, 'rowHeightsTwips' | 'rowHeightRules' | 'cellMarTwips' | 'borders'> & {
+    rows: { length: number }
+  },
   rowIndex: number,
-  cell: TableCell,
+  cell: Pick<TableCell, 'cellMarTwips' | 'borders' | 'styleBorders'>,
   rowSpan: number,
 ): number | null {
   const last = rowIndex + Math.max(1, rowSpan) - 1
@@ -273,14 +275,17 @@ const trackedProps = (info: PropChangeInfo | null | undefined) =>
 
 // A split can be undone when the old span takes back the cells inserted beside it.
 function sameGrid(row: PmNode[], old: PmNode[]): boolean {
-  if (row.length !== old.length) return false
+  // The old span and its insertions widen the old grid, padding the other rows.
+  const padded = old.length === row.length + 1 && old.at(-1)!.attrs!.gridGap
+  if (row.length !== old.length && !padded) return false
   return row.every(({ attrs }, i) => {
     const was = old[i]!.attrs!
     const { gridGap, colspan, rowspan } = attrs!
     if (gridGap !== was.gridGap || rowspan !== was.rowspan) return false
-    if (colspan === was.colspan) return true
-    if (colspan !== 1 || rowspan !== 1) return false
-    for (let j = i + 1; j < i + Number(was.colspan); j++)
+    const extra = Number(was.colspan) - Number(colspan)
+    if (!extra) return true
+    if (extra < 0 || rowspan !== 1) return false
+    for (let j = i + 1; j <= i + extra; j++)
       if ((row[j]?.attrs!.cellRevision as TableCell['cellRevision'])?.kind !== 'ins') return false
     return true
   })
@@ -292,30 +297,26 @@ function keepOldProps(table: PmNode, before: PmNode): void {
   const change = (node: PmNode) =>
     node.attrs!.prChange as { old: Record<string, unknown>; cells?: Record<string, object> } | null
   const style = change(table)
-  const keep = (node: PmNode, was: PmNode, height: ReturnType<typeof change>) => {
+  const keep = (node: PmNode, was: PmNode) => {
     const attrs = node.attrs!
     const own = change(node)
-    if (!own && !style && !height) return
+    if (!own && !style) return
     if (own) own.old = {}
     for (const [key, value] of Object.entries(was.attrs!)) {
       if (NOT_OLD.test(key) || JSON.stringify(value) === JSON.stringify(attrs[key])) continue
-      const parent =
-        key === 'clipHeightTwips'
-          ? height
-          : /^(styleFill|styleBorders|bold|color|collapsedBw)$/.test(key) && style
-      if (parent) {
-        const cells = (parent.cells ??= {})
+      if (style && /^(styleFill|styleBorders|bold|color|collapsedBw)$/.test(key)) {
+        const cells = (style.cells ??= {})
         Object.assign((cells[attrs.cellPlace as string] ??= {}), { [key]: value })
       } else if (own) own.old[key] = value
     }
     if (own?.old.colspan) own.old.colwidth = was.attrs!.colwidth
   }
-  keep(table, before, null)
+  keep(table, before)
   table.content!.forEach((row, r) => {
     const old = before.content![r]!
     if (!sameGrid(row.content!, old.content!)) return
-    keep(row, old, null)
-    row.content!.forEach((cell, c) => keep(cell, old.content![c]!, change(row)))
+    keep(row, old)
+    row.content!.forEach((cell, c) => keep(cell, old.content![c]!))
   })
 }
 
