@@ -145,6 +145,17 @@ it('Paste Options keeps the pictures of a Word paste for the next choice', async
   expect(pasted).toHaveLength(2)
 })
 
+it('an inline picture copied between Docs files keeps its alternative text', async () => {
+  const source = await open()
+  source.paste(MIXED, TWO)
+  const { view } = source.editor
+  const copy = view.serializeForClipboard(view.state.doc.child(0).slice(0))
+  const { controller, paste } = await open()
+  paste(copy.dom.innerHTML, '', copy.text)
+  const { bytes } = await controller.serializeDocument({ embedFonts: false })
+  expect(strFromU8(unzipSync(bytes)['word/document.xml']!)).toContain(`descr="${ALT}"`)
+})
+
 it('pictures pasted from Word keep their alternative text in paragraphs and cells', async () => {
   const { controller, paste } = await open()
   paste(word(p('Map ' + img(1)) + `<table><tr><td>${p(img(2))}</td></tr></table>`), TWO)

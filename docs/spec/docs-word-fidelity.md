@@ -160,12 +160,14 @@ Tests (`apps/docs/tests/keepnext-chain-overlong.test.ts`):
 
 - **The anchor's first lines bring their footnotes.** A heading (keep with next, from the
   built-in heading styles) needs room for the anchor's first lines and for the footnotes
-  those lines reference, with the page's separator. Counting the lines alone, the heading
+  those lines reference, with one separator even when the first mark is midway through
+  the chain. Counting the lines alone, the heading
   stayed at the foot of a page, the anchor turned the page for its note, and the heading
   sat alone (trial of 2026-12-11, "Outlook for 2027").
 
 Tests (`apps/docs/tests/keepnext-chain-overlong.test.ts`):
-`a heading keeps with an anchor whose first lines' footnote turns the page`
+`a heading keeps with an anchor whose first lines' footnote turns the page`,
+`a first footnote midway through a keepNext chain reserves the separator`
 
 - **A raised mark stays with its line.** A superscript or subscript run (a footnote
   reference mark) belongs to the line its middle is in, and its ink widens that line, so a

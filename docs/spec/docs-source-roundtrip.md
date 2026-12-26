@@ -484,7 +484,11 @@ engine.
   between the cell's own paragraphs (`withTables`, `packages/docx-engine/src/glad/nested-tables.ts`).
   Only a cell that itself holds what no patch writes (text turned in a frame) is generated whole, and
   loses what the editor does not write. Where it would drop a content control, the save is refused. A
-  control around rows or around cells stays around those of them that still stand together (`controlsAround`, `packages/docx-engine/src/glad/rows.ts`).
+  control or custom XML element around rows or cells stays around those that still stand together
+  (`controlsAround`, `packages/docx-engine/src/glad/rows.ts`). A control holding only a nested table
+  stays around that table when a paragraph moves past it.
+  - `adding a column keeps custom XML around rows and cells`
+  - `dragging a paragraph past a nested table keeps the control around the table alone`
   - `a paragraph dragged behind a nested table is saved there, with none before it`, and with one
   - `a drop cap and a new nested table leave all the cell holds` (`cell-rebuilt-save.test.ts`, as those below)
   - `saves with a row of only merged-down cells`
@@ -774,13 +778,15 @@ nothing else. It compares the package as opened with the package as written:
 - **People** (`people.xml`) whose last comment or tracked change went.
 - **Names of a chart** whose data were edited: its workbook loses the shared strings no cell of any
   sheet shows (rich and phonetic text too, and what an older version left; the others keep their
-  indexes). The chart's references choose the sheet and cells to edit. The table over those cells
+  indexes). The chart's references choose the sheet and cells to edit. A date label edited in the
+  displayed month/day/year format stays an Excel serial in the chart and its workbook. The table over those cells
   takes the new names wherever it starts. A repeated heading gets a number on the later column,
   both in the sheet and in the table. Filters, worksheet formulas and the table's calculated
   column and totals row formulas follow their original columns. Editing a shared formula saves
   the new value alongside ordinary edits and keeps the formulas in the other cells.
   Acceptance
-  (`packages/docx-engine/tests/glad/chart-workbook.test.ts`): `old names leave the shared strings;
+  (`packages/docx-engine/tests/glad/chart-old-names.test.ts`): `an edited chart date stays numeric in the cache and workbook`,
+  `old names leave the shared strings;
 what another sheet shows keeps its index`, `the table over the data takes the new names, each once`,
   `a chart edit follows its sheet and leaves other cells alone`, `an offset table and its filter follow the chart edit`,
   `a formula on another sheet follows a renamed chart column`,

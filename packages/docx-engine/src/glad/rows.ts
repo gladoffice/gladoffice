@@ -52,7 +52,7 @@ export function withBookmarksBetween(
   return puts.reduceRight((out, { at, tag }) => out.slice(0, at) + tag + out.slice(at), xml)
 }
 
-/** a content control around rows of a table, or around cells of a row: from one to another */
+/** a content control or custom XML element around rows or cells: from one to another */
 interface Around {
   open: string
   from: number
@@ -78,7 +78,8 @@ function controlsOver(parent: string, tag: 'tr' | 'tc'): Around[] {
   let [count, depth] = [0, 0]
   // an opening goes to its own content, which may be missing
   const tags = new RegExp(
-    `<w:sdt(?=[\\s>])(?:(?!<w:sdtContent|</w:sdt>)[^])*(?:<w:sdtContent\\s*/?>)?|</w:sdt>|<(/?)w:${tag}(?=[\\s>])`,
+    String.raw`<w:sdt(?=[\s>])(?:(?!<w:sdtContent|</w:sdt>)[^])*(?:<w:sdtContent\s*/?>)?|</w:sdt>|` +
+      String.raw`<w:customXml(?=[\s>])[^>]*>(?:\s*<w:customXmlPr\b[^>]*?(?:/>|>[^]*?</w:customXmlPr>))?|</w:customXml>|<(/?)w:${tag}(?=[\s>])`,
     'g',
   )
   for (const [xml, close] of parent.matchAll(tags)) {
@@ -86,7 +87,7 @@ function controlsOver(parent: string, tag: 'tr' | 'tc'): Around[] {
       depth += close ? -1 : 1
       if (close && !depth) count++
     } else if (depth) continue
-    else if (xml === '</w:sdt>') open.pop()!.to = count - 1
+    else if (xml.startsWith('</')) open.pop()!.to = count - 1
     else {
       const control = { open: xml, from: count, to: -1 }
       open.push(control)
@@ -125,7 +126,8 @@ export function withControlsAround(
     // those further out come first and close last
     const at = out[first]!.length - units[first]!.length
     out[first] = out[first]!.slice(0, at) + control.open + units[first]!
-    ends[last] = '</w:sdtContent></w:sdt>' + ends[last]
+    const close = control.open.startsWith('<w:sdt') ? '</w:sdtContent></w:sdt>' : '</w:customXml>'
+    ends[last] = close + ends[last]
   }
   return segments.reduceRight(
     (xml, { start, end }, i) => xml.slice(0, start) + out[i] + ends[i] + xml.slice(end),

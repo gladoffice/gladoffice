@@ -133,8 +133,10 @@ export function createPasteQueue(
     now,
     paste(view: EditorView, event: ClipboardEvent): boolean {
       const { clipboardData } = event
-      if (pasteCode.now || !clipboardData || !view.editable) {
-        now()?.arrives(event)
+      if (!clipboardData || !view.editable) return false
+      if (pasteCode.now) {
+        view.dispatch(closeHistory(view.state.tr))
+        now()!.arrives(event)
         return false
       }
       event.preventDefault()

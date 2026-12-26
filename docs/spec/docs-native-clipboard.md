@@ -5,10 +5,11 @@
 The native Svelte entry preserves the browser's trusted clipboard pipeline.
 Copying a formatted document selection with the platform Copy shortcut and pasting
 with the platform Paste shortcut retains supported formatting. Paste as plain
-text inserts only text into an unformatted target. Each paste is undoable without
+text inserts only text into an unformatted target. Even two quick pastes undo separately without
 altering the copied source. Saving and reopening retains the resulting content.
 
 Acceptance: `Docs native clipboard shortcuts paste formatted and plain text with undo`.
+Unit test: `two quick pastes undo separately once the paste handler has loaded`.
 The browser test uses actual keyboard Copy/Paste and observes trusted paste events;
 it does not replace `navigator.clipboard` or synthesize a clipboard event. Existing
 Paste Special tests separately control browser clipboard capability failures and
@@ -396,9 +397,9 @@ paste`.
 
 Numbering fonts from an opened DOCX use the same CSS font-name sanitization as
 text fonts. Character border spacing from clipboard payloads accepts finite
-numbers only. Pasted inline pictures embed their image bytes and dimensions into
+numbers only. Pasted inline pictures carry their bytes, dimensions and alternative text into
 the DOCX, including pictures between text inside table cells; their original
-clipboard XML is never accepted.
+clipboard XML is never accepted. Test: `an inline picture copied between Docs files keeps its alternative text`.
 
 Acceptance:
 
