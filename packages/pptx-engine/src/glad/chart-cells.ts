@@ -8,6 +8,8 @@ import { escapeXmlAttr, escapeXmlText } from '../xml-utils'
 import { PPTX_ZIP_LIMITS, relsPathFor, resolveTarget } from '../zip'
 import { plainAttributes } from './quotes'
 
+export { relsPathFor }
+
 /** A place on a sheet, 1-based */
 export interface Place {
   sheet: string
