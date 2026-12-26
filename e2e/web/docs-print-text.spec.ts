@@ -591,7 +591,9 @@ interface Vertical {
   /** it ends the document */
   last?: true
 }
-const NOTE = '注文は縦書きで、頁の左の端に立ち、本文を覆ってはならない。'
+// only characters Simplified Chinese has too: GitHub's machine draws others in WenQuanYi Zen Hei,
+// whose vertical glyphs have no height
+const NOTE = '注文は小さい字、面の左の端に立ち、本文を覆ってはならない。'
 /** paragraphs with footnote marks, from `first` on, at their ends */
 const noted = (tag: string, count: number, first = 1) =>
   Array.from({ length: count }, (_, i) =>
