@@ -18,7 +18,7 @@ import type {
   SheetCfState,
   SheetStructuralOps,
 } from '../gateway/xlsx-gateway'
-import { relsPathFor, type MutablePackage } from '../gateway/xlsx-drawing-add'
+import * as parts from '../gateway/xlsx-drawing-add'
 import {
   listTableColumns,
   parseTablePart,
@@ -29,7 +29,8 @@ import {
 import { NonCanonicalPart } from './canonical-xml'
 import { dropDeleted } from './drop-deleted'
 import { keepFileFormats } from './file-formats'
-import { moveSheetParts } from './move-sheet'
+import { moveSheetParts, receivedMappings } from './move-sheet'
+import { PartNames } from './xlsx-part-names'
 import { moveCells } from './move-cells'
 import { pivotCacheReadsFromTable } from './pivot-sources'
 import { repairLists } from './repair-lists'
@@ -37,6 +38,7 @@ import {
   assertNoCaseCollisions,
   holdsPivotSources,
   newSheetPaths,
+  partsOfSheet,
   relationshipsOf,
   resolveWorksheetPath,
   savedParts,
@@ -46,16 +48,17 @@ import {
   worksheetPartPaths,
   type SavePackage,
 } from './save-parts'
-import { isCellMove, moveOf, sheetsOf } from './sheet-positions'
+import { isCellMove, moveOf, runsOf, sheetsOf } from './sheet-positions'
 import { applySheetRenames } from './sheet-renames'
 import { syncTableHeaders, type WrittenCells } from './table-headers'
 import { dropUnnamedPeople } from './threads'
 import { sheetOrder, writesValues, type SaveRequest } from './writes-values'
 
 const WORKBOOK = 'xl/workbook.xml'
+const VIEW = 'http://schemas.microsoft.com/office/2019/04/relationships/namedSheetView'
 
 type Planned = SavePackage &
-  MutablePackage & {
+  parts.MutablePackage & {
     removedPaths(): readonly string[]
     toPlan(touched: ReadonlySet<string>): MutationPlan
   }
@@ -212,7 +215,7 @@ export function insertedHeaders(tableXml: string, inserted: readonly InsertedTab
 
 /** Moves XML mappings and sheet views, then syncs table headers and their defined names. */
 export async function afterCells(
-  pkg: SavePackage,
+  pkg: Planned,
   given: EntrySource,
   structuralOps: readonly SheetStructuralOps[],
   worksheetPaths: ReadonlyMap<string, string>,
@@ -228,32 +231,44 @@ export async function afterCells(
       (entry) => entry.ops.some(isCellMove) && sheetsOf(entry).includes(name),
     ),
   }))
-  for (const { sheetName, ops } of structuralOps) {
-    const { names } = await workbookIndex(pkg)
+  let { names } = await workbookIndex(pkg)
+  for (const { sheetName, ops } of runsOf(structuralOps)) {
     const sheet = worksheetPaths.get(sheetName)!
-    const rels = names.find(relsPathFor(sheet))
+    const rels = names.find(parts.relsPathFor(sheet))
     if (!rels) continue
+    const moves = ops.map((op) => moveOf(op, sheetName)).filter((move) => move !== null)
     for (const rel of await relationshipsOf(pkg, rels)) {
       if (rel.external) continue
       const cells = officeRelationshipKind(rel.type) === 'tableSingleCells'
-      if (
-        !cells &&
-        rel.type !== 'http://schemas.microsoft.com/office/2019/04/relationships/namedSheetView'
-      )
-        continue
+      if (!cells && rel.type !== VIEW) continue
       const part = names.target(sheet, rel.target)!
       const xml = await pkg.readText(part)
-      const moved = ops.reduce((text, op) => {
-        const move = moveOf(op, sheetName)
-        return move ? moveSheetParts(text, sheetName, move) : text
-      }, xml)
+      const moved = moves.reduce((text, move) => moveSheetParts(text, sheetName, move), xml)
       if (moved === xml) continue
-      if (cells && !/<(?:\w+:)?singleXmlCell\b/.test(moved)) {
-        pkg.write(rels, withoutSpans(await pkg.readText(rels), [rel]))
-        touched.add(rels)
-      } else {
-        pkg.write(part, moved)
-        touched.add(part)
+      const empty = cells && !/<(?:\w+:)?singleXmlCell\b/.test(moved)
+      const path = empty ? rels : part
+      pkg.write(path, empty ? withoutSpans(await pkg.readText(rels), [rel]) : moved)
+      touched.add(path)
+      const move = moves[0]!
+      if (!cells || move.kind !== 'block' || move.toSheet === sheetName) continue
+      const dest = worksheetPaths.get(move.toSheet)!
+      const [existing] = await partsOfSheet(pkg, dest, 'tableSingleCells')
+      let target = existing ?? part
+      const received = receivedMappings(xml, existing && (await pkg.readText(existing)), move)
+      if (existing || empty) pkg.write(target, received)
+      else {
+        target = await parts.allocatePartPath(pkg, 'xl/tables/singleCells', '.xml')
+        pkg.add(target, received)
+        const type =
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.tableSingleCells+xml'
+        await parts.registerContentTypeOverride(pkg, target, type, touched)
+      }
+      touched.add(target)
+      if (!existing) {
+        const to = names.find(parts.relsPathFor(dest)) ?? parts.relsPathFor(dest)
+        await parts.appendRelationship(pkg, to, rel.type, parts.relativeTarget(dest, target))
+        touched.add(to)
+        names = new PartNames(await pkg.paths())
       }
     }
   }

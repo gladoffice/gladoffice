@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import type { ISetZoomRatioCommandParams } from '@univerjs/sheets-ui'
+import { clampZoomPercent } from '../zoom-range'
 import type { RefObject, Dispatch, SetStateAction } from 'react'
 import {
   cellValueBounds,
@@ -60,6 +62,7 @@ import {
   recordDvChange,
   isSheetRemoved,
   recordPageSetup,
+  resolveDuplicateSource,
   shiftVisualForStructuralOp,
   recordSetNumfmt,
   recordRemoveNumfmt,
@@ -436,18 +439,15 @@ export function installJournalListener(deps: JournalListenerDeps) {
       // Excel persists the normal-view zoom in the file; without this the
       // save keeps the stored zoom and the post-save session reload snaps
       // the view back to it.
-      const zoom = event.params as { subUnitId?: string; zoomRatio?: number } | undefined
-      if (
-        zoom?.subUnitId &&
-        typeof zoom.zoomRatio === 'number' &&
-        Number.isFinite(zoom.zoomRatio) &&
-        !isSheetRemoved(state.editJournal, zoom.subUnitId)
-      ) {
-        recordPageSetup(state.editJournal, zoom.subUnitId, {
-          zoomScale: Math.min(400, Math.max(10, Math.round(zoom.zoomRatio * 100))),
-        })
-        setPendingEdits(journalSize(state.editJournal), '', 'sheet zoom')
-      }
+      const { subUnitId: id, zoomRatio } = event.params as ISetZoomRatioCommandParams
+      const { editJournal: journal } = state
+      if (isSheetRemoved(journal, id)) return
+      const source = resolveDuplicateSource(journal, id)
+      const original = state.file.sheets.find((sheet) => sheet.id === source)?.zoomScale ?? 100
+      const zoomScale = clampZoomPercent(zoomRatio * 100)
+      const { zoomScale: _, ...rest } = journal.pageSetup.get(id) ?? {}
+      journal.pageSetup.set(id, zoomScale === original ? rest : { ...rest, zoomScale })
+      setPendingEdits(journalSize(journal), '', 'sheet zoom')
       return
     }
     const cellMove = cellMoveOf(event.id, params)

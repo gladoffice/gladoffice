@@ -232,14 +232,15 @@ it('a style-only apply keeps every stored value', async () => {
   expect((await cells(file, name)).get('D1')).toEqual({ formula: 'A1+1', value: 99 })
 })
 
+const set = (address: string, value: string) => ({
+  op: 'setCell',
+  sheet: 'table',
+  address,
+  value,
+})
+
 it('a written formula that fills more cells is saved as a dynamic array', async () => {
   const file = await book(tempDir(), [[2], [3]])
-  const set = (address: string, value: string) => ({
-    op: 'setCell',
-    sheet: 'table',
-    address,
-    value,
-  })
   await apply(file, [
     set('C1', '=A1:A2*2'),
     set('D1', '=SUM(A1:A2)*2'),
@@ -253,13 +254,8 @@ it('a written formula that fills more cells is saved as a dynamic array', async 
 
 it('sheet apply names only the blocked arrays in a column of formulas', async () => {
   const file = await book(tempDir(), [['Qty'], [1, 2], [2, 3], [3, 4], [4, 5]])
-  const ops = ['C2', 'C3', 'C4', 'C5'].map((address) => ({
-    op: 'setCell',
-    sheet: 'table',
-    address,
-    value: '=B2:B5*2',
-  }))
-  ops.unshift({ op: 'setCell', sheet: 'table', address: 'C1', value: '=TRANSPOSE(B2:B5)' })
+  const ops = ['C2', 'C3', 'C4', 'C5'].map((address) => set(address, '=B2:B5*2'))
+  ops.unshift(set('C1', '=TRANSPOSE(B2:B5)'))
   const { warnings } = await apply(file, ops)
   expect(formulaCellsOf(await part(file, 'xl/worksheets/sheet1.xml'))).toEqual(
     ops.map(({ address, value }) =>
@@ -269,6 +265,17 @@ it('sheet apply names only the blocked arrays in a column of formulas', async ()
   const warning = messages(warnings, 'formula_error')
   expect(warning).toContain('#SPILL!')
   expect(warning.match(/table!C\d/g)).toEqual(['table!C2', 'table!C3', 'table!C4'])
+})
+
+it('sheet apply warns for a blocked IF but ignores the range inside SUM', async () => {
+  const file = await book(tempDir(), [[1], [2], [3]])
+  const { warnings } = await apply(file, [
+    set('B1', '=IF(A1:A3>0,A1:A3,0)'),
+    set('B2', 'taken'),
+    set('C1', '=SUM(A1:A3)*{1,2}'),
+    set('C2', 'taken'),
+  ])
+  expect(messages(warnings, 'formula_error')).toContain('#SPILL! in table!B1.')
 })
 
 it('a manual-calculation workbook gets the manual_calculation note', async () => {

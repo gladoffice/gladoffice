@@ -518,8 +518,10 @@ export async function handlePrint(
 const sheetVisuals = (state: LazyWorkbookState | null, sheetId: string) =>
   state
     ? [...state.file.visuals, ...state.editJournal.visualAdds].filter(
-        (visual) =>
-          visual.sheetId === sheetId && !state.editJournal.visualEdits.get(visual.id)?.remove,
+        (v) =>
+          v.sheetId === sheetId &&
+          v.kind !== 'group' &&
+          !state.editJournal.visualEdits.get(v.id)?.remove,
       )
     : []
 

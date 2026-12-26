@@ -21,7 +21,7 @@ import {
 import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { CELL_LIMIT_ERROR, fitsCell } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { functionCalls } from '@gladoffice/xlsx-gateway/gateway/future-functions'
-import { fillsUnmarked } from '@gladoffice/xlsx-gateway/glad/spill-rule'
+import { callArguments, fillsUnmarked } from '@gladoffice/xlsx-gateway/glad/spill-rule'
 import { scanSheetReferences } from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import { areasOf } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/glad/canonical-xml'
@@ -294,14 +294,17 @@ function blockedSpills(edits: readonly CellEdit[]) {
     .filter((e) => e.writeValue && (e.cell.formula || e.cell.value !== null))
     .sort((a, b) => a.row - b.row || a.column - b.column)
   return written.filter(({ cell, sheetName, row, column }, index) => {
-    if (!cell.spills) return false
-    const ranges = scanSheetReferences(cell.formula!).filter((r) => r.address.includes(':'))
-    if (ranges.length !== 1) return false
-    const area = areasOf(ranges[0]!.address)[0]!
+    const formula = cell.formula!
+    if (!cell.spills || formula.includes('{')) return false
+    const ranges = scanSheetReferences(formula).filter((r) => r.address.includes(':'))
+    const [range] = ranges
+    if (!range || ranges.some((r) => r.address !== range.address)) return false
+    const [call, more] = functionCalls(formula)
+    if (more || (call && !fillsUnmarked(callArguments(formula, call)[0]!))) return false
+    const area = areasOf(range.address)[0]!
     let height = area.endRow - area.startRow
     let width = area.endColumn - area.startColumn
-    for (const { name } of functionCalls(cell.formula!))
-      if (name.toUpperCase() === 'TRANSPOSE') [height, width] = [width, height]
+    if (call?.name.toUpperCase() === 'TRANSPOSE') [height, width] = [width, height]
     for (let i = index + 1; i < written.length; i++) {
       const next = written[i]!
       if (next.row > row + height) break

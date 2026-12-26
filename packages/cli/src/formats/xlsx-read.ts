@@ -663,7 +663,7 @@ function sheetFeatures(wb: OpenedWorkbook, meta: SheetMeta, result: RangeResult)
         anchor: `${columnLabel(v.anchor.fromColumn)}${v.anchor.fromRow + 1}`,
       })),
     visuals: (wb.visuals ?? [])
-      .filter((v) => v.sheetId === meta.id && v.kind !== 'chart')
+      .filter((v) => v.sheetId === meta.id && v.kind !== 'chart' && v.kind !== 'group')
       .map((v) => ({
         id: v.id,
         kind: v.kind,
