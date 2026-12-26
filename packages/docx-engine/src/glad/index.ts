@@ -13,6 +13,7 @@ export {
 } from './block-revision-xml'
 export { PLUGIN_CITATION_FIELD_RE, RUN_GROUP_FIELD_RE } from './citation-fields'
 export type { DocumentPass } from './document-pass'
+export { holdsParagraphs } from './inline-sdt'
 export { drawingRunImage, hfDrawingImage } from './drawing-images'
 export { isAnchorRun } from './hf-picture-lines'
 export { emptyFieldLabel } from './field-code'

@@ -174,8 +174,9 @@ declare module '../types' {
     paraMarkDel?: RevisionInfo
     /** the block content control around this cell paragraph (display-only: the cell patch keeps
      *  the control's bytes); group numbers the controls of one cell, item = a repeating-section
-     *  item, which takes the paragraphs Enter adds in it; first/last = the paragraph opens or
-     *  ends the control's content, so Enter at its start or end leaves the control */
+     *  item, which takes the line Enter adds before its text; first = the paragraph opens the
+     *  control's content, so Enter at its start leaves the control; last = it ends the content of
+     *  one that holds no more paragraphs, so what Enter puts after it leaves the control */
     control?: { alias: string; group: number; item?: true; first?: true; last?: true }
     /** the content control of a paragraph moved or copied into the cell; set by the editor */
     shell?: Pick<SdtShell, 'openXml' | 'closeXml'>

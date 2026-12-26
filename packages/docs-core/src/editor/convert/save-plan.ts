@@ -70,7 +70,7 @@ import { normalizeZoteroFieldParts } from './zotero-fields'
 import { keepCommentEnds } from './comment-ends'
 import { cellWriter } from './cell-writer'
 import { asDirected, asStyled, type RtlByStyle } from './table-direction'
-import { groupTags, movedGroups, shellRoundHalves, type Halves } from './sdt-group'
+import { groupTags, isRoundHalves, movedGroups, shellRoundHalves, type Halves } from './sdt-group'
 
 export { normalizeZoteroFieldParts }
 
@@ -801,9 +801,9 @@ function* planSave(
         const rawPPr = stripPPrChange(base!.rawPPr ?? '')
         const sectPr = firstElement(rawPPr, 'w:sectPr')
         if (rawPPr) applyRawPPr(generated, { ...base!, rawPPr: rawPPr.replace(sectPr, '') })
-        // A grouped shell (partial open/close of a multi-block sdt) must be emitted
+        // Such a shell (one of a multi-block sdt has part of the tags) must be emitted
         // exactly once, by the anchor (shellRoundHalves puts it round all halves).
-        if (generated.sdtShell?.group !== undefined) delete generated.sdtShell
+        if (isRoundHalves(original.sdtShell)) delete generated.sdtShell
       }
       // what the original holds is its own, and of new halves the first keeps what a join took in
       const held = original && !replacesOriginal ? markHolders.get(idx)?.attrs : undefined
@@ -968,7 +968,7 @@ function* planSave(
   }
   for (const run of halves) {
     const original = originalByIndex.get(run.idx)
-    if (original?.sdtShell?.group !== undefined)
+    if (original && isRoundHalves(original.sdtShell))
       shellRoundHalves(saveBlocks, run, saveBlockIndexByDocx.get(run.idx), original)
   }
 

@@ -3,6 +3,7 @@
 // inline content control).
 import { describe, expect, it, vi } from 'vitest'
 import { loadDocsStrings, setModuleLang, translate } from '@gladoffice/docs-core/i18n/locale'
+import { rejectAllRevisions } from '@gladoffice/docs-core/editor/revisions'
 import { DecorationSet } from '@tiptap/pm/view'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
@@ -66,10 +67,49 @@ describe('content controls through edits', () => {
         },
       ),
     )
-    expect(inside(xml, 1)).toEqual(['one'])
-    expect(xml).toMatch(/<\/w:sdt><w:p\b[^>]*><w:r><w:t[^>]*>two<[^]*>plain</)
+    expect(inside(xml, 1)).toEqual(['one', 'two'])
     expect(inside(xml, 3)).toEqual(['item', 'next'])
     expect(inside(xml, 2)).toEqual(['item', 'next'])
+  })
+
+  const plainText = '<w:text/>'
+  it.each([
+    ['a cell', 'text', '', (c: string) => table([c]), ['one', 'two']],
+    ['a cell', 'plain text', plainText, (c: string) => table([c]), ['one']],
+    ['the body', 'text', '', (c: string) => p('Before') + c + p('After'), ['one', 'two']],
+  ])(
+    'Enter in a control of %s over one paragraph of %s keeps what it can hold, and Reject All after a reopen the control',
+    async (_place, _kind, pr, around, halves) => {
+      const enter = (track: boolean, docx: string, at = 3) =>
+        editAndSave(docx, (editor) => {
+          editor.storage.trackChanges.enabled = track
+          editor.commands.setTextSelection(after(editor, 'onetwo', at))
+          editor.commands.splitBlock()
+        })
+      const body = around(control(1, p('onetwo'), pr))
+      const plain = saved(await enter(false, body)).xml
+      expect(inside(plain, 1)).toEqual(halves)
+      expect(plain.match(/<w:sdt>/g)).toHaveLength(1)
+      // of an Enter at the end the new line
+      if (!pr) expect(inside(saved(await enter(false, body, 6)).xml, 1)).toEqual(['onetwo', ''])
+
+      const tracked = saved(await enter(true, body))
+      expect(inside(tracked.xml, 1)).toEqual(halves)
+      if (pr) return
+      const rejected = saved(await editAndSave(tracked.bytes, rejectAllRevisions)).xml
+      expect(inside(rejected, 1)).toEqual(['onetwo'])
+      expect(rejected).not.toContain('<w:ins ')
+    },
+  )
+
+  it('Enter in a plain text control inside another of a cell leaves only the inner one', async () => {
+    const { xml } = saved(
+      await editAndSave(table([control(1, control(2, p('onetwo'), plainText))]), (editor) => {
+        editor.commands.setTextSelection(after(editor, 'one'))
+        editor.commands.splitBlock()
+      }),
+    )
+    expect([inside(xml, 1), inside(xml, 2)]).toEqual([['one', 'two'], ['one']])
   })
 
   it('joining or removing cell paragraphs keeps the content controls of the others', async () => {
@@ -104,10 +144,8 @@ describe('content controls through edits', () => {
     expect(xml).toMatch(/>one<[^]*<w:b\/>[^]*>two</)
     expect(inside(xml, 1)).toEqual(['three'])
     expect(inside(xml, 3)).toEqual(['kept'])
-    expect(inside(xml, 4)).toEqual(['gam'])
-    expect(xml).toMatch(
-      />alpha<(?:(?!<\/w:p>)[^])*>beta<[^]*<w:id w:val="4"\/>[^]*<\/w:sdt><w:p\b[^>]*>(?:(?!<\/w:p>)[^])*>ma</,
-    )
+    expect(inside(xml, 4)).toEqual(['gam', 'ma'])
+    expect(xml).toMatch(/>alpha<(?:(?!<\/w:p>)[^])*>beta<[^]*<w:id w:val="4"\/>/)
     expect(xml).not.toContain('<w:id w:val="2"/>')
     expect(xml).not.toMatch(/<w:sdtContent>\s*<\/w:sdtContent>/)
   })

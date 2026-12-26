@@ -13,6 +13,7 @@ import {
 } from '../generate'
 import { resolvePropChangeXml } from '../revision-xml'
 import type { ParaFormat, Run, TableCell, TableParagraph } from '../types'
+import { holdsParagraphs, isRepeatingItem } from './inline-sdt'
 import { nestedSegments } from './nested-tables'
 import { editedParagraph, joinedParagraph, textOf, typedParagraph } from './paragraph-merge'
 import { escapeXmlAttr } from '../xml-utils'
@@ -71,17 +72,20 @@ export function cellPPr(raw: string, now: CellParaFormat, was: CellParaFormat = 
   return now.pPrChange ? setPPrChange(out, now.pPrChange) : stripPPrChange(out)
 }
 
-/** a paragraph split from one in a content control: inside a repeating-section item, as
- * Word's own Enter there adds to the item; else after the controls that end with it */
-function splitAt(tcXml: string, seg: Seg): number {
+/** what is put after a paragraph in a content control: inside the first control that `takes` it, by
+ * its w:sdtPr, else after those that end with the paragraph */
+function placeAfter(tcXml: string, seg: Seg, takes: (sdtPr: string) => boolean): number {
   const open: number[] = []
   for (const m of tcXml.slice(0, seg.start).matchAll(/<w:sdt[\s>]|<\/w:sdt>/g))
     if (m[0][1] === '/') open.pop()
     else open.push(m.index)
-  const inner = open.at(-1)
-  const pr = inner === undefined ? '' : tcXml.slice(inner, tcXml.indexOf('</w:sdtPr>', inner))
-  if (pr.includes('<w15:repeatingSectionItem')) return seg.end
-  return seg.end + /^(?:\s*<\/w:sdtContent>\s*<\/w:sdt>)*/.exec(tcXml.slice(seg.end))![0].length
+  let at = seg.end
+  for (const start of open.reverse()) {
+    const close = /^\s*<\/w:sdtContent>\s*<\/w:sdt>/.exec(tcXml.slice(at))
+    if (!close || takes(tcXml.slice(start, tcXml.indexOf('</w:sdtPr>', start)))) break
+    at += close[0].length
+  }
+  return at
 }
 
 /** the new empty paragraphs of Enter at the very start of one in a content control: before
@@ -260,15 +264,21 @@ export function editedCell(
         })
         .join('')
     const before = lead ? startAt(tcXml, seg, cursor) : seg.start
-    const at = group.length > lead + 1 ? splitAt(tcXml, seg) : seg.end
+    // the parts of an Enter stay in a control that can hold them, one put in from elsewhere does not
+    let parts = group.length
+    while (parts > lead + 1 && sources[group[parts - 1]!] === undefined) parts--
+    const split = parts > lead + 1 ? placeAfter(tcXml, seg, holdsParagraphs) : seg.end
+    const end = parts < group.length ? placeAfter(tcXml, seg, isRepeatingItem) : split
     out +=
       tcXml.slice(cursor, before) +
       fresh(group.slice(0, lead)) +
       tcXml.slice(before, seg.start) +
       kept(group[lead]!, i) +
-      tcXml.slice(seg.end, at) +
-      fresh(group.slice(lead + 1))
-    cursor = at
+      tcXml.slice(seg.end, split) +
+      fresh(group.slice(lead + 1, parts)) +
+      tcXml.slice(split, end) +
+      fresh(group.slice(parts))
+    cursor = end
   })
   out += tcXml.slice(cursor)
   // a control whose only paragraph was removed goes with it

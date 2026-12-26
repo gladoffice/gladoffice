@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { Block, EditorSaveBlock, SdtShell } from '@gladoffice/docx-engine'
+import {
+  holdsParagraphs,
+  type Block,
+  type EditorSaveBlock,
+  type SdtShell,
+} from '@gladoffice/docx-engine'
 
 /** where a block of a content control over several blocks stands among the saved blocks */
 export interface GroupEmit {
@@ -108,9 +113,15 @@ export interface Halves {
   to: number
 }
 
+/** the halves of a paragraph split in this control stand in the one; of one that holds a single
+ *  paragraph each has its own */
+export const isRoundHalves = (shell: SdtShell | undefined): boolean =>
+  !!shell &&
+  (shell.group !== undefined ||
+    holdsParagraphs(shell.openXml.slice(shell.openXml.lastIndexOf('<w:sdtPr'))))
+
 /**
- * Puts a control over several blocks round all halves of its paragraph: the half that is the
- * original brings the tags. (One round a single paragraph: each half has its own.)
+ * Puts a control round all halves of its paragraph: the half that is the original brings the tags.
  */
 export function shellRoundHalves(
   saveBlocks: EditorSaveBlock[],

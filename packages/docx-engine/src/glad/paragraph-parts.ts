@@ -4,6 +4,7 @@ import { IMAGE_RUN_CHILDREN } from '../parse-props'
 import { sdtMeta } from '../parse-sdt'
 import type { RevisionInfo, Run, TableParagraph } from '../types'
 import { attrsOf, childrenOf, findChild, nameOf, serializeXNode, type XNode } from '../xml-utils'
+import { holdsParagraphs, isRepeatingItem } from './inline-sdt'
 
 /** a tracked change around content of the paragraph; one inside an equation is the equation's own */
 export function tracksEquations(xml: string): boolean {
@@ -100,7 +101,11 @@ export function runPieces(
 export function cellParaControls(tc: XNode): Map<XNode, NonNullable<TableParagraph['control']>> {
   const out = new Map<XNode, NonNullable<TableParagraph['control']>>()
   let groups = 0
-  const visit = (node: XNode, control?: NonNullable<TableParagraph['control']>): void => {
+  const visit = (
+    node: XNode,
+    control?: NonNullable<TableParagraph['control']>,
+    holds = false,
+  ): void => {
     // text nodes (indentation) have no element name
     const kids = childrenOf(node).filter((child) => nameOf(child) !== undefined)
     kids.forEach((child, i) => {
@@ -111,7 +116,7 @@ export function cellParaControls(tc: XNode): Map<XNode, NonNullable<TableParagra
           out.set(child, {
             ...control,
             ...(i === 0 ? { first: true as const } : {}),
-            ...(i === kids.length - 1 ? { last: true as const } : {}),
+            ...(i === kids.length - 1 && !holds ? { last: true as const } : {}),
           })
       } else if (name === 'w:sdt') {
         const content = findChild(child, 'w:sdtContent')
@@ -119,11 +124,8 @@ export function cellParaControls(tc: XNode): Map<XNode, NonNullable<TableParagra
         const sdtPr = findChild(child, 'w:sdtPr')
         const prXml = sdtPr ? serializeXNode(sdtPr) : ''
         const { alias, tag } = sdtMeta(prXml)
-        visit(content, {
-          alias: alias || tag,
-          group: groups++,
-          ...(prXml.includes('<w15:repeatingSectionItem') ? { item: true as const } : {}),
-        })
+        const item = isRepeatingItem(prXml) ? { item: true as const } : {}
+        visit(content, { alias: alias || tag, group: groups++, ...item }, holdsParagraphs(prXml))
       }
     })
   }
