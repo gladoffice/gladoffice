@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // setBarNotes from the command line (docs/spec/music/format-ops.md, Op catalog):
 // the text music_read prints (the file's event grammar) goes back in unchanged.
-import { copyFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { musicLibraryDir } from '../src/resources'
@@ -44,7 +44,8 @@ describe('music setBarNotes', () => {
       expect(files.length).toBeGreaterThan(5)
       for (const file of files) {
         const path = join(dir, file)
-        copyFileSync(join(pieces, file), path)
+        // the library's own files can be read-only, and a copy would be too
+        writeFileSync(path, readFileSync(join(pieces, file)))
         const before = (await cli(['music', 'read', path], dir)).json().detail.text as string
         const ops = rewriteOps(before)
         const opsFile = join(dir, 'ops.json')
