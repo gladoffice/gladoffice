@@ -5,7 +5,7 @@
 // and fonts stay in their unversioned caches (docs/spec/architecture.md, Templates and
 // Fonts site).
 import { runInNewContext } from 'node:vm'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { serviceWorkerSource } from '../config/service-worker'
 
 const SCOPE = 'https://gladoffice.test/'
@@ -29,6 +29,11 @@ class MemoryCache {
     return this.entries.delete(typeof request === 'string' ? request : request.url)
   }
 }
+
+let chromium = true
+afterEach(() => {
+  chromium = true
+})
 
 /** a worker of `version` with `caches` already holding what earlier releases stored */
 function worker(
@@ -97,6 +102,7 @@ function worker(
       Headers,
       Request,
       Response,
+      navigator: { userAgentData: chromium ? {} : undefined },
     },
   )
   /**
@@ -1096,10 +1102,15 @@ describe('releases and the host (docs/spec/architecture.md, Service worker)', ()
     }
   })
 
-  it('a cached answer without a body, or an opaque one, passes as it is', async () => {
-    const store = new MemoryCache()
-    const next = worker('v2', ['assets/a.js'], new Map([['gladoffice-assets-v2', store]]))
-    for (const kept of [new Response(null, { status: 204 }), Response.error()]) {
+  it('a cached answer without a body, or an opaque one, or outside Chromium, passes as it is', async () => {
+    for (const [kept, inChromium] of [
+      [new Response(null, { status: 204 }), true],
+      [Response.error(), true],
+      [new Response('kept'), false],
+    ] as const) {
+      chromium = inChromium
+      const store = new MemoryCache()
+      const next = worker('v2', ['assets/a.js'], new Map([['gladoffice-assets-v2', store]]))
       store.match = async () => kept
       expect(await next.respond('assets/a.js')).toBe(kept)
     }
