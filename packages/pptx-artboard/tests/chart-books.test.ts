@@ -231,6 +231,63 @@ it('whatever is moved, grouped, copied or undone, each chart has its own workboo
   }
 }, 120_000)
 
+it('new values and names leave all else of a chart as the file has it, with its workbook or without', async () => {
+  const zip = unzipSync(await deck())
+  const parts = Object.keys(zip).filter((p) => /^ppt\/charts\/chart\d+\.xml$/.test(p))
+  const labels =
+    '<c:dLbls><c:numFmt formatCode="0%" sourceLinked="0"/><c:showVal val="1"/></c:dLbls>'
+  for (const part of parts)
+    zip[part] = strToU8(
+      strFromU8(zip[part]!)
+        .replace('<c:cat>', () => `${labels}<c:cat>`)
+        .replace('<c:formatCode>General<', '<c:formatCode>0.0<')
+        .replace('<c:axId', '<c:gapWidth val="75"/><c:axId')
+        .replace('<c:crossAx', '<c:majorTickMark val="none"/><c:crossAx'),
+    )
+  // the third chart's workbook is a file elsewhere, as in a deck with linked charts
+  const linked = parts.find((p) => strFromU8(zip[p]!).includes('<a:t>Gamma<'))!
+  const rels = `${linked.replace('charts/', 'charts/_rels/')}.rels`
+  zip[rels] = strToU8(
+    strFromU8(zip[rels]!).replace(
+      /Target="[^"]*embeddings[^"]*"/,
+      'Target="file:///C:/plan.xlsx" TargetMode="External"',
+    ),
+  )
+  const { doc, base } = await open(zipSync(zip))
+  const charts = doc.pages.flatMap((p) => chartsIn(p.elements))
+  expect(charts).toHaveLength(3)
+  for (const { chart } of charts) {
+    chart.series[0]!.values[1] = 0.31
+    chart.series[0]!.name = 'South & <East>'
+  }
+  const saved = await savePptxOnto(doc, base)
+  const after = unzipSync(saved.bytes)
+  for (const part of parts)
+    expect(strFromU8(after[part]!)).toBe(
+      strFromU8(zip[part]!)
+        .replace('<c:v>5</c:v>', '<c:v>0.31</c:v>')
+        .replace('<c:v>North</c:v>', '<c:v>South &amp; &lt;East&gt;</c:v>'),
+    )
+  for (const n of [1, 2]) {
+    const slide = `ppt/slides/slide${n}.xml`
+    expect(strFromU8(after[slide]!)).toBe(strFromU8(zip[slide]!))
+  }
+  expect(exportLosses(saved.notice).workbooks).toBe(1)
+  const back = (await open(saved.bytes)).doc.pages.flatMap((p) => chartsIn(p.elements))
+  expect(back.map((el) => el.chart.series)).toEqual(charts.map((el) => el.chart.series))
+  // a value on an edited copy leaves the first one's part alone
+  const next = { bytes: saved.bytes, source: saved.source, snapshot: structuredClone(doc) }
+  const [first] = chartsIn(doc.pages[0]!.elements)
+  doc.pages.push({ ...structuredClone(doc.pages[0]!), id: uid() })
+  for (const el of doc.pages.at(-1)!.elements) el.id = uid()
+  chartsIn(doc.pages.at(-1)!.elements)[0]!.chart.series[0]!.values[0] = 77
+  const again = (await open((await savePptxOnto(doc, next)).bytes)).doc.pages
+  const values = [again[0]!, again.at(-1)!].map(
+    (p) => chartsIn(p.elements)[0]!.chart.series[0]!.values,
+  )
+  expect(values).toEqual([first!.chart.series[0]!.values, [77, 0.31]])
+})
+
 it('a chart written again keeps its alternative text, and a new one has none', async () => {
   const zip = unzipSync(await deck())
   const part = 'ppt/slides/slide1.xml'

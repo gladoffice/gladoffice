@@ -59,20 +59,28 @@ export function chartPartOf(
 
 /**
  * Gives the chart just written as the part `chart` the workbook of `old`, the chart it comes
- * from. `sameData` says that no value, name or category was changed. False: it has a new one.
+ * from. `sameData` says that no value, name or category was changed; `sameLook` that nothing else
+ * was, and the part is the old one with the new data. False: it has a new one.
  */
 export function putChartBook(
   opened: OpenedPptx,
   chart: string,
   old: ChartBook,
   sameData: boolean,
+  sameLook = false,
 ): boolean {
-  if (!old.rel || putBack(opened, chart, old, sameData)) return true
+  if (!old.rel || putBack(opened, chart, old, sameData, sameLook)) return true
   replaced.set(opened, replacedChartWorkbooks(opened) + 1)
   return false
 }
 
-function putBack(opened: OpenedPptx, chart: string, old: ChartBook, sameData: boolean): boolean {
+function putBack(
+  opened: OpenedPptx,
+  chart: string,
+  old: ChartBook,
+  sameData: boolean,
+  sameLook: boolean,
+): boolean {
   const { archive } = opened
   const made = chartBook(archive, chart)
   if (!made.rel || !made.bytes) return true
@@ -109,7 +117,11 @@ function putBack(opened: OpenedPptx, chart: string, old: ChartBook, sameData: bo
       escapeXmlAttr(relTarget(chart, path)),
     )
   }
-  const xml = (next?.xml ?? made.xml).replace(EXTERNAL, (_all, head: string) => `${head}${id}"`)
+  const data = next?.xml ?? made.xml
+  const xml = (sameLook ? withDataOf(old.xml, data) : data).replace(
+    EXTERNAL,
+    (_all, head: string) => `${head}${id}"`,
+  )
   archive.entries.set(chart, Buffer.from(xml, 'utf8'))
   return !!next
 }
@@ -358,8 +370,35 @@ const around = (places: Place[], sheet: string): Area => {
 /** What stands in a series' elements; null: the element goes, undefined: it stays */
 interface SeriesText {
   name: string | null
-  categories: string | null
+  categories: string | null | undefined
   values: (string | undefined)[]
+}
+
+/** The chart part `xml` with the names, categories and values of `data`, which has as many series
+ * and says where in the workbook they are. Numbers keep their format. */
+function withDataOf(xml: string, data: string): string {
+  const own = seriesXml(xml)
+  const points = (part = '') => [...part.matchAll(/<c:v>([^<]*)/g)].map(([, v]) => v)
+  const formatted = (now: string, was = '') => {
+    const format = /<c:formatCode>[^<]*<\/c:formatCode>/.exec(was)?.[0]
+    return format ? now.replace(/<c:formatCode>[^<]*<\/c:formatCode>/, () => format) : now
+  }
+  return withSeries(
+    xml,
+    seriesXml(data).map((ser, i) => {
+      const was = own[i]?.categories
+      const at = /<c:f>([^<]*)/.exec(ser.categories ?? '')?.[1]
+      const same = was && at !== undefined && sameList(points(was), points(ser.categories))
+      return {
+        name: ser.name ?? null,
+        // the same dates stay dates
+        categories: same
+          ? was.replace(/(<c:f>)[^<]*/, (_all, tag: string) => tag + at)
+          : ser.categories,
+        values: ser.values.map((v, k) => formatted(v, own[i]?.values[k])),
+      }
+    }),
+  )
 }
 
 function withSeries(xml: string, texts: SeriesText[]): string {

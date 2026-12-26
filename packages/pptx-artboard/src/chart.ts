@@ -55,6 +55,12 @@ function drawnValues(data: ChartData, values: (number | null)[]): (number | null
   )
 }
 
+/** A chart's categories, names and values as the .pptx writer takes them */
+export const writtenData = (data: ChartData, series = data.series) => ({
+  categories: [...data.categories],
+  series: series.map((s) => ({ name: s.name, values: drawnValues(data, s.values) as number[] })),
+})
+
 /** The engine's model of a chart: what pptx-render lays out and the PPTX parser returns. */
 export function chartModel(data: ChartData): ChartModel {
   const pie = data.type === 'pie' || data.type === 'doughnut'
@@ -459,8 +465,7 @@ export function chartOptions(data: ChartData, offset: EmuRect): NewChartOptions 
     kind,
     ...(bars ? { barDir: data.type === 'bar' ? ('bar' as const) : ('col' as const) } : {}),
     ...(data.title ? { title: data.title } : {}),
-    categories: [...data.categories],
-    series: series.map((s) => ({ name: s.name, values: drawnValues(data, s.values) as number[] })),
+    ...writtenData(data, series),
     offset,
     legendPos: data.legend === 'none' ? 'none' : LEGEND[data.legend],
     ...(data.dataLabels ? { dataLabels: true } : {}),

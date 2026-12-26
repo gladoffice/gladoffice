@@ -4,7 +4,9 @@ import type { ChartModel } from '../chart'
 import * as engine from '../index'
 import type { ChartElement, Slide, SlideElement } from '../types'
 import { escapeXmlAttr } from '../xml-utils'
+import { resolveTarget } from '../zip'
 import { chartBook, chartPartOf, putChartBook } from './chart-book'
+import { isExtended, seriesXml } from './chart-ranges'
 
 /** Chart text (chart space c:txPr); what is unset is PowerPoint's 10 pt or the theme's */
 export interface ChartText {
@@ -90,6 +92,44 @@ export function addChart(
   return added
 }
 
+/**
+ * New names, values and category names in the chart part `chart`, all else of which stays, as does
+ * its workbook where the data can go into it (`false`: it has a new one). Undefined, with nothing
+ * written, when they have no sure place: as with another number of series or categories.
+ */
+export function setChartData(
+  opened: engine.OpenedPptx,
+  chart: string,
+  { categories, series }: Pick<engine.NewChartOptions, 'categories' | 'series'>,
+): boolean | undefined {
+  const { archive, deck } = opened
+  const uses = deck.slides.flatMap((slide) =>
+    [...archive.readRels(slide.path).values()]
+      .filter((r) => r.targetMode !== 'External' && resolveTarget(slide.path, r.target) === chart)
+      .flatMap((r) => engine.patchSlideXml(slide).split(`r:id="${r.id}"`).slice(1)),
+  )
+  const book = chartBook(archive, chart)
+  const own = seriesXml(book.xml)
+  const count = (xml = '') => Number(/<c:ptCount val="(\d+)"/.exec(xml)?.[1])
+  if (
+    uses.length !== 1 ||
+    !(book.bytes || book.rel?.targetMode === 'External') ||
+    isExtended(book.xml) ||
+    /<c:(?:bubbleSize|multiLvlStrRef)>|<c:xVal>\s*<c:strRef>/.test(book.xml) ||
+    own.length !== series.length ||
+    own.some(
+      (ser, i) =>
+        (ser.name === undefined && series[i]!.name) || count(ser.categories) !== categories.length,
+    )
+  )
+    return undefined
+  const kind = book.xml.includes('<c:xVal>') ? 'scatter' : 'bar'
+  const data = { kind, categories, series, offset: { x: 0, y: 0, cx: 0, cy: 0 } } as const
+  const rel = engine.writeChartWorkbook(opened, chart, data)
+  archive.entries.set(chart, Buffer.from(engine.buildChartSpaceXml(data, rel), 'utf8'))
+  return putChartBook(opened, chart, book, false, true)
+}
+
 type EditChart = Parameters<typeof engine.editChartElement>
 
 export function editChartElement(
@@ -105,6 +145,18 @@ export function editChartElement(
   const text = chartTextOf({ defaultTextPt, defaultTextColor, fontFamily }, el.chart)
   const { archive } = opened
   const was = chartPartOf(archive, slide!.path, frameXml(slide!, el, groupId))
+  const { categories = el.chart.categories, series = el.chart.series, ...look } = patch
+  const dataOnly =
+    // a scatter chart's x values are not among its categories
+    (el.chart.kind !== 'scatter' || !!patch.categories) &&
+    Object.values({ ...look, defaultTextPt, defaultTextColor, fontFamily }).every(
+      (v) => v === undefined,
+    )
+  const named = series.map((s) => ({ name: s.name ?? '', values: s.values as number[] }))
+  if (was && dataOnly && setChartData(opened, was, { categories, series: named }) !== undefined) {
+    writeChartText(opened, slide!, el, frameXml(slide!, el, groupId), {})
+    return true
+  }
   const book = was && chartBook(archive, was)
   if (!engine.editChartElement(opened, slideIndex, elementId, patch, groupId)) return false
   const frame = frameXml(slide!, el, groupId)

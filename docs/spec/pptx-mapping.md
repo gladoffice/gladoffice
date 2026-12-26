@@ -730,6 +730,10 @@ refused, with the id of each`).
   - Otherwise (an `.xls` or `.xlsb`, a linked file, a shared or array formula or other content in
     the way) a new `.xlsx` with only the chart's values replaces it. The app's notice counts
     it (Lossy on export), and `setChart` answers with a `warning`.
+  - When only values, names and category names changed, as many as before, the chart part stays too,
+    but for them (`setChartData`, `glad/chart-text.ts`): label formats, gap widths, tick marks and
+    whatever else the model has not, also beside a new workbook. Any other change writes the part
+    from the model, as do a bubble chart and categories in several levels.
 
   Another chart that uses the same workbook keeps it as it was, and a workbook whose part name
   another chart has been given meanwhile takes a free one.
@@ -750,7 +754,8 @@ its table with them`, `is replaced, and that is said, when new data would need %
 slide's chart is edited apart from the original's`; (`tests/save.test.ts`) `a chart whose data
 changed gets them in the cells of its workbook, save after save`, `a chart whose title changed
 keeps its workbook, and an .xlsb is replaced, and that said, only for data`; (`tests/save-group.test.ts`)
-  `a chart changed in a group keeps its workbook`; (`tests/chart-books.test.ts`) `whatever is moved,
+  `a chart changed in a group keeps its workbook`; (`tests/chart-books.test.ts`) `new values and
+names leave all else of a chart as the file has it, with its workbook or without`, `whatever is moved,
 grouped, copied or undone, each chart has its own workbook`, `a chart of a layout is no element, so
 its part and its workbook stay`, `a chart pasted from another deck has a
 new workbook, and the save says so once`; (`packages/pptx-ops/tests/glad/ops.test.ts`)
@@ -876,9 +881,9 @@ table gets a shape id no shape on the slide has, group children included`). Back
      embedded workbook, style and colour parts, and an OLE object or an SVG picture stays
      what it is (`a moved or resized chart keeps its chart, only its frame
 changes`, `a moved, resized or animated Office chart keeps its workbook and its chart part`,
-     `a moved object without a picture stays on its slide`). A chart changed in more (its
-     data, its look) is written again; what becomes of its workbook is below (Chart
-     workbooks). A shape that holds a PowerPoint equation (its
+     `a moved object without a picture stays on its slide`). A chart whose values
+     or names changed gets them in its own part (Chart workbooks, below); one changed in more
+     is written again. A shape that holds a PowerPoint equation (its
      XML has an `m:oMath`: PowerPoint wraps the box in an `mc:AlternateContent` with the
      equation in the Choice and a picture of it in the Fallback) is patched the same way
      when only its frame or animations changed: the frame moves in both branches, the

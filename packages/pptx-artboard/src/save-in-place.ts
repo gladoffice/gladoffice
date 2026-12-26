@@ -8,6 +8,7 @@ import {
   linkHref,
   marksAsRuns,
   type CanvasElement,
+  type ChartElement,
   type ElementLink,
   type GroupElement,
   type ShapeElement,
@@ -26,18 +27,21 @@ import {
   type El,
 } from '@gladoffice/ooxml-repair/xml'
 import {
+  chartPartOf,
   cleanupSupersededSlideResources,
   ensureRunLinkRels,
   escapeXmlAttr,
   generateParagraphXml,
   patchedElementXml,
   patchSlideXml,
+  setChartData,
   type OpenedPptx,
   type SlideElement,
 } from '@gladoffice/pptx-engine'
 import { carry, carryAttrs, insertedFirst, parseIn, put } from './carry'
 import { carryText, type LinkXml } from './carry-text'
-import type { LoadImage } from './export-paint'
+import { writtenData } from './chart'
+import type { ExportNotice, LoadImage } from './export-paint'
 import { connectorFrame, line, presetFor, shape } from './export-shapes'
 import { engineRunLink, text } from './export-text'
 import { readsBack } from './read-back'
@@ -51,6 +55,7 @@ interface OnSlide {
   load: LoadImage
   /** the document's page ids in order, for links to a page */
   pages: string[]
+  notice: ExportNotice[]
 }
 /** With what was written on the slide only to compare, which names the pictures and links it added. */
 type Writing = OnSlide & { made: string[] }
@@ -229,6 +234,25 @@ function keepTable(on: Writing, frame: El, el: TableElement, was: TableElement):
   )
 }
 
+/** A chart's new names and values, in its own part and workbook; false when its look or how many
+ * series or categories it has changed too. */
+function keepChart(on: Writing, frame: El, el: ChartElement, was: ChartElement): boolean {
+  const { archive, deck } = on.opened
+  const look = (c: ChartElement) => {
+    const series = c.chart.series.map((s) => ({ ...s, name: '', values: s.values.length }))
+    return {
+      ...unlabelled(c),
+      chart: { ...c.chart, series, categories: c.chart.categories.length },
+    }
+  }
+  const part = chartPartOf(archive, deck.slides[on.index]!.path, serialize(frame))
+  if (!part || !same(look(el), look(was))) return false
+  const kept = setChartData(on.opened, part, writtenData(el.chart))
+  if (kept === false)
+    on.notice.push({ page: on.index, kind: 'workbook', element: el.name ?? el.id })
+  return kept !== undefined
+}
+
 /** Writes what changed of one part of a shape, its body or its text. */
 async function keepPart(
   on: Writing,
@@ -304,6 +328,8 @@ async function keep(
   if (branches.length > 1 && changed && !hasEquation(xml)) return null
   if (el.type === 'table' && changed) {
     if (!keepTable(on, own, el, was as TableElement)) return null
+  } else if (el.type === 'chart' && changed) {
+    if (!keepChart(on, own, el, was as ChartElement)) return null
   } else if (own.name === 'p:sp' || own.name === 'p:cxnSp') {
     if (!sameLayout(el, was) || !sameWay(own, el, was)) return null
     if (changed && hasEquation(xml) && !now.some((p) => p.type === 'text')) return null

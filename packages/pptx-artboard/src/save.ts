@@ -294,7 +294,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       if (!live) return false
       const slide = opened.deck.slides[index]!
       const xml = live.anchor.originalXml
-      const kept = await keepXml({ opened, index, load, pages }, xml, el, was)
+      const kept = await keepXml({ opened, index, load, pages, notice }, xml, el, was)
       if (kept === null) return false
       if (kept !== xml) {
         live.anchor.originalXml = kept

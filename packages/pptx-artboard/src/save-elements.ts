@@ -447,7 +447,7 @@ export async function patchGroup(
     const grp = group()
     const child = grp.children.find((e) => pieces.length === 1 && e.nvId === String(pieces[0]))
     const xml = groupChildSlices(grp.anchor.originalXml).find((s) => s.nvId === child?.nvId)?.xml
-    const on = { opened, index, load, pages: doc.pages.map((p) => p.id) }
+    const on = { opened, index, load, pages: doc.pages.map((p) => p.id), notice }
     const kept = child && xml && (await keepXml(on, xml, c, w))
     if (!kept || !patchGroupChildXml(grp, child, () => kept)) return false
     slide().structureDirty = true

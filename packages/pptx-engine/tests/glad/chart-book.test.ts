@@ -169,13 +169,16 @@ describe("a chart's workbook", () => {
 
   it('gets the changed values in its cells; its other sheets, formulas and formats stay', async () => {
     const d = await deck(zip(BOOK))
-    const { refs } = d.book()
+    const { refs, xml: was } = d.book()
     const series = [
       { name: 'North', values: [10, 25] },
       { name: 'South', values: [30, 40] },
     ]
     expect(d.edit({ series })).toBe(true)
     const { parts, refs: after, path, xml } = d.book()
+    // the look the model has not (label formats, gaps, ticks) is in what stays of the part
+    expect(xml).toBe(was.replace('<c:v>20</c:v>', '<c:v>25</c:v>'))
+    expect(d.opened.deck.slides[0]!.elements).toMatchObject([{ chart: { series } }])
     expect(replacedChartWorkbooks(d.opened)).toBe(0)
     expect([path, after]).toEqual(['ppt/embeddings/chart.xlsx', refs])
     expect(xml).toContain('<c:v>25</c:v>')

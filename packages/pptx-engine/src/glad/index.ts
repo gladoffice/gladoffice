@@ -25,6 +25,7 @@ export {
   editChartElement,
   type ChartText,
   type NewChartOptions,
+  setChartData,
 } from './chart-text'
 export { footerBoxName, footerBoxOf } from './footer-boxes'
 export { withParseMemo } from './parse-memo'
