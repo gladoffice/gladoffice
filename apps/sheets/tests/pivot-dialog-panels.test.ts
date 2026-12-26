@@ -10,7 +10,6 @@ import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivo
 import { builtinNumberFormat, stylesNumberFormats } from '@gladoffice/sheets-core/number-format-ids'
 import {
   handleCreateSlicer,
-  handleEditPivotApply,
   handleRemoveSlicer,
   handleSlicerSelectAll,
   handleSlicerToggle,
@@ -18,6 +17,7 @@ import {
   pivotEditInitial,
   type PivotActionContext,
 } from '../src/renderer/pivot-actions'
+import { handleEditPivotApply } from '../src/renderer/pivot-dialog-actions'
 import type { SlicerUiState, TimelineUiState } from '../src/renderer/panel-models'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
 

@@ -121,7 +121,10 @@ function cut(model: Model, from: Area, to: Area): Model | null {
   if (meets(from, to) || to.startRow < 0 || to.startColumn < 0) return null
   if (reads.some((ref) => (meets(ref, from) && !holds(from, ref)) || meets(ref, to))) return null
   const [rows, columns] = [to.startRow - from.startRow, to.startColumn - from.startColumn]
-  const next = moved(model, (area) =>
+  // The grid refuses a cut that would take a file sparkline to another sheet.
+  if (from.sheet !== to.sheet && model.file.cells.some(({ at }) => at && holds(from, at)))
+    return null
+  return moved(model, (area) =>
     holds(from, area)
       ? {
           sheet: to.sheet,
@@ -134,9 +137,6 @@ function cut(model: Model, from: Area, to: Area): Model | null {
         ? null
         : area,
   )
-  // the save engine drops a sparkline of the file that leaves its sheet
-  for (const cell of next.file.cells) if (cell.at?.sheet !== 'data') cell.at = null
-  return next
 }
 
 let dispose = () => {}

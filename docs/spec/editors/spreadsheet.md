@@ -155,7 +155,9 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     `@gladoffice/sheets-core/number-format`), in the workbook's date system and with spaces
     where the grid lays out padding, whether the format is a literal or a cell: in a 1904
     workbook 17816.6 under `d-m-y` is `11-10-52`, not 1900's `10-10-48`; time-only and
-    elapsed patterns keep the serial's magnitude. A logical value is formatted as the text
+    elapsed patterns keep the serial's magnitude. The grid and `TEXT` carry rounded seconds
+    across midnight before choosing the day and AM/PM. Plain decimal and percent formats
+    keep the minus sign whenever the rounded digits are nonzero. A logical value is formatted as the text
     `TRUE` or `FALSE`, so a text section applies (`TEXT(TRUE, ";;;-@-")` is `-TRUE-`); an
     empty format gives empty text. The formatter shows Excel's one-letter `a/p` (`A/P`)
     marker on a 12-hour clock (`hh:mm:ss a/p` of 14:35:27 is `02:35:27 p`), in the grid too.
@@ -169,6 +171,8 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     `0.00%;[Red](0.00%)`) round decimal ties away from zero in the original section.
     A currency fraction or exponent uses the original value.
     Acceptance (`packages/sheets-core/tests/display-text.test.ts`):
+    `TEXT carries rounded seconds into the next day and its AM marker`,
+    `TEXT keeps the sign of a tiny percentage until it rounds to zero`,
     `TEXT rounds currency and signed sections without switching to the zero section`,
     `TEXT keeps fractional and scientific currency prices`.
     Acceptance (`packages/sheets-core/tests/number-format.test.ts`):
@@ -2842,7 +2846,12 @@ it where the cell is` in `undo-delete-save.test.ts`.
   sheet shows those of its source and reads its own cells, including sparklines added before
   the copy. Copy and Rename use the same rule to rewrite the sheet name in those sources.
   Acceptance: `a copied sheet reads its added sparklines from its own cells`.
-  A sparkline of the file whose cell is cut to another sheet is still lost.
+  A cut within a sheet moves the file's sparklines with their cells. If even one cell of a
+  group would leave the sheet, Sheets explains and refuses the paste before changing either
+  sheet or the Undo history. The save also refuses such a move.
+  Acceptance: `Cut across sheets keeps file sparklines and original bytes`,
+  `Undo skips a refused cut of part of a sparkline group`,
+  `the save refuses to cut a copied sheet's sparkline to another sheet`.
   Copy keeps the other cells, including their text for other programs. In Sheets, Paste, Paste
   Special and Fill skip in-cell pictures, leave their destinations untouched and say once per
   operation that Cut and paste moves them. Fill up and left count picture positions from the end
@@ -3285,9 +3294,12 @@ saves its drawing and undoes`;
   form for (date groups, top 10, dynamic, colour and icon ones) stays in the grid's filter as the file
   writes it, with its column. Setting or clearing that column's filter, clearing the whole filter or
   taking it off removes it, and Undo brings it back; until then every save writes it. The filter
-  panel shows such a column with every value ticked; OK with all of them ticked leaves the criterion
-  (`filter-panel.ts`; `filter-panel.test.ts`:
-  `OK without a change keeps a top 10 of the file, Clear takes it away`). The rows the
+  panel shows such a column with every value ticked. OK with all of them ticked leaves the criterion.
+  Each limit of a custom condition stays with its operator in the panel. OK without a change
+  leaves the same rows visible, keeps the file byte for byte and adds no Undo step
+  (`filter-panel.ts`, `patches/@univerjs%2Fsheets-filter-ui@0.25.1.patch`, `filter-panel.test.ts`:
+  `OK without a change keeps a top 10 of the file, Clear takes it away`,
+  `OK on an unchanged OR filter keeps its limits, rows and file without an Undo step`). The rows the
   file hides stand until a filter is set, cleared, applied again or moved; from then on each
   column's test is asked of the cell's present value, and a row is hidden when one says no
   (`packages/sheets-core/src/sheet-filters.ts`). A date group, a month and a quarter compare the parts of the date (from 1904

@@ -289,6 +289,14 @@ export function makeGapHfEl(opts: {
         }
         appendRuns(tabbed.lead, line, display)
         for (const seg of tabbed.segments) {
+          if (seg.leader) {
+            const { kind, from, to } = seg.leader
+            const leader = document.createElement('span')
+            leader.className = `doc-tab-leader-${kind}`
+            leader.style.cssText = `position:absolute;left:${from};width:calc(${to} - ${from});height:1lh;text-indent:0`
+            if (leadIndent) leader.style.marginLeft = leadIndent
+            line.append(leader)
+          }
           const segEl = document.createElement('span')
           segEl.className = `page-hf-tabseg page-hf-tabseg-${seg.anchor}`
           segEl.style.left = hfSegLeftCss(seg, tabbed)

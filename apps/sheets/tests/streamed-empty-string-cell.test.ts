@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * The streamed patch pipeline must keep a real empty-string value (shared
  * string / inlineStr '') distinct from a style-only cell (`<c r="B3" s="170"/>`,

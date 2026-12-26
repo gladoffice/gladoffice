@@ -11,10 +11,11 @@ import type {
   RecommendedKind,
 } from '@gladoffice/xlsx-gateway/domain/chart-recommend'
 import type { ChartSeriesVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
-import type { DataToolsContext } from '../renderer/data-tools-actions'
+import type { ConsolidateConfig } from '../renderer/consolidate'
 import type { PdfExportRequest, WorkbookExportCsvRequest } from '../shared/desktop-api'
 import type {
   AdvancedFilterColumn,
+  AdvancedFilterCriteria,
   AllowEditRange,
   DefinedNameAction,
   DefinedNameRow,
@@ -206,6 +207,8 @@ export interface ChromeActions {
   definedNameAction(action: DefinedNameAction): string | null
   pivotFields(sourceRange?: string): PivotField[]
   sourceRange(): string
+  /** fetches what OK does in the PivotTable, Consolidate and Advanced Filter dialogs, with the dialog */
+  loadDialogActions(): Promise<void>
   createPivot(config: OoXmlPivotConfig): string | null
   /// null when the selection is not an editable pivot (the controller says why).
   pivotEditSeed(): PivotEditSeed | null
@@ -221,8 +224,8 @@ export interface ChromeActions {
   listFunctions(): readonly IFunctionInfo[]
   loadFunctionDescriptions(): Promise<void>
   createSubtotal(config: SubtotalConfig): string | null
-  /** for a dialog that brings its own action, which so loads with it */
-  dataTools(): DataToolsContext
+  createConsolidate(config: ConsolidateConfig): string | null
+  consolidateDefault(): string
   applyHeaderFooter(result: HeaderFooterResult): string | null
   goalSeek(setCell: string, toValue: number, byCell: string): Promise<GoalSeekResult>
   protectedRanges(): {
@@ -231,6 +234,7 @@ export interface ChromeActions {
   }
   applyProtectedRanges(ranges: readonly AllowEditRange[]): string | null
   applyCells(mode: CellsMode, choice: CellsChoice): void
+  applyAdvancedFilter(criteria: AdvancedFilterCriteria): string | null
   insertSymbol(char: string): void
   insertIcon(dataUrl: string, size: number, name: string): void
   insertEquation(dataUrl: string, width: number, height: number): void

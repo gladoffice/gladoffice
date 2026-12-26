@@ -1,5 +1,5 @@
 diff --git a/lib/es/index.js b/lib/es/index.js
-index 0c811b6..88b1514 100644
+index 0c811b6..5f4fbef 100644
 --- a/lib/es/index.js
 +++ b/lib/es/index.js
 @@ -207,7 +207,7 @@ let FilterConditionItems;
@@ -30,7 +30,31 @@ index 0c811b6..88b1514 100644
  				return {
  					operator1: CustomFilterOperator.EQUAL,
  					val1: firstCustomFilter.val.toString()
-@@ -737,8 +738,11 @@ function getFilterTreeByValueItems(filters, localeService, iterateRange, workshe
+@@ -466,20 +467,9 @@ let FilterConditionItems;
+ 			testMappingFilterColumn: (filterColumn) => {
+ 				var _filterColumn$customF15;
+ 				if (((_filterColumn$customF15 = filterColumn.customFilters) === null || _filterColumn$customF15 === void 0 ? void 0 : _filterColumn$customF15.customFilters.length) !== 2) return false;
+-				const [firstCustomFilter, secondCustomFilter] = filterColumn.customFilters.customFilters;
+-				if (firstCustomFilter.operator === CustomFilterOperator.LESS_THAN && secondCustomFilter.operator === CustomFilterOperator.GREATER_THAN && !filterColumn.customFilters.and) return {
+-					operator1: CustomFilterOperator.LESS_THAN,
+-					val1: firstCustomFilter.val.toString(),
+-					operator2: CustomFilterOperator.GREATER_THAN,
+-					val2: secondCustomFilter.val.toString()
+-				};
+-				if (secondCustomFilter.operator === CustomFilterOperator.LESS_THAN && firstCustomFilter.operator === CustomFilterOperator.GREATER_THAN && !filterColumn.customFilters.and) return {
+-					operator1: CustomFilterOperator.GREATER_THAN,
+-					val1: secondCustomFilter.val.toString(),
+-					operator2: CustomFilterOperator.LESS_THAN,
+-					val2: firstCustomFilter.val.toLocaleString()
+-				};
+-				return false;
++				const [{ operator: operator1, val: val1 }, { operator: operator2, val: val2 }] = filterColumn.customFilters.customFilters;
++				if (!FilterConditionItems.NOT_BETWEEN.testMappingParams({ operator1, operator2, and: filterColumn.customFilters.and })) return false;
++				return { operator1, val1: String(val1), operator2, val2: String(val2) };
+ 			}
+ 		},
+ 		_FilterConditionItems.CUSTOM = {
+@@ -737,8 +727,11 @@ function getFilterTreeByValueItems(filters, localeService, iterateRange, workshe
  				const key = value;
  				let item = items.get(key);
  				if (!item) {
@@ -42,7 +66,7 @@ index 0c811b6..88b1514 100644
  						leaf: true,
  						checked: isNeedClearCheckedStatus ? false : alreadyChecked.size ? alreadyChecked.has(value) : !blankChecked,
  						key,
-@@ -772,7 +776,7 @@ function generateFilterTreeBySort(tree) {
+@@ -772,7 +765,7 @@ function generateFilterTreeBySort(tree) {
  	return Array.from(tree).sort((a, b) => {
  		if (a.children && !b.children) return -1;
  		if (!a.children && b.children) return 1;
@@ -51,7 +75,16 @@ index 0c811b6..88b1514 100644
  	}).map((yearItem) => {
  		if (yearItem.children) yearItem.children.sort((a, b) => {
  			return Number.parseInt(a.key.split("-")[1], 10) - Number.parseInt(b.key.split("-")[1], 10);
-@@ -2074,6 +2078,8 @@ function FilterByCondition(props) {
+@@ -1089,6 +1082,8 @@ let ByConditionsModel = _ByConditionsModel = class ByConditionsModel extends Dis
+ 	*/
+ 	async apply() {
+ 		if (this._disposed) return false;
++		const current = this._filterModel.getFilterColumn(this.col)?.getColumnData();
++		if (current?.customFilters && Tools.diffValue(this.filterConditionFormParams, FilterConditionItems.testMappingFilterColumn(current)[1])) return true;
+ 		const filterColumn = FilterConditionItems.mapToFilterColumn(this.conditionItem, this.filterConditionFormParams);
+ 		return this._commandService.executeCommand(SetSheetsFilterCriteriaCommand.id, {
+ 			unitId: this._filterModel.unitId,
+@@ -2074,6 +2069,8 @@ function FilterByCondition(props) {
  		model.onConditionFormChange(diffParams);
  	}, [model]);
  	const placeholder = localeService.t("sheets-filter-ui.panel.input-values-placeholder");
@@ -60,7 +93,7 @@ index 0c811b6..88b1514 100644
  	function renderSecondaryCondition(operator, val, name) {
  		const shouldRenderInput = FilterConditionItems.getItemByOperator(operator).numOfParameters === 1;
  		return /* @__PURE__ */ jsxs(Fragment, { children: [
-@@ -2093,7 +2099,7 @@ function FilterByCondition(props) {
+@@ -2093,7 +2090,7 @@ function FilterByCondition(props) {
  				options: secondaryOptions,
  				onChange: (operator) => onFormParamsChange({ [name]: operator })
  			}),

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { parseDocx, readPageColor, readSections } from '@gladoffice/docx-engine'
+import { parseDocx, readPageColor, readSections, saveDocx } from '@gladoffice/docx-engine'
 import { insertParityBlanks, pageNumbers, sectionGeoms } from '@gladoffice/docs-core/pagination'
 import { syncColumnSeparators } from '@gladoffice/docs-core/editor/pagination-gaps'
 import { copySheet, createHolder } from '../src/web/pdf-export/sheets'
@@ -25,7 +25,8 @@ import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { snapshotPreview } from '../src/renderer/pagination-preview-snapshot'
 import type { PreviewProps } from '../src/renderer/pagination-preview-props'
 import { resolveHf } from '@gladoffice/docs-core/editor/hf-sections'
-import { edit } from './helpers/cell-file'
+import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
+import { edit, p } from './helpers/cell-file'
 import { pictureFieldDocx } from './helpers/sub-editor-pictures'
 
 vi.mock('react', () => {
@@ -647,6 +648,31 @@ function allowImageCopies() {
     Reflect.deleteProperty(HTMLImageElement.prototype, 'decode')
   })
 }
+
+it('ordinary and positional tab leaders fill the gaps on print and PDF sheets', async () => {
+  const headerXml = p(
+    '<w:pPr><w:tabs><w:tab w:val="left" w:pos="1500" w:leader="hyphen"/></w:tabs></w:pPr>' +
+      '<w:r><w:t>A</w:t><w:tab/><w:t>B</w:t><w:ptab w:alignment="right" w:relativeTo="margin" w:leader="dot"/><w:t>C</w:t></w:r>',
+  )
+  const footerXml = p(
+    '<w:r><w:t>D</w:t><w:ptab w:alignment="center" w:relativeTo="margin" w:leader="middleDot"/><w:t>E</w:t><w:ptab w:alignment="right" w:relativeTo="margin" w:leader="underscore"/><w:t>F</w:t></w:r>',
+  )
+  const bytes = await buildDocx({ bodyXml: p(), headerXml, footerXml })
+  const parsed = await parseDocx(bytes)
+  expect(await saveDocx(parsed, [{ kind: 'original', docxIndex: 0 }])).toEqual(bytes)
+  const state = { sections: readSections(parsed), parsed, edits: {}, links: {} }
+  const ui = await setup({ resolveHf: (_, i, kind, variant) => resolveHf(state, i, kind, variant) })
+  const page = ui.target.querySelector<HTMLElement>('.pv-page')!
+  for (const sheet of [page, await copySheet(page, createHolder(ui.target))]) {
+    const leader = (kind: string) =>
+      sheet.querySelector<HTMLElement>(`.doc-tab-leader-${kind}`)!.style
+    expect(leader('hyphen').width).toBe('calc(93px)')
+    expect(leader('dot').left).toBe('107px')
+    expect(leader('dot').width).toContain('100% - 7px')
+    expect(leader('middleDot').width).toContain('50% - 3.5px')
+    expect(leader('underscore').left).toContain('50% + 3.5px')
+  }
+})
 
 it('INCLUDEPICTURE draws once in the body, header and footer of the print and PDF sheets', async () => {
   allowImageCopies()

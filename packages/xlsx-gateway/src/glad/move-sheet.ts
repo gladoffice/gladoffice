@@ -238,7 +238,11 @@ function elementAfter(xml: string, node: Node, sheet: string, move: Move): strin
   const left: string[] = []
   for (const child of node.children) {
     const after = elementAfter(xml, child, sheet, move)
-    if (after.length === 0 && VITAL.has(child.local)) return []
+    if (after.length === 0 && VITAL.has(child.local)) {
+      if (local === 'sparkline' && move.kind === 'block' && !sameSheetName(sheet, move.toSheet))
+        throw new StructuralShiftError('A sparkline cannot be moved to another sheet.')
+      return []
+    }
     left.push(...after)
     const text = after.join('')
     if (text !== xml.slice(child.start, child.end))
