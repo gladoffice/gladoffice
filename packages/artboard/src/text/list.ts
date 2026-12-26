@@ -102,6 +102,29 @@ export function autoNumber(n: number, scheme: string): string {
 }
 
 /**
+ * The usual Wingdings bullets by their code, as the symbols Docs draws for them: few systems
+ * but Windows have the font. Docs' whole table (docx-engine) is too heavy for the first open.
+ */
+const WINGDINGS: Record<number, string> = {
+  0x6c: '●',
+  0x6e: '■',
+  0x71: '❑',
+  0x75: '◆',
+  0x76: '❖',
+  0xa7: '▪',
+  0xd8: '➢',
+  0xfc: '✓',
+}
+
+/** a marker's text as it draws; the document keeps the font's own code */
+function markerSymbol({ text, fontFamily }: NonNullable<TextParagraph['marker']>): string {
+  if (fontFamily !== 'Wingdings' || text.length !== 1) return text
+  // a file writes the code itself or its private-use form, U+F0xx
+  const code = text.charCodeAt(0)
+  return WINGDINGS[code >= 0xf000 && code <= 0xf0ff ? code - 0xf000 : code] ?? text
+}
+
+/**
  * Each paragraph's own marker as it draws (undefined: the paragraph has none). A numbered
  * marker is counted as PowerPoint counts it: consecutive numbered paragraphs at one level
  * continue; a deeper level neither resets nor advances the outer count; a paragraph at an
@@ -117,7 +140,7 @@ export function paragraphMarkers(paragraphs: TextParagraph[]): (string | undefin
     const level = Math.max(0, Math.min(8, Math.trunc(p.level ?? 0)))
     // this paragraph ends the sequences below it, and its own unless it is numbered
     runs.length = Math.min(runs.length, m?.numType ? level + 1 : level)
-    if (!m?.numType) return m?.text
+    if (!m?.numType) return m && markerSymbol(m)
     const start = m.startAt ?? 1
     const at = runs[level]
     const n = at && at.scheme === m.numType && at.start === start ? at.n + 1 : start
