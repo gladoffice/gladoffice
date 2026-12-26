@@ -20,6 +20,8 @@ import {
 import {
   alignToMergedCellsBorders,
   getPrimaryForRange,
+  InsertColMutation,
+  InsertRowMutation,
   RemoveColMutation,
   RemoveRowMutation,
   SetSelectionsOperation,
@@ -96,7 +98,8 @@ export function installSelectionBounds(runtime: UniverRuntime): { dispose(): voi
   const injector = runtime.univer.__getInjector()
   const commands = injector.get(ICommandService)
   return commands.onCommandExecuted(({ id, params }) => {
-    if (id !== RemoveRowMutation.id && id !== RemoveColMutation.id) return
+    const inserted = id === InsertRowMutation.id || id === InsertColMutation.id
+    if (!inserted && id !== RemoveRowMutation.id && id !== RemoveColMutation.id) return
     const { unitId, subUnitId } = params as { unitId: string; subUnitId: string }
     const workbook = injector
       .get(IUniverInstanceService)
@@ -117,7 +120,16 @@ export function installSelectionBounds(runtime: UniverRuntime): { dispose(): voi
     }
     const stored = injector.get(SheetsSelectionsService).getWorkbookSelections(unitId)
     const old = stored.getSelectionsOfWorksheet(subUnitId)
-    if (old.every(({ range }) => range.endRow <= row && range.endColumn <= column)) return
+    if (inserted || old.every(({ range }) => range.endRow <= row && range.endColumn <= column)) {
+      // Undo restores values after inserting the lines. The bar reads on selection changes.
+      queueMicrotask(() => {
+        if (workbook!.getActiveSheet(true) === sheet)
+          injector
+            .get(SheetsSelectionsService)
+            .setSelections(unitId, subUnitId, stored.getSelectionsOfWorksheet(subUnitId))
+      })
+      return
+    }
     const selections = old.map(({ range, primary, ...rest }) => ({
       ...rest,
       range: inside(range),

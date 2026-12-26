@@ -1077,6 +1077,8 @@ full-load budget takes the text the grid shows in the Region`.
   an insertion, a selection that reached past the new edge ends at it, and an active cell that is
   gone moves to the last row or column. Before, reading such a selection threw while the App drew
   and the grid was lost. Acceptance (`selection-in-sheet.test.ts`):
+  The formula bar follows the active cell even when its address stays the same
+  (`the formula bar follows the active cell after deleting a %s and undoing`).
   `a whole row selected after an inserted column stays in the sheet after Undo`,
   `a whole column selected after an inserted row stays in the sheet after Undo`,
   `a selected line that Undo takes away gives way to the last one, its active cell too`,
@@ -3502,6 +3504,7 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
   `the filter of the sheet takes in the rows of a block laid over its end, on the screen and in the file`,
   `the filter of the sheet switched on inside a table keeps no drag from the sheet, and goes along with that table`,
   `the filter of the sheet and a table are not laid over each other, and go along together`,
+  (`table-lines.test.ts`) `inserted columns use the first free names in the grid, formulas and file through Undo and Redo`,
   and for inserted and deleted rows and columns the cases of `a table made in the same session`,
   which also gives an inserted column the first free `ColumnN` as its name and its header, and
   leaves cells where the header row or every row of data is deleted; whole rows dragged so that

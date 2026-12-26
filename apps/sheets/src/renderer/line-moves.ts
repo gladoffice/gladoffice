@@ -36,7 +36,7 @@ import {
   FormulaRefRangeService,
   SheetInterceptorService,
 } from '@univerjs/preset-sheets-core'
-import { discreteRangeToRange, type IDiscreteRange } from '@univerjs/sheets'
+import { SetRangeValuesMutation, discreteRangeToRange, type IDiscreteRange } from '@univerjs/sheets'
 import { ISheetClipboardService, PREDEFINED_HOOK_NAME_PASTE } from '@univerjs/sheets-ui'
 import {
   AddDataValidationMutation,
@@ -52,6 +52,9 @@ import { SheetDataValidationModel } from '@univerjs/sheets-data-validation'
 import {
   AddSheetTableMutation,
   DeleteSheetTableMutation,
+  SetSheetTableMutation,
+  TableColumnDataTypeEnum,
+  type ISetSheetTableMutationParams,
   TableManager,
 } from '@univerjs/preset-sheets-table'
 import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
@@ -471,6 +474,40 @@ export function installLineMoves(
     const add = ({ redos, undos }: Mutations) => {
       rules.redos.push(...redos)
       rules.undos.push(...undos)
+    }
+    // Univer overlays the table name on the raw header. Both must match the saved column.
+    for (const { id, params } of result.redos) {
+      if (id !== SetSheetTableMutation.id) continue
+      const { subUnitId, tableId, config } = params as ISetSheetTableMutationParams
+      const op = config.rowColOperation
+      if (op?.operationType !== 'insert' || op.rowColType !== 'column') continue
+      const table = injector.get(TableManager).getTableById(unitId, tableId)!
+      const { startRow, startColumn } = table.getRange()
+      const sheet = workbook.getSheetBySheetId(subUnitId)!
+      const taken = new Set(
+        Array.from({ length: table.getColumnsCount() }, (_, i) =>
+          String(sheet.getCell(startRow, startColumn + i)?.v).toLowerCase(),
+        ),
+      )
+      const header: Record<number, { v: string }> = {}
+      let n = 1
+      op.columnsJson = Array.from({ length: op.count }, (_, i) => {
+        while (taken.has(`column${n}`)) n++
+        const displayName = `Column${n++}`
+        header[op.index + i] = { v: displayName }
+        return {
+          id: generateRandomId(),
+          displayName,
+          dataType: TableColumnDataTypeEnum.String,
+          formula: '',
+          meta: {},
+          style: {},
+        }
+      })
+      rules.redos.push({
+        id: SetRangeValuesMutation.id,
+        params: { unitId, subUnitId, cellValue: { [startRow]: header } },
+      })
     }
     const validations =
       injector.has(SheetDataValidationModel) && injector.get(SheetDataValidationModel)

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // docs/spec/editors/spreadsheet.md, Selection past the edge.
+import { merge } from 'rxjs'
 import { afterAll, afterEach, beforeEach, expect, it } from 'vitest'
 import { ICommandService, RANGE_TYPE } from '@univerjs/core'
 import {
@@ -141,3 +142,33 @@ it('a merged cell at the edge stays selected whole after Undo', async () => {
   await f.command('sheet.command.clear-selection-content')
   expect(sheet.getCellRaw(0, last - 1)?.v ?? null).toBeNull()
 })
+
+it.each(['column', 'row'] as const)(
+  'the formula bar follows the active cell after deleting a %s and undoing',
+  async (axis) => {
+    f.worksheet.getRange('A1:B2').setValues([
+      ['Old', 'Right'],
+      ['Below', 'End'],
+    ])
+    const service = selections()
+    let shown: unknown
+    // The three selection streams Univer's editor reads in _initSelectionChangeListener.
+    const sub = merge(
+      service.selectionMoveEnd$,
+      service.selectionSet$,
+      service.selectionMoveStart$,
+    ).subscribe((items) => {
+      const primary = items?.at(-1)?.primary
+      if (primary) shown = f.worksheet.getRange(primary.actualRow, primary.actualColumn).getValue()
+    })
+    selectLine(axis, 0)
+    expect(shown).toBe('Old')
+    if (axis === 'column') f.worksheet.deleteColumns(0, 1)
+    else f.worksheet.deleteRows(0, 1)
+    await settle()
+    expect(shown).toBe(axis === 'column' ? 'Right' : 'Below')
+    await undo()
+    expect(shown).toBe('Old')
+    sub.unsubscribe()
+  },
+)

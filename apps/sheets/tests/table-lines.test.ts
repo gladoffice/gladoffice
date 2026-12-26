@@ -389,3 +389,35 @@ describe("a deletion the save cannot write is refused at once: a file's table", 
     expect(parts[SHEET]).toContain('<v>100</v>')
   })
 })
+
+it('inserted columns use the first free names in the grid, formulas and file through Undo and Redo', async () => {
+  f = await editWorkbook(client, withTable())
+  await insertColumn(1)
+  f.worksheet.insertColumnsBefore(1, 2)
+  const headers = () => {
+    const [table] = f.runtime.univer
+      .__getInjector()
+      .get(TableManager)
+      .getTablesBySubunitId(f.workbook.getId(), 'data')
+    return [
+      Array.from(
+        { length: table!.getColumnsCount() },
+        (_, i) => f.worksheet.getSheet().getCellRaw(0, i)?.v,
+      ),
+      f.worksheet.getRange(0, 0, 1, table!.getColumnsCount()).getValues()[0],
+    ]
+  }
+  const names = ['Item', 'Column2', 'Column3', 'Column1', 'Amount']
+  expect(headers()).toEqual([names, names])
+  await f.command('univer.command.undo')
+  const before = ['Item', 'Column1', 'Amount']
+  expect(headers()).toEqual([before, before])
+  await f.command('univer.command.redo')
+  expect(headers()).toEqual([names, names])
+  readsTable('Sales[Column2]')
+  expect((await formulas()).file).toEqual(['SUM(Sales[Column2])', 'SUM(Sales[Column2])'])
+  const { parts } = await f.saved()
+  expect(
+    [...parts[tablePart(0)]!.matchAll(/<tableColumn .*?name="([^"]+)"/g)].map((m) => m[1]),
+  ).toEqual(names)
+})

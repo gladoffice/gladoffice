@@ -488,3 +488,14 @@ describe('table references', () => {
     expect(value(again, 'Ledger', 'J11')).toBe(1059)
   }, 120_000)
 })
+
+it('SUM reads an inserted column by its generated name before and after saving', async () => {
+  const b = await liveWorkbook(tablesBook())
+  await perform(b, insert('Stock', 1, 2, 'column'))
+  await put(b, 'Stock', 'C2', 17)
+  await perform(b, typed('Ledger', 0, 18, '=SUM(Items[Column2])'))
+  await b.settle()
+  expect(value(b, 'Ledger', 'S1')).toBe(17)
+  const again = await liveWorkbook(await b.save(), 'again.xlsx')
+  expect(value(again, 'Ledger', 'S1')).toBe(17)
+})
