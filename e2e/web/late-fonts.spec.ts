@@ -54,7 +54,9 @@ const wideFallback = async ([variable, font]: readonly [string, string]) => {
     "@font-face { font-family: 'Wide'; src: url('/wide-fallback.ttf'); size-adjust: 300%; }"
   document.head.append(style)
   document.documentElement.style.setProperty(variable, `'${font}', 'Wide'`)
-  await document.fonts.load("16px 'Wide'", 'aж')
+  // WebKit finds no face while a style sheet of the page is on its way, and asks for none later
+  while (!(await document.fonts.load("16px 'Wide'", 'aж')).length)
+    await new Promise((painted) => requestAnimationFrame(painted))
 }
 
 /** Whether the page or frame `root` is in has loaded a face of `family` that covers `char`. */
