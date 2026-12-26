@@ -548,9 +548,11 @@ it.each([
 it('dragging a paragraph past a nested table keeps the control around the table alone', async () => {
   const moved = p(run('Moved'))
   const held = control(inner('Inner'))
-  const file = await edit(await buildDocx({ bodyXml: table(moved + held + p(run('After'))) }))
+  const approval = control('').replace('val="5"', 'val="6"')
+  const after = approval + p(run('After'))
+  const file = await edit(await buildDocx({ bodyXml: table(moved + held + after) }))
   dragPastTable(file)
-  expect((await file.save()).xml).toContain(held + moved)
+  expect((await file.save()).xml).toContain(held + moved + after)
 })
 
 it('a paragraph put between a nested table and the text after it stays there', async () => {

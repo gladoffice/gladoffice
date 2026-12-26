@@ -1119,8 +1119,10 @@ one line, and on its own lines once it wraps`; (`cell-editor-live.test.ts`) `clo
 without a change never changes the cell`, `an edit in the cell editor`;
       (`sheets-csv-save.spec.ts`) `a cell keeps its text and line breaks through Enter without
 typing, Ctrl+Enter and Replace All`.
-  - **Fill up and left.** Copy Cells repeats the original block in order, even after Series.
-    A partial repeat takes the end of the block. Each formula shifts from its own source cell.
+  - **Fill.** Copy Cells repeats the original block in order, even after Series.
+    A partial repeat up or left takes the end of the block. Each formula shifts from its own source cell.
+    In all four directions, Copy Cells and Series skip filtered rows in both ranges and include
+    manually hidden rows (`Fill skips filtered rows but counts hidden rows`).
     Acceptance (`table-paste.test.ts`) includes `Fill upwards shifts relative references`,
     `Fill left shifts each formula to its destination` and
     `Copy Cells after Series upwards repeats the original values`.
@@ -1772,8 +1774,10 @@ where it is when lines under it are hidden`). A print area of hidden cells alone
       `Page Break Preview gives hidden rows and columns no size` (they took their full size
       there until 2026-12-24).
     - **A chart that is not ready.** Print, Export PDF and the AI's printed render wait 3
-      seconds for installation, then up to 15 seconds for charts to mount and read their
-      series or for picture bytes (`a print waits for a chart's data past two seconds`), then go on
+      seconds for installation, then up to 2 seconds for layout. They wait up to 15 seconds
+      for charts still mounting or reading their series and for picture bytes still loading
+      (`a print waits for a chart's data past two seconds`,
+      `a ready chart gives a hairline no extra time`), then go on
       without the ones still missing. The status after the print or export says so, as do the
       notice of an agent's export and the text of the AI's render; until 2026-12-24 nothing did.
       One outside the print area is not counted. The AI waits for the first install, even if it
