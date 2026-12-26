@@ -278,8 +278,8 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
   - Desktop
     - [x] Windows: running the installer by hand over an open GladOffice closes it after one OK/Cancel box, without asking about unsaved work (needs our own customCheckAppRunning) — done, file-associations.nsh; the run of the real installer on Windows is still owed
     - [x] Windows: GladOffice reopened while an update installs is closed by the installer without a question — done, file-associations.nsh; the run of the real installer on Windows is still owed
-    - [ ] Windows, mixed languages: it is unproven that no corrections are offered on right words; read spell.spec.ts's log
-    - [ ] Built AppImage: check that usr/lib holds only libnotify and that a notification shows
+    - [x] Windows, mixed languages: it is unproven that no corrections are offered on right words; read spell.spec.ts's log Read on 2026-12-26: `parcel` was offered as `Marcel`; with two or more languages Windows now offers none (after dev.6).
+    - [ ] Built AppImage: check that usr/lib holds only libnotify and that a notification shows The first half is tested in every Desktop suite; left: the notification, by hand.
     - [x] Menu Paste cannot read the clipboard: decide whether it may, on the person's click and only on our own page — done, e8d7636daf: it may
   - Shell
     - [x] Windows-1250, 1251 and 1253 are not offered as encodings, and long CJK UTF-16 without a byte-order mark reads as binary — done, 10fd4ab0d7

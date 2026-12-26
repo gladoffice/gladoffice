@@ -660,8 +660,9 @@ menu; there is no page API for more).
   page draws no line of its own, and the only one is Chromium's, in the editor with the focus.
   Known limits there: text boxes never have a line, headers and footers only while they are
   edited; with only system-checked languages the menu's suggestions and Add to Dictionary never
-  show; with a mix they can show on a correct word (not proven: `spell.spec.ts` prints what a
-  Windows with English of its own and a Hunspell German answers).
+  show, nor with two or more languages: with English and a Hunspell German, `parcel` was offered
+  as `Marcel` (`spell.spec.ts` on Windows, 2026-12-26; Tests: `on Windows two languages offer no
+corrections, as they came for a right word`).
   Linux uses Chromium's Hunspell dictionaries from our own font site (Linux dictionaries,
   below): the language in use (at first the app language's, Chromium's own choice) is held
   until the no-network switch is read and the request guard is on (`resume()`), then
