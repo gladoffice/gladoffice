@@ -298,6 +298,7 @@ export function readPivotSourceGrid(
   },
   date1904: boolean,
   valueFields: readonly string[] = [],
+  fields?: PivotDefinition['fields'],
 ): (string | number | boolean | null)[][] {
   const rawValues = range.getRawValues() as (string | number | boolean | null)[][]
   const valueColumns = new Set(
@@ -306,10 +307,12 @@ export function readPivotSourceGrid(
     ),
   )
   const patterns = range.getNumberFormats()
+  const members = fields?.map(({ sharedItems }) => new Set(sharedItems.map(String)))
   return rawValues.map((row, rowOffset) =>
     row.map((value, columnOffset) => {
       // Measures must remain numeric; currency display strings aggregate as blanks.
       if (rowOffset > 0 && valueColumns.has(columnOffset)) return value
+      if (typeof value === 'number' && members?.[columnOffset]?.has(String(value))) return value
       const pattern = patterns[rowOffset]?.[columnOffset] ?? ''
       return pivotLabel(value, pattern, date1904) ?? value
     }),

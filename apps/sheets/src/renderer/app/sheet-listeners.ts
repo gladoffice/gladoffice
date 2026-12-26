@@ -41,9 +41,12 @@ import {
   type IWorksheetData,
 } from '@univerjs/core'
 import type { CellBounds } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { renameSheetInFormula } from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import {
   type CellRange,
   recordSheetDuplicate,
+  recordSparklineAdd,
+  toSaveSparklineAdds,
   recordSheetInsert,
   recordSheetRemove,
   recordSheetOrderChange,
@@ -96,7 +99,7 @@ import { cellMoveOf, recordCellMove } from '../cell-moves'
 import { watchCutTables } from '../table-references'
 import { onlyFollows } from '../line-moves'
 import { sharedFormulaResolverFor } from '../shared-formula-journal'
-import { mapProtectedRanges } from '../moved-file-state'
+import { mapProtectedRanges, nameNow } from '../moved-file-state'
 import { shiftPinnedCells } from '../formula-closure'
 import { t } from '../i18n/locale'
 import { runningCommand } from './running-command'
@@ -251,6 +254,19 @@ export function installJournalListener(deps: JournalListenerDeps) {
         const source = runningCommand.copySource
         if (source !== undefined) {
           recordSheetDuplicate(state.editJournal, id, name, source)
+          const before = nameNow(state, source)
+          for (const group of toSaveSparklineAdds(state.editJournal)) {
+            if (group.sheetId !== source) continue
+            recordSparklineAdd(state.editJournal, {
+              ...group,
+              id: `${id}:${state.editJournal.sparklineAdds.length}`,
+              sheetId: id,
+              cells: group.cells.map(({ cell, sourceRef }) => ({
+                cell,
+                sourceRef: renameSheetInFormula(sourceRef, before, name),
+              })),
+            })
+          }
           inheritDuplicateFileState(state, id, source)
           copyTablesAndFilters(runtime, state, params.sheet!, source)
           if (holdsVisuals(state, source)) setMessage(t('appDuplicateVisuals'))

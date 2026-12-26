@@ -87,6 +87,17 @@ it('Undo frees the name of a table, and the file saves after each step', async (
   expect(await savedNames()).toEqual(['Table1', 'Table2', 'Table3'])
 })
 
+it('a copied sheet reads its added sparklines from its own cells', async () => {
+  f = await editWorkbook(client, madeWorkbook())
+  await run(
+    { op: 'add_sparkline', sheetId: 'data', type: 'line', dataRange: 'B2:D2' },
+    { op: 'duplicate_sheet', sheetId: 'data', name: 'Copy' },
+  )
+  const { parts } = await f.saved()
+  expect(parts['xl/worksheets/sheet1.xml']).toContain('$B$2:$D$2')
+  expect(parts['xl/worksheets/sheet3.xml']).toContain('Copy!$B$2:$D$2')
+})
+
 it('Undo of a sheet copy frees its table names', async () => {
   f = await editWorkbook(client, madeWorkbook())
   await run(table('A1:A10', 'Sales'))
