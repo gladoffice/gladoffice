@@ -617,7 +617,8 @@ error in the range is refused, never plotted as 0`.
 Ships in Alpha (CLI/MCP parity SH2, 2026-12-06). `sheet apply` edits the Excel tables, shapes
 and visuals a workbook already holds, addressed by what `sheet read` lists: a table by its
 name (`features.tables`), a shape or picture by its id (`features.visuals`, `visual-3`), a
-chart by its id or part (`features.charts`).
+chart by its id or part (`features.charts`). A group contributes its children only
+(`sheet read lists the shapes in a group without its frame`).
 
 - **Table rows and columns** are whole sheet rows and columns, as the editor inserts them:
   `addTableRow` inserts before data row `row` (1-based under the header; omitted, after the

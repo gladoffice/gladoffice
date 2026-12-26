@@ -1731,7 +1731,8 @@ but not for ever`). One set not to size with the cells (`editAs` `oneCell` or `a
       for one nobody moved when lines under it (or, for a fixed one, before it) were hidden, shown,
       filtered or resized and its own ends no longer give that size. The same holds for a
       group's outer frame and for slicers (`a group and a slicer keep their end markers at the
-      same height after hiding rows`). Every other drawing stays as it is (`kept-size-save.test.ts`,
+same height after hiding rows`). Print and PDF expect only the group's children
+      (`a group prints its contents without a missing visual warning`). Every other drawing stays as it is (`kept-size-save.test.ts`,
       `the save leaves the ends of a picture alone while its own
 still give its size`). A turned shape that sizes with its cells
       keeps its size and place on screen when lines under it are hidden (`a turned shape stays
@@ -1951,12 +1952,15 @@ user's reach the print, but not with fit to pages`.
   (`fillsUnmarked`, as in `=B2:B5*2` or `=ROUND(B2:B5,1)`). A sum over the range, a range
   given to a LAMBDA (`=LAMBDA(a,SUM(a))(A1:A3)`) or an explicit intersection with `@` stays an
   ordinary formula. When another write in the batch blocks the result of an element-wise
-  formula over one range, the CLI and MCP keep the formulas and name the cells with
-  `#SPILL!` in the `formula_error` warning.
+  formula, the CLI and MCP keep the formulas and name the cells with
+  `#SPILL!` in the `formula_error` warning only when the spill dimensions are clear.
+  Repeated uses of the same range in an IF test and its result count once. An array
+  constant beside a sum does not take the dimensions of the range summed.
   Acceptance (`packages/xlsx-gateway/tests/glad/spill-rule.test.ts`)
   `a formula that fills more cells without a spilling function is told, one value never`;
   (`packages/cli/tests/xlsx-recalculation.test.ts`) `a written formula that fills more cells is saved as a dynamic array`,
-  `sheet apply names only the blocked arrays in a column of formulas`.
+  `sheet apply names only the blocked arrays in a column of formulas`,
+  `sheet apply warns for a blocked IF but ignores the range inside SUM`.
   Acceptance (`packages/xlsx-gateway/tests/formula-shift.test.ts`):
   `a formula whose result is a spill reference is marked as a dynamic array`,
   `a spill reference inside a function call does not mark the formula`;
@@ -3017,7 +3021,9 @@ not scroll the grid; at the edge it does`.
 the sheet tabs opens no sheet; a tap and a held finger do`; E2E `Sheets: a swipe over the sheet tabs
 opens no sheet, a tap does`). A swipe starting on cells glides to a stop after release. A touch,
   the grid edge, reduced motion or closing the workbook stops it. Two fingers over cells zoom
-  from 10% to 400%, keeping the same point under their middle. Acceptance
+  from 10% to 400%, keeping the same point under their middle. Returning to the saved
+  zoom clears the zoom edit (`returning to the original zoom leaves no unsaved change`,
+  `ribbon-view-review.test.ts`). Acceptance
   (`apps/sheets/tests/touch-scroll.test.ts`): `a swipe glides more slowly to a stop`,
   `a touch stops the glide`, `the grid edge stops the glide`, `reduced motion stops the glide`,
   `closing the workbook stops the glide`, `a swipe the system cancels does not glide`,
@@ -3323,9 +3329,10 @@ saves its drawing and undoes`;
   the block covered goes), every reference of the chart parts and the names the editor cannot
   hold; print areas, print titles and page breaks stay where they were. Both sides ask the
   same function (`move-references.ts`). A block moved to another sheet takes its cells, formats
-  and links along. A formula it carries qualifies the old sheet's local names with that
+  and links along, including its single-cell XML mappings
+  (`a mapped cell cut to another sheet keeps its mapping`, `move-save.test.ts`). A formula it carries qualifies the old sheet's local names with that
   sheet's name and leaves workbook names alone (`a formula taken to another sheet keeps its
-  original local names`, `names-like-functions.test.ts`). Its rules go and its notes stay on the old sheet. The grid refuses a move
+original local names`, `names-like-functions.test.ts`). Its rules go and its notes stay on the old sheet. The grid refuses a move
   to another sheet if the cut contains a whole table or touches its headers or totals, including
   tables just created or on a duplicated sheet. Copy, Paste Special Values or Formats and cuts
   of body cells still work.

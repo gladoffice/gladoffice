@@ -323,7 +323,7 @@ export function moveFormula(formula: string, home: string, move: Move, movedTo =
   if (!sameSheetName(home, move.sheet) && !formula.includes('!')) return formula
   const leaves = !sameSheetName(movedTo, home)
   const target = move.kind === 'block' ? move.toSheet : move.sheet
-  const locals = leaves && move.kind === 'block' ? move.locals : undefined
+  const locals = leaves && move.kind === 'block' && move.locals?.length ? move.locals : undefined
   const parameters = locals && parameterPrefixes(formula)
   return rewrite(formula, scanSheetRanges(formula, !!locals), ({ first, second, separator }) => {
     const { qualifier, name, end } = first

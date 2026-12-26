@@ -150,6 +150,22 @@ export function moveSheetParts(worksheetXml: string, sheet: string, move: Move):
   )
 }
 
+export function receivedMappings(
+  xml: string,
+  dest: string | undefined,
+  move: Extract<Move, { kind: 'block' }>,
+) {
+  const { sheet, toSheet } = move
+  const root = treeOf(xml).children[0]!
+  const taken = root.children.filter((node) => tagAfter(node, sheet, move) === null)
+  const local = { ...move, toSheet: sheet }
+  const cells = taken.flatMap((node) => elementAfter(xml, node, sheet, local)).join('')
+  if (!dest) return xml.slice(0, root.contentStart) + cells + xml.slice(root.contentEnd)
+  const kept = moveSheetParts(dest, toSheet, move)
+  const at = treeOf(kept).children[0]!.contentEnd
+  return kept.slice(0, at) + cells + kept.slice(at)
+}
+
 /** The cells can be a hundred megabytes, and are read by others. */
 function aroundCells(worksheetXml: string, edit: (xml: string) => string): string {
   const from = /<sheetData\b[^>]*>/.exec(worksheetXml)?.index ?? -1

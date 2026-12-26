@@ -3,6 +3,7 @@
 // (docs/spec/editors/spreadsheet.md, What moves with rows and columns).
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
+import { parseRange } from '../src/domain/cell-address'
 import { applyCellEditsToXlsx } from '../src/gateway/xlsx-gateway'
 import type { StructuralOp } from '../src/gateway/xlsx-structure'
 
@@ -48,7 +49,7 @@ const PARTS: Record<string, string> = {
   ),
   'xl/connections.xml': `<connections xmlns="${MAIN}"><connection id="1" name="Query" type="1"><dbPr connection="DSN=x"/><parameters count="1"><parameter name="p" parameterType="cell" cell="Data!$A$5"/></parameters></connection></connections>`,
   'xl/worksheets/sheet1.xml': sheet(
-    '<row r="5"><c r="A5"><v>1</v></c></row><row r="6"><c r="A6"><v>2</v></c>' +
+    '<row r="5"><c r="A5"><v>1</v></c><c r="E5"><v>42</v></c></row><row r="6"><c r="A6"><v>2</v></c>' +
       '<c r="B6"><f t="dataTable" ref="B6:B7" dt2D="0" dtr="0" r1="A5"/><v>3</v></c></row>' +
       '<row r="7"><c r="B7"><v>4</v></c><c r="E7"><v>1</v></c></row><row r="8"><c r="E8"><v>2</v></c></row>',
     '<drawing r:id="rId1"/><legacyDrawing r:id="rId2"/>',
@@ -138,6 +139,16 @@ it('XML cells, a named view and the embedded area follow rows, columns and a blo
   expect(view).toContain('<columnFilter colId="3"><filter colId="3"/>')
   expect(view).toContain('<sortRule colId="3"><sortCondition ref="G10:G12"/>')
   expect(await part('xl/workbook.xml')).toContain('<oleSize ref="D10:G12"/>')
+})
+
+it('a mapped cell cut to another sheet keeps its mapping', async () => {
+  const part = await save([
+    { kind: 'move-range', toSheet: 'Report', from: parseRange('E5'), to: parseRange('B3') },
+  ])
+  expect(await part('xl/worksheets/sheet2.xml')).toContain('<c r="B3"><v>42</v></c>')
+  expect(await part('xl/worksheets/_rels/sheet1.xml.rels')).not.toContain('tableSingleCells')
+  expect(await part('xl/worksheets/_rels/sheet2.xml.rels')).toContain('tableSingleCells')
+  expect(await part('xl/tables/cells.xml')).toBe(PARTS['xl/tables/cells.xml']!.replace('E5', 'B3'))
 })
 
 it('deleting the last mapped cell drops its part and leaves the named view', async () => {
