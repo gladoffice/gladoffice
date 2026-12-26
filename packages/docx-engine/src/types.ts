@@ -2355,6 +2355,7 @@ export interface Block {
   bookmarks?: string[]
   /** Word internal bookmarks (_Ref/_Toc/_Hlk…): hidden from UI, re-emitted on rebuild so REF/TOC anchors survive editing */
   hiddenBookmarks?: string[]
+  bookmarkEnds?: string[]
   /** Cross-paragraph comment ranges: ids whose start falls in this paragraph only (end is in a later one). Re-emitted at paragraph start on rebuild to avoid orphaned endpoints */
   commentStarts?: string[]
   /** Cross-paragraph comment ranges: ids whose end falls in this paragraph only. end+reference are re-emitted at paragraph end on rebuild */
@@ -2838,6 +2839,7 @@ export interface GeneratedBlock {
   bookmarks?: string[]
   /** internal (_-prefixed) bookmark names, re-emitted before `bookmarks` */
   hiddenBookmarks?: string[]
+  bookmarkEnds?: string[]
   /** cross-paragraph comment range starts to re-emit at paragraph start */
   commentStarts?: string[]
   /** cross-paragraph comment range ends (+reference) to re-emit at paragraph end */
