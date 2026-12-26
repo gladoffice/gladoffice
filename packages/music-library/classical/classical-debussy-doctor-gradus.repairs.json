@@ -54,34 +54,10 @@
     "scoreIssues": [],
     "deviations": [
       {
-        "kind": "approximated",
-        "part": "PIANO",
-        "measure": 44,
-        "what": "backup before measure start clamped"
-      },
-      {
-        "kind": "approximated",
-        "part": "PIANO",
-        "measure": 47,
-        "what": "backup before measure start clamped"
-      },
-      {
         "kind": "kept",
         "part": "PIANO",
         "measure": 75,
         "what": "detached-legato"
-      },
-      {
-        "kind": "approximated",
-        "part": "PIANO",
-        "measure": 44,
-        "what": "overfull measure lengthened to 2316 ticks to keep its notes"
-      },
-      {
-        "kind": "approximated",
-        "part": "PIANO",
-        "measure": 47,
-        "what": "overfull measure lengthened to 3072 ticks to keep its notes"
       },
       {
         "kind": "approximated",
@@ -408,42 +384,9 @@
       {
         "kind": "approximated",
         "part": "PIANO",
-        "measure": 44,
-        "what": "voice gap filled with rests",
-        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
-      },
-      {
-        "kind": "approximated",
-        "part": "PIANO",
-        "measure": 44,
-        "what": "underfull voice padded with rests",
-        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
-      },
-      {
-        "kind": "approximated",
-        "part": "PIANO",
-        "measure": 47,
-        "what": "underfull voice padded with rests",
-        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
-      },
-      {
-        "kind": "approximated",
-        "part": "PIANO",
         "measure": 47,
         "what": "voice gap filled with rests",
         "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
-      },
-      {
-        "kind": "approximated",
-        "part": "PIANO",
-        "measure": 47,
-        "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "dropped",
-        "part": "PIANO",
-        "measure": 47,
-        "what": "event with no duration remaining in the bar"
       },
       {
         "kind": "approximated",
@@ -744,6 +687,22 @@
       "field": "composer",
       "from": null,
       "to": "Claude Debussy"
+    }
+  ],
+  "repairs": [
+    {
+      "part": "PIANO",
+      "measure": 44,
+      "what": "notes written before the measure start put into the gap of their length in their own voice; the wrong backup and forward removed",
+      "evidence": "the file's own durations; no printed score read",
+      "source": "the score file (library/scores), not the recorded input"
+    },
+    {
+      "part": "PIANO",
+      "measure": 47,
+      "what": "notes written before the measure start put into the gap of their length in their own voice; the wrong backup and forward removed",
+      "evidence": "the file's own durations; no printed score read",
+      "source": "the score file (library/scores), not the recorded input"
     }
   ]
 }
