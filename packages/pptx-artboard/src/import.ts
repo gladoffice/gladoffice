@@ -35,8 +35,8 @@ import { assertXmlPartsWithinLimit } from '@gladoffice/platform/zip-parts'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import { readMediaTiming } from './media-timing'
-import { hiddenIds, masterWithHidden, slideWithHidden } from './hidden'
-import { slideOfOwnIds } from './shape-ids'
+import { hiddenIds } from './hidden'
+import { masterOfOwnIds, slideOfOwnIds } from './shape-ids'
 import { readTransitionSound } from './sounds'
 import { compatReasons } from './compat'
 import { equationPictures } from './equations'
@@ -223,7 +223,7 @@ async function importDeck(
   // an XML part no parser here could hold (docs/spec/quality.md, Malformed files)
   assertXmlPartsWithinLimit(bytes)
   // the parse, too, gives the page back after each slide (presentation.md, Opening PowerPoint files)
-  const opened = await openPptx(bytes, yieldToMain)
+  const opened = await openPptx(bytes, yieldToMain, true)
   const source: PptxSource = { pages: {} }
   const { deck, archive } = opened
   // PowerPoint 365 3D models: their reader loads only for a deck with a GLB part, so the
@@ -382,8 +382,7 @@ async function importDeck(
   // PowerPoint files): a large deck is no single long task
   doc.pages = []
   for (const index of deck.slides.keys()) {
-    slideOfOwnIds(opened, index)
-    doc.pages.push(importSlide(slideWithHidden(opened, index), index))
+    doc.pages.push(importSlide(slideOfOwnIds(opened, index), index))
     opts.progress?.(index + 1, deck.slides.length)
     await yieldToMain()
   }
@@ -400,7 +399,7 @@ async function importDeck(
   const masterReport = new Map<string, ImportReportItem>()
   source.masters = {}
   const masters = group.flatMap((part): MasterPage[] => {
-    const partSlide = masterWithHidden(archive, part.partPath)
+    const partSlide = masterOfOwnIds(archive, part.partPath)
     if (!partSlide) return []
     const byId = new Map<string, SlideElement>()
     indexElements(partSlide.elements, byId)

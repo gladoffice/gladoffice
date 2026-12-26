@@ -18,6 +18,7 @@ import {
   listSlideLayouts,
   materializeSlide,
   openPptx,
+  savePptx,
   patchSlideXml,
   reparseDeck,
   setSlideAdvanceTime,
@@ -49,7 +50,7 @@ import { nearestEffect } from './nearest-effect'
 import { writeNotes } from './notes'
 import { asMain, holdSequences, releaseSequences, triggerIds, triggerSequences } from './triggers'
 import { writeComments } from './comments'
-import { hideInPlace, packPptx, slideWithHidden } from './hidden'
+import { hideInPlace } from './hidden'
 import { separateCreationIds, slideOfOwnIds } from './shape-ids'
 import { writeTheme } from './theme'
 import { writeDefaultShape } from './defaults'
@@ -114,7 +115,7 @@ export function savePptxOnto(
 async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOptions): Saved {
   const load = options.loadImage ?? loadDataUrl
   const notice: ExportNotice[] = []
-  let opened = await openPptx(base.bytes)
+  let opened = await openPptx(base.bytes, undefined, true)
   // a deck saved with no slides has none to insert new ones after; without a layout to seed
   // one on, it exports afresh. Unedited, it stays as it was: the blank page the editor
   // shows for it is not a slide of the file
@@ -188,7 +189,6 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     }
     // `from` names its shapes by the ids the import gave them
     separateCreationIds(slideOfOwnIds(opened, index))
-    slideWithHidden(opened, index)
     const old = {
       ...asOpened,
       elements: hideInPlace(opened.deck.slides[index]!, page.elements, asOpened.elements, from),
@@ -575,7 +575,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   // Loop until Esc, only when it changed
   if (!!doc.show?.loop !== !!base.snapshot.show?.loop) writeShowLoop(opened, !!doc.show?.loop)
   if (!same(doc, base.snapshot)) await dropOldContentFrom(opened.archive.entries, 'pptx')
-  return { bytes: await packPptx(opened), notice, source }
+  return { bytes: await savePptx(opened), notice, source }
 }
 
 /** the page's groups, nested ones too, and the elements in them */

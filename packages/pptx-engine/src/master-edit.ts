@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Slide master / layout edit view support (6.16).
  *
@@ -112,7 +114,7 @@ export function parseMasterPart(archive: PackageArchive, partPath: string): Slid
   const xml = archive.readText(partPath)
   if (!xml) return null
   const { isMaster, masterPath, masterXml, theme } = partThemeChain(archive, partPath, xml)
-  const ctx: ParseContext = {}
+  const ctx: ParseContext = { includeHidden: archive.includeHidden }
   if (theme) ctx.theme = theme
   ctx.mediaRels = partMedia(archive, partPath)
   ctx.tableStyles = archive.readText('ppt/tableStyles.xml') ?? undefined

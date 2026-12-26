@@ -18,7 +18,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 181           |
-| pptx-engine  | `6f20ab6380`    | 213           |
+| pptx-engine  | `6f20ab6380`    | 226           |
 | pptx-ops     | `6f20ab6380`    | 37            |
 | pptx-render  | `6f20ab6380`    | 27            |
 | xlsx-gateway | `6f20ab6380`    | 2532          |
@@ -159,7 +159,8 @@ that no test misses. A whole engine takes hours.
   numbered list goes on counting over a page break. Tests: `tests/glad/margins.test.ts`,
   `tests/glad/list-over-pages.test.ts`.
 - `src/analyze/furniture.ts`, `src/analyze/footnotes.ts`: a repeated line leaves the page only when
-  the header or footer carries it; a two-page document has headers too. Tests:
+  the header or footer carries it; a two-page document has headers too. Page numbers must
+  line up at the page edge (`src/glad/page-numbers.ts`). Tests:
   `tests/glad/furniture.test.ts`, and `tests/furniture.test.ts`, where upstream expects one copy
   to stay.
 - `src/analyze/vector.ts`: a watermark over the text is not rasterized with it, nor a small table
@@ -192,6 +193,9 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
   `tests/glad/zip-limits.test.ts`, `tests/glad/browser-boundary.test.ts`. GenOffice's names for its
   SmartArt are read as ours, and an edited diagram's parts written so (`src/glad/diagram-ids.ts`,
   `src/dgm-write.ts`). Test: `tests/glad/diagram-ids.test.ts`.
+- `src/index.ts`, `src/zip.ts`, `src/parse.ts`, `src/master-edit.ts`: `includeHidden` lets the editor
+  read hidden shapes in slides, masters and layouts. Tests: `packages/pptx-artboard/tests/hidden.test.ts`
+  and `packages/pptx-artboard/tests/masters.test.ts`.
 - `src/parse.ts`, `src/placeholder.ts`, `src/theme.ts`: the parser that keeps a master's and a
   theme's tree for every slide. Tests: `tests/glad/parse-memo.test.ts`,
   `packages/pptx-artboard/tests/save-parses.test.ts`. In `parse.ts` also a SmartArt node filled with a picture. Test:

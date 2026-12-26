@@ -3,6 +3,7 @@
 // (docs/spec/pptx-mapping.md, Hidden objects).
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
+import { parseSlide } from '@gladoffice/pptx-engine'
 import {
   createDocument,
   createShape,
@@ -47,6 +48,21 @@ const shown = (els: CanvasElement[]): string =>
     .join(' ')
 
 describe('hidden objects', () => {
+  it('includeHidden reads a hidden group and its child without changing their XML', async () => {
+    const xml = group(5, box(6, 'One', ' hidden="1"'), ' hidden="1"')
+    const { base } = await open(xml)
+    const { elements } = parseSlide({
+      path: SLIDE,
+      slideXml: slide(base.bytes),
+      ctx: { includeHidden: true },
+    })
+    expect(elements[0]).toMatchObject({
+      type: 'group',
+      children: [{ name: 'One' }],
+      anchor: { originalXml: xml },
+    })
+  })
+
   it('hiding an object keeps it in the file, hidden, and changes nothing else of it', async () => {
     const { doc, base, els } = await open(box(5, 'One') + box(6, 'Two'))
     els[0]!.hidden = true

@@ -900,6 +900,7 @@ export function parseSlideFromArchive(archive: PackageArchive, slidePath: string
   const layoutXml = (chain.layoutPath ? archive.readText(chain.layoutPath) : undefined) ?? undefined
   const masterXml = (chain.masterPath ? archive.readText(chain.masterPath) : undefined) ?? undefined
   const ctx = slideThemeContext(archive, slidePath, slideXml)
+  ctx.includeHidden = archive.includeHidden
   if (layoutXml) {
     if (chain.layoutPath) ctx.layoutMediaRels = partMediaRels(archive, chain.layoutPath)
     ctx.layoutPlaceholders = parsePlaceholderMap(layoutXml, ctx.theme, ctx.layoutMediaRels)
@@ -1206,8 +1207,10 @@ export async function openPptx(
   bytes: Uint8Array,
   /** awaited after each slide's parse, so a page can give its main thread back */
   betweenSlides?: () => Promise<void>,
+  includeHidden?: boolean,
 ): Promise<OpenedPptx> {
   const archive = await PackageArchive.open(bytes)
+  archive.includeHidden = includeHidden
   const { size, slidePaths } = archive.readPresentation()
 
   const slides: Slide[] = []

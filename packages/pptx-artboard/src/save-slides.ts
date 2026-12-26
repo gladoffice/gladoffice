@@ -45,7 +45,8 @@ import type { PptxSource } from './import'
 import { placeholderRoles } from './placeholder-roles'
 import { canonical, graphic, same, unframed } from './save-compare'
 import { cxnRef, moveFrame, placementOf } from './save-elements'
-import { hideInPlace, masterWithHidden, unmark } from './hidden'
+import { hideInPlace } from './hidden'
+import { masterOfOwnIds } from './shape-ids'
 
 /** The package a deck was opened from, what each page came from, and the deck as loaded. */
 export interface PptxBase {
@@ -627,7 +628,7 @@ export async function writeMasters(
       Object.assign(map, from.elements)
       continue
     }
-    const part = masterWithHidden(opened.archive, from.part)
+    const part = masterOfOwnIds(opened.archive, from.part)
     if (!part) continue
     const now = new Map(mp.page.elements.map((e) => [e.id, e]))
     for (const was of old.page.elements) {
@@ -651,7 +652,6 @@ export async function writeMasters(
       if (mp.page.backgroundImage)
         await backgroundImage(opened, part, mp.page.backgroundImage, load)
     }
-    unmark(part)
     opened.archive.entries.set(from.part, new TextEncoder().encode(patchSlideXml(part)))
   }
 }

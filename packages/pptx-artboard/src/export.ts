@@ -38,6 +38,7 @@ import {
   insertBlankSlide,
   nextCNvPrId,
   openPptx,
+  savePptx,
   setElementLink,
   setPictureOpacity,
   setSections,
@@ -76,7 +77,7 @@ import { triggerIds } from './triggers'
 import { writeDefaultShape } from './defaults'
 import { writeGuides } from './guides'
 import { writeCustomShows } from './custom-shows'
-import { packPptx, setHidden } from './hidden'
+import { setHidden } from './hidden'
 import { SHOW_ACTIONS } from './show-links'
 import { writeShowAnimation, writeShowLoop } from './show-props'
 import { inSlideSize } from './slide-size'
@@ -571,7 +572,7 @@ async function exportDeck(
     writeShowAnimation(opened, false)
   if (doc.show?.loop) writeShowLoop(opened, true)
   nameLeftOut(doc, notice)
-  return { bytes: await packPptx(opened), notice, source }
+  return { bytes: await savePptx(opened), notice, source }
 }
 
 /** the deck's sections as PowerPoint's (p14:sectionLst) */
