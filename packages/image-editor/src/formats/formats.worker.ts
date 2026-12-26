@@ -62,7 +62,7 @@ export type LayeredReply = {
   /** what it holds that is kept, but not drawn */
   undrawn?: Loss[]
   /** what a recovery copy keeps beside its PSD */
-  own?: OwnParts
+  own?: OwnParts | undefined
 } & From
 
 /** a camera RAW's embedded JPEG and how it is turned; no `bytes` for a RAW without one */

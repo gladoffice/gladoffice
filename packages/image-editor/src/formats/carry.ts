@@ -399,7 +399,7 @@ export interface OwnParts {
   /** the save options chosen for that format */
   chosen: [SaveType, SaveOptions][]
   /** PSD has no frame timing and rounds opacity to a byte */
-  timing: Partial<Pick<LayerData, 'delay' | 'anim' | 'opacity'>>[]
+  timing: { [K in 'delay' | 'anim' | 'opacity']?: LayerData[K] | undefined }[]
   /** the names of the adjustment layers PSD has none of, which are pixels in the copy */
   flattened?: string[]
   adjustments?: { index: number; adjustment: NonNullable<LayerData['adjustment']> }[]
