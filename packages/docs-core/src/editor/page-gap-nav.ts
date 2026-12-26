@@ -3,6 +3,9 @@
 import { Extension } from '@tiptap/core'
 import { Plugin, PluginKey, Selection, TextSelection } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
+import { firstStrongDir } from '@gladoffice/platform/text-direction'
+import { zoomOf } from './extensions/pictures'
+import { anchorRange, key as gaps } from './pagination-gaps/gap-plugins'
 
 const key = new PluginKey('pageGapArrowNav')
 
@@ -247,6 +250,55 @@ function recordNativeArrow(view: EditorView, dir: -1 | 1, extend: boolean): void
   }
 }
 
+// The continuation is shifted to another sheet. Native line motion stops at the shift.
+function crossVerticalCut(view: EditorView, event: KeyboardEvent): boolean {
+  const { selection, doc } = view.state
+  if (!(selection instanceof TextSelection) || (!selection.empty && !event.shiftKey)) return false
+  const { head, $head } = selection
+  const tails = gaps.getState(view.state)!.find(head, $head.end(), (s) => s.dy !== undefined)
+  const next = tails.find((t) => t.from > head)
+  if (!next) return false
+  const block = view.nodeDOM($head.before()) as HTMLElement
+  if (!block.classList.contains('doc-vert-block')) return false
+  const up = block.classList.contains('doc-vert-btLr')
+  if (event.key !== (up ? 'ArrowRight' : 'ArrowLeft')) return false
+  const range = anchorRange()
+  const glyph = (pos: number) => {
+    const start = view.domAtPos(pos, 1)
+    const end = view.domAtPos(pos + 1, -1)
+    range.setStart(start.node, start.offset)
+    range.setEnd(end.node, end.offset)
+    return range.getBoundingClientRect()
+  }
+  const reversed = () => up !== (firstStrongDir(range.toString()) === 'rtl')
+  const caret = glyph(head)
+  const top = reversed() ? caret.bottom : caret.top
+  const sameLine = (a: DOMRect, b: DOMRect) =>
+    Math.min(a.right, b.right) - Math.max(a.left, b.left) > Math.min(a.width, b.width) / 2
+  if (head < next.from - 1 && !sameLine(caret, glyph(next.from - 1))) return false
+  const here = tails.find((t) => t.from <= head && head < t.to)
+  const y = top + (next.spec.dy - (here?.spec.dy ?? 0)) * zoomOf(block)
+  const first = glyph(next.from)
+  let pos = next.from
+  let best = Infinity
+  for (let i = next.from; i < next.to; i++) {
+    const r = i === next.from ? first : glyph(i)
+    if (!sameLine(first, r)) break
+    const dy = y - (r.top + r.height / 2)
+    const distance = Math.abs(dy) - r.height / 2
+    if (distance < best) {
+      best = distance
+      pos = i + Number(reversed() ? dy < 0 : dy > 0)
+    }
+    if (distance <= 0) break
+  }
+  // never between the halves of an emoji
+  if (/^[\uDC00-\uDFFF]/.test(doc.textBetween(pos, pos + 1))) pos++
+  const target = TextSelection.create(doc, event.shiftKey ? selection.anchor : pos, pos)
+  view.dispatch(view.state.tr.setSelection(target).scrollIntoView())
+  return true
+}
+
 export const PageGapNavExtension = Extension.create({
   name: 'pageGapArrowNav',
 
@@ -256,8 +308,10 @@ export const PageGapNavExtension = Extension.create({
         key,
         props: {
           handleKeyDown(view, event) {
-            if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return false
             if (event.altKey || event.ctrlKey || event.metaKey) return false
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
+              return crossVerticalCut(view, event)
+            if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return false
             const dir = event.key === 'ArrowDown' ? 1 : -1
             const handled = crossPageGap(view, dir, event.shiftKey)
             if (handled) nativeArrow = null

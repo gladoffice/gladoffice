@@ -230,14 +230,7 @@ export function createDocumentLayout(
 
   const footnoteBandsOf = $derived.by(() => {
     void [panels.footnotes, hf.hfSections, st.section, noteRenderInfoOf, noteNo, blockByDocxIndex]
-    return (
-      docxIndex: number | undefined,
-      el: HTMLElement | undefined,
-    ): NonNullable<BlockMeta['footnoteBands']> => {
-      if (panels.footnotes.length === 0) return []
-      const ids = footnoteIdsOf(docxIndex, el)
-      const sec = ids.length > 0 && sectionSettingsOf(el)
-      if (!sec) return []
+    return (ids: string[], sec: SectionSettings) => {
       // the once-per-page separator is charged by the pagination engine, not per block
       return ids.map((id) => {
         const index = panels.footnotes.findIndex((f) => f.id === id)
@@ -460,13 +453,22 @@ export function createDocumentLayout(
 
   const blockMetaOf = $derived.by(() => {
     void [readMetaOf, footnoteBandsOf]
+    const known = new WeakMap<string[], { sec: SectionSettings; meta: BlockMeta }>()
     return (docxIndex: number | undefined, el?: HTMLElement): BlockMeta | undefined => {
       const meta = readMetaOf(docxIndex)
+      if (!panels.footnotes.length) return meta
+      const ids = footnoteIdsOf(docxIndex, el)
+      const sec = ids.length > 0 && sectionSettingsOf(el)
+      if (!sec) return meta
+      const hit = known.get(ids)
+      if (hit?.sec === sec) return hit.meta
       // notes referenced inside cells reserve their page-bottom area like a
       // paragraph's: the slicer charges them to the rows holding the marks
-      const footnoteBands = footnoteBandsOf(docxIndex, el)
+      const footnoteBands = footnoteBandsOf(ids, sec)
       const footnoteExtraPx = footnoteBands.reduce((s, band) => s + band.heightPx, 0)
-      return footnoteExtraPx > 0 ? { ...meta, footnoteExtraPx, footnoteBands } : meta
+      const result = { ...meta, footnoteExtraPx, footnoteBands }
+      known.set(ids, { sec, meta: result })
+      return result
     }
   })
 

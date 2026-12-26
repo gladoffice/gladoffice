@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Vertical-text sections on the canvas and on the sheets (docs/spec/docs-vertical-text.md)
-import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { buildBlankDocx, parseDocx } from '@gladoffice/docx-engine'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
@@ -284,6 +286,91 @@ describe('vertical-text pages', () => {
     expect(geoms[1].forceBreak).toBe(true)
   })
 
+  function crossCut(text: string, order: number[], shiftKey: boolean) {
+    const editor = new Editor({ extensions: editorExtensions, content: `<p>abcd${text}</p>` })
+    const { view } = editor
+    const { getBoundingClientRect } = Range.prototype
+    try {
+      const p = view.dom.querySelector('p')!
+      p.classList.add('doc-vert-block')
+      setPageGaps(view, [
+        {
+          after: p,
+          raisePx: 20,
+          joinPx: 0,
+          tail: { pos: 5, dx: 100, dy: 300 },
+          metrics: { marginTop: 40, marginBottom: 40, marginLeft: 40, marginRight: 40 },
+        },
+      ])
+      let firstReads = 0
+      Range.prototype.getBoundingClientRect = function () {
+        const next = this.startContainer.parentElement!.closest('.page-gap-tail')
+        const i = view.posAtDOM(this.startContainer, this.startOffset) - (next ? 5 : 1)
+        if (next && i === 0) firstReads++
+        return new DOMRect(next ? 100 : 20, next ? 300 + order[i] * 16 : i * 16, 16, 16)
+      }
+      editor.commands.setTextSelection(3)
+      const event = new KeyboardEvent('keydown', { key: 'ArrowLeft', shiftKey })
+      view.someProp('handleKeyDown', (handle) => handle(view, event))
+      const { head, anchor } = editor.state.selection
+      return { head, anchor, firstReads }
+    } finally {
+      Range.prototype.getBoundingClientRect = getBoundingClientRect
+      editor.destroy()
+    }
+  }
+
+  it('ArrowLeft crosses a vertical page cut in one press at the same height', () => {
+    expect(crossCut('efgh', [0, 1, 2, 3], false)).toEqual({ head: 7, anchor: 7, firstReads: 1 })
+  })
+
+  it('Shift+ArrowLeft lands at the same height inside a reversed run', () => {
+    expect(crossCut('甲אבגד乙', [0, 4, 3, 2, 1, 5], true)).toEqual({
+      head: 9,
+      anchor: 3,
+      firstReads: 1,
+    })
+  })
+
+  it('ArrowLeft across a vertical page cut never lands inside an emoji', () => {
+    expect(crossCut('甲😀乙', [0, 1, 1, 2], false).head).toBe(8)
+  })
+
+  it('an old page gap between vertical paragraphs leaves the same page breaks as print', () => {
+    const style = document.head.appendChild(document.createElement('style'))
+    style.textContent = readFileSync(
+      join(__dirname, '../src/renderer/styles-vertical-text.css'),
+      'utf8',
+    )
+    const page = document.body.appendChild(document.createElement('div'))
+    page.className = 'doc-page measuring-columns measuring-natural'
+    const gap = document.createElement('div')
+    gap.className = 'page-gap'
+    const paras = Array.from({ length: 54 }, (_, i) => paragraph(i, 'doc-vert-block'))
+    page.append(...paras)
+    paras[0].after(gap)
+    try {
+      const breaks = () => {
+        // 32px before and 10px after collapse unless the old gap separates them.
+        const extra = gap.isConnected && getComputedStyle(gap).display !== 'none' ? 10 : 0
+        paras.forEach((p, i) => {
+          p.getBoundingClientRect = () =>
+            new DOMRect(0, i * (LINE + 32) + (i ? extra : 0), 178, LINE)
+        })
+        const { blocks, totalHeight } = measureBlocks(page, 0, 1)
+        return computeSectionedSlicesF2(blocks, [geom], totalHeight).map((s) => s.end)
+      }
+      const canvas = breaks()
+      gap.remove()
+      const print = breaks()
+      expect(print).toHaveLength(18)
+      expect(canvas).toEqual(print)
+    } finally {
+      page.remove()
+      style.remove()
+    }
+  })
+
   it('the line after a long vertical table starts on its last page on the canvas', async () => {
     const parsed = await parseDocx(await buildBlankDocx())
     const editor = new Editor({
@@ -482,12 +569,28 @@ describe('footnotes of vertical text', () => {
     }
   })
 
-  it('a note that fits an empty page takes its line there and is not divided', () => {
-    const slices = slicesOf(flow([15, 0], [1, 400]))
-    expect(slices.map((s) => [s.start, s.end, s.noteOverPx])).toEqual([
-      [0, 450, undefined],
-      [450, 480, undefined],
-    ])
+  it('a footnote starts beside its mark when only part of it fits', () => {
+    const slices = slicesOf(flow([15, 0], [1, 400], [1, 0]))
+    expect(slices.map((s) => s.end)).toEqual([480, 510])
+    expect(shown(slices, [[note('1', 400)]])).toEqual([[['1', 0, 100]], [['1', 100, 300]]])
+  })
+
+  it('a line with two marks moves until both notes can begin beside it', () => {
+    const blocks = flow([17, 0], [1, 200])
+    blocks[1].noteBands = [
+      { offset: 0, height: 100 },
+      { offset: 0, height: 100 },
+    ]
+    expect(slicesOf(blocks).map((s) => s.end)).toEqual([510, 540])
+  })
+
+  it('orphan control reads only the first two lines before placing an overlong paragraph', () => {
+    const blocks = flow([1, 0], [30, 0])
+    const lines = blocks[1].lineBoxes!
+    const height = vi.fn(() => LINE_PX)
+    for (const line of lines) Object.defineProperty(line, 'height', { get: height })
+    expect(slicesOf(blocks)[0].end).toBe(PAGE)
+    expect(height.mock.calls.length).toBeLessThanOrEqual(lines.length + 2)
   })
 
   it('the space below a paragraph whose note goes on does not open the next page', () => {

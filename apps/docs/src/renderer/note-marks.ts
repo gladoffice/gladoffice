@@ -5,12 +5,12 @@ import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { Block } from '@gladoffice/docx-engine'
 import { noteRefsOf } from '@gladoffice/docs-core/editor/extensions/note-numbers'
-import { footnoteMarks } from '@gladoffice/docs-core/pagination'
+import { cachedByDoc } from './doc-cache'
 
 export function createNoteMarks(
   editor: Editor,
   readBlocks: () => Map<number, Block>,
-  sections: { textSections: () => object; sectionEnds: () => ReadonlySet<Node | null> },
+  sections: { textSections: () => readonly unknown[]; sectionEnds: () => ReadonlySet<Node | null> },
 ) {
   let inText: { doc: PmNode; read: Map<number, Block>; marks: Map<string, PmNode | null> } | null =
     null
@@ -33,44 +33,42 @@ export function createNoteMarks(
     return marks
   }
 
-  let drawn: { list: object; blocks: Map<Element, { section: number; notes: string[] }> } | null =
-    null
-  /** the footnotes a block draws, and its section. One search serves all blocks, as thousands
-   *  ask after each keystroke. */
-  const drawnBlock = (el: HTMLElement) => {
-    // anew for each state of the text
+  let drawn: { list: object; blocks: Map<Element, number> } | null = null
+  const sectionOf = (el: HTMLElement | undefined) => {
     const list = sections.textSections()
+    if (!el || list.length < 2) return 0
     // an element the editor made anew for the same text is not among them yet
     if (drawn?.list !== list || !drawn.blocks.has(el)) {
-      const blocks: NonNullable<typeof drawn>['blocks'] = new Map()
+      const blocks = new Map<Element, number>()
       const ends = sections.sectionEnds()
       let section = 0
-      let block: Element | null = el.parentElement?.firstElementChild ?? el
-      for (; block; block = block.nextElementSibling) {
-        blocks.set(block, { section, notes: [] })
+      for (let block = editor.view.dom.firstElementChild; block; block = block.nextElementSibling) {
+        blocks.set(block, section)
         if (ends.has(block)) section++
-      }
-      for (const mark of footnoteMarks(el.parentElement ?? el)) {
-        let around: Element | null = mark
-        while (around && !blocks.has(around)) around = around.parentElement
-        if (around) blocks.get(around)!.notes.push(mark.dataset.noteRef!)
       }
       drawn = { list, blocks }
     }
     return drawn.blocks.get(el)!
   }
 
-  /** the footnotes a block refers to: by the marks it draws now, a kept block's as read */
+  const refs = cachedByDoc((block) => {
+    const ids: string[] = []
+    block.descendants(({ type, attrs }) => {
+      if (type.name === 'docNoteRef' && attrs.kind === 'footnote') ids.push(attrs.id)
+    })
+    return ids
+  })
+  /** the footnotes a block refers to: by its current marks, a kept block's as read */
   const footnoteIdsOf = (docxIndex: number | undefined, el: HTMLElement | undefined): string[] => {
-    const notes = el ? drawnBlock(el).notes : []
-    if (notes.length || (el && !el.hasAttribute('data-doc-protected'))) return notes
+    if (el) {
+      const { node } = (el as HTMLElement & { pmViewDesc: { node: PmNode } }).pmViewDesc
+      if (node.type.name !== 'docProtected') return refs(node)
+    }
     const block = docxIndex === undefined ? undefined : readBlocks().get(docxIndex)
     return (block ? noteRefsOf(block) : []).flatMap(({ kind, id }) =>
       kind === 'footnote' ? [id] : [],
     )
   }
-
-  const sectionOf = (el: HTMLElement | undefined) => (el ? drawnBlock(el).section : 0)
 
   return { marked, footnoteIdsOf, sectionOf }
 }

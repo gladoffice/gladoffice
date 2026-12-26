@@ -281,14 +281,14 @@ export function computeSectionedSlicesF2(
   const pageBlank = () => colIdx === 0 && regionTop <= 0.01 && usedInCol <= 0.01
   // place height h (unconditional accumulation)
   let anyContent = false
-  const place = (h: number) => {
-    usedInCol += h
+  const place = (h: number, notes = 0) => {
+    usedInCol += h + notes
     anyContent = true
     const block = blocks[curBi]
     // behind a cut note only the space below its block, which may hang over the page's end
     if (!block?.noteLinePx || noteRest > 0) return
     const over = usedInCol - capColH()
-    if (over > (block.lineLeadPx ?? 0) + 0.5 && noteRunsOn(block, freshColH())) {
+    if (over > (block.lineLeadPx ?? 0) + 0.5 && (notes || noteRunsOn(block, freshColH()))) {
       noteLinePx = block.noteLinePx
       cutNotes(over)
       usedInCol = capColH()
@@ -759,7 +759,6 @@ export function computeSectionedSlicesF2(
     // ── Paragraph line-level placement ────────────────────────────────────
     const lineBoxes = block.lineBoxes
     const hasLines = lineBoxes && lineBoxes.length > 0
-    const widowOn = block.widowControl !== false
     const spaceBeforePx = block.spaceBeforePx ?? 0
     const spaceAfterPx = block.spaceAfterPx ?? 0
 
@@ -780,7 +779,6 @@ export function computeSectionedSlicesF2(
       _placeParaBlock(
         view.block,
         view.lineBoxes,
-        widowOn,
         spaceBeforePx,
         spaceAfterPx,
         freshColH(),
@@ -891,7 +889,7 @@ export function computeSectionedSlicesF2(
           let notesH = 0
           for (let li = 0; li < need; li++) {
             anchorNeedH += aLines[li].height
-            notesH += bands?.[li] ?? 0
+            notesH += bands?.[li]?.height ?? 0
           }
           if (notesH > 0) anchorNeedH += notesH + (pageNoteSepPx ? 0 : sepOf(curSection))
         }
