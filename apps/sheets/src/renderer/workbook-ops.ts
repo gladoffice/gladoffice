@@ -20,6 +20,7 @@ import type {
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { renameRefSheet } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { mapSeriesRefs } from './edit-journal-structure'
 import {
   newColumnNames,
   tableColumnsDelete,
@@ -620,19 +621,7 @@ export function editChartRefs(
   state: LazyWorkbookState,
   change: (ref: string, key: string) => string,
 ): void {
-  const editSeries =
-    (chart: string) =>
-    <T extends { valuesRef?: string | undefined; categoriesRef?: string | undefined }>(
-      entry: T,
-      at: number,
-    ): T => {
-      const next = { ...entry }
-      for (const field of ['valuesRef', 'categoriesRef'] as const) {
-        const ref = entry[field]
-        if (ref !== undefined) next[field] = change(ref, `${chart}:${at}:${field}`)
-      }
-      return next
-    }
+  const editSeries = (chart: string) => mapSeriesRefs(chart, (ref, key) => ref && change(ref, key))
   const editVisual = (visual: WorkbookVisualObject): WorkbookVisualObject => {
     if (!visual.chart) return visual
     const series = visual.chart.series.map(editSeries(visual.id))

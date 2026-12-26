@@ -110,7 +110,12 @@ export async function readChartAxes(
       chart.seriesFixed = true
       continue
     }
-    chart.series = series.map(({ position }) => chart.series[position]!)
+    chart.series = series.map(({ position, xml }) => {
+      const entry = chart.series[position]!
+      const ref = /<c:tx><c:strRef><c:f>([^<]+)<\/c:f>/.exec(xml)
+      if (ref) entry.nameRef = decodeXmlText(ref[1]!)
+      return entry
+    })
     if (plots.length === 1 && chart.chartTypes.length === 1) continue
     const axes = [...xml.matchAll(new RegExp(VAL_AX.source, 'g'))]
     const right =
@@ -120,11 +125,8 @@ export async function readChartAxes(
     chart.seriesFixed ||=
       !isComboChartTypes(plots.map((p) => p.name)) || axes.length !== (id ? 2 : 1)
     const secondary = plots.filter((plot) => id && plot.axIds.includes(id))
-    series.forEach(({ start, xml }, index) => {
-      const entry = chart.series[index]!
-      entry.secondaryAxis = secondary.some((p) => p.start < start && start < p.end)
-      const ref = /<c:tx><c:strRef><c:f>([^<]+)<\/c:f>/.exec(xml)
-      if (ref) entry.nameRef = decodeXmlText(ref[1]!)
+    series.forEach(({ start }, index) => {
+      chart.series[index]!.secondaryAxis = secondary.some((p) => p.start < start && start < p.end)
     })
   }
 }

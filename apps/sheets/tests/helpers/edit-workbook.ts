@@ -127,9 +127,11 @@ export async function editWorkbook(
   })
   Object.assign(state.file.sheets[0]!, sheet, { id: 'data' })
   // the names of the file read its other sheets: the grid's second one stands for the next
-  const next = meta.sheets.find((one) => one !== sheet)
+  const [next, ...rest] = meta.sheets.filter((one) => one !== sheet)
   ;(state.file.sheets as unknown[]).splice(1, 1)
   if (next) Object.assign(f.sheet('total').getSheet().getConfig(), { name: next.name })
+  for (const [i, { id, name }] of rest.entries())
+    f.workbook.getWorkbook().addWorksheet(id, i + 2, { id, name })
   const worksheet = f.sheet()
   Object.assign(worksheet.getSheet().getConfig(), {
     name: sheet.name,
@@ -184,6 +186,7 @@ export async function editWorkbook(
       sheets: [
         { id: 'data', name: sheet.name },
         ...(next ? [{ id: 'total', name: next.name }] : []),
+        ...rest,
       ],
     } as WorkbookFile
     vi.stubGlobal('window', {
