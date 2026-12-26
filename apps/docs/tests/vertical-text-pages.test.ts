@@ -4,7 +4,10 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { buildBlankDocx, parseDocx } from '@gladoffice/docx-engine'
+import { buildBlankDocx, parseDocx, readSections } from '@gladoffice/docx-engine'
+import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
+import { setColumnLayout } from '@gladoffice/docs-core/editor/column-layout'
+import { editAndSave, saved } from './helpers/checked-save'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   GAP_BAND,
@@ -430,6 +433,33 @@ describe('vertical-text pages', () => {
     } finally {
       editor.destroy()
     }
+  })
+
+  it('a vertical table keeps its Word column widths down the page', async () => {
+    const bytes = await buildDocx({
+      sectPrExtra: '<w:textDirection w:val="tbRl"/>',
+      bodyXml:
+        '<w:tbl><w:tblPr><w:tblLayout w:type="fixed"/></w:tblPr>' +
+        '<w:tblGrid><w:gridCol w:w="1500"/><w:gridCol w:w="4500"/></w:tblGrid>' +
+        '<w:tr><w:tc><w:p><w:r><w:t>A</w:t></w:r></w:p></w:tc>' +
+        '<w:tc><w:p><w:r><w:t>B</w:t></w:r></w:p></w:tc></w:tr></w:tbl><w:p/>',
+    })
+    const result = await editAndSave(bytes, (editor, parsed) => {
+      const secs = readSections(parsed)
+      const table = editor.view.dom.querySelector('table')!
+      const cols = [...table.querySelectorAll('col')]
+      const horizontal = cols.map((col) => col.style.cssText)
+      const blocks = [block(0, 0, 30, { el: table, fixedWidthPx: 400 })]
+      const slices = [{ start: 0, end: 30, section: 0 }]
+      const specs = () => verticalTextSpecs(blocks, slices, secs, sectionGeoms(secs))
+      setColumnLayout(editor.view, specs())
+      expect(cols.map((col) => col.style.height)).toEqual(['25%', '75%'])
+      expect(table.style.height).toBe('400px')
+      expect(specs()[0].vertical!.marginBottomPx).toBe(30 - 400)
+      setColumnLayout(editor.view, [])
+      expect(cols.map((col) => col.style.cssText)).toEqual(horizontal)
+    })
+    expect(saved(result).bytes).toEqual(bytes)
   })
 
   it('a vertical table moves a row whole and divides an overlong row between lines', () => {

@@ -228,7 +228,7 @@ export function verticalTextSpecs(
           marginBottomPx:
             (next ? next.top - b.top : b.height - (b.footnoteExtraPx ?? 0)) -
             nextMarginPx -
-            lineLen,
+            (b.el!.matches('table.doc-vert-block') ? b.fixedWidthPx! : lineLen),
           ...(trimPx > 0 ? { trimPx } : {}),
         },
       })
