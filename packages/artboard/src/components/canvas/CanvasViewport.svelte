@@ -757,8 +757,8 @@
     const fill =
       placeholderId && dropped.find((f) => isVideo(f) || (isPicture(f) && !mediaTypeOf(f)))
     // (an SVG library asset takes the frame's place and selects itself: svg-asset-library.md, 11)
-    const filled = fill && (await fillPlaceholder(placeholderId, fill))
-    if (filled && findElement(editor.page, placeholderId)) editor.select([placeholderId])
+    if (fill && findElement(editor.page, placeholderId)) editor.select([placeholderId])
+    if (fill) await fillPlaceholder(placeholderId, fill, point)
     // video and audio go in as Insert › Video and Audio make them (docs/spec/editors.md)
     for (const file of dropped.filter((f) => mediaTypeOf(f) && f !== fill)) {
       const media = await importMedia(file, editor.doc.width)

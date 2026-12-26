@@ -188,6 +188,48 @@ it('an SVG asset dropped or pasted on a frame goes into it, also when another pa
   }
 })
 
+it('a file dropped on a frame that is gone, or filled meanwhile, is new at the drop point', async () => {
+  const photo = 'data:image/png;base64,AA'
+  for (const text of [PICTURE, ASSET])
+    for (const change of [
+      () => editor.deleteElements(['frame']),
+      () => editor.setImageSource(['frame'], photo, 1),
+    ]) {
+      await openEditor([frame()])
+      document.querySelector('[data-el-id="frame"]')!.dispatchEvent(
+        Object.assign(new MouseEvent('drop', { bubbles: true, clientX: 320, clientY: 340 }), {
+          dataTransfer: { files: [svg(text)], getData: () => '' },
+        }),
+      )
+      change()
+      const left = structuredClone(on(0))
+      await vi.waitFor(() => expect(on(0)).toHaveLength(left.length + 1), 10_000)
+      expect(on(0).slice(0, -1)).toEqual(left)
+      const added = on(0).at(-1)!
+      expect(Math.abs(added.x + added.width / 2 - 320)).toBeLessThan(2)
+      expect(Math.abs(added.y + added.height / 2 - 340)).toBeLessThan(2)
+      expect(editor.selection).toEqual([added.id])
+    }
+})
+
+it('a picture pasted into a frame that is deleted while it is read is a new picture', async () => {
+  await openEditor([frame()])
+  editor.select(['frame'])
+  paste(svg())
+  editor.deleteElements(['frame'])
+  await vi.waitFor(() => expect(on(0)).toMatchObject([{ type: 'image', x: 120, y: 120 }]))
+})
+
+it('a library picture stands in the middle of a page that is smaller by then', async () => {
+  await openEditor()
+  void library()
+  editor.resizeDoc(300, 400, false)
+  showAnother()
+  await vi.waitFor(() => expect(on(0)).toHaveLength(1))
+  const { x, y, width, height } = on(0)[0]!
+  expect([x + width / 2, y + height / 2]).toEqual([150, 200])
+})
+
 it('a background picture goes to the page it was chosen for, else to the page shown', async () => {
   for (const start of [() => library(PICTURE, 'background'), () => setBackgroundPicture(svg())]) {
     await openEditor()

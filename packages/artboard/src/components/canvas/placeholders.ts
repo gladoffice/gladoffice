@@ -13,6 +13,9 @@ import { libraryAssetText } from '../../media/artwork'
 import { createImage } from '../../utils/factory'
 import { pixelScale } from '../../utils/pixel-art'
 import { insertElements, pictureWidth, startedHere } from '../actions'
+import { newPicture } from './dropFiles'
+
+type Point = { x: number; y: number }
 
 /** marker type on internal image drags (payload data is unreadable during dragover) */
 export const IMAGE_DRAG_MIME = 'application/x-gladoffice-artboard-image'
@@ -93,8 +96,10 @@ export function fillWithVideo(id: string, video: VideoSource): void {
   })
 }
 
-/** The empty frame filled with the file: a picture goes in, a video makes it a video. */
-export async function fillImageFromFile(id: string, file: File | Blob): Promise<void> {
+/** The empty frame filled with the file: a picture goes in, a video makes it a video. A picture
+ * whose frame is gone or filled by then is a new one, centred on `at` when it was dropped. */
+export async function fillImageFromFile(id: string, file: File | Blob, at?: Point): Promise<void> {
+  const from = { ...pictureStart(), frame: id }
   if (file instanceof File && mediaTypeOf(file)?.kind === 'video') {
     const video = await mediaFromFile(file, editor.doc.width)
     if (!video) throw new UnplayableVideoError(file.name)
@@ -102,9 +107,13 @@ export async function fillImageFromFile(id: string, file: File | Blob): Promise<
     if (video.kind !== 'video') throw new Error(`${file.name} has no picture`)
     return fillWithVideo(id, video)
   }
-  if (await placeAssetFile(file, { placeholderId: id })) return
-  const { src, aspect } = await importImageFile(file)
-  editor.apart(() => editor.setImageSource([id], src, aspect))
+  if (await placeAssetFile(file, { at }, from)) return
+  const picture = await importImageFile(file)
+  editor.apart(() =>
+    startedFrame(from)
+      ? editor.setImageSource([id], picture.src, picture.aspect)
+      : editor.addLate([newPicture(picture, at)], from.page),
+  )
 }
 
 /**
@@ -129,9 +138,9 @@ export async function placeAssetFile(
 }
 
 /** the placeholder filled with the file; false after the could-not-import toast */
-export async function fillPlaceholder(id: string, file: File): Promise<boolean> {
+export async function fillPlaceholder(id: string, file: File, at?: Point): Promise<boolean> {
   try {
-    await fillImageFromFile(id, file)
+    await fillImageFromFile(id, file, at)
     return true
   } catch (error) {
     // a clip that cannot be played says so, with the Linux desktop app's install advice

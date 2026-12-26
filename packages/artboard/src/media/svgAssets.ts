@@ -9,7 +9,7 @@
  */
 import { svgSamples, type SvgAsset } from '../host/capabilities'
 import { importImageFile } from '../export/images'
-import { editor, findElement } from '../store/editorStore.svelte'
+import { editor } from '../store/editorStore.svelte'
 import type { CanvasElement, GroupElement } from '../types'
 import { createImage } from '../utils/factory'
 import { insertElements, pictureWidth } from '../components/actions'
@@ -106,10 +106,8 @@ export function placeAssetMarkup(
   from = pictureStart(),
 ): string {
   const pageIndex = editor.landing(from.page)
-  const frame =
-    where.placeholderId === undefined
-      ? startedFrame(from)
-      : findElement(editor.doc.pages[pageIndex]!, where.placeholderId ?? '')
+  const { placeholderId = from.frame } = where
+  const frame = startedFrame({ ...from, frame: placeholderId })
   if (frame) {
     const box = { width: frame.width, height: frame.height }
     const native = assetElements(svg, { box }, where.name)

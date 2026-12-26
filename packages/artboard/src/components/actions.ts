@@ -85,12 +85,16 @@ export type Started = ReturnType<typeof startedHere>
  * page, stepping diagonally until they no longer land exactly on top of an
  * element that is already there — repeated inserts cascade instead of stacking.
  */
-function placeNew<T extends CanvasElement>(els: T[], from: Started): T[] {
+function placeNew<T extends CanvasElement>(els: T[], from?: Started): T[] {
   // A light field already fills its page, even when the view is zoomed or another field is there.
   if (!els.length || (els.length === 1 && els[0].type === 'lightfield')) return els
   const box = unionRects(els.map(elementAabb))
-  const page = editor.doc.pages[editor.landing(from.page)]!
-  const c = page === editor.page ? visibleCenter() : from.center
+  const page = from ? editor.doc.pages[editor.landing(from.page)]! : editor.page
+  let c = from && page !== editor.page ? from.center : visibleCenter()
+  const { width } = editor.doc
+  const height = pageHeight(editor.doc, page)
+  // the page was made smaller since
+  if (c.x > width || c.y > height) c = { x: width / 2, y: height / 2 }
   let dx = c.x - (box.x + box.width / 2)
   let dy = c.y - (box.y + box.height / 2)
   const taken = page.elements.map(elementAabb)
@@ -120,9 +124,9 @@ export function withDefaultShape<T extends CanvasElement>(el: T): T {
 /** Add elements at a sensible spot; text can open straight into editing. */
 export function insertElements(
   els: CanvasElement[],
-  { edit, from = startedHere() }: { edit?: boolean; from?: Started } = {},
+  { edit, from }: { edit?: boolean; from?: Started } = {},
 ) {
-  editor.addLate(placeNew(els.map(withDefaultShape), from), from.page)
+  editor.addLate(placeNew(els.map(withDefaultShape), from), from?.page ?? editor.page.id)
   if (edit && els.length === 1 && els[0].type === 'text') editor.startTextEdit(els[0].id)
 }
 
