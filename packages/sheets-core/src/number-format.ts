@@ -38,9 +38,11 @@ export function patternType(pattern: string): string {
     } catch {
       type = 'unknown'
     }
-    // numfmt types elapsed seconds ([s], [ss].000) as a date; like [h] and [m] they are a
-    // duration, whose magnitude the 1904 shift must not touch
-    if (type === 'date' && /\[s+\]/i.test(pattern.replace(/"[^"]*"/g, ''))) type = 'time'
+    // numfmt types a lone elapsed unit ([h], [mm], [ss].000) as a date; without a calendar code
+    // beside it, it is a duration, whose magnitude the 1904 shift must not touch
+    const code = bareFormat(pattern)
+    if (type === 'date' && /\[(?:h+|m+|s+)\]/i.test(code))
+      if (!/[abdegmy]/i.test(code.replace(/\[[^\]]*\]/g, ''))) type = 'time'
     if (patternTypeCache.size > 5_000) patternTypeCache.clear()
     patternTypeCache.set(pattern, type)
   }
@@ -201,7 +203,7 @@ function singleLetterMeridiem(
 }
 
 /** a scientific format's integer places; its exponent is a multiple of their number (`##0.0E+0`) */
-const MANTISSA = /([0#?][0#?,]*)(?:\.[0#?]*)?E[+-]/i
+const MANTISSA = /([0#?][0#?,]*)(?:\.[0#?]*)?%*E[+-]/i
 
 /** The value with its mantissa rounded to the digits a scientific pattern shows. */
 function roundedMantissa(pattern: string, value: number, decimals: number): number | null {

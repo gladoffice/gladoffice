@@ -38,12 +38,12 @@ it('TEXT keeps the saved result for an unsupported literal format only', async (
     }),
   )
   await put(b, 'Ledger', 'B2', 2)
-  // a fraction and an exponent of `#` are computed, and a code that is no format is an error
+  // a code that is no format is an error
   expect(values(b, 'P1 P2 P3 P4 P5 P6')).toEqual([
     '#VALUE!',
     '48:00',
-    '|2 /1|',
-    '|2%e0|',
+    'saved',
+    'saved',
     '48 [h]',
     '#VALUE!',
   ])

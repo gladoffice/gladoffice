@@ -185,6 +185,8 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     Acceptance (`packages/sheets-core/tests/display-text.test.ts`):
     `matches Excel on the shared case table`,
     `TEXT has no text for a code that is no format`,
+    `TEXT keeps the whole part in a fraction without an integer, and a tie before a percent sign`,
+    `an elapsed unit alone or repeated takes no days of the 1904 epoch`,
     `TEXT pads the denominator before its digits and keeps the shown zero of a fraction`,
     `TEXT carries rounded seconds into the next day and its AM marker`,
     `TEXT keeps the sign of a tiny percentage until it rounds to zero`,
@@ -323,8 +325,10 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     as 0, `INDIRECT("Allo!C3..J14")` Lotus ranges): corn2.xlsx, acceleweflock.xlsx.
   - `MODE` among values that tie only in binary (2.8/0.1 is 27.999999999999996 in Excel,
     28 in Univer's decimal arithmetic): AGGREGATE(13, …) in functions-excel-2010.xlsx.
-  - `TEXT` with a second elapsed token in brackets in one section (`[h]` twice): Excel's answer is
-    not known. Quoted text inside a format contributes no tokens. For these literal formats the editor
+  - `TEXT` with a second elapsed token in brackets in one section (`[h]` twice), whose answer in
+    Excel is not known, and with the rare codes `#_#/#` and an exponent of `#` alone (`#%e-#`), which
+    are drawn by the rules above only where the file has no saved result or an edit changes the
+    formula. Quoted text inside a format contributes no tokens. For these literal formats the editor
     keeps a usable file result under the held rule (`apps/sheets/tests/formula-gate-live.test.ts`,
     `TEXT keeps the saved result for an unsupported literal format only`).
   - `FORMULATEXT` of a dynamic-array formula: the reader writes `_xlfn.ANCHORARRAY(F2)` and

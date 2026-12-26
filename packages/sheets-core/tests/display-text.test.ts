@@ -101,6 +101,20 @@ describe('textFunction', () => {
     expect(displayText(1.23, '#"°F""', false)).toBe('######')
   })
 
+  it('TEXT keeps the whole part in a fraction without an integer, and a tie before a percent sign', () => {
+    expect(textFunction(2.01, '#_#/#', false)).toBe('2 /1')
+    expect(textFunction(2.01, '?/?', false)).toBe('2/1')
+    expect(textFunction(1035, '0.00%E+#', false)).toBe('1.04%E+3')
+  })
+
+  it('an elapsed unit alone or repeated takes no days of the 1904 epoch', () => {
+    expect(textFunction(1.5, '[h]', true)).toBe('36')
+    expect(textFunction(1.5, '[mm]', true)).toBe('2160')
+    expect(textFunction(1.5, '[h] "hours ("h")"', true)).toBe('36 hours (36)')
+    expect(displayText(1.5, '[h] "hours ("h")"', true)).toBe('36 hours (36)')
+    expect(textFunction(1, 'yyyy [h]', true)).toMatch(/^1904 /)
+  })
+
   it('TEXT pads the denominator before its digits and keeps the shown zero of a fraction', () => {
     expect(textFunction(2.5, '# 00/00', false)).toBe('2 01/02')
     expect(textFunction(0.75, '0 #/#', false)).toBe('0 3/4')

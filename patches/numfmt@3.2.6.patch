@@ -1,3 +1,16 @@
+diff --git a/lib/dec2frac.js b/lib/dec2frac.js
+index f6917c485904a18c81ae3912d990366897859482..4ccb84bfc13fc354aa4ad2b5d6341a2c26ca9bd1 100644
+--- a/lib/dec2frac.js
++++ b/lib/dec2frac.js
+@@ -18,7 +18,7 @@ export function dec2frac (number, numeratorMaxDigits = 2, denominatorMaxDigits =
+   let z = Math.abs(number);
+   let last_d = 0;
+   let last_n = 0;
+-  let curr_n = 0;
++  let curr_n = Math.floor(z);
+   let curr_d = 1;
+   let tmp;
+   let r;
 diff --git a/lib/parseFormatSection.js b/lib/parseFormatSection.js
 index a71fb4907f968d1f38c49703dc646407632d4050..29b8c903cc424fca2dd00f260347eb4a39db594c 100644
 --- a/lib/parseFormatSection.js
@@ -48,7 +61,7 @@ index a71fb4907f968d1f38c49703dc646407632d4050..29b8c903cc424fca2dd00f260347eb4a
    return part;
  }
 diff --git a/lib/runPart.js b/lib/runPart.js
-index 774121edab03dd53f874c07665b1942e6fffc95f..cfbfa53af10ae44253e2679ec2bd6e3f49daecc7 100644
+index 774121edab03dd53f874c07665b1942e6fffc95f..a3e69e3b8219ca5343722a0e86e73ccbc5174495 100644
 --- a/lib/runPart.js
 +++ b/lib/runPart.js
 @@ -59,7 +59,8 @@ export function runPart (value, part, opts, l10n_) {
@@ -101,7 +114,7 @@ index 774121edab03dd53f874c07665b1942e6fffc95f..cfbfa53af10ae44253e2679ec2bd6e3f
 +  let blank_int = false; // so does the text between a missing integer and the fraction
    if (part.fractions) {
 -    have_fraction = fixed_slash || !!(value % 1);
-+    const int_pat = part.int_pattern.join('');
++    const int_pat = part.int_p;
 +    const num_pat = part.num_pattern.join('');
 +    const den_pat = part.den_pattern.join('');
 +    blank_num = (int_pat + num_pat + den_pat).includes('?');
