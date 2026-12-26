@@ -9,7 +9,7 @@ import {
   createShape,
   createText,
 } from './factory'
-import { resizePageContent, resizedCopy, copyPages } from './resize'
+import { resizeDocument, resizePageContent, resizedCopy, copyPages } from './resize'
 import { elementAabb } from './geometry'
 import { styleRange } from '../text/runs'
 import { createChart } from '../chart/data'
@@ -47,6 +47,42 @@ describe('layout-aware resize', () => {
     // title stays horizontally centered and scales type uniformly (s = 1)
     expect(title.x + title.width / 2).toBeCloseTo(540)
     expect(title.fontSize).toBe(48)
+  })
+
+  it("a deck's slides move as one piece, centred, and only a full-page background fills the new page", () => {
+    const from = { width: 1440, height: 1080 }
+    const doc = createDocument(from)
+    doc.kind = 'deck'
+    const bg = createImage({ x: 0, y: 0, width: 1440, height: 1080 })
+    const photo = createImage({ x: 0, y: 270, width: 1400, height: 540 })
+    const left = createShape({ shapeId: 'rect', x: 40, y: 900, width: 300, height: 100 })
+    const right = createShape({ shapeId: 'circle', x: 340, y: 900, width: 100, height: 100 })
+    const words = createText({ x: 0, y: 0, width: 1440, height: 1080, fontSize: 40 })
+    doc.pages[0].elements.push(bg, photo, left, right, words)
+    const at = (page: (typeof doc.pages)[number]) =>
+      page.elements.map((e) => [e.x, e.y, e.width, e.height])
+
+    const wide = structuredClone(doc)
+    resizeDocument(wide, 1920, 1080, true)
+    const moved = [
+      [0, 0, 1920, 1080],
+      [240, 270, 1400, 540],
+      [280, 900, 300, 100],
+      [580, 900, 100, 100],
+      [240, 0, 1440, 1080],
+    ]
+    expect(at(wide.pages[0])).toEqual(moved)
+    expect(at(resizedCopy(doc, 1920, 1080, 'Wide').pages[0])).toEqual(moved)
+
+    // back to 4:3: scaled by one factor to fit, the room above and below
+    resizeDocument(wide, 1440, 1080, true)
+    expect(at(wide.pages[0])[0]).toEqual([0, 0, 1440, 1080])
+    expect(at(wide.pages[0])[2]).toEqual([210, 810, 225, 75])
+
+    // a design keeps its objects at the edges
+    doc.kind = 'design'
+    resizeDocument(doc, 1920, 1080, true)
+    expect(at(doc.pages[0])[2]).toEqual([40, 900, 300, 100])
   })
 
   it('keeps the place of an object with no height', () => {

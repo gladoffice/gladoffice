@@ -34,6 +34,13 @@ Part of [editors.md](../editors.md).
   the current size closes Resize without a change or a success notice (`untouched slide settings`,
   `resize offers design sizes in a design, slide sizes in a deck and nothing on a website or app`,
   `a design never offers a video size`).
+  "Scale content" lays a design out again: each object keeps its edge or the middle. A deck's
+  slides follow PowerPoint's Ensure Fit instead (2026-12-26): the content is one piece,
+  scaled by one factor to fit and centred, and only a full-page background picture or box fills
+  the new page. The same holds for a resized copy of a deck and a slide pasted into a deck of
+  another size (`a deck's slides move as one piece, centred, and only a full-page background
+fills the new page`, `a 4:3 slide pastes into a 16:9 deck as one piece, centred`). A template's
+  page added to a deck of another size keeps the design rule.
 - **Size presets** (owner decision, 2026-11-17; `data/presets.ts`). One catalogue, each
   size once, filtered by the document's kind (category `video` only in a video,
   `presentation` alone in a deck):

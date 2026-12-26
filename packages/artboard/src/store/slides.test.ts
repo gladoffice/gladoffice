@@ -25,6 +25,22 @@ describe('cut, copy and paste slides', () => {
     editor.undo()
     expect(editor.doc.pages).toHaveLength(1)
   })
+
+  it('a 4:3 slide pastes into a 16:9 deck as one piece, centred', () => {
+    const narrow = createDocument({ width: 1440, height: 1080 })
+    narrow.pages[0]!.elements.push(
+      createShape({ x: 40, y: 900, width: 300, height: 100 }),
+      createShape({ x: 340, y: 900, width: 100, height: 100 }),
+    )
+    editor.loadDoc(narrow)
+    editor.copyPage(0)
+    editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' })
+    editor.pastePages(0)
+    expect(editor.doc.pages[1]!.elements.map((e) => [e.x, e.y, e.width])).toEqual([
+      [280, 900, 300],
+      [580, 900, 100],
+    ])
+  })
 })
 
 describe('paste options', () => {

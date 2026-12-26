@@ -12,6 +12,7 @@ import {
   type Page,
   type TextElement,
 } from '../types'
+import { resolveKind } from '../export/html/kind'
 import { elementAabb } from './geometry'
 import { uid } from './id'
 import { copyId } from './sample'
@@ -212,21 +213,50 @@ function resizeElement(
   el.y = boxY + boxH / 2 - newH / 2
 }
 
-/** Re-layout every element of a page for a new page size (in place). */
+/** a picture or box behind the whole page, give or take 1 % */
+function isBackground(el: CanvasElement, page: { width: number; height: number }): boolean {
+  if (el.type === 'text' || el.type === 'line' || !canStretch(el)) return false
+  const box = elementAabb(el)
+  const [dx, dy] = [page.width / 100, page.height / 100]
+  return (
+    box.x <= dx &&
+    box.y <= dy &&
+    box.x + box.width >= page.width - dx &&
+    box.y + box.height >= page.height - dy
+  )
+}
+
+/**
+ * Re-layout every element of a page for a new page size (in place). A deck's slide is `whole`,
+ * as PowerPoint's Ensure Fit: its content is one piece, scaled to fit and centred, and only a
+ * full-page background fills the new page.
+ */
 export function resizePageContent(
   page: Page,
   from: { width: number; height: number },
   to: { width: number; height: number },
+  whole = false,
 ) {
   if (from.width === to.width && from.height === to.height) return
-  scaleLayout(page, undefined, Math.min(to.width / from.width, to.height / from.height))
-  for (const el of page.elements) resizeElement(el, from, to)
+  const s = Math.min(to.width / from.width, to.height / from.height)
+  scaleLayout(page, undefined, s)
+  for (const el of page.elements) {
+    if (!whole || isBackground(el, from)) {
+      resizeElement(el, from, to)
+      continue
+    }
+    scaleInternals(el, s)
+    el.x = el.x * s + (to.width - from.width * s) / 2
+    el.y = el.y * s + (to.height - from.height * s) / 2
+    el.width *= s
+    el.height *= s
+    if (el.type === 'table') scaleTable(el, el.width, el.height)
+  }
 }
 
 /**
  * The document's page size, in place; with `scaleContent` every page's content is
- * re-laid-out for it (uniform scale and edge anchoring, never stretched). Resize this
- * design and the AI's `resizeDocument`.
+ * re-laid-out for it (`resizePageContent`). Resize this design and the AI's `resizeDocument`.
  */
 export function resizeDocument(
   doc: ArtboardDocument,
@@ -235,9 +265,13 @@ export function resizeDocument(
   scaleContent: boolean,
 ) {
   const from = { width: doc.width, height: doc.height }
+  // read first: a document without a kind is told by its size
+  const kind = resolveKind(doc)
   doc.width = width
   doc.height = height
-  if (scaleContent) for (const p of doc.pages) resizePageContent(p, from, { width, height })
+  if (!scaleContent) return
+  const whole = kind === 'deck'
+  for (const p of doc.pages) resizePageContent(p, from, { width, height }, whole)
 }
 
 /**
@@ -320,12 +354,13 @@ export function clonePageMappingIds(
 /**
  * Copies of a document's (or template's) pages with fresh ids — page links follow the
  * copies — optionally re-laid-out for another size. A long page keeps its proportion to
- * the document height. `idOf` as in `clonePageMappingIds`.
+ * the document height. `idOf` as in `clonePageMappingIds`, `whole` as in `resizePageContent`.
  */
 export function copyPages(
   doc: Pick<ArtboardDocument, 'width' | 'height' | 'pages'>,
   to?: { width: number; height: number },
   idOf?: (of: Page | CanvasElement) => string,
+  whole?: boolean,
 ): Page[] {
   const idMap = new Map<string, string>()
   const elementIds = new Map<string, Map<string, string>>()
@@ -341,7 +376,8 @@ export function copyPages(
       const toH =
         p.height === undefined ? to.height : Math.round((p.height * to.height) / doc.height)
       if (p.height !== undefined) copy.height = toH
-      resizePageContent(copy, { width: doc.width, height: fromH }, { width: to.width, height: toH })
+      const from = { width: doc.width, height: fromH }
+      resizePageContent(copy, from, { width: to.width, height: toH }, whole)
     }
     return copy
   })
@@ -357,7 +393,7 @@ export function resizedCopy(
   name: string,
 ): ArtboardDocument {
   const now = Date.now()
-  const pages = copyPages(doc, { width, height })
+  const pages = copyPages(doc, { width, height }, undefined, resolveKind(doc) === 'deck')
   return {
     schema: 6,
     id: uid(),

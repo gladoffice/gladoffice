@@ -2,6 +2,7 @@
 // Copied slides (docs/spec/editors.md, Slides rail): kept in this frame and shared with
 // the other editor frames of the app (same origin), so a slide pastes into another deck.
 import { sharedCopy } from '@gladoffice/platform/shared-copy'
+import { resolveKind } from '../export/html/kind'
 import { layoutsOf } from '../layouts/layouts'
 import { masterGraphicsFor } from '../masters/masters'
 import { cloneElements } from '../utils/factory'
@@ -53,7 +54,7 @@ export function pastedPages(
   const here = d.pages[i] ?? d.pages[0]!
   return slides.pages.map((p) => {
     const copy = clonePageWithNewIds(p)
-    resizePageContent(copy, slides, { width: d.width, height: d.height })
+    resizePageContent(copy, slides, { width: d.width, height: d.height }, resolveKind(d) === 'deck')
     if (mode === 'theme') {
       // (JSON: the destination slide is a draft, which structuredClone refuses)
       copy.background = JSON.parse(JSON.stringify(here.background)) as Page['background']
