@@ -332,6 +332,11 @@ function redraw(
   label: 'editText' | 'textStyle',
   join: Step | null = null,
 ): Step | null {
+  const edit = doc.begin(label, layer, true)
+  if (!edit) return null
+  // the run's step is taken back and this one made from before the run, so the history holds one
+  // copy of the layer, not one per change
+  if (join) doc.history.cancelLast(join)
   const { text, name, psdKept } = layer
   const before = { text: text!, name, psdKept }
   const { text: _, ...kept } = psdKept ?? {}
@@ -341,8 +346,6 @@ function redraw(
     name: name === nameOf(text!.spec.value) ? nameOf(spec.value) : name,
     psdKept: psdKept && kept,
   }
-  const edit = doc.begin(label, layer, true)
-  if (!edit) return null
   edit.touchAll()
   layer.pixels.data.set(pixels.data)
   Object.assign(layer, after)
@@ -359,8 +362,7 @@ function redraw(
       Object.assign(layer, after)
     },
   }
-  // the doc joins a pixel edit to the last step (nudges); the text goes with the pixels
-  return doc.commitInto({ finish: () => step } as TileEdit, join)
+  return doc.commitInto({ finish: () => step } as TileEdit)
 }
 
 /**

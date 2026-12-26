@@ -164,7 +164,11 @@ down as the app does`; test depth, 2026-11-19).
   256 MB (replacing the last step included, never evicting that step itself; `tests/core.test.ts`:
   `replaceLast evicts older steps past the byte ceiling without evicting the replaced step`),
   always keeping the newest; a step counts the layers and masks it adds or takes away
-  (`tests/layers.test.ts`: `the history counts the layers and masks a step takes away or adds`). Ctrl/⌘+Z undoes, Ctrl+Y or ⇧⌘Z redoes. Every step has a name, and the History
+  (`tests/layers.test.ts`: `the history counts the layers and masks a step takes away or adds`).
+  So the newest step has no ceiling of its own, and a run joined into one step must hold one
+  copy of the layer, not one per change (`tests/shape-layers.test.ts`: `a run of shape changes
+holds one copy of the layer, not one a change`; `tests/text-runs.test.ts`: `a layer-level restyle is one
+undo step`). Ctrl/⌘+Z undoes, Ctrl+Y or ⇧⌘Z redoes. Every step has a name, and the History
   panel lists them (History panel, below). While an operation is pending (a free
   transform, a crop frame, a warp, an outline), Ctrl/⌘+Z steps back inside it first and
   never undoes a step before it (Pending operations, below).

@@ -194,6 +194,23 @@ describe('shape layers', () => {
     expect(at(doc.layer.pixels, 15, 10)[3]).toBe(0)
   })
 
+  it('a run of shape changes holds one copy of the layer, not one a change', () => {
+    const doc = withShape()
+    const tool = shape('shapeRect')(context(doc)) as ShapeHandler
+    vi.spyOn(performance, 'now').mockReturnValue(1e9)
+    tool.set({ fillColor: '#00ff00' })
+    const { bytes } = doc.history.last!
+    for (let blue = 10; blue < 40; blue++) tool.set({ fillColor: `#0000${blue}` })
+    tool.set({ fillColor: '#0000ff' })
+    expect(doc.history.last!.bytes).toBe(bytes)
+    doc.undo()
+    expect(doc.layer.shape!.fill).toBe('#ff0000')
+    expect(at(doc.layer.pixels, 15, 10)).toEqual(RED)
+    doc.redo()
+    expect(doc.layer.shape!.fill).toBe('#0000ff')
+    expect(at(doc.layer.pixels, 15, 10)).toEqual(BLUE)
+  })
+
   it("a stroke's caps, corners and dashes draw as Photoshop's", () => {
     const anchor = (x: number, y: number) => ({ x, y, in: null, out: null, smooth: false })
     const path = (stroke: NonNullable<ShapeSource['stroke']>, ...pts: [number, number][]) =>

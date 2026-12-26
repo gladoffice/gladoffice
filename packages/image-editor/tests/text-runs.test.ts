@@ -129,6 +129,8 @@ describe('a text layer restyled', () => {
     await restyle(16)
     expect(doc.history.steps.length).toBe(steps + 1)
     expect(doc.history.steps.at(-1)!.label).toBe('textStyle')
+    // one copy of the layer before and after, not one a change
+    expect(doc.history.steps.at(-1)!.bytes).toBe(2 * layer.pixels.data.byteLength)
     expect(runsOf(layer.text!.spec).map((r) => r.style.size)).toEqual([16, 16])
     // both runs keep their colours
     expect(fills.at(-1)).toMatchObject({ text: 'two', color: '#ff0000' })

@@ -139,10 +139,13 @@ export function setShape(
   if (doc.lockedLayer(layer)) return null
   const edit = doc.begin(label, layer, true)
   if (!edit) return null
+  // the run's step is taken back and its last shape drawn from before the run, so the history
+  // holds one copy of the layer, not one per change
+  if (join) doc.history.cancelLast(join)
   edit.touchAll()
   layer.pixels.data.set(drawShape(shape, doc.width, doc.height).data)
   withShape(edit, layer, shape)
-  return doc.commitInto(edit, join)
+  return doc.commitInto(edit)
 }
 
 // a Move drag, nudge or free transform of the active shape layer: the geometry is mapped and
