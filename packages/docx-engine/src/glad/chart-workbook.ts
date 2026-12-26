@@ -1,14 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
-// The names a chart had before leave its workbook (docs/spec/docs-source-roundtrip.md, What was
-// deleted is gone). The chart's formulas, not the order of the sheets, say where to write.
+// A chart's workbook with changed data. The names the chart had before leave it
+// (docs/spec/docs-source-roundtrip.md, What was deleted is gone). The chart's formulas, not the order of the sheets, say where to write.
 import { colNumber, renameColumns, type Renamed } from '@gladoffice/ooxml-repair/formula-shift'
 import { setAttribute, tagAttributes } from '@gladoffice/ooxml-repair/opc'
 import { emptyStrings, STRING_CELL } from '@gladoffice/ooxml-repair/shared-strings'
-import { relsPathFor } from '@gladoffice/pptx-engine'
+import { placeAt, rangeOf, relsPathFor, seriesXml, writeSheet } from '@gladoffice/pptx-engine'
+import {
+  materializeSharedFormulaGroups,
+  type SharedFormulaCell,
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { editFormulaLocations } from '@gladoffice/xlsx-gateway/glad/formula-locations'
 import { withTableName } from '@gladoffice/xlsx-gateway/glad/table-references'
 import type JSZip from 'jszip'
+import { parseChartPartXml } from '../chart'
 import { parseRels, resolveRelationshipTargetPath } from '../parse-package'
+import { loadDocxZip } from '../zip-load'
+import type { ChartEdit } from './chart-copy'
+
+export { relsPathFor }
 
 export async function tableNames(
   zip: JSZip,
@@ -87,4 +96,48 @@ export async function dropOldNames(zip: JSZip, renames: Renamed[]) {
     strings.name,
     kept.replace(count, (_all, head: string) => `${head}${cells.length}`),
   )
+}
+
+export async function editWorkbook(held: string, xml: string, { partPath, patch }: ChartEdit) {
+  const before = parseChartPartXml(xml, partPath)!
+  const put = (ref: string | undefined, values: (string | number | null)[], old: unknown[]) => {
+    const at = rangeOf(ref)
+    if (!at) return []
+    return values.flatMap((value, i) =>
+      value === null || i >= at.n ? [] : [{ ...placeAt(at, i), value, old: String(old[i]) }],
+    )
+  }
+  const writes = seriesXml(xml).flatMap(({ name, categories, values }, i) => {
+    const change = patch.series?.[i]
+    const was = before.series[i]!
+    return [
+      ...(patch.categories && i === 0 ? put(categories, patch.categories, before.categories) : []),
+      ...(change?.name !== undefined ? put(name, [change.name], [was.name]) : []),
+      ...(change?.values ? put(values[0], change.values, was.values) : []),
+    ]
+  })
+  if (!writes.length) return held
+  const zip = await loadDocxZip(Uint8Array.from(atob(held), (c) => c.charCodeAt(0)))
+  const book = 'xl/workbook.xml'
+  const rels = await parseRels(zip, relsPathFor(book))
+  const workbook = await zip.file(book)!.async('string')
+  const renames = []
+  for (const [tag] of workbook.matchAll(/<sheet\b[^>]*>/g)) {
+    const attrs = tagAttributes(tag)
+    const cells = writes.filter((w) => w.sheet === attrs.get('name'))
+    if (!cells.length) continue
+    const path = resolveRelationshipTargetPath(book, rels.get(attrs.get('r:id')!)!.target)!
+    renames.push(...(await tableNames(zip, path, cells)))
+    const edited = ({ row, column }: SharedFormulaCell) =>
+      cells.some(({ r, c }) => r === row + 1 && c === column + 1)
+    const sheet = materializeSharedFormulaGroups(
+      await zip.file(path)!.async('string'),
+      ({ anchor, followers }) => edited(anchor) || followers.some(edited),
+      () => false,
+      'throw',
+    )
+    zip.file(path, writeSheet(sheet, cells, new Set()))
+  }
+  await dropOldNames(zip, renames)
+  return zip.generateAsync({ type: 'base64', compression: 'DEFLATE' })
 }

@@ -769,7 +769,7 @@ nothing else. It compares the package as opened with the package as written:
   column and totals row formulas follow their original columns. Editing a shared formula saves
   the new value alongside ordinary edits and keeps the formulas in the other cells.
   Acceptance
-  (`packages/docx-engine/tests/glad/chart-old-names.test.ts`): `old names leave the shared strings;
+  (`packages/docx-engine/tests/glad/chart-workbook.test.ts`): `old names leave the shared strings;
 what another sheet shows keeps its index`, `the table over the data takes the new names, each once`,
   `a chart edit follows its sheet and leaves other cells alone`, `an offset table and its filter follow the chart edit`,
   `a formula on another sheet follows a renamed chart column`,
