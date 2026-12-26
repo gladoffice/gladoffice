@@ -26,6 +26,11 @@ whatever page, is redrawn with it (`setFieldValue`, which form scripts, XFDF imp
 and the CLI fill through too). Acceptance (`apps/pdf/tests/engine/form-text.test.ts`): `a field
 shown on two pages shows the typed value on both`.
 
+A check box or radio button that is ticked or cleared shows the file's own drawing for that state;
+only one whose file has none for "on" is drawn by PDFium, whose circle can be larger than the
+others of the group (`forms.test.ts`: `a ticked button keeps the drawing its file has for it, as
+the others of its group do`).
+
 Forms › Reset, like `reset` in `pdf apply`, empties every field: texts and drop-downs, check
 marks and radio choices, and lists of one or several choices. Acceptance
 (`apps/pdf/tests/engine/forms.test.ts`): `Reset clears list boxes of one and of several choices,

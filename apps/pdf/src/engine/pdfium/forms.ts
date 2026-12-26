@@ -735,10 +735,10 @@ export function setFieldValue(
       m.FORM_ForceToKillFocus(doc.form);
       if (locked) m.FPDFAnnot_SetFormFieldFlags(doc.form, annot, flags);
     }
-    // the other buttons of a group keep their own look; PDFium has switched their state
-    if (type === FIELD.CHECKBOX || type === FIELD.RADIOBUTTON)
-      m.EPDFAnnot_GenerateFormFieldAP(annot);
-    else redrawField(doc, pageIndex, annot, true);
+    // PDFium has switched the state of the group's buttons: each shows the file's own drawing for it
+    if (type !== FIELD.CHECKBOX && type !== FIELD.RADIOBUTTON)
+      redrawField(doc, pageIndex, annot, true);
+    else if (!buttonState(doc, annot)) m.EPDFAnnot_GenerateFormFieldAP(annot);
   });
 }
 

@@ -18,6 +18,7 @@ import { exportXfdf, importFormData, importXfdf, parseXfdfValues } from '@/engin
 import { parseFdfValues } from '@/engine/forms/fdf';
 import { fromLatin1, toLatin1 } from '@/engine/text/pdfdoc/bytes';
 import { extractPageText } from '@/engine/pdfium/text';
+import { appearanceOf } from '@/engine/pdfium/undrawn-text';
 import { renderPage } from '@/engine/pdfium/render';
 import { makeFixture } from './helpers/fixtures';
 import { buildClassicPdf } from './text/pdfFixtures';
@@ -309,6 +310,58 @@ describe('forms engine', () => {
       importXfdf(doc, xml);
       expect(checked()).toEqual([choice]);
     }
+    doc.dispose();
+  });
+
+  it('a ticked button keeps the drawing its file has for it, as the others of its group do', async () => {
+    const button = (num: number, field: string, states: string) => ({
+      num,
+      body: `<< /Type /Annot /Subtype /Widget /P 3 0 R /FT /Btn ${field} /AS /Off /MK << /CA (l) /BC [0] >> /BS << /W 1 >> /DA (/ZaDb 0 Tf 0 g) /Rect [20 ${num * 20} 36 ${num * 20 + 16}] /AP << /N << ${states} >> >> >>`,
+    });
+    const drawing = (num: number, content: string) => ({
+      num,
+      body: `<< /Type /XObject /Subtype /Form /BBox [0 0 16 16] /Length ${content.length} >>\nstream\n${content}\nendstream`,
+    });
+    const on = '2 2 5 5 re f';
+    const off = '2 2 5 5 re S';
+    const bytes = buildClassicPdf(
+      [
+        { num: 1, body: '<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [4 0 R 5 0 R] >> >>' },
+        { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
+        {
+          num: 3,
+          body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Annots [4 0 R 5 0 R] >>',
+        },
+        button(4, '/T (status) /Ff 49152', '/single 6 0 R /Off 7 0 R'),
+        // many files have no drawing for a box that is not ticked
+        button(5, '/T (refund)', '/Yes 6 0 R'),
+        drawing(6, on),
+        drawing(7, off),
+      ],
+      1,
+    );
+    let doc = await PdfDocument.open(bytes);
+    const drawn = () =>
+      [0, 1].map((i) => {
+        const annot = doc.m.FPDFPage_GetAnnot(doc.page(0), i);
+        const text = appearanceOf(doc, annot);
+        doc.m.FPDFPage_CloseAnnot(annot);
+        return text;
+      });
+    for (const i of [0, 1]) setFieldValue(doc, 0, i, true);
+    expect(drawn()).toEqual([on, on]);
+    doc = await reopen(doc);
+    expect(drawn()).toEqual([on, on]);
+    for (const i of [0, 1]) setFieldValue(doc, 0, i, false);
+    expect(drawn()).toEqual([off, '']);
+    for (const i of [0, 1]) setFieldValue(doc, 0, i, true);
+    expect(drawn()).toEqual([on, on]);
+    expect(readFields(doc, 0).map((field) => field.checked)).toEqual([true, true]);
+    doc.dispose();
+    // one the file has no drawing for at all still shows its tick
+    doc = await PdfDocument.open(fromLatin1(toLatin1(bytes).replaceAll('/AP <<', '/XX <<')));
+    for (const i of [0, 1]) setFieldValue(doc, 0, i, true);
+    for (const tick of drawn()) expect(tick).toMatch(/^f\*?$/m);
     doc.dispose();
   });
 
