@@ -168,7 +168,7 @@ down as the app does`; test depth, 2026-11-19).
   So the newest step has no ceiling of its own, and a run joined into one step must hold one
   copy of the layer, not one per change (`tests/shape-layers.test.ts`: `a run of shape changes
 holds one copy of the layer, not one a change`; `tests/text-runs.test.ts`: `a layer-level restyle is one
-undo step`). Only changes of one kind to the same layer join (`src/change-run.ts`; `two shapes
+undo step`). Only changes of one kind to the same layer join (`src/shape/layer.ts`, `src/text/commit.ts`; `two shapes
 changed in turn within a second are two undo steps and keep both changes`, `two texts restyled
 in turn within a second are two undo steps and keep both changes`, `a shape deleted and brought
 back between two changes keeps the first as its own step`). Ctrl/⌘+Z undoes, Ctrl+Y or ⇧⌘Z redoes. Every step has a name, and the History

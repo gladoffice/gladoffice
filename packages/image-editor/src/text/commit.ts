@@ -5,7 +5,6 @@
 // `box` carries what a pack's Text options add (vertical text, stroke, shadow) and the CSS the
 // live text box gets for it.
 import { fontExtents } from '@gladoffice/ui/css-baseline'
-import { markRun, resumeRun } from '../change-run'
 import { same } from '../formats/psd-effects'
 import type { Step, TileEdit } from '../history'
 import type { Layer, Pixels } from '../pixels'
@@ -308,6 +307,9 @@ export async function restyleText(
   return loses
 }
 
+/** the restyles the next one to the same layer may join, and when they ended (as shape/layer.ts) */
+const restyles = new WeakMap<Step, { layer: Layer; time: number }>()
+
 /**
  * the layer's pixels and text replaced as one step named `label` (with `run`, one with the layer's
  * change just before it); it is no longer the type layer a PSD held (`textOverPsd`)
@@ -323,7 +325,11 @@ function redraw(
 ): void {
   const edit = doc.begin(label, layer, true)
   if (!edit) return
-  if (run) resumeRun(doc, layer, label)
+  const { last } = doc.history
+  const joined = run && last && restyles.get(last)
+  // taken back, so this step is made from before the run and holds one copy of the layer
+  if (joined && joined.layer === layer && performance.now() - joined.time < 1000)
+    doc.history.cancelLast(last)
   const { text, name, psdKept } = layer
   const before = { text: text!, name, psdKept }
   const { text: _, ...kept } = psdKept ?? {}
@@ -350,7 +356,7 @@ function redraw(
     },
   }
   const made = doc.commitInto({ finish: () => step } as TileEdit)
-  if (run) markRun(made, layer)
+  if (run && made) restyles.set(made, { layer, time: performance.now() })
 }
 
 /**
