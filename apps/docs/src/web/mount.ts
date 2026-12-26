@@ -120,9 +120,7 @@ export async function mountEditor(
     throw new Error(translate(currentLanguage, 'appDocsSourceUnsupported'))
   }
   const sourceFormat = detectedFormat
-  let sourceFile = context.file
-    ? { ...context.file, mimeType: docsMimeType(sourceFormat) }
-    : undefined
+  let sourceFile = context.file && { ...context.file, mimeType: docsMimeType(sourceFormat) }
   /** Format errors reach the shell in the UI language; others pass unchanged. */
   const localized = (error: unknown) =>
     error instanceof DocsFormatError

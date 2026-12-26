@@ -27,6 +27,7 @@ import { fr as appFr } from '@gladoffice/docs-core/i18n/app/fr'
 import { mountEditor } from '../src/web/mount'
 import type { DocsHost } from '../src/web/host'
 import { noteDocumentSwapped } from '../src/renderer/file-actions'
+import { context } from './helpers/editor-context'
 import { pickOption } from './helpers/select'
 import { loadSelect } from '@gladoffice/ui/svelte/lazy-select'
 import { validateDocsFamily } from '../src/web/docs-formats'
@@ -191,31 +192,6 @@ afterEach(async () => {
   delete (window as unknown as Record<string, unknown>).__gladofficeDocs
 })
 
-function context(file: OfficeFile): EditorContext {
-  return {
-    file,
-    lang: 'en',
-    onDirty: vi.fn(),
-    onTitle: vi.fn(),
-    exportFile: vi.fn(async () => false),
-    platform: {
-      files: {
-        open: vi.fn(async () => []),
-        openHandles: vi.fn(async () => []),
-        save: vi.fn(async (saved) => saved),
-        export: vi.fn(async () => 'download' as const),
-        fromFile: vi.fn(),
-        get: vi.fn(),
-        recent: vi.fn(async () => []),
-        forget: vi.fn(async () => {}),
-        lastSaveResult: vi.fn(),
-      },
-      settings: { get: vi.fn(async (_key, fallback) => fallback), set: vi.fn() },
-      autosave: { put: vi.fn(), get: vi.fn(), list: vi.fn(async () => []), remove: vi.fn() },
-      dialogs: { confirm: vi.fn(async () => true), alert: vi.fn() },
-    },
-  }
-}
 async function docx(): Promise<OfficeFile> {
   const zip = await JSZip.loadAsync(await buildBlankDocx())
   const xml = await zip.file('word/document.xml')!.async('string')
