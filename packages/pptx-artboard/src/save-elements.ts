@@ -25,6 +25,7 @@ import {
 } from '@gladoffice/pptx-engine'
 import { linkTarget, renamed, writeElements, writeLinks } from './export'
 import type { ExportNotice, LoadImage } from './export'
+import { objectLost } from './carried'
 import type { ChartBooks } from './chart'
 import { emu, EMU_PER_PX } from './units'
 import { canonicalMediaTargetXml } from './media-timing'
@@ -40,7 +41,8 @@ const hasObject = (xml: string): boolean => /<p:oleObj\b/.test(xml)
 
 /** Names the elements that are copies of a shape of the file with something a copy does not have
  * (`lostWith`): an equation or an embedded object by its picture, a SmartArt diagram by all it
- * draws. A chart takes its workbook along (./chart-books). */
+ * draws; and the pictures of objects from any file whose parts are not at hand (./carried). A
+ * chart takes its workbook along (./chart-books). */
 export function lostInCopies(opened: OpenedPptx, base: PptxBase, notice: ExportNotice[]) {
   const look = (el: CanvasElement) =>
     el.type === 'image'
@@ -74,9 +76,9 @@ export function lostInCopies(opened: OpenedPptx, base: PptxBase, notice: ExportN
     walk(elements)
   }
   return function name(page: number, els: CanvasElement[]) {
-    if (!kinds.size) return
     for (const el of els) {
-      const kind = kinds.get(look(el) ?? '')
+      const lost = objectLost(el)
+      const kind = lost ? 'ole' : lost === undefined && kinds.size && kinds.get(look(el) ?? '')
       if (kind) notice.push({ page, kind, element: el.name ?? el.id })
       else if (el.type === 'group') name(page, el.children)
     }

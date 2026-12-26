@@ -385,12 +385,15 @@ describe('a changed group saved onto the original pptx', () => {
     const [was, now] = [original, saved.bytes].map((b) => childrenOf(slideOf(b)))
     expect([...now!]).toEqual([...was!])
     expect(slideOf(saved.bytes)).toContain('<a:ext cx="10972800" cy="4114800"/>')
-    // a copy of the group holds the object's picture only, and the save says so
+    // a copy of the group holds the pictures only of its object and its drawn chart, and the save
+    // says so
     const ids = new Set([group, ...group.children, ...inner.children].map((el) => el.id))
     const copy = JSON.stringify(group, (_key, v) => (ids.has(v as string) ? `${v}-copy` : v))
     doc.pages[0]!.elements.push(JSON.parse(copy) as GroupElement)
     const { notice } = await savePptxOnto(doc, base)
-    expect(notice.filter((n) => n.kind === 'ole')).toHaveLength(1)
+    const pictures = notice.flatMap((n) => (n.kind === 'ole' ? [n.element] : []))
+    const worksheet = inner.children.find((c) => c.type === 'image')!
+    expect(pictures).toEqual(['Chart 3', `${worksheet.id}-copy`])
   })
 
   it('a scaled group keeps its SVG picture, chart and OLE object, only its frame changes', async () => {

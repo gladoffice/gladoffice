@@ -127,6 +127,7 @@ async function fromPptx(
   return {
     doc,
     loaded: (loaded) => saver.loaded((original = loaded)),
+    objects: saver.objects,
     save: async (current) => {
       const { stringsOf, inlineBlobImages } = await import('./export/picture-metadata')
       const deck = await inlineBlobImages(await withStills(current), (own ??= stringsOf(original)))

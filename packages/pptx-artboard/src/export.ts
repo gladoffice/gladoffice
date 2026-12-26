@@ -19,6 +19,7 @@ import {
   findElement,
   mastersForExport,
 } from '@gladoffice/artboard/model'
+import { forEachElement } from '@gladoffice/artboard/utils/pages'
 import {
   addElement,
   setElementConnection,
@@ -65,6 +66,8 @@ import {
   noChartBooks,
   type ChartBooks,
 } from './chart'
+import { objectLost, putObject } from './carried'
+import { chartBooks } from './chart-books'
 import { urlBytes } from './media'
 import { patchMediaTimingXml } from './media-timing'
 import { writeComments } from './comments'
@@ -387,6 +390,8 @@ export async function writeElements(
           ),
         ])
         if (missingImage) notice.push({ page: index, kind: 'image-source', element: name })
+      } else if (el.type === 'image' && putObject(opened, index, el)) {
+        // the object itself, which brought its parts from another deck
       } else if (el.type === 'image') {
         // a frame still waiting for its picture, or one whose picture cannot be written,
         // keeps its place as a frame
@@ -542,6 +547,7 @@ async function exportDeck(
     for (let i = 1; i < doc.pages.length; i++) insertBlankSlide(opened, i - 1)
   }
 
+  const books = chartBooks(opened)
   for (const [index, raw] of (deck ?? doc).pages.entries()) {
     const page = chained(raw)
     background(opened, opened.deck.slides[index]!, page.background)
@@ -561,7 +567,11 @@ async function exportDeck(
       notice,
       doc.pages.map((p) => p.id),
       part && slotsFor(page.elements, part),
+      books,
     )
+    forEachElement(page, (el) => {
+      if (objectLost(el)) notice.push({ page: index, kind: 'ole', element: el.name ?? el.id })
+    })
     writeSlideSettings(opened, index, doc, page, written, notice)
     // where each element went, so the result can be the base of a save onto it
     const entry: PptxSource['pages'][string] = {

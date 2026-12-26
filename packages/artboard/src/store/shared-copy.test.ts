@@ -4,7 +4,7 @@
 // the clipboard).
 import { beforeEach, expect, it, vi } from 'vitest'
 import type { CanvasElement } from '../types'
-import { createDocument, createShape, createText } from '../utils/factory'
+import { createDocument, createImage, createShape, createText } from '../utils/factory'
 
 /** an editor's own modules: what a tab opened now holds */
 async function tab(...elements: CanvasElement[]) {
@@ -64,6 +64,38 @@ it('slides copied before the other deck is opened paste there', async () => {
   const other = await tab()
   expect(other.editor.pastePages(0)).toBe(true)
   expect(other.editor.doc.pages).toHaveLength(2)
+})
+
+it('the parts of the objects on a copied slide reach the other deck, but not a paste before them', async () => {
+  const mark = { pptx: { object: true } }
+  const first = await tab(createImage({ id: 'o', extensions: mark }), createImage({ id: 'p' }))
+  const other = await tab()
+  const parts = { pptx: { object: 'parts' } }
+  let read!: () => void
+  first.editor.slideObjects = () => new Promise((done) => (read = () => done({ o: parts })))
+  first.editor.copyPage(0)
+  const pasted = () => other.editor.page.elements.map((e) => e.extensions)
+  await vi.waitFor(() => {
+    other.editor.pastePages(0)
+    expect(pasted()).toEqual([mark, undefined])
+  })
+  read()
+  await vi.waitFor(() => {
+    other.editor.pastePages(0)
+    expect(pasted()).toEqual([parts, undefined])
+  })
+  // its own deck copies the slide in the file, unless it was cut
+  first.editor.pastePages(0)
+  expect(first.editor.page.elements[0]!.extensions).toEqual(mark)
+  first.editor.deletePages([0])
+  first.editor.pastePages(0)
+  expect(first.editor.page.elements[0]!.extensions).toEqual(parts)
+  // the next copy has none of them, and slides without an object ask for none
+  const ask = vi.fn(async () => ({}))
+  other.editor.slideObjects = ask
+  other.editor.setPageIndex(0)
+  other.editor.copyPage(0)
+  expect(ask).not.toHaveBeenCalled()
 })
 
 it('elements copied after slides are the last copy, in every tab', async () => {

@@ -113,7 +113,9 @@ Not covered (listed for a later change): hidden text from a style, data a TIFF's
 MakerNote points at outside its own value, ActiveX
 controls, ribbon customizations, invisible objects on slides, off-slide content, Excel's
 hidden names and PivotTable caches, fields such as `INCLUDEPICTURE` that name a path in
-their code.
+their code, embedded workbooks and documents (an object's or a chart's, which hold more than
+the slide or page shows). A `.glad` deck is not inspected, so neither are the objects that a
+slide pasted from a PowerPoint file keeps in it (pptx-mapping.md, Objects of a pasted slide).
 
 ## Editors
 

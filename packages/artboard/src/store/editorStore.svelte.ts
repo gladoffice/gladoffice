@@ -28,6 +28,7 @@ import { clamp, onDevicePixels } from '../utils/geometry'
 import { clonePageWithNewIds, resizeDocument } from '../utils/resize'
 import { amended } from './edit-stamp'
 import { stackAdded } from './stack'
+import { copyObjects, type ReadObjects } from './slideClipboard'
 import { copiedSlides, copySlides, dropCopiedSlides, pastedPages } from './slideClipboard'
 import { copiedElements, copyElements, wordsOf } from './shared-copy'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
@@ -168,6 +169,9 @@ class EditorStore extends Steps {
    * took it (docs/spec/video.md, 3, One place for sound)
    */
   soundToLane: ((media: MediaElement) => boolean) | null = null
+
+  /** set for a deck opened from a .pptx: reads what the objects on slides have in that file */
+  slideObjects: ReadObjects | null = null
 
   /** Mutate the document immutably via immer */
   #mutate(fn: (doc: ArtboardDocument) => void, opts: UpdateOpts = {}, own = false): void {
@@ -1048,6 +1052,7 @@ class EditorStore extends Steps {
       deck: this.doc.id,
       layouts: layoutsOf(this.doc).map(({ id, name }) => ({ id, name })),
     })
+    void copyObjects(this.slideObjects)
   }
 
   /** delete the chosen slides (one undo step); the deck keeps at least one */

@@ -371,7 +371,8 @@ template's own design`.
   Ctrl/⌘+V and Paste go to the canvas's own paste: the slides copied, after the slide chosen (or
   clicked), or onto it whatever was copied since, here or in another program. A copied slide is shared with the app's other editor frames, also with one opened later
   (Copied elements and the clipboard, below), so it
-  pastes into another deck, scaled to that deck's size with new ids. Paste (and Ctrl/⌘+V)
+  pastes into another deck, scaled to that deck's size with new ids, its embedded objects and
+  charts with their own parts (pptx-mapping.md, Objects of a pasted slide). Paste (and Ctrl/⌘+V)
   uses the destination theme: the pasted slide takes the background and background
   picture of the slide it lands after, and the background graphics of its layout here
   (`masterGraphicsFor`; those of the slide it lands after when it is on none); Keep Source Formatting keeps its own;
@@ -1027,7 +1028,8 @@ copy`, `Paste in the menu reads the system clipboard, and in an app that may not
 takes our own copy`, `Paste in the menu names the keys where the clipboard may not be read,
 and pastes no older copy`; (`store/shared-copy.test.ts`): `elements paste into a tab opened after the copy, and still once the first is closed`,
 `a copy too large for the session store reaches a tab opened later from the open one`,
-`slides copied before the other deck is opened paste there`; E2E
+`slides copied before the other deck is opened paste there`, `the parts of the objects on a
+copied slide reach the other deck, but not a paste before them`; E2E
 (`e2e/web/slides-paste.spec.ts`): `words copied elsewhere after a box paste as words`,
 `Paste in the menu names the keys where the browser refuses the clipboard, and pastes no older box`.
 

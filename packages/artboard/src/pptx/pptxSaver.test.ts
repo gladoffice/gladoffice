@@ -44,6 +44,28 @@ async function deck() {
 }
 
 describe('pptx saver', () => {
+  it('reads what the charts of copied slides take along, in the worker only', async () => {
+    const path = resolve(import.meta.dirname, '../../../../fixtures/slides/05-charts.pptx')
+    const bytes = new Uint8Array(readFileSync(path))
+    const { doc, source } = await importPptx(bytes)
+    const base = { bytes, source, snapshot: doc }
+    const worker = new LocalWorker()
+    const saverOn = (w: unknown) =>
+      pptxSaver(
+        base,
+        async () => null,
+        () => w as Worker | null,
+      )
+    const saver = saverOn(worker)
+    const pages = [doc.pages[0]!]
+    const objects = await saver.objects(pages)
+    expect(Object.keys(objects).length).toBeGreaterThan(0)
+    expect(await saverOn(null).objects(pages)).toEqual({})
+    // a worker that fails leaves the copy without them
+    worker.postMessage = () => void worker.dispatchEvent(new Event('error'))
+    expect(await saver.objects(pages)).toEqual({})
+  })
+
   it('a slide duplicated in the editor keeps its SmartArt, after Undo and Redo too', async () => {
     const bytes = new Uint8Array(
       readFileSync(resolve(import.meta.dirname, '../../../../fixtures/slides/06-smartart.pptx')),

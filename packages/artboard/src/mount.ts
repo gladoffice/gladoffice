@@ -558,6 +558,7 @@ export async function mountEditor(
   editor.setDesignService(context.design ?? null)
   editor.setStylePicker(context.stylePicker ?? null)
   editor.setPictureLibrary(context.templates?.pictures ?? null)
+  editor.slideObjects = source?.objects ?? null
   linkHost.openLinked = context.openLinked
   model3dHost.pickLibraryModel = context.pickLibraryModel
   const app = mount(Editor, { target: container, props: { doc, config } })
@@ -612,6 +613,7 @@ export async function mountEditor(
     editor.loadDoc(createDocument(DEFAULT_BLANK))
     editor.setDesignService(null)
     editor.setStylePicker(null)
+    editor.slideObjects = null
     linkHost.openLinked = undefined
     model3dHost.pickLibraryModel = undefined
     container.replaceChildren()

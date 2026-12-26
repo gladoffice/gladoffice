@@ -749,8 +749,8 @@ refused, with the id of each`).
   Written again on its slide or another, in or out of a group, a chart starts from the workbook of
   the element with its id in the deck it is saved onto, a copy from that of the element it is a copy
   of (`packages/pptx-artboard/src/chart-books.ts`), and has a part of its own. A marked chart whose
-  file is not at hand (pasted from another deck, exported from a `.glad`) gets a new workbook, and
-  the notice counts it; a chart made in the app has no other to lose. A chart of a slide master or
+  file is not at hand (exported from a `.glad`, or pasted without its parts: Objects of a pasted
+  slide, below) gets a new workbook, and the notice counts it; a chart made in the app has no other to lose. A chart of a slide master or
   layout is no element, on slides or in Slide Master view: a save keeps its parts as they are.
   Acceptance
   (`packages/pptx-engine/tests/glad/chart-book.test.ts`): `stays byte for byte, with its
@@ -811,6 +811,27 @@ object`, `a slide duplicated after it was shown keeps its embedded object`;
   An embedded Excel or Word object whose picture is changed in more than its frame, or copied, is
   a picture in the file, and counts in the notice among those saved as pictures (`an embedded object changed in
 more, or copied, is a picture, and the save says so`).
+- **Objects of a pasted slide** (`packages/pptx-artboard/src/carried.ts`). A slide pasted where its
+  file does not have it (another deck, or its own after a cut) takes along the parts of its
+  embedded objects, of the charts only drawn as a picture, and the workbooks of its editable
+  charts: only what these objects need, never the deck. On Copy the save worker reads them from the
+  file with the engine's `copyElementData`, and they follow the copied slides to the other tabs
+  under the same copy id. The pasted element keeps them in `extensions["com.gladoffice.pptx"]`, as
+  bytes that no page reads, so they are there after Undo and in a saved `.glad`. A save or an
+  export writes such an object with `pasteElements`, in the element's place and size, while its
+  picture is unchanged, and gives an editable chart its workbook. An object with a drawing for old
+  versions (VML) goes by its fallback markup. When the objects of one slide have over 20 MB, none
+  of that slide's goes along. Without its parts (over that limit, pasted before they were read,
+  copied from a tab closed meanwhile or in a browser without workers) an object is its picture and
+  a chart gets a new workbook, and the notice counts both. So that the save knows such a picture,
+  the import marks it (`object` in the same extension). Acceptance (`tests/carried.test.ts`): `a
+slide pasted into another deck keeps its embedded workbook, its drawn chart and the workbook of its
+editable chart`, `a pasted chart whose value was changed has it in the cells of its own workbook`,
+  `a slide cut, saved and pasted back keeps its objects`, `an object pasted into a new design is in
+its PowerPoint export`, `an object is written by its fallback markup, without the drawing of old
+versions`, `an object pasted without its parts, or changed since, is a picture, and the save says
+so`, `a slide whose objects have over 20 MB takes none along`; (`pptxSaver.test.ts`) `reads what the
+charts of copied slides take along, in the worker only`.
 - **Save** (`savePptxOnto(doc, base)`), on the parsed base package:
   1. Slides no page comes from are deleted; slides are moved into page order
      (`deleteSlide`, `moveSlide`). What pointed at a deleted slide goes with it, since

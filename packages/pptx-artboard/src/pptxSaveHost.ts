@@ -5,6 +5,7 @@
 import { setRegionMark } from '@gladoffice/platform/region'
 import type { ArtboardDocument } from '@gladoffice/artboard/model'
 import type { FromSaver, Picture, ToSaver } from '@gladoffice/artboard/pptx-saver'
+import { slideObjects } from './carried'
 import { savePptxOnto, type PptxBase } from './save'
 import { exportLosses } from './export-paint'
 
@@ -46,6 +47,12 @@ export function saveHost(post: (message: FromSaver, transfer?: Transferable[]) =
     } else if (message.kind === 'picture') {
       pictures.get(message.id)?.(message)
       pictures.delete(message.id)
+    } else if (message.kind === 'objects') {
+      const { id, pages, copied } = message
+      queue = queue.then(async () => {
+        const objects = base ? await slideObjects(pages, base, copied).catch(() => ({})) : {}
+        post({ kind: 'objects', id, objects })
+      })
     } else if (message.kind === 'save') {
       // one save at a time: each writes onto the one before
       const { id, doc, copied, region } = message

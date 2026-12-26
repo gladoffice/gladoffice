@@ -5,7 +5,8 @@
 import { region } from '@gladoffice/platform/region'
 import { isStaleChunkError } from '@gladoffice/platform/stale-chunk'
 import { pptx, type PptxBase } from '../host/capabilities'
-import type { ArtboardDocument } from '../types'
+import type { SlideObjects } from '../store/slideClipboard'
+import type { ArtboardDocument, Page } from '../types'
 import { copiedIds } from '../utils/resize'
 
 export type Picture = { bytes: Uint8Array; ext: string } | null
@@ -22,6 +23,7 @@ export type ToSaver =
     }
   /** `failed`: why the picture could not be loaded; the save fails, and the next one writes it */
   | { kind: 'picture'; id: number; picture: Picture; failed?: string }
+  | { kind: 'objects'; id: number; pages: Page[]; copied: ReadonlyMap<string, string> }
 
 /**
  * the saved file, how many objects or changes it could not hold, the elements whose
@@ -40,17 +42,21 @@ export type FromSaver =
   | ({ kind: 'saved'; id: number } & SavedPptx)
   | { kind: 'failed'; id: number; message: string }
   | { kind: 'picture'; id: number; src: string }
+  | { kind: 'objects'; id: number; objects: SlideObjects }
 
 interface PptxSaver {
   /** the import's document as the editor holds it after loading */
   loaded(snapshot: ArtboardDocument): void
   save(doc: ArtboardDocument): Promise<SavedPptx>
+  /** what the objects on copied slides take along; none without a worker, as reading the file
+   * would hold up the page */
+  objects(pages: Page[]): Promise<SlideObjects>
 }
 
 /**
  * A saver that writes each save onto the previous one, in a worker when there is one
  * (`createWorker`: pptx-artboard's `createPptxSaveWorker`, from the `pptxOpen()` capability).
- * The worker starts with the first save, so a deck only read never loads it.
+ * The worker starts with the first save or copied object, so a deck only read never loads it.
  */
 export function pptxSaver(
   base: PptxBase,
@@ -62,6 +68,7 @@ export function pptxSaver(
   let worker: Worker | null | undefined
   type Job = { doc: ArtboardDocument; resolve(saved: SavedPptx): void; reject(e: Error): void }
   const pending = new Map<number, Job>()
+  const asked = new Map<number, (objects: SlideObjects) => void>()
   let next = 0
 
   // with the connection gone neither the worker nor the page's code loads, and a browser keeps a
@@ -76,6 +83,8 @@ export function pptxSaver(
     worker = null
     for (const job of pending.values()) saveOnPage(job.doc).then(job.resolve, job.reject)
     pending.clear()
+    for (const answer of asked.values()) answer({})
+    asked.clear()
   }
   const start = (): Worker | null => {
     const w = createWorker()
@@ -89,6 +98,10 @@ export function pptxSaver(
         )
         w.postMessage({ kind: 'picture', id: m.id, ...answer } satisfies ToSaver)
         return
+      }
+      if (m.kind === 'objects') {
+        asked.get(m.id)?.(m.objects)
+        return void asked.delete(m.id)
       }
       const job = pending.get(m.id)
       pending.delete(m.id)
@@ -118,6 +131,16 @@ export function pptxSaver(
         pending.set(id, { doc, resolve, reject })
         const message = { kind: 'save', id, doc, copied: copiedIds, region: region() } as const
         w.postMessage(message satisfies ToSaver)
+      })
+    },
+    objects: async (pages) => {
+      if (worker === undefined) worker = start()
+      const w = worker
+      if (!w) return {}
+      return new Promise((resolve) => {
+        const id = next++
+        asked.set(id, resolve)
+        w.postMessage({ kind: 'objects', id, pages, copied: copiedIds } satisfies ToSaver)
       })
     },
   }

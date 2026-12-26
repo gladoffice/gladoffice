@@ -10,6 +10,7 @@ import type { EditorConfig, TemplateLibrary } from './components/config'
 import type { DesignService } from './restyle/service'
 import type { StylePickerService } from './stylepicker/types'
 import type { SemanticAsk } from './export/semantic'
+import type { ReadObjects } from './store/slideClipboard'
 import type { ArtboardDocument, DocKind } from './types'
 import type { ConvertedFormat } from './export/formats'
 import type { ConversionProgress } from './pptx/conversionProgress'
@@ -35,6 +36,8 @@ export interface PptxImport {
     workbooks?: number
     pictures?: number
   }>
+  /** what the objects on copied slides take along to another deck */
+  objects?: ReadObjects
 }
 
 /**

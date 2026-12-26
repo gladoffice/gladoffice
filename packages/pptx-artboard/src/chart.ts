@@ -6,6 +6,7 @@ import {
   CHART_PALETTES,
   comboLayout,
   uid,
+  type CanvasElement,
   type ChartData,
   type ChartElement,
 } from '@gladoffice/artboard/model'
@@ -612,10 +613,12 @@ export function comboXml(xml: string, data: ChartData): string {
   return xml.slice(0, start) + plot + spPr + xml.slice(end)
 }
 
-const MARK = 'com.gladoffice.pptx'
+export const MARK = 'com.gladoffice.pptx'
+/** What the picture of an object of the file carries (./carried) */
+export const fileObjectMark = () => ({ [MARK]: { object: true } })
 /** What an imported chart element carries: every copy has it too, on any page or in any deck */
 export const fileChartMark = () => ({ [MARK]: { chart: uid() } })
-export const chartMark = (el: ChartElement): unknown =>
+export const chartMark = (el: CanvasElement): unknown =>
   (el.extensions?.[MARK] as { chart?: unknown } | undefined)?.chart
 
 /** Gives the chart of `el`, written as the part `chart`, its workbook (./chart-books). `kept` is

@@ -43,7 +43,7 @@ import {
   type TableRenderNode,
 } from '@gladoffice/pptx-render'
 import { chartSvg } from './chart-svg'
-import { chartData, chartRepresentable, fileChartMark } from './chart'
+import { chartData, chartRepresentable, fileChartMark, fileObjectMark } from './chart'
 import { chartExSvg, parseChartEx } from './chartex'
 import { mediaFromPart } from './media'
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
@@ -470,6 +470,7 @@ function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement 
     flipV: node.box.flipV,
     opacity: node.opacity ?? 1,
     ...(recolor ? { recolor } : {}),
+    ...(ole ? { extensions: fileObjectMark() } : {}),
     ...(name ? { name } : {}),
   })
   const mediaRef = src?.mediaRef
@@ -771,6 +772,7 @@ function nodeElementInner(node: RenderNode, ctx: SlideContext): CanvasElement | 
         width: round(w),
         height: round(h),
         naturalAspect: h > 0 ? round((w / h) * 10000) / 10000 : 0,
+        extensions: fileObjectMark(),
         ...(name ? { name } : {}),
       })
     }
@@ -798,6 +800,7 @@ function chartExElement(
     width: round(w),
     height: round(h),
     naturalAspect: h > 0 ? round((w / h) * 10000) / 10000 : 0,
+    extensions: fileObjectMark(),
     ...(src.name ? { name: src.name } : {}),
   })
 }

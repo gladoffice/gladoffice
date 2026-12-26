@@ -43,7 +43,7 @@ import {
 import type { ChartBooks } from './chart'
 import type { PptxSource } from './import'
 import { placeholderRoles } from './placeholder-roles'
-import { canonical, graphic, same, unframed } from './save-compare'
+import { canonical, graphic, originIn, same, unframed } from './save-compare'
 import { cxnRef, moveFrame, placementOf } from './save-elements'
 import { hideInPlace } from './hidden'
 import { masterOfOwnIds } from './shape-ids'
@@ -132,12 +132,7 @@ function copiedFrom(
   base: PptxBase,
   copied: ReadonlyMap<string, string>,
 ): Origin | null {
-  /** the one of `known` that `id` was copied from, over copies of copies */
-  const originOf = (id: string, known: Set<string>) => {
-    let at = copied.get(id)
-    while (at && !known.has(at)) at = copied.get(at)
-    return at
-  }
+  const originOf = (id: string, known: Set<string>) => originIn(known, id, copied)
   const idsOf = (pages: Page[]) => new Set(pages.map((p) => p.id))
   const origin = originOf(page.id, idsOf(base.snapshot.pages))
   const unrecorded = idsOf(doc.pages.filter((p) => !copied.has(p.id)))
