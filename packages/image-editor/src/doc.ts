@@ -554,11 +554,14 @@ export class PictureDoc {
     })
   }
 
-  /** a new layer above the active one (or at `at`), in its group, one step named `label` */
+  /** a new layer above the active one (or at `at`), in its group, one step named `label`;
+   * one made above a frame of an animation is shared by all frames */
   addLayer(pixels: Pixels, name: string, label: Key = 'newLayer', at = this.active + 1): Layer {
     const layer = makeLayer(pixels, name)
     const parent = this.layers[at - 1]?.parent
-    if (parent !== undefined) layer.parent = parent
+    const group = this.layers.findIndex(({ id }) => id === parent)
+    if (this.layers[group]?.anim && label !== 'duplicateLayer') at = group + 1
+    else if (parent !== undefined) layer.parent = parent
     const previous = this.active
     this.structural(
       label,
