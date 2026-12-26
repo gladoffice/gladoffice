@@ -3,7 +3,7 @@ import { SaveRefusedError } from '@gladoffice/platform/browser-limit'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { formatAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { t } from '../renderer/i18n/locale'
-import { workbookSaveRequestSchema, type WorkbookSaveRequest } from '../shared/desktop-api'
+import type { WorkbookSaveRequest } from '../shared/desktop-api'
 
 // The canonical reader's refusal (xlsx-gateway's NonCanonicalPart) reaches the page as its
 // text only: the engine worker sends a failure's message, never its class
@@ -29,11 +29,12 @@ const said = new WeakMap<object, string>()
  * The renderer's save request. One the schema refuses says at which cell; a recovery copy
  * (`partial`) says so too and is written without it, as most of the work is worth more than none.
  */
-export function readSaveRequest(
+export async function readSaveRequest(
   raw: WorkbookSaveRequest,
   sheetNames: ReadonlyMap<string, string>,
   partial: boolean,
-): WorkbookSaveRequest {
+): Promise<WorkbookSaveRequest> {
+  const { workbookSaveRequestSchema } = await import('../shared/desktop-api/save-schema')
   const read = workbookSaveRequestSchema.safeParse(raw)
   if (read.success) return read.data
   const fields = raw as unknown as Record<string, Entry[] | undefined>

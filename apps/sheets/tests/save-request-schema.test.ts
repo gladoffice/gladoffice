@@ -6,7 +6,7 @@
  * saved to a new path is a valid request with nothing to apply.
  */
 import { describe, expect, it } from 'vitest'
-import { workbookSaveRequestSchema } from '../src/shared/desktop-api'
+import { workbookSaveRequestSchema } from '../src/shared/desktop-api/save-schema'
 
 function emptyRequest(mode: 'save' | 'save-as') {
   return {
