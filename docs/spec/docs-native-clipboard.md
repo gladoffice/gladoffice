@@ -107,7 +107,9 @@ Track Changes keeps it:
 
 A header, a footer, a copied note and a text box take the text of a control only. A comment over
 several paragraphs is copied only with both its ends. A table pasted with the caret in another
-table goes into that table's cells. An opened table the document no longer holds when it is pasted
+table goes into that table's cells. The selection ends at the cell covering the bottom right corner,
+even when it starts in a row above (`a pasted vertical merge at the bottom right stays selected and reopens merged`).
+An opened table the document no longer holds when it is pasted
 (a cut one) is the same table at a new place, so it keeps everything the file has in it, controls
 around its cells' paragraphs and their ids included; not when it goes into another table or a list,
 or comes out of a control over several blocks.

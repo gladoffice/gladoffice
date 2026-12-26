@@ -193,16 +193,29 @@ describe('a MusicXML measure longer than a bar can be', () => {
     ])
   })
 
-  it('musicxml keeps the next measure on time after a long forward and backup', async () => {
+  it('musicxml ignores a stray forward after a full bar', async () => {
     const { doc } = await importMusicXml(
       score([
         attributes(1) +
-          '<forward><duration>134</duration></forward><backup><duration>134</duration></backup>' +
-          quarters(1) +
-          '</measure><measure number="2">' +
-          quarters(2),
+          quarters(4) +
+          '<forward><duration>1</duration></forward></measure><measure number="2">' +
+          quarters(1),
       ]),
     )
+    expect(arrange(doc).tracks[0]!.events.at(-1)!.start).toBe(4)
+  })
+
+  const silence =
+    '<forward><duration>134</duration></forward><backup><duration>134</duration></backup>'
+  const tune = quarters(1) + '</measure><measure number="2">' + quarters(2)
+
+  it('musicxml does not split a bar for a forward backed up before a note', async () => {
+    const { doc } = await importMusicXml(score([attributes(1) + silence + tune]))
+    expect(arrange(doc).tracks[0]!.events.map((e) => e.start)).toEqual([0, 4, 5])
+  })
+
+  it('musicxml keeps the next measure on time after a long forward and backup', async () => {
+    const { doc } = await importMusicXml(score([attributes(1) + tune, attributes(1) + silence]))
     expect(arrange(doc).tracks[0]!.events.map((e) => e.start)).toEqual([0, 134, 135])
   })
 

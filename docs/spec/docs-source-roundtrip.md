@@ -481,11 +481,12 @@ engine.
   between the cell's own paragraphs (`withTables`, `packages/docx-engine/src/glad/nested-tables.ts`).
   Only a cell that itself holds what no patch writes (text turned in a frame) is generated whole, and
   loses what the editor does not write. Where it would drop a content control, the save is refused. A
-  control or custom XML element around rows or cells stays around those that still stand together
+  control or custom XML element follows its rows or cells through shifts and merges
   (`controlsAround`, `packages/docx-engine/src/glad/rows.ts`). A control holding only a nested table
-  stays around that table when a paragraph moves past it.
-  - `adding a column keeps custom XML around rows and cells`
-  - `dragging a paragraph past a nested table keeps the control around the table alone`
+  moves with it exactly once when a paragraph moves past it, even beside an empty control.
+  - `a control follows its cell up a row`, `merging two controlled cells keeps both controls`
+  - `a row of vertical continuations keeps its row control`, `a cell after a horizontal merge keeps its control`
+  - `adding a column keeps custom XML around rows and cells`, `dragging a paragraph past a nested table keeps the control around the table alone`
   - `a paragraph dragged behind a nested table is saved there, with none before it`, and with one
   - `a drop cap and a new nested table leave all the cell holds` (`cell-rebuilt-save.test.ts`, as those below)
   - `saves with a row of only merged-down cells`
@@ -760,8 +761,10 @@ nothing else. It compares the package as opened with the package as written:
 
 - **Notes and comments** whose last reference or range mark went from the body, headers, footers
   and notes, with a comment's replies and its entries in `commentsExtended`, `commentsIds` and
-  `commentsExtensible`. An anchor inside a tracked deletion is still an anchor; accepting the
-  deletion takes it away. This includes nested tables on Accept All and Reject All
+  `commentsExtensible`. An anchor inside a tracked deletion remains an anchor after reopening.
+  Accepting the deletion removes the comment with its text and rejecting it restores both
+  (`a comment follows its deleted text on Accept All and Reject All after reopening`).
+  This includes nested tables on Accept All and Reject All
   (`a deleted nested row takes its notes and comment with it`, `apps/docs/tests/tracked-everywhere.test.ts`).
   A comment deleted by itself takes its entries too.
 - **Tasks** (`documenttasks`) of such a comment; the part goes with its last task. The others keep

@@ -543,8 +543,10 @@ piano, on two staves`. One section `score`, form
   (`musicxml keeps the notes a rest is stacked over in one voice`,
   `musicxml moves a rest written back over a rest or a cue, as before`). Tuplets retain fractional internal
   offsets exactly when their group closes on the grid.
-  Every voice fills its bar. A measure whose notes or forwards (in any part, by their source
-  `<duration>`s) run past its time signature by a 64th or more lasts as long as they do,
+  Every voice fills its bar. A forward can extend a bar only in a part with no notes in that
+  measure, before any split (`musicxml ignores a stray forward after a full bar`,
+  `musicxml does not split a bar for a forward backed up before a note`). A measure whose notes or counted forwards
+  run past its time signature by a 64th or more in source `<duration>`s lasts as long as they do,
   even across a backup (`musicxml keeps the next measure on time after a long forward and backup`)
   (to the nearest 64th, at most 16 whole notes; less is the rounding of the source's
   divisions) (a long `partial`, schema 4; reported as

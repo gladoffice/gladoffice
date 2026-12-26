@@ -82,8 +82,15 @@ function controlsOver(parent: string, tag: 'tr' | 'tc'): Around[] {
       String.raw`<w:customXml(?=[\s>])[^>]*>(?:\s*<w:customXmlPr\b[^>]*?(?:/>|>[^]*?</w:customXmlPr>))?|</w:customXml>|<(/?)w:${tag}(?=[\s>])`,
     'g',
   )
-  for (const [xml, close] of parent.matchAll(tags)) {
+  const cells = tag === 'tc' && parent.includes('<w:hMerge') && cellsOf(parent)
+  for (const match of parent.matchAll(tags)) {
+    const [xml, close] = match
     if (close !== undefined) {
+      // A folded w:hMerge belongs to the preceding cell, including any control it brought.
+      if (!depth && cells && cells[count]?.start !== match.index) {
+        count--
+        for (const control of open) control.from = Math.min(control.from, count)
+      }
       depth += close ? -1 : 1
       if (close && !depth) count++
     } else if (depth) continue
@@ -106,7 +113,7 @@ function controlsOver(parent: string, tag: 'tr' | 'tc'): Around[] {
 export function withControlsAround(
   parent: string,
   tag: 'tr' | 'tc',
-  sources: readonly (number | null)[],
+  sources: readonly number[][],
   controls: readonly Around[],
   placed: Set<Around>,
   edit = (unit: string, _i: number) => unit,
@@ -116,13 +123,13 @@ export function withControlsAround(
   const out = [...units]
   const ends = units.map(() => '')
   for (const control of controls) {
-    const isOwn = (at: number | null) => at !== null && at >= control.from && at <= control.to
+    const isOwn = (parts: number[]) => parts.some((at) => at >= control.from && at <= control.to)
     const first = sources.findIndex(isOwn)
     if (first < 0 || placed.has(control)) continue
     placed.add(control)
     let last = first
-    for (let i = first + 1; i < sources.length && (sources[i] === null || isOwn(sources[i]!)); i++)
-      if (sources[i] !== null) last = i
+    for (let i = first + 1; i < sources.length && (!sources[i]!.length || isOwn(sources[i]!)); i++)
+      if (sources[i]!.length) last = i
     // those further out come first and close last
     const at = out[first]!.length - units[first]!.length
     out[first] = out[first]!.slice(0, at) + control.open + units[first]!

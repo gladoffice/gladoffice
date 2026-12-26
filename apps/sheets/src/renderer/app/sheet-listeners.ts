@@ -41,11 +41,11 @@ import {
   type IWorksheetData,
 } from '@univerjs/core'
 import type { CellBounds } from '@gladoffice/xlsx-gateway/domain/chart-visual'
-import { renameSheetInFormula } from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import {
   type CellRange,
   recordSheetDuplicate,
   recordSparklineAdd,
+  renameSparklineRefs,
   toSaveSparklineAdds,
   recordSheetInsert,
   recordSheetRemove,
@@ -261,10 +261,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
               ...group,
               id: `${id}:${state.editJournal.sparklineAdds.length}`,
               sheetId: id,
-              cells: group.cells.map(({ cell, sourceRef }) => ({
-                cell,
-                sourceRef: renameSheetInFormula(sourceRef, before, name),
-              })),
+              cells: renameSparklineRefs(group.cells, before, name),
             })
           }
           inheritDuplicateFileState(state, id, source)

@@ -106,7 +106,11 @@ function cutTimes(parts: Timeline[]): number[] {
     }
     open = Math.max(open, end)
   }
-  rest(Math.max(0, ...parts.flatMap((part) => part.nodes.map((n) => n.end))))
+  const ends = parts.flatMap(({ nodes }) => {
+    const notes = nodes.filter(({ node }) => node.name === 'note')
+    return (notes.length ? notes : nodes).map((n) => n.end)
+  })
+  rest(Math.max(0, ...ends))
   return cuts
 }
 

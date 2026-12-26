@@ -458,7 +458,6 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
             ((node.name === 'backup' ? -1 : 1) * number(node, 'duration') * 48) / divisions
           cursor += move
           source = Math.max(0, source + move)
-          sourceEnd = Math.max(sourceEnd, source)
           if (cursor < -1e-6) {
             r('approximated', 'backup before measure start clamped')
             cursor = 0
@@ -678,8 +677,9 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           if (!old || old.ticks < ticks) early.set(mi, { ticks, report: r })
         } else early.set(mi, null)
       }
-      // A measure whose notes or forwards run past its time signature lasts as long as they do; less
+      // Only a part without notes takes its length from forwards. Less
       // than a 64th over is the rounding of the source's divisions (as in tuplets).
+      if (!laneOfNote.size) sourceEnd = maxTime
       if (sourceEnd >= barTicks(meter) + 3 - 1e-6) {
         // an implicit measure is irregular by declaration (our export writes one so)
         // at most the longest bar the format holds; the rest is cut, and said
