@@ -3692,7 +3692,10 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
     text and marks (`cm`), whether by whole rows and columns, a sort, a block or cells
     inserted and deleted. The journal has the operation, in order across all sheets, and the
     cells the user wrote, never what the grid shows: a table's stripes are drawn as the
-    cells' style and must not become it.
+    cells' style and must not become it. After a sort they are drawn anew, as in Excel: the
+    stripes stay with the rows, a cell takes along only its own fill, font and borders
+    (`table-stripe-sort.test.ts`: `keeps its stripes in place, while the fill of a cell goes along,
+through Undo and Redo`).
   - A block cut out of a sheet that is deleted later still comes from the opened file: the
     sheet is replayed and then left out. For a copy made in the session that is the sheet it
     was copied from.

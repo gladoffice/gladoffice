@@ -74,6 +74,7 @@ import {
   MOVE_RANGE_COMMAND,
   NOTE_MUTATIONS,
 } from './app-constants'
+import { inverseOf } from './edit-journal-moves'
 import { KeepFilteredRows, keepFilteredRows } from './filter-moves'
 import { movedFormat } from './format-rules'
 import { sheetFilterOn } from './univer-sync/grid-filters'
@@ -82,6 +83,7 @@ import { gridMoveOf, type GridMove } from './grid-moves'
 import { t, type StringKey } from './i18n/locale'
 import { movedRule } from './moved-file-state'
 import { tablesOn } from './table-references'
+import { restripe, restripeMutation } from './table-stripes'
 import { nameFilter, type LazyWorkbookState, type UniverRuntime } from './univer-state'
 
 // Univer spreads formula mutation parameters when it merges a paste.
@@ -532,15 +534,15 @@ export function installLineMoves(
       isRule(mutation) || elsewhere(mutation) || (leaves && FILTER_MUTATIONS.has(mutation.id))
     const others = (list: IMutationInfo[] | undefined) =>
       (list ?? []).filter((mutation) => !wrong(mutation) && counts(mutation))
+    const at = { unitId, subUnitId: known.sheetId }
     const found = {
-      preRedos: others(result.preRedos),
+      preRedos: [...others(result.preRedos), ...restripe(at, moves[0])],
       redos: [...others(result.redos), ...rules.redos],
-      preUndos: others(result.preUndos),
+      preUndos: [...others(result.preUndos), ...restripe(at, inverseOf(moves[0]!))],
       undos: [...others(result.undos), ...rules.undos],
     }
     // a filter after a drag is an edit of it: other rows may be hidden
     const dragged = moves.some(({ kind }) => kind === 'block')
-    const at = { unitId, subUnitId: known.sheetId }
     const all = dragged ? found : keepFilteredRows(injector, found, at)
     for (const mutation of Object.values(all).flat()) {
       // named now: the command itself may select cells that have another filter
@@ -558,7 +560,7 @@ export function installLineMoves(
     references.registerRangeFormula = () => toDisposable(() => {})
     references.registerFormula = () => toDisposable(() => {})
   }
-  const commands = [MoveTableMutation, KeepFilteredRows].map((one) =>
+  const commands = [MoveTableMutation, KeepFilteredRows, restripeMutation(state)].map((one) =>
     injector.get(ICommandService).registerCommand(one),
   )
   return toDisposable(() => {

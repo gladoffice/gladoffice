@@ -126,6 +126,15 @@ function unpainted(shown: Record<string, unknown>): Record<string, unknown> {
   return style
 }
 
+/// The style without what a table draws; a shrunken text stays small.
+export function withoutBands(shown: Record<string, unknown>): object {
+  const { [PAINT]: _, ...style } = unpainted(shown)
+  const own = Object.fromEntries(Object.entries(style).filter(([, value]) => value !== null))
+  const others = Object.entries(shown).filter(([key]) => !['bg', 'cl', 'bl', 'bd'].includes(key))
+  const { [PAINT]: _paint, ...still } = Object.fromEntries(others)
+  return painted({ ...own, ...still }, own)
+}
+
 /// Converts a Univer IStyleData delta (from a set-range-values mutation) to
 /// the renderer-neutral wire format. Unknown keys are ignored; `null` values
 /// mean "remove the attribute" and map to explicit `false`.
