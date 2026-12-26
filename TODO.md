@@ -222,7 +222,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Check in Acrobat how a German number field reads 1.500; GladOffice reads it as 1.5
     - [ ] Create rewrites the open document once (AddFilesDialog; costs time only)
     - [ ] With Pages open, PDF still lays out all 2,000 thumbnails after an operation, adding about 0.2 s (`PagesPanel.svelte`).
-    - [ ] Inserting one page into a large PDF can rescan a shared picture list for every page (`pdfdoc/scrub.ts`).
+    - [x] Inserting one page into a large PDF can rescan a shared picture list for every page (`pdfdoc/scrub.ts`). Measured on 2026-12-26, left as it is: 0.31 s for 1,000 pages sharing 200 pictures, 0.07 s to gain.
     - [ ] PDF to Word: a number of the text near the page's edge that counts with the pages (a table's row numbers 101, 102, 103, the years 2022 to 2024) is taken for a page number and vanishes. Two mends were taken back, as they lost page numbers on facing pages, beside a line of text or on a landscape page (`pdf2docx/src/analyze/furniture.ts`).
     - [x] PDF to Office in the app does not say which comments were left out — done, c61666c1cd
     - [x] PDF redaction: "properties were not searched" also when a JPEG's own Exif block holds no words — done, acd513261e
@@ -298,7 +298,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Sheets protectSheet with allowed actions, in app, CLI and MCP; a password stays with the user (decision of 2026-12-07, docs/spec/agent-editors.md, Not offered) — done on alpha/assistant-ops-1224
     - [ ] Sheets users cannot move pictures into or out of cells, and `addImage` offers no placement in the assistant, CLI or MCP (`dsl-schemas.ts`).
     - [x] Find in the assistant and CLI does not match accents stored differently — done, 41921cb3ec
-    - [ ] CLI and MCP batch writes can block one another’s array results without a spill warning (`xlsx-write.ts`).
+    - [ ] CLI and MCP batch writes can block one another’s array results without a spill warning (`xlsx-write.ts`). Known limit: an earlier warning was removed for its false alarms, and the CLI’s engine gives no spill ranges to make a right one (2026-12-26).
     - [x] CLI folder save: a text put back after its removal loses its permissions — done, f9f44d3afe
     - [x] CLI: the copy made on volumes without hard links is not synced — done, 32b2cd1306
     - [x] CLI: an emptied folder that cannot be removed still fails the save — done, 7440e23ac1
