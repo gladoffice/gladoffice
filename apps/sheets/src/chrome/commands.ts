@@ -74,7 +74,6 @@ const SIMPLE_DIALOGS: Record<string, ChromeDialog> = {
   'col-width-open': { kind: 'axis-size', axis: 'col' },
   'link-open': { kind: 'link' },
   'sort-custom-open': { kind: 'sort' },
-  'remove-duplicates-open': { kind: 'remove-duplicates' },
   'csv-reopen-open': { kind: 'csv-delimiter', reopen: true },
   'name-manager-open': { kind: 'name-manager' },
   'pivot-open': { kind: 'pivot' },

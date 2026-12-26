@@ -141,10 +141,7 @@ describe('Ribbon sorting on opened workbooks', () => {
     },
   )
 
-  it.each([
-    ['sort-custom-open', { kind: 'sort' }],
-    ['remove-duplicates-open', { kind: 'remove-duplicates' }],
-  ] as const)(
+  it.each([['sort-custom-open', { kind: 'sort' }]] as const)(
     '%s opens its exact chrome dialog without editing the workbook',
     (command, dialog) => {
       const f = fixture()
@@ -157,6 +154,68 @@ describe('Ribbon sorting on opened workbooks', () => {
       expect(toSaveEdits(f.state.editJournal)).toEqual([])
     },
   )
+})
+
+describe('Remove Duplicates', () => {
+  function open(address: string, source: 'list' | 'table' | 'empty' = 'list') {
+    const f = fixture()
+    const chrome = chromeFor(f)
+    f.sheet().getRange('A1').clearContent()
+    if (source !== 'empty')
+      f.sheet()
+        .getRange('B2:C4')
+        .setValues([
+          ['Name', 'Count'],
+          ['Tea', 2],
+          ['Tea', 2],
+        ])
+    if (source === 'table')
+      f.state.file.sheets[0]!.tables.push({
+        range: parseRange('B2:C5'),
+        headerRowCount: 1,
+        totalsRowCount: 1,
+        showRowStripes: false,
+        showColumnStripes: false,
+      })
+    f.select(address)
+    const selection = () => f.workbook.getActiveRange()?.getA1Notation()
+    let atOpen: string | undefined
+    f.ribbon.openDialog = (dialog) => {
+      atOpen = selection()
+      chrome.openDialog(dialog)
+    }
+    chrome.run('remove-duplicates-open')
+    return { f, chrome, selection, atOpen }
+  }
+
+  it('selects the surrounding list before opening and keeps it selected on Cancel', () => {
+    const { chrome, atOpen, selection } = open('C3')
+    expect(atOpen).toBe('B2:C4')
+    expect(chrome.dialog?.kind).toBe('remove-duplicates')
+    chrome.closeDialog()
+    expect(selection()).toBe('B2:C4')
+  })
+
+  it('selects only table data and compares the first data row too', async () => {
+    const { f, chrome, atOpen } = open('B3', 'table')
+    expect(atOpen).toBe('B3:C4')
+    expect(chrome.dialog).toEqual({ kind: 'remove-duplicates', hasHeader: false })
+    chrome.run('remove-duplicates:0')
+    await settle()
+    expect(f.sheet().getRange('B2:B4').getValues()).toEqual([['Name'], ['Tea'], [null]])
+  })
+
+  it('asks for rows on an empty sheet without opening the dialog', () => {
+    const { f, chrome } = open('F6', 'empty')
+    expect(chrome.dialog).toBeNull()
+    expect(f.messages.at(-1)).toBe(t('appDedupeSelectRows'))
+  })
+
+  it('keeps two selected cells inside a larger list', () => {
+    const { atOpen, chrome } = open('C3:C4')
+    expect(atOpen).toBe('C3:C4')
+    expect(chrome.dialog?.kind).toBe('remove-duplicates')
+  })
 })
 
 // Real parsed pivot definitions and real output cells, with the same metadata an opened

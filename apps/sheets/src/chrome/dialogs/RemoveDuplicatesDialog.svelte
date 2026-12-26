@@ -6,7 +6,7 @@
 
   const chrome = getChrome()
   const t = $derived(chrome.t)
-  let hasHeader = $state(true)
+  let { hasHeader }: { hasHeader: boolean } = $props()
 </script>
 
 <Dialog

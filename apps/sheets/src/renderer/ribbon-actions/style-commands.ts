@@ -16,6 +16,8 @@ import {
   applyFlashFillTemplate,
 } from '@gladoffice/xlsx-gateway/domain/flash-fill'
 import type { WorkbookStyleEdit } from '../../shared/desktop-api'
+import { tableAt } from '../table-references'
+import { inferContinuousRegion } from '../table-actions'
 import { removeDuplicateRows } from '../remove-duplicates'
 import { heldNotice } from '../univer-sync/recalc'
 import {
@@ -496,6 +498,7 @@ export function handleStyleCommand(
         })
         return
       }
+      case 'remove-duplicates-open':
       case 'remove-duplicates': {
         if (!worksheet) return
         const state = ctx.lazyWorkbookRef.current
@@ -504,6 +507,37 @@ export function handleStyleCommand(
         // would dedupe against data the user never saw.
         if (state && !isWholeInGrid(state, sheetId)) {
           ctx.setMessage(t('appDedupeNeedsFullLoad'))
+          return
+        }
+        if (name === 'remove-duplicates-open') {
+          let hasHeader = true
+          if (range.getHeight() === 1 && range.getWidth() === 1) {
+            const row = range.getRow()
+            const column = range.getColumn()
+            const table = state && tableAt(state, sheetId, row, column)
+            const list = table?.area
+              ? {
+                  ...table.area,
+                  startRow: table.area.startRow + table.headers,
+                  endRow: table.area.endRow - table.totals,
+                }
+              : inferContinuousRegion(worksheet, row, column)
+            if (!list || list.endRow <= list.startRow) {
+              ctx.setMessage(t('appDedupeSelectRows'))
+              return
+            }
+            const { startRow, startColumn, endRow, endColumn } = list
+            worksheet.setActiveRange(
+              worksheet.getRange(
+                startRow,
+                startColumn,
+                endRow - startRow + 1,
+                endColumn - startColumn + 1,
+              ),
+            )
+            hasHeader = !table
+          }
+          ctx.openDialog({ kind: 'remove-duplicates', hasHeader })
           return
         }
         if (range.getHeight() < 2) {

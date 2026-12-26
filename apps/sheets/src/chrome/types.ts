@@ -289,7 +289,7 @@ export type ChromeDialog =
   | { kind: 'axis-size'; axis: 'row' | 'col' }
   | { kind: 'link' }
   | { kind: 'sort' }
-  | { kind: 'remove-duplicates' }
+  | { kind: 'remove-duplicates'; hasHeader: boolean }
   /// Data › From Text/CSV, or Reopen as… a CSV tab: the delimiter (spreadsheet.md, CSV delimiter)
   | { kind: 'csv-delimiter'; reopen: boolean }
   | { kind: 'name-manager' }

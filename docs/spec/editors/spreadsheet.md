@@ -2920,6 +2920,10 @@ it where the cell is` in `undo-delete-save.test.ts`.
   `a paste from another workbook refuses to replace a picture`.
   The assistant, CLI and MCP refuse `copyRange`, `sortRange`, `moveRange` and `removeDuplicates`
   over a picture in a cell (the CLI and MCP `fillRange` from one too), as does Data › Remove Duplicates, however few cells the range has.
+  With one cell selected, Data › Remove Duplicates selects the surrounding list before opening
+  the dialog. Inside a table it selects only the data rows and starts with headers unchecked.
+  Without two rows it asks for rows immediately. Cancel leaves the list selected. A selection
+  of multiple cells and the ranges supplied by the assistant, CLI and MCP stay as given.
   The grid's own Sort and a cut move it. A cell with a formula, such as one that shows
   `#SPILL!`, makes what it shows again and does not count. Acceptance: `cell-drawings.test.ts` (Sheets),
   `xlsx-cell-pictures.test.ts` (CLI).

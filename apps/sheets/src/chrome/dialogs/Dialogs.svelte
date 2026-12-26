@@ -26,7 +26,10 @@
       {:else if dialog.kind === 'sort'}
         <LazyDialog load={() => import('./SortDialog.svelte')} props={{}} />
       {:else if dialog.kind === 'remove-duplicates'}
-        <LazyDialog load={() => import('./RemoveDuplicatesDialog.svelte')} props={{}} />
+        <LazyDialog
+          load={() => import('./RemoveDuplicatesDialog.svelte')}
+          props={{ hasHeader: dialog.hasHeader }}
+        />
       {:else if dialog.kind === 'csv-delimiter'}
         <LazyDialog
           load={() => import('./CsvDelimiterDialog.svelte')}

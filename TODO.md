@@ -166,7 +166,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Text cells pasted from Google Sheets and LibreOffice become numbers (region-paste.ts reads only Excel's format) — done, db34068aee
     - [x] Measure the pause when pasting 5,000 cells in Chromium (`region-paste.ts`, Univer clipboard) — done 2026-12-26, 500 × 10 cells, best and middle of three at load 7 to 9: one freeze of 0.64 and 0.73 s from Excel's HTML, 0.67 and 0.77 s from Google Sheets', 0.52 and 0.52 s from plain text; nothing changed
     - [x] The desktop CSV reader takes Indian grouping (1,23,456) as text (csv_import.rs) — done, ed66e961ac
-    - [ ] Sheets, from the hands-on test of 2026-12-26: Remove Duplicates with one cell selected refuses only after OK; Excel takes the list around it. The dialog and the button ("In selection") do not say which rows it would take, so the list must be shown selected first (`style-commands.ts`).
     - [x] Found 2026-12-26. Sheets editor: adding a table row leaves the calculated columns empty, where `sheet apply addTableRow` fills them — done, calculated-columns.test.ts
     - [ ] A table made in the session has no calculated columns, in the editor and in `sheet apply` alike: a row added to it has no formulas, also after a save, as `addTable` writes no `calculatedColumnFormula`.
     - [x] Found 2026-12-26. Sheets: sorting a table takes the colours of its banded rows along with the cells — done, table-stripe-sort.test.ts
