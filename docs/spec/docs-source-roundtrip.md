@@ -746,7 +746,9 @@ nothing else. It compares the package as opened with the package as written:
 - **Notes and comments** whose last reference or range mark went from the body, headers, footers
   and notes, with a comment's replies and its entries in `commentsExtended`, `commentsIds` and
   `commentsExtensible`. An anchor inside a tracked deletion is still an anchor; accepting the
-  deletion takes it away. A comment deleted by itself takes its entries too.
+  deletion takes it away. This includes nested tables on Accept All and Reject All
+  (`a deleted nested row takes its notes and comment with it`, `apps/docs/tests/tracked-everywhere.test.ts`).
+  A comment deleted by itself takes its entries too.
 - **Tasks** (`documenttasks`) of such a comment; the part goes with its last task. The others keep
   their bytes.
 - **Relationships** their part names no more, in every part and not only the body: pictures, links,
