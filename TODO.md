@@ -251,7 +251,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] While a large drawing fills in, later draw turns hold the window 0.64 to 1.2 s (first-draw.svelte.ts) — done, 4d181487fa
     - [x] Groups nested 2,000 deep no longer open — done, 97e0b4d7a8: files and edits stop at 50 levels and say so
     - [x] A pasted <use> of another layer does not bring that layer — done, 7e5674eafc
-    - [ ] SVG library, Traditional Chinese: four names and tags read app as Apply (`套用`). At the next packing of the library let the rule of `tools/zh-tw.mjs` for the music library cover `apps/svg/library/translations/` too; until then the file must equal the packed one.
+    - [ ] SVG library, Traditional Chinese: four names and tags read app as Apply (`套用`: two app-window names, "all apps", "launcher"). The rule and its test are the tip of branch `alpha/svg-app-rule-1226`, not joined, as they change the shipped file. At the next packing of the library: cherry-pick that commit, `node tools/zh-tw.mjs`, `bun run assets:pack --group svg-library`, `bun run assets:upload`, and commit `packs.json` with the rule.
     - [x] Two inserted drawings can repeat the ids of <switch> gradients and <animate> (older) — done, 7e5674eafc
     - [x] Import: a diagonal box gradient on a non-square shape gets the wrong angle (80x20: 650 px differ) — done, 3165e539f8
     - [x] A kept <animateTransform> without additive="sum" plays at the old place after its layer is moved, turned or scaled — done, 3165e539f8
@@ -277,7 +277,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] MusicXML import flattens consecutive tuplets that carry no marks — done, b4dcabedb6
     - [x] Bars with over 256 events refuse to open — done, e5fc4110ca
     - [x] ABC: very large tuplets lose notes on reading (Liszt Rhapsody 2 bars 65 and 96, Chopin C-sharp minor Nocturne bar 59), and export does not say so — done, e5fc4110ca
-    - [ ] Older classical pieces show the wrong spellings. Apply `classical-scores.ts --names` in assets and check the unmatched Debussy Doctor Gradus and Haydn Emperor 2 scores.
+    - [x] Older classical pieces show the wrong spellings — done in assets (f124bbcb2: 1,581 pieces, only note names changed). Debussy Doctor Gradus and Haydn Emperor 2 did not match as the library piece held an older import's bars (two too long, a dangling diminuendo) and were made again from their score files (65b46005b). Both released and pinned; a dry run now finds nothing to change and nothing unpaired. A checkout that still has the old `.mxl` of these two needs `bun run assets:fetch --replace`.
     - [ ] MusicXML import: measures without a common cut place stay unsplit (2026-12-25).
     - [x] MusicXML import: a rest over 16 whole notes in all parts is shortened — done, a5c80d0686
   - Desktop
