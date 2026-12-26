@@ -12,5 +12,5 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "reimport-g/debussy-doctor-gradus.gladmusic"
+  "from": "reimport-h/debussy-doctor-gradus.gladmusic"
 }

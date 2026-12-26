@@ -12,5 +12,5 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "reimport-a/haydn-emperor-2.gladmusic"
+  "from": "reimport-h/haydn-emperor-2.gladmusic"
 }

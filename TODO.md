@@ -90,7 +90,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### Not started
 
-- [ ] Templates with values the `.glad` reader drops, so the first save shows "Left out or reset…" (2026-12-24, alpha/doc-limits-1224): websites with half a `margin`, `autoLayout` or `ctaBar` in `responsive` (g31917, g31764, g33748, g2264), and two with a `backgroundImage.texture` with `scale` or `blend` the format has not got (g33405, g32022). Fix them in `gladoffice/assets` and let the template check refuse such values — spec: docs/spec/editors/design.md (Resets are named)
 - [x] Resize with "scale content" leaves the px of auto layout (gap, line gap, padding, also per breakpoint) and of a honeycomb at their old size (by reading `packages/artboard/src/utils/resize.ts`, not measured) — spec: docs/spec/editors/design.md — done, 4b33f75166
 - [x] Resize scales a page as a whole only in part (2026-12-24, found on alpha/doc-limits-1224; `packages/artboard/src/utils/resize.ts`): `anchor` pulls an object whose centre is within 4 % of the page's middle onto it, also when both sides scale alike, so every Design-to-PowerPoint export (`pptxDocument`, × 1.5) moves such objects; and `scaleInternals` leaves glow, soft edges, reflection distance, paragraph spacing, column gap, bevel and chart text at their old size — spec: docs/spec/editors/design.md — done, 4460c977a4 and 744d6eb657
 - [x] Lyrics that find no note are left out without a word (2026-12-24, review of alpha/doc-limits-1224; `apps/music/src/lyrics.ts`, `pasteLyrics`): 60 characters typed on a track's last note keep 40. Say it in the lyric field, with a new text — spec: docs/spec/music/editor.md — done, 3b90bb7aaf
@@ -243,7 +242,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] An SVG asset file that lands late, during a drag, joins the drag's Undo step (by report) — done, 5dc052bdeb
     - [x] Two addresses in one setLink become one address (`https://a.com/x%20https://b.com/y`) — done, b698139829
     - [x] A template page that takes an empty slide keeps that slide's id, so its sample notes count as the person's (keep/template-page.ts) — done, template-page.test.ts
-    - [ ] Templates data (gladoffice/assets): video-the-glass-house-new-play-g35328 has the invalid fillRule "nonzero" and mobile-video-streak-habit-app-g35031 an icon path with NaN; correct both and add the check to the validator
   - SVG
     - [x] While a large drawing fills in, later draw turns hold the window 0.64 to 1.2 s (first-draw.svelte.ts) — done, 4d181487fa
     - [x] Groups nested 2,000 deep no longer open — done, 97e0b4d7a8: files and edits stop at 50 levels and say so
