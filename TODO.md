@@ -229,7 +229,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Slides: a needless notice for another list in a kept sequence — done, 8cf657c679
     - [ ] Slides needs PowerPoint 365 samples before Lock, after Lock and after Unlock to distinguish object locks from prior restrictions on shapes and ink (`patchLockXml`).
   - PDF
-    - [ ] PDF forms redraw the bare value for custom scripts beyond supported Acrobat calls and literal prefixes or suffixes (`number-format.ts`).
     - [ ] Check in Acrobat how a German number field reads 1.500; GladOffice reads it as 1.5
     - [ ] With Pages open, PDF still lays out all 2,000 thumbnails after an operation, adding about 0.2 s (`PagesPanel.svelte`).
     - [x] Inserting one page into a large PDF can rescan a shared picture list for every page (`pdfdoc/scrub.ts`). Measured on 2026-12-26, left as it is: 0.31 s for 1,000 pages sharing 200 pictures, 0.07 s to gain.
