@@ -949,6 +949,68 @@ describe('the cells of a row', () => {
     expect(xml.match(/K\d/g)).toEqual(['K1', 'K2', 'K3', 'K4', 'K5', 'K6'])
   })
 
+  const first = (text: string, columns: number) =>
+    cell(text, old(`<w:gridSpan w:val="${columns}"/>`))
+  const second = first('K4', 2) + typed('K5')
+  const five = `<w:tr>${'abcde'.replace(/./g, (letter) => cell(letter))}</w:tr>`
+  for (const [name, rows, columns, spans] of [
+    ['two splits in one row', `<w:tr>${parts}${second}</w:tr>${five}`, 5, [3, 2]],
+    ['two splits in a table of one row', `<w:tr>${parts}${second}</w:tr>`, 5, [3, 2]],
+    ['a split in a table of one row', `<w:tr>${parts}</w:tr>`, 3, [3]],
+    [
+      'a split beside a cell in a table of one row',
+      `<w:tr>${cell('a')}${second}</w:tr>`,
+      3,
+      [1, 2],
+    ],
+  ] as const)
+    it(`${name}: Reject rejoins each by itself, and Reject All all of them`, async () => {
+      const file = grid(columns, rows) + TAIL
+      const shape = (editor: Editor) =>
+        editor.state.doc.firstChild!.firstChild!.children.map(({ attrs }) => {
+          expect(attrs.colwidth).toHaveLength(attrs.colspan)
+          return attrs.colspan
+        })
+      const all = await act(file, (editor) => {
+        rejectAllRevisions(editor)
+        expect(shape(editor)).toEqual(spans)
+      })
+      expect(all).not.toMatch(CHANGE)
+      await act(open(all), (editor) => {
+        expect(shape(editor)).toEqual(spans)
+      })
+      // one change of the last split, then in the saved file one of what is left
+      const last = (editor: Editor) =>
+        applyRevisions(editor, [collectRevisions(editor.state.doc).at(-1)!], 'reject')
+      const partial = await act(file, (editor) => {
+        const before = collectRevisions(editor.state.doc).length
+        last(editor)
+        expect(collectRevisions(editor.state.doc)).toHaveLength(before - (spans.at(-1)! * 2 - 1))
+      })
+      const splits = spans.filter((columns) => columns > 1).length
+      expect(await act(open(partial), splits > 1 ? last : () => {})).toBe(all)
+    })
+
+  it('a table of one row: words of others in an added cell, and a cell inserted later, stay', async () => {
+    for (const words of [`<w:ins ${by('Bob')}>${run('Mine')}</w:ins>`, run('Mine')]) {
+      const held = typed('K2').replace('</w:p>', words + '</w:p>')
+      const row = `<w:tr>${split}${held}${typed('K3')}</w:tr>`
+      await rejectOne(grid(3, row) + TAIL, (editor) => {
+        expect(texts(editor)).toContain(':K2Mine')
+      })
+    }
+    // a cell that spans three columns still, which the grid has no room for
+    const wide = first('K1', 3).replace('<w:tcPrChange', `${span}$&`)
+    await rejectOne(grid(3, `<w:tr>${wide}${typed('K2')}${typed('K3')}</w:tr>`) + TAIL, (editor) =>
+      expect(words(editor)).toContain('K2'),
+    )
+    const later = `<w:tr>${first('K4', 2)}${typed('K5', added)}${typed('K6', LATER(added))}</w:tr>`
+    await act(grid(3, later) + TAIL, (editor) => {
+      applyRevisions(editor, [collectRevisions(editor.state.doc)[1]!], 'reject')
+      expect(words(editor)).toEqual(['K4', 'K6'])
+    })
+  })
+
   it('moved over a column by a tracked change: Accept settles it, Reject leaves it and every word', async () => {
     const was = (name: string, old: string) =>
       `<w:${name}Change ${by('Ann')}><w:${name}>${old}</w:${name}></w:${name}Change>`

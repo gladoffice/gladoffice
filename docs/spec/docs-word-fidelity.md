@@ -898,8 +898,12 @@ range`.
   `an added cell split again without tracking keeps what is typed in its new half`,
   `a cell beside a split whose middle is merged with the cell above keeps its place and words`,
   `a fill of an added cell is settled apart, also in the split's own minute`,
-  `a split whose added cell holds words of another author, or untracked ones, loses none of them`). Known limit: two splits in
-  one row, or a split in a table of one row, are not recognised, so Reject All leaves their cells too. A pending split leaves
+  `a split whose added cell holds words of another author, or untracked ones, loses none of them`). The old
+  span is the one of the file's record, as the old view's grid also counts the inserted cells, so several splits in
+  one row, and one in a table of one row, are recognised too
+  (`two splits in one row: Reject rejoins each by itself, and Reject All all of them`, the same for `two splits in
+a table of one row`, `a split in a table of one row` and `a split beside a cell in a table of one row`), under the
+  same conditions (`a table of one row: words of others in an added cell, and a cell inserted later, stay`). A pending split leaves
   other rows independent (`a pending split allows rejecting another row's height`). For other changes of grid (another
   indent, span or merge), Accept settles the changes, Reject leaves them pending and Reject All names them. The
   agent's answer counts none of these as rejected: `a rejected change without a way back is not

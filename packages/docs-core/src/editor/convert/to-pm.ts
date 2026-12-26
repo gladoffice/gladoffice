@@ -274,6 +274,24 @@ const NOT_OLD =
 const trackedProps = (info: PropChangeInfo | null | undefined) =>
   info ? { author: info.author, date: info.date, old: null } : null
 
+/** The cells a split made of the cell at `i`: as many as its old span says, those beside it inserted.
+ *  The span is the file's, as the old view's grid also counts the inserted cells and is narrowed. */
+function splitCells(row: PmNode[], i: number): PmNode[] | null {
+  const [now, old] = String(row[i]!.attrs!.rawTcPr).split('<w:tcPrChange')
+  const spanIn = (tcPr = '') => Number(/<w:gridSpan\b[^>]*?\bw:val="(\d+)"/.exec(tcPr)?.[1] ?? 1)
+  const span = spanIn(old)
+  const cells = row.slice(i, i + span)
+  const isSplit =
+    span > 1 &&
+    spanIn(now) === 1 &&
+    cells.length === span &&
+    cells.every(({ attrs }) => attrs!.colspan === 1 && attrs!.rowspan === 1) &&
+    cells
+      .slice(1)
+      .every(({ attrs }) => (attrs!.cellRevision as TableCell['cellRevision'])?.kind === 'ins')
+  return isSplit ? cells : null
+}
+
 // A split can be undone when the old span takes back the cells inserted beside it.
 function sameGrid(row: PmNode[], old: PmNode[]): boolean {
   // The old span and its insertions widen the old grid, padding the other rows.
@@ -283,11 +301,8 @@ function sameGrid(row: PmNode[], old: PmNode[]): boolean {
     const was = old[i]!.attrs!
     const { gridGap, colspan, rowspan } = attrs!
     if (gridGap !== was.gridGap || rowspan !== was.rowspan) return false
-    if (colspan === was.colspan) return true
-    if (colspan !== 1 || rowspan !== 1) return false
-    for (let j = i + 1; j < i + Number(was.colspan); j++)
-      if ((row[j]?.attrs!.cellRevision as TableCell['cellRevision'])?.kind !== 'ins') return false
-    return true
+    // a cell without a change of its own differs only by the narrowed grid
+    return colspan === was.colspan || !attrs!.prChange || !!splitCells(row, i)
   })
 }
 
@@ -297,7 +312,7 @@ function keepOldProps(table: PmNode, before: PmNode): void {
   const change = (node: PmNode) =>
     node.attrs!.prChange as { old: Record<string, unknown>; cells?: Record<string, object> } | null
   const style = change(table)
-  const keep = (node: PmNode, was: PmNode) => {
+  const keep = (node: PmNode, was: PmNode, split?: PmNode[] | null) => {
     const attrs = node.attrs!
     const own = change(node)
     if (!own && !style) return
@@ -309,14 +324,17 @@ function keepOldProps(table: PmNode, before: PmNode): void {
         Object.assign((cells[attrs.cellPlace as string] ??= {}), { [key]: value })
       } else if (own) own.old[key] = value
     }
-    if (own?.old.colspan) own.old.colwidth = was.attrs!.colwidth
+    if (own && split) {
+      const colwidth = attrs.colwidth && split.flatMap((cell) => cell.attrs!.colwidth)
+      Object.assign(own.old, { colspan: split.length, colwidth })
+    }
   }
   keep(table, before)
   table.content!.forEach((row, r) => {
     const old = before.content![r]!
     if (!sameGrid(row.content!, old.content!)) return
     keep(row, old)
-    row.content!.forEach((cell, c) => keep(cell, old.content![c]!))
+    row.content!.forEach((cell, c) => keep(cell, old.content![c]!, splitCells(row.content!, c)))
   })
 }
 
