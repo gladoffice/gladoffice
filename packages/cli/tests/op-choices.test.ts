@@ -29,6 +29,7 @@ const cli = (argv: string[], cwd: string) => run([...argv, '--json'], { cwd, env
 const NONSENSE = 'xyz'
 /** zod's words for a value of several shapes (a colour, a fill): it cannot tell which was meant */
 const NO_SHAPE = ': Invalid input'
+const NO_SPEECH = 'speech files are not installed'
 const PICTURE =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
 
@@ -230,7 +231,9 @@ describe('a field with a list of values refuses another value and names the choi
           [command, 'apply', file, '--ops', 'ops.json', '--mode', 'best-effort'],
           dir,
         )
-        const { detail } = r.json()
+        const { detail, message } = r.json()
+        // Design makes the speech before the batch, so its refusal has no batch details
+        if (!detail?.batch && message?.includes(NO_SPEECH)) return [{ index: 0, message }]
         expect(detail?.batch?.total, r.stdout.slice(0, 2000)).toBe(ops.length)
         return detail.failures ?? []
       }
@@ -243,7 +246,7 @@ describe('a field with a list of values refuses another value and names the choi
       const wrong = cases.flatMap(({ op, path, values }, i) => {
         const error = errors[i]?.split('Usage:')[0]
         // a checkout without the speech files refuses every tts op before it reads the voice
-        if (op.op === 'tts' && error?.includes('speech files are not installed')) return []
+        if (op.op === 'tts' && error?.includes(NO_SPEECH)) return []
         if (error && (error.trim().endsWith(NO_SHAPE) || values.some((v) => error.includes(v))))
           return []
         return [`${op.op}.${path}: ${error || 'applied'}`]
