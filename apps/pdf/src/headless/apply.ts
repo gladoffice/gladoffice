@@ -314,8 +314,7 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
     const path = input.file as string;
     const { bytes, count } = await otherPdf(path, env);
     const picked = input.pages ? indexes(input.pages as number[], count, path) : undefined;
-    const name = path.replace(/^.*[\\/]/, '');
-    const inserted = await importFilePages(doc, bytes, after, picked, undefined, name);
+    const inserted = await importFilePages(doc, bytes, after, picked, undefined, path);
     await reopenSaved(state, env);
     return `inserted ${plural(inserted, 'page')} of ${path} after page ${after}`;
   },

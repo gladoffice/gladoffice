@@ -35,6 +35,13 @@ export function readPlace(
   const pageIndex = m.FPDFDest_GetDestPageIndex(doc.handle, dest);
   // hasX, hasY, hasZoom (FPDF_BOOL), then x, y, zoom (float)
   return withAlloc(m, 24, (ptr) => {
+    // the number of values (unsigned long), then up to four (float)
+    const view = m.FPDFDest_GetView(dest, ptr, ptr + 4);
+    const value = (k: number) => Math.round(readF32(m, ptr + 4 + k * 4) * 100) / 100;
+    // /FitH and /FitBH; PDFium gives 0 for a height left out (null)
+    if (view === 3 || view === 7) return { pageIndex, y: value(0) || undefined };
+    // /FitR
+    if (view === 5) return { pageIndex, x: value(0), y: value(3) };
     const [x, y, zoom] = [ptr + 12, ptr + 16, ptr + 20];
     const known = m.FPDFDest_GetLocationInPage(dest, ptr, ptr + 4, ptr + 8, x, y, zoom);
     const at = (k: number) =>
@@ -158,7 +165,8 @@ export function bookmarksFollowPages(doc: PdfDocument): boolean {
 
 /**
  * The bookmarks of `pages`, for a file that has these pages from `first` on. One whose page is
- * left out stays, without a target, over those it holds; one of no page only when `whole`.
+ * left out stays, without a target, over those it holds. The `whole` file also gives those of no
+ * page, with a web or mail address, but never what would start a program or open another file.
  */
 export function bookmarksOfPages(
   list: readonly Bookmark[],
@@ -166,11 +174,13 @@ export function bookmarksOfPages(
   first = 0,
   whole = false,
 ): Bookmark[] {
-  return list.flatMap((node) => {
-    const at = node.pageIndex === null ? -1 : pages.indexOf(node.pageIndex);
-    const children = bookmarksOfPages(node.children, pages, first, whole);
-    if (at < 0 && !children.length && !(whole && node.pageIndex === null)) return [];
-    return [{ ...node, pageIndex: at < 0 ? null : first + at, children }];
+  return list.flatMap<Bookmark>(({ title, pageIndex, y, uri, children: held }) => {
+    const at = pageIndex === null ? -1 : pages.indexOf(pageIndex);
+    const children = bookmarksOfPages(held, pages, first, whole);
+    if (at >= 0) return [{ title, pageIndex: first + at, y, children }];
+    if (!children.length && !(whole && pageIndex === null)) return [];
+    const web = whole && uri && /^(https?|mailto):/i.test(uri);
+    return [{ title, pageIndex: null, ...(web ? { uri } : {}), children }];
   });
 }
 

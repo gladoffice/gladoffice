@@ -175,6 +175,69 @@ describe('page operations', () => {
     doc.dispose();
   });
 
+  it('bookmarks of added files start no program, a range brings no web link, and one that fits a width keeps its height', async () => {
+    const page = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 700] >>';
+    const uri = (to: string) => `/A << /S /URI /URI (${to}) >>`;
+    const book = buildClassicPdf(
+      [
+        { num: 1, body: '<< /Type /Catalog /Pages 2 0 R /Outlines 5 0 R >>' },
+        { num: 2, body: '<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>' },
+        { num: 3, body: page },
+        { num: 4, body: page },
+        { num: 5, body: '<< /Type /Outlines /First 6 0 R /Last 10 0 R /Count 5 >>' },
+        {
+          num: 6,
+          body: '<< /Title (Run) /Parent 5 0 R /Next 8 0 R /First 7 0 R /Last 7 0 R /Count 1 /A << /S /Launch /F (a.exe) >> >>',
+        },
+        { num: 7, body: '<< /Title (Width) /Parent 6 0 R /Dest [4 0 R /FitH 320] >>' },
+        {
+          num: 8,
+          body: `<< /Title (Web) /Parent 5 0 R /Prev 6 0 R /Next 10 0 R /First 9 0 R /Last 9 0 R /Count 1 ${uri('https://example.com/')} >>`,
+        },
+        { num: 9, body: '<< /Title (Area) /Parent 8 0 R /Dest [4 0 R /FitR 10 20 90 210] >>' },
+        { num: 10, body: `<< /Title (Odd) /Parent 5 0 R /Prev 8 0 R ${uri('file:///a.exe')} >>` },
+      ],
+      1,
+    );
+    const added = async (indices?: number[]) => {
+      const doc = await PdfDocument.open(await distinctPages(1));
+      await importFilePages(doc, book, 1, indices, undefined, 'some/book.pdf');
+      const saved = await PdfDocument.open(doc.save());
+      doc.dispose();
+      const list = readBookmarks(saved);
+      saved.dispose();
+      return list;
+    };
+    const at = (title: string, pageIndex: number, y: number) => ({
+      title,
+      pageIndex,
+      y,
+      children: [],
+    });
+    const title = { pageIndex: null, children: [] };
+    expect(await added()).toMatchObject([
+      {
+        title: 'book',
+        pageIndex: 1,
+        children: [
+          { title: 'Run', pageIndex: null, children: [at('Width', 2, 320)] },
+          {
+            title: 'Web',
+            pageIndex: null,
+            uri: 'https://example.com/',
+            children: [at('Area', 2, 210)],
+          },
+          { title: 'Odd', ...title },
+        ],
+      },
+    ]);
+    expect(JSON.stringify(await added())).not.toContain('a.exe');
+    expect((await added([1]))[0]!.children).toEqual([
+      { title: 'Run', pageIndex: null, children: [at('Width', 1, 320)] },
+      { title: 'Web', pageIndex: null, children: [at('Area', 1, 210)] },
+    ]);
+  });
+
   it('extracted and inserted pages keep their links to each other, to later pages and named places too', async () => {
     const page = '/Type /Page /Parent 2 0 R /MediaBox [0 0 300 500]';
     const link = (target: string) =>

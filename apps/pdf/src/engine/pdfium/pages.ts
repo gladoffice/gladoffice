@@ -160,11 +160,10 @@ export async function importFilePages(
     const list = indices ?? Array.from({ length: src.pageCount }, (_, i) => i);
     const count = importPages(doc, src, insertIndex, list);
     if (signed) linkPopups(doc, src, list, insertIndex);
-    const children = name
-      ? bookmarksOfPages(readBookmarks(src), list, insertIndex, !leavesOut(src, list))
-      : [];
+    const whole = !indices || !leavesOut(src, list);
+    const children = name ? bookmarksOfPages(readBookmarks(src), list, insertIndex, whole) : [];
     if (children.length) {
-      const title = name!.replace(/\.[^.]+$/, '');
+      const title = name!.replace(/^.*[\\/]|\.[^.\\/]+$/g, '');
       addBookmark(doc, { title, pageIndex: insertIndex, children }, count);
     }
     const m = doc.m;
