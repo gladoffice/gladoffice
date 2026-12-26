@@ -104,6 +104,8 @@ interface ChromeActionDeps {
   readonly setWatchOpen: Dispatch<SetStateAction<boolean>>
 }
 
+let dialogActions: typeof import('../dialog-actions')
+
 // The chrome calls these at event time; they close over this render's state.
 export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
   const {
@@ -189,7 +191,11 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     definedNameAction: handleDefinedNameAction,
     pivotFields: (sourceRange) => pivotFieldOptionsImpl(pivotContext(), sourceRange),
     sourceRange: () => getSourceRangeImpl(pivotContext()),
-    pivots: pivotContext,
+    loadDialogActions: async () => {
+      dialogActions = await import('../dialog-actions')
+    },
+    createPivot: (config) => dialogActions.handleCreatePivot(pivotContext(), config),
+    editPivot: (config) => dialogActions.handleEditPivotApply(pivotContext(), config),
     pivotEditSeed: () => pivotEditInitialImpl(pivotContext()),
     refreshPivot: () => handleRefreshPivotImpl(pivotContext()),
     activeCell: () => activeCellLabelImpl(dataToolsContext()),
@@ -213,7 +219,11 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
       return runtime ? readLiveFunctionInfos(runtime) : []
     },
     createSubtotal: (config) => handleCreateSubtotalImpl(dataToolsContext(), config),
-    dataTools: dataToolsContext,
+    createConsolidate: (config) =>
+      dialogActions.handleCreateConsolidate(dataToolsContext(), config),
+    consolidateDefault: () => dialogActions.consolidateDefaultReference(dataToolsContext()),
+    applyAdvancedFilter: (criteria) =>
+      dialogActions.handleApplyAdvancedFilter(dataToolsContext(), criteria),
     applyHeaderFooter: (result) => handleApplyHeaderFooterImpl(pageLayoutContext(), result),
     goalSeek: async (setCell, toValue, byCell) => {
       const { solveGoalSeek } = await import('../goal-seek')
