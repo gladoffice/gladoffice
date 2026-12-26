@@ -165,6 +165,7 @@ forgotten after signing).
 
 `apps/pdf/tests/app/svelte-remaining-dialogs.test.ts`:
 
+- `"create a new ID" in the sign dialog opens that dialog, and the new ID comes back to the same place`
 - `the sign dialog says that a key of another kind is not supported`
 - `the sign dialog takes a digital ID with an EC key, and forgets one that opens after it closed`
 - `the sign dialog forgets the unlocked digital ID when it closes` (and on another document)

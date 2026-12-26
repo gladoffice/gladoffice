@@ -173,10 +173,9 @@
             type="button"
             class="create"
             data-testid="sign-create-id"
-            onclick={() => {
-              onClose();
-              uiStore.getState().openDialog('createId', { then: 'sign', signPayload: payload });
-            }}
+            onclick={() =>
+              // takes this dialog's place; a close first would leave `payload` nothing to read
+              uiStore.getState().openDialog('createId', { then: 'sign', signPayload: payload })}
           >
             {t('dialogs.sign.createNew')}
           </button>

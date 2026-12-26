@@ -29,6 +29,7 @@ import CompareDialog from '@/app/components/dialogs/CompareDialog.svelte';
 import MeasureDialog from '@/app/components/dialogs/MeasureDialog.svelte';
 import BatchDialog from '@/app/components/dialogs/BatchDialog.svelte';
 import { EC_DIGITAL_ID } from '../engine/helpers/ec-digital-id';
+import Dialogs from '@/app/components/dialogs/Dialogs.svelte';
 import SignDialog from '@/app/components/dialogs/SignDialog.svelte';
 import PasswordDialog from '@/app/components/dialogs/PasswordDialog.svelte';
 import ErrorDialog from '@/app/components/dialogs/ErrorDialog.svelte';
@@ -357,6 +358,23 @@ it('PDF sign dialog loads an ID with Enter and certifies the document', async ()
   });
   expect(viewStore.getState().leftPanel).toBe('signatures');
   expect(signStore.getState().id).toBeNull();
+});
+
+it('"create a new ID" in the sign dialog opens that dialog, and the new ID comes back to the same place', async () => {
+  const payload = { pageIndex: 1, rect: { left: 1, bottom: 2, right: 3, top: 4 } };
+  mounted.push(mount(Dialogs, { target: document.body }));
+  uiStore.getState().openDialog('sign', payload);
+  click(await screen.findByTestId('sign-create-id'));
+  expect(await screen.findByTestId('create-id-dialog')).toBeInTheDocument();
+  expect(screen.queryByTestId('sign-dialog')).toBeNull();
+  input(screen.getByTestId('create-id-name'), 'New Signer');
+  input(screen.getByTestId('create-id-password'), 'pw');
+  input(screen.getByTestId('create-id-confirm'), 'pw');
+  click(screen.getByTestId('create-id-submit'));
+  expect(await screen.findByTestId('sign-id-label', {}, { timeout: 10000 })).toHaveTextContent(
+    'New Signer',
+  );
+  expect(uiStore.getState().dialog).toEqual({ kind: 'sign', payload });
 });
 
 it('the sign dialog says that a key of another kind is not supported', async () => {
