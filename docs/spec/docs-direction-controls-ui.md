@@ -42,7 +42,8 @@ text is therefore marked as Word marks it while it is typed:
 - A right-to-left run reads the complex-script half of a format (`w:bCs`, `w:iCs`, `w:szCs`), so
   the headings of a new document are bold in both halves.
 - Documents kept as Markdown or plain text hold no runs, so nothing is marked in them. Saved as
-  Word (`withSides`) each paragraph gets the direction the page shows and its runs are marked, as in
+  Word (`withSides`), each paragraph gets the direction the page shows. A plain text line follows
+  its first strong letter. Right-to-left paragraphs get `w:bidi` and runs are marked as in
   a Markdown file the CLI or Code & Text converts (`packages/markdown-docx/src/docx.ts`). Only text
   is cut at a change of side; a field or an equation goes whole into one run:
   `an equation in right-to-left text is written once`.
@@ -64,6 +65,7 @@ Acceptance (`packages/docs-core/tests/run-sides.test.ts`, `packages/docx-engine/
 - `new text is left alone while an input method composes, and marked after it`
 - `a header typed in and one a tool wrote are marked and written`
 - `a new note is written with its direction and its right-to-left runs`
+- `plain text saved as Word reopens with the direction of each line`
 - `right-to-left text of a Markdown file is saved as Word with its direction, and the file holds none`
   (`apps/docs/tests/markdown-files.test.ts`)
 - `right-to-left text gets its direction in the Word document, each run by its script`

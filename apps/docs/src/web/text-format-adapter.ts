@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { JSONContent } from '@tiptap/core'
 import { encodeText } from '@gladoffice/platform'
+import { firstStrongDir } from '@gladoffice/platform/text-direction'
 import {
   decodeAnyText,
   encodeSource,
@@ -38,6 +39,7 @@ export function createTextFormatAdapter(format: 'txt' | 'html'): MarkdownSession
       if (format === 'txt') {
         imported.document.content = decoded.text.split(/\r\n|\r|\n/).map((text) => ({
           type: 'docParagraph',
+          attrs: { bidiInferred: firstStrongDir(text) === 'rtl' },
           content: text ? [{ type: 'text', text }] : [],
         }))
       }

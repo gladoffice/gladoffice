@@ -13,8 +13,8 @@ import { MarkdownMetadata } from '../src/renderer/markdown-metadata'
 import { buildDocBytes } from '../src/renderer/doc-bytes'
 import { importHtml } from '../src/renderer/html-import'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
-import { readSections } from '@gladoffice/docx-engine'
-import { strFromU8, unzipSync } from 'fflate'
+import { createTextFormatAdapter } from '../src/web/text-format-adapter'
+import { parseDocx, readSections } from '@gladoffice/docx-engine'
 import { fileActionContext } from './helpers/save-editor'
 
 // jsdom has no ClipboardEvent; ProseMirror's pasteHTML only needs the constructor
@@ -26,12 +26,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
-async function open(
-  text: string,
-  encoding = 'utf-8' as 'utf-8' | 'utf-16le' | 'utf-16be',
-  bom = false,
-) {
-  const imported = await importMarkdownFile(encodeText(text, encoding, bom))
+function editing(imported: Awaited<ReturnType<typeof importMarkdownFile>>) {
   expect(imported.ok, JSON.stringify(imported.diagnostics)).toBe(true)
   if (!imported.ok) throw new Error('Import failed')
   const editor = new Editor({
@@ -41,6 +36,15 @@ async function open(
     content: imported.document,
   })
   editors.push(editor)
+  return { editor, imported }
+}
+
+async function open(
+  text: string,
+  encoding = 'utf-8' as 'utf-8' | 'utf-16le' | 'utf-16be',
+  bom = false,
+) {
+  const { editor, imported } = editing(await importMarkdownFile(encodeText(text, encoding, bom)))
   const save = async () => {
     const result = await exportMarkdownFile(editor.getJSON(), imported.source)
     expect(result.ok, JSON.stringify(result.diagnostics)).toBe(true)
@@ -117,14 +121,29 @@ it('Markdown files keep a wrapped line wrapped, and a forced break forced', asyn
   expect(view.editor.state.doc.child(1).textBetween(0, 20, '', '|')).toBe('Wrapped at a|fixed w')
 })
 
+async function asWord(view: ReturnType<typeof editing>) {
+  const { ctx, state } = fileActionContext(view.editor)
+  const { parsed } = view.imported
+  Object.assign(state, { doc: { parsed }, sections: readSections(parsed) })
+  return parseDocx((await buildDocBytes(ctx))!)
+}
+
+it('plain text saved as Word reopens with the direction of each line', async () => {
+  const txt = createTextFormatAdapter('txt')
+  const bytes = encodeText('42 مرحبا ABC\nEnglish שלום\nשלום', 'utf-8', false)
+  const view = editing(await txt.importFile(bytes))
+  const { blocks } = await asWord(view)
+  const lines = blocks.filter((b) => b.type === 'paragraph')
+  expect(lines.map((b) => !!b.format?.bidi)).toEqual([true, false, true])
+  const text = await txt.exportFile(view.editor.getJSON(), view.imported.source)
+  expect(text.ok && text.bytes).toEqual(bytes)
+})
+
 it('right-to-left text of a Markdown file is saved as Word with its direction, and the file holds none', async () => {
   const body = 'שלום ABC עולם.\n\n- פריט iPhone 15\n\n| תא X |\n| --- |\n| b |\n\nPlain\n'
   const view = await open(body)
   view.editor.commands.insertContentAt(view.editor.state.doc.content.size - 1, ' text')
-  const { ctx, state } = fileActionContext(view.editor)
-  const { parsed } = view.imported
-  Object.assign(state, { doc: { parsed }, sections: readSections(parsed) })
-  const xml = strFromU8(unzipSync((await buildDocBytes(ctx))!)['word/document.xml']!)
+  const xml = (await asWord(view)).internal.documentXml
   const paragraphs = xml.match(/<w:p[ >].*?<\/w:p>/gs)!.map((p) => ({
     bidi: p.includes('<w:bidi/>'),
     latin: p
