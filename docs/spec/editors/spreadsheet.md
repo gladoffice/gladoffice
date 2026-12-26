@@ -2842,10 +2842,13 @@ it where the cell is` in `undo-delete-save.test.ts`.
   notes, sheet layout, rules, drawings and print settings shown before Save. Saving again
   without an edit returns the same bytes. Acceptance (`made-here.test.ts`):
   `inserted charts reopen with their edited titles, axes, colours and labels`.
+  Edit image turns, flips and crops the pixels inside the same frame
+  (`a resized picture, a shape and a sparkline reopen once in their cells`).
   The theme restores both fonts and colours (`the theme colours and fonts reopen as selected`
   in `dialog-unchanged.test.ts`).
   A PivotTable shows its labels as text from the start, including leading zeroes
   (`a table keeps its style and banding beside a new PivotTable`).
+  It keeps its value filter (`a PivotTable reopens with its Top 10 filter and the same ten items`).
 
   **Added objects.** The charts, pictures and sparklines made in the session are kept where they
   stand now: every insert, delete, cut and drag of lines moves them and what they read. Each
@@ -3314,6 +3317,8 @@ saves its drawing and undoes`;
   hid; the rows are not filtered anew, which hid every row not yet loaded. Acceptance
   (`filter-loading-live.test.ts`):
   `a column inserted in a filtered sheet that is still loading hides no other rows, nor does its Undo`.
+  A new colour filter blocks saving (`made-here.test.ts`:
+  `Save asks to clear a new colour filter and keeps the fill after Clear`).
   The grid shows a filter's values and conditions. A criterion of the file it has no
   form for (date groups, top 10, dynamic, colour and icon ones) stays in the grid's filter as the file
   writes it, with its column. Setting or clearing that column's filter, clearing the whole filter or

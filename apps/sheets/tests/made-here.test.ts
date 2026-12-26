@@ -7,11 +7,18 @@ import {
   numfmtPattern,
 } from '../src/renderer/numfmt-dialog'
 import { namesProtection } from '../src/renderer/app/names-protection'
+import { t } from '../src/renderer/i18n/locale'
+import { pivotDefinitionsOf } from '../src/renderer/sheet-pivots'
 import { ConditionalFormattingService } from '@univerjs/preset-sheets-conditional-formatting'
 import { settleConditionalFormats } from '../src/renderer/cf-settle'
 import { FUniver } from '@univerjs/core/lib/facade'
 import { ICommandService, CommandType, CellValueType } from '@univerjs/core'
 import { SET_ZOOM_OPERATION, setWorkbookMdw } from '../src/renderer/app-constants'
+import { applyImageOps } from '@gladoffice/image-editor/agent'
+import { PictureDoc } from '@gladoffice/image-editor/doc'
+import { blank } from '@gladoffice/image-editor/pixels'
+import { bytesToDataUrl } from '@gladoffice/platform/base64'
+import { encodePng } from '@gladoffice/platform/png'
 import { sameBytes } from '@gladoffice/platform/same-bytes'
 import { afterAll, afterEach, beforeEach, expect, it } from 'vitest'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
@@ -113,20 +120,28 @@ it('inserted charts reopen with their edited titles, axes, colours and labels', 
 })
 
 it('a resized picture, a shape and a sparkline reopen once in their cells', async () => {
-  const dataUrl =
-    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+  const pixels = blank(3, 2)
+  pixels.data.set([255, 0, 0, 255], 4)
+  const doc = new PictureDoc(3, 2, pixels)
+  const png = () =>
+    bytesToDataUrl(encodePng(doc.width, doc.height, doc.flatten().data), 'image/png')
   insertAiImageVisual(
     f.appContext().visualContext(),
     f.runtime,
     f.state,
     { op: 'add_image', sheetId, path: 'dot.png', anchorCell: 'B3' },
-    { dataUrl, mediaType: 'image/png', width: 1, height: 1 },
+    { dataUrl: png(), mediaType: 'image/png', width: 3, height: 2 },
   )
   const image = f.state.editJournal.visualAdds[0]!
   const anchor = { ...image.anchor, toColumn: 5, toRow: 10 }
-  const base64 =
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='
-  applyShapeEdit(f.visuals, image.id, { anchor, imageDataUrl: 'data:image/png;base64,' + base64 })
+  applyShapeEdit(f.visuals, image.id, { anchor })
+  const result = await applyImageOps(doc, [
+    { op: 'rotate', direction: 'right' },
+    { op: 'flip', direction: 'horizontal' },
+    { op: 'crop', x: 0, y: 1, width: 2, height: 2 },
+  ])
+  expect(result).toMatchObject({ changed: true })
+  applyShapeEdit(f.visuals, image.id, { imageDataUrl: png() })
   const shape = { shapeType: 'ellipse', fillColor: '#DE4123', text: 'Tea & cake\nToday' } as const
   await run(
     { op: 'add_shape', sheetId, anchorCell: 'H2', ...shape },
@@ -148,7 +163,7 @@ it('a resized picture, a shape and a sparkline reopen once in their cells', asyn
     sessionId: file.sessionId,
     visualId: file.visuals[0]!.id,
   })
-  expect(media.base64).toBe(base64)
+  expect('data:image/png;base64,' + media.base64).toBe(png())
   expect(sheet.sparklines).toMatchObject([
     { type: 'column', color: '#AB1122', cells: [{ cell: 'E2', sourceRef: "'Data'!$A$2:$D$2" }] },
   ])
@@ -427,6 +442,22 @@ it('sort order and value, text and number filters reopen with the same visible r
   expect(grid.getFilter()!.getFilteredOutRows()).toEqual([1, 3, 4])
 })
 
+it('Save asks to clear a new colour filter and keeps the fill after Clear', async () => {
+  f.select('A2')
+  await f.run('fill:#FF0000')
+  await run({ op: 'set_filter', sheetId, range: 'A1:B4' })
+  await f.command('sheet.command.set-filter-criteria', {
+    col: 0,
+    criteria: { colId: 0, colorFilters: { cellFillColors: ['rgb(255,0,0)'] } },
+  })
+  expect(f.sheet().getFilter()!.getFilteredOutRows()).toEqual([2, 3])
+  await expect(f.saved()).rejects.toThrow(t('appColorFiltersUnsaveable'))
+  await f.run('filter-clear')
+  const { grid } = await reopen()
+  expect(grid.getFilter()!.getFilteredOutRows()).toEqual([])
+  expect(grid.getRange('A2').getBackground()).toBe('#FF0000')
+})
+
 it('a table keeps its style and banding beside a new PivotTable', async () => {
   f.sheet()
     .getRange('A1:B1')
@@ -463,6 +494,29 @@ it('a table keeps its style and banding beside a new PivotTable', async () => {
   ])
   expect(sheet.pivotTables).toHaveLength(1)
   expect(grid.getRange('H1:I6').getValues()).toEqual(values)
+})
+
+it('a PivotTable reopens with its Top 10 filter and the same ten items', async () => {
+  const rows = Array.from({ length: 11 }, (_, i) => ['Item ' + i, i + 1])
+  f.sheet()
+    .getRange('A1:B12')
+    .setValues([['Item', 'Sales'], ...rows])
+  await run({
+    op: 'add_pivot',
+    sheetId,
+    sourceRange: 'A1:B12',
+    targetCell: 'H1',
+    rowFields: ['Item'],
+    values: [{ field: 'Sales', agg: 'sum' }],
+    filters: [{ kind: 'value', field: 'Item', valueIndex: 0, op: 'top', count: 10 }],
+  })
+  const before = f.sheet().getRange('H1:I12').getValues()
+  expect(before.slice(1, 11)).toEqual(rows.slice(1))
+  const { grid, book, sheet } = await reopen()
+  expect(grid.getRange('H1:I12').getValues()).toEqual(before)
+  expect(pivotDefinitionsOf(book.state(), sheet.id)[0]!.filters).toEqual([
+    { kind: 'value', field: 0, dataField: 0, op: 'top', count: 10 },
+  ])
 })
 
 it('validation controls and their input and error messages reopen on each cell', async () => {
