@@ -255,9 +255,14 @@ line by shrinking its spaces, `justify-shrink.ts`) share one measuring loop
 and phased content, retries a layout that is not ready for ten frames, keeps its
 decorations when the layout does not converge in twelve rounds, and clears them, outside
 the undo history, while switched off. Each hands its decorations to 'transaction'
-listeners intact. Acceptance (`apps/docs/tests/shrink-view.test.ts`, for both):
+listeners intact. Before the lines are cut into the pages of Print Preview and the PDF, it
+drops its decorations and measures again without the page gaps, so the printed lines are
+those of the loaded fonts, in whatever order the fonts came (2026-12-26). The canvas keeps
+its decorations while fonts arrive. Acceptance (`apps/docs/tests/shrink-view.test.ts`, for
+both except the last):
 
 - `clears its decorations while switched off, without an undo step`
 - `keeps the meta array intact for 'transaction' listeners`
 - `retries an unmeasurable layout ten frames at most, keeping its decorations meanwhile`
 - `stops listening for fonts, the document stylesheet and phased content when destroyed`
+- `the printed lines do not depend on when the fonts came`

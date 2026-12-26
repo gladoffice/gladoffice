@@ -29,6 +29,7 @@ import {
   type SectionHfHeights,
   type SliceOutputs,
 } from '@gladoffice/docs-core/pagination'
+import { PRINT_LINES_EVENT } from '@gladoffice/docs-core/editor/shrink-view'
 import { flowRects } from '@gladoffice/docs-core/upright-rects'
 
 import {
@@ -129,6 +130,7 @@ export function snapshotPreview(props: PreviewProps) {
   const wasMeasuring = pm.classList.contains('measuring-columns')
   if (measureNeutralize) pm.classList.add('measuring-columns')
   try {
+    pm.dispatchEvent(new Event(PRINT_LINES_EVENT))
     const origin = pm.getBoundingClientRect().top + canvasTop * factor
     const ends = sectionEnds(sections.length)
     const { blocks, totalHeight, floats } = measureBlocks(pm, origin, factor, ends)

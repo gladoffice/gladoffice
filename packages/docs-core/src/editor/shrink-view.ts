@@ -30,6 +30,9 @@ export function lineMeasure(el: HTMLElement, cs: CSSStyleDeclaration) {
 /** dispatched on document after the doc-scoped <style> commits (App) */
 export const DOC_CSS_COMMITTED_EVENT = 'gladoffice:doc-css'
 
+/** dispatched on the editor's DOM, its page gaps off, before its lines are cut into printed pages */
+export const PRINT_LINES_EVENT = 'gladoffice:print-lines'
+
 const MEASURE_RETRY_MAX = 10
 const MEASURE_SIGS_MAX = 12
 
@@ -106,6 +109,17 @@ export abstract class ShrinkView<T> implements PluginView {
     this.invalidate()
     this.measure()
   }
+  // A decoration made for a stand-in font, or beside a page gap, holds the line break it was
+  // measured on. Only here, not at each font load: starting over costs the canvas a layout.
+  private onPrintLines = () => {
+    if (!this.options.enabled() || isPhasedContentPending(this.view)) return
+    this.invalidate()
+    const { key } = this.options
+    const { state } = this.view
+    // the dropped decorations bring `update`, which measures
+    if (key.getState(state) === DecorationSet.empty) this.measure()
+    else this.view.dispatch(state.tr.setMeta(key, []).setMeta('addToHistory', false))
+  }
 
   constructor(
     protected view: EditorView,
@@ -130,6 +144,7 @@ export abstract class ShrinkView<T> implements PluginView {
     this.stopFonts = onFontsLoaded(this.onFontsLoaded)
     document.addEventListener(DOC_CSS_COMMITTED_EVENT, this.onDocCss)
     document.addEventListener(PHASED_CONTENT_SETTLED_EVENT, this.onPhasedSettled)
+    view.dom.addEventListener(PRINT_LINES_EVENT, this.onPrintLines)
     if (typeof ResizeObserver !== 'undefined') {
       this.resizeObserver = new ResizeObserver(() => {
         const w = this.view.dom.offsetWidth
@@ -171,6 +186,7 @@ export abstract class ShrinkView<T> implements PluginView {
     this.stopFonts?.()
     document.removeEventListener(DOC_CSS_COMMITTED_EVENT, this.onDocCss)
     document.removeEventListener(PHASED_CONTENT_SETTLED_EVENT, this.onPhasedSettled)
+    this.view.dom.removeEventListener(PRINT_LINES_EVENT, this.onPrintLines)
     this.resizeObserver?.disconnect()
     if (this.retryRaf) cancelAnimationFrame(this.retryRaf)
   }

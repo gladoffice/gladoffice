@@ -7,6 +7,9 @@ import { Editor, type JSONContent } from '@tiptap/core'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import type { PluginKey } from '@tiptap/pm/state'
 import { setBodyFieldResults } from '@gladoffice/docs-core/editor/layout-field-decos'
+import { DEFAULT_SECTION } from '@gladoffice/docx-engine'
+import { setPageGaps } from '@gladoffice/docs-core/editor/pagination-gaps'
+import { snapshotPreview } from '../src/renderer/pagination-preview-snapshot'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   DOC_CSS_COMMITTED_EVENT,
@@ -155,6 +158,70 @@ it('vertical justification pulls a word down the line and keeps it there', () =>
     expect(
       Array.from(p.querySelectorAll<HTMLElement>('.doc-jshrink'), (s) => s.style.wordSpacing),
     ).toEqual(['-0.75px', '-0.75px'])
+  } finally {
+    Range.prototype.getClientRects = original
+  }
+})
+
+it('the printed lines do not depend on when the fonts came', () => {
+  const original = Range.prototype.getClientRects
+  /** The spaces shrunk in the printed "a b c", whose words are `width` wide once their font is in. */
+  const printed = (width: number, before?: { width: number; gap: boolean }) => {
+    const editor = editorWith('a b c')
+    const p = layout(editor, 37, false)
+    let word = before?.width ?? width
+    // greedy lines, as a browser breaks them: at the page gap, and where "c" has no room
+    Range.prototype.getClientRects = function () {
+      const i = 'abc'.indexOf(this.toString())
+      const shrunk = p.querySelector<HTMLElement>('.doc-jshrink')?.style.wordSpacing
+      const space = 4 + parseFloat(shrunk ?? '0')
+      const first = p.querySelector('.page-gap-inline') ? 1 : 3 * word + 2 * space <= 37 ? 3 : 2
+      const at = i < first ? i : i - first
+      // a full line is justified to its 37 px
+      const left = first === 2 && i === 1 ? 37 - word : at * (word + space)
+      return [new DOMRect(left, i < first ? 0 : 14, word, 12)] as unknown as DOMRectList
+    }
+    const metrics = { marginTop: 96, marginBottom: 96, marginLeft: 90, marginRight: 90 }
+    if (before?.gap) setPageGaps(editor.view, [{ pos: 3, metrics }])
+    editor.storage.justifyShrink.enabled = true
+    document.dispatchEvent(new Event(DOC_CSS_COMMITTED_EVENT))
+    word = width
+    document.dispatchEvent(new Event(DOC_CSS_COMMITTED_EVENT))
+    const { html } = snapshotPreview({
+      source: editor.view.dom,
+      clearPageGaps: () => setPageGaps(editor.view, []),
+      section: DEFAULT_SECTION,
+      canvasTop: 0,
+      sections: [],
+      sectionEnds: () => new Set(),
+      parsed: { styles: new Map() },
+      hfParts: {},
+      colMode: 'none',
+      hf: {
+        header: null,
+        footer: null,
+        headerFirst: null,
+        footerFirst: null,
+        headerEven: null,
+        footerEven: null,
+        titlePg: false,
+        evenOddHf: false,
+      },
+      watermark: null,
+      lang: 'en',
+      onClose() {},
+      onExportPdf() {},
+    })
+    editor.destroy()
+    return html.match(/doc-jshrink/g)?.length ?? 0
+  }
+  try {
+    // "c" is pulled up at 10 px and not at 10.4
+    expect([printed(10), printed(10.4)]).toEqual([2, 0])
+    // the stand-in's shrunk spaces would still hold "c" on the line
+    expect.soft(printed(10.4, { width: 10.33, gap: false })).toBe(0)
+    // a page gap set by the stand-in's lines would keep "c" off it
+    expect.soft(printed(10, { width: 10.4, gap: true })).toBe(2)
   } finally {
     Range.prototype.getClientRects = original
   }
