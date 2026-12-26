@@ -16,7 +16,6 @@
     effectAttributes,
     GHOST_RENDER,
     polygonPoints,
-    preservedAttributes,
     RENDER_ID_PREFIX,
     shapeAttributes,
     TEXT_DRAFT,
@@ -63,8 +62,7 @@
   {#if node.type === 'group'}
     {@const children = drawnChildren({ nodes }, node)}
     <g
-      {...preservedAttributes(node)}
-      {...effectAttributes(node, idPrefix)}
+      {...shapeAttributes(node, idPrefix)}
       {...clipShapeOf({ nodes }, node) ? { 'clip-path': `url(#${clipId(node.id, idPrefix)})` } : {}}
       data-node-id={ghost ? undefined : node.id}
       data-node-type={ghost ? undefined : node.type}

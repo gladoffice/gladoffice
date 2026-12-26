@@ -22,6 +22,7 @@ import type {
 import { parseDeclarations, resolveMatchedStyle, type CssRule, type Declarations } from './svg-css'
 import { ARC_ATTRIBUTES, PX, viewportLength } from './svg-arc'
 import type { PreservationContext } from './svg-preserve'
+import { INITIAL_FILL, isInitialPaint } from './svg-serialization'
 
 export const SUPPORTED_ELEMENTS = new Set([
   'g',
@@ -199,6 +200,8 @@ export interface ImportContext {
   definitions: Element[]
   /** Those the model holds now: they go, unless something kept still names them. */
   takenOver: Set<Element>
+  /** Every element a clone shows: a paint nothing sets stays unset there (`readClones`). */
+  cloned: Set<Element>
   /** Drawn originals kept as written, as a layer would show their clones wrong. */
   keptOriginals: Set<Element>
   documentIds: Set<string>
@@ -226,12 +229,13 @@ export function strokeFromStyle(paint: Paint, style: StyleState): Stroke {
  * (docs/spec/svg-editor.md, Kept paints).
  */
 export function withKeptStroke<T extends SceneNode>(node: T, style: StyleState): T {
-  if (node.attrs?.stroke === undefined || node.stroke) return node
+  const kept = node.attrs?.stroke
+  if (kept === undefined || isInitialPaint(kept) || node.stroke) return node
   return { ...node, stroke: strokeFromStyle({ kind: 'none' }, style) }
 }
 
 export const DEFAULT_STYLE: StyleState = {
-  fill: '#000000',
+  fill: INITIAL_FILL,
   stroke: 'none',
   strokeWidth: 1,
   cap: 'butt',

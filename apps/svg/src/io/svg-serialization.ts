@@ -152,7 +152,24 @@ function paintValue(
  */
 export function keepsPreservedPaint(node: SceneNode, target: 'fill' | 'stroke'): boolean {
   const paint = target === 'fill' ? node.fill : (node.stroke?.paint ?? { kind: 'none' as const })
-  return paint.kind === 'none' && node.attrs?.[target] !== undefined
+  const kept = node.attrs?.[target]
+  return paint.kind === 'none' && kept !== undefined && !isInitialPaint(kept)
+}
+
+/** A paint nothing sets, black or no stroke at first, which a clone fills in with its own. */
+export const UNSET_PAINT = 'inherit'
+export const INITIAL_FILL = '#000000'
+
+/** What a cloned layer says of a paint it has not got; for its own picture it is the initial one. */
+export const isInitialPaint = (kept: string): boolean => kept === UNSET_PAINT || kept === 'none'
+
+/** Whether a layer's paint is written as its kept attribute says, or not at all (Clones, Kept paints). */
+export function leavesPaint(node: SceneNode, target: 'fill' | 'stroke'): boolean {
+  if (keepsPreservedPaint(node, target)) return true
+  if (!isInitialPaint(node.attrs?.[target] ?? '')) return false
+  return target === 'stroke'
+    ? node.stroke === null
+    : node.fill.kind === 'solid' && node.fill.color === INITIAL_FILL
 }
 
 /**
@@ -170,9 +187,7 @@ function paintAttributes(
   context: SvgSerializationContext,
 ): Record<string, string | number | undefined> {
   const result: Record<string, string | number | undefined> = {
-    fill: keepsPreservedPaint(node, 'fill')
-      ? undefined
-      : paintValue(node.fill, node.id, 'fill', context),
+    fill: leavesPaint(node, 'fill') ? undefined : paintValue(node.fill, node.id, 'fill', context),
     opacity: node.opacity === 1 ? undefined : formatSvgNumber(node.opacity),
     filter: context.filterIds.has(node.id) ? `url(#${context.filterIds.get(node.id)})` : undefined,
     'clip-path': context.clipIds.has(node.id) ? `url(#${context.clipIds.get(node.id)})` : undefined,
@@ -185,7 +200,7 @@ function paintAttributes(
     // the blend mode joins the kept style (docs/spec/svg-effects.md, Blend modes)
     style: node.blend ? blendStyle(node) : undefined,
     // `none` is the initial stroke: it is written only where an ancestor may set one.
-    stroke: keepsPreservedPaint(node, 'stroke')
+    stroke: leavesPaint(node, 'stroke')
       ? undefined
       : node.stroke
         ? paintValue(node.stroke.paint, node.id, 'stroke', context)
@@ -323,8 +338,9 @@ export function createSvgSerializationContext(
 
 function setsStroke(attributes: Record<string, string> | undefined): boolean {
   return (
-    Object.keys(attributes ?? {}).some((name) => name.startsWith('stroke')) ||
-    /stroke/i.test(attributes?.style ?? '')
+    Object.entries(attributes ?? {}).some(
+      ([name, value]) => name.startsWith('stroke') && !isInitialPaint(value),
+    ) || /stroke/i.test(attributes?.style ?? '')
   )
 }
 
@@ -509,6 +525,7 @@ function mergeAttributes(
   const merged: Attributes = { ...mapped }
   for (const [name, value] of Object.entries(node.attrs ?? {})) {
     if (name === 'id' || name === 'class' || merged[name] !== undefined) continue
+    if ((name === 'fill' || name === 'stroke') && value === UNSET_PAINT) continue
     // a picture put in the web picture's place
     if (name === WEB_ADDRESS && merged.href) continue
     merged[name] = value

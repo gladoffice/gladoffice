@@ -43,20 +43,25 @@ function readsPlace(use: Element, context: ImportContext): boolean {
 }
 
 /**
+ * Makes the drawing's clones ready before its layers are read: what they show is noted, and
+ * where they are is set right.
+ *
  * A layer at the root takes the drawing's `origin` into its own transform, which every clone
  * of it then shows once more than the source: the clone's x and y take it back. Where they
  * cannot, the original is kept as written, as its transform is then on a group around it.
  */
-export function placeClones(
+export function readClones(
   context: ImportContext,
   origin: { x: number; y: number },
   isLayer: (element: Element) => boolean,
 ): void {
   const { root, measureBBox } = context.preservation
+  const all = clonesOf(root)
+  for (const original of new Set(all.map((clone) => clone.original)))
+    for (const element of [original, ...Array.from(original.getElementsByTagName('*'))])
+      context.cloned.add(element)
   if (origin.x === 0 && origin.y === 0) return
-  const clones = clonesOf(root).filter(
-    ({ original }) => original.parentElement === root && isLayer(original),
-  )
+  const clones = all.filter(({ original }) => original.parentElement === root && isLayer(original))
   const quiet = createWarningList()
   for (const { use, original } of clones)
     if (readsPlace(use, { ...context, warnings: quiet })) context.keptOriginals.add(original)

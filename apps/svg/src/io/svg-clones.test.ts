@@ -4,6 +4,7 @@
  * canvas and in the saved file, by pixels.
  */
 import { describe, expect, it } from 'vitest'
+import { forAll, SetNodePropsCommand } from '../store/commands'
 import { canvas, difference, svg, usePixels } from './canvas-testing'
 import { exportStaticSvg } from './svg-export'
 import { importSvg } from './svg-import'
@@ -44,7 +45,39 @@ const PLACES: Record<string, string> = {
   'a place in percent': `${BOX}<use href="#a" x="20%" y="1mm"/>`,
 }
 
+const BARE = '<rect id="a" x="8" y="8" width="24" height="16"/>'
+const PAINTS: Record<string, string> = {
+  'a fill of its own': `${BARE}<use href="#a" x="40" fill="#fc0"/>`,
+  'no fill and a stroke': `${BARE}<use href="#a" y="40" style="fill:none;stroke:#d00;stroke-width:6"/>`,
+  'a group of unset shapes': `<g id="a"><g>${BARE.replace(' id="a"', '')}<circle cx="20" cy="40" r="6" stroke="blue"/></g></g><use href="#a" x="40" fill="#fc0"/>`,
+  'an original in a group': `<g>${BARE}</g><use href="#a" x="40" fill="#fc0" stroke="red"/>`,
+  'an original in a black group': `<g fill="#000" stroke="none">${BARE}</g><use href="#a" x="40" fill="#fc0" stroke="red"/>`,
+  'an explicit black': `${BARE.replace('/>', ' fill="black"/>')}<use href="#a" x="40" fill="#fc0"/>`,
+  'an explicit no stroke': `${BARE.replace('/>', ' stroke="none"/>')}<use href="#a" x="40" stroke="#fc0" stroke-width="6"/>`,
+  'an inner fill': `<g id="a" fill="green">${BARE.replace(' id="a"', '')}</g><use href="#a" x="40" fill="#fc0"/>`,
+  'the fill of its group': `${BARE}<g fill="#fc0"><use href="#a" x="40"/></g>`,
+  'a stroke of its group': `<defs>${BARE}</defs><g stroke="#fc0" stroke-width="5"><use href="#a" x="40"/></g>`,
+  'a clone of a clone': `${BARE}<use id="b" href="#a" x="40"/><use href="#b" y="40" fill="#fc0"/>`,
+  'a class': `<style>.y{fill:#fc0} rect{stroke:none}</style>${BARE}<use class="y" href="#a" x="40"/>`,
+}
+
 describe('clones', () => {
+  it.each(Object.entries(PAINTS))('%s: a clone has the paint the source gives it', (_name, body) =>
+    expectSame(svg(body)),
+  )
+
+  it('an unset fill the user sets reaches the original and its clones, as SVG has it', () => {
+    const { project } = importSvg(svg(PAINTS['a fill of its own']!))
+    const set = (color: string) =>
+      SetNodePropsCommand(['a'], forAll({ fill: { kind: 'solid', color } })).apply(project)
+    for (const color of ['#cc0000', '#000000']) {
+      const wanted = svg(PAINTS['a fill of its own']!.replace('/>', ` fill="${color}"/>`))
+      expect(difference(wanted, canvas(set(color))), 'canvas').toBeLessThan(5)
+      expect(difference(wanted, exportStaticSvg(set(color))), 'saved').toBeLessThan(5)
+    }
+    expect(project.nodes.a!.fill).toEqual({ kind: 'solid', color: '#000000' })
+  })
+
   it.each(Object.entries(PLACES))(
     '%s: a clone is where the source has it, whatever its viewBox',
     (_name, body) => {

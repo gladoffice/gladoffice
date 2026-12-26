@@ -1216,6 +1216,17 @@ gradient spans the path itself`.
     clone is (`a clone is where the source has it, whatever its viewBox`).
   - Where they cannot (a clip, mask or filter of the clone's own, which is measured from its `x`
     and `y`, or an animation of these), the original is kept as it was written, a kept layer.
+  - A clone's own fill or stroke shows where its original sets none. So in what a clone shows, a
+    paint nothing sets stays unset: the model holds what the original shows (black, no stroke), and
+    a kept attribute (`fill` or `stroke`: `inherit`) leaves it out of the file until the paint is
+    edited, which drops it. A stroke that is said to be none is written there (`none`). A group's
+    paint is on its canvas element too, as in the file, for a clone in it (`a clone has the paint
+the source gives it`, `an unset fill the user sets reaches the original and its clones, as SVG
+has it`).
+  - Limit: what an original inherits from a painted group outside it is written on it, so a clone
+    elsewhere shows that paint and not its own; so is a stroke width and a font a clone sets anew. A
+    clone's own gradient in user space starts at the original's `x` and `y`. A paint set on
+    a group reaches the unset layers of a clone's original in it, which the model does not show.
   - Limit: the same move is not taken back in a `<textPath>` or `<mpath>` that names a path at the
     root, nor for a root with a `transform`.
 - **Kept paints:** a fill or stroke the model cannot hold (a pattern, an unmapped gradient,

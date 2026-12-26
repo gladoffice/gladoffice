@@ -43,9 +43,14 @@ import {
 } from './svg-css'
 import { shapeFromPath } from './shape-file'
 import { NO_BACKGROUND } from '../model/background'
-import { BACKGROUND_ATTRIBUTE, fallbackLayerName } from './svg-serialization'
+import {
+  BACKGROUND_ATTRIBUTE,
+  fallbackLayerName,
+  INITIAL_FILL,
+  UNSET_PAINT,
+} from './svg-serialization'
 import { arcFromPath } from './svg-arc'
-import { placeClones } from './svg-import-clones'
+import { readClones } from './svg-import-clones'
 import { paintAndStroke, readGradients } from './svg-import-paint'
 import {
   SVG_NAMESPACE,
@@ -86,6 +91,7 @@ import {
   exportedTransform,
   transformFromMatrix,
   lengthValue,
+  parseColor,
   preservedPaint,
   inlineDeclarations,
   elementDeclarations,
@@ -145,7 +151,16 @@ function collectAttrs(
     // read this layer's own custom properties
     const inherited = propertyValue(element, declarations, name) === null
     if (inherited && setsCustom && resolved[name].includes('var(')) continue
-    const paint = preservedPaint(resolved[name], context)
+    let paint = preservedPaint(resolved[name], context)
+    if (context.cloned.has(element)) {
+      // a clone's own paint shows where nothing sets one here, and not where a stroke is none
+      const initial =
+        name === 'fill'
+          ? parseColor(resolved.fill) === INITIAL_FILL
+          : resolved.stroke.toLowerCase() === 'none'
+      if (initial && inherited) paint = UNSET_PAINT
+      else if (initial && name === 'stroke') paint = 'none'
+    }
     if (paint !== null) keep(name, paint)
   }
   if (style.length > 0) keep('style', style.join(';'))
@@ -747,6 +762,7 @@ export function* importSvgSteps(
     offsets: new Map(),
     definitions: [],
     takenOver: new Set(),
+    cloned: new Set(),
     keptOriginals: new Set(),
     documentIds: collectDocumentIds(root),
     nextLayerId: 0,
@@ -764,7 +780,7 @@ export function* importSvgSteps(
   readGradients(root, context)
   yield
   yield* bakeStyleSheet(context)
-  placeClones(context, { x: size.minX, y: size.minY }, isModelledElement)
+  readClones(context, { x: size.minX, y: size.minY }, isModelledElement)
 
   const rootAttributes = collectRootAttributes(root)
   const rootStyle = readStyle(

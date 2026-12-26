@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Paint, SceneNode, Stroke, Transform } from '../../model/types'
-import { keepsPreservedPaint } from '../../io/svg-serialization'
+import { leavesPaint } from '../../io/svg-serialization'
 import { hasEffects } from '../../model/effects'
 import { drawnMarkers } from '../../model/markers'
 
@@ -94,7 +94,7 @@ function strokeAttributes(stroke: Stroke | null, nodeId: string, prefix: string)
     'stroke-width': stroke.width,
     'stroke-linecap': stroke.cap,
     'stroke-linejoin': stroke.join,
-    'stroke-dasharray': stroke.dash.length > 0 ? stroke.dash.join(' ') : undefined,
+    'stroke-dasharray': stroke.dash.length > 0 ? stroke.dash.join(' ') : 'none',
     'stroke-dashoffset': stroke.dashOffset,
   }
 }
@@ -105,12 +105,15 @@ function strokeAttributes(stroke: Stroke | null, nodeId: string, prefix: string)
  * first and the mapped attributes last, so the mapped value always wins, exactly
  * as in the exporter.
  */
-export function preservedAttributes(node: SceneNode): Record<string, string> {
+function preservedAttributes(node: SceneNode): Record<string, string> {
   const { style: _style, ...attributes } = node.attrs ?? {}
   return attributes
 }
 
-/** Preserved attributes, then the modelled paint and opacity of a shape. */
+/**
+ * Preserved attributes, then the modelled paint and opacity of a shape, or of a group, whose
+ * paint a clone or other kept markup in it takes, as in the file.
+ */
 export function shapeAttributes(node: SceneNode, prefix = ''): Attributes {
   const { origin } = node
   return {
@@ -119,13 +122,11 @@ export function shapeAttributes(node: SceneNode, prefix = ''): Attributes {
     ...(origin ? { transform: `translate(${-origin.x} ${-origin.y})` } : {}),
     // A paint the importer could not map stays in `attrs`; the canvas lets it show
     // through exactly like the exporter does.
-    ...(keepsPreservedPaint(node, 'fill')
-      ? {}
-      : { fill: paintValue(node.fill, node.id, 'fill', prefix) }),
+    ...(leavesPaint(node, 'fill') ? {} : { fill: paintValue(node.fill, node.id, 'fill', prefix) }),
     opacity: node.opacity,
     ...strokeAttributes(node.stroke, node.id, prefix),
     // a kept stroke paint draws as written, with the model's width, cap, join and dash
-    ...(keepsPreservedPaint(node, 'stroke') ? { stroke: node.attrs?.stroke } : {}),
+    ...(leavesPaint(node, 'stroke') ? { stroke: node.attrs?.stroke } : {}),
     ...effectAttributes(node, prefix),
   }
 }
