@@ -170,7 +170,8 @@ function outsideNames(value: unknown): string[] {
     : []
 }
 function send(message: EditorToShell): void {
-  port?.postMessage(message)
+  const pdf = message.type === 'new-document' && message.kind === 'pdf' && message.file
+  port?.postMessage(message, pdf ? [pdf.bytes.buffer as ArrayBuffer] : [])
 }
 // linked tabs (docs/spec/shell.md, Linked tabs): loaded when the editor first opens one
 let links: Promise<ReturnType<typeof import('./linked-bridge').createLinkBridge>> | undefined

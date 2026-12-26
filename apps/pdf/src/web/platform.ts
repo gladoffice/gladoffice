@@ -55,7 +55,7 @@ export function gladofficePlatform(
             options.openNew!({
               id: crypto.randomUUID(),
               name: file.name,
-              bytes: file.bytes.slice(),
+              bytes: file.bytes,
               mimeType: mimeTypeForName(file.name),
               lastModified: Date.now(),
             });
