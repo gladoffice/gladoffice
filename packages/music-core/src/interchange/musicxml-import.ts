@@ -262,7 +262,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
   const partials = new Map<number, { ticks: number; report: Report }>()
   // measures that end early in every part (null: a part fills it) (MusicXML, Implicit)
   const early = new Map<number, { ticks: number; report: Report } | null>()
-  /** measures that run past the time signature: the longest part's length */
+  /** measures whose notes run past the time signature: the longest part's length */
   const overfull = new Map<number, { ticks: number; report: Report; declared: boolean }>()
   /** the notes past the longest bar, by measure and part name: a report tells parts by name */
   const leftOut = new Map<string, { notes: number; report: Report }>()
@@ -319,7 +319,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
         sourceStart = 0
       let cursor = 0,
         maxTime = 0,
-        sourceEnd = 0
+        noteEnd = 0
       /** the alteration of each letter and octave so far in the measure, by staff */
       const accidentals = new Map<string, number>()
       const keyAlter = (letter: string) => {
@@ -458,7 +458,6 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
             ((node.name === 'backup' ? -1 : 1) * number(node, 'duration') * 48) / divisions
           cursor += move
           source = Math.max(0, source + move)
-          sourceEnd = Math.max(sourceEnd, source)
           if (cursor < -1e-6) {
             r('approximated', 'backup before measure start clamped')
             cursor = 0
@@ -557,7 +556,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
               sourceStart = source
               source += ticks
             }
-            sourceEnd = Math.max(sourceEnd, sourceStart + ticks)
+            noteEnd = Math.max(noteEnd, sourceStart + ticks)
           }
         } else if (node.name === 'direction') {
           const at = cursor + (number(node, 'offset') * 48) / divisions
@@ -678,12 +677,12 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           if (!old || old.ticks < ticks) early.set(mi, { ticks, report: r })
         } else early.set(mi, null)
       }
-      // A measure whose notes or forwards run past its time signature lasts as long as they do; less
+      // A measure whose notes run past its time signature lasts as long as they do; less
       // than a 64th over is the rounding of the source's divisions (as in tuplets).
-      if (sourceEnd >= barTicks(meter) + 3 - 1e-6) {
+      if (noteEnd >= barTicks(meter) + 3 - 1e-6) {
         // an implicit measure is irregular by declaration (our export writes one so)
         // at most the longest bar the format holds; the rest is cut, and said
-        const ticks = Math.min(LONGEST_BAR, Math.round(sourceEnd / 3) * 3)
+        const ticks = Math.min(LONGEST_BAR, Math.round(noteEnd / 3) * 3)
         const cut = [...data.notes.values()]
           .flatMap((voices) => [...voices.values()].flat())
           // a grace note takes no time, so it stays in the bar
