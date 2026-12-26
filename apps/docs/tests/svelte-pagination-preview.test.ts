@@ -24,6 +24,9 @@ import Pagination from '../src/web-svelte/PagePreview.svelte'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { snapshotPreview } from '../src/renderer/pagination-preview-snapshot'
 import type { PreviewProps } from '../src/renderer/pagination-preview-props'
+import { resolveHf } from '@gladoffice/docs-core/editor/hf-sections'
+import { edit } from './helpers/cell-file'
+import { pictureFieldDocx } from './helpers/sub-editor-pictures'
 
 vi.mock('react', () => {
   throw new Error('Svelte pagination must not import React')
@@ -634,7 +637,8 @@ it('Docs preview and PDF copies paint the Word fixture page colour on every page
   }
 })
 
-it('Docs preview and PDF copies extend a text-relative border round the footer', async () => {
+function allowImageCopies() {
+  // jsdom has no image decoder; retain the real watermark and page-copy path.
   Object.defineProperty(HTMLImageElement.prototype, 'decode', {
     configurable: true,
     value: async () => {},
@@ -642,6 +646,31 @@ it('Docs preview and PDF copies extend a text-relative border round the footer',
   disposers.push(async () => {
     Reflect.deleteProperty(HTMLImageElement.prototype, 'decode')
   })
+}
+
+it('INCLUDEPICTURE draws once in the body, header and footer of the print and PDF sheets', async () => {
+  allowImageCopies()
+  const bytes = await pictureFieldDocx()
+  const { editor, save } = await edit(bytes)
+  expect(editor.view.dom.querySelectorAll('img')).toHaveLength(1)
+  expect((await save()).bytes).toEqual(bytes)
+  const parsed = await parseDocx(bytes)
+  const state = { sections: readSections(parsed), parsed, edits: {}, links: {} }
+  const ui = await setup({
+    source: editor.view.dom,
+    resolveHf: (_, i, kind, variant) => resolveHf(state, i, kind, variant),
+  })
+  editor.destroy()
+  const page = ui.target.querySelector<HTMLElement>('.pv-page')!
+  for (const sheet of [page, await copySheet(page, createHolder(ui.target))]) {
+    expect(sheet.querySelectorAll('.pv-content img')).toHaveLength(1)
+    expect(sheet.querySelectorAll('.page-hf-header img')).toHaveLength(1)
+    expect(sheet.querySelectorAll('.page-hf-footer img')).toHaveLength(1)
+  }
+})
+
+it('Docs preview and PDF copies extend a text-relative border round the footer', async () => {
+  allowImageCopies()
   const parsed = await parseDocx(
     readFileSync(join(__dirname, '../../../fixtures/docs/21-page-borders-watermark.docx')),
   )
@@ -669,14 +698,7 @@ it('Docs preview and PDF copies extend a text-relative border round the footer',
 })
 
 it('Docs preview and PDF copies place the Word fixture text-relative border outside the header and body', async () => {
-  // jsdom has no image decoder; retain the real watermark and page-copy path.
-  Object.defineProperty(HTMLImageElement.prototype, 'decode', {
-    configurable: true,
-    value: async () => {},
-  })
-  disposers.push(async () => {
-    Reflect.deleteProperty(HTMLImageElement.prototype, 'decode')
-  })
+  allowImageCopies()
   const parsed = await parseDocx(
     readFileSync(join(__dirname, '../../../fixtures/docs/21-page-borders-watermark.docx')),
   )

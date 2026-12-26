@@ -13,6 +13,7 @@ import {
   openFile,
   saveDownload,
 } from './helpers'
+import { cell, openSheet } from './sheets-helpers'
 import {
   api,
   fill,
@@ -209,6 +210,47 @@ test('the button of each of three tables opens its own values, and the choices h
   })
 })
 
+test('Dragging the fill handle upwards skips filtered rows and saves shifted formulas', async ({
+  page,
+}, info) => {
+  const frame = await openTables(page, info, [], '<autoFilter ref="A1:A8"/>')
+  await fill(frame, 'B6', [
+    [10, '=A6'],
+    [99, '=A7'],
+    [11, '=B8'],
+  ])
+  await expect.poll(() => cell(frame, 'C8')).toBe(11)
+  await keep(frame, 'A2', [20, 40, 50, 60, 80], [3, 7])
+  await select(frame, 'B6:C8')
+  await expect.poll(() => selection(frame)).toBe('B6:C8')
+
+  const grid = frame.locator('canvas[id^="univer-sheet-main-canvas"]')
+  const target = await gridPoint(frame, { row: 1, column: 2 })
+  await expect(async () => {
+    const [x, y] = await api<[number, number]>(
+      frame,
+      `${SHEET}; const r = sheet.getRange('C8').getCellRect(); return [r.right, r.bottom]`,
+    )
+    await grid.hover({ position: { x, y } })
+    expect(await grid.evaluate((canvas) => getComputedStyle(canvas).cursor)).toBe('crosshair')
+  }).toPass()
+  await page.mouse.down()
+  await page.mouse.move(target.x, target.y, { steps: 4 })
+  await page.mouse.up()
+  await expect.poll(() => cell(frame, 'C2')).toBe(7)
+
+  const saved = await saveDownload(page, info, 'filled.xlsx')
+  const again = await openSheet(page, saved.path)
+  await expect.poll(() => hiddenRows(again)).toEqual([3, 7])
+  expect(await api(again, `${SHEET}; return sheet.getRange('B2:B8').getValues().flat()`)).toEqual([
+    7, 31, 8, 9, 10, 99, 11,
+  ])
+  expect(await cell(again, 'C3')).toBe(32)
+  await expect
+    .poll(() => api(again, `${SHEET}; return sheet.getRange('C2:C8').getFormulas().flat()`))
+    .toEqual(['=B2', '', '=A4', '=B5', '=A6', '=A7', '=B8'])
+})
+
 test("rows deleted by their headers leave the rows a table's filter hides, whichever table was selected last", async ({
   page,
 }, testInfo) => {
@@ -346,6 +388,26 @@ test('selected numbers show Average, Count and Sum in the status bar', async ({ 
   await select(frame, 'A1:A3')
   for (const text of ['Average: 2', 'Count: 3', 'Sum: 6'])
     await expect(frame.getByText(text, { exact: true })).toBeVisible()
+})
+
+test('Tab-separated numbers pasted from plain text reopen as numbers', async ({
+  page,
+  browserName,
+}, info) => {
+  test.skip(browserName === 'webkit', "Linux WebKit's clipboard cannot be read")
+  await allowClipboard(page.context())
+  const frame = await newSheet(page)
+  await select(frame, 'B2')
+  await expect.poll(() => selection(frame)).toBe('B2')
+  await page.evaluate(() => navigator.clipboard.writeText('42\t12%\n007\t10'))
+  await frame.locator('[data-command="ribbon.paste"]').first().click()
+  const numbers = (frame: FrameLocator) =>
+    api(frame, `${SHEET}; return sheet.getRange('B2:C3').getRawValues().flat()`)
+  const expected = [42, 0.12, 7, 10]
+  await expect.poll(() => numbers(frame)).toEqual(expected)
+  const saved = await saveDownload(page, info, 'numbers.xlsx')
+  const again = await openSheet(page, saved.path)
+  await expect.poll(() => numbers(again)).toEqual(expected)
 })
 
 test('Paste says that the browser refuses the clipboard, and pastes nothing', async ({

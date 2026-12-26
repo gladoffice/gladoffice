@@ -827,7 +827,8 @@ keeps the computer's order after a conversion's region and after a DOM`;
   `regionTypedCell`:
   - a paste from outside, plain text or HTML (`region-paste.ts`). A single value or a block
     of tab-separated rows reopens with the types the grid used to calculate, including
-    numbers in General or decimal formats and leading zeros in Text. Ribbon and keyboard paste
+    numbers in General or decimal formats and leading zeros in Text
+    (`Tab-separated numbers pasted from plain text reopen as numbers`). Ribbon and keyboard paste
     keep empty cells at either end of the block. Excel's HTML number format
     takes precedence over the destination's numeric format (`00123` with `00000` keeps its zeros
     even over `0.00`). Where regions read the text differently, Sheets uses the format outside
@@ -1132,7 +1133,8 @@ typing, Ctrl+Enter and Replace All`.
   - **Fill.** Copy Cells repeats the original block in order, even after Series.
     A partial repeat up or left takes the end of the block. Each formula shifts from its own source cell.
     In all four directions, Copy Cells and Series skip filtered rows in both ranges and include
-    manually hidden rows (`Fill skips filtered rows but counts hidden rows`).
+    manually hidden rows (`Fill skips filtered rows but counts hidden rows`,
+    `Dragging the fill handle upwards skips filtered rows and saves shifted formulas`).
     Acceptance (`table-paste.test.ts`) includes `Fill upwards shifts relative references`,
     `Fill left shifts each formula to its destination` and
     `Copy Cells after Series upwards repeats the original values`.
