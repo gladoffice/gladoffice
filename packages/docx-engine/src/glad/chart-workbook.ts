@@ -4,8 +4,8 @@
 import { colNumber, renameColumns, type Renamed } from '@gladoffice/ooxml-repair/formula-shift'
 import { setAttribute, tagAttributes } from '@gladoffice/ooxml-repair/opc'
 import { emptyStrings, STRING_CELL } from '@gladoffice/ooxml-repair/shared-strings'
-import { placeAt, rangeOf, seriesXml } from '@gladoffice/pptx-engine/chart-book'
 import { relsPathFor, writeSheet } from '@gladoffice/pptx-engine/chart-cells'
+import { placeAt, rangeOf, seriesXml } from '@gladoffice/pptx-engine/chart-ranges'
 import {
   materializeSharedFormulaGroups,
   type SharedFormulaCell,
