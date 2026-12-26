@@ -565,6 +565,10 @@ export const docsLikely: AfterOpenRule[] = [
 /** Docs' parts loaded on first use and kept offline (`onUseAfterOpen`) */
 export const docsOnUse: AfterOpenRule[] = [
   {
+    module: /\/packages\/docx-engine\/src\/glad\/chart-workbook\.ts$/,
+    why: "a chart's own workbook, written by Edit Data and by a Save of a copied chart",
+  },
+  {
     module: /\/packages\/ooxml-repair\/src\/old-content\.ts$/,
     why: 'what drops the old content of a .docx, for a Save built on the page where the .docx worker cannot run (docx-engine patch.ts)',
   },
