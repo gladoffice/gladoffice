@@ -2944,10 +2944,15 @@ it where the cell is` in `undo-delete-save.test.ts`.
   columns take their `<col>` the same way: hidden, width and style
   (`univer-sync/file-lines.ts`). A save leaves `zeroHeight`, gives a shown or an inserted row an
   element of its own, and hides the element it must make for a cell written into a hidden row.
-  Unhide reaches the rows the grid has, so the rows below stay hidden. Known limit: hidden rows
+  Rows a paste adds past the grid's end are growth, not inserted ones: they are hidden like the
+  rows below, there and in the save, and a copied sheet grows as its source does. Unhide reaches
+  the rows the grid has, so the rows below stay hidden. Known limits: a paste over the grid's
+  right edge shows hidden columns until the file is opened again, and hidden rows
   with elements below the last row of a `<dimension>` of 10,000 cells or more are not read.
   Acceptance (`apps/sheets/tests/hidden-tail-live.test.ts`):
   `a sheet that hides the rows it does not name keeps them hidden`,
+  `rows a paste adds past the end of the grid are hidden as the rows below, there and in the save`,
+  `a copied sheet hides the rows its grid grows by as its source does`,
   `hidden rows with an element, and hidden columns past the grid, stay hidden`.
 - **Pasted HTML (2026-10-15):** a paste requests nothing from another origin, whatever
   headers the host serves. Univer reads clipboard HTML in an inert document, but its grid

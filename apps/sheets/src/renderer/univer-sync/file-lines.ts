@@ -1,39 +1,38 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { LazyWorkbookState, UniverRuntime } from '../univer-state'
-import { lazySheetMeta } from '../univer-state'
+import { resolveDuplicateSource } from '../edit-journal'
+import { type LazyWorkbookState, lazySheetMeta, type UniverRuntime } from '../univer-state'
 import { netAxisDelta, screenToFile } from '../view-transform'
 import { createColumnData, createRowData } from './load'
 
-/// Gives the lines the grid has grown by what the file says of them: no range read brings it
-/// (spreadsheet.md, Hidden rows without an element). A line with a record is left alone:
-/// it was there before, and the person may have shown it.
+/// Gives the lines the grid has grown by what the file says of them, a copy's what it says of
+/// the sheet copied: no range read brings it (spreadsheet.md, Hidden rows without an element).
+/// A line with a record is left alone: the person may have shown it. Returns the lines dressed.
 export function dressNewLines(
   { univerAPI }: UniverRuntime,
-  state: LazyWorkbookState | null,
-  params: unknown,
-): void {
-  const { unitId, subUnitId } = params as { unitId: string; subUnitId: string }
-  if (!state || unitId !== `file-${state.file.sha256}`) return
-  const file = lazySheetMeta(state, subUnitId)
-  const sheet = univerAPI.getActiveWorkbook()?.getSheetBySheetId(subUnitId)?.getSheet()
-  if (!file || !sheet) return
-  const ops = state.editJournal.structuralOps.get(subUnitId) ?? []
-  const dress = (
-    axis: 'row' | 'column',
-    count: number,
-    own: Record<number, object | undefined>,
-    read: (fileCount: number) => Record<number, object>,
-  ) => {
-    const said = read(count - netAxisDelta(ops, axis))
-    if (Object.keys(said).length === 0) return
-    for (let line = 0; line < count; line += 1) {
-      const fileLine = own[line] ? null : screenToFile(ops, axis, line)
-      if (fileLine !== null && said[fileLine]) own[line] = said[fileLine]
-    }
-  }
+  state: LazyWorkbookState,
+  sheetId: string,
+  axis: 'row' | 'column',
+): number[] {
+  const source = resolveDuplicateSource(state.editJournal, sheetId)
+  const file = source === undefined ? undefined : lazySheetMeta(state, source)
+  const sheet = univerAPI.getActiveWorkbook()?.getSheetBySheetId(sheetId)?.getSheet()
+  if (!file || !sheet) return []
+  const ops = state.editJournal.structuralOps.get(sheetId) ?? []
   const { rowData, columnData } = sheet.getConfig()
-  dress('row', sheet.getRowCount(), rowData, (count) => createRowData(file, count))
-  dress('column', sheet.getColumnCount(), columnData, (count) =>
-    createColumnData(file, state.file.styles, count),
-  )
+  const isRow = axis === 'row'
+  const count = isRow ? sheet.getRowCount() : sheet.getColumnCount()
+  const fileCount = count - netAxisDelta(ops, axis)
+  const own: Record<number, object | undefined> = isRow ? rowData : columnData
+  const said: Record<number, object> = isRow
+    ? createRowData(file, fileCount)
+    : createColumnData(file, state.file.styles, fileCount)
+  const dressed: number[] = []
+  if (Object.keys(said).length === 0) return dressed
+  for (let line = 0; line < count; line += 1) {
+    const fileLine = own[line] ? null : screenToFile(ops, axis, line)
+    if (fileLine === null || !said[fileLine]) continue
+    own[line] = said[fileLine]
+    dressed.push(line)
+  }
+  return dressed
 }

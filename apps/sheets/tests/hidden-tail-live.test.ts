@@ -20,9 +20,9 @@ const book = (head: string, rows = '') => {
 }
 
 type Live = Awaited<ReturnType<typeof liveWorkbook>>
-/** The hidden lines of Data as `first-last`, numbered from 1. */
-function hidden(live: Live, axis: 'row' | 'column' = 'row') {
-  const sheet = live.sheet('Data').getSheet()
+/** The hidden lines of a sheet as `first-last`, numbered from 1. */
+function hidden(live: Live, axis: 'row' | 'column' = 'row', name = 'Data') {
+  const sheet = live.sheet(name).getSheet()
   const [count, shown] =
     axis === 'row'
       ? [sheet.getRowCount(), (line: number) => sheet.getRowVisible(line)]
@@ -35,9 +35,10 @@ function hidden(live: Live, axis: 'row' | 'column' = 'row') {
   }
   return runs.map((run) => run.join('-')).join(' ')
 }
-const grow = async (live: Live, rowCount: number, columnCount: number) => {
-  await live.run('sheet.mutation.set-worksheet-row-count', { ...live.at('Data'), rowCount })
-  await live.run('sheet.mutation.set-worksheet-column-count', { ...live.at('Data'), columnCount })
+const grow = async (live: Live, rowCount: number, columnCount: number, name = 'Data') => {
+  const at = live.at(name)
+  await live.run('sheet.mutation.set-worksheet-row-count', { ...at, rowCount })
+  await live.run('sheet.mutation.set-worksheet-column-count', { ...at, columnCount })
 }
 const ZERO = '<sheetFormatPr defaultRowHeight="15" zeroHeight="1"/>'
 
@@ -69,6 +70,30 @@ it('a sheet that hides the rows it does not name keeps them hidden', async () =>
   const again = await liveWorkbook(await live.save())
   expect(hidden(again)).toBe('14-1001')
   expect(again.cell('Data', 'A30')).toBe(5)
+}, 60_000)
+
+it('rows a paste adds past the end of the grid are hidden as the rows below, there and in the save', async () => {
+  const live = await liveWorkbook(book(ZERO))
+  live.sheet('Data').getRange('A1').activate()
+  const cells = Array.from({ length: 1010 }, (_, n) => `<tr><td>${n + 1}</td></tr>`).join('')
+  await live.clipboard.legacyPaste!(`<table>${cells}</table>`, '')
+  expect(hidden(live)).toBe('11-1010')
+  await live.run('univer.command.undo')
+  expect(hidden(live)).toBe('11-1000')
+  expect(live.state().editJournal.structuralOps.size).toBe(0)
+  await live.run('univer.command.redo')
+  expect(hidden(live)).toBe('11-1010')
+  const again = await liveWorkbook(await live.save())
+  expect(hidden(again)).toMatch(/^11-\d+$/)
+  expect(again.cell('Data', 'A1010')).toBe(1010)
+}, 60_000)
+
+it('a copied sheet hides the rows its grid grows by as its source does', async () => {
+  const live = await liveWorkbook(book(ZERO))
+  await live.run('sheet.command.copy-sheet', live.at('Data'))
+  const copy = live.runtime.univerAPI.getActiveWorkbook()!.getSheets()[1]!.getSheetName()
+  await grow(live, 1200, 26, copy)
+  expect(hidden(live, 'row', copy)).toBe('11-1200')
 }, 60_000)
 
 it('hidden rows with an element, and hidden columns past the grid, stay hidden', async () => {

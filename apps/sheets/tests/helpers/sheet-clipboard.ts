@@ -61,11 +61,15 @@ export function sheetClipboard(
     _getWorksheet: { value: worksheet },
   }) as {
     _initCopyingHooks(): ISheetClipboardHook
+    _initPastingRowsHook(): ISheetClipboardHook
+    _initPastingColumnsHook(): ISheetClipboardHook
     _initPastingHook(): ISheetClipboardHook
     _initSpecialPasteHooks(): ISheetClipboardHook[]
   }
   for (const hook of [
     controller._initCopyingHooks(),
+    controller._initPastingRowsHook(),
+    controller._initPastingColumnsHook(),
     controller._initPastingHook(),
     ...controller._initSpecialPasteHooks(),
   ])

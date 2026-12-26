@@ -82,6 +82,10 @@ export const ROW_COLUMN_MUTATIONS: Record<
   'sheet.mutation.insert-col': { kind: 'insert-cols', axis: 'column' },
   'sheet.mutation.remove-col': { kind: 'remove-cols', axis: 'column' },
 }
+export const GRID_SIZE_MUTATIONS: Record<string, 'row' | 'column'> = {
+  'sheet.mutation.set-worksheet-row-count': 'row',
+  'sheet.mutation.set-worksheet-column-count': 'column',
+}
 export const MERGE_MUTATIONS: Record<string, 'merge-cells' | 'unmerge-cells'> = {
   'sheet.mutation.add-worksheet-merge': 'merge-cells',
   'sheet.mutation.remove-worksheet-merge': 'unmerge-cells',

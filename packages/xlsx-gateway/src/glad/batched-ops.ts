@@ -27,7 +27,7 @@ export function unsetRow(xml: string): string {
 }
 
 /** The operations in their order, neighbours that share a pass together. */
-export function opRuns(given: readonly StructuralOp[], xml = ''): StructuralOp[][] {
+export function opRuns(given: readonly StructuralOp[], xml: string): StructuralOp[][] {
   const runs: StructuralOp[][] = []
   // an inserted row is shown, so there it needs an element
   const ops = !unsetRow(xml)

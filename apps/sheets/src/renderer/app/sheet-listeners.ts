@@ -75,6 +75,7 @@ import {
 } from '../edit-journal'
 import {
   COPY_SHEET_COMMAND,
+  GRID_SIZE_MUTATIONS,
   ROW_COLUMN_MUTATIONS,
   MERGE_MUTATIONS,
   AXIS_ATTR_MUTATIONS,
@@ -155,8 +156,14 @@ export function installJournalListener(deps: JournalListenerDeps) {
   return runtime.univerAPI.addEvent(runtime.univerAPI.Event.CommandExecuted, (event) => {
     if (event.id === SET_RANGE_VALUES_MUTATION || event.id === 'sheet.mutation.set-filter-range')
       holdTableFilter(runtime, lazyWorkbookRef, event)
-    if (/^sheet\.mutation\.set-worksheet-(row|column)-count$/.test(event.id))
-      dressNewLines(runtime, lazyWorkbookRef.current, event.params)
+    const grown = GRID_SIZE_MUTATIONS[event.id]
+    if (grown) {
+      const { unitId, subUnitId } = event.params as { unitId: string; subUnitId: string }
+      const state = lazyWorkbookRef.current
+      if (state && unitId === `file-${state.file.sha256}`)
+        dressNewLines(runtime, state, subUnitId, grown)
+      return
+    }
     if (journalSuppression.active) return
     // The formula engine re-applies cached results with these execution
     // options; they are derived state, never user edits.
@@ -484,6 +491,15 @@ export function installJournalListener(deps: JournalListenerDeps) {
           ?.getSheetName() ??
         state.file.sheets.find((sheet) => sheet.id === structuralSheetId)?.name
       const noteCut = isUndo(params) ? undefined : watchCutTables(state)
+      // a paste past the grid's end inserts there, which is growth: before the insert is
+      // recorded, its rows are the file's next ones
+      const end = structuralOp.index + structuralOp.count
+      const isGrowth =
+        structuralOp.kind === 'insert-rows' &&
+        !isUndo(params) &&
+        end ===
+          runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(structuralSheetId)?.getMaxRows()
+      const hidden = isGrowth ? dressNewLines(runtime, state, structuralSheetId, 'row') : []
       const refills = recordStructuralOp(
         state.editJournal,
         structuralSheetId,
@@ -493,6 +509,13 @@ export function installJournalListener(deps: JournalListenerDeps) {
         sheetNamesOf(runtime),
       )
       noteCut?.()
+      if (hidden.length > 0)
+        recordLines(state.editJournal, structuralSheetId, {
+          kind: 'set-rows-hidden',
+          start: hidden[0]!,
+          end: hidden.at(-1)!,
+          hidden: true,
+        })
       restoring = refills ? { step: topStep(), filled: false } : undefined
       holdTableFilter(runtime, lazyWorkbookRef, event)
       // File visuals shift on-screen too (the save shifts the file's own
