@@ -136,7 +136,7 @@ it('PDF comment and annotation properties edit real annotations and retain undo'
   const properties = setup(PropertiesPanel);
   const contents = properties.getByTestId('prop-contents');
   expect(contents).toHaveValue('Original note');
-  fireEvent.input(contents, { target: { value: 'Revised note' } });
+  fireEvent.change(contents, { target: { value: 'Revised note' } });
   fireEvent.blur(contents);
   await waitFor(() => expect(ui.getByText('Revised note')).toBeInTheDocument());
   await waitFor(() => expect(uiStore.getState().busy).toBeNull());

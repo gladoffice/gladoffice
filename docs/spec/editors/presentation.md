@@ -30,8 +30,9 @@ Part of [editors.md](../editors.md).
   bar button, File › Resize design and the canvas menu) offers every
   design size, never a video size; in Slides it offers only slide sizes (16:9, 4:3 and a
   custom size); in Video only the video sizes; Website & App have no Resize at all, since
-  the width preview shows other screens and a resize would only scale the page (`resize
-offers design sizes in a design, slide sizes in a deck and nothing on a website or app`,
+  the width preview shows other screens and a resize would only scale the page. Confirming
+  the current size closes Resize without a change or a success notice (`untouched slide settings`,
+  `resize offers design sizes in a design, slide sizes in a deck and nothing on a website or app`,
   `a design never offers a video size`).
 - **Size presets** (owner decision, 2026-11-17; `data/presets.ts`). One catalogue, each
   size once, filtered by the document's kind (category `video` only in a video,

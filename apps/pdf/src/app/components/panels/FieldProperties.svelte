@@ -93,9 +93,7 @@
           class="text-input"
           defaultValue={f.alternateName}
           data-command="field-props.tooltip"
-          onblur={(e) =>
-            e.currentTarget.value !== f.alternateName &&
-            update({ alternateName: e.currentTarget.value })}
+          onchange={(e) => update({ alternateName: e.currentTarget.value })}
         />
       {/key}
     </label>
@@ -107,8 +105,7 @@
             class="text-input"
             defaultValue={f.value}
             data-command="field-props.value"
-            onblur={(e) =>
-              e.currentTarget.value !== f.value &&
+            onchange={(e) =>
               void formActions.setValue(selected.pageIndex, f.index, e.currentTarget.value)}
           />
         {/key}
@@ -125,7 +122,7 @@
             aria-label={t('forms.options')}
             data-command="field-props.options"
             defaultValue={f.options?.map((o) => o.label).join('\n')}
-            onblur={(e) => {
+            onchange={(e) => {
               const options = e.currentTarget.value
                 .split('\n')
                 .map((s) => s.trim())

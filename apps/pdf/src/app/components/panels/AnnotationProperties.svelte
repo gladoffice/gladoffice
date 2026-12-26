@@ -41,8 +41,7 @@
         <input
           class="text-input"
           defaultValue={info.author}
-          onblur={(e) =>
-            e.currentTarget.value !== info.author && update({ author: e.currentTarget.value })}
+          onchange={(e) => update({ author: e.currentTarget.value })}
         />
       {/key}
     </label>
@@ -132,9 +131,7 @@
         aria-label={t('comments.contents')}
         defaultValue={info.contents}
         data-testid="prop-contents"
-        onblur={(e) =>
-          e.currentTarget.value !== info.contents && update({ contents: e.currentTarget.value })}
-      ></textarea>
+        onchange={(e) => update({ contents: e.currentTarget.value })}></textarea>
     {/key}
     <button
       type="button"

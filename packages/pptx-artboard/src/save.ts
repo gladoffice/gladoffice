@@ -115,12 +115,12 @@ export function savePptxOnto(
 async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOptions): Saved {
   const load = options.loadImage ?? loadDataUrl
   const notice: ExportNotice[] = []
+  if (same(doc, base.snapshot)) return { bytes: base.bytes, notice, source: base.source }
   let opened = await openPptx(base.bytes, undefined, true)
   // a deck saved with no slides has none to insert new ones after; without a layout to seed
   // one on, it exports afresh. Unedited, it stays as it was: the blank page the editor
   // shows for it is not a slide of the file
   if (!opened.deck.slides.length) {
-    if (same(doc, base.snapshot)) return { bytes: base.bytes, notice, source: base.source }
     if (!seedSlide(opened)) return exportPptx(doc, options)
     opened = reparseDeck(opened)
   }
@@ -574,7 +574,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   if (never(doc) !== never(base.snapshot)) writeShowAnimation(opened, !never(doc))
   // Loop until Esc, only when it changed
   if (!!doc.show?.loop !== !!base.snapshot.show?.loop) writeShowLoop(opened, !!doc.show?.loop)
-  if (!same(doc, base.snapshot)) await dropOldContentFrom(opened.archive.entries, 'pptx')
+  await dropOldContentFrom(opened.archive.entries, 'pptx')
   return { bytes: await savePptx(opened), notice, source }
 }
 
