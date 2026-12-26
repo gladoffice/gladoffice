@@ -81,8 +81,10 @@ durations display negatives and rounded zero`.
     another; where a replace makes a text too long, the op's answer says it was cut.
   - A formula over 8,192 characters or too expensive to calculate cancels the whole edit with
     one message, including a paste, fill, Ctrl+Enter, Replace All or assistant write. The grid,
-    journal, saved file and Undo history stay as they were. A header or footer whose parts pass
-    255 together (with `&L`, `&C`, `&R`) is refused because cutting it would change its meaning.
+    journal, saved file and Undo history stay as they were. Plain text pasted into a Text
+    cell stays literal even when it begins with `=`, so formula limits do not apply.
+    A header or footer whose parts pass 255 together (with `&L`, `&C`, `&R`) is refused
+    because cutting it would change its meaning.
   - Quoted text over 255 characters in a formula, a defined name or a conditional format is
     written as pieces joined with `&`; one in an array constant, which takes no `&`, stays
     whole. A formula or a name its pieces take past 8,192 is not entered.
@@ -104,7 +106,7 @@ back`, `Undo gives back the whole text of a CSV cell past the limit, and it is s
   `any sequence of grid operations gives a request the save takes`;
   (`apps/sheets/tests/refused-formulas.test.ts`) `Fill Down keeps the whole row when a shifted
 formula exceeds 8,192 characters`, `a refused paste leaves the grid, Undo and saved file untouched`,
-  `Replace All refuses every sheet together`;
+  `a costly formula pasted into a Text cell stays literal`, `Replace All refuses every sheet together`;
   (`apps/sheets/tests/save-request-schema.test.ts`) `takes any number of changes, and rows and
 columns only at Excel's limits`, `cuts a PivotTable's captions at 255 characters, never
 half a character, and keeps its items whole`; (`apps/sheets/tests/save-refused.test.ts`) `says the sheet
@@ -3281,12 +3283,14 @@ saves its drawing and undoes`;
   the block covered goes), every reference of the chart parts and the names the editor cannot
   hold; print areas, print titles and page breaks stay where they were. Both sides ask the
   same function (`move-references.ts`). A block moved to another sheet takes its cells, formats
-  and links along. Its rules go and its notes stay on the old sheet. The grid refuses a paste
+  and links along. Its rules go and its notes stay on the old sheet. The grid refuses a move
   to another sheet if the cut contains a whole table or touches its headers or totals, including
-  tables just created or on a duplicated sheet. Copy and cuts of body cells still work.
+  tables just created or on a duplicated sheet. Copy, Paste Special Values or Formats and cuts
+  of body cells still work.
   Undoing a cut and paste of formulas removes the move and leaves no formula edits in the
   journal. With no other edits, the save returns the original bytes. Acceptance
   (`table-paste.test.ts`): `Cut across sheets warns and preserves bytes even with the last row filtered`,
+  `Paste Special copies a cut header across sheets without moving it`,
   `Undoing a formula paste leaves no destination edits`;
   (`moved-block-save.test.ts`):
   `links and chart ranges of a moved block follow it on the screen and come back with Undo`,

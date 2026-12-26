@@ -230,7 +230,8 @@ describe('a formula typed here', () => {
 })
 
 it('GETPIVOTDATA finds a PivotTable made since the file was opened', async () => {
-  const b = await liveWorkbook(trickyBook())
+  const b = await liveWorkbook(trickyBook({ A2: 7, A3: '007', B2: 30, B3: 40 }))
+  b.sheet('Ledger').getRange('A2').setNumberFormat('000')
   applyAiPivotAdd(b.runtime, b.state(), {
     op: 'add_pivot',
     sheetId: b.at('Ledger').subUnitId,
@@ -240,6 +241,8 @@ it('GETPIVOTDATA finds a PivotTable made since the file was opened', async () =>
     rowFields: ['Item'],
     values: [{ field: 'Amount', agg: 'sum' }],
   })
-  await put(b, 'Rates', 'J1', '=GETPIVOTDATA("Amount",F1,"Item","d")')
-  expect(values(b, 'J1', 'Rates')).toEqual([300])
+  await put(b, 'Rates', 'J1', '=GETPIVOTDATA("Amount",F1,"Item",F2)')
+  expect(values(b, 'F2 G2 J1', 'Rates')).toEqual(['007', 70, 70])
+  const again = await liveWorkbook(await b.save(), 'again.xlsx')
+  expect(values(again, 'F2 G2 J1', 'Rates')).toEqual(['007', 70, 70])
 }, 60_000)

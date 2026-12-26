@@ -221,7 +221,7 @@ function refreshSheetPivots(ctx: PivotActionContext, sheetId: string): number {
     if (!sourceSheet) {
       throw new Error(t('appPivotSourceSheetMissing', { name: definition.sourceSheet }))
     }
-    const { values: sourceValues, cell } = readPivotSourceGrid(
+    const sourceValues = readPivotSourceGrid(
       sourceSheet.getRange(definition.sourceRef),
       ctx.lazyWorkbookRef.current?.file.date1904 === true,
       pivotSourceValueFields(definition),
@@ -253,7 +253,7 @@ function refreshSheetPivots(ctx: PivotActionContext, sheetId: string): number {
       if (pivot.cachePath !== null && newPivotIndex(state, pivot.path) < 0)
         recordPivotCacheRefresh(state.editJournal, pivot.cachePath)
     } else {
-      const newOutputRef = applyGrownPivotOutput(target, grown, data, bounds, cell)
+      const newOutputRef = applyGrownPivotOutput(target, grown, data, bounds)
       adoptPivotOutput(state, sheetMeta, pivot, grown, bounds, newOutputRef)
       syncSlicers(ctx, pivot.path, grown)
     }
@@ -706,7 +706,7 @@ function applySlicerSelection(
   const sourceSheet = workbook.getSheetBySheetId(pivotSourceSheetId(state, pivot.path) ?? '')
   if (!sourceSheet) return t('appPivotSourceSheetMissing', { name: definition.sourceSheet })
   try {
-    const { values: sourceValues, cell } = readPivotSourceGrid(
+    const sourceValues = readPivotSourceGrid(
       sourceSheet.getRange(definition.sourceRef),
       ctx.lazyWorkbookRef.current?.file.date1904 === true,
       pivotSourceValueFields(definition),
@@ -715,7 +715,7 @@ function applySlicerSelection(
     if (next === definition) return null
     const { data } = recomputePivotData(next, sourceValues)
     const bounds = parseRange(definition.outputRef)
-    const newOutputRef = applyGrownPivotOutput(target, next, data, bounds, cell)
+    const newOutputRef = applyGrownPivotOutput(target, next, data, bounds)
     adoptPivotOutput(state, sheetMeta, pivot, next, bounds, newOutputRef)
     ctx.setPendingEdits(journalSize(state.editJournal), `${slicer.sheetId} pivot table`)
     return null

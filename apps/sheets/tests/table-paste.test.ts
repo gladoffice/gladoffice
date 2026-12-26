@@ -6,7 +6,7 @@ import { resolve } from 'node:path'
 import { afterAll, expect, it } from 'vitest'
 import { TableManager } from '@univerjs/preset-sheets-table'
 import type { FRange } from '@univerjs/sheets/facade'
-import { ISheetClipboardService } from '@univerjs/sheets-ui'
+import { ISheetClipboardService, PREDEFINED_HOOK_NAME_PASTE } from '@univerjs/sheets-ui'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { refuseTablePaste, TABLE_ON_TABLE } from '../src/renderer/line-moves'
 import type { LazyWorkbookState, UniverRuntime } from '../src/renderer/univer-state'
@@ -31,11 +31,11 @@ function pasting(runtime: UniverRuntime, state: LazyWorkbookState, messages: str
   }
   const clipboard = injector.get(ISheetClipboardService)
   refuseTablePaste(runtime, { current: state }, (text) => messages.push(text))
-  return async (from: FRange, to: FRange, how: 'cut' | 'copy' = 'cut') => {
+  return async (from: FRange, to: FRange, how: 'cut' | 'copy' = 'cut', type?: string) => {
     from.activate()
     await clipboard[how]()
     to.activate()
-    return clipboard.pasteByCopyId(clipboard.copyContentCache().getLastCopyId()!)
+    return clipboard.pasteByCopyId(clipboard.copyContentCache().getLastCopyId()!, type)
   }
 }
 
@@ -97,6 +97,20 @@ it('Cut across sheets warns and preserves bytes even with the last row filtered'
   expect(f.worksheet.getRange('A1').getValue()).toBe('Item')
   expect(f.sheet('total').getRange('A1').getValue()).toBeNull()
   expect((await f.saved()).bytes).toEqual(bytes)
+  f.dispose()
+})
+
+it('Paste Special copies a cut header across sheets without moving it', async () => {
+  const f = await editWorkbook(client, withTable())
+  const paste = pasting(f.runtime, f.state, f.messages)
+  const from = f.worksheet.getRange('A1')
+  const to = f.sheet('total').getRange('C1')
+  from.setFontWeight('bold')
+  await paste(from, to, 'cut', PREDEFINED_HOOK_NAME_PASTE.SPECIAL_PASTE_VALUE)
+  expect(to.getValue()).toBe('Item')
+  await paste(from, to, 'cut', PREDEFINED_HOOK_NAME_PASTE.SPECIAL_PASTE_FORMAT)
+  expect(to.getCellStyleData()?.bl).toBe(1)
+  expect(from.getValue()).toBe('Item')
   f.dispose()
 })
 

@@ -1374,22 +1374,19 @@ export async function planCellEditsToXlsx(
 
   const formats = ours.formatWriters(cfStates, worksheetXmls)
 
-  if (pivotRefreshUpdates.length > 0) {
-    // The renderer only carries the sheet name; resolve it to a part path here
-    // before expanding.
-    const resolvedUpdates: PivotRefreshUpdate[] = []
-    for (const update of pivotRefreshUpdates) {
-      const worksheetPath =
-        update.worksheetPath ??
-        (update.sheetName !== undefined
-          ? await resolveWorksheetPath(pkg, update.sheetName)
-          : undefined)
-      if (worksheetPath === undefined) {
-        throw new Error('A pivot refresh update needs a worksheetPath or sheetName.')
-      }
-      resolvedUpdates.push({ ...update, worksheetPath })
+  // The renderer only carries the sheet name; resolve it to a part path here
+  // before expanding.
+  const resolvedUpdates: PivotRefreshUpdate[] = []
+  for (const update of pivotRefreshUpdates) {
+    const worksheetPath =
+      update.worksheetPath ??
+      (update.sheetName !== undefined
+        ? await resolveWorksheetPath(pkg, update.sheetName)
+        : undefined)
+    if (worksheetPath === undefined) {
+      throw new Error('A pivot refresh update needs a worksheetPath or sheetName.')
     }
-    pivotRefreshUpdates = resolvedUpdates
+    resolvedUpdates.push({ ...update, worksheetPath })
   }
 
   // Stylesheet editor created up front: cell-edit styles and CF need it, and
@@ -1530,7 +1527,7 @@ export async function planCellEditsToXlsx(
   }
   await applyPivotLayoutExpansions(
     pkg,
-    pivotRefreshUpdates,
+    resolvedUpdates,
     touchedEntries,
     readSheet,
     stylesheet?.internNumberFormat.bind(stylesheet),

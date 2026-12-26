@@ -19,7 +19,7 @@ const GRID = [
 
 describe('buildPivotLayout', () => {
   it('sums currency-formatted source values while retaining formatted date labels', () => {
-    const { values: grid } = readPivotSourceGrid(
+    const grid = readPivotSourceGrid(
       {
         getRawValues: () => [
           ['Date', 'Employee', 'Amount'],
@@ -31,7 +31,6 @@ describe('buildPivotLayout', () => {
           ['m/d/yyyy', 'General', '$#,##0'],
           ['m/d/yyyy', 'General', '$#,##0'],
         ],
-        getFormulas: () => [[], [], []],
       },
       false,
       ['Amount'],

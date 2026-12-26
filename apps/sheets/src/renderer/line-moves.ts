@@ -37,7 +37,7 @@ import {
   SheetInterceptorService,
 } from '@univerjs/preset-sheets-core'
 import { discreteRangeToRange, type IDiscreteRange } from '@univerjs/sheets'
-import { ISheetClipboardService } from '@univerjs/sheets-ui'
+import { ISheetClipboardService, PREDEFINED_HOOK_NAME_PASTE } from '@univerjs/sheets-ui'
 import {
   AddDataValidationMutation,
   RemoveDataValidationMutation,
@@ -331,11 +331,14 @@ export function refuseTablePaste(
   }
   const paste = clipboard._pasteUSM
   clipboard._pasteUSM = function (data, target, type, source) {
-    if (source?.copyType === 'CUT') {
-      const [fromRange, toRange] = [source.range, target.pastedRange].map(discreteRangeToRange)
-      const { subUnitId } = source
-      const params = { subUnitId, toSubUnitId: target.subUnitId, fromRange, toRange }
-      if (subUnitId !== target.subUnitId) params.fromRange = source.range.bounds
+    if (source?.copyType === 'CUT' && type === PREDEFINED_HOOK_NAME_PASTE.DEFAULT_PASTE) {
+      const { subUnitId, range } = source
+      const params = {
+        subUnitId,
+        toSubUnitId: target.subUnitId,
+        fromRange: subUnitId === target.subUnitId ? discreteRangeToRange(range) : range.bounds,
+        toRange: discreteRangeToRange(target.pastedRange),
+      }
       const refusal = tableMoveRefusal(runtime, state.current, { id: MOVE_RANGE_COMMAND, params })
       if (refusal) {
         setMessage(refusal)

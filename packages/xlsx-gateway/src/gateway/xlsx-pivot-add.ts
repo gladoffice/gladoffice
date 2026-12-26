@@ -464,7 +464,7 @@ function buildCacheRecordsXml(
     levelItems.forEach((items, level) => {
       const fieldIdx = fieldIndices[level]
       if (fieldIdx === undefined) return
-      sharedItemsByField.set(fieldIdx, new PivotMembers(items))
+      sharedItemsByField.set(fieldIdx, PivotMembers.forRecords(items))
     })
   }
   registerLevelItems(addition.rowFieldIndices, rowLevelItemsOf(addition))

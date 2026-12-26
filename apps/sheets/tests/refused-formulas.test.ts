@@ -4,6 +4,7 @@ import { ICommandService, IUndoRedoService, ObjectMatrix } from '@univerjs/core'
 import { PREDEFINED_HOOK_NAME_PASTE } from '@univerjs/sheets-ui'
 import { SheetReplaceCommand } from '@univerjs/preset-sheets-find-replace'
 import { afterAll, expect, it } from 'vitest'
+import { installRegionPaste } from '../src/renderer/region-paste'
 import { enterCell, text } from './helpers/enter-cell'
 import { select } from './helpers/format-grid'
 import { trickyBook } from './helpers/formula-book'
@@ -31,6 +32,17 @@ it('Fill Down keeps the whole row when a shifted formula exceeds 8,192 character
   expect(b.edits()).toEqual([])
   expect(history.pitchTopUndoElement()).toBe(before)
   expect(await b.save()).toEqual(bytes)
+})
+
+it('a costly formula pasted into a Text cell stays literal', async () => {
+  const b = await liveWorkbook(trickyBook())
+  installRegionPaste(b.runtime, () => false)
+  b.sheet('Ledger').getRange('L1').setNumberFormat('@')
+  select(b, 'Ledger', 'L1')
+  const before = b.messages.length
+  await b.clipboard.legacyPaste!('', costly)
+  expect(b.messages.slice(before)).toEqual([])
+  expect(b.cell('Ledger', 'L1')).toBe(costly)
 })
 
 it('a refused paste leaves the grid, Undo and saved file untouched', async () => {

@@ -7,7 +7,6 @@
  * helpers applied against the live Univer runtime. Extracted from App.tsx;
  * every function receives its runtime and state explicitly.
  */
-import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 import { isDefaultFormat } from '@univerjs/core'
 import { TableManager } from '@univerjs/preset-sheets-table'
 import { formatForMeasure } from './numfmt-fix'
@@ -290,7 +289,6 @@ export function readPivotSourceGrid(
   range: {
     getRawValues(): unknown[][]
     getNumberFormats(): string[][]
-    getFormulas(): string[][]
   },
   date1904: boolean,
   valueFields: readonly string[] = [],
@@ -302,26 +300,16 @@ export function readPivotSourceGrid(
     ),
   )
   const patterns = range.getNumberFormats()
-  const captions = new Map<string, string>()
-  const { group, decimal } = regionFormats()
-  const values = rawValues.map((row, rowOffset) =>
+  return rawValues.map((row, rowOffset) =>
     row.map((value, columnOffset) => {
       if (typeof value !== 'number') return value
       // Measures must remain numeric; currency display strings aggregate as blanks.
       if (rowOffset > 0 && valueColumns.has(columnOffset)) return value
       const pattern = patterns[rowOffset]?.[columnOffset] ?? ''
       if (pattern === '' || isDefaultFormat(pattern)) return value
-      const text = formatForMeasure(pattern, value, date1904)
-      if (!rowOffset || !text || Number(text.replaceAll(group, '').replace(decimal, '.')) !== value)
-        return text
-      const key = `${columnOffset}:${value}`
-      if (!captions.has(key)) captions.set(key, text)
-      return value
+      return formatForMeasure(pattern, value, date1904)
     }),
   )
-  const cell = (value: string | number | null, field: number | undefined) =>
-    constantCell(captions.get(`${field}:${value}`) ?? value, false)
-  return { values, cell }
 }
 
 const LAYOUT_ERROR_KEYS = {
@@ -375,7 +363,7 @@ export function applyAiPivotAdd(
   if (sourceRows > PIVOT_SOURCE_ROW_LIMIT) throw new Error(t('appPivotSourceRowLimit'))
   if (sourceColumns > PIVOT_SOURCE_COL_LIMIT) throw new Error(t('appPivotSourceColLimit'))
 
-  const { values: grid, cell } = readPivotSourceGrid(
+  const grid = readPivotSourceGrid(
     sourceSheet.getRange(source.startRow, source.startColumn, sourceRows, sourceColumns),
     state.file.date1904 === true,
     op.values.filter((value) => value.formula === undefined).map((value) => value.field),
@@ -396,15 +384,7 @@ export function applyAiPivotAdd(
   }
   const { width } = layout
   const { anchor, matrix: rows, headerRows, block, location } = placePivot(layout, op.targetCell)
-  const cols = layout.definition.columnFieldIndices ?? [layout.definition.columnFieldIndex]
-  const body = headerRows - layout.headerRows
-  const matrix = rows.map((row, r) =>
-    row.map((v, c) => {
-      if (r >= headerRows) return cell(v, layout.definition.rowFieldIndices[c])
-      if (r < body && c === 1) return cell(v, layout.definition.pageFieldIndices![r])
-      return cell(v, c < layout.definition.rowFieldIndices.length ? undefined : cols[r - body - 1])
-    }),
-  )
+  const matrix = rows.map((row) => row.map((value) => constantCell(value, false)))
   const height = matrix.length
   if (targetSheetId === op.sheetId && areasOverlap(block, source)) {
     throw new Error(t('appPivotOverlapSource'))
@@ -467,11 +447,7 @@ export function applyAiPivotAdd(
         padded as unknown as Parameters<ReturnType<UniverWorksheet['getRange']>['setValues']>[0],
       )
   } else {
-    targetSheet
-      .getRange(anchor.row, anchor.column, height, width)
-      .setValues(
-        matrix as unknown as Parameters<ReturnType<UniverWorksheet['getRange']>['setValues']>[0],
-      )
+    targetSheet.getRange(anchor.row, anchor.column, height, width).setValues(matrix)
   }
 
   // a value's numFmt covers its data rows and grand total, as Excel formats them
@@ -709,7 +685,6 @@ export function applyGrownPivotOutput(
   grown: PivotDefinition,
   data: readonly (readonly (number | null)[])[],
   oldBounds: { startRow: number; startColumn: number; endRow: number; endColumn: number },
-  cell: ReturnType<typeof readPivotSourceGrid>['cell'],
 ): string {
   const labelCols = Math.max(1, grown.rowFields.length)
   if (grown.firstDataRow !== 1 || grown.firstDataCol !== labelCols) {
@@ -805,15 +780,11 @@ export function applyGrownPivotOutput(
   const totalColumns = Math.max(width, oldBounds.endColumn - oldBounds.startColumn + 1)
   const padded = Array.from({ length: totalRows }, (_, rowIndex) => {
     const row = block[rowIndex] ?? []
-    return Array.from({ length: totalColumns }, (_, c) =>
-      cell(row[c] ?? null, rowIndex ? grown.rowFields[c] : grown.colFields[0]),
-    )
+    return Array.from({ length: totalColumns }, (_, c) => constantCell(row[c], false))
   })
   target
     .getRange(oldBounds.startRow, oldBounds.startColumn, totalRows, totalColumns)
-    .setValues(
-      padded as unknown as Parameters<ReturnType<UniverWorksheet['getRange']>['setValues']>[0],
-    )
+    .setValues(padded)
 
   return (
     `${columnLabel(oldBounds.startColumn)}${oldBounds.startRow + 1}` +

@@ -17,6 +17,17 @@ export class PivotMembers {
     for (const item of items) this.add(item)
   }
 
+  // The cache writer reads raw worksheet numbers without their display format.
+  static forRecords(items: readonly string[]) {
+    const members = new PivotMembers(items)
+    items.forEach((text, index) => {
+      const n = Number(text)
+      if (text.trim() && Number.isFinite(n) && !members.exact.has(String(n)))
+        members.exact.set(String(n), index)
+    })
+    return members
+  }
+
   add(item: Cell): void {
     if (!this.exact.has(item)) this.exact.set(item, this.count)
     for (const name of names(item)) if (!this.named.has(name)) this.named.set(name, this.count)

@@ -109,8 +109,9 @@ the format of its neighbour, not the colour a rule shows`.
 - A duplicated sheet has the file's tables but none made in this session, nor the filter of one: before
   the copy the grid goes back to the sheet's own filter, and the tables' entries are copied.
 - Left out: a duplicated sheet applies the sheet's own filter anew, so rows inserted since then hide there; the button of a table whose filter waits looks the same with and without criteria.
-- Paste refuses a cut that would leave a whole table behind on another sheet. The cut includes
-  rows hidden by a filter, even at the end. Both sheets and the Undo history stay untouched.
+- Paste refuses a move that would leave a whole table behind on another sheet.
+  The cut includes rows hidden by a filter, even at the end. Refusal leaves both sheets and
+  Undo untouched. Paste Special can copy values or formats because the source stays in place.
 - The filter of a table, also of one made in this session, never covers its totals row or anything below the table, whoever writes
   there: a person, an Undo, the assistant or the file as it loads. Univer spreads a filter over what is
   written just below it, so a choice hid the totals row, in the file too, and Clear did not bring it
@@ -267,11 +268,10 @@ and by button, and still takes keys`.
 - A PivotTable, new or the file's, reads its source sheet whatever the sheet is called now, also when
   another sheet has taken the old name (`pivotSourceSheetId`). Until 2026-12-25 it said that the
   sheet was missing, or read the other one.
-- Texts of a field that differ only in case are one member, named as the first of them is written, as
-  in Excel; "007" and 7, or "East" with a space behind and without, are two. Making, Refresh, a slicer
-  and the saved records place a row in the same member (`packages/xlsx-gateway/src/glad/pivot-members.ts`).
-  Refresh matches the exact spelling first, then ignores case and keeps spaces. A number shown
-  as 7.00 still belongs to 7, even when text "007" has been entered since the last Refresh.
+- A member takes its displayed label, including number formatting. A 7 shown as "007" and
+  text "007" share one total. A 7 shown as "7.00" is a different member. Labels keep spaces
+  and the first spelling when only case differs. Refresh, slicers, label and report filters,
+  GETPIVOTDATA and saved records use the same names (`packages/xlsx-gateway/src/glad/pivot-members.ts`).
 - After Edit PivotTable, by the dialog or the assistant, its slicers show the members that are shown and
   its timelines no range. A panel goes when the new layout has nothing for it: its field was taken out,
   or the PivotTable is the file's, whose new definition is read after a save. Undo brings it back. The
@@ -288,7 +288,9 @@ new PivotTable`, `the assistant is told of a new PivotTable`, `Subtotal beside a
 source is refused before it writes`, `a PivotTable reads its source sheet by any name, not the sheet
 that took the old one`, `Delete, Clear All and Sort leave the cells of a PivotTable, and a whole one
 can be cleared`, `members that differ only in case are one, on screen, after Refresh and in the
-records`, `Refresh splits new text 007 from reformatted 7 in totals, slicers and records`,
+records`, `Refresh keeps distinct labels in totals, slicers and records`,
+  `GETPIVOTDATA finds a PivotTable made since the file was opened` (`formula-gate-live.test.ts`),
+  `a label filter matches the displayed number`, `a report filter matches the displayed number`,
   `after Edit PivotTable its slicer shows what is shown, or goes with its field`, `rows inserted in the
 source of a new PivotTable on another sheet are read by Refresh and the file, and Undo takes them back`,
   `rows inserted in the source of the file's PivotTable go into its definition and its cache once`, `a
