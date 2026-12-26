@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Modified by GladOffice. */
 /* sectPr w:textDirection sections (verticalTextSpecs): blocks are writing-mode
-   boxes as tall as a line is long (--col-w), also while they are measured, and are
+   boxes as tall as the line (--col-w) or table grid, also while measured, and are
    shown translated to their sideways slot. The negative --vert-mb trims each box's
    flow footprint to its width, the room the pages count for it.
    Preview clones position the same way: verticalPageCss sets --pv-* per page. */
@@ -37,6 +37,9 @@
 .doc-page .doc-vert-block,
 .doc-page table.doc-vert-block :is(td, th) > * {
   --doc-lead-shift: 0px !important;
+}
+.doc-page table.doc-vert-block {
+  --doc-content-w: var(--col-w);
 }
 /* a cell's width would be the thickness of its row */
 .doc-page .doc-vert-block :is(td, th) {

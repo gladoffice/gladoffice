@@ -171,7 +171,8 @@ export function setColumnLayout(
     const range = positions.of(spec.el)
     if (!range) continue
     const { from, to } = range
-    decos.push(Decoration.node(from, to, { class: cls, style }, { key: `col-${cls}-${style}` }))
+    const meta = { key: `col-${cls}-${style}`, vertical: !!spec.vertical }
+    decos.push(Decoration.node(from, to, { class: cls, style }, meta))
     const split = splitOf.get(spec.el)
     if (split)
       decos.push(

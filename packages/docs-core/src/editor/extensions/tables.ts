@@ -417,16 +417,25 @@ export const DocTable = Node.create({
     return ['table', attrs, ['colgroup', {}], ['tbody', 0]]
   },
   addNodeView() {
-    return ({ node }) => {
+    return ({ node, decorations }) => {
       let current = node
       const { dom, contentDOM } = DOMSerializer.renderSpec(document, node.type.spec.toDOM!(node))
       const table = dom as HTMLElement
+      const cols = table.querySelectorAll('col')
+      const sizeGrid = (decos: readonly Decoration[]) => {
+        const vertical = decos.some((d) => d.spec.vertical)
+        if (!cols.length || vertical === !!cols[0].style.height) return
+        table.style.setProperty('height', vertical ? table.style.width : '', 'important')
+        for (const col of cols) col.style.height = vertical ? col.style.width : ''
+      }
+      sizeGrid(decorations)
       return {
         dom,
         contentDOM,
-        update: (next) => {
+        update: (next, decos) => {
           if (!next.sameMarkup(current)) return false
           current = next
+          sizeGrid(decos)
           return true
         },
         // prosemirror-tables previews a column drag by writing px widths onto the

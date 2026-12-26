@@ -30,8 +30,8 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
   direction and place across the page, whole on the page where the paragraph begins.
 - A top-and-bottom text box takes its own width in the sideways flow and keeps its text horizontal.
   It stands at its turn in the text instead of at a fixed page offset.
-- A table stands sideways like the text, its columns as wide as its words ask, as a cell's width in
-  the file would be the thickness of its row. On the sheets a row without room moves whole to the
+- A table stands sideways like the text. Its width and column grid run down the page.
+  Its rows take up space across the page. On the sheets a row without room moves whole to the
   next page. A row longer than a page continues at each cell's own line end unless it holds
   footnotes. Then it breaks between lines at a common edge across the row, so each mark and
   the room for its note stay on the same page.
@@ -121,6 +121,7 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 - `ArrowLeft across a vertical page cut never lands inside an emoji`
 - `consecutive page gaps after a vertical paragraph leave the same page breaks as print`
 - `the line after a long vertical table starts on its last page on the canvas`
+- `a vertical table keeps its Word column widths down the page`
 - `a vertical table moves a row whole and divides an overlong row between lines`
 - `a note longer than its page goes on on the next pages, and its end takes room from the text`
 - `the end of a note that leaves no room for the repeated header gets its own page`
