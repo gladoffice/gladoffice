@@ -2,7 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { insertImageFromDataUrl } from '@gladoffice/docs-core/editor/image-actions'
+import { insertImageFromDataUrl, placePicture } from '@gladoffice/docs-core/editor/image-actions'
 import {
   pasteFromClipboard,
   pastePayload,
@@ -138,6 +138,55 @@ it('Docs image insertion still inserts decoded pixels and undoes while editing i
   expect(pictures).toEqual([{ base64: 'Yml0bWFw', mime: 'image/png', widthPx: 24, heightPx: 12 }])
   expect(editor.commands.undo()).toBe(true)
   expect(editor.getJSON()).toEqual(before)
+})
+
+function upload(editor: Editor, label: string) {
+  const done = insertImageFromDataUrl(editor, dataUrl, label)
+  const image = images.at(-1)!
+  return () => {
+    image.onload!()
+    return done
+  }
+}
+
+function pictureLabels(editor: Editor) {
+  return editor.state.doc.content.content
+    .filter((node) => node.attrs.blockType === 'image')
+    .map((node) => node.attrs.label)
+}
+
+it('undoing the first upload keeps the second before an existing picture', async () => {
+  const editor = setup()
+  placePicture(editor, { label: 'existing' })
+  editor.commands.setTextSelection(9)
+  const first = upload(editor, 'first')
+  const second = upload(editor, 'second')
+  await first()
+  editor.commands.undo()
+  await second()
+  expect(pictureLabels(editor)).toEqual(['second', 'existing'])
+})
+
+it('uploads in an empty paragraph keep their order when the second finishes first', async () => {
+  const editor = setup()
+  editor.commands.deleteSelection()
+  const first = upload(editor, 'first')
+  const second = upload(editor, 'second')
+  await second()
+  await first()
+  expect(pictureLabels(editor)).toEqual(['first', 'second'])
+})
+
+it('the middle upload lands between two pictures that finished earlier', async () => {
+  const editor = setup()
+  editor.commands.setTextSelection(9)
+  const a = upload(editor, 'A')
+  const b = upload(editor, 'B')
+  const c = upload(editor, 'C')
+  await a()
+  await c()
+  await b()
+  expect(pictureLabels(editor)).toEqual(['A', 'B', 'C'])
 })
 
 it('ribbon paste follows the original caret through undo', async () => {
