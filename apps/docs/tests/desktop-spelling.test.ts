@@ -269,7 +269,7 @@ describe('desktop spelling in the documents editor', () => {
     stubHighlights()
     vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' })
     for (const active of [['de-DE'], ['en-US', 'de-DE']]) {
-      invoke.mockResolvedValueOnce({ active, available: ['en-US', 'de-DE'] })
+      invoke.mockResolvedValueOnce({ active, available: ['en-US', 'de-DE'], words: [] })
       const stop = startSpellMarks(wrap)
       await vi.waitFor(() => expect(invoke).toHaveBeenCalledWith('spell_languages'))
       await Promise.resolve()
