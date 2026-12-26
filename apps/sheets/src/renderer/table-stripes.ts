@@ -54,7 +54,7 @@ export const restripeMutation = (stateRef: {
     for (const table of state.file.sheets.find(({ id }) => id === source)?.tables ?? []) {
       const range = now.get(table.name ?? '')
       if (!range) continue
-      let area = range
+      let area: typeof range
       if (move.kind === 'sort') {
         const overlap = Rectangle.getIntersects(move.area, range)
         if (!overlap) continue

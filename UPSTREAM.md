@@ -21,8 +21,8 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 418           |
 | pptx-ops     | `6f20ab6380`    | 39            |
 | pptx-render  | `6f20ab6380`    | 43            |
-| xlsx-gateway | `6f20ab6380`    | 2703          |
-| xlsx-engine  | `6f20ab6380`    | 7272          |
+| xlsx-gateway | `6f20ab6380`    | 2707          |
+| xlsx-engine  | `6f20ab6380`    | 7373          |
 | docx-engine  | `6f20ab6380`    | 3668          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -620,6 +620,9 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
   sheet's `<autoFilter>` and a table's, for the criteria the grid has no form for (`file-criteria.ts` in the editor);
   an empty one of a table is told from none, as such a table shows no buttons. Which columns of a
   table are calculated, for the rows inserted into it (`calculated-columns.ts`). Reader tests.
+- `src/visuals.rs`, `src/workbook.rs`, `src/worksheet.rs`, `src/types.rs`, `src/lib.rs`: the scan of a
+  sheet also says its last row element (`src/glad/hidden_rows.rs`), so hidden rows below a large declared
+  area are read. Reader tests; `apps/sheets/tests/hidden-tail-live.test.ts`.
 - `src/worksheet.rs`: page breaks of a saved custom view are not the sheet's; an empty logical value is
   none; ISO dates; the average rules' attributes; `#`, `@` and LET names as Excel shows them
   (`src/glad/display_forms.rs`). Reader tests.
