@@ -168,7 +168,10 @@ down as the app does`; test depth, 2026-11-19).
   So the newest step has no ceiling of its own, and a run joined into one step must hold one
   copy of the layer, not one per change (`tests/shape-layers.test.ts`: `a run of shape changes
 holds one copy of the layer, not one a change`; `tests/text-runs.test.ts`: `a layer-level restyle is one
-undo step`). Ctrl/⌘+Z undoes, Ctrl+Y or ⇧⌘Z redoes. Every step has a name, and the History
+undo step`). Only changes of one kind to the same layer join (`src/change-run.ts`; `two shapes
+changed in turn within a second are two undo steps and keep both changes`, `two texts restyled
+in turn within a second are two undo steps and keep both changes`, `a shape deleted and brought
+back between two changes keeps the first as its own step`). Ctrl/⌘+Z undoes, Ctrl+Y or ⇧⌘Z redoes. Every step has a name, and the History
   panel lists them (History panel, below). While an operation is pending (a free
   transform, a crop frame, a warp, an outline), Ctrl/⌘+Z steps back inside it first and
   never undoes a step before it (Pending operations, below).

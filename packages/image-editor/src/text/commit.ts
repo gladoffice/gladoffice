@@ -5,6 +5,7 @@
 // `box` carries what a pack's Text options add (vertical text, stroke, shadow) and the CSS the
 // live text box gets for it.
 import { fontExtents } from '@gladoffice/ui/css-baseline'
+import { markRun, resumeRun } from '../change-run'
 import { same } from '../formats/psd-effects'
 import type { Step, TileEdit } from '../history'
 import type { Layer, Pixels } from '../pixels'
@@ -276,12 +277,6 @@ export async function editText(
   return loses
 }
 
-/** the last layer restyle's step and when it ended (a run less than a second apart is one step) */
-let restyled: { time: number; step: Step | null; layer: Layer | null } = {
-  time: -Infinity,
-  step: null,
-  layer: null,
-}
 /** Warp Text's OK: the text redrawn with `warp` (none: unwarped) as its own step, none when it is unchanged */
 export async function rewarpText(
   doc: PictureDoc,
@@ -309,19 +304,13 @@ export async function restyleText(
   const { pixels, spec } = await render(ctx.doc, style, transform)
   if (!layer.text || !ctx.doc.layers.includes(layer)) return false
   const loses = psdOnly(layer)
-  const now = performance.now()
-  const join = restyled.layer === layer && now - restyled.time < 1000 ? restyled.step : null
-  restyled = {
-    time: now,
-    layer,
-    step: redraw(ctx.doc, layer, spec, transform, pixels, 'textStyle', join),
-  }
+  redraw(ctx.doc, layer, spec, transform, pixels, 'textStyle', true)
   return loses
 }
 
 /**
- * the layer's pixels and text replaced as one step named `label` (joined to `join` when it is still
- * the last step); it is no longer the type layer a PSD held (`textOverPsd`)
+ * the layer's pixels and text replaced as one step named `label` (with `run`, one with the layer's
+ * change just before it); it is no longer the type layer a PSD held (`textOverPsd`)
  */
 function redraw(
   doc: PictureDoc,
@@ -330,13 +319,11 @@ function redraw(
   transform: Affine | undefined,
   pixels: Pixels,
   label: 'editText' | 'textStyle',
-  join: Step | null = null,
-): Step | null {
+  run = false,
+): void {
   const edit = doc.begin(label, layer, true)
-  if (!edit) return null
-  // the run's step is taken back and this one made from before the run, so the history holds one
-  // copy of the layer, not one per change
-  if (join) doc.history.cancelLast(join)
+  if (!edit) return
+  if (run) resumeRun(doc, layer, label)
   const { text, name, psdKept } = layer
   const before = { text: text!, name, psdKept }
   const { text: _, ...kept } = psdKept ?? {}
@@ -362,7 +349,8 @@ function redraw(
       Object.assign(layer, after)
     },
   }
-  return doc.commitInto({ finish: () => step } as TileEdit)
+  const made = doc.commitInto({ finish: () => step } as TileEdit)
+  if (run) markRun(made, layer)
 }
 
 /**

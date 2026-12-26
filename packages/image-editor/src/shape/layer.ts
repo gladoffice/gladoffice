@@ -3,8 +3,8 @@
 // shape layer, a redraw from a changed source, and the Move tool's side of a move or a free
 // transform (`shapeMoves`, set as this module loads). Loaded with the shape tools, the Pen's
 // Make shape, or a document that has a shape layer.
+import { markRun, resumeRun } from '../change-run'
 import { shapeMoves, withShape, type PictureDoc } from '../doc'
-import type { Step } from '../history'
 import type { Key } from '../i18n'
 import type { Layer } from '../pixels'
 import {
@@ -126,26 +126,25 @@ export function addShapeLayer(
 
 /**
  * `layer` redrawn from `shape`, one undo step `label` that brings back the old shape and
- * pixels, joined to `join` while that is still the last step (a run of option changes).
- * Returns the step, or null when the layer is locked.
+ * pixels; with `run`, one with the layer's change just before it (a run of option changes).
+ * Nothing when the layer is locked.
  */
 export function setShape(
   doc: PictureDoc,
   layer: Layer,
   shape: ShapeSource,
   label: Key,
-  join?: Step | null,
-): Step | null {
-  if (doc.lockedLayer(layer)) return null
+  run = false,
+): void {
+  if (doc.lockedLayer(layer)) return
   const edit = doc.begin(label, layer, true)
-  if (!edit) return null
-  // the run's step is taken back and its last shape drawn from before the run, so the history
-  // holds one copy of the layer, not one per change
-  if (join) doc.history.cancelLast(join)
+  if (!edit) return
+  if (run) resumeRun(doc, layer, label)
   edit.touchAll()
   layer.pixels.data.set(drawShape(shape, doc.width, doc.height).data)
   withShape(edit, layer, shape)
-  return doc.commitInto(edit)
+  const step = doc.commitInto(edit)
+  if (run) markRun(step, layer)
 }
 
 // a Move drag, nudge or free transform of the active shape layer: the geometry is mapped and

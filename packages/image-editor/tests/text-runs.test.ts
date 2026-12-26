@@ -92,7 +92,7 @@ describe('line layout', () => {
 describe('a text layer restyled', () => {
   afterEach(() => vi.restoreAllMocks())
 
-  it('a layer-level restyle is one undo step', async () => {
+  function stubText() {
     const fills: { text: string; color: string; font: string }[] = []
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
       const data = new Uint8ClampedArray(this.width * this.height * 4)
@@ -113,6 +113,35 @@ describe('a text layer restyled', () => {
         },
       ) as unknown as CanvasRenderingContext2D
     } as never)
+    return fills
+  }
+
+  it('two texts restyled in turn within a second are two undo steps and keep both changes', async () => {
+    stubText()
+    const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
+    const ctx = { doc, t: (k: string) => k } as unknown as ToolContext
+    const spec: TextSpec = { x: 2, y: 2, value: 'one', font: 'Arial', size: 8, bold: false, color: '#000000', box: { extra: {}, css: '' } }
+    await commitText(ctx, spec)
+    await commitText(ctx, { ...spec, value: 'two' })
+    const [, one, two] = doc.layers
+    const sizes = () => [one!, two!].map((l) => l.text!.spec.size)
+    const steps = doc.history.steps.length
+    vi.spyOn(performance, 'now').mockReturnValue(1e9)
+    await restyleText(ctx, one!, { ...textAt(one!), size: 12 })
+    await restyleText(ctx, two!, { ...textAt(two!), size: 14 })
+    await restyleText(ctx, one!, { ...textAt(one!), size: 16 })
+    expect(sizes()).toEqual([16, 14])
+    expect(doc.history.steps.length).toBe(steps + 3)
+    doc.undo()
+    expect(sizes()).toEqual([12, 14])
+    doc.undo()
+    expect(sizes()).toEqual([12, 8])
+    doc.undo()
+    expect(sizes()).toEqual([8, 8])
+  })
+
+  it('a layer-level restyle is one undo step', async () => {
+    const fills = stubText()
     const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
     const ctx = { doc, t: (k: string) => k } as unknown as ToolContext
     const spec: TextSpec = { x: 2, y: 2, value: 'one two', font: 'Arial', size: 8, bold: false, color: '#000000', runs: [run('one '), run('two', B)], box: { extra: {}, css: '' } }
