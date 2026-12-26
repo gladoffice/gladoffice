@@ -155,7 +155,9 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     `@gladoffice/sheets-core/number-format`), in the workbook's date system and with spaces
     where the grid lays out padding, whether the format is a literal or a cell: in a 1904
     workbook 17816.6 under `d-m-y` is `11-10-52`, not 1900's `10-10-48`; time-only and
-    elapsed patterns keep the serial's magnitude. A logical value is formatted as the text
+    elapsed patterns keep the serial's magnitude. The grid and `TEXT` carry rounded seconds
+    across midnight before choosing the day and AM/PM. Plain decimal and percent formats
+    keep the minus sign whenever the rounded digits are nonzero. A logical value is formatted as the text
     `TRUE` or `FALSE`, so a text section applies (`TEXT(TRUE, ";;;-@-")` is `-TRUE-`); an
     empty format gives empty text. The formatter shows Excel's one-letter `a/p` (`A/P`)
     marker on a 12-hour clock (`hh:mm:ss a/p` of 14:35:27 is `02:35:27 p`), in the grid too.
@@ -169,6 +171,8 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     `0.00%;[Red](0.00%)`) round decimal ties away from zero in the original section.
     A currency fraction or exponent uses the original value.
     Acceptance (`packages/sheets-core/tests/display-text.test.ts`):
+    `TEXT carries rounded seconds into the next day and its AM marker`,
+    `TEXT keeps the sign of a tiny percentage until it rounds to zero`,
     `TEXT rounds currency and signed sections without switching to the zero section`,
     `TEXT keeps fractional and scientific currency prices`.
     Acceptance (`packages/sheets-core/tests/number-format.test.ts`):

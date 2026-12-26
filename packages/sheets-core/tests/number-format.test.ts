@@ -23,8 +23,8 @@ describe('fixedDecimalText', () => {
   it('rebuilds tiny values numfmt prints in exponent form', () => {
     // functions-excel-2010.xlsx: numfmt prints 0.87e-800000
     expect(formatCellValue('0.0000000000', 1.8744045912597986e-8)).toBe('0.0000000187')
-    expect(fixedDecimalText('0.0000000000', 1e-7, '')).toBe('0.0000001000')
-    expect(fixedDecimalText('0.0000000000', -9.99e-7, '-0')).toBe('-0.0000009990')
+    expect(fixedDecimalText('0.0000000000', 1e-7)).toBe('0.0000001000')
+    expect(fixedDecimalText('0.0000000000', -9.99e-7)).toBe('-0.0000009990')
   })
 
   it('keeps 15 significant digits and pads the rest with zeros', () => {
@@ -43,8 +43,8 @@ describe('fixedDecimalText', () => {
   })
 
   it('handles grouping, minimum integer digits, percent and huge values', () => {
-    expect(fixedDecimalText('#,##0.00', 1.23e21, '')).toBe('1,230,000,000,000,000,000,000.00')
-    expect(fixedDecimalText('0.00000000%', 1.87e-8, '')).toBe('0.00000187%')
+    expect(fixedDecimalText('#,##0.00', 1.23e21)).toBe('1,230,000,000,000,000,000,000.00')
+    expect(fixedDecimalText('0.00000000%', 1.87e-8)).toBe('0.00000187%')
     expect(formatCellValue('#,##0', 1234567.5)).toBe('1,234,568')
     expect(formatCellValue('000.0', 1.25)).toBe('001.3')
     expect(formatCellValue('#.00', 0.5)).toBe('.50')
@@ -62,13 +62,13 @@ describe('fixedDecimalText', () => {
   })
 
   it('leaves other patterns to numfmt', () => {
-    expect(fixedDecimalText('0.00E+00', 1.87e-8, '')).toBeNull()
-    expect(fixedDecimalText('"$"0.0000000000', 1.87e-8, '')).toBeNull()
-    expect(fixedDecimalText('0.#0', 1.87e-8, '')).toBeNull()
-    expect(fixedDecimalText('0,.00', 1.23e21, '')).toBeNull()
-    expect(fixedDecimalText('#,##0,.00', 1.23e21, '')).toBeNull()
-    expect(fixedDecimalText('0,000.00', 1.23e21, '')).toBeNull()
-    expect(fixedDecimalText('General', 1, '')).toBeNull()
+    expect(fixedDecimalText('0.00E+00', 1.87e-8)).toBeNull()
+    expect(fixedDecimalText('"$"0.0000000000', 1.87e-8)).toBeNull()
+    expect(fixedDecimalText('0.#0', 1.87e-8)).toBeNull()
+    expect(fixedDecimalText('0,.00', 1.23e21)).toBeNull()
+    expect(fixedDecimalText('#,##0,.00', 1.23e21)).toBeNull()
+    expect(fixedDecimalText('0,000.00', 1.23e21)).toBeNull()
+    expect(fixedDecimalText('General', 1)).toBeNull()
   })
 })
 

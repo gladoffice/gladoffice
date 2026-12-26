@@ -258,6 +258,10 @@ function roundedForSection(pattern: string, value: number): number | null {
     formatInfoCache.set(pattern, info)
   }
   if (info.type === 'scientific') return roundedMantissa(pattern, value, info.maxDecimals)
+  if (info.type === 'time' || info.type === 'datetime') {
+    const fraction = /s\]?\.(0+)/i.exec(bareFormat(pattern))
+    return numfmt.round(value * 86_400, fraction ? fraction[1]!.length : 0) / 86_400
+  }
   if (!/^(?:number|grouped|percent|currency)$/.test(info.type)) return null
   if (info.type === 'currency' && /\/|e[+-]/i.test(bareFormat(pattern))) return null
   const decimals = info.maxDecimals
@@ -299,10 +303,9 @@ function incrementDigits(digits: string): string {
  * the value's 15-significant-digit decimal literal (Excel's precision: 347.99232604148267
  * under 15 decimals is 347.992326041483000), rounded half away from zero on the decimal digits
  * (0.0595 under `0.0%` is 6.0%), never in exponent form (numfmt prints 1.87e-8 under
- * `0.0000000000` as 0.87e-800000). `plain` is numfmt's own text, whose sign it keeps. Null
- * for any other pattern.
+ * `0.0000000000` as 0.87e-800000). Null for any other pattern.
  */
-export function fixedDecimalText(pattern: string, value: number, plain: string): string | null {
+export function fixedDecimalText(pattern: string, value: number): string | null {
   if (!Number.isFinite(value)) return null
   const match = FIXED_DECIMAL_PATTERN.exec(pattern)
   if (!match) return null
@@ -337,7 +340,7 @@ export function fixedDecimalText(pattern: string, value: number, plain: string):
   whole = whole.padStart((integerPattern.match(/0/g) ?? []).length, '0')
   const marks = regionFormats()
   if (group) whole = whole.replace(/\B(?=(\d{3})+(?!\d))/g, marks.group)
-  const sign = plain.startsWith('-') ? '-' : ''
+  const sign = value < 0 && /[1-9]/.test(kept) ? '-' : ''
   return `${sign}${whole}${dot === undefined ? '' : `${marks.decimal}${decimalsText}`}${percent}`
 }
 
@@ -481,7 +484,7 @@ export function excelNumberText(
     const serial =
       options.date1904 && isCalendarDatePattern(pattern) ? value + DATE_1904_OFFSET : value
     const era = japaneseEraPattern(pattern, serial)
-    const fixed = era === null ? fixedDecimalText(pattern, value, plain) : null
+    const fixed = era === null ? fixedDecimalText(pattern, value) : null
     if (era !== null) text = formatPattern(era, value, options) ?? plain
     else if (fixed !== null) text = fixed
     else {
