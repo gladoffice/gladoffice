@@ -22,7 +22,7 @@ import type {
 import { parseDeclarations, resolveMatchedStyle, type CssRule, type Declarations } from './svg-css'
 import { ARC_ATTRIBUTES, PX, viewportLength } from './svg-arc'
 import type { PreservationContext } from './svg-preserve'
-import { INITIAL_FILL, isInitialPaint } from './svg-serialization'
+import { INITIAL_FILL, INITIAL_FONT, isInitialPaint } from './svg-serialization'
 
 export const SUPPORTED_ELEMENTS = new Set([
   'g',
@@ -242,7 +242,7 @@ export const DEFAULT_STYLE: StyleState = {
   join: 'miter',
   dash: [],
   dashOffset: 0,
-  fontFamily: 'Arial, sans-serif',
+  fontFamily: INITIAL_FONT,
   fontSize: 16,
   fontWeight: 400,
   textAnchor: 'start',

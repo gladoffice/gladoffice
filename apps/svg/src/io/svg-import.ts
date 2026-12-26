@@ -47,7 +47,8 @@ import {
   BACKGROUND_ATTRIBUTE,
   fallbackLayerName,
   INITIAL_FILL,
-  UNSET_PAINT,
+  INITIAL_FONT,
+  UNSET,
 } from './svg-serialization'
 import { arcFromPath } from './svg-arc'
 import { readClones } from './svg-import-clones'
@@ -158,11 +159,17 @@ function collectAttrs(
         name === 'fill'
           ? parseColor(resolved.fill) === INITIAL_FILL
           : resolved.stroke.toLowerCase() === 'none'
-      if (initial && inherited) paint = UNSET_PAINT
+      if (initial && inherited) paint = UNSET
       else if (initial && name === 'stroke') paint = 'none'
     }
     if (paint !== null) keep(name, paint)
   }
+  if (
+    element.localName === 'text' &&
+    resolved.fontFamily === INITIAL_FONT &&
+    propertyValue(element, declarations, 'font-family') === null
+  )
+    keep('font-family', UNSET)
   if (style.length > 0) keep('style', style.join(';'))
   return Object.keys(attrs).length > 0 ? attrs : undefined
 }

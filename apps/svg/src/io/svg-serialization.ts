@@ -156,12 +156,16 @@ export function keepsPreservedPaint(node: SceneNode, target: 'fill' | 'stroke'):
   return paint.kind === 'none' && kept !== undefined && !isInitialPaint(kept)
 }
 
-/** A paint nothing sets, black or no stroke at first, which a clone fills in with its own. */
-export const UNSET_PAINT = 'inherit'
+/**
+ * What a layer keeps for a paint or a font nothing sets, which the file then leaves out: a
+ * clone fills in its own paint. The model has the initial one, for a font a browser's default.
+ */
+export const UNSET = 'inherit'
 export const INITIAL_FILL = '#000000'
+export const INITIAL_FONT = 'serif'
 
 /** What a cloned layer says of a paint it has not got; for its own picture it is the initial one. */
-export const isInitialPaint = (kept: string): boolean => kept === UNSET_PAINT || kept === 'none'
+export const isInitialPaint = (kept: string): boolean => kept === UNSET || kept === 'none'
 
 /** Whether a layer's paint is written as its kept attribute says, or not at all (Clones, Kept paints). */
 export function leavesPaint(node: SceneNode, target: 'fill' | 'stroke'): boolean {
@@ -525,7 +529,7 @@ function mergeAttributes(
   const merged: Attributes = { ...mapped }
   for (const [name, value] of Object.entries(node.attrs ?? {})) {
     if (name === 'id' || name === 'class' || merged[name] !== undefined) continue
-    if ((name === 'fill' || name === 'stroke') && value === UNSET_PAINT) continue
+    if (value === UNSET && /^(fill|stroke|font-family)$/.test(name)) continue
     // a picture put in the web picture's place
     if (name === WEB_ADDRESS && merged.href) continue
     merged[name] = value
@@ -778,7 +782,10 @@ export function serializeNodeElement(
             ...common,
             x: coordinate(offsetX),
             y: coordinate(offsetY),
-            'font-family': node.fontFamily,
+            'font-family':
+              node.attrs?.['font-family'] === UNSET && node.fontFamily === INITIAL_FONT
+                ? undefined
+                : node.fontFamily,
             'font-size': formatSvgNumber(node.fontSize),
             'font-weight': formatSvgNumber(node.fontWeight),
             'text-anchor': node.textAnchor,

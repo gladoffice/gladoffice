@@ -24,6 +24,19 @@ const size = (svg: string) =>
     .join(' ')
 const saved = (project: Project) => size(serializeSvgFile(project))
 
+it('a text without a font keeps none until it gets one', () => {
+  const { project } = open('viewBox="0 0 9 9"', '<text id="t">Hi</text>')
+  // what the canvas, a PDF and the font picker have: a browser's own default
+  expect(project.nodes.t).toMatchObject({ fontFamily: 'serif' })
+  expect(exportStaticSvg(project)).not.toContain('font-family')
+  expect(readSvgFile(serializeSvgFile(project), 'a.svg').project.nodes.t).toEqual(project.nodes.t)
+  const edited = applySvgOpsWith(project, [{ op: 'update', id: 't', fontFamily: 'Inter' }])
+  if (!('project' in edited)) throw new Error(JSON.stringify(edited))
+  expect(exportStaticSvg(edited.project)).toContain('font-family="Inter"')
+  const named = open('viewBox="0 0 9 9"', '<text font-family="serif">Hi</text>')
+  expect(exportStaticSvg(named.project)).toContain('font-family="serif"')
+})
+
 describe("a Save keeps the root's own size", () => {
   it.each([
     'width="100mm" height="50mm" viewBox="0 0 100 50"',

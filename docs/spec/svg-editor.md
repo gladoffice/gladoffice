@@ -1256,7 +1256,9 @@ against the viewport`).
     the same way: a percentage of the viewport's width (x lengths), height (y lengths) or
     normalised diagonal (`r`), so a `width="100%"` background stays full size
     (`io/svg-import.test.ts` › `a shape sized in percent keeps the viewport's size`).
-    A `<text>`'s `x` and `y` too (`em` of its own size; of a list, the first). A
+    A `<text>` without a `font-family` draws in the browser's default, `serif`, and is saved
+    without one until it gets a font (`io/svg-save-keeps.test.ts` › `a text without a font keeps
+none until it gets one`). A `<text>`'s `x` and `y` too (`em` of its own size; of a list, the first). A
     `font-size` in `%`, `em` or `ex` is of the parent's size, in `pt` and the like it is
     converted, and an `opacity` or `stop-opacity` may be a percentage
     (`io/svg-import.test.ts` › `text sizes and places read their units`, `an opacity in percent
