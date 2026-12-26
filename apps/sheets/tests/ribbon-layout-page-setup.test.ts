@@ -314,6 +314,7 @@ it('the assistant prints without waiting again when all charts are hidden', asyn
   setInstalledVisualFrames('data', [])
   const start = Date.now()
   expect((await sheetPrintPayload({}, f.sheet(), f.state)).html).toContain('Sales')
+  // hang guard: the payload must not wait for a chart that is hidden
   expect(Date.now() - start).toBeLessThan(2000)
 })
 
