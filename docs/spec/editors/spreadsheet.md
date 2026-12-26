@@ -1937,8 +1937,14 @@ user's reach the print, but not with fit to pages`.
         `the distributed fixture opens and Format Cells sets distributed alignment`.
     - Insert › Screenshot asks the browser for a screen, window or tab
       (`getDisplayMedia`), takes one frame and inserts it as a picture at the active
-      cell, through the same path as Insert › Pictures. Closing the browser's picker
-      does nothing.
+      cell, through the same path as Insert › Pictures. Pictures, pastes, drops and
+      screenshots keep their sheet and cell through capture and decoding. Closing the
+      picker or removing the target sheet or workbook leaves the workbook unchanged.
+      Charts and PivotCharts also stop if the workbook closes during the data read
+      (`a chart read that outlives its workbook adds nothing`,
+      `a PivotChart read that outlives its workbook adds nothing`).
+      Unit: `a pasted picture keeps its sheet and cell while decoding`,
+      `a screenshot keeps the cell chosen before capture`.
   - Acceptance (E2E, `e2e/web/sheets-output.spec.ts`):
     `File › Export CSV saves the active sheet as <stem>.csv`,
     `Ctrl+P and File › Print print the sheet's pages, not the app`,

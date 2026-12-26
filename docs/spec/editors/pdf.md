@@ -894,7 +894,10 @@ copy".
 **Cut while editing.** Ctrl/⌘+X removes only what reached the clipboard. A picture chosen on
 its own is written there as PNG first, and stays, with an error toast, when that is refused;
 beside chosen text, or with other pictures, it stays: the clipboard holds the text, or one
-picture. Acceptance (`tests/app/cov-edit-text-keys.test.ts`): `Ctrl+X on a picture writes it
+picture. A selection change during the clipboard write cancels the deletion
+(`a delayed Cut leaves a newly selected run alone`,
+`Ctrl+X never deletes text added to the selection during the picture write`).
+Acceptance (`tests/app/cov-edit-text-keys.test.ts`): `Ctrl+X on a picture writes it
 to the clipboard before it goes, and keeps it when refused`, `Ctrl+X on text and a picture
 together cuts the text and keeps the picture`.
 

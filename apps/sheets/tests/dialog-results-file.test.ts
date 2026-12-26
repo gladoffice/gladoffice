@@ -4,9 +4,14 @@
 // Allow Edit Ranges, Insert Equation and Insert Icons, and the Find All row jump. Each
 // test runs the action the dialog's OK runs in the App (app/chrome-actions.ts) and checks
 // the workbook, the journal the save writes from, and Undo where the action is undoable.
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { namesProtection } from '../src/renderer/app/names-protection'
-import { handleInsertEquation, handleInsertIcon } from '../src/renderer/visual-actions'
+import {
+  handleInsertPicture,
+  handleInsertScreenshot,
+  handleInsertEquation,
+  handleInsertIcon,
+} from '../src/renderer/visual-actions'
 import { toSaveVisualAdds } from '../src/renderer/edit-journal-visuals'
 import { selectWorkbookRange } from '../src/renderer/ai/workbook-search'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
@@ -18,6 +23,7 @@ const fixture = () => {
   return f
 }
 afterEach(() => {
+  vi.unstubAllGlobals()
   fixtures.splice(0).forEach((entry) => entry.dispose())
 })
 type Fixture = ReturnType<typeof fixture>
@@ -134,6 +140,50 @@ describe('Allow Edit Ranges', () => {
       { name: 'Locked', sqref: 'A1', hasPassword: true },
     ])
     expect(f.state.editJournal.protectedRangesDirty.size).toBe(0)
+  })
+})
+
+it('a pasted picture keeps its sheet and cell while decoding', async () => {
+  const f = fixture()
+  f.select('B5')
+  const image = new Image()
+  vi.stubGlobal(
+    'Image',
+    vi.fn(function () {
+      return image
+    }),
+  )
+  handleInsertPicture(
+    f.ribbon.visualContext(),
+    new File(['pixels'], 'p.png', { type: 'image/png' }),
+  )
+  await vi.waitFor(() => expect(image.src).toContain('data:image/png'))
+  f.select('A1', 'total')
+  image.dispatchEvent(new Event('load'))
+  await Promise.resolve()
+  expect(toSaveVisualAdds(f.state.editJournal)[0]).toMatchObject({
+    sheetId: 'data',
+    anchor: { fromRow: 4, fromColumn: 1 },
+  })
+})
+
+it('a screenshot keeps the cell chosen before capture', async () => {
+  const f = fixture()
+  f.select('C3')
+  vi.stubGlobal('desktopApi', {
+    captureScreenSource: async () => ({
+      mediaType: 'image/png',
+      base64: PNG.split(',')[1],
+      width: 1,
+      height: 1,
+    }),
+  })
+  const shot = handleInsertScreenshot(f.ribbon.visualContext())
+  f.select('A1', 'total')
+  await shot
+  expect(toSaveVisualAdds(f.state.editJournal)[0]).toMatchObject({
+    sheetId: 'data',
+    anchor: { fromRow: 2, fromColumn: 2 },
   })
 })
 

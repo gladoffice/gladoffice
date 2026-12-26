@@ -2514,7 +2514,8 @@ when a layer first gets a style or a file with styles opens.
 - **Layers panel:** a **Layer style…** button in the actions row, for a pixel layer;
   a styled layer's row shows a small "fx" button that opens the same dialog. The actions-row
   button shows the same italic "fx" mark as the row's badge, in the 14 px icon slot, never a
-  sparkle (which reads as AI). The button opens the **Layer style** dialog
+  sparkle (which reads as AI). Both buttons keep the layer chosen at the click
+  (`Layer style applies to the layer chosen before the dialog loads`). The button opens the **Layer style** dialog
   beside the canvas: the four effects, each a checkbox with its fields (colour, sliders with
   numbers, the stroke's Position select), Preview (on), Reset, Cancel and OK, as the
   adjustment dialogs. With Preview on the canvas follows the values; OK is one undo step

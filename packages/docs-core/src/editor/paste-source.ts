@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { Editor, EditorEvents } from '@tiptap/core'
+import type { SelectionBookmark, Transaction } from '@tiptap/pm/state'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { getLang, t } from '../i18n/locale'
@@ -48,3 +50,39 @@ export function textOnlyPaste(html: string, text: string, files: boolean): strin
 
 /** transformPastedHTML of the header and text-box editors */
 export const namePastedMissing = (html: string) => pasteReader.pictures(html)
+
+/** A place after a change; when its selection was typed over, before the new text. */
+export function moved(at: SelectionBookmark, side: number, { before, mapping }: Transaction) {
+  const { from } = at.resolve(before)
+  const over = (pos: number) =>
+    side < 0 && pos > from && mapping.mapResult(pos, -1).deletedBefore ? from : pos
+  return at.map({
+    map: (pos) => mapping.map(over(pos), side),
+    mapResult: (pos) => mapping.mapResult(pos, side),
+  } as typeof mapping)
+}
+
+/** The selection a clipboard or picture read started on, mapped as for a native paste. */
+export async function afterRead<T>(editor: Editor, ready: Promise<T>) {
+  const { selection } = editor.state
+  let at: SelectionBookmark | null = selection.getBookmark()
+  const follow = ({ transaction, appendedTransactions }: EditorEvents['transaction']) => {
+    for (const tr of [transaction, ...appendedTransactions]) {
+      if (tr.getMeta('preventUpdate') !== undefined) at = null
+      if (at && tr.docChanged) at = moved(at, -1, tr)
+    }
+  }
+  editor.on('transaction', follow)
+  const value = await ready.finally(() => editor.off('transaction', follow))
+  return {
+    value,
+    restore() {
+      if (!at || editor.isDestroyed || !editor.isEditable) return false
+      const target = at.resolve(editor.state.doc)
+      if (!target.content().eq(selection.content())) return false
+      if (!target.eq(editor.state.selection))
+        editor.view.dispatch(editor.state.tr.setSelection(target))
+      return true
+    },
+  }
+}

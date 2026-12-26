@@ -410,3 +410,30 @@ it('Docs header distance returns focus to the header at once so a later frame ne
   const sections = readSections(await parseDocx((await view.controller.serializeDocument()).bytes))
   expect(sections.at(-1)?.settings).toMatchObject({ headerDist: 1080, footerDist: 360 })
 })
+
+it('a header upload keeps its original caret', async () => {
+  const { host, target, controller } = await ui()
+  click(target.querySelector('[data-ribbon-tab="insert"]')!)
+  click(button(target, 'ribbonHeader'))
+  click(button(target, 'ribbonHfEditHeader'))
+  await vi.waitFor(() => expect(controller.hfEditing?.kind).toBe('header'))
+  const sub = controller.hfEditorRef.current!.editor
+  sub.commands.insertContent('Acme')
+  sub.commands.setTextSelection(1)
+  host.pickImage = async () => ({ name: 'a.png', mime: 'image/png', base64: 'YQ==' })
+  vi.stubGlobal(
+    'Image',
+    class {
+      naturalWidth = 20
+      naturalHeight = 10
+      onload!: () => void
+      set src(_: string) {
+        this.onload()
+      }
+    },
+  )
+  controller.ribbonActions.onHfAction({ type: 'picture' })
+  sub.commands.setTextSelection(5)
+  await vi.waitFor(() => expect(sub.state.doc.firstChild!.childCount).toBe(2))
+  expect(sub.state.doc.firstChild!.firstChild!.type.name).toBe('docInlineImage')
+})

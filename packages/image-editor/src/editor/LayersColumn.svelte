@@ -217,7 +217,10 @@
       type="button"
       aria-label={ed.t('layerStyle')}
       title={`${ed.t('layerStyle')}…`}
-      onclick={async () => (await import('../layers/style-dialog.svelte')).openLayerStyle(ed.ctx)}
+      onclick={async () => {
+        const layer = ed.doc.layers[ed.active]!
+        await (await import('../layers/style-dialog.svelte')).openLayerStyle(ed.ctx, layer)
+      }}
       disabled={ed.activeLayer.group || ed.activeLayer.adjustment}
       data-pe-layer-style
       data-command="image.layers.style"><span class="pe-fx" aria-hidden="true">fx</span></button

@@ -335,6 +335,19 @@ describe('PDF edit-mode clipboard', () => {
     expect(runWith(FOX)?.text).toBe(FOX);
   });
 
+  it('a delayed Cut leaves a newly selected run alone', async () => {
+    await editing();
+    vi.useFakeTimers();
+    editorStore.selection.selectOne(runWith(FOX)!.id);
+    press('x', { ctrlKey: true });
+    document
+      .getElementById('pdf-editor-clipboard-sink')!
+      .dispatchEvent(new Event('cut', { bubbles: true }));
+    editorStore.selection.selectOne(runWith(PACK)!.id);
+    vi.runAllTimers();
+    expect(runWith(PACK)).toBeDefined();
+  });
+
   it('Ctrl+X keeps the run when the browser did not cut (nothing reached the clipboard)', async () => {
     await editing();
     vi.useFakeTimers();
@@ -388,6 +401,20 @@ describe('PDF edit-mode clipboard', () => {
     expect(written!.size).toBeGreaterThan(50);
     press('z', { ctrlKey: true });
     await settle();
+    expect(pictures()).toHaveLength(1);
+  });
+
+  it('Ctrl+X never deletes text added to the selection during the picture write', async () => {
+    await editing();
+    withPicture();
+    const write = vi.fn(async () => {});
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { write } });
+    vi.stubGlobal('ClipboardItem', class {});
+    press('x', { ctrlKey: true });
+    expect(write).toHaveBeenCalledOnce();
+    editorStore.selection.toggle(runWith(FOX)!.id);
+    await write.mock.results[0]!.value;
+    expect(runWith(FOX)).toBeDefined();
     expect(pictures()).toHaveLength(1);
   });
 

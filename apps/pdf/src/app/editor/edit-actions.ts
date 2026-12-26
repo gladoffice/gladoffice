@@ -8,7 +8,6 @@ import { MergeRunsCommand } from '@/engine/text/commands/MergeRunsCommand';
 import { UngroupParagraphCommand } from '@/engine/text/commands/UngroupParagraphCommand';
 import { InsertImageCommand } from '@/engine/text/commands/InsertImageCommand';
 import { decodeImageForEmbed, pickImageFile } from '@/engine/text/util/imagePicking';
-import type { DecodedImage } from '@/engine/text/pdfiumBitmapUtils';
 import { DisplayTransform } from '@/engine/text/model/DisplayTransform';
 import { viewStore } from '@/app/stores/viewStore';
 import { exportSelectedImage } from '@/app/document/exportActions';
@@ -55,27 +54,22 @@ export function editActions() {
     editorStore.selection.clear();
   };
 
-  /** Upload image: a picked file, placed as `insertImageFile` places it. */
+  /** Upload image on the chosen page, centred, as one undoable command. */
   const insertImage = async () => {
-    if (!editorStore.document) return;
+    const doc = editorStore.document;
+    if (!doc) return;
+    const page = viewStore.getState().currentPage;
     const file = await pickImageFile();
-    if (file) await insertImageFile(file);
+    if (!file) return;
+    const image = await decodeImageForEmbed(file);
+    if (editorStore.document === doc) placeImage(page, image);
   };
 
-  /**
-   * An image file on the current page, centred, as one undoable command (Insert image; also a
-   * library picture or an SVG asset, rasterised, from the shell's libraries:
-   * docs/spec/pdf-image-tools.md, Insert image).
-   */
-  const insertImageFile = async (file: File) => {
-    if (!editorStore.document) return;
-    const { decoded, jpegBytes } = await decodeImageForEmbed(file);
-    placeImage(decoded, jpegBytes);
-  };
-
-  /** The decoded image on the current page, centred, as one command: synchronous. */
-  const placeImage = (decoded: DecodedImage, jpegBytes?: Uint8Array): boolean => {
-    const pageIndex = viewStore.getState().currentPage;
+  /** Upload and library pictures share the same synchronous placement (pdf-image-tools.md). */
+  const placeImage = (
+    pageIndex: number,
+    { decoded, jpegBytes }: Awaited<ReturnType<typeof decodeImageForEmbed>>,
+  ): boolean => {
     const snapshot = editorStore.getState().pages[pageIndex];
     if (!snapshot) return false;
     const w = snapshot.width * INSERTED_IMAGE_RATIO;
@@ -125,7 +119,9 @@ export function editActions() {
         });
       });
     // a PDF whose permissions forbid changes takes nothing (as the image tools)
-    if (!documentEditable()()) return false;
+    const editable = documentEditable();
+    if (!editable()) return false;
+    const page = viewStore.getState().currentPage;
     // the picture first: an undecodable one leaves the ribbon, the tool and the PDF as they were
     let picked: Awaited<ReturnType<typeof decodeImageForEmbed>>;
     try {
@@ -134,7 +130,7 @@ export function editActions() {
       return false;
     }
     // a tab made read-only meanwhile (its file taken by another window) is left as it is
-    if (document.body.inert) return false;
+    if (document.body.inert || !editable()) return false;
     // always: an attached session left in the Hand tool (Escape) goes back to editing too;
     // a step that does not run or take the picture puts the tool and the tab back (`cancel`)
     const view = viewStore.getState();
@@ -146,25 +142,13 @@ export function editActions() {
       now.setTab(before.tab);
     };
     // one synchronous step: the PDF open now, edited by the session, still changeable
+    const doc = documentStore.getState().doc;
+    const current = documentEditable();
     const step = () => {
-      const doc = documentStore.getState().doc;
-      if (!doc || editorStore.document?.hostDocument !== doc || !documentEditable()()) return false;
-      return placeImage(picked.decoded, picked.jpegBytes);
+      if (!current() || editorStore.document?.hostDocument !== doc) return false;
+      return placeImage(page, picked);
     };
     return Object.assign(step, { cancel });
-  };
-
-  const extractSelectedImage = async () => {
-    await exportSelectedImage();
-  };
-
-  const replaceSelectedImage = async (
-    replace: (image: DecodedImage, jpegBytes?: Uint8Array) => void,
-  ) => {
-    const file = await pickImageFile();
-    if (!file) return;
-    const { decoded, jpegBytes } = await decodeImageForEmbed(file);
-    replace(decoded, jpegBytes);
   };
 
   return {
@@ -172,9 +156,7 @@ export function editActions() {
     mergeRuns,
     ungroupParagraph,
     insertImage,
-    insertImageFile,
     insertLibraryImage,
-    extractSelectedImage,
-    replaceSelectedImage,
+    extractSelectedImage: exportSelectedImage,
   };
 }

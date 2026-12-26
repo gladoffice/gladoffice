@@ -139,3 +139,42 @@ it('Docs image insertion still inserts decoded pixels and undoes while editing i
   expect(editor.commands.undo()).toBe(true)
   expect(editor.getJSON()).toEqual(before)
 })
+
+it('ribbon paste follows the original caret through undo', async () => {
+  const editor = setup()
+  editor.commands.insertContentAt(1, 'abc')
+  editor.commands.setTextSelection(7)
+  let finish!: (payload: ClipboardPayload) => void
+  mockClipboard(() => new Promise((resolve) => (finish = resolve)))
+  const paste = pasteFromClipboard(editor)
+  editor.commands.undo()
+  editor.commands.selectAll()
+  finish({ ...payload, text: '!' })
+  expect(await paste).toBe(true)
+  expect(editor.state.doc.textContent).toBe('Ori!ginal')
+})
+
+it('a picture paste keeps its place through file read and decode', async () => {
+  vi.stubGlobal('FileReader', DeferredReader)
+  const editor = setup()
+  editor.commands.setTextSelection(4)
+  pastePayload(editor, { ...payload, image: new Blob(['bitmap']) }, 'picture')
+  editor.commands.setTextSelection(1)
+  readers[0]!.onload!()
+  await vi.waitFor(() => expect(images).toHaveLength(1))
+  editor.commands.selectAll()
+  images[0]!.onload!()
+  await vi.waitFor(() => expect(editor.state.doc.child(0).textContent).toBe('Ori'))
+  expect(editor.state.doc.child(2).textContent).toBe('ginal')
+})
+
+it('a pending paste leaves text restored by undo intact', async () => {
+  const editor = setup()
+  editor.commands.insertContent('edited')
+  editor.commands.selectAll()
+  mockClipboard(async () => payload)
+  const paste = pasteFromClipboard(editor)
+  editor.commands.undo()
+  await paste
+  expect(editor.state.doc.textContent).toBe('Original')
+})

@@ -280,7 +280,11 @@ top-and-bottom card over the body keeps its page Y and the text flows around it`
   Closing during a read ignores its late result. A read-only or destroyed editor
   cannot accept a paste. Live language changes retain the chosen flavor and focus.
   All clipboard entry points recheck editor liveness and editability after an
-  asynchronous clipboard read or image decode. Late completion leaves a read-only
+  asynchronous clipboard read or image decode. Ribbon Paste and Paste Special keep
+  the original selection mapped through edits and Undo, never replacing newer text
+  (`ribbon paste follows the original caret through undo`,
+  `a picture paste keeps its place through file read and decode`,
+  `a pending paste leaves text restored by undo intact`). Late completion leaves a read-only
   or destroyed editor unchanged. Starting an action in that state does not read
   the clipboard or begin decoding an image.
   UI-started paste events preserve their supplied clipboard data on every browser,

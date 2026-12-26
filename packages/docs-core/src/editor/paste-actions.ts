@@ -17,7 +17,7 @@ import {
   stashPastePayload,
   type PasteMode,
 } from './paste-options'
-import { isForeignPasteHtml, pasteReader, textOnlyPaste } from './paste-source'
+import { afterRead, isForeignPasteHtml, pasteReader, textOnlyPaste } from './paste-source'
 
 export type ClipboardPayload = {
   html: string
@@ -83,9 +83,9 @@ function htmlText(html: string): string {
 
 /** an unreadable picture pastes nothing */
 function insertBlobImage(editor: Editor, blob: Blob, canApply: () => boolean): void {
-  void blobToDataUrl(blob).then(
-    (dataUrl) => {
-      if (canApply())
+  void afterRead(editor, blobToDataUrl(blob)).then(
+    ({ value: dataUrl, restore }) => {
+      if (canApply() && restore())
         void insertImageFromDataUrl(editor, dataUrl, 'Image (pasted)', canApply, { over: true })
     },
     () => {},
@@ -161,7 +161,9 @@ export async function pasteFromClipboard(
   onRefused: () => void = () => {},
 ): Promise<boolean> {
   if (editor.isDestroyed || !editor.isEditable || !canApply()) return false
-  const payload = await readClipboardPayload()
+  const { value: payload, restore } = await afterRead(editor, readClipboardPayload())
   if (payload.refused) onRefused()
-  return pastePayload(editor, payload, mode, canApply)
+  return (
+    !payload.refused && canApply() && restore() && pastePayload(editor, payload, mode, canApply)
+  )
 }

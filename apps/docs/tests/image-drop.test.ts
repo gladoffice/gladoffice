@@ -125,6 +125,17 @@ describe('image file drops', () => {
       editor.destroy()
     })
 
+    it('a picture follows its drop point through typing', async () => {
+      const editor = openDoc()
+      const file = new File([PNG_BYTES], 'a.png', { type: 'image/png' })
+      const drop = insertImageFilesAt(editor, [file], 3)
+      editor.commands.insertContentAt(1, 'X')
+      editor.commands.setTextSelection(11)
+      expect(await drop).toBe(1)
+      expect(editor.state.doc.child(0).textContent).toBe('XHe')
+      editor.destroy()
+    })
+
     it('skips files whose type is not a supported picture', async () => {
       const editor = openDoc()
       const inserted = await insertImageFilesAt(

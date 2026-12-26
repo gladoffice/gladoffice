@@ -56,6 +56,7 @@ afterEach(async () => {
   await cleanupSvelte();
   for (const s of saved.splice(0)) close(s);
   documentStore.getState().close();
+  viewStore.getState().setCurrentPage(0);
   vi.restoreAllMocks();
   picking.pickImageFile.mockReset();
   picking.decodeImageForEmbed.mockReset();
@@ -375,6 +376,59 @@ describe('PDF Edit tab › Align and distribute', () => {
 });
 
 describe('PDF Edit tab › Insert and Replace picture', () => {
+  const green = { decoded: { width: 1, height: 1, rgba: new Uint8Array([...GREEN, 255]) } };
+
+  it('Upload keeps its page while the picture decodes', async () => {
+    await openDoc(await makeFixture('two-pages'));
+    readPage(editorStore, 1);
+    picking.pickImageFile.mockResolvedValue(new File([], 'p.png'));
+    picking.decodeImageForEmbed.mockImplementation(async () => {
+      viewStore.getState().setCurrentPage(1);
+      return green;
+    });
+    await editActions().insertImage();
+    expect(images()).toHaveLength(1);
+  });
+
+  it('a library picture keeps its page until the write step', async () => {
+    await openDoc(await makeFixture('two-pages'));
+    readPage(editorStore, 1);
+    picking.decodeImageForEmbed.mockResolvedValue(green);
+    const apply = await editActions().insertLibraryImage(new File([], 'p.png'));
+    viewStore.getState().setCurrentPage(1);
+    expect(apply && apply()).toBe(true);
+    expect(images()).toHaveLength(1);
+  });
+
+  it('a prepared picture cannot land in a reopened PDF', async () => {
+    await openDoc(await makeFixture('blank'));
+    picking.decodeImageForEmbed.mockResolvedValue(green);
+    const apply = await editActions().insertLibraryImage(new File([], 'p.png'));
+    await openDoc(await makeFixture('blank'));
+    expect(apply && apply()).toBe(false);
+    expect(images()).toHaveLength(0);
+  });
+
+  it('Replace keeps the picture chosen before decoding', async () => {
+    await openDoc(
+      await bytesWith(
+        [QUAD, { rgb: RED, box: { x: 300, y: 100, width: 100, height: 100 } }],
+        await makeFixture('blank'),
+      ),
+    );
+    select([], [images()[0]!.id]);
+    picking.pickImageFile.mockResolvedValue(new File([], 'p.png'));
+    picking.decodeImageForEmbed.mockImplementation(async () => {
+      select([], [images()[1]!.id]);
+      return green;
+    });
+    click('edit.image.replace');
+    await vi.waitFor(() => expect(steps()).toBe(1));
+    const after = await savedCopy();
+    expect(pixel(after, 125, 175)).toEqual(GREEN);
+    expect(pixel(after, 325, 175)).toEqual(RED);
+  });
+
   it('Image inserts the picked file centred on the current page, selected, saved and undoable', async () => {
     await openDoc(await makeFixture('blank'));
     picking.pickImageFile.mockResolvedValue(new File([new Uint8Array([1])], 'p.png'));
@@ -430,9 +484,7 @@ describe('PDF Edit tab › Insert and Replace picture', () => {
       decoded: { width: 2, height: 1, rgba: new Uint8Array([0, 0, 255, 255, 0, 0, 255, 255]) },
     });
     const before = steps();
-    await editActions().insertImageFile(
-      new File(['<svg/>'], 'Star.svg', { type: 'image/svg+xml' }),
-    );
+    await libraryInsert(new File(['<svg/>'], 'Star.svg', { type: 'image/svg+xml' }));
     expect(images()).toHaveLength(1);
     expect(round(images()[0]!.bounds)).toEqual({ x: 178.5, y: 361.5, width: 238, height: 119 });
     expect(steps()).toBe(before + 1);

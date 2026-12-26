@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { afterRead } from './paste-source'
 import type { Editor, JSONContent } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
@@ -155,8 +156,8 @@ export async function insertImageFromDataUrl(
 ): Promise<boolean> {
   if (editor.isDestroyed || !editor.isEditable || !isCurrent()) return false
   try {
-    const attrs = await pictureAttrsOf(dataUrl, label, size)
-    if (!attrs || editor.isDestroyed || !editor.isEditable || !isCurrent()) return false
+    const { value: attrs, restore } = await afterRead(editor, pictureAttrsOf(dataUrl, label, size))
+    if (!attrs || !isCurrent() || !restore()) return false
     placePicture(editor, { ...attrs, ...more }, { over })
     return true
   } catch {

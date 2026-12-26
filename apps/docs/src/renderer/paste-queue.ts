@@ -5,7 +5,7 @@
  * it lands, and the document counts as incomplete until then
  * (docs/spec/docs-native-clipboard.md, Loading).
  */
-import { pasteReader, textOnlyPaste } from '@gladoffice/docs-core/editor/paste-source'
+import { moved, pasteReader, textOnlyPaste } from '@gladoffice/docs-core/editor/paste-source'
 import { holdContent, isContentHeld } from '@gladoffice/docs-core/phased-content'
 import { closeHistory } from '@tiptap/pm/history'
 import type { SelectionBookmark, Transaction } from '@tiptap/pm/state'
@@ -39,17 +39,6 @@ export type Hold = <T>(
   late: (() => void) | null,
   insert: (value: T | null) => void,
 ) => void
-
-/** A place after a change; when its selection was typed over, before the new text. */
-function moved({ at, side }: Place, { before, mapping }: Transaction): SelectionBookmark {
-  const { from } = at.resolve(before)
-  const over = (pos: number) =>
-    side < 0 && pos > from && mapping.mapResult(pos, -1).deletedBefore ? from : pos
-  return at.map({
-    map: (pos) => mapping.map(over(pos), side),
-    mapResult: (pos) => mapping.mapResult(pos, side),
-  } as typeof mapping)
-}
 
 /** What a paste reads of its event, which is empty once the event is over. */
 function keep(source: DataTransfer) {
@@ -161,7 +150,7 @@ export function createPasteQueue(
       for (const tr of transactions) {
         // another document in this editor
         if (places.length && tr.getMeta('preventUpdate') !== undefined) drop(...places)
-        for (const place of tr.docChanged ? places : []) place.at = moved(place, tr)
+        for (const place of tr.docChanged ? places : []) place.at = moved(place.at, place.side, tr)
       }
     },
   }
