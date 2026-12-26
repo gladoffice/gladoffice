@@ -249,6 +249,15 @@
 
 <svelte:window
   onkeydown={(event) => {
+    if (
+      event.key === 'Escape' &&
+      ui.paletteOpen &&
+      !commandPalette.component &&
+      !event.defaultPrevented
+    ) {
+      event.preventDefault()
+      ui.paletteOpen = false
+    }
     shellKeydown(event)
     regionKeydown(event)
   }}
