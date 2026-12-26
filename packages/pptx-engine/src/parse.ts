@@ -1123,9 +1123,9 @@ function parseGroup(
     list.forEach((child, i) => {
       if (budget.remaining <= 0) return
       budget.remaining--
-      const slice = byTag[tag]![i]!
-      const el = parseGroupChild(tag, child, childCtx, slice.xml, depth + 1, budget)
-      if (el) ordered.push({ el, start: slice.start })
+      const slice = byTag[tag]?.[i]
+      const el = parseGroupChild(tag, child, childCtx, slice?.xml ?? '', depth + 1, budget)
+      if (el) ordered.push({ el, start: slice?.start ?? Number.MAX_SAFE_INTEGER })
     })
     if (budget.remaining <= 0) break
   }
