@@ -15,6 +15,7 @@ export {
   isEditableShape,
   isEditableAddedImage,
   isEditableFileVisual,
+  keepSizes,
   installWorkbookVisuals,
   installSparklines,
   installCellImages,

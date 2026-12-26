@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // What a save does beyond upstream's planner, one call at a fixed place of planCellEditsToXlsx
 // (docs/spec/editors/spreadsheet.md). The order of the calls is part of the file they write.
+import { officeRelationshipKind, withoutSpans } from '@gladoffice/ooxml-repair/opc'
 import { dropOldContent } from '@gladoffice/ooxml-repair/old-content'
 import {
   buildWorksheetPartXml,
@@ -17,7 +18,7 @@ import type {
   SheetCfState,
   SheetStructuralOps,
 } from '../gateway/xlsx-gateway'
-import type { MutablePackage } from '../gateway/xlsx-drawing-add'
+import { relsPathFor, type MutablePackage } from '../gateway/xlsx-drawing-add'
 import {
   listTableColumns,
   parseTablePart,
@@ -28,6 +29,7 @@ import {
 import { NonCanonicalPart } from './canonical-xml'
 import { dropDeleted } from './drop-deleted'
 import { keepFileFormats } from './file-formats'
+import { moveSheetParts } from './move-sheet'
 import { moveCells } from './move-cells'
 import { pivotCacheReadsFromTable } from './pivot-sources'
 import { repairLists } from './repair-lists'
@@ -35,17 +37,20 @@ import {
   assertNoCaseCollisions,
   holdsPivotSources,
   newSheetPaths,
+  relationshipsOf,
   resolveWorksheetPath,
   savedParts,
   savedPartText,
   tablesOnSheet,
+  workbookIndex,
   worksheetPartPaths,
   type SavePackage,
 } from './save-parts'
-import { isCellMove, sheetsOf } from './sheet-positions'
+import { isCellMove, moveOf, sheetsOf } from './sheet-positions'
 import { applySheetRenames } from './sheet-renames'
 import { syncTableHeaders, type WrittenCells } from './table-headers'
 import { dropUnnamedPeople } from './threads'
+import { definedNameSpans } from './xlsx-workbook-xml'
 import { sheetOrder, writesValues, type SaveRequest } from './writes-values'
 
 const WORKBOOK = 'xl/workbook.xml'
@@ -177,7 +182,13 @@ export async function applyEntry(
             'row/column changes there cannot be saved.',
         )
   }
-  const [first] = ops
+  let [first] = ops
+  if (first?.kind === 'move-range' && first.toSheet) {
+    const { workbookXml, sheets } = await workbookIndex(pkg)
+    const index = [...sheets.keys()].indexOf(sheetName)
+    const locals = definedNameSpans(workbookXml).filter((n) => n.localSheetId === index)
+    first = { ...first, locals: new Set(locals.map((n) => n.name.toLowerCase())) }
+  }
   return first && isCellMove(first)
     ? { done: moveCells(xmls, sheetName, first), lines: [] }
     : { done: [sheetName], lines: ops }
@@ -206,8 +217,8 @@ export function insertedHeaders(tableXml: string, inserted: readonly InsertedTab
   return [{ headerRow: headerRows > 0 ? startRow : null, columns }]
 }
 
-/** After the last cell and the tables: table headers. Returns the edit for the defined names. */
-export function afterCells(
+/** Moves XML mappings and sheet views, then syncs table headers and their defined names. */
+export async function afterCells(
   pkg: SavePackage,
   given: EntrySource,
   structuralOps: readonly SheetStructuralOps[],
@@ -224,6 +235,35 @@ export function afterCells(
       (entry) => entry.ops.some(isCellMove) && sheetsOf(entry).includes(name),
     ),
   }))
+  for (const { sheetName, ops } of structuralOps) {
+    const { names } = await workbookIndex(pkg)
+    const sheet = worksheetPaths.get(sheetName)!
+    const rels = names.find(relsPathFor(sheet))
+    if (!rels) continue
+    for (const rel of await relationshipsOf(pkg, rels)) {
+      if (rel.external) continue
+      const cells = officeRelationshipKind(rel.type) === 'tableSingleCells'
+      if (
+        !cells &&
+        rel.type !== 'http://schemas.microsoft.com/office/2019/04/relationships/namedSheetView'
+      )
+        continue
+      const part = names.target(sheet, rel.target)!
+      const xml = await pkg.readText(part)
+      const moved = ops.reduce((text, op) => {
+        const move = moveOf(op, sheetName)
+        return move ? moveSheetParts(text, sheetName, move) : text
+      }, xml)
+      if (moved === xml) continue
+      if (cells && !/<(?:\w+:)?singleXmlCell\b/.test(moved)) {
+        pkg.write(rels, withoutSpans(await pkg.readText(rels), [rel]))
+        touched.add(rels)
+      } else {
+        pkg.write(part, moved)
+        touched.add(part)
+      }
+    }
+  }
   return syncTableHeaders(pkg, given, sheets, touched)
 }
 

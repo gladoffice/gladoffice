@@ -54,6 +54,7 @@ export type Move =
       readonly sheet: string
       readonly from: Area
       readonly toSheet: string
+      readonly locals?: ReadonlySet<string> | undefined
       readonly toRow: number
       readonly toColumn: number
     }
@@ -311,8 +312,7 @@ function rewrite<T extends { readonly start: number; readonly end: number }>(
 /**
  * A formula that stands on `home` (name before the change; '' for a name or chart of the
  * workbook), rewritten. `movedTo`: the formula itself goes to that sheet with the block, so what
- * it reads unqualified on `home` gets its name; which names belong to `home` alone it cannot
- * know, and leaves them. A sorted formula is a copy: offsetFormula.
+ * it reads unqualified on `home` gets its name. A sorted formula is a copy: offsetFormula.
  */
 export function moveFormula(formula: string, home: string, move: Move, movedTo = home): string {
   if (move.kind === 'rename') return renameSheetInFormula(formula, move.sheet, move.newName)
@@ -322,8 +322,12 @@ export function moveFormula(formula: string, home: string, move: Move, movedTo =
   if (!sameSheetName(home, move.sheet) && !formula.includes('!')) return formula
   const leaves = !sameSheetName(movedTo, home)
   const target = move.kind === 'block' ? move.toSheet : move.sheet
-  return rewrite(formula, scanSheetRanges(formula), ({ first, second, separator }) => {
-    const { qualifier } = first
+  const locals = leaves && move.kind === 'block' ? move.locals : undefined
+  const ranges = scanSheetRanges(formula, !!locals?.size)
+  return rewrite(formula, ranges, ({ first, second, separator }) => {
+    const { qualifier, name } = first
+    if (!qualifier && locals?.has(name.toLowerCase()) && !/^\s*\(/.test(formula.slice(first.end)))
+      return `${formatSheetQualifier(home)}!${name}`
     if (first.address === '' || qualifier?.last !== undefined) return undefined
     if (!sameSheetName(qualifier?.first ?? home, move.sheet)) return undefined
     const token = second ? `${first.address}:${second.address}` : first.address

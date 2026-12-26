@@ -122,7 +122,7 @@ export function ribbonOpsFixture(
     installFormatRules(f.runtime)
   installStyleReplay(f.runtime)
   const listeners = [
-    installLineMoves(f.runtime),
+    installLineMoves(f.runtime, f.refs.lazyWorkbookRef),
     followCalculation(f.runtime, () => visuals),
     installTakenFormats(f.runtime, f.refs.lazyWorkbookRef, setPendingEdits),
     installJournalListener({

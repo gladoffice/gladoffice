@@ -132,7 +132,7 @@ export async function liveWorkbook(
   installNumberFormatFix(runtime, () => false)
   installFormulaEngine(runtime, lazy)
   installFormatRules(runtime)
-  installLineMoves(runtime)
+  installLineMoves(runtime, lazy)
   installHeldFormulas(runtime, lazy)
   installUntouchedEdit(runtime, lazy)
   installFormatControllers(runtime)

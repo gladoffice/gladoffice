@@ -399,6 +399,7 @@ export function toSaveStructuralOps(journal: EditJournal): WorkbookStructuralOp[
   return operationsOf(journal, sheets).map(({ sheetId, op }) => {
     if (op.kind !== 'move-range' || op.toSheet === undefined)
       return { sheetId, ...op } as WorkbookStructuralOp
-    return { sheetId, ...op, into: from.get(op) === sheetId ? receivers(op) : [] }
+    const { locals: _, ...block } = op
+    return { sheetId, ...block, into: from.get(op) === sheetId ? receivers(op) : [] }
   })
 }

@@ -73,6 +73,7 @@ import { installFormulaMoves } from './formula-moves'
 import { gridMoveOf, type GridMove } from './grid-moves'
 import type { StringKey } from './i18n/locale'
 import { movedRule } from './moved-file-state'
+import { definedNames } from './workbook-names'
 import { tablesOn } from './table-references'
 import { nameFilter, type LazyWorkbookState, type UniverRuntime } from './univer-state'
 
@@ -381,7 +382,10 @@ const isMark = (info: IMutationInfo): boolean =>
   isRule(info) ||
   [FILTER_MUTATIONS, NOTE_MUTATIONS, DEFINED_NAME_MUTATIONS].some((marks) => marks.has(info.id))
 
-export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
+export function installLineMoves(
+  runtime: UniverRuntime,
+  lazy: { readonly current: LazyWorkbookState | null },
+): { dispose(): void } {
   const injector = runtime.univer.__getInjector()
   const instances = injector.get(IUniverInstanceService)
   const interceptors = injector.get(SheetInterceptorService)
@@ -408,6 +412,15 @@ export function installLineMoves(runtime: UniverRuntime): { dispose(): void } {
     if (current) return { redos: [], undos: [] }
     const known = gridMoveOf(info, asked, injector)
     current = known
+    if (known?.op?.kind === 'move-range' && known.op.toSheet && lazy.current) {
+      const names = definedNames(runtime, lazy.current).filter((n) => n.scope === known.sheetId)
+      const locals = new Set(names.map((n) => n.name.toLowerCase()))
+      current = {
+        ...known,
+        op: { ...known.op, locals },
+        moves: known.moves.map((m) => ({ ...m, locals })),
+      }
+    }
     let result: ReturnType<typeof own>
     try {
       result = own(info)
