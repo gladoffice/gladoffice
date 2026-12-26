@@ -40,6 +40,7 @@ export interface OpenedWorkbook {
     id: string
     name: string
     rowCount: number
+    hiddenRowRuns?: { startRow: number; endRow: number }[]
     columnCount: number
     columnWidths?: {
       startColumn: number
@@ -162,6 +163,23 @@ export async function readRangeIndexed(
 }
 
 export type SheetMeta = OpenedWorkbook['sheets'][number]
+
+export function hiddenRowsInRange(
+  meta: SheetMeta,
+  result: RangeResult,
+  first: number,
+  last: number,
+) {
+  const hidden = new Set<number>()
+  for (const { row, hidden: isHidden } of result.rows ?? [])
+    if (isHidden && row >= first && row <= last) hidden.add(row)
+  // zeroHeight runs can reach the last Excel row even for a short read.
+  for (const { startRow, endRow } of meta.hiddenRowRuns ?? []) {
+    if (startRow > last) break
+    for (let row = Math.max(startRow, first); row <= Math.min(endRow, last); row++) hidden.add(row)
+  }
+  return hidden
+}
 
 export function pickSheet(wb: OpenedWorkbook, name: string | undefined): SheetMeta {
   const meta = name

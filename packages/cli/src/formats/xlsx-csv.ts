@@ -7,6 +7,7 @@ import { sheetRecordsJson } from '@gladoffice/sheets-core/json-table'
 import type { ChartVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { CliError, EXIT, type Warning } from '../result'
 import {
+  hiddenRowsInRange,
   readRangeIndexed,
   type OpenedWorkbook,
   type Scalar,
@@ -187,11 +188,11 @@ export async function sheetToCsv(
             )
           }
         }
-        const hiddenRows = new Set(
-          opts.visibleOnly ? r.rows?.filter((row) => row.hidden).map((row) => row.row) : [],
-        )
+        const hiddenRows = opts.visibleOnly
+          ? hiddenRowsInRange(meta, r, band.startRow, band.endRow)
+          : undefined
         for (const [i, row] of grid.entries()) {
-          if (hiddenRows.has(band.startRow + i)) continue
+          if (hiddenRows?.has(band.startRow + i)) continue
           const shownCells = row.filter((_, column) => !hiddenColumns.has(column))
           const line = shownCells.map((text) => csvField(text, delimiter)).join(delimiter) + '\r\n'
           chars += line.length

@@ -34,6 +34,7 @@ import {
   type OpenedWorkbook,
   type CellStyle,
   type RangeResult,
+  hiddenRowsInRange,
   readRangeIndexed,
   type SheetMeta,
   type SheetSummary,
@@ -93,6 +94,7 @@ interface SheetFeatures {
   /** links on cells of the read range */
   hyperlinks: number
   notes: number
+  hiddenRows: number
   hiddenColumns: number
   hiddenSheet: boolean
 }
@@ -392,7 +394,7 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
         rowsTotal,
         ...(wider ? { columnsShown: width, columnsTotal: meta.columnCount } : {}),
         ...(keptColumns ? { columns: keptColumns.map(columnLabel) } : {}),
-        features: sheetFeatures(wb, meta, result),
+        features: sheetFeatures(wb, meta, result, bounds.startRow, lastRow),
         ...(notEvaluated ? { not_evaluated: notEvaluated } : {}),
         ...(warnings.length ? { warnings } : {}),
       }
@@ -633,7 +635,13 @@ function areaLabel(a: CellArea): string {
 }
 
 /** Structure the values alone do not show: panes, filter, visuals and rules for the sheet; merges and links for the range. */
-function sheetFeatures(wb: OpenedWorkbook, meta: SheetMeta, result: RangeResult): SheetFeatures {
+function sheetFeatures(
+  wb: OpenedWorkbook,
+  meta: SheetMeta,
+  result: RangeResult,
+  firstRow: number,
+  lastRow: number,
+): SheetFeatures {
   const dvFile = {
     definedNames: wb.definedNames ?? [],
     sheets: wb.sheets.map((sheet) => ({ name: sheet.name, tables: sheet.tables ?? [] })),
@@ -697,6 +705,7 @@ function sheetFeatures(wb: OpenedWorkbook, meta: SheetMeta, result: RangeResult)
     }),
     hyperlinks: result.hyperlinks?.length ?? 0,
     notes: meta.comments?.length ?? 0,
+    hiddenRows: hiddenRowsInRange(meta, result, firstRow, lastRow).size,
     hiddenColumns: (meta.columnWidths ?? [])
       .filter((w) => w.hidden)
       .reduce((n, w) => n + (w.endColumn - w.startColumn + 1), 0),

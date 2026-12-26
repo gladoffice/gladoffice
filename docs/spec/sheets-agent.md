@@ -498,6 +498,11 @@ or range such as A1:E10 or Sheet!A1:E10`), never with the pattern the check uses
   failure and the message. An unknown op name gets `did_you_mean` by spelling, or by the
   common name it stands for (`setNumberFormat` → `formatRange`, `setHeading` →
   `applyCellStyle`); the typo helper is the one in `@gladoffice/platform/op-catalog`.
+- **Hidden rows.** `sheet read` keeps the values and counts hidden rows in the returned range
+  in `features.hiddenRows`. With `zeroHeight`, missing row elements count as hidden. HTML and PDF
+  omit those rows, CSV keeps them, and `inspect` counts only hidden cells with content
+  (`sheet read and exports distinguish absent rows from visible empty rows under zeroHeight`
+  in `packages/cli/tests/hidden-data.test.ts`).
 - **`sheet read` lists conditional formats.** `features.conditionalFormats` is a list of rules,
   each `{ range, type, operator?, formulas?, text?, colors?, iconSet?, style? }` (`style` in the words
   `--formats` uses: bold, fillColor, fontColor, …), instead of a count.

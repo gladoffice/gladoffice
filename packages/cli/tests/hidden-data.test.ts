@@ -266,3 +266,38 @@ it('clean inspects and writes one workbook snapshot', async () => {
     read.mockImplementation(real.readSync)
   }
 })
+
+it('sheet read and exports distinguish absent rows from visible empty rows under zeroHeight', async () => {
+  const path = copy('hidden-data.xlsx')
+  const files = unzipSync(readFileSync(path))
+  const part = 'xl/worksheets/sheet1.xml'
+  files[part] = strToU8(
+    strFromU8(files[part]!).replace(
+      /<dimension.*?<\/sheetData>/,
+      '<dimension ref="A1:A6"/><sheetFormatPr defaultRowHeight="15" zeroHeight="1"/><sheetData>' +
+        '<row r="1"><c r="A1"><v>11</v></c></row><row r="3" hidden="1"><c r="A3"><v>33</v></c></row>' +
+        '<row r="4"/><row r="6"><c r="A6"><v>66</v></c></row></sheetData>',
+    ),
+  )
+  writeFileSync(path, zipSync(files))
+  const read = (await run(['sheet', 'read', path, '--json'])).json().detail
+  expect(read.rows).toEqual([[11], [null], [33], [null], [null], [66]])
+  expect(read.features.hiddenRows).toBe(3)
+  const slice = await run(['sheet', 'read', path, '--range', 'A4:A8', '--max-rows', '4', '--json'])
+  expect(slice.json().detail.features.hiddenRows).toBe(2)
+  const categories = (await run(['inspect', path, '--json'])).json().detail.categories
+  expect(categories).toContainEqual(
+    expect.objectContaining({ id: 'hidden-rows-columns', items: ['Visible!A3'] }),
+  )
+  for (const to of ['csv', 'html']) {
+    const out = path + '.' + to
+    const converted = await run(['convert', path, '--to', to, '--out', out])
+    expect(converted.code, converted.stdout).toBe(0)
+    const text = readFileSync(out, 'utf8')
+    if (to === 'csv') expect(text).toContain('11\r\n\r\n33\r\n\r\n\r\n66')
+    else
+      expect(text).toContain(
+        '<table><tr><td>11</td></tr><tr><td></td></tr><tr><td>66</td></tr></table>',
+      )
+  }
+}, 60_000)
