@@ -85,8 +85,30 @@ async function edit(book: string, chart: string, patch: ChartPatch) {
   const parsed = await parseDocx(await doc.generateAsync({ type: 'uint8array' }))
   const edited = await editedChart(parsed, { partPath, patch })
   const out = await JSZip.loadAsync(edited!.workbook!.base64, { base64: true })
-  return (path: string) => out.file(path)!.async('string')
+  return Object.assign((path: string) => out.file(path)!.async('string'), { chart: edited!.xml })
 }
+
+it('an edited chart date stays numeric in the cache and workbook', async () => {
+  const sheet = 'xl/worksheets/sheet1.xml'
+  const book = await workbook({
+    'xl/workbook.xml': '<workbook><sheets><sheet name="Sheet1" r:id="r1"/></sheets></workbook>',
+    'xl/_rels/workbook.xml.rels':
+      '<Relationships><Relationship Id="r1" Target="worksheets/sheet1.xml"/></Relationships>',
+    [sheet]: SHEET.replace(text('A2', 3), '<c r="A2" s="1"><v>45292</v></c>'),
+  })
+  const chart = buildChartPartXml({
+    kind: 'bar',
+    categories: ['45292'],
+    series: [{ name: 'Sales', values: [1] }],
+  }).replace(/<c:cat>.*?<\/c:cat>/, (cat) =>
+    cat
+      .replaceAll('c:str', 'c:num')
+      .replace('<c:numCache>', '$&<c:formatCode>m/d/yyyy</c:formatCode>'),
+  )
+  const read = await edit(book, chart, { categories: ['1/2/2024'] })
+  expect(await read(sheet)).toContain('<c r="A2" s="1"><v>45293</v></c>')
+  expect(read.chart).toContain('<c:v>45293</c:v>')
+})
 
 it('a chart edit follows its sheet and leaves other cells alone', async () => {
   const read = await offset()

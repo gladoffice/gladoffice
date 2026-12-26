@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The tables directly inside a table: where they stand in its XML, and what settling makes of them.
 import { splitXmlChildren, xmlSegments } from '../generate'
+import { sdtRanges } from '../parse-sdt'
 import type { RevisionXmlMode } from '../revision-xml'
 import { settleInBody } from './changes-outside'
 
@@ -15,9 +16,19 @@ export function nestedSegments(xml: string, from: number) {
   )
 }
 
-/** their bytes, in order */
-export const nestedTableXmls = (xml: string): string[] =>
-  inTable(xml).map(({ start, end }) => xml.slice(start, end))
+/** their bytes, in order, including a control that taking out the table would empty */
+export function nestedTableXmls(xml: string): string[] {
+  const controls = sdtRanges(xml).reverse()
+  return inTable(xml).map(({ start, end }) => {
+    for (const { openStart, openEnd, closeStart, closeEnd } of controls) {
+      if (openEnd > start || closeStart < end) continue
+      if (xml.slice(openEnd, start).trim() || xml.slice(end, closeStart).trim()) continue
+      start = openStart
+      end = closeEnd
+    }
+    return xml.slice(start, end)
+  })
+}
 const inTable = (xml: string) => nestedSegments(xml, xml.indexOf('<w:tbl') + '<w:tbl'.length)
 
 const TABLE = /<glad:tbl n="(\d+)"\/>/

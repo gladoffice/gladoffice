@@ -19,6 +19,15 @@ const lineBlock = (top: number, heights: number[], extra?: Partial<BlockBox>): B
 }
 
 describe('keep-with-next chain fit (docs-word-fidelity 4)', () => {
+  it('a first footnote midway through a keepNext chain reserves the separator', () => {
+    const before = block(0, 100)
+    const heading = block(100, 20, { keepNext: true })
+    const caption = block(120, 50, { keepNext: true, footnoteExtraPx: 30 })
+    const anchor = block(170, 20)
+    const slices = computeSectionedSlicesF2([before, heading, caption, anchor], geoms1, 190)
+    expect(slices.map((s) => s.start)).toEqual([0, 100])
+  })
+
   it('an overlong keepNext chain starts on a fresh page', () => {
     // Rec2013_023: Word moves the head of a chain taller than a page to the next page
     // even when the head alone fits below the text already there
