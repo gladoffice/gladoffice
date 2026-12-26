@@ -524,6 +524,144 @@ describe('the cells of a row', () => {
   const START =
     grid(2, `<w:tr>${cell('K1')}${cell('K2')}</w:tr><w:tr>${cell('K3')}${cell('K4')}</w:tr>`) + TAIL
 
+  const paste = (editor: Editor, html: string) =>
+    editor.view.pasteHTML(html, new Event('paste') as ClipboardEvent)
+  const TABLE = '<table><tr><td><b>Red</b></td><td>Blue</td></tr></table>'
+  const RICH = START.replace(
+    p('K1'),
+    '<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>K1</w:t></w:r></w:p>' + IMAGE_PARAGRAPH_XML,
+  ).replace(p('K2'), p('K2', '<w:jc w:val="center"/>'))
+  const pasteRow = (editor: Editor, html = TABLE) => {
+    const { tr, doc } = editor.state
+    const at = (word: string) => doc.resolve(after(editor, word)).before(-1)
+    editor.view.dispatch(tr.setSelection(CellSelection.create(doc, at('K1'), at('K2'))))
+    paste(editor, html)
+  }
+  const trackedPaste = (editor: Editor) => {
+    track(editor)
+    pasteRow(editor)
+  }
+
+  it('Reject All restores the contents of cells overwritten by a table', async () => {
+    await act(RICH, (editor) => {
+      const row = editor.state.doc.firstChild!.firstChild!
+      trackedPaste(editor)
+      expect(editor.state.doc.textContent).toContain('Red')
+      rejectAllRevisions(editor)
+      editor.state.doc.firstChild!.firstChild!.forEach((cell, _, i) => {
+        expect(cell.content.toJSON()).toEqual(row.child(i).content.toJSON())
+      })
+    })
+  })
+
+  it('Accept All gives the same cells as pasting without tracking', async () => {
+    const accepted = await act(RICH, (editor) => {
+      trackedPaste(editor)
+      acceptAllRevisions(editor)
+    })
+    expect(accepted).toBe(await act(RICH, (editor) => pasteRow(editor)))
+  })
+
+  it('a web list fills the selection and leaves the next row untouched', async () => {
+    await act(START, (editor) => {
+      const { doc } = editor.state
+      track(editor)
+      pasteRow(editor, '<ul><li>Red</li><li>Blue</li></ul>')
+      expect(editor.state.doc.firstChild!.lastChild!.eq(doc.firstChild!.lastChild!)).toBe(true)
+      expect(editor.state.doc.textContent.match(/Red/g)).toHaveLength(2)
+      rejectAllRevisions(editor)
+      expect(texts(editor)).toEqual([':K1', ':K2', ':K3', ':K4', ':Tail'])
+    })
+  })
+
+  it('one Undo and Redo take the paste and its record together', async () => {
+    await act(START, (editor) => {
+      const { doc } = editor.state
+      trackedPaste(editor)
+      const pasted = editor.state.doc
+      expect(collectRevisions(pasted)).not.toHaveLength(0)
+      editor.commands.undo()
+      expect(editor.state.doc.eq(doc)).toBe(true)
+      editor.commands.redo()
+      expect(editor.state.doc.eq(pasted)).toBe(true)
+    })
+  })
+
+  it('a saved paste can still be rejected or accepted after reopening', async () => {
+    const { bytes } = saved(await editAndSave({ bodyXml: RICH, withImage: true }, trackedPaste))
+    const rejected = saved(await editAndSave(bytes, rejectAllRevisions)).xml
+    expect(rejected).toMatch(/<w:b\b[^>]*\/>.*K1.*<w:drawing.*center.*K2/)
+    expect(rejected).not.toMatch(/Red|Blue/)
+    const accepted = saved(await editAndSave(bytes, acceptAllRevisions)).xml
+    expect(accepted).toMatch(/Red.*Blue/)
+    expect(accepted).not.toMatch(/K1|K2|<w:drawing|center/)
+  })
+
+  it('a growing paste records the old cells and the new row', async () => {
+    await act(START, (editor) => {
+      track(editor)
+      editor.commands.setTextSelection(after(editor, 'K4'))
+      paste(editor, '<table><tr><td>A</td><td>B</td></tr><tr><td>C</td><td>D</td></tr></table>')
+      expect(editor.state.doc.firstChild!.childCount).toBe(3)
+      rejectAllRevisions(editor)
+      expect(texts(editor)).toEqual([':K1', ':K2', ':', ':K3', ':K4', ':B', ':Tail'])
+    })
+  })
+
+  it('a paste over a matching merged cell restores its text once', async () => {
+    const merged = START.replace(cell('K1') + cell('K2'), cell('K1', '<w:gridSpan w:val="2"/>'))
+    await act(merged, (editor) => {
+      track(editor)
+      editor.commands.setTextSelection(after(editor, 'K1'))
+      paste(editor, '<table><tr><td colspan="2">Red</td></tr></table>')
+      expect(editor.state.doc.textContent).toContain('Red')
+      rejectAllRevisions(editor)
+      expect(texts(editor)).toEqual([':K1', ':K3', ':K4', ':Tail'])
+    })
+  })
+
+  it('a vertical merge moved by a paste does not pair cells in different columns below it', async () => {
+    const body = START.replace(cell('K2'), cell('K2', '<w:vMerge w:val="restart"/>')).replace(
+      cell('K4'),
+      cell('', '<w:vMerge/>'),
+    )
+    await act(body, (editor) => {
+      track(editor)
+      editor.commands.setTextSelection(after(editor, 'K1'))
+      paste(editor, '<table><tr><td rowspan="2">A</td><td>B</td></tr><tr><td>C</td></tr></table>')
+      rejectAllRevisions(editor)
+      expect(texts(editor)).toEqual([':A', ':B', ':C', ':Tail'])
+    })
+  })
+
+  it('a cell inserted beside a replacement is not paired with a deleted one', async () => {
+    await act(START, (editor) => {
+      track(editor)
+      const { tr, doc } = editor.state
+      const [a, b] = doc.firstChild!.firstChild!.children
+      const start = doc.resolve(after(editor, 'K1')).before(-1)
+      const other = doc.firstChild!.lastChild!
+      editor.view.dispatch(
+        tr
+          .delete(start + a!.nodeSize, start + a!.nodeSize + b!.nodeSize)
+          .replaceWith(start, start + a!.nodeSize, other.firstChild!)
+          .insert(start + other.firstChild!.nodeSize, other.lastChild!),
+      )
+      rejectAllRevisions(editor)
+      expect(words(editor)).toEqual(['K1', 'K4', 'K3', 'K4'])
+    })
+  })
+
+  it("another author's insertion stays theirs under a paste", async () => {
+    const body = START.replace(run('K1'), `<w:ins ${by('Bob')}>${run('K1')}</w:ins>`)
+    await act(body, (editor) => {
+      trackedPaste(editor)
+      applyRevisionsBy(editor, 'Ann', 'reject')
+      expect(words(editor)).toEqual(['K1', 'K2', 'K3', 'K4'])
+      expect(collectRevisions(editor.state.doc).map(({ author }) => author)).toEqual(['Bob'])
+    })
+  })
+
   it('a paste that would split a cell across rows leaves the table intact', async () => {
     await act(START + p('Title', '<w:pStyle w:val="Heading1"/>'), (editor) => {
       track(editor)

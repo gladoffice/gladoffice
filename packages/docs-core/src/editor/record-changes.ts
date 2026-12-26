@@ -5,8 +5,8 @@
 // what they added is marked inserted.
 import { Fragment, Slice, type Mark, type Node as PmNode } from '@tiptap/pm/model'
 import { TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state'
-import { cellAround } from '@tiptap/pm/tables'
-import { ReplaceAroundStep, ReplaceStep, type Step } from '@tiptap/pm/transform'
+import { cellAround, colCount } from '@tiptap/pm/tables'
+import { ReplaceAroundStep, ReplaceStep, StepMap, type Step } from '@tiptap/pm/transform'
 import { formatXml } from './convert/generated-blocks'
 import {
   formatSnapshot,
@@ -150,6 +150,24 @@ export const recordable = (tr: Transaction): boolean =>
     return to - step.from >= 2 && cell?.pos !== cellAround(doc.resolve(to))?.pos
   })
 
+// prosemirror-tables pastes whole cells. On the same grid only their contents were replaced.
+function cellMap({ step, docBefore, ignored }: TrackedStep) {
+  if (ignored || !(step instanceof ReplaceStep) || step.slice.openStart) return
+  const { content } = step.slice
+  const from = docBefore.resolve(step.from)
+  if (from.parent.type.spec.tableRole !== 'row') return
+  const to = docBefore.resolve(step.to)
+  if (!from.sameParent(to) || to.index() - from.index() !== content.childCount) return
+  const ranges: number[] = []
+  let at = step.from
+  for (let i = 0; i < content.childCount; i++) {
+    const old = from.parent.child(from.index() + i)
+    ranges.push(at + 1, old.content.size, content.child(i).content.size)
+    at += old.nodeSize
+  }
+  return new StepMap(ranges)
+}
+
 function keptBy(edit: TrackedEdit, after: PmNode) {
   // what is kept, before and after the place of the last step: a Replace All goes from hit to hit, and
   // none of its thousands of steps may move all the stretches behind it. The nearest are at the ends,
@@ -182,7 +200,7 @@ function keptBy(edit: TrackedEdit, after: PmNode) {
         restyled.add(range.old + mark - range.at)
       continue
     }
-    const map = tracked.step.getMap()
+    const map = cellMap(tracked) ?? tracked.step.getMap()
     given = given.map(({ from, to }) => ({ from: map.map(from, 1), to: map.map(to, -1) }))
     // a step's ranges come from the first to the last: `from` counts what those before it did
     map.forEach((start, end, from, newTo) => {
@@ -781,6 +799,12 @@ export function recordChanges(
       if (!now || now.content.eq(old.content)) return
       // a merge is no tracked change, as in Word: the text it moves here has left its own cell for good
       if (now.attrs.colspan !== old.attrs.colspan || now.attrs.rowspan !== old.attrs.rowspan) return
+      // A vertical merge in a row above can shift the paste to another column.
+      if (
+        placeOf(at + 1) === undefined &&
+        colCount(edit.before.resolve(at)) !== colCount(state.doc.resolve(place!))
+      )
+        return
       const flow = (cell: PmNode, start: number) => ({
         container: cell,
         start,

@@ -808,8 +808,10 @@ range`.
     properties too, so that rejecting it later leaves them (`one author's format over another's`). A file opened with the one record gives the first properties.
   - Text put in place of a selection stands in front of the struck words of its paragraph; whole
     struck paragraphs stay in front of the new text.
-  - A table cell is a flow of its own, recorded by the same rules, over several selected cells too;
-    only a nested table deleted in it goes for good. The save writes a mark into the paragraph's own
+  - A table cell is a flow of its own, recorded by the same rules even when a paste replaces
+    whole cells at the same grid positions and spans
+    (`Reject All restores the contents of cells overwritten by a table`).
+    Only a nested table deleted in a cell goes for good. The save writes a mark into the paragraph's own
     `w:pPr`; a format change rewrites the row. A deletion from text into a table cell, out of one
     or between two is refused, as no revision can hold it. A heading pasted with other text
     becomes a paragraph inside the cell, so the paste can be recorded without splitting the row
