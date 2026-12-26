@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The PDF's bookmarks (its outline) from the document's headings (docs/spec/docs-pdf-export.md,
- * Bookmarks): each heading 1–6 a bookmark to where it starts, nested by level. Loaded with the
- * PDF export only.
+ * Bookmarks): each heading 1–6 a bookmark to where it starts, nested by level; and the web
+ * links a sheet shows. Loaded with the PDF export only.
  */
 import {
   PDFArray,
@@ -15,6 +15,7 @@ import {
   type PDFPage,
   type PDFRef,
 } from 'pdf-lib'
+import { lineShows } from '@gladoffice/pdf-text'
 import { shownHeadingLevel } from '@gladoffice/docs-core/editor/headings'
 
 /** a heading where it starts: its page and its top, PDF points from the page's top */
@@ -95,15 +96,17 @@ export function addOutline(pdf: PDFDocument, headings: readonly OutlineHeading[]
 
 /**
  * The text of `heading` the page shows: No Markup hides deleted text with `display: none`,
- * which `textContent` still reads into the bookmark (docs-pdf-export.md, Markup).
+ * which `textContent` still reads into the bookmark (docs-pdf-export.md, Markup). `start` is
+ * the first node with words.
  */
-function shownText(heading: HTMLElement): string {
+function shownText(heading: HTMLElement): { text: string; start?: Text } {
   const view = heading.ownerDocument.defaultView!
   const walker = heading.ownerDocument.createTreeWalker(
     heading,
     NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
   )
   let text = ''
+  let start: Text | undefined
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const isText = node.nodeType === Node.TEXT_NODE
     // a line break (Shift+Enter) separates words, as the page shows them
@@ -112,30 +115,63 @@ function shownText(heading: HTMLElement): string {
     const first = isText ? node.parentElement : (node as Element)
     for (let el = first; shown && el && el !== heading; el = el.parentElement)
       shown = view.getComputedStyle(el).display !== 'none'
-    if (shown) text += isText ? (node as Text).data : ' '
+    if (!shown) continue
+    text += isText ? (node as Text).data : ' '
+    if (isText && (node as Text).data.trim()) start ??= node as Text
   }
-  return text
+  return { text, start }
 }
 
 /**
- * The headings a sheet shows (its page): every heading block whose top lies inside the
- * page's text window, with its top in CSS px from the sheet's top. A heading the preview
- * clips to another page belongs to the page where it starts.
+ * The headings a sheet shows (its page): every heading block whose first line of words the
+ * sheet shows, with that line's top in CSS px from the sheet's top. The block's own box does
+ * not tell: it can start above the page's window, or on the page before with a page break.
  */
 export function sheetHeadings(sheet: HTMLElement): { title: string; level: number; top: number }[] {
   const origin = sheet.getBoundingClientRect()
+  const range = sheet.ownerDocument.createRange()
   const out: { title: string; level: number; top: number }[] = []
   for (const heading of sheet.querySelectorAll<HTMLElement>(
     '.pv-content > :is(h1, h2, h3, h4, h5, h6, [aria-level])',
   )) {
-    const window = heading.closest('.pv-clip')?.getBoundingClientRect() ?? origin
-    const box = heading.getBoundingClientRect()
-    if (box.height <= 0 || box.top < window.top - 1 || box.top >= window.bottom) continue
-    const text = shownText(heading)
-    if (!text.trim()) continue
+    const { text, start } = shownText(heading)
+    if (!start) continue
+    range.selectNodeContents(start)
+    const line = range.getClientRects()[0] ?? heading.getBoundingClientRect()
+    if (!lineShows(heading, line, sheet)) continue
     // with its number, as Word names its bookmarks
     const title = `${heading.dataset.marker ?? ''} ${text}`.trim()
-    out.push({ title, level: shownHeadingLevel(heading), top: box.top - origin.top })
+    out.push({ title, level: shownHeadingLevel(heading), top: line.top - origin.top })
   }
   return out
+}
+
+/** A link of the page, in page px. */
+export interface SheetLink {
+  url: string
+  left: number
+  top: number
+  right: number
+  bottom: number
+}
+
+/** The web and mail links a laid-out sheet shows, one rectangle per line box. */
+export function sheetLinks(sheet: HTMLElement): SheetLink[] {
+  const origin = sheet.getBoundingClientRect()
+  const links: SheetLink[] = []
+  for (const anchor of sheet.querySelectorAll<HTMLAnchorElement>('a[href]')) {
+    const url = anchor.getAttribute('href')?.trim() ?? ''
+    if (!/^(https?:|mailto:)/i.test(url)) continue
+    for (const rect of anchor.getClientRects()) {
+      if (!lineShows(anchor, rect, sheet)) continue
+      links.push({
+        url,
+        left: rect.left - origin.left,
+        top: rect.top - origin.top,
+        right: rect.right - origin.left,
+        bottom: rect.bottom - origin.top,
+      })
+    }
+  }
+  return links
 }

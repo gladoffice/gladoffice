@@ -203,7 +203,10 @@ spacing, not as wider glyphs`); the text fill colour (`-webkit-text-fill-color`,
   the previous page, which are not hidden, showed in it (`09-large-paragraph.docx`,
   pages 2 to 5).
 - Hyperlinks (`http:`, `https:`, `mailto:`) become PDF link annotations over the
-  linked words.
+  linked words, on the page that shows them only: a sheet also holds hidden copies of the
+  pages beside it (`a link is on the sheet that shows its words, a note or a box outside the
+text too`). Links and bookmarks ask the rule the page's words are read by (`lineShows`,
+  `@gladoffice/pdf-text`).
 
 ## Faces
 
@@ -478,7 +481,10 @@ small module to the PDF export, which loads only when the user exports).
   is its child). Every level starts open, and the PDF opens with the bookmarks shown
   (`/PageMode /UseOutlines`). A document without headings gets no outline.
 - Headings come from the laid-out sheets, so the bookmarks follow the pages exactly as
-  exported. Headings inside tables, text boxes, headers and footers are not bookmarked.
+  exported. Headings inside tables, text boxes, headers and footers are not bookmarked. A
+  heading starts where its first line of words shows (`a heading behind a page break is a
+bookmark of the page it opens only`, `a heading with the page break in it is a bookmark of the
+page of its words`).
 - **On by default.** File › Export PDF and the preview's Export PDF always write them. The
   option lives where the PDF export's options already are: the `pdf` group of
   `@gladoffice/platform/export-settings` (`bookmarks`, start on), which `exportAs('pdf',
@@ -492,7 +498,7 @@ small module to the PDF export, which loads only when the user exports).
 - Acceptance (`apps/docs/tests/docs-pdf-outline.test.ts`): `the outline nests the headings
 by level and points at where each starts`, `a document without headings gets no
 outline`; E2E `e2e/web/docs-pdf-outline.spec.ts` (`Export PDF writes bookmarks from the
-headings`).
+headings`, `Export PDF puts a bookmark and a link on the page that shows them`).
 
 ## Markup (trial fix, 2026-12-11)
 

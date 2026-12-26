@@ -348,6 +348,16 @@ function showsOnPage(
   return word.x < right && word.x + word.width > left && middle > top && middle < bottom
 }
 
+/** Whether `page` shows `box`, a line of `element`, by the rule its words are read with. */
+export function lineShows(element: Element, box: DOMRect, page: Element): boolean {
+  const view = element.ownerDocument.defaultView!
+  const { width, height } = box
+  if (!width || !height || view.getComputedStyle(element).visibility !== 'visible') return false
+  const origin = page.getBoundingClientRect()
+  const line = { x: box.left - origin.left, top: box.top - origin.top, width, height }
+  return showsOnPage(line, clipOf(element, page, view, origin), origin)
+}
+
 /**
  * The opacity the element and its ancestors up to the page give its text, or 0 when
  * there is a rotation or skew between them (a scale is fine).

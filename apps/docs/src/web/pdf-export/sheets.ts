@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The pagination preview's sheets as PDF pages (docs/spec/docs-pdf-export.md, Pages):
- * each sheet's paper size, an invisible copy to read and picture, and its links.
+ * each sheet's paper size and an invisible copy to read and picture.
  */
 
 import { CLONE_PRUNE_PAD, type CloneChild } from '../../renderer/pagination-preview-model'
@@ -316,34 +316,4 @@ function settleSpacers(content: HTMLElement): void {
     .map(top)
   if (after.length !== before.length || after.some((y, i) => Math.abs(y - before[i]!) > 0.5))
     content.replaceChildren(...children)
-}
-
-/** A link of the page, in page px. */
-export interface SheetLink {
-  url: string
-  left: number
-  top: number
-  right: number
-  bottom: number
-}
-
-/** The web and mail links of a laid-out sheet, one rectangle per line box. */
-export function sheetLinks(sheet: HTMLElement): SheetLink[] {
-  const origin = sheet.getBoundingClientRect()
-  const links: SheetLink[] = []
-  for (const anchor of sheet.querySelectorAll<HTMLAnchorElement>('a[href]')) {
-    const url = anchor.getAttribute('href')?.trim() ?? ''
-    if (!/^(https?:|mailto:)/i.test(url)) continue
-    for (const rect of anchor.getClientRects()) {
-      if (rect.width <= 0 || rect.height <= 0) continue
-      links.push({
-        url,
-        left: rect.left - origin.left,
-        top: rect.top - origin.top,
-        right: rect.right - origin.left,
-        bottom: rect.bottom - origin.top,
-      })
-    }
-  }
-  return links
 }

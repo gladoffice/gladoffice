@@ -25,8 +25,14 @@ import { exportFonts } from './export-fonts'
 import { faceChooser, type ExportFace } from './faces'
 import { ownOriginDataUrl, pagePictures } from '@gladoffice/pdf-text/page-svg'
 import { pictureFontCss } from './picture-fonts'
-import { copySheet, createHolder, sheetLinks, sheetPoints, type SheetLink } from './sheets'
-import { addOutline, sheetHeadings, type OutlineHeading } from './outline'
+import { copySheet, createHolder, sheetPoints } from './sheets'
+import {
+  addOutline,
+  sheetHeadings,
+  sheetLinks,
+  type OutlineHeading,
+  type SheetLink,
+} from './outline'
 
 /** The export no longer belongs to a live document or preview. */
 class PdfExportCancelled extends Error {

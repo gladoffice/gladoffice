@@ -20,6 +20,7 @@ export {
   HIDDEN_TEXT,
   hideText,
   keepUndrawnInPicture,
+  lineShows,
   notInTextLayer,
   pictureTexts,
   readWords,
