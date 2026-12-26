@@ -10,6 +10,7 @@ import {
   matchableCellText,
   copySourceOffset,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { formulaRefusal } from '../formula-cost'
 import { indexedFormulaText } from '../formula-view'
 import { carryCopyFormulasPlan } from '../plan-operations'
 import { replaceRangeStyles } from '../style-replay-undo'
@@ -176,6 +177,7 @@ export async function executeCopyRange(
   // formula, or a failed pin read) the copy falls back to the source
   // cells' current values and says so in the tool result.
   const carriedFormulas = new Map<string, string>()
+  const shifted: string[] = []
   // A transposed paste shifts each formula by its own cell's offset, which
   // the streamed precedent pinning below (one block offset) cannot cover.
   if (!filtered && pastesFormulas) {
@@ -201,7 +203,7 @@ export async function executeCopyRange(
         )
         carriedFormulas.clear()
       }
-      if (carriedFormulas.size > 0 && workbook) {
+      if (carriedFormulas.size > 0) {
         const freezeAll = (reason: string): void => {
           notices.push(
             `copy_range ${op.source}: ${carriedFormulas.size} formula cell(s) were ` +
@@ -231,13 +233,22 @@ export async function executeCopyRange(
         }
       }
     }
+    sourceCells.forEach((cells, row) => {
+      cells.forEach((cell, column) => {
+        const formula =
+          cell.f ?? carriedFormulas.get(`${src.startRow + row}:${src.startColumn + column}`)
+        if (!formula) return
+        const delta = op.transpose ? column - row : 0
+        cell.f = offsetFormulaRefs(formula, rowDelta + delta, columnDelta - delta)
+        shifted.push(cell.f)
+      })
+    })
+    const reason = formulaRefusal(runtime, op.sheetId, shifted)
+    if (reason) throw new Error(reason)
   }
   // Copied formulas need real neighbor values at the target to
   // compute against; value-only copies load just the target columns.
-  const copyWritesFormulas =
-    pastesFormulas &&
-    (carriedFormulas.size > 0 ||
-      (!filtered && sourceCells.some((row) => row?.some((cell) => cell.f !== null))))
+  const copyWritesFormulas = shifted.length > 0
   type PasteCell = {
     v?: string | number | boolean | null
     f?: string | null
@@ -264,22 +275,16 @@ export async function executeCopyRange(
                 column: column - dst.startColumn,
               }
             : copySourceOffset(op, row - dst.startRow, column - dst.startColumn)
-          const sourceRow = src.startRow + offset.row
-          const sourceColumn = src.startColumn + offset.column
           const cell = offset.row < 0 ? undefined : sourceCells[offset.row]?.[offset.column]
           const style = pastesFormats && cell?.s ? { s: cell.s } : {}
           if (!pastesContent) {
             matrixRow.push(style)
             continue
           }
-          const formulaText =
-            !filtered && pastesFormulas && cell
-              ? (cell.f ?? carriedFormulas.get(`${sourceRow}:${sourceColumn}`) ?? null)
-              : null
-          if (formulaText && cell) {
+          if (copyWritesFormulas && cell?.f) {
             matrixRow.push({
               v: null,
-              f: offsetFormulaRefs(formulaText, row - sourceRow, column - sourceColumn),
+              f: cell.f,
               si: null,
               ...(paste === 'all' ? {} : { p: null }),
               ...style,

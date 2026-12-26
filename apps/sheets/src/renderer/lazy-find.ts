@@ -532,7 +532,7 @@ class LazyExtendedFindModel extends FindModel {
     for (const match of extras) {
       if (!match.isFormula || !match.replaceable) continue
       const f = replaceAllOccurrences(match.matchedText!, this.query, replaceString)
-      const reason = formulaRefusal(this.state, match.range.subUnitId, [f])
+      const reason = formulaRefusal(this.deps.runtime, match.range.subUnitId, [f])
       if (!reason) continue
       this.deps.setMessage(reason)
       return { success: 0, failure: this.innerMatches().length + extras.length }

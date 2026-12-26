@@ -89,6 +89,7 @@ export interface PivotAddRowLine {
 }
 
 export interface PivotAddition {
+  readonly labels?: Readonly<Record<string, string>> | undefined
   /// Worksheet part that receives the pivot output.
   readonly worksheetPath: string
   /// File name of the source sheet (worksheetSource@sheet).
@@ -388,7 +389,10 @@ async function readSourceRows(
     const row: SourceValue[] = []
     for (let c = startColumn; c <= endColumn; c++) {
       const address = `${columnLabel(c)}${r + 1}`
-      row.push(extractCellValue(cells.get(address) ?? '', address, sharedStrings))
+      row.push(
+        addition.labels?.[address] ??
+          extractCellValue(cells.get(address) ?? '', address, sharedStrings),
+      )
     }
     rows.push(row)
   }

@@ -198,7 +198,7 @@ async function applyChangePlanNow(
     >()
     for (const change of plan.cellChanges) {
       const f = change.after.formula
-      const reason = f && formulaRefusal(state, change.sheetId, [f])
+      const reason = f && formulaRefusal(runtime, change.sheetId, [f])
       if (reason) throw new Error(reason)
       const cell = parseRange(change.address)
       if (cell.startRow !== cell.endRow || cell.startColumn !== cell.endColumn) continue

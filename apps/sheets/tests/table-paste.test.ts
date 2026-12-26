@@ -8,6 +8,7 @@ import { TableManager } from '@univerjs/preset-sheets-table'
 import type { FRange } from '@univerjs/sheets/facade'
 import { ISheetClipboardService, PREDEFINED_HOOK_NAME_PASTE } from '@univerjs/sheets-ui'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
+import { cellImagesNow } from '../src/renderer/workbook-visuals/cell-images-now'
 import { installCellClipboard } from '../src/renderer/clipboard-tsv'
 import { refuseTablePaste, TABLE_ON_TABLE } from '../src/renderer/line-moves'
 import type { LazyWorkbookState, UniverRuntime } from '../src/renderer/univer-state'
@@ -23,16 +24,36 @@ const client = new XlsxWorkerClient({
 })
 afterAll(() => client.dispose())
 
-it('Paste and Paste Special skip picture cells and explain once', async ({ onTestFinished }) => {
+async function pictureSheet() {
   const bytes = readFileSync(resolve(__dirname, '../../../fixtures/sheets/22-images-shapes.xlsx'))
   const f = await editWorkbook(client, bytes, 1)
-  onTestFinished(f.dispose)
   const injector = f.runtime.univer.__getInjector()
   const sheet = f.worksheet
   const write = vi.fn(async () => {})
   const clipboard = sheetClipboard(injector, () => sheet.getSheet(), write)
   injector.add([ISheetClipboardService, { useValue: clipboard as never }])
   installCellClipboard(f.runtime, f.refs.lazyWorkbookRef, f.ribbon.setMessage)
+  return { f, sheet, write, clipboard, injector }
+}
+
+it('Fill skips pictures and their destinations and explains once', async ({ onTestFinished }) => {
+  const { f, sheet } = await pictureSheet()
+  onTestFinished(f.dispose)
+  sheet.getRange('A2:B2').activate()
+  await f.command('sheet.command.copy-right')
+  expect(cellImagesNow(f.state, 'data')).toHaveLength(3)
+  const notice = 'Pictures in cells are not copied. Use Cut and paste to move them.'
+  sheet.getRange('B5').setValue(42)
+  sheet.getRange('A2:B5').activate()
+  await f.command('sheet.command.copy-down')
+  expect(sheet.getRange('A5:B5').getValues()).toEqual([['Logo', 42]])
+  expect(cellImagesNow(f.state, 'data')).toHaveLength(3)
+  expect(f.messages).toEqual([notice, notice])
+})
+
+it('Paste and Paste Special skip picture cells and explain once', async ({ onTestFinished }) => {
+  const { f, sheet, write, clipboard, injector } = await pictureSheet()
+  onTestFinished(f.dispose)
   sheet.getRange('B6').setValue(42)
   sheet.getRange('A2:B2').activate()
   await clipboard.copy!()

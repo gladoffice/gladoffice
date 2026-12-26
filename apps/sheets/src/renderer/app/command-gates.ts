@@ -27,7 +27,6 @@ import {
   AXIS_ATTR_MUTATIONS,
   COPY_SHEET_COMMAND,
   REMOVE_SHEET_COMMAND,
-  SET_RANGE_VALUES_MUTATION,
   SHEET_LIFECYCLE_MUTATIONS,
   DV_MUTATIONS,
   MOVE_RANGE_MUTATION,
@@ -66,8 +65,9 @@ interface StructuralListenerDeps {
 }
 
 function refused(deps: StructuralListenerDeps, sheetId: string, cells: unknown) {
-  const state = deps.lazyWorkbookRef.current
-  const reason = state && formulaRefusal(state, sheetId, collectCellFormulaTexts(cells))
+  const reason =
+    deps.lazyWorkbookRef.current &&
+    formulaRefusal(deps.runtime, sheetId, collectCellFormulaTexts(cells))
   if (reason) deps.setMessage(reason)
   return !!reason
 }

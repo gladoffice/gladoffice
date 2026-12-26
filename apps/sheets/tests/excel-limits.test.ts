@@ -16,6 +16,7 @@ import { handleSave } from '../src/renderer/save-actions'
 import { workbookSaveRequestSchema } from '../src/shared/desktop-api/save-schema'
 import type { WorkbookSaveRequest } from '../src/shared/desktop-api'
 import { characterWidthToPixels, paddedBaseColumnWidth } from '../src/renderer/univer-sync/load'
+import { installFormulaParser } from '../src/renderer/formula-parser'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
 
 let dispose = () => {}
@@ -266,6 +267,20 @@ describe('cell contents', () => {
       .setFormula(`="${'q'.repeat(8_150)}"`)
     await settle()
     expect((await f.save())!.edits.map((edit) => edit.row)).toEqual([1])
+  })
+
+  it('a transposed copy reports an expensive shifted formula and keeps the target', async ({
+    onTestFinished,
+  }) => {
+    const f = open()
+    onTestFinished(installFormulaParser(f.runtime).dispose)
+    f.sheet().getRange('D3').setValue(42)
+    f.sheet().getRange('B1').setFormula('=COUNTIF(F$1:F1999,G$1:G1999)')
+    const result = await f.runOps([
+      { op: 'copy_range', sheetId: 'data', source: 'A1:B1', target: 'D3', transpose: true },
+    ])
+    expect(f.sheet().getRange('D3:D4').getValues()).toEqual([[42], [null]])
+    expect(result).toMatchObject({ ok: false, reason: expect.stringMatching(/freeze/) })
   })
 
   it('a refused formula leaves the other writes of an assistant plan untouched', async () => {

@@ -84,6 +84,28 @@ beforeEach(async () => {
   await settle()
   expect(cells('F1:G4').at(-1)?.[1]).toBe(15)
 })
+
+it('a date with a custom number format has a member in the new pivot cache', async () => {
+  f.worksheet.getRange('J1:K2').setValues([
+    ['Day', 'Sales'],
+    [45292, 7],
+  ])
+  f.worksheet.getRange('J2').setNumberFormat('yyyy-mm-dd')
+  await f.runOps([
+    {
+      op: 'add_pivot',
+      sheetId: 'data',
+      sourceRange: 'J1:K2',
+      targetCell: 'M1',
+      rowFields: ['Day'],
+      values: [{ field: 'Sales', agg: 'sum' }],
+    },
+  ])
+  const { parts } = await f.saved()
+  expect(parts['xl/pivotCache/pivotCacheDefinition2.xml']).toContain('2024-01-01')
+  expect(parts['xl/pivotCache/pivotCacheRecords2.xml']).toContain('<r><x v="0"/><n v="7"/></r>')
+})
+
 const cells = (a1: string) => f.worksheet.getRange(a1).getValues()
 const slicer = () => {
   handleOpenSlicerPicker(ctx)

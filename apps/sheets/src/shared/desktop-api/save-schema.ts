@@ -520,6 +520,7 @@ export const workbookPivotAddSchema = z
     /// are cells' whole texts here and below: the cache's records find them by their text.
     pageLevelItems: z.array(z.array(z.string())).max(4).optional(),
     pageItems: z.array(z.number().int().nonnegative().nullable()).max(4).optional(),
+    labels: z.record(z.string(), z.string()).optional(),
     /// Distinct row/column item captions in baked (first-appearance) order.
     rowItems: z.array(z.string()).min(1),
     /// Deduplicated member lists per row level (required for multi-level rows;

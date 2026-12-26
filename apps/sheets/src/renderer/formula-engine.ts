@@ -49,7 +49,7 @@ export function installFormulaEngine(
     installCriteriaCompareCacheFix(),
     // Escaped quotes ("") no longer shift lexer indices and silently
     // rewrite committed formulas.
-    installFormulaLexerFix(runtime),
+    installFormulaLexerFix(runtime, stateRef),
   ]
   installTableReferences(runtime, stateRef)
   installFormulaResults(runtime, stateRef)

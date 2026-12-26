@@ -81,7 +81,8 @@ durations display negatives and rounded zero`.
     CSV field past the limit too. Ops and the CLI refuse it with the cell, as an agent can send
     another; where a replace makes a text too long, the op's answer says it was cut.
   - A formula over 8,192 characters or too expensive to calculate cancels the whole edit with
-    one message, including a paste, fill, Ctrl+Enter, Replace All or assistant write. The grid,
+    one message, including a paste, fill, Ctrl+Enter, Replace All or assistant write. Whole-column
+    costs use current sheet names and sizes, including new sheets and copies. The grid,
     journal, saved file and Undo history stay as they were. Plain text pasted into a Text
     cell stays literal even when it begins with `=`, so formula limits do not apply.
     A header or footer whose parts pass 255 together (with `&L`, `&C`, `&R`) is refused
@@ -811,7 +812,8 @@ keeps the computer's order after a conversion's region and after a DOM`;
 
   Text that arrives in other ways is read as if it were typed, by the same
   `regionTypedCell`:
-  - a paste from outside, plain text or HTML (`region-paste.ts`). A number format that
+  - a paste from outside, plain text or HTML (`region-paste.ts`). A plain number pasted into a
+    cell with a decimal format stays numeric after save and reopen. A number format that
     Excel's HTML names is used; outside en-US, where not every region reads the cell's text
     alike, only when the format draws the number read as that text (`1,5 kg`); a date is read in
     the Region's order, else in its format's (`mm-dd-yyyy`). A cell of an Excel Text column stays text and brings the Text format
@@ -2811,9 +2813,11 @@ it where the cell is` in `undo-delete-save.test.ts`.
   moves put them, by the functions the save uses (`fileSparklinesNow`, `cellImagesNow`); a copied
   sheet shows those of its source and reads its own cells. Not yet: a sparkline of the file whose
   cell is cut to another sheet goes, and a copied sheet lacks the sparklines added to its source.
-  Copy keeps the other cells, including their text for other programs. In Sheets, Paste and Paste
-  Special leave the destinations of in-cell pictures untouched and say once per paste that Cut
-  and paste moves them. Acceptance: `Paste and Paste Special skip picture cells and explain once`.
+  Copy keeps the other cells, including their text for other programs. In Sheets, Paste, Paste
+  Special and Fill skip in-cell pictures, leave their destinations untouched and say once per
+  operation that Cut and paste moves them. Fill also preserves pictures already in the target.
+  Acceptance: `Paste and Paste Special skip picture cells and explain once`;
+  `Fill skips pictures and their destinations and explains once`.
   The assistant, CLI and MCP refuse `copyRange`, `sortRange`, `moveRange` and `removeDuplicates`
   over a picture in a cell, as does Data › Remove Duplicates, however few cells the range has.
   The grid's own Sort and a cut move it. A cell with a formula, such as one that shows
@@ -3601,8 +3605,10 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
     also when it was computed here before, until the engine gets through it; one typed here, or without a value, is `#VALUE!` on the screen and has no value in
     the file.
   - Defined names are computed (`=B2*TaxRate`), by what they stand for: a name is held only if its
-    definition is, or if Univer cannot have it: a name several sheets define for themselves, a
-    relative one, one that reads the sheet of its cell (`!A1`), one of another workbook. Univer puts the definition in the place of the name as
+    definition is, or if Univer cannot have it: a name several sheets define without a workbook
+    definition, a relative one, one that reads the sheet of its cell (`!A1`), one of another workbook.
+    A sheet-scoped name overrides the workbook name on that sheet.
+    Univer puts the definition in the place of the name as
     text; `formula-lexer-fix.ts` finds the names it misses (`Rate * 2`, `-Rate`, and `Price`,
     `Year` or `Count`, which are functions only before a parenthesis) and puts a definition with
     an operator in parentheses (`Total*2`).

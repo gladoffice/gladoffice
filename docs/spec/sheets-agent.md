@@ -235,7 +235,8 @@ answer "not available headless … use the GladOffice app".
   never rolls back the agent's step.
   As with every style change, Univer re-reads a cached text result's type (`="00123"`
   shows 123 until recalculated). Transpose swaps the target's size and shifts each formula by
-  its own cell's move. A filtered copy cannot transpose or paste formats. Headless, `formats`
+  its own cell's move. If a shifted formula would freeze the grid, Sheets refuses the copy and
+  tells the assistant why. A filtered copy cannot transpose or paste formats. Headless, `formats`
   is refused and `values` over formula cells is rejected (the CLI holds no formula results).
 - **removeDuplicates** `{sheetId, range, hasHeader?, columns?}` runs the ribbon's Remove
   Duplicates core (`remove-duplicates.ts`): first occurrence kept, text compared

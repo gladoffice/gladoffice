@@ -23,6 +23,11 @@ it('a formula cut to another sheet keeps its local name', async () => {
     ),
   )
   const b = await liveWorkbook(zipSync(parts))
+  b.sheet('Ledger').getRange('P3').setFormula('=SUM(Costs)')
+  b.sheet('Stock').getRange('P3').setFormula('=SUM(Costs)')
+  await b.settle()
+  expect(b.sheet('Ledger').getRange('P3').getValue()).toBe(4)
+  expect(b.sheet('Stock').getRange('P3').getValue()).toBe(15)
   await perform(b, { kind: 'rename', sheet: 'Ledger', to: 'Last Year' })
   const box = { r0: 0, c0: 15, r1: 1, c1: 15 }
   await perform(b, { kind: 'move', sheet: 'Last Year', box, toSheet: 'Stock', row: 0, column: 15 })
