@@ -152,6 +152,7 @@
         "app-builder-lib": "26.18.0",
         "electron": "45.7.0",
         "electron-builder": "26.18.0",
+        "sharp": "0.35.5",
       },
     },
     "apps/docs": {

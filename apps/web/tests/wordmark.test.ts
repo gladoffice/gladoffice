@@ -6,6 +6,7 @@ import { JSDOM } from 'jsdom'
 import { describe, expect, it } from 'vitest'
 import { siteChrome, sitePageFiles } from '../config/site-pages'
 import { SITE_DICTIONARIES, type SiteKey } from '../site'
+import { gladofficeLogo, gladofficeMark } from '../src/logo'
 import { BRAND_TOKEN, brandHtml, brandText, WORDMARK_HTML } from '../src/wordmark'
 
 const ROOT = resolve(import.meta.dirname, '..')
@@ -19,6 +20,28 @@ const STYLE_LANGS = Object.keys(SITE_DICTIONARIES)
 
 const options = { version: '1.2.3 (abc1234)', siteUrl: 'https://gladoffice.com/' }
 const files = await sitePageFiles(options)
+
+it('all vector copies of the mark share the same ring and smile', () => {
+  const copies = [
+    'web/public/gladoffice-logo.svg',
+    'web/public/gladoffice-logo-v.svg',
+    'web/public/favicon.svg',
+    'styles-site/public/favicon.svg',
+    'styles-site/src/components/GladMark.svelte',
+    'desktop/scripts/app-icon.svg',
+  ]
+  for (const svg of [
+    gladofficeLogo,
+    gladofficeMark,
+    ...copies.map((file) => read(`apps/${file}`)),
+  ]) {
+    const mark = JSDOM.fragment(svg)
+    expect(mark.querySelector('circle[cx="8"][cy="8"][r="7"][stroke-width="2"]')).not.toBeNull()
+    expect(
+      mark.querySelector('path[d="M5 9Q8 12 11 9"][stroke-width="1.5"][stroke-linecap="round"]'),
+    ).not.toBeNull()
+  }
+})
 
 describe('brand wordmark', () => {
   it('the brand wordmark markup is the same in Svelte and in HTML strings', () => {
