@@ -23,7 +23,7 @@ import {
   takeTextReroute,
   lastForeignPasteMode,
 } from '@gladoffice/docs-core/editor/paste-options'
-import { Slice as PmSlice, DOMParser as PmDOMParser } from '@tiptap/pm/model'
+import { Fragment, Slice as PmSlice, DOMParser as PmDOMParser } from '@tiptap/pm/model'
 import {
   caretFontSlots,
   fillMissingRunFonts,
@@ -64,8 +64,19 @@ Object.assign(pasteReader, {
 
 const NOTHING_READ = { source: '', html: '', missing: 0 }
 
+// Cells hold headings as paragraphs. A body heading would split the table to fit outside it.
+function cellParagraphs(view: EditorView, slice: PmSlice) {
+  if (!isInTable(view.state)) return slice
+  const { docHeading, docParagraph } = view.state.schema.nodes
+  const blocks = slice.content.content.map((node) =>
+    node.type === docHeading ? docParagraph.create(node.attrs, node.content) : node,
+  )
+  return new PmSlice(Fragment.from(blocks), slice.openStart, slice.openEnd)
+}
+
 /** Paste this document's own copy: whole blocks take the place of an empty paragraph. */
-function pasteOwn(view: EditorView, { content, openStart, openEnd }: PmSlice): boolean {
+function pasteOwn(view: EditorView, slice: PmSlice): boolean {
+  const { content } = slice
   const { tr, doc, selection } = view.state
   const from = selection.$from
   // rows, and a table inside a table, are the table editing's to paste
@@ -74,7 +85,7 @@ function pasteOwn(view: EditorView, { content, openStart, openEnd }: PmSlice): b
   const empty = selection.empty && from.depth === 1 && !from.parent.content.size
   if (empty && doc.type.validContent(content))
     tr.replaceWith(from.before(1), from.after(1), content)
-  else tr.replaceSelection(new PmSlice(content, openStart, openEnd))
+  else tr.replaceSelection(cellParagraphs(view, slice))
   moveBookmarks(tr, content, tr.mapping.map(selection.from, -1))
   view.dispatch(tr.scrollIntoView().setMeta('paste', true).setMeta('uiEvent', 'paste'))
   return true
@@ -134,7 +145,8 @@ export function createPasteHandling(
           view.state.tr.replaceWith(fromPosition.before(1), fromPosition.after(1), parsed.content),
         )
       } else {
-        view.dispatch(view.state.tr.replaceSelection(parser.parseSlice(dom.body)).scrollIntoView())
+        const slice = cellParagraphs(view, parser.parseSlice(dom.body))
+        view.dispatch(view.state.tr.replaceSelection(slice).scrollIntoView())
       }
       noteLinkedPictures(pictures.linked)
       return true
@@ -177,7 +189,7 @@ export function createPasteHandling(
       copied = []
       own = ownCopy(view, (...named) => copyBody(panels, copied, ...named), tracked)
       if (own) return own
-      const slice = freshDragCopy(dropped, view)
+      const slice = cellParagraphs(view, freshDragCopy(dropped, view))
       const mode = consumeForeignPaste()
       if (!mode || mode === 'text') return slice
       const schema = view.state.schema

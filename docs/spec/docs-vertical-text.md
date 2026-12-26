@@ -31,7 +31,9 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
   It stands at its turn in the text instead of at a fixed page offset.
 - A table stands sideways like the text, its columns as wide as its words ask, as a cell's width in
   the file would be the thickness of its row. On the sheets a row without room moves whole to the
-  next page. A row longer than a page continues between lines, at each cell's own line end.
+  next page. A row longer than a page continues at each cell's own line end unless it holds
+  footnotes. Then it breaks between lines at a common edge across the row, so each mark and
+  the room for its note stay on the same page.
   A repeated header stands beside the continued rows, at the edge where the lines begin. It takes
   no space above them.
 - A section with another text direction than the one before it starts on a new page, whatever its
@@ -129,8 +131,11 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 
 `table-row-split-merged.test.ts`: `a long vertical row continues each cell at its own line edge`.
 
-`vertical-notes-random.test.ts`: `random vertical text and its footnotes stand once, each page within its
-room`: 3,000 layouts of paragraphs, tables with short and overlong rows and whole boxes, with short and long notes, page breaks and kept blocks.
+`vertical-notes-random.test.ts`:
+
+- `random vertical text and its footnotes stand once, each page within its room` covers 3,000 layouts of paragraphs, tables with short and overlong rows and whole boxes, with short and long notes, page breaks and kept blocks.
+- `a long vertical row leaves room for a footnote on its last line`
+- `vertical cells with different line heights keep each footnote on its mark's page`
 
 `last-page-footnotes.test.ts`: `a vertical note that began on an earlier page shows its end on the
 last page`.

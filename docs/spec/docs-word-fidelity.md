@@ -797,8 +797,9 @@ range`.
   - A table cell is a flow of its own, recorded by the same rules, over several selected cells too;
     only a nested table deleted in it goes for good. The save writes a mark into the paragraph's own
     `w:pPr`; a format change rewrites the row. A deletion from text into a table cell, out of one
-    or between two is refused, as is a paste that would split a cell across rows. No revision
-    can hold either edit (`a paste that would split a cell across rows leaves the table intact`).
+    or between two is refused, as no revision can hold it. A heading pasted with other text
+    becomes a paragraph inside the cell, so the paste can be recorded without splitting the row
+    (`a tracked paste of a paragraph and a heading stays in the cell`).
     Merging cells is not recorded, as in Word:
     the text it brings into a cell stays there on Reject.
   - Three things follow Word, not the edit without tracking. Struck text keeps its paragraph, so after
