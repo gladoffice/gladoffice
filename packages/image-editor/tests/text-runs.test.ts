@@ -6,11 +6,31 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { commitText, restyleText, textAt, type TextSpec } from '../src/text/commit'
 import { layoutLines, type Measure } from '../src/text/layout'
-import { applyStyle, diffAt, diffText, fromRuns, normalize, rangeStyle, replaceRange, runsOf, splitAt, styleAt, type Run, type RunStyle } from '../src/text/runs'
+import {
+  applyStyle,
+  diffAt,
+  diffText,
+  fromRuns,
+  normalize,
+  rangeStyle,
+  replaceRange,
+  runsOf,
+  splitAt,
+  styleAt,
+  type Run,
+  type RunStyle,
+} from '../src/text/runs'
 import type { ToolContext } from '../src/tools/context'
 import { solid } from './harness'
 
-const A: RunStyle = { font: 'Arial', size: 10, bold: false, italic: false, underline: false, color: '#000000' }
+const A: RunStyle = {
+  font: 'Arial',
+  size: 10,
+  bold: false,
+  italic: false,
+  underline: false,
+  color: '#000000',
+}
 const B: RunStyle = { ...A, size: 20, color: '#ff0000' }
 const run = (text: string, style = A): Run => ({ text, style })
 const texts = (runs: Run[]) => runs.map((r) => r.text)
@@ -19,9 +39,14 @@ describe('runs', () => {
   it('runs model split and merge', () => {
     expect(texts(splitAt([run('Hello')], 2, 4))).toEqual(['He', 'll', 'o'])
     // empty runs go, neighbours of one style merge
-    expect(normalize([run(''), run('He'), run('llo'), run('!', B), run('?', B)])).toEqual([run('Hello'), run('!?', B)])
+    expect(normalize([run(''), run('He'), run('llo'), run('!', B), run('?', B)])).toEqual([
+      run('Hello'),
+      run('!?', B),
+    ])
     // a text source without runs is one run in its base style
-    expect(runsOf({ value: 'Hi', font: 'Arial', size: 10, bold: false, color: '#000000' })).toEqual([run('Hi')])
+    expect(runsOf({ value: 'Hi', font: 'Arial', size: 10, bold: false, color: '#000000' })).toEqual(
+      [run('Hi')],
+    )
     // back to a source: one style is no runs; several keep the first as the base
     expect(fromRuns([run('Hi')], B)).toEqual({ ...A, value: 'Hi' })
     expect(fromRuns([run('Hi'), run('!', B)], A).runs).toHaveLength(2)
@@ -33,7 +58,11 @@ describe('runs', () => {
 
   it('a style applied to a range changes only that range', () => {
     const out = applyStyle([run('one two three')], 4, 7, { color: '#ff0000', size: 20 })
-    expect(out).toEqual([run('one '), run('two', { ...A, color: '#ff0000', size: 20 }), run(' three')])
+    expect(out).toEqual([
+      run('one '),
+      run('two', { ...A, color: '#ff0000', size: 20 }),
+      run(' three'),
+    ])
     // applied back, the runs merge into one
     expect(applyStyle(out, 0, 13, { color: '#000000', size: 10 })).toEqual([run('one two three')])
   })
@@ -48,7 +77,11 @@ describe('runs', () => {
     expect(replaceRange(runs, 4, 4, 'e', styleAt(runs, 4, A))).toEqual([run('ab'), run('cde', B)])
     // a pending typing style (bold) on top of the caret's
     const pending = { ...styleAt(runs, 2, A), bold: true }
-    expect(replaceRange(runs, 2, 2, 'X', pending)).toEqual([run('ab'), run('X', { ...A, bold: true }), run('cd', B)])
+    expect(replaceRange(runs, 2, 2, 'X', pending)).toEqual([
+      run('ab'),
+      run('X', { ...A, bold: true }),
+      run('cd', B),
+    ])
     // replacing a range
     expect(replaceRange(runs, 1, 3, 'Z', A)).toEqual([run('aZ'), run('d', B)])
   })
@@ -64,7 +97,11 @@ describe('runs', () => {
 
 describe('line layout', () => {
   /** a font whose ascent is 0.8 and descent 0.2 of its size, each character half the size wide */
-  const measure: Measure = (text, s) => ({ width: text.length * s.size * 0.5, ascent: s.size * 0.8, descent: s.size * 0.2 })
+  const measure: Measure = (text, s) => ({
+    width: text.length * s.size * 0.5,
+    ascent: s.size * 0.8,
+    descent: s.size * 0.2,
+  })
 
   it('two sizes on one line share one baseline', () => {
     const [line, next] = layoutLines([run('ab'), run('cd\n', B), run('e')], 5, 100, measure, A)
@@ -94,7 +131,9 @@ describe('a text layer restyled', () => {
 
   function stubText() {
     const fills: { text: string; color: string; font: string }[] = []
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
+      this: HTMLCanvasElement,
+    ) {
       const data = new Uint8ClampedArray(this.width * this.height * 4)
       const state: Record<string, unknown> = {}
       return new Proxy(
@@ -105,7 +144,11 @@ describe('a text layer restyled', () => {
             data[3] = 255
             fills.push({ text, color: String(state.fillStyle), font: String(state.font) })
           },
-          getImageData: (_x: number, _y: number, w: number, h: number) => ({ width: w, height: h, data: new Uint8ClampedArray(data) }),
+          getImageData: (_x: number, _y: number, w: number, h: number) => ({
+            width: w,
+            height: h,
+            data: new Uint8ClampedArray(data),
+          }),
         },
         {
           get: (t, k: string) => (k in t ? t[k as keyof typeof t] : (state[k] ?? (() => {}))),
@@ -120,7 +163,16 @@ describe('a text layer restyled', () => {
     stubText()
     const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
     const ctx = { doc, t: (k: string) => k } as unknown as ToolContext
-    const spec: TextSpec = { x: 2, y: 2, value: 'one', font: 'Arial', size: 8, bold: false, color: '#000000', box: { extra: {}, css: '' } }
+    const spec: TextSpec = {
+      x: 2,
+      y: 2,
+      value: 'one',
+      font: 'Arial',
+      size: 8,
+      bold: false,
+      color: '#000000',
+      box: { extra: {}, css: '' },
+    }
     await commitText(ctx, spec)
     await commitText(ctx, { ...spec, value: 'two' })
     const [, one, two] = doc.layers
@@ -144,14 +196,28 @@ describe('a text layer restyled', () => {
     const fills = stubText()
     const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
     const ctx = { doc, t: (k: string) => k } as unknown as ToolContext
-    const spec: TextSpec = { x: 2, y: 2, value: 'one two', font: 'Arial', size: 8, bold: false, color: '#000000', runs: [run('one '), run('two', B)], box: { extra: {}, css: '' } }
+    const spec: TextSpec = {
+      x: 2,
+      y: 2,
+      value: 'one two',
+      font: 'Arial',
+      size: 8,
+      bold: false,
+      color: '#000000',
+      runs: [run('one '), run('two', B)],
+      box: { extra: {}, css: '' },
+    }
     await commitText(ctx, spec)
     const layer = doc.layers[1]!
     const steps = doc.history.steps.length
     // a slider drag: three changes at once, one step
     const restyle = (size: number) => {
       const at = textAt(layer)
-      return restyleText(ctx, layer, { ...at, size, runs: runsOf(at).map((r) => ({ ...r, style: { ...r.style, size } })) })
+      return restyleText(ctx, layer, {
+        ...at,
+        size,
+        runs: runsOf(at).map((r) => ({ ...r, style: { ...r.style, size } })),
+      })
     }
     void restyle(12)
     void restyle(14)
