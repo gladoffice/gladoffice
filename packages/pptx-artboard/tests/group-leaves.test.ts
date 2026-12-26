@@ -180,7 +180,8 @@ const text: Cases<TextElement> = {
   columnGap: [20],
   field: ['slide-number', 'date'],
   fieldType: ['datetime1'],
-  footer: ['text'],
+  // (only a box of the slide itself is a Header and Footer box)
+  footer: [],
   // (PowerPoint groups no placeholder)
   placeholder: [],
   navState: [{ style: 'pill' }],
