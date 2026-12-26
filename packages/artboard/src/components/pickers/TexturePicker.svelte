@@ -203,6 +203,11 @@
     gap: 0.375rem;
   }
 
+  /* the three blend modes are wider than the popover in German */
+  .section + :global(.segmented) {
+    flex-wrap: wrap;
+  }
+
   .texture {
     height: 2.5rem;
     overflow: hidden;

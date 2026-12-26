@@ -174,17 +174,10 @@
   /* Only the fields scroll, leaving Brush settings its own space at the end. */
   .pe-brush-fields {
     flex: 1;
+    align-self: stretch;
   }
   .pe-brush-settings-button {
-    display: inline-grid;
-    place-items: center;
     width: 28px;
-    height: 28px;
-    cursor: pointer;
-    color: inherit;
-    border: 1px solid transparent;
-    border-radius: var(--radius-sm);
-    background: var(--surface-subtle);
   }
   .pe-brush-settings-button:hover {
     background: var(--bg-hover);
