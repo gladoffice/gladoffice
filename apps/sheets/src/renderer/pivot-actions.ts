@@ -20,12 +20,7 @@ import { pivotWithDefinition } from '@gladoffice/xlsx-gateway/glad/pivot-definit
 import type { WorkbookFile, WorkbookPivotDefinition } from '../shared/desktop-api'
 import { journalSize, recordPivotCacheRefresh, recordPivotRefreshUpdate } from './edit-journal'
 import { t, type StringKey } from './i18n/locale'
-import {
-  isPivotShowOption,
-  type OoXmlPivotConfig,
-  type PivotEditSeed,
-  type PivotField,
-} from './dialog-models'
+import { isPivotShowOption, type PivotEditSeed, type PivotField } from './dialog-models'
 import type {
   PivotFieldPicker,
   PivotFilterKind,
@@ -45,12 +40,7 @@ import {
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 import { inOneStep } from './undo-batch'
 import { pushVisualUndo } from './univer-sync'
-import {
-  applyAiPivotAdd,
-  applyGrownPivotOutput,
-  pivotConfigToOpParts,
-  readPivotSourceGrid,
-} from './workbook-ops'
+import { applyGrownPivotOutput, readPivotSourceGrid } from './workbook-ops'
 
 /// A3 editing of an existing pivot: context locked when the dialog opens, used
 /// on Apply.
@@ -286,38 +276,6 @@ export function pivotFieldOptions(
   }))
 }
 
-export function handleCreatePivot(
-  ctx: PivotActionContext,
-  config: OoXmlPivotConfig,
-): string | null {
-  const runtime = ctx.univerRef.current
-  if (!runtime) return t('appWorkbookNotReady')
-  const workbook = runtime.univerAPI.getActiveWorkbook()
-  const worksheet = workbook?.getActiveSheet()
-  if (!workbook || !worksheet) return t('appOpenWorkbookFirst')
-  const state = ctx.lazyWorkbookRef.current
-  if (!state) return t('appOpenXlsxFirst')
-  const sheetId = worksheet.getSheetId()
-  const parts = pivotConfigToOpParts(config, pivotFieldOptions(ctx, config.sourceRange))
-  if (typeof parts === 'string') return parts
-  try {
-    inOneStep(runtime, state, () =>
-      applyAiPivotAdd(runtime, state, {
-        op: 'add_pivot',
-        sheetId,
-        sourceRange: config.sourceRange,
-        targetCell: config.targetCell || 'A1',
-        ...parts,
-      }),
-    )
-    ctx.setPendingEdits(journalSize(state.editJournal), `${sheetId} a new pivot table`)
-    ctx.setMessage(t('appPivotCreated', { cell: config.targetCell || 'A1' }))
-    return null
-  } catch (e) {
-    return e instanceof Error ? e.message : t('appPivotCreateFailed')
-  }
-}
-
 /// A3 editing of an existing pivot: pivot under the cursor → dialog prefill
 /// context. When it returns null, the reason was already shown via setMessage.
 /// The context is also stored in a ref for Apply.
@@ -423,47 +381,6 @@ export function pivotEditTarget(
         targetCell: `${columnLabel(bounds.startColumn)}${bounds.startRow + 1}`,
       },
     },
-  }
-}
-
-export function handleEditPivotApply(
-  ctx: PivotActionContext,
-  config: OoXmlPivotConfig,
-): string | null {
-  const runtime = ctx.univerRef.current
-  const state = ctx.lazyWorkbookRef.current
-  const context = ctx.pivotEditContextRef.current
-  if (!runtime || !state || !context) return t('appWorkbookNotReady')
-  const parts = pivotConfigToOpParts(config, context.fields)
-  if (typeof parts === 'string') return parts
-  try {
-    inOneStep(runtime, state, () => {
-      applyAiPivotAdd(
-        runtime,
-        state,
-        {
-          op: 'add_pivot',
-          sheetId: context.sourceSheetId,
-          ...(context.targetSheetId === context.sourceSheetId
-            ? {}
-            : { targetSheetId: context.targetSheetId }),
-          sourceRange: context.sourceRange,
-          targetCell: config.targetCell,
-          ...parts,
-        },
-        {
-          pivotPath: context.pivotPath,
-          cachePath: context.cachePath,
-          oldBounds: context.oldBounds,
-        },
-      )
-      panelsAfterPivotEdit(ctx, context.pivotPath)
-    })
-    ctx.setPendingEdits(journalSize(state.editJournal), `${context.targetSheetId} pivot table`)
-    ctx.setMessage(t('appPivotLayoutUpdated'))
-    return null
-  } catch (error) {
-    return error instanceof Error ? error.message : t('appPivotEditFailed')
   }
 }
 

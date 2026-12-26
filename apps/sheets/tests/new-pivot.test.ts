@@ -13,9 +13,7 @@ import { t } from '../src/renderer/i18n/locale'
 import { applyChangePlan, planFromOps } from '../src/renderer/op-executor'
 import type { PivotFieldPicker, SlicerUiState } from '../src/renderer/panel-models'
 import {
-  handleCreatePivot,
   handleCreateSlicer,
-  handleEditPivotApply,
   handleOpenSlicerPicker,
   handleRefreshAllPivots,
   handleRefreshPivot,
@@ -23,6 +21,7 @@ import {
   pivotEditInitial,
   type PivotActionContext,
 } from '../src/renderer/pivot-actions'
+import { handleCreatePivot, handleEditPivotApply } from '../src/renderer/pivot-dialog-actions'
 import {
   pivotDefinition,
   pivotDefinitionsOf,

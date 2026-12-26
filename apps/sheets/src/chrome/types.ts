@@ -12,6 +12,7 @@ import type {
 } from '@gladoffice/xlsx-gateway/domain/chart-recommend'
 import type { ChartSeriesVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { DataToolsContext } from '../renderer/data-tools-actions'
+import type { PivotActionContext } from '../renderer/pivot-actions'
 import type { PdfExportRequest, WorkbookExportCsvRequest } from '../shared/desktop-api'
 import type {
   AdvancedFilterColumn,
@@ -19,7 +20,6 @@ import type {
   DefinedNameAction,
   DefinedNameRow,
   HeaderFooterResult,
-  OoXmlPivotConfig,
   PivotEditSeed,
   PivotField,
   SubtotalConfig,
@@ -206,10 +206,10 @@ export interface ChromeActions {
   definedNameAction(action: DefinedNameAction): string | null
   pivotFields(sourceRange?: string): PivotField[]
   sourceRange(): string
-  createPivot(config: OoXmlPivotConfig): string | null
+  /** as dataTools, for the PivotTable dialog */
+  pivots(): PivotActionContext
   /// null when the selection is not an editable pivot (the controller says why).
   pivotEditSeed(): PivotEditSeed | null
-  editPivot(config: OoXmlPivotConfig): string | null
   refreshPivot(): string | null
   activeCell(): string
   anchorValue(): number | string | null

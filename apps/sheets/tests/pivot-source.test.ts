@@ -4,10 +4,10 @@ import { describe, expect, it, vi } from 'vitest'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
   getSourceRange,
-  handleCreatePivot,
   pivotFieldOptions,
   type PivotActionContext,
 } from '../src/renderer/pivot-actions'
+import { handleCreatePivot } from '../src/renderer/pivot-dialog-actions'
 import type { OoXmlPivotConfig } from '../src/renderer/dialog-models'
 import { applyAiPivotAdd } from '../src/renderer/workbook-ops'
 import { createEditJournal } from '../src/renderer/edit-journal'

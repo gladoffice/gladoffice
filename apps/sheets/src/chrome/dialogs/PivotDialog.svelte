@@ -14,6 +14,7 @@
     PivotValueFilterOption,
     PivotValueSpec,
   } from '../../renderer/dialog-models'
+  import { handleCreatePivot, handleEditPivotApply } from '../../renderer/pivot-dialog-actions'
   import { getChrome } from '../context'
   import Dropdown from '@gladoffice/ui/svelte/Dropdown.svelte'
   import type { SheetsKey } from '../i18n'
@@ -166,7 +167,7 @@
       values: values.map(({ filter: _filter, ...spec }) => spec),
       targetCell: targetCell.trim() || 'A1',
     })
-    error = editing ? chrome.actions.editPivot(config) : chrome.actions.createPivot(config)
+    error = (editing ? handleEditPivotApply : handleCreatePivot)(chrome.actions.pivots(), config)
     if (error === null) chrome.closeDialog()
   }
 </script>

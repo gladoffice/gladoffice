@@ -2,10 +2,13 @@
 // @vitest-environment jsdom
 // The PivotTable dialog: a value filter belongs to its value row, so removing an
 // earlier value keeps the filter on the value it was set for.
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import PivotDialog from '../src/chrome/dialogs/PivotDialog.svelte'
 import type { OoXmlPivotConfig } from '../src/renderer/dialog-models'
+import { handleCreatePivot } from '../src/renderer/pivot-dialog-actions'
 import { click, mountChromePart, type Mounted } from './chrome-harness'
+
+vi.mock('../src/renderer/pivot-dialog-actions', () => ({ handleCreatePivot: vi.fn() }))
 
 let mounted: Mounted | undefined
 afterEach(() => {
@@ -20,6 +23,10 @@ function pick(dropdown: HTMLElement, value: string): void {
 
 function openDialog(): { target: HTMLElement; created: () => OoXmlPivotConfig | undefined } {
   let created: OoXmlPivotConfig | undefined
+  vi.mocked(handleCreatePivot).mockImplementation((_, config) => {
+    created = config
+    return null
+  })
   mounted = mountChromePart(
     PivotDialog,
     {},
@@ -31,10 +38,7 @@ function openDialog(): { target: HTMLElement; created: () => OoXmlPivotConfig | 
           { label: 'Sales', colIndex: 1 },
           { label: 'Cost', colIndex: 2 },
         ],
-        createPivot: (config) => {
-          created = config
-          return null
-        },
+        pivots: vi.fn(),
       },
     },
   )
