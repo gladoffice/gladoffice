@@ -3267,6 +3267,7 @@ function transformWorksheetCells<T>(
   if (cellItems.size === 0) return worksheetXml
   worksheetXml = inferWorksheetAddresses(worksheetXml)
   const remainingRows = new Map(cellItems)
+  const unsetRow = ours.unsetRow(worksheetXml)
   const targetRows = [...cellItems.keys()].sort((left, right) => left - right)
   const buildRow = (rowNumber: number): string => {
     const rowItems = remainingRows.get(rowNumber)
@@ -3276,7 +3277,7 @@ function transformWorksheetCells<T>(
       .sort((left, right) => left[0] - right[0])
       .map(([column, item]) => applyItem('', rowNumber, column, item))
       .filter((cellXml) => cellXml !== '')
-    return cells.length === 0 ? '' : `<row r="${rowNumber}">${cells.join('')}</row>`
+    return cells.length === 0 ? '' : `<row r="${rowNumber}"${unsetRow}>${cells.join('')}</row>`
   }
 
   const openIndex = worksheetXml.indexOf('<sheetData')

@@ -513,6 +513,7 @@ impl WorkbookSessions {
                 column_widths: dimensions.column_widths,
                 default_row_height: dimensions.default_row_height,
                 default_row_height_fixed: dimensions.default_row_height_fixed,
+                hidden_row_runs: dimensions.hidden_row_runs,
                 default_column_width: dimensions.default_column_width,
                 base_column_width: dimensions.base_column_width,
                 freeze: dimensions.freeze,

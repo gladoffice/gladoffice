@@ -2935,6 +2935,20 @@ it where the cell is` in `undo-delete-save.test.ts`.
   first ones (`patches/@univerjs%2Fsheets@0.25.1.patch`). Acceptance: `undo-steps.test.ts`,
   which compares the saved file for each edit after Undo, Redo and Undo, and
   `pivot-dialog-panels.test.ts`; in a browser, `sheets-clipboard.nightly.spec.ts`.
+- **Hidden rows without an element (2026-12-26):** a sheet whose unused rows are hidden to its
+  end has `<sheetFormatPr zeroHeight="1">`: every row without a `<row>` is hidden. The reader
+  gives those rows as runs in the sheet's metadata (`hiddenRowRuns`,
+  `native/xlsx-engine/src/glad/hidden_rows.rs`), never row by row, and reads such a sheet to its
+  end, whatever its `<dimension>` says. The grid hides the rows it has before the first
+  picture is measured, and those it grows by later; a row the person showed stays shown. New
+  columns take their `<col>` the same way: hidden, width and style
+  (`univer-sync/file-lines.ts`). A save leaves `zeroHeight`, gives a shown or an inserted row an
+  element of its own, and hides the element it must make for a cell written into a hidden row.
+  Unhide reaches the rows the grid has, so the rows below stay hidden. Known limit: hidden rows
+  with elements below the last row of a `<dimension>` of 10,000 cells or more are not read.
+  Acceptance (`apps/sheets/tests/hidden-tail-live.test.ts`):
+  `a sheet that hides the rows it does not name keeps them hidden`,
+  `hidden rows with an element, and hidden columns past the grid, stay hidden`.
 - **Pasted HTML (2026-10-15):** a paste requests nothing from another origin, whatever
   headers the host serves. Univer reads clipboard HTML in an inert document, but its grid
   converter then puts the HTML's `<style>` into the live page to read the rules, and an

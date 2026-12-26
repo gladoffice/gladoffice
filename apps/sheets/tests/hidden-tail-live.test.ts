@@ -1,0 +1,87 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// docs/spec/editors/spreadsheet.md, Hidden rows without an element
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import { afterEach, expect, it } from 'vitest'
+import { keepSizes } from '../src/renderer/workbook-visuals/install'
+import { keptSizes } from '../src/renderer/visual-state'
+import { madeWorkbook } from './helpers/edit-workbook'
+import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
+
+afterEach(closeWorkbooks)
+
+const PART = 'xl/worksheets/sheet1.xml'
+/** Data in A1:D10; `head` goes before the rows, `rows` after them. */
+const book = (head: string, rows = '') => {
+  const files = unzipSync(madeWorkbook())
+  const xml = strFromU8(files[PART]!).replace('<sheetData>', `${head}<sheetData>`)
+  files[PART] = strToU8(xml.replace('</sheetData>', `${rows}</sheetData>`))
+  return zipSync(files)
+}
+
+type Live = Awaited<ReturnType<typeof liveWorkbook>>
+/** The hidden lines of Data as `first-last`, numbered from 1. */
+function hidden(live: Live, axis: 'row' | 'column' = 'row') {
+  const sheet = live.sheet('Data').getSheet()
+  const [count, shown] =
+    axis === 'row'
+      ? [sheet.getRowCount(), (line: number) => sheet.getRowVisible(line)]
+      : [sheet.getColumnCount(), (line: number) => sheet.getColVisible(line)]
+  const runs: [number, number][] = []
+  for (let line = 0; line < count; line += 1) {
+    if (shown(line)) continue
+    if (runs.at(-1)?.[1] === line) runs.at(-1)![1] = line + 1
+    else runs.push([line + 1, line + 1])
+  }
+  return runs.map((run) => run.join('-')).join(' ')
+}
+const grow = async (live: Live, rowCount: number, columnCount: number) => {
+  await live.run('sheet.mutation.set-worksheet-row-count', { ...live.at('Data'), rowCount })
+  await live.run('sheet.mutation.set-worksheet-column-count', { ...live.at('Data'), columnCount })
+}
+const ZERO = '<sheetFormatPr defaultRowHeight="15" zeroHeight="1"/>'
+
+it('a sheet that hides the rows it does not name keeps them hidden', async () => {
+  // a dimension of 10,000 cells is taken at its word on other sheets
+  const live = await liveWorkbook(book(`<dimension ref="A1:J1000"/>${ZERO}`))
+  expect(live.state().file.sheets[0]!.hiddenRowRuns).toEqual([{ startRow: 10, endRow: 1_048_575 }])
+  expect(hidden(live)).toBe('11-1000')
+
+  const anchor = { fromRow: 8, toRow: 20, fromColumn: 0, toColumn: 2, editAs: 'oneCell' }
+  const offsets = { fromRowOffset: 0, toRowOffset: 0, fromColumnOffset: 0, toColumnOffset: 0 }
+  const picture = { anchor: { ...anchor, ...offsets, explicitTo: true } }
+  keepSizes(live.sheet('Data'), [picture] as never, () => true)
+  expect(keptSizes.get(picture.anchor)!.height).toBe(2 * live.sheet('Data').getRowHeight(0))
+
+  await grow(live, 1400, 26)
+  expect(hidden(live)).toBe('11-1400')
+  const ranges = [{ startRow: 10, endRow: 11, startColumn: 0, endColumn: 25 }]
+  await live.run('sheet.command.set-specific-rows-visible', { ...live.at('Data'), ranges })
+  expect(hidden(live)).toBe('13-1400')
+  await live.run('univer.command.undo')
+  expect(hidden(live)).toBe('11-1400')
+  await live.run('univer.command.redo')
+
+  live.sheet('Data').insertRows(4, 1)
+  await grow(live, 1600, 26)
+  expect(hidden(live)).toBe('14-1600')
+  live.sheet('Data').getRange('A30').setValue(5)
+  const again = await liveWorkbook(await live.save())
+  expect(hidden(again)).toBe('14-1001')
+  expect(again.cell('Data', 'A30')).toBe(5)
+}, 60_000)
+
+it('hidden rows with an element, and hidden columns past the grid, stay hidden', async () => {
+  const cols = '<cols><col min="5" max="16384" width="0" hidden="1" customWidth="1"/></cols>'
+  const rows = Array.from({ length: 30 }, (_, n) => `<row r="${n + 11}" hidden="1"/>`).join('')
+  const bytes = book(cols, rows)
+  const live = await liveWorkbook(bytes)
+  expect(hidden(live, 'column')).toBe('5-26')
+  await grow(live, 1400, 78)
+  expect(hidden(live)).toBe('11-40')
+  expect(hidden(live, 'column')).toBe('5-78')
+  live.sheet('Data').getRange('A1').setValue(5)
+  const saved = strFromU8(unzipSync(await live.save())[PART]!)
+  expect(saved).toContain(cols)
+  expect(saved).toContain(rows)
+}, 60_000)

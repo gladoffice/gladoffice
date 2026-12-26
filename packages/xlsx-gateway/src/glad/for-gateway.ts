@@ -2,6 +2,7 @@
 // What gateway/xlsx-gateway.ts takes from us, by one import: a merge of upstream's import list stays small.
 export { besideCustomViews, placeSheetChild } from './sheet-children'
 export { withStoredRows } from './table-references'
+export { unsetRow } from './batched-ops'
 export { pivotCacheReadsFromTable } from './pivot-sources'
 export { readAttribute, renameSheetElement } from './sheet-list'
 export type { CfKeptRule, ShownCfRules } from './cf-rules'

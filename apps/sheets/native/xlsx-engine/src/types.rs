@@ -92,6 +92,9 @@ pub struct SheetMetadata {
     /// Excel keeps wrap rows without their own ht at the default (clipped)
     /// instead of auto-fitting them on open.
     pub default_row_height_fixed: bool,
+    /// sheetFormatPr/@zeroHeight: the rows without an element, which are hidden.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub hidden_row_runs: Vec<crate::glad::hidden_rows::RowRun>,
     pub default_column_width: Option<f64>,
     /// sheetFormatPr/@baseColWidth — Excel derives its built-in default
     /// column width from this (default 8) when defaultColWidth is absent.

@@ -195,7 +195,7 @@ export function applyStructuralOps(
 ): string {
   let xml = ops.length === 0 ? worksheetXml : inferWorksheetAddresses(worksheetXml)
   let outlineTouched = false
-  for (const run of batched.opRuns(ops)) {
+  for (const run of batched.opRuns(ops, xml)) {
     const op = run[0]!
     if (isCellMove(op)) throw new StructuralShiftError('Cells move by moveCells — aborted.')
     if ('start' in op) {

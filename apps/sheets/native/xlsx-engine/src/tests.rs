@@ -334,6 +334,7 @@ fn rejects_oversized_ranges() {
         column_widths: Vec::new(),
         default_row_height: None,
         default_row_height_fixed: false,
+        hidden_row_runs: Vec::new(),
         default_column_width: None,
         base_column_width: None,
         freeze: None,
@@ -905,6 +906,7 @@ fn omits_empty_sparklines_field_from_metadata_json() {
         column_widths: Vec::new(),
         default_row_height: None,
         default_row_height_fixed: false,
+        hidden_row_runs: Vec::new(),
         default_column_width: None,
         base_column_width: None,
         freeze: None,
@@ -3705,6 +3707,8 @@ fn zero_default_sizes_normalize_to_none() {
     assert_eq!(metadata.sheets[0].default_column_width, None);
     assert_eq!(metadata.sheets[0].default_row_height, Some(12.75));
     assert!(metadata.sheets[0].default_row_height_fixed);
+    let runs = &metadata.sheets[0].hidden_row_runs;
+    assert_eq!((runs.len(), runs[0].start_row, runs[0].end_row), (1, 1, 1_048_575));
 }
 
 /// Shared-formula followers (`<f t="shared" si="N"/>`) must

@@ -259,6 +259,7 @@ pub(crate) struct SheetDimensions {
     pub(crate) outline_level_col: u8,
     pub(crate) outline_summary_below: bool,
     pub(crate) outline_summary_right: bool,
+    pub(crate) hidden_row_runs: Vec<glad::hidden_rows::RowRun>,
     trusted_extent: bool,
 }
 
@@ -346,6 +347,7 @@ fn read_sheet_dimensions_inner(
     let mut column_widths = Vec::new();
     let mut default_row_height = None;
     let mut default_row_height_fixed = false;
+    let mut hidden_rows = glad::hidden_rows::HiddenRows::default();
     let mut default_column_width = None;
     let mut base_column_width = None;
     let mut freeze = None;
@@ -443,6 +445,10 @@ fn read_sheet_dimensions_inner(
                     attribute_value(&reader, &element, "customHeight")?.as_deref(),
                     Some("1") | Some("true")
                 );
+                hidden_rows.zero_height = matches!(
+                    attribute_value(&reader, &element, "zeroHeight")?.as_deref(),
+                    Some("1") | Some("true")
+                );
                 default_column_width = attribute_value(&reader, &element, "defaultColWidth")?
                     .and_then(|value| value.parse::<f64>().ok())
                     .filter(|value| *value > 0.0);
@@ -530,6 +536,8 @@ fn read_sheet_dimensions_inner(
                     // sheet's last column or row (A1:XFD32, Yozo) declares the
                     // whole sheet, not the used range. A trusted ref still
                     // walks the cells, count-only, within the counting budget.
+                    // With zeroHeight only the rows themselves say which are shown.
+                    && !hidden_rows.zero_height
                     && dimensions.is_some_and(|(rows, columns)| {
                         rows > 1
                             && columns > 1
@@ -568,6 +576,7 @@ fn read_sheet_dimensions_inner(
                 first_row = false;
                 next_column = 0;
                 maximum_row = maximum_row.max(current_row);
+                hidden_rows.seen(current_row);
             }
             Event::Start(element) if element.local_name().as_ref() == "c" => {
                 let ((row, column), styled) =
@@ -651,6 +660,7 @@ fn read_sheet_dimensions_inner(
         outline_level_col,
         outline_summary_below,
         outline_summary_right,
+        hidden_row_runs: hidden_rows.finish(),
         trusted_extent: dimension_trusted,
     })
 }

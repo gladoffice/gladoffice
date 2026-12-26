@@ -20,9 +20,23 @@ export const isRowAttributeOp = (op: StructuralOp): op is RowAttributeOp =>
   op.kind.startsWith('set-row')
 export const isMergeOp = (op: StructuralOp): op is MergeOp => 'range' in op
 
+/** What a row without an element has: a sheet with `zeroHeight` hides every such row. */
+export function unsetRow(xml: string): string {
+  const head = xml.slice(0, xml.indexOf('<sheetData'))
+  return /<sheetFormatPr\b[^>]*\szeroHeight="(?:1|true)"/.test(head) ? ' hidden="1"' : ''
+}
+
 /** The operations in their order, neighbours that share a pass together. */
-export function opRuns(ops: readonly StructuralOp[]): StructuralOp[][] {
+export function opRuns(given: readonly StructuralOp[], xml = ''): StructuralOp[][] {
   const runs: StructuralOp[][] = []
+  // an inserted row is shown, so there it needs an element
+  const ops = !unsetRow(xml)
+    ? given
+    : given.flatMap((op): StructuralOp[] => {
+        if (op.kind !== 'insert-rows') return [op]
+        const end = op.index + op.count - 1
+        return [op, { kind: 'set-rows-hidden', start: op.index, end, hidden: false }]
+      })
   for (const op of ops) {
     const last = runs.at(-1)
     if (last && [isRowAttributeOp, isMergeOp].some((is) => is(op) && is(last[0]!))) last.push(op)
@@ -52,7 +66,7 @@ function withRowOp(attributes: string, op: RowAttributeOp): string {
 
 /**
  * Sets heights, visibility and outline levels on the rows. A row the file has no element for
- * is made only when it keeps an attribute; a span past the grid's end is cut there.
+ * is made only when it is to differ from one without; a span past the grid's end is cut there.
  */
 export function applyRowAttributes(xml: string, ops: readonly RowAttributeOp[]): string {
   const byStart = ops.map((_, index) => index).sort((a, b) => ops[a]!.start - ops[b]!.start)
@@ -68,11 +82,12 @@ export function applyRowAttributes(xml: string, ops: readonly RowAttributeOp[]):
     return open.reduce((text, index) => withRowOp(text, ops[index]!), attributes)
   }
   let row = 0
+  const unset = unsetRow(xml)
   const missingRows = (until: number): string => {
     let made = ''
     while (row < until) {
-      const attributes = rowAttributes('', row)
-      if (attributes) made += `<row r="${row + 1}"${attributes}/>`
+      const attributes = rowAttributes(unset, row)
+      if (attributes !== unset) made += `<row r="${row + 1}"${attributes}/>`
       const next = byStart[nextOp]
       row = open.length > 0 ? row + 1 : next === undefined ? until : ops[next]!.start
     }

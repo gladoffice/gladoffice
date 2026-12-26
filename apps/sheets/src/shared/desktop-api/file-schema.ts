@@ -182,6 +182,17 @@ const worksheetMetadataSchema = z
     /// wrap rows without their own ht are NOT auto-fit on open. Optional for
     /// compatibility with an older sidecar binary.
     defaultRowHeightFixed: z.boolean().optional(),
+    /// Rows a sheet with zeroHeight hides by not naming them, to the sheet's last row.
+    hiddenRowRuns: z
+      .array(
+        z
+          .object({
+            startRow: z.number().int().nonnegative(),
+            endRow: z.number().int().nonnegative(),
+          })
+          .strict(),
+      )
+      .optional(),
     defaultColumnWidth: z.number().nonnegative().nullable(),
     /// sheetFormatPr/@baseColWidth — the built-in default column width is
     /// derived from this (default 8) when defaultColWidth is absent.

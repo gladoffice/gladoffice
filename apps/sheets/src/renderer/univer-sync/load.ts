@@ -7,6 +7,7 @@ import {
   BorderStyleTypes,
   HorizontalAlign,
   type IColumnData,
+  type IRowData,
 } from '@univerjs/core'
 import { HT_DISTRIBUTED, HT_DISTRIBUTED_LAST, VT_DISTRIBUTED } from '../distributed-align'
 import type { CellFormatPatch, StyleColorInput } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
@@ -341,12 +342,13 @@ export function loadWorkbookSkeleton(runtime: UniverRuntime | null, file: Workbo
           sheet.columnCount,
           visualColumnCount,
         )
+        const rowCount = Math.max(MINIMUM_SHEET_ROW_COUNT, sheet.rowCount, visualRowCount)
         return [
           sheet.id,
           {
             id: sheet.id,
             name: sheet.name,
-            rowCount: Math.max(MINIMUM_SHEET_ROW_COUNT, sheet.rowCount, visualRowCount),
+            rowCount,
             columnCount,
             hidden: sheet.hidden ? BooleanNumber.TRUE : BooleanNumber.FALSE,
             showGridlines: sheet.showGridLines ? BooleanNumber.TRUE : BooleanNumber.FALSE,
@@ -372,6 +374,7 @@ export function loadWorkbookSkeleton(runtime: UniverRuntime | null, file: Workbo
             // a sheet authored at 70% opens cropped to the 100% viewport.
             ...(sheet.zoomScale === undefined ? {} : { zoomRatio: sheet.zoomScale / 100 }),
             columnData: createColumnData(sheet, file.styles, columnCount),
+            rowData: createRowData(sheet, rowCount),
             cellData: {},
           },
         ]
@@ -509,6 +512,18 @@ export function measureNormalFontMdw(file: WorkbookFile): number {
   } catch {
     return 7
   }
+}
+
+/// The file's runs reach the sheet's last row; only the rows the grid has get a record.
+export function createRowData(
+  sheet: WorkbookFile['sheets'][number],
+  rowCount: number,
+): Record<number, Partial<IRowData>> {
+  const data: Record<number, Partial<IRowData>> = {}
+  for (const { startRow, endRow } of sheet.hiddenRowRuns ?? [])
+    for (let row = startRow; row <= Math.min(endRow, rowCount - 1); row += 1)
+      data[row] = { hd: BooleanNumber.TRUE }
+  return data
 }
 
 export function createColumnData(

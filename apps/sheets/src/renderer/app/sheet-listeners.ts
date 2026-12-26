@@ -29,6 +29,7 @@ import {
   installFilterRows,
   moveFilters,
 } from '../univer-sync/grid-filters'
+import { dressNewLines } from '../univer-sync/file-lines'
 import { movePivotSources } from '../sheet-pivots'
 import { renameChartRefsForSheet } from '../workbook-ops'
 import { placeOf, type GridChange } from './change-place'
@@ -154,6 +155,8 @@ export function installJournalListener(deps: JournalListenerDeps) {
   return runtime.univerAPI.addEvent(runtime.univerAPI.Event.CommandExecuted, (event) => {
     if (event.id === SET_RANGE_VALUES_MUTATION || event.id === 'sheet.mutation.set-filter-range')
       holdTableFilter(runtime, lazyWorkbookRef, event)
+    if (/^sheet\.mutation\.set-worksheet-(row|column)-count$/.test(event.id))
+      dressNewLines(runtime, lazyWorkbookRef.current, event.params)
     if (journalSuppression.active) return
     // The formula engine re-applies cached results with these execution
     // options; they are derived state, never user edits.
