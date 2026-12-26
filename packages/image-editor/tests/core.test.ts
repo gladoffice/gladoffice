@@ -104,6 +104,25 @@ describe('history', () => {
     expect(big.size).toBe(2)
   })
 
+  it('replaceLast evicts older steps past the byte ceiling without evicting the replaced step', () => {
+    const steps = new History(10, 25)
+    const log: string[] = []
+    const step = (name: string, bytes: number) => ({
+      label: 'brush' as const,
+      bytes,
+      undo: () => log.push(name),
+      redo() {},
+    })
+    steps.push(step('a', 10))
+    steps.push(step('b', 10))
+    steps.replaceLast(step('b2', 20))
+    expect([steps.size, steps.bytes]).toEqual([1, 20])
+    steps.replaceLast(step('b3', 40))
+    expect([steps.size, steps.bytes]).toEqual([1, 40])
+    while (steps.undo());
+    expect(log).toEqual(['b3'])
+  })
+
   it('layer changes undo and redo', () => {
     const doc = new PictureDoc(8, 8)
     doc.addLayer(blank(8, 8), 'Two')
