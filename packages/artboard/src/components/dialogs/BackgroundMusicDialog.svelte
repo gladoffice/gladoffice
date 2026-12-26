@@ -336,8 +336,8 @@
             <Icon icon={playing ? Pause : Play} size={14} />
           </button>
           <button type="button" class="choose" data-music-choose onclick={() => pickLibrary(piece)}>
-            <span class="name">{piece.name}</span>
-            <span class="piece-style">{piece.styleName}</span>
+            <span class="name" title={piece.name}>{piece.name}</span>
+            <span class="piece-style" title={piece.styleName}>{piece.styleName}</span>
             <span class="piece-time">{clock(piece.seconds)}</span>
           </button>
         </li>
@@ -345,9 +345,10 @@
     </ul>
 
     {#if chosen}
+      {@const name = chosenName(chosen)}
       <div class="music-options" data-music-options>
         <div class="line">
-          <span class="name" data-music-chosen>{chosenName(chosen)}</span>
+          <span class="name" data-music-chosen title={name}>{name}</span>
           <span class="chosen-time">{clock(duration)}</span>
           {#if upload}
             <audio class="upload-player" controls src={upload.url}></audio>

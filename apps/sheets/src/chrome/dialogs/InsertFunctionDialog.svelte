@@ -114,7 +114,7 @@
         onclick={() => pick(spec)}
       >
         <strong>{spec.name}</strong>
-        <span>{spec.abstract}</span>
+        <span title={spec.abstract}>{spec.abstract}</span>
       </button>
     {/each}
     {#if matches.length === 0}<p class="dialog-note">{t('dlgFnNoMatch')}</p>{/if}

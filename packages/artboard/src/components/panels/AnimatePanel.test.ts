@@ -78,6 +78,7 @@ it('an effect started by a click on an object is listed with its name and keeps 
   expect(note!.textContent).toContain('On click')
   expect(answer!.textContent).toContain('Answer')
   expect(answer!.textContent).toContain('On click of Question')
+  expect(answer!.querySelector('button')!.title).toContain('On click of Question')
   // alone in its element's sequence, it has nowhere to move
   const moves = (li: Element) => [...li.querySelectorAll<HTMLButtonElement>('.move')]
   expect([...moves(note!), ...moves(answer!)].every((b) => b.disabled)).toBe(true)
@@ -86,6 +87,7 @@ it('an effect started by a click on an object is listed with its name and keeps 
   await settled()
   const effect = () => editor.page.elements[1]!.animation!
   expect(document.querySelector('[data-trigger]')!.textContent).toContain('On click of Question')
+  expect(document.querySelector('[data-effect]')!.getAttribute('title')).toBe('Entrance: Fade')
   const start = (id: string) =>
     fireEvent.click(document.querySelector(`[data-command="panel.animate.trigger.${id}"]`)!)
   await start('click')
@@ -137,6 +139,8 @@ it('search matches labels and descriptions and picks the effect', async () => {
   flushSync()
   const shown = [...document.querySelectorAll<HTMLElement>('[data-pick-effect]')]
   expect(shown.map((b) => b.dataset.pickEffect)).toEqual(['ink-bleed'])
+  expect(shown[0]!.querySelector('.entry-text')!.getAttribute('title')).toBe('Ink bleed')
+  expect(shown[0]!.title).toBe('Spreads like watercolor on wet paper.')
   // focusing an entry shows its description beside the preview
   shown[0]!.focus()
   flushSync()

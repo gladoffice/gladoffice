@@ -62,6 +62,8 @@ describe('TemplateCard', () => {
     expect(card.querySelector('[data-card-frame]')!.textContent?.trim()).toBe('')
     expect(card.querySelectorAll('p')).toHaveLength(0)
     expect(card.getAttribute('title')).toBe('T — Poster')
+    const meta = card.querySelector('[data-card-meta]')!
+    expect(meta.getAttribute('title')).toBe(meta.textContent)
     expect(screen.getByTitle('Made with Opus 4.8 xhigh').closest('[data-card-caption]')).toBe(
       caption,
     )

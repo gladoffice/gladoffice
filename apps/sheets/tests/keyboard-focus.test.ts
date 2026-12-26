@@ -182,6 +182,8 @@ it('the function list of Insert Function is one Tab stop that takes the arrow ke
   keydown(rows.at(-1)!, { key: 'Enter' })
   flushSync()
   expect(rows.at(-1)!.getAttribute('aria-selected')).toBe('true')
+  const description = rows.at(-1)!.querySelector('span')!
+  expect(description.title).toBe(description.textContent)
 })
 
 it('the dropdowns of Insert Function, Sort and PivotTable say what they are for', () => {

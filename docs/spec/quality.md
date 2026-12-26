@@ -476,6 +476,11 @@ Owner decision, 2026-11-01. Widths are CSS pixels of the viewport.
 | 280–319 px    | Best effort: site pages (Home, the template library, the style site, the About, Privacy and Licences pages) have no sideways scrolling and stay readable and tappable (older folding phones' cover screens, split screen). Editors only have to open and not break.             |
 | below 280 px  | Not supported.                                                                                                                                                                                                                                                                  |
 
+- Resting the pointer on text cut with an ellipsis shows the full text in a native
+  tooltip. This covers Sheets function descriptions in Insert Function and suggestions,
+  music library and picker names, the phone list's style, length and tempo, Audio sound
+  names, Animate motion names, PDF tabs and bookmarks, and the template card's whole
+  category, pages and author line. Controls keep their own action or description tooltips.
 - Layouts are fluid (no fixed minimum widths above the viewport); content that is wide by
   nature (a sheet grid, a slide canvas, a code line) scrolls inside its own frame, never the
   page. Translated labels have room beside fields and shortcuts. Menus grow to fit

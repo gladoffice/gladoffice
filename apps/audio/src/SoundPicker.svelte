@@ -128,8 +128,8 @@
           class="au-sound-insert"
           data-sfx-insert
           onclick={() => insert(s.id, s.label)}
-          ><span class="au-sound-name" data-sfx-name>{s.label}</span><span class="au-sound-length"
-            >{s.length}</span
+          ><span class="au-sound-name" data-sfx-name title={s.label}>{s.label}</span><span
+            class="au-sound-length">{s.length}</span
           ></button
         >
       </li>

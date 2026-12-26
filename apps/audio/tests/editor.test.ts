@@ -1916,6 +1916,7 @@ describe('audio sound effects', () => {
     const pop = await openSounds()
     const arrow = pop.querySelector<HTMLElement>('[data-sfx="arrow"]')!
     expect(arrow.textContent).toContain('Arrow')
+    expect(arrow.querySelector('[data-sfx-name]')!.getAttribute('title')).toBe('Arrow')
     expect(arrow.textContent).toContain('0.6')
     expect(arrow.querySelector('button[aria-label="Play Arrow"]')).not.toBeNull()
     // sorted by name in the UI language
