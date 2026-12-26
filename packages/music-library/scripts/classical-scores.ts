@@ -8,15 +8,22 @@
  * piece's name, composer, rights and what changed); `library/scores/` holds one `.mxl` per piece and
  * a README.txt, and `classical/scores.json` lists them for the catalogue.
  */
+import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
+  barEvents,
   composersText,
+  eventPitches,
   importMusicXml,
   musicXmlText,
   mxlFile,
+  parseKey,
   parseMusicFile,
+  pitchName,
+  sectionContexts,
+  serializeText,
   type MusicDoc,
 } from '@gladoffice/music-core'
 import { escapeMarkup as x } from '@gladoffice/platform/escape'
@@ -90,6 +97,46 @@ export function sameNotes(a: MusicDoc, b: MusicDoc): boolean {
     ])
   }
   return notes(a) === notes(b)
+}
+
+function writtenNotes(doc: MusicDoc) {
+  const notes = []
+  for (const section of doc.sections) {
+    const contexts = sectionContexts(doc, section)
+    for (const [i, bar] of section.bars.entries()) {
+      const key = parseKey(contexts[i]!.key)!
+      for (const { id } of doc.tracks)
+        for (const event of barEvents(doc, bar, id)) {
+          const names = eventPitches(event).map((p) => pitchName(p, key, event.spelled))
+          if (names.length) notes.push({ event, names })
+        }
+    }
+  }
+  return notes
+}
+
+const withoutNames = (doc: MusicDoc) =>
+  JSON.stringify(doc, (key, value) => (key === 'spelled' ? undefined : value))
+
+export async function restoreNames(file: string, pack: Uint8Array, write: boolean) {
+  const piece = parseMusicFile(readFileSync(file))
+  const { doc } = await importMusicXml(pack)
+  const original = writtenNotes(piece)
+  const notes = original.reduce((n, e) => n + e.names.length, 0)
+  if (!sameNotes(piece, doc)) return { notes, changed: 0, unpaired: 1 }
+  const before = withoutNames(piece)
+  let changed = 0
+  for (const [i, { names }] of writtenNotes(doc).entries()) {
+    const { event, names: old } = original[i]!
+    changed += names.filter((name, j) => name !== old[j]).length
+    event.spelled = names
+  }
+  if (changed) {
+    const text = serializeText(piece)
+    assert(withoutNames(parseMusicFile(text)) === before, file)
+    if (write) writeFileSync(file, text)
+  }
+  return { notes, changed, unpaired: 0 }
 }
 
 /**
@@ -193,7 +240,26 @@ export function writePack(
   return index
 }
 
-if (import.meta.main) {
+if (import.meta.main && process.argv[2] === '--names') {
+  const pieces = process.argv[3]!
+  const scores = join(PACKAGE, 'library', 'scores')
+  const write = process.argv.includes('--write')
+  const total = { pieces: 0, notes: 0, changed: 0, unpaired: 0 }
+  console.log('piece\tnotes\tnames changed\tnot paired')
+  for (const name of readdirSync(scores).sort()) {
+    if (!name.endsWith('.mxl')) continue
+    const id = name.slice(0, -4)
+    const file = join(pieces, `${id}.gladmusic`)
+    if (!existsSync(file)) continue
+    const result = await restoreNames(file, readFileSync(join(scores, name)), write)
+    console.log(`${id}\t${result.notes}\t${result.changed}\t${result.unpaired}`)
+    total.pieces++
+    total.notes += result.notes
+    total.changed += result.changed
+    total.unpaired += result.unpaired
+  }
+  console.log(`Total (${total.pieces})\t${total.notes}\t${total.changed}\t${total.unpaired}`)
+} else if (import.meta.main) {
   // --existing <classical source>: the pieces before the bulk imports get their score files first;
   // --only <id,…> limits it to those pieces, so the others keep their pinned bytes and dates
   const at = process.argv.indexOf('--existing')
