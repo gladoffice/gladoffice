@@ -103,7 +103,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] A content control in a table is lost in a rare row edit (save-plan.ts, keepRows)
     - [x] A floating picture on an indented paragraph is off by the indent; needs a redesign (image-actions.ts) — done, 3aed468c84
     - [x] Data changed in a copied chart is not saved while the original remains (spec limit, docs-native-clipboard.md) — done, chart-copy.test.ts
-    - [ ] Header and footer: a picture field (INCLUDEPICTURE) shows its picture twice, and a positional tab has no dot leader. Both, and text-box bookmarks, a last line after a table and per-section watermarks, stay through edits and saves (looked at 2026-12-26).
     - [x] .md: a formula block replaced by a sentence is still written as a formula (markdown-files.ts, near line 667) — done, 05cae551b8
     - [x] Markdown to Word: wrapped lines become breaks and embedded pictures lose their links (engine); check after the wrapped-line fixes — done, a913a0e1af and 18658604cb
     - [x] The ruler shows no first-line indent beside a lone equation when the indent comes from a style (ruler-model.ts) — done, ruler-indent.test.ts
@@ -177,7 +176,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Sheets: Remove Duplicates, Sort and Convert to Values read held values without a warning — done, 457b78e0da
     - [ ] Sheets keeps fixed multi-cell arrays at their saved values after edits. The reader gives them the same `arrayRef` as dynamic spills (`formula-cache.ts`).
     - [ ] In Sheets, typing `=INDIRECT("Items[Cost]")` gives `#REF!` because `INDIRECT` cannot resolve a table column (`formula-excel-fixes.ts`).
-    - [ ] Sheets panels: a date typed as a limit (`1.5` in German is 1 May, as in a cell) shows as its serial number 46143 when a filter condition, a conditional format or a decimal rule is opened again: the rule holds a plain number only (older; date rules of Data Validation show the date)
+    - [ ] Sheets panels: a date typed as a limit (`1.5` in German is 1 May, as in a cell) shows as its serial number 46143 when a filter condition, a conditional format or a decimal rule is opened again: the rule holds a plain number only (older; date rules of Data Validation show the date) Looked at on 2026-12-26: the panels get only the number, so the covered range must be passed to them, in code of the first open.
     - [ ] Decide whether Sheets should recalculate a held formula automatically when a missing name, table or function becomes available (`formula-cache.ts`).
     - [ ] PivotTable refresh can count a new text code `007` under number 7 until the layout is rebuilt (`pivot-actions.ts`). Two mends were taken back: they parted equal numbers shown in two formats and gave wrong totals.
     - [x] Sheets formulas: a formula held after it was computed here shows the last computed value, not the saved file's — done, 557735f3aa
@@ -189,7 +188,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Sheets tables: a deleted table column in a sheet duplicated in the same save keeps references — done, 54f748e08c
     - [x] Sheets tables: after a table made in the session is deleted, its bare name stays as written in the file — done, 54f748e08c
     - [x] Sheets: `apps/sheets/src/renderer/app/sheet-listeners.ts` has 999 of 1,000 lines — done, 0b0cbf20f8
-    - [ ] Sheets loses a file sparkline cut to another sheet (`moved-file-state.ts`, `edit-journal-visuals.ts`).
+    - [ ] Sheets refuses to cut a sparkline of the file to another sheet; Excel moves it (`line-moves.ts`).
     - [ ] Sheets PivotTable: open once in Excel a saved file with rows inserted in a PivotTable's source (2026-12-25).
     - [ ] Pasting over an array result outside its first cell can lose the pasted value on reopening (`held-formulas.ts`).
     - [ ] Repeated row insertions retain moved sparklines after the Undo steps expire (`edit-journal-structure.ts`).
