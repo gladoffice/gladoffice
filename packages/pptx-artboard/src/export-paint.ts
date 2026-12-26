@@ -70,7 +70,7 @@ export function exportLosses(notice: readonly ExportNotice[]): {
 }
 const PICTURED = ['equation', 'ole']
 
-export type LeftOut = 'Lock' | 'Weight' | 'Embed'
+type LeftOut = 'Lock' | 'Weight' | 'Embed'
 
 /** a font weight PowerPoint, which has regular and bold, does not know */
 const oddWeight = (value: unknown): boolean =>

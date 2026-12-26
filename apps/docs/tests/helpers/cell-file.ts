@@ -23,7 +23,7 @@ export const floating = (uri: string, graphic: string) =>
   '<wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="column"><wp:posOffset>0</wp:posOffset></wp:positionH>' +
   '<wp:positionV relativeFrom="paragraph"><wp:posOffset>0</wp:posOffset></wp:positionV><wp:extent cx="300000" cy="300000"/>' +
   `<wp:wrapSquare wrapText="bothSides"/><wp:docPr id="9" name="B"/><wp:cNvGraphicFramePr/><a:graphic><a:graphicData uri="${uri}">${graphic}</a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>`
-export const SHAPE =
+const SHAPE =
   '<a:xfrm><a:off x="0" y="0"/><a:ext cx="300000" cy="300000"/></a:xfrm><a:prstGeom prst="rect"/>'
 export const PICTURE = floating(
   'http://schemas.openxmlformats.org/drawingml/2006/picture',

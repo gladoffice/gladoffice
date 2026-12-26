@@ -211,7 +211,7 @@ interface History {
   _updateStatus(): void
 }
 
-export interface UndoBatch {
+interface UndoBatch {
   settle(): void
   /** The batch's own undo item while it is the newest in the history. */
   step(): IUndoRedoItem | null

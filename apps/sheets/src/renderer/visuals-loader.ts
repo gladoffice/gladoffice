@@ -4,7 +4,26 @@
 import type { RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { LazyWorkbookState } from './univer-state'
 
-type WorkbookVisuals = typeof import('./WorkbookVisuals')
+// Each one by its name: the check for unused exports and the bundler see no other use.
+async function load() {
+  const {
+    installWorkbookVisuals,
+    installSparklines,
+    installCellImages,
+    keepSizes,
+    cellImagesNow,
+    keptAnchor,
+  } = await import('./WorkbookVisuals')
+  return {
+    installWorkbookVisuals,
+    installSparklines,
+    installCellImages,
+    keepSizes,
+    cellImagesNow,
+    keptAnchor,
+  }
+}
+type WorkbookVisuals = Awaited<ReturnType<typeof load>>
 
 let loaded: WorkbookVisuals | undefined
 let loading: Promise<WorkbookVisuals> | undefined
@@ -14,7 +33,7 @@ export const loadedWorkbookVisuals = (): WorkbookVisuals | undefined => loaded
 
 /** Loads the visuals' code once; a failed load can be retried. */
 export function loadWorkbookVisuals(): Promise<WorkbookVisuals> {
-  loading ??= import('./WorkbookVisuals').then(
+  loading ??= load().then(
     (visuals) => (loaded = visuals),
     (error: unknown) => {
       loading = undefined

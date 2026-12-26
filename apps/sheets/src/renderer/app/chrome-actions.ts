@@ -101,7 +101,28 @@ interface ChromeActionDeps {
   readonly setWatchOpen: Dispatch<SetStateAction<boolean>>
 }
 
-let dialogActions: typeof import('../dialog-actions')
+// each one by its name, as in visuals-loader.ts
+async function fetchDialogActions() {
+  const {
+    handleApplyAdvancedFilter,
+    consolidateDefaultReference,
+    handleCreateConsolidate,
+    handleApplyHeaderFooter,
+    headerFooterOfSheet,
+    handleCreatePivot,
+    handleEditPivotApply,
+  } = await import('../dialog-actions')
+  return {
+    handleApplyAdvancedFilter,
+    consolidateDefaultReference,
+    handleCreateConsolidate,
+    handleApplyHeaderFooter,
+    headerFooterOfSheet,
+    handleCreatePivot,
+    handleEditPivotApply,
+  }
+}
+let dialogActions: Awaited<ReturnType<typeof fetchDialogActions>>
 
 // The chrome calls these at event time; they close over this render's state.
 export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
@@ -189,7 +210,7 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     pivotFields: (sourceRange) => pivotFieldOptionsImpl(pivotContext(), sourceRange),
     sourceRange: () => getSourceRangeImpl(pivotContext()),
     loadDialogActions: async () => {
-      dialogActions = await import('../dialog-actions')
+      dialogActions = await fetchDialogActions()
     },
     createPivot: (config) => dialogActions.handleCreatePivot(pivotContext(), config),
     editPivot: (config) => dialogActions.handleEditPivotApply(pivotContext(), config),
