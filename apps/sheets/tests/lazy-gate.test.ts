@@ -497,8 +497,22 @@ describe('proposeOperations: gate rejection (lazy workbook)', () => {
       file: {
         sessionId: 'session-1',
         sheets: [
-          { id: 'sh1', name: 'Data', rowCount: 10, columnCount: 5, pivotRanges: [] },
-          { id: 'sh3', name: 'Big', rowCount: 100, columnCount: 26, pivotRanges: [] },
+          {
+            id: 'sh1',
+            name: 'Data',
+            rowCount: 10,
+            columnCount: 5,
+            pivotRanges: [],
+            cellImages: [],
+          },
+          {
+            id: 'sh3',
+            name: 'Big',
+            rowCount: 100,
+            columnCount: 26,
+            pivotRanges: [],
+            cellImages: [],
+          },
         ],
         visuals: [],
       },

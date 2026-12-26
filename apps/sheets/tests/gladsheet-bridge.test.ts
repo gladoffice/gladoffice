@@ -84,7 +84,7 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
     }
     async open(bytes: Uint8Array, name: string) {
       worker.files.push({ name, bytes })
-      return { sessionId: crypto.randomUUID(), name, sheets: [] }
+      return { sessionId: crypto.randomUUID(), name, sheets: [], visuals: [] }
     }
     async close() {}
     dispose() {}

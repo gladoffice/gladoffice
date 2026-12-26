@@ -29,7 +29,16 @@ async function planWith(
   const source = await createBufferEntrySource(buffer ?? (await buildEditFixture()))
   return planCellEditsToXlsx(
     source,
-    [],
+    // a saved table is named after its header cells
+    tables.flatMap(({ area, columnNames, sheetName }) =>
+      columnNames.map((value, i) => ({
+        sheetName,
+        row: area.startRow,
+        column: area.startColumn + i,
+        writeValue: true,
+        cell: { value },
+      })),
+    ),
     structuralOps,
     [],
     undefined,
