@@ -68,6 +68,7 @@ export interface ExportFonts {
   own: ReadonlyMap<string, readonly FaceSource[]>
   /** the CJK fallback: subsets of the GladOffice Noto Sans SC */
   cjk: readonly FaceSource[]
+  quotes: ReadonlyMap<string, readonly FaceSource[]>
   /** the fallbacks of the other scripts (Arabic, Thai, Devanagari, Hangul) */
   scripts: readonly FaceSource[]
   /** the families the document names, lowercased */
@@ -77,6 +78,7 @@ export interface ExportFonts {
 export const NO_EXPORT_FONTS: ExportFonts = {
   own: new Map(),
   cjk: [],
+  quotes: new Map(),
   scripts: [],
   documentFamilies: new Set(),
 }
@@ -148,9 +150,10 @@ export function faceChooser(fonts: ExportFonts): FaceChooser {
       used.add(family)
       push(family === CJK ? fonts.cjk : [pick(family, bold, italic)])
     }
-    for (const raw of style.fontFamily.split(',')) {
+    for (const [index, raw] of style.fontFamily.split(',').entries()) {
       const name = cleanFamily(raw)
-      const own = fonts.own.get(ownKey(name, bold, italic))
+      const key = ownKey(name, bold, italic)
+      const own = fonts.own.get(key)
       if (own) {
         // the browser drew this family itself: later faces stand in for nothing
         missing = undefined
@@ -160,6 +163,7 @@ export function faceChooser(fonts: ExportFonts): FaceChooser {
       // a metric-compatible face keeps the layout: nothing to report
       if (fonts.documentFamilies.has(name.toLowerCase()))
         missing = metricCompatible(name) ? undefined : name
+      if (index === 0) push(fonts.quotes.get(key) ?? [])
       const family = FAMILIES.find(([pattern]) => pattern.test(name))?.[1]
       if (family) add(family)
     }

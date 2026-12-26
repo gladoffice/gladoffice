@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import JSZip from 'jszip'
 import { PDFDocument } from 'pdf-lib'
+import { cssFontFamily } from '@gladoffice/docs-core/line-metrics'
 import { getLang, setModuleLang, t } from '@gladoffice/docs-core/i18n/locale'
 import { openErrorText } from '@gladoffice/ui/open-errors'
 import {
@@ -140,6 +141,27 @@ describe('Docs PDF fonts from sfntBytes', { timeout: 60_000 }, () => {
     expect(familyOf(prepared.bytes.get(first!.url)!)).toBe('Lato')
     // not italic: the PDF draws it slanted (fakeItalic)
     expect(first!.italic).toBe(false)
+  })
+
+  it('missing SimSun keeps the layout width of Chinese quotation marks in the PDF', async () => {
+    serveOwnOrigin()
+    const { sheet, style } = sheetWith(cssFontFamily('SimSun'), '“中文‘引号’”')
+    const layout = fontkit.create(
+      readFileSync('src/renderer/fonts/NotoSerifCJKsc-Regular-subset.woff2'),
+    )
+    const prepared = await exportFonts([sheet], ['SimSun'])
+    const faces = faceChooser(prepared.fonts)(style)
+    const fonts = faces
+      .filter((face) => prepared.bytes.has(face.url))
+      .map((face) => fontkit.create(prepared.bytes.get(face.url)!))
+    for (const quote of '‘’“”') {
+      const code = quote.codePointAt(0)!
+      const pdf = fonts.find((font) => font.hasGlyphForCodePoint(code))
+      expect(pdf, quote).toBeDefined()
+      expect(pdf!.glyphForCodePoint(code).advanceWidth / pdf!.unitsPerEm).toBe(
+        layout.glyphForCodePoint(code).advanceWidth / layout.unitsPerEm,
+      )
+    }
   })
 
   it('the Docs PDF CJK fallback comes from the GladOffice Noto Sans SC subsets', async () => {

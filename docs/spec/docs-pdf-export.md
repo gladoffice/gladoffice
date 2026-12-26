@@ -238,7 +238,10 @@ maps to a face family, in order:
 
 The CJK face is the GladOffice Noto Sans SC through `sfntBytes`, cut to the document's
 characters from U+2E80 up (one subset per file of the family the text touches), not a
-bundled TrueType file. Bold and italic pick the matching style; a face without one is
+bundled TrueType file. For missing SimSun, the four curly quotes below U+2E80 use
+Noto Serif SC, matching the full-width quotes in the layout fallback
+(`missing SimSun keeps the layout width of Chinese quotation marks in the PDF`).
+Bold and italic pick the matching style; a face without one is
 drawn with synthetic bold. After the document's own families come Carlito, Liberation
 Sans, then Noto Sans SC (which also draws kana and traditional characters); each word
 uses the first face that has all its characters. A word no single face draws (CJK text

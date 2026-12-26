@@ -62,6 +62,7 @@ export async function exportFonts(
   const named = new Set(documentFamilies.map((family) => family.toLowerCase()))
   const wanted = new Map<string, Wanted>()
   const cjk = new Set<string>()
+  const quotes = new Map<string, Set<string>>()
   // Noto Sans SC's files leave Hangul out
   const scripts = scriptFaces(sfntBytes, ['Noto Sans KR'])
   const view = sheets[0]?.ownerDocument.defaultView
@@ -73,7 +74,16 @@ export async function exportFonts(
     const { bold, italic } = drawnStyle(style)
     scripts.add(text, bold)
     for (const char of text) if (char.codePointAt(0)! >= CJK_FROM) cjk.add(char)
-    for (const raw of style.fontFamily.split(',')) {
+    const families = style.fontFamily.split(',')
+    const first = cleanFamily(families[0]!)
+    // These faces draw curly quotes at one em, below the usual CJK subset range.
+    if (/^(?:n?simsun|宋体|Noto Serif CJK SC)$/i.test(first)) {
+      const key = ownKey(first, bold, italic)
+      const chars = quotes.get(key) ?? new Set<string>()
+      for (const char of text) if ('‘’“”'.includes(char)) chars.add(char)
+      if (chars.size) quotes.set(key, chars)
+    }
+    for (const raw of families) {
       const family = cleanFamily(raw)
       if (!named.has(family.toLowerCase())) continue
       const key = ownKey(family, bold, italic)
@@ -99,14 +109,20 @@ export async function exportFonts(
     const gladoffice = gladofficeFamily(entry.family)
     const bold = entry.bold && (!gladoffice || HOSTED[gladoffice]!.weights.some((w) => w >= 600))
     // GladOffice faces are upright: italic text in them is drawn slanted, as on the page
+    quotes.delete(key)
     own.set(key, sources(result.faces, bold, entry.italic && !gladoffice))
   }
   const fallback = cjkFallback(CJK_FAMILY)
-  let serif: ((text: string) => Promise<SfntFace[] | null>) | undefined
+  const serif = cjkFallback(CJK_SERIF_FAMILY)
+  const quoteFaces = quotes.size
+    ? await serif([...quotes.values()].flatMap((chars) => [...chars]).join(''))
+    : null
+  const quoteSources = quoteFaces ? sources(quoteFaces, false, false) : []
   const faces = cjk.size ? await fallback([...cjk].join('')) : null
   return {
     fonts: {
       own,
+      quotes: new Map([...quotes.keys()].map((key) => [key, quoteSources])),
       cjk: faces ? sources(faces, false, false) : [],
       scripts: (await scripts.faces())
         .flatMap(({ face, bold }) => sources([face], bold, false))
@@ -114,8 +130,7 @@ export async function exportFonts(
       documentFamilies: named,
     },
     bytes,
-    cjk: (text, wantSerif) =>
-      wantSerif ? (serif ??= cjkFallback(CJK_SERIF_FAMILY))(text) : fallback(text),
+    cjk: (text, wantSerif) => (wantSerif ? serif(text) : fallback(text)),
   }
 }
 
