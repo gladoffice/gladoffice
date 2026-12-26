@@ -17,10 +17,10 @@ The commit above is the clone. The engine packages have moved on since; each has
 | font-metrics | `6f20ab6380`    | 14            |
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
-| pdf2docx     | `6f20ab6380`    | 181           |
-| pptx-engine  | `6f20ab6380`    | 282           |
-| pptx-ops     | `6f20ab6380`    | 37            |
-| pptx-render  | `6f20ab6380`    | 27            |
+| pdf2docx     | `6f20ab6380`    | 186           |
+| pptx-engine  | `6f20ab6380`    | 418           |
+| pptx-ops     | `6f20ab6380`    | 39            |
+| pptx-render  | `6f20ab6380`    | 43            |
 | xlsx-gateway | `6f20ab6380`    | 2700          |
 | xlsx-engine  | `6f20ab6380`    | 7262          |
 | docx-engine  | `6f20ab6380`    | 3653          |
@@ -231,6 +231,14 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
 - `src/xml-utils.ts`: a line break in an attribute. Test: `packages/pptx-artboard/tests/save.test.ts`.
   A renamed prefix is renamed in `mc:Ignorable` too (`src/glad/prefix-lists.ts`). Test:
   `tests/glad/prefix-lists.test.ts`.
+- `src/chart-insert.ts`, `src/index.ts`, `src/parse.ts`, `src/types.ts`: the mark of a chart that can
+  be edited is an extension of its own (`src/glad/chart-mark.ts`), not upstream's alternative text
+  `aislides-chart`, which is still read; data labels and the value axis each have a number format.
+  Tests: `tests/chart-points-surface.test.ts`, `tests/chartex-insert.test.ts`,
+  `tests/group-object-block.test.ts` and `tests/insert-extended.test.ts`, where upstream looks for the
+  text, `packages/pptx-ops/tests/glad/ops.test.ts`, `packages/pptx-artboard/tests/chart-books.test.ts`.
+- `src/headerfooter.ts`: only the boxes the settings name are changed, those made in Slides among
+  them (`src/glad/footer-boxes.ts`). Test: `packages/pptx-ops/tests/glad/ops.test.ts`.
 - `tests/embedded-fonts.test.ts` (its fixture is well-formed here, as a save checks it), `tests/clipboard-quoted-rid.test.ts`, `tests/ole-insert.test.ts`: a part
   is read with its attributes in double quotes (`src/zip.ts`).
 - `package.json`: @noble/hashes and fflate stand in for Node's crypto and zlib; esbuild for our tests;
@@ -259,6 +267,8 @@ The entry is `src/glad/index.ts`: `src/glad/chart.ts` stands around upstream's c
 - `src/build-chart.ts`: `dashArray` is exported, a label's own separator, no more x labels of a
   scatter chart than fit, and room for a line's legend key beside the plot. Test: `tests/glad/chart.test.ts`.
 - `src/build-slide.ts`: `show="false"` hides a slide. Test: `tests/glad/hidden-slide.test.ts`.
+- `src/build-slide.ts`, `src/render-tree.ts`: the mark of an editable chart is read from the model, as in
+  pptx-engine. Test: `tests/chart-layout-parts.test.ts`, where upstream looks for the text.
 - `src/image-dpi.ts`: without the `Buffer` import, as it asks for the global itself: Docs opens
   without that package. Test: `tests/image-dpi.test.ts`, `tools/tests/check-web-build-lazy.test.mjs`.
 - `src/preset-geometry.ts`: the rounded callout as one outline. Test: `tests/glad/callout.test.ts`.
