@@ -266,6 +266,7 @@ export default {
   lossEffects: 'sommige laageffecten',
   lossBlends: 'sommige overvloeimodi',
   lossMasks: 'uitknipmaskers en vectormaskers',
+  lossClipping: 'uitknipmaskers (bij het openen op de pixels toegepast)',
   lossFill: 'dekking van de vulling',
   lossBlendIf: '‘Overvloeien als’-instellingen',
   lossMaskEdges: 'dichtheid en doezelen van maskers',
@@ -291,6 +292,7 @@ export default {
   lossHdr:
     'Bij het opslaan wordt de HDR-gainmap weggelaten, waardoor de foto op een HDR-scherm minder helder lijkt.',
   restoredFlat: 'Hersteld uit een herstelkopie. Deze aanpassingslagen zijn nu pixels: {layers}',
+  savedAdjustments: 'Deze aanpassingslagen zijn als pixels opgeslagen in de PSD: {layers}',
   lossColors:
     'Kleuren buiten sRGB zijn geconverteerd naar sRGB; bij het opslaan worden de geconverteerde kleuren weggeschreven.',
 } satisfies Record<keyof typeof en, string>

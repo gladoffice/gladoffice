@@ -262,6 +262,7 @@ export default {
   lossEffects: 'بعض تأثيرات الطبقات',
   lossBlends: 'بعض أوضاع المزج',
   lossMasks: 'أقنعة القص والأقنعة المتجهة',
+  lossClipping: 'أقنعة القص (طُبِّقت على وحدات البكسل عند الفتح)',
   lossFill: 'عتامة التعبئة',
   lossBlendIf: 'خيارات «المزج إذا»',
   lossMaskEdges: 'كثافة الأقنعة وتليين حوافها',
@@ -285,5 +286,6 @@ export default {
   lossHdr: 'الحفظ يستبعد خريطة كسب HDR، لذا تبدو الصورة أقل سطوعًا على شاشة HDR.',
   restoredFlat:
     'تمت الاستعادة من نسخة استرداد. أصبحت طبقات التعديل التالية الآن وحدات بكسل: {layers}',
+  savedAdjustments: 'حُفظت طبقات التعديل التالية كوحدات بكسل في ملف PSD: {layers}',
   lossColors: 'حُوِّلت الألوان الخارجة عن نطاق sRGB إلى sRGB، والحفظ يكتب الألوان المحوَّلة.',
 } satisfies Record<keyof typeof en, string>

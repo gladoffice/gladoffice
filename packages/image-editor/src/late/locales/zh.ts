@@ -256,6 +256,7 @@ export default {
   lossEffects: '部分图层效果',
   lossBlends: '部分混合模式',
   lossMasks: '剪贴蒙版和矢量蒙版',
+  lossClipping: '剪贴蒙版（打开时已应用到像素）',
   lossFill: '填充不透明度',
   lossBlendIf: '混合颜色带',
   lossMaskEdges: '蒙版浓度和羽化',
@@ -277,5 +278,6 @@ export default {
     '此文本丢失了本编辑器不具备的Photoshop设置，例如字符间距、行距和对齐方式。撤销即可恢复。',
   lossHdr: '保存时不会保留HDR增益图，因此照片在HDR屏幕上看起来没有那么亮。',
   restoredFlat: '已从恢复副本还原。以下调整图层现在已变为像素：{layers}',
+  savedAdjustments: '以下调整图层已在PSD中存为像素：{layers}',
   lossColors: 'sRGB以外的颜色已转换为sRGB；保存时写入的是转换后的颜色。',
 } satisfies Record<keyof typeof en, string>
