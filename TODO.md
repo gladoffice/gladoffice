@@ -226,7 +226,8 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] PDF to Office in the app does not say which comments were left out — done, c61666c1cd
     - [x] PDF redaction: "properties were not searched" also when a JPEG's own Exif block holds no words — done, acd513261e
     - [x] PDF: a word broken off a joined line stands alone on a line — done, 9552774e03
-    - [ ] Vertical Chinese Word document to PDF (`23-chinese-vertical.docx`): the layout differs from run to run, on the older code too, and one variant cuts off the tops of the columns. Compare in a browser: the faces loaded as Print Preview measures, the column tops before and after `facesLoaded` (`pdf-export/sheets.ts`), and pages drawn as pictures before their fonts are in (`pdf-text/src/picture.ts`).
+    - [x] Vertical Chinese Word document to PDF (`23-chinese-vertical.docx`): the layout differs from run to run, on the older code too, and one variant cuts off the tops of the columns. Compare in a browser: the faces loaded as Print Preview measures, the column tops before and after `facesLoaded` (`pdf-export/sheets.ts`), and pages drawn as pictures before their fonts are in (`pdf-text/src/picture.ts`). — done: 103d5897d3 waits for the fonts, and the CLI ships the face that sizes the lines (2026-12-26)
+    - [ ] CLI, rare: `27-long-document.docx` to PDF wraps one word differently in about 1 of 10 runs; not the face that sizes Chinese lines (2026-12-26).
     - [x] PDF: an FDF import fails with a non-Flate stream before an object stream, or a value with the word "trailer" — done, 2fd31f2f8a
     - [x] PDF: glyph codes are cut to 8 bits — done, 8be692684a
     - [x] PDF: in a read-only group the first button with the value is still ticked — done, 3b03d6173f
