@@ -674,7 +674,10 @@ layout`.
   Import and save then see each with an id of its own (`shape-ids.ts`): the first in document
   order keeps it, since animations, connectors and comments name that one; each other gets a
   free id, children of groups too, and so on masters and layouts. The two branches of a
-  markup-compatibility block are one shape. The save writes the new ids only on a slide that
+  markup-compatibility block are one shape. On an edited slide the first shape with a given
+  `a16:creationId` keeps it and each other shape with it gets a fresh GUID
+  (`a group and its child keep separate creation ids after an edit`, `save-in-place.test.ts`).
+  The save writes the new ids only on a slide that
   it writes; on the others the Office repair of the finished file separates them. The command line and MCP server use the same
   function before they list or edit, so `slides read`, `slides audit` and `slides apply` name every
   shape apart. Acceptance (`packages/pptx-artboard/tests/shape-ids.test.ts`): `moving or deleting
