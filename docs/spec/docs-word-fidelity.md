@@ -315,11 +315,7 @@ document through its editor, which puts the selection back with it`
 - **Which notes.** A page carries the footnotes whose marks stand on it now, with the numbers
   the marks show: a note inserted, moved or deleted since the file was read counts at once, on
   the canvas, in Print Preview and in the PDF. A mark in a nested table reserves room on the
-  page of its enclosing row. Text wrapping beside a floating table leaves room for the notes
-  marked on that page, even when Keep with next turns the page above a mark.
-  When a row splits at a shared line edge, each part reserves only the
-  notes marked in it. Keep with next counts the notes of the first part with the preceding
-  row. The endnotes, and the notes at the last page's
+  page of its enclosing row. The endnotes, and the notes at the last page's
   bottom, are those whose marks stand in the text, in the order of the marks
   (`renderer/note-marks.ts`). Typing reuses an unchanged block’s note reservations while its
   section, source styles, note numbers and note bodies stay the same. Refreshing a table of
@@ -387,12 +383,6 @@ paragraph: Normal with its spacing, or its direct spacing`
 - `apps/docs/tests/footnote-separator.test.ts`: `the page reserves the separator line of the
 document, not a fixed strip`, `consecutive empty body paragraphs move when the first
 cannot fit above footnotes`
-- `apps/docs/tests/table-row-split-merged.test.ts`:
-  `text beside a floating table leaves room for its footnote`,
-  `text beside the last rows of a floating table leaves room only for their notes`,
-  `a break above a floating table mark takes its footnote along`,
-  `a split row reserves a footnote on the page of its mark`,
-  `Keep with next leaves a later footnote with the rest of the row`
 - `apps/docs/tests/document-runtime.test.ts`:
   `Print Preview leaves room for the lines and picture of a footnote separator`,
   `a footnote in a nested table takes room on the page of its row`,

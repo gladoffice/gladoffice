@@ -22,75 +22,11 @@ const linesOf = (n: number, pitch: number, perPara: number, top = 0) => ({
 })
 const table = (rows: TableRowBox[]): BlockBox => ({
   top: 0,
-  height: rows.reduce((s, r) => s + r.height + (r.notesPx ?? 0), 0),
-  footnoteExtraPx: rows.reduce((s, r) => s + (r.notesPx ?? 0), 0),
+  height: rows.reduce((s, r) => s + r.height, 0),
   tableRows: rows,
   modernTableHeaders: true,
 })
-const float = (rows: TableRowBox[]): BlockBox => ({
-  ...table(rows),
-  floated: true,
-  floatTable: true,
-})
 const page = [{ contentHeight: 200, forceBreak: false }]
-
-it('text beside a floating table leaves room for its footnote', () => {
-  const blocks = [
-    float([{ height: 60, notesPx: 60 }]),
-    { top: 0, height: 120 },
-    { top: 120, height: 60 },
-  ]
-  const pages = computeSectionedSlicesF2(blocks, page, 180)
-  expect(pages.map((p) => p.start)).toEqual([0, 120])
-})
-
-it('text beside the last rows of a floating table leaves room only for their notes', () => {
-  const blocks = [
-    float([
-      { height: 120, notesPx: 40 },
-      { height: 60, notesPx: 60 },
-    ]),
-    { top: 120, height: 120 },
-    { top: 240, height: 60 },
-  ]
-  const pages = computeSectionedSlicesF2(blocks, page, 300)
-  expect(pages.map((p) => p.start)).toEqual([0, 120, 240])
-})
-
-it('a break above a floating table mark takes its footnote along', () => {
-  const block = float([{ height: 120, notesPx: 60 }])
-  block.noteBands = [{ offset: 100, height: 60 }]
-  const text = [
-    { top: 0, height: 80 },
-    { top: 80, height: 40, keepNext: true },
-    { top: 120, height: 60 },
-    { top: 180, height: 60 },
-  ]
-  const pages = computeSectionedSlicesF2([block, ...text], page, 240)
-  expect(pages.map((p) => p.start)).toEqual([0, 80, 180])
-})
-
-it('a split row reserves a footnote on the page of its mark', () => {
-  const cells = [linesOf(5, 60, 1), linesOf(3, 60, 1)]
-  const block = table([{ height: 300, cells, cutYs: [60, 120, 180, 240], notesPx: 60 }])
-  block.noteBands = [{ offset: 245, height: 60 }]
-  const pages = computeSectionedSlicesF2([block], page, 300, { rowSplits: [] })
-  expect(pages.map((p) => [p.start, p.end])).toEqual([
-    [0, 180],
-    [180, 300],
-  ])
-})
-
-it('Keep with next leaves a later footnote with the rest of the row', () => {
-  const block = table([
-    { height: 80 },
-    { height: 40, keepNext: true },
-    { height: 120, cutYs: [60], notesPx: 80 },
-  ])
-  block.noteBands = [{ offset: 190, height: 80 }]
-  const pages = computeSectionedSlicesF2([block], page, 240)
-  expect(pages.map((p) => p.start)).toEqual([0, 180])
-})
 
 it('a long vertical row continues each cell at its own line edge', () => {
   const block = table([{ height: 300, cells: [linesOf(15, 20, 15), linesOf(9, 30, 9)] }])

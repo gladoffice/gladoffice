@@ -200,7 +200,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
       reporter(part.name, part.measures[mi], mi)('approximated', what)
     },
   )
-  for (const [i, part] of parts.entries()) part.measures = checkMeasures(split[i]!)
+  for (const [i, part] of parts.entries()) part.measures = checkMeasures(split[i]!.measures)
   const title = importedTitle(
     importedTitle(value(child(root, 'work'), 'work-title'), '') ||
       importedTitle(value(root, 'movement-title'), '') ||
@@ -282,7 +282,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
   /** the track of a part's staff: its first lane's, else the part's first */
   const staffTrack = (part: SourcePart, staff: string) =>
     (part.tracks.get(part.lanes.get(staff)?.[0] ?? '') ?? [...part.tracks.values()][0]!).id
-  for (const part of parts) {
+  for (const [pi, part] of parts.entries()) {
     const measures: MeasureData[] = []
     /** staves whose first clef the score took (Tracks › Clef); later ones are kept */
     const seenClefs = new Set<string>()
@@ -314,12 +314,9 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
       silenceCues(measure, r)
       const laneOfNote = assignVoices(part, measure, data.voices)
       if (activeEnding) setField(bar, 'ending', [...activeEnding], r)
-      /** where the source's own `<duration>`s put the cursor: it decides a measure's length */
-      let source = 0,
-        sourceStart = 0
+      const sourceEnd = split[pi]!.ticks[mi]!
       let cursor = 0,
-        maxTime = 0,
-        sourceEnd = 0
+        maxTime = 0
       /** the alteration of each letter and octave so far in the measure, by staff */
       const accidentals = new Map<string, number>()
       const keyAlter = (letter: string) => {
@@ -457,7 +454,6 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           const move =
             ((node.name === 'backup' ? -1 : 1) * number(node, 'duration') * 48) / divisions
           cursor += move
-          source = Math.max(0, source + move)
           if (cursor < -1e-6) {
             r('approximated', 'backup before measure start clamped')
             cursor = 0
@@ -548,16 +544,6 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           }
           if (!chord) cursor += raw.ticks
           maxTime = Math.max(maxTime, cursor)
-          if (!raw.event.grace) {
-            const ticks = child(node, 'duration')
-              ? (number(node, 'duration') * 48) / divisions
-              : raw.ticks
-            if (!chord) {
-              sourceStart = source
-              source += ticks
-            }
-            sourceEnd = Math.max(sourceEnd, sourceStart + ticks)
-          }
         } else if (node.name === 'direction') {
           const at = cursor + (number(node, 'offset') * 48) / divisions
           const result = readDirection(node, at, r, part.ours)
@@ -662,9 +648,9 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           keep(kept.staff, cursor, kept.node, [node.name])
         }
       }
-      if (measure.attrs.implicit === 'yes' && maxTime > 0 && maxTime < barTicks(meter) - 1e-6) {
-        const ticks = Math.max(3, Math.round(maxTime / 3) * 3)
-        if (!close(ticks, maxTime)) r('approximated', 'pickup length rounded to notation grid')
+      if (measure.attrs.implicit === 'yes' && sourceEnd > 0 && sourceEnd < barTicks(meter) - 1e-6) {
+        const ticks = Math.max(3, Math.round(sourceEnd / 3) * 3)
+        if (!close(ticks, sourceEnd)) r('approximated', 'pickup length rounded to notation grid')
         const old = partials.get(mi)
         if (old && old.ticks !== ticks)
           r('approximated', 'conflicting pickup length; longest part used')
@@ -677,9 +663,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           if (!old || old.ticks < ticks) early.set(mi, { ticks, report: r })
         } else early.set(mi, null)
       }
-      // Only a part without notes takes its length from forwards. Less
-      // than a 64th over is the rounding of the source's divisions (as in tuplets).
-      if (!laneOfNote.size) sourceEnd = maxTime
+      // Less than a 64th over is the rounding of the source's divisions (as in tuplets).
       if (sourceEnd >= barTicks(meter) + 3 - 1e-6) {
         // an implicit measure is irregular by declaration (our export writes one so)
         // at most the longest bar the format holds; the rest is cut, and said

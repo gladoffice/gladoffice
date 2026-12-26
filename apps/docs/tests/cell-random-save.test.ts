@@ -18,7 +18,7 @@ import {
 } from '@gladoffice/docs-core/editor/table-ops'
 import { expect, it } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { box, CHART, edit, inLine, p, PICTURE, run } from './helpers/cell-file'
+import { box, CHART, control, edit, inLine, p, PICTURE, run, table } from './helpers/cell-file'
 
 const randomOf = (seed: number) => () => {
   seed = (seed + 0x6d2b79f5) | 0
@@ -89,6 +89,68 @@ const COMMANDS: Command[] = [
 ]
 const tokens = (text: string, kinds: string) =>
   (text.match(new RegExp(`[${kinds}]\\d+z`, 'g')) ?? []).sort()
+
+it('cell wrappers keep their own cells through merges, splits and shifts', async () => {
+  const random = randomOf(17)
+  const pick = (n: number) => Math.floor(random() * n)
+  for (let i = 0; i < 60; i++) {
+    const letters = [...'ABCDEFGH']
+    const boundary = 1 + pick(7)
+    const left = letters.slice(0, boundary)
+    const right = letters.slice(boundary)
+    const inner = right.slice(pick(right.length))
+    const cells = (part: string[]) => part.map((c) => `<w:tc>${p(run(c))}</w:tc>`).join('')
+    const wrap = (id: number, xml: string) =>
+      (i + id) % 2
+        ? control(xml).replace('"5"', `"${id}"`)
+        : `<w:customXml w:element="${id}">${xml}</w:customXml>`
+    const row =
+      wrap(1, cells(left)) + wrap(2, cells(right.slice(0, -inner.length)) + wrap(3, cells(inner)))
+    const bodyXml = table(...letters).replace(/<w:tr>.*<\/w:tr>/, `<w:tr>${row}</w:tr>`)
+    const { editor, at, save } = await edit(await buildDocx({ bodyXml }))
+    const { view } = editor
+    const select = (a: number, b = a) => {
+      const pos = at('docTableCell')
+      const { doc, tr } = view.state
+      view.dispatch(tr.setSelection(CellSelection.create(doc, pos[a]!, pos[b]!)))
+    }
+    const check = async (merged: string[]) => {
+      const xml = new DOMParser().parseFromString((await save()).xml, 'application/xml')
+      expect(xml.querySelector('parsererror')).toBeNull()
+      const tags = [...xml.getElementsByTagName('*')]
+      const outside = (c: string) => !merged.includes(c)
+      const held = [left, right, inner].map((part, j) => {
+        const id = String(j + 1)
+        const tag =
+          tags.find((t) => t.getAttribute('w:element') === id) ??
+          tags.find((t) => t.localName === 'id' && t.getAttribute('w:val') === id)?.parentElement!
+            .parentElement
+        const text = tag?.textContent ?? ''
+        expect([...text].filter(outside), `case ${i}`).toEqual(part.filter(outside))
+        return merged.some((c) => text.includes(c))
+      })
+      const remain = [left.some(outside), right.some(outside)]
+      if (remain[0] !== remain[1]) expect(held.slice(0, 2)).toEqual(remain)
+    }
+    if (left.length > 1 && pick(2)) {
+      const gone = pick(left.length)
+      select(gone)
+      deleteCells('shiftLeft')(view.state, view.dispatch)
+      left.splice(gone, 1)
+      await check([])
+    }
+    const a = pick(left.length)
+    const b = left.length + pick(right.length)
+    const merged = left.concat(right).slice(a, b + 1)
+    select(a, b)
+    expect(mergeCells(view.state, view.dispatch)).toBe(true)
+    await check(merged)
+    select(a)
+    expect(splitCellsInto(1, 2 + pick(2), false)(view.state, view.dispatch)).toBe(true)
+    await check(merged)
+    editor.destroy()
+  }
+})
 
 it.each(Array.from({ length: 120 }, (_, seed) => seed))('random table %i', async (seed) => {
   const random = randomOf(seed)

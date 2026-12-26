@@ -16,6 +16,8 @@ interface Timeline {
   nodes: Placed[]
   /** where a note or tuplet group starts and ends; a rest ends where it starts, for it may be cut */
   spans: Placed[]
+  /** The source's own `<duration>`s decide the length before any cut, even one in silence. */
+  end: number
   divisions: number
   /** its divisions change after its first note, so its pieces cannot count in one unit */
   mixed: boolean
@@ -27,13 +29,15 @@ function timeline(measure: Xml | undefined, divisions: number): Timeline {
   let mixed = false
   let at = 0
   let last = 0
+  let noteEnd = 0
+  let forward = 0
   /** where the tuplet being read ends: one span of its unit from its first note */
   let tupletEnd = 0
   for (const node of measure?.children ?? []) {
     const ticks = (number(node, 'duration') * 48) / divisions
     if (node.name === 'backup' || node.name === 'forward') {
       if (node.name === 'backup') tupletEnd = 0
-      else nodes.push({ node, start: at, end: at + ticks })
+      else forward = Math.max(forward, at + ticks)
       at = Math.max(0, at + (node.name === 'backup' ? -ticks : ticks))
       continue
     }
@@ -61,8 +65,9 @@ function timeline(measure: Xml | undefined, divisions: number): Timeline {
     spans.push(child(node, 'rest') ? { node, start: at, end: at } : note)
     last = at
     at += ticks
+    noteEnd = Math.max(noteEnd, at)
   }
-  return { nodes, spans, divisions, mixed }
+  return { nodes, spans, end: noteEnd || forward, divisions, mixed }
 }
 
 /** A mark on a note can change how it sounds if repeated on both sides of a tie. */
@@ -75,7 +80,7 @@ function plain({ node, start, end }: Placed) {
 }
 
 /** Prefer cuts between notes and outside tuplets, including within a long silence. */
-function cutTimes(parts: Timeline[]): number[] {
+function cutTimes(parts: Timeline[], length: number): number[] {
   if (parts.some((part) => part.mixed)) return []
   const cuts: number[] = []
   let from = 0
@@ -106,11 +111,7 @@ function cutTimes(parts: Timeline[]): number[] {
     }
     open = Math.max(open, end)
   }
-  const ends = parts.flatMap(({ nodes }) => {
-    const notes = nodes.filter(({ node }) => node.name === 'note')
-    return (notes.length ? notes : nodes).map((n) => n.end)
-  })
-  rest(Math.max(0, ...ends))
+  rest(length)
   return cuts
 }
 
@@ -157,19 +158,21 @@ const timed = (name: string, duration: number): Xml => ({
  * The parts' measures, each one longer than a bar can be (chant is often one measure) split at
  * the same times in every part. One with no such time stays as it is.
  */
-export function splitLongMeasures(
-  parts: Xml[][],
-  split: (index: number, count: number) => void,
-): Xml[][] {
-  const out = parts.map((): Xml[] => [])
+export function splitLongMeasures(parts: Xml[][], split: (index: number, count: number) => void) {
+  const out = parts.map(() => ({ measures: [] as Xml[], ticks: [] as number[] }))
   let lines = parts.map((): Timeline => timeline(undefined, 1))
   for (let mi = 0; mi < Math.max(...parts.map((measures) => measures.length)); mi++) {
     lines = parts.map((measures, p) => timeline(measures[mi], lines[p]!.divisions))
-    const cuts = cutTimes(lines)
+    const end = Math.max(...lines.map((line) => line.end))
+    const cuts = cutTimes(lines, end)
+    const lengths = [...cuts, end].map((to, i) => to - (cuts[i - 1] ?? 0))
     if (cuts.length) split(mi, cuts.length + 1)
     for (const [p, measures] of parts.entries()) {
       const measure = measures[mi]
-      if (measure) out[p]!.push(...(cuts.length ? pieces(measure, lines[p]!, cuts) : [measure]))
+      if (!measure) continue
+      const line = lines[p]!
+      out[p]!.measures.push(...(cuts.length ? pieces(measure, line, cuts) : [measure]))
+      out[p]!.ticks.push(...(cuts.length ? lengths : [line.end]))
     }
   }
   return out
