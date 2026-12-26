@@ -200,14 +200,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       if (!Array.isArray(ids) || ids.length !== 1) continue
       const live = findBySpid(opened, index, ids[0]!)
       if (live?.type !== 'group') continue
-      const { flipH, flipV, offset } = live.transform
-      const inner = live.childOffset ?? offset
-      // the columns and rows of a lifted table would keep their unscaled sizes
-      if (
-        (inner.cx !== offset.cx || inner.cy !== offset.cy) &&
-        live.children.some((c) => c.anchor.originalXml.includes('<a:tbl>'))
-      )
-        continue
+      const { flipH, flipV } = live.transform
       // The frame patch below applies the editor's rotation, including non-quarter turns.
       live.transform.rot = 0
       ungroupElement(opened, index, live.id)
