@@ -10,6 +10,10 @@
  * budget sheet is right and every later one is 0. Force the dense compare
  * path whenever a non-string '=' criteria meets a column whose cache holds
  * string keys; same-type compares keep the cache fast path.
+ *
+ * For every other operator the cache compares each distinct value of the column,
+ * however few cells are asked: 10,000 rows of =IF(A1>5,…) took 100 million
+ * comparisons. Fewer cells than values are compared directly.
  */
 import {
   ArrayValueObject,
@@ -35,6 +39,7 @@ interface SheetArrayLike {
   getUnitId(): string
   getSheetId(): string
   getCurrentColumn(): number
+  getRowCount(): number
 }
 
 interface InvertedIndexCacheLike {
@@ -52,6 +57,13 @@ interface InvertedIndexCacheLike {
   ): ReadonlyMap<unknown, unknown> | null | undefined
 }
 
+const keysOf = (cache: InvertedIndexCacheLike, array: SheetArrayLike, column: number) =>
+  cache.getCellValuePositions(
+    array.getUnitId(),
+    array.getSheetId(),
+    column + array.getCurrentColumn(),
+  )
+
 /// Keys are only ever added to a column's cache map (clear() replaces the
 /// map object), so a verdict memoized by map identity stays valid until the
 /// key count changes — a filled-down COUNTIF over an all-number column must
@@ -63,11 +75,7 @@ function cacheHoldsStringKeys(
   array: SheetArrayLike,
   column: number,
 ): boolean {
-  const keyed = cache.getCellValuePositions(
-    array.getUnitId(),
-    array.getSheetId(),
-    column + array.getCurrentColumn(),
-  )
+  const keyed = keysOf(cache, array, column)
   if (!keyed) return false
   const memo = stringKeyVerdicts.get(keyed)
   if (memo && memo.size === keyed.size) return memo.hasStringKey
@@ -111,10 +119,11 @@ export function installCriteriaCompareCacheFix(): { dispose(): void } {
     isCaseSensitive,
   ) {
     if (
-      operator === '=' &&
-      valueObject?.isString?.() === false &&
-      valueObject.isError?.() === false &&
-      cacheHoldsStringKeys(cache, this, column)
+      operator === '='
+        ? valueObject?.isString?.() === false &&
+          valueObject.isError?.() === false &&
+          cacheHoldsStringKeys(cache, this, column)
+        : operator && (keysOf(cache, this, column)?.size ?? 0) > this.getRowCount()
     ) {
       const canUseCache = cache.canUseCache
       cache.canUseCache = () => ({ rowsInCache: [], rowsNotInCache: [] })

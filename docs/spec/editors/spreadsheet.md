@@ -3898,6 +3898,10 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
   columns has one key for both; `criteria-compare-cache.ts` compares again where such a text is involved.
   Acceptance (`apps/sheets/tests/text-number-compare.test.ts`):
   `a text that looks like a number equals no number, at the third comparison as at the first`.
+  For `<`, `>`, `<=`, `>=` and `<>` that cache compares every different value of the column, so
+  fewer cells than it holds values are compared directly: a column of `=IF(A1>5,…)` stays in step
+  with its length. Acceptance (`apps/sheets/tests/criteria-compare-cache.test.ts`):
+  `compares one cell without reading every value its column was compared by`.
 - **Logical values compared (2026-12-25).** A logical value differs from every number and text and is
   more than both (`TRUE<>0` is true; Univer said false for `<>`). Acceptance
   (`apps/sheets/tests/text-number-compare.test.ts`):
