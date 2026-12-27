@@ -193,7 +193,7 @@ async function apply(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const { text, source } = readOpsInput(args, ctx)
-  const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'pdf')
+  const { ops, aliased } = await canonicalOps(parseOpsArray(text, source, ctx.warn), 'pdf')
   // a path that does not exist yet is a new PDF when the batch starts by adding pages
   // (docs/spec/pdf-agent.md, A new PDF; the headless FIRST_PAGE_OPS)
   const fresh = ['pdf_pages_insert_blank', 'pdf_pages_insert_file'].some((first) =>

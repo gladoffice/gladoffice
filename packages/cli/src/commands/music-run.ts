@@ -179,7 +179,7 @@ async function apply(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const { text, source } = readOpsInput(args, ctx)
-  const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'music')
+  const { ops, aliased } = await canonicalOps(parseOpsArray(text, source, ctx.warn), 'music')
   const suggest = (f: OpFailure) => opSuggestion(f, 'music')
   const index = ops.findIndex((op) => (op as { op?: unknown } | null)?.op === 'importScore')
   if (index >= 0 && ops.length !== 1)

@@ -238,7 +238,7 @@ async function apply(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const { text, source } = readOpsInput(args, ctx)
-  const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'audio')
+  const { ops, aliased } = await canonicalOps(parseOpsArray(text, source, ctx.warn), 'audio')
   const out = flagString(args, 'out')
   // a file that does not exist yet starts as the app's New audio when the batch's first op,
   // setLength, gives it its length (docs/spec/agent-editors.md, New files)

@@ -378,6 +378,39 @@ const otherCasing = (name: string) =>
 /** the reason of a failure, under the name the envelope gives it */
 const reasonOf = (f: { code?: string; reason?: string }) => f.code ?? f.reason
 
+it.each(['create_docx', 'design_create', 'music_create', 'merge'])(
+  '%s refuses unknown options',
+  async (name) => {
+    const r = await call(name, { outt: 'file' })
+    expect(r.json()).toMatchObject({ code: 'unknown_parameter', detail: { unknown: ['outt'] } })
+  },
+)
+
+it('create_xlsx names ignored sheet fields over MCP', async () => {
+  const r = await call('create_xlsx', {
+    data: { sheets: [{ name: 'Log', rows: [[1]], colWidths: [12] }] },
+    out: join(mcpDir, 'log.xlsx'),
+  })
+  expect(r.json().warnings).toMatchObject([
+    { code: 'unknown_field', message: expect.stringContaining('sheets[0].colWidths') },
+  ])
+})
+
+it.each(CASES.filter((c) => ['audio', 'image'].includes(c.domain)))(
+  '$domain names fields beside ops',
+  async (c) => {
+    const dir = tempDir()
+    const file = await c.make(dir)
+    const path = join(dir, 'batch.json')
+    writeFileSync(path, JSON.stringify({ ops: [c.good('mark0')], extra: true }))
+    const r = await cli([c.domain, 'apply', file, '--ops', path], dir)
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().warnings).toContainEqual(
+      expect.objectContaining({ code: 'unknown_field', message: expect.stringContaining('extra') }),
+    )
+  },
+)
+
 describe.each(CASES)('$domain op aliases and unknown fields', (c) => {
   it(`${c.domain} apply accepts the other casing of an op name and answers the canonical name`, async () => {
     const dir = tempDir()

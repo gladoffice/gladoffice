@@ -13,6 +13,45 @@ async function part(path: string, name: string): Promise<string> {
 }
 
 describe('gladoffice create --type xlsx / sheet', () => {
+  it('names ignored workbook, sheet and date fields', async () => {
+    const dir = tempDir()
+    const table = join(dir, 'table.json')
+    const sheet = {
+      name: 'Log',
+      colWidths: [12],
+      columns: [],
+      formats: [],
+      charts: [],
+      validation: {},
+      rows: [[{ date: '2026-01-15', colour: 'red' }]],
+    }
+    writeFileSync(table, JSON.stringify({ title: 'Budget', sheets: [sheet] }))
+    const r = await run([
+      'create',
+      '--type',
+      'xlsx',
+      '--from',
+      table,
+      '--out',
+      join(dir, 't.xlsx'),
+      '--json',
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    for (const field of [
+      'title',
+      'sheets[0].colWidths',
+      'columns',
+      'formats',
+      'charts',
+      'validation',
+      'Log!A1.colour',
+    ])
+      expect(r.json().warnings).toContainEqual(
+        expect.objectContaining({ code: 'unknown_field', message: expect.stringContaining(field) }),
+      )
+    expect(JSON.stringify(r.json().warnings)).toContain('setColWidth')
+  })
+
   it('builds a workbook from a JSON table with formulas', async () => {
     const dir = tempDir()
     const table = join(dir, 'table.json')
@@ -929,6 +968,18 @@ describe('sheet guard rails', () => {
       ['West', 3],
     ])
     expect(d.formulas).toMatchObject({ D2: '=SUM(B2:C2)', D5: '=SUM(B5:C5)' })
+  })
+
+  it('names fields beside ops in --cells', async () => {
+    const dir = tempDir()
+    const file = await book(dir, [[1]])
+    const cells = join(dir, 'cells.json')
+    writeFileSync(cells, JSON.stringify({ ops: [{ cell: 'A1', value: 2 }], extra: true }))
+    const r = await run(['sheet', 'apply', file, '--cells', cells, '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().warnings).toMatchObject([
+      { code: 'unknown_field', message: expect.stringContaining('extra') },
+    ])
   })
 
   it('cells write literal text with type text and refuse unknown fields', async () => {

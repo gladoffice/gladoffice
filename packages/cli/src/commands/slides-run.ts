@@ -182,7 +182,7 @@ async function apply(
   assertOfficeOut(args, 'pptx', path)
   const mode = batchMode(args)
   const { text, source } = readOpsInput(args, ctx)
-  const { ops: parsed, aliased } = await canonicalOps(parseOps(text, source), 'slides')
+  const { ops: parsed, aliased } = await canonicalOps(parseOps(text, source, ctx.warn), 'slides')
   // unknown fields are refused, not dropped: checked on the ops as written
   const { ops, errors: fieldErrors } = await inlineLocalFiles(
     parsed,

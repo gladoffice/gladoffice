@@ -7,6 +7,8 @@ import {
   parseCsvAuto,
   type CsvChoice,
 } from '@gladoffice/xlsx-gateway/glad/csv-import'
+import { warnUnknownFields } from '../ops-input'
+import type { CommandContext } from '../registry'
 import { regionCsvFormats } from '@gladoffice/sheets-core/region-formats'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
@@ -125,8 +127,13 @@ export function isoDateSerial(value: string): { serial: number; format: string }
 }
 
 /** A JSON table: its cells as they are, and a `{ "date": … }` cell as the serial Excel stores. */
-export function typedTable(name: string, cells: unknown[][]): TableInput {
+export function typedTable(
+  name: string,
+  cells: unknown[][],
+  warn: CommandContext['warn'],
+): TableInput {
   const formats: Record<string, string> = {}
+  let told = false
   const rows = cells.map((row, r) =>
     row.map((cell, c): Scalar => {
       if (cell === null || typeof cell !== 'object') return cell as Scalar
@@ -139,6 +146,11 @@ export function typedTable(name: string, cells: unknown[][]): TableInput {
           undefined,
           { reason: 'invalid_argument' },
         )
+      // the first cell stands for a whole column of them
+      if (!told && Object.keys(cell).length > 1) {
+        told = true
+        warnUnknownFields(warn, cell, ['date'], `${name}!${columnLabel(c)}${r + 1}`)
+      }
       formats[`${r}:${c}`] = read.format
       return read.serial
     }),

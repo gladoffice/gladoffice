@@ -210,7 +210,7 @@ async function apply(
 ): Promise<CommandResult> {
   const { path, drawing } = await load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
-  const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'svg')
+  const { ops, aliased } = await canonicalOps(parseOpsArray(text, source, ctx.warn), 'svg')
   // traceImage decodes a JPEG or WebP picture in the local browser, started on first use
   const browser = pictureBrowser(ctx.env)
   const tracer = svgTracer(browser, ctx)

@@ -61,7 +61,13 @@ import { runApplyBatch } from '../batch'
 import { pictureLibrary, geoReader, readSvgAsset } from '../resources'
 import { mapContext } from '@gladoffice/artboard/agent/map-context'
 import { prepareFlyThroughPresets } from '@gladoffice/artboard/agent/fly-through-ops'
-import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
+import {
+  aliasedDetail,
+  canonicalOps,
+  parseOpsArray,
+  readOpsInput,
+  warnUnknownFields,
+} from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult, unavailable } from '../result'
 import { KINDS } from './design'
@@ -242,7 +248,7 @@ async function apply(
 ): Promise<CommandResult> {
   const { path, doc, notes } = await load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
-  const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'design')
+  const { ops, aliased } = await canonicalOps(parseOpsArray(text, source, ctx.warn), 'design')
   const {
     outcome: result,
     applied,
@@ -533,6 +539,7 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
       template,
       (p) => resolveInput(p, ctx),
       (p) => assertAllowed(p, ctx.env, 'read'),
+      ctx.warn,
     )
     const made = designFromTemplate(t)
     doc = made.doc
@@ -591,6 +598,7 @@ function templateFlag(args: ParsedArgs, ctx: CommandContext) {
         spec,
         (p) => resolveInput(p, ctx),
         (p) => assertAllowed(p, ctx.env, 'read'),
+        ctx.warn,
       )
 }
 
@@ -685,6 +693,7 @@ async function search(
       id,
       (p) => resolveInput(p, ctx),
       (p) => assertAllowed(p, ctx.env, 'read'),
+      ctx.warn,
     ),
   )
   return {
@@ -861,6 +870,7 @@ async function write(
     )
   }
   const result = writeContentTo(doc, input, templateFlag(args, ctx))
+  if (!Array.isArray(input)) warnUnknownFields(ctx.warn, input as object, ['pages'])
   // a field the format does not take is ignored, not refused: scripts send extra keys
   for (const f of (result.detail.ignored ?? []) as IgnoredField[])
     ctx.warn({

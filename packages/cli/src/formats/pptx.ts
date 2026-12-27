@@ -45,7 +45,7 @@ import {
 import { masterOfOwnIds, slideOfOwnIds } from '@gladoffice/pptx-artboard/shape-ids'
 import { isModel3d } from '@gladoffice/scene3d-core/am3d'
 import { parseOpsJson } from '../ops-input'
-import { CliError, EXIT } from '../result'
+import { CliError, EXIT, type Warning } from '../result'
 import { designMdError, designMdSlidesTheme } from './design-md'
 import { pictureConverter } from './picture-convert'
 import { clipText } from '../preview'
@@ -74,8 +74,8 @@ export async function saveDeck(opened: OpenedPptx): Promise<Uint8Array> {
   return savePptx(opened)
 }
 
-export function parseOps(text: string, source: string): Op[] {
-  const ops = parseOpsJson(text, source)
+export function parseOps(text: string, source: string, warn?: (warning: Warning) => void): Op[] {
+  const ops = parseOpsJson(text, source, warn)
   if (!ops) {
     throw new CliError(
       EXIT.usage,

@@ -41,7 +41,7 @@ import { markdownToDocx } from '../formats/markdown'
 import { runWorkbookDsl } from '../formats/xlsx-dsl'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { csvChoiceFlags, csvToXlsx, sheetNameFromStem } from '../formats/csv'
-import { aliasedDetail, canonicalOps, readOpsInput } from '../ops-input'
+import { aliasedDetail, canonicalOps, readOpsInput, warnUnknownFields } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 import { RESEND_ALL } from '../op-errors'
@@ -140,7 +140,7 @@ async function createPptx(
   ctx: CommandContext,
 ): Promise<{ bytes: Uint8Array; slides: number; detail: CommandResult['detail'] }> {
   const { text, source } = readOpsInput(args, ctx)
-  const { ops: parsed, aliased } = await canonicalOps(parseOps(text, source), 'slides')
+  const { ops: parsed, aliased } = await canonicalOps(parseOps(text, source, ctx.warn), 'slides')
   const { ops, errors: fieldErrors } = await inlineLocalFiles(
     parsed,
     ctx,
@@ -233,7 +233,7 @@ async function createXlsx(
     extname(source).toLowerCase() === '.csv'
       ? csvTable(readFileSync(source), sheetName, choice)
       : undefined
-  const tables = csv ? [csv] : readTables(source, sheetName)
+  const tables = csv ? [csv] : readTables(source, sheetName, ctx.warn)
   const [first, ...rest] = tables
   if (!first)
     throw new CliError(EXIT.usage, `${from}: no sheets`, undefined, { reason: 'invalid_argument' })
@@ -305,7 +305,7 @@ function headerOps(table: TableInput): Record<string, unknown>[] {
 }
 
 /** a JSON table: a 2-D array (one sheet named `sheetName`) or `{ sheets: [{ name, rows }] }` */
-function readTables(source: string, sheetName: string): TableInput[] {
+function readTables(source: string, sheetName: string, warn: CommandContext['warn']): TableInput[] {
   let parsed: unknown
   try {
     parsed = JSON.parse(readFileSync(source, 'utf-8'))
@@ -317,7 +317,7 @@ function readTables(source: string, sheetName: string): TableInput[] {
       { reason: 'invalid_json' },
     )
   }
-  if (Array.isArray(parsed)) return [typedTable(sheetName, parsed)]
+  if (Array.isArray(parsed)) return [typedTable(sheetName, parsed, warn)]
   const sheets = (parsed as { sheets?: unknown })?.sheets
   if (!Array.isArray(sheets) || sheets.length === 0) {
     throw new CliError(
@@ -327,12 +327,18 @@ function readTables(source: string, sheetName: string): TableInput[] {
       { reason: 'invalid_argument' },
     )
   }
+  warnUnknownFields(warn, parsed as object, ['sheets'])
   return sheets.map((s, i) => {
     const t = s as Partial<TableInput>
     if (typeof t.name !== 'string' || !Array.isArray(t.rows)) {
       throw new CliError(EXIT.usage, `${source}: sheets[${i}] needs "name" and "rows"`)
     }
-    return typedTable(t.name, t.rows)
+    const widths = 'use sheet_apply with setColWidth (column, widthPx)'
+    warnUnknownFields(warn, t, ['name', 'rows'], `sheets[${i}]`, {
+      colWidths: widths,
+      columnWidths: widths,
+    })
+    return typedTable(t.name, t.rows, warn)
   })
 }
 

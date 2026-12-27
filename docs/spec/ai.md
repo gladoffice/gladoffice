@@ -2203,7 +2203,12 @@ and long chains`.
   `cells` and `create` tables (`invalid_argument`); everything else, including functions
   the local engine does not know, goes to the engine
   (`refuses an unparseable formula and writes nothing, in ops, cells and new workbooks`).
-  `create_xlsx` over MCP names the sheet of a 2-D array `Sheet1`. `create` refuses an
+  `create_xlsx` over MCP names the sheet of a 2-D array `Sheet1`. Unknown fields on the workbook, sheet or date cell are ignored
+  with an `unknown_field` warning (`names ignored workbook, sheet and date fields`).
+  The same applies to extra fields beside `ops`, `pages` or `anchors` and in film anchors.
+  Design also checks the top level of a supplied template against the template schema
+  (`design create names ignored template fields`).
+  `create` refuses an
   `--out` whose extension is not the type's (`.txt` for a docx), and `--ops` together
   with `--spec`; over MCP two parameters that give one option (`markdown` and `html`)
   are refused (`refuses two ways of giving the same content, and an output of another type`). `convert --to csv`

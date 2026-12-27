@@ -25,7 +25,7 @@ import {
   writeChecked,
 } from '../fs'
 import { INFO_OP } from '@gladoffice/gladformat/metadata-op'
-import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
+import { aliasedDetail, canonicalOps, parseOpsJson, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult, type Warning } from '../result'
 import type { Need } from '@gladoffice/image-editor/agent'
@@ -419,20 +419,15 @@ async function apply(
 /** the batch; an empty one only with --out (a plain conversion) */
 function opsOf(args: ParsedArgs, ctx: CommandContext, converting: boolean): unknown[] {
   const { text, source } = readOpsInput(args, ctx)
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(text)
-  } catch {
-    return parseOpsArray(text, source)
-  }
-  const empty = (Array.isArray(parsed) && !parsed.length) || (isOps(parsed) && !parsed.ops.length)
-  if (!empty) return parseOpsArray(text, source)
+  const ops = parseOpsJson(text, source, ctx.warn)
+  if (!ops)
+    throw new CliError(EXIT.usage, `${source}: expected a non-empty array of ops`, undefined, {
+      reason: 'invalid_argument',
+    })
+  if (ops.length) return ops
   if (converting) return []
   throw new CliError(EXIT.usage, `${source}: an empty batch changes nothing`, undefined, {
     reason: 'invalid_argument',
     suggestion: 'give ops, or --out <file> to write the picture in another format',
   })
 }
-
-const isOps = (v: unknown): v is { ops: unknown[] } =>
-  !!v && typeof v === 'object' && Array.isArray((v as { ops?: unknown }).ops)

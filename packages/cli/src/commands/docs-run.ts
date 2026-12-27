@@ -202,7 +202,7 @@ async function apply(
   const path = resolveInput(file, ctx, 'docx')
   assertOfficeOut(args, 'docx', path, 'gladdoc')
   const { text, source } = readOpsInput(args, ctx)
-  const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'docs')
+  const { ops, aliased } = await canonicalOps(parseOpsArray(text, source, ctx.warn), 'docs')
   const dryRun = flagBool(args, 'dry-run')
   const mode = batchMode(args)
   const trackAuthor = trackFlag(args)

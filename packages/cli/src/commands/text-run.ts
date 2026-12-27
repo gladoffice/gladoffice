@@ -123,7 +123,7 @@ async function apply(
   const path = resolveInput(file, ctx)
   const text = decodeText(readInput(path), path)
   const { text: opsText, source } = readOpsInput(args, ctx)
-  const { ops, aliased } = await canonicalOps(parseOpsArray(opsText, source), 'text')
+  const { ops, aliased } = await canonicalOps(parseOpsArray(opsText, source, ctx.warn), 'text')
   const {
     outcome: result,
     applied,

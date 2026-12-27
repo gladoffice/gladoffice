@@ -29,6 +29,8 @@ import {
 } from '@gladoffice/artboard/agent/design-ops'
 import { registerVideoOps } from '@gladoffice/artboard/agent/video-ops'
 import { registerFlyThroughOps } from '@gladoffice/artboard/agent/fly-through-ops'
+import templateSchema from '@gladoffice/templates/schema/template.json'
+import { warnUnknownFields } from '../ops-input'
 import { loadCatalog, validateDocument } from '@gladoffice/templates/validate-core'
 import { SCRIPTS } from '@gladoffice/fonts/scripts'
 import { SHAPES } from '@gladoffice/artboard/data/shapes'
@@ -430,10 +432,12 @@ export function loadTemplate(
   spec: string,
   resolvePath: (p: string) => string,
   checkRead: (p: string) => void,
+  warn: (warning: Warning) => void,
 ): LoadedTemplate {
   let file: string
   let assetDirs: AssetDir[]
-  if (TEMPLATE_ID.test(spec) && !spec.endsWith('.json')) {
+  const libraryId = TEMPLATE_ID.test(spec) && !spec.endsWith('.json')
+  if (libraryId) {
     const dir = templatesDir()
     if (!dir) {
       throw unavailable(
@@ -484,6 +488,7 @@ export function loadTemplate(
       reason: 'invalid_argument',
     })
   }
+  if (!libraryId) warnUnknownFields(warn, t, Object.keys(templateSchema.properties))
   return { ...t, assetDirs }
 }
 
