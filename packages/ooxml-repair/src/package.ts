@@ -2,7 +2,12 @@
 // Package rules: every part has a content type, every internal relationship points at a
 // part that exists (an unreferenced dangling one is dropped), relationship ids are unique.
 import { append, attr, children, decode, parse, serialize, setAttr, touch, type El } from './xml'
-import { escapeAttribute, officeRelationshipKind, resolveTarget } from './opc'
+import {
+  CONTENT_TYPES_NAMESPACES,
+  escapeAttribute,
+  officeRelationshipKind,
+  resolveTarget,
+} from './opc'
 import { SIGNATURE_PART } from './has-signature'
 export { resolveTarget }
 
@@ -94,6 +99,7 @@ export function repairPackageParts(
   /** the text of `part` under its stored spelling */
   const textOf = (part: string) => text.get(part) ?? text.get(folded.get(part.toLowerCase()) ?? '')
   const types = new Map<string, string>() // lowercase part -> required override
+  let hasMain = false
   for (const rels of [...text.keys()].filter((n) => n.endsWith('.rels'))) {
     const source = sourceOf(rels)
     if (source && !exists(source) && rels !== '_rels/.rels') continue
@@ -135,6 +141,7 @@ export function repairPackageParts(
       }
       seen.add(idOf(r))
       const type = !external && typeFor(decode(attr(r, 'Type') ?? ''), kind)
+      if (rels === '_rels/.rels' && stored && type === O + KIND_MAIN[kind]) hasMain = true
       // keyed by the stored spelling, which the override below is written for
       if (type) types.set((folded.get(part.toLowerCase()) ?? part).toLowerCase(), type)
     }
@@ -145,6 +152,8 @@ export function repairPackageParts(
     }
   }
   const ctName = '[Content_Types].xml'
+  if (!exists(ctName) && hasMain)
+    text.set(ctName, `<Types xmlns="${CONTENT_TYPES_NAMESPACES[0]}"/>`)
   const ct = text.has(ctName) ? parse(text.get(ctName)!) : null
   if (!ct) return changed
   const root = ct.root

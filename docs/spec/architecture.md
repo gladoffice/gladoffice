@@ -607,7 +607,10 @@ fallback the id of the shape`); a picture without `spPr` gets an empty one.
     slide and similar parts a relationship names, else a `Default` for its extension);
     an `Override` for a missing part is removed; a relationship whose internal target
     does not exist is dropped when its source part does not reference its id; a
-    repeated relationship id is renamed.
+    repeated relationship id is renamed. When the manifest is absent and the package
+    relationship identifies the main part, the same rules rebuild it on save.
+    Acceptance (`packages/ooxml-repair/tests/repair.test.ts`):
+    `a save rebuilds a missing content types manifest from surviving relationships`.
   - digital signature (2026-12-24): its parts (`_xmlsignatures/`, or .NET's
     `package/services/digital-signature/`), their relationship and their content types are left
     out, as the signature is over the content before the edit

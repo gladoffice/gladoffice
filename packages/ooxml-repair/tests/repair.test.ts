@@ -418,6 +418,32 @@ describe('repairPptx and repairXlsx', () => {
 })
 
 describe('repairPackage', () => {
+  it('a save rebuilds a missing content types manifest from surviving relationships', async () => {
+    for (const [kind, main, type] of [
+      ['docx', 'word/document.xml', 'wordprocessingml.document'],
+      ['xlsx', 'xl/workbook.xml', 'spreadsheetml.sheet'],
+      ['pptx', 'ppt/presentation.xml', 'presentationml.presentation'],
+    ] as const) {
+      const parts = {
+        '_rels/.rels': strToU8(ROOT_RELS.replace('word/document.xml', main)),
+        [main]: strToU8('<root/>'),
+        'media/image.png': new Uint8Array([137, 80, 78, 71]),
+      }
+      const saved = await repairPackage(zipSync(parts), kind)
+      const out = unzipSync(saved)
+      const manifest = text(out, '[Content_Types].xml')
+      expect(manifest).toContain(
+        `PartName="/${main}" ContentType="application/vnd.openxmlformats-officedocument.${type}.main+xml"`,
+      )
+      expect(manifest).toContain(
+        'Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"',
+      )
+      expect(manifest).toContain('Extension="png" ContentType="image/png"')
+      expect(out).toMatchObject(parts)
+      expect(await repairPackage(saved, kind)).toBe(saved)
+    }
+  })
+
   it('returns the same bytes when nothing needs a fix', async () => {
     const bytes = zipSync(docx('<w:p/>'))
     expect(await repairPackage(bytes, 'docx')).toBe(bytes)
