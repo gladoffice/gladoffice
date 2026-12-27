@@ -6,12 +6,15 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { XlsxEngineClient } from '../src/formats/xlsx-engine'
-import fixedDollar from '../../sheets-core/tests/fixed-dollar.json'
 import { tempDir } from './helpers'
 
 const cases = JSON.parse(
   readFileSync(join(__dirname, '../../sheets-core/tests/text-function-cases.json'), 'utf8'),
 ) as { code: string; value: number; expected: string }[]
+
+const fixedDollar = JSON.parse(
+  readFileSync(join(__dirname, '../../sheets-core/tests/fixed-dollar.json'), 'utf8'),
+)
 
 describe('TEXT in the CLI', () => {
   it('matches Excel on the shared case table', async () => {

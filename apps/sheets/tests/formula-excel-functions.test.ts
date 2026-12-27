@@ -2,6 +2,7 @@
 // Functions whose live results differed from Excel's, fixed in the editor's Univer patch layer.
 // Fixture values are cells of the Sheets corpus with the results Excel cached
 // (tools/sheets-fidelity); each case names its file and cell.
+import { readFileSync } from 'node:fs'
 import {
   parsePivotDefinition,
   type PivotDefinition,
@@ -14,11 +15,21 @@ import { installFormulaExcelFixes, roundToMultiple } from '../src/renderer/formu
 import { groupBy, installExtraFunctions } from '../src/renderer/formula-extra-functions'
 import { buildFunctionCatalog } from '../src/renderer/function-catalog'
 import { regexBudget, regexTest } from '../src/renderer/regex-subset'
-import bonds from '../../../packages/sheets-core/tests/bonds-excel.json'
-import nested from '../../../packages/sheets-core/tests/nested-arrays.json'
-import everyday from '../../../packages/sheets-core/tests/everyday-excel.json'
-import fixedDollar from '../../../packages/sheets-core/tests/fixed-dollar.json'
 import cases from './regextest-cases.json'
+
+/** A table the headless engine's tests read too. */
+const shared = (name: string) =>
+  JSON.parse(
+    readFileSync(
+      new URL(`../../../packages/sheets-core/tests/${name}.json`, import.meta.url),
+      'utf8',
+    ),
+  )
+type Table = { cells: Record<string, unknown>; cases: Record<string, number | string | boolean> }
+const bonds: Table = shared('bonds-excel')
+const nested: Table = shared('nested-arrays')
+const everyday: Table = shared('everyday-excel')
+const fixedDollar = shared('fixed-dollar')
 
 const REGEXTEST_CASES = cases as {
   text?: string
