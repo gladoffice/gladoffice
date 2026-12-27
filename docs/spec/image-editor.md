@@ -3568,7 +3568,7 @@ such a file is first opened or saved; the first bytes decide, not the name.
   Acceptance: `Save As in another format writes a copy and the picture keeps its name and
 format`. Acceptance: `Save As ICO writes the icon and leaves the picture and
 its tab as they were`. **BMP out:** 32-bit BGRA
-  (`BITMAPV4HEADER`), uncompressed. Our own code (`formats/ico.ts`, `formats/bmp.ts`); a BMP
+  (`BITMAPV5HEADER`, which Safari opens too, unlike version 4 in sRGB), uncompressed. Our own code (`formats/ico.ts`, `formats/bmp.ts`); a BMP
   or ICO file now saves in its own format, an ICO with the sizes it had, and the larger ones a
   picture enlarged since has, up to 256 px (its own drawing for each size is not kept: the notice
   says so). Acceptance: `an icon enlarged since it was opened also gets the sizes it now has`.

@@ -309,11 +309,11 @@ describe('formats (full editor)', () => {
     const p = pattern(5, 3, (x, y) => x * 50 + y)
     const bmp = encodeBmp(p)
     const view = new DataView(bmp.buffer, bmp.byteOffset, bmp.byteLength)
-    // file header, BITMAPV4HEADER
+    // file header, BITMAPV5HEADER
     expect(String.fromCharCode(bmp[0]!, bmp[1]!)).toBe('BM')
     expect(view.getUint32(2, true)).toBe(bmp.length)
     const dataAt = view.getUint32(10, true)
-    expect(view.getUint32(14, true)).toBe(108)
+    expect(view.getUint32(14, true)).toBe(124)
     const width = view.getInt32(18, true)
     const height = view.getInt32(22, true)
     expect([width, height]).toEqual([5, 3]) // positive height: bottom-up
@@ -321,7 +321,7 @@ describe('formats (full editor)', () => {
     expect(view.getUint32(30, true)).toBe(3) // BI_BITFIELDS: uncompressed, with masks
     const masks = [54, 58, 62, 66].map((at) => view.getUint32(at, true))
     expect(masks).toEqual([0x00ff0000, 0x0000ff00, 0x000000ff, 0xff000000])
-    expect(dataAt).toBe(14 + 108)
+    expect(dataAt).toBe(14 + 124)
     expect(bmp.length).toBe(dataAt + 5 * 3 * 4)
 
     // read back through the masks, bottom row first

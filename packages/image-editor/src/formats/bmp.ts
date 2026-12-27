@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // BMP out (docs/spec/image-editor.md, Full image editor → Formats): 32-bit BGRA with a
-// BITMAPV4HEADER naming the channel masks (BI_BITFIELDS, uncompressed), bottom-up.
+// BITMAPV5HEADER naming the channel masks (BI_BITFIELDS, uncompressed), bottom-up. Safari
+// does not open the shorter BITMAPV4HEADER with an sRGB colour space.
 import type { Pixels } from '../pixels'
 
-const HEADER = 14 + 108
+const HEADER = 14 + 124
 
 /** the picture as a 32-bit BMP */
 export function encodeBmp(p: Pixels): Uint8Array {
@@ -14,7 +15,7 @@ export function encodeBmp(p: Pixels): Uint8Array {
   out[1] = 0x4d
   view.setUint32(2, out.length, true)
   view.setUint32(10, HEADER, true)
-  view.setUint32(14, 108, true)
+  view.setUint32(14, 124, true)
   view.setInt32(18, width, true)
   view.setInt32(22, height, true) // positive: bottom-up
   view.setUint16(26, 1, true) // planes
@@ -28,6 +29,7 @@ export function encodeBmp(p: Pixels): Uint8Array {
   view.setUint32(62, 0x000000ff, true)
   view.setUint32(66, 0xff000000, true)
   view.setUint32(70, 0x73524742, true) // 'sRGB'
+  view.setUint32(122, 4, true) // LCS_GM_IMAGES
   for (let y = 0; y < height; y++) {
     let to = HEADER + (height - 1 - y) * width * 4
     for (let x = 0, from = y * width * 4; x < width; x++, from += 4) {
