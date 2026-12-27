@@ -35,8 +35,8 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
   even for the first table in the document.
   Its rows take up space across the page. On the sheets a row without room moves whole to the
   next page. A row longer than a page continues at each cell's own line end unless it holds
-  footnotes. Then it breaks between lines at a common edge across the row, so each mark and
-  the room for its note stay on the same page.
+  footnotes and common line edges are close enough to break there. Without a shared edge,
+  the cells break separately and a long note starts beside the fragment containing its mark.
   A repeated header stands beside the continued rows, at the edge where the lines begin. It takes
   no space above them.
 - A section with another text direction than the one before it starts on a new page, whatever its
@@ -149,6 +149,7 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 `vertical-notes-random.test.ts`:
 
 - `random vertical text and its footnotes stand once, each page within its room` covers 3,000 layouts of paragraphs, tables with short and overlong rows and whole boxes, with short and long notes, page breaks and kept blocks.
+- `a footnote longer than a page starts beside its mark in a row without common line edges`
 - `a long vertical row leaves room for a footnote on its last line`
 - `vertical cells with different line heights keep each footnote on its mark's page`
 

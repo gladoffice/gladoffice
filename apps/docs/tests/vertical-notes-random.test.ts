@@ -202,7 +202,7 @@ it("vertical cells with different line heights keep each footnote on its mark's 
   }
 })
 
-it('a long vertical row whose cells share no line edge still goes on over the pages', () => {
+function staggeredRow(offset: number, note: number): BlockBox {
   const staggered = [0, LINE / 2].map((lead) => ({
     ...cellLinesOf(
       Array.from({ length: 42 }, (_, i) => ({
@@ -219,15 +219,46 @@ it('a long vertical row whose cells share no line edge still goes on over the pa
     staggered.map((c) => c.lines),
     height,
   )
-  const block: BlockBox = {
+  return {
     top: 0,
-    height: height + NOTE_LINE,
-    footnoteExtraPx: NOTE_LINE,
+    height: height + note,
+    footnoteExtraPx: note,
     noteLinePx: NOTE_LINE,
-    noteBands: [{ offset: 5, height: NOTE_LINE }],
-    tableRows: [{ height, cells: staggered, cutYs, notesPx: NOTE_LINE }],
+    noteBands: [{ offset, height: note }],
+    tableRows: [{ height, cells: staggered, cutYs, notesPx: note }],
   }
+}
+
+it('a long vertical row whose cells share no line edge still goes on over the pages', () => {
+  const block = staggeredRow(5, NOTE_LINE)
+  const height = block.tableRows![0].height
   const pages = computeSectionedSlicesF2([block], [GEOMS[0]], height, { rowSplits: [] })
   expect(pages.length).toBe(3)
   expect(Math.max(...pages.map(({ start, end }) => end - start))).toBeLessThanOrEqual(600)
+})
+
+it('a footnote longer than a page starts beside its mark in a row without common line edges', () => {
+  for (const offset of [5, 605]) {
+    const note = 800
+    const block = staggeredRow(offset, note)
+    const slices = computeSectionedSlicesF2([block], [GEOMS[0]], block.tableRows![0].height, {
+      rowSplits: [],
+    })
+    const marked = pageAt(slices, offset) - 1
+    const pages: PageNoteItem[][] = slices.map(() => [])
+    pages[marked].push({
+      id: '1',
+      no: 1,
+      text: '',
+      height: note,
+      lineEndsPx: Array.from({ length: note / NOTE_LINE - 1 }, (_, i) => (i + 1) * NOTE_LINE),
+    })
+    runOnNotes(pages, slices)
+    expect(pages[marked][0]?.height).toBeGreaterThanOrEqual(NOTE_LINE)
+    expect(sum(pages.flat().map((n) => n.height))).toBe(note)
+    for (const [i, { start, end }] of slices.entries()) {
+      const used = end - start + (pages[i].length ? pages[i][0].height + FOOTNOTE_SEPARATOR_H : 0)
+      expect(used).toBeLessThanOrEqual(GEOMS[0].contentHeight)
+    }
+  }
 })

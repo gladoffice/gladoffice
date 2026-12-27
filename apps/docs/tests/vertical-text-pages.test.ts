@@ -432,6 +432,7 @@ describe('vertical-text pages', () => {
       const gap = pm.querySelector<HTMLElement>('table + .page-gap')!
       const y = 240 + grid.vertical!.marginBottomPx + parseFloat(gap.style.height) + line.dy
       expect(y).toBe(432 + GAP_BAND)
+      expect(line.dx + blocks[1].height).toBe(120 - (200 - slices[1].start))
       expect(gap.style.getPropertyValue('--gap-raise')).toBe('80px')
     } finally {
       editor.destroy()

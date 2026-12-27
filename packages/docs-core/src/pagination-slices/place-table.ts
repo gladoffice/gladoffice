@@ -381,26 +381,49 @@ export function _placeTable(
       const together =
         vertical && notes && edges.every((y, i) => !i || y - edges[i - 1]! <= contentH - repeatH)
       if (row.cells && !keepWhole && onRowSplit && !together) {
-        let firstFragment = true
+        const bands =
+          vertical && notes && block.noteLinePx
+            ? block.noteBands
+                ?.filter(
+                  ({ offset }) =>
+                    block.top + offset >= rowCursor && block.top + offset < rowCursor + row.height,
+                )
+                .sort((a, b) => a.offset - b.offset)
+            : null
+        let fragmentNotes = 0
+        const room = (from: number) => {
+          fragmentNotes = !bands && from === 0 ? notes : 0
+          let available = remain() - fragmentNotes
+          if (!bands) return available
+          for (const { offset, height } of bands) {
+            const mark = block.top + offset - rowCursor - from
+            if (mark < 0 || mark >= available) continue
+            // Only the first line must fit beside the mark. The page carries the rest forward.
+            const first = Math.min(height, block.noteLinePx!)
+            if (mark >= available - first) return mark
+            fragmentNotes += height
+            if (mark >= available - height) return available - first
+            available -= height
+          }
+          return available
+        }
         const turn = (placed: number, y: number) => {
-          // the notes ride the first fragment (the references sit in the row head)
-          place(placed + (firstFragment ? notes : 0))
-          firstFragment = false
+          place(placed + fragmentNotes)
           newPage(rowCursor + y, curSection, repeatH, block.top)
-          return remain()
+          return room(y)
         }
         const widow = block.modernTableHeaders === true
-        let plan = planRowSplit(row, remain() - notes, contentH, turn, widow)
+        let plan = planRowSplit(row, room(0), contentH, turn, widow)
         if (plan === 'nofit' && !pageEmpty() && !turnedForMinH) {
           if (turnBeforeRow(ri, repeatH)) {
             ri = -1
             continue
           }
           turnedForMinH = true
-          plan = planRowSplit(row, remain() - notes, contentH, turn, widow)
+          plan = planRowSplit(row, room(0), contentH, turn, widow)
         }
         if (plan && plan !== 'nofit') {
-          place(plan.lastFragment + (firstFragment ? notes : 0))
+          place(plan.lastFragment + fragmentNotes)
           const naturalH = row.height - (row.splitExtra ?? 0)
           if (plan.target > naturalH + 0.5) onRowFill?.(ri, plan.target, plan.target - naturalH)
           if (plan.rules.length > 0)
