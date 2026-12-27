@@ -19,7 +19,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 264           |
 | pptx-engine  | `6f20ab6380`    | 1063          |
-| pptx-ops     | `6f20ab6380`    | 66            |
+| pptx-ops     | `6f20ab6380`    | 78            |
 | pptx-render  | `6f20ab6380`    | 43            |
 | xlsx-gateway | `6f20ab6380`    | 2865          |
 | xlsx-engine  | `6f20ab6380`    | 7416          |
@@ -298,6 +298,8 @@ our words in upstream's prompt files, and its test names each one whose place up
 - `tests/op-docs-sync.test.ts`: our three layout ops have their headings in our guide.
 - `tests/set-theme-colors.test.ts`: a colour with spaces around it (trimmed in pptx-engine's
   `src/theme-apply.ts`).
+- `src/equation-run.ts`: styled words of an equation in DrawingML (`src/glad/math.ts`), as a slide
+  has no Word namespace. Test: `tests/glad/equation.test.ts`.
 - `src/ops/executor.ts`, `src/edit-text.ts`: one import and one call each of
   `src/glad/plain-edits.ts`. An op that changes nothing returns before the element gets a creation
   id, so that call stands inside `applyStamped`. Test: `tests/glad/retain-format.test.ts`.
