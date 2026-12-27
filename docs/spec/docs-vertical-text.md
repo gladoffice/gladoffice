@@ -103,6 +103,9 @@ What GladOffice does, alike on the canvas, on the sheets and in the PDF:
   The stop goes to the next line with the character before it.
 - Continuous section changes involving vertical columns start a new page.
 - Unequal vertical columns use equal band heights.
+- In a document with footnotes or endnotes, vertical text with columns is set in one column: the notes
+  stand along the whole page, while the flow takes their room from one band alone, so they lay on the
+  text of the other (2026-12-27). The file keeps its columns.
 
 ## Acceptance
 
@@ -173,7 +176,7 @@ lines from the left, a picture and a text box over the text, a table, paragraphs
 after horizontal text and after a picture, many such paragraphs (shortened sheets), a paragraph with words of its own beside a text box,
 footnotes (also on landscape pages, beside lines from the left, on the document's last page, half a page long,
 longer than two pages with and without text after them, and long enough to leave the next paragraph no
-room beside their end), and two columns after one without a page break.
+room beside their end), two columns after one without a page break, and two columns with notes.
 With footnotes, their words stand on the sheets once and in order, and the canvas has each page's notes
 at the same place. A stop that hangs stands behind its own line's end, so it never lies on the notes
 beside the text or on their separator (stops that hang, and footnotes; from the right and from the left).

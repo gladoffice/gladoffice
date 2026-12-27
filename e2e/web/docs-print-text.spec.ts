@@ -703,7 +703,11 @@ const VERTICAL: Record<string, Vertical> = {
     direction: 'btLr',
     hangs: true,
   },
-  'two columns, after one without a page break': {
+  'two columns': {
+    body: upright('Bands', 14, 6),
+    section: twoColumns,
+  },
+  'two columns with footnotes, after one without a page break': {
     body:
       noted('One', 2) +
       `<w:p><w:pPr>${sectPr(false).replace('</w:sectPr>', '<w:textDirection w:val="tbRl"/></w:sectPr>')}</w:pPr></w:p>` +

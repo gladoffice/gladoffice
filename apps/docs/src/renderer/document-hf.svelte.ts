@@ -7,7 +7,11 @@ import {
   type SectionInText,
 } from '@gladoffice/docs-core/editor/sections-in-text'
 import { isPhasedContentPending } from '@gladoffice/docs-core/phased-content'
-import { sameSectionInfos } from '@gladoffice/docs-core/pagination-sections'
+import {
+  sameSectionInfos,
+  sectionColumns,
+  sectionVertical,
+} from '@gladoffice/docs-core/pagination-sections'
 import {
   type HfSectionState,
   type HfStrips,
@@ -80,9 +84,14 @@ export function createDocumentHf(
 
   const hfSections = $derived.by(() => {
     void [editor, st.sections, st.doc, panels.delSectBreaks, st.docVersion]
+    const notes = panels.footnotes.length + panels.endnotes.length > 0
     return (() => {
       if (!editor) return st.sections
-      const next = textSections().map(({ info }) => info)
+      const next = textSections().map(({ info }) =>
+        notes && sectionVertical(info.settings) && sectionColumns(info) > 1
+          ? { ...info, oneColumn: true as const }
+          : info,
+      )
       // every transaction re-runs this memo, and a streaming open appends a
       // chunk per frame: a fresh array per chunk re-ran the pagination effect
       // (a synchronous whole-document pass each) for every chunk. Unchanged
