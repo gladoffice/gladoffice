@@ -109,6 +109,7 @@ import { registerExcelJumpNav } from '../excel-jump-nav'
 import { registerExcelShortcuts, watchUndo } from '../excel-shortcuts'
 import { installFormatPainter } from '../format-painter'
 import { installLightCanvas } from '../light-canvas'
+import { installFormulaBarColors } from '../formula-bar-colors'
 import { installCopyMaterialize } from '../copy-materialize'
 import { installStatusBarFileStats } from '../statusbar-file-stats'
 import { installStatusBarStatsFilter } from '../status-bar-stats'
@@ -257,6 +258,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   keepFileCriteria(runtime.univer.__getInjector())
   // the grid stays light in a dark interface (shell.md, UI consistency)
   installLightCanvas(runtime)
+  installFormulaBarColors(runtime)
   // Univer writes formula results in its own before-command listener, installed at workbook creation.
   const gates = { ...deps, runtime }
   const structuralDisposable = installStructuralListener(gates)

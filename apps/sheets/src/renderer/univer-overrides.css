@@ -12,6 +12,13 @@
   }
 }
 
+/* The formula bar takes the interface's surface in both themes; its field is a canvas Univer
+   gives a white background (formula-bar-colors.ts, docs/spec/shell.md, UI consistency). */
+[data-u-comp='formula-bar'],
+[data-u-comp='formula-bar'] :is(.univer-bg-white, canvas) {
+  background-color: var(--surface) !important;
+}
+
 /* Univer moves a number box's + and - to the left under a right-to-left page, but its
    workbench stays left to right, where the number is on the left too. */
 [dir='rtl'] [dir='ltr'] .rtl\:univer-left-px.rtl\:univer-rounded-l-md {

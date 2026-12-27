@@ -29,7 +29,7 @@ async function expectDarkChrome(frame: FrameLocator) {
 }
 
 /**
- * The darkest pixel of a canvas within a box given in CSS pixels from the canvas's top-left
+ * The darkest and the lightest pixel of a canvas within a box given in CSS pixels from the canvas's top-left
  * corner, and the share of near-white pixels, as seen on screen (a canvas may leave empty
  * cells transparent over its host's background). Read from a screenshot: WebKit taints the
  * Sheets grid's canvas, so its own pixels cannot be read there.
@@ -49,13 +49,15 @@ async function canvasPixels(canvas: Locator, box: { x: number; y: number; w: num
     context.drawImage(image, 0, 0)
     const data = context.getImageData(0, 0, image.width, image.height).data
     let darkest = 255
+    let lightest = 0
     let white = 0
     for (let i = 0; i < data.length; i += 4) {
       const value = 0.2126 * data[i]! + 0.7152 * data[i + 1]! + 0.0722 * data[i + 2]!
       darkest = Math.min(darkest, value)
+      lightest = Math.max(lightest, value)
       if (value > 245) white++
     }
-    return { darkest, white: white / (data.length / 4) }
+    return { darkest, lightest, white: white / (data.length / 4) }
   }, png.toString('base64'))
 }
 
@@ -106,6 +108,22 @@ test('the document canvas stays light in dark mode: sheets', async ({ page }) =>
       return a1.white > 0.4 && a1.darkest < 100
     })
     .toBe(true)
+})
+
+test('the Sheets formula bar is dark with readable text in dark mode', async ({ page }) => {
+  const frame = await newDocument(page, '/new/sheet', 'sheets')
+  const bar = frame.locator('[data-u-comp="formula-bar"]')
+  const field = bar.locator('canvas')
+  const surface = await bar.evaluate((e) => getComputedStyle(e).backgroundColor)
+  expect(luminance(surface.match(/\d+/g)!.map(Number)), surface).toBeLessThan(80)
+  await expect(field).toHaveCSS('background-color', surface)
+  await expect(frame.locator('#univer-container input').first()).toHaveValue('A1')
+  await field.click()
+  await page.keyboard.type('=SUM(B1,C2)')
+  // black and a dark hue on white paper before; now light on the dark field
+  const box = { x: 0, y: 2, w: 100, h: 20 }
+  await expect.poll(async () => (await canvasPixels(field, box)).lightest).toBeGreaterThan(150)
+  expect((await canvasPixels(field, box)).white).toBeLessThan(0.05)
 })
 
 test('the document canvas stays light in dark mode: pdf', async ({ page }) => {

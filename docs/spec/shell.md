@@ -5155,8 +5155,15 @@ dark OS preference keeps the page light`, `apps/docs/tests/doc-page-theme.test.t
   paints its colours as they are over white paper while Univer's interface follows the
   theme (`the grid paints its colours as they are in a dark interface`,
   `apps/sheets/tests/light-canvas.test.ts`; `the grid shows white paper behind its
-transparent cells in a dark interface`). Univer draws the formula bar's text field
-  through the same colour service, so it shows light as well.
+transparent cells in a dark interface`). The formula bar is interface, not paper (decision
+  2026-12-27): it takes `--surface` in both themes, its field included. Text there keeps the
+  colour it has in the cell or the formula where that reads on the surface (4.5:1); otherwise
+  black, white and greys become `--text` and any other colour is mixed with it until it reads.
+  The caret follows the same rule, and the selection is a tint of at most 30 %, as Univer
+  paints it over the text; the cell editor on the grid stays as it is
+  (`apps/sheets/tests/formula-bar-colors.test.ts`: `every text colour of the formula bar reads
+on its surface in both themes`; E2E, `document-canvas-light.spec.ts`: `the Sheets formula bar
+is dark with readable text in dark mode`).
 - **Shell dialogs open one way.** The shell dialogs opened by a state (the close, save,
   confirm, format and bridge questions, Settings, Install, App updates, the
   Library, the command palette and the template gallery) are native `<dialog>` elements
