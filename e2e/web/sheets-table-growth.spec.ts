@@ -38,12 +38,15 @@ test('typing below and beside a table of the file grows it, and Undo keeps the t
   await page.keyboard.press('Enter')
   await expect.poll(count).toBe(706)
 
-  await page.keyboard.press('ControlOrMeta+z')
+  // Playwright's WebKit calls itself a Mac on Linux too, and the grid then takes only ⌘Z
+  const mac = await page.evaluate(() => navigator.userAgent.includes('Mac'))
+  const undo = mac ? 'Meta+z' : 'Control+z'
+  await page.keyboard.press(undo)
   await expect.poll(count).toBe(705)
   expect(await cell(frame, 'F1')).toBe('Office')
-  await page.keyboard.press('ControlOrMeta+z')
+  await page.keyboard.press(undo)
   await expect.poll(() => cell(frame, 'F1')).toBeFalsy()
-  await page.keyboard.press('ControlOrMeta+z')
+  await page.keyboard.press(undo)
   await expect.poll(count).toBe(605)
   expect(await cell(frame, 'A8')).toBe('Robin')
 })

@@ -318,7 +318,9 @@ test('Email: Tab goes into an HTML message and out of it, the keys scroll it, an
   // and Tab is no trap in it
   for (let i = 0; i < 10 && !(await inMessage()); i++) await page.keyboard.press(tabKey(page))
   await expect(frame).toBeFocused()
-  await page.keyboard.press(tabKey(page))
+  // the message is the page's last stop: headless Firefox has no address bar to go on to, so there
+  // the way out is back
+  await page.keyboard.press(tabKey(page, browserName === 'firefox'))
   await expect(frame).not.toBeFocused()
 })
 
