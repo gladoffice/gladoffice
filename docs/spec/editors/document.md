@@ -24,6 +24,11 @@ Part of [editors.md](../editors.md).
     document controller and keep existing configured-provider behavior; this does
     not defer any ribbon, editing, panel or dialog migration outside that AI boundary.
 - **First open** (owner decision, 2026-11-10: fewer requests and bytes per first open).
+  The assistant's store access and its page setup, note and header tools load with the
+  agent surface on first use or while idle with a provider configured. The writer supplies
+  its own language directive. Find, section edits and undo use the shared document stores
+  synchronously. Acceptance (docs-lazy-panels.test.ts): `Docs first open keeps assistant
+tools out of the static imports`.
   Opening a document downloads the English dictionaries only. The `ai/`, `app/` and
   `ribbon/` dictionaries of any other UI language (three files, shared with the shell's
   agent dock) load on demand: before the editor mounts, and before a language switch

@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { aiLangDirectiveFor } from '../src/ai/lang-directive'
-import { aiLangDirective, setModuleLang } from '../src/i18n/locale'
 import { buildDocWriterRequest, DOC_MAX_CHARS } from '../src/ai/doc-writer-request'
 import * as writer from '../src/ai/doc-writer'
 import { HTML_RULES } from '../src/ai/protocol'
@@ -24,8 +23,6 @@ describe('shell-safe Docs writer helpers', () => {
     expect(writer.DOC_MAX_CHARS).toBe(DOC_MAX_CHARS)
     expect(writer.buildDocWriterRequest).toBe(buildDocWriterRequest)
     expect(buildDocWriterRequest({ plan: 'p' }, '').system).toContain(HTML_RULES)
-    setModuleLang('fr')
-    expect(aiLangDirective()).toBe(aiLangDirectiveFor('fr'))
     expect(aiLangDirectiveFor('de')).toContain('Deutsch')
   })
 })

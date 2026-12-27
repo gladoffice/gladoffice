@@ -68,6 +68,7 @@ import {
   EDIT_INSTRUCTION_MAX,
   type DocsEditQueueItem,
 } from '@gladoffice/docs-core/ai/edit-queue'
+export { createDocsAgentStores } from './store-access'
 import type { DocsAgentStorePort } from './store-access'
 import {
   atIndexes,

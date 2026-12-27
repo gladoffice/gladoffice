@@ -8,10 +8,31 @@ import type { AiCommentsAccess, AiHeaderFooterAccess } from './tools'
 import type { AiNotesAccess } from './note-ops'
 import { blockNumber } from './block-numbers'
 
+import { resolveHf } from '../editor/hf-sections'
+import { hfEditText } from '../editor/hf-text'
+import type { HfStore } from './hf-access'
+
+/** Every header and footer the document holds, each section's own, for findReplace's answer. */
+export function hfTexts(store: HfStore, numbers?: readonly number[]): FindPlace[] {
+  const state = store.state()
+  const count = Math.max(1, state.sections.length)
+  return Array.from({ length: count }, (_, si) =>
+    (['header', 'footer'] as const).flatMap((kind) =>
+      (['default', 'first', 'even'] as const).flatMap((view) => {
+        const { value, owner } = resolveHf(state, si, kind, view)
+        if (!value || owner !== si) return []
+        const name = view === 'default' ? kind : `${view}-page ${kind}`
+        const section = count > 1 ? ` of section ${numbers?.[si] ?? si}` : ''
+        return [{ name: name + section, kind, text: hfEditText(value) }]
+      }),
+    ),
+  ).flat()
+}
+
 export const textOutsideBody = (
-  hf?: AiHeaderFooterAccess,
-  notes?: AiNotesAccess,
-  comments?: AiCommentsAccess,
+  hf?: Pick<AiHeaderFooterAccess, 'texts'>,
+  notes?: Pick<AiNotesAccess, 'list'>,
+  comments?: Pick<AiCommentsAccess, 'list'>,
   sections?: readonly number[],
 ): FindPlace[] => [
   ...(hf?.texts?.(sections) ?? []),

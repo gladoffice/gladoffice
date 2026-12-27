@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { createDocsAgentStores } from '../src/renderer/ai/store-access'
 import { pictureNode } from '@gladoffice/docs-core/ai/floating-ops'
 import { setFloatingWrap } from '@gladoffice/docs-core/editor/floating-z-order'
 import {
@@ -317,7 +318,9 @@ it('Document properties keep the title and primary language', async () => {
   const info = { title: 'Travel & places', language: ['de-AT'] }
   await opened.call('apply_ops', { ops: [{ op: 'setDocumentInfo', ...info }] })
   const back = await reopen(opened)
-  expect(await back.agentStores.read().extras!.info!.read()).toMatchObject(info)
+  expect(await createDocsAgentStores(back.agentStores).read().extras!.info!.read()).toMatchObject(
+    info,
+  )
 })
 
 async function floatingPicture() {

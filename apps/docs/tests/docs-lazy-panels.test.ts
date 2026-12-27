@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { documentEdits } from '@gladoffice/platform/document-edits'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
@@ -162,4 +162,37 @@ it('each side panel loads as the very component it was before', async () => {
     expect(await part.load(), key).toBe(module.default)
     expect(part.component, key).toBe(module.default)
   }
+})
+
+it('Docs first open keeps assistant tools out of the static imports', () => {
+  const seen = new Set<string>()
+  const here = import.meta.url
+  const core = new URL('../../../packages/docs-core/src/', here)
+  const imports = /^\s*(?:import|export)\s+(?!type\b)(?:([^'";]*?)\s+from\s+)?['"]([^'"]+)['"]/gm
+  function visit(file: URL) {
+    if (seen.has(file.href)) return
+    seen.add(file.href)
+    for (const [, names, spec] of source(file.href).matchAll(imports)) {
+      if (names && /^\{[^}]*\}$/.test(names) && !/[{,]\s*(?!type\b)\w/.test(names)) continue
+      const path = spec!.startsWith('@gladoffice/docs-core/')
+        ? new URL(spec!.slice('@gladoffice/docs-core/'.length), core)
+        : spec!.startsWith('.')
+          ? new URL(spec!, file)
+          : null
+      if (!path) continue
+      const next = ['', '.ts', '.svelte.ts', '.svelte', '/index.ts']
+        .map((ext) => new URL(path.href + ext))
+        .find((url) => /\.(ts|svelte)$/.test(url.href) && existsSync(url))
+      if (next) visit(next)
+    }
+  }
+  visit(new URL('../src/web/mount.ts', here))
+  expect(seen.has(new URL('ai/ops.ts', core).href)).toBe(true)
+  expect(
+    [...seen].filter((path) =>
+      /\/ai\/(agent-surface|store-access|page-setup|note-ops|after-text|hf-access|lang-directive)\.ts$/.test(
+        path,
+      ),
+    ),
+  ).toEqual([])
 })

@@ -11,7 +11,7 @@ import {
   removeQueueAnchors,
   clearQueueAnchors,
 } from '@gladoffice/docs-core/editor/ai-queue-anchors'
-import { createDocsAgentStores } from './ai/store-access'
+import { createDocumentStores } from './ai/document-access'
 import {
   storesChanged,
   installDocsStoreHistory,
@@ -187,7 +187,7 @@ export function createDocumentStylesAgent(
     launchAgent('send', { instruction: text })
   }
 
-  const agentStores = createDocsAgentStores(
+  const agentStores = createDocumentStores(
     () => fileCtxRef.current,
     () => reviewCtxRef.current,
     () => panels.delSectBreaks,

@@ -124,9 +124,9 @@ export function createDocumentRibbonActions(
     onSaveAs: () => void save(true),
     onSection: (next: SectionSettings) =>
       withStoreUndo(() => {
-        const { pageSetup } = agent.agentStores.read()
-        pageSetup!.set(st.activeSection, { settings: next })
-        if (st.activeSection < pageSetup!.list().length - 1)
+        const { pageSetup, sections } = agent.agentStores.read()
+        pageSetup.set(st.activeSection, { settings: next })
+        if (st.activeSection < sections().length - 1)
           setStatus(t('appSectionSettingsApplied', { n: st.activeSection + 1 }))
       }),
     onPaperSizeAll: (
@@ -139,8 +139,8 @@ export function createDocumentRibbonActions(
           ? { ...s, orientation, pageWidth: portraitH, pageHeight: portraitW }
           : { ...s, orientation, pageWidth: portraitW, pageHeight: portraitH }
       withStoreUndo(() => {
-        const { list, current, set } = agent.agentStores.read().pageSetup!
-        list().forEach((_, i) => set(i, { settings: sized(current(i)!.settings) }))
+        const { sections, pageSetup } = agent.agentStores.read()
+        sections().forEach(({ info }, i) => pageSetup.set(i, { settings: sized(info.settings) }))
       })
     },
     onMirrorMargins: (on: boolean) => {

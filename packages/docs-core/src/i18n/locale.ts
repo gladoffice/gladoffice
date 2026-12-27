@@ -10,7 +10,6 @@ import type { zh as ribbonZh } from './ribbon/zh'
 import { editorStrings } from './strings-editor'
 import { tableStrings } from './strings-table'
 import { loadShard, type Dictionary } from './shards'
-import { AI_LANG_DIRECTIVES } from '../ai/lang-directive'
 
 export type StringKey =
   | keyof typeof appZh
@@ -100,11 +99,6 @@ export const setModuleLang = (lang: Lang): void => {
 }
 /** module-level translator — components should prefer useI18n().t so they re-render on switch */
 export const t: TFunc = (key, params) => translate(moduleLang, key, params)
-
-/** appended to the agent system prompt: replies follow the user's message language, falling back to the UI language */
-export function aiLangDirective(): string {
-  return AI_LANG_DIRECTIVES[moduleLang]
-}
 
 export interface I18n {
   lang: Lang

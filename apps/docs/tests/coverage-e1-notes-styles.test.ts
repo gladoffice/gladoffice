@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { createDocsAgentStores } from '../src/renderer/ai/store-access'
 // The in-app Docs agent's style and note tools through the real document controller's
 // stores (docs/spec/docs-shared-agent.md): list_styles, read_notes, insert_endnote,
 // edit_note and delete_note change what the document saves, and Undo run restores it.
@@ -56,7 +57,7 @@ async function openRun() {
     edits: doc.edits,
     editable: () => true,
     getNumIds: () => ({ bullet: null, ordered: null }),
-    stores: doc.agentStores,
+    stores: createDocsAgentStores(doc.agentStores),
   })
   cleanup.push(() => agent.dispose())
   await agent.surface.inspect({})

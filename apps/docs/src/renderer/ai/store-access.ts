@@ -1,17 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Editor } from '@tiptap/core'
 import { type StyleUpsert, nextNoteId, pendingHeadingLevel } from '@gladoffice/docx-engine'
-import { dateLang } from '@gladoffice/docs-core/editor/hf-text'
-import { hfTexts, readHf, setHf, type HfStore } from '@gladoffice/docs-core/ai/hf-access'
-import { withStrips } from '@gladoffice/docs-core/editor/hf-sections'
-import { effectiveSectPr } from '../effective-sect-pr'
-import { applyResolvedPageSetup, describeSection } from '@gladoffice/docs-core/ai/page-setup'
-import {
-  insertNewBreak,
-  sectionsInText,
-  setNewBreak,
-  storeStrips,
-} from '@gladoffice/docs-core/editor/sections-in-text'
+import { readHf, setHf } from '@gladoffice/docs-core/ai/hf-access'
+import { describeSection } from '@gladoffice/docs-core/ai/page-setup'
+import type { DocumentStores } from './document-access'
 import { protectedNoteMarkBlock } from '@gladoffice/docs-core/ai/note-ops'
 import { type AiStyleInfo } from '@gladoffice/docs-core/ai/style-ops'
 import { paraIdLookup, type ParaIdLookup } from '@gladoffice/docs-core/ai/block-ids'
@@ -32,9 +24,7 @@ import type { FindPanelProps } from '../find-panel-actions'
 import { settleElsewhere, sourceOf } from '../settle-elsewhere'
 import type { DocsAgentReads } from './agent-surface'
 import {
-  captureDocsStores,
   draftDocsContext,
-  installDocsStores,
   type DocsStoreAuthority,
   type DocsStoreSnapshot,
 } from './document-stores'
@@ -64,26 +54,17 @@ export interface DocsAgentStorePort extends DocsStoreAuthority {
 }
 
 /** Shared controller setters and core tools, without UI focus/save side effects. */
-export function createDocsAgentStores(
-  getFile: () => FileActionContext,
-  getReview: () => ReviewContext,
-  getDeletedBreaks?: () => ReadonlySet<number> | undefined,
-  getTrackMode?: () => { on: boolean; forced: boolean },
-): DocsAgentStorePort {
+export function createDocsAgentStores(stores: DocumentStores): DocsAgentStorePort {
+  const { getFile } = stores
   return {
-    capture: () => captureDocsStores(getFile()),
-    install: (next) => installDocsStores(getFile(), next),
-    read: () => accesses(getFile(), getReview(), false, getDeletedBreaks, getTrackMode),
+    ...stores,
+    read: () => accesses(stores, getFile(), false),
     info: () => getFile().docInfo,
-    async replaceElsewhere(...asked) {
-      const { replaceAllElsewhere } = await import('../replace-elsewhere')
-      return replaceAllElsewhere(getFile, ...asked)
-    },
     prepare(editor) {
-      const before = captureDocsStores(getFile())
+      const before = stores.capture()
       const draft = draftDocsContext(getFile(), editor)
       return {
-        accesses: accesses(draft.context, getReview(), true, getDeletedBreaks, getTrackMode),
+        accesses: accesses(stores, draft.context, true),
         before,
         after: draft.snapshot,
       }
@@ -114,16 +95,14 @@ function infoAccess(file: FileActionContext): AiInfoAccess {
 }
 
 function accesses(
+  stores: DocumentStores,
   file: FileActionContext,
-  review: ReviewContext,
-  isolated = false,
-  getDeletedBreaks?: () => ReadonlySet<number> | undefined,
-  getTrackMode?: () => { on: boolean; forced: boolean },
+  isolated: boolean,
 ): DocsAgentReads {
   const editor = file.editor!
   const quiet = () => {}
   const reviewContext: ReviewContext = {
-    ...review,
+    ...stores.getReview(),
     editor,
     doc: file.doc,
     dirtyRef: file.dirtyRef,
@@ -153,35 +132,7 @@ function accesses(
         }
       : {}),
   }
-  const sections = () =>
-    sectionsInText(editor.state.doc, file.sections, file.doc?.parsed, getDeletedBreaks?.())
-  const lang = () => dateLang(file.doc?.parsed.docDefaults, editor.state.doc)
-  const hfStore: HfStore = {
-    lang,
-    state: () =>
-      withStrips({
-        sections: sections().map(({ info }) => info),
-        edits: file.sectionHfEdits,
-        links: file.hfLinks,
-        docStrips: { header: file.header, footer: file.footer, variants: file.hfVariants },
-        parsed: sourceOf(file),
-      }),
-    setStrips(next) {
-      const { edits, links } = storeStrips(editor, sections(), next)
-      file.setSectionHfEdits(edits)
-      file.setHfLinks(links)
-    },
-    variantOn: (view) => (view === 'first' ? file.titlePg : file.evenOddHf),
-    setVariant(view, on) {
-      if (view === 'first') {
-        file.setTitlePg(on)
-        file.setTitlePgDirty(true)
-      } else {
-        file.setEvenOddHf(on)
-        file.setEvenOddHfDirty(true)
-      }
-    },
-  }
+  const { sections, pageSetup, hfStore, lang, texts, notes, comments } = stores.read(file)
   /** a style definition over the pending one, as define_style and the Styles pane write it */
   const upsertStyle = (up: StyleUpsert) => {
     const previous = file.styleUpserts[up.styleId]
@@ -200,7 +151,7 @@ function accesses(
   return {
     references: file,
     comments: {
-      list: () => file.comments,
+      list: comments,
       add: (range, text, meta) =>
         addCommentAt(reviewContext, range, text, meta.author ?? 'AI Assistant', meta.initials),
       reply: (parent, text) => replyToComment(reviewContext, parent, text, 'AI Assistant'),
@@ -221,7 +172,7 @@ function accesses(
       },
     },
     notes: {
-      list: (kind) => (kind === 'footnote' ? file.footnotes : file.endnotes),
+      list: notes,
       add(kind, text) {
         const list = kind === 'footnote' ? file.footnotes : file.endnotes
         const id = nextNoteId(list)
@@ -262,7 +213,7 @@ function accesses(
     },
     headerFooter: {
       read: () => readHf(hfStore),
-      texts: (numbers) => hfTexts(hfStore, numbers),
+      texts,
       set: (req) => setHf(hfStore, req),
     },
     extras: {
@@ -288,11 +239,7 @@ function accesses(
       },
       // A mode of the editor, not a document store: it switches at once, outside the
       // run's undo group, like Review › Track Changes (docs/spec/docs-shared-agent.md).
-      ...(getTrackMode
-        ? {
-            trackChanges: { current: getTrackMode, set: (on: boolean) => file.setTrackChanges(on) },
-          }
-        : {}),
+      trackChanges: { current: stores.getTrackMode, set: (on) => file.setTrackChanges(on) },
       // File › Document properties' Info, read and stored as the dialog does
       // (DocumentProperties.svelte; docs/spec/document-info.md, Agents)
       // (live only: a staged draft never stores it; the surface runs the op on the live document)
@@ -420,46 +367,7 @@ function accesses(
     pageSetup: {
       list: () =>
         sections().map(({ info, first, last }, i) => describeSection(info, i, first, last)),
-      current: (index) => sections()[index]?.info,
-      set(index, resolved) {
-        const section = sections()[index]
-        if (!section) return `Section ${index} no longer exists.`
-        const { info } = section
-        const { settings, titlePg, pgNum } = resolved
-        if (info.pendingBreak) {
-          setNewBreak(editor, section, applyResolvedPageSetup(info.sectPrXml, resolved))
-          return null
-        }
-        const at = file.sections.findIndex((s) => s.lastBlockIndex === info.lastBlockIndex)
-        const next = {
-          ...file.sections[at]!,
-          settings,
-          titlePg: titlePg ?? info.titlePg,
-          ...(pgNum ? { pageNumberStart: pgNum.start, pageNumberFmt: pgNum.fmt } : {}),
-        }
-        file.setSections(file.sections.map((entry, i) => (i === at ? next : entry)))
-        const resized = settings !== info.settings
-        if (at === file.sections.length - 1) {
-          if (resized) {
-            file.setSection(settings)
-            file.setSectionDirty(true)
-          }
-          if (titlePg !== undefined) {
-            file.setTitlePg(titlePg)
-            file.setTitlePgDirty(true)
-          }
-          if (pgNum) file.setPgNumEdit(pgNum)
-        } else {
-          if (resized || titlePg !== undefined)
-            file.setSectionsDirty([...new Set([...file.sectionsDirty, at])])
-          if (pgNum) file.setPgNumDirtySections([...new Set([...file.pgNumDirtySections, at])])
-        }
-        return null
-      },
-      insertBreak: (type, after) =>
-        insertNewBreak(editor, sections(), (s) => effectiveSectPr(file, s), type, after)
-          ? null
-          : 'The section break could not be inserted here.',
+      ...pageSetup,
     },
   }
 }

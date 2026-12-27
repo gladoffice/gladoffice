@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { createDocsAgentStores } from '../../src/renderer/ai/store-access'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, vi } from 'vitest'
@@ -111,7 +112,7 @@ export async function fixture(
     })
   } else controller.editor.commands.setContent({ type: 'doc', content: input })
   flushSync()
-  const stores = controller.agentStores
+  const stores = createDocsAgentStores(controller.agentStores)
   const adapter = createDocsAgentSurface({
     getEditor: () => controller.editor,
     getSourceGeneration: () => currentDocGeneration(controller.editor),

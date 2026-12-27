@@ -43,7 +43,7 @@ export interface StoreUndo {
   /** runs one that the next edit of the text belongs to, as part of that edit's undo step */
   withNextEdit<T>(change: () => T): T
   /** the sections as they are now: read it again for each change */
-  pageSetup(): AiPageSetupAccess
+  pageSetup(): Omit<AiPageSetupAccess, 'list'>
 }
 /**
  * One open document's state and actions. The parts live in document-*.svelte.ts and are
@@ -141,7 +141,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
   const late: StoreUndo = {
     withStoreUndo: (change) => agent.withStoreUndo(change),
     withNextEdit: (change) => agent.withNextEdit(change),
-    pageSetup: () => agent.agentStores.read().pageSetup!,
+    pageSetup: () => agent.agentStores.read().pageSetup,
   }
   const ed = createDocumentEditor(options, panels, st, {
     ...late,

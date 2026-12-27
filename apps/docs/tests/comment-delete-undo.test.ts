@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { createDocsAgentStores } from '../src/renderer/ai/store-access'
 // The body of a comment or note comes and goes in the undo step of its mark, and only a command
 // that deletes it takes it away: a missing mark is no deletion (docs/spec/docs-review-ui.md).
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -229,7 +230,7 @@ async function assistant(c: Controller, calls: Array<[string, Record<string, unk
     getSourceGeneration: () => currentDocGeneration(c.editor),
     editable: () => true,
     getNumIds: () => ({ bullet: null, ordered: null }),
-    stores: c.agentStores,
+    stores: createDocsAgentStores(c.agentStores),
   })
   await surface.inspect({})
   await surface.beginRun({ runId: 'run', attachmentIds: [] })
