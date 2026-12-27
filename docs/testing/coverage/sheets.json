@@ -1193,6 +1193,17 @@
       "status": "covered"
     },
     {
+      "id": "editor-op.move_range",
+      "surface": "ai-op",
+      "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
+      "tests": [
+        "apps/sheets/tests/undo-delete-save.test.ts › assistant moves overlapping cells before replacing text and saves their references",
+        "apps/sheets/tests/undo-delete-save.test.ts › assistant moves a merge by one column",
+        "apps/sheets/tests/undo-delete-save.test.ts › assistant rolls back a move before a split merge"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "editor-op.move_sheet",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",

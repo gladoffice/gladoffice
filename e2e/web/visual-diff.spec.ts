@@ -421,7 +421,8 @@ const loadedOnUse: [string, (frame: FrameLocator) => Promise<void>][] = [
     async (frame) => {
       await railPanel(frame, 'Elements')
       const equation = frame.getByRole('button', { name: 'Equation', exact: true })
-      // the click itself scrolls the panel behind the dialog to a different place from run to run
+      // this section above it loads by itself and moves the rest of the panel down
+      await expect(frame.getByRole('button', { name: 'Insert 3D model' })).toBeAttached()
       await equation.evaluate((button) =>
         button.scrollIntoView({ block: 'center', behavior: 'instant' }),
       )
