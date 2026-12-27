@@ -83,6 +83,13 @@ export function payloadFileSheets(
       const moved = go(note.row, note.column)
       return moved ? [{ ...note, ...moved }] : []
     })
+    const links = new Map(
+      [...state.links].flatMap(([ref, target]) => {
+        const { row, column } = parseAddress(ref)
+        const moved = go(row, column)
+        return moved ? [[formatAddress(moved.row, moved.column), target] as const] : []
+      }),
+    )
     const cell = (row: number, column: number) =>
       shiftBounds({ startRow: row, endRow: row, startColumn: column, endColumn: column }, specs)
     const rowShifts = specs.filter((s) => s.axis === 'row')
@@ -125,7 +132,7 @@ export function payloadFileSheets(
       else hiddenRows.push(moved)
     }
     if (!specs.length) {
-      out.set(name, { ...state, notes, hiddenRows })
+      out.set(name, { ...state, notes, links, hiddenRows })
       continue
     }
     out.set(name, {
@@ -158,6 +165,7 @@ export function payloadFileSheets(
         }),
       ),
       notes,
+      links,
     })
   }
   return out

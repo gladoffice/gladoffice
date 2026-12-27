@@ -65,6 +65,7 @@ import { ERROR_VALUE } from './xlsx-read'
 import { classifyOpError, RESEND } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import {
+  carryAnnotations,
   chartAddFromVisual,
   copyName,
   cfWireRule,
@@ -150,6 +151,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
       rowOutline: new Map(),
       colOutline: new Map(),
       passwordProtected: false,
+      links: new Map(),
       notes: [],
       richCells: [],
       arrays: [],
@@ -230,6 +232,12 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         if (op.format.locked === false && fileState(name(op.sheetId)).passwordProtected)
           reject(i, op.op, PASSWORD_REFUSAL)
         break
+      case 'moveRange':
+      case 'copyRange':
+        carryAnnotations(op, name, fileState, notes, hyperlinks, (message) =>
+          reject(i, op.op, message),
+        )
+        break
       case 'setHyperlink': {
         const sheet = name(op.sheetId)
         const { row, column } = parseAddress(op.address)
@@ -243,6 +251,12 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         const { row, column } = parseAddress(op.address)
         const list = notes.get(sheet) ?? [...fileState(sheet).notes]
         const at = list.findIndex((n) => n.row === row && n.column === column)
+        if (list[at]?.author.startsWith('tc='))
+          reject(
+            i,
+            op.op,
+            `${sheet}!${op.address} has a threaded comment. Reply in Excel or choose another cell for the note.`,
+          )
         // A fresh note needs a fresh box even if the file had a picture here before deletion.
         const picture = at < 0 ? null : list.splice(at, 1)[0]!.picture
         if (op.text !== null)

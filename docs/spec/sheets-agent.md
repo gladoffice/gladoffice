@@ -218,10 +218,13 @@ answer "not available headless … use the GladOffice app".
 - In the editor, CLI and MCP, `moveRange` uses the save's `move-range` step, like Cut and Paste in Excel.
   The destination can overlap the source or be on another sheet. Formulas keep reading the same
   cells. References across sheets, names, conditional formats, validations, charts and tables
-  follow as on save. The move carries whole source merges, removes merges it overwrites and
+  follow as on save. CLI and MCP moves carry hyperlinks and notes, replacing those at the
+  destination. Discussions move within a sheet. Moving one across sheets or using `setNote`
+  on it is refused before writing. The move carries whole source merges, removes merges it overwrites and
   refuses to split a merge at either edge. Later ops see the moved cells. Acceptance (`packages/cli/tests/xlsx-moved-cells.test.ts`):
   `moveRange carries overlapping cells and their references through the batch`,
-  `moveRange keeps references across sheets`.
+  `moveRange keeps references across sheets`, `moveRange carries internal and web links across sheets`,
+  `moveRange replaces notes within and across sheets`, `setNote refuses a discussion without writing`.
   The editor runs the grid's own move (`op-executor/range-move.ts`) in the batch's single undo step.
   It writes single cells and formats after all moves of a batch, so it refuses a move after a write
   or format of its source or target, or after a formula that reads the moved cells, and says to put
@@ -237,7 +240,8 @@ answer "not available headless … use the GladOffice app".
   `A batch cannot move the header of a table it just added`). A table deleted earlier in the
   batch no longer counts (`A batch can move the cells of a table it deleted`).
 - **Paste Special** is `copyRange` with `paste` (`all` by default, `values`, `formulas`,
-  `formats`) and `transpose`. Values paste computed results, formulas paste formulas and
+  `formats`) and `transpose`. In CLI and MCP, Paste All replaces the destination link with the
+  source link or clears it when absent (`copyRange Paste All replaces and clears links`). Values paste computed results, formulas paste formulas and
   constants, both keep the target's formats; formats reset the target's formats and lay the
   source's, keeping its contents: a formula stays, in the grid and in the saved file, and
   the selection, merges and conditional formats are left alone. The app's own Paste

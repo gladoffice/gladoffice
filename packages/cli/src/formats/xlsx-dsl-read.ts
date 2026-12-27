@@ -35,7 +35,7 @@ import { spillsDynamicArray } from '@gladoffice/xlsx-gateway/glad/spill-rule'
 import { workbookParts } from '@gladoffice/xlsx-gateway/glad/workbook-parts'
 import { resolveRelTarget } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 import type { DefinedNameEntry } from '@gladoffice/xlsx-gateway/gateway/xlsx-defined-names'
-import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
+import { xmlTags } from '@gladoffice/platform/xml-tag'
 import { parseLegacyComments } from '@gladoffice/xlsx-gateway/gateway/xlsx-threaded-comments'
 import type { WorkbookStyleEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 import { sheetOpDiagnostic } from '@gladoffice/sheets-core/op-catalog'
@@ -109,7 +109,7 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
         /<(?:[\w.-]+:)?sheetProtection\b(?=[^>]*\ssheet=["'](?:1|true)["'])[^>]*\s(?:password|hashValue)\s*=/.test(
           xml,
         ),
-      notes: await readNotes(file, sheet.path),
+      ...(await readAnnotations(file, sheet.path, sheetChild(xml, 'hyperlinks'))),
       // a formula's #SPILL! has a number too: its cell makes it again
       richCells: (xml.match(/<c\b[^>]*\svm="\d+"[^>]*>(?!<f\b)/g) ?? []).map((cell) =>
         parseRange(/\sr="([A-Z]+\d+)"/.exec(cell)?.[1] ?? 'A1'),
@@ -226,16 +226,28 @@ async function readPivots(
   return out
 }
 
-/** The comments part of a worksheet as gateway notes (the whole set is rewritten on save). */
-async function readNotes(file: PartFile, sheetPath: string): Promise<SheetNote[]> {
+async function readAnnotations(file: PartFile, sheetPath: string, xml: string | undefined) {
   const relsPath = sheetPath.replace(/([^/]+)$/, '_rels/$1.rels')
-  const rels = await file(relsPath)
-  if (!rels) return []
-  const rel = parseRelationships(rels).find((r) => /\/comments$/.test(r.type))
-  if (!rel) return []
-  const xml = await file(resolveRelTarget(sheetPath, rel.target))
-  if (!xml) return []
-  return [...parseLegacyComments(xml)].map(([ref, note]) => ({ ...parseAddress(ref), ...note }))
+  const rels = parseRelationships((await file(relsPath)) ?? '')
+  const links = new Map<string, string>()
+  if (xml) {
+    const urls = new Map(rels.filter((r) => r.external).map((r) => [r.id, r.target]))
+    for (const tag of xmlTags(xml)) {
+      if (tag.local !== 'hyperlink' || tag.kind !== 'start') continue
+      const attrs = new Map(tag.attributes.map((a) => [a.name, a.value]))
+      const ref = attrs.get('ref')!
+      const location = attrs.get('location')
+      const target = urls.get(attrs.get('r:id')) ?? (location && '#' + location)
+      if (target && !ref.includes(':')) links.set(ref, target)
+    }
+  }
+  const rel = rels.find((r) => /\/comments$/.test(r.type))
+  const comments = rel && (await file(resolveRelTarget(sheetPath, rel.target)))
+  const notes = [...parseLegacyComments(comments ?? '')].map(([ref, note]) => ({
+    ...parseAddress(ref),
+    ...note,
+  }))
+  return { links, notes }
 }
 
 /** Modeled names only: Excel's `_xlnm.*` built-ins and hidden names stay in the file untouched. */

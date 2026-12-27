@@ -389,3 +389,114 @@ it('rows, columns, names and copies of sheets keep a shared formula', async () =
   expect(await read('Stock')).toEqual({ E2: '=C2*D2', E4: '=C4*D4', E5: '=C5*D5' })
   expect(await read('Copy')).toEqual({ E3: '=C3*D3', E4: '=C4*D4' })
 })
+
+const across = { op: 'moveRange', sourceSheet: 'table', sheet: 'More', target: 'A1' }
+const web = 'https://example.com/sales'
+const rels = 'xl/worksheets/_rels/sheet1.xml.rels'
+
+it('moveRange carries internal and web links across sheets', async () => {
+  const file = await book(tempDir(), [['inside', 'web', 'plain']])
+  await applied(file, [
+    { op: 'addSheet', name: 'More' },
+    { op: 'setHyperlink', address: 'A1', target: 'table!A2' },
+    { op: 'setHyperlink', address: 'B1', target: web },
+    { op: 'setHyperlink', sheet: 'More', address: 'C1', target: web },
+  ])
+  await applied(file, [{ ...across, source: 'A1:C1' }])
+  expect(await part(file, SHEET)).not.toMatch(/<hyperlink\b/)
+  const target = await part(file, 'xl/worksheets/sheet2.xml')
+  expect(target).toMatch(/<hyperlink ref="A1" location="'?table'?!A2"/)
+  expect(target).not.toContain('<hyperlink ref="C1"')
+  const id = /<hyperlink ref="B1" r:id="([^"]+)"/.exec(target)?.[1]
+  expect(id).toBeTruthy()
+  expect(await part(file, rels.replace('sheet1', 'sheet2'))).toMatch(
+    new RegExp(`Id="${id}"[^>]+Target="${web}"`),
+  )
+})
+
+it('moveRange replaces notes within and across sheets', async () => {
+  const file = await book(tempDir(), [['one', 'two']])
+  await applied(file, [
+    { op: 'addSheet', name: 'More' },
+    { op: 'setNote', address: 'A1', text: 'take me' },
+    { op: 'setNote', address: 'B1', text: 'old' },
+    { op: 'setNote', address: 'C1', text: 'keep' },
+    { op: 'setNote', sheet: 'More', address: 'A1', text: 'replace' },
+  ])
+  await applied(file, [{ op: 'moveRange', source: 'A1', target: 'B1' }])
+  expect((await notesAndLinks(file)).notes).toEqual({ B1: 'take me', C1: 'keep' })
+  await applied(file, [{ ...across, source: 'B1' }])
+  expect((await notesAndLinks(file)).notes).toEqual({ C1: 'keep' })
+  const target = await part(file, 'xl/comments2.xml')
+  expect(target).toMatch(/<comment ref="A1"[^]*take me/)
+  expect(target).not.toContain('replace')
+})
+
+it('copyRange Paste All replaces and clears links', async () => {
+  const file = await book(tempDir(), [['inside', 'plain', 'old', 'old']])
+  await applied(file, [
+    { op: 'setHyperlink', address: 'A1', target: 'table!A2' },
+    ...['C1', 'D1'].map((address) => ({ op: 'setHyperlink', address, target: web })),
+  ])
+  await applied(file, [{ op: 'copyRange', source: 'A1:B1', target: 'C1', paste: 'all' }])
+  const sheet = await part(file, SHEET)
+  expect(sheet).toContain('<hyperlink ref="C1" location="table!A2"')
+  expect(sheet).not.toContain('<hyperlink ref="D1"')
+  expect(await part(file, rels)).not.toContain(web)
+})
+
+it('setNote refuses a discussion without writing', async () => {
+  const file = await book(tempDir(), [['one']])
+  await applied(file, [
+    { op: 'addSheet', name: 'More' },
+    { op: 'setNote', address: 'A1', text: 'Discussion' },
+  ])
+  const zip = unzipSync(readFileSync(file))
+  const threads = 'xl/threadedComments/threadedComment1.xml'
+  zip['xl/comments1.xml'] = strToU8(
+    strFromU8(zip['xl/comments1.xml']!).replace('GladOffice', 'tc={root}'),
+  )
+  zip[rels] = strToU8(
+    strFromU8(zip[rels]!).replace(
+      '</Relationships>',
+      '<Relationship Id="rId9" Type="http://schemas.microsoft.com/office/2017/10/relationships/threadedComment" Target="../threadedComments/threadedComment1.xml"/></Relationships>',
+    ),
+  )
+  zip[threads] = strToU8(
+    '<ThreadedComments xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments"><threadedComment ref="A1" id="{root}"><text>Discussion</text></threadedComment><threadedComment ref="A1" parentId="{root}" id="{reply}"><text>A reply</text></threadedComment></ThreadedComments>',
+  )
+  writeFileSync(file, zipSync(zip))
+  const before = readFileSync(file)
+  for (const op of [
+    { op: 'setNote', address: 'A1', text: 'Follow up' },
+    { ...across, source: 'A1' },
+  ]) {
+    const result = await apply(file, [op])
+    expect(result.code).not.toBe(0)
+    expect(result.stdout).toMatch(/threaded comment|discussion/i)
+    expect(readFileSync(file)).toEqual(before)
+  }
+  await applied(file, [{ op: 'moveRange', source: 'A1', target: 'B2' }])
+  expect((await part(file, threads)).match(/ref="B2"/g)).toHaveLength(2)
+})
+
+it('moveRange finds links and notes that rows inserted before it in the batch shifted', async () => {
+  const file = await book(tempDir(), [['web'], ['plain']])
+  await applied(file, [
+    { op: 'addSheet', name: 'More' },
+    { op: 'setHyperlink', address: 'A1', target: web },
+    { op: 'setNote', address: 'A1', text: 'take me' },
+  ])
+  await applied(file, [
+    { op: 'insertRows', row: 1, count: 2 },
+    { ...across, source: 'A3' },
+  ])
+  expect(await part(file, SHEET)).not.toMatch(/<hyperlink\b/)
+  expect(await part(file, 'xl/worksheets/sheet2.xml')).toMatch(/<hyperlink ref="A1" r:id=/)
+  const zip = unzipSync(readFileSync(file))
+  const comments = Object.keys(zip).filter((path) => /^xl\/comments\d+\.xml$/.test(path))
+  expect(comments.map((path) => strFromU8(zip[path]!))).toEqual([
+    expect.stringMatching(/<comment ref="A1"[^]*take me/),
+  ])
+  expect(strFromU8(zip[rels.replace('sheet1', 'sheet2')]!)).toContain(comments[0]!.slice(3))
+})

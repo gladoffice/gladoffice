@@ -108,6 +108,7 @@ export interface SheetFileState {
   colOutline: Map<number, number>
   /** the sheet's protection has a password */
   passwordProtected: boolean
+  links: Map<string, string | null>
   notes: SheetNote[]
   /** cells that show a picture or another value only their own markup holds */
   richCells: RangeBounds[]
