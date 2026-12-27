@@ -862,10 +862,10 @@ versions rank alpha < beta < rc < 1.0.0 for dpkg` (tools/ci/tests/release-check.
   ed25519 OpenPGP key, `GladOffice packages <packages@gladoffice.com>`, fingerprint
   `43CC A919 DCAD 83F7 FA3F 37B0 7D37 911F 6046 EE4F`), `main/binary-amd64/Packages` and
   `Packages.gz`, the public key as `gladoffice.gpg` and `gladoffice.asc`, and a
-  `_redirects` file that sends `pool/main/g/gladoffice/gladoffice_<version>_amd64.deb` to
+  `_redirects` file that sends every name in `pool/main/g/gladoffice/` to
   the tag's GitHub release asset with a 302, because a Cloudflare Pages file may not exceed
-  25 MiB; apt follows the redirect. A pre-release's `~` gets a second rule with `%7e`: apt
-  asks for the path in that form, and Pages compares it as sent. Like every Pages site it
+  25 MiB; apt follows the redirect. The rule takes any name: apt asks for a pre-release's
+  `~` as `%7e`, which Pages compares as sent but never keeps in a rule. Like every Pages site it
   has a `_headers` file that detaches `NEL` and `Report-To`
   ([architecture.md](architecture.md), Build and hosting). The output folder is `dist-apt`, hosted as its own
   Cloudflare Pages project at `apt.gladoffice.com` ([architecture.md](architecture.md#desktop-phase-10)).
@@ -884,8 +884,8 @@ debconf whether to add the signed apt repository, yes by default`, `the postinst
 source and key only with a yes, keeps a source file the user changed, and purge removes
 them` (under `bwrap` with a stand-in debconf), `a release .deb gets the debconf question
 and maintainer scripts`, `the apt repository lists the newest package with its hashes and
-redirects the pool to the release asset`, `the pool of a pre-release redirects the path as
-apt asks for it, with %7e for the ~`, `latest.json lists the AppImage and the Windows
+redirects the pool to the release asset`, `the pool redirects any name, as apt asks for
+the ~ of a pre-release as %7e`, `latest.json lists the AppImage and the Windows
 installer with their signatures at the tag`.
 
 ## Packages
