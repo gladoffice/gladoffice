@@ -4,6 +4,26 @@ use super::{CalcResult, CellReferenceIndex, Error, Model, Node};
 const C1: &str = "€\u{81}‚ƒ„…†‡ˆ‰Š‹Œ\u{8d}Ž\u{8f}\u{90}‘’“”•–—˜™š›œ\u{9d}žŸ";
 
 impl Model<'_> {
+    pub(crate) fn sum_pairs(
+        &mut self, args: &[Node], cell: CellReferenceIndex, term: fn(f64, f64) -> f64,
+    ) -> Result<CalcResult, CalcResult> {
+        let [x, y] = args else { return Err(CalcResult::new_args_number_error(cell)) };
+        let mut values = |arg| {
+            let list = self.evaluate_node_in_context(arg, cell);
+            self.forecast_values(list, None, cell)
+        };
+        let xs = values(x)?;
+        let ys = values(y)?;
+        if xs.len() != ys.len() {
+            return Err(CalcResult::new_error(Error::NA, cell, "Unequal lengths".into()));
+        }
+        xs.into_iter().zip(ys)
+            .filter_map(|(x, y)| Some(term(x?, y?)))
+            .reduce(|a, b| a + b)
+            .map(CalcResult::Number)
+            .ok_or_else(|| CalcResult::new_error(Error::DIV, cell, "No numeric pairs".into()))
+    }
+
     pub(super) fn rounded_text(
         &mut self, name: &str, args: &[Node], cell: CellReferenceIndex,
     ) -> Result<CalcResult, CalcResult> {
@@ -52,7 +72,7 @@ impl Model<'_> {
 
     pub(crate) fn statistic_argument(&mut self, arg: &Node, cell: CellReferenceIndex) -> CalcResult {
         let value = self.evaluate_node_in_context(arg, cell);
-        if matches!(value, CalcResult::String(_)) && !matches!(arg, Node::ReferenceKind { .. }) {
+        if matches!(value, CalcResult::String(_) | CalcResult::Boolean(_)) && !matches!(arg, Node::ReferenceKind { .. }) {
             return self.cast_to_number(value, cell).map(CalcResult::Number).unwrap_or_else(|e| e);
         }
         value

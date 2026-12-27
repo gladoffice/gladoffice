@@ -24,6 +24,12 @@ Attributes the standard makes optional are optional to the reader (2026-12-24), 
 
 ## ironcalc_base
 
+- `src/functions/mathematical_sum.rs` uses numeric pairs from `gladoffice/excel.rs`.
+  That module also coerces direct logical arguments for statistics and `mathematical.rs`
+  (SUMSQ). `statistical/devsq.rs` reports an empty sample as #NUM!,
+  `gladoffice/statistics.rs` rejects MODE text literals, `text.rs` converts LEFT and RIGHT
+  lengths, and `date_and_time.rs` offsets short DATE years. Tests in `src/test/test_gladoffice_limits.rs`.
+
 `src/types.rs` and `new_empty.rs` store the workbook epoch. `constants.rs`, `formatter/dates.rs` and `formatter/format.rs` use the epoch scoped by the sidecar and preserve Excel's January zero and fictitious leap day. `functions/date_and_time.rs` shares those conversions and uses the short-span YEARFRAC denominator through the first anniversary.
 
 The formula engine, vendored to add the functions the published crate lacks (owner approval 2026-11-18; owner decision 2026-12-02: vendored, which replaces the 2026-11-07 and 2026-11-25 decisions to keep it unvendored). See docs/spec/editors/spreadsheet.md, Formula functions the headless engine adds. The bitcode language tables are unchanged, and the manifest changes one dependency's features, so no dependency is added. Every other file is the published crate's, byte for byte. Changes, each changed upstream file marked Modified by GladOffice under the crate's SPDX line:

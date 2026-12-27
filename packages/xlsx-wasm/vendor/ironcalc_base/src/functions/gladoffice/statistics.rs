@@ -109,7 +109,16 @@ impl Model<'_> {
                 Ok(values) => data.extend(values.into_iter().flatten()),
                 Err(e) => return e,
             }
-        } else if let Err(e) = self.for_each_value(if mode { args } else { &args[..1] }, cell, |n| data.push(n)) {
+        } else if mode {
+            for arg in args {
+                if matches!(arg, Node::StringKind(_)) {
+                    return CalcResult::new_error(Error::VALUE, cell, "Text in MODE".into());
+                }
+                if let Err(e) = self.for_each_value(std::slice::from_ref(arg), cell, |n| data.push(n)) {
+                    return e;
+                }
+            }
+        } else if let Err(e) = self.for_each_value(&args[..1], cell, |n| data.push(n)) {
             return e;
         }
         let na = || CalcResult::new_error(Error::NA, cell, "No match".into());

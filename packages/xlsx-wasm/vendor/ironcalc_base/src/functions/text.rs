@@ -572,12 +572,12 @@ impl<'a> Model<'a> {
                     }
                     v.floor() as usize
                 }
-                CalcResult::Boolean(_) | CalcResult::String(_) => {
-                    return CalcResult::Error {
-                        error: Error::VALUE,
-                        origin: cell,
-                        message: "Expecting number".to_string(),
-                    };
+                value @ (CalcResult::Boolean(_) | CalcResult::String(_)) => {
+                    match self.cast_to_number(value, cell) {
+                        Ok(n) if n >= 0.0 => n as usize,
+                        Ok(_) => return CalcResult::new_error(Error::VALUE, cell, "Negative length".into()),
+                        Err(e) => return e,
+                    }
                 }
                 error @ CalcResult::Error { .. } => return error,
                 CalcResult::Range { .. } => {
@@ -654,12 +654,12 @@ impl<'a> Model<'a> {
                     }
                     v.floor() as usize
                 }
-                CalcResult::Boolean(_) | CalcResult::String(_) => {
-                    return CalcResult::Error {
-                        error: Error::VALUE,
-                        origin: cell,
-                        message: "Expecting number".to_string(),
-                    };
+                value @ (CalcResult::Boolean(_) | CalcResult::String(_)) => {
+                    match self.cast_to_number(value, cell) {
+                        Ok(n) if n >= 0.0 => n as usize,
+                        Ok(_) => return CalcResult::new_error(Error::VALUE, cell, "Negative length".into()),
+                        Err(e) => return e,
+                    }
                 }
                 error @ CalcResult::Error { .. } => return error,
                 CalcResult::Range { .. } => {

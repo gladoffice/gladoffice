@@ -773,3 +773,67 @@ fn isref_of_a_computed_let_value_answers_as_its_expression() {
     assert_eq!(model._get_text("A1"), *"TRUE");
     assert_eq!(model._get_text("A2"), *"FALSE");
 }
+
+#[test]
+fn excel_saved_pairs() {
+    let mut m = new_empty_model();
+    m._set("B1", "7");
+    m._set("B2", "skip");
+    m._set("A1", "=SUMX2MY2(B1:B2,{3,8})");
+    m._set("A2", "=SUMX2PY2({1,2;3,4},{4,3,2,1})");
+    m._set("A3", "=SUMXMY2(11,5)");
+    m._set("A4", "=SUMXMY2(B2:B3,{4,5})");
+    m._set("A5", "=SUMX2MY2(B1:B3,B1:B2)");
+    m.evaluate();
+    for (i, expected) in ["40", "60", "36", "#DIV/0!", "#N/A"].iter().enumerate() {
+        assert_eq!(m._get_text(&format!("A{}", i + 1)), *expected);
+    }
+}
+
+#[test]
+fn excel_saved_lengths() {
+    let mut m = new_empty_model();
+    m._set("A1", r#"=LEFT("map","2")&RIGHT("box",TRUE)"#);
+    m.evaluate();
+    assert_eq!(m._get_text("A1"), "max");
+}
+
+#[test]
+fn excel_saved_arguments() {
+    let mut m = new_empty_model();
+    m._set("A1", r#"=SUMSQ("5",TRUE,FALSE)"#);
+    m._set("A2", "=VARP(FALSE,TRUE)");
+    m._set("A3", "=AVEDEV(FALSE,TRUE,TRUE,FALSE)");
+    m._set("A4", "=STDEV(TRUE,FALSE,2)");
+    m.evaluate();
+    assert_eq!(m._get_text("A1"), "26");
+    assert_eq!(m._get_text("A2"), "0.25");
+    assert_eq!(m._get_text("A3"), "0.5");
+    assert_eq!(m._get_text("A4"), "1");
+}
+
+#[test]
+fn excel_saved_empty_devsq() {
+    let mut m = new_empty_model();
+    m._set("A1", "=DEVSQ(C1:C2)");
+    m.evaluate();
+    assert_eq!(m._get_text("A1"), "#NUM!");
+}
+
+#[test]
+fn excel_saved_mode_text() {
+    let mut m = new_empty_model();
+    m._set("A1", r#"=MODE(7,"7",9)"#);
+    m.evaluate();
+    assert_eq!(m._get_text("A1"), "#VALUE!");
+}
+
+#[test]
+fn excel_short_years() {
+    let mut m = new_empty_model();
+    m._set("A1", "=YEAR(DATE(83,7,9))");
+    m._set("A2", "=YEAR(DATE(1899,6,8))");
+    m.evaluate();
+    assert_eq!(m._get_text("A1"), "1983");
+    assert_eq!(m._get_text("A2"), "3799");
+}

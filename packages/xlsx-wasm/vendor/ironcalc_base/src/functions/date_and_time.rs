@@ -589,7 +589,7 @@ impl<'a> Model<'a> {
                         message: DATE_OUT_OF_RANGE_MESSAGE.to_string(),
                     };
                 }
-                t
+                if t < 1900 { 1900 + t } else { t }
             }
             Err(s) => return s,
         };

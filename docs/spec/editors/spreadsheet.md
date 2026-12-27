@@ -417,6 +417,14 @@ relative reference as the active cell reads it`).
     it like OFFSET (`sheet check accepts a relative name in a calculated workbook`).
     Acceptance: `excel_workday`, `excel_weekend`, `excel_networkdays`, `excel_lookup`, `excel_lookup_halves_unsorted_keys`,
     `excel_relative_names`, `excel_three_sheets`, `excel_normal`, `excel_chisq`, `excel_legacy`.
+  - Headless SUMX2MY2, SUMX2PY2 and SUMXMY2 pair entries in row order, including
+    scalar inputs. Unequal lengths give #N/A and no numeric pairs gives #DIV/0!
+    (`excel_saved_pairs`). LEFT and RIGHT accept logical and numeric text lengths
+    (`excel_saved_lengths`). Direct logical arguments count in sample statistics
+    and SUMSQ, which also counts direct numeric text (`excel_saved_arguments`).
+    DEVSQ without numbers gives #NUM! (`excel_saved_empty_devsq`).
+    MODE rejects text literals (`excel_saved_mode_text`). [DATE](https://support.microsoft.com/en-us/excel/functions/date-function)
+    adds 1900 to years from 0 through 1899 (`excel_short_years`).
   - IronCalc still answers `#REF!` for `INDIRECT`
     of a defined name and for a quoted reference to another workbook (the file's
     external-link cache is not used, so `IFERROR(…,0)` over it answers 0); each is in
