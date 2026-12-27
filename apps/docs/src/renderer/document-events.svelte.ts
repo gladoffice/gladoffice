@@ -133,7 +133,9 @@ export function createDocumentEvents(
 
   // Windows sends contextmenu at the button's release: by then the press may have taken the
   // selection from a picture, whose ribbon tab is higher, and moved the page under the pointer
-  let pressed: { x: number; y: number; picture: HTMLElement | null; pos?: number } | undefined
+  let pressed:
+    | { x: number; y: number; target: HTMLElement; picture: HTMLElement | null; pos?: number }
+    | undefined
   const onDocMouseDown = (e: DocumentMouseEvent) => {
     const { clientX: x, clientY: y } = e
     pressed =
@@ -141,19 +143,22 @@ export function createDocumentEvents(
         ? {
             x,
             y,
+            target: e.target as HTMLElement,
             picture: findFloatImageAt(x, y),
             pos: editor.view.posAtCoords({ left: x, top: y })?.pos,
           }
         : undefined
   }
   /** what lay under the pointer as the button went down there, else what lies there now */
-  const underPointer = (view: EditorView, x: number, y: number) => {
+  const underPointer = (view: EditorView, e: DocumentMouseEvent) => {
+    const { clientX: x, clientY: y } = e
     const press = pressed
     pressed = undefined
     // a hand moves a little between press and release
     return press && Math.hypot(press.x - x, press.y - y) < 4
       ? press
       : {
+          target: e.target as HTMLElement,
           picture: findFloatImageAt(x, y),
           pos: view.posAtCoords({ left: x, top: y })?.pos,
         }
@@ -200,26 +205,27 @@ export function createDocumentEvents(
       const nestedTable =
         editor && nested ? (isOuter ? editor.view.posAtDOM(nested, 0, -1) : -1) : undefined
       let imageSrc: string | null = null
+      let target = e.target as HTMLElement
       // Word behavior: right-clicking outside the selection moves the cursor there first (menu items act on the clicked block)
       if (editor && inBody) {
         // Right-clicking directly on an image / floating object selects it as a
         // node (Word shows Wrap Text / Position on a plain right-click), so the
         // context menu can offer wrap + z-order without a prior left-click.
-        let protectedEl = (e.target as HTMLElement).closest(
+        const at = fromKeyboard ? null : underPointer(editor.view, e)
+        target = at?.target ?? target
+        let protectedEl = target.closest(
           ".doc-protected[data-doc-protected='image'], .doc-protected.doc-img-float",
         ) as HTMLElement | null
         // behind-text pictures live under the text layer's hit box: when the
         // press hits no glyph, fall through to the picture painted below
         // (Word selects it there too)
-        let runImg = (e.target as HTMLElement).closest('img.doc-inline-img')
-        const at = fromKeyboard ? null : underPointer(editor.view, x, y)
+        let runImg = target.closest('img.doc-inline-img')
         if (!protectedEl && !runImg && at) {
           const under = at.picture
           if (under?.matches('img')) runImg = under
           else if (under) protectedEl = under.closest('.doc-protected') as HTMLElement | null
         }
-        const img =
-          runImg ?? (e.target as HTMLElement).closest('img') ?? protectedEl?.querySelector('img')
+        const img = runImg ?? target.closest('img') ?? protectedEl?.querySelector('img')
         imageSrc = img?.getAttribute('src') || null
         let selectedNode = false
         // the picture in a line of text: selected like Word, and the same node the release of
@@ -255,8 +261,8 @@ export function createDocumentEvents(
           if (pos < from || pos > to || onlyBreak) editor.commands.setTextSelection(pos)
         }
       }
-      const anchorEl = (e.target as HTMLElement).closest('a[href]') as HTMLAnchorElement | null
-      const tocLine = (e.target as HTMLElement).closest('.doc-toc-line') as HTMLElement | null
+      const anchorEl = target.closest('a[href]') as HTMLAnchorElement | null
+      const tocLine = target.closest('.doc-toc-line') as HTMLElement | null
       const link = anchorEl
         ? { href: anchorEl.getAttribute('href') ?? '' }
         : tocLine

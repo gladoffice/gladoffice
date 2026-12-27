@@ -43,8 +43,9 @@ is the break to the next paragraph: the menu then takes the paragraph under the 
 list item keeps its numbering commands (`a right-click past the end of a line, where Safari
 selected the paragraph break, opens the menu on that paragraph`).
 Windows opens the menu at the button's release, when a press that left a picture has already
-changed the ribbon tab and moved the page: the behind-text picture or the text is the one under
-the press (`a right-click takes what lay under the press, though the page moved before the menu
+changed the ribbon tab and moved the page. The menu uses the text or picture under the press,
+even when an inline or protected picture moves under the pointer before release
+(`a right-click takes what lay under the press, though the page moved before the menu
 (Windows)`).
 Each right-click or menu-key press starts a new menu session, even at the same spot. Hosts pass live `canEdit`, `readOnly`
 and a stable `documentKey`; mutating entries recheck all guards at activation.

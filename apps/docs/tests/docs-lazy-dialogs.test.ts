@@ -306,6 +306,10 @@ it('a right-click takes what lay under the press, though the page moved before t
       type: 'docInlineImage',
       attrs: { dataUrl: 'data:image/png;base64,AAAA', widthPx: 9, heightPx: 9, wrap: 'behind' },
     },
+    {
+      type: 'docInlineImage',
+      attrs: { dataUrl: 'data:image/png;base64,BBBB', widthPx: 9, heightPx: 9 },
+    },
   ])
   const picture = editor.view.dom.querySelector('img.doc-inline-img--behind')!
   const event = {
@@ -337,6 +341,21 @@ it('a right-click takes what lay under the press, though the page moved before t
   controller.onDocContextMenu(event)
   flushSync()
   expect(editor.state.selection.toJSON()).toEqual({ type: 'text', anchor: 3, head: 3 })
+  const inline = editor.view.dom.querySelector('img.doc-inline-img:not(.doc-inline-img--behind)')!
+  under([], 5)
+  controller.onDocMouseDown(event)
+  under([inline], 13)
+  controller.onDocContextMenu({ ...event, target: inline, preventDefault() {} } as typeof event)
+  flushSync()
+  expect(editor.state.selection.toJSON()).toEqual({ type: 'text', anchor: 5, head: 5 })
+  expect(controller.ctxMenu!.imageSrc).toBeNull()
+  const link = document.createElement('a')
+  link.setAttribute('href', 'https://example.com/')
+  under([], 5)
+  controller.onDocMouseDown({ ...event, target: link } as typeof event)
+  controller.onDocContextMenu({ ...event, preventDefault() {} } as typeof event)
+  flushSync()
+  expect(controller.ctxMenu!.link).toEqual({ href: 'https://example.com/' })
 }, 60_000)
 
 it('a pending menu is dropped when the editor frame loses focus to the shell', async () => {
