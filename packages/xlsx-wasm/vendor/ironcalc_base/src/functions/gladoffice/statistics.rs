@@ -8,6 +8,7 @@ impl Model<'_> {
         let key = name.to_ascii_uppercase();
         let key = key.trim_start_matches("_XLFN.");
         let kind = match key {
+            "CHAR" | "CODE" | "UNICHAR" => return self.excel_character(key, args, cell),
             "STDEV" => StDevS,
             "STDEVP" => StDevP,
             "VAR" => VarS,

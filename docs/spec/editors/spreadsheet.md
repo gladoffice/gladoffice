@@ -154,6 +154,17 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
   `tools/sheets-fidelity`; extended 2026-11-25):** in live recalculation (Univer), with the
   editor's patches (`apps/sheets/src/renderer/formula-functions.ts`, `formula-excel-fixes.ts`,
   `formula-extra-functions.ts`, `formula-3d-reference.ts`; the harness installs the same ones)
+  - Both engines size SUMIF and AVERAGEIF from the criteria, require equal shapes for IFS aggregates,
+    round decimal halves away from zero, collapse only ASCII spaces in TRIM, use Windows-1252 for CHAR
+    and CODE, reject text month offsets and preserve deleted reference errors.
+    Editing a cell in the extended range updates the result. Sheets uses the same decimal
+    rounding for FIXED and DOLLAR. Acceptance in both engines:
+    `single_criteria_extend_from_first_cell`, `multiple_criteria_require_equal_shapes`,
+    `round_decimal_halves_away_from_zero`, `trim_collapses_ascii_spaces_only`,
+    `windows_characters_and_unicode`, `month_offsets_reject_text_before_date_bounds`,
+    `sum_propagates_deleted_endpoints`.
+  - Sheets computes unions (`sum_union_reads_both_areas`). The headless engine leaves
+    the file's value in place (`sum_union_keeps_cached_value`).
   - Criteria and lookup functions preserve a deleted range as `#REF!`. Errors within a range
     follow the usual cell rules. Acceptance: `criteria and lookups distinguish a deleted range from an error in a cell`.
   - `TEXT` formats with the grid's own formatter (`formatCellValue` of

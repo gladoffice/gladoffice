@@ -767,3 +767,111 @@ fn excel_spellings() {
         );
     }
 }
+
+fn check_excel_results(cases: &[(&str, &str)]) {
+    let mut m = new_empty_model();
+    for (cell, n) in ["A1", "B1", "C1", "A2", "B2", "C2"].iter().zip(1..=6) {
+        m._set(cell, &n.to_string());
+    }
+    for (i, (formula, _)) in cases.iter().enumerate() {
+        m._set(&format!("Z{}", i + 1), formula);
+    }
+    evaluate_import(&mut m);
+    let actual: Vec<_> = (1..=cases.len())
+        .map(|i| m._get_text(&format!("Z{i}")))
+        .collect();
+    assert_eq!(actual, cases.iter().map(|c| c.1).collect::<Vec<_>>());
+}
+
+#[test]
+fn single_criteria_extend_from_first_cell() {
+    check_excel_results(&[
+        ("=SUMIF(A1:C1,\">0\",A2:A2)", "15"),
+        ("=AVERAGEIF(A1:C1,\">0\",A2:A2)", "5"),
+        ("=SUMIF(A:A,\">0\",B2:B3)", "5"),
+    ]);
+}
+
+#[test]
+fn multiple_criteria_require_equal_shapes() {
+    check_excel_results(&[
+        ("=SUMIFS(A1:B1,A1:C1,\">0\")", "#VALUE!"),
+        ("=AVERAGEIFS(A1:B1,A1:C1,\">0\")", "#VALUE!"),
+        ("=MAXIFS(A1:B1,A1:C1,\">0\")", "#VALUE!"),
+        ("=MINIFS(A1:B1,A1:C1,\">0\")", "#VALUE!"),
+        ("=COUNTIFS(A1:B1,1,A1:A2,1)", "#VALUE!"),
+        ("=SUMIFS(A:A,B:B,\">0\")", "5"),
+        ("=COUNTIFS(A:A,\">0\",B:B,\">0\")", "2"),
+    ]);
+}
+
+#[test]
+fn round_decimal_halves_away_from_zero() {
+    let mut m = new_empty_model();
+    m._set("A1", "=ROUND(1E300,20)");
+    m._set("A2", "=ROUND(1.005E-300,302)");
+    m._set("A3", "=ROUND(1E-300,310)");
+    evaluate_import(&mut m);
+    excel_number(&m, "A1", 1e300);
+    excel_number(&m, "A2", 1.01e-300);
+    excel_number(&m, "A3", 1e-300);
+    check_excel_results(&[
+        ("=ROUND(1.005,2)", "1.01"),
+        ("=ROUND(-1.005,2)", "-1.01"),
+        ("=ROUND(2.675,2)", "2.68"),
+        ("=ROUND(1.45,1)", "1.5"),
+        ("=ROUND(0.285,2)", "0.29"),
+        ("=ROUND(1.00499999999999,2)", "1"),
+        ("=ROUND(125,-1)", "130"),
+        ("=ROUND(939.01382419233744,12)=939.013824192337", "TRUE"),
+        ("=ROUNDUP(0.07,2)", "0.07"),
+        ("=ROUNDDOWN(0.29,2)", "0.29"),
+        ("=TRUNC(0.29,2)", "0.29"),
+        ("=MROUND(10,4)", "12"),
+        ("=TRUNC(2^53)=2^53", "TRUE"),
+        ("=INT(-1.2)", "-2"),
+        ("=CEILING(0.07,0.01)", "0.07"),
+        ("=FLOOR(0.29,0.01)", "0.29"),
+    ]);
+}
+
+#[test]
+fn trim_collapses_ascii_spaces_only() {
+    check_excel_results(&[("=TRIM(\"  Ann  Lee  \")", "Ann Lee ")]);
+}
+
+#[test]
+fn sum_union_keeps_cached_value() {
+    check_excel_results(&[
+        ("=SUM((A1:A2,C1:C2))", NOT_COMPUTED),
+        ("=IFERROR(AVERAGE((A1,B1)),0)", NOT_COMPUTED),
+        ("=IFERROR(Z1,0)", NOT_COMPUTED),
+    ]);
+}
+
+#[test]
+fn windows_characters_and_unicode() {
+    check_excel_results(&[
+        ("=CHAR(13)&CHAR(10)", "\r\n"),
+        ("=CHAR(128)", "€"),
+        ("=CODE(\"€\")", "128"),
+        ("=CHAR(0)", "#VALUE!"),
+        ("=CHAR(256)", "#VALUE!"),
+        ("=CHAR(255)", "ÿ"),
+        ("=UNICHAR(128512)", "😀"),
+        ("=UNICODE(\"😀\")", "128512"),
+    ]);
+}
+
+#[test]
+fn month_offsets_reject_text_before_date_bounds() {
+    check_excel_results(&[
+        ("=EDATE(D1,\"abc\")", "#VALUE!"),
+        ("=EOMONTH(D1,\"abc\")", "#VALUE!"),
+    ]);
+}
+
+#[test]
+fn sum_propagates_deleted_endpoints() {
+    check_excel_results(&[("=SUM(#REF!:#REF!)", "#REF!"), ("=SUM(#REF!)", "#REF!")]);
+}

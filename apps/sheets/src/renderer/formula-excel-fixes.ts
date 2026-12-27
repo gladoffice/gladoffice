@@ -27,6 +27,7 @@ import {
   functionFinancial,
   functionLookup,
   functionMath,
+  functionText,
   functionStatistical,
   IFunctionService,
   NumberValueObject,
@@ -51,6 +52,37 @@ function multiples(magnitude: number, significance: number): number {
   const quotient = magnitude / significance
   const read = Number(quotient.toPrecision(15))
   return Number.isInteger(read) ? read : quotient
+}
+
+const western = new TextDecoder('windows-1252').decode(
+  Uint8Array.from({ length: 256 }, (_, i) => i),
+)
+
+class ExcelText extends BaseFunction {
+  override minParams = 1
+  override maxParams = 1
+  override calculate(arg: BaseValueObject) {
+    return elementwise([arg], (value) => {
+      if (value.isError()) return value
+      const said = value.isNull() ? '' : String(value.getValue())
+      const text = value.isBoolean() ? said.toUpperCase() : said
+      if (this.name === 'TRIM')
+        return StringValueObject.create(text.replace(/ +/g, ' ').replace(/^ | $/g, ''))
+      const invalid = () => ErrorValueObject.create(ErrorType.VALUE)
+      if (this.name === 'CODE' || this.name === 'UNICODE') {
+        if (!text) return invalid()
+        const code = text.codePointAt(0)!
+        const byte = western.indexOf(String.fromCodePoint(code))
+        return NumberValueObject.create(this.name === 'UNICODE' ? code : byte < 0 ? 63 : byte)
+      }
+      const number = toNumber(value)
+      if (number.isError()) return number
+      const n = Math.trunc(+number.getValue())
+      if (!(n >= 1 && n <= (this.name === 'CHAR' ? 255 : 0x10ffff))) return invalid()
+      if (n >= 0xd800 && n <= 0xdfff) return ErrorValueObject.create(ErrorType.NA)
+      return StringValueObject.create(this.name === 'CHAR' ? western[n]! : String.fromCodePoint(n))
+    })
+  }
 }
 
 type Rounding = 'ceiling' | 'floor'
@@ -138,6 +170,24 @@ const digitRounding = (name: string, rounding: DigitRounding): BaseFunction =>
         const result = super.calculate(n, d) as BaseValueObject
         if (!result.isNumber() || !n.isNumber() || !d.isNumber()) return result
         return NumberValueObject.create(roundDigits(rounding, +n.getValue(), +d.getValue()))
+      })
+    }
+  })(name)
+
+const roundedText = (name: string) =>
+  new (class extends builtin(functionText, name) {
+    override calculate(
+      number: BaseValueObject,
+      digits = NumberValueObject.create(2) as BaseValueObject,
+      ...options: BaseValueObject[]
+    ) {
+      return elementwise([number, digits, ...options], (n, d, ...rest) => {
+        if (n.isNumber() && d.isNumber())
+          n = NumberValueObject.create(roundDigits('half', +n.getValue(), +d.getValue()))
+        const result = super.calculate(n, d, ...rest) as BaseValueObject
+        return name === 'DOLLAR' && result.isString()
+          ? StringValueObject.create(String(result.getValue()).trimEnd())
+          : result
       })
     }
   })(name)
@@ -327,6 +377,7 @@ export function installFormulaExcelFixes(
   const executors: BaseFunction[] = [
     choose,
     new Compare('COMPARE'),
+    ...['TRIM', 'CHAR', 'CODE', 'UNICHAR', 'UNICODE'].map((name) => new ExcelText(name)),
     new RoundToMultiple('CEILING.MATH', 'ceiling', true),
     new RoundToMultiple('FLOOR.MATH', 'floor', true),
     new RoundToMultiple('CEILING.PRECISE', 'ceiling', false),
@@ -334,6 +385,8 @@ export function installFormulaExcelFixes(
     new RoundToMultiple('FLOOR.PRECISE', 'floor', false),
     new AggregateCountaSkipsErrors('AGGREGATE'),
     new FormulatextOfKeptCells('FORMULATEXT', keptFormulaText),
+    roundedText('FIXED'),
+    roundedText('DOLLAR'),
     digitRounding('ROUND', 'half'),
     digitRounding('ROUNDUP', 'up'),
     digitRounding('ROUNDDOWN', 'down'),

@@ -650,6 +650,11 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
   (`ironcalc/src/import/tables.rs`). The lexer and parser match multiline references
   (`ironcalc_base/src/expressions/lexer/structured_references.rs`, `parser/mod.rs`).
   Tests: `multiline_table_total_after_edit`, `multiline_table_column`.
+- Vendored `ironcalc_base/src`: `expressions/parser/mod.rs` and `model.rs` leave unions
+  uncomputed and propagate deleted endpoints. Under `functions/`, `mod.rs`, `mathematical.rs`,
+  `statistical/if_ifs.rs`, `date_and_time.rs`, `text.rs`, `gladoffice.rs`, `gladoffice/excel.rs`
+  and `gladoffice/statistics.rs` correct criteria ranges, decimal rounding, month offsets,
+  spaces and character codes. Tests in `test/test_gladoffice_functions.rs`.
 - Vendored `ironcalc_base/src` (see `packages/xlsx-wasm/vendor/README.md`): `expressions/parser`
   keeps holiday ranges, flags 3D spans and preserves legacy spelling. `new_empty.rs`, `utils.rs`,
   `model.rs`, `functions/information.rs` and `functions/lookup_and_reference.rs` resolve names at

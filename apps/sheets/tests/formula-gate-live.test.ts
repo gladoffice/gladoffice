@@ -3,6 +3,7 @@
 // Which formulas of the file the engine computes, which are held, and what one that throws does to
 // the others (docs/spec/editors/spreadsheet.md, Held values). The answers were worked out by hand.
 import { functionMath, type BaseFunction } from '@univerjs/engine-formula'
+import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { strFromU8, unzipSync } from 'fflate'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { applyAiPivotAdd } from '../src/renderer/workbook-ops'
@@ -304,3 +305,158 @@ it('GETPIVOTDATA finds a PivotTable made since the file was opened', async () =>
   await put(b, 'Rates', 'J1', '=GETPIVOTDATA("Amount",F1,"Item","d")')
   expect(values(b, 'J1', 'Rates')).toEqual([300])
 }, 60_000)
+
+it('single_criteria_extend_from_first_cell', async () => {
+  const b = await liveWorkbook(
+    trickyBook({
+      P1: 1,
+      Q1: 2,
+      R1: 3,
+      P2: 4,
+      Q2: 5,
+      R2: 6,
+      S1: { f: 'SUMIF(P1:R1,">0",P2:P2)' },
+      S2: { f: 'AVERAGEIF(P1:R1,">0",P2:P2)' },
+      S3: { f: 'SUMIF(P1:R1,">0",$P$2:P2)' },
+    }),
+  )
+  expect(values(b, 'S1 S2')).toEqual([15, 5])
+  await b.run('sheet.command.auto-fill', {
+    sourceRange: parseRange('S3'),
+    targetRange: parseRange('S3:S5'),
+    applyType: 'COPY',
+  })
+  await b.settle()
+  expect(values(b, 'S3 S4')).toEqual([15, 15])
+  await put(b, 'Ledger', 'R2', 9)
+  expect(values(b, 'S1 S2')).toEqual([18, 6])
+})
+
+it('multiple_criteria_require_equal_shapes', async () => {
+  const b = await liveWorkbook(
+    trickyBook({
+      P1: 1,
+      Q1: 2,
+      R1: 3,
+      P2: 4,
+      Q2: 5,
+      R2: 6,
+      S1: { f: 'SUMIFS(P1:Q1,P1:R1,">0")' },
+      S2: { f: 'AVERAGEIFS(P1:Q1,P1:R1,">0")' },
+      S3: { f: 'MAXIFS(P1:Q1,P1:R1,">0")' },
+      S4: { f: 'MINIFS(P1:Q1,P1:R1,">0")' },
+      S5: { f: 'COUNTIFS(P1:Q1,1,P1:P2,1)' },
+      S6: { f: 'SUMIFS(P:P,Q:Q,">0")' },
+      S7: { f: 'COUNTIFS(P:P,">0",Q:Q,">0")' },
+    }),
+  )
+  expect(values(b, 'S1 S2 S3 S4 S5 S6 S7')).toEqual([
+    '#VALUE!',
+    '#VALUE!',
+    '#VALUE!',
+    '#VALUE!',
+    '#VALUE!',
+    5,
+    2,
+  ])
+})
+
+it('round_decimal_halves_away_from_zero', async () => {
+  const b = await liveWorkbook(
+    trickyBook({
+      S1: { f: 'ROUND(1.005,2)' },
+      S2: { f: 'ROUND(-1.005,2)' },
+      S3: { f: 'ROUND(2.675,2)' },
+      S4: { f: 'ROUND(1.45,1)' },
+      S5: { f: 'ROUND(0.285,2)' },
+      S6: { f: 'ROUND(1.00499999999999,2)' },
+      S7: { f: 'ROUND(125,-1)' },
+      S8: { f: 'ROUNDUP(0.07,2)' },
+      S9: { f: 'ROUNDDOWN(0.29,2)' },
+      S10: { f: 'TRUNC(0.29,2)' },
+      S11: { f: 'MROUND(10,4)' },
+      S12: { f: 'INT(-1.2)' },
+      S13: { f: 'CEILING(0.07,0.01)' },
+      S14: { f: 'FLOOR(0.29,0.01)' },
+      S15: { f: 'FIXED(1.005,2)' },
+      S16: { f: 'DOLLAR(1.005,2)' },
+    }),
+  )
+  expect(values(b, 'S1 S2 S3 S4 S5 S6 S7 S8 S9 S10 S11 S12 S13 S14 S15 S16')).toEqual([
+    1.01,
+    -1.01,
+    2.68,
+    1.5,
+    0.29,
+    1,
+    130,
+    0.07,
+    0.29,
+    0.29,
+    12,
+    -2,
+    0.07,
+    0.29,
+    '1.01',
+    '$1.01',
+  ])
+})
+
+it('trim_collapses_ascii_spaces_only', async () => {
+  const b = await liveWorkbook(
+    trickyBook({ S1: { f: 'TRIM("  Ann  Lee  ")' }, S2: { f: 'TRIM(TRUE)' } }),
+  )
+  expect(values(b, 'S1 S2')).toEqual(['Ann Lee ', 'TRUE'])
+})
+
+it('sum_union_reads_both_areas', async () => {
+  const b = await liveWorkbook(
+    trickyBook({ P1: 1, Q1: 2, R1: 3, P2: 4, Q2: 5, R2: 6, S1: { f: 'SUM((P1:P2,R1:R2))' } }),
+  )
+  expect(values(b, 'S1')).toEqual([14])
+})
+
+it('windows_characters_and_unicode', async () => {
+  const b = await liveWorkbook(
+    trickyBook({
+      S1: { f: 'CHAR(13)&amp;CHAR(10)' },
+      S2: { f: 'CHAR(128)' },
+      S3: { f: 'CODE("€")' },
+      S4: { f: 'CHAR(0)' },
+      S5: { f: 'CHAR(256)' },
+      S6: { f: 'CHAR(255)' },
+      S7: { f: 'UNICHAR(128512)' },
+      S8: { f: 'UNICODE("😀")' },
+    }),
+  )
+  expect(values(b, 'S1 S2 S3 S4 S5 S6 S7 S8')).toEqual([
+    '\r\n',
+    '€',
+    128,
+    '#VALUE!',
+    '#VALUE!',
+    'ÿ',
+    '😀',
+    128512,
+  ])
+})
+
+it('month_offsets_reject_text_before_date_bounds', async () => {
+  const b = await liveWorkbook(
+    trickyBook({
+      S1: { f: 'EDATE(U1,"abc")' },
+      S2: { f: 'EOMONTH(U1,"abc")' },
+    }),
+  )
+  expect(values(b, 'S1 S2')).toEqual(['#VALUE!', '#VALUE!'])
+})
+
+it('sum_propagates_deleted_endpoints', async () => {
+  const b = await liveWorkbook(
+    trickyBook({
+      S1: { f: 'SUM(#REF!:#REF!)' },
+      S2: { f: 'SUM(#REF!)' },
+    }),
+  )
+  expect(values(b, 'S1 S2')).toEqual(['#REF!', '#REF!'])
+})

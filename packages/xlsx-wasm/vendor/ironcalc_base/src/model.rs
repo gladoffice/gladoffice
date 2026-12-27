@@ -249,6 +249,7 @@ impl<'a> Model<'a> {
         let left_result = self.evaluate_node_with_reference(left, cell);
         let right_result = self.evaluate_node_with_reference(right, cell);
         match (left_result, right_result) {
+            (err @ CalcResult::Error { .. }, _) | (_, err @ CalcResult::Error { .. }) => err,
             (
                 CalcResult::Range {
                     left: left1,
@@ -535,7 +536,7 @@ impl<'a> Model<'a> {
                 }
             }
             ErrorKind(kind) => CalcResult::new_error(kind.clone(), cell, "".to_string()),
-            ParseErrorKind { message, .. } if message == "3D reference" =>
+            ParseErrorKind { message, .. } if matches!(message.as_str(), "3D reference" | "reference union") =>
                 crate::functions::gladoffice::not_computed(cell, message),
             ParseErrorKind {
                 formula,

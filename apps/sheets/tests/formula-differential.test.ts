@@ -280,11 +280,13 @@ it('every function has the value of plain Univer for the example of its descript
   const results = await compute(examples.slice(0, half))
   results.push(...(await compute(examples.slice(half))))
   const nameOf = (formula: string) => /^[^(]+/.exec(formula)![0]
-  // plain Univer says 0 for the logarithmic normal distribution so far down
+  // plain Univer says 0 for the logarithmic normal distribution so far down, and ends DOLLAR
+  // with a space
   const precise = results.filter(({ typed, plain }) => typed !== plain)
   expect(precise.map(({ formula, file, typed }) => [nameOf(formula), file, typed])).toEqual([
     ['LOGNORMDIST', 2.044067e-129, 2.044067e-129],
     ['LOGNORM.DIST', 2.044067e-129, 2.044067e-129],
+    ['DOLLAR', 'held', '$1,234.57'],
   ])
   const held = results.filter(({ file }) => file === 'held')
   expect(held.map(({ formula }) => nameOf(formula)).sort()).toEqual(HELD_FUNCTIONS.split(' '))

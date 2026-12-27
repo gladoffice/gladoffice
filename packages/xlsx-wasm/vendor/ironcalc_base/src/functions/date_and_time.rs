@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use chrono::DateTime;
 use chrono::Datelike;
 use chrono::Months;
@@ -529,6 +531,11 @@ impl<'a> Model<'a> {
         if args_count != 2 {
             return CalcResult::new_args_number_error(cell);
         }
+        let months = match self.get_number_no_bools(&args[1], cell) {
+            Ok(c) => c as i32,
+            Err(s) => return s,
+        };
+
         let serial_number = match self.get_number(&args[0], cell) {
             Ok(c) => {
                 let t = c.floor() as i64;
@@ -554,14 +561,6 @@ impl<'a> Model<'a> {
                 message: "Function DAY parameter 1 value is too large.".to_string(),
             };
         }
-
-        let months = match self.get_number_no_bools(&args[1], cell) {
-            Ok(c) => {
-                let t = c.trunc();
-                t as i32
-            }
-            Err(s) => return s,
-        };
 
         let months_abs = months.unsigned_abs();
 
@@ -639,6 +638,11 @@ impl<'a> Model<'a> {
         if args_count != 2 {
             return CalcResult::new_args_number_error(cell);
         }
+        let months = match self.get_number(&args[1], cell) {
+            Ok(c) => c as i32,
+            Err(s) => return s,
+        };
+
         let serial_number = match self.get_number(&args[0], cell) {
             Ok(c) => c.floor() as i64,
             Err(s) => return s,
@@ -647,14 +651,6 @@ impl<'a> Model<'a> {
             Ok(d) => d,
             Err(e) => return e,
         };
-        let months = match self.get_number(&args[1], cell) {
-            Ok(c) => {
-                let t = c.trunc();
-                t as i32
-            }
-            Err(s) => return s,
-        };
-
         let months_abs = months.unsigned_abs();
 
         let native_date = if months > 0 {

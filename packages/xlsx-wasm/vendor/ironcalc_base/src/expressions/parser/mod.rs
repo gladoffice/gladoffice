@@ -632,6 +632,12 @@ impl<'a> Parser<'a> {
                     return t;
                 }
 
+                if self.lexer.peek_token() == self.get_argument_separator_token() {
+                    return Node::ParseErrorKind {
+                        formula: self.lexer.get_formula(), position: self.lexer.get_position() as usize,
+                        message: "reference union".into(),
+                    };
+                }
                 if let Err(err) = self.lexer.expect(TokenType::RightParenthesis) {
                     return Node::ParseErrorKind {
                         formula: self.lexer.get_formula(),

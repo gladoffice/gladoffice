@@ -11,6 +11,8 @@
 //! every formula that reads its result.
 
 mod arrays;
+mod excel;
+pub(crate) use excel::decimal;
 pub(crate) use arrays::{refuse_large_range, refuse_large_text};
 mod index_array;
 mod statistics;

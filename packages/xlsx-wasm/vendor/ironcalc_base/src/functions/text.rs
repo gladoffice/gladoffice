@@ -391,7 +391,7 @@ impl<'a> Model<'a> {
                     }
                 }
             };
-            return CalcResult::String(s.trim().to_owned());
+            return CalcResult::String(s.split(' ').filter(|word| !word.is_empty()).collect::<Vec<_>>().join(" "));
         }
         CalcResult::new_args_number_error(cell)
     }
