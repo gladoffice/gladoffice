@@ -158,8 +158,8 @@ export function feedProblems(feeds, tag, has, digest, systems = ['linux', 'windo
   for (const system of systems) {
     const feed = SYSTEM_FEEDS[system]
     if (system === 'macos') {
-      const dmg = listed.find(([key]) => key === 'macos-dmg')[1]
-      for (const file of [dmg, `${dmg}.minisig`]) if (!has(file)) problems.push(`no ${file}`)
+      for (const [, dmg] of listed.filter(([key]) => key === 'macos-dmg'))
+        for (const file of [dmg, `${dmg}.minisig`]) if (!has(file)) problems.push(`no ${file}`)
     } else if (!feed) problems.push(`unknown system ${system}`)
     else if (!(feed in feeds))
       problems.push(`no ${feed}: that system's apps would not hear of the release`)
