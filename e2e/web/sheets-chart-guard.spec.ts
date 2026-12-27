@@ -12,6 +12,8 @@ test('refuses native chart-sheet writes and duplication before the model changes
   await openFile(page, resolve(repoRoot, 'apps/sheets/tests/fixtures/chart-sheet.xlsx'))
   const frame = await editor(page, 'sheets')
   await expect(frame.locator('#univer-container canvas').first()).toBeVisible()
+  // the end of loading writes its own message over the refusal
+  await expect(frame.getByText('Workbook fully loaded', { exact: false })).toBeVisible()
   const before = await frame.locator('body').evaluate(async () => {
     const { univerAPI } = (window as any).__gladofficeDebug
     const workbook = univerAPI.getActiveWorkbook()
