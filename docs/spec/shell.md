@@ -4409,8 +4409,8 @@ null, "macos": null }`; null = not yet). The web app goes live before any deskto
     when Windows warns (SmartScreen: More info › Run anyway); it goes once the installer is
     signed;
   - macOS (Apple silicon): `GladOffice-macos-arm64.dmg`, unsigned too (decision 2026-12-27).
-    Its button needs a note of its own (System Settings › Privacy & Security › Open Anyway)
-    before `desktop-releases.json` names a macOS release (TODO.md, "The macOS app's words").
+    A short note under its button says so and how to open it (`installMacNote`: System Settings ›
+    Privacy & Security › Open Anyway); it goes once the app is signed.
 
   The names match `apps/desktop/release-assets.json` (the desktop release's own list).
 

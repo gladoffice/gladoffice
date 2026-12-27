@@ -597,6 +597,8 @@ export const en = {
   installWithSize: 'Install (about {size})',
   installAppImageNote: 'AppImage: allow it to run as a program in its file properties first.',
   installWindowsNote: 'Not signed yet: if Windows warns, choose More info › Run anyway.',
+  installMacNote:
+    'Not signed yet, Apple silicon only: if macOS blocks it, close the warning, then choose System Settings › Privacy & Security › Open Anyway.',
   installCurrent: 'Installed',
   installSwitchFull: 'Switch to full',
   installSwitchFullWithSize: 'Switch to full (about {size})',
@@ -672,6 +674,8 @@ export const en = {
     "Installed from the .deb package: your system's software updater installs new versions.",
   appUpdatesDebManual:
     'Installed from the .deb package: GladOffice tells you about a new version and links its download.',
+  appUpdatesDmgManual:
+    'Installed from the .dmg: GladOffice tells you about a new version and links its download.',
   appUpdatesStore: 'Updated automatically by the Microsoft Store',
   updateSettingTitle: 'How should GladOffice update?',
   updateSettingMode_auto: 'Check and install automatically (recommended)',
@@ -688,6 +692,7 @@ export const en = {
   appUninstall_nsis: 'Windows: Settings › Apps › Installed apps, then GladOffice › Uninstall.',
   appUninstall_deb: 'Linux (.deb): run {command} in a terminal.',
   appUninstall_appimage: 'Linux (AppImage): delete the AppImage file.',
+  appUninstall_dmg: 'macOS: quit GladOffice, then move it from Applications to the Trash.',
   guideTitle_chrome: 'Chrome on a computer',
   guideSteps_chrome:
     'Click the install icon at the end of the address bar, or open the ⋮ menu › Cast, save and share › Install page as app…',

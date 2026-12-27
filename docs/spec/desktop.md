@@ -945,9 +945,8 @@ and notarization, as a test build (it replaces "macOS ships only signed" of 2026
 for Apple silicon and macOS 13 or later (what Electron 45 supports).
 
 - **To open it** (macOS 15 and later): open the app once and close the warning, then System
-  Settings › Privacy & Security › **Open Anyway**, and confirm. The Install dialog needs a note
-  that says so under its macOS button, as for Windows, before `desktop-releases.json` names a
-  macOS release (TODO.md, "The macOS app's words").
+  Settings › Privacy & Security › **Open Anyway**, and confirm. The Install dialog says
+  so under its macOS button, as for Windows (`installMacNote`).
 - **Signature.** Apple silicon runs no app without a signature, and macOS calls a downloaded app
   whose signature is broken "damaged", with no Open Anyway. The `.dmg`'s app is signed ad hoc by
   the fuses step (`resetAdHocDarwinSignature`), which runs after every file is in place; with no

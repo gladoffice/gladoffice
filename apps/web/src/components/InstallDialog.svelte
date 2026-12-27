@@ -216,6 +216,8 @@
                         <small class="install-note">{t('installAppImageNote')}</small>
                       {:else if system === 'windows'}
                         <small class="install-note">{t('installWindowsNote')}</small>
+                      {:else if system === 'macos'}
+                        <small class="install-note">{t('installMacNote')}</small>
                       {/if}
                     </div>
                   {/each}

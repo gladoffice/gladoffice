@@ -1,6 +1,6 @@
 {
   "title": "GladOffice desktop app and browser extension | GladOffice",
-  "description": "Install the GladOffice desktop app on Windows or Linux, keep it up to date, see how it differs from the web app, and learn what the browser extension does.",
+  "description": "Install the GladOffice desktop app on Windows, Linux or macOS, keep it up to date, see how it differs from the web app, and learn what the browser extension does.",
   "h1": "Desktop app and browser extension",
   "lead": "The desktop app is GladOffice in a window of its own, with everything for opening, converting and saving files inside it. The browser extension only connects AI tools on your computer to GladOffice in your browser.",
   "glyph": "monitor-down",
@@ -32,16 +32,17 @@
             "docs/spec/desktop.md › Apt repository (The question)",
             "general: an AppImage is a single executable file (AppImage documentation, Running an AppImage)"
           ]
+        },
+        {
+          "title": "On macOS",
+          "text": "The macOS app is a test build for Macs with Apple silicon and macOS 13 or later. Download `GladOffice-macos-arm64.dmg` from GladOffice’s releases on GitHub, open it and drag GladOffice to Applications. The app is not signed or notarized by Apple yet, so macOS blocks it the first time: open it once and close the warning with **Done**, not **Move to Trash**. Then, within about an hour, go to System Settings › Privacy & Security, choose **Open Anyway** and confirm.",
+          "src": [
+            "docs/spec/desktop.md › Unsigned macOS app",
+            "docs/spec/shell.md › Install (Desktop downloads)"
+          ]
         }
       ],
       "list": [
-        {
-          "text": "There is no macOS version yet.",
-          "src": [
-            "docs/spec/desktop.md (macOS once its signing is set up)",
-            "apps/web/src/install-offer.ts DESKTOP_DOWNLOADS macos"
-          ]
-        },
         {
           "text": "More Linux packages, an `.rpm` and a Flatpak, are coming in the Beta release. Until then the AppImage runs on Fedora and other systems.",
           "coming": true,
@@ -144,6 +145,13 @@
             "docs/spec/desktop.md › Updates (a .deb never updates itself), Apt repository",
             "apps/desktop (cargo test) a_deb_install_never_updates_itself"
           ]
+        },
+        {
+          "text": "The macOS app does not update itself: it tells you about a new version and links the download.",
+          "src": [
+            "docs/spec/desktop.md › Unsigned macOS app",
+            "apps/web/tests/components/app-updates-dialog.test.ts a macOS install shows its own uninstall step, and a new version leads to its download"
+          ]
         }
       ]
     },
@@ -151,7 +159,7 @@
       "h2": "Uninstalling",
       "list": [
         {
-          "text": "On Windows, open Settings › Apps › Installed apps › GladOffice › Uninstall. For the `.deb`, run `sudo apt remove gladoffice`. An AppImage is removed by deleting its file.",
+          "text": "On Windows, open Settings › Apps › Installed apps › GladOffice › Uninstall. For the `.deb`, run `sudo apt remove gladoffice`. An AppImage is removed by deleting its file. On macOS, quit GladOffice, then move it from Applications to the Trash.",
           "src": [
             "docs/spec/desktop.md › Updates and storage (How to uninstall)",
             "apps/web/tests/components/app-updates-dialog.test.ts Updates and storage shows the version, the update setting and how to uninstall this package"

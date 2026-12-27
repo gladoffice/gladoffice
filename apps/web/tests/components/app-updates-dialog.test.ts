@@ -119,11 +119,14 @@ it('a Store install names Windows for uninstalling and the Store for updates', a
   expect(document.querySelector('#app-updates-check')).not.toBeNull()
 })
 
-it('a macOS install shows no uninstall steps of other systems, and a new version leads to its download', async () => {
+it('a macOS install shows its own uninstall step, and a new version leads to its download', async () => {
   const status = { state: 'available', version: '0.2.0', action: 'download' }
   fakeApp({ ...base, package: 'dmg', status })
   await open()
-  expect(document.querySelector('#app-uninstall')).toBeNull()
+  const steps = [...document.querySelectorAll<HTMLElement>('#app-uninstall li')]
+  expect(steps.map((li) => li.dataset.step)).toEqual(['dmg'])
+  expect(steps[0]!.textContent).toContain('to the Trash')
+  expect(document.querySelector('#app-updates-dmg')?.textContent).toContain('links its download')
   expect(document.querySelectorAll('#app-updates-mode input')).toHaveLength(3)
   expect(document.querySelector('#app-updates-action')?.textContent).toBe('Download')
 })
