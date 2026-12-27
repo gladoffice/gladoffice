@@ -792,7 +792,7 @@ describe('music command', () => {
         message: expect.stringMatching(/^\d+ /),
       }),
     )
-    // an export drops too: lyric versions other than the default have no place in ABC
+    // an export drops too: MusicXML takes the default lyric version alone
     const path = await song(dir)
     const versions = await cli(
       [
@@ -809,7 +809,7 @@ describe('music command', () => {
       dir,
     )
     expect(versions.code, versions.stdout).toBe(0)
-    const exported = await cli(['convert', path, '--to', 'abc'], dir)
+    const exported = await cli(['convert', path, '--to', 'musicxml'], dir)
     expect(exported.code, exported.stdout).toBe(0)
     expect(exported.json().detail.report).toContainEqual(
       expect.objectContaining({ kind: 'dropped', what: 'lyric versions other than the default' }),

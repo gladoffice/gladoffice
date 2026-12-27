@@ -251,7 +251,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         const { row, column } = parseAddress(op.address)
         const list = notes.get(sheet) ?? [...fileState(sheet).notes]
         const at = list.findIndex((n) => n.row === row && n.column === column)
-        if (list[at]?.author.startsWith('tc='))
+        if (op.text !== null && list[at]?.author.startsWith('tc='))
           reject(
             i,
             op.op,
