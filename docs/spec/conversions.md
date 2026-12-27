@@ -763,6 +763,12 @@ Word) has no UI language and no language option: the language is the one the tex
 written in (`documentLanguage`, as Docs detects it), else `en`; until 2026-11-18 it was
 always `en`.
 
+Chapter markup (`packages/ebook/tests/html-epub.test.ts`)
+
+- `EPUB preserves equations alone and beside text as MathML`
+- `EPUB shows completed and open tasks before their labels`
+- `EPUB links to headings in this chapter and the next`
+
 Acceptance: `a document with headings saves as an EPUB with a table of contents`
 (`apps/docs/tests/epub-export.test.ts`), `Markdown exports as EPUB`
 (`apps/code/tests/chrome.test.ts`). The menu entries: `Docs File Export offers EPUB after

@@ -13,6 +13,31 @@ afterEach(() => vi.unstubAllGlobals())
 const dataUrl = `data:image/png;base64,${btoa(String.fromCharCode(...PNG))}`
 
 describe('html-epub', () => {
+  const options = { title: 'Book', language: 'en' }
+  it('EPUB preserves equations alone and beside text as MathML', async () => {
+    const { book } = await markdownToEpub('$$x+y$$\n\n# More\n\nText\n\n$$x+y$$', options)
+    expect(book.chapters).toHaveLength(2)
+    for (const chapter of book.chapters) {
+      expect(chapter.xhtml).toContain('<math')
+      expect(chapter.xhtml).toContain('x+y')
+    }
+  })
+
+  it('EPUB shows completed and open tasks before their labels', async () => {
+    const { book } = await markdownToEpub('- [x] Paid\n- [ ] Due', options)
+    expect(book.chapters[0]!.xhtml.replace(/<[^>]+>/g, '')).toContain('☑ Paid☐ Due')
+  })
+
+  it('EPUB links to headings in this chapter and the next', async () => {
+    const { book } = await markdownToEpub(
+      '# Intro\n\n[Read terms](#terms) [Here](#this-page)\n\n## This page\n\n# Terms',
+      options,
+    )
+    expect(book.chapters[0]!.xhtml).toContain('href="chapter-2.xhtml#terms"')
+    expect(book.chapters[1]!.xhtml).toContain('id="terms"')
+    expect(book.chapters[0]!.xhtml).toContain('href="#this-page"')
+  })
+
   it('the first picture before any text is the cover; chapters split at Heading 1', async () => {
     const book = await htmlToBook(
       `<p><img src="${dataUrl}" alt="Cover"></p>` +

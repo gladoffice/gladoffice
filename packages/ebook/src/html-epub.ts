@@ -68,6 +68,10 @@ interface BookOptions extends HtmlEpubOptions {
 export async function htmlToBook(html: string, options: BookOptions): Promise<Book> {
   const title = (options.headingTitle ? firstHeading(html) : '') || options.title
   const { stripPicturesIn } = await import('@gladoffice/ooxml-repair/picture')
+  if (html.includes('data-latex')) {
+    const { renderMathInHtml } = await import('@gladoffice/markdown-docx')
+    html = await renderMathInHtml(html)
+  }
   const doc = new DOMParser().parseFromString(
     trustedHtml(`<!doctype html><body>${stripPicturesIn(html)}</body>`),
     'text/html',
@@ -79,6 +83,12 @@ export async function htmlToBook(html: string, options: BookOptions): Promise<Bo
       if (/^on/i.test(attr.name) || attr.name === 'contenteditable') el.removeAttribute(attr.name)
   for (const a of body.querySelectorAll('a[href]'))
     if (!/^(https?:|mailto:|#)/i.test(a.getAttribute('href')!)) a.removeAttribute('href')
+
+  for (const task of body.querySelectorAll('li[data-checked]')) {
+    task.querySelector(':scope > label')?.remove()
+    const text = task.querySelector(':scope > div > p, :scope > p') ?? task
+    text.prepend(task.getAttribute('data-checked') === 'true' ? '☑ ' : '☐ ')
+  }
 
   // the cover: a picture before any text
   let cover: BookFile | undefined
@@ -137,6 +147,33 @@ export async function htmlToBook(html: string, options: BookOptions): Promise<Bo
     )
   for (const { nodes, href } of chapters)
     for (const el of inside(nodes, '[id]')) if (!chapterOf.has(el.id)) chapterOf.set(el.id, href)
+  let ids = 0
+  const toc: TocEntry[] = []
+  const fragments = new Set(
+    [...body.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute('href')!.slice(1)),
+  )
+  for (const { nodes, href } of chapters) {
+    for (const h of inside(nodes, 'h1,h2,h3,h4,h5,h6')) {
+      const label = h.textContent?.trim()
+      if (!label) continue
+      if (!h.id) {
+        const slug = label
+          .toLowerCase()
+          .replace(/[^\p{L}\p{M}\p{N}\s_-]/gu, '')
+          .replace(/\s+/g, '-')
+        if (slug && fragments.has(slug) && !chapterOf.has(slug)) h.id = slug
+        else if (h.matches('h1,h2')) {
+          do h.id = `h-${++ids}`
+          while (chapterOf.has(h.id))
+        }
+        if (h.id) chapterOf.set(h.id, href)
+      }
+      if (!h.matches('h1,h2')) continue
+      const entry = { label, href: `${href}#${h.id}` }
+      if (h.localName === 'h1' || !toc.length) toc.push(entry)
+      else (toc.at(-1)!.children ??= []).push(entry)
+    }
+  }
   for (const { nodes, href } of chapters)
     for (const a of inside(nodes, 'a[href^="#"]')) {
       const id = a.getAttribute('href')!.slice(1)
@@ -145,8 +182,6 @@ export async function htmlToBook(html: string, options: BookOptions): Promise<Bo
       else if (target !== href) a.setAttribute('href', `${target}#${id}`)
     }
 
-  let ids = 0
-  const toc: TocEntry[] = []
   const serializer = new XMLSerializer()
   const book: Book = {
     metadata: {
@@ -159,19 +194,6 @@ export async function htmlToBook(html: string, options: BookOptions): Promise<Bo
     files,
     toc,
     chapters: chapters.map((chapter) => {
-      for (const node of chapter.nodes) {
-        if (node.nodeType !== Node.ELEMENT_NODE) continue
-        const el = node as Element
-        for (const h of [el, ...el.querySelectorAll('h1, h2')]) {
-          if (h.localName !== 'h1' && h.localName !== 'h2') continue
-          const label = (h.textContent ?? '').trim()
-          if (!label) continue
-          if (!h.id) h.id = `h-${++ids}`
-          if (h.localName === 'h1' || !toc.length)
-            toc.push({ label, href: `${chapter.href}#${h.id}` })
-          else (toc.at(-1)!.children ??= []).push({ label, href: `${chapter.href}#${h.id}` })
-        }
-      }
       const markup = chapter.nodes
         .map((n) => serializer.serializeToString(n))
         .join('')

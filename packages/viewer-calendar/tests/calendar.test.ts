@@ -332,6 +332,31 @@ test('a vCard 3.0 and 4.0 give names, phones and emails', () => {
   expect(jurgen.note).toBe('Line one\r\nLine two')
 })
 
+test('calendar rows keep excluded, added and moved dates', () => {
+  const { events } = parseIcs(
+    ics([
+      'BEGIN:VEVENT',
+      'UID:42',
+      'DTSTART:20260302T090000Z',
+      'RRULE:FREQ=WEEKLY;COUNT=3',
+      'EXDATE:20260309T090000Z',
+      'RDATE;TZID=Europe/Paris:20260318T100000',
+      'END:VEVENT',
+      'BEGIN:VEVENT',
+      'UID:42',
+      'RECURRENCE-ID:20260316T090000Z',
+      'DTSTART:20260317T090000Z',
+      'END:VEVENT',
+    ]),
+  )
+  const rows = eventRows(events, en, 'en', 'UTC')
+  expect(rows[1]![6]).toContain('EXDATE:20260309T090000Z')
+  expect(rows[1]![6]).toContain('EXDATE:20260316T090000Z')
+  expect(rows[1]![6]).toContain('RDATE;TZID=Europe/Paris:20260318T100000')
+  expect(rows[2]![6]).toContain('RECURRENCE-ID:20260316T090000Z')
+  expect(new TextDecoder().decode(writeCsv(rows))).toContain('EXDATE:20260309T090000Z')
+})
+
 test('events save as CSV with one row each', () => {
   const { events } = parseIcs(
     ics([

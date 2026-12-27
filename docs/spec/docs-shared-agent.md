@@ -568,6 +568,9 @@ opens as a heading. To leave the title out, the model combines the nodeType with
 out (`nodeType docParagraph targets body paragraphs and the title, not headings or list
 items`, `the ops guide steers all body text to nodeType docParagraph`).
 
+HTML list items keep text, paragraphs, nested lists and tables in source order.
+Only the first paragraph carries the item number.
+
 A heading the AI makes (an `<h1>`–`<h6>` in inserted or replacing HTML, the streamed
 draft, or `setHeadingLevel`) takes the open document's own style for its level at once,
 the one the save writes (the first style with that heading level), so it shows the

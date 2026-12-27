@@ -156,22 +156,40 @@ function parseList(
       return
     }
     if (tag !== 'li') return
-    // extract nested lists first so their items follow this one
-    const nested: Element[] = []
-    item.querySelectorAll(':scope > ul, :scope > ol').forEach((n) => {
-      nested.push(n)
-      n.remove()
-    })
-    out.push(
-      blockNode(
-        'docListItem',
-        { kind, numId: numIds[kind], ilvl: Math.min(ilvl, 4) },
-        parseInline(item, []),
-      ),
-    )
-    for (const n of nested) {
-      parseList(n, n.tagName.toLowerCase() === 'ol' ? 'ordered' : 'bullet', ilvl + 1, numIds, out)
+    const inline = item.ownerDocument.createDocumentFragment()
+    const start = out.length
+    const attrs = { kind, numId: numIds[kind], ilvl: Math.min(ilvl, 4) }
+    let numbered = false
+    const flush = () => {
+      const content = parseInline(inline, [])
+      inline.replaceChildren()
+      if (!content.some((n) => n.type !== 'text' || n.text?.trim())) return
+      out.push(
+        numbered
+          ? blockNode('docParagraph', {}, content)
+          : blockNode('docListItem', attrs, content),
+      )
+      numbered = true
     }
+    for (const part of [...item.childNodes]) {
+      if (part.nodeType !== Node.ELEMENT_NODE || !(part as Element).matches('p,div,ul,ol,table')) {
+        inline.append(part)
+        continue
+      }
+      flush()
+      const block = part as Element
+      if (block.matches('ul,ol')) {
+        parseList(block, block.localName === 'ol' ? 'ordered' : 'bullet', ilvl + 1, numIds, out)
+      } else if (block.localName === 'table') {
+        const table = parseTable(block)
+        if (table) out.push(table)
+      } else {
+        inline.append(block)
+        flush()
+      }
+    }
+    flush()
+    if (out.length === start) out.push(blockNode('docListItem', attrs, []))
   })
 }
 

@@ -70,6 +70,7 @@ export interface CalEvent {
   startParts: Parts
   zone: Zone
   exdates: Set<number>
+  recurrenceLines: string[]
 }
 
 /** a time of the event for a program: an event without a zone is clock time and says no `Z` */
@@ -374,6 +375,9 @@ function readEvent(
     startParts,
     zone,
     exdates,
+    recurrenceLines: props
+      .filter((p) => p.name === 'RDATE' || p.name === 'RECURRENCE-ID')
+      .map((p) => p.raw),
   }
   if (rule) event.rule = rule
   return event

@@ -734,9 +734,11 @@ only`).
   Outlook and phones writes the system code page) is read through the platform's legacy text
   reader, loaded only then (`a vCard in Windows-1252 keeps its accents`).
 - vcf: a list of contacts with a details pane.
-- **Save As** CSV and XLSX (one row per event or contact, a heading row in the UI
-  language; a repeating event is one row with its rule as text; times in the reader's
-  time zone, which the Start and End headings name, all-day events as dates with their last day). CSV is UTF-8 with a byte-order
+- **Save As** CSV and XLSX write one row per event or contact and a heading row in the UI
+  language. A repeating event has one row with its rule as text. The Repeats cell
+  includes iCalendar exclusions, added dates and moved
+  occurrence identifiers (`calendar rows keep excluded, added and moved dates`).
+  The Start and End headings name the reader's time zone. All-day dates include the last day. CSV is UTF-8 with a byte-order
   mark, RFC 4180 quoting, and a value a spreadsheet would run as a formula written as
   text: one starting with `=`, `@`, a tab or CR, or with `+` or `-` unless the rest is only
   digits, spaces, dashes, dots and parentheses, as in a number or a phone number (`a value

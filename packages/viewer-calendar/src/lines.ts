@@ -6,6 +6,7 @@
  */
 
 export interface ContentLine {
+  raw: string
   name: string
   /** parameter values by upper-case name; a vCard 2.1 bare type is a `TYPE` value */
   params: Map<string, string[]>
@@ -103,7 +104,7 @@ function parseLine(line: string): ContentLine | null {
     const values = eq < 0 ? [part] : splitParam(part.slice(eq + 1))
     params.set(key, [...(params.get(key) ?? []), ...values])
   }
-  return { name, params, value: line.slice(at + 1) }
+  return { raw: line, name, params, value: line.slice(at + 1) }
 }
 
 function splitParam(text: string): string[] {
