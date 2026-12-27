@@ -1392,6 +1392,13 @@ edit`. The styled fixtures
     - Shared and inline strings contribute only their base text to cell values,
       including CSV export. A pronunciation guide can itself contain rich runs.
       Acceptance: `CSV excludes rich pronunciation guides from shared and inline cells`.
+    - Sheets edits, Replace All and CLI cell writes keep pronunciation guides wholly
+      within the common prefix or non-overlapping suffix of the old and new text.
+      Suffix offsets shift by the length change in UTF-16 units. Other guides go,
+      along with phonetic properties when none remain. Formulas and numbers lose all
+      guides. Acceptance in `packages/xlsx-gateway/tests/shared-strings.test.ts`:
+      `text edits keep only prefix and suffix guides without changing other cells`;
+      in `packages/cli/tests/xlsx-phonetic.test.ts`: `a kana edit keeps readings of untouched letters`.
     - The text import writes text cells to a shared strings table, not as inline
       strings, so a CSV of a few hundred thousand rows (about 10 MB) stays under the
       engine's 64 MiB part limit. Acceptance: `a 9 MB CSV opens in Sheets`.

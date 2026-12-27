@@ -34,12 +34,15 @@ it('CSV excludes rich pronunciation guides from shared and inline cells', async 
   expect(readFileSync(file.replace('.xlsx', '.csv'), 'utf8').trim()).toBe('課き毛,課き毛,6')
 })
 
-it.fails('a kana edit keeps readings of untouched letters', async () => {
+it('a kana edit keeps readings of untouched letters', async () => {
   const file = await workbook()
   const ops = file + '.json'
   writeFileSync(
     ops,
-    JSON.stringify([{ op: 'findReplace', range: 'A1', find: 'き', replace: 'さな' }]),
+    JSON.stringify([
+      { op: 'findReplace', range: 'A1', find: 'き', replace: 'さな' },
+      { op: 'setCell', address: 'B1', value: '課毛' },
+    ]),
   )
   const result = await run(['sheet', 'apply', file, '--ops', ops])
   expect(result.code, result.stderr).toBe(0)
@@ -49,4 +52,7 @@ it.fails('a kana edit keeps readings of untouched letters', async () => {
   expect(cell).toContain('課さな毛')
   expect(cell).toContain('sb="0" eb="1"')
   expect(cell).toContain('sb="3" eb="4"')
+  const inline = xml.match(/<c r="B1".*?<\/c>/)![0]
+  expect(inline).toContain('課毛')
+  expect(inline).toContain('sb="1" eb="2"')
 })

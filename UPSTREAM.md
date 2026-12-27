@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 920           |
 | pptx-ops     | `6f20ab6380`    | 46            |
 | pptx-render  | `6f20ab6380`    | 43            |
-| xlsx-gateway | `6f20ab6380`    | 2813          |
+| xlsx-gateway | `6f20ab6380`    | 2830          |
 | xlsx-engine  | `6f20ab6380`    | 7399          |
 | docx-engine  | `6f20ab6380`    | 3799          |
 
@@ -371,6 +371,9 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   and untouched parts kept byte for byte. Tests: `tests/save-ours.test.ts`,
   `tests/non-value-saves.test.ts`, `tests/formula-results.test.ts`, `tests/self-closing-cell-patch.test.ts`,
   `tests/deleted-content.test.ts`, `tests/cell-copies.test.ts`, apps/sheets/tests/deleted-content-save.test.ts.
+- `src/gateway/xlsx-gateway.ts`: the cell writer passes the original shared string index or inline XML
+  to `src/glad/pronunciation.ts` so text edits keep readings on unchanged letters. Tests:
+  `tests/shared-strings.test.ts`, packages/cli/tests/xlsx-phonetic.test.ts.
 - `src/gateway/xlsx-gateway.ts`: ours run instead of upstream's patch of a cell and of a formula's result
   (`src/glad/formula-cells.ts`), its lookup of a sheet's part and its new styles and metadata parts
   (`src/glad/save-parts.ts`), its new sheets (`src/glad/added-sheets.ts`), its recalculation flag

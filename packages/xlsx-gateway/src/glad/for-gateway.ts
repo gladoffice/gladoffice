@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // What gateway/xlsx-gateway.ts takes from us, by one import: a merge of upstream's import list stays small.
+export { sharedGuides, keepGuides } from './pronunciation'
 export { besideCustomViews, placeSheetChild } from './sheet-children'
 export { withStoredRows } from './table-references'
 export { unsetRow } from './batched-ops'

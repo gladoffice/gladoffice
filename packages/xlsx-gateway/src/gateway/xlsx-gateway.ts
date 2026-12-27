@@ -1574,6 +1574,11 @@ export async function planCellEditsToXlsx(
   // per-cell edit runs after the fill and remains authoritative, while a
   // 300MB sheet avoids allocating two successive full-size output strings.
   const cellMutationSheets = new Set([...fillsBySheet.keys(), ...editsBySheet.keys()])
+  const guides =
+    edits.some((edit) => edit.writeValue && typeof edit.cell.value === 'string') ||
+    bulkConstantFills.some((fill) => typeof fill.value === 'string')
+      ? await ours.sharedGuides(pkg)
+      : new Map<number, string>()
   for (const sheetName of cellMutationSheets) {
     const worksheetXml = inferWorksheetAddresses(worksheetXmls.get(sheetName) ?? '')
     const cellMutations = groupCellMutations(
@@ -1602,12 +1607,13 @@ export async function planCellEditsToXlsx(
               cell: { value: mutation.fill.value },
             },
             stylesheet,
+            guides,
           )
         }
         if (!mutation.edits) return result
         const spill = ours.newSpill(result, mutation.edits)
         if (spill) spillEdits.push(spill)
-        return applyCellEdits(result, rowNumber, column, mutation.edits, stylesheet)
+        return applyCellEdits(result, rowNumber, column, mutation.edits, stylesheet, guides)
       },
       true,
       dimensionPatch?.patch,
@@ -3114,6 +3120,7 @@ function applyEditToCellXml(
   address: string,
   edit: CellEdit,
   stylesheet: StylesheetEditor | null,
+  guides: ReadonlyMap<number, string>,
 ): string {
   let styleOverride: number | undefined
   if (edit.styleReset) {
@@ -3124,7 +3131,10 @@ function applyEditToCellXml(
   }
   if (edit.writeValue) {
     if (cellXml !== '') {
-      return patchCellKeepingStyle(cellXml, address, edit.cell, styleOverride, edit.rich)
+      const written = patchCellKeepingStyle(cellXml, address, edit.cell, styleOverride, edit.rich)
+      return typeof edit.cell.value === 'string' && !edit.cell.formula
+        ? ours.keepGuides(cellXml, written, edit.cell.value, guides, decodeCellText)
+        : written
     }
     const styleIndex = styleOverride === undefined ? undefined : String(styleOverride)
     return serializeStyledCell(address, edit.cell, styleIndex, edit.rich)
@@ -3232,11 +3242,12 @@ function applyCellEdits(
   column: number,
   item: CellEdit | CellEdit[],
   stylesheet: StylesheetEditor | null,
+  guides: ReadonlyMap<number, string>,
 ): string {
   const address = toA1Address(rowNumber - 1, column)
-  if (!Array.isArray(item)) return applyEditToCellXml(cellXml, address, item, stylesheet)
+  if (!Array.isArray(item)) return applyEditToCellXml(cellXml, address, item, stylesheet, guides)
   return item.reduce(
-    (current, edit) => applyEditToCellXml(current, address, edit, stylesheet),
+    (current, edit) => applyEditToCellXml(current, address, edit, stylesheet, guides),
     cellXml,
   )
 }

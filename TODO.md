@@ -151,7 +151,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Slides, rare: a table inside a scaled PowerPoint group (PowerPoint groups no table, other apps do) gets its unscaled column widths after Ungroup and a save — done, ungroup-table.test.ts
   - Sheets
     - [ ] Removing hidden rows and columns leaves their values in the cache of a PivotTable that reads them; the command line names such tables, the Document inspector does not yet (2026-12-27).
-    - [ ] Editing a cell drops pronunciation guides even on unchanged letters. The writer needs the original shared or inline runs to keep untouched guides and shift their sb and eb offsets.
     - [x] Renaming a table header that a formula names keeps the old column name, and Excel repairs the file; needs an editor step with Undo — done, aff1b0afe8
     - [x] An empty, number, date or formula table header, or a sheet over 64 MiB, keeps the old column name in the saved file — done, aff1b0afe8 (a sheet too large to rewrite now refuses the save)
     - [x] A new table's columns stay Column1 if headers are typed and a row changed before the first save — done, table-drag.test.ts
