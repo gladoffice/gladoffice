@@ -37,7 +37,11 @@ export async function applyVisualContent(
   let xml = drawingMlAsA(await pkg.readText(drawingPath))
   const replaced: RemovedAnchorRelationship[] = []
   for (const edit of edits) {
-    if (edit.remove || (edit.image === undefined && edit.text === undefined)) continue
+    if (
+      edit.remove ||
+      (!edit.anchor?.explicitTo && edit.image === undefined && edit.text === undefined)
+    )
+      continue
     const anchor = [...xml.matchAll(ANCHOR_PATTERN)][edit.drawingIndex]
     if (!anchor)
       throw new VisualEditError(
@@ -45,6 +49,17 @@ export async function applyVisualContent(
       )
     const p = anchor[1] ?? ''
     let markup = anchor[0]
+    // A drag supplies both corners. Excel's two-marker form can keep one-cell placement
+    // without measuring the intervening rows and columns again.
+    if (anchor[2] === 'oneCellAnchor' && edit.anchor?.explicitTo) {
+      markup = markup
+        .replace(`<${p}oneCellAnchor`, `<${p}twoCellAnchor editAs="oneCell"`)
+        .replace(`</${p}oneCellAnchor>`, `</${p}twoCellAnchor>`)
+        .replace(
+          new RegExp(`<${escapeRegExp(p)}ext\\b[^>]*?(?:/>|>\\s*</${escapeRegExp(p)}ext>)`),
+          `<${p}to></${p}to>`,
+        )
+    }
     if (edit.image)
       markup = await withPicture(pkg, drawingPath, markup, p, edit.image, replaced, touchedEntries)
     if (edit.text !== undefined) markup = withText(markup, p, edit.text)

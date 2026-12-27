@@ -7,6 +7,7 @@ import { Buffer } from 'buffer'
  * Phase 1 scope: openPptx (parsing) + savePptx's "no changes = byte identical"
  * path (proving fidelity). Element-level patch regeneration is left for Phase 3.
  */
+import { replaceZoomPicture } from './glad/zoom-picture'
 import { commonEnds } from './glad/text-ends'
 export { commonEnds } from './glad/text-ends'
 import { withMasterFrames } from './glad/layout-frames'
@@ -3035,11 +3036,12 @@ export function replacePictureBytes(
       ? addImageMediaAndRel(opened, slide, opts.layer.bytes, opts.layer.ext)
       : null
   if (opts?.layer && opts.layer !== 'keep' && !layer) return false
-  const retarget = (xml: string): string =>
+  const replace = (xml: string): string =>
     retargetPictureBlip(xml, added.rid, !!pic.model3d, {
       ...(opts?.keepSrcRect ? { keepSrcRect: true } : {}),
       ...(opts?.layer ? { layer: layer?.rid ?? 'keep' } : {}),
     })
+  const retarget = (xml: string) => replaceZoomPicture(xml, replace)
   if (member) {
     if (!patchGroupMemberXml(member.grp, member.chain, retarget)) return false
   } else {

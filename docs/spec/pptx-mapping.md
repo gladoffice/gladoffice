@@ -286,6 +286,8 @@ The source is a `PictureElement` (E/types.ts:560). The render node is a `Picture
   not the raster fallback: the engine's `blipMediaRef` (E/parse.ts) points `mediaRef` at the
   SVG part, so `src` is an `image/svg+xml` data URL. Acceptance: `export then import gives
 back the SVG, not the PNG`.
+- Replacing a section zoom picture changes the zoom and the fallback that Slides opens
+  (`replacing a section zoom picture updates its fallback on reopen`).
 - **Alternative text:** `p:cNvPr descr` ↔ `alt`, both ways, so a picture written again (replaced,
   or on a slide written afresh) keeps it. An equation's is its LaTeX (`equation`), and the
   engine's own marks (`aislides-…`) are not text. A chart written again in Slides or Design keeps

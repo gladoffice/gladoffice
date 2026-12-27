@@ -273,7 +273,7 @@ async function collectUnreferencedOwnedParts(
     const owner = names.find(partPathForRels(relsPath)) ?? partPathForRels(relsPath)
     const relationships = relationshipOverrides.get(relsPath) ?? (await pkg.readText(relsPath))
     for (const relationship of parseRelationships(relationships)) {
-      if (relationship.external) continue
+      if (relationship.external || relationship.target.startsWith('#')) continue
       const target = storedTarget(names, owner, relationship.target)
       if (closure.has(target)) retained.add(target)
     }

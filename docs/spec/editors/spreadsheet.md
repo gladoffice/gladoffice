@@ -1901,7 +1901,9 @@ but not for ever`). One set not to size with the cells (`editAs` `oneCell` or `a
       (`a picture keeps its size when the assistant hides rows before first display`).
       Lines hidden, filtered out, inserted or given
       another size later leave it, and a move or resize by hand writes markers that give it back
-      (`kept-visual-size.test.ts`). One set neither to move nor to size (`absolute`) also keeps its
+      (`kept-visual-size.test.ts`). A hand resize of a one-cell anchor saves both markers with
+      `editAs="oneCell"` so it still moves with its cell and keeps the new size
+      (`resizing a one-cell picture saves both corners and keeps its placement mode`). One set neither to move nor to size (`absolute`) also keeps its
       distance from the corner of the sheet, whatever happens to the lines before it
       (`a picture set neither to move nor to size stays where it is on the sheet`). It is measured
       when all rows above it are loaded; until then it stands with its cell. A save does the same
@@ -2738,6 +2740,7 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `a save parses the workbook relationships once`,
     `deleting a sheet parses the content types once`,
     `deleting a sheet from a prefixed workbook with a comment removes its sheet element`,
+    `replacing a picture keeps a drawing hyperlink to a cell in the workbook`,
     `deleting the last chart keeps a prefixed relationships part that still holds a hyperlink`,
     `a duplicated sheet takes the renames made in the same save`,
     `a sheet list inside workbook extension data never redirects an edit`,
