@@ -78,7 +78,12 @@ export const writeDataBindings: DocumentPass = async (source, pkg) => {
   const changed: Control[] = []
   for (const c of controls(xml, stores)) {
     const before = opened.get(c.key)
-    if (before?.text === c.text) continue
+    // Accept removes revision markup without changing the visible text.
+    const resolved =
+      before &&
+      /<w:(ins|del)\b/.test(pkg.base.slice(before.from, before.to)) &&
+      !/<w:(ins|del)\b/.test(xml.slice(c.from, c.to))
+    if (!resolved && before?.text === c.text) continue
     if (before?.shell.includes('<w:showingPlcHdr')) {
       c.shell = c.shell.replace(/<w:showingPlcHdr\b[^>]*\/>/g, '')
       for (const m of xml
@@ -92,7 +97,7 @@ export const writeDataBindings: DocumentPass = async (source, pkg) => {
     if (c.shell.includes('<w14:checkbox') && before) {
       // Rebuilding a run may replace cached text with the glyph without toggling the box.
       const checked = sdtCheckboxIsChecked(c.shell, c.text)
-      if (checked === sdtCheckboxIsChecked(before.shell, before.text)) continue
+      if (!resolved && checked === sdtCheckboxIsChecked(before.shell, before.text)) continue
       c.value = String(checked)
     }
     changed.push(c)

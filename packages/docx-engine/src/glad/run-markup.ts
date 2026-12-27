@@ -2,6 +2,7 @@
 // Fields and inline content controls around runs, for the run writer (runsXml): each opening
 // and closing piece becomes a run of its own that holds nothing but that markup, so the
 // writer's grouping by revision, link and comment needs no knowledge of them.
+import { sdtCheckboxIsChecked, syncSdtCheckbox } from '../checkbox-control'
 import { convertibleHyperlink, NO_FIELD_RESULT } from '../parse-props'
 import type { Run } from '../types'
 import { escapeXmlAttr, escapeXmlText } from '../xml-utils'
@@ -180,6 +181,25 @@ function withControls(runs: Run[]): Run[] {
 
 /** the runs with the markup around them as runs of their own (`Run.markup`) */
 export function withMarkupRuns(runs: Run[], instrXml: InstrXml): Run[] {
+  // A tracked toggle replaces one glyph inside one control. Two wrappers look like copies.
+  if (runs.some((r) => r.sdtCheckboxXml && r.ins)) {
+    runs = runs.slice()
+    for (let i = 1; i < runs.length; i++) {
+      const a = runs[i - 1]!,
+        b = runs[i]!
+      const pr = a.sdtCheckboxXml
+      if (!pr || pr !== b.sdtCheckboxXml || !((a.ins && b.del) || (a.del && b.ins))) continue
+      const checked = sdtCheckboxIsChecked(pr, a.ins ? a.text : b.text)
+      const sdt = {
+        key: -i,
+        pr: syncSdtCheckbox(pr, checked),
+        text: a.del ? a.text : b.text,
+        parent: a.sdt,
+      }
+      runs[i - 1] = { ...a, sdtCheckboxXml: undefined, sdt }
+      runs[i] = { ...b, sdtCheckboxXml: undefined, sdt }
+    }
+  }
   if (!runs.some((r) => r.sdt || r.instrField !== undefined || r.zoteroFieldId || r.link?.field))
     return runs
   return withControls(withLinkFields(withFieldCodes(runs, instrXml)))

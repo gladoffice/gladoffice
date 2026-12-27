@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { parseDocx as parseEngine, saveDocx, type ParsedDocFull } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../docx-engine/tests/helpers/build-docx'
 import { mainCheckoutParent, OFFICE_CORPUS } from '../../../tools/corpus/corpus.mjs'
-import { rejectAllRevisions } from '../src/editor/revisions'
+import { acceptAllRevisions, rejectAllRevisions } from '../src/editor/revisions'
 import { executeTool } from '../src/ai/tools'
 import { refreshDataBindings } from '../src/docx-data-binding'
 import { writeDataBindings } from '../src/docx-data-binding-write'
@@ -795,6 +795,54 @@ it('edited rich text loses its binding, whose stored text Word would show again'
   expect(xml).not.toContain(path('terms'))
   expect(xml).toContain(path('other'))
   expect(xml).toContain(path('notes'))
+})
+
+it('Accept and Reject keep the binding and save the resolved inline value', async () => {
+  for (const [type, oldText, newText, oldValue, newValue] of [
+    ['<w14:checkbox><w14:checked w14:val="1"/></w14:checkbox>', '☒', '☐', 'true', 'false'],
+    [
+      '<w:date w:fullDate="2015-01-29T00:00:00Z"><w:dateFormat w:val="d MMMM yyyy"/><w:lid w:val="fr-FR"/><w:storeMappedDataAs w:val="date"/></w:date>',
+      '29 janvier 2015',
+      '28 février 2015',
+      '2015-01-29',
+      '2015-02-28',
+    ],
+    ['<w:text/>', 'Eric', 'Alex', 'Eric', 'Alex'],
+  ] as const) {
+    const bytes = await buildDocx({
+      bodyXml: '<w:p>' + bound(path('value'), run(oldText), type) + '</w:p>',
+      extraParts: store(`<ns0:value>${oldValue}</ns0:value>`),
+    })
+    const pending = await edit(
+      bytes,
+      { ...replace, find: oldText, replace: newText },
+      { author: 'Lee' },
+    )
+    expect(pending.bindings).toBe(1)
+    const change = `<w:del w:id="1" w:author="Lee"><w:r><w:delText>${oldText}</w:delText></w:r></w:del><w:ins w:id="2" w:author="Lee">${run(newText)}</w:ins>`
+    const imported = await buildDocx({
+      bodyXml: '<w:p>' + bound(path('value'), change, type) + '</w:p>',
+      extraParts: store(`<ns0:value>${oldValue}</ns0:value>`),
+    })
+    for (const input of [imported, pending.bytes])
+      for (const accept of [true, false]) {
+        const { parsed, editor } = await open(input)
+        if (accept) acceptAllRevisions(editor)
+        else rejectAllRevisions(editor)
+        const { part, bindings } = await save(parsed, editor)
+        const xml = part('word/document.xml')
+        if (type.includes('checkbox'))
+          expect(xml).toContain(`w14:checked w14:val="${accept ? 0 : 1}"`)
+        if (type.includes('fullDate'))
+          expect(xml).toContain(`w:fullDate="${accept ? newValue : oldValue}T00:00:00Z"`)
+        expect(xml).toContain(accept ? newText : oldText)
+        expect(xml).not.toMatch(/<w:(ins|del) /)
+        expect(bindings, xml).toBe(1)
+        expect(part('customXml/item1.xml')).toContain(
+          `<ns0:value>${accept ? newValue : oldValue}</ns0:value>`,
+        )
+      }
+  }
 })
 
 it('tracked replacement writes the accepted text and Reject restores the bound value', async () => {

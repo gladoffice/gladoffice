@@ -1259,7 +1259,7 @@ text is not text. Headers and footers are neither refreshed nor written.
   then show the new value when the file is opened again, in GladOffice and in Word. Each save
   compares with the file as it was opened, so it writes what the document shows then.
 - Inside a control, tracked insertions count and deletions do not. Open leaves revisions intact.
-  Reject writes the restored text. Check boxes write their Boolean state. Dates read in the
+  Accept and Reject keep the inline binding and save the accepted or restored value. Check boxes write their Boolean state. Dates read in the
   control's picture and language update fullDate and the mapped date, dateTime or text.
   Unreadable dates lose fullDate and write the typed text so a refresh cannot restore a stale date.
   Filling a placeholder removes showingPlcHdr and the PlaceholderText character style.
@@ -1286,6 +1286,7 @@ Tests (`packages/docs-core/tests/docx-data-binding.test.ts`):
 - `text typed over an empty node placeholder is written; formatting next to a nested or space-padded control writes nothing`
 - `a control whose part the save writes from other options drops its binding`
 - `a split control across revisions drops its binding and leaves the node`
+- `Accept and Reject keep the binding and save the resolved inline value`
 - `tracked replacement writes the accepted text and Reject restores the bound value`
 - `replacing a check mark updates the bound attribute`
 - `replacing a date updates its metadata and mapped value`

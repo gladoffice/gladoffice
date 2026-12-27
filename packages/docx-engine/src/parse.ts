@@ -5890,14 +5890,17 @@ function extractRuns(
           }
         }
       } else if (name === 'w:sdt' && sdtCheckboxControl(node)) {
-        // one glyph run per control, whatever the content held; the state, not
-        // the file's text, picks the glyph, as Word does when it draws the box
         const control = sdtCheckboxControl(node)!
         const first = runs.length
         walk(childrenOf(node), link, rev)
-        const base = runs.slice(first).find((r) => r.text.trim() !== '') ?? runs[first]
-        runs.length = first
-        pushRun({ ...(base ?? {}), text: control.glyph, sdtCheckboxXml: control.sdtPrXml }, rev)
+        const held = runs.splice(first)
+        // Keep both glyphs of a tracked toggle until Accept or Reject.
+        if (held.some((r) => r.ins) && held.some((r) => r.del)) {
+          for (const r of held) pushRun({ ...r, sdtCheckboxXml: control.sdtPrXml }, rev)
+        } else {
+          const base = held.find((r) => r.text.trim() !== '') ?? held[0]
+          pushRun({ ...base, text: control.glyph, sdtCheckboxXml: control.sdtPrXml }, rev)
+        }
       } else if (name === 'w:sdt') {
         // an inline content control: its runs carry it, so a save writes it around them again
         const first = runs.length
