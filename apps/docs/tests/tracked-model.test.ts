@@ -2,6 +2,7 @@
 // The invariants of tracked changes (docs-word-fidelity.md, 10, Paragraph marks): random Word
 // files settled as Word settles them, and random edits that Reject All takes back exactly. A
 // failure names the seed.
+import { applyRevisionSelection } from '@gladoffice/docs-core/ai/revision-ops'
 import {
   acceptAllRevisions,
   acceptCurrentRevision,
@@ -197,6 +198,69 @@ describe('a paragraph mark', () => {
   const by = 'w:id="9" w:author="Bob" w:date="2026-12-01T00:00:00Z"'
   const p = (text: string, mark = '', pPr = '') =>
     `<w:p><w:pPr>${pPr}${mark && `<w:rPr><w:${mark} ${by}/></w:rPr>`}</w:pPr>${text}</w:p>`
+
+  it('settling either end of a named move keeps one copy', async () => {
+    const half = (side: string, id: number) =>
+      p(
+        `<w:${side}RangeStart w:id="${id}" w:name="trip"/><w:${side} ${by}>${run('Moved')}</w:${side}><w:${side}RangeEnd w:id="${id}"/>`,
+        side,
+      )
+    const body = half('moveTo', 1) + p(run('First')) + half('moveFrom', 2) + p(run('Last'))
+    await editAndSave(body, (editor) => {
+      applyRevisionSelection(editor, { ids: ['r1'] }, 'reject')
+      acceptAllRevisions(editor)
+      expect(editor.state.doc.textContent).toBe('FirstMovedLast')
+    })
+    await editAndSave(body, (editor) => {
+      selectRevision(editor, collectRevisions(editor.state.doc)[1]!)
+      acceptCurrentRevision(editor)
+      rejectAllRevisions(editor)
+      expect(editor.state.doc.textContent).toBe('MovedFirstLast')
+    })
+    await editAndSave(body + half('moveTo', 3), (editor) => {
+      applyRevisionSelection(editor, { ids: ['r1'] }, 'reject')
+      expect(collectRevisions(editor.state.doc)).toHaveLength(2)
+    })
+  })
+
+  it('a move of two paragraphs is settled whole', async () => {
+    const half = (side: string, id: number) => {
+      const moved = (text: string) => `<w:${side} ${by}>${run(text)}</w:${side}>`
+      const [start, end] = [
+        `<w:${side}RangeStart w:id="${id}" w:name="trip"/>`,
+        `<w:${side}RangeEnd w:id="${id}"/>`,
+      ]
+      return p(start + moved('One'), side) + p(moved('Two') + end, side)
+    }
+    const body = half('moveTo', 1) + p(run('Mid')) + half('moveFrom', 2) + p(run('Last'))
+    await editAndSave(body, (editor) => {
+      expect(collectRevisions(editor.state.doc).map((r) => r.kind)).toEqual(['moveTo', 'moveFrom'])
+      applyRevisionSelection(editor, { ids: ['r1'] }, 'reject')
+      expect(collectRevisions(editor.state.doc)).toEqual([])
+      expect(editor.state.doc.textContent).toBe('MidOneTwoLast')
+    })
+  })
+
+  it('the inserting author can settle text under another deletion', async () => {
+    const body = paragraphXml({
+      runs: [
+        { text: 'green', ins: 'Ann', del: 'Bob' },
+        { text: 'field', ins: 'Bob', del: 'Bob' },
+      ],
+      mark: {},
+      props: 'plain',
+    })
+    await editAndSave(body, (editor) => {
+      applyRevisionSelection(editor, { author: 'ann' }, 'accept')
+      expect(collectRevisions(editor.state.doc).map((r) => r.kind)).toEqual(['del', 'both'])
+      rejectAllRevisions(editor)
+      expect(editor.state.doc.textContent).toBe('green')
+    })
+    await editAndSave(body, (editor) => {
+      applyRevisionsBy(editor, 'Ann', 'reject')
+      expect(editor.state.doc.textContent).toBe('field')
+    })
+  })
 
   it('is listed with the text it follows as one change, else as one of its own', async () => {
     await editAndSave(

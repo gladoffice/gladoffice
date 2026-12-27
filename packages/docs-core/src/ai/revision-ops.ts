@@ -7,6 +7,7 @@ import { changeIds } from './block-numbers'
 import {
   applyRevisions,
   collectRevisions,
+  revisionBy,
   hasWayBack,
   PARAGRAPH_FORMAT_FIELDS,
   TEXT_STYLE_FIELDS,
@@ -55,7 +56,7 @@ const TYPE_OF: Record<RevisionRange['kind'], RevisionType> = {
   blockIns: 'insertion',
   rowIns: 'insertion',
   cellIns: 'insertion',
-  // ins+del marks on the same text count as a deletion: both accept and reject remove it
+  // The deletion is on top until the inserting author is selected.
   both: 'deletion',
   del: 'deletion',
   blockDel: 'deletion',
@@ -150,7 +151,10 @@ function textOf(doc: PmNode, r: RevisionRange): string {
 
 /** Every pending tracked change with a positional id and enough context to pick it. */
 export function listRevisionEntries(doc: PmNode): RevisionEntry[] {
-  const revisions = collectRevisions(doc)
+  return entriesOf(doc, collectRevisions(doc))
+}
+
+function entriesOf(doc: PmNode, revisions: RevisionRange[]): RevisionEntry[] {
   const ids = changeIds(
     doc,
     revisions.map((r) => ({
@@ -252,7 +256,8 @@ export function selectRevisions(
   doc: PmNode,
   sel: RevisionSelector,
 ): { entries: RevisionEntry[] } | { error: string } {
-  const all = listRevisionEntries(doc)
+  const revisions = collectRevisions(doc)
+  const all = entriesOf(doc, revisions)
   if (all.length === 0) return { error: 'the document has no pending tracked changes' }
   if (sel.ids) {
     const known = new Map(all.map((e) => [e.id, e]))
@@ -264,10 +269,12 @@ export function selectRevisions(
   }
   // a day alone begins at the writer's midnight, as the dates of the changes are the writer's clock
   const before = sel.before?.replace(/^\d{4}-\d\d-\d\d$/, '$&T00:00')
-  const entries = all.filter((e) => {
+  const entries = revisions.filter((original, i) => {
+    const e = all[i]!
     if (sel.ids && !sel.ids.includes(e.id)) return false
-    if (sel.author !== undefined && e.author.toLowerCase() !== sel.author.toLowerCase())
-      return false
+    const r = sel.author ? revisionBy(original, sel.author) : original
+    if (!r) return false
+    if (r !== original) Object.assign(e, { kind: r.kind, author: r.author, type: TYPE_OF[r.kind] })
     if (sel.type !== undefined && e.type !== sel.type) return false
     if (sel.blockIndex !== undefined && e.blockIndex !== sel.blockIndex) return false
     if (sel.blockRange && (e.blockIndex < sel.blockRange[0] || e.blockIndex > sel.blockRange[1]))
@@ -285,7 +292,9 @@ export function selectRevisions(
     }
   }
   const places = new Set(withWholeSplits(doc, entries).map(({ kind, from }) => `${kind} ${from}`))
-  return { entries: all.filter(({ kind, from }) => places.has(`${kind} ${from}`)) }
+  return {
+    entries: all.filter((_, i) => places.has(`${revisions[i]!.kind} ${revisions[i]!.from}`)),
+  }
 }
 
 /** accept or reject the selected changes in one transaction, last position first; gives those settled */

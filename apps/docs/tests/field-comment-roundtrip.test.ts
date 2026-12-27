@@ -2,6 +2,7 @@
 // Fields and comment ranges survive typing into their paragraph or table cell
 // (docs/spec/docs-source-roundtrip.md, Fields and comment ranges stay): the real-file round
 // trip (tools/roundtrip) found them lost, so the field guard refused the save.
+import { replaceText } from '@gladoffice/docs-core/editor/caret-marks'
 import { acceptAllRevisions, rejectAllRevisions } from '@gladoffice/docs-core/editor/revisions'
 import { addReplyToCommentRange } from '@gladoffice/docs-core/editor/comments'
 import { parseDocx } from '@gladoffice/docx-engine'
@@ -63,6 +64,35 @@ function commentMarks(xml: string) {
 const typeAt = (text: string) => (editor: Parameters<Parameters<typeof editAndSave>[1]>[0]) => {
   editor.commands.insertContentAt(after(editor, text, 0), 'typed ')
 }
+
+it('a replacement across comment boundaries keeps both ranges', async () => {
+  const body = `<w:p>${cStart(1)}${run('He answers.')}${cEnd(1)}${cRef(1)}${run(' ')}${cStart(2)}${run('Author B comments.')}${cEnd(2)}${cRef(2)}</w:p>`
+  const changed = saved(
+    await editAndSave(withComments(body), (editor) => {
+      Object.assign(editor.storage.trackChanges, { enabled: true, author: 'Lee' })
+      editor.view.dispatch(
+        replaceText(
+          editor.state.tr,
+          after(editor, 'answers', 0),
+          after(editor, 'Author B'),
+          'replies. Reviewer B',
+        ),
+      )
+    }),
+  )
+  const restored = saved(await editAndSave(changed.bytes, rejectAllRevisions))
+  expect(commentMarks(restored.xml)).toEqual({ 1: 'ser', 2: 'ser' })
+  for (const [id, text] of [
+    [1, 'He answers.'],
+    [2, 'Author B comments.'],
+  ] as const)
+    expect(
+      restored.xml
+        .split(cStart(id))[1]!
+        .split(cEnd(id))[0]!
+        .replace(/<[^>]*>/g, ''),
+    ).toBe(text)
+})
 
 describe('fields survive typing', () => {
   it('typing into a table cell keeps a formula field', async () => {

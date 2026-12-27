@@ -198,7 +198,8 @@ function splitChanges(at: ResolvedPos): RevisionRange[] {
 /** `ranges` with the rest of each split they touch: a file with part of its marks no longer tells it. */
 export function withWholeSplits(doc: PmNode, ranges: RevisionRange[]): RevisionRange[] {
   const out = new Map(ranges.map((r) => [`${r.kind} ${r.from}`, r]))
-  for (const { kind, from } of ranges) {
+  for (const { kind, from, partner } of ranges) {
+    if (partner) out.set(`${partner.kind} ${partner.from}`, partner)
     if (kind !== 'cellIns' && kind !== 'tablePrChange') continue
     const at = doc.resolve(from)
     if (at.parent.type.name !== 'docTableRow') continue

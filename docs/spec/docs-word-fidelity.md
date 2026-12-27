@@ -766,7 +766,9 @@ the end of a bookmark between them`.
   - Text alone never takes its paragraph along: rejecting text typed into an empty paragraph leaves
     the empty paragraph.
   - A move (`w:moveFrom`, `w:moveTo`) is a deletion and an insertion of the moved text and mark; live
-    text beside a moved phrase stays. Once no moved content of a range is tracked any more, the save
+    text beside a moved phrase stays. One source and one destination with the same move name
+    and author settle together. Ambiguous halves stay independent
+    (`settling either end of a named move keeps one copy`). Once no moved content of a range is tracked any more, the save
     drops its marks (`w:moveFromRangeStart` …), whatever other moves are pending: `accepted leaves
 no mark of where it began or ended`, `settled beside a pending one takes only the marks of its own
 range`.
@@ -786,6 +788,9 @@ range`.
     recorded as a format change of the second.
   - The author's own insertion is taken out, not struck, a mark too: Backspace after Enter leaves no
     change. Another author's insertion is struck and stays theirs under the deletion.
+    Accepting the insertion leaves the deletion pending. Rejecting the insertion removes the text
+    (`the inserting author can settle text under another deletion`). Rejecting a tracked replacement
+    restores the original comment spans (`a replacement across comment boundaries keeps both ranges`).
   - Bookmarks and comment ends stand where Reject All looks for them: those an own inserted mark
     holds in front of an old paragraph go to that one when an edit puts something between the two
     or joins the inserted paragraph to the one before it:

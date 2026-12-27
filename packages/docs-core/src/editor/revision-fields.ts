@@ -63,6 +63,9 @@ export function outlivesRow(table: PmNode, index: number, { attrs: { rowspan } }
 }
 
 export interface RevisionRange {
+  insertedBy?: string
+  move?: string
+  partner?: RevisionRange
   from: number
   to: number
   kind:

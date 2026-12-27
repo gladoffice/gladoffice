@@ -355,7 +355,7 @@ export function recordChanges(
   const flows = touched(edit.before, state.doc, kept)
   if (!flows) return null
   const tr = state.tr.setMeta(TRACK_IGNORE, true)
-  const { ins, del, rprChange } = state.schema.marks
+  const { ins, del, rprChange, comment } = state.schema.marks
   const json = (more = {}) => JSON.stringify({ author, date, ...more })
   const caret = state.selection.empty ? state.selection.from : null
 
@@ -630,6 +630,14 @@ export function recordChanges(
         recordInline(item)
         const before = struck.get(item)
         if (!before) continue
+        // Replace carries every touched comment. A range starting inside the struck text
+        // cannot also cover the replacement before it without spanning the intervening words.
+        const replacement = paragraph[i - 1]
+        if (replacement?.fresh && comment!.isInSet(replacement.node.marks)) {
+          const start = comment!.isInSet(before[0]!.node.marks)
+          tr.removeMark(replacement.pos, item.pos, comment)
+          if (start) tr.addMark(replacement.pos, item.pos, start)
+        }
         const { nodes, text } = parts(before)
         if (!nodes.length) putBack(item.pos, text)
         else if (paragraph.slice(0, i).every(({ match }) => !match)) lead = { nodes, text }
