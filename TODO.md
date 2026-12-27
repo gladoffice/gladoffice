@@ -96,7 +96,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [x] Saving a design as a template says nothing of what the `.glad` file leaves out (`myTemplates.svelte.ts`; 2026-12-24, review of alpha/doc-limits-1224) — spec: docs/spec/editors/design.md (Resets are named) — done, 71827be42a
 - [ ] Small faults and known limits from the December audits and reviews. The owner decides which ones must be fixed before the next Alpha release.
   - Docs
-    - [ ] A table copied before Accept All or Reject All and pasted afterwards keeps its marks; the pasted copy is named as left, not settled
+    - [ ] Known limit: a nested table copied before Accept All or Reject All and pasted afterwards keeps its marks and is named as left (text and a table of the text itself are settled). Built on 2026-12-27 (branch alpha/nested-revisions-1227) and not joined: for so rare a case it put 0.3 KB into the first open of Docs, which was at its limit, and an import cycle under the editor extensions; it would have to load with the change list
     - [x] Update Table ignores \b and \n until Word refreshes the fields (references.ts, tocSources) — done, toc-update.test.ts
     - [x] Pasted tables lose content controls in their cells (paste-word.ts) — done, 600f96296a
     - [x] A content control in a table is lost in a rare row edit (save-plan.ts, keepRows)

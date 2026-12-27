@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 418           |
 | pptx-ops     | `6f20ab6380`    | 39            |
 | pptx-render  | `6f20ab6380`    | 43            |
-| xlsx-gateway | `6f20ab6380`    | 2754          |
+| xlsx-gateway | `6f20ab6380`    | 2761          |
 | xlsx-engine  | `6f20ab6380`    | 7373          |
 | docx-engine  | `6f20ab6380`    | 3668          |
 
@@ -352,6 +352,9 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/gateway/xlsx-gateway.ts`: the area a PivotTable reads goes with rows inserted in it, where upstream
   refuses the save (`movePivotSources` in `src/glad/save-parts.ts`, `src/glad/pivot-sources.ts`). Test:
   `tests/structural-pivot-source.test.ts`, where upstream expects the refusal.
+- `src/gateway/xlsx-gateway.ts`: a table of a copied sheet that grew is found by the name the copy
+  gave it (`copiedTableNames`); tests: apps/sheets/tests/table-growth.test.ts (`typing on a duplicate
+grows only its table`).
 - `src/gateway/xlsx-sheet-clone.ts`: a copy's sparklines, linked text boxes and filtered charts read the
   copy; what cannot be copied is told before the copy (`src/glad/sheet-copy.ts`). Test: `tests/sheet-copy.test.ts`.
 - `showDataAs` of a pivot op (`src/glad/dsl-schemas.ts`): only the modes `dataField@showDataAs` can hold
