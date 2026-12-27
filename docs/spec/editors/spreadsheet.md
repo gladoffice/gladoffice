@@ -3686,7 +3686,11 @@ original local names`, `names-like-functions.test.ts`). The save splits validati
   `delete the grown row`, `insert above the grown row`, `insert in the middle`, `delete in the middle`,
   `delete the grown column`, `rename the grown column`, `grow before and after an insert above`,
   `grow a moved table and insert above its last row`, `sort the grown table`, `a SUM below stays outside: =SUM(B2:B10)`.
-  Rows inserted into a table of the file have the formulas of its calculated columns, in the same
+  Rows inserted into a table or added by grid growth inherit column formats and validations.
+  The source for formats and validation is the preceding data row, or the next at the top.
+  Acceptance (table-growth.test.ts): `type inherits table column formats and validation`,
+  `insert inherits table column formats and validation`.
+  Empty cells in calculated columns receive their formulas in the same
   Undo step, by the rule of `sheet apply addTableRow` (`calculatedSource`): the formula of the row
   of data directly above, else directly below, else none. The reader says which columns have a
   `calculatedColumnFormula` (`calculatedColumns`). For a table made in the session, insertion and save

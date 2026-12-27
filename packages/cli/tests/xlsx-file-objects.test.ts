@@ -246,6 +246,35 @@ describe('a file’s own tables, shapes and visuals', () => {
     expect(readFileSync(out)).toEqual(before)
   })
 
+  it('sheet apply insertRows inherits table formulas, formats and validation', async () => {
+    const out = await withTotals()
+    const formatted = await apply(out, [
+      { op: 'formatRange', range: 'C2:C3', format: { bold: true } },
+    ])
+    expect(formatted.code, formatted.stdout).toBe(0)
+    const path = 'xl/worksheets/sheet1.xml'
+    const files = unzipSync(readFileSync(out))
+    files[path] = strToU8(
+      strFromU8(files[path]!).replace(
+        '<tableParts',
+        '<dataValidations count="1"><dataValidation type="whole" operator="greaterThan" sqref="B2:B3"><formula1>0</formula1></dataValidation></dataValidations><tableParts',
+      ),
+    )
+    writeFileSync(out, zipSync(files))
+    const result = await apply(out, [{ op: 'insertRows', row: 3, count: 2 }])
+    expect(result.code, result.stdout).toBe(0)
+    const sheet = part(out, path)!
+    expect.soft(sheet).toContain('sqref="B2:B5"')
+    for (const row of [3, 4]) {
+      expect
+        .soft(sheet)
+        .toMatch(new RegExp(`<c r="C${row}"[^>]* s="${/r="C2"[^>]* s="(\d+)"/.exec(sheet)![1]}"`))
+      expect
+        .soft(cell(sheet, `D${row}`))
+        .toContain('<f>T[[#This Row],[Qty]]*T[[#This Row],[Price]]</f>')
+    }
+  })
+
   it('sheet apply addTableRow above a totals row takes the row into the filter, the calculated column and the total', async () => {
     const out = await withTotals()
     const added = await apply(out, [

@@ -514,8 +514,18 @@ export function copiedRule(rule: Rule, { from, to, transpose }: Copy, same: bool
   if (turn) return [...rebase(subtract(areas, [to]), false), ...rebase(parts, true)]
   const old = taken(areas, to)
   if (!subtract(old, parts).length && !subtract(parts, old).length) return [rule]
-  return rebase([...subtract(areas, [to]), ...parts], false)
+  const rest = subtract(areas, [to])
+  // a table typed longer row by row keeps one range, not one for each row
+  const above = parts.length === 1 && rest.findIndex((a) => endsAbove(a, parts[0]!))
+  if (above !== false && above >= 0) {
+    rest[above] = { ...rest[above]!, endRow: parts[0]!.endRow }
+    return rebase(rest, false)
+  }
+  return rebase([...rest, ...parts], false)
 }
+
+const endsAbove = (a: Area, b: Area): boolean =>
+  a.endRow + 1 === b.startRow && a.startColumn === b.startColumn && a.endColumn === b.endColumn
 
 /** A rule belongs to its cells: its ranges, cut where a move takes or covers only some of them. */
 function cutForMove(areas: readonly Area[], sheet: string, move: Move): readonly Area[] {

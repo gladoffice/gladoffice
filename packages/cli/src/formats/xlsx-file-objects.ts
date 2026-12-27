@@ -89,7 +89,7 @@ interface LiveTable {
 function calculatedFills(
   table: Pick<LiveTable, 'area' | 'headerRows' | 'totalsRows' | 'calculated'>,
   cells: WorkbookSnapshot['sheets'][number]['cells'],
-  { index, count }: TableEdit,
+  { index, count }: Pick<TableEdit, 'index' | 'count'>,
 ) {
   const { area, headerRows, totalsRows } = table
   return table.calculated.flatMap((column) => {
@@ -194,6 +194,7 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
   return {
     added,
     rowsFor,
+    calculatedFills,
     carry(
       plan: ChangePlan,
       op: Extract<WorkbookOperation, { op: 'copy_range' | 'move_range' | 'fill_range' }> | SortedOp,

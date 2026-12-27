@@ -24,6 +24,8 @@ import { updateTableAdd } from './edit-journal'
 import { pushVisualUndo } from './univer-sync/visuals'
 import { filterModelOf } from './univer-sync/grid-filters'
 import { RESTRIPE } from './table-stripes'
+import type { RuleStep } from './moved-file-state'
+import type { ruleMutations } from './line-moves'
 import { calculatedCells } from './calculated-columns'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
@@ -42,6 +44,7 @@ export function tableColumn(displayName: string) {
 export function edgeGrowth(
   runtime: UniverRuntime,
   state: LazyWorkbookState | null,
+  rulesFor: typeof ruleMutations,
   sheetId: string,
   entry: IRange,
 ) {
@@ -104,9 +107,10 @@ export function edgeGrowth(
       const appendRows = next.endRow - endRow
       const appendColumns: string[] = []
       const cellValue: Record<number, Record<number, ICellData>> = {}
+      const steps: RuleStep[] = []
       if (down) {
         const move = { kind: 'append', name, at: endRow + 1, count: appendRows } as const
-        const [fill] = calculatedCells(runtime, state, at, move)
+        const [fill] = calculatedCells(runtime, state, at, move, steps)
         if (fill) Object.assign(cellValue, fill.params.cellValue)
       } else {
         const taken = new Set<string>()
@@ -119,6 +123,7 @@ export function edgeGrowth(
           if (headers && title !== text) (cellValue[startRow] ??= {})[c] = { v: title }
         }
       }
+      const rules = rulesFor(injector, unitId, sheet, steps)
       const write = { ...at, cellValue }
       const restore = injector.invoke(SetRangeValuesUndoMutationFactory, write)
       const journal = state.editJournal
@@ -164,6 +169,8 @@ export function edgeGrowth(
           filterModelOf(runtime, sheetId)?.setRange({ ...range, endRow: range.endRow - totals })
         if (Object.keys(cellValue).length)
           commands.syncExecuteCommand(SetRangeValuesMutation.id, undo ? restore : write)
+        for (const { id, params } of undo ? rules.undos : rules.redos)
+          commands.syncExecuteCommand(id, params)
         if (!undo && !isNew) paint(false)
       }
       apply(false)

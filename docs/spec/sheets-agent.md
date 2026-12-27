@@ -722,7 +722,9 @@ on a miss (`visual ids survive separate saves and stay on their sheet`). A group
   already in the table is refused. A batch may not shift rows or columns on the sheet after
   such a grow of one of its tables (two batches).
   As in Excel, a row added above a totals row is in the filter's range (the editor's save does
-  this too), and `addTableRow` fills the calculated columns (`calculatedColumnFormula`) of the new
+  this too). Both `insertRows` inside a table and `addTableRow` carry the column formats and
+  validation (`sheet apply insertRows inherits table formulas, formats and validation`).
+  They fill the calculated columns (`calculatedColumnFormula`) of the new
   rows with the formula of the data row directly above them, else directly below; when neither has
   one the cells stay empty, as a row further away may hold an exception. `deleteTableColumn` warns, as
   `deleteRows` does, of the formulas that become `#REF!`, those that name the column

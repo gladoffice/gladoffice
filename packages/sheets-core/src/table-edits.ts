@@ -82,6 +82,12 @@ export function calculatedSource(
   return [index - 1, index].find((row) => row >= first && row < first + count && hasFormula(row))
 }
 
+export function tableRowCopies(area: RangeBounds, source: number, at: number, count: number) {
+  const row = (r: number) => ({ ...areaOf(area), startRow: r, endRow: r })
+  const from = row(source < at ? source : source + count)
+  return Array.from({ length: count }, (_, i) => ({ from, to: row(at + i), transpose: false }))
+}
+
 /// addTableRow: `row` is 1-based in the data area; omitted, after the last data row.
 export function tableRowsInsert(
   table: TableArea,

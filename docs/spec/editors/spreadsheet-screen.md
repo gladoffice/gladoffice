@@ -124,9 +124,9 @@ the format of its neighbour, not the colour a rule shows`.
   back once the file was opened again. The filter ends where the table's rows end now, also after an
   Undo brings the totals row back or rows move to just above it, which Univer leaves out; it moves
   the filter with other rows and columns itself. A row inserted above the totals joins the
-  filter once something is written in it. Excel makes a table
-  without totals larger when a row is typed straight below it, and its filter with it; here the table
-  does not grow, so the row stays outside its filter, as in Excel with that automatic option off.
+  filter once something is written in it. Typing directly below a table without totals grows the table and filter
+  together when the strip is clear (spreadsheet.md, Tables and their lines). A programmatic
+  cell write alone does not grow either.
 - The save finds a table by its relationship, in Transitional and Strict workbooks alike. Where the
   sheet names a table that the save does not find, it refuses the filter: a sheet's filter written
   over a table makes a file Excel repairs.

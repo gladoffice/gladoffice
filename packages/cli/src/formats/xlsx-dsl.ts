@@ -28,7 +28,7 @@ import {
   structuralOpLabel,
   workbookOperationSchema,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
-import { tableMoveError } from '@gladoffice/sheets-core/table-edits'
+import { tableMoveError, tableRowCopies } from '@gladoffice/sheets-core/table-edits'
 import {
   sheetOpDiagnostic,
   toEngineSheetOp,
@@ -314,6 +314,7 @@ export async function runWorkbookDsl(
   // charts over formulas without a stored result, built from the engine's (chartOverFormulas)
   const formulaCharts: SheetVisual[] = []
   let live = idByName
+  const copies = new Map<object, ReturnType<typeof tableRowCopies>>()
   const tables = fileTables(meta.tables, idByName)
   const noops: DslOutcome['noops'] = []
   const rejected = (index: number, op: string, err: unknown): never => {
@@ -563,6 +564,20 @@ export async function runWorkbookDsl(
       }
       if (data?.op === 'copy_range' || data?.op === 'move_range' || data?.op === 'fill_range')
         plan = tables.carry(plan, data)
+      if (data?.op === 'insert_rows') {
+        const { sheetId, row, count } = data
+        const at = row - 1
+        const cells = adapter.getSnapshot().sheets.find((s) => s.id === sheetId)!.cells
+        const rows = tables.on(sheetId).flatMap((table) => {
+          const { area, headers } = table
+          if (at <= area.startRow || at > area.endRow) return []
+          if (op === normalized)
+            for (const fill of tables.calculatedFills(table, cells, { index: at, count }))
+              expanded.push({ ...fill, sheetId, __index: index })
+          return tableRowCopies(area, Math.max(at - 1, area.startRow + headers), at, count)
+        })
+        copies.set(plan.structuralChanges[0]!.op, rows)
+      }
       if (op.op === 'findReplace' && !plan.cellChanges.length && !plan.structuralChanges.length)
         noops.push({
           index,
@@ -768,6 +783,8 @@ export async function runWorkbookDsl(
     const rowColumn = rowColumnOp(op)
     if (rowColumn) {
       push(sheetName, rowColumn)
+      for (const copy of copies.get(op) ?? [])
+        push(sheetName, { kind: 'copy-rules', ...copy, toSheet: sheetName })
       continue
     }
     switch (op.op) {

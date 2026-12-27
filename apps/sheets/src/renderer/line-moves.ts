@@ -448,7 +448,13 @@ export function refuseTablePaste(
     }
     const grow =
       source?.copyType !== 'CUT' &&
-      edgeGrowth(runtime, state.current, target.subUnitId, discreteRangeToRange(target.pastedRange))
+      edgeGrowth(
+        runtime,
+        state.current,
+        ruleMutations,
+        target.subUnitId,
+        discreteRangeToRange(target.pastedRange),
+      )
     const ok = paste.call(this, data, target, type, source)
     if (ok && grow) grow()
     return ok
@@ -532,7 +538,9 @@ export function installLineMoves(
       if (id === SetRangeValuesCommand.id) {
         const { redoUndoId, range, subUnitId } = params as ISetRangeValuesCommandParams
         grow =
-          redoUndoId && range ? edgeGrowth(runtime, state.current, subUnitId!, range) : undefined
+          redoUndoId && range
+            ? edgeGrowth(runtime, state.current, ruleMutations, subUnitId!, range)
+            : undefined
       }
       if (id.startsWith('sheet.command.'))
         asked = (params as { subUnitId?: string } | undefined)?.subUnitId
@@ -606,6 +614,9 @@ export function installLineMoves(
       })
     }
     moveTables(injector, unitId, known).forEach(add)
+    const at = { unitId, subUnitId: known.sheetId }
+    const steps: RuleStep[] = []
+    const fills = calculatedCells(runtime, state.current, at, moves[0], steps, session)
     const block = moves[0]
     for (const sheet of workbook.getSheets()) {
       const arrival: Arrival | undefined =
@@ -620,7 +631,8 @@ export function installLineMoves(
                 ),
             }
           : undefined
-      add(ruleMutations(injector, unitId, sheet, moves, arrival))
+      const changes = sheet.getSheetId() === known.sheetId ? [...moves, ...steps] : moves
+      add(ruleMutations(injector, unitId, sheet, changes, arrival))
     }
     const losesRows = moves.some((move) => move.kind === 'delete' && move.axis === 'row')
     const sheet = losesRows && workbook.getSheetBySheetId(known.sheetId)
@@ -637,8 +649,7 @@ export function installLineMoves(
       isRule(mutation) || elsewhere(mutation) || (leaves && FILTER_MUTATIONS.has(mutation.id))
     const others = (list: IMutationInfo[] | undefined) =>
       (list ?? []).filter((mutation) => !wrong(mutation) && counts(mutation))
-    const at = { unitId, subUnitId: known.sheetId }
-    rules.redos.push(...calculatedCells(runtime, state.current, at, moves[0], session))
+    rules.redos.push(...fills)
     const found = {
       preRedos: [...others(result.preRedos), ...restripe(at, moves[0])],
       redos: [...others(result.redos), ...rules.redos, ...restripeRows(at, moves)],
@@ -653,6 +664,7 @@ export function installLineMoves(
     for (const mutation of Object.values(all).flat()) {
       // named now: the command itself may select cells that have another filter
       if (FILTER_MUTATIONS.has(mutation.id)) nameFilter(mutation.params)
+      if (steps.length && isRule(mutation)) continue
       if (isMark(mutation) && !((dragged || lostCriterion) && FILTER_MUTATIONS.has(mutation.id)))
         follows(mutation.params as object)
     }

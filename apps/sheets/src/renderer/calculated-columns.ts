@@ -4,12 +4,14 @@
 import type { ICellData } from '@univerjs/core'
 import { SetRangeValuesMutation } from '@univerjs/sheets'
 import {
+  copiedRule,
   moveFormula,
   offsetFormula,
   type Move,
 } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { calculatedColumns } from '@gladoffice/xlsx-gateway/glad/calculated-columns'
-import { calculatedSource } from '@gladoffice/sheets-core/table-edits'
+import type { RuleStep } from './moved-file-state'
+import { calculatedSource, tableRowCopies } from '@gladoffice/sheets-core/table-edits'
 import { indexedFormulaText } from './formula-view'
 import { excelCellHasValue } from './excel-jump-nav'
 import { tablesOn } from './table-references'
@@ -31,6 +33,7 @@ export function calculatedCells(
   state: LazyWorkbookState | null,
   { unitId, subUnitId }: { readonly unitId: string; readonly subUnitId: string },
   move: Move | { kind: 'append'; name: string; at: number; count: number } | undefined,
+  steps: RuleStep[],
   session: ReturnType<typeof sessionColumns> = [],
 ) {
   const sheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(subUnitId)
@@ -53,6 +56,16 @@ export function calculatedCells(
       session.push({ name, scan })
     }
     const table = { ...area, headerRows: headers, totalsRows: totals }
+    const sourceRow = Math.max(at - 1, area.startRow + headers)
+    const styles = runtime.univerAPI.getActiveWorkbook()!.getWorkbook().getStyles()
+    for (const copy of tableRowCopies(area, sourceRow, at, count)) {
+      steps.push((rule) => copiedRule(rule, copy, true))
+      const row = copy.to.startRow
+      for (let c = area.startColumn; c <= area.endColumn; c++) {
+        const style = styles.getStyleByCell(sheet.getSheet().getCellRaw(sourceRow, c))
+        if (style) (cellValue[row] ??= {})[c] = { s: style }
+      }
+    }
     const columns =
       session
         .find((t) => t.name === name)
@@ -66,7 +79,10 @@ export function calculatedCells(
       const from = source < at ? source : source + count
       for (let row = at; row < at + count; row += 1)
         if (!append || !excelCellHasValue(sheet.getSheet().getCellRaw(row, column)))
-          (cellValue[row] ??= {})[column] = { f: offsetFormula(formula, row - from, 0) }
+          (cellValue[row] ??= {})[column] = {
+            ...cellValue[row]?.[column],
+            f: offsetFormula(formula, row - from, 0),
+          }
     }
   }
   if (Object.keys(cellValue).length === 0) return []

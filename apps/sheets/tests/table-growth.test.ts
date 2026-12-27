@@ -22,6 +22,30 @@ const type = (b: Book, address: string, value: object, sheet = 'Data') =>
 const end = (b: Book) => tablesOn(b.state(), b.at('Data').subUnitId)[0]!.area!.endRow
 const xml = async (b: Book) => strFromU8(unzipSync(await b.save())[tablePart(0)]!)
 
+it.each(['insert', 'type'])('%s inherits table column formats and validation', async (action) => {
+  const b = await liveWorkbook(
+    withTable(
+      '<dataValidations count="1"><dataValidation type="whole" operator="greaterThan" sqref="A2:A10"><formula1>0</formula1></dataValidation></dataValidations>',
+    ),
+  )
+  const sheet = b.sheet('Data')
+  sheet.getRange('B2:B10').setNumberFormat('0.00')
+  await b.settle()
+  if (action === 'type') await type(b, 'A11', { v: 7 })
+  else sheet.insertRowsBefore(2, 1)
+  await b.settle()
+  const row = action === 'type' ? 11 : 3
+  expect.soft(sheet.getRange(`B${row}`).getNumberFormat()).toBe('0.00')
+  expect.soft(sheet.getRange(`A${row}`).getDataValidation()).toBeTruthy()
+  await b.run('univer.command.undo')
+  expect(sheet.getRange('A11').getDataValidation()).toBeFalsy()
+  await b.run('univer.command.redo')
+  await b.settle()
+  const saved = strFromU8(unzipSync(await b.save())[SHEET]!)
+  expect(saved).toMatch(/sqref="A2:A11"/)
+  expect(saved).toMatch(new RegExp(`<c r="B${row}"[^>]* s="[1-9]`))
+})
+
 it('typing grows a table and Undo keeps the entry', async () => {
   const files = unzipSync(withTable())
   files[tablePart(0)] = strToU8(
