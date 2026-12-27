@@ -254,8 +254,9 @@ answer "not available headless … use the GladOffice app".
   keeps the rule together, rebasing formulas when its origin changes and leaving identical
   coverage untouched.
   They create shifted rules on another sheet. Grid copies use Univer's clipboard hooks,
-  including repeated and filtered pastes. Across sheets the clipboard shifts a conditional
-  formula but keeps a validation bound as written. In the grid, Formats takes only conditional
+  including repeated and filtered pastes. Grid copies shift conditional formulas and
+  validation bounds from the rule's origin. Cuts keep references to cells left in place
+  (`%s on %s pastes validation bounds from inside a rule`). In the grid, Formats takes only conditional
   formats of the two, Values and Formulas neither. Cuts across sheets show the saved rules
   immediately, omitting plain formats that would need a new sheet reference. The rules
   share the cells’ undo step. Formats alone is refused headless.

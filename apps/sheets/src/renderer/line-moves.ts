@@ -14,6 +14,7 @@ import {
   LocaleService,
   Rectangle,
   UniverInstanceType,
+  type IDataValidationRule,
   type ICommandInfo,
   type IMutation,
   type IMutationInfo,
@@ -73,6 +74,7 @@ import {
   areaText,
   moveRule,
   needsSheetReference,
+  offsetInRule,
   moveRange,
   type Move,
 } from '@gladoffice/xlsx-gateway/glad/move-references'
@@ -398,17 +400,39 @@ export function refuseTablePaste(
   let wrapped = false
   const paste = clipboard._pasteUSM
   clipboard._pasteUSM = function (data, target, type, source) {
-    if (source?.copyType === 'CUT' && type === PREDEFINED_HOOK_NAME_PASTE.DEFAULT_PASTE) {
-      if (!wrapped) {
-        const ids = [SHEET_CONDITIONAL_FORMATTING_PLUGIN, DATA_VALIDATION_PLUGIN_NAME]
-        for (const hook of clipboard.getClipboardHooks()) {
-          if (!ids.includes(hook.id)) continue
-          const original = hook.onPasteCells!
-          hook.onPasteCells = (...args) =>
-            args[3].copyType === 'CUT' ? { redos: [], undos: [] } : original(...args)
+    if (!wrapped && source && type === PREDEFINED_HOOK_NAME_PASTE.DEFAULT_PASTE) {
+      const ids = [SHEET_CONDITIONAL_FORMATTING_PLUGIN, DATA_VALIDATION_PLUGIN_NAME]
+      for (const hook of clipboard.getClipboardHooks()) {
+        if (!ids.includes(hook.id)) continue
+        const original = hook.onPasteCells!
+        hook.onPasteCells = (...args) => {
+          if (args[3].copyType === 'CUT') return { redos: [], undos: [] }
+          const result = original(...args)
+          const [from] = args
+          if (!from || hook.id !== DATA_VALIDATION_PLUGIN_NAME) return result
+          for (const { id, params } of result.redos) {
+            if (id !== AddDataValidationMutation.id) continue
+            // Univer rebases updates, but a new rule keeps the source bounds and prefixes its ID with the sheet ID.
+            const { rule } = params as { rule: IDataValidationRule }
+            const uid = rule.uid.slice(from.subUnitId.length + 1)
+            const sourceRule = injector
+              .get(SheetDataValidationModel)
+              .getRuleById(from.unitId, from.subUnitId, uid)!
+            const base = sourceRule.ranges[0]!
+            const origin = rule.ranges[0]!
+            const rows = origin.startRow - base.startRow
+            const columns = origin.startColumn - base.startColumn
+            for (const key of ['formula1', 'formula2'] as const) {
+              const value = rule[key]
+              if (isFormula(value)) rule[key] = offsetInRule(value, rows, columns)
+            }
+          }
+          return result
         }
-        wrapped = true
       }
+      wrapped = true
+    }
+    if (source?.copyType === 'CUT' && type === PREDEFINED_HOOK_NAME_PASTE.DEFAULT_PASTE) {
       const { subUnitId, range } = source
       const params = {
         subUnitId,

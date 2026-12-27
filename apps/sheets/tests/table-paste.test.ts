@@ -604,10 +604,7 @@ it.for(['Cut', 'All', 'Formats', 'Values', 'Formulas', 'Assistant cut', 'Assista
     const all = cut || mode === 'All' || mode === 'Assistant copy'
     const after = [
       cut ? [[], []] : before[0],
-      [
-        [mode === 'All' ? '=A2' : all ? '=C1' : '=B1'],
-        [all || mode === 'Formats' ? '=C1>0' : '=B1>0'],
-      ],
+      [[all ? '=C1' : '=B1'], [all || mode === 'Formats' ? '=C1>0' : '=B1>0']],
     ]
     expect(read(b)).toEqual(after)
     await b.runtime.univerAPI.undo()
@@ -615,6 +612,34 @@ it.for(['Cut', 'All', 'Formats', 'Values', 'Formulas', 'Assistant cut', 'Assista
     await b.runtime.univerAPI.redo()
     expect(read(b)).toEqual(after)
     expect(read(await liveWorkbook(await b.save(), 'rules.xlsx'))).toEqual(after)
+  },
+)
+
+it.for([
+  ['copy', 'Data'],
+  ['copy', 'Other'],
+  ['cut', 'Data'],
+  ['cut', 'Other'],
+] as const)(
+  '%s on %s pastes validation bounds from inside a rule',
+  async ([how, name], { onTestFinished }) => {
+    onTestFinished(closeWorkbooks)
+    const b = await liveWorkbook(
+      madeWorkbook(
+        '<dataValidations count="1"><dataValidation type="whole" operator="between" sqref="B3:B4"><formula1>C3</formula1><formula2>$F3</formula2></dataValidation></dataValidations>',
+      ),
+    )
+    const paste = pasting(b.runtime, b.state(), b.messages)
+    const to = b.sheet(name).getRange('D1')
+    expect(await paste(b.sheet('Data').getRange('B4'), to, how)).toBe(true)
+    expect(to.getDataValidation()!.rule).toMatchObject(
+      how === 'copy'
+        ? { formula1: '=E1', formula2: '=$F1' }
+        : {
+            formula1: name === 'Data' ? '=C4' : '=Data!C4',
+            formula2: name === 'Data' ? '=$F4' : '=Data!$F4',
+          },
+    )
   },
 )
 
@@ -634,7 +659,7 @@ it('a cut after a copy saves each part once and drops a format reading the old s
     other = b.sheet('Other')
   await paste(data.getRange('A3'), other.getRange('D1'), 'copy')
   expect(other.getConditionalFormattingRules()[0]!.rule).toMatchObject({ value: '=D1>1' })
-  expect(other.getDataValidations()[0]!.rule.formula1).toBe('=A2')
+  expect(other.getDataValidations()[0]!.rule.formula1).toBe('=D1')
   await paste(data.getRange('A2'), other.getRange('C1'))
   const read = (book: typeof b) =>
     ['Data', 'Other'].map((name) => {
