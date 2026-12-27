@@ -188,7 +188,8 @@ export function resolveInput(
     noteInput(realizedPath(abs))
     return abs
   }
-  if (!statSync(abs).isFile()) throw new CliError(EXIT.file, `not a file: ${abs}`)
+  if (!statSync(abs).isFile())
+    throw new CliError(EXIT.file, `not a file: ${abs}`, undefined, { reason: 'invalid_file' })
   assertPackageWithinLimits(abs, extension(abs))
   if (office) assertOfficeInput(abs, extension(abs), office === 'any' ? undefined : office)
   noteInput(realizedPath(abs))
@@ -277,7 +278,12 @@ async function officeRepaired(abs: string, bytes: Uint8Array | string) {
 
 /** A refused write as an error on the file asked for; the system's names the temporary one. */
 function writeRefused(err: unknown, abs: string): unknown {
-  if (!['EACCES', 'EPERM', 'EROFS'].includes((err as NodeJS.ErrnoException).code ?? '')) return err
+  const code = (err as NodeJS.ErrnoException).code
+  if (code === 'ENOSPC')
+    return new CliError(EXIT.file, `no space left on the disk to write ${abs}`, undefined, {
+      reason: 'not_writable',
+    })
+  if (!['EACCES', 'EPERM', 'EROFS'].includes(code ?? '')) return err
   return new CliError(
     EXIT.file,
     `cannot write ${abs}: its folder is read-only or not yours to write to`,
@@ -316,7 +322,10 @@ export function writeOutput(
   const tmp = join(dirname(abs), `.gladoffice-${randomBytes(6).toString('hex')}.tmp`)
   const scope = writes.getStore()
   const create = existing !== undefined || scope?.creates.has(asked)
-  const mode = !create && existsSync(abs) ? statSync(abs).mode & 0o7777 : undefined
+  const target = create ? undefined : statSync(abs, { throwIfNoEntry: false })
+  if (target?.isDirectory())
+    throw new CliError(EXIT.file, `not a file: ${asked}`, undefined, { reason: 'not_writable' })
+  const mode = target && target.mode & 0o7777
   // the rename below asks the folder's permission only, never the file's own
   if (mode !== undefined && !(mode & 0o222))
     throw new CliError(EXIT.file, `${asked} is write-protected; not written`, undefined, {

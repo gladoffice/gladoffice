@@ -511,6 +511,11 @@ required parameter is the invalid_argument envelope`, `packages/cli/tests/mcp-pa
 one`, `packages/cli/tests/fs-out.test.ts`). So does a file that is write-protected itself (no
   write permission for anyone): the write is a rename, which asks the folder only (`a
 write-protected file is refused by name and stays as it was`, `packages/cli/tests/write-checked.test.ts`).
+- A folder used as a regular file fails with exit 2, `invalid_file` on input and
+  `not_writable` on forced output (`sheet refuses a folder as a regular file`).
+  Running out of space during a save gives `not_writable` (exit 2) and names the requested
+  path (`a full disk leaves the workbook intact and reports the output path`).
+  Both tests are in `packages/cli/tests/fs-atomic.test.ts`.
 - **A file changed since it was read** (2026-12-24). No write replaces a file the command read
   that another program has changed or deleted since: a second command, Word, a sync. The app does
   the same for its Save (shell.md, Saving). `read-files.ts` keeps the hash of the bytes each

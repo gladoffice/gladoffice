@@ -115,3 +115,57 @@ it('a new output copied on a volume without hard links is on the disk too, or no
     vi.mocked(fs.fsyncSync).mockImplementation(real.fsyncSync)
   }
 })
+
+it('sheet refuses a folder as a regular file', async () => {
+  const dir = tempDir()
+  const folder = join(dir, 'folder.xlsx')
+  fs.mkdirSync(folder)
+  const read = await run(['sheet', 'read', folder, '--json'])
+  expect.soft(read.json()).toMatchObject({ code: 'invalid_file', exit_code: 2 })
+  expect(read.code).toBe(2)
+  const file = await makeWorkbook(dir)
+  const ops = join(dir, 'ops.json')
+  fs.writeFileSync(
+    ops,
+    JSON.stringify([{ op: 'setCell', sheet: 'Sales', address: 'B2', value: 9 }]),
+  )
+  const save = await run([
+    'sheet',
+    'apply',
+    file,
+    '--ops',
+    ops,
+    '--out',
+    folder,
+    '--force',
+    '--json',
+  ])
+  expect(save.json()).toMatchObject({ code: 'not_writable', exit_code: 2 })
+  expect(save.code).toBe(2)
+  expect(fs.readdirSync(folder)).toEqual([])
+})
+
+it('a full disk leaves the workbook intact and reports the output path', async () => {
+  const dir = tempDir()
+  const file = await makeWorkbook(dir)
+  const ops = join(dir, 'ops.json')
+  fs.writeFileSync(
+    ops,
+    JSON.stringify([{ op: 'setCell', sheet: 'Sales', address: 'B2', value: 9 }]),
+  )
+  const original = fs.readFileSync(file)
+  const before = fs.readdirSync(dir).sort()
+  vi.mocked(fs.writeFileSync).mockImplementationOnce((fd) => {
+    fs.writeSync(fd as number, 'partial')
+    throw Object.assign(new Error('ENOSPC'), { code: 'ENOSPC' })
+  })
+  const save = await run(['sheet', 'apply', file, '--ops', ops, '--json'])
+  expect(fs.readFileSync(file).equals(original)).toBe(true)
+  expect(fs.readdirSync(dir).sort()).toEqual(before)
+  expect(save.json()).toMatchObject({
+    code: 'not_writable',
+    exit_code: 2,
+    message: expect.stringContaining(file),
+  })
+  expect(save.code).toBe(2)
+})
