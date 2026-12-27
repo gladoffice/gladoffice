@@ -79,7 +79,21 @@ pub(crate) fn parse_range(formula: &str) -> Result<(i32, i32, i32, i32), String>
     }
 }
 
+fn column_title(name: &str) -> std::borrow::Cow<'_, str> {
+    if !name.contains('\r') && !name.contains("_x000") {
+        return name.into();
+    }
+    name.replace("_x000a_", "\n")
+        .replace("_x000A_", "\n")
+        .replace("_x000d_", "\r")
+        .replace("_x000D_", "\r")
+        .replace("\r\n", "\n")
+        .replace('\r', "\n")
+        .into()
+}
+
 fn get_table_column_by_name(table_column_name: &str, table: &Table) -> Option<i32> {
+    let table_column_name = column_title(table_column_name);
     for (index, table_column) in table.columns.iter().enumerate() {
         if table_column.name == table_column_name {
             return Some(index as i32);
@@ -232,10 +246,18 @@ impl<'a> Parser<'a> {
     pub fn new(
         worksheets: Vec<String>,
         defined_names: Vec<DefinedNameS>,
-        tables: HashMap<String, Table>,
+        mut tables: HashMap<String, Table>,
         locale: &'a Locale,
         language: &'a Language,
     ) -> Parser<'a> {
+        // Only the parser's copy changes, so the file keeps its column spelling.
+        for table in tables.values_mut() {
+            for column in &mut table.columns {
+                if let std::borrow::Cow::Owned(title) = column_title(&column.name) {
+                    column.name = title;
+                }
+            }
+        }
         let lexer = lexer::Lexer::new("", lexer::LexerMode::A1, locale, language);
         let context = CellReferenceRC {
             sheet: worksheets.first().map_or("", |v| v).to_string(),

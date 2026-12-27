@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 // Grammar:
 // structured references -> table_name "[" arguments "]"
 //  arguments -> table_reference | "["specifier"]"  "," table_reference
@@ -58,6 +60,7 @@ impl<'a> Lexer<'a> {
             ')'
         };
 
+        let mut chars = String::new();
         let mut position = self.position;
         while position < self.len {
             let next_char = self.chars[position];
@@ -70,24 +73,24 @@ impl<'a> Lexer<'a> {
                             message: "Invalid column name".to_string(),
                         });
                     }
-                    // skip next char
-                    position += 1
+                    let quoted = self.chars[position];
+                    if !matches!(quoted, '[' | ']' | '#' | '@' | '\'' | '\r' | '\n') {
+                        chars.push('\'');
+                    }
+                    chars.push(quoted);
+                    position += 1;
+                } else {
+                    chars.push(next_char);
                 }
             } else {
                 break;
             }
         }
-        let chars: String = self.chars[self.position..position].iter().collect();
         if end_char == ']' {
             position += 1;
         }
         self.position = position;
-        Ok(chars
-            .replace("'[", "[")
-            .replace("']", "]")
-            .replace("'#", "#")
-            .replace("'@", "@")
-            .replace("''", "'"))
+        Ok(chars)
     }
 
     /// Possibilities:

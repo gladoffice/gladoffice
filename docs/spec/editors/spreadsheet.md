@@ -4042,7 +4042,11 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
   (`a table made on a copied sheet takes its headers from the copy without a cell edit`,
   `table-headers.test.ts`). Acceptance (`table-lines.test.ts`:
   `a header of a table made in this session dragged away, in one save with an inserted row`).
-  A line break is `_x000a_` in the column's name. A
+  A line break is `_x000a_` in the column's name. The headless engine matches Excel's
+  `_x000A_` and `_x000D_` escapes, CR LF, CR and LF in a title or reference, including a
+  break quoted with an apostrophe in a reference. A save keeps the formula's spelling
+  (`multiline_table_column`, `multiline_table_total_after_edit`,
+  `sheet apply keeps a multiline total for header %j and reference %j`). A
   table without a header row (`headerRowCount="0"`) keeps its names, and so does a column whose
   header is a formula: a save does not know results. The assistant reports the names the save
   will write (`the assistant reads retyped table headers as saved`). On the screen the formulas go on naming the

@@ -200,6 +200,33 @@ describe('a file’s own tables, shapes and visuals', () => {
     expect(result.json().message).toContain('reads table "Sales"')
   })
 
+  it.each([
+    ['_x000a_', '\r\n'],
+    ['&#10;', '\n'],
+    ['&#10;', "'\n"],
+    ['\n', '\n'],
+  ])('sheet apply keeps a multiline total for header %j and reference %j', async (header, ref) => {
+    const out = await withTotals()
+    const files = unzipSync(readFileSync(out))
+    const path = 'xl/worksheets/sheet1.xml'
+    const table = 'xl/tables/table1.xml'
+    files[table] = strToU8(
+      strFromU8(files[table]!).replace('name="Price"', 'name="Unit' + header + 'Price"'),
+    )
+    files[path] = strToU8(
+      strFromU8(files[path]!)
+        .replaceAll('[Price]', '[Unit' + ref + 'Price]')
+        .replace('>Price<', '>Unit\nPrice<'),
+    )
+    writeFileSync(out, zipSync(files))
+    const edited = await apply(out, [{ op: 'setCell', address: 'M1', value: 'Inventory' }])
+    expect(edited.code, edited.stdout).toBe(0)
+    expect(part(out, path)).not.toContain('<v>#ERROR!</v>')
+    expect(cell(part(out, path)!, 'F1')).toContain(`<f>SUM(T[Unit${ref}Price])</f>`)
+    const result = await run(['sheet', 'read', out, '--range', 'F1', '--json'])
+    expect(result.json().detail.rows).toEqual([[30]])
+  })
+
   it('sheet read computes a total and its dependent without naming the table on disk', async () => {
     const out = await withTotals()
     const files = unzipSync(readFileSync(out))

@@ -702,3 +702,46 @@ fn a_workbook_whose_formats_omit_xf_id_recalculates() {
     });
     assert_eq!(read_columns(&path, 2, 0), ["1000%", "20", "30"]);
 }
+
+#[test]
+fn multiline_table_total_after_edit() {
+    use std::io::Write;
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("table.xlsx");
+    write_fixture(
+        &path,
+        &[("A1", "Unit\nPrice"), ("A2", "10"), ("A3", "=SUM(A2)")],
+    );
+    change_part(&path, "xl/worksheets/sheet1.xml", |xml| {
+        xml.replace("SUM(A2)", "SUM(Sales[Unit'\nPrice])")
+    });
+    let file = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(&path)
+        .unwrap();
+    let mut zip = zip::ZipWriter::new_append(file).unwrap();
+    for (name, xml) in [
+        (
+            "xl/worksheets/_rels/sheet1.xml.rels",
+            r#"<Relationships><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/table" Target="../tables/table1.xml"/></Relationships>"#,
+        ),
+        (
+            "xl/tables/table1.xml",
+            "<table name=\"Sales\" ref=\"A1:A2\"><tableColumns><tableColumn id=\"1\" name=\"Unit\nPrice\"/></tableColumns></table>",
+        ),
+    ] {
+        zip.start_file(name, zip::write::SimpleFileOptions::default())
+            .unwrap();
+        zip.write_all(xml.as_bytes()).unwrap();
+    }
+    zip.finish().unwrap();
+    let result = recalc_cells(
+        &mut RecalcCache::new(),
+        &path,
+        &[edit("A2", "30")],
+        &[read_a1_a3()],
+    )
+    .unwrap();
+    assert_eq!(sum_value(&result), "30");
+}

@@ -621,7 +621,10 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
 - `src/main.rs`, `src/protocol.rs`, `.cargo/config.toml`: left out, as nothing here runs a program.
 - `src/recalc.rs`: left out for `src/glad/recalc.rs`, as upstream's needs IronCalc 0.9 and ours is the
   patched 0.7.1 in `packages/xlsx-wasm/vendor`. Goes when that is updated. Test:
-  `src/glad/recalc_tests.rs`.
+  `src/glad/recalc_tests.rs`. The vendored importer preserves literal line breaks in table titles
+  (`ironcalc/src/import/tables.rs`). The lexer and parser match multiline references
+  (`ironcalc_base/src/expressions/lexer/structured_references.rs`, `parser/mod.rs`).
+  Tests: `multiline_table_total_after_edit`, `multiline_table_column`.
 - `src/external_links.rs`, `src/valueless_cells.rs`, `src/rels_normalize.rs`: left out, as only
   upstream's recalculation calls them. Two of its fixes are in our copy of IronCalc's importer instead
   (`packages/xlsx-wasm/vendor/README.md`): a cell without a value is blank (cb76f9df1b), and a workbook

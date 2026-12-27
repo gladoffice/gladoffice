@@ -111,3 +111,28 @@ fn simple_table() {
         "SUBTOTAL(109,'Sheet One'!$A$2:$A$3)"
     );
 }
+
+#[test]
+fn multiline_table_column() {
+    let cell = CellReferenceRC {
+        sheet: "Sheet One".to_string(),
+        row: 1,
+        column: 6,
+    };
+    for header in ["_x000a_", "_x000D_", "\r\n", "\r", "\n"] {
+        let title = format!("Unit{header}Price");
+        let tables = create_test_table("Sales", &[&title], "A1", 3);
+        let mut parser = new_parser(vec![cell.sheet.clone()], vec![], tables);
+        for line in [
+            "\r\n", "\r", "\n", "'\n", "'\r\n", "_x000A_", "_x000d_", "_x000D_\n",
+        ] {
+            let formula = format!("SUM(Sales[Unit{line}Price])");
+            let parsed = parser.parse(&formula, &cell);
+            assert_eq!(
+                to_english_localized_string(&parsed, &cell),
+                "SUM($A$2:$A$3)",
+                "{header:?} in {formula:?}"
+            );
+        }
+    }
+}
