@@ -48,7 +48,7 @@
     "node-forge": "^1.4.0",
     "pkijs": "3.4.1",
     "quickjs-emscripten-core": "0.32.0",
-    "svelte": "^5.57.2",
+    "svelte": "^5.61.1",
     "@gladoffice/ai-web": "*"
   },
   "devDependencies": {

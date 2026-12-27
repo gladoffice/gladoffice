@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { fileURLToPath } from 'node:url'
-import { createRequire } from 'node:module'
-import { dirname, join } from 'node:path'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { defineConfig } from 'vitest/config'
 
@@ -10,17 +8,12 @@ import { defineConfig } from 'vitest/config'
 // worktree whose node_modules is linked to another checkout still tests
 // against this checkout's edits (same convention as packages/pdf2docx)
 const local = (rel: string) => fileURLToPath(new URL(rel, import.meta.url))
-const svelteRoot = dirname(createRequire(import.meta.url).resolve('svelte/package.json'))
 
 export default defineConfig({
   plugins: [svelte()],
   resolve: {
+    conditions: ['browser'],
     alias: [
-      { find: /^svelte$/, replacement: join(svelteRoot, 'src/index-client.js') },
-      {
-        find: /^svelte\/reactivity$/,
-        replacement: join(svelteRoot, 'src/reactivity/index-client.js'),
-      },
       {
         find: /^@gladoffice\/ui\/fonts\/(.+)$/,
         replacement: local('../../packages/ui/src/fonts/$1'),

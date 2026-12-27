@@ -1637,7 +1637,7 @@ page does not allow says to add it and reload`), Chromium `e2e/web/connect-meta.
       `Content-Security-Policy-Report-Only: require-trusted-types-for 'script'; trusted-types svelte-html svelte-trusted-html dompurify ProseMirrorClipboard default`,
       with no report endpoint: violations show in the console. The names are the policies
       the pages create, each once per document: `svelte-html` (ours, below),
-      `svelte-trusted-html` (Svelte 5.57's own, for its compiled templates:
+      `svelte-trusted-html` (Svelte 5.61's own, for its compiled templates:
       `node_modules/svelte/src/internal/client/dom/reconciler.js`), `dompurify` (the shared
       default DOMPurify instance of the Code & Text preview and of Mermaid) and
       `ProseMirrorClipboard` (prosemirror-view's clipboard parser, Docs) and `default`

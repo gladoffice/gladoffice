@@ -56,7 +56,7 @@
         "playwright": "^1.62.1",
         "prettier": "^3.9.6",
         "prettier-plugin-svelte": "^4.1.1",
-        "svelte": "^5.57.2",
+        "svelte": "^5.61.1",
         "three": "0.187.0",
         "tsx": "^4.21.0",
         "typescript": "~6.0.3",
@@ -79,7 +79,7 @@
         "@gladoffice/ui": "*",
         "fflate": "^0.8.3",
         "lucide": "^1.48.0",
-        "svelte": "^5.57.2",
+        "svelte": "^5.61.1",
       },
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
@@ -123,7 +123,7 @@
         "marked": "^17.0.6",
         "modern-screenshot": "^4.7.0",
         "smol-toml": "1.9.1",
-        "svelte": "^5.57.2",
+        "svelte": "^5.61.1",
         "yaml": "2.9.1",
         "zod": "^4.6.7",
       },
@@ -179,7 +179,7 @@
         "jszip": "^3.10.1",
         "pdf-lib": "^1.17.1",
         "pdfjs-dist": "^6.2.108",
-        "svelte": "^5.57.2",
+        "svelte": "^5.61.1",
       },
       "devDependencies": {
         "@gladoffice/agent-core": "*",
@@ -237,7 +237,7 @@
         "lucide": "^1.48.0",
         "mediabunny": "1.61.6",
         "pdf-lib": "^1.17.1",
-        "svelte": "^5.57.2",
+        "svelte": "^5.61.1",
         "vexflow": "5.0.0",
       },
       "devDependencies": {
@@ -280,7 +280,7 @@
         "node-forge": "^1.4.0",
         "pkijs": "3.4.1",
         "quickjs-emscripten-core": "0.32.0",
-        "svelte": "^5.57.2",
+        "svelte": "^5.61.1",
       },
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
@@ -308,7 +308,7 @@
         "@gladoffice/ui": "*",
         "@gladoffice/viewer-video": "*",
         "lucide": "^1.48.0",
-        "svelte": "^5.57.2",
+        "svelte": "^5.61.1",
         "three": "0.187.0",
       },
       "devDependencies": {
@@ -378,7 +378,7 @@
         "react": "^19.2.4",
         "react-dom": "^19.2.4",
         "rxjs": "^7.8.2",
-        "svelte": "^5.57.2",
+        "svelte": "^5.61.1",
         "zod": "^4.6.7",
       },
       "devDependencies": {
@@ -419,7 +419,7 @@
         "@gladoffice/templates": "*",
         "@gladoffice/ui": "*",
         "@gladoffice/web": "*",
-        "svelte": "^5.57.2",
+        "svelte": "^5.61.1",
       },
       "devDependencies": {
         "@astrojs/svelte": "9.1.2",
@@ -457,7 +457,7 @@
         "fflate": "^0.8.3",
         "pdf-lib": "^1.17.1",
         "polygon-clipping": "^0.15.7",
-        "svelte": "^5.57.2",
+        "svelte": "^5.61.1",
         "svgo": "4.1.0",
       },
       "devDependencies": {
@@ -521,7 +521,7 @@
         "@gladoffice/zip-gate": "*",
         "fflate": "^0.8.3",
         "html2canvas": "1.4.1",
-        "svelte": "^5.57.2",
+        "svelte": "^5.61.1",
       },
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
@@ -562,7 +562,7 @@
         "@gladoffice/ui": "*",
         "@gladoffice/xlsx-wasm": "*",
         "pdfjs-dist": "^6.2.108",
-        "svelte": "^5.57.2",
+        "svelte": "^5.61.1",
         "tesseract.js": "^7.0.0",
         "tesseract.js-core": "^7.0.0",
       },
@@ -614,7 +614,7 @@
         "minisearch": "^7.2.0",
         "modern-screenshot": "^4.7.0",
         "qrcode-generator": "^1.5.2",
-        "svelte": "^5.57.1",
+        "svelte": "^5.61.1",
         "three": "0.187.0",
         "zod": "^4.6.7",
       },
@@ -737,7 +737,7 @@
         "jszip": "^3.10.1",
         "pdf-lib": "^1.17.1",
         "pngjs": "^7.0.0",
-        "svelte": "^5.57.2",
+        "svelte": "^5.61.1",
         "three": "0.187.0",
         "typescript": "~6.0.3",
         "vitest": "^4.1.12",
@@ -751,7 +751,7 @@
         "@gladoffice/heavy-files": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/ui": "*",
-        "svelte": "^5.57.1",
+        "svelte": "^5.61.1",
       },
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
@@ -846,7 +846,7 @@
         "fflate": "0.8.3",
         "modern-screenshot": "4.7.0",
         "pdf-lib": "1.17.1",
-        "svelte": "^5.57.1",
+        "svelte": "^5.61.1",
       },
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
@@ -896,7 +896,7 @@
         "@gladoffice/pdf-text": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/ui": "*",
-        "svelte": "^5.57.2",
+        "svelte": "^5.61.1",
       },
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
@@ -1024,7 +1024,7 @@
         "fflate": "^0.8.3",
         "gifenc": "1.0.3",
         "gifuct-js": "2.1.2",
-        "svelte": "^5.57.1",
+        "svelte": "^5.61.1",
         "utif2": "4.1.0",
       },
       "devDependencies": {
@@ -1137,7 +1137,7 @@
         "@gladoffice/music-core": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/ui": "*",
-        "svelte": "^5.57.2",
+        "svelte": "^5.61.1",
       },
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
@@ -1406,7 +1406,7 @@
         "opencc-js": "1.4.2",
         "playwright": "^1.61.1",
         "pngjs": "^7.0.0",
-        "svelte": "^5.57.1",
+        "svelte": "^5.61.1",
         "svelte-check": "^4.7.6",
         "tsx": "^4.21.0",
         "typescript": "~6.0.3",
@@ -1451,7 +1451,7 @@
         "@gladoffice/platform": "*",
         "@gladoffice/tts": "*",
         "@gladoffice/ui": "*",
-        "svelte": "^5.57.1",
+        "svelte": "^5.61.1",
       },
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
@@ -1483,7 +1483,7 @@
         "jsdom": "^28.1.0",
         "react": "^19.2.4",
         "react-dom": "^19.2.7",
-        "svelte": "^5.57.2",
+        "svelte": "^5.61.1",
         "svelte-check": "^4.7.6",
         "typescript": "~6.0.3",
         "vitest": "^4.1.12",
@@ -1505,7 +1505,7 @@
         "@gladoffice/platform": "*",
         "@gladoffice/viewer-kit": "*",
         "fflate": "0.8.3",
-        "svelte": "^5.57.1",
+        "svelte": "^5.61.1",
       },
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
@@ -1527,7 +1527,7 @@
         "@gladoffice/viewer-kit": "*",
         "lucide": "^1.48.0",
         "pdf-lib": "1.17.1",
-        "svelte": "^5.57.1",
+        "svelte": "^5.61.1",
       },
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
@@ -1547,7 +1547,7 @@
         "@gladoffice/platform": "*",
         "@gladoffice/viewer-kit": "*",
         "fflate": "^0.8.3",
-        "svelte": "^5.57.1",
+        "svelte": "^5.61.1",
       },
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
@@ -1572,7 +1572,7 @@
         "cfb": "^1.2.2",
         "dompurify": "^3.4.17",
         "pdf-lib": "^1.17.1",
-        "svelte": "^5.57.1",
+        "svelte": "^5.61.1",
       },
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
@@ -1593,7 +1593,7 @@
         "@gladoffice/platform": "*",
         "@gladoffice/ui": "*",
         "@gladoffice/viewer-kit": "*",
-        "svelte": "^5.57.1",
+        "svelte": "^5.61.1",
       },
       "devDependencies": {
         "@gladoffice/pdf-text": "*",
@@ -1614,7 +1614,7 @@
         "@gladoffice/i18n": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/viewer-kit": "*",
-        "svelte": "^5.57.1",
+        "svelte": "^5.61.1",
       },
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
@@ -1632,7 +1632,7 @@
       "dependencies": {
         "@gladoffice/platform": "*",
         "@gladoffice/ui": "*",
-        "svelte": "^5.57.1",
+        "svelte": "^5.61.1",
       },
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
@@ -1654,7 +1654,7 @@
         "@gladoffice/ui": "*",
         "@gladoffice/viewer-kit": "*",
         "lucide": "^1.48.0",
-        "svelte": "^5.57.1",
+        "svelte": "^5.61.1",
         "three": "0.187.0",
       },
       "devDependencies": {
@@ -1682,7 +1682,7 @@
         "@lezer/python": "1.1.19",
         "marked": "^17.0.6",
         "pdf-lib": "^1.17.1",
-        "svelte": "^5.57.1",
+        "svelte": "^5.61.1",
       },
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
@@ -1707,7 +1707,7 @@
         "fflate": "0.8.3",
         "lucide": "^1.48.0",
         "pdf-lib": "^1.17.1",
-        "svelte": "^5.57.1",
+        "svelte": "^5.61.1",
       },
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
@@ -1731,7 +1731,7 @@
         "gifenc": "1.0.3",
         "lucide": "^1.48.0",
         "mediabunny": "1.61.6",
-        "svelte": "^5.57.1",
+        "svelte": "^5.61.1",
       },
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
@@ -3555,7 +3555,7 @@
 
     "detect-node-es": ["detect-node-es@1.1.0", "", {}, "sha512-ypdmJU/TbBby2Dxibuv7ZLW3Bs1QEmM7nHjEANfohJLvE0XVujisn1qPJcZxg+qDucsr+bP6fLD1rPS3AhJ7EQ=="],
 
-    "devalue": ["devalue@5.9.4", "", {}, "sha512-sPAT4pztbu6586/hrhOnMKS17IJrvg12mXiSPSS3W5qDeN2RGgvZ0diZCm31dBbnevfVmujNO3IM2wrS4Y2Rhg=="],
+    "devalue": ["devalue@6.0.4", "", {}, "sha512-8L3d5HaKt6/wnWKRtwmJu7qrLM6YiGb6mxktIFfgjQzQzIAR5vAZdHioZv/252Pp4SN/xu47oxe7RlwoZzWTTA=="],
 
     "devlop": ["devlop@1.1.0", "", { "dependencies": { "dequal": "^2.0.0" } }, "sha512-RWmIqhcFf1lRYBvNmr7qTNuyCt/7/ns2jbpp1+PalgE/rDQcBT0fioSMUpJ93irlUhC5hrg4cYqe6U+0ImW0rA=="],
 
@@ -3663,7 +3663,7 @@
 
     "esquery": ["esquery@1.7.0", "", { "dependencies": { "estraverse": "^5.1.0" } }, "sha512-Ap6G0WQwcU/LHsvLwON1fAQX9Zp0A2Y6Y/cJBl9r/JbW90Zyg4/zbG6zzKa2OTALELarYHmKu0GhpM5EO+7T0g=="],
 
-    "esrap": ["esrap@2.4.0", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.4.15" }, "peerDependencies": { "@typescript-eslint/types": "^8.2.0" }, "optionalPeers": ["@typescript-eslint/types"] }, "sha512-CQPcneEHw/czj32uwQC52nYnax8H4SXt25FCM+LIwGZ49cMIxpOj3bP8wmzcI+Z0HIy5KkClaPhRLfCySzwHPA=="],
+    "esrap": ["esrap@2.4.2", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.4.15" }, "peerDependencies": { "@typescript-eslint/types": "^8.2.0" }, "optionalPeers": ["@typescript-eslint/types"] }, "sha512-WpVZsWnSheHBy+fGrO/0duwnbe6ODZH1QyBbjupreSCJGojaBWRncrq+HVeIJ8eHQjEwSJg9hC4yPJyNVOrpqg=="],
 
     "esrecurse": ["esrecurse@4.3.0", "", { "dependencies": { "estraverse": "^5.2.0" } }, "sha512-KmfKL3b6G+RXvP8N1vr3Tq1kL/oCFgn2NYXEtqP8/L3pKapUA4G8cFVaoF3SU323CD4XypR/ffioHmkti6/Tag=="],
 
@@ -4637,7 +4637,7 @@
 
     "supports-preserve-symlinks-flag": ["supports-preserve-symlinks-flag@1.0.0", "", {}, "sha512-ot0WnXS9fgdkgIcePe6RHNk1WA8+muPa6cSjeR3V8K27q9BB1rTE3R1p7Hv0z1ZyAc8s6Vvv8DIyWf681MAt0w=="],
 
-    "svelte": ["svelte@5.57.2", "", { "dependencies": { "@jridgewell/remapping": "^2.3.5", "@jridgewell/sourcemap-codec": "^1.6.0", "@sveltejs/acorn-typescript": "^1.0.13", "@types/estree": "^1.0.9", "acorn": "^8.18.0", "aria-query": "5.3.1", "axobject-query": "^4.1.0", "clsx": "^2.1.1", "devalue": "^5.9.2", "esm-env": "^1.2.1", "esrap": "^2.3.6", "is-reference": "^3.0.3", "locate-character": "^3.0.0", "magic-string": "^0.30.11", "zimmerframe": "^1.1.2" } }, "sha512-1YiPCAXT0Ct6g1vOMmSLa0Nsc3QRMvtDF32ihgglGVrugIuIK38RyDiFNXVDhtQ81TJjSO57NdMw6DyYLqSGDQ=="],
+    "svelte": ["svelte@5.61.1", "", { "dependencies": { "@jridgewell/remapping": "^2.3.5", "@jridgewell/sourcemap-codec": "^1.6.0", "@sveltejs/acorn-typescript": "^1.0.13", "@types/estree": "^1.0.9", "acorn": "^8.18.0", "aria-query": "5.3.1", "axobject-query": "^4.1.0", "clsx": "^2.1.1", "devalue": "^6.0.4", "esm-env": "^1.2.1", "esrap": "^2.4.2", "is-reference": "^3.0.3", "locate-character": "^3.0.0", "magic-string": "^0.30.11", "zimmerframe": "^1.1.2" } }, "sha512-2YU/U7NOZETqZwyug2CM/tGF361yMEq6XwRvs1pArKGUixpLTbPKUN8oFuDi26Vtzj0QDuullT3NEAuRW4j0FQ=="],
 
     "svelte-check": ["svelte-check@4.7.6", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.25", "@sveltejs/load-config": "^0.2.3", "chokidar": "^4.0.1", "fdir": "^6.2.0", "picocolors": "^1.0.0", "sade": "^1.7.4" }, "peerDependencies": { "svelte": "^4.0.0 || ^5.0.0-next.0", "typescript": "^5.0.0 || ^6.0.0" }, "bin": "bin/svelte-check" }, "sha512-t2scM//ZuVbSY/T2w6FSBw1v9s2NEmh/g+sy1lqtosW5ylBV5AF4wFb1Ts9Kf3MbfPDUDJDZ9L436YT0SPTdvw=="],
 

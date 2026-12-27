@@ -28,7 +28,7 @@
     "@gladoffice/templates": "*",
     "@gladoffice/ui": "*",
     "@gladoffice/web": "*",
-    "svelte": "^5.57.2"
+    "svelte": "^5.61.1"
   },
   "devDependencies": {
     "@astrojs/svelte": "9.1.2",
