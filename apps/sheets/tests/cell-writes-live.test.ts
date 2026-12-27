@@ -19,6 +19,7 @@ import { executeCopyRange } from '../src/renderer/op-executor/range-copy'
 import { executeFillRange } from '../src/renderer/op-executor/range-fill'
 import { executeFindReplace, executeSortRange } from '../src/renderer/op-executor/range-rewrite'
 import type { OpRun } from '../src/renderer/op-executor/types'
+import { beginUndoBatch } from '../src/renderer/undo-batch'
 import type { UniverRuntime, UniverWorksheet } from '../src/renderer/univer-state'
 import { applyJournalOverlay } from '../src/renderer/univer-sync/worksheet-patch'
 import type { WorkbookRangeResult } from '../src/shared/desktop-api'
@@ -49,7 +50,7 @@ async function thereAndBack(
 }
 
 /** What the op executor hands an op on a workbook that is fully loaded. */
-function opRun({ runtime, sheet }: Grid): OpRun {
+function opRun({ runtime, sheet }: Grid, undoBatch: ReturnType<typeof beginUndoBatch>): OpRun {
   const state = {
     formulaMode: true,
     flags: { preloadComplete: true },
@@ -67,7 +68,7 @@ function opRun({ runtime, sheet }: Grid): OpRun {
     notices: [],
     markApplied() {},
     assertCurrent() {},
-    write: (apply: () => void) => apply(),
+    write: (apply: () => void) => undoBatch.own(apply),
   } as unknown as OpRun
 }
 
@@ -240,7 +241,12 @@ describe('a plain value replaces rich text', () => {
       const grid = await openedCsv('zeta,end\r\n"l1\nl2",end\r\nalpha,end\r\nbeta,end\r\n')
       prepare(grid.sheet)
       const planned = { sheetId: grid.sheet.getSheetId(), ...op } as never
-      await thereAndBack(grid, grid.save, () => execute(planned, opRun(grid)), after)
+      const write = async () => {
+        const undoBatch = beginUndoBatch(grid.runtime)
+        await execute(planned, opRun(grid, undoBatch))
+        undoBatch.settle()
+      }
+      await thereAndBack(grid, grid.save, write, after)
     })
 
   it('a bulk fill laid over a reloaded window', async () => {
