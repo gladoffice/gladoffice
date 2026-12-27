@@ -1904,6 +1904,12 @@ legend, data labels or a text size, that `setChart`'s patch was documented nowhe
 errors sent agents to an `edit_chart` tool the CLI and MCP do not have, and that `created`
 ids differed from the ids `slides read` shows. Decisions (agent Alpha pack, 2026-11-18):
 
+- A page's optional `notes` string becomes speaker notes. Unknown page and element fields
+  are named in the page warnings. Acceptance: `deck pages keep speaker notes and name unknown fields`.
+- Scatter categories are numeric x coordinates. Accept decimal numbers, grouped thousands
+  and percentages, and refuse unreadable labels. Full reads use the editable chart kind and
+  x values. Acceptance: `scatter coordinates survive the chart and workbook`,
+  `scatter refuses a nonnumeric coordinate`, `full reads return editable chart kinds and categories`.
 - **Native elements in the deck spec.** A page spec (`create --type pptx --spec`,
   `slides check`, `slides replace`, `deck_page`, `deck_build`, `deck_replace`) takes two more
   element types, built by running the slides ops `addChart`, `addTable`, `setTableStyle` and

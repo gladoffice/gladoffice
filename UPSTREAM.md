@@ -18,8 +18,8 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 264           |
-| pptx-engine  | `6f20ab6380`    | 642           |
-| pptx-ops     | `6f20ab6380`    | 39            |
+| pptx-engine  | `6f20ab6380`    | 707           |
+| pptx-ops     | `6f20ab6380`    | 40            |
 | pptx-render  | `6f20ab6380`    | 43            |
 | xlsx-gateway | `6f20ab6380`    | 2789          |
 | xlsx-engine  | `6f20ab6380`    | 7377          |
@@ -185,6 +185,8 @@ that no test misses. A whole engine takes hours.
 
 ### pptx-engine
 
+- `src/index.ts` exports the chart rebuild kind and data rows for full reads. Test in `packages/cli/tests/slides-spec.test.ts`.
+
 The package's entry is `src/glad/index.ts`: upstream's functions, with ours around those that
 open, delete a slide or a comment, write a chart or an animation. Beside them stand chart builds
 by category and series (`chart-build.ts`), a chart's text (`chart-text.ts`), the workbook a changed
@@ -258,6 +260,8 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
   `sideEffects`, so a bundle leaves out what it does not use.
 
 ### pptx-ops
+
+- `package.json` adds platform for the shared number reader in `src/glad/ops.ts`. Test in `packages/cli/tests/slides-spec.test.ts`.
 
 `src/glad/ops.ts` registers each op of ours over upstream's, or around it; `src/glad/guide.ts` holds
 our words in upstream's prompt files, and its test names each one whose place upstream has changed.

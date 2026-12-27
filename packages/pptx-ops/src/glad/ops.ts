@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // What our ops do beyond upstream's: each is upstream's op with a step before or after it.
+import { readNumber, regionMarks } from '@gladoffice/platform/region-number'
 import {
   firstSlideNumber,
   getSlideNotes,
@@ -62,6 +63,21 @@ function refuseChartText(opName: string, fields: object, kind: unknown): void {
     )
 }
 
+function chartCoordinates<T extends Record<string, unknown>>(fields: T, kind = fields.kind): T {
+  if (typeof kind !== 'string' || !kind.startsWith('scatter') || !Array.isArray(fields.categories))
+    return fields
+  const marks = regionMarks('en-US')
+  const categories = fields.categories.map((x, i) => {
+    const value = readNumber(String(x).trim(), true, marks)
+    if (!value)
+      throw new GuidedError(
+        `scatter categories[${i}] must be a numeric x coordinate (e.g. 1,200 or 5%), got ${JSON.stringify(x)}.`,
+      )
+    return String(value.v)
+  })
+  return { ...fields, categories }
+}
+
 extend('addChart', (theirs) => ({
   validate(op, ctx) {
     theirs.validate(withKind(op), ctx)
@@ -69,7 +85,7 @@ extend('addChart', (theirs) => ({
     refuseChartText('addChart', op, op.kind)
   },
   apply(op, ctx) {
-    return { ...theirs.apply(withKind(op), ctx), op }
+    return { ...theirs.apply(chartCoordinates(withKind(op)), ctx), op }
   },
 }))
 
@@ -85,7 +101,10 @@ extend('setChart', (theirs) => ({
   },
   apply(op, ctx) {
     const before = replacedChartWorkbooks(ctx.opened)
-    const record = { ...theirs.apply({ ...op, patch: chartPatch(op) }, ctx), op, after: op.patch }
+    const { el } = resolveChart(ctx, op)
+    const edit = chartPatch(op)
+    const patch = chartCoordinates(edit, edit.kind ?? (el.type === 'chart' && el.chart.kind))
+    const record = { ...theirs.apply({ ...op, patch }, ctx), op, after: op.patch }
     return replacedChartWorkbooks(ctx.opened) > before
       ? { ...record, warning: WORKBOOK_REPLACED }
       : record

@@ -6,6 +6,8 @@ import { isAllowed, type PathContext } from '../fs'
 import { isAbsolute, resolve } from 'node:path'
 import {
   builtinTableStyleName,
+  chartDataRows,
+  editableChartKind,
   copySlide,
   createBlankPptx,
   getSlideAdvanceTime,
@@ -533,9 +535,10 @@ function summarizeElement(
     }
     case 'chart':
       if (full) {
-        const { kind, barDir, categories, series } = el.chart
+        const { kind, barDir } = el.chart
+        const { categories, series } = chartDataRows(el.chart)
         out.chart = {
-          kind,
+          kind: kind === 'unknown' ? kind : editableChartKind(el.chart).derivedKind,
           ...(kind === 'bar' && barDir ? { barDir } : {}),
           categories,
           series: series.map((s) => ({ ...(s.name ? { name: s.name } : {}), values: s.values })),

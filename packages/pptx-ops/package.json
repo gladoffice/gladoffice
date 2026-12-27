@@ -19,6 +19,7 @@
     "buffer": "^6.0.3",
     "@gladoffice/docx-engine": "*",
     "@gladoffice/math-latex": "*",
+    "@gladoffice/platform": "*",
     "@gladoffice/pptx-engine": "*",
     "@gladoffice/pptx-render": "*"
   },

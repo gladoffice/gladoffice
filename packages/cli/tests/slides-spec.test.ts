@@ -753,6 +753,95 @@ describe('deck spec charts and tables', () => {
     ],
   }
 
+  async function createPages(pages: unknown[]) {
+    const dir = tempDir()
+    const out = join(dir, 'deck.pptx')
+    const spec = specFile(dir, { pages })
+    const result = await run(['create', '--type', 'pptx', '--spec', spec, '--out', out, '--json'])
+    return { out, result }
+  }
+
+  const xy = (kind: string, categories = ['10', '80']) => ({
+    ...chart,
+    kind,
+    categories,
+    series: [
+      { name: 'Sales', values: [24, 67] },
+      { name: 'Costs', values: [11, 13] },
+    ],
+  })
+
+  it('scatter coordinates survive the chart and workbook', async () => {
+    const { out } = await createPages([{ elements: [xy('scatter', ['5%', '1,200'])] }])
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    const xml = await zip.file(/charts\/chart\d+\.xml$/)[0]!.async('string')
+    const book = await JSZip.loadAsync(await zip.file(/\.xlsx$/)[0]!.async('uint8array'))
+    const sheet = await book.file('xl/worksheets/sheet1.xml')!.async('string')
+    expect.soft(xml.match(/<c:xVal>.*?<\/c:xVal>/s)?.[0]).toMatch(/<c:v>0.05<.*<c:v>1200</s)
+    expect(sheet).toMatch(/r="A2".*?<v>0.05<.*r="A3".*?<v>1200</s)
+  })
+
+  it('scatter refuses a nonnumeric coordinate', async () => {
+    const { out, result } = await createPages([{ elements: [xy('scatter', ['5%', '12,34'])] }])
+    expect(result.json().message).toContain('12,34')
+    expect(existsSync(out)).toBe(false)
+  })
+
+  it('full reads return editable chart kinds and categories', async () => {
+    const kinds = ['scatter', 'doughnut', 'comboBarLine']
+    const { out } = await createPages(kinds.map((kind) => ({ elements: [xy(kind)] })))
+    const read = await run(['slides', 'read', out, '--full', '--json'])
+    expect(read.json().detail.pages).toMatchObject(
+      kinds.map((kind) => ({
+        elements: [{ chart: { kind, categories: ['10', '80'], series: xy(kind).series } }],
+      })),
+    )
+  })
+
+  it('setChart accepts full read data and new scatter coordinates', async () => {
+    const kinds = ['scatter', 'doughnut', 'comboBarLine']
+    const { out } = await createPages(kinds.map((kind) => ({ elements: [xy(kind)] })))
+    const charts = async () => {
+      const read = await run(['slides', 'read', out, '--full', '--json'])
+      return kinds.map((_, i) => read.json().detail.pages[i].elements[0])
+    }
+    const before = await charts()
+    const edits = before.map(({ id, chart }, slide) => ({
+      op: 'setChart',
+      target: { slide, el: id },
+      patch: chart,
+    }))
+    edits.push({ op: 'setChart', target: edits[0]!.target, patch: { categories: ['5%', '1,200'] } })
+    const ops = join(tempDir(), 'ops.json')
+    writeFileSync(ops, JSON.stringify(edits))
+    const result = await run(['slides', 'apply', out, '--ops', ops, '--json'])
+    expect(result.code, result.stdout).toBe(0)
+    const after = await charts()
+    expect(after.map((el) => el.chart.kind)).toEqual(kinds)
+    expect(after[0].chart.categories).toEqual(['0.05', '1200'])
+  })
+
+  it('deck pages keep speaker notes and name unknown fields', async () => {
+    const notes = 'Do not announce until Friday'
+    const { out, result } = await createPages([
+      { elements: [table] },
+      {
+        notes,
+        notse: 'oops',
+        elements: [
+          { ...heading, colour: 'red' },
+          { ...table, cells: [] },
+        ],
+      },
+    ])
+    const read = await run(['slides', 'read', out, '--full', '--json'])
+    expect.soft(read.json().detail.pages[1].notes).toBe(notes)
+    for (const key of ['notse', 'colour', 'cells'])
+      expect.soft(JSON.stringify(result.json().detail.issues)).toContain(key)
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    expect(await zip.file(/notesSlides\/notesSlide\d+\.xml$/)[0]?.async('string')).toContain(notes)
+  })
+
   it('a chart page spec builds a native chart slides read lists', async () => {
     const dir = tempDir()
     // the table page comes first, so the chart page is merged into the deck like any later page

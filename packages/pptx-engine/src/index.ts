@@ -4445,35 +4445,7 @@ export function editChartElement(
 
   // Read existing chart data (used to fill unspecified fields)
   const existing = chartEl.chart
-  // Combo charts (bar+line) parse with main kind 'bar' and line series carrying plotKind='line':
-  // when the type isn't explicitly changed, rebuild as comboBarLine so data/color-only edits
-  // don't degrade combos into plain bar charts; likewise stacked bar → barStacked and pie with
-  // a hole → doughnut, so style-only edits don't lose the type subvariant
-  const isCombo = existing.kind === 'bar' && existing.series.some((s) => s.plotKind === 'line')
-  const derivedKind: NewChartKind =
-    existing.kind === 'unknown'
-      ? 'bar'
-      : isCombo
-        ? comboSubKind(existing)
-        : isAreaColumnCombo(existing)
-          ? 'comboAreaColumn'
-          : existing.kind === 'bar'
-            ? existing.bar3D
-              ? bar3DSubKind(existing)
-              : existing.grouping === 'percentStacked'
-                ? 'barPercentStacked'
-                : existing.grouping === 'stacked'
-                  ? 'barStacked'
-                  : existing.pseudo3D
-                    ? 'bar3D'
-                    : 'bar'
-            : existing.kind === 'pie'
-              ? (existing.holePct ?? 0) > 0
-                ? 'doughnut'
-                : existing.pseudo3D
-                  ? 'pie3D'
-                  : 'pie'
-              : derivedFamilyKind(existing)
+  const { derivedKind, isCombo } = editableChartKind(existing)
   let kind: NewChartKind = patch.kind ?? derivedKind
   // chart types sharing the plot area stay as the file had them unless the type is changed
   // or one of PowerPoint's own Combo entries already says the same
@@ -4750,6 +4722,39 @@ function fitPlotCounts(plots: ChartPlotSpec[], total: number): ChartPlotSpec[] {
   return out.filter((p) => p.count > 0)
 }
 
+export function editableChartKind(existing: ChartElement['chart']) {
+  // Combo charts (bar+line) parse with main kind 'bar' and line series carrying plotKind='line':
+  // when the type isn't explicitly changed, rebuild as comboBarLine so data/color-only edits
+  // don't degrade combos into plain bar charts; likewise stacked bar → barStacked and pie with
+  // a hole → doughnut, so style-only edits don't lose the type subvariant
+  const isCombo = existing.kind === 'bar' && existing.series.some((s) => s.plotKind === 'line')
+  const derivedKind: NewChartKind =
+    existing.kind === 'unknown'
+      ? 'bar'
+      : isCombo
+        ? comboSubKind(existing)
+        : isAreaColumnCombo(existing)
+          ? 'comboAreaColumn'
+          : existing.kind === 'bar'
+            ? existing.bar3D
+              ? bar3DSubKind(existing)
+              : existing.grouping === 'percentStacked'
+                ? 'barPercentStacked'
+                : existing.grouping === 'stacked'
+                  ? 'barStacked'
+                  : existing.pseudo3D
+                    ? 'bar3D'
+                    : 'bar'
+            : existing.kind === 'pie'
+              ? (existing.holePct ?? 0) > 0
+                ? 'doughnut'
+                : existing.pseudo3D
+                  ? 'pie3D'
+                  : 'pie'
+              : derivedFamilyKind(existing)
+  return { derivedKind, isCombo }
+}
+
 /** The kind a line, area, scatter or stock model is rebuilt as, so an edit keeps its sub-type */
 function derivedFamilyKind(model: ChartElement['chart']): NewChartKind {
   const suffix =
@@ -4775,7 +4780,7 @@ function derivedFamilyKind(model: ChartElement['chart']): NewChartKind {
  * A chart's data as the rows the data sheet edits. An X-Y chart has its X values as the
  * categories; a bubble series is two columns, its Y values and its sizes.
  */
-function chartDataRows(
+export function chartDataRows(
   model: ChartElement['chart'],
   sizeNames: Array<string | undefined> = [],
 ): {

@@ -28,6 +28,10 @@ import { buildRenderSlide, EMU_PER_PX_96, type FontMetricsProvider } from '@glad
 import { coverCropFractions } from './cover-crop'
 import {
   addSpecChart,
+  PAGE_FIELDS,
+  ELEMENT_FIELDS,
+  unknownFields,
+  run as runPageOps,
   addSpecTable,
   parseChartElement,
   parseTableElement,
@@ -115,6 +119,7 @@ export interface SpecImage extends SpecBase {
 export type SpecElement = SpecShape | SpecText | SpecImage | SpecChart | SpecTable
 
 export interface PageSpec {
+  notes?: string
   background?: string
   elements: SpecElement[]
 }
@@ -216,7 +221,9 @@ export function parsePageSpecObject(
   const rawEls = Array.isArray(root.elements) ? root.elements : []
   if (rawEls.length === 0) return { ok: false, error: 'the "elements" array is missing or empty' }
 
-  const warnings: string[] = []
+  if (root.notes !== undefined && typeof root.notes !== 'string')
+    return { ok: false, error: 'page "notes" must be a string', fatal: true }
+  const warnings = unknownFields(root, PAGE_FIELDS)
   const elements: SpecElement[] = []
   /** Index each retained element had in the model's own array, so duplicate
       advice still names the element numbers the model wrote. */
@@ -278,6 +285,9 @@ export function parsePageSpecObject(
       break
     }
     const el = asRecord(rawEl)
+    const type = el.type
+    if (type === 'image' || type === 'text' || type === 'shape')
+      warnings.push(...unknownFields(el, ELEMENT_FIELDS[type], i))
     const x = num(el.x)
     const y = num(el.y)
     const w = num(el.w)
@@ -300,7 +310,6 @@ export function parsePageSpecObject(
       continue
     }
     const base = { x: cx, y: cy, w: cw, h: ch }
-    const type = el.type
 
     if (type === 'image') {
       const url =
@@ -397,6 +406,7 @@ export function parsePageSpecObject(
   return {
     ok: true,
     spec: {
+      ...(root.notes ? { notes: root.notes } : {}),
       ...(normColor(root.background) ? { background: normColor(root.background) } : {}),
       elements,
     },
@@ -652,6 +662,12 @@ export async function buildPagePptx(
     })
   }
 
+  if (spec.notes)
+    runPageOps(
+      opened,
+      [{ op: 'setNotes', target: { slide: 0 }, text: spec.notes }],
+      'speaker notes',
+    )
   promoteSlideBackground(slide, opened.deck.size)
   let bytes = await savePptx(opened)
   if (deps.fontMetrics) bytes = (await growTextBoxesToContent(bytes, deps.fontMetrics)) ?? bytes
