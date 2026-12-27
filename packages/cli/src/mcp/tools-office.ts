@@ -4,7 +4,7 @@ import { READ_UNITS } from '../length-units'
 import { OPS_JSON, READ_THEN_APPLY, type ToolSpec } from './tool-spec'
 
 const DOCS_INLINE =
-  ' Read the range with html enabled. For replace_blocks, copy each <img data-keep="…"> of the replaced blocks where its picture, note mark or other object belongs, unchanged, including in cells, or omit it to delete it.'
+  ' Read the range with html enabled. For replaceBlocks, copy each <img data-keep="…"> of the replaced blocks where its picture, note mark or other object belongs, unchanged, including in cells, or omit it to delete it.'
 
 /** The table's office tools: info, convert, create, docs, merge, pdf, sheets, slides and render (in table order). */
 export const OFFICE_TOOLS: ToolSpec[] = [
