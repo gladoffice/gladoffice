@@ -38,7 +38,11 @@ export function quickBarLaunch(argv: readonly string[], cwd: string): string[] |
   const paths = argv
     .slice(at + 1)
     .filter((arg) => !arg.startsWith('-'))
-    .map((arg) => resolve(cwd, arg))
+    .map((arg) => {
+      // On Unix the filesystem must follow links before interpreting `..`.
+      if (process.platform === 'win32') return resolve(cwd, arg)
+      return arg.startsWith('/') ? arg : `${cwd}/${arg}`
+    })
   return [...new Set(paths)].filter(isFile)
 }
 

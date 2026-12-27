@@ -412,6 +412,8 @@ again closes an idle bar`).
     with the quick bar alone; the main window opens when an entry needs it (Open, a recent
     file), and closing the bar then quits the app. Files given within 2 s of the last ones are
     added to the list (Explorer starts the app once per selected file); later ones replace it.
+    On Unix, the system follows folder links before resolving parent segments
+    (`a quick bar launch follows a folder link before resolving ..`).
     A running conversion keeps its files; the bar shows the new list once it is done.
   - A file **dropped** on the bar or **pasted** into it (Ctrl/⌘V) is added the same way;
     **Choose files…** asks with the system's picker.

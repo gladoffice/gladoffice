@@ -49,6 +49,7 @@ contextBridge.exposeInMainWorld(
     // contextBridge turns a MessagePort into an empty object, so the port reaches the page as
     // a window message (desktop-electron.md, The compute process)
     async computePort(request: string): Promise<void> {
+      if (typeof request !== 'string') throw new Error('No compute port.')
       const port = await new Promise<MessagePort>((resolve, reject) => {
         const handler = (event: IpcRendererEvent, answer: { request: string; error?: string }) => {
           if (answer.request !== request) return

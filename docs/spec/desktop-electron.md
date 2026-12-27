@@ -167,7 +167,8 @@ function unchanged behind napi; "Electron" means an Electron API replaces a Taur
   page with `window.postMessage({ gladofficeComputePort: request }, location.origin, [port])`
   and the promise resolves once it is posted. `request` is the caller's own string, so a
   page and its frames asking at once each take their own port from the top window's
-  `message` events. Each call of `computePort` gives a new port; a page keeps the one it got.
+  `message` events. The preload rejects a non-string before asking for a port
+  (`a bad compute request rejects without waiting for a port`). Each call of `computePort` gives a new port; a page keeps the one it got.
 - **Calls.** On the port: `{ id, command, meta?, bytes? }` (`bytes` an `ArrayBuffer` or a
   view of one). **The page never puts a buffer in the transfer list:** Electron's
   `MessagePortMain` does not take Blink's transferred array buffers, and the whole message
