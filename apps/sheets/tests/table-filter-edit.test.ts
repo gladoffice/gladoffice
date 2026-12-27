@@ -344,3 +344,12 @@ it("the assistant sets a table's filter as its button does", async () => {
   const { columns, hidden } = await saved()
   expect({ columns, hidden }).toEqual({ columns: [0, 1], hidden: [4, 5, 6, 7, 8, 9] })
 })
+
+it('the assistant deletes the filtered table column and restores its rows on save', async () => {
+  await open(withTable())
+  expect(hiddenOnScreen()).toEqual([6, 7, 8, 9])
+  await f.runOps([{ op: 'delete_cols', sheetId: 'data', column: 'B', count: 1 }] as never)
+  expect(hiddenOnScreen()).toEqual([])
+  const { columns, hidden } = await saved()
+  expect({ columns, hidden }).toEqual({ columns: [], hidden: [] })
+})

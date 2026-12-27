@@ -57,3 +57,12 @@ it.each([
     expect(wrong(down)).toEqual([])
   },
 )
+
+it('deleting the filtered column restores its rows in the grid and on save', async () => {
+  const b = await liveWorkbook(await filtered(), 'book.xlsx')
+  const sheet = b.runtime.univerAPI.getActiveWorkbook()!.getActiveSheet()
+  expect(sheet.getSheet().getRowVisible(1199)).toBe(false)
+  sheet.deleteColumns(1, 1)
+  expect.soft(sheet.getSheet().getRowVisible(1199)).toBe(true)
+  expect(strFromU8(unzipSync(await b.save())[SHEET]!)).not.toContain('hidden="1"')
+})

@@ -268,6 +268,50 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     return state(path)
   }
 
+  it.each([
+    ['a table column', LEFT, { op: 'deleteCols', column: 'A', count: 1 }],
+    ['a table', LEFT, { op: 'deleteTable', tableName: 'Left' }],
+    [
+      'a sheet column',
+      { op: 'setFilter', range: 'A1:B5' },
+      { op: 'deleteCols', column: 'A', count: 1 },
+    ],
+    ['a sheet filter', { op: 'setFilter', range: 'A1:B5' }, { op: 'clearFilter' }],
+  ] as const)('removing %s releases only rows it alone hid', async (_, filter, remove) => {
+    const out = await book(tempDir(), TABLES)
+    const table = filter === LEFT
+    await done(out, [
+      filter,
+      ...(table ? [RIGHT, criteria('Right', 'D', 'p', 'q')] : []),
+      { op: 'setFilterCriteria', column: 'A', values: ['x'] },
+    ])
+    await done(out, [{ op: 'setRowsHidden', row: 4, hidden: true }])
+    expect((await state(out)).hidden).toEqual([3, 4, 5])
+    expect((await done(out, [remove])).hidden).toEqual(table ? [4, 5] : [4])
+  })
+
+  it('partial validation edits split ordinary and x14 ranges', async () => {
+    const out = await book(tempDir(), TABLES)
+    const set = (range: string, validation: unknown) => ({
+      op: 'setDataValidation',
+      sheet: 'sales',
+      range,
+      validation,
+    })
+    await done(out, [
+      { op: 'addSheet', name: 'Lists' },
+      set('A1:A5', { kind: 'checkbox' }),
+      set('B1:B5', { kind: 'listRef', range: 'Lists!A1:A3' }),
+    ])
+    const saved = await done(out, [
+      set('A3', { kind: 'list', values: ['Yes', 'No'] }),
+      set('B1:B2', null),
+    ])
+    expect(saved.sheet).toContain('sqref="A1:A2 A4:A5"')
+    expect(saved.sheet).toContain('sqref="A3"')
+    expect(saved.sheet).toContain('<xm:sqref>B3:B5</xm:sqref>')
+  })
+
   it('two tables of a sheet keep their own filters: set with their table, changed, reapplied, cleared', async () => {
     const out = await book(tempDir(), TABLES)
     let now = await done(out, [

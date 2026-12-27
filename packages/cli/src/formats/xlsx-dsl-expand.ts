@@ -63,7 +63,10 @@ import { describeError } from './xlsx-dsl-read'
  * leaves nothing behind for one recreated under its name.
  */
 export function payloadFileSheets(
-  fileSheets: ReadonlyMap<string, SheetFileState>,
+  file: WorkbookFileState,
+  before: WorkbookSnapshot,
+  gone: readonly string[],
+  show: (sheet: string, row: number) => void,
   ops: readonly BatchOp[],
   namesById: ReadonlyMap<string, string>,
   beforeNames: ReadonlyMap<string, string>,
@@ -72,7 +75,7 @@ export function payloadFileSheets(
   // the file's state, read under the file name, keyed by the name the save uses (final)
   for (const [id, name] of namesById) {
     const fileName = beforeNames.get(id)
-    const state = fileName === undefined ? undefined : fileSheets.get(fileName)
+    const state = fileName === undefined ? undefined : file.sheets.get(fileName)
     if (!state) continue
     const specs = shiftsAfter(ops, -1, id)
     const go = cellAfter(ops, -1, id)
@@ -80,12 +83,51 @@ export function payloadFileSheets(
       const moved = go(note.row, note.column)
       return moved ? [{ ...note, ...moved }] : []
     })
-    if (!specs.length) {
-      out.set(name, { ...state, notes })
-      continue
-    }
     const cell = (row: number, column: number) =>
       shiftBounds({ startRow: row, endRow: row, startColumn: column, endColumn: column }, specs)
+    const rowShifts = specs.filter((s) => s.axis === 'row')
+    const hiddenRows: number[] = []
+    const original = state.filters.map(fileFilterDraft)
+    const remaining = original.map((filter) => {
+      const { table, range, columns } = filter
+      const kept = new Map(columns)
+      for (const col of columns.keys())
+        if ((table && gone.includes(table)) || !cell(range.startRow, range.startColumn + col))
+          kept.delete(col)
+      return { ...filter, columns: kept }
+    })
+    const released = new Set<number>()
+    if (
+      state.hiddenRows.length &&
+      original.some((f, i) => f.columns.size !== remaining[i]!.columns.size)
+    ) {
+      const sheet = before.sheets.find((s) => s.id === id)
+      const failed = (filters: typeof original) =>
+        new Set(filters.flatMap((f) => filteredRows(f, sheet, file.date1904 === true)))
+      const explained = failed(original)
+      const kept = failed(remaining)
+      const unread = (filters: typeof original, row: number) =>
+        filters.some((f) => row > f.range.startRow && row <= f.range.endRow && isUnread(f))
+      for (const row of state.hiddenRows)
+        if (
+          !kept.has(row) &&
+          (explained.has(row) || (unread(original, row) && !unread(remaining, row)))
+        )
+          released.add(row)
+    }
+    for (const row of state.hiddenRows) {
+      const moved = rowShifts.reduce<number | null>(
+        (at, s) => (at === null ? null : shiftIndex(at, s)),
+        row,
+      )
+      if (moved === null) continue
+      if (released.has(row)) show(name, moved)
+      else hiddenRows.push(moved)
+    }
+    if (!specs.length) {
+      out.set(name, { ...state, notes, hiddenRows })
+      continue
+    }
     out.set(name, {
       ...state,
       filters: state.filters.flatMap((filter) => {
@@ -102,7 +144,7 @@ export function payloadFileSheets(
         const range = shiftBounds(table.range, specs)
         return range ? [{ ...table, range }] : []
       }),
-      hiddenRows: state.hiddenRows.flatMap((row) => cell(row, 0)?.startRow ?? []),
+      hiddenRows,
       rowOutline: new Map(
         [...state.rowOutline].flatMap(([row, level]) => {
           const moved = cell(row, 0)

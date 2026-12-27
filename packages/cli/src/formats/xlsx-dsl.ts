@@ -778,8 +778,11 @@ export async function runWorkbookDsl(
   }
 
   const structuralOps = new Map<string, StructuralOp[]>()
-  const push = (sheetName: string, op: StructuralOp) =>
-    structuralOps.set(sheetName, [...(structuralOps.get(sheetName) ?? []), op])
+  const push = (sheetName: string, op: StructuralOp) => {
+    const list = structuralOps.get(sheetName)
+    if (list) list.push(op)
+    else structuralOps.set(sheetName, [op])
+  }
   for (const { op } of plan.structuralChanges) {
     if ('sheetId' in op && typeof op.sheetId === 'string' && !namesById.has(op.sheetId)) continue
     const sheetName =
@@ -833,6 +836,16 @@ export async function runWorkbookDsl(
   }
 
   resolveLinkTargets(ops as BatchOp[], namesById)
+  const tableEdits = tables.edits(namesById)
+  const sheets = payloadFileSheets(
+    meta,
+    snapshot,
+    tableEdits.flatMap((edit) => (edit.remove ? edit.name : [])),
+    (sheet, row) => push(sheet, { kind: 'set-rows-hidden', start: row, end: row, hidden: false }),
+    ops,
+    namesById,
+    beforeNames,
+  )
   const gateway = await buildGatewayPayloads({
     ops: (ops as unknown as (SheetOperation & { __index: number })[]).filter(
       (op) => !onDeletedSheet(op as unknown as BatchOp),
@@ -852,10 +865,10 @@ export async function runWorkbookDsl(
     ]),
     before: snapshot,
     after,
-    file: { ...meta, sheets: payloadFileSheets(meta.sheets, ops, namesById, beforeNames) },
+    file: { ...meta, sheets },
     charts: resolved.charts,
     visuals: resolved.visuals,
-    tableEdits: tables.edits(namesById),
+    tableEdits,
     ctx,
     ...(opts.sourcePath === undefined
       ? {}

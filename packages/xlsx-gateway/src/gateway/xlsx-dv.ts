@@ -17,6 +17,7 @@ import {
   strictTagAttributes,
 } from '@gladoffice/ooxml-repair/opc'
 import { dvListText, fileListText } from '../glad/dv-list'
+import { remainingRefs } from '../glad/move-references'
 import { onFewerRanges } from '../glad/formula-locations'
 import { placeElement } from '../glad/sheet-children'
 import { GLAD } from '../glad/switch'
@@ -74,7 +75,7 @@ const X14_DV_EXT_OPEN_RE = new RegExp(
 const EXT_OPEN_RE = /<ext\b[^>]*>/g
 
 export interface DvApplyOptions {
-  /** keep the existing rules, replace those on the same ranges, drop `remove`, add the rest */
+  /** Existing rules keep only the cells outside the added and removed ranges. */
   readonly append?: boolean | undefined
   readonly remove?: readonly DvCellArea[] | undefined
 }
@@ -113,9 +114,7 @@ function appendDvRules(
 ): string {
   const prepared = rules.map(prepareRule)
   const section = DV_SECTION_RE.exec(worksheetXml)
-  const replaced = new Set(
-    [...rules.flatMap((rule) => rule.ranges), ...remove].map((area) => normalizeRef(toRef(area))),
-  )
+  const replaced = [...rules.flatMap((rule) => rule.ranges), ...remove]
   // an existing rule loses the areas the batch takes over; a multi-area sqref keeps the rest
   const kept: string[] = []
   for (const entry of section?.[1] ? [...section[1].matchAll(DV_ENTRY_RE)].map((m) => m[0]) : []) {
@@ -128,10 +127,10 @@ function appendDvRules(
       continue
     }
     const areas = sqref.split(/\s+/).filter(Boolean)
-    const remaining = areas.filter((area) => !replaced.has(normalizeRef(area)))
+    const remaining = remainingRefs(areas, replaced)
     if (remaining.length === 0) continue
     kept.push(
-      remaining.length === areas.length
+      remaining.join(' ') === areas.join(' ')
         ? entry
         : onFewerRanges(
             setAttribute(open, 'sqref', remaining.join(' ')) + entry.slice(open.length),
@@ -155,17 +154,6 @@ function appendDvRules(
     ...prepared.filter((rule) => rule.needsX14).map(x14Entry),
   ]
   return reconcileX14DataValidations(xml, x14Entries.join(''))
-}
-
-/** `A1:A1` and `$A$1` name the same cell as `A1`; `A:A` / `1:1` expand to the full grid. */
-function normalizeRef(ref: string): string {
-  const [a, b] = ref.replace(/\$/g, '').split(':')
-  if (b !== undefined) {
-    if (/^[A-Z]+$/.test(a!) && /^[A-Z]+$/.test(b)) return `${a}1:${b}${MAX_GRID_ROWS}`
-    if (/^\d+$/.test(a!) && /^\d+$/.test(b))
-      return `A${a}:${columnToLetters(MAX_GRID_COLUMNS - 1)}${b}`
-  }
-  return b === undefined || b === a ? a! : `${a}:${b}`
 }
 
 function insertDvSection(xml: string, section: string): string {
@@ -463,16 +451,16 @@ function dropEmptyX14DvExt(xml: string): string {
 /// The file's own x14 entries for append mode: each loses the areas the batch
 /// takes over (dropped when none remain, re-ranged otherwise) and keeps the
 /// rest of its bytes verbatim — the same discipline as the legacy section.
-function survivingX14Entries(xml: string, replaced: ReadonlySet<string>): string[] {
+function survivingX14Entries(xml: string, replaced: readonly DvCellArea[]): string[] {
   const kept: string[] = []
   for (const match of xml.matchAll(X14_DV_ENTRY_RE)) {
     const entry = match[0]
     const sqref = /<xm:sqref>([^<]*)<\/xm:sqref>/.exec(entry)?.[1] ?? ''
     const areas = sqref.split(/\s+/).filter(Boolean)
-    const remaining = areas.filter((area) => !replaced.has(normalizeRef(area)))
+    const remaining = remainingRefs(areas, replaced)
     if (remaining.length === 0) continue
     kept.push(
-      remaining.length === areas.length
+      remaining.join(' ') === areas.join(' ')
         ? entry
         : // function replacer: the surviving areas are document-controlled and
           // a string replacement would expand $& / $1 in them

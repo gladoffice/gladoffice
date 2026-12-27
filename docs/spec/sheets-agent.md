@@ -835,6 +835,8 @@ older kinds stay valid.
   option no longer drops choices typed just before, and what still waits is applied when the rule
   is left, so a save right after Done has it
   (`patches/@univerjs%2Fsheets-data-validation-ui@0.25.1.patch`).
+- Setting or clearing validation cuts just those cells out of earlier rules, including x14.
+  Acceptance in `xlsx-gateway-ops.test.ts`: `partial validation edits split ordinary and x14 ranges`.
 - One model, `packages/sheets-core/src/data-validation.ts` (`dvRuleModel`), turns the op
   into the Univer rule the editor installs and the CLI hands the gateway, whose save writes
   it (`xlsx-dv.ts`), so the two write the same file: a list as a comma list and a
@@ -937,7 +939,9 @@ never both.
 - The sheet's own filter and each table's are set, changed, cleared and reapplied one by one, with
   `tableName` where several fit (editors/spreadsheet-screen.md, The filters of a sheet and its
   tables). `setFilter` inside a table covers all its rows and never its totals row, as the table's
-  saved filter does.
+  saved filter does. Removing a criterion, its column, filter or table releases only rows
+  it alone hid. Acceptance in `xlsx-gateway-ops.test.ts`:
+  `removing %s releases only rows it alone hid`.
 
 Acceptance (test names):
 

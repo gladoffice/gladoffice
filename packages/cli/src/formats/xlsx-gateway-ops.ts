@@ -26,6 +26,7 @@ import type {
 import { applyChartStateEdit, splitSheetRef } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { CfWireRule } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
 import type { DefinedNameEntry } from '@gladoffice/xlsx-gateway/gateway/xlsx-defined-names'
+import { outside } from '@gladoffice/xlsx-gateway/glad/move-references'
 import type { DvWireRule } from '@gladoffice/xlsx-gateway/gateway/xlsx-dv'
 import {
   areasOverlap,
@@ -74,7 +75,6 @@ import {
   linkTarget,
   loadImage,
   pushHidden,
-  sameArea,
   isUnread,
   sharesRows,
   type FilterDraft,
@@ -479,8 +479,10 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           warnings.push(
             `ops[${i}] (setDataValidation): ${sheet}!${op.range} has no validation; nothing to remove`,
           )
-        draft.rules = draft.rules.filter((r) => !sameArea(r.ranges[0]!, bounds))
-        draft.remove = draft.remove.filter((r) => !sameArea(r, bounds))
+        draft.rules = draft.rules.flatMap(({ rule, ranges }) => {
+          const left = ranges.flatMap((area) => outside(area, bounds))
+          return left.length ? [{ rule, ranges: left }] : []
+        })
         if (op.validation === null) draft.remove.push(bounds)
         else {
           draft.rules.push({
@@ -869,10 +871,14 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
     const judged = drafts.filter(
       ({ off, range }) => !off && changed.some((c) => sharesRows(c, range)),
     )
-    // rows hidden in the file that no criterion accounts for are those of an untouched colour or icon
     const unread = judged.filter((one) => one.changedBy === undefined && isUnread(one))
-    const inFile = unread.length ? fileState(sheetName) : { filters: [], hiddenRows: [] }
-    const before = inFile.filters.map(fileFilterDraft)
+    const clearing = changed.some((one) => {
+      const op = ops.find(({ __index }) => __index === one.changedBy)!
+      return op.op === 'clearFilter' || (op.op === 'setFilterCriteria' && op.values === null)
+    })
+    const inFile =
+      unread.length || clearing ? fileState(sheetName) : { filters: [], hiddenRows: [] }
+    const before = inFile.hiddenRows.length ? inFile.filters.map(fileFilterDraft) : []
     const areas = [...judged, ...before].flatMap(({ range, columns }) =>
       [...columns.keys()].map((colId) => {
         const column = range.startColumn + colId
@@ -892,7 +898,11 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
     const kept = inFile.hiddenRows.filter(
       (row) =>
         !explained.has(row) &&
-        unread.some(({ range }) => row > range.startRow && row <= range.endRow),
+        (unread.some(({ range }) => row > range.startRow && row <= range.endRow) ||
+          (clearing &&
+            !before.some(
+              (old) => row > old.range.startRow && row <= old.range.endRow && isUnread(old),
+            ))),
     )
     const hiddenRows = [...new Set([...hiddenBy(judged), ...kept])].sort((a, b) => a - b)
     for (const { off, range, columns } of changed)

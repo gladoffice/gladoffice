@@ -96,15 +96,6 @@ export function frame(row: number, column: number, rows: number, columns: number
   }
 }
 
-export function sameArea(a: RangeBounds, b: RangeBounds): boolean {
-  return (
-    a.startRow === b.startRow &&
-    a.endRow === b.endRow &&
-    a.startColumn === b.startColumn &&
-    a.endColumn === b.endColumn
-  )
-}
-
 /** Internal references ("Sheet1!A1") become '#'-anchors; anything with a scheme is an external URL. */
 export function linkTarget(target: string): string {
   if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('#')) return target

@@ -442,6 +442,20 @@ function cutOut(area: Area, block: Area): Area[] {
   })
 }
 
+export function outside(area: Area, block: Area): Area[] {
+  return cutOut(area, block).filter((part) => !holds(block, part))
+}
+
+export function remainingRefs(refs: string[], blocks: readonly Area[]): string[] {
+  return refs.flatMap((ref) => {
+    if (!ref.includes(':') && !/[a-z]\$?\d/i.test(ref)) return ref
+    const [area] = areasOf(ref)
+    if (!area) return ref
+    const parts = blocks.reduce((left, block) => left.flatMap((one) => outside(one, block)), [area])
+    return parts[0] === area ? ref : parts.map(areaText)
+  })
+}
+
 /** A rule belongs to its cells: its ranges, cut where a move takes or covers only some of them. */
 function cutForMove(areas: readonly Area[], sheet: string, move: Move): readonly Area[] {
   const here = sameSheetName(sheet, move.sheet)

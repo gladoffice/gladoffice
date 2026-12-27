@@ -559,10 +559,12 @@ export function installLineMoves(
     // a filter after a drag is an edit of it: other rows may be hidden
     const dragged = moves.some(({ kind }) => kind === 'block')
     const all = dragged ? found : keepFilteredRows(injector, found, at)
+    const lostCriterion =
+      all === found && moves.some((move) => move.kind === 'delete' && move.axis === 'column')
     for (const mutation of Object.values(all).flat()) {
       // named now: the command itself may select cells that have another filter
       if (FILTER_MUTATIONS.has(mutation.id)) nameFilter(mutation.params)
-      if (isMark(mutation) && !(dragged && FILTER_MUTATIONS.has(mutation.id)))
+      if (isMark(mutation) && !((dragged || lostCriterion) && FILTER_MUTATIONS.has(mutation.id)))
         follows(mutation.params as object)
     }
     return all

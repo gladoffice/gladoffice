@@ -3383,7 +3383,9 @@ saves its drawing and undoes`;
   `notes that only moved keep their fonts, their box and that they are shown`,
   `a removed note goes with its box and leaves the other one as it was`.
 - **Filters.** Criteria that go with their columns, as beside an inserted one, hide the rows they
-  hid; the rows are not filtered anew, which hid every row not yet loaded. Acceptance
+  hid. Deleting the only criterion restores its rows in the grid and on save
+  (`deleting the filtered column restores its rows in the grid and on save`). On insertion
+  the rows are not filtered anew, which hid every row not yet loaded. Acceptance
   (`filter-loading-live.test.ts`):
   `a column inserted in a filtered sheet that is still loading hides no other rows, nor does its Undo`.
   A new colour filter blocks saving (`made-here.test.ts`:
