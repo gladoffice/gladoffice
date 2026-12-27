@@ -28,6 +28,7 @@ export const NODE = {
 
 /** What the engine calls INDEX beside a colon (formula-excel-fixes.ts). */
 export const INDEX_AS_RANGE_END = 'INDEX.END'
+export const RELATIVE_NAME = 'NAME.REF'
 
 /** Goes up when a name, a table, a sheet or a function comes, goes or changes: what was made of a
  *  formula before may be wrong then. */

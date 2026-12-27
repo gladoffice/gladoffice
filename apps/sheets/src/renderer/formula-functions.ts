@@ -189,6 +189,8 @@ export function installDateFunctions(
             }
           if (/^(WORKDAY|NETWORKDAYS)/.test(name)) {
             const holiday = name.endsWith('.INTL') ? 3 : 2
+            if (holiday === 3 && normalized[2]?.isNull())
+              normalized[2] = NumberValueObject.create(1)
             if (normalized[holiday])
               normalized[holiday] = normalized[holiday].plus(NumberValueObject.create(offset))
           }

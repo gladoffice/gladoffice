@@ -668,3 +668,71 @@ it('criteria and lookups distinguish a deleted range from an error in a cell', a
     ),
   ).toEqual([...deleted.map(() => '#REF!'), 1, 2, 7])
 })
+
+it('INTL workdays default an empty weekend before holidays', async () => {
+  expect(
+    await results(
+      [
+        '=WORKDAY.INTL(A1,24,,G44:G47)',
+        '=NETWORKDAYS.INTL(42430,42438,,D2:D5)',
+        '=WORKDAY.INTL(A1,24,0)',
+      ],
+      { A1: 41709, G44: 41714, G45: 41733, G46: 41718, G47: 41640, D4: 42437 },
+    ),
+  ).toEqual([41745, 6, '#NUM!'])
+})
+
+it('chi-square and normal tails keep small Excel probabilities', async () => {
+  const values = await results(
+    [
+      '=CHISQ.TEST(F2:F10,G2:G10)',
+      '=CHISQ.DIST.RT(100,2)',
+      '=NORM.S.DIST(4/3,1)',
+      '=NORM.S.DIST(-10,TRUE)',
+      '=NORM.DIST(-19,1,2,TRUE)',
+      '=Z.TEST({9,11},0,SQRT(2))',
+      '=LOGNORM.DIST(1,10,1,TRUE)',
+      '=NORMSDIST(-10)',
+      '=CHIDIST(1,2)',
+      '=F.DIST.RT(1E20,2,2)',
+      '=T.DIST.RT(1E20,1)',
+    ],
+    {
+      F2: 2,
+      F3: 1.5,
+      F4: 2,
+      F5: 2 / 15,
+      F6: 4 / 3,
+      F7: 2,
+      F8: 2,
+      F9: 4,
+      F10: 2,
+      G2: 44,
+      G3: 4 / 3,
+      G4: 5,
+      G5: 1,
+      G6: 2,
+      G7: 6,
+      G8: 6.6,
+      G9: 8,
+      G10: 1,
+    },
+  )
+  const tail = 7.619853024160526e-24
+  const expected = [
+    1.8744045912597986e-8,
+    Math.exp(-50),
+    0.90878878027413212,
+    tail,
+    tail,
+    tail,
+    tail,
+    tail,
+    Math.exp(-0.5),
+    1e-20,
+    1e-20 / Math.PI,
+  ]
+  expected.forEach((value, i) =>
+    expect.soft(Math.abs(Number(values[i]) / value - 1), String(values[i])).toBeLessThan(1.5e-14),
+  )
+})

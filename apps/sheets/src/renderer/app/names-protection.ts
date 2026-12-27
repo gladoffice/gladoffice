@@ -4,7 +4,7 @@ import type { RefObject, Dispatch, SetStateAction } from 'react'
 import { fitsFormula } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { univerDefinedNames, workbookStructureLocked } from '../univer-sync'
 import type { UniverRuntime, LazyWorkbookState } from '../univer-state'
-import { refuseTakenDefinedName } from '../workbook-names'
+import { nameAtActiveCell, refuseTakenDefinedName } from '../workbook-names'
 import { allowEditRanges, setAllowEditRanges } from '../protection-actions'
 import { journalSize } from '../edit-journal'
 import { inOneStep } from '../undo-batch'
@@ -40,7 +40,7 @@ export function namesProtection(deps: NamesProtectionDeps) {
       const scoped = localSheetId !== undefined && localSheetId !== 'AllDefaultWorkbook'
       return {
         name: defined.getName(),
-        ref: defined.getFormulaOrRefString(),
+        ref: nameAtActiveCell(univerRef.current, defined.getFormulaOrRefString()),
         scopeSheetId: scoped ? localSheetId : null,
         scopeLabel: scoped ? (sheetNames.get(localSheetId) ?? localSheetId) : t('appScopeWorkbook'),
       }
@@ -70,7 +70,7 @@ export function namesProtection(deps: NamesProtectionDeps) {
             .newDefinedNameBuilder()
             .load({
               name: action.name,
-              formulaOrRefString: action.ref.replace(/^=/, ''),
+              formulaOrRefString: nameAtActiveCell(runtime, action.ref.replace(/^=/, ''), -1),
               localSheetId: action.sheetId ?? 'AllDefaultWorkbook',
             })
             .build(),
@@ -90,7 +90,7 @@ export function namesProtection(deps: NamesProtectionDeps) {
           if (action.name.toLowerCase() !== action.originalName.toLowerCase())
             refuseTakenDefinedName(runtime, state, action.name, action.scopeSheetId ?? undefined)
           if (action.name !== action.originalName) target.setName(action.name)
-          target.setRef(action.ref.replace(/^=/, ''))
+          target.setRef(nameAtActiveCell(runtime, action.ref.replace(/^=/, ''), -1))
         }
       }
     } catch (error: unknown) {

@@ -35,9 +35,10 @@ import {
   type BaseValueObject,
 } from '@univerjs/engine-formula'
 
+import { offsetInRule } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { betaPrecisionExecutors } from './formula-beta-precision'
 import { builtin, elementwise, firstValue, isSingleCell } from './formula-functions'
-import { INDEX_AS_RANGE_END } from './formula-parser'
+import { INDEX_AS_RANGE_END, RELATIVE_NAME } from './formula-parser'
 import type { UniverRuntime } from './univer-state'
 
 /** Excel's last row and column index (0-based). */
@@ -249,6 +250,14 @@ class MirrWithoutNaN extends builtin(functionFinancial, 'MIRR') {
   }
 }
 
+class RelativeName extends builtin(functionLookup, 'INDIRECT') {
+  override calculate(ref: BaseValueObject) {
+    return super.calculate(
+      StringValueObject.create(offsetInRule(String(ref.getValue()), this.row, this.column)),
+    )
+  }
+}
+
 /** INDEX as the end of a range, `B2:INDEX(B:B,K1)`. Univer finds the cells of such a range without
  *  the ones that say where INDEX points, and so missed a change of K1; of a function that gives an
  *  address, as OFFSET is one, it asks for them. */
@@ -336,6 +345,7 @@ export function installFormulaExcelFixes(
     new TypedHyperlink('HYPERLINK'),
     new MirrWithoutNaN('MIRR'),
     new SortOfCopy('SORT'),
+    new RelativeName(RELATIVE_NAME),
     new IndexAsRangeEnd(INDEX_AS_RANGE_END),
   ]
   const originals = executors.flatMap((executor) => {
@@ -357,7 +367,11 @@ export function installFormulaExcelFixes(
       clearTimeout(timer)
       if (isExceedRange) Object.defineProperty(prototype, 'isExceedRange', isExceedRange)
       // these are not Univer's
-      service.unregisterExecutors('ISO.CEILING' as never, INDEX_AS_RANGE_END as never)
+      service.unregisterExecutors(
+        'ISO.CEILING' as never,
+        INDEX_AS_RANGE_END as never,
+        RELATIVE_NAME as never,
+      )
       service.registerExecutors(...originals)
     },
   }

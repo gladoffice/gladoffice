@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Which names a workbook has (docs/spec/sheets-agent.md, Names of new tables and PivotTables):
 // the file's and the session's, as they are now, so an Undo frees a name by itself.
+import { offsetInRule } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { toSaveTableAdds } from './edit-journal'
 import { t } from './i18n/locale'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
@@ -30,6 +31,13 @@ export const definedNames = (
     scope: sheetIndex === undefined ? WORKBOOK : file.sheets[sheetIndex]?.id,
   })),
 ]
+
+/** A name holds a relative reference as A1 reads it. Excel shows it as the active cell does,
+ *  and takes it that way too (`by` -1). */
+export function nameAtActiveCell(runtime: UniverRuntime | null, ref: string, by: 1 | -1 = 1) {
+  const active = runtime?.univerAPI.getActiveWorkbook()?.getActiveRange()
+  return active ? offsetInRule(ref, by * active.getRow(), by * active.getColumn()) : ref
+}
 
 /** The names no new table can have: Excel keeps tables and defined names in one list. */
 export const tableAndDefinedNames = (

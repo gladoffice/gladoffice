@@ -207,7 +207,15 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     March 1900 the weekday runs on the serial, as in Excel: `ISOWEEKNUM(1)` (a Sunday there) is 52. Acceptance: `ISOWEEKNUM counts weekdays on the serial before March 1900, as Excel does`.
   - `WORKDAY.INTL` reads a start date and a day count given as cells (Univer read the
     reference itself and counted from day 0: `WORKDAY.INTL(F44,24)` of 2014-03-11 is
-    41743, not 33).
+    41743, not 33). Both INTL functions use Saturday and Sunday for an omitted weekend
+    before holidays (`INTL workdays default an empty weekend before holidays`).
+  - Small chi-square and normal probabilities retain their significant digits
+    (`chi-square and normal tails keep small Excel probabilities`).
+  - Relative axes in defined names move from A1 to each formula cell, wrapping at
+    Excel's sheet edges for both calculation and dependencies
+    (`relative names follow inputs, fills and name edits`). The name dialog shows and takes
+    them as the active cell reads them, as Excel does (`the name dialog shows and takes a
+relative reference as the active cell reads it`).
   - The distributions built on the regularized incomplete beta function (`BETA.DIST`,
     `BETA.INV`, `F.DIST`, `F.DIST.RT`, `F.INV`, `F.INV.RT`, `T.DIST`, `T.DIST.RT`,
     `T.DIST.2T`, `T.INV`, `T.INV.2T`, `CONFIDENCE.T` and the legacy `BETADIST`, `BETAINV`,
@@ -3832,7 +3840,7 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
     the file.
   - Defined names are computed (`=B2*TaxRate`), by what they stand for: a name is held only if its
     definition is, or if Univer cannot have it: a name defined in more than one
-    scope, a relative one, one that reads the sheet of its cell (`!A1`), one of another workbook.
+    scope, one that reads the sheet of its cell (`!A1`), one of another workbook.
     A formula that reads an ambiguous name keeps its file value even after a sheet is deleted.
     Univer puts the definition in the place of the name as
     text; `formula-lexer-fix.ts` finds the names it misses (`Rate * 2`, `-Rate`, and `Price`,

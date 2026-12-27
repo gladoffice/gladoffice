@@ -6,6 +6,8 @@
  * Univer still checks the arguments and decides every error; only its numbers are recomputed.
  */
 import {
+  ErrorType,
+  ErrorValueObject,
   functionCompatibility,
   functionStatistical,
   NumberValueObject,
@@ -224,6 +226,80 @@ function tInvTwoTails(p: number, df: number): number {
   return (Math.sqrt(df) * Math.sqrt(y)) / Math.sqrt(x)
 }
 
+// Regularized upper gamma Q. Below the switch the lower series is small enough
+// to subtract. Above it the continued fraction gives the tail directly.
+function gammaQ(a: number, x: number): number {
+  if (x <= 0) return 1
+  const power = x < a / 2 ? a * Math.log(x / a) + a - x : a * log1pMinusX((x - a) / a)
+  const log = power + Math.log(a / (2 * Math.PI)) / 2 - stirlingRemainder(a)
+  const scale = Math.exp(log)
+  if (scale === 0) return x < a ? 1 : 0
+  if (x < a + 1) {
+    let term = 1 / a,
+      sum = term
+    for (let n = 1; term > sum * Number.EPSILON; n++) {
+      term *= x / (a + n)
+      sum += term
+    }
+    return 1 - scale * sum
+  }
+  let b = x - a + 1,
+    c = 1e300,
+    d = 1 / b,
+    h = d
+  for (let n = 1; n <= 20_000; n++) {
+    const v = n * (a - n)
+    b += 2
+    d = 1 / nonzero(b + v * d)
+    c = nonzero(b + v / c)
+    h *= d * c
+    if (Math.abs(d * c - 1) <= Number.EPSILON) break
+  }
+  return scale * h
+}
+
+const chiRight = (x: number, df: number) => gammaQ(Math.floor(df) / 2, x / 2)
+
+class ChiTest extends builtin(functionStatistical, 'CHISQ.TEST') {
+  _getResult(actual: number[], expected: number[], rows: number, cols: number) {
+    let x = 0
+    for (const [i, e] of expected.entries()) {
+      if (e === 0) return ErrorValueObject.create(ErrorType.DIV_BY_ZERO)
+      x += (actual[i]! - e) ** 2 / e
+    }
+    const df = (rows - 1) * (cols - 1) || rows * cols - 1
+    return NumberValueObject.create(chiRight(x, df))
+  }
+}
+
+const normalLeft = (z: number) => (z < -1 ? gammaQ(0.5, (z * z) / 2) / 2 : undefined)
+const normalDist = (x: number, m: number, s: number, c = 1) =>
+  c ? normalLeft((x - m) / s) : undefined
+const logNormal = (x: number, m: number, s: number, c = 1) => normalDist(Math.log(x), m, s, c)
+
+const BuiltinZTest = builtin(functionStatistical, 'Z.TEST') as new (
+  name: string,
+) => BaseFunction & {
+  _handleSingleObject(
+    values: number[],
+    x: BaseValueObject,
+    sigma?: BaseValueObject,
+  ): BaseValueObject
+}
+class ZTest extends BuiltinZTest {
+  override _handleSingleObject(values: number[], x: BaseValueObject, sigma?: BaseValueObject) {
+    const original = super._handleSingleObject(values, x, sigma)
+    if (!original.isNumber() || +original.getValue() >= 0.1) return original
+    const n = values.length
+    const mean = values.reduce((sum, v) => sum + v, 0) / n
+    const sd = sigma
+      ? +sigma.getValue()
+      : Math.sqrt(values.reduce((sum, v) => sum + (v - mean) ** 2, 0) / (n - 1))
+    const p = normalLeft((+x.getValue() - mean) / (sd / Math.sqrt(n)))
+    return p === undefined ? original : NumberValueObject.create(p)
+  }
+}
+
 function executor(
   list: unknown,
   name: string,
@@ -271,6 +347,18 @@ export function betaPrecisionExecutors(): BaseFunction[] {
   const fRight = (x: number, d1: number, d2: number) => fDist(x, d1, d2, true)
   const fInvRight = (p: number, d1: number, d2: number) => fInv(p, d1, d2, true)
   return [
+    new ChiTest('CHISQ.TEST'),
+    new ChiTest('CHITEST'),
+    executor(stat, 'CHISQ.DIST.RT', chiRight),
+    executor(compat, 'CHIDIST', chiRight),
+    new ZTest('Z.TEST'),
+    new ZTest('ZTEST'),
+    executor(stat, 'NORM.S.DIST', (z, c) => (c ? normalLeft(z) : undefined), { logical: 1 }),
+    executor(compat, 'NORMSDIST', normalLeft),
+    executor(stat, 'NORM.DIST', normalDist, { logical: 3 }),
+    executor(compat, 'NORMDIST', normalDist, { logical: 3 }),
+    executor(stat, 'LOGNORM.DIST', logNormal, { logical: 3 }),
+    executor(compat, 'LOGNORMDIST', logNormal),
     executor(
       stat,
       'BETA.DIST',

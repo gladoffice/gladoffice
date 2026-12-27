@@ -2,6 +2,7 @@
 // @vitest-environment jsdom
 // A name may be spelled like a function or a sheet, as in Excel
 // (docs/spec/editors/spreadsheet.md, Names spelled like a function).
+import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, expect, it } from 'vitest'
 import { calculateNow } from '../src/renderer/calc-options'
@@ -108,3 +109,92 @@ it('a formula taken to another sheet keeps its original local names', async () =
   expect(formulas(b)).toEqual(wanted)
   expect(formulas(await liveWorkbook(await b.save(), 'again.xlsx'))).toEqual(wanted)
 }, 60_000)
+
+it('the name dialog shows and takes a relative reference as the active cell reads it', async () => {
+  const b = await liveWorkbook(
+    trickyBook({ B5: 8, B6: 4, C5: 0, C6: 0 }, { RATE: 'Ledger!$B1', FIXED: 'Ledger!$B$5' }),
+  )
+  const names = namesProtection({
+    univerRef: { current: b.runtime },
+    lazyWorkbookRef: { current: b.state() },
+    setMessage: () => {},
+    setPendingEdits: () => {},
+  })
+  b.sheet('Ledger').getRange('C5').activate()
+  const refs = () => names.definedNameRows().names.map(({ name, ref }) => [name, ref])
+  expect(refs()).toEqual(
+    expect.arrayContaining([
+      ['RATE', 'Ledger!$B5'],
+      ['FIXED', 'Ledger!$B$5'],
+    ]),
+  )
+  expect(
+    names.handleDefinedNameAction({
+      kind: 'add',
+      name: 'LEFT_ONE',
+      ref: '=Ledger!B5',
+      sheetId: null,
+    }),
+  ).toBeNull()
+  expect(refs()).toContainEqual(['LEFT_ONE', 'Ledger!B5'])
+  await perform(b, { kind: 'type', sheet: 'Ledger', row: 4, column: 2, text: '=LEFT_ONE' })
+  await perform(b, { kind: 'type', sheet: 'Ledger', row: 5, column: 2, text: '=LEFT_ONE' })
+  await b.settle()
+  const value = (at: string) => b.sheet('Ledger').getRange(at).getValue()
+  expect(['C5', 'C6'].map(value)).toEqual([8, 4])
+}, 30000)
+
+it('relative names follow inputs, fills and name edits', async () => {
+  const b = await liveWorkbook(
+    trickyBook(
+      {
+        B1: 7.5,
+        B5: 8,
+        B6: 4,
+        C4: 0,
+        C5: { f: 'HOURS_PER_DAY*$B$1', v: 1 },
+        C7: 0,
+        C10: { f: 'SUM(COLUMN_DATA_VALUES)', v: 1 },
+        D6: { f: 'WRAPPED', v: 1 },
+      },
+      {
+        HOURS_PER_DAY: 'Ledger!$B1',
+        COLUMN_DATA_VALUES: 'Ledger!A$4:A$8',
+        WRAPPED: 'Ledger!XFD1048576',
+      },
+    ),
+  )
+  const value = (at: string) => b.sheet('Ledger').getRange(at).getValue()
+  expect(['C5', 'C10', 'D6'].map(value)).toEqual([60, 60, 60])
+  await perform(b, { kind: 'type', sheet: 'Ledger', row: 4, column: 1, text: '6' })
+  await b.settle()
+  expect(['C5', 'C10', 'D6'].map(value)).toEqual([45, 45, 45])
+  await b.run('sheet.command.auto-fill', {
+    sourceRange: parseRange('C5'),
+    targetRange: parseRange('C5:C6'),
+    applyType: 'COPY',
+  })
+  await b.settle()
+  expect(['C5', 'C6', 'C10'].map(value)).toEqual([45, 30, 75])
+  b.sheet('Ledger').getRange('C5').activate()
+  const { handleDefinedNameAction } = namesProtection({
+    univerRef: { current: b.runtime },
+    lazyWorkbookRef: { current: b.state() },
+    setMessage: () => {},
+    setPendingEdits: () => {},
+  })
+  expect(
+    handleDefinedNameAction({
+      kind: 'update',
+      name: 'HOURS_PER_DAY',
+      originalName: 'HOURS_PER_DAY',
+      scopeSheetId: null,
+      ref: 'Ledger!$B6',
+    }),
+  ).toBeNull()
+  await b.settle()
+  expect(value('C5')).toBe(30)
+  await perform(b, { kind: 'type', sheet: 'Ledger', row: 5, column: 1, text: '2' })
+  await b.settle()
+  expect(value('C5')).toBe(15)
+}, 30000)

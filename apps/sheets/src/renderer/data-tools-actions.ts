@@ -28,7 +28,7 @@ import {
   type StructuralJournalOp,
 } from './edit-journal'
 import { beginUndoBatch, inOneStep } from './undo-batch'
-import { tableAndDefinedNames } from './workbook-names'
+import { nameAtActiveCell, tableAndDefinedNames } from './workbook-names'
 import { resolveGoToRef, type GoToNameEntry } from './goto'
 import { getLang, t } from './i18n/locale'
 import { regionCsvCell } from './region-typing'
@@ -230,7 +230,7 @@ export function goToReference(ctx: DataToolsContext, ref: string): string | null
 export function listDefinedNames(ctx: DataToolsContext): GoToNameEntry[] {
   return univerDefinedNames(ctx.univerRef.current).map((defined) => ({
     name: defined.getName(),
-    ref: defined.getFormulaOrRefString(),
+    ref: nameAtActiveCell(ctx.univerRef.current, defined.getFormulaOrRefString()),
   }))
 }
 

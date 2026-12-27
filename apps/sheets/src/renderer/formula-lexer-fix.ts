@@ -38,9 +38,11 @@ import {
   type sequenceNodeType,
 } from '@univerjs/engine-formula'
 
-import { offsetFormula } from '@gladoffice/xlsx-gateway/glad/move-references'
-import { formatSheetQualifier } from '@gladoffice/xlsx-gateway/glad/sheet-references'
-import { fileNames, INDEX_AS_RANGE_END } from './formula-parser'
+import {
+  editSheetReferences,
+  formatSheetQualifier,
+} from '@gladoffice/xlsx-gateway/glad/sheet-references'
+import { fileNames, INDEX_AS_RANGE_END, RELATIVE_NAME } from './formula-parser'
 import { expandTables } from './table-references'
 import type { UniverRuntime } from './univer-state'
 
@@ -299,13 +301,13 @@ function wrapDefinedNames(lexer: LexerInternals): () => void {
   }
 }
 
-/** Univer has one definition for a name of two sheets, and reads a relative reference in a name
- *  from A1, not from the cell that uses the name, nor one to the sheet that does (`!$A$1`). A name
- *  made here is as the person sees it work. */
-function isMisread({ id, formulaOrRefString: says }: { id: string; formulaOrRefString: string }) {
-  const isDoubled = fileNames.get(id)
-  if (isDoubled === undefined) return false
-  return isDoubled || offsetFormula(says, 1, 1) !== says || /(?<![\p{L}\d_'])!/u.test(says)
+// A parsed formula is shared by text. Only an address function sees the cell both when
+// Univer registers dependencies and when it calculates the result.
+function nameDefinition(text: string) {
+  return editSheetReferences(text, ({ start, end, address }) => {
+    if (!/(?:^|:)[^$]|[a-z]\d/i.test(address)) return
+    return `${RELATIVE_NAME}("${text.slice(start, end).replaceAll('"', '""')}")`
+  })
 }
 
 const MINUS_BEFORE_CONSTANT =
@@ -356,9 +358,11 @@ function wrapTreeBuilder(lexer: LexerTreeBuilder): () => void {
           getValueByName(unitId: string, name: string) {
             const found = names.getValueByName(unitId, name)
             if (!found && !CELL.test(name)) used.add(name).add(name.toLowerCase())
-            if (!found || isMisread(found)) return null
+            if (!found || fileNames.get(found.id)) return null
+            if (fileNames.has(found.id) && /(?<![\p{L}\d_'])!/u.test(found.formulaOrRefString))
+              return null
             used.add(found.name)
-            return { ...found, formulaOrRefString: read(found.formulaOrRefString) }
+            return { ...found, formulaOrRefString: read(nameDefinition(found.formulaOrRefString)) }
           },
         } as never),
     )
