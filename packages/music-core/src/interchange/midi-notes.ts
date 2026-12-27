@@ -151,21 +151,13 @@ export function notateMidi(
     }
     const id = `${start}:${end}`
     const bucket = groups.get(id) ?? []
-    const duplicate = bucket.find((g) => g.pitches.includes(note.pitch))
-    const group = duplicate ?? bucket.find((g) => g.pitches.length < 16)
+    // Only the first eight simultaneous stems can survive voice allocation.
+    const group = bucket
+      .slice(0, VOICES)
+      .find((g) => g.pitches.length < 16 && !g.pitches.includes(note.pitch))
     if (group) {
-      if (group.pitches.includes(note.pitch)) {
-        report.push({
-          kind: 'dropped',
-          part,
-          measure,
-          what: `duplicate simultaneous note ${note.pitch}`,
-        })
-        group.vels.set(note.pitch, Math.max(group.vels.get(note.pitch)!, note.vel))
-      } else {
-        group.pitches.push(note.pitch)
-        group.vels.set(note.pitch, note.vel)
-      }
+      group.pitches.push(note.pitch)
+      group.vels.set(note.pitch, note.vel)
     } else {
       // A stem holds at most 16 pitches; further pitches use another voice.
       const interval: Interval = {

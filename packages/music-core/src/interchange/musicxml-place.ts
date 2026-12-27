@@ -155,6 +155,7 @@ export function directionPlacer(bars: Bar[], contexts: readonly { ticks: number 
           if (merged === undefined) {
             direction.report('approximated', `colliding ${key}; last mark used`)
             setters.get(key)?.()
+            if (key === 'hairpin') delete event.hairpinText
           }
           setters.set(key, keepThis)
           Object.assign(next.event, { [key]: merged ?? v })

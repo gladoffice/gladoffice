@@ -417,6 +417,17 @@ describe('Standard MIDI File interchange', () => {
     expect(played(large).map((e) => e.pitch)).toEqual(Array.from({ length: 20 }, (_, i) => 50 + i))
     full(large)
   })
+  it('music MIDI keeps mapped percussion beyond kick, snare and hat', () => {
+    const keys = [39, 45, 49, 51, 52, 54, 56, 60, 63, 70, 76, 81]
+    const { doc } = importMidi(smf([keys.flatMap((key) => note(480, 600, key, 9))]))
+    full(doc)
+    const hits = readWire(exportMidi(doc).bytes)
+      .tracks.flat()
+      .filter((e) => e.status === 0x99 && e.at === 480)
+      .map((e) => e.data[0])
+    expect(hits.sort()).toEqual(keys)
+  })
+
   it('music MIDI imports drum hits as per-bar auto patterns', () => {
     const { doc, report } = importMidi(
       smf(
@@ -706,6 +717,12 @@ describe('Standard MIDI File interchange', () => {
     expect(result.report.some((r) => /unmatched note off/.test(r.what))).toBe(true)
     expect(result.report.some((r) => /has no off/.test(r.what))).toBe(true)
     full(result.doc)
+  })
+
+  it('music MIDI keeps simultaneous unisons in separate voices', () => {
+    const { doc } = importMidi(smf([[...note(0, 480, 60), ...note(0, 480, 60, 0, 50)]]))
+    expect(played(doc)).toEqual(Array(2).fill({ start: 0, dur: 1, pitch: 60 }))
+    full(doc)
   })
 
   it('music MIDI pairs repeated same-key ons with offs in arrival order', () => {

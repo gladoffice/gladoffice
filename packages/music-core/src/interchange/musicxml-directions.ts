@@ -281,7 +281,10 @@ export function readDirection(
     const merged = mergeMark(key, marks[key], v)
     // the loser of a collision inside one direction is not kept: written back as a direction
     // of its own it would collide on the next import instead (Kept elements)
-    if (merged === undefined) report('approximated', `simultaneous ${key} marks; last used`)
+    if (merged === undefined) {
+      report('approximated', `simultaneous ${key} marks; last used`)
+      if (key === 'hairpin') delete marks.hairpinText
+    }
     marks[key] =
       key === 'words' ? (keptWords((merged ?? v) as string[], report) as typeof v) : (merged ?? v)
     sources[key] = path

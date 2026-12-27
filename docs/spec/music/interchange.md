@@ -623,7 +623,9 @@ ornament moved to the sounding note`. A voice other than 1 that held such a
   word that is only an accidental (♮ ♯ ♭, or Bravura's U+E260–E264) above the onset
   of an ornamented note becomes that ornament's written accidental. Other words are
   kept in `words`, rehearsal marks in `rehearsal`; both are exported back. A hairpin end and a new hairpin on one event
-  keep the new one without a report (it ends the previous hairpin). Part names
+  keep the new one without a report (it ends the previous hairpin). A conflicting wedge
+  replaces the earlier text hairpin together with its words (`music MusicXML keeps the
+winning wedge when it replaces a text hairpin`, `music MusicXML keeps the winning wedge within one direction`). Part names
   collapse whitespace.
 - Directions attach to the event of their voice (voice 1 unless they name one) at
   their time, else to an event of any voice of the staff that starts at that time,
@@ -849,7 +851,8 @@ and beside modelled dynamics`).
   starts with `<other-direction print-object="no">gladoffice:export</other-direction>`: its
   `<voice>` numbers are the track's own, which a reader keeps (Parts above), and its rit. and
   accel. with a `<sound tempo>` are only shown (Played tempo and loudness). A `soundLevel` is a
-  direction with empty words and `<sound dynamics>` (the level mapped back through the
+  direction with empty words even alongside a separate written dynamic (`music MusicXML
+keeps a separate sound level under a written dynamic`) and `<sound dynamics>` (the level mapped back through the
   nominal velocities, ÷ 0.9), so it reads back as the same level. "a tempo" and "Tempo I"
   words carry `<sound tempo>` with the tempo written at their note, so a reader that finds
   them after a later tempo change does not restore again; so do rit., rall. and accel. in
@@ -916,7 +919,9 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
   eighth-triplets, otherwise consecutive groups with unit 16 (unit 32 for a remaining 12-tick partial beat). Sustains and rests fill
   those groups too. Notes use the largest writable durations, tied when split across
   groups or bar lines; rests fill every existing voice exactly.
-- Equal starts and ends become one chord; when its notes' velocities differ, `vel` is
+- Equal starts and ends become one chord. Repeated pitches at those times take
+  separate voices (`music MIDI keeps simultaneous unisons in separate voices`).
+  When chord notes have different velocities, `vel` is
   the lowest pitch's and `chordVel` keeps the others' (schema 4), so nothing is
   reported. Other overlaps use voices 1–8 (5 to 8: schema 4). A ninth overlap drops
   the shortest complete interval; equal lengths drop the later interval. Sustain CC64
@@ -928,7 +933,8 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
   per source track/category. Sysex and unrepresented meta events are skipped and
   reported. Unclosed notes end at their source track's end and are reported; unmatched
   offs are reported. Repeated same-key ons pair with offs in arrival order.
-- Channel 10 splits into Kick (35/36), Snare (38/40), Hat (42/44/46) auto tracks.
+- Channel 10 splits into one auto track per mapped drum preset in `gm.ts`,
+  including Kick (35/36), Snare (38/40) and Hat (42/44/46).
   Each bar overrides its 16th-step pattern with rounded velocity/127; hits snap to
   straight 16ths. Duplicate hits in a step keep the loudest and report the merge.
   Other drum keys are dropped once per key. Drum note lengths and kit/open-hat
@@ -954,7 +960,7 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
   end. A note under the pedal is written at its written length (the arranged event's
   `held` beats taken off), so the pedal is not applied twice and a re-import keeps every
   note (2026-11-19, found by the test-depth corpus: a pedalled Chopin étude lost 31 notes). Melodic tracks get distinct channels skipping 10; more than 15 are refused.
-  Drum tracks use channel 10 and keys 36/38/42. Offs precede ons at equal times.
+  Drum tracks use channel 10 and each preset's first mapped key. Offs precede ons at equal times.
   Velocity is rounded and clamped to 1–127. Fractional MIDI ticks and tempo-field
   rounding/clamping are reported. Chord symbols, auto-pattern provenance, synthesis
   parameters, mix/master settings, the song metadata other than the title and lyrics (per track) are reported as lost; notation is represented by its
@@ -977,6 +983,7 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
 - `music MIDI detects triplets and closes every tuplet group`
 - `music MIDI combines chords, fills eight voices and drops the shortest ninth overlap`
 - `music MIDI imports drum hits as per-bar auto patterns`
+- `music MIDI keeps mapped percussion beyond kick, snare and hat`
 - `music MIDI attaches pedal and reports dropped controllers once per track`
 - `music MIDI keeps pedal and mid-bar tempo times exactly`
 - `music MIDI round-trips grid notes, tempo, meter and keys`

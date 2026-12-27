@@ -98,6 +98,29 @@ describe('music MusicXML played tempo', () => {
 })
 
 describe('music MusicXML sound-only dynamics', () => {
+  it('music MusicXML keeps the winning wedge when it replaces a text hairpin', async () => {
+    const wedge =
+      '<direction><direction-type><wedge type="crescendo"/></direction-type></direction>'
+    const { doc } = await importMusicXml(score([words('dim.') + wedge + bar()]))
+    const reopened = await importMusicXml(exportMusicXml(doc).text)
+    expect(events(reopened.doc)[0]!.hairpin).toBe('cresc')
+    expect(events(reopened.doc)[0]!.hairpinText).toBeUndefined()
+  })
+
+  it('music MusicXML keeps the winning wedge within one direction', async () => {
+    const marks =
+      '<direction><direction-type><words>dim.</words></direction-type><direction-type><wedge type="crescendo"/></direction-type></direction>'
+    const { doc } = await importMusicXml(score([marks + bar()]))
+    const reopened = await importMusicXml(exportMusicXml(doc).text)
+    expect(events(reopened.doc)[0]!.hairpin).toBe('cresc')
+  })
+
+  it('music MusicXML keeps a separate sound level under a written dynamic', async () => {
+    const { doc } = await importMusicXml(score([soundOnly('80') + dynamic('p', '54.44') + bar()]))
+    const reopened = await importMusicXml(exportMusicXml(doc).text)
+    expect(events(reopened.doc)[0]).toMatchObject({ dyn: 'p', soundLevel: 0.625 })
+  })
+
   it('music MusicXML imports sound dynamics without a written dynamic as soundLevel', async () => {
     const { doc, report } = await importMusicXml(
       score([soundOnly('80') + q() + soundOnly('106.67') + q() + soundOnly('200') + q() + q()]),

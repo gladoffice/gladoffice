@@ -282,7 +282,7 @@ function eventDirections(
       `<dynamics>${e.dyn === 'fzp' ? '<other-dynamics>fzp</other-dynamics>' : `<${e.dyn}/>`}</dynamics>`,
       v,
     )
-  if (e.soundLevel !== undefined && !e.dyn)
+  if (e.soundLevel !== undefined)
     out += direction('<words></words>', v + sound(`dynamics="${soundDynamics(e.soundLevel)}"`))
   if (e.hairpin === 'end' && end === 'dashes')
     out += direction('<dashes type="stop" number="1"/>', v)
