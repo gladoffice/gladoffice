@@ -18,10 +18,10 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 264           |
-| pptx-engine  | `6f20ab6380`    | 969           |
+| pptx-engine  | `6f20ab6380`    | 999           |
 | pptx-ops     | `6f20ab6380`    | 55            |
 | pptx-render  | `6f20ab6380`    | 43            |
-| xlsx-gateway | `6f20ab6380`    | 2860          |
+| xlsx-gateway | `6f20ab6380`    | 2863          |
 | xlsx-engine  | `6f20ab6380`    | 7399          |
 | docx-engine  | `6f20ab6380`    | 3812          |
 
@@ -200,6 +200,8 @@ that no test misses. A whole engine takes hours.
   `@gladoffice/ooxml-repair/shared-strings` (`tests/chart-points-surface.test.ts`).
 
 - `src/index.ts` exports the chart rebuild kind and data rows for full reads. Test in `packages/cli/tests/slides-spec.test.ts`.
+- `src/index.ts` reads the order of the slides once for a whole deck
+  (`src/glad/presentation-order.ts`; `tests/glad/parse-memo.test.ts`).
 
 The package's entry is `src/glad/index.ts`: upstream's functions, with ours around those that
 open, delete a slide or a comment, write a chart or an animation. Beside them stand chart builds
@@ -452,7 +454,7 @@ grows only its table`).
 - `src/gateway/xlsx-drawing-add.ts` (`resolveRelTarget`): a `..` above the root is dropped, as
   LibreOffice's files need. Test: apps/sheets/tests/xlsx-sheets.test.ts.
 - `src/gateway/xlsx-chart.ts`: calls our chart writers for axis units, secondary axes and trendlines
-  (`src/glad/chart-patch.ts`), and
+  (`src/glad/chart-patch.ts`), moves a legend with its look, and
   `src/glad/chart-labels.ts` where the type or stacking changes. Test: `tests/chart-labels.test.ts`.
 - `src/gateway/xlsx-chart.ts`, `src/gateway/xlsx-drawing-add.ts`, `src/domain/chart-visual.ts`,
   `src/shared/edit-schemas.ts`: a blank cell of a chart has no point in the file
