@@ -2587,7 +2587,9 @@ imported`, `a video the browser cannot read is refused with a plain toast`,
   end while the source goes on (or loops), its hover title says "The scene ends here: make
   the scene longer to show more of this clip" (`video/media-clip.test.ts` `a clip whose end
 edge stops at the scene end while its source goes on is cut by the scene`). **Split** (S, or the bar's menu) at the
-  playhead makes two elements, the second starting where the first stops. The bar's menu
+  playhead makes two elements, the second starting where the first stops. Source offsets
+  keep fractional milliseconds across cuts, trims and saves
+  (`ten edits keep picture and sound on source time after reopening`). The bar's menu
   and the Format panel have Speed (0.25×, 0.5×, 1×, 1.5×, 2×, 4×, or a number), Mute,
   Volume, Fade in, Fade out, Loop. Every change is one undo step.
 - **Preview and export.** The preview stage plays the element's own `<video>`/`<audio>`

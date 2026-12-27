@@ -415,7 +415,7 @@ export function sanitizeMediaClip(v: unknown): MediaClip | undefined {
   const out: MediaClip = {}
   const ms = (k: 'offset' | 'fadeIn' | 'fadeOut') => {
     const x = c[k]
-    if (finite(x) && x > 0) out[k] = Math.round(x)
+    if (finite(x) && x > 0) out[k] = k === 'offset' ? x : Math.round(x)
   }
   ms('offset')
   if (finite(c.rate) && c.rate > 0 && c.rate !== 1) out.rate = clampRate(c.rate)
