@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { Buffer } from 'buffer'
+import { chartexTitle } from '../chartex-build'
 import type { ChartModel } from '../chart'
 import * as engine from '../index'
 import type { ChartElement, Slide, SlideElement } from '../types'
@@ -142,6 +143,63 @@ const BLANK_POINT = new RegExp(`<c:pt idx="\\d+"><c:v>${BLANK}</c:v></c:pt>`, 'g
 
 type EditChart = Parameters<typeof engine.editChartElement>
 
+// PowerPoint repairs a file whose axis has its parts in another order
+const AXIS_ORDER = [
+  'catScaling',
+  'valScaling',
+  'title',
+  'units',
+  'majorGridlines',
+  'minorGridlines',
+]
+const axisPart = (tags: string) => new RegExp(`<cx:(${tags})\\b[^>]*?(?:/>|>[\\s\\S]*?</cx:\\1>)`)
+
+function chartExLook(xml: string, patch: EditChart[3]) {
+  const { title, legendPos, dataLabels, gapWidthPct } = patch
+  const put = (part: string, tag: string, value: string, before: string) => {
+    const element = new RegExp(`<cx:${tag}\\b[^>]*?(?:/>|>[\\s\\S]*?</cx:${tag}>)`)
+    return element.test(part)
+      ? part.replace(element, () => value)
+      : part.replace(before, () => value + before)
+  }
+  if (title !== undefined)
+    xml = xml.replace(/<cx:chart\b[\s\S]*?<cx:plotArea/, (part) =>
+      put(part, 'title', chartexTitle(title), '<cx:plotArea'),
+    )
+  if (legendPos !== undefined) {
+    const legend =
+      legendPos === 'none' ? '' : `<cx:legend pos="${legendPos}" align="ctr" overlay="0"/>`
+    xml = put(xml, 'legend', legend, '</cx:chart>')
+  }
+  if (dataLabels !== undefined) {
+    const labels = dataLabels ? '<cx:dataLabels><cx:visibility value="1"/></cx:dataLabels>' : ''
+    xml = xml.replace(/<cx:series\b[^>]*>[\s\S]*?<\/cx:series>/g, (ser) =>
+      put(ser, 'dataLabels', labels, '<cx:dataId'),
+    )
+  }
+  if (gapWidthPct !== undefined)
+    xml = xml.replace(
+      /(<cx:catScaling\b[^>]*gapWidth=")[^"]*/,
+      (_, head) => head + gapWidthPct / 100,
+    )
+  return xml.replace(/<cx:axis\b[^>]*>[\s\S]*?<\/cx:axis>/g, (axis) => {
+    const cat = axis.includes('<cx:catScaling')
+    const major = cat ? patch.catGridlines : patch.gridlines
+    const minor = cat ? patch.catMinorGridlines : patch.minorGridlines
+    const name = cat ? patch.catAxisTitle : patch.valAxisTitle
+    const set = (tag: string, value: string) => {
+      axis = axis.replace(axisPart(tag), '')
+      const before = AXIS_ORDER.slice(0, AXIS_ORDER.indexOf(tag)).join('|')
+      const head = new RegExp(`^<cx:axis\\b[^>]*>(?:${axisPart(before).source})*`)
+      axis = axis.replace(head, (start) => start + value)
+    }
+    if (name !== undefined) set('title', chartexTitle(name))
+    if (major !== undefined) set('majorGridlines', major ? '<cx:majorGridlines/>' : '')
+    if (minor !== undefined) set('minorGridlines', minor ? '<cx:minorGridlines/>' : '')
+    return axis
+  })
+}
+
 export function editChartElement(
   opened: engine.OpenedPptx,
   slideIndex: number,
@@ -168,11 +226,35 @@ export function editChartElement(
     return true
   }
   const book = was && chartBook(archive, was)
-  if (!engine.editChartElement(opened, slideIndex, elementId, patch, groupId)) return false
+  const sameData = !patch.categories && !patch.series && !patch.switchRowCol
+  const extended = engine.isChartexKind(el.chart.kind)
+  const keepPart = extended && (!patch.kind || patch.kind === el.chart.kind)
+  const rebuild = !keepPart || !sameData
+  if (rebuild && !engine.editChartElement(opened, slideIndex, elementId, patch, groupId))
+    return false
   const frame = frameXml(slide!, el, groupId)
   const now = chartPartOf(archive, slide!.path, frame)
-  if (book && now)
-    putChartBook(opened, now, book, !patch.categories && !patch.series && !patch.switchRowCol)
+  if (book && now && rebuild) {
+    const keepLook =
+      keepPart &&
+      !patch.switchRowCol &&
+      series.length === el.chart.series.length &&
+      !!categories.length === !!el.chart.categories.length
+    putChartBook(opened, now, book, sameData, keepLook)
+  }
+  if (now && extended) {
+    let xml = archive.readText(now)!
+    const totals = el.chart.waterfall?.subtotals
+    if (totals && keepPart && rebuild) {
+      const count = categories.length || series[0]!.values.length
+      const points = totals.filter((i) => i < count).map((i) => `<cx:idx val="${i}"/>`)
+      xml = xml.replace(
+        /<cx:subtotals(?:\/>|>[\s\S]*?<\/cx:subtotals>)/,
+        `<cx:subtotals>${points.join('')}</cx:subtotals>`,
+      )
+    }
+    archive.entries.set(now, Buffer.from(chartExLook(xml, patch)))
+  }
   writeChartText(opened, slide!, el, frame, text)
   return true
 }

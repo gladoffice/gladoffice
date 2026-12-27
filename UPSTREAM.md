@@ -18,7 +18,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 264           |
-| pptx-engine  | `6f20ab6380`    | 920           |
+| pptx-engine  | `6f20ab6380`    | 968           |
 | pptx-ops     | `6f20ab6380`    | 46            |
 | pptx-render  | `6f20ab6380`    | 43            |
 | xlsx-gateway | `6f20ab6380`    | 2830          |
@@ -184,6 +184,10 @@ that no test misses. A whole engine takes hours.
 - Given up: our wording of the note on repeated headers; upstream's says the same.
 
 ### pptx-engine
+
+- `src/chartex-build.ts` shares title XML and writes unlabelled observations. `src/index.ts`
+  gives those observations workbook rows and keeps linked ends in their runs during replacement.
+  Tests in `packages/pptx-ops/tests/glad/ops.test.ts`.
 
 - `src/index.ts` uses member placement for Ungroup (`tests/ungroup-quarter-turn.test.ts`).
   `src/slide-transfer.ts` and `src/comments.ts` carry reviewers to the copied slide,

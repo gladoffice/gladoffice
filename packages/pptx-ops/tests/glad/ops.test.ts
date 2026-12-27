@@ -404,3 +404,128 @@ it('setText keeps builds only for surviving paragraphs', async () => {
   expect(xml).not.toMatch(/<p:pRg st="[12]"/)
   expect(xml).toContain(`<p:bldP spid="${spid}"`)
 })
+
+describe('ChartEx edits', () => {
+  const part = 'ppt/charts/chartEx1.xml'
+  const xml = () => opened.archive.readText(part)!
+  const book = () => [...opened.archive.entries].find(([p]) => p.endsWith('.xlsx'))![1]
+  async function waterfall(noLabels = false) {
+    run({ ...chart, kind: 'waterfall' })
+    const source = xml().replace(
+      '<cx:subtotals/>',
+      '<cx:subtotals><cx:idx val="0"/><cx:idx val="1"/></cx:subtotals>',
+    )
+    opened.archive.entries.set(
+      part,
+      Buffer.from(noLabels ? source.replace(/<cx:strDim.*?<\/cx:strDim>/, '') : source),
+    )
+    opened = await openPptx(await savePptx(opened))
+  }
+  async function edit(patch: object) {
+    const el = opened.deck.slides[0]!.elements.at(-1)!.id
+    const result = run({ op: 'setChart', target: { slide: 0, el }, patch })
+    expect(result.failures ?? []).toEqual([])
+    opened = await openPptx(await savePptx(opened))
+  }
+  it('setChart edits only the ChartEx title or legend', async () => {
+    await waterfall()
+    const before = xml()
+    const bytes = book()
+    await edit({ title: 'Sales & costs' })
+    expect(xml()).toContain('Sales &amp; costs')
+    expect(xml().replace(/<cx:title.*?<\/cx:title>/, '')).toBe(before)
+    const titled = xml()
+    await edit({ legend: 'left' })
+    expect(xml()).toBe(titled.replace('<cx:legend pos="b"', '<cx:legend pos="l"'))
+    expect(book()).toEqual(bytes)
+  })
+  it('setChart changes ChartEx labels and axes without resetting other elements', async () => {
+    await waterfall()
+    const before = xml()
+    await edit({ dataLabels: true })
+    await edit({ gridlines: false })
+    await edit({ gapWidthPct: 25 })
+    expect(xml()).toBe(
+      before
+        .replace(
+          '<cx:dataId',
+          '<cx:dataLabels><cx:visibility value="1"/></cx:dataLabels><cx:dataId',
+        )
+        .replace('<cx:majorGridlines/>', '')
+        .replace('gapWidth="0.5"', 'gapWidth="0.25"'),
+    )
+  })
+  it('setChart puts an axis title and gridlines where the schema has them', async () => {
+    await waterfall()
+    const tags = () =>
+      xml()
+        .match(/<cx:axis\b[^>]*><cx:valScaling.*?<\/cx:axis>/)![0]
+        .match(/<cx:(?:valScaling|title|majorGridlines|minorGridlines|tickLabels)\b/g)!
+        .map((tag) => tag.slice(4))
+    await edit({ gridlines: false })
+    await edit({ minorGridlines: true })
+    await edit({ valAxisTitle: 'Euro' })
+    await edit({ gridlines: true })
+    expect(tags()).toEqual([
+      'valScaling',
+      'title',
+      'majorGridlines',
+      'minorGridlines',
+      'tickLabels',
+    ])
+  })
+  it('setChart keeps unlabelled observations', async () => {
+    await waterfall(true)
+    await edit({ title: 'Results' })
+    expect(drawn()?.series[0]?.values).toEqual([1, 2])
+    await edit({ series: [{ name: 'S', values: [4, 5, 6] }] })
+    expect(xml()).not.toContain('cx:strDim')
+    expect(drawn()?.series[0]?.values).toEqual([4, 5, 6])
+    expect((await PackageArchive.open(book())).readText('xl/worksheets/sheet1.xml')).toContain(
+      'r="B4"><v>6</v>',
+    )
+  })
+  it('setChart keeps waterfall subtotals that still have points', async () => {
+    await waterfall()
+    await edit({ categories: ['A'], series: [{ name: 'S', values: [7] }] })
+    expect(drawn()?.waterfall?.subtotals).toEqual([0])
+  })
+})
+
+it('findReplace keeps linked words on their own targets', async () => {
+  const runs = [
+    { text: 'site', hyperlink: 'https://example.org/' },
+    { text: ' or ' },
+    { text: 'the report', hyperlink: 'https://example.org/report.pdf' },
+  ]
+  run({
+    op: 'addElement',
+    kind: 'rect',
+    target,
+    offset,
+    paragraphs: [{ runs: [{ text: 'start' }] }],
+  })
+  const el = opened.deck.slides[0]!.elements.at(-1)!.id
+  expect(
+    run({
+      op: 'setText',
+      target: { slide: 0, el },
+      paragraphs: [
+        {
+          runs: runs.map(({ text, hyperlink }) => ({
+            text,
+            link: hyperlink ? { kind: 'url', url: hyperlink } : null,
+          })),
+        },
+      ],
+    }).applied,
+  ).toBe(true)
+  const op = { op: 'findReplace', find: 'site or the report', replace: 'site and the report' }
+  expect(run(op).applied).toBe(true)
+  const back = await openPptx(await savePptx(opened))
+  expect(back.deck.slides[0]!.elements.at(-1)).toMatchObject({
+    text: { paragraphs: [{ runs: [runs[0], { text: ' and ' }, runs[2]] }] },
+  })
+  expect(run({ ...op, find: op.replace, replace: 'another page' }).applied).toBe(false)
+  expect(run({ ...op, find: op.replace, replace: '' }).applied).toBe(true)
+})

@@ -467,3 +467,24 @@ it('a chart pasted from another deck has a new workbook, and the save says so on
   chartsIn(doc.pages[0]!.elements)[0]!.chart.title = 'Another title'
   expect((await savePptxOnto(doc, next)).notice).toEqual([])
 })
+
+it('moving a ChartEx picture keeps its chart part', async () => {
+  const deck = await openPptx(await createBlankPptx())
+  addChart(deck, 0, {
+    kind: 'waterfall',
+    offset,
+    categories: ['A', 'B'],
+    series: [{ name: 'Sales', values: [10, 20] }],
+  })
+  const part = 'ppt/charts/chartEx1.xml'
+  const original = deck.archive
+    .readText(part)!
+    .replace('<cx:subtotals/>', '<cx:subtotals><cx:idx val="1"/></cx:subtotals>')
+  deck.archive.entries.set(part, Buffer.from(original))
+  const { doc, base } = await open(await savePptx(deck))
+  const el = doc.pages[0]!.elements.at(-1)!
+  expect(el.type).toBe('image')
+  el.x += 30
+  const saved = await savePptxOnto(doc, base)
+  expect(strFromU8(unzipSync(saved.bytes)[part]!)).toBe(original)
+})

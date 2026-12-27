@@ -743,6 +743,11 @@ refused, with the id of each`).
     is an empty cell and no point in the chart, which keeps its reference; a cleared heading of a
     table, which Excel needs, means a new workbook. A chart without any value stays a chart on import.
 
+  A ChartEx title or legend edit changes only that element. Values without category labels
+  need no category dimension. Replacement data keep waterfall subtotals at surviving indices.
+  Acceptance: `setChart edits only the ChartEx title or legend`, `setChart keeps unlabelled observations`,
+  `setChart keeps waterfall subtotals that still have points`, `moving a ChartEx picture keeps its chart part`.
+
   Another chart that uses the same workbook keeps it as it was, and a workbook whose part name
   another chart has been given meanwhile takes a free one.
 
@@ -776,6 +781,8 @@ new workbook, and the save says so once`; (`packages/pptx-ops/tests/glad/ops.tes
   `slideIndex` names, which it needs; one that is not there, or that several shapes have, is refused
   as in every op (`packages/pptx-ops/tests/glad/ops.test.ts`: `findReplace takes the id that slides
 read gives, on its slide only`).
+  Across links, common ends stay in their runs. Skip a change whose middle spans different
+  targets. Acceptance: `findReplace keeps linked words on their own targets`.
 - **Hidden objects.** `hidden="1"` on `p:cNvPr` (PowerPoint's Selection pane), and on the
   `p14:cNvPr` of ink, is the element's
   `hidden` (Layers, Hide), on groups and on objects in them, both ways (`hidden.ts`). Hiding or

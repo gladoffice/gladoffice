@@ -54,8 +54,8 @@ const PICK_A_LAYOUT =
 export const GUIDE_EDITS: [OpGroup, string | RegExp, string][] = [
   [
     'deck',
-    'replaced.\n',
-    'replaced. Speaker notes, chart and SmartArt text stay as they are: `remaining` in\nthe answer names where the text is still found (change notes with `setNotes`).\n',
+    'Matches that span two differently formatted runs are not\nreplaced.\n',
+    'Common beginnings and ends stay in their runs. The changed middle takes its first run’s formatting. A middle crossing link targets is skipped. Speaker notes, chart and SmartArt text stay as they are: `remaining` in\nthe answer names where the text is still found (change notes with `setNotes`).\n',
   ],
   ['deck', 'Restrict to one page ', 'Restrict to one page (0-based index) '],
   [

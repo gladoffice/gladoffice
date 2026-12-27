@@ -7,6 +7,8 @@ import { Buffer } from 'buffer'
  * Phase 1 scope: openPptx (parsing) + savePptx's "no changes = byte identical"
  * path (proving fidelity). Element-level patch regeneration is left for Phase 3.
  */
+import { commonEnds } from './glad/text-ends'
+export { commonEnds } from './glad/text-ends'
 import { withMasterFrames } from './glad/layout-frames'
 import { checkParts, typesUntouched } from './glad/save-check'
 import { slideInOrder } from './glad/slide-order'
@@ -4589,7 +4591,10 @@ export function editChartElement(
   if (chartex !== isChartexKind(kind)) return false
   if (isChartexKind(kind)) {
     const source = { ...(title !== undefined ? { title } : {}), categories, series }
-    const workbookRId = writeChartWorkbook(opened, chartPath, { kind, categories, series })
+    const labels = categories.length
+      ? categories
+      : Array(Math.max(0, ...series.map((s) => s.values.length))).fill('')
+    const workbookRId = writeChartWorkbook(opened, chartPath, { kind, categories: labels, series })
     archive.entries.set(
       chartPath,
       Buffer.from(buildChartexPartXml(source, kind, workbookRId), 'utf8'),
@@ -5253,8 +5258,8 @@ const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 /**
  * Deck-wide replace (a match may span consecutive runs of a paragraph: the
- * replacement lands in the run holding its first character and the matched text
- * is cut from the runs it covers, so untouched text keeps its own rPr). Covers
+ * changed middle lands in its first run if it shares a link target, and is
+ * cut from the runs it covers, so untouched text keeps its own rPr). Covers
  * text/shape, table cells, and direct group children; dynamic field runs and
  * equations are skipped and no match spans one.
  * Returns the replacement count; elements on changed slides are flagged dirty.
@@ -5328,11 +5333,19 @@ export function replaceAllInDeck(
     let n = 0
     let m: RegExpExecArray | null
     while (budget > 0 && (m = re.exec(full)) !== null) {
+      const { prefix, suffix } = commonEnds(m[0], replace)
+      const start = m.index + prefix
+      const end = re.lastIndex - suffix
+      const first = runAt(Math.min(start, re.lastIndex - 1))
+      const target = (r: TextRun) => r.hyperlink ?? r.hyperlinkAction ?? r.hyperlinkRId
+      const middle = runs.slice(first, runAt(end - 1) + 1)
+      const put = replace.slice(prefix, replace.length - suffix)
+      if (put && middle.some((r) => r.text && target(r) !== target(runs[first]!))) continue
       n++
       budget--
-      keep(cursor, m.index)
-      out[runAt(m.index)] += replace
-      cursor = m.index + m[0].length
+      keep(cursor, start)
+      out[first] += put
+      cursor = end
     }
     if (n > 0) {
       keep(cursor, full.length)

@@ -1,5 +1,13 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { colLetter } from './chart-workbook'
 import { escapeXmlText } from './xml-utils'
+
+export const chartexTitle = (title?: string) =>
+  title
+    ? '<cx:title pos="t" align="ctr" overlay="0"><cx:tx><cx:rich><a:bodyPr/><a:p><a:r>' +
+      `<a:t>${escapeXmlText(title)}</a:t></a:r></a:p></cx:rich></cx:tx></cx:title>`
+    : ''
 
 /** the series layouts of the 2014 chart extension this builder writes */
 export type ChartexLayout =
@@ -74,8 +82,6 @@ export function buildChartexPartXml(
   layout: ChartexLayout,
   externalDataRId?: string,
 ): string {
-  const rows = chart.categories.length
-  const lastRow = rows + 1
   const pts = (values: (string | number | null)[]) =>
     values
       .map((v, i) => (v === null ? '' : `<cx:pt idx="${i}">${escapeXmlText(String(v))}</cx:pt>`))
@@ -83,10 +89,14 @@ export function buildChartexPartXml(
   const data = chart.series
     .map((ser, i) => {
       const col = colLetter(i)
+      const rows = chart.categories.length || ser.values.length
+      const lastRow = rows + 1
       return (
         `<cx:data id="${i}">` +
-        `<cx:strDim type="cat"><cx:f>Sheet1!$A$2:$A$${lastRow}</cx:f>` +
-        `<cx:lvl ptCount="${rows}">${pts(chart.categories)}</cx:lvl></cx:strDim>` +
+        (chart.categories.length
+          ? `<cx:strDim type="cat"><cx:f>Sheet1!$A$2:$A$${lastRow}</cx:f>` +
+            `<cx:lvl ptCount="${rows}">${pts(chart.categories)}</cx:lvl></cx:strDim>`
+          : '') +
         `<cx:numDim type="${sizedBy(layout)}"><cx:f>Sheet1!$${col}$2:$${col}$${lastRow}</cx:f>` +
         `<cx:lvl ptCount="${rows}" formatCode="General">${pts(ser.values.slice(0, rows))}</cx:lvl>` +
         '</cx:numDim></cx:data>'
@@ -117,10 +127,6 @@ export function buildChartexPartXml(
           '<cx:tickLabels/></cx:axis>'
         : '')
     : ''
-  const title = chart.title
-    ? '<cx:title pos="t" align="ctr" overlay="0"><cx:tx><cx:rich><a:bodyPr/><a:p><a:r>' +
-      `<a:t>${escapeXmlText(chart.title)}</a:t></a:r></a:p></cx:rich></cx:tx></cx:title>`
-    : ''
   return (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
     '<cx:chartSpace xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ' +
@@ -129,7 +135,7 @@ export function buildChartexPartXml(
     '<cx:chartData>' +
     (externalDataRId ? `<cx:externalData r:id="${externalDataRId}" cx:autoUpdate="0"/>` : '') +
     `${data}</cx:chartData>` +
-    `<cx:chart>${title}<cx:plotArea><cx:plotAreaRegion>${series}</cx:plotAreaRegion>${axes}` +
+    `<cx:chart>${chartexTitle(chart.title)}<cx:plotArea><cx:plotAreaRegion>${series}</cx:plotAreaRegion>${axes}` +
     '</cx:plotArea><cx:legend pos="b" align="ctr" overlay="0"/></cx:chart></cx:chartSpace>'
   )
 }
