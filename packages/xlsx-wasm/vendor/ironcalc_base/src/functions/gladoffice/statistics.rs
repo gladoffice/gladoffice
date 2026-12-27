@@ -8,6 +8,7 @@ impl Model<'_> {
         let key = name.to_ascii_uppercase();
         let key = key.trim_start_matches("_XLFN.");
         let kind = match key {
+            "FIXED" | "DOLLAR" => return self.rounded_text(key, args, cell).unwrap_or_else(|e| e),
             "CHAR" | "CODE" | "UNICHAR" => return self.excel_character(key, args, cell),
             "STDEV" => StDevS,
             "STDEVP" => StDevP,

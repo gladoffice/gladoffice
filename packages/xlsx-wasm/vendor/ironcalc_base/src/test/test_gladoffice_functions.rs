@@ -807,6 +807,10 @@ fn multiple_criteria_require_equal_shapes() {
 
 #[test]
 fn round_decimal_halves_away_from_zero() {
+    let table: std::collections::BTreeMap<String, &str> = serde_json::from_str(include_str!(
+        "../../../../../sheets-core/tests/fixed-dollar.json"
+    )).unwrap();
+    check_excel_results(&table.iter().map(|(f, v)| (f.as_str(), *v)).collect::<Vec<_>>());
     let mut m = new_empty_model();
     m._set("A1", "=ROUND(1E300,20)");
     m._set("A2", "=ROUND(1.005E-300,302)");

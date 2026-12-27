@@ -170,8 +170,11 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
   - Both engines size SUMIF and AVERAGEIF from the criteria, require equal shapes for IFS aggregates,
     round decimal halves away from zero, collapse only ASCII spaces in TRIM, use Windows-1252 for CHAR
     and CODE, reject text month offsets and preserve deleted reference errors.
-    Editing a cell in the extended range updates the result. Sheets uses the same decimal
-    rounding for FIXED and DOLLAR. Acceptance in both engines:
+    Editing a cell in the extended range updates the result. Both engines use the same decimal
+    rounding for FIXED and DOLLAR. They default to two places, round left of the point
+    for negative places and return #VALUE! above 127. FIXED can omit grouping commas.
+    In en-US, DOLLAR writes negative amounts as ($1,234.50). Shared cases in
+    `packages/sheets-core/tests/fixed-dollar.json` (`fixed_and_dollar`). Acceptance in both engines:
     `single_criteria_extend_from_first_cell`, `multiple_criteria_require_equal_shapes`,
     `round_decimal_halves_away_from_zero`, `trim_collapses_ascii_spaces_only`,
     `windows_characters_and_unicode`, `month_offsets_reject_text_before_date_bounds`,
@@ -419,6 +422,7 @@ sheets` and the agent skill point to. `ironcalc_base` was kept unvendored on 202
   | `HYPERLINK(link, [friendly_name])`                 | Univer                               | added               |
   | `FORECAST(x, ys, xs)`, `FORECAST.LINEAR`           | Univer                               | added               |
   | `REGEXTEST(text, pattern, [case_sensitivity])`     | added (`formula-extra-functions.ts`) | added               |
+  | `FIXED`, `DOLLAR`                                  | Univer with decimal rounding         | added               |
   | `SUMPRODUCT(array1, …)`                            | Univer                               | added               |
   | `XIRR`, `IRR`, `MIRR`, `XNPV` over array constants | Univer                               | fixed (was #VALUE!) |
   | `INDEX(array, 0)`, `MATCH(x, array, 0)`            | Univer                               | fixed (was #VALUE!) |

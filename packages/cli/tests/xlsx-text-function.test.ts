@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import { XlsxEngineClient } from '../src/formats/xlsx-engine'
+import fixedDollar from '../../sheets-core/tests/fixed-dollar.json'
 import { tempDir } from './helpers'
 
 const cases = JSON.parse(
@@ -26,7 +27,10 @@ describe('TEXT in the CLI', () => {
         column: 0,
         input: `=TEXT(${value},"${code.replaceAll('"', '""')}")`,
       }))
-      const range = { startRow: 0, endRow: all.length - 1, startColumn: 0, endColumn: 0 }
+      for (const input of Object.keys(fixedDollar)) {
+        edits.push({ sheet: 'S', row: edits.length, column: 0, input })
+      }
+      const range = { startRow: 0, endRow: edits.length - 1, startColumn: 0, endColumn: 0 }
       const result = (await client.recalcCells({
         path,
         edits,
@@ -35,7 +39,7 @@ describe('TEXT in the CLI', () => {
         cells: { row: number; formatted: string }[]
       }
       const answers = result.cells.map((cell) => cell.formatted)
-      expect(answers).toEqual(all.map((c) => c.expected))
+      expect(answers).toEqual([...all.map((c) => c.expected), ...Object.values(fixedDollar)])
     } finally {
       client.stop()
     }

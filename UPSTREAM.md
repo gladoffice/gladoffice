@@ -689,6 +689,8 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
   `functions/statistical/{count_and_average,devsq,standard_dev,variance,if_ifs}.rs` handle direct
   text, signed OFFSET and held array criteria. Tests in `test/{test_fn_or_xor,test_gladoffice_functions}.rs`
   and `src/glad/recalc_tests.rs`.
+- Vendored `ironcalc_base/src/functions/gladoffice/{statistics,excel}.rs` evaluate FIXED and DOLLAR
+  with ROUND’s decimal helper and the grid’s en-US grouping and currency conventions.
 - Vendored `ironcalc_base/src`: `expressions/parser/mod.rs` and `model.rs` leave unions
   uncomputed and propagate deleted endpoints. Under `functions/`, `mod.rs`, `mathematical.rs`,
   `statistical/if_ifs.rs`, `date_and_time.rs`, `text.rs`, `gladoffice.rs`, `gladoffice/excel.rs`

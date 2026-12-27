@@ -4,6 +4,52 @@ use super::{CalcResult, CellReferenceIndex, Error, Model, Node};
 const C1: &str = "€\u{81}‚ƒ„…†‡ˆ‰Š‹Œ\u{8d}Ž\u{8f}\u{90}‘’“”•–—˜™š›œ\u{9d}žŸ";
 
 impl Model<'_> {
+    pub(super) fn rounded_text(
+        &mut self, name: &str, args: &[Node], cell: CellReferenceIndex,
+    ) -> Result<CalcResult, CalcResult> {
+        let currency = name == "DOLLAR";
+        if args.is_empty() || args.len() > if currency { 2 } else { 3 } {
+            return Err(CalcResult::new_args_number_error(cell));
+        }
+        let number = self.get_number(&args[0], cell)?;
+        let digits = match args.get(1).map(|arg| self.evaluate_node_in_context(arg, cell)) {
+            None | Some(CalcResult::EmptyArg | CalcResult::EmptyCell) => 2.0,
+            Some(value) => self.cast_to_number(value, cell)?.trunc(),
+        };
+        let group = match args.get(2) {
+            Some(arg) => self.get_number(arg, cell)? == 0.0,
+            None => true,
+        };
+        if digits > 127.0 {
+            return Err(CalcResult::new_error(Error::VALUE, cell, "Too many decimal places".into()));
+        }
+        let rounded = decimal(number, digits, f64::round);
+        // Pad the decimal spelling so extra places never expose binary noise.
+        let text = rounded.abs().to_string();
+        let (whole, fraction) = text.split_once('.').unwrap_or((&text, ""));
+        let mut result = String::new();
+        if rounded < 0.0 {
+            result.push(if currency { '(' } else { '-' });
+        }
+        if currency {
+            result.push('$');
+        }
+        for (i, digit) in whole.chars().enumerate() {
+            if group && i > 0 && (whole.len() - i) % 3 == 0 {
+                result.push(',');
+            }
+            result.push(digit);
+        }
+        if digits > 0.0 {
+            result.push('.');
+            result.push_str(&format!("{fraction:0<width$}", width = digits as usize));
+        }
+        if currency && rounded < 0.0 {
+            result.push(')');
+        }
+        Ok(CalcResult::String(result))
+    }
+
     pub(crate) fn statistic_argument(&mut self, arg: &Node, cell: CellReferenceIndex) -> CalcResult {
         let value = self.evaluate_node_in_context(arg, cell);
         if matches!(value, CalcResult::String(_)) && !matches!(arg, Node::ReferenceKind { .. }) {

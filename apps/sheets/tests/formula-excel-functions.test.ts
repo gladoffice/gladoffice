@@ -14,6 +14,7 @@ import { installFormulaExcelFixes, roundToMultiple } from '../src/renderer/formu
 import { groupBy, installExtraFunctions } from '../src/renderer/formula-extra-functions'
 import { buildFunctionCatalog } from '../src/renderer/function-catalog'
 import { regexBudget, regexTest } from '../src/renderer/regex-subset'
+import fixedDollar from '../../../packages/sheets-core/tests/fixed-dollar.json'
 import cases from './regextest-cases.json'
 
 const REGEXTEST_CASES = cases as {
@@ -57,6 +58,10 @@ async function results(
     book.dispose()
   }
 }
+
+it('fixed_and_dollar', async () => {
+  expect(await results(Object.keys(fixedDollar))).toEqual(Object.values(fixedDollar))
+})
 
 it('aggregates count comparisons and skip logical cells', async () => {
   expect(
