@@ -4,6 +4,7 @@
 // (docs/spec/docs-shared-agent.md) share it.
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { encodeText } from '@gladoffice/platform'
+import { numberListItems } from '@gladoffice/docs-core/editor/list-starts'
 import { MARKUP_LIMITS, assertHtmlNesting } from '@gladoffice/markdown-docx/off-thread'
 import {
   importMarkdownFile,
@@ -87,6 +88,7 @@ export async function importHtml(
     )
     if (texts.length) diagnostics.push({ ...diagnostic(code, 'warning'), path: texts.join(', ') })
   }
+  splitAtNumbers(html.body)
   const { htmlToMarkdown } = await import('@gladoffice/markdown-docx')
   const markdown = await htmlToMarkdown(html.body.innerHTML)
   const imported = await importMarkdownFile(encodeText(markdown, 'utf-8', false))
@@ -95,6 +97,23 @@ export async function importHtml(
   imported.source.warnings.push(...diagnostics)
   imported.diagnostics.push(...diagnostics)
   return imported
+}
+
+/** Markdown numbers only a list's first item: a list whose numbers jump becomes several. */
+function splitAtNumbers(root: Element): void {
+  numberListItems(root)
+  for (const item of root.querySelectorAll<HTMLElement>('ol > li[data-number]')) {
+    const list = item.parentElement!
+    const before = item.previousElementSibling as HTMLElement | null
+    const number = Number(item.dataset.number)
+    if (before && Number(before.dataset.number) + 1 === number) continue
+    const rest = before ? (list.cloneNode() as Element) : list
+    rest.setAttribute('start', String(number))
+    if (rest === list) continue
+    while (item.nextSibling) rest.append(item.nextSibling)
+    rest.prepend(item)
+    list.after(rest)
+  }
 }
 
 /** The converted Word bytes, or null when the HTML cannot be imported. */

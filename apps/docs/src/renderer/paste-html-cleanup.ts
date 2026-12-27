@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { linkRemotePictures, type PastedHtml } from '@gladoffice/ui/pasted-html'
+import { numberListItems } from '@gladoffice/docs-core/editor/list-starts'
 import {
   isForeignPasteHtml,
   pushDownWebInlineStyles,
@@ -21,7 +22,16 @@ export function cleanPastedHtml(
       .replace(/<o:p>[\s\S]*?<\/o:p>/g, '')
       .replace(/<li([^>]*)>\s*<p[^>]*>([\s\S]*?)<\/p>\s*<\/li>/g, '<li$1>$2</li>'),
   )
-  return isForeignPasteHtml(html) ? pushDownWebInlineStyles(cleaned) : cleaned
+  const numbered = /<ol[^>]*\sstart|<li[^>]*\svalue/i.test(cleaned) ? numberLists(cleaned) : cleaned
+  return isForeignPasteHtml(html) ? pushDownWebInlineStyles(numbered) : numbered
+}
+function numberLists(html: string): string {
+  const { documentElement: page, body } = new window.DOMParser().parseFromString(
+    trustedHtml(html),
+    'text/html',
+  )
+  numberListItems(body)
+  return page.outerHTML
 }
 export function htmlFallbackText(html: string): string {
   if (!html) return ''

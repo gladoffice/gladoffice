@@ -9,6 +9,7 @@ import type { FormulaDisplay } from '@gladoffice/docx-engine'
 import { CliError, EXIT, type Warning } from '../result'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import type { OpenDocument } from './docx'
+import { listsAccess } from './docx-access'
 import { formulaLatexOf } from './formula-latex'
 
 interface ExportHtml {
@@ -117,5 +118,6 @@ export function fillFromHtml(
   }
   const last = doc.editor.state.doc.childCount - 1
   doc.mods.protocol.replaceBlockRange(doc.editor, 0, last, nodes)
+  doc.mods.listOps.settlePendingNumbers(doc.editor, listsAccess(doc))
   return nodes.length
 }

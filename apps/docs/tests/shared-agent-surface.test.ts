@@ -597,7 +597,8 @@ describe('Docs shared agent surface', () => {
   // the editor's Undo is undone by the fill again (docs/spec/docs-shared-agent.md).
   it('Undo run after a list conversion restores the paragraphs', async () => {
     const f = fixture()
-    disposers.push(installListNumIdFill(f.editor, (kind) => (kind === 'bullet' ? '7' : '8')))
+    const allocate = (kind: 'bullet' | 'ordered') => (kind === 'bullet' ? '7' : '8')
+    disposers.push(installListNumIdFill(f.editor, allocate, () => '9'))
     f.editor.commands.setContent({
       type: 'doc',
       content: [

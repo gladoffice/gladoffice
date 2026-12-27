@@ -14,6 +14,7 @@ import type { AiNotesAccess, NoteKind } from '@gladoffice/docs-core/ai/note-ops'
 import type { AiCommentsAccess, AiHeaderFooterAccess } from '@gladoffice/docs-core/ai/tools'
 import type { HfStore } from '@gladoffice/docs-core/ai/hf-access'
 import type { AiHfState } from '@gladoffice/docs-core/ai/protocol'
+import type { PendingNumberingPort } from '@gladoffice/docs-core/editor/pending-numbering'
 import { fieldMarks } from '@gladoffice/docs-core/editor/field-codes'
 import { wordTimes } from '@gladoffice/platform/wall-time'
 import { pictureFit } from '@gladoffice/ooxml-repair'
@@ -683,16 +684,18 @@ export function docExtras(doc: OpenDocument): DocExtras {
       },
     },
     paraIdOf: doc.mods.blockIds.paraIdLookup(doc.parsed.blocks),
-    // the save writes what is used (docs/spec/docs-shared-agent.md, List numbering)
-    lists: {
-      parsed: () => doc.parsed.numbering,
-      get: () => doc.side.numbering,
-      set: (next) => {
-        doc.side.numbering = next
-      },
-    },
+    lists: listsAccess(doc),
   }
 }
+
+/** the pending numbering; the save writes what is used (docs-shared-agent.md, List numbering) */
+export const listsAccess = (doc: OpenDocument): PendingNumberingPort => ({
+  parsed: () => doc.parsed.numbering,
+  get: () => doc.side.numbering,
+  set: (next) => {
+    doc.side.numbering = next
+  },
+})
 
 interface StyleSummary {
   styleId: string

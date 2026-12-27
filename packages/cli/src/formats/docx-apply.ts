@@ -15,6 +15,7 @@ import {
   notesAccess,
   headerFooterAccess,
   headerFooterPicture,
+  listsAccess,
   insertImage,
   replacePicture,
   setPictureWatermark,
@@ -238,6 +239,7 @@ export async function applyDocOps(
         extras,
         notes,
       )
+      if (HTML_TOOLS.has(tool)) doc.mods.listOps.settlePendingNumbers(doc.editor, listsAccess(doc))
       // the in-app executor reports a target that matched nothing as a soft result; for a
       // scripted batch that is a wrong index, so the op counts as rejected
       if (exec.isError || /^No matching (blocks|paragraphs)/i.test(exec.output))

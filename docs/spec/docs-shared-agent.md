@@ -432,6 +432,33 @@ the controller's store (a draft copy while a call prepares), the command line ov
 copy, which also holds the new list ids `setList` and inserted lists take; its save writes
 the definitions some list item uses.
 
+Numbers of an HTML list (2026-12-27): `<ol start>` and `<li value>` keep their numbers in a
+paste, in the HTML of `insert_content`, `replace_blocks`, `write_document`, `docs apply` and
+`create`, and in an imported HTML file. No list gets a definition of its own for this. The
+parser notes on each new item the number its list sets (`setNumber`), the item joins the
+list it would join anyway, and `settleListNumbers` (`docs-core/editor/list-starts.ts`) then
+takes the note off: where the item shows another number, its list restarts there, as with
+Set Numbering Value, and the later items of that list go along. A number the item has anyway
+makes no restart, so an item rewritten, split or joined stays in its list. The app settles
+them in its list fill (`installListNumIdFill`), in the undo step of the edit; the command
+line after each op. The live draft of `write_document` shows no set numbers until it lands.
+A `start` of 1 counts as none, as Word writes it on every list it copies; `<li value="1">`
+restarts. Numbers over 32,767 or below 0 are left out, and `reversed` is not read. The HTML
+file import goes through Markdown, which numbers only a list's first item: a list whose
+numbers jump is split there, and of two neighbouring numbered lists the second is written
+with `1)`, without which Markdown reads them as one. Acceptance
+(`apps/docs/tests/shared-agent-lists.test.ts`, `apps/docs/tests/markdown-files.test.ts`,
+`packages/cli/tests/docx-list-ops.test.ts`, `packages/markdown-docx/tests/source-blocks.test.ts`):
+
+- `a list written with its start keeps 5, 6, 7 through a rewrite, a split and a join`
+- `the number an item has anyway makes no restart, another one does`
+- `a nested list keeps its own start`
+- `a pasted list keeps its start and item values, also pasted into text`
+- `a pasted list that starts at 1 goes on with the list around it, as before`
+- `HTML import keeps the values of list items in Word`
+- `docs apply and create keep the start and the item values of an HTML list`
+- `neighbouring numbered lists of an HTML page stay lists of their own`
+
 Laziness and budget (2026-12-01, follow-up): none of this is in Docs' first open beyond
 the names. `ai/more-op-catalog.ts` lists the ops' names and keys (the op list and the
 field checks read them at once). Their signatures, guide recipes, checks and changes

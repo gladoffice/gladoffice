@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import JSZip from 'jszip'
 import { expect, it } from 'vitest'
-import { parseDocx } from '@gladoffice/docx-engine'
+import { computeListMarkerInfos, parseDocx } from '@gladoffice/docx-engine'
 import { run, tempDir } from './helpers'
 
 /** a heading, three paragraphs (blocks 1-3) and a two-row table (block 4) */
@@ -70,4 +70,38 @@ it('a Markdown list keeps the number it starts at in Word', async () => {
   const zip = await JSZip.loadAsync(readFileSync(doc))
   const xml = await zip.file('word/numbering.xml')!.async('string')
   for (const n of [4, 8]) expect(xml).toContain(`<w:startOverride w:val="${n}"/>`)
+})
+
+it('docs apply and create keep the start and the item values of an HTML list', async () => {
+  const numbers = async (doc: string) => {
+    const { blocks, numbering } = await parseDocx(new Uint8Array(readFileSync(doc)))
+    const items = blocks.flatMap(({ list }) => (list ? [list] : []))
+    return computeListMarkerInfos(items, numbering).map((marker) => marker?.value)
+  }
+  const html = '<ol start="5"><li>Five</li><li>Six</li><li value="9">Nine</li></ol>'
+  const doc = await created()
+  await apply(doc, [
+    { op: 'insertContent', afterBlockIndex: 3, html },
+    {
+      op: 'replaceBlocks',
+      startBlockIndex: 5,
+      endBlockIndex: 5,
+      html: '<ol start="6"><li>A</li><li>B</li></ol>',
+    },
+  ])
+  expect(await numbers(doc)).toEqual([5, 6, 7, 9])
+  await apply(doc, [
+    {
+      op: 'replaceBlocks',
+      startBlockIndex: 5,
+      endBlockIndex: 6,
+      html: '<ol start="6"><li>Joined</li></ol>',
+    },
+  ])
+  expect(await numbers(doc)).toEqual([5, 6, 9])
+  const page = join(tempDir(), 'in.html')
+  writeFileSync(page, html)
+  const out = join(tempDir(), 'page.docx')
+  expect((await run(['create', '--type', 'docx', '--from', page, '--out', out])).code).toBe(0)
+  expect(await numbers(out)).toEqual([5, 6, 9])
 })

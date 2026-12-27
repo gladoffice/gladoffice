@@ -12,6 +12,7 @@ import { inlineToRuns, tableModelToPmNode, type PmMark, type PmNode } from '../.
 import { CODE_BLOCK_PRESET } from '../../code-paragraph'
 import { equationBlockJson, inlineEquationNodeJson } from '../../editor/equation'
 import { safeLinkHref } from '../../editor/link-actions'
+import { listNumber, numberListItems } from '../../editor/list-starts'
 
 // ---- restricted HTML fragment -> PmNode[] ----
 
@@ -158,7 +159,13 @@ function parseList(
     if (tag !== 'li') return
     const inline = item.ownerDocument.createDocumentFragment()
     const start = out.length
-    const attrs = { kind, numId: numIds[kind], ilvl: Math.min(ilvl, 4) }
+    const setNumber = listNumber(item.getAttribute('data-number'))
+    const attrs = {
+      kind,
+      numId: numIds[kind],
+      ilvl: Math.min(ilvl, 4),
+      ...(setNumber !== null && { setNumber }),
+    }
     let numbered = false
     const flush = () => {
       const content = parseInline(inline, [])
@@ -329,6 +336,7 @@ export function parseHtmlFragment(
   const parsed = new DOMParser().parseFromString(trustedHtml(text), 'text/html')
   const mathAsText = readHtmlMath(parsed.body)
   if (mathAsText) onMathAsText?.(mathAsText)
+  numberListItems(parsed.body)
   const out: PmNode[] = []
   const pushFormula = (el: Element) => {
     const latex = (el.textContent ?? '').trim()

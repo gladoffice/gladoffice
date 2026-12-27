@@ -6,6 +6,8 @@ import {
 } from '@gladoffice/docx-engine'
 import { blockNumber } from './block-numbers'
 import type { Op, OpResult, RunEnv } from './ops'
+import type { Editor } from '@tiptap/core'
+import { settleListNumbers } from '../editor/list-starts'
 import type { MoreOpRun } from './more-op-catalog'
 import { headingLevelIn } from './heading-style'
 import { validateShape } from './ops/validate'
@@ -93,6 +95,15 @@ export function pendingListAccess(port: PendingNumberingPort): AiListAccess {
       return undefined
     },
   }
+}
+
+/** The numbers of a new HTML list, for a host without the app's fill (installListNumIdFill) */
+export function settlePendingNumbers(editor: Editor, port: PendingNumberingPort): void {
+  const defs = () => pendingNumberingDefs(port.parsed() ?? new Map(), port.get())
+  const { tr } = editor.state
+  const { restart } = pendingListAccess(port)
+  settleListNumbers(tr, defs, ({ numId }, ilvl, value) => restart(numId, ilvl, value)!)
+  if (tr.docChanged) editor.view.dispatch(tr)
 }
 
 const FORMATS: readonly string[] = ['bullet', ...LIST_NUM_FMTS]

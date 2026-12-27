@@ -7,6 +7,7 @@ import { ReplaceStep } from '@tiptap/pm/transform'
 import type { DocDefaults, NumberingDef, StyleInfo } from '@gladoffice/docx-engine'
 import { isIgnored } from '../revision-fields'
 import { writtenLevel } from '../headings'
+import { listNumber } from '../list-starts'
 import { anchorAttrs, clipboardParaAttrs, paraContentSpec, blockAttrs } from './block-attrs'
 
 export const DocParagraph = Node.create({
@@ -174,6 +175,8 @@ export const DocListItem = Node.create({
       kind: { default: 'bullet' as 'bullet' | 'ordered' },
       numId: { default: null as string | null },
       ilvl: { default: 0 },
+      /** the number an HTML list sets, until settleListNumbers takes it off (list-starts.ts) */
+      setNumber: { default: null as number | null },
       /** the paragraph's own w:outlineLvl as a heading level, 0 for body text (headings.ts) */
       outlineLevel: { default: null as number | null },
     }
@@ -192,6 +195,7 @@ export const DocListItem = Node.create({
         getAttrs: (el) => ({
           kind: (el as HTMLElement).closest('ol') ? 'ordered' : 'bullet',
           ilvl: ilvlOf(el as HTMLElement),
+          setNumber: listNumber((el as HTMLElement).dataset.number),
           ...clipboardParaAttrs(el as HTMLElement),
         }),
       },

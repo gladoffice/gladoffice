@@ -6,6 +6,7 @@ import {
   type NumberingContext,
   createCustomListDef as createCustomListDefImpl,
   allocateListNumId as allocateListNumIdImpl,
+  restartList,
   restartNumbering as restartNumberingImpl,
   continueNumbering as continueNumberingImpl,
   changeListLevel as changeListLevelImpl,
@@ -303,7 +304,13 @@ export function createDocumentSections(
 
   $effect(() => {
     void [editor, allocateListNumId]
-    return untrack(() => (editor ? installListNumIdFill(editor, allocateListNumId) : undefined))
+    return untrack(() =>
+      editor
+        ? installListNumIdFill(editor, allocateListNumId, (...list) =>
+            late.withNextEdit(() => restartList(numberingCtxRef.current, ...list)),
+          )
+        : undefined,
+    )
   })
 
   function pgNumTargetIsCurrent(): boolean {

@@ -11,6 +11,7 @@ import { moveBlocks } from '@gladoffice/docs-core/editor/move-block'
 import { importMarkdownFile, exportMarkdownFile } from '../src/renderer/markdown-files'
 import { MarkdownMetadata } from '../src/renderer/markdown-metadata'
 import { buildDocBytes } from '../src/renderer/doc-bytes'
+import { computeListMarkerInfos } from '@gladoffice/docs-core/editor/numbering'
 import { importHtml } from '../src/renderer/html-import'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 import { createTextFormatAdapter } from '../src/web/text-format-adapter'
@@ -523,6 +524,20 @@ it('HTML import keeps the ordered start in Word', async () => {
   if (!html.ok) throw new Error(JSON.stringify(html.diagnostics))
   const id = html.document.content![0].attrs!.numId
   expect(html.parsed.numbering.get(String(id))?.startOverrides[0]).toBe(5)
+})
+
+it('HTML import keeps the values of list items in Word', async () => {
+  const html = await importHtml(
+    '<ol start="5"><li>Five</li><li value="7">Seven<ol><li>a</li><li value="4">d</li></ol></li><li>Eight</li></ol>',
+  )
+  if (!html.ok) throw new Error(JSON.stringify(html.diagnostics))
+  const items = html.document.content!.map(({ attrs }) => ({
+    numId: String(attrs!.numId),
+    ilvl: Number(attrs!.ilvl),
+  }))
+  expect(computeListMarkerInfos(items, html.parsed.numbering).map((m) => m?.value)).toEqual([
+    5, 7, 1, 4, 8,
+  ])
 })
 
 it('Markdown lists preserve native item splitting and newly inserted nested lists', async () => {
