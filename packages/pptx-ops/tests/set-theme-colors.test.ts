@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { readFileSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
 import { createBlankPptx, openPptx, readThemeScheme, savePptx } from '@gladoffice/pptx-engine'
 import { runTxn } from '../src/ops/executor'
@@ -46,6 +47,16 @@ describe('setThemeColors', () => {
       if (path === 'ppt/theme/theme1.xml') continue
       expect(Buffer.from(reopened.archive.entries.get(path)!).equals(bytes), path).toBe(true)
     }
+  })
+
+  it('setThemeColors saves pasted colours without surrounding spaces', async () => {
+    const opened = await openPptx(
+      readFileSync('../pptx-engine/tests/fixtures/01_standard_business.pptx'),
+    )
+    const op = { op: 'setThemeColors', name: 'Ocean', colors: { ...colors, accent1: ' #123abc ' } }
+    expect(runTxn(opened, { ops: [op] }).applied).toBe(true)
+    const reopened = await openPptx(await savePptx(opened))
+    expect(readThemeScheme(reopened)?.colors.accent1).toBe('123ABC')
   })
 
   it('refuses a scheme with a slot missing, and one the deck already has', async () => {

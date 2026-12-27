@@ -43,7 +43,7 @@ const SCHEME_KEYS = [
   'folHlink',
 ] as const
 
-const hex6 = (c: string) => c.replace(/^#/, '').slice(0, 6).toUpperCase()
+const hex6 = (c: string) => c.trim().replace(/^#/, '').slice(0, 6).toUpperCase()
 
 /** Rewrite a theme XML's clrScheme/fontScheme; returned as-is if the scheme structure is missing. */
 export function patchThemeXml(xml: string, spec: ThemeSpec): string {
