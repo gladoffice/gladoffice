@@ -35,20 +35,28 @@ const ROW = /<tr\b[^>]*>[\s\S]*?<\/tr>/g
 /**
  * A table's HTML with every row that names an array field (`{{items.name}}`) repeated once
  * per entry of the longest array it names, each copy filled from its entry; an empty array
- * removes the row. Other placeholders are left for the ordinary fill.
+ * removes the row. Fill scalar fields in the same pass so entry text stays literal.
  */
-export function expandRows(html: string, arrays: Arrays): string {
-  if (!arrays.size) return html
+export function expandRows(
+  html: string,
+  arrays: Arrays,
+  scalar: (match: string, key: string) => string,
+  expanded: Map<string, number>,
+): string {
   return html.replace(ROW, (row) => {
-    const named = [...row.matchAll(PLACEHOLDER)]
-      .map((m) => arrayField(m[1]!, arrays)?.array)
-      .filter((a): a is string => !!a)
-    if (!named.length) return row
+    const named: string[] = []
+    for (const [match, key] of row.matchAll(PLACEHOLDER)) {
+      const field = arrayField(key!, arrays)
+      if (!field) continue
+      named.push(field.array)
+      expanded.set(match, (expanded.get(match) ?? 0) + 1)
+    }
+    if (!named.length) return row.replace(PLACEHOLDER, scalar)
     const count = Math.max(...named.map((a) => arrays.get(a)!.length))
     return Array.from({ length: count }, (_, i) =>
       row.replace(PLACEHOLDER, (m, key: string) => {
         const at = arrayField(key, arrays)
-        if (!at) return m
+        if (!at) return scalar(m, key)
         return escapeMarkup(entryText(arrays.get(at.array)![i], at.field)).replace(/\n/g, '<br>')
       }),
     ).join('')

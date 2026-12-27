@@ -384,3 +384,52 @@ it('each letter keeps its own filled notes and comment threads', async () => {
   expect(new Set(durable).size).toBe(2)
   expect(ids('commentsExtensible', /durableId="(.*?)"/g)).toEqual(durable)
 })
+
+it('repeated rows keep field syntax in supplied text literal', async () => {
+  const dir = tempDir()
+  const path = await template(
+    dir,
+    '| Example | Author |\n| --- | --- |\n| {{examples}} | {{name}} |\n',
+  )
+  const out = join(dir, 'examples.docx')
+  const data = { examples: ['Use {{name}}', 'R&D'], name: 'Sam' }
+  const r = await run(['merge', path, '--data', JSON.stringify(data), '--out', out, '--json'])
+  expect(r.code).toBe(0)
+  expect((await documentXml(out)).replace(/<[^>]+>/g, '')).toContain('Use {{name}}SamR&amp;DSam')
+})
+
+it('strict merge refuses a split array field it cannot expand', async () => {
+  const dir = tempDir()
+  const path = await template(dir, '| Item | Cost |\n| --- | --- |\n| {{it**ems**.name}} | 2 |\n')
+  const out = join(dir, 'order.docx')
+  const r = await run([
+    'merge',
+    path,
+    '--data',
+    JSON.stringify({ items: [{ name: 'Tea' }] }),
+    '--out',
+    out,
+    '--on-missing',
+    'error',
+    '--json',
+  ])
+  expect(r.code).toBe(1)
+  expect(r.stdout).toContain('split_placeholder')
+  expect(existsSync(out)).toBe(false)
+})
+
+it('unused keys include optional columns no record used', async () => {
+  const dir = tempDir()
+  const path = await template(dir, 'Hello {{name}}')
+  const data = [{ name: 'Sam', phone: '123' }, { name: 'Lee' }]
+  const r = await run([
+    'merge',
+    path,
+    '--data',
+    JSON.stringify(data),
+    '--out',
+    join(dir, 'letters.docx'),
+    '--json',
+  ])
+  expect(r.json().detail.unused_keys).toEqual(['phone'])
+})

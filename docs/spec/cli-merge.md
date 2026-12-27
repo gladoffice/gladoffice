@@ -71,6 +71,14 @@ and count as unresolved (`merge matches Unicode and spaced headings and reports 
 - **MCP:** `merge`'s `data` takes an object or an array of records, and `split` is a boolean;
   the tool text stays within the tool-list budget.
 
+A repeated row substitutes its fields once. A field split by formatting that cannot be
+expanded is unresolved, including under `--on-missing error`. A key absent from some
+records is still unused if no record used it.
+
+- `repeated rows keep field syntax in supplied text literal`
+- `strict merge refuses a split array field it cannot expand`
+- `unused keys include optional columns no record used`
+
 ## Acceptance
 
 `packages/cli/tests/merge-records.test.ts`: `an array of records makes one docx with a section

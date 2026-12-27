@@ -77,7 +77,7 @@ interface Merged {
   /** the merged file (docx: joined into one document of a section per record) */
   bytes?: Uint8Array
   /** a table row repeated over an array field (docx) */
-  rows?: boolean
+  rows?: Map<number, Map<string, number>>
 }
 
 export const run: CommandDef['run'] = async (args, ctx) => {
@@ -233,8 +233,8 @@ async function runRecords(
       ...(split ? { outputs } : {}),
       used_keys: [...new Set(reports.flatMap((r) => r.used))],
       unresolved_placeholders: unresolved,
-      unused_keys: [...new Set(reports.flatMap((r) => r.unused))].filter((k) =>
-        reports.every((r) => r.unused.includes(k)),
+      unused_keys: [...new Set(reports.flatMap((r) => r.unused))].filter(
+        (k) => !reports.some((r) => r.used.includes(k)),
       ),
       ...(ignored.length ? { ignored_keys: ignored } : {}),
     },
@@ -355,8 +355,6 @@ const occurrences = (text: string, part: string): number => text.split(part).len
  * are placeholders the replace could not match (split by an inline object).
  */
 function describe(merged: Merged, { values, arrays }: Record_) {
-  // a placeholder of an array field is filled where its table row repeats
-  const has = (key: string) => values.has(key) || (!!merged.rows && !!arrayField(key, arrays))
   const leftover = new Map<string, number>()
   for (const [loc, before] of merged.before) {
     const actual = merged.after?.get(loc)
@@ -376,7 +374,15 @@ function describe(merged: Merged, { values, arrays }: Record_) {
   const used: string[] = []
   let filled = 0
   for (const h of merged.found) {
-    const cause = h.cause ?? (has(h.key) ? undefined : 'no_key')
+    const row = merged.rows?.get(h.location.block as number)
+    let cause: Unresolved['cause'] | undefined = h.cause
+    if (!cause && !values.has(h.key)) {
+      if (row && arrayField(h.key, arrays)) {
+        const count = row.get(h.placeholder) ?? 0
+        if (count) row.set(h.placeholder, count - 1)
+        else cause = 'split_placeholder'
+      } else cause = 'no_key'
+    }
     if (cause) {
       unresolved.push({ ...h, cause })
       continue
@@ -549,16 +555,20 @@ async function mergeDocx(
           blockIndexes: [...new Set(plain.map((h) => h.location.block as number))],
         })
       : []
+    const expanded = new Map<number, Map<string, number>>()
+    const scalar = (m: string, key: string) =>
+      values.has(key) ? escapeMarkup(textOf(values.get(key)!)).replace(/\n/g, '<br>') : m
     for (const block of [...viaHtml].sort((a, b) => b - a)) {
+      const html = blockRangeHtml(doc, block, block)
+      const counts = new Map<string, number>()
+      if (rows.includes(block)) expanded.set(block, counts)
       ops.push({
         op: 'replace_blocks',
         startBlockIndex: block,
         endBlockIndex: block,
-        html: expandRows(blockRangeHtml(doc, block, block), arrays).replace(
-          PLACEHOLDER,
-          (m, key: string) =>
-            values.has(key) ? escapeMarkup(textOf(values.get(key)!)).replace(/\n/g, '<br>') : m,
-        ),
+        html: expanded.has(block)
+          ? expandRows(html, arrays, scalar, counts)
+          : html.replace(PLACEHOLDER, scalar),
       })
     }
     if (ops.length) await applyDocOps(doc, ops, { mode: 'best-effort' })
@@ -569,7 +579,7 @@ async function mergeDocx(
       before: texts,
       after,
       bytes,
-      ...(rows.length ? { rows: true } : {}),
+      rows: expanded,
       write: async () => await writeChecked(output, bytes),
     }
   } finally {
