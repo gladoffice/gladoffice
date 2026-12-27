@@ -737,7 +737,10 @@ only`). The description applies a monthly position to the whole weekday list
   is not UTF-8 either way (vCard 2.1 from older
   Outlook and phones writes the system code page) is read through the platform's legacy text
   reader, loaded only then (`a vCard in Windows-1252 keeps its accents`).
-- vcf: a list of contacts with a details pane.
+- The month view includes RDATE dates and date-times once, subject to exclusions and moves
+  (`RDATE keeps additions, exclusions and moves`).
+- vcf: a list of contacts with a details pane. A 2.1 photo can continue on unindented
+  base64 lines (`vCard 2.1 keeps a multiline photo`).
 - **Save As** CSV and XLSX write one row per event or contact and a heading row in the UI
   language. A repeating event has one row with its rule as text. The Repeats cell
   includes iCalendar exclusions, added dates and moved
@@ -766,7 +769,8 @@ Opens ipynb (nbformat 4; 3 is upgraded on reading). Read only.
   errors with their ANSI colours, `image/png`, `image/jpeg` and `image/svg+xml` pictures,
   `text/html` sanitized in a sandboxed frame on the content origin, `text/markdown`,
   `text/latex` as source.
-  JavaScript and widget outputs are never run.
+  JavaScript and widget outputs are never run. The assistant reads JSON arrays as JSON
+  (`JSON output keeps array elements`).
 - **Save As** HTML (one self-contained page; its policy loads nothing from outside and
   runs no script; HTML outputs inline after sanitizing), PDF (the cells laid out as text
   by the Email viewer's small PDF writer, with PNG and JPEG output pictures, loaded only on

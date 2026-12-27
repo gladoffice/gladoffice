@@ -2392,7 +2392,8 @@ background?, position? }`: the font family (absent: the document's body font), t
 - **Subtitle files** (`@gladoffice/platform/subtitles`, pure; `video/subtitles.ts` keeps
   only the document's captions as a file): reads and writes SubRip (`.srt`) and
   WebVTT (`.vtt`), and writes ASS (`.ass`, karaoke tags from word times; docs/spec/tts.md, 5): times, text, line breaks; inline tags and cue settings are dropped on
-  reading; a byte-order mark, CRLF and comma or dot decimals are accepted. Code & Text's
+  reading; a byte-order mark, CRLF and comma or dot decimals are accepted. Video import
+  uses the platform text detector (`subtitle import reads UTF-16 and legacy text`). Code & Text's
   and the CLI's SRT↔VTT (conversions.md, 5) read and write through the same module. Dropping an `.srt` or `.vtt` on a video
   document imports it (replacing the captions after a confirmation when there are any).
 - **Export.** The Export dialog's Video format has **Captions** (on by default when the

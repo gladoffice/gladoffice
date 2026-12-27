@@ -5,6 +5,7 @@ import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
+import { encodeText } from '@gladoffice/platform/text-legacy'
 import type { CaptionCue } from '../../types'
 import { createDocument } from '../../utils/factory'
 import CaptionRow from './CaptionRow.svelte'
@@ -125,4 +126,18 @@ it('a refused caption and a file without captions say so in a plain toast', asyn
   expect(lastToast()).toMatchObject({ text: 'No captions found in bad.srt' })
   expect(lastToast()!.action).toBeUndefined()
   row.unmount()
+})
+
+it('subtitle import reads UTF-16 and legacy text', async () => {
+  for (const encoding of ['utf-16be', 'shift_jis'] as const) {
+    loadVideo()
+    const text = '明日はみんなで映画を見に行きましょう。'
+    const bytes = encodeText(
+      '1\r\n00:00:01,000 --> 00:00:03,000\r\n' + text + '\r\n',
+      encoding,
+      encoding === 'utf-16be',
+    )!
+    await importSubtitles(new File([bytes.slice().buffer], 'movie.srt'))
+    expect(editor.doc.captions?.cues.map((c) => c.text)).toEqual([text])
+  }
 })

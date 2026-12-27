@@ -537,3 +537,62 @@ test('repeat text keeps the position or the complete rule', () => {
   ])
     expect(describe(raw)).toBe(raw)
 })
+
+test('vCard 2.1 keeps a multiline photo', () => {
+  const people = parseVcf(
+    [
+      'BEGIN:VCARD',
+      'VERSION:2.1',
+      'FN;CHARSET=WINDOWS-1251;ENCODING=QUOTED-PRINTABLE:=C0=',
+      '=ED=ED=E0',
+      'PHOTO;JPEG;ENCODING=BASE64:',
+      '/9j/',
+      '2Q==',
+      '',
+      'END:VCARD',
+      'BEGIN:VCARD',
+      'VERSION:4.0',
+      'FN:Alex',
+      'END:VCARD',
+    ].join('\r\n'),
+  )
+  expect(people.map((p) => [p.name, p.photo])).toEqual([
+    ['Анна', 'data:image/jpeg;base64,/9j/2Q=='],
+    ['Alex', undefined],
+  ])
+})
+
+test('RDATE keeps additions, exclusions and moves', () => {
+  const { events } = parseIcs(
+    ics([
+      'BEGIN:VEVENT',
+      'UID:weekly',
+      'DTSTART;TZID=Europe/Paris:20250324T090000',
+      'RRULE:FREQ=WEEKLY;BYDAY=MO;UNTIL=20250414T070000Z',
+      'RDATE;TZID=Europe/Paris:20250331T090000,20250402T090000,20250414T090000',
+      'EXDATE;TZID=Europe/Paris:20250331T090000',
+      'END:VEVENT',
+      'BEGIN:VEVENT',
+      'UID:weekly',
+      'RECURRENCE-ID;TZID=Europe/Paris:20250407T090000',
+      'DTSTART;TZID=Europe/Paris:20250408T100000',
+      'END:VEVENT',
+      'BEGIN:VEVENT',
+      'UID:days',
+      'DTSTART;VALUE=DATE:20250201',
+      'RDATE;VALUE=DATE:20250420,20250701',
+      'END:VEVENT',
+    ]),
+  )
+  expect(
+    expand(events, new Date('2025-03-01'), new Date('2025-05-01')).map((o) =>
+      o.start.toISOString().slice(0, 16),
+    ),
+  ).toEqual([
+    '2025-03-24T08:00',
+    '2025-04-02T07:00',
+    '2025-04-08T08:00',
+    '2025-04-14T07:00',
+    '2025-04-20T00:00',
+  ])
+})

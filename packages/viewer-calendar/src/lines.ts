@@ -57,6 +57,14 @@ export function contentLines(text: string): ContentLine[] {
       current += line.slice(1)
       continue
     }
+    if (
+      current &&
+      /^[A-Za-z0-9+/]+=*$/.test(line) &&
+      /^(?:[^:;]+\.)?PHOTO;[^:]*ENCODING=BASE64[;:]/i.test(current)
+    ) {
+      current += line
+      continue
+    }
     // quoted-printable soft line break (vCard 2.1): the value goes on, unindented
     if (
       current !== null &&

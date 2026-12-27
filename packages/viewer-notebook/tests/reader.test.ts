@@ -66,3 +66,20 @@ test('cells read with their text outputs', async () => {
   ])
   expect(JSON.stringify(data)).not.toContain(PNG)
 })
+
+test('JSON output keeps array elements', async () => {
+  const book = parseNotebook(
+    JSON.stringify({
+      nbformat: 4,
+      cells: [
+        {
+          cell_type: 'code',
+          source: '',
+          outputs: [{ output_type: 'display_data', data: { 'application/json': [1, 2] } }],
+        },
+      ],
+    }),
+  )
+  const { data } = await notebookReader(book).read({ part: 'cells', limit: 20000 })
+  expect(data).toMatchObject([{ outputs: ['[1,2]'] }])
+})

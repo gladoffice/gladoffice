@@ -41,7 +41,7 @@ function bundle(value: unknown): MimeBundle {
   if (isObject(value))
     for (const [mime, content] of Object.entries(value))
       out[mime] =
-        typeof content === 'string' || Array.isArray(content)
+        typeof content === 'string' || (Array.isArray(content) && mime !== 'application/json')
           ? text(content)
           : JSON.stringify(content)
   return out
