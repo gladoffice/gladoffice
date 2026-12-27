@@ -2,6 +2,7 @@
 // What our reader and writer add to the document model, merged into upstream's interfaces so
 // that its types.ts stays its own text (UPSTREAM.md, "Where a change of ours goes"). A field
 // inside a nested object type of upstream's cannot be merged and stands there.
+import type { Locks } from './control-locks'
 import type { DocumentPass } from './document-pass'
 
 /** An inline content control: its properties as written and the text it held. */
@@ -177,8 +178,9 @@ declare module '../types' {
      *  the control's bytes); group numbers the controls of one cell, item = a repeating-section
      *  item, which takes the line Enter adds before its text; first = the paragraph opens the
      *  control's content, so Enter at its start leaves the control; last = it ends the content of
-     *  one that holds no more paragraphs, so what Enter puts after it leaves the control */
-    control?: { alias: string; group: number; item?: true; first?: true; last?: true }
+     *  one that holds no more paragraphs, so what Enter puts after it leaves the control; locks =
+     *  all the controls around the paragraph, when one is locked */
+    control?: Locks & { alias: string; group: number; item?: true; first?: true; last?: true }
     /** the content control of a paragraph moved or copied into the cell; set by the editor */
     shell?: Pick<SdtShell, 'openXml' | 'closeXml'>
   }

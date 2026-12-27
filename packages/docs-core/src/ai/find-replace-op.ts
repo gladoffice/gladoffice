@@ -16,7 +16,9 @@ import {
   type FindMode,
   type FindOptions,
 } from '../editor/find'
+import type { Transaction } from '@tiptap/pm/state'
 import { replaceText } from '../editor/caret-marks'
+import { locksAllow } from '../editor/control-locks'
 import { placesLeft } from './find-places'
 import { validateShape } from './ops/validate'
 import {
@@ -171,23 +173,27 @@ function runFindReplace(op: Op, env: RunEnv): OpResult {
     }
   }
 
+  const replaceIn = (at: Transaction, r: (typeof replacements)[number]) =>
+    r.text ? replaceText(at, r.from, r.to, r.text) : at.delete(r.from, r.to)
+  const { doc } = tr
+  const free = replacements.filter((r) => locksAllow(doc, (at) => replaceIn(at, r)))
+  const locked = replacements.length - free.length
   // apply back-to-front so earlier positions stay valid
-  for (const r of [...replacements].reverse()) {
-    if (r.text) replaceText(tr, r.from, r.to, r.text)
-    else tr.delete(r.from, r.to)
-  }
-  if (touchedIndexes.size > 0) {
+  for (const r of [...free].reverse()) replaceIn(tr, r)
+  const changed = new Set(free.map(({ from }) => doc.resolve(from).index(0)))
+  if (changed.size > 0) {
     for (const b of topLevelBlocks(tr.doc)) {
-      if (touchedIndexes.has(b.index)) markChanged(tr, b.pos, ctx)
+      if (changed.has(b.index)) markChanged(tr, b.pos, ctx)
     }
   }
   return {
     op: 'findReplace',
     matched: touchedIndexes.size,
-    changed: touchedIndexes.size,
-    skippedProtected,
+    changed: changed.size,
+    skippedProtected: skippedProtected + locked,
     skippedDeleted,
-    detail: t('aiCmdReplacedCount', { count: replacements.length }),
+    detail: t('aiCmdReplacedCount', { count: free.length }),
+    ...(locked && { report: `${locked} match(es) stay in locked content controls` }),
   }
 }
 

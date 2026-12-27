@@ -60,6 +60,8 @@ export const DocProtected = Node.create({
     // Pasted HTML never fills these: parseHTML below rebuilds a copied picture from its
     // image and size, and every other payload (XML, revisions, indexes) stays default.
     return htmlInert({
+      /** as a paragraph's, only when a control around the block is locked (control-locks.ts) */
+      sdtShell: { default: null as string | null },
       docxIndex: { default: null as number | null },
       /** the opened block a pasted block comes from: the save writes that block's XML */
       copyOf: { default: null as number | null },

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import {
+  blockLocks,
   effectiveCellBorders,
   effectiveCellFill,
   type Block,
@@ -40,6 +41,12 @@ const trackedAttrs = (block: Block | TableParagraph) => {
   }
 }
 
+/** the content control around a block, with the locks of all of them (control-locks.ts) */
+function shellJson(block: Block): string | null {
+  const shell = { ...block.sdtShell, ...blockLocks(block) }
+  return Object.keys(shell).length ? JSON.stringify(shell) : null
+}
+
 export function blockToPmNode(
   block: Block,
   rowCapTwips: number | null = null,
@@ -64,7 +71,7 @@ export function blockToPmNode(
           commentEnds: block.commentEnds ?? null,
           // a heading in a content control (a bibliography's title) carries the control's
           // shell like a paragraph, or regenerating it drops the control's opening tags
-          sdtShell: block.sdtShell ? JSON.stringify(block.sdtShell) : null,
+          sdtShell: shellJson(block),
           ...trackedAttrs(block),
           ...(block.rawPPr?.includes('<w:sectPr') && { sectionBreak: true }),
           ...formatAttrs(block.format, block.runs),
@@ -86,7 +93,7 @@ export function blockToPmNode(
           hiddenBookmarks: block.hiddenBookmarks ?? null,
           commentStarts: block.commentStarts ?? null,
           commentEnds: block.commentEnds ?? null,
-          sdtShell: block.sdtShell ? JSON.stringify(block.sdtShell) : null,
+          sdtShell: shellJson(block),
           ...trackedAttrs(block),
           ...(block.rawPPr?.includes('<w:sectPr') && { sectionBreak: true }),
           ...formatAttrs(block.format, block.runs),
@@ -104,7 +111,7 @@ export function blockToPmNode(
           hiddenBookmarks: block.hiddenBookmarks ?? null,
           commentStarts: block.commentStarts ?? null,
           commentEnds: block.commentEnds ?? null,
-          sdtShell: block.sdtShell ? JSON.stringify(block.sdtShell) : null,
+          sdtShell: shellJson(block),
           ...trackedAttrs(block),
           ...(block.rawPPr?.includes('<w:sectPr') && { sectionBreak: true }),
           ...formatAttrs(block.format, block.runs),
@@ -125,7 +132,8 @@ export function blockToPmNode(
         options.defaultRun,
       )
       // content-control member tables need the shell for chrome hit-testing
-      if (block.sdtShell) node.attrs = { ...node.attrs, sdtShell: JSON.stringify(block.sdtShell) }
+      const sdtShell = shellJson(block)
+      if (sdtShell) node.attrs = { ...node.attrs, sdtShell }
       return node
     }
     default:
@@ -134,6 +142,7 @@ export function blockToPmNode(
         type: 'docProtected',
         attrs: {
           docxIndex: block.docxIndex,
+          ...(blockLocks(block).locks && { sdtShell: shellJson(block) }),
           blockRevision: block.blockRevision ?? null,
           blockType: block.type,
           styleId: block.styleId ?? null,

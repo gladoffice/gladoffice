@@ -24,6 +24,26 @@ afterEach(async () => {
   vi.restoreAllMocks()
   document.body.replaceChildren()
 })
+it('Replace All leaves the text of a locked content control and replaces the rest', async () => {
+  const pr = '<w:sdtPr><w:id w:val="4"/><w:lock w:val="contentLocked"/></w:sdtPr>'
+  const { editor, fill, enter, button } = setup([
+    {
+      type: 'docParagraph',
+      content: [
+        { type: 'text', text: 'cat ' },
+        { type: 'text', text: 'cat', marks: [{ type: 'inlineSdt', attrs: { key: 1, pr } }] },
+        { type: 'text', text: ' cat' },
+      ],
+    },
+  ])
+  button('appReplace').click()
+  await tick()
+  await enter(await fill('.find-input', 'cat'))
+  await fill('input[aria-label="Replace with"]', 'dog')
+  button('appReplaceAll').click()
+  expect(editor.state.doc.textContent).toBe('dog cat dog')
+})
+
 function setup(
   content: JSONContent[] = [
     {

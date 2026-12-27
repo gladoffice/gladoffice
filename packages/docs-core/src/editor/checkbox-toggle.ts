@@ -4,6 +4,7 @@ import { Extension } from '@tiptap/core'
 import type { Mark as PmMark } from '@tiptap/pm/model'
 import { Plugin, TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state'
 import { sdtCheckboxGlyphs } from '@gladoffice/docx-engine'
+import { KEEPS_LOCKS } from './control-locks'
 import { TRACK_IGNORE } from './revisions'
 
 /**
@@ -60,7 +61,7 @@ export function toggleCheckboxAt(
   if (next === null) return null
   const tr = state.tr.replaceWith(from, from + glyph.length, state.schema.text(next, node.marks))
   tr.setSelection(TextSelection.create(tr.doc, from + next.length))
-  return tr.setMeta(TRACK_IGNORE, true).setMeta('addToHistory', true)
+  return tr.setMeta(TRACK_IGNORE, true).setMeta(KEEPS_LOCKS, true).setMeta('addToHistory', true)
 }
 
 export const CheckboxToggleExtension = Extension.create<object, CheckboxToggleStorage>({

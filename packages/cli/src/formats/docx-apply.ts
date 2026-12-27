@@ -166,6 +166,8 @@ export async function applyDocOps(
     const blocksBefore = doc.editor.state.doc
     const changesBefore = opts.trackAuthor ? recordedChanges(blocksBefore) : ''
     let ownPath = true
+    const locks = doc.editor.storage.controlLocks
+    locks.refused = null
     const fieldError =
       unknownFieldError(name, sent, fields.get(name)) ??
       ('error' in resolved ? String(resolved.error) : insideFieldError(doc, op))
@@ -253,6 +255,11 @@ export async function applyDocOps(
     // results only gets this op when it applied
     const last = results[results.length - 1]
     if (last?.index !== index) continue
+    if (locks.refused) {
+      results.pop()
+      rejected(locks.refused)
+      continue
+    }
     last.output += blockShift(blocksBefore, doc)
     // the ops above that do not run in the in-app executor, which says this itself
     if (opts.trackAuthor && ownPath && recordedChanges(doc.editor.state.doc) === changesBefore)

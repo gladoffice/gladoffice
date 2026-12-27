@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // What the reader asks of a paragraph besides its text (docs/spec/docs-source-roundtrip.md).
 import { IMAGE_RUN_CHILDREN } from '../parse-props'
-import { sdtMeta } from '../parse-sdt'
 import type { RevisionInfo, Run, TableParagraph } from '../types'
 import { attrsOf, childrenOf, findChild, nameOf, serializeXNode, type XNode } from '../xml-utils'
+import { controlLock, lockedAmong, type ControlLock } from './control-locks'
 import { holdsParagraphs, isRepeatingItem } from './inline-sdt'
 
 /** a tracked change around content of the paragraph; one inside an equation is the equation's own */
@@ -105,6 +105,7 @@ export function cellParaControls(tc: XNode): Map<XNode, NonNullable<TableParagra
     node: XNode,
     control?: NonNullable<TableParagraph['control']>,
     holds = false,
+    around: ControlLock[] = [],
   ): void => {
     // text nodes (indentation) have no element name
     const kids = childrenOf(node).filter((child) => nameOf(child) !== undefined)
@@ -123,9 +124,11 @@ export function cellParaControls(tc: XNode): Map<XNode, NonNullable<TableParagra
         if (!content) return
         const sdtPr = findChild(child, 'w:sdtPr')
         const prXml = sdtPr ? serializeXNode(sdtPr) : ''
-        const { alias, tag } = sdtMeta(prXml)
+        const own = controlLock(prXml)
+        const levels = [...around, own]
         const item = isRepeatingItem(prXml) ? { item: true as const } : {}
-        visit(content, { alias: alias || tag, group: groups++, ...item }, holdsParagraphs(prXml))
+        const inner = { alias: own.name, group: groups++, ...item, ...lockedAmong(levels) }
+        visit(content, inner, holdsParagraphs(prXml), levels)
       }
     })
   }

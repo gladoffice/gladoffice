@@ -1288,6 +1288,46 @@ Tests (`packages/docs-core/tests/docx-data-binding.test.ts`):
   there but two, where the editor changed the control's text (a crafted check box whose text is
   not its glyph, `text-bind-parity`; a control split around a tracked change, `34b-tracked`).
 
+### 16.1 Locks of content controls
+
+A control's `w:lock` holds in the body for every edit: the person's, the assistant's and the
+CLI's (decision 2026-12-27: as Word does). One transaction filter keeps it
+(`docs-core/src/editor/control-locks.ts`); no command checks for itself.
+
+| `w:lock`           | Its content      | The control               |
+| ------------------ | ---------------- | ------------------------- |
+| none, `unlocked`   | can be edited    | can be deleted            |
+| `sdtLocked`        | can be edited    | cannot be deleted         |
+| `contentLocked`    | cannot be edited | can be deleted as a whole |
+| `sdtContentLocked` | cannot be edited | cannot be deleted         |
+
+Sources: ISO/IEC 29500-1, `w:lock` and `ST_Lock`; Microsoft Learn, `ContentControl.LockContents`,
+`ContentControl.LockContentControl`, "Change the Editability of a Content Control" and "How to:
+Protect parts of documents by using content controls". The last says that the text of a group
+can be neither edited nor formatted, while the controls in it stay editable unless they have a
+lock of their own.
+
+- Loading, layout, Undo and Redo, field updates and accepting or rejecting changes pass.
+- Replace All and `findReplace` leave the locked places and do the others; `findReplace` says how many.
+- A refused op or tool of the assistant or of `docs apply` names the control and its lock. The
+  editor refuses the person's edit without a notice.
+
+Word's documentation does not say what happens in these cases, so they stay as they were:
+a format given to more than the locked control; accepting and rejecting changes, comments and
+bookmarks in locked content; controls around table rows or cells.
+
+Acceptance (`apps/docs/tests/control-locks.test.ts`, `svelte-find.test.ts`,
+`packages/cli/tests/docx-control-locks.test.ts`):
+
+- `keeps its text and format, and the text beside it can be edited`
+- `with sdtLocked takes text and keeps the control; unlocked, both go`
+- `with contentLocked goes as a whole, and with sdtContentLocked does not`
+- `a group keeps its own text, and the controls in it can be filled in`
+- `Undo, new content, Accept All and a field update pass the locks`
+- `findReplace leaves the locked places and names them`
+- `Replace All leaves the text of a locked content control and replaces the rest`
+- `docs apply names the lock that refuses an op, and findReplace does the other places`
+
 ## 17. New documents are Word 2013 documents
 
 Word opens a docx without `w:compatSetting compatibilityMode` in Compatibility Mode (the

@@ -12,6 +12,7 @@ export {
   unwrapBlockRevision,
 } from './block-revision-xml'
 export { PLUGIN_CITATION_FIELD_RE, RUN_GROUP_FIELD_RE } from './citation-fields'
+export { blockLocks, controlLock, type ControlLock } from './control-locks'
 export type { DocumentPass } from './document-pass'
 export { holdsParagraphs } from './inline-sdt'
 export { drawingRunImage, hfDrawingImage } from './drawing-images'

@@ -3,6 +3,7 @@
 import { ScriptFonts } from './script-fonts'
 import { PressSelectionSync } from './press-selection'
 import { Extension } from '@tiptap/core'
+import { ControlLocks } from './control-locks'
 import { StreamingTailGuardExtension } from './streaming-tail-guard'
 import { Gapcursor } from '@tiptap/extensions'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
@@ -233,6 +234,7 @@ export const AutoLinkOnDelimiter = Extension.create({
 // pasted HTML fills no attribute unless its parseHTML validates it (html-inert.ts)
 export const editorExtensions = withHtmlInertAttributes([
   StreamingTailGuardExtension,
+  ControlLocks,
   ScriptFonts,
   DocDocument,
   DocText,

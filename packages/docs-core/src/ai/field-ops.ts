@@ -3,6 +3,7 @@
 import type { Mark, Node as PmNode } from '@tiptap/pm/model'
 import type { Op, OpResult, RunEnv, Target, TopBlock } from './ops'
 import type { MoreOpRun } from './more-op-catalog'
+import { FIELD_UPDATE } from '../editor/control-locks'
 import { dateResult, switchOf } from '../editor/date-field'
 import { toBase26Letters, toRoman } from '@gladoffice/i18n/numbering'
 import { fieldMarks } from '../editor/field-codes'
@@ -423,6 +424,7 @@ function fieldRuns(doc: PmNode): FieldRun[] {
 
 function runUpdateFields(op: Op, env: RunEnv): OpResult {
   const { tr, schema } = env
+  tr.setMeta(FIELD_UPDATE, true)
   const now = new Date()
   const scope = (op.scope as (typeof SCOPES)[number] | undefined) ?? 'all'
   const runs = fieldRuns(tr.doc)

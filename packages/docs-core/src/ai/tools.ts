@@ -238,14 +238,19 @@ export function executeTool(
     (track || editor.storage.trackChanges?.enabled) && !NOT_CONTENT.test(call.name)
       ? recordedChanges(editor.state.doc)
       : null
+  const locks = editor.storage.controlLocks
+  const { doc } = editor.state
+  if (locks) locks.refused = null
   const noted = (exec: ToolExecution): ToolExecution =>
-    tracked === null ||
-    exec.isError ||
-    (call.name === 'apply_ops' && !exec.mutated) ||
-    exec.output.includes(UNTRACKED_NOTE) ||
-    recordedChanges(editor.state.doc) !== tracked
-      ? exec
-      : { ...exec, output: `${exec.output}\n${UNTRACKED_NOTE}` }
+    locks?.refused && !exec.isError
+      ? { ...fail(call.name, locks.refused), mutated: editor.state.doc !== doc }
+      : tracked === null ||
+          exec.isError ||
+          (call.name === 'apply_ops' && !exec.mutated) ||
+          exec.output.includes(UNTRACKED_NOTE) ||
+          recordedChanges(editor.state.doc) !== tracked
+        ? exec
+        : { ...exec, output: `${exec.output}\n${UNTRACKED_NOTE}` }
   // Async tools take a separate Promise branch; the other sync tools keep returning
   // synchronously (doesn't break existing tests).
   if (
@@ -275,7 +280,7 @@ export function executeTool(
       (error: Error) => fail(call.name, `nothing was changed: ${error.message}`),
     )
   if (call.name === 'write_document')
-    return writeDocument(editor, call, numIds, track, signal, writer)
+    return writeDocument(editor, call, numIds, track, signal, writer).then(noted)
   if (call.name === 'set_watermark' && typeof call.input.image === 'string')
     return setPictureWatermark(editor, call, signal, extras)
       .then(noted)

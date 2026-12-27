@@ -16,6 +16,7 @@ import type { Lang } from '@gladoffice/i18n'
 import { regionLocale } from '@gladoffice/platform/region'
 import { textOrder } from '@gladoffice/platform/text-order'
 import type { TFunc } from '../i18n/locale'
+import { FIELD_UPDATE } from './control-locks'
 import { cellOf, insertBlock, insertInline } from './place'
 import { collectTocEntries, tocTables, xmlOfNode } from './toc-field'
 
@@ -106,7 +107,8 @@ export function updateReferencesToc(
         fieldDisplay: { kind: 'pageBreak' },
       },
     })
-  editor.chain().focus().deleteRange({ from, to }).insertContentAt(from, nodes).run()
+  const update = editor.chain().focus().setMeta(FIELD_UPDATE, true)
+  update.deleteRange({ from, to }).insertContentAt(from, nodes).run()
 }
 export function insertReferenceCitation(editor: Editor, source: SourceInfo, at?: number) {
   insertAt(editor, { type: 'text', text: citationText(source) }, at, insertInline)

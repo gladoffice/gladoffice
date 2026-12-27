@@ -27,6 +27,7 @@ import { insertInlineField } from './inline-field-actions'
 import type { Mark as PmMark } from '@tiptap/pm/model'
 import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import type { DocumentState } from './document-state.svelte'
+import { FIELD_UPDATE } from '@gladoffice/docs-core/editor/control-locks'
 import { fieldMarks } from '@gladoffice/docs-core/editor/field-codes'
 import type { DocumentEditor } from './document-editor.svelte'
 import type { DocumentHf } from './document-hf.svelte'
@@ -288,7 +289,7 @@ export function createDocumentSections(
       for (const j of jobs.sort((a, b) => b.from - a.from)) {
         tr = tr.replaceWith(j.from, j.to, state.schema.text(j.text, [...j.marks]))
       }
-      view.dispatch(tr)
+      view.dispatch(tr.setMeta(FIELD_UPDATE, true))
       setStatus(t('appFieldsUpdated', { n: jobs.length }))
     }
   })

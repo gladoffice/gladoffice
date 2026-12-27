@@ -10,6 +10,7 @@ import { styleOpDefs, type AiStyleAccess } from './style-ops'
 import { tableOpDefs } from './table-ops'
 import { loadedPlace, moreOpDefs } from './more-op-catalog'
 import type { PendingNumberingPort } from '../editor/pending-numbering'
+import { lockRefusal } from '../editor/control-locks'
 import { withTrackRecorder } from '../editor/revisions'
 import { MAKES_3D, model3dOpDefs } from './model3d-op-catalog'
 import { FEATURE_3D } from '@gladoffice/platform/features'
@@ -726,8 +727,12 @@ export function executeOps(editor: Editor, given: unknown, ctx: OpContext = {}):
       const result = def.apply(resolved, { tr, schema, sel, ctx, editor })
       carryNumbers(tr, done)
       results.push(result)
-      if (tr.steps.length > done)
-        edits.push({ name: `op #${ops.indexOf(op)} ${op.op}`, before, steps: tr.steps.slice(done) })
+      const steps = tr.steps.slice(done)
+      const name = `op #${ops.indexOf(op)} ${op.op}`
+      const edit = { before, doc: tr.doc, steps, mapping: tr.mapping.slice(done) }
+      const refusal = ctx.source !== 'ui' && op.op !== 'updateFields' && lockRefusal(edit)
+      if (refusal) return failure(`${name}: ${refusal}`)
+      if (steps.length) edits.push({ name, before, steps })
       if (result.report && ctx.source !== 'ui')
         reports.push(
           `op #${ops.indexOf(op)} ${op.op}: ${typeof result.report === 'string' ? result.report : result.report()}`,

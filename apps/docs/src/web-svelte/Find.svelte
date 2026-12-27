@@ -7,6 +7,7 @@
   import { placesLeft } from '@gladoffice/docs-core/ai/find-places'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import { replaceText } from '@gladoffice/docs-core/editor/caret-marks'
+  import { locksAllow } from '@gladoffice/docs-core/editor/control-locks'
   import {
     RESULTS_LIST_CAP,
     compileFind,
@@ -214,7 +215,11 @@
     search.flush()
     const current = search.state
     if (current.scanning || (!current.matches.length && !(all && elsewhere.length))) return
-    const matches = all ? [...current.matches].reverse() : [current.matches[current.index]]
+    const matches = all
+      ? current.matches
+          .filter((match) => locksAllow(editor.state.doc, (tr) => applyReplacement(tr, match)))
+          .reverse()
+      : [current.matches[current.index]]
     if (matches.length)
       editor.commands.command(({ tr }) => {
         for (const match of matches) applyReplacement(tr, match)

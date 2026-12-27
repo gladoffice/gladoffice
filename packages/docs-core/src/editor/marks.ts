@@ -17,6 +17,7 @@ import { isEastAsianFontName } from '../font-list'
 import { t } from '../i18n/locale'
 import { dkBackground } from './dark-page'
 import { runBorderDecls } from './run-border'
+import { locksAllow } from './control-locks'
 import { fillInk } from './shading-ink'
 import { safeLinkHref } from './link-actions'
 import { pasteReader } from './paste-source'
@@ -582,7 +583,10 @@ export const InlineSdtMark = Mark.create({
         props: {
           handleTextInput(view, from, to, text) {
             const { state } = view
-            const held = from < to ? state.doc.nodeAt(from)?.marks : state.storedMarks
+            let held = from < to ? (state.doc.nodeAt(from)?.marks ?? null) : state.storedMarks
+            // at the end of a control in a locked group, only the control takes text
+            if (from === to && !locksAllow(state.doc, (tr) => tr.insertText(text, from)))
+              held = state.doc.resolve(from).nodeBefore?.marks ?? null
             const sdt = held && type.isInSet(held)
             if (!sdt) return false
             let inside = true
