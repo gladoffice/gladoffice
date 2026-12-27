@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
+import { closeHistory } from '@tiptap/pm/history'
 import { TextSelection } from '@tiptap/pm/state'
 import {
   BLANK_BULLET_NUM_ID,
@@ -11,7 +12,11 @@ import {
   saveDocx,
 } from '@gladoffice/docx-engine'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
-import { buildDocContext, getSelectionScope } from '@gladoffice/docs-core/ai/protocol'
+import {
+  serializeRangeToHtml,
+  buildDocContext,
+  getSelectionScope,
+} from '@gladoffice/docs-core/ai/protocol'
 import { executeTool } from '@gladoffice/docs-core/ai/tools'
 
 /**
@@ -402,4 +407,63 @@ describe('replace_blocks keeps the replaced blocks formatting (issue #175)', () 
       color: '333333',
     })
   })
+})
+
+it('a protected picture stays a picture beside a rewritten word', async () => {
+  const { editor } = await createEditor([
+    para('First'),
+    { type: 'docProtected', attrs: { blockType: 'image', label: 'Map', docxIndex: 1 } },
+    para('Last'),
+  ])
+  editor.view.dispatch(closeHistory(editor.state.tr))
+  const before = editor.state.doc
+  await replaceBlocks(editor, 0, 2, serializeRangeToHtml(editor, 0, 2).replace('First', 'Start'))
+  expect(editor.state.doc.child(1).eq(before.child(1))).toBe(true)
+  expect(editor.state.doc.textContent).toBe('StartLast')
+  editor.commands.undo()
+  expect(editor.state.doc.eq(before)).toBe(true)
+})
+
+it('a blank paragraph keeps its page break between rewritten paragraphs', async () => {
+  const { editor } = await createEditor([
+    para('First'),
+    { type: 'docParagraph', attrs: { pageBreakBefore: true } },
+    para('Last'),
+  ])
+  await replaceBlocks(editor, 0, 2, serializeRangeToHtml(editor, 0, 2).replace('Last', 'End'))
+  expect(
+    blocks(editor).map((b) => [b.content?.[0]?.text, b.attrs.pageBreakBefore === true]),
+  ).toEqual([
+    ['First', false],
+    [undefined, true],
+    ['End', false],
+  ])
+})
+
+it('an unchanged paragraph keeps its inline control beside a rewritten word', async () => {
+  const { editor } = await createEditor([
+    {
+      type: 'docParagraph',
+      content: [
+        { type: 'text', text: 'By ' },
+        {
+          type: 'text',
+          text: 'Lily',
+          marks: [{ type: 'inlineSdt', attrs: { key: 3, pr: '<w:sdtPr/>' } }],
+        },
+      ],
+    },
+    para('Spring'),
+  ])
+  await replaceBlocks(editor, 0, 1, serializeRangeToHtml(editor, 0, 1).replace('Spring', 'Winter'))
+  expect(editor.state.doc.textContent).toBe('By LilyWinter')
+  expect(blocks(editor)[0].content?.[1]?.marks).toContainEqual(
+    expect.objectContaining({ type: 'inlineSdt' }),
+  )
+})
+
+it('a rewritten paragraph keeps tabs and nonbreaking spaces', async () => {
+  const { editor } = await createEditor([para('Red\t12\u00a0kg  net')])
+  await replaceBlocks(editor, 0, 0, serializeRangeToHtml(editor, 0, 0).replace('Red', 'Blue'))
+  expect(editor.state.doc.textContent).toBe('Blue\t12\u00a0kg  net')
 })

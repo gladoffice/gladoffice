@@ -13,6 +13,7 @@ import {
   sameBlockRole,
   withoutHeldMarks,
 } from './inherit-formatting'
+import { serializeBlocks } from './protocol/serialize'
 import { withHeadingStyles } from './heading-style'
 import { withTrackRecorder } from '../editor/revisions'
 import { countWords } from '../word-count'
@@ -312,7 +313,6 @@ export function inheritBlockFormatting(
       templates.push({ node, at: i, equations: currentEquations(node) })
     else if (node.type.name === 'docTable') tables.push({ node, at: i })
   }
-  if (templates.length === 0 && tables.length === 0) return nodes
   const nested = nodes.some(({ type, attrs }) => type === 'docListItem' && attrs?.ilvl)
   const listBase = nested
     ? Number(templates.find(({ node }) => node.type.name === 'docListItem')?.node.attrs.ilvl ?? 0)
@@ -322,7 +322,20 @@ export function inheritBlockFormatting(
   // document index of the last block whose docxIndex was lent
   let lastAnchored = -1
   const used = new Set<number>()
-  return nodes.map((next) => {
+  const aligned = anchors && nodes.length === endIndex - startIndex + 1
+  return nodes.map((next, index) => {
+    const at = startIndex + index
+    const old = aligned ? doc.child(at) : null
+    // A picture or field reads as a description. Writing that description as text destroys it.
+    if (
+      old?.type.name === 'docProtected' &&
+      !isTrackedDeleted(old) &&
+      at > lastAnchored &&
+      serializeBlocks([old.toJSON()], styles) === serializeBlocks([next], styles)
+    ) {
+      lastAnchored = at
+      return old.toJSON()
+    }
     if (next.type === 'docTable') {
       const table = tables[tableCursor]
       if (!table) return next
@@ -349,6 +362,15 @@ export function inheritBlockFormatting(
     // order lends its formatting but not its docxIndex
     const anchor = anchors && templates[j].at > lastAnchored
     if (anchor) lastAnchored = templates[j].at
+    // Inline controls, note marks and pictures have no spelling in the assistant's HTML.
+    if (
+      anchor &&
+      templates[j].at === at &&
+      old &&
+      next.type !== 'docListItem' &&
+      serializeBlocks([old.toJSON()], styles) === serializeBlocks([next], styles)
+    )
+      return old.toJSON()
     return inheritFrom(templates[j].node, next, {
       anchor,
       first,

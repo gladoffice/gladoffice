@@ -381,6 +381,19 @@ describe('replace_blocks keeps a rewritten table formatted like the table it rep
     expect(saved.rows[1][1].paras).toEqual(['2nd'])
   })
 
+  it('markup laid out over several lines adds no spaces to the cells', async () => {
+    const { editor } = await open(HMERGED_TABLE)
+    await replaceBlocks(
+      editor,
+      0,
+      0,
+      '<table>\n  <tr>\n    <th colspan="2">\n      Quarter\n    </th>\n  </tr>\n  <tr>\n    <td>\n      Income<br>\n      net\n    </td>\n    <td>100</td>\n  </tr>\n  <tr><td>Cost</td><td>60</td></tr>\n</table>',
+    )
+    const [table] = blocks(editor)
+    expect(cellText(table, 0, 0)).toBe('Quarter')
+    expect(cellAt(table, 1, 0).content!.map((p) => p.content?.[0].text)).toEqual(['Income', 'net'])
+  })
+
   it('a merged table written back with its spans keeps every text in its column', async () => {
     for (const [xml, last] of [
       [MERGED_TABLE, 1],
@@ -580,4 +593,18 @@ describe('replace_blocks keeps a rewritten table formatted like the table it rep
     expect(para.attrs.docxIndex).toBe(beforePara.attrs.docxIndex)
     expect(para.content![0].text).toBe('Below the table.')
   })
+})
+
+it('a changed cell keeps its leading and trailing blank paragraphs', async () => {
+  const { editor, parsed } = await open(
+    '<w:tbl><w:tblGrid><w:gridCol w:w="4000"/></w:tblGrid><w:tr><w:tc><w:p/><w:p><w:r><w:t>Rain</w:t></w:r></w:p><w:p/></w:tc></w:tr></w:tbl>',
+  )
+  await replaceBlocks(editor, 0, 0, serializeRangeToHtml(editor, 0, 0).replace('Rain', 'Snow'))
+  expect((await saveAndReparse(editor, parsed)).rows[0][0].paras).toEqual(['', 'Snow', ''])
+})
+
+it('a changed cell keeps its text spacing', async () => {
+  const { editor, parsed } = await open(STYLED_TABLE.replace('Revenue', 'Revenue  per\u00a0day'))
+  await replaceBlocks(editor, 0, 0, serializeRangeToHtml(editor, 0, 0).replace('Revenue', 'Cost'))
+  expect((await saveAndReparse(editor, parsed)).rows[1][0].paras).toEqual(['Cost  per\u00a0day'])
 })

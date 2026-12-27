@@ -96,7 +96,7 @@ function parseInline(element: Node, marks: PmMark[]): PmNode[] {
   const nodes: PmNode[] = []
   element.childNodes.forEach((child) => {
     if (child.nodeType === Node.TEXT_NODE) {
-      const text = (child.textContent ?? '').replace(/\s+/g, ' ')
+      const text = (child.textContent ?? '').replace(/ *\n\s*/g, ' ')
       if (text)
         nodes.push({ type: 'text', text, ...(marks.length > 0 ? { marks: [...marks] } : {}) })
       return
@@ -209,7 +209,8 @@ function cellParas(cell: Element, bold: boolean): Pick<TableCell, 'paras' | 'ric
   const formulas: Run[] = []
   let current = ''
   const push = () => {
-    paras.push(current.replace(/\s+/g, ' ').trim())
+    // a line break of the markup is no text at either end of a cell's line
+    paras.push(current.replace(/^\s*\n\s*|\s*\n\s*$/g, '').replace(/ *\n\s*/g, ' '))
     current = ''
   }
   const walk = (node: Node) => {
@@ -235,10 +236,9 @@ function cellParas(cell: Element, bold: boolean): Pick<TableCell, 'paras' | 'ric
     })
   }
   walk(cell)
-  if (current.trim()) push()
-  const out = paras.filter((p, i) => p !== '' || (i > 0 && i < paras.length - 1))
-  if (formulas.length === 0) return { paras: out.length > 0 ? out : [''] }
-  const richParas = out.map((para) => ({
+  if (current || cell.lastChild?.nodeName === 'BR') push()
+  if (formulas.length === 0) return { paras: paras.length > 0 ? paras : [''] }
+  const richParas = paras.map((para) => ({
     runs: para
       .split(/(\uFFFC)/)
       .filter(Boolean)
@@ -394,7 +394,7 @@ export function parseHtmlFragment(
       pushFormula(el)
     } else {
       const inline = parseInline(el, [])
-      if (inline.length > 0) out.push(blockNode('docParagraph', {}, inline))
+      if (tag === 'p' || inline.length > 0) out.push(blockNode('docParagraph', {}, inline))
     }
   })
   return out

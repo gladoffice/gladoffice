@@ -696,6 +696,15 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   measured on the document before and after, not kept as a list of ops:
   `an edit Track Changes cannot record says so`. When one call holds several ops, the
   answer names the ops concerned: `in one call, only the ops Track Changes cannot record are named`.
+- In an untracked HTML rewrite, a protected block or paragraph returned unchanged at
+  the same position keeps its original content. Explicit blank paragraphs, spaces and
+  cell breaks survive a change to nearby text.
+  `a protected picture stays a picture beside a rewritten word`,
+  `a blank paragraph keeps its page break between rewritten paragraphs`,
+  `an unchanged paragraph keeps its inline control beside a rewritten word`,
+  `a rewritten paragraph keeps tabs and nonbreaking spaces`,
+  `a changed cell keeps its leading and trailing blank paragraphs`,
+  `a changed cell keeps its text spacing`.
 - A tracked rewrite, insertion or replacement is a plain edit under Track Changes with the agent's
   name, so it looks and settles as the same edit of a user (docs-word-fidelity.md, 10):
   `that writes in an empty paragraph leaves nothing after Reject All`.

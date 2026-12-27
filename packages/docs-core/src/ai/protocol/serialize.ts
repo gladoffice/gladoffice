@@ -233,7 +233,7 @@ const targetsOf = (node: PmNode): string =>
     .map((name) => `<span id="${escapeHtml(name)}"></span>`)
     .join('')
 
-function serializeBlocks(
+export function serializeBlocks(
   children: PmNode[],
   styles?: StyleNames,
   inlineSel?: (index: number) => InlineSelection | undefined,
