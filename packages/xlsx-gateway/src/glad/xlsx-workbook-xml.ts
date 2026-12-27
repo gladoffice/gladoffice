@@ -172,3 +172,8 @@ export function editDefinedNameBodies(
     }),
   )
 }
+
+export function workbookDate1904(xml: string): boolean {
+  const value = workbookElements(xml, ['workbookPr'])[0]?.attributes.get('date1904')
+  return value === '1' || value === 'true'
+}

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { editSheetReferences, scanSheetRanges } from './sheet-references'
 import type { CellCoordinates } from '../domain/cell-address'
 import type { Area } from './move-references'
 
@@ -115,3 +116,44 @@ export const withStoredRows = (formula: string): string =>
     if (!rest) return rest === '' ? `${table}[#This Row]` : undefined
     return `${table}[[#This Row],${rest.startsWith('[') ? rest : `[${rest}]`}]`
   })
+
+// IronCalc accepts references as names. A named table sum can instead go straight
+// into the calculation copy. Other expressions need the file's cached result.
+export function namedFormulas(
+  sheets: readonly string[],
+  names: { name: string; formula: string; sheetIndex?: number | undefined }[],
+) {
+  const definitions = new Map<string, string | null>()
+  for (const { name, formula, sheetIndex } of names) {
+    if (name.startsWith('_xlnm.')) continue
+    const scope = sheetIndex === undefined ? '' : sheets[sheetIndex]
+    const body = formula.replace(/^=/, '')
+    const range = scanSheetRanges(body)[0]
+    const reference = range?.first.address && range.start === 0 && range.end === body.length
+    const sum =
+      /^SUM\(\?\)$/i.test(
+        editTableReferences(body, (_, asked) => {
+          const { parts, columns } = tableRequest(asked)
+          return !parts.length && columns.length === 1 ? '?' : undefined
+        }),
+      ) && body.includes('[')
+    definitions.set((scope + '!' + name).toLowerCase(), reference ? '' : sum ? body : null)
+  }
+  if (!definitions.size) return
+  return (formula: string, home: string) => {
+    let held = false
+    const result = editSheetReferences(
+      formula,
+      ({ name, qualifier, external, end }) => {
+        if (!name || external || /^\s*\(/.test(formula.slice(end))) return
+        const local = ((qualifier?.first ?? home) + '!' + name).toLowerCase()
+        const key = definitions.has(local) ? local : '!' + name.toLowerCase()
+        const body = definitions.get(key)
+        if (body === null) held = true
+        return body || undefined
+      },
+      true,
+    )
+    return held ? null : result
+  }
+}

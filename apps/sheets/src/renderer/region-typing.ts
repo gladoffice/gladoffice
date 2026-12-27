@@ -10,6 +10,7 @@ import {
   type ICellData,
 } from '@univerjs/core'
 import { AFTER_CELL_EDIT, BEFORE_CELL_EDIT, SheetInterceptorService } from '@univerjs/sheets'
+import { DATE_1904_OFFSET, isCalendarDatePattern } from '@gladoffice/sheets-core/number-format'
 import { regionFormats, type RegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { csvAmount, regionValue, type RegionValue } from '@gladoffice/sheets-core/region-input'
 import type { UniverRuntime } from './univer-state'
@@ -17,7 +18,6 @@ import type { UniverRuntime } from './univer-state'
 type Cell = ICellData | null | undefined
 
 const EN_NUMBER = /^-?\d*\.?\d+(?:e[+-]?\d+)?%?$/i
-const DAYS_1904 = 1462
 // digits alone, with a sign, an exponent or a percent; a time; a month and its four-digit year
 const PLAIN =
   /^(?:[+-]?\d+(?:e[+-]?\d+)?\s*%?|\d\d?(?::\d\d?){0,2}(?:\s*[ap]m?)?|\d{4}-\d\d?|\d\d?-\d{4})$/i
@@ -71,8 +71,14 @@ export function regionTypedCell(cell: Cell, pattern: string | undefined, date190
   if (asText) return { ...cell, ...(cell.f && { v: typed, f: null }), t: CellValueType.STRING }
   if (typed.startsWith('=') || richText(cell)) return cell
   const text = typed.trim()
-  const read = regionValue(text, true)
-  if (!read && (sameEverywhere(text) || !getNumfmtParseValueFilter(text))) return cell
+  let read = regionValue(text, true)
+  if (!read && sameEverywhere(text)) {
+    if (!date1904) return cell
+    const parsed = getNumfmtParseValueFilter(text)
+    if (!parsed?.z || !isCalendarDatePattern(parsed.z)) return cell
+    read = { v: Number(parsed.v), z: parsed.z }
+  }
+  if (!read && !getNumfmtParseValueFilter(text)) return cell
   if (!read) return { ...cell, t: CellValueType.FORCE_STRING }
   const { p: _, ...rest } = cell
   return numberCell(rest, read, pattern, date1904)
@@ -86,10 +92,10 @@ export function numberCell(
   date1904: boolean,
 ): ICellData {
   // a duration (`[h]:mm`) and a time of day are no dates
-  const isDate = read.z !== undefined && numfmt.getFormatInfo(read.z).type.startsWith('date')
+  const isDate = read.z !== undefined && isCalendarDatePattern(read.z)
   const value: ICellData = {
     ...rest,
-    v: isDate && date1904 ? read.v - DAYS_1904 : read.v,
+    v: isDate && date1904 ? read.v - DATE_1904_OFFSET : read.v,
     t: CellValueType.NUMBER,
   }
   // as Univer does: a format only where the cell has none or one of another kind

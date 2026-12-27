@@ -17,6 +17,7 @@ import {
   type FillSpec,
   type StyleColor,
 } from '@gladoffice/xlsx-gateway/domain/style-color'
+import { workbookDate1904 } from '@gladoffice/xlsx-gateway/glad/xlsx-workbook-xml'
 import { lazyEntrySource } from '@gladoffice/xlsx-gateway/glad/basic-workbook'
 import type { CellEdit, EntrySource } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import {
@@ -139,7 +140,7 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
     tableNames,
     tables,
     sheets: states,
-    date1904: /<workbookPr\b[^>]*\bdate1904="(?:1|true)"/.test(workbook),
+    date1904: workbookDate1904(workbook),
   }
 }
 

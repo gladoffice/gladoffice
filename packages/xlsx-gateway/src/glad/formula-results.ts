@@ -17,6 +17,9 @@ import {
   xsdUnsignedInt,
   type XmlTag,
 } from '@gladoffice/platform/xml-tag'
+import { definedNameSpans } from './xlsx-workbook-xml'
+import { namedFormulas } from './table-references'
+import { decodeXmlText } from '../gateway/xlsx-escapes'
 import { canonicalPart, NonCanonicalPart, packagePart } from './canonical-xml'
 import type { EntrySource } from '../gateway/xlsx-gateway'
 import { ensureFullCalcOnLoad, hasFullCalcOnLoad } from './full-calc'
@@ -214,6 +217,7 @@ export function shiftedRanges(ranges: readonly Area[], ops: readonly StructuralO
 }
 
 export interface StripOptions {
+  readonly holdName?: (formula: string) => boolean
   /** the cells this save wrote, as `${row}|${column}`, 1-based (the stripper's coordinates) */
   readonly written?: ReadonlySet<string>
   /** ranges this save wrote whole (constant fills), 1-based; a cell inside one counts as written */
@@ -341,6 +345,7 @@ export function formulaResultsStripper(options: StripOptions = {}): (xml: string
         }
         if (tag.depth !== cell.tag.depth + 1 || !ours(tag)) continue
         if (tag.kind === 'start' && tag.local === 'f') {
+          if (options.holdName && !tag.selfClosing) cell.open = tag.end
           cell.formula = true
           cell.held = held.has(cell.row, cell.column)
           const type = attributeValue(tag, 't')
@@ -367,6 +372,10 @@ export function formulaResultsStripper(options: StripOptions = {}): (xml: string
                 text: startTagText(xml, tag, { ref: own }),
               }
           }
+        } else if (tag.local === 'f' && cell.open !== undefined) {
+          if (!cell.anchor && options.holdName?.(decodeXmlText(xml.slice(cell.open, tag.start))))
+            cell.held = true
+          cell.open = undefined
         } else if (tag.local === 'v' || tag.local === 'is') {
           if (tag.kind === 'start' && tag.selfClosing)
             cell.drops.push({ local: tag.local, from: tag.start, to: tag.end })
@@ -501,6 +510,14 @@ export async function sheetStripOptions(
     bottom: area.bottom + 1,
     right: area.right + 1,
   })
+  const expand = namedFormulas(
+    now.names,
+    definedNameSpans(await saved.readText(now.workbook)).map((n) => ({
+      name: n.name,
+      formula: n.text,
+      sheetIndex: n.localSheetId,
+    })),
+  )
   const plan = new Map<string, StripOptions>()
   for (const sheet of now.worksheets) {
     const from = originalNameOf.get(fold(sheet))
@@ -532,6 +549,12 @@ export async function sheetStripOptions(
     const held = (added ? (added.held ?? []) : (batch?.held?.get(from!) ?? [])).map(toStripper)
     plan.set(sheet, { written, filled, former, held, dynamic })
   }
+  if (expand)
+    for (const [name, path] of now.sheets) {
+      const options = plan.get(path)
+      if (options)
+        plan.set(path, { ...options, holdName: (formula) => expand(formula, name) === null })
+    }
   return plan
 }
 

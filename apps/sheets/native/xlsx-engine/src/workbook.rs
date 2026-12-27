@@ -25,6 +25,10 @@ pub(crate) fn read_sheet_declarations(
     let mut date_1904 = false;
     loop {
         match reader.read_event()? {
+            // x15:workbookPr in extension data has no date system.
+            Event::Start(element) if element.local_name().as_ref() == "extLst" => {
+                reader.read_to_end(element.name())?;
+            }
             Event::Start(element) | Event::Empty(element)
                 if element.local_name().as_ref() == "workbookPr" =>
             {

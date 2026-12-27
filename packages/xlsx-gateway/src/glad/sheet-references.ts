@@ -262,10 +262,11 @@ export function scanSheetRanges(formula: string, all = false): SheetRange[] {
 export function editSheetReferences(
   formula: string,
   edit: (reference: SheetReference) => string | undefined,
+  all = false,
 ): string {
   let result = ''
   let at = 0
-  for (const reference of scanSheetReferences(formula)) {
+  for (const reference of scanSheetReferences(formula, all)) {
     const replacement = edit(reference)
     if (replacement === undefined) continue
     result += formula.slice(at, reference.start) + replacement

@@ -6,7 +6,7 @@ import { textFunction } from '@gladoffice/sheets-core/display-text'
 import { readChartAxes } from '@gladoffice/sheets-core/chart-axes'
 import type { OpenedWorkbook } from './xlsx'
 import { MINIMAL_STYLESHEET_XML } from '@gladoffice/xlsx-gateway/gateway/xlsx-default-styles'
-import { nameOwnTable } from '@gladoffice/xlsx-gateway/glad/table-references'
+import { nameOwnTable, namedFormulas } from '@gladoffice/xlsx-gateway/glad/table-references'
 import { lazyEntrySource } from '@gladoffice/xlsx-gateway/glad/basic-workbook'
 import { at } from '@gladoffice/platform/zip-names'
 import { heldBytes } from '../fs'
@@ -176,13 +176,18 @@ export class XlsxEngineClient {
     if (!session) {
       const opened = (await this.open(input.path, 'en', undefined, {}, true)) as OpenedWorkbook
       const named: RecalcInput['edits'][number][] = []
+      const expand = namedFormulas(
+        opened.sheets.map((s) => s.name),
+        opened.definedNames ?? [],
+      )
       for (const sheet of opened.sheets) {
-        if (!sheet.tables?.length) continue
+        if (!expand && !sheet.tables?.length) continue
         const { cells } = engine.read_formula_cells(opened.sessionId, sheet.id) as {
           cells: { row: number; column: number; formula: string }[]
         }
         for (const cell of cells) {
-          const input = nameOwnTable(cell, sheet.tables)
+          const formula = nameOwnTable(cell, sheet.tables ?? []) ?? cell.formula
+          const input = expand ? expand(formula, sheet.name) : formula
           if (input && input !== cell.formula)
             named.push({ sheet: sheet.name, row: cell.row, column: cell.column, input })
         }

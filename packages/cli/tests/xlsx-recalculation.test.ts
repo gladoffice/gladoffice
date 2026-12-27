@@ -906,3 +906,60 @@ it('a gladsheet with a stale cache sidecar converts without values', async () =>
     value: null,
   })
 })
+
+it('CSV keeps 1904 dates through an extension and an edit', async () => {
+  const dir = tempDir()
+  const file = await book(dir, [[42735]])
+  const zip = await JSZip.loadAsync(readFileSync(file))
+  const xml = await part(file, 'xl/workbook.xml')
+  zip.file(
+    'xl/workbook.xml',
+    xml
+      .replace(/<workbookPr\b[^>]*\/>/, '')
+      .replace('<sheets>', '<workbookPr date1904="true"/><sheets>')
+      .replace(
+        '</workbook>',
+        '<extLst><ext uri="test" xmlns:x15="http://schemas.microsoft.com/office/spreadsheetml/2010/11/main"><x15:workbookPr chartTrackingRefBase="1"/></ext></extLst></workbook>',
+      ),
+  )
+  writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }))
+  await apply(file, [
+    { op: 'formatRange', range: 'A1:A2', format: { numberFormat: 'yyyy-mm-dd' } },
+    { op: 'setCell', address: 'A2', value: 42736 },
+  ])
+  const out = join(dir, 'dates.csv')
+  expect((await run(['convert', file, '--to', 'csv', '--out', out])).code).toBe(0)
+  expect(readFileSync(out, 'utf8').trim().split(/\r?\n/)).toEqual(['2021-01-01', '2021-01-02'])
+})
+
+it('an edit keeps named table totals and unsupported named results', async () => {
+  const file = await book(tempDir(), [['Amount', '=Revenue*2', '=OtherTotal'], [10], [15]])
+  await apply(file, [
+    { op: 'addTable', range: 'A1:A3', name: 'Sales' },
+    { op: 'addDefinedName', name: 'Revenue', ref: 'SUM(Sales[Amount])' },
+    { op: 'addDefinedName', name: 'OtherTotal', ref: 'AGGREGATE(9,0,Sales[Amount])' },
+  ])
+  const zip = await JSZip.loadAsync(readFileSync(file))
+  const workbook = 'xl/workbook.xml'
+  zip.file(
+    workbook,
+    (await part(file, workbook)).replace(
+      '<definedName name="Revenue"',
+      '<definedName name="Revenue">table!$A$2</definedName><definedName localSheetId="0" name="Revenue"',
+    ),
+  )
+  const path = 'xl/worksheets/sheet1.xml'
+  zip.file(
+    path,
+    (await part(file, path))
+      .replace('<f>Revenue*2</f>', '$&<v>50</v>')
+      .replace('<f>OtherTotal</f>', '$&<v>25</v>'),
+  )
+  writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }))
+  await apply(file, [{ op: 'setCell', address: 'A2', value: 20 }])
+  const saved = await cells(file, path)
+  expect.soft(saved.get('B1')).toEqual({ formula: 'Revenue*2', value: null })
+  expect.soft(saved.get('C1')).toEqual({ formula: 'OtherTotal', value: 25 })
+  const read = await run(['sheet', 'read', file, '--range', 'B1:C1', '--json'])
+  expect(read.json().detail.rows).toEqual([[70, 25]])
+})

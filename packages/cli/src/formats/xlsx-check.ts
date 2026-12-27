@@ -10,6 +10,7 @@ import {
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { splitSheetRef } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { workbookParts } from '@gladoffice/xlsx-gateway/glad/workbook-parts'
+import { workbookDate1904 } from '@gladoffice/xlsx-gateway/glad/xlsx-workbook-xml'
 import { lazyEntrySource } from '@gladoffice/xlsx-gateway/glad/basic-workbook'
 import {
   FORMULA_REFERENCE_PATTERN,
@@ -110,7 +111,7 @@ export async function checkWorkbook(
   const names = sheets.map((s) => s.name)
   const styles = parseStyles(await text('xl/styles.xml'))
   const shared = parseSharedStrings(await text('xl/sharedStrings.xml'))
-  const date1904 = /<workbookPr\b[^>]*\bdate1904="(?:1|true)"/.test(workbook)
+  const date1904 = workbookDate1904(workbook)
   const issues: IssueDraft[] = []
 
   // a written workbook stores no formula results (spreadsheet.md, Formula results in the

@@ -22,7 +22,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-ops     | `6f20ab6380`    | 39            |
 | pptx-render  | `6f20ab6380`    | 43            |
 | xlsx-gateway | `6f20ab6380`    | 2761          |
-| xlsx-engine  | `6f20ab6380`    | 7373          |
+| xlsx-engine  | `6f20ab6380`    | 7377          |
 | docx-engine  | `6f20ab6380`    | 3671          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -632,7 +632,8 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
   memory.
 - `src/types.rs`, `src/shared_strings.rs`, `src/filter.rs`, `src/find.rs`: the cells that name one shared
   string share its text and runs; fields for chart sheets and for the average rules. Reader tests.
-- `src/workbook.rs`: a shared string is cut to Excel's limit and its runs spell its text
+- `src/workbook.rs`: skip extension properties when reading the workbook date system
+  (`packages/cli/tests/xlsx-recalculation.test.ts`). A shared string is cut to Excel's limit and its runs spell its text
   (`src/glad/shared_text.rs`); only the names the save cannot copy block a sheet's copy. Reader tests.
 - `src/worksheet.rs`, `src/table_styles.rs`, `src/lib.rs`, `src/types.rs`: what stands inside the
   sheet's `<autoFilter>` and a table's, for the criteria the grid has no form for (`file-criteria.ts` in the editor);

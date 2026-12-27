@@ -56,6 +56,9 @@ Part of [editors.md](../editors.md).
   `apps/sheets/tests/sidecar-session-recovery.test.ts`) `reopens the workbook after a crash
 and reapplies its edits`; (unit, `apps/sheets/tests/archive-source.test.ts`) `the first
 part read brings the small parts along`, `whole-part reads above the engine's allocation limit are refused`.
+- Only the workbook's own properties select the date system for input, display, copy and
+  export. Acceptance: `CSV keeps 1904 dates through an extension and an edit`,
+  `a typed US date counts from 1904 in a 1904 workbook`.
 - **Excel dates:** Workbook `date1904` applies to date-producing functions and date
   components in live recalculation; negative durations and rounded zero display in
   1904 mode. `YEARFRAC` drops time components and basis 1 uses Excel's actual/actual
@@ -3754,6 +3757,9 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
   from one whole table column to another (Table references below), formulas that would take too long,
   and what is not certain: holding too much is acceptable, a wrong value is not. An error Excel computed is a value too; `#NAME?` and an empty text are none. A workbook too
   large to compute here holds every formula.
+  - A defined name can itself calculate a table total. Resolve names in sheet scope before
+    workbook scope. Keep the file result for a named formula the engine cannot compute.
+    Acceptance: `an edit keeps named table totals and unsupported named results`.
   - A one-cell array such as `{=SUM(A1:A3*B1:B3)}` computes with all the operands when the
     result is known to be scalar and the operations on the ranges work element by element.
     The same sum without the array mark stays held. A whole row or column in an array stays held

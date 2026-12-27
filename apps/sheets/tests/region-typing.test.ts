@@ -290,3 +290,11 @@ it('From Text/CSV parses a semicolon file once', () => {
   csvImportValues('a;b\n', read, false, { delimiter: ',' })
   expect(parseCsv).toHaveBeenCalledOnce()
 })
+
+it('a typed US date counts from 1904 in a 1904 workbook', () => {
+  useRegionFormats('US')
+  expect(regionTypedCell({ v: '1/2/2021' }, 'yyyy-mm-dd', true)).toMatchObject({
+    v: 42736,
+    t: NUMBER,
+  })
+})

@@ -69,7 +69,7 @@ export interface OpenedWorkbook {
     pivotTables?: { path: string; outputRef: string }[]
   }[]
   activeTab: number
-  definedNames?: { name: string; formula: string }[]
+  definedNames?: { name: string; formula: string; sheetIndex?: number }[]
   styles?: CellStyle[]
   /** the formats conditional format rules apply, by dxfIndex */
   dxfStyles?: CellStyle[]
