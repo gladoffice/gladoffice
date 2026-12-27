@@ -457,15 +457,49 @@ export const sheetExternalLinks: Handler = {
       ...externalRels(pkg, (source) => books.has(source)).map(([, r]) => r.target),
     ])
   },
-  remove(pkg) {
+  remove(pkg, missing) {
     const books = linkedBooks(pkg)
     if (books.length) {
+      const refs = named(pkg.xml(pkg.main), 'externalReference')
+      const links = refs.map(
+        (ref) => pkg.rels(pkg.main).find((r) => r.id === attr(ref, 'r:id'))?.part,
+      )
       for (const s of present(pkg)) {
         const root = pkg.xml(s.part)!
-        dropFormulas(
-          root,
-          named(root, 'f').filter((f) => hasExternal(textOf(f))),
-        )
+        const linked = () => named(root, 'f').filter((f) => hasExternal(textOf(f)))
+        const formulas = linked()
+        dropFormulas(root, formulas, true)
+        const followers = formulas.some((f) => attr(f, 't') === 'shared') ? linked() : []
+        for (const f of [...formulas, ...followers]) {
+          const cell = f.parent!
+          const old = named(cell, 'v')[0]
+          if (old && textOf(old) !== '') continue
+          const m = /^'?\[(\d+)\]((?:[^']|'')+?)'?!\$?([A-Z]+)\$?(\d+)$/i.exec(textOf(f).trim())
+          const link = m && links[Number(m[1]) - 1]
+          if (m && link) {
+            const book = pkg.xml(link)
+            const index = named(book, 'sheetName').findIndex(
+              (n) =>
+                decode(attr(n, 'val') ?? '').toLowerCase() ===
+                m[2]!.replaceAll("''", "'").toLowerCase(),
+            )
+            const sheet = named(book, 'sheetData').find((n) => attr(n, 'sheetId') === String(index))
+            const source = named(sheet ?? null, 'cell').find(
+              (n) => attr(n, 'r') === (m[3]! + m[4]).toUpperCase(),
+            )
+            const value = named(source ?? null, 'v')[0]
+            if (source && value && textOf(value) !== '') {
+              if (old) removeEl(old)
+              const type = attr(source, 't')
+              if (type) setAttr(cell, 't', type)
+              else removeAttr(cell, 't')
+              cell.kids.push(make(cell, '<x:v>' + xmlText(textOf(value)) + '</x:v>'))
+              continue
+            }
+          }
+          missing.push(s.name + '!' + attr(cell, 'r'))
+        }
+        dropFormulas(root, followers)
       }
       for (const name of named(pkg.xml(pkg.main), 'definedName'))
         if (hasExternal(textOf(name))) removeEl(name)

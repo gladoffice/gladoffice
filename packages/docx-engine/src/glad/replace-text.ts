@@ -6,7 +6,10 @@ import { ancestorsOf, applyEdits, attrOf, scan, type El } from '../revision-xml'
 import { escapeXmlAttr } from '../xml-utils'
 
 /** what to replace in a paragraph's text, in order; a NUL there is no text of the paragraph */
-export type FindHits = (line: string) => { from: number; to: number; text: string }[]
+export type FindHits = (
+  line: string,
+  fallback?: boolean,
+) => { from: number; to: number; text: string }[]
 
 const TEXT_OF: Record<string, string> = {
   'w:tab': '\t',
@@ -66,10 +69,10 @@ export function replaceInPart(xml: string, hits: FindHits, author?: string, inBo
   const date = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
   const edits: { start: number; end: number; text: string }[] = []
   for (const [paragraph, line] of lines) {
-    const found = hits(line.map(({ text }) => text).join(''))
     // the copy of a text box for older programs is no second place
-    if (!ancestorsOf(els, paragraph).some(({ name }) => name === 'mc:Fallback'))
-      count += found.length
+    const fallback = ancestorsOf(els, paragraph).some(({ name }) => name === 'mc:Fallback')
+    const found = hits(line.map(({ text }) => text).join(''), fallback)
+    if (!fallback) count += found.length
     let start = 0
     const cut = line.map((piece) => {
       const from = start

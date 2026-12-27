@@ -2057,7 +2057,8 @@ user's reach the print, but not with fit to pages`.
   number in the file is worse than none. The editor still computes and shows results
   with its engines; only the file is affected.
   - **One rule, one function.** A save that changes anything formulas may read leaves
-    every formula cell of every worksheet without its cached value: its `<v>` and the `t`
+    every formula cell of every worksheet without its cached value except a formula
+    that reads other workbooks and nothing of this one, whose file result stays. For the rest, its `<v>` and the `t`
     that typed that value are removed, the formula is kept. So are the cells of every
     array and data-table range (`<f t="array" ref>`, `<f t="dataTable" ref>`: legacy
     arrays, dynamic-array spills, data-table results), whose values come from that

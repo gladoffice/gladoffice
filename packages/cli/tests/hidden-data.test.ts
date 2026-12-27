@@ -301,3 +301,41 @@ it('sheet read and exports distinguish absent rows from visible empty rows under
       )
   }
 }, 60_000)
+
+const sheetPart = 'xl/worksheets/sheet1.xml'
+it('an unrelated edit keeps the linked cell value through clean', async () => {
+  const path = copy('hidden-data.xlsx')
+  const cells = join(tempDir(), 'cells.json')
+  writeFileSync(cells, JSON.stringify([{ cell: 'A1', value: 'Title' }]))
+  expect((await run(['sheet', 'apply', path, '--cells', cells])).code).toBe(0)
+  const saved = () => strFromU8(unzipSync(readFileSync(path))[sheetPart]!)
+  expect(saved()).toContain('<f>[1]Data!A1</f><v>7</v>')
+  expect((await run(['clean', path, '--remove', 'external-links'])).code).toBe(0)
+  expect(saved()).toContain('<c r="C1"><v>7</v>')
+})
+it('a formula that reads another workbook and this one loses its old result', async () => {
+  const path = copy('hidden-data.xlsx')
+  const parts = unzipSync(readFileSync(path))
+  parts[sheetPart] = strToU8(
+    strFromU8(parts[sheetPart]!).replace('<f>[1]Data!A1</f>', '<f>SUM([1]Data!A1:B2)*A1</f>'),
+  )
+  writeFileSync(path, zipSync(parts))
+  const cells = join(tempDir(), 'cells.json')
+  writeFileSync(cells, JSON.stringify([{ cell: 'A1', value: 3 }]))
+  expect((await run(['sheet', 'apply', path, '--cells', cells])).code).toBe(0)
+  const xml = strFromU8(unzipSync(readFileSync(path))[sheetPart]!)
+  expect(xml).toContain('<f>SUM([1]Data!A1:B2)*A1</f></c>')
+})
+it('clean recovers a plain reference and names cells without a saved value', async () => {
+  const path = copy('hidden-data.xlsx')
+  const parts = unzipSync(readFileSync(path))
+  parts[sheetPart] = strToU8(
+    strFromU8(parts[sheetPart]!)
+      .replace('<f>[1]Data!A1</f><v>7</v>', `<f t="shared" si="1" ref="C1:D1">'[1]Data'!A$1</f>`)
+      .replace('<v>5</v>', '<f t="shared" si="1"/>'),
+  )
+  writeFileSync(path, zipSync(parts))
+  const r = await run(['clean', path, '--remove', 'external-links', '--json'])
+  expect(r.json().summary).toContain('Visible!D1')
+  expect(strFromU8(unzipSync(readFileSync(path))[sheetPart]!)).toContain('<c r="C1"><v>7</v>')
+})

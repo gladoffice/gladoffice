@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import JSZip from 'jszip'
+import { replaceInPart } from '@gladoffice/docx-engine'
 import { randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { basename } from 'node:path'
@@ -441,6 +443,55 @@ function sentinelOps(
   ]
 }
 
+async function mergeParts(bytes: Uint8Array, found: Hit[], values: Values) {
+  const zip = await JSZip.loadAsync(bytes)
+  let changed = false
+  for (const file of zip.file(
+    /^(?:word\/(?:document|header|footer|footnotes|endnotes|comments)\d*|(?:xl|ppt)\/charts\/chart\d+|xl\/worksheets\/sheet\d+)\.xml$/,
+  )) {
+    const part = file.name
+    const xml = await file.async('string')
+    if (!xml.includes('{')) continue
+    const record = (placeholder: string, key: string) =>
+      found.push({ placeholder, key, location: { part } })
+    const fill = (text: string, write = (value: string) => value) =>
+      text.replace(PLACEHOLDER, (m, key: string) => {
+        record(m, key)
+        return values.has(key) ? escapeMarkup(write(textOf(values.get(key)!))) : m
+      })
+    let next: string
+    if (part.startsWith('word/')) {
+      next = replaceInPart(
+        xml,
+        (line, fallback) =>
+          [...line.matchAll(PLACEHOLDER)].flatMap((m) => {
+            const key = m[1]!
+            if (!fallback) record(m[0], key)
+            return values.has(key)
+              ? [{ from: m.index, to: m.index + m[0].length, text: textOf(values.get(key)!) }]
+              : []
+          }),
+        undefined,
+        part === 'word/document.xml',
+      ).xml
+    } else if (part.includes('/charts/')) {
+      next = xml.replace(/<c:title\b[^>]*>[^]*?<\/c:title>/g, (title) =>
+        title.replace(/<a:t\b[^>]*>[^<]*/g, (text) => fill(text)),
+      )
+    } else {
+      // "&" begins a code of a print header there (&D is the date), "&&" is the character
+      next = xml.replace(/<(?:\w+:)?(?:odd|even|first)(?:Header|Footer)\b[^>]*>[^<]*/g, (text) =>
+        fill(text, (value) => value.replaceAll('&', '&&')),
+      )
+    }
+    if (next !== xml) {
+      zip.file(part, next)
+      changed = true
+    }
+  }
+  return changed ? await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' }) : bytes
+}
+
 function scanDocx(doc: OpenDocument): {
   found: Hit[]
   tables: Set<number>
@@ -512,7 +563,7 @@ async function mergeDocx(
     }
     if (ops.length) await applyDocOps(doc, ops, { mode: 'best-effort' })
     const after = ops.length ? scanDocx(doc).texts : texts
-    const bytes = ops.length ? await saveDocument(doc) : source
+    const bytes = await mergeParts(ops.length ? await saveDocument(doc) : source, found, values)
     return {
       found,
       before: texts,
@@ -577,7 +628,7 @@ async function mergePptx(path: string, { values }: Record_, output: string): Pro
     changed ||= r.applied
   }
   const after = changed ? scanDeck(opened).texts : texts
-  const bytes = changed ? await saveDeck(opened) : source
+  const bytes = await mergeParts(changed ? await saveDeck(opened) : source, found, values)
   return { found, before: texts, after, write: async () => await writeChecked(output, bytes) }
 }
 
@@ -627,12 +678,12 @@ async function mergeXlsx(
       }),
     )
   }
+  const source = Buffer.from(await mergeParts(readInput(path), found, values))
   return {
     found,
     before,
     write: async () => {
-      if (!ops.length) return await writeChecked(output, readInput(path))
-      const source = Buffer.from(readInput(path))
+      if (!ops.length) return await writeChecked(output, source)
       const r = await runWorkbookDsl(source, ops, undefined, ctx, { sourcePath: path })
       await writeWorkbook(source, r.edits, output, {
         plan: r.sheetPlan,

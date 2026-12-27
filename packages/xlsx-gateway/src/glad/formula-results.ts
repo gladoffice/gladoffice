@@ -4,10 +4,11 @@
 // an engine-computed value into <v>. A save that changes what formulas may read leaves every
 // formula cell, and every cell of an array or data-table range (as the sheet has it now, or
 // as the original file had it before this save), without its cached value, keeps exactly
-// what the save itself wrote, and asks for a full calculation on open. Only the formulas the editor
-// held to the file's value all along keep it (spreadsheet.md, Held values). One classifier and
+// what the save itself wrote, and asks for a full calculation on open. External references and formulas held by the editor
+// keep the file result (spreadsheet.md, Held values). One classifier and
 // one function for the editor and the CLI. Every part is read through the canonical reader
 // (canonical-xml.ts): a part the save cannot rewrite safely stops it.
+import { scanSheetReferences } from './sheet-references'
 import { SPREADSHEETML_NAMESPACES } from '@gladoffice/ooxml-repair/opc'
 import {
   attributeValue,
@@ -274,6 +275,16 @@ function columnLetters(column: number): string {
  * cost grows with the cells, not with cells times ranges. Each band is read through the
  * canonical reader first (NonCanonicalPart).
  */
+/** Its result cannot go stale by this save: beside other workbooks it reads no cell and no name. */
+function readsOnlyOtherBooks(formula: string): boolean {
+  if (!formula.includes('[')) return false
+  const refs = scanSheetReferences(formula, true)
+  if (!refs.length || !refs.every((ref) => ref.external)) return false
+  let rest = formula
+  for (const { start, end } of refs.reverse()) rest = rest.slice(0, start) + rest.slice(end)
+  return !/[^\W\d]|\$/u.test(rest.replace(/"[^"]*"/g, '').replace(/[A-Z_][\w.]*\(/gi, '('))
+}
+
 export function formulaResultsStripper(options: StripOptions = {}): (xml: string) => string {
   const part = options.part ?? 'a worksheet'
   const written = options.written ?? new Set<string>()
@@ -345,7 +356,7 @@ export function formulaResultsStripper(options: StripOptions = {}): (xml: string
         }
         if (tag.depth !== cell.tag.depth + 1 || !ours(tag)) continue
         if (tag.kind === 'start' && tag.local === 'f') {
-          if (options.holdName && !tag.selfClosing) cell.open = tag.end
+          if (!tag.selfClosing) cell.open = tag.end
           cell.formula = true
           cell.held = held.has(cell.row, cell.column)
           const type = attributeValue(tag, 't')
@@ -373,7 +384,8 @@ export function formulaResultsStripper(options: StripOptions = {}): (xml: string
               }
           }
         } else if (tag.local === 'f' && cell.open !== undefined) {
-          if (!cell.anchor && options.holdName?.(decodeXmlText(xml.slice(cell.open, tag.start))))
+          const formula = decodeXmlText(xml.slice(cell.open, tag.start))
+          if (!cell.anchor && (options.holdName?.(formula) || readsOnlyOtherBooks(formula)))
             cell.held = true
           cell.open = undefined
         } else if (tag.local === 'v' || tag.local === 'is') {

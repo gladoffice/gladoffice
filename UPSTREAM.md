@@ -298,6 +298,9 @@ The entry is `src/glad/index.ts`: `src/glad/chart.ts` stands around upstream's c
 
 ### xlsx-gateway
 
+- `src/glad/formula-results.ts` keeps results of external references on save.
+  Test: packages/cli/tests/hidden-data.test.ts.
+
 Packages and workbooks are read as XML by our reader (`@gladoffice/ooxml-repair/opc`,
 `src/glad/canonical-xml.ts`, `src/glad/xlsx-workbook-xml.ts`): either quote, any prefix, end tags,
 comments, any order of attributes. Upstream's patterns miss those files or write them wrongly.
@@ -481,6 +484,9 @@ grows only its table`).
   `tests/sheet-protection.test.ts` (more time for 200,000 digests).
 
 ### docx-engine
+
+- `src/glad/replace-text.ts` tells merge when a text box is the fallback copy, so it counts once.
+  Test: packages/cli/tests/merge.test.ts.
 
 Our fields on upstream's interfaces stand in `src/glad/model.ts`. Where no test is named, it is in
 `tests/glad/upstream-corrections.test.ts`. What a save must keep is in
