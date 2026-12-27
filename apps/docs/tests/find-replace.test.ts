@@ -79,7 +79,13 @@ describe('wildcardToRegExp', () => {
     expect(src('a*c').source).toBe(`a${any}*?c`)
     expect(src('[a-z]').source).toBe('[a-z]')
     expect(src('[!0-9]').source).toBe('[^0-9\\u0000\\n]')
-    expect(src('<the>').source).toContain('(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_])the(?<=')
+    const word = new RegExp(src('<بل>').source, 'u')
+    expect(['بل', 'قبل', 'قِبل', 'بلِ'].map((text) => word.test(text))).toEqual([
+      true,
+      false,
+      false,
+      false,
+    ])
     expect(src('o@').source).toBe('o+')
     expect(src('o{2,3}').source).toBe('o{2,3}')
     expect(src('(a)(b)').source).toBe('(a)(b)')
