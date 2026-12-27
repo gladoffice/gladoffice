@@ -18,7 +18,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 264           |
-| pptx-engine  | `6f20ab6380`    | 620           |
+| pptx-engine  | `6f20ab6380`    | 642           |
 | pptx-ops     | `6f20ab6380`    | 39            |
 | pptx-render  | `6f20ab6380`    | 43            |
 | xlsx-gateway | `6f20ab6380`    | 2761          |
@@ -193,6 +193,8 @@ slide (`slide-links.ts`), the authors of deleted comments (`comment-authors.ts`)
 each changed part before a save (`save-check.ts`), the order of a changed slide's children
 (`slide-order.ts`).
 
+- `src/index.ts`, `src/chart-insert.ts` keep null series values when rebuilding or transposing a chart
+  so gaps stay empty in its cache and workbook. Test in `packages/pptx-ops/tests/glad/ops.test.ts`.
 - `src/zip.ts`: attributes in one spelling when a part is read, and prefixes renamed then and not
   when the file is opened, so a part nobody edited keeps its bytes
   (`tests/glad/corpus-save.test.ts`), our zip limits, the checksum for a browser. Tests: `tests/glad/quotes.test.ts`, `tests/glad/single-quoted-attributes.test.ts`,

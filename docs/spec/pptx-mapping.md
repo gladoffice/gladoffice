@@ -721,6 +721,8 @@ refused, with the id of each`).
   CLI and MCP (`packages/pptx-engine/src/glad/chart-book.ts`), whenever a chart is written again:
   - A change that is not of its data (title, colours, type, axes) leaves the workbook as it is,
     byte for byte, and the chart keeps its references and the values stored with them.
+  - A blank series value is null. Its index has no cache point and its workbook cell is empty.
+    Acceptance: `setChart keeps gaps distinct from zero when rebuilding a chart`.
   - Changed data go into the cells the chart refers to, in an `.xlsx` or `.xlsm`, when every
     changed part refers to one plain row or column. Only cells whose value changed are written; a
     changed one that held a formula holds the value. New categories and series take the cells

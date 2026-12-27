@@ -4391,7 +4391,7 @@ export function editChartElement(
     /** Bar direction for an explicit type change ('bar' = horizontal) */
     barDir?: 'col' | 'bar'
     categories?: string[]
-    series?: Array<{ name: string; values: number[] }>
+    series?: NewChartOptions['series']
     title?: string
     colorScheme?: string[]
     legendPos?: 'b' | 't' | 'r' | 'l' | 'none'
@@ -4515,7 +4515,7 @@ export function editChartElement(
         ? pointColors.map((row) => row?.[ci])
         : undefined,
     )
-    series = cats.map((cat, ci) => ({ name: cat, values: series.map((s) => s.values[ci] ?? 0) }))
+    series = cats.map((cat, ci) => ({ name: cat, values: series.map((s) => s.values[ci] ?? null) }))
     pointColors = transposed
   }
   const title = patch.title ?? existing.title
@@ -4780,11 +4780,11 @@ function chartDataRows(
   sizeNames: Array<string | undefined> = [],
 ): {
   categories: string[]
-  series: Array<{ name: string; values: number[] }>
+  series: NewChartOptions['series']
 } {
   const plain = (s: ChartElement['chart']['series'][number]) => ({
     name: s.name ?? '',
-    values: s.values.map((v) => v ?? 0),
+    values: s.values.slice(),
   })
   if (model.kind !== 'scatter')
     return { categories: model.categories, series: model.series.map(plain) }
@@ -4794,7 +4794,7 @@ function chartDataRows(
   let bubble = 0
   const series = model.series.flatMap((s) =>
     s.bubbleSizes
-      ? [plain(s), { name: sizeNames[bubble++] ?? '', values: s.bubbleSizes.map((v) => v ?? 0) }]
+      ? [plain(s), { name: sizeNames[bubble++] ?? '', values: s.bubbleSizes.slice() }]
       : [plain(s)],
   )
   return { categories, series }
@@ -4939,7 +4939,7 @@ export function getChartElementData(
   kind: string
   title: string
   categories: string[]
-  series: Array<{ name: string; values: number[] }>
+  series: NewChartOptions['series']
   /** Both by data row, like `series` */
   seriesColors: Array<string | undefined>
   pointColors: Array<Array<string | undefined> | undefined>

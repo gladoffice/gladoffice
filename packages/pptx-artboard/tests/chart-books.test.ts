@@ -18,6 +18,7 @@ import {
   resolveTarget,
   savePptx,
 } from '@gladoffice/pptx-engine'
+import { readGlad, writeGlad } from '@gladoffice/artboard/export/glad-package'
 import { chartToSvg } from '../src/chart'
 import { exportLosses, importPptx, savePptxOnto, type PptxBase } from '../src/index'
 
@@ -251,6 +252,29 @@ async function shareChart(numberFormat?: string) {
   })
   return savePptx(deck)
 }
+
+it('a cleared value stays blank in the chart and its copy through .glad and PowerPoint', async () => {
+  const { doc, base } = await open(await shareChart())
+  const page = doc.pages[0]!
+  const chart = chartsIn(page.elements)[0]!
+  chart.chart.series[0]!.values[0] = null
+  page.elements.push(copyOf(chart))
+  const { bytes } = await savePptxOnto(await readGlad(await writeGlad(doc)), base)
+  const zip = unzipSync(bytes)
+  const charts = Object.keys(zip).filter((p) => /^ppt\/charts\/chart\d+\.xml$/.test(p))
+  const books = Object.keys(zip).filter((p) => p.endsWith('.xlsx'))
+  expect(charts).toHaveLength(2)
+  expect(books).toHaveLength(2)
+  for (const path of charts) {
+    const val = strFromU8(zip[path]!).split('<c:val>')[1]!.split('</c:val>')[0]
+    expect(val).toContain('<c:ptCount val="1"')
+    expect(val).not.toContain('<c:pt ')
+  }
+  for (const path of books) {
+    const sheet = strFromU8(unzipSync(zip[path]!)['xl/worksheets/sheet1.xml']!)
+    expect(sheet).not.toMatch(/r="B2"[^>]*><v>/)
+  }
+})
 
 it('a title edit keeps percent labels and value ticks', async () => {
   const zip = unzipSync(await shareChart('0%'))

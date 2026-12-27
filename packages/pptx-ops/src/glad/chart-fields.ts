@@ -120,8 +120,14 @@ export function chartPatch(op: Op): Record<string, unknown> {
   if (Array.isArray(rest.series)) {
     const cats = Array.isArray(rest.categories) ? rest.categories.length : undefined
     for (const s of rest.series as Array<{ name?: unknown; values?: unknown }>) {
-      if (!s || !Array.isArray(s.values) || s.values.some((v) => typeof v !== 'number')) {
-        throw new GuidedError('op "setChart": "series" is an array of {name, values:number[]}.')
+      if (
+        !s ||
+        !Array.isArray(s.values) ||
+        s.values.some((v) => v !== null && typeof v !== 'number')
+      ) {
+        throw new GuidedError(
+          'op "setChart": "series" is an array of {name, values:(number | null)[]}.',
+        )
       }
       if (cats !== undefined && s.values.length !== cats) {
         throw new GuidedError(

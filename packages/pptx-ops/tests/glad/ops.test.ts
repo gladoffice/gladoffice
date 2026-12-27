@@ -11,6 +11,7 @@ import {
   patchNvPrTag,
   type GroupElement,
   openPptx,
+  PackageArchive,
   type OpenedPptx,
   relsPathFor,
   savePptx,
@@ -88,6 +89,37 @@ describe('our additions to the ops', () => {
     expect(
       run({ op: 'setChart', target: { slide: 0, el: 'x' }, patch: { colors: [] } }).applied,
     ).toBe(false)
+  })
+
+  it('setChart keeps gaps distinct from zero when rebuilding a chart', async () => {
+    addChart(opened, 0, {
+      kind: 'line',
+      offset,
+      categories: ['A', 'B', 'C'],
+      series: [{ name: 'S', values: [0, null, 3] }],
+    })
+    const book = () => [...opened.archive.entries].find(([p]) => p.endsWith('.xlsx'))!
+    const edit = async (patch: object) => {
+      const el = opened.deck.slides[0]!.elements.at(-1)!.id
+      const result = run({ op: 'setChart', target: { slide: 0, el }, patch })
+      expect(result.applied, JSON.stringify(result.failures)).toBe(true)
+      opened = await openPptx(await savePptx(opened))
+    }
+    opened.archive.entries.delete(book()[0])
+    await edit({ title: 'Results' })
+    const xml = opened.archive.readText('ppt/charts/chart1.xml')!
+    const values = xml.split('<c:val>')[1]!.split('</c:val>')[0]
+    expect(values).toContain('<c:pt idx="0"><c:v>0</c:v>')
+    expect(values).not.toContain('idx="1"')
+    const original = book()[1]
+    const sheet = (await PackageArchive.open(original)).readText('xl/worksheets/sheet1.xml')
+    expect(sheet).toContain('r="B2"><v>0</v>')
+    expect(sheet).not.toContain('r="B3"')
+    await edit({ title: 'Latest' })
+    expect(book()[1]).toEqual(original)
+    await edit({ series: [{ name: 'S', values: [1, null, 3] }] })
+    await edit({ switchRowCol: true })
+    expect(drawn()?.series.map((s) => s.values)).toEqual([[1], [null], [3]])
   })
 
   it('setChart takes a chart in a group, and warns when its workbook could not be kept', async () => {

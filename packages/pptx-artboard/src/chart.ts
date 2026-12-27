@@ -59,7 +59,7 @@ function drawnValues(data: ChartData, values: (number | null)[]): (number | null
 /** A chart's categories, names and values as the .pptx writer takes them */
 export const writtenData = (data: ChartData, series = data.series) => ({
   categories: [...data.categories],
-  series: series.map((s) => ({ name: s.name, values: drawnValues(data, s.values) as number[] })),
+  series: series.map((s) => ({ name: s.name, values: drawnValues(data, s.values) })),
 })
 
 /** The engine's model of a chart: what pptx-render lays out and the PPTX parser returns. */

@@ -162,7 +162,7 @@ export function editChartElement(
     Object.values({ ...look, defaultTextPt, defaultTextColor, fontFamily }).every(
       (v) => v === undefined,
     )
-  const named = series.map((s) => ({ name: s.name ?? '', values: s.values as number[] }))
+  const named = series.map((s) => ({ name: s.name ?? '', values: s.values }))
   if (was && dataOnly && setChartData(opened, was, { categories, series: named }) !== undefined) {
     writeChartText(opened, slide!, el, frameXml(slide!, el, groupId), {})
     return true

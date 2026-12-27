@@ -211,7 +211,7 @@ export interface NewChartOptions extends ChartStyleOptions {
   kind: NewChartKind
   title?: string
   categories: string[]
-  series: Array<{ name: string; values: number[] }>
+  series: Array<{ name: string; values: (number | null)[] }>
   offset: EmuRect
   /** Bar direction (bar = horizontal bar chart; no insert entry point, used to preserve the direction when rebuilding an externally created chart during edits) */
   barDir?: 'col' | 'bar'
@@ -487,7 +487,7 @@ export function buildChartSpaceXml(opts: NewChartOptions, externalDataRId?: stri
   // Single-series fragment (idx/order use global ordinals so colors stay in order when a combo chart splits into two plots)
   // `before` is the series format (spPr, marker…) and `after` what follows the values
   const serXml = (
-    ser: { name: string; values: number[] },
+    ser: NewChartOptions['series'][number],
     i: number,
     before = '',
     after = '',
@@ -524,7 +524,7 @@ export function buildChartSpaceXml(opts: NewChartOptions, externalDataRId?: stri
     `<a:ln w="9525"><a:solidFill>${clr(i)}</a:solidFill></a:ln><a:effectLst/></c:spPr></c:marker>`
   const fillSpPr = (i: number): string =>
     `<c:spPr><a:solidFill>${clr(i)}</a:solidFill><a:ln><a:noFill/></a:ln><a:effectLst/></c:spPr>`
-  const lineSer = (ser: { name: string; values: number[] }, i: number, markers: boolean) =>
+  const lineSer = (ser: NewChartOptions['series'][number], i: number, markers: boolean) =>
     serXml(
       ser,
       i,
@@ -533,7 +533,7 @@ export function buildChartSpaceXml(opts: NewChartOptions, externalDataRId?: stri
     )
   const lineShape = capturedLine(opts.kind)
   // a 3-D series as PowerPoint writes it: its accent as a fill, no line, an empty a:sp3d
-  const solidSer = (ser: { name: string; values: number[] }, i: number) =>
+  const solidSer = (ser: NewChartOptions['series'][number], i: number) =>
     serXml(
       ser,
       i,
@@ -560,7 +560,7 @@ export function buildChartSpaceXml(opts: NewChartOptions, externalDataRId?: stri
   if (mixed) {
     const horizontal = opts.barDir === 'bar'
     const secondary = mixed.some((p) => p.secondary) && mixed.some((p) => !p.secondary)
-    const solid = (ser: { name: string; values: number[] }, i: number, p: ChartPlotSpec) =>
+    const solid = (ser: NewChartOptions['series'][number], i: number, p: ChartPlotSpec) =>
       serXml(
         ser,
         i,

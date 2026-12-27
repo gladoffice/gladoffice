@@ -238,9 +238,7 @@ function rebind(
   // with the same data may list its series in another order: its lines after its columns.
   const free = new Set(was.rows)
   const from = new Map<Row, Row>()
-  // the engine writes a gap as 0
-  const filled = (row: Row) => row.values.map((v) => v ?? 0)
-  const alike = (a: Row, b: Row) => a.name === b.name && sameList(filled(a), filled(b))
+  const alike = (a: Row, b: Row) => a.name === b.name && sameList(a.values, b.values)
   const inPlace = (a: Row, b: Row) => was.rows.indexOf(a) === now.rows.indexOf(b)
   for (const like of sameData ? [alike, inPlace] : [inPlace])
     for (const row of now.rows) {
