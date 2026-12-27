@@ -805,6 +805,22 @@ export async function flattenForms(doc: PdfDocument): Promise<void> {
   await drawUndrawnText(doc);
   const appearances = await PdfDocument.open(doc.saveWithoutSecurity());
   try {
+    // A single normal stream has no on-state name. PDFium can report a stream key
+    // such as BBox instead, so recover a lone button from its stored value.
+    for (const { pageIndex, field } of allFields(appearances)) {
+      if (field.type !== FIELD.CHECKBOX && field.type !== FIELD.RADIOBUTTON) continue;
+      withWidget(appearances, pageIndex, field.index, (annot) => {
+        const selected =
+          field.checked ||
+          (field.value &&
+            field.value !== 'Off' &&
+            str(appearances, annot, 'AS') !== 'Off' &&
+            (field.value === field.exportValue ||
+              m.FPDFAnnot_GetFormControlCount(appearances.form, annot) === 1));
+        if (selected && !PAINTS.test(appearanceOf(appearances, annot)))
+          setFieldValue(appearances, pageIndex, field.index, true);
+      });
+    }
     for (let p = 0; p < doc.pageCount; p++) flattenPageWidgets(doc, appearances, p);
   } finally {
     appearances.dispose();

@@ -5,6 +5,7 @@
  * (chars, images, page geometry, quality flags) for the pure-geometry analysis
  * layer. No filesystem access; the initialized wasm module comes from the caller.
  */
+import { tagColumns } from '../glad/tagged-cells'
 import { detectVectorRegions } from '../analyze/vector'
 import type { Rect } from '../geometry'
 import {
@@ -363,7 +364,7 @@ function regionHasDarkInk(m: PdfiumModule, page: number, region: Rect): boolean 
   }
 }
 
-function readChars(m: PdfiumModule, textPage: number): PdfChar[] {
+function readChars(m: PdfiumModule, textPage: number, columns?: Map<number, number>): PdfChar[] {
   const count = m._FPDFText_CountChars(textPage)
   const chars: PdfChar[] = []
   if (count <= 0) return chars
@@ -488,6 +489,7 @@ function readChars(m: PdfiumModule, textPage: number): PdfChar[] {
         script: scriptOf(code),
         pdfCharIndex: i,
         textObjId: serial,
+        tableColumn: columns?.get(m._FPDFPageObj_GetMarkedContentID(obj)),
       })
     }
   } finally {
@@ -2153,10 +2155,11 @@ export function renderPageWithoutTextPng(
   }
 }
 
-function probeStructTree(m: PdfiumModule, page: number): boolean {
+function probeStructTree(m: PdfiumModule, page: number, columns?: Map<number, number>): boolean {
   const tree = m._FPDF_StructTree_GetForPage(page)
   if (!tree) return false
   const hasChildren = m._FPDF_StructTree_CountChildren(tree) > 0
+  if (columns) tagColumns(m, tree, columns)
   m._FPDF_StructTree_Close(tree)
   return hasChildren
 }
@@ -2710,11 +2713,13 @@ export function extractPage(
     const { dx, dy } = pageOriginOffset(m, page)
     const shifted = dx !== 0 || dy !== 0
 
+    const columns = options.cellData ? new Map<number, number>() : undefined
+    const hasStructTree = probeStructTree(m, page, columns)
     const textPage = m._FPDFText_LoadPage(page)
     let chars: PdfChar[] = []
     try {
       if (textPage) {
-        chars = readChars(m, textPage)
+        chars = readChars(m, textPage, columns)
         // link rects are raw page space like the char boxes: tag before any shift/rotation
         tagLinkChars(chars, readLinkAnnots(m, doc, page))
         // crop-origin shift BEFORE the ink check: it renders in crop space
@@ -3147,7 +3152,7 @@ export function extractPage(
       degraded: quality.degraded,
       degradedReason: quality.reason,
       scanned: quality.scanned,
-      hasStructTree: probeStructTree(m, page),
+      hasStructTree,
       render,
       vectorRegions,
       badUnicodeRatio: quality.badUnicodeRatio,

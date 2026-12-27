@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Stream (borderless) table detection — pdf2docx rule 3 with pdfplumber's
  * mixed-evidence idea. Candidate regions are consecutive multi-segment rows;
@@ -9,6 +11,7 @@
  * candidate has to clear every hard gate below AND a confidence threshold.
  * The confidence lands in the Table IR for P4's low-confidence downgrade.
  */
+import { taggedCells } from '../glad/tagged-cells'
 import type { Interval, Rect } from '../geometry'
 import { intersectArea, median, mergeIntervals, rectUnion, rectUnionAll } from '../geometry'
 import type { Fill, PageShapes, TableBlock, TableCellBlock } from '../ir'
@@ -565,9 +568,11 @@ function cellFillOf(box: Rect, fills: readonly Fill[]): string | undefined {
 
 function buildTable(cand: Candidate, confidence: number, fills: readonly Fill[] = []): TableBlock {
   // grid boundaries: valley midpoints between columns, row-gap midpoints
+  const tagged = taggedCells(cand.rows)
+  const columns = tagged?.columns ?? cand.columns
   const xs: number[] = [cand.box.x0]
-  for (let c = 1; c < cand.columns.length; c++) {
-    xs.push((cand.columns[c - 1]!.hi + cand.columns[c]!.lo) / 2)
+  for (let c = 1; c < columns.length; c++) {
+    xs.push((columns[c - 1]!.hi + columns[c]!.lo) / 2)
   }
   xs.push(cand.box.x1)
   const ys: number[] = [cand.box.y1]
@@ -577,16 +582,19 @@ function buildTable(cand: Candidate, confidence: number, fills: readonly Fill[] 
   ys.push(cand.box.y0)
 
   const rows: TableCellBlock[][] = cand.entries.map((row, r) =>
-    row.map((entry, c) => {
+    columns.map((_, c) => {
+      const entry = row[c]
       const box: Rect = { x0: xs[c]!, x1: xs[c + 1]!, y0: ys[r + 1]!, y1: ys[r]! }
       const cell: TableCellBlock = { box, gridSpan: 1, blocks: [] }
       const fill = cellFillOf(box, fills)
       if (fill) cell.fill = fill
-      if (entry) {
-        const chars = entry.units
-          .slice()
-          .sort((a, b) => a.box.x0 - b.box.x0)
-          .flatMap((u) => u.chars)
+      if (tagged || entry) {
+        const chars =
+          tagged?.cells[r]![c] ??
+          entry!.units
+            .slice()
+            .sort((a, b) => a.box.x0 - b.box.x0)
+            .flatMap((u) => u.chars)
         cell.blocks = groupIntoBlocks(analyzeChars(chars))
       }
       return cell

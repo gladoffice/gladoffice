@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Intermediate representation between extraction (PDFium) and rebuild
  * (docx-engine): Page → Block(Text/Image) → Line → Span → Char, plus
@@ -51,6 +53,7 @@ export interface PdfChar {
   /** per-page serial of the source text object: chars of one draw share it —
    * separates ligature expansion (one object) from double draws (two) */
   textObjId?: number
+  tableColumn?: number
   /** end-of-line hyphenation hyphen (drop when joining the split word) */
   isHyphen: boolean
   script: UnicodeScript

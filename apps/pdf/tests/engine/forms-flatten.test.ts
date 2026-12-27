@@ -12,8 +12,9 @@ import {
 import { ANNOT, createAnnotation, readAnnotations } from '@/engine/pdfium/annots';
 import { get, readCanonicalPdf } from '@/engine/pdfdoc/compact';
 import { renderPage } from '@/engine/pdfium/render';
-import { extractPageText } from '@/engine/pdfium/text';
+import { extractPageText, objectsOf, withParts, FPDF_PAGEOBJ_PATH } from '@/engine/pdfium/text';
 import { makeFixture } from './helpers/fixtures';
+import { buildClassicPdf } from './text/pdfFixtures';
 
 async function reopen(doc: PdfDocument): Promise<PdfDocument> {
   const bytes = doc.save();
@@ -155,6 +156,65 @@ it('PDF Flatten bakes the fields into the page and keeps the comments', async ()
     expect(readFields(doc, 0)).toHaveLength(0);
     expect(extractPageText(doc, 0)).toContain('Alice');
     expect(readAnnotations(doc, 0).map((a) => a.contents)).toEqual(['Check the date']);
+  } finally {
+    doc.dispose();
+  }
+});
+
+it('Flatten draws stored button values without a usable appearance', async () => {
+  const bytes = buildClassicPdf(
+    [
+      {
+        num: 1,
+        body: '<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [4 0 R 5 0 R 6 0 R 7 0 R 9 0 R] >> >>',
+      },
+      { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
+      {
+        num: 3,
+        body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 160 100] /Annots [4 0 R 5 0 R 6 0 R 7 0 R 9 0 R] >>',
+      },
+      ...[
+        '/V /#e2#98#90 /AS /N /AP << /N 8 0 R >>',
+        '/V /Yes /AS /Yes /AP << /N << /Yes 8 0 R /Off 8 0 R >> >>',
+        '/V /Yes /AS /Off /AP << /N << /Yes 8 0 R /Off 8 0 R >> >>',
+        '/Ff 32768 /V /A /AP << /N << /A 8 0 R /Off 8 0 R >> >>',
+      ].map((state, i) => ({
+        num: 4 + i,
+        body: `<< /Type /Annot /Subtype /Widget /FT /Btn /T (b${i}) /Rect [${10 + i * 40} 10 ${30 + i * 40} 30] ${state} >>`,
+      })),
+      {
+        num: 9,
+        body: '<< /Type /Annot /Subtype /Widget /FT /Ch /T (colour) /Rect [10 50 140 95] /DA (/Helv 12 Tf 0 g) /Opt [(Red) (Green)] /V (Green) /I [1] >>',
+      },
+      {
+        num: 8,
+        body: '<< /Type /XObject /Subtype /Form /BBox [0 0 20 20] /Length 0 >>\nstream\n\nendstream',
+      },
+    ],
+    1,
+  );
+  let doc = await PdfDocument.open(bytes);
+  await flattenForms(doc);
+  doc = await reopen(doc);
+  try {
+    expect(readFields(doc, 0)).toEqual([]);
+    const paths = withParts(doc, objectsOf(doc, doc.page(0))).filter(
+      (obj) => doc.m.FPDFPageObj_GetType(obj) === FPDF_PAGEOBJ_PATH,
+    );
+    expect(paths.length).toBeGreaterThanOrEqual(3);
+    expect(extractPageText(doc, 0)).toContain('Green');
+    const bitmap = renderPage(doc, 0, { scale: 1, forms: false });
+    expect(
+      [20, 60, 100, 140].map((cx) =>
+        bitmap.data.some(
+          (v, i) =>
+            i % 4 === 0 &&
+            v < 128 &&
+            Math.abs(((i / 4) % 160) - cx) < 7 &&
+            Math.abs(Math.floor(i / 640) - 80) < 7,
+        ),
+      ),
+    ).toEqual([true, true, false, true]);
   } finally {
     doc.dispose();
   }

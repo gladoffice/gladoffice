@@ -125,6 +125,9 @@ uses; on a signed document they stay, since that rewrite would break the signatu
 A form with `/NeedAppearances` is drawn first as a save draws it (editors/pdf.md, Text in any
 script), so an amount, a date and a telephone number keep their formats; a value with another format script is baked in bare.
 
+A single check box with a non-Off value keeps its tick even if its normal appearance is an empty stream; one shown as Off stays without.
+
+- `Flatten draws stored button values without a usable appearance`
 - `PDF Flatten bakes the fields into the page and keeps the comments`
 - `Flatten bakes in the number and date formats in a form that has readers draw its fields`
 
