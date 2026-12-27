@@ -23,7 +23,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-render  | `6f20ab6380`    | 43            |
 | xlsx-gateway | `6f20ab6380`    | 2761          |
 | xlsx-engine  | `6f20ab6380`    | 7377          |
-| docx-engine  | `6f20ab6380`    | 3688          |
+| docx-engine  | `6f20ab6380`    | 3692          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -480,6 +480,8 @@ Our fields on upstream's interfaces stand in `src/glad/model.ts`. Where no test 
 `tests/glad/upstream-corrections.test.ts`. What a save must keep is in
 docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-word-fidelity.md.
 
+- `src/generate.ts`: a checkbox wraps its symbol run so its state and glyph both survive edits
+  (`packages/docs-core/tests/docx-data-binding.test.ts`, `Docs edits keep symbols inside and outside check boxes`).
 - `src/patch.ts`, `src/generate.ts`: the save passes its hyperlink allocator to tables and text
   boxes from PDF (`packages/pdf2docx/tests/glad/word-links.test.ts`).
 - `src/parse.ts`: calls into `src/glad/` for whole-block revisions (`tests/block-revision-xml.test.ts`),

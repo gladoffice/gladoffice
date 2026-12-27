@@ -49,6 +49,8 @@ its line`
 - `SYMBOL code \f font` shows the character `code` (decimal, or hex with `\h`/`0x`) in `font`
   (`\s size` in points), like Word. A Symbol-font private-use code (`F020`-`F0FF`) maps as the
   `w:sym` element does.
+- Formatting or editing other words keeps a `w:sym` glyph's font and code, including inside
+  a check box whose state uses a different character (`Docs edits keep symbols inside and outside check boxes`).
 
 - A paragraph whose only field result is empty (a lone SET) is an empty line, not a chip. Text
   beside a SET field is edited like any other; the field stays with the value it sets.
@@ -1208,6 +1210,10 @@ fixed store ids), not the text cached in `w:sdtContent`. Word refreshes the cont
 node on open and writes the control's text into the node when it saves (`paragraph-sdt`: the
 title "Android Security Final Design Report", where the file caches "This is the contents of the
 SDT."; `34a-mapped`, `tdf81507`, `hyperlink-binding-test`).
+
+The properties target can be relative to the item or absolute from the package root.
+Document ops use the same save rules, including a rewrite of a bound paragraph
+(`Docs edits write through a package-relative binding`).
 
 Design: one module, `packages/docs-core/src/docx-data-binding.ts`, with an open pass and a save
 pass over the main document part, given to the engine as `documentPass` (`parseDocx` and

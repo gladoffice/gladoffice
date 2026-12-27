@@ -198,7 +198,15 @@ function runMarks(run: Run): PmMark[] {
         ...keptOf(run, 'field'),
       },
     })
-  if (run.sym) marks.push({ type: 'docSym', attrs: { font: run.sym.font, char: run.sym.char } })
+  if (run.sym)
+    marks.push({
+      type: 'docSym',
+      attrs: {
+        font: run.sym.font,
+        char: run.sym.char,
+        boxGlyph: run.sdtCheckboxXml ? run.text : null,
+      },
+    })
   if (run.ptab) marks.push({ type: 'docPtab', attrs: { xml: run.ptab } })
   if (run.instrField !== undefined) {
     marks.push({

@@ -320,7 +320,7 @@ export const SymMark = Mark.create({
   // must win over the run's own font-family (document data, hence inline)
   priority: 90,
   addAttributes() {
-    return { font: { default: '' }, char: { default: '' } }
+    return { font: { default: '' }, char: { default: '' }, boxGlyph: { default: null } }
   },
   parseHTML() {
     return [{ tag: 'span[data-sym-char]' }]

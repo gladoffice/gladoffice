@@ -153,9 +153,13 @@ export function inheritFrom(
     Object.assign(attrs, { styleId, ...(kind ? { kind, numId, ilvl } : {}) })
   }
 
+  if (opts.anchor && old.attrs.sdtShell) attrs.sdtShell = old.attrs.sdtShell
+  const control = opts.anchor && old.firstChild?.marks.find((m) => m.type.name === 'inlineSdt')
+  const whole = control && old.children.every((node) => control.isInSet(node.marks))
   const inherited = dominantTextStyle(old)
   const content = next.content?.map((child) => {
     if (child.type === 'docInlineMath') return keptEquation(opts.equations, child)
+    if (whole) child = { ...child, marks: [...(child.marks ?? []), control.toJSON()] }
     if (child.type !== 'text' || !inherited) return child
     const marks = child.marks ?? []
     const ownStyle = marks.find((m) => m.type === 'docTextStyle')?.attrs ?? {}

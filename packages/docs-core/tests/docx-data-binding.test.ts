@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { parseDocx as parseEngine, saveDocx, type ParsedDocFull } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../docx-engine/tests/helpers/build-docx'
 import { mainCheckoutParent, OFFICE_CORPUS } from '../../../tools/corpus/corpus.mjs'
+import { executeTool } from '../src/ai/tools'
 import { refreshDataBindings, writeDataBindings } from '../src/docx-data-binding'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/editor/convert'
 import { editorExtensions } from '../src/editor/extensions'
@@ -651,4 +652,83 @@ describe.skipIf(!existsSync(corpusFile(FILES.mapped)))('data-bound controls in W
     expect(bound).toBeGreaterThanOrEqual(87)
     expect(changed).toEqual([])
   }, 600_000)
+})
+
+const italic = { op: 'setFont', target: { blockIndexes: [0] }, italic: true }
+const center = { op: 'setParagraphFormat', target: italic.target, align: 'center' }
+const replace = { op: 'findReplace', find: 'Eric', replace: 'Alex' }
+const rewrite = { startBlockIndex: 0, endBlockIndex: 0, html: '<p>Alex White</p>' }
+async function edit(
+  bytes: Uint8Array,
+  op: typeof center | typeof italic | typeof replace | typeof rewrite,
+) {
+  const { parsed, editor } = await open(bytes)
+  const result = await executeTool(
+    editor,
+    'op' in op
+      ? { id: '1', name: 'apply_ops', input: { ops: [op] } }
+      : { id: '1', name: 'replace_blocks', input: op },
+    { bullet: null, ordered: null },
+  )
+  expect(result.mutated, result.output).toBe(true)
+  return save(parsed, editor)
+}
+const nameRun = run('Eric White')
+it.each([replace, italic])('Docs edits write through a package-relative binding', async (op) => {
+  const extraParts = store('<ns0:name>Eric White</ns0:name>').map((part) => ({
+    ...part,
+    path: part.path.replace('customXml', 'customXML'),
+  }))
+  extraParts[2]!.xml = RELS('/customXML/itemProps1.xml')
+  const bytes = await buildDocx({
+    bodyXml: bound(path('name'), `<w:p>${nameRun}</w:p>`),
+    extraParts,
+  })
+  const { part, bindings } = await edit(bytes, op)
+  const value = op === italic ? 'Eric White' : 'Alex White'
+  expect(part('word/document.xml')).toContain(value)
+  expect(bindings).toBe(1)
+  expect(part('customXML/item1.xml')).toContain(`<ns0:name>${value}</ns0:name>`)
+  if (op === italic) expect(part('word/document.xml')).toContain('<w:i/')
+})
+it.each([italic, replace, center])(
+  'Docs edits keep symbols inside and outside check boxes',
+  async (op) => {
+    const sym = '<w:sym w:font="Symbol" w:char="F0D6"/>'
+    const box = `<w:sdt><w:sdtPr><w14:checkbox><w14:checked w14:val="1"/><w14:checkedState w14:val="00D6" w14:font="Symbol"/></w14:checkbox></w:sdtPr><w:sdtContent><w:r>${sym}</w:r></w:sdtContent></w:sdt>`
+    const bytes = await buildDocx({ bodyXml: `<w:p>${nameRun}<w:r>${sym}</w:r>${box}</w:p>` })
+    const xml = (await edit(bytes, op)).part('word/document.xml')
+    expect(xml).toContain(
+      op === italic ? '<w:i/' : op === center ? '<w:jc w:val="center"' : 'Alex White',
+    )
+    expect(xml.split(sym)).toHaveLength(3)
+    expect(xml.split('<w:sdtContent>')[1]).toContain(sym)
+    expect(xml).toContain('<w14:checked w14:val="1"')
+  },
+)
+
+it.each([true, false])(
+  'a paragraph rewrite keeps a control around the whole line (inline %s)',
+  async (inline) => {
+    const bodyXml = inline
+      ? `<w:p>${bound(path('name'), nameRun)}</w:p>`
+      : bound(path('name'), `<w:p>${nameRun}</w:p>`)
+    const { bindings, part } = await edit(
+      await buildDocx({ bodyXml, extraParts: store('<ns0:name>Eric White</ns0:name>') }),
+      rewrite,
+    )
+    expect(bindings).toBe(1)
+    expect(part('customXml/item1.xml')).toContain('Alex White')
+  },
+)
+
+it('Docs edits keep special characters and fields in controls', async () => {
+  const ptab = '<w:ptab w:alignment="right" w:relativeTo="margin" w:leader="none"/>'
+  const field = '<w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple>'
+  const bodyXml = `<w:p>${nameRun}<w:r><w:noBreakHyphen/>${ptab}<w:cr/></w:r><w:sdt><w:sdtPr><w:id w:val="7"/></w:sdtPr><w:sdtContent>${field}</w:sdtContent></w:sdt></w:p>`
+  const xml = (await edit(await buildDocx({ bodyXml }), italic)).part('word/document.xml')
+  expect(xml).toContain('<w:noBreakHyphen/>')
+  expect(xml).toContain(ptab)
+  expect(xml).toContain('<w:cr/>')
+  expect(xml.split('<w:sdtContent>')[1]?.split('</w:sdtContent>')[0]).toContain('PAGE')
 })

@@ -485,7 +485,7 @@ export function inlineToRuns(content: PmNode[]): Run[] {
       continue
     }
     if (node.type !== 'text' || !node.text) continue
-    runs.push(...symRuns(runFromMarks(node.text, node.marks ?? [])))
+    runs.push(...symRuns(runFromMarks(node.text, node.marks ?? []), node.marks))
   }
   return mergeRuns(runs)
 }
@@ -494,15 +494,18 @@ export function inlineToRuns(content: PmNode[]): Run[] {
  *  editor text is the private-use code the font's cmap indexes; the Unicode stand-in is
  *  for machines without the font. Display only: runFromMarks turns it back. */
 export function symDisplayText(run: Run): string {
-  if (!run.sym) return run.text
+  if (!run.sym || run.sdtCheckboxXml) return run.text
   const pua = symbolPuaChar(run.sym.char)
   return pua && run.text !== pua && symbolFontCovers(run.sym.font, pua) ? pua : run.text
 }
 
 /** a w:sym run is one glyph; text edited or merged under its mark goes back as plain runs */
-function symRuns(run: Run): Run[] {
+function symRuns(run: Run, marks?: PmMark[]): Run[] {
   if (!run.sym) return [run]
-  const glyph = symbolGlyph(run.sym.font, run.sym.char)
+  // The box state can spell Symbol F0D6 as 00D6. A toggle changes that character.
+  const glyph = run.sdtCheckboxXml
+    ? marks?.find((m) => m.type === 'docSym')?.attrs?.boxGlyph
+    : symbolGlyph(run.sym.font, run.sym.char)
   if (run.text === glyph) return [run]
   const { sym, ...plain } = run
   return [...run.text].map((ch) => ({ ...plain, text: ch, ...(ch === glyph ? { sym } : {}) }))
@@ -542,7 +545,7 @@ function runFromMarks(text: string, marks: PmMark[]): Run {
       if (xml) run.ptab = xml
     } else if (mark.type === 'docSym') {
       run.sym = { font: String(mark.attrs?.font ?? ''), char: String(mark.attrs?.char ?? '') }
-      if (run.text === symbolPuaChar(run.sym.char))
+      if (!mark.attrs?.boxGlyph && run.text === symbolPuaChar(run.sym.char))
         run.text = symbolGlyph(run.sym.font, run.sym.char) ?? run.text
     } else if (mark.type === 'instrField') {
       Object.assign(run, keptRun(mark.attrs))

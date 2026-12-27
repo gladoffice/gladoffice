@@ -4497,7 +4497,7 @@ function runFragmentXml(run: Run, insideLink: boolean): string {
     return `${text}<w:r>${run.rawRPr ?? ''}${run.image.xml}</w:r>`
   }
   if (run.ptab && run.text === '\t') return `<w:r>${runRPrXml(run, insideLink)}${run.ptab}</w:r>`
-  if (run.sym) {
+  if (run.sym && !run.sdtCheckboxXml) {
     return (
       `<w:r>${runRPrXml(run, insideLink)}<w:sym w:font="${escapeXmlAttr(run.sym.font)}"` +
       ` w:char="${escapeXmlAttr(run.sym.char)}"/></w:r>`
@@ -4543,7 +4543,7 @@ function runFragmentXml(run: Run, insideLink: boolean): string {
     // No glyph left means the user typed over the box, and the control goes.
     const glyphs = sdtCheckboxGlyphs(run.sdtCheckboxXml)
     const inner = (text: string) =>
-      generateRunXml({ ...run, text, sdtCheckboxXml: undefined }, insideLink)
+      runFragmentXml({ ...run, text, sdtCheckboxXml: undefined }, insideLink)
     return splitGlyphRuns(
       run,
       (ch) => ch === glyphs.checked || ch === glyphs.unchecked,

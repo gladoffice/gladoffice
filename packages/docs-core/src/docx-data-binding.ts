@@ -2,6 +2,7 @@
 // Data-bound content controls (w:sdtPr/w:dataBinding): on open a control shows its bound node's
 // value, as Word does; on save a control whose text changed since the open writes it into the
 // node, or drops its binding (docs/spec/docs-word-fidelity.md, 16).
+import { resolveTarget } from '@gladoffice/ooxml-repair/opc'
 import type { DocumentPass } from '@gladoffice/docx-engine'
 import {
   children,
@@ -81,8 +82,8 @@ async function loadStores(pkg: Pkg): Promise<Map<string, Store | null>> {
     const rel = /<Relationship\b[^>]*\/customXmlProps["'][^>]*>/.exec(
       (await pkg.read(rels)) ?? '',
     )?.[0]
-    const target = rel && /\bTarget\s*=\s*["']([^"'/]+)["']/.exec(rel)?.[1]
-    const props = target && (await pkg.read(`customXml/${target}`))
+    const target = rel && /\bTarget\s*=\s*["']([^"']+)["']/.exec(rel)?.[1]
+    const props = target && (await pkg.read(resolveTarget(rels, target)))
     const id = props && /\b(?:[\w.-]+:)?itemID\s*=\s*["']([^"']+)["']/.exec(props)?.[1]
     if (id) await add(id, rels.replace(/_rels\/|\.rels$/gi, ''))
   }
