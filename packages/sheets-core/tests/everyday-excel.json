@@ -19,6 +19,12 @@
     "D3": 0.5
   },
   "cases": {
+    "=PROPER(TRUE)": "True",
+    "=ADDRESS(1048577,1)": "#VALUE!",
+    "=ADDRESS(1,16385)": "#VALUE!",
+    "=ADDRESS(0,1)": "#VALUE!",
+    "=ADDRESS(1,0)": "#VALUE!",
+    "=PERMUTATIONA(0,2)": "#NUM!",
     "=REPLACE(\"abcdef\",2,3,\"XY\")": "aXYef",
     "=REPLACE(\"abc\",5,0,\"!\")": "abc!",
     "=REPLACE(\"abc\",0,1,\"!\")": "#VALUE!",

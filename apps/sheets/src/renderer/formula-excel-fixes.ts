@@ -262,6 +262,28 @@ function countNumbers(args: readonly BaseValueObject[]): number {
   return count
 }
 
+const checked = (name: string) =>
+  new (class extends builtin(ALL_IMPLEMENTED_FUNCTIONS, name) {
+    override calculate(...args: BaseValueObject[]) {
+      return elementwise(args, (...values) => {
+        const result = super.calculate(...values) as BaseValueObject
+        if (result.isError()) return result
+        if (name === 'PROPER')
+          return result.isBoolean()
+            ? StringValueObject.create(result.getValue() ? 'True' : 'False')
+            : result
+        if (name === 'PERMUTATIONA')
+          return result.getValue() === 0 ? ErrorValueObject.create(ErrorType.NUM) : result
+        // relative R1C1 numbers are offsets, which may be zero or negative
+        if (values[3] && !values[3].isNull() && !values[3].getValue()) return result
+        const [row = 0, col = 0] = values.map((v) => Math.trunc(+v.getValue()))
+        return row < 1 || row > LAST_ROW + 1 || col < 1 || col > LAST_COLUMN + 1
+          ? ErrorValueObject.create(ErrorType.VALUE)
+          : result
+      })
+    }
+  })(name)
+
 const logical = (name: string): BaseFunction =>
   new (class extends builtin(ALL_IMPLEMENTED_FUNCTIONS, name) {
     override calculate(...args: BaseValueObject[]) {
@@ -393,6 +415,7 @@ export function installFormulaExcelFixes(
   const executors: BaseFunction[] = [
     choose,
     new Compare('COMPARE'),
+    ...['PROPER', 'ADDRESS', 'PERMUTATIONA'].map(checked),
     logical('AND'),
     logical('OR'),
     ...['TRIM', 'CHAR', 'CODE', 'UNICHAR', 'UNICODE'].map((name) => new ExcelText(name)),

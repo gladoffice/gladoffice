@@ -7,6 +7,7 @@ import {
   NullValueObject,
   ErrorValueObject,
   functionDate,
+  functionFinancial,
   functionText,
   IFunctionService,
   NumberValueObject,
@@ -14,7 +15,6 @@ import {
   type BaseReferenceObject,
   type BaseValueObject,
   type BaseFunction,
-  type FUNCTION_NAMES_DATE,
 } from '@univerjs/engine-formula'
 import { textFunction } from '@gladoffice/sheets-core/display-text'
 import type { UniverRuntime } from './univer-state'
@@ -143,6 +143,87 @@ export const isSingleCell = (value: BaseValueObject): boolean =>
   (value as ArrayValueObject).getRowCount() === 1 &&
   (value as ArrayValueObject).getColumnCount() === 1
 
+const bonds = /^(COUP(DAYBS|DAYS|DAYSNC|NCD|PCD|NUM)|PRICE|YIELD|M?DURATION|ACCRINT)$/
+const monthEnd = new (builtin(functionDate, 'EOMONTH'))('EOMONTH')
+const days360 = new (builtin(functionDate, 'DAYS360'))('DAYS360')
+const count = new (builtin(functionFinancial, 'COUPNUM'))('COUPNUM')
+
+// Univer's private coupon helpers move Feb 29 to the settlement year, which can turn it into March 1.
+// COUPNUM walks back from maturity itself, so its count still indexes the right month ends.
+function monthEndBond(name: string, args: BaseValueObject[], result: BaseValueObject) {
+  const [start, end] = args
+  if (name === 'COUPNUM' || !start?.isNumber() || !end?.isNumber()) return result
+  const num = NumberValueObject.create
+  const read = (fn: BaseFunction, ...values: BaseValueObject[]) =>
+    +(fn.calculate(...values) as BaseValueObject).getValue()
+  const at = (months: number) => read(monthEnd, end, num(months))
+  if (+start.getValue() >= +end.getValue() || at(0) !== +end.getValue()) return result
+  const index = name.startsWith('COUP') ? 2 : name.endsWith('DURATION') ? 4 : 5
+  const s = Math.trunc(+start.getValue())
+  const frequency = Math.trunc(+args[index]!.getValue())
+  const basis = Math.trunc(+(args[index + 1]?.getValue() ?? 0))
+  const n = read(count, start, end, args[index]!)
+  const step = 12 / frequency
+  const fixed = basis === 0 || basis === 4
+  const days = (a: number, b: number) =>
+    fixed ? read(days360, num(a), num(b), num(+(basis === 4))) : b - a
+  const length = (a: number, b: number) =>
+    basis === 1 ? b - a : (basis === 3 ? 365 : 360) / frequency
+  let prev = at(-n * step)
+  let next = at((1 - n) * step)
+  if (name === 'ACCRINT') {
+    const settlement = +args[2]!.getValue()
+    let left = settlement > +end.getValue() && args[7] && !args[7].getValue() ? +end.getValue() : s
+    let periods = 0
+    for (let i = 1 - n; left < settlement; i++) {
+      next = at(i * step)
+      if (next > left) periods += days(left, Math.min(next, settlement)) / length(prev, next)
+      prev = next
+      left = Math.max(left, next)
+    }
+    const principal = args[4]!.isNull() ? 1000 : +args[4]!.getValue()
+    return num((periods * +args[3]!.getValue() * principal) / frequency)
+  }
+  const elapsed = days(prev, s)
+  const period = length(prev, next)
+  const remaining = fixed ? period - elapsed : next - s
+  if (name === 'COUPPCD') return num(prev)
+  if (name === 'COUPNCD') return num(next)
+  if (name === 'COUPDAYBS') return num(elapsed)
+  if (name === 'COUPDAYS') return num(period)
+  if (name === 'COUPDAYSNC') return num(remaining)
+  const coupon = (100 * +args[2]!.getValue()) / frequency
+  const value = +args[3]!.getValue()
+  const par = index === 4 ? 100 : +args[4]!.getValue()
+  const accrued = (coupon * elapsed) / period
+  if (n === 1 && (name === 'PRICE' || name === 'YIELD')) {
+    const time = (1 - elapsed / period) / frequency
+    if (name === 'PRICE') return num((par + coupon) / (1 + time * value) - accrued)
+    return num((par + coupon - value - accrued) / (value + accrued) / time)
+  }
+  let y = name === 'YIELD' ? 0 : value
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const base = 1 + y / frequency
+    let price = 0,
+      weighted = 0
+    for (let i = 0; i < n; i++) {
+      const t = i + remaining / period
+      const payment = coupon + (i === n - 1 ? par : 0)
+      const pv = payment / base ** t
+      price += pv
+      weighted += (pv * t) / frequency
+    }
+    if (name === 'PRICE') return num(price - accrued)
+    if (name === 'DURATION') return num(weighted / price)
+    if (name === 'MDURATION') return num(weighted / price / base)
+    const error = price - accrued - value
+    if (Math.abs(error) < value * 1e-12) return num(y)
+    y += (error * base) / weighted
+    if (y <= -frequency) break
+  }
+  return ErrorValueObject.create(ErrorType.NUM)
+}
+
 // Convert at the date-function boundary (and TEXT); arithmetic and stored serials keep their epoch.
 export function installDateFunctions(
   runtime: UniverRuntime,
@@ -150,10 +231,10 @@ export function installDateFunctions(
 ): { dispose(): void } {
   const service = runtime.univer.__getInjector().get(IFunctionService)
   const iso = new BuiltinIsoWeekNum('ISOWEEKNUM')
-  const dates = functionDate as [
-    new (name: FUNCTION_NAMES_DATE) => BaseFunction,
-    FUNCTION_NAMES_DATE,
-  ][]
+  const dates = [
+    ...functionDate,
+    ...(functionFinancial as [Builtin, string][]).filter(([, name]) => bonds.test(name)),
+  ] as [Builtin, string][]
   const originals = [...dates.map(([, name]) => name), 'TEXT']
     .map((name) => service.getExecutor(name))
     .filter((x) => x != null)
@@ -162,7 +243,7 @@ export function installDateFunctions(
       new (class extends Builtin {
         override calculate(...args: BaseValueObject[]): BaseValueObject {
           const offset = is1904() ? 1462 : 0
-          const inputs =
+          let inputs =
             /^(YEAR|MONTH|DAY|EDATE|EOMONTH|WEEKDAY|WEEKNUM|ISOWEEKNUM|WORKDAY(\.INTL)?)$/.test(
               name,
             )
@@ -170,6 +251,7 @@ export function installDateFunctions(
               : /^(DATEDIF|DAYS|DAYS360|NETWORKDAYS(\.INTL)?|YEARFRAC)$/.test(name)
                 ? [0, 1]
                 : []
+          if (bonds.test(name)) inputs = name === 'ACCRINT' ? [0, 1, 2] : [0, 1]
           const normalized = args.map((value, index) => {
             const convert = (v: BaseValueObject) =>
               v.isNumber() && inputs.includes(index)
@@ -231,9 +313,14 @@ export function installDateFunctions(
               .sort((a, b) => a - b)
             return NumberValueObject.create(actualActual(a!, b!))
           }
-          return /^(DATE|DATEVALUE|EDATE|EOMONTH|TODAY|NOW|WORKDAY(\.INTL)?)$/.test(name)
-            ? result.minus(NumberValueObject.create(offset))
+          const answer = bonds.test(name)
+            ? monthEndBond(name, normalized.map(firstValue), result)
             : result
+          return /^(COUPNCD|COUPPCD|DATE|DATEVALUE|EDATE|EOMONTH|TODAY|NOW|WORKDAY(\.INTL)?)$/.test(
+            name,
+          )
+            ? answer.minus(NumberValueObject.create(offset))
+            : answer
         }
       })(name),
   )

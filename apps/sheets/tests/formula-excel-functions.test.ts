@@ -68,6 +68,15 @@ it('bonds_excel', async () => {
   })
 })
 
+it('keeps month-end coupons in a 1904 workbook', async () => {
+  const formulas = ['=COUPPCD(C1+1,C2,2)-C1', '=COUPNCD(C1,C2,2)-C2', '=COUPDAYS(C1,C2,2,1)']
+  expect(await results(formulas, bonds.cells, { date1904: true })).toEqual([0, 0, 182])
+})
+
+it('ADDRESS keeps the offsets of relative R1C1 references', async () => {
+  expect(await results(['=ADDRESS(-1,-2,4,FALSE)'], {})).toEqual(['R[-1]C[-2]'])
+})
+
 it('everyday_excel', async () => {
   const actual = await results(Object.keys(everyday.cases), everyday.cells)
   Object.entries(everyday.cases).forEach(([formula, expected], i) => {
