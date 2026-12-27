@@ -1843,7 +1843,9 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
       and title rows repeat on every page, each print area starts a new page (the same
       rule as the fit-to-page scale, `pageStarts` in `print-scale.ts`), and the header
       and footer are filled in per page, with the first-page and even-page variants and
-      the page number and count. The pages print from a hidden, script-less iframe with
+      the page number and count. In Print and Export PDF, `&F` includes the source file extension
+      (`ribbon-layout-page-setup.test.ts`, `&F prints the workbook name including its extension in headers and footers`).
+      The pages print from a hidden, script-less iframe with
       `window.print()`, with `@page` set to the paper size and no browser margins. The
       browser does not report a cancelled print dialog, so the status says the job was
       sent.

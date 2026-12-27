@@ -217,7 +217,7 @@ const PAPER_WIDTH_INCHES: Record<string, number> = {
 export function buildSheetPrintPayload(
   worksheet: PrintWorksheet,
   setup: EffectivePageSetup,
-  fileName: string,
+  workbookName: string,
   sheetName: string,
   pictures: HeaderFooterPictures = new Map(),
   visuals: PrintVisualSnapshot = { visuals: [], css: '' },
@@ -478,7 +478,6 @@ th.hd { background: #f1f1f1; border: 0.5pt solid #b7b7b7; color: #444;
     `</body></html>`
 
   const now = new Date()
-  const baseName = fileName.replace(/\.pdf$/, '')
   const scale = options.chartSheet
     ? 1
     : computeScale(setup, pageSize, landscape, margins, maxContentWidthPt, areaHeights)
@@ -491,7 +490,7 @@ th.hd { background: #f1f1f1; border: 0.5pt solid #b7b7b7; color: #444;
           pair.header,
           'header',
           margins,
-          baseName,
+          workbookName,
           sheetName,
           now,
           sectionPictures(pictures, 'header', variant),
@@ -503,7 +502,7 @@ th.hd { background: #f1f1f1; border: 0.5pt solid #b7b7b7; color: #444;
           pair.footer,
           'footer',
           margins,
-          baseName,
+          workbookName,
           sheetName,
           now,
           sectionPictures(pictures, 'footer', variant),
@@ -516,7 +515,7 @@ th.hd { background: #f1f1f1; border: 0.5pt solid #b7b7b7; color: #444;
     }
   }
   return {
-    fileName,
+    fileName: `${workbookName.replace(/\.[^.]+$/, '')}.pdf`,
     html,
     landscape,
     pageSize,

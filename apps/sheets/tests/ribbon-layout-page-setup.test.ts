@@ -225,6 +225,17 @@ describe('Page Layout print titles on an opened file', () => {
   })
 })
 
+it('&F prints the workbook name including its extension in headers and footers', async () => {
+  const f = fixture()
+  Object.assign(f.state.file, { name: 'Budget.Q1.xlsx' })
+  f.state.sheetFilePageSetups.set('data', { oddHeader: '&L&F', oddFooter: '&R&F' })
+  f.sheet().getRange('A1').setValue(1)
+  const payload = await sheetPrintPayload(f.pageLayout, f.sheet(), f.state)
+  expect(payload.fileName).toBe('Budget.Q1.pdf')
+  expect(payload.headerTemplate).toContain('Budget.Q1.xlsx')
+  expect(payload.footerTemplate).toContain('Budget.Q1.xlsx')
+})
+
 it('charts are measured again before a print, as a filter resizes none', async () => {
   const f = fixture()
   const visual = { id: 'v1', sheetId: 'data' } as never

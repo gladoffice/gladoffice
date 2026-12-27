@@ -276,7 +276,6 @@ export async function sheetPrintPayload(
   const sheetId = worksheet.getSheetId()
   const fileSheet = state?.file.sheets.find((sheet) => sheet.id === sheetId)
   const setup = sheetPageSetup(state, sheetId)
-  const baseName = (state?.file.name ?? 'Book1').replace(/\.[^.]+$/, '')
   const pictures = state
     ? await loadHeaderFooterPictures(state.file.sessionId, setup.headerFooterPictures)
     : new Map<string, HeaderFooterPictureImage>()
@@ -293,7 +292,7 @@ export async function sheetPrintPayload(
   const payload = buildSheetPrintPayload(
     worksheet as unknown as PrintWorksheet,
     { ...setup, ...breaks, ...(printAreas ? { printAreas } : {}) },
-    `${baseName}.pdf`,
+    state?.file.name ?? 'Book1',
     worksheet.getSheetName(),
     pictures,
     snapshot,
