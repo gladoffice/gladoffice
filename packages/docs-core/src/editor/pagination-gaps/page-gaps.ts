@@ -133,6 +133,7 @@ export type PageGapSpec = {
       /** A block moved into a column would take a gap inside it along. The gap follows
        *  the block, raised to the page end. Only paragraphs move their remaining lines. */
       after: HTMLElement
+      bandOnly?: true
       raisePx: number
       /** the space its two neighbours would share without it (their margins would collapse) */
       joinPx: number
@@ -229,6 +230,7 @@ export function setPageGaps(
           Decoration.inline(from, to, { class: 'page-gap-tail', style }, { key: style, dy }),
         )
       }
+      if (gap.bandOnly) continue
     } else {
       pos = gap.pos
       kind = gap.kind ?? 'inline'

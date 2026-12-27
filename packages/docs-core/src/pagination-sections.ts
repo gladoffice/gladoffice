@@ -131,15 +131,16 @@ export function docCharSpacePt(sections: SectionInfo[]): number | null {
 
 /** Column count of a section (w:cols w:num; covers equal and explicit-width columns) */
 export function sectionColumns(s: SectionInfo): number {
-  // vertical text is set in one column, whatever the file asks (docs-vertical-text.md, Known gaps)
-  if (sectionVertical(s.settings)) return 1
   return Math.max(1, s.settings.columns ?? 1)
 }
 
 /** Section column geometry (px). Equal-width columns divide evenly per w:cols
  *  w:space (default 720 twips); w:equalWidth="0" reads the explicit w:col
  *  width/space list (falling back to even division when the list is absent). */
-export function sectionColGeom(s: SectionInfo): {
+export function sectionColGeom(
+  s: SectionInfo,
+  bodyHeight?: number,
+): {
   cols: number
   /** first column's width — the uniform width when equalWidth */
   colWidthPx: number
@@ -151,14 +152,17 @@ export function sectionColGeom(s: SectionInfo): {
   gaps: number[]
 } {
   const set = s.settings
-  const contentW = twipsToPx(set.pageWidth - set.marginLeft - set.marginRight)
+  const vertical = sectionVertical(set)
+  const contentW = vertical
+    ? (bodyHeight ?? twipsToPx(set.pageHeight - set.marginTop - set.marginBottom))
+    : twipsToPx(set.pageWidth - set.marginLeft - set.marginRight)
   const cols = sectionColumns(s)
   const gapPx = twipsToPx(set.colSpace ?? 720)
   const even = cols > 1 ? (contentW - gapPx * (cols - 1)) / cols : contentW
   let equalWidth = true
   let widths = Array.from({ length: cols }, () => even)
   let gaps = Array.from({ length: Math.max(cols - 1, 0) }, () => gapPx)
-  if (cols > 1 && /<w:cols[^>]*w:equalWidth="(?:0|false)"/.test(s.sectPrXml ?? '')) {
+  if (!vertical && cols > 1 && /<w:cols[^>]*w:equalWidth="(?:0|false)"/.test(s.sectPrXml ?? '')) {
     const colsXml = /<w:cols\b[^>]*>([\s\S]*?)<\/w:cols>/.exec(s.sectPrXml ?? '')?.[1] ?? ''
     const list = Array.from(colsXml.matchAll(/<w:col\b([^>]*)\/?>/g), (m) => ({
       w: twipsToPx(parseInt(/w:w="(\d+)"/.exec(m[1])?.[1] ?? '0', 10)),
@@ -192,18 +196,26 @@ export function columnSeparatorStyles(
   slice: PageSlice,
   sections: SectionInfo[],
   bodyTop: number,
+  bodyHeight?: number,
 ): string[] {
   const styles: string[] = []
   for (const [i, region] of (slice.regions ?? []).entries()) {
     const sec = sections[region.section]
     if (!sec || !/<w:cols\b[^>]*\bw:sep="(?:1|true)"/.test(sec.sectPrXml)) continue
-    const geom = sectionColGeom(sec)
+    const geom = sectionColGeom(sec, bodyHeight)
     const height = Math.min(region.height, (slice.regions?.[i + 1]?.top ?? Infinity) - region.top)
     const contentW = sectionPageBox(sec.settings).contentWidth
     let x = 0
     for (let c = 0; c < geom.cols - 1; c++) {
       x += geom.widths[c]
       const middle = x + geom.gaps[c] / 2
+      if (sectionVertical(sec.settings)) {
+        styles.push(
+          `position:absolute;pointer-events:none;left:${twipsToPx(sec.settings.marginLeft)}px;top:${bodyTop + middle}px;width:${contentW}px;border-top:0.5pt solid #000`,
+        )
+        x += geom.gaps[c]
+        continue
+      }
       const left =
         twipsToPx(sec.settings.marginLeft) + (sectionBidi(sec) ? contentW - middle : middle)
       styles.push(
@@ -238,7 +250,7 @@ export function columnLayoutSpecs(
   const splitOf = new Map<number, ColumnSplitShape & { widthPx: number }>()
   const colWidthsOf = (si: number) => {
     const sec = sections[Math.max(0, Math.min(si, sections.length - 1))]
-    if (!sec) return undefined
+    if (!sec || sectionVertical(sec.settings)) return undefined
     const geom = sectionColGeom(sec)
     return geom.cols > 1 ? geom.widths : undefined
   }
@@ -286,7 +298,7 @@ export function columnLayoutSpecs(
     }
     for (const region of slice.regions) {
       const sec = sections[Math.max(0, Math.min(region.section, sections.length - 1))]
-      if (!sec) continue
+      if (!sec || sectionVertical(sec.settings)) continue
       const geom = sectionColGeom(sec)
       const rtl = geom.cols > 1 && sectionBidi(sec)
       // left edge of each column (LTR): cumulative widths + gaps
@@ -722,7 +734,10 @@ export function sectionGeoms(
         if (
           prev.pageWidth !== cur.pageWidth ||
           prev.pageHeight !== cur.pageHeight ||
-          sectionVertical(prev) !== sectionVertical(cur)
+          sectionVertical(prev) !== sectionVertical(cur) ||
+          (sectionVertical(cur) &&
+            !colBreakStart &&
+            (cols > 1 || sectionColumns(sections[i - 1]) > 1))
         ) {
           forceBreak = true
         }

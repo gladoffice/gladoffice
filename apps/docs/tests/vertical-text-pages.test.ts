@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { buildBlankDocx, parseDocx, readSections } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
+import { resolveHf } from '@gladoffice/docs-core/editor/hf-sections'
 import { setColumnLayout } from '@gladoffice/docs-core/editor/column-layout'
 import { editAndSave, saved } from './helpers/checked-save'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
@@ -19,6 +20,7 @@ import { NO_LAYOUT_FIELDS } from '../src/renderer/layout-fields-pass'
 import { buildPrintPageGaps } from '../src/renderer/pagination-print-gaps'
 import { FOOTNOTE_SEPARATOR_H } from '@gladoffice/docs-core/line-metrics'
 import {
+  columnSeparatorStyles,
   computeSectionedSlicesF2,
   createLineRectsCache,
   isResumePage,
@@ -727,10 +729,125 @@ describe('footnotes of vertical text', () => {
     expect(spec.vertical!.marginBottomPx + LINE).toBeCloseTo(200)
   })
 
-  it('a vertical section with columns is laid out in one, so no column is lost', () => {
-    const [two] = sectionGeoms([section({ textDirection: 'tbRl', columns: 2 })])
-    expect(two).toMatchObject({ vertical: 'tbRl', contentWidth: LINE })
-    expect(two.cols ?? 1).toBe(1)
+  it('one paragraph crosses two bands per page with only one canvas page gap', async () => {
+    const sec = section({
+      textDirection: 'tbRl',
+      columns: 2,
+      colSpace: 300,
+      pageWidth: 3780,
+      pageHeight: 6180,
+    })
+    const parsed = await parseDocx(await buildBlankDocx())
+    const editor = new Editor({ extensions: editorExtensions, content: '<p>abcdefgh</p>' })
+    const { getClientRects } = Range.prototype
+    try {
+      const pm = editor.view.dom
+      const el = pm.querySelector('p')!
+      el.classList.add('doc-vert-block')
+      el.getBoundingClientRect = () => new DOMRect(0, 0, 240, 100)
+      Range.prototype.getClientRects = function () {
+        return Array.from(
+          { length: this.endOffset - this.startOffset },
+          (_, i) => new DOMRect(210 - (i + this.startOffset) * 30, 0, 30, 100),
+        ) as unknown as DOMRectList
+      }
+      const blocks = [{ ...flow([8, 0])[0], el }]
+      const slices = computeSectionedSlicesF2(blocks, sectionGeoms([sec]), 240)
+      const gaps: PageGapSpec[] = []
+      buildPrintPageGaps({
+        doc: { parsed, filePath: null, fileName: 'Bands.docx', hash: '' },
+        section: sec.settings,
+        editor,
+        editNote: () => {},
+        evenOddHf: false,
+        hfResolveAt: (i, kind, variant) =>
+          resolveHf(
+            { sections: readSections(parsed), edits: {}, links: {}, parsed },
+            i,
+            kind,
+            variant,
+          ),
+        mirrorMargins: false,
+        pageFootnotesOf: () => [],
+        textEnds: [],
+        pendingWatermarkImage: null,
+        singleHfPx: { headerPx: 0, footerPx: 0 },
+        titlePg: false,
+        watermarkDirty: false,
+        pm,
+        factor: 1,
+        canvasTop: 96,
+        pageLeftOf: () => 0,
+        mixedPaper: false,
+        slices,
+        blocks,
+        secList: [sec],
+        hfHs: null,
+        floatSplits: [],
+        blockIndex: new BlockIndex(blocks),
+        fields: NO_LAYOUT_FIELDS,
+        gaps,
+        carryGaps: new Map(),
+        overlayCutAnchors: [],
+        lineRectsOf: createLineRectsCache(),
+        gapIds: new Set(),
+      })
+      setPageGaps(editor.view, gaps)
+      expect(pm.querySelectorAll('.page-gap')).toHaveLength(1)
+      expect(
+        Array.from(pm.querySelectorAll<HTMLElement>('.page-gap-tail'), (span) => [
+          span.textContent,
+          parseFloat(span.style.getPropertyValue('--tail-dx')),
+          parseFloat(span.style.getPropertyValue('--tail-dy')),
+        ]),
+      ).toEqual([
+        ['cd', 60, 120],
+        ['ef', 120, 412 + GAP_BAND],
+        ['gh', 180, 532 + GAP_BAND],
+      ])
+    } finally {
+      Range.prototype.getClientRects = getClientRects
+      editor.destroy()
+    }
+  })
+
+  it('vertical lines fill the upper band, the lower band and the next page', () => {
+    const sec = section({
+      textDirection: 'tbRl',
+      columns: 2,
+      colSpace: 300,
+      pageWidth: 11880,
+      pageHeight: 16680,
+    })
+    sec.sectPrXml = '<w:sectPr><w:cols w:num="2" w:sep="1"/></w:sectPr>'
+    const gs = sectionGeoms([sec])
+    const blocks: BlockBox[] = flow([20, 0], [10, 0], [11, 0]).map((b, i) => ({
+      ...b,
+      el: paragraph(i, 'doc-vert-block'),
+    }))
+    const pages = computeSectionedSlicesF2(blocks, gs, 1230)
+    expect(pages.map((p) => p.start)).toEqual([0, 1170])
+    expect(pages[0].regions?.[0].columns.map((c) => c.start)).toEqual([0, 600])
+    expect(
+      verticalTextSpecs(blocks, pages, [sec], gs).map(({ dx, dy, widthPx }) => [dx, dy, widthPx]),
+    ).toEqual([
+      [0, 0, 450],
+      [300, -130, 450],
+      [-30, -430, 450],
+    ])
+    expect(columnSeparatorStyles(pages[0], [sec], 96)[0]).toContain(
+      'top:556px;width:600px;border-top',
+    )
+    const css = verticalPageCss(blocks, pages, [sec], gs)
+    expect(css).toContain(
+      '.pv-col:nth-child(2) .pv-content > [data-idx="1"]{visibility:visible;--pv-vdx:300.00px;--pv-vdy:0.00px;',
+    )
+    blocks[1]!.colBreakBefore = true
+    blocks[0].height = 300
+    blocks[0].lineBoxes!.length = 10
+    blocks[1].top = 300
+    blocks[2].top = 600
+    expect(computeSectionedSlicesF2(blocks, gs, 930)[0].regions?.[0].columns[1].start).toBe(300)
   })
 })
 

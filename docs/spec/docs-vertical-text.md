@@ -7,9 +7,11 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
 
 ## How it is paged and drawn
 
-- Blocks are measured as they are drawn: upright, with lines as long as the page's text area is
-  high. A block's width is its room in the flow, and the edges between its lines are where a page
-  may end; the flow is cut into pages by the text area's width. Nothing is measured as horizontal
+- Columns fill equal bands from top to bottom before turning the page. A column break advances
+  to the next band. The column rule runs horizontally across the middle of the gap.
+- Blocks are measured as they are drawn: upright, with lines as long as their band is high.
+  A block's width is its room in the flow. A band or page can end between two lines.
+  Each band has the full width of the text area. Nothing is measured as horizontal
   text, as an engine gives upright lines another size and with some fonts other line ends. The
   canvas, print and PDF export use the same measure, so page breaks follow the machine's fonts.
 - A block is drawn as a box as tall as that line, moved to its place on the page. In the flow it
@@ -99,8 +101,8 @@ What GladOffice does, alike on the canvas, on the sheets and in the PDF:
 - On the canvas a vertical table is not divided at a page end: its rows run on across the page's edge.
 - In vertical text, spaces, digits or Latin letters outside fields still prevent stops from hanging.
   The stop goes to the next line with the character before it.
-- Columns are not drawn: a vertical section with two or more is laid out in one, its lines as long
-  as the page's text area is high. Word sets them as bands, one above the other. The file keeps its columns.
+- Continuous section changes involving vertical columns start a new page.
+- Unequal vertical columns use equal band heights.
 
 ## Acceptance
 
@@ -138,7 +140,8 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 - `the notes stand at the end of the text area, as high as the lines are long`
 - `the last paragraph keeps its room without the room of its notes`
 - `a paragraph is not shown on the page after its last line, though its note needs room`
-- `a vertical section with columns is laid out in one, so no column is lost`
+- `one paragraph crosses two bands per page with only one canvas page gap`
+- `vertical lines fill the upper band, the lower band and the next page`
 
 `page-band-textbox.test.ts`: `a top-and-bottom box in vertical text keeps its horizontal words and its own width`.
 

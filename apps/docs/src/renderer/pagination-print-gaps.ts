@@ -19,6 +19,7 @@ import {
   columnLayoutSpecs,
   firstColumnDx,
   sectionVertical,
+  sectionColGeom,
   verticalNotesBox,
   verticalNotePlacement,
   pageAt,
@@ -430,20 +431,32 @@ export function buildPrintPageGaps(
   /** how far the page ends so far have moved the rest of a paragraph */
   const tails = new Map<HTMLElement, { dx: number; dy: number }>()
   const endTop = blocks.find((b) => b.isEndnotes)?.top
-  slices.slice(1).forEach((slice, k) => {
+  const cutPosition = (el: HTMLElement, cut: number) => {
+    const anchor =
+      breakLineAnchor(el, cut, factor) ??
+      lineStartAnchor(el, cut, factor, lineRectsOf) ??
+      nextLineAnchor(el, cut, factor, lineRectsOf)
+    return anchor ? posFromAnchor(editor.view, anchor) : undefined
+  }
+  let bandCuts = 0
+  slices.forEach((page, k) => {
+    const slice = slices[k + 1]
+    const prevSec = secList?.[page.section]?.settings ?? section
+    const sideways = sectionVertical(prevSec)
+    const bands = sideways && page.regions?.[0].columns
+    if (!slice && !bands) return
     // a same-start predecessor that is zero-height is a deliberate blank page
     // (leading/double w:br, even/odd parity): it needs its own gap band so the
     // blank sheet paints (pad below covers its full paper height); other
     // same-start duplicates draw only one band
-    if (slice.start === slices[k].start && slices[k].end > slices[k].start) return
+    if (slice && slice.start === slices[k].start && slices[k].end > slices[k].start) return
     // gap = previous page's (its section's) bottom margin + inter-page band + this page's (its section's) top margin
-    const prevSec = secList?.[slices[k].section]?.settings ?? section
-    const nextSec = secList?.[slice.section]?.settings ?? section
+    const nextSec = slice ? (secList?.[slice.section]?.settings ?? section) : prevSec
     // effective margins after header/footer push-down (an over-tall header pushes
     // the body down); a titlePg section's first page uses the first-page variant's
     // heights so the gap band matches the slice capacity (firstContentHeight)
-    const nextHf = hfOfPage(k + 1)
     const prevHf = hfOfPage(k)
+    const nextHf = slice ? hfOfPage(k + 1) : prevHf
     const metrics = {
       marginTop: effectiveTopPx(nextSec, nextHf.headerPx),
       marginBottom: effectiveBottomPx(prevSec, prevHf.footerPx),
@@ -467,7 +480,30 @@ export function buildPrintPageGaps(
       twipsToPx(prevSec.pageHeight) -
       effectiveTopPx(prevSec, prevHf.headerPx) -
       metrics.marginBottom
-    const sideways = slices[k].regions ? undefined : sectionVertical(prevSec)
+    let bandTop = 0
+    let bandStart = page.start
+    if (bands) {
+      const { colWidthPx, gapPx } = sectionColGeom(secList![page.section], prevContentH)
+      for (const { start } of bands.slice(1)) {
+        const across = start - bandStart
+        bandStart = start
+        bandTop += colWidthPx + gapPx
+        const b = blockIndex.containing(start, (bb) => !!bb.el)
+        if (!b?.el || b.top >= start - 0.5 || b.el.querySelector('tr')) continue
+        const pos = cutPosition(b.el, start - b.top - (b.spaceBeforePx ?? 0))
+        if (pos == null) continue
+        const from = tails.get(b.el)
+        const tail = {
+          pos,
+          dx: (from?.dx ?? 0) + (sideways === 'btLr' ? -across : across),
+          dy: (from?.dy ?? 0) + colWidthPx + gapPx,
+        }
+        tails.set(b.el, tail)
+        gaps.push({ after: b.el, bandOnly: true, tail, metrics, raisePx: 0, joinPx: 0 })
+        bandCuts++
+      }
+    }
+    if (!slice) return
     const used =
       slices[k].end - slices[k].start + (sideways ? 0 : (slices[k].repeatHeader?.height ?? 0))
     const items = pageNotes[k] ?? []
@@ -476,7 +512,7 @@ export function buildPrintPageGaps(
       items.length > 0 ? items.reduce((s, n) => s + n.height, 0) + FOOTNOTE_SEPARATOR_H : 0
     // the notes of vertical text stand beside it, above the gap
     const fnH = flow ? 0 : notesPx
-    const physUsed = slices[k].regions ? (slices[k].physHeight ?? used) : used
+    const physUsed = !sideways && slices[k].regions ? (slices[k].physHeight ?? used) : used
     // Endnotes are positioned over the paper and leave no room in the editor flow.
     const endPage = sideways && endTop !== undefined && slice.start >= endTop
     const remaining = Math.max(
@@ -850,12 +886,7 @@ export function buildPrintPageGaps(
     // the text a page break opens (its ink top can sit below its line's taller runs);
     // fallback: font-load reflow can leave lineStartAnchor's exact-offset match
     // just outside tolerance; the first line after the cut still gets the gap
-    const anchor =
-      !tableCut &&
-      (breakLineAnchor(b.el, cutOff, factor) ??
-        lineStartAnchor(b.el, cutOff, factor, lineRectsOf) ??
-        nextLineAnchor(b.el, cutOff, factor, lineRectsOf))
-    const pos = anchor ? posFromAnchor(editor.view, anchor) : undefined
+    const pos = tableCut ? undefined : cutPosition(b.el, cutOff)
     if (pos == null && !tableCut) {
       // no line starts at or below the cut (the tail of a last empty paragraph, a
       // picture the cut crosses): mark the page turn at its Y, like an in-row cut
@@ -882,8 +913,9 @@ export function buildPrintPageGaps(
       let raisePx = bottom - slice.start
       if (sideways) {
         // the lines stand side by side: the next page's are a page's fill further across
-        tail.dx += sideways === 'btLr' ? -used : used
-        tail.dy += Math.min(used, prevContentH)
+        const across = slice.start - bandStart
+        tail.dx += sideways === 'btLr' ? -across : across
+        tail.dy += Math.min(used, prevContentH) - bandTop
         // what the pages this paragraph still fills give back (VerticalBlockSpec.trimPx)
         for (const s of slices.slice(k + 1))
           if (s.end <= bottom + 0.5) raisePx -= Math.max(0, s.end - s.start - prevContentH)
@@ -935,9 +967,9 @@ export function buildPrintPageGaps(
   const boundaries = slices
     .slice(1)
     .filter((s, k) => s.start !== slices[k].start || slices[k].noteOverPx).length
-  if (gaps.length + overlayCutAnchors.length !== boundaries)
+  if (gaps.length - bandCuts + overlayCutAnchors.length !== boundaries)
     console.warn(
-      `[pagination] ${gaps.length + overlayCutAnchors.length} page gaps built for ${boundaries} boundaries`,
+      `[pagination] ${gaps.length - bandCuts + overlayCutAnchors.length} page gaps built for ${boundaries} boundaries`,
     )
   // TOC page numbers: the file's cached PAGEREF results are stale (generators
   // write them against a layout that never matches; Word silently refreshes on

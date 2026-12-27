@@ -24,7 +24,12 @@ export function syncColumnSeparators(
   const first = sections[0] && { left: 0, width: sections[0].settings.pageWidth / 15 }
   const frames = pageFramesFromGaps(wrap, zoomFactor, first)
   slices.forEach((slice, i) => {
-    const styles = columnSeparatorStyles(slice, sections, geoms[slice.section]?.topPx ?? 0)
+    const styles = columnSeparatorStyles(
+      slice,
+      sections,
+      geoms[slice.section]?.topPx ?? 0,
+      geoms[slice.section]?.contentWidth,
+    )
     if (!styles.length) return
     const page = document.createElement('div')
     page.style.cssText = `position:absolute;left:${frames[i].left}px;top:${frames[i].top}px`

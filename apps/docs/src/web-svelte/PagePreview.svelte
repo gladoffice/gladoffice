@@ -425,7 +425,7 @@
             ...(markupOn ? markupTransform : {}),
           })}
         >
-          {#each columnSeparatorStyles(slice, secs, mTop) as rule}
+          {#each columnSeparatorStyles(slice, secs, mTop, contentH) as rule}
             <div class="doc-column-separator" aria-hidden="true" style={rule}></div>
           {/each}
           {#if !slice.parityBlank && watermark && watermarkDirty}<div
@@ -517,7 +517,7 @@
               {#each slice.regions as region, ri}
                 {@const rSec = secs[Math.min(region.section, secs.length - 1)]}
                 {@const rg = rSec
-                  ? sectionColGeom(rSec)
+                  ? sectionColGeom(rSec, contentH)
                   : { cols: 1, colWidthPx: canvasContentW, gapPx: 0 }}
                 {@const extent =
                   ri + 1 < slice.regions!.length
@@ -535,7 +535,11 @@
                   style={previewStyle({
                     ...(extent !== undefined ? { height: extent } : {}),
                     // RTL section (w:bidi): columns fill right-to-left
-                    ...(rtl ? { flexDirection: 'row-reverse' as const } : {}),
+                    ...(lineEnd
+                      ? { flexDirection: 'column' as const }
+                      : rtl
+                        ? { flexDirection: 'row-reverse' as const }
+                        : {}),
                   })}
                 >
                   {#each region.columns as col, ci}
@@ -547,8 +551,12 @@
                     <div
                       class="pv-col"
                       style={previewStyle({
-                        width: widthOf(ci),
-                        ...(rtl ? { marginLeft: gapAfter(ci) } : { marginRight: gapAfter(ci) }),
+                        width: lineEnd ? fill : widthOf(ci),
+                        ...(lineEnd
+                          ? { marginBottom: gapAfter(ci) }
+                          : rtl
+                            ? { marginLeft: gapAfter(ci) }
+                            : { marginRight: gapAfter(ci) }),
                       })}
                     >
                       {#if col.repeatHeader}<div
@@ -578,11 +586,13 @@
                       <div
                         class="pv-clip"
                         style={previewStyle({
-                          height: bodyWindowHeight(col, region.height, {
-                            full: lastWindow,
-                            hasNotes: notes.length > 0,
-                            seamExtend: 0,
-                          }),
+                          height: lineEnd
+                            ? rg.colWidthPx
+                            : bodyWindowHeight(col, region.height, {
+                                full: lastWindow,
+                                hasNotes: notes.length > 0,
+                                seamExtend: 0,
+                              }),
                         })}
                       >
                         <div

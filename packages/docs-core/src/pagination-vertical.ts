@@ -3,7 +3,7 @@
 // Placement on vertically aligned pages and of the blocks of vertical-text sections.
 import type { SectionInfo, TextFlowDirection } from '@gladoffice/docx-engine'
 
-import { blockInlineExtraPx, sectionVertical } from './pagination-sections'
+import { blockInlineExtraPx, sectionColGeom, sectionVertical } from './pagination-sections'
 import { pinnedFloatPage } from './pagination-slices'
 import type {
   BlockBox,
@@ -114,7 +114,7 @@ export function verticalFloatCarriers(
       !el.querySelector(':scope > .doc-textbox ~ .doc-textbox')
     )
       continue
-    if (!besideBoxes(el) && slice && !slice.regions && geoms[slice.section]?.vertical)
+    if (!besideBoxes(el) && slice && geoms[slice.section]?.vertical)
       carriers.set(el, { page, dy: slice.start - top })
   }
   return carriers
@@ -195,22 +195,27 @@ export function verticalTextSpecs(
     const si = Math.max(0, Math.min(slice.section, sections.length - 1))
     const mode = sectionVertical(sections[si]?.settings)
     const g = geoms[Math.min(si, geoms.length - 1)]
-    const lineLen = g?.contentWidth
-    if (!mode || !g || slice.regions || lineLen === undefined) {
+    const bodyHeight = g?.contentWidth
+    if (!mode || !g || bodyHeight === undefined) {
       while (bi < blocks.length && blocks[bi].top < slice.end - 0.5) bi++
       continue
     }
+    const bands = slice.regions?.[0].columns
+    const { colWidthPx: lineLen, gapPx } = sectionColGeom(sections[si], bodyHeight)
     const page: BlockBox[] = []
     while (bi < blocks.length && blocks[bi].top < slice.end - 0.5) {
       const b = blocks[bi++]
       if (b.el && !b.floated && !carriers.has(b.el) && b.top >= slice.start - 0.5) page.push(b)
     }
-    const pageTrimPx = Math.max(0, slice.end - slice.start - lineLen)
+    const pageTrimPx = Math.max(0, slice.end - slice.start - bodyHeight)
     // a page inside one long paragraph: that paragraph's room gives back its fill too
     const running = page.length === 0 ? specs.at(-1)?.vertical : undefined
     if (running) running.trimPx = (running.trimPx ?? 0) + pageTrimPx
+    let band = 0
     page.forEach((b, i) => {
-      const off = b.top - slice.start
+      while (bands && band + 1 < bands.length && bands[band + 1].start <= b.top + 0.5) band++
+      const off = b.top - (bands?.[band].start ?? slice.start)
+      const shift = verticalBlockShift(mode, g.contentHeight, off, b)
       const [prev, next] = [flow[at.get(b)! - 1], flow[at.get(b)! + 1]]
       // the room below holds the space above the next block, whose own margin joins in
       const nextMarginPx =
@@ -221,7 +226,8 @@ export function verticalTextSpecs(
         // extras captured during measurement: with the writing-mode decoration
         // applied, the physical margins no longer hold the indents
         widthPx: Math.max(0, lineLen - (b.inlineExtraPx ?? blockInlineExtraPx(b.el!))),
-        ...verticalBlockShift(mode, g.contentHeight, off, b),
+        dx: shift.dx,
+        dy: band * (lineLen + gapPx) - (b.top - slice.start),
         vertical: {
           mode,
           ...(prev && !upright(prev) ? { lead: true } : {}),

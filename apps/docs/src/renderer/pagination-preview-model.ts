@@ -611,11 +611,11 @@ export function verticalPageCss(
         `.pv-content > ${idxSel(el)}{--vert-mb:${vertical.marginBottomPx.toFixed(2)}px !important;}`,
       )
   const others = ['.doc-vert-block', ...Array.from(carriers.keys(), idxSel)].join(',')
-  const draw = (slice: PageSlice, i: number, header: boolean) => {
+  const draw = (slice: PageSlice, i: number, header: boolean, band = '') => {
     const si = Math.max(0, Math.min(slice.section, sections.length - 1))
     const mode = sectionVertical(sections[si]?.settings)
     const g = geoms[Math.min(si, geoms.length - 1)]
-    const page = `.pv-page[data-pv-page="${i}"]`
+    const page = `.pv-page[data-pv-page="${i}"]${band}`
     if (!mode || !g || slice.regions) {
       rules.push(`${page} .pv-content > :is(${others}){visibility:hidden;}`)
       return
@@ -665,6 +665,12 @@ export function verticalPageCss(
         rules.push(`${content} > ${idxSel(el)}{visibility:visible;top:${carrier.dy.toFixed(2)}px;}`)
   }
   slices.forEach((slice, i) => {
+    if (slice.regions && geoms[slice.section].vertical) {
+      slice.regions[0].columns.forEach((col, c) =>
+        draw({ ...col, section: slice.section }, i, false, ` .pv-col:nth-child(${c + 1})`),
+      )
+      return
+    }
     const h = slice.repeatHeader
     if (h && geoms[slice.section].vertical)
       draw({ start: h.top, end: h.top + h.height, section: slice.section }, i, true)

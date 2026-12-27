@@ -25,6 +25,7 @@ import {
   paperWidthPx,
   pageLeftPx,
   sectionGeoms,
+  sectionVertical,
   effectiveTopPx,
   formatPageNumber,
   visiblePageCount,
@@ -782,6 +783,7 @@ export function mountPagination(context: PaginationContext): () => void {
         viewMode === 'print' &&
         !readMode &&
         last?.regions &&
+        !sectionVertical(secList![last.section].settings) &&
         colMode === 'mixed' &&
         last.physHeight !== undefined
           ? last.end - last.start + (last.repeatHeader?.height ?? 0) - last.physHeight
