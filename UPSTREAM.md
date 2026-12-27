@@ -663,6 +663,11 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
   (`ironcalc/src/import/tables.rs`). The lexer and parser match multiline references
   (`ironcalc_base/src/expressions/lexer/structured_references.rs`, `parser/mod.rs`).
   Tests: `multiline_table_total_after_edit`, `multiline_table_column`.
+- Vendored `ironcalc/src/import/{workbook,worksheets,mod}.rs` pass the date system to
+  `ironcalc_base/src/{types,new_empty}.rs`. `src/glad/recalc.rs` scopes it to one calculation.
+  `ironcalc_base/src/constants.rs`, `formatter/{dates,format}.rs` and `functions/date_and_time.rs`
+  handle Excel's January zero, leap day, weekdays and YEARFRAC anniversary.
+  Tests in `src/glad/recalc_tests.rs` include `workbook_date_system` and `excel_serial_dates`.
 - Vendored `ironcalc_base/src`: `expressions/parser/mod.rs` and `model.rs` leave unions
   uncomputed and propagate deleted endpoints. Under `functions/`, `mod.rs`, `mathematical.rs`,
   `statistical/if_ifs.rs`, `date_and_time.rs`, `text.rs`, `gladoffice.rs`, `gladoffice/excel.rs`

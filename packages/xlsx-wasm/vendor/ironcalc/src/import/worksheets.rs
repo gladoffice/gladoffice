@@ -37,6 +37,7 @@ pub(crate) struct Sheet {
 }
 
 pub(crate) struct WorkbookXML {
+    pub date1904: bool,
     pub(crate) worksheets: Vec<Sheet>,
     pub(crate) defined_names: Vec<DefinedName>,
 }

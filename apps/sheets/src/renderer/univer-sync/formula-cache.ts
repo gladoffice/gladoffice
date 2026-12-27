@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { CellValueType } from '@univerjs/core'
-import { functionDate } from '@univerjs/engine-formula'
 import { usesLocaleDependentFunction } from '../formula-closure'
 import { bareFormat } from '@gladoffice/sheets-core/numfmt-dbnum'
 import { extractFunctionNames } from '@gladoffice/sheets-core/formula-functions'
@@ -45,24 +44,14 @@ export function engineResultKeepsCache(
 /// lacks yields the fallback literal, and array-context idioms
 /// (AGGREGATE/ROW division) collapse the same way. Once the user has edited,
 /// a blank or error may be the true result of the new inputs.
-const DATE_FUNCTIONS = new Set((functionDate as [unknown, string][]).map(([, name]) => name))
-
 export function recalcResultKeepsCache(
   formatted: string,
   formulaText: string | undefined,
   cached: string | number | boolean | null | undefined,
   hasEdits: boolean,
-  date1904 = false,
 ): boolean {
   if (engineResultKeepsCache(formatted, formulaText)) return true
   if (formulaText && cached !== null && cached !== undefined && callsOutsideSource(formulaText))
-    return true
-  // The sidecar engine (IronCalc) only knows the 1900 date system.
-  if (
-    date1904 &&
-    formulaText &&
-    extractFunctionNames(formulaText).some((n) => DATE_FUNCTIONS.has(n))
-  )
     return true
   if (hasEdits) return false
   return (formatted === '' || EXCEL_ERROR_LITERALS.has(formatted)) && hasUsableCachedValue(cached)

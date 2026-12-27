@@ -16,19 +16,9 @@ fn is_leap_year(year: i32) -> bool {
 }
 
 fn is_feb_29_between_dates(start: chrono::NaiveDate, end: chrono::NaiveDate) -> bool {
-    let start_year = start.year();
-    let end_year = end.year();
-
-    for year in start_year..=end_year {
-        if is_leap_year(year)
-            && (year < end_year
-                || (year == end_year && end.month() > 2)
-                    && (year > start_year || (year == start_year && start.month() <= 2)))
-        {
-            return true;
-        }
-    }
-    false
+    (start.year()..=end.year()).any(|year| {
+        chrono::NaiveDate::from_ymd_opt(year, 2, 29).is_some_and(|day| (start..=end).contains(&day))
+    })
 }
 
 // ---------------------------------------------------------------------------
@@ -39,7 +29,7 @@ fn is_feb_29_between_dates(start: chrono::NaiveDate, end: chrono::NaiveDate) -> 
 // Generate DAY / MONTH / YEAR helpers – simply convert the serial number to a
 // NaiveDate and return the requested component as a number.
 macro_rules! date_part_fn {
-    ($name:ident, $method:ident) => {
+    ($name:ident, $extract:expr) => {
         pub(crate) fn $name(&mut self, args: &[Node], cell: CellReferenceIndex) -> CalcResult {
             if args.len() != 1 {
                 return CalcResult::new_args_number_error(cell);
@@ -52,7 +42,7 @@ macro_rules! date_part_fn {
                 Ok(d) => d,
                 Err(e) => return e,
             };
-            CalcResult::Number(date.$method() as f64)
+            CalcResult::Number(($extract)(serial_number, date) as f64)
         }
     };
 }
@@ -92,10 +82,10 @@ use crate::model::get_milliseconds_since_epoch;
 use crate::number_format::to_precision;
 use crate::{
     calc_result::CalcResult,
-    constants::EXCEL_DATE_BASE,
     expressions::parser::{ArrayNode, Node},
     expressions::token::Error,
     formatter::dates::from_excel_date,
+    formatter::dates::{convert_to_serial_number, excel_day, excel_weekday},
     model::Model,
 };
 
@@ -469,11 +459,6 @@ fn parse_datevalue_text(value: &str) -> Result<i32, String> {
     let month = parse_month_simple(month_str)?;
     let year = parse_year_simple(year_str)?;
 
-    // Excel 1900 leap-year bug: 29-Feb-1900 is treated as serial 60
-    if year == 1900 && month == 2 && day == 29 {
-        return Ok(60);
-    }
-
     match date_to_serial_number(day, month, year) {
         Ok(n) => Ok(n),
         Err(_) => Err("Not a valid date".to_string()),
@@ -522,9 +507,9 @@ impl<'a> Model<'a> {
     // -----------------------------------------------------------------------
     // Auto-generated DATE part helpers (DAY / MONTH / YEAR)
     // -----------------------------------------------------------------------
-    date_part_fn!(fn_day, day);
-    date_part_fn!(fn_month, month);
-    date_part_fn!(fn_year, year);
+    date_part_fn!(fn_day, excel_day);
+    date_part_fn!(fn_month, |_, date: chrono::NaiveDate| date.month());
+    date_part_fn!(fn_year, |_, date: chrono::NaiveDate| date.year());
 
     pub(crate) fn fn_eomonth(&mut self, args: &[Node], cell: CellReferenceIndex) -> CalcResult {
         let args_count = args.len();
@@ -659,7 +644,7 @@ impl<'a> Model<'a> {
             date - Months::new(months_abs)
         };
 
-        let serial_number = native_date.num_days_from_ce() - EXCEL_DATE_BASE;
+        let serial_number = convert_to_serial_number(native_date);
         if serial_number < MINIMUM_DATE_SERIAL_NUMBER {
             return CalcResult::Error {
                 error: Error::NUM,
@@ -781,9 +766,9 @@ impl<'a> Model<'a> {
         let seconds = get_milliseconds_since_epoch() / 1000;
         DateTime::from_timestamp(seconds, 0).map(|dt| {
             let local_time = dt.with_timezone(&tz);
-            let days_from_1900 = local_time.num_days_from_ce() - EXCEL_DATE_BASE;
+            let serial = convert_to_serial_number(local_time.date_naive());
             let fraction = (local_time.num_seconds_from_midnight() as f64) / (60.0 * 60.0 * 24.0);
-            days_from_1900 as f64 + fraction
+            serial as f64 + fraction
         })
     }
 
@@ -821,7 +806,7 @@ impl<'a> Model<'a> {
                 Ok(d) => d,
                 Err(e) => return e,
             };
-            let weekday = date.weekday().number_from_monday();
+            let weekday = excel_weekday(serial, date).number_from_monday();
             let is_weekend = matches!(weekday, 6 | 7);
             if !is_weekend && !holidays.contains(&serial) {
                 count += 1;
@@ -967,7 +952,7 @@ impl<'a> Model<'a> {
                 Ok(d) => d,
                 Err(e) => return e,
             };
-            let weekday = date.weekday().number_from_monday() as usize - 1;
+            let weekday = excel_weekday(serial, date).number_from_monday() as usize - 1;
             if !weekend_pattern[weekday] && !holidays.contains(&serial) {
                 count += 1;
             }
@@ -1365,7 +1350,7 @@ impl<'a> Model<'a> {
         } else {
             1
         };
-        let weekday = date.weekday();
+        let weekday = excel_weekday(serial, date);
         let num = match return_type {
             1 => weekday.num_days_from_sunday() + 1,
             2 => weekday.number_from_monday(),
@@ -1499,7 +1484,7 @@ impl<'a> Model<'a> {
                 }
             }
         }
-        let serial = date.num_days_from_ce() - EXCEL_DATE_BASE;
+        let serial = convert_to_serial_number(date);
         CalcResult::Number(serial as f64)
     }
 
@@ -1580,7 +1565,7 @@ impl<'a> Model<'a> {
                 }
             }
         }
-        let serial = date.num_days_from_ce() - EXCEL_DATE_BASE;
+        let serial = convert_to_serial_number(date);
         CalcResult::Number(serial as f64)
     }
 
@@ -1632,7 +1617,7 @@ impl<'a> Model<'a> {
                 let step_b = start_year + 1 != end_year;
                 let step_c = start_date.month() < end_date.month();
                 let step_d = start_date.month() == end_date.month();
-                let step_e = start_date.day() <= end_date.day();
+                let step_e = start_date.day() < end_date.day();
                 let step_f = step_a && (step_b || step_c || (step_d && step_e));
                 if step_f {
                     // 7.
@@ -1646,14 +1631,7 @@ impl<'a> Model<'a> {
                         }
                     }
                     days / (total_days as f64 / (end_year - start_year + 1) as f64)
-                } else if step_a && is_leap_year(start_year) {
-                    // 8.
-                    days / 366.0
                 } else if is_feb_29_between_dates(start_date, end_date) {
-                    // 9. If a February 29 occurs between date1 and date2 then return 366
-                    days / 366.0
-                } else if end_date.month() == 2 && end_date.day() == 29 {
-                    // 10. If date2 is February 29 then return 366
                     days / 366.0
                 } else if !step_a && is_leap_year(start_year) {
                     days / 366.0

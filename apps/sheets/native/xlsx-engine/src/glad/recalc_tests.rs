@@ -745,3 +745,93 @@ fn multiline_table_total_after_edit() {
     .unwrap();
     assert_eq!(sum_value(&result), "30");
 }
+
+#[test]
+fn workbook_date_system() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../../fixtures/sheets/30-date-system-1904.xlsx");
+    let formulas = [
+        "=YEAR(43100)",
+        "=DATE(1904,1,1)",
+        "=DATEVALUE(\"1/2/1904\")",
+        "=EDATE(0,1)",
+        "=EOMONTH(0,1)",
+        "=WORKDAY(0,1)",
+        "=NETWORKDAYS(0,2)",
+        "=DATEDIF(0,31,\"m\")",
+        "=WEEKNUM(2)",
+        "=TODAY()",
+        "=NOW()",
+    ];
+    let edits: Vec<_> = formulas
+        .iter()
+        .enumerate()
+        .map(|(i, formula)| RecalcEdit {
+            sheet: "Timesheet".into(),
+            ..edit(&format!("H{}", i + 1), formula)
+        })
+        .collect();
+    let mut read = read_a1_a3();
+    read.sheet = "Timesheet".into();
+    read.range.start_column = 7;
+    read.range.end_column = 7;
+    read.range.end_row = formulas.len() - 1;
+    let result = recalc_cells(&mut RecalcCache::new(), &path, &edits, &[read]).unwrap();
+    let numbers: Vec<_> = result.cells.iter().map(|c| c.number).collect();
+    assert_eq!(
+        &numbers[..9],
+        &[2022., 0., 1., 31., 59., 3., 1., 1., 2.].map(Some)
+    );
+    let utc = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs_f64()
+        / 86400.
+        + 24107.;
+    assert!((numbers[10].unwrap() - utc).abs() < 1.);
+    assert_eq!(numbers[9], Some(numbers[10].unwrap().floor()));
+}
+
+#[test]
+fn excel_serial_dates() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("dates.xlsx");
+    fixture(&path);
+    let mut cache = RecalcCache::new();
+    for (formula, expected) in [
+        ("=YEARFRAC(DATE(2019,7,1),DATE(2020,7,1),1)", 1.),
+        ("=DATE(1900,1,1)", 1.),
+        ("=DATE(1900,2,29)", 60.),
+        ("=DAY(60)", 29.),
+        ("=MONTH(60)", 2.),
+        ("=DAY(61)", 1.),
+        ("=DAY(0)", 0.),
+        ("=MONTH(0)", 1.),
+        ("=YEAR(0)", 1900.),
+        ("=WEEKDAY(1)", 1.),
+        ("=YEARFRAC(DATE(2020,7,1),DATE(2021,7,1),1)", 1.),
+        ("=YEARFRAC(DATE(2019,7,1),DATE(2020,7,2),1)", 367. / 365.5),
+    ] {
+        let result =
+            recalc_cells(&mut cache, &path, &[edit("A1", formula)], &[read_a1_a3()]).unwrap();
+        assert_eq!(result.cells[0].number, Some(expected), "{formula}");
+    }
+    for (serial, expected) in [(0, "1900-01-00"), (60, "1900-02-29"), (61, "1900-03-01")] {
+        let formula = format!(r#"=TEXT({serial},"yyyy-mm-dd")"#);
+        let result =
+            recalc_cells(&mut cache, &path, &[edit("A1", &formula)], &[read_a1_a3()]).unwrap();
+        assert_eq!(result.cells[0].formatted, expected);
+    }
+}
+
+#[test]
+fn nested_date_systems_restore_the_callers_epoch() {
+    use ironcalc::base::formatter::dates::{date_to_serial_number, with_date_system};
+    let epoch = || date_to_serial_number(1, 1, 1904).unwrap();
+    with_date_system(true, || {
+        assert_eq!(epoch(), 0);
+        with_date_system(false, || assert_eq!(epoch(), 1462));
+        assert_eq!(epoch(), 0);
+    });
+    assert_eq!(epoch(), 1462);
+}

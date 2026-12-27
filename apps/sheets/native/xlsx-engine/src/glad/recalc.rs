@@ -143,7 +143,10 @@ impl RecalcCache {
                 Some(entry) => entry,
                 None => load(bytes, name)?,
             };
-            run(entry, edits, reads)
+            ironcalc::base::formatter::dates::with_date_system(
+                entry.model.workbook.settings.date1904,
+                || run(entry, edits, reads),
+            )
         }))
         .map_err(|_| SidecarError::Workbook(crate::glad::import_guard::UNPROCESSABLE.into()))??;
         self.tick += 1;

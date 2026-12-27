@@ -188,10 +188,8 @@ describe('recalcResultKeepsCache', () => {
     expect(recalcResultKeepsCache('#DIV/0!', 'D5/B5', '', false)).toBe(true)
   })
 
-  it('keeps cached date-function results in 1904 workbooks', () => {
-    expect(recalcResultKeepsCache('46329', 'DATE(2026,11,3)', 44867, true, true)).toBe(true)
-    expect(recalcResultKeepsCache('46329', 'DATE(2026,11,3)', 44867, true)).toBe(false)
-    expect(recalcResultKeepsCache('2', 'A1+1', 1, true, true)).toBe(false)
+  it('uses the recalculated year after a date edit', () => {
+    expect(recalcResultKeepsCache('2022', 'YEAR(A1)', 2021, true)).toBe(false)
   })
 
   it('overlays when the cache has nothing better', () => {

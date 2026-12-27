@@ -138,3 +138,18 @@ it('1904 formula results pass through the display interceptor', () => {
     installed.dispose()
   }
 })
+
+it('early Excel dates in live formulas', () => {
+  date1904 = false
+  expect([0, 1, 59, 60, 61].map((s) => formatForMeasure('yyyy-mm-dd', s, false))).toEqual([
+    '1900-01-00',
+    '1900-01-01',
+    '1900-02-28',
+    '1900-02-29',
+    '1900-03-01',
+  ])
+  expect(calculate('DATE', 1900, 1, 1)).toBe(1)
+  expect(calculate('DATE', 1900, 2, 29)).toBe(60)
+  expect(calculate('DATE', 1900, 3, 1)).toBe(61)
+  expect([0, 1, 59, 60, 61].map((s) => calculate('DAY', s))).toEqual([0, 1, 28, 29, 1])
+})

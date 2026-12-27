@@ -6,6 +6,8 @@ Source: crates.io `ironcalc` 0.7.1 and `ironcalc_base` 0.7.1; original repositor
 
 ## ironcalc
 
+`src/import/workbook.rs`, `worksheets.rs` and `mod.rs` carry the workbook's date1904 attribute into its settings.
+
 The source is retained unchanged except for the edits below, each marked Modified by GladOffice. `ironcalc/Cargo.toml` changes only the ZIP dependency to `default-features = false, features = ["deflate"]`. OOXML ZIPs use DEFLATE/STORED. This excludes unused bzip2/zstd C build dependencies and AES encryption from the browser module; password-encrypted/other-codec files are not supported. Since 2026-12-23 it is `zip` 9.1 or later instead of 0.6 (advisories GHSA-m665-v7pm-7grj, GHSA-q7v9-x93c-xqv3 and GHSA-8hxf-qr8p-62x4), the version calamine and our own reader use, so every reader of a workbook in the engine resolves an archive the same way; `ironcalc/src/export/mod.rs` names the options type `SimpleFileOptions` for it.
 
 Attributes the standard makes optional are optional to the reader (2026-12-24), as one missing refused the whole workbook and every result with it: `width` of a `<col>` (the sheet's `defaultColWidth`), `r` of a row and of a cell (they follow the one before) in `ironcalc/src/import/worksheets.rs`, and `name` of a cell style in `ironcalc/src/import/styles.rs`. The loops of `styles.rs` skip the text between two elements: an indented style sheet counted it as a font, a fill, a border and a format, so every index after it named the wrong one (`an_indented_style_sheet_reads_as_the_compact_one`, `apps/sheets/native/xlsx-engine/src/glad/import_guard.rs`).
@@ -19,6 +21,8 @@ Attributes the standard makes optional are optional to the reader (2026-12-24), 
 `ironcalc/src/import/shared_strings.rs` and `ironcalc/src/import/worksheets.rs` read the base text of shared and inline cells so formulas ignore pronunciation guides.
 
 ## ironcalc_base
+
+`src/types.rs` and `new_empty.rs` store the workbook epoch. `constants.rs`, `formatter/dates.rs` and `formatter/format.rs` use the epoch scoped by the sidecar and preserve Excel's January zero and fictitious leap day. `functions/date_and_time.rs` shares those conversions and uses the short-span YEARFRAC denominator through the first anniversary.
 
 The formula engine, vendored to add the functions the published crate lacks (owner approval 2026-11-18; owner decision 2026-12-02: vendored, which replaces the 2026-11-07 and 2026-11-25 decisions to keep it unvendored). See docs/spec/editors/spreadsheet.md, Formula functions the headless engine adds. The bitcode language tables are unchanged, and the manifest changes one dependency's features, so no dependency is added. Every other file is the published crate's, byte for byte. Changes, each changed upstream file marked Modified by GladOffice under the crate's SPDX line:
 

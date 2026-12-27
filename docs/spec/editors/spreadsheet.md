@@ -60,10 +60,15 @@ part read brings the small parts along`, `whole-part reads above the engine's al
   export. Acceptance: `CSV keeps 1904 dates through an extension and an edit`,
   `a typed US date counts from 1904 in a 1904 workbook`.
 - **Excel dates:** Workbook `date1904` applies to date-producing functions and date
-  components in live recalculation; negative durations and rounded zero display in
-  1904 mode. `YEARFRAC` drops time components and basis 1 uses Excel's actual/actual
-  denominator. The sidecar recalculation (IronCalc) stays 1900-based (TODO.md).
-  Acceptance: `yearfrac_matches_excel_cached_whole_days`, `live date formulas use the
+  components in live and sidecar recalculation. Negative durations and rounded zero display in
+  1904 mode. In the 1900 system serials 0 and 60 display as January 0 and February 29,
+  and weekdays follow the serial. `YEARFRAC` drops time components. Through the first
+  anniversary basis 1 uses 365 or 366 days. Longer spans use the mean length of all
+  years touched.
+  Acceptance: `workbook_date_system`, `excel_serial_dates`,
+  `nested_date_systems_restore_the_callers_epoch`, `convertToValues freezes YEAR in a 1904 workbook`,
+  `early Excel dates in live formulas`, `uses the recalculated year after a date edit`,
+  `yearfrac_matches_excel_cached_whole_days`, `live date formulas use the
 workbook epoch`, `YEARFRAC truncates times and uses actual/actual`, `1904 formula
 durations display negatives and rounded zero`.
 - **Limits (2026-12-24):** a workbook can always be saved. The save request holds shapes and
@@ -385,9 +390,7 @@ relative reference as the active cell reads it`).
     `excel_relative_names`, `excel_three_sheets`, `excel_normal`, `excel_chisq`, `excel_legacy`.
   - IronCalc still answers `#VALUE!` for `OFFSET` with a negative height or width, `#REF!` for `INDIRECT`
     of a defined name and for a quoted reference to another workbook (the file's
-    external-link cache is not used, so `IFERROR(…,0)` over it answers 0), and computes
-    the date functions in the 1900 system in a 1904 workbook (`TEXT` in the CLI follows the
-    workbook's system: TEXT below); each is in
+    external-link cache is not used, so `IFERROR(…,0)` over it answers 0); each is in
     `ironcalc_base`. It lacks `AGGREGATE`, `FORECAST.ETS` and its family, `GETPIVOTDATA`,
     `GROUPBY` and the outside-source functions; a CLI `sheet read` or `sheet apply` that
     recalculates them answers `#NAME?`. The gaps are reported upstream and listed for the

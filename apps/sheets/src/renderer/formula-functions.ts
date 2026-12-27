@@ -204,6 +204,22 @@ export function installDateFunctions(
               : super.calculate(...normalized)
           ) as BaseValueObject
           if (result.isError()) return result
+          if (!offset && name === 'DAY')
+            return elementwise([normalized[0]!, result], (serial, day) =>
+              serial.isNumber() && Math.floor(+serial.getValue()) === 60
+                ? NumberValueObject.create(29)
+                : day,
+            )
+          if (!offset && name === 'DATE')
+            return elementwise([...normalized, result], (year, month, day, serial) => {
+              if (!serial.isNumber() || +serial.getValue() !== 61) return serial
+              const y = Math.trunc(+year.getValue())
+              const m = Math.trunc(+month.getValue())
+              const d = Math.trunc(+day.getValue())
+              return (y === 1900 || y === 0) && ((m === 2 && d === 29) || (m === 1 && d === 60))
+                ? NumberValueObject.create(60)
+                : serial
+            })
           if (
             name === 'YEARFRAC' &&
             normalized.slice(0, 2).every((v) => v.isNumber()) &&

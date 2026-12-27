@@ -417,6 +417,7 @@ impl<'a> Model<'a> {
             styles: Default::default(),
             name: name.to_string(),
             settings: WorkbookSettings {
+                date1904: false,
                 tz: timezone.to_string(),
                 locale: locale_id.to_string(),
             },

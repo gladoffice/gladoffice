@@ -1002,3 +1002,16 @@ it('sheet check accepts a relative name in a calculated workbook', async () => {
     'formula_not_evaluated',
   )
 })
+
+it('convertToValues freezes YEAR in a 1904 workbook', async () => {
+  const file = join(tempDir(), 'timesheet.xlsx')
+  writeFileSync(
+    file,
+    readFileSync(new URL('../../../fixtures/sheets/30-date-system-1904.xlsx', import.meta.url)),
+  )
+  await apply(file, [
+    { op: 'setFormula', sheet: 'Timesheet', address: 'H1', formula: '=YEAR(43100)' },
+  ])
+  await apply(file, [{ op: 'convertToValues', sheet: 'Timesheet', range: 'H1' }])
+  expect((await cells(file, 'xl/worksheets/sheet1.xml')).get('H1')).toEqual({ value: 2022 })
+})

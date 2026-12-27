@@ -243,7 +243,6 @@ async function runFormulaRecalc(
           formulaText,
           cachedBySheet?.get(key),
           edits.length > 0,
-          state.file.date1904 === true,
         )
       ) {
         unsupported += 1
