@@ -6,6 +6,8 @@ import { manifestGraph, staticClosure } from './first-open-time.mjs'
 
 const banned =
   /(?:^|[/\\])(?:ee|electron|electron-updater|electron-vite)(?:[/\\]|$)|[/\\]src[/\\](?:main|preload)[/\\]|__vite-browser-external|node:/
+const lateShellCode =
+  /apps\/web\/src\/components\/(?:Dialogs|TabMenu|TabPlayback|EditorChoiceStrip)\.svelte|packages\/ui\/src\/svelte\/(?:MenuSelect\.svelte|menu\.ts)/
 // editor code: the apps (the SVG editor among them), the Design and Slides editor with its pptx engines, the font
 // catalogue, and the editors' large dependencies
 const editorCode =
@@ -282,6 +284,8 @@ export function checkModuleGraph(report) {
     for (const id of report.modules[initial.file] ?? [])
       if (editorCode.test(id.replaceAll('\\', '/')))
         errors.push(`Editor dependency entered the initial shell: ${id}`)
+      else if (lateShellCode.test(id.replaceAll('\\', '/')))
+        errors.push(`On-demand code entered the initial shell: ${id}`)
   }
   return errors
 }

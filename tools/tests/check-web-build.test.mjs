@@ -71,6 +71,18 @@ test('the initial JavaScript stays under the budget', () => {
   assert.match(checkModuleGraph(report([], 151 * 1024)).join(), /over 150 KiB/)
 })
 
+test('shell dialogs and document tab controls stay out of the initial shell', () => {
+  for (const id of [
+    'apps/web/src/components/Dialogs.svelte',
+    'apps/web/src/components/TabMenu.svelte',
+    'apps/web/src/components/TabPlayback.svelte',
+    'apps/web/src/components/EditorChoiceStrip.svelte',
+    'packages/ui/src/svelte/MenuSelect.svelte',
+    'packages/ui/src/svelte/menu.ts',
+  ])
+    assert.match(checkModuleGraph(report([id])).join(), /entered the initial shell/, id)
+})
+
 test('editor code in the initial shell fails the build check', () => {
   for (const id of [
     '/repo/apps/sheets/src/web/index.ts',

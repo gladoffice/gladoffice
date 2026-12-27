@@ -196,6 +196,7 @@ export function editorControlChunk(path: string): string | undefined {
     return 'LayersPanel'
 }
 
+export const commandPalette = /\/apps\/web\/src\/components\/(?:CommandPalette|Dialogs)\.svelte$/
 /**
  * The app's rule for middle, Ctrl and ⌘ clicks (docs/spec/shell.md, Links to routes):
  * `@gladoffice/ui/in-app-clicks` and the web app's `middle-click.ts` (with the platform it
@@ -381,7 +382,7 @@ export const unknownFile = /\/apps\/web\/src\/(?:unknown-file|hyperframes)\.ts$/
  * kept copies, which asks the locks what is open.
  */
 export const fileLock =
-  /\/apps\/web\/src\/(?:lib\/workspace\/(?:file-lock|copy-limit)\.ts|import-report\.ts|components\/(?:OpenElsewhereStrip|ImportStrip)\.svelte)(?:\?|$)/
+  /\/apps\/web\/src\/(?:lib\/workspace\/(?:file-lock|copy-limit)\.ts|import-report\.ts|components\/(?:OpenElsewhereStrip|ImportStrip|EditorChoiceStrip|TabMenu|TabPlayback)\.svelte)(?:\?|$)/
 
 /**
  * The light field's editing parts (docs/spec/editors/design-objects.md, Light fields): the

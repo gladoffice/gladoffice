@@ -22,7 +22,7 @@
   import CrashBoundary from './components/CrashBoundary.svelte'
   import EditorPanel from './components/EditorPanel.svelte'
   import Notices from './components/Notices.svelte'
-  import Dialogs from './components/Dialogs.svelte'
+  import { anyOpen, dialogs } from './lib/dialogs.svelte'
   import { agentDock as dockState, closeAgentDock } from './lib/agent-dock.svelte'
   import DropOverlay from './components/DropOverlay.svelte'
   import { followDialogRoute, homePageRoute, ui } from './lib/ui.svelte'
@@ -43,6 +43,19 @@
   import type { Component } from 'svelte'
   import { lazyOnOpen } from './lib/lazy-on-open.svelte'
   import { firstRunDue, updatePrompts } from './lib/update-prompts.svelte'
+
+  const shellDialogs = lazyOnOpen(
+    anyOpen,
+    () => import('./components/Dialogs.svelte'),
+    (error) => {
+      dialogs.close?.answer('cancel')
+      dialogs.saveReady?.cancel()
+      dialogs.confirm?.answer(undefined)
+      dialogs.bridge?.answer(false)
+      dialogs.saveFormat?.answer(undefined)
+      notify(() => messageForError(error), true)
+    },
+  )
 
   // loads while idle (main.ts), or with the first Ctrl+K
   const commandPalette = lazyOnOpen(
@@ -289,7 +302,7 @@
   {#if agentDock.component}<agentDock.component />{/if}
 </div>
 <DropOverlay />
-<Dialogs />
+{#if shellDialogs.component}<shellDialogs.component />{/if}
 {#if installDialog.component}<installDialog.component />{/if}
 {#if settingsDialog.component}<settingsDialog.component />{/if}
 {#if updateSettingPrompt.component}<updateSettingPrompt.component />{/if}

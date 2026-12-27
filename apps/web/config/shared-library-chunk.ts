@@ -8,6 +8,7 @@ import {
   codeLayer,
   commandSearch,
   codeDiff,
+  commandPalette,
   cutoutClient,
   dialogShared,
   editorHelpers,
@@ -88,6 +89,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (formatVersion.test(path)) return 'format-version'
   // the rule for middle, Ctrl and ⌘ clicks, loaded after the first paint (config/shared-helpers.ts)
   if (middleClick.test(path)) return 'middle-click'
+  // The shell warms both after paint, before the first question or shortcut.
+  if (commandPalette.test(path)) return 'command-palette'
   // the search lexicon's expander with the template files' one (config/shared-helpers.ts)
   if (lexiconExpand.test(path)) return 'expand'
   // command search, one chunk on first use (config/shared-helpers.ts)

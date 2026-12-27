@@ -61,7 +61,7 @@ afterEach(async () => {
 })
 
 /** A music tab beside Home, playing, with its editor's commands recorded. */
-function playingTab() {
+async function playingTab() {
   const tab = workspace.createTab('music', file)
   workspace.workspace.active = 'home'
   const commands: PlaybackCommand[] = []
@@ -75,11 +75,12 @@ function playingTab() {
   component = mount(Header, { target: document.body })
   flushSync()
   const speaker = () => document.querySelector<HTMLButtonElement>('.tab-playback')!
+  await vi.waitFor(() => expect(speaker()).not.toBeNull(), LAZY_OPEN)
   return { tab, commands, speaker }
 }
 
-it('the speaker button pauses and resumes without switching the tab', () => {
-  const { tab, commands, speaker } = playingTab()
+it('the speaker button pauses and resumes without switching the tab', async () => {
+  const { tab, commands, speaker } = await playingTab()
   const tabButton = document.getElementById(`tab-${tab.id}`)!
   // a sibling of the tab, never a control inside it
   expect(tabButton.querySelector('button, [tabindex]')).toBeNull()
@@ -112,8 +113,8 @@ it('the speaker button pauses and resumes without switching the tab', () => {
   expect(document.querySelector('.tab-playback')).toBeNull()
 })
 
-it("the tab's progress line follows the position", () => {
-  const { tab } = playingTab()
+it("the tab's progress line follows the position", async () => {
+  const { tab } = await playingTab()
   const line = () =>
     document.getElementById(`tab-${tab.id}`)!.querySelector<HTMLElement>('.tab-progress')
   // a scale, which the compositor animates without laying the page out again
@@ -131,7 +132,7 @@ it("the tab's progress line follows the position", () => {
 
 it('the playback popover opens on hover and focus and closes on Escape', async () => {
   vi.useFakeTimers()
-  const { commands, speaker } = playingTab()
+  const { commands, speaker } = await playingTab()
   const panel = () => document.querySelector<HTMLElement>('.tab-playback-panel')
   fireEvent.pointerEnter(speaker())
   vi.advanceTimersByTime(400)
@@ -229,7 +230,7 @@ it('the playback popover opens on hover and focus and closes on Escape', async (
 })
 
 it('the slider is disabled when the editor cannot seek', async () => {
-  const { tab, speaker } = playingTab()
+  const { tab, speaker } = await playingTab()
   tab.playback = { paused: false, position: 3, length: 12, seekable: false }
   speaker().focus()
   await vi.waitFor(() => {

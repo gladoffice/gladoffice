@@ -784,6 +784,10 @@ keeps only its packs` (`tools/tests/packs.test.mjs`).
 
 - Initial shell JavaScript: at most 150 KB Brotli. It was 65.6 KiB on 2026-10-15. Record the
   new baseline in `TODO.md` whenever it moves by more than 5 KB.
+- The shell warms its dialogs after paint or loads them on the first question. The tab
+  menu, playback control and editor choice strip load with their use. All stay in the
+  offline precache. Acceptance (`tools/tests/check-web-build.test.mjs`):
+  `shell dialogs and document tab controls stay out of the initial shell`.
 - No editor, engine, WASM or font request before first contentful paint.
 - **Reproducible builds** (2026-11-27). A build does not depend on the folder it is made in:
   the same commit built in two checkouts gives the same files byte for byte, so a budget does

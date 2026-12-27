@@ -16,7 +16,6 @@ vi.mock('../../src/components/Header.svelte', () => ({ default: () => {} }))
 vi.mock('../../src/components/Home.svelte', () => ({ default: () => {} }))
 vi.mock('../../src/components/EditorPanel.svelte', () => ({ default: () => {} }))
 vi.mock('../../src/components/Notices.svelte', () => ({ default: () => {} }))
-vi.mock('../../src/components/Dialogs.svelte', () => ({ default: () => {} }))
 vi.mock('../../src/components/DropOverlay.svelte', () => ({ default: () => {} }))
 vi.mock('../../src/components/CommandPalette.svelte', async () => {
   await deferred.pending
@@ -50,6 +49,7 @@ vi.mock('../../src/lib/theme.svelte', async () => ({
   toggleTheme: vi.fn(),
 }))
 
+import { askConfirm } from '../../src/lib/dialogs.svelte'
 import App from '../../src/App.svelte'
 import { ui } from '../../src/lib/ui.svelte'
 
@@ -107,4 +107,19 @@ it('Escape and a second Ctrl+K cancel a command palette opening that has not fin
   stubDialog()
   await cancelBeforeLoad({ key: 'Escape' })
   await cancelBeforeLoad({ key: 'k', ctrlKey: true })
+})
+
+it('the first question opens the shell dialog and closing it answers no', async () => {
+  stubDialog()
+  component = mount(App, { target: document.body })
+  flushSync()
+  expect(document.querySelector('#confirm-dialog')).toBeNull()
+  const answer = askConfirm({ message: 'Discard changes?', confirm: 'Discard' })
+  await vi.waitFor(() =>
+    expect(document.querySelector('#confirm-dialog[open] #confirm-message')?.textContent).toContain(
+      'Discard changes?',
+    ),
+  )
+  fireEvent(document.querySelector('#confirm-dialog')!, new Event('close'))
+  expect(await answer).toBe(false)
 })

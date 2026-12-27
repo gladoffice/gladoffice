@@ -148,9 +148,16 @@ describe("the editors' shared helpers", () => {
         ),
       ).toBe(true)
     }
+    for (const file of ['CommandPalette', 'Dialogs'])
+      expect(sharedLibraryChunk(`/repo/apps/web/src/components/${file}.svelte`)).toBe(
+        'command-palette',
+      )
     // the strip of what an import found joins the lock code every session's first file loads
     for (const file of [
       'components/ImportStrip.svelte',
+      'components/TabMenu.svelte',
+      'components/TabPlayback.svelte',
+      'components/EditorChoiceStrip.svelte',
       'import-report.ts',
       'lib/workspace/copy-limit.ts',
     ])
