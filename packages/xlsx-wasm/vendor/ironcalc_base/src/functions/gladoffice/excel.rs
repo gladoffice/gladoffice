@@ -31,7 +31,13 @@ impl Model<'_> {
         if args.is_empty() || args.len() > if currency { 2 } else { 3 } {
             return Err(CalcResult::new_args_number_error(cell));
         }
-        let number = self.get_number(&args[0], cell)?;
+        let number = if currency && matches!(args[0], Node::RangeKind { .. }) {
+            self.get_number(&Node::ImplicitIntersection {
+                automatic: true, child: Box::new(args[0].clone()),
+            }, cell)?
+        } else {
+            self.get_number(&args[0], cell)?
+        };
         let digits = match args.get(1).map(|arg| self.evaluate_node_in_context(arg, cell)) {
             None | Some(CalcResult::EmptyArg | CalcResult::EmptyCell) => 2.0,
             Some(value) => self.cast_to_number(value, cell)?.trunc(),

@@ -575,6 +575,7 @@ impl<'a> Model<'a> {
         // Excel halves the keys, which shows where they are not sorted, and steps over blanks,
         // errors and other types to the next key it can compare.
         let (mut low, mut high, mut found) = (0, end, None);
+        let mut exact = false;
         while low <= high {
             let middle = low + (high - low) / 2;
             let mut next = None;
@@ -586,7 +587,8 @@ impl<'a> Model<'a> {
                 }
             }
             match next {
-                Some((i, order)) if order <= 0 => {
+                Some((i, order)) if order == 0 || (!exact && order < 0) => {
+                    exact = order == 0;
                     found = Some(i);
                     low = i + 1;
                 }

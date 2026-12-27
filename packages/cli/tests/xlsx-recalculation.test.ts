@@ -594,7 +594,7 @@ async function engineGapBook(): Promise<string> {
             [
               '=SUM(Jan:Feb!A2)',
               '=SUM(OFFSET(A5,0,0,-2,1))',
-              '=AGGREGATE(9,0,A4:A5)',
+              '=AGGREGATE(14,0,A4:A5*1,1)',
               '=A1*2',
               '=E4+1',
             ],
@@ -608,7 +608,7 @@ async function engineGapBook(): Promise<string> {
     }),
   )
   expect((await run(['create', '--type', 'xlsx', '--from', input, '--out', file])).code).toBe(0)
-  await storeResults(file, SUMMARY, { A1: 10, B1: 60, C1: 60, D1: 20, E1: 2 })
+  await storeResults(file, SUMMARY, { A1: 10, B1: 60, C1: 40, D1: 20, E1: 2 })
   return file
 }
 const SUMMARY = 'xl/worksheets/sheet3.xml'
@@ -618,7 +618,7 @@ it("an unrelated apply never turns Excel's stored result into an engine value", 
   const grid = await cells(file, SUMMARY)
   expect(grid.get('A1')).toEqual({ formula: 'SUM(Jan:Feb!A2)', value: null })
   expect(grid.get('B1')).toEqual({ formula: 'SUM(OFFSET(A5,0,0,-2,1))', value: null })
-  expect(grid.get('C1')).toEqual({ formula: '_xlfn.AGGREGATE(9,0,A4:A5)', value: null })
+  expect(grid.get('C1')).toEqual({ formula: '_xlfn.AGGREGATE(14,0,A4:A5*1,1)', value: null })
   expect(grid.get('D1')).toEqual({ formula: 'A1*2', value: null })
   expect(grid.get('E1')).toEqual({ formula: 'E4+1', value: null })
   expect(detail.warnings ?? []).toEqual([])
@@ -706,8 +706,8 @@ it('sheet check warns, not errs, on an error only the local engine computes', as
 it('sheet check does not take a result that hides what the engine cannot compute', async () => {
   const file = await book(tempDir(), [[1], [2]])
   const formulas = {
-    C1: '=IFERROR(AGGREGATE(9,0,A1:A2),0)',
-    C2: '=1/IFERROR(AGGREGATE(9,0,A1:A2),0)',
+    C1: '=IFERROR(AGGREGATE(14,0,A1:A2*1,1),0)',
+    C2: '=1/IFERROR(AGGREGATE(14,0,A1:A2*1,1),0)',
     C3: '=1/COUNT(FOOBARFN(A1))',
     C4: '=1/IFERROR(SUM(table:table!A9),0)',
     C5: '=IFERROR(1/A9,0)',
@@ -735,7 +735,7 @@ it('sheet check does not take the result of a formula that reads one the engine 
   const file = await book(tempDir(), [
     [
       1,
-      '=IFERROR(AGGREGATE(9,0,A1:A2),0)',
+      '=IFERROR(AGGREGATE(14,0,A1:A2*1,1),0)',
       '=1/B1',
       '=IF(B1=5,1,2)',
       '=1/A9',

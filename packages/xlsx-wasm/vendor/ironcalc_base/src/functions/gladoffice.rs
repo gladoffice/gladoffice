@@ -1008,6 +1008,13 @@ impl Model<'_> {
         if grid.iter().map(|row| row.len() as i64).sum::<i64>() > MAX_ARRAY_CELLS {
             return Err(not_computed(cell, "an array too big"));
         }
+        if matches!(arg, Node::RangeKind { .. }) && grid.len() == 1 {
+            if let [CalcResult::String(s)] = grid[0].as_slice() {
+                if self.cast_number(s).is_some() {
+                    return Err(not_computed(cell, "SUMPRODUCT of one numeric text cell"));
+                }
+            }
+        }
         let mut out = Vec::with_capacity(grid.len());
         for row in grid {
             let mut line = Vec::with_capacity(row.len());

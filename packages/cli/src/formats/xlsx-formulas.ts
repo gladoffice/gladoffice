@@ -254,7 +254,7 @@ export async function withEngineValues(path: string, bytes: Uint8Array): Promise
 /**
  * The engine's results for formula cells of `sheet` (sheet check, xlsx-check.ts ComputeCells):
  * none in a workbook with array formulas, and none for a function the engine lacks, wherever
- * it stands in the formula (`=IFERROR(AGGREGATE(…),0)` answers 0), a reference the engine
+ * it stands in the formula (`=IFERROR(NOSUCHFUNCTION(…),0)` answers 0), a reference the engine
  * cannot read or a formula it cannot parse.
  */
 export async function computeFormulaCells(

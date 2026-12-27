@@ -110,11 +110,15 @@ it('mergeCells keeps the first value, clears the others and names them', async (
   expect(one.warnings).not.toContain('mergeCells')
 })
 
-// AGGREGATE is a function the local engine lacks: IFERROR makes 0 of it there, 1, 2 and 3 in Excel
+// The engine leaves calculated arrays in AGGREGATE to Excel.
 it('an op that decides by a formula the engine cannot compute is refused and names the cells', async () => {
   const file = await book(tempDir(), [
     ['k', 'n', 't'],
-    ...['a', 'b', 'c'].map((k, i) => [k, 3 - i, `=IFERROR(AGGREGATE(9,0,B${i + 2}:B${i + 2}),0)`]),
+    ...['a', 'b', 'c'].map((k, i) => [
+      k,
+      3 - i,
+      `=IFERROR(AGGREGATE(14,0,B${i + 2}:B${i + 2}*1,1),0)`,
+    ]),
   ])
   // as Excel saves it: each formula with its result
   const zip = unzipSync(readFileSync(file))
@@ -149,12 +153,12 @@ it('an op that decides by a formula the engine cannot compute is refused and nam
   expect(kept.sheet.get('C2')?.formula).toContain('AGGREGATE')
 })
 
-// t is 3, 2 and 1 in Excel; the engine makes 0 of each, so whatever reads it is wrong too.
+// t is 3, 2 and 1 in Excel; the engine must leave its dependants uncomputed too.
 // The ranges leave t out: with it in, the op is refused for t itself
 it('an op that decides by a formula that reads one the engine cannot compute is refused and names the cells', async () => {
   const rows = ['a', 'b', 'c'].map((k, i) => {
     const row = i + 2
-    const total = `=IFERROR(AGGREGATE(9,0,B${row}:B${row}),0)`
+    const total = `=IFERROR(AGGREGATE(14,0,B${row}:B${row}*1,1),0)`
     return [k, 3 - i, total, `=C${row}*2`, `=IFERROR(D${row}+1,0)`, `=B${row}*2`]
   })
   const file = await book(tempDir(), [['k', 'n', 't', 'twice', 'next', 'own'], ...rows])

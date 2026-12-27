@@ -82,7 +82,7 @@ impl<'a> Model<'a> {
     }
 
     // FIXME(TD): This is too much
-    fn cell_is_subtotal(&self, sheet_index: u32, row: i32, column: i32) -> bool {
+    fn cell_is_subtotal(&self, sheet_index: u32, row: i32, column: i32, aggregate: bool) -> bool {
         let row_data = match self.workbook.worksheets[sheet_index as usize]
             .sheet_data
             .get(&row)
@@ -100,6 +100,9 @@ impl<'a> Model<'a> {
         match cell.get_formula() {
             Some(f) => {
                 let node = &self.parsed_formulas[sheet_index as usize][f as usize];
+                if let Node::InvalidFunctionKind { name, .. } = node {
+                    return aggregate && name.trim_start_matches("_xlfn.").eq_ignore_ascii_case("AGGREGATE");
+                }
                 matches!(
                     node,
                     Node::FunctionKind {
@@ -110,6 +113,70 @@ impl<'a> Model<'a> {
             }
             None => false,
         }
+    }
+
+    pub(super) fn aggregate(&mut self, args: &[Node], cell: CellReferenceIndex) -> Result<CalcResult, CalcResult> {
+        use super::gladoffice::{not_computed, refuse_large_range};
+        use crate::expressions::parser::ArrayNode;
+        use Function::*;
+        let held = || not_computed(cell, "AGGREGATE");
+        let [function, options, refs @ ..] = args else { return Err(CalcResult::new_args_number_error(cell)) };
+        let id = self.get_number(function, cell)?;
+        let option = self.get_number(options, cell)?;
+        if !(1.0..=19.0).contains(&id) || !(0.0..=7.0).contains(&option)
+            || id.fract() != 0.0 || option.fract() != 0.0 || refs.is_empty() {
+            return Err(held());
+        }
+        let (id, option) = (id as usize, option as u8);
+        let ranges = if id < 14 { refs } else if refs.len() == 2 { &refs[..1] } else { return Err(held()) };
+        let mut values = Vec::new();
+        let mut count = 0;
+        for arg in ranges {
+            if !matches!(arg, Node::ReferenceKind { .. } | Node::RangeKind { .. }) {
+                return Err(held());
+            }
+            let range = self.get_reference(arg, cell)?;
+            let (left, right) = (range.left, range.right);
+            if let Some(e) = refuse_large_range(left, right, cell) { return Err(e); }
+            for row in left.row..=right.row {
+                let status = self.cell_hidden_status(left.sheet, row, left.column).map_err(|_| held())?;
+                if option & 1 != 0 && status != CellTableStatus::Normal {
+                    continue;
+                }
+                // Whether an option that keeps hidden rows keeps filtered ones too is not documented.
+                if status == CellTableStatus::Filtered {
+                    return Err(held());
+                }
+                for column in left.column..=right.column {
+                    if option < 4 && self.cell_is_subtotal(left.sheet, row, column, true) { continue; }
+                    match self.evaluate_cell(CellReferenceIndex { sheet: left.sheet, row, column }) {
+                        CalcResult::EmptyCell => continue,
+                        CalcResult::Error { .. } if option & 2 != 0 => continue,
+                        e @ CalcResult::Error { .. } if id != 2 && id != 3 => return Err(e),
+                        CalcResult::Number(n) => values.push(n),
+                        _ => {}
+                    }
+                    count += 1;
+                }
+            }
+        }
+        if id == 2 || id == 3 {
+            return Ok(CalcResult::Number(if id == 2 { values.len() } else { count } as f64));
+        }
+        if id >= 14 {
+            let array = Node::ArrayKind(vec![values.into_iter().map(ArrayNode::Number).collect()]);
+            let pair = [array, refs[1].clone()];
+            return Ok(match id {
+                14 => self.fn_large(&pair, cell),
+                15 => self.fn_small(&pair, cell),
+                _ => self.legacy_statistic(["PERCENTILE", "QUARTILE", "PERCENTILE.EXC", "QUARTILE.EXC"][id - 16], &pair, cell),
+            });
+        }
+        let mut data: Vec<_> = values.into_iter().map(Node::NumberKind).collect();
+        if data.is_empty() { data.push(Node::EmptyArgKind); }
+        if id == 13 { return Ok(self.legacy_statistic("MODE", &data, cell)); }
+        let kinds = [Average, Count, Counta, Max, Min, Product, StDevS, StDevP, Sum, VarS, VarP, Median];
+        Ok(self.evaluate_function(&kinds[id - 1], &data, cell))
     }
 
     fn subtotal_get_values(
@@ -165,7 +232,7 @@ impl<'a> Model<'a> {
                                     continue;
                                 }
                                 for column in column1..=column2 {
-                                    if self.cell_is_subtotal(left.sheet, row, column) {
+                                    if self.cell_is_subtotal(left.sheet, row, column, false) {
                                         continue;
                                     }
                                     match self.evaluate_cell(CellReferenceIndex {
@@ -416,7 +483,7 @@ impl<'a> Model<'a> {
                                     continue;
                                 }
                                 for column in column1..=column2 {
-                                    if self.cell_is_subtotal(left.sheet, row, column) {
+                                    if self.cell_is_subtotal(left.sheet, row, column, false) {
                                         continue;
                                     }
                                     match self.evaluate_cell(CellReferenceIndex {
@@ -499,7 +566,7 @@ impl<'a> Model<'a> {
                                     continue;
                                 }
                                 for column in column1..=column2 {
-                                    if self.cell_is_subtotal(left.sheet, row, column) {
+                                    if self.cell_is_subtotal(left.sheet, row, column, false) {
                                         continue;
                                     }
                                     if let CalcResult::Number(_) =

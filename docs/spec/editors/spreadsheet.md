@@ -425,10 +425,18 @@ relative reference as the active cell reads it`).
     DEVSQ without numbers gives #NUM! (`excel_saved_empty_devsq`).
     MODE rejects text literals (`excel_saved_mode_text`). [DATE](https://support.microsoft.com/en-us/excel/functions/date-function)
     adds 1900 to years from 0 through 1899 (`excel_short_years`).
+  - Headless AGGREGATE applies options 0–7 to plain references for functions 1–19 (`excel_range_aggregate`, `excel_range_options`, `excel_aggregate_probe`).
+  - A sheet-qualified #REF! remains a reference error (`excel_qualified_error`).
+  - LOOKUP keeps an exact hit over a later smaller key and takes the last duplicate (`excel_scalar_lookup`).
+  - RANK.EQ accepts a single numeric cell as its reference (`excel_scalar_rank`).
+  - MINA and MAXA include logical and text cells just as in ranges (`excel_scalar_extrema`).
+  - EDATE retains day zero in the 1900 system (`excel_scalar_month`).
+  - ISOWEEKNUM follows Excel weekdays before March 1900 (`excel_scalar_week`).
+  - DOLLAR intersects a range with the formula cell (`excel_scalar_currency`).
   - IronCalc still answers `#REF!` for `INDIRECT`
     of a defined name and for a quoted reference to another workbook (the file's
     external-link cache is not used, so `IFERROR(…,0)` over it answers 0); each is in
-    `ironcalc_base`. It lacks `AGGREGATE`, `FORECAST.ETS` and its family, `GETPIVOTDATA`,
+    `ironcalc_base`. It lacks `FORECAST.ETS` and its family, `GETPIVOTDATA`,
     `GROUPBY` and the outside-source functions; a CLI `sheet read` or `sheet apply` that
     recalculates them answers `#NAME?`. The gaps are reported upstream and listed for the
     user in `packages/cli/README.md` (Formula engine limits), which `gladoffice guide
@@ -584,7 +592,7 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
     key `dlgFnDescRegextest`).
   - **SUMPRODUCT** multiplies arrays of the same size element by element and sums: text,
     logicals and blanks inside ranges and arrays count as 0 (a cell given alone counts like
-    a one-cell range), an error propagates, different sizes are #VALUE!. Inside its
+    a one-cell range), except that numeric text in an explicit one-cell range stays uncomputed (`sumproduct_single_text_range`). An error propagates, different sizes are #VALUE!. Inside its
     arguments comparisons and unary minus work element by element over ranges (one cell
     included) and arrays, a blank compares with a logical as FALSE, and `--x` converts to a
     number (the parser used to fold it away), so `SUMPRODUCT((A2:A9="x")*B2:B9)` and

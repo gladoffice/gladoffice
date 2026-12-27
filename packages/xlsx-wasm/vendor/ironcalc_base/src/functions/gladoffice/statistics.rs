@@ -15,6 +15,7 @@ impl Model<'_> {
         let key = key.trim_start_matches("_XLFN.");
         if super::arrays::array_name(key).is_some() { return super::not_computed(cell, key); }
         let kind = match key {
+            "AGGREGATE" => return self.aggregate(args, cell).unwrap_or_else(|e| e),
             _ if bonds::NAMES.contains(&key) => return self.bond(key, args, cell).unwrap_or_else(|e| e),
             "REPLACE" | "PROPER" | "CLEAN" | "NUMBERVALUE" | "ADDRESS" | "ENCODEURL"
             | "XMATCH" | "AREAS" | "PERMUT" | "PERMUTATIONA" | "MULTINOMIAL" | "PROB"

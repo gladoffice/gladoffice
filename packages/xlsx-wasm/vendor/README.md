@@ -24,6 +24,16 @@ Attributes the standard makes optional are optional to the reader (2026-12-24), 
 
 ## ironcalc_base
 
+- `src/expressions/lexer/mod.rs` — A sheet-qualified #REF! remains a reference error (`excel_qualified_error`).
+- `src/functions/lookup_and_reference.rs` — LOOKUP keeps an exact hit over a later smaller key and takes the last duplicate (`excel_scalar_lookup`).
+- `src/functions/statistical/rank_eq_avg.rs` — RANK.EQ accepts a single numeric cell as its reference (`excel_scalar_rank`).
+- `src/functions/statistical/count_and_average.rs` — MINA and MAXA include logical and text cells just as in ranges (`excel_scalar_extrema`).
+- `src/functions/date_and_time.rs` — EDATE retains day zero in the 1900 system (`excel_scalar_month`).
+- `src/functions/date_and_time.rs` — ISOWEEKNUM follows Excel weekdays before March 1900 (`excel_scalar_week`).
+- `src/functions/gladoffice/excel.rs` — DOLLAR intersects a range with the formula cell (`excel_scalar_currency`).
+- `src/functions/gladoffice.rs` leaves SUMPRODUCT with numeric text in an explicit one-cell range uncomputed (`sumproduct_single_text_range`).
+- `src/functions/gladoffice/statistics.rs` and `subtotal.rs` evaluate AGGREGATE on plain references with hidden-row, nested total and error options.
+
 - `src/functions/mathematical_sum.rs` uses numeric pairs from `gladoffice/excel.rs`.
   That module also coerces direct logical arguments for statistics and `mathematical.rs`
   (SUMSQ). `statistical/devsq.rs` reports an empty sample as #NUM!,

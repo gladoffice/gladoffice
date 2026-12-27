@@ -644,7 +644,8 @@ impl<'a> Model<'a> {
             date - Months::new(months_abs)
         };
 
-        let serial_number = convert_to_serial_number(native_date);
+        let serial_number = convert_to_serial_number(native_date)
+            - i32::from(excel_day(serial_number, date) == 0);
         if serial_number < MINIMUM_DATE_SERIAL_NUMBER {
             return CalcResult::Error {
                 error: Error::NUM,
@@ -1435,6 +1436,8 @@ impl<'a> Model<'a> {
             Ok(d) => d,
             Err(e) => return e,
         };
+        let weekday = excel_weekday(serial, date);
+        let date = if weekday == date.weekday().pred() { date - chrono::Days::new(1) } else { date };
         CalcResult::Number(date.iso_week().week() as f64)
     }
 

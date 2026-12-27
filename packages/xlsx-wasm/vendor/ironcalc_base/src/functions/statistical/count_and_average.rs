@@ -122,12 +122,12 @@ impl<'a> Model<'a> {
                     f(value);
                 }
                 CalcResult::Boolean(value) => {
-                    if !matches!(arg, Node::ReferenceKind { .. }) {
-                        f(if value { 1.0 } else { 0.0 });
-                    }
+                    f(if value { 1.0 } else { 0.0 });
                 }
                 CalcResult::String(value) => {
-                    if !matches!(arg, Node::ReferenceKind { .. }) {
+                    if matches!(arg, Node::ReferenceKind { .. }) {
+                        f(0.0);
+                    } else {
                         if let Some(parsed) = self.cast_number(&value) {
                             f(parsed);
                         } else {

@@ -761,6 +761,10 @@ impl<'a> Lexer<'a> {
     }
 
     fn consume_range(&mut self, sheet: Option<String>) -> TokenType {
+        if sheet.is_some() && self.peek_char() == Some('#') {
+            self.position += 1;
+            return self.consume_error();
+        }
         let m = if self.mode == LexerMode::A1 {
             self.consume_range_a1(sheet.as_deref())
         } else {
