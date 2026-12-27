@@ -332,7 +332,7 @@ describe('updateFields', () => {
       { op: 'insertField', target: at(1), type: 'SEQ', args: 'Figure' },
     ])
     expect(next.ok, next.error).toBe(true)
-    expect(editor.state.doc.child(1).textContent).toBe('Figure 2')
+    expect(editor.state.doc.child(1).textContent).toBe('Figure 11')
     const update = executeOps(editor, [{ op: 'updateFields' }])
     expect(update.ok, update.error).toBe(true)
     expect(editor.state.doc.child(0).textContent).toBe('Figure 10')
