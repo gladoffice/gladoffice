@@ -218,7 +218,7 @@ test(
     assert.match(release, /^Suite: stable$/m)
     assert.equal(
       readFileSync(join(out, '_redirects'), 'utf8'),
-      `/${built.filename} https://github.com/gladoffice/gladoffice/releases/download/v0.2.0/GladOffice-linux-amd64.deb 302\n`,
+      `/pool/main/g/gladoffice/:file https://github.com/gladoffice/gladoffice/releases/download/v0.2.0/GladOffice-linux-amd64.deb 302\n`,
     )
     assert.ok(existsSync(join(out, 'gladoffice.gpg')))
     for (const signed of ['InRelease', 'Release.gpg']) {
