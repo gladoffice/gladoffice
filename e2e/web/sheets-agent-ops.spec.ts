@@ -271,7 +271,8 @@ test('editor operations an AI run applies survive Save As and reopening', async 
   const expected: [string, string, unknown][] = [
     ['Paste', 'E1', 10],
     ['Paste', 'H1', 'x'],
-    ['Paste', 'G2', '=F2*10'],
+    // a transposed copy turns its references: the cell to the left is now the one above
+    ['Paste', 'G2', '=G1*10'],
     ['Dup', 'A3', 'Bob'],
     ['Dup', 'A6', null],
     ['Split', 'C1', 'c'],

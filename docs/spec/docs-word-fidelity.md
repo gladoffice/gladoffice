@@ -1221,7 +1221,7 @@ The properties target can be relative to the item or absolute from the package r
 Document ops use the same save rules, including a rewrite of a bound paragraph
 (`Docs edits write through a package-relative binding`).
 
-Design: one module, `packages/docs-core/src/docx-data-binding.ts`, with an open pass and a save
+Design: `packages/docs-core/src/docx-data-binding.ts` (its save pass in `docx-data-binding-write.ts`, apart so that the parse worker loads no engine for it), with an open pass and a save
 pass over the main document part, given to the engine as `documentPass` (`parseDocx` and
 `saveDocx` options; the Docs parse in the worker and inline, the Docs save job and the CLI pass
 it, and so does the CLI's `info`). The save pass gets the main part as the open pass left it

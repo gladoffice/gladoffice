@@ -121,7 +121,7 @@ export const docsWorkerParts: AfterOpenRule[] = [
     why: "the SHA-256 the .docx build loads with every Save for paragraph ids and new picture names (docx-engine's src/glad/sha256-hex.ts), so a first offline save finds it",
   },
   {
-    module: /\/packages\/docs-core\/src\/(?:chart-part-patches|docx-data-binding)\.ts$/,
+    module: /\/packages\/docs-core\/src\/(?:chart-part-patches|docx-data-binding(?:-write)?)\.ts$/,
     why: 'the chart patches and data bindings the .docx build loads for a document with an edited chart or bound content controls (docx-build-jobs.ts), so a first offline save of one finds them',
   },
   {

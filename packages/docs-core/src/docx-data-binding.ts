@@ -3,20 +3,15 @@
 // value, as Word does; on save a control whose text changed since the open writes it into the
 // node, or drops its binding (docs/spec/docs-word-fidelity.md, 16).
 import { resolveTarget } from '@gladoffice/ooxml-repair/opc'
-import { escapeMarkup } from '@gladoffice/platform/escape'
-import { formatFieldDate, readFieldDate } from './editor/date-field'
-import { sdtCheckboxIsChecked, type DocumentPass } from '@gladoffice/docx-engine'
+import type { DocumentPass } from '@gladoffice/docx-engine'
 import {
   attr as xmlAttr,
-  setAttr,
   children,
   decode,
   escapeText,
   localName,
   parse,
-  serialize,
   textOf,
-  touch,
   type El,
 } from '@gladoffice/ooxml-repair/xml'
 import { NAMES } from './control-names'
@@ -50,13 +45,13 @@ const SDT =
 const REVISION = /<(\/?)w:(?:ins|del|moveFrom|moveTo)\b[^>]*?(\/?)>/g
 
 type Pkg = Parameters<DocumentPass>[1]
-interface Store {
+export interface Store {
   path: string
   xml: string
   tree?: ReturnType<typeof parse> | false
 }
 // `key` is the same control at open and on save
-interface Control {
+export interface Control {
   key: string
   at: number
   from: number
@@ -73,7 +68,7 @@ interface Control {
   node?: El
 }
 
-async function loadStores(pkg: Pkg): Promise<Map<string, Store | null>> {
+export async function loadStores(pkg: Pkg): Promise<Map<string, Store | null>> {
   const stores = new Map<string, Store | null>()
   const add = async (id: string, path: string) => {
     const xml = await pkg.read(path)
@@ -153,10 +148,10 @@ const controlText = (content: string) =>
     )
     .join('')
 
-const attr = (source: string, name: string) =>
+export const attr = (source: string, name: string) =>
   new RegExp(`\\bw:${name}\\s*=\\s*(["'])(.*?)\\1`).exec(source)?.[2] ?? ''
 
-function controls(xml: string, stores: Map<string, Store | null>): Control[] {
+export function controls(xml: string, stores: Map<string, Store | null>): Control[] {
   const out: Control[] = []
   const seen = new Map<string, number>()
   const sdt = new RegExp(SDT)
@@ -219,7 +214,7 @@ function controls(xml: string, stores: Map<string, Store | null>): Control[] {
 }
 
 // edits do not overlap
-function splice(xml: string, edits: [number, number, string][]): string {
+export function splice(xml: string, edits: [number, number, string][]): string {
   let out = ''
   let at = 0
   for (const [from, to, text] of edits.sort((a, b) => a[0] - b[0])) {
@@ -245,7 +240,8 @@ function runProps(xml: string): string {
 }
 
 // Word runs the lines of a control that is not multi-line together
-const shown = (value: string, multi: boolean) => value.split(/\r\n?|\n/).join(multi ? '\n' : '')
+export const shown = (value: string, multi: boolean) =>
+  value.split(/\r\n?|\n/).join(multi ? '\n' : '')
 
 // The first text run takes the value in its own formatting; the other text runs go. Content
 // with no text run gets one, at the end of its paragraph, in the control's sdtPr/rPr (rPr).
@@ -302,121 +298,6 @@ export const refreshDataBindings: DocumentPass = async (xml, pkg) => {
   return splice(xml, edits)
 }
 
-/**
- * Each id and binding only on the first part of a control that Enter or a tracked change split, or
- * as often as the opened file has it. A part whose text was cut or deleted comes last.
- */
-function withoutCopies(xml: string, base: string): string {
-  const [opened, kept] = [new Map<string, Control[]>(), new Map<string, Control[]>()]
-  const names = (c: Control) => (c.shell.match(NAMES) ?? []).sort() // an id sorts last
-  const add = (to: typeof kept, c: Control) =>
-    names(c).forEach((name) => to.set(name, [...(to.get(name) ?? []), c]))
-  for (const c of controls(base, new Map())) add(opened, c)
-  const copies = controls(xml, new Map()).sort((a, b) => +!a.text - +!b.text)
-  const edits = copies.flatMap((c): [number, number, string][] => {
-    const name = names(c).at(-1) ?? ''
-    const [was, now] = [opened.get(name) ?? [], kept.get(name) ?? []]
-    const first = now.length >= was.length ? now[0] : undefined
-    // the parts of a control split in its line by a tracked change are for the save to judge
-    const part = (o: Control) =>
-      !name.startsWith('<w:id') &&
-      !xml.slice(Math.min(o.at, c.at), Math.max(o.at, c.at)).includes('</w:p>')
-    if (first && !part(first)) return [[c.at, c.from, c.shell.replace(NAMES, '')]]
-    add(kept, c)
-    return []
-  })
-  return splice(xml, edits)
-}
-
-function boundValue(c: Control) {
+export function boundValue(c: Control) {
   return c.node && (c.attribute ? decode(xmlAttr(c.node, c.attribute)!) : textOf(c.node))
-}
-
-function dateValue(c: Control) {
-  const val = (tag: string) =>
-    decode(attr(new RegExp('<w:' + tag + '\\b[^>]*>').exec(c.shell)?.[0] ?? '', 'val'))
-  const date = readFieldDate(c.text, val('dateFormat'), val('lid'))
-  const iso = date && formatFieldDate(date, 'yyyy-MM-dd')
-  const full = iso && iso + 'T00:00:00Z'
-  c.shell = c.shell.replace(/<w:date\b[^>]*>/, (tag) =>
-    tag
-      .replace(/\s+w:fullDate\s*=\s*(["']).*?\1/, '')
-      .replace('<w:date', full ? '<w:date w:fullDate="' + full + '"' : '<w:date'),
-  )
-  const mode = val('storeMappedDataAs')
-  return (mode === 'dateTime' ? full : mode === 'date' ? iso : undefined) ?? c.text
-}
-
-export const writeDataBindings: DocumentPass = async (source, pkg) => {
-  if (!source.includes('<w:sdtPr') || !pkg.base) return source
-  const xml = withoutCopies(source, pkg.base)
-  if (!/<w(?:15)?:(dataBinding|date|showingPlcHdr)\b/.test(pkg.base)) return xml
-  const edits: [number, number, string][] = []
-  const stores = xml.includes('<w:dataBinding')
-    ? await loadStores(pkg)
-    : new Map<string, Store | null>()
-  const opened = new Map(controls(pkg.base, stores).map((c) => [c.key, c]))
-  const byNode = new Map<string, Control[]>()
-  const changed: Control[] = []
-  for (const c of controls(xml, stores)) {
-    const before = opened.get(c.key)
-    if (before?.text === c.text) continue
-    if (before?.shell.includes('<w:showingPlcHdr')) {
-      c.shell = c.shell.replace(/<w:showingPlcHdr\b[^>]*\/>/g, '')
-      for (const m of xml
-        .slice(c.from, c.to)
-        .matchAll(/<w:rStyle\b[^>]*\bw:val=["']PlaceholderText["'][^>]*\/>/g)) {
-        const at = c.from + m.index
-        edits.push([at, at + m[0].length, ''])
-      }
-    }
-    if (c.shell.includes('<w:date') && before) c.value = dateValue(c)
-    if (c.shell.includes('<w14:checkbox') && before) {
-      // Rebuilding a run may replace cached text with the glyph without toggling the box.
-      const checked = sdtCheckboxIsChecked(c.shell, c.text)
-      if (checked === sdtCheckboxIsChecked(before.shell, before.text)) continue
-      c.value = String(checked)
-    }
-    changed.push(c)
-    if (!c.binding) continue
-    // Deleting a twin without an id can give its key to a control already showing its value.
-    if (c.node && c.value === shown(boundValue(c)!, c.multi)) continue
-    const group = c.node ? c.store!.path + ' ' + c.node.s + ' ' + (c.attribute ?? '') : c.key
-    byNode.set(group, [...(byNode.get(group) ?? []), c])
-  }
-  const unbound: Control[] = []
-  const written = new Map<Store, Control[]>()
-  for (const edited of byNode.values()) {
-    const { node, attribute, value: text } = edited[0]!
-    // a part of a control in a tracked change, a control new since the open (the editor splits
-    // a control around a tracked change), or two edits of one node that disagree: none of them
-    // is the value
-    const writable = edited.every(
-      (c) =>
-        opened.get(c.key)?.writable &&
-        c.writable &&
-        !c.revised &&
-        c.value === text &&
-        (c.multi || !text.includes('\n')),
-    )
-    if (!writable || !node) unbound.push(...edited)
-    else {
-      if (attribute) setAttr(node, attribute, escapeMarkup(text))
-      else {
-        node.kids = [escapeText(text)]
-        touch(node)
-      }
-      const store = edited[0]!.store!
-      written.set(store, [...(written.get(store) ?? []), ...edited])
-    }
-  }
-  for (const [store, edited] of written) {
-    const { root } = store.tree as { root: El }
-    const out = store.xml.slice(0, root.s) + serialize(root) + store.xml.slice(root.e)
-    if (!pkg.write?.(store.path, out)) unbound.push(...edited)
-  }
-  for (const c of unbound) c.shell = c.shell.replace(c.binding, '')
-  for (const c of changed)
-    if (c.shell !== xml.slice(c.at, c.from)) edits.push([c.at, c.from, c.shell])
-  return splice(xml, edits)
 }
