@@ -43,6 +43,7 @@ const PHOTOSHOP = 'Photoshop 3.0\0'
 const TIFF_TAGS = [270, 271, 272, 305, 306, 315, 33432]
 /** and its resolution: across, down and the unit */
 const TIFF_SIZES = [282, 283, 296]
+const swapsAxes = (orientation: number) => orientation >= 5 && orientation <= 8
 const [XMP_TAG, IPTC_TAG, ICC_TAG] = [700, 33723, 34675]
 
 /** Photoshop's image resources, in a PSD and in a JPEG's APP13 */
@@ -221,6 +222,7 @@ function partsOf(b: Uint8Array, raw: boolean, placed: boolean): Parts {
   }
   const read = tiffPage(b)
   if (!read) return {}
+  const swap = swapsAxes(read.tiff.nums(read.page.get(274))[0] ?? 1)
   const value = (tag: number) => {
     const e = read.page.get(tag)
     // LONG is how some writers store IPTC's bytes
@@ -236,7 +238,8 @@ function partsOf(b: Uint8Array, raw: boolean, placed: boolean): Parts {
         return e?.type === 2 ? [[tag, 2, value(tag)!]] : []
       }),
       ...TIFF_SIZES.flatMap((tag): Tag[] => {
-        const e = read.page.get(tag)
+        const source = swap && tag !== 296 ? (tag === 282 ? 283 : 282) : tag
+        const e = read.page.get(source)
         if (e?.type === 5) return [[tag, 5, [read.tiff.u32(e.at), read.tiff.u32(e.at + 4)]]]
         return e?.type === 3 ? [[tag, 3, [read.tiff.u16(e.at)]]] : []
       }),
@@ -475,7 +478,8 @@ function withParts(bytes: Uint8Array, parts: Parts, moved: boolean): Uint8Array 
   const packet = new TextDecoder().decode(parts.xmp)
   // one of the people marked in it may be cut out
   const { xml, names } = moved ? withoutPeople(packet) : { xml: packet, names: new Set<string>() }
-  const turned = moved || orientationOf(parts.exif) > 1
+  const orientation = orientationOf(parts.exif)
+  const turned = moved || orientation > 1
   const upright = uprightXmp(
     turned ? xml.replace(/<(exif:Subject(?:Area|Location))>[\s\S]*?<\/\1>/g, '') : xml,
   )
@@ -497,7 +501,9 @@ function withParts(bytes: Uint8Array, parts: Parts, moved: boolean): Uint8Array 
     if (!webpChunks(bytes)) return jpegWith(bytes, { exif, xmp, iptc, icc, density })
     return exif || xmp || icc ? webpWith(bytes, { exif, xmp, icc }) : bytes
   }
-  const dots = density?.length === 9 && density
+  let dots = density?.length === 9 && density
+  if (dots && swapsAxes(orientation))
+    dots = concat([dots.subarray(4, 8), dots.subarray(0, 4), dots.subarray(8)])
   if (!exif && !xmp && !icc && !dots) return bytes
   // an encoder's own sRGB chunk would contradict the profile
   const plain = icc ? withPngChunks(bytes, new Uint8Array(), new Set(['sRGB'])) : bytes

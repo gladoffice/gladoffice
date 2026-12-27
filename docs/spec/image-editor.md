@@ -5253,7 +5253,10 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     format, the dots per inch of a PNG and of a JPEG into theirs, with a PSD's grid, global light and pixel shape. A PSD's layer colours, partial locks
     and empty layers stay too. Every Save of a tab carries from the file the tab opened, not from what its last
     Save wrote. The picture is saved upright, so the EXIF and XMP orientation is
-    set to 1 (the command line turns a PNG as its EXIF says); the thumbnails in them are
+    set to 1 (the command line turns a PNG as its EXIF says). When orientation 5–8 exchanges
+    the axes, the saved TIFF or PNG exchanges its horizontal and vertical resolution too
+    (`an upright TIFF keeps the print size of a rotated scan`, `an upright PNG keeps the print size of a rotated scan`).
+    The thumbnails in them are
     removed, since they show the picture before the edit
     (a cropped-out face would stay in the file), and so is what else in the XMP repeats the
     picture's content: the words of Photoshop's type layers (`photoshop:TextLayers`), its log of

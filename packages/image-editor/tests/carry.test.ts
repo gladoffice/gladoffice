@@ -182,6 +182,32 @@ describe('carried', () => {
     }
   })
 
+  it('an upright TIFF keeps the print size of a rotated scan', () => {
+    const source = new Uint8Array(
+      UTIF.encodeImage(new Uint8Array(picture.data), picture.width, picture.height, {
+        t274: [6],
+        t282: [[200, 1]],
+        t283: [[100, 1]],
+        t296: [2],
+      } as unknown as Parameters<typeof UTIF.encodeImage>[3]),
+    )
+    const upright = decodeTiff(source)
+    const saved = carried(encodeTiff(upright), source)
+    const [read] = UTIF.decode(saved.slice().buffer)
+    expect([read!.t282, read!.t283, read!.t296]).toEqual([[[100, 1]], [[200, 1]], [2]])
+    expect(decodeTiff(saved)).toEqual(upright)
+  })
+
+  it('an upright PNG keeps the print size of a rotated scan', () => {
+    const source = withChunksAfterHead(png, [
+      pngChunk('eXIf', exifBlock()),
+      pngChunk('pHYs', [0, 0, 30, 194, 0, 0, 15, 97, 1]),
+    ])
+    const upright = encodePng(3, 5, new Uint8Array(picture.data))
+    const saved = carried(upright, source, true)
+    expect(pngParts(saved).density).toEqual(Uint8Array.of(0, 0, 15, 97, 0, 0, 30, 194, 1))
+  })
+
   it('a PNG and a JPEG keep their dots per inch', () => {
     // 11811 to the metre are 300 to the inch
     const dots = pngChunk('pHYs', Uint8Array.of(0, 0, 0x2e, 0x23, 0, 0, 0x2e, 0x23, 1))
