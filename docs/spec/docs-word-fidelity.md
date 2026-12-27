@@ -1229,7 +1229,8 @@ it, and so does the CLI's `info`). The save pass gets the main part as the open 
 (`/prefix:name[n]/…`; a step whose prefix `w:prefixMappings` names matches by local name and
 namespace, an unmapped prefix by local name, as Word reads `tdf151912`, and a step without a
 prefix only an element written without one; `//`, predicates and
-other XPath select nothing), in a store without CDATA, and only when it has no child elements. A
+other XPath select nothing), in a store without CDATA, and only when it has no child elements
+or the path ends in an existing unqualified attribute. A
 control is plain when it is not a date, drop-down list, combo box, picture, check box, building
 block or group and its content is safe to rewrite: one paragraph at most; no field, drawing or
 object, nested control, note reference, tracked change, comment range, page or column break or
@@ -1252,22 +1253,25 @@ text is not text. Headers and footers are neither refreshed nor written.
   control shows it, is touched (so deleting one of two controls without a `w:id` does not make
   the other an edit); every other control, and every store, is left byte for byte, but for the
   save's own time and revision stamp in the core properties. The changed controls of one node write their text into it
-  and keep their binding when all of them were plain at open and are plain now, none lies in a
+  and keep their binding when all of them have safe text content at open and save, none lies in a
   tracked insertion, deletion or move, none is new since the open, all have the same text, and
   that text has no line break unless the control is multi-line. All controls bound to that node
   then show the new value when the file is opened again, in GladOffice and in Word. Each save
   compares with the file as it was opened, so it writes what the document shows then.
+- Inside a control, tracked insertions count and deletions do not. Open leaves revisions intact.
+  Reject writes the restored text. Check boxes write their Boolean state. Dates read in the
+  control's picture and language update fullDate and the mapped date, dateTime or text.
+  Unreadable dates lose fullDate and write the typed text so a refresh cannot restore a stale date.
+  Filling a placeholder removes showingPlcHdr and the PlaceholderText character style.
 - Fail-safe: any other changed control drops its `w:dataBinding` and keeps its text, and its
-  node keeps its value: an edit across a tracked change (the editor splits a control around
-  one, so its parts are new controls), a control of an unread node or path, a date, list or
-  check box, edits of one node that disagree, and a store the save writes from its other
+  node keeps its value: a control split across a revision, a control of an unread node or path, a list,
+  edits of one node that disagree, and a store the save writes from its other
   options (the bibliography sources) or that Document Properties writes after the save (the
   core and extended properties, when the dialog changed them). A copy is not bound;
   the original keeps the id and binding (docs-native-clipboard.md). An edit that removes the control
   keeps its text as plain text; typing over the whole value of an inline control keeps the
   control (`InlineSdtMark`).
-- Not done: a repeating section (`w15:repeatingSection`) is not expanded; check boxes, dates and
-  lists are not written to their node.
+- Not done: a repeating section (`w15:repeatingSection`) is not expanded; lists are not written to their node.
 
 Tests (`packages/docs-core/tests/docx-data-binding.test.ts`):
 
@@ -1281,7 +1285,11 @@ Tests (`packages/docs-core/tests/docx-data-binding.test.ts`):
 - `a bound control that cannot be written faithfully drops its binding and keeps its text`
 - `text typed over an empty node placeholder is written; formatting next to a nested or space-padded control writes nothing`
 - `a control whose part the save writes from other options drops its binding`
-- `a tracked change to a bound control drops its binding and leaves the node`
+- `a split control across revisions drops its binding and leaves the node`
+- `tracked replacement writes the accepted text and Reject restores the bound value`
+- `replacing a check mark updates the bound attribute`
+- `replacing a date updates its metadata and mapped value`
+- `filling a paragraph placeholder clears its flag and style`
 - `a value refreshed into a control with no text run takes the control’s run formatting`
 - `a control run formatting with a tracked format change is copied whole`
 - `an edit of an inline control that had no run is written into its node`
@@ -1297,8 +1305,7 @@ Tests (`packages/docs-core/tests/docx-data-binding.test.ts`):
   pass writes no store in any of them. Unedited, every binding stays. Bolded, the editor rebuilds
   every paragraph and loses some controls before the pass runs (a date, cover-page parts: 9
   files, TODO.md), so the pass is held to the part the editor hands it: it keeps every binding
-  there but two, where the editor changed the control's text (a crafted check box whose text is
-  not its glyph, `text-bind-parity`; a control split around a tracked change, `34b-tracked`).
+  except on the empty part of a control split around a tracked change (`34b-tracked`).
 
 ### 16.1 Locks of content controls
 

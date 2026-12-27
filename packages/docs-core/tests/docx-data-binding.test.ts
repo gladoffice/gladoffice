@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Data-bound content controls (docs/spec/docs-word-fidelity.md, 16).
+import { readFieldDate } from '../src/editor/date-field'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Editor } from '@tiptap/core'
@@ -8,6 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { parseDocx as parseEngine, saveDocx, type ParsedDocFull } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../docx-engine/tests/helpers/build-docx'
 import { mainCheckoutParent, OFFICE_CORPUS } from '../../../tools/corpus/corpus.mjs'
+import { rejectAllRevisions } from '../src/editor/revisions'
 import { executeTool } from '../src/ai/tools'
 import { refreshDataBindings, writeDataBindings } from '../src/docx-data-binding'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/editor/convert'
@@ -302,7 +304,7 @@ describe('data-bound content controls', () => {
     expect(await writeDataBindings(xml('Ann'), pkg)).toBe(xml('Ann'))
   })
 
-  it('a tracked change to a bound control drops its binding and leaves the node', async () => {
+  it('a split control across revisions drops its binding and leaves the node', async () => {
     const written: string[] = []
     const base = `<w:p>${bound(path('a'), run('AA'))}${bound(path('b'), run('Bo'))}</w:p>`
     const pkg = { ...pkgOf(store('<ns0:a>AA</ns0:a><ns0:b>Bo</ns0:b>'), written), base }
@@ -589,12 +591,8 @@ describe.skipIf(!existsSync(corpusFile(FILES.mapped)))('data-bound controls in W
 
   // A bold save rebuilds every paragraph and must keep every content control (controls in table
   // cells, nested in another control, docs-source-roundtrip.md). The pass drops a binding only
-  // where the editor changed a control's text: a crafted checkbox whose text is not its glyph, and
-  // the empty part of a control the editor splits around a tracked change.
-  const EDITOR_CHANGED = [
-    'text-bind-parity.docx (bold): 18 -> 17',
-    '34b-tracked.docx (bold): 10 -> 9',
-  ]
+  // on the empty part of a control the editor splits around a tracked change.
+  const EDITOR_CHANGED = ['34b-tracked.docx (bold): 10 -> 9']
   const count = (xml: string) => xml.match(/<w:dataBinding\b/g)?.length ?? 0
   const controlIds = (xml: string) =>
     new Set(
@@ -661,6 +659,7 @@ const rewrite = { startBlockIndex: 0, endBlockIndex: 0, html: '<p>Alex White</p>
 async function edit(
   bytes: Uint8Array,
   op: typeof center | typeof italic | typeof replace | typeof rewrite,
+  track?: { author: string },
 ) {
   const { parsed, editor } = await open(bytes)
   const result = await executeTool(
@@ -669,6 +668,7 @@ async function edit(
       ? { id: '1', name: 'apply_ops', input: { ops: [op] } }
       : { id: '1', name: 'replace_blocks', input: op },
     { bullet: null, ordered: null },
+    track,
   )
   expect(result.mutated, result.output).toBe(true)
   return save(parsed, editor)
@@ -731,4 +731,88 @@ it('Docs edits keep special characters and fields in controls', async () => {
   expect(xml).toContain(ptab)
   expect(xml).toContain('<w:cr/>')
   expect(xml.split('<w:sdtContent>')[1]?.split('</w:sdtContent>')[0]).toContain('PAGE')
+})
+
+it('replacing a check mark updates the bound attribute', async () => {
+  const box = bound(
+    path('VAT') + '/@applies',
+    run('☒'),
+    '<w14:checkbox><w14:checked w14:val="1"/></w14:checkbox>',
+  )
+  const bytes = await buildDocx({
+    bodyXml: '<w:p>' + box + '</w:p>',
+    extraParts: store('<ns0:VAT applies="true"/>'),
+  })
+  const {
+    part,
+    bindings,
+    bytes: unchecked,
+  } = await edit(bytes, { ...replace, find: '☒', replace: '☐' })
+  expect(part('word/document.xml')).toContain('w14:checked w14:val="0"')
+  expect(part('word/document.xml')).toContain('☐')
+  expect(part('customXml/item1.xml')).toContain('applies="false"')
+  expect(bindings).toBe(1)
+  const checked = await edit(unchecked, { ...replace, find: '☐', replace: '☒' })
+  expect(checked.part('customXml/item1.xml')).toContain('applies="true"')
+  expect(checked.part('word/document.xml')).toContain('w14:checked w14:val="1"')
+})
+
+it('replacing a date updates its metadata and mapped value', async () => {
+  const date =
+    '<w:date w:fullDate="2015-01-29T00:00:00Z"><w:dateFormat w:val="d MMMM yyyy"/><w:lid w:val="fr-FR"/><w:storeMappedDataAs w:val="dateTime"/></w:date>'
+  const find = '29 janvier 2015'
+  const bytes = await buildDocx({
+    bodyXml: bound(path('date'), '<w:p>' + run(find) + '</w:p>', date),
+    extraParts: store('<ns0:date>2015-01-29T00:00:00</ns0:date>'),
+  })
+  for (const value of ['28 février 2015', '29 février 2015']) {
+    const { part, bindings } = await edit(bytes, { ...replace, find, replace: value })
+    const xml = part('word/document.xml')
+    expect(xml).toContain(value)
+    if (value.startsWith('28')) expect(xml).toContain('w:fullDate="2015-02-28T00:00:00Z"')
+    else expect(xml).not.toContain('w:fullDate')
+    expect(part('customXml/item1.xml')).toContain(
+      value.startsWith('28') ? '2015-02-28T00:00:00' : value,
+    )
+    expect(bindings).toBe(1)
+  }
+})
+
+it('tracked replacement writes the accepted text and Reject restores the bound value', async () => {
+  const bytes = await buildDocx({
+    bodyXml: '<w:p>' + bound(path('name'), nameRun) + '</w:p>',
+    extraParts: store('<ns0:name>Eric White</ns0:name>'),
+  })
+  const saved = await edit(bytes, replace, { author: 'Lee' })
+  expect(saved.bindings).toBe(1)
+  expect(saved.part('customXml/item1.xml')).toContain('Alex White')
+  const { parsed, editor } = await open(saved.bytes)
+  rejectAllRevisions(editor)
+  const rejected = await save(parsed, editor)
+  expect(rejected.bindings).toBe(1)
+  expect(rejected.part('customXml/item1.xml')).toContain('Eric White')
+  expect(textOf(await parseDocx(rejected.bytes))).toBe('Eric White')
+})
+
+it('filling a paragraph placeholder clears its flag and style', async () => {
+  const bodyXml =
+    '<w:sdt><w:sdtPr><w:id w:val="5"/><w:showingPlcHdr/><w:text/></w:sdtPr><w:sdtContent><w:p><w:r><w:rPr><w:rStyle w:val="PlaceholderText"/></w:rPr><w:t>[Company]</w:t></w:r></w:p></w:sdtContent></w:sdt>'
+  const { part } = await edit(await buildDocx({ bodyXml }), {
+    ...replace,
+    find: '[Company]',
+    replace: 'Acme',
+  })
+  const xml = part('word/document.xml')
+  expect(xml).toContain('Acme')
+  expect(xml).not.toMatch(/showingPlcHdr|PlaceholderText/)
+})
+
+it('a date of two-digit years is read as Windows reads it', () => {
+  const read = (text: string) => readFieldDate(text, 'M/d/yy', 'en-US')?.getFullYear()
+  expect([read('3/5/99'), read('3/5/50'), read('3/5/49'), read('2/30/20')]).toEqual([
+    1999,
+    1950,
+    2049,
+    undefined,
+  ])
 })
