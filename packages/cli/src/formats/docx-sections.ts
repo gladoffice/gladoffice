@@ -94,5 +94,5 @@ export function sectionSave(doc: OpenDocument, plan: SavePlan) {
     ({ info }) => info.sectPrXml,
   )
   const trailingSectPr = side.sectPr.get(list.at(-1)!.info.lastBlockIndex)
-  return { saveBlocks, options: { ...options, trailingSectPr } }
+  return { saveBlocks, options: { trailingSectPr, ...options } }
 }

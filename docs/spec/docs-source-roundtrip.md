@@ -665,6 +665,10 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
     `moved stays`, `comment stays`, `content control stays`, `link stays`,
     `a comment on it is found, answered, extended and deleted`, `Accept and Reject act on it`
   - `packages/cli/tests/docx-atom-wrappers.test.ts`: `a tracked change and a content control stay, and acceptChanges and rejectChanges act on the equation`
+- `a surviving section keeps each inherited header and footer after a break goes or moves`.
+  Only references that would resolve differently become explicit, including in the body section.
+- `deleting empty field boundaries keeps the field around its surviving results`.
+  Deleting the entire span removes the field.
 - **Section breaks stay.** Word keeps a section's end (`w:sectPr`) in the mark of its last
   paragraph. When that paragraph holds text, the break stays whatever becomes of the paragraph
   but its deletion as a whole: rebuilt properties (a style, a bullet, a list level) take the

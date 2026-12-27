@@ -535,8 +535,9 @@ describe('field paragraph display model', () => {
       'Alpha, A. (2024). First study.',
       'Beta, B. (2023). Second study.',
     ])
-    expect(reparsedBlocks[0].runs?.map((run) => run.zoteroFieldPart)).toEqual(['single'])
-    expect(reparsedBlocks[1].runs?.every((run) => run.instrField === undefined)).toBe(true)
+    expect(reparsedBlocks[0].runs?.map((run) => run.zoteroFieldPart)).toEqual(['begin'])
+    // GladOffice: the field stays around all its surviving results (src/glad/save-blocks.ts)
+    expect(reparsedBlocks[1].runs?.at(-1)?.zoteroFieldPart).toBe('end')
   })
 
   it('does not merge an inline citation with a cross-paragraph bibliography', async () => {

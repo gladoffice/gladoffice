@@ -313,6 +313,10 @@ export function inheritBlockFormatting(
     else if (node.type.name === 'docTable') tables.push({ node, at: i })
   }
   if (templates.length === 0 && tables.length === 0) return nodes
+  const nested = nodes.some(({ type, attrs }) => type === 'docListItem' && attrs?.ilvl)
+  const listBase = nested
+    ? Number(templates.find(({ node }) => node.type.name === 'docListItem')?.node.attrs.ilvl ?? 0)
+    : undefined
   let cursor = 0
   let tableCursor = 0
   // document index of the last block whose docxIndex was lent
@@ -350,6 +354,7 @@ export function inheritBlockFormatting(
       first,
       equations: templates[j].equations,
       styles,
+      ...(listBase !== undefined && { listBase }),
     })
   })
 }

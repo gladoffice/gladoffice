@@ -188,7 +188,13 @@ import { settleNotes } from './glad/notes'
 import { nameParagraphs } from './glad/para-id'
 import { withoutOldPicture } from './glad/picture-runs'
 import { rtlByStyle } from './glad/rtl-by-style'
-import { blockIds, markBlock, paragraphWriter, replaceHfRefs } from './glad/save-blocks'
+import {
+  blockIds,
+  markBlock,
+  paragraphWriter,
+  replaceHfRefs,
+  restoreFieldBoundaries,
+} from './glad/save-blocks'
 import {
   injectIntoParagraph,
   paragraphPermMarkers,
@@ -2492,6 +2498,8 @@ export async function saveDocx(
     parts.push(xml)
   }
   // before regrouping: `placed` indexes `parts` as built above
+  if (documentXml.includes('<w:fldChar'))
+    restoreFieldBoundaries(parts, placed, elements, documentXml)
   if (documentXml.includes('<w:perm')) rehomeLostPermMarkers(parts, placed, elements, documentXml)
   if (documentXml.includes('<w:sdt'))
     restoreLostInlineControls(parts, placed, elements, documentXml)

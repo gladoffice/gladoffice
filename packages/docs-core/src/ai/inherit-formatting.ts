@@ -114,12 +114,20 @@ export function sameBlockRole(
  * over inherited values. `first` = this is the first new block formatted from
  * `old`: the page break before the old paragraph belongs to that one block
  * only, or an expansion into several paragraphs would start a page per paragraph.
+ * `listBase` = the level the new items' own levels count from; without it they have none of
+ * their own and each takes that of `old`.
  * `equations` = those of `old` that no new block has kept yet; the kept ones are taken out.
  */
 export function inheritFrom(
   old: ProseMirrorNode,
   next: PmNode,
-  opts: { anchor: boolean; first: boolean; equations: ProseMirrorNode[]; styles?: StyleNames },
+  opts: {
+    anchor: boolean
+    first: boolean
+    equations: ProseMirrorNode[]
+    styles?: StyleNames
+    listBase?: number
+  },
 ): PmNode {
   const attrs: Record<string, unknown> = {}
   for (const key of INHERITED_PARA_ATTRS) {
@@ -143,6 +151,9 @@ export function inheritFrom(
   if (next.type === 'docListItem' && old.attrs.kind === own.kind && old.attrs.numId) {
     // same list kind: stay in the original list so numbering continues
     attrs.numId = old.attrs.numId
+    const level = Number(own.ilvl ?? 0)
+    if (opts.listBase !== undefined) attrs.ilvl = Math.min(opts.listBase + level, 8)
+    else if (!level) attrs.ilvl = old.attrs.ilvl ?? 0
   }
   attrs.aiChanged = true
   // a heading that has its level and number from its style stays the list item it is

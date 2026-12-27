@@ -2,6 +2,7 @@
 /** The document's sections, read from its text (docs-insert-ui.md, Place). */
 import {
   firstElement,
+  injectIntoSectPr,
   sectionFromSectPr,
   type HeaderFooter,
   type ParsedDoc,
@@ -9,6 +10,7 @@ import {
 } from '@gladoffice/docx-engine'
 import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
+import { effectiveHfRefs, type SectionHfRefs } from '../pagination-hf'
 import type { HfStrips } from './hf-sections'
 import { insertBlock } from './place'
 
@@ -33,6 +35,7 @@ export interface SectionInText {
   last: number
   /** how it starts, when the new break before it says so and its own properties differ */
   start?: SectionInfo['startType']
+  restoredRefs?: boolean
 }
 
 /** its headers and footers are those of the part after it (hf-sections.ts), whatever it names */
@@ -96,6 +99,35 @@ export function sectionsInText(
   const last = Math.max(doc.childCount - 1, first)
   if (opening) for (const [at, info] of breaks) if (!holders.has(at)) end(info, last)
   if (saved.length) end(saved.at(-1)!, last)
+  // A moved break can change both its own predecessor and the one left behind.
+  const ends = out.filter(({ info }) => !info.pendingBreak)
+  if (
+    ends.length === saved.length &&
+    ends.every(({ info }, i) => info.lastBlockIndex === saved[i].lastBlockIndex)
+  )
+    return out
+  const refs = effectiveHfRefs([...saved])
+  const original = new Map(saved.map((info, i) => [info.lastBlockIndex, refs[i]]))
+  let previous: SectionHfRefs | undefined
+  for (const section of ends) {
+    const info = section.info
+    const wanted = original.get(info.lastBlockIndex)!
+    let tags = ''
+    for (const kind of ['header', 'footer'] as const) {
+      const key = `${kind}Refs` as const
+      for (const variant of ['default', 'first', 'even'] as const) {
+        const id = wanted[kind][variant]
+        if (!id || info[key][variant] || previous?.[kind][variant] === id) continue
+        tags += `<w:${kind}Reference w:type="${variant}" r:id="${id}"/>`
+        section.info = { ...section.info, [key]: { ...section.info[key], [variant]: id } }
+      }
+    }
+    if (tags) {
+      section.restoredRefs = true
+      section.info.sectPrXml = injectIntoSectPr(info.sectPrXml, tags)
+    }
+    previous = wanted
+  }
   return out
 }
 

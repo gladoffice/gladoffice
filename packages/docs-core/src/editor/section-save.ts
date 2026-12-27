@@ -3,6 +3,7 @@
 import {
   applySectionStartType,
   firstElement,
+  injectIntoSectPr,
   type Block,
   type EditorSaveBlock as SaveBlock,
   type SaveOptions,
@@ -100,14 +101,18 @@ export function saveSections(
       const section = made.shift()
       if (!section) return block
       const { lastBlockIndex: docxIndex, sectPrXml } = section.info
-      const to = starting(sectPrXml, section).replace(
-        /<w:sectPr\b([^>]*?)(\/?)>/,
-        (_, attrs, empty) =>
-          `<w:sectPr${attrs}>${refs.get(docxIndex) ?? ''}${empty && '</w:sectPr>'}`,
-      )
+      const to = injectIntoSectPr(starting(sectPrXml, section), refs.get(docxIndex) ?? '')
       const xml = block.xml.replace(firstElement(block.xml, 'w:sectPr'), () => to)
       return { ...block, xml, docxIndex }
     },
   )
-  return { saveBlocks, options: { ...options, sectionStartType: list.at(-1)?.start } }
+  const last = list.at(-1)
+  return {
+    saveBlocks,
+    options: {
+      ...options,
+      sectionStartType: last?.start,
+      ...(last?.restoredRefs && { trailingSectPr: xmlOf(last) }),
+    },
+  }
 }

@@ -3,6 +3,7 @@
 // holds, whole-block revisions in Word's form, and ids (docs/spec/docs-source-roundtrip.md,
 // Writer hygiene).
 import { generateParagraphXml, splitXmlChildren, type GenerateContext } from '../generate'
+import { injectIntoParagraph } from '../perm-ranges'
 import { removeHfReference, type SaveBlock } from '../patch'
 import { hfReferenceTags, hfReferenceType, injectIntoSectPr } from '../section'
 import type { GeneratedBlock, SdtShell } from '../types'
@@ -15,7 +16,8 @@ import {
   type BlockRevisionMark,
 } from './block-revision-xml'
 import { revisionIdKeeper } from './ids'
-import { editedParagraph } from './paragraph-merge'
+import { firstElement } from './values'
+import { editedParagraph, itemsOf, partsOf, written } from './paragraph-merge'
 import { paraIdKeeper } from './para-id'
 
 type Element = { start: number; end: number }
@@ -128,4 +130,61 @@ export function replaceHfRefs(sectPr: string, tags: readonly string[]): string {
       if (type) sectPr = removeHfReference(sectPr, kind, type as 'default' | 'first' | 'even')
     }
   return injectIntoSectPr(sectPr, tags.join(''))
+}
+
+// Once the body is joined, balancing an orphan cannot tell where its result stopped.
+export function restoreFieldBoundaries(
+  parts: string[],
+  placed: readonly { part: number; docxIndex: number | undefined }[],
+  elements: readonly Element[],
+  documentXml: string,
+) {
+  const kept = new Map(placed.map(({ part, docxIndex }) => [docxIndex, part]))
+  if (
+    !elements.some(
+      ({ start, end }, i) =>
+        !kept.has(i) && documentXml.slice(start, end).includes('w:fldCharType'),
+    )
+  )
+    return
+  const stack: { first: number; start: number; code?: string }[] = []
+  elements.forEach(({ start, end }, index) => {
+    const xml = documentXml.slice(start, end)
+    if (!xml.includes('w:fldCharType')) return
+    const items = itemsOf(partsOf(firstElement(xml, 'w:p'))[2])
+    items.forEach(({ key }, at) => {
+      if (key === 'w:fldCharbegin') {
+        stack.push({ first: index, start: at })
+        return
+      }
+      const field = stack.at(-1)
+      if (!field) return
+      const { first } = field
+      if (key === 'w:fldCharseparate' && first === index && !kept.has(first))
+        field.code = written(items.slice(field.start, at + 1)) ?? undefined
+      if (key !== 'w:fldCharend') return
+      stack.pop()
+      if (first === index || (kept.has(first) && kept.has(index))) return
+      const results: number[] = []
+      for (let i = first; i <= index; i++) {
+        const part = kept.get(i)
+        if (part !== undefined) results.push(part)
+      }
+      if (!results.length) return
+      const left = results[0]!,
+        right = results.at(-1)!
+      const open = parts[left]!.replace(/^<w:p(\s[^>]*)?\/>$/, '<w:p$1></w:p>')
+      // the editor may have written the field anew around what is left (a Zotero bibliography)
+      const rest = results.map((part) => parts[part]!).join('')
+      const count = (kind: string) => rest.split(`w:fldCharType="${kind}"`).length
+      const missing = count('end') - count('begin')
+      const code = /<w:instrText\b[^>]*>([^<]+)/.exec(field.code ?? '')?.[1]
+      const both = !kept.has(first) && !kept.has(index)
+      if (both && (!code || rest.includes(code))) return
+      if (field.code && (both || missing > 0))
+        parts[left] = injectIntoParagraph(open, field.code, '')
+      if (both || missing < 0)
+        parts[right] = injectIntoParagraph(parts[right]!, '', written([items[at]!])!)
+    })
+  })
 }

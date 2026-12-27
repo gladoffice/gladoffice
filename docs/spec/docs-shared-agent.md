@@ -682,6 +682,9 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
 - `reject_changes` with a selector takes back only the deletion when one author deleted text
   another inserted; the insertion stays pending. `all` rejects both:
   `rejecting one author's deletion of another's inserted text leaves the insertion pending`.
+- `a flat same-kind list rewrite keeps each level and repeats the last for extra items`.
+  Items nested in the new HTML count their levels from the first replaced item.
+  A different list kind starts its own numbering.
 - Marks a rewrite would lose: `docs read` names a block's footnotes, endnotes, comments
   and tracked changes in `holds` (a note mark also reads as `[footnote 2]`).
   Without tracking, `replace_blocks` refuses a range whose marks the new blocks do not
