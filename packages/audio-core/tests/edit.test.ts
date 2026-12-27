@@ -11,6 +11,18 @@ function docWith(length: number) {
 }
 
 describe('edit', () => {
+  it('paste keeps trailing silence at the track end', () => {
+    const { doc, id, left } = docWith(100)
+    doc.insert(id, 150, [left, left])
+    doc.paste(id, 250, doc.copy(id, 90, 150))
+    expect(doc.length).toBe(310)
+    expect(doc.renderTrack(id, 250, 260)[0]).toEqual(left.slice(90))
+    expect(doc.renderTrack(id, 260, 310)[0]).toEqual(new Float32Array(50))
+    const empty = doc.addTrack('Pause')
+    doc.paste(empty.id, 0, doc.copy(id, 100, 150))
+    expect(doc.trackEnd(empty.id)).toBe(50)
+  })
+
   it('cut removes the range and paste inserts it at the cursor', () => {
     const { doc, left, id } = docWith(100)
     const clip = doc.cut(id, 10, 30)

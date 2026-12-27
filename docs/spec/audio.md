@@ -500,6 +500,8 @@ selection cuts short, the buttons and time never`, `with a selection Play stops 
   Paste goes to the cursor, also past the end of the track's sound or on an empty track, with
   silence before it (`packages/audio-core/tests/ops-each.test.ts`: `paste at a cursor past the
 end of the track keeps the cursor, with silence before it`).
+  The pasted range includes any gap at its end, even on an empty track
+  (`packages/audio-core/tests/edit.test.ts`: `paste keeps trailing silence at the track end`).
 - **Effects** on the selection or everything, each one undo step, each with a preview:
   Gain, Normalize, Fade in, Fade out, Crossfade (at the cursor, below), Loudness match (to a target in LUFS, ITU-R BS.1770
   gating), Noise reduction (spectral subtraction from a noise profile taken from a
@@ -872,6 +874,9 @@ agent, names the labels that went (`labelsGone`); undo brings them back. Beside 
 that track's sound does. Labels are part of the undo history: an undo step holds the
 track list and the labels, both shared by reference, and the document is dirty when either
 changed since the save.
+
+A point exactly at the end of the sound marks no frame and stays there
+(`packages/audio-core/tests/labels.test.ts`: `Reverse keeps a point at the end of the sound`).
 
 - **Label strip**: a row under the time ruler, shown once the document has a label (its code
   loads then: `LabelStrip.svelte`), with "Labels" in the header column (none on a phone, as

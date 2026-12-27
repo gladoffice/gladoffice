@@ -182,6 +182,16 @@ describe('labels', () => {
       for (const [i, at] of [0, 1, 1.5].entries()) expect(places[i]![1]).toBeCloseTo(at, 2)
     })
 
+    it('Reverse keeps a point at the end of the sound', async () => {
+      const d = doc()
+      await applyAudioOps(d, [{ op: 'addLabel', at: 4, text: 'End' }])
+      const before = d.labels
+      expect(before).toHaveLength(1)
+      const result = await applyAudioOps(d, [{ op: 'reverse' }])
+      expect(result).toMatchObject({ changed: true })
+      expect(d.labels).toEqual(before)
+    })
+
     it('Reverse takes the labels in it to where their sound is now, in time order', async () => {
       const reverse = { op: 'reverse' }
       // a point marks the frame that starts there

@@ -485,7 +485,8 @@ export class AudioDoc {
   }
 
   paste(id: string, at: number, clip: Clipboard): void {
-    const placed = clip.clips.map((c) => ({ ...c, at: c.at + at }))
+    const clips = at >= this.trackEnd(id) ? clipsTo(clip.clips, clip.length) : clip.clips
+    const placed = clips.map((c) => ({ ...c, at: c.at + at }))
     this.#withClips(id, [...opened(this.track(id).clips, at, clip.length), ...placed], {
       from: at,
       to: at,
@@ -561,8 +562,7 @@ export class AudioDoc {
     const length = channels[0]?.length ?? 0
     const clips = opened(without(this.track(id).clips, from, to, true), from, length)
     if (length) clips.push({ source: channels, offset: 0, length, at: from })
-    const last = how === 'reversed' ? this.#allAfter(id, to) : to
-    this.#withClips(id, clips, { from, to: last, length, how })
+    this.#withClips(id, clips, { from, to, length, how })
   }
 
   /** new samples mixed on top at `at`: nothing moves (overlapping clips sum in renderClips) */
