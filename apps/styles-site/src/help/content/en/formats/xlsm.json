@@ -49,12 +49,13 @@
       "h2": "How GladOffice handles XLSM",
       "paragraphs": [
         "The Spreadsheet app opens an `.xlsm` file and saves it as `.xlsm`. The macro project is kept exactly as it is, so the macros still work when you open the file in Excel again. GladOffice never runs them.",
-        "File › Save As… lists `.xlsm` first, then `.xlsx`, which leaves the macros out, then CSV, TSV and JSON, which keep only the active sheet's values, then `.xls` and `.ods` through the document converter. Every type except `.xlsm` and `.gladsheet` leaves the macros out, and the Save As dialog says \"Macros are not saved in this format.\" before it saves."
+        "File › Save As… lists `.xlsm` first, then `.xlsx`, which leaves the macros out, then `.gladsheet`, then JSON, CSV and TSV, which keep only the active sheet's values, then `.xls` and `.ods` through the document converter. Every type except `.xlsm` and `.gladsheet` leaves the macros out, and the Save As dialog says \"Macros are not saved in this format.\" before it saves."
       ],
       "src": [
         "docs/spec/editors.md › Spreadsheet › Formats and output",
         "e2e/web/sheets-formats.spec.ts xlsm opens and keeps its macros on save",
-        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats packageFormat"
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats packageFormat",
+        "apps/sheets/src/web/sheets-converter.ts gladsheet"
       ]
     },
     {

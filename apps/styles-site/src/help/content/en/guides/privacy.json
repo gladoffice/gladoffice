@@ -54,8 +54,13 @@
           ]
         },
         {
-          "text": "After an error, **Report on GitHub** opens a filled-in issue page in a new tab and copies the same text. It holds the app version, the browser, the language and the error, never document content, file names or keys, and nothing is sent until you submit it there.",
-          "src": ["docs/spec/quality.md › Bug reports", "apps/web/src/i18n/en.ts copyErrorDetails"]
+          "text": "After an error, **Report on GitHub** opens a filled-in issue page in a new tab and copies the same text. It holds the app version, the browser, the language and the error, never document content, file names or keys. Opening the page sends the report to GitHub in the address. Submitting it makes it public.",
+          "src": [
+            "docs/spec/quality.md › Bug reports",
+            "apps/web/src/i18n/en.ts copyErrorDetails",
+            "packages/platform/src/report-page.ts issueUrl",
+            "packages/platform/src/error-report.ts window.open"
+          ]
         },
         {
           "text": "With a local agent or the copied prompt, your agent or AI tool talks to its own provider under its own terms; GladOffice does not see that traffic.",

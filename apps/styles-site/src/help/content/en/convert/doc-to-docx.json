@@ -68,10 +68,11 @@
       "src": ["docs/spec/architecture.md › The converter"]
     },
     {
-      "text": "Macros are not carried over, since a DOCX cannot hold them. Save as Word Macro-Enabled Document (.docm) if you need a file type that can.",
+      "text": "Macros are lost when you open the DOC. Saving as Word Macro-Enabled Document (.docm) cannot bring them back.",
       "src": [
         "general: Office Open XML macro-enabled formats",
-        "apps/web/src/i18n/en.ts saveFormat_docm"
+        "apps/web/src/i18n/en.ts saveFormat_docm",
+        "apps/docs/src/web/save-as.ts legacyMacrosFirst"
       ]
     },
     {

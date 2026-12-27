@@ -61,7 +61,7 @@
       "h2": "What GladOffice does with OGG",
       "paragraphs": [
         "The Audio app opens Ogg Vorbis and Ogg Opus as far as your browser decodes them. It writes only Ogg Opus, stereo at 48 kHz, at a bitrate Save As asks for (64 to 256 kbit/s, 160 to start), with the encoder's start-up samples marked so players skip them. Save on an Ogg Vorbis file opens Save As on Ogg Opus, so the original is not overwritten in another codec without your choice.",
-        "So when you edit an Ogg Vorbis file and press Save, it is written back as Ogg Opus under the same `.ogg` name. Ogg Opus is written with your browser's WebCodecs encoder; where the browser cannot encode Opus, Save makes a WAV of the same name instead."
+        "Ogg Opus needs an Opus encoder in your browser. If it is unavailable, choose another format in Save As."
       ],
       "src": [
         "apps/audio/src/decode.ts decodeAudio",
@@ -71,7 +71,9 @@
         "apps/audio/src/formats.ts formatOf, FORMATS ogg",
         "apps/audio/src/mount.svelte.ts converted",
         "docs/spec/audio.md › Formats (Bitrate)",
-        "docs/spec/audio.md › Formats (a codec the editor cannot write inside a container)"
+        "docs/spec/audio.md › Formats (a codec the editor cannot write inside a container)",
+        "apps/audio/src/sound-info.ts sourceTarget",
+        "apps/audio/src/mount.svelte.ts unwritable"
       ]
     }
   ],

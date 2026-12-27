@@ -65,8 +65,12 @@
       "src": ["docs/spec/music.md › MIDI"]
     },
     {
-      "text": "Drums other than kick, snare and hi-hat, such as toms and cymbals, are not imported, and drum hits sit on a 16th-note grid.",
-      "src": ["packages/music-core/src/interchange/midi.ts importMidi", "docs/spec/music.md › MIDI"]
+      "text": "Kick, snare, hi-hat, toms, cymbals and other percussion are imported. Drum hits sit on a 16th-note grid.",
+      "src": [
+        "packages/music-core/src/interchange/midi.ts importMidi",
+        "docs/spec/music.md › MIDI",
+        "packages/music-core/src/interchange/gm.ts drums"
+      ]
     },
     {
       "text": "Tracks are placed left and right like an ensemble on a stage, with some reverb. The MP3 is stereo at 192 kbit/s.",

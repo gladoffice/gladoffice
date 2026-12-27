@@ -53,8 +53,8 @@
       "src": ["docs/spec/architecture.md › The converter"]
     },
     {
-      "text": "After Save As the tab edits the DOCX, and the undo history starts again.",
-      "src": ["docs/spec/docs-format-entry.md"]
+      "text": "Save As writes a copy. Save still updates the original RTF.",
+      "src": ["docs/spec/docs-format-entry.md", "apps/web/src/lib/workspace/save.ts isCopy"]
     }
   ],
   "sections": [

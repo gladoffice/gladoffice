@@ -83,8 +83,8 @@
       "src": ["apps/audio/src/encode/stereo.ts stereo", "packages/audio-core/src/resample.ts remap"]
     },
     {
-      "text": "A WAV with more than two channels keeps only the first two.",
-      "src": ["packages/audio-core/src/resample.ts remap"]
+      "text": "Surround sound is mixed to stereo.",
+      "src": ["packages/audio-core/src/resample.ts remap, WEIGHTS"]
     },
     {
       "text": "The bit depth of a 24-bit or floating-point WAV does not carry over: MP3 has no bit depth of its own.",

@@ -64,9 +64,14 @@
       "h2": "How GladOffice reads it",
       "paragraphs": [
         "The Music & Scores app reads MusicXML 3.x and 4.0 without any network request and converts it into its own score. Notes, voices, ties, tuplets, grace notes, repeats and endings, dynamics, slurs, ornaments, pedal marks and lyrics come across.",
-        "Page layout, system breaks, stem directions, beams, fonts, colours and clefs are left out: the app lays the score out again for the screen and the PDF. Fingering and glissando are dropped and listed in the conversion report."
+        "Page layout, system breaks, stem directions, beams, fonts and colours are left out: the app lays the score out again for the screen and the PDF. Fingering and glissando are kept for MusicXML export."
       ],
-      "src": ["docs/spec/music.md › MusicXML"]
+      "src": [
+        "docs/spec/music.md › MusicXML",
+        "packages/music-core/src/interchange/musicxml-import.ts firstClefs",
+        "packages/music-core/src/interchange/musicxml-notes.ts keepLost",
+        "packages/music-core/src/interchange/musicxml-export.ts writable"
+      ]
     }
   ],
   "apps": [
@@ -113,8 +118,13 @@
     },
     {
       "q": "Will the score look the same as in my notation program?",
-      "a": "The notes will be the same, but not the page. GladOffice ignores the file's layout, system breaks, stem directions and clefs, and lays the score out itself. Notes are spelled from the key, so an enharmonic spelling such as G flat in a sharp key shows as F sharp.",
-      "src": ["docs/spec/music.md › MusicXML", "packages/music-core/src/theory.ts spell"]
+      "a": "The notes will be the same, but not the page. GladOffice ignores the file's layout, system breaks and stem directions, and lays the score out itself. Note spelling follows the file or key.",
+      "src": [
+        "docs/spec/music.md › MusicXML",
+        "packages/music-core/src/theory.ts spell",
+        "packages/music-core/src/interchange/musicxml-import.ts firstClefs",
+        "apps/music/src/layout.ts spell"
+      ]
     },
     {
       "q": "Can I open a MuseScore file?",

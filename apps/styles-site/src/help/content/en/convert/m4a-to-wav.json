@@ -6,8 +6,11 @@
   "app": "audio",
   "why": {
     "h2": "Why convert M4A to WAV",
-    "text": "Audio and video editors, samplers and transcription tools often ask for WAV. Converting to WAV also stops further loss while you edit, because a WAV is not encoded again when you save it.",
-    "src": ["general: WAV as the working format of audio software"]
+    "text": "Audio and video editors, samplers and transcription tools often ask for WAV. You can edit and save a WAV without another round of lossy compression.",
+    "src": [
+      "general: WAV as the working format of audio software",
+      "packages/audio-core/src/wav.ts writeWav"
+    ]
   },
   "steps": [
     {
@@ -33,7 +36,7 @@
   ],
   "kept": [
     {
-      "text": "The sound as it decodes, with nothing more taken away.",
+      "text": "Decoded sound at your chosen bit depth.",
       "src": [
         "apps/audio/src/decode.ts decodeAudio",
         "apps/audio/src/locales/en.ts cannotDecode",

@@ -46,8 +46,8 @@
           ]
         },
         {
-          "text": "Pages can be JPEG, PNG, GIF, BMP, WebP, SVG or AVIF. Extensions are matched in lower case, so an image named `PAGE01.JPG` is skipped.",
-          "src": ["packages/ebook/src/vendor/foliate-js/comic-book.js exts"]
+          "text": "Pages can be JPEG, PNG, GIF, BMP, WebP, SVG, JPEG XL or AVIF. Upper-case extensions such as `PAGE01.JPG` work too.",
+          "src": ["packages/ebook/src/vendor/foliate-js/comic-book.js exts, toLowerCase"]
         },
         {
           "text": "The first page is the cover and the file name is the title. `ComicInfo.xml` is not read.",

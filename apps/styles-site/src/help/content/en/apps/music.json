@@ -12,10 +12,10 @@
     },
     {
       "label": "Music library",
-      "text": "1,502 ready pieces to open as a copy: 1,270 originals and 232 classical works from public-domain scores.",
+      "text": "More than 3,400 pieces to open as a copy, including classical works from public-domain scores.",
       "src": [
-        "docs/spec/music-library.md (intro: 1,270 originals and 232 classical imports, 2026-11-20)",
-        "packages/music-library/library/catalog.json (1,502 entries, 232 collection classical)"
+        "packages/music-library/library/catalog.json pieces, shards",
+        "packages/music-library/src/catalog.ts withListedShards"
       ]
     },
     {
@@ -148,23 +148,29 @@
     {
       "h2": "Opening other notation files",
       "paragraphs": [
-        "When you open a MusicXML file, compressed or not (`.mxl`), a MIDI file or an ABC file, the app converts it into its own score and shows a **Conversion report** of everything it could not carry over exactly, by part and measure. Notes are never invented or corrected.",
+        "When you open a MusicXML file, compressed or not (`.mxl`), a MIDI file or an ABC file, the app converts it into its own score and shows a **Conversion report** when needed, by part and measure. Notes are never invented or corrected.",
         "A plain `.xml` file opens in the Code & Text app from Home. To open a MusicXML file saved as `.xml`, use File › Import… in the Music & Scores app."
       ],
       "src": [
         "docs/spec/music.md › Interchange",
         "docs/spec/music.md › Editor wiring",
         "apps/music/src/strings.ts interchangeReport",
-        "apps/web/src/shell-registry.ts music (mxl open-only)"
+        "apps/web/src/shell-registry.ts music (mxl open-only)",
+        "apps/music/src/mount.svelte.ts showReport"
       ]
     },
     {
       "h2": "Limits",
       "paragraphs": [
-        "The app does not open audio files: MP3, WAV and the other audio formats open in the [Audio app](apps/audio). It does not turn a recording into notes.",
+        "MP3, WAV and other sound files open in the [Audio app](apps/audio). In Music & Scores, use Add reference audio… to play along, or Record melody or Melody from audio file… to turn a tune into notes.",
         "Lyrics are kept and printed, but the voices do not sing them. For a MuseScore `.mscz` file, export MusicXML from MuseScore and open that."
       ],
-      "src": ["docs/spec/music.md › Audio", "docs/spec/music.md › Beta release"]
+      "src": [
+        "docs/spec/music.md › Audio",
+        "docs/spec/music.md › Beta release",
+        "apps/music/src/MusicToolbar.svelte melodyFromFile",
+        "apps/music/src/strings.ts addReference, recordMelody, melodyFromFile"
+      ]
     }
   ],
   "comingConversions": [

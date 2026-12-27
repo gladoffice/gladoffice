@@ -78,8 +78,8 @@
   "faq": [
     {
       "q": "Does Save keep writing RTF after the conversion?",
-      "a": "Yes. After Save As the tab edits the RTF file, and each Save writes RTF again through the converter.",
-      "src": ["docs/spec/docs-format-entry.md"]
+      "a": "No. Save As writes a copy. Save still updates the original DOCX.",
+      "src": ["docs/spec/docs-format-entry.md", "apps/web/src/lib/workspace/save.ts isCopy"]
     }
   ],
   "related": [

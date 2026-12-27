@@ -94,12 +94,13 @@
     {
       "glyph": "image-minus",
       "title": "Remove backgrounds and edit pictures",
-      "text": "Select a picture and choose Image Format › **Remove Background**: **One-click remove** finds the subject with U²-Net, a small AI model that runs on your device, and makes the rest transparent; **By color** removes a colour you click. The model downloads once, about 5 MB, from GladOffice's own site, then works offline. **Edit image** opens the picture in the [Image app](apps/image) in front of the page.",
+      "text": "Select a picture and choose Image Format › **Remove Background**: **One-click remove** finds the subject with U²-Net, a small AI model that runs on your device, and makes the rest transparent; **By color** removes a colour you click. The tool downloads about 5 or 7 MB once from GladOffice's own site, then works offline. **Edit image** opens the picture in the [Image app](apps/image) in front of the page.",
       "src": [
         "packages/docs-core/src/i18n/ribbon/en.ts ribbonRemoveBg, ribbonEditPicture",
         "apps/docs/src/renderer/context-menu-model.ts removeBackground, editPicture",
         "docs/spec/editors/design-slide-tools.md › Remove Background",
-        "docs/spec/architecture.md › Heavy files on use (cutout, ort)"
+        "docs/spec/architecture.md › Heavy files on use (cutout, ort)",
+        "packages/cutout/src/RemoveBackgroundDialog.svelte firstUseSize"
       ]
     },
     {
@@ -158,7 +159,7 @@
       "h2": "Opening Word files",
       "paragraphs": [
         "The Document app lays out the pages itself, in your browser. Page breaks can fall in a different place than in Word, most often when a font the document names is not on your device.",
-        "Calibri, Cambria and other Office fonts that are missing are shown with stand-ins of the same width. The font list shows GladOffice's own fonts, which look the same on every computer, and the fonts installed on your device."
+        "Missing Calibri and Cambria fonts have stand-ins of the same width. Other substitutes may differ in width. The font list shows GladOffice's own fonts, which look the same on every computer, and the fonts installed on your device."
       ],
       "src": [
         "docs/spec/docs-pdf-export.md › Pages",
@@ -167,13 +168,14 @@
         "packages/docs-core/src/i18n/app/en.ts appPvExportTip",
         "docs/spec/fonts.md › Two groups",
         "docs/spec/fonts.md › Bundled metric-compatible faces",
-        "docs/spec/docs-pdf-export.md › Faces"
+        "docs/spec/docs-pdf-export.md › Faces",
+        "packages/fonts/src/metric-compatible.ts Carlito, Caladea"
       ]
     },
     {
       "h2": "Saving and exporting",
       "paragraphs": [
-        "File › Export PDF and Print write the pages exactly as the page preview shows them. A 38-page document exports to PDF in about five seconds on an idle computer.",
+        "File › Export PDF and Print write the pages exactly as the page preview shows them.",
         "The PDF's bookmarks follow headings 1 to 6, nested by level, and the PDF opens with them shown. Headings inside tables, text boxes, headers and footers get no bookmark. In Batch convert, Settings › **Bookmarks from headings** turns them off.",
         "An SVG picture is saved as Word saves one, the drawing with a PNG copy for older programs; an animated SVG shows still.",
         "Only the Word formats keep a password: saving a protected file as another format writes it without one, and the app tells you so."
@@ -187,7 +189,8 @@
         "apps/web/src/i18n/en.ts convertBookmarks",
         "docs/spec/conversions.md 10.7",
         "docs/spec/docs-insert-ui.md › SVG pictures",
-        "packages/docs-core/src/i18n/app/en.ts appDocsSavedWithoutPassword"
+        "packages/docs-core/src/i18n/app/en.ts appDocsSavedWithoutPassword",
+        "apps/docs/tests/pagination-preview-prune.test.ts 38-page report"
       ]
     },
     {

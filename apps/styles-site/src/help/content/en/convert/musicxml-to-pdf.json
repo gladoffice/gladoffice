@@ -61,16 +61,28 @@
       "src": ["docs/spec/music.md › MusicXML", "docs/spec/music.md › Score PDF and image"]
     },
     {
-      "text": "Clefs are chosen from each staff's notes, and stems and beams are drawn by the app.",
-      "src": ["docs/spec/music.md › MusicXML", "docs/spec/music.md › Editor"]
+      "text": "The app uses each staff's first clef or chooses one from the notes. It draws the stems and beams.",
+      "src": [
+        "docs/spec/music.md › MusicXML",
+        "docs/spec/music.md › Editor",
+        "packages/music-core/src/interchange/musicxml-import.ts firstClefs"
+      ]
     },
     {
-      "text": "Notes are spelled from the key, so an enharmonic spelling such as G flat in a sharp key prints as F sharp.",
-      "src": ["packages/music-core/src/theory.ts spell", "docs/spec/music.md › Op catalog"]
+      "text": "Note spelling follows the file or key.",
+      "src": [
+        "packages/music-core/src/theory.ts spell",
+        "docs/spec/music.md › Op catalog",
+        "apps/music/src/layout.ts spell"
+      ]
     },
     {
-      "text": "Fingering, glissando and some rarer ornaments are dropped, and the report says where.",
-      "src": ["docs/spec/music.md › MusicXML"]
+      "text": "Fingering and glissando are kept for MusicXML export but do not appear in the PDF.",
+      "src": [
+        "docs/spec/music.md › MusicXML",
+        "packages/music-core/src/interchange/musicxml-notes.ts keepLost",
+        "packages/music-core/src/interchange/musicxml-export.ts writable"
+      ]
     }
   ],
   "sections": [

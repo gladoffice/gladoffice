@@ -21,12 +21,13 @@
           "src": ["docs/spec/shell.md › New links (Format aliases choose the first save)"]
         },
         {
-          "text": "Open a file with Ctrl+O (⌘O on a Mac) or by dropping it anywhere on the window; it goes to the app for its extension, in a tab of its own. When you hide the Home heading, a **+** button after the tabs does the same.",
+          "text": "Open a file with Ctrl+O (⌘O on a Mac) or by dropping it anywhere on the window; it goes to the app for its extension, in a tab of its own. You can also open a file from the **+** menu after the tabs.",
           "src": [
             "docs/spec/shell.md › Header (Open), Files (Opening)",
             "apps/web/src/i18n/en.ts openOrDropFile",
             "apps/web/src/file-kind.ts kindForFile",
-            "apps/web/tests/components/header-open.test.ts hiding the Home heading shows the top bar's Open button, which opens the file picker"
+            "apps/web/tests/components/header-open.test.ts hiding the Home heading shows the top bar's Open button, which opens the file picker",
+            "apps/web/src/components/NewTabMenu.svelte openFiles"
           ]
         },
         {

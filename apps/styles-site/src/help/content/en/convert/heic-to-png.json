@@ -63,17 +63,21 @@
       ]
     },
     {
-      "text": "The pixel size, up to 4096 pixels on the longer side. A 12-megapixel iPhone photo (4032 × 3024) keeps its size.",
+      "text": "The pixel size, within the limits below. A 12-megapixel iPhone photo (4032 × 3024) keeps its size.",
       "src": [
-        "packages/image-editor/src/doc.ts MAX_SIDE",
-        "general: 12-megapixel iPhone photos are 4032 × 3024 pixels"
+        "general: 12-megapixel iPhone photos are 4032 × 3024 pixels",
+        "packages/image-editor/src/doc.ts editorLimits, fitScale"
       ]
     }
   ],
   "changes": [
     {
-      "text": "Photos larger than 4096 pixels on the longer side, such as 48-megapixel shots, are scaled down to 4096 when they open.",
-      "src": ["docs/spec/image-editor.md › Document", "packages/image-editor/src/codec.ts decode"]
+      "text": "Large images open scaled down. Desktop Chrome and Edge: 8192 px per side, 50 megapixels total. Elsewhere: 4096 px per side.",
+      "src": [
+        "docs/spec/image-editor.md › Document",
+        "packages/image-editor/src/codec.ts decode",
+        "packages/image-editor/src/doc.ts editorLimits, fitScale"
+      ]
     },
     {
       "text": "Colours are kept at 8 bits per channel. The extra depth of a 10-bit or HDR photo is not kept.",

@@ -71,11 +71,13 @@
           ]
         },
         {
-          "text": "Images, video and audio are stored in the file's `media` folder, each once, never as links to another site. Fonts are named by their family, not embedded.",
+          "text": "Images, video and audio are stored in the file's `media` folder, each once, never as links to another site. Fonts are named by family. You can embed them in Save As.",
           "src": [
             "docs/spec/editors.md › Design › Storage (a picture's src is the file's own data)",
             "packages/artboard/src/export/glad-schema.ts GLAD_MEDIA_SRC",
-            "apps/web/public/agents.md (GladOffice fonts by family)"
+            "apps/web/public/agents.md (GladOffice fonts by family)",
+            "packages/artboard/src/fonts/embedding.ts embedFaces",
+            "packages/platform/src/font-embed.ts DEFAULT_FONT_EMBED_SETTING"
           ]
         }
       ]

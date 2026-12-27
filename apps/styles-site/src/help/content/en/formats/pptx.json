@@ -79,16 +79,17 @@
       "h2": "How GladOffice handles PPTX",
       "paragraphs": [
         "The [Presentation app](apps/slides) opens a PPTX for editing and saves your changes back onto the same package. Every slide and object you did not change keeps its exact XML, so masters, layouts, charts, SmartArt, media and embedded objects survive. Objects the editor cannot edit yet show as their stored image and are kept as they are.",
-        "A new deck is 1920 × 1080 px, which is PowerPoint's 16:9 slide at 6350 EMU per pixel. Fonts are not embedded in the file.",
+        "A new deck is 1920 × 1080 px, which is PowerPoint's 16:9 slide at 6350 EMU per pixel. Fonts are not embedded by default. You can embed them in Save As.",
         "PPTX, PPTM, PPSX, PPT and ODP files can also go into a PDF: in the PDF app, Home › Combine files and Pages › Insert hand each deck to the Presentation app, which returns one PDF page per slide from its own PDF export."
       ],
       "src": [
         "docs/spec/editors.md › Presentation › Saving",
         "docs/spec/pptx-mapping.md › Decisions",
-        "docs/spec/pptx-mapping.md › Lossy on export (Fonts are not embedded)",
         "apps/pdf/src/app/add-files/sources.ts SOURCE_EXTENSIONS.powerpoint",
         "docs/spec/editors/pdf.md › Add files dialog (convertToPdf)",
-        "packages/artboard/src/export/formats.ts exportFormats (PDF, all pages)"
+        "packages/artboard/src/export/formats.ts exportFormats (PDF, all pages)",
+        "packages/artboard/src/fonts/embedding.ts embedFaces",
+        "packages/platform/src/font-embed.ts DEFAULT_FONT_EMBED_SETTING"
       ]
     }
   ],

@@ -83,7 +83,7 @@
     {
       "h2": "How GladOffice saves a CSV",
       "paragraphs": [
-        "Save writes the file back as CSV: the displayed values of the active sheet, with the delimiter, character set and line endings the file had. If a new character does not fit that character set, the file becomes UTF-8 and a notice says so. A new CSV made from another format is UTF-8 with a byte-order mark and Windows line endings, which Excel reads correctly. If the workbook has more than plain values (formulas, formatting, more sheets), the app first asks whether to keep CSV or save as `.xlsx`.",
+        "Save writes the file back as CSV: unchanged cells as originally written and edited cells as displayed, with the delimiter, character set and line endings the file had. If a new character does not fit that character set, the file becomes UTF-8 and a notice says so. A new CSV made from another format is UTF-8 with a byte-order mark and Windows line endings, which Excel reads correctly. If the workbook has more than plain values (formulas, formatting, more sheets), the app first asks whether to keep CSV or save as `.xlsx`.",
         "Data › From Text/CSV imports a CSV into the current selection of another workbook, up to 50,000 cells."
       ],
       "src": [
@@ -91,7 +91,8 @@
         "apps/sheets/src/web/text-save.ts",
         "apps/sheets/src/renderer/csv-source.ts",
         "apps/sheets/src/renderer/csv-export.ts csvFromDisplayRows",
-        "apps/sheets/src/renderer/i18n/app/en.ts appDelimitedSaveBody appFromTextCsvTitle appCsvTooLarge"
+        "apps/sheets/src/renderer/i18n/app/en.ts appDelimitedSaveBody appFromTextCsvTitle appCsvTooLarge",
+        "apps/sheets/src/renderer/csv-source.ts csvForm"
       ]
     }
   ],
@@ -110,13 +111,14 @@
     },
     {
       "app": "text",
-      "text": "Through File › Open with › Code & Text: edits the raw text beside a table preview of the first 2,000 rows (semicolon CSV too), reads legacy encodings such as Windows-1252 or Shift-JIS, and converts it to JSON, YAML or XML with File › Save As…. See [CSV to JSON](convert/csv-to-json).",
+      "text": "Through File › Open with › Code & Text: edits the raw text beside a table preview of up to 2,000 rows or 100,000 cells (semicolon CSV too), reads legacy encodings such as Windows-1252 or Shift-JIS, and converts it to JSON, YAML or XML with File › Save As…. See [CSV to JSON](convert/csv-to-json).",
       "src": [
         "apps/web/src/file-kind.ts editorChoices delimited",
         "docs/spec/editors.md › Code & Text › Preview",
         "apps/code/src/preview.ts parseDelimited TABLE_PREVIEW_ROWS",
         "apps/code/src/save-formats.ts targets",
-        "docs/spec/conversions.md §1"
+        "docs/spec/conversions.md §1",
+        "apps/code/src/preview.ts TABLE_PREVIEW_ROWS, TABLE_PREVIEW_CELLS"
       ]
     }
   ],

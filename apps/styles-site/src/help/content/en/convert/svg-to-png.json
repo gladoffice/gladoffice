@@ -55,10 +55,10 @@
       ]
     },
     {
-      "text": "The size the SVG states in its width and height, up to 4096 pixels on the longer side.",
+      "text": "The SVG size, up to these limits. Desktop Chrome and Edge: 8192 px per side, 50 megapixels total. Elsewhere: 4096 px per side.",
       "src": [
         "docs/spec/image-editor.md › Formats (SVG drawn at its size)",
-        "packages/image-editor/src/doc.ts MAX_SIDE"
+        "packages/image-editor/src/doc.ts editorLimits, fitScale"
       ]
     }
   ],

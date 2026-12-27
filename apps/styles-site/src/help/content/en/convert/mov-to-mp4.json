@@ -99,11 +99,13 @@
     {
       "h2": "The MOV has to play first",
       "paragraphs": [
-        "The Video app converts what your browser can play. A MOV with a codec your browser does not decode, such as H.265 in some browsers or Apple ProRes, shows \"This video cannot be played in this browser\" and cannot be converted there. Try the same file in another browser, or on the device that recorded it."
+        "The Video app converts what your browser can play. A MOV with a codec your browser does not decode, such as H.265 in some browsers or Apple ProRes, may play sound without a picture or fail to open. Try the same file in another browser, or on the device that recorded it."
       ],
       "src": [
         "docs/spec/viewers.md › Video",
-        "packages/viewer-video/src/viewer.svelte.ts loaded, cannotPlay"
+        "packages/viewer-video/src/viewer.svelte.ts loaded, cannotPlay",
+        "packages/viewer-video/src/viewer.svelte.ts pictureNote",
+        "packages/viewer-video/src/failure.ts pictureNote"
       ]
     }
   ],

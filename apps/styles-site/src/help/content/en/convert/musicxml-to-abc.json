@@ -58,10 +58,11 @@
   ],
   "changes": [
     {
-      "text": "Notes are spelled from the key, so an enharmonic spelling such as G flat in a sharp key comes out as F sharp.",
+      "text": "Note spelling follows the file or key.",
       "src": [
         "packages/music-core/src/interchange/abc-export.ts spell",
-        "packages/music-core/src/theory.ts spell"
+        "packages/music-core/src/theory.ts spell",
+        "packages/music-core/src/interchange/abc-export.ts pitchText"
       ]
     },
     {
@@ -73,8 +74,13 @@
       "src": ["docs/spec/music.md › ABC"]
     },
     {
-      "text": "Fingering, glissando and some rarer ornaments are dropped when the score is read.",
-      "src": ["docs/spec/music.md › MusicXML"]
+      "text": "Fingering, glissando and some rarer ornaments are left out of the ABC file.",
+      "src": [
+        "docs/spec/music.md › MusicXML",
+        "packages/music-core/src/interchange/musicxml-notes.ts keepLost",
+        "packages/music-core/src/interchange/musicxml-export.ts writable",
+        "packages/music-core/src/interchange/abc-export.ts pitchText"
+      ]
     },
     {
       "text": "Line breaks are new: bars are written four to a line, voice by voice. The file's layout and fonts are not kept.",

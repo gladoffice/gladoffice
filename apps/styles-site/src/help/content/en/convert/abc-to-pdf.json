@@ -70,8 +70,12 @@
       "src": ["docs/spec/music.md › ABC", "docs/spec/music.md › Score PDF and image"]
     },
     {
-      "text": "Formatting directives (`%%…`), clef words and line breaks in the file are ignored. The app lays the music out by the bars' natural widths.",
-      "src": ["docs/spec/music.md › ABC", "docs/spec/music.md › Score PDF and image"]
+      "text": "Formatting directives (`%%…`) and line breaks in the file are ignored. The app lays the music out by the bars' natural widths.",
+      "src": [
+        "docs/spec/music.md › ABC",
+        "docs/spec/music.md › Score PDF and image",
+        "packages/music-core/src/interchange/abc-import.ts track.clef"
+      ]
     },
     {
       "text": "Information fields such as `O:`, `R:` and `N:` are not printed. Fingering, rolls (`~`) and bowing marks are dropped. The report lists both.",

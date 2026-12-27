@@ -69,12 +69,14 @@
           ]
         },
         {
-          "text": "Zoom keys are the same in the PDF app and the canvas editors (Presentation, Design, Website & App, Video, Image, SVG Vector, Music & Scores): Ctrl+= zooms in, Ctrl+− zooms out, Ctrl+0 fits the whole page or canvas, Ctrl+Alt+0 fits the width and Ctrl+Alt+1 shows 100 %. Ctrl+wheel, or a pinch on a trackpad, zooms too. On a Mac, use ⌘ for Ctrl.",
+          "text": "Zoom keys are the same in the PDF app and the canvas editors (Presentation, Design, Website & App, Video, Image, SVG Vector, Music & Scores): Ctrl+= zooms in, Ctrl+− zooms out, Ctrl+0 fits the whole page or canvas (in Music & Scores it fits the width up to 100 %), Ctrl+Alt+0 fits the width and Ctrl+Alt+1 shows 100 %. Ctrl+wheel, or a pinch on a trackpad, zooms too. On a Mac, use ⌘ for Ctrl.",
           "src": [
             "docs/spec/editors.md › Zoom keys",
             "packages/ui/src/zoom-keys.ts zoomKey",
             "apps/pdf/src/app/hooks/keyboardShortcuts.ts (fit-page, fit-width, 100 %)",
-            "packages/ui/tests/zoom-keys.test.ts zoom keys: Ctrl+=, Ctrl+−, Ctrl+0, Ctrl+Alt+0 and Ctrl+Alt+1 by key or key code"
+            "packages/ui/tests/zoom-keys.test.ts zoom keys: Ctrl+=, Ctrl+−, Ctrl+0, Ctrl+Alt+0 and Ctrl+Alt+1 by key or key code",
+            "apps/music/src/MusicEditor.svelte fitWidth",
+            "apps/music/src/zoom.ts fitWidthZoom"
           ]
         },
         {

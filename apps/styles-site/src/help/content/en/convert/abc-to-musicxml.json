@@ -73,8 +73,11 @@
       "src": ["docs/spec/music.md › ABC"]
     },
     {
-      "text": "Black-key notes are written as sharps in the MusicXML, so a B flat comes out as A sharp. Notation programs can respell them.",
-      "src": ["packages/music-core/src/interchange/musicxml-export.ts pitchXml"]
+      "text": "Note spelling follows the file or key.",
+      "src": [
+        "packages/music-core/src/interchange/musicxml-export.ts pitchXml",
+        "packages/music-core/src/interchange/musicxml-export.ts noteSpelling"
+      ]
     },
     {
       "text": "Chord symbols are placed on whole beats, and the symbol's text is kept as written.",
@@ -84,8 +87,11 @@
       ]
     },
     {
-      "text": "Formatting directives, clef words, information fields such as `O:` and `R:`, fingering, rolls (`~`) and bowing marks are left out.",
-      "src": ["docs/spec/music.md › ABC"]
+      "text": "Formatting directives, information fields such as `O:` and `R:`, fingering, rolls (`~`) and bowing marks are left out.",
+      "src": [
+        "docs/spec/music.md › ABC",
+        "packages/music-core/src/interchange/abc-import.ts track.clef"
+      ]
     }
   ],
   "faq": [

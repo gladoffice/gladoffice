@@ -68,22 +68,27 @@
       "src": ["docs/spec/music.md › MIDI"]
     },
     {
-      "text": "A file without a key signature is written in C major. The exported MusicXML names every black-key note as a sharp, for example A sharp for B flat.",
+      "text": "A file without a key signature is written in C major. Notes are spelled according to the key.",
       "src": [
         "packages/music-core/src/interchange/midi.ts importMidi",
-        "packages/music-core/src/interchange/musicxml-export.ts pitchXml"
+        "packages/music-core/src/interchange/musicxml-export.ts pitchXml",
+        "packages/music-core/src/interchange/musicxml-export.ts noteSpelling"
       ]
     },
     {
-      "text": "Kick, snare and hi-hat from the drum channel are written out as notes; other drums are not brought in.",
+      "text": "Kick, snare, hi-hat, toms, cymbals and other percussion are written as notes.",
       "src": [
         "packages/music-core/src/interchange/midi.ts importMidi",
-        "docs/spec/music.md › MusicXML"
+        "docs/spec/music.md › MusicXML",
+        "packages/music-core/src/interchange/gm.ts drums"
       ]
     },
     {
-      "text": "Clefs, beams and stem directions are left for the notation program to choose.",
-      "src": ["docs/spec/music.md › MusicXML"]
+      "text": "The file includes clefs. Beams and stem directions are left for the notation program to choose.",
+      "src": [
+        "docs/spec/music.md › MusicXML",
+        "packages/music-core/src/interchange/musicxml-export.ts CLEF_XML"
+      ]
     }
   ],
   "sections": [

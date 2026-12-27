@@ -63,8 +63,11 @@
   ],
   "changes": [
     {
-      "text": "Only five headers are written. Bcc, Reply-To, Message-ID and the reply thread are not carried over.",
-      "src": ["packages/viewer-email/src/eml-write.ts writeEml head"]
+      "text": "Up to five message headers are copied. Bcc, Reply-To, Message-ID and the reply thread are not carried over.",
+      "src": [
+        "packages/viewer-email/src/eml-write.ts writeEml head",
+        "packages/viewer-email/src/eml-write.ts MIME-Version"
+      ]
     },
     {
       "text": "Outlook-only data such as categories, flags and follow-up dates is not kept.",

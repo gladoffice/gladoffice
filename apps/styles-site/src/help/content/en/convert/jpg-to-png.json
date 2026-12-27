@@ -63,8 +63,12 @@
       "src": ["general: lossless PNG of a JPEG photo is larger and cannot restore lost data"]
     },
     {
-      "text": "Images larger than 4096 pixels on the longer side are scaled down to 4096 when they open.",
-      "src": ["docs/spec/image-editor.md › Document", "packages/image-editor/src/codec.ts decode"]
+      "text": "Large images open scaled down. Desktop Chrome and Edge: 8192 px per side, 50 megapixels total. Elsewhere: 4096 px per side.",
+      "src": [
+        "docs/spec/image-editor.md › Document",
+        "packages/image-editor/src/codec.ts decode",
+        "packages/image-editor/src/doc.ts editorLimits, fitScale"
+      ]
     },
     {
       "text": "The photo's EXIF data (date taken, camera, location) is copied into the PNG. For a PNG without it, use File › Batch convert….",

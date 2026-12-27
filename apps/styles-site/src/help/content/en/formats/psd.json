@@ -148,10 +148,10 @@
           ]
         },
         {
-          "text": "16-bit and 32-bit files open at 8 bits a channel, and an image larger than 4096 px on the longer side is scaled down.",
+          "text": "16-bit and 32-bit files open at 8 bits a channel. Larger images open scaled down. Desktop Chrome and Edge: 8192 px per side, 50 megapixels total. Elsewhere: 4096 px per side.",
           "src": [
             "packages/image-editor/src/formats/psd.ts bytes",
-            "packages/image-editor/src/codec.ts decode MAX_SIDE"
+            "packages/image-editor/src/doc.ts editorLimits, fitScale"
           ]
         },
         {

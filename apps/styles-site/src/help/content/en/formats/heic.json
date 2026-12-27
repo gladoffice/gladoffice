@@ -68,10 +68,10 @@
       "h2": "What the Image app does with HEIC",
       "list": [
         {
-          "text": "It opens the main image at full size, up to 4096 px on the longer side, with the tiles joined and the photo's rotation, mirroring and crop applied.",
+          "text": "It opens the main image with the tiles joined and the photo's rotation, mirroring and crop applied. Size limits in desktop Chrome and Edge: 8192 px per side, 50 megapixels total. Elsewhere: 4096 px per side.",
           "src": [
             "packages/image-editor/src/formats/heic.ts readHeif ispe clap irot imir",
-            "packages/image-editor/src/doc.ts MAX_SIDE"
+            "packages/image-editor/src/doc.ts editorLimits, fitScale"
           ]
         },
         {

@@ -57,10 +57,11 @@
           ]
         },
         {
-          "text": "It saves WebM with VP9 video, or VP8 where your browser encodes no VP9, and Opus or Vorbis sound.",
+          "text": "WebM keeps VP8 or VP9 when possible. Otherwise it tries VP9 first. Sound is Opus or Vorbis.",
           "src": [
             "packages/viewer-video/src/plan.ts TARGETS webm vp9, vp8; opus, vorbis",
-            "packages/viewer-video/src/formats.ts CONTAINERS webm"
+            "packages/viewer-video/src/formats.ts CONTAINERS webm",
+            "packages/viewer-video/src/plan.ts planVideo"
           ]
         },
         {

@@ -35,7 +35,7 @@
   ],
   "kept": [
     {
-      "text": "The sound as it decodes, with nothing more taken away.",
+      "text": "Decoded sound at your chosen bit depth.",
       "src": [
         "apps/audio/src/decode.ts decodeAudio",
         "apps/audio/src/locales/en.ts cannotDecode",

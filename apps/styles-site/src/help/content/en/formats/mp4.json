@@ -113,8 +113,13 @@
   "faq": [
     {
       "q": "Why does my MP4 not play in the browser?",
-      "a": "The MP4 probably uses a codec your browser cannot decode, such as H.265 (HEVC) in some browsers. The Video app then says \"This video cannot be played in this browser\". Try another browser, or convert the video on a device that plays it.",
-      "src": ["docs/spec/viewers.md › Video", "packages/viewer-video/src/locales/en.ts cannotPlay"]
+      "a": "The MP4 probably uses a codec your browser cannot decode, such as H.265 (HEVC) in some browsers. You may hear sound without a picture. Try another browser, or convert the video on a device that plays it.",
+      "src": [
+        "docs/spec/viewers.md › Video",
+        "packages/viewer-video/src/locales/en.ts cannotPlay",
+        "packages/viewer-video/src/viewer.svelte.ts pictureNote",
+        "packages/viewer-video/src/failure.ts pictureNote"
+      ]
     },
     {
       "q": "Is MP4 the same as MPEG-4?",

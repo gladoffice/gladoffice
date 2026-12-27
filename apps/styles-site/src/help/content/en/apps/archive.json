@@ -124,11 +124,13 @@
       "h2": "Limits",
       "list": [
         {
-          "text": "RAR archives. The app says \"RAR archives are not supported.\" Comic books in RAR (`.cbr`) are not opened either.",
+          "text": "RAR archives and comic books in RAR (`.cbr`) cannot be unpacked.",
           "src": [
             "packages/viewer-archive/src/locales/en.ts rar",
             "docs/spec/viewers.md › Kinds",
-            "apps/web/src/file-kind.ts binaryExtensions"
+            "apps/web/src/file-kind.ts binaryExtensions",
+            "apps/web/src/shell-registry.ts archive",
+            "apps/web/src/unknown-file.ts routeUnknown"
           ]
         },
         {
@@ -172,8 +174,11 @@
   "faq": [
     {
       "q": "Why do some file names show strange characters?",
-      "a": "A ZIP that does not mark its names as UTF-8 is read as UTF-8 when the bytes allow it, and as Latin-1 otherwise. Names written in another code page, for example by older Windows tools in Chinese or Russian, can then show the wrong characters.",
-      "src": ["packages/viewer-archive/src/zip.ts text"]
+      "a": "For ZIP names without an encoding, the app tries UTF-8 first, then guesses the encoding. Names written in another code page, for example by older Windows tools in Chinese or Russian, can then show the wrong characters.",
+      "src": [
+        "packages/viewer-archive/src/zip.ts text",
+        "packages/viewer-archive/src/zip.ts legacyNames"
+      ]
     },
     {
       "q": "Can I add files to an archive or delete files from it?",

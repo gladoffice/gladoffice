@@ -80,10 +80,8 @@
       ]
     },
     {
-      "text": "Forms have no submission or validation; you connect them yourself.",
-      "src": [
-        "docs/spec/editors.md › Website & App design › Form controls (No submission setup, validation settings)"
-      ]
+      "text": "Set **Send forms to** in Website settings… to let visitors submit forms.",
+      "src": ["packages/artboard/src/components/dialogs/SiteSettingsDialog.svelte formAction, mail"]
     }
   ],
   "sections": [
@@ -112,9 +110,10 @@
   "faq": [
     {
       "q": "Is JavaScript used for the layout?",
-      "a": "No. The size and scale of each page are pure CSS from the first paint. The script only plays motion and reads the scale back.",
+      "a": "No. The size and scale of each page are pure CSS from the first paint. Scripts can play motion, read the scale, calculate results and switch colour schemes.",
       "src": [
-        "docs/spec/editors.md › Website & App design › Export (never use JavaScript for layout or scaling)"
+        "docs/spec/editors.md › Website & App design › Export (never use JavaScript for layout or scaling)",
+        "packages/artboard/src/export/html/shells.ts ownScripts, scheme"
       ]
     },
     {

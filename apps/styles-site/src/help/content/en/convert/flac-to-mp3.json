@@ -82,21 +82,27 @@
       "src": ["general: MP3 stores frequency-domain data, ISO/IEC 11172-3"]
     },
     {
-      "text": "The title, artist and album are copied into the MP3; the track number and the cover image are not, and a notice says so.",
-      "src": ["packages/audio-core/src/sound-write.ts writeSoundInfo"]
+      "text": "The title, artist, album and track number are copied into the MP3. A notice says the cover image was left out.",
+      "src": [
+        "packages/audio-core/src/sound-write.ts writeSoundInfo",
+        "packages/audio-core/src/text-tags.ts NAMES, EXPORTED"
+      ]
     },
     {
-      "text": "A surround FLAC keeps only its first two channels.",
-      "src": ["packages/audio-core/src/resample.ts remap"]
+      "text": "Surround sound is mixed to stereo.",
+      "src": ["packages/audio-core/src/resample.ts remap, WEIGHTS"]
     }
   ],
   "sections": [
     {
       "h2": "Your music library",
       "paragraphs": [
-        "A music library app lists the new MP3 by its title, artist and album, but without the cover and the track number. Add those again in that app."
+        "A music library app lists the new MP3 by its title, artist, album and track number, but without the cover. Add it again in that app."
       ],
-      "src": ["packages/audio-core/src/sound-write.ts writeSoundInfo"]
+      "src": [
+        "packages/audio-core/src/sound-write.ts writeSoundInfo",
+        "packages/audio-core/src/text-tags.ts NAMES, EXPORTED"
+      ]
     }
   ],
   "related": [

@@ -71,10 +71,11 @@
     {
       "glyph": "file-output",
       "title": "Save as SVG, PNG or PDF",
-      "text": "Save As writes the layers you can see, on the background you chose, with the real line colours. The PDF is one A3-sized vector page. The PNG is 4096 px on the longer side.",
+      "text": "Save As writes the layers you can see, on the background you chose, with the real line colours. The PDF is one vector page as long as an A3 sheet. The PNG is 4096 px on the longer side.",
       "src": [
         "docs/spec/viewers.md › CAD drawing (Save As, As built)",
-        "packages/viewer-cad/tests/convert.test.ts"
+        "packages/viewer-cad/tests/convert.test.ts",
+        "packages/viewer-cad/src/pdf.ts drawingToPdf"
       ]
     }
   ],

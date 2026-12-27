@@ -78,11 +78,12 @@
           "src": ["docs/spec/image-editor.md › Formats (No decoder is shipped)"]
         },
         {
-          "text": "It does not write JPEG XL. Save writes a PNG beside the original; File › Save As offers JPEG, AVIF and the other picture formats, but not WebP, which Safari cannot write.",
+          "text": "It does not write JPEG XL. Save writes a PNG beside the original; File › Save As offers JPEG, AVIF and the other picture formats. WebP is available if your browser can write it.",
           "src": [
             "apps/web/src/shell-registry.ts image openOnly",
             "packages/image-editor/src/save-formats.ts FORMATS",
-            "packages/image-editor/src/shell.svelte.ts offeredFormats (WebP only where the canvas writes it)"
+            "packages/image-editor/src/shell.svelte.ts offeredFormats (WebP only where the canvas writes it)",
+            "packages/image-editor/src/shell.svelte.ts canvasWrites"
           ]
         },
         {
