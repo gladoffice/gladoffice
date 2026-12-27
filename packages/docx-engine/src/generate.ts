@@ -2963,7 +2963,7 @@ function tableCellXml(
   width: number,
   tableWidth: number,
   verticalMerge?: 'restart' | 'continue',
-  ctx?: Pick<GenerateContext, 'allocateBookmarkId'>,
+  ctx?: Partial<Pick<GenerateContext, 'allocateBookmarkId' | 'allocateHyperlinkRel'>>,
 ): string {
   // Surgical rawTcPr patch: modeled children are replaced/inserted in schema order;
   // unmodeled ones (tcMar/textDirection/noWrap…) keep their original bytes
@@ -3074,7 +3074,7 @@ function tableCellXml(
       paragraph as { commentStarts?: string[]; commentEnds?: string[] },
     )
     const { shell } = paragraph as TableParagraph
-    return `${shell?.openXml ?? ''}<w:p>${pPr}${marks.starts}${comments.starts}${runsXml(paragraph.runs, null, undefined, ctx ?? null)}${comments.ends}${marks.ends}</w:p>${shell?.closeXml ?? ''}`
+    return `${shell?.openXml ?? ''}<w:p>${pPr}${marks.starts}${comments.starts}${runsXml(paragraph.runs, ctx?.allocateHyperlinkRel ?? null, undefined, ctx ?? null)}${comments.ends}${marks.ends}</w:p>${shell?.closeXml ?? ''}`
   })
   // nested tables are regenerated from the model at their paragraph anchors (reverse
   // insertion keeps anchor indexes valid); OOXML requires tc to end with w:p
@@ -3166,7 +3166,7 @@ function originalTblPrOf(tableXml: string): string | undefined {
 export function generateTableModelXml(
   model: TableModel,
   originalTableXml?: string,
-  ctx?: Pick<GenerateContext, 'allocateBookmarkId'>,
+  ctx?: Partial<Pick<GenerateContext, 'allocateBookmarkId' | 'allocateHyperlinkRel'>>,
 ): string {
   const xml = tableModelXml(model, originalTableXml, ctx)
   if (!originalTableXml) return xml
@@ -3262,7 +3262,7 @@ export function restoreTablePermMarkers(originalXml: string, rebuiltXml: string)
 function tableModelXml(
   model: TableModel,
   originalTableXml?: string,
-  ctx?: Pick<GenerateContext, 'allocateBookmarkId'>,
+  ctx?: Partial<Pick<GenerateContext, 'allocateBookmarkId' | 'allocateHyperlinkRel'>>,
 ): string {
   // the widest row decides the column count; folding it in a loop keeps the
   // argument count off the call (a spread here blew the stack past ~125k rows)
@@ -5557,7 +5557,10 @@ export interface AnchoredTextboxOptions {
  * explicit geometry, fill, insets and z-order — pdf2docx uses it to rebuild
  * measured card/column regions.
  */
-export function buildAnchoredTextboxParagraphXml(opts: AnchoredTextboxOptions): string {
+export function buildAnchoredTextboxParagraphXml(
+  opts: AnchoredTextboxOptions,
+  ctx?: Pick<GenerateContext, 'allocateHyperlinkRel'>,
+): string {
   const id = opts.id ?? 1
   const { xEmu, yEmu, widthEmu, heightEmu } = opts
 
@@ -5565,7 +5568,7 @@ export function buildAnchoredTextboxParagraphXml(opts: AnchoredTextboxOptions): 
     const children = formatPPrChildren(p.format)
     children.sort((a, b) => PPR_CHILD_ORDER.indexOf(a.name) - PPR_CHILD_ORDER.indexOf(b.name))
     const pPr = children.length > 0 ? `<w:pPr>${children.map((c) => c.xml).join('')}</w:pPr>` : ''
-    return `<w:p>${pPr}${inlineRunsXml(p.runs)}</w:p>`
+    return `<w:p>${pPr}${runsXml(p.runs, ctx?.allocateHyperlinkRel ?? null)}</w:p>`
   }
   const txbxContent = `<w:txbxContent>${opts.paragraphs.map(contentParaXml).join('')}</w:txbxContent>`
 

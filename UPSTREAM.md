@@ -17,13 +17,13 @@ The commit above is the clone. The engine packages have moved on since; each has
 | font-metrics | `6f20ab6380`    | 14            |
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
-| pdf2docx     | `6f20ab6380`    | 211           |
+| pdf2docx     | `6f20ab6380`    | 217           |
 | pptx-engine  | `6f20ab6380`    | 620           |
 | pptx-ops     | `6f20ab6380`    | 39            |
 | pptx-render  | `6f20ab6380`    | 43            |
 | xlsx-gateway | `6f20ab6380`    | 2761          |
 | xlsx-engine  | `6f20ab6380`    | 7377          |
-| docx-engine  | `6f20ab6380`    | 3671          |
+| docx-engine  | `6f20ab6380`    | 3688          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -160,7 +160,8 @@ that no test misses. A whole engine takes hours.
   `tests/glad/names-and-bullets.test.ts`.
 - `src/rebuild/index.ts`: a picture pinned behind the text can leave the margins alone, and a
   numbered list goes on counting over a page break. Tests: `tests/glad/margins.test.ts`,
-  `tests/glad/list-over-pages.test.ts`.
+  `tests/glad/list-over-pages.test.ts`. Tables and text boxes render at save time so their links
+  share the document relationships (`tests/glad/word-links.test.ts`).
 - `src/analyze/furniture.ts`, `src/analyze/footnotes.ts`: a repeated line leaves the page only when
   the header or footer carries it; a two-page document has headers too. Tests:
   `tests/glad/furniture.test.ts`, and `tests/furniture.test.ts`, where upstream expects one copy
@@ -476,6 +477,8 @@ Our fields on upstream's interfaces stand in `src/glad/model.ts`. Where no test 
 `tests/glad/upstream-corrections.test.ts`. What a save must keep is in
 docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-word-fidelity.md.
 
+- `src/patch.ts`, `src/generate.ts`: the save passes its hyperlink allocator to tables and text
+  boxes from PDF (`packages/pdf2docx/tests/glad/word-links.test.ts`).
 - `src/parse.ts`: calls into `src/glad/` for whole-block revisions (`tests/block-revision-xml.test.ts`),
   field code kept as read (`tests/fields-set-symbol.test.ts`, `tests/citation-notes.test.ts`), inline
   content controls (`tests/inline-sdt.test.ts`), the lines, boxes and pictures of headers
