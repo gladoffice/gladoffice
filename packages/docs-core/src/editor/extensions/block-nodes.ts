@@ -195,7 +195,7 @@ export const DocListItem = Node.create({
         getAttrs: (el) => ({
           kind: (el as HTMLElement).closest('ol') ? 'ordered' : 'bullet',
           ilvl: ilvlOf(el as HTMLElement),
-          setNumber: listNumber((el as HTMLElement).dataset.number),
+          setNumber: listNumber((el as HTMLElement).dataset.gladNumber),
           ...clipboardParaAttrs(el as HTMLElement),
         }),
       },

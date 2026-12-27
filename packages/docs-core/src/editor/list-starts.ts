@@ -15,7 +15,7 @@ export function listNumber(value: string | null | undefined): number | null {
 }
 
 /**
- * Notes on each item (`data-number`) the number its list sets for it. A `start` of 1 sets none:
+ * Notes on each item (`data-glad-number`) the number its list sets for it. A `start` of 1 sets none:
  * Word writes it on every list it copies, and a list without one goes on with the list before it.
  */
 export function numberListItems(root: ParentNode): void {
@@ -25,7 +25,7 @@ export function numberListItems(root: ParentNode): void {
     for (const item of list.children) {
       if (item.localName !== 'li') continue
       next = listNumber(item.getAttribute('value')) ?? next
-      if (next !== null) item.setAttribute('data-number', String(next++))
+      if (next !== null) item.setAttribute('data-glad-number', String(next++))
     }
   }
 }

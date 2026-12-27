@@ -159,7 +159,7 @@ function parseList(
     if (tag !== 'li') return
     const inline = item.ownerDocument.createDocumentFragment()
     const start = out.length
-    const setNumber = listNumber(item.getAttribute('data-number'))
+    const setNumber = listNumber(item.getAttribute('data-glad-number'))
     const attrs = {
       kind,
       numId: numIds[kind],

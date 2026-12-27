@@ -102,11 +102,11 @@ export async function importHtml(
 /** Markdown numbers only a list's first item: a list whose numbers jump becomes several. */
 function splitAtNumbers(root: Element): void {
   numberListItems(root)
-  for (const item of root.querySelectorAll<HTMLElement>('ol > li[data-number]')) {
+  for (const item of root.querySelectorAll<HTMLElement>('ol > li[data-glad-number]')) {
     const list = item.parentElement!
     const before = item.previousElementSibling as HTMLElement | null
-    const number = Number(item.dataset.number)
-    if (before && Number(before.dataset.number) + 1 === number) continue
+    const number = Number(item.dataset.gladNumber)
+    if (before && Number(before.dataset.gladNumber) + 1 === number) continue
     const rest = before ? (list.cloneNode() as Element) : list
     rest.setAttribute('start', String(number))
     if (rest === list) continue
