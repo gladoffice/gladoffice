@@ -72,9 +72,23 @@
     flex-basis: calc(100% - 64px);
   }
 }
+/* the font notice comes a moment after the file, so it stands below the editor, where it moves
+   nothing a person is about to press, and its details open upwards; `order`, as its place in
+   the tab order stays before the editor (docs/spec/fonts.md, Font substitution notice) */
+.font-notice {
+  order: 1;
+  max-height: 40%;
+  overflow-y: auto;
+  border-top: 1px solid var(--border);
+  border-bottom: 0;
+}
 /* the font notice on a phone: one row, the text cut to three lines until Details opens
    (docs/spec/fonts.md, Font substitution notice) */
 @media (max-width: 480px) {
+  /* a higher strip leaves Docs too little room between its ribbon and its status bar */
+  .font-notice {
+    max-height: 25%;
+  }
   .font-notice .import-strip-row {
     flex-wrap: nowrap;
   }

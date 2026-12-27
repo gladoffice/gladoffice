@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The font substitution notice above Docs, Sheets and Slides (docs/spec/fonts.md, Font
+// The font substitution notice below Docs, Sheets and Slides (docs/spec/fonts.md, Font
 // substitution notice): shown only for a font drawn with a different look, once per file,
 // and the file keeps every font name as written.
 import { expect, test, type Page } from '@playwright/test'
@@ -125,6 +125,22 @@ async function open(page: Page, kind: Kind, name: string, bytes: Buffer): Promis
   await editor(page, kind.kind)
 }
 
+/** the notice stands under the whole editor, status bar included, inside the window, and the
+    editor starts at the top of its panel as it does without a notice */
+async function expectBelowEditor(page: Page): Promise<void> {
+  const box = async (selector: string) =>
+    (await page.locator(`.editor-panel:not([hidden])${selector}`).boundingBox())!
+  const [panel, area, strip] = [
+    await box(''),
+    await box(' > [data-editor-kind]'),
+    await box(' > [data-font-notice]'),
+  ]
+  expect(area.y).toBeCloseTo(panel.y, 0)
+  expect(area.y + area.height).toBeLessThanOrEqual(strip.y + 0.5)
+  expect(strip.y + strip.height).toBeLessThanOrEqual(page.viewportSize()!.height + 0.5)
+  expect(area.height).toBeGreaterThan(panel.height / 2)
+}
+
 /** the editor reports its fonts after opening; give it time before asserting an absence */
 async function settled(page: Page): Promise<void> {
   await page.evaluate(() => document.fonts.ready)
@@ -154,6 +170,16 @@ for (const kind of KINDS) {
       await expect(strip.locator('[data-font-notice-details]')).toContainText(
         `${MISSING} → a similar font (different look)`,
       )
+    })
+
+    test('the notice stands below the editor and moves nothing above it', async ({ page }) => {
+      await open(page, kind, `below.${kind.ext}`, await kind.file(MISSING))
+      const strip = notice(page)
+      await expect(strip).toBeVisible()
+      await expectBelowEditor(page)
+      await strip.getByRole('button', { name: 'Details' }).click()
+      await expect(strip.locator('[data-font-notice-details]')).toBeVisible()
+      await expectBelowEditor(page)
     })
 
     test('a dismissed notice does not come back when the file reopens', async ({ page }) => {
@@ -209,9 +235,16 @@ test('on a 320 px phone in German the font notice is one row and Details shows t
     expect(b.y + b.height).toBeLessThanOrEqual(box.y + box.height + 1)
   }
   expect(await text.evaluate((p) => p.scrollHeight > p.clientHeight)).toBe(true)
+  await expectBelowEditor(page)
   // Details shows the whole sentence, wrapped, above the list
   await details.click()
   await expect(strip.locator('[data-font-notice-details]')).toBeVisible()
+  await expectBelowEditor(page)
+  // the editor left above it still has room: its page area ends where the status bar starts
+  const area = await editor(page, 'docs')
+  const view = (await area.locator('.editor-scroll').boundingBox())!
+  const status = (await area.locator('.status-bar').boundingBox())!
+  expect(view.y + view.height).toBeLessThanOrEqual(status.y + 0.5)
   expect(await text.evaluate((p) => p.scrollHeight <= p.clientHeight)).toBe(true)
   expect(await text.evaluate((p) => p.scrollWidth <= p.clientWidth)).toBe(true)
 })

@@ -786,7 +786,7 @@ fails with the download message` (unit, `apps/pdf/tests/engine/cjk.test.ts`)
 ## Font substitution notice (owner decision, 2026-11-24)
 
 When Docs, Sheets or Slides opens a file that names fonts drawn here with another face,
-the shell shows one slim, dismissible strip above the document, like the import strip:
+the shell shows one slim, dismissible strip below the editor, in the import strip's look:
 "Some fonts in this document aren't available here and are shown with similar fonts."
 Its Details button lists each substitution, one per line: "Calibri → Carlito (same
 widths)", "Foo Sans → Noto Sans (different look)"; where the browser picks the face
@@ -851,6 +851,11 @@ focused button, when the same fonts are reported again`,
   drawing substitutes.
 - **Lazy.** Each editor loads the resolver after the document opened; the shell loads
   the strip only when a report needs it, and the Details list on its first click.
+- **Below the editor** (decision 2026-12-27). The notice comes a moment after the file, so it
+  stands under the whole editor, status bar included, where nothing above it moves when it
+  comes or goes. It takes its room from the editor and covers nothing; Details opens
+  upwards, and the strip is at most 40 % of the panel (25 % on a phone), then it scrolls. In the tab order it
+  stays before the editor.
 - **Compact on phones** (owner decision, 2026-11-25). At 480 px wide or narrower the
   strip is one row: the text, Details and Close side by side, the text cut to three lines
   with an ellipsis (2026-12-25; one line showed only its first words). Details shows the full sentence (wrapped) above the list. The strip is
@@ -872,7 +877,7 @@ Acceptance:
 - `Sheets reports cell fonts against its alias table` (unit, `apps/sheets/tests/font-report.test.ts`)
 - E2E, Chromium (`e2e/web/font-notice.spec.ts`), for Docs, Sheets and Slides each:
   `a Calibri-only file shows no font notice`, `a missing font shows the notice with its
-details`, `a dismissed notice does not come back when the file reopens`, `saving keeps
+details`, `the notice stands below the editor and moves nothing above it`, `a dismissed notice does not come back when the file reopens`, `saving keeps
 the font names as written`.
 - E2E, Chromium (`e2e/web/font-notice.spec.ts`): `on a 320 px phone in German the font
 notice is one row and Details shows the whole sentence`; and with the notice showing

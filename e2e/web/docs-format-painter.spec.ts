@@ -9,8 +9,8 @@ async function openPainter(page: Page) {
   await page.goto('/')
   const bytes = await buildDocx({
     // run defaults that name no font: without them the file takes Word's Aptos and DengXian,
-    // which most systems lack, and the font notice that then appears pushes the page down
-    // while the test clicks into it (docs/spec/fonts.md, Font substitution notice)
+    // which most systems lack, and the font notice that then appears makes the editor
+    // shorter while the test clicks into it (docs/spec/fonts.md, Font substitution notice)
     extraStylesXml: '<w:docDefaults><w:rPrDefault><w:rPr/></w:rPrDefault></w:docDefaults>',
     bodyXml:
       '<w:p><w:pPr><w:jc w:val="center"/></w:pPr>' +

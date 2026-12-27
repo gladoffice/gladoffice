@@ -16,7 +16,7 @@ test.skip(
 async function open(page: Page, bodyXml: string) {
   await fallbackFileApis(page)
   await page.goto('/')
-  // no default font, so no missing-font notice arrives late and moves the page under a click
+  // no default font, so no missing-font notice arrives late and resizes the editor at a click
   const extraStylesXml = '<w:docDefaults><w:rPrDefault><w:rPr/></w:rPrDefault></w:docDefaults>'
   const bytes = Buffer.from(await buildDocx({ bodyXml, extraStylesXml }))
   await dropFile(page, 'Busy.docx', bytes, DOCX)

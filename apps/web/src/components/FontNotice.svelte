@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Fonts the opened file shows in another face, above Docs, Sheets and Slides
+<!-- Fonts the opened file shows in another face, below Docs, Sheets and Slides
      (docs/spec/fonts.md, Font substitution notice). Loaded only for a report that needs it. -->
 <script lang="ts">
   import type { FontSubstitution } from '@gladoffice/platform'
