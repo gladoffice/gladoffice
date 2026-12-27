@@ -430,7 +430,8 @@ Known gap (Alpha): the 3D picture group is not listed (3D is off).
   interface language's file load.
 - **Normalisation:** lower case, Unicode compatibility forms (full-width Latin), Latin,
   Greek, Cyrillic and Arabic diacritics dropped (accent-insensitive), punctuation as spaces,
-  the trailing "…" dropped. Japanese voiced marks stay.
+  the trailing "…" dropped. Japanese voiced marks stay. Polish ł matches l and Hebrew
+  vowel points are optional (`search finds Polish names without strokes and Hebrew names without points`).
 - **Ranking:** below (Ranking). At most 50 rows show.
 
 ## Ranking

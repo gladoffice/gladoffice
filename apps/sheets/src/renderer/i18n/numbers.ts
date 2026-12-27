@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { asciiDigits } from '@gladoffice/platform/digits'
 import { htmlLang, type Lang } from '@gladoffice/i18n'
 
 /** A number as the app language writes it (group and decimal separators, digits). */
@@ -16,24 +17,15 @@ export function formatNumber(
  * NaN otherwise.
  */
 export function parseNumber(text: string, lang: Lang): number {
-  const trimmed = text.trim()
+  const normalize = (value: string) => asciiDigits(value).replace(/[\u061c\u200e\u200f]/g, '')
+  const trimmed = normalize(text.trim()).replace(/[＋－．，]/g, (c) => c.normalize('NFKC'))
   if (trimmed === '') return Number.NaN
-  const plain = Number(trimmed)
-  if (!Number.isNaN(plain)) return plain
   const formatter = new Intl.NumberFormat(htmlLang(lang))
-  const digits = new Intl.NumberFormat(htmlLang(lang), { useGrouping: false })
-  const normalize = (value: string): string => {
-    let result = value.replace(/[\u061c\u200e\u200f]/g, '')
-    for (let digit = 0; digit <= 9; digit++) {
-      result = result.replaceAll(digits.format(digit), String(digit))
-    }
-    return result
-  }
   const parts = formatter.formatToParts(-12345.6)
   const decimal = parts.find((part) => part.type === 'decimal')?.value ?? '.'
   const group = parts.find((part) => part.type === 'group')?.value
   const minus = parts.find((part) => part.type === 'minusSign')?.value ?? '-'
-  let normalized = normalize(trimmed).replaceAll(minus, '-')
+  let normalized = trimmed.replaceAll(minus, '-')
   if (group && normalized.includes(group)) {
     const integer = normalized.split(decimal)[0]!.replace(/^[+-]/, '')
     const ungrouped = integer.replaceAll(group, '')
@@ -42,7 +34,8 @@ export function parseNumber(text: string, lang: Lang): number {
       .filter((part) => part.type === 'integer' || part.type === 'group')
       .map((part) => part.value)
       .join('')
-    if (integer !== normalize(grouped)) return Number.NaN
+    // A point that does not group thousands can still be a plain decimal point.
+    if (integer !== normalize(grouped)) return Number(trimmed)
     normalized = normalized.replaceAll(group, '')
   }
   return Number(normalized.replace(decimal, '.'))

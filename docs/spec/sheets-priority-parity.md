@@ -113,7 +113,10 @@ structural mutations. The shell protects actual text changes in an open cell or
 formula editor immediately; merely opening an editor remains clean.
 
 Goal Seek accepts the digits, decimal separator and sign emitted by the selected
-language's number formatter, including Arabic digits and direction marks.
+language's number formatter, including Arabic digits and direction marks. It accepts
+full-width input. Valid local thousands groups take priority over a plain decimal point,
+so German `1.234` means 1234 and `1.5` still means 1.5.
+Acceptance: `Goal Seek solves full-width targets`, `Goal Seek reads locally grouped integers before plain decimals`.
 
 Acceptance criteria:
 

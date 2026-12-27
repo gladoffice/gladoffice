@@ -135,14 +135,12 @@ export function formatDate(iso: string, lang: string): string {
  * of three or four digits, itself; longer is no date.
  */
 export function parseDate(text: string, lang: string): string | null {
-  const trimmed = text.trim()
-  if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(trimmed)) {
-    const [y, m, d] = trimmed.split('-').map(Number) as [number, number, number]
+  const digits = asciiDigits(text.trim())
+  if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(digits)) {
+    const [y, m, d] = digits.split('-').map(Number) as [number, number, number]
     const date = realDay(y, m, d)
     return date ? utcIso(date) : null
   }
-  // digits in another script (Arabic-Indic, Devanagari, Thai…) read as their values
-  const digits = asciiDigits(trimmed)
   const order = numeric(lang)
     .formatToParts(utc(2026, 11, 5))
     .map((part) => part.type)

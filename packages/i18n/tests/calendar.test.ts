@@ -33,6 +33,11 @@ describe('calendar', () => {
     expect(monthTitle('en', 2026, 11)).toBe('December 2026')
   })
 
+  it('reads ISO dates in other digit scripts before applying local order', () => {
+    expect(parseDate('２０２６-１２-０５', 'fr')).toBe('2026-12-05')
+    expect(parseDate('٢٠٢٦-١٢-٠٥', 'ar')).toBe('2026-12-05')
+  })
+
   it('writes and reads a date in the language’s order', () => {
     expect(formatDate('2026-12-05', 'en-US')).toBe('12/05/2026')
     expect(formatDate('2026-12-05', 'de')).toBe('05.12.2026')

@@ -4,6 +4,9 @@
 // others went (docs/spec/editors/spreadsheet.md, Merging cells).
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { setToastEmitter, type ToastData } from '@gladoffice/ui/toast-bus'
+import { format } from '@gladoffice/i18n'
+import { setModuleLang } from '../src/renderer/i18n/locale'
+import { loadSheetsStrings, translateSheets } from '../src/renderer/i18n/strings'
 import { applyChangePlan, planFromOps } from '../src/renderer/op-executor'
 import { aiBulkUndoGate } from '../src/renderer/univer-state'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
@@ -37,6 +40,23 @@ const cleared = (cells: string) => [
 ]
 
 describe('merging over filled cells', () => {
+  it('merging cells shows the local plural for the cleared count', async () => {
+    try {
+      for (const lang of ['pl', 'ru'] as const) {
+        await loadSheetsStrings(lang)
+        setModuleLang(lang)
+        fill([[1, 2, 3]])
+        await merge('F11:H11', 'cells')
+        const pattern = translateSheets(lang, 'appMergeCleared')
+        expect.soft(toasts.at(-1)?.text).toBe(format(pattern, { count: 2 }, lang))
+        await f.runtime.univerAPI.undo()
+        await settle()
+      }
+    } finally {
+      setModuleLang('en')
+    }
+  })
+
   it.each(['center', 'cells'])(
     'merge:%s says once how many cells it cleared, and Undo brings them back',
     async (kind) => {
