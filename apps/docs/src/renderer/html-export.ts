@@ -8,7 +8,7 @@ import { builtInStyleId, type StyleMap } from './style-gallery'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { isCodeStyle } from '@gladoffice/docs-core/code-paragraph'
 import { shownHeadingLevel } from '@gladoffice/docs-core/editor/headings'
-import { notesHtml, type ExportNote } from '@gladoffice/docs-core/export-content'
+import { linkedHtml, notesHtml, type ExportNote } from '@gladoffice/docs-core/export-content'
 import { hasWords, isWritten, type LeftOut } from './page-words'
 
 /** The same serialized document and resources, inline or laid out as a website folder. */
@@ -659,7 +659,12 @@ function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[],
   }
   const style = decls.length ? ` style="${escapeMarkup(decls.join(';'))}"` : ''
   if (VOID_TAGS.has(tag)) {
-    out.push(`<${tag}${attrs.join('')}${style}>`)
+    const html = `<${tag}${attrs.join('')}${style}>`
+    out.push(
+      tag === 'img'
+        ? linkedHtml(html, el.closest<HTMLElement>('[data-image-href]')?.dataset.imageHref)
+        : html,
+    )
     return
   }
   // the bookmarks starting here, for the links to them

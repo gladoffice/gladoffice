@@ -71,6 +71,7 @@ export function protectedDomSpec(node: PmNode): DomSpec {
   } = node.attrs
   const attrs: Record<string, string> = {
     'data-doc-protected': String(blockType),
+    ...(node.attrs.imageHref ? { 'data-image-href': node.attrs.imageHref } : {}),
     'data-idx': docxIndex === null ? '' : String(docxIndex),
     class: `doc-protected doc-protected-${blockType}`,
   }

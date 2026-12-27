@@ -78,6 +78,7 @@ declare module '../notes' {
 
 declare module '../types' {
   interface NoteRun {
+    href?: string
     /** drawn in place of the text a field without a result does not have (display only) */
     label?: string
     /** raised or lowered by the run or its character style (display only) */
@@ -85,6 +86,7 @@ declare module '../types' {
   }
 
   interface Run {
+    imageHref?: string
     sectionPagesResult?: string
     /** a field without a result, whole as read: the run has no text and stands in an index
      * entry's slot (an empty `xeTerm`), its instruction in `instrField` */
@@ -218,6 +220,7 @@ declare module '../types' {
   }
 
   interface Block {
+    imageHref?: string
     /** what an export leaves out of the block's text, which keeps it: a save writes it back */
     leftOut?: LeftOutText[]
     /** the relationship of the picture shown, when it need not be the paragraph's first (a VML

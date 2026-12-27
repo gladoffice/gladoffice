@@ -99,6 +99,7 @@ export async function htmlToBook(html: string, options: BookOptions): Promise<Bo
       continue
     }
     if ((node as Element).localName !== 'img') continue
+    if ((node as Element).closest('a[href]')) break
     const found = await picture((node as Element).getAttribute('src') ?? '')
     if (found) {
       cover = { href: `images/cover.${extensionFor(found.mediaType)}`, ...found }

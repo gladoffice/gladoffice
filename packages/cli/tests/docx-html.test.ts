@@ -278,3 +278,74 @@ it("a photo's camera data stays out of the HTML", async () => {
   const url = /data:image\/jpeg;base64,[\w+/=]+/.exec(readFileSync(out, 'utf8'))![0]
   expect(jpegMetadata(dataUrlBytes(url))).toBeNull()
 })
+
+async function linkedWord(name: string, part: string, change: (xml: string) => string) {
+  const zip = unzipSync(readFileSync(join(__dirname, '../../../fixtures/docs', name + '.docx')))
+  const rels = 'word/_rels/' + part + '.xml.rels'
+  const xml = 'word/' + part + '.xml'
+  zip[xml] = strToU8(change(strFromU8(zip[xml]!)))
+  zip[rels] = strToU8(
+    strFromU8(zip[rels]!)
+      .replace(/\/>$/, '></Relationships>')
+      .replace(
+        '</Relationships>',
+        '<Relationship Id="click" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.org/ref" TargetMode="External"/></Relationships>',
+      ),
+  )
+  const input = join(tempDir(), 'links.docx')
+  writeFileSync(input, zipSync(zip))
+  const result: Record<string, string> = {}
+  for (const to of ['html', 'md', 'epub']) {
+    const out = input + '.' + to
+    expect((await run(['convert', input, '--to', to, '--out', out])).code).toBe(0)
+    result[to] =
+      to === 'epub'
+        ? Object.entries(unzipSync(readFileSync(out)))
+            .filter(([key]) => key.endsWith('.xhtml'))
+            .map(([, bytes]) => strFromU8(bytes))
+            .join('')
+        : readFileSync(out, 'utf8')
+  }
+  return result
+}
+it('exports links and emphasis across note paragraphs', async () => {
+  for (const kind of ['footnote', 'endnote']) {
+    const result = await linkedWord('12-footnotes-endnotes', kind + 's', (xml) =>
+      xml.replace(
+        new RegExp('(<w:' + kind + ' w:id="1"[^>]*>)[\\s\\S]*?</w:' + kind + '>'),
+        '$1<w:p><w:hyperlink r:id="click"><w:r><w:rPr><w:b/></w:rPr><w:t>Example</w:t></w:r></w:hyperlink></w:p><w:p><w:r><w:rPr><w:i/></w:rPr><w:t>Mo</w:t></w:r><w:r><w:rPr><w:i/></w:rPr><w:t xml:space="preserve">re </w:t></w:r><w:r><w:t>words</w:t></w:r></w:p></w:' +
+          kind +
+          '>',
+      ),
+    )
+    for (const html of [result.html!, result.epub!])
+      expect(html.match(/href="https:\/\/example.org\/ref"[^>]*>.*?More/s)?.[0]).toMatch(
+        /<strong>Example<\/strong>.*<br.*<em>More/s,
+      )
+    expect(result.md).toContain('[**Example**](https://example.org/ref)\n\n    *More* words')
+  }
+})
+it('exports clickable Word pictures', async () => {
+  for (const [name, tag] of [
+    ['06-images-inline', 'wp:docPr'],
+    ['07-images-floating', 'pic:cNvPr'],
+    ['06-images-inline', ''],
+  ] as const) {
+    const result = await linkedWord(name, 'document', (xml) =>
+      tag
+        ? xml.replace(
+            new RegExp('(<' + tag + ' [^>]*)/>'),
+            '$1><a:hlinkClick r:id="click"/></' + tag + '>',
+          )
+        : xml.replace(
+            /<w:r>(?:(?!<\/w:r>)[\s\S])*?<w:drawing>[\s\S]*?<\/w:r>/,
+            '<w:hyperlink r:id="click">$&</w:hyperlink>',
+          ),
+    )
+    for (const html of [result.html!, result.epub!])
+      expect(html.match(/<a [^>]*href="https:\/\/example.org\/ref"[^>]*><img/)?.[0]).toContain(
+        'target="_blank" rel="noopener noreferrer"',
+      )
+    expect(result.md?.includes('](https://example.org/ref)')).toBe(true)
+  }
+})

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { decodeCsv } from '@gladoffice/xlsx-gateway/glad/csv-import'
 import {
   applyTextOps,
   TEXT_GUIDE_INTRO,
@@ -13,16 +14,15 @@ import { CliError, EXIT } from '../result'
 /**
  * Plain text files (source code, Markdown, CSV, config): line-numbered reading
  * and a few edit ops. The ops are the Code & Text agent's catalog
- * (apps/code/src/agent/text-ops.ts); this module adds the UTF-8 file decoding the
- * CLI accepts and the guide's fingerprint. A file that is not valid UTF-8 is
- * refused, never rewritten with replacement characters.
+ * (apps/code/src/agent/text-ops.ts). Only reads and diffs accept legacy CSV.
  */
 
 export { applyTextOps }
 
 const BOM = '﻿'
 
-export function decodeText(bytes: Uint8Array, file: string): TextFile {
+export function decodeText(bytes: Uint8Array, file: string, edit = false): TextFile {
+  if (!edit && /\.[ct]sv$/i.test(file)) return textLines(decodeCsv(bytes))
   if ((bytes[0] === 0xff && bytes[1] === 0xfe) || (bytes[0] === 0xfe && bytes[1] === 0xff)) {
     throw new CliError(EXIT.file, `${file} is UTF-16; only UTF-8 text is supported`, undefined, {
       reason: 'unsupported',
@@ -42,7 +42,9 @@ export function decodeText(bytes: Uint8Array, file: string): TextFile {
       suggestion: 'convert it to UTF-8 first (for example with iconv), then edit it',
     })
   }
-  const { text, bom } = decoded
+  return textLines(decoded)
+}
+function textLines({ text, bom }: { text: string; bom: boolean }): TextFile {
   const ends = (text.match(/\r?\n/g) ?? []) as ('\n' | '\r\n')[]
   const crlf = ends.filter((end) => end === '\r\n').length
   const eol = crlf > ends.length - crlf ? '\r\n' : '\n'

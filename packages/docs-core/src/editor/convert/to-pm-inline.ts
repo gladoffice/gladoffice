@@ -88,6 +88,7 @@ export function runsToInline(runs: Run[]): PmNode[] {
         type: 'docInlineImage',
         ...around,
         attrs: {
+          imageHref: run.imageHref ?? null,
           dataUrl: run.image.dataUrl,
           widthPx: run.image.widthPx ?? null,
           heightPx: run.image.heightPx ?? null,

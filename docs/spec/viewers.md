@@ -503,8 +503,7 @@ fetched for Save As PDF`).
     which a viewer package cannot load).
   - CBZ converts to EPUB, AZW3 and PDF as one picture per page.
 - **Docs and Markdown export to EPUB**: Docs' File › Export and Code & Text's Markdown
-  export gain "EPUB (.epub)": the cover is the first picture if it stands before any
-  text, chapters split at Heading 1, the table of contents lists Heading 1 and 2. They
+  export gain "EPUB (.epub)": a first picture before any text becomes the cover unless it carries a link. Linked pictures stay in the chapter. Chapters split at Heading 1, the table of contents lists Heading 1 and 2. They
   use `@gladoffice/ebook/html-epub` (the HTML as a book, then `epub-write`) loaded on use.
   Code & Text's item is **Export as EPUB…**, beside Export as Word. Docs hands it the
   content its HTML export writes

@@ -107,8 +107,8 @@ Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
   decodes bytes the reader calls binary, with the best-scoring encoding.
 - As built, "a few" control bytes is more than 8 and more than 0.1 % of the first MiB;
   text read as UTF-16 without a BOM may have none beyond that 0.1 %. The CLI's text
-  commands keep editing UTF-8 only (they write UTF-8) and refuse other encodings, as
-  before. Docs' Markdown, text and HTML sessions read legacy files through the same
+  commands edit UTF-8 only. CSV and TSV conversion, merge, read and diff use the workbook decoder
+  (`reads and converts legacy CSV without rewriting its encoding`). Docs' Markdown, text and HTML sessions read legacy files through the same
   reader and write UTF-8 when the encoding cannot hold an edit.
 - `decodeTextAs(bytes, encoding)` reads the bytes in a named encoding (never fatal). A reading
   in which some bytes are not valid in the encoding is `lossy`: each shows as U+FFFD, and a
@@ -743,7 +743,7 @@ EPUB writes equations as MathML, as its HTML does (`Word to EPUB writes its equa
 Both hand the HTML to `@gladoffice/ebook/html-epub` (which writes through
 `@gladoffice/ebook/epub-write`), loaded with a dynamic `import()` on that action. Heading 1
 starts a chapter, and Heading 1 and 2 make the table of contents; pictures from `data:`
-and `blob:` URLs are embedded (a picture before any text is the cover), others are left out
+and `blob:` URLs are embedded (an unlinked first picture before any text is the cover), others are left out
 with their alt text. A `data:` URL is decoded in place, never fetched: the app's CSP has no
 `data:` in `connect-src`, so `fetch` refused every picture of a Docs EPUB until 2026-11-12
 (the conversion matrix found 0 of 6 pictures of `06-images-inline.docx`). Pictures inline
@@ -1483,7 +1483,7 @@ with its alt text and a `pictures_dropped` warning naming it, in the Word file t
 is found by either Unicode form of its name (a folder copied from a Mac). Word → HTML and EPUB keep a
 picture that shares its paragraph with text (a picture and its caption, as LibreOffice and
 Word write them) in its place, with its Alt Text; Word → Markdown, which has no picture form,
-counts it in `skipped.images` and warns `images_dropped`, as for a picture of its own (td-cli,
+counts it in `skipped.images` and warns `images_dropped`, as for a picture of its own; a picture's link stays, on its Alt Text (td-cli,
 2026-11-18). A route the CLI refuses names
 the command that makes it in its suggestion: HTML → Word is `create --type docx --from`,
 Word → PNG pages is `render` (any dedicated command, Export front door below); other PDF

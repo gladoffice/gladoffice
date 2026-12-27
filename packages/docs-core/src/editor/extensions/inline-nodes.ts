@@ -280,6 +280,7 @@ export const DocInlineImage = Node.create({
   selectable: true,
   addAttributes() {
     return {
+      imageHref: { default: null },
       dataUrl: { default: '' },
       widthPx: { default: null as number | null },
       heightPx: { default: null as number | null },
@@ -376,6 +377,7 @@ export const DocInlineImage = Node.create({
     }
     const attrs: Record<string, string> = {
       'data-inline-image': '1',
+      ...(node.attrs.imageHref ? { 'data-image-href': node.attrs.imageHref } : {}),
       class: 'doc-inline-img',
       alt: runPictureAltOf(node.attrs.xml) ?? '',
       src: String(node.attrs.dataUrl),

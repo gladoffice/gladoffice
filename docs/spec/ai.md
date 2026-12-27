@@ -2090,7 +2090,7 @@ path goes into a deck with addPicture and into a design as an image src`).
     Operations carry those terminators with their lines, including long deletions,
     repeated text and unchanged context in a unified diff; saving never guesses line
     identity from a search window.
-    Only UTF-8 is read, with the editor's strict decoder (`@gladoffice/platform`
+    CSV and TSV read and diff use the workbook decoder. Other reads and all edits require UTF-8, with the editor's strict decoder (`@gladoffice/platform`
     `decodeText`); UTF-16, binary and other encodings answer `unsupported` and the
     file is left alone (`refuses a file that is not UTF-8 and leaves its bytes alone`).
   - The same ops as MCP tools (`design_*`, `text_*`) and `guide design|text`. The

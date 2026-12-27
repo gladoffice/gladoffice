@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { safeLinkHref } from '@gladoffice/docs-core/editor/link-actions'
 import { t } from '@gladoffice/docs-core/i18n/locale'
 import { isCodeParagraph, isCodeStyle } from '@gladoffice/docs-core/code-paragraph'
 import { writtenLevel } from '@gladoffice/docs-core/editor/headings'
@@ -496,6 +497,11 @@ interface MarkdownExportOptions {
   notes?: DocumentNotes
 }
 
+function pictureMarks(node: JSONContent) {
+  const href = safeLinkHref(node.attrs?.imageHref)
+  return href ? [{ type: 'link', attrs: { href } }] : undefined
+}
+
 function exportInline(
   nodes: JSONContent[] | undefined,
   diagnostics: MarkdownDiagnostic[],
@@ -515,7 +521,7 @@ function exportInline(
         diagnostics.push(diagnostic('unsupported-image-source', path))
         return []
       }
-      return [{ type: 'image', attrs: { src, alt: '', title: null } }]
+      return [{ type: 'image', attrs: { src, alt: '', title: null }, marks: pictureMarks(node) }]
     }
     if (node.type !== 'text') {
       const formula = node.type === 'docInlineMath'
@@ -634,7 +640,7 @@ function exportBlock(
           alt: original?.alt ?? node.attrs.label ?? '',
           title: original?.title ?? null,
         },
-        marks: metadata?.marks,
+        marks: metadata?.marks ?? pictureMarks(node),
       }
     }
     const blockLatex = formulaLatex(node.attrs?.formulaDisplay)

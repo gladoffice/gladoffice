@@ -89,7 +89,9 @@ What the walk leaves out and keeps:
   mark. Only a note whose mark is written is listed: one whose mark is deleted or hidden stays
   out with it. A mark counts wherever it stands: in a table cell, a caption, a text box, a code
   paragraph, or a field's result such as a citation, which it then follows. A mark inside a link
-  has no link of its own. A note is plain text with its line breaks. HTML and EPUB from the page
+  has no link of its own. Notes keep links, emphasis and paragraph breaks in HTML, Markdown and EPUB
+  (`exports links and emphasis across note paragraphs`). Linked pictures keep safe destinations
+  (`exports clickable Word pictures`). HTML and EPUB from the page
   keep the numbers the page shows, custom marks included; once a note was added or removed they
   count all marks from 1, those in captions and text boxes too. The others number the notes anew (1, 2, 3 and i, ii, iii):
   plain text writes `[1]` and Markdown `[^1]`, in code as well.

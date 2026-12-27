@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import JSZip from 'jszip'
+import { readDataText } from '../exports/data'
 import { replaceInPart } from '@gladoffice/docx-engine'
 import { randomBytes } from 'node:crypto'
-import { readFileSync } from 'node:fs'
 import { basename } from 'node:path'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { flagBool, flagString } from '../args'
@@ -264,7 +264,7 @@ function readData(
       ? [readOpsStream(0, 'stdin'), 'stdin']
       : /^[[{]/.test(trimmed)
         ? [trimmed, '--data']
-        : [readFileSync(resolveInput(spec, ctx), 'utf-8'), spec]
+        : [readDataText(resolveInput(spec, ctx)), spec]
   const csv = source === spec ? /\.(csv|tsv)$/i.exec(spec)?.[1]?.toLowerCase() : undefined
   let parsed: unknown
   try {

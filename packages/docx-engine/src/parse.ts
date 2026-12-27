@@ -393,7 +393,7 @@ import {
 import { isHiddenDrawing, stripHiddenDrawings } from './glad/hidden-drawings'
 import { holdInControl } from './glad/inline-sdt'
 import { leftOutText } from './glad/left-out-text'
-import { linkAtoms } from './glad/link-atoms'
+import { linkAtoms, pictureHref } from './glad/link-atoms'
 import { withoutListIndent } from './glad/list-indent'
 import {
   hasLinkedPictures,
@@ -5268,6 +5268,7 @@ function extractRuns(
     run.commentIds = [...new Set([...(run.commentIds ?? []), ...ids])].sort()
   }
   const pushRun = (run: Run, rev?: RevCtx) => {
+    if (run.image) run.imageHref = pictureHref(run.image.xml, ctx.rels) ?? run.link?.href
     if (activeComments.size > 0) run.commentIds = [...activeComments].sort()
     if (pendingRefIds.length > 0) {
       addCommentIds(run, pendingRefIds)
@@ -9361,7 +9362,8 @@ async function parseNotesPart(
   const file = zip.file(NOTE_PART_PATH[kind])
   if (!file) return { notes: [], ids: [] }
   const xml = await file.async('string')
-  const read = noteParagraphReader(ctx)
+  const rels = await parseRels(zip, `word/_rels/${kind}s.xml.rels`)
+  const read = noteParagraphReader({ ...ctx, rels })
   const separator = parseNoteSeparator(xml, kind, read)
   const notes = withLeftOut(parseNotesXml(xml, kind, read), xml, kind, ctx.styles)
   return { notes, ids: separatorIds(xml, kind), ...(separator ? { separator } : {}) }
@@ -9493,6 +9495,7 @@ async function readThemeFontLang(zip: JSZip): Promise<{ eaLang?: string; bidiLan
 /** display size (wp:extent), paragraph alignment and wrap mode of an image paragraph */
 type ImageMeta = Pick<
   Block,
+  | 'imageHref'
   | 'imageWidthPx'
   | 'imageHeightPx'
   | 'imageBand'
@@ -9733,6 +9736,7 @@ export function runPictureAnchorOf(drawingXml: string): RunPictureAnchor {
 
 function imageMeta(xml: string, ctx?: BuildContext): ImageMeta {
   const meta: ImageMeta = {}
+  if (ctx) meta.imageHref = pictureHref(xml, ctx.rels)
   const drawingAt = xml.search(/<w:(?:drawing|pict)[\s>]/)
   if (drawingAt >= 0 && /^<w:p[\s>]/.test(xml)) {
     const leadingXml = xml.slice(0, drawingAt)

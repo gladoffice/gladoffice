@@ -10,9 +10,12 @@ import {
   type LeftOutText,
   type NoteInfo,
   type Run,
+  type NoteRun,
   type TableModel,
   type TextboxDisplay,
 } from '@gladoffice/docx-engine'
+import { safeLinkHref } from './editor/link-actions'
+import { writtenAddress } from '@gladoffice/markdown-docx/markdown-escape'
 import { escapeLineStarts } from '@gladoffice/markdown-docx/line-starts'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { runsToInline } from './editor/convert/to-pm-inline'
@@ -22,7 +25,7 @@ import { leftOutSplitter } from './editor/left-out'
 import { formatNoteNumber, type NoteKind } from './note-format'
 
 /** The document's notes, whose text stands outside its content. */
-export type DocumentNotes = Partial<Record<NoteKind, Pick<NoteInfo, 'id' | 'text' | 'leftOut'>[]>>
+export type DocumentNotes = Partial<Record<NoteKind, NoteInfo[]>>
 
 /**
  * A note an export lists; `label` is what its marks show. File > Export shows the page's instead:
@@ -33,6 +36,7 @@ export interface ExportNote {
   id: string
   label: string
   text: string
+  richParas?: NoteInfo['richParas']
   num?: number
   mark?: string
 }
@@ -214,7 +218,14 @@ export function exportContent(document: JSONContent, notes?: DocumentNotes, bloc
       hidden ||= hasHidden(note.leftOut)
       const shown = leftOutSplitter(note.leftOut)(note.text)
       const text = shown.map((part) => (part.before === undefined ? part.text : '')).join('')
-      return [{ ...mark, text: text.trim() }]
+      const richParas = note.richParas?.map((para) => para.filter((r) => !r.hidden && !r.del))
+      const visible = richParas
+        ?.map((para) => para.map((r) => r.text).join(''))
+        .join('\n')
+        .trim()
+      return [
+        { ...mark, text: text.trim(), richParas: visible === text.trim() ? richParas : undefined },
+      ]
     }),
   )
   return { document: { ...document, content }, notes: listed, hidden, leftOut, joined }
@@ -264,13 +275,52 @@ function setTargets(content: JSONContent[], links: Set<unknown>, blocks: Block[]
   }
 }
 
+export function linkedHtml(html: string, url: unknown) {
+  const href = safeLinkHref(url)
+  if (!href) return html
+  const target = href.startsWith('#') ? '' : ' target="_blank" rel="noopener noreferrer"'
+  return `<a href="${escapeMarkup(href)}"${target}>${html}</a>`
+}
+
+type NoteBody = Pick<ExportNote, 'text' | 'richParas'>
+function noteBody({ text, richParas }: NoteBody, plain?: (text: string) => string) {
+  const escape = plain ?? escapeMarkup
+  if (!richParas) return text.split('\n').map(escape).join('\n')
+  const format = (run: NoteRun) =>
+    [run.bold, run.italic, run.strike, run.underline].map(Boolean).join() + (run.href ?? '')
+  return richParas
+    .map((para) =>
+      para
+        // Word cuts a word in runs of one format, and ** beside ** or a space marks nothing
+        .reduce<NoteRun[]>((runs, run) => {
+          const last = runs.at(-1)
+          if (!last || format(last) !== format(run)) return [...runs, run]
+          return [...runs.slice(0, -1), { ...last, text: last.text + run.text }]
+        }, [])
+        .map((run) => {
+          const [, before, words, after] = /^(\s*)([\s\S]*?)(\s*)$/.exec(run.text)!
+          if (!words) return escape(run.text)
+          let value = escape(words)
+          if (run.italic) value = plain ? `*${value}*` : `<em>${value}</em>`
+          if (run.bold) value = plain ? `**${value}**` : `<strong>${value}</strong>`
+          if (run.strike) value = plain ? `~~${value}~~` : `<s>${value}</s>`
+          if (!plain) value = linkedHtml(run.underline ? `<u>${value}</u>` : value, run.href)
+          const href = plain && safeLinkHref(run.href)
+          return before + (href ? `[${value}](${writtenAddress(href)})` : value) + after
+        })
+        .join(''),
+    )
+    .join('\n')
+    .trim()
+}
+
 /** The Markdown with its notes as GFM footnotes ([^1]). */
 export function notesMarkdown(body: string, notes: ExportNote[]): string {
   if (notes.length === 0) return body
-  // a note is lines of plain text; a _ inside a word (an address) is no emphasis
+  // a _ inside a word (an address) is no emphasis
   const plain = (line: string) =>
     escapeLineStarts(line.replace(/[\\`*[\]<]|^>|(?<![a-z\d])_|_(?![a-z\d])/gi, '\\$&'))
-  const defs = notes.map((n) => `[^${n.label}]: ${n.text.split('\n').map(plain).join('\n\n    ')}`)
+  const defs = notes.map((n) => `[^${n.label}]: ${noteBody(n, plain).split('\n').join('\n\n    ')}`)
   return `${body.trimEnd()}\n\n${defs.join('\n')}\n`
 }
 
@@ -291,13 +341,13 @@ export function notesInHtml(html: string, notes: ExportNote[]): string {
  * The notes as an HTML list after the body, each linked back to its reference mark
  * (`ref-<anchor>`); the anchor is the label unless labels can repeat.
  */
-export function notesHtml(notes: { label: string; anchor?: string; text: string }[]): string {
+export function notesHtml(notes: (NoteBody & { label: string; anchor?: string })[]): string {
   if (notes.length === 0) return ''
-  const items = notes.map(({ label, anchor = label, text }) => {
+  const items = notes.map(({ label, anchor = label, ...body }) => {
     const key = escapeMarkup(anchor)
     return (
       `<li id="note-${key}"><a href="#ref-${key}">${escapeMarkup(label)}</a>. ` +
-      `${escapeMarkup(text).replace(/\n/g, '<br>')}</li>`
+      `${noteBody(body).replace(/\n/g, '<br>')}</li>`
     )
   })
   return `\n<hr>\n<ol class="notes" style="list-style:none;padding-left:0">\n${items.join('\n')}\n</ol>`

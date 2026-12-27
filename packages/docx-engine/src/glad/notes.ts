@@ -29,6 +29,7 @@ export function withRaise(note: NoteRun, run: Run): NoteRun {
   const label = emptyFieldLabel(run)
   return {
     ...note,
+    ...(run.link?.href ? { href: run.link.href } : {}),
     ...(vertAlign ? { vertAlign } : {}),
     ...(run.vanish ? { hidden: true } : {}),
     ...(label ? { label } : {}),

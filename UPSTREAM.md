@@ -23,7 +23,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-render  | `6f20ab6380`    | 43            |
 | xlsx-gateway | `6f20ab6380`    | 2813          |
 | xlsx-engine  | `6f20ab6380`    | 7399          |
-| docx-engine  | `6f20ab6380`    | 3793          |
+| docx-engine  | `6f20ab6380`    | 3799          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -500,6 +500,10 @@ grows only its table`).
   `tests/sheet-protection.test.ts` (more time for 200,000 digests).
 
 ### docx-engine
+
+- `src/parse.ts`, `src/glad/link-atoms.ts`, `src/glad/model.ts`, `src/glad/notes.ts`: resolve note
+  links in their own part and carry picture click destinations to export.
+  Test: packages/cli/tests/docx-html.test.ts.
 
 - `src/glad/replace-text.ts` tells merge when a text box is the fallback copy, so it counts once.
   Test: packages/cli/tests/merge.test.ts.
