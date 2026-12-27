@@ -432,9 +432,15 @@ out`). CSV ↔ TSV skips the value: the same rows of text cells with the
   (`CSV and TSV keep a final quoted empty record`, `swapping CSV and TSV leaves an empty file empty`).
   TOML out needs an object at
   the top; `null` is left out.
+  A missing field stays blank
+  (`CSV leaves missing constructor fields empty`). JSON and YAML exchange plain
+  decimal integers without rounding (`JSON and YAML keep large integer IDs in both directions`).
 - **XML mapping.** An element becomes an object: attributes as `@name`, text as `#text`,
   child elements by name, repeated names as arrays; an element with only text is its
-  string. The document is `{ rootName: … }`. To XML: an object with one key is the root
+  string. Character references protect carriage returns
+  in text and tabs and line breaks in attributes (`XML keeps line breaks and tabs of attributes and carriage returns of text`).
+  Only child elements count towards repetitions (`XML reads constructor as a child name`).
+  The document is `{ rootName: … }`. To XML: an object with one key is the root
   element, anything else is wrapped in `<root>`; array items repeat the element (`item`
   inside an array at the top). Comments and processing instructions are not kept.
 - **Subtitles.** SRT ↔ WebVTT: the header, cue numbers, `,` ↔ `.` in times, cue

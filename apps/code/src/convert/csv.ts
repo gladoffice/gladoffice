@@ -126,7 +126,7 @@ export function valueToCsv(value: unknown, delimiter: ',' | '\t' = ','): string 
         }
     rows.push(header)
     for (const record of records as Record<string, unknown>[])
-      rows.push(header.map((key) => record[key]))
+      rows.push(header.map((key) => (Object.hasOwn(record, key) ? record[key] : undefined)))
   }
   return rowsToCsv(rows, delimiter)
 }

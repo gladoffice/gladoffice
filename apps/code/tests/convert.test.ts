@@ -17,6 +17,31 @@ const value = {
 }
 
 describe('data conversions', () => {
+  it('JSON and YAML keep large integer IDs in both directions', async () => {
+    const json = '{"ids":[9007199254740993,-9223372036854775807]}'
+    const yaml = await convertText(json, 'json', 'yaml')
+    expect(yaml).toBe('ids:\n  - 9007199254740993\n  - -9223372036854775807\n')
+    expect((await convertText(yaml, 'yaml', 'json')).replace(/\s/g, '')).toBe(json)
+  })
+
+  it('CSV leaves missing constructor fields empty', async () => {
+    expect(await convertText('[{"constructor":"A"},{"id":1}]', 'json', 'csv')).toBe(
+      'constructor,id\nA,\n,1\n',
+    )
+  })
+
+  it('XML reads constructor as a child name', async () => {
+    expect(
+      JSON.parse(await convertText('<type><constructor>A</constructor></type>', 'xml', 'json')),
+    ).toEqual({ type: { constructor: 'A' } })
+  })
+
+  it('XML keeps line breaks and tabs of attributes and carriage returns of text', async () => {
+    const data = { row: { '@label': 'a\tb\nc\rd', cell: 'x\ry' } }
+    const xml = await convertText(JSON.stringify(data), 'json', 'xml')
+    expect(JSON.parse(await convertText(xml, 'xml', 'json'))).toEqual(data)
+  })
+
   it('JSON, YAML and TOML convert into each other and back', async () => {
     const json = `${JSON.stringify(value, null, 2)}\n`
     const yaml = await convertText(json, 'json', 'yaml')
