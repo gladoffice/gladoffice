@@ -190,3 +190,6 @@ on on the next page`: horizontal, `tbRl` and `btLr` sections, each after each, w
 `Docs arrow keys in vertical text go along the line and to the next line, not to the next page`.
 `late-fonts.spec.ts`: `Docs Print of vertical text right after opening shows every word once, though a
 font is on its way`.
+`Docs canvas and print count the same vertical pages after a late font moves the breaks`:
+spaced paragraphs keep the words written to the file, and the settled canvas and preview have
+the same number of pages.

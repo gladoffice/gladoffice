@@ -228,19 +228,29 @@ async function pdfText(download: Download): Promise<{ str: string; width: number
 const pdfTextWidth = async (download: Download) =>
   (await pdfText(download)).reduce((sum, { width }) => sum + width, 0)
 
-for (const way of ['Print', 'Print of vertical text', 'Export PDF']) {
+const verticalCount =
+  'Docs canvas and print count the same vertical pages after a late font moves the breaks'
+for (const way of ['Print', 'Print of vertical text', 'Export PDF', verticalCount]) {
+  const countPages = way === verticalCount
   const prints = way !== 'Export PDF'
-  test(`Docs ${way} right after opening shows every word once, though a font is on its way`, async ({
-    page,
-  }) => {
+  const name = countPages
+    ? verticalCount
+    : `Docs ${way} right after opening shows every word once, though a font is on its way`
+  test(name, async ({ page }) => {
     const release = await hold(page, /pacifico\/.*\.woff2/, true)
     const rPr = '<w:rPr><w:rFonts w:ascii="Pacifico" w:hAnsi="Pacifico"/><w:sz w:val="28"/></w:rPr>'
     // lines of another length and height than the fallback's, so that every page end moves
     const words = Array.from({ length: 2400 }, (_, i) => `WMOW${i}x`)
-    const paras = Array.from({ length: 8 }, (_, i) => words.slice(i * 300, i * 300 + 300).join(' '))
+    const size = countPages ? 40 : 300
+    const paras = Array.from({ length: words.length / size }, (_, i) =>
+      words.slice(i * size, (i + 1) * size).join(' '),
+    )
+    const spacing = countPages ? '<w:pPr><w:spacing w:before="480" w:after="160"/></w:pPr>' : ''
     const bytes = await buildDocx({
-      bodyXml: paras.map((text) => `<w:p><w:r>${rPr}<w:t>${text}</w:t></w:r></w:p>`).join(''),
-      ...(way === 'Print of vertical text' && {
+      bodyXml: paras
+        .map((text) => `<w:p>${spacing}<w:r>${rPr}<w:t>${text}</w:t></w:r></w:p>`)
+        .join(''),
+      ...((countPages || way === 'Print of vertical text') && {
         sectPrXml:
           '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" ' +
           'w:bottom="1440" w:left="1440"/><w:textDirection w:val="tbRl"/></w:sectPr>',
@@ -255,6 +265,27 @@ for (const way of ['Print', 'Print of vertical text', 'Export PDF']) {
     const root = frame.locator('.editor-scroll .tiptap')
     await expect(root).toContainText('WMOW2399x')
     await asked
+    let canvasPages = 0
+    if (countPages) {
+      const gaps = root.locator('.page-gap:not(.page-gap-carry)')
+      await expect(gaps.first()).toBeAttached()
+      const breaks = () =>
+        gaps.evaluateAll((all) => all.map((gap) => gap.getBoundingClientRect().top))
+      const fallback = await breaks()
+      release()
+      await expect.poll(() => hasFace(root, 'Pacifico', 'a')).toBe(true)
+      await expect.poll(breaks).not.toEqual(fallback)
+      let last: number[] = []
+      await expect
+        .poll(async () => {
+          const before = last
+          last = await breaks()
+          return last.length > 0 && String(last) === String(before)
+        })
+        .toBe(true)
+      await expect(root.locator(':scope > p')).toHaveText(paras)
+      canvasPages = last.length + 1
+    }
     const download = prints ? null : page.waitForEvent('download')
     if (prints) await root.press('ControlOrMeta+p')
     else {
@@ -267,7 +298,7 @@ for (const way of ['Print', 'Print of vertical text', 'Export PDF']) {
       await item.click()
     }
     await frame.locator('.pagination-preview').waitFor({ state: 'attached' })
-    release()
+    if (!countPages) release()
     if (download) {
       const text = (await pdfText(await download)).map(({ str }) => str).join(' ')
       expect(text.match(/WMOW\d+x/g)).toEqual(words)
@@ -275,7 +306,8 @@ for (const way of ['Print', 'Print of vertical text', 'Export PDF']) {
     }
     await expect.poll(() => hasFace(root, 'Pacifico', 'a')).toBe(true)
     await frame.locator('.pv-page').first().waitFor({ state: 'attached' })
-    const { missing, cut, doubled } = await frame.locator('body').evaluate(readPrintedText)
+    const { pages, missing, cut, doubled } = await frame.locator('body').evaluate(readPrintedText)
+    if (countPages) expect(pages).toBe(canvasPages)
     expect({ missing, cut, doubled }).toEqual({ missing: [], cut: [], doubled: [] })
   })
 }
