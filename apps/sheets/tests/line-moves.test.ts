@@ -65,6 +65,17 @@ const withoutResults = (parts: Record<string, string>) =>
     ]),
   )
 
+// the filter of the deleted column goes: only rows the other one ("over 1000" in H) hides stay so
+const SHEET1 = 'xl/worksheets/sheet1.xml'
+const withRowsBack = (parts: Record<string, string>) => ({
+  ...parts,
+  [SHEET1]: parts[SHEET1]!.replace(
+    /(<row\b[^>]*?) hidden="1"([^>]*>)(.*?)(?=<\/row>)/gs,
+    (all, a, b, cells) =>
+      Number(/<c r="G\d+"[^>]*>.*?<v>([^<]*)/s.exec(cells)?.[1]) > 1000 ? a + b + cells : all,
+  ),
+})
+
 describe.each([
   ['13-cf-cell-rules.xlsx', 0],
   ['14-cf-scales-bars-icons.xlsx', 1],
@@ -85,7 +96,11 @@ describe.each([
       const names = { sheets: [{ id: 'data', name: f.name }] } as WorkbookFile
       const expected = (await save(client, bytes, names, alone)).saved
       expect(f.state.editJournal.structuralOps.get('data')).toEqual([op])
-      expect(withoutResults((await f.saved()).parts)).toEqual(withoutResults(textParts(expected)))
+      const lostFilter = name.startsWith('18-') && title === 'a column deleted'
+      const parts = textParts(expected)
+      expect(withoutResults((await f.saved()).parts)).toEqual(
+        withoutResults(lostFilter ? withRowsBack(parts) : parts),
+      )
       const moved = rulesOf(f)
       await f.runtime.univerAPI.undo()
       await settle()
