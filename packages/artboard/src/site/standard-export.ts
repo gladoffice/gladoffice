@@ -6,7 +6,7 @@ import { resolveKind } from '../export/html/kind'
 import type { ArtboardDocument, Page } from '../types'
 import { applyPost, articlePage, listPage, postSummary } from './generate'
 import { postsOf, taxonomiesOf } from './posts'
-import { standardId, withoutGenerated } from './standard'
+import { publishedSite, standardId, withoutGenerated } from './standard'
 import { standardStrings } from './standard-strings'
 import { format } from '@gladoffice/i18n'
 
@@ -32,10 +32,8 @@ export async function standardExportDoc(
   doc: ArtboardDocument,
   lang: string,
 ): Promise<ArtboardDocument> {
-  doc = withoutGenerated(doc)
-  if (resolveKind(doc) !== 'site') return doc
-  if (doc.pages.some((page) => page.post?.draft))
-    doc = { ...doc, pages: doc.pages.filter((page) => !page.post?.draft) }
+  if (resolveKind(doc) !== 'site') return withoutGenerated(doc)
+  doc = publishedSite(doc)
 
   const posts = postsOf(doc)
   const switches = doc.site?.standardPages

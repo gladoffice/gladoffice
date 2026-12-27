@@ -614,12 +614,12 @@ const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').rep
 export async function GET(context: APIContext) {
   const base = context.site ?? new URL('http://localhost:4321/')
   const items = (await posts()).map((post) => {
-    const link = new URL(\`/blog/\${post.id}/\`, base).href
+    const link = escape(new URL(\`blog/\${post.id}/\`, base).href)
     const about = post.data.excerpt ?? post.data.lead
     return \`<item><title>\${escape(post.data.title)}</title><link>\${link}</link><guid>\${link}</guid><pubDate>\${post.data.date.toUTCString()}</pubDate>\${about ? \`<description>\${escape(about)}</description>\` : ''}</item>\`
   })
   const xml = \`<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel><title>\${escape(text.site)}</title><link>\${new URL('/', base).href}</link><description>\${escape(text.site)}</description><language>\${text.lang}</language>\${items.join('')}</channel></rss>
+<rss version="2.0"><channel><title>\${escape(text.site)}</title><link>\${escape(base.href)}</link><description>\${escape(text.site)}</description><language>\${text.lang}</language>\${items.join('')}</channel></rss>
 \`
   return new Response(xml, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' } })
 }

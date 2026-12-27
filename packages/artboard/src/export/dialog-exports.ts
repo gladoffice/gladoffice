@@ -205,10 +205,8 @@ export async function astroExport(
   // a website's posts and standard pages are the project's own (Markdown and routes): the
   // folder has the designed pages, the editor's generated previews and drafts left out
   if (kind === 'site') {
-    const { withoutGenerated } = await import('../site/standard')
-    doc = withoutGenerated(doc)
-    if (doc.pages.some((p) => p.post?.draft))
-      doc = { ...doc, pages: doc.pages.filter((p) => !p.post?.draft) }
+    const { publishedSite } = await import('../site/standard')
+    doc = publishedSite(doc)
     // the generated pages show the home page's header and footer, exported as pages of
     // their own (astro-bands.ts)
     const on = doc.site?.standardPages
