@@ -155,13 +155,14 @@ const CHECKS: Record<string, (bytes: Uint8Array) => void> = {
 }
 
 /** every page as a picture, all in one zip (`deck-jpg.zip`) */
-function checkPages(bytes: Uint8Array, ext: 'jpg' | 'svg'): void {
+function checkPages(bytes: Uint8Array, ext: 'jpg' | 'png' | 'svg'): void {
   expect(head(bytes, 4)).toBe('PK\x03\x04')
   const entries = Object.entries(unzipSync(bytes))
   expect(entries.length).toBeGreaterThan(0)
   for (const [name, entry] of entries) {
     expect(name).toMatch(new RegExp(`\\.${ext}$`))
     if (ext === 'jpg') expect(hex(entry, 3)).toBe('FFD8FF')
+    else if (ext === 'png') expect(hex(entry, 4)).toBe('89504E47')
     else expect(Buffer.from(entry).toString('utf8')).toContain('<svg')
   }
 }
@@ -183,6 +184,7 @@ const CASES: [Source, string][] = [
   ['glad', 'webm'],
   ['glad', 'gif'],
   ['pdf', 'jpg'],
+  ['pdf', 'png'],
   ['md', 'docx'],
   ['md', 'epub'],
   ['html', 'docx'],
@@ -202,7 +204,7 @@ for (const [source, ext] of CASES) {
     }
     const { name, bytes } = await convert(page, source, ext)
     const stem = stems[source]
-    if (ext === 'jpg' || ext === 'svg') {
+    if (ext === 'jpg' || ext === 'png' || ext === 'svg') {
       // several pages as pictures: one zip named after the target
       expect(name).toBe(`${stem}-${ext}.zip`)
       checkPages(bytes, ext)
