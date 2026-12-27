@@ -57,8 +57,13 @@ OMML is written the way Word writes it: function names as `m:func` (with `m:limL
 limits), a big operator's operand inside its `m:e` (the atoms after it up to the next
 relation, `+` or `−` outside brackets), fonts as `m:scr`/`m:sty` on plain letters,
 `\text` as `m:nor`, alignment `&` kept as text in an `m:eqArr` row (a literal `\&` is a run
-marked `m:lit`, which reading and drawing never take for an alignment mark), every matrix row with
+marked `m:lit`, including inside `\text`, so reading and drawing keep the character,
+`aligned text keeps its ampersand in one cell`), every matrix row with
 the same number of cells and the column alignment in `m:mPr`.
+
+For native slide equations, `insertEquation` writes ordinary text with DrawingML run
+properties. Bold and italic text read back as `\textbf` and `\textit`
+(`insertEquation saves styled text as DrawingML and reads its LaTeX back`).
 
 ## 2. Reading Word equations (OMML → LaTeX)
 

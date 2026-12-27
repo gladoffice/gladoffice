@@ -718,6 +718,7 @@ function textRuns(p: Ctx, raw: string, bold: boolean, italic: boolean, at: numbe
         k: 'r',
         text,
         nor: true,
+        lit: text.includes('&'),
         ...(bold ? { bold } : {}),
         ...(italic ? { italic } : {}),
       })

@@ -7,7 +7,7 @@
  * wrapping when the shape is written. The run carries the block as
  * TextRun.rawXml, with a one-line reading as its text.
  */
-import { latexToOmml, ommlToLatex } from './glad/math'
+import { latexToOmml, ommlToLatex, slideTextProperties } from './glad/math'
 import { ommlToText, type TextRun } from '@gladoffice/pptx-engine'
 
 const M_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/math'
@@ -45,7 +45,9 @@ const kindOf = (text: string): RunKind =>
  * with a style of its own (function names, \text, bold) stays as typed.
  */
 function powerPointRuns(rPr: string, text: string): string {
-  if (/<m:(?:sty|nor|scr)\b/.test(rPr)) return `<m:r>${rPr}${MATH_RPR}<m:t>${text}</m:t></m:r>`
+  if (rPr.includes('<m:nor/>'))
+    return `<m:r>${slideTextProperties(rPr, MATH_RPR)}<m:t>${text}</m:t></m:r>`
+  if (/<m:(?:sty|scr)\b/.test(rPr)) return `<m:r>${rPr}${MATH_RPR}<m:t>${text}</m:t></m:r>`
   const parts: Array<{ kind: RunKind; text: string }> = []
   // entities stay whole: the text is already escaped
   for (const ch of text.match(/&[a-z]+;|&#x?[0-9a-fA-F]+;|[\s\S]/gu) ?? []) {
@@ -63,7 +65,7 @@ function powerPointRuns(rPr: string, text: string): string {
 /** The converter's OMML in the form PowerPoint itself saves (compared with its own re-save of our decks). */
 function powerPointOmml(omml: string): string {
   let out = omml.replace(
-    /<m:r>((?:<m:rPr>[\s\S]*?<\/m:rPr>|<m:rPr\/>)?)<m:t(?:\s[^>]*)?>([\s\S]*?)<\/m:t><\/m:r>/g,
+    /<m:r>((?:<m:rPr>[\s\S]*?<\/m:rPr>|<m:rPr\/>)?(?:<w:rPr>.*?<\/w:rPr>)?)<m:t(?:\s[^>]*)?>([\s\S]*?)<\/m:t><\/m:r>/g,
     (_, rPr: string, text: string) => powerPointRuns(rPr, text),
   )
   // neighbouring runs of one kind are one run
@@ -164,11 +166,9 @@ export function pastedEquation(xml: string): TextRun | null {
 export function equationLatex(run: Pick<TextRun, 'rawXml'>): string | null {
   const math = /<m:oMath\b[\s\S]*<\/m:oMath>/.exec(run.rawXml ?? '')?.[0]
   if (!math) return null
-  // DrawingML run properties sit inside OMML runs here; they say nothing about the formula
-  const bare = math.replace(/<a:rPr\b[^>]*\/>|<a:rPr\b[^>]*>[\s\S]*?<\/a:rPr>/g, '')
   try {
     // the converter knows plain letters and the keyboard's minus
-    return ommlToLatex(plainItalics(bare).replace(/\u2212/g, '-')) || null
+    return ommlToLatex(plainItalics(math).replace(/\u2212/g, '-')) || null
   } catch {
     return null
   }
