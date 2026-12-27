@@ -17,7 +17,7 @@ import { executeTool } from '@gladoffice/docs-core/ai/tools'
 /**
  * Guard tests for the table half of issue #175: the model can only rewrite a
  * table by echoing its <table> HTML through replace_blocks, and that HTML is
- * plain cell text — no widths, borders, shading, fonts. The rewritten table now
+ * cell text with its emphasis and spans — no widths, borders, shading, fonts. The rewritten table now
  * inherits every table/row/cell property from the table it replaces, and cells
  * whose text did not change keep their content verbatim.
  */
@@ -153,11 +153,11 @@ async function saveAndReparse(editor: Editor, parsed: Awaited<ReturnType<typeof 
 }
 
 describe('replace_blocks keeps a rewritten table formatted like the table it replaces', () => {
-  it('the model only ever sees plain cell text', async () => {
+  it('the model sees the cells with their emphasis, without widths, colours or fonts', async () => {
     const { editor } = await open(STYLED_TABLE)
     const html = serializeRangeToHtml(editor, 0, 0)
     expect(html).toBe(
-      '<table><tr><th>Metric</th><th>Value</th></tr><tr><td>Revenue</td><td>100</td></tr><tr><td>Total</td><td>100</td></tr></table>',
+      '<table><tr><th><strong>Metric</strong></th><th><strong>Value</strong></th></tr><tr><td>Revenue</td><td>100</td></tr><tr><td><strong>Total</strong></td><td><strong>100</strong></td></tr></table>',
     )
     expect(html).not.toMatch(/D9EAF7|Calibri|Cambria|3000|center|right/)
   })
@@ -356,7 +356,7 @@ describe('replace_blocks keeps a rewritten table formatted like the table it rep
   it('merged cells survive: the empty cell the model echoes under a vertical merge is not a new cell', async () => {
     const { editor, parsed } = await open(MERGED_TABLE)
     expect(serializeRangeToHtml(editor, 0, 0)).toBe(
-      '<table><tr><td>Group</td><td>First</td></tr><tr><td></td><td>Second</td></tr></table>',
+      '<table><tr><td rowspan="2">Group</td><td>First</td></tr><tr><td>Second</td></tr></table>',
     )
     await replaceBlocks(
       editor,
@@ -381,12 +381,40 @@ describe('replace_blocks keeps a rewritten table formatted like the table it rep
     expect(saved.rows[1][1].paras).toEqual(['2nd'])
   })
 
+  it('a merged table written back with its spans keeps every text in its column', async () => {
+    for (const [xml, last] of [
+      [MERGED_TABLE, 1],
+      [BOTH_MERGED_TABLE, 2],
+    ] as const) {
+      const { editor } = await open(xml)
+      const html = serializeRangeToHtml(editor, 0, 0)
+      await replaceBlocks(editor, 0, 0, html.replace('First', '1st').replace('Second', '2nd'))
+      const [table] = blocks(editor)
+      expect(cellAt(table, last - 1, 0).attrs).toMatchObject({ rowspan: 2, fill: 'FFF2CC' })
+      expect(cellText(table, last - 1, 1)).toBe('1st')
+      expect(table.content![last].content).toHaveLength(1)
+      expect(cellText(table, last, 0)).toBe('2nd')
+
+      const more = await open(xml)
+      await replaceBlocks(
+        more.editor,
+        0,
+        0,
+        html.replace('</table>', '<tr><td>Other</td><td>Third</td></tr></table>'),
+      )
+      const [longer] = blocks(more.editor)
+      expect(cellText(longer, last, 0)).toBe('')
+      expect(cellText(longer, last, 1)).toBe('Second')
+      expect(cellText(longer, last + 1, 0)).toBe('Other')
+    }
+  })
+
   it('adding a row below a horizontally merged title keeps the span, the grid and the widths', async () => {
     const { editor, parsed } = await open(HMERGED_TABLE)
     const [before] = blocks(editor)
     // the spanning cell is one <th>; the parser pads that row with an empty cell
     expect(serializeRangeToHtml(editor, 0, 0)).toBe(
-      '<table><tr><th>Quarter</th></tr><tr><td>Revenue</td><td>100</td></tr><tr><td>Cost</td><td>60</td></tr></table>',
+      '<table><tr><th colspan="2">Quarter</th></tr><tr><td>Revenue</td><td>100</td></tr><tr><td>Cost</td><td>60</td></tr></table>',
     )
     await replaceBlocks(
       editor,
@@ -454,7 +482,7 @@ describe('replace_blocks keeps a rewritten table formatted like the table it rep
     const { editor, parsed } = await open(BOTH_MERGED_TABLE)
     const [before] = blocks(editor)
     expect(serializeRangeToHtml(editor, 0, 0)).toBe(
-      '<table><tr><th>Quarter</th></tr><tr><td>Group</td><td>First</td></tr><tr><td></td><td>Second</td></tr></table>',
+      '<table><tr><th colspan="2">Quarter</th></tr><tr><td rowspan="2">Group</td><td>First</td></tr><tr><td>Second</td></tr></table>',
     )
     await replaceBlocks(
       editor,

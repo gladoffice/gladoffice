@@ -485,8 +485,8 @@ function entryOwners(old: ProseMirrorNode, oldJson: PmNode): CellRef[][] {
 /**
  * Give a rewritten table the formatting of the table it replaces.
  *
- * The model saw the table as tableToHtml renders pmTableToModel: one <td> per
- * grid entry (a spanning cell once, merged-away cells as empty cells). When
+ * The parsed table has one cell per grid entry: a spanning cell once, and an empty
+ * cell in each slot it covers in the rows below (parseTable). When
  * the parsed table has the same grid, every table/row/cell attr carries over
  * and each cell keeps its content if the text did not change — the rewrite
  * then saves through the same surgical cell-text patch as typing into the cell.
@@ -511,8 +511,8 @@ export function inheritTableFormatting(
   const newRows = next.content ?? []
   if (oldRows.length === 0 || newRows.length === 0) return next
   const grid = pmTableToModel(oldJson).rows
-  // the model saw one <td> per grid entry — a spanning cell once, a merged-away
-  // slot as an empty cell — so an equal <td> count means the column grid is
+  // one parsed cell per grid entry — a spanning cell once, a merged-away
+  // slot as an empty cell — so an equal cell count means the column grid is
   // unchanged even when the old table has horizontal merges
   const oldCols = Math.max(...grid.map((row) => row.length))
   const newCols = Math.max(...newRows.map((row) => row.content?.length ?? 0))

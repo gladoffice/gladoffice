@@ -143,7 +143,9 @@ describe('AI rich generation: blank template -> docx', () => {
       },
       NUM_IDS,
     )
-    expect(exec.output).toContain('<table><tr><th>Metric</th><th>Value</th></tr>')
+    expect(exec.output).toContain(
+      '<table><tr><th><strong>Metric</strong></th><th><strong>Value</strong></th></tr>',
+    )
     expect(exec.output).toContain('<td>60<br>(incl. tax)</td>')
     expect(exec.output).toContain('<pre>const x = 1\nconsole.log(x)</pre>')
     expect(exec.output).toContain('<blockquote>A quoted sentence.</blockquote>')
