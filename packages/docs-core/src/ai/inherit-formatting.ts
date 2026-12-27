@@ -10,6 +10,7 @@
  * style for text blocks (issue #175), and the whole table/row/cell property
  * set for tables, whose cells only ever reach the model as plain text.
  */
+import { Transform } from '@tiptap/pm/transform'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { isCodeParagraph, isCodeStyle, type StyleNames } from '../code-paragraph'
 import { inlineToRuns, pmTableToModel, type PmMark, type PmNode } from '../editor/convert'
@@ -109,6 +110,47 @@ export function sameBlockRole(
   return old.type.name === next.type
 }
 
+// Text alone cannot distinguish a moved picture from an unchanged paragraph.
+export function inlineObjects(p: PmNode) {
+  let pos = 0
+  const objects = []
+  for (const n of p.content ?? []) {
+    if (
+      !n.text &&
+      n.type !== 'hardBreak' &&
+      !(n.type === 'docInlineMath' && inlineMathLatex(n.attrs))
+    )
+      objects.push([pos, n])
+    pos += n.text?.length ?? 1
+  }
+  return JSON.stringify(objects)
+}
+
+function keepControls(old: ProseMirrorNode, next: PmNode) {
+  const schema = old.type.schema
+  if (!old.rangeHasMark(0, old.content.size, schema.marks.inlineSdt)) return next
+  const tr = new Transform(schema.nodeFromJSON(next))
+  const text = tr.doc.textBetween(0, tr.doc.content.size, '', '\ufffc')
+  let cursor = 0
+  for (let i = 0; i < old.childCount; i++) {
+    const child = old.child(i)
+    const mark = schema.marks.inlineSdt.isInSet(child.marks)
+    if (!mark || !child.isText) continue
+    let value = child.text!
+    while (
+      i + 1 < old.childCount &&
+      old.child(i + 1).isText &&
+      mark.isInSet(old.child(i + 1).marks)
+    )
+      value += old.child(++i).text
+    const at = text.indexOf(value, cursor)
+    if (at < 0) continue
+    cursor = at + value.length
+    tr.addMark(at, cursor, mark)
+  }
+  return { ...next, content: tr.doc.toJSON().content }
+}
+
 /**
  * The new block's own formatting (from <pre>/<blockquote>/list parsing) wins
  * over inherited values. `first` = this is the first new block formatted from
@@ -123,6 +165,7 @@ export function inheritFrom(
   next: PmNode,
   opts: {
     anchor: boolean
+    cell?: boolean
     first: boolean
     equations: ProseMirrorNode[]
     styles?: StyleNames
@@ -167,7 +210,7 @@ export function inheritFrom(
   if (opts.anchor && old.attrs.sdtShell) attrs.sdtShell = old.attrs.sdtShell
   const control = opts.anchor && old.firstChild?.marks.find((m) => m.type.name === 'inlineSdt')
   const whole = control && old.children.every((node) => control.isInSet(node.marks))
-  const inherited = dominantTextStyle(old)
+  const inherited = !opts.cell && dominantTextStyle(old)
   const content = next.content?.map((child) => {
     if (child.type === 'docInlineMath') return keptEquation(opts.equations, child)
     if (whole) child = { ...child, marks: [...(child.marks ?? []), control.toJSON()] }
@@ -185,7 +228,8 @@ export function inheritFrom(
     }
   })
   const type = styled ? old.type.name : next.type
-  return { ...next, type, attrs, ...(content ? { content } : {}) }
+  const result = { ...next, type, attrs, ...(content ? { content } : {}) }
+  return opts.first && !whole ? keepControls(old, result) : result
 }
 
 /** The equations of a paragraph that a rewrite can keep. */
@@ -331,9 +375,12 @@ function inheritCellParagraph(old: ProseMirrorNode, next: PmNode, first: boolean
         : child,
     ),
   }
-  // paragraph attrs only: the text already carries the complete run marks
-  const styled = inheritFrom(old, plain, { anchor: false, first, equations: [] })
-  return { ...styled, content: plain.content }
+  return inheritFrom(old, plain, {
+    anchor: false,
+    first,
+    cell: true,
+    equations: first ? currentEquations(old) : [],
+  })
 }
 
 /**
@@ -384,7 +431,9 @@ function inheritCell(
     }
   }
   const content =
-    cellText(oldJson) === cellText(next)
+    cellText(oldJson) === cellText(next) &&
+    cellParagraphs(oldJson).map(inlineObjects).join() ===
+      cellParagraphs(next).map(inlineObjects).join()
       ? (oldJson.content ?? [])
       : rewriteCellContent(old, oldJson, cellParagraphs(next))
   return { type: oldJson.type, attrs, content }

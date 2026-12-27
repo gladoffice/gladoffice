@@ -13,6 +13,7 @@ import { CODE_BLOCK_PRESET } from '../../code-paragraph'
 import { equationBlockJson, inlineEquationNodeJson } from '../../editor/equation'
 import { safeLinkHref } from '../../editor/link-actions'
 import { listNumber, numberListItems } from '../../editor/list-starts'
+import type { KeptInline } from './serialize'
 
 // ---- restricted HTML fragment -> PmNode[] ----
 
@@ -92,7 +93,10 @@ const INLINE_MARK_TAGS: Record<string, string> = {
   strike: 'strike',
 }
 
-function parseInline(element: Node, marks: PmMark[]): PmNode[] {
+const takeInline = (el: Element, originals?: KeptInline) =>
+  originals?.get(el.getAttribute('data-keep') ?? '')?.shift()
+
+function parseInline(element: Node, marks: PmMark[], originals?: KeptInline): PmNode[] {
   const nodes: PmNode[] = []
   element.childNodes.forEach((child) => {
     if (child.nodeType === Node.TEXT_NODE) {
@@ -104,6 +108,11 @@ function parseInline(element: Node, marks: PmMark[]): PmNode[] {
     if (child.nodeType !== Node.ELEMENT_NODE) return
     const el = child as Element
     const tag = el.tagName.toLowerCase()
+    if (tag === 'img') {
+      const node = takeInline(el, originals)
+      if (node) nodes.push(node)
+      return
+    }
     if (tag === 'br') {
       nodes.push({ type: 'hardBreak' })
       return
@@ -112,7 +121,7 @@ function parseInline(element: Node, marks: PmMark[]): PmNode[] {
       // an unsafe target (javascript:, file:, ...) leaves the text unlinked
       const href = safeLinkHref(el.getAttribute('href'))
       const linked = href ? [...marks, { type: 'link', attrs: { href, rId: null } }] : marks
-      nodes.push(...parseInline(el, linked))
+      nodes.push(...parseInline(el, linked, originals))
       return
     }
     if (tag === 'formula') {
@@ -123,11 +132,11 @@ function parseInline(element: Node, marks: PmMark[]): PmNode[] {
     const markType = INLINE_MARK_TAGS[tag]
     if (markType) {
       const next = marks.some((m) => m.type === markType) ? marks : [...marks, { type: markType }]
-      nodes.push(...parseInline(el, next))
+      nodes.push(...parseInline(el, next, originals))
       return
     }
     // unknown inline tag (span etc.): keep its text content
-    nodes.push(...parseInline(el, marks))
+    nodes.push(...parseInline(el, marks, originals))
   })
   return nodes
 }
@@ -147,13 +156,14 @@ function parseList(
   ilvl: number,
   numIds: NumIds,
   out: PmNode[],
+  originals?: KeptInline,
 ): void {
   el.childNodes.forEach((child) => {
     if (child.nodeType !== Node.ELEMENT_NODE) return
     const item = child as Element
     const tag = item.tagName.toLowerCase()
     if (tag === 'ul' || tag === 'ol') {
-      parseList(item, tag === 'ol' ? 'ordered' : 'bullet', ilvl + 1, numIds, out)
+      parseList(item, tag === 'ol' ? 'ordered' : 'bullet', ilvl + 1, numIds, out, originals)
       return
     }
     if (tag !== 'li') return
@@ -168,7 +178,7 @@ function parseList(
     }
     let numbered = false
     const flush = () => {
-      const content = parseInline(inline, [])
+      const content = parseInline(inline, [], originals)
       inline.replaceChildren()
       if (!content.some((n) => n.type !== 'text' || n.text?.trim())) return
       out.push(
@@ -186,9 +196,16 @@ function parseList(
       flush()
       const block = part as Element
       if (block.matches('ul,ol')) {
-        parseList(block, block.localName === 'ol' ? 'ordered' : 'bullet', ilvl + 1, numIds, out)
+        parseList(
+          block,
+          block.localName === 'ol' ? 'ordered' : 'bullet',
+          ilvl + 1,
+          numIds,
+          out,
+          originals,
+        )
       } else if (block.localName === 'table') {
-        const table = parseTable(block)
+        const table = parseTable(block, originals)
         if (table) out.push(table)
       } else {
         inline.append(block)
@@ -204,7 +221,12 @@ function parseList(
 const FORMULA_SLOT = '\uFFFC'
 
 /** paragraphs of one table cell: <br> and nested <p>/<div> split paragraphs */
-function cellParas(cell: Element, bold: boolean): Pick<TableCell, 'paras' | 'richParas'> {
+function cellParas(
+  cell: Element,
+  bold: boolean,
+  objects: PmNode[],
+  originals?: KeptInline,
+): Pick<TableCell, 'paras' | 'richParas'> {
   const paras: string[] = []
   const formulas: Run[] = []
   let current = ''
@@ -223,7 +245,13 @@ function cellParas(cell: Element, bold: boolean): Pick<TableCell, 'paras' | 'ric
       const el = child as Element
       const tag = el.tagName.toLowerCase()
       if (tag === 'br') push()
-      else if (tag === 'formula') {
+      else if (tag === 'img') {
+        const node = takeInline(el, originals)
+        if (!node) return
+        objects.push(node)
+        formulas.push({ text: FORMULA_SLOT })
+        current += FORMULA_SLOT
+      } else if (tag === 'formula') {
         const latex = (el.textContent ?? '').trim()
         if (!latex) return
         formulas.push(...inlineToRuns([readFormula(latex, inlineEquationNodeJson)]))
@@ -253,7 +281,7 @@ function cellParas(cell: Element, bold: boolean): Pick<TableCell, 'paras' | 'ric
  * existing genXml branch of pmDocToSavePlan (patchTableCellTexts), so the
  * model row/col counts must mirror the generated grid.
  */
-function parseTable(el: Element): PmNode | null {
+function parseTable(el: Element, originals?: KeptInline): PmNode | null {
   const trs = Array.from(el.querySelectorAll('tr'))
   if (trs.length === 0) return null
   // A slot under a cell of several rows is an empty cell (null here), as a rewrite counts them.
@@ -285,10 +313,11 @@ function parseTable(el: Element): PmNode | null {
   const cols = Math.max(...rawRows.map((r) => r.length))
   if (cols === 0) return null
   const headerRow = rawRows[0].some((c) => c?.tagName.toLowerCase() === 'th')
+  const objects: PmNode[] = []
   const rows: TableCell[][] = rawRows.map((cells, r) => {
     const isHeader = headerRow && r === 0
     const row: TableCell[] = cells.map((cell) => ({
-      ...(cell ? cellParas(cell, isHeader) : { paras: [''] }),
+      ...(cell ? cellParas(cell, isHeader, objects, originals) : { paras: [''] }),
       ...(isHeader ? { bold: true, fill: TABLE_HEADER_FILL } : {}),
     }))
     while (row.length < cols)
@@ -300,7 +329,14 @@ function parseTable(el: Element): PmNode | null {
   // leaving the fixed-layout column grid to the browser — fragile against
   // spanning pagination widgets and different from what a save/reload shows
   const table: TableModel = { rows, colWidthsPct: Array.from({ length: cols }, () => 100 / cols) }
-  return tableModelToPmNode(table)
+  const result = tableModelToPmNode(table)
+  // Going through Word runs would discard picture attributes such as wrap distances.
+  if (objects.length)
+    for (const row of result.content!)
+      for (const cell of row.content!)
+        for (const p of cell.content!)
+          p.content = p.content?.map((n) => (n.text === FORMULA_SLOT ? objects.shift()! : n))
+  return result
 }
 
 /** <pre> -> mono/shaded paragraph; newlines preserved as hard breaks */
@@ -322,9 +358,9 @@ function parseCodeBlock(el: Element): PmNode | null {
 }
 
 /** <blockquote> -> indented gray paragraph with a left border */
-function parseBlockquote(el: Element): PmNode | null {
+function parseBlockquote(el: Element, originals?: KeptInline): PmNode | null {
   const mark: PmMark = { type: 'docTextStyle', attrs: { color: QUOTE_BLOCK_PRESET.color } }
-  const inline = parseInline(el, [mark])
+  const inline = parseInline(el, [mark], originals)
   if (inline.length === 0) return null
   return blockNode(
     'docParagraph',
@@ -342,6 +378,7 @@ export function parseHtmlFragment(
   raw: string,
   numIds: NumIds,
   onMathAsText?: (count: number) => void,
+  originals?: KeptInline,
 ): PmNode[] {
   let text = raw.trim()
   const fence = /```(?:html)?\s*([\s\S]*?)```/.exec(text)
@@ -378,26 +415,29 @@ export function parseHtmlFragment(
     const tag = el.tagName.toLowerCase()
     const headingMatch = /^h([1-6])$/.exec(tag)
     if (headingMatch) {
-      out.push(blockNode('docHeading', { level: Number(headingMatch[1]) }, parseInline(el, [])))
+      out.push(
+        blockNode('docHeading', { level: Number(headingMatch[1]) }, parseInline(el, [], originals)),
+      )
     } else if (tag === 'ul' || tag === 'ol') {
-      parseList(el, tag === 'ol' ? 'ordered' : 'bullet', 0, numIds, out)
+      parseList(el, tag === 'ol' ? 'ordered' : 'bullet', 0, numIds, out, originals)
     } else if (tag === 'table') {
-      const node = parseTable(el)
+      const node = parseTable(el, originals)
       if (node) out.push(node)
     } else if (tag === 'pre') {
       const node = parseCodeBlock(el)
       if (node) out.push(node)
     } else if (tag === 'blockquote') {
-      const node = parseBlockquote(el)
+      const node = parseBlockquote(el, originals)
       if (node) out.push(node)
     } else if (tag === 'formula') {
       pushFormula(el)
     } else {
-      const inline = parseInline(el, [])
+      const inline = parseInline(el, [], originals)
       if (tag === 'p' || inline.length > 0) out.push(blockNode('docParagraph', {}, inline))
     }
   })
-  return out
+  // blank paragraphs alone are no content: the tool refuses them, as it does an empty fragment
+  return out.some((n) => n.type !== 'docParagraph' || n.content?.length) ? out : []
 }
 
 const BLOCK_TAG = /<\/?(h[1-6]|p|div|ul|ol|li|table|thead|tbody|tr|th|td|pre|blockquote)\b/gi

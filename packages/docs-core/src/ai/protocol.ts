@@ -8,6 +8,7 @@ import { firstStrongDir } from '@gladoffice/platform/text-direction'
 import { effectiveBidi } from '../editor/direction'
 import {
   currentEquations,
+  inlineObjects,
   inheritFrom,
   inheritTableFormatting,
   sameBlockRole,
@@ -362,12 +363,12 @@ export function inheritBlockFormatting(
     // order lends its formatting but not its docxIndex
     const anchor = anchors && templates[j].at > lastAnchored
     if (anchor) lastAnchored = templates[j].at
-    // Inline controls, note marks and pictures have no spelling in the assistant's HTML.
     if (
       anchor &&
       templates[j].at === at &&
       old &&
       next.type !== 'docListItem' &&
+      inlineObjects(old.toJSON()) === inlineObjects(next) &&
       serializeBlocks([old.toJSON()], styles) === serializeBlocks([next], styles)
     )
       return old.toJSON()

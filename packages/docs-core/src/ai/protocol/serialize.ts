@@ -36,7 +36,29 @@ function wrapInlineText(raw: string, marks: PmMark[]): string {
   return text
 }
 
-function inlineAtomToHtml(node: PmNode): string {
+/** The inline objects of a range by the mark its HTML gives them; equal objects share one. */
+export type KeptInline = Map<string, PmNode[]>
+
+// Taken from the object itself: an assistant reads the whole document and rewrites one block of
+// it, so a number counted from the start of a range would name another object there.
+function keepMark(node: PmNode): string {
+  const { dataUrl, num: _num, ...attrs } = node.attrs ?? {}
+  const key = JSON.stringify([node.type, attrs, attrs.xml ? null : dataUrl])
+  let hash = 0x811c9dc5
+  for (let i = 0; i < key.length; i++) hash = Math.imul(hash ^ key.charCodeAt(i), 16777619)
+  return (hash >>> 0).toString(36)
+}
+
+function inlineAtomToHtml(node: PmNode, kept?: KeptInline): string {
+  if (
+    kept &&
+    node.type !== 'hardBreak' &&
+    !(node.type === 'docInlineMath' && inlineMathLatex(node.attrs))
+  ) {
+    const mark = keepMark(node)
+    kept.set(mark, [...(kept.get(mark) ?? []), node])
+    return `<img data-keep="${mark}">`
+  }
   if (node.type === 'hardBreak') return node.attrs?.softBreak ? ' ' : '<br>'
   if (node.type === 'docInlineMath') {
     // formulas round-trip as LaTeX (a file's read from its OMML); one without a LaTeX
@@ -69,7 +91,11 @@ export interface InlineSelection {
  * delimited by <sel>…</sel> (text nodes split at the boundaries). Every inline
  * node other than text is an atom, so it occupies exactly one position.
  */
-function inlineToHtml(content: PmNode[] | undefined, sel?: InlineSelection): string {
+function inlineToHtml(
+  content: PmNode[] | undefined,
+  sel?: InlineSelection,
+  kept?: KeptInline,
+): string {
   if (!content) return ''
   let html = ''
   let pos = 0
@@ -105,7 +131,7 @@ function inlineToHtml(content: PmNode[] | undefined, sel?: InlineSelection): str
       continue
     }
     boundary(pos)
-    if (!deleted) html += inlineAtomToHtml(node)
+    if (!deleted) html += inlineAtomToHtml(node, kept)
     pos += 1
   }
   boundary(pos)
@@ -161,7 +187,7 @@ function isQuoteParagraph(node: PmNode): boolean {
 const direction = (node: PmNode) =>
   node.attrs?.bidiVisual || effectiveBidi(node.attrs ?? {}) ? ' dir="rtl"' : ''
 
-function tableToHtml(table: PmNode): string {
+function tableToHtml(table: PmNode, kept?: KeptInline): string {
   const rows = table.content!.map((row) => {
     const cells = (row.content ?? []).map((cell) => {
       const tag = cell.type === 'docTableHeader' ? 'th' : 'td'
@@ -169,7 +195,7 @@ function tableToHtml(table: PmNode): string {
         Number(cell.attrs?.[key]) > 1 ? ` ${key}="${Number(cell.attrs![key])}"` : ''
       const paras = cell.content!.filter((p) => /^doc(?:Paragraph|ListItem)$/.test(p.type))
       const dir = paras[0] ? direction(paras[0]) : ''
-      const text = paras.map((p) => inlineToHtml(p.content)).join('<br>')
+      const text = paras.map((p) => inlineToHtml(p.content, undefined, kept)).join('<br>')
       return `<${tag}${span('colspan')}${span('rowspan')}${dir}>${text}</${tag}>`
     })
     return `<tr>${cells.join('')}</tr>`
@@ -187,6 +213,7 @@ export function serializeRangeToHtml(
   startIndex: number,
   endIndex: number,
   sel?: { from: number; to: number } | null,
+  kept: KeptInline = new Map(),
 ): string {
   const json = editor.getJSON() as PmNode
   const inlineSel = (i: number): InlineSelection | undefined => {
@@ -203,8 +230,13 @@ export function serializeRangeToHtml(
     const level = headingLevelOf(node.type, node.attrs, styles)
     return level ? { ...node, type: 'docHeading', attrs: { ...node.attrs, level } } : node
   })
-  return serializeBlocks(blocks, styles, inlineSel, (i) =>
-    isTrackedDeleted(editor.state.doc.child(startIndex + i)),
+  return serializeBlocks(
+    blocks,
+    styles,
+    inlineSel,
+    (i) => isTrackedDeleted(editor.state.doc.child(startIndex + i)),
+    undefined,
+    kept,
   )
 }
 
@@ -239,6 +271,7 @@ export function serializeBlocks(
   inlineSel?: (index: number) => InlineSelection | undefined,
   isDeleted?: (index: number) => boolean,
   block?: ExportMarkup['block'],
+  kept?: KeptInline,
 ): string {
   const parts: string[] = []
   // open lists, outermost first; a deeper item nests inside the item above it, whose
@@ -282,7 +315,7 @@ export function serializeBlocks(
   for (let i = 0; i < children.length; i++) {
     const node = children[i]
     const dir = direction(node)
-    const inline = () => targetsOf(node) + inlineToHtml(node.content, inlineSel?.(i))
+    const inline = () => targetsOf(node) + inlineToHtml(node.content, inlineSel?.(i), kept)
     const inCode = wasCode
     wasCode = false
     if (isDeleted?.(i)) {
@@ -314,7 +347,7 @@ export function serializeBlocks(
       }
     } else if (node.type === 'docTable') {
       flushList()
-      parts.push(targetsOf(node) + tableToHtml(node))
+      parts.push(targetsOf(node) + tableToHtml(node, kept))
     } else if (block) {
       flushList()
       parts.push(targetsOf(node) + block(node))

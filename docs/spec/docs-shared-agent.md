@@ -705,6 +705,17 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   `a rewritten paragraph keeps tabs and nonbreaking spaces`,
   `a changed cell keeps its leading and trailing blank paragraphs`,
   `a changed cell keeps its text spacing`.
+- In restricted HTML, `<img data-keep="…">` stands for an inline object, in cells too. Its
+  mark is made from the object, so it is the same whichever blocks are read. Plain and
+  tracked replacements take each original of the replaced blocks once, ignore unknown marks
+  and report omissions. A partial control
+  stays on its unchanged text.
+  `a word change keeps a picture in a paragraph and a cell`,
+  `a picture read with the whole document stays when its block alone is rewritten`,
+  `two pictures can trade places without changing text`,
+  `leaving out a picture deletes it and reports it`,
+  `Reject All restores the word and picture after a tracked rewrite`,
+  `a partial control stays on its text beside a changed word`.
 - A tracked rewrite, insertion or replacement is a plain edit under Track Changes with the agent's
   name, so it looks and settles as the same edit of a user (docs-word-fidelity.md, 10):
   `that writes in an empty paragraph leaves nothing after Reject All`.

@@ -3,6 +3,9 @@
 import { READ_UNITS } from '../length-units'
 import { OPS_JSON, READ_THEN_APPLY, type ToolSpec } from './tool-spec'
 
+const DOCS_INLINE =
+  ' Read the range with html enabled. For replace_blocks, copy each <img data-keep="…"> of the replaced blocks where its picture, note mark or other object belongs, unchanged, including in cells, or omit it to delete it.'
+
 /** The table's office tools: info, convert, create, docs, merge, pdf, sheets, slides and render (in table order). */
 export const OFFICE_TOOLS: ToolSpec[] = [
   {
@@ -226,7 +229,8 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Structure and text of a .docx (or .gladdoc) as 0-based blocks (paragraphs, headings, tables, images, charts), each with a 200-character preview; docs_apply ops target these indexes. Flags add comments, tracked changes, styles, sections, fields, notes or header/footer text; full gives whole block text, range narrows.',
+      'Structure and text of a .docx (or .gladdoc) as 0-based blocks (paragraphs, headings, tables, images, charts), each with a 200-character preview; docs_apply ops target these indexes. Flags add comments, tracked changes, styles, sections, fields, notes or header/footer text; full gives whole block text, range narrows.' +
+      DOCS_INLINE,
     positionals: [{ key: 'file', description: 'path of the .docx' }],
     options: [
       'password',
@@ -250,7 +254,8 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     description:
       'Edit a .docx (or .gladdoc, written back in its form) with a batch of ops, listed in guide("docs"): read guide("docs", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      'Block indexes inside one batch are live: after an insert adds two blocks, later indexes shift by two.',
+      'Block indexes inside one batch are live: after an insert adds two blocks, later indexes shift by two.' +
+      DOCS_INLINE,
     positionals: [{ key: 'file', description: 'path of the .docx' }],
     options: [
       {

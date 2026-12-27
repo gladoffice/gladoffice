@@ -70,6 +70,7 @@ import type {
   CommentAuthorMeta,
   ToolExecution,
 } from '../tools'
+import type { KeptInline } from '../protocol/serialize'
 import { editChart } from './edit-chart'
 import {
   fail,
@@ -209,8 +210,10 @@ export function executeSyncTool(
       const echo = toolEchoError(html) ?? contextMarkerError(html)
       if (echo) return fail(t('aiSumReplaceContent'), echo)
       let nodes: ReturnType<typeof parseHtmlFragment>
+      const originals: KeptInline = new Map()
+      serializeRangeToHtml(editor, range.start, range.end, null, originals)
       try {
-        nodes = parseHtmlFragment(html, numIds)
+        nodes = parseHtmlFragment(html, numIds, undefined, originals)
       } catch (e) {
         return fail(t('aiSumReplaceContent'), e instanceof Error ? e.message : String(e))
       }
@@ -229,8 +232,22 @@ export function executeSyncTool(
       )
       const replaced = [range.start, range.end].map((i) => blockNumber(editor.state.doc, i))
       replaceBlockRange(editor, range.start, range.end, nodes, track)
+      const omitted = new Map<string, number>()
+      for (const { type } of [...originals.values()].flat()) {
+        const name =
+          type === 'docInlineImage'
+            ? 'picture'
+            : type === 'docNoteRef'
+              ? 'note mark'
+              : 'inline object'
+        omitted.set(name, (omitted.get(name) ?? 0) + 1)
+      }
+      const warning = Array.from(
+        omitted,
+        ([name, n]) => ` ${n} ${name}${n === 1 ? ' was' : 's were'} left out.`,
+      ).join('')
       return {
-        output: `Replaced blocks ${replaced.join('-')} with ${nodes.length} block(s); the new blocks kept the replaced blocks' formatting.`,
+        output: `Replaced blocks ${replaced.join('-')} with ${nodes.length} block(s); the new blocks kept the replaced blocks' formatting.${warning}`,
         mutated: true,
         summary,
       }

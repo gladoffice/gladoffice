@@ -4,9 +4,10 @@
 
 export const HTML_RULES = [
   'The html tool input is a restricted HTML fragment. Rules:',
-  '- Only these tags are allowed: h1 h2 h3 h4 h5 h6 p ul ol li strong em u s a br table thead tbody tr th td pre code blockquote',
-  '- Tables: use <th> for the first (header) row; cells contain plain text only (<br> may split lines); nested tables / merged cells are not supported; once inserted the table is protected as a whole, only cell text remains editable',
-  '- Use <pre> for code samples (monospace font + shading, line breaks preserved); use <blockquote> for quotations (indent + left bar)',
+  '- Only these tags are allowed: h1 h2 h3 h4 h5 h6 p ul ol li strong em u s a br img formula table thead tbody tr th td pre code blockquote',
+  '- Tables: use <th> for the first (header) row; cells contain only text, <formula> and <img> (<br> may split lines); nested tables / merged cells are not supported',
+  '- <img data-keep=…> in the blocks you replace is a picture or note mark: copy it to its place; left out, it is deleted',
+  '- Use <pre> for code samples (line breaks kept); use <blockquote> for quotations',
   '- Use <formula>LaTeX</formula> for math (produces native Word equations): as a top-level block it becomes its own centered paragraph; placed inside <p>/<li>/<h*> text it is an inline formula flowing with the text, e.g. <p>From <formula>E = mc^2</formula> we know…</p>; supports common amsmath: \\frac \\sqrt super/subscripts \\sum \\int \\lim \\operatorname matrix, cases and aligned environments, \\mathbb \\mathbf \\text, Greek letters, arrows etc.; invalid LaTeX fails the whole call with the place of the error — fix and retry',
   '- Do not include <html>/<body>, markdown code fences, or explanatory text',
   "- <sel>…</sel> appears only in the context to mark the user's selection; it is not a tag you may write",
