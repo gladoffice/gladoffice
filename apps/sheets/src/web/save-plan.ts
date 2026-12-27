@@ -222,6 +222,7 @@ export async function planWorkbookChanges(
     request.filterStates.length ||
     request.pivotAdditions.length ||
     request.pivotRefreshUpdates.length ||
+    request.tableGrowth?.length ||
     request.tableAdditions.length
   if (!wholeSheetChanges && source.prepareRows) {
     const rows = new Map<string, number[]>()
@@ -264,6 +265,17 @@ export async function planWorkbookChanges(
     request.workbookProtectionState,
     protectedRangeStates,
     bulkConstantFills,
+    [],
+    [],
+    [],
+    null,
+    null,
+    null,
+    [],
+    request.tableGrowth?.map(({ sheetId, ...growth }) => ({
+      ...growth,
+      sheetName: resolveSheetName(sheetId),
+    })),
   )
   return source.finishPlan?.(plan) ?? plan
 }

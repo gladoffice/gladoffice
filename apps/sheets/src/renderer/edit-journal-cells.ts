@@ -477,7 +477,7 @@ export function journalSize(journal: EditJournal): number {
   for (const edit of journal.visualEdits.values()) {
     if (!isSheetRemoved(journal, edit.sheetId)) total += 1
   }
-  for (const table of journal.tableAdds) {
+  for (const table of [...journal.tableAdds, ...journal.tableGrowth]) {
     if (!isSheetRemoved(journal, table.sheetId)) total += 1
   }
   for (const pivot of journal.pivotAdds) {

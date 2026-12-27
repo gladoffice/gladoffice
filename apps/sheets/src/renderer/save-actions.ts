@@ -33,7 +33,7 @@ import {
 import { fileFormulaAt } from './file-cells'
 import { cellAreas, isHeld as held } from './held-cells'
 import { t } from './i18n/locale'
-import { deletedAsErrors } from './table-references'
+import { deletedAsErrors, toSaveTableGrowth } from './table-references'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import {
   collectCfStates,
@@ -132,6 +132,7 @@ export async function handleSave(
   const chartEdits = toSaveChartEdits(state.editJournal)
   const visualEdits = toSaveVisualEdits(withKeptSizes(ctx.univerRef.current, state))
   const visualAdditions = toSaveVisualAdds(state.editJournal)
+  const tableGrowth = toSaveTableGrowth(runtime!, state)
   const tableAdditions = toSaveTableAdds(state.editJournal)
   const pivotAdditions = toSavePivotAdds(state.editJournal).map((pivot) => {
     const sheet = runtime!.univerAPI.getActiveWorkbook()!.getSheetBySheetId(pivot.sourceSheetId)!
@@ -241,6 +242,7 @@ export async function handleSave(
     protectedRangeStates.length +
     visualAdditions.length +
     visualEdits.length +
+    tableGrowth.length +
     tableAdditions.length +
     pivotAdditions.length +
     sparklineAdditions.length
@@ -276,6 +278,7 @@ export async function handleSave(
       chartEdits,
       visualEdits,
       visualAdditions,
+      tableGrowth,
       tableAdditions: splitSave && heldTables.length > 0 ? [] : tableAdditions,
       pivotAdditions: splitSave && heldPivots.length > 0 ? [] : pivotAdditions,
       sheetOps,

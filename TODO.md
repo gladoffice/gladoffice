@@ -171,7 +171,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Found 2026-12-26. Slides: a slide pasted into another deck brings an embedded workbook, and a chart the editor only draws, as its picture only, and an editable chart with a new workbook of its values alone; so does a slide cut, saved and pasted back. — done 2026-12-26 (alpha/finds-n-1226): each object takes its own parts along, up to 20 MB on a slide (docs/spec/pptx-mapping.md, Objects of a pasted slide), and an object pasted without them is named by the save
     - [x] Found 2026-12-26. Slides: the rail pastes the slide copied before, after text was copied in another program. — done 2026-12-26 (alpha/finds-n-1226): a copied slide marks the clipboard as a copied box does, and the rail pastes through the canvas's own paste
     - [ ] Found 2026-12-26. PDF: a form whose check box has the value `☐` and an empty drawing (`FilledUpForm.pdf` of LibreOffice) is shown unchecked, where Poppler draws a cross; how Acrobat shows it is not known.
-    - [ ] Typing below a Sheets table leaves the new row out of totals, filters and calculated columns (`workbook-ops.ts`, `table-references.ts`).
     - [x] Blank or text cells in a chart series are cached as 0, so the line drops where Excel leaves a gap (chart-series.ts) — done, 9d896198f8
     - [ ] Sheets, rare: on a sheet whose rows without an element are hidden, a row inserted by hand right below the grid's last row is hidden like the rows a paste adds there (`sheet-listeners.ts`; known limit, 2026-12-26). Undo and Redo of a paste past the grid's end leave as many extra empty cells below it in the save, on every sheet.
     - [x] The data validation panel accepts a list over 255 characters, a prompt of 300 or a title of 40, which the assistant refuses — done, 31f48b1e25
@@ -188,6 +187,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Sheets: a running total between table references is held, not computed — done, e0fb635eb6, 0acfe56b43
     - [x] Sheets: Remove Duplicates, Sort and Convert to Values read held values without a warning — done, 457b78e0da
     - [ ] Sheets keeps fixed multi-cell arrays at their saved values after edits. The reader gives them the same `arrayRef` as dynamic spills (`formula-cache.ts`).
+    - [ ] Sheets, small: a sheet duplicated after one of its tables of the file grew by typing (2026-12-27) holds the row or column, but its copy of the table ends where the file's did (`toSaveTableGrowth`).
     - [ ] In Sheets, typing `=INDIRECT("Items[Cost]")` gives `#REF!` because `INDIRECT` cannot resolve a table column (`formula-excel-fixes.ts`).
     - [x] Sheets panels: a date typed as a limit (`1.5` in German is 1 May, as in a cell) shows as a date, no longer as its serial number 46143, when a filter condition, a conditional format or a decimal rule is opened again over cells of dates (2026-12-26). The alert at a refused cell still writes the number.
     - [ ] Decide whether Sheets should recalculate a held formula automatically when a missing name, table or function becomes available (`formula-cache.ts`).

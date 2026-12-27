@@ -11,6 +11,8 @@ import { formatSheetQualifier } from '@gladoffice/xlsx-gateway/glad/sheet-refere
 import { editTableReferences, tableRequest } from '@gladoffice/xlsx-gateway/glad/table-references'
 import { START_MUTATION } from './calc-options'
 import { resolveDuplicateSource, type EditJournal } from './edit-journal'
+import { timeOf } from './edit-journal-moves'
+import { takeColumnName } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { engineChanged } from './formula-parser'
 import { nameNow } from './moved-file-state'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
@@ -18,7 +20,7 @@ import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 type TableNow = ReturnType<typeof tablesNow>[number]
 /** The column of the sheet a name stands for; null when it is deleted. */
 type Column = readonly [name: string, at: number | null]
-interface EngineTable extends TableNow {
+type EngineTable = TableNow & {
   readonly sheet: string
   readonly columns: ReadonlyMap<string, number | null>
   /** every header is a text of its own, so the save names no column otherwise than the grid */
@@ -29,13 +31,25 @@ interface EngineTable extends TableNow {
 let tables: ReadonlyMap<string, EngineTable> = new Map()
 
 /** Where a table of the file and each of its columns stand; null when they are deleted. */
-function placeNow({ sheets, structuralOps }: EditJournal, sheetId: string, range: Area) {
+function placeNow(
+  { sheets, structuralOps, tableGrowth }: EditJournal,
+  sheetId: string,
+  range: Area,
+  name: string,
+) {
   let area: Area | null = sheets.removed.has(sheetId) ? null : range
   let columns = Array.from({ length: range.endColumn - range.startColumn + 1 }, (_, at) => {
     const column = range.startColumn + at
     return { ...range, startColumn: column, endColumn: column } as Area | null
   })
-  for (const op of structuralOps.get(sheetId) ?? []) {
+  const growth = tableGrowth.filter((g) => g.sheetId === sheetId && g.name === name)
+  for (const op of [...(structuralOps.get(sheetId) ?? []), null]) {
+    while (area && growth.length && (!op || growth[0]!.after < timeOf(op))) {
+      const step = growth.shift()!
+      area = { ...area, endRow: area.endRow + step.rows, endColumn: area.endColumn + step.columns }
+      if (step.rows) columns = columns.map((c) => c && { ...c, endRow: c.endRow + step.rows })
+    }
+    if (!op) break
     const after: Area | null = area && shiftCellArea(area, [op])
     if (!area || !after) return null
     // cells that move by themselves take the table along only when they are all of it
@@ -49,15 +63,40 @@ function placeNow({ sheets, structuralOps }: EditJournal, sheetId: string, range
 const fileTables = ({ file, editJournal }: LazyWorkbookState, source?: string, sheetId = source!) =>
   (file.sheets.find(({ id }) => id === source)?.tables ?? []).map(
     ({ name = '', range, columns = [], calculatedColumns, headerRowCount, totalsRowCount }) => {
-      const now = placeNow(editJournal, sheetId, range)
+      const now = placeNow(editJournal, sheetId, range, name)
       const counts = { headers: headerRowCount, totals: totalsRowCount ?? 0 }
       const known = columns.map(
         (column, at) => [decodeXlsxEscapes(column), now?.columns[at] ?? null] as Column,
       )
       const calculated = (calculatedColumns ?? []).flatMap((at) => now?.columns[at] ?? [])
-      return { name, sheetId, area: now?.area, ...counts, known, calculated, isNew: false }
+      return { name, sheetId, range, area: now?.area, ...counts, known, calculated, isNew: false }
     },
   )
+
+// The gateway applies growth after all structural edits.
+export function toSaveTableGrowth(runtime: UniverRuntime, state: LazyWorkbookState) {
+  const journal = state.editJournal
+  const sheets = new Set(journal.tableGrowth.map((g) => g.sheetId))
+  return [...sheets].flatMap((sheetId) =>
+    fileTables(state, resolveDuplicateSource(journal, sheetId), sheetId).flatMap(
+      ({ name, range, area, headers, known }) => {
+        if (!area) return []
+        const base = shiftCellArea(range, journal.structuralOps.get(sheetId) ?? [])
+        if (!base) return []
+        const appendRows = area.endRow - base.endRow
+        if (!appendRows && area.endColumn === base.endColumn) return []
+        const sheet = runtime.univerAPI.getActiveWorkbook()!.getSheetBySheetId(sheetId)!.getSheet()
+        const taken = new Set(known.map(([text]) => text.toLowerCase()))
+        const appendColumns = []
+        for (let c = base.endColumn + 1; c <= area.endColumn; c++) {
+          const text = headers ? String(sheet.getCellRaw(area.startRow, c)?.v ?? '').trim() : ''
+          appendColumns.push(takeColumnName(text, taken))
+        }
+        return [{ sheetId, name, appendRows, appendColumns }]
+      },
+    ),
+  )
+}
 
 const sessionTables = ({ editJournal }: LazyWorkbookState) =>
   editJournal.tableAdds.map(({ sheetId, name, area, columnNames }) => ({

@@ -51,6 +51,7 @@ export const REQUEST_OPERATIONS: {
   chartEdits: (request) => some(request.chartEdits.length, 'chart'),
   visualEdits: (request) => some(request.visualEdits.length, 'visual'),
   visualAdditions: (request) => some(request.visualAdditions.length, 'visual'),
+  tableGrowth: (request) => some(request.tableGrowth?.length, 'edit-table'),
   tableAdditions: (request) => some(request.tableAdditions.length, 'add-table'),
   pivotAdditions: (request) => some(request.pivotAdditions.length, 'add-pivot'),
   pivotCacheRefreshPaths: (request) => some(request.pivotCacheRefreshPaths.length, 'refresh-pivot'),

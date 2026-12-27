@@ -3551,6 +3551,17 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
   `tables stand on the screen where the file has them, and are back with Undo` (columns deleted
   while another sheet is open too), `a table made in this session goes from the screen without`
   its header row or all its rows of data.
+  Typing or pasting against the bottom or right edge takes the empty strip into the table as a
+  separate Undo step. Totals stop downward growth. Data, merges, tables and PivotTables block it.
+  A formula below that reads the table stays outside it. Later moves act on the grown area.
+  The save appends only the remaining difference after moves, using the current headers.
+  Only grid entries grow tables. A new column takes its header text or the first free ColumnN.
+  Acceptance (table-growth.test.ts): `typing grows a table and Undo keeps the entry`,
+  `a session table takes a header and names the next column`, `paste grows by two rows`,
+  `totals and occupied edges stop growth`, `file columns grow only across empty cells`,
+  `delete the grown row`, `insert above the grown row`, `insert in the middle`, `delete in the middle`,
+  `delete the grown column`, `rename the grown column`, `grow before and after an insert above`,
+  `grow a moved table and insert above its last row`, `sort the grown table`, `a SUM below stays outside: =SUM(B2:B10)`.
   Rows inserted into a table of the file have the formulas of its calculated columns, in the same
   Undo step, by the rule of `sheet apply addTableRow` (`calculatedSource`): the formula of the row
   of data directly above, else directly below, else none. The reader says which columns have a

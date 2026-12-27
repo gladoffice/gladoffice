@@ -5,6 +5,7 @@ import {
   CommandType,
   IUniverInstanceService,
   Rectangle,
+  type IRange,
   type IMutation,
   type IMutationInfo,
   type Workbook,
@@ -19,6 +20,7 @@ import { hiddenRowsInfo } from './univer-sync/row-properties'
 import { applyTableBanding } from './univer-sync/table-pivot-styling'
 
 type Place = { readonly unitId: string; readonly subUnitId: string }
+export { ID as RESTRIPE }
 const ID = 'gladoffice.mutation.restripe-table'
 
 export const restripe = (at: Place, move: Move | undefined): IMutationInfo[] =>
@@ -36,7 +38,12 @@ export function restripeRows(at: Place, moves: readonly Move[], undo = false): I
 export const restripeMutation = (stateRef: {
   readonly current: LazyWorkbookState | null
 }): IMutation<
-  Place & { readonly move: Extract<Move, { kind: 'sort' | 'insert' | 'delete' }>; split?: boolean }
+  Place & {
+    readonly move:
+      | Extract<Move, { kind: 'sort' | 'insert' | 'delete' }>
+      | { kind: 'edge'; area: IRange; undo: boolean }
+    split?: boolean
+  }
 > => ({
   id: ID,
   type: CommandType.MUTATION,
@@ -55,7 +62,7 @@ export const restripeMutation = (stateRef: {
       const range = now.get(table.name ?? '')
       if (!range) continue
       let area: typeof range
-      if (move.kind === 'sort') {
+      if (move.kind === 'sort' || move.kind === 'edge') {
         const overlap = Rectangle.getIntersects(move.area, range)
         if (!overlap) continue
         area = overlap
@@ -82,6 +89,7 @@ export const restripeMutation = (stateRef: {
           const cell = sheet.getCellRaw(row, startColumn + at)
           const key =
             move.kind !== 'sort' &&
+            move.kind !== 'edge' &&
             !table.filterActive &&
             startRow + i !== range.endRow &&
             typeof cell?.s !== 'object'
@@ -96,7 +104,8 @@ export const restripeMutation = (stateRef: {
           return sample
         }),
       )
-      applyTableBanding(shown, area, [{ ...table, range }], hiddenRowsInfo(state, subUnitId))
+      if (move.kind !== 'edge' || !move.undo)
+        applyTableBanding(shown, area, [{ ...table, range }], hiddenRowsInfo(state, subUnitId))
       cells.forEach((line, at) =>
         line.forEach((sample, column) => {
           const place = [from[at]!, startColumn + column] as const

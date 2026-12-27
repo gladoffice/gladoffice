@@ -682,6 +682,14 @@ export const workbookSaveRequestSchema = z
     visualEdits: z.array(workbookVisualEditSchema),
     visualAdditions: z.array(workbookVisualAddSchema),
     tableAdditions: z.array(workbookTableAddSchema),
+    tableGrowth: z
+      .array(
+        workbookTableAddSchema.pick({ sheetId: true, name: true }).extend({
+          appendRows: z.number().int().nonnegative(),
+          appendColumns: z.array(z.string()),
+        }),
+      )
+      .optional(),
     pivotAdditions: z.array(workbookPivotAddSchema),
     sheetOps: z.array(workbookSheetOpSchema),
     /// Final tab order (Univer sheet ids); required with any sheet op.

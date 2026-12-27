@@ -36,7 +36,13 @@ import {
   FormulaRefRangeService,
   SheetInterceptorService,
 } from '@univerjs/preset-sheets-core'
-import { SetRangeValuesMutation, discreteRangeToRange, type IDiscreteRange } from '@univerjs/sheets'
+import {
+  SetRangeValuesCommand,
+  type ISetRangeValuesCommandParams,
+  SetRangeValuesMutation,
+  discreteRangeToRange,
+  type IDiscreteRange,
+} from '@univerjs/sheets'
 import { ISheetClipboardService, PREDEFINED_HOOK_NAME_PASTE } from '@univerjs/sheets-ui'
 import {
   AddDataValidationMutation,
@@ -53,7 +59,6 @@ import {
   AddSheetTableMutation,
   DeleteSheetTableMutation,
   SetSheetTableMutation,
-  TableColumnDataTypeEnum,
   type ISetSheetTableMutationParams,
   TableManager,
 } from '@univerjs/preset-sheets-table'
@@ -74,6 +79,8 @@ import {
   MOVE_RANGE_COMMAND,
   NOTE_MUTATIONS,
 } from './app-constants'
+import { edgeGrowth, tableColumn } from './table-growth'
+import { takeColumnName } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { calculatedCells, sessionColumns } from './calculated-columns'
 import { inverseOf } from './edit-journal-moves'
 import { KeepFilteredRows, keepFilteredRows } from './filter-moves'
@@ -355,7 +362,12 @@ export function refuseTablePaste(
         return false
       }
     }
-    return paste.call(this, data, target, type, source)
+    const grow =
+      source?.copyType !== 'CUT' &&
+      edgeGrowth(runtime, state.current, target.subUnitId, discreteRangeToRange(target.pastedRange))
+    const ok = paste.call(this, data, target, type, source)
+    if (ok && grow) grow()
+    return ok
   }
 }
 
@@ -424,11 +436,20 @@ export function installLineMoves(
   /** the command the plugins are asked about */
   let current: (GridMove & { session: ReturnType<typeof sessionColumns> }) | undefined
   installFormulaMoves(runtime, () => current, follows)
+  let grow: (() => void) | undefined
+  const after = injector.get(ICommandService).onCommandExecuted(({ id }) => {
+    if (id === SetRangeValuesCommand.id) grow?.()
+  })
   // Univer hands the deletes on without the sheet they were asked for; a dragged row has none
   let asked: string | undefined
   const listener = runtime.univerAPI.addEvent(
     runtime.univerAPI.Event.BeforeCommandExecute,
     ({ id, params }) => {
+      if (id === SetRangeValuesCommand.id) {
+        const { redoUndoId, range, subUnitId } = params as ISetRangeValuesCommandParams
+        grow =
+          redoUndoId && range ? edgeGrowth(runtime, state.current, subUnitId!, range) : undefined
+      }
       if (id.startsWith('sheet.command.'))
         asked = (params as { subUnitId?: string } | undefined)?.subUnitId
     },
@@ -490,19 +511,10 @@ export function installLineMoves(
         ),
       )
       const header: Record<number, { v: string }> = {}
-      let n = 1
       op.columnsJson = Array.from({ length: op.count }, (_, i) => {
-        while (taken.has(`column${n}`)) n++
-        const displayName = `Column${n++}`
+        const displayName = takeColumnName('', taken)
         header[op.index + i] = { v: displayName }
-        return {
-          id: generateRandomId(),
-          displayName,
-          dataType: TableColumnDataTypeEnum.String,
-          formula: '',
-          meta: {},
-          style: {},
-        }
+        return tableColumn(displayName)
       })
       rules.redos.push({
         id: SetRangeValuesMutation.id,
@@ -568,6 +580,7 @@ export function installLineMoves(
   )
   return toDisposable(() => {
     for (const command of commands) command.dispose()
+    after.dispose()
     listener.dispose()
     interceptors.onCommandExecute = own
   })
