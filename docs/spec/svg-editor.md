@@ -1218,8 +1218,7 @@ gradient spans the path itself`.
     clone is (`a clone is where the source has it, whatever its viewBox`).
   - Where they cannot (a clip, mask or filter of the clone's own, which is measured from its `x`
     and `y`, an animation of these, or one in `em` or `ex`), the original is kept as it was
-    written, a kept layer. Limit: a group's `font-size` goes onto its texts, so an `em` of a clone
-    in that group is not of it.
+    written, a kept layer.
   - A clone's own fill or stroke shows where its original sets none. So in what a clone shows, a
     paint nothing sets, from the element up to the root, stays unset, as in the groups around it
     (`a black its group says stays when that group goes`): the model holds what the original
@@ -1228,10 +1227,11 @@ gradient spans the path itself`.
     paint is on its canvas element too, as in the file, for a clone in it (`a clone has the paint
 the source gives it`, `an unset fill the user sets reaches the original and its clones, as SVG
 has it`).
-  - Limit: what an original inherits from a painted group outside it (one that says black, too, as
-    a new group's markup does) is written on it, so a clone elsewhere shows that paint and not
-    its own; so is a stroke width and a font a clone sets anew. A
-    clone's own gradient in user space starts at the original's `x` and `y`. A paint set on
+  - An original stays as written, a kept layer, where a clone stands in another style than it
+    does: another paint, stroke or font around it (`an unrelated edit keeps each use’s inherited
+style`). Where both stand in the same style the original can be edited (`an original stays
+editable where its clone stands in the same style`).
+  - Limit: a clone's own gradient in user space starts at the original's `x` and `y`. A paint set on
     a group reaches the unset layers of a clone's original in it, which the model does not show.
   - Limit: the same move is not taken back in a `<textPath>` or `<mpath>` that names a path at the
     root, nor for a root with a `transform`.

@@ -534,15 +534,19 @@ export function propertyValue(
   return declarations.get(name) ?? element.getAttribute(name)
 }
 
-/** Whether the element or one around it, up to the root, sets a property it inherits. */
-export function isSet(element: Element, name: string, context: ImportContext): boolean {
+/** What the element or the nearest one around it, up to the root, sets a property to. */
+export function setValue(element: Element, name: string, context: ImportContext): string | null {
   const quiet = { ...context, warnings: createWarningList() }
   for (let at: Element | null = element; at; at = at.parentElement) {
     const value = propertyValue(at, elementDeclarations(at, quiet), name)
-    if (value !== null && value.trim().toLowerCase() !== 'inherit') return true
+    if (value !== null && value.trim().toLowerCase() !== 'inherit') return value.trim()
   }
-  return false
+  return null
 }
+
+/** Whether the element or one around it, up to the root, sets a property it inherits. */
+export const isSet = (element: Element, name: string, context: ImportContext): boolean =>
+  setValue(element, name, context) !== null
 
 function inheritedValue(value: string | null, fallback: string): string {
   return value === null || value.trim().toLowerCase() === 'inherit' ? fallback : value.trim()

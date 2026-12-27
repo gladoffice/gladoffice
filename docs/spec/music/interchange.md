@@ -690,7 +690,9 @@ already has one`). Words "a tempo" and "Tempo I" / "Tempo primo" with no tempo c
   piano's left hand follows the dynamics written once between the staves. On a percussion
   staff a `soundLevel` reaches every instrument, as a dynamic does.
 - Repeats, ending spans, navigation, pedal, wedges and articulations retain their
-  schema 2 meaning. A transposing part's key signature is a written one: the importer reads
+  schema 2 meaning. A tie into alternate endings stops in each ending reached in play order
+  (`musicxml keeps a tie into both endings through gladmusic and playback`).
+  A transposing part's key signature is a written one: the importer reads
   the part's `transpose` first and stores the concert key (a B♭ clarinet's D major is C
   major), so parts that agree in sound raise no `conflicting key` (2026-12-11; pitches are
   stored sounding as before; `music MusicXML takes a transposing part’s written key as its

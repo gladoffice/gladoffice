@@ -3601,8 +3601,9 @@ the ZIP is made and clears it after` (`tests/frames-export.test.ts`).
     unasked (2026-12-24; `tests/open-notices.test.ts`: `a lossless WebP saves lossless, a lossy
 one as the canvas writes it`).
   - **PNG: Colors**, Full color (the default: lossless, as before), 256, 128, 64, 32 or 16,
-    and **Dithering** (off; Floyd–Steinberg). A palette is gifenc's quantizer (already used
-    for GIF), written by our own indexed PNG writer (`src/formats/png-indexed.ts`: PLTE, tRNS
+    and **Dithering** (off, Floyd–Steinberg). PNG and GIF keep exact colors when they fit,
+    counting transparency as one GIF entry per frame. Only overflow uses gifenc and optional
+    dithering. PNG uses our indexed writer (`src/formats/png-indexed.ts`, PLTE, tRNS
     for the palette's alpha, 1-, 2-, 4- or 8-bit indices, deflate through fflate).
   - **GIF: Colors** 256 (default), 128, 64, 32 or 16 a frame, **Dithering** (off), and for
     an animation the **Frame delay** in ms (default 100). A GIF opened with its frames keeps
@@ -3626,6 +3627,7 @@ second layer saves as one picture, until a Frame delay is chosen`), an AI's Save
     the CLI write PNG, PSD, TIFF, TGA and BMP at their defaults), so none is added.
     Acceptance (`tests/save-dialogs.test.ts`): `an AI Save As JPEG takes the last quality
 without the dialog`, `the save options are remembered per type and an AI save takes them`;
+    (`tests/gif-frames.test.ts`): `GIF keeps exact colors and transparency per frame`;
     (`tests/save-options.test.ts`): `an indexed PNG reads back with at most the chosen number
 of colors`, `fewer colors make a smaller PNG and GIF`, `dithering mixes palette colors`,
     `GIF frame delays survive open, save and open`, `a GIF without original timing takes the

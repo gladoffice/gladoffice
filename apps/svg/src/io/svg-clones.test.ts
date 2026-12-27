@@ -4,6 +4,8 @@
  * canvas and in the saved file, by pixels.
  */
 import { describe, expect, it } from 'vitest'
+import { applySvgOpsWith } from '../agent/svg-ops'
+import { serializeSvgFile } from './svg-file'
 import { forAll, SetNodePropsCommand } from '../store/commands'
 import { UngroupCommand } from '../store/structure-commands'
 import { canvas, difference, svg, usePixels } from './canvas-testing'
@@ -101,4 +103,45 @@ describe('clones', () => {
       expectSame(svg(body.replaceAll('"-', '"'), '-3 7'))
     },
   )
+})
+
+it('an unrelated edit keeps each use’s inherited style', () => {
+  const body =
+    '<g fill="red" stroke="orange" stroke-width="3" font-family="serif" font-size="16" opacity=".8"><g id="dot"><circle cx="15" cy="50" r="10"/><text y="85">A</text></g></g>' +
+    '<use x="35" xlink:href="#dot" fill="blue" stroke="green" font-family="sans-serif"/><use x="70" href="#dot" fill="green"/>'
+  const edited = applySvgOpsWith(importSvg(svg(body)).project, [
+    { op: 'addRect', x: 1, y: 1, width: 2, height: 2 },
+  ])
+  if (!('project' in edited)) throw new Error(JSON.stringify(edited))
+  const saved = serializeSvgFile(edited.project)
+  expect(difference(svg(body), saved)).toBeLessThan(5)
+  const doc = new DOMParser().parseFromString(saved, 'image/svg+xml')
+  expect(doc.querySelector('#dot')!.outerHTML).not.toMatch(
+    / (fill|stroke|font-family|font-size|opacity)=/,
+  )
+  expect(doc.querySelector('g[font-family="serif"]')?.getAttribute('font-size')).toBe('16')
+})
+
+it('two uses inherit font sizes from their own groups', () => {
+  const { project } = importSvg(
+    svg(
+      '<text id="word">A</text><g font-size="12"><use href="#word"/></g><g font-size="24"><use href="#word" x="30"/></g>',
+    ),
+  )
+  const doc = new DOMParser().parseFromString(serializeSvgFile(project), 'image/svg+xml')
+  expect(doc.querySelector('#word')!.hasAttribute('font-size')).toBe(false)
+  expect(
+    Array.from(doc.querySelectorAll('use'), (u) =>
+      u.closest('g[font-size]')?.getAttribute('font-size'),
+    ),
+  ).toEqual(['12', '24'])
+})
+
+it('an original stays editable where its clone stands in the same style', () => {
+  const { project } = importSvg(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" font-family="serif"><g stroke="red"><rect id="box" width="9" height="9"/><text id="word" y="40">A</text><use href="#box" x="20"/><use href="#word" x="20"/></g></svg>`,
+  )
+  const types = Object.values(project.nodes).map((node) => node.type)
+  expect(types).toContain('rect')
+  expect(types).toContain('text')
 })

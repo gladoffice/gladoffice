@@ -139,6 +139,14 @@ function collectAttrs(
   }
   const display = propertyValue(element, declarations, 'display')
   if (display !== null && display.trim() !== 'none') keep('display', display)
+  if (element.localName === 'g' && context.cloned.has(element)) {
+    // Kept originals need the group's own typography and stroke parts to inherit.
+    for (const name of MAPPED_PROPERTIES) {
+      if (!/^(font-|text-anchor|stroke-)/.test(name)) continue
+      const value = propertyValue(element, declarations, name)
+      if (value !== null) keep(name, value)
+    }
+  }
   const setsCustom = [...declarations.keys()].some((property) => property.startsWith('--'))
   for (const name of ['fill', 'stroke'] as const) {
     // a var() computes where it is declared: an inherited one is not copied where it would

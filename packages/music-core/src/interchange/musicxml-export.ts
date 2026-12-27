@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** MusicXML 4.0 serialization; generated accompaniment is materialized from arrange(). */
-import { arrange } from '../arrange'
+import { arrange, playOrder } from '../arrange'
 import { rampBars } from '../arrange-tempo'
 import {
   DRUM_PRESETS,
@@ -77,6 +77,7 @@ export interface ExportBar {
   timeSig: TimeSig
   ticks: number
   sectionStart?: true
+  endingFrom?: Bar
 }
 function writtenBars(doc: MusicDoc, report: InterchangeNote[]): ExportBar[] {
   if (doc.sections.length !== 1 || doc.form.length !== 1 || doc.form[0] !== doc.sections[0]?.id)
@@ -88,11 +89,21 @@ function writtenBars(doc: MusicDoc, report: InterchangeNote[]): ExportBar[] {
     const section = doc.sections.find((s) => s.id === id)
     if (!section) throw new Error(`MusicXML: missing section ${id}`)
     const contexts = sectionContexts(doc, section)
-    return section.bars.map((bar, i) => ({
+    const written: ExportBar[] = section.bars.map((bar, i) => ({
       bar: structuredClone(bar),
       ...contexts[i]!,
       ...(i === 0 && { sectionStart: true as const }),
     }))
+    // Alternate endings share the tie from the last bar played before the fork.
+    if (section.bars.some((bar) => bar.ending)) {
+      let previous: Bar | undefined
+      for (const { index } of playOrder(section.bars)) {
+        const entry = written[index]!
+        if (entry.bar.ending && previous) entry.endingFrom = previous
+        previous = entry.bar
+      }
+    }
+    return written
   })
 }
 /** Materialize one written occurrence at a time so repeats remain written for notes tracks. */
@@ -567,7 +578,10 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
               ei > 0
                 ? ve[ei - 1]
                 : bi > 0
-                  ? voiceEvents(bars[bi - 1]!.bar.notes[track.id] ?? [], voice).at(-1)
+                  ? voiceEvents(
+                      (bars[bi]!.endingFrom ?? bars[bi - 1]!.bar).notes[track.id] ?? [],
+                      voice,
+                    ).at(-1)
                   : undefined
             const stopping = incoming ? tiedPitches(incoming) : []
             const starting = tiedPitches(e)

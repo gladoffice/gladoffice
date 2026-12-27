@@ -7,7 +7,9 @@ import {
   createWarningList,
   elementDeclarations,
   lengthValue,
+  MAPPED_PROPERTIES,
   propertyValue,
+  setValue,
   type ImportContext,
 } from './svg-import-style'
 import { addressOf, isSvgElement } from './svg-preserve'
@@ -44,6 +46,22 @@ function readsPlace(use: Element, context: ImportContext): boolean {
 }
 
 /**
+ * Whether the clone stands in another style than its original does. The model writes what an
+ * original inherits on the original itself, where it would win over the clone's; a paint that
+ * nothing sets for the original stays unset there.
+ */
+function inheritsOtherwise(use: Element, original: Element, context: ImportContext): boolean {
+  const own = elementDeclarations(original, { ...context, warnings: createWarningList() })
+  return [...MAPPED_PROPERTIES].some((name) => {
+    if (name === 'opacity' || name === 'display' || propertyValue(original, own, name) !== null)
+      return false
+    const around = setValue(original.parentElement!, name, context)
+    if (around === null && (name === 'fill' || name === 'stroke')) return false
+    return around !== setValue(use, name, context)
+  })
+}
+
+/**
  * Makes the drawing's clones ready before its layers are read: what they show is noted, and
  * where they are is set right.
  *
@@ -58,6 +76,10 @@ export function readClones(
 ): void {
   const { root, measureBBox } = context.preservation
   const all = clonesOf(root)
+  for (const { use, original } of all) {
+    for (let at = use.parentElement; at; at = at.parentElement) context.cloned.add(at)
+    if (inheritsOtherwise(use, original, context)) context.keptOriginals.add(original)
+  }
   for (const original of new Set(all.map((clone) => clone.original))) {
     for (const element of Array.from(original.getElementsByTagName('*')))
       context.cloned.add(element)
