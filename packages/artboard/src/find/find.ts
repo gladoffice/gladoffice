@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Find and Replace (docs/spec/editors.md, Find and Replace): every text of the document,
 // text boxes, grouped text and table cells, in page order.
-import { composedText } from '@gladoffice/platform/composed-text'
+import { composedText, WORD_CHAR } from '@gladoffice/platform/composed-text'
 import { replaceRange } from '../text/runs'
 import type { ArtboardDocument, CanvasElement, TextElement } from '../types'
 import { cellBoxes, cellId, cellText, editCellText } from '../utils/table'
@@ -24,7 +24,7 @@ function findPattern(query: string, o: FindOptions = {}): RegExp | null {
   if (!query) return null
   const body = query.normalize('NFC').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   return new RegExp(
-    o.wholeWords ? `(?<![\\p{L}\\p{N}_])${body}(?![\\p{L}\\p{N}_])` : body,
+    o.wholeWords ? `(?<!${WORD_CHAR.source})${body}(?!${WORD_CHAR.source})` : body,
     `gu${o.matchCase ? '' : 'i'}`,
   )
 }

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
+export const WORD_CHAR = /[\p{L}\p{M}\p{N}_]/u
+
 /** a character with the marks on it, or a Korean syllable written in its letters */
 const CLUSTER =
   /[\u1100-\u1112][\u1161-\u1175]?[\u11a8-\u11c2]?\p{M}*|[\uac00-\ud7a3][\u11a8-\u11c2]?\p{M}*|[^]\p{M}*/gu

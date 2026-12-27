@@ -205,6 +205,8 @@ it('whole words end at letters and digits, but in a script without spaces anywhe
   expect(['5', 'flat 5', '5.', '第5条', '(5)'].every((text) => holds('5', text))).toBe(true);
   expect(['1500.00', '15', 'A5', '5ème'].some((text) => holds('5', text))).toBe(false);
   expect(holds('Lee', 'Leeds')).toBe(false);
+  expect(holds('بل', 'من قِبل')).toBe(false);
+  expect(holds('สมชาย', 'พี่สมชายมา')).toBe(true);
   expect(holds('Müller', 'Frau Müller-Lüdenscheidt')).toBe(true);
   expect(holds('Иванов', 'Иванова')).toBe(false);
   expect(holds('王小明', '客户王小明先生')).toBe(true);

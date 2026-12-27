@@ -48,6 +48,7 @@ deleted in the pane` (E2E), `a comment's time follows the app language, live`,
   the canvas searches every text of the document, text boxes, grouped text and table
   cells, page by page. Enter and Shift+Enter (or the arrows) go to the next and previous
   match: its page opens and its element is selected. Match case and Whole words only.
+- In Docs, Slides and Design, a combining mark continues the word before it.
 - An accented letter is found however its accent is stored, in one character or in two
   (`é`; macOS file names have two), here and in Docs (`composedText`,
   `@gladoffice/platform/composed-text`). A match is a range of the text as stored, so Replace

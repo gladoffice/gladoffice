@@ -1352,6 +1352,9 @@ edit`. The styled fixtures
       (`soffice --headless --convert-to xls` and `--convert-to ods`).
   - Files the corpus sweep found (architecture.md, Corpus round trips), unit tests in
     `apps/sheets/tests/corpus-findings.test.ts`:
+    - Shared and inline strings contribute only their base text to cell values,
+      including CSV export. A pronunciation guide can itself contain rich runs.
+      Acceptance: `CSV excludes rich pronunciation guides from shared and inline cells`.
     - The text import writes text cells to a shared strings table, not as inline
       strings, so a CSV of a few hundred thousand rows (about 10 MB) stays under the
       engine's 64 MiB part limit. Acceptance: `a 9 MB CSV opens in Sheets`.

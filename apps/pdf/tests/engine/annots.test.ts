@@ -33,6 +33,31 @@ async function reopen(doc: PdfDocument): Promise<PdfDocument> {
 }
 
 describe('text selection and search', () => {
+  it('whole word search keeps a combining mark with the preceding letter', async () => {
+    const doc = await PdfDocument.open(
+      buildClassicPdf(
+        [
+          { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+          { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
+          {
+            num: 3,
+            body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F 5 0 R >> >> /Contents 4 0 R >>',
+          },
+          { num: 4, body: streamBody('', 'BT /F 14 Tf 50 600 Td (aXcat catX cat) Tj ET') },
+          {
+            num: 5,
+            body: '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /ToUnicode 6 0 R >>',
+          },
+          { num: 6, body: streamBody('', '1 beginbfchar <58> <0650> endbfchar') },
+        ],
+        1,
+      ),
+    );
+    expect(textRange(doc, 0, 0, 14)).toBe('aِcat catِ cat');
+    expect(searchPage(doc, 0, 'cat', { wholeWord: true }).map((h) => h.start)).toEqual([11]);
+    doc.dispose();
+  });
+
   it('finds words, rects and text ranges', async () => {
     const doc = await PdfDocument.open(await makeFixture('text'));
     const hits = searchPage(doc, 0, 'One True', {});

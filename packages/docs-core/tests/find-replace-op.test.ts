@@ -25,6 +25,20 @@ const texts = (editor: Editor) => {
   return out
 }
 
+it('whole words include combining marks on either side of a match', () => {
+  for (const [prefix, mark] of [
+    ['ق', 'ِ'],
+    ['ב', 'ְ'],
+    ['ก', 'ิ'],
+    ['क', 'ि'],
+  ] as const) {
+    const editor = editorWith(`<p>${prefix}${mark}بل بل${mark} بل</p>`)
+    executeOps(editor, [{ op: 'findReplace', find: 'بل', replace: 'لكن', wholeWord: true }])
+    expect(texts(editor)).toEqual([`${prefix}${mark}بل بل${mark} لكن`])
+    editor.destroy()
+  }
+})
+
 it('findReplace wholeWord replaces only whole words', () => {
   const editor = editorWith('<p>cat catalog cat.</p>')
   const done = executeOps(editor, [

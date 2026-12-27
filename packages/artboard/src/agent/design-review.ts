@@ -428,8 +428,8 @@ export function keepFixes(
 }
 
 /** a word's edges in any script (`\b` knows only ASCII letters: "método" ends in "todo") */
-const W0 = String.raw`(?<![\p{L}\p{N}_])`
-const W1 = String.raw`(?![\p{L}\p{N}_])`
+const W0 = String.raw`(?<![\p{L}\p{M}\p{N}_])`
+const W1 = String.raw`(?![\p{L}\p{M}\p{N}_])`
 
 /**
  * Visible text that is a note to the maker, not content (docs/spec/ai.md, Design review):
@@ -439,7 +439,7 @@ const W1 = String.raw`(?![\p{L}\p{N}_])`
  */
 export const LEFTOVER_TEXT = new RegExp(
   [
-    String.raw`${W0}insert\s+(?:[\p{L}\p{N}_]+\s+){0,2}(?:photos?|images?|pictures?|logos?|screenshots?|illustrations?|graphics?|videos?|icons?|maps?|charts?)${W1}`,
+    String.raw`${W0}insert\s+(?:[\p{L}\p{M}\p{N}_]+\s+){0,2}(?:photos?|images?|pictures?|logos?|screenshots?|illustrations?|graphics?|videos?|icons?|maps?|charts?)${W1}`,
     String.raw`${W0}(?:add|place|drop|put|paste|upload)\s+(?:an?\s+|the\s+|your\s+)?(?:photo|image|picture|logo|screenshot|illustration|graphic)\s+(?:here|of)${W1}`,
     String.raw`${W0}(?:photo|image|picture|logo|screenshot)\s+(?:frame|placeholder|goes\s+here|here)${W1}`,
     String.raw`${W0}placeholder${W1}`,

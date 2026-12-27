@@ -498,6 +498,7 @@ function readableText(
     const names = child.marks.map((m) => m.type.name)
     const rev = within ? '' : names.includes('del') ? '-' : names.includes('ins') ? '+' : ''
     if (child.isText) out.add(rev, child.text ?? '')
+    else if (child.type.name === 'docRuby') out.add(rev, child.attrs.base)
     else if (child.type.name === 'hardBreak') out.add(rev, '\n')
     else if (child.type.name === 'docInlineMath') {
       const latex = formulaLatexOf(child.attrs) || String(child.attrs.text ?? '')

@@ -17,6 +17,20 @@ import { parseChartXml } from '../src/chart'
 import { bubbleSizeHeaderRefs, workbookCellTexts } from '../src/chart-workbook-read'
 import type { ChartElement } from '../src/types'
 
+it('chart headers exclude pronunciation guides', async () => {
+  const zip = new JSZip()
+  const runs = '<r><t>課</t></r><r><t>題</t></r><rPh sb="0" eb="1"><t>カ</t></rPh>'
+  zip.file('xl/sharedStrings.xml', `<sst><si>${runs}</si></sst>`)
+  zip.file(
+    'xl/worksheets/sheet1.xml',
+    `<worksheet><sheetData><row><c r="A1" t="s"><v>0</v></c><c r="B1" t="inlineStr"><is>${runs}</is></c></row></sheetData></worksheet>`,
+  )
+  expect(workbookCellTexts(await zip.generateAsync({ type: 'uint8array' }), ['A1', 'B1'])).toEqual([
+    '課題',
+    '課題',
+  ])
+})
+
 const OFF = { x: 914400, y: 914400, cx: 5486400, cy: 3200400 }
 const ROWS = {
   categories: ['Q1', 'Q2', 'Q3'],

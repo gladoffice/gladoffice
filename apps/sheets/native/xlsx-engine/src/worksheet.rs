@@ -358,14 +358,14 @@ fn index_worksheet_xml<R: std::io::BufRead>(
                 text_node.clear();
             }
             Event::Start(element)
-                if element.local_name().as_ref() == "r" && cell_builder.is_some() =>
+                if !in_phonetic && element.local_name().as_ref() == "r" && cell_builder.is_some() =>
             {
                 if let Some(builder) = &mut cell_builder {
                     builder.current_run = Some(RichRun::default());
                 }
             }
             Event::End(element)
-                if element.local_name().as_ref() == "r" && cell_builder.is_some() =>
+                if !in_phonetic && element.local_name().as_ref() == "r" && cell_builder.is_some() =>
             {
                 if let Some(builder) = &mut cell_builder {
                     if let Some(run) = builder.current_run.take() {

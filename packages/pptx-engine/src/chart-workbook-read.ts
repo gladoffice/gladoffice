@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { cellStringText, sharedStringTexts } from '@gladoffice/ooxml-repair/shared-strings'
 import { Buffer } from 'buffer'
 /** Reads header cells back from a chart's embedded workbook, where a bubble series keeps the name of its size column. */
 import { inflateRawSync } from './glad/node-zlib'
@@ -47,9 +48,7 @@ export function workbookCellTexts(xlsx: Uint8Array, refs: string[]): Array<strin
   try {
     sheet = zipEntry(xlsx, 'xl/worksheets/sheet1.xml')
     const sst = zipEntry(xlsx, 'xl/sharedStrings.xml') ?? ''
-    shared = [...sst.matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) =>
-      unescape([...m[1]!.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((t) => t[1]).join('')),
-    )
+    shared = sharedStringTexts(sst, unescape)
   } catch {
     return refs.map(() => undefined)
   }
@@ -58,7 +57,8 @@ export function workbookCellTexts(xlsx: Uint8Array, refs: string[]): Array<strin
     if (!cell || cell[1]!.endsWith('/')) return undefined
     const type = /\bt="(\w+)"/.exec(cell[1]!)?.[1]
     if (type === 's') return shared[Number(/<v>(\d+)<\/v>/.exec(cell[2]!)?.[1])]
-    if (type === 'inlineStr' || type === 'str') {
+    if (type === 'inlineStr') return cellStringText(cell[2]!, unescape)
+    if (type === 'str') {
       const text = /<(?:t|v)[^>]*>([\s\S]*?)<\/(?:t|v)>/.exec(cell[2]!)?.[1]
       return text == null ? undefined : unescape(text)
     }

@@ -15,3 +15,17 @@ export function emptyStrings(xml: string, isFree: (index: string) => boolean): s
       : `<${prefix}si><${prefix}t/></${prefix}si>`,
   )
 }
+
+export function cellStringText(item: string, decode: (text: string) => string): string {
+  return Array.from(
+    item.replace(/<rPh\b[\s\S]*?<\/rPh>/g, '').matchAll(/<t(?:\s[^>]*?)?(?:\/>|>([\s\S]*?)<\/t>)/g),
+    ([, text = '']) => decode(text),
+  ).join('')
+}
+
+/** Empty items count too, since cells refer to the strings by number. */
+export function sharedStringTexts(xml: string, decode: (text: string) => string): string[] {
+  return Array.from(xml.matchAll(/<si(?:\s[^>]*?)?(?:\/>|>([\s\S]*?)<\/si>)/g), ([, item = '']) =>
+    cellStringText(item, decode),
+  )
+}

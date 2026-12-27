@@ -29,7 +29,7 @@ import { CELL_TEXT_MAX, cutText, longTextAttribute } from '../glad/excel-limits'
 import { PivotMembers } from '../glad/pivot-members'
 import * as ours from '../glad/pivot-parts'
 import { pivotNumberFormats } from '../glad/pivot-parts'
-import { sharedStringTexts } from '../glad/shared-strings'
+import { cellStringText, sharedStringTexts } from '@gladoffice/ooxml-repair/shared-strings'
 import { GLAD } from '../glad/switch'
 
 /// Persists pivots created in the editor as native OOXML parts: a cache
@@ -416,7 +416,7 @@ function extractCellValue(
   const type = /\bt="([^"]+)"/.exec(attributes)?.[1]
 
   if (type === 'inlineStr') {
-    return decodePivotXmlEntities(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/.exec(body)?.[1] ?? '')
+    return cellStringText(body, decodePivotXmlEntities)
   }
   const rawValue = /<v(?:\s[^>]*)?>([\s\S]*?)<\/v>/.exec(body)?.[1]
   if (rawValue === undefined) return null

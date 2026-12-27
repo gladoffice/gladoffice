@@ -16,6 +16,8 @@ Attributes the standard makes optional are optional to the reader (2026-12-24), 
 
 `ironcalc/src/import/tables.rs`: preserve literal line breaks in column names that XML attribute normalization would turn into spaces. Test: `multiline_table_total_after_edit` in the native engine.
 
+`ironcalc/src/import/shared_strings.rs` and `ironcalc/src/import/worksheets.rs` read the base text of shared and inline cells so formulas ignore pronunciation guides.
+
 ## ironcalc_base
 
 The formula engine, vendored to add the functions the published crate lacks (owner approval 2026-11-18; owner decision 2026-12-02: vendored, which replaces the 2026-11-07 and 2026-11-25 decisions to keep it unvendored). See docs/spec/editors/spreadsheet.md, Formula functions the headless engine adds. The bitcode language tables are unchanged, and the manifest changes one dependency's features, so no dependency is added. Every other file is the published crate's, byte for byte. Changes, each changed upstream file marked Modified by GladOffice under the crate's SPDX line:

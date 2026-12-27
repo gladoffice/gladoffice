@@ -18,11 +18,11 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 264           |
-| pptx-engine  | `6f20ab6380`    | 726           |
+| pptx-engine  | `6f20ab6380`    | 749           |
 | pptx-ops     | `6f20ab6380`    | 40            |
 | pptx-render  | `6f20ab6380`    | 43            |
-| xlsx-gateway | `6f20ab6380`    | 2789          |
-| xlsx-engine  | `6f20ab6380`    | 7377          |
+| xlsx-gateway | `6f20ab6380`    | 2806          |
+| xlsx-engine  | `6f20ab6380`    | 7383          |
 | docx-engine  | `6f20ab6380`    | 3780          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -184,6 +184,9 @@ that no test misses. A whole engine takes hours.
 - Given up: our wording of the note on repeated headers; upstream's says the same.
 
 ### pptx-engine
+
+- `src/chart-workbook-read.ts` reads shared and inline chart headers through
+  `@gladoffice/ooxml-repair/shared-strings` (`tests/chart-points-surface.test.ts`).
 
 - `src/index.ts` exports the chart rebuild kind and data rows for full reads. Test in `packages/cli/tests/slides-spec.test.ts`.
 
@@ -347,8 +350,8 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   a cache; a source that is a table's name is kept (`sourceName`). The source's part, the list of caches and the number formats are ours
   (`src/glad/pivot-parts.ts`). Tests: `tests/pivot-layout-excel.test.ts`, `tests/pivot-relayout-roundtrip.test.ts`,
   apps/sheets/tests/xlsx-pivot-add.test.ts and xlsx-pivot-expand.test.ts.
-- `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-pivot-add.ts`: the shared strings are read by
-  `src/glad/shared-strings.ts`: empty items count, a reading above the letters does not. Test:
+- `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-pivot-add.ts`: shared and inline strings are read by
+  `@gladoffice/ooxml-repair/shared-strings`: empty items count, a reading above the letters does not. Test:
   `tests/shared-strings.test.ts`.
 - `src/gateway/xlsx-gateway.ts`: the save calls ours at fixed places (`src/glad/save-hooks.ts`): its source reads
   the parts in one spelling (`src/glad/save-parts.ts`), renames and long lists come first, blocks and pivots
@@ -659,6 +662,9 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
   memory.
 - `src/types.rs`, `src/shared_strings.rs`, `src/filter.rs`, `src/find.rs`: the cells that name one shared
   string share its text and runs; fields for chart sheets and for the average rules. Reader tests.
+- `src/workbook.rs`, `src/worksheet.rs`: a rich run in a pronunciation guide stays out
+  of the cell and its formula inputs, also in the vendored IronCalc importer
+  (`packages/cli/tests/xlsx-phonetic.test.ts`).
 - `src/workbook.rs`: skip extension properties when reading the workbook date system
   (`packages/cli/tests/xlsx-recalculation.test.ts`). A shared string is cut to Excel's limit and its runs spell its text
   (`src/glad/shared_text.rs`); only the names the save cannot copy block a sheet's copy. Reader tests.

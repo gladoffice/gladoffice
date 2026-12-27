@@ -21,6 +21,14 @@ function doc() {
 }
 
 describe('find and replace', () => {
+  it('whole words keep Arabic vowel marks with their letters', () => {
+    const d = doc()
+    const el = createText({ id: 'x', text: 'من قِبل بل بلِ' })
+    d.pages[0]!.elements = [el]
+    replaceAll(d, 'بل', 'لكن', { wholeWords: true })
+    expect(el.text).toBe('من قِبل لكن بلِ')
+  })
+
   it('finds in text boxes and table cells, with match case and whole words', () => {
     const d = doc()
     expect(findMatches(d, 'sales').map((m) => [m.page, m.id, m.start])).toEqual([

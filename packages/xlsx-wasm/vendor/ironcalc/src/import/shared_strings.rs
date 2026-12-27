@@ -1,8 +1,19 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use std::io::Read;
 
 use roxmltree::Node;
 
 use crate::error::XlsxError;
+
+pub(super) fn cell_text(item: Node) -> String {
+    item.children()
+        .filter(|n| n.has_tag_name("t") || n.has_tag_name("r"))
+        .flat_map(|n| n.descendants())
+        .filter(|n| n.has_tag_name("t"))
+        .filter_map(|n| n.text())
+        .collect()
+}
 
 /// Reads the list of shared strings in an Excel workbook
 /// Note than in IronCalc we lose _internal_ styling of a string
@@ -25,13 +36,7 @@ fn read_shared_strings_from_string(text: &str) -> Result<Vec<String>, XlsxError>
     let mut shared_strings = Vec::new();
     let nodes: Vec<Node> = doc.descendants().filter(|n| n.has_tag_name("si")).collect();
     for node in nodes {
-        let text = node
-            .descendants()
-            .filter(|n| n.has_tag_name("t"))
-            .map(|n| n.text().unwrap_or("").to_string())
-            .collect::<Vec<String>>()
-            .join("");
-        shared_strings.push(text);
+        shared_strings.push(cell_text(node));
     }
     Ok(shared_strings)
 }

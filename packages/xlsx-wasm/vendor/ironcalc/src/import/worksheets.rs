@@ -854,14 +854,7 @@ pub(super) fn load_sheet<R: Read + std::io::Seek>(
             let cell_rich_text = if cell_rich_text_nodes.is_empty() {
                 None
             } else {
-                let texts: Vec<String> = cell_rich_text_nodes[0]
-                    .descendants()
-                    .filter(|n| n.has_tag_name("t"))
-                    .filter_map(|n| n.text())
-                    .map(|s| s.to_string())
-                    .collect();
-
-                Some(texts.join(""))
+                Some(super::shared_strings::cell_text(cell_rich_text_nodes[0]))
             };
 
             let cell_metadata = cell.attribute("cm");

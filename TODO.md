@@ -150,6 +150,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Home on a wide window: the template cards fetch their pictures at full size (about 2 MB of the 3.3 MB of a first visit; up to 364 KB for a box of 267 × 178 px). Show a small picture of the card, or a smaller size of each picture (docs/perf.md, dev.5) — done, 1,500 KB became 80 KB (architecture.md, Card pictures).
     - [x] Slides, rare: a table inside a scaled PowerPoint group (PowerPoint groups no table, other apps do) gets its unscaled column widths after Ungroup and a save — done, ungroup-table.test.ts
   - Sheets
+    - [ ] Editing a cell drops pronunciation guides even on unchanged letters. The writer needs the original shared or inline runs to keep untouched guides and shift their sb and eb offsets.
     - [x] Renaming a table header that a formula names keeps the old column name, and Excel repairs the file; needs an editor step with Undo — done, aff1b0afe8
     - [x] An empty, number, date or formula table header, or a sheet over 64 MiB, keeps the old column name in the saved file — done, aff1b0afe8 (a sheet too large to rewrite now refuses the save)
     - [x] A new table's columns stay Column1 if headers are typed and a row changed before the first save — done, table-drag.test.ts

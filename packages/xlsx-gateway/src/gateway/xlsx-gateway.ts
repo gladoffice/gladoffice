@@ -732,9 +732,7 @@ function cellText(
   date1904 = false,
 ): string {
   if (type === 'inlineStr') {
-    return [...body.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)]
-      .map((textMatch) => decodeCellText(textMatch[1] ?? ''))
-      .join('')
+    return ours.cellStringText(body, decodeCellText)
   }
   const rawValue = /<v(?:\s[^>]*)?>([\s\S]*?)<\/v>/.exec(body)?.[1]
   if (rawValue === undefined) return ''
@@ -2904,9 +2902,7 @@ function readHeaderCellText(
   const type = readXmlAttribute(attributes, 't')
   if (type === 'e') return { kind: 'opaque' }
   if (type === 'inlineStr') {
-    const text = [...body.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)]
-      .map((textMatch) => decodeCellText(textMatch[1] ?? ''))
-      .join('')
+    const text = ours.cellStringText(body, decodeCellText)
     return text === '' ? { kind: 'blank' } : { kind: 'text', text, plain: true }
   }
   const rawValue = /<v(?:\s[^>]*)?>([\s\S]*?)<\/v>/.exec(body)?.[1]
@@ -3754,8 +3750,7 @@ function parseCell(worksheetXml: string, address: string): CellState {
   const type = /\bt="([^"]+)"/.exec(attributes)?.[1]
   if (type === 's') throw new Error(`Shared-string cell ${address} is not writable in this PoC.`)
   if (type === 'inlineStr') {
-    const text = /<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/.exec(body)?.[1] ?? ''
-    return { value: decodeCellText(text) }
+    return { value: ours.cellStringText(body, decodeCellText) }
   }
   const rawValue = /<v(?:\s[^>]*)?>([\s\S]*?)<\/v>/.exec(body)?.[1]
   if (rawValue === undefined) return { value: null }
@@ -3785,9 +3780,7 @@ function parseWorksheetCells(
     }
     const type = readXmlAttribute(attributes, 't')
     if (type === 'inlineStr') {
-      const text = [...body.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)]
-        .map((textMatch) => decodeCellText(textMatch[1] ?? ''))
-        .join('')
+      const text = ours.cellStringText(body, decodeCellText)
       cells[address] = { value: text }
       continue
     }

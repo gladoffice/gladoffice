@@ -202,6 +202,7 @@ describe('design review fact check', () => {
       'Un paseo para olerlo todo.',
       'Conoce el método',
       'O método',
+      'قِTODO: confirm the venue',
       'TODO EL DÍA\nDibujo en vivo, firmas y mesas',
       'SUELTA TODO.\nTOMA TÉ.',
       'Réinsertion photos',

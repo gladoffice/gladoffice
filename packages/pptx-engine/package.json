@@ -34,6 +34,7 @@
     "buffer": "^6.0.3",
     "@noble/hashes": "^2.0.1",
     "fflate": "^0.8.2",
+    "@gladoffice/ooxml-repair": "*",
     "@gladoffice/zip-gate": "*",
     "fast-xml-parser": "^5.12.1",
     "jszip": "^3.10.1",

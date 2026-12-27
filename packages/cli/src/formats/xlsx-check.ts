@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { cellStringText, sharedStringTexts } from '@gladoffice/ooxml-repair/shared-strings'
 import { unzipSync } from 'fflate'
 import { displayText } from '@gladoffice/sheets-core/display-text'
 import {
@@ -110,7 +111,7 @@ export async function checkWorkbook(
   }
   const names = sheets.map((s) => s.name)
   const styles = parseStyles(await text('xl/styles.xml'))
-  const shared = parseSharedStrings(await text('xl/sharedStrings.xml'))
+  const shared = sharedStringTexts(await text('xl/sharedStrings.xml'), unescapeXml)
   const date1904 = workbookDate1904(workbook)
   const issues: IssueDraft[] = []
 
@@ -202,14 +203,6 @@ function parseStyles(xml: string): Styles {
   return { numFmts, fontSizes, xfs }
 }
 
-function parseSharedStrings(xml: string): string[] {
-  return [...xml.matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)].map((m) => plainText(m[1]!))
-}
-
-function plainText(richXml: string): string {
-  return [...richXml.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map((t) => unescapeXml(t[1]!)).join('')
-}
-
 function parseCells(xml: string): Cell[] {
   const cells: Cell[] = []
   const data = /<sheetData\b[^>]*>([\s\S]*?)<\/sheetData>/.exec(xml)?.[1] ?? ''
@@ -231,7 +224,7 @@ function parseCells(xml: string): Cell[] {
       formula: f?.[2] !== undefined ? unescapeXml(f[2]) : undefined,
       hasFormula: f !== null,
       value: v === undefined ? undefined : unescapeXml(v),
-      inline: is === undefined ? undefined : plainText(is),
+      inline: is === undefined ? undefined : cellStringText(is, unescapeXml),
     })
   }
   return cells

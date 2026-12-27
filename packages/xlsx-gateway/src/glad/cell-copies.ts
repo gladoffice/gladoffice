@@ -16,6 +16,7 @@ import {
   type RangeBounds,
 } from '../domain/cell-address'
 import { encodeXlsxEscapes } from '../gateway/xlsx-escapes'
+import { cellStringText } from '@gladoffice/ooxml-repair/shared-strings'
 import { parseSharedStringsXml, type EntrySource } from '../gateway/xlsx-gateway'
 import { MAX_GRID_ROWS } from '../shared/grid-bounds'
 import type { SavePackage, WorkbookReader } from './save-parts'
@@ -132,7 +133,10 @@ function readCells(worksheetXml: string, areas: ReadonlySet<Area>): boolean {
     const inside = byColumn[column]?.filter((area) => area.startRow <= row && row <= area.endRow)
     if (!inside?.length) continue
     const type = /\st\s*=\s*["'](\w+)/.exec(attributes!)?.[1] ?? 'n'
-    const value = Array.from(body.matchAll(VALUE), ([, text]) => decodeXml(text!)).join('')
+    const value =
+      type === 'inlineStr'
+        ? cellStringText(body, decodeXml)
+        : Array.from(body.matchAll(VALUE), ([, text]) => decodeXml(text!)).join('')
     const formula = /<(?:\w+:)?f\b/.test(body) ? 'f' : ''
     if (!value && !formula) continue
     for (const { startRow, startColumn, endColumn, cells } of inside) {
@@ -143,7 +147,6 @@ function readCells(worksheetXml: string, areas: ReadonlySet<Area>): boolean {
   return [...areas].some((area) => area.cells.length > 0)
 }
 
-const READING = /<rPh\b[\s\S]*?<\/rPh>/g
 const cellsOf = (areas: readonly Area[]) => JSON.stringify(areas.map((area) => area.cells))
 
 /** Writes the copies of a sheet's cells again. `parts`: the parts of the file as opened, each with
@@ -224,7 +227,7 @@ export async function cellCopies(
     if (opened === planned && !areas.some((some, n) => readCells(rows[n]!, some))) return
     areas.forEach((some, n) => readCells([was, now][n]!, some))
     // a reading aid is no part of a text
-    shared ??= parseSharedStringsXml((await strings()).replace(READING, '')).map(encodeXlsxEscapes)
+    shared ??= parseSharedStringsXml(await strings()).map(encodeXlsxEscapes)
     for (const part of entry.parts) {
       const own = part === sheet ? sheet : parts.get(part)!.from
       const [opened, xml] = part === sheet ? tails : await textsOf(part)

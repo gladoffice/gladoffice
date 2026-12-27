@@ -744,7 +744,7 @@ pub(crate) fn visit_shared_strings(
                     runs: None,
                 })?;
             }
-            Event::Start(element) if element.local_name().as_ref() == "r" => {
+            Event::Start(element) if !in_phonetic && element.local_name().as_ref() == "r" => {
                 current_run = Some(RichRun::default());
             }
             // Phonetic guide text (<rPh><t>…</t></rPh>) is ruby annotation,
