@@ -5,7 +5,8 @@ import { formulaLatexOf } from './formula-latex'
 import { decodeEntities } from './epub'
 import type { Editor } from '@tiptap/core'
 import { chartPartPatches } from '@gladoffice/docs-core/chart-part-patches'
-import { refreshDataBindings, writeDataBindings } from '@gladoffice/docs-core/docx-data-binding'
+import { refreshDataBindings } from '@gladoffice/docs-core/docx-data-binding'
+import { writeDataBindings } from '@gladoffice/docs-core/docx-data-binding-write'
 import {
   buildBlankDocx,
   parseDocx,

@@ -250,7 +250,7 @@ export function editChartElement(
       const points = totals.filter((i) => i < count).map((i) => `<cx:idx val="${i}"/>`)
       xml = xml.replace(
         /<cx:subtotals(?:\/>|>[\s\S]*?<\/cx:subtotals>)/,
-        `<cx:subtotals>${points.join('')}</cx:subtotals>`,
+        () => `<cx:subtotals>${points.join('')}</cx:subtotals>`,
       )
     }
     archive.entries.set(now, Buffer.from(chartExLook(xml, patch)))

@@ -10,7 +10,7 @@ import type { Bounds } from './xlsx-formulas'
 import type { DrawingAnchor } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 import type { CsvChoice } from '@gladoffice/xlsx-gateway/glad/csv-import'
 export { readSheet } from './xlsx-read'
-export { fileVisuals, type FileChart, type FileVisual, sheetToCsv } from './xlsx-csv'
+export { fileVisuals, type FileVisual, sheetToCsv } from './xlsx-csv'
 export {
   FORMAT_ONLY_STYLE,
   isoDateSerial,
