@@ -23,7 +23,7 @@ export function renewCommentIds(archive: PackageArchive, path: string) {
   const copy = xml
     .replace(/<p:cm\s[^>]*\bauthorId="(\d+)"[^>]*>/g, (tag, author) => {
       const { nextIdx } = ensureAuthor(archive, Number(author), '')
-      return tag.replace(/\bidx="\d+"/, `idx="${nextIdx}"`)
+      return tag.replace(/\bidx="\d+"/, () => `idx="${nextIdx}"`)
     })
     .replace(
       /(<\w+:(?:cm|reply)\b[^>]*?\sid=")\{[^"]+\}/g,

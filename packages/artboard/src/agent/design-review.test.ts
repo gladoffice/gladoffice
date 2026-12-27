@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/ai.md, Design review: the measured fact check and the badness of a version.
 import { describe, expect, it } from 'vitest'
-import { LEFTOVER_TEXT, factCheck, keepFixes, leftoverIn, reviewErrors, reviewMeasures } from './design-review'
+import {
+  LEFTOVER_TEXT,
+  factCheck,
+  keepFixes,
+  leftoverIn,
+  reviewErrors,
+  reviewMeasures,
+} from './design-review'
 
 const BRIEF =
   'A launch deck for Harbor Notes, a field notebook app. Pricing: Solo $6 a month, Team $10 a month. Public beta opens March 2027 at harbornotes.app. Features (offline sync, map pins, shared logs).'
@@ -65,7 +72,9 @@ describe('design review fact check', () => {
     const brief =
       'Our results for the year (revenue €1,250,000, growth 12.5%, 3,400 users, 2,140 items, 9 cities)'
     const { notInBrief, missing } = factCheck(
-      ['Receita de 1 250 000 €\ncrescimento de 12,5 %\n3.400 utilizadores com a app\n2\u202f140 itens em 9 cidades'],
+      [
+        'Receita de 1 250 000 €\ncrescimento de 12,5 %\n3.400 utilizadores com a app\n2\u202f140 itens em 9 cidades',
+      ],
       brief,
     )
     expect(notInBrief).toEqual([])
@@ -87,7 +96,10 @@ describe('design review fact check', () => {
   })
 
   it('the fact check keeps a number with a thousands comma in one brief item', () => {
-    const { missing } = factCheck(['Lots of items repaired'], 'Our year (2,140 items repaired, 320 volunteers)')
+    const { missing } = factCheck(
+      ['Lots of items repaired'],
+      'Our year (2,140 items repaired, 320 volunteers)',
+    )
     expect(missing.map((m) => m.value)).toEqual(['2,140 items repaired', '320 volunteers'])
     // a number right after a word and a space is still a number of the brief
     expect(factCheck(['9 parishes'], 'once a month in 9 parishes').notInBrief).toEqual([])
@@ -96,11 +108,14 @@ describe('design review fact check', () => {
   it('the fact check of a page in another language compares only language-independent facts', () => {
     const brief =
       "A deck for 'Lanterna' with our results (volunteers repair small appliances, 320 volunteers, a 68% success rate). Contact ola@lanterna.app."
-    const page = 'Lanterna\nOs voluntários consertam electrodomésticos em Lisboa.\n320 voluntários\n68 % de sucesso\nola@lanterna.app'
+    const page =
+      'Lanterna\nOs voluntários consertam electrodomésticos em Lisboa.\n320 voluntários\n68 % de sucesso\nola@lanterna.app'
     expect(factCheck([page], brief)).toEqual({ notInBrief: [], missing: [] })
     // a given number left out is still missing, an invented one still listed
     const { notInBrief, missing } = factCheck(
-      ['Lanterna\nOs voluntários consertam electrodomésticos para 1 500 famílias em Lisboa.\n68 % de sucesso\nola@lanterna.app'],
+      [
+        'Lanterna\nOs voluntários consertam electrodomésticos para 1 500 famílias em Lisboa.\n68 % de sucesso\nola@lanterna.app',
+      ],
       brief,
     )
     expect(missing).toEqual([{ type: 'item', value: '320 volunteers' }])
@@ -132,7 +147,8 @@ describe('design review fact check', () => {
       'Fale connosco\nola@lanterna.example\n\nLanterna, Lisboa',
     ]
     const otherPortuguese = [...portuguese]
-    otherPortuguese[4] = 'O que pedimos\nUm espaço permanente na Marvila\n\n45 000 € para ferramentas\ne seguros em 2027'
+    otherPortuguese[4] =
+      'O que pedimos\nUm espaço permanente na Marvila\n\n45 000 € para ferramentas\ne seguros em 2027'
     for (const deck of [english, portuguese, otherPortuguese])
       expect(factCheck(deck, brief)).toEqual({ notInBrief: [], missing: [] })
 
