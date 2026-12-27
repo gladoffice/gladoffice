@@ -4,7 +4,7 @@
 // and the way out of every editor (Shift+Tab from File, F6 from anywhere). The test names are the acceptance list in the spec.
 import { writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { homeCardRegistry, type HomeCardEntry } from '../../apps/web/src/shell-registry'
 import {
   editor,
@@ -16,7 +16,7 @@ import {
   openFile,
   repoRoot,
 } from './helpers'
-import { tabKey } from './helpers/keyboard'
+import { caretKey, tabKey } from './helpers/keyboard'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -296,6 +296,7 @@ test('Email: Tab goes into an HTML message and out of it, the keys scroll it, an
   await openFile(page, path)
   const root = await editor(page, 'email')
   const frame = root.locator('[data-email-body]')
+  await expect(frame).toHaveAccessibleName('Message')
   // the message has no link: the page itself takes the focus
   const message = page.frameLocator('.editor-panel:not([hidden]) [data-email-body]').locator('html')
   await expect(message.locator('p').first()).toBeVisible()
@@ -316,7 +317,8 @@ test('Email: Tab goes into an HTML message and out of it, the keys scroll it, an
   await expect(root.locator('.gladoffice-file-menu-trigger')).toBeFocused()
   // and Tab is no trap in it
   for (let i = 0; i < 10 && !(await inMessage()); i++) await page.keyboard.press(tabKey(page))
-  await page.keyboard.press(tabKey(page, true))
+  await expect(frame).toBeFocused()
+  await page.keyboard.press(tabKey(page))
   await expect(frame).not.toBeFocused()
 })
 
@@ -329,9 +331,15 @@ test('Code & Text: the diff view opens the lines it folds from the keyboard, and
   await openFile(page, path)
   const code = await editor(page, 'code')
   const text = code.locator('.code-body .cm-content')
+  await expect(text).toContainText('line 1')
   await text.click()
-  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.press(caretKey('ControlOrMeta+End'))
   await page.keyboard.type('new')
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press(caretKey('Home'))
+  await page.keyboard.type('edited ')
+  await expect(text).toContainText('edited line 39')
   const download = page.waitForEvent('download')
   await page.keyboard.press('ControlOrMeta+s')
   await download
@@ -341,16 +349,34 @@ test('Code & Text: the diff view opens the lines it folds from the keyboard, and
   await dialog.getByRole('button', { name: 'Compare with current' }).press('Enter')
   const diff = code.locator('.code-diff')
   await expect(diff.locator('[data-command="diff.close"]')).toBeFocused()
+  const current = diff.locator('.cm-merge-b .cm-content')
+  await expect(diff.locator('.cm-merge-a .cm-content')).toHaveAccessibleName(/^Version of /)
+  await expect(current).toHaveAccessibleName('Current text')
   const folds = diff.locator('.cm-collapsedLines')
   await expect(folds).toHaveCount(2)
-  const onFold = () => folds.first().evaluate((el) => el === el.ownerDocument.activeElement)
+  await expect(folds.last()).toHaveAttribute('tabindex', '0')
+  const onFold = () => folds.last().evaluate((el) => el === el.ownerDocument.activeElement)
   for (let i = 0; i < 6 && !(await onFold()); i++) await page.keyboard.press(tabKey(page))
-  await expect(folds.first()).toBeFocused()
-  await expect(folds.first()).toHaveCSS('outline-style', 'solid')
+  await expect(folds.last()).toBeFocused()
+  await expect(folds.last()).toHaveCSS('outline-style', 'solid')
   await page.keyboard.press('Enter')
   await expect(folds).toHaveCount(0)
-  await expect(diff.locator('.cm-merge-a .cm-content')).toBeFocused()
-  await expect(diff.locator('.cm-merge-a .cm-content')).toContainText('line 10')
+  await expect(current).toBeFocused()
+  await expect(current).toContainText('line 10')
+  const changes = current.locator('.cm-changedLine')
+  await expect(changes.first()).toHaveText('edited line 39')
+  await expect(changes.last()).toHaveText('new')
+  const caretLine = () =>
+    current.evaluate(
+      (el) =>
+        el.ownerDocument.getSelection()?.focusNode?.parentElement?.closest('.cm-line')?.textContent,
+    )
+  await page.keyboard.press(caretKey('ControlOrMeta+End'))
+  await expect.poll(caretLine).toBe('new')
+  await page.keyboard.press('ArrowUp')
+  await expect.poll(caretLine).toBe('line 40')
+  await page.keyboard.press('ArrowUp')
+  await expect.poll(caretLine).toBe('edited line 39')
   await page.keyboard.press('Escape')
   await expect(diff).toHaveCount(0)
   await expect(text).toBeFocused()
@@ -362,14 +388,29 @@ test('Export video: every option shows its focus, and the focus stays in the dia
   await page.goto('./')
   await page.locator('.create-card.design').click()
   const frame = await editor(page, 'design')
-  await frame.locator('.gladoffice-file-menu-trigger').press('Enter')
-  await frame.getByRole('menuitem', { name: /^Export design/ }).press('Enter')
+  const file = frame.locator('.gladoffice-file-menu-trigger')
+  await file.press('Enter')
+  const item = frame.getByRole('menuitem', { name: /^Export design/ })
+  await expect(item).toBeVisible()
+  const walk = async (target: Locator, key = tabKey(page)) => {
+    await expect(target).toBeAttached()
+    for (
+      let i = 0;
+      i < 40 && !(await target.evaluate((el) => el === el.ownerDocument.activeElement));
+      i++
+    )
+      await page.keyboard.press(key)
+    await expect(target).toBeFocused()
+  }
+  await walk(item, 'ArrowDown')
+  await page.keyboard.press('Enter')
   const dialog = frame.getByRole('dialog', { name: 'Export' })
-  await dialog.getByTitle('Export as Video').press('Enter')
+  const video = dialog.locator('[data-export-format="video"]')
+  await walk(video)
+  await page.keyboard.press('Enter')
+  await expect(video).toHaveAttribute('aria-pressed', 'true')
   const sound = dialog.getByTestId('export-sound')
-  const isFocused = () => sound.evaluate((el) => el === el.ownerDocument.activeElement)
-  for (let i = 0; i < 40 && !(await isFocused()); i++) await page.keyboard.press(tabKey(page))
-  await expect(sound).toBeFocused()
+  await walk(sound)
   // the check box itself is hidden: its drawn box has the ring
   await expect(dialog.locator('[data-testid="export-sound"] + .artboard-checkbox')).toHaveCSS(
     'outline-style',
@@ -379,19 +420,41 @@ test('Export video: every option shows its focus, and the focus stays in the dia
   await page.keyboard.press('Space')
   await expect(sound).toBeChecked({ checked: !checked })
 
-  // the video is held back at its first frame's encoder question, so it is still in the making
   const footer = dialog.locator('.modal-footer [role="group"]')
-  await frame.locator('body').evaluate(() => {
-    const never = () => new Promise<never>(() => {})
-    for (const coder of [window.VideoEncoder, window.AudioEncoder])
-      if (coder) coder.isConfigSupported = never
+  const start = dialog.getByRole('button', { name: 'Export', exact: true })
+  await expect(start).toBeEnabled()
+  await walk(start)
+  // Keep the encoder probe pending until Cancel, then let export observe the abort.
+  const resume = await dialog.evaluateHandle(() => {
+    let release!: () => void
+    const ready = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    if (window.VideoEncoder) {
+      const probe = VideoEncoder.isConfigSupported.bind(VideoEncoder)
+      VideoEncoder.isConfigSupported = async (config) => {
+        await ready
+        return probe(config)
+      }
+    }
+    return release
   })
-  await dialog.getByRole('button', { name: 'Export', exact: true }).press('Enter')
+  await page.keyboard.press('Enter')
   const cancel = dialog.locator('[data-command="dialog.export-footer.Cancel"]')
   await expect(cancel).toBeVisible()
   await expect(footer).toBeFocused()
   await page.keyboard.press(tabKey(page))
   await expect(cancel).toBeFocused()
+  await page.keyboard.press('Enter')
+  await resume.evaluate((release) => release())
+  await expect(start).toBeEnabled()
+  await expect(footer.getByRole('alert')).toHaveCount(0)
+  await expect(footer).toBeFocused()
+  await page.keyboard.press(tabKey(page))
+  await expect(start).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(file).toBeFocused()
 })
 
 test('Resize design: the check box shows its focus', async ({ page }) => {
