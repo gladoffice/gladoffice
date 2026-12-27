@@ -6,6 +6,7 @@
  * Markdown and DOCX → EPUB, DXF → SVG, and Code & Text's SRT ↔ WebVTT. Each loads only on
  * its route.
  */
+import { readDataText } from '../exports/data'
 import { basename, extname } from 'node:path'
 import { FONT_FILES } from '../commands/convert'
 import { ensureDom } from '../dom'
@@ -128,7 +129,7 @@ async function produce(
   if (from === 'srt' || from === 'vtt') {
     // the same writer as Code & Text's Save As, so both give the same file
     const { readSubtitles, srtToVtt, vttToSrt } = await import('@gladoffice/platform/subtitles')
-    const text = new TextDecoder().decode(bytes)
+    const text = readDataText(input, bytes)
     return {
       bytes: utf8(from === 'srt' ? srtToVtt(text) : vttToSrt(text)),
       detail: { cues: readSubtitles(text).length },
@@ -146,7 +147,7 @@ async function produce(
   }
   if (from === 'ipynb') {
     const { parseNotebook } = await import('@gladoffice/viewer-notebook/nbformat')
-    const notebook = parseNotebook(new TextDecoder().decode(bytes))
+    const notebook = parseNotebook(bytes)
     const detail = { cells: notebook.cells.length }
     if (to === 'py') {
       const { notebookPy } = await import('@gladoffice/viewer-notebook/py')
@@ -252,7 +253,7 @@ async function toEpub(
     })
     return { bytes: writeEpub(book), detail: { chapters: book.chapters.length } }
   }
-  const markdown = new TextDecoder().decode(readInput(input))
+  const markdown = readDataText(input)
   const { book, bytes } = await markdownToEpub(markdown, {
     title,
     language: language(markdown),

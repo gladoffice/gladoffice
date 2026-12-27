@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { decodeImportText } from '@gladoffice/platform/text'
 import { flushSync, mount, unmount } from 'svelte'
 import type { EditorState } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
@@ -112,7 +113,7 @@ export async function mountEditor(
     ? { text: '', encoding: 'utf-8' as const, bom: false }
     : kept
       ? decodeTextAs(original.bytes, kept)
-      : (decodeText(original.bytes) ??
+      : (decodeImportText(original.bytes, /\.html?$/i.test(name)) ??
         (await legacyText()).decodeText(original.bytes, LEGACY_ENCODING_BY_LANG[context.lang]))
   if (!decoded) throw new Error(translate(strings, 'notText', { name }))
 

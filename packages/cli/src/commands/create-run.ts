@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { readDataText } from '../exports/data'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, extname, join } from 'node:path'
 import { flagBool, flagString } from '../args'
@@ -193,7 +194,7 @@ async function createPptxFromSpec(
       reason: 'invalid_argument',
     })
   const source = spec === '-' ? 'stdin' : resolveInput(spec, ctx)
-  const text = spec === '-' ? readFileSync(0, 'utf-8') : readFileSync(source, 'utf-8')
+  const text = spec === '-' ? readDataText(source, readFileSync(0)) : readDataText(source)
   const built = await buildDeckFromSpec(
     text,
     source,
@@ -308,7 +309,7 @@ function headerOps(table: TableInput): Record<string, unknown>[] {
 function readTables(source: string, sheetName: string, warn: CommandContext['warn']): TableInput[] {
   let parsed: unknown
   try {
-    parsed = JSON.parse(readFileSync(source, 'utf-8'))
+    parsed = JSON.parse(readDataText(source))
   } catch (err) {
     throw new CliError(
       EXIT.usage,
@@ -352,7 +353,7 @@ async function createDocx(
       reason: 'missing_argument',
     })
   const source = resolveInput(from, ctx)
-  const text = readFileSync(source, 'utf-8')
+  const text = readDataText(source)
   const ext = extname(source).toLowerCase()
   if (ext === '.md' || ext === '.markdown') {
     return {

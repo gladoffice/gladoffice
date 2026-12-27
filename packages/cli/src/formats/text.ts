@@ -6,8 +6,7 @@ import {
   textOpCatalogBody,
   type TextFile,
 } from '@gladoffice/code/agent/text-ops'
-// the strict UTF-8 and UTF-16 decoder (fatal, BOM), bundled from source like text-ops
-import { decodeText as decodeBytes } from '@gladoffice/platform/text'
+import { decodeImportText } from '@gladoffice/platform/text'
 import { groupExamples, renderGroups, withFingerprint, type OpCatalog } from '../op-catalog'
 import { CliError, EXIT } from '../result'
 
@@ -23,6 +22,8 @@ const BOM = '﻿'
 
 export function decodeText(bytes: Uint8Array, file: string, edit = false): TextFile {
   if (!edit && /\.[ct]sv$/i.test(file)) return textLines(decodeCsv(bytes))
+  const decoded = decodeImportText(bytes, /\.html?$/i.test(file))
+  if (!edit && decoded && !decoded.lossy) return textLines(decoded)
   if ((bytes[0] === 0xff && bytes[1] === 0xfe) || (bytes[0] === 0xfe && bytes[1] === 0xff)) {
     throw new CliError(EXIT.file, `${file} is UTF-16; only UTF-8 text is supported`, undefined, {
       reason: 'unsupported',
@@ -34,9 +35,8 @@ export function decodeText(bytes: Uint8Array, file: string, edit = false): TextF
       suggestion: 'use the matching gladoffice command for documents (docs, sheet, slides, pdf)',
     })
   }
-  const decoded = decodeBytes(bytes)
   // the CLI writes UTF-8 only, so it edits UTF-8 only
-  if (!decoded || decoded.encoding !== 'utf-8') {
+  if (!decoded || decoded.lossy || decoded.encoding !== 'utf-8') {
     throw new CliError(EXIT.file, `${file} is not UTF-8 text`, undefined, {
       reason: 'unsupported',
       suggestion: 'convert it to UTF-8 first (for example with iconv), then edit it',

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { readDataText } from '../exports/data'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, extname, join } from 'node:path'
@@ -469,7 +470,7 @@ async function produce(
     }
   }
   if (from === 'md' || from === 'markdown') {
-    const text = Buffer.from(readInput(input)).toString('utf-8')
+    const text = readDataText(input)
     const title = basename(input, extname(input))
     if (to === 'html') {
       const html = await renderMathInHtml(await markdownToHtml(text, title))

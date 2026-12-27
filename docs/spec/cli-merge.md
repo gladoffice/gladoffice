@@ -10,6 +10,10 @@ picker in Docs is not part of it) and no feature switch.
 
 ## One record (as before)
 
+Like Bulk create, merge trims the name between double braces and matches the whole
+field name, including Unicode letters and internal spaces. Unknown names stay literal
+and count as unresolved (`merge matches Unicode and spaced headings and reports unknown names`).
+
 - `--data` is a JSON object (a file, inline JSON or `-` for stdin). Nested objects flatten to
   dotted keys (`due.date`); the report lists `used_keys`, `unused_keys` and
   `unresolved_placeholders` with location and cause, and `--on-missing error` makes an

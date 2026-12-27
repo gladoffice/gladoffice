@@ -514,3 +514,26 @@ test('Save As XLSX in the viewer writes the contacts it shows, in a sheet named 
   handle.dispose()
   root.remove()
 })
+
+test('repeat text keeps the position or the complete rule', () => {
+  const describe = (rule: string) =>
+    describeRule(
+      parseIcs(ics(['BEGIN:VEVENT', 'DTSTART:20240101T090000Z', 'RRULE:' + rule, 'END:VEVENT']))
+        .events[0]!.rule!,
+      en,
+      'en',
+    )
+  const rule = 'FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=1;COUNT=4'
+  expect(describe(rule)).toBe(
+    'Every month on the first (Monday, Tuesday, Wednesday, Thursday, or Friday), 4 times',
+  )
+  expect(describe('FREQ=WEEKLY;INTERVAL=2;WKST=SU;BYDAY=TU')).toBe('Every 2 weeks on Tuesday')
+  expect(describe('FREQ=MONTHLY;BYMONTH=1,7;BYMONTHDAY=1')).toContain('January and July')
+  for (const raw of [
+    rule + ';BYHOUR=10',
+    rule + ';BYMONTHDAY=1',
+    'FREQ=WEEKLY;BYSETPOS=2;BYDAY=MO,FR',
+    'FREQ=MONTHLY;BYMONTHDAY=1;BYDAY=TU',
+  ])
+    expect(describe(raw)).toBe(raw)
+})

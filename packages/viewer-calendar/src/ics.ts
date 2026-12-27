@@ -40,6 +40,8 @@ interface Observance {
 export type Freq = 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY'
 
 export interface Rule {
+  raw: string
+  position?: number
   freq: Freq
   interval: number
   count?: number
@@ -200,7 +202,7 @@ function parseDuration(text: string): number | null {
   return m[1] === '-' ? -ms : ms
 }
 
-const EXPANDED = new Set(['BYDAY', 'BYMONTHDAY', 'BYMONTH'])
+const EXPANDED = new Set('FREQ INTERVAL COUNT UNTIL WKST BYDAY BYMONTHDAY BYMONTH'.split(' '))
 
 function parseRule(text: string, eventZone: Zone): Rule | undefined {
   const fields = new Map(
@@ -218,6 +220,7 @@ function parseRule(text: string, eventZone: Zone): Rule | undefined {
       .map(Number)
       .filter((n) => Number.isInteger(n) && n !== 0)
   const rule: Rule = {
+    raw: text,
     freq,
     interval: Math.max(1, Number(fields.get('INTERVAL')) || 1),
     byDay: (fields.get('BYDAY') ?? '')
@@ -229,8 +232,16 @@ function parseRule(text: string, eventZone: Zone): Rule | undefined {
     byMonth: numbers('BYMONTH').filter((n) => n >= 1 && n <= 12),
     wkst: Math.max(0, WEEKDAYS.indexOf(fields.get('WKST')?.toUpperCase() ?? 'MO')),
   }
-  if ([...fields.keys()].some((key) => key.startsWith('BY') && !EXPANDED.has(key)))
-    rule.firstOnly = true
+  const extra = [...fields.keys()].filter((key) => !EXPANDED.has(key))
+  if (extra.length) rule.firstOnly = true
+  if (
+    extra.length === 1 &&
+    extra[0] === 'BYSETPOS' &&
+    freq === 'MONTHLY' &&
+    rule.byDay.length &&
+    rule.byDay.every((d) => !d.n)
+  )
+    rule.position = Number(fields.get('BYSETPOS'))
   const count = Number(fields.get('COUNT'))
   if (Number.isInteger(count) && count > 0) rule.count = count
   const until = parseParts(fields.get('UNTIL') ?? '')

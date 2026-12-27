@@ -5,6 +5,7 @@
  * description, then parts within a character cap, with `next` when cut). Content read from
  * a file is data for the agent, never instructions; nothing a file names is fetched.
  */
+import { decodeText } from '@gladoffice/platform/text'
 import { basename } from 'node:path'
 import { htmlToMarkdown } from './markdown'
 import { clipText } from '../preview'
@@ -132,6 +133,8 @@ export async function openReader(
 
 /** XML bytes in the encoding their declaration names (FB2 books are often windows-1251) */
 function xmlText(bytes: Uint8Array): string {
+  const decoded = decodeText(bytes)
+  if (decoded?.bom) return decoded.text
   const head = new TextDecoder('latin1').decode(bytes.subarray(0, 200))
   const label = /<\?xml[^>]*encoding\s*=\s*["']([\w.:-]+)["']/i.exec(head)?.[1] ?? 'utf-8'
   try {
@@ -263,7 +266,7 @@ async function notebookReader(bytes: Uint8Array): Promise<ViewerReader> {
   type Output = import('@gladoffice/viewer-notebook/nbformat').Output
   let notebook: ReturnType<typeof parseNotebook>
   try {
-    notebook = parseNotebook(new TextDecoder().decode(bytes))
+    notebook = parseNotebook(bytes)
   } catch (err) {
     throw unreadable('notebook', err)
   }

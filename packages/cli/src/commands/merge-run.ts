@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { MERGE_FIELD as PLACEHOLDER } from '@gladoffice/platform/text'
 import JSZip from 'jszip'
 import { readDataText } from '../exports/data'
 import { replaceInPart } from '@gladoffice/docx-engine'
@@ -43,7 +44,6 @@ import {
   type Arrays,
 } from './merge-records'
 
-const PLACEHOLDER = /\{\{\s*([\w.-]+)\s*\}\}/g
 const FORMATS = ['docx', 'pptx', 'xlsx'] as const
 type Format = (typeof FORMATS)[number]
 

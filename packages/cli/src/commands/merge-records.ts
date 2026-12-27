@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Mail merge over records (docs/spec/cli-merge.md): repeating table rows over an array
 // field, one Word document of a section per record, and the file names of --split.
+import { MERGE_FIELD as PLACEHOLDER } from '@gladoffice/platform/text'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { tagAttributes, withoutFallbacks } from '@gladoffice/ooxml-repair/opc'
@@ -29,7 +30,6 @@ function entryText(entry: unknown, field: string): string {
   return String(v).replace(/\0/g, '')
 }
 
-const PLACEHOLDER = /\{\{\s*([\w.-]+)\s*\}\}/g
 const ROW = /<tr\b[^>]*>[\s\S]*?<\/tr>/g
 
 /**
@@ -194,7 +194,7 @@ function ownIds(body: string, copy: number): string {
  * before its extension.
  */
 export function splitName(pattern: string, n: number, field: (key: string) => string): string {
-  const named = /\{n\}|\{\{\s*[\w.-]+\s*\}\}/.test(pattern)
+  const named = pattern.includes('{n}') || pattern.search(PLACEHOLDER) >= 0
   if (!named) return pattern.replace(/(\.[^./\\]+)?$/, (ext) => `-${n}${ext}`)
   return pattern.replace(/\{n\}/g, String(n)).replace(
     PLACEHOLDER,

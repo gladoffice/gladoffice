@@ -27,7 +27,7 @@ export function createTextFormatAdapter(
 ): MarkdownSessionAdapter {
   return {
     async importFile(bytes) {
-      const decoded = await decodeAnyText(bytes)
+      const decoded = await decodeAnyText(bytes, format === 'html')
       if (!decoded) return { ok: false, diagnostics: [error('invalid-text-encoding')] }
       const imported =
         format === 'html'

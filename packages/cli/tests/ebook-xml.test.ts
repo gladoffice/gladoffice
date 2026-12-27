@@ -11,3 +11,13 @@ it('reads mixed-case book markup, unquoted attributes, inline spaces and named e
     '## Book & title\n\nFirst second third<&',
   )
 })
+
+it('FB2 chapter text keeps table rows and cells', async () => {
+  const { htmlToMarkdown } = await import('../src/formats/markdown')
+  const book = openFb2(
+    '<FictionBook><body><section><p>Before</p><table><tr><th>Right</th><th>Left</th></tr><tr><td>12</td><td><strong>123</strong></td></tr></table><p>After</p></section></body></FictionBook>',
+  )
+  expect(await book.chapterText(0, htmlToMarkdown)).toMatch(
+    /Before[\s\S]*Right.*Left[\s\S]*12.*123[\s\S]*After/,
+  )
+})

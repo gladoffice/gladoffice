@@ -5,6 +5,8 @@
  * DOM-free.
  */
 
+import { decodeText } from '@gladoffice/platform/text'
+
 export interface ContentLine {
   raw: string
   name: string
@@ -25,25 +27,16 @@ function unfoldBytes(bytes: Uint8Array): Uint8Array {
   return out.subarray(0, length)
 }
 
-const utf8 = (bytes: Uint8Array) => new TextDecoder('utf-8', { fatal: true }).decode(bytes)
-
 /**
  * The text of a file without its byte-order mark: UTF-8, else UTF-8 whose folds split
  * characters (RFC 5545, 3.1: some writers fold by bytes), else the encoding the platform's
  * legacy reader finds (vCard 2.1 from older Outlook and phones is in the system code page)
  */
 export async function fileText(bytes: Uint8Array): Promise<string> {
-  let text: string
-  try {
-    text = utf8(bytes)
-  } catch {
-    try {
-      text = utf8(unfoldBytes(bytes))
-    } catch {
-      const { decodeText } = await import('@gladoffice/platform/text-legacy')
-      text = decodeText(bytes)?.text ?? new TextDecoder('utf-8').decode(bytes)
-    }
-  }
+  const unicode = decodeText(bytes) ?? decodeText(unfoldBytes(bytes))
+  if (unicode) return unicode.text
+  const legacy = await import('@gladoffice/platform/text-legacy')
+  const text = legacy.decodeText(bytes)?.text ?? new TextDecoder().decode(bytes)
   return text.replace(/^\uFEFF/, '')
 }
 

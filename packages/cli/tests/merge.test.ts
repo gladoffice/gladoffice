@@ -631,3 +631,52 @@ it.each(['xlsx', 'pptx'])('fills %s chart titles and worksheet print fields', as
       '<oddHeader>R&amp;&amp;D</oddHeader><evenFooter>R&amp;&amp;D</evenFooter>',
     )
 })
+
+it.each([
+  [
+    'html',
+    Buffer.from(
+      '\ufeff<meta charset="windows-1252"><table><tr><td>東京</td></tr></table>',
+      'utf16le',
+    ),
+    '東京',
+  ],
+  ['html', Buffer.from('<meta charset=windows-1251><p>\xcf\xf0</p>', 'latin1'), 'Пр'],
+  ['md', Buffer.from('\ufeff# 東京', 'utf16le'), '東京'],
+] as const)('create imports encoded %s into Word', async (ext, bytes, value) => {
+  const dir = tempDir(),
+    input = join(dir, 'in.' + ext),
+    out = join(dir, 'out.docx')
+  writeFileSync(input, bytes)
+  expect((await run(['create', '--type', 'docx', '--from', input, '--out', out])).code).toBe(0)
+  const xml = await documentXml(out)
+  expect(xml).toContain(value)
+  if (value === '東京' && ext === 'html') expect(xml).toContain('<w:tbl>')
+})
+
+it('merge matches Unicode and spaced headings and reports unknown names', async () => {
+  const dir = tempDir(),
+    input = join(dir, 'in.md'),
+    template = join(dir, 'in.docx'),
+    out = join(dir, 'out.docx'),
+    data = join(dir, 'data.csv')
+  writeFileSync(input, '{{姓名}} {{ Full name }} {{not a field!}}')
+  writeFileSync(data, '姓名,Full name\n王明,Ada Lovelace')
+  expect((await run(['create', '--type', 'docx', '--from', input, '--out', template])).code).toBe(0)
+  const args = ['merge', template, '--data', data, '--out', out, '--json']
+  const strict = await run([...args, '--on-missing', 'error'])
+  expect(strict.code).not.toBe(0)
+  expect(existsSync(out)).toBe(false)
+  expect((await run(args)).code).toBe(0)
+  expect(await documentXml(out)).toContain('王明 Ada Lovelace {{not a field!}}')
+  const split = await run([
+    'merge',
+    template,
+    '--data',
+    data,
+    '--split',
+    join(dir, '{{姓名}}.docx'),
+  ])
+  expect(split.code, split.stdout).toBe(0)
+  expect(existsSync(join(dir, '王明.docx'))).toBe(true)
+})

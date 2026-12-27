@@ -312,7 +312,7 @@ the file.
   `email_read`, `notebook_read`, `calendar_read`, `archive_read` and `font_read`, each on a
   file path, using the viewers' DOM-free parsers (subpath exports of their packages); the
   e-book reader in Node reads EPUB (our own minimal reader on the zip library: metadata,
-  spine, chapter text), FB2 and FBZ; MOBI/AZW3 are read where foliate-js's MOBI module runs
+  spine, chapter text), FB2 and FBZ; FB2 tables follow EPUB table reading order (`FB2 chapter text keeps table rows and cells`); MOBI/AZW3 are read where foliate-js's MOBI module runs
   without a DOM, else the tool says the format needs the app. `convert` gains the
   viewers' DOM-free conversions: EPUB → AZW3, EML/MSG → EML, ICS/VCF → CSV, IPYNB → PY and
   HTML, archives → ZIP (an entry that cannot be unpacked is left out with an
@@ -726,7 +726,9 @@ daylight saving time`, `a file's own time zone keeps daylight saving time`). A t
 unordered BYMONTH keeps every occurrence`). A rule with another `BY` part (`BYSETPOS`,
   `BYWEEKNO`, `BYYEARDAY`, `BYHOUR`…) shows its first occurrence only, its text still
   saying it repeats, never a wrong series (`a rule with BYSETPOS shows its first occurrence
-only`).
+only`). The description applies a monthly position to the whole weekday list
+  or gives the original rule when the wording cannot express it
+  (`repeat text keeps the position or the complete rule`).
 - **Text**: UTF-8 (a byte-order mark dropped), also when its lines are folded by bytes, inside a
   character (RFC 5545, 3.1; `a UTF-8 file folded inside a character reads whole`); a file that
   is not UTF-8 either way (vCard 2.1 from older

@@ -4,6 +4,8 @@
  * Notebook): cells with their sources, execution counts and outputs. DOM-free.
  */
 
+import { decodeText } from '@gladoffice/platform/text'
+
 export type MimeBundle = Record<string, string>
 
 export type Output =
@@ -120,8 +122,12 @@ function cell(raw: Json, v3: boolean): Cell | null {
 }
 
 /** a notebook file's text as a notebook; throws on anything else */
-export function parseNotebook(source: string): Notebook {
-  const raw: unknown = JSON.parse(source)
+export function parseNotebook(source: string | Uint8Array): Notebook {
+  const raw: unknown = JSON.parse(
+    typeof source === 'string'
+      ? source
+      : (decodeText(source)?.text ?? new TextDecoder().decode(source)),
+  )
   if (!isObject(raw)) throw new Error('Not a notebook')
   const v3 = raw.nbformat === 3 || Array.isArray(raw.worksheets)
   const list = v3

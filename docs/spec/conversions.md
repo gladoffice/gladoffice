@@ -110,6 +110,8 @@ Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
   commands edit UTF-8 only. CSV and TSV conversion, merge, read and diff use the workbook decoder
   (`reads and converts legacy CSV without rewriting its encoding`). Docs' Markdown, text and HTML sessions read legacy files through the same
   reader and write UTF-8 when the encoding cannot hold an edit.
+  CLI imports use the same platform reader. HTML that is no valid UTF-8 is read by
+  its meta charset (`HTML imports respect the declared charset without a BOM`).
 - `decodeTextAs(bytes, encoding)` reads the bytes in a named encoding (never fatal). A reading
   in which some bytes are not valid in the encoding is `lossy`: each shows as U+FFFD, and a
   save of the edited text loses it. Code & Text (`invalidBytes`, in the status line), Docs'

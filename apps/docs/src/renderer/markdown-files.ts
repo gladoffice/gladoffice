@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { decodeImportText } from '@gladoffice/platform/text'
 import { safeLinkHref } from '@gladoffice/docs-core/editor/link-actions'
 import { t } from '@gladoffice/docs-core/i18n/locale'
 import { isCodeParagraph, isCodeStyle } from '@gladoffice/docs-core/code-paragraph'
@@ -14,7 +15,6 @@ import {
 } from '@gladoffice/docs-core/numbered-headings'
 import type { JSONContent } from '@tiptap/core'
 import {
-  decodeText,
   encodeText,
   isUnicodeEncoding,
   type DecodedText,
@@ -398,8 +398,11 @@ export async function encodeSource(
  * The text in a file: UTF-8 and UTF-16 with a BOM here, other encodings by the platform's
  * legacy reader, loaded only for such a file (docs/spec/conversions.md, Budgets).
  */
-export async function decodeAnyText(bytes: Uint8Array): Promise<DecodedText | null> {
-  return decodeText(bytes) ?? (await import('@gladoffice/platform/text-legacy')).decodeText(bytes)
+export async function decodeAnyText(bytes: Uint8Array, html = false): Promise<DecodedText | null> {
+  return (
+    decodeImportText(bytes, html) ??
+    (await import('@gladoffice/platform/text-legacy')).decodeText(bytes)
+  )
 }
 
 /** Import .md into the existing DOCX editing model, retaining the semantic document separately. */

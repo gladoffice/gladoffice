@@ -3,6 +3,7 @@
  * The subtitle files a video's setCaptions ops name (docs/spec/video.md, 10), read before
  * the batch runs: each `file` (.srt or .vtt) becomes the op's `cues`.
  */
+import { readDataText } from '../exports/data'
 import { readFileSync } from 'node:fs'
 import { extname, isAbsolute, resolve } from 'node:path'
 import { subtitleRequests } from '@gladoffice/artboard/agent/video-captions'
@@ -35,7 +36,7 @@ function readCues(path: string, ctx: PathContext) {
     throw new Error(`no subtitle file "${path}"`)
   }
   if (bytes.length > MAX_BYTES) throw new Error(`"${path}" is over 5 MB`)
-  const cues = readSubtitles(bytes.toString('utf8'))
+  const cues = readSubtitles(readDataText(local, bytes))
   if (!cues.length) throw new Error(`no captions found in "${path}"`)
   return cues
 }

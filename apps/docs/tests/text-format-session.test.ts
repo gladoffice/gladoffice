@@ -280,3 +280,11 @@ it('Docs HTML sessions reject merged-table semantics instead of dropping them', 
     diagnostics: [expect.objectContaining({ code: 'html-merged-table', severity: 'error' })],
   })
 })
+
+it('HTML imports respect the declared charset without a BOM', async () => {
+  const view = harness('html')
+  const file = source('', 'html')
+  file.bytes = Uint8Array.from('<meta charset="windows-1252"><p>\xe9</p>', (c) => c.charCodeAt(0))
+  expect(await view.session.open(file)).toMatchObject({ ok: true })
+  expect(JSON.stringify(view.document)).toContain('é')
+})
