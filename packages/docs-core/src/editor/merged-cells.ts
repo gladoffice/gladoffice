@@ -21,6 +21,8 @@ export const isEmptyCell = ({ childCount, firstChild }: PmNode): boolean =>
 /** the cell at `pos` was just merged from `cells`, in their order */
 export function nameMerged(tr: Transaction, pos: number, cells: readonly PmNode[]): void {
   const merged = tr.doc.nodeAt(pos)!
+  if (merged.attrs.gridGap && cells.some((cell) => !cell.attrs.gridGap))
+    tr.setNodeAttribute(pos, 'gridGap', false)
   const places = cells.map(({ attrs }) => placesOf(attrs))
   if (places.slice(1).flat().some(Boolean))
     tr.setNodeAttribute(pos, 'cellMerged', places.flat().slice(1))
