@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import {
   addChart,
+  setSlideAnimations,
   addElement,
   addTable,
   createBlankPptx,
@@ -376,4 +377,30 @@ describe('our additions to the ops', () => {
     expect(run(op).applied).toBe(true)
     expect(run(op).failures![0]!.error).toMatch(/nothing changed/)
   })
+})
+
+it('setText keeps builds only for surviving paragraphs', async () => {
+  const slide = opened.deck.slides[0]!
+  const paragraphs = ['A', 'B', 'C'].map((text) => ({ runs: [{ text }] }))
+  const box = addElement(slide, { kind: 'textbox', offset, paragraphs })
+  const spid = elementSpid(box)!
+  setSlideAnimations(
+    slide,
+    [0, 1, 2].map((paragraph) => ({
+      paragraph,
+      spid,
+      effect: 'fade',
+      trigger: 'onClick',
+      durationMs: 500,
+      delayMs: 0,
+    })),
+  )
+  const edit = (n: number) =>
+    run({ op: 'setText', target: { slide: 0, el: box.id }, paragraphs: paragraphs.slice(0, n) })
+  expect(edit(1).applied).toBe(true)
+  expect(edit(3).applied).toBe(true)
+  const xml = (await openPptx(await savePptx(opened))).deck.slides[0]!.bodySuffix
+  expect(xml).toContain('<p:pRg st="0" end="0"')
+  expect(xml).not.toMatch(/<p:pRg st="[12]"/)
+  expect(xml).toContain(`<p:bldP spid="${spid}"`)
 })

@@ -9,6 +9,7 @@ import { Buffer } from 'buffer'
  * removes only relationships no longer used by the owning XML, then collects the
  * now-unreachable resource subgraph.
  */
+import { detachComments } from './glad/comment-authors'
 import type { Slide } from './types'
 import { PackageArchive, relsPathFor, resolveTarget } from './zip'
 import { decodeNumericCharRefs } from './xml-utils'
@@ -294,6 +295,9 @@ export function cleanupSupersededSlideResources(
 ): ResourceCleanupStats {
   const { archive } = opened
   const rels = archive.readRels(slide.path)
+  for (const rel of rels.values())
+    if (rel.type.endsWith('/2018/10/relationships/comments'))
+      detachComments(archive, resolveTarget(slide.path, rel.target), previousXml, currentXml)
   const previousValues = attributeValues(previousXml)
   const currentValues = attributeValues(currentXml)
   // a diagram's cached drawing is related to the slide but named by its data part: it

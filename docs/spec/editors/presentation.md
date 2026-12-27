@@ -392,6 +392,13 @@ an untitled document` (`packages/artboard/src/utils/take-template.test.ts`).
     objects, clips the browser cannot play, bevelled or vertical table cells) shows as
     its stored picture or a placeholder, and saving keeps it byte for byte while it is
     left alone. Layout and master placeholders are flattened on import.
+  - PowerPoint operations preserve placement and references across structural edits.
+    Ungroup composes the group transform and fill with each member (`Ungroup mirrors and turns a scaled member near a quarter turn`).
+    Slide copies keep independent threads (`duplicate points the thread at the copy`),
+    merging reviewers by account or, without one, name (`paste merges reviewers and renews thread ids`,
+    `paste advances classic indexes by reviewer`). Removed shapes leave their threads on the slide
+    (`deleting a group moves member comments to the slide`). Text changes preserve only existing
+    paragraph effects (`setText keeps builds only for surviving paragraphs`).
   - The import gives the page back between slides (`yieldToMain`), both while the engine
     parses them (`openPptx`'s `betweenSlides`) and while they become pages, so a large deck
     never holds the window in one long task, and reports each slide done (`importPptx`'s

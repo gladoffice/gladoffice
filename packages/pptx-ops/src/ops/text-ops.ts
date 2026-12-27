@@ -16,6 +16,8 @@ import {
 } from '../font-size'
 import {
   addImageMediaAndRel,
+  elementSpid,
+  pruneTimingForSpids,
   isSupportedImageExt,
   cleanupSupersededSlideResources,
   DEFAULT_BODY_INSETS,
@@ -215,6 +217,8 @@ register({
       const before = plainText(childBody.paragraphs)
       const oldParas = childBody.paragraphs
       childBody.paragraphs = applyEditParagraphs(oldParas, paragraphs)
+      if (childBody.paragraphs.length < oldParas.length)
+        pruneTimingForSpids(slide, new Set([Number(child.nvId)]), childBody.paragraphs.length)
       if (textMovedInPlace(paragraphs)) textChild.textMoved = true
       const note = freshBody
         ? undefined
@@ -250,6 +254,8 @@ register({
     const levelDirty = levelsChanged(body.paragraphs, paragraphs)
     const oldParas = body.paragraphs
     body.paragraphs = applyEditParagraphs(oldParas, paragraphs)
+    if (body.paragraphs.length < oldParas.length)
+      pruneTimingForSpids(slide, new Set([elementSpid(te)!]), body.paragraphs.length)
     if (textMovedInPlace(paragraphs)) te.textMoved = true
     const note = freshBody ? undefined : fontSizeDriftNote(oldParas, paragraphs, body.paragraphs)
     if (autoShape) centerParagraphs(body.paragraphs)

@@ -50,6 +50,7 @@ import {
   type PictureXmlPatch,
 } from './picture-format'
 import { custGeomXml, parseCustGeom, validCustGeomPath, type CustGeomPath } from './custgeom'
+import { copiedSlideXml } from './glad/slide-copy'
 import { nextSlideId } from './slide-ids'
 import {
   alternateContentBranches,
@@ -3381,7 +3382,7 @@ export function duplicateSlide(
     patchSlideXml(src),
     opts?.fromPage ? 'page' : 'duplicate',
   )
-  archive.entries.set(newPath, Buffer.from(bundle.slideXml))
+  archive.entries.set(newPath, Buffer.from(copiedSlideXml(bundle.slideXml)))
   archive.entries.set(
     relsPathFor(newPath),
     Buffer.from(materializeSlideBundle(archive, bundle, newPath)),
@@ -3436,7 +3437,7 @@ export function pasteSlide(
 
   const newPath = nextSlidePath(archive)
   // first, so that a slide its links bring along does not take the same name
-  archive.entries.set(newPath, Buffer.from(bundle.slideXml, 'utf8'))
+  archive.entries.set(newPath, Buffer.from(copiedSlideXml(bundle.slideXml), 'utf8'))
   const relsXml = materializeSlideBundle(archive, bundle, newPath, layoutPath)
   archive.entries.set(relsPathFor(newPath), Buffer.from(relsXml, 'utf8'))
 
@@ -6703,17 +6704,6 @@ export function groupElements(
 /**
  * Ungroup: lift the group's children to the slide top level.
  *
- * Coordinate conversion rules:
- * - If childOffset defines a child coordinate system (chOff/chExt), child
- *   coordinates are based on it.
- * - This implementation sets chOff=off, chExt=ext (1:1 mapping) in buildGrpSpXml,
- *   so child coordinates are directly slide coordinates; groups from old files
- *   get the generic conversion too.
- * - Conversion: slideX = childX - chOff.x + group.off.x (plus * ext/chExt when scaled)
- * - Group rot: quarter turns (90/180/270) rotate each child box about the group
- *   centre and add to the child's own rot; off/ext describe the unrotated box,
- *   so the extents stay as they are
- *
  * Old-file groups pass their bytes through wholesale; after ungrouping they take
  * the rebuild path (structureDirty=true). Passthrough children (charts etc.)
  * keep their originalXml slices.
@@ -6733,23 +6723,6 @@ export function ungroupElement(
 
   const grp = groupEl as import('./types').GroupElement
 
-  // Coordinate conversion parameters
-  const gOff = grp.transform.offset // group's position on the slide
-  const chOff = grp.childOffset ?? { x: 0, y: 0, cx: gOff.cx, cy: gOff.cy }
-
-  // Scale factors (ext/chExt; groups built by this app are 1:1)
-  const scaleX = chOff.cx > 0 ? gOff.cx / chOff.cx : 1
-  const scaleY = chOff.cy > 0 ? gOff.cy / chOff.cy : 1
-
-  // The group's rot turns the scaled result about the group centre (rot applies
-  // after the chOff/chExt scale). Only quarter turns keep boxes axis-aligned, so
-  // only they are representable as a plain off/ext/rot: the box centre turns, the
-  // extents stay (off/ext describe the unrotated box) and each child inherits the
-  // group's rotation on top of its own. Other angles
-  // are not expressible and keep the unrotated mapping.
-  const gRot = ((grp.transform.rot % 21600000) + 21600000) % 21600000
-  const quarter = gRot % 5400000 === 0 ? Math.round(gRot / 5400000) % 4 : 0
-
   // Direct child fragments in document order — same order as grp.children (parseGroup
   // sorts by source offset), so index i on both sides refers to the same child
   const groupFill = ownGroupFill(grp.anchor.originalXml)
@@ -6767,48 +6740,8 @@ export function ungroupElement(
       liftedXmls.push(childXml)
       continue
     }
-    const co = child.transform.offset
-    // Child box mapped into the group's slide-space extent (pre-rotation)
-    const gx = (co.x - chOff.x) * scaleX
-    const gy = (co.y - chOff.y) * scaleY
-    const gcx = co.cx * scaleX
-    const gcy = co.cy * scaleY
-    let slideX = gx + gOff.x
-    let slideY = gy + gOff.y
-    const slideCx = gcx
-    const slideCy = gcy
-    if (quarter !== 0) {
-      // Turn the box centre about the group centre
-      const dx = gx + gcx / 2 - gOff.cx / 2
-      const dy = gy + gcy / 2 - gOff.cy / 2
-      const ndx = quarter === 1 ? -dy : quarter === 2 ? -dx : dy
-      const ndy = quarter === 1 ? dx : quarter === 2 ? -dy : -dx
-      slideX = gOff.x + gOff.cx / 2 + ndx - slideCx / 2
-      slideY = gOff.y + gOff.cy / 2 + ndy - slideCy / 2
-    }
-    const rot = quarter
-      ? (((child.transform.rot + gRot) % 21600000) + 21600000) % 21600000
-      : child.transform.rot
-    const lift = (xml: string) =>
-      patchElementXfrmDirect(
-        xml,
-        Math.round(slideX),
-        Math.round(slideY),
-        Math.round(slideCx),
-        Math.round(slideCy),
-        rot,
-      )
-    const lifted = {
-      ...child.transform,
-      offset: {
-        x: Math.round(slideX),
-        y: Math.round(slideY),
-        cx: Math.round(slideCx),
-        cy: Math.round(slideCy),
-      },
-      rot,
-    }
-    liftedXmls.push(memberPlacedAt(childXml, child, lifted, lift))
+    const lifted = throughGroups(child.transform, [grp])
+    liftedXmls.push(memberPlacedAt(childXml, child, lifted, (xml) => writeOwnXfrm(xml, lifted)))
   }
   // a block that is no member this model reads leaves the group as it is, not with it
   liftedXmls.push(...unheldGroupBlocks(grp.anchor.originalXml))

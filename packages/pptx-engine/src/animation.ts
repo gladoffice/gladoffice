@@ -2038,13 +2038,30 @@ const MAX_TIMING_COLLAPSE_PASSES = 64
  * - matching <p:bldP> build refs go too; a timing left with no targets and
  *   no diagram builds is dropped entirely.
  */
-export function pruneTimingForSpids(slide: Slide, spids: ReadonlySet<number>): boolean {
+export function pruneTimingForSpids(
+  slide: Slide,
+  spids: ReadonlySet<number>,
+  paragraphs?: number,
+): boolean {
   if (!spids.size) return false
   const timing = /<p:timing>[\s\S]*?<\/p:timing>/.exec(slide.bodySuffix)?.[0]
   if (!timing) return false
-  let xml = timing
-  let changed = false
-  const spTgt = /<p:spTgt spid="(\d+)"/g
+  const spTgt = /<p:spTgt spid="(\d+)"(?:>\s*<p:txEl>\s*<p:pRg\s[^>]*>)?/g
+  const drops = (m: RegExpExecArray) =>
+    spids.has(Number(m[1])) &&
+    (paragraphs === undefined || Number(/\bst="(\d+)"/.exec(m[0])?.[1]) >= paragraphs)
+  let xml =
+    paragraphs === undefined
+      ? timing
+      : timing.replace(spTgt, (tag, id) =>
+          spids.has(Number(id))
+            ? tag.replace(
+                /\bend="(\d+)"/,
+                (_, end) => `end="${Math.min(Number(end), paragraphs - 1)}"`,
+              )
+            : tag,
+        )
+  let changed = xml !== timing
   let from = 0
   for (;;) {
     spTgt.lastIndex = from
@@ -2052,7 +2069,7 @@ export function pruneTimingForSpids(slide: Slide, spids: ReadonlySet<number>): b
     let blockedAt = Infinity
     let hit: RegExpExecArray | null
     while ((hit = spTgt.exec(xml)) !== null) {
-      if (!spids.has(Number(hit[1]))) continue
+      if (!drops(hit)) continue
       const at = hit.index
       let span: { start: number; end: number } | null = null
       if (isTriggerRef(xml, at)) {
@@ -2068,11 +2085,8 @@ export function pruneTimingForSpids(slide: Slide, spids: ReadonlySet<number>): b
           .filter((sp): sp is { start: number; end: number } => sp !== null)
           .sort((a, b) => a.end - a.start - (b.end - b.start))
         span =
-          candidates.find(
-            (sp) =>
-              ![...xml.slice(sp.start, sp.end).matchAll(/<p:spTgt spid="(\d+)"/g)].some(
-                (m) => !spids.has(Number(m[1])),
-              ),
+          candidates.find((sp) =>
+            [...xml.slice(sp.start, sp.end).matchAll(new RegExp(spTgt))].every(drops),
           ) ?? null
       }
       if (!span) {
@@ -2088,6 +2102,7 @@ export function pruneTimingForSpids(slide: Slide, spids: ReadonlySet<number>): b
     if (!removed) break
   }
   for (const id of spids) {
+    if (paragraphs !== undefined && xml.includes(`<p:spTgt spid="${id}"`)) continue
     const re = new RegExp(
       `<p:bldP spid="${id}"[^>]*/>|<p:(bldP|bldGraphic) spid="${id}"[^>]*>[\\s\\S]*?</p:\\1>`,
       'g',

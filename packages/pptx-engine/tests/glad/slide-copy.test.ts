@@ -2,6 +2,10 @@
 import { expect, it } from 'vitest'
 import {
   getSlideComments,
+  addElement,
+  deleteElement,
+  elementSpid,
+  groupElements,
   addSection,
   addSlideComment,
   createBlankPptx,
@@ -165,4 +169,89 @@ it('a link to a slide stays in the deck, and points at a part that is there in a
   const target = part(other, pasted.path, 'slide')
   expect(other.archive.entries.has(target)).toBe(true)
   expect(other.deck.slides.map((slide) => slide.path)).not.toContain(target)
+})
+
+const authors = 'ppt/authors.xml'
+const reviewer = '<p188:author id="{A}" name="Lee" userId="lee" providerId="AD"/>'
+function thread(o: OpenedPptx, id = 3) {
+  const path = o.deck.slides[0]!.path
+  appendRelationship(
+    o.archive,
+    path,
+    'http://schemas.microsoft.com/office/2018/10/relationships/comments',
+    '../comments/modernComment_1.xml',
+  )
+  o.archive.entries.set(authors, Buffer.from('<p188:authorLst>' + reviewer + '</p188:authorLst>'))
+  o.archive.entries.set(
+    'ppt/comments/modernComment_1.xml',
+    Buffer.from(
+      '<p188:cmLst><p188:cm id="{C}" authorId="{A}"><ac:txMkLst><pc:docMk/><pc:sldMk sldId="256"/>' +
+        `<ac:spMk id="${id}"/><ac:txMk cp="0" len="2"/></ac:txMkLst>` +
+        '<p188:replyLst><p188:reply id="{R}" authorId="{A}"/></p188:replyLst></p188:cm></p188:cmLst>',
+    ),
+  )
+}
+const commentsOf = (o: OpenedPptx, i: number) =>
+  o.archive.readText(part(o, o.deck.slides[i]!.path, 'comments'))!
+it('duplicate points the thread at the copy', async () => {
+  const o = await deck()
+  thread(o)
+  duplicateSlide(o, 0)
+  expect(commentsOf(await saved(o), 1)).toContain('sldId="257"')
+})
+it('paste merges reviewers and renews thread ids', async () => {
+  const o = await deck(),
+    src = await deck()
+  thread(src)
+  o.archive.entries.set(
+    authors,
+    Buffer.from('<p188:authorLst>' + reviewer.replace('lee', 'other') + '</p188:authorLst>'),
+  )
+  const bundle = copySlide(src, 0)!
+  pasteSlide(o, 0, bundle)
+  pasteSlide(o, 1, bundle)
+  const r = await saved(o)
+  const xml = r.archive.readText(authors)!
+  expect(xml.match(/<p188:author /g)).toHaveLength(2)
+  const id = /<p188:author id="([^"]+)"[^>]*userId="lee"/.exec(xml)![1]
+  expect(id).not.toBe('{A}')
+  for (const i of [1, 2]) {
+    const copy = commentsOf(r, i)
+    expect(copy).toContain(`sldId="${256 + i}"`)
+    expect(copy.split(`authorId="${id}"`)).toHaveLength(3)
+    expect(copy).not.toMatch(/\{[CR]\}/)
+  }
+})
+it('paste advances classic indexes by reviewer', async () => {
+  const o = await deck(),
+    src = await deck()
+  addSlideComment(o, 0, { author: 'Lin', text: 'Hi' })
+  addSlideComment(src, 0, { author: 'Lee', text: 'Hello' })
+  addSlideComment(src, 0, { author: 'Lin', text: 'Again' })
+  pasteSlide(o, 0, copySlide(src, 0)!)
+  const r = await saved(o)
+  expect(getSlideComments(r.archive, r.deck.slides[1]!.path)).toMatchObject([
+    { author: 'Lee', idx: 1 },
+    { author: 'Lin', idx: 2 },
+  ])
+  expect(r.archive.readText('ppt/commentAuthors.xml')).toMatch(/name="Lin"[^>]*lastIdx="2"/)
+})
+it('deleting a group moves member comments to the slide', async () => {
+  const o = await deck()
+  const slide = o.deck.slides[0]!
+  const boxes = [0, 1000].map((x) =>
+    addElement(slide, { kind: 'rect', offset: { x, y: 0, cx: 500, cy: 500 } }),
+  )
+  thread(o, elementSpid(boxes[0]!)!)
+  groupElements(
+    o,
+    0,
+    boxes.map((b) => b.id),
+  )
+  const grouped = o.deck.slides[0]!
+  expect(deleteElement(o, grouped, grouped.elements[0]!.id)).toBe(true)
+  const xml = commentsOf(await saved(o), 0)
+  expect(xml).toContain('<pc:sldMkLst')
+  expect(xml).not.toContain('ac:spMk')
+  expect(xml).toContain('id="{R}"')
 })

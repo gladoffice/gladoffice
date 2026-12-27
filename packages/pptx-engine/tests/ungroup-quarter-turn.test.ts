@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * ungroupElement + group rot (quarter turns) regression:
  *
@@ -81,16 +83,22 @@ describe('ungroupElement quarter-turn group rotation', () => {
     const cneg = fresh.elements.find((e) => e.name === 'CNEG')!
     expect(c90.transform.rot).toBe(10800000) // 90° child + 90° group = 180°
     expect(cneg.transform.rot).toBe(0) // -90° + 90° = 0 → no rot attribute
-    // position math is independent of the child's own rot
-    expect(c90.transform.offset).toEqual({ x: 4000, y: 3000, cx: 2000, cy: 4000 })
+    expect(c90.transform.offset).toEqual({ x: 3000, y: 4000, cx: 4000, cy: 2000 })
   })
 
-  it('non-quarter rot keeps the unrotated mapping (not exactly representable)', async () => {
-    // rot=600000 (10°): falls back to the scale-only conversion, child rot unchanged
-    const fresh = await ungroupRot(600000, sp('A', 0, 0, 1000, 1000))
-    const a = fresh.elements.find((e) => e.name === 'A')!
-    expect(a.transform.offset).toEqual({ x: 1000, y: 2000, cx: 2000, cy: 4000 })
-    expect(a.transform.rot).toBe(0)
+  it('Ungroup mirrors and turns a scaled member near a quarter turn', async () => {
+    const o = await openPptx(await createBlankPptx())
+    const xml = grpXml(1200000, sp('A', 0, 0, 1000, 1000, 4800000)).replace(
+      '<a:xfrm ',
+      '<a:xfrm flipH="1" ',
+    )
+    const { elementIds } = appendRawElements(o, 0, [xml])!
+    const slide = ungroupElement(o, 0, elementIds[0]!)!
+    expect(slide.elements[0]!.transform).toMatchObject({
+      offset: { x: 2624, y: 3463, cx: 4000, cy: 2000 },
+      rot: 18000000,
+      flipH: true,
+    })
   })
 
   it('rot=0 groups keep the plain scale mapping', async () => {

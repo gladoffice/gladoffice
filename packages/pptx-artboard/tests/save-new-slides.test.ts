@@ -21,7 +21,12 @@ import {
 import { readGlad, writeGlad } from '@gladoffice/artboard/export/glad-package'
 import { applyDesignOpsInPlace } from '@gladoffice/artboard/agent/design-ops'
 import { clonePageWithNewIds, copiedIds } from '@gladoffice/artboard/utils/resize'
-import { createBlankPptx, getSlideAdvanceTime, openPptx } from '@gladoffice/pptx-engine'
+import {
+  createBlankPptx,
+  getSlideAdvanceTime,
+  resolveTarget,
+  openPptx,
+} from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { writeSlideSettings } from '../src/export'
 import { importPptx, savePptxOnto, type PptxBase } from '../src/index'
@@ -548,10 +553,12 @@ describe('saving new slides onto the original', () => {
   })
 
   // PowerPoint 365 names the comments part in the slide too
-  it('a duplicated slide names no comments part of PowerPoint 365 it has not got', async () => {
+  it('a duplicated slide keeps an independent PowerPoint 365 thread', async () => {
     const zip = fixture()
     const NS = 'http://schemas.microsoft.com/office/powerpoint/2018/8/main'
-    zip['ppt/comments/modernComment_1.xml'] = strToU8(`<p188:cmLst xmlns:p188="${NS}"/>`)
+    zip['ppt/comments/modernComment_1.xml'] = strToU8(
+      `<p188:cmLst xmlns:p188="${NS}"><p188:cm id="{C}" authorId="{A}"/></p188:cmLst>`,
+    )
     edit(zip, '[Content_Types].xml', (xml) =>
       xml.replace(
         '</Types>',
@@ -576,7 +583,12 @@ describe('saving new slides onto the original', () => {
     const { deck, archive } = await openPptx(bytes)
     const [was, copy] = [1, 2].map((i) => archive.readText(deck.slides[i]!.path)!)
     expect(was).toContain('commentRel')
-    expect(copy).not.toContain('commentRel')
+    expect(copy).toContain('commentRel')
+    const rel = archive.readRels(deck.slides[2]!.path).get('rId70')!
+    expect(rel.target).not.toBe('../comments/modernComment_1.xml')
+    expect(archive.readText(resolveTarget(deck.slides[2]!.path, rel.target))).toMatch(
+      /<p188:cm id="\{[A-F0-9-]{36}\}"/,
+    )
     const ids = [...archive.readRels(deck.slides[2]!.path).values()].map((r) => r.id)
     for (const [, id] of copy!.matchAll(/\br:(?:id|embed|link)="([^"]+)"/g))
       expect(ids).toContain(id)

@@ -11,6 +11,7 @@ import { Buffer } from 'buffer'
 /// a layout in the destination, which is what PowerPoint's "use destination theme"
 /// paste does.
 
+import { readAuthors } from './comments'
 import { renewCommentIds, slideTargets, type SlideLinks } from './glad/slide-copy'
 import { PackageArchive, relsPathFor, resolveTarget, type Relationship } from './zip'
 import { hasContentTypeOverride, maxRelationshipIdNumber } from './xml-utils'
@@ -131,11 +132,19 @@ export function collectSlideBundle(
   let layoutName: string | undefined
 
   for (const rel of archive.readRels(slidePath).values()) {
-    if (local === 'page' && (rel.type.endsWith(NOTES_REL) || rel.type.endsWith('/comments')))
+    if (
+      local === 'page' &&
+      (rel.type.endsWith(NOTES_REL) || rel.type.endsWith('/2006/relationships/comments'))
+    )
       continue
     if (rel.targetMode === 'External') {
       rels.push({ id: rel.id, type: rel.type, target: rel.target, external: true })
       continue
+    }
+    if (!local && rel.type.endsWith('/comments')) {
+      if (rel.type.endsWith('/2018/10/relationships/comments'))
+        links.authors = archive.readText('ppt/authors.xml') ?? undefined
+      else links.classic = Object.fromEntries(readAuthors(archive))
     }
     const absolute = resolveTarget(slidePath, rel.target)
     if (rel.type.endsWith(LAYOUT_REL)) {
@@ -382,7 +391,7 @@ export function materializeSlideBundle(
       return `<Relationship Id="${rel.id}" Type="${rel.type}" Target="${escapeAttr(rel.target)}" TargetMode="External"/>`
     }
     const mapped = pathMap.get(rel.target) ?? rel.target
-    if (bundle.links?.local && rel.type.endsWith('/comments')) renewCommentIds(archive, mapped)
+    if (rel.type.endsWith('/comments')) renewCommentIds(archive, mapped, slidePath, bundle.links)
     return `<Relationship Id="${rel.id}" Type="${rel.type}" Target="${escapeAttr(relative(slidePath, mapped))}"/>`
   })
   return (

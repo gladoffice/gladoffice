@@ -218,20 +218,6 @@ function insertCopy(opened: OpenedPptx, k: number, slide: string): boolean {
     { fromPage: true },
   )
   if (!copy) return false
-  // PowerPoint 365 names its comments part in the slide too
-  const mark = /<p:ext\b[^>]*>\s*<\w+:commentRel\b[^>]*\/>\s*<\/p:ext>/
-  if (mark.test(copy.bodySuffix)) {
-    copy.bodySuffix = copy.bodySuffix.replace(mark, '')
-    copy.structureDirty = true
-  }
-  // each slide has a number of its own, by which programs tell slides apart
-  copy.bodySuffix = copy.bodySuffix.replace(
-    /(<p14:creationId\b[^>]*\sval=")\d+/,
-    (_, head: string) => {
-      copy.structureDirty = true
-      return head + crypto.getRandomValues(new Uint32Array(1))[0]
-    },
-  )
   const at = deck.slides.indexOf(copy)
   if (at !== k) moveSlide(opened, at, k)
   return true

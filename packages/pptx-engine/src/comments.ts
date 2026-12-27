@@ -61,7 +61,9 @@ function addContentTypeOverride(
 }
 
 /** Author table: id → {name, initials}. */
-function readAuthors(archive: PackageArchive): Map<number, { name: string; initials: string }> {
+export function readAuthors(
+  archive: PackageArchive,
+): Map<number, { name: string; initials: string }> {
   const map = new Map<number, { name: string; initials: string }>()
   const xml = archive.readText(AUTHORS_PATH)
   if (!xml) return map

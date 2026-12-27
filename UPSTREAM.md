@@ -18,8 +18,8 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 264           |
-| pptx-engine  | `6f20ab6380`    | 770           |
-| pptx-ops     | `6f20ab6380`    | 40            |
+| pptx-engine  | `6f20ab6380`    | 919           |
+| pptx-ops     | `6f20ab6380`    | 46            |
 | pptx-render  | `6f20ab6380`    | 43            |
 | xlsx-gateway | `6f20ab6380`    | 2806          |
 | xlsx-engine  | `6f20ab6380`    | 7399          |
@@ -185,6 +185,11 @@ that no test misses. A whole engine takes hours.
 
 ### pptx-engine
 
+- `src/index.ts` uses member placement for Ungroup (`tests/ungroup-quarter-turn.test.ts`).
+  `src/slide-transfer.ts` and `src/comments.ts` carry reviewers to the copied slide,
+  `src/resource-cleanup.ts` detaches comments from removed shapes
+  (`tests/glad/slide-copy.test.ts`). `src/animation.ts` prunes missing paragraph targets.
+
 - `src/index.ts`: `mergeSlideFromSource` can replace a slide in its existing part so links and custom shows still reach it. Test in `packages/cli/tests/slides-spec.test.ts`.
 
 - `src/chart-workbook-read.ts` reads shared and inline chart headers through
@@ -267,6 +272,8 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
   `sideEffects`, so a bundle leaves out what it does not use.
 
 ### pptx-ops
+
+- `src/ops/text-ops.ts` prunes effects when setText shortens a list (`tests/glad/ops.test.ts`).
 
 - `package.json` adds platform for the shared number reader in `src/glad/ops.ts`. Test in `packages/cli/tests/slides-spec.test.ts`.
 

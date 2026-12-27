@@ -847,7 +847,7 @@ pictures`, `removes the links to the slide from SmartArt and its place in the ou
      deleted, saved and brought back by Undo has its links written again (`a slide deleted,
 saved and brought back has the links to it again`). A page that is a copy of a slide of the original (Duplicate, or Paste in the
      same deck) starts as a copy of that slide. The editor asks `duplicateSlide` to leave
-     notes and comments to the page saver. Otherwise the engine copies them with the slide.
+     notes and classic comments to the page saver. The engine copies threaded comments with the slide.
      Each copy advances its author's lastIdx and gives modern comments and their nested
      replies fresh GUIDs (`copied comments advance each author's index`,
      `copied threads keep replies under fresh comment ids`).
@@ -876,7 +876,7 @@ made before a reload keeps its SmartArt`), does not say what it was copied from:
      loses those parts, as a renamed element of a copy loses its own (`a duplicated slide keeps
 them when an element was added, one removed and others moved before the save`, `a duplicated slide has a creation id of its own`, `a duplicated slide keeps its SmartArt, triggers, hover links, show
 actions and workbooks`, `a duplicated slide keeps its comments apart from those of its
-original`, `a duplicated slide names no comments part of PowerPoint 365 it has not got`, `a new
+original`, `a duplicated slide keeps an independent PowerPoint 365 thread`, `a new
 slide with the elements of another by type and name, their content changed, is written afresh`). Another page without a source (new, or pasted from another deck)
      becomes a new slide after the previous one, on the layout `Page.layout` names when
      the package has that layout (`insertSlideWithLayout`; the layout's empty
