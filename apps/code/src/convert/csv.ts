@@ -88,7 +88,7 @@ function parseRows(text: string, delimiter: string): string[][] {
     } else cell += character
   }
   if (quoted) throw new ConvertError('parse', { reason: `Unclosed quote on line ${quoteLine}` })
-  if (cell !== '' || row.length) {
+  if (/[^\r\n]$/.test(text)) {
     row.push(cell)
     rows.push(row)
   }
@@ -132,9 +132,9 @@ export function valueToCsv(value: unknown, delimiter: ',' | '\t' = ','): string 
 }
 
 function rowsToCsv(rows: unknown[][], delimiter: string): string {
-  return (
-    rows.map((row) => row.map((cell) => csvCell(cell, delimiter)).join(delimiter)).join('\n') + '\n'
-  )
+  return rows
+    .map((row) => row.map((cell) => csvCell(cell, delimiter)).join(delimiter) + '\n')
+    .join('')
 }
 
 function csvCell(value: unknown, delimiter: string): string {

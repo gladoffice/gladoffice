@@ -427,7 +427,10 @@ Code & Text gets `saveFormats()`: the file's own format, plus:
   2026-12-16, `a column with values but an empty header cell is refused; an empty one is left
 out`). CSV ↔ TSV skips the value: the same rows of text cells with the
   other delimiter, so duplicate headers, big integers and a header-only file stay as they
-  are (`CSV and TSV swap delimiters cell by cell, as text`). TOML out needs an object at
+  are (`CSV and TSV swap delimiters cell by cell, as text`). An empty file has no rows.
+  A quoted empty field alone on the last line counts as a row even without a line ending
+  (`CSV and TSV keep a final quoted empty record`, `swapping CSV and TSV leaves an empty file empty`).
+  TOML out needs an object at
   the top; `null` is left out.
 - **XML mapping.** An element becomes an object: attributes as `@name`, text as `#text`,
   child elements by name, repeated names as arrays; an element with only text is its

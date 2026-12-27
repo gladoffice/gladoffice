@@ -145,6 +145,17 @@ describe('data conversions', () => {
     expect(await convertText('"a,b"\tc\n', 'tsv', 'csv')).toBe('"a,b",c\n')
   })
 
+  it('CSV and TSV keep a final quoted empty record', async () => {
+    const source = 'label\r\n""'
+    expect(JSON.parse(await convertText(source, 'csv', 'json'))).toEqual([{ label: null }])
+    expect(await convertText(source, 'tsv', 'csv')).toBe('label\n\n')
+  })
+
+  it('swapping CSV and TSV leaves an empty file empty', async () => {
+    expect(await convertText('', 'csv', 'tsv')).toBe('')
+    expect(await convertText('\n', 'tsv', 'csv')).toBe('\n')
+  })
+
   it('a header row naming a column twice is refused with the name', async () => {
     for (const to of ['json', 'yaml', 'xml'] as const) {
       const error = await convertText('Cost,id,Cost,id,x\n1,2,3,4,5\n', 'csv', to).catch(
