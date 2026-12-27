@@ -1523,6 +1523,10 @@ it` (`packages/cli/tests/docx.test.ts`). The subtitle rows run on
 The `--to` help lists the routes with sources of the same targets together
 (`csv/xls/xlsb/ods→xlsx`).
 
+For XLS, XLSB and ODS, `convert` warns with `legacy_sheet_loss` only for detected
+omissions. XLS pictures and ODS headers and footers already transfer. Acceptance:
+`convert names only the workbook features lost in the copy`.
+
 ### CSV to a workbook in the CLI (parity audit, 2026-11-18)
 
 `gladoffice convert data.csv --to xlsx` writes the workbook Sheets opens a CSV as, with the

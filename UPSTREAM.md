@@ -22,7 +22,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-ops     | `6f20ab6380`    | 40            |
 | pptx-render  | `6f20ab6380`    | 43            |
 | xlsx-gateway | `6f20ab6380`    | 2806          |
-| xlsx-engine  | `6f20ab6380`    | 7383          |
+| xlsx-engine  | `6f20ab6380`    | 7399          |
 | docx-engine  | `6f20ab6380`    | 3780          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -686,6 +686,8 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
   that its object does not size with the cells (upstream's own `edit_as` is the object's, of a two-cell
   anchor alone). Test: `src/visuals/tests.rs`,
   `an_anchor_says_when_its_object_does_not_size_with_the_cells`.
+- `src/convert.rs`, `src/spreadsheetml.rs`, `src/xlsx_package.rs`: pass the binary workbook's date
+  system to the shared writer. Test: `binary_workbooks_keep_the_1904_epoch`.
 - `src/convert.rs`: the readers and formulas of `src/glad/convert.rs` (array formulas, more of
   OpenFormula, no dense ranges for .xlsx and .xlsb) and durations. Test: `src/glad/convert_tests.rs`.
 - `src/xlsx_package.rs`, `src/ods_layout.rs`: a duration's number format, and the cell styles without

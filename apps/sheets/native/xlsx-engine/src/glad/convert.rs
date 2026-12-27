@@ -122,6 +122,7 @@ impl FormulaElements {
                 fs::read(source)
                     .map_or_else(|_| Vec::new(), |file| xls_arrays::array_ranges(&file)),
             ),
+            Sheets::Xlsb(_) => (FormulaSource::Xlsb, Vec::new()),
             _ => (FormulaSource::Excel, Vec::new()),
         };
         Self {
@@ -238,10 +239,8 @@ fn convert_by_cell(source: &Path, target: &Path) -> Result<(), SidecarError> {
         return Err(SidecarError::Workbook("The workbook has no sheets.".into()));
     }
     check_sheet_names(&names)?;
-    let elements = FormulaElements {
-        source: FormulaSource::Excel,
-        arrays: Vec::new(),
-    };
+    let elements = FormulaElements::of(&workbook, source);
+    let date1904 = matches!(&workbook, Sheets::Xlsb(book) if book.has_1904_epoch());
     let mut sheet_xmls = Vec::with_capacity(names.len());
     for (index, name) in names.iter().enumerate() {
         let (cells, formulas) = sheet_cells(&mut workbook, name)
@@ -252,7 +251,7 @@ fn convert_by_cell(source: &Path, target: &Path) -> Result<(), SidecarError> {
         .into_iter()
         .map(|name| SheetSpec { name, state: None })
         .collect();
-    write_package(target, &sheets, "", &sheet_xmls, &[], STYLES_XML)
+    write_package(target, &sheets, "", &sheet_xmls, &[], STYLES_XML, date1904)
 }
 
 /// A sheet's cells that hold a value, and its formulas.

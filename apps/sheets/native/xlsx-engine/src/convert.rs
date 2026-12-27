@@ -271,7 +271,8 @@ pub fn convert_to_xlsx(source: &Path, target: &Path) -> Result<ConvertResult, Si
         (_, Some(ods)) => ods.styles_xml.clone(),
         _ => STYLES_XML.to_string(),
     };
-    write_package(target, &sheets, "", &sheet_xmls, &art, &styles_xml)?;
+    let date1904 = matches!(&workbook, Sheets::Xls(book) if book.has_1904_epoch());
+    write_package(target, &sheets, "", &sheet_xmls, &art, &styles_xml, date1904)?;
     Ok(ConvertResult {
         sheets: names.len(),
         cells,

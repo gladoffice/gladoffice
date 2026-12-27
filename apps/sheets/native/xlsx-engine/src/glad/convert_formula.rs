@@ -13,7 +13,8 @@ pub(crate) enum FormulaSource {
     Ods,
     /// calamine's decoding of BIFF8 formula tokens
     Xls,
-    /// already Excel syntax (xlsb, xlsx)
+    Xlsb,
+    /// already Excel syntax (xlsx)
     Excel,
 }
 
@@ -21,10 +22,38 @@ pub(crate) enum FormulaSource {
 /// cannot be carried over faithfully; the cell then keeps only its value.
 pub(crate) fn excel_formula(source: FormulaSource, text: &str) -> Option<String> {
     match source {
+        FormulaSource::Xlsb => xlsb_formula(text),
         FormulaSource::Excel => Some(text.to_string()),
         FormulaSource::Xls => xls_formula(text),
         FormulaSource::Ods => open_formula_to_excel(text),
     }
+}
+
+fn xlsb_formula(mut text: &str) -> Option<String> {
+    let mut out = String::with_capacity(text.len());
+    let mut quote = None;
+    while let Some(c) = text.chars().next() {
+        if matches!(c, '"' | '\'') && quote.is_none_or(|q| q == c) {
+            quote = quote.is_none().then_some(c);
+        }
+        if quote.is_none()
+            && let Some(args) = text.strip_prefix("User(")
+        {
+            let end = args.find([',', ')'])?;
+            let name = &args[..end];
+            let function = name.strip_prefix("_xlfn.")?;
+            if function.is_empty() || function.contains(['(', '"', ' ']) {
+                return None;
+            }
+            out.push_str(name);
+            out.push('(');
+            text = args[end..].strip_prefix(',').unwrap_or(&args[end..]);
+        } else {
+            out.push(c);
+            text = &text[c.len_utf8()..];
+        }
+    }
+    Some(out)
 }
 
 /// calamine decodes some BIFF8 formulas only partly: add-in and newer functions come out

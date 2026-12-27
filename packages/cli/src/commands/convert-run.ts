@@ -8,6 +8,7 @@ import { flagBool, flagString, type ParsedArgs } from '../args'
 import { csvChoiceFlags, csvToXlsx, sheetNameFromStem } from '../formats/csv'
 import { convertPdf, pdfLoadCliError, pdfLossWarnings, type PdfTarget } from '../formats/pdf'
 import { ocrForConversion } from '../formats/ocr-node'
+import { legacySheetLoss } from '../formats/legacy-sheet'
 import { convertLegacyWorkbook, sheetToCsv } from '../formats/xlsx'
 import {
   htmlToMarkdown,
@@ -587,7 +588,11 @@ async function produce(
     }
   }
   const r = await convertLegacyWorkbook(input, output)
-  const macros = hasLegacyMacros(readInput(input))
+  const source = readInput(input)
+  const lost = legacySheetLoss(source)
+  if (lost.length)
+    ctx.warn({ code: 'legacy_sheet_loss', message: `The XLSX copy omits: ${lost.join(', ')}.` })
+  const macros = hasLegacyMacros(source)
   return { detail: { sheets: r.sheets, ...(macros ? { macros_removed: true } : {}) } }
 }
 

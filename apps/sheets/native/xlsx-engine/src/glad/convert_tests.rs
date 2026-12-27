@@ -341,3 +341,56 @@ fn xlsx_book(sheet: &str, chart_sheet: Option<&str>) -> Vec<u8> {
     }
     writer.finish().unwrap().into_inner()
 }
+
+#[test]
+fn binary_workbooks_keep_the_1904_epoch() {
+    let source = include_bytes!("../../../../../../e2e/fixtures/conversion-matrix/matrix.xlsb");
+    let mut input = ZipArchive::new(Cursor::new(source)).unwrap();
+    let mut out = ZipWriter::new(Cursor::new(Vec::new()));
+    for index in 0..input.len() {
+        let mut entry = input.by_index(index).unwrap();
+        if entry.name().unwrap() == "xl/workbook.bin" {
+            let mut book = Vec::new();
+            entry.read_to_end(&mut book).unwrap();
+            let flags = book.windows(3).position(|w| w == [0x99, 1, 16]).unwrap() + 3;
+            book[flags] |= 1;
+            out.start_file("xl/workbook.bin", SimpleFileOptions::default())
+                .unwrap();
+            out.write_all(&book).unwrap();
+        } else {
+            out.raw_copy_file(entry).unwrap();
+        }
+    }
+    let bytes = convert_to_xlsx_bytes(&out.finish().unwrap().into_inner()).unwrap();
+    assert!(read_entry(&bytes, "xl/workbook.xml").contains(r#"date1904="1""#));
+}
+
+#[test]
+fn xlsb_future_functions_and_stored_values() {
+    let path = fs::store(
+        "book.xlsb",
+        include_bytes!("../../../../../../e2e/fixtures/conversion-matrix/matrix.xlsb")
+            .as_slice()
+            .into(),
+    );
+    let elements = FormulaElements::of(&open_by_content(&path).unwrap(), &path);
+    fs::forget(&path);
+    let formulas = elements.of_cells(
+        0,
+        vec![
+            (
+                (0, 0),
+                r#"User(_xlfn.CONCAT,"User(",User(_xlfn.CONCAT,"A","b"))"#.into(),
+            ),
+            ((1, 0), "User(unknown,1)".into()),
+        ],
+    );
+    let sheet = worksheet_xml(&[((1, 0), Data::Int(42))], formulas);
+    assert!(
+        sheet.contains(&escape_xml(
+            r#"_xlfn.CONCAT("User(",_xlfn.CONCAT("A","b"))"#
+        )),
+        "{sheet}"
+    );
+    assert!(sheet.contains(r#"<c r="A2"><v>42</v></c>"#));
+}

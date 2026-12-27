@@ -44,6 +44,7 @@ pub(crate) fn write_package(
     sheet_xmls: &[String],
     art: &[Option<SheetArt>],
     styles_xml: &str,
+    date1904: bool,
 ) -> Result<(), SidecarError> {
     let file = File::create(target)?;
     let mut writer = ZipWriter::new(file);
@@ -80,7 +81,7 @@ pub(crate) fn write_package(
     add(
         &mut writer,
         "xl/workbook.xml",
-        &workbook_xml(sheets, defined_names),
+        &workbook_xml(sheets, defined_names, date1904),
         options,
     )?;
     add(
@@ -292,7 +293,12 @@ const ROOT_RELS: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"
 
 /// `defined_names` arrives already spelled as `<definedName>` elements, and
 /// goes in after `<sheets>` where the schema wants it.
-fn workbook_xml(sheets: &[SheetSpec], defined_names: &str) -> String {
+fn workbook_xml(sheets: &[SheetSpec], defined_names: &str, date1904: bool) -> String {
+    let properties = if date1904 {
+        r#"<workbookPr date1904="1"/>"#
+    } else {
+        ""
+    };
     let entries: String = sheets
         .iter()
         .enumerate()
@@ -316,7 +322,7 @@ fn workbook_xml(sheets: &[SheetSpec], defined_names: &str) -> String {
     };
     format!(
         r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>{entries}</sheets>{names}</workbook>"#,
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">{properties}<sheets>{entries}</sheets>{names}</workbook>"#,
     )
 }
 
