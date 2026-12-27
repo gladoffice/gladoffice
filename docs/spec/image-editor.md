@@ -4434,6 +4434,11 @@ with a permissive licence); load everything on use.
   `src/editor/on-use.ts`, which one loader reaches (`src/editor/load-on-use.ts`). Save As' options
   card is loaded by the save itself (2026-12-25; shell.md, Idle preload). No
   chunk is added; the moves and transforms stay in the first open, as a drag runs them at once.
+- **Layers after first open** (2026-12-27): the editor reserves the desktop column's width
+  and requests the Layers column, layer names and blend selector with the long actions at
+  mount. The phone toggle keeps its state while they load. Command search waits for the
+  column before reading its controls. Acceptance: `the first open defers the Layers column`
+  (`tests/busy-lazy.test.ts`).
 - **The pixel filters are one chunk** (2026-12-24): `image-filters` (`imageFilters`,
   apps/web/config/shared-helpers.ts), loaded with the first filter chosen; 14 chunks of 0.3 to
   1.4 KB each compress worse apart, 3.5 KB Brotli in all. Test:

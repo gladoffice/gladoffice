@@ -264,7 +264,7 @@
   .pe-layers {
     flex: none;
     /* the header: the blend mode on its own row, Opacity and its field on the next */
-    width: 224px;
+    width: var(--pe-column-width);
     display: flex;
     flex-direction: column;
     gap: 8px;

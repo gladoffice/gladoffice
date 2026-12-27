@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LockedLayerError, PictureDoc } from '../src/doc'
 import { blank } from '../src/pixels'
 import * as model from '../src/layers/model'
-import { at, mountEditor, solid, stubBrowser } from './harness'
+import { at, found, mountEditor, solid, stubBrowser } from './harness'
 
 beforeEach(stubBrowser)
 afterEach(() => {
@@ -101,7 +101,7 @@ describe('layer lock', () => {
     expect(doc.history.steps.length).toBe(steps)
     await waitFor(() => expect($('[role="status"]')!.textContent).toContain('The layer is locked.'))
     // the row's lock shows it is locked, and a click unlocks it in one step
-    const lock = $<HTMLButtonElement>('[data-pe-layer="1"] [data-pe-lock]')!
+    const lock = await found<HTMLButtonElement>($, '[data-pe-layer="1"] [data-pe-lock]')!
     expect(lock.getAttribute('aria-pressed')).toBe('true')
     await fireEvent.click(lock)
     expect(doc.layers[1]!.locked).toBe(false)
@@ -114,7 +114,13 @@ describe('layer lock', () => {
       encodePsd(
         [
           { name: 'Back', visible: true, opacity: 1, pixels: solid(8, 4, [255, 255, 255, 255]) },
-          { name: 'Locked', visible: true, opacity: 1, pixels: solid(8, 4, [255, 0, 0, 255]), locked: true },
+          {
+            name: 'Locked',
+            visible: true,
+            opacity: 1,
+            pixels: solid(8, 4, [255, 0, 0, 255]),
+            locked: true,
+          },
         ],
         8,
         4,

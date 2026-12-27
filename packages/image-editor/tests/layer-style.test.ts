@@ -13,7 +13,7 @@ import { styledBox } from '../src/layers/style'
 import { openLayerStyle, valuesOf, type StyleValues } from '../src/layers/style-dialog.svelte'
 import { blank, type LayerStyle as Style } from '../src/pixels'
 import type { ToolContext } from '../src/tools/context'
-import { at, solid } from './harness'
+import { at, found, solid } from './harness'
 
 const WHITE = [255, 255, 255, 255]
 const RED = [255, 0, 0, 255]
@@ -262,7 +262,7 @@ describe('layer style on a phone', () => {
     const toggle = $<HTMLButtonElement>('[data-pe-layers-toggle]')!
     toggle.click()
     await waitFor(() => expect(toggle.getAttribute('aria-pressed')).toBe('true'))
-    $<HTMLButtonElement>('[data-pe-layer-style]')!.click()
+    ;(await found($, '[data-pe-layer-style]')).click()
     await waitFor(() => expect(root.querySelector('[data-pe-adjust="layerStyle"]')).not.toBeNull())
     expect(toggle.getAttribute('aria-pressed')).toBe('false')
   })

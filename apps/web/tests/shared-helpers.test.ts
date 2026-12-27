@@ -496,6 +496,8 @@ describe('the image editor on use', () => {
     for (const file of [
       'editor/long-actions.ts',
       'editor/modal-answer.ts',
+      'editor/LayersColumn.svelte',
+      'LayerName.svelte',
       'paste.ts',
       'cutout.ts',
       'formats/PdfPage.svelte',

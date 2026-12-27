@@ -8,7 +8,7 @@ import { PictureDoc } from '../src/doc'
 import * as model from '../src/layers/model'
 import layers from '../src/editor/LayersColumn.svelte?raw'
 import status from '../src/editor/StatusBar.svelte?raw'
-import { mountEditor, solid, stubBrowser } from './harness'
+import { found, mountEditor, solid, stubBrowser } from './harness'
 
 beforeEach(stubBrowser)
 afterEach(() => {
@@ -20,6 +20,27 @@ const nameButton = (root: HTMLElement, i: number) =>
   root.querySelector<HTMLButtonElement>(`[data-pe-layer="${i}"] .pe-layer-name`)!
 
 describe('layers', () => {
+  it("the status bar's Layers button opens the layers and history as a sheet and closes it", async () => {
+    const { $ } = mountEditor()
+    const toggle = $<HTMLButtonElement>('[data-pe-layers-toggle]')!
+    expect(toggle.textContent).toBe('Layers')
+    expect(toggle.getAttribute('aria-pressed')).toBe('false')
+    toggle.click()
+    const column = await found($, '.pe-layers')
+    expect(toggle.getAttribute('aria-controls')).toBe(column.id)
+    expect(toggle.getAttribute('aria-pressed')).toBe('true')
+    expect(column.classList.contains('pe-sheet-open')).toBe(true)
+    await fireEvent.click(toggle)
+    expect(column.classList.contains('pe-sheet-open')).toBe(false)
+    // under 640 px the column hides and the open sheet lies over the canvas; the button shows only there
+    const phone = (source: string) =>
+      /@media \(max-width: 640px\) \{([\s\S]*?)\n {2}\}/.exec(source)![1]!
+    expect(phone(layers)).toMatch(/\.pe-layers \{\s*display: none;/)
+    expect(phone(layers)).toMatch(/\.pe-layers\.pe-sheet-open \{[^}]*position: absolute;/)
+    expect(phone(status)).toMatch(/\.pe-status \.pe-layers-toggle \{\s*display: inline-flex;/)
+    expect(status).toMatch(/\n {2}\.pe-status \.pe-layers-toggle \{\s*display: none;/)
+  })
+
   it("the layer's eye hides it from the picture in one undo step, in the simple and the full Layers panel", async () => {
     for (const full of [false, true]) {
       const doc = new PictureDoc(40, 30, solid(40, 30, [0, 0, 255, 255]))
@@ -119,28 +140,6 @@ describe('layers', () => {
     await fireEvent.blur(field)
     expect(doc.layers[0]!.name).toBe('Photo')
     expect(doc.history.steps.at(-1)!.label).toBe('stepRename')
-  })
-
-  it("the status bar's Layers button opens the layers and history as a sheet and closes it", async () => {
-    const { $ } = mountEditor()
-    const toggle = $<HTMLButtonElement>('[data-pe-layers-toggle]')!
-    const column = $('.pe-layers')!
-    expect(toggle.textContent).toBe('Layers')
-    expect(toggle.getAttribute('aria-controls')).toBe(column.id)
-    expect(toggle.getAttribute('aria-pressed')).toBe('false')
-    expect(column.classList.contains('pe-sheet-open')).toBe(false)
-    await fireEvent.click(toggle)
-    expect(toggle.getAttribute('aria-pressed')).toBe('true')
-    expect(column.classList.contains('pe-sheet-open')).toBe(true)
-    await fireEvent.click(toggle)
-    expect(column.classList.contains('pe-sheet-open')).toBe(false)
-    // under 640 px the column hides and the open sheet lies over the canvas; the button shows only there
-    const phone = (source: string) =>
-      /@media \(max-width: 640px\) \{([\s\S]*?)\n {2}\}/.exec(source)![1]!
-    expect(phone(layers)).toMatch(/\.pe-layers \{\s*display: none;/)
-    expect(phone(layers)).toMatch(/\.pe-layers\.pe-sheet-open \{[^}]*position: absolute;/)
-    expect(phone(status)).toMatch(/\.pe-status \.pe-layers-toggle \{\s*display: inline-flex;/)
-    expect(status).toMatch(/\n {2}\.pe-status \.pe-layers-toggle \{\s*display: none;/)
   })
 
   it('the brush size field takes a typed size and its arrow opens the slider', async () => {
