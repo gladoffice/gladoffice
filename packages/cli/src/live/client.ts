@@ -57,6 +57,10 @@ export function unavailable(message: string, suggestion?: string): CliError {
 const NO_APP_HINT =
   'open GladOffice in a browser with the GladOffice extension (and run `gladoffice mcp install` once), or start the desktop app'
 
+// The bridge has no progress reports. Allow more than the editor's 30-minute work cap.
+const REQUEST_TIMEOUT_MS = 60 * 60_000
+const CANCELLED: Reply = { ok: false, code: 'stale', message: 'The request was canceled.' }
+
 type Pending = { resolve: (msg: BridgeMessage) => void; reject: (error: Error) => void }
 
 /** One socket connection to an endpoint: one session on the page side. */
@@ -144,7 +148,7 @@ export class LiveConnection {
   /** Sends a request and waits for the answer with its id. */
   async request(
     fields: Unversioned,
-    options: { timeoutMs?: number; signal?: AbortSignal; onAbort?: (id: string) => void } = {},
+    options: { timeoutMs?: number; signal?: AbortSignal } = {},
   ): Promise<BridgeMessage> {
     if (this.ended) throw this.ended
     const id = `c${++this.next}`
@@ -152,20 +156,21 @@ export class LiveConnection {
       this.pending.set(id, { resolve, reject })
     })
     this.send(message({ ...fields, id } as Unversioned))
-    const timer =
-      options.timeoutMs === undefined
-        ? undefined
-        : setTimeout(() => {
-            const waiting = this.pending.get(id)
-            this.pending.delete(id)
-            waiting?.reject(unavailable('GladOffice did not answer in time'))
-          }, options.timeoutMs)
-    const abort = () => options.onAbort?.(id)
+    const stop = (timedOut: boolean) => {
+      const waiting = this.pending.get(id)
+      if (!waiting) return
+      this.pending.delete(id)
+      if (fields.type === 'call') this.send(message({ type: 'cancel', id }))
+      if (timedOut) waiting.reject(unavailable('GladOffice did not answer in time'))
+      else waiting.resolve(message({ type: 'result', id, reply: CANCELLED }))
+    }
+    const timer = setTimeout(() => stop(true), options.timeoutMs ?? REQUEST_TIMEOUT_MS)
+    const abort = () => stop(false)
     options.signal?.addEventListener('abort', abort, { once: true })
     try {
       return await answer
     } finally {
-      if (timer) clearTimeout(timer)
+      clearTimeout(timer)
       options.signal?.removeEventListener('abort', abort)
     }
   }
@@ -229,12 +234,11 @@ export class LiveConnection {
 
   /** `control.call()` on the page; an abort sends `cancel` and the call ends `stale`. */
   async call(tool: string, input: { [key: string]: Json }, signal?: AbortSignal): Promise<Reply> {
-    const answer = await this.request({ type: 'call', tool, input } as Unversioned, {
-      ...(signal ? { signal } : {}),
-      onAbort: (id) => {
-        if (!this.ended) this.send(message({ type: 'cancel', id }))
-      },
-    })
+    if (signal?.aborted) return CANCELLED
+    const answer = await this.request(
+      { type: 'call', tool, input } as Unversioned,
+      signal ? { signal } : {},
+    )
     if (answer.type !== 'result') throw unavailable(`unexpected answer: ${answer.type}`)
     return answer.reply
   }

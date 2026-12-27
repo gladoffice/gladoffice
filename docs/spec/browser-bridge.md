@@ -289,6 +289,12 @@ E2E (`e2e/web/page-bridge.spec.ts`, a fake content script injected with Playwrig
 
 ## CLI (W2b)
 
+The CLI and MCP client skip calls cancelled before dispatch (`an already cancelled live call never reaches the page`).
+On cancellation they send one cancel and return stale without waiting for the page (`a sleeping page cannot hold a cancelled live call open`).
+Requests without a shorter deadline time out after an hour, allowing for the longest editor operations.
+The client cancels timed-out calls and ignores late replies (`a late live result cannot answer the next call`).
+A timeout does not guarantee that an edit was undone.
+
 - **MCP tools** mirror the control tools 1:1 as `live_<tool>` (`live_tabs_list`,
   `live_tab_execute`, `live_find_control` and `live_show_control` for "where is X?",
   [command-search.md](command-search.md), The assistant asks where, …), plus `live_status`
