@@ -3,7 +3,7 @@
 // (docs/spec/agent-editors.md, Choices). The fields come from the catalogs, so a new op is
 // covered with no change here; Slides has no schemas and its own test
 // (packages/pptx-ops/tests/glad/choices.test.ts).
-import { writeFileSync } from 'node:fs'
+import { copyFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { PNG } from 'pngjs'
 import { describe, expect, it, vi } from 'vitest'
@@ -26,6 +26,7 @@ const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
 const registry = defaultRegistry(true, true)
 const cli = (argv: string[], cwd: string) => run([...argv, '--json'], { cwd, env, registry })
 
+const CHARTS = join(__dirname, '../../../fixtures/sheets/19-charts-column-bar.xlsx')
 const NONSENSE = 'xyz'
 /** zod's words for a value of several shapes (a colour, a fill): it cannot tell which was meant */
 const NO_SHAPE = ': Invalid input'
@@ -143,9 +144,10 @@ const DOMAINS: Record<Exclude<GuideDomain, 'slides'>, Domain> = {
   },
   sheets: {
     command: 'sheet',
+    needs: { editChart: { chartPath: 'xl/charts/chart1.xml' } },
     make: async (dir) => {
-      writeFileSync(join(dir, 'table.json'), JSON.stringify([['item'], ['Apple']]))
-      return made(['create', '--type', 'xlsx', '--from', 'table.json'], dir, 'book.xlsx')
+      copyFileSync(CHARTS, join(dir, 'book.xlsx'))
+      return join(dir, 'book.xlsx')
     },
   },
   design: {

@@ -675,6 +675,7 @@ it('merge matches Unicode and spaced headings and reports unknown names', async 
     '--data',
     data,
     '--split',
+    '--out',
     join(dir, '{{姓名}}.docx'),
   ])
   expect(split.code, split.stdout).toBe(0)
