@@ -339,3 +339,30 @@ it('clean recovers a plain reference and names cells without a saved value', asy
   expect(r.json().summary).toContain('Visible!D1')
   expect(strFromU8(unzipSync(readFileSync(path))[sheetPart]!)).toContain('<c r="C1"><v>7</v>')
 })
+
+it('clean names PivotTables that cache cleared cells', async () => {
+  const path = copy('hidden-data.xlsx')
+  const parts = unzipSync(readFileSync(path))
+  const rels = 'xl/worksheets/_rels/sheet1.xml.rels'
+  for (const [i, ref] of ['A1:A3', 'D1:D2', 'B1:B2', '$A:$D'].entries()) {
+    const link = (type: string) =>
+      `<Relationship Id="pivot${i}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${type}" Target="../${type}${i}.xml"/>`
+    parts[rels] = strToU8(
+      strFromU8(parts[rels]!).replace('</Relationships>', link('pivotTable') + '</Relationships>'),
+    )
+    parts[`xl/pivotTable${i}.xml`] = strToU8(`<pivotTableDefinition name="Report${i}"/>`)
+    parts[`xl/_rels/pivotTable${i}.xml.rels`] = strToU8(
+      `<Relationships>${link('pivotCacheDefinition').replace('../', '')}</Relationships>`,
+    )
+    parts[`xl/pivotCacheDefinition${i}.xml`] = strToU8(
+      `<pivotCacheDefinition><cacheSource><worksheetSource sheet="Visible" ref="${ref}"/></cacheSource></pivotCacheDefinition>`,
+    )
+  }
+  writeFileSync(path, zipSync(parts))
+  const r = await run(['clean', path, '--remove', 'hidden-rows-columns'])
+  expect(r.code, r.stderr).toBe(0)
+  expect(r.stdout).toContain('Report0')
+  expect(r.stdout).toContain('Report1')
+  expect(r.stdout).not.toContain('Report2')
+  expect(r.stdout, 'whole columns').toContain('Report3')
+})

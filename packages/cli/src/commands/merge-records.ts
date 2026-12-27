@@ -81,11 +81,58 @@ function splitSection(body: string): [content: string, section: string] {
 export function joinDocx(copies: readonly Uint8Array[]): Uint8Array {
   const parts = unzipSync(copies[0]!)
   const xml = strFromU8(parts['word/document.xml']!)
+  const extras = Object.keys(parts).filter((path) =>
+    /^word\/(?:footnotes|endnotes|comments(?:Extended|Ids|Extensible)?)\.xml$/.test(path),
+  )
+  const additions = new Map(extras.map((path) => [path, [] as string[]]))
+  const used = new Set<number>()
+  const decimal =
+    /(<w:(?:footnote|endnote|comment)(?:Reference|RangeStart|RangeEnd)?\b[^>]*?\bw:id=["']|<w:id\b[^>]*?\bw:val=["'])(-?\d+)/g
+  const hex = /(\b(?:w14|w15|w16cid|w16cex):(?:paraId(?:Parent)?|durableId)=["'])([\da-f]+)/gi
+  for (const source of [xml, ...extras.map((path) => strFromU8(parts[path]!))]) {
+    for (const m of source.matchAll(decimal)) used.add(Number(m[2]))
+    for (const m of source.matchAll(hex)) used.add(parseInt(m[2]!, 16))
+  }
+  let next = 1
   const bodies = copies.map((bytes, i) => {
-    const doc = i === 0 ? xml : strFromU8(unzipSync(bytes)['word/document.xml']!)
-    const body = BODY.exec(doc)?.[1] ?? ''
-    return i === 0 ? body : ownIds(body, i)
+    if (!i) return BODY.exec(xml)?.[1] ?? ''
+    const files = unzipSync(bytes)
+    const ids = new Map<string, string>()
+    function replace(head: string, id: string, base: number) {
+      const key = base + ':' + id.toUpperCase()
+      if (!ids.has(key)) {
+        while (used.has(next)) next++
+        ids.set(
+          key,
+          (next++)
+            .toString(base)
+            .toUpperCase()
+            .padStart(base === 16 ? 8 : 1, '0'),
+        )
+      }
+      return head + ids.get(key)
+    }
+    const remap = (text: string) =>
+      text
+        .replace(decimal, (_, head, id) => replace(head, id, 10))
+        .replace(hex, (_, head, id) => replace(head, id, 16))
+    for (const path of extras) {
+      const source = strFromU8(files[path]!)
+      const entries = /<[\w:]+\b[^>]*>([\s\S]*)<\//.exec(source)?.[1] ?? ''
+      // Word keeps one separator and continuation separator for the whole document.
+      const content = entries.replace(
+        /<w:(footnote|endnote)\b[^>]*\bw:type=["'](?:separator|continuationSeparator|continuationNotice)["'][^>]*?(?:\/>|>[\s\S]*?<\/w:\1>)/g,
+        '',
+      )
+      additions.get(path)!.push(remap(content))
+    }
+    return remap(ownIds(BODY.exec(strFromU8(files['word/document.xml']!))?.[1] ?? '', i))
   })
+  for (const [path, entries] of additions) {
+    const original = strFromU8(parts[path]!)
+    const end = original.lastIndexOf('</')
+    parts[path] = strToU8(original.slice(0, end) + entries.join('') + original.slice(end))
+  }
   // a template section that runs on (continuous, next column) would not start the next
   // record on a new page; no type is Word's next page
   const section = (splitSection(bodies[0]!)[1] || '<w:sectPr/>').replace(

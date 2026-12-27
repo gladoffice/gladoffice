@@ -390,13 +390,44 @@ function renameHeaders(
   return headers
 }
 
+// Pivot fields index shared items in the cache. Removing records alone leaves the
+// values behind, and removing shared items breaks the table.
+function cachedBy(pkg: Pkg, sheet: Sheet, cleared: At[], pivots: string[]) {
+  if (!cleared.length) return
+  const ranges = new Map<string, string>()
+  for (const part of pkg.targets(sheet.part, 'table')) {
+    const table = pkg.xml(part)!
+    ranges.set(decode(attr(table, 'displayName') ?? ''), attr(table, 'ref') ?? '')
+  }
+  for (const name of named(pkg.xml(pkg.main), 'definedName')) {
+    const formula = textOf(name)
+    const at = formula.lastIndexOf('!')
+    if (formula.slice(0, at).replace(/^'|'$/g, '').replaceAll("''", "'") === sheet.name)
+      ranges.set(decode(attr(name, 'name') ?? ''), formula.slice(at + 1))
+  }
+  for (const s of present(pkg))
+    for (const part of pkg.targets(s.part, 'pivotTable'))
+      for (const cache of pkg.targets(part, 'pivotCacheDefinition')) {
+        const source = named(pkg.xml(cache), 'worksheetSource')[0]
+        if (!source || attr(source, 'r:id')) continue
+        const range =
+          (decode(attr(source, 'sheet') ?? '') === sheet.name && attr(source, 'ref')) ||
+          ranges.get(decode(attr(source, 'name') ?? ''))
+        if (!range) continue
+        const [a, b = a] = range.replaceAll('$', '').split(':').map(cellAt)
+        // whole columns or a formula: it may read the cleared cells
+        if (!a || !b || cleared.some((c) => inside(c, a, b)))
+          pivots.push(decode(attr(pkg.xml(part)!, 'name')!))
+      }
+}
+
 export const hiddenRowsColumns: Handler = {
   inspect(pkg) {
     return found(
       hiddenCells(pkg).flatMap(({ sheet, cells }) => cells.map((c) => `${sheet.name}!${c.ref}`)),
     )
   },
-  remove(pkg) {
+  remove(pkg, _missing, pivots) {
     const strings = usedStrings(pkg)
     const tables: Renamed[] = []
     for (const { sheet, root, cells } of hiddenCells(pkg)) {
@@ -408,6 +439,7 @@ export const hiddenRowsColumns: Handler = {
       )
       // a hyperlink on a cleared cell can hold what it showed (a mailto: address)
       const cleared = cells.map(({ el }) => cellAt(attr(el, 'r'))).filter((c) => c !== undefined)
+      cachedBy(pkg, sheet, cleared, pivots)
       for (const link of named(root, 'hyperlink')) {
         const [a, b = a] = (attr(link, 'ref') ?? '').split(':').map(cellAt)
         if (!a || !b) continue

@@ -161,10 +161,13 @@ export const clean: CommandDef['run'] = async (args, ctx) => {
   const removed = categories.filter((c) => present.has(c))
   const notFound = categories.filter((c) => !present.has(c))
   const missing: string[] = []
-  const cleaned = await removeHiddenData(bytes, kind, removed, parts, missing)
-  const warning = missing.length
-    ? ' — no saved value; cleared formulas in ' + missing.join(', ')
-    : ''
+  const pivots: string[] = []
+  const cleaned = await removeHiddenData(bytes, kind, removed, parts, missing, pivots)
+  let warning = missing.length ? ' — no saved value; cleared formulas in ' + missing.join(', ') : ''
+  if (pivots.length)
+    warning +=
+      ' — PivotTable caches may still contain cleared values. Check before sharing: ' +
+      pivots.join(', ')
   if (cleaned !== bytes || output !== path) await writeChecked(output, cleaned, { encrypt })
   return {
     summary: removed.length
