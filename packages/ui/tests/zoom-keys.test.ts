@@ -88,3 +88,8 @@ describe('zoom keys', () => {
     expect(editorZoomKey(ctrlEqual(), null)).toBeUndefined()
   })
 })
+
+it('Composition leaves zoom unchanged', () => {
+  expect(zoomKey(press('Process', 'Equal', { ctrlKey: true, isComposing: true }))).toBeUndefined()
+  expect(zoomKey(press('0', 'Digit0', { metaKey: true, keyCode: 229 }))).toBeUndefined()
+})

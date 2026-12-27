@@ -949,6 +949,8 @@ height`, `a fitted phone page whose bottom is below a 400 × 900 canvas scrolls`
   Ctrl+Alt+2 (⌘⌥2), by key code (`Digit2`), the next of the Alt zoom digits; no artboard key
   uses it. It is in the Shortcuts dialog's View group of a website or an app only, and
   command search runs it as `zoom.fit-viewport`.
+- Composition and AltGr brackets leave the selection alone (`Typing preserves canvas layers`).
+- Fit and actual size also accept AZERTY and keypad digits (`Canvas zoom follows digit positions`).
 - **Shortcuts** (owner decision, 2026-11-09): Fit width & height Ctrl+0 (⌘0), Fit width
   Ctrl+Alt+0 (⌘⌥0), Reset zoom to 100% Ctrl+Alt+1 (⌘⌥1). The Alt ones match the key code
   (`Digit0`, `Digit1`), as Alt+digit types a character on some layouts; none acts while

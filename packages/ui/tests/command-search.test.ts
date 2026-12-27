@@ -698,3 +698,17 @@ it(
     await until(() => expect(asked).toEqual([{ format: 'md' }, { format: 'gladdoc_folder' }]))
   },
 )
+
+it('Composition keeps command search closed', () => {
+  const view = editor()
+  const input = document.body.appendChild(document.createElement('input'))
+  const e = keyDown(input, { key: 'Process', code: 'KeyQ', altKey: true, isComposing: true })
+  expect(e.defaultPrevented).toBe(false)
+  expect(view.popover()).toBeNull()
+  expect(
+    isCommandSearchKey(
+      new KeyboardEvent('keydown', { code: 'KeyU', ctrlKey: true, metaKey: true, keyCode: 229 }),
+      true,
+    ),
+  ).toBe(false)
+})

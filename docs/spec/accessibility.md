@@ -46,7 +46,8 @@ comment is a button that selects it and F2 edits it` (`apps/pdf/tests/app/svelte
   there is no second region, so the key is left to the browser (`regionKeydown` and
   `focusTopBar` in `apps/web/src/skip-link.ts`; an editor frame sends it as the `leave-editor`
   command from `apps/web/src/editor-runtime.ts`; the keys are `REGION_KEYS` and
-  `isRegionKey` in `@gladoffice/ui/region-keys`). Every editor's Keyboard shortcuts list
+  `isRegionKey` in `@gladoffice/ui/region-keys`). During conversion the input method keeps F6 (`F6 stays with the input method`).
+  Every editor's Keyboard shortcuts list
   (editors.md, Keyboard shortcuts button) has a row for it, "Move between the top bar and the
   editor", with the keys F6 and Ctrl+F6 (⌃F6 on a Mac) in the system's own names (quality.md,
   Shortcut display; owner request, 2026-11-22). The code editor also lets Tab go after

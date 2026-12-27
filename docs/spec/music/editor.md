@@ -458,6 +458,7 @@ with a message`.
   the bar line is split there and tied into the next bar, as many bars as it needs.
   Writing or lengthening past the last bar of the last section adds a bar, in the same
   step.
+- Composition and AltGraph input never enter notes or rests (`Typing enters no note or rest`).
 - **Keyboard** (the score focused; a key with Ctrl/⌘ or Alt is left to the browser
   unless listed):
 

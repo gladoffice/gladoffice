@@ -3,6 +3,8 @@
 import { tick } from 'svelte'
 import { IS_MAC } from '@gladoffice/i18n'
 import { isEditableTarget } from '@gladoffice/ui/editable-target'
+import { isComposing } from '@gladoffice/ui/composing'
+import { zoomKey } from '@gladoffice/ui/zoom-keys'
 import { letterKey } from '@gladoffice/ui/letter-key'
 import { inModal } from '@gladoffice/ui/modal'
 import { editor } from '../store/editorStore.svelte'
@@ -63,7 +65,7 @@ export function bindShortcuts(
   let nudging = false
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (!aimedAt(root, e)) return
+    if (isComposing(e) || !aimedAt(root, e)) return
     // a Select's open list owns its keys, as a native select's does (type-ahead uses letters)
     if ((e.target as Element | null)?.closest?.('[role="listbox"]')) return
     const mod = e.ctrlKey || e.metaKey
@@ -203,13 +205,13 @@ export function bindShortcuts(
       ui.presenting = true
       return
     }
-    // Ctrl/⌘+Alt+0 Fit width, Ctrl/⌘+Alt+1 100 %, Ctrl/⌘+Alt+2 Fit viewport (a website or
-    // an app): by code, as Alt+digit types a character on some layouts
-    // (AltGr+0 is "}" in German: matched before the bracket keys below)
-    if (mod && e.altKey && !e.shiftKey && (e.code === 'Digit0' || e.code === 'Digit1')) {
+    const zoom = e.altKey && e.shiftKey ? undefined : zoomKey(e)
+    if (zoom) {
       e.preventDefault()
-      if (e.code === 'Digit0') fitCanvas('width')
-      else editor.zoomTo(1)
+      if (zoom === 'fitWidth') fitCanvas('width')
+      else if (zoom === 'fit') fitCanvas('page')
+      else if (zoom === 'actual') editor.zoomTo(1)
+      else editor.zoomBy(zoom === 'in' ? 1.25 : 1 / 1.25)
       return
     }
     if (mod && e.altKey && !e.shiftKey && e.code === 'Digit2' && preview.offered) {
@@ -307,31 +309,14 @@ export function bindShortcuts(
     }
 
     // ── z-order
-    if (mod && (e.key === ']' || e.key === '}')) {
+    if (mod && !e.altKey && (e.key === ']' || e.key === '}')) {
       e.preventDefault()
       editor.reorderElements(editor.selection, e.shiftKey ? 'front' : 'forward')
       return
     }
-    if (mod && (e.key === '[' || e.key === '{')) {
+    if (mod && !e.altKey && (e.key === '[' || e.key === '{')) {
       e.preventDefault()
       editor.reorderElements(editor.selection, e.shiftKey ? 'back' : 'backward')
-      return
-    }
-
-    // ── zoom
-    if (mod && (e.key === '=' || e.key === '+')) {
-      e.preventDefault()
-      editor.zoomBy(1.25)
-      return
-    }
-    if (mod && e.key === '-') {
-      e.preventDefault()
-      editor.zoomBy(1 / 1.25)
-      return
-    }
-    if (mod && !e.altKey && e.key === '0') {
-      e.preventDefault()
-      fitCanvas('page')
       return
     }
 

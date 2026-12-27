@@ -2033,6 +2033,8 @@ Keys act only in the visible editor and never while the focus is in a text field
 of the Ctrl+Z fix). On macOS Ctrl is ⌘ and Alt is Option; tooltips and the list show the
 form of the platform.
 
+The image editor leaves composition and AltGraph input alone (`Typing leaves layer opacity unchanged`).
+
 | Keys                                         | Action                                                                                                                                    |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | V M L W C I J B S E G R O T U H Z            | the group's tool used last; with Shift, the group's next tool (H and Z: the status bar's Hand and Zoom)                                   |

@@ -1057,6 +1057,7 @@ Home › Zoom menu keeps its steps).
   word; coordinator decision for the owner, 2026-11-21), so the bar still fits a 320 px window with page navigation, facing pages,
   night display and the Keyboard shortcuts button (editors.md, Keyboard shortcuts button;
   the hidden controls' shortcuts keep working).
+- Zoom leaves fields alone and accepts AZERTY and keypad digits (`PDF zoom respects fields and digit positions`).
 - **Shortcuts** are the artboard editors' (owner decision, 2026-11-09): Ctrl/⌘+0 fit width
   & height (it already was), Ctrl/⌘+Alt+0 fit width, Ctrl/⌘+Alt+1 100 %; the Alt ones match
   `e.code` (`Digit0`, `Digit1`). The PDF editor's former Ctrl/⌘+1 (actual size) is

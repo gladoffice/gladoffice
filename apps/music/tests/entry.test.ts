@@ -401,3 +401,12 @@ describe('a click or tap at a rest (owner decision #8)', () => {
     expect(session(restClickWrites, [1, 1, 2, 3, 4], true).written).toBe(4)
   })
 })
+
+it('Typing enters no note or rest', () => {
+  for (const init of [
+    { key: '€', code: 'KeyE', modifierAltGraph: true },
+    { key: 'Backspace', isComposing: true },
+    { key: 'ArrowUp', keyCode: 229 },
+  ])
+    expect.soft(entryAction(new KeyboardEvent('keydown', init))).toBeUndefined()
+})

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The image editor's keys: what each row of the key table does, Enter and Escape
 // (docs/spec/image-editor.md, Code layout).
+import { isComposing } from '@gladoffice/ui/composing'
 import { isEditableTarget } from '@gladoffice/ui/editable-target'
 import { eventKey, findRow, type KeyRow } from '../keys'
 import { zoomAbout } from '../view'
@@ -183,6 +184,7 @@ export function keyHandlers(ed: EditorState) {
     // an Image tab in the background stays mounted, hidden: the keys are the visible one's
     if (!ed.root || ed.root.closest('[hidden]')) return
     const target = e.target instanceof Element ? e.target : null
+    if (isComposing(e) || e.getModifierState('AltGraph')) return
     // an open Select's list keeps its keys (letters search it, Escape closes it), as a select's did
     if (isEditableTarget(e.target) || target?.closest('[role="listbox"]')) return
     // Escape in Brush settings closes it (its own handler), not what is under way; its

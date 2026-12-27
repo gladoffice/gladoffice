@@ -134,3 +134,17 @@ it('PDF Ctrl+= and Ctrl++ zoom in one step, Ctrl+- zooms out, and nothing zooms 
   expect(fireEvent.keyDown(stage, { key: '=', code: 'Equal', ctrlKey: true })).toBe(true);
   expect(viewStore.getState().zoom).toBe(1);
 });
+
+it('PDF zoom respects fields and digit positions', () => {
+  const view = setup();
+  const stage = view.getByTestId('page-stage');
+  viewStore.setState({ zoom: 2, zoomMode: 'custom' });
+  for (const key of ['+', '-', '0'])
+    expect.soft(fireEvent.keyDown(view.getByRole('textbox'), { key, ctrlKey: true })).toBe(true);
+  expect.soft(viewStore.getState()).toMatchObject({ zoom: 2, zoomMode: 'custom' });
+  viewStore.setState({ zoomMode: 'custom' });
+  fireEvent.keyDown(stage, { key: 'à', code: 'Digit0', ctrlKey: true });
+  expect.soft(viewStore.getState().zoomMode).toBe('fit-page');
+  fireEvent.keyDown(stage, { key: '1', code: 'Numpad1', altKey: true, metaKey: true });
+  expect(viewStore.getState().zoom).toBe(1);
+});

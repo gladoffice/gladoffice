@@ -326,3 +326,12 @@ describe('PowerPoint habits (docs/spec/editors/design-editing.md, PowerPoint and
     expect(els()).toHaveLength(3)
   })
 })
+
+it('Typing preserves canvas layers', () => {
+  open([box('a'), box('b')])
+  editor.select(['b'])
+  press('[', { ctrlKey: true, altKey: true, code: 'Digit8' })
+  expect.soft(els().map((el) => el.id)).toEqual(['a', 'b'])
+  press('Backspace', { isComposing: true })
+  expect(els()).toHaveLength(2)
+})

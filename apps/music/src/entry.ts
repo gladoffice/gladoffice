@@ -32,6 +32,7 @@ import {
   type VoiceNo,
 } from '@gladoffice/music-core'
 import type { OpFailure } from '@gladoffice/platform/op-catalog'
+import { isComposing } from '@gladoffice/ui/composing'
 import { letterKey } from '@gladoffice/ui/letter-key'
 import type { Address } from './controller.svelte'
 
@@ -813,6 +814,9 @@ type EntryAction =
   | { kind: 'chordWalk'; by: -1 | 1 }
 
 interface KeyLike {
+  isComposing?: boolean
+  keyCode?: number
+  getModifierState?: KeyboardEvent['getModifierState']
   key: string
   code?: string
   shiftKey?: boolean
@@ -823,6 +827,7 @@ interface KeyLike {
 
 /** The note-entry action of a key press, or undefined (docs/spec/music.md, Note entry and editing). */
 export function entryAction(event: KeyLike): EntryAction | undefined {
+  if (isComposing(event) || event.getModifierState?.('AltGraph')) return undefined
   const mod = event.ctrlKey || event.metaKey
   const { key } = event
   if (key === 'ArrowUp' || key === 'ArrowDown') {
