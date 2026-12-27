@@ -40,5 +40,6 @@ it('the development extension id derives from its public key', () => {
   expect(chromeAllowedOrigins()).toEqual([
     `chrome-extension://${CHROME_DEV_EXTENSION_ID}/`,
     'chrome-extension://eiciiiicecofibhhpidkdgaegekeckpi/',
+    'chrome-extension://pgefglfpbmhaibldfdnfjgppnkleenic/',
   ])
 })
