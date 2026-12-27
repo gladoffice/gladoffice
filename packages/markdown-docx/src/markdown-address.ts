@@ -2,7 +2,7 @@
 // Addresses that GFM links without any markup (http, https, ftp, www. and e-mail): a backslash
 // before a character of one would stand in the address (docs/spec/docs-markdown-ui.md).
 import type { Lexer } from 'marked'
-import { writtenAddress } from './markdown-escape'
+import { writtenAddress } from './line-starts'
 
 /** the reader's own recognition of an address at the start of a text, end punctuation and all */
 type AddressReader = Pick<NonNullable<Lexer['options']['tokenizer']>, 'url' | 'autolink'>

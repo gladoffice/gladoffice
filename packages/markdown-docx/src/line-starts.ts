@@ -13,3 +13,15 @@ export const escapeLineStarts = (markdown: string): string =>
     .replace(/^[ \t](?=.*\S)/, (char) => reference(char))
     .replace(/^([ \t]*\d+)(?=[.)](?:\s|$))/gm, '$1\\')
     .replace(/^([ \t]*)(?=(?:[-+]|#{1,6})(?:\s|$)|\||[-=:][-=:| \t]*$)/gm, '$1\\')
+
+// an & stays as it is where nothing after it makes it a reference
+export const escapeAmp = (text: string) => text.replace(/&(?=#?\w+;)/g, '&amp;')
+
+/** An address between the parentheses of a link or picture. */
+export function writtenAddress(address: string): string {
+  const escaped = escapeAmp(address)
+    .replace(/\\/g, '\\\\')
+    .replace(/[\s<>]/g, (char) => reference(char))
+  // one level of paired parentheses is part of an address as it stands
+  return /^[^()]*(?:\([^()]*\)[^()]*)*$/.test(escaped) ? escaped : escaped.replace(/[()]/g, '\\$&')
+}

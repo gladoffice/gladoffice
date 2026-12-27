@@ -5,16 +5,10 @@ import type { Editor as TiptapEditor, JSONContent, MarkdownToken } from '@tiptap
 import type { marked } from 'marked'
 import { footnoteReader, NOTE_MARK } from './footnotes'
 import { holdsEscapedPipe, matchHtmlCode, writtenHtmlCode } from './html-code'
-import { escapeLineStarts } from './line-starts'
+import { escapeLineStarts, writtenAddress } from './line-starts'
 import { writeAddresses } from './markdown-address'
 import { keepSource, withSource, writeBlocks, writeProven, type SourceBlock } from './source-blocks'
-import {
-  decodeAttr,
-  decodeReferences,
-  writtenAddress,
-  writtenAlt,
-  writtenTitle,
-} from './markdown-escape'
+import { decodeAttr, decodeReferences, writtenAlt, writtenTitle } from './markdown-escape'
 import {
   blockMathStart,
   containsMathSyntax,

@@ -15,8 +15,7 @@ import {
   type TextboxDisplay,
 } from '@gladoffice/docx-engine'
 import { safeLinkHref } from './editor/link-actions'
-import { writtenAddress } from '@gladoffice/markdown-docx/markdown-escape'
-import { escapeLineStarts } from '@gladoffice/markdown-docx/line-starts'
+import { escapeLineStarts, writtenAddress } from '@gladoffice/markdown-docx/line-starts'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { runsToInline } from './editor/convert/to-pm-inline'
 import { tableModelToPmNode } from './editor/convert/to-pm'
