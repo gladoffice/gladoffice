@@ -18,8 +18,8 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 264           |
-| pptx-engine  | `6f20ab6380`    | 1038          |
-| pptx-ops     | `6f20ab6380`    | 55            |
+| pptx-engine  | `6f20ab6380`    | 1040          |
+| pptx-ops     | `6f20ab6380`    | 66            |
 | pptx-render  | `6f20ab6380`    | 43            |
 | xlsx-gateway | `6f20ab6380`    | 2863          |
 | xlsx-engine  | `6f20ab6380`    | 7399          |
@@ -295,6 +295,8 @@ our words in upstream's prompt files, and its test names each one whose place up
 - `src/ops/slide-ops.ts`: `resolveLayoutPath` is exported. Test: `tests/glad/layout-ops.test.ts`.
 - `src/ops/table-ops.ts`: `resolveChart` is exported. Test: `tests/glad/ops.test.ts`.
 - `tests/op-docs-sync.test.ts`: our three layout ops have their headings in our guide.
+- `tests/set-theme-colors.test.ts`: a colour with spaces around it (trimmed in pptx-engine's
+  `src/theme-apply.ts`).
 - `src/ops/executor.ts`, `src/edit-text.ts`: one import and one call each of
   `src/glad/plain-edits.ts`. An op that changes nothing returns before the element gets a creation
   id, so that call stands inside `applyStamped`. Test: `tests/glad/retain-format.test.ts`.
