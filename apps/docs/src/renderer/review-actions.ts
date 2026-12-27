@@ -140,7 +140,7 @@ export function submitNote(ctx: ReviewContext, text: string): void {
       list.map((n) => (n.id === id && n.text !== text ? { ...n, text, richParas: undefined } : n)),
     )
   } else {
-    const newId = nextNoteId(list)
+    const newId = nextNoteId(list, ctx.doc?.parsed.separatorIds?.[kind])
     setList([...list, { id: newId, text }])
     ctx.editor
       .chain()

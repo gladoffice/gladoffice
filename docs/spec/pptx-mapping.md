@@ -848,6 +848,9 @@ pictures`, `removes the links to the slide from SmartArt and its place in the ou
 saved and brought back has the links to it again`). A page that is a copy of a slide of the original (Duplicate, or Paste in the
      same deck) starts as a copy of that slide. The editor asks `duplicateSlide` to leave
      notes and comments to the page saver. Otherwise the engine copies them with the slide.
+     Each copy advances its author's lastIdx and gives modern comments and their nested
+     replies fresh GUIDs (`copied comments advance each author's index`,
+     `copied threads keep replies under fresh comment ids`).
      Editable parts, including embedded files, belong to each copy. Acceptance
      (`pptx-engine/tests/glad/slide-copy.test.ts`) includes `deleting a copied comment leaves the original`,
      `a duplicate keeps its notes and links them to the copy and the same master` and

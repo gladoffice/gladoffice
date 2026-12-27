@@ -1032,6 +1032,11 @@ export async function saveDocx(
   blocks: EditorSaveBlock[],
   opts: SaveOptions = {},
 ): Promise<Uint8Array> {
+  for (const kind of ['footnote', 'endnote'] as const) {
+    const key = `${kind}s` as const
+    if (!opts[key] && parsed[key].some((n) => parsed.separatorIds?.[kind].includes(Number(n.id))))
+      opts = { ...opts, [key]: parsed[key] }
+  }
   const { finalBlocks, options } = placeNewPictures(blocks, opts)
   const { documentXml, originalBytes, bodyContentStart, bodyContentEnd } = parsed.internal
   const { elements, opaqueRegions } = parsed.extras
@@ -2754,6 +2759,7 @@ export async function saveDocx(
     notesParts,
     { footnote: options.footnotes, endnote: options.endnotes },
     zip,
+    parsed.separatorIds,
   )
   newDocumentXml = await settleDrawingIds({
     zip,

@@ -363,6 +363,62 @@ describe('note ids on save (docs-source-roundtrip.md, Writer hygiene)', () => {
   const refIds = (xml: string) =>
     [...xml.matchAll(/<w:footnoteReference w:id="(-?\d+)"/g)].map((m) => m[1])
 
+  const separators = NOTES_XML.slice(0, NOTES_XML.indexOf('<w:footnote w:id="1"'))
+    .replace('w:id="0"', 'w:id="1"')
+    .replace('w:id="-1"', 'w:id="0"')
+
+  for (const kind of ['footnote', 'endnote'] as const) {
+    it('new notes follow both separators', async () => {
+      const key = `${kind}s` as const
+      const path = `word/${key}.xml`
+      const doc = await parseDocx(
+        await buildDocx({
+          bodyXml: '<w:p/>',
+          extraRels: FOOTNOTES_REL.replaceAll('footnote', kind),
+          extraParts: [
+            {
+              path,
+              xml: (separators + '</w:footnotes>').replaceAll('footnote', kind),
+              contentType: `application/vnd.openxmlformats-officedocument.wordprocessingml.${key}+xml`,
+            },
+          ],
+        }),
+      )
+      const id = nextNoteId(doc[key], doc.separatorIds?.[kind])
+      const out = await saveDocx(
+        doc,
+        [
+          {
+            kind: 'generated',
+            block: { type: 'paragraph', runs: [{ text: '1', noteRef: { kind, id } }] },
+          },
+        ],
+        { [key]: [{ id, text: 'Source' }] },
+      )
+      const zip = await JSZip.loadAsync(out)
+      expect(await zip.file(path)!.async('string')).toContain(`<w:${kind} w:id="2">`)
+      expect(await zip.file('word/document.xml')!.async('string')).toContain(
+        `<w:${kind}Reference w:id="2"`,
+      )
+      expect(id).toBe('2')
+    })
+  }
+  it('saving repairs a separator collision and its reference', async () => {
+    const zip = await JSZip.loadAsync(await build(`<w:p>${ref('1')}${ref('2')}</w:p>`))
+    zip.file(
+      'word/footnotes.xml',
+      separators + NOTES_XML.slice(NOTES_XML.indexOf('<w:footnote w:id="1"')),
+    )
+    const doc = await parseDocx(await zip.generateAsync({ type: 'uint8array' }))
+    const out = await saveDocx(doc, originalOrder(doc))
+    const saved = await JSZip.loadAsync(out)
+    expect(refIds(await saved.file('word/document.xml')!.async('string'))).toEqual(['2', '3'])
+    expect((await parseDocx(out)).footnotes).toMatchObject([
+      { id: '2', text: 'first written' },
+      { id: '3', text: 'second written' },
+    ])
+  })
+
   it('notes are numbered in reference order on save', async () => {
     // the note with id 2 is referenced first, as after inserting a note before an older one
     const doc = await parseDocx(

@@ -3319,6 +3319,7 @@ export interface ParsedDoc {
   comments: CommentInfo[]
   /** footnotes from word/footnotes.xml (separators excluded), file order */
   footnotes: NoteInfo[]
+  separatorIds?: Record<'footnote' | 'endnote', number[]>
   /** endnotes from word/endnotes.xml (separators excluded), file order */
   endnotes: NoteInfo[]
   /** separator paragraphs of the notes parts (absent when a part has none) */

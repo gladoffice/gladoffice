@@ -18,12 +18,12 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 264           |
-| pptx-engine  | `6f20ab6380`    | 707           |
+| pptx-engine  | `6f20ab6380`    | 726           |
 | pptx-ops     | `6f20ab6380`    | 40            |
 | pptx-render  | `6f20ab6380`    | 43            |
 | xlsx-gateway | `6f20ab6380`    | 2789          |
 | xlsx-engine  | `6f20ab6380`    | 7377          |
-| docx-engine  | `6f20ab6380`    | 3692          |
+| docx-engine  | `6f20ab6380`    | 3778          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -246,6 +246,8 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
   Tests: `tests/chart-points-surface.test.ts`, `tests/chartex-insert.test.ts`,
   `tests/group-object-block.test.ts` and `tests/insert-extended.test.ts`, where upstream looks for the
   text, `packages/pptx-ops/tests/glad/ops.test.ts`, `packages/pptx-artboard/tests/chart-books.test.ts`.
+- `src/comments.ts`, `src/slide-transfer.ts`: a duplicate uses the same author counter as
+  a new comment and renews modern thread ids. Test: `tests/glad/slide-copy.test.ts`.
 - `src/index.ts`, `src/slide-transfer.ts`: duplicate, paste and merge copy editable parts
   and reconnect notes (`src/glad/slide-copy.ts`). Insertions follow their section anchor.
   Tests: `tests/glad/slide-copy.test.ts`, `tests/copy-slide-across-decks.test.ts`,
@@ -574,6 +576,8 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
 - `src/style-upsert.ts`: shading and gallery order of a style. Test: `tests/built-in-style-upsert.test.ts`.
 - `src/text-patch.ts`: a changed number of paragraphs. Test: `tests/text-patch.test.ts`.
 - `src/metafile.ts`, `src/tiff.ts`: limits before the decoders. Test: `tests/tiff-dims.test.ts`.
+- `src/notes.ts`, `src/parse.ts`, `src/types.ts`, `src/patch.ts`: reserve separator ids on
+  insertion and repair colliding references on save. Test: `tests/notes.test.ts`.
 - `src/notes.ts`: the indent of a note, a field without a result at its start, and right-to-left text
   marked as such; `package.json` has `platform` for the direction of letters. Tests:
   `tests/note-styles.test.ts`, `tests/run-sides.test.ts`. Separator lines and inline picture heights

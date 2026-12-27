@@ -108,7 +108,7 @@ export function notesAccess(doc: OpenDocument): AiNotesAccess {
   return {
     list: listOf,
     add: (kind, text) => {
-      const id = nextNoteId(listOf(kind))
+      const id = nextNoteId(listOf(kind), doc.parsed.separatorIds?.[kind])
       setList(kind, [...listOf(kind), { id, text }])
       return id
     },

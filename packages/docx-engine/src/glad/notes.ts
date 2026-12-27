@@ -72,6 +72,16 @@ export function directIndent(pXml: string): Pick<NoteInfo, 'indent'> {
   }
 }
 
+export function separatorIds(xml: string, kind: NoteKind) {
+  const ids: number[] = []
+  const structuralRe = new RegExp(`<w:${kind}\\s[^>]*w:type=[^>]*>`, 'g')
+  for (const tag of xml.match(structuralRe) ?? []) {
+    const id = /w:id=(?:"(-?\d+)"|'(-?\d+)')/.exec(tag)
+    if (id) ids.push(Number(id[1] ?? id[2]))
+  }
+  return ids
+}
+
 /** the entry's opening tag with its w:id set to `id` */
 function withEntryId(xml: string, id: string): string {
   return xml.replace(
@@ -91,7 +101,7 @@ export function noteIdsInReferenceOrder(
   kind: NoteKind,
   notes: NoteInfo[],
   documentXml: string,
-  originalXml: string | null,
+  reserved: number[],
 ): Map<string, string> | null {
   const ids = notes.map((n) => n.id)
   if (ids.some((id) => !/^-?\d+$/.test(id)) || new Set(ids).size !== ids.length) return null
@@ -109,13 +119,9 @@ export function noteIdsInReferenceOrder(
   const byNumber = (a: string, b: string) => Number(a) - Number(b)
   const wanted = [...referenced, ...ids.filter((id) => !seen.has(id)).sort(byNumber)]
   const ranked = [...ids].sort(byNumber)
-  if (wanted.every((id, i) => id === ranked[i])) return null
-  let base = 0
-  const structuralRe = new RegExp(`<w:${kind}\\s[^>]*w:type=[^>]*>`, 'g')
-  for (const tag of originalXml?.match(structuralRe) ?? []) {
-    const id = /w:id=(?:"(-?\d+)"|'(-?\d+)')/.exec(tag)
-    if (id) base = Math.max(base, Number(id[1] ?? id[2]))
-  }
+  const base = Math.max(0, ...reserved)
+  if (!ids.some((id) => reserved.includes(Number(id))) && wanted.every((id, i) => id === ranked[i]))
+    return null
   return new Map(wanted.map((id, i) => [id, String(base + 1 + i)]))
 }
 
@@ -174,12 +180,13 @@ export async function settleNotes(
   parts: { kind: NoteKind; path: string; xml: string }[],
   notesOf: Record<NoteKind, NoteInfo[] | undefined>,
   zip: JSZip,
+  separators?: Record<NoteKind, number[]>,
 ): Promise<string> {
   for (const part of parts) {
     const { kind } = part
     const notes = notesOf[kind] ?? []
     const originalXml = (await zip.file(part.path)?.async('string')) ?? null
-    const newIds = noteIdsInReferenceOrder(kind, notes, documentXml, originalXml)
+    const newIds = noteIdsInReferenceOrder(kind, notes, documentXml, separators?.[kind] ?? [])
     if (newIds) {
       documentXml = renumberReferences(documentXml, kind, newIds)
       part.xml = renumberEntries(part.xml, kind, newIds)

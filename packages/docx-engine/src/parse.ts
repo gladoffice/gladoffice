@@ -402,7 +402,7 @@ import {
 } from './glad/linked-picture'
 import { inMathPara } from './glad/math'
 import { holdsNoteMark, ownNoteMark } from './glad/note-marks'
-import { directIndent, withLeftOut, withRaise } from './glad/notes'
+import { directIndent, separatorIds, withLeftOut, withRaise } from './glad/notes'
 import {
   cellParaControls,
   paraMarkChanges,
@@ -649,16 +649,10 @@ export async function parseDocx(
     xmlSpacePreserve: false,
     resolver,
   } as unknown as BuildContext
-  const { notes: footnotes, separator: footnoteSeparator } = await parseNotesPart(
-    zip,
-    'footnote',
-    noteCtx,
-  )
-  const { notes: endnotes, separator: endnoteSeparator } = await parseNotesPart(
-    zip,
-    'endnote',
-    noteCtx,
-  )
+  const foot = await parseNotesPart(zip, 'footnote', noteCtx)
+  const end = await parseNotesPart(zip, 'endnote', noteCtx)
+  const { notes: footnotes, separator: footnoteSeparator } = foot
+  const { notes: endnotes, separator: endnoteSeparator } = end
   const { footnoteProps, endnoteProps, settingsNoteProps } = await parseNoteProps(zip, documentXml)
   const { numbers: noteNumbers, formats: noteNumFmts } = noteNumbersOf(
     documentXml,
@@ -935,6 +929,7 @@ export async function parseDocx(
     ...(removeDateAndTime ? { removeDateAndTime } : {}),
     footnotes,
     endnotes,
+    separatorIds: { footnote: foot.ids, endnote: end.ids },
     ...(footnoteSeparator ? { footnoteSeparator } : {}),
     ...(endnoteSeparator ? { endnoteSeparator } : {}),
     ...([...rels.values()].some((rel) => rel.type.endsWith('/glossaryDocument'))
@@ -9362,14 +9357,14 @@ async function parseNotesPart(
   zip: JSZip,
   kind: 'footnote' | 'endnote',
   ctx: BuildContext,
-): Promise<{ notes: NoteInfo[]; separator?: NoteSeparator }> {
+): Promise<{ notes: NoteInfo[]; ids: number[]; separator?: NoteSeparator }> {
   const file = zip.file(NOTE_PART_PATH[kind])
-  if (!file) return { notes: [] }
+  if (!file) return { notes: [], ids: [] }
   const xml = await file.async('string')
   const read = noteParagraphReader(ctx)
   const separator = parseNoteSeparator(xml, kind, read)
   const notes = withLeftOut(parseNotesXml(xml, kind, read), xml, kind, ctx.styles)
-  return { notes, ...(separator ? { separator } : {}) }
+  return { notes, ids: separatorIds(xml, kind), ...(separator ? { separator } : {}) }
 }
 
 /** reader for a notes part on its own (no styles: builtin defaults; tests, tools) */

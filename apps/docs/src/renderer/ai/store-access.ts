@@ -175,7 +175,7 @@ function accesses(
       list: notes,
       add(kind, text) {
         const list = kind === 'footnote' ? file.footnotes : file.endnotes
-        const id = nextNoteId(list)
+        const id = nextNoteId(list, file.doc?.parsed.separatorIds?.[kind])
         ;(kind === 'footnote' ? file.setFootnotes : file.setEndnotes)([...list, { id, text }])
         file.setNotesDirty(true)
         return id

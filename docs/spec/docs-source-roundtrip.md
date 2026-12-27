@@ -489,11 +489,16 @@ engine.
   before older ones showed an older note's text there. A save that changes a notes
   part numbers its notes in the order of their references in the body (the first
   reference gets the lowest id), after the separator and continuation notes, which
-  keep their ids (-1 and 0 in Word's files). Notes already in order keep their ids and
-  their bytes. Comments are paired by id in Word and LibreOffice alike and keep theirs.
+  keep their ids. New notes start above every id in their part. A save repairs a
+  separator collision by moving the ordinary note and its reference together.
+  In parts without collisions, notes already in order keep their ids and their bytes.
+  Comments are paired by id in Word and LibreOffice alike and keep theirs.
+  - `new notes follow both separators`
+  - `saving repairs a separator collision and its reference`
   - `a footnote inserted before older ones takes the first id and the older ones move up`
   - `a footnote added after the others keeps every existing reference`
   - engine (`packages/docx-engine/tests/notes.test.ts`): `notes are numbered in reference order on save`
+
 - **Untouched parts keep their bytes.** A save rewrites only the parts whose content
   changed: adding a footnote leaves `word/endnotes.xml` as it was, and the reverse.
   - `inserting a footnote leaves the endnotes part byte-identical`

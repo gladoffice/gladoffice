@@ -11,7 +11,7 @@ import { Buffer } from 'buffer'
 /// a layout in the destination, which is what PowerPoint's "use destination theme"
 /// paste does.
 
-import { slideTargets, type SlideLinks } from './glad/slide-copy'
+import { renewCommentIds, slideTargets, type SlideLinks } from './glad/slide-copy'
 import { PackageArchive, relsPathFor, resolveTarget, type Relationship } from './zip'
 import { hasContentTypeOverride, maxRelationshipIdNumber } from './xml-utils'
 
@@ -382,6 +382,7 @@ export function materializeSlideBundle(
       return `<Relationship Id="${rel.id}" Type="${rel.type}" Target="${escapeAttr(rel.target)}" TargetMode="External"/>`
     }
     const mapped = pathMap.get(rel.target) ?? rel.target
+    if (bundle.links?.local && rel.type.endsWith('/comments')) renewCommentIds(archive, mapped)
     return `<Relationship Id="${rel.id}" Type="${rel.type}" Target="${escapeAttr(relative(slidePath, mapped))}"/>`
   })
   return (

@@ -442,8 +442,8 @@ export function buildNotesXml(
 }
 
 /** next free numeric note id (separator ids -1/0 and existing notes considered) */
-export function nextNoteId(notes: NoteInfo[]): string {
-  let max = 0
+export function nextNoteId(notes: NoteInfo[], reserved: number[] = []): string {
+  let max = Math.max(0, ...reserved)
   for (const note of notes) {
     const n = parseInt(note.id, 10)
     if (Number.isFinite(n)) max = Math.max(max, n)
