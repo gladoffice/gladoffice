@@ -24,7 +24,7 @@ it('links Word endnotes to their lowercase Roman labels in HTML', async () => {
 it('a fenced block of Markdown comes back from Word as it was, indentation too', async () => {
   const at = (name: string) => join(dir, name)
   const dir = tempDir()
-  const code = 'def f():\n    if a < b:\n\n        return "x"'
+  const code = 'def f():\n    if a < b:\n\n\n        return "x"'
   writeFileSync(at('in.md'), `Before\n\n\`\`\`python\n${code}\n\`\`\`\n\nAfter\n`)
   for (const [from, to] of [
     ['in.md', 'a.docx'],

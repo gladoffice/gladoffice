@@ -576,7 +576,7 @@ async function produce(
         })
       }
       return {
-        bytes: Buffer.from(markdown.replace(/\n{3,}/g, '\n\n').trimEnd() + '\n', 'utf-8'),
+        bytes: Buffer.from(markdown.trimEnd() + '\n', 'utf-8'),
         detail: {
           blocks: doc.editor.state.doc.childCount,
           skipped: exported.skipped,

@@ -111,7 +111,7 @@ programs by their name (Pandoc's Source Code, LibreOffice's Preformatted Text, C
 the whole name, so that Unit Code is none) and the look the assistant's `<pre>` has: its box and,
 throughout, its font, as a grey box alone is how people set off a remark. A paragraph that holds
 more than text (a picture, a formula) is no code, whatever its style. The
-consecutive paragraphs of a code style are the lines of one block, with their indentation; a
+consecutive paragraphs of a code style are the lines of one block, with their indentation and all consecutive blank lines in Markdown. A
 paragraph with the assistant's look is a block of its own. Word has no place for a fence's
 language, so it does not come back. A code paragraph the assistant writes anew keeps the look of
 its style. Acceptance: `packages/docs-core/tests/code-paragraph.test.ts` and
