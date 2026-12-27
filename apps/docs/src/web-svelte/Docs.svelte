@@ -30,7 +30,6 @@
   import Ribbon from './Ribbon.svelte'
   import Find from './Find.svelte'
   import PasteOptions from './PasteOptions.svelte'
-  import Ruler from './Ruler.svelte'
   import HeaderFooter from './HeaderFooter.svelte'
   import PageNotes from './PageNotes.svelte'
   import InkOverlay from './InkOverlay.svelte'
@@ -73,7 +72,9 @@
     vm.setStatus(message)
     showToast(message, 'error', error)
   }
-  // Panels load when they first open; Find stays in the first open.
+  // Panels load when they first open. Find stays in the first open: what is typed right after
+  // Ctrl+F would go into the document while it loads.
+  const Ruler = $derived(docsPanels.ruler.component)
   const NavigationPane = $derived(docsPanels.navigation.component)
   const MarkdownTools = $derived(docsPanels.markdownTools.component)
   const CommentsPanel = $derived(docsPanels.comments.component)
@@ -364,7 +365,7 @@
               ondblclick={vm.onDocDoubleClick}
               style={previewStyle({ ...vm.docZoomStyle, zoom: String(vm.zoom / 100) })}
             >
-              {#if vm.showRuler && vm.rulerSection}<Ruler
+              {#if vm.showRuler && vm.rulerSection && need(docsPanels.ruler) && Ruler}<Ruler
                   section={vm.rulerSection}
                   editor={editorIdentity}
                   onTabStopsChange={(stops, target) => {

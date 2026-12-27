@@ -92,6 +92,15 @@ it('a panel loads when it first opens and shows the same content once loaded', a
   await vi.waitFor(() => expect(controller.sections.length).toBeGreaterThan(0), {
     timeout: 15_000,
   })
+  controller.setShowFind(true)
+  flushSync()
+  expect(target.querySelector('.find-input')).not.toBeNull()
+  controller.setShowFind(false)
+  controller.ribbonActions.onShowRuler(true)
+  flushSync()
+  expect(target.querySelector('.ruler')).toBeNull()
+  await vi.waitFor(() => expect(target.querySelectorAll('.ruler-num').length).toBeGreaterThan(0))
+  controller.ribbonActions.onShowRuler(false)
   const panel = () => target.querySelector('.nav-pane')?.outerHTML
   controller.setShowNav(true)
   flushSync()
