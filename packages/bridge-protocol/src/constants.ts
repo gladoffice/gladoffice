@@ -31,10 +31,10 @@ export const CHROME_DEV_EXTENSION_KEY =
   'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAjiT1pnh+Mhy2/rE8wenz0spGk8Jfv6jkiSVWniD5nXpKEhgX7EFv/npRwXGx42RJhg6fVso0lcYNV7tx4CvfM5qfpDjXGQ4bbDg9I0mqQZBJLTTW+0bF3QLWLpxyIOg+L0wiQ94iXiV4XSZgAD96U043yBS2zwg66blfTz3q8D8kUYIjw1BU3T2YVVLbNfz8zgTL3v5WZ8I4YRodn/1PeIVG/6yDJqjkG9DA0hpdO1CEytRmFBYb4L8YKz/s5+Wwe7bH/528QvjGb00ljT0ALSJUNhOJRq5uUQGuf3EbJg4abfWVV2x/kOBCC32o6+0hd4KKYCn2nVJm6yV7SP8rbQIDAQAB'
 export const CHROME_DEV_EXTENSION_ID = 'bgobfhhpjjahljghaadkafhnbkeimjhb'
 /**
- * Ids the stores assign on the first upload (Chrome Web Store, Edge Add-ons). Empty until
- * the owner publishes; each one is added here and to the native host manifests.
+ * Ids the stores assign on the first upload: the Chrome Web Store's; Edge Add-ons gives
+ * another one, which is not known yet.
  */
-export const CHROME_STORE_EXTENSION_IDS: readonly string[] = []
+export const CHROME_STORE_EXTENSION_IDS: readonly string[] = ['eiciiiicecofibhhpidkdgaegekeckpi']
 /** Every Chrome-family extension id the native host accepts. */
 export const CHROME_EXTENSION_IDS: readonly string[] = [
   CHROME_DEV_EXTENSION_ID,

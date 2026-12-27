@@ -64,6 +64,7 @@
 
 ### Added
 
+- `gladoffice setup` lets the extension from the Chrome Web Store connect. Run it once more after the update.
 - MCP `deck_build` takes `force` to write over an existing `out`.
 - `convert` of an `.xls`, `.xlsb` or `.ods` names what the `.xlsx` copy leaves out (`legacy_sheet_loss`).
 - `slides apply` `addChart` takes `descr`, the alternative text of the new chart.
