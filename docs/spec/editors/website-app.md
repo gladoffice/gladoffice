@@ -996,7 +996,9 @@ leaves the one opened since, with what is typed` (`PostDetailsDialog.test.ts`).
   way to the role) (Alpha trial, 2026-12-11: pages written by `design write` have no name and
   were exported as `page-2.html`; `html.test.ts`: `an unnamed page takes the label of the
 first link to it, else its role`), with `blog-page.html`, `category-page.html`, `tag-page.html` and `404-page.html`
-  for the reserved names. A page in a folder names its links, pictures, fonts, stylesheets and
+  for the reserved names. Page, post and taxonomy slugs that are Windows device names
+  take `-page` before numbering duplicates (`outline.test.ts`:
+  `Windows device names get unique paths and working links`). A page in a folder names its links, pictures, fonts, stylesheets and
   scripts relative to its folder (`../`), and its canonical address is the folder
   (`blog/my-post/`).
 - **Acceptance** (`site/standard.test.ts`): `standard pages are off by default and on per

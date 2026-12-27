@@ -185,7 +185,10 @@ cannot tell` (`html.test.ts`), `a deck exported as HTML declares its text's lang
   origin; any other SVG stays its data URL in its `<img>`, where it runs no script.
   Acceptance (`html.test.ts`): `an inert SVG picture becomes a file of the folder`,
   `an SVG picture that could run script stays its data URL, never a file of the site`. The README.md writes the document's names and text with `<`, `>` and `&` as
-  entities, so a code host that shows it as Markdown shows them as text. **Credit link**
+  entities, so a code host that shows it as Markdown shows them as text. Its page summaries
+  follow the exported slides and their link numbers and omit hidden content. Acceptance
+  (`outline.test.ts`): `deck README links use the shown slide numbers`, `hidden groups leave no text, links or effects in the README`.
+  **Credit link**
   (owner, 2026-12-07): every README an export writes (this README, the Astro project's
   README and its `DESIGN.md`, the Remotion project's README) names GladOffice as a link to
   `https://gladoffice.com/`: `[GladOffice](https://gladoffice.com/)` in Markdown,

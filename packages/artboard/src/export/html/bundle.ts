@@ -238,9 +238,11 @@ function* htmlFilesSteps(
   }
 
   const pageFiles = htmlPageFiles(doc, kind)
+  let readmePages: Page[]
   if (kind === 'deck') {
     // hidden slides stay out of the talk (a link to one goes nowhere)
     const shown = shownPages(doc)
+    readmePages = shown.map((i) => doc.pages[i]!)
     const index = new Map(shown.map((i, n) => [doc.pages[i].id, `#${n + 1}`]))
     // the sounds the shown slides play, each written once (docs/spec/sound-effects.md)
     const sounds: Record<string, string> = {}
@@ -307,6 +309,7 @@ function* htmlFilesSteps(
     const drawn = source.pages.some(flowing)
       ? { ...source, pages: source.pages.map((p) => (flowing(p) ? shownSomewhere(p) : p)) }
       : source
+    readmePages = drawn.pages
     const markups: string[] = []
     for (const i of doc.pages.keys()) {
       const linkTo: Parameters<typeof renderPageMarkup>[2] = (id, via) => {
@@ -485,7 +488,7 @@ function* htmlFilesSteps(
   files.set(
     'README.md',
     buildReadme({
-      doc,
+      doc: { ...doc, pages: readmePages },
       kind,
       pageFiles,
       colors,

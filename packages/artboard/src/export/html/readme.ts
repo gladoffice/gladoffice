@@ -34,6 +34,7 @@ const md = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').r
 
 function texts(els: CanvasElement[], out: string[] = []): string[] {
   for (const el of els) {
+    if (el.hidden) continue
     if (el.type === 'text' && el.text.trim()) out.push(el.text.replace(/\s+/g, ' ').trim())
     if (el.type === 'group') texts(el.children, out)
     if (el.type === 'table') texts(tableTexts(el), out)
@@ -43,6 +44,7 @@ function texts(els: CanvasElement[], out: string[] = []): string[] {
 
 function walk(els: CanvasElement[], fn: (el: CanvasElement) => void) {
   for (const el of els) {
+    if (el.hidden) continue
     fn(el)
     if (el.type === 'group') walk(el.children, fn)
   }
@@ -58,7 +60,9 @@ export function buildReadme({
   missingFonts = [],
   assets,
 }: ReadmeInput): string {
-  const fileOf = new Map(doc.pages.map((p, i) => [p.id, pageFiles[i]]))
+  const target = new Map(
+    doc.pages.map((p, i) => [p.id, kind === 'deck' ? `slide ${i + 1}` : `\`${pageFiles[i]}\``]),
+  )
   const lines: string[] = []
   lines.push(`# ${md(doc.name)}`, '')
   lines.push(
@@ -90,8 +94,8 @@ export function buildReadme({
     const animated: string[] = []
     walk(p.elements, (el) => {
       if (el.link && 'page' in el.link) {
-        const f = fileOf.get(el.link.page)
-        if (f) links.add(kind === 'deck' ? `slide ${pageFiles.indexOf(f) + 1}` : `\`${f}\``)
+        const destination = target.get(el.link.page)
+        if (destination) links.add(destination)
       } else if (el.link && 'url' in el.link) links.add(md(el.link.url))
       for (const a of effectsOf(el))
         animated.push(`${a.effect}${a.trigger === 'click' ? ' (on click)' : ''}`)

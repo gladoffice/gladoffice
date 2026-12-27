@@ -108,13 +108,14 @@ export function extractAssets(doc: ArtboardDocument): {
 
 /** a file-name-safe ASCII stem: accents dropped, anything else non-alphanumeric removed */
 export function slugify(name: string): string {
-  return name
+  const slug = name
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 48)
+  return /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(slug) ? `${slug}-page` : slug
 }
 
 /** Reserve a slug, adding a numeric suffix if it is already taken. */
