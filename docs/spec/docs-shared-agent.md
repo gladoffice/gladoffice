@@ -1115,8 +1115,9 @@ Loading (2026-12-08): the surface (`renderer/ai/agent-surface.ts`, with its tool
 op catalogue, reference and library tools) loads with the mount's first agent call, AI
 press or queue send, through `lazyAgentSurface` ([agent-editors.md](agent-editors.md),
 Lifecycle). Docs' first open carries only the mount: its launch, queue (Locate included)
-and track ports; the op registry, validators and runners stay in it, since the paragraph
-controls run their edits through them (`runUiOps`). Of the writer it holds the state its card
+and track ports. Paragraph formatting, outline level and both indent shortcuts keep their
+four UI operations and the synchronous transaction executor. The full command registry
+loads with the agent surface (`Docs first open keeps assistant tools out of the static imports`). Of the writer it holds the state its card
 shows and Stop, Keep and Discard; the protocol (the context, the HTML reader and writer) and the
 live draft (`renderer/ai/document-writing.ts`) come with the surface that runs the call, about
 17 KB Brotli out of the first open since 2026-12-24 (`Docs fails the build when its navigation

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
-import { runUiOps } from '../ai/ops'
+import { runUiOps } from '../ai/ui-ops'
 
 /** Word's Ctrl+T / Ctrl+Shift+T: hanging indent one half-inch stop out or back (see the stepHangingIndent op) */
 export function stepHangingIndent(editor: Editor, delta: 1 | -1): boolean {

@@ -4,7 +4,8 @@ import type { Editor } from '@tiptap/core'
 import type { StyleInfo } from '@gladoffice/docx-engine'
 import { closeHistory } from '@tiptap/pm/history'
 import { alignAttrFor, effectiveBidi } from '@gladoffice/docs-core/editor/direction'
-import { runUiOps, type Op } from '@gladoffice/docs-core/ai/ops'
+import type { Op } from '@gladoffice/docs-core/ai/ops'
+import { runUiOps } from '@gladoffice/docs-core/ai/ui-ops'
 import { activeParaAttrs } from './style-actions'
 import {
   lineSpacingAttrs,

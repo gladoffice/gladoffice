@@ -196,7 +196,7 @@ it('Docs first open keeps assistant tools out of the static imports', () => {
     }
   }
   visit(new URL('../src/web/mount.ts', here))
-  expect(seen.has(new URL('ai/ops.ts', core).href)).toBe(true)
+  expect(seen.has(new URL('ai/ops.ts', core).href)).toBe(false)
   expect(
     [...seen].filter((path) =>
       /\/ai\/(agent-surface|store-access|page-setup|note-ops|after-text|hf-access|lang-directive)\.ts$/.test(

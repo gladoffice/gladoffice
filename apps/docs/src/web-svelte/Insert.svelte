@@ -22,7 +22,7 @@
     getActiveSubEditor,
     subscribeSubEditorState,
   } from '@gladoffice/docs-core/editor/active-editor'
-  import { runUiOps } from '@gladoffice/docs-core/ai/ops'
+  import { runUiOps } from '@gladoffice/docs-core/ai/ui-ops'
   import { WORDART_PRESETS, wordArtStrokePx } from '@gladoffice/ui/wordart-presets'
   import { isComposing } from '@gladoffice/ui/composing'
   import { SHAPE_GALLERY_GROUPS } from '@gladoffice/ui/shape-library'
