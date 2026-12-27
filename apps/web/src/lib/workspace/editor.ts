@@ -20,7 +20,7 @@ import {
 import { STALE_BUILD_EVENT, isStaleChunkError } from '../../stale-build'
 import { createFront } from '@gladoffice/platform/front'
 import { endSheetsEngines, pageSheetsEngines } from '@gladoffice/platform/native-sheets-engines'
-import { Tab, ai, linkedTabs, requests, workspace } from './state.svelte'
+import { Tab, ai, linkedTabs, requests, scheduleSession, workspace } from './state.svelte'
 import type { WorkspaceAgentMount } from '../../workspace-agent'
 import {
   acceptDroppedFiles,
@@ -31,10 +31,12 @@ import {
 } from './open'
 import {
   armCaptureTimeout,
+  autosave,
   autosaveWhenIdle,
   exportForTab,
   exportFromEditor,
   fontEmbeddingAnswer,
+  removeOwnRecovery,
   requestSave,
   saveTab,
   unsavedEdit,
@@ -141,7 +143,12 @@ function receive(tab: Tab, data: EditorToShell): void {
     if (unsavedEdit(tab)) autosaveWhenIdle(tab, () => unsavedEdit(tab))
   } else if (data.type === 'reverted') {
     // a document in no file yet stays unsaved: nothing holds it
-    if (tab.file) tab.dirty = false
+    if (tab.file) {
+      tab.dirty = false
+      // An in-flight copy can still publish the edits the editor just dropped.
+      const writing = tab.recovery.running ? autosave(tab) : Promise.resolve()
+      void writing.then(() => removeOwnRecovery(tab)).then(() => scheduleSession(true))
+    }
   } else if (data.type === 'title') {
     // a restored tab's editor names the copy it opened, maybe in another format than the file
     // the tab saves over (shell.md, Restore): the tab keeps its file's name and format

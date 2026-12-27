@@ -3247,7 +3247,8 @@ file changed on disk answers Replace, Save As or nothing`
       the saved text is still unsaved until a Save, as in Audio today. One exception: an
       editor that reopens the tab's own file and drops every edit (Sheets' Reopen as…) reports
       `onReverted()`, and a tab with its own file counts as saved at its last revision; a
-      document in no file stays unsaved. Acceptance: `an editor's revert to the tab's file
+      document in no file stays unsaved. Reload must also forget the discarded edits
+      (`reverting to the saved file clears the discarded recovery copy`). Acceptance: `an editor's revert to the tab's file
 marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.test.ts`).
     - **Captures.** A capture answers `{ bytes, rev, captureId }`. The editor reads the
       committed document and its `rev` in one synchronous step before any await (never a live
