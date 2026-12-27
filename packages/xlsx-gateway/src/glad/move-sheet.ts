@@ -192,40 +192,46 @@ function aroundCells(worksheetXml: string, edit: (xml: string) => string): strin
   return cells ? edited.replace('<sheetData/>', () => cells) : edited
 }
 
+type Target = { to: string; priority: number }
+type ResizedRule = Rule & { priority?: number }
+
 /**
  * Gives conditional formats other ranges, by the priority of the rule. Its formulas are written for
  * the first of its cells, so they go along; so does its part in the extension list, by the id.
  * Of a rule the move split in the file, which the grid has whole, the first part stands for all.
  */
-export function resizeFormats(worksheetXml: string, ranges: ReadonlyMap<number, string>): string {
+export function resizeFormats(worksheetXml: string, ranges: ReadonlyMap<number, Target[]>): string {
   if (ranges.size === 0) return worksheetXml
-  const linked = new Map<string, string | undefined>()
+  const linked = new Map<string, Target[]>()
   const taken = new Set<string>()
-  const resize = (rule: Rule, element: Node): Rule[] => {
+  const resize = (rule: Rule, element: Node): ResizedRule[] => {
     const attributes = attributesOf(element.tag)
     const [id, priority] = [attributes.get('id') ?? '', attributes.get('priority') ?? '']
     const given = ranges.get(Number(priority))
-    if (given === undefined && !linked.has(id)) return [rule]
-    const to = taken.has(priority) ? undefined : (given ?? linked.get(id))
+    const targets = taken.has(priority) ? [] : (given ?? linked.get(id))
+    if (!targets) return [rule]
     if (given !== undefined) taken.add(priority)
     for (const { local, text } of descendants(element))
-      if (local === 'id' && text) linked.set(text, to)
-    if (to === undefined) return []
-    const [was, now] = [rule.ranges, to].map((list) => ownCell('format', areasOf(list)))
-    const rows = now!.startRow - was!.startRow
-    const columns = now!.startColumn - was!.startColumn
-    const formulas = rule.formulas.map((formula) => offsetInRule(formula, rows, columns))
-    return [{ ...rule, ranges: to, formulas }]
+      if (local === 'id' && text) linked.set(text, targets)
+    return targets.map(({ to, priority }) => {
+      const [was, now] = [rule.ranges, to].map((list) => ownCell('format', areasOf(list)))
+      const rows = now!.startRow - was!.startRow
+      const columns = now!.startColumn - was!.startColumn
+      const formulas = rule.formulas.map((formula) => offsetInRule(formula, rows, columns))
+      return given ? { ...rule, ranges: to, formulas, priority } : { ...rule, ranges: to, formulas }
+    })
   }
   return aroundCells(worksheetXml, (xml) => {
     const blocks = descendants(treeOf(xml)).filter(({ local }) => local === 'conditionalFormatting')
-    return spliceSpans(
-      xml,
-      blocks.map((block) => ({
-        start: block.start,
-        end: block.end,
-        text: rulesAfter(xml, block, 'format', resize).join(''),
-      })),
+    return ownIds(
+      spliceSpans(
+        xml,
+        blocks.map((block) => ({
+          start: block.start,
+          end: block.end,
+          text: rulesAfter(xml, block, 'format', resize).join(''),
+        })),
+      ),
     )
   })
 }
@@ -416,7 +422,7 @@ function rulesAfter(
   xml: string,
   node: Node,
   kind: Rule['kind'],
-  change: (rule: Rule, element: Node) => Rule[],
+  change: (rule: Rule, element: Node) => ResizedRule[],
 ): string[] {
   const text = xml.slice(node.start, node.end)
   const child = node.children.find(({ local }) => local === 'sqref')
@@ -455,6 +461,13 @@ function rulesAfter(
         spans.push({ start: owner.start, end: owner.end, text: '' })
         return
       }
+      const priority = own[turn]!.priority
+      if (priority !== undefined)
+        spans.push({
+          start: owner.start,
+          end: owner.tagEnd,
+          text: setAttribute(owner.tag, 'priority', String(priority)),
+        })
       own[turn]!.formulas.forEach((formula, index) => {
         const place = places[at]![index]!
         if (formula === place.text) return

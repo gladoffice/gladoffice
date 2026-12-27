@@ -70,6 +70,9 @@ function afterMove<Format extends { ranges: readonly IRange[]; rule: object }>(
   })
 }
 
+// A split keeps the file id even when the first part is later deleted.
+export const splitFormatId = (id: string, next: string) => `${id.split(':')[0]}:${next}`
+
 const equal = Tools.diffValue
 
 export const savedFormat = ({ ranges, stopIfTrue, rule }: IConditionFormattingRule) => ({
@@ -141,7 +144,7 @@ export function savedFormats(
     const parts = movedFormat(old.as, sheet, moves) ?? [old.as]
     const found = parts.map((part) => grid.find((rule) => !kept.has(rule) && equal(rule.now, part)))
     if (found.length === 0 || found.includes(undefined))
-      edited.set(old, parts.length === 1 ? parts[0] : undefined)
+      edited.set(old, parts.length === 1 ? parts[0] : old.linked ? old.as : undefined)
     // the save splits the file's rule likewise, so its first part stands for all
     else found.forEach((rule, part) => kept.set(rule, part === 0 ? old.n : undefined))
   }
@@ -149,13 +152,14 @@ export function savedFormats(
     const { id, now } = rule
     const n = kept.get(rule)
     if (kept.has(rule)) return n === undefined ? [] : [{ file: n, same: true }]
-    const [old, was] = [...edited].find(([old]) => old.id === id) ?? []
+    const [old, was] =
+      [...edited].find(([old]) => old.id === id || (old.linked && id.startsWith(old.id + ':'))) ??
+      []
     const cannot = cfRuleUnsaveableReason(now.rule) !== null
     const resized = onlyResized(was, now)
     if (!resized && cannot) fault(`${sheet}!${areaText(now.ranges[0]!)}`)
     const bar = old?.linked && !resized && !cannot ? barChange(was, now) : undefined
     if (old && was && (resized || cannot || bar)) {
-      edited.delete(old)
       return [{ file: old.n, same: true, ranges: now.ranges, bar }]
     }
     if (cannot) return []

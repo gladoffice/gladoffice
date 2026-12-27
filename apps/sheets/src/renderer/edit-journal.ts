@@ -44,6 +44,7 @@ export {
   toSwapSpans,
   swapPosition,
   shiftVisualForStructuralOp,
+  lineRecords,
   movedWith,
   recordStructuralOp,
   recordLines,

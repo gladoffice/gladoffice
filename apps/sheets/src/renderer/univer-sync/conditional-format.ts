@@ -26,7 +26,13 @@ import type {
   WorkbookCellStyle,
 } from '../../shared/desktop-api'
 import { isSheetRemoved } from '../edit-journal'
-import { movedFormat, savedFormat, savedFormats, type FileFormat } from '../format-rules'
+import {
+  splitFormatId,
+  movedFormat,
+  savedFormat,
+  savedFormats,
+  type FileFormat,
+} from '../format-rules'
 import { movesFor } from '../moved-file-state'
 import {
   type UniverRuntime,
@@ -145,7 +151,10 @@ export async function applyConditionalRules(
         // each with an id of its own
         const parts = movedFormat(opened, sheet, moves) ?? [opened]
         for (const [at, part] of parts.entries())
-          worksheet.addConditionalFormattingRule({ ...part, cfId: at === 0 ? id : build()!.cfId })
+          worksheet.addConditionalFormattingRule({
+            ...part,
+            cfId: at === 0 ? id : splitFormatId(id, build()!.cfId),
+          })
         const { ruleType: type, priority, dxfIndex: dxfId } = rule
         const linked = rule.negativeSameAsPositive !== undefined
         shown.push({ n, id, linked, type, priority, dxfId, as })

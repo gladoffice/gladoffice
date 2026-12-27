@@ -84,7 +84,7 @@ import { takeColumnName } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { calculatedCells, sessionColumns } from './calculated-columns'
 import { inverseOf } from './edit-journal-moves'
 import { KeepFilteredRows, keepFilteredRows } from './filter-moves'
-import { movedFormat } from './format-rules'
+import { movedFormat, splitFormatId } from './format-rules'
 import { sheetFilterOn } from './univer-sync/grid-filters'
 import { installFormulaMoves } from './formula-moves'
 import { gridMoveOf, type GridMove } from './grid-moves'
@@ -142,7 +142,7 @@ function moveFormats(
         })
         return
       }
-      next.cfId = model.createCfId(unitId, subUnitId)
+      next.cfId = splitFormatId(cfId, model.createCfId(unitId, subUnitId))
       // a new rule comes to the front, where it would win over the others
       redos.push(
         { id: AddConditionalRuleMutation.id, params: { ...at, rule: next } },

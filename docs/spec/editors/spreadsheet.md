@@ -2888,7 +2888,8 @@ it where the cell is` in `undo-delete-save.test.ts`.
   **Added objects.** The charts, pictures and sparklines made in the session are kept where they
   stand now: every insert, delete, cut and drag of lines moves them and what they read. Each
   operation on lines leaves one record of its mutation (`lineMoves`; Undo and Redo run the same
-  mutations), with every item as it was and as the operation left it. Undo takes the last record
+  mutations), with every item as it was and as the operation left it. Records leave with their Undo steps
+  (`expired Undo steps release moved sparklines`). Undo takes the last record
   of its step: what is still as it was left gets its old state back, the rest only moves.
   Whether an insert and its delete cancelled each other in the save's list does not matter. The
   records of cuts and sorts go by their operation. A sparkline whose cells are gone stays in the
@@ -3673,8 +3674,8 @@ of the column`, `stay empty between exceptions, outside the table and in other c
     that rule whole and it is edited or resized, the first pair stands for all. A bar that is
     deleted or becomes another kind of rule takes its part along. Known limit: a bar pasted or
     moved to another sheet is a new one there, with what the grid knows of it; the border,
-    direction and axis are Excel's own. So is the second part of a bar whose limit was changed to
-    a relative formula and which inserted or deleted rows split before the save. Acceptance
+    direction and axis are Excel's own. On the same sheet,
+    `both parts keep Excel settings when rows split an edited formula limit`. Acceptance
     (`apps/sheets/tests/format-file.test.ts`): the cases of
     `a data bar is one rule with its part in the extension list`; (`move-sheet.test.ts`)
     `a rule and its part in the extension list keep one id for the two, each time it is split`.

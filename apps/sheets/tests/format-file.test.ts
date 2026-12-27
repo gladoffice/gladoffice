@@ -297,6 +297,18 @@ describe('a data bar is one rule with its part in the extension list', () => {
   const barOf = (live: Live) => bars(live)[0]!.rule as unknown as Bar
   const reopened = async (live: Live) => liveWorkbook(await live.save(), 'again.xlsx')
 
+  it('both parts keep Excel settings when rows split an edited formula limit', async () => {
+    const live = await rich({ D3: 9 })
+    editBar(live, ({ config }) => (config.max = { type: 'formula', value: '=D3' }))
+    await insertRow(live, 3)
+    const xml = xmlOf(await live.save())
+    expect(pairsOf(xml)).toHaveLength(2)
+    expect(xml.match(/border="1" direction="rightToLeft"[^>]*axisPosition="middle"/g)).toHaveLength(
+      2,
+    )
+    expect(xml.match(/<x14:borderColor theme="4"\/>/g)).toHaveLength(2)
+  }, 60_000)
+
   it('its halves go in pairs when inserted rows split it in the file, time and again', async () => {
     const made = await liveWorkbook(await formatBook({ B2: 1, B3: 2, D3: 9 }, ''))
     makeBar(made, { max: { type: 'formula', value: '=D3' } })

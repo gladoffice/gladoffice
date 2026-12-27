@@ -40,7 +40,7 @@ interface LineRecords {
   readonly gone?: LineMove | undefined
   readonly back?: LineMove | undefined
 }
-const lineRecords = new WeakMap<StructuralJournalOp, LineRecords>()
+export const lineRecords = new WeakMap<StructuralJournalOp, LineRecords>()
 
 /// The record of the operation that an Undo takes back: the last of its step that is left. Found
 /// by the mutation, as the list of operations does not have those that cancelled each other.

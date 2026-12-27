@@ -145,7 +145,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Docs vertical text: columns are not drawn as bands; a note that only partly fits moves its line to the next page. Untested: Firefox, WebKit, Word, `beneathText` (2026-12-25).
     - [ ] Docs vertical text: the canvas counts more pages than print (19 for 18); the tests' word reader takes its words from the canvas, not the file (2026-12-25).
     - [x] Sheets: a new data bar keeps its negative colour, solid fill and full width on reopening (2026-12-26). A data bar and its x14 twin are one rule: written, changed, split and deleted together (`glad/data-bar.ts`, `ownIds` in `move-sheet.ts`), so an edited bar of Excel is saved too.
-    - [ ] Sheets, rare: a data bar of Excel whose limit is changed to a relative formula and which inserted rows then split before the save: its second part loses the border, direction and axis (`savedFormats` in `format-rules.ts` does not know which bar of the file it came from).
     - [x] Slides: Header & Footer boxes reopen from .pptx as ordinary boxes, so the dialog adds a second set. Done with a name on ordinary boxes (docs/spec/pptx-mapping.md, Header and Footer boxes), after placeholders were taken back on 2026-12-26: a template whose master draws the footer lost it on every slide.
     - [x] Home on a wide window: the template cards fetch their pictures at full size (about 2 MB of the 3.3 MB of a first visit; up to 364 KB for a box of 267 × 178 px). Show a small picture of the card, or a smaller size of each picture (docs/perf.md, dev.5) — done, 1,500 KB became 80 KB (architecture.md, Card pictures).
     - [x] Slides, rare: a table inside a scaled PowerPoint group (PowerPoint groups no table, other apps do) gets its unscaled column widths after Ungroup and a save — done, ungroup-table.test.ts
@@ -202,7 +201,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Pasting over an array result outside its first cell can lose the pasted value on reopening (`held-formulas.ts`). Done, 10abbf18ee, for fixed arrays; a spill ends, as Excel finds it blocked.
     - [x] Sheets, rare: after a paste among the results of a fixed array, deleting the row of its first cell loses the other results on reopening (`formula-results.ts`, review mix-19). Done 2026-12-26; it needed no paste.
     - [ ] Known limit: results of a data table are empty in the saved file until Excel computes them again, as Sheets cannot compute them and an old number would mislead (`formula-results.ts`). A value typed over one is lost at the second save after a reopening.
-    - [ ] Repeated row insertions retain moved sparklines after the Undo steps expire (`edit-journal-structure.ts`). Univer drops old steps without a notice, so it needs a way to learn of it (2026-12-26).
   - Slides
     - [ ] Known limit: a rewritten .pptx box stores its formats as its own, so Change Layout leaves them after reopening.
     - [ ] PowerPoint 365 threaded comments are named on import but cannot be read: decide whether to show them read-only

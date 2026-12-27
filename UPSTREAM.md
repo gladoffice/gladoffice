@@ -427,6 +427,8 @@ grows only its table`).
   mends the lists older versions wrote. Test: `apps/sheets/tests/validation-list-save.test.ts`.
 - `src/gateway/xlsx-pivot.ts` gives a PivotTable's name; `src/gateway/xlsx-sheet-clone.ts` keeps a
   copy's tables off the names of the tables the save adds. Test: `apps/sheets/tests/workbook-names.test.ts`.
+- `src/glad/file-formats.ts` and `src/glad/move-sheet.ts` save each part of a split data bar
+  with its original Excel settings and its own priority and linked id. Test: `apps/sheets/tests/format-file.test.ts`.
 - The writers of links, validation, conditional formats, notes, drawings, page setup, merges, filters
   (`src/gateway/xlsx-filter.ts`), the dimension and `src/gateway/xlsx-sparkline.ts`: a new element is
   placed by `src/glad/sheet-children.ts`, not before the first tag of a list found anywhere in the text;

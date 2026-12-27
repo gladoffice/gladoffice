@@ -38,6 +38,7 @@ import {
   DOCS_NORMAL_EDITOR_UNIT_ID_KEY,
   DOCS_FORMULA_BAR_EDITOR_UNIT_ID_KEY,
   IUndoRedoService,
+  type IUndoRedoItem,
   type IRange,
   type IWorksheetData,
 } from '@univerjs/core'
@@ -61,6 +62,7 @@ import {
   recordStructuralOp,
   recordLines,
   undoLines,
+  lineRecords,
   movedWith,
   recordFilterChange,
   recordCfChange,
@@ -123,6 +125,9 @@ interface JournalListenerDeps {
   readonly sparklineTimerRef: RefObject<ReturnType<typeof setTimeout> | null>
 }
 
+/** how many steps Univer's history keeps */
+const UNDO_STEPS = 20
+
 export function installJournalListener(deps: JournalListenerDeps) {
   const {
     runtime,
@@ -138,8 +143,23 @@ export function installJournalListener(deps: JournalListenerDeps) {
     sparklineDisposablesRef,
     sparklineTimerRef,
   } = deps
+  const history = runtime.univer.__getInjector().get(IUndoRedoService) as IUndoRedoService & {
+    _getUndoStack(unitId: string): IUndoRedoItem[] | null
+  }
+  // Univer trims the stack before publishing status, even when the count stays the same.
+  const subscription = history.undoRedoStatus$.subscribe(() => {
+    const state = lazyWorkbookRef.current
+    const records = state?.editJournal.lineMoves
+    if (!state || !records || records.size <= UNDO_STEPS) return
+    const expired = new Set(records.keys())
+    for (const step of history._getUndoStack(`file-${state.file.sha256}`) ?? [])
+      for (const { params } of step.redoMutations)
+        if (params) expired.delete(mutationNumber(params))
+    // The oldest go first: the newest may belong to a step that is not on the stack yet.
+    for (const key of [...expired].slice(0, records.size - UNDO_STEPS)) records.delete(key)
+  })
   /** the step an Undo or Redo is in, or else the newest one, still on top of the history */
-  const topStep = () => runtime.univer.__getInjector().get(IUndoRedoService).pitchTopUndoElement()
+  const topStep = () => history.pitchTopUndoElement()
   const isUndo = (params: unknown) =>
     topStep()?.undoMutations.some((past) => sameMutation(past.params, params)) ?? false
   /** the Undo that brings deleted rows or columns back; its next cell write fills them */
@@ -153,7 +173,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
   /** between the mark that cells will be inserted or deleted and the one that they were */
   let movingCells = false
   installFilterRows(runtime, lazyWorkbookRef)
-  return runtime.univerAPI.addEvent(runtime.univerAPI.Event.CommandExecuted, (event) => {
+  const listener = runtime.univerAPI.addEvent(runtime.univerAPI.Event.CommandExecuted, (event) => {
     if (event.id === SET_RANGE_VALUES_MUTATION || event.id === 'sheet.mutation.set-filter-range')
       holdTableFilter(runtime, lazyWorkbookRef, event)
     const grown = GRID_SIZE_MUTATIONS[event.id]
@@ -543,6 +563,8 @@ export function installJournalListener(deps: JournalListenerDeps) {
             mapProtectedRanges(ranges, [structuralOp]),
           ),
         )
+      // The save keeps structuralOp beyond the lifetime of its Undo step.
+      lineRecords.delete(structuralOp)
       if (pageBreakLayersRef.current.has(structuralSheetId)) {
         installPageBreakLayers(structuralSheetId)
       }
@@ -641,6 +663,12 @@ export function installJournalListener(deps: JournalListenerDeps) {
       setMessage(t('appFormulaRecordedPartial'))
     }
   })
+  return {
+    dispose() {
+      listener.dispose()
+      subscription.unsubscribe()
+    },
+  }
 }
 
 /// The grid's cells in a range with the format each shows once its own is gone (its row's or

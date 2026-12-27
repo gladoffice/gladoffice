@@ -440,6 +440,22 @@ async function run(seed: number, steps: number): Promise<string[]> {
   return []
 }
 
+it('expired Undo steps release moved sparklines', async () => {
+  const { f, depth, command, saved } = open()
+  f.select('B3:D3')
+  await f.run('sparkline:line')
+  await settle()
+  for (let i = 0; i < 5; i++) f.sheet().insertRowsBefore(1, 1)
+  const before = saved().lines
+  expect(before).toHaveLength(1)
+  for (let i = 0; i < 20; i++) f.sheet().insertRowsBefore(1, 1)
+  await settle()
+  expect(depth()).toBe(20)
+  expect(f.state.editJournal.lineMoves.size).toBe(depth())
+  for (let i = 0; i < 20; i++) await command('univer.command.undo')
+  expect(saved().lines).toEqual(before)
+})
+
 it.each(['line', 'chart', 'picture'])(
   'a %s in an inserted row comes back when the row is deleted by hand, undone and redone',
   async (kind) => {

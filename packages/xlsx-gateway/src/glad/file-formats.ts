@@ -6,7 +6,7 @@ import { setAttribute, strictTagAttributes } from '@gladoffice/ooxml-repair/opc'
 import { removeX14CfTwins, type CfWireRule, type DxfSink } from '../gateway/xlsx-cf'
 import type { SheetCfState } from '../gateway/xlsx-gateway'
 import { applyCfRules } from './cf-rules'
-import { changeBars } from './data-bar'
+import { changeBars, type BarChange } from './data-bar'
 import { areaText } from './move-references'
 import { resizeFormats } from './move-sheet'
 
@@ -104,10 +104,16 @@ export function keepFileFormats(
     return numbered ? text : setAttribute(open, 'priority', priority) + text.slice(open.length)
   })
   sheets.set(sheetName, removeX14CfTwins(kept, [...gone].filter(isLinked)))
-  const resized = new Map(wider.map(({ rule, to }) => [order.indexOf(rule) + 1, to]))
-  const bars = new Map(
-    wider.flatMap(({ rule, bar }) => (bar ? [[order.indexOf(rule) + 1, bar] as const] : [])),
-  )
+  const resized = new Map<number, { to: string; priority: number }[]>()
+  const bars = new Map<number, BarChange>()
+  for (const part of wider) {
+    const first = order.indexOf(part.rule) + 1
+    const parts = resized.get(first) ?? []
+    const priority = order.indexOf(part.rule, parts.at(-1)?.priority) + 1
+    parts.push({ to: part.to, priority })
+    if (part.bar) bars.set(priority, part.bar)
+    resized.set(first, parts)
+  }
   const made = order.flatMap((rule, index) =>
     'made' in rule ? [{ ...rule.made, priority: index + 1 }] : [],
   )
