@@ -121,3 +121,34 @@ it('a vertical note that began on an earlier page shows its end on the last page
   expect(texts[0].firstElementChild!.getAttribute('style')).toContain('-300px')
   await unmount()
 })
+
+it('a vertical canvas endnote shows only its page fragment with the endnote mark', async () => {
+  const flow = { mode: 'tbRl' as const, linePx: 624 }
+  const { container, unmount } = renderNative(PageNotes, {
+    lang: 'en',
+    kind: 'endnote',
+    notes: [
+      { id: '1', text: 'note 1' },
+      { id: '2', text: 'note 2' },
+    ],
+    area: {
+      left: 120,
+      top: 96,
+      width: 600,
+      height: 624,
+      separator: false,
+      items: [item('2', 600, { flow, fromPx: 100 })],
+    },
+    onEdit: () => {},
+    onDelete: () => {},
+  })
+  const root = container.querySelector<HTMLElement>('.page-endnotes')!
+  expect(root.style.writingMode).toBe('vertical-rl')
+  expect(root.classList.contains('no-separator')).toBe(true)
+  expect(root.querySelectorAll('.page-note')).toHaveLength(1)
+  const text = root.querySelector<HTMLElement>('.page-note-text')!
+  expect(text.textContent).toBe('iinote 2')
+  expect(text.style.blockSize).toBe('600px')
+  expect(text.firstElementChild!.getAttribute('style')).toContain('-100px')
+  await unmount()
+})

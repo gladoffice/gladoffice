@@ -91,12 +91,11 @@ What GladOffice does, alike on the canvas, on the sheets and in the PDF:
 - The text goes on beside the end of such a note as far as there is room: a paragraph is divided
   there, and a table row, a picture or a heading with its next lines that has no room goes one page further.
   If the end of a note leaves no room for a repeated table header, it gets a page of its own.
-- Endnotes in a vertical last section are vertical text on the sheets, after the last line.
+- Endnotes in a vertical last section are vertical text on the canvas and sheets, after the last line.
+  A long entry continues on later pages at measured line breaks, with the separator only at the start.
 
 ## Known gaps
 
-- On the canvas the endnotes after vertical text are horizontal and lie across it. The sheets show them vertically.
-- An endnote longer than a page is not divided.
 - On the canvas a vertical table is not divided at a page end: its rows run on across the page's edge.
 - In vertical text, spaces, digits or Latin letters outside fields still prevent stops from hanging.
   The stop goes to the next line with the character before it.
@@ -123,6 +122,7 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 - `ArrowLeft across a vertical page cut never lands inside an emoji`
 - `consecutive page gaps after a vertical paragraph leave the same page breaks as print`
 - `the line after a long vertical table starts on its last page on the canvas`
+- `a canvas gap inside a vertical table shows its page’s note once`
 - `a vertical table keeps its Word column widths down the page`
 - `vertical tables keep their alignment and indent on the canvas and sheets`
 - `a vertical table moves a row whole and divides an overlong row between lines`
@@ -155,8 +155,13 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 
 `last-page-footnotes.test.ts`: `a vertical note that began on an earlier page shows its end on the
 last page`.
+`a vertical canvas endnote shows only its page fragment with the endnote mark`.
 
-`pagination-controller.test.ts`: `beneathText follows the last vertical line on each canvas page`.
+`pagination-controller.test.ts`:
+
+- `beneathText follows the last vertical line on each canvas page`
+- `a vertical endnote stands beside the last canvas line`
+- `a long vertical endnote continues at line edges on full canvas pages`
 
 E2E (`e2e/web/docs-print-text.spec.ts`): `Docs prints every word once in a document with vertical
 text`: paragraphs that run over page ends, landscape pages, Chinese without spaces, Chinese and Japanese with

@@ -376,7 +376,11 @@ describe('vertical-text pages', () => {
     }
   })
 
-  it('the line after a long vertical table starts on its last page on the canvas', async () => {
+  it.each([
+    ['the line after a long vertical table starts on its last page on the canvas', false],
+    ['a canvas gap inside a vertical table shows its page’s note once', true],
+  ] as const)('%s', async (_, noted) => {
+    const gapIds = new Set<string>()
     const parsed = await parseDocx(await buildBlankDocx())
     const editor = new Editor({
       extensions: editorExtensions,
@@ -404,7 +408,20 @@ describe('vertical-text pages', () => {
         evenOddHf: false,
         hfResolveAt: () => ({ value: null, owner: 0 }),
         mirrorMargins: false,
-        pageFootnotesOf: () => [],
+        pageFootnotesOf: () =>
+          noted
+            ? [
+                [
+                  {
+                    id: '1',
+                    no: 1,
+                    text: 'Table note',
+                    height: 20,
+                    flow: { mode: 'tbRl', linePx: 240 },
+                  },
+                ],
+              ]
+            : [],
         textEnds: [],
         pendingWatermarkImage: null,
         singleHfPx: { headerPx: 0, footerPx: 0 },
@@ -426,10 +443,16 @@ describe('vertical-text pages', () => {
         carryGaps: new Map(),
         overlayCutAnchors: [],
         lineRectsOf: createLineRectsCache(),
-        gapIds: new Set(),
+        gapIds,
       })
       setPageGaps(editor.view, gaps)
       const gap = pm.querySelector<HTMLElement>('table + .page-gap')!
+      if (noted) {
+        expect(gap.querySelector('.page-gap-notes.doc-vert-notes')?.textContent).toContain(
+          'Table note',
+        )
+        expect(gapIds.has('1')).toBe(true)
+      }
       const y = 240 + grid.vertical!.marginBottomPx + parseFloat(gap.style.height) + line.dy
       expect(y).toBe(432 + GAP_BAND)
       expect(line.dx + blocks[1].height).toBe(120 - (200 - slices[1].start))

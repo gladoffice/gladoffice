@@ -447,16 +447,18 @@
                   onDelete={(id) => vm.deleteNote('footnote', id)}
                   {lang}
                   kind="footnote"
-                /><PageNotes
-                  canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable}
-                  notes={vm.notesInOrder('endnote')}
-                  top={vm.endnotesAreaTop}
-                  numberOf={(n, i) => vm.noteNo('endnote', n.id, i)}
-                  onEdit={(id) => vm.editNote('endnote', id)}
-                  onDelete={(id) => vm.deleteNote('endnote', id)}
-                  {lang}
-                  kind="endnote"
-                />{#if Boolean(vm.multiHf || vm.footerAreaView !== 'default' || vm.hfAreaEditRequest?.kind === 'footer' || hfHasVisibleContent(vm.shownFooter, vm.hfImagesOf('footer')))}<HeaderFooter
+                />{#each Array.isArray(vm.endnotesAreaTop) ? vm.endnotesAreaTop : [vm.endnotesAreaTop] as placement}
+                  <PageNotes
+                    canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable}
+                    notes={vm.notesInOrder('endnote')}
+                    area={typeof placement === 'object' ? placement : null}
+                    top={typeof placement === 'number' ? placement : null}
+                    numberOf={(n, i) => vm.noteNo('endnote', n.id, i)}
+                    onEdit={(id) => vm.editNote('endnote', id)}
+                    onDelete={(id) => vm.deleteNote('endnote', id)}
+                    {lang}
+                    kind="endnote"
+                  />{/each}{#if Boolean(vm.multiHf || vm.footerAreaView !== 'default' || vm.hfAreaEditRequest?.kind === 'footer' || hfHasVisibleContent(vm.shownFooter, vm.hfImagesOf('footer')))}<HeaderFooter
                     kind="footer"
                     ownerKey={vm.footerOwnerKey}
                     value={vm.shownFooter ?? { text: '' }}

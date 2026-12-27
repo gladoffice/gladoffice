@@ -429,6 +429,7 @@ export function buildPrintPageGaps(
     : []
   /** how far the page ends so far have moved the rest of a paragraph */
   const tails = new Map<HTMLElement, { dx: number; dy: number }>()
+  const endTop = blocks.find((b) => b.isEndnotes)?.top
   slices.slice(1).forEach((slice, k) => {
     // a same-start predecessor that is zero-height is a deliberate blank page
     // (leading/double w:br, even/odd parity): it needs its own gap band so the
@@ -476,7 +477,12 @@ export function buildPrintPageGaps(
     // the notes of vertical text stand beside it, above the gap
     const fnH = flow ? 0 : notesPx
     const physUsed = slices[k].regions ? (slices[k].physHeight ?? used) : used
-    const remaining = Math.max(0, prevContentH - physUsed)
+    // Endnotes are positioned over the paper and leave no room in the editor flow.
+    const endPage = sideways && endTop !== undefined && slice.start >= endTop
+    const remaining = Math.max(
+      0,
+      prevContentH - (endPage ? Math.max(0, endTop - slices[k].start) : physUsed),
+    )
     const pullUp = Math.max(0, used - physUsed)
     // used excludes the reserved footnote height (footnoteExtraPx inflates capacity
     // bookkeeping, not DOM coordinates), and the notes area already extends the gap
@@ -653,7 +659,7 @@ export function buildPrintPageGaps(
       // deliberate trailing blank page (document ends with a page break): no
       // anchor block exists — hang the gap at the document end so the blank
       // sheet paints (min-height extension below covers its paper height)
-      if (k + 2 === slices.length || slices[k].noteOverPx) {
+      if (endPage || k + 2 === slices.length || slices[k].noteOverPx) {
         gaps.push({
           pos: editor.state.doc.content.size,
           kind: 'inline',

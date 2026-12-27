@@ -80,6 +80,9 @@
 .doc-vert-notes.doc-notes-go-on::before {
   height: 100% !important;
 }
+.doc-vert-notes.no-separator::before {
+  display: none;
+}
 .doc-vert-notes sup {
   margin: 0 !important;
   margin-inline-end: 4px !important;

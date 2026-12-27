@@ -74,7 +74,7 @@ import {
 } from '@gladoffice/docs-core/editor/pagination-fast-path'
 import { twipsToPx } from './units'
 import { buildPrintPageGaps } from './pagination-print-gaps'
-import { lastPageFootnoteAreaOf } from './last-page-footnotes'
+import { lastPageFootnoteAreaOf, verticalEndnoteAreas } from './last-page-footnotes'
 import { applyBlockPatches, applyLayoutSpecs } from './pagination-block-patches'
 import { publishPageDebug } from './pagination-debug'
 import { editPassDelay, passesWhenShown, layouts, streamingPassDelay } from './pagination-schedule'
@@ -428,16 +428,13 @@ export function mountPagination(context: PaginationContext): () => void {
         lastPassChildCount,
       })
       tMeasure = performance.now() - t0
-      // the endnote area takes part in page slicing (placed together at the document end; overflows continue on later pages)
       const withEndnotes = appendEndnotesBlock(
         blocks,
         totalHeight,
         endnoteItems,
         FOOTNOTE_SEPARATOR_H,
       )
-      // floating boxes below the flow end still need pages to land on; boxes
-      // reaching only into the last page's bottom margin stay there (Word
-      // draws anchored objects over the margin instead of opening a page)
+      // Word lets floats reach the bottom margin before opening a page.
       const lastSec = secList?.[secList.length - 1]?.settings ?? section
       const flowWithFloats = appendFloatSpillBlock(
         blocks,
@@ -502,6 +499,7 @@ export function mountPagination(context: PaginationContext): () => void {
       const beneath = hasVertical && doc.parsed.footnoteProps?.pos === 'beneathText'
       return {
         blocks,
+        endTop: withEndnotes?.top,
         textEnds: beneath ? pageTextEnds(blocks, s) : [],
         secList,
         ends,
@@ -774,8 +772,6 @@ export function mountPagination(context: PaginationContext): () => void {
         charSpaceSig = cSig
         followUp('charSpace')
       }
-      // the last page paints as a full sheet like the ones above it:
-      // extend the canvas to that page's paper bottom, measured from the last gap
       const gapEls = pm.querySelectorAll('.page-gap:not(.page-gap-carry)')
       const lastGapEl = gapEls[gapEls.length - 1]
       const last = slices[slices.length - 1]
@@ -813,14 +809,13 @@ export function mountPagination(context: PaginationContext): () => void {
         pm.style.removeProperty('min-height')
         pm.style.removeProperty('height')
       }
-      // the last page's footnotes end at its bottom margin line (no gap below it)
       const lastPaperBottom =
         sheetBottom ?? (slices.length === 1 && lastSec ? twipsToPx(lastSec.pageHeight) : null)
       const pmBox = pm.getBoundingClientRect()
       const wrapBox = (pm.closest('.page-wrap') ?? pm).getBoundingClientRect()
-      setFootnotesArea?.(
+      const canvas =
         viewMode === 'print' && !readMode && lastSec && lastPaperBottom !== null
-          ? lastPageFootnoteAreaOf({
+          ? {
               pageNotes: pageFootnotesOf(blocks, slices),
               textEnds: measured.textEnds,
               slices,
@@ -834,12 +829,16 @@ export function mountPagination(context: PaginationContext): () => void {
                 lastPaperBottom -
                 twipsToPx(lastSec.pageHeight),
               paperLeft: (pmBox.left - wrapBox.left) / factor + pageLeftOf(lastSec),
-            })
-          : null,
+            }
+          : null
+      setFootnotesArea?.(canvas ? lastPageFootnoteAreaOf(canvas) : null)
+      setEndnotesAreaTop(
+        canvas && endnoteItems[0]?.flow
+          ? verticalEndnoteAreas(canvas, endnoteItems, measured.endTop!)
+          : endnoteItems.length > 0
+            ? endnotesAnchorY(pm, wrapBox.top, factor)
+            : null,
       )
-      // endnote area: Word puts it right after the last body line, not at the page
-      // bottom — anchor it to the flow end measured in the final display state
-      setEndnotesAreaTop(endnoteItems.length > 0 ? endnotesAnchorY(pm, wrapBox.top, factor) : null)
       publishPageDebug({
         slices,
         fastPasses,

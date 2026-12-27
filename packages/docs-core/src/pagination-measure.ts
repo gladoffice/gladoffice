@@ -476,7 +476,7 @@ export function verticalNotePlacement(
  * (or section) right after the body (below its last space after), flowing to later
  * pages when they don't fit.
  * Before slicing, the endnotes area is appended as a virtual block at flow end: one
- * line box per endnote (separator height merged into the first), widowControl off →
+ * box per vertical line or horizontal entry (separator height merged into the first), widowControl off →
  * page breaks are allowed between any entries. Returns the endnotes area's top Y.
  */
 export function appendEndnotesBlock(
@@ -490,9 +490,14 @@ export function appendEndnotesBlock(
   const lineBoxes: Array<{ offsetInBlock: number; height: number }> = []
   let off = 0
   for (let i = 0; i < items.length; i++) {
-    const h = (i === 0 ? separatorH : 0) + items[i].height
-    lineBoxes.push({ offsetInBlock: off, height: h })
-    off += h
+    const item = items[i]
+    let from = i === 0 ? -separatorH : 0
+    for (const end of [...(item.lineEndsPx ?? []), item.height]) {
+      const height = end - from
+      lineBoxes.push({ offsetInBlock: off, height })
+      off += height
+      from = end
+    }
   }
   blocks.push({
     top,

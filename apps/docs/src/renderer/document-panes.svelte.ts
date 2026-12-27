@@ -309,14 +309,9 @@ export function createDocumentPanes(st: DocumentState) {
         : value
   }
 
-  let endnotesAreaTop = $state.raw<number | null>(null)
-  const setEndnotesAreaTop = (
-    value: number | null | ((previous: number | null) => number | null),
-  ): void => {
-    endnotesAreaTop =
-      typeof value === 'function'
-        ? (value as (previous: number | null) => number | null)(endnotesAreaTop)
-        : value
+  let endnotesAreaTop = $state.raw<number | FootnoteArea[] | null>(null)
+  const setEndnotesAreaTop = (value: number | FootnoteArea[] | null) => {
+    endnotesAreaTop = value
   }
 
   let footnotesArea = $state.raw<FootnoteArea | null>(null)

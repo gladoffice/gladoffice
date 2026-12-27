@@ -34,6 +34,7 @@
     pageBorderArtStripStyle,
     pageBorderStyleOf,
   } from '@gladoffice/docs-core/editor/pagination-gaps'
+  import { endnoteRows } from '../renderer/last-page-footnotes'
   import { appendPageNote, noteFlowStyle } from '../renderer/note-dom'
   import {
     hfFloatPagePos,
@@ -221,18 +222,6 @@
   // single-section also uses pageNumbers: pgNumType w:start renumbering applies to single-section documents too
   const nums = $derived(secs.length > 0 ? pageNumbers(slices, secs) : slices.map((_, i) => i + 1))
   const firsts = $derived(sectionFirstPages(slices))
-
-  // line positions of endnote entries in virtual coordinates (matching appendEndnotesBlock's line boxes)
-  const endnoteRows = $derived.by(() => {
-    if (endnotesTop === null || !endnoteItems || endnoteItems.length === 0) return []
-    let off = endnotesTop
-    return endnoteItems.map((item, i) => {
-      const height = (i === 0 ? FOOTNOTE_SEPARATOR_H : 0) + item.height
-      const row = { item, top: off, height, withSeparator: i === 0 }
-      off += height
-      return row
-    })
-  })
 
   const toHf = (rId: string | undefined): HeaderFooter | null => {
     const part = rId ? hfParts[rId] : undefined
@@ -693,9 +682,7 @@
               {#each notes as n}{@render noteEntry(n, 'footnote', n.height, false)}
               {/each}
             </div>{/if}{#if endnotesTop !== null}
-            {@const rows = endnoteRows.filter(
-              (r) => r.top >= slice.start - 0.5 && r.top < slice.end - 0.5,
-            )}
+            {@const rows = endnoteRows(endnoteItems ?? [], endnotesTop, slice)}
             {#if !(rows.length === 0)}<div
                 class={`pv-endnotes${rows[0].withSeparator ? ' with-separator' : ''}${rows[0].item.flow ? ' doc-vert-notes' : ''}`}
                 style={previewStyle(

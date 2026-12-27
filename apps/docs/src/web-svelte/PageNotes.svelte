@@ -20,13 +20,14 @@
     canEdit = true,
   }: PageNotesProps = $props()
   let root = $state<HTMLDivElement>()
-  // the last page's footnotes at its bottom margin line, each entry in its resolved style
-  const anchored = $derived(kind === 'footnote' && area ? area : null)
+  const anchored = $derived(area)
   const itemOf = $derived(new Map(anchored?.items.map((item) => [item.id, item]) ?? []))
   // a note that began on an earlier page may end here
   const shown = $derived(
-    notes.filter(
-      (note) => kind !== 'footnote' || !skipIds?.has(note.id) || itemOf.get(note.id)?.fromPx,
+    notes.filter((note) =>
+      kind === 'endnote'
+        ? !area || itemOf.has(note.id)
+        : !skipIds?.has(note.id) || itemOf.get(note.id)?.fromPx,
     ),
   )
   const flow = $derived(anchored?.items[0]?.flow)
@@ -61,6 +62,7 @@
   <div
     bind:this={root}
     class="page-notes"
+    class:no-separator={area?.separator === false}
     class:page-endnotes={kind === 'endnote'}
     class:page-endnotes-anchored={kind === 'endnote' && top != null}
     class:page-footnotes-anchored={!!anchored}
@@ -90,7 +92,7 @@
         {#if item}<span
             class="page-note-text"
             {@attach (el) => {
-              appendPageNote(el, item, 'footnote')
+              appendPageNote(el, item, kind)
               return () => el.replaceChildren()
             }}
           ></span>{:else}{#if !note.noRefMark}<sup

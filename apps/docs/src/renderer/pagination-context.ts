@@ -67,7 +67,7 @@ export interface PaginationContext {
   editNote: (kind: 'footnote' | 'endnote', id: string) => void
   comments: CommentInfo[]
   marginHandlersRef: Ref<MarginHandlers>
-  setEndnotesAreaTop: StateSetter<number | null>
+  setEndnotesAreaTop: (value: number | FootnoteArea[] | null) => void
   /** the last page's footnote area (print view), null elsewhere */
   setFootnotesArea?: (area: FootnoteArea | null) => void
   setGapNoteIds: StateSetter<Set<string>>

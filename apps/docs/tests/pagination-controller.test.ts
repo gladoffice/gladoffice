@@ -391,3 +391,59 @@ it('Docs Svelte pagination shares canvas layout and releases it on disposal', as
   expect(own.measureSingleFlow).toHaveBeenCalledTimes(measurements)
   expect(own.setHfMeasureEpoch).not.toHaveBeenCalled()
 })
+
+it('a vertical endnote stands beside the last canvas line', async () => {
+  const { context } = await fixture(1)
+  context.section = { ...DEFAULT_SECTION, textDirection: 'btLr' }
+  context.hasVertical = true
+  const flow = { mode: 'btLr' as const, linePx: 864 }
+  context.endnoteItems = [{ id: '1', no: 1, text: 'End', height: 20, flow }]
+  disposals.push(mountPagination(context))
+  expect(context.setEndnotesAreaTop).toHaveBeenCalledWith([
+    { left: 596, top: 96, width: 36, height: 864, items: context.endnoteItems, separator: true },
+  ])
+})
+
+it('a long vertical endnote continues at line edges on full canvas pages', async () => {
+  const { context, editor } = await fixture(1)
+  context.section = {
+    ...DEFAULT_SECTION,
+    textDirection: 'tbRl',
+    pageHeight: 816 * 15,
+    pageWidth: 816 * 15,
+  }
+  context.hasVertical = true
+  const flow = { mode: 'tbRl' as const, linePx: 624 }
+  context.endnoteItems = [
+    {
+      id: '1',
+      no: 1,
+      text: 'Long',
+      height: 1300,
+      flow,
+      lineEndsPx: Array.from({ length: 12 }, (_, i) => (i + 1) * 100),
+    },
+  ]
+  disposals.push(mountPagination(context))
+  expect(context.setEndnotesAreaTop).toHaveBeenCalledWith([
+    expect.objectContaining({
+      left: 104,
+      width: 116,
+      separator: true,
+      items: [expect.objectContaining({ fromPx: 0, height: 100 })],
+    }),
+    expect.objectContaining({
+      left: 120,
+      width: 600,
+      separator: false,
+      items: [expect.objectContaining({ fromPx: 100, height: 600 })],
+    }),
+    expect.objectContaining({
+      left: 120,
+      width: 600,
+      separator: false,
+      items: [expect.objectContaining({ fromPx: 700, height: 600 })],
+    }),
+  ])
+  expect(editor.view.dom.querySelectorAll('.page-gap')).toHaveLength(2)
+})
