@@ -58,7 +58,7 @@ function mergeAuthors(archive: PackageArchive, source: string, xml: string) {
     else {
       const next = table.includes(` id="${id}"`) ? guid() : id
       ids.set(id, next)
-      table = table.replace('</p188:authorLst>', (end) => author.replace(id, next) + end)
+      table = table.replace('</p188:authorLst>', (end) => author.replace(id, () => next) + end)
     }
   }
   archive.entries.set(path, new TextEncoder().encode(table))
@@ -85,15 +85,15 @@ export function renewCommentIds(
         person?.initials ?? '',
       )
       return tag
-        .replace(/authorId="\d+"/, `authorId="${authorId}"`)
-        .replace(/\bidx="\d+"/, `idx="${nextIdx}"`)
+        .replace(/authorId="\d+"/, () => `authorId="${authorId}"`)
+        .replace(/\bidx="\d+"/, () => `idx="${nextIdx}"`)
     })
     .replace(/(<\w+:(?:cm|reply)\b[^>]*?\sid=")\{[^"]+\}/g, (_, head) => head + guid())
     .replace(/<pc:sldMk\b[^>]*>/g, (tag) =>
       tag
-        .replace(/ sldId="\d+"/, ` sldId="${id}"`)
+        .replace(/ sldId="\d+"/, () => ` sldId="${id}"`)
         .replace(/ cId="\d+"/, '')
-        .replace('<pc:sldMk', creation ? `<pc:sldMk cId="${creation}"` : '<pc:sldMk'),
+        .replace('<pc:sldMk', (start) => (creation ? `${start} cId="${creation}"` : start)),
     )
   archive.entries.set(path, new TextEncoder().encode(copy))
 }

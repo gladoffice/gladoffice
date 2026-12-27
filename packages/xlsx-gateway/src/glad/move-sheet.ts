@@ -211,7 +211,7 @@ function qualifiedRules(xml: string) {
       },
     )
     const count = left.match(/<dataValidation\b/g)?.length
-    return count ? left.replace(/ count="\d+"/, ` count="${count}"`) : ''
+    return count ? left.replace(/ count="\d+"/, () => ` count="${count}"`) : ''
   })
   return extra.length ? reconcileX14DataValidations(kept, extra.join(''), true) : xml
 }
