@@ -932,7 +932,7 @@ it('CSV keeps 1904 dates through an extension and an edit', async () => {
   expect(readFileSync(out, 'utf8').trim().split(/\r?\n/)).toEqual(['2021-01-01', '2021-01-02'])
 })
 
-it('an edit keeps named table totals and unsupported named results', async () => {
+it('an edit computes named table totals and leaves no old result of other names', async () => {
   const file = await book(tempDir(), [['Amount', '=Revenue*2', '=OtherTotal'], [10], [15]])
   await apply(file, [
     { op: 'addTable', range: 'A1:A3', name: 'Sales' },
@@ -959,7 +959,7 @@ it('an edit keeps named table totals and unsupported named results', async () =>
   await apply(file, [{ op: 'setCell', address: 'A2', value: 20 }])
   const saved = await cells(file, path)
   expect.soft(saved.get('B1')).toEqual({ formula: 'Revenue*2', value: null })
-  expect.soft(saved.get('C1')).toEqual({ formula: 'OtherTotal', value: 25 })
+  expect.soft(saved.get('C1')).toEqual({ formula: 'OtherTotal', value: null })
   const read = await run(['sheet', 'read', file, '--range', 'B1:C1', '--json'])
-  expect(read.json().detail.rows).toEqual([[70, 25]])
+  expect(read.json().detail.rows).toEqual([[70, '#NAME?']])
 })

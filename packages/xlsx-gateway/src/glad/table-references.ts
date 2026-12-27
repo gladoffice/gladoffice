@@ -118,7 +118,7 @@ export const withStoredRows = (formula: string): string =>
   })
 
 // IronCalc accepts references as names. A named table sum can instead go straight
-// into the calculation copy. Other expressions need the file's cached result.
+// into the calculation copy. A formula with any other expression by name is not computed (null).
 export function namedFormulas(
   sheets: readonly string[],
   names: { name: string; formula: string; sheetIndex?: number | undefined }[],

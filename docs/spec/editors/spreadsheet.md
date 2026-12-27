@@ -3761,8 +3761,9 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
   and what is not certain: holding too much is acceptable, a wrong value is not. An error Excel computed is a value too; `#NAME?` and an empty text are none. A workbook too
   large to compute here holds every formula.
   - A defined name can itself calculate a table total. Resolve names in sheet scope before
-    workbook scope. Keep the file result for a named formula the engine cannot compute.
-    Acceptance: `an edit keeps named table totals and unsupported named results`.
+    workbook scope. A named formula the engine cannot
+    compute leaves no old result behind, as the data under it may have changed.
+    Acceptance: `an edit computes named table totals and leaves no old result of other names`.
   - A one-cell array such as `{=SUM(A1:A3*B1:B3)}` computes with all the operands when the
     result is known to be scalar and the operations on the ranges work element by element.
     The same sum without the array mark stays held. A whole row or column in an array stays held
