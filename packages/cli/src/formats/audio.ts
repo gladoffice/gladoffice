@@ -205,7 +205,7 @@ export function audioGuideText(group?: string): string {
     ...renderGroups(typed, group),
     ...groupExamples(catalog, group),
     '',
-    '`gladoffice audio check` lists clipping, loudness, silence at the ends and DC offset; `gladoffice audio render --out sound.mp3` writes the mix.',
+    '`gladoffice audio check song.wav` lists clipping, loudness, silence at the ends and DC offset; `gladoffice audio render song.wav --out sound.mp3` writes the mix.',
   ].join('\n')
 }
 

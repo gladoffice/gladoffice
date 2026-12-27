@@ -524,6 +524,19 @@ describe('staged deck folder: outline and style checks', () => {
     expect(r.code).toBe(0)
     expect(r.json().summary).toContain('2 error(s) against outline.json pages[2]')
     expect(r.json().detail.counts.error).toBe(2)
+    for (const topic of ['design', 'spec']) {
+      const guide = (await run(['guide', 'slides', topic])).stdout
+      const example = guide.match(/`gladoffice slides check deck\/pages\/\w+\.json ([^`]+)`/)
+      expect(example?.[1]).toContain('--fail-on error')
+      const checked = await run([
+        'slides',
+        'check',
+        join(pagesDir, '03.json'),
+        ...example![1]!.split(' '),
+      ])
+      expect(checked.code).toBe(5)
+      expect(guide).toContain('exit 5')
+    }
     expect(r.json().detail.outline.findings.map((f: { message: string }) => f.message)).toEqual([
       expect.stringContaining('title "Questions" is not outline pages[2]\'s "Thanks"'),
       expect.stringContaining('placeholder "XX%"'),

@@ -169,7 +169,7 @@ export function musicGuideText(group?: string): string {
     ...renderGroups(typed, group),
     ...groupExamples(catalog, group),
     '',
-    '`gladoffice music check` lists what is still wrong; `gladoffice music render --out song.wav` lets you hear it.',
+    '`gladoffice music check song.gladmusic` lists what is still wrong; `gladoffice music render song.gladmusic --out song.wav` lets you hear it.',
   ].join('\n')
   // the instrument presets once, not in every field that takes one
   const presets = PRESET_NAMES.join('|')

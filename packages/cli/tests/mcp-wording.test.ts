@@ -304,7 +304,7 @@ describe('guides and hints per surface', () => {
       expect(text, where).not.toContain('SPDX-License-Identifier')
     }
     const design = (await runJson(['guide', 'slides', 'design'], ctx)).ok!.summary
-    expect(design).toContain('`gladoffice slides check deck/outline.json --json`')
+    expect(design).toContain('`gladoffice slides check deck/outline.json --fail-on error --json`')
     expect(design).not.toContain('deck_page')
   })
 

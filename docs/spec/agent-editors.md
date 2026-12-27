@@ -473,10 +473,10 @@ fraction)` (the range from the schema's bounds or the description's "a to b", th
   offsets and sizes (`pptx-ops` units). `"12pt"`, `"2.54cm"`, `"0.5in"`, `"80px"`. The
   guide index states the rule once. Design and SVG lengths stay page px numbers.
 - **Navigation.** `gladoffice guide` without a domain lists every domain with its groups
-  and extra topics (slides design|spec, design design|video-motion|check, 3d
-  recipe|gallery), the field notation and the length rule; the 3D domain is listed and
-  served only with the 3D switch on, the SVG domain only with the SVG switch on, as in
-  the MCP guide tool (docs/spec/scene3d.md, Feature switch). `guide <domain> <op>` prints
+  and extra topics, the field notation and the length rule. The command help directs
+  readers to this list for topic arguments. As with the MCP guide tool, the 3D domain is listed and
+  served only with the 3D switch on, the SVG domain only with the SVG switch on
+  (docs/spec/scene3d.md, Feature switch). `guide <domain> <op>` prints
   the op's typed signature, its field descriptions and examples (the JSON schema stays in
   `--json`). The Music and Sheets guides resolve former op names to their canonical
   entries. Every domain's guide shares one field-notation line and one examples renderer

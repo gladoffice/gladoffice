@@ -562,7 +562,7 @@ export const DESIGN_GUIDE_INTRO = [
   'Ops run in order on one copy of the document; the batch is atomic (one rejected op writes nothing).',
   'Styled text is exposed as paragraphs by design read. Use setRichText to write runs, or setText to replace them with plain text.',
   'fillFields keeps run styles when placeholders fit inside runs; a placeholder spanning runs falls back to plain text.',
-  "A project's DESIGN.md becomes the design with importDesignMd { markdown } (colours, fonts, corners; one op per batch in the app), or `design create --design-md <file>`.",
+  "A project's DESIGN.md becomes the design with importDesignMd { markdown } (colours, fonts, corners; one op per batch in the app), or `design create --blank 1920x1080 --design-md DESIGN.md --out start.glad`.",
 ]
 
 /** The element field reference of `guide design`. */
