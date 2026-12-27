@@ -243,13 +243,23 @@ function argsOf(instr: string): string {
   return instr.replace(/^\s*[A-Za-z]+\s*/, '')
 }
 
-/** SEQ fields with this identifier the editor can see before `beforePos` */
-function seqCountBefore(doc: PmNode, id: string, beforePos: number): number {
-  return fieldRuns(doc).filter((run) => {
-    if (run.pos >= beforePos || !run.instr) return false
+function seqValue(args: string, previous: number | undefined): number {
+  const restart = switchOf(args, 'r')
+  if (restart !== undefined) return Number(restart)
+  return hasSwitch(args, 'c') ? (previous ?? 1) : (previous ?? 0) + 1
+}
+
+function seqBefore(doc: PmNode, id: string, beforePos: number): number | undefined {
+  let value: number | undefined
+  for (const run of fieldRuns(doc)) {
+    if (run.pos >= beforePos) break
+    if (!run.instr) continue
     const instr = String(run.instr.attrs.instr)
-    return keywordOf(instr) === 'SEQ' && seqIdentifier(argsOf(instr)) === id
-  }).length
+    if (keywordOf(instr) !== 'SEQ') continue
+    const args = argsOf(instr)
+    if (seqIdentifier(args) === id) value = seqValue(args, value)
+  }
+  return value
 }
 
 function resolveField(op: Op, doc: PmNode, pos: number, lang: string | undefined): Resolved {
@@ -267,8 +277,7 @@ function resolveField(op: Op, doc: PmNode, pos: number, lang: string | undefined
     const id = seqIdentifier(args)
     if (!id)
       throw new Error('insertField: SEQ needs an identifier in args, e.g. "Figure \\* ARABIC"')
-    const restart = switchOf(args, 'r')
-    const number = restart !== undefined ? Number(restart) : seqCountBefore(doc, id, pos) + 1
+    const number = seqValue(args, seqBefore(doc, id, pos))
     return {
       instr,
       result: given ?? formatSeqNumber(number, switchOf(args, '*')),
@@ -427,7 +436,10 @@ function runUpdateFields(op: Op, env: RunEnv): OpResult {
   tr.setMeta(FIELD_UPDATE, true)
   const now = new Date()
   const scope = (op.scope as (typeof SCOPES)[number] | undefined) ?? 'all'
+  const mapStart = tr.mapping.maps.length
   const runs = fieldRuns(tr.doc)
+  // A forward REF needs the new caption number. Keep SEQ fields in document order.
+  runs.sort((a, b) => Number(!a.instr) - Number(!b.instr))
   const seq = new Map<string, number>()
   let recomputed = 0
   let dirtied = 0
@@ -442,8 +454,9 @@ function runUpdateFields(op: Op, env: RunEnv): OpResult {
   const rewrite = (run: FieldRun, value: string, dirty: boolean | null) => {
     if (!value && !run.text) return
     const text = value || ' '
-    const from = tr.mapping.map(run.pos)
-    const to = tr.mapping.map(run.end)
+    const mapping = tr.mapping.slice(mapStart)
+    const from = mapping.map(run.pos)
+    const to = mapping.map(run.end)
     const wasDirty = (run.instr ?? run.ref)!.attrs.dirty === true
     if (text === run.text) {
       if (dirty === null || dirty === wasDirty) return
@@ -487,13 +500,7 @@ function runUpdateFields(op: Op, env: RunEnv): OpResult {
     if (keyword === 'SEQ') {
       const id = seqIdentifier(args)
       if (!id) continue
-      const restart = switchOf(args, 'r')
-      const value =
-        restart !== undefined
-          ? Number(restart)
-          : hasSwitch(args, 'c')
-            ? (seq.get(id) ?? 1)
-            : (seq.get(id) ?? 0) + 1
+      const value = seqValue(args, seq.get(id))
       seq.set(id, value)
       if (scope !== 'all' && scope !== 'SEQ') continue
       rewrite(run, formatSeqNumber(value, switchOf(args, '*')), true)

@@ -322,6 +322,13 @@ bookmark ends inside its tracked move, which stays whole`, `a caption's bookmark
 its nested content controls, which stay whole`;
   (`packages/cli/tests/docx-dialog-ops.test.ts`): `insertBookmark on a caption saves a
 bookmark around its label and number, and check finds it`.
+- Inserting a SEQ follows earlier restarts and repeats of that sequence. Update Fields
+  refreshes caption numbers before reading their bookmarks, even for a REF above the caption.
+  In a batch, field positions include all preceding edits.
+  Acceptance (`packages/docs-core/tests/caption-fields.test.ts`):
+  `updateFields uses the positions after earlier inserts in the batch`,
+  `insertField repeats and continues a restarted caption number`,
+  `updateFields refreshes a forward reference in the same pass as its caption`.
 - `deleteBookmark {name}` (apply_ops, 2026-12-07): Insert › Bookmark › Delete: the name
   leaves its paragraph's `bookmarks`, as the dialog removes it; a REF or PAGEREF field
   that points at it keeps its last text, as in Word. An unknown name is refused with the
