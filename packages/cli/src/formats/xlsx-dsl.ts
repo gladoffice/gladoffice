@@ -54,6 +54,7 @@ import {
   SHIFTING_OPS,
   resolveLinkTargets,
   shiftBounds,
+  pendingFormatCopies,
   shiftsAfter,
   type BatchOp,
 } from './xlsx-batch-order'
@@ -743,7 +744,9 @@ export async function runWorkbookDsl(
     ? replayStructure(before, ops)
     : before
   for (const e of diffCells(base, after, namesById)) edits.set(key(e), e)
+  const copyFormats = pendingFormatCopies(ops as BatchOp[], edits, (id) => namesById.get(id))
   for (const { position, change } of formatChanges) {
+    copyFormats(position)
     if (!namesById.has(change.sheetId)) continue
     const sheetName = namesById.get(change.sheetId) ?? change.sheetId
     // the range is whole up to the next sort, then each cell goes by itself
@@ -781,6 +784,7 @@ export async function runWorkbookDsl(
       )
     }
   }
+  copyFormats(ops.length)
 
   const structuralOps = new Map<string, StructuralOp[]>()
   const push = (sheetName: string, op: StructuralOp) => {

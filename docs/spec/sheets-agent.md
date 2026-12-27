@@ -244,7 +244,9 @@ answer "not available headless … use the GladOffice app".
   source link or clears it when absent (`copyRange Paste All replaces and clears links`). Values paste computed results, formulas paste formulas and
   constants, both keep the target's formats; formats reset the target's formats and lay the
   source's, keeping its contents: a formula stays, in the grid and in the saved file, and
-  the selection and merges are left alone. Paste All replaces validation and
+  the selection and merges are left alone. Paste All also replaces the whole cell format,
+  including the number format, clearing it for an unformatted source cell
+  (`Paste All replaces and clears cell formats`). Paste All replaces validation and
   conditional formats. The assistant and CLI keep each rule together on the same sheet,
   including transposed copies. They replace only the coverage inside the target and rebase
   relative formulas when the rule's origin changes. Identical coverage leaves the original
@@ -271,8 +273,11 @@ answer "not available headless … use the GladOffice app".
   an agent's formats paste closes the popup, as Univer's own commands do, so that Format
   never rolls back the agent's step.
   As with every style change, Univer re-reads a cached text result's type (`="00123"`
-  shows 123 until recalculated). Transpose swaps the target's size and shifts each formula by
-  its own cell's move. If a shifted formula would freeze the grid, Sheets refuses the copy and
+  shows 123 until recalculated). Transpose swaps the target's dimensions. A fully relative reference
+  swaps its row and column distances from the formula cell, including both corners of a
+  fully relative range. References and ranges with any absolute part shift as in a plain
+  copy, following LibreOffice. Microsoft documents no different rule for mixed references.
+  A reference outside the grid becomes `#REF!`. Acceptance: `transpose swaps relative offsets and keeps anchored ranges on their axes`. If a shifted formula would freeze the grid, Sheets refuses the copy and
   tells the assistant why. A filtered copy cannot transpose or paste formats. Headless, `formats`
   is refused and `values` over formula cells is rejected (the CLI holds no formula results).
 - **removeDuplicates** `{sheetId, range, hasHeader?, columns?}` runs the ribbon's Remove

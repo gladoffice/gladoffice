@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 968           |
 | pptx-ops     | `6f20ab6380`    | 46            |
 | pptx-render  | `6f20ab6380`    | 43            |
-| xlsx-gateway | `6f20ab6380`    | 2830          |
+| xlsx-gateway | `6f20ab6380`    | 2850          |
 | xlsx-engine  | `6f20ab6380`    | 7399          |
 | docx-engine  | `6f20ab6380`    | 3799          |
 
@@ -351,7 +351,9 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/domain/formula-shift.ts`: `shiftFormulaRefs` is ours (`src/glad/formula-shift.ts`), with one
   reader of references (`src/glad/sheet-references.ts`); a range's
   far end stops at the edge of the grid, as in Excel. Test: `tests/formula-shift.test.ts`, where
-  upstream expects `#REF!`.
+  upstream expects `#REF!`. The copy parser passes fully relative references to
+  `transposeRef` in the same GladOffice module to turn their offsets before checking bounds.
+  Test: `tests/in-memory-workbook-ours.test.ts`.
 - `src/domain/chart-visual.ts`: a new chart has one size over any column widths. Test:
   `tests/chart-visual-size.test.ts`.
 - `src/domain/pivot-engine.ts`, `src/domain/pivot-layout.ts`, `src/gateway/xlsx-pivot-add.ts`: members

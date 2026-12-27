@@ -343,7 +343,7 @@ it.each([
   [{ op: 'moveRange', source: 'D3', target: 'D9' }, 'D9', 'B3*C3'],
   [{ op: 'copyRange', source: 'D3', target: 'D9', paste: 'formulas' }, 'D9', 'B9*C9'],
   [{ op: 'copyRange', source: 'D3', target: 'D9' }, 'D9', 'B9*C9'],
-  [{ op: 'copyRange', source: 'D3:D4', target: 'E8', transpose: true }, 'F8', 'D8*E8'],
+  [{ op: 'copyRange', source: 'D3:D4', target: 'E8', transpose: true }, 'F8', 'F6*F7'],
   [{ op: 'fillRange', source: 'D3', target: 'D5:D6' }, 'D6', 'B6*C6'],
   [{ op: 'mergeCells', range: 'E2:E3' }, 'D4', undefined],
 ])('%o reads the formula of a shared cell', async (op, address, formula) => {
@@ -660,4 +660,44 @@ it('a cut replaces only covered rules and keeps both halves of a data bar behind
   expect(dest).toContain(`<x14:id>${id}</x14:id>`)
   expect(dest).toContain(`<x14:cfRule type="dataBar" id="${id}">`)
   expect(dest).toContain('<xm:sqref>B2:B3</xm:sqref>')
+})
+
+it('Paste All replaces and clears cell formats', async () => {
+  const file = await book(tempDir(), [
+    [1, 2],
+    [3, 2],
+  ])
+  await applied(file, [
+    { op: 'formatRange', range: 'A1', format: { bold: true, numberFormat: '0.0%' } },
+    { op: 'formatRange', range: 'A2:B2', format: { italic: true, numberFormat: '0.00' } },
+  ])
+  await applied(file, [{ op: 'copyRange', source: 'A1:B1', target: 'A2' }])
+  const read = await run(['sheet', 'read', file, '--range', 'A1:B2', '--formats', '--json'])
+  const { formats, rows } = read.json().detail
+  expect(rows[1]).toEqual([1, 2])
+  expect(formats.A2).toEqual(formats.A1)
+  expect(formats.B2).toEqual(formats.B1)
+})
+
+it('Paste All takes along the formats the batch gave its source before', async () => {
+  const file = await book(tempDir(), [
+    [1, 2],
+    [3, 2],
+  ])
+  const given = { bold: true, numberFormat: '0.0%' }
+  await applied(file, [
+    { op: 'formatRange', range: 'A2:B2', format: { italic: true } },
+    { op: 'formatRange', range: 'A1', format: given },
+    { op: 'copyRange', source: 'A1:B1', target: 'A2' },
+    { op: 'copyRange', source: 'A1:B1', target: 'D5', transpose: true },
+    { op: 'formatRange', range: 'A1', format: { fontColor: '#FF0000' } },
+    { op: 'formatRange', range: 'D5', format: { bold: false } },
+    { op: 'insertRows', row: 1, count: 1 },
+  ])
+  const read = await run(['sheet', 'read', file, '--range', 'A1:E7', '--formats', '--json'])
+  expect(read.json().detail.formats).toEqual({
+    A2: { ...given, fontColor: '#FF0000' },
+    A3: given,
+    D6: { numberFormat: '0.0%' },
+  })
 })

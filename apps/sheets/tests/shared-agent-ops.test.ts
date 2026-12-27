@@ -196,6 +196,22 @@ describe('Paste Special through copyRange', () => {
     expect(f.workbook.getActiveRange()?.getA1Notation()).toBe('A10:B10')
   })
 
+  it('Paste All replaces and clears cell formats', async () => {
+    const { f, sheet } = pasteFixture()
+    sheet.getRange('F2').setValues([[{ v: null, s: { it: 1, n: { pattern: '0.00' } } }]])
+    await f.begin()
+    value(
+      await f.execute(run([{ op: 'copyRange', sheetId: 'data', source: 'B2:C2', target: 'E2' }])),
+    )
+    expect(sheet.getRange('F2').getValue()).toBe(5)
+    const style = sheet.getRange('F2').getCellStyleData()
+    expect(style?.bl).toBe(1)
+    expect(style?.it).not.toBe(1)
+    expect(style?.n).toBeUndefined()
+    expect(sheet.getRange('E2').getCellStyleData()?.it).not.toBe(1)
+    expect(journalCell(f, 'data', '1:5')).toMatchObject({ styleReset: true, style: { bold: true } })
+  })
+
   it('transpose turns source rows into target columns', async () => {
     const { f, sheet } = pasteFixture()
     await f.begin()
@@ -206,10 +222,9 @@ describe('Paste Special through copyRange', () => {
     )
     expect(sheet.getRange('H1').getValue()).toBe(1)
     expect(sheet.getRange('I1').getValue()).toBe('x')
-    // C1 (=B1*10) lands on H2 and shifts by its own offset
-    expect(sheet.getRange('H2').getFormula()).toBe('=G2*10')
+    expect(sheet.getRange('H2').getFormula()).toBe('=H1*10')
     expect(sheet.getRange('I2').getValue()).toBe(5)
-    expect(journalCell(f, 'data', '1:7')?.formula).toBe('=G2*10')
+    expect(journalCell(f, 'data', '1:7')?.formula).toBe('=H1*10')
   })
 
   it('a transposed target range must have the swapped size', async () => {

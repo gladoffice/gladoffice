@@ -76,14 +76,20 @@ describe('operations of ours', () => {
     expect(() => workbook().plan(operation)).toThrow(`${operation.op} needs an imported xlsx file`)
   })
 
-  it('a copy is transposed, its references offset by the way each cell went', () => {
-    const { plan } = workbook()
+  it('transpose swaps relative offsets and keeps anchored ranges on their axes', () => {
+    const { plan, apply } = workbook()
     const copy = { op: 'copy_range', source: 'A3:B4', target: 'D10', transpose: true }
     expect(changed(plan(copy).cellChanges)).toEqual([
       ['D10', 'X'],
       ['D11', 1],
       ['E10', 'y'],
-      ['E11', '=E9*2'],
+
+      ['E11', '=C11*2'],
+    ])
+    apply({ op: 'set_formula', address: 'B4', formula: '=SUM(A2:B3,$A2:B3,B$2,$B2,B20000)' })
+    expect(changed(plan(copy).cellChanges).at(-1)).toEqual([
+      'E11',
+      '=SUM(C10:D11,$A9:E10,E$2,$B9,#REF!)',
     ])
   })
 

@@ -137,3 +137,11 @@ export function shiftAddress(address: string, spec: ShiftSpec): string | null {
   shiftedSecond ??= clampRefPart(second, spec, 'end')
   return clampToGrid(`${format(shiftedFirst)}:${format(shiftedSecond)}`)
 }
+
+export function transposeRef(part: RefPart, source: { row: number; column: number }): RefPart {
+  return {
+    ...part,
+    row: source.row + part.col - source.column,
+    col: source.column + part.row - source.row,
+  }
+}

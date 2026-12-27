@@ -114,7 +114,11 @@ function copyRange(
       const after = cell.formula
         ? {
             value: null,
-            formula: offsetFormulaRefs(cell.formula, targetRow - row, targetColumn - column),
+            formula: offsetFormulaRefs(cell.formula, targetRow - row, targetColumn - column, {
+              transpose,
+              row,
+              column,
+            }),
           }
         : { value: cell.value }
       write(working, to.id, [address, to.cells[address] ?? { value: null }, after], changes)

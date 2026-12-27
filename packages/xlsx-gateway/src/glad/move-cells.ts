@@ -7,6 +7,7 @@ import { formatAddress, parseAddress } from '../domain/cell-address'
 import { expandWorksheetDimensionToCells, transformWorksheetCells } from '../gateway/xlsx-gateway'
 import { insertSparklineGroups } from '../gateway/xlsx-sparkline'
 import { inferWorksheetAddresses } from '../gateway/xlsx-structure'
+import { copySourceOffset } from './copy-range'
 import { editFormulaLocations, moveFormulaLocations } from './formula-locations'
 import { cellMover, moveFormula, offsetFormula, type Area, type Move } from './move-references'
 import { moveSheetParts, transferRules } from './move-sheet'
@@ -64,7 +65,38 @@ export function moveCells(
 ): string[] {
   const source = xmls.get(sheet)!
   if (op.kind === 'copy-rules') {
-    xmls.set(op.toSheet, transferRules(source, xmls.get(op.toSheet)!, op, sheet === op.toSheet))
+    const dest = transferRules(source, xmls.get(op.toSheet)!, op, sheet === op.toSheet)
+    const styles = new Map<number, Map<number, string | null>>()
+    for (let row = op.to.startRow; row <= op.to.endRow; row++) {
+      const cells = new Map<number, string | null>()
+      for (let col = op.to.startColumn; col <= op.to.endColumn; col++) cells.set(col, null)
+      styles.set(row + 1, cells)
+    }
+    for (const { address, style } of worksheetCells(inferWorksheetAddresses(source))) {
+      if (!address || style === undefined) continue
+      const cell = parseAddress(address)
+      if (!inside(op.from, cell)) continue
+      const offset = copySourceOffset(
+        op,
+        cell.row - op.from.startRow,
+        cell.column - op.from.startColumn,
+      )
+      styles.get(op.to.startRow + offset.row + 1)!.set(op.to.startColumn + offset.column, style)
+    }
+    const styled = transformWorksheetCells(
+      dest,
+      styles,
+      (cell, row, column, style) => {
+        if (!cell && style === null) return ''
+        return setAttribute(
+          cell || `<c r="${formatAddress(row - 1, column)}"/>`,
+          's',
+          style ?? undefined,
+        )
+      },
+      true,
+    )
+    xmls.set(op.toSheet, expandWorksheetDimensionToCells(styled))
     return [sheet, op.toSheet]
   }
   const after = tables.flatMap((table) => {

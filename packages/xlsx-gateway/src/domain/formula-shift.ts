@@ -125,7 +125,13 @@ export interface FormulaShiftResult {
  *        on the sheet the structural op targets (bare refs are rewritten)
  * @param opSheetName name of the op's target sheet (matches explicit prefixes)
  */
-function offsetRefPart(part: RefPart, rowDelta: number, columnDelta: number): RefPart | null {
+function offsetRefPart(
+  part: RefPart,
+  rowDelta: number,
+  columnDelta: number,
+  turn?: { row: number; column: number },
+): RefPart | null {
+  if (turn) part = ours.transposeRef(part, turn)
   const row = part.rowAbs === '$' ? part.row : part.row + rowDelta
   const col = part.colAbs === '$' ? part.col : part.col + columnDelta
   if (row < 0 || row >= MAX_GRID_ROWS || col < 0 || col >= MAX_GRID_COLUMNS) return null
@@ -164,8 +170,13 @@ const ROW_SPAN_RE =
  * and whole-row spans (3:5) shift on fill-down while whole-column spans
  * shift on fill-right ($ pins either axis; off-grid becomes #REF!).
  */
-export function offsetFormulaRefs(formula: string, rowDelta: number, columnDelta: number): string {
-  if (rowDelta === 0 && columnDelta === 0) return formula
+export function offsetFormulaRefs(
+  formula: string,
+  rowDelta: number,
+  columnDelta: number,
+  source?: { transpose: boolean | undefined; row: number; column: number },
+): string {
+  if (!source?.transpose && rowDelta === 0 && columnDelta === 0) return formula
   const segments = splitFormulaForRewrite(formula)
   const rewritten = segments.map((segment, index) => {
     if (index % 2 === 1) return segment
@@ -173,6 +184,7 @@ export function offsetFormulaRefs(formula: string, rowDelta: number, columnDelta
       REF_RE,
       (match, quoted, bare, aAbsC, aCol, aAbsR, aRow, bAbsC, bCol, bAbsR, bRow) => {
         const prefix = quoted !== undefined ? `'${quoted}'!` : bare !== undefined ? `${bare}!` : ''
+        const turn = source?.transpose && !aAbsC && !aAbsR && !bAbsC && !bAbsR ? source : undefined
         const first = offsetRefPart(
           {
             colAbs: aAbsC as string,
@@ -182,6 +194,7 @@ export function offsetFormulaRefs(formula: string, rowDelta: number, columnDelta
           },
           rowDelta,
           columnDelta,
+          turn,
         )
         if (bCol === undefined) {
           return first ? `${prefix}${formatRef(first)}` : `${prefix}#REF!`
@@ -195,6 +208,7 @@ export function offsetFormulaRefs(formula: string, rowDelta: number, columnDelta
           },
           rowDelta,
           columnDelta,
+          turn,
         )
         if (!first || !second) return `${prefix}#REF!`
         return `${prefix}${formatRef(first)}:${formatRef(second)}`

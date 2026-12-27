@@ -3,6 +3,7 @@
 import {
   formatAddress,
   parseAddress,
+  parseRange,
   type RangeBounds,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
@@ -16,6 +17,8 @@ import {
   renameSheetInFormula,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { shiftAddress } from '@gladoffice/xlsx-gateway/glad/formula-shift'
+import type { CellEdit } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import { copySourceOffset, copyTargetBounds } from '@gladoffice/xlsx-gateway/glad/copy-range'
 import { cellMover } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import {
@@ -310,5 +313,52 @@ export function assertDuplicateSourceUntouched(
       undefined,
       TWO_BATCHES,
     )
+  }
+}
+
+/**
+ * The save copies the formats of the file, before it writes those the batch gave. So a Paste All
+ * takes along the formats given to its source before it, and drops those given to its target:
+ * the returned function does this for the copies before a position in the batch.
+ */
+export function pendingFormatCopies(
+  ops: readonly BatchOp[],
+  edits: Map<string, CellEdit>,
+  sheetName: (id: string) => string | undefined,
+) {
+  let next = 0
+  return (position: number): void => {
+    for (; next < position; next++) {
+      const op = ops[next]!
+      if (op.op !== 'copyRange' || op.filterColumn || (op.paste ?? 'all') !== 'all') continue
+      const copy = { ...op, op: 'copy_range' } as unknown as Parameters<typeof copyTargetBounds>[0]
+      const ids = [op.sourceSheetId ?? op.sheetId, op.sheetId] as [string, string]
+      const [from, to] = [parseRange(copy.source), copyTargetBounds(copy)]
+      const [source, target] = ids.map((id) => {
+        const go = cellAfter(ops, next, id)
+        return (row: number, column: number) => {
+          const at = go(row, column)
+          return at && { ...at, sheetName: sheetName(id) ?? id }
+        }
+      })
+      const key = (at: Pick<CellEdit, 'sheetName' | 'row' | 'column'>) =>
+        `${at.sheetName}|${at.row}|${at.column}`
+      for (let row = to.startRow; row <= to.endRow; row++)
+        for (let column = to.startColumn; column <= to.endColumn; column++) {
+          const at = target!(row, column)
+          if (!at) continue
+          const offset = copySourceOffset(copy, row - to.startRow, column - to.startColumn)
+          const given = source!(from.startRow + offset.row, from.startColumn + offset.column)
+          const style = given && edits.get(key(given))?.style
+          const { style: _old, ...edit } = edits.get(key(at)) ?? {
+            ...at,
+            writeValue: false,
+            cell: { value: null },
+          }
+          if (style) edits.set(key(at), { ...edit, style })
+          else if (edit.writeValue) edits.set(key(at), edit)
+          else edits.delete(key(at))
+        }
+    }
   }
 }

@@ -241,7 +241,11 @@ export async function executeCopyRange(
       cells.forEach((cell, column) => {
         const delta = op.transpose ? column - row : 0
         cell.f = cell.f
-          ? offsetFormulaRefs(cell.f, rowDelta + delta, columnDelta - delta)
+          ? offsetFormulaRefs(cell.f, rowDelta + delta, columnDelta - delta, {
+              transpose: op.transpose,
+              row: src.startRow + row,
+              column: src.startColumn + column,
+            })
           : (carriedFormulas.get(`${src.startRow + row}:${src.startColumn + column}`) ?? null)
         if (cell.f) shifted.push(cell.f)
       })
@@ -258,7 +262,6 @@ export async function executeCopyRange(
     si?: null
     p?: null
     t?: number
-    s?: Record<string, unknown> | null
   }
   await applyRangeInLoadedChunks(
     runtime,
@@ -267,8 +270,10 @@ export async function executeCopyRange(
     writeBounds,
     guardedChunk(run, (chunk) => {
       const matrix: PasteCell[][] = []
+      const styles: (IStyleData | null)[][] = []
       for (let row = chunk.startRow; row <= chunk.endRow; row += 1) {
         const matrixRow: PasteCell[] = []
+        const styleRow: (IStyleData | null)[] = []
         for (let column = chunk.startColumn; column <= chunk.endColumn; column += 1) {
           // A filtered copy compacts its matched rows; any other copy maps
           // the target cell back through the (possibly transposed) offset.
@@ -279,18 +284,14 @@ export async function executeCopyRange(
               }
             : copySourceOffset(op, row - dst.startRow, column - dst.startColumn)
           const cell = offset.row < 0 ? undefined : sourceCells[offset.row]?.[offset.column]
-          const style = pastesFormats && cell?.s ? { s: cell.s } : {}
-          if (!pastesContent) {
-            matrixRow.push(style)
-            continue
-          }
+          if (pastesFormats) styleRow.push(cell?.s ?? null)
+          if (!pastesContent) continue
           if (copyWritesFormulas && cell?.f) {
             matrixRow.push({
               v: null,
               f: cell.f,
               si: null,
               ...(paste === 'all' ? {} : { p: null }),
-              ...style,
             })
           } else if (paste === 'values' && cell?.f) {
             matrixRow.push({ ...pastedFormulaValue(cell), f: null, si: null, p: null })
@@ -301,11 +302,11 @@ export async function executeCopyRange(
               si: null,
               ...(paste === 'all' ? {} : { p: null }),
               ...(cell?.t != null ? { t: cell.t } : {}),
-              ...style,
             })
           }
         }
         matrix.push(matrixRow)
+        styles.push(styleRow)
       }
       const target = targetSheet.getRange(
         chunk.startRow,
@@ -313,15 +314,8 @@ export async function executeCopyRange(
         chunk.endRow - chunk.startRow + 1,
         chunk.endColumn - chunk.startColumn + 1,
       )
-      // Paste Special › Formats replaces the target's formats and keeps its
-      // formulas (the journal records a style reset, then the source's).
-      if (paste === 'formats')
-        replaceRangeStyles(
-          runtime,
-          target,
-          matrix.map((cells) => cells.map((cell) => (cell.s as IStyleData | null) ?? null)),
-        )
-      else target.setValues(matrix)
+      if (pastesContent) target.setValues(matrix)
+      if (pastesFormats) replaceRangeStyles(runtime, target, styles)
     }),
     setMessage,
     { neighborColumns: copyWritesFormulas },
