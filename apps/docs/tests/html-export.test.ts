@@ -27,6 +27,22 @@ function mount(html: string): HTMLElement {
   return root
 }
 
+it('Docs exports repeating rows as headers in HTML and EPUB', () => {
+  const root = mount(
+    '<table><tr data-repeat-header="1"><th colspan="2">Area</th></tr><tr data-repeat-header="1"><td>City</td><td>District</td></tr><tr data-repeat-header="0"><td>Oslo</td><td>West</td></tr></table>',
+  )
+  for (const html of [buildStandaloneHtml(root, { title: 'Places' }), buildBookHtml(root, {})]) {
+    const page = new DOMParser().parseFromString(html, 'text/html')
+    expect([...page.querySelectorAll('th')].map((cell) => cell.textContent)).toEqual([
+      'Area',
+      'City',
+      'District',
+    ])
+    expect(page.querySelectorAll('td')).toHaveLength(2)
+  }
+  root.remove()
+})
+
 describe('buildStandaloneHtml', () => {
   it("a photo's camera data stays out of the HTML file and the website folder", async () => {
     const photo = unzipSync(

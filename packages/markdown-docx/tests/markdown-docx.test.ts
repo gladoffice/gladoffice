@@ -758,6 +758,12 @@ describe('untrusted Markdown (security review 2026-11-13)', () => {
   })
 })
 
+it('Markdown keeps the table header row in Word', async () => {
+  const xml = documentXml(await markdownToDocx('| City | District |\n|---|---|\n| Oslo | West |'))
+  const rows = xml.match(/<w:tr\b.*?<\/w:tr>/gs)!
+  expect(rows.map((row) => row.includes('<w:tblHeader'))).toEqual([true, false])
+})
+
 it('drops the empty Markdown heading when a table has no header', async () => {
   const md = await htmlToMarkdown('<table><tr><td>A</td><td>B</td></tr></table>')
   expect(md).toMatch(/\| +\| +\|/)

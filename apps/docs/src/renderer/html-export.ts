@@ -299,6 +299,7 @@ const STYLE_ELEMENTS: Record<string, { from: string; tag: string; className?: st
 
 function emitTag(el: Element, cs: CSSStyleDeclaration): string {
   const tag = el.tagName.toLowerCase()
+  if (tag === 'td' && el.parentElement?.dataset.repeatHeader === '1') return 'th'
   if (tag in TAG_DISPLAY) return tag
   const d = cs.display
   return d.startsWith('inline') || d === 'contents' ? 'span' : 'div'
@@ -328,6 +329,11 @@ function styleDecls(cs: CSSStyleDeclaration, o: StyleOpts): string[] {
     if (o.parent ? o.parent.getPropertyValue(p) === v : INITIAL[p] === v) continue
     if (p === 'font-family') v = v.replace(INTERNAL_FONTS, '')
     out.push(`${p}:${v}`)
+  }
+  if (o.tag === 'th') {
+    // A browser centres and bolds headers even when the source cell inherits both properties.
+    if (cs.fontWeight === o.parent?.fontWeight) out.push('font-weight:inherit')
+    if (cs.textAlign === o.parent?.textAlign) out.push('text-align:inherit')
   }
   const bidi = cs.unicodeBidi
   if (BIDI_KEEP.has(bidi) && o.parent?.unicodeBidi !== bidi) out.push(`unicode-bidi:${bidi}`)

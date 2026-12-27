@@ -24,6 +24,23 @@ const keptLines = (attrs: object) =>
     .filter(Boolean)
 const rowDel = { rowRevision: { kind: 'del' } }
 
+it('Word exports all repeating header cells', () => {
+  const table = {
+    type: 'docTable',
+    content: [
+      row('Area', { repeatHeader: true }),
+      row('City', { repeatHeader: true }),
+      row('Oslo'),
+    ],
+  }
+  const content = exportContent(docOf(table))
+  const html = blocksToHtml(content.document.content as PmNode[], {
+    inlineImage: () => '',
+    block: () => '',
+  })
+  expect(html).toContain('<tr><th>Area</th></tr><tr><th>City</th></tr><tr><td>Oslo</td></tr>')
+})
+
 it('an export leaves out hidden text and what Track Changes deleted, rows and tables too', () => {
   const doc = {
     type: 'doc',

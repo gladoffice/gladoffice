@@ -279,6 +279,7 @@ function tableParagraphs(ctx: WalkContext, cell: JSONContent): TableParagraph[] 
 
 function mapTable(ctx: WalkContext, node: JSONContent): TableModel {
   const rows: TableCell[][] = []
+  const repeatHeaderRows: boolean[] = []
   for (const row of node.content ?? []) {
     if (row.type !== 'tableRow') continue
     const cells: TableCell[] = []
@@ -295,7 +296,10 @@ function mapTable(ctx: WalkContext, node: JSONContent): TableModel {
         ...(isHeader ? { bold: true, fill: TABLE_HEADER_FILL } : {}),
       })
     }
-    if (cells.length > 0) rows.push(cells)
+    if (cells.length > 0) {
+      rows.push(cells)
+      repeatHeaderRows.push(row.content!.every((cell) => cell.type === 'tableHeader'))
+    }
   }
   // the engine's own default grid is US Letter's 9,360 twips, wider than A4's text
   const columns = rows.reduce(
@@ -307,7 +311,7 @@ function mapTable(ctx: WalkContext, node: JSONContent): TableModel {
     1,
   )
   const width = Math.floor(ctx.textWidth / columns)
-  return { rows, colWidthsTwips: Array.from({ length: columns }, () => width) }
+  return { rows, repeatHeaderRows, colWidthsTwips: Array.from({ length: columns }, () => width) }
 }
 
 function walkBlock(ctx: WalkContext, node: JSONContent, base?: ParaFormat): void {

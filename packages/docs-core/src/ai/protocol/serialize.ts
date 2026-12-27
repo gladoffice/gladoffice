@@ -195,7 +195,10 @@ const direction = (node: PmNode) =>
 function tableToHtml(table: PmNode, kept?: KeptInline): string {
   const rows = table.content!.map((row) => {
     const cells = (row.content ?? []).map((cell) => {
-      const tag = cell.type === 'docTableHeader' ? 'th' : 'td'
+      const tag =
+        cell.type === 'docTableHeader' || (inlineImageMarkup && row.attrs?.repeatHeader)
+          ? 'th'
+          : 'td'
       const span = (key: string) =>
         Number(cell.attrs?.[key]) > 1 ? ` ${key}="${Number(cell.attrs![key])}"` : ''
       const paras = cell.content!.filter((p) => /^doc(?:Paragraph|ListItem)$/.test(p.type))

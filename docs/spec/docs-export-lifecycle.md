@@ -123,6 +123,10 @@ What the walk leaves out and keeps:
   Tests: `exports Word grid positions, field links and direction`,
   `drops the empty Markdown heading when a table has no header`,
   `Docs Save As keeps table spans and right-to-left blocks`.
+- Word rows marked to repeat as headers export their cells as `th` in HTML and EPUB.
+  Markdown table headings become repeating header rows in Word, without promoting body rows.
+  Tests: `Docs exports repeating rows as headers in HTML and EPUB`,
+  `Word exports all repeating header cells`, `Markdown keeps the table header row in Word`.
 - A book writes a right-to-left block's direction as `dir`, never as CSS, which EPUB forbids.
 - Hidden text left out is a warning: `unsupported-mark` or
   `plain-text-formatting` in Docs, `formatting_dropped` in the CLI. A Markdown file with
