@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // PPTX import: animations and slide transitions (import.ts).
+import { paragraphBuild } from '@gladoffice/artboard/model'
 import type {
   TransitionEffect,
   CanvasElement,
@@ -147,11 +148,11 @@ function importSequence(
   // each effect's sound, in the engine's reading order (docs/spec/sound-effects.md)
   const sounds = readEffectSounds(opened, readable)
   let at = -1
-  /** each text box's open By Paragraph build: its paragraph effects so far */
-  const builds = new Map<CanvasElement, ElementAnimation>()
+  const items = getSlideAnimations(readable)
+  let through = -1
   /** each chart's build by category (export's chartBuild): its chart-grow and its steps so far */
   const grows = new Map<CanvasElement, { grow: ElementAnimation; part: number; stagger: number }>()
-  for (const a of getSlideAnimations(readable)) {
+  for (const a of items) {
     at += 1
     if (a.triggerSpid != null) continue
     const el = ctx.bySpid.get(a.spid)
@@ -185,13 +186,15 @@ function importSequence(
       prev = { start, end: start + duration }
       continue
     }
-    const charted = el?.type === 'chart' && a.chart?.step === 'gridLegend'
+    const next = items[at + 1]
+    const charted =
+      el?.type === 'chart' &&
+      a.chart?.step === 'gridLegend' &&
+      next?.spid === a.spid &&
+      next.chart?.step === 'category'
     const effect = charted ? 'chart-grow' : el ? animationEffect(a, ctx) : null
     if (!el) note(ctx, 'animation.target', 'lost')
-    // a later paragraph of a By Paragraph build is part of the effect its first one made
-    const build = el && a.paragraph != null ? builds.get(el) : undefined
-    if (el && effect && build && build.effect === effect && a.trigger !== 'withPrev') {
-      build.byParagraph = true
+    if (at <= through) {
       prev = { start, end: start + duration }
       continue
     }
@@ -215,8 +218,35 @@ function importSequence(
       // a second effect on the same shape is one more of its effects (Add Animation)
       if (el.animation) el.animations = [...(el.animations ?? []), animation]
       else el.animation = animation
-      if (a.paragraph != null && el.type === 'text') builds.set(el, animation)
-      else builds.delete(el)
+      if (a.paragraph != null && el.type === 'text') {
+        const lines = paragraphBuild(el, { ...animation, byParagraph: true })
+        const later = order === 0 ? 'afterPrev' : 'onClick'
+        if (
+          lines.length &&
+          lines.every((line, i) => {
+            const part = items[at + i]
+            return (
+              part?.spid === a.spid &&
+              part.paragraph === line &&
+              part.effect === a.effect &&
+              part.direction === a.direction &&
+              part.durationMs === a.durationMs &&
+              (!i || (part.trigger === later && !part.delayMs && !sounds[at + i]))
+            )
+          })
+        ) {
+          animation.byParagraph = true
+          through = at + lines.length - 1
+        } else animation.params = { ...params, paragraph: a.paragraph }
+      }
+      if (a.chart && !charted)
+        animation.params = {
+          ...params,
+          chartStep: a.chart.step,
+          ...(a.chart.series !== undefined
+            ? { series: a.chart.series, category: a.chart.category! }
+            : {}),
+        }
     }
     prev = { start, end: start + duration }
   }

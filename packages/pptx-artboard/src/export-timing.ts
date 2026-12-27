@@ -289,6 +289,14 @@ function timing(
       out.push(...build)
       continue
     }
+    const step = animation.params?.chartStep
+    if (chart && step === 'gridLegend') effect.chart = { step }
+    if (chart && (step === 'ptInSeries' || step === 'ptInCategory'))
+      effect.chart = {
+        step,
+        series: Number(animation.params!.series),
+        category: Number(animation.params!.category),
+      }
     const [head, ...rest] = paragraphs ?? []
     const lead = head === undefined ? effect : { ...effect, paragraph: head }
     if (animation.sound !== undefined) sounds.set(lead, animation.sound)

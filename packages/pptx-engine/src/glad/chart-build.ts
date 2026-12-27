@@ -15,47 +15,55 @@ declare module '../animation' {
     chart?: ChartStep
   }
 }
-type ChartStep = { step: 'gridLegend' | 'category' | 'series'; index?: number }
+type ChartStep = {
+  step: 'gridLegend' | 'category' | 'series' | 'ptInSeries' | 'ptInCategory'
+  index?: number
+  series?: number
+  category?: number
+}
 
 const FIRST = 1_000_000
 
-const toNumber = ({ step, index = 0 }: ChartStep): number =>
-  step === 'gridLegend' ? FIRST : FIRST + 1 + 2 * index + (step === 'series' ? 1 : 0)
-
-function toStep(paragraph: number): ChartStep | undefined {
-  const n = paragraph - FIRST - 1
-  if (n < -1) return undefined
-  return n < 0
-    ? { step: 'gridLegend' }
-    : { step: n % 2 ? 'series' : 'category', index: Math.floor(n / 2) }
+// A point needs both indices. Give each distinct target one paragraph number for this operation.
+function toNumber(steps: ChartStep[], step: ChartStep): number {
+  const target = chartTarget(step)
+  const i = steps.findIndex((s) => chartTarget(s) === target)
+  return FIRST + (i < 0 ? steps.push(step) - 1 : i)
 }
 
 const paragraphTarget = (n: number) => `<p:txEl><p:pRg st="${n}" end="${n}"/></p:txEl>`
 
 /** -3 is the background, -4 every series (or category) of the step */
-function chartTarget({ step, index }: ChartStep): string {
+function chartTarget({ step, index, series, category }: ChartStep): string {
   const at =
     step === 'gridLegend'
       ? 'seriesIdx="-3" categoryIdx="-3"'
-      : step === 'category'
-        ? `seriesIdx="-4" categoryIdx="${index}"`
-        : `seriesIdx="${index}" categoryIdx="-4"`
+      : step === 'ptInSeries' || step === 'ptInCategory'
+        ? `seriesIdx="${series}" categoryIdx="${category}"`
+        : step === 'category'
+          ? `seriesIdx="-4" categoryIdx="${index}"`
+          : `seriesIdx="${index}" categoryIdx="-4"`
   return `<p:graphicEl><a:chart ${at} bldStep="${step}"/></p:graphicEl>`
 }
 
 const BUILD =
   /<p:bldGraphic\b[^>]*\bspid="(\d+)"[^>]*>\s*<p:bldSub>\s*<a:bldChart\b[\s\S]*?<\/p:bldGraphic>/g
 
-function stepsAsParagraphs(xml: string): string {
+function stepsAsParagraphs(xml: string, steps: ChartStep[]): string {
   return xml
     .replace(BUILD, '')
     .replace(
-      /<p:graphicEl>\s*<a:chart\b[^>]*\bbldStep="(gridLegend|category|series)"[^>]*>\s*<\/p:graphicEl>/g,
+      /<p:graphicEl>\s*<a:chart\b[^>]*\bbldStep="(gridLegend|category|series|ptInSeries|ptInCategory)"[^>]*>\s*<\/p:graphicEl>/g,
       (target, step: ChartStep['step']) => {
-        const index = Number(new RegExp(`\\b${step}Idx="(\\d+)"`).exec(target)?.[1] ?? 0)
-        const n = toNumber({ step, index })
-        // a target written otherwise stays as it is
-        return chartTarget(toStep(n)!) === target ? paragraphTarget(n) : target
+        const at = (axis: string) =>
+          Number(new RegExp(`\\b${axis}Idx="(\\d+)"`).exec(target)?.[1] ?? 0)
+        const part =
+          step === 'ptInSeries' || step === 'ptInCategory'
+            ? { step, series: at('series'), category: at('category') }
+            : step === 'gridLegend'
+              ? { step }
+              : { step, index: at(step) }
+        return chartTarget(part) === target ? paragraphTarget(toNumber(steps, part)) : target
       },
     )
 }
@@ -72,14 +80,14 @@ interface Effect {
   step?: ChartStep
 }
 
-function effectsOf(xml: string): Effect[] {
+function effectsOf(xml: string, steps: ChartStep[]): Effect[] {
   const effects: Effect[] = []
   for (const m of xml.matchAll(EFFECT_OR_TARGET)) {
     if (m[1]) effects.push({ at: m.index + m[1].length, cls: m[2]!, grp: m[3]! })
     const effect = effects.at(-1)
     if (m[1] || !effect || effect.spid) continue
     effect.spid = m[5]!
-    effect.step = m[6] ? toStep(Number(m[6])) : undefined
+    effect.step = m[6] ? steps[Number(m[6]) - FIRST] : undefined
   }
   return effects
 }
@@ -94,12 +102,13 @@ const continues = (effect: Effect, last: Effect | undefined): boolean =>
   effect.cls === last.cls &&
   effect.step!.step !== 'gridLegend' &&
   (last.step!.step === 'gridLegend' ||
-    (last.step!.step === effect.step!.step && effect.step!.index! > last.step!.index!))
+    (last.step!.step === effect.step!.step &&
+      (effect.step!.series !== undefined || effect.step!.index! > last.step!.index!)))
 
 /** `xml` with the steps upstream wrote as paragraphs, and one build entry for each build;
  *  `before`: the timing it comes from */
-function paragraphsAsSteps(xml: string, before: string): string {
-  const effects = effectsOf(xml)
+function paragraphsAsSteps(xml: string, before: string, steps: ChartStep[]): string {
+  const effects = effectsOf(xml, steps)
   const entries: string[] = []
   const groups = new Map<Effect, number>()
   for (const spid of new Set(effects.filter((e) => e.step).map((e) => e.spid))) {
@@ -118,8 +127,14 @@ function paragraphsAsSteps(xml: string, before: string): string {
         const by = own
           .slice(own.indexOf(effect) + 1)
           .find((e) => e.step && e.step.step !== 'gridLegend')?.step!.step
-        const bld =
-          first === 'gridLegend' ? `bld="${by ?? 'category'}"` : `bld="${first}" animBg="0"`
+        const mode = first === 'gridLegend' ? by : first
+        const kind =
+          mode === 'ptInSeries'
+            ? 'seriesEl'
+            : mode === 'ptInCategory'
+              ? 'categoryEl'
+              : (mode ?? 'category')
+        const bld = first === 'gridLegend' ? `bld="${kind}"` : `bld="${kind}" animBg="0"`
         entries.push(`${grp}<p:bldSub><a:bldChart ${bld}/></p:bldSub></p:bldGraphic>`)
       }
     }
@@ -133,7 +148,7 @@ function paragraphsAsSteps(xml: string, before: string): string {
   out = (out + xml.slice(from)).replace(
     /<p:txEl><p:pRg st="(\d+)" end="\d+"\/><\/p:txEl>/g,
     (all, n) => {
-      const step = toStep(Number(n))
+      const step = steps[Number(n) - FIRST]
       return step ? chartTarget(step) : all
     },
   )
@@ -160,14 +175,14 @@ function withEntries(xml: string, built: Set<string | undefined>, entries: strin
     : xml.replace('</p:tnLst>', (end) => end + written)
 }
 
-const asParagraph = (a: SlideAnimation): SlideAnimation => {
+const asParagraph = (steps: ChartStep[], a: SlideAnimation): SlideAnimation => {
   if (!a.chart) return a
   const { chart, ...rest } = a
-  return { ...rest, paragraph: toNumber(chart) }
+  return { ...rest, paragraph: toNumber(steps, chart) }
 }
 
-function asChart(a: SlideAnimation): SlideAnimation {
-  const chart = a.paragraph == null ? undefined : toStep(a.paragraph)
+function asChart(steps: ChartStep[], a: SlideAnimation): SlideAnimation {
+  const chart = a.paragraph == null ? undefined : steps[a.paragraph - FIRST]
   if (!chart) return a
   const { paragraph: _step, ...rest } = a
   return { ...rest, chart }
@@ -176,29 +191,38 @@ function asChart(a: SlideAnimation): SlideAnimation {
 const hasSteps = (xml: string, anims: SlideAnimation[]) =>
   anims.some((a) => a.chart) || /<a:(?:chart|bldChart)\b/.test(xml)
 
-export const readSlideTimingXml: typeof animation.readSlideTimingXml = (bodySuffix) =>
-  animation.readSlideTimingXml(stepsAsParagraphs(bodySuffix)).map(asChart)
+export const readSlideTimingXml: typeof animation.readSlideTimingXml = (bodySuffix) => {
+  const steps: ChartStep[] = []
+  return animation
+    .readSlideTimingXml(stepsAsParagraphs(bodySuffix, steps))
+    .map((a) => asChart(steps, a))
+}
 
 export const getSlideAnimations: typeof animation.getSlideAnimations = (slide) =>
   readSlideTimingXml(slide.bodySuffix)
 
 export const patchSlideTimingXml: typeof animation.patchSlideTimingXml = (bodySuffix, anims) => {
   const slide = { bodySuffix } as Slide
-  write(slide, anims, () => {
-    slide.bodySuffix = animation.patchSlideTimingXml(slide.bodySuffix, anims.map(asParagraph))
+  write(slide, anims, (items) => {
+    slide.bodySuffix = animation.patchSlideTimingXml(slide.bodySuffix, items)
   })
   return slide.bodySuffix
 }
 
 export const setSlideAnimations: typeof animation.setSlideAnimations = (slide, anims) =>
-  write(slide, anims, () => animation.setSlideAnimations(slide, anims.map(asParagraph)))
+  write(slide, anims, (items) => animation.setSlideAnimations(slide, items))
 
-function write(slide: Slide, anims: SlideAnimation[], upstream: () => void): void {
+function write(
+  slide: Slide,
+  anims: SlideAnimation[],
+  upstream: (items: SlideAnimation[]) => void,
+): void {
   const before = slide.bodySuffix
   const steps = hasSteps(before, anims)
-  const given = steps ? stepsAsParagraphs(before) : before
+  const parts: ChartStep[] = []
+  const given = steps ? stepsAsParagraphs(before, parts) : before
   slide.bodySuffix = given
-  upstream()
+  upstream(anims.map((a) => asParagraph(parts, a)))
   if (slide.bodySuffix === given) slide.bodySuffix = before
-  else if (steps) slide.bodySuffix = paragraphsAsSteps(slide.bodySuffix, before)
+  else if (steps) slide.bodySuffix = paragraphsAsSteps(slide.bodySuffix, before, parts)
 }

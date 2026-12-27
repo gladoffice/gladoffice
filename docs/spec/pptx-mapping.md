@@ -539,6 +539,12 @@ Source: `getSlideAnimations(slide)` (E/animation.ts:1110) returns `SlideAnimatio
 | Paragraph builds: one effect per paragraph (`paragraph`, `pgRg`) on a text box      | one effect with `byParagraph: true` (a range `st != end` or a shape that is not a text box: the whole box, approx)     | (a)                                                               |
 | Other media commands                                                                | none                                                                                                                   | (c) hard trigger                                                  |
 
+Only a complete run in text order with the same effect and one start per paragraph
+becomes By Paragraph. Partial builds and paragraphs sharing clicks keep individual
+targets and click groups. Acceptance in `compat.test.ts` includes
+`editing a partial build keeps its paragraphs and shared clicks` and
+`deleting the middle shape and copying an animated shape keep the surviving targets`.
+
 PowerPoint's **Zoom** (preset 53, entrance and exit; 23 is its Basic Zoom) has no effect of its
 own here, and its nearest is `zoom` or `zoom-out`, not a fade: it plays as one, and a slide written
 again has a Basic Zoom. A save that writes the slide's timing again names, as animation effects
@@ -607,6 +613,11 @@ writes for every video, is no trigger`.
 Sounds: an effect's `p:subTnLst` sound (`p:sndTgt`) and a transition's `p:sndAc` import as
 `ElementAnimation.sound` and `Page.transitionSound` and export the same way
 ([sound-effects.md](sound-effects.md), PowerPoint).
+
+Point builds keep their series and category indices and click groups in PowerPoint.
+Slides approximates their appearance on the whole chart. Only a background followed by
+category steps starts chart-grow. Acceptance in `compat.test.ts` includes
+`editing a point build keeps each chart point on its own click`.
 
 Chart builds: a slide's timing written again holds one `p:bldGraphic` per build of a chart by
 category or series. A build whose chart background is not animated starts at its first category

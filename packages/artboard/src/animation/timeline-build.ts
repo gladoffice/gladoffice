@@ -654,6 +654,9 @@ function cameraSteps(
  * with more than one (none when the effect plays as one object).
  */
 export function paragraphBuild(el: CanvasElement, a: ElementAnimation): number[] {
+  if (el.type === 'text' && !a.byParagraph && typeof a.params?.paragraph === 'number')
+    // its paragraph may be deleted since: a file that names one past the end is damaged
+    return [Math.min(a.params.paragraph, textParagraphs(el).length - 1)]
   if (!(a.byParagraph || effectOf(a.effect).paragraphs) || el.type !== 'text') return []
   const kind = animationKind(a.effect)
   if (kind === 'media' || kind === 'path') return []
