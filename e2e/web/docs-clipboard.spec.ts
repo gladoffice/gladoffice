@@ -5,6 +5,7 @@ import { strFromU8, unzipSync } from 'fflate'
 import { subEditorPicturesDocx } from '../../apps/docs/tests/helpers/sub-editor-pictures'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis } from './helpers'
+import { caretKey } from './helpers/keyboard'
 
 async function openTarget(page: Page) {
   await fallbackFileApis(page)
@@ -355,7 +356,7 @@ test.describe('before the code that reads pastes is in', () => {
       await route.continue()
     })
     const { content } = await openTarget(page)
-    await content.press('End')
+    await content.press(caretKey('End'))
     await content.evaluate((element) => {
       const data = new DataTransfer()
       data.setData('text/html', '<b>, then the paste</b>')

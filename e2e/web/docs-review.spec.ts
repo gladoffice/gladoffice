@@ -6,6 +6,7 @@ import { DOMParser } from '@xmldom/xmldom'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { openRibbonTab } from './docs-ribbon-helpers'
 import { closeActive, dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
+import { caretKey } from './helpers/keyboard'
 
 test.slow()
 
@@ -21,8 +22,8 @@ test('Docs Review comments and tracked changes persist through save and reopen',
   let frame = await editor(page, 'docs')
   let content = frame.locator('.editor-scroll .tiptap')
   await content.click()
-  await page.keyboard.press('ControlOrMeta+Home')
-  await page.keyboard.press('ControlOrMeta+Shift+End')
+  await page.keyboard.press(caretKey('ControlOrMeta+Home'))
+  await page.keyboard.press(caretKey('ControlOrMeta+Shift+End'))
   await openRibbonTab(frame, 'review')
   await frame.getByRole('button', { name: 'New Comment', exact: true }).click()
   const panel = frame.locator('.comments-pane')
@@ -42,7 +43,7 @@ test('Docs Review comments and tracked changes persist through save and reopen',
     'true',
   )
   await content.click()
-  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.press(caretKey('ControlOrMeta+End'))
   await page.keyboard.type(' tracked addition')
   await expect
     .poll(async () => (await content.locator('.doc-ins').allTextContents()).join(''))
@@ -116,9 +117,9 @@ test('an input method that types over paragraphs while tracking strikes them, an
   await tracking.click()
   await expect(tracking).toHaveAttribute('aria-pressed', 'true')
   await content.click()
-  await page.keyboard.press('ControlOrMeta+Home')
+  await page.keyboard.press(caretKey('ControlOrMeta+Home'))
   for (let i = 0; i < 'Alpha '.length; i++) await page.keyboard.press('ArrowRight')
-  await page.keyboard.press('ControlOrMeta+Shift+End')
+  await page.keyboard.press(caretKey('ControlOrMeta+Shift+End'))
   for (let i = 0; i < ' two'.length; i++) await page.keyboard.press('Shift+ArrowLeft')
   await expect
     .poll(() => content.evaluate((el) => el.ownerDocument.getSelection()!.toString()))
@@ -161,10 +162,10 @@ test('Reject All brings the document back after typing, a deletion and Enter, an
   const marked = async (kind: 'ins' | 'del') =>
     (await content.locator(`.doc-${kind}`).allTextContents()).join('')
   await content.click()
-  await page.keyboard.press('ControlOrMeta+Home')
+  await page.keyboard.press(caretKey('ControlOrMeta+Home'))
   for (let i = 0; i < 'Alpha'.length; i++) await page.keyboard.press('Delete')
   await expect.poll(() => marked('del')).toBe('Alpha')
-  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.press(caretKey('ControlOrMeta+End'))
   await page.keyboard.press('Enter')
   await expect(paragraphs).toHaveCount(3)
   await page.keyboard.type('Gamma')
@@ -191,8 +192,8 @@ test('a deleted comment comes back with Undo, and stays through save and reopen'
   let frame = await editor(page, 'docs')
   let content = frame.locator('.editor-scroll .tiptap')
   await content.click()
-  await page.keyboard.press('ControlOrMeta+Home')
-  await page.keyboard.press('ControlOrMeta+Shift+End')
+  await page.keyboard.press(caretKey('ControlOrMeta+Home'))
+  await page.keyboard.press(caretKey('ControlOrMeta+Shift+End'))
   await openRibbonTab(frame, 'review')
   await frame.getByRole('button', { name: 'New Comment', exact: true }).click()
   let panel = frame.locator('.comments-pane')
@@ -234,8 +235,8 @@ test('an undone comment and footnote are not in the saved file', async ({ page }
   const frame = await editor(page, 'docs')
   const content = frame.locator('.editor-scroll .tiptap')
   await content.click()
-  await page.keyboard.press('ControlOrMeta+Home')
-  await page.keyboard.press('ControlOrMeta+Shift+End')
+  await page.keyboard.press(caretKey('ControlOrMeta+Home'))
+  await page.keyboard.press(caretKey('ControlOrMeta+Shift+End'))
   await openRibbonTab(frame, 'review')
   await frame.getByRole('button', { name: 'New Comment', exact: true }).click()
   const panel = frame.locator('.comments-pane')

@@ -4,6 +4,7 @@ import { parseDocx, readSectionSettings } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { openRibbonTab } from './docs-ribbon-helpers'
 import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
+import { caretKey } from './helpers/keyboard'
 
 async function openDocument(page: Page) {
   await fallbackFileApis(page)
@@ -106,11 +107,11 @@ test('the pages show a new section at once and drop it when its break is deleted
   page,
 }) => {
   const { frame, content } = await openDocument(page)
-  await page.keyboard.press('End')
+  await page.keyboard.press(caretKey('End'))
   await page.keyboard.press('Enter')
   await page.keyboard.type('Wide part')
   await expect(content.getByText('Wide part', { exact: true })).toBeVisible()
-  await page.keyboard.press('Home')
+  await page.keyboard.press(caretKey('Home'))
   await openRibbonTab(frame, 'layout')
   await frame.getByRole('button', { name: 'Breaks', exact: true }).click()
   await frame.locator('[data-command="layout.section-break"][data-value="nextPage"]').click()
@@ -139,7 +140,7 @@ test('the pages show a new section at once and drop it when its break is deleted
 
   // a break has no height to click: Backspace at the start of the text after it deletes it
   await content.getByText('Wide part', { exact: true }).click()
-  await page.keyboard.press('Home')
+  await page.keyboard.press(caretKey('Home'))
   await page.keyboard.press('Backspace')
   await expect(content.locator(':scope > .doc-protected-sectbreak')).toHaveCount(0)
   await expect(content.getByText('Page setup target', { exact: true })).toBeVisible()

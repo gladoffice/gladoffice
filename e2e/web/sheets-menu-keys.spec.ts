@@ -2,6 +2,7 @@
 // The cell menu and the sheet tab menu from the keyboard alone (docs/spec/editors/spreadsheet.md,
 // Menus from the keyboard). Each key waits for the state the one before it left.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
+import { tabKey } from './helpers/keyboard'
 import {
   api,
   fill,
@@ -185,7 +186,7 @@ test('Sheets tabs from the keyboard: Shift+F6 reaches them, their menu renames a
   await expect(focusedRow(frame)).toHaveText('Delete')
   await page.keyboard.press('Enter')
   await expect(ask.getByRole('button', { name: 'Cancel' })).toBeFocused()
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(page))
   await expect(ask.getByRole('button', { name: 'OK' })).toBeFocused()
   await page.keyboard.press('Enter')
   await expect.poll(() => sheetNames(frame)).toEqual(['Sheet2'])
