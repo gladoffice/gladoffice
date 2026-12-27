@@ -33,7 +33,13 @@ export function withNumberedHeadings(
   const markers = new Map(computeListMarkerInfos(refs, defs).map((each, i) => [items[i], each]))
   const content = document.content?.map((node): JSONContent => {
     const level = headingLevelOf(node.type, node.attrs, styles)
-    if (!level || node.type === 'docHeading') return node
+    if (!level) {
+      const listValue = markers.get(node)?.value
+      return listValue === undefined || node.type !== 'docListItem'
+        ? node
+        : { ...node, attrs: { ...node.attrs, listValue } }
+    }
+    if (node.type === 'docHeading') return node
     const text = node.content ?? []
     const number = node.attrs?.kind !== 'bullet' && text.length && markers.get(node)?.text.trim()
     return {

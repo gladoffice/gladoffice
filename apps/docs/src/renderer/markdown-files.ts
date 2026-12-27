@@ -810,7 +810,14 @@ function markdownTree(
       for (let depth = 0; depth <= level; depth++) {
         const at = depth * 2
         if (!inferred[at] || inferred[at].type !== type)
-          inferred[at] = { id: `list-${index}-${depth}`, type }
+          inferred[at] = {
+            id: `list-${index}-${depth}`,
+            type,
+            attrs:
+              depth === level && type === 'orderedList'
+                ? { start: node.attrs?.listValue ?? 1 }
+                : undefined,
+          }
         if (!inferred[at + 1] || depth === level)
           inferred[at + 1] = { id: `item-${index}-${depth}`, type: 'listItem' }
       }

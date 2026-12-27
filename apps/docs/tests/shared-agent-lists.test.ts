@@ -133,3 +133,37 @@ it('setNumberingValue restarts, continues and sets the value like the numbering 
   await shows(f, ['1.', '2.', '3.', '4.'])
   expect(pending(f)).toEqual(EMPTY_PENDING_NUMBERING)
 })
+
+it('a rewrite, split and join keep the list counting from five through Save As', async () => {
+  const f = await fixture([
+    item('First'),
+    item('Middle'),
+    item('Last'),
+    para('Break'),
+    item('More'),
+  ])
+  await f.call('apply_ops', {
+    ops: [{ op: 'setNumberingValue', target: { blockIndexes: [0] }, mode: 'restart', value: 5 }],
+  })
+  const replace = async (endBlockIndex: number, inner: string) => {
+    await f.call('replace_blocks', { startBlockIndex: 1, endBlockIndex, html: `<ol>${inner}</ol>` })
+  }
+  await replace(1, '<li>Changed</li>')
+  await shows(f, ['5.', '6.', '7.', '8.'])
+  expect(f.controller.editor.state.doc.child(1).textContent).toBe('Changed')
+  await replace(2, '<li>Joined</li>')
+  await shows(f, ['5.', '6.', '7.'])
+  await replace(1, '<li>A</li><li>B</li>')
+  await shows(f, ['5.', '6.', '7.', '8.'])
+  const { encodeDocsAs } = await import('../src/web/save-as')
+  const editor = f.controller.editor
+  const input = {
+    title: 'List',
+    document: () => editor.getJSON(),
+    numbering: () => editor.storage.listNumbering,
+  }
+  const save = async (format: 'md' | 'html') =>
+    new TextDecoder().decode((await encodeDocsAs(format, input)).bytes)
+  expect(await save('md')).toContain('5. First\n6. A\n7. B\n\nBreak\n\n8. More')
+  expect(await save('html')).toMatch(/<ol start="5">.*<ol start="8">/s)
+})

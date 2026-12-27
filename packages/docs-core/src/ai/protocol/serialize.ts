@@ -274,7 +274,7 @@ function serializeBlocks(
     parts.push(listHtml)
     listHtml = ''
   }
-  const pushListItem = (tag: 'ul' | 'ol', level: number, inner: string) => {
+  const pushListItem = (tag: 'ul' | 'ol', level: number, inner: string, value: unknown) => {
     while (lists.length > 1 && lists[lists.length - 1].level > level) closeList()
     const top = lists[lists.length - 1]
     if (top && top.level >= level) {
@@ -285,11 +285,10 @@ function serializeBlocks(
       } else closeList()
     }
     const open = lists[lists.length - 1]
-    if (!open || open.level < level) {
-      listHtml += `<${tag}>`
-      lists.push({ tag, level })
-    } else if (open.tag !== tag) {
-      listHtml += `<${tag}>`
+    if (!open || open.level < level || open.tag !== tag) {
+      const start =
+        tag === 'ol' && typeof value === 'number' && value !== 1 ? ` start="${value}"` : ''
+      listHtml += `<${tag}${start}>`
       lists.push({ tag, level })
     }
     listHtml += `<li>${inner}`
@@ -314,7 +313,7 @@ function serializeBlocks(
     } else if (node.type === 'docListItem') {
       const kind = (node.attrs?.kind as string) ?? 'bullet'
       const level = Math.max(0, Number(node.attrs?.ilvl) || 0)
-      pushListItem(kind === 'ordered' ? 'ol' : 'ul', level, inline())
+      pushListItem(kind === 'ordered' ? 'ol' : 'ul', level, inline(), node.attrs?.listValue)
     } else if (node.type === 'docParagraph') {
       flushList()
       if (isCodeParagraph(node, styles)) {

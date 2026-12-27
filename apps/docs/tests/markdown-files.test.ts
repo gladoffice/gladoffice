@@ -518,6 +518,13 @@ it('Markdown ordered starts are visible in the editing numbering definitions', a
   expect(definition.startOverrides[0] ?? definition.levels[0].start).toBe(7)
 })
 
+it('HTML import keeps the ordered start in Word', async () => {
+  const html = await importHtml('<ol start="5"><li>Five</li><li>Six</li></ol>')
+  if (!html.ok) throw new Error(JSON.stringify(html.diagnostics))
+  const id = html.document.content![0].attrs!.numId
+  expect(html.parsed.numbering.get(String(id))?.startOverrides[0]).toBe(5)
+})
+
 it('Markdown lists preserve native item splitting and newly inserted nested lists', async () => {
   const view = await open('7. Seven\n')
   view.editor.commands.setTextSelection(4)

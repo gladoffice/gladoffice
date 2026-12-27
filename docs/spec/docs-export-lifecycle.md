@@ -64,6 +64,10 @@ writes what the walk gives:
   overrides its style, including 9 for body text (`takes the paragraph's own outline level before
 the style's, also after an edit and a save`).
 
+- Word lists in Markdown and HTML start at the item's counter, including after a paragraph.
+  `a rewrite, split and join keep the list counting from five through Save As`,
+  `convert keeps a Word list start and continuation in Markdown and HTML`.
+
 What the walk leaves out and keeps:
 
 - **A paragraph whose mark is deleted** goes on in the next one, whose properties stay, over

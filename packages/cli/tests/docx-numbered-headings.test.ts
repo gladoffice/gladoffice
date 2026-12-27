@@ -52,3 +52,20 @@ it('numbered headings are headings, with their numbers in the exports', async ()
   ])
     expect(html).toMatch(heading)
 })
+
+it('convert keeps a Word list start and continuation in Markdown and HTML', async () => {
+  const dir = tempDir()
+  const file = (name: string) => join(dir, name)
+  writeFileSync(file('in.md'), '5. First\n6. Second\n\nBreak\n')
+  const doc = file('doc.docx')
+  expect((await run(['convert', file('in.md'), '--to', 'docx', '--out', doc])).code).toBe(0)
+  writeFileSync(
+    file('ops.json'),
+    JSON.stringify([{ op: 'moveBlocks', blockIndexes: [2], afterBlockIndex: 0 }]),
+  )
+  expect((await run(['docs', 'apply', doc, '--ops', file('ops.json')])).code).toBe(0)
+  for (const to of ['md', 'html'])
+    expect((await run(['convert', doc, '--to', to, '--out', file(`out.${to}`)])).code).toBe(0)
+  expect(readFileSync(file('out.md'), 'utf8')).toContain('5. First\n\nBreak\n\n6. Second')
+  expect(readFileSync(file('out.html'), 'utf8')).toMatch(/<ol start="5">.*<ol start="6">/s)
+})
