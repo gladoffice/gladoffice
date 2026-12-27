@@ -3,6 +3,8 @@ use super::{CalcResult, CellReferenceIndex, Error, Function, Model, Node};
 
 #[path = "everyday.rs"]
 mod everyday;
+#[path = "bonds.rs"]
+mod bonds;
 
 impl Model<'_> {
     // Resolve only at evaluation: replacing the name when parsing also changes the saved formula.
@@ -11,6 +13,7 @@ impl Model<'_> {
         let key = name.to_ascii_uppercase();
         let key = key.trim_start_matches("_XLFN.");
         let kind = match key {
+            _ if bonds::NAMES.contains(&key) => return self.bond(key, args, cell).unwrap_or_else(|e| e),
             "REPLACE" | "PROPER" | "CLEAN" | "NUMBERVALUE" | "ADDRESS" | "ENCODEURL"
             | "XMATCH" | "AREAS" | "PERMUT" | "PERMUTATIONA" | "MULTINOMIAL" | "PROB"
             | "SERIESSUM" | "FVSCHEDULE" | "MDETERM" | "TRIMMEAN" | "PERCENTILE.EXC"

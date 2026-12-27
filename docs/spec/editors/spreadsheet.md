@@ -185,6 +185,16 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     MULTINOMIAL, PROB, SERIESSUM, FVSCHEDULE and MDETERM. The headless engine holds
     unions in AREAS, binary searches and lookup vectors with blanks or errors in XMATCH,
     fractional MULTINOMIAL arguments and ranges in scalar positions even under IFERROR (`everyday_excel_held`).
+  - `bonds_excel` checks DISC, INTRATE, RECEIVED, PRICEDISC, PRICEMAT, YIELDDISC,
+    YIELDMAT, ACCRINTM, ACCRINT, COUPDAYBS, COUPDAYS, COUPDAYSNC, COUPNCD, COUPNUM,
+    COUPPCD, PRICE, YIELD, DURATION, MDURATION and VDB against
+    `packages/sheets-core/tests/bonds-excel.json`. The headless engine uses YEARFRAC
+    and DAYS360 for the five bases. YIELD returns #NUM! after 100 unsuccessful Newton steps
+    (`bonds_limits`). The [DISC example](https://support.microsoft.com/en-us/excel/functions/disc-function)
+    prints 0.001038, but the stated dates and formula give 0.000686 to six places.
+    With February 29, 2024 maturity, Univer shifts the semiannual coupon from August 31, 2023. Only IronCalc checks that boundary (`bonds_leap_maturity`).
+    VDB handles partial periods and switches to straight-line depreciation unless disabled
+    (`bonds_vdb_long_life`). It leaves fractional lifetimes and salvage above cost uncomputed.
   - Sheets computes unions (`sum_union_reads_both_areas`). The headless engine leaves
     the file's value in place (`sum_union_keeps_cached_value`).
   - Criteria and lookup functions preserve a deleted range as `#REF!`. Errors within a range

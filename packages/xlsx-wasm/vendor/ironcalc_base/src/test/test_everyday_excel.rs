@@ -4,9 +4,16 @@ use super::{test_gladoffice_functions::{evaluate_import, excel_number}, util::ne
 
 #[test]
 fn everyday_excel() {
-    let table: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../../../sheets-core/tests/everyday-excel.json"
-    )).unwrap();
+    check_cases(include_str!("../../../../../sheets-core/tests/everyday-excel.json"));
+}
+
+#[test]
+fn bonds_excel() {
+    check_cases(include_str!("../../../../../sheets-core/tests/bonds-excel.json"));
+}
+
+fn check_cases(json: &str) {
+    let table: serde_json::Value = serde_json::from_str(json).unwrap();
     let mut m = new_empty_model();
     for (address, value) in table["cells"].as_object().unwrap() {
         m._set(address, value.as_str().unwrap_or(&value.to_string()));
@@ -53,4 +60,45 @@ fn everyday_excel_file_names() {
     excel_number(&m, "B1", 2.0);
     excel_number(&m, "B2", 4.0);
     assert_eq!(m._get_text("B3"), "#NUM!");
+}
+
+#[test]
+fn bonds_leap_maturity() {
+    let mut m = new_empty_model();
+    m._set("C1", "=DATE(2023,8,31)");
+    m._set("C2", "=DATE(2024,2,29)");
+    m._set("A1", "=COUPDAYS(C1,C2,2,1)");
+    m._set("A2", "=COUPDAYBS(C1,C2,2,1)");
+    m._set("A3", "=COUPNCD(C1,C2,2,1)-C2");
+    m._set("A4", "=COUPPCD(C1+1,C2,2,1)-C1");
+    m._set("A5", "=PRICE(C1,C2,0.06,0.06,100,2,1)");
+    m._set("A6", "=YIELD(C1,C2,0.06,100,100,2,1)");
+    evaluate_import(&mut m);
+    for (i, n) in [182.0, 0.0, 0.0, 0.0, 100.0, 0.06].into_iter().enumerate() {
+        excel_number(&m, &format!("A{}", i + 1), n);
+    }
+}
+
+#[test]
+fn bonds_limits() {
+    let mut m = new_empty_model();
+    m._set("A1", "=YIELD(40000,44000,0.05,1E-100,100,2)");
+    m._set("A2", "=DISC(-1,44000,95,100)");
+    m._set("A3", "=ACCRINT(39508,39691,39872,0.1,,2,0,FALSE)");
+    m._set("A4", "=IFERROR(PRICE(B1:B2,44000,0.1,0.1,100,2),0)");
+    evaluate_import(&mut m);
+    assert_eq!(m._get_text("A1"), "#NUM!");
+    assert_eq!(m._get_text("A2"), "#VALUE!");
+    excel_number(&m, "A3", 50.0);
+    assert_eq!(m._get_text("A4"), "#NAME?");
+}
+
+#[test]
+fn bonds_vdb_long_life() {
+    let mut m = new_empty_model();
+    m._set("A1", "=VDB(2000000,0,2000000,1999999,2000000,1)");
+    m._set("A2", "=VDB(200,20,10,8.5,10,0.5)");
+    evaluate_import(&mut m);
+    excel_number(&m, "A1", 1.0);
+    excel_number(&m, "A2", 27.0);
 }
