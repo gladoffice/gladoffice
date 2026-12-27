@@ -712,7 +712,11 @@ export async function recoveryBytes(
         own: {
           file,
           chosen: options ? [[type, options]] : [],
-          adjustments,
+          adjustments: adjustments.map(({ index, adjustment }) => ({
+            index,
+            adjustment,
+            mask: doc.layers[index]!.mask?.pixels.data,
+          })),
           flattened: adjustments.map(({ index }) => doc.layers[index]!.name),
           timing: doc.layers.map(({ delay, anim, opacity }) => ({ delay, anim, opacity })),
         },

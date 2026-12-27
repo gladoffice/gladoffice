@@ -5367,7 +5367,8 @@ none`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG's co
     profile) opens such a copy as a PSD under the picture's name: the layers are there, but a Save
     with no edit since writes the PSD's bytes under that name.
   - Resource 4719 keeps each layer's exact opacity and, for adjustments PSD cannot represent,
-    the adjustment id and values. Restore uses the PSD layer ids to recover the original order
+    the adjustment id and values. For these layers it also keeps the original mask when
+    clipping or painting would lose detail in PSD's opaque grey mask. Restore uses the PSD layer ids to recover the original order
     across groups and makes the adjustments editable again. For an older copy without settings
     or a newer adjustment the editor does not know, it keeps the PSD pixels and names those
     layers once in the notice. A text's shadow stays drawn but not editable, and the selection
@@ -5384,6 +5385,7 @@ keeps the spelling of the name`, `reopens Temperature and tint with its saved va
     layer it is made above, so a group's layers always lie together),
     `50% red over white stays white after Desaturate and Threshold at 166`,
     `a PSD recovery copy keeps the exact layer opacity`,
+    `recovers a masked adjustment with clipping, blend and opacity without changing PSD export`,
     `names the pixel layers from an older copy or an unknown adjustment`, `keeps the layers and the name of a picture never saved`, `keeps texts,
 masks, groups, blend modes, opacity, hidden and locked layers, and adjustments`, `a restored
 photo's Save keeps its camera data`, `a restored TIFF's Save keeps its text tags and profile, and

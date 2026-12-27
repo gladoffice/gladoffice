@@ -16,7 +16,7 @@ export interface Finish {
   /** `PictureDoc.moved` */
   moved?: boolean
   /** `bytes` is a recovery copy's PSD, which takes these (codec.ts, recoveryBytes) and no more */
-  own?: OwnParts | undefined
+  own?: OwnParts<Uint8ClampedArray> | undefined
 }
 
 /** the finished file, or the damaged text chunk of `source` that refuses the save */

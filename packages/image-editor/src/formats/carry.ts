@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The EXIF, XMP and colour profile of the opened file in the file a save writes (docs/spec/
 // image-editor.md, What a file holds beside the picture). Loaded by a save of an opened file.
+import { toBase64 } from '@gladoffice/platform/base64'
 import { concat, pngChunk } from '@gladoffice/platform/png'
 import type { LayerData, SaveType } from '../codec'
 import { jpegSegments } from '@gladoffice/ooxml-repair/jpeg'
@@ -393,7 +394,7 @@ function withResources(b: Uint8Array, { start, end, all }: ReturnType<typeof psd
 const [OWN, OWN_ID] = [4719, 'GladOffice\0']
 
 /** what a recovery copy keeps beside its PSD (codec.ts, recoveryBytes) */
-export interface OwnParts {
+export interface OwnParts<Mask = string> {
   /** the parts of the picture's own file, as one pixel saved in its format */
   file: Uint8Array
   /** the save options chosen for that format */
@@ -402,13 +403,32 @@ export interface OwnParts {
   timing: { [K in 'delay' | 'anim' | 'opacity']?: LayerData[K] | undefined }[]
   /** the names of the adjustment layers PSD has none of, which are pixels in the copy */
   flattened?: string[]
-  adjustments?: { index: number; adjustment: NonNullable<LayerData['adjustment']> }[]
+  adjustments?: {
+    index: number
+    adjustment: NonNullable<LayerData['adjustment']>
+    mask?: Mask | undefined
+  }[]
 }
 
 /** a recovery copy: the PSD `b` with `own` */
-export function withOwnParts(b: Uint8Array, { file, ...rest }: OwnParts): Uint8Array {
+export function withOwnParts(
+  b: Uint8Array,
+  { file, ...rest }: OwnParts<Uint8ClampedArray>,
+): Uint8Array {
   const resources = psdResources(b)
-  const told = new TextEncoder().encode(`${JSON.stringify(rest)}\0`)
+  const adjustments = rest.adjustments?.map(({ mask, ...entry }) => {
+    // PSD folds clipping alpha and colour into a single grey byte (psdMask).
+    if (mask)
+      for (let i = 0; i < mask.length; i += 4) {
+        if (mask[i + 3] !== 255 || mask[i] !== mask[i + 1] || mask[i] !== mask[i + 2])
+          return {
+            ...entry,
+            mask: toBase64(zlibSync(new Uint8Array(mask.buffer, mask.byteOffset, mask.byteLength))),
+          }
+      }
+    return entry
+  })
+  const told = new TextEncoder().encode(`${JSON.stringify({ ...rest, adjustments })}\0`)
   resources.all.set(OWN, concat([ascii(OWN_ID), told, file]))
   return withResources(b, resources)
 }

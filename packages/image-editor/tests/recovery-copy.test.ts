@@ -2,6 +2,7 @@
 // @vitest-environment jsdom
 // What a recovery copy holds and what a tab restored from it saves (docs/spec/image-editor.md,
 // Recovery copies).
+import { writePsdUint8Array } from 'ag-psd'
 import { fireEvent } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EditorCapture, EditorHandle, OfficeFile } from '@gladoffice/platform'
@@ -12,6 +13,8 @@ import { docFrom, makeLayer, PictureDoc } from '../src/doc'
 import { ownParts, withOwnParts } from '../src/formats/carry'
 import { gifFrames } from '../src/formats/gif-frames'
 import { readPngInfo } from '../src/formats/png-info'
+import { decodePsd } from '../src/formats/psd'
+import { composite } from '../src/layers/composite'
 import { decodeTga, encodeTga } from '../src/formats/tga'
 import { decodeTiff } from '../src/formats/tiff'
 import { addAdjustmentLayer, addMask, groupLayer } from '../src/layers/model'
@@ -305,6 +308,52 @@ const holds = (b: Uint8Array, part: string) => Buffer.from(b).includes(part)
 const noCanvas = () => vi.stubGlobal('OffscreenCanvas', undefined)
 
 describe('recoveryBytes', () => {
+  it('recovers a masked adjustment with clipping, blend and opacity without changing PSD export', async () => {
+    noCanvas()
+    const psd = 'image/vnd.adobe.photoshop'
+    const clipped = writePsdUint8Array(
+      {
+        width: 4,
+        height: 4,
+        children: [
+          { imageData: solid(4, 4, [190, 70, 30, 128]) },
+          {
+            clipping: true,
+            adjustment: { type: 'invert' },
+            mask: { imageData: solid(4, 4, [133, 133, 133, 255]) },
+          },
+        ],
+      },
+      { noBackground: true },
+    )
+    const mask = decodePsd(clipped).layers[1]!.mask!
+    expect(at(mask.pixels, 0, 0)).toEqual([133, 133, 133, 128])
+    for (const id of ['temperatureTint', 'hslRanges', 'desaturate']) {
+      const doc = new PictureDoc(4, 4, solid(4, 4, [190, 70, 30, 255]))
+      const values = adjustmentDef(id)!.defaults({} as never)
+      if (id === 'temperatureTint') Object.assign(values, { temperature: 53, tint: -27 })
+      if (id === 'hslRanges') values.reds = { hue: 80, saturation: 15, lightness: -21 }
+      const layer = addAdjustmentLayer(doc, id, values, id)
+      layer.mask = makeLayer(mask.pixels, '')
+      layer.opacity = 0.53
+      layer.blend = 'multiply'
+      const before = composite(doc.layers, 4, 4)
+      const exported = await saveBytes(doc, psd, undefined, undefined)
+      expect(ownParts(exported)).toBeUndefined()
+      const { doc: back, decoded } = await restored(doc, psd)
+      expect(decoded.flattened).toBeUndefined()
+      expect(back.layers[1]).toMatchObject({
+        kind: 'adjustment',
+        adjustment: { id, values },
+        opacity: 0.53,
+        blend: 'multiply',
+      })
+      expect(back.layers[1]!.mask!.pixels).toEqual(mask.pixels)
+      expect(composite(back.layers, 4, 4)).toEqual(before)
+      expect(await saveBytes(back, psd, undefined, undefined)).toEqual(exported)
+    }
+  })
+
   it('a PSD recovery copy keeps the exact layer opacity', async () => {
     const doc = twoLayers()
     doc.layers[1]!.opacity = 0.5

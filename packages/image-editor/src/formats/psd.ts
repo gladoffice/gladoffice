@@ -13,6 +13,8 @@ import {
   type Layer as PsdLayer,
   type PixelData,
 } from 'ag-psd'
+import { fromBase64 } from '@gladoffice/platform/base64'
+import { unzlibSync } from 'fflate'
 import type { LayerData } from '../codec'
 import { fitScale } from '../doc'
 import { maskValue } from '../layers/mask-value'
@@ -305,6 +307,13 @@ export function decodePsd(file: Uint8Array): {
     }
   }
   walk(psd.children ?? [], undefined)
+  for (const { index, mask } of own?.adjustments ?? []) {
+    const data = layers.find((layer) => layer.id === index + 1)?.mask?.pixels.data
+    if (!mask || !data) continue
+    unzlibSync(fromBase64(mask), {
+      out: new Uint8Array(data.buffer, data.byteOffset, data.byteLength),
+    })
+  }
   // nothing here draws the picture: its own one, not the fill layers' absence
   const drawn = layers.filter((l) => !l.kind).length > empty
   if (!drawn && psd.imageData && (layers.length === empty || loses.has('adjustments'))) {
