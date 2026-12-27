@@ -215,9 +215,15 @@ needs in the edit journal, and is one step of the run's undo. Ops the CLI cannot
 are listed in `REFUSED_DSL_OPS` (or `refusedOpVariant` for a variant of a supported op) and
 answer "not available headless … use the GladOffice app".
 
-- `moveRange` moves a block, also to another sheet: the engine expands it to `copyRange` and
-  `clearRange`, so formulas elsewhere that read the block do not follow it. Before expansion the
-  assistant and CLI/MCP refuse a cross-sheet move containing a whole table or touching its header
+- In the CLI and MCP, `moveRange` uses the save's `move-range` step, like Cut and Paste in Excel.
+  The destination can overlap the source or be on another sheet. Formulas keep reading the same
+  cells. References across sheets, names, conditional formats, validations, charts and tables
+  follow as on save. The move carries whole source merges, removes merges it overwrites and
+  refuses to split a merge at either edge. Later ops see the moved cells. Acceptance (`packages/cli/tests/xlsx-moved-cells.test.ts`):
+  `moveRange carries overlapping cells and their references through the batch`,
+  `moveRange keeps references across sheets`.
+  The editor assistant expands the move to `copyRange` and `clearRange`. Both paths
+  refuse a cross-sheet move containing a whole table or touching its header
   or totals, naming the table and suggesting `copyRange`. Body cells alone can move. This includes
   tables added or shifted earlier in the batch (`A batch cannot move a table after inserting a row`,
   `A batch cannot move the header of a table it just added`). A table deleted earlier in the

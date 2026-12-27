@@ -170,7 +170,7 @@ const NOTES: Record<string, string> = {
   copyRange:
     'paste values|formulas|formats and transpose are Paste Special; formats need the app; refused over cells of an array formula or a data table, except paste values',
   moveRange:
-    'copies source to target as copyRange does (relative references shift, formulas elsewhere that read the block do not follow), then clears the source cells, keeping their formats; sourceSheet for another sheet; the two may not overlap',
+    'cuts source and pastes at target, which may overlap it; references follow the cells, and moved formulas keep what they read; sourceSheet for another sheet',
   duplicateSheet: 'the copy is cloned from the file; cell edits of the same batch are not in it',
 }
 

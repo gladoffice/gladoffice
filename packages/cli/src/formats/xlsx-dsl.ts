@@ -20,6 +20,8 @@ import type { CellEdit, SheetStructuralOps } from '@gladoffice/xlsx-gateway/gate
 import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import type { StructuralOp } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import {
+  copyTargetBounds,
+  MAX_RANGE_OP_CELLS,
   expandToPrimitiveOps,
   isLayoutOp,
   layoutOpLabel,
@@ -68,7 +70,8 @@ import {
   normalizeOp,
   resolveSort,
 } from './xlsx-dsl-expand'
-import { isSorted, sortPlan } from './xlsx-sort'
+import { validateCopyRange } from '@gladoffice/xlsx-gateway/glad/copy-range'
+import { isMoved, movePlan, isSorted, sortPlan } from './xlsx-sort'
 import { expandSubtotal, expandTextToColumns } from './xlsx-dsl-headless'
 import { valuesRead, withFormulaValues } from './xlsx-op-values'
 import {
@@ -574,13 +577,25 @@ export async function runWorkbookDsl(
           valued && op === normalized
             ? new InMemoryWorkbookAdapter(valued, BATCH_WORKBOOK)
             : adapter
-        plan = planner.plan({
-          dslVersion: 1,
-          transactionId: `gladoffice-${Date.now()}-${position}`,
-          baseRevision: adapter.getSnapshot().revision,
-          summary: 'gladoffice sheet apply',
-          operations: [engineOp],
-        })
+        if (data?.op === 'move_range') {
+          validateCopyRange(data, MAX_RANGE_OP_CELLS)
+          const moved = Object.assign(op, {
+            sheetId: data.sheetId,
+            __move: {
+              kind: 'move-range' as const,
+              from: parseRange(data.source),
+              to: copyTargetBounds(data),
+            },
+          })
+          plan = movePlan(adapter.getSnapshot(), moved)
+        } else
+          plan = planner.plan({
+            dslVersion: 1,
+            transactionId: `gladoffice-${Date.now()}-${position}`,
+            baseRevision: adapter.getSnapshot().revision,
+            summary: 'gladoffice sheet apply',
+            operations: [engineOp],
+          })
       } catch (err) {
         const message = describeError(err)
         throw new CliError(
@@ -718,7 +733,7 @@ export async function runWorkbookDsl(
   // edits are diffed against that replayed state and carry post-shift addresses
   // (renames too: the formulas they rewrite in the file are the save's rename pass, not edits)
   const base = ops.some(
-    (op) => REPLAYED_OPS.has(op.op) || op.op === 'renameSheet' || op.op === 'sortRange',
+    (op) => REPLAYED_OPS.has(op.op) || op.op === 'renameSheet' || isSorted(op) || isMoved(op),
   )
     ? replayStructure(before, ops)
     : before
@@ -771,6 +786,11 @@ export async function runWorkbookDsl(
       'sheetId' in op && typeof op.sheetId === 'string'
         ? (namesById.get(op.sheetId) ?? imported.sheetNamesById[op.sheetId] ?? op.sheetId)
         : ''
+    if (isMoved(op)) {
+      const source = namesById.get(op.sourceSheetId ?? op.sheetId)!
+      push(source, source === sheetName ? op.__move : { ...op.__move, toSheet: sheetName })
+      continue
+    }
     if (isSorted(op)) {
       push(sheetName, op.__sorted)
       continue

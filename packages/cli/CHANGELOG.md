@@ -6,6 +6,7 @@
 
 ### Breaking
 
+- `sheet apply` (MCP `sheet_apply`): `moveRange` now cuts and pastes, including across sheets and onto overlapping cells. References follow the moved cells. Merged cells go with them; a move that would split a merge is refused. Use `copyRange` to shift relative references.
 - The CLI and MCP save a formula such as `=B2:B5*2` as a dynamic array so Excel shows every result. Use `=@B2:B5*2` for one value.
 - MCP `sheet_read`: `cols` is a string of column letters (`A,C,E:G`), as `--cols` takes; its schema asked for a number, so no call could use it.
 - A write-protected file (mode 444) is refused with `not_writable` and named, with `--force` too; it was replaced.

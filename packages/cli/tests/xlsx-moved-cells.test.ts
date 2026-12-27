@@ -53,6 +53,95 @@ const shared = () =>
     },
   )
 
+it('moveRange carries overlapping cells and their references through the batch', async () => {
+  const file = await book(tempDir(), [[2, 3]])
+  await applied(file, [
+    { op: 'setRange', start: 'D1', values: [['=A1+B1']] },
+    { op: 'addDefinedName', name: 'Inputs', ref: 'table!$A$1:$B$1' },
+  ])
+  await applied(file, [
+    { op: 'addSheet', name: 'More' },
+    { op: 'setRange', sheet: 'More', start: 'A1', values: [['=table!B1']] },
+  ])
+  const sheet = await applied(file, [
+    { op: 'moveRange', source: 'A1:B1', target: 'B1' },
+    { op: 'copyRange', source: 'C1', target: 'E1' },
+  ])
+  expect(sheet.has('A1')).toBe(false)
+  expect(sheet.get('D1')?.formula).toBe('B1+C1')
+  expect(sheet.get('E1')?.value).toBe(3)
+  expect(await part(file, 'xl/worksheets/sheet2.xml')).toMatch(/<f>'?table'?!C1<\/f>/)
+  expect(await part(file, 'xl/workbook.xml')).toContain('!$B$1:$C$1')
+  const read = await run(['sheet', 'read', file, '--range', 'B1:E1', '--json'])
+  expect(read.json().detail.formulas).toEqual({ D1: '=B1+C1' })
+  expect(read.json().detail.rows[0].slice(0, 2)).toEqual([2, 3])
+})
+
+it('moveRange keeps references across sheets', async () => {
+  const file = await book(tempDir(), [[2, 3]])
+  await applied(file, [
+    { op: 'addSheet', name: 'More' },
+    { op: 'setRange', start: 'C1', values: [['=A1+B1', '=C1']] },
+  ])
+  const sheet = await applied(file, [
+    { op: 'moveRange', sourceSheet: 'table', source: 'B1:C1', sheet: 'More', target: 'A2' },
+  ])
+  expect(sheet.get('D1')?.formula).toMatch(/^'?More'?!B2$/)
+  const more = await cells(file, 'xl/worksheets/sheet2.xml')
+  expect(more.get('B2')?.formula).toMatch(/^'?table'?!A1\+A2$/)
+})
+
+async function savedMerges(file: string, sheet = SHEET) {
+  return [...(await part(file, sheet)).matchAll(/<mergeCell ref="([^"]+)"/g)].map((m) => m[1])
+}
+
+it('moveRange carries a saved merge and removes the merges it overwrites', async () => {
+  const file = await book(tempDir(), [[2]])
+  await applied(file, [
+    { op: 'mergeCells', range: 'A1:B1' },
+    { op: 'mergeCells', range: 'E5:E6' },
+  ])
+  await applied(file, [{ op: 'moveRange', source: 'A1:B2', target: 'E5' }])
+  expect(await savedMerges(file)).toEqual(['E5:F5'])
+})
+
+it.each([
+  ['A1:B1', 'E5'],
+  ['E5:F5', 'F5'],
+])('moveRange refuses to split %s', async (range, target) => {
+  const file = await book(tempDir(), [[2]])
+  await applied(file, [{ op: 'mergeCells', range }])
+  const result = await apply(file, [{ op: 'moveRange', source: 'A1', target }])
+  expect(result.code).not.toBe(0)
+  expect(result.stdout + result.stderr).toMatch(new RegExp(range + '.*unmerge', 'i'))
+  expect(await savedMerges(file)).toEqual([range])
+})
+
+it('moveRange carries a merge through overlapping moves in one batch', async () => {
+  const file = await book(tempDir(), [[2]])
+  await applied(file, [{ op: 'mergeCells', range: 'D1:E1' }])
+  await applied(file, [
+    { op: 'mergeCells', range: 'A1:B1' },
+    { op: 'unmergeCells', range: 'D1:E1' },
+    { op: 'moveRange', source: 'A1:B1', target: 'B1' },
+    { op: 'moveRange', source: 'B1:C1', target: 'C1' },
+  ])
+  expect(await savedMerges(file)).toEqual(['C1:D1'])
+})
+
+it('moveRange transfers a merge to another sheet', async () => {
+  const file = await book(tempDir(), [[2]])
+  await applied(file, [
+    { op: 'addSheet', name: 'More' },
+    { op: 'mergeCells', sheet: 'table', range: 'A1:B1' },
+  ])
+  await applied(file, [
+    { op: 'moveRange', sourceSheet: 'table', source: 'A1:B2', sheet: 'More', target: 'E5' },
+  ])
+  expect(await savedMerges(file)).toEqual([])
+  expect(await savedMerges(file, 'xl/worksheets/sheet2.xml')).toEqual(['E5:F5'])
+})
+
 it('sortRange takes each cell of a shared formula with its row', async () => {
   const file = await shared()
   const sheet = await applied(file, [
@@ -224,7 +313,7 @@ it('an array formula in one cell cannot be copied as an ordinary one, a spilling
 })
 
 it.each([
-  [{ op: 'moveRange', source: 'D3', target: 'D9' }, 'D9', 'B9*C9'],
+  [{ op: 'moveRange', source: 'D3', target: 'D9' }, 'D9', 'B3*C3'],
   [{ op: 'copyRange', source: 'D3', target: 'D9', paste: 'formulas' }, 'D9', 'B9*C9'],
   [{ op: 'copyRange', source: 'D3', target: 'D9' }, 'D9', 'B9*C9'],
   [{ op: 'copyRange', source: 'D3:D4', target: 'E8', transpose: true }, 'F8', 'D8*E8'],

@@ -166,6 +166,19 @@ describe('a file’s own tables, shapes and visuals', () => {
     return out
   }
 
+  it('moveRange takes the table with its cells before the next copy', async () => {
+    const out = await implicitTotal()
+    const result = await apply(out, [
+      { op: 'moveRange', source: 'A1:C4', target: 'G1' },
+      { op: 'copyRange', source: 'I2', target: 'K2' },
+    ])
+    expect(result.code, result.stdout).toBe(0)
+    const sheet = part(out, 'xl/worksheets/sheet1.xml')!
+    expect(cell(sheet, 'I2')).toContain('<f>SUM([q1])</f>')
+    expect(cell(sheet, 'K2')).toContain('<f>SUM(Sales[q1])</f>')
+    expect(part(out, 'xl/tables/table1.xml')).toContain('ref="G1:I4"')
+  })
+
   it('sheet apply names the source table on copy, fill and move outside it', async () => {
     const out = await implicitTotal()
     const result = await apply(out, [

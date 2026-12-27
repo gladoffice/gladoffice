@@ -187,6 +187,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Sheets: a running total between table references is held, not computed — done, e0fb635eb6, 0acfe56b43
     - [x] Sheets: Remove Duplicates, Sort and Convert to Values read held values without a warning — done, 457b78e0da
     - [ ] Sheets keeps fixed multi-cell arrays at their saved values after edits. The reader gives them the same `arrayRef` as dynamic spills (`formula-cache.ts`).
+    - [ ] The Sheets assistant's `move_range` in the editor still copies and clears, so formulas elsewhere do not follow the cells; the CLI and MCP cut and paste since 2026-12-27 (`plan-operations.ts`).
     - [ ] Sheets, small: a sheet duplicated after one of its tables of the file grew by typing (2026-12-27) holds the row or column, but its copy of the table ends where the file's did (`toSaveTableGrowth`).
     - [ ] In Sheets, typing `=INDIRECT("Items[Cost]")` gives `#REF!` because `INDIRECT` cannot resolve a table column (`formula-excel-fixes.ts`).
     - [x] Sheets panels: a date typed as a limit (`1.5` in German is 1 May, as in a cell) shows as a date, no longer as its serial number 46143, when a filter condition, a conditional format or a decimal rule is opened again over cells of dates (2026-12-26). The alert at a refused cell still writes the number.

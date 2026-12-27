@@ -28,7 +28,7 @@ import type {
 } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import type { SheetTableGrowth } from '@gladoffice/xlsx-gateway/glad/table-growth'
 import { renameColumnsInFormula } from '@gladoffice/xlsx-gateway/glad/table-headers'
-import type { SortedOp } from './xlsx-sort'
+import { isMoved, type SortedOp } from './xlsx-sort'
 import { leavingTable, withTableName } from '@gladoffice/xlsx-gateway/glad/table-references'
 import { shiftCellArea, type StructuralOp } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import type { WorkbookVisualEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
@@ -200,10 +200,16 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
     ): ChangePlan {
       const sorted = '__sorted' in op ? op.__sorted : undefined
       const sheet = ('sourceSheetId' in op && op.sourceSheetId) || op.sheetId
-      const tables = live
-        .filter((t) => t.sheetId === sheet)
-        .map(({ name, area }) => ({ name, range: area }))
+      const locations = () =>
+        live
+          .filter((t) => t.sheetId === sheet && !t.removed)
+          .map(({ name, area }) => ({ name, range: area }))
+      const tables = locations()
       if (!tables.length) return plan
+      const step = plan.structuralChanges[0]?.op
+      const move = step && isMoved(step) ? step.__move : undefined
+      if (move && sheet === op.sheetId) shift(sheet, move)
+      const after = sheet === op.sheetId ? locations() : []
       const source = '__sorted' in op ? op.__sorted.area : parseRange(op.source)
       const target = '__sorted' in op ? source : parseRange(op.target)
       const transpose = 'transpose' in op && op.transpose
@@ -211,6 +217,11 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
         const text = change.after.formula
         if (!text?.includes('[')) return change
         const to = parseAddress(change.address)
+        if (
+          move &&
+          (change.sheetId !== op.sheetId || !areasOverlap(move.to, parseRange(change.address)))
+        )
+          return change
         const offset = copySourceOffset(
           { transpose },
           to.row - target.startRow,
@@ -223,7 +234,7 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
           column:
             source.startColumn + (offset.column % (source.endColumn - source.startColumn + 1)),
         }
-        const formula = leavingTable(text, from, to, tables, sheet === op.sheetId ? tables : [])
+        const formula = leavingTable(text, from, to, tables, after)
         return { ...change, after: { ...change.after, formula } }
       })
       return { ...plan, cellChanges }

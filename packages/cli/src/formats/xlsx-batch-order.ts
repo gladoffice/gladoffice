@@ -27,7 +27,7 @@ import type { StructuralOperation } from '@gladoffice/xlsx-gateway/domain/workbo
 import type { WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { toEngineSheetOp } from '@gladoffice/sheets-core/op-catalog'
 import { CliError, EXIT, type ErrorHints } from '../result'
-import { isSorted, sortPlan, type SortedOp } from './xlsx-sort'
+import { isMoved, movePlan, isSorted, sortPlan, type SortedOp } from './xlsx-sort'
 
 export type BatchOp = Record<string, unknown> & { op: string; __index?: number }
 
@@ -189,6 +189,7 @@ export function replayStructure(
 ): WorkbookSnapshot {
   const adapter = new InMemoryWorkbookAdapter(before, BATCH_WORKBOOK)
   for (const [index, op] of ops.entries()) {
+    if (isMoved(op)) adapter.apply(movePlan(adapter.getSnapshot(), op, true))
     if (isSorted(op)) adapter.apply(sortPlan(adapter.getSnapshot(), op))
     // renames keep the replay's name space in step so addSheet may take a freed name
     if (!REPLAYED_OPS.has(op.op) && op.op !== 'renameSheet') continue

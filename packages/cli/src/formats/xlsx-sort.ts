@@ -9,15 +9,24 @@ import type {
   CellScalar,
   CellState,
   ChangePlan,
+  StructuralChange,
   WorkbookSnapshot,
 } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import {
   columnIndex,
   formatAddress,
+  parseAddress,
   parseRange,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import { computeSortedRowOrder } from '@gladoffice/xlsx-gateway/domain/sort-range'
-import { offsetFormula } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { findSheet } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
+import { moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
+import {
+  cellMover,
+  moveFormula,
+  offsetFormula,
+} from '@gladoffice/xlsx-gateway/glad/move-references'
 import type { CellMoveOp } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { sortKeyError, sortKeyOffsets, sortKeys } from '@gladoffice/xlsx-gateway/glad/sort-keys'
 
@@ -147,6 +156,87 @@ export function sortPlan(snapshot: WorkbookSnapshot, op: SortedOp): ChangePlan {
     sheetRenames: [],
     // keeps its place among the row and column ops of the save
     structuralChanges: cellChanges.length ? [{ op: op as never, label: '' }] : [],
+    formatChanges: [],
+    warnings: [],
+  }
+}
+
+type BlockMove = {
+  sheetId: string
+  sourceSheetId?: string | undefined
+  __move: Extract<CellMoveOp, { kind: 'move-range' }>
+}
+export const isMoved = (op: object): op is BlockMove => '__move' in op
+
+export function movePlan(snapshot: WorkbookSnapshot, op: BlockMove, cellsOnly = false): ChangePlan {
+  const source = findSheet(snapshot, op.sourceSheetId ?? op.sheetId)
+  const target = findSheet(snapshot, op.sheetId)
+  const move = moveOf({ ...op.__move, toSheet: target.name }, source.name)!
+  const { from, to: destination } = op.__move
+  const structuralChanges: StructuralChange[] = [
+    { op: op as never, label: `Move ${source.name} to ${target.name}` },
+  ]
+  const carried: StructuralChange[] = []
+  const cleared: CellChange[] = []
+  const placed: CellChange[] = []
+  for (const sheet of snapshot.sheets) {
+    for (const range of cellsOnly ? [] : (sheet.merges ?? [])) {
+      const area = parseRange(range)
+      // A source merge leaves before the overlapping destination is overwritten.
+      const moving = sheet === source && areasOverlap(area, from)
+      if (!moving && (sheet !== target || !areasOverlap(area, destination))) continue
+      const block = moving ? from : destination
+      if (
+        area.startRow < block.startRow ||
+        area.endRow > block.endRow ||
+        area.startColumn < block.startColumn ||
+        area.endColumn > block.endColumn
+      ) {
+        throw new Error(
+          `The ${moving ? 'source' : 'target'} splits merged range ${sheet.name}!${range}. Include the whole merge or unmerge it first.`,
+        )
+      }
+      structuralChanges.push({
+        op: { op: 'unmerge_cells', sheetId: sheet.id, range },
+        label: `Unmerge ${sheet.name}!${range}`,
+      })
+      if (moving) {
+        const shifted = offsetFormula(
+          range,
+          destination.startRow - from.startRow,
+          destination.startColumn - from.startColumn,
+        )
+        carried.push({
+          op: { op: 'merge_cells', sheetId: target.id, range: shifted },
+          label: `Merge ${target.name}!${shifted}`,
+        })
+      }
+    }
+    const go = cellMover(sheet.name, move)
+    for (const [address, before] of Object.entries(sheet.cells)) {
+      const { row, column } = parseAddress(address)
+      const to = go(row, column)
+      const stays = to && to.sheet === sheet.name && row === to.row && column === to.column
+      if (!stays) cleared.push({ sheetId: sheet.id, address, before, after: { value: null } })
+      if (!to) continue
+      const formula = before.formula && moveFormula(before.formula, sheet.name, move, to.sheet)
+      if (stays && formula === before.formula) continue
+      const dest = to.sheet === sheet.name ? sheet : target
+      const at = formatAddress(to.row, to.column)
+      placed.push({
+        sheetId: dest.id,
+        address: at,
+        before: dest.cells[at] ?? { value: null },
+        after: formula ? { ...before, formula } : before,
+      })
+    }
+  }
+  return {
+    transactionId: `gladoffice-move-${snapshot.revision}`,
+    baseRevision: snapshot.revision,
+    cellChanges: cleared.concat(placed),
+    sheetRenames: [],
+    structuralChanges: structuralChanges.concat(carried),
     formatChanges: [],
     warnings: [],
   }

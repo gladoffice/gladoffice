@@ -53,7 +53,7 @@ export function validateCopyRange(operation: Copy, maxCells: number): void {
   const source = parseRange(operation.source)
   if (rangeCellCount(source) > maxCells) {
     throw new Error(
-      `copy_range source covers more than ${maxCells.toLocaleString('en-US')} cells — copy it in several blocks.`,
+      `${operation.op} source covers more than ${maxCells.toLocaleString('en-US')} cells — copy it in several blocks.`,
     )
   }
   const rawTarget = parseRange(operation.target)
@@ -66,7 +66,7 @@ export function validateCopyRange(operation: Copy, maxCells: number): void {
       target.endColumn - target.startColumn !== (operation.transpose ? rows : columns))
   ) {
     throw new Error(
-      `copy_range target ${operation.target} does not match the ${operation.transpose ? 'transposed ' : ''}source's size — pass just the destination's top-left cell (e.g. "H1"), or a range exactly the size of ${operation.source}${operation.transpose ? ' with rows and columns swapped' : ''}.`,
+      `${operation.op} target ${operation.target} does not match the ${operation.transpose ? 'transposed ' : ''}source's size — pass just the destination's top-left cell (e.g. "H1"), or a range exactly the size of ${operation.source}${operation.transpose ? ' with rows and columns swapped' : ''}.`,
     )
   }
   if (
@@ -80,6 +80,7 @@ export function validateCopyRange(operation: Copy, maxCells: number): void {
   const sameSheet =
     operation.sourceSheetId === undefined || operation.sourceSheetId === operation.sheetId
   if (
+    operation.op !== 'move_range' &&
     sameSheet &&
     source.startRow <= target.endRow &&
     source.endRow >= target.startRow &&
