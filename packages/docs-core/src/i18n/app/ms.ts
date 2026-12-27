@@ -456,6 +456,7 @@ export const ms = {
   appReplacePlaceholder: 'Ganti dengan',
   appReplace: 'Ganti',
   appReplaceAll: 'Ganti Semua',
+  appReplaceLocked: 'Padanan dalam kawalan kandungan berkunci yang tidak diganti: {count}.',
   appReplacedCount: 'Diganti: {count}.',
   appStillElsewhere: 'Masih ada di tempat lain: {places}.',
   appUseWildcards: 'Guna kad bebas (? * [ ] < >)',
@@ -539,6 +540,8 @@ export const ms = {
   appDocsSaveAsUnsupported: 'Docs tidak dapat menyimpan sebagai {format}.',
   appDocsChangedWhileSaving: 'Dokumen berubah semasa disimpan. Simpan semula.',
   appDocsSaveNotReady: 'Dokumen belum sedia untuk disimpan.',
+  appControlContentLocked: 'Kawalan kandungan ini dikunci, jadi kandungannya tidak boleh diubah.',
+  appControlDeleteLocked: 'Kawalan kandungan ini dikunci, jadi ia tidak boleh dipadamkan.',
   appDocsCellControlMoved:
     'Perubahan pada sel jadual ini akan menghilangkan kawalan kandungan di dalamnya, maka dokumen tidak disimpan. Buat asal perubahan dan simpan semula.',
   appDocsFieldLost:

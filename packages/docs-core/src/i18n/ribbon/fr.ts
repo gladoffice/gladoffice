@@ -952,6 +952,8 @@ export const fr = {
   ribbonRowHeightIs: 'La hauteur est',
   ribbonReadOnlyEdit:
     'Le document est en lecture seule ; les tableaux ne peuvent pas être modifiés',
+  ribbonNestedUntracked:
+    'Le suivi des modifications n’enregistre pas les modifications dans les tableaux imbriqués.',
   ribbonCellLocked:
     'Cette cellule de tableau ne peut pas être modifiée ici, car elle contient un autre tableau ou des modifications suivies. Les modifications suivies peuvent d’abord être acceptées ou refusées.',
   ribbonCellMarks:

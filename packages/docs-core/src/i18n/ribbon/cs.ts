@@ -935,6 +935,7 @@ export const cs = {
   ribbonSelectCell: 'Vybrat buňku',
   ribbonRowHeightIs: 'Výška řádku je',
   ribbonReadOnlyEdit: 'Dokument je jen pro čtení; tabulky nelze měnit',
+  ribbonNestedUntracked: 'Sledování změn nezaznamenává úpravy ve vnořených tabulkách.',
   ribbonCellLocked:
     'Tuto buňku tabulky zde nelze upravit, protože obsahuje další tabulku nebo sledované změny. Sledované změny lze nejprve přijmout nebo odmítnout.',
   ribbonCellMarks:

@@ -459,6 +459,8 @@ export const ru = {
   appReplacePlaceholder: 'Заменить на',
   appReplace: 'Заменить',
   appReplaceAll: 'Заменить все',
+  appReplaceLocked:
+    'Не заменено совпадений в заблокированных элементах управления содержимым: {count}.',
   appReplacedCount: 'Заменено: {count}.',
   appStillElsewhere: 'Еще есть в других местах: {places}.',
   appUseWildcards: 'Подстановочные знаки (? * [ ] < >)',
@@ -541,6 +543,10 @@ export const ru = {
   appDocsSaveAsUnsupported: 'Редактор документов не может сохранить файл в формате {format}.',
   appDocsChangedWhileSaving: 'Документ изменился во время сохранения. Сохраните его ещё раз.',
   appDocsSaveNotReady: 'Документ ещё не готов к сохранению.',
+  appControlContentLocked:
+    'Этот элемент управления содержимым заблокирован, поэтому его содержимое нельзя изменить.',
+  appControlDeleteLocked:
+    'Этот элемент управления содержимым заблокирован, поэтому его нельзя удалить.',
   appDocsCellControlMoved:
     'При таком изменении ячейки таблицы её элемент управления содержимым был бы потерян, поэтому документ не сохранён. Отмените изменение и сохраните документ ещё раз.',
   appDocsFieldLost:

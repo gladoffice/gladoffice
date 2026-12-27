@@ -463,6 +463,8 @@ export const nl = {
   appReplacePlaceholder: 'Vervangen door',
   appReplace: 'Vervangen',
   appReplaceAll: 'Alles vervangen',
+  appReplaceLocked:
+    'Niet vervangen overeenkomsten in vergrendelde inhoudsbesturingselementen: {count}.',
   appReplacedCount: 'Vervangen: {count}.',
   appStillElsewhere: 'Staat nog op andere plaatsen: {places}.',
   appUseWildcards: 'Jokertekens gebruiken (? * [ ] < >)',
@@ -547,6 +549,10 @@ export const nl = {
   appDocsSaveAsUnsupported: 'Docs kan niet opslaan als {format}.',
   appDocsChangedWhileSaving: 'Het document is gewijzigd tijdens het opslaan. Sla opnieuw op.',
   appDocsSaveNotReady: 'Het document is nog niet klaar om te worden opgeslagen.',
+  appControlContentLocked:
+    'Dit inhoudsbesturingselement is vergrendeld, dus de inhoud ervan kan niet worden gewijzigd.',
+  appControlDeleteLocked:
+    'Dit inhoudsbesturingselement is vergrendeld, dus het kan niet worden verwijderd.',
   appDocsCellControlMoved:
     'Door deze wijziging zou het inhoudsbesturingselement in de tabelcel verloren gaan. Het document is daarom niet opgeslagen. Maak de wijziging ongedaan en sla opnieuw op.',
   appDocsFieldLost:

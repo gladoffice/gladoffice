@@ -942,6 +942,7 @@ export const ms = {
   ribbonSelectCell: 'Pilih Sel',
   ribbonRowHeightIs: 'Ketinggian baris ialah',
   ribbonReadOnlyEdit: 'Dokumen baca sahaja; jadual tidak boleh diubah',
+  ribbonNestedUntracked: 'Jejak Perubahan tidak merekodkan suntingan dalam jadual tersarang.',
   ribbonCellLocked:
     'Sel jadual ini tidak boleh diedit di sini kerana mengandungi jadual lain atau perubahan yang dijejak. Perubahan yang dijejak boleh diterima atau ditolak dahulu.',
   ribbonCellMarks:

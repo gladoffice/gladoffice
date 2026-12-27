@@ -952,6 +952,7 @@ export const ja = {
   ribbonSelectCell: 'セルの選択',
   ribbonRowHeightIs: '行の高さ',
   ribbonReadOnlyEdit: 'ドキュメントは読み取り専用のため表を変更できません',
+  ribbonNestedUntracked: '入れ子になった表の編集は、変更履歴に記録されません。',
   ribbonCellLocked:
     'このセルには別の表または変更履歴が含まれているため、ここでは編集できません。変更履歴は、先に承諾するか元に戻すことができます。',
   ribbonCellMarks:

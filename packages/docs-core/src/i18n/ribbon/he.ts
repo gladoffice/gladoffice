@@ -926,6 +926,7 @@ export const he = {
   ribbonSelectCell: 'בחר תא',
   ribbonRowHeightIs: 'גובה השורה הוא',
   ribbonReadOnlyEdit: 'המסמך לקריאה בלבד; לא ניתן לשנות טבלאות',
+  ribbonNestedUntracked: 'מעקב אחר שינויים אינו מתעד עריכות בטבלאות מקוננות.',
   ribbonCellLocked:
     'לא ניתן לערוך כאן את תא הטבלה הזה, כי הוא מכיל טבלה נוספת או שינויים במעקב. אפשר לקבל או לדחות תחילה את השינויים במעקב.',
   ribbonCellMarks:

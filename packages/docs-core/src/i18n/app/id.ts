@@ -455,6 +455,7 @@ export const id = {
   appReplacePlaceholder: 'Ganti dengan',
   appReplace: 'Ganti',
   appReplaceAll: 'Ganti Semua',
+  appReplaceLocked: 'Kecocokan dalam kontrol konten terkunci yang tidak diganti: {count}.',
   appReplacedCount: 'Diganti: {count}.',
   appStillElsewhere: 'Masih ada di tempat lain: {places}.',
   appUseWildcards: 'Gunakan wildcard (? * [ ] < >)',
@@ -537,6 +538,8 @@ export const id = {
   appDocsSaveAsUnsupported: 'Editor Dokumen tidak dapat menyimpan sebagai {format}.',
   appDocsChangedWhileSaving: 'Dokumen berubah saat disimpan. Simpan lagi.',
   appDocsSaveNotReady: 'Dokumen belum siap disimpan.',
+  appControlContentLocked: 'Kontrol konten ini terkunci, sehingga isinya tidak dapat diubah.',
+  appControlDeleteLocked: 'Kontrol konten ini terkunci, sehingga tidak dapat dihapus.',
   appDocsCellControlMoved:
     'Perubahan pada sel tabel ini akan menghilangkan kontrol konten di dalamnya, sehingga dokumen tidak disimpan. Urungkan perubahan lalu simpan lagi.',
   appDocsFieldLost:

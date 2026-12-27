@@ -462,6 +462,8 @@ export const fr = {
   appReplacePlaceholder: 'Remplacer par',
   appReplace: 'Remplacer',
   appReplaceAll: 'Remplacer tout',
+  appReplaceLocked:
+    'Correspondances non remplacées car situées dans des contrôles de contenu verrouillés\u00a0: {count}.',
   appReplacedCount: 'Remplacements : {count}.',
   appStillElsewhere: 'Toujours présent ailleurs : {places}.',
   appUseWildcards: 'Utiliser les caractères génériques (? * [ ] < >)',
@@ -547,6 +549,10 @@ export const fr = {
   appDocsChangedWhileSaving:
     'Le document a été modifié pendant l’enregistrement. Enregistrez à nouveau.',
   appDocsSaveNotReady: 'Le document n’est pas encore prêt à être enregistré.',
+  appControlContentLocked:
+    'Ce contrôle de contenu est verrouillé\u00a0; son contenu ne peut donc pas être modifié.',
+  appControlDeleteLocked:
+    'Ce contrôle de contenu est verrouillé\u00a0; il ne peut donc pas être supprimé.',
   appDocsCellControlMoved:
     'Cette modification d’une cellule de tableau supprimerait le contrôle de contenu qu’elle contient. Le document n’a pas été enregistré : annulez la modification et enregistrez-le à nouveau.',
   appDocsFieldLost:

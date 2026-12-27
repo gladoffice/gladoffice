@@ -476,6 +476,7 @@ export const ko = {
   appReplacePlaceholder: '바꿀 내용',
   appReplace: '바꾸기',
   appReplaceAll: '모두 바꾸기',
+  appReplaceLocked: '일치 항목 {count}개는 잠긴 콘텐츠 컨트롤에 있어 바꾸지 않았습니다.',
   appReplacedCount: '{count}개를 바꿨습니다.',
   appStillElsewhere: '다른 위치에 아직 남아 있음: {places}.',
   appUseWildcards: '와일드카드 사용(? * [ ] < >)',
@@ -559,6 +560,8 @@ export const ko = {
   appDocsSaveAsUnsupported: 'Docs에서 {format}(으)로 저장할 수 없습니다.',
   appDocsChangedWhileSaving: '저장하는 동안 문서가 변경되었습니다. 다시 저장하세요.',
   appDocsSaveNotReady: '문서를 아직 저장할 수 없습니다.',
+  appControlContentLocked: '이 콘텐츠 컨트롤은 잠겨 있어 내용을 변경할 수 없습니다.',
+  appControlDeleteLocked: '이 콘텐츠 컨트롤은 잠겨 있어 삭제할 수 없습니다.',
   appDocsCellControlMoved:
     '이 변경을 적용하면 표 셀에 있는 콘텐츠 컨트롤이 사라지므로 문서를 저장하지 않았습니다. 변경을 실행 취소한 뒤 다시 저장하세요.',
   appDocsFieldLost:

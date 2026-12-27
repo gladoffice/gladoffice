@@ -453,6 +453,7 @@ export const hi = {
   appReplacePlaceholder: 'इससे बदलें',
   appReplace: 'बदलें',
   appReplaceAll: 'सभी बदलें',
+  appReplaceLocked: 'लॉक किए गए सामग्री नियंत्रणों में होने के कारण न बदले गए मिलान: {count}।',
   appReplacedCount: 'बदले गए: {count}।',
   appStillElsewhere: 'अन्य जगहों पर अब भी मौजूद: {places}।',
   appUseWildcards: 'वाइल्डकार्ड का उपयोग करें (? * [ ] < >)',
@@ -535,6 +536,8 @@ export const hi = {
   appDocsSaveAsUnsupported: 'Docs {format} के रूप में सहेज नहीं सकता।',
   appDocsChangedWhileSaving: 'सहेजते समय दस्तावेज़ बदल गया। फिर से सहेजें।',
   appDocsSaveNotReady: 'दस्तावेज़ अभी सहेजने के लिए तैयार नहीं है।',
+  appControlContentLocked: 'यह सामग्री नियंत्रण लॉक है, इसलिए इसकी सामग्री बदली नहीं जा सकती।',
+  appControlDeleteLocked: 'यह सामग्री नियंत्रण लॉक है, इसलिए इसे हटाया नहीं जा सकता।',
   appDocsCellControlMoved:
     'तालिका के इस सेल में किए गए बदलाव से इसमें मौजूद सामग्री नियंत्रण हट जाएगा, इसलिए दस्तावेज़ सहेजा नहीं गया। बदलाव पूर्ववत करें और फिर से सहेजें।',
   appDocsFieldLost:

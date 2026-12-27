@@ -448,6 +448,7 @@ export const ar = {
   appReplacePlaceholder: 'استبدال بـ',
   appReplace: 'استبدال',
   appReplaceAll: 'استبدال الكل',
+  appReplaceLocked: 'عدد التطابقات التي لم تُستبدل لوجودها في عناصر تحكم بالمحتوى مقفلة: {count}.',
   appReplacedCount: 'عدد الاستبدالات: {count}.',
   appStillElsewhere: 'لا يزال موجودًا في أماكن أخرى: {places}.',
   appUseWildcards: 'استخدام أحرف البدل (? * [ ] < >)',
@@ -526,6 +527,8 @@ export const ar = {
   appDocsSaveAsUnsupported: 'لا يستطيع محرر المستندات الحفظ بصيغة {format}.',
   appDocsChangedWhileSaving: 'تغيّر المستند أثناء الحفظ. احفظه مرة أخرى.',
   appDocsSaveNotReady: 'المستند ليس جاهزًا للحفظ بعد.',
+  appControlContentLocked: 'عنصر التحكم بالمحتوى هذا مقفل، لذا لا يمكن تغيير محتواه.',
+  appControlDeleteLocked: 'عنصر التحكم بالمحتوى هذا مقفل، لذا لا يمكن حذفه.',
   appDocsCellControlMoved:
     'لم يُحفظ المستند لأن هذا التغيير في خلية الجدول سيؤدي إلى فقدان عنصر التحكم بالمحتوى الموجود فيها. تراجع عن التغيير واحفظ المستند مجددًا.',
   appDocsFieldLost:

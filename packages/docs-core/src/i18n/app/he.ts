@@ -447,6 +447,7 @@ export const he = {
   appReplacePlaceholder: 'החלפה ב',
   appReplace: 'החלפה',
   appReplaceAll: 'החלפת הכול',
+  appReplaceLocked: 'התאמות בפקדי תוכן נעולים שלא הוחלפו: {count}.',
   appReplacedCount: 'הוחלפו: {count}.',
   appStillElsewhere: 'עדיין מופיע במקומות אחרים: {places}.',
   appUseWildcards: 'שימוש בתווים כלליים (? * [ ] < >)',
@@ -523,6 +524,8 @@ export const he = {
   appDocsSaveAsUnsupported: 'עורך המסמכים אינו יכול לשמור בפורמט {format}.',
   appDocsChangedWhileSaving: 'המסמך השתנה במהלך השמירה. שמור שוב.',
   appDocsSaveNotReady: 'המסמך עדיין לא מוכן לשמירה.',
+  appControlContentLocked: 'פקד התוכן הזה נעול, ולכן לא ניתן לשנות את תוכנו.',
+  appControlDeleteLocked: 'פקד התוכן הזה נעול, ולכן לא ניתן למחוק אותו.',
   appDocsCellControlMoved:
     'השינוי הזה בתא הטבלה יגרום לאובדן פקד התוכן שבתא, ולכן המסמך לא נשמר. יש לבטל את השינוי ולשמור שוב.',
   appDocsFieldLost:

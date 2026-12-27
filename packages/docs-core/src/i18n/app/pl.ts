@@ -459,6 +459,7 @@ export const pl = {
   appReplacePlaceholder: 'Zamień na',
   appReplace: 'Zamień',
   appReplaceAll: 'Zamień wszystko',
+  appReplaceLocked: 'Niezamienione dopasowania w zablokowanych kontrolkach zawartości: {count}.',
   appReplacedCount: 'Zamieniono: {count}.',
   appStillElsewhere: 'Nadal występuje w innych miejscach: {places}.',
   appUseWildcards: 'Użyj symboli wieloznacznych (? * [ ] < >)',
@@ -543,6 +544,9 @@ export const pl = {
   appDocsSaveAsUnsupported: 'Docs nie może zapisać jako {format}.',
   appDocsChangedWhileSaving: 'Dokument zmienił się podczas zapisywania. Zapisz ponownie.',
   appDocsSaveNotReady: 'Dokument nie jest jeszcze gotowy do zapisania.',
+  appControlContentLocked:
+    'Ta kontrolka zawartości jest zablokowana, więc nie można zmienić jej zawartości.',
+  appControlDeleteLocked: 'Ta kontrolka zawartości jest zablokowana, więc nie można jej usunąć.',
   appDocsCellControlMoved:
     'Ta zmiana w komórce tabeli usunęłaby znajdującą się w niej kontrolkę zawartości, dlatego dokument nie został zapisany. Cofnij zmianę i zapisz ponownie.',
   appDocsFieldLost:

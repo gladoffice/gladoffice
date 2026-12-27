@@ -946,6 +946,7 @@ export const nl = {
   ribbonSelectCell: 'Cel selecteren',
   ribbonRowHeightIs: 'Rijhoogte is',
   ribbonReadOnlyEdit: 'Het document is alleen-lezen; tabellen kunnen niet worden gewijzigd',
+  ribbonNestedUntracked: 'Wijzigingen bijhouden legt bewerkingen in geneste tabellen niet vast.',
   ribbonCellLocked:
     'Deze tabelcel kan hier niet worden bewerkt, omdat ze een andere tabel of bijgehouden wijzigingen bevat. Bijgehouden wijzigingen kunnen eerst worden geaccepteerd of geweigerd.',
   ribbonCellMarks:

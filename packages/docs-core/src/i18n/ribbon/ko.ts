@@ -952,6 +952,7 @@ export const ko = {
   ribbonSelectCell: '셀 선택',
   ribbonRowHeightIs: '행 높이',
   ribbonReadOnlyEdit: '문서가 읽기 전용이어서 표를 변경할 수 없습니다',
+  ribbonNestedUntracked: '중첩된 표의 편집 내용은 변경 내용 추적에 기록되지 않습니다.',
   ribbonCellLocked:
     '이 표 셀에는 다른 표나 추적된 변경 내용이 있어 여기서 편집할 수 없습니다. 추적된 변경 내용은 먼저 적용하거나 거부할 수 있습니다.',
   ribbonCellMarks: '이 표 셀에는 각주 번호, 수식 또는 윗주가 있어 여기서 편집할 수 없습니다.',

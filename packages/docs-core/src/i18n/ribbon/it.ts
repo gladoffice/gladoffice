@@ -951,6 +951,7 @@ export const it = {
   ribbonSelectCell: 'Seleziona cella',
   ribbonRowHeightIs: 'L’altezza della riga è',
   ribbonReadOnlyEdit: 'Il documento è di sola lettura; le tabelle non possono essere modificate',
+  ribbonNestedUntracked: 'Le revisioni non registrano le modifiche nelle tabelle nidificate.',
   ribbonCellLocked:
     'Questa cella di tabella non può essere modificata qui perché contiene un’altra tabella o revisioni. Le revisioni possono prima essere accettate o rifiutate.',
   ribbonCellMarks:

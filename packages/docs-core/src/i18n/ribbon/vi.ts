@@ -936,6 +936,7 @@ export const vi = {
   ribbonSelectCell: 'Chọn ô',
   ribbonRowHeightIs: 'Chiều cao hàng là',
   ribbonReadOnlyEdit: 'Tài liệu ở chế độ chỉ đọc; không thể thay đổi bảng',
+  ribbonNestedUntracked: 'Theo dõi thay đổi không ghi lại các chỉnh sửa trong bảng lồng nhau.',
   ribbonCellLocked:
     'Không thể chỉnh sửa ô bảng này tại đây vì ô chứa một bảng khác hoặc các thay đổi được theo dõi. Bạn có thể chấp nhận hoặc từ chối các thay đổi được theo dõi trước.',
   ribbonCellMarks:

@@ -942,6 +942,7 @@ export const pl = {
   ribbonSelectCell: 'Zaznacz komórkę',
   ribbonRowHeightIs: 'Wysokość wiersza to',
   ribbonReadOnlyEdit: 'Dokument jest tylko do odczytu; tabel nie można zmieniać',
+  ribbonNestedUntracked: 'Śledzenie zmian nie rejestruje edycji w tabelach zagnieżdżonych.',
   ribbonCellLocked:
     'Tej komórki tabeli nie można tu edytować, ponieważ zawiera inną tabelę lub śledzone zmiany. Śledzone zmiany można najpierw zaakceptować lub odrzucić.',
   ribbonCellMarks:

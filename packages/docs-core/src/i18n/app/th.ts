@@ -452,6 +452,7 @@ export const th = {
   appReplacePlaceholder: 'แทนที่ด้วย',
   appReplace: 'แทนที่',
   appReplaceAll: 'แทนที่ทั้งหมด',
+  appReplaceLocked: 'มี {count} รายการที่ตรงกันอยู่ในตัวควบคุมเนื้อหาที่ล็อกไว้ จึงไม่ได้แทนที่',
   appReplacedCount: 'แทนที่แล้ว {count} รายการ',
   appStillElsewhere: 'ยังมีอยู่ในตำแหน่งอื่น: {places}',
   appUseWildcards: 'ใช้อักขระตัวแทน (? * [ ] < >)',
@@ -530,6 +531,8 @@ export const th = {
   appDocsSaveAsUnsupported: 'ตัวแก้ไขเอกสารไม่สามารถบันทึกเป็น {format} ได้',
   appDocsChangedWhileSaving: 'เอกสารมีการเปลี่ยนแปลงระหว่างบันทึก โปรดบันทึกอีกครั้ง',
   appDocsSaveNotReady: 'เอกสารยังไม่พร้อมสำหรับการบันทึก',
+  appControlContentLocked: 'ตัวควบคุมเนื้อหานี้ถูกล็อกไว้ จึงเปลี่ยนเนื้อหาไม่ได้',
+  appControlDeleteLocked: 'ตัวควบคุมเนื้อหานี้ถูกล็อกไว้ จึงลบไม่ได้',
   appDocsCellControlMoved:
     'การแก้ไขเซลล์ตารางนี้จะทำให้ตัวควบคุมเนื้อหาในเซลล์หายไป จึงไม่ได้บันทึกเอกสาร ให้เลิกทำการแก้ไขแล้วบันทึกอีกครั้ง',
   appDocsFieldLost:

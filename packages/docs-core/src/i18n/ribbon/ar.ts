@@ -933,6 +933,7 @@ export const ar = {
   ribbonSelectCell: 'تحديد الخلية',
   ribbonRowHeightIs: 'ارتفاع الصف',
   ribbonReadOnlyEdit: 'المستند للقراءة فقط؛ لا يمكن تغيير الجداول',
+  ribbonNestedUntracked: 'لا يسجّل تعقب التغييرات التعديلات في الجداول المتداخلة.',
   ribbonCellLocked:
     'لا يمكن تحرير خلية الجدول هذه هنا لأنها تحتوي على جدول آخر أو تغييرات متعقبة. يمكن قبول التغييرات المتعقبة أو رفضها أولًا.',
   ribbonCellMarks:

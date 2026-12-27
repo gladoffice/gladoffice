@@ -941,6 +941,7 @@ export const pt = {
   ribbonSelectCell: 'Selecionar célula',
   ribbonRowHeightIs: 'A altura da linha é',
   ribbonReadOnlyEdit: 'O documento é somente leitura; as tabelas não podem ser alteradas',
+  ribbonNestedUntracked: 'O controle de alterações não registra edições em tabelas aninhadas.',
   ribbonCellLocked:
     'Esta célula de tabela não pode ser editada aqui porque contém outra tabela ou alterações controladas. As alterações controladas podem ser aceitas ou rejeitadas antes.',
   ribbonCellMarks:

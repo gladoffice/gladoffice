@@ -948,6 +948,8 @@ export const de = {
   ribbonSelectCell: 'Zelle auswählen',
   ribbonRowHeightIs: 'Zeilenhöhe ist',
   ribbonReadOnlyEdit: 'Das Dokument ist schreibgeschützt; Tabellen können nicht geändert werden',
+  ribbonNestedUntracked:
+    '„Änderungen nachverfolgen“ zeichnet Bearbeitungen in verschachtelten Tabellen nicht auf.',
   ribbonCellLocked:
     'Diese Tabellenzelle kann hier nicht bearbeitet werden, weil sie eine weitere Tabelle oder nachverfolgte Änderungen enthält. Nachverfolgte Änderungen können zuerst angenommen oder abgelehnt werden.',
   ribbonCellMarks:
