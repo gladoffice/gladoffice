@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { spawnSync } from 'node:child_process'
 import * as fs from 'node:fs'
 import { join } from 'node:path'
 import { expect, it, vi } from 'vitest'
@@ -168,4 +169,30 @@ it('a full disk leaves the workbook intact and reports the output path', async (
     message: expect.stringContaining(file),
   })
   expect(save.code).toBe(2)
+})
+
+const source = ['--import', 'tsx', '--input-type=module', '-e']
+it.runIf(process.platform === 'linux')('a signal during a save leaves no temporary file', () => {
+  const dir = tempDir()
+  for (const signal of ['SIGINT', 'SIGTERM']) {
+    const script = `
+      import fs from 'node:fs'
+      import { syncBuiltinESMExports } from 'node:module'
+      import { writeOutput } from './src/fs.ts'
+      const sync = fs.fsyncSync
+      fs.fsyncSync = fd => { sync(fd); process.kill(process.pid, '${signal}') }
+      syncBuiltinESMExports()
+      writeOutput(process.argv[1], 'saved')
+    `
+    const child = spawnSync(process.execPath, [...source, script, join(dir, 'a.txt')])
+    expect(child.signal).toBe(signal)
+    expect(fs.readdirSync(dir)).toEqual(['a.txt'])
+  }
+})
+it.runIf(process.platform === 'linux')('a closed pipe ends quietly', () => {
+  const help = "import {main} from './src/cli.ts'; main(['--help'])"
+  const pipe = ['-o', 'pipefail', '-c', '"$@" | head -n 0', 'bash']
+  const child = spawnSync('bash', [...pipe, process.execPath, ...source, help])
+  expect(child.stderr.toString()).toBe('')
+  expect(child.status).toBe(141)
 })

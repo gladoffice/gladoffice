@@ -573,6 +573,8 @@ cut-out ops, which the command line refuses`, apps/web/tests/control.test.ts). `
   exit 0 with their findings and `detail.counts`; a script gates on `counts.error`, or
   passes `--fail-on error|warning|info` and the checker exits 5 when a finding reaches
   that level, the output unchanged ([ai.md](ai.md#checks-for-scripts-and-ci-owner-decision-2026-11-24)).
+- SIGINT and SIGTERM wait for the save to finish (`a signal during a save leaves no temporary file`).
+- On Linux, EPIPE changes only success to 141 (128 + SIGPIPE, `a closed pipe ends quietly`).
 
 Every error code has exactly one exit code (`EXIT_CODES`, `packages/cli/src/result.ts`;
 a `CliError` takes its exit code from it, so a code never sits under two):

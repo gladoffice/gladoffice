@@ -332,6 +332,13 @@ export function writeOutput(
       reason: 'not_writable',
       suggestion: 'choose another --out path, or make the file writable',
     })
+  // Node dispatches signals after the synchronous rename or cleanup. Let servers keep their handlers.
+  for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+    if (process.listenerCount(signal)) continue
+    const stop = () => process.kill(process.pid, signal)
+    process.once(signal, stop)
+    setImmediate(() => process.off(signal, stop)).unref()
+  }
   try {
     const fd = openSync(tmp, 'wx', mode)
     try {

@@ -404,7 +404,10 @@ function globalHelp(registry: CommandRegistry): string {
 export function main(argv: readonly string[]): void {
   // stdout is async on a pipe: exiting right after write() drops everything past the
   // 64 KiB pipe buffer, so a `--json` consumer would see a cut JSON object
-  const exit = (code: number) => process.stdout.write('', () => process.exit(code))
+  const exit = (code: number) =>
+    process.stdout.write('', (err) =>
+      process.exit(code || (err && 'code' in err && err.code === 'EPIPE' ? 141 : 0)),
+    )
   runCli(argv).then(exit, (err) => {
     process.stderr.write(
       `gladoffice: ${err instanceof Error ? (err.stack ?? err.message) : String(err)}\n`,
