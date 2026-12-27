@@ -608,7 +608,10 @@ exports as an HTML page`.
   (`text around a table is not dropped: the clipboard pastes as its text`). As built: the HTML's table wins over
   the TSV and over the picture Excel also puts on the clipboard (one table, not two); the
   HTML is parsed into an inert document and only cell text (`<br>` and blocks as line
-  breaks) and `colspan`/`rowspan` (as merged cells) are read. Elements copied on the canvas
+  breaks) and `colspan`/`rowspan` (as merged cells) are read. A merge stops at the end of
+  its row group (`a pasted row span ends with its row group`). Inline `white-space: pre-wrap`
+  keeps tabs and line breaks, and consecutive `<br>` elements keep blank lines
+  (`pasted cells keep pre-wrapped text and consecutive breaks`). Elements copied on the canvas
   mark the system clipboard (`application/x-gladoffice-elements`), so the editor's own
   copy wins over an older table there. `slides/paste-route.ts` decides synchronously;
   the parser `slides/paste-table.ts` loads on the paste that needs it.

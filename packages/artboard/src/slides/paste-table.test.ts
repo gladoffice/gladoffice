@@ -60,6 +60,31 @@ describe('paste a table', () => {
     ).toBe('own')
   })
 
+  it('a pasted row span ends with its row group', () => {
+    const html =
+      '<table><tbody><tr><th rowspan="0">North</th><td>A</td></tr>' +
+      '<tr><td>B</td></tr></tbody><tbody><tr><th>South</th><td>C</td></tr></tbody></table>'
+    const table = createPastedTable(tableFromClipboard(html, '', true)!, deck)
+    expect(table.rows.map((row) => row.cells)).toEqual([
+      [{ text: 'North', rowSpan: 2 }, { text: 'A' }],
+      [{ text: '', merged: true }, { text: 'B' }],
+      [{ text: 'South' }, { text: 'C' }],
+    ])
+  })
+
+  it('pasted cells keep pre-wrapped text and consecutive breaks', () => {
+    const html =
+      '<table><tr><td style="white-space: pre-wrap"><span>A\nB\tC</span></td>' +
+      '<td dir="rtl">سلام<br><br>ب</td><td><p>First<br></p>\n<p>Second</p></td><td><br></td></tr></table>'
+    const table = createPastedTable(tableFromClipboard(html, '', true)!, deck)
+    expect(table.rows[0]!.cells.map((cell) => cell.text)).toEqual([
+      'A\nB\tC',
+      'سلام\n\nب',
+      'First\nSecond',
+      '',
+    ])
+  })
+
   it('text around a table is not dropped: the clipboard pastes as its text', () => {
     const table = '<table><tr><td>a</td><td>b</td></tr><tr><td>1</td><td>2</td></tr></table>'
     const text = 'a\tb\n1\t2\n'
