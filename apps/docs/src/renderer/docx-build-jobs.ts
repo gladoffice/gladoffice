@@ -24,6 +24,8 @@ export interface DocxBuildRequest extends DocxBuildInput {
 export interface PostedDocxBuild extends DocxBuildInput {
   parsedId: number
   parsed?: ParsedDocFull
+  /** a worker cannot read it (docs/spec/shell.md, Region) */
+  region: string
 }
 
 export type DocxBuildResult =

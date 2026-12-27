@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { ParsedDocFull } from '@gladoffice/docx-engine'
 import { readDocxFontEmbedding } from '@gladoffice/docs-core/font-embed/docx'
+import { setRegionMark } from '@gladoffice/platform/region'
 import type { CallContext } from '@gladoffice/platform/timed-worker'
 import { runDocxBuild, type DocxBuildResult, type PostedDocxBuild } from './docx-build-jobs'
 import type { OpenedFontEmbedding } from './font-embed-save'
@@ -10,7 +11,8 @@ const PARSED_CACHE_SIZE = 3
 export function createDocxBuildHandler() {
   const cache = new Map<number, { parsed: ParsedDocFull; fontEmbedding?: OpenedFontEmbedding }>()
   return async (request: PostedDocxBuild, call: CallContext): Promise<DocxBuildResult> => {
-    const { parsedId, parsed: incoming, ...input } = request
+    const { parsedId, parsed: incoming, region, ...input } = request
+    setRegionMark('region', region)
     let entry = cache.get(parsedId)
     if (incoming) {
       entry = { parsed: incoming }

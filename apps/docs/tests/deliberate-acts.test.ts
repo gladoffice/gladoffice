@@ -65,6 +65,7 @@ async function save(
       {
         parsedId: 1,
         parsed,
+        region: 'US',
         saveBlocks: plan.saveBlocks,
         options: options ?? {},
         pmJson: { type: 'doc', content: [] },

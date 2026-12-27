@@ -91,7 +91,7 @@ class FakeWorker {
 
 async function onPage() {
   vi.resetModules()
-  vi.stubGlobal('document', {})
+  vi.stubGlobal('document', { documentElement: { dataset: { region: 'FR' } } })
   vi.stubGlobal('Worker', FakeWorker)
   return {
     ...(await import('../src/renderer/docx-build-off-thread')),
@@ -232,6 +232,8 @@ it('the parsed document goes to the save worker once', async () => {
   const second = await buildDocxOffThread(request)
   const worker = FakeWorker.instances[0]!
   expect(worker.requests.map(({ parsed }) => !!parsed)).toEqual([true, false])
+  // a date in a bound control is read and written in the Region's language
+  expect(worker.requests.map(({ region }) => region)).toEqual(['FR', 'FR'])
   expect(worker.transfers).toEqual([1, 1])
   expect(second).toEqual(first)
   expect(request.parsed.internal.originalBytes).toEqual(first.bytes)
@@ -389,7 +391,7 @@ describe('the fields of a document saved in the worker', () => {
     const pmJson = blocksToPmDoc(parsed.blocks)
     /** saved as the app does; `fault` changes what the writer is given */
     const save = async (fault?: (blocks: SavePlan['saveBlocks']) => SavePlan['saveBlocks']) => {
-      vi.stubGlobal('document', {})
+      vi.stubGlobal('document', { documentElement: { dataset: { region: 'FR' } } })
       vi.stubGlobal('Worker', FakeWorker)
       vi.resetModules()
       const { ctx, state } = fileActionContext(editorOf(pmJson))

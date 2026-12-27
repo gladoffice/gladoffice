@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { ParsedDocFull } from '@gladoffice/docx-engine'
+import { region } from '@gladoffice/platform/region'
 import { createTimedWorker } from '@gladoffice/platform/timed-worker'
 import { snapshotDocxBuildInput } from './docx-build-input.svelte'
 import type { OpenedFontEmbedding } from './font-embed-save'
@@ -42,7 +43,7 @@ export async function buildDocxOffThread(
     entry = { id: ++nextId }
     documents.set(parsed, entry)
   }
-  const posted = { ...plain, parsedId: entry.id }
+  const posted = { ...plain, parsedId: entry.id, region: region() }
   const sendParsed = () => {
     const result = worker.run({ ...posted, parsed }, { signal })
     entry.generation = generation

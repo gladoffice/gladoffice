@@ -465,7 +465,7 @@ export const zh = {
   appReplacePlaceholder: '替换为',
   appReplace: '替换',
   appReplaceAll: '全部替换',
-  appReplaceLocked: '有 {count} 处匹配在锁定的内容控件中，未替换。',
+  appReplaceLocked: '有{count}处匹配在锁定的内容控件中，未替换。',
   appReplacedCount: '已替换{count}处。',
   appStillElsewhere: '其他位置仍有匹配项：{places}。',
   appUseWildcards: '使用通配符（? * [ ] < >）',
