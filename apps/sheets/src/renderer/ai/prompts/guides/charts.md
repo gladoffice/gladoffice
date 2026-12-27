@@ -17,10 +17,10 @@
 
 ## Editing an existing chart
 
-`{op:"editChart", chartPath:"xl/charts/chart1.xml", title?, chartType?, seriesColors?, legend?, dataLabels?, grouping?, axisTitles?, valueAxis?, seriesAxis?, trendlines?, seriesData?, switchRowColumn?}` — at least one property:
+`{op:"editChart", chartPath:"v1-2", title?, chartType?, seriesColors?, legend?, dataLabels?, grouping?, axisTitles?, valueAxis?, seriesAxis?, trendlines?, seriesData?, switchRowColumn?}` — at least one property:
 
 - To see which charts the workbook has, check the "Charts in the workbook" list from get_workbook_context: each entry gives the chartPath, current title, type, and owning sheetId. **chartPath must come from that list** — never invent one.
-- Charts that came with the file have chartPaths like `xl/charts/chart1.xml`; charts added this session and demo-workbook charts use the visual id from the list (like `added-chart-…` / `demo-chart-…`) as the chartPath and are equally editable.
+- Charts that came with the file use their visual id, such as `v1-2`; charts added this session and demo-workbook charts use the visual id from the list (like `added-chart-…` / `demo-chart-…`) as the chartPath and are equally editable.
 - `title`: chart title (≤255 characters)
 - `chartType`: "column" | "bar" | "line" | "area" | "pie" | "doughnut" — only charts with a **single plot area** can be converted between these; combo, scatter, and 3D charts do not support conversion (a type-conversion proposal is rejected at the preview stage) — in that case change only the title/colors or explain to the user
 - `seriesColors`: {"0":"#4472C4", "1":"#ED7D31"} — keys are series indices (strings), values are 6-digit hex

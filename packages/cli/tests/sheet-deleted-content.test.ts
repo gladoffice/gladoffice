@@ -26,7 +26,7 @@ async function visuals(file: string): Promise<Map<string, string>> {
   const visit = (value: unknown): void => {
     if (typeof value !== 'object' || value === null) return
     const { id, anchor } = value as { id?: unknown; anchor?: unknown }
-    if (String(id).startsWith('visual') && !found.has(String(anchor)))
+    if (/^v(?:isual-)?\d/.test(String(id)) && !found.has(String(anchor)))
       found.set(String(anchor), String(id))
     Object.values(value).forEach(visit)
   }

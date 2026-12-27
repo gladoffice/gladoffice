@@ -980,7 +980,7 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(pivot.json().detail.not_available).toContain('refreshPivot')
     const demo = await apply(out, [{ op: 'editChart', chartPath: 'added-chart-1', title: 'x' }])
     expect(demo.code).toBe(1)
-    expect(demo.json().message).toContain('xl/charts/chartN.xml')
+    expect(demo.json().message).toContain('no chart')
 
     expect(
       (await apply(out, [{ op: 'addChart', chartType: 'pie', dataRange: 'A1:B4' }])).code,
@@ -1007,16 +1007,19 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     ).toBe(0)
     const read = await run(['sheet', 'read', out, '--json'])
     const listed = read.json().detail.features.charts[0]
-    expect(listed).toMatchObject({ id: 'visual-1', path: 'xl/charts/chart1.xml' })
+    expect(listed).toMatchObject({
+      id: expect.stringMatching(/^v1-/),
+      path: 'xl/charts/chart1.xml',
+    })
     const byId = await apply(out, [
       { op: 'editChart', chartPath: listed.id, title: 'By id', dataLabels: 'value' },
     ])
     expect(byId.code).toBe(0)
     expect(byId.json().detail.plan.join('\n')).toContain('data labels value')
     expect((await parts(out)).get('xl/charts/chart1.xml')!).toContain('By id')
-    const unknown = await apply(out, [{ op: 'editChart', chartPath: 'visual-9', title: 'x' }])
+    const unknown = await apply(out, [{ op: 'editChart', chartPath: 'v1-9', title: 'x' }])
     expect(unknown.code).toBe(1)
-    expect(unknown.json().message).toContain('visual-1')
+    expect(unknown.json().message).toContain(listed.id)
   })
 
   // docs/spec/sheets-agent.md, Chart axes
@@ -1026,21 +1029,21 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
       (await apply(out, [{ op: 'addChart', chartType: 'line', dataRange: 'A1:C4' }])).code,
     ).toBe(0)
     const set = await apply(out, [
-      { op: 'editChart', chartPath: 'visual-1', valueAxis: { min: 0, max: 250 } },
+      { op: 'editChart', chartPath: 'xl/charts/chart1.xml', valueAxis: { min: 0, max: 250 } },
     ])
     expect(set.code, set.stdout).toBe(0)
     expect(set.json().detail.plan.join('\n')).toContain('value axis min 0, max 250')
     let chart = (await parts(out)).get('xl/charts/chart1.xml')!
     expect(chart).toMatch(/<c:valAx>[\s\S]*<c:scaling>[\s\S]*<c:max val="250"\/><c:min val="0"\/>/)
     const reset = await apply(out, [
-      { op: 'editChart', chartPath: 'visual-1', valueAxis: { max: null } },
+      { op: 'editChart', chartPath: 'xl/charts/chart1.xml', valueAxis: { max: null } },
     ])
     expect(reset.code, reset.stdout).toBe(0)
     chart = (await parts(out)).get('xl/charts/chart1.xml')!
     expect(chart).not.toContain('<c:max val=')
     expect(chart).toContain('<c:min val="0"/>')
     const bad = await apply(out, [
-      { op: 'editChart', chartPath: 'visual-1', valueAxis: { min: 5, max: 1 } },
+      { op: 'editChart', chartPath: 'xl/charts/chart1.xml', valueAxis: { min: 5, max: 1 } },
     ])
     expect(bad.code).toBe(1)
     expect(bad.json().message).toContain('min below max')
@@ -1054,7 +1057,7 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     const edited = await apply(out, [
       {
         op: 'editChart',
-        chartPath: 'visual-1',
+        chartPath: 'xl/charts/chart1.xml',
         valueAxis: { majorUnit: 50 },
         seriesAxis: { '1': 'secondary' },
         trendlines: { '0': 'linear' },
@@ -1070,7 +1073,7 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     const removed = await apply(out, [
       {
         op: 'editChart',
-        chartPath: 'visual-1',
+        chartPath: 'xl/charts/chart1.xml',
         seriesAxis: { '1': 'primary' },
         trendlines: { '0': 'none' },
       },
@@ -1080,7 +1083,12 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(back.match(/<c:lineChart>/g)).toHaveLength(1)
     expect(back).not.toContain('<c:trendline>')
     const pie = await apply(out, [
-      { op: 'editChart', chartPath: 'visual-1', chartType: 'pie', trendlines: { '0': 'linear' } },
+      {
+        op: 'editChart',
+        chartPath: 'xl/charts/chart1.xml',
+        chartType: 'pie',
+        trendlines: { '0': 'linear' },
+      },
     ])
     expect(pie.code).not.toBe(0)
   })

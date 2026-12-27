@@ -60,7 +60,6 @@ export type FileVisual = Omit<NonNullable<OpenedWorkbook['visuals']>[number], 'c
   chart?: FileChart
 }
 
-/** The visuals of a workbook by the id sheet read lists (visual-1). */
 export async function fileVisuals(path: string): Promise<Map<string, FileVisual>> {
   return withOpenWorkbook(path, async (_client, wb) => {
     const out = new Map<string, FileVisual>()

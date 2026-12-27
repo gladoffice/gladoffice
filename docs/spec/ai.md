@@ -2186,7 +2186,7 @@ and long chains`.
   does; `cells` entries and their `style` too. A `cells` style takes the style
   delta's fields and formatRange's `horizontalAlign`, `verticalAlign` and `border`;
   `type: "text"` writes a value starting with "=" as text. `editChart` takes the
-  chart id `sheet read` lists under `features.charts` (`visual-1`; the entry also
+  chart id `sheet read` lists under `features.charts` (`v1-2`; the entry also
   gives the part as `path`) or the chart part (`xl/charts/chart1.xml`). `sortRange`
   over rows with formulas moves the formulas whose references stay in their own row
   (a row total `=SUM(B2:D2)`, absolute references outside the sorted rows) with their

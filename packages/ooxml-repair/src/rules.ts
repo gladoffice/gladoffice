@@ -188,6 +188,7 @@ export function shapeIds(root: El, prefix: 'p' | 'xdr'): void {
   const again = new Set(fallbacks.flatMap((el) => walk(el)))
   for (const el of walk(root)) {
     if (!nv.test(el.name) || !el.name.startsWith(prefix + ':')) continue
+    if (el.parent?.name === 'p:spTree' && el.name === 'p:nvGrpSpPr') continue
     const label = again.has(el) && child(el, `${prefix}:cNvPr`)
     if (label && attr(label, 'id')) continue
     nextId(ensure(el, `${prefix}:cNvPr`, `<${prefix}:cNvPr/>`, true), 'Shape')

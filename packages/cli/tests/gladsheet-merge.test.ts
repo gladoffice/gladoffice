@@ -434,7 +434,9 @@ function content(files: GladsheetFiles): Map<string, string> {
       .replace(/^(#sheet .*?) part=\S+/m, '$1')
     out.set(/^#sheet name=("(?:[^"\\]|\\.)*"|\S+)/m.exec(text)?.[1] ?? path, text)
   }
-  for (const [kind, texts] of parts) out.set(kind, texts.sort().join('\n'))
+  // each new drawing gets a creation id of its own
+  const same = (xml: string) => xml.replace(/<a16:creationId\b[^>]*>/g, '')
+  for (const [kind, texts] of parts) out.set(kind, texts.map(same).sort().join('\n'))
   return out
 }
 

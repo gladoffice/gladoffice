@@ -12,11 +12,11 @@ import {
   type MutablePackage,
 } from '../gateway/xlsx-drawing-add'
 import {
-  ANCHOR_PATTERN,
   escapeRegExp,
   VisualEditError,
   type RemovedAnchorRelationship,
 } from '../gateway/xlsx-drawing-edit'
+import { ANCHOR_PATTERN } from './visual-ids'
 import { parseRelationships } from '../gateway/xlsx-sheets'
 
 const DRAWINGML = 'http://schemas.openxmlformats.org/drawingml/2006/main'

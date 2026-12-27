@@ -697,8 +697,10 @@ error in the range is refused, never plotted as 0`.
 
 Ships in Alpha (CLI/MCP parity SH2, 2026-12-06). `sheet apply` edits the Excel tables, shapes
 and visuals a workbook already holds, addressed by what `sheet read` lists: a table by its
-name (`features.tables`), a shape or picture by its id (`features.visuals`, `visual-3`), a
-chart by its id or part (`features.charts`). A group contributes its children only
+name (`features.tables`), a shape or picture by its id (`features.visuals`, `v1-3`), a
+chart by its id or part (`features.charts`). Ids combine the drawing number and the shape’s cNvPr id
+and append the final 12 hex digits of a creation id when present. A requested sheet limits lookup and the ids returned
+on a miss (`visual ids survive separate saves and stay on their sheet`). A group contributes its children only
 (`sheet read lists the shapes in a group without its frame`).
 
 - **Table rows and columns** are whole sheet rows and columns, as the editor inserts them:

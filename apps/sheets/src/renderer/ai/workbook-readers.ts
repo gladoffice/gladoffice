@@ -235,7 +235,7 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
           ? `id=${visual.id}, editable via editShape`
           : visual.id.startsWith('added-')
             ? 'added this session'
-            : 'came with the file, not modifiable by the AI'
+            : `id=${visual.id}, came with the file`
         const label =
           visual.kind === 'image'
             ? 'image'
@@ -341,6 +341,7 @@ export function getActiveSheetInfo(
       return { mode: 'none', sheetId: '', sheetName: '', knownAddresses: [], sheets: [] }
     const sheetId = worksheet.getSheetId()
     const loaded = state.loadedRanges.get(sheetId)
+    const objects = [...state.file.visuals, ...state.editJournal.visualAdds]
     const loadedRange = loaded
       ? `${columnLabel(loaded.startColumn)}${loaded.startRow + 1}:` +
         `${columnLabel(loaded.endColumn)}${loaded.endRow + 1}`
@@ -366,12 +367,11 @@ export function getActiveSheetInfo(
       selection,
       ...frozenFields,
       merges: worksheet.getMergedRanges().map((range) => range.getA1Notation()),
-      // Session-added charts have no chart part yet; their visual id
-      // doubles as the editChart path.
-      charts: [...state.file.visuals, ...state.editJournal.visualAdds]
+      visuals: objects,
+      charts: objects
         .filter((visual) => visual.kind === 'chart' && (visual.chartPath || visual.chart))
         .map((visual) => ({
-          path: visual.chartPath ?? visual.id,
+          path: visual.id,
           title: visual.chart?.title ?? '',
           types: visual.chart?.chartTypes.join('+') ?? '',
           sheetId: visual.sheetId,

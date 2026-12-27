@@ -38,7 +38,7 @@ import type { PathContext } from '../fs'
 import { classifyOpError, RESEND } from '../op-errors'
 import { CliError, EXIT, type ErrorHints, type ErrorReason } from '../result'
 import { didYouMean, sheetNotFoundHints } from '../suggest'
-import { computedValues, fileVisuals, type FileChart, type FileVisual } from './xlsx'
+import { computedValues, fileVisuals, type FileVisual } from './xlsx'
 import { fileTables, findFileVisual, rowColumnOp, TABLE_OPS } from './xlsx-file-objects'
 import {
   assertDuplicateSourceUntouched,
@@ -90,59 +90,7 @@ export const OP_REJECTED: ErrorHints = {
   reason: 'op_rejected',
   suggestion: `fix the op against \`gladoffice guide sheets\`, ${RESEND}`,
 }
-/**
- * editChart takes the chart id sheet read lists (visual-1) as well as the chart's part
- * (xl/charts/chart1.xml): ids are turned into parts before the ops are checked. The file's
- * charts by part come back too when an editChart changes series (seriesData reads them), and
- * its visuals by id when editShape or deleteVisual address them.
- */
-async function resolveChartIds(
-  rawOps: unknown[],
-  sourcePath: string | undefined,
-): Promise<{
-  ops: unknown[]
-  charts: Map<string, FileChart>
-  visuals: Map<string, FileVisual>
-}> {
-  const editChart = (op: unknown): op is { op: 'editChart'; chartPath: string } =>
-    !!op &&
-    typeof op === 'object' &&
-    (op as { op?: unknown }).op === 'editChart' &&
-    typeof (op as { chartPath?: unknown }).chartPath === 'string'
-  const byId = (op: unknown): op is { op: 'editChart'; chartPath: string } =>
-    editChart(op) && /^visual-\d+$/.test(op.chartPath)
-  const needed = rawOps.some(
-    (op) =>
-      byId(op) ||
-      (editChart(op) && ('seriesData' in op || 'switchRowColumn' in op)) ||
-      VISUAL_OPS.has((op as { op?: string } | null)?.op ?? ''),
-  )
-  const visuals =
-    needed && sourcePath ? await fileVisuals(sourcePath) : new Map<string, FileVisual>()
-  const charts = new Map(
-    [...visuals.values()].flatMap((v) => (v.chart ? [[v.chart.chartPath, v.chart] as const] : [])),
-  )
-  const ops = rawOps.map((op, index) => {
-    if (!byId(op)) return op
-    const path = visuals.get(op.chartPath)?.chart?.chartPath
-    if (path) return { ...op, chartPath: path }
-    const known = [...visuals.values()].flatMap((v) => (v.chart ? [v.id] : []))
-    const message = `no chart "${op.chartPath}" in the file${known.length ? ` (charts: ${known.join(', ')})` : ''}`
-    throw new CliError(
-      EXIT.usage,
-      `ops[${index}] (editChart) rejected: ${message}`,
-      pinned(index, 'editChart', message, 'target_not_found', { charts: known }),
-      {
-        reason: 'target_not_found',
-        suggestion: 'sheet read lists the charts under features.charts',
-      },
-    )
-  })
-  return { ops, charts, visuals }
-}
-
-/** Ops that address a visual of the file by its id. */
-const VISUAL_OPS = new Set(['editShape', 'deleteVisual'])
+export const VISUAL_OPS = new Set(['editChart', 'editShape', 'deleteVisual'])
 
 /** Pins a rejection to one op so a non-atomic `sheet apply` can drop that op and rerun the rest. */
 export function pinned(
@@ -287,11 +235,7 @@ export const NO_SHEET = new Set([
   'addSheet',
   'addDefinedName',
   'deleteDefinedName',
-  'editChart',
   'protectWorkbook',
-  // the visual's sheet, from the file (xlsx-file-objects.ts)
-  'editShape',
-  'deleteVisual',
 ])
 
 const STRUCTURAL = new Set([...REPLAYED_OPS, 'duplicateSheet'])
@@ -323,8 +267,13 @@ export async function runWorkbookDsl(
   ctx?: PathContext,
   opts: { sourcePath?: string } = {},
 ): Promise<DslOutcome> {
-  const resolved = await resolveChartIds(rawOps, opts.sourcePath)
-  rawOps = resolved.ops
+  const visuals =
+    opts.sourcePath && rawOps.some((op) => VISUAL_OPS.has((op as { op: string })?.op))
+      ? await fileVisuals(opts.sourcePath)
+      : new Map<string, FileVisual>()
+  const charts = new Map(
+    [...visuals.values()].flatMap((v) => (v.chart ? [[v.chart.chartPath, v.chart] as const] : [])),
+  )
   // one opening of the package for the cells and the metadata (Codex review 15), checking
   // the CRC of only the entries it reads, as sheet check does (Codex review 16)
   const entries = await lazyEntrySource(source)
@@ -383,10 +332,15 @@ export async function runWorkbookDsl(
     const fallbackId = fallback ? (live.get(fallback) ?? idByName.get(fallback)) : undefined
     const normalized = normalizeOp(raw, index, new Map([...idByName, ...live]), fallbackId)
     if (VISUAL_OPS.has(normalized.op)) {
-      const visual = findFileVisual(resolved.visuals, String(normalized.visualId))
-      if (!visual) {
-        const known = [...resolved.visuals.keys()]
-        const message = `no visual "${String(normalized.visualId)}" in the file`
+      const chart = normalized.op === 'editChart'
+      const id = String(chart ? normalized.chartPath : normalized.visualId)
+      const visual = findFileVisual(visuals, id)
+      const sheet = normalized.sheetId ?? (defaultSheet ? fallbackId : undefined)
+      const matches = (v: FileVisual) =>
+        (!sheet || idByName.get(v.sheetName) === sheet) && (!chart || v.chart)
+      if (!visual || !matches(visual)) {
+        const known = [...visuals.values()].filter(matches).map((v) => v.id)
+        const message = `no ${chart ? 'chart' : 'visual'} "${id}" here (ids: ${known.join(', ')})`
         throw new CliError(
           EXIT.usage,
           `ops[${index}] (${normalized.op}) rejected: ${message}`,
@@ -397,6 +351,7 @@ export async function runWorkbookDsl(
           },
         )
       }
+      if (chart) normalized.chartPath = visual.chartPath
       normalized.sheetId = idByName.get(visual.sheetName)
     }
     const read = valuesRead(normalized)
@@ -891,8 +846,8 @@ export async function runWorkbookDsl(
     before: snapshot,
     after,
     file: { ...meta, sheets },
-    charts: resolved.charts,
-    visuals: resolved.visuals,
+    charts,
+    visuals,
     tableEdits,
     ctx,
     ...(opts.sourcePath === undefined

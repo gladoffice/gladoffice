@@ -69,7 +69,7 @@ export interface ActiveSheetInfo {
   readonly selectionColumns?: readonly string[] | undefined
   /** merged ranges on the active sheet (A1 notation) */
   readonly merges?: readonly string[] | undefined
-  /** charts in the workbook (imported files only) */
+  readonly visuals?: readonly { id: string; sheetId: string; chartPath?: string | undefined }[]
   readonly charts?: readonly ChartRef[] | undefined
 }
 

@@ -588,7 +588,8 @@ read is read by fflate`.
     (`a:xfrm` from `wp:extent`, a `rect` preset) gets them, as in the file the owner's
     Word accepted; duplicate or missing `wp:docPr` ids are renumbered across the
     document's parts (the first use keeps its id). PowerPoint and Excel shapes without
-    `p:cNvPr` / `xdr:cNvPr`, or with a repeated id within their part, get a new id, but a
+    `p:cNvPr` / `xdr:cNvPr`, or with a repeated id within their part, get a new id. The first shape keeps its id.
+    The slide tree itself is not a shape (`keeps the first shape id even when the slide tree shares it`). A
     shape and its `mc:Fallback` share one id on purpose and keep it (`leaves a shape's
 fallback the id of the shape`); a picture without `spPr` gets an empty one.
   - child order of the property containers Office validates strictly (`w:pPr`,

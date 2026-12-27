@@ -134,7 +134,7 @@ describe('Sheets over MCP', () => {
     expect(read.rows[6][0]).toBe('=not a formula')
     expect(read.formats.A1).toMatchObject({ bold: true })
     const chart = read.features.charts[0]
-    expect(chart).toMatchObject({ id: 'visual-1', title: 'By quarter' })
+    expect(chart).toMatchObject({ id: expect.stringMatching(/^v1-/), title: 'By quarter' })
 
     // the chart id sheet_read lists is what editChart takes
     await ok('sheet_apply', {

@@ -53,6 +53,7 @@ import {
   closestSheetOp,
   SUPPORTED_DSL_OPS,
   NO_SHEET,
+  VISUAL_OPS,
 } from './xlsx-dsl'
 import { describeError } from './xlsx-dsl-read'
 
@@ -598,7 +599,7 @@ export function normalizeOp(
     })
   if (!NO_SHEET.has(op.op)) {
     nameToId(op, 'sheet', 'sheetId')
-    if (op.sheetId === undefined) op.sheetId = fallbackId
+    if (op.sheetId === undefined && !VISUAL_OPS.has(op.op)) op.sheetId = fallbackId
   }
   rejectUnknownField(op, index)
   return op
@@ -634,6 +635,7 @@ function rejectMalformedFormulas(op: NormalizedOp, index: number): void {
 /** A misspelt field (colour for color) is refused with the closest one, as design apply does. */
 function rejectUnknownField(op: NormalizedOp, index: number): void {
   const { __index: _index, ...fields } = op
+  if (VISUAL_OPS.has(op.op)) delete fields.sheetId
   const hit = unknownOpField(fields)
   if (!hit) return
   const known = hit.known

@@ -65,6 +65,7 @@ const printing = () => import('./print-pages')
 let printLoaded: typeof import('./print-pages') | undefined
 
 type Session = {
+  media: Map<string, string>
   officeInput: Uint8Array | null
   file: OfficeFile
   metadata: WorkbookFile
@@ -323,11 +324,16 @@ export async function createSheetsBridge(
     if (lasting?.length) raw = { ...raw, lastingCells: lasting }
     if (newer) raw = { ...raw, newerMinor: true }
     const metadata = await workbookMetadata(raw, file, isNew, sha256)
+    const { readVisualIds } = await import('@gladoffice/xlsx-gateway/glad/visual-ids')
+    const media = await readVisualIds(metadata.visuals, (paths) =>
+      client.readEntries(file.bytes, paths, saved),
+    )
     if (metadata.visuals.some((visual) => visual.chart)) {
       const { readChartAxes } = await import('@gladoffice/sheets-core/chart-axes')
       await readChartAxes(metadata.visuals, (paths) => client.readEntries(file.bytes, paths, saved))
     }
     const session = {
+      media,
       officeInput,
       file,
       metadata,
@@ -562,8 +568,11 @@ export async function createSheetsBridge(
       }
     },
     readWorkbookMedia: (request: Parameters<DesktopApi['readWorkbookMedia']>[0]) => {
-      sessionFor(request.sessionId)
-      return client.readMedia<Awaited<ReturnType<DesktopApi['readWorkbookMedia']>>>(request)
+      const { media } = sessionFor(request.sessionId)
+      return client.readMedia<Awaited<ReturnType<DesktopApi['readWorkbookMedia']>>>({
+        ...request,
+        visualId: media.get(request.visualId) ?? request.visualId,
+      })
     },
     readPivotDefinition: async (request: Parameters<DesktopApi['readPivotDefinition']>[0]) => {
       const s = sessionFor(request.sessionId)

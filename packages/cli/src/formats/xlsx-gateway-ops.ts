@@ -528,13 +528,6 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         // built by the adapter into the snapshot; collected from the visuals below
         break
       case 'editChart': {
-        if (!/^xl\/charts\//.test(op.chartPath)) {
-          reject(
-            i,
-            op.op,
-            'chartPath must be a chart of the file: its id from sheet read (visual-1) or its part (xl/charts/chartN.xml)',
-          )
-        }
         const chart = editedCharts.get(op.chartPath)
         const edit: WorkbookChartEdit = { chartPath: op.chartPath }
         // renamed, repointed, added or removed series, as Select Data writes them (sheets-core)

@@ -418,7 +418,6 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
 const AFTER_APPEND =
   'rows or columns were added at the edge of a table on this sheet earlier in the batch; run later row/column changes of the sheet in a second sheet apply'
 
-/** A visual of the file by its id (visual-3) or, for a chart, its part. */
 export function findFileVisual(
   visuals: ReadonlyMap<string, FileVisual>,
   idOrPath: string,

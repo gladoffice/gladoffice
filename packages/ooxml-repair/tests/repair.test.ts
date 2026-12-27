@@ -345,13 +345,13 @@ describe('package rules', () => {
 })
 
 describe('repairPptx and repairXlsx', () => {
-  it('gives shapes missing or duplicate ids and orders spPr', () => {
-    const slide = `<p:sld ${P} ${A}><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:sp><p:nvSpPr><p:cNvPr id="1" name="A"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:ln/><a:xfrm/></p:spPr></p:sp><p:sp><p:nvSpPr><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/></p:sp></p:spTree></p:cSld></p:sld>`
+  it('keeps the first shape id even when the slide tree shares it', () => {
+    const slide = `<p:sld ${P} ${A}><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:sp><p:nvSpPr><p:cNvPr id="1" name="A"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:ln/><a:xfrm/></p:spPr></p:sp><p:sp><p:nvSpPr><p:cNvPr id="1" name="B"/></p:nvSpPr></p:sp><p:sp><p:nvSpPr><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/></p:sp></p:spTree></p:cSld></p:sld>`
     const out = text(
       repairPptx({ 'ppt/slides/slide1.xml': strToU8(slide) }),
       'ppt/slides/slide1.xml',
     )
-    expect([...out.matchAll(/cNvPr id="(\d+)"/g)].map((m) => m[1])).toEqual(['1', '2', '3'])
+    expect([...out.matchAll(/cNvPr id="(\d+)"/g)].map((m) => m[1])).toEqual(['1', '1', '2', '3'])
     expect(out).toContain('<p:spPr><a:xfrm/><a:ln/></p:spPr>')
   })
 

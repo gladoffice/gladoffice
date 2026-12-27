@@ -18,10 +18,10 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 264           |
-| pptx-engine  | `6f20ab6380`    | 968           |
+| pptx-engine  | `6f20ab6380`    | 969           |
 | pptx-ops     | `6f20ab6380`    | 46            |
 | pptx-render  | `6f20ab6380`    | 43            |
-| xlsx-gateway | `6f20ab6380`    | 2850          |
+| xlsx-gateway | `6f20ab6380`    | 2860          |
 | xlsx-engine  | `6f20ab6380`    | 7399          |
 | docx-engine  | `6f20ab6380`    | 3799          |
 
@@ -440,7 +440,8 @@ grows only its table`).
   `tests/feature-parts-ours.test.ts`.
 - `tests/threaded-comments-sync.test.ts`: a note without a thread's id is an ordinary note, never an
   edit in its writer's name.
-- `src/gateway/xlsx-drawing-add.ts`, `src/gateway/xlsx-drawing-edit.ts`: a shape's text and a picture's
+- `src/gateway/xlsx-drawing-add.ts`, `src/gateway/xlsx-drawing-edit.ts`: new visuals get a creation id, and
+  the reader and writer share the anchor pattern in `src/glad/visual-ids.ts`. A shape's text and a picture's
   source (`src/glad/shape-content.ts`); the relationships and content types of every added part are
   written by ours (`src/glad/package-parts.ts`; XML reader). Tests: `tests/xlsx-drawing-shape-edit.test.ts`,
   `tests/picture-replacement.test.ts`, `tests/feature-parts-ours.test.ts`.

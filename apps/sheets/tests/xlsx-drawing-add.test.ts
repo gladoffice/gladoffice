@@ -302,7 +302,7 @@ describe('visual additions: sheet with an existing drawing', () => {
     const drawingXml = plan.replaced.get('xl/drawings/drawing1.xml')
     expect(drawingXml?.match(/<xdr:twoCellAnchor>/g)).toHaveLength(2)
     // next shape id after the existing id=3
-    expect(drawingXml).toContain('<xdr:cNvPr id="4" name="Chart 4"/>')
+    expect(drawingXml).toContain('<xdr:cNvPr id="4" name="Chart 4">')
     // chart rel appended after the existing rId1
     expect(drawingXml).toContain('r:id="rId2"')
     const drawingRels = plan.replaced.get('xl/drawings/_rels/drawing1.xml.rels')
@@ -518,19 +518,19 @@ describe('visual additions: arrange properties', () => {
       '<a:xfrm rot="5400000" flipH="1"><a:off x="0" y="0"/><a:ext cx="914400" cy="457200"/></a:xfrm>',
     )
     expect(drawingXml).toContain('descr="A &quot;note&quot;">')
-    expect(drawingXml).toMatch(/<a:hlinkClick xmlns:r="[^"]+" r:id="rId1"\/><\/xdr:cNvPr>/)
+    expect(drawingXml).toMatch(/<a:hlinkClick xmlns:r="[^"]+" r:id="rId1"\/><a:extLst>/)
     expect(plan.added.get('xl/drawings/_rels/drawing1.xml.rels')).toContain(
       'Target="https://example.com/?a=1&amp;b=2" TargetMode="External"',
     )
   })
 
-  it('leaves the anchor and cNvPr plain when no property is set', async () => {
+  it('keeps default anchor properties and gives the shape a creation id', async () => {
     const plan = await planWith([
       { sheetName: 'Data', anchor: ANCHOR, shape: { shapeType: 'rect', editAs: 'twoCell' } },
     ])
     const drawingXml = plan.added.get('xl/drawings/drawing1.xml')!
     expect(drawingXml).toContain('<xdr:twoCellAnchor>')
     expect(drawingXml).toContain('<a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></a:xfrm>')
-    expect(drawingXml).toMatch(/<xdr:cNvPr id="\d+" name="Shape \d+"\/>/)
+    expect(drawingXml).toMatch(/<xdr:cNvPr id="\d+" name="Shape \d+">.*<a16:creationId\b/)
   })
 })

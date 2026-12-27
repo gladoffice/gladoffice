@@ -27,11 +27,7 @@ import { applyVisualContent } from '../glad/shape-content'
 
 export class VisualEditError extends Error {}
 
-// The spreadsheetDrawing namespace is conventionally bound to `xdr:`, but
-// openpyxl writes it as the DEFAULT namespace (no prefix) — and the sidecar
-// counts anchors by local name, so the index pairing must see those too.
-export const ANCHOR_PATTERN =
-  /<([A-Za-z_][\w.-]*:)?(twoCellAnchor|oneCellAnchor|absoluteAnchor)\b[\s\S]*?<\/\1\2>/g
+import { ANCHOR_PATTERN } from '../glad/visual-ids'
 const ATTRIBUTE_PATTERN = /\s[\w:.-]+="([^"]*)"/g
 const CHART_OWNED_RELATIONSHIP_TYPES =
   /\/(?:chartStyle|chartColorStyle|package|oleObject|theme|themeOverride|chartUserShapes|image|externalLink)$/

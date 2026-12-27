@@ -433,3 +433,28 @@ it('sheet apply fills a calculated column in a new table', async () => {
   expect(table).toContain('ref="A1:C5"')
   expect(table).toContain('<calculatedColumnFormula>B2*2</calculatedColumnFormula>')
 })
+
+it('visual ids survive separate saves and stay on their sheet', async () => {
+  const out = await book()
+  const shape = { op: 'addShape', shapeType: 'rect', anchorCell: 'A8' }
+  const added = await apply(out, [
+    shape,
+    { ...shape, anchorCell: 'B9' },
+    { op: 'addSheet', name: 'Other' },
+    { ...shape, sheet: 'Other' },
+  ])
+  expect(added.code, added.stdout).toBe(0)
+  const [first, second] = (await features(out)).visuals
+  const other = async () =>
+    (await run(['sheet', 'read', out, '--sheet', 'Other', '--json'])).json().detail.features
+      .visuals[0].id
+  const third = await other()
+  const wrong = await apply(out, [{ op: 'deleteVisual', visualId: first.id, sheet: 'Other' }])
+  expect.soft(wrong.json().message).toContain(third)
+  expect((await apply(out, [{ op: 'deleteVisual', visualId: first.id }])).code).toBe(0)
+  expect((await features(out)).visuals.map((v: { id: string }) => v.id)).toEqual([second.id])
+  expect((await apply(out, [{ op: 'deleteVisual', visualId: second.id }])).code).toBe(0)
+  expect(await other()).toBe(third)
+  expect((await apply(out, [shape])).code).toBe(0)
+  expect([first.id, second.id]).not.toContain((await features(out)).visuals[0].id)
+})

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { randomUUID } from '#node'
 import { Buffer } from 'buffer'
 /// Persists visuals created in the editor (charts for now) as brand-new
 /// OOXML parts: a chart part, a drawing part (created or extended), the
@@ -353,11 +354,14 @@ function cNvPrXml(
 ): string {
   const descr = properties.altText ? ` descr="${escapeXmlAttribute(properties.altText)}"` : ''
   const open = `<xdr:cNvPr id="${shapeId}" name="${escapeXmlAttribute(name)}"${descr}`
-  if (linkRelId === undefined) return `${open}/>`
+  // Excel can reuse the highest cNvPr id after deletion.
+  const creation = `<a:extLst><a:ext uri="{FF2B5EF4-FFF2-40B4-BE49-F238E27FC236}"><a16:creationId xmlns:a16="http://schemas.microsoft.com/office/drawing/2014/main" id="{${randomUUID().toUpperCase()}}"/></a:ext></a:extLst>`
+  if (linkRelId === undefined) return `${open}>${creation}</xdr:cNvPr>`
   return (
     `${open}>` +
     '<a:hlinkClick xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"' +
     ` r:id="${escapeXmlAttribute(linkRelId)}"/>` +
+    creation +
     '</xdr:cNvPr>'
   )
 }

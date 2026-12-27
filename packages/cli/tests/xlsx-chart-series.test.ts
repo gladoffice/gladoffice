@@ -165,7 +165,7 @@ describe('editChart seriesData', () => {
     const repointed = await apply(out, [
       {
         op: 'editChart',
-        chartPath: 'visual-1',
+        chartPath: 'xl/charts/chart1.xml',
         seriesData: [{ index: 1, name: 'Q3', valuesRange: 'D2:D4' }],
       },
     ])
@@ -179,7 +179,7 @@ describe('editChart seriesData', () => {
     const reshaped = await apply(out, [
       {
         op: 'editChart',
-        chartPath: 'visual-1',
+        chartPath: 'xl/charts/chart1.xml',
         seriesData: [
           { index: 0, remove: true },
           { index: 2, name: 'Q2 again', valuesRange: 'C2:C4', categoriesRange: 'A2:A4' },
@@ -194,14 +194,14 @@ describe('editChart seriesData', () => {
 
     // a new series without values, and removing every series, are refused
     const noValues = await apply(out, [
-      { op: 'editChart', chartPath: 'visual-1', seriesData: [{ index: 5, name: 'X' }] },
+      { op: 'editChart', chartPath: 'xl/charts/chart1.xml', seriesData: [{ index: 5, name: 'X' }] },
     ])
     expect(noValues.code).toBe(1)
     expect(noValues.json().message).toContain('valuesRange')
     const none = await apply(out, [
       {
         op: 'editChart',
-        chartPath: 'visual-1',
+        chartPath: 'xl/charts/chart1.xml',
         seriesData: [
           { index: 0, remove: true },
           { index: 1, remove: true },
@@ -222,7 +222,11 @@ describe('editChart seriesData', () => {
       ['D1:D1048576', 'more than 1000 cells'],
     ]) {
       const r = await apply(out, [
-        { op: 'editChart', chartPath: 'visual-1', seriesData: [{ index: 0, valuesRange: range }] },
+        {
+          op: 'editChart',
+          chartPath: 'xl/charts/chart1.xml',
+          seriesData: [{ index: 0, valuesRange: range }],
+        },
       ])
       expect(r.code).toBe(1)
       expect(r.json().message).toContain(problem)
@@ -235,8 +239,16 @@ describe('editChart seriesData', () => {
       (await apply(out, [{ op: 'addChart', chartType: 'line', dataRange: 'A1:B4' }])).code,
     ).toBe(0)
     const r = await apply(out, [
-      { op: 'editChart', chartPath: 'visual-1', seriesData: [{ index: 1, valuesRange: 'C2:C4' }] },
-      { op: 'editChart', chartPath: 'visual-1', seriesData: [{ index: 1, name: 'Second' }] },
+      {
+        op: 'editChart',
+        chartPath: 'xl/charts/chart1.xml',
+        seriesData: [{ index: 1, valuesRange: 'C2:C4' }],
+      },
+      {
+        op: 'editChart',
+        chartPath: 'xl/charts/chart1.xml',
+        seriesData: [{ index: 1, name: 'Second' }],
+      },
     ])
     expect(r.code, r.stdout).toBe(0)
     expect(seriesNames(chartXml(out))).toEqual(['q1', 'Second'])
@@ -249,7 +261,11 @@ describe('editChart seriesData', () => {
     ).toBe(0)
     const r = await apply(out, [
       { op: 'setFormula', address: 'D2', formula: '=2+3' },
-      { op: 'editChart', chartPath: 'visual-1', seriesData: [{ index: 0, valuesRange: 'D2:D4' }] },
+      {
+        op: 'editChart',
+        chartPath: 'xl/charts/chart1.xml',
+        seriesData: [{ index: 0, valuesRange: 'D2:D4' }],
+      },
     ])
     expect(r.code).toBe(1)
     expect(r.json().message).toContain('D2')
@@ -264,7 +280,11 @@ describe('editChart seriesData', () => {
     ])
     expect(made.code, made.stdout).toBe(0)
     const r = await apply(out, [
-      { op: 'editChart', chartPath: 'visual-1', seriesData: [{ index: 0, valuesRange: 'E2:E4' }] },
+      {
+        op: 'editChart',
+        chartPath: 'xl/charts/chart1.xml',
+        seriesData: [{ index: 0, valuesRange: 'E2:E4' }],
+      },
     ])
     expect(r.code, r.stdout).toBe(1)
     expect(r.json().message).toContain('E3')
