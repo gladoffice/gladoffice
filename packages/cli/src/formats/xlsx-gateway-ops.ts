@@ -69,6 +69,7 @@ import {
   cfWireRule,
   editedCells,
   filteredRows,
+  fileFilterDraft,
   frame,
   linkTarget,
   loadImage,
@@ -174,10 +175,10 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
   const filtersOn = (sheet: string): FilterDraft[] => {
     const known = filters.get(sheet)
     if (known) return known
-    const own = fileState(sheet).filters.flatMap(({ columns, ...filter }) =>
+    const own = fileState(sheet).filters.flatMap((filter) =>
       filter.table && !tablesOn(sheet).some(({ name: table }) => table === filter.table)
         ? []
-        : { ...filter, columns: new Map(columns.map(({ colId, ...one }) => [colId, one])) },
+        : fileFilterDraft(filter),
     )
     filters.set(sheet, own)
     return own
@@ -871,10 +872,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
     // rows hidden in the file that no criterion accounts for are those of an untouched colour or icon
     const unread = judged.filter((one) => one.changedBy === undefined && isUnread(one))
     const inFile = unread.length ? fileState(sheetName) : { filters: [], hiddenRows: [] }
-    const before = inFile.filters.map(({ columns, ...filter }) => ({
-      ...filter,
-      columns: new Map(columns.map(({ colId, ...one }) => [colId, one])),
-    }))
+    const before = inFile.filters.map(fileFilterDraft)
     const areas = [...judged, ...before].flatMap(({ range, columns }) =>
       [...columns.keys()].map((colId) => {
         const column = range.startColumn + colId

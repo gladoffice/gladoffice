@@ -375,6 +375,8 @@ starts with` (app).
   stable sort). Every key must lie inside `range` and name a different column. The same
   comparator (`computeSortedRowOrder`) serves the per-cell preview path, the range-level
   executor and the CLI's sort, so all three order rows alike.
+  In the CLI and MCP, filtered-out rows stay in place. Manually hidden rows take part
+  (`sortRange skips filtered rows and sorts manually hidden rows`).
   In the CLI and MCP each cell goes whole, as in the grid's own Sort (the save's `sort-rows`): its
   format, its note and its link go with it, those of the file and those the batch gave before the
   sort. Validations, conditional formats and sparklines stay where they are, and so does a link over

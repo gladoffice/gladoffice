@@ -171,6 +171,33 @@ const measures = [
 ]
 const byName = { op: 'sortRange', range: 'A1:B4', byColumn: 'A', order: 'asc', hasHeader: true }
 
+it('sortRange skips filtered rows and sorts manually hidden rows', async () => {
+  const file = await book(tempDir(), [
+    ['key', 'group', 'cost', 'double'],
+    [4, 2, 5, 0],
+    [1, 1, 7, 0],
+    [3, 2, 9, 0],
+    [2, 2, 1, 0],
+  ])
+  await applied(file, [
+    { op: 'addTable', range: 'A1:D5', name: 'Sales' },
+    { op: 'setFormula', address: 'D2', formula: '=C2*2' },
+    { op: 'setFormula', address: 'C6', formula: '=SUBTOTAL(109,C2:C5)' },
+    { op: 'formatRange', range: 'C2', format: { bold: true } },
+    { op: 'setNote', address: 'A2', text: 'sold' },
+    { op: 'setHyperlink', address: 'B2', target: 'https://example.com/sales' },
+    { op: 'setFilterCriteria', column: 'B', values: ['2'] },
+  ])
+  await applied(file, [{ op: 'setRowsHidden', row: 5, hidden: true }])
+  const sorted = await applied(file, [{ ...byName, range: 'A1:D5' }])
+  expect([2, 3, 4, 5].map((r) => sorted.get('A' + r)?.value)).toEqual([2, 1, 3, 4])
+  expect(sorted.get('D5')?.formula).toBe('C5*2')
+  expect(await notesAndLinks(file)).toEqual({ notes: { A5: 'sold' }, links: ['B5'] })
+  const read = await run(['sheet', 'read', file, '--range', 'A1:D6', '--formats', '--json'])
+  expect(read.json().detail.formats.C5).toMatchObject({ bold: true })
+  expect(read.json().detail.rows[5][2]).toBe(10)
+})
+
 it('sortRange takes the formats of the cells along, also those the batch gave before it', async () => {
   const file = await book(tempDir(), measures)
   await applied(file, [

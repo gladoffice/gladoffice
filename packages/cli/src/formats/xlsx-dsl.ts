@@ -436,7 +436,7 @@ export async function runWorkbookDsl(
       const sorted = {
         ...normalized,
         sheetId: String(normalized.sheetId),
-        __sorted: await resolveSort(normalized, before, current, names, opts.sourcePath),
+        __sorted: await resolveSort(normalized, before, current, names, opts.sourcePath, meta, ops),
       }
       moveGiven(ops, sorted)
       const plan = tables.carry(sortPlan(current, sorted), sorted)

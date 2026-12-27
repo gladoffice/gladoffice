@@ -10,6 +10,7 @@ import {
   rangeCellCount,
   type RangeBounds,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { shiftIndex } from '@gladoffice/xlsx-gateway/domain/formula-shift'
 import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import {
   buildChartVisual,
@@ -35,12 +36,14 @@ import { computedForOp, isEngineGap } from './xlsx-formulas'
 import { engineResults } from './xlsx-op-values'
 import { sortedRows, type SortRows } from './xlsx-sort'
 import { unknownOpField } from './xlsx-catalog'
+import { fileFilterDraft, filteredRows, isUnread } from './xlsx-gateway-wire'
 import { cellAfter, shiftBounds, shiftsAfter, type BatchOp } from './xlsx-batch-order'
 import {
   editedCells,
   REFUSED_DSL_OPS,
   refusedOpVariant,
   type SheetFileState,
+  type WorkbookFileState,
 } from './xlsx-gateway-ops'
 import {
   OP_REJECTED,
@@ -246,6 +249,8 @@ export async function resolveSort(
   current: WorkbookSnapshot,
   namesById: Record<string, string>,
   sourcePath: string | undefined,
+  file: WorkbookFileState,
+  ops: readonly BatchOp[],
 ): Promise<SortRows> {
   const index = op.__index
   const reject = (message: string): never => {
@@ -273,12 +278,38 @@ export async function resolveSort(
   const cells = current.sheets.find((s) => s.id === sheetId)?.cells ?? {}
   const sheetName =
     current.sheets.find((s) => s.id === sheetId)?.name ?? namesById[sheetId] ?? sheetId
+  const state = file.sheets.get(namesById[sheetId] ?? sheetName)
+  const excluded = new Set<number>()
+  if (state?.hiddenRows.length) {
+    const sheet = before.sheets.find((s) => s.id === sheetId)
+    const shifts = shiftsAfter(ops, -1, sheetId).filter((s) => s.axis === 'row')
+    // Excel marks both manual and filtered rows hidden. Only the latter stay put.
+    for (const filter of state.filters.map(fileFilterDraft)) {
+      const failed = new Set(filteredRows(filter, sheet, file.date1904 === true))
+      const unread = isUnread(filter)
+      for (const row of state.hiddenRows) {
+        if (
+          !failed.has(row) &&
+          !(unread && row > filter.range.startRow && row <= filter.range.endRow)
+        )
+          continue
+        const shifted = shifts.reduce<number | null>(
+          (at, s) => (at === null ? null : shiftIndex(at, s)),
+          row,
+        )
+        if (shifted !== null) excluded.add(shifted)
+      }
+    }
+  }
   let values: Map<string, { value: unknown; isError: boolean }> | undefined
   const keyColumns = [byColumn, ...(thenBy ?? []).map((key) => key.column)]
   const formulaKey = keyColumns.find((column) => {
     const at = parseAddress(`${column}1`).column
     return rangeAddresses(bounds).some(
-      (address) => cells[address]?.formula && parseAddress(address).column === at,
+      (address) =>
+        cells[address]?.formula &&
+        parseAddress(address).column === at &&
+        !excluded.has(parseAddress(address).row),
     )
   })
   if (formulaKey !== undefined) {
@@ -299,6 +330,7 @@ export async function resolveSort(
     return sortedRows(
       { range, byColumn, order, ...(thenBy ? { thenBy } : {}), hasHeader },
       sheetName,
+      excluded,
       (address) => cells[address] ?? { value: null },
       (address) => {
         const { row, column } = parseAddress(address)

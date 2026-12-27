@@ -89,6 +89,7 @@ function crossRowReason(
 export function sortedRows(
   op: SortOp,
   sheetName: string,
+  excluded: ReadonlySet<number>,
   readCell: (address: string) => CellState,
   keyOf: (address: string) => CellScalar,
 ): SortRows {
@@ -100,7 +101,12 @@ export function sortedRows(
   const first = bounds.startRow + (op.hasHeader ? 1 : 0)
   if (first >= bounds.endRow) throw new Error('The sort range needs at least two data rows.')
   const rows: CellScalar[][] = []
+  const positions: number[] = []
+  const sources: number[] = []
   for (let row = first; row <= bounds.endRow; row += 1) {
+    sources.push(row)
+    if (excluded.has(row)) continue
+    positions.push(row)
     const values: CellScalar[] = []
     for (let column = bounds.startColumn; column <= bounds.endColumn; column += 1) {
       const address = formatAddress(row, column)
@@ -119,10 +125,13 @@ export function sortedRows(
   }
   const [primary, ...thenBy] = sortKeyOffsets(keys, bounds.startColumn)
   const order = computeSortedRowOrder(rows, primary!.offset, primary!.ascending, thenBy)
+  order.forEach((source, target) => {
+    sources[positions[target]! - first] = positions[source]!
+  })
   return {
     kind: 'sort-rows',
     area: { ...bounds, startRow: first },
-    rows: order.map((source) => first + source),
+    rows: sources,
   }
 }
 

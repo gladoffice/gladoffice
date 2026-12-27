@@ -25,6 +25,7 @@ import { assertAllowed, type PathContext } from '../fs'
 import { classifyOpError } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import { imageSize } from './image-size'
+import type { FileFilter } from './xlsx-gateway-payloads'
 import { officePicture } from './picture-convert'
 
 const MAX_IMAGE_BYTES = 20 * 1024 * 1024
@@ -38,6 +39,11 @@ export type FilterDraft = SheetFilter & {
   /** the last op of the batch that changes or reapplies it */
   changedBy?: number
 }
+
+export const fileFilterDraft = ({ columns, ...filter }: FileFilter): FilterDraft => ({
+  ...filter,
+  columns: new Map(columns.map(({ colId, ...one }) => [colId, one])),
+})
 
 export const sharesRows = ({ range }: FilterDraft, { startRow, endRow }: RangeBounds): boolean =>
   startRow <= range.endRow && range.startRow <= endRow
