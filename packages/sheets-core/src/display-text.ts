@@ -60,8 +60,8 @@ export function dateValueText(
   const kind = formatKind(format ?? '')
   if (kind !== 'date' && kind !== 'datetime' && kind !== 'time') return undefined
   const pattern =
-    kind === 'date' ? 'yyyy-mm-dd' : kind === 'time' ? 'hh:mm:ss' : 'yyyy-mm-dd"T"hh:mm:ss'
-  return formatCellValue(pattern, value, { date1904 })
+    kind === 'date' ? 'yyyy-mm-dd' : kind === 'time' ? 'hh:mm:ss.000' : 'yyyy-mm-dd"T"hh:mm:ss.000'
+  return formatCellValue(pattern, value, { date1904 }).replace(/\.000$|(?<=\.\d{1,2})0+$/, '')
 }
 
 /**

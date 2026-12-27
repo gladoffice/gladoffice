@@ -757,3 +757,9 @@ describe('untrusted Markdown (security review 2026-11-13)', () => {
     for (const t of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']) expect(xml).toContain(`>${t}<`)
   })
 })
+
+it('drops the empty Markdown heading when a table has no header', async () => {
+  const md = await htmlToMarkdown('<table><tr><td>A</td><td>B</td></tr></table>')
+  expect(md).toMatch(/\| +\| +\|/)
+  expect(documentXml(await markdownToDocx(md)).match(/<w:tr\b/g)).toHaveLength(1)
+})

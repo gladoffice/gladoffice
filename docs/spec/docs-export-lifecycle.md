@@ -117,6 +117,12 @@ What the walk leaves out and keeps:
 - In HTML and EPUB from the page, a page reference has the number the layout computed. In HTML and EPUB a block has the names of
   its bookmarks as `id`s, so links to them work; Word's internal bookmarks (`_Toc`, `_Ref`) and
   those in tables and kept blocks only where a link leads to them. Save As › Web Page has none.
+- HTML and EPUB preserve Word cell spans, skipped columns and right-to-left blocks.
+  Field links in cells follow the same address rules as other links. Markdown fills covered
+  columns with empty cells and drops an all-empty heading row on import.
+  Tests: `exports Word grid positions, field links and direction`,
+  `drops the empty Markdown heading when a table has no header`,
+  `Docs Save As keeps table spans and right-to-left blocks`.
 - A book writes a right-to-left block's direction as `dir`, never as CSS, which EPUB forbids.
 - Hidden text left out is a warning: `unsupported-mark` or
   `plain-text-formatting` in Docs, `formatting_dropped` in the CLI. A Markdown file with

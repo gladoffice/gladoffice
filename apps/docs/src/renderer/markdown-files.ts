@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { decodeImportText } from '@gladoffice/platform/text'
+import { effectiveBidi } from '@gladoffice/docs-core/editor/direction'
 import { safeLinkHref } from '@gladoffice/docs-core/editor/link-actions'
 import { t } from '@gladoffice/docs-core/i18n/locale'
 import { isCodeParagraph, isCodeStyle } from '@gladoffice/docs-core/code-paragraph'
@@ -596,6 +597,7 @@ function exportBlock(
   if (node.type === 'docTable')
     return {
       type: 'table',
+      attrs: { dir: node.attrs?.bidiVisual ? 'rtl' : null },
       content: (node.content ?? []).map((row, r) => ({
         type: 'tableRow',
         content: (row.content ?? []).map((cell, c) => {
@@ -608,7 +610,12 @@ function exportBlock(
             diagnostics.push(diagnostic('unsupported-table', `${path}/${r}/${c}`))
           return {
             type: (cell.attrs?.markdown?.header ?? r === 0) ? 'tableHeader' : 'tableCell',
-            attrs: { align: cell.attrs?.markdown?.align },
+            attrs: {
+              align: cell.attrs?.markdown?.align,
+              colspan: cell.attrs?.colspan ?? 1,
+              rowspan: cell.attrs?.rowspan ?? 1,
+              dir: effectiveBidi(cell.content?.[0]?.attrs ?? {}) ? 'rtl' : null,
+            },
             content: [
               {
                 type: 'paragraph',
@@ -695,7 +702,10 @@ function exportBlock(
   if (!metadata?.group && content[0]?.text === '\n') content.shift()
   return {
     type: node.type === 'docHeading' ? 'heading' : 'paragraph',
-    ...(node.type === 'docHeading' ? { attrs: { level: writtenLevel(node.attrs?.level) } } : {}),
+    attrs: {
+      ...(node.type === 'docHeading' ? { level: writtenLevel(node.attrs?.level) } : {}),
+      ...(effectiveBidi(node.attrs ?? {}) ? { dir: 'rtl' } : {}),
+    },
     content,
   }
 }
@@ -844,6 +854,8 @@ function markdownTree(
     for (const container of containers.slice(common)) {
       const parent = stack.at(-1)?.node ?? root
       const next: JSONContent = { type: container.type, attrs: container.attrs, content: [] }
+      if (node.type === 'docListItem' && effectiveBidi(node.attrs ?? {}))
+        next.attrs = { ...next.attrs, dir: 'rtl' }
       parent.content!.push(next)
       stack.push({ id: container.id, node: next })
     }

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
-import { effectiveCellFill, type Run, type TableModel } from '@gladoffice/docx-engine'
-import { pmTableToModel, type PmMark, type PmNode } from '../../editor/convert'
+import { effectiveBidi } from '../../editor/direction'
+import type { PmMark, PmNode } from '../../editor/convert'
 import { headingLevelOf, writtenLevel } from '../../editor/headings'
 import { safeLinkHref } from '../../editor/link-actions'
 import { blockRangePositions, isTrackedDeleted } from '../doc-utils'
@@ -158,42 +158,23 @@ function isQuoteParagraph(node: PmNode): boolean {
   return node.attrs?.borders === QUOTE_BLOCK_PRESET.borders && Number(node.attrs?.indentLeft) > 0
 }
 
-/**
- * The node with del-marked text dropped: a pending tracked deletion is not current
- * content, in table cells as in paragraphs (the accepted view, docs/spec/conversions.md).
- */
-function withoutDeletions(node: PmNode): PmNode {
-  if (!node.content) return node
-  return {
-    ...node,
-    content: node.content
-      .filter((child) => !(child.marks ?? []).some((m: PmMark) => m.type === 'del'))
-      .map(withoutDeletions),
-  }
-}
+const direction = (node: PmNode) =>
+  node.attrs?.bidiVisual || effectiveBidi(node.attrs ?? {}) ? ' dir="rtl"' : ''
 
-/** table block -> restricted <table> HTML so the model can read and rewrite it */
-function tableToHtml(table: TableModel): string {
-  const headerRow =
-    table.rows.length > 1 &&
-    table.rows[0].every((c) => c.bold || effectiveCellFill(c) !== undefined)
-  const rows = table.rows.map((row, r) => {
-    const tag = headerRow && r === 0 ? 'th' : 'td'
-    const cells = row
-      .map((cell) => {
-        const paras = cell.richParas?.map((p) => p.runs.map(cellRunToHtml).join(''))
-        return `<${tag}>${(paras ?? cell.paras.map(escapeHtml)).join('<br>')}</${tag}>`
-      })
-      .join('')
-    return `<tr>${cells}</tr>`
+function tableToHtml(table: PmNode): string {
+  const rows = table.content!.map((row) => {
+    const cells = (row.content ?? []).map((cell) => {
+      const tag = cell.type === 'docTableHeader' ? 'th' : 'td'
+      const span = (key: string) =>
+        Number(cell.attrs?.[key]) > 1 ? ` ${key}="${Number(cell.attrs![key])}"` : ''
+      const paras = cell.content!.filter((p) => /^doc(?:Paragraph|ListItem)$/.test(p.type))
+      const dir = paras[0] ? direction(paras[0]) : ''
+      const text = paras.map((p) => inlineToHtml(p.content)).join('<br>')
+      return `<${tag}${span('colspan')}${span('rowspan')}${dir}>${text}</${tag}>`
+    })
+    return `<tr>${cells.join('')}</tr>`
   })
-  return `<table>${rows.join('')}</table>`
-}
-
-function cellRunToHtml(run: Run): string {
-  if (run.noteRef && inlineImageMarkup) return noteRefHtml(run.text)
-  const text = escapeHtml(run.math ? (inlineMathLatex(run.math) ?? run.text) : run.text)
-  return run.math && text ? `<formula>${text}</formula>` : text
+  return `<table${direction(table)}>${rows.join('')}</table>`
 }
 
 /**
@@ -274,7 +255,9 @@ function serializeBlocks(
     parts.push(listHtml)
     listHtml = ''
   }
-  const pushListItem = (tag: 'ul' | 'ol', level: number, inner: string, value: unknown) => {
+  const pushListItem = (tag: 'ul' | 'ol', level: number, inner: string, node: PmNode) => {
+    const value = node.attrs?.listValue
+    const dir = direction(node)
     while (lists.length > 1 && lists[lists.length - 1].level > level) closeList()
     const top = lists[lists.length - 1]
     if (top && top.level >= level) {
@@ -288,16 +271,17 @@ function serializeBlocks(
     if (!open || open.level < level || open.tag !== tag) {
       const start =
         tag === 'ol' && typeof value === 'number' && value !== 1 ? ` start="${value}"` : ''
-      listHtml += `<${tag}${start}>`
+      listHtml += `<${tag}${start}${dir}>`
       lists.push({ tag, level })
     }
-    listHtml += `<li>${inner}`
+    listHtml += `<li${dir}>${inner}`
   }
 
   // the last part is code of a code style
   let wasCode = false
   for (let i = 0; i < children.length; i++) {
     const node = children[i]
+    const dir = direction(node)
     const inline = () => targetsOf(node) + inlineToHtml(node.content, inlineSel?.(i))
     const inCode = wasCode
     wasCode = false
@@ -309,11 +293,11 @@ function serializeBlocks(
     if (node.type === 'docHeading') {
       flushList()
       const level = writtenLevel(node.attrs?.level)
-      parts.push(`<h${level}>${inline()}</h${level}>`)
+      parts.push(`<h${level}${dir}>${inline()}</h${level}>`)
     } else if (node.type === 'docListItem') {
       const kind = (node.attrs?.kind as string) ?? 'bullet'
       const level = Math.max(0, Number(node.attrs?.ilvl) || 0)
-      pushListItem(kind === 'ordered' ? 'ol' : 'ul', level, inline(), node.attrs?.listValue)
+      pushListItem(kind === 'ordered' ? 'ol' : 'ul', level, inline(), node)
     } else if (node.type === 'docParagraph') {
       flushList()
       if (isCodeParagraph(node, styles)) {
@@ -321,16 +305,16 @@ function serializeBlocks(
         const styled = isCodeStyle(node.attrs?.styleId, styles)
         // the consecutive paragraphs of a code style are the lines of one block
         if (styled && inCode) parts.push(`${parts.pop()!.slice(0, -'</pre>'.length)}\n${code}`)
-        else parts.push(`<pre>${code}`)
+        else parts.push(`<pre${dir}>${code}`)
         wasCode = styled
       } else if (isQuoteParagraph(node)) {
-        parts.push(`<blockquote>${inline()}</blockquote>`)
+        parts.push(`<blockquote${dir}>${inline()}</blockquote>`)
       } else {
-        parts.push(`<p>${inline()}</p>`)
+        parts.push(`<p${dir}>${inline()}</p>`)
       }
     } else if (node.type === 'docTable') {
       flushList()
-      parts.push(targetsOf(node) + tableToHtml(pmTableToModel(withoutDeletions(node))))
+      parts.push(targetsOf(node) + tableToHtml(node))
     } else if (block) {
       flushList()
       parts.push(targetsOf(node) + block(node))

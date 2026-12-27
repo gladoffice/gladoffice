@@ -141,3 +141,17 @@ describe('formatKind', () => {
     expect(formatKind('0.00;;;;;')).toBe('error')
   })
 })
+
+it('keeps milliseconds without rounding noise in CSV and TSV', () => {
+  for (const [seconds, suffix] of [
+    [0.123456, '.123'],
+    [0.12, '.12'],
+    [0.0000001, ''],
+  ] as const) {
+    const time = (36610 + seconds) / 86400
+    expect(valueText(time, 'hh:mm:ss', false)).toBe('10:10:10' + suffix)
+    expect(valueText(45296 + time, 'yyyy-mm-dd hh:mm:ss', false)).toBe(
+      '2024-01-05T10:10:10' + suffix,
+    )
+  }
+})

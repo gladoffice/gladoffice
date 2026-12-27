@@ -96,12 +96,34 @@ async function modules(footnotes: boolean) {
         },
       },
     }),
+    core.Extension.create({
+      name: 'blockDirection',
+      addGlobalAttributes: () => [
+        {
+          types: [
+            'paragraph',
+            'heading',
+            'orderedList',
+            'bulletList',
+            'listItem',
+            'table',
+            'tableCell',
+            'tableHeader',
+          ],
+          attributes: { dir: { default: null } },
+        },
+      ],
+    }),
     table.TableKit.configure({ table: false }),
     table.Table.extend({
       markdownTokenizer: {
         ...tableReader,
         // asked at each paragraph: upstream splits all the rest of the file for two lines
         start: (src: string) => tableStart(src.split('\n', 2).join('\n')),
+      },
+      parseMarkdown: (token, helpers) => {
+        if (token.header?.every((cell: { text: string }) => !cell.text)) delete token.header
+        return table.Table.config.parseMarkdown!(token, helpers)
       },
       renderMarkdown: (node, helpers) =>
         table.renderTableToMarkdown(forTableRows(node), {
@@ -415,6 +437,23 @@ function withCodeFence(node: JSONContent): JSONContent {
  * `\Vert`, and code with one as `<code>` HTML (html-code.ts).
  */
 function forTableRows(node: JSONContent): JSONContent {
+  if (node.type === 'table') {
+    const until: number[] = []
+    const content = node.content!.map((row, r) => {
+      const cells: JSONContent[] = []
+      const empty = { type: 'tableCell' }
+      for (const cell of row.content ?? []) {
+        while (until[cells.length] > r) cells.push(empty)
+        const { colspan = 1, rowspan = 1 } = cell.attrs ?? {}
+        for (let i = 0; i < colspan; i++) {
+          until[cells.length] = r + rowspan
+          cells.push(i ? empty : forTableRows(cell))
+        }
+      }
+      return { ...row, content: cells }
+    })
+    return { ...node, content }
+  }
   if (node.type === 'text' && node.marks?.some(isCode) && holdsEscapedPipe(node.text ?? ''))
     return codeBetween({ ...node, text: writtenHtmlCode(node.text!) }, '<code>', '</code>')
   if (node.type === 'inlineMath') {

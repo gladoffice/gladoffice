@@ -349,3 +349,35 @@ it('exports clickable Word pictures', async () => {
     expect(result.md?.includes('](https://example.org/ref)')).toBe(true)
   }
 })
+
+it('exports Word grid positions, field links and direction', async () => {
+  const para = (text: string) => `<w:p><w:pPr><w:bidi/></w:pPr><w:r><w:t>${text}</w:t></w:r></w:p>`
+  const cell = (text: string, props = '') => `<w:tc><w:tcPr>${props}</w:tcPr>${para(text)}</w:tc>`
+  const field = (href: string) =>
+    `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText> HYPERLINK &quot;${href}&quot; </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>Invoice</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>`
+  const result = await linkedWord('12-footnotes-endnotes', 'document', (xml) =>
+    xml.replace(
+      /<w:body>[\s\S]*?<\/w:body>/,
+      `<w:body>${para('Intro')}<w:tbl><w:tblPr><w:bidiVisual/></w:tblPr>
+  <w:tblGrid>${'<w:gridCol w:w="2000"/>'.repeat(3)}</w:tblGrid>
+  <w:tr>${cell('A', '<w:gridSpan w:val="2"/><w:vMerge w:val="restart"/>')}${cell('100')}</w:tr>
+  <w:tr>${cell('', '<w:gridSpan w:val="2"/><w:vMerge/>')}${cell('300')}</w:tr>
+  <w:tr><w:trPr><w:gridBefore w:val="2"/></w:trPr>${cell('400')}</w:tr>
+  <w:tr><w:tc><w:p>${field('https://example.org/file')}${field('javascript:bad')}</w:p></w:tc>${cell('B')}${cell('C')}</w:tr></w:tbl></w:body>`,
+    ),
+  )
+  for (const html of [result.html!, result.epub!]) {
+    for (const attr of [
+      'colspan="2"',
+      'rowspan="2"',
+      '<table dir="rtl"',
+      '<p dir="rtl"',
+      'href="https://example.org/file"',
+    ])
+      expect.soft(html.includes(attr), attr).toBe(true)
+    expect.soft(html).toMatch(/<td[^>]*dir="rtl"/)
+  }
+  for (const text of Object.values(result)) expect(text).not.toContain('javascript:')
+  expect.soft(result.md).toContain('[Invoice](https://example.org/file)')
+  for (const n of ['300', '400']) expect.soft(result.md).toMatch(new RegExp('\\| *\\| *\\| *' + n))
+})
