@@ -576,7 +576,10 @@ Undo brings it back`.
   lock and hide; undo and redo per tab, after which layers and keys that are gone are no longer
   selected (`store/history.test.ts`: `undo and redo leave no layer selected that is gone`; Undo of a step that added or removed layers,
   such as Group, Ungroup, Delete or Duplicate, selects what was selected before it: `undo of a step
-that added or removed layers selects what was selected before it`), nor the points of a
+that added or removed layers selects what was selected before it`). Redo restores the layers
+  selected when Undo was pressed unless the user has since changed the selection
+  (`redo restores the layer selection through duplicate, group, ungroup and delete`).
+  Undo and Redo also drop the selected points of a
   path that has more or fewer; undo and redo never make a step, so with the Node tool a shape they
   leave selected becomes a path only when it or the tool is chosen again
   (`hooks/node-tool.test.ts`: `undo and redo drop the selected points of a path whose points
