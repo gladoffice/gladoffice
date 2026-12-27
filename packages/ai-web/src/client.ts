@@ -403,7 +403,7 @@ function normalizeResponse(config: AiConfiguration, data: unknown): Completion {
   })
   const reasoning = config.provider === 'custom' ? string(message.reasoning_content) : ''
   return withUsage({
-    text: string(message.content),
+    text: string(message.content) || string(message.refusal),
     ...(reasoning ? { reasoning } : {}),
     toolCalls,
     stopReason: choice.finish_reason === 'length' ? 'max_tokens' : string(choice.finish_reason),

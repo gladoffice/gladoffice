@@ -263,6 +263,8 @@ export function cutOff(call: Omit<ToolCall, 'input' | 'truncated'>): ToolCall {
   return { ...call, input: {}, truncated: true }
 }
 export function assertCompletedTools(provider: Provider, completion: Completion): void {
+  if (['content_filter', 'refusal', 'safety'].includes(completion.stopReason))
+    throw new ProviderError('endpoint', PROVIDER_PROBLEMS['bad-request'], 'bad-request')
   const calls = completion.toolCalls
   if (
     calls.some((call) => !call.id || !call.name) ||
@@ -445,8 +447,9 @@ export async function readProviderStream(
           .find((c) => c.index === 0 || c.index === undefined)
         if (!choice) return false // Optional usage-only event.
         const delta = object(choice.delta)
-        if (stopReason && (delta.content || array(delta.tool_calls).length)) throw invalid()
-        append(delta.content)
+        const content = string(delta.content) || string(delta.refusal)
+        if (stopReason && (content || array(delta.tool_calls).length)) throw invalid()
+        append(content)
         if (config.provider === 'custom' && delta.reasoning_content) {
           reasoning += string(delta.reasoning_content)
           progress({ kind: 'thinking' })
