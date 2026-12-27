@@ -280,13 +280,18 @@ it('every function has the value of plain Univer for the example of its descript
   const results = await compute(examples.slice(0, half))
   results.push(...(await compute(examples.slice(half))))
   const nameOf = (formula: string) => /^[^(]+/.exec(formula)![0]
-  expect(results.filter(({ typed, plain }) => typed !== plain)).toEqual([])
+  // plain Univer says 0 for the logarithmic normal distribution so far down
+  const precise = results.filter(({ typed, plain }) => typed !== plain)
+  expect(precise.map(({ formula, file, typed }) => [nameOf(formula), file, typed])).toEqual([
+    ['LOGNORMDIST', 2.044067e-129, 2.044067e-129],
+    ['LOGNORM.DIST', 2.044067e-129, 2.044067e-129],
+  ])
   const held = results.filter(({ file }) => file === 'held')
   expect(held.map(({ formula }) => nameOf(formula)).sort()).toEqual(HELD_FUNCTIONS.split(' '))
   const others = results.filter(({ file, plain }) => file !== 'held' && file !== plain)
   // its own column; rich text beside the file's value; results too near to each other
   expect(others.map(({ formula }) => nameOf(formula)).sort()).toEqual(
-    'COLUMN HYPERLINK SORTBY'.split(' '),
+    'COLUMN HYPERLINK LOGNORM.DIST LOGNORMDIST SORTBY'.split(' '),
   )
 }, 600_000)
 

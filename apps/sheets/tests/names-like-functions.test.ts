@@ -156,6 +156,7 @@ it('relative names follow inputs, fills and name edits', async () => {
         C7: 0,
         C10: { f: 'SUM(COLUMN_DATA_VALUES)', v: 1 },
         D6: { f: 'WRAPPED', v: 1 },
+        E6: { f: 'LET(wrapped,1,wrapped+1)', v: 9 },
       },
       {
         HOURS_PER_DAY: 'Ledger!$B1',
@@ -165,7 +166,7 @@ it('relative names follow inputs, fills and name edits', async () => {
     ),
   )
   const value = (at: string) => b.sheet('Ledger').getRange(at).getValue()
-  expect(['C5', 'C10', 'D6'].map(value)).toEqual([60, 60, 60])
+  expect(['C5', 'C10', 'D6', 'E6'].map(value)).toEqual([60, 60, 60, 2])
   await perform(b, { kind: 'type', sheet: 'Ledger', row: 4, column: 1, text: '6' })
   await b.settle()
   expect(['C5', 'C10', 'D6'].map(value)).toEqual([45, 45, 45])

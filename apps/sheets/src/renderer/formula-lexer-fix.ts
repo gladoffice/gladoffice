@@ -361,8 +361,12 @@ function wrapTreeBuilder(lexer: LexerTreeBuilder): () => void {
             if (!found || fileNames.get(found.id)) return null
             if (fileNames.has(found.id) && /(?<![\p{L}\d_'])!/u.test(found.formulaOrRefString))
               return null
+            const says = nameDefinition(found.formulaOrRefString)
+            // it may be LET's own name, which cannot be a function
+            if (says !== found.formulaOrRefString && /\b(?:LET|LAMBDA)\s*\(/i.test(formula))
+              return null
             used.add(found.name)
-            return { ...found, formulaOrRefString: read(nameDefinition(found.formulaOrRefString)) }
+            return { ...found, formulaOrRefString: read(says) }
           },
         } as never),
     )
