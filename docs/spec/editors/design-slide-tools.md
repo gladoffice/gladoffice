@@ -15,6 +15,13 @@ Part of [editors.md](../editors.md).
 - **Model:** the three boxes are text elements with `footer` (date, text, number) at
   PowerPoint's bottom row (date left, footer centre, number right). An updating date is
   `field: 'date'` (schema 3), drawn as today's date wherever the slide shows.
+- Duplicate and Alt-drag make ordinary boxes. Paste keeps a footer mark only if
+  that kind of box is missing on the destination slide. Copying a whole slide
+  keeps its footer boxes (`changing the footer leaves a duplicate alone`,
+  `changing the footer leaves a pasted copy alone`, `changing the footer updates
+a cut box pasted on the same page`, `changing the footer updates a cut box
+pasted on another page`, `changing the footer updates a duplicated page`,
+  `changing the footer updates a page pasted into another document`).
 - **PowerPoint:** an updating date writes `<a:fld type="datetime1">`; datetime fields
   import as `field: 'date'`. A box opened with another format (`datetime2` to
   `datetime13`: a long date, a time) keeps it in `fieldType` and writes it back, so a

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Header and Footer (docs/spec/editors.md, Header and Footer).
 import { describe, expect, it, vi } from 'vitest'
+import { editor } from '../store/editorStore.svelte'
 import { layoutElements, builtinLayouts } from '../layouts/layouts'
 import { contrastRatio, mixColors } from '../utils/color'
 import { createDocument, createPage, createText } from '../utils/factory'
@@ -10,6 +11,65 @@ import type { TextElement } from '../types'
 import { applyFooter, footerOf } from './footer'
 
 describe('header and footer', () => {
+  const size = { width: 1920, height: 1080 }
+  function selectFooter() {
+    const doc = createDocument(size)
+    doc.pages.push(createPage())
+    applyFooter(doc, [doc.pages[0]!], {
+      date: false,
+      number: false,
+      footer: 'Draft',
+      notOnTitle: false,
+    })
+    editor.loadDoc(doc)
+    editor.select([editor.page.elements[0]!.id])
+  }
+
+  function changeFooter() {
+    const options = { ...footerOf(editor.page), footer: 'Final' }
+    editor.mapDocument((d) => applyFooter(d, [d.pages[editor.pageIndex]!], options))
+    return editor.page.elements.map((e) => e.type === 'text' && e.text)
+  }
+
+  it.each(['a duplicate', 'a pasted copy'])('changing the footer leaves %s alone', (action) => {
+    selectFooter()
+    if (action === 'a duplicate') editor.duplicateSelection()
+    else {
+      editor.copySelection()
+      editor.paste()
+    }
+    editor.updateElements(editor.selection, { name: 'Speaker', text: 'Notes' })
+    expect(changeFooter()).toEqual(['Notes', 'Final'])
+  })
+
+  it.each(['the same page', 'another page'])(
+    'changing the footer updates a cut box pasted on %s',
+    (target) => {
+      selectFooter()
+      editor.cutSelection()
+      if (target === 'another page') editor.setPageIndex(1)
+      editor.paste()
+      expect(footerOf(editor.page).footer).toBe('Draft')
+      expect(changeFooter()).toEqual(['Final'])
+    },
+  )
+
+  it('changing the footer updates a duplicated page', () => {
+    selectFooter()
+    editor.duplicatePage(0)
+    expect(footerOf(editor.page).footer).toBe('Draft')
+    expect(changeFooter()).toEqual(['Final'])
+  })
+
+  it('changing the footer updates a page pasted into another document', () => {
+    selectFooter()
+    editor.copyPage(0)
+    editor.loadDoc(createDocument(size))
+    editor.paste()
+    expect(footerOf(editor.page).footer).toBe('Draft')
+    expect(changeFooter()).toEqual(['Final'])
+  })
+
   it("a date field shows its own format in the Region's language", () => {
     vi.useFakeTimers({ now: new Date(2026, 11, 24, 9, 34, 5), toFake: ['Date'] })
     let region = 'DE'

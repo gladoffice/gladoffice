@@ -4,7 +4,7 @@ import { exportPptx, importPptx, savePptxOnto } from '@gladoffice/pptx-artboard'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { expect, it } from 'vitest'
 import type { ArtboardDocument, GroupElement, TextElement } from '../types'
-import { createDocument, createPage, createText } from '../utils/factory'
+import { cloneElements, createDocument, createPage, createText } from '../utils/factory'
 import { applyFooter, footerOf, type FooterOptions } from './footer'
 
 const AUTO: FooterOptions = {
@@ -141,4 +141,26 @@ it('a Header and Footer box in a group is none of the dialog’s, before a save 
   const { doc } = await open((await exportPptx(made)).bytes)
   expect(footerOf(doc.pages[0]!).footer).toBe(false)
   expect(count(doc, 'Draft')).toEqual([1, 1, 1, 1])
+})
+
+it('a copy of a reopened footer stays independent after another save', async () => {
+  const made = deck()
+  applyFooter(made, made.pages, FIXED)
+  const { doc, save } = await open((await exportPptx(made)).bytes)
+  const page = doc.pages[0]!
+  page.elements.push(
+    ...cloneElements(
+      page.elements.filter((e) => e.type === 'text' && e.footer),
+      16,
+    ),
+  )
+  const reopened = await open(await save())
+  applyFooter(reopened.doc, reopened.doc.pages, {
+    ...FIXED,
+    footer: false,
+    number: false,
+    date: false,
+  })
+  expect(count(reopened.doc, 'Draft')).toEqual([1, 0, 0, 0])
+  expect(texts(reopened.doc)[0]).toHaveLength(5)
 })

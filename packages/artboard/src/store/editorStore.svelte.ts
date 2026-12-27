@@ -867,7 +867,11 @@ class EditorStore extends Steps {
     const copy = copiedElements.get()
     if (!copy || (id && id !== copy.id)) return false
     pasteCount++
-    const copies = cloneElements(copy.elements, 16 * pasteCount)
+    const copies = cloneElements(
+      copy.elements,
+      16 * pasteCount,
+      this.doc.pages[this.landing(pageId)],
+    )
     this.addLate(renameInputCopies(this.doc, copies), pageId)
     return true
   }
