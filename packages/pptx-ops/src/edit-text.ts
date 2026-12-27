@@ -18,6 +18,7 @@ import {
   type ParagraphFormatPatch,
   type TextRun,
 } from '@gladoffice/pptx-engine'
+import { editWithinRun } from './glad/plain-edits'
 import { equationRun, pastedEquation } from './equation-run'
 import type { EditParagraph } from './types'
 
@@ -93,6 +94,8 @@ export function applyEditParagraphs(oldParas: Paragraph[], edited: EditParagraph
   )
   return edited.map((p, pi) => {
     const oldPara = templateParagraph(oldParas, p, pi)
+    const local = oldParas[pi] && editWithinRun(oldParas[pi], p)
+    if (local) return local
     // An untraced single run replacing a mixed paragraph ("Label: text" with a
     // bold label) takes the formatting of the run that carried the text, not
     // the first run's — a rewrite of the whole paragraph is not a rewrite of

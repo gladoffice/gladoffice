@@ -777,6 +777,13 @@ its part and its workbook stay`, `a chart pasted from another deck has a
 new workbook, and the save says so once`; (`packages/pptx-ops/tests/glad/ops.test.ts`)
   `setChart takes a chart in a group, and warns when its workbook could not be kept`.
 
+- **Plain edits in slides apply.** Sending the same speaker notes, box coordinates or
+  plain paragraphs of a shape or table cell leaves the original parts alone. A plain
+  paragraph with a word changed inside a run keeps the surrounding runs and their
+  formatting. Explicit formatting still applies. Acceptance in
+  `packages/pptx-ops/tests/glad/retain-format.test.ts`: `the same notes keep their formatting`,
+  `the same box keeps its rotation and original XML`, `%s leaves identical text untouched`,
+  `%s keeps the runs around a changed word`.
 - **findReplace in one element.** The op's `elementId` is an id `slides read` gives, on the slide
   `slideIndex` names, which it needs; one that is not there, or that several shapes have, is refused
   as in every op (`packages/pptx-ops/tests/glad/ops.test.ts`: `findReplace takes the id that slides

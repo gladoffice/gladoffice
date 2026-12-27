@@ -33,6 +33,7 @@ import {
   type OpenedPptx,
   type Slide,
 } from '@gladoffice/pptx-engine'
+import { unchangedEdit } from '../glad/plain-edits'
 import { opUsage } from '../op-docs'
 import {
   assertXmlSafeStrings,
@@ -64,12 +65,15 @@ function applyStamped(op: Op, ctx: OpContext): OpRecord {
       // Non-standard slide addressing (op-specific semantics): leave unstamped.
     }
   }
+  const same = unchangedEdit(op, ctx)
+  if (same) return slideId ? { ...same, slideId } : same
   const rec = lookup(op.op).apply(op, ctx)
   // whatever the op moved, resized, turned, flipped or removed, glued connectors follow within it
   if (glued) {
     const slide = ctx.opened.deck.slides.find((s) => s.path === glued.path)
     if (slide) followConnectors(slide, glued.glue)
   }
+  hardenTargetIdentity(op, ctx)
   return slideId ? { ...rec, slideId } : rec
 }
 
@@ -347,7 +351,6 @@ export function runTxn(opened: OpenedPptx, req: TxnRequest): TxnResult {
     for (const [i, op] of req.ops.entries()) {
       try {
         records.push(applyStamped(op, ctx))
-        hardenTargetIdentity(op, ctx)
       } catch (e) {
         restoreSnapshot(opened, snap)
         return {
@@ -380,7 +383,6 @@ export function runTxn(opened: OpenedPptx, req: TxnRequest): TxnResult {
     const checkpoint = takeCheckpoint(opened, ctx, seeded, op)
     try {
       records.push(applyStamped(op, ctx))
-      hardenTargetIdentity(op, ctx)
     } catch (e) {
       restoreCheckpoint(opened, ctx, seeded, checkpoint)
       failures.push({ index: i, op, error: withUsage(op, message(e)) })

@@ -85,7 +85,7 @@ export const GUIDE_EDITS: [OpGroup, string | RegExp, string][] = [
   [
     'element',
     'Degrees clockwise; omitted = 0 ',
-    'Degrees clockwise, any (360 = a full turn); omitted = 0 ',
+    'Degrees clockwise, any (360 = a full turn); omitted = 0, or the angle it has when `box` is the frame it has ',
   ],
   ['element', '| Feather radius ', '| Feather radius, ≥ 0 '],
   ['insert', '{kind:"bar"|"barStacked"', '{kind:"bar"|"column"|"barStacked"'],
@@ -153,6 +153,11 @@ export const GUIDE_EDITS: [OpGroup, string | RegExp, string][] = [
     'text',
     'Optional paragraph spacing ',
     'Optional paragraph spacing, ≥ 0 (percent of single, points) ',
+  ],
+  [
+    'text',
+    '(autoshapes default to centered text).\n',
+    '(autoshapes default to centered text).\nThe same plain text leaves the element as it is. A word changed within one run keeps the\nformatting of the other runs, also in `setTableCell`.\n',
   ],
   ['text', '2010+ and GenOffice draw', '2010+ and GladOffice draw'],
 ]
