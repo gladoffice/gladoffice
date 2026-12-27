@@ -75,6 +75,26 @@ export function holdsArrayResults(
   return found
 }
 
+/** Where the arrays of the file with more than one cell stand now on a sheet. */
+export function arrayAreas(
+  runtime: UniverRuntime,
+  state: LazyWorkbookState,
+  { unitId, subUnitId }: { readonly unitId: string; readonly subUnitId: string },
+): IRange[] {
+  const areas: IRange[] = []
+  if (!state.arrayFormulas.size) return areas
+  cellsOf(runtime, unitId, subUnitId)?.forValue((startRow, startColumn, cell) => {
+    if (!cell?.f && !isHeld(cell)) return
+    const follows = inArrayAt(state, subUnitId, startRow, startColumn)
+    if (!follows) return
+    let [endRow, endColumn] = [startRow, startColumn]
+    while (follows(endRow + 1, startColumn)) endRow += 1
+    while (follows(startRow, endColumn + 1)) endColumn += 1
+    areas.push({ startRow, endRow, startColumn, endColumn })
+  })
+  return areas
+}
+
 function clearFollowers(runtime: UniverRuntime, { current: state }: StateRef, params: unknown) {
   const none = { redos: [], undos: [] }
   if (!state?.arrayFormulas.size) return none

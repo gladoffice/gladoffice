@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // The expansion of our operations; upstream's does every other one (domain/workbook-dsl.ts).
-import { columnIndex, parseRange, rangeCellCount } from '../domain/cell-address'
+import { columnIndex, formatAddress, parseRange, rangeCellCount } from '../domain/cell-address'
 import * as theirs from '../domain/workbook-dsl'
 import { MAX_EXPANDED_CELL_OPS, MAX_RANGE_OP_CELLS } from '../domain/workbook-dsl'
 import { CELL_STYLE_PRESETS } from './cell-styles'
 import { cfScaleProblem } from './cf-threshold'
+import { copyTargetBounds, validateCopyRange } from './copy-range'
 import { isLayoutOp } from './dsl-kinds'
+import { holds } from './move-references'
 import type { EditChartOperation, PrimitiveOperation, WorkbookOperation } from './workbook-dsl'
 
 type Theirs = readonly theirs.WorkbookOperation[]
@@ -35,23 +37,70 @@ const countsAsCell = (operation: PrimitiveOperation): boolean =>
 /// Expands range operations into per-cell primitives so the preview, CAS checks, and both apply
 /// paths keep working on single cells. sort_range and find_replace need `readCell` for it. The
 /// operations go to upstream one by one, so its limit on a batch is counted here.
+/// `wholeMoves`: for a grid that moves cells itself, a move_range stays one operation, and those after
+/// it read the cells where it puts them.
 export function expandToPrimitiveOps(
   operations: readonly WorkbookOperation[],
   readCell?: theirs.ExpandCellReader,
-): PrimitiveOperation[] {
+): PrimitiveOperation[]
+export function expandToPrimitiveOps(
+  operations: readonly WorkbookOperation[],
+  readCell: theirs.ExpandCellReader,
+  wholeMoves: true,
+): (PrimitiveOperation | theirs.MoveRangeOperation)[]
+export function expandToPrimitiveOps(
+  operations: readonly WorkbookOperation[],
+  readCell?: theirs.ExpandCellReader,
+  wholeMoves = false,
+): (PrimitiveOperation | theirs.MoveRangeOperation)[] {
   const convertBatchError = convertToValuesBatchError(operations)
   if (convertBatchError) throw new Error(convertBatchError)
-  const expanded: PrimitiveOperation[] = []
+  const expanded: (PrimitiveOperation | theirs.MoveRangeOperation)[] = []
+  let read = readCell
   let cellOps = 0
-  for (const operation of operations)
-    for (const primitive of expandOne(operation, readCell)) {
+  for (const operation of operations) {
+    if (wholeMoves && read && operation.op === 'move_range') {
+      validateCopyRange(operation, MAX_RANGE_OP_CELLS)
+      expanded.push(operation)
+      read = readerAfterMoves(read, [operation])
+      continue
+    }
+    for (const primitive of expandOne(operation, read)) {
       if (countsAsCell(primitive)) cellOps += 1
       if (cellOps > MAX_EXPANDED_CELL_OPS)
         throw new Error(`The batch expands to more than ${MAX_EXPANDED_CELL_OPS} cell edits.`)
       expanded.push(primitive)
     }
+  }
   return expanded
 }
+
+/** Reads cells where the moves will have put them, from a grid that has not made the moves yet. */
+export function readerAfterMoves<Cell extends ReturnType<theirs.ExpandCellReader>>(
+  readCell: (address: string, sheetId: string) => Cell,
+  moves: readonly { readonly op: string }[],
+): (address: string, sheetId: string) => Cell | { value: null } {
+  let read: (address: string, sheetId: string) => Cell | { value: null } = readCell
+  for (const move of moves) {
+    if (!isMove(move)) continue
+    const before = read
+    const { sheetId: toSheet, sourceSheetId: fromSheet = toSheet } = move
+    const from = parseRange(move.source)
+    const to = copyTargetBounds(move)
+    read = (address, sheetId) => {
+      const cell = parseRange(address)
+      if (sheetId === toSheet && holds(to, cell)) {
+        const row = cell.startRow - to.startRow + from.startRow
+        const column = cell.startColumn - to.startColumn + from.startColumn
+        return before(formatAddress(row, column), fromSheet)
+      }
+      return sheetId === fromSheet && holds(from, cell) ? { value: null } : before(address, sheetId)
+    }
+  }
+  return read
+}
+const isMove = (op: { readonly op: string }): op is theirs.MoveRangeOperation =>
+  op.op === 'move_range'
 
 function expandOne(
   operation: WorkbookOperation,

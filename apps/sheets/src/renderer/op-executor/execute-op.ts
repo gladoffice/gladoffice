@@ -85,6 +85,7 @@ import type { PlannedOp, OpRun } from './types'
 import { executeClearRange, executeFillRange } from './range-fill'
 import { executeCopyRange } from './range-copy'
 import { executeAutofit } from './autofit'
+import { executeMoveRange } from './range-move'
 import { executeConvertToValues, executeFindReplace, executeSortRange } from './range-rewrite'
 
 /** The DSL's outline actions as the ribbon's. */
@@ -492,6 +493,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
   } else if (op.op === 'copy_range') {
     await executeCopyRange(op, run)
     return
+  } else if (op.op === 'move_range') {
+    executeMoveRange(op, run)
   } else if (op.op === 'convert_to_values') {
     const held = heldNotice(runtime, state, { sheetId: op.sheetId, range: parseRange(op.range) })
     if (held) notices.push(`convert_to_values ${op.range}: ${held}`)

@@ -7,10 +7,15 @@ import {
   type RangeBounds,
   parseAddress,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import type {
-  WorkbookOperation,
-  PrimitiveOperation,
+import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
+import {
+  copyTargetBounds,
+  type MoveRangeOperation,
+  type PrimitiveOperation,
+  type WorkbookOperation,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { moveFormula } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { type StringKey, t } from '../i18n/locale'
 import { type PivotEditContext, findPivotAt, pivotEditTarget } from '../pivot-actions'
 import {
@@ -67,6 +72,38 @@ export function findReplaceAfterWriteError(
         op: op.op,
       })
     }
+  }
+  return null
+}
+
+/** Single cells and formats are written after the moves of their batch, so an earlier one would miss
+ *  the cells that a move takes away or the references it changes. */
+export function moveAfterWriteError(
+  move: MoveRangeOperation,
+  earlier: readonly (PrimitiveOperation | MoveRangeOperation)[],
+  nameOf: (sheetId: string) => string,
+): string | null {
+  const { sheetId, sourceSheetId = sheetId } = move
+  const [from, to] = [parseRange(move.source), copyTargetBounds(move)]
+  const step = moveOf(
+    { kind: 'move-range', from, to, toSheet: nameOf(sheetId) },
+    nameOf(sourceSheetId),
+  )!
+  for (const op of earlier) {
+    const cell = op.op === 'set_cell' || op.op === 'set_formula' || op.op === 'clear_cell'
+    if (!cell && op.op !== 'format_range') continue
+    const at = cell ? op.address : op.range
+    const area = parseRange(at)
+    if (
+      (op.sheetId === sourceSheetId && areasOverlap(area, from)) ||
+      (op.sheetId === sheetId && areasOverlap(area, to)) ||
+      (op.op === 'set_formula' && moveFormula(op.formula, nameOf(op.sheetId), step) !== op.formula)
+    )
+      return (
+        `move_range ${move.source} to ${move.target} comes after an op that writes or formats ${at}, ` +
+        'which touches or reads the moved cells — cell writes and formats apply after moves. Put the ' +
+        'move first, with later addresses as they are after it, or propose it in a separate batch after this one.'
+      )
   }
   return null
 }
@@ -163,6 +200,29 @@ export function lazyGateFailure(
     !isWholeInGrid(state, sheetId)
   )
     return wholeGridFailure(operation.op)
+  if (operation.op === 'move_range') {
+    const { sourceSheetId = sheetId } = operation
+    const source = state.editJournal.sheets.added.has(sourceSheetId)
+      ? null
+      : sheetPartFailure(state, sourceSheetId, operation.op)
+    if (source) return source
+    if (!isWholeInGrid(state, sourceSheetId) || !isWholeInGrid(state, sheetId))
+      return {
+        reason:
+          'move_range needs the whole workbook loaded with live formulas — retry after loading completes. ' +
+          'In a workbook too large to load fully use copy_range, then clear_range on the source in the next batch.',
+      }
+    const to = copyTargetBounds(operation)
+    if (
+      pivotAreas(state, sourceSheetId).length > 0 ||
+      pivotAreas(state, sheetId).some((area) => areasOverlap(area, to))
+    )
+      return {
+        reason:
+          'move_range cannot take cells from a sheet with a PivotTable or put them over one. ' +
+          'Use copy_range to cells outside the PivotTable, then clear_range on the source in the next batch.',
+      }
+  }
   const pictures = cellPicturesFailure(state, operation)
   if (pictures) return pictures
   if (

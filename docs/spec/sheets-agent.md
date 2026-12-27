@@ -215,15 +215,23 @@ needs in the edit journal, and is one step of the run's undo. Ops the CLI cannot
 are listed in `REFUSED_DSL_OPS` (or `refusedOpVariant` for a variant of a supported op) and
 answer "not available headless … use the GladOffice app".
 
-- In the CLI and MCP, `moveRange` uses the save's `move-range` step, like Cut and Paste in Excel.
+- In the editor, CLI and MCP, `moveRange` uses the save's `move-range` step, like Cut and Paste in Excel.
   The destination can overlap the source or be on another sheet. Formulas keep reading the same
   cells. References across sheets, names, conditional formats, validations, charts and tables
   follow as on save. The move carries whole source merges, removes merges it overwrites and
   refuses to split a merge at either edge. Later ops see the moved cells. Acceptance (`packages/cli/tests/xlsx-moved-cells.test.ts`):
   `moveRange carries overlapping cells and their references through the batch`,
   `moveRange keeps references across sheets`.
-  The editor assistant expands the move to `copyRange` and `clearRange`. Both paths
-  refuse a cross-sheet move containing a whole table or touching its header
+  The editor runs the grid's own move (`op-executor/range-move.ts`) in the batch's single undo step.
+  It writes single cells and formats after all moves of a batch, so it refuses a move after a write
+  or format of its source or target, or after a formula that reads the moved cells, and says to put
+  the move first. It also refuses what the grid's move cannot do: a source sheet with a PivotTable,
+  a target over one, part of an array formula, a table laid over another, a workbook that is not
+  loaded whole. A refusal at any op takes the whole batch back. Acceptance
+  (`apps/sheets/tests/undo-delete-save.test.ts`): `assistant moves overlapping cells before replacing text and saves their references`,
+  `assistant carries a merge and references across sheets`, `assistant moves a merge by one column`,
+  `assistant rolls back a move before a split merge`, `assistant is refused a move of %s`.
+  The editor, CLI and MCP refuse a cross-sheet move containing a whole table or touching its header
   or totals, naming the table and suggesting `copyRange`. Body cells alone can move. This includes
   tables added or shifted earlier in the batch (`A batch cannot move a table after inserting a row`,
   `A batch cannot move the header of a table it just added`). A table deleted earlier in the

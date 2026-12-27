@@ -61,6 +61,7 @@ import {
   editPivotTarget,
   findReplaceAfterWriteError,
   lazyGateError,
+  moveAfterWriteError,
 } from './plan-operations/gates'
 import {
   type StreamedRefSheet,
@@ -172,8 +173,17 @@ export function proposeOperations(
       // Single-cell writes land after every range copy, so a copy of a cell
       // an earlier op wrote would read its old value.
       const pendingCellWrites = new Map<string, { row: number; column: number }[]>()
-      for (const operation of expandToPrimitiveOps(batch.operations, reader)) {
-        if (
+      const expanded = expandToPrimitiveOps(batch.operations, reader, true)
+      for (const [index, operation] of expanded.entries()) {
+        if (operation.op === 'move_range') {
+          const error = moveAfterWriteError(
+            operation,
+            expanded.slice(0, index),
+            (id) => workbook.getSheetBySheetId(id)?.getSheetName() ?? '',
+          )
+          if (error) return { ok: false, error }
+          recordPendingWrite(operation.sheetId, copyTargetBounds(operation))
+        } else if (
           operation.op === 'set_cell' ||
           operation.op === 'set_formula' ||
           operation.op === 'clear_cell'
@@ -487,6 +497,7 @@ export function proposeOperations(
           operation.op === 'fill_range' ||
           operation.op === 'clear_range' ||
           operation.op === 'copy_range' ||
+          operation.op === 'move_range' ||
           operation.op === 'convert_to_values' ||
           operation.op === 'find_replace' ||
           operation.op === 'sort_range' ||
@@ -506,7 +517,7 @@ export function proposeOperations(
           const bounds =
             operation.op === 'fill_range'
               ? parseRange(operation.target)
-              : operation.op === 'copy_range'
+              : operation.op === 'copy_range' || operation.op === 'move_range'
                 ? copyTargetBounds(operation)
                 : parseRange(operation.range)
           // A filtered copy's height is only known once the source is read;
@@ -550,7 +561,7 @@ export function proposeOperations(
               return { ok: false, error: 'The sort range needs at least two data rows.' }
             }
           }
-          if (operation.op === 'copy_range') {
+          if (operation.op === 'copy_range' || operation.op === 'move_range') {
             // Source loadedness is NOT required: the executor reads it chunk
             // by chunk. No fill-style cost guard either — every copied
             // formula evaluates exactly once, the same load the originals
@@ -570,7 +581,7 @@ export function proposeOperations(
                 error:
                   `The source range ${operation.source} extends beyond the source sheet grid ` +
                   `(${sourceSheet.getMaxRows()} rows × ${sourceSheet.getMaxColumns()} columns) — ` +
-                  'copy only cells that exist.',
+                  'take only cells that exist.',
               }
             }
           }

@@ -10,6 +10,7 @@ import type {
   FindReplaceOperation,
   GoalSeekOperation,
   LayoutOperation,
+  MoveRangeOperation,
   RemoveDuplicatesOperation,
   SortRangeOperation,
   StructuralOperation,
@@ -100,6 +101,7 @@ export interface StructuralChange {
     | LayoutOperation
     | FillRangeOperation
     | CopyRangeOperation
+    | MoveRangeOperation
     | ConvertToValuesOperation
     | ClearRangeOperation
     | FindReplaceOperation

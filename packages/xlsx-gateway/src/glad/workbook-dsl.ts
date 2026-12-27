@@ -10,7 +10,7 @@ import * as schemas from './dsl-schemas'
 export * from '../domain/workbook-dsl'
 export { cfThresholdProblem, iconCount, type CfThreshold, type CfValueType } from './cf-threshold'
 export { copySourceOffset } from './copy-range'
-export { convertToValuesBatchError, expandToPrimitiveOps } from './dsl-expand'
+export { convertToValuesBatchError, expandToPrimitiveOps, readerAfterMoves } from './dsl-expand'
 export { isLayoutOp, isStructuralOp } from './dsl-kinds'
 export {
   copyOpLabel,

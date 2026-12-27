@@ -297,8 +297,9 @@ interface UndoRedoItemLike {
 export function undoPayloadCells(item: UndoRedoItemLike, cap: number): number {
   let cells = 0
   for (const mutation of item.redoMutations ?? []) {
-    const cellValue = (mutation.params as { cellValue?: Record<string, object> } | undefined)
-      ?.cellValue
+    type Cells = Record<string, object>
+    const params = mutation.params as { cellValue?: Cells; to?: { value?: Cells } } | undefined
+    const cellValue = params?.cellValue ?? params?.to?.value
     if (!cellValue || typeof cellValue !== 'object') continue
     for (const rowKey in cellValue) {
       const row = cellValue[rowKey]

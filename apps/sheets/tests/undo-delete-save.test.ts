@@ -36,6 +36,7 @@ import { parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { cleanSaveProblems, parts, save, saveRequest } from './helpers/browser-save'
 import { InProcessWorker } from './helpers/in-process-worker'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
+import { value } from './shared-agent-fixture'
 
 const FIXTURES = path.join(__dirname, '../../../fixtures/sheets')
 const client = new XlsxWorkerClient({
@@ -95,7 +96,9 @@ async function saved(name: string, file?: Uint8Array) {
   )
   try {
     const onSheet = JSON.parse(
-      JSON.stringify(journal()).replaceAll('"sheetId":"data"', `"sheetId":"${meta.sheets[0]!.id}"`),
+      JSON.stringify(journal())
+        .replaceAll('"total"', `"${meta.sheets[1]?.id}"`)
+        .replaceAll('"sheetId":"data"', `"sheetId":"${meta.sheets[0]!.id}"`),
     ) as ReturnType<typeof journal>
     const request = { ...saveRequest(meta.sessionId, onSheet.edits), ...onSheet }
     return (await save(client, bytes, meta, request)).saved
@@ -537,3 +540,150 @@ it.each<[string, () => unknown, string, boolean]>([
     expect(shown()).toEqual([{ id: 'image', row: 29, column: 0 }])
   },
 )
+
+const blockMove = { op: 'moveRange', sheetId: 'data', source: 'A2:A3', target: 'A3' }
+async function assistant(...operations: object[]) {
+  await settle()
+  await f.begin()
+  const result = value(await f.execute({ summary: 'Move cells', operations }))
+  await f.end()
+  await settle()
+  return result
+}
+const merges = (id = 'data') =>
+  f
+    .sheet(id)
+    .getMergedRanges()
+    .map((range) => range.getA1Notation())
+const savedSheet = async (number: number) =>
+  new TextDecoder().decode(
+    parts(await saved('05-sizes-hidden-rows-cols.xlsx'))[`xl/worksheets/sheet${number}.xml`],
+  )
+
+it('assistant moves overlapping cells before replacing text and saves their references', async () => {
+  const cells = f.sheet().getRange('A2:A4')
+  cells.setValues([['West'], ['East'], ['covered']])
+  f.sheet().getRange('D6').setFormula('=A2')
+  f.sheet('total').getRange('D6').setFormula('=Data!A3')
+  f.workbook.insertDefinedName('Region', 'Data!$A$2')
+  const result = await assistant(blockMove, {
+    op: 'findReplace',
+    sheetId: 'data',
+    range: 'A3:A4',
+    find: 'West',
+    replace: 'South',
+  })
+  expect(result.isError, result.output).not.toBe(true)
+  const check = () => {
+    expect(cells.getValues()).toEqual([[null], ['South'], ['East']])
+    expect(f.sheet().getRange('D6').getFormula()).toBe('=A3')
+    expect(f.sheet('total').getRange('D6').getFormula()).toContain('A4')
+    expect(f.workbook.getDefinedName('Region')?.getFormulaOrRefString()).toContain('$A$3')
+    expect(journal().structuralOps.map((op) => op.kind)).toEqual(['move-range'])
+  }
+  check()
+  await undo()
+  expect(cells.getValues()).toEqual([['West'], ['East'], ['covered']])
+  expect(journal().structuralOps).toEqual([])
+  await f.runtime.univerAPI.redo()
+  await settle()
+  check()
+  expect(await savedSheet(1)).toContain('<f>A3</f>')
+  expect(await savedSheet(2)).toContain('<f>Data!A4</f>')
+})
+
+it('assistant moves a merge by one column', async () => {
+  f.sheet().getRange('A2:B2').merge()
+  f.sheet().getRange('A2').setValue('Title')
+  const move = { ...blockMove, source: 'A2:B2', target: 'B2' }
+  const after = { op: 'setCell', sheetId: 'data', address: 'A2', value: 'left' }
+  const result = await assistant(move, after)
+  expect(result.isError, result.output).not.toBe(true)
+  expect(merges()).toEqual(['B2:C2'])
+  expect(f.sheet().getRange('A2:B2').getValues()).toEqual([['left', 'Title']])
+  await undo()
+  expect(merges()).toEqual(['A2:B2'])
+  expect(f.sheet().getRange('A2').getValue()).toBe('Title')
+})
+
+it('assistant carries a merge and references across sheets', async () => {
+  f.sheet().getRange('A2:B2').merge()
+  f.sheet().getRange('D6').setFormula('=A2')
+  const result = await assistant({
+    ...blockMove,
+    source: 'A2:B2',
+    sourceSheetId: 'data',
+    sheetId: 'total',
+    target: 'C5',
+  })
+  expect(result.isError, result.output).not.toBe(true)
+  expect(f.sheet().getRange('D6').getFormula()).toMatch(/Total'?!C5/)
+  expect([merges(), merges('total')]).toEqual([[], ['C5:D5']])
+  await undo()
+  expect([merges(), merges('total')]).toEqual([['A2:B2'], []])
+  expect(f.sheet().getRange('D6').getFormula()).toBe('=A2')
+  await f.runtime.univerAPI.redo()
+  await settle()
+  expect([merges(), merges('total')]).toEqual([[], ['C5:D5']])
+  expect(await savedSheet(1)).not.toContain('<mergeCell ')
+  expect(await savedSheet(2)).toContain('<mergeCell ref="C5:D5"/>')
+})
+
+it('assistant rolls back a move before a split merge', async () => {
+  f.sheet().getRange('D2:E2').merge()
+  await settle()
+  const before = journal()
+  const result = await assistant(
+    { ...blockMove, source: 'A1', target: 'B1' },
+    { ...blockMove, source: 'D2', target: 'F2' },
+  )
+  expect(result.output).toMatch(/unmerge/i)
+  expect(f.sheet().getRange('A1:B1').getValues()).toEqual([[2, null]])
+  expect(journal()).toEqual(before)
+})
+
+const write = { op: 'setCell', sheetId: 'data', address: 'A4', value: 'new' }
+const formula = { op: 'setFormula', sheetId: 'total', address: 'E1', formula: '=Data!A2' }
+const pivotAt = (id: string) => () => {
+  const { pivotRanges } = f.state.file.sheets.find((sheet) => sheet.id === id)!
+  const area = { startRow: 1, endRow: 3, startColumn: 0, endColumn: 1 }
+  ;(pivotRanges as unknown[]).push(area)
+}
+it.each<[string, () => unknown, object[], RegExp]>([
+  ['cells written before it', () => {}, [write, blockMove], /Put the move first/],
+  ['cells a formula before it reads', () => {}, [formula, blockMove], /Put the move first/],
+  [
+    'part of an array formula',
+    () => {
+      f.sheet().getRange('A2').setFormula('=C2:C4*2')
+      f.state.arrayFormulas.set('data', new Map([['1:0', 'A2:A4']]))
+    },
+    [blockMove],
+    /array formula/,
+  ],
+  ['cells of a sheet with a PivotTable', pivotAt('data'), [blockMove], /PivotTable.*copyRange/],
+  [
+    'cells over a PivotTable',
+    pivotAt('total'),
+    [{ ...blockMove, sourceSheetId: 'data', sheetId: 'total' }],
+    /PivotTable.*copyRange/,
+  ],
+  [
+    'cells of a workbook that is not loaded whole',
+    () => void (f.state.flags.preloadComplete = false),
+    [blockMove],
+    /loaded.*copyRange/,
+  ],
+])('assistant is refused a move of %s', async (_what, given, operations, reason) => {
+  const cells = f.sheet().getRange('A2:A4')
+  cells.setValues([['West'], ['East'], ['South']])
+  await settle()
+  given()
+  await settle()
+  const [before, shown] = [journal(), cells.getCellDatas()]
+  const result = await assistant(...operations)
+  expect(result.isError).toBe(true)
+  expect(result.output).toMatch(reason)
+  expect(cells.getCellDatas()).toEqual(shown)
+  expect(journal()).toEqual(before)
+})
