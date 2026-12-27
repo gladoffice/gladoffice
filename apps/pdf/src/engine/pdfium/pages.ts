@@ -4,6 +4,7 @@ import { closeXrefGaps } from './xref';
 import { PdfError } from '../errors';
 import { PdfDocument } from './document';
 import { readF32, withAlloc, writeI32 } from './memory';
+import { readMetadata, writeMetadata } from './metadata';
 import { FULL, writeDocument } from './write';
 import { assertCopyAllowed, isEncrypted } from './security';
 import { ANNOT } from './annots';
@@ -114,12 +115,15 @@ export function importPages(
       throw new PdfError('INVALID_ARGUMENT', `Source page ${i} out of range`);
   }
   if (list.length === 0) return 0;
+  // FPDF_ImportPagesByIndex overwrites the destination's Producer with "PDFium".
+  const { producer } = readMetadata(doc);
   const labelCopies = copyLabels(doc, src, list);
   doc.releaseAllPages();
   const ok = withAlloc(doc.m, list.length * 4, (ptr) => {
     list.forEach((v, k) => writeI32(doc.m, ptr + k * 4, v));
     return doc.m.FPDF_ImportPagesByIndex(doc.handle, src.handle, ptr, list.length, insertIndex);
   });
+  writeMetadata(doc, { producer });
   if (!ok) throw new PdfError('INTERNAL', 'FPDF_ImportPagesByIndex failed');
   if (src !== doc && leavesOut(src, list)) doc.scrub.deleted = true;
   labelCopies(insertIndex);

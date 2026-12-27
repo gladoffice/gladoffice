@@ -183,6 +183,11 @@ read limits. Replace adds none: the document's own bookmarks open the new pages.
 - `bookmarks of added files start no program, a range brings no web link, and one that fits a width keeps its height`
 - `pdf apply inserts pages with their bookmarks, under the name of their file`
 
+## Document properties when adding pages
+
+Importing or duplicating pages keeps the destination's Producer, including when it was
+absent (`adding pages keeps the original producer`, `pages.test.ts`).
+
 ## Form fields in added pages
 
 Insert, Combine and Replace (`importFilePages`, also `pdf_pages_insert_file` and

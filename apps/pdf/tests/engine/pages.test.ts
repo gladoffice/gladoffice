@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { readBookmarks, writeBookmarks } from '@/engine/pdfium/bookmarks';
 import { addLink, readLinks } from '@/engine/pdfium/links';
+import { readMetadata, writeMetadata } from '@/engine/pdfium/metadata';
 import { notCopied } from '@/engine/pdfium/not-copied';
 import {
   chunkRanges,
@@ -70,6 +71,19 @@ describe('page operations', () => {
     expect(doc.pageInfo(1).rotation).toBe(3);
     expect(doc.pageInfo(0).rotation).toBe(0);
     doc.dispose();
+  });
+
+  it('adding pages keeps the original producer', async () => {
+    const source = await distinctPages(1);
+    for (const producer of ['Studio Ω', '']) {
+      const doc = await PdfDocument.open(source);
+      writeMetadata(doc, { producer, title: 'Plans' });
+      await importFilePages(doc, source, 1);
+      const saved = await PdfDocument.open(doc.save());
+      doc.dispose();
+      expect(readMetadata(saved)).toMatchObject({ producer, title: 'Plans' });
+      saved.dispose();
+    }
   });
 
   it('imports, replaces and extracts pages', async () => {
