@@ -17,8 +17,8 @@ provides the accounts). The releases come in this order: (1) the web app goes li
 waits for no desktop work; (2) the Linux desktop (`.deb` and AppImage) next, signed only
 with our own keys (the updater's minisign key and the apt key), and with it, since the
 decision 2026-12-23, the Windows installer, unsigned, as a test build until its signing is set
-up ([desktop.md](desktop.md), Unsigned Windows installer); (3) macOS when its signing and CI
-are ready. What each step still needs is in TODO.md (Alpha release checklist, "Desktop release
+up ([desktop.md](desktop.md), Unsigned Windows installer); (3) macOS, since the decision
+2026-12-27 also unsigned, as a test build for Apple silicon (desktop.md, Unsigned macOS app). What each step still needs is in TODO.md (Alpha release checklist, "Desktop release
 in the owner's order").
 
 This page is the design. It replaces the Tauri parts of [desktop.md](desktop.md),
@@ -826,12 +826,12 @@ Owner decisions, 2026-12-10. The packages and `latest.json` stay on **GitHub Rel
 (`https://github.com/gladoffice/gladoffice/releases`); GitHub is the one exception to "our own
 domain" for this request, and AGENTS.md says so.
 
-- **Which packages update in the app.** The AppImage, the Windows NSIS installer and, once
-  signed, the macOS app. A `.deb` with our apt source (apt updates it) and the Microsoft Store
+- **Which packages update in the app.** The AppImage and the Windows NSIS installer; the macOS
+  app only once it is signed (decision 2026-12-27). A `.deb` with our apt source (apt updates it) and the Microsoft Store
   package (the Store updates it) have **no in-app updater**: no check, no first-run question,
   and Updates & storage says who updates them, as today; **Check for updates** there makes no
-  request either (`updatesSystemManaged`). A `.deb` without our apt source and an
-  `.rpm` get a notice with **Download** (the release page in the browser).
+  request either (`updatesSystemManaged`). A `.deb` without our apt source, an
+  `.rpm` and the unsigned macOS app get a notice with **Download** (the release page in the browser).
 - **Download and install: electron-updater** with its generic provider pointed at one
   GitHub release (Which release, below), in the main process (a runtime dependency; owner
   OK, 2026-12-10), run by `electron/updates.ts`. The download
@@ -849,8 +849,9 @@ domain" for this request, and AGENTS.md says so.
   GitHub provider's rule: a stable copy takes stable releases, a beta one beta or stable, an
   alpha one alpha, beta or stable), whether
   `releases/download/<tag>/<feed>` exists (`HEAD`), the feed being this system's
-  (`latest-linux.yml` for the AppImage, `latest.yml` for Windows, `latest-mac.yml` for
-  macOS). The first release that has it goes to electron-updater's generic provider as
+  (`latest-linux.yml` for the AppImage, `latest.yml` for Windows; for
+  macOS, which has no feed, the `.dmg` itself, whose release's version is the answer, without
+  electron-updater). The first release that has it goes to electron-updater's generic provider as
   `https://github.com/gladoffice/gladoffice/releases/download/<tag>/`, which reads that feed
   and downloads the package beside it (`useMultipleRangeRequest: false`, as GitHub serves
   assets); a feed whose version is not its release's fails the check, and the addon decides,
@@ -951,7 +952,7 @@ download left in the cache goes once a check finds nothing newer than the app`).
   app package); a packaged Linux app whose electron-builder `package-type` file says `deb` is
   the `.deb`; one without that file is an AppImage when its runtime's `APPIMAGE` is set and the
   app runs from inside its `APPDIR` (GladOffice opened by another program's AppImage inherits
-  both variables, whose file must never be replaced); anything else, a development run included, is `other` and never checks by
+  both variables, whose file must never be replaced); a packaged macOS app is `dmg`; anything else, a development run included, is `other` and never checks by
   itself.
 - **No request before an answer.** Until the user has answered the first-run question, the
   app makes no update request, automatic or otherwise; **Check for updates** in Updates &
@@ -1081,7 +1082,7 @@ Built with electron-builder, at build time only (owner decision, 2026-12-10). Th
 | ------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Linux   | `.deb`, AppImage (x64; arm64 later); Beta: `.rpm`, Flatpak | update packages minisign-signed (`.minisig` assets); `.deb` through our signed apt repository, as today (debconf post-processing kept)                                      |
 | Windows | NSIS per-user installer (x64); MSIX for the Store          | the installer ships unsigned as a test build until SignPath or a certificate signs it (decision 2026-12-23); MSIX signed by the Store; `msix.mjs` copies the Electron build |
-| macOS   | `.dmg` (arm64; x64 Beta)                                   | ships signed (2026-12-14), once the Apple Developer account exists: Developer ID signing, hardened runtime with the JIT entitlement, notarization in CI                     |
+| macOS   | `.dmg` (arm64; x64 Beta)                                   | ships with the ad-hoc signature alone, as a test build (decision 2026-12-27); once the Apple Developer account exists: Developer ID, hardened runtime, notarization in CI   |
 
 - File associations keep their two groups. On Windows the NSIS hook
   (`windows/file-associations.nsh`) is ported to electron-builder's `customInstall` /
@@ -1173,18 +1174,17 @@ passes`, `an AppImage whose runtime loads system libraries is refused`, `a file 
 type 2 AppImage is refused`, `the AppImage is built with the static runtime its notices
 describe`.
 - **Update feeds.** With `publish` set to this repository's GitHub releases, a build writes
-  `latest-linux.yml` (AppImage), `latest.yml` (NSIS) and `latest-mac.yml` (the `.zip`
-  electron-updater installs on macOS) naming the versionless assets. The release workflow
-  signs each update package with minisign (`<asset>.minisig`); `release-assets.mjs` collects
+  `latest-linux.yml` (AppImage) and `latest.yml` (NSIS) naming the versionless assets, and none
+  for macOS (`dmg.writeUpdateInfo` off). The release workflow
+  signs each update package and the `.dmg` with minisign (`<asset>.minisig`); `release-assets.mjs` collects
   the assets, their `.minisig` and the feeds, and refuses a feed naming a file that is not an
-  asset. The `.dmg` (`GladOffice-macos-<arch>.dmg`) is built but not in
-  `release-assets.json` until the Install dialog links it (an owner decision).
+  asset.
 - **Store package.** `msix.mjs <win-unpacked> <layout>` copies the whole unpacked app into
   the layout beside `Assets/` and `AppxManifest.xml`; `Executable="gladoffice.exe"`.
 - **Where each is built.** Linux packages build on Linux;
   the Windows and macOS configurations are written and checked here but built only in CI
   (step 10: the Desktop suite's `desktop` job, `desktop-suite.yml`, builds all three systems, `desktop-release.yml`
-  the released Linux and Windows ones; docs/testing/ci.md). `verify-deb.mjs <deb>
+  the released ones; docs/testing/ci.md). `verify-deb.mjs <deb>
 --native-licenses <stage>/resources/licenses` checks electron-builder's layout: the app in
   `/opt/GladOffice`, `Exec=/opt/GladOffice/gladoffice %F`, and the native notices with
   Electron's and Chromium's licences beside them, byte for byte.
@@ -1429,7 +1429,7 @@ parallel with step 1.
 | 12   | Spelling in the documents editor as upstream had it (owner decision 8), then Linux dictionaries from our own domain                                                      | +400           | 6           |
 
 About 59 agent hours in total, plus the owner's steps (Apple account, SignPath). The Alpha update ships after step 10 passes on Linux and Windows;
-macOS follows its signing.
+macOS follows, unsigned (decision 2026-12-27).
 
 ### Step 1 probe (2026-12-10)
 

@@ -32,10 +32,10 @@ test('a web tag starts no desktop job: the owner runs the desktop release by han
   assert.doesNotMatch(workflow, /tags: \['v\*'\]/)
   assert.match(
     workflow,
-    /on:\s+workflow_dispatch:\s+inputs:\s+systems:[^\n]*\n[^\n]*\n\s+type: choice\s+options: \[linux, windows, 'linux,windows'\]\s+default: linux/,
+    /on:\s+workflow_dispatch:\s+inputs:\s+systems:[^\n]*\n[^\n]*\n\s+type: choice\s+options: \[linux, windows, 'linux,windows', macos\]\s+default: linux/,
   )
   // the matrix holds the systems asked for, and nothing else
-  assert.match(pkg, /needs: \[plan, gate\]/)
+  assert.match(pkg, /needs: \[plan, gate, web\]/)
   assert.match(pkg, /matrix: \$\{\{ fromJSON\(needs\.plan\.outputs\.matrix\) \}\}/)
   assert.match(plan, /SYSTEMS: \$\{\{ inputs\.systems \}\}/)
   // only a version tag is gated and published; a branch run builds check packages
@@ -43,7 +43,7 @@ test('a web tag starts no desktop job: the owner runs the desktop release by han
     workflow,
     /\n {2}gate:\s+if: startsWith\(github\.ref, 'refs\/tags\/v'\)\s+uses: \.\/\.github\/workflows\/release-gate\.yml/,
   )
-  assert.match(updates, /if: startsWith\(github\.ref, 'refs\/tags\/v'\)/)
+  assert.match(updates, /\n {4}if: [^\n]*startsWith\(github\.ref, 'refs\/tags\/v'\)/)
   // the web release is never GitHub's latest, so latest stays a desktop release
   const web = read('../../../.github/workflows/release-web.yml')
   assert.match(web, /on:\s+push:\s+tags: \['v\*'\]/)
@@ -81,8 +81,10 @@ test("the plan turns the systems input into the package jobs' matrix", (t) => {
       run('linux,windows').map(({ system }) => system),
       ['linux', 'windows'],
     )
-    // macOS waits for Apple's signing, alone or beside another system
-    assert.equal(run('macos'), null)
+    // macOS, unsigned too (decision 2026-12-27), never beside another system
+    assert.deepEqual(run('macos'), [
+      { system: 'macos', os: 'macos-latest', package: '--mac --arch arm64' },
+    ])
     assert.equal(run('linux,macos'), null)
     assert.equal(run(''), null)
   } finally {
@@ -90,7 +92,37 @@ test("the plan turns the systems input into the package jobs' matrix", (t) => {
   }
 })
 
-test('the release workflow builds Linux and Windows with electron-builder', () => {
+test('a macOS run neither holds up nor changes a Linux or Windows release', () => {
+  // a run of its own on the same tag does not queue behind or before the others
+  assert.match(
+    workflow,
+    /\nconcurrency:\n {2}#[^\n]*\n {2}group: desktop-release-\$\{\{ github\.ref \}\}-\$\{\{ inputs\.systems == 'macos' \}\}\n/,
+  )
+  // its web build is made on Linux, with the converter and every pack (the Mac has too little
+  // memory), and only for it
+  const web = workflow.slice(workflow.indexOf('\n  web:'), workflow.indexOf('\n  package:'))
+  assert.match(web, /if: [^\n]*inputs\.systems == 'macos'[^\n]*\n {4}runs-on: ubuntu-latest/)
+  before(web, './.github/actions/office-converter', 'scripts/app-web.mjs --desktop')
+  before(web, 'scripts/app-web.mjs --desktop', 'node tools/check-web-build/packs.mjs dist')
+  before(web, 'node tools/check-web-build/packs.mjs dist', 'name: desktop-web-dist')
+  for (const name of ['Office converter package', 'Web build for the app'])
+    assert.match(stepOf(pkg, name), /if: runner\.os != 'macOS'/)
+  before(pkg, 'name: desktop-web-dist', 'scripts/package.mjs')
+  // for the others that job is skipped, and a skipped job skips every later one whose
+  // condition names no status: publishing names its own
+  assert.match(
+    updates,
+    /\n {4}if: \$\{\{ !failure\(\) && !cancelled\(\) && needs\.package\.result == 'success' && startsWith\(github\.ref, 'refs\/tags\/v'\) \}\}\n/,
+  )
+  // the .dmg as published holds an app whose ad-hoc signature is whole, and it starts
+  const smoke = stepOf(pkg, 'Smoke the macOS app')
+  assert.match(smoke, /if: runner\.os == 'macOS'/)
+  before(smoke, 'hdiutil attach', 'codesign --verify --deep --strict')
+  before(smoke, 'codesign --verify --deep --strict', 'launch-check.mjs')
+  before(pkg, 'release-assets.mjs', 'Smoke the macOS app')
+})
+
+test('the release workflow builds each system with electron-builder', () => {
   assert.match(
     plan,
     /linux\) include\+=\('\{"system":"linux","os":"ubuntu-22\.04","package":"--linux deb,AppImage"\}'\)/,
@@ -99,8 +131,8 @@ test('the release workflow builds Linux and Windows with electron-builder', () =
     plan,
     /include\+=\('\{"system":"windows","os":"windows-latest","package":"--win"\}'\)/,
   )
-  // macOS is not in the workflow until it is signed; the .rpm and the Flatpak are Beta
-  assert.doesNotMatch(plan + pkg, /macos|--mac|rpm|flatpak/i)
+  // the .rpm and the Flatpak are Beta
+  assert.doesNotMatch(plan + pkg, /rpm|flatpak/i)
   assert.doesNotMatch(workflow, /tauri (build|signer)|tauri-driver|webkit2gtk|gstreamer|TAURI_/i)
   // bun installs without lifecycle scripts, so Electron's own download runs by hand
   before(pkg, 'node node_modules/electron/install.js', 'scripts/package.mjs')
@@ -109,7 +141,10 @@ test('the release workflow builds Linux and Windows with electron-builder', () =
   before(pkg, 'scripts/app-web.mjs --desktop', 'scripts/package.mjs')
   // every pack is fetched, and one its release lacks, which the build only warns about, stops
   // the job before anything is packaged
-  assert.match(stepOf(pkg, 'Setup with every pack'), /packs: all/)
+  assert.match(
+    stepOf(pkg, 'Setup with every pack'),
+    /packs: \$\{\{ runner\.os == 'macOS' && 'none' \|\| 'all' \}\}/,
+  )
   before(pkg, 'scripts/app-web.mjs --desktop', 'node tools/check-web-build/packs.mjs dist')
   before(pkg, 'node tools/check-web-build/packs.mjs dist', 'scripts/package.mjs')
   // the addon and the engine, and the libraries the packages carry
@@ -125,7 +160,7 @@ test('the release workflow builds Linux and Windows with electron-builder', () =
   before(pkg, 'release-assets.mjs', 'name: gladoffice-desktop-${{ runner.os }}')
   // latest/download links skip prereleases
   assert.doesNotMatch(workflow, /--prerelease/)
-  // no code signing step yet: the Windows installer is released unsigned
+  // no code signing step yet: the Windows installer and the macOS app are released unsigned
   assert.doesNotMatch(workflow, /APPLE_CERTIFICATE|CSC_LINK|signtool/)
   assert.match(converter.tag, /^assets-\d{8}$/)
   assert.match(converter.asset, /^convert-\d{8}\.tar\.gz$/)
@@ -171,12 +206,18 @@ test('a release publishes SHA256SUMS over its final assets, after the signing', 
   before(sums, 'latest*.yml > SHA256SUMS', '--sign . SHA256SUMS')
   before(sums, '--sign . SHA256SUMS', '-m SHA256SUMS -x SHA256SUMS.minisig')
   before(sums, '-m SHA256SUMS -x SHA256SUMS.minisig', 'SHA256SUMS SHA256SUMS.minisig --clobber')
+  // a macOS run alone on its tag has no feed
+  before(sums, 'shopt -s nullglob', 'sha256sum GladOffice-*')
+  assert.match(
+    stepOf(updates, 'Publish'),
+    /if compgen -G 'release-assets\/latest\*\.yml' > \/dev\/null; then\n\s+gh release upload/,
+  )
 })
 
 test('a system an earlier run released on the tag keeps its lines only after the earlier signed SHA256SUMS vouches for its files (Codex review, 2026-12-14)', () => {
   const earlier = stepOf(updates, 'Earlier systems on this release')
   // a system is published once per tag
-  assert.match(earlier, /for feed in latest\*\.yml; do/)
+  assert.match(earlier, /for own in latest\*\.yml GladOffice-macos-\*\.minisig; do/)
   assert.match(earlier, /each system is released once per tag/)
   // the earlier SHA256SUMS is checked against the app's public key, then each file against it
   assert.match(
@@ -270,6 +311,18 @@ exit 1
     const again = run()
     assert.notEqual(again.status, 0)
     assert.match(again.stdout, /each system is released once per tag/)
+    // macOS, which has no feed: its .dmg joins the others' files, once
+    rmSync(join(dir, 'remote/latest-linux.yml'))
+    rmSync(join(dir, 'job/release-assets'), { recursive: true })
+    const dmg = 'GladOffice-macos-arm64.dmg'
+    file(`job/release-assets/${dmg}`, 'disk image\n')
+    file(`job/release-assets/${dmg}.minisig`, 'signature\n')
+    const mac = run()
+    assert.equal(mac.status, 0, mac.stderr)
+    assert.equal(readFileSync(join(dir, 'job/release-assets/latest.yml'), 'utf8'), 'feed\n')
+    file(`remote/${dmg}.minisig`, 'signature\n')
+    rmSync(join(dir, 'job/release-assets/latest.yml'))
+    assert.match(run().stdout, /each system is released once per tag/)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

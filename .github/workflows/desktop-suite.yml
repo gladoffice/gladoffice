@@ -2,7 +2,7 @@
 # Desktop suite (docs/testing/ci.md; docs/RELEASE.md): the desktop packages and the desktop's
 # tests, apart from the web release suites so that a desktop failure never holds up a web
 # release (the release order, decision 2026-12-23: the web app first, then Linux and Windows,
-# then macOS once signed). Started by hand only, early, on main at the commit a desktop
+# then macOS). Started by hand only, early, on main at the commit a desktop
 # release will tag, with the systems that release will publish (input `systems`); the run's
 # name carries them. desktop-release.yml's gate (release-gate.yml, input desktop-systems)
 # then needs a green run of this workflow on that commit whose systems include the release's.
@@ -86,9 +86,9 @@ jobs:
 
   # the desktop packages for each system, built with electron-builder as desktop-release.yml
   # builds the released ones (docs/spec/desktop-electron.md, Packaging and signing): Linux
-  # .deb and AppImage, Windows NSIS and the Store's MSIX, macOS .dmg and .zip for Apple
-  # silicon (a check build: unsigned, released in Beta; ONNX Runtime publishes no Intel macOS
-  # build, so Intel Macs wait for Beta's macOS decision). Then the desktop's tests
+  # .deb and AppImage, Windows NSIS and the Store's MSIX, macOS .dmg for Apple
+  # silicon (ONNX Runtime publishes no Intel macOS build, so Intel Macs wait for Beta's macOS
+  # decision). Then the desktop's tests
   # (docs/spec/desktop-electron.md, Tests): the `electron` E2E project on Linux under Xvfb
   # with Openbox, a smoke with the OS checks on Windows and macOS, and the installer's install and
   # uninstall on Windows.
@@ -213,15 +213,18 @@ jobs:
       - name: Verify the Linux package
         if: runner.os == 'Linux'
         run: node apps/desktop/scripts/verify-deb.mjs .cache/desktop-out/GladOffice-linux-amd64.deb --native-licenses .cache/desktop-out/stage/resources/licenses
-      # the unsigned app itself starts, its page runs and reaches the addon (package.mjs checks
-      # the Linux package so)
+      # the unsigned app's ad-hoc signature is whole (desktop-release.yml, Smoke the macOS app)
+      # and the app itself starts, its page runs and reaches the addon (package.mjs checks the
+      # Linux package so)
       - name: Start the macOS app
         if: runner.os == 'macOS'
-        run: node apps/desktop/scripts/launch-check.mjs .cache/desktop-out/mac-arm64/gladoffice.app/Contents/MacOS/gladoffice
+        shell: bash
+        run: |
+          codesign --verify --deep --strict --verbose=2 .cache/desktop-out/mac-arm64/gladoffice.app
+          node apps/desktop/scripts/launch-check.mjs .cache/desktop-out/mac-arm64/gladoffice.app/Contents/MacOS/gladoffice
       # the release's own collection: the named packages and the feeds, which may name only
-      # them; the macOS packages are not release assets until the Install dialog links them
+      # them
       - name: Release asset names
-        if: runner.os != 'macOS'
         run: node apps/desktop/scripts/release-assets.mjs .cache/desktop-out desktop-assets
       # the development build the desktop specs drive (e2e/desktop/electron.ts): a packaged
       # app quits on Playwright's debugging switches
@@ -368,7 +371,6 @@ jobs:
             .cache/desktop-out/*.AppImage
             .cache/desktop-out/*-setup.exe
             .cache/desktop-out/*.dmg
-            .cache/desktop-out/*.zip
             .cache/desktop-out/latest*.yml
             store-assets/*.msix
           if-no-files-found: error

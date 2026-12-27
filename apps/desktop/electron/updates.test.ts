@@ -592,8 +592,11 @@ describe('which release (the owner order of 2026-12-14: web first, then Linux, t
 
   it("no release with this system's feed is no update, and a failed request fails the check", async () => {
     const mac = github()
+    // macOS, unsigned, has no feed: its .dmg marks a release that is for it
     expect(await releaseWithFeed('darwin', '1.0.0-alpha.1', mac.fetch)).toBeNull()
-    expect(mac.asked.at(-1)).toBe(`HEAD ${RELEASES}/download/v1.0.0-alpha.2/latest-mac.yml`)
+    expect(mac.asked.at(-1)).toBe(
+      `HEAD ${RELEASES}/download/v1.0.0-alpha.2/GladOffice-macos-arm64.dmg`,
+    )
     const failing = (code: number, where: string) =>
       github((url) => (url.includes(where) ? code : undefined)).fetch
     await expect(releaseWithFeed('linux', '1.0.0-alpha.1', failing(500, '.atom'))).rejects.toThrow(
@@ -616,12 +619,13 @@ describe('which release (the owner order of 2026-12-14: web first, then Linux, t
   })
 })
 
-it('the package kind: an AppImage by its variable, NSIS when packaged on Windows, else other', () => {
+it('the package kind: an AppImage by its variable, NSIS when packaged on Windows, a .dmg on macOS, else other', () => {
   expect(packageKind('linux', false, { APPIMAGE: '/a/G.AppImage' }, '/nowhere')).toBe('appimage')
   expect(packageKind('win32', true, {}, '/nowhere')).toBe('nsis')
   expect(packageKind('win32', false, {}, '/nowhere')).toBe('other')
   expect(packageKind('linux', true, {}, '/nowhere')).toBe('other')
-  expect(packageKind('darwin', true, {}, '/nowhere')).toBe('other')
+  expect(packageKind('darwin', true, {}, '/nowhere')).toBe('dmg')
+  expect(packageKind('darwin', false, {}, '/nowhere')).toBe('other')
   const resources = mkdtempSync(join(tmpdir(), 'gladoffice-resources-'))
   folders.push(resources)
   writeFileSync(join(resources, 'package-type'), 'deb\n')

@@ -91,7 +91,7 @@
   }
 
   /** the uninstall steps for this package; every one for a build of unknown kind */
-  const UNINSTALL: Record<Exclude<UpdatePackage, 'other'>, string> = {
+  const UNINSTALL: Record<Exclude<UpdatePackage, 'dmg' | 'other'>, string> = {
     nsis: 'appUninstall_nsis',
     // the Store's package uninstalls where the installer's does
     store: 'appUninstall_nsis',
@@ -99,9 +99,7 @@
     appimage: 'appUninstall_appimage',
   }
   const uninstallSteps = (pkg: UpdatePackage) =>
-    pkg === 'other'
-      ? (['nsis', 'deb', 'appimage'] as const)
-      : ([pkg] as Exclude<UpdatePackage, 'other'>[])
+    pkg === 'other' ? (['nsis', 'deb', 'appimage'] as const) : ([pkg] as (keyof typeof UNINSTALL)[])
   const DEB_REMOVE = 'sudo apt remove gladoffice'
   /** the text around the command, which is shown as code */
   const around = (key: 'appUninstall_deb') => t(key, { command: '\u0000' }).split('\u0000')
@@ -177,22 +175,25 @@
         </fieldset>
       {/if}
       <StorageSection store={storage} open={install.open}>
-        <details class="app-uninstall" id="app-uninstall">
-          <summary>{t('installUninstall')}</summary>
-          <ul>
-            {#each uninstallSteps(info.package) as step (step)}
-              <li data-step={step}>
-                {#if step === 'deb'}
-                  {around('appUninstall_deb')[0]}<code>{DEB_REMOVE}</code>{around(
-                    'appUninstall_deb',
-                  )[1]}
-                {:else}
-                  {t(UNINSTALL[step] as 'appUninstall_nsis')}
-                {/if}
-              </li>
-            {/each}
-          </ul>
-        </details>
+        <!-- macOS has no step of its own yet (TODO.md, the macOS app's words) -->
+        {#if info.package !== 'dmg'}
+          <details class="app-uninstall" id="app-uninstall">
+            <summary>{t('installUninstall')}</summary>
+            <ul>
+              {#each uninstallSteps(info.package) as step (step)}
+                <li data-step={step}>
+                  {#if step === 'deb'}
+                    {around('appUninstall_deb')[0]}<code>{DEB_REMOVE}</code>{around(
+                      'appUninstall_deb',
+                    )[1]}
+                  {:else}
+                    {t(UNINSTALL[step] as 'appUninstall_nsis')}
+                  {/if}
+                </li>
+              {/each}
+            </ul>
+          </details>
+        {/if}
       </StorageSection>
     {/if}
   </div>

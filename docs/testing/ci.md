@@ -380,8 +380,8 @@ web build on Linux, as that build needs all the memory GitHub's macOS runner has
   entry's target, `package.mjs --out .cache/desktop-out <system> --cargo-target … --libraries
 .cache/desktop-libraries`): Linux `.deb` (with its debconf question, then inspected by
   `verify-deb.mjs`) and AppImage, Windows NSIS and the Store's MSIX (registered in developer
-  mode, then removed), macOS `.dmg` and `.zip` for Apple silicon (`--arch arm64`; unsigned, a
-  build-only check until Beta; ONNX Runtime publishes no Intel macOS build). `release-assets.mjs` collects the Linux and Windows assets
+  mode, then removed), macOS `.dmg` for Apple silicon (`--arch arm64`; unsigned;
+  ONNX Runtime publishes no Intel macOS build). `release-assets.mjs` collects the assets
   and refuses a feed naming anything else. The job fetches every pack (`packs: all`), but an
   optional one that its release lacks is only skipped with a line, so a green suite does not
   prove a complete package; the release's own pack check does (docs/spec/desktop.md, What the
@@ -404,7 +404,7 @@ web build on Linux, as that build needs all the memory GitHub's macOS runner has
   `windows-installer.spec.ts` runs the installer over an open GladOffice, with unsaved work and
   without (docs/spec/desktop-electron.md, An installer over the open app). A packaged
   app quits on Playwright's debugging switches, so the specs drive the development build.
-  The unsigned macOS app itself is started once by `launch-check.mjs`, as `package.mjs` starts
+  The unsigned macOS app has its ad-hoc signature checked and is started once by `launch-check.mjs`, as `package.mjs` starts
   the Linux one. Start the macOS run by hand; no release and no other run waits for it:
   `gh workflow run desktop-suite.yml --ref main -f systems=macos`.
   A step of several commands names its shell (`bash`, or `pwsh` that starts with
@@ -573,15 +573,16 @@ by the owner for a local `bun run deploy`. The gate's output `skipped` is then `
 `desktop-release.yml` warns and writes "Release suite skipped by owner (the
 skip-release-suite input of this run)." into the release notes.
 
-`desktop-release.yml` is never started by a tag (the release order, decision 2026-12-23: web
-first, then Linux and the unsigned Windows installer, then macOS once signed): the owner runs
-it by hand on a tag with the input `systems` (`linux`, the default; `windows`;
-`linux,windows`). `plan` turns `systems` into the package matrix; `gate` (the reusable
-workflow); then `package` builds the chosen systems' packages, Linux (`.deb`, AppImage) and
+`desktop-release.yml` is never started by a tag (the release order, decisions 2026-12-23 and
+2026-12-27: web first, then Linux and the unsigned Windows installer, then the unsigned macOS
+app): the owner runs it by hand on a tag with the input `systems` (`linux`, the default;
+`windows`; `linux,windows`; `macos`, always a run of its own). `plan` turns `systems` into the
+package matrix; `gate` (the reusable workflow); for macOS `web` makes the web build on Linux;
+then `package` builds the chosen systems' packages, Linux (`.deb`, AppImage),
 Windows (NSIS, unsigned, and the Store's MSIX as a workflow artifact, none for a tester
-version), once with electron-builder, as the Desktop suite's `desktop` job
+version) or macOS (`.dmg`, Apple silicon, unsigned), once with electron-builder, as the Desktop suite's `desktop` job
 does but with the converter, and smoke-tests that output; it only reads the repository and
-keeps the packages as artifacts (macOS, the `.rpm` and a Flatpak are Beta):
+keeps the packages as artifacts (the `.rpm` and a Flatpak are Beta):
 
 1. the tag names the release's one version (`node tools/ci/release-check.mjs <tag> --previous
 <latest release>`: root, `apps/web` and `packages/cli` `package.json`, `tauri.conf.json`,
@@ -599,18 +600,19 @@ keeps the packages as artifacts (macOS, the `.rpm` and a Flatpak are Beta):
    the region the addon gave (`apps/desktop/scripts/launch-check.mjs /usr/bin/gladoffice`,
    desktop-electron.md, Launch check; a packaged app quits on
    Playwright's debugging switches, so the suite's `electron` project drives the development
-   build), and the AppImage starts the same way; the Windows installer was installed and uninstalled by the suite;
+   build), and the AppImage starts the same way; the Windows installer was installed and uninstalled by the suite; on
+   macOS the app inside the `.dmg` has a whole signature (`codesign --verify`) and starts;
 4. `updates`, the only job that writes to the release, runs in the Environment
    `desktop-release` (the owner approves it; the updater and apt keys are its secrets), one
    run at a time across tags (`desktop-release-publish`). Before anything goes up it signs
-   each package electron-updater's feeds (`latest*.yml`) name with the updater key
+   the `.dmg` and each package electron-updater's feeds (`latest*.yml`) name with the updater key
    (minisign, on Ubuntu 24.04: `<asset>.minisig`, each checked against the key's public
    half; a run without the key fails), checks the feeds of the systems built
    (`release-check.mjs <tag> --feeds release-assets --systems <systems>`: version, date,
    each feed naming its own system's update package, each package a release asset present
    with its `sha512` and `.minisig`) and checks the version again against GitHub's latest
    release. Then, on the tag's release (created with `--latest=false` if the web release has
-   not made it), it refuses a system whose feed is already there, fetches back an earlier
+   not made it), it refuses a system whose feed (macOS: the `.dmg`'s `.minisig`) is already there, fetches back an earlier
    run's system only after its files match that run's signed `SHA256SUMS`, and uploads the
    packages, their signatures and the feeds last, so no app sees a feed before its
    package's signature. With Linux among the systems the apt repository is built from the

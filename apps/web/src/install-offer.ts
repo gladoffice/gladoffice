@@ -25,7 +25,7 @@ export const DESKTOP_RELEASES: DesktopReleases = {
  * The desktop app's downloads, from the release that shipped each system, under names
  * without a version; the desktop release uploads its packages under exactly these names.
  * A link to that release, not to GitHub's latest, keeps working when a later release
- * leaves a system out. macOS has no package yet.
+ * leaves a system out.
  */
 export const DESKTOP_DOWNLOADS = {
   base: 'https://github.com/gladoffice/gladoffice/releases/download/',
@@ -34,7 +34,7 @@ export const DESKTOP_DOWNLOADS = {
     { format: 'AppImage', asset: 'GladOffice-linux-x86_64.AppImage' },
   ],
   windows: [{ format: '.exe', asset: 'GladOffice-windows-x64-setup.exe' }],
-  macos: [],
+  macos: [{ format: '.dmg', asset: 'GladOffice-macos-arm64.dmg' }],
 } as const satisfies { base: string } & Record<
   DesktopSystem,
   readonly { format: string; asset: string }[]

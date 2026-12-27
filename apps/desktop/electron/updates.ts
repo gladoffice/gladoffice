@@ -65,10 +65,13 @@ export type Fetch = (
   init?: { method?: string },
 ) => Promise<{ ok: boolean; status: number; text(): Promise<string> }>
 
-/** electron-updater's feed for this system's package, as electron-builder names it. */
+/**
+ * electron-updater's feed for this system's package, as electron-builder names it. macOS has
+ * none, as an unsigned app cannot update itself: its package marks a release that is for it.
+ */
 function feedFile(platform: string): string {
   if (platform === 'win32') return 'latest.yml'
-  return platform === 'darwin' ? 'latest-mac.yml' : 'latest-linux.yml'
+  return platform === 'darwin' ? 'GladOffice-macos-arm64.dmg' : 'latest-linux.yml'
 }
 
 /** A version's channel: its first pre-release identifier (`alpha` in 1.0.0-alpha.2), else null. */
@@ -129,8 +132,9 @@ export function packageKind(
   env: Record<string, string | undefined>,
   resources: string,
   execPath = process.execPath,
-): 'appimage' | 'nsis' | 'deb' | 'other' {
+): 'appimage' | 'nsis' | 'deb' | 'dmg' | 'other' {
   if (platform === 'win32' && packaged) return 'nsis'
+  if (platform === 'darwin' && packaged) return 'dmg'
   if (platform !== 'linux') return 'other'
   if (!packaged) return env.APPIMAGE ? 'appimage' : 'other'
   try {

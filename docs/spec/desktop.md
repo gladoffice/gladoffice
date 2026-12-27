@@ -4,8 +4,7 @@
 
 The desktop app (`apps/desktop`, an Electron shell around the static web build, with the Rust
 code behind a napi-rs addon) runs on **Linux, Windows and macOS**. The Alpha release ships
-the web app only; the desktop app comes as an Alpha update, on macOS once its signing is set
-up (owner decision, 2026-12-10: Electron replaces Tauri; [desktop-electron.md](desktop-electron.md)
+the web app only; the desktop app comes as an Alpha update (owner decision, 2026-12-10: Electron replaces Tauri; [desktop-electron.md](desktop-electron.md)
 has the design, its processes, IPC gate and migration steps). It is the full variant:
 everything a document needs to open, edit, convert and save works offline once the app is
 installed. Related specs: [desktop-file-access.md](desktop-file-access.md),
@@ -731,7 +730,7 @@ comparison table:
 - **Version**: "GladOffice {version}".
 - **Check for updates**: a button and a status line: checking, up to date, failed, a new
   version with what this package does about it ([Updates](#updates)): **Download and
-  install** (AppImage, Windows; macOS once signed), **Download** (a `.deb` without our apt source), or "update
+  install** (AppImage, Windows), **Download** (macOS, a `.deb` without our apt source), or "update
   it with your system's software updater" (a `.deb` with it); then downloading, and ready
   ("installs when you close GladOffice").
 - **Updates**, three choices kept by the app (`updates.json` in its config folder):
@@ -797,7 +796,7 @@ the main process, with our own minisign check before anything installs (owner de
   | -------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------- |
   | AppImage                   | downloads in the background, checks the signature and replaces the AppImage file when the app closes | the Ask me prompt |
   | Windows (NSIS)             | downloads the installer in the background, checks the signature, and installs it when the app closes | the Ask me prompt |
-  | macOS (once signed)        | as Windows                                                                                           | the Ask me prompt |
+  | macOS (unsigned)           | a notice with **Download** (the release page in the browser)                                         | the same          |
   | `.deb` with our apt source | no check of its own: the system's software updater updates it                                        | the same          |
   | `.deb` without it          | a notice with **Download** (the release page in the browser)                                         | the same          |
   | Microsoft Store (MSIX)     | no check of its own: the Store updates it                                                            | the same          |
@@ -900,7 +899,7 @@ desktop-electron.md, Packaging and signing):
 | Linux   | `.rpm`, Flatpak                     | Beta (owner decision, 2026-12-11); until then the AppImage serves Fedora and other systems             |
 | Windows | NSIS installer (x64)                | `package.mjs --win` on Windows                                                                         |
 | Windows | MSIX (x64), for the Microsoft Store | the Windows run's app folder, packed by `makeappx` on Windows ([below](#microsoft-store-package-msix)) |
-| macOS   | `.dmg` (arm64, x64)                 | `package.mjs --mac` on macOS; released once Developer ID signing and notarization are set up           |
+| macOS   | `.dmg` (arm64; x64 Beta)            | `package.mjs --mac --arch arm64` on macOS, unsigned ([below](#unsigned-macos-app))                     |
 
 The Alpha update's Linux packages are the `.deb` and the AppImage only. The `.rpm` (a dnf
 repository later; it updates by download until then) and a Flatpak (first a self-hosted
@@ -911,7 +910,7 @@ The Linux packages carry no third-party code signature: the update packages carr
 updater's own minisign signature ([Updates](#updates)) and the apt repository is signed with
 our apt key. The Windows installer is released unsigned as a test build until its signing is
 set up (decision 2026-12-23, below); the MSIX is signed by Microsoft when the Store publishes
-it. macOS ships only signed (owner decision, 2026-12-14), with Developer ID and notarized.
+it. The macOS app is released unsigned as a test build too (decision 2026-12-27, below).
 The release order (web, then Linux and Windows, then macOS) is in
 [desktop-electron.md](desktop-electron.md).
 
@@ -938,6 +937,31 @@ installer downloaded outside the Store, electron-builder's NSIS `.exe` (there is
 is signed through SignPath Foundation (free for open source, from GitHub Actions). Its
 publisher shows as "SignPath Foundation", and the attribution line SignPath requires goes into
 README and NOTICE.md when it is set up. The note under the Windows button goes then.
+
+### Unsigned macOS app
+
+Decision 2026-12-27: the desktop release may publish the macOS `.dmg` without Developer ID
+and notarization, as a test build (it replaces "macOS ships only signed" of 2026-12-14). It is
+for Apple silicon and macOS 13 or later (what Electron 45 supports).
+
+- **To open it** (macOS 15 and later): open the app once and close the warning, then System
+  Settings › Privacy & Security › **Open Anyway**, and confirm. The Install dialog needs a note
+  that says so under its macOS button, as for Windows, before `desktop-releases.json` names a
+  macOS release (TODO.md, "The macOS app's words").
+- **Signature.** Apple silicon runs no app without a signature, and macOS calls a downloaded app
+  whose signature is broken "damaged", with no Open Anyway. The `.dmg`'s app is signed ad hoc by
+  the fuses step (`resetAdHocDarwinSignature`), which runs after every file is in place; with no
+  identity electron-builder signs nothing after it, so the hardened runtime and
+  `mac/entitlements.plist` do not apply. Do not set `identity: "-"`: that signs ad hoc with the
+  hardened runtime, whose library validation then refuses Electron's own framework. The
+  release and the Desktop suite check the signature (`codesign --verify --deep --strict`) and
+  start the app.
+- **Updates.** electron-updater needs a signed app on macOS, so this one never installs an
+  update: a new version leads to the release page, as for a `.deb` without our apt source. So
+  there is no `latest-mac.yml` and no `.zip`; a release has a macOS version when it holds the
+  `.dmg`, and that is what the app looks for.
+- **Later**, with an Apple Developer account: Developer ID, notarization, the `.zip` and
+  `latest-mac.yml`, and updates in the app (TODO.md, "macOS signing").
 
 ### Microsoft Store package (MSIX)
 
@@ -1012,12 +1036,12 @@ a desktop release is marked latest; [Release workflow](#release-workflow)):
 | `linux-appimage` | `GladOffice-linux-x86_64.AppImage` |
 | `linux-deb`      | `GladOffice-linux-amd64.deb`       |
 | `windows-setup`  | `GladOffice-windows-x64-setup.exe` |
+| `macos-dmg`      | `GladOffice-macos-arm64.dmg`       |
 
 electron-builder writes the packages under these names (`artifactName` in
-`electron-builder.json`, kept equal to this file by a test); each update package also gets its
-`.minisig` signature and electron-updater's feed files (`latest.yml`, `latest-linux.yml`,
-`latest-mac.yml`) beside it on the release. The `.dmg` joins the list when macOS is signed
-(owner decision 11 in desktop-electron.md). `node scripts/release-assets.mjs <bundle dir> <out dir>` copies one build's packages to
+`electron-builder.json`, kept equal to this file by a test); each update package and the
+`.dmg` also get a `.minisig` signature, and electron-updater's feed files (`latest.yml`,
+`latest-linux.yml`; none for macOS) are beside them on the release. `node scripts/release-assets.mjs <bundle dir> <out dir>` copies one build's packages to
 these names; the Install dialog's `DESKTOP_DOWNLOADS` (`apps/web/src/install-offer.ts`)
 links them from the release `apps/web/src/desktop-releases.json` names for each system
 (shell.md, Install), and a test keeps both lists equal. The script fails when a kind has more than one file (a stale bundle) or no bundle
@@ -1047,21 +1071,21 @@ compare with the file's line in `SHA256SUMS`.
 
 ## Release workflow
 
-Release order (decisions 2026-12-14 and 2026-12-23): the web app goes live first and waits for
-no desktop work, then the Linux desktop and the unsigned Windows installer, then macOS once
-signed. So a `v*` tag starts only
+Release order (decisions 2026-12-14, 2026-12-23 and 2026-12-27): the web app goes live first and
+waits for no desktop work, then the Linux desktop and the unsigned Windows installer, then the
+unsigned macOS app. So a `v*` tag starts only
 `release-web.yml`, whose release is never marked "latest" (`--latest=false`), and
 `.github/workflows/desktop-release.yml` is run **by hand on a tag that already exists**
 (`gh workflow run desktop-release.yml --ref v1.0.0-alpha.N -f systems=linux`). Its input
-`systems` (`linux`, the default; `windows`; `linux,windows`) picks the package jobs, and
+`systems` (`linux`, the default; `windows`; `linux,windows`; `macos`) picks the package jobs, and
 the `updates` job signs and publishes what those built, so Linux releases alone and a later
 run adds another system to the same release or a newer one; each system is published once
-per tag (a fix is a new tag). The plan refuses any other system: macOS has no job before it is
-signed. A dispatch on a branch builds check packages,
+per tag (a fix is a new tag). `macos` is always a run of its own, in a concurrency group of
+its own, so waiting for a Mac holds up no other system. A dispatch on a branch builds check packages,
 Windows included, and publishes nothing. The run's
 `plan` job turns `systems` into the matrix: a Linux job
-(Ubuntu 22.04, so the AppImage and `.deb` run on older glibc), a Windows job and, once
-signing is set up, a macOS job download the converter package pinned in
+(Ubuntu 22.04, so the AppImage and `.deb` run on older glibc), a Windows job or a macOS job
+(whose web build a Linux job, `web`, makes, as GitHub's Mac has too little memory) download the converter package pinned in
 `apps/desktop/converter.json` (tag, asset name, SHA-256), verify its hash, build the web
 build with `GLADOFFICE_CONVERT_DIR` set, the addon and engine with `cargo build --release`,
 and the packages with `scripts/package.mjs`, inspect the `.deb` (`verify-deb.mjs`), collect
@@ -1070,12 +1094,12 @@ jobs only read the repository. The `updates` job, the only one that writes to th
 runs in the GitHub Environment `desktop-release` (the owner approves each run; it holds the
 updater and apt keys) and one at a time across tags (concurrency group
 `desktop-release-publish`). It attests the packages (`actions/attest-build-provenance`),
-signs each update package with the updater key (`<asset>.minisig`; a tag run without the
+signs each update package and the `.dmg` with the updater key (`<asset>.minisig`; a tag run without the
 key fails) and checks every signature with minisign and the feeds of the systems built
 (`release-check.mjs --feeds <dir> --systems <systems>`: each feed names its own system's
-update package, each with a `sha512`) before anything goes up; checks the version again
+update package, each with a `sha512`; for macOS the `.dmg` and its `.minisig`) before anything goes up; checks the version again
 against GitHub's latest release, after the approval; creates the tag's GitHub Release with
-`--latest=false` when the web release has not; refuses a system whose feed is already on
+`--latest=false` when the web release has not; refuses a system whose feed (macOS: the `.dmg`'s `.minisig`) is already on
 the release, and fetches back another system's files an earlier run published only after
 they match that run's `SHA256SUMS`, whose `.minisig` must verify against the app's public
 key; uploads the packages, then their signatures, then the feeds, then `SHA256SUMS` and its
@@ -1083,7 +1107,8 @@ key; uploads the packages, then their signatures, then the feeds, then `SHA256SU
 ([Verifying a download](#verifying-a-download)); and only then marks the release
 **latest** (`gh release edit --latest`), unless GitHub's latest carries a system's feed
 this release does not yet: so GitHub's latest release is always a desktop release with its
-feeds up, and `releases/latest/download/<asset>` never loses a system. With Linux among the
+feeds up, and `releases/latest/download/<asset>` never loses Linux or Windows; macOS, which has
+no feed, does not count, so a missing Mac build holds up no release. With Linux among the
 systems it builds the signed apt repository into the workflow artifact
 `gladoffice-apt-repository`. A failed package job stops the run's
 publishing; run it again with the systems that passed. The `.deb` gets its debconf question (`deb-apt-source.mjs`,
@@ -1108,14 +1133,13 @@ day). The web release (`release-web.yml`) builds gladoffice.com with the same pi
 hash` (`tools/tests/release-web-workflow.test.mjs`). A tag is built only after the release gate (`release-gate.yml`: the commit passed the
 push tier and the full suite) and is smoke-tested before it is attached: the tag matches the
 app's version, the web build in the packages opens Home and a file of each family, the
-installed `.deb` passes `scripts/launch-check.mjs`, and the update feeds are checked
+installed `.deb` and the app in the `.dmg` pass `scripts/launch-check.mjs`, and the update feeds are checked
 (`docs/testing/ci.md` › Release gate), and a desktop release also needs a green Desktop suite
 run on the commit that built each system it publishes. The Desktop suite (`desktop-suite.yml`,
 started by hand, apart from the web release suites so a desktop failure never holds up a web
 release) builds every
 desktop package as a check, without the converter (`GLADOFFICE_CONVERT_DIR` empty); on
 Windows that includes the MSIX, whose layout is also registered in developer mode and removed.
-The workflow has no macOS job yet (TODO.md, "Desktop release in the owner's order").
 After a system's first release, `apps/web/src/desktop-releases.json` gets that release's
 tag, so the next web deploy's Install dialog offers it (shell.md, Install; RELEASE.md,
 step 7).

@@ -2970,9 +2970,9 @@ Owner decision, 2026-10-25. GladOffice has three named releases:
   Versions). It also ships what the user's own AI
   harness needs to reach the web app: the browser extension and the agent connector
   (standalone installers and the npm package; [agent-connector.md](agent-connector.md),
-  owner decision 2026-10-28). It also ships the desktop app for Linux and Windows (owner
-  decision 2026-11-10; [desktop.md](desktop.md)); the app's connector sidecar and macOS
-  follow in Beta.
+  owner decision 2026-10-28). It also ships the desktop app for Linux, Windows and
+  macOS (decisions 2026-11-10 and 2026-12-27; [desktop.md](desktop.md)); the app's connector
+  sidecar follows in Beta.
 - **Beta release**: the next release, with what was deferred past the launch (for
   example MuseScore `.mscz` and the SVG editor). Versions `1.0.0-beta.N`.
 - **Stable**: `1.0.0`, the first stable version.
@@ -3030,10 +3030,10 @@ release versions and keep their own numbers.
   ([mobile.md](mobile.md#mobile-platform-layer)).
 - Packages (owner decisions 2026-12-10 and 2026-12-11), built with electron-builder: Linux
   `.deb` and AppImage, Windows NSIS (unsigned at first) and MSIX for the Store, macOS
-  `.dmg` (arm64 and x64) once signing is set up. The `.rpm` and a Flatpak are Beta.
+  `.dmg` (arm64, unsigned at first, decision 2026-12-27; x64 Beta). The `.rpm` and a Flatpak are Beta.
 - File associations: every format the shell opens ([desktop.md](desktop.md#native-integration)).
 - Updates (owner decision 2026-12-10): electron-updater from the GitHub releases, with our
-  own minisign check, for the AppImage, the Windows installer and the signed macOS app;
+  own minisign check, for the AppImage, the Windows installer and, once signed, the macOS app;
   the `.deb` through our apt repository at `apt.gladoffice.com`, the Store package through
   the Store ([desktop-electron.md](desktop-electron.md#updates)).
 - **Apt site** (`apt.gladoffice.com`): the release workflow's artifact

@@ -189,6 +189,18 @@ test('a release of some systems needs only their feeds (the owner order: Linux f
   assert.match(feedProblems(feeds(), tag, has, undefined, ['beos']).join(), /unknown system beos/)
 })
 
+test('a macOS release has no feed, only its .dmg with our signature beside it', () => {
+  const dmg = assets['macos-dmg']
+  const files = [dmg, `${dmg}.minisig`]
+  const problemsOf = (held, f = {}) =>
+    feedProblems(f, tag, (file) => held.includes(file), undefined, ['macos'])
+  assert.deepEqual(problemsOf(files), [])
+  assert.deepEqual(problemsOf([dmg]), [`no ${dmg}.minisig`])
+  // an unsigned app cannot update itself, so a feed must not offer it one
+  const feed = feeds()['latest.yml'].replaceAll(assets['windows-setup'], dmg)
+  assert.match(problemsOf(files, { 'latest-mac.yml': feed }).join(), /unknown feed latest-mac\.yml/)
+})
+
 test("each feed names its own system's update package, each with a sha512 (Codex review, 2026-12-14)", () => {
   const problemsOf = (change) => {
     const f = feeds()

@@ -449,7 +449,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     publish: 'never',
     ...(values.linux && { linux: values.linux.split(',') }),
     ...(values.win && { win: ['nsis'] }),
-    ...(values.mac && { mac: ['dmg', 'zip'] }),
+    ...(values.mac && { mac: ['dmg'] }),
     // the system's own architecture unless named: the staged addon and libraries are one
     // architecture's (the macOS x64 package is built on an arm64 runner)
     ...(values.arch && { [values.arch]: true }),

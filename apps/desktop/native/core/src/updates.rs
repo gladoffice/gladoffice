@@ -4,7 +4,7 @@
 //! Updates). The AppImage and the Windows installer update themselves; a `.deb` never does: the
 //! system's software updater does it through our apt repository, or the user downloads
 //! the new package. The Microsoft Store updates its own package, so that one never checks
-//! by itself either.
+//! by itself either. The macOS app, unsigned (decision 2026-12-27), only leads to its download.
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -81,7 +81,9 @@ pub enum Package {
     Deb,
     /// The Microsoft Store's MSIX, which carries the NSIS build's binary.
     Store,
-    /// A development build, or macOS (Beta).
+    /// The macOS app: unsigned, so it cannot update itself.
+    Dmg,
+    /// A development build.
     Other,
 }
 
@@ -148,7 +150,7 @@ pub fn asset(package: Package) -> Option<&'static str> {
     match package {
         Package::Appimage => Some("GladOffice-linux-x86_64.AppImage"),
         Package::Nsis => Some("GladOffice-windows-x64-setup.exe"),
-        Package::Deb | Package::Store | Package::Other => None,
+        Package::Deb | Package::Store | Package::Dmg | Package::Other => None,
     }
 }
 
@@ -215,7 +217,7 @@ pub fn action(package: Package, mode: Mode, apt_source: bool) -> Action {
         Package::Appimage | Package::Nsis => Action::Offer,
         Package::Deb if apt_source => Action::SystemUpdater,
         Package::Store => Action::SystemUpdater,
-        Package::Deb | Package::Other => Action::Download,
+        Package::Deb | Package::Dmg | Package::Other => Action::Download,
     }
 }
 
@@ -430,6 +432,21 @@ mod tests {
             assert_eq!(action(Package::Deb, mode, false), Action::Download);
         }
         assert_eq!(action(Package::Other, Mode::Auto, false), Action::Download);
+    }
+
+    #[test]
+    fn a_macos_install_checks_by_itself_but_only_leads_to_the_release_page() {
+        for mode in [Mode::Auto, Mode::Notify] {
+            assert_eq!(action(Package::Dmg, mode, false), Action::Download);
+        }
+        assert!(checks_by_itself(Package::Dmg, false));
+        assert_eq!(asset(Package::Dmg), None);
+        // the page says how to open an unsigned app
+        assert_eq!(
+            download_page(Package::Dmg, Some("1.0.0-alpha.2")),
+            "https://github.com/gladoffice/gladoffice/releases/tag/v1.0.0-alpha.2"
+        );
+        assert_eq!(serde_json::to_value(Package::Dmg).unwrap(), "dmg", "the shell's name for it");
     }
 
     #[test]

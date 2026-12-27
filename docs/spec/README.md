@@ -112,7 +112,7 @@ runs unchanged inside the new shell as an isolated island, so no feature regress
 11. Fonts and OCR data are self-hosted. There are no third-party requests.
 12. Packaging: web and PWA first; the first Alpha release is the web app only. The Electron
     desktop comes as Alpha updates, Linux first (`deb` and AppImage), then Windows NSIS (and
-    MSIX for the Store) and macOS `dmg` once signed (owner decisions, 2026-12-14). The `rpm`
+    MSIX for the Store) and the macOS `dmg`, unsigned at first (decision 2026-12-27). The `rpm`
     and a Flatpak come in Beta.
 13. Spec-driven and test-driven work. KISS. Reuse code and delete what is not needed.
 14. Testing ran on one Linux machine until the first push; the GitHub CI jobs, macOS and
