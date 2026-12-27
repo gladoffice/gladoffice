@@ -11,5 +11,5 @@ export function slideTextProperties(properties: string, defaults: string): strin
     : properties.includes('<w:i/>')
       ? 'i="1"'
       : 'i="0"'
-  return properties.split('<w:rPr>')[0] + defaults.replace('i="1"', style)
+  return properties.split('<w:rPr>')[0] + defaults.replace('i="1"', () => style)
 }

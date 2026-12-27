@@ -19,27 +19,89 @@ function pattern(w: number, h: number, alpha?: (x: number, y: number) => number)
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++)
       // runs of equal pixels on the left, noise on the right: both RLE packet kinds
-      p.data.set(x < 3 ? [10, 20, 30, alpha?.(0, y) ?? 255] : [x * 37, y * 51, (x * y * 13) & 255, alpha?.(x, y) ?? 255], (y * w + x) * 4)
+      p.data.set(
+        x < 3
+          ? [10, 20, 30, alpha?.(0, y) ?? 255]
+          : [x * 37, y * 51, (x * y * 13) & 255, alpha?.(x, y) ?? 255],
+        (y * w + x) * 4,
+      )
   return p
 }
 
 /** a hand-written TGA: 18-byte header, optional colour map, pixel data */
-function tga(type: number, w: number, h: number, depth: number, descriptor: number, data: number[], map?: { depth: number; entries: number[] }) {
-  const header = [0, map ? 1 : 0, type, ...u16(0), ...u16(map ? map.entries.length / (map.depth / 8) : 0), map?.depth ?? 0]
+function tga(
+  type: number,
+  w: number,
+  h: number,
+  depth: number,
+  descriptor: number,
+  data: number[],
+  map?: { depth: number; entries: number[] },
+) {
+  const header = [
+    0,
+    map ? 1 : 0,
+    type,
+    ...u16(0),
+    ...u16(map ? map.entries.length / (map.depth / 8) : 0),
+    map?.depth ?? 0,
+  ]
   header.push(...u16(0), ...u16(0), ...u16(w), ...u16(h), depth, descriptor)
   return new Uint8Array([...header, ...(map?.entries ?? []), ...data])
 }
 
 /** a fake baseline JPEG of the given size and byte length, with an optional EXIF orientation */
-function jpeg(w: number, h: number, length: number, options: { sof?: number; orientation?: number } = {}): number[] {
+function jpeg(
+  w: number,
+  h: number,
+  length: number,
+  options: { sof?: number; orientation?: number } = {},
+): number[] {
   const out = [0xff, 0xd8]
   if (options.orientation) {
     // APP1 Exif: a big-endian TIFF with IFD0 holding Orientation
-    const tiff = [...ascii('MM'), 0, 42, ...be32(8), 0, 1, 0x01, 0x12, 0, 3, ...be32(1), 0, options.orientation, 0, 0, ...be32(0)]
+    const tiff = [
+      ...ascii('MM'),
+      0,
+      42,
+      ...be32(8),
+      0,
+      1,
+      0x01,
+      0x12,
+      0,
+      3,
+      ...be32(1),
+      0,
+      options.orientation,
+      0,
+      0,
+      ...be32(0),
+    ]
     const body = [...ascii('Exif'), 0, 0, ...tiff]
     out.push(0xff, 0xe1, ((body.length + 2) >> 8) & 255, (body.length + 2) & 255, ...body)
   }
-  out.push(0xff, options.sof ?? 0xc0, 0, 17, 8, (h >> 8) & 255, h & 255, (w >> 8) & 255, w & 255, 3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1)
+  out.push(
+    0xff,
+    options.sof ?? 0xc0,
+    0,
+    17,
+    8,
+    (h >> 8) & 255,
+    h & 255,
+    (w >> 8) & 255,
+    w & 255,
+    3,
+    1,
+    0x22,
+    0,
+    2,
+    0x11,
+    1,
+    3,
+    0x11,
+    1,
+  )
   out.push(0xff, 0xda, 0, 12, 3, 1, 0, 2, 0x11, 3, 0x11, 0, 63, 0)
   while (out.length < length - 2) out.push(0x55)
   out.push(0xff, 0xd9)
@@ -60,7 +122,12 @@ class Tiff {
   ifd(at: number, entries: [number, number, number, number][], next = 0) {
     const out = [...u16(entries.length)]
     for (const [tag, type, count, value] of entries)
-      out.push(...u16(tag), ...u16(type), ...u32(count), ...(type === 3 && count === 1 ? [...u16(value), 0, 0] : u32(value)))
+      out.push(
+        ...u16(tag),
+        ...u16(type),
+        ...u32(count),
+        ...(type === 3 && count === 1 ? [...u16(value), 0, 0] : u32(value)),
+      )
     out.push(...u32(next))
     this.put(at, out)
   }
@@ -94,7 +161,9 @@ describe('formats (full editor)', () => {
       expect(bytes[2]).toBe(10) // run-length true colour
       expect(bytes[16]).toBe(p === solid ? 24 : 32)
       expect(bytes.length).toBeLessThan(18 + 26 + 7 * 5 * 4) // the runs packed
-      expect(String.fromCharCode(...bytes.subarray(bytes.length - 18, bytes.length - 2))).toBe('TRUEVISION-XFILE')
+      expect(String.fromCharCode(...bytes.subarray(bytes.length - 18, bytes.length - 2))).toBe(
+        'TRUEVISION-XFILE',
+      )
       const back = decodeTga(bytes)
       expect([back.width, back.height]).toEqual([7, 5])
       expect([...back.data]).toEqual([...p.data])
@@ -111,12 +180,15 @@ describe('formats (full editor)', () => {
 
     // uncompressed 24-bit, top-down, BGR
     const bgr: number[] = []
-    for (let i = 0; i < 35; i++) bgr.push(solid.data[i * 4 + 2]!, solid.data[i * 4 + 1]!, solid.data[i * 4]!)
+    for (let i = 0; i < 35; i++)
+      bgr.push(solid.data[i * 4 + 2]!, solid.data[i * 4 + 1]!, solid.data[i * 4]!)
     expect([...decodeTga(tga(2, 7, 5, 24, 0x20, bgr)).data]).toEqual([...solid.data])
 
     // 8-bit grey, run-length: a run of 3 × 200 and 2 raw values, top-down
     const grey = decodeTga(tga(11, 5, 1, 8, 0x20, [0x82, 200, 0x01, 7, 9]))
-    expect([...grey.data]).toEqual([200, 200, 200, 255, 200, 200, 200, 255, 200, 200, 200, 255, 7, 7, 7, 255, 9, 9, 9, 255])
+    expect([...grey.data]).toEqual([
+      200, 200, 200, 255, 200, 200, 200, 255, 200, 200, 200, 255, 7, 7, 7, 255, 9, 9, 9, 255,
+    ])
 
     // colour-mapped (24-bit map), uncompressed and run-length, right-to-left
     const map = { depth: 24, entries: [0, 0, 255, 0, 255, 0] } // red, green (BGR)
@@ -149,12 +221,18 @@ describe('formats (full editor)', () => {
     dng.ifd(8, [[0xc612, 1, 4, 0x00000401]])
     expect(sniffExtra(dng.u8)).toBe('raw')
     const nef = new Tiff(96)
-    nef.ifd(8, [[0x10f, 2, 6, 64], [0x14a, 4, 1, 80]])
+    nef.ifd(8, [
+      [0x10f, 2, 6, 64],
+      [0x14a, 4, 1, 80],
+    ])
     nef.put(64, ascii('NIKON\0'))
     expect(sniffExtra(nef.u8)).toBe('raw')
     // a plain TIFF (even one from a scanner of a camera maker) stays TIFF
     const plain = new Tiff(96)
-    plain.ifd(8, [[0x10f, 2, 6, 64], [0x100, 3, 1, 1]])
+    plain.ifd(8, [
+      [0x10f, 2, 6, 64],
+      [0x100, 3, 1, 1],
+    ])
     plain.put(64, ascii('Canon\0'))
     expect(sniffExtra(plain.u8)).toBeNull()
     expect(sniffExtra(plain.u8, 'scan.tif')).toBeNull()
@@ -196,13 +274,24 @@ describe('formats (full editor)', () => {
     ])
     nef.put(200, ascii('NIKON\0'))
     nef.put(208, [...u32(240), ...u32(320)])
-    nef.ifd(240, [[0x103, 3, 1, 6], [0x111, 4, 1, 1300], [0x117, 4, 1, big.length]])
-    nef.ifd(320, [[0x103, 3, 1, 7], [0x111, 4, 1, 2000], [0x117, 4, 1, lossless.length]])
+    nef.ifd(240, [
+      [0x103, 3, 1, 6],
+      [0x111, 4, 1, 1300],
+      [0x117, 4, 1, big.length],
+    ])
+    nef.ifd(320, [
+      [0x103, 3, 1, 7],
+      [0x111, 4, 1, 2000],
+      [0x117, 4, 1, lossless.length],
+    ])
     nef.ifd(400, [[0x927c, 7, 120, 500]])
     // maker note: "Nikon\0" 2.10, then its own TIFF header; offsets are relative to it
     nef.put(500, [...ascii('Nikon\0'), 2, 0x10, 0, 0, ...ascii('II'), 42, 0, ...u32(8)])
     nef.ifd(518, [[0x11, 13, 1, 40]]) // the preview IFD at maker-note TIFF + 40
-    nef.ifd(550, [[0x201, 4, 1, 3000 - 510], [0x202, 4, 1, mid.length]])
+    nef.ifd(550, [
+      [0x201, 4, 1, 3000 - 510],
+      [0x202, 4, 1, mid.length],
+    ])
     nef.put(1000, small)
     nef.put(1300, big)
     nef.put(2000, lossless)
@@ -215,11 +304,19 @@ describe('formats (full editor)', () => {
     // (PreviewImageStart / Length, relative to the maker note)
     const preview = jpeg(3200, 2400, 700)
     const orf = new Tiff(2048, ascii('IIRO'))
-    orf.ifd(8, [[0x112, 3, 1, 8], [0x201, 4, 1, 1000], [0x202, 4, 1, small.length], [0x8769, 4, 1, 100]])
+    orf.ifd(8, [
+      [0x112, 3, 1, 8],
+      [0x201, 4, 1, 1000],
+      [0x202, 4, 1, small.length],
+      [0x8769, 4, 1, 100],
+    ])
     orf.ifd(100, [[0x927c, 7, 200, 200]])
     orf.put(200, [...ascii('OLYMPUS\0'), ...ascii('II'), 3, 0])
     orf.ifd(212, [[0x2020, 13, 1, 60]])
-    orf.ifd(260, [[0x101, 4, 1, 1300 - 200], [0x102, 4, 1, preview.length]])
+    orf.ifd(260, [
+      [0x101, 4, 1, 1300 - 200],
+      [0x102, 4, 1, preview.length],
+    ])
     orf.put(1000, small)
     orf.put(1300, preview)
     const fromOrf = rawPreview(orf.u8)
@@ -231,13 +328,47 @@ describe('formats (full editor)', () => {
     const thumb = jpeg(160, 120, 150)
     const prvw = jpeg(1620, 1080, 400)
     const full = jpeg(6000, 4000, 500)
-    const canon = [0x85, 0xc0, 0xb6, 0x87, 0x82, 0x0f, 0x11, 0xe0, 0x81, 0x11, 0xf4, 0xce, 0x46, 0x2b, 0x6a, 0x48]
-    const cmt1 = [...ascii('II'), 42, 0, ...u32(8), ...u16(1), ...u16(0x112), ...u16(3), ...u32(1), ...u16(3), 0, 0, ...u32(0)]
+    const canon = [
+      0x85, 0xc0, 0xb6, 0x87, 0x82, 0x0f, 0x11, 0xe0, 0x81, 0x11, 0xf4, 0xce, 0x46, 0x2b, 0x6a,
+      0x48,
+    ]
+    const cmt1 = [
+      ...ascii('II'),
+      42,
+      0,
+      ...u32(8),
+      ...u16(1),
+      ...u16(0x112),
+      ...u16(3),
+      ...u32(1),
+      ...u16(3),
+      0,
+      0,
+      ...u32(0),
+    ]
     const ftyp = box('ftyp', ascii('crx '), [0, 0, 0, 1], ascii('crx isom'))
     const before = (mdatAt: number) => {
-      const stbl = box('stbl', box('stsz', [0, 0, 0, 0], be32(0), be32(1), be32(full.length)), box('co64', [0, 0, 0, 0], be32(1), be32(0), be32(mdatAt + 8)))
-      const moov = box('moov', box('uuid', canon, box('CMT1', cmt1), box('THMB', [0, 0, 0, 0], [0, 160, 0, 120], be32(thumb.length), [0, 1, 0, 0], thumb)), box('trak', box('mdia', box('minf', stbl))))
-      const uuidPrvw = box('uuid', new Array(16).fill(0xea), new Array(8).fill(0), box('PRVW', [0, 0, 0, 0, 0, 1], [6, 0x54, 4, 0x38], [0, 1], be32(prvw.length), prvw))
+      const stbl = box(
+        'stbl',
+        box('stsz', [0, 0, 0, 0], be32(0), be32(1), be32(full.length)),
+        box('co64', [0, 0, 0, 0], be32(1), be32(0), be32(mdatAt + 8)),
+      )
+      const moov = box(
+        'moov',
+        box(
+          'uuid',
+          canon,
+          box('CMT1', cmt1),
+          box('THMB', [0, 0, 0, 0], [0, 160, 0, 120], be32(thumb.length), [0, 1, 0, 0], thumb),
+        ),
+        box('trak', box('mdia', box('minf', stbl))),
+      )
+      const uuidPrvw = box(
+        'uuid',
+        new Array(16).fill(0xea),
+        new Array(8).fill(0),
+        box('PRVW', [0, 0, 0, 0, 0, 1], [6, 0x54, 4, 0x38], [0, 1], be32(prvw.length), prvw),
+      )
       return [...ftyp, ...moov, ...uuidPrvw]
     }
     const head = before(before(0).length)
@@ -246,7 +377,15 @@ describe('formats (full editor)', () => {
     expect(fromCr3?.orientation).toBe(3)
     expect(text(fromCr3)).toEqual(full)
     // without the track, PRVW is the largest
-    const noTrack = new Uint8Array([...ftyp, ...box('uuid', new Array(16).fill(0xea), new Array(8).fill(0), box('PRVW', [0, 0, 0, 0, 0, 1], [6, 0x54, 4, 0x38], [0, 1], be32(prvw.length), prvw))])
+    const noTrack = new Uint8Array([
+      ...ftyp,
+      ...box(
+        'uuid',
+        new Array(16).fill(0xea),
+        new Array(8).fill(0),
+        box('PRVW', [0, 0, 0, 0, 0, 1], [6, 0x54, 4, 0x38], [0, 1], be32(prvw.length), prvw),
+      ),
+    ])
     expect(text(rawPreview(noTrack))).toEqual(prvw)
 
     // RAF: the header's JPEG offset and length (big-endian at 84 and 88); the JPEG's own
@@ -268,12 +407,20 @@ describe('formats (full editor)', () => {
   it('a RAW without a preview says so', () => {
     // a DNG with only its lossless raw strip
     const dng = new Tiff(1024)
-    dng.ifd(8, [[0xc612, 1, 4, 0x00000401], [0x103, 3, 1, 7], [0x111, 4, 1, 100], [0x117, 4, 1, 300]])
+    dng.ifd(8, [
+      [0xc612, 1, 4, 0x00000401],
+      [0x103, 3, 1, 7],
+      [0x111, 4, 1, 100],
+      [0x117, 4, 1, 300],
+    ])
     dng.put(100, jpeg(4000, 3000, 300, { sof: 0xc3 }))
     expect(rawPreview(dng.u8)).toBeNull()
     // offsets past the end of the file
     const cut = new Tiff(64)
-    cut.ifd(8, [[0x201, 4, 1, 5000], [0x202, 4, 1, 300]])
+    cut.ifd(8, [
+      [0x201, 4, 1, 5000],
+      [0x202, 4, 1, 300],
+    ])
     expect(rawPreview(cut.u8)).toBeNull()
     // a RAF whose header names no JPEG, a CR3 with no preview, and no RAW at all
     const raf = new Uint8Array(256)
@@ -288,15 +435,23 @@ describe('formats (full editor)', () => {
   })
 
   it('ICO holds PNG pictures at 16, 32, 48 and 256', () => {
-    const png = (size: number) => new Uint8Array([0x89, ...ascii('PNG\r\n'), 0x1a, 10, size & 255, size >> 8, 1, 2, 3])
+    const png = (size: number) =>
+      new Uint8Array([0x89, ...ascii('PNG\r\n'), 0x1a, 10, size & 255, size >> 8, 1, 2, 3])
     const pictures = [16, 32, 48, 256].map((size) => ({ size, png: png(size) }))
     const ico = encodeIco(pictures)
     const view = new DataView(ico.buffer, ico.byteOffset, ico.byteLength)
-    expect([view.getUint16(0, true), view.getUint16(2, true), view.getUint16(4, true)]).toEqual([0, 1, 4])
+    expect([view.getUint16(0, true), view.getUint16(2, true), view.getUint16(4, true)]).toEqual([
+      0, 1, 4,
+    ])
     pictures.forEach(({ size, png }, i) => {
       const at = 6 + i * 16
       expect([ico[at], ico[at + 1]]).toEqual([size === 256 ? 0 : size, size === 256 ? 0 : size])
-      expect([ico[at + 2], ico[at + 3], view.getUint16(at + 4, true), view.getUint16(at + 6, true)]).toEqual([0, 0, 1, 32])
+      expect([
+        ico[at + 2],
+        ico[at + 3],
+        view.getUint16(at + 4, true),
+        view.getUint16(at + 6, true),
+      ]).toEqual([0, 0, 1, 32])
       const length = view.getUint32(at + 8, true)
       const offset = view.getUint32(at + 12, true)
       expect(length).toBe(png.length)
@@ -330,7 +485,10 @@ describe('formats (full editor)', () => {
     for (let y = 0; y < height; y++)
       for (let x = 0; x < width; x++) {
         const v = view.getUint32(dataAt + ((height - 1 - y) * width + x) * 4, true)
-        back.data.set(masks.map((m) => (v & m) >>> shift(m)), (y * width + x) * 4)
+        back.data.set(
+          masks.map((m) => (v & m) >>> shift(m)),
+          (y * width + x) * 4,
+        )
       }
     expect([...back.data]).toEqual([...p.data])
   })

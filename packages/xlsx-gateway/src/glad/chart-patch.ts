@@ -43,6 +43,6 @@ export function movedLegend(xml: string, position: string) {
     .replace(/<c:layout>\s*<c:manualLayout>[\s\S]*?<\/c:manualLayout>\s*<\/c:layout>/, '')
     .replace(
       /<c:legend>(?:\s*<c:legendPos\b[^>]*\/>)?/,
-      `<c:legend><c:legendPos val="${position}"/>`,
+      () => `<c:legend><c:legendPos val="${position}"/>`,
     )
 }

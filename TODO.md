@@ -246,7 +246,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] PDF: in a read-only group the first button with the value is still ticked — done, 3b03d6173f
     - [x] PDF: -12345 in a ZIP field shows as 12345 — done, 17eb752626
   - Design
-    - [ ] Keeping content: say when plain shapes of a hand-made page go with its design
+    - [x] Keeping content: say when plain shapes of a hand-made page go with its design — done, docs/spec/template-semantics.md and samples.test.ts say it (2026-12-27)
     - [x] PDF export draws capitalize and lowercase text unchanged (pdf-text/src/words.ts) — done, e3ca649421
     - [ ] Design videos keep their recording dates, and a location in its own track: decide whether to cut the dates too
     - [x] Design to PowerPoint keeps camera data (Inspect covers it): decide whether to take it out — done, 165ca4bf58: taken out
@@ -733,7 +733,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### In progress
 
-- [ ] Engines: bring the ten GenOffice engine packages up to upstream of 23 December 2026 (840 commits since the clone of 7 October; 390 conflict places in code, 221 of them in docx-engine), engine by engine on alpha/upstream-1224, and keep our own changes apart: outside the engine where possible, the rest listed in UPSTREAM.md, with a check that their number does not grow (2026-12-24). Before dev.5, which waits for it (decision 2026-12-24). The redesigns of the Word writer and of Docs Track Changes start from the updated engine. Then update every month. [2026-12-24: the five small engines are merged (8b1e128925); Excel is reviewed on alpha/xlsx-engine-1224, PowerPoint and Word are on alpha/upstream-pptx-1224 and alpha/upstream-docx-1224]
+- [x] Engines: bring the ten GenOffice engine packages up to upstream of 23 December 2026 (840 commits since the clone of 7 October; 390 conflict places in code, 221 of them in docx-engine), engine by engine on alpha/upstream-1224, and keep our own changes apart: outside the engine where possible, the rest listed in UPSTREAM.md, with a check that their number does not grow (2026-12-24). Before dev.5, which waits for it (decision 2026-12-24). The redesigns of the Word writer and of Docs Track Changes start from the updated engine. Then update every month. [2026-12-24: the five small engines are merged (8b1e128925); Excel is reviewed on alpha/xlsx-engine-1224, PowerPoint and Word are on alpha/upstream-pptx-1224 and alpha/upstream-docx-1224] — done, all engines at 6f20ab6380 (UPSTREAM.md); the monthly update has its own line
   - [ ] Not before 23 January 2027, and no condition for Alpha (decision, 2026-12-25: the engines were updated on 24 December), the first monthly update: docx-engine, pptx-engine, pptx-ops and pptx-render to GenOffice `8363d1b27f` or newer, by UPSTREAM.md (rehearsed 2026-12-24: 11.5 minutes for them and html2docx, with the type checks). Nine commits after `6f20ab6380`:
     - `8363d1b27f` (snapshot): the largest; 3-D charts, line ends and pattern lines, wrap distances, VML freeforms, duotone, page setup. The 3-D charts of a document need a call in Docs too (`ChartDisplay.stage`).
     - `e4c7854e83` (Docs): an edit of the text only keeps the paragraph's own bytes. The run style of comment marks comes with the engine; the rest needs a call in `packages/docs-core` (`mapParagraphText`, `inPlace` of a cell paragraph).

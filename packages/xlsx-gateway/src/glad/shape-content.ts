@@ -53,11 +53,11 @@ export async function applyVisualContent(
     // without measuring the intervening rows and columns again.
     if (anchor[2] === 'oneCellAnchor' && edit.anchor?.explicitTo) {
       markup = markup
-        .replace(`<${p}oneCellAnchor`, `<${p}twoCellAnchor editAs="oneCell"`)
-        .replace(`</${p}oneCellAnchor>`, `</${p}twoCellAnchor>`)
+        .replace(`<${p}oneCellAnchor`, () => `<${p}twoCellAnchor editAs="oneCell"`)
+        .replace(`</${p}oneCellAnchor>`, () => `</${p}twoCellAnchor>`)
         .replace(
           new RegExp(`<${escapeRegExp(p)}ext\\b[^>]*?(?:/>|>\\s*</${escapeRegExp(p)}ext>)`),
-          `<${p}to></${p}to>`,
+          () => `<${p}to></${p}to>`,
         )
     }
     if (edit.image)

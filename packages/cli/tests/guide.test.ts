@@ -237,7 +237,7 @@ describe('guide navigation', () => {
     expect(help.stdout).toContain('Run `gladoffice guide` for the topics')
     expect(help.stdout).toContain('the package includes only English style data')
     const index = await run(['guide'])
-    expect(index.stdout).toMatch(/^  design: .*; also .*video-recipes.*keyframes/m)
+    expect(index.stdout).toMatch(/^ {2}design: .*; also .*video-recipes.*keyframes/m)
     expect((await run(['guide', 'design', 'keyframes'])).stdout).toContain(keyframesGuide())
   })
 
