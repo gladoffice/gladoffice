@@ -82,7 +82,7 @@
       "paragraphs": [
         "To images draws whole pages. If you want only the photos and graphics placed in the PDF, choose Convert › Extract images. It saves each image in its own format (JPEG photos unchanged, other images as PNG), can skip tiny icons and keeps one copy of images that repeat. You can also choose **Convert all to PNG** there.",
         "To copy a single image, choose the Select tool, click the image and choose **Copy image** or **Save image as…** from its menu.",
-        "Batch convert to PNG takes only the first page of each PDF, at 150 dpi. For every page of a PDF, use Convert › To images here."
+        "Batch convert to PNG draws every page of each PDF at 150 dpi. A PDF of several pages gives one ZIP file. For another resolution or only some pages, use Convert › To images here."
       ],
       "src": [
         "docs/spec/editors.md › PDF ribbon (Extract images)",

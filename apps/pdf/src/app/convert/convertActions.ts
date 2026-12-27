@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Convert tab actions: PDF to images, text and Office files, image extraction, OCR. */
 import { isPlatformCancellation } from '@gladoffice/platform/errors';
+import { pictureName } from '@gladoffice/platform/export-settings';
 import { untilAborted } from '@gladoffice/platform/worker-task';
 import { showToast } from '@gladoffice/ui/toast-bus';
 import { zipSync } from 'fflate';
@@ -186,6 +187,7 @@ export const convertActions = {
     onProgress?: ExportProgress;
     /** every page in one zip `<name>-<zipSuffix>.zip`, even one page (conversions.md 10.7) */
     zipSuffix?: string;
+    batchPng?: boolean;
     /** JPEG or nothing: no PNG when the browser cannot encode JPEG */
     requireJpeg?: boolean;
   }): Promise<boolean> {
@@ -207,7 +209,11 @@ export const convertActions = {
             throw new Error('This browser cannot encode JPEG pictures.');
           const ext = bytes ? 'jpg' : 'png';
           if (!bytes) bytes = await encodeRgbaAsPng({ rgba, width: p.width, height: p.height });
-          out[`${source.name}-${p.pageIndex + 1}.${ext}`] = bytes;
+          const name =
+            opts.batchPng && opts.pages.length > 1
+              ? pictureName(source.name, ext, p.pageIndex, opts.pages.length)
+              : `${source.name}-${p.pageIndex + 1}.${ext}`;
+          out[name] = bytes;
         },
         (done, total) => {
           ui.setBusyDetail(`${done} / ${total}`);

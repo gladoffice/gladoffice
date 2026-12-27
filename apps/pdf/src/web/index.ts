@@ -406,7 +406,7 @@ export async function mountEditor(
     async exportAs(format, options) {
       if (disposed || getPlatform() !== platform)
         throw new AgentSurfaceError('disposed', 'The PDF was closed.');
-      return exportPdfAs(format, options);
+      return exportPdfAs(format, options, context.conversion);
     },
     navigate(target) {
       const pages = documentStore.getState().pages.length;

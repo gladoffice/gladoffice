@@ -365,3 +365,31 @@ it('exportAs passes settings to the editor', async () => {
   expect(progress).toHaveBeenCalledWith(3, 4)
   await editor.dispose()
 })
+
+it('Cancel after page two stops the PDF PNG export without a file', async () => {
+  const cancel = new AbortController()
+  const dispose = vi.fn()
+  const editor = await openHidden(source('book.pdf'), 'pdf', {
+    lang: 'en',
+    signal: cancel.signal,
+    pageEditor: async () => ({
+      mountEditor: async () =>
+        ({
+          save: async () => out('x'),
+          exportFormats: () => [{ id: 'png', extensions: ['png'], mimeType: 'image/png' }],
+          async exportAs(_, options) {
+            options?.onProgress?.({ done: 1, total: 3 })
+            options?.onProgress?.({ done: 2, total: 3 })
+            return out('book-png.zip')
+          },
+          dispose,
+        }) satisfies EditorHandle,
+    }),
+  })
+  await expect(
+    editor.exportAs('png', (done) => {
+      if (done === 2) cancel.abort()
+    }),
+  ).rejects.toMatchObject({ name: 'AbortError' })
+  expect(dispose).toHaveBeenCalledOnce()
+})

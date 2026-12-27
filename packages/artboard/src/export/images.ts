@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 // Modified by GladOffice.
+import { pictureName } from '@gladoffice/platform/export-settings'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { blobToDataUrl, toBase64 } from '@gladoffice/platform/base64'
 import { isLottie, isSvgFile, svgDataUrl } from '../media/artwork'
@@ -106,11 +107,6 @@ export function pickFile(accept = 'image/*'): Promise<File | null> {
     input.addEventListener('cancel', () => resolve(null), { once: true })
     input.click()
   })
-}
-
-/** `<name>-01.png`: the page's number, padded so the files sort in page order */
-export function pictureName(name: string, ext: string, index: number, count: number): string {
-  return `${name}-${String(index + 1).padStart(Math.max(2, String(count).length), '0')}.${ext}`
 }
 
 /**

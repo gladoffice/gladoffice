@@ -941,6 +941,13 @@ notes, dispose() }`; a failure is a `HiddenEditorError` (`timeout`, or `failed` 
   editor's own message), an abort an `AbortError`; `dispose()` settles once the frame or
   container is gone. An island's Save As goes as the `serialize` message with `agent: true`
   and `settings`; exports go through the workspace control's `exportAs` for both.
+- Batch PDF → PNG draws every page at 150 dpi, one bitmap at a time, with page
+  progress and Cancel. One page gives `<stem>.png`, several give `<stem>-png.zip`
+  with `<stem>-01.png` onwards as for decks. A visible editor still exports the
+  current page for `png`. Acceptance in `apps/pdf/tests/app/pdf-export-actions.test.ts`:
+  `Batch PNG exports three PDF pages in order with page progress`,
+  `Batch PNG exports one PDF page as a PNG`. In `apps/web/tests/hidden-editor.test.ts`:
+  `Cancel after page two stops the PDF PNG export without a file`.
 - The runner (`apps/web/src/convert/runner.ts`): `convertFiles(jobs, { signal, progress,
 settings })` → `{ files, skipped, notes, canceled }`, each job a `File` and its chosen
   `{ kind, target }`; `convertedOutput(files)` → the one file or `converted.zip`
