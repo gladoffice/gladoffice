@@ -444,3 +444,9 @@
 - `sheet apply`: a cell whose text changes keeps the pronunciation guides (furigana) of the characters that stayed.
 - `slides apply`: `setChart` on a waterfall, funnel or other newer Office chart changes only the parts asked for, and `findReplace` across linked words keeps each link on its own words.
 - `image apply`: a GIF whose colours fit its palette keeps them exactly. `svg`: a clone keeps the style of its own place. `music`: a tie into a repeat's ending is closed in every ending of the MusicXML.
+- `sheet apply`: `copyRange` with a transpose turns the relative references of formulas, conditional formats and validations, as Excel does, and formats set earlier in the batch go with a copy.
+- `sheet read` and `slides read`: the ids of pictures, shapes and charts stay the same over saves; `editChart`, `editShape` and `deleteVisual` refuse an id of another sheet (`target_not_found`).
+- `convert` and `create` read text, CSV, HTML and Markdown in UTF-16 or the encoding the file declares; docx to html, epub and md keeps the pictures in table cells; a FictionBook keeps its tables.
+- `merge` takes field names of any script and with spaces.
+- `pdf apply`: an edit of a signed file gives the warning `save_notice`; a repaired file keeps its title and author; a filled form keeps the looks of its other fields, and every ticked box can be cleared.
+- `docs apply`, `create` and `convert`: an HTML list keeps its `start` and its items' `value`. Edited rich text in a bound content control loses its binding, as Word would show the stored text again.

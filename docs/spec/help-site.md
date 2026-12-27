@@ -690,8 +690,8 @@ repeats an app, format or conversion page and links to them instead.
   it; the privacy page `/privacy` stays the policy), Word, Excel and PowerPoint files
   (`office-files`: fonts that are missing, embedding fonts, macros, older formats), Keyboard
   shortcuts (`shortcuts`), Troubleshooting (`troubleshooting`), and Desktop app and browser
-  extension (`desktop`). The desktop guide waits in `content-held/`, in every language but the
-  generated zh-TW, until the release has the desktop downloads (owner decision, 2026-12-01);
+  extension (`desktop`). The desktop guide waited in `content-held/` until the first desktop release,
+  1.0.0-alpha.0.dev.7 (owner decision, 2026-12-01);
   its extension part describes what the extension does and links no store until the listings
   exist.
 - **The desktop guide goes live**, after the first desktop release (RELEASE.md, step 7):
