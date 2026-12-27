@@ -4,7 +4,7 @@ use super::{super::utils::quote_name, Node, Reference};
 use crate::constants::{LAST_COLUMN, LAST_ROW};
 use crate::expressions::parser::move_formula::to_string_array_node;
 use crate::expressions::parser::static_analysis::add_implicit_intersection;
-use crate::expressions::token::{OpSum, OpUnary};
+use crate::expressions::token::OpUnary;
 use crate::language::{get_language, Language};
 use crate::locale::{get_locale, Locale};
 use crate::{expressions::types::CellReferenceRC, number_format::to_excel_precision_str};
@@ -375,6 +375,31 @@ fn format_function(
 // * =RC+R1C1
 // * =A1+B1
 
+pub(super) fn operand(parent: &Node, child: &Node, right: bool, text: String) -> String {
+    use Node::*;
+    let precedence = |node: &Node| match node {
+        CompareKind { .. } => 1,
+        OpConcatenateKind { .. } => 2,
+        OpSumKind { .. } => 3,
+        OpProductKind { .. } => 4,
+        OpPowerKind { .. } => 5,
+        UnaryKind { .. } => 6,
+        OpRangeKind { .. } => 7,
+        _ => 8,
+    };
+    // Binary operators associate to the left. A colon takes primary expressions.
+    let outer = precedence(parent);
+    let inner = precedence(child);
+    if inner < outer
+        || (inner == outer && (right || matches!(parent, OpRangeKind { .. })))
+        || (right && matches!((parent, child), (OpProductKind { .. }, UnaryKind { .. })))
+    {
+        format!("({text})")
+    } else {
+        text
+    }
+}
+
 fn stringify(
     node: &Node,
     context: Option<&CellReferenceRC>,
@@ -384,6 +409,9 @@ fn stringify(
     language: &Language,
 ) -> String {
     use self::Node::*;
+    let part = |child: &Node, right| {
+        operand(node, child, right, stringify(child, context, displace_data, export_to_excel, locale, language))
+    };
     match node {
         BooleanKind(value) => {
             if *value {
@@ -541,235 +569,12 @@ fn stringify(
             );
             format!("{s1}:{s2}")
         }
-        OpRangeKind { left, right } => format!(
-            "{}:{}",
-            stringify(
-                left,
-                context,
-                displace_data,
-                export_to_excel,
-                locale,
-                language
-            ),
-            stringify(
-                right,
-                context,
-                displace_data,
-                export_to_excel,
-                locale,
-                language
-            )
-        ),
-        OpConcatenateKind { left, right } => format!(
-            "{}&{}",
-            stringify(
-                left,
-                context,
-                displace_data,
-                export_to_excel,
-                locale,
-                language
-            ),
-            stringify(
-                right,
-                context,
-                displace_data,
-                export_to_excel,
-                locale,
-                language
-            )
-        ),
-        CompareKind { kind, left, right } => format!(
-            "{}{}{}",
-            stringify(
-                left,
-                context,
-                displace_data,
-                export_to_excel,
-                locale,
-                language
-            ),
-            kind,
-            stringify(
-                right,
-                context,
-                displace_data,
-                export_to_excel,
-                locale,
-                language
-            )
-        ),
-        OpSumKind { kind, left, right } => {
-            let left_str = stringify(
-                left,
-                context,
-                displace_data,
-                export_to_excel,
-                locale,
-                language,
-            );
-            // if kind is minus then we need parentheses in the right side if they are OpSumKind or CompareKind
-            let right_str = if (matches!(kind, OpSum::Minus) && matches!(**right, OpSumKind { .. }))
-                | matches!(**right, CompareKind { .. })
-            {
-                format!(
-                    "({})",
-                    stringify(
-                        right,
-                        context,
-                        displace_data,
-                        export_to_excel,
-                        locale,
-                        language
-                    )
-                )
-            } else {
-                stringify(
-                    right,
-                    context,
-                    displace_data,
-                    export_to_excel,
-                    locale,
-                    language,
-                )
-            };
-
-            format!("{left_str}{kind}{right_str}")
-        }
-        OpProductKind { kind, left, right } => {
-            let x = match **left {
-                OpSumKind { .. } | CompareKind { .. } => format!(
-                    "({})",
-                    stringify(
-                        left,
-                        context,
-                        displace_data,
-                        export_to_excel,
-                        locale,
-                        language
-                    )
-                ),
-                _ => stringify(
-                    left,
-                    context,
-                    displace_data,
-                    export_to_excel,
-                    locale,
-                    language,
-                ),
-            };
-            let y = match **right {
-                OpSumKind { .. } | CompareKind { .. } | OpProductKind { .. } => format!(
-                    "({})",
-                    stringify(
-                        right,
-                        context,
-                        displace_data,
-                        export_to_excel,
-                        locale,
-                        language
-                    )
-                ),
-                _ => stringify(
-                    right,
-                    context,
-                    displace_data,
-                    export_to_excel,
-                    locale,
-                    language,
-                ),
-            };
-            format!("{x}{kind}{y}")
-        }
-        OpPowerKind { left, right } => {
-            let x = match **left {
-                BooleanKind(_)
-                | NumberKind(_)
-                | UnaryKind { .. }
-                | StringKind(_)
-                | ReferenceKind { .. }
-                | RangeKind { .. }
-                | WrongReferenceKind { .. }
-                | DefinedNameKind(_)
-                | TableNameKind(_)
-                | WrongVariableKind(_)
-                | WrongRangeKind { .. } => stringify(
-                    left,
-                    context,
-                    displace_data,
-                    export_to_excel,
-                    locale,
-                    language,
-                ),
-                OpRangeKind { .. }
-                | OpConcatenateKind { .. }
-                | OpProductKind { .. }
-                | OpPowerKind { .. }
-                | FunctionKind { .. }
-                | InvalidFunctionKind { .. }
-                | ArrayKind(_)
-                | ErrorKind(_)
-                | ParseErrorKind { .. }
-                | OpSumKind { .. }
-                | CompareKind { .. }
-                | ImplicitIntersection { .. }
-                | EmptyArgKind => format!(
-                    "({})",
-                    stringify(
-                        left,
-                        context,
-                        displace_data,
-                        export_to_excel,
-                        locale,
-                        language
-                    )
-                ),
-            };
-            let y = match **right {
-                BooleanKind(_)
-                | NumberKind(_)
-                | StringKind(_)
-                | ReferenceKind { .. }
-                | RangeKind { .. }
-                | WrongReferenceKind { .. }
-                | DefinedNameKind(_)
-                | TableNameKind(_)
-                | WrongVariableKind(_)
-                | WrongRangeKind { .. } => stringify(
-                    right,
-                    context,
-                    displace_data,
-                    export_to_excel,
-                    locale,
-                    language,
-                ),
-                OpRangeKind { .. }
-                | OpConcatenateKind { .. }
-                | OpProductKind { .. }
-                | OpPowerKind { .. }
-                | FunctionKind { .. }
-                | InvalidFunctionKind { .. }
-                | ArrayKind(_)
-                | UnaryKind { .. }
-                | ErrorKind(_)
-                | ParseErrorKind { .. }
-                | OpSumKind { .. }
-                | CompareKind { .. }
-                | ImplicitIntersection { .. }
-                | EmptyArgKind => format!(
-                    "({})",
-                    stringify(
-                        right,
-                        context,
-                        displace_data,
-                        export_to_excel,
-                        locale,
-                        language
-                    )
-                ),
-            };
-            format!("{x}^{y}")
-        }
+        OpRangeKind { left, right } => format!("{}:{}", part(left, false), part(right, true)),
+        OpConcatenateKind { left, right } => format!("{}&{}", part(left, false), part(right, true)),
+        CompareKind { kind, left, right } => format!("{}{kind}{}", part(left, false), part(right, true)),
+        OpSumKind { kind, left, right } => format!("{}{kind}{}", part(left, false), part(right, true)),
+        OpProductKind { kind, left, right } => format!("{}{kind}{}", part(left, false), part(right, true)),
+        OpPowerKind { left, right } => format!("{}^{}", part(left, false), part(right, true)),
         InvalidFunctionKind { name, args } => format_function(
             &if export_to_excel { name.to_uppercase() } else { name.to_lowercase() },
             args,
@@ -829,82 +634,8 @@ fn stringify(
         DefinedNameKind((name, ..)) => name.to_string(),
         WrongVariableKind(name) => name.to_string(),
         UnaryKind { kind, right } => match kind {
-            OpUnary::Minus => {
-                let needs_parentheses = match **right {
-                    BooleanKind(_)
-                    | NumberKind(_)
-                    | StringKind(_)
-                    | ReferenceKind { .. }
-                    | RangeKind { .. }
-                    | WrongReferenceKind { .. }
-                    | WrongRangeKind { .. }
-                    | OpRangeKind { .. }
-                    | FunctionKind { .. }
-                    | InvalidFunctionKind { .. }
-                    | ArrayKind(_)
-                    | DefinedNameKind(_)
-                    | TableNameKind(_)
-                    | WrongVariableKind(_)
-                    | ImplicitIntersection { .. }
-                    | ErrorKind(_)
-                    | ParseErrorKind { .. }
-                    | EmptyArgKind => false,
-
-                    // GladOffice: `&` and comparisons bind looser than the sign, and a
-                    // product too once the signed value is raised to a power (`-(2*3)^2`)
-                    OpProductKind { .. }
-                    | OpPowerKind { .. }
-                    | OpSumKind { .. }
-                    | UnaryKind { .. }
-                    | OpConcatenateKind { .. }
-                    | CompareKind { .. } => true,
-                };
-                if needs_parentheses {
-                    format!(
-                        "-({})",
-                        stringify(
-                            right,
-                            context,
-                            displace_data,
-                            export_to_excel,
-                            locale,
-                            language
-                        )
-                    )
-                } else {
-                    format!(
-                        "-{}",
-                        stringify(
-                            right,
-                            context,
-                            displace_data,
-                            export_to_excel,
-                            locale,
-                            language
-                        )
-                    )
-                }
-            }
-            OpUnary::Percentage => {
-                let inner = stringify(
-                    right,
-                    context,
-                    displace_data,
-                    export_to_excel,
-                    locale,
-                    language,
-                );
-                // GladOffice: `%` binds tighter than every operator but the sign
-                match **right {
-                    OpSumKind { .. }
-                    | OpProductKind { .. }
-                    | OpPowerKind { .. }
-                    | OpConcatenateKind { .. }
-                    | CompareKind { .. }
-                    | UnaryKind { .. } => format!("({inner})%"),
-                    _ => format!("{inner}%"),
-                }
-            }
+            OpUnary::Minus => format!("-{}", part(right, true)),
+            OpUnary::Percentage => format!("{}%", part(right, true)),
         },
         ErrorKind(kind) => format!("{kind}"),
         ParseErrorKind {

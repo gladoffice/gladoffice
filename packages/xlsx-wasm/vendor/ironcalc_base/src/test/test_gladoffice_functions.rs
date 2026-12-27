@@ -875,3 +875,117 @@ fn month_offsets_reject_text_before_date_bounds() {
 fn sum_propagates_deleted_endpoints() {
     check_excel_results(&[("=SUM(#REF!:#REF!)", "#REF!"), ("=SUM(#REF!)", "#REF!")]);
 }
+
+#[test]
+fn logical_text_arguments() {
+    check_excel_results(&[
+        (r#"=AND(TRUE,"bad")"#, "#VALUE!"),
+        (r#"=OR(TRUE,"bad")"#, "#VALUE!"),
+        (r#"=XOR(FALSE,"bad")"#, "#VALUE!"),
+        (r#"=AND(TRUE,"FALSE")"#, "FALSE"),
+    ]);
+    let mut m = new_empty_model();
+    m._set("A1", "bad");
+    m._set("A2", "=AND(TRUE,A1)");
+    evaluate_import(&mut m);
+    assert_eq!(m._get_text("A2"), "TRUE");
+}
+
+#[test]
+fn numeric_text_arguments() {
+    check_excel_results(&[
+        (r#"=DEVSQ(1,"3")"#, "2"),
+        (r#"=AVEDEV(1,"3")"#, "1"),
+        (r#"=VAR.P(1,"3")"#, "1"),
+        (r#"=VAR.S(1,"3")"#, "2"),
+        (r#"=STDEV.P(1,"3")"#, "1"),
+        (r#"=STDEV.S(1,2,"3")"#, "1"),
+        (r#"=VARA(1,"3")"#, "2"),
+        (r#"=VARPA(1,"3")"#, "1"),
+        (r#"=STDEVA(1,2,"3")"#, "1"),
+        (r#"=STDEVPA(1,"3")"#, "1"),
+    ]);
+}
+
+#[test]
+fn signed_offset_dimensions() {
+    check_excel_results(&[
+        ("=SUM(OFFSET(B2,0,0,-2))", "7"),
+        ("=SUM(OFFSET(B2,0,0,-2,-2))", "12"),
+        ("=SUM(OFFSET(B2,0,0,-1,-1))", "5"),
+        ("=SUM(OFFSET(B2,0,0,0))", "#REF!"),
+        ("=SUM(OFFSET(B2,0,0,1,0))", "#REF!"),
+        ("=SUM(OFFSET(A1,0,0,-2))", "#REF!"),
+    ]);
+}
+
+#[test]
+fn array_criteria_are_held() {
+    check_excel_results(&[
+        (r#"=SUM(COUNTIFS(A1:C1,{"1","2"}))"#, NOT_COMPUTED),
+        ("=SUM(SUMIFS(A1:C1,A1:C1,{2,3}))", NOT_COMPUTED),
+        ("=SUM(AVERAGEIF(A1:C1,{2,3}))", NOT_COMPUTED),
+    ]);
+}
+
+#[test]
+fn operator_round_trip() {
+    use crate::expressions::{
+        parser::{stringify::to_excel_string, Node},
+        types::CellReferenceRC,
+    };
+    let mut m = new_empty_model();
+    let cell = CellReferenceRC {
+        sheet: "Sheet1".into(),
+        row: 1,
+        column: 1,
+    };
+    for formula in [
+        r#""its "&(1=1)&" blue""#,
+        "(1=1)&2",
+        "(1=2)+3",
+        "1+(2&3)",
+        "(1&2)*3",
+        "1=(2=3)",
+        "1+(2-3)",
+        "1&(2&3)",
+        "-2^2",
+        "-(2^2)",
+        "(-2)%",
+        "-(2%)",
+        "(2^3)%",
+        "2^3%",
+        "2^(3^2)",
+        "-A1:A2",
+        "A1:INDEX(B1:B3,2)",
+        "(A1+B1):C1",
+        "A1:(B1+C1)",
+    ] {
+        let node = m.parser.parse(formula, &cell);
+        assert!(!matches!(node, Node::ParseErrorKind { .. }), "{formula}");
+        let text = to_excel_string(&node, &cell);
+        assert_eq!(node, m.parser.parse(&text, &cell), "{formula} -> {text}");
+    }
+}
+
+#[test]
+fn moving_a_comparison() {
+    use crate::expressions::types::Area;
+    let mut m = new_empty_model();
+    let area = Area {
+        sheet: 0,
+        row: 1,
+        column: 1,
+        width: 2,
+        height: 1,
+    };
+    let moved = m
+        .move_cell_value_to_area(
+            r#"="its "&(B1=1)"#,
+            &m._parse_reference("A1"),
+            &m._parse_reference("A2"),
+            &area,
+        )
+        .unwrap();
+    assert_eq!(moved, r#"="its "&(B2=1)"#);
+}

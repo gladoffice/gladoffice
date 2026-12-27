@@ -811,67 +811,26 @@ impl<'a> Model<'a> {
             }
             Err(s) => return s,
         };
-        let row_start = reference.left.row + rows;
-        let column_start = reference.left.column + cols;
-        let width;
-        let height;
-        if l == 4 {
-            height = match self.get_number(&args[3], cell) {
-                Ok(c) => {
-                    if c < 1.0 {
-                        c.ceil() as i32 - 1
-                    } else {
-                        c.floor() as i32 - 1
-                    }
-                }
-                Err(s) => return s,
+        let bounds = |start: i32, size: i32| match size {
+            0 => Err(CalcResult::new_error(Error::REF, cell, "Empty reference".into())),
+            1.. => Ok((start, start + (size - 1))),
+            _ => Ok((start + (size + 1), start)),
+        };
+        let mut dimension = |index, start, size| {
+            let size = match args.get(index) {
+                Some(arg) => self.get_number(arg, cell)? as i32,
+                None => size,
             };
-            width = reference.right.column - reference.left.column;
-        } else if l == 5 {
-            height = match self.get_number(&args[3], cell) {
-                Ok(c) => {
-                    if c < 1.0 {
-                        c.ceil() as i32 - 1
-                    } else {
-                        c.floor() as i32 - 1
-                    }
-                }
-                Err(s) => return s,
-            };
-            width = match self.get_number(&args[4], cell) {
-                Ok(c) => {
-                    if c < 1.0 {
-                        c.ceil() as i32 - 1
-                    } else {
-                        c.floor() as i32 - 1
-                    }
-                }
-                Err(s) => return s,
-            };
-        } else {
-            width = reference.right.column - reference.left.column;
-            height = reference.right.row - reference.left.row;
-        }
-        // This is what Excel does
-        if width == -1 || height == -1 {
-            return CalcResult::Error {
-                error: Error::REF,
-                origin: cell,
-                message: "Invalid reference".to_string(),
-            };
-        }
-        // NB: Excel documentation says that negative values of width and height are not valid
-        // but in practice they are valid. We follow the documentation and not Excel
-        if width < -1 || height < -1 {
-            return CalcResult::Error {
-                error: Error::VALUE,
-                origin: cell,
-                message: "width and height cannot be negative".to_string(),
-            };
-        }
-
-        let column_end = column_start + width;
-        let row_end = row_start + height;
+            bounds(start, size)
+        };
+        let (row_start, row_end) = match dimension(3, reference.left.row + rows, reference.right.row - reference.left.row + 1) {
+            Ok(pair) => pair,
+            Err(error) => return error,
+        };
+        let (column_start, column_end) = match dimension(4, reference.left.column + cols, reference.right.column - reference.left.column + 1) {
+            Ok(pair) => pair,
+            Err(error) => return error,
+        };
         if row_start < 1 || row_end > LAST_ROW || column_start < 1 || column_end > LAST_COLUMN {
             return CalcResult::Error {
                 error: Error::REF,

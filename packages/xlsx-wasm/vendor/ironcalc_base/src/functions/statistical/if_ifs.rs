@@ -55,6 +55,9 @@ impl<'a> Model<'a> {
         let ranges = &mut Vec::new();
         for case_index in 0..case_count {
             let criterion = self.evaluate_node_in_context(&args[case_index * 2 + 1], cell);
+            if matches!(criterion, CalcResult::Array(_)) {
+                return crate::functions::gladoffice::not_computed(cell, "Array criterion");
+            }
             criteria.push(criterion);
             // NB: We cannot do:
             // fn_criteria.push(build_criteria(&criterion));
@@ -205,6 +208,9 @@ impl<'a> Model<'a> {
         for case_index in 1..=case_count {
             let criterion = self.evaluate_node_in_context(&args[case_index * 2], cell);
             // NB: criterion might be an error. That's ok
+            if matches!(criterion, CalcResult::Array(_)) {
+                return Err(crate::functions::gladoffice::not_computed(cell, "Array criterion"));
+            }
             criteria.push(criterion);
             // NB: We cannot do:
             // fn_criteria.push(build_criteria(&criterion));

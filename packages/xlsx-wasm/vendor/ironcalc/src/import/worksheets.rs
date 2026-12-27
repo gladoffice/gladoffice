@@ -791,7 +791,7 @@ pub(super) fn load_sheet<R: Read + std::io::Seek>(
             None => 0,
         };
         let custom_format = matches!(row.attribute("customFormat"), Some("1"));
-        let hidden = matches!(row.attribute("hidden"), Some("1"));
+        let hidden = matches!(row.attribute("hidden"), Some("1" | "true"));
 
         if custom_height || custom_format || row_style != 0 || has_height_attribute || hidden {
             rows.push(Row {
@@ -1054,6 +1054,11 @@ pub(super) fn load_sheet<R: Read + std::io::Seek>(
             dimension,
             cols,
             rows,
+            filtered_rows: ws.children()
+                .find(|n| n.has_tag_name("autoFilter"))
+                .filter(|n| n.children().any(|c| c.has_tag_name("filterColumn") && c.children().any(|v| v.is_element())))
+                .and_then(|n| parse_range(n.attribute("ref")?).ok())
+                .map(|(header, _, last, _)| (header + 1, last)),
             shared_formulas,
             sheet_data,
             name: sheet_name.to_string(),

@@ -20,11 +20,18 @@ Attributes the standard makes optional are optional to the reader (2026-12-24), 
 
 `ironcalc/src/import/shared_strings.rs` and `ironcalc/src/import/worksheets.rs` read the base text of shared and inline cells so formulas ignore pronunciation guides.
 
+`ironcalc/src/import/worksheets.rs` reads both XML true spellings for hidden rows and retains the data rows of an active worksheet filter for SUBTOTAL.
+
 ## ironcalc_base
 
 `src/types.rs` and `new_empty.rs` store the workbook epoch. `constants.rs`, `formatter/dates.rs` and `formatter/format.rs` use the epoch scoped by the sidecar and preserve Excel's January zero and fictitious leap day. `functions/date_and_time.rs` shares those conversions and uses the short-span YEARFRAC denominator through the first anniversary.
 
 The formula engine, vendored to add the functions the published crate lacks (owner approval 2026-11-18; owner decision 2026-12-02: vendored, which replaces the 2026-11-07 and 2026-11-25 decisions to keep it unvendored). See docs/spec/editors/spreadsheet.md, Formula functions the headless engine adds. The bitcode language tables are unchanged, and the manifest changes one dependency's features, so no dependency is added. Every other file is the published crate's, byte for byte. Changes, each changed upstream file marked Modified by GladOffice under the crate's SPDX line:
+
+- `types.rs`, `new_empty.rs` and `functions/subtotal.rs` distinguish filtered rows from other hidden rows.
+- `expressions/parser/stringify.rs` and `move_formula.rs` share operator precedence for export, internal formulas and moves. `expressions/parser/tests/test_stringify.rs` expects right-nested addition to stay grouped because floating-point addition is not associative.
+- `cast.rs` and `functions/logical.rs` reject invalid direct boolean text even after a decisive argument. `functions/gladoffice/excel.rs` supplies numeric text to `functions/statistical/{count_and_average,devsq,standard_dev,variance}.rs`.
+- `functions/statistical/if_ifs.rs` holds array criteria. `functions/lookup_and_reference.rs` accepts negative OFFSET dimensions. Tests in `test/test_gladoffice_functions.rs` and `test/test_fn_or_xor.rs`.
 
 - `src/functions/mod.rs`, `mathematical.rs` and `statistical/if_ifs.rs`: size SUMIF and AVERAGEIF from their criteria, check equal IFS shapes before shortening whole columns. ROUND, ROUNDUP, ROUNDDOWN and TRUNC use integer decimal digits in `gladoffice/excel.rs` (new, Apache-2.0), which also implements CHAR, CODE and UNICHAR via `gladoffice.rs` and `gladoffice/statistics.rs`.
 - `src/functions/text.rs` collapses ASCII spaces in TRIM. `date_and_time.rs` checks the month offset before date bounds. `src/model.rs` propagates range endpoint errors and keeps cached values for unions flagged by `src/expressions/parser/mod.rs`. Tests in `src/test/test_gladoffice_functions.rs`.

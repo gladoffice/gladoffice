@@ -835,3 +835,34 @@ fn nested_date_systems_restore_the_callers_epoch() {
     });
     assert_eq!(epoch(), 1462);
 }
+
+#[test]
+fn sheet_filter_subtotals() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("filtered.xlsx");
+    write_fixture(
+        &path,
+        &[
+            ("A1", "Sales"),
+            ("A2", "1"),
+            ("A3", "2"),
+            ("A4", "4"),
+            ("B1", "=SUBTOTAL(9,A2:A4)"),
+            ("B2", "=SUBTOTAL(109,A2:A4)"),
+        ],
+    );
+    change_part(&path, "xl/worksheets/sheet1.xml", |xml| {
+        xml.replace("<row r=\"3\"", "<row hidden=\"true\" r=\"3\"")
+            .replace("<row r=\"4\"", "<row hidden=\"1\" r=\"4\"")
+            .replace("</sheetData>", r#"</sheetData><autoFilter ref="A1:A3"><filterColumn colId="0"><filters><filter val="1"/></filters></filterColumn></autoFilter>"#)
+    });
+    assert_eq!(read_columns(&path, 1, 1), ["5", "1"]);
+}
+
+#[test]
+fn saved_comparison() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("comparison.xlsx");
+    write_fixture(&path, &[("A1", r#"="its "&(1=1)&" blue""#)]);
+    assert_eq!(read_columns(&path, 0, 0), ["its TRUE blue"]);
+}

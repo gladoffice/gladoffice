@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use crate::{
     calc_result::CalcResult,
     expressions::{
@@ -70,8 +72,9 @@ impl<'a> Model<'a> {
         if !hidden {
             return Ok(CellTableStatus::Normal);
         }
-        // The row is hidden we need to know if the table has filters
-        if self.get_table_for_cell(sheet_index, row, column) {
+        if worksheet.filtered_rows.is_some_and(|(first, last)| (first..=last).contains(&row))
+            || self.get_table_for_cell(sheet_index, row, column)
+        {
             Ok(CellTableStatus::Filtered)
         } else {
             Ok(CellTableStatus::Hidden)

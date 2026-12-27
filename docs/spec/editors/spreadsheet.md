@@ -159,6 +159,14 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
   `tools/sheets-fidelity`; extended 2026-11-25):** in live recalculation (Univer), with the
   editor's patches (`apps/sheets/src/renderer/formula-functions.ts`, `formula-excel-fixes.ts`,
   `formula-extra-functions.ts`, `formula-3d-reference.ts`; the harness installs the same ones)
+  - Both engines reject non-boolean text supplied directly to AND and OR and ignore text in
+    cells (`logical_text_arguments`). IronCalc does the same for XOR. Numeric text supplied
+    directly counts in deviation and variance functions (`numeric_text_arguments`).
+    IronCalc holds array criteria (`array_criteria_are_held`). SUBTOTAL skips hidden data
+    rows in active sheet filters and the 100 series skips all hidden rows
+    (`sheet_filter_subtotals`). Negative OFFSET dimensions include the starting cell and
+    extend up or left. Zero gives #REF! (`signed_offset_dimensions`). Export and move preserve
+    operator grouping (`operator_round_trip`, `moving_a_comparison`, `saved_comparison`).
   - Both engines size SUMIF and AVERAGEIF from the criteria, require equal shapes for IFS aggregates,
     round decimal halves away from zero, collapse only ASCII spaces in TRIM, use Windows-1252 for CHAR
     and CODE, reject text month offsets and preserve deleted reference errors.
@@ -388,7 +396,7 @@ relative reference as the active cell reads it`).
     it like OFFSET (`sheet check accepts a relative name in a calculated workbook`).
     Acceptance: `excel_workday`, `excel_weekend`, `excel_networkdays`, `excel_lookup`, `excel_lookup_halves_unsorted_keys`,
     `excel_relative_names`, `excel_three_sheets`, `excel_normal`, `excel_chisq`, `excel_legacy`.
-  - IronCalc still answers `#VALUE!` for `OFFSET` with a negative height or width, `#REF!` for `INDIRECT`
+  - IronCalc still answers `#REF!` for `INDIRECT`
     of a defined name and for a quoted reference to another workbook (the file's
     external-link cache is not used, so `IFERROR(…,0)` over it answers 0); each is in
     `ironcalc_base`. It lacks `AGGREGATE`, `FORECAST.ETS` and its family, `GETPIVOTDATA`,

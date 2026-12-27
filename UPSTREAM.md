@@ -668,6 +668,12 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
   `ironcalc_base/src/constants.rs`, `formatter/{dates,format}.rs` and `functions/date_and_time.rs`
   handle Excel's January zero, leap day, weekdays and YEARFRAC anniversary.
   Tests in `src/glad/recalc_tests.rs` include `workbook_date_system` and `excel_serial_dates`.
+- Vendored `ironcalc/src/import/worksheets.rs` and `ironcalc_base/src/{types,new_empty,functions/subtotal}.rs`
+  distinguish active sheet filters and hidden rows. In `ironcalc_base/src`, `expressions/parser/{stringify,move_formula,tests/test_stringify}.rs`
+  preserve grouping. `cast.rs`, `functions/{logical,gladoffice/excel,lookup_and_reference}.rs` and
+  `functions/statistical/{count_and_average,devsq,standard_dev,variance,if_ifs}.rs` handle direct
+  text, signed OFFSET and held array criteria. Tests in `test/{test_fn_or_xor,test_gladoffice_functions}.rs`
+  and `src/glad/recalc_tests.rs`.
 - Vendored `ironcalc_base/src`: `expressions/parser/mod.rs` and `model.rs` leave unions
   uncomputed and propagate deleted endpoints. Under `functions/`, `mod.rs`, `mathematical.rs`,
   `statistical/if_ifs.rs`, `date_and_time.rs`, `text.rs`, `gladoffice.rs`, `gladoffice/excel.rs`

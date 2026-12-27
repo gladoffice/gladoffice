@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
 // Modified by GladOffice.
 use bitcode::{Decode, Encode};
 use serde::{Deserialize, Serialize};
@@ -106,6 +107,7 @@ pub struct Worksheet {
     pub dimension: String,
     pub cols: Vec<Col>,
     pub rows: Vec<Row>,
+    pub filtered_rows: Option<(i32, i32)>,
     pub name: String,
     pub sheet_data: SheetData,
     pub shared_formulas: Vec<String>,

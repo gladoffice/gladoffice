@@ -57,6 +57,7 @@ impl<'a> Model<'a> {
         Worksheet {
             cols: vec![],
             rows: vec![],
+            filtered_rows: None,
             comments: vec![],
             dimension: "A1".to_string(),
             merge_cells: vec![],

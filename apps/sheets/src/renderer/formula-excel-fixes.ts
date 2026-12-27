@@ -21,6 +21,7 @@ import {
   ALL_IMPLEMENTED_FUNCTIONS,
   BaseFunction,
   BaseReferenceObject,
+  BooleanValueObject,
   ErrorType,
   ErrorValueObject,
   functionCompatibility,
@@ -261,6 +262,21 @@ function countNumbers(args: readonly BaseValueObject[]): number {
   return count
 }
 
+const logical = (name: string): BaseFunction =>
+  new (class extends builtin(ALL_IMPLEMENTED_FUNCTIONS, name) {
+    override calculate(...args: BaseValueObject[]) {
+      return super.calculate(
+        ...args.map((arg) => {
+          if (!arg.isString()) return arg
+          const text = String(arg.getValue()).toUpperCase()
+          return text === 'TRUE' || text === 'FALSE'
+            ? BooleanValueObject.create(text === 'TRUE')
+            : ErrorValueObject.create(ErrorType.VALUE)
+        }),
+      )
+    }
+  })(name)
+
 /// VAR.S, VAR, STDEV.S and STDEV of fewer than two numbers are #DIV/0! (Univer answered 0 when
 /// the references held none).
 const sampleStatistic = (list: unknown, name: string): BaseFunction =>
@@ -377,6 +393,8 @@ export function installFormulaExcelFixes(
   const executors: BaseFunction[] = [
     choose,
     new Compare('COMPARE'),
+    logical('AND'),
+    logical('OR'),
     ...['TRIM', 'CHAR', 'CODE', 'UNICHAR', 'UNICODE'].map((name) => new ExcelText(name)),
     new RoundToMultiple('CEILING.MATH', 'ceiling', true),
     new RoundToMultiple('FLOOR.MATH', 'floor', true),

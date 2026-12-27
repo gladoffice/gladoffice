@@ -483,7 +483,7 @@ impl<'a> Model<'a> {
         }
 
         for arg in args {
-            match self.evaluate_node_in_context(arg, cell) {
+            match self.statistic_argument(arg, cell) {
                 CalcResult::Number(value) => {
                     accumulate(&mut values, &mut sum, &mut count, value);
                 }

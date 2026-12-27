@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 #![allow(clippy::panic)]
 
 use std::collections::HashMap;
@@ -65,7 +67,7 @@ fn correct_parenthesis() {
     );
 
     let t = parser.parse("1 + (3+5)", &cell_reference);
-    assert_eq!(to_english_localized_string(&t, &cell_reference), "1+3+5");
+    assert_eq!(to_english_localized_string(&t, &cell_reference), "1+(3+5)");
 
     let t = parser.parse("1 - (3+5)", &cell_reference);
     assert_eq!(to_english_localized_string(&t, &cell_reference), "1-(3+5)");

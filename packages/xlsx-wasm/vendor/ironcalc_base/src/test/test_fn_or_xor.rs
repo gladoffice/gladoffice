@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 #![allow(clippy::unwrap_used)]
 #![allow(clippy::print_stdout)]
 use crate::test::util::new_empty_model;
@@ -131,8 +133,8 @@ fn fn_or_xor() {
 
         assert_eq!(model._get_text("A1"), *"#VALUE!");
         assert_eq!(model._get_text("A2"), *"#VALUE!");
-        assert_eq!(model._get_text("A3"), *"TRUE");
-        assert_eq!(model._get_text("A4"), *"FALSE");
+        assert_eq!(model._get_text("A3"), *"#VALUE!");
+        assert_eq!(model._get_text("A4"), *"#VALUE!");
 
         assert_eq!(model._get_text("A5"), *"TRUE");
         assert_eq!(model._get_text("A6"), *"FALSE");

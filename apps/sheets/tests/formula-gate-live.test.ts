@@ -460,3 +460,18 @@ it('sum_propagates_deleted_endpoints', async () => {
   )
   expect(values(b, 'S1 S2')).toEqual(['#REF!', '#REF!'])
 })
+
+it('logical_text_arguments', async () => {
+  const b = await liveWorkbook(
+    trickyBook({
+      P1: { f: 'AND(TRUE,"bad")' },
+      P2: { f: 'OR(TRUE,"bad")' },
+      P3: { f: 'AND(TRUE,B2)' },
+      P4: { f: 'OR(FALSE,B2)' },
+      P5: { f: 'OR(FALSE,"TRUE")' },
+      P6: { f: 'AND(TRUE,"FALSE")' },
+    }),
+  )
+  await put(b, 'Ledger', 'B2', 'bad')
+  expect(values(b, 'P1 P2 P3 P4 P5 P6')).toEqual(['#VALUE!', '#VALUE!', 1, 0, 1, 0])
+})

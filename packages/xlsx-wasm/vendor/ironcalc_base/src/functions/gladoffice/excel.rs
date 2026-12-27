@@ -4,6 +4,14 @@ use super::{CalcResult, CellReferenceIndex, Error, Model, Node};
 const C1: &str = "€\u{81}‚ƒ„…†‡ˆ‰Š‹Œ\u{8d}Ž\u{8f}\u{90}‘’“”•–—˜™š›œ\u{9d}žŸ";
 
 impl Model<'_> {
+    pub(crate) fn statistic_argument(&mut self, arg: &Node, cell: CellReferenceIndex) -> CalcResult {
+        let value = self.evaluate_node_in_context(arg, cell);
+        if matches!(value, CalcResult::String(_)) && !matches!(arg, Node::ReferenceKind { .. }) {
+            return self.cast_to_number(value, cell).map(CalcResult::Number).unwrap_or_else(|e| e);
+        }
+        value
+    }
+
     pub(super) fn excel_character(&mut self, name: &str, args: &[Node], cell: CellReferenceIndex) -> CalcResult {
         let [arg] = args else { return CalcResult::new_args_number_error(cell) };
         let invalid = || CalcResult::new_error(Error::VALUE, cell, "Invalid character".into());
