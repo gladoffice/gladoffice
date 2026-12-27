@@ -179,6 +179,12 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     `round_decimal_halves_away_from_zero`, `trim_collapses_ascii_spaces_only`,
     `windows_characters_and_unicode`, `month_offsets_reject_text_before_date_bounds`,
     `sum_propagates_deleted_endpoints`.
+  - Shared cases in `packages/sheets-core/tests/everyday-excel.json` (`everyday_excel`) cover
+    REPLACE, PROPER, CLEAN, NUMBERVALUE, ADDRESS, ENCODEURL, AREAS, linear XMATCH,
+    PERCENTILE.EXC, QUARTILE.EXC, PERCENTRANK.EXC, TRIMMEAN, PERMUT, PERMUTATIONA,
+    MULTINOMIAL, PROB, SERIESSUM, FVSCHEDULE and MDETERM. The headless engine holds
+    unions in AREAS, binary searches and lookup vectors with blanks or errors in XMATCH,
+    fractional MULTINOMIAL arguments and ranges in scalar positions even under IFERROR (`everyday_excel_held`).
   - Sheets computes unions (`sum_union_reads_both_areas`). The headless engine leaves
     the file's value in place (`sum_union_keeps_cached_value`).
   - Criteria and lookup functions preserve a deleted range as `#REF!`. Errors within a range

@@ -519,7 +519,7 @@ fn index_zero_and_match_over_an_array_find_the_first_month() {
     assert_eq!(model._get_text("A6"), *NOT_COMPUTED);
 }
 
-fn excel_number(m: &crate::model::Model, address: &str, expected: f64) {
+pub(super) fn excel_number(m: &crate::model::Model, address: &str, expected: f64) {
     let value = m
         .get_cell_value_by_ref(&format!("Sheet1!{address}"))
         .unwrap();
@@ -685,7 +685,7 @@ fn excel_legacy() {
     excel_number(&m, "E35", 9.166666666666666);
 }
 
-fn evaluate_import(m: &mut crate::model::Model) {
+pub(super) fn evaluate_import(m: &mut crate::model::Model) {
     use crate::expressions::parser::{
         static_analysis::add_implicit_intersection, stringify::to_rc_format,
     };

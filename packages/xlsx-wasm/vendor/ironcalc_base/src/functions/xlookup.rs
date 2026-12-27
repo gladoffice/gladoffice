@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use crate::constants::{LAST_COLUMN, LAST_ROW};
 use crate::expressions::types::CellReferenceIndex;
 use crate::{
@@ -13,7 +15,7 @@ use super::{
 };
 
 #[derive(PartialEq)]
-enum SearchMode {
+pub(super) enum SearchMode {
     StartAtFirstItem = 1,
     StartAtLastItem = -1,
     BinarySearchDescending = -2,
@@ -21,7 +23,7 @@ enum SearchMode {
 }
 
 #[derive(PartialEq)]
-enum MatchMode {
+pub(super) enum MatchMode {
     ExactMatchSmaller = -1,
     ExactMatch = 0,
     ExactMatchLarger = 1,
@@ -29,7 +31,7 @@ enum MatchMode {
 }
 
 // lookup_value in array, match_mode search_mode
-fn linear_search(
+pub(super) fn linear_search(
     lookup_value: &CalcResult,
     array: &[CalcResult],
     search_mode: SearchMode,

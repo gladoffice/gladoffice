@@ -689,6 +689,8 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
   `functions/statistical/{count_and_average,devsq,standard_dev,variance,if_ifs}.rs` handle direct
   text, signed OFFSET and held array criteria. Tests in `test/{test_fn_or_xor,test_gladoffice_functions}.rs`
   and `src/glad/recalc_tests.rs`.
+- Vendored `ironcalc_base/src/functions/gladoffice/{statistics,everyday}.rs` add scalar Excel
+  functions tested in `test/test_everyday_excel.rs`. XMATCH uses the linear search in `functions/xlookup.rs`.
 - Vendored `ironcalc_base/src/functions/gladoffice/{statistics,excel}.rs` evaluate FIXED and DOLLAR
   with ROUND’s decimal helper and the grid’s en-US grouping and currency conventions.
 - Vendored `ironcalc_base/src`: `expressions/parser/mod.rs` and `model.rs` leave unions

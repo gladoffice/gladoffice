@@ -14,6 +14,7 @@ import { installFormulaExcelFixes, roundToMultiple } from '../src/renderer/formu
 import { groupBy, installExtraFunctions } from '../src/renderer/formula-extra-functions'
 import { buildFunctionCatalog } from '../src/renderer/function-catalog'
 import { regexBudget, regexTest } from '../src/renderer/regex-subset'
+import everyday from '../../../packages/sheets-core/tests/everyday-excel.json'
 import fixedDollar from '../../../packages/sheets-core/tests/fixed-dollar.json'
 import cases from './regextest-cases.json'
 
@@ -58,6 +59,15 @@ async function results(
     book.dispose()
   }
 }
+
+it('everyday_excel', async () => {
+  const actual = await results(Object.keys(everyday.cases), everyday.cells)
+  Object.entries(everyday.cases).forEach(([formula, expected], i) => {
+    if (typeof expected === 'number' && typeof actual[i] === 'number')
+      expect.soft(actual[i], formula).toBeCloseTo(expected, 10)
+    else expect.soft(actual[i], formula).toBe(expected)
+  })
+})
 
 it('fixed_and_dollar', async () => {
   expect(await results(Object.keys(fixedDollar))).toEqual(Object.values(fixedDollar))

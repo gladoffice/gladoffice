@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 use super::{CalcResult, CellReferenceIndex, Error, Function, Model, Node};
 
+#[path = "everyday.rs"]
+mod everyday;
+
 impl Model<'_> {
     // Resolve only at evaluation: replacing the name when parsing also changes the saved formula.
     pub(crate) fn legacy_statistic(&mut self, name: &str, args: &[Node], cell: CellReferenceIndex) -> CalcResult {
@@ -8,6 +11,16 @@ impl Model<'_> {
         let key = name.to_ascii_uppercase();
         let key = key.trim_start_matches("_XLFN.");
         let kind = match key {
+            "REPLACE" | "PROPER" | "CLEAN" | "NUMBERVALUE" | "ADDRESS" | "ENCODEURL"
+            | "XMATCH" | "AREAS" | "PERMUT" | "PERMUTATIONA" | "MULTINOMIAL" | "PROB"
+            | "SERIESSUM" | "FVSCHEDULE" | "MDETERM" | "TRIMMEAN" | "PERCENTILE.EXC"
+            | "PERCENTRANK.EXC" | "QUARTILE.EXC" => {
+                let result = self.everyday(key, args, cell).unwrap_or_else(|e| e);
+                return match result {
+                    CalcResult::Error { error: Error::NIMPL, .. } => super::not_computed(cell, key),
+                    _ => result,
+                };
+            }
             "FIXED" | "DOLLAR" => return self.rounded_text(key, args, cell).unwrap_or_else(|e| e),
             "CHAR" | "CODE" | "UNICHAR" => return self.excel_character(key, args, cell),
             "STDEV" => StDevS,
@@ -79,12 +92,19 @@ impl Model<'_> {
 
     fn order_statistic(&mut self, op: &str, args: &[Node], cell: CellReferenceIndex) -> CalcResult {
         let mode = op.starts_with("MODE");
-        let rank = op == "PERCENTRANK";
+        let rank = op.starts_with("PERCENTRANK");
+        let exclusive = op.ends_with(".EXC");
         if args.is_empty() || (!mode && args.len() != 2 && !(rank && args.len() == 3)) {
             return CalcResult::new_args_number_error(cell);
         }
         let mut data = Vec::new();
-        if let Err(e) = self.for_each_value(if mode { args } else { &args[..1] }, cell, |n| data.push(n)) {
+        if exclusive || op == "TRIMMEAN" {
+            let list = self.evaluate_node_in_context(&args[0], cell);
+            match self.forecast_values(list, None, cell) {
+                Ok(values) => data.extend(values.into_iter().flatten()),
+                Err(e) => return e,
+            }
+        } else if let Err(e) = self.for_each_value(if mode { args } else { &args[..1] }, cell, |n| data.push(n)) {
             return e;
         }
         let na = || CalcResult::new_error(Error::NA, cell, "No match".into());
@@ -113,6 +133,13 @@ impl Model<'_> {
             Ok(x) => x,
             Err(e) => return e,
         };
+        if op == "TRIMMEAN" {
+            if !(0.0..=1.0).contains(&x) { return num(); }
+            let trim = (x * data.len() as f64) as usize / 2;
+            let kept = &data[trim..data.len() - trim];
+            if kept.is_empty() { return CalcResult::new_error(Error::DIV, cell, "Empty sample".into()); }
+            return CalcResult::Number(kept.iter().sum::<f64>() / kept.len() as f64);
+        }
         if rank {
             if x < data[0] || x > data[last] {
                 return na();
@@ -127,13 +154,15 @@ impl Model<'_> {
             let pos =
                 if data[i] == x { i as f64 } else { (i - 1) as f64 + (x - data[i - 1]) / (data[i] - data[i - 1]) };
             let scale = 10f64.powf(digits.min(15.0));
-            return CalcResult::Number((pos / last.max(1) as f64 * scale).trunc() / scale);
+            let ratio = if exclusive { (pos + 1.0) / (last + 2) as f64 } else { pos / last.max(1) as f64 };
+            return CalcResult::Number((ratio * scale).trunc() / scale);
         }
-        let fraction = if op == "QUARTILE" { x.trunc() / 4.0 } else { x };
+        let fraction = if op.starts_with("QUARTILE") { x.trunc() / 4.0 } else { x };
         if !(0.0..=1.0).contains(&fraction) {
             return num();
         }
-        let pos = fraction * last as f64;
+        let pos = if exclusive { fraction * (last + 2) as f64 - 1.0 } else { fraction * last as f64 };
+        if pos < 0.0 || pos > last as f64 { return num(); }
         let lo = data[pos as usize];
         CalcResult::Number(lo + pos.fract() * (data[pos.ceil() as usize] - lo))
     }
