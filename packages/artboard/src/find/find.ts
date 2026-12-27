@@ -4,7 +4,7 @@
 import { composedText, WORD_CHAR } from '@gladoffice/platform/composed-text'
 import { replaceRange } from '../text/runs'
 import type { ArtboardDocument, CanvasElement, TextElement } from '../types'
-import { cellBoxes, cellId, cellText, editCellText } from '../utils/table'
+import { cellBoxes, cellId, cellText, editCellText, setCellText } from '../utils/table'
 
 interface FindOptions {
   matchCase?: boolean
@@ -38,12 +38,17 @@ function placesOf(text: string, pattern: RegExp): { start: number; end: number }
 }
 
 /** each searchable text of a page's elements, with the id a match points at */
-export function texts(els: CanvasElement[]): { id: string; el: TextElement }[] {
+export function texts(
+  els: CanvasElement[],
+): { id: string; el: TextElement; writeBack?: () => void }[] {
   return els.flatMap((el) => {
     if (el.type === 'text') return [{ id: el.id, el }]
     if (el.type === 'group') return texts(el.children)
     if (el.type === 'table')
-      return cellBoxes(el).map((b) => ({ id: cellId(el.id, b.row, b.col), el: cellText(el, b) }))
+      return cellBoxes(el).map((b) => {
+        const text = cellText(el, b)
+        return { id: text.id, el: text, writeBack: () => setCellText(el, b.row, b.col, text) }
+      })
     return []
   })
 }
@@ -105,13 +110,14 @@ export function replaceAll(
   if (!pattern) return 0
   let count = 0
   doc.pages.forEach((page) => {
-    for (const { id } of texts(page.elements))
-      editText(page.elements, id, (el) => {
-        const found = placesOf(el.text, pattern)
-        count += found.length
-        // last first, so the earlier offsets still hold; each keeps its run's style
-        for (const { start, end } of found.reverse()) replaceRange(el, start, end, replacement)
-      })
+    for (const { el, writeBack } of texts(page.elements)) {
+      const found = placesOf(el.text, pattern)
+      if (!found.length) continue
+      count += found.length
+      // last first, so the earlier offsets still hold; each keeps its run's style
+      for (const { start, end } of found.reverse()) replaceRange(el, start, end, replacement)
+      writeBack?.()
+    }
   })
   return count
 }

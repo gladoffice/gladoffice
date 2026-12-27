@@ -416,6 +416,8 @@ slide it is on over the loading screen` (`packages/artboard/src/mount.test.ts`).
     drops the trees when it ends: the akoka template, whose master carries large custom
     geometry, imported in 23 s and exported in 51 s at load 28, now 6.5 s and 6.1 s at load
     31 (2026-12-09).
+    During a full read, slide numbers and internal links use the same presentation order
+    (`opening a deck reads slide order once`).
     Acceptance: `a deck's layout and master are parsed once, not once per slide` and `the
 memo keeps no tree after the read ends` (`packages/pptx-engine/tests/glad/parse-memo.test.ts`).
   - The shell draws a strip above the editor when the import changed how something

@@ -197,7 +197,7 @@ import {
   type SlideBundleRel,
 } from './slide-transfer'
 import { moveSlide } from './sections'
-import { firstSlideNumber } from './page-master'
+import { presentationOrder, slideNumber, type PresentationOrder } from './glad/presentation-order'
 import type { SlideLinks } from './glad/slide-copy'
 import { MODEL3D_REL_TYPE, syncModel3dFrame } from './model3d'
 import { INK_REL_TYPE, syncInkFrame } from './ink'
@@ -898,7 +898,11 @@ export function syncDiagramFrames(opened: OpenedPptx): boolean {
 }
 
 /** Parse one slide from the archive (assembling the inheritance-chain ctx); shared by openPptx and duplicateSlide. */
-export function parseSlideFromArchive(archive: PackageArchive, slidePath: string): Slide | null {
+export function parseSlideFromArchive(
+  archive: PackageArchive,
+  slidePath: string,
+  order?: PresentationOrder,
+): Slide | null {
   const slideXml = archive.readText(slidePath)
   if (slideXml == null) return null
 
@@ -920,7 +924,7 @@ export function parseSlideFromArchive(archive: PackageArchive, slidePath: string
     ctx.masterBg = masterXml
   }
   // presentation.xml <p:defaultTextStyle>: base text defaults for non-placeholder shapes
-  const presXml = archive.readText('ppt/presentation.xml')
+  const presXml = order?.xml ?? archive.readText('ppt/presentation.xml')
   if (presXml) ctx.defaultTextStyle = parseDefaultTextStyle(presXml, ctx.theme)
   // Media rId → zip path; chart rId → chart part content
   const rels = archive.readRels(slidePath)
@@ -942,15 +946,14 @@ export function parseSlideFromArchive(archive: PackageArchive, slidePath: string
   const hlinkRels = new Map<string, string>()
   const model3dRels = new Map<string, string>()
   const inkParts = new Map<string, string>()
-  let slideOrder: string[] | undefined
   for (const rel of rels.values()) {
     if (rel.type.endsWith('/hyperlink')) {
       hlinkRels.set(rel.id, rel.target)
     } else if (rel.type.endsWith('/slide')) {
       // Run-level slide jump: resolve the target slide file to its deck index
-      slideOrder ??= archive.readPresentation().slidePaths
-      const idx = slideOrder.indexOf(resolveTarget(slidePath, rel.target))
-      if (idx >= 0) hlinkRels.set(rel.id, `slide:${idx}`)
+      order ??= presentationOrder(archive, archive.readPresentation().slidePaths)
+      const idx = order.positions.get(resolveTarget(slidePath, rel.target))
+      if (idx !== undefined) hlinkRels.set(rel.id, `slide:${idx}`)
     } else if (rel.type.endsWith('/image') || rel.type.endsWith('/hdphoto')) {
       mediaRels.set(rel.id, resolveTarget(slidePath, rel.target))
     } else if (rel.type.endsWith('/chart') || rel.type.endsWith('/chartEx')) {
@@ -1065,6 +1068,7 @@ export function parseSlideFromArchive(archive: PackageArchive, slidePath: string
 
   // master/layout decoration layer (logos/color bars + enabled footer/slide number/date), read-only render
   const decorations = buildDecorations(archive, slidePath, slideXml, slide, layoutXml, masterXml, {
+    order,
     layoutPath: chain.layoutPath,
     masterPath: chain.masterPath,
     theme: ctx.theme,
@@ -1121,6 +1125,7 @@ function buildDecorations(
   layoutXml: string | undefined,
   masterXml: string | undefined,
   parts: {
+    order?: PresentationOrder
     layoutPath?: string
     masterPath?: string
     theme?: Theme
@@ -1130,14 +1135,7 @@ function buildDecorations(
   },
 ): SlideElement[] {
   const out: SlideElement[] = []
-  // Slide number: this slide's index in presentation.xml's sldIdLst
-  let slideNum: number | undefined
-  try {
-    const idx = archive.readPresentation().slidePaths.indexOf(slidePath)
-    if (idx >= 0) slideNum = idx + firstSlideNumber(archive)
-  } catch {
-    /* missing slide-number substitution is acceptable */
-  }
+  const slideNum = slideNumber(archive, slidePath, parts.order)
 
   const HF_ALL = ['ftr', 'sldNum', 'dt'] as const
   const enabled = new Set(
@@ -1219,10 +1217,11 @@ export async function openPptx(
   const archive = await PackageArchive.open(bytes)
   archive.includeHidden = includeHidden
   const { size, slidePaths } = archive.readPresentation()
+  const order = presentationOrder(archive, slidePaths)
 
   const slides: Slide[] = []
   for (const slidePath of slidePaths) {
-    const slide = parseSlideFromArchive(archive, slidePath)
+    const slide = parseSlideFromArchive(archive, slidePath, order)
     if (slide) slides.push(slide)
     await betweenSlides?.()
   }
@@ -1240,9 +1239,10 @@ export async function openPptx(
 export function reparseDeck(opened: OpenedPptx): OpenedPptx {
   const { archive } = opened
   const { size, slidePaths } = archive.readPresentation()
+  const order = presentationOrder(archive, slidePaths)
   const slides: Slide[] = []
   for (const slidePath of slidePaths) {
-    const slide = parseSlideFromArchive(archive, slidePath)
+    const slide = parseSlideFromArchive(archive, slidePath, order)
     if (slide) slides.push(slide)
   }
   return { deck: { slides, size, originalHash: archive.originalHash }, archive }

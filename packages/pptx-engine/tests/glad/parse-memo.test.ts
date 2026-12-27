@@ -3,7 +3,7 @@
 // Opening PowerPoint files).
 import { XMLParser as FastXmlParser } from 'fast-xml-parser'
 import { afterEach, expect, it, vi } from 'vitest'
-import { createBlankPptx, duplicateSlide, openPptx, savePptx } from '../../src/glad'
+import { PackageArchive, createBlankPptx, duplicateSlide, openPptx, savePptx } from '../../src/glad'
 import { withParseMemo, XMLParser } from '../../src/glad/parse-memo'
 
 afterEach(() => vi.restoreAllMocks())
@@ -67,4 +67,14 @@ it('the memo keeps no tree after the read ends', async () => {
     expect(parser.parse(xml)).toBe(kept)
   })
   expect(parser.parse(xml)).not.toBe(kept)
+})
+
+it('opening a deck reads slide order once', async () => {
+  const opened = await openPptx(await createBlankPptx())
+  for (let i = 0; i < 5; i++) duplicateSlide(opened, 0)
+  const bytes = await savePptx(opened)
+  const read = vi.spyOn(PackageArchive.prototype, 'readPresentation')
+  const { deck } = await openPptx(bytes)
+  expect(deck.slides.map((s) => s.path)).toEqual(opened.deck.slides.map((s) => s.path))
+  expect(read).toHaveBeenCalledTimes(1)
 })
