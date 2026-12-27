@@ -111,16 +111,20 @@ export function notateMidi(
       bar.start + beat * 48 + Math.round((relative % 48) / step) * step,
     )
   }
+  const last = bars.at(-1)!
+  const scoreEnd = last.start + last.ticks
+  const finalStep = triplets.at(-1)!.at(-1) ? 8 : 12
   const groups = new Map<string, Interval[]>()
   for (const note of notes) {
-    const start = snap(note.start)
+    let start = snap(note.start)
+    if (start === scoreEnd) start -= last.ticks % finalStep || finalStep
     let end = snap(note.end)
     const measure = midiBarAt(bars, note.start) + 1
     if (end <= start) {
       const b = midiBarAt(bars, start),
         bar = bars[b]!
       const step = triplets[b]![Math.floor((start - bar.start) / 48)] ? 8 : 12
-      end = Math.min(bars.at(-1)!.start + bars.at(-1)!.ticks, start + step)
+      end = Math.min(scoreEnd, start + step)
       report.push({
         kind: 'approximated',
         part,
@@ -139,15 +143,6 @@ export function notateMidi(
           measure,
           what: `${label} moved by ${Number(Math.abs(from - to).toFixed(3))} ticks${label === 'onset' && Math.abs(from - to) > 6 ? ' (more than a 32nd)' : ''}`,
         })
-    }
-    if (end <= start) {
-      report.push({
-        kind: 'dropped',
-        part,
-        measure,
-        what: `note ${note.pitch} at the file end has no writable duration`,
-      })
-      continue
     }
     const id = `${start}:${end}`
     const bucket = groups.get(id) ?? []

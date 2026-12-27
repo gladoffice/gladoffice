@@ -898,7 +898,9 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
 - The first tempo is global; later tempos go on the containing bar: at its start as
   `tempo`, inside it as `tempoAt` at the nearest whole tick (schema 3; reported only
   when the tick moves it); of several tempos at one tick the last is kept, as it is the
-  one that plays. Key changes go to the bar's start: a key change inside a
+  one that plays. Round before choosing the bar. A tempo at the score end has
+  no effect (`music MIDI rounds tempo across a bar line without changing the preceding bar`).
+  Key changes go to the bar's start: a key change inside a
   bar reports `key change mid-bar moved to the bar start`, and the last change moved to
   the same bar wins, with a report. Defaults
   are 120 BPM, C major and 4/4. Time-signature changes retain their event time by
@@ -913,7 +915,8 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
   distances to the 16th grid (12 score ticks) and the 16th-triplet grid (8 ticks).
   Strictly smaller triplet error selects triplets; ties select straight time. Snap
   starts and ends to their beat's selected grid, with ties rounded forward. A collapsed
-  duration becomes one grid step and is reported. Every changed endpoint is reported,
+  duration becomes one grid step and is reported. An onset rounded to the score
+  end uses the last available grid step (`music MIDI keeps a short final note that snaps to the score end`). Every changed endpoint is reported,
   explicitly identifying onsets moved more than a 32nd (6 ticks). No pitch is changed.
   Triplet beats use `{n: 3, m: 2, unit: 8}` when all internal note boundaries are
   eighth-triplets, otherwise consecutive groups with unit 16 (unit 32 for a remaining 12-tick partial beat). Sustains and rests fill

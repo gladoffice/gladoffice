@@ -541,6 +541,28 @@ describe('Standard MIDI File interchange', () => {
     ])
     full(doc)
   })
+  it('music MIDI rounds tempo across a bar line without changing the preceding bar', () => {
+    const { doc } = importMidi(
+      smf([[tempo(0, 120), tempo(1919, 100), ...note(0, 3840, 62), tempo(3840, 120)]]),
+    )
+    for (const score of [doc, importMidi(exportMidi(doc).bytes).doc]) {
+      expect(arrange(score).tempo.map((t) => [t.beat, t.spb])).toEqual([
+        [0, 0.5],
+        [4, 0.6],
+      ])
+    }
+  })
+
+  it('music MIDI keeps a short final note that snaps to the score end', () => {
+    const { doc } = importMidi(smf([[...note(0, 480, 60), ...note(1910, 1920, 65)]]))
+    for (const score of [doc, importMidi(exportMidi(doc).bytes).doc]) {
+      expect(played(score)).toEqual([
+        { start: 0, dur: 1, pitch: 60 },
+        { start: 3.75, dur: 0.25, pitch: 65 },
+      ])
+    }
+  })
+
   it('music MIDI round-trips grid notes, tempo, meter and keys', () => {
     const doc = score([
       {

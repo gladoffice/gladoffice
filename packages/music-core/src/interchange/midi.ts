@@ -283,8 +283,6 @@ export function importMidi(bytes: Uint8Array, options: ImportOptions = {}): Impo
     // a tempo inside a bar stays at its tick (schema 3 `tempoAt`)
     const tick = Math.round(at - bar.start)
     if (field === 'tempo' && tick > 0 && tick < bar.ticks) {
-      if (Math.abs(tick - (at - bar.start)) > 1e-8)
-        add(event, 'approximated', 'mid-bar tempo rounded to a whole tick')
       const list = (bar.bar.tempoAt ??= [])
       // two tempos at one tick: the first lasts no time, so only the last is kept
       const same = list.find((t) => t.at === tick)
@@ -303,7 +301,12 @@ export function importMidi(bytes: Uint8Array, options: ImportOptions = {}): Impo
     if (field === 'tempo') bar.bar.tempo = value as number
     else bar.bar.key = value as string
   }
-  tempos.slice(1).forEach((t) => setMeta(t.event, t.at, 'tempo', t.bpm))
+  for (const { event, at, bpm } of tempos.slice(1)) {
+    const tick = Math.round(at)
+    if (Math.abs(tick - at) > 1e-8)
+      add(event, 'approximated', 'mid-bar tempo rounded to a whole tick')
+    if (tick < start) setMeta(event, tick, 'tempo', bpm)
+  }
   for (const event of metas(0x59)) {
     const key = keyOf(event.data),
       at = (event.at * 48) / file.ppq
