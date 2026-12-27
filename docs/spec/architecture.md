@@ -2294,6 +2294,10 @@ one` (`e2e/web/template-card-shapes.spec.ts`).
     site N to `dist-img<N>/` (site 0 to `dist-img/`); a build fails when a picture's site
     is not listed. Each picture site is its own Cloudflare Pages project with at most
     20,000 files (pictures, thumbnails and `_headers`).
+  - A published picture never changes under its name: a replacement gets a new name, and the
+    templates point to it. The service worker shows its stored copy first and fetches the
+    new one behind it, so under the old name the old picture would show once more
+    (decision 2026-12-27).
   - `img1` (2026-10-24). Dot's package B would have put `img0` at 20,141 files, so its
     1,819 new pictures (B01–B06) moved to `img1` as `img1-<old name>`:
     `packages/templates/tools/images/move-to-site.mjs --site 1` renames the files, the

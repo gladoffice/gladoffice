@@ -112,7 +112,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Word field check: a lost PAGE field in headers and footers goes unseen — done, field-guard.test.ts "the page number of a footer, lost by the writer, refuses, edited or not"
     - [ ] Docs: a bound text box cut and pasted under Track Changes is bound only in its deleted original. Binding the copy too was built twice and not joined on 2026-12-26: the copy took the binding of another control without an id (alpha/small-docs-1226, ../tmp/rev-docs4).
     - [x] Docs: Accept or Reject after Next settled the inserted cell or row round the highlighted struck word — done, revisions.test.ts
-    - [ ] Moving a commented table under Track Changes can leave the comment start in the inserted table and its end in the deleted one (`record-changes.ts`).
+    - [ ] Beta (decision 2026-12-27): Moving a commented table under Track Changes can leave the comment start in the inserted table and its end in the deleted one (`record-changes.ts`).
     - [x] Docs: a bound paragraph cut and pasted into a table cell loses its control — done, own-copy-paste.test.ts "a bound paragraph cut and pasted into a table cell keeps its control and binding"
     - [ ] Docs has no control to reverse the columns of an existing table (`w:bidiVisual`, `TableLayout.svelte`).
     - [x] Docs Track Changes: a `w:kinsoku`-only paragraph format change in a table cell keeps the new value when rejected — done, gone already (checked in the third Track Changes round, 212a23dad6)
@@ -292,7 +292,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Windows-1250, 1251 and 1253 are not offered as encodings, and long CJK UTF-16 without a byte-order mark reads as binary — done, 10fd4ab0d7
     - [ ] Browser storage: the longest hold of a save at 350 MB in Chromium is 148 and 154 ms (best and middle of three at load 8, 2026-12-26; the save takes 2.6 and 2.7 s), over the aim of 100 ms: measure once more on a quiet machine
     - [ ] A window of dev.4 still open drops the value 'opened' from a recovery copy, so restoring such a copy of a newer file there saves without asking
-    - [ ] PDFium still saves on the page thread (`write.ts`). Measured 2026-12-26 with a 50 MB PDF of 10 pages in Chromium (`big-files-measure.spec.ts`, best and middle of three at load 8): the save takes 0.89 and 0.94 s with a freeze of 0.44 and 0.44 s, preparing the print at 150 dpi 1.7 and 2.0 s with a freeze of 0.42 and 0.49 s.
+    - [ ] PDFium still saves on the page thread (`write.ts`). Known limit of the Alpha (decision 2026-12-27). Measured 2026-12-26 with a 50 MB PDF of 10 pages in Chromium (`big-files-measure.spec.ts`, best and middle of three at load 8): the save takes 0.89 and 0.94 s with a freeze of 0.44 and 0.44 s, preparing the print at 150 dpi 1.7 and 2.0 s with a freeze of 0.42 and 0.49 s.
     - [x] Shell: the font row of the Save As dialog should keep its place when it arrives late — done, 08045f4a76
     - [x] Converter: `ready` takes over 5 s when only the fetch breaks — done, e9104d91aa
     - [x] Folder save: on a full disk or a missing folder the "could not be put back" message is hidden — done, cff5b44d77
