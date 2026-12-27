@@ -532,6 +532,8 @@ export default {
   installWithSize: 'התקנה (כ-{size})',
   installAppImageNote: 'AppImage: קודם אפשרו במאפייני הקובץ להריץ אותו כתוכנית.',
   installWindowsNote: 'עדיין לא חתום: אם Windows מציג אזהרה, בחרו מידע נוסף › הפעל בכל זאת.',
+  installMacNote:
+    'עדיין לא חתום, Apple silicon בלבד: אם macOS חוסם אותו, סגרו את האזהרה ואז בחרו הגדרות המערכת › פרטיות ואבטחה › פתח בכל זאת.',
   installMetered: 'החיבור הזה עשוי לגרור חיוב על נתונים. להוריד כ-{size} עכשיו?',
   installDownload: 'הורדה',
   installNotNow: 'לא עכשיו',
@@ -603,6 +605,7 @@ export default {
   appUpdatesMode_off: 'לא לבדוק',
   appUpdatesDebApt: 'הותקן מחבילת ‎.deb‎: מעדכן התוכנה של המערכת מתקין גרסאות חדשות.',
   appUpdatesDebManual: 'הותקן מחבילת ‎.deb‎: GladOffice מודיע על גרסה חדשה ומציג קישור להורדתה.',
+  appUpdatesDmgManual: 'הותקן מקובץ ‎.dmg‎: GladOffice מודיע על גרסה חדשה ומציג קישור להורדתה.',
   updateSettingTitle: 'איך לעדכן את GladOffice?',
   updateSettingMode_auto: 'בדיקה והתקנה אוטומטית (מומלץ)',
   updateSettingMode_notify: 'לשאול אותי כשיש גרסה חדשה',
@@ -620,6 +623,7 @@ export default {
     'Windows‎: הגדרות › אפליקציות › אפליקציות מותקנות, ואז GladOffice › הסרת התקנה.',
   appUninstall_deb: 'Linux (.deb)‎: הפעילו את {command} בטרמינל.',
   appUninstall_appimage: 'Linux (AppImage)‎: מחקו את קובץ ה-AppImage.',
+  appUninstall_dmg: 'macOS‎: צאו מ-GladOffice, ואז העבירו אותו מתיקיית יישומים לפח.',
   guideTitle_chrome: 'Chrome במחשב',
   guideSteps_chrome:
     'לחצו על סמל ההתקנה בקצה סרגל הכתובות, או פתחו את התפריט ⋮ › הפעלת Cast, שמירה ושיתוף › התקנת הדף כאפליקציה…',

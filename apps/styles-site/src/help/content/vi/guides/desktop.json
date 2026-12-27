@@ -1,6 +1,6 @@
 {
   "title": "Ứng dụng máy tính và tiện ích trình duyệt của GladOffice | GladOffice",
-  "description": "Cài đặt ứng dụng máy tính GladOffice trên Windows hoặc Linux, giữ cho ứng dụng luôn mới, xem ứng dụng khác bản web thế nào và tìm hiểu tiện ích trình duyệt làm gì.",
+  "description": "Cài đặt ứng dụng máy tính GladOffice trên Windows, Linux hoặc macOS, giữ cho ứng dụng luôn mới, xem ứng dụng khác bản web thế nào và tìm hiểu tiện ích trình duyệt làm gì.",
   "h1": "Ứng dụng máy tính và tiện ích trình duyệt",
   "lead": "Ứng dụng máy tính là GladOffice trong cửa sổ riêng, có sẵn mọi thứ để mở, chuyển đổi và lưu tệp. Tiện ích trình duyệt chỉ kết nối các công cụ AI trên máy tính của bạn với GladOffice trong trình duyệt.",
   "glyph": "monitor-down",
@@ -19,12 +19,13 @@
         {
           "title": "Trên Linux",
           "text": "Cài gói `.deb` bằng trình cài đặt phần mềm, hoặc chạy `sudo apt install ./GladOffice-linux-amd64.deb` trong thư mục đã tải về. Gói này thêm kho gói của GladOffice để trình cập nhật của hệ thống giữ cho ứng dụng luôn mới; nếu được hỏi trước, bạn có thể từ chối. AppImage không cần cài đặt: hãy cho phép chạy tệp như một chương trình trong thuộc tính tệp, hoặc bằng lệnh `chmod +x GladOffice-linux-x86_64.AppImage`, rồi mở tệp."
+        },
+        {
+          "title": "Trên macOS",
+          "text": "Ứng dụng macOS là bản thử nghiệm dành cho máy Mac có chip Apple silicon và macOS 13 trở lên. Tải `GladOffice-macos-arm64.dmg` từ các bản phát hành của GladOffice trên GitHub, mở tệp rồi kéo GladOffice vào thư mục Ứng dụng. Ứng dụng chưa được ký và chưa được Apple công chứng, nên macOS chặn ở lần mở đầu tiên: hãy mở một lần rồi đóng cảnh báo bằng **Xong**, không chọn **Chuyển vào Thùng rác**. Sau đó, trong khoảng một giờ, vào Cài đặt hệ thống › Quyền riêng tư & bảo mật, chọn **Vẫn mở** rồi xác nhận."
         }
       ],
       "list": [
-        {
-          "text": "Chưa có phiên bản cho macOS."
-        },
         {
           "text": "Các gói Linux khác, `.rpm` và Flatpak, sẽ có trong bản Beta. Trước đó, AppImage chạy được trên Fedora và các hệ thống khác.",
           "coming": true
@@ -80,6 +81,9 @@
         },
         {
           "text": "Gói `.deb` không bao giờ tự cập nhật. Nếu đã thêm kho của GladOffice (`apt.gladoffice.com`), trình cập nhật của hệ thống sẽ đưa về phiên bản mới; nếu không, ứng dụng báo có phiên bản mới và đề nghị **Tải xuống**."
+        },
+        {
+          "text": "Ứng dụng macOS không tự cập nhật: ứng dụng báo cho bạn khi có phiên bản mới và cung cấp liên kết tải xuống."
         }
       ]
     },
@@ -87,7 +91,7 @@
       "h2": "Gỡ cài đặt",
       "list": [
         {
-          "text": "Trên Windows, mở Cài đặt › Ứng dụng › Ứng dụng đã cài đặt › GladOffice › Gỡ cài đặt. Với gói `.deb`, chạy `sudo apt remove gladoffice`. Với AppImage, chỉ cần xóa tệp."
+          "text": "Trên Windows, mở Cài đặt › Ứng dụng › Ứng dụng đã cài đặt › GladOffice › Gỡ cài đặt. Với gói `.deb`, chạy `sudo apt remove gladoffice`. Với AppImage, chỉ cần xóa tệp. Trên macOS, hãy thoát GladOffice, rồi chuyển ứng dụng từ thư mục Ứng dụng vào Thùng rác."
         }
       ]
     },

@@ -556,6 +556,8 @@ export default {
     'AppImage: Erlaube zuerst in den Dateieigenschaften die Ausführung als Programm.',
   installWindowsNote:
     'Noch nicht signiert: Wenn Windows warnt, wähle Weitere Informationen › Trotzdem ausführen.',
+  installMacNote:
+    'Noch nicht signiert, nur für Apple-Chips: Wenn macOS die App blockiert, schließe die Warnung und wähle dann Systemeinstellungen › Datenschutz und Sicherheit › Dennoch öffnen.',
   installMetered:
     'Diese Verbindung kann Datengebühren verursachen. Jetzt ca. {size} herunterladen?',
   installDownload: 'Herunterladen',
@@ -641,6 +643,8 @@ export default {
     'Aus dem .deb-Paket installiert: Neue Versionen installiert die Aktualisierungsverwaltung deines Systems.',
   appUpdatesDebManual:
     'Aus dem .deb-Paket installiert: GladOffice benachrichtigt dich über eine neue Version und verlinkt den Download.',
+  appUpdatesDmgManual:
+    'Aus der .dmg-Datei installiert: GladOffice benachrichtigt dich über eine neue Version und verlinkt den Download.',
   updateSettingTitle: 'Wie soll GladOffice aktualisiert werden?',
   updateSettingMode_auto: 'Automatisch suchen und installieren (empfohlen)',
   updateSettingMode_notify: 'Bei einer neuen Version nachfragen',
@@ -660,6 +664,8 @@ export default {
     'Windows: Einstellungen › Apps › Installierte Apps, dann GladOffice › Deinstallieren.',
   appUninstall_deb: 'Linux (.deb): Führe {command} in einem Terminal aus.',
   appUninstall_appimage: 'Linux (AppImage): Lösche die AppImage-Datei.',
+  appUninstall_dmg:
+    'macOS: Beende GladOffice und bewege es dann aus dem Ordner „Programme“ in den Papierkorb.',
   guideTitle_chrome: 'Chrome auf dem Computer',
   guideSteps_chrome:
     'Klicke auf das Installationssymbol am Ende der Adressleiste oder öffne das Menü ⋮ › Streamen, speichern und teilen › Seite als App installieren…',

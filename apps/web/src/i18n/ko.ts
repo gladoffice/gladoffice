@@ -541,6 +541,8 @@ export default {
   installAppImageNote: 'AppImage: 먼저 파일 속성에서 프로그램으로 실행할 수 있도록 허용하세요.',
   installWindowsNote:
     '아직 서명되지 않았습니다. Windows에서 경고가 표시되면 추가 정보 › 실행을 선택하세요.',
+  installMacNote:
+    '아직 서명되지 않았으며 Apple Silicon 전용입니다. macOS에서 차단되면 경고를 닫은 다음 시스템 설정 › 개인정보 보호 및 보안 › 그래도 열기를 선택하세요.',
   installMetered: '이 연결은 데이터 요금이 부과될 수 있습니다. 지금 약 {size}를 다운로드할까요?',
   installDownload: '다운로드',
   installNotNow: '나중에',
@@ -614,6 +616,8 @@ export default {
   appUpdatesDebApt: '.deb 패키지로 설치됨: 새 버전은 시스템의 소프트웨어 업데이터가 설치합니다.',
   appUpdatesDebManual:
     '.deb 패키지로 설치됨: 새 버전이 있으면 GladOffice가 알려 주고 다운로드 링크를 안내합니다.',
+  appUpdatesDmgManual:
+    '.dmg로 설치됨: 새 버전이 있으면 GladOffice가 알려 주고 다운로드 링크를 안내합니다.',
   updateSettingTitle: 'GladOffice를 어떻게 업데이트할까요?',
   updateSettingMode_auto: '자동으로 확인하고 설치(권장)',
   updateSettingMode_notify: '새 버전이 있으면 확인 요청',
@@ -631,6 +635,7 @@ export default {
   appUninstall_nsis: 'Windows: 설정 › 앱 › 설치된 앱에서 GladOffice › 제거를 선택하세요.',
   appUninstall_deb: 'Linux(.deb): 터미널에서 {command} 명령을 실행하세요.',
   appUninstall_appimage: 'Linux(AppImage): AppImage 파일을 삭제하세요.',
+  appUninstall_dmg: 'macOS: GladOffice를 종료한 다음 응용 프로그램에서 휴지통으로 이동하세요.',
   guideTitle_chrome: '컴퓨터의 Chrome',
   guideSteps_chrome:
     '주소 표시줄 끝의 설치 아이콘을 클릭하거나 ⋮ 메뉴 › 전송, 저장 및 공유 › 페이지를 앱으로 설치…를 선택하세요.',

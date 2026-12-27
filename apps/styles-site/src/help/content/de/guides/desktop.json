@@ -1,6 +1,6 @@
 {
   "title": "GladOffice-Desktop-App und Browsererweiterung | GladOffice",
-  "description": "Installieren Sie die GladOffice-Desktop-App unter Windows oder Linux, halten Sie sie aktuell, sehen Sie, wie sie sich von der Web-App unterscheidet, und erfahren Sie, was die Browsererweiterung tut.",
+  "description": "Installieren Sie die GladOffice-Desktop-App unter Windows, Linux oder macOS, halten Sie sie aktuell, sehen Sie, wie sie sich von der Web-App unterscheidet, und erfahren Sie, was die Browsererweiterung tut.",
   "h1": "Desktop-App und Browsererweiterung",
   "lead": "Die Desktop-App ist GladOffice in einem eigenen Fenster, mit allem, was zum Öffnen, Konvertieren und Speichern von Dateien nötig ist. Die Browsererweiterung verbindet nur KI-Werkzeuge auf Ihrem Computer mit GladOffice in Ihrem Browser.",
   "glyph": "monitor-down",
@@ -19,12 +19,13 @@
         {
           "title": "Unter Linux",
           "text": "Installieren Sie das `.deb` mit Ihrer Softwareverwaltung, oder führen Sie `sudo apt install ./GladOffice-linux-amd64.deb` in dem Ordner aus, in den Sie es heruntergeladen haben. Dabei wird die Paketquelle von GladOffice hinzugefügt, damit die Aktualisierung Ihres Systems die App aktuell hält. Wenn vorher gefragt wird, können Sie ablehnen. Ein AppImage muss nicht installiert werden: Erlauben Sie in den Dateieigenschaften oder mit `chmod +x GladOffice-linux-x86_64.AppImage` die Ausführung als Programm und öffnen Sie es dann."
+        },
+        {
+          "title": "Unter macOS",
+          "text": "Die macOS-App ist eine Testversion für Macs mit Apple-Chip und macOS 13 oder neuer. Laden Sie `GladOffice-macos-arm64.dmg` aus den Releases von GladOffice auf GitHub herunter, öffnen Sie die Datei und ziehen Sie GladOffice in den Ordner „Programme“. Die App ist noch nicht von Apple signiert und notarisiert, deshalb blockiert macOS sie beim ersten Mal: Öffnen Sie sie einmal und schließen Sie die Warnung mit **Fertig**, nicht mit **In den Papierkorb bewegen**. Gehen Sie dann innerhalb von etwa einer Stunde zu Systemeinstellungen › Datenschutz und Sicherheit, wählen Sie **Dennoch öffnen** und bestätigen Sie."
         }
       ],
       "list": [
-        {
-          "text": "Eine Version für macOS gibt es noch nicht."
-        },
         {
           "text": "Weitere Linux-Pakete, ein `.rpm` und ein Flatpak, kommen mit der Beta-Version. Bis dahin läuft das AppImage auf Fedora und anderen Systemen.",
           "coming": true
@@ -80,6 +81,9 @@
         },
         {
           "text": "Ein `.deb` aktualisiert sich nie selbst. Ist die Paketquelle von GladOffice (`apt.gladoffice.com`) hinzugefügt, bringt die Aktualisierung Ihres Systems neue Versionen. Ohne sie weist die App auf eine neue Version hin und bietet **Herunterladen** an."
+        },
+        {
+          "text": "Die macOS-App aktualisiert sich nicht selbst: Sie benachrichtigt Sie über eine neue Version und verlinkt den Download."
         }
       ]
     },
@@ -87,7 +91,7 @@
       "h2": "Deinstallieren",
       "list": [
         {
-          "text": "Unter Windows öffnen Sie Einstellungen › Apps › Installierte Apps › GladOffice › Deinstallieren. Beim `.deb` führen Sie `sudo apt remove gladoffice` aus. Ein AppImage entfernen Sie, indem Sie seine Datei löschen."
+          "text": "Unter Windows öffnen Sie Einstellungen › Apps › Installierte Apps › GladOffice › Deinstallieren. Beim `.deb` führen Sie `sudo apt remove gladoffice` aus. Ein AppImage entfernen Sie, indem Sie seine Datei löschen. Unter macOS beenden Sie GladOffice und bewegen es dann aus dem Ordner „Programme“ in den Papierkorb."
         }
       ]
     },

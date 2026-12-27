@@ -1,6 +1,6 @@
 {
   "title": "GladOffice桌面应用和浏览器扩展 | GladOffice",
-  "description": "在Windows或Linux上安装GladOffice桌面应用并保持更新，了解它与网页版的区别，以及浏览器扩展的作用。",
+  "description": "在Windows、Linux或macOS上安装GladOffice桌面应用并保持更新，了解它与网页版的区别，以及浏览器扩展的作用。",
   "h1": "桌面应用和浏览器扩展",
   "lead": "桌面应用是拥有独立窗口的GladOffice，打开、转换和保存文件所需的一切都在其中。浏览器扩展只用于把电脑上的AI工具连接到浏览器中的GladOffice。",
   "glyph": "monitor-down",
@@ -19,12 +19,13 @@
         {
           "title": "在Linux上",
           "text": "用软件安装器安装`.deb`，或在下载所在的文件夹中运行`sudo apt install ./GladOffice-linux-amd64.deb`。安装时会添加GladOffice的软件源，让系统更新程序保持应用为最新版本；如果安装前询问你，可以选择不添加。AppImage无需安装：在文件属性中或用`chmod +x GladOffice-linux-x86_64.AppImage`命令允许它作为程序运行，然后打开即可。"
+        },
+        {
+          "title": "在macOS上",
+          "text": "macOS版是测试版，适用于搭载Apple芯片且运行macOS 13或更高版本的Mac。从GladOffice在GitHub上的发布页面下载`GladOffice-macos-arm64.dmg`，打开它，然后将GladOffice拖到“应用程序”文件夹。该应用尚未经过Apple签名和公证，因此macOS在首次打开时会阻止它：先打开一次，点**完成**关闭警告，不要选**移到废纸篓**。然后在大约一小时内前往系统设置 › 隐私与安全性，选择**仍要打开**并确认。"
         }
       ],
       "list": [
-        {
-          "text": "目前还没有macOS版。"
-        },
         {
           "text": "更多Linux软件包（`.rpm`和Flatpak）将在Beta版推出。在此之前，AppImage可在Fedora等系统上运行。",
           "coming": true
@@ -80,6 +81,9 @@
         },
         {
           "text": "`.deb`版从不自行更新。添加了GladOffice软件源（`apt.gladoffice.com`）时，由系统更新程序提供新版本；否则应用会提示有新版本，并提供**下载**。"
+        },
+        {
+          "text": "macOS版不会自行更新：它会通知你有新版本并提供下载链接。"
         }
       ]
     },
@@ -87,7 +91,7 @@
       "h2": "卸载",
       "list": [
         {
-          "text": "在Windows上，打开设置 › 应用 › 已安装的应用 › GladOffice › 卸载。`.deb`版请运行`sudo apt remove gladoffice`。卸载AppImage只需删除其文件。"
+          "text": "在Windows上，打开设置 › 应用 › 已安装的应用 › GladOffice › 卸载。`.deb`版请运行`sudo apt remove gladoffice`。卸载AppImage只需删除其文件。在macOS上，先退出GladOffice，然后将其从“应用程序”文件夹移到废纸篓。"
         }
       ]
     },

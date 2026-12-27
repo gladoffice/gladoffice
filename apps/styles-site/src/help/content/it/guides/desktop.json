@@ -1,6 +1,6 @@
 {
   "title": "App desktop ed estensione del browser di GladOffice | GladOffice",
-  "description": "Installa l’app desktop di GladOffice su Windows o Linux, tienila aggiornata, scopri in che cosa differisce dall’app web e che cosa fa l’estensione del browser.",
+  "description": "Installa l’app desktop di GladOffice su Windows, Linux o macOS, tienila aggiornata, scopri in che cosa differisce dall’app web e che cosa fa l’estensione del browser.",
   "h1": "App desktop ed estensione del browser",
   "lead": "L’app desktop è GladOffice in una finestra tutta sua, con quanto serve per aprire, convertire e salvare i file. L’estensione del browser serve solo a collegare gli strumenti di IA del tuo computer a GladOffice nel browser.",
   "glyph": "monitor-down",
@@ -19,12 +19,13 @@
         {
           "title": "Su Linux",
           "text": "Installa il `.deb` con il gestore del software, oppure esegui `sudo apt install ./GladOffice-linux-amd64.deb` nella cartella in cui l’hai scaricato. Il pacchetto aggiunge il repository di pacchetti di GladOffice, così l’aggiornamento del sistema mantiene l’app aggiornata; se prima viene chiesto, puoi rifiutare. Un AppImage non va installato: consentine l’esecuzione come programma nelle proprietà del file, oppure con `chmod +x GladOffice-linux-x86_64.AppImage`, poi aprilo."
+        },
+        {
+          "title": "Su macOS",
+          "text": "L’app per macOS è una versione di test per i Mac con processore Apple e macOS 13 o successivo. Scarica `GladOffice-macos-arm64.dmg` dalle release di GladOffice su GitHub, aprilo e trascina GladOffice nella cartella Applicazioni. L’app non è ancora firmata né autenticata da Apple, quindi la prima volta macOS la blocca: aprila una volta e chiudi l’avviso con **Fine**, non con **Sposta nel Cestino**. Poi, entro circa un’ora, vai in Impostazioni di Sistema › Privacy e sicurezza, scegli **Apri comunque** e conferma."
         }
       ],
       "list": [
-        {
-          "text": "Non c’è ancora una versione per macOS."
-        },
         {
           "text": "Altri pacchetti per Linux, un `.rpm` e un Flatpak, arriveranno con la versione Beta. Fino ad allora l’AppImage funziona su Fedora e altri sistemi.",
           "coming": true
@@ -80,6 +81,9 @@
         },
         {
           "text": "Un `.deb` non si aggiorna mai da solo. Se il repository di GladOffice (`apt.gladoffice.com`) è aggiunto, l’aggiornamento del sistema porta le nuove versioni; altrimenti l’app te ne segnala una e propone **Scarica**."
+        },
+        {
+          "text": "L’app per macOS non si aggiorna da sola: ti segnala una nuova versione e ti dà il link per scaricarla."
         }
       ]
     },
@@ -87,7 +91,7 @@
       "h2": "Disinstallare",
       "list": [
         {
-          "text": "Su Windows apri Impostazioni › App › App installate › GladOffice › Disinstalla. Per il `.deb`, esegui `sudo apt remove gladoffice`. Per rimuovere un AppImage, elimina il file."
+          "text": "Su Windows apri Impostazioni › App › App installate › GladOffice › Disinstalla. Per il `.deb`, esegui `sudo apt remove gladoffice`. Per rimuovere un AppImage, elimina il file. Su macOS, esci da GladOffice, poi spostalo dalla cartella Applicazioni nel Cestino."
         }
       ]
     },

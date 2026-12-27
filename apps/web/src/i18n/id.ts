@@ -549,6 +549,8 @@ export default {
     'AppImage: izinkan dulu berkasnya dijalankan sebagai program lewat properti berkas.',
   installWindowsNote:
     'Belum ditandatangani: jika Windows memberi peringatan, pilih Info selengkapnya › Tetap jalankan.',
+  installMacNote:
+    'Belum ditandatangani, hanya untuk Apple silicon: jika macOS memblokirnya, tutup peringatan, lalu pilih Pengaturan Sistem › Privasi & Keamanan › Tetap Buka.',
   installMetered: 'Koneksi ini mungkin dikenai biaya data. Unduh sekitar {size} sekarang?',
   installDownload: 'Unduh',
   installNotNow: 'Nanti saja',
@@ -627,6 +629,8 @@ export default {
     'Dipasang dari paket .deb: pemutakhir perangkat lunak di sistem Anda memasang versi baru.',
   appUpdatesDebManual:
     'Dipasang dari paket .deb: GladOffice memberi tahu Anda tentang versi baru dan menautkan unduhannya.',
+  appUpdatesDmgManual:
+    'Dipasang dari .dmg: GladOffice memberi tahu Anda tentang versi baru dan menautkan unduhannya.',
   updateSettingTitle: 'Bagaimana Anda ingin GladOffice diperbarui?',
   updateSettingMode_auto: 'Periksa dan pasang otomatis (disarankan)',
   updateSettingMode_notify: 'Tanya saya saat ada versi baru',
@@ -646,6 +650,8 @@ export default {
     'Windows: Pengaturan › Aplikasi › Aplikasi terinstal, lalu GladOffice › Uninstal.',
   appUninstall_deb: 'Linux (.deb): jalankan {command} di terminal.',
   appUninstall_appimage: 'Linux (AppImage): hapus berkas AppImage.',
+  appUninstall_dmg:
+    'macOS: keluar dari GladOffice, lalu pindahkan dari folder Aplikasi ke Tong Sampah.',
   guideTitle_chrome: 'Chrome di komputer',
   guideSteps_chrome:
     'Klik ikon instal di ujung kolom URL, atau buka menu ⋮ › Transmisikan, simpan, dan bagikan › Instal halaman sebagai aplikasi…',

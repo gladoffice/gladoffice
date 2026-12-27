@@ -548,6 +548,8 @@ export default {
   installAppImageNote: 'AppImage: benarkan dahulu ia dijalankan sebagai program dalam sifat fail.',
   installWindowsNote:
     'Belum ditandatangani: jika Windows memberi amaran, pilih Maklumat lanjut › Jalankan juga.',
+  installMacNote:
+    'Belum ditandatangani, untuk Apple silicon sahaja: jika macOS menyekatnya, tutup amaran, kemudian pilih Seting Sistem › Privasi & Keselamatan › Buka Juga.',
   installMetered: 'Sambungan ini mungkin dikenakan caj data. Muat turun kira-kira {size} sekarang?',
   installDownload: 'Muat turun',
   installNotNow: 'Bukan sekarang',
@@ -627,6 +629,8 @@ export default {
     'Dipasang daripada pakej .deb: pengemas kini perisian sistem anda memasang versi baharu.',
   appUpdatesDebManual:
     'Dipasang daripada pakej .deb: GladOffice memberitahu anda tentang versi baharu dan memautkan muat turunnya.',
+  appUpdatesDmgManual:
+    'Dipasang daripada .dmg: GladOffice memberitahu anda tentang versi baharu dan memautkan muat turunnya.',
   updateSettingTitle: 'Bagaimanakah GladOffice patut dikemas kini?',
   updateSettingMode_auto: 'Semak dan pasang secara automatik (disyorkan)',
   updateSettingMode_notify: 'Tanya saya apabila ada versi baharu',
@@ -646,6 +650,8 @@ export default {
     'Windows: Tetapan › Apl › Apl yang dipasang, kemudian GladOffice › Nyahpasang.',
   appUninstall_deb: 'Linux (.deb): jalankan {command} dalam terminal.',
   appUninstall_appimage: 'Linux (AppImage): padamkan fail AppImage.',
+  appUninstall_dmg:
+    'macOS: keluar daripada GladOffice, kemudian alihkannya daripada folder Aplikasi ke Sampah.',
   guideTitle_chrome: 'Chrome pada komputer',
   guideSteps_chrome:
     'Klik ikon pasang di hujung bar alamat, atau buka menu ⋮ › Hantar, simpan dan kongsi › Pasang halaman sebagai apl…',

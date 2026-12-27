@@ -550,6 +550,8 @@ export default {
   installAppImageNote:
     'AppImage：先にファイルのプロパティで、プログラムとしての実行を許可してください。',
   installWindowsNote: '未署名です。Windowsが警告を表示したら、「詳細情報」 › 「実行」を選びます。',
+  installMacNote:
+    '未署名で、Appleシリコン専用です。macOSにブロックされたら、警告を閉じてから「システム設定」 › 「プライバシーとセキュリティ」 › 「このまま開く」を選びます。',
   installMetered:
     'この接続ではデータ通信料がかかる場合があります。今すぐ約{size}をダウンロードしますか？',
   installDownload: 'ダウンロード',
@@ -627,6 +629,8 @@ export default {
     '.debパッケージからインストール済み：新しいバージョンはシステムのソフトウェア更新ツールがインストールします。',
   appUpdatesDebManual:
     '.debパッケージからインストール済み：新しいバージョンがあるとGladOfficeが通知し、ダウンロードへのリンクを表示します。',
+  appUpdatesDmgManual:
+    '.dmgからインストール済み：新しいバージョンがあるとGladOfficeが通知し、ダウンロードへのリンクを表示します。',
   updateSettingTitle: 'GladOfficeの更新方法を選んでください',
   updateSettingMode_auto: '自動的に確認してインストール（推奨）',
   updateSettingMode_notify: '新しいバージョンがあれば、その都度確認する',
@@ -645,6 +649,8 @@ export default {
     'Windows：「設定」 › 「アプリ」 › 「インストールされているアプリ」を開き、GladOffice › 「アンインストール」を選びます。',
   appUninstall_deb: 'Linux (.deb)：ターミナルで{command}を実行します。',
   appUninstall_appimage: 'Linux (AppImage)：AppImageファイルを削除します。',
+  appUninstall_dmg:
+    'macOS：GladOfficeを終了してから、「アプリケーション」フォルダからゴミ箱に入れます。',
   guideTitle_chrome: 'パソコンのChrome',
   guideSteps_chrome:
     'アドレスバーの右端にあるインストールアイコンをクリックするか、⋮メニュー › 「キャスト、保存、共有」 › 「ページをアプリとしてインストール…」を選びます。',

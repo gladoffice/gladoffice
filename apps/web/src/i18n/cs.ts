@@ -548,6 +548,8 @@ export default {
     'AppImage: nejdřív ve vlastnostech souboru povolte jeho spouštění jako programu.',
   installWindowsNote:
     'Zatím nepodepsáno: pokud Windows zobrazí upozornění, zvolte Další informace › Přesto spustit.',
+  installMacNote:
+    'Zatím nepodepsáno, jen pro čipy Apple: pokud ji macOS zablokuje, zavřete upozornění a pak zvolte Nastavení systému › Soukromí a zabezpečení › Přesto otevřít.',
   installMetered: 'Toto připojení může být zpoplatněno podle objemu dat. Stáhnout nyní asi {size}?',
   installDownload: 'Stáhnout',
   installNotNow: 'Teď ne',
@@ -626,6 +628,8 @@ export default {
     'Nainstalováno z balíčku .deb: nové verze instaluje správce aktualizací v systému.',
   appUpdatesDebManual:
     'Nainstalováno z balíčku .deb: GladOffice upozorní na novou verzi a odkáže na její stažení.',
+  appUpdatesDmgManual:
+    'Nainstalováno ze souboru .dmg: GladOffice upozorní na novou verzi a odkáže na její stažení.',
   updateSettingTitle: 'Jak se má GladOffice aktualizovat?',
   updateSettingMode_auto: 'Vyhledávat a instalovat automaticky (doporučeno)',
   updateSettingMode_notify: 'Zeptat se, když vyjde nová verze',
@@ -645,6 +649,7 @@ export default {
     'Windows: Nastavení › Aplikace › Nainstalované aplikace, poté GladOffice › Odinstalovat.',
   appUninstall_deb: 'Linux (.deb): spusťte {command} v terminálu.',
   appUninstall_appimage: 'Linux (AppImage): odstraňte soubor AppImage.',
+  appUninstall_dmg: 'macOS: ukončete GladOffice a pak ho přesuňte ze složky Aplikace do Koše.',
   guideTitle_chrome: 'Chrome na počítači',
   guideSteps_chrome:
     'Klikněte na ikonu instalace na konci adresního řádku nebo otevřete nabídku ⋮ › Odeslat, uložit a sdílet › Nainstalovat stránku jako aplikaci…',

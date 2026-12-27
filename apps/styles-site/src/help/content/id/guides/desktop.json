@@ -1,6 +1,6 @@
 {
   "title": "Aplikasi desktop dan ekstensi browser GladOffice | GladOffice",
-  "description": "Pasang aplikasi desktop GladOffice di Windows atau Linux, jaga agar tetap mutakhir, lihat bedanya dengan aplikasi web, dan pelajari fungsi ekstensi browser.",
+  "description": "Pasang aplikasi desktop GladOffice di Windows, Linux, atau macOS, jaga agar tetap mutakhir, lihat bedanya dengan aplikasi web, dan pelajari fungsi ekstensi browser.",
   "h1": "Aplikasi desktop dan ekstensi browser",
   "lead": "Aplikasi desktop adalah GladOffice dalam jendelanya sendiri, lengkap dengan semua yang diperlukan untuk membuka, mengonversi, dan menyimpan file. Ekstensi browser hanya menghubungkan alat AI di komputer Anda dengan GladOffice di browser.",
   "glyph": "monitor-down",
@@ -19,12 +19,13 @@
         {
           "title": "Di Linux",
           "text": "Pasang `.deb` dengan penginstal perangkat lunak Anda, atau jalankan `sudo apt install ./GladOffice-linux-amd64.deb` di folder tempat Anda mengunduhnya. Paket ini menambahkan repositori paket GladOffice agar pembaru sistem menjaga aplikasi tetap mutakhir; jika ditanya lebih dulu, Anda boleh menolak. AppImage tidak perlu dipasang: izinkan file dijalankan sebagai program di properti file, atau dengan `chmod +x GladOffice-linux-x86_64.AppImage`, lalu buka."
+        },
+        {
+          "title": "Di macOS",
+          "text": "Aplikasi macOS masih berupa versi untuk pengujian, untuk Mac dengan Apple silicon dan macOS 13 atau yang lebih baru. Unduh `GladOffice-macos-arm64.dmg` dari rilis GladOffice di GitHub, buka, lalu seret GladOffice ke folder Aplikasi. Aplikasi belum ditandatangani maupun dinotarisasi oleh Apple, sehingga macOS memblokirnya saat pertama kali: buka sekali dan tutup peringatannya dengan **Selesai**, bukan **Pindahkan ke Tong Sampah**. Lalu, dalam waktu sekitar satu jam, buka Pengaturan Sistem › Privasi & Keamanan, pilih **Tetap Buka**, dan konfirmasikan."
         }
       ],
       "list": [
-        {
-          "text": "Belum ada versi untuk macOS."
-        },
         {
           "text": "Paket Linux lain, `.rpm` dan Flatpak, akan hadir di rilis Beta. Sampai saat itu, AppImage berjalan di Fedora dan sistem lain.",
           "coming": true
@@ -80,6 +81,9 @@
         },
         {
           "text": "`.deb` tidak pernah memperbarui dirinya sendiri. Jika repositori GladOffice (`apt.gladoffice.com`) sudah ditambahkan, pembaru sistem membawa versi baru; tanpa itu, aplikasi memberi tahu adanya versi baru dan menawarkan **Unduh**."
+        },
+        {
+          "text": "Aplikasi macOS tidak memperbarui dirinya sendiri: aplikasi memberi tahu Anda tentang versi baru dan menautkan unduhannya."
         }
       ]
     },
@@ -87,7 +91,7 @@
       "h2": "Menghapus instalasi",
       "list": [
         {
-          "text": "Di Windows, buka Pengaturan › Aplikasi › Aplikasi terinstal › GladOffice › Hapus instalan. Untuk `.deb`, jalankan `sudo apt remove gladoffice`. AppImage dihapus dengan menghapus filenya."
+          "text": "Di Windows, buka Pengaturan › Aplikasi › Aplikasi terinstal › GladOffice › Hapus instalan. Untuk `.deb`, jalankan `sudo apt remove gladoffice`. AppImage dihapus dengan menghapus filenya. Di macOS, keluar dari GladOffice, lalu pindahkan dari folder Aplikasi ke Tong Sampah."
         }
       ]
     },

@@ -544,6 +544,8 @@ export default {
     'AppImage: पहले फ़ाइल की प्रॉपर्टीज़ में इसे प्रोग्राम के रूप में चलाने की अनुमति दें।',
   installWindowsNote:
     'अभी साइन नहीं किया गया है: अगर Windows चेतावनी दे, तो अधिक जानकारी › फिर भी चलाएँ चुनें।',
+  installMacNote:
+    'अभी साइन नहीं किया गया है, केवल Apple silicon के लिए: अगर macOS इसे रोके, तो चेतावनी बंद करें, फिर सिस्टम सेटिंग्ज़ › गोपनीयता और सुरक्षा › फिर भी खोलें चुनें।',
   installMetered: 'इस कनेक्शन पर डेटा शुल्क लग सकता है। अभी लगभग {size} डाउनलोड करें?',
   installDownload: 'डाउनलोड करें',
   installNotNow: 'अभी नहीं',
@@ -619,6 +621,8 @@ export default {
     '.deb पैकेज से इंस्टॉल किया गया: नए वर्शन आपके सिस्टम का सॉफ़्टवेयर अपडेटर इंस्टॉल करता है।',
   appUpdatesDebManual:
     '.deb पैकेज से इंस्टॉल किया गया: GladOffice नए वर्शन के बारे में बताता है और उसका डाउनलोड लिंक देता है।',
+  appUpdatesDmgManual:
+    '.dmg से इंस्टॉल किया गया: GladOffice नए वर्शन के बारे में बताता है और उसका डाउनलोड लिंक देता है।',
   updateSettingTitle: 'GladOffice को कैसे अपडेट करें?',
   updateSettingMode_auto: 'अपने आप जाँचें और इंस्टॉल करें (सुझाया गया)',
   updateSettingMode_notify: 'नया वर्शन उपलब्ध होने पर मुझसे पूछें',
@@ -637,6 +641,7 @@ export default {
     'Windows: सेटिंग › ऐप्स › इंस्टॉल किए गए ऐप्स में जाएँ, फिर GladOffice › अनइंस्टॉल करें चुनें।',
   appUninstall_deb: 'Linux (.deb): टर्मिनल में {command} चलाएँ।',
   appUninstall_appimage: 'Linux (AppImage): AppImage फ़ाइल हटा दें।',
+  appUninstall_dmg: 'macOS: GladOffice बंद करें, फिर उसे ऐप्लिकेशन फ़ोल्डर से रद्दी में ले जाएँ।',
   guideTitle_chrome: 'कंप्यूटर पर Chrome',
   guideSteps_chrome:
     'पता बार के अंत में इंस्टॉल आइकॉन पर क्लिक करें या ⋮ मेन्यू › कास्ट, सेव, और शेयर करें › पेज को ऐप्लिकेशन के तौर पर इंस्टॉल करें… चुनें।',

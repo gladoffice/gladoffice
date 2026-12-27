@@ -544,6 +544,8 @@ export default {
   installAppImageNote:
     'AppImage: trước tiên, hãy cho phép chạy tệp như một chương trình trong thuộc tính tệp.',
   installWindowsNote: 'Chưa được ký: nếu Windows cảnh báo, hãy chọn Thông tin khác › Vẫn chạy.',
+  installMacNote:
+    'Chưa được ký, chỉ dành cho Apple silicon: nếu macOS chặn, hãy đóng cảnh báo rồi chọn Cài đặt hệ thống › Quyền riêng tư & bảo mật › Vẫn mở.',
   installMetered: 'Kết nối này có thể bị tính phí dữ liệu. Tải xuống khoảng {size} ngay bây giờ?',
   installDownload: 'Tải xuống',
   installNotNow: 'Để sau',
@@ -621,6 +623,8 @@ export default {
     'Đã cài đặt từ gói .deb: trình cập nhật phần mềm của hệ thống sẽ cài đặt các phiên bản mới.',
   appUpdatesDebManual:
     'Đã cài đặt từ gói .deb: GladOffice sẽ báo cho bạn khi có phiên bản mới và cung cấp liên kết tải xuống.',
+  appUpdatesDmgManual:
+    'Đã cài đặt từ tệp .dmg: GladOffice sẽ báo cho bạn khi có phiên bản mới và cung cấp liên kết tải xuống.',
   updateSettingTitle: 'Bạn muốn cập nhật GladOffice theo cách nào?',
   updateSettingMode_auto: 'Tự động kiểm tra và cài đặt (khuyên dùng)',
   updateSettingMode_notify: 'Hỏi tôi khi có phiên bản mới',
@@ -640,6 +644,8 @@ export default {
     'Windows: Cài đặt › Ứng dụng › Ứng dụng đã cài đặt, rồi chọn GladOffice › Gỡ cài đặt.',
   appUninstall_deb: 'Linux (.deb): chạy {command} trong terminal.',
   appUninstall_appimage: 'Linux (AppImage): xóa tệp AppImage.',
+  appUninstall_dmg:
+    'macOS: thoát GladOffice, rồi chuyển ứng dụng từ thư mục Ứng dụng vào Thùng rác.',
   guideTitle_chrome: 'Chrome trên máy tính',
   guideSteps_chrome:
     'Nhấp vào biểu tượng cài đặt ở cuối thanh địa chỉ, hoặc mở menu ⋮ › Truyền, lưu và chia sẻ › Cài đặt trang dưới dạng ứng dụng…',

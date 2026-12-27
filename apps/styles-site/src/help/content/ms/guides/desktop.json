@@ -1,6 +1,6 @@
 {
   "title": "Apl desktop dan sambungan pelayar GladOffice | GladOffice",
-  "description": "Pasang apl desktop GladOffice pada Windows atau Linux, pastikan sentiasa terkini, lihat perbezaannya dengan apl web dan ketahui fungsi sambungan pelayar.",
+  "description": "Pasang apl desktop GladOffice pada Windows, Linux atau macOS, pastikan sentiasa terkini, lihat perbezaannya dengan apl web dan ketahui fungsi sambungan pelayar.",
   "h1": "Apl desktop dan sambungan pelayar",
   "lead": "Apl desktop ialah GladOffice dalam tetingkapnya sendiri, dengan semua yang diperlukan untuk membuka, menukar dan menyimpan fail. Sambungan pelayar hanya menghubungkan alat AI pada komputer anda dengan GladOffice dalam pelayar anda.",
   "glyph": "monitor-down",
@@ -19,12 +19,13 @@
         {
           "title": "Pada Linux",
           "text": "Pasang `.deb` dengan pemasang perisian anda, atau jalankan `sudo apt install ./GladOffice-linux-amd64.deb` dalam folder tempat anda memuat turunnya. Pakej ini menambah repositori pakej GladOffice supaya pengemas kini sistem memastikan apl sentiasa terkini; jika ditanya terlebih dahulu, anda boleh menolak. AppImage tidak perlu dipasang: benarkan ia dijalankan sebagai program dalam sifat fail, atau dengan `chmod +x GladOffice-linux-x86_64.AppImage`, kemudian buka fail itu."
+        },
+        {
+          "title": "Pada macOS",
+          "text": "Apl macOS ialah versi ujian untuk Mac dengan Apple silicon dan macOS 13 atau lebih baharu. Muat turun `GladOffice-macos-arm64.dmg` daripada keluaran GladOffice di GitHub, bukanya dan seret GladOffice ke folder Aplikasi. Apl ini belum ditandatangani atau dinotari oleh Apple, jadi macOS menyekatnya pada kali pertama: buka sekali dan tutup amaran dengan **Selesai**, bukan **Pindahkan ke Sampah**. Kemudian, dalam masa kira-kira sejam, pergi ke Seting Sistem › Privasi & Keselamatan, pilih **Buka Juga** dan sahkan."
         }
       ],
       "list": [
-        {
-          "text": "Belum ada versi untuk macOS."
-        },
         {
           "text": "Pakej Linux lain, `.rpm` dan Flatpak, akan hadir dalam keluaran Beta. Sehingga itu, AppImage berjalan pada Fedora dan sistem lain.",
           "coming": true
@@ -80,6 +81,9 @@
         },
         {
           "text": "`.deb` tidak pernah mengemas kini dirinya sendiri. Jika repositori GladOffice (`apt.gladoffice.com`) telah ditambah, pengemas kini sistem membawa versi baharu; tanpanya, apl memberitahu tentang versi baharu dan menawarkan **Muat turun**."
+        },
+        {
+          "text": "Apl macOS tidak mengemas kini dirinya sendiri: ia memberitahu anda tentang versi baharu dan memautkan muat turunnya."
         }
       ]
     },
@@ -87,7 +91,7 @@
       "h2": "Menyahpasang",
       "list": [
         {
-          "text": "Pada Windows, buka Tetapan › Apl › Apl yang dipasang › GladOffice › Nyahpasang. Untuk `.deb`, jalankan `sudo apt remove gladoffice`. AppImage dibuang dengan memadamkan failnya."
+          "text": "Pada Windows, buka Tetapan › Apl › Apl yang dipasang › GladOffice › Nyahpasang. Untuk `.deb`, jalankan `sudo apt remove gladoffice`. AppImage dibuang dengan memadamkan failnya. Pada macOS, keluar daripada GladOffice, kemudian alihkannya daripada folder Aplikasi ke Sampah."
         }
       ]
     },

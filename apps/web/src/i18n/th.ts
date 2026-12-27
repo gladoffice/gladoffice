@@ -535,6 +535,8 @@ export default {
   installAppImageNote: 'AppImage: ก่อนเปิด โปรดอนุญาตให้เรียกใช้เป็นโปรแกรมในคุณสมบัติของไฟล์',
   installWindowsNote:
     'ยังไม่ได้ลงนาม: หากมีคำเตือนจาก Windows ให้เลือก ข้อมูลเพิ่มเติม › เรียกใช้อยู่ดี',
+  installMacNote:
+    'ยังไม่ได้ลงนาม เฉพาะ Apple Silicon: หาก macOS บล็อก ให้ปิดคำเตือน แล้วเลือก การตั้งค่าระบบ › ความเป็นส่วนตัวและความปลอดภัย › ยืนยันจะเปิด',
   installMetered: 'การเชื่อมต่อนี้อาจมีค่าบริการข้อมูล ดาวน์โหลดประมาณ {size} ตอนนี้หรือไม่',
   installDownload: 'ดาวน์โหลด',
   installNotNow: 'ไม่ใช่ตอนนี้',
@@ -610,6 +612,8 @@ export default {
     'ติดตั้งจากแพ็กเกจ .deb แล้ว: ตัวปรับปรุงซอฟต์แวร์ของระบบจะติดตั้งเวอร์ชันใหม่ให้',
   appUpdatesDebManual:
     'ติดตั้งจากแพ็กเกจ .deb แล้ว: GladOffice จะแจ้งเมื่อมีเวอร์ชันใหม่พร้อมลิงก์ดาวน์โหลด',
+  appUpdatesDmgManual:
+    'ติดตั้งจาก .dmg แล้ว: GladOffice จะแจ้งเมื่อมีเวอร์ชันใหม่พร้อมลิงก์ดาวน์โหลด',
   updateSettingTitle: 'ต้องการให้ GladOffice อัปเดตอย่างไร',
   updateSettingMode_auto: 'ตรวจหาและติดตั้งอัตโนมัติ (แนะนำ)',
   updateSettingMode_notify: 'ถามฉันเมื่อมีเวอร์ชันใหม่',
@@ -627,6 +631,7 @@ export default {
     'Windows: การตั้งค่า › แอป › แอปที่ติดตั้ง แล้วเลือก GladOffice › ถอนการติดตั้ง',
   appUninstall_deb: 'Linux (.deb): เรียกใช้ {command} ในเทอร์มินัล',
   appUninstall_appimage: 'Linux (AppImage): ลบไฟล์ AppImage',
+  appUninstall_dmg: 'macOS: ออกจาก GladOffice แล้วย้ายจากโฟลเดอร์แอปพลิเคชันไปที่ถังขยะ',
   guideTitle_chrome: 'Chrome บนคอมพิวเตอร์',
   guideSteps_chrome:
     'คลิกไอคอนติดตั้งที่ท้ายแถบที่อยู่ หรือเปิดเมนู ⋮ › แคสต์ บันทึก และแชร์ › ติดตั้งหน้าเป็นแอป…',
