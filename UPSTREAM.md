@@ -18,11 +18,11 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 264           |
-| pptx-engine  | `6f20ab6380`    | 1040          |
+| pptx-engine  | `6f20ab6380`    | 1063          |
 | pptx-ops     | `6f20ab6380`    | 66            |
 | pptx-render  | `6f20ab6380`    | 43            |
-| xlsx-gateway | `6f20ab6380`    | 2863          |
-| xlsx-engine  | `6f20ab6380`    | 7399          |
+| xlsx-gateway | `6f20ab6380`    | 2865          |
+| xlsx-engine  | `6f20ab6380`    | 7416          |
 | docx-engine  | `6f20ab6380`    | 3814          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -203,7 +203,8 @@ that no test misses. A whole engine takes hours.
 - `src/index.ts` reads the order of the slides once for a whole deck
   (`src/glad/presentation-order.ts`; `tests/glad/parse-memo.test.ts`), and so do
   `src/slide-transfer.ts` and `src/placeholder.ts` for a copy. `src/resource-cleanup.ts` collects slides
-  that only a link of a pasted slide brought (`tests/glad/slide-copy.test.ts`).
+  that only a link of a pasted slide brought (`tests/glad/slide-copy.test.ts`). A new picture of a
+  section zoom goes to its fallback too (`src/glad/zoom-picture.ts`; `tests/phase5-patch.test.ts`).
 
 The package's entry is `src/glad/index.ts`: upstream's functions, with ours around those that
 open, delete a slide or a comment, write a chart or an animation. Beside them stand chart builds
