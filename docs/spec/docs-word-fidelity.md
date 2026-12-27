@@ -752,7 +752,8 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   body and of its table cells. Nested tables stay as the file has them, and a cell of one that holds
   tracked changes takes no typing until they are settled, as typing there leaves plain text. A click into such a
   cell, or into one that holds a further table, says so. Typing in any other nested cell is not recorded
-  with Track Changes on (a known limit, TODO.md).
+  with Track Changes on (a known limit, TODO.md). The first such edit in each open document
+  shows a notice: `Track Changes warns once per document when typing in nested cells`.
   - A change in the list covers text and the mark after it when one author made both alike; a mark
     alone is a change of its own. For agents a mark reads as `¶`.
   - Accept and Reject settle the text first, then the marks from the last to the first. A mark that
@@ -1321,7 +1322,9 @@ lock of their own.
 - Loading, layout, Undo and Redo, field updates and accepting or rejecting changes pass.
 - Replace All and `findReplace` leave the locked places and do the others; `findReplace` says how many.
 - A refused op or tool of the assistant or of `docs apply` names the control and its lock. The
-  editor refuses the person's edit without a notice.
+  editor tells the person whether the lock prevents changing the content or deleting the
+  control. Replace All reports the number skipped for locks beside the replacement count.
+  Dry runs, assistant and CLI edits show no notices.
 
 Word's documentation does not say what happens in these cases, so they stay as they were:
 a format given to more than the locked control; accepting and rejecting changes, comments and
@@ -1330,6 +1333,7 @@ bookmarks in locked content; controls around table rows or cells.
 Acceptance (`apps/docs/tests/control-locks.test.ts`, `svelte-find.test.ts`,
 `packages/cli/tests/docx-control-locks.test.ts`):
 
+- `a refused edit tells the person whether content or deletion is locked`
 - `keeps its text and format, and the text beside it can be edited`
 - `with sdtLocked takes text and keeps the control; unlocked, both go`
 - `with contentLocked goes as a whole, and with sdtContentLocked does not`

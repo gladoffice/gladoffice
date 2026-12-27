@@ -935,6 +935,7 @@ export const en = {
   ribbonSelectCell: 'Select Cell',
   ribbonRowHeightIs: 'Row height is',
   ribbonReadOnlyEdit: 'The document is read-only; tables cannot be changed',
+  ribbonNestedUntracked: 'Track Changes does not record edits in nested tables.',
   ribbonCellLocked:
     'This table cell cannot be edited here, because it holds another table or tracked changes. Tracked changes can be accepted or rejected first.',
   ribbonCellMarks:

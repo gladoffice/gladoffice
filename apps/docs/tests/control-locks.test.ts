@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { setToastEmitter } from '@gladoffice/ui/toast-bus'
 // The locks of content controls (w:lock) in the body (docs/spec/docs-word-fidelity.md, 16.1).
 import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
@@ -6,6 +7,8 @@ import { parseDocx } from '@gladoffice/docx-engine'
 import { executeOps } from '@gladoffice/docs-core/ai/ops'
 import { loadMoreOps } from '@gladoffice/docs-core/ai/more-op-catalog'
 import { executeTool } from '@gladoffice/docs-core/ai/tools'
+import { t } from '@gladoffice/docs-core/i18n/locale'
+import { locksAllow } from '@gladoffice/docs-core/editor/control-locks'
 import { toggleCheckboxAt } from '@gladoffice/docs-core/editor/checkbox-toggle'
 import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
@@ -51,6 +54,22 @@ async function open(bodyXml: string) {
     editor.chain().setTextSelection({ from, to }).toggleMark('bold').run()
   return { editor, at, type, text, bold }
 }
+
+it('a refused edit tells the person whether content or deletion is locked', async () => {
+  const { editor, at, type } = await open(control('sdtContentLocked', p(run('Acme'))))
+  const said: string[] = []
+  setToastEmitter(null)
+  setToastEmitter(({ text }) => said.push(text))
+  try {
+    expect(locksAllow(editor.state.doc, (tr) => tr.insertText('X', at('Acme')[0] + 1))).toBe(false)
+    expect(said).toEqual([])
+    type('X', at('Acme')[0] + 1)
+    editor.view.dispatch(editor.state.tr.delete(0, editor.state.doc.content.size))
+    expect(said).toEqual([t('appControlContentLocked'), t('appControlDeleteLocked')])
+  } finally {
+    setToastEmitter(null)
+  }
+})
 
 const PLACES: [string, (lock: string) => string][] = [
   ['in a line', (lock) => p(run('Dear ') + control(lock, run('Acme')) + run(' today'))],
@@ -236,6 +255,9 @@ describe('locks of content controls', () => {
   it("an assistant's op or tool on a locked control is refused with the lock's name", async () => {
     const { editor, text, at } = await open(PLACES[1]![1]('sdtContentLocked'))
     const before = text()
+    const said: string[] = []
+    setToastEmitter(null)
+    setToastEmitter(({ text }) => said.push(text))
     const ops = executeOps(editor, [
       { op: 'deleteBlocks', target: { blockIndexes: [2] } },
       { op: 'deleteBlocks', target: { blockIndexes: [1] } },
@@ -249,6 +271,8 @@ describe('locks of content controls', () => {
     }
     const tool = await executeTool(editor, call, { bullet: '1', ordered: '2' })
     expect(tool).toMatchObject({ isError: true, mutated: false })
+    setToastEmitter(null)
+    expect(said).toEqual([])
     expect(tool.output).toContain('content control "Client"')
     expect(text()).toBe(before)
     editor.view.dispatch(

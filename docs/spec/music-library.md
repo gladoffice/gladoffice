@@ -1416,7 +1416,7 @@ from the Home Music card's piece-count button (the card itself still makes a new
 score) and from the music editor's **File › Music library…**. The view's code is a chunk
 of its own, loaded on first open; nothing of it is in the initial shell.
 
-- **Top:** the title with the number of pieces shown, a search box, and under it the
+- **Top:** the title with the number of pieces shown, a search box (`the search placeholder uses the short label at phone width`, up to 720 px), and under it the
   filters: Mood, Use, Games, Instrument, Country and Author buttons, each opening a list of chips with
   counts (multi-select), and inline chips for Tempo (slow, medium, fast), Length (four
   bands) and Loops. Chosen values show as chips with ✕, and **Clear filters**.

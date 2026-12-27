@@ -8,6 +8,7 @@ import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { noteRefsOf } from '@gladoffice/docs-core/editor/extensions/note-numbers'
 import { t } from '@gladoffice/docs-core/i18n/locale'
+import { noteDocumentSwapped } from '../src/renderer/file-load'
 import { contextMenuItems } from '../src/renderer/context-menu-model'
 import { setToastEmitter } from '@gladoffice/ui/toast-bus'
 import {
@@ -869,6 +870,34 @@ describe('nested cell pre-save commit', () => {
     expect(xml).toMatch(/<w:ins [^>]*><w:r><w:t>new</)
     expect(xml).toContain('InnerB!')
     editor.destroy()
+  })
+
+  it('Track Changes warns once per document when typing in nested cells', async () => {
+    const said: string[] = []
+    setToastEmitter(({ text }) => said.push(text))
+    const { editor } = await openNestedDoc()
+    const type = (word: string) => {
+      const td = editor.view.dom.querySelector('.doc-nested-table td')!
+      td.textContent = word
+      td.dispatchEvent(new Event('input', { bubbles: true }))
+      window.dispatchEvent(new Event('ai-docs-commit-tables'))
+      expect(nestedModel(editor).rows[0][0].paras).toEqual([word])
+    }
+    try {
+      type('Off')
+      expect(said).toEqual([])
+      editor.storage.trackChanges.enabled = true
+      type('First')
+      type('Second')
+      const warning = t('ribbonNestedUntracked')
+      expect(said).toEqual([warning])
+      noteDocumentSwapped(editor)
+      type('Third')
+      expect(said).toEqual([warning, warning])
+    } finally {
+      editor.destroy()
+      setToastEmitter(null)
+    }
   })
 
   it('commits the cell the user typed in', async () => {

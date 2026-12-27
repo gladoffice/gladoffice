@@ -451,6 +451,7 @@ export const en = {
   appReplacePlaceholder: 'Replace with',
   appReplace: 'Replace',
   appReplaceAll: 'Replace All',
+  appReplaceLocked: '{count} matches are in locked content controls and were not replaced.',
   appReplacedCount: 'Replaced {count}.',
   appStillElsewhere: 'Still in other places: {places}.',
   appUseWildcards: 'Use wildcards (? * [ ] < >)',
@@ -531,6 +532,8 @@ export const en = {
   appDocsSaveAsUnsupported: 'Docs cannot save as {format}.',
   appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
   appDocsSaveNotReady: 'The document is not ready to save yet.',
+  appControlContentLocked: 'This content control is locked, so its content cannot be changed.',
+  appControlDeleteLocked: 'This content control is locked, so it cannot be deleted.',
   appDocsCellControlMoved:
     'This change to a table cell that holds a content control would lose the control, so the document was not saved. Undo the change and save again.',
   appDocsFieldLost:

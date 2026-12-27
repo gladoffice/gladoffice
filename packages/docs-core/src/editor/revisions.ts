@@ -327,6 +327,7 @@ export function gotoRevision(editor: Editor, dir: 1 | -1): RevisionRange | null 
 }
 
 export interface TrackChangesStorage {
+  warnedNested?: boolean
   enabled: boolean
   author: string
 }

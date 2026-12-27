@@ -768,6 +768,7 @@ export const DocNestedTable = Node.create({
         if (!model) return
         const tds = ownTds()
         let k = 0
+        let typed = false
         let changed = false
         const rows = model.rows.map((row) =>
           row.map((cell) => {
@@ -791,7 +792,7 @@ export const DocNestedTable = Node.create({
               changed ||= left !== cell
               return left
             }
-            changed = true
+            typed = true
             const next = {
               ...left,
               paras,
@@ -803,12 +804,16 @@ export const DocNestedTable = Node.create({
           }),
         )
         dirty.clear()
-        if (!changed) return
+        if (!typed && !changed) return
         const pos = getPos()
         if (typeof pos !== 'number') return
-        editor.view.dispatch(
-          editor.view.state.tr.setNodeAttribute(pos, 'model', { ...model, rows }),
-        )
+        const { state } = editor
+        editor.view.dispatch(state.tr.setNodeAttribute(pos, 'model', { ...model, rows }))
+        const track = editor.storage.trackChanges
+        if (typed && editor.state.doc !== state.doc && track.enabled && !track.warnedNested) {
+          track.warnedNested = true
+          showToast(t('ribbonNestedUntracked'), 'info')
+        }
       }
 
       const onFocusOut = (e: Event) => {

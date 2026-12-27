@@ -104,6 +104,7 @@
   let terms = $state.raw<(LibraryTerms | null)[]>([])
   // the address's view until the catalogue checks its values (docs/spec/music-library.md, Links)
   const initial = untrack(() => decodeLibraryView(params))
+  let windowWidth = $state(window.innerWidth)
   let query = $state(initial.q)
   let selection = $state<Record<Exclude<Facet, 'style' | 'collection'>, string[]>>({
     mood: initial.mood,
@@ -625,6 +626,8 @@
   }
 </script>
 
+<svelte:window bind:innerWidth={windowWidth} />
+
 <dialog
   class="gladoffice-dialog music-library"
   aria-labelledby="music-library-title"
@@ -669,7 +672,7 @@
       type="search"
       enterkeyhint="search"
       aria-label={t('searchLabel')}
-      placeholder={t('searchPlaceholder')}
+      placeholder={t(windowWidth <= 720 ? 'searchLabel' : 'searchPlaceholder')}
       bind:value={query}
     />
   </div>

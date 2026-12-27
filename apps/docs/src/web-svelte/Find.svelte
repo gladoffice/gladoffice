@@ -83,6 +83,7 @@
     options: FindOptions
     replacement: string
     count: number
+    locked: number
   } | null>(null)
   let alive = false
   let focusVersion = 0
@@ -220,12 +221,13 @@
           .filter((match) => locksAllow(editor.state.doc, (tr) => applyReplacement(tr, match)))
           .reverse()
       : [current.matches[current.index]]
+    const locked = all ? current.matches.length - matches.length : 0
     if (matches.length)
       editor.commands.command(({ tr }) => {
         for (const match of matches) applyReplacement(tr, match)
         return true
       })
-    const asked = { query, options, replacement, count: matches.length }
+    const asked = { query, options, replacement, locked, count: matches.length }
     replaced = all && !replaceElsewhere ? asked : null
     if (all)
       void replaceElsewhere?.(
@@ -444,6 +446,7 @@
     {#if told || elsewhere.length}<div class="find-hint find-elsewhere" role="status">
         {[
           ...(told ? [t('appReplacedCount', { count: told.count })] : []),
+          ...(told?.locked ? [t('appReplaceLocked', { count: told.locked })] : []),
           ...(elsewhere.length
             ? [t('appStillElsewhere', { places: joinList(elsewhere, lang) })]
             : []),

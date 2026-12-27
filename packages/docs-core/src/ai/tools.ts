@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { assistantEdit } from '../editor/control-locks'
 import { latexParserLoaded, latexParserReady } from '../editor/equation'
 import type { Editor } from '@tiptap/core'
 import { DocsHostUnavailableError } from '../host'
@@ -267,7 +268,9 @@ export function executeTool(
       })
   }
   const run = () =>
-    executeSyncTool(editor, call, numIds, track, scope, comments, hf, pageSetup, extras, notes)
+    assistantEdit(editor, () =>
+      executeSyncTool(editor, call, numIds, track, scope, comments, hf, pageSetup, extras, notes),
+    )
   const mode = /^(accept|reject)_changes$/.exec(call.name)?.[1] as 'accept' | 'reject' | undefined
   if (mode && extras?.settleElsewhere && Object.keys(validateSelector(call.input)).join() === 'all')
     return extras.settleElsewhere(mode).then(
@@ -389,9 +392,11 @@ async function writeDocument(
     position.kind === 'whole' &&
     (isBlankDocument(editor) || call.input.replaceDocument === true)
   ) {
-    replaceBlockRange(editor, 0, editor.state.doc.childCount - 1, nodes, track)
+    assistantEdit(editor, () =>
+      replaceBlockRange(editor, 0, editor.state.doc.childCount - 1, nodes, track),
+    )
   } else {
-    insertBlocksAfter(editor, draft.indexBefore(), nodes, track)
+    assistantEdit(editor, () => insertBlocksAfter(editor, draft.indexBefore(), nodes, track))
   }
   const note = result.truncated
     ? ' The stream ended early, so the content is INCOMPLETE (the user chose to keep it): the tail is missing. Say so and offer to finish the missing sections with write_document (afterBlockIndex at the end) or insert_content.'

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { setToastEmitter } from '@gladoffice/ui/toast-bus'
 import type { SectionInfo } from '@gladoffice/docx-engine'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { mount, unmount, flushSync, tick, type ComponentProps } from 'svelte'
@@ -40,8 +41,16 @@ it('Replace All leaves the text of a locked content control and replaces the res
   await tick()
   await enter(await fill('.find-input', 'cat'))
   await fill('input[aria-label="Replace with"]', 'dog')
+  const said: string[] = []
+  setToastEmitter(({ text }) => said.push(text))
   button('appReplaceAll').click()
+  setToastEmitter(null)
+  await tick()
+  expect(said).toEqual([])
   expect(editor.state.doc.textContent).toBe('dog cat dog')
+  expect(document.querySelector('.find-elsewhere')?.textContent?.trim()).toBe(
+    'Replaced 2. 1 matches are in locked content controls and were not replaced.',
+  )
 })
 
 function setup(

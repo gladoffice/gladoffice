@@ -731,7 +731,7 @@ export function executeOps(editor: Editor, given: unknown, ctx: OpContext = {}):
       const name = `op #${ops.indexOf(op)} ${op.op}`
       const edit = { before, doc: tr.doc, steps, mapping: tr.mapping.slice(done) }
       const refusal = ctx.source !== 'ui' && op.op !== 'updateFields' && lockRefusal(edit)
-      if (refusal) return failure(`${name}: ${refusal}`)
+      if (refusal) return failure(`${name}: ${refusal.reason}`)
       if (steps.length) edits.push({ name, before, steps })
       if (result.report && ctx.source !== 'ui')
         reports.push(

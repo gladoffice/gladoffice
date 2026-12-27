@@ -348,6 +348,7 @@ export function showSource(ctx: FileActionContext, index: number): void {
 export function noteDocumentSwapped(editor?: Editor | null): void {
   const lifecycle = fileLifecycle(editor)
   lifecycle.docGeneration++
+  if (editor?.storage?.trackChanges) editor.storage.trackChanges.warnedNested = false
 }
 
 export function currentDocGeneration(editor: Editor): number {

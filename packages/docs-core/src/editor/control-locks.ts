@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The locks of content controls (w:lock), kept at one place for every edit
 // (docs/spec/docs-word-fidelity.md, 16.1).
-import { Extension } from '@tiptap/core'
+import { showToast } from '@gladoffice/ui/toast-bus'
+import { t } from '../i18n/locale'
+import { Extension, type Editor } from '@tiptap/core'
 import { controlLock, type ControlLock } from '@gladoffice/docx-engine'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { EditorState, Plugin, type Transaction } from '@tiptap/pm/state'
@@ -17,6 +19,17 @@ declare module '@tiptap/core' {
   interface Storage {
     /** why the last refused edit was refused, for the assistant's answer */
     controlLocks: { refused: string | null }
+  }
+}
+
+const assistant = new WeakSet<Editor>()
+
+export function assistantEdit<T>(editor: Editor, edit: () => T): T {
+  assistant.add(editor)
+  try {
+    return edit()
+  } finally {
+    assistant.delete(editor)
   }
 }
 
@@ -84,9 +97,7 @@ function contentOf(doc: PmNode, { key, group, from, to }: Held, format: boolean)
 }
 
 /** why the edit is refused: the control and its lock; null when no lock stands against it */
-export function lockRefusal(
-  edit: Pick<Transform, 'before' | 'doc' | 'steps' | 'mapping'>,
-): string | null {
+export function lockRefusal(edit: Pick<Transform, 'before' | 'doc' | 'steps' | 'mapping'>) {
   const { before, doc, mapping } = edit
   const steps = edit.steps as { from?: number; to?: number }[]
   for (const held of lockedIn(before).values()) {
@@ -100,13 +111,20 @@ export function lockRefusal(
       const format = !steps.some((step) => step.from! < from || step.to! > to)
       if (contentOf(before, held, format) === contentOf(doc, left, format)) continue
     } else {
-      if (keepsControl(held)) return `${control} and cannot be deleted`
+      if (keepsControl(held))
+        return {
+          reason: `${control} and cannot be deleted`,
+          notice: 'appControlDeleteLocked' as const,
+        }
       const [start, end] = [mapping.mapResult(from, 1), mapping.mapResult(to, -1)]
       // the text of a control in a line, and no more, is its content
       const whole = !inline || start.deletedBefore || end.deletedAfter
       if (whole && start.pos >= end.pos) continue
     }
-    return `${control}: its content cannot be edited`
+    return {
+      reason: `${control}: its content cannot be edited`,
+      notice: 'appControlContentLocked' as const,
+    }
   }
   return null
 }
@@ -134,7 +152,10 @@ export const ControlLocks = Extension.create<object, { refused: string | null }>
     const { storage } = this
     const filterTransaction = (tr: Transaction) => {
       const refusal = !tr.docChanged || passesLocks(tr) ? null : lockRefusal(tr)
-      if (refusal) storage.refused = refusal
+      if (refusal) {
+        storage.refused = refusal.reason
+        if (!assistant.has(this.editor)) showToast(t(refusal.notice), 'info')
+      }
       return !refusal
     }
     return [new Plugin({ filterTransaction })]
