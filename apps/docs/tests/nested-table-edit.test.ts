@@ -134,6 +134,42 @@ describe('symbols, note marks and equations in a cell of a nested table', () => 
     return { editor, tds, commit, save }
   }
 
+  it('a retyped nested line keeps its own comment and control through Undo', async () => {
+    const held = (text: string) => CONTROL(p(COMMENT(run(text))))
+    const tail = p(run('Last'))
+    const original = p(run('Same')) + held('Mine') + p(run('Same')) + tail
+    const file = await open(original)
+    const td = file.tds()[0]!
+    const [first, mine, third] = [...td.children]
+    mine!.textContent = 'Same'
+    first!.remove()
+    third!.remove()
+    file.commit(td)
+    expect(await file.save()).toBe(held('Same') + tail)
+    const again = file.tds()[0]!
+    again.children[0]!.append('!')
+    file.commit(again)
+    expect(await file.save()).toBe(held('Same!') + tail)
+    file.editor.commands.undo()
+    expect(await file.save()).toBe(held('Same') + tail)
+    file.editor.commands.undo()
+    expect(await file.save()).toBe(original)
+    file.editor.destroy()
+  })
+
+  it('a line joined into an emptied block keeps its comment in its own control', async () => {
+    const held = CONTROL(p(COMMENT(run('Mine'))))
+    const file = await open(p(run('Other')) + held + p(run('Last')))
+    const td = file.tds()[0]!
+    const [first, mine, last] = [...td.children]
+    first!.replaceChildren(...mine!.childNodes)
+    mine!.remove()
+    last!.append('!')
+    file.commit(td)
+    expect(await file.save()).toBe(held + p(run('Last!')))
+    file.editor.destroy()
+  })
+
   it('typing in a line with a symbol keeps it, also one with no plain character', async () => {
     for (const sym of [SYM('F0A8'), SYM('F0FE'), SYM('F041', 'Unknown Symbols')]) {
       const file = await open(p(sym + run(' Yes')) + p(run('No')))

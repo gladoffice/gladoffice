@@ -404,7 +404,9 @@ keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
   or joined to another leaves what stands beside its text with the paragraph before it; a
   comment on it alone goes when its text does, as in the body. A row
   written again (a drop cap, a pasted paragraph, a changed table) is not merged.
-- **A cell of a nested table** hands back only the texts of its paragraphs. What changed of a text
+- **A cell of a nested table** identifies each edited line by the elements holding its text.
+  A join into an emptied block takes the incoming paragraph's place. Accept All and Reject All
+  preserve these places. What changed of a text
   is typed in its original, and bookmarks, comments, pictures and the control round the paragraph
   stay; a field or control in the line becomes text. A symbol is the character the page shows, and
   stays until it is deleted; what is typed beside a letter in a symbol font takes its look without
@@ -423,8 +425,11 @@ keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
   - `the file of the only picture goes with it, and typing alone keeps it`: on the page too, after
     the text of its paragraph
   - `a copied nested table typed in is saved with the pictures its page shows`
+  - `a retyped nested line keeps its own comment and control through Undo`
+  - `a line joined into an emptied block keeps its comment in its own control`
+  - `accept all keeps a retyped nested line in its commented paragraph`, and reject all
   - `the comment of a paragraph taken out of a nested cell goes, one joined to another stays`: it
-    goes when the cell has fewer paragraphs, each text left is an original's and none has its words
+    goes for edits without paragraph identities when the cell has fewer paragraphs, each text left is an original's and none has its words
   - `a picture deleted from a cell of a nested table is gone, also after typing`
   - `a picture deleted from a nested cell is gone from a row that is written again, the rest as read`
   - `Accept All leaves out a picture deleted from a nested cell` (`tracked-everywhere.test.ts`)

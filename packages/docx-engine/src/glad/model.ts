@@ -193,6 +193,8 @@ declare module '../types' {
     heldBoxes?: number[]
     /** the paragraphs a cell of a nested table had before it was typed in, for their pictures */
     typedOver?: TableParagraph[]
+    /** Opened paragraphs contributing text to each line, in reading order after a join. */
+    lineSources?: number[][]
     /** what the cell is written with after its properties; without it that is generated */
     contentXml?: string
     /** the pictures deleted from a cell of a nested table: the places of their runs among all of

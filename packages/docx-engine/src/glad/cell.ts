@@ -187,9 +187,11 @@ export function editedCell(
   tcXml: string,
   segs: readonly Seg[],
   paras: readonly CellParaPatch[],
-  opened: readonly TableParagraph[] | undefined,
+  cell: TableCell | undefined,
+  lineSources: TableCell['lineSources'],
   write: (patch: RichPatch | string, template: string) => string,
 ): string | null {
+  const opened = cell?.richParas
   const aligned = paras.length === segs.length
   if (!paras.length || !segs.length || (!aligned && paras.includes(null))) return null
   const patches = paras.map((entry) => (typeof entry === 'string' ? null : entry))
@@ -198,10 +200,16 @@ export function editedCell(
   // of plain texts those at the end that stayed are told by their text, the others by their place;
   // the line of a cleared cell is its first, so that a control round that one stays
   let tail = 0
-  if (!aligned && paras.some(Boolean))
+  if (!lineSources && !aligned && paras.some(Boolean))
     while (tail < segs.length && paras.at(-1 - tail) === textOf(originals.at(-1 - tail)!)) tail++
-  const placeOf = (i: number) =>
-    i >= paras.length - tail ? i - paras.length + segs.length : i < segs.length - tail ? i : -1
+  const placeOf = (i: number) => {
+    if (lineSources) return lineSources[i]![0] ?? -1
+    return i >= paras.length - tail
+      ? i - paras.length + segs.length
+      : i < segs.length - tail
+        ? i
+        : -1
+  }
 
   // the original each was opened as; a new one, or one moved before an earlier one, has none
   let last = 0
@@ -213,12 +221,17 @@ export function editedCell(
   const places = sources.map((source) => (place = source ?? place))
   const commentsOf = (paragraphs: readonly ({ runs: Run[] } | null)[] = []) =>
     paragraphs.flatMap((paragraph) => paragraph?.runs.flatMap((run) => run.commentIds ?? []) ?? [])
-  const texts = originals.map(textOf)
+  const contributing = lineSources && new Set(lineSources.flat())
+  const texts = contributing ? [] : originals.map(textOf)
   const left = paras.filter((text) => typeof text === 'string')
   // plain texts do not tell their originals: one is surely gone when what is left are whole other ones
   const isSure = !aligned && left.every((text) => !text || texts.includes(text))
-  const isKept = (i: number) =>
-    left.length ? !isSure || left.some((text) => text.includes(texts[i]!)) : places.includes(i)
+  const isKept = (i: number) => {
+    if (contributing) return contributing.has(i)
+    return left.length
+      ? !isSure || left.some((text) => text.includes(texts[i]!))
+      : places.includes(i)
+  }
   // a comment goes with the paragraph taken out, unless it is on another one of the cell too
   const stays = commentsOf(opened?.filter((_, i) => isKept(i)))
   const gone = new Set(commentsOf(opened).filter((id) => !stays.includes(id)))
@@ -230,7 +243,14 @@ export function editedCell(
     if (text === null) return originals[i]!
     const from = i === places[0] ? 0 : i
     const to = places.find((at) => at > i) ?? segs.length
-    const original = joinedParagraph(originals.slice(from, to), i - from)
+    // Deleted neighbours still contribute bookmarks and pictures, but their text
+    // must not take the replacement meant for the surviving comment range.
+    const group = originals.slice(from, to)
+    if (contributing)
+      group.forEach((xml, j) => {
+        if (!isKept(from + j)) group[j] = typedParagraph(xml, '', () => '<w:p/>', gone)
+      })
+    const original = joinedParagraph(group, i - from)
     if (!entry)
       return typedParagraph(original, text as string, (typed) => write(typed, original), gone)
     const now = write(entry, originals[i]!)

@@ -450,10 +450,13 @@ function nestedTextsDiff(
     return patchableCells(row).map((cell, c): CellTextsPatch | null => {
       const originalCell = origRow[c]
       if (!originalCell || cell.vMerge === 'continue') return null
-      const text = cell.paras.join('\n')
+      const text = JSON.stringify(cell.paras)
       const richTexts = parsedCellParaTexts(originalCell)
       const plain = cell.richParas ? originalCell.paras : cellTexts(originalCell)
-      const isSame = text === plain.join('\n') || text === richTexts.join('\n')
+      const { lineSources } = cell
+      const moved = lineSources?.some((sources, i) => sources.length !== 1 || sources[0] !== i)
+      const isSame =
+        !moved && (text === JSON.stringify(plain) || text === JSON.stringify(richTexts))
       if (isSame && !cell.gonePictures) return null
       changed = true
       const pictures =
@@ -464,7 +467,8 @@ function nestedTextsDiff(
             : { runs, source },
         )
       if (isSame) return { pictures }
-      if (cell.paras.length !== originalCell.paras.length) return { pictures, paras: cell.paras }
+      if (moved || cell.paras.length !== originalCell.paras.length)
+        return { pictures, paras: cell.paras, lineSources }
       const paras = cell.paras.map((p, i) => (p === plain[i] || p === richTexts[i] ? null : p))
       return { pictures, paras }
     })

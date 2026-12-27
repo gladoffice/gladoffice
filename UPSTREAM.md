@@ -23,7 +23,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-render  | `6f20ab6380`    | 43            |
 | xlsx-gateway | `6f20ab6380`    | 2761          |
 | xlsx-engine  | `6f20ab6380`    | 7373          |
-| docx-engine  | `6f20ab6380`    | 3668          |
+| docx-engine  | `6f20ab6380`    | 3671          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -503,7 +503,8 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   `apps/docs/tests/tracked-splits.test.ts`, a rejected change gives the old run properties.
 - `src/parse.ts`, `src/patch.ts`: one call each into `src/glad/comment-times.ts`, for the true time of
   a comment; a new comment with one brings `commentsExtended.xml` too. Test: `tests/glad/comment-times.test.ts`.
-- `src/generate.ts`: calls into `src/glad/` for runs with markup around them, cells, what a cell of a
+- `src/generate.ts`: calls into `src/glad/` for runs with markup around them, cells (including the opened paragraphs of edited lines,
+  `apps/docs/tests/nested-table-edit.test.ts`), what a cell of a
   table written again holds (`tests/glad/cell-content.test.ts`), kept rows, box content, a turned picture's room and paragraph settings from a clipboard
   (`tests/ppr-attribute-escaping.test.ts`, `tests/tracked-properties.test.ts`). In its lines: `w:jc` put
   in schema order, comments and white space in tags (`tests/image-edit.test.ts`,

@@ -671,6 +671,7 @@ function patchCellXml(
   paras: readonly CellParaPatch[],
   originalCell?: TableCell,
   anchors?: readonly number[],
+  lineSources?: TableCell['lineSources'],
 ): string | null {
   // a nested table of the cell (a table inside a text box in the cell is the box's)
   if (/<w:tbl[\s>]/.test(tcXml.replace(/<w:txbxContent\b[\s\S]*?<\/w:txbxContent>/g, '')))
@@ -688,7 +689,7 @@ function patchCellXml(
   const rPr = withoutSymbolFont(firstElement(firstRun, 'w:rPr'))
   const textXml = (text: string) =>
     `<w:p>${firstPPr}${text && `<w:r>${rPr}${cellRunContentXml(text)}</w:r>`}</w:p>`
-  const edited = editedCell(tcXml, segs, paras, originalCell?.richParas, (entry, template) => {
+  const edited = editedCell(tcXml, segs, paras, originalCell, lineSources, (entry, template) => {
     if (typeof entry === 'string') return textXml(entry)
     const pPr = pPrOf(template)
     const own = entry.format ? cellPPr(pPr, entry.format, entry.original) : pPr
@@ -877,6 +878,7 @@ type NestedPatch =
 export type CellTextsPatch =
   | readonly CellParaPatch[]
   | {
+      lineSources?: TableCell['lineSources']
       /** this cell's own text */
       paras?: readonly CellParaPatch[]
       /** per nested table left in the cell, how many of `paras` stand before it */
@@ -931,7 +933,8 @@ export function patchTableCellTexts(
         patched = take(patchCellXml(patched, entry.pictures, originalCell))
       const paras = 'paras' in entry ? entry.paras : Array.isArray(entry) ? entry : undefined
       const anchors = 'anchors' in entry ? entry.anchors : undefined
-      if (paras) patched = take(patchCellXml(patched, paras, originalCell, anchors))
+      const lines = 'lineSources' in entry ? entry.lineSources : undefined
+      if (paras) patched = take(patchCellXml(patched, paras, originalCell, anchors, lines))
       if (patched === tcXml) return
       out += tableXml.slice(cursor, tc.start) + patched
       cursor = tc.end

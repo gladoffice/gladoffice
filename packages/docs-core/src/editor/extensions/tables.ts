@@ -32,7 +32,7 @@ import { cellTexts, withoutPictures } from '../convert/pm-table-model'
 import { constrainTableWidthAtCell } from '../table-sizing'
 import { tableColumnDrag } from '../table-column-drag'
 import { cellBoxesSpec, renderTableSpec } from '../protected-render'
-import { pasteIntoField, tdParas } from './protected-editing'
+import { pasteIntoField, tdBlocks, tdParas } from './protected-editing'
 import {
   tableCellAttrs,
   cellLines,
@@ -725,6 +725,20 @@ export const DocNestedTable = Node.create({
         })
       }
 
+      // A join can leave the empty destination's div around the incoming runs.
+      const drawn = new WeakMap<globalThis.Node, number[]>()
+      const sourcesOf = (block: HTMLElement) => {
+        const sources = new Set<number>()
+        const texts = document.createTreeWalker(block, NodeFilter.SHOW_TEXT)
+        for (let text = texts.nextNode(); text; text = texts.nextNode()) {
+          if (!text.textContent) continue
+          let node = text
+          while (node !== block && !drawn.has(node)) node = node.parentNode!
+          for (const source of drawn.get(node) ?? []) sources.add(source)
+        }
+        return sources.size ? [...sources] : (drawn.get(block) ?? [])
+      }
+
       const render = () => {
         dom.replaceChildren()
         dirty.clear()
@@ -734,6 +748,15 @@ export const DocNestedTable = Node.create({
           dom.appendChild(rendered.dom)
         }
         for (const td of dom.querySelectorAll('td')) drawnPictures.set(td, picturesOf(td))
+        const cells = flatCells()
+        ownTds().forEach((td, i) => {
+          tdBlocks(td)?.forEach((block, j) => {
+            const sources = cells[i]!.lineSources?.[j] ?? [j]
+            drawn.set(block, sources)
+            const nodes = document.createTreeWalker(block, NodeFilter.SHOW_ALL)
+            while (nodes.nextNode()) drawn.set(nodes.currentNode, sources)
+          })
+        })
         applyEditable()
       }
       render()
@@ -753,13 +776,28 @@ export const DocNestedTable = Node.create({
             if (!td || cell.nestedTables?.length) return cell
             // also in a cell not typed in now: one moved out of it may be deleted where it went
             const left = withoutDeleted(cell, td)
-            const paras = dirty.has(td) ? tdParas(td) : cellTexts(cell)
-            if (paras.join('\n') === cellTexts(cell).join('\n')) {
+            if (!dirty.has(td)) {
+              changed ||= left !== cell
+              return left
+            }
+            const blocks = tdBlocks(td)
+            const paras = tdParas(td, blocks)
+            const lineSources = blocks?.map(sourcesOf)
+            const sameLines = lineSources?.every(
+              (sources, j) =>
+                JSON.stringify(sources) === JSON.stringify(cell.lineSources?.[j] ?? [j]),
+            )
+            if (sameLines !== false && JSON.stringify(paras) === JSON.stringify(cellTexts(cell))) {
               changed ||= left !== cell
               return left
             }
             changed = true
-            const next = { ...left, paras, typedOver: left.richParas ?? left.typedOver }
+            const next = {
+              ...left,
+              paras,
+              lineSources,
+              typedOver: left.richParas ?? left.typedOver,
+            }
             delete next.richParas
             return next
           }),

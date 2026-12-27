@@ -226,17 +226,23 @@ export function wireProtectedInteractionMode(
   }
 }
 
-/** split a contenteditable cell back into paragraph strings */
-export function tdParas(td: HTMLElement): string[] {
+export function tdBlocks(td: HTMLElement) {
   // one rendered block per paragraph (below the exact-height / vertical-text
   // wrapper): read them structurally so empty paragraphs survive (innerText
   // drops trailing empty blocks) and NBSP stays document text
   const wrapper = td.children.length === 1 ? td.children[0] : null
   const host = wrapper?.matches('.cell-clip, .cell-vert') ? wrapper : td
   const blocks = Array.from(host.childNodes)
-  if (blocks.length > 0 && blocks.every((n) => n instanceof HTMLElement && n.tagName === 'DIV')) {
-    return blocks.map((block) => {
-      const el = block as HTMLElement
+  if (
+    blocks.length &&
+    blocks.every((n): n is HTMLElement => n instanceof HTMLElement && n.tagName === 'DIV')
+  )
+    return blocks
+}
+
+export function tdParas(td: HTMLElement, blocks = tdBlocks(td)): string[] {
+  if (blocks) {
+    return blocks.map((el) => {
       return (el.innerText ?? el.textContent ?? '').replace(/\n$/, '')
     })
   }

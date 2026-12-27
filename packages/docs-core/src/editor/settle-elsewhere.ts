@@ -94,7 +94,9 @@ function withTyped(
   const [now, was, then] = [live, opened, next].map(({ rows }) =>
     rows.flat().filter((cell) => !cell.gridGap),
   )
-  const isTyped = now!.map(({ paras }, i) => !same(paras, was![i]!.paras))
+  const isTyped = now!.map(
+    ({ paras, lineSources }, i) => !!lineSources || !same(paras, was![i]!.paras),
+  )
   if (!isTyped.includes(true) && !now!.some((cell) => cell.gonePictures)) return next
   if (was!.length !== of || then!.length !== cells.length) return null
   const from = new Map(then!.map((cell, i) => [cell, cells[i]!]))
@@ -112,7 +114,13 @@ function withTyped(
       : cell
     if (!isTyped[i]) return left
     // as a cell is typed in on the page: its pictures stay after the text
-    return { ...left, paras: now![i]!.paras, richParas: undefined, typedOver: left.richParas }
+    return {
+      ...left,
+      paras: now![i]!.paras,
+      lineSources: now![i]!.lineSources,
+      richParas: undefined,
+      typedOver: left.richParas,
+    }
   }
   return { ...next, rows: next.rows.map((row) => row.map(settled)) }
 }

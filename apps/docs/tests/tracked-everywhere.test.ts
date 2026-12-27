@@ -627,6 +627,32 @@ describe('nested tables: what is saved and settled is what stands there', () => 
   })
 
   it.each(['accept', 'reject'] as const)(
+    '%s all keeps a retyped nested line in its commented paragraph',
+    async (mode) => {
+      const same = PLAIN.replace('Text', 'Same')
+      const { controller, parts, all } = await open('comment', (options) => ({
+        ...options,
+        bodyXml: outer(
+          table(struck, row(`<w:tc>${same}${options.bodyXml}${same}${PLAIN}</w:tc>` + cell('K2'))),
+        ),
+      }))
+      const td = controller.editor.view.dom.querySelectorAll('.doc-nested-table td')[2]!
+      const [first, mine, third] = [...td.children]
+      mine!.textContent = 'Same'
+      first!.remove()
+      third!.remove()
+      td.dispatchEvent(new Event('input', { bubbles: true }))
+      window.dispatchEvent(new Event('ai-docs-commit-tables'))
+      await all(mode)
+      const xml = (await parts())['word/document.xml']!
+      expect(xml).toMatch(
+        /<w:commentRangeStart [^>]+\/><w:r><w:t[^>]*>Same<\/w:t><\/w:r><w:commentRangeEnd /,
+      )
+      expect(xml).toContain('w:commentReference')
+    },
+  )
+
+  it.each(['accept', 'reject'] as const)(
     '%s all leaves the picture of a nested cell that was typed in on the page',
     async (mode) => {
       const typed = `<w:tc><w:p><w:r><w:t>Words</w:t></w:r>${/<w:r>.*<\/w:r>/.exec(IMAGE_PARAGRAPH_XML)![0]}</w:p></w:tc>`
