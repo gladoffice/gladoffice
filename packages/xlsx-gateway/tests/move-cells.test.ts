@@ -164,6 +164,27 @@ describe('a block of cells moved in the file', () => {
     })
   })
 
+  it("the app's cut is saved without a format that would read the sheet it left", async () => {
+    const format = (formula: string) =>
+      `<conditionalFormatting sqref="A1"><cfRule type="expression" priority="1"><formula>${formula}</formula></cfRule></conditionalFormatting>`
+    const cell = '<row r="1"><c r="A1"><v>7</v></c></row>'
+    const cut = {
+      kind: 'move-range',
+      from: area(0, 0),
+      to: area(1, 1),
+      toSheet: 'Report',
+    } as const
+    const own = await workbook({ Data: cell, Report: '' }, '', { Data: format('A1&gt;0') })
+    expect((await save(own, [on('Data', cut)])).xml['Report']).toContain('<formula>B2&gt;0<')
+    const other = await workbook({ Data: cell, Report: '' }, '', { Data: format('C1&gt;0') })
+    const { xml } = await save(other, [on('Data', cut)])
+    expect(xml['Report']).not.toContain('conditionalFormatting')
+    expect(xml['Report']).toContain('<c r="B2"><v>7</v></c>')
+    await expect(save(other, [on('Data', { ...cut, strict: true })])).rejects.toThrow(
+      'conditional format',
+    )
+  })
+
   it('qualifies only names scoped to the sheet the formula leaves', async () => {
     const file = await workbook(
       {

@@ -3534,7 +3534,13 @@ saves its drawing and undoes`;
   and links along, including its single-cell XML mappings
   (`a mapped cell cut to another sheet keeps its mapping`, `move-save.test.ts`). A formula it carries qualifies the old sheet's local names with that
   sheet's name and leaves workbook names alone (`a formula taken to another sheet keeps its
-original local names`, `names-like-functions.test.ts`). Its rules go and its notes stay on the old sheet. The grid refuses a move
+original local names`, `names-like-functions.test.ts`). The save splits validations and conditional formats at the cut, replaces
+  destination rules inside the block and puts arriving formats after surviving ones.
+  Validation formulas that read another sheet use x14. A cut that would require a
+  new sheet reference in a plain conditional format is refused by the command line; the app's save
+  leaves that format out. Acceptance:
+  `a cut keeps validation bounds on the source and refuses a plain format across sheets`.
+  Notes stay on the old sheet. The grid refuses a move
   to another sheet if the cut contains a whole table or touches its headers or totals, including
   tables just created or on a duplicated sheet. Copy, Paste Special Values or Formats and cuts
   of body cells still work.

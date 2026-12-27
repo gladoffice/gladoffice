@@ -244,7 +244,10 @@ answer "not available headless … use the GladOffice app".
   source link or clears it when absent (`copyRange Paste All replaces and clears links`). Values paste computed results, formulas paste formulas and
   constants, both keep the target's formats; formats reset the target's formats and lay the
   source's, keeping its contents: a formula stays, in the grid and in the saved file, and
-  the selection, merges and conditional formats are left alone. The app's own Paste
+  the selection and merges are left alone. Headless Paste All replaces validation and
+  conditional formats, shifting relative references. Formats alone is refused headless.
+  Acceptance: `Paste All replaces rules and shifts relative bounds`,
+  `a cut across sheets splits rules and carries their references back`. The app's own Paste
   Special › Format (ribbon, context menu, paste options) keeps formulas the same way: every
   formats paste writes the styles as a local-only style mutation that Univer's formula
   controllers skip. Its undo is the same mutation from one snapshot per cell: the cell

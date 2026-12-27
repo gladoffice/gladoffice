@@ -63,6 +63,7 @@ export const SAVE_OPERATIONS = {
   'refresh-pivot': 'value',
   filter: 'value',
   hyperlink: 'value',
+  'copy-rules': 'format',
   'cell-format': 'format',
   'set-row-size': 'format',
   'set-col-size': 'format',

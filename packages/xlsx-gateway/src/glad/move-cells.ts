@@ -9,7 +9,7 @@ import { insertSparklineGroups } from '../gateway/xlsx-sparkline'
 import { inferWorksheetAddresses } from '../gateway/xlsx-structure'
 import { editFormulaLocations, moveFormulaLocations } from './formula-locations'
 import { cellMover, moveFormula, offsetFormula, type Area, type Move } from './move-references'
-import { moveSheetParts } from './move-sheet'
+import { moveSheetParts, transferRules } from './move-sheet'
 import { leavingTable } from './table-references'
 import { moveOf, shiftCellArea, type CellMoveOp } from './sheet-positions'
 import { editSheetData } from './structure'
@@ -62,6 +62,11 @@ export function moveCells(
   op: CellMoveOp,
   tables: Tables = [],
 ): string[] {
+  if (op.kind === 'copy-rules') {
+    xmls.set(op.toSheet, transferRules(xmls.get(sheet)!, xmls.get(op.toSheet)!, op))
+    return [sheet, op.toSheet]
+  }
+  const source = xmls.get(sheet)!
   const after = tables.flatMap((table) => {
     const range = shiftCellArea(table.range, [op])
     return range ? [{ name: table.name, range }] : []
@@ -106,6 +111,8 @@ export function moveCells(
     xmls.set(name, moveSheetParts(moved, name, here, sends ? groups : undefined))
   }
   for (const name of receivers) {
+    if (move.kind === 'block' && move.toSheet !== sheet)
+      xmls.set(name, transferRules(source, xmls.get(name)!, move))
     for (const { to, cell } of placed) write(name, to.row, to.column, cell)
     // Excel's id of a group: its prefix may be unknown to this sheet, and the group left has it too
     const arrived = groups.join('').replace(/\sxr2:uid="[^"]*"/g, '')

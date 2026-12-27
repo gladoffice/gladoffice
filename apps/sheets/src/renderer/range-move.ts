@@ -48,6 +48,7 @@ function touched(sheetId: string, op: CellMoveOp): [string, Area][] {
       [op.toSheet ?? sheetId, op.to],
     ]
   if (op.kind === 'sort-rows') return [[sheetId, op.area]]
+  if (op.kind === 'copy-rules') return []
   const end = op.axis === 'row' ? { endRow: Infinity } : { endColumn: Infinity }
   return [[sheetId, { ...op.area, ...end }]]
 }

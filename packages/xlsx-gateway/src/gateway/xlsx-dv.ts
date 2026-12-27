@@ -336,7 +336,12 @@ function x14Entry(prepared: PreparedRule): string {
 /// carries conditional formatting and whose validation rules Excel ignores.
 /// An extension left without elements and an extLst left without extensions
 /// go away so deleted rules leave no husks.
-function reconcileX14DataValidations(xml: string, entriesXml: string): string {
+export function reconcileX14DataValidations(
+  xml: string,
+  entriesXml: string,
+  append = false,
+): string {
+  if (append) entriesXml = (xml.match(X14_DV_ENTRY_RE) ?? []).join('') + entriesXml
   if (entriesXml === '' && !/<x14:dataValidations\b/.test(xml)) return xml
   xml = removeX14DvBlocks(xml)
   if (entriesXml === '') return dropEmptyX14DvExt(xml)

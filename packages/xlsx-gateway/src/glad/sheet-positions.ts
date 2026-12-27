@@ -20,11 +20,19 @@ export const REMOVED_SHEET = 'GladOffice?removed?'
 /** Cells that move by themselves, not with whole rows or columns: the save takes the file's own
  *  cells along (move-cells.ts). */
 export type CellMoveOp =
+  | {
+      readonly kind: 'copy-rules'
+      readonly from: Area
+      readonly to: Area
+      readonly toSheet: string
+      readonly transpose: boolean
+    }
   /** a drag or a cut and paste; `to` has the size of `from`. `toSheet` when the block leaves the
    *  sheet; `into`: the sheets that get its cells when that is not just `toSheet` (copies made of
    *  either sheet afterwards) */
   | {
       readonly kind: 'move-range'
+      readonly strict?: boolean | undefined
       readonly from: Area
       readonly to: Area
       readonly toSheet?: string | undefined
@@ -39,7 +47,13 @@ export type CellMoveOp =
   /** `rows[i]` is the row whose cells now stand in `area.startRow + i` */
   | { readonly kind: 'sort-rows'; readonly area: Area; readonly rows: readonly number[] }
 
-const CELL_MOVES = new Set(['move-range', 'insert-cells', 'delete-cells', 'sort-rows'])
+const CELL_MOVES = new Set([
+  'copy-rules',
+  'move-range',
+  'insert-cells',
+  'delete-cells',
+  'sort-rows',
+])
 export const isCellMove = (op: { readonly kind: string }): op is CellMoveOp =>
   CELL_MOVES.has(op.kind)
 
@@ -73,7 +87,11 @@ export function runsOf(
 export const sheetsOf = ({ sheetName, ops }: SheetStructuralOps): string[] => [
   sheetName,
   ...ops.flatMap((op) =>
-    op.kind === 'move-range' ? (op.into ?? (op.toSheet ? [op.toSheet] : [])) : [],
+    op.kind === 'copy-rules'
+      ? [op.toSheet]
+      : op.kind === 'move-range'
+        ? (op.into ?? (op.toSheet ? [op.toSheet] : []))
+        : [],
   ),
 ]
 
@@ -103,6 +121,7 @@ export function moveOf(op: StructuralOp, sheet: string): Move | null {
     case 'move-range':
       return {
         kind: 'block',
+        strict: op.strict,
         sheet,
         from: op.from,
         toSheet: op.toSheet ?? sheet,

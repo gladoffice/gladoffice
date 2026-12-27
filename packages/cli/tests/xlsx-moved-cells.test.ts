@@ -500,3 +500,137 @@ it('moveRange finds links and notes that rows inserted before it in the batch sh
   ])
   expect(strFromU8(zip[rels.replace('sheet1', 'sheet2')]!)).toContain(comments[0]!.slice(3))
 })
+
+async function ruledBook() {
+  const file = await book(tempDir(), [
+    [15, 2, 20],
+    [3, 4, 5],
+  ])
+  await applied(file, [{ op: 'addSheet', name: 'More' }])
+  const zip = unzipSync(readFileSync(file))
+  const rules =
+    '<conditionalFormatting sqref="B1:B2"><cfRule type="expression" priority="1" stopIfTrue="1"><formula>C1&gt;0</formula></cfRule></conditionalFormatting><dataValidations count="1"><dataValidation type="whole" sqref="A1:A2"><formula1>C1</formula1><formula2>$C$1</formula2></dataValidation></dataValidations>'
+  zip[SHEET] = strToU8(strFromU8(zip[SHEET]!).replace('</sheetData>', '</sheetData>' + rules))
+  writeFileSync(file, zipSync(zip))
+  return file
+}
+
+it('a cut across sheets splits rules and carries their references back', async () => {
+  const file = await ruledBook()
+  const move = {
+    op: 'moveRange',
+    sourceSheet: 'table',
+    sheet: 'More',
+    source: 'A1:C1',
+    target: 'B1',
+  }
+  await applied(file, [move])
+  const dest = await part(file, 'xl/worksheets/sheet2.xml')
+  expect(dest).toContain('<formula2>$D$1</formula2>')
+  expect(dest).toContain('sqref="C1"')
+  expect(dest).toContain('<formula>D1&gt;0</formula>')
+  expect(dest).toContain('stopIfTrue="1"')
+  await applied(file, [
+    { op: 'insertRows', sheet: 'More', row: 1, count: 1 },
+    { op: 'insertCols', sheet: 'More', column: 'A', count: 1 },
+  ])
+  expect(await part(file, 'xl/worksheets/sheet2.xml')).toContain('<formula2>$E$2</formula2>')
+  await applied(file, [
+    { op: 'deleteRows', sheet: 'More', row: 1, count: 1 },
+    { op: 'deleteCols', sheet: 'More', column: 'A', count: 1 },
+  ])
+  await applied(file, [
+    { ...move, sourceSheet: 'More', sheet: 'table', source: 'B1:D1', target: 'A1' },
+  ])
+  const back = await part(file, SHEET)
+  expect(back).toContain('<formula>C1&gt;0</formula>')
+  expect(back).toContain('<formula2>$C$1</formula2>')
+})
+
+it('Paste All replaces rules and shifts relative bounds', async () => {
+  const file = await ruledBook()
+  const copy = { op: 'copyRange', source: 'A1:B1', target: 'G2', paste: 'all' }
+  await applied(file, [copy])
+  const dest = await part(file, SHEET)
+  expect(dest).toContain('<formula1>I2</formula1><formula2>$C$1</formula2>')
+  expect(dest).toContain('<formula>I2&gt;0</formula>')
+  expect(dest).toContain('priority="2"')
+  await applied(file, [{ ...copy, source: 'D1:E1' }])
+  expect(await part(file, SHEET)).not.toContain('I2')
+})
+
+it('carries list validation and extended icon sets across sheets', async () => {
+  const file = await ruledBook()
+  const zip = unzipSync(readFileSync(file))
+  const extra =
+    '<extLst><ext uri="{78C0D931-6437-407D-A8EE-F0AAD7539E65}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:conditionalFormattings><x14:conditionalFormatting xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"><x14:cfRule type="iconSet" priority="2" id="{22222222-2222-2222-2222-222222222222}"><x14:iconSet iconSet="3Stars"><x14:cfvo type="percent"><xm:f>0</xm:f></x14:cfvo></x14:iconSet></x14:cfRule><xm:sqref>C1:C2</xm:sqref></x14:conditionalFormatting></x14:conditionalFormattings></ext><ext uri="{CCE6A557-97BC-4b89-ADB6-D9C93CAAB3DF}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:dataValidations xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main" count="1"><x14:dataValidation type="list"><x14:formula1><xm:f>More!$G$1:$G$3</xm:f></x14:formula1><xm:sqref>C1:C2</xm:sqref></x14:dataValidation></x14:dataValidations></ext></extLst>'
+  zip[SHEET] = strToU8(strFromU8(zip[SHEET]!).replace('</worksheet>', () => extra + '</worksheet>'))
+  writeFileSync(file, zipSync(zip))
+  await applied(file, [
+    { op: 'moveRange', sourceSheet: 'table', sheet: 'More', source: 'A1:C2', target: 'B2' },
+  ])
+  const dest = await part(file, 'xl/worksheets/sheet2.xml')
+  expect(dest.match(/<xm:sqref>D2:D3/g)).toHaveLength(2)
+  expect(dest).toContain('More!$G$1:$G$3')
+  expect(dest).toContain('3Stars')
+})
+
+it('a cut keeps validation bounds on the source and refuses a plain format across sheets', async () => {
+  const file = await ruledBook()
+  const move = {
+    op: 'moveRange',
+    sheet: 'More',
+    sourceSheet: 'table',
+    source: 'A1:A2',
+    target: 'D1',
+  }
+  await applied(file, [move])
+  const dest = await part(file, 'xl/worksheets/sheet2.xml')
+  expect(dest).toMatch(/<xm:f>'?table'?!C1<\/xm:f>/)
+  expect(dest).toMatch(/<xm:f>'?table'?!\$C\$1<\/xm:f>/)
+  const before = readFileSync(file)
+  const result = await apply(file, [{ ...move, source: 'B1:B2' }])
+  expect(result.code).not.toBe(0)
+  expect(result.stdout).toContain('conditional format')
+  expect(readFileSync(file)).toEqual(before)
+})
+
+it.each(['formulas', 'values'])('Paste %s keeps destination rules', async (paste) => {
+  const file = await ruledBook()
+  await applied(file, [{ op: 'copyRange', source: 'D1:E1', target: 'A1', paste }])
+  const xml = await part(file, SHEET)
+  expect(xml).toContain('sqref="A1:A2"')
+  expect(xml).toContain('sqref="B1:B2"')
+})
+
+it('a cut replaces only covered rules and keeps both halves of a data bar behind surviving formats', async () => {
+  const file = await ruledBook()
+  const zip = unzipSync(readFileSync(file))
+  const id = '{00000000-0000-0000-0000-0000000000A1}'
+  const bar =
+    '<conditionalFormatting sqref="A1:A2"><cfRule type="dataBar" priority="2"><dataBar><cfvo type="min"/><cfvo type="max"/><color rgb="FF638EC6"/></dataBar>' +
+    `<extLst><ext uri="{B025F937-C7B1-47D3-B67F-A62EFF666E3E}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:id>${id}</x14:id></ext></extLst></cfRule></conditionalFormatting>`
+  const ext = `<extLst><ext uri="{78C0D931-6437-407D-A8EE-F0AAD7539E65}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:conditionalFormattings><x14:conditionalFormatting xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"><x14:cfRule type="dataBar" id="${id}"><x14:dataBar gradient="0"><x14:cfvo type="autoMin"/><x14:cfvo type="autoMax"/></x14:dataBar></x14:cfRule><xm:sqref>A1:A2</xm:sqref></x14:conditionalFormatting></x14:conditionalFormattings></ext></extLst>`
+  zip[SHEET] = strToU8(
+    strFromU8(zip[SHEET]!)
+      .replace('<dataValidations', bar + '<dataValidations')
+      .replace('</worksheet>', ext + '</worksheet>'),
+  )
+  const more = 'xl/worksheets/sheet2.xml'
+  const old =
+    '<conditionalFormatting sqref="C2:C4"><cfRule type="expression" priority="1"><formula>E2</formula></cfRule></conditionalFormatting><dataValidations count="1"><dataValidation type="whole" sqref="B2:B4"><formula1>7</formula1></dataValidation></dataValidations>'
+  zip[more] = strToU8(strFromU8(zip[more]!).replace('</worksheet>', old + '</worksheet>'))
+  writeFileSync(file, zipSync(zip))
+  await applied(file, [
+    { op: 'moveRange', sourceSheet: 'table', sheet: 'More', source: 'A1:C2', target: 'B2' },
+  ])
+  const dest = await part(file, more)
+  expect(dest).toContain('sqref="C4"')
+  expect(dest).toContain('<formula>E4</formula>')
+  expect(dest).toContain('sqref="B4"')
+  expect(dest).toContain('priority="2" stopIfTrue="1"')
+  expect(dest).toContain('type="dataBar" priority="3"')
+  expect(dest).toContain(`<x14:id>${id}</x14:id>`)
+  expect(dest).toContain(`<x14:cfRule type="dataBar" id="${id}">`)
+  expect(dest).toContain('<xm:sqref>B2:B3</xm:sqref>')
+})

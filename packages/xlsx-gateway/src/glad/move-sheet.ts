@@ -15,6 +15,7 @@ import { applyRowVisibilityState } from '../gateway/xlsx-filter'
 import { StructuralShiftError } from '../gateway/xlsx-structure'
 import {
   areasOf,
+  copiedRule,
   cellMover,
   moveFormula,
   moveLocation,
@@ -27,9 +28,11 @@ import {
   type Move,
   type Rule,
 } from './move-references'
-import { sameSheetName } from './sheet-references'
-import { sheetChildren } from './sheet-children'
-import { moveExactRanges } from './sheet-positions'
+import { sameSheetName, scanSheetReferences } from './sheet-references'
+import { listBars } from './data-bar'
+import { reconcileX14DataValidations } from '../gateway/xlsx-dv'
+import { placeSheetChild, sheetChildren } from './sheet-children'
+import { moveOf, moveExactRanges, type CellMoveOp } from './sheet-positions'
 
 type MoveRef = (ref: string, sheet: string, move: Move) => string | null
 
@@ -156,11 +159,11 @@ export function moveSheetParts(
   outgoing?: string[],
 ): string {
   const lands = move.kind === 'block' && sameSheetName(sheet, move.toSheet)
-  return aroundCells(worksheetXml, (xml) =>
-    lands || sameSheetName(sheet, move.sheet) || /!|<dataRef/.test(xml)
-      ? ownIds(elementAfter(xml, treeOf(xml), sheet, move, outgoing).join(''))
-      : xml,
-  )
+  return aroundCells(worksheetXml, (xml) => {
+    if (!lands && !sameSheetName(sheet, move.sheet) && !/!|<dataRef/.test(xml)) return xml
+    const edited = ownIds(elementAfter(xml, treeOf(xml), sheet, move, outgoing).join(''))
+    return move.kind === 'block' && move.toSheet !== move.sheet ? qualifiedRules(edited) : edited
+  })
 }
 
 export function receivedMappings(
@@ -177,6 +180,104 @@ export function receivedMappings(
   const kept = moveSheetParts(dest, toSheet, move)
   const at = treeOf(kept).children[0]!.contentEnd
   return kept.slice(0, at) + cells + kept.slice(at)
+}
+
+function qualifiedRules(xml: string) {
+  const extra: string[] = []
+  const kept = xml.replace(/<dataValidations\b[^>]*>[\s\S]*?<\/dataValidations>/, (section) => {
+    const left = section.replace(
+      /<dataValidation\b[^>]*?(?:\/>|>[\s\S]*?<\/dataValidation>)/g,
+      (entry) => {
+        const node = treeOf(entry).children[0]!
+        if (!formulasIn(node).some((p) => qualified(p.text))) return entry
+        const ref = attributesOf(node.tag).get('sqref')!
+        extra.push(
+          entry
+            .replace('<dataValidation', '<x14:dataValidation')
+            .replace(/\ssqref="[^"]*"/, '')
+            .replace(
+              /<formula([12])>(.*?)<\/formula\1>/gs,
+              '<x14:formula$1><xm:f>$2</xm:f></x14:formula$1>',
+            )
+            .replace(
+              '</dataValidation>',
+              () => `<xm:sqref>${escapeElementText(ref)}</xm:sqref></x14:dataValidation>`,
+            ),
+        )
+        return ''
+      },
+    )
+    const count = left.match(/<dataValidation\b/g)?.length
+    return count ? left.replace(/ count="\d+"/, ` count="${count}"`) : ''
+  })
+  return extra.length ? reconcileX14DataValidations(kept, extra.join(''), true) : xml
+}
+const qualified = (f: string) => scanSheetReferences(f).some((ref) => ref.qualifier)
+
+type Copy = Extract<CellMoveOp, { kind: 'copy-rules' }>
+type Block = Extract<Move, { kind: 'block' }>
+
+/** A plain conditional format cannot be taken along if it then reads another sheet. */
+function carriedRule(rule: Rule, move: Block, node: Node): Rule[] {
+  const parts = moveRule(rule, move.sheet, move, true)
+  const plain = rule.kind === 'format' && !node.children.some(({ local }) => local === 'sqref')
+  const crosses = ({ formulas }: Rule) =>
+    formulas.some((text, i) => qualified(text) && !qualified(rule.formulas[i]!))
+  if (!plain || !parts.some(crosses)) return parts
+  if (move.strict)
+    throw new StructuralShiftError(
+      'This cut would make a conditional format refer to another sheet. Move the cells it reads too, or use Excel.',
+    )
+  return parts.filter((part) => !crosses(part))
+}
+
+export function transferRules(source: string, dest: string, op: Copy | Block) {
+  const sent: string[] = []
+  aroundCells(source, (xml) => {
+    for (const node of descendants(treeOf(xml))) {
+      const kind = RULES.get(node.local)
+      if (kind)
+        sent.push(
+          ...rulesAfter(xml, node, kind, (rule) =>
+            op.kind === 'block'
+              ? carriedRule(rule, op, node)
+              : copiedRule(rule, op.from, op.to, op.transpose),
+          ),
+        )
+    }
+    return xml
+  })
+  return aroundCells(dest, (xml) => {
+    if (op.kind === 'copy-rules') {
+      const clear = moveOf({ ...op, kind: 'move-range', from: op.to }, '')!
+      xml = elementAfter(xml, treeOf(xml), op.toSheet, clear, 'clear').join('')
+    }
+    let priority = 0
+    for (const m of xml.matchAll(/<(?:x14:)?cfRule\b[^>]*?\spriority="(\d+)"/g))
+      priority = Math.max(priority, Number(m[1]))
+    const entries = sent.map((text) =>
+      text
+        .replace(/\s[\w.-]+:uid="[^"]*"/g, '')
+        .replace(/ priority="(\d+)"/g, (_, n) => ` priority="${priority + Number(n)}"`),
+    )
+    const group = (name: string) => entries.filter((text) => text.startsWith('<' + name)).join('')
+    const formats = group('conditionalFormatting')
+    if (formats) xml = placeSheetChild(xml, 'conditionalFormatting', formats)
+    xml = listBars(xml, group('x14:conditionalFormatting'))
+    const validations = group('dataValidation')
+    if (validations) {
+      const old = /<dataValidations\b[^>]*>([\s\S]*?)<\/dataValidations>/.exec(xml)
+      const body = (old?.[1] ?? '') + validations
+      const count = body.match(/<dataValidation\b/g)!.length
+      const section = `<dataValidations count="${count}">${body}</dataValidations>`
+      xml = old
+        ? xml.replace(old[0], () => section)
+        : placeSheetChild(xml, 'dataValidations', section)
+    }
+    const extra = group('x14:dataValidation')
+    if (extra) xml = reconcileX14DataValidations(xml, extra, true)
+    return ownIds(op.kind === 'block' ? qualifiedRules(xml) : xml)
+  })
 }
 
 /** The cells can be a hundred megabytes, and are read by others. */
@@ -242,7 +343,7 @@ function elementAfter(
   node: Node,
   sheet: string,
   move: Move,
-  outgoing?: string[] | 'carry',
+  outgoing?: string[] | 'carry' | 'clear',
 ): string[] {
   const { local } = node
   if (local === 'sparklineGroup' && Array.isArray(outgoing))
@@ -253,9 +354,11 @@ function elementAfter(
   if (stays && BY_THEMSELVES.has(move.kind)) return [text]
   const kind = RULES.get(local)
   if (kind) return rulesAfter(xml, node, kind, (rule) => moveRule(rule, sheet, move))
-  const tag = tagAfter(node, sheet, move)
+  const clear = outgoing === 'clear'
+  if (clear && local && local !== 'worksheet' && !LISTS.has(local)) return [text]
+  const tag = clear ? node.tag : tagAfter(node, sheet, move)
   if (tag === null) return []
-  if (node.text !== undefined && node.children.length === 0) {
+  if (!clear && node.text !== undefined && node.children.length === 0) {
     const carry = outgoing === 'carry' && move.kind === 'block'
     // The second pass keeps just the departing cells, using the same offsets as a local cut.
     if (carry && local === 'sqref' && moveRanges(node.text, sheet, move) !== null) return []

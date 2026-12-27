@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 919           |
 | pptx-ops     | `6f20ab6380`    | 46            |
 | pptx-render  | `6f20ab6380`    | 43            |
-| xlsx-gateway | `6f20ab6380`    | 2806          |
+| xlsx-gateway | `6f20ab6380`    | 2813          |
 | xlsx-engine  | `6f20ab6380`    | 7399          |
 | docx-engine  | `6f20ab6380`    | 3793          |
 
@@ -452,6 +452,8 @@ grows only its table`).
   formulas for the cell Excel counts from (`src/glad/cf-rules.ts`, `src/glad/file-formats.ts`,
   `src/glad/format-origin.ts`), and a data bar with its x14 half (`src/glad/data-bar.ts`).
   Test: `tests/file-formats.test.ts`.
+- `src/gateway/xlsx-dv.ts` exposes its x14 writer so cuts and copies can append validations
+  without losing existing entries. Test: `packages/cli/tests/xlsx-moved-cells.test.ts`.
 - `src/gateway/xlsx-dv.ts` (`appendDvRules`, `survivingX14Entries`): partial edits cut cells out of
   both forms of validation with `src/glad/move-references.ts`. Test: `packages/cli/tests/xlsx-gateway-ops.test.ts`.
 - `src/gateway/xlsx-dv.ts` (`prepareRule`), `src/glad/dsl-schemas.ts`: a list typed in Univer's

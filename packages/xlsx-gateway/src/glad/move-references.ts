@@ -4,6 +4,7 @@
 /// Text in, text out. References are read by sheet-references.ts; everything that is not a
 /// reference is copied as written, and a text with nothing to change comes back as it was.
 import { parameterPrefixes } from '@gladoffice/ooxml-repair/formulas'
+import { copySourceOffset } from './copy-range'
 import { columnIndex, columnLabel } from '../domain/cell-address'
 import {
   formatSheetQualifier,
@@ -52,6 +53,8 @@ export type Move =
   /** a block cut and pasted or dragged; what it lands on is overwritten */
   | {
       readonly kind: 'block'
+      /** refuse the move rather than leave a rule behind; the app's cut is done by its save */
+      readonly strict?: boolean | undefined
       readonly sheet: string
       readonly from: Area
       readonly toSheet: string
@@ -456,6 +459,29 @@ export function remainingRefs(refs: string[], blocks: readonly Area[]): string[]
   })
 }
 
+const taken = (areas: readonly Area[], from: Area) =>
+  areas.flatMap((area) => cutOut(area, from)).filter((area) => holds(from, area))
+
+export function copiedRule(rule: Rule, from: Area, to: Area, transpose: boolean): Rule[] {
+  const areas = areasOf(rule.ranges)
+  const place = (r: number, c: number) => {
+    const { row, column } = copySourceOffset({ transpose }, r - from.startRow, c - from.startColumn)
+    return cellAt(to.startRow + row, to.startColumn + column)
+  }
+  const parts = taken(areas, from).map((a) => ({
+    ...place(a.startRow, a.startColumn),
+    endRow: place(a.endRow, a.endColumn).endRow,
+    endColumn: place(a.endRow, a.endColumn).endColumn,
+  }))
+  if (!parts.length) return []
+  const base = ownCell(rule.kind, areas),
+    now = ownCell(rule.kind, parts)
+  const formulas = rule.formulas.map((f) =>
+    offsetInRule(f, now.startRow - base.startRow, now.startColumn - base.startColumn),
+  )
+  return [{ ...rule, ranges: parts.map(areaText).join(' '), formulas }]
+}
+
 /** A rule belongs to its cells: its ranges, cut where a move takes or covers only some of them. */
 function cutForMove(areas: readonly Area[], sheet: string, move: Move): readonly Area[] {
   const here = sameSheetName(sheet, move.sheet)
@@ -480,16 +506,21 @@ function cutForMove(areas: readonly Area[], sheet: string, move: Move): readonly
  * relative to its cells (scales, bars, duplicates) is never split. New cells inside a range go with
  * the ones above them.
  */
-export function moveRule(rule: Rule, sheet: string, move: Move): Rule[] {
+export function moveRule(rule: Rule, sheet: string, move: Move, carry = false): Rule[] {
+  const dest = carry && move.kind === 'block' ? move.toSheet : sheet
   const moved = (formulas: readonly string[]) =>
-    formulas.map((formula) => moveFormula(formula, sheet, move))
+    formulas.map((formula) => moveFormula(formula, sheet, move, dest))
   // a sort leaves the rules where they are
   if (move.kind === 'sort' || move.kind === 'rename' || move.kind === 'rename-name')
     return [{ ...rule, formulas: moved(rule.formulas) }]
   const own = areasOf(rule.ranges)
-  const old = cutForMove(own, sheet, move)
+  const old = carry && move.kind === 'block' ? taken(own, move.from) : cutForMove(own, sheet, move)
+  if (carry && !old.length) return []
   const cut = old.length === own.length ? rule.ranges : old.map(areaText).join(' ')
-  const ranges = moveRanges(cut, sheet, move)
+  const ranges =
+    carry && move.kind === 'block'
+      ? old.map((area) => areaText(areaAfter(area, move)!)).join(' ')
+      : moveRanges(cut, sheet, move)
   if (ranges === null) return []
   const now = areasOf(ranges)
   if (old.length === 0) return [{ ...rule, ranges }]
@@ -511,7 +542,7 @@ export function moveRule(rule: Rule, sheet: string, move: Move): Rule[] {
         const [fromRow, toRow] = rows.samples([startRow, endRow])
         const [fromColumn, toColumn] = columns.samples([startColumn, endColumn])
         const to = go(fromRow, fromColumn)
-        if (!to || !sameSheetName(to.sheet, sheet)) continue
+        if (!to || !sameSheetName(to.sheet, dest)) continue
         const { row, column } = to
         const was = inCell(fromRow, fromColumn)
         const own = moved(was)

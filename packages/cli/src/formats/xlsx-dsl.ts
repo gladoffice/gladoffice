@@ -624,6 +624,11 @@ export async function runWorkbookDsl(
           OP_REJECTED,
         )
       }
+      if (data?.op === 'copy_range' && !data.filterColumn && (data.paste ?? 'all') === 'all')
+        plan = {
+          ...plan,
+          structuralChanges: [...plan.structuralChanges, { op: data, label: 'Copy rules' }],
+        }
       plans.push(plan)
       try {
         tables.observe(op, op.sheetId as string | undefined, plan.structuralChanges)
@@ -791,7 +796,10 @@ export async function runWorkbookDsl(
         : ''
     if (isMoved(op)) {
       const source = namesById.get(op.sourceSheetId ?? op.sheetId)!
-      push(source, source === sheetName ? op.__move : { ...op.__move, toSheet: sheetName })
+      push(
+        source,
+        source === sheetName ? op.__move : { ...op.__move, toSheet: sheetName, strict: true },
+      )
       continue
     }
     if (isSorted(op)) {
@@ -804,6 +812,19 @@ export async function runWorkbookDsl(
       continue
     }
     switch (op.op) {
+      case 'copy_range':
+        push(
+          namesById.get(op.sourceSheetId ?? op.sheetId) ??
+            beforeNames.get(op.sourceSheetId ?? op.sheetId)!,
+          {
+            kind: 'copy-rules',
+            from: parseRange(op.source),
+            to: copyTargetBounds(op),
+            toSheet: sheetName,
+            transpose: !!op.transpose,
+          },
+        )
+        break
       case 'merge_cells':
         push(sheetName, { kind: 'merge-cells', range: parseRange(op.range) })
         break

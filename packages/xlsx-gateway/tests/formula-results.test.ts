@@ -534,6 +534,7 @@ describe('SAVE_OPERATIONS', () => {
       .map(([name]) => name)
     expect(format.sort()).toEqual(
       [
+        'copy-rules',
         'cell-format',
         'set-row-size',
         'set-col-size',
