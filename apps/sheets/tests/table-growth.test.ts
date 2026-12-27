@@ -12,10 +12,10 @@ import { madeWorkbook } from './helpers/edit-workbook'
 
 afterEach(closeWorkbooks)
 type Book = Awaited<ReturnType<typeof liveWorkbook>>
-const type = (b: Book, address: string, value: object) =>
+const type = (b: Book, address: string, value: object, sheet = 'Data') =>
   b.run('sheet.command.set-range-values', {
-    ...b.at('Data'),
-    range: b.sheet('Data').getRange(address).getRange(),
+    ...b.at(sheet),
+    range: b.sheet(sheet).getRange(address).getRange(),
     value,
     redoUndoId: address,
   })
@@ -213,4 +213,33 @@ it('grow a moved table and insert above its last row', async () => {
   await check(b, 'F2:G13', 4)
   for (let i = 0; i < 4; i++) await b.run('univer.command.redo')
   expect(areaText(tablesOn(b.state(), b.at('Data').subUnitId)[0]!.area!)).toBe('F2:G13')
+})
+
+it('a duplicate keeps the grown range when the source grows again', async () => {
+  const b = await liveWorkbook(withTable())
+  await type(b, 'A11', { v: 7 })
+  await b.run('sheet.command.copy-sheet', b.at('Data'))
+  await type(b, 'A12', { v: 8 })
+  const parts = unzipSync(await b.save())
+  expect(strFromU8(parts[tablePart(0)]!)).toContain('ref="A1:B12"')
+  expect(strFromU8(parts[tablePart(1)]!)).toMatch(/<table .*ref="A1:B11".*<autoFilter ref="A1:B11"/)
+})
+
+it('typing on a duplicate grows only its table', async () => {
+  const b = await liveWorkbook(withTable())
+  await b.run('sheet.command.copy-sheet', b.at('Data'))
+  const copy = b.runtime.univerAPI.getActiveWorkbook()!.getActiveSheet().getSheetName()
+  await type(b, 'A11', { v: 7 }, copy)
+  const parts = unzipSync(await b.save())
+  expect(strFromU8(parts[tablePart(0)]!)).toContain('ref="A1:B10"')
+  expect(strFromU8(parts[tablePart(1)]!)).toContain('ref="A1:B11"')
+})
+
+it('Undo of a duplicate keeps the grown source table', async () => {
+  const b = await growColumn()
+  await b.run('sheet.command.copy-sheet', b.at('Data'))
+  await b.run('univer.command.undo')
+  const parts = unzipSync(await b.save())
+  expect(strFromU8(parts[tablePart(0)]!)).toMatch(/ref="A1:C10".*name="Column1"/)
+  expect(parts[tablePart(1)]).toBeUndefined()
 })

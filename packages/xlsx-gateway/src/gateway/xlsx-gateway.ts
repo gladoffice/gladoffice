@@ -1311,6 +1311,7 @@ export async function planCellEditsToXlsx(
           touchedEntries,
         )
   const additionPaths = new Map(additions.map((addition) => [addition.name, addition.path]))
+  const copiedTableNames = new Map<string, ReadonlyMap<string, string>>()
   for (const [index, addition] of additions.entries()) {
     const sourceSheetName = sheetPlan?.additions[index]?.sourceSheetName
     if (sourceSheetName === undefined) continue
@@ -1333,6 +1334,7 @@ export async function planCellEditsToXlsx(
       tableAdditions,
     )
     if (parts.droppedPrinterSettings) cloneXml = stripPageSetupRelIds(cloneXml)
+    copiedTableNames.set(addition.name, parts.tableNames)
     cloneXml = renameTablesInWorksheet(cloneXml, parts.tableNames)
     cloneXml = ours.sparklinesOfCopy(cloneXml, sourceSheetName, addition.name)
     if (parts.relsXml !== null) pkg.add(relsPathFor(addition.path), parts.relsXml)
@@ -1886,7 +1888,10 @@ export async function planCellEditsToXlsx(
 
   await ours.applyTableGrowth(
     pkg,
-    tableGrowth,
+    tableGrowth.map((edit) => ({
+      ...edit,
+      name: copiedTableNames.get(edit.sheetName)?.get(edit.name) ?? edit.name,
+    })),
     async (name) => additionPaths.get(name) ?? (await resolveWorksheetPath(pkg, name)),
     touchedEntries,
   )

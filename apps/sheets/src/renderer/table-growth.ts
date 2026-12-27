@@ -137,15 +137,20 @@ export function edgeGrowth(
             area: range,
             columnNames: undo ? original.columnNames : [...original.columnNames, ...appendColumns],
           })
-        else if (undo) journal.tableGrowth.pop()
-        else
-          journal.tableGrowth.push({
-            sheetId,
+        else if (undo) {
+          const steps = journal.tableGrowth.get(sheetId)!
+          steps.pop()
+          if (!steps.length) journal.tableGrowth.delete(sheetId)
+        } else {
+          const steps = journal.tableGrowth.get(sheetId) ?? []
+          steps.push({
             name,
             after: lastOperation(),
             rows: appendRows,
             columns: appendColumns.length,
           })
+          journal.tableGrowth.set(sheetId, steps)
+        }
         if (live) {
           const operationType = undo ? 'delete' : 'insert'
           const rowColOperation = { operationType, rowColType, index, count, columnsJson }

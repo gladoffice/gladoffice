@@ -42,7 +42,7 @@ function placeNow(
     const column = range.startColumn + at
     return { ...range, startColumn: column, endColumn: column } as Area | null
   })
-  const growth = tableGrowth.filter((g) => g.sheetId === sheetId && g.name === name)
+  const growth = (tableGrowth.get(sheetId) ?? []).filter((g) => g.name === name)
   for (const op of [...(structuralOps.get(sheetId) ?? []), null]) {
     while (area && growth.length && (!op || growth[0]!.after < timeOf(op))) {
       const step = growth.shift()!
@@ -76,8 +76,7 @@ const fileTables = ({ file, editJournal }: LazyWorkbookState, source?: string, s
 // The gateway applies growth after all structural edits.
 export function toSaveTableGrowth(runtime: UniverRuntime, state: LazyWorkbookState) {
   const journal = state.editJournal
-  const sheets = new Set(journal.tableGrowth.map((g) => g.sheetId))
-  return [...sheets].flatMap((sheetId) =>
+  return [...journal.tableGrowth.keys()].flatMap((sheetId) =>
     fileTables(state, resolveDuplicateSource(journal, sheetId), sheetId).flatMap(
       ({ name, range, area, headers, known }) => {
         if (!area) return []

@@ -241,11 +241,15 @@ export interface EditJournal {
   /// Edits to visuals already in the file, keyed by visual id: an anchor
   /// rewrite (move/resize) or a removal, located by (drawingPath, index).
   readonly visualEdits: Map<string, VisualEditEntry>
-  readonly tableGrowth: (Pick<WorkbookTableAdd, 'sheetId' | 'name'> & {
-    after: number
-    rows: number
-    columns: number
-  })[]
+  readonly tableGrowth: Map<
+    string,
+    {
+      name: string
+      after: number
+      rows: number
+      columns: number
+    }[]
+  >
   /// Tables created this session; the save writes each as a new xl/tables
   /// part registered on its worksheet.
   readonly tableAdds: WorkbookTableAdd[]
@@ -381,7 +385,7 @@ export function createEditJournal(): EditJournal {
     visualAdds: [],
     visualEdits: new Map(),
     tableAdds: [],
-    tableGrowth: [],
+    tableGrowth: new Map(),
     pivotAdds: [],
     sparklineAdds: [],
     sheets: {
@@ -554,6 +558,7 @@ function copyMoves(journal: EditJournal, sheetId: string, source: string): void 
   }
   copy(journal.structuralOps)
   copy(journal.arrivals)
+  copy(journal.tableGrowth)
 }
 
 export function recordSheetInsert(

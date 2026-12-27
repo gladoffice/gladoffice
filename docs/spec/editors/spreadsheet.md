@@ -3555,8 +3555,12 @@ original local names`, `names-like-functions.test.ts`). Its rules go and its not
   separate Undo step. Totals stop downward growth. Data, merges, tables and PivotTables block it.
   A formula below that reads the table stays outside it. Later moves act on the grown area.
   The save appends only the remaining difference after moves, using the current headers.
+  A duplicate takes each file table's range at the time of copying. Later growth stays on the
+  sheet where the entry was made.
   Only grid entries grow tables. A new column takes its header text or the first free ColumnN.
   Acceptance (table-growth.test.ts): `typing grows a table and Undo keeps the entry`,
+  `a duplicate keeps the grown range when the source grows again`,
+  `typing on a duplicate grows only its table`, `Undo of a duplicate keeps the grown source table`,
   `a session table takes a header and names the next column`, `paste grows by two rows`,
   `totals and occupied edges stop growth`, `file columns grow only across empty cells`,
   `delete the grown row`, `insert above the grown row`, `insert in the middle`, `delete in the middle`,
