@@ -125,6 +125,9 @@ export const workbookRangeResultSchema = z
           .optional(),
         printGridlines: z.boolean().optional(),
         printHeadings: z.boolean().optional(),
+        horizontalCentered: z.boolean().optional(),
+        verticalCentered: z.boolean().optional(),
+        overThenDown: z.boolean().optional(),
         /// Excel-encoded odd header/footer (&L/&C/&R sections, field codes).
         oddHeader: z.string().min(1).max(500).optional(),
         oddFooter: z.string().min(1).max(500).optional(),

@@ -119,7 +119,10 @@ interface PdfPageVariant {
 
 /// A rendered print job: the renderer lays the sheet out as HTML, the main
 /// process turns it into a PDF via a hidden window.
-export interface WorkbookExportPdfRequest {
+export interface WorkbookExportPdfRequest extends Pick<
+  WorkbookPagePrintSettings,
+  'horizontalCentered' | 'verticalCentered' | 'overThenDown'
+> {
   fileName: string
   html: string
   landscape: boolean

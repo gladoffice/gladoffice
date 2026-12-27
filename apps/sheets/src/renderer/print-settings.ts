@@ -6,12 +6,12 @@
  * pageMargins / printOptions / headerFooter plus the workbook-level
  * _xlnm.Print_Area / _xlnm.Print_Titles defined names).
  */
-import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { columnIndex, columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookPagePrintSettings } from '../shared/desktop-api'
 import type { HeaderFooterParts, PageSetupJournalState, StructuralJournalOp } from './edit-journal'
 import { regionPaperSize } from './paper-sizes'
 import type { LazyWorkbookState } from './univer-state'
-import { fileRangeToScreenRange, fileToScreen } from './view-transform'
+import { fileRangeToScreenRange, fileToScreen, spanEnvelope } from './view-transform'
 
 export interface PrintMargins {
   readonly left: number
@@ -35,7 +35,11 @@ export type HeaderFooterPictureSlot = NonNullable<
 >[number]
 
 /// Concrete values the print layout consumes; every field resolved.
-export interface EffectivePageSetup {
+export interface EffectivePageSetup extends Pick<
+  WorkbookPagePrintSettings,
+  'horizontalCentered' | 'verticalCentered' | 'overThenDown'
+> {
+  readonly titleColumns?: { start: number; end: number } | null
   readonly orientation: 'portrait' | 'landscape'
   /// OOXML paper-size code.
   readonly paperSize: number
@@ -207,6 +211,10 @@ export function resolveEffectivePageSetup(
     margins,
     printGridlines: journal.printGridlines ?? file?.printGridlines ?? false,
     printHeadings: journal.printHeadings ?? file?.printHeadings ?? false,
+    horizontalCentered: file?.horizontalCentered,
+    verticalCentered: file?.verticalCentered,
+    overThenDown: file?.overThenDown,
+    titleColumns: journal.printTitles === null ? null : printTitleColumns(names?.printTitles, ops),
     printAreas: printArea,
     printTitles,
     header,
@@ -294,7 +302,22 @@ export function printAreasFromFormula(formula: string | undefined): string[] {
   return areas
 }
 
-/// `'S'!$1:$2` → '1:2'; column-repeat parts are skipped (unsupported), spans
+function printTitleColumns(formula: string | undefined, ops: readonly StructuralJournalOp[]) {
+  if (!formula) return null
+  for (const part of splitAreas(formula)) {
+    const match = /^([A-Z]{1,3}):([A-Z]{1,3})$/i.exec(plainReference(part))
+    if (match)
+      return spanEnvelope(
+        ops,
+        'column',
+        { start: columnIndex(match[1]!), end: columnIndex(match[2]!) },
+        true,
+      )
+  }
+  return null
+}
+
+/// `'S'!$1:$2` → '1:2'; spans
 /// beyond the layout's 21-row title cap are dropped.
 export function printTitleRowsFromFormula(formula: string | undefined): string | null {
   if (formula === undefined || formula === '') return null

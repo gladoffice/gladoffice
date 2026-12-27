@@ -73,7 +73,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
   - Assistant: a connection that goes silent waits until Stop
   - Music: MIDI import rounds note lengths to its grid and does not follow a program change inside a channel
   - PDF: Undo of an edit in rotated text draws the text anew
-  - Sheets: Undo of the first of two edits of one cell; `SUM(INDEX(SEQUENCE(…)))` and CHOOSECOLS in the grid answer #REF!; the command line leaves unions, intersections, calculated names and AGGREGATE over calculated arrays or filtered rows uncomputed; printing leaves out repeated columns, the order down or across, centring on the page and comments; tab-separated text with a line break inside quotes pastes as two rows
+  - Sheets: Undo of the first of two edits of one cell; `SUM(INDEX(SEQUENCE(…)))` and CHOOSECOLS in the grid answer #REF!; the command line leaves unions, intersections, calculated names and AGGREGATE over calculated arrays or filtered rows uncomputed; printing leaves out comments; tab-separated text with a line break inside quotes pastes as two rows
   - Slides and Design: of a pasted table the first 500 rows come in, without a word
   - Code & Text: decimals with more digits than a number holds are rounded between JSON and YAML
   - Video: words timed for karaoke in an ASS file leave out punctuation and line breaks

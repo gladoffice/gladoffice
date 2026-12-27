@@ -1840,7 +1840,10 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
       area, print titles, scaling and fit-to-page, headers and footers with their
       pictures, gridlines, headings, charts and pictures), then cut it into fixed
       paper-size pages (`src/web/print-pages.ts`): rows never split, the heading strip
-      and title rows repeat on every page, each print area starts a new page (the same
+      and title rows and columns repeat on every page. Visible title columns take
+      space on the left even outside the print area and count towards fit to width.
+      The file can centre each page of cells horizontally or vertically within the
+      margins, or both. Each print area starts a new page (the same
       rule as the fit-to-page scale, `pageStarts` in `print-scale.ts`), and the header
       and footer are filled in per page, with the first-page and even-page variants and
       the page number and count. In Print and Export PDF, `&F` includes the source file extension
@@ -1969,8 +1972,8 @@ user's reach the print, but not with fit to pages`.
     - The print layout keeps Excel's cell geometry (checked against Excel 2024's PDFs of
       `fixtures/sheets/02` and `03`, 2026-11-03): every column is exactly its sheet
       width (the table is as wide as its columns, so long text never widens a column);
-      columns that do not fit across the page go to further pages, down then over, as
-      Excel prints by default (each page shows whole columns; a column wider than the
+      columns that do not fit across the page go to further pages, down then over
+      by default or over then down when the file specifies it (each page shows whole columns; a column wider than the
       page gets a page of its own, cut at the margin); a text cell that is not wrapped
       runs on into empty neighbours as on screen (left-aligned and general text to the
       right, right-aligned to the left, centred both ways; up to the first cell with
@@ -1988,7 +1991,7 @@ user's reach the print, but not with fit to pages`.
       left edge plus the left padding (3pt), the indent and the text's width, or for
       centred text the cell's centre plus half the width; widths come from the grid's
       own measure (`FontCache`, each rich-text run in its own font). The added columns
-      are ordinary print columns: they paginate down then over like the others, so the
+      are ordinary print columns: they follow the same page order, so the
       text is clipped at the page's last whole column and its tail prints at the same
       place on the page to the right (02's 20 pt row: `lazy dog` on Excel's second page
       across). Fit-to-width scales the extended range. The used range always starts at
@@ -2101,7 +2104,9 @@ user's reach the print, but not with fit to pages`.
     `print pages fill in the page number and page count`,
     `first-page and even-page headers replace the default one`,
     `paper size follows the orientation`,
-    `columns that do not fit across the page print on further pages, down then over`;
+    `columns that do not fit across the page print on further pages, down then over`,
+    `file titles repeat at the left of centred pages in across-first order`,
+    `fit to width reserves title columns on each page`;
     `print-cells.test.ts` ›
     `the print table is exactly as wide as its columns`,
     `unwrapped text runs on into empty neighbours and stops at content`,

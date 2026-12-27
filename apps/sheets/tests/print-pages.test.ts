@@ -11,7 +11,7 @@ import {
   type PrintWorksheet,
 } from '../src/renderer/print-html'
 import { countPages, pageStarts } from '../src/renderer/print-scale'
-import type { EffectivePageSetup } from '../src/renderer/print-settings'
+import { resolveEffectivePageSetup, type EffectivePageSetup } from '../src/renderer/print-settings'
 import {
   buildPrintPages,
   gladofficeFamilies,
@@ -193,6 +193,55 @@ describe('buildPrintPages', () => {
       'Even',
       'Odd',
     ])
+  })
+
+  it('file titles repeat at the left of centred pages in across-first order', () => {
+    const saved = resolveEffectivePageSetup(
+      {},
+      {
+        paperSize: 9,
+        overThenDown: true,
+        horizontalCentered: true,
+        verticalCentered: true,
+      },
+      { printTitles: "'Q,1'!$A:$B,'Q,1'!$1:$1", printArea: "'Q,1'!$C$1:$I$4" },
+    )
+    const sheet = worksheet(4, [], 9)
+    sheet.getSheet = () => ({ getRowVisible: () => true, getColVisible: (c) => c !== 1 })
+    const request = buildSheetPrintPayload(sheet, { ...saved, rowBreaks: [2] }, 'Book', 'Q,1')
+    const doc = new DOMParser().parseFromString(request.html, 'text/html')
+    const printed = pages(buildPrintPages(doc, request, measure))
+    expect(printed).toHaveLength(4)
+    expect(printed.map((p) => p.querySelector('tbody td')?.textContent)).toEqual([
+      'R2C1',
+      'R2C1',
+      'R3C1',
+      'R3C1',
+    ])
+    expect(printed[1]!.querySelector('thead')?.textContent).toBe('R1C1R1C3R1C4R1C5R1C6R1C7R1C8R1C9')
+    expect(printed[1]!.querySelector<HTMLElement>('.sheet-page-window')!.style.width).toBe('100px')
+    const last = printed[3]!.querySelector<HTMLElement>('.sheet-page-band')!
+    expect(last.style.left).toBe('179.76px')
+    expect(last.style.top).toBe('459.12px')
+  })
+
+  it('fit to width reserves title columns on each page', () => {
+    const saved = resolveEffectivePageSetup(
+      {},
+      {
+        paperSize: 9,
+        fitToPage: true,
+        fitToWidth: 2,
+        fitToHeight: 0,
+      },
+      { printTitles: 'S!$A:$B' },
+    )
+    const request = buildSheetPrintPayload(worksheet(1, [], 13), saved, 'Book', 'S')
+    expect(request.scale).toBeCloseTo(659.52 / 800, 2)
+    const doc = new DOMParser().parseFromString(request.html, 'text/html')
+    const printed = pages(buildPrintPages(doc, request, measure))
+    expect(printed).toHaveLength(2)
+    expect(printed[1]!.querySelector<HTMLElement>('.sheet-page-window')!.style.width).toBe('200px')
   })
 
   it('columns that do not fit across the page print on further pages, down then over', () => {

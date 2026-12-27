@@ -741,6 +741,12 @@ pub struct PagePrintInfo {
     pub print_gridlines: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub print_headings: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub horizontal_centered: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub vertical_centered: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub over_then_down: bool,
     /// Excel-encoded odd header/footer text (&L/&C/&R sections, field codes).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub odd_header: Option<String>,

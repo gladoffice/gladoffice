@@ -246,7 +246,7 @@ function spanSegments(
 
 /// Bounding envelope of the surviving segments; null when none survive. May
 /// still span gaps between segments, but both ends sit on real survivors.
-function spanEnvelope(
+export function spanEnvelope(
   ops: readonly StructuralOp[],
   axis: Axis,
   span: Span,

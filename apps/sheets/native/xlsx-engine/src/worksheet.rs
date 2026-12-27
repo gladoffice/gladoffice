@@ -673,6 +673,10 @@ fn index_worksheet_xml<R: std::io::BufRead>(
             Event::Start(element) | Event::Empty(element)
                 if element.local_name().as_ref() == "printOptions" && !in_custom_sheet_views =>
             {
+                page_print.horizontal_centered =
+                    is_true(&attribute_value(&reader, &element, "horizontalCentered")?);
+                page_print.vertical_centered =
+                    is_true(&attribute_value(&reader, &element, "verticalCentered")?);
                 page_print.print_gridlines = attribute_value(&reader, &element, "gridLines")?
                     .is_some_and(|value| value == "1" || value == "true");
                 page_print.print_headings = attribute_value(&reader, &element, "headings")?
@@ -709,6 +713,8 @@ fn index_worksheet_xml<R: std::io::BufRead>(
             Event::Start(element) | Event::Empty(element)
                 if element.local_name().as_ref() == "pageSetup" && !in_custom_sheet_views =>
             {
+                page_print.over_then_down = attribute_value(&reader, &element, "pageOrder")?
+                    .is_some_and(|value| value == "overThenDown");
                 page_print.orientation = attribute_value(&reader, &element, "orientation")?
                     .filter(|value| value == "portrait" || value == "landscape");
                 page_print.paper_size = attribute_value(&reader, &element, "paperSize")?

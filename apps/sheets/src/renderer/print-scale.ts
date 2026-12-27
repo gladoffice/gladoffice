@@ -31,6 +31,7 @@ interface FitToPageInput {
   readonly fitToHeight: number
   /// The widest area (heading strip included).
   readonly contentWidthPt: number
+  readonly widths?: readonly PrintAreaHeights[]
   readonly areas: readonly PrintAreaHeights[]
 }
 
@@ -44,6 +45,14 @@ export function fitToPageScale(input: FitToPageInput): number {
   let scale = 1
   if (input.fitToWidth > 0 && input.contentWidthPt > 0 && input.printableWidthPt > 0) {
     scale = Math.min(scale, (input.printableWidthPt * input.fitToWidth) / input.contentWidthPt)
+    while (
+      scale > MIN_PRINT_SCALE &&
+      input.widths?.some(
+        (area) => pageStarts(area, input.printableWidthPt / scale).length > input.fitToWidth,
+      )
+    ) {
+      scale = Math.max(MIN_PRINT_SCALE, scale - SCALE_STEP)
+    }
   }
   if (input.fitToHeight > 0 && input.printableHeightPt > 0) {
     const areas = input.areas.filter(

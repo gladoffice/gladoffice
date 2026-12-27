@@ -45,10 +45,10 @@ export function linesBetween(start: number, end: number, shown: Shown): number[]
 }
 
 /// The cells of `area` that print: what the layout's limit counts.
-export function printedCells(area: PrintArea, shown: ShownLines): number {
+export function printedCells(area: PrintArea, shown: ShownLines, extraColumns = 0): number {
   return (
     linesBetween(area.startRow, area.endRow, shown.row).length *
-    linesBetween(area.startColumn, area.endColumn, shown.column).length
+    (linesBetween(area.startColumn, area.endColumn, shown.column).length + extraColumns)
   )
 }
 
