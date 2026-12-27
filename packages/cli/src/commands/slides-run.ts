@@ -439,7 +439,6 @@ async function replace(
     detail: {
       ...(dry ? { dry_run: true } : {}),
       slide: index,
-      // the slide is a new part: its id changes, the other slides keep theirs
       id: slideDurableId(opened.deck.slides[index]!),
       replaced_id: was,
       issues: r.warnings,
@@ -449,7 +448,7 @@ async function replace(
         : null,
       offPalette: r.stage?.offPalette ?? [],
       notes: stage.notes,
-      hint: 'the rebuilt slide and its elements have new ids (detail.id): run `gladoffice slides read` before targeting them',
+      hint: 'element ids may have changed: run `gladoffice slides read` before targeting them',
     },
   }
 }

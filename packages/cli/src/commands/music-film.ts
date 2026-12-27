@@ -140,7 +140,7 @@ export async function conform(
   const head = `${plan.bars.length} bar(s) at ${plan.tempo} BPM (an eighth ${s3(plan.pulse)} s), ${plan.grid} of ${anchors.length} anchor(s) on its grid, largest error ${Math.max(...plan.anchors.map((a) => Math.abs(a.errorMs)))} ms`
   if (!apply || !doc || !path)
     return {
-      summary: `${head}\n${planText(plan)}\n${plan.ops.length} op(s) in detail.ops: send them with music_apply, or run again with --apply`,
+      summary: `${head}\n${planText(plan)}\n${plan.ops.length} op(s) in detail.ops: send them with music_apply, or run again with ${ctx.mcp ? '`apply`' : '--apply'}`,
       detail,
     }
   const result = applyMusicOps(doc, plan.ops)
@@ -174,7 +174,7 @@ export async function conform(
     detail: {
       ...detail,
       check: { errors, warnings: issues.length - errors },
-      hint: 'write the notes and chords per bar with music_apply; `music read --timeline` shows the bar times',
+      hint: 'write the notes and chords per bar with music_apply; `gladoffice music read <file> --timeline` shows the bar times',
     },
   }
 }

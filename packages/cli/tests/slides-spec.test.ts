@@ -2,6 +2,14 @@
 // Modified by GladOffice.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import {
+  getElementLink,
+  openPptx,
+  readCustomShows,
+  savePptx,
+  setCustomShows,
+  setElementLink,
+} from '@gladoffice/pptx-engine'
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { rasterizePdf } from '../src/formats/slide-spec'
@@ -633,6 +641,14 @@ describe('gladoffice slides replace', () => {
     const out = join(dir, 'deck.pptx')
     expect((await run(['create', '--type', 'pptx', '--spec', pagesDir, '--out', out])).code).toBe(0)
 
+    const before = await openPptx(readFileSync(out))
+    const button = before.deck.slides[0]!.elements[0]!.id
+    const link = { kind: 'slide', slideIndex: 1 } as const
+    setElementLink(before, 0, button, link)
+    const shows = [{ id: 7, name: 'Short', slideIndexes: [1] }]
+    setCustomShows(before, shows)
+    writeFileSync(out, await savePptx(before))
+
     const fixed = join(pagesDir, '02.json')
     writeFileSync(
       fixed,
@@ -650,6 +666,9 @@ describe('gladoffice slides replace', () => {
     const texts = await slideTextsInOrder(out)
     expect(texts[0]).toContain('One')
     expect(texts[1]).toContain('Two, fixed')
+    const after = await openPptx(readFileSync(out))
+    expect(getElementLink(after, 0, after.deck.slides[0]!.elements[0]!.id)).toEqual(link)
+    expect(readCustomShows(after)).toEqual(shows)
     expect(texts[1]).not.toContain('>Two<')
     expect(texts[2]).toContain('Three')
 

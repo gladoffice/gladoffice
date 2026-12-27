@@ -75,7 +75,9 @@ function read(file: string | undefined, args: ParsedArgs, ctx: CommandContext): 
       `${basename(path)}: ${total} line(s), ${text.eol === '\r\n' ? 'CRLF' : 'LF'}` +
       `${text.bom ? ', BOM' : ''}${text.finalNewline ? '' : ', no final newline'}` +
       (shown.length ? `\n${numbered}` : '') +
-      (truncated ? `\n… ${to - last} more line(s): --range ${last + 1}-${to}` : ''),
+      (truncated
+        ? `\n… ${to - last} more line(s): ${ctx.mcp ? '`range`' : '--range'} ${last + 1}-${to}`
+        : ''),
     // the numbered lines are the human output; --json carries them as content[]
     ...(flagBool(args, 'json')
       ? {

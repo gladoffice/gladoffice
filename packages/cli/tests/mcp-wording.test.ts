@@ -11,7 +11,7 @@ import type { GuideDomain } from '../src/op-catalog'
 import { createContext, disposeContext, runJson, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
 import { resolveTools } from '../src/mcp/tools'
-import { commandToCall, mcpEnvelope, mcpErrorTerms, mcpWording } from '../src/mcp/wording'
+import { commandToCall, mcpEnvelope, mcpMessageTerms, mcpWording } from '../src/mcp/wording'
 import { IN_APP_TOOLS, outsideApp, surfaceVariant } from '../src/surface'
 import { appToolNames } from './app-tool-names'
 import { tempDir } from './helpers'
@@ -321,13 +321,13 @@ describe('guides and hints per surface', () => {
 
   it('mcp error wording leaves backtick spans alone', () => {
     const write = tools.find((t) => t.name === 'design_write')!
-    const worded = mcpErrorTerms(
+    const worded = mcpEnvelope(
       {
         message: 'pass --template, or lay out content with `design write --template <id>`',
         suggestion: 'run `x --force` or pass --force',
       },
-      write,
-      '/scratch',
+      tools,
+      mcpMessageTerms(write.params, '/scratch'),
     )
     expect(worded.message).toBe(
       'pass `template`, or lay out content with `design write --template <id>`',

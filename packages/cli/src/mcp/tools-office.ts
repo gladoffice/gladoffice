@@ -510,7 +510,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'slides',
     verb: 'replace',
     description:
-      'Rebuild one slide of a .pptx the staged flow built from a one-page spec file on disk; other slides keep their ids and content, the rebuilt one gets a new id (detail.id). deck_replace does this from an inline page.',
+      'Rebuild one slide of a .pptx the staged flow built from a one-page spec file on disk; slide ids and incoming links stay intact. deck_replace does this from an inline page.',
     positionals: [{ key: 'file', description: 'path of the .pptx' }],
     options: [
       { key: 'slide', kind: 'integer', description: '0-based slide to rebuild', required: true },

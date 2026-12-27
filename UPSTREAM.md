@@ -18,7 +18,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 264           |
-| pptx-engine  | `6f20ab6380`    | 749           |
+| pptx-engine  | `6f20ab6380`    | 770           |
 | pptx-ops     | `6f20ab6380`    | 40            |
 | pptx-render  | `6f20ab6380`    | 43            |
 | xlsx-gateway | `6f20ab6380`    | 2806          |
@@ -184,6 +184,8 @@ that no test misses. A whole engine takes hours.
 - Given up: our wording of the note on repeated headers; upstream's says the same.
 
 ### pptx-engine
+
+- `src/index.ts`: `mergeSlideFromSource` can replace a slide in its existing part so links and custom shows still reach it. Test in `packages/cli/tests/slides-spec.test.ts`.
 
 - `src/chart-workbook-read.ts` reads shared and inline chart headers through
   `@gladoffice/ooxml-repair/shared-strings` (`tests/chart-points-surface.test.ts`).

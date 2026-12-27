@@ -18,9 +18,7 @@ import {
   type PageSpec,
 } from '@gladoffice/pipelines/slides'
 import {
-  deleteSlide,
   mergeSlideFromPptx,
-  moveSlide,
   promoteSlideBackground,
   type OpenedPptx,
 } from '@gladoffice/pptx-engine'
@@ -388,17 +386,9 @@ export async function replaceSlideFromSpec(
     )
   }
   const built = await buildDeckPptx({ pages: [one.spec] }, specDeps(ctx, dirnameOf(source)))
-  // the rebuilt page keeps the replaced slide's layout, not the last slide's (often a back cover)
-  const merged = await mergeSlideFromPptx(opened, built.bytes, {
-    layoutFrom: opened.deck.slides[index],
-  })
+  const merged = await mergeSlideFromPptx(opened, built.bytes, { replaceIndex: index })
   if (!merged) throw new CliError(EXIT.conversion, `${source}: the built page could not be merged`)
   promoteSlideBackground(merged, opened.deck.size)
-  const last = opened.deck.slides.length - 1
-  if (last !== index) moveSlide(opened, last, index)
-  if (!deleteSlide(opened, index + 1)) {
-    throw new CliError(EXIT.conversion, `could not remove the old slide ${index}`)
-  }
   return {
     warnings: [...one.warnings, ...built.imageWarnings.map((w) => w.message)],
     imageFailures: built.imageFailures.map((f) => f.url),

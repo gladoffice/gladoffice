@@ -166,16 +166,32 @@ export function mcpWording(text: string, tools: ResolvedTool[]): string {
 }
 
 /** A result envelope with its hints, messages and guides in MCP wording (content untouched). */
-export function mcpEnvelope<T>(value: T, tools: ResolvedTool[], key = ''): T {
+export function mcpEnvelope<T>(
+  value: T,
+  tools: ResolvedTool[],
+  terms?: (text: string) => string,
+  key = '',
+): T {
   if (CONTENT_KEYS.has(key)) return value
-  if (typeof value === 'string')
-    return (
+  if (typeof value === 'string') {
+    const text =
       value.includes('gladoffice') || IN_APP_NAME.test(value) ? mcpWording(value, tools) : value
-    ) as T
-  if (Array.isArray(value)) return value.map((v) => mcpEnvelope(v, tools, key)) as T
+    const message = [
+      'message',
+      'suggestion',
+      'hint',
+      'note',
+      'notes',
+      'truncated',
+      'withheld',
+    ].includes(key)
+    return (terms && message ? terms(text) : text) as T
+  }
+  if (key && key !== 'detail' && key !== 'warnings') terms = undefined
+  if (Array.isArray(value)) return value.map((v) => mcpEnvelope(v, tools, terms, key)) as T
   if (value && typeof value === 'object')
     return Object.fromEntries(
-      Object.entries(value).map(([k, v]) => [k, mcpEnvelope(v, tools, k)]),
+      Object.entries(value).map(([k, v]) => [k, mcpEnvelope(v, tools, terms, k)]),
     ) as T
   return value
 }
@@ -183,19 +199,15 @@ export function mcpEnvelope<T>(value: T, tools: ResolvedTool[], key = ''): T {
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 /**
- * A command error as the MCP tool's caller sees it: a file the server wrote for an inline
+ * A command message as the MCP tool's caller sees it: a file the server wrote for an inline
  * parameter is that parameter's name (never the server's scratch path), and a command-line
  * flag of the tool is its parameter in backticks (`--force` → `force`).
  */
-export function mcpErrorTerms<T extends { message: string; suggestion?: string }>(
-  error: T,
-  tool: ResolvedTool,
-  scratchDir: string,
-): T {
+export function mcpMessageTerms(params: { option: string; key: string }[], scratchDir: string) {
   // the first parameter of an option names it (ops, not its ops_file alternative)
   const byOption = new Map<string, string>()
-  for (const p of tool.params) if (!byOption.has(p.option)) byOption.set(p.option, p.key)
-  const mode = tool.params.some((p) => p.key === 'mode')
+  for (const p of params) if (!byOption.has(p.option)) byOption.set(p.option, p.key)
+  const mode = params.some((p) => p.key === 'mode')
   const scratch = new RegExp(`${escapeRegExp(scratchDir)}[\\\\/][^\\s:"'\`]*`, 'g')
   const flags = (text: string) =>
     text
@@ -208,7 +220,7 @@ export function mcpErrorTerms<T extends { message: string; suggestion?: string }
         if (key) return `${lead}\`${key}\``
         return whole
       })
-  const words = (text: string) =>
+  return (text: string) =>
     text
       .replace(scratch, (path) => {
         // an inline parameter's file is <option>-<id>.<ext>; a named one keeps its file name
@@ -220,9 +232,4 @@ export function mcpErrorTerms<T extends { message: string; suggestion?: string }
       .split(/(`[^`]*`)/)
       .map((part, i) => (i % 2 ? part : flags(part)))
       .join('')
-  return {
-    ...error,
-    message: words(error.message),
-    ...(error.suggestion !== undefined ? { suggestion: words(error.suggestion) } : {}),
-  }
 }

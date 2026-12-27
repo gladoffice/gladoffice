@@ -205,7 +205,8 @@ import {
 } from './resource-cleanup'
 import { foreignPictureSlots } from './dgm-foreign-pres'
 import { cloneDiagramPart, diagramPaths, relTarget } from './dgm-write'
-import { appendRelationship } from './part-registry'
+import { addContentTypeOverride, appendRelationship } from './part-registry'
+import { dropUnusedAuthors } from './glad/comment-authors'
 import {
   DGM_LAYOUT_VERSION,
   dgmDrawingRelId,
@@ -3550,6 +3551,7 @@ export async function mergeSlideFromPptx(
 export interface MergeSlideOptions {
   /** Target slide whose layout the merged slide takes (default: the last slide) */
   layoutFrom?: Slide
+  replaceIndex?: number
 }
 
 /**
@@ -3640,13 +3642,21 @@ export function mergeSlideFromSource(
   const mediaByPath = new Map(source.media.map((m) => [m.path, m.bytes]))
 
   // Relative Target of an existing target slide's slideLayout (the appended slide reuses the same layout)
-  const anchorSlide = opts.layoutFrom ?? deck.slides[deck.slides.length - 1]
+  const { replaceIndex } = opts
+  const replaced = replaceIndex === undefined ? undefined : deck.slides[replaceIndex]!
+  const anchorSlide = replaced ?? opts.layoutFrom ?? deck.slides[deck.slides.length - 1]
   const layoutTarget = anchorSlide
     ? [...archive.readRels(anchorSlide.path).values()].find((r) => r.type.endsWith('/slideLayout'))
         ?.target
     : undefined
 
-  const newPath = nextSlidePath(archive)
+  // Incoming links, sections and custom shows refer to the existing part or its presentation entry.
+  const newPath = replaced?.path ?? nextSlidePath(archive)
+  if (replaced) {
+    removePartWithOwnedResources(archive, newPath)
+    dropUnusedAuthors(archive)
+    addContentTypeOverride(archive, newPath, SLIDE_CONTENT_TYPE)
+  }
   const newRelsLines: string[] = []
   let ridSeq = 0
   const nextRid = () => `rId${++ridSeq}`
@@ -3715,6 +3725,11 @@ export function mergeSlideFromSource(
     '</Relationships>'
   archive.entries.set(relsPathFor(newPath), Buffer.from(relsXml, 'utf8'))
 
+  if (replaceIndex !== undefined) {
+    const slide = parseSlideFromArchive(archive, newPath)
+    if (slide) deck.slides[replaceIndex] = slide
+    return slide
+  }
   // Register with the package: Content_Types Override + new sldId/rId in presentation.xml(.rels), inserted at the end
   return registerNewSlide(target, deck.slides.length - 1, newPath)
 }

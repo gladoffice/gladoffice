@@ -355,7 +355,7 @@ gets only names it can call (2026-10-28, MCP test pass: the MCP guides named
   `gladoffice …` command turned into its tool call, found from the tool table
   (`slides_check {"file":"deck/outline.json"}`; inline ops as `[…]` and deck specs as `{"pages":[…]}`), and the
   Docs assistant's `get_document_context` named `docs_read`. Document content (text,
-  cells, runs, HTML, Markdown) is never rewritten. A command tool's error names its
+  cells, runs, HTML, Markdown) is never rewritten. Errors and reading hints, including those from staged tools, name tool
   parameters, not the command's flags (`--force` → `` `force` ``), and the file the server
   wrote for an inline parameter by that parameter's name, never its scratch path
   (`words command errors in MCP terms: parameter names, never a scratch path`).
@@ -556,6 +556,7 @@ Fixed before the Alpha freeze (API review, 2026-11-19); `packages/cli/src/mcp/to
 - **Public text.** Tool descriptions, command help, guides and errors name no repository
   path, internal package or build step: a missing part is "not in this installation".
   "Atomic" is gone with the batch modes: a batch is strict by default, or best-effort.
+- **Deck output.** `deck_build` overwrites its default deck on rebuild. An explicit existing `out` requires `force: true` (`walks the deck stages in order and refuses to skip one`).
 - **Dry runs.** Besides every `*_apply`, the in-place writers `slides_replace`,
   `design_apply_template` and `design_write` take `dry_run` (CLI `--dry-run`): the same
   checks and report, `summary` starting "dry run:" and saying what it would do ("would
@@ -1939,6 +1940,7 @@ ids differed from the ids `slides read` shows. Decisions (agent Alpha pack, 2026
     `slides replace`); the merge (`mergeSlideFromPptx`, pptx-engine) carries the slide's
     chart parts with it, so a chart on any page lands (before, only media were carried and
     a chart after the first page was left without its part).
+- **Replacement.** `slides replace` and `deck replace` keep the slide part, id, order and incoming links, including custom shows. The old comments and notes go with the old content (`rebuilds one slide from its spec and leaves the others alone`).
 - **No silent drop.** An element of an unknown `type` (a `connector`, a `diagram`), or a
   chart or table that cannot be built as written (missing categories, a series of the
   wrong length, ragged rows, an unknown preset), is an error, not a dropped warning: the

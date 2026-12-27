@@ -287,7 +287,7 @@ async function apply(
       { ...detail, check: { ...check, new: fresh.slice(0, 10) } },
       {
         reason: 'op_rejected',
-        suggestion: withFontHint('fix the ops; `--dry-run` shows the verdict', fresh),
+        suggestion: withFontHint('fix the ops; --dry-run shows the verdict', fresh),
       },
     )
   const output = inPlaceOutput(args, ctx, path)

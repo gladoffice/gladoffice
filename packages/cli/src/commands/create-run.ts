@@ -74,7 +74,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   if (out && extname(out).toLowerCase() !== `.${type}`)
     throw new CliError(
       EXIT.usage,
-      `--out ${basename(out)}: create --type ${type} writes a .${type} file`,
+      `--out ${basename(out)}: this command writes a .${type} file`,
       undefined,
       { reason: 'invalid_argument', suggestion: `name the output .${type}` },
     )

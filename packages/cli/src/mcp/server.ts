@@ -28,7 +28,7 @@ import {
 import { API_VERSION, features, installedLibraries, type Libraries } from '../api-version'
 import { buildArgv, opsFileRefusal, resolveTools, toolShape, type ResolvedTool } from './tools'
 import { envelopeArgumentErrors, rivalParameters, strictInput, unknownParameters } from './strict'
-import { mcpEnvelope, mcpErrorTerms, mcpWording } from './wording'
+import { mcpEnvelope, mcpMessageTerms, mcpWording } from './wording'
 import { FEATURE_3D, FEATURE_BETA_FORMATS, FEATURE_SVG } from '@gladoffice/platform/features'
 
 // the 3D parts of the instructions, only with the 3D switch on (docs/spec/scene3d.md, Feature switch)
@@ -405,7 +405,7 @@ export async function createMcpServer(
           plainText: tool.plainText,
           ctx,
           tools,
-          tool,
+          params: tool.params,
         })
       },
     )
@@ -430,6 +430,10 @@ export async function createMcpServer(
         return toResult(outcome, {
           written,
           name: tool.name,
+          params: Object.keys(tool.shape).map((key) => ({
+            key,
+            option: key === 'index' ? 'slide' : key,
+          })),
           ctx,
           tools,
         })
@@ -496,15 +500,14 @@ async function toResult(
     plainText?: boolean
     ctx: McpContext
     tools: ResolvedTool[]
-    /** the command tool that ran: its errors are worded with its parameter names */
-    tool?: ResolvedTool
+    params?: { option: string; key: string }[]
     /** the files the call wrote: the only ones a remote client gets links for */
     written?: ReadonlySet<string>
   },
 ): Promise<CallToolResult> {
+  const terms = opts.params && mcpMessageTerms(opts.params, opts.ctx.scratchDir)
   if (outcome.error) {
-    const worded = mcpEnvelope({ ...outcome.error, tool: opts.name }, opts.tools)
-    const error = opts.tool ? mcpErrorTerms(worded, opts.tool, opts.ctx.scratchDir) : worded
+    const error = mcpEnvelope({ ...outcome.error, tool: opts.name }, opts.tools, terms)
     return {
       isError: true,
       content: [{ type: 'text', text: JSON.stringify(error) }],
@@ -516,7 +519,7 @@ async function toResult(
   const raw = outcome.ok
   const outputs =
     opts.ctx.mode === 'http' ? attachOutputs(raw, opts.ctx, opts.written ?? new Set()) : []
-  const ok = mcpEnvelope({ ...raw, tool: opts.name }, opts.tools)
+  const ok = mcpEnvelope({ ...raw, tool: opts.name }, opts.tools, terms)
   const content: CallToolResult['content'] = [
     { type: 'text', text: opts.plainText ? ok.summary : JSON.stringify(ok) },
     ...(ok.status === 'partial' ? [{ type: 'text' as const, text: partialSummary(ok) }] : []),
