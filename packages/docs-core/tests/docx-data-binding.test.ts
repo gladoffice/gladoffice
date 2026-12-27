@@ -778,6 +778,24 @@ it('replacing a date updates its metadata and mapped value', async () => {
   }
 })
 
+it('edited rich text loses its binding, whose stored text Word would show again', async () => {
+  const rich = (name: string, content: string, type: string) =>
+    bound(path(name), content, type).replace('<w:dataBinding', '<w15:dataBinding')
+  const bytes = await buildDocx({
+    bodyXml: rich(
+      'notes',
+      rich('terms', para('Eric White'), '<w:richText/>') + rich('other', para('Kept'), ''),
+      '<w15:repeatingSection/>',
+    ),
+    extraParts: store('<ns0:terms>Eric White</ns0:terms>'),
+  })
+  const xml = (await edit(bytes, replace)).part('word/document.xml')
+  expect(xml).toContain('Alex White')
+  expect(xml).not.toContain(path('terms'))
+  expect(xml).toContain(path('other'))
+  expect(xml).toContain(path('notes'))
+})
+
 it('tracked replacement writes the accepted text and Reject restores the bound value', async () => {
   const bytes = await buildDocx({
     bodyXml: '<w:p>' + bound(path('name'), nameRun) + '</w:p>',

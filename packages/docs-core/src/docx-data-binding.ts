@@ -164,7 +164,9 @@ function controls(xml: string, stores: Map<string, Store | null>): Control[] {
   let depth = 0
   let next = 0
   for (let m = sdt.exec(xml); m; m = sdt.exec(xml)) {
-    const binding = m[1]!.match(NAMES)?.find((name) => name.startsWith('<w:dataBinding')) ?? ''
+    // rich text is bound by w15's own element; a repeating section's is about its items, not its text
+    const bound = m[1]!.includes('<w15:repeatingSection') ? '<w:dataBinding' : ':dataBinding'
+    const binding = m[1]!.match(NAMES)?.find((name) => name.includes(bound)) ?? ''
     const from = m.index + m[0].length
     const to = contentEnd(xml, from)
     if (to < 0) continue
@@ -348,7 +350,7 @@ function dateValue(c: Control) {
 export const writeDataBindings: DocumentPass = async (source, pkg) => {
   if (!source.includes('<w:sdtPr') || !pkg.base) return source
   const xml = withoutCopies(source, pkg.base)
-  if (!/<w:(dataBinding|date|showingPlcHdr)\b/.test(pkg.base)) return xml
+  if (!/<w(?:15)?:(dataBinding|date|showingPlcHdr)\b/.test(pkg.base)) return xml
   const edits: [number, number, string][] = []
   const stores = xml.includes('<w:dataBinding')
     ? await loadStores(pkg)
