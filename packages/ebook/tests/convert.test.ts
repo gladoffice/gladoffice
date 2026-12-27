@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { strFromU8, unzipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it, vi } from 'vitest'
 import { toModel } from '../src/convert/model'
 import { writeEpub } from '../src/epub-write'
@@ -37,6 +37,22 @@ describe('convert', () => {
     expect(model.chapters[0]!.xhtml).toContain('href="chapter-2.xhtml#end"')
     expect(model.cover?.mediaType).toBe('image/png')
     expect(model.files.some((f) => f.mediaType === 'text/css')).toBe(true)
+  })
+
+  it('EPUB keeps page progression and chapter text direction', async () => {
+    const files = unzipSync(writeEpub(sampleBook()))
+    const opf = 'OEBPS/content.opf'
+    const chapter = 'OEBPS/chapter-1.xhtml'
+    files[opf] = strToU8(
+      strFromU8(files[opf]!).replace('<spine ', '<spine page-progression-direction="rtl" '),
+    )
+    files[chapter] = strToU8(strFromU8(files[chapter]!).replace('<html ', '<html dir="rtl" '))
+    const bytes = zipSync(files)
+    const book = await makeBook(new File([bytes.slice()], 'book.epub'))
+    const saved = writeEpub(await toModel(book, 'book.epub', bytes))
+    const reopened = await makeBook(new File([saved.slice()], 'saved.epub'))
+    expect(reopened.dir).toBe('rtl')
+    expect(strFromU8(unzipSync(saved)[chapter]!)).toContain('dir="rtl"')
   })
 
   it('a book becomes a DOCX with its chapters as headings', async () => {

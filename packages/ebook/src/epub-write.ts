@@ -92,6 +92,9 @@ function opf(book: Book, now: Date): string {
       return `<item id="${f.href === book.cover?.href ? 'cover-image' : `f${i + 1}`}" href="${x(f.href)}" media-type="${x(f.mediaType)}"${props}/>`
     }),
   ]
+  const progression = book.pageProgression
+    ? ` page-progression-direction="${book.pageProgression}"`
+    : ''
   const fixed = book.fixedLayout
     ? `<meta property="rendition:layout">pre-paginated</meta><meta property="rendition:spread">none</meta>`
     : ''
@@ -116,7 +119,7 @@ function opf(book: Book, now: Date): string {
     (book.cover ? `<meta name="cover" content="cover-image"/>` : '') +
     fixed +
     `</metadata><manifest>${items.join('')}</manifest>` +
-    `<spine toc="ncx">${book.chapters.map((_, i) => `<itemref idref="c${i + 1}"/>`).join('')}</spine>` +
+    `<spine toc="ncx"${progression}>${book.chapters.map((_, i) => `<itemref idref="c${i + 1}"/>`).join('')}</spine>` +
     `</package>\n`
   )
 }

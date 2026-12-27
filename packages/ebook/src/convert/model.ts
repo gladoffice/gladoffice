@@ -209,7 +209,11 @@ export async function toModel(
     chapters.push({
       href,
       title,
-      xhtml: xhtmlDocument(title, markup, { lang: language, stylesheets }),
+      xhtml: xhtmlDocument(title, markup, {
+        lang: language,
+        dir: body.getAttribute('dir') ?? doc.documentElement.dir,
+        stylesheets,
+      }),
     })
   }
 
@@ -246,6 +250,7 @@ export async function toModel(
     chapters,
     files,
     toc: contents,
+    ...(book.dir === 'rtl' || book.dir === 'ltr' ? { pageProgression: book.dir } : {}),
     ...(book.rendition?.layout === 'pre-paginated' ? { fixedLayout: true } : {}),
   }
 }

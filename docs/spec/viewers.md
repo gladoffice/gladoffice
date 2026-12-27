@@ -473,7 +473,8 @@ tab closed, reloaded or hidden right after a page turn keeps that place`).
 - **Save As**:
   - **EPUB**: our own writer (`packages/ebook/src/epub-write.ts`, DOM-free, on `fflate`):
     EPUB 3 with an EPUB 2 `toc.ncx`, `mimetype` first and stored, the cover, the table of
-    contents, a file per chapter. Passes `epubcheck`'s structural rules we test for
+    contents, a file per chapter. Page progression and chapter text direction survive
+    conversion (`EPUB keeps page progression and chapter text direction`). Passes `epubcheck`'s structural rules we test for
     (mimetype entry, container, package metadata, manifest and spine agreement, nav).
   - **AZW3**: our own KF8 writer (`packages/ebook/src/kf8-write.ts`, DOM-free), loaded
     only on Save As AZW3: PalmDB header, MOBI and EXTH headers (title, author, language,
@@ -666,6 +667,8 @@ Outlook stores beside it shows).
 - Headers (From, To, Cc, Date, Subject), the body (HTML sanitized and without remote
   content, in a sandboxed frame on the content origin; else plain text), and the
   attachments as a list.
+- Multipart parsing preserves line endings inside each part
+  (`multipart bodies and attachments keep their original line endings`).
 - **Bodies and parts** (2026-12-16 review): inside a `multipart/alternative` the first
   plain and the first HTML body are the two versions of one text (a blank plain version
   counts as none); outside one (a `multipart/mixed` with text before and after a photo)
