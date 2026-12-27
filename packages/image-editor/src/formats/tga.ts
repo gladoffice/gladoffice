@@ -34,7 +34,8 @@ export function decodeTga(bytes: Uint8Array): Pixels {
     else if (bits <= 16) {
       const v = u16(at)
       const five = (s: number) => (((v >> s) & 31) * 255 + 15) / 31
-      out.set([five(10), five(5), five(0), 255], to)
+      const transparent = bits === 16 && (descriptor & 15) === 1 && !(v & 0x8000)
+      out.set([five(10), five(5), five(0), transparent ? 0 : 255], to)
     } else out.set([bytes[at + 2]!, bytes[at + 1]!, bytes[at]!, bits === 32 ? bytes[at + 3]! : 255], to)
   }
 

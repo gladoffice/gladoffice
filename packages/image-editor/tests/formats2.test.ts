@@ -76,6 +76,16 @@ const box = (type: string, ...payload: number[][]) => {
 }
 
 describe('formats (full editor)', () => {
+  it('A 16-bit TGA keeps its declared alpha bit after an edit', () => {
+    const data = [0, 252, 31, 0, 0, 128]
+    const pixels = decodeTga(tga(2, 3, 1, 16, 0x21, data))
+    pixels.data.set([0, 255, 0, 255], 8)
+    expect([...decodeTga(encodeTga(pixels)).data]).toEqual([
+      255, 0, 0, 255, 0, 0, 255, 0, 0, 255, 0, 255,
+    ])
+    expect(decodeTga(tga(2, 3, 1, 16, 0x20, data)).data[7]).toBe(255)
+  })
+
   it('TGA round-trips the pixels, compressed and not, with and without alpha', () => {
     const solid = pattern(7, 5)
     const clear = pattern(7, 5, (x, y) => (x + y) * 20)

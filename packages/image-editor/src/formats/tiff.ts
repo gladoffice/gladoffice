@@ -30,11 +30,31 @@ export function decodeTiff(bytes: Uint8Array): Pixels {
   )
   if (!page) throw new Error('not a TIFF picture')
   UTIF.decodeImage(buffer, page)
-  const rgba = Number((page.t262 as number[] | undefined)?.[0]) === 5 ? cmykToRgba(page) : UTIF.toRGBA8(page)
+  const photo = (page.t262 as number[] | undefined)?.[0]
+  const alpha = (page.t338 as number[] | undefined)?.[0]
+  const bits = (page.t258 as number[] | undefined)?.[0]
+  const rgba = photo === 5 ? cmykToRgba(page) : UTIF.toRGBA8(page)
   const pixels = {
     width: page.width,
     height: page.height,
     data: new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, page.width * page.height * 4),
+  }
+  const { data } = pixels
+  // UTIF.js assumes a single grey sample and returns associated RGB still premultiplied.
+  if ((photo === 0 || photo === 1) && (alpha === 1 || alpha === 2) && (bits === 8 || bits === 16)) {
+    const bytes = bits / 8
+    const stride = bytes * (page.t277 as number[])[0]!
+    for (let i = 0, at = bytes - 1; i < data.length; i += 4, at += stride) {
+      const grey = page.data[at]!
+      data[i] = data[i + 1] = data[i + 2] = photo === 0 ? 255 - grey : grey
+      data[i + 3] = page.data[at + bytes]!
+    }
+  }
+  if (alpha === 1 && (photo === 0 || photo === 1 || photo === 2)) {
+    for (let i = 0; i < data.length; i += 4) {
+      const a = data[i + 3]!
+      if (a && a < 255) for (let c = i; c < i + 3; c++) data[c] = (data[c]! * 255) / a
+    }
   }
   // UTIF.js leaves the Orientation tag (274) to us
   return orient(pixels, Number((page.t274 as number[] | undefined)?.[0] ?? 1))

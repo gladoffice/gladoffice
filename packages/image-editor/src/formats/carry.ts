@@ -80,6 +80,15 @@ function uprightExif(
   if (!head || !main) return undefined
   const { tiff, first } = head
   const orientation = main.entries.get(0x112)
+  if (orientation && swapsAxes(tiff.u16(orientation.at))) {
+    const x = main.entries.get(282)
+    const y = main.entries.get(283)
+    if (x?.type === 5 && y?.type === 5) {
+      const horizontal = b.slice(x.at, x.at + 8)
+      b.copyWithin(x.at, y.at, y.at + 8)
+      b.set(horizontal, y.at)
+    }
+  }
   if (orientation) viewOf(b).setUint16(orientation.at, 1, tiff.le)
   const keywords = main.entries.get(0x9c9e)
   if (keywords) dropKeywords(b.subarray(keywords.at, keywords.at + keywords.count), gone)
@@ -498,7 +507,13 @@ function withParts(bytes: Uint8Array, parts: Parts, moved: boolean): Uint8Array 
       ? psdWith(bytes, { exif, xmp, iptc, icc, settings: settings ?? [] })
       : bytes
   if (!isPng(bytes)) {
-    if (!webpChunks(bytes)) return jpegWith(bytes, { exif, xmp, iptc, icc, density })
+    if (!webpChunks(bytes)) {
+      const dots =
+        density?.length === 5 && swapsAxes(orientation)
+          ? concat([density.subarray(0, 1), density.subarray(3), density.subarray(1, 3)])
+          : density
+      return jpegWith(bytes, { exif, xmp, iptc, icc, density: dots })
+    }
     return exif || xmp || icc ? webpWith(bytes, { exif, xmp, icc }) : bytes
   }
   let dots = density?.length === 9 && density

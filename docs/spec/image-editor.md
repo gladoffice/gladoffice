@@ -3538,9 +3538,10 @@ the direction: right to left, ArrowLeft goes to the next tile`
 Owner decision, 2026-11-11. Each is a module of its own under `src/formats/`, loaded when
 such a file is first opened or saved; the first bytes decide, not the name.
 
-- **TGA** in and out (our own small code): 24- and 32-bit true colour, 8-bit grey and
+- **TGA** in and out (our own small code): 16-, 24- and 32-bit true colour, 8-bit grey and
   colour-mapped, uncompressed and run-length encoded, either row order, in; 32-bit (24-bit
   without transparency) run-length encoded out. Save and Save As offer it.
+  `A 16-bit TGA keeps its declared alpha bit after an edit` (formats2.test.ts).
 - **A page of a PDF** in: the repository's existing PDF renderer draws the chosen page as
   the picture (150 dpi, at most the editor's largest side). A PDF with more than one page
   asks for the page first (a small dialog with the page number and its thumbnail). The
@@ -5254,8 +5255,9 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
     and empty layers stay too. Every Save of a tab carries from the file the tab opened, not from what its last
     Save wrote. The picture is saved upright, so the EXIF and XMP orientation is
     set to 1 (the command line turns a PNG as its EXIF says). When orientation 5–8 exchanges
-    the axes, the saved TIFF or PNG exchanges its horizontal and vertical resolution too
-    (`an upright TIFF keeps the print size of a rotated scan`, `an upright PNG keeps the print size of a rotated scan`).
+    the axes, the saved TIFF, PNG or JPEG exchanges its horizontal and vertical resolution too
+    (`An upright JPEG exchanges JFIF and EXIF resolution together`,
+    `an upright TIFF keeps the print size of a rotated scan`, `an upright PNG keeps the print size of a rotated scan`).
     The thumbnails in them are
     removed, since they show the picture before the edit
     (a cropped-out face would stay in the file), and so is what else in the XMP repeats the
@@ -5442,8 +5444,10 @@ mirrored as its irot and imir say, once`.
   transparency (Full image editor → Formats, Save options). A picture with a Frames group
   writes its frames (each whole), delays and loop instead, with the same colours and
   dithering (Full image editor → Animation), and so do APNG and animated WebP.
-- **TIFF** with UTIF.js (utif2, MIT, already used by Docs for embedded TIFFs). UTIF.js
-  trusts a file's directories (it loops on a directory chain that points back, reads as
+- **TIFF** with UTIF.js (utif2, MIT, already used by Docs for embedded TIFFs).
+  `A greyscale TIFF keeps transparency and grey levels after an edit` (8 and 16 bits)
+  and `A TIFF with associated alpha keeps its colours after an edit` (carry.test.ts).
+  UTIF.js trusts a file's directories (it loops on a directory chain that points back, reads as
   many values as a tag claims, follows sub-IFDs without end), so a file reaches it only
   after our own check (`tiffWithinLimits`, `src/formats/ifd.ts`; Docs' copy
   `tiffStructureOk` in docx-engine): at most 64 directories reached once each, at most

@@ -182,6 +182,62 @@ describe('carried', () => {
     }
   })
 
+  it('A greyscale TIFF keeps transparency and grey levels after an edit', () => {
+    for (const bits of [8, 16]) {
+      const strip = Uint8Array.from(
+        [20, 255, 64, 128, 12, 0].flatMap((v) => (bits === 8 ? [v] : [v, v])),
+      )
+      const source = new Uint8Array(1000 + strip.length)
+      source.set(
+        new Uint8Array(
+          UTIF.encode([
+            {
+              t256: [3],
+              t257: [1],
+              t258: [bits, bits],
+              t259: [1],
+              t262: [1],
+              t273: [1000],
+              t277: [2],
+              t278: [1],
+              t279: [strip.length],
+              t284: [1],
+              t338: [2],
+            } as never,
+          ]),
+        ),
+      )
+      source.set(strip, 1000)
+      const pixels = decodeTiff(source)
+      pixels.data.set([250, 0, 0, 255])
+      expect([...decodeTiff(encodeTiff(pixels)).data]).toEqual([
+        250, 0, 0, 255, 64, 64, 64, 128, 12, 12, 12, 0,
+      ])
+    }
+  })
+
+  it('A TIFF with associated alpha keeps its colours after an edit', () => {
+    const source = UTIF.encodeImage(Uint8Array.of(60, 30, 10, 128, 0, 0, 0, 255), 2, 1, {
+      t338: [1],
+    } as never)
+    const pixels = decodeTiff(new Uint8Array(source))
+    pixels.data.set([255, 0, 0, 255], 4)
+    expect([...decodeTiff(encodeTiff(pixels)).data]).toEqual([120, 60, 20, 128, 255, 0, 0, 255])
+  })
+
+  it('An upright JPEG exchanges JFIF and EXIF resolution together', () => {
+    const exif = new Uint8Array(
+      UTIF.encode([{ t274: [6], t282: [[200, 1]], t283: [[100, 1]], t296: [2] } as never]),
+    )
+    const source = jpegFile({ exif })
+    source.set([1, 0, 200, 0, 100], 13)
+    const saved = carried(jpegFile(), source)
+    expect([...saved.subarray(13, 18)]).toEqual([1, 0, 100, 0, 200])
+    const [read] = UTIF.decode(saved.slice(Buffer.from(saved).indexOf('MM')).buffer)
+    expect([read!.t274, read!.t282, read!.t283]).toEqual([[1], [[100, 1]], [[200, 1]]])
+    expect(carried(jpegFile(), saved)).toEqual(saved)
+  })
+
   it('an upright TIFF keeps the print size of a rotated scan', () => {
     const source = new Uint8Array(
       UTIF.encodeImage(new Uint8Array(picture.data), picture.width, picture.height, {
