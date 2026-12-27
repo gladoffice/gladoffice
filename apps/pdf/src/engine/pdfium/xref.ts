@@ -86,6 +86,12 @@ export function closeXrefGaps(bytes: Uint8Array): Uint8Array {
   return out;
 }
 
+/** The trailer names an Info dictionary that is not in the file. */
+export function lacksInfo(bytes: Uint8Array): boolean {
+  const info = /\/Info (\d+) /.exec(td.decode(bytes.subarray(-1024)))?.[1];
+  return !!info && !td.decode(bytes).includes(`\n${info} 0 obj`);
+}
+
 /**
  * PDFium writes the Info dictionary it made for a file that had none, but does not name it in
  * the trailer, so no reader finds it. `firstKey` gives its first entry in name order, PDFium's

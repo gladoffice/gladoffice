@@ -232,6 +232,25 @@ describe('text the font of a field lacks', { timeout: 60_000 }, () => {
     saved.dispose();
   });
 
+  it('a ticked box with one drawing for every state can be cleared', async () => {
+    const body =
+      '<< /Type /XObject /Subtype /Form /BBox [0 0 20 20] /Length 14 >>\nstream\n0 0 20 20 re f\nendstream';
+    const source = form(
+      [widget('50 600 70 620', '/FT /Btn /T (Tick) /V /Yes /AS /N /AP << /N 40 0 R >>')],
+      '',
+      '',
+      [{ num: 40, body }],
+    );
+    const result = await applyPdfOps(
+      source,
+      [{ op: 'pdf_fields_set', page: 1, fieldIndex: 1, name: 'Tick', value: false }],
+      { readFile: readFileSync },
+    );
+    if (!result.ok) throw Error(result.failure.error);
+    const box = readCanonicalPdf(result.bytes!).object(30).value;
+    expect([get(box, 'V'), get(box, 'AS')]).toMatchObject([{ raw: '/Off' }, { raw: '/Off' }]);
+  });
+
   it('a form that has readers draw its fields again keeps the text drawn here', async () => {
     const outdated = widget(
       '50 600 300 620',

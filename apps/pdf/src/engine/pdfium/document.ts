@@ -11,7 +11,7 @@ import { alloc, free, heapU8, readF32, readUtf16, withAlloc, writeI32 } from './
 import { FULL, INCREMENTAL, WITHOUT_SECURITY, writeDocument } from './write';
 import { readCanonicalPdf, type CanonicalPdf, type Value } from '../pdfdoc/compact';
 import { finishSave, needAppearances, needsReadable, type RawSave } from '../pdfdoc/finish-save';
-import { hasPackedObjects } from './xref';
+import { hasPackedObjects, lacksInfo } from './xref';
 import { labelNames, type PageLabels } from '../pdfdoc/page-labels';
 import type { Scrub } from '../pdfdoc/scrub';
 import type { UndrawnText } from './undrawn-text';
@@ -230,9 +230,11 @@ export class PdfDocument {
 
   private raw(flags: number, copying = false): RawSave {
     this.assertAlive();
-    // After xref repair PDFium omits the Info object unless it was loaded before writing.
+    let bytes = this.write(flags);
     const infoKey = firstInfoKey(this);
-    const bytes = this.write(flags);
+    // After xref repair PDFium omits the Info object unless it was read before the write. Read
+    // first in every file, it would change places from one save to the next.
+    if (infoKey && flags !== INCREMENTAL && lacksInfo(bytes)) bytes = this.write(flags);
     const raw: RawSave = {
       bytes,
       copying,

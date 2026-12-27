@@ -754,6 +754,18 @@ export function setFieldValue(
       m.FORM_ForceToKillFocus(doc.form);
       if (locked) m.FPDFAnnot_SetFormFieldFlags(doc.form, annot, flags);
     }
+    // a lone drawing has no state to switch to, and only a button that is on is switched off
+    if (
+      text === 'Off' &&
+      type === FIELD.CHECKBOX &&
+      m.FPDFAnnot_GetFormControlCount(doc.form, annot) === 1 &&
+      !['', 'Off'].includes(readField(doc, annot, index).value)
+    ) {
+      m.FPDFAnnot_SetAP(annot, 0, 0);
+      m.EPDFAnnot_GenerateFormFieldAP(annot);
+      setValue(doc, annot, buttonState(doc, annot));
+      setValue(doc, annot, text);
+    }
     if (type !== FIELD.CHECKBOX && type !== FIELD.RADIOBUTTON)
       return redrawField(doc, pageIndex, annot, true);
     // PDFium has switched the state of the group's buttons: each shows the file's own drawing for
