@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import sharp from 'sharp'
@@ -36,5 +36,7 @@ it('writes each card picture at twice the size its card draws it', async () => {
   expect(await writeCardPictures([template], dir, out)).toBe(1)
   expect(readdirSync(out)).toEqual(['sea.webp'])
   // 600 px zoomed twice, at 0.168, for a screen of two device pixels a CSS pixel
-  expect(await sharp(join(out, 'sea.webp')).metadata()).toMatchObject({ width: 404, height: 269 })
+  // by its bytes: sharp keeps a file it read by name open, which Windows then does not delete
+  const written = sharp(readFileSync(join(out, 'sea.webp')))
+  expect(await written.metadata()).toMatchObject({ width: 404, height: 269 })
 })
