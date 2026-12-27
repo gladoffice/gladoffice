@@ -17,7 +17,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | font-metrics | `6f20ab6380`    | 14            |
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
-| pdf2docx     | `6f20ab6380`    | 186           |
+| pdf2docx     | `6f20ab6380`    | 211           |
 | pptx-engine  | `6f20ab6380`    | 418           |
 | pptx-ops     | `6f20ab6380`    | 39            |
 | pptx-render  | `6f20ab6380`    | 43            |
@@ -149,6 +149,9 @@ that no test misses. A whole engine takes hours.
   private-use code.
 
 ### pdf2docx
+
+- `src/analyze/index.ts`, `src/analyze/footnotes.ts`: Excel and PowerPoint keep raised footnote
+  numbers at both ends. Test: `tests/glad/footnotes.test.ts`.
 
 - `src/pipeline.ts`: `readIrDocument` runs the page loop over any reader of pages, and
   `graphicsGuard` can be off: the Design export (docs/spec/design-docx-export.md). Test:

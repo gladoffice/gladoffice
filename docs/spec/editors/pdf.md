@@ -24,6 +24,8 @@ Part of [editors.md](../editors.md).
   and PowerPoint automatically recognize image-only pages on a temporary copy, using
   the existing same-origin OCR. Recovered text replaces that page's images and artwork;
   see [Scanned PDF to Office](../pdf-office-ocr.md) for image fallback and language rules.
+  Word uses native footnotes. Excel and PowerPoint keep the printed numbers as raised
+  text in the body or table cell and before the note (`PDF to Excel and PowerPoint keeps raised footnote numbers in place`).
   Excel keeps its existing scan behavior. A notice names the pages that could not be rebuilt, as "1-3, 5":
   images in Word and PowerPoint, not converted at all in Excel, which holds no page images
   (`PDF to Office names the pages it could not rebuild`, `tests/app/convert-notice.test.ts`).

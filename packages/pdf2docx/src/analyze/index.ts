@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Analysis layer — pure geometry, zero PDFium dependency. Turns an extracted
  * page (chars + images + shapes + flags) into the IR page the rebuild layer
@@ -591,6 +593,7 @@ export function analyzePage(extracted: ExtractedPage, opts: AnalyzeOptions = {})
     extracted.index,
     extracted.widthPt,
     extracted.heightPt,
+    opts.absoluteLayout || extracted.cellData,
   )
   if (noted.footnotes.length > 0) base.footnotes = noted.footnotes
 
