@@ -619,21 +619,20 @@ answers where the two part (text sections and `@`, `General` as numfmt and Excel
 one-section negative, `E+00`, fractions as numfmt's `dec2frac`), and dates, times and
 elapsed times (both date systems, `[h]`, `.000`, `a/p` in the code's case, a date code with
 a text section after it as Format Cells writes them) rendered there.
-`sheets_text_cases.json`, written from `textFunction` by the golden script (the editor's 35
-cases and 30 common codes on 17 values, General's hard ones among them, in both date
-systems: 1,378 cases), holds both to the same answers: `native::sheets_text::tests` asserts
-the set of codes that still part.
+After `[h]` or `[s]`, the same plain unit repeats the elapsed total. Literals between
+digits preserve grouping and fraction spacing. An exponent keeps its case and only
+shows a positive sign for `E+`. Commas and percent signs beside it do not scale the value.
+The installed formatter's `None` gives #VALUE!.
+`native::sheets_text::tests::text_agrees_with_the_editor_on_its_case_table` checks
+`sheets_text_cases.json`, written from `textFunction` by the golden script.
 
 **Known differences.**
 
-- TEXT: 1,244 of the 1,378 cases agree. A date or time code on a negative serial or one past
-  9999-12-31 (106 cases) answers General natively, where numfmt writes dates Excel never
+- TEXT: 1,491 of the 1,621 cases agree. A date or time code on a negative serial or one past
+  9999-12-31 (110 cases) answers General natively, where numfmt writes dates Excel never
   shows (`0:00` for -1, `-24:00` for an elapsed -1, a year past 9999). A number past a
-  double's 15 significant digits under a digit code (19 cases) shows the double's digits,
-  where numfmt shows float noise (`…011,999,980.00`) and Excel zeros. Nine of the editor's
-  corpus codes with literals between the digits of an exponent or a fraction (`|#|e-|#|`,
-  `|#\:#/#|` and the like) answer #VALUE! natively. The test's list of parting codes only
-  shrinks.
+  double's 15 significant digits under a digit code (20 cases) shows the double's digits,
+  where numfmt shows float noise (`…011,999,980.00`) and Excel zeros.
 - A number that is not finite (only a crafted file's `<v>NaN</v>` makes one) comes as `null`
   natively, where the WASM build keeps `NaN`: JSON has no NaN, and serde_json writes `null`
   before any hook could mark it. Left so: a crafted file only needs to fail safely.

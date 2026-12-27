@@ -45,7 +45,7 @@ pub fn text(value: Result<f64, &str>, code: &str, date1904: bool) -> Option<Stri
     } else {
         (number, false)
     };
-    let mut out = match fraction_text(magnitude, &sections) {
+    let mut out = match pattern_text(magnitude, &sections) {
         Some(text) => text,
         None => {
             let locale = get_locale("en").ok()?;
@@ -299,63 +299,154 @@ fn quote_symbols(code: &str) -> String {
     out
 }
 
-/// A one-section fraction code (`# ?/?`, `# ??/??`, `?/?`, `0 ?/8`) for a value of 0 or more,
-/// as numfmt writes it (runPart.js); None for any other code.
-fn fraction_text(value: f64, sections: &[String]) -> Option<String> {
-    let [section] = sections else { return None };
-    let (whole, fraction) = match section.split_once(' ') {
-        Some((whole, fraction))
-            if !whole.is_empty() && whole.chars().all(|c| matches!(c, '#' | '0')) =>
-        {
-            (Some(whole), fraction)
+// Grouping counts digit positions from the right, even across intervening literals.
+fn fill_integer(pattern: &str, out: &mut [String], digits: &str) {
+    let slots = ['0', '#', '?'];
+    let first = pattern.find(slots);
+    let mut digits = digits.bytes().rev();
+    let mut places = 0;
+    for (i, c) in pattern.rmatch_indices(slots) {
+        out[i].clear();
+        let extra = if Some(i) == first { digits.len() } else { 0 };
+        let pad = if c == "?" { b' ' } else { c.as_bytes()[0] };
+        for _ in 0..extra.max(1) {
+            let d = digits.next().unwrap_or(pad) as char;
+            if d != '#' {
+                if pattern.contains(',') && places > 0 && places % 3 == 0 {
+                    out[i].insert(0, if d == ' ' { ' ' } else { ',' });
+                }
+                out[i].insert(0, d);
+            }
+            places += 1;
         }
-        _ => (None, section.as_str()),
-    };
-    let (numerator, denominator) = fraction.split_once('/')?;
-    let placeholders = |s: &str| !s.is_empty() && s.chars().all(|c| matches!(c, '?' | '#' | '0'));
-    if !placeholders(numerator)
-        || !(placeholders(denominator) || denominator.parse::<u32>().is_ok())
-    {
+    }
+}
+
+fn pattern_text(value: f64, sections: &[String]) -> Option<String> {
+    let [section] = sections else { return None };
+    if section.chars().all(|c| matches!(c, '0' | '#' | '?' | '.')) {
         return None;
     }
-    let fixed = denominator
-        .parse::<u32>()
-        .ok()
-        .filter(|_| !placeholders(denominator));
-    let part = if whole.is_some() { value % 1.0 } else { value };
-    let (mut top, mut bottom) = (String::new(), String::new());
-    let mut integer = value.trunc();
-    if part != 0.0 {
-        let (n, d) = match fixed {
-            Some(d) => ((part * f64::from(d)).round(), f64::from(d)),
-            None => dec2frac(part, denominator.len() as i32),
+    // One ASCII position per token keeps quoted and escaped text out of the pattern.
+    let mut pattern = String::new();
+    let mut out = Vec::new();
+    let slots = ['#', '0', '?'];
+    for piece in pieces(section) {
+        let (c, text) = match piece {
+            Piece::Char(',') if pattern.ends_with(slots) => (',', String::new()),
+            Piece::Char(c) if c.is_ascii() => (c, c.to_string()),
+            Piece::Char(c) => (' ', c.to_string()),
+            Piece::Literal(text) => (' ', text),
         };
-        if whole.is_some() && n == d {
+        pattern.push(c);
+        out.push(text);
+    }
+    let first = pattern.find(slots)?;
+    if let Some(slash) = pattern.find('/') {
+        let end = pattern[..slash].rfind(slots)? + 1;
+        let start = pattern[..end].trim_end_matches(slots).len();
+        let num = &pattern[start..end];
+        let whole = &pattern[..start];
+        let mixed = first < start;
+        let digit = |c: char| c.is_ascii_digit() || matches!(c, '#' | '?');
+        let den = slash + 1 + pattern[slash + 1..].find(digit)?;
+        let width = pattern[den..].chars().take_while(|&c| digit(c)).count();
+        let bottom = &pattern[den..den + width];
+        let fixed = bottom.parse::<u32>().ok().filter(|d| *d > 0);
+        let part = if mixed { value.fract() } else { value };
+        let (mut n, d) = match fixed {
+            Some(d) => ((part * f64::from(d)).round(), f64::from(d)),
+            None => dec2frac(part, width as i32),
+        };
+        let mut integer = value.trunc();
+        if mixed && n == d {
             integer += 1.0;
-        } else if !(whole.is_some() && n == 0.0) {
-            (top, bottom) = (format!("{n}"), format!("{d}"));
+            n = 0.0;
         }
-    } else if whole.is_none() {
-        (top, bottom) = ("0".into(), "1".into());
-    }
-    let have_fraction = !top.is_empty();
-    let mut out = String::new();
-    if let Some(whole) = whole {
-        if integer != 0.0 || !have_fraction || whole.ends_with('0') {
-            out.push_str(&format!("{integer}"));
+        let hidden = mixed && n == 0.0 && !num.contains('0');
+        let show =
+            integer > 0.0 || hidden || whole.contains('0') || n == 0.0 && whole.contains('?');
+        if let Some(last) = whole.rfind(slots) {
+            let digits = integer.to_string();
+            fill_integer(whole, &mut out, if show { &digits } else { "" });
+            let pad = pattern[..end].contains('?');
+            if hidden || !show {
+                let blank = pad || hidden && (bottom.contains('?') || fixed.is_some());
+                let until = if hidden { den + width } else { start };
+                for text in &mut out[last + 1..until] {
+                    *text = " ".repeat(if blank { text.chars().count() } else { 0 });
+                }
+            }
         }
-        out.push(' ');
+        if !hidden {
+            fill_integer(num, &mut out[start..end], &n.to_string());
+            out[den..den + width].fill(String::new());
+            out[den] = if bottom.bytes().all(|c| c == b'0') {
+                format!("{:0>width$}", d.to_string())
+            } else {
+                let width = if bottom.contains('?') { width } else { 0 };
+                format!("{d:<width$}")
+            };
+        }
+        return Some(out.concat());
     }
-    if have_fraction {
-        out.push_str(&format!(
-            "{top:>width$}/{bottom:<dwidth$}",
-            width = numerator.len(),
-            dwidth = denominator.len()
-        ));
+    let mut number = value;
+    let exponent = pattern.find(['e', 'E']);
+    let mantissa = &pattern[..exponent.unwrap_or(pattern.len())];
+    let (whole, decimals) = mantissa.split_once('.').unwrap_or((mantissa, ""));
+    let precision = decimals.matches(slots).count();
+    if let Some(e) = exponent {
+        let exp = &pattern[e + 1..];
+        let sign = exp.starts_with(['+', '-']);
+        if e < first || !exp.contains(slots) {
+            return None;
+        }
+        let width = whole.matches(slots).count().max(1) as i32;
+        let order = if value == 0.0 {
+            0
+        } else {
+            value.log10().floor() as i32
+        };
+        let mut power = order.div_euclid(width) * width;
+        number /= 10f64.powi(power);
+        if js_round(number, precision as i32) >= 10f64.powi(width) {
+            power += width;
+            number = 1.0;
+        }
+        if sign {
+            out[e + 1].clear();
+        }
+        if power < 0 || exp.starts_with('+') {
+            out[e].push(if power < 0 { '-' } else { '+' });
+        }
+        fill_integer(exp, &mut out[e + 1..], &power.abs().to_string());
     } else {
-        out.push_str(&" ".repeat(numerator.len() + 1 + denominator.len()));
+        let last = pattern.rfind(slots)?;
+        let middle = &pattern[first..last];
+        if middle.trim_matches(['0', '#', '?', ',', '.']).is_empty() {
+            return None;
+        }
     }
-    Some(out)
+    let rounded = js_round(number, precision as i32);
+    let mut digits = rounded.trunc().to_string();
+    if value == 0.0 && !whole.contains('0') && exponent.is_some() {
+        digits = "0".repeat(whole.matches(slots).count());
+    }
+    fill_integer(whole, &mut out, &digits);
+    let tail = format!("{:.precision$}", rounded.fract());
+    let mut decimal = tail.trim_end_matches('0').chars().skip(2);
+    for (i, c) in decimals.match_indices(slots) {
+        let pad = match c {
+            "?" => " ",
+            "0" => "0",
+            _ => "",
+        };
+        out[whole.len() + 1 + i] = decimal
+            .next()
+            .map(|d| d.to_string())
+            .unwrap_or_else(|| pad.into());
+    }
+    Some(out.concat())
 }
 
 /// numfmt's `dec2frac`: continued fractions until the denominator would reach
@@ -466,6 +557,7 @@ fn date_text(value: f64, section: &str, date1904: bool) -> Option<String> {
     let mut tokens: Vec<Result<Token, String>> = Vec::new();
     let all = pieces(section);
     let mut index = 0;
+    let mut elapsed = Vec::new();
     let lower = |p: &Piece| match p {
         Piece::Char(c) => Some(c.to_ascii_lowercase()),
         _ => None,
@@ -482,6 +574,7 @@ fn date_text(value: f64, section: &str, date1904: bool) -> Option<String> {
             Piece::Literal(literal) if is_elapsed(literal) => {
                 let inner = literal[1..literal.len() - 1].to_ascii_lowercase();
                 let unit = inner.chars().next().unwrap();
+                elapsed.push(unit);
                 tokens.push(Ok(Token::Elapsed(unit, inner.len())));
             }
             Piece::Literal(literal) if literal.starts_with('[') => {}
@@ -514,6 +607,7 @@ fn date_text(value: f64, section: &str, date1904: bool) -> Option<String> {
                     'e' => Token::Year(4),
                     'm' => Token::Month(n),
                     'd' => Token::Day(n),
+                    'h' | 's' if elapsed.contains(&lc) => Token::Elapsed(lc, n),
                     'h' => Token::Hour(n),
                     's' => Token::Second(n),
                     '.' if tokens
@@ -726,27 +820,12 @@ mod tests {
     use super::*;
     use serde_json::Value;
 
-    /// The editor's corpus cases that still part (scientific codes with literals between the
-    /// digits, fractions with literals): native-compute.md, Sheets, Known differences. The
-    /// list only shrinks.
-    const PARTING: &[&str] = &[
-        "|#######.####|e-|#|",
-        "|####.####|e-|#|",
-        "|#,e-#|",
-        "|#-#-#\\:#/#|",
-        "|#.#|e-|#|",
-        "|#\\:#/#|",
-        "|#\\:#=/=#|",
-        "|#\\:#=/=?|",
-        "|#|e-|#|",
-    ];
-
     #[test]
     fn text_agrees_with_the_editor_on_its_case_table() {
         let cases: Vec<Value> =
             serde_json::from_str(include_str!("sheets_text_cases.json")).unwrap();
         let mut differ = Vec::new();
-        let mut parting = std::collections::BTreeSet::new();
+
         let mut out_of_range = 0;
         let mut past_15_digits = 0;
         for case in &cases {
@@ -772,7 +851,6 @@ mod tests {
                 past_15_digits += 1;
                 continue;
             }
-            parting.insert(code);
             differ.push(format!(
                 "{code:?} {} 1904={date1904}: native {native:?} editor {}",
                 case["value"], case["expected"]
@@ -788,6 +866,6 @@ mod tests {
             cases.len(),
             differ.len()
         );
-        assert_eq!(parting.into_iter().collect::<Vec<_>>(), PARTING);
+        assert!(differ.is_empty());
     }
 }
