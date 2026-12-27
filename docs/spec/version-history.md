@@ -74,7 +74,10 @@ Code & Text, Image, SVG Vector, Audio, Music and 3D.
 - The desktop and mobile apps use the same web storage (their webviews keep IndexedDB); the
   desktop app has no data-folder store for documents (desktop.md).
 - **Retention:** at most **20 versions per file** and **200 MiB** for the versions of all
-  files together. After each record the file's oldest versions beyond 20 go first, then the
+  files together. The index keeps save order, including across a change of file id. Within a window,
+  records enter it in save order even when their digests finish out of order. Listing, duplicate
+  detection and retention use that order, independent of the displayed clock times.
+  After each record the file's oldest versions beyond 20 go first, then the
   oldest versions of any file until the total is under 200 MiB. A single version over 200 MiB
   is not kept, and nothing else is pruned for it.
 - Removing a file from Recent files, or Clear history, removes its versions too, as it removes
@@ -182,6 +185,8 @@ Store (`apps/web/tests/version-store.test.ts`):
 - `a save identical to the newest version keeps no second copy`
 - `the first save also keeps the copy it replaced, dated by that file`
 - `a save keeps the copy it replaced when the file changed since its newest version`
+- `equal or earlier clock times preserve save order and the latest bytes at the limit`
+- `a new file id takes along a save still reading its replaced copy`
 - `a file keeps its last 20 versions, the oldest pruned first`
 - `all versions stay under 200 MiB, the oldest of any file pruned first` (a version over the
   cap is not kept)
