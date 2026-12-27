@@ -319,6 +319,8 @@ export function applyMapOp(doc: ArtboardDocument, op: MapOp, context: OpContext)
   }
   const group = mapOf(doc, op.id)
   const map = group.map
+  const before = JSON.stringify(map)
+  let timingChanged = false
   let found: { name: string; lat: number; lon: number } | undefined
   switch (op.op) {
     case 'setMap': {
@@ -372,7 +374,7 @@ export function applyMapOp(doc: ArtboardDocument, op: MapOp, context: OpContext)
       if (!route) throw new OpError(`the map has no route from "${op.from}" to "${op.to}"`)
       // null gives the map's own back, also over a time set in the Animate panel
       const cleared = (['duration', 'delay'] as const).filter((key) => op[key] === null)
-      clearRouteTiming(group, route, cleared)
+      timingChanged = clearRouteTiming(group, route, cleared)
       styleRoute(route, op)
       break
     }
@@ -423,7 +425,7 @@ export function applyMapOp(doc: ArtboardDocument, op: MapOp, context: OpContext)
       break
     }
   }
-  rebuildMap(doc, group, geo)
+  if (timingChanged || JSON.stringify(map) !== before) rebuildMap(doc, group, geo)
   return { op: op.op, id: group.id, ...(found ? { place: found } : {}), ...offPage(doc, group) }
 }
 

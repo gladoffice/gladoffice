@@ -1486,7 +1486,12 @@ refuses one it lacks`, `setCamera sets, keeps and removes a page camera move`).
     read the copied inputs (`renameInputCopies`). `setRichText` takes back an imported
     paragraph `marker`; `design read` gives `autofit` `none` and `shrink` (absent:
     `resize`). The in-app agent installs the result without fitting the music again.
-    Tests: `an add… op's own index keeps its element where the op put it, after the footer
+    A resize to the current height keeps automatic text sizing. Moving a laid-out child
+    to its current position keeps its margins. Links within a page duplicated by
+    `addPage` follow its copies.
+    Tests: `resize to the current height keeps text growing`,
+    `move to the current position leaves layout margins alone`,
+    `addPage keeps an in-page link within the duplicate`, `an add… op's own index keeps its element where the op put it, after the footer
 too`, `an indexed insertion on a laid-out page is laid out in the CLI`, `a new element
 and its copy in one batch join the section together`, `a new element a later op moves
 joins the section it was moved into`, `an authored footer band stays a

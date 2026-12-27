@@ -341,6 +341,9 @@ duration?, easing? }` appends a move (a map without a camera starts from its who
   numbers between −10¹⁵ and 10¹⁵, what the reader keeps (a null value removes one; `values`
   null clears them all). An id the data has no
   country for (from a file) sets no part of the scale or its legend.
+- Repeating the same settings keeps the generated parts and their edits.
+  Acceptance: `repeating map values keeps the legend and its links`,
+  `repeating route timing keeps the animation marked as edited`.
 - **Editing.** The map's panel adds, per route, its colour, its dashes, an arrow switch and
   a vehicle; Camera: Zoom to (a country or a place, typed) adds a move, and Clear removes the
   camera. Values come from the agent and the CLI only.

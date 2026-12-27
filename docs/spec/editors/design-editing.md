@@ -421,6 +421,10 @@ template's own design`.
   presentation.xml's `p15:sldGuideLst`; saving writes viewProps only when the guides
   changed, and then rewrites a `p15:sldGuideLst` the deck has (its `p:ext` goes when no
   guide is left), so removed guides do not come back from it.
+- Links between pages duplicated or pasted together follow the copies, including links
+  to an element. A connector copied with a shape stays attached to the copied shape.
+  Acceptance: `links between copied pages follow the copied targets`,
+  `a connector pasted with a shape follows the pasted shape`.
 - **Acceptance:** `cut, copy and paste slides`, `the slide sorter reorders and opens
 slides`, `Paste uses the destination theme; keep source formatting keeps the slide as it
 was`, `a slide pasted from another deck keeps no layout of this deck that only shares its

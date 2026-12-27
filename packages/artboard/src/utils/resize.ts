@@ -8,7 +8,6 @@ import {
   type CanvasElement,
   type Insets,
   type LayoutChild,
-  type LineElement,
   type Page,
   type TextElement,
 } from '../types'
@@ -350,7 +349,6 @@ export function clonePageMappingIds(
   const copy: Page = JSON.parse(JSON.stringify(page))
   copy.id = idOf(copy)
   copiedIds.set(copy.id, page.id)
-  const lines: LineElement[] = []
   const visit = (els: CanvasElement[]) => {
     for (const e of els) {
       const id = idOf(e)
@@ -358,14 +356,11 @@ export function clonePageMappingIds(
       copiedIds.set(id, e.id)
       e.id = id
       if (e.type === 'group') visit(e.children)
-      if (e.type === 'line') lines.push(e)
     }
   }
   visit(copy.elements)
   remapCtaBar(copy, ids)
   remapSync(copy.elements, ids)
-  for (const { connector: c } of lines)
-    for (const end of [c?.start, c?.end]) if (end) end.id = ids.get(end.id) ?? end.id
   return copy
 }
 

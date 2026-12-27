@@ -2466,6 +2466,8 @@ size?, color? (#RRGGBB), background?, position?}`; `design read` adds
     that moment over the scene (`design-page.ts`, the caption page the preview stage
     draws, laid out with Pretext in the CLI's browser); the caption font is declared with
     the document's fonts.
+  - Replacing captions with the same times, text and words keeps their ids.
+    Acceptance: `repeating setCaptions keeps the cue addressable by its original id`.
 - **Word-timed captions** (video gaps item 7, 2026-11-18): a cue may carry its words'
   times, and the style a read and an unread colour, so the caption lights word by word as
   it is spoken (karaoke). A text-to-speech step will fill the words later; the shape stays

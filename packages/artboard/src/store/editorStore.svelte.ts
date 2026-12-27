@@ -25,7 +25,7 @@ import { layoutsOf, resetPage } from '../layouts/layouts'
 import { uid } from '../utils/id'
 import { deleteComment } from '../utils/comments'
 import { clamp, onDevicePixels } from '../utils/geometry'
-import { clonePageWithNewIds, resizeDocument } from '../utils/resize'
+import { copyPages, resizeDocument } from '../utils/resize'
 import { amended } from './edit-stamp'
 import { stackAdded } from './stack'
 import { copyObjects, type ReadObjects } from './slideClipboard'
@@ -1079,7 +1079,7 @@ class EditorStore extends Steps {
     if (this.masterView) return
     const last = Math.max(...indexes)
     this.#mutate((d) => {
-      const copies = indexes.map((k) => clonePageWithNewIds(d.pages[k]!))
+      const copies = copyPages({ ...d, pages: indexes.map((k) => d.pages[k]!) })
       d.pages.splice(last + 1, 0, ...copies)
     })
     this.pageIndex = last + 1

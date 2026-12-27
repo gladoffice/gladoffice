@@ -7,7 +7,7 @@ import { layoutsOf } from '../layouts/layouts'
 import { masterGraphicsFor } from '../masters/masters'
 import { cloneElements } from '../utils/factory'
 import { forEachElement } from '../utils/pages'
-import { clonePageWithNewIds, copiedIds, resizePageContent } from '../utils/resize'
+import { copiedIds, copyPages, resizePageContent } from '../utils/resize'
 import type { ArtboardDocument, CanvasElement, Page, SlideLayout } from '../types'
 import { copiedElements } from './shared-copy'
 
@@ -81,8 +81,8 @@ export function pastedPages(
   const here = d.pages[i] ?? d.pages[0]!
   const shared = objectsCopy.get()
   const objects = shared?.id === slides.id ? shared.objects : {}
-  return slides.pages.map((p) => {
-    const copy = clonePageWithNewIds(p)
+  return copyPages(slides).map((copy, index) => {
+    const p = slides.pages[index]!
     // a slide that is still here is copied in the file, with all it has
     if (!d.pages.some((page) => page.id === p.id))
       forEachElement(copy, (el) => {

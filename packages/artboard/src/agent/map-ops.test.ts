@@ -301,3 +301,23 @@ describe('map ops', () => {
     expect(r.records.every((rec) => !rec.warnings)).toBe(true)
   })
 })
+
+it('repeating map values keeps the legend and its links', () => {
+  const values = { op: 'setMapValues', id: 'm', values: { France: 3, Italy: 5 } }
+  const first = ok(run([{ op: 'addMap', page: 0, id: 'm' }, values]))
+  const legend = mapIn(first).children.find((c) => c.name === 'Legend') as GroupElement
+  legend.children[0]!.link = { url: 'https://example.org' }
+  expect(ok(run([values], first.doc)).doc).toEqual(first.doc)
+})
+
+it('repeating route timing keeps the animation marked as edited', () => {
+  const timing = { op: 'setMapRoute', id: 'm', from: 'Paris', to: 'Rome', duration: 8000 }
+  const base = ok(
+    run([
+      { op: 'addMap', page: 0, id: 'm' },
+      { op: 'addMapRoute', id: 'm', from: 'Paris', to: 'Rome' },
+    ]),
+  )
+  const first = ok(run([timing], base.doc))
+  expect(ok(run([timing], first.doc)).doc).toEqual(first.doc)
+})

@@ -45,6 +45,45 @@ describe('cut, copy and paste slides', () => {
   })
 })
 
+it('links between copied pages follow the copied targets', () => {
+  const doc = createDocument({ width: 800, height: 600 })
+  const target = createPage()
+  target.elements.push(createShape({ id: 'box' }))
+  doc.pages.push(target)
+  doc.pages[0]!.elements.push(createText({ link: { page: target.id, element: 'box' } }))
+  editor.loadDoc(doc)
+  editor.chooseAllPages()
+  editor.copyPage()
+  editor.loadDoc(createDocument({ width: 800, height: 600 }))
+  editor.pastePages(0, 'source')
+  const check = (i: number) => {
+    const next = editor.doc.pages[i + 1]!
+    expect(editor.doc.pages[i]!.elements[0]!.link).toEqual({
+      page: next.id,
+      element: next.elements[0]!.id,
+    })
+  }
+  check(1)
+  editor.duplicatePages([1, 2])
+  editor.deletePages([1, 2])
+  check(1)
+})
+
+it('a connector pasted with a shape follows the pasted shape', () => {
+  const doc = createDocument({ width: 800, height: 600 })
+  doc.pages[0]!.elements.push(
+    createShape({ id: 'box' }),
+    createLine({ id: 'line', connector: { kind: 'straight', start: { id: 'box', site: 3 } } }),
+  )
+  editor.loadDoc(doc)
+  editor.select(['box', 'line'])
+  editor.copySelection()
+  editor.loadDoc(createDocument({ width: 800, height: 600 }))
+  editor.paste()
+  const [box, line] = editor.page.elements
+  expect((line as LineElement).connector?.start?.id).toBe(box!.id)
+})
+
 describe('paste options', () => {
   it('Paste uses the destination theme; keep source formatting keeps the slide as it was', () => {
     const source = createDocument({ width: 1920, height: 1080 })
