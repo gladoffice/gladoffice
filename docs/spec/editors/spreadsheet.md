@@ -1712,6 +1712,9 @@ cell edit on a dialog sheet by name` (`xlsx-producer-compat.test.ts`); Rust:
       (`http://schemas.microsoft.com/office/excel/2006/2`) is read and saved like one in
       the SpreadsheetML namespace. Acceptance: `saves a workbook in the main namespace of
 the Excel 2007 beta`.
+    - Moving a legend replaces its manual placement and preserves its formatting, overlay
+      and hidden entries. Acceptance (`packages/xlsx-gateway/tests/chart-labels.test.ts`):
+      `moving a legend keeps its styling and hidden entries`.
     - Labels of a changed chart: a combo that becomes one type keeps each series' labels as its
       own plot had them. A label place the new type or stacking does not have (outside the end
       of stacked bars, any place in an area or doughnut chart) is left out, and the labels go

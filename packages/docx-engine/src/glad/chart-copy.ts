@@ -15,8 +15,20 @@ export type ChartEdit = { partPath: string; patch: ChartPatch }
 /** The chart's part with its new numbers, and the workbook Word opens for Edit Data. */
 export async function editedChart(parsed: ParsedDocFull, edit: ChartEdit) {
   const { partPath, patch } = edit
-  const opened = parsed.extras.chartParts[partPath]
+  let opened = parsed.extras.chartParts[partPath]
   if (!opened) return null
+  if (patch.title !== undefined && opened.includes('<c:plotArea')) {
+    // The first title inside the plot area belongs to an axis.
+    const at = opened.indexOf('<c:plotArea')
+    const head = opened
+      .slice(0, at)
+      .replace(/<c:autoTitleDeleted(?:\s+val="(?:1|true)")?\s*\/>/, '')
+      .replace(/<c:title\s*\/>/, '<c:title></c:title>')
+    opened =
+      (/<c:title[ >]/.test(head)
+        ? head
+        : head.replace(/<c:chart\b[^>]*>/, '$&<c:title></c:title>')) + opened.slice(at)
+  }
   const { originalBytes } = parsed.internal
   const path = await findChartWorkbookPath(originalBytes, partPath)
   const held = path && (await docxPartBase64(originalBytes, path))

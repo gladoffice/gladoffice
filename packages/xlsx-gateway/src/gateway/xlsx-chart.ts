@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { fitLabelPlaces, plotsWithOwnLabels } from '../glad/chart-labels'
-import { editSeries, patchChartPart } from '../glad/chart-patch'
+import { editSeries, movedLegend, patchChartPart } from '../glad/chart-patch'
 import { numPoints, prefixChart } from '../glad/chart-values'
 import type { WorkbookChartEdit } from '../shared/edit-schemas'
 
@@ -721,8 +721,7 @@ const LEGEND_POSITIONS: Record<string, string> = {
 function setLegend(chartXml: string, legend: NonNullable<WorkbookChartEdit['legend']>): string {
   const withoutLegend = chartXml.replace(/<c:legend>[\s\S]*?<\/c:legend>/, '')
   if (legend === 'none') return withoutLegend
-  const position = LEGEND_POSITIONS[legend]
-  const element = `<c:legend><c:legendPos val="${position}"/><c:overlay val="0"/></c:legend>`
+  const element = movedLegend(chartXml, LEGEND_POSITIONS[legend]!)
   const plotAreaEnd = /<\/c:plotArea>/.exec(withoutLegend)
   if (!plotAreaEnd) throw new ChartEditError('Chart part has no plot area.')
   const insertAt = plotAreaEnd.index + plotAreaEnd[0].length

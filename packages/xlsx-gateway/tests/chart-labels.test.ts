@@ -71,3 +71,17 @@ describe('the labels of a changed chart', () => {
     ])
   })
 })
+
+it('moving a legend keeps its styling and hidden entries', () => {
+  const details = '<c:legendEntry><c:idx val="1"/><c:delete val="1"/></c:legendEntry>'
+  const style =
+    '<c:overlay val="1"/><c:spPr><a:noFill/></c:spPr><c:txPr><a:bodyPr/><a:p><a:pPr><a:defRPr sz="1400"/></a:pPr></a:p></c:txPr>'
+  const layout = '<c:layout><c:manualLayout><c:x val="0.2"/></c:manualLayout></c:layout>'
+  const xml = chart(bars(series(0) + series(1))).replace(
+    '</c:chart>',
+    `<c:legend><c:legendPos val="r"/>${details}${layout}${style}</c:legend></c:chart>`,
+  )
+  expect(applyChartEdit(xml, { chartPath: 'xl/charts/chart1.xml', legend: 'left' })).toBe(
+    xml.replace('legendPos val="r"', 'legendPos val="l"').replace(layout, ''),
+  )
+})

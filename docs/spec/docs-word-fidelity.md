@@ -539,6 +539,9 @@ paragraph's earlier lines`
   a line below it).
 - The chart-space fill (`c:chartSpace/c:spPr` solid fill, theme colours and `lumMod`/`lumOff`
   applied) fills the chart area, and the title takes its text colour.
+- Editing a native chart title creates it when absent or empty and leaves axis titles alone.
+  Acceptance (`packages/docx-engine/tests/glad/chart-old-names.test.ts`):
+  `adding a chart title leaves the axis title alone`.
 - A chart of the 2014 extension read from a file (waterfall, funnel, treemap, sunburst, box and
   whisker, histogram, Pareto, map) is shown only: the save cannot write new data into its part,
   so a double-click opens nothing to edit and `edit_chart` refuses with the reason. One just

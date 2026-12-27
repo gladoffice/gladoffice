@@ -35,3 +35,14 @@ export function patchChartPart(xml: string, edit: WorkbookChartEdit): string {
     throw new ChartEditError(error instanceof Error ? error.message : String(error))
   }
 }
+
+export function movedLegend(xml: string, position: string) {
+  const legend = /<c:legend>[\s\S]*?<\/c:legend>/.exec(xml)?.[0]
+  // A manual layout overrides the requested side.
+  return (legend ?? '<c:legend><c:overlay val="0"/></c:legend>')
+    .replace(/<c:layout>\s*<c:manualLayout>[\s\S]*?<\/c:manualLayout>\s*<\/c:layout>/, '')
+    .replace(
+      /<c:legend>(?:\s*<c:legendPos\b[^>]*\/>)?/,
+      `<c:legend><c:legendPos val="${position}"/>`,
+    )
+}

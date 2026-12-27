@@ -4,7 +4,13 @@ import { readFileSync } from 'node:fs'
 import JSZip from 'jszip'
 import { expect, it } from 'vitest'
 import type { ChartPatch } from '../../src'
-import { buildChartPartXml, editedChart, parseDocx, patchChartWorkbookXlsxBase64 } from '../../src'
+import {
+  buildChartPartXml,
+  editedChart,
+  parseChartPartXml,
+  parseDocx,
+  patchChartWorkbookXlsxBase64,
+} from '../../src'
 import { buildChartDocx } from '../helpers/build-docx'
 
 const text = (ref: string, i: number) => `<c r="${ref}" t="s"><v>${i}</v></c>`
@@ -208,4 +214,21 @@ it('a workbook with a comment among its cells keeps its strings', async () => {
   const sheet2 = '<worksheet><sheetData><!-- <c/> --></sheetData></worksheet>'
   const read = await renamed(['New one', 'x'], { 'xl/worksheets/sheet2.xml': sheet2 })
   expect(await read('xl/sharedStrings.xml')).toBe(STRINGS)
+})
+
+it('adding a chart title leaves the axis title alone', async () => {
+  const parsed = await parseDocx(await buildChartDocx())
+  const partPath = 'word/charts/chart1.xml'
+  const original = parsed.extras.chartParts[partPath]!
+  const axis =
+    '<c:valAx><c:axId val="222"/><c:title><c:tx><c:rich><a:bodyPr/><a:p><a:r><a:t>Units</a:t></a:r></a:p></c:rich></c:tx></c:title></c:valAx>'
+  for (const title of ['<c:autoTitleDeleted val="1"/>', '<c:title/>']) {
+    parsed.extras.chartParts[partPath] = original
+      .replace(/<c:title>.*?<\/c:title>/, title)
+      .replace('</c:plotArea>', axis + '</c:plotArea>')
+    const result = await editedChart(parsed, { partPath, patch: { title: 'Costs & sales' } })
+    expect(parseChartPartXml(result!.xml, partPath)?.title).toBe('Costs & sales')
+    expect(result!.xml).toContain(axis)
+    expect(result!.xml).not.toContain('<c:autoTitleDeleted val="1"/>')
+  }
 })
