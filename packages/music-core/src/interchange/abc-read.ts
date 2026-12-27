@@ -32,6 +32,7 @@ import {
   endingNumbers,
   expandOrder,
 } from './abc-read-text'
+import { LYRIC_VERSION_ID, LYRIC_LANG } from '../lyric-versions'
 import { lyrics } from './abc-read-lyrics'
 export type { Item, VoiceBar, Voice, Tune } from './abc-read-types'
 export { splitTunes } from './abc-read-text'
@@ -919,7 +920,22 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
       directive(raw.slice(2).trim())
       continue
     }
-    let line = stripComment(raw)
+    if (raw.startsWith('%gladoffice-lyrics ') && !inHeader) {
+      const [, id = '', lang = '', tag] = raw.split(/\s+/)
+      if (LYRIC_VERSION_ID.test(id) && LYRIC_LANG.test(lang)) {
+        const v = current()
+        tune.lyrics ??= { default: id, versions: {} }
+        tune.lyrics.versions[id] = { lang }
+        if (tag === 'default') tune.lyrics.default = id
+        const notes = v.lyricBlock?.notes ?? v.lyricNotes
+        v.lyricBlock = { notes, verse: 0, text: '', version: id }
+        v.lyricNotes = []
+      }
+      continue
+    }
+    // the words of a version other than the default
+    const kept = tune.lyrics && raw.startsWith('%w:') && !!voice?.lyricBlock
+    let line = stripComment(kept ? raw.slice(1) : raw)
     if (!line.trim()) continue
     // in the body only body fields: "A:" there would be music
     const fieldMatch = (inHeader ? /^([A-Za-z+]):(.*)$/ : /^([IKLMmNPQRrsTUVWw+]):(.*)$/).exec(line)

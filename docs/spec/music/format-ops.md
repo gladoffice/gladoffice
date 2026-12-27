@@ -207,9 +207,9 @@ the versions`). The reader also refuses a lyric whose version is not in `lyrics`
   verse 1, the default) and `en` (its old verse 2, the translation), the German Lieder `de`,
   the English songs `en`, and `classical-hill-happy-birthday` its 14 versions
   (music-library.md, Lyrics in the interface language). Exports write the default version
-  (MusicXML with `xml:lang` on each `<text>`, ABC, the score's PDF and images; MIDI carries no
+  (MusicXML with `xml:lang` on each `<text>`, the score's PDF and images; MIDI carries no
   words, as before, and says so); the MusicXML import makes one version per `xml:lang` (`und`
-  for lines without one) and the ABC import one `und` version. Tests (`packages/music-core/tests/lyric-versions.test.ts`):
+  for lines without one) and ABC keeps all versions through comments (untagged words use `und`). Tests (`packages/music-core/tests/lyric-versions.test.ts`):
   `a song without lyrics has no lyrics and stays 2.0`, `lyric versions round-trip and make
 the file 2.1`, `bad lyrics refuse the file with their path`, `a lyric of an unknown version
 is refused`, `two versions of one note keep their order`, `MusicXML writes the default

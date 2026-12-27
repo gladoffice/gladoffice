@@ -14,6 +14,7 @@ import {
   createText,
 } from '../model/factories'
 import type { Project, SceneNode } from '../model/types'
+import { importSvg } from './svg-import'
 import { exportPdf } from './pdf-export'
 
 function projectOf(nodes: SceneNode[], overrides: Partial<Project> = {}): Project {
@@ -69,6 +70,38 @@ const JPEG_2X1 =
   'PwDHooorhPqD/9k='
 
 describe('exportPdf', () => {
+  it('PDF sizes the page from fixed SVG lengths and scales the viewBox', async () => {
+    for (const length of ['25.4mm', '2.54cm', '1in', '72pt', '6pc', '96', '96px']) {
+      const { project } = importSvg(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${length}" height="2in" viewBox="0 0 24 48"/>`,
+      )
+      const { bytes } = await exportPdf(project)
+      const page = (await PDFDocument.load(bytes)).getPage(0)
+      expect(page.getWidth()).toBeCloseTo(72)
+      expect(page.getHeight()).toBeCloseTo(144)
+      expect(streams(bytes)).toContain('3 0 0 -3 0 144 cm')
+    }
+  })
+
+  it('Helvetica keeps stroke alone and with fill', async () => {
+    for (const [fill, mode] of [
+      ['none', 1],
+      ['#0000ff', 2],
+    ] as const) {
+      const { project } = importSvg(
+        `<svg xmlns="http://www.w3.org/2000/svg"><text fill="${fill}" stroke="#ff0000" stroke-width="3" stroke-dasharray="4 2" opacity="0.5">HOLLOW</text></svg>`,
+      )
+      const content = streams((await exportPdf(project)).bytes)
+      expect(content).toContain('<484F4C4C4F57> Tj')
+      expect(content).toContain(`${mode} Tr`)
+      expect(content).toContain('1 0 0 RG')
+      expect(content).toContain('3 w')
+      expect(content).toMatch(/\[\s*4 2\s*\] 0 d/)
+      expect(content).toContain('/CA 0.5')
+      if (mode === 2) expect(content).toContain('0 0 1 rg')
+    }
+  })
+
   it('the page is the artboard in points', async () => {
     const { bytes } = await exportPdf(projectOf([]))
     const pdf = await PDFDocument.load(bytes)

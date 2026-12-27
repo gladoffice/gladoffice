@@ -26,7 +26,6 @@ import {
 } from '../model'
 import { ornamentNeighbor, parseKey, spell, type KeyInfo } from '../theory'
 import { trackClef } from '../tracks'
-import { defaultLyricsOnly } from '../lyric-versions'
 import { lengthText, LETTERS } from './abc-keys'
 import { authorNames } from '@gladoffice/gladformat/metadata'
 import { drumKeyForPreset, presetForProgram, programForPreset } from './gm'
@@ -192,17 +191,13 @@ function slurPlan(track: Track, doc: MusicDoc, parts: Part[], report: Interchang
   return plan
 }
 
-export function exportAbcText(score: MusicDoc): { text: string; report: InterchangeNote[] } {
-  // the default lyric version alone (format-ops.md, Lyric versions)
-  const doc = defaultLyricsOnly(score)
+export function exportAbcText(doc: MusicDoc): { text: string; report: InterchangeNote[] } {
   const report = lostMetadata(doc.meta, ['title', 'authors'], 'ABC')
   if (doc.meta.authors?.some((a) => a.role !== 'composer'))
     report.push({
       kind: 'dropped',
       what: 'song authors other than composers are not represented in ABC',
     })
-  if (score.lyrics && Object.keys(score.lyrics.versions).length > 1)
-    report.push({ kind: 'dropped', what: 'lyric versions other than the default' })
   const lost = (
     part: string | undefined,
     what: string,
@@ -439,7 +434,15 @@ export function exportAbcText(score: MusicDoc): { text: string; report: Intercha
           text += next ? ' ' + between(bar, next) + ' ' : ' ' + ending(bar, lastPart)
         })
         body.push(text.trim())
-        body.push(...lyricLines(lyricEvents, track, withLyrics.has(track), lost))
+        if (doc.lyrics && withLyrics.has(track)) {
+          for (const [id, { lang }] of Object.entries(doc.lyrics.versions)) {
+            const shown = id === doc.lyrics.default
+            body.push(`%gladoffice-lyrics ${id} ${lang}${shown ? ' default' : ''}`)
+            // another program would stack every translation under the notes as one more verse
+            for (const line of lyricLines(lyricEvents, track, id, lost))
+              body.push(shown ? line : '%' + line)
+          }
+        }
       }
     })
   })
@@ -642,18 +645,19 @@ function decorations(
 function lyricLines(
   events: { event: NoteEvent; bar: number }[],
   track: Track,
-  withLyrics: boolean,
+  version: string,
   lost: (part: string | undefined, what: string, kind?: InterchangeNote['kind']) => void,
 ): string[] {
-  if (!withLyrics) return []
-  const verses = events.flatMap(({ event }) => (event.lyric ?? []).map((l) => l.verse ?? 1))
+  const verses = events.flatMap(({ event }) =>
+    (event.lyric ?? []).filter((l) => l.version === version).map((l) => l.verse ?? 1),
+  )
   const lines: string[] = []
   for (let verse = 1; verse <= Math.max(1, ...verses); verse++) {
     const tokens: string[] = []
     let extend = false
     let held = true
     for (const { event } of events) {
-      const lyric = event.lyric?.find((l) => (l.verse ?? 1) === verse)
+      const lyric = event.lyric?.find((l) => l.version === version && (l.verse ?? 1) === verse)
       if (!lyric) {
         tokens.push(extend ? '_' : '*')
         held = true

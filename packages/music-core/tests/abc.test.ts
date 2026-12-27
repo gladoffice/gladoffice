@@ -448,6 +448,25 @@ describe('music ABC import', () => {
     expect(whats(report)).toContain('underfull voice padded with rests')
   })
 
+  it('ABC keeps lyric languages and verses across versions', () => {
+    const { doc } = importAbc(tune('C8|'))
+    doc.lyrics = {
+      default: 'original',
+      versions: { translation: { lang: 'en' }, original: { lang: 'fr' } },
+    }
+    const words = [
+      { version: 'translation', text: 'Yes' },
+      { version: 'original', text: 'Oui' },
+      { version: 'original', text: 'Si', verse: 2 },
+    ]
+    track(doc, 0)[0]!.lyric = words
+    const { text } = exportAbc(doc)
+    expect(text.match(/^%?w:.*/gm)).toEqual(['%w:Yes', 'w:Oui', 'w:Si'])
+    const back = importAbc(text).doc
+    expect(back.lyrics).toEqual(doc.lyrics)
+    expect(track(back, 0)[0]!.lyric).toEqual(words)
+  })
+
   it('music ABC aligns lyrics with verses, hyphens, holds and skips', () => {
     const { doc, report } = importAbc(
       tune(

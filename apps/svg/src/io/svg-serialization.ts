@@ -836,7 +836,7 @@ export function backgroundRect(project: Pick<Project, 'width' | 'height' | 'back
  * The root's size: the opened file's own width and height, scaled with the artboard
  * (docs/spec/svg-editor.md, Imported size); else, and for a frame to draw, the artboard's.
  */
-function rootSize(project: Project, kept?: Record<string, string>): Attributes {
+export function rootSize(project: Project, kept?: Record<string, string>) {
   const n = formatSvgNumber
   const { width, height } = project
   const artboard = {

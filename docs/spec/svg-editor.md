@@ -336,7 +336,7 @@ CSS px when there is no viewBox` (test depth, 2026-11-19).
   neither a `viewBox` nor a fixed size then gets the artboard's px. The model keeps them in
   `preserved.rootAttributes`, where `viewBox` is the artboard they were written for (two
   numbers in place of four when the file had none); older versions read past them. The CLI,
-  Code mode and SVG exports write the same; frames for PNG, video and PDF, and of an
+  Code mode and SVG exports write the same; frames for PNG and video, and of an
   animated drawing in a Design video (`artwork.test.ts`), have the artboard's px. Acceptance: `io/svg-save-keeps.test.ts`, `a Save keeps the root's own size`.
 - **Import safety** (2026-11-23 audit of opened files; owner decisions 2026-11-23 and
   2026-11-24). Everything an opened, pasted or library SVG brings that reaches the canvas
@@ -1443,7 +1443,8 @@ same bytes as the dialog`.
   SVG's), solid colours and their alpha, layer opacity (multiplied down the group tree),
   linear and radial gradients as PDF shadings (axial and radial, padded), the artboard
   background when it has one, and PNG and JPEG pictures (fitted as `xMidYMid meet`).
-  Text is drawn as outlines from the fonts the export carries (the Convert to outlines
+  PDF uses fixed root dimensions at 96 px per inch and fits the viewBox inside them.
+  Text keeps its fill and stroke even in Helvetica. Text is drawn as outlines from the fonts the export carries (the Convert to outlines
   code); text no carried font draws is written in Helvetica, and characters Helvetica
   cannot write are left out. What a PDF page cannot hold is left out or simplified, and
   each kind is said once (a notice in the app, a result warning with code `pdf_export` in
@@ -1460,7 +1461,7 @@ no font for text in Helvetica`),
   writes the PDF once when it opens (Preparing… until then) and Download saves those bytes.
   The notices are one toast above the open dialog (the shared toast, one notice per line;
   shell.md › One editor toast), so they can be read there.
-  - Acceptance (`io/pdf-export.test.ts`): `the page is the artboard in points`, `shapes
+  - Acceptance (`io/pdf-export.test.ts`): `PDF sizes the page from fixed SVG lengths and scales the viewBox`, `Helvetica keeps stroke alone and with fill`, `the page is the artboard in points`, `shapes
 are vector paths with their fill and stroke`, `a linear and a radial gradient become
 shadings`, `opacity and colour alpha become graphics states`, `the drawing is posed at
 the playhead`, `text without a carried font is Helvetica with a notice`, `kept markup and

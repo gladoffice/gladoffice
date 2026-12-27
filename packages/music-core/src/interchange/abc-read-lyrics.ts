@@ -9,12 +9,12 @@ import type { ReportFn, Voice } from './abc-read-types'
 /** A `w:` line, or with `more` a `+:` line, which sets the verse again with its words added. */
 export function lyrics(v: Voice, line: string, report: ReportFn, more = false) {
   if (!v.lyricBlock) {
-    v.lyricBlock = { notes: v.lyricNotes, verse: 1, text: '' }
+    v.lyricBlock = { notes: v.lyricNotes, verse: 1, text: '', version: UNKNOWN_LYRIC_LANG }
     v.lyricNotes = []
   } else if (!more) v.lyricBlock.verse++
   const text = more ? `${v.lyricBlock.text} ${line}` : line
   v.lyricBlock.text = text
-  const { notes, verse } = v.lyricBlock
+  const { notes, verse, version } = v.lyricBlock
   if (verse > 8) {
     report('dropped', 'lyric verse above 8', v)
     return
@@ -79,17 +79,17 @@ export function lyrics(v: Voice, line: string, report: ReportFn, more = false) {
     if (!textOut.trim()) continue
     const syllabic = inWord ? (token.hyphen ? 'middle' : 'end') : token.hyphen ? 'begin' : undefined
     inWord = token.hyphen
-    // ABC does not say the language: one version `und` (finishImportedLyrics)
     lastLyric = {
       text: textOut,
-      version: UNKNOWN_LYRIC_LANG,
+      version,
       ...(verse > 1 ? { verse } : {}),
       ...(syllabic ? { syllabic } : {}),
     }
     const event = target.item.event
-    event.lyric = [...(event.lyric ?? []).filter((l) => (l.verse ?? 1) !== verse), lastLyric].sort(
-      (a, b) => (a.verse ?? 1) - (b.verse ?? 1),
-    )
+    event.lyric = [
+      ...(event.lyric ?? []).filter((l) => l.version !== version || (l.verse ?? 1) !== verse),
+      lastLyric,
+    ]
   }
   if (leftover) report('dropped', 'lyric syllables with no note', v)
 }

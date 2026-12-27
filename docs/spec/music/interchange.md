@@ -1107,8 +1107,11 @@ keeps every note of a tuplet of up to 64`); a group that cannot be written so, c
   separate `-` or `*` skips a note, `_` holds the previous syllable (`extend`), `~` is
   a space inside a syllable, `\-` a hyphen, and `|` moves to the next bar. Syllables
   with no note are reported, longer than 40 characters cut and reported. `+:` continues
-  a `w:` line: its words go on where the line stopped, in the same verse. ABC does not say the words' language: they are one lyric version `und`
-  (format-ops.md, Lyric versions), and the export writes the song's default version.
+  a `w:` line: its words go on where the line stopped, in the same verse. Plain ABC uses one version `und`.
+  Export prefixes each version's verses with a `%gladoffice-lyrics ID LANG` comment,
+  adding `default` for the default version. The words of the others are comments too (`%w:`), so
+  another program shows the default version alone. Import starts verse numbering anew for each.
+  Acceptance: `ABC keeps lyric languages and verses across versions`.
 - Unknown characters, `s:` symbol lines and `m:` macros are reported. The result is
   validated by `parseMusicFile`, which chooses the schema version.
 

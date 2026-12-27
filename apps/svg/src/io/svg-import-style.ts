@@ -20,7 +20,7 @@ import type {
   Vec2,
 } from '../model/types'
 import { parseDeclarations, resolveMatchedStyle, type CssRule, type Declarations } from './svg-css'
-import { ARC_ATTRIBUTES, PX, viewportLength } from './svg-arc'
+import { ARC_ATTRIBUTES, fixedLength, viewportLength } from './svg-arc'
 import type { PreservationContext } from './svg-preserve'
 import { INITIAL_FILL, INITIAL_FONT, isInitialPaint } from './svg-serialization'
 
@@ -784,9 +784,8 @@ function rootLength(
   warnings: WarningList,
   label: string,
 ): number {
-  const unit = /(in|cm|mm|pt|pc)$/i.exec(value?.trim() ?? '')?.[1]?.toLowerCase()
-  const n = numeric(value, fallback, warnings, label)
-  return unit && Number.isFinite(Number.parseFloat(value!)) ? n * PX[unit]! : n
+  const px = fixedLength(value ?? undefined)
+  return Number.isFinite(px) ? px : numeric(value, fallback, warnings, label)
 }
 
 /** the drawing's size and origin: its viewBox, else its width and height */
