@@ -987,6 +987,13 @@ it('sheet read names held 3D cells and keeps stored results', async () => {
   expect((await cells(file, path)).get('D1')?.formula).toBe('STDEV(A1:A2)')
 })
 
+it('sheet read leaves a formula the engine cannot read blank and names it', async () => {
+  const file = await book(tempDir(), [[1, 2, '=SUM((A1,B1))', '=A1+B1']])
+  const read = await run(['sheet', 'read', file, '--range', 'C1:D1', '--json'])
+  expect(read.json().detail.rows).toEqual([[null, 3]])
+  expect(messages(read.json().warnings, 'formula_not_evaluated')).toMatch(/^C1:/)
+})
+
 it('sheet check accepts a relative name in a calculated workbook', async () => {
   const file = await book(tempDir(), [[7.5], [8, '=HOURS_PER_DAY*7.5']])
   await apply(file, [{ op: 'addDefinedName', name: 'HOURS_PER_DAY', ref: 'table!$A1' }])

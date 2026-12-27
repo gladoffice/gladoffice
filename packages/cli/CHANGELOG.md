@@ -347,6 +347,8 @@
 ### Changed
 
 - The formula engine gives Excel's results for `WORKDAY` and `WORKDAY.INTL` with a range of holidays, `LOOKUP` over blank or unsorted keys, defined names with a relative reference, small normal and chi-square probabilities, and the function names from before Excel 2010 (`STDEV`, `VAR`, `PERCENTILE`…), which keep their spelling on save.
+- `SUMIF` and `AVERAGEIF` take the size of their criteria range, `SUMIFS` and its kind refuse ranges of different size (`#VALUE!`), `ROUND` rounds decimal halves as Excel does (`ROUND(1.005,2)` is 1.01), `TRIM` leaves one space between words, and `CHAR`, `CODE` and `UNICHAR` are computed.
+- `docs apply`: deleting a section break keeps the headers and footers the next section took from it, deleting a blank paragraph beside a table of contents keeps the field whole, and a replaced list item keeps its level.
 - `sheet read` keeps the stored result of a formula with a 3D reference (`Sheet1:Sheet3!A1`) and warns with `formula_not_evaluated`; `COUNT` over one gave a wrong number.
 - On a sheet that hides its rows by default (`zeroHeight`), the rows without an element count as hidden: `sheet read` counts them in `detail.features.hiddenRows`, and `convert --to html` leaves them out. Hidden rows below the declared area of a large sheet are found too.
 - `sheet apply` (MCP `sheet_apply`): the ops read each cell of a shared formula (a column filled in Excel) with its formula. `sortRange`, `moveRange`, `copyRange` and `fillRange` wrote its value, and `convertToValues` found no formula there. Over cells of an array formula or a data table they are refused, and so is `removeDuplicates`.

@@ -29,7 +29,7 @@ import {
 /** The engine knows the syntax but not the function: Excel computes it on open. */
 const UNKNOWN_FUNCTION_RESULT = '#NAME?'
 /** The engine could not parse the formula at all — a reference it cannot read, not a missing function. */
-const UNPARSED_RESULT = '#ERROR!'
+export const UNPARSED_RESULT = '#ERROR!'
 export const list = (cells: readonly string[]) =>
   cells.slice(0, 3).join(', ') + (cells.length > 3 ? ', …' : '')
 

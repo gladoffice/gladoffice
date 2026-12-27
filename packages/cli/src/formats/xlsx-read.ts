@@ -49,6 +49,7 @@ import {
   arrayFormulaCells,
   arrayFormulasWarning,
   notEvaluatedWarning,
+  UNPARSED_RESULT,
   list,
   boundingBox,
   recalcRangeForRead,
@@ -358,7 +359,9 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
           const r = cell.row - bounds.startRow
           const k = cell.column - bounds.startColumn
           if (r < 0 || k < 0 || r >= height || k >= width) continue
-          if (held.has(`${columnLabel(cell.column)}${cell.row + 1}`)) continue
+          const address = `${columnLabel(cell.column)}${cell.row + 1}`
+          if (cell.formatted === UNPARSED_RESULT) held.add(address)
+          if (held.has(address)) continue
           if (rows[r]![k] === null && cell.formatted !== '')
             rows[r]![k] = cell.boolean ?? cell.number ?? cell.formatted
         }
@@ -366,7 +369,7 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
       if (!arrays.length && held.size)
         warnings.push({
           code: 'formula_not_evaluated',
-          message: `3D references (${list([...held])}) show stored results when available. Recalculate in Excel.`,
+          message: `${list([...held])}: the engine does not calculate these formulas (3D references, unions). They show stored results when available. Recalculate in Excel.`,
         })
       const rangeLabel = `${columnLabel(bounds.startColumn)}${bounds.startRow + 1}:${columnLabel(bounds.endColumn)}${bounds.endRow + 1}`
       const stats = opts.stats
