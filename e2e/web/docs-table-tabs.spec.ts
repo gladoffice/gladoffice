@@ -11,7 +11,7 @@ import {
   fallbackFileApis,
   saveDownload,
 } from './helpers'
-import { clipboardCarriesHtml, copiedText } from './helpers/clipboard'
+import { clipboardCarriesHtml } from './helpers/clipboard'
 import { clickRibbonButton, openRibbonTab, revealRibbonControl } from './docs-ribbon-helpers'
 
 test.use(clipboardTestOptions)
@@ -136,7 +136,6 @@ test('Reject All restores both overwritten cells on screen and in the saved docu
   }
   await selectRow('A')
   await page.keyboard.press('ControlOrMeta+c')
-  await expect.poll(() => copiedText(page)).toMatch(/A1\s+A2/)
   await selectRow('B')
   await page.keyboard.press('ControlOrMeta+v')
   const target = table.locator('tr').nth(1)

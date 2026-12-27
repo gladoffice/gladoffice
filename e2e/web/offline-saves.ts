@@ -29,6 +29,7 @@ import {
   imageToolReady,
   lanePort,
   measure,
+  menuEntries,
   pickMenu,
   recoveryBytes,
   repoRoot,
@@ -36,6 +37,7 @@ import {
   testDist,
   type EditorRoot,
 } from './helpers'
+import { browserWritesWebp } from './helpers/webp'
 import { TestNetwork } from './net-host'
 import { inspectPdf, samplePdf } from './pdf-helpers'
 import { PRESENTATION, pptxVariant } from './pptx-variant'
@@ -490,7 +492,11 @@ export function offlineSaveTests(which: 'common' | 'others') {
         // Save is only of the document's own format; Save As loads more, as a card of options
         if (!sample.saveAs)
           written.push(readFileSync(await (await orRefused(page, strays, save(page))).path()))
-        if (format !== 'encoding')
+        if (kind === 'image' && format === 'webp' && !(await browserWritesWebp(page))) {
+          await fileMenuItem(page, /^Save As…/)
+          const formats = await menuEntries(page.locator('#save-format-dialog'))
+          expect(formats.map(({ value }) => value)).not.toContain('webp')
+        } else if (format !== 'encoding')
           written.push(
             (
               await orRefused(
