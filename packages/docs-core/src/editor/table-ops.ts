@@ -4,7 +4,14 @@ import type { Fragment, Node as PmNode, Schema } from '@tiptap/pm/model'
 import type { Command, EditorState, Transaction } from '@tiptap/pm/state'
 import { NodeSelection, TextSelection } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
-import { CellSelection, TableMap, deleteColumn, isInTable, selectedRect } from '@tiptap/pm/tables'
+import {
+  CellSelection,
+  TableMap,
+  type Rect,
+  deleteColumn,
+  isInTable,
+  selectedRect,
+} from '@tiptap/pm/tables'
 import { removeRow } from './revision-fields'
 import { mergeCells } from './merged-cells'
 import { alignAttrFor, effectiveBidi } from './direction'
@@ -294,11 +301,11 @@ export function splitCellsInto(rows: number, cols: number, mergeFirst: boolean):
 }
 
 /** Split Table: the selection's first row starts a new table, an empty paragraph between */
-export function splitTableAtSelection(): Command {
+export function splitTableAtSelection(atRow?: number): Command {
   return (state, dispatch) => {
     if (!isInTable(state)) return false
     const rect = selectedRect(state)
-    const row = rect.top
+    const row = atRow ?? rect.top
     if (row <= 0) return false
     const { table } = rect
     const tablePos = rect.tableStart - 1
@@ -585,8 +592,8 @@ export function deleteCells(mode: DeleteCellsMode): Command {
 }
 
 /** every distinct cell in the selection rect: [pos of the cell node, node] */
-function selectedCells(state: EditorState): Array<[number, PmNode]> {
-  const rect = selectedRect(state)
+function selectedCells(state: EditorState, range?: Rect): Array<[number, PmNode]> {
+  const rect = { ...selectedRect(state), ...range }
   const out: Array<[number, PmNode]> = []
   const seen = new Set<number>()
   for (let row = rect.top; row < rect.bottom; row++) {
@@ -626,16 +633,16 @@ export function setCellAlignment(v: CellVAlign, h: CellHAlign): Command {
 
 export type CellTextDirection = 'lrTb' | 'tbRl' | 'btLr'
 
-export function setCellTextDirection(dir: CellTextDirection): Command {
-  return setCellProps({ textDirection: dir === 'lrTb' ? null : dir })
+export function setCellTextDirection(dir: CellTextDirection, range?: Rect): Command {
+  return setCellProps({ textDirection: dir === 'lrTb' ? null : dir }, range)
 }
 
 /** cell-level tcPr edits (direction / margins / noWrap / vAlign) on every selected cell */
-export function setCellProps(patch: Record<string, unknown>): Command {
+export function setCellProps(patch: Record<string, unknown>, range?: Rect): Command {
   return (state, dispatch) => {
     if (!isInTable(state)) return false
     let tr = state.tr
-    for (const [pos, cell] of selectedCells(state)) {
+    for (const [pos, cell] of selectedCells(state, range)) {
       tr = tr.setNodeMarkup(pos, undefined, { ...cell.attrs, ...patch, tcPrEdited: true })
     }
     dispatch?.(tr)
@@ -644,10 +651,10 @@ export function setCellProps(patch: Record<string, unknown>): Command {
 }
 
 /** trPr edits on the selected rows */
-export function setRowProps(patch: Record<string, unknown>): Command {
+export function setRowProps(patch: Record<string, unknown>, range?: Rect): Command {
   return (state, dispatch) => {
     if (!isInTable(state)) return false
-    const rect = selectedRect(state)
+    const rect = { ...selectedRect(state), ...range }
     let tr = state.tr
     rect.table.forEach((row, offset, index) => {
       if (index < rect.top || index >= rect.bottom) return
@@ -663,8 +670,8 @@ export function moveCaretInTable(dRow: number, dCol: number): Command {
   return (state, dispatch) => {
     if (!isInTable(state)) return false
     const rect = selectedRect(state)
-    const row = rect.top + dRow
-    const col = rect.left + dCol
+    const row = dRow > 0 ? rect.bottom : rect.top + dRow
+    const col = dCol > 0 ? rect.right : rect.left + dCol
     if (row < 0 || row >= rect.map.height || col < 0 || col >= rect.map.width) return false
     const tr = state.tr
     caretIntoCell(tr, rect.tableStart - 1, rect.table, row, col)

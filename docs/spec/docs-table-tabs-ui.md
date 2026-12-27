@@ -20,6 +20,8 @@ twips/unit parsing, all three AutoFit modes, row/column distribution, all nine
 alignments, three text directions, cell margins and repeating header rows.
 Split Table leaves the lower table the upper one's lines, or none where it has none, also in the
 file (`apps/docs/tests/table-ops-wave.test.ts`: `leaves %s on the lower table too`).
+In Table Properties, Next Row and Next Column move past the selected span
+(`Table Properties moves past a merged selection before splitting at the caret`).
 Whole-table node selections act on all cells. Dialogs keep the exact selection
 and return focus to a stable launcher. Gridlines and selection are navigation;
 all document changes require current editing permission.

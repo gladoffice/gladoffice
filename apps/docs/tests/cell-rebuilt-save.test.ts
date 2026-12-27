@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { loadMoreOps } from '@gladoffice/docs-core/ai/more-op-catalog'
 // What the cells of a table hold stays in the file when their row or table is written again
 // (docs-source-roundtrip.md, Writer hygiene).
 import { parseDocx } from '@gladoffice/docx-engine'
@@ -611,4 +612,76 @@ it('a paragraph put between a nested table and the text after it stays there', a
   const { xml } = await file.save()
   expect(xml.replace(/<wp:pos[^/]*\/wp:posOffset>|<[^>]+>|\s/g, '')).toBe('BeforeInnerNewAfter')
   expect(xml).toContain('<w:drawing')
+})
+
+const mergedRows = async () => {
+  const bodyXml =
+    '<w:tbl><w:tblGrid><w:gridCol w:w="1800"/><w:gridCol w:w="1800"/></w:tblGrid>' +
+    ['', '<w:vMerge w:val="restart"/>', '<w:vMerge/>']
+      .map(
+        (merge, i) =>
+          `<w:tr><w:tc><w:tcPr>${merge}</w:tcPr>${p(i === 1 ? run('Group') : '')}</w:tc><w:tc>${p(run('Record' + i))}</w:tc></w:tr>`,
+      )
+      .join('') +
+    '</w:tbl>'
+  return edit(await buildDocx({ bodyXml }))
+}
+
+it('splitTable cuts a first-column merge at the requested row before the next write', async () => {
+  const f = await mergedRows()
+  const result = executeOps(f.editor, [
+    { op: 'splitTable', target: { blockIndexes: [0] }, row: 2 },
+    { op: 'setTableCell', target: { blockIndexes: [2] }, row: 0, col: 1, text: 'Language' },
+  ])
+  expect(result.ok, result.error).toBe(true)
+  const { xml } = await f.save()
+  const [upper, lower] = xml.split('</w:tbl>')
+  expect(upper).toContain('Record1')
+  expect(upper).toContain('Group')
+  expect(lower).toContain('Language')
+  expect(lower).not.toContain('Group')
+  expect(xml).not.toContain('Record2')
+  expect(xml).not.toContain('<w:vMerge')
+  f.editor.destroy()
+})
+
+it('row height, headers and cell formatting stay within the requested grid range', async () => {
+  await loadMoreOps()
+  const f = await mergedRows()
+  const target = { blockIndexes: [0] }
+  const result = executeOps(f.editor, [
+    { op: 'setTableRowHeight', target, rows: { from: 2, to: 2 }, height: 600 },
+    { op: 'setTableLayout', target, repeatHeaderRows: 3 },
+    { op: 'setTableLayout', target, repeatHeaderRows: 2 },
+    {
+      op: 'setTableCellFormat',
+      target,
+      range: { row: 2, col: 0, colEnd: 1 },
+      textDirection: 'btLr',
+    },
+  ])
+  expect(result.ok, result.error).toBe(true)
+  const rows = (await f.save()).xml.split('</w:tr>')
+  expect(rows[1]).not.toContain('trHeight')
+  expect(rows[1]).toContain('tblHeader')
+  expect(rows[1]!.split('</w:tc>')[1]).not.toContain('btLr')
+  expect(rows[2]).toContain('trHeight')
+  expect(rows[2]).toContain('btLr')
+  expect(rows[2]).not.toContain('<w:tblHeader/>')
+  f.editor.destroy()
+})
+
+it('distributeColumns leaves a column outside the range alone across a merge', async () => {
+  const bodyXml =
+    '<w:tbl><w:tblGrid><w:gridCol w:w="1800"/><w:gridCol w:w="900"/><w:gridCol w:w="1500"/></w:tblGrid>' +
+    '<w:tr><w:tc><w:tcPr><w:gridSpan w:val="2"/></w:tcPr><w:p/></w:tc><w:tc><w:p/></w:tc></w:tr></w:tbl>'
+  const f = await edit(await buildDocx({ bodyXml }))
+  const target = { blockIndexes: [0] }
+  const result = executeOps(f.editor, [
+    { op: 'setTableLayout', target, distributeColumns: true, columns: { from: 1, to: 2 } },
+  ])
+  expect(result.ok, result.error).toBe(true)
+  const { xml } = await f.save()
+  expect(xml).toContain('<w:gridCol w:w="1800"/><w:gridCol w:w="1200"/><w:gridCol w:w="1200"/>')
+  f.editor.destroy()
 })

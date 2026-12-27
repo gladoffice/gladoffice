@@ -634,13 +634,18 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     }
     // Layout › Text Direction and Cell Margins: the editor's own cell commands
     if (op.textDirection !== undefined)
-      runCellCommand(env, pos, rect, setCellTextDirection((op.textDirection ?? 'lrTb') as never))
+      runCellCommand(
+        env,
+        pos,
+        rect,
+        setCellTextDirection((op.textDirection ?? 'lrTb') as never, rect),
+      )
     if (op.margins !== undefined) {
       const m = op.margins as Record<string, unknown> | null
       const cellMar = m
         ? Object.fromEntries(MARGIN_SIDES.map((side) => [side, Math.round(parseMargin(m[side]))]))
         : null
-      runCellCommand(env, pos, rect, setCellProps({ cellMar }))
+      runCellCommand(env, pos, rect, setCellProps({ cellMar }, rect))
     }
     h.markChanged(env.tr, pos, env.ctx)
     return tableResult(op.op, cells.length)
@@ -662,7 +667,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
         : whole
       if (cols.right > map.width)
         throw new Error(`${op.op}: columns.to ${range!.to} out of range (0-${map.width - 1})`)
-      changed += +runCellCommand(env, pos, cols, distributeSelectedColumns(width))
+      changed += +runCellCommand(env, pos, cols, distributeSelectedColumns(width, cols))
     }
     if (op.repeatHeaderRows !== undefined) {
       const n = Number(op.repeatHeaderRows)
@@ -673,29 +678,19 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
       table.forEach((row, _offset, i) => {
         if (row.attrs.repeatHeader) lastOn = i
       })
-      const rows = (top: number, bottom: number): Rect => ({
-        left: 0,
-        right: map.width,
-        top,
-        bottom,
-      })
+      const repeat = (top: number, bottom: number, repeatHeader: boolean) => {
+        const rows = { ...whole, top, bottom }
+        return runCellCommand(
+          env,
+          pos,
+          rows,
+          setRowProps({ repeatHeader, repeatHeaderEdited: true }, rows),
+        )
+      }
       let allOn = true
       for (let i = 0; i < n; i++) if (!table.child(i).attrs.repeatHeader) allOn = false
-      // the attrs Repeat Header Rows writes, on contiguous rows from the top
-      if (n > 0 && !allOn)
-        changed += +runCellCommand(
-          env,
-          pos,
-          rows(0, n),
-          setRowProps({ repeatHeader: true, repeatHeaderEdited: true }),
-        )
-      if (lastOn >= n)
-        changed += +runCellCommand(
-          env,
-          pos,
-          rows(n, lastOn + 1),
-          setRowProps({ repeatHeader: false, repeatHeaderEdited: true }),
-        )
+      if (n > 0 && !allOn) changed += +repeat(0, n, true)
+      if (lastOn >= n) changed += +repeat(n, lastOn + 1, false)
     }
     if (changed) h.markChanged(env.tr, pos, env.ctx)
     return { op: op.op, matched: 1, changed: changed ? 1 : 0, skippedProtected: 0 }
@@ -709,7 +704,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     if (row < 1 || row >= map.height)
       throw new Error(`${op.op}: row must be 1-${map.height - 1} (the first row of the new table)`)
     const cell: Rect = { left: 0, right: 1, top: row, bottom: row + 1 }
-    if (!runCellCommand(env, pos, cell, splitTableAtSelection()))
+    if (!runCellCommand(env, pos, cell, splitTableAtSelection(row)))
       throw new Error(`${op.op}: the table cannot be split at row ${row}`)
     h.markChanged(env.tr, pos, env.ctx)
     return tableResult(op.op, 1)
@@ -876,7 +871,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     {
       name: 'setTableCellFormat',
       signature:
-        '{ op: "setTableCellFormat", target, range?: { row, col, rowEnd?, colEnd?: n(0-based) }, fill?: "#RRGGBB"|null, vAlign?: "top"|"center"|"bottom"|null, width?: twips(>0)|"2.5cm"|"1in"|"72pt"|"96px", borders?: { all?, top?, left?, bottom?, right?: { style?: "single"|"dashed"|"double"|"none", width?: pt(0-96), color?: "#RRGGBB" }|null }|null, textDirection?: "lrTb"|"tbRl"|"btLr"|null, margins?: { top, right, bottom, left: twips(≥0)|"0.2cm" }|null }  // cells in the range (omitted = whole table); width sets the grid columns the range covers; borders: null = no borders on the cell, a side null = that side off; margins in twips or lengths, null = table default',
+        '{ op: "setTableCellFormat", target, range?: { row, col, rowEnd?, colEnd?: n(0-based) }, fill?: "#RRGGBB"|null, vAlign?: "top"|"center"|"bottom"|null, width?: twips(>0)|"2.5cm"|"1in"|"72pt"|"96px", borders?: { all?, top?, left?, bottom?, right?: { style?: "single"|"dashed"|"double"|"none", width?: pt(0-96), color?: "#RRGGBB" }|null }|null, textDirection?: "lrTb"|"tbRl"|"btLr"|null, margins?: { top, right, bottom, left: twips(≥0)|"0.2cm" }|null }  // cells touching the range (omitted = whole table), without expanding it around merges; width sets the grid columns the range covers; borders: null = no borders on the cell, a side null = that side off; margins in twips or lengths, null = table default',
       keys: ['range', 'fill', 'vAlign', 'width', 'borders', 'textDirection', 'margins'],
       target: 'required',
       validate(op, where) {
@@ -961,7 +956,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     {
       name: 'setTableLayout',
       signature:
-        '{ op: "setTableLayout", target, autoFit?: "contents"|"window"|"fixed", distributeColumns?: true, columns?: { from, to: n(0-based) }, repeatHeaderRows?: n(rows ≥0) }  // distributeColumns evens all columns or columns from-to; repeatHeaderRows = top rows repeated on each page (0 = none)',
+        '{ op: "setTableLayout", target, autoFit?: "contents"|"window"|"fixed", distributeColumns?: true, columns?: { from, to: n(0-based) }, repeatHeaderRows?: n(rows ≥0) }  // distributeColumns evens all columns or columns from-to; repeatHeaderRows = top rows repeated on each page (0 = none); merged cells do not extend either range',
       keys: ['autoFit', 'distributeColumns', 'columns', 'repeatHeaderRows'],
       target: 'required',
       validate(op, where) {
@@ -989,7 +984,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     {
       name: 'splitTable',
       signature:
-        '{ op: "splitTable", target, row: n(0-based, ≥1) }  // row (0-based, at least 1) starts a new table after an empty paragraph',
+        '{ op: "splitTable", target, row: n(0-based, ≥1) }  // row (0-based, at least 1) starts a new table after an empty paragraph; crossing merges split there, with text kept above',
       keys: ['row'],
       target: 'required',
       validate(op, where) {

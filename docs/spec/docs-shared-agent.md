@@ -100,7 +100,8 @@ harness call the same tools. Each addition runs the UI's own command or store se
 repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirection` and
   `margins` run the Layout tab's commands (`setTableAutoFit`,
   `distributeSelectedColumns`, `setRowProps`, `splitTableAtSelection`, `setCellProps`)
-  on a cell selection of the batch document. AutoFit and Distribute use the text width of
+  on the requested grid range of the batch document. A merged corner does not expand the range.
+  Split Table cuts crossing merges above the requested row, keeping their text above. AutoFit and Distribute use the text width of
   the table's section. Distribute Rows measures rendered rows and is not offered.
 - `changeCase {target, mode}` (apply_ops): the Change Case rewrite (`rewriteCase`, shared
   with Shift+F3 and the Home menu), formatting kept, tracked deletions left alone. Turkish and
@@ -992,6 +993,9 @@ and in `e2e/web/docs-header-footer.spec.ts`,
 - `setTableLayout runs AutoFit, Distribute Columns and Repeat Header Rows, and Undo run restores`
 - `setTableCellFormat sets text direction and cell margins with the Layout tab commands`
 - `splitTable splits like Layout › Split Table`
+- `splitTable cuts a first-column merge at the requested row before the next write`
+- `row height, headers and cell formatting stay within the requested grid range`
+- `distributeColumns leaves a column outside the range alone across a merge`
 - `rewrites case like Home › Change Case, keeping formatting, and Undo run restores`,
   `a partial selection changes only the selected characters`
 - `runs the Breaks commands at a spot in a paragraph, and Undo run restores`

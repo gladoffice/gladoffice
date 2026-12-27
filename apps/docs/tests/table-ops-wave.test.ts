@@ -18,6 +18,7 @@ import {
   deleteCells,
   editableOrToast,
   insertRowsOrColumns,
+  moveCaretInTable,
   selectTablePart,
   setCellAlignment,
   setCellProps,
@@ -627,4 +628,17 @@ describe('distribute and select', () => {
     run(editor, selectTablePart('table'))
     expect(editor.state.selection.constructor.name).toBe('NodeSelection')
   })
+})
+
+it('Table Properties moves past a merged selection before splitting at the caret', async () => {
+  const { editor, parsed } = await open(tableXml(3, 3))
+  selectCells(editor, [0, 0], [1, 1])
+  run(editor, mergeCells)
+  caretIn(editor, 0, 0)
+  run(editor, moveCaretInTable(0, 1))
+  expect(editor.state.selection.$from.parent.textContent).toBe('C1')
+  caretIn(editor, 0, 0)
+  run(editor, moveCaretInTable(1, 0))
+  expect(run(editor, splitTableAtSelection())).toBe(true)
+  expect(savedTableXml(editor, parsed, 1)).toContain('A3')
 })

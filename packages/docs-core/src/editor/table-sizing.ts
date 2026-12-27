@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { Command, EditorState, Transaction } from '@tiptap/pm/state'
-import { TableMap, isInTable, selectedRect } from '@tiptap/pm/tables'
+import { type Rect, TableMap, isInTable, selectedRect } from '@tiptap/pm/tables'
 
 export const MIN_TABLE_COLUMN_PX = 40
 
@@ -187,15 +187,16 @@ export function constrainTableWidthAtCell(cellPos: number, maxWidthPx: number): 
 }
 
 /** Distribute Columns Evenly: the selected columns (or all) share their total width equally */
-export function distributeSelectedColumns(maxWidthPx: number): Command {
+export function distributeSelectedColumns(maxWidthPx: number, columns?: Rect): Command {
   return (state, dispatch) => {
     const target = targetFromSelection(state)
     if (!target) return false
     const current = tableGridWidths(state, target, maxWidthPx)
     if (!current) return false
-    const multi = target.right - target.left > 1
-    const from = multi ? target.left : 0
-    const to = multi ? target.right : current.length
+    const { left, right } = columns ?? target
+    const multi = right - left > 1
+    const from = multi ? left : 0
+    const to = multi ? right : current.length
     const avg = current.slice(from, to).reduce((sum, w) => sum + w, 0) / Math.max(1, to - from)
     const requested = new Map<number, number>()
     for (let col = from; col < to; col++) requested.set(col, avg)
