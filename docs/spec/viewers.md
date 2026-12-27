@@ -690,7 +690,10 @@ says why, until the next Save`).
   on Save As PDF: the subject, the headers, the attachments' names and the plain body (or
   the text of the HTML body when the plain one is missing or blank; a table's cells
   separated by a tab), not a picture of the HTML layout.
-  `Email PDF keeps ligature-forming words searchable`. A word wider than the line breaks
+  `Email PDF keeps ligature-forming words searchable`. The shared writer shapes text with
+  `@gladoffice/pdf-text` and aligns right-to-left paragraphs to the right margin
+  (`Email PDF preserves Arabic reading order, combining marks and emoji`,
+  `packages/viewer-email/tests/text-pdf.test.ts`). A word wider than the line breaks
   between its characters wherever it falls in the paragraph (`the PDF of an HTML-only
 table keeps its cells apart`, `a long address after other text wraps inside the page`,
   `packages/viewer-email/tests/email.test.ts`).
