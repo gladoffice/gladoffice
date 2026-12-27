@@ -1,3 +1,4 @@
+// Modified by GladOffice.
 #[macro_export]
 macro_rules! single_number_fn {
     // The macro takes:
@@ -44,8 +45,8 @@ macro_rules! single_number_fn {
                         for value in row {
                             match value {
                                 // If Boolean, treat as 0.0 or 1.0
-                                ArrayNode::Boolean(b) => {
-                                    let n = if b { 1.0 } else { 0.0 };
+                                ArrayNode::Empty | ArrayNode::Boolean(_) => {
+                                    let n = if matches!(value, ArrayNode::Boolean(true)) { 1.0 } else { 0.0 };
                                     match $op(n) {
                                         Ok(x) => data_row.push(ArrayNode::Number(x)),
                                         Err(Error::DIV) => {

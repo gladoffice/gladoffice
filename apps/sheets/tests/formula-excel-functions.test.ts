@@ -15,6 +15,7 @@ import { groupBy, installExtraFunctions } from '../src/renderer/formula-extra-fu
 import { buildFunctionCatalog } from '../src/renderer/function-catalog'
 import { regexBudget, regexTest } from '../src/renderer/regex-subset'
 import bonds from '../../../packages/sheets-core/tests/bonds-excel.json'
+import nested from '../../../packages/sheets-core/tests/nested-arrays.json'
 import everyday from '../../../packages/sheets-core/tests/everyday-excel.json'
 import fixedDollar from '../../../packages/sheets-core/tests/fixed-dollar.json'
 import cases from './regextest-cases.json'
@@ -75,6 +76,13 @@ it('keeps month-end coupons in a 1904 workbook', async () => {
 
 it('ADDRESS keeps the offsets of relative R1C1 references', async () => {
   expect(await results(['=ADDRESS(-1,-2,4,FALSE)'], {})).toEqual(['R[-1]C[-2]'])
+})
+
+it('nested_arrays', async () => {
+  const actual = await results(Object.keys(nested.cases), nested.cells)
+  Object.entries(nested.cases).forEach(([formula, expected], i) => {
+    expect.soft(actual[i], formula).toBe(expected)
+  })
 })
 
 it('everyday_excel', async () => {

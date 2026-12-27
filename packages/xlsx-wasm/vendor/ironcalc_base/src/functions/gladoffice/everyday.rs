@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 use super::super::{not_computed, shape_of, strict_number};
 use super::{CalcResult, CellReferenceIndex, Error, Model, Node};
 use crate::expressions::utils::{is_valid_row, number_to_column, quote_name};
@@ -129,7 +130,7 @@ impl Model<'_> {
                     -1.0 => SearchMode::StartAtLastItem,
                     _ => return Err(held()),
                 };
-                let list = self.evaluate_node_in_context(list, cell);
+                let list = self.array_argument(list, cell);
                 let (h, w) = shape_of(&list);
                 if h != 1 && w != 1 { return Err(held()); }
                 let values: Vec<_> = self.grid_of(&list, cell)?.into_iter().flatten().collect();

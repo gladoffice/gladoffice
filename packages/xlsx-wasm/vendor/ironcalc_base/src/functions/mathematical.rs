@@ -55,7 +55,7 @@ impl<'a> Model<'a> {
     /// GladOffice: an argument of SUM, PRODUCT, MIN or MAX. A text or logical value written in the
     /// formula, or given by a function that returns no reference, counts as a number; one in a cell
     /// does not.
-    fn evaluate_summand(&mut self, arg: &Node, cell: CellReferenceIndex) -> CalcResult {
+    pub(super) fn evaluate_summand(&mut self, arg: &Node, cell: CellReferenceIndex) -> CalcResult {
         let value = self.evaluate_node_in_context(arg, cell);
         let counts = match arg {
             Node::StringKind(_)

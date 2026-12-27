@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 #![allow(clippy::unwrap_used)]
 use super::{test_gladoffice_functions::{evaluate_import, excel_number}, util::new_empty_model};
 
@@ -101,4 +102,36 @@ fn bonds_vdb_long_life() {
     evaluate_import(&mut m);
     excel_number(&m, "A1", 1.0);
     excel_number(&m, "A2", 27.0);
+}
+
+#[test]
+fn nested_arrays() {
+    check_cases(include_str!("../../../../../sheets-core/tests/nested-arrays.json"));
+}
+
+#[test]
+fn nested_arrays_held() {
+    let mut m = new_empty_model();
+    m._set("A1", "=SEQUENCE(2)");
+    m._set("A2", "=IFERROR(ABS(SEQUENCE(2)),9)");
+    m._set("A3", "=IFERROR(A1,0)");
+    m._set("A4", "=IFERROR(MEDIAN(_xlfn._xlws.FILTER(B1:B3,B1:B3>0)),9)");
+    m._set("A5", "=INDEX(SEQUENCE(3),0)");
+    m._set("A6", "=IFERROR(SUM(SEQUENCE(1000000,1000000)),9)");
+    m._set("A7", "=IFERROR(COUNTA(_xlfn.UNIQUE(C1:C3)),9)");
+    m._set("A8", "=IFERROR(AVERAGE(_xlfn.DROP(C1:C3,1)),9)");
+    m._set("D3", "=SUM(INDEX(B:C,0,2))");
+    m._set("D4", "=AVERAGE(INDEX(B1:C3,0,2))");
+    m._set("B1", "East");
+    m._set("C1", "4");
+    m._set("D1", "=SUM(_xlfn._xlws.FILTER(C1:C3,B1:B3=\"East\"))");
+    m._set("D2", "=COUNTA(_xlfn.UNIQUE(_xlfn.SEQUENCE(3)))");
+    evaluate_import(&mut m);
+    excel_number(&m, "D1", 4.0);
+    excel_number(&m, "D2", 3.0);
+    excel_number(&m, "D3", 4.0);
+    excel_number(&m, "D4", 4.0);
+    for row in 1..=8 {
+        assert_eq!(m._get_text(&format!("A{row}")), "#NAME?");
+    }
 }

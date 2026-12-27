@@ -91,6 +91,7 @@ pub(crate) fn to_string_array_node(
     language: &Language,
 ) -> String {
     match node {
+        ArrayNode::Empty => String::new(),
         ArrayNode::Boolean(value) => {
             if *value {
                 language.booleans.r#true.to_uppercase()

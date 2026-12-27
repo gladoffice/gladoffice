@@ -583,8 +583,8 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
     `SUMPRODUCT(--(B2:B9>0))` compute. A whole column is cut to the rows any sheet uses plus
     one blank row, which counts once for every row cut away, so `SUMPRODUCT(--(A:A=0))`
     counts the blanks too. Arguments are multiplied in as they are evaluated, so only the
-    running product and one argument are held. Not computed: an argument that calls a
-    function (`SUMPRODUCT(ROW(A1:A3))`, `SUMPRODUCT(IF(…))`: it would need array evaluation
+    running product and one argument are held. Not computed: an argument that calls an
+    unchecked function (`SUMPRODUCT(ROW(A1:A3))`, `SUMPRODUCT(IF(…))`: it would need array evaluation
     of that function, which the headless engine lacks), an array operation the engine lacks
     (`A2:A3&""`, #N/IMPL! inside), arithmetic between arrays of different sizes (Excel
     stretches a single row or column, `A1:A3*B1:C1`; the engine does not), whole columns
@@ -659,13 +659,15 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
     wrote `-2*3^2`, which Excel reads as -18).
   - **A sheet name past ASCII** (`Café`) is kept when a stored error's origin is read again,
     so "not computed" reaches the formulas reading the cell there too.
-  - **Not in this round: dynamic arrays.** IronCalc 0.7.1 has no spill (a formula cell
-    holds one value) and none of the array-returning functions. SEQUENCE, TAKE, DROP, SORT,
-    UNIQUE and FILTER need a spill model in the headless engine (an anchor cell, the spilled
-    range written as cached values with `cm="1"`, `#SPILL!` on a blocked range,
-    recalculation when the size changes). Until then those formulas are written correctly
-    (`_xlfn._xlws.`, `t="array"`), keep their stored values, and the editor computes and
-    spills them.
+  - **Nested arrays** (`nested_arrays`). SUM, COUNT, COUNTA, AVERAGE, MIN, MAX, PRODUCT,
+    INDEX, MATCH, XMATCH, XLOOKUP, ROWS, COLUMNS, SUMPRODUCT and TEXTJOIN can consume
+    FILTER, UNIQUE, SORT, SORTBY, SEQUENCE, TRANSPOSE, TAKE, DROP, CHOOSECOLS, CHOOSEROWS,
+    TOCOL, TOROW, HSTACK, VSTACK, MMULT and FREQUENCY. Blanks stay distinct from zero.
+    Unchecked consumers and formulas returning arrays stay uncomputed
+    (`nested_arrays_held`). Only the editor spills. Formula spelling and stored spill results are unchanged.
+    The grid returns `#REF!` for `SUM(INDEX(SEQUENCE(2,3),0,2))` and
+    `SUM(CHOOSECOLS(SEQUENCE(2,3),-1,1))`. Excel selects the second column (sum 7)
+    and the last and first columns (sum 14), respectively. The shared table omits both.
 
   Acceptance: (Rust, `vendor/ironcalc_base/src/test/test_gladoffice_functions.rs`)
   `let_binds_names_typed_and_from_files`, `let_names_do_not_leak_into_other_cells`,

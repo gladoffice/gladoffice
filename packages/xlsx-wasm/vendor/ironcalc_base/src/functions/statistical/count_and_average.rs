@@ -149,6 +149,7 @@ impl<'a> Model<'a> {
                                 ArrayNode::Boolean(b) => {
                                     f(if b { 1.0 } else { 0.0 });
                                 }
+                                ArrayNode::Empty => {}
                                 ArrayNode::String(_) => {
                                     f(0.0);
                                 }

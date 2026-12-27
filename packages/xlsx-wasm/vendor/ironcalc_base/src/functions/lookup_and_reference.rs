@@ -144,7 +144,7 @@ impl<'a> Model<'a> {
         } else {
             1
         };
-        let match_range = self.evaluate_node_in_context(&args[1], cell);
+        let match_range = self.array_argument(&args[1], cell);
 
         match match_range {
             CalcResult::Range { left, right } => {

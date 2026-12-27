@@ -116,6 +116,7 @@ pub(crate) struct Reference<'a> {
 
 #[derive(PartialEq, Clone, Debug)]
 pub enum ArrayNode {
+    Empty,
     Boolean(bool),
     Number(f64),
     String(String),

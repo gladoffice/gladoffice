@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 use super::{CalcResult, CellReferenceIndex, Error, Function, Model, Node};
 
 #[path = "everyday.rs"]
@@ -12,6 +13,7 @@ impl Model<'_> {
         use Function::*;
         let key = name.to_ascii_uppercase();
         let key = key.trim_start_matches("_XLFN.");
+        if super::arrays::array_name(key).is_some() { return super::not_computed(cell, key); }
         let kind = match key {
             _ if bonds::NAMES.contains(&key) => return self.bond(key, args, cell).unwrap_or_else(|e| e),
             "REPLACE" | "PROPER" | "CLEAN" | "NUMBERVALUE" | "ADDRESS" | "ENCODEURL"

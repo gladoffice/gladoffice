@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 //! Where ranges and arrays meet comparison and negation (docs/spec/editors/spreadsheet.md,
 //! Formula functions the headless engine adds).
 //!
@@ -494,18 +495,415 @@ impl Model<'_> {
                 .iter()
                 .map(|row| {
                     row.iter()
-                        .map(|node| match node {
-                            ArrayNode::Number(f) => CalcResult::Number(*f),
-                            ArrayNode::Boolean(b) => CalcResult::Boolean(*b),
-                            ArrayNode::String(s) => CalcResult::String(s.clone()),
-                            ArrayNode::Error(error) => {
-                                CalcResult::new_error(error.clone(), cell, String::new())
-                            }
-                        })
+                        .map(|node| super::index_array::node_value(node, cell))
                         .collect()
                 })
                 .collect()),
             other => Ok(vec![vec![other.clone()]]),
+        }
+    }
+}
+
+type Grid = Vec<Vec<CalcResult>>;
+
+pub(super) fn array_name(name: &str) -> Option<String> {
+    let name = name.to_ascii_uppercase();
+    let key = name.trim_start_matches("_XLFN.").trim_start_matches("_XLWS.");
+    matches!(key, "FILTER" | "UNIQUE" | "SORT" | "SORTBY" | "SEQUENCE" | "TRANSPOSE"
+        | "TAKE" | "DROP" | "CHOOSECOLS" | "CHOOSEROWS" | "TOCOL" | "TOROW"
+        | "HSTACK" | "VSTACK" | "MMULT" | "FREQUENCY").then(|| key.to_owned())
+}
+
+pub(super) fn produces_array(arg: &Node) -> bool {
+    matches!(arg, Node::InvalidFunctionKind { name, .. } if array_name(name).is_some())
+}
+
+fn array_expression(arg: &Node) -> bool {
+    match arg {
+        Node::ArrayKind(_) => true,
+        // INDEX of a plain range gives a range, whole columns too, which the functions read themselves.
+        Node::FunctionKind { kind: Function::Index, args } => args.first().is_some_and(array_expression),
+        Node::OpProductKind { .. } | Node::OpSumKind { .. } | Node::OpPowerKind { .. } =>
+            children(arg).into_iter().any(|a| is_range_operand(a) || array_expression(a)),
+        _ => produces_array(arg),
+    }
+}
+
+fn array_result(grid: Grid) -> CalcResult {
+    CalcResult::Array(grid.into_iter().map(|row| row.into_iter().map(|v| match v {
+        CalcResult::Number(n) => ArrayNode::Number(n),
+        CalcResult::String(s) => ArrayNode::String(s),
+        CalcResult::Boolean(b) => ArrayNode::Boolean(b),
+        CalcResult::Error { error, .. } => ArrayNode::Error(error),
+        CalcResult::EmptyCell | CalcResult::EmptyArg => ArrayNode::Empty,
+        _ => unreachable!(),
+    }).collect()).collect())
+}
+
+impl Model<'_> {
+    // Only checked argument positions can request an array. A normal call stays uncomputed.
+    pub(crate) fn array_argument(&mut self, arg: &Node, cell: CellReferenceIndex) -> CalcResult {
+        if let Node::FunctionKind { kind: Function::Index, args } = arg {
+            return self.fn_index(args, cell);
+        }
+        if let Node::InvalidFunctionKind { name, args } = arg {
+            if let Some(key) = array_name(name) {
+                return self.dynamic_array(&key, args, cell).map(array_result).unwrap_or_else(|e| e);
+            }
+        }
+        self.evaluate_node_in_context(arg, cell)
+    }
+
+    fn argument_grid(&mut self, arg: &Node, cell: CellReferenceIndex) -> Result<Grid, CalcResult> {
+        let value = self.array_argument(arg, cell);
+        if value.is_error() && !matches!(arg, Node::ReferenceKind { .. }) {
+            return Err(value);
+        }
+        self.grid_of(&value, cell)
+    }
+
+    pub(crate) fn array_consumer(&mut self, kind: &Function, args: &[Node], cell: CellReferenceIndex)
+        -> Option<CalcResult> {
+        use Function::*;
+        if matches!(kind, Index) && args.first().is_some_and(produces_array) {
+            return Some(match self.fn_index(args, cell) {
+                CalcResult::Array(_) => not_computed(cell, "INDEX returning an array"),
+                v => v,
+            });
+        }
+        if !matches!(kind, Sum | Count | Counta | Average | Min | Max | Product | Rows | Columns | Xlookup) {
+            if !matches!(kind, Index | Match | Sumproduct | Textjoin) && args.iter().any(produces_array) {
+                return Some(not_computed(cell, "unchecked array argument"));
+            }
+            return None;
+        }
+        if !args.iter().any(array_expression) {
+            return None;
+        }
+        let answer = match kind {
+            Rows | Columns if args.len() == 1 => {
+                let v = self.array_argument(&args[0], cell);
+                if !is_grid(&v) { return Some(if v.is_error() { v } else { not_computed(cell, "shape") }); }
+                let (h, w) = shape_of(&v);
+                Ok(CalcResult::Number(if matches!(kind, Rows) { h } else { w } as f64))
+            }
+            Xlookup if (3..=6).contains(&args.len()) => self.array_lookup(args, cell),
+            Rows | Columns | Xlookup => return None,
+            _ => self.array_total(kind, args, cell),
+        };
+        Some(answer.unwrap_or_else(|e| e))
+    }
+
+    fn array_total(&mut self, kind: &Function, args: &[Node], cell: CellReferenceIndex)
+        -> Result<CalcResult, CalcResult> {
+        use Function::*;
+        use CalcResult::*;
+        let mut count = 0_usize;
+        let mut total = 0.0_f64;
+        for arg in args {
+            let value = if array_expression(arg) || matches!(kind, Count | Counta) {
+                self.array_argument(arg, cell)
+            } else {
+                self.evaluate_summand(arg, cell)
+            };
+            let direct = !is_grid(&value) && !matches!(arg, Node::ReferenceKind { .. });
+            if matches!(value, Error { error: crate::expressions::token::Error::NIMPL, .. }) { return Err(not_computed(cell, "array operation")); }
+            if produces_array(arg) && value.is_error() { return Err(value); }
+            for item in self.grid_of(&value, cell)?.into_iter().flatten() {
+                let n = match item {
+                    // Whether Excel takes a blank in a function's array as 0 is not documented.
+                    EmptyCell if produces_array(arg) && !matches!(kind, Sum) => {
+                        return Err(not_computed(cell, "blank in an array"));
+                    }
+                    EmptyCell | EmptyArg => continue,
+                    _ if matches!(kind, Counta) => 1.0,
+                    Number(n) => n,
+                    Boolean(_) if direct && matches!(kind, Count) => 1.0,
+                    String(s) if direct && matches!(kind, Count) && s.parse::<f64>().is_ok() => 1.0,
+                    e @ Error { .. } if !matches!(kind, Count) => return Err(e),
+                    _ => continue,
+                };
+                total = match kind {
+                    Min | Max | Product if count == 0 => n,
+                    Min => total.min(n),
+                    Max => total.max(n),
+                    Product => total * n,
+                    Count | Counta => total + 1.0,
+                    _ => total + n,
+                };
+                if !total.is_finite() { return Err(not_computed(cell, "array overflow")); }
+                count += 1;
+            }
+        }
+        if matches!(kind, Average) {
+            if count == 0 { return Err(CalcResult::new_error(crate::expressions::token::Error::DIV, cell, "Average".into())); }
+            total /= count as f64;
+        }
+        Ok(Number(total))
+    }
+
+    fn array_lookup(&mut self, args: &[Node], cell: CellReferenceIndex) -> Result<CalcResult, CalcResult> {
+        use super::super::xlookup::{linear_search, MatchMode, SearchMode};
+        let target = self.evaluate_node_in_context(&args[0], cell);
+        if target.is_error() { return Err(target); }
+        if is_grid(&target) { return Err(not_computed(cell, "XLOOKUP target")); }
+        let keys = self.argument_grid(&args[1], cell)?;
+        let data = self.argument_grid(&args[2], cell)?;
+        let vertical = keys[0].len() == 1;
+        if keys.len() != data.len() || keys[0].len() != data[0].len() || (!vertical && keys.len() != 1) {
+            return Err(not_computed(cell, "XLOOKUP shape"));
+        }
+        let mut option = |i: usize, default| match args.get(i) {
+            None | Some(Node::EmptyArgKind) => Ok(default),
+            Some(a) => self.get_number(a, cell),
+        };
+        let mode = match option(4, 0.0)? {
+            0.0 => MatchMode::ExactMatch,
+            -1.0 => MatchMode::ExactMatchSmaller,
+            1.0 => MatchMode::ExactMatchLarger,
+            2.0 => MatchMode::WildcardMatch,
+            _ => return Err(not_computed(cell, "XLOOKUP mode")),
+        };
+        let search = match option(5, 1.0)? {
+            1.0 => SearchMode::StartAtFirstItem,
+            -1.0 => SearchMode::StartAtLastItem,
+            _ => return Err(not_computed(cell, "XLOOKUP search")),
+        };
+        let keys: Vec<_> = keys.into_iter().flatten().collect();
+        if keys.iter().any(|v| v.is_error() || matches!(v, CalcResult::EmptyCell)) {
+            return Err(not_computed(cell, "XLOOKUP keys"));
+        }
+        Ok(match linear_search(&target, &keys, search, mode) {
+            Some(i) => data.into_iter().flatten().nth(i).ok_or_else(|| not_computed(cell, "XLOOKUP shape"))?,
+            None => match args.get(3) {
+                None | Some(Node::EmptyArgKind) => CalcResult::new_error(Error::NA, cell, "XLOOKUP".into()),
+                Some(arg) => self.evaluate_node_in_context(arg, cell),
+            }
+        })
+    }
+}
+
+fn transpose(grid: Grid) -> Grid {
+    let mut columns = vec![Vec::with_capacity(grid.len()); grid[0].len()];
+    for row in grid {
+        for (column, item) in columns.iter_mut().zip(row) { column.push(item); }
+    }
+    columns
+}
+
+fn sort_order(a: &CalcResult, b: &CalcResult) -> std::cmp::Ordering {
+    use CalcResult::*;
+    match (a, b) {
+        (EmptyCell, EmptyCell) => std::cmp::Ordering::Equal,
+        (EmptyCell, _) => std::cmp::Ordering::Greater,
+        (_, EmptyCell) => std::cmp::Ordering::Less,
+        _ => compare_values(a, b).cmp(&0),
+    }
+}
+
+impl Model<'_> {
+    fn dynamic_array(&mut self, key: &str, args: &[Node], cell: CellReferenceIndex)
+        -> Result<Grid, CalcResult> {
+        use CalcResult::{EmptyCell, Number};
+        let held = || not_computed(cell, key);
+        let error = |e| CalcResult::new_error(e, cell, key.into());
+        let invalid = || error(Error::VALUE);
+        let size = |h: usize, w: usize| {
+            if h == 0 || w == 0 { Err(error(Error::CALC)) }
+            else if h.saturating_mul(w) > MAX_ARRAY_CELLS as usize { Err(held()) }
+            else { Ok(()) }
+        };
+        let number = |model: &mut Self, i: usize, default| match args.get(i) {
+            None | Some(Node::EmptyArgKind) => Ok(default),
+            Some(a) => model.get_number(a, cell),
+        };
+        let flag = |model: &mut Self, i: usize| match args.get(i) {
+            None | Some(Node::EmptyArgKind) => Ok(false),
+            Some(a) => model.get_boolean(a, cell),
+        };
+        let n = args.len();
+        if n == 0 { return Err(held()); }
+        if key == "SEQUENCE" && n <= 4 {
+            let (h, w) = (number(self, 0, 1.)? as i32, number(self, 1, 1.)? as i32);
+            if h < 0 || w < 0 { return Err(invalid()); }
+            size(h as usize, w as usize)?;
+            let (start, step) = (number(self, 2, 1.)?, number(self, 3, 1.)?);
+            if !(start + step * (h * w - 1) as f64).is_finite() { return Err(held()); }
+            return Ok((0..h).map(|r| (0..w).map(|c| Number(start + step * (r*w+c) as f64))
+                .collect()).collect());
+        }
+        let _context = ArrayContext::enter(None);
+        let mut a = self.argument_grid(&args[0], cell)?;
+        let (h, w) = (a.len(), a[0].len());
+        match key {
+            "TRANSPOSE" if n == 1 => Ok(transpose(a)),
+            "FILTER" if n == 2 || n == 3 => {
+                let mask = self.argument_grid(&args[1], cell)?;
+                let across = mask.len() == 1 && mask[0].len() == w;
+                if across { a = transpose(a); }
+                else if mask.len() != h || mask[0].len() != 1 { return Err(invalid()); }
+                let mut out = Vec::new();
+                for (line, include) in a.into_iter().zip(mask.into_iter().flatten()) {
+                    if self.cast_to_bool(include, cell)? { out.push(line); }
+                }
+                if out.is_empty() {
+                    return if n == 3 { self.argument_grid(&args[2], cell) } else { Err(error(Error::CALC)) };
+                }
+                Ok(if across { transpose(out) } else { out })
+            }
+            "TAKE" | "DROP" if n == 2 || n == 3 => {
+                for (i, len) in [(1, h), (2, w)] {
+                    if !matches!(args.get(i), None | Some(Node::EmptyArgKind)) {
+                        let amount = number(self, i, 0.)? as i32;
+                        let k = (amount.unsigned_abs() as usize).min(len);
+                        let cut = if amount < 0 { len-k } else { k };
+                        let tail = (amount < 0) == (key == "TAKE");
+                        if tail { a.drain(..cut); } else { a.truncate(cut); }
+                        if a.is_empty() { return Err(error(Error::CALC)); }
+                    }
+                    a = transpose(a);
+                }
+                Ok(a)
+            }
+            "CHOOSECOLS" | "CHOOSEROWS" if n >= 2 => {
+                if key == "CHOOSECOLS" { a = transpose(a); }
+                let mut out = Vec::new();
+                let mut text = 0;
+                for arg in &args[1..] {
+                    let indices = self.argument_grid(arg, cell)?;
+                    if indices.len() > 1 && indices[0].len() > 1 { return Err(held()); }
+                    for value in indices.into_iter().flatten() {
+                        let i = self.cast_to_number(value, cell)? as i64;
+                        if i == 0 || i.unsigned_abs() > a.len() as u64 { return Err(invalid()); }
+                        let line = &a[if i < 0 { a.len() - (-i) as usize } else { i as usize - 1 }];
+                        size(out.len()+1, line.len())?;
+                        for v in line {
+                            if let CalcResult::String(s) = v { text += s.len(); }
+                        }
+                        if text > MAX_GRID_TEXT { return Err(held()); }
+                        out.push(line.clone());
+                    }
+                }
+                Ok(if key == "CHOOSECOLS" { transpose(out) } else { out })
+            }
+            "TOCOL" | "TOROW" if n <= 3 => {
+                let ignore = number(self, 1, 0.)? as i32;
+                if !(0..=3).contains(&ignore) { return Err(invalid()); }
+                if flag(self, 2)? { a = transpose(a); }
+                let row: Vec<_> = a.into_iter().flatten().filter(|v| match v {
+                    EmptyCell => ignore & 1 == 0,
+                    CalcResult::Error { .. } => ignore & 2 == 0,
+                    _ => true,
+                }).collect();
+                size(1, row.len())?;
+                Ok(if key == "TOCOL" { transpose(vec![row]) } else { vec![row] })
+            }
+            "HSTACK" | "VSTACK" => {
+                let across = key == "HSTACK";
+                if across { a = transpose(a); }
+                let mut width = a[0].len();
+                for arg in &args[1..] {
+                    let mut b = self.argument_grid(arg, cell)?;
+                    if across { b = transpose(b); }
+                    width = width.max(b[0].len());
+                    size(a.len()+b.len(), width)?;
+                    a.extend(b);
+                }
+                for row in &mut a { row.resize_with(width, || error(Error::NA)); }
+                Ok(if across { transpose(a) } else { a })
+            }
+            "SORT" | "SORTBY" => {
+                let mut across = false;
+                let mut keys = Vec::new();
+                if key == "SORT" {
+                    if n > 4 { return Err(held()); }
+                    across = flag(self, 3)?;
+                    if across { a = transpose(a); }
+                    let index = number(self, 1, 1.)? as usize;
+                    if index == 0 || index > a[0].len() { return Err(invalid()); }
+                    let values = a.iter().map(|r| r[index-1].clone()).collect::<Vec<_>>();
+                    keys.push((values, number(self, 2, 1.)?));
+                } else {
+                    if n < 2 { return Err(held()); }
+                    for i in (1..n).step_by(2) {
+                        let by = self.argument_grid(&args[i], cell)?;
+                        if i == 1 {
+                            across = by.len() == 1 && by[0].len() == w;
+                            if across { a = transpose(a); }
+                        }
+                        let shape = if across { (1,w) } else { (h,1) };
+                        if (by.len(), by[0].len()) != shape { return Err(invalid()); }
+                        size(keys.len()+1, a.len())?;
+                        keys.push((by.into_iter().flatten().collect(), number(self, i+1, 1.)?));
+                    }
+                }
+                let mut indices: Vec<_> = (0..a.len()).collect();
+                for (values, order) in keys.into_iter().rev() {
+                    if order.abs() != 1. { return Err(invalid()); }
+                    if values.iter().any(CalcResult::is_error) { return Err(held()); }
+                    indices.sort_by(|&x,&y| {
+                        let (l,r) = (&values[x], &values[y]);
+                        if order < 0. && !matches!(l, EmptyCell) && !matches!(r, EmptyCell) {
+                            sort_order(r,l)
+                        } else { sort_order(l,r) }
+                    });
+                }
+                let out = indices.into_iter().map(|i| a[i].clone()).collect();
+                Ok(if across { transpose(out) } else { out })
+            }
+            "UNIQUE" if n <= 3 => {
+                let (across, once) = (flag(self, 1)?, flag(self, 2)?);
+                if across { a = transpose(a); }
+                if a.iter().flatten().any(CalcResult::is_error) { return Err(held()); }
+                let cmp = |x: &usize, y: &usize| a[*x].iter().zip(&a[*y])
+                    .map(|(l,r)| sort_order(l,r)).find(|o| !o.is_eq()).unwrap_or(std::cmp::Ordering::Equal);
+                let mut indices: Vec<_> = (0..a.len()).collect();
+                indices.sort_by(cmp);
+                let mut keep = vec![false; a.len()];
+                for group in indices.chunk_by(|x,y| cmp(x,y).is_eq()) {
+                    if !once || group.len() == 1 { keep[group[0]] = true; }
+                }
+                let out: Grid = a.into_iter().zip(keep).filter_map(|(r,k)| k.then_some(r)).collect();
+                if out.is_empty() { return Err(error(Error::CALC)); }
+                Ok(if across { transpose(out) } else { out })
+            }
+            "MMULT" if n == 2 => {
+                let b = transpose(self.argument_grid(&args[1], cell)?);
+                if b[0].len() != w { return Err(invalid()); }
+                size(h, b.len())?;
+                let mut out = Vec::new();
+                for row in &a {
+                    let mut line = Vec::new();
+                    for col in &b {
+                        let mut sum = 0.;
+                        for pair in row.iter().zip(col) {
+                            match pair {
+                                (Number(x), Number(y)) => sum += x*y,
+                                (e, f) if e.is_error() || f.is_error() => return Err(held()),
+                                _ => return Err(invalid()),
+                            }
+                        }
+                        if !sum.is_finite() { return Err(held()); }
+                        line.push(Number(sum));
+                    }
+                    out.push(line);
+                }
+                Ok(out)
+            }
+            "FREQUENCY" if n == 2 => {
+                let numbers = |grid: Grid| grid.into_iter().flatten().filter_map(|v| match v {
+                    Number(x) => Some(Ok(x)),
+                    e @ CalcResult::Error { .. } => Some(Err(e)),
+                    _ => None,
+                }).collect::<Result<Vec<_>, _>>();
+                let bins = numbers(self.argument_grid(&args[1], cell)?)?;
+                if bins.windows(2).any(|p| p[0] >= p[1]) { return Err(held()); }
+                size(bins.len()+1, 1)?;
+                let mut counts = vec![0.; bins.len()+1];
+                for x in numbers(a)? { counts[bins.partition_point(|b| *b < x)] += 1.; }
+                Ok(counts.into_iter().map(|n| vec![Number(n)]).collect())
+            }
+            _ => Err(held()),
         }
     }
 }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 //! Functions GladOffice adds to IronCalc 0.7.1 (docs/spec/editors/spreadsheet.md, Formula
 //! functions the headless engine adds): LET, HYPERLINK, FORECAST / FORECAST.LINEAR,
 //! REGEXTEST and SUMPRODUCT, with element-wise comparison and negation inside SUMPRODUCT
@@ -924,7 +925,7 @@ impl Model<'_> {
         if args.is_empty() || args.len() > 255 {
             return CalcResult::new_args_number_error(cell);
         }
-        if args.iter().any(calls_function) {
+        if args.iter().any(|arg| !arrays::produces_array(arg) && calls_function(arg)) {
             return not_computed(cell, "SUMPRODUCT over a function's array result");
         }
         let whole = args.iter().any(has_whole_column);
@@ -989,7 +990,7 @@ impl Model<'_> {
         arg: &Node,
         cell: CellReferenceIndex,
     ) -> Result<Vec<Vec<f64>>, CalcResult> {
-        let value = self.evaluate_node_in_context(arg, cell);
+        let value = self.array_argument(arg, cell);
         let from_reference = matches!(arg, Node::ReferenceKind { .. });
         let grid = match value {
             CalcResult::Error {
