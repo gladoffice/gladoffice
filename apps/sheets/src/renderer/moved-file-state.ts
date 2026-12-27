@@ -117,20 +117,27 @@ export const targetNow = (state: LazyWorkbookState, sheetId: string, target: str
 export const formulaNow = (state: LazyWorkbookState, formula: string): string =>
   movesNow(state).reduce((now, { move }) => moveFormula(now, '', move), formula)
 
+export type RuleStep = Move | ((rule: Rule, format: boolean) => Rule[])
+
 /** A rule of the grid after the moves: none when its cells are gone, more than one when they come
  *  to read differently; undefined when the moves change nothing. */
 export function movedRule(
   ranges: readonly Area[],
   formulas: readonly string[],
   sheet: string,
-  moves: readonly Move[],
+  moves: readonly RuleStep[],
+  format = false,
 ): { ranges: Area[]; formulas: string[] }[] | undefined {
   // the grid counts the formulas of formats too from the first cell of the first range
   const rule: Rule = { kind: 'validation', ranges: ranges.map(areaText).join(' '), formulas }
   const parts = moves.reduce<Rule[]>(
-    (rules, move) => rules.flatMap((part) => moveRule(part, sheet, move)),
+    (rules, move) =>
+      rules.flatMap((part) =>
+        typeof move === 'function' ? move(part, format) : moveRule(part, sheet, move),
+      ),
     [rule],
   )
+  if (parts[0] === rule) return undefined
   if (JSON.stringify(parts) === JSON.stringify([rule])) return undefined
   return parts.map((part) => ({ ranges: areasOf(part.ranges), formulas: [...part.formulas] }))
 }

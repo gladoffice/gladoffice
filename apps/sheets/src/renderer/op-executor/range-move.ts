@@ -83,14 +83,7 @@ export function executeMoveRange(op: Extract<PlannedOp, { op: 'move_range' }>, r
     ...merges(id, sheetId, covered),
   ]
   const injector = runtime.univer.__getInjector()
-  const apply = (redoMutations: IMutationInfo[], undoMutations: IMutationInfo[]) => {
-    if (!redoMutations.length) return
-    injector.get(IUndoRedoService).pushUndoRedo({ unitID: unitId, undoMutations, redoMutations })
-    // before the outcome is known: what a failure leaves is taken back with the batch
-    run.markApplied()
-    if (!sequenceExecute(redoMutations, injector.get(ICommandService)).result)
-      throw new Error(`move_range ${op.source} to ${op.target} failed.`)
-  }
+  const apply = rangeMutations(run, op.source, op.target)
   // first: Univer refuses a target that cuts a merge, though that merge moves away
   apply(each(RemoveWorksheetMergeMutation.id), each(AddWorksheetMergeMutation.id))
   const moved = getMoveRangeCommandMutations(injector, params, { includeSelection: false })!
@@ -98,4 +91,17 @@ export function executeMoveRange(op: Extract<PlannedOp, { op: 'move_range' }>, r
     [...moved.redos, ...merges(AddWorksheetMergeMutation.id, sheetId, carried)],
     [...merges(RemoveWorksheetMergeMutation.id, sheetId, carried), ...moved.undos],
   )
+}
+
+export function rangeMutations(run: OpRun, source: string, target: string) {
+  const injector = run.ctx.runtime.univer.__getInjector()
+  const unitId = run.workbook.getId()
+  return (redoMutations: IMutationInfo[], undoMutations: IMutationInfo[]) => {
+    if (!redoMutations.length) return
+    injector.get(IUndoRedoService).pushUndoRedo({ unitID: unitId, undoMutations, redoMutations })
+    // before the outcome is known: what a failure leaves is taken back with the batch
+    run.markApplied()
+    if (!sequenceExecute(redoMutations, injector.get(ICommandService)).result)
+      throw new Error(`Range operation from ${source} to ${target} failed.`)
+  }
 }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // Everything of a worksheet part that holds a cell position beside its cells, after cells moved
 // (docs/spec/editors/spreadsheet.md, What moves with rows and columns): one walk over the text
 // around sheetData, one line of a table per element, and the shared shifter for every position.
@@ -16,6 +17,8 @@ import { StructuralShiftError } from '../gateway/xlsx-structure'
 import {
   areasOf,
   copiedRule,
+  qualified,
+  needsSheetReference,
   cellMover,
   moveFormula,
   moveLocation,
@@ -28,7 +31,7 @@ import {
   type Move,
   type Rule,
 } from './move-references'
-import { sameSheetName, scanSheetReferences } from './sheet-references'
+import { sameSheetName } from './sheet-references'
 import { listBars } from './data-bar'
 import { reconcileX14DataValidations } from '../gateway/xlsx-dv'
 import { placeSheetChild, sheetChildren } from './sheet-children'
@@ -212,7 +215,6 @@ function qualifiedRules(xml: string) {
   })
   return extra.length ? reconcileX14DataValidations(kept, extra.join(''), true) : xml
 }
-const qualified = (f: string) => scanSheetReferences(f).some((ref) => ref.qualifier)
 
 type Copy = Extract<CellMoveOp, { kind: 'copy-rules' }>
 type Block = Extract<Move, { kind: 'block' }>
@@ -221,8 +223,7 @@ type Block = Extract<Move, { kind: 'block' }>
 function carriedRule(rule: Rule, move: Block, node: Node): Rule[] {
   const parts = moveRule(rule, move.sheet, move, true)
   const plain = rule.kind === 'format' && !node.children.some(({ local }) => local === 'sqref')
-  const crosses = ({ formulas }: Rule) =>
-    formulas.some((text, i) => qualified(text) && !qualified(rule.formulas[i]!))
+  const crosses = (part: Rule) => needsSheetReference(rule, part)
   if (!plain || !parts.some(crosses)) return parts
   if (move.strict)
     throw new StructuralShiftError(
@@ -231,17 +232,16 @@ function carriedRule(rule: Rule, move: Block, node: Node): Rule[] {
   return parts.filter((part) => !crosses(part))
 }
 
-export function transferRules(source: string, dest: string, op: Copy | Block) {
+export function transferRules(source: string, dest: string, op: Copy | Block, same = false) {
   const sent: string[] = []
   aroundCells(source, (xml) => {
+    if (same) return xml
     for (const node of descendants(treeOf(xml))) {
       const kind = RULES.get(node.local)
       if (kind)
         sent.push(
           ...rulesAfter(xml, node, kind, (rule) =>
-            op.kind === 'block'
-              ? carriedRule(rule, op, node)
-              : copiedRule(rule, op.from, op.to, op.transpose),
+            op.kind === 'block' ? carriedRule(rule, op, node) : copiedRule(rule, op, false),
           ),
         )
     }
@@ -250,7 +250,9 @@ export function transferRules(source: string, dest: string, op: Copy | Block) {
   return aroundCells(dest, (xml) => {
     if (op.kind === 'copy-rules') {
       const clear = moveOf({ ...op, kind: 'move-range', from: op.to }, '')!
-      xml = elementAfter(xml, treeOf(xml), op.toSheet, clear, 'clear').join('')
+      const edit = same ? (rule: Rule) => copiedRule(rule, op, true) : 'clear'
+      xml = elementAfter(xml, treeOf(xml), op.toSheet, clear, edit).join('')
+      if (same) return xml
     }
     let priority = 0
     for (const m of xml.matchAll(/<(?:x14:)?cfRule\b[^>]*?\spriority="(\d+)"/g))
@@ -343,7 +345,7 @@ function elementAfter(
   node: Node,
   sheet: string,
   move: Move,
-  outgoing?: string[] | 'carry' | 'clear',
+  outgoing?: string[] | 'carry' | 'clear' | ((rule: Rule) => Rule[]),
 ): string[] {
   const { local } = node
   if (local === 'sparklineGroup' && Array.isArray(outgoing))
@@ -353,8 +355,9 @@ function elementAfter(
   const stays = NOT_WITH_CELLS.has(local) && !goes && node.parent?.local !== 'table'
   if (stays && BY_THEMSELVES.has(move.kind)) return [text]
   const kind = RULES.get(local)
-  if (kind) return rulesAfter(xml, node, kind, (rule) => moveRule(rule, sheet, move))
-  const clear = outgoing === 'clear'
+  const copy = typeof outgoing === 'function' && outgoing
+  if (kind) return rulesAfter(xml, node, kind, copy || ((rule) => moveRule(rule, sheet, move)))
+  const clear = copy || outgoing === 'clear'
   if (clear && local && local !== 'worksheet' && !LISTS.has(local)) return [text]
   const tag = clear ? node.tag : tagAfter(node, sheet, move)
   if (tag === null) return []

@@ -501,7 +501,7 @@ it('moveRange finds links and notes that rows inserted before it in the batch sh
   expect(strFromU8(zip[rels.replace('sheet1', 'sheet2')]!)).toContain(comments[0]!.slice(3))
 })
 
-async function ruledBook() {
+async function ruledBook(extra = '') {
   const file = await book(tempDir(), [
     [15, 2, 20],
     [3, 4, 5],
@@ -510,7 +510,9 @@ async function ruledBook() {
   const zip = unzipSync(readFileSync(file))
   const rules =
     '<conditionalFormatting sqref="B1:B2"><cfRule type="expression" priority="1" stopIfTrue="1"><formula>C1&gt;0</formula></cfRule></conditionalFormatting><dataValidations count="1"><dataValidation type="whole" sqref="A1:A2"><formula1>C1</formula1><formula2>$C$1</formula2></dataValidation></dataValidations>'
-  zip[SHEET] = strToU8(strFromU8(zip[SHEET]!).replace('</sheetData>', '</sheetData>' + rules))
+  zip[SHEET] = strToU8(
+    strFromU8(zip[SHEET]!).replace('</sheetData>', '</sheetData>' + extra + rules),
+  )
   writeFileSync(file, zipSync(zip))
   return file
 }
@@ -527,6 +529,8 @@ it('a cut across sheets splits rules and carries their references back', async (
   await applied(file, [move])
   const dest = await part(file, 'xl/worksheets/sheet2.xml')
   expect(dest).toContain('<formula2>$D$1</formula2>')
+  expect(dest.match(/<cfRule\b/g)).toHaveLength(1)
+  expect(dest.match(/<dataValidation\b/g)).toHaveLength(1)
   expect(dest).toContain('sqref="C1"')
   expect(dest).toContain('<formula>D1&gt;0</formula>')
   expect(dest).toContain('stopIfTrue="1"')
@@ -547,16 +551,39 @@ it('a cut across sheets splits rules and carries their references back', async (
   expect(back).toContain('<formula2>$C$1</formula2>')
 })
 
+it('copy keeps one scale and trims the other rule', async () => {
+  const scale =
+    '<conditionalFormatting sqref="D1:D5"><cfRule type="colorScale" priority="2"><colorScale><cfvo type="min"/><cfvo type="max"/><color rgb="FFFF0000"/><color rgb="FF00FF00"/></colorScale></cfRule></conditionalFormatting>'
+  const file = await ruledBook(scale)
+  const copy = { op: 'copyRange', source: 'D1', target: 'D3', paste: 'all' }
+  await applied(file, [copy])
+  expect(await part(file, SHEET)).toContain(scale)
+  await applied(file, [{ ...copy, target: 'B1' }])
+  const xml = await part(file, SHEET)
+  expect(xml.match(/type="colorScale"/g)).toHaveLength(1)
+  expect(xml).toContain('sqref="D1:D5 B1"')
+  expect(xml).toContain('sqref="B2"')
+  expect(xml).toContain('<formula>C2&gt;0</formula>')
+  await applied(file, [{ ...copy, source: 'D1:D2', target: 'F2', transpose: true }])
+  expect(await part(file, SHEET)).toContain('sqref="D1:D5 B1 F2:G2"')
+})
+
 it('Paste All replaces rules and shifts relative bounds', async () => {
   const file = await ruledBook()
-  const copy = { op: 'copyRange', source: 'A1:B1', target: 'G2', paste: 'all' }
+  const copy = {
+    op: 'copyRange',
+    sourceSheet: 'table',
+    sheet: 'More',
+    source: 'A2:B2',
+    target: 'G2',
+    paste: 'all',
+  }
   await applied(file, [copy])
-  const dest = await part(file, SHEET)
+  const dest = await part(file, 'xl/worksheets/sheet2.xml')
   expect(dest).toContain('<formula1>I2</formula1><formula2>$C$1</formula2>')
   expect(dest).toContain('<formula>I2&gt;0</formula>')
-  expect(dest).toContain('priority="2"')
   await applied(file, [{ ...copy, source: 'D1:E1' }])
-  expect(await part(file, SHEET)).not.toContain('I2')
+  expect(await part(file, 'xl/worksheets/sheet2.xml')).not.toContain('I2')
 })
 
 it('carries list validation and extended icon sets across sheets', async () => {

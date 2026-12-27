@@ -23,6 +23,7 @@ import {
   type Worksheet,
 } from '@univerjs/core'
 import {
+  SHEET_CONDITIONAL_FORMATTING_PLUGIN,
   AddConditionalRuleMutation,
   ConditionalFormattingRuleModel,
   DeleteConditionalRuleMutation,
@@ -54,7 +55,10 @@ import type {
   IUpdateNoteMutationParams,
   IRemoveNoteMutationParams,
 } from '@univerjs/preset-sheets-note'
-import { SheetDataValidationModel } from '@univerjs/sheets-data-validation'
+import {
+  DATA_VALIDATION_PLUGIN_NAME,
+  SheetDataValidationModel,
+} from '@univerjs/sheets-data-validation'
 import {
   AddSheetTableMutation,
   DeleteSheetTableMutation,
@@ -67,6 +71,8 @@ import { shiftCellArea } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import {
   areasOf,
   areaText,
+  moveRule,
+  needsSheetReference,
   moveRange,
   type Move,
 } from '@gladoffice/xlsx-gateway/glad/move-references'
@@ -89,7 +95,7 @@ import { sheetFilterOn } from './univer-sync/grid-filters'
 import { installFormulaMoves } from './formula-moves'
 import { gridMoveOf, type GridMove } from './grid-moves'
 import { t, type StringKey } from './i18n/locale'
-import { movedRule } from './moved-file-state'
+import { movedRule, type RuleStep } from './moved-file-state'
 import { tablesOn } from './table-references'
 import { restripe, restripeMutation, restripeRows } from './table-stripes'
 import { nameFilter, type LazyWorkbookState, type UniverRuntime } from './univer-state'
@@ -106,12 +112,15 @@ type Mutations = { redos: IMutationInfo[]; undos: IMutationInfo[] }
 const isFormula = (value: unknown): value is string =>
   typeof value === 'string' && value.startsWith('=')
 
+type Arrival = { source: string; step: RuleStep }
+
 function moveFormats(
   model: ConditionalFormattingRuleModel,
   unitId: string,
   sheet: Worksheet,
-  moves: Move[],
+  moves: RuleStep[],
   undoOfDelete: (params: { unitId: string; subUnitId: string; cfId: string }) => IMutationInfo[],
+  arrival?: Arrival,
 ): Mutations {
   const subUnitId = sheet.getSheetId()
   const at = { unitId, subUnitId }
@@ -122,19 +131,25 @@ function moveFormats(
     old: [],
     deleted: [],
   }
-  for (const rule of model.getSubunitRules(unitId, subUnitId) ?? []) {
+  let last: string | undefined
+  const visit = (rule: IConditionFormattingRule, incoming?: Arrival) => {
     const { cfId } = rule
-    const after = movedFormat(rule, sheet.getName(), moves)
-    if (!after) continue
+    const after =
+      movedFormat(rule, sheet.getName(), incoming ? [incoming.step] : moves) ?? (incoming && [rule])
+    if (!after) {
+      last = cfId
+      return
+    }
+    if (incoming && !after.length) return
     if (after.length === 0) {
       redos.push({ id: DeleteConditionalRuleMutation.id, params: { ...at, cfId } })
       undos.deleted.push(...undoOfDelete({ ...at, cfId }))
-      continue
+      return
     }
-    let previous = cfId
+    let previous = incoming ? last : cfId
     after.forEach((part, index) => {
       const next: IConditionFormattingRule = { ...part }
-      if (index === 0) {
+      if (!incoming && index === 0) {
         redos.push({ id: SetConditionalRuleMutation.id, params: { ...at, cfId, rule: next } })
         undos.old.push({
           id: SetConditionalRuleMutation.id,
@@ -142,26 +157,30 @@ function moveFormats(
         })
         return
       }
-      next.cfId = splitFormatId(cfId, model.createCfId(unitId, subUnitId))
+      const id = model.createCfId(unitId, subUnitId)
+      next.cfId = incoming ? id : splitFormatId(cfId, id)
       // a new rule comes to the front, where it would win over the others
-      redos.push(
-        { id: AddConditionalRuleMutation.id, params: { ...at, rule: next } },
-        {
+      redos.push({ id: AddConditionalRuleMutation.id, params: { ...at, rule: next } })
+      if (previous)
+        redos.push({
           id: MoveConditionalRuleMutation.id,
           params: {
             ...at,
             start: { id: next.cfId, type: 'self' },
             end: { id: previous, type: 'after' },
           },
-        },
-      )
+        })
       undos.copies.push({
         id: DeleteConditionalRuleMutation.id,
         params: { ...at, cfId: next.cfId },
       })
       previous = next.cfId
     })
+    last = previous
   }
+  for (const rule of model.getSubunitRules(unitId, subUnitId) ?? []) visit(rule)
+  if (arrival)
+    for (const rule of model.getSubunitRules(unitId, arrival.source) ?? []) visit(rule, arrival)
   return { redos, undos: [...undos.copies, ...undos.old, ...undos.deleted] }
 }
 
@@ -169,18 +188,22 @@ function moveValidations(
   model: SheetDataValidationModel,
   unitId: string,
   sheet: Worksheet,
-  moves: Move[],
+  moves: RuleStep[],
+  arrival?: Arrival,
 ): Mutations {
   const subUnitId = sheet.getSheetId()
   // a move of rules by the program, which Univer does not check as a rule typed in
   const at = { unitId, subUnitId, source: 'patched' }
   const redos: IMutationInfo[] = []
   const undos: IMutationInfo[] = []
-  model.getRules(unitId, subUnitId).forEach((rule, index) => {
+  type Validation = ReturnType<typeof model.getRules>[number]
+  const visit = (rule: Validation, index: number, incoming?: Arrival) => {
     const { uid: ruleId, ranges, formula1, formula2 } = rule
     const formulas = [formula1, formula2].filter(isFormula)
-    const after = movedRule(ranges, formulas, sheet.getName(), moves)
-    if (!after) return
+    const after =
+      movedRule(ranges, formulas, sheet.getName(), incoming ? [incoming.step] : moves) ??
+      (incoming && [{ ranges, formulas }])
+    if (!after || (incoming && !after.length)) return
     if (after.length === 0) {
       redos.push({ id: RemoveDataValidationMutation.id, params: { ...at, ruleId } })
       undos.push({
@@ -200,7 +223,7 @@ function moveValidations(
         id: UpdateDataValidationMutation.id,
         params: { ...at, ruleId, payload: { type: UpdateRuleType.ALL, payload } },
       })
-      if (copy === 0) {
+      if (!incoming && copy === 0) {
         redos.push(update(next))
         undos.push(update({ ranges, formula1, formula2 }))
         return
@@ -210,9 +233,11 @@ function moveValidations(
         id: AddDataValidationMutation.id,
         params: { ...at, rule: { ...Tools.deepClone(rule), ...next, uid } },
       })
-      undos.push({ id: RemoveDataValidationMutation.id, params: { ...at, ruleId: uid } })
+      undos.unshift({ id: RemoveDataValidationMutation.id, params: { ...at, ruleId: uid } })
     })
-  })
+  }
+  model.getRules(unitId, subUnitId).forEach((rule, i) => visit(rule, i))
+  if (arrival) model.getRules(unitId, arrival.source).forEach((rule, i) => visit(rule, i, arrival))
   return { redos, undos }
 }
 
@@ -323,6 +348,29 @@ export function tableMoveRefusal(
   if (overlap) return injector.get(LocaleService).t(TABLE_ON_TABLE)
 }
 
+export function ruleMutations(
+  injector: Injector,
+  unit: string,
+  sheet: Worksheet,
+  moves: RuleStep[],
+  arrival?: Arrival,
+  all = true,
+): Mutations {
+  const formats =
+    injector.has(ConditionalFormattingRuleModel) && injector.get(ConditionalFormattingRuleModel)
+  const undo = (params: Parameters<typeof DeleteConditionalRuleMutationUndoFactory>[1]) =>
+    DeleteConditionalRuleMutationUndoFactory(injector, params)
+  const result: Mutations = formats
+    ? moveFormats(formats, unit, sheet, moves, undo, arrival)
+    : { redos: [], undos: [] }
+  if (all && injector.has(SheetDataValidationModel)) {
+    const dv = moveValidations(injector.get(SheetDataValidationModel), unit, sheet, moves, arrival)
+    result.redos.push(...dv.redos)
+    result.undos.push(...dv.undos)
+  }
+  return result
+}
+
 /** Univer pastes a cut as a move without running the command. */
 export function refuseTablePaste(
   runtime: UniverRuntime,
@@ -346,9 +394,21 @@ export function refuseTablePaste(
     if (options?.copyType === 'CUT') Object.assign(content!.discreteRange, { bounds: range })
     return content
   }
+  // The plugins register after render. Cuts already run the move interceptor.
+  let wrapped = false
   const paste = clipboard._pasteUSM
   clipboard._pasteUSM = function (data, target, type, source) {
     if (source?.copyType === 'CUT' && type === PREDEFINED_HOOK_NAME_PASTE.DEFAULT_PASTE) {
+      if (!wrapped) {
+        const ids = [SHEET_CONDITIONAL_FORMATTING_PLUGIN, DATA_VALIDATION_PLUGIN_NAME]
+        for (const hook of clipboard.getClipboardHooks()) {
+          if (!ids.includes(hook.id)) continue
+          const original = hook.onPasteCells!
+          hook.onPasteCells = (...args) =>
+            args[3].copyType === 'CUT' ? { redos: [], undos: [] } : original(...args)
+        }
+        wrapped = true
+      }
       const { subUnitId, range } = source
       const params = {
         subUnitId,
@@ -467,9 +527,9 @@ export function installLineMoves(
     } finally {
       current = undefined
     }
-    const formats =
-      injector.has(ConditionalFormattingRuleModel) && injector.get(ConditionalFormattingRuleModel)
     if (info.id === CopySheetCommand.id) {
+      const formats =
+        injector.has(ConditionalFormattingRuleModel) && injector.get(ConditionalFormattingRuleModel)
       if (formats) result.redos = copyFormats(formats, info, result.redos)
       // Univer copies notes in source order but gives them new ids. Ids are local to a sheet.
       const isNote = ({ id }: IMutationInfo) => NOTE_MUTATIONS.has(id)
@@ -521,17 +581,22 @@ export function installLineMoves(
         params: { unitId, subUnitId, cellValue: { [startRow]: header } },
       })
     }
-    const validations =
-      injector.has(SheetDataValidationModel) && injector.get(SheetDataValidationModel)
     moveTables(injector, unitId, known).forEach(add)
+    const block = moves[0]
     for (const sheet of workbook.getSheets()) {
-      if (formats)
-        add(
-          moveFormats(formats, unitId, sheet, moves, (params) =>
-            DeleteConditionalRuleMutationUndoFactory(injector, params),
-          ),
-        )
-      if (validations) add(moveValidations(validations, unitId, sheet, moves))
+      const arrival: Arrival | undefined =
+        block?.kind === 'block' &&
+        block.sheet !== block.toSheet &&
+        block.toSheet === sheet.getName()
+          ? {
+              source: known.sheetId,
+              step: (rule, format) =>
+                moveRule(rule, block.sheet, block, true).filter(
+                  (part) => !format || !needsSheetReference(rule, part),
+                ),
+            }
+          : undefined
+      add(ruleMutations(injector, unitId, sheet, moves, arrival))
     }
     const losesRows = moves.some((move) => move.kind === 'delete' && move.axis === 'row')
     const sheet = losesRows && workbook.getSheetBySheetId(known.sheetId)

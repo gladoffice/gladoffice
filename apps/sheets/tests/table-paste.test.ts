@@ -4,15 +4,19 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterAll, expect, it, vi } from 'vitest'
+import { UniverSheetsDataValidationUIPlugin } from '@univerjs/preset-sheets-data-validation'
+import { controllers } from './helpers/format-grid'
 import { TableManager } from '@univerjs/preset-sheets-table'
 import type { FRange } from '@univerjs/sheets/facade'
 import { ISheetClipboardService, PREDEFINED_HOOK_NAME_PASTE } from '@univerjs/sheets-ui'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { cellImagesNow } from '../src/renderer/workbook-visuals/cell-images-now'
 import { installCellClipboard } from '../src/renderer/clipboard-tsv'
 import { loadWorkbookVisuals } from '../src/renderer/visuals-loader'
 import { refuseTablePaste, TABLE_ON_TABLE } from '../src/renderer/line-moves'
+import { applyChangePlan, planFromOps } from '../src/renderer/op-executor'
 import { fileSparklinesNow } from '../src/renderer/moved-file-state'
 import type { LazyWorkbookState, UniverRuntime } from '../src/renderer/univer-state'
 import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
@@ -21,6 +25,7 @@ import { InProcessWorker } from './helpers/in-process-worker'
 import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
 import { withTable } from './helpers/table-workbook'
 import { sheetClipboard } from './helpers/sheet-clipboard'
+vi.hoisted(() => (globalThis.Path2D ??= class {} as never))
 
 const client = new XlsxWorkerClient({
   workerFactory: () => new InProcessWorker() as unknown as Worker,
@@ -282,6 +287,15 @@ function pasting(runtime: UniverRuntime, state: LazyWorkbookState, messages: str
     injector.add([ISheetClipboardService, { useValue: made as never }])
   }
   const clipboard = injector.get(ISheetClipboardService)
+  injector.createInstance(controllers.get('ConditionalFormattingCopyPasteController')!)
+  UniverSheetsDataValidationUIPlugin.prototype.onStarting.call({
+    _injector: {
+      add: ([item]: [new () => unknown]) => {
+        if (item.name === 'DataValidationCopyPasteController') injector.createInstance(item)
+      },
+    },
+    _commandService: { registerCommand() {} },
+  } as never)
   refuseTablePaste(runtime, { current: state }, (text) => messages.push(text))
   return async (from: FRange, to: FRange, how: 'cut' | 'copy' = 'cut', type?: string) => {
     from.activate()
@@ -457,3 +471,193 @@ it('a cut over its own picture cell takes the picture along', async ({ onTestFin
   expect(await paste(sheet.getRange('A2:B2'), sheet.getRange('B2:C2'))).toBe(true)
   expect(f.messages).toEqual([])
 })
+
+type Live = Awaited<ReturnType<typeof liveWorkbook>>
+async function assistant(
+  b: Live,
+  dest: string,
+  source: string,
+  target: string,
+  cut = false,
+  transpose = false,
+) {
+  const workbook = b.runtime.univerAPI.getActiveWorkbook()!
+  const range = {
+    sourceSheetId: b.at('Data').subUnitId,
+    sheetId: b.at(dest).subUnitId,
+    source,
+    target,
+    transpose,
+  }
+  const plan = planFromOps(
+    [cut ? { op: 'move_range', ...range } : { op: 'copy_range', ...range, paste: 'all' }],
+    workbook,
+    'Copy or cut',
+  )
+  const state = b.state()
+  const result = await applyChangePlan(plan, {
+    runtime: b.runtime,
+    workbook,
+    state,
+    lazyWorkbookRef: { current: state },
+    setMessage: (m) => b.messages.push(m),
+    setPendingEdits() {},
+    queueChartDataSync() {},
+    sparklineDisposablesRef: { current: [] },
+    sparklineTimerRef: { current: null },
+    shapeEditRef: { current() {} },
+    chartEditRef: { current() {} },
+    visualContext() {
+      throw Error()
+    },
+    pivotContext() {
+      throw Error()
+    },
+  })
+  expect(result).toMatchObject({ ok: true })
+}
+
+it.for(['Clipboard', 'Assistant'])(
+  '%s keeps one scale and trims the other rule',
+  { timeout: 60000 },
+  async (mode, { onTestFinished }) => {
+    onTestFinished(closeWorkbooks)
+    const b = await liveWorkbook(
+      madeWorkbook(
+        '<conditionalFormatting sqref="D1:D5"><cfRule type="colorScale" priority="1"><colorScale><cfvo type="min"/><cfvo type="max"/><color rgb="FFFF0000"/><color rgb="FF00FF00"/></colorScale></cfRule></conditionalFormatting>' +
+          '<conditionalFormatting sqref="B1:B5"><cfRule type="expression" dxfId="0" priority="2"><formula>C1&gt;0</formula></cfRule></conditionalFormatting>',
+      ),
+    )
+    const sheet = b.sheet('Data')
+    const paste = pasting(b.runtime, b.state(), b.messages)
+    const read = (book: Live) =>
+      book
+        .sheet('Data')
+        .getConditionalFormattingRules()
+        .map(({ ranges }) => ranges.map(areaText).sort())
+    const before = [['D1:D5'], ['B1:B5']]
+    expect(read(b)).toEqual(before)
+    const grid = mode === 'Clipboard'
+    if (grid) await paste(sheet.getRange('D1'), sheet.getRange('D3'), 'copy')
+    else await assistant(b, 'Data', 'D1', 'D3')
+    expect(read(b)).toEqual(before)
+    // a rule that says the same is not written again
+    expect(grid || b.state().editJournal.cfDirty.size).toBe(grid || 0)
+    if (grid) await paste(sheet.getRange('D1'), sheet.getRange('B1:B3'), 'copy')
+    else await assistant(b, 'Data', 'D1:D2', 'B1', false, true)
+    const after = grid ? [['B1:B3', 'D1:D5'], ['B4:B5']] : [['B1:C1', 'D1:D5'], ['B2:B5']]
+    expect(read(b)).toEqual(after)
+    await b.runtime.univerAPI.undo()
+    expect(read(b)).toEqual(before)
+    await b.runtime.univerAPI.redo()
+    expect(read(b)).toEqual(after)
+    expect(read(await liveWorkbook(await b.save(), 'scale.xlsx'))).toEqual(after)
+  },
+)
+
+it.for(['Cut', 'All', 'Formats', 'Values', 'Formulas', 'Assistant cut', 'Assistant copy'] as const)(
+  '%s carries cell rules through Undo, Redo and reopen',
+  { timeout: 60000 },
+  async (mode, { onTestFinished }) => {
+    onTestFinished(closeWorkbooks)
+    const rules = (cell: string, ref: string) =>
+      `<conditionalFormatting sqref="${cell}"><cfRule type="expression" dxfId="0" priority="1"><formula>${ref}&gt;0</formula></cfRule></conditionalFormatting>` +
+      `<dataValidations count="1"><dataValidation type="whole" operator="greaterThan" sqref="${cell}"><formula1>${ref}</formula1></dataValidation></dataValidations>`
+    const b = await liveWorkbook(madeWorkbook(rules('A2', 'A2'), rules('C1', 'B1')))
+    const read = (book: typeof b) =>
+      ['Data', 'Other'].map((name) => {
+        const sheet = book.sheet(name)
+        return [
+          sheet.getDataValidations().map(({ rule }) => rule.formula1),
+          sheet
+            .getConditionalFormattingRules()
+            .map(({ rule }) => (rule as { value?: string }).value),
+        ]
+      })
+    const before = read(b)
+    expect(before).toEqual([
+      [['=A2'], ['=A2>0']],
+      [['=B1'], ['=B1>0']],
+    ])
+    const cut = mode === 'Cut' || mode === 'Assistant cut'
+    if (mode === 'Assistant cut' || mode === 'Assistant copy') {
+      await assistant(b, 'Other', 'A2', 'C1', cut)
+    } else {
+      const special = PREDEFINED_HOOK_NAME_PASTE
+      const type = {
+        Cut: special.DEFAULT_PASTE,
+        All: special.DEFAULT_PASTE,
+        Formats: special.SPECIAL_PASTE_FORMAT,
+        Values: special.SPECIAL_PASTE_VALUE,
+        Formulas: special.SPECIAL_PASTE_FORMULA,
+      }[mode]
+      const paste = pasting(b.runtime, b.state(), b.messages)
+      expect(
+        await paste(
+          b.sheet('Data').getRange('A2'),
+          b.sheet('Other').getRange('C1'),
+          mode === 'Cut' ? 'cut' : 'copy',
+          type,
+        ),
+      ).toBe(true)
+    }
+    const all = cut || mode === 'All' || mode === 'Assistant copy'
+    const after = [
+      cut ? [[], []] : before[0],
+      [
+        [mode === 'All' ? '=A2' : all ? '=C1' : '=B1'],
+        [all || mode === 'Formats' ? '=C1>0' : '=B1>0'],
+      ],
+    ]
+    expect(read(b)).toEqual(after)
+    await b.runtime.univerAPI.undo()
+    expect(read(b)).toEqual(before)
+    await b.runtime.univerAPI.redo()
+    expect(read(b)).toEqual(after)
+    expect(read(await liveWorkbook(await b.save(), 'rules.xlsx'))).toEqual(after)
+  },
+)
+
+it('a cut after a copy saves each part once and drops a format reading the old sheet', async ({
+  onTestFinished,
+}) => {
+  onTestFinished(closeWorkbooks)
+  const b = await liveWorkbook(
+    madeWorkbook(
+      '<conditionalFormatting sqref="A2:A3"><cfRule type="expression" dxfId="0" priority="1"><formula>A2&gt;1</formula></cfRule></conditionalFormatting>' +
+        '<conditionalFormatting sqref="A2"><cfRule type="expression" dxfId="0" priority="2"><formula>B2&gt;1</formula></cfRule></conditionalFormatting>' +
+        '<dataValidations count="1"><dataValidation type="whole" operator="greaterThan" sqref="A2:A3"><formula1>A2</formula1></dataValidation></dataValidations>',
+    ),
+  )
+  const paste = pasting(b.runtime, b.state(), b.messages)
+  const data = b.sheet('Data'),
+    other = b.sheet('Other')
+  await paste(data.getRange('A3'), other.getRange('D1'), 'copy')
+  expect(other.getConditionalFormattingRules()[0]!.rule).toMatchObject({ value: '=D1>1' })
+  expect(other.getDataValidations()[0]!.rule.formula1).toBe('=A2')
+  await paste(data.getRange('A2'), other.getRange('C1'))
+  const read = (book: typeof b) =>
+    ['Data', 'Other'].map((name) => {
+      const sheet = book.sheet(name)
+      return [
+        sheet.getConditionalFormattingRules().map(({ ranges }) => ranges.map(areaText)),
+        sheet
+          .getDataValidations()
+          .flatMap(({ rule }) => rule.ranges.map(areaText))
+          .sort(),
+      ]
+    })
+  const after = [
+    [[['A3']], ['A3']],
+    [
+      [['D1'], ['C1']],
+      ['C1', 'D1'],
+    ],
+  ]
+  expect(read(b)).toEqual(after)
+  await b.runtime.univerAPI.undo()
+  expect(read(b)[1]).toEqual([[['D1']], ['D1']])
+  await b.runtime.univerAPI.redo()
+  expect(read(b)).toEqual(after)
+  expect(read(await liveWorkbook(await b.save(), 'parts.xlsx'))).toEqual(after)
+}, 60000)

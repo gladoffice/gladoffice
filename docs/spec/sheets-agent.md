@@ -244,9 +244,21 @@ answer "not available headless … use the GladOffice app".
   source link or clears it when absent (`copyRange Paste All replaces and clears links`). Values paste computed results, formulas paste formulas and
   constants, both keep the target's formats; formats reset the target's formats and lay the
   source's, keeping its contents: a formula stays, in the grid and in the saved file, and
-  the selection and merges are left alone. Headless Paste All replaces validation and
-  conditional formats, shifting relative references. Formats alone is refused headless.
-  Acceptance: `Paste All replaces rules and shifts relative bounds`,
+  the selection and merges are left alone. Paste All replaces validation and
+  conditional formats. The assistant and CLI keep each rule together on the same sheet,
+  including transposed copies. They replace only the coverage inside the target and rebase
+  relative formulas when the rule's origin changes. Identical coverage leaves the original
+  ranges and formulas untouched.
+  They create shifted rules on another sheet. Grid copies use Univer's clipboard hooks,
+  including repeated and filtered pastes. Across sheets the clipboard shifts a conditional
+  formula but keeps a validation bound as written. In the grid, Formats takes only conditional
+  formats of the two, Values and Formulas neither. Cuts across sheets show the saved rules
+  immediately, omitting plain formats that would need a new sheet reference. The rules
+  share the cells’ undo step. Formats alone is refused headless.
+  Acceptance (`table-paste.test.ts`): `%s keeps one scale and trims the other rule`,
+  `%s carries cell rules through Undo, Redo and reopen`,
+  `a cut after a copy saves each part once and drops a format reading the old sheet`.
+  Acceptance: `copy keeps one scale and trims the other rule`, `Paste All replaces rules and shifts relative bounds`,
   `a cut across sheets splits rules and carries their references back`. The app's own Paste
   Special › Format (ribbon, context menu, paste options) keeps formulas the same way: every
   formats paste writes the styles as a local-only style mutation that Univer's formula

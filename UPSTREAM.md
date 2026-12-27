@@ -462,6 +462,9 @@ grows only its table`).
   mends the lists older versions wrote. Test: `apps/sheets/tests/validation-list-save.test.ts`.
 - `src/gateway/xlsx-pivot.ts` gives a PivotTable's name; `src/gateway/xlsx-sheet-clone.ts` keeps a
   copy's tables off the names of the tables the save adds. Test: `apps/sheets/tests/workbook-names.test.ts`.
+- `src/glad/move-cells.ts` and `src/glad/move-sheet.ts` distinguish local copies from transfers.
+  `src/glad/move-references.ts` shares rule resizing on copy and the sheet reference check on cut
+  with the grid. Tests: `packages/cli/tests/xlsx-moved-cells.test.ts`, `apps/sheets/tests/table-paste.test.ts`.
 - `src/glad/file-formats.ts` and `src/glad/move-sheet.ts` save each part of a split data bar
   with its original Excel settings and its own priority and linked id. Test: `apps/sheets/tests/format-file.test.ts`.
 - The writers of links, validation, conditional formats, notes, drawings, page setup, merges, filters

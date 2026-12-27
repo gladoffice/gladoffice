@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// What a formula, a rule, a range or a link says after cells moved, and where a cell went: the
 /// one answer for the app, the CLI and MCP (docs/spec/editors/spreadsheet.md, Moved references).
 /// Text in, text out. References are read by sheet-references.ts; everything that is not a
@@ -431,6 +432,11 @@ export function ownCell(kind: Rule['kind'], areas: readonly Area[]): Area {
   )
 }
 
+export const qualified = (f: string) => scanSheetReferences(f).some((ref) => ref.qualifier)
+
+export const needsSheetReference = (before: Rule, after: Rule) =>
+  after.formulas.some((text, i) => qualified(text) && !qualified(before.formulas[i]!))
+
 /** `area` in rectangles that lie inside `block` or outside it. */
 function cutOut(area: Area, block: Area): Area[] {
   const apart = AXES.some((axis) => {
@@ -449,12 +455,15 @@ export function outside(area: Area, block: Area): Area[] {
   return cutOut(area, block).filter((part) => !holds(block, part))
 }
 
+const subtract = (areas: Area[], blocks: readonly Area[]) =>
+  blocks.reduce((left, block) => left.flatMap((one) => outside(one, block)), areas)
+
 export function remainingRefs(refs: string[], blocks: readonly Area[]): string[] {
   return refs.flatMap((ref) => {
     if (!ref.includes(':') && !/[a-z]\$?\d/i.test(ref)) return ref
     const [area] = areasOf(ref)
     if (!area) return ref
-    const parts = blocks.reduce((left, block) => left.flatMap((one) => outside(one, block)), [area])
+    const parts = subtract([area], blocks)
     return parts[0] === area ? ref : parts.map(areaText)
   })
 }
@@ -462,7 +471,8 @@ export function remainingRefs(refs: string[], blocks: readonly Area[]): string[]
 const taken = (areas: readonly Area[], from: Area) =>
   areas.flatMap((area) => cutOut(area, from)).filter((area) => holds(from, area))
 
-export function copiedRule(rule: Rule, from: Area, to: Area, transpose: boolean): Rule[] {
+type Copy = { from: Area; to: Area; transpose: boolean }
+export function copiedRule(rule: Rule, { from, to, transpose }: Copy, same: boolean): Rule[] {
   const areas = areasOf(rule.ranges)
   const place = (r: number, c: number) => {
     const { row, column } = copySourceOffset({ transpose }, r - from.startRow, c - from.startColumn)
@@ -473,6 +483,11 @@ export function copiedRule(rule: Rule, from: Area, to: Area, transpose: boolean)
     endRow: place(a.endRow, a.endColumn).endRow,
     endColumn: place(a.endRow, a.endColumn).endColumn,
   }))
+  if (same) {
+    const old = taken(areas, to)
+    if (!subtract(old, parts).length && !subtract(parts, old).length) return [rule]
+    parts.unshift(...subtract(areas, [to]))
+  }
   if (!parts.length) return []
   const base = ownCell(rule.kind, areas),
     now = ownCell(rule.kind, parts)

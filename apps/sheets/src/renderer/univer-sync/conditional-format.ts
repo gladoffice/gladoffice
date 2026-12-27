@@ -25,6 +25,7 @@ import type {
   WorkbookRangeResult,
   WorkbookCellStyle,
 } from '../../shared/desktop-api'
+import { replayedSheets } from '../edit-journal-moves'
 import { isSheetRemoved } from '../edit-journal'
 import {
   splitFormatId,
@@ -58,7 +59,7 @@ export function collectCfStates(
   const workbook = runtime?.univerAPI.getActiveWorkbook()
   if (!workbook) return []
   const states: WorkbookCfState[] = []
-  for (const sheetId of state.editJournal.cfDirty) {
+  for (const sheetId of replayedSheets(state.editJournal, state.editJournal.cfDirty)) {
     if (isSheetRemoved(state.editJournal, sheetId)) continue
     const worksheet = workbook.getSheetBySheetId(sheetId)
     if (!worksheet) continue

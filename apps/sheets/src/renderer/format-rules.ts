@@ -13,9 +13,10 @@ import {
 import { cfRuleUnsaveableReason } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
 import type { BarChange } from '@gladoffice/xlsx-gateway/glad/data-bar'
 import { formatInGrid } from '@gladoffice/xlsx-gateway/glad/format-origin'
+import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import { areaText, ownCell, type Move } from '@gladoffice/xlsx-gateway/glad/move-references'
 import type { WorkbookCfState } from '../shared/desktop-api'
-import { movedRule } from './moved-file-state'
+import { movedRule, type RuleStep } from './moved-file-state'
 import { installFormatFilters } from './univer-sync/file-criteria'
 import type { UniverRuntime } from './univer-state'
 
@@ -44,7 +45,7 @@ function formulaSlots(rule: object): { value?: unknown }[] {
 export function movedFormat<Format extends { ranges: readonly IRange[]; rule: object }>(
   format: Format,
   sheet: string,
-  moves: readonly Move[],
+  moves: readonly RuleStep[],
 ): Format[] | undefined {
   // move by move, as the grid puts a rule's ranges in order after each
   const parts = moves.reduce<Format[]>(
@@ -57,10 +58,10 @@ export function movedFormat<Format extends { ranges: readonly IRange[]; rule: ob
 function afterMove<Format extends { ranges: readonly IRange[]; rule: object }>(
   format: Format,
   sheet: string,
-  move: Move,
+  move: RuleStep,
 ): Format[] {
   const formulas = formulaSlots(format.rule).map(({ value }) => value as string)
-  const parts = movedRule(format.ranges, formulas, sheet, [move])
+  const parts = movedRule(format.ranges, formulas, sheet, [move], true)
   if (!parts) return [format]
   return parts.map(({ ranges, formulas: moved }) => {
     const rule = Tools.deepClone(format.rule)
@@ -140,8 +141,19 @@ export function savedFormats(
   const kept = new Map<(typeof grid)[number] | undefined, number | undefined>()
   /** as they are now, but for the split ones */
   const edited = new Map<FileFormat, SavedFormat | undefined>()
-  for (const old of file) {
-    const parts = movedFormat(old.as, sheet, moves) ?? [old.as]
+  files: for (const old of file) {
+    // Keeping the original XML too would send the cut part twice.
+    let parts = [old.as]
+    for (const move of moves) {
+      if (
+        move.kind === 'block' &&
+        move.sheet === sheet &&
+        move.toSheet !== sheet &&
+        parts.some((part) => part.ranges.some((range) => areasOverlap(range, move.from)))
+      )
+        continue files
+      parts = parts.flatMap((part) => afterMove(part, sheet, move))
+    }
     const found = parts.map((part) => grid.find((rule) => !kept.has(rule) && equal(rule.now, part)))
     if (found.length === 0 || found.includes(undefined))
       edited.set(old, parts.length === 1 ? parts[0] : old.linked ? old.as : undefined)

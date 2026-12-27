@@ -368,12 +368,16 @@ export function givers(journal: EditJournal): ReadonlyMap<StructuralJournalOp, s
 
 /** The sheets whose operations the save replays: those of the workbook, and the deleted ones
  *  their blocks came from or went to, however many sheets a block went through. */
-export function replayedSheets(journal: EditJournal): ReadonlySet<string> {
+export function replayedSheets(
+  journal: EditJournal,
+  dirty?: ReadonlySet<string>,
+): ReadonlySet<string> {
   const from = givers(journal)
   const sheets = new Set(
-    [...journal.structuralOps.keys(), ...journal.arrivals.keys()].filter(
-      (sheetId) => !isSheetRemoved(journal, sheetId),
-    ),
+    dirty ??
+      [...journal.structuralOps.keys(), ...journal.arrivals.keys()].filter(
+        (sheetId) => !isSheetRemoved(journal, sheetId),
+      ),
   )
   // a Set also visits what is added on the way
   for (const sheetId of sheets) {

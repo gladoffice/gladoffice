@@ -10,6 +10,10 @@ import {
   matchableCellText,
   copySourceOffset,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { copiedRule, type Rule } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
+import { ruleMutations } from '../line-moves'
+import { rangeMutations } from './range-move'
 import { formulaCheck } from '../formula-cost'
 import { indexedFormulaText } from '../formula-view'
 import { carryCopyFormulasPlan } from '../plan-operations'
@@ -322,4 +326,22 @@ export async function executeCopyRange(
     setMessage,
     { neighborColumns: copyWritesFormulas },
   )
+  if (pastesFormats && !filtered) {
+    const source = sourceSheet.getSheetId()
+    const same = source === op.sheetId
+    const step = (rule: Rule) =>
+      copiedRule(rule, { from: src, to: dst, transpose: !!op.transpose }, same)
+    const sheet = targetSheet.getSheet()
+    const { redos, undos } = ruleMutations(
+      runtime.univer.__getInjector(),
+      sheet.getUnitId(),
+      sheet,
+      same
+        ? [step]
+        : [moveOf({ kind: 'move-range', from: dst, to: dst, toSheet: sheet.getName() }, '')!],
+      same ? undefined : { source, step },
+      paste === 'all',
+    )
+    if (redos.length) run.write(() => rangeMutations(run, op.source, op.target)(redos, undos))
+  }
 }

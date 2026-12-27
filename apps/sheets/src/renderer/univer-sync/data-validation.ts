@@ -9,6 +9,7 @@ import {
 import { dvListText } from '@gladoffice/xlsx-gateway/glad/dv-list'
 import { t } from '../i18n/locale'
 import type { WorkbookDvState, WorkbookRangeResult } from '../../shared/desktop-api'
+import { replayedSheets } from '../edit-journal-moves'
 import { isSheetRemoved } from '../edit-journal'
 import { formulaNow, validationsNow } from '../moved-file-state'
 import { type UniverRuntime, type LazyWorkbookState, journalSuppression } from '../univer-state'
@@ -35,7 +36,7 @@ export function collectDvStates(
     (names === null ||
       source.includes('[') ||
       names.names.some(({ name }) => name.toLowerCase() === source.toLowerCase()))
-  for (const sheetId of state.editJournal.dvDirty) {
+  for (const sheetId of replayedSheets(state.editJournal, state.editJournal.dvDirty)) {
     if (isSheetRemoved(state.editJournal, sheetId)) continue
     const worksheet = workbook.getSheetBySheetId(sheetId)
     if (!worksheet) continue

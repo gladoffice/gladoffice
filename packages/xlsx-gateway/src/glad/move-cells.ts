@@ -62,11 +62,11 @@ export function moveCells(
   op: CellMoveOp,
   tables: Tables = [],
 ): string[] {
+  const source = xmls.get(sheet)!
   if (op.kind === 'copy-rules') {
-    xmls.set(op.toSheet, transferRules(xmls.get(sheet)!, xmls.get(op.toSheet)!, op))
+    xmls.set(op.toSheet, transferRules(source, xmls.get(op.toSheet)!, op, sheet === op.toSheet))
     return [sheet, op.toSheet]
   }
-  const source = xmls.get(sheet)!
   const after = tables.flatMap((table) => {
     const range = shiftCellArea(table.range, [op])
     return range ? [{ name: table.name, range }] : []

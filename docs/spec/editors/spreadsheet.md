@@ -3707,6 +3707,10 @@ of the column`, `stay empty between exceptions, outside the table and in other c
   whether the grid has the result. `keepFileFormats` (`glad/file-formats.ts`) takes out of the
   file only the rules the grid showed and no longer has. Nothing is marked in the grid, so Undo, a
   second save and a copied, renamed or deleted sheet need nothing of their own.
+  After a cut across sheets, if either sheet has edited rules, the save takes the grid's
+  rules of that kind on both sheets. It omits the original of a transferred format so the
+  cut cannot send it again (`table-paste.test.ts`,
+  `a cut after a copy saves each part once and drops a format reading the old sheet`).
   - What the grid cannot show stays without a list of kinds: date rules, "contains" without its
     text, the rules of the extension list. The dialog does not name them, and "Clear rules" leaves
     them.
