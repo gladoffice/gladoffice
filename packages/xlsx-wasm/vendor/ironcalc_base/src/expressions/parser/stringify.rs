@@ -387,13 +387,16 @@ pub(super) fn operand(parent: &Node, child: &Node, right: bool, text: String) ->
         OpRangeKind { .. } => 7,
         _ => 8,
     };
-    // Binary operators associate to the left. A colon takes primary expressions.
+    // Binary operators associate to the left. A colon takes primary expressions. Signs and
+    // percents stand beside each other as people type them: --A1, -5%, A1*-B1.
     let outer = precedence(parent);
     let inner = precedence(child);
-    if inner < outer
-        || (inner == outer && (right || matches!(parent, OpRangeKind { .. })))
-        || (right && matches!((parent, child), (OpProductKind { .. }, UnaryKind { .. })))
-    {
+    let equal = match parent {
+        OpRangeKind { .. } => true,
+        UnaryKind { .. } => false,
+        _ => right,
+    };
+    if inner < outer || (inner == outer && equal) {
         format!("({text})")
     } else {
         text
