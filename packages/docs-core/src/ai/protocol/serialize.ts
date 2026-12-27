@@ -24,6 +24,11 @@ function escapeHtml(text: string): string {
 function wrapInlineText(raw: string, marks: PmMark[]): string {
   let text = escapeHtml(raw)
   const has = (type: string) => marks.some((m: PmMark) => m.type === type)
+  if (
+    inlineImageMarkup &&
+    marks.some((m) => m.type === 'docTextStyle' && m.attrs?.styleId === 'HTMLCode')
+  )
+    text = `<code>${text}</code>`
   if (has('bold')) text = `<strong>${text}</strong>`
   if (has('italic')) text = `<em>${text}</em>`
   if (has('underline')) text = `<u>${text}</u>`

@@ -60,7 +60,16 @@ async function modules(footnotes: boolean) {
     extensions: footnotes ? [footnoteReader] : [],
   })
   const extensions = [
-    starter.StarterKit.configure({ underline: false, orderedList: false, codeBlock: false }),
+    starter.StarterKit.extend({
+      addExtensions() {
+        // HTML parsing would otherwise discard the link or emphasis around code.
+        return this.parent!().map((extension) =>
+          extension.name === 'code' && extension instanceof core.Mark
+            ? extension.extend({ excludes: 'code' })
+            : extension,
+        )
+      },
+    }).configure({ underline: false, orderedList: false, codeBlock: false }),
     // lists as marked reads them: upstream's readers split a wrapped task and indent code more
     list.OrderedList.extend({ markdownTokenizer: null as never }),
     code.CodeBlock.extend({ content: '(text | noteRef)*' }),

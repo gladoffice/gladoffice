@@ -381,3 +381,28 @@ it('exports Word grid positions, field links and direction', async () => {
   expect.soft(result.md).toContain('[Invoice](https://example.org/file)')
   for (const n of ['300', '400']) expect.soft(result.md).toMatch(new RegExp('\\| *\\| *\\| *' + n))
 })
+
+async function throughWord(source: string) {
+  const dir = tempDir()
+  const input = join(dir, 'input.md')
+  const word = join(dir, 'draft.docx')
+  const output = join(dir, 'output.md')
+  writeFileSync(input, source)
+  expect((await run(['convert', input, '--to', 'docx', '--out', word])).code).toBe(0)
+  expect((await run(['convert', word, '--to', 'md', '--out', output])).code).toBe(0)
+  return readFileSync(output, 'utf8').trim()
+}
+
+it('table links and badge destinations survive Word', async () => {
+  const text = await throughWord(
+    '| [![Meter](https://meter.example/icon.svg)](https://meter.example/live) |\n| --- |\n| [Manual](https://meter.example/help) |',
+  )
+  expect(text).toContain('Meter')
+  expect(text).toContain('](https://meter.example/live)')
+  expect(text).toContain('[Manual](https://meter.example/help)')
+})
+
+it('inline code keeps its text and enclosing link through Word', async () => {
+  const text = 'Try `a_b` or [`x<y`](https://meter.example/api) and **`z`**.'
+  expect(await throughWord(text)).toBe(text)
+})

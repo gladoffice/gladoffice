@@ -118,6 +118,9 @@ its style. Acceptance: `packages/docs-core/tests/code-paragraph.test.ts` and
 `a fenced block of Markdown comes back from Word as it was, indentation too`
 (`packages/cli/tests/docx-html.test.ts`).
 
+The CLI exports the Inline Code style inside links and emphasis too
+(`inline code keeps its text and enclosing link through Word`).
+
 Markdown import gives a block quote's paragraphs the Quote style, a code block
 the Code style and inline code the Inline Code style, keeping the direct
 formatting the Markdown session draws them with (left bar and indent for a quote,

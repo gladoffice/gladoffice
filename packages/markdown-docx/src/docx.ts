@@ -372,9 +372,15 @@ function walkBlock(ctx: WalkContext, node: JSONContent, base?: ParaFormat): void
         format: mergeFormat(base, { borders: 'b' }),
       })
       break
-    case 'table':
-      ctx.blocks.push({ kind: 'xml', xml: generateTableModelXml(mapTable(ctx, node)) })
+    case 'table': {
+      const table = mapTable(ctx, node)
+      // Only the save context can allocate relationships for links in cells.
+      ctx.blocks.push({
+        kind: 'render',
+        render: (save) => generateTableModelXml(table, undefined, save),
+      })
       break
+    }
     case 'blockMath': {
       const latex = String(node.attrs?.latex ?? '')
       try {

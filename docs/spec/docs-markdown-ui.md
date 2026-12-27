@@ -50,7 +50,8 @@ relative image references remain inert and are never fetched. The editor shows
 their existing alt-text fallback; saving retains the authored reference. A link around a
 picture (`[![Build](badge.svg)](https://…)`, most READMEs' badges) stays on the picture, as a mark
 of its node, in every conversion of the shared parser: a save writes it back, HTML has it, and in
-Word the alt text of a picture that is not embedded carries it. Text and a picture in one link
+Word the alt text of a picture that is not embedded carries it.
+This includes table cells (`table links and badge destinations survive Word`). Text and a picture in one link
 save as links beside each other with the same address. Embedded
 PNG/JPEG/GIF images use a data-only loader. New image bytes export as data URLs.
 
