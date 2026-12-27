@@ -95,9 +95,6 @@ export const GEOMETRY_PROPERTIES = new Set([
   'href',
 ])
 
-/** `<tspan>` positioning attributes that make a `<text>` too complex to model. */
-export const COMPLEX_TSPAN_ATTRIBUTES = ['x', 'y', 'dx', 'dy', 'rotate', 'textLength']
-
 export const GRADIENT_ATTRIBUTES = new Set(['id', 'x1', 'y1', 'x2', 'y2', 'gradientUnits'])
 export const RADIAL_GRADIENT_ATTRIBUTES = new Set([
   'id',

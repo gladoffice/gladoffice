@@ -1142,9 +1142,11 @@ opening`).
   layer from outside while it is open (undo, redo, an agent; the layer replaced, even by
   one with the same id and text, moved, restyled, hidden, locked or deleted, or a parent
   hidden or locked; another document) ends the edit without keeping it, and a draft kept
-  in that moment goes nowhere; the box closes and the canvas takes the focus. One line only: a text with lines of its own (`tspan`s with `x`, `y`, `dx` or
-  `dy`) is kept as imported markup and is not
-  edited in place.
+  in that moment goes nowhere; the box closes and the canvas takes the focus. One line only.
+  CDATA contributes ordinary text. Only plain, attribute-free `<tspan>`s without child
+  elements are joined into the editable line. A span with attributes or child elements,
+  a link or a text path keeps the whole text as imported markup, outside in-place editing
+  (`io/svg-save-keeps.test.ts` › `adding a rectangle keeps imported text in the saved drawing`).
 - **Gradient direction:** the gradient editor has an **Angle** field (degrees, 0 runs left
   to right, 90 top to bottom) and presets every 45°, in place of From and To numbers. An
   angle sets the gradient's line (`from`, `to`, the model is unchanged) through the
@@ -1560,10 +1562,8 @@ fill`.
     the text's Left, Center or Right. An imported `letter-spacing` (the layer's own, else
     its nearest group's; `normal`, a number, `px` or `em`) adds its space after every
     character, as browsers do (ligatures off then); another unit keeps the layer as
-    `<text>`. Limits: an imported text's plain `<tspan>`s are joined into its text on
-    import (their own styling is not kept), so the outline draws that text; a text whose
-    `<tspan>`s carry their own positions is kept markup, not a text layer, and stays as
-    written; a text layer with kept child markup (a `<title>`, an animation) stays
+    `<text>`. Limits: outlines draw the joined plain spans described under Text.
+    Text kept as imported markup stays as written, and a text layer with kept child markup (a `<title>`, an animation) stays
     `<text>`.
   - **Font names only:** today's output, byte for byte: `font-family` names, smallest
     file, may draw in another font where the font is not installed.

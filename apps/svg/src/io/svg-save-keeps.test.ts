@@ -24,6 +24,39 @@ const size = (svg: string) =>
     .join(' ')
 const saved = (project: Project) => size(serializeSvgFile(project))
 
+it('adding a rectangle keeps imported text in the saved drawing', () => {
+  const rich = [
+    '<text y="40">10<tspan baseline-shift="super">3</tspan> CFU</text>',
+    '<text y="40"><tspan text-decoration="line-through">€120</tspan> €80</text>',
+    '<text>A<tspan dy="-2" font-size="8">B</tspan></text>',
+    '<text>A<tspan font-size="8">B</tspan><tspan fill="red">C</tspan></text>',
+    '<text><tspan class="big">A</tspan></text>',
+    '<text><tspan style="font-style:italic">A</tspan></text>',
+    '<text><tspan><tspan x="1 2" y="3 4">AB</tspan></tspan></text>',
+    '<text><a href="#t">link</a></text>',
+    '<text><textPath href="#curve">curve</textPath></text>',
+  ]
+  const { project } = open(
+    'width="300" height="80"',
+    '<path id="curve" d="M0 0L100 0"/>' +
+      '<text x="20" y="40"><![CDATA[R&D < 5%]]></text>' +
+      '<text id="t" xml:space="preserve"><title>Name</title><desc>Hint</desc> A<!--gap-->  &amp; <tspan>&#66;</tspan> </text>' +
+      rich.join(''),
+  )
+  const edited = applySvgOpsWith(project, [{ op: 'addRect', x: 1, y: 1, width: 2, height: 2 }])
+  if (!('project' in edited)) throw new Error(JSON.stringify(edited))
+  const svg = serializeSvgFile(edited.project)
+  const doc = new DOMParser().parseFromString(svg, 'image/svg+xml')
+  expect(doc.querySelector('rect')).toBeTruthy()
+  expect.soft(doc.querySelector('text')?.textContent).toBe('R&D < 5%')
+  const label = doc.querySelector('text#t')!
+  expect(label.getAttribute('xml:space')).toBe('preserve')
+  expect(label.querySelector('title')?.textContent).toBe('Name')
+  expect(label.querySelector('desc')?.textContent).toBe('Hint')
+  expect(label.lastChild?.nodeValue).toBe(' A  & B ')
+  for (const text of rich) expect(svg).toContain(text)
+})
+
 it('a text without a font keeps none until it gets one', () => {
   const { project } = open('viewBox="0 0 9 9"', '<text id="t">Hi</text>')
   // what the canvas, a PDF and the font picker have: a browser's own default

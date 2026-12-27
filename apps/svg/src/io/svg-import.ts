@@ -70,7 +70,6 @@ import {
   MAPPED_PROPERTIES,
   ELEMENT_ATTRIBUTES,
   GEOMETRY_PROPERTIES,
-  COMPLEX_TSPAN_ATTRIBUTES,
   NUMBER_PATTERN,
   XML_NAME,
   type SvgImportOptions,
@@ -234,23 +233,20 @@ function keepOrigins(context: ImportContext): void {
   }
 }
 
-/** `<text>` is modelled only when its children carry no own positioning. */
 function isSimpleText(element: Element): boolean {
-  return Array.from(element.childNodes).every((child) => {
-    if (child.nodeType !== 1) return true
-    const candidate = child as Element
-    if (isNonRenderingChild(candidate)) return true
-    return (
-      isSvgElement(candidate, 'tspan') &&
-      !COMPLEX_TSPAN_ATTRIBUTES.some((name) => candidate.hasAttribute(name))
-    )
-  })
+  return Array.from(element.children).every(
+    (child) =>
+      isNonRenderingChild(child) ||
+      (isSvgElement(child, 'tspan') &&
+        child.attributes.length === 0 &&
+        child.children.length === 0),
+  )
 }
 
 function simpleTextContent(element: Element): string {
   return Array.from(element.childNodes)
     .map((child) => {
-      if (child.nodeType === 3) return child.nodeValue ?? ''
+      if (child.nodeType === 3 || child.nodeType === 4) return child.nodeValue ?? ''
       if (child.nodeType === 1 && !isNonRenderingChild(child as Element))
         return child.textContent ?? ''
       return ''
@@ -346,7 +342,6 @@ function reportUnsupportedChildren(element: Element, context: ImportContext): vo
 /** Attributes that identify an element; no CSS declaration may overwrite them. */
 const NEVER_BAKED = new Set(['id', 'class'])
 
-/** `<text>` is modelled only when its children carry no own positioning (see `isSimpleText`). */
 function isModelledElement(element: Element): boolean {
   const tag = element.localName
   return (
