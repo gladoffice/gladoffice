@@ -701,3 +701,13 @@ it('Paste All takes along the formats the batch gave its source before', async (
     D6: { numberFormat: '0.0%' },
   })
 })
+
+it('transpose turns validation and conditional formulas', async () => {
+  const file = await ruledBook()
+  await applied(file, [{ op: 'copyRange', source: 'A2:B2', target: 'F1', transpose: true }])
+  const xml = await part(file, SHEET)
+  expect.soft(xml).toContain('sqref="F1"><formula1>F3</formula1><formula2>$C$1</formula2>')
+  expect(xml).toContain(
+    '<conditionalFormatting sqref="F2"><cfRule type="expression" priority="1" stopIfTrue="1"><formula>F3&gt;0</formula>',
+  )
+})

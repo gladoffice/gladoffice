@@ -247,10 +247,12 @@ answer "not available headless … use the GladOffice app".
   the selection and merges are left alone. Paste All also replaces the whole cell format,
   including the number format, clearing it for an unformatted source cell
   (`Paste All replaces and clears cell formats`). Paste All replaces validation and
-  conditional formats. The assistant and CLI keep each rule together on the same sheet,
-  including transposed copies. They replace only the coverage inside the target and rebase
-  relative formulas when the rule's origin changes. Identical coverage leaves the original
-  ranges and formulas untouched.
+  conditional formats. The assistant and CLI replace only coverage inside the target.
+  A transposed copy gives a rule with relative references its own pasted ranges and turns
+  its formulas like cell formulas about the rule's origin, even for identical coverage
+  (`transpose turns validation and conditional formulas`). Otherwise a same-sheet copy
+  keeps the rule together, rebasing formulas when its origin changes and leaving identical
+  coverage untouched.
   They create shifted rules on another sheet. Grid copies use Univer's clipboard hooks,
   including repeated and filtered pastes. Across sheets the clipboard shifts a conditional
   formula but keeps a validation bound as written. In the grid, Formats takes only conditional

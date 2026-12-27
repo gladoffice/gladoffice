@@ -661,3 +661,20 @@ it('a cut after a copy saves each part once and drops a format reading the old s
   expect(read(b)).toEqual(after)
   expect(read(await liveWorkbook(await b.save(), 'parts.xlsx'))).toEqual(after)
 }, 60000)
+
+it('transpose turns validation and conditional formulas', async ({ onTestFinished }) => {
+  onTestFinished(closeWorkbooks)
+  const b = await liveWorkbook(
+    madeWorkbook(
+      '<conditionalFormatting sqref="B1:B5"><cfRule type="expression" dxfId="0" priority="1"><formula>C1&gt;0</formula></cfRule></conditionalFormatting>' +
+        '<dataValidations count="1"><dataValidation type="whole" operator="greaterThan" sqref="B1:B5"><formula1>C1</formula1></dataValidation></dataValidations>',
+      '',
+    ),
+  )
+  await assistant(b, 'Data', 'B3:C3', 'F1', false, true)
+  const sheet = b.sheet('Data')
+  expect.soft(sheet.getDataValidations().map(({ rule }) => rule.formula1)).toContain('=F2')
+  expect(
+    sheet.getConditionalFormattingRules().map(({ rule }) => (rule as { value?: string }).value),
+  ).toContain('=F2>0')
+})

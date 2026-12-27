@@ -5,6 +5,7 @@
 /// Text in, text out. References are read by sheet-references.ts; everything that is not a
 /// reference is copied as written, and a text with nothing to change comes back as it was.
 import { parameterPrefixes } from '@gladoffice/ooxml-repair/formulas'
+import { offsetFormulaRefs } from '../domain/formula-shift'
 import { copySourceOffset } from './copy-range'
 import { columnIndex, columnLabel } from '../domain/cell-address'
 import {
@@ -483,18 +484,37 @@ export function copiedRule(rule: Rule, { from, to, transpose }: Copy, same: bool
     endRow: place(a.endRow, a.endColumn).endRow,
     endColumn: place(a.endRow, a.endColumn).endColumn,
   }))
-  if (same) {
-    const old = taken(areas, to)
-    if (!subtract(old, parts).length && !subtract(parts, old).length) return [rule]
-    parts.unshift(...subtract(areas, [to]))
+  const turn =
+    transpose &&
+    parts.length > 0 &&
+    rule.formulas.some((formula) =>
+      scanSheetReferences(formula, true).some(({ address }) => {
+        const ref = readAddress(address)
+        return ref && AXES.some((axis) => !staysWhole(ref, axis) && ref.marks[axis].includes(''))
+      }),
+    )
+  const base = ownCell(rule.kind, areas)
+  const rebase = (ranges: Area[], rotate: boolean): Rule[] => {
+    if (!ranges.length) return []
+    const now = ownCell(rule.kind, ranges)
+    const rows = now.startRow - base.startRow
+    const columns = now.startColumn - base.startColumn
+    const formulas = rule.formulas.map((f) =>
+      rotate
+        ? offsetFormulaRefs(f, rows, columns, {
+            transpose: true,
+            row: base.startRow,
+            column: base.startColumn,
+          })
+        : offsetInRule(f, rows, columns),
+    )
+    return [{ ...rule, ranges: ranges.map(areaText).join(' '), formulas }]
   }
-  if (!parts.length) return []
-  const base = ownCell(rule.kind, areas),
-    now = ownCell(rule.kind, parts)
-  const formulas = rule.formulas.map((f) =>
-    offsetInRule(f, now.startRow - base.startRow, now.startColumn - base.startColumn),
-  )
-  return [{ ...rule, ranges: parts.map(areaText).join(' '), formulas }]
+  if (!same) return rebase(parts, turn)
+  if (turn) return [...rebase(subtract(areas, [to]), false), ...rebase(parts, true)]
+  const old = taken(areas, to)
+  if (!subtract(old, parts).length && !subtract(parts, old).length) return [rule]
+  return rebase([...subtract(areas, [to]), ...parts], false)
 }
 
 /** A rule belongs to its cells: its ranges, cut where a move takes or covers only some of them. */

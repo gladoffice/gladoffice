@@ -353,7 +353,8 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   far end stops at the edge of the grid, as in Excel. Test: `tests/formula-shift.test.ts`, where
   upstream expects `#REF!`. The copy parser passes fully relative references to
   `transposeRef` in the same GladOffice module to turn their offsets before checking bounds.
-  Test: `tests/in-memory-workbook-ours.test.ts`.
+  `src/glad/move-references.ts` uses the same shift for transposed conditional formats and validation.
+  Tests: `tests/in-memory-workbook-ours.test.ts`, `packages/cli/tests/xlsx-moved-cells.test.ts`.
 - `src/domain/chart-visual.ts`: a new chart has one size over any column widths. Test:
   `tests/chart-visual-size.test.ts`.
 - `src/domain/pivot-engine.ts`, `src/domain/pivot-layout.ts`, `src/gateway/xlsx-pivot-add.ts`: members
