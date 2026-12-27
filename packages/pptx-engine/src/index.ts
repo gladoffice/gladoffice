@@ -6768,6 +6768,7 @@ export function ungroupElement(
  * Conservative strategy: find the first xfrm block and replace off/ext inside it;
  * do nothing if none is found.
  */
+// oxlint-disable-next-line no-unused-vars -- upstream's, kept for its updates; ungroupElement uses throughGroups
 function patchElementXfrmDirect(
   xml: string,
   x: number,
