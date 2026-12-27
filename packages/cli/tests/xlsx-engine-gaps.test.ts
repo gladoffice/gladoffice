@@ -75,7 +75,7 @@ it('a formula the engine cannot parse and a name it does not know are cells it c
     }
 })
 
-it('a name for whole columns or rows is read, a relative one is not', async () => {
+it('a name for whole columns or rows is read, also a relative one', async () => {
   const dir = tempDir()
   const formulas = ['=SUM(Cols)', '=SUM(Lines)', '=VLOOKUP(2,Look,2,FALSE)', '=SUM(Moving)']
   const file = await book(dir, [
@@ -84,7 +84,7 @@ it('a name for whole columns or rows is read, a relative one is not', async () =
     [1, 'c'],
   ])
   const ops = join(dir, 'names.json')
-  const names = { Cols: '$A:$A', Lines: '$2:$3', Look: '$A:$B', Moving: 'A:A' }
+  const names = { Cols: '$A:$A', Lines: '$2:$3', Look: '$A:$B', Moving: 'B:B' }
   writeFileSync(
     ops,
     JSON.stringify(
@@ -96,7 +96,7 @@ it('a name for whole columns or rows is read, a relative one is not', async () =
     ),
   )
   expect((await run(['sheet', 'apply', file, '--ops', ops])).code).toBe(0)
-  expect(await counted(file, formulas)).toEqual(formulas.slice(0, 3))
+  expect(await counted(file, formulas)).toEqual(formulas)
 })
 
 it('the cells a gap reaches are followed through names, tables, other sheets and long chains', async () => {

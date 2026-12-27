@@ -36060,6 +36060,7 @@
     "info_dropped",
     "info_not_kept",
     "invalid_bytes",
+    "legacy_sheet_loss",
     "lengthened",
     "link_dropped",
     "lottie_export",

@@ -64,6 +64,8 @@
 
 ### Added
 
+- MCP `deck_build` takes `force` to write over an existing `out`.
+- `convert` of an `.xls`, `.xlsb` or `.ods` names what the `.xlsx` copy leaves out (`legacy_sheet_loss`).
 - `slides apply` `addChart` takes `descr`, the alternative text of the new chart.
 - Slides and Design chart ops accept `dataLabelFmt` and `valAxisFmt` to format data labels and value ticks independently in the CLI and MCP.
 
@@ -344,6 +346,8 @@
 
 ### Changed
 
+- The formula engine gives Excel's results for `WORKDAY` and `WORKDAY.INTL` with a range of holidays, `LOOKUP` over blank or unsorted keys, defined names with a relative reference, small normal and chi-square probabilities, and the function names from before Excel 2010 (`STDEV`, `VAR`, `PERCENTILE`…), which keep their spelling on save.
+- `sheet read` keeps the stored result of a formula with a 3D reference (`Sheet1:Sheet3!A1`) and warns with `formula_not_evaluated`; `COUNT` over one gave a wrong number.
 - On a sheet that hides its rows by default (`zeroHeight`), the rows without an element count as hidden: `sheet read` counts them in `detail.features.hiddenRows`, and `convert --to html` leaves them out. Hidden rows below the declared area of a large sheet are found too.
 - `sheet apply` (MCP `sheet_apply`): the ops read each cell of a shared formula (a column filled in Excel) with its formula. `sortRange`, `moveRange`, `copyRange` and `fillRange` wrote its value, and `convertToValues` found no formula there. Over cells of an array formula or a data table they are refused, and so is `removeDuplicates`.
 - `sheet apply` (MCP `sheet_apply`): `sortRange` takes the formats, notes and links of the cells along with their rows, as the Sort of the editor does; they stayed at their old addresses. Validations and conditional formats stay where they are.

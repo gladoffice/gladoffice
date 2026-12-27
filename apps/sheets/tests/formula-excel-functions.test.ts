@@ -718,11 +718,11 @@ it('chi-square and normal tails keep small Excel probabilities', async () => {
       G10: 1,
     },
   )
-  const tail = 7.619853024160526e-24
+  const tail = 7.619853024160525e-24
   const expected = [
     1.8744045912597986e-8,
     Math.exp(-50),
-    0.90878878027413212,
+    0.9087887802741321,
     tail,
     tail,
     tail,
