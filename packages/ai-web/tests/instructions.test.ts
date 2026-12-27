@@ -2,6 +2,7 @@
 // Per-editor instructions (docs/spec/ai.md, Instructions): stored like the other
 // settings, shown in the settings dialog and sent in that editor's system prompt.
 // @vitest-environment jsdom
+import { tick } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { mountAiPanel } from '../src/panel'
 import { pickProvider as pick, providerEntries as entries } from './provider-menu'
@@ -112,12 +113,14 @@ it('the Instructions follow the active editor in the open dock, the rest of the 
   expect(select.value).toBe('docs')
   // the user switches to a Sheets tab with the dock open
   panel.setEditor('sheets')
+  await tick()
   expect(select.value).toBe('sheets')
   expect(text.value).toBe('Use ISO dates.')
   expect(model.value).toBe('typed-but-unsaved')
   // Home (no editor) and an editor without instructions leave the choice alone
   panel.setEditor(undefined)
   panel.setEditor('not-an-editor')
+  await tick()
   expect(select.value).toBe('sheets')
 })
 
