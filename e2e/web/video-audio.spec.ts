@@ -142,7 +142,7 @@ test.describe('Record', () => {
     await page.addInitScript(() => {
       const w = window as Window & { __micAsks?: number }
       w.__micAsks = 0
-      navigator.mediaDevices.getUserMedia = async () => {
+      const getUserMedia = async () => {
         w.__micAsks!++
         const context = new AudioContext()
         const tone = context.createOscillator()
@@ -152,24 +152,19 @@ test.describe('Record', () => {
         await context.resume()
         return out.stream
       }
+      Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia } })
     })
     const frame = await newVideo(page)
     const voice = lane(frame, 'voice')
     await voice.locator('[data-add-clip]').click()
     const menu = frame.locator('[data-add-clip-menu="voice"]')
     await expect(menu).toBeVisible()
-    // the editor iframe has its own window: count there
-    const asks = () =>
-      page
-        .frames()
-        .map((f) => f.evaluate(() => (window as Window & { __micAsks?: number }).__micAsks ?? 0))
-    const total = async () =>
-      (await Promise.all(asks().map((p) => p.catch(() => 0)))).reduce((a, b) => a + b, 0)
-    expect(await total()).toBe(0)
+    const asks = () => menu.evaluate(() => (window as Window & { __micAsks?: number }).__micAsks)
+    expect(await asks()).toBe(0)
     await menu.locator('[data-voice-record]').click()
     // the count-in, then the meter while it records; the count-in first, as it lasts only 3 s
     await expect(menu.locator('[data-voice-count]')).toBeVisible()
-    await expect.poll(total).toBe(1)
+    await expect.poll(asks).toBe(1)
     await expect(menu.locator('[data-voice-time]')).toBeVisible({ timeout: 10_000 })
     await expect(menu.locator('[data-voice-level]')).toBeVisible()
     // at least a second is recorded

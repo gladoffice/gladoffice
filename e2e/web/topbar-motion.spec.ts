@@ -18,13 +18,18 @@ function recordMotion(popup: Locator) {
       width: parseFloat(style.width),
     })
 
-    function record() {
+    async function record() {
       const css = {
         properties: style.transitionProperty,
         durations: style.transitionDuration,
         easings: style.transitionTimingFunction,
         behaviors: style.transitionBehavior,
       }
+      // macOS WebKit can create the entrance after the open mutation.
+      if (menu.open && !list.getAnimations().length)
+        await new Promise((resolve) =>
+          list.addEventListener('transitionrun', resolve, { once: true }),
+        )
       const animations = list.getAnimations()
       const properties = animations.map((a) => (a as CSSTransition).transitionProperty)
       for (const animation of menu.getAnimations({ subtree: true })) {
@@ -47,9 +52,9 @@ function recordMotion(popup: Locator) {
     let motion: ReturnType<typeof record>
     new MutationObserver(() => (motion = record())).observe(menu, { attributeFilter: ['open'] })
     return {
-      read: () => motion.frames,
-      finish() {
-        for (const animation of motion.animations) animation.finish()
+      read: async () => (await motion).frames,
+      async finish() {
+        for (const animation of (await motion).animations) animation.finish()
         return sample()
       },
       // Without JavaScript no observer runs.
