@@ -22,6 +22,15 @@ const marksIn = (node: JSONContent): string[] =>
     : (node.content ?? []).flatMap(marksIn)
 
 describe('markdown pipeline', () => {
+  it('Word keeps separate ordered starts and nested starts', async () => {
+    const files = unzipSync(
+      await markdownToDocx('4. Sign\n   7. Check\n5. Pay\n\nText\n\n6. Finish'),
+    )
+    const xml = strFromU8(files['word/numbering.xml']!)
+    expect(xml).toContain('<w:startOverride w:val="4"')
+    expect(xml).toContain('<w:startOverride w:val="7"')
+    expect(xml).toContain('<w:startOverride w:val="6"')
+  })
   it('exposes the shared Markdown document without changing conversions', async () => {
     const document = await parseMarkdown('## Shared\n\n**bold** and `code`\n\n7. seventh\n')
     expect(document.type).toBe('doc')

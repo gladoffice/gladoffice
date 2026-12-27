@@ -15,6 +15,7 @@ equations. No second Markdown parser or second DOCX converter is introduced.
 
 Supported edited round trips retain heading levels, bold/italic/strike/inline code,
 links, bullet and ordered lists, nested list items and continuation paragraphs, ordered starts,
+including Word exports (`Word keeps separate ordered starts and nested starts`),
 blockquote content, fenced code and its language, dividers, GFM tables, image
 references, embedded raster images and supported LaTeX formulas. Code keeps its fence inside the bold,
 italic or link around it (`code keeps its fence inside the marks beside it`). Every path through the

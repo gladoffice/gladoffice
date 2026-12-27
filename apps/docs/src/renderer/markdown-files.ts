@@ -136,13 +136,6 @@ function containsRawHtml(markdown: string): boolean {
   )
 }
 
-function orderedStarts(document: JSONContent): number[] {
-  return [
-    ...(document.type === 'orderedList' ? [Number(document.attrs?.start ?? 1)] : []),
-    ...(document.content ?? []).flatMap(orderedStarts),
-  ]
-}
-
 /** The only image decoder accepts embedded raster data; no URL is ever fetched. */
 async function inlineImage(src: string): Promise<NewImage | null> {
   const match = /^data:(image\/(?:png|jpeg|gif));base64,([A-Za-z0-9+/=]+)$/i.exec(src)
@@ -441,17 +434,6 @@ export async function importMarkdownFile(bytes: Uint8Array): Promise<MarkdownImp
     const { mapDocToSaveBlocks, withSource } = await import('@gladoffice/markdown-docx')
     const blank = await parseDocx(await buildBlankDocx({ paperSize: defaultPaper() }))
     const mapping = await mapDocToSaveBlocks(document, blank, inlineImage)
-    // The shared DOCX exporter starts every ordered list at one. Preserve the authored
-    // start in its existing numbering options before writing the temporary document.
-    const starts = orderedStarts(document)
-    const restarts = mapping.options.numbering?.restartNums ?? []
-    if (starts.length !== restarts.length)
-      return failed([diagnostic('import-mapping', 'numbering')])
-    restarts.forEach((restart, index) => {
-      restart.startOverrides = Object.fromEntries(
-        Object.keys(restart.startOverrides).map((level) => [level, starts[index]]),
-      )
-    })
     const docxBytes = await saveDocx(blank, mapping.blocks, mapping.options)
     const parsed = await parseDocx(docxBytes)
     const editing = blocksToPmDoc(parsed.blocks, undefined, pmDocOptions(parsed))

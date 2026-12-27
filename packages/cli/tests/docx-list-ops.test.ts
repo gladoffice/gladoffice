@@ -60,3 +60,14 @@ it('docs apply writes tab stops and row heights', async () => {
   expect(xml).toMatch(/<w:tabs><w:tab w:val="right" w:pos="4535" w:leader="dot"\/><\/w:tabs>/)
   expect(xml.match(/<w:trHeight w:val="567" w:hRule="exact"\/>/g)).toHaveLength(2)
 })
+
+it('a Markdown list keeps the number it starts at in Word', async () => {
+  const dir = tempDir()
+  const input = join(dir, 'steps.md')
+  const doc = join(dir, 'steps.docx')
+  writeFileSync(input, '4. Sign\n5. Pay\n\nThen\n\n8. Ship\n')
+  expect((await run(['create', '--type', 'docx', '--from', input, '--out', doc])).code).toBe(0)
+  const zip = await JSZip.loadAsync(readFileSync(doc))
+  const xml = await zip.file('word/numbering.xml')!.async('string')
+  for (const n of [4, 8]) expect(xml).toContain(`<w:startOverride w:val="${n}"/>`)
+})
