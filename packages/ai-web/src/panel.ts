@@ -756,8 +756,8 @@ export async function mountAiPanel(
     setEditor(editor) {
       if (!editor || !(INSTRUCTION_EDITORS as readonly string[]).includes(editor)) return
       if (instructionsEditor.value === editor) return
+      // no flushSync: the dock calls this inside an effect, where Svelte 5.57 then loses its batch
       instructionsEditor.value = editor
-      flushSync()
       showInstructions()
     },
   }
