@@ -9,6 +9,7 @@ import {
   addSection,
   addSlideComment,
   createBlankPptx,
+  deleteSlide,
   deleteSlideComment,
   duplicateSlide,
   openPptx,
@@ -254,4 +255,21 @@ it('deleting a group moves member comments to the slide', async () => {
   expect(xml).toContain('<pc:sldMkLst')
   expect(xml).not.toContain('ac:spMk')
   expect(xml).toContain('id="{R}"')
+})
+
+it('deleting a pasted slide removes its private link target and layout chain', async () => {
+  const source = await deck()
+  const second = duplicateSlide(source, 0)!
+  appendRelationship(
+    source.archive,
+    source.deck.slides[0]!.path,
+    'http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide',
+    second.path.split('/').pop()!,
+  )
+  const other = await deck()
+  const before = new Set(other.archive.entries.keys())
+  const pasted = pasteSlide(other, 0, copySlide(source, 0)!)!
+  expect(other.archive.has(part(other, pasted.path, 'slide'))).toBe(true)
+  deleteSlide(other, 1)
+  expect(new Set((await saved(other)).archive.entries.keys())).toEqual(before)
 })

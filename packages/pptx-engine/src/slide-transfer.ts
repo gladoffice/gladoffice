@@ -11,6 +11,7 @@ import { Buffer } from 'buffer'
 /// a layout in the destination, which is what PowerPoint's "use destination theme"
 /// paste does.
 
+import type { SlideSize } from './types'
 import { readAuthors } from './comments'
 import { renewCommentIds, slideTargets, type SlideLinks } from './glad/slide-copy'
 import { PackageArchive, relsPathFor, resolveTarget, type Relationship } from './zip'
@@ -81,6 +82,7 @@ export function collectPart(
   parts: Record<string, string>,
   contentTypes: Record<string, string>,
   links?: SlideLinks,
+  ct = archive.readText('[Content_Types].xml'),
 ): void {
   if (links?.local && partPath.startsWith('ppt/media/')) return
   if (parts[partPath]) return
@@ -88,7 +90,6 @@ export function collectPart(
   if (!bytes) return
   parts[partPath] = Buffer.from(bytes).toString('base64')
 
-  const ct = archive.readText('[Content_Types].xml')
   const override = overrideContentType(ct, partPath)
   if (override) contentTypes[partPath] = override
   else {
@@ -106,7 +107,7 @@ export function collectPart(
     const path = resolveTarget(partPath, rel.target)
     if (links && rel.type.endsWith('/slide')) continue
     if (links && rel.type.endsWith('/notesMaster')) links.master = path
-    else collectPart(archive, path, parts, contentTypes, links)
+    else collectPart(archive, path, parts, contentTypes, links, ct)
   }
 }
 
@@ -123,8 +124,10 @@ export function collectSlideBundle(
   archive: PackageArchive,
   slidePath: string,
   slideXml: string,
-  local?: 'duplicate' | 'page',
+  mode: 'duplicate' | 'page' | SlideSize,
 ): SlideBundle {
+  const local = typeof mode === 'string' && mode
+  const ct = archive.readText('[Content_Types].xml')
   const links: SlideLinks = { local: !!local, slide: slidePath }
   const parts: Record<string, string> = {}
   const contentTypes: Record<string, string> = {}
@@ -154,25 +157,18 @@ export function collectSlideBundle(
     }
     // another deck does not have the slide a link goes to
     if (!rel.type.endsWith('/slide') || (!local && absolute !== slidePath))
-      collectPart(archive, absolute, parts, contentTypes, links)
+      collectPart(archive, absolute, parts, contentTypes, links, ct)
     rels.push({ id: rel.id, type: rel.type, target: absolute })
   }
 
-  if (local) return { slideXml, rels, parts, contentTypes, links }
-  let slideSize: { cx: number; cy: number } | undefined
-  try {
-    slideSize = archive.readPresentation().size
-  } catch {
-    /* malformed source presentation: the size is only used for a warning */
-  }
-
+  if (typeof mode === 'string') return { slideXml, rels, parts, contentTypes, links }
   let chain: SlideBundleChain | undefined
   const c = archive.resolveSlideChain(slidePath)
   if (c.layoutPath && c.masterPath) {
     const chainParts: Record<string, string> = {}
     const chainCT: Record<string, string> = {}
     // collectPart walks the rel graph: layout → master → theme + the master's other layouts + media
-    collectPart(archive, c.layoutPath, chainParts, chainCT)
+    collectPart(archive, c.layoutPath, chainParts, chainCT, undefined, ct)
     chain = {
       layoutPath: c.layoutPath,
       masterPath: c.masterPath,
@@ -189,7 +185,7 @@ export function collectSlideBundle(
     parts,
     contentTypes,
     layoutName,
-    ...(slideSize ? { slideSize } : {}),
+    slideSize: { ...mode },
     ...(chain ? { chain } : {}),
   }
 }

@@ -9,6 +9,7 @@ import { Buffer } from 'buffer'
  * removes only relationships no longer used by the owning XML, then collects the
  * now-unreachable resource subgraph.
  */
+import { linkedSlideParts } from './glad/presentation-order'
 import { detachComments } from './glad/comment-authors'
 import type { Slide } from './types'
 import { PackageArchive, relsPathFor, resolveTarget } from './zip'
@@ -47,6 +48,7 @@ const MODEL_3D_PART_PREFIXES = ['ppt/slides/', 'ppt/slideLayouts/', 'ppt/slideMa
  * collected once no retained package part points at them.
  */
 const OWNED_RESOURCE_PREFIXES = [
+  ...linkedSlideParts,
   'ppt/media/',
   'ppt/charts/',
   'ppt/embeddings/',
@@ -175,6 +177,7 @@ function removeUnreferencedOwnedParts(
   while (pending.length) {
     const path = pending.pop()!
     if (closure.has(path) || !isOwnedResourcePath(path) || !archive.entries.has(path)) continue
+    if (incoming.get(path)?.has('ppt/presentation.xml')) continue
     closure.add(path)
     for (const target of outgoing.get(path) ?? []) {
       if (isOwnedResourcePath(target)) pending.push(target)

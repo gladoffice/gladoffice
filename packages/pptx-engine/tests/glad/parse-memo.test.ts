@@ -3,7 +3,15 @@
 // Opening PowerPoint files).
 import { XMLParser as FastXmlParser } from 'fast-xml-parser'
 import { afterEach, expect, it, vi } from 'vitest'
-import { PackageArchive, createBlankPptx, duplicateSlide, openPptx, savePptx } from '../../src/glad'
+import {
+  copySlide,
+  pasteSlide,
+  PackageArchive,
+  createBlankPptx,
+  duplicateSlide,
+  openPptx,
+  savePptx,
+} from '../../src/glad'
 import { withParseMemo, XMLParser } from '../../src/glad/parse-memo'
 
 afterEach(() => vi.restoreAllMocks())
@@ -77,4 +85,19 @@ it('opening a deck reads slide order once', async () => {
   const { deck } = await openPptx(bytes)
   expect(deck.slides.map((s) => s.path)).toEqual(opened.deck.slides.map((s) => s.path))
   expect(read).toHaveBeenCalledTimes(1)
+})
+
+it('copying slides reuses the deck size and order without parsing changing slide lists', async () => {
+  const opened = await openPptx(await createBlankPptx())
+  const read = vi.spyOn(opened.archive, 'readPresentation')
+  const parse = vi.spyOn(XMLParser.prototype, 'parse')
+  await withParseMemo(async () => {
+    const bundle = copySlide(opened, 0)!
+    expect(bundle.slideSize).toEqual(opened.deck.size)
+    const copy = duplicateSlide(opened, 0)!
+    const pasted = pasteSlide(opened, 0, bundle)!
+    expect(opened.deck.slides.slice(1)).toEqual([pasted, copy])
+  })
+  expect.soft(read).not.toHaveBeenCalled()
+  expect(parse.mock.calls.filter(([xml]) => String(xml).includes('<p:sldIdLst'))).toHaveLength(0)
 })

@@ -17,6 +17,7 @@
  * Read-only: layout/master geometry is used only for render inheritance, never
  * written back to the original pptx.
  */
+import { defaultStyleXml } from './glad/presentation-order'
 import { XMLParser } from './glad/parse-memo'
 import type { Transform, TextAlign } from './types'
 import { type EaScript, type Theme, eaScriptOfLang, resolveFontRef } from './theme'
@@ -477,11 +478,13 @@ export function parseDefaultTextStyle(
 ): TextStyleLevels | undefined {
   let doc: XmlNode
   try {
-    doc = asXmlNode(phParser.parse(presentationXml))
+    const style = defaultStyleXml(presentationXml)
+    if (!style) return undefined
+    doc = asXmlNode(phParser.parse(style))
   } catch {
     return undefined
   }
-  return parseLstStyleLevels(asXmlNode(doc['p:presentation'])['p:defaultTextStyle'], theme)
+  return parseLstStyleLevels(doc['p:defaultTextStyle'], theme)
 }
 
 /** master <p:txStyles> → default styles for the title/body/other families. */

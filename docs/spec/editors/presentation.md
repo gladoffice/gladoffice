@@ -394,6 +394,11 @@ an untitled document` (`packages/artboard/src/utils/take-template.test.ts`).
     left alone. Layout and master placeholders are flattened on import.
   - PowerPoint operations preserve placement and references across structural edits.
     Ungroup composes the group transform and fill with each member (`Ungroup mirrors and turns a scaled member near a quarter turn`).
+    Copy and paste use the open deck's size and order. Only the default text style goes
+    into the style parser as the slide list grows
+    (`copying slides reuses the deck size and order without parsing changing slide lists`).
+    A linked slide outside the destination's slide list leaves with its last link
+    (`deleting a pasted slide removes its private link target and layout chain`).
     Slide copies keep independent threads (`duplicate points the thread at the copy`),
     merging reviewers by account or, without one, name (`paste merges reviewers and renews thread ids`,
     `paste advances classic indexes by reviewer`). Removed shapes leave their threads on the slide

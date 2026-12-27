@@ -197,7 +197,12 @@ import {
   type SlideBundleRel,
 } from './slide-transfer'
 import { moveSlide } from './sections'
-import { presentationOrder, slideNumber, type PresentationOrder } from './glad/presentation-order'
+import {
+  insertedOrder,
+  presentationOrder,
+  slideNumber,
+  type PresentationOrder,
+} from './glad/presentation-order'
 import type { SlideLinks } from './glad/slide-copy'
 import { MODEL3D_REL_TYPE, syncModel3dFrame } from './model3d'
 import { INK_REL_TYPE, syncInkFrame } from './ink'
@@ -3357,7 +3362,11 @@ function registerNewSlide(opened: OpenedPptx, sourceIndex: number, newPath: stri
     )
   archive.entries.set(presPath, Buffer.from(nextPres, 'utf8'))
 
-  const slide = parseSlideFromArchive(archive, newPath)
+  const slide = parseSlideFromArchive(
+    archive,
+    newPath,
+    insertedOrder(archive, deck.slides, sourceIndex + 1, newPath),
+  )
   if (!slide) return null
   deck.slides.splice(sourceIndex + 1, 0, slide)
   return slide
@@ -3411,7 +3420,7 @@ export function copySlide(opened: OpenedPptx, sourceIndex: number): SlideBundle 
   const slide = opened.deck.slides[sourceIndex]
   if (!slide) return null
   syncDiagramFrames(opened)
-  return collectSlideBundle(opened.archive, slide.path, patchSlideXml(slide))
+  return collectSlideBundle(opened.archive, slide.path, patchSlideXml(slide), opened.deck.size)
 }
 
 /**
