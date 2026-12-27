@@ -570,7 +570,7 @@ under its own name`.
 extract over its own input given as --out`), and returns its actual path as `output_path`. `--dry-run` runs every op in memory and
   writes nothing.
 - **Encrypted** sources take `--password`; edits keep the encryption, and a signed
-  source is saved incrementally, as in the app. Reorder and
+  source is saved incrementally, as in the app. A batch that edits it returns the signed-save warning `save_notice` once. Reorder and
   reverse move the pages inside an encrypted source, as the app does (`an assemble-only PDF takes
 page moves and refuses text edits`, `apps/pdf/tests/engine/headless-edits.test.ts`).
 - **Redaction** (P3). A file has no pending marks of the user's, so `pdf_redact_text` and `pdf_redact_area`

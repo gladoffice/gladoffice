@@ -230,6 +230,8 @@ export class PdfDocument {
 
   private raw(flags: number, copying = false): RawSave {
     this.assertAlive();
+    // After xref repair PDFium omits the Info object unless it was loaded before writing.
+    const infoKey = firstInfoKey(this);
     const bytes = this.write(flags);
     const raw: RawSave = {
       bytes,
@@ -237,7 +239,7 @@ export class PdfDocument {
       scrub: this.scrub,
       keepAppearances: this.appearancesKept,
       newForm: this.formless && this.m.FPDF_GetFormType(this.handle) !== 0,
-      infoKey: firstInfoKey(this),
+      infoKey,
     };
     if (flags === INCREMENTAL) return { ...raw, appendedAt: this.sourceLength };
     return {

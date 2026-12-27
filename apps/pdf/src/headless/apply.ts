@@ -7,6 +7,7 @@
  */
 import { didYouMean, unknownFieldOf, type OpFailure } from '@gladoffice/platform/op-catalog';
 import type { OcrAssets } from '@gladoffice/ocr';
+import { en } from '../locales/en';
 import { isSigned, saveDocument } from '../app/document/saveDocument';
 import { SIGNED_METADATA } from '../engine/pdfium/metadata';
 import { fieldFillProblem } from '../app/ai/form-fill';
@@ -620,6 +621,8 @@ async function applyOps(
     const places = await findTextPlaces(state.doc, state.redacted);
     if (places.length)
       out.warnings.push({ code: 'redacted_text_elsewhere', message: placesNote(places) });
+    if (state.edited && isSigned(state.doc))
+      out.warnings.push({ code: 'save_notice', message: en['app.signedSaveKeeps'] });
     return {
       ok: true,
       bytes: state.edited ? saveDocument(state.doc) : null,

@@ -642,6 +642,19 @@ function drawField(doc: PdfDocument, pageIndex: number, annot: number, typed: bo
   }
 }
 
+function needsTick(doc: PdfDocument, field: FormField, annot: number) {
+  // A single normal stream has no on-state name. PDFium can report a stream key
+  // such as BBox instead, so recover a lone button from its stored value.
+  const selected =
+    field.checked ||
+    (field.value &&
+      field.value !== 'Off' &&
+      str(doc, annot, 'AS') !== 'Off' &&
+      (field.value === field.exportValue ||
+        doc.m.FPDFAnnot_GetFormControlCount(doc.form, annot) === 1));
+  return selected && !PAINTS.test(appearanceOf(doc, annot));
+}
+
 /** Draw what every field shows, except in those with text still to be drawn. */
 export function redrawFields(doc: PdfDocument): void {
   const drawn = new Set<number>([FIELD.TEXTFIELD, FIELD.COMBOBOX, FIELD.LISTBOX]);
@@ -649,6 +662,9 @@ export function redrawFields(doc: PdfDocument): void {
     withWidget(doc, pageIndex, field.index, (annot) => {
       if (drawn.has(field.type) && !doc.undrawnText.has(doc.m.EPDFAnnot_GetObjectNumber(annot)))
         drawField(doc, pageIndex, annot, false);
+      // without its empty drawing a reader still draws the tick; PDFium's own would rename the value
+      if (field.type === FIELD.CHECKBOX && needsTick(doc, field, annot))
+        doc.m.FPDFAnnot_SetAP(annot, 0, 0);
     });
 }
 
@@ -805,19 +821,10 @@ export async function flattenForms(doc: PdfDocument): Promise<void> {
   await drawUndrawnText(doc);
   const appearances = await PdfDocument.open(doc.saveWithoutSecurity());
   try {
-    // A single normal stream has no on-state name. PDFium can report a stream key
-    // such as BBox instead, so recover a lone button from its stored value.
     for (const { pageIndex, field } of allFields(appearances)) {
       if (field.type !== FIELD.CHECKBOX && field.type !== FIELD.RADIOBUTTON) continue;
       withWidget(appearances, pageIndex, field.index, (annot) => {
-        const selected =
-          field.checked ||
-          (field.value &&
-            field.value !== 'Off' &&
-            str(appearances, annot, 'AS') !== 'Off' &&
-            (field.value === field.exportValue ||
-              m.FPDFAnnot_GetFormControlCount(appearances.form, annot) === 1));
-        if (selected && !PAINTS.test(appearanceOf(appearances, annot)))
+        if (needsTick(appearances, field, annot))
           setFieldValue(appearances, pageIndex, field.index, true);
       });
     }

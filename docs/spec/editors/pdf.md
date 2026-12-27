@@ -469,7 +469,10 @@ box in a PDF without a form leaves a form dictionary with its /Fields`,
     `apps/pdf/tests/engine/annots.test.ts`).
   - `/NeedAppearances` asks readers to draw every field again in its own font, which would undo
     this. When the form has it, all its text, drop-down and list fields are drawn as such a
-    reader would, once, and the saved file no longer asks for it; an incremental save writes
+    reader would, once, a selected check box whose own drawing is empty loses that
+    drawing, so a reader still draws its tick (`a fallback fill draws the drop-down and leaves an
+undrawn tick to the reader`), and the saved file no longer
+    asks for it; an incremental save writes
     that as part of its new revision, so signatures stay valid.
     PDFium draws the bare value of a field with a format script (`1234.5`), already when it
     opens such a form. Every redraw, also after a fill, shows what the format makes of it
@@ -585,7 +588,7 @@ boxes from the page tree`; (`pages-merge-forms.test.ts`): `deleted pages take th
 their form fields out of the file`, `a deleted page leaves the fields of its duplicate and of a
 protected PDF whole`, `replacing a page of a form keeps the new field’s name when the old one is
 gone`; (`apps/pdf/tests/app/runDocumentOp.test.ts`): `a deleted page takes its form values out of
-the file, and Undo brings them back`; (`metadata.test.ts`): `keeps the Info set on a PDF that had
+the file, and Undo brings them back`; (`metadata.test.ts`): `rotation keeps the Info after cross-reference repair`, `keeps the Info set on a PDF that had
 none`.
 
 ### A save keeps nothing that was deleted (audit, 2026-12-24)

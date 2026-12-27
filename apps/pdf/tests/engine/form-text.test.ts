@@ -7,6 +7,7 @@ import { loadFontPackage, serveOwnOrigin } from './helpers/ownOrigin';
 import { EmbeddedText, prepareText } from '@/engine/fonts/embedded-text';
 import { resetFallbackFonts } from '@/engine/fonts/fallback';
 import { appearanceText } from '@/engine/sign/appearance';
+import { get, readCanonicalPdf } from '@/engine/pdfdoc/compact';
 import { PdfDocument } from '@/engine/pdfium/document';
 import {
   allFields,
@@ -192,6 +193,43 @@ describe('text the font of a field lacks', { timeout: 60_000 }, () => {
     await drawUndrawnText(doc);
     expect(await shown(doc.save())).toBe(letters('山田太郎'));
     doc.dispose();
+  });
+
+  it('a fallback fill draws the drop-down and leaves an undrawn tick to the reader', async () => {
+    const source = form(
+      [
+        textField('50 700 300 720'),
+        widget('50 600 70 620', '/FT /Btn /T (Tick) /V /Yes /AS /N /AP << /N 40 0 R >>'),
+        widget(
+          '50 500 82 516',
+          '/FT /Ch /T (Choice) /Ff 131072 /Opt [(DDDDDDD)] /V (DDDDDDD) /DA (/Helv 12 Tf 0 g)',
+        ),
+      ],
+      '/NeedAppearances true',
+      '',
+      [
+        {
+          num: 40,
+          body: '<< /Type /XObject /Subtype /Form /BBox [0 0 20 20] /Length 0 >>\nstream\n\nendstream',
+        },
+      ],
+    );
+    const result = await applyPdfOps(
+      source,
+      [{ op: 'pdf_fields_set', page: 1, fieldIndex: 1, name: 'F', value: '王小明' }],
+      { readFile: readFileSync },
+    );
+    if (!result.ok) throw Error(result.failure.error);
+    const saved = await PdfDocument.open(result.bytes!);
+    expect(
+      readFields(saved, 0)
+        .slice(1)
+        .map((f) => f.value),
+    ).toEqual(['王小明', 'Yes', 'DDDDDDD']);
+    const pdf = readCanonicalPdf(result.bytes!);
+    expect(get(pdf.object(31).value, 'AP')).toBeUndefined();
+    expect(get(pdf.object(32).value, 'AP')).toBeDefined();
+    saved.dispose();
   });
 
   it('a form that has readers draw its fields again keeps the text drawn here', async () => {
