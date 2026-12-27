@@ -73,6 +73,9 @@ export function deletePages(doc: PdfDocument, indices: number[]): void {
       m.FPDFPage_CloseAnnot(annot);
     }
   doc.dropWidgets(widgets);
+  const gone = new Map(unique.map((i) => [i, null]));
+  moveBookmarks(doc, gone);
+  moveLinks(doc, gone);
   keepLabels(doc);
   doc.releaseAllPages();
   for (const i of unique) m.FPDFPage_Delete(doc.handle, i);

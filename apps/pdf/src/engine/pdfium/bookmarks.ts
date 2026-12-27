@@ -199,15 +199,17 @@ export function addBookmark(doc: PdfDocument, node: Bookmark, count: number): vo
  * Every bookmark of a page that `moved` names opens the page it gives. An outline past the read
  * limits stays as it is.
  */
-export function moveBookmarks(doc: PdfDocument, moved: ReadonlyMap<number, number>): void {
+export function moveBookmarks(doc: PdfDocument, moved: ReadonlyMap<number, number | null>): void {
   const { list, complete } = readOutline(doc);
   if (!complete) return;
   const follow = (nodes: Bookmark[]): Bookmark[] =>
-    nodes.map((node) => ({
-      ...node,
-      pageIndex: moved.get(node.pageIndex!) ?? node.pageIndex,
-      children: follow(node.children),
-    }));
+    nodes.flatMap((node) => {
+      const target = moved.get(node.pageIndex!);
+      const children = follow(node.children);
+      if (target === null)
+        return children.length ? [{ title: node.title, pageIndex: null, children }] : [];
+      return [{ ...node, pageIndex: target ?? node.pageIndex, children }];
+    });
   writeBookmarks(doc, follow(list));
 }
 

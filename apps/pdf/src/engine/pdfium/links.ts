@@ -155,7 +155,7 @@ function destOf({ m, handle }: PdfDocument, annot: number): number | null {
 }
 
 /** Every link to a page that `moved` names opens the page it gives. */
-export function moveLinks(doc: PdfDocument, moved: ReadonlyMap<number, number>): void {
+export function moveLinks(doc: PdfDocument, moved: ReadonlyMap<number, number | null>): void {
   const m = doc.m;
   for (let page = 0; page < doc.pageCount; page++)
     for (let i = m.EPDFPage_GetAnnotCountRaw(doc.handle, page) - 1; i >= 0; i--) {
@@ -165,7 +165,8 @@ export function moveLinks(doc: PdfDocument, moved: ReadonlyMap<number, number>):
       if (dest) {
         const { pageIndex, y } = readDest(doc, dest);
         const to = moved.get(pageIndex!);
-        if (to !== undefined) openPage(doc, annot, to, y);
+        if (to === null) openNothing(doc, annot);
+        else if (to !== undefined) openPage(doc, annot, to, y);
       }
       m.FPDFPage_CloseAnnot(annot);
     }

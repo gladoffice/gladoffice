@@ -27,6 +27,7 @@ export interface Scrub {
   edited?: ReadonlyMap<number, ReadonlySet<number>>;
   /** whether pages were deleted */
   deleted?: boolean;
+  scales?: Map<number, number>;
   /** the entries of the Info that changed, by their names in the XMP */
   info: Set<string>;
   /** the form's XFA data (a second copy of field values and page text) */
@@ -150,6 +151,26 @@ function dropUndrawn(pdf: CanonicalPdf, readable: CanonicalPdf, removed: Set<num
   }
 }
 
+// Destinations may be indirect and shared by links, actions and named destinations.
+// Visit each object once without following references.
+function scaleDestinations(pdf: CanonicalPdf, scales: Map<number, number>): void {
+  const visit = (value: Value): void => {
+    if (value.kind === 'dict') for (const pair of value.pairs) visit(pair.value);
+    if (value.kind !== 'array') return;
+    const [page, mode] = value.items;
+    const scale = page?.kind === 'ref' && scales.get(page.num);
+    if (!scale || mode?.kind !== 'atom') return value.items.forEach(visit);
+    const count =
+      mode.raw === '/FitR' ? 4 : mode.raw === '/XYZ' ? 2 : /^\/FitB?[HV]$/.test(mode.raw) ? 1 : 0;
+    for (let i = 2; i < 2 + count; i++) {
+      const n = resolveValue(pdf, value.items[i]);
+      if (n?.kind === 'atom' && Number.isFinite(Number(n.raw)))
+        value.items[i] = { kind: 'atom', raw: String(+(Number(n.raw) * scale).toFixed(6)) };
+    }
+  };
+  for (const num of pdf.numbers) visit(pdf.object(num).value);
+}
+
 /** The annotations the pages list. */
 function listedAnnots(pdf: CanonicalPdf, tree: ReadonlySet<number>): Set<number> {
   const lists = [...tree].map((page) => resolveValue(pdf, get(pdf.object(page).value, 'Annots')));
@@ -241,6 +262,7 @@ function scrubCopies(
   if (scrub.xmp) for (const num of xmpStreams(pdf)) removed.add(num);
   const tree = pageNumbers(pdf);
   const listed = listedAnnots(pdf, tree);
+  if (scrub.scales) scaleDestinations(pdf, scrub.scales);
   // the name that links.ts gives a place beside the action that opens it: where a file has the old
   // /Dests too, as Chrome writes them, Poppler looks for a name there only and finds none
   for (const num of listed) {
@@ -275,9 +297,12 @@ function scrubCopies(
   }
   if (scrub.pages.size || scrub.edited?.size || scrub.deleted)
     dropUndrawn(pdf, get(pdf.trailer, 'Encrypt') ? readable() : pdf, removed);
-  /** What became of a page or one of its marked contents: 2 is gone, 1 may be changed. */
+  // Only a deleted page (3) loses its tags. A redaction (2) loses their text.
+  const gone = (page?: Value) => scrub.deleted && page?.kind === 'ref' && !tree.has(page.num);
+  const taggedObjects = new Set<number>();
   const change = (page: Value | undefined, mcid?: Value): number => {
     if (page?.kind !== 'ref') return 0;
+    if (gone(page)) return 3;
     if (!tree.has(page.num) || scrub.pages.has(page.num)) return 2;
     const marked = scrub.edited?.get(page.num);
     return marked ? (mcid?.kind === 'atom' && !marked.has(Number(mcid.raw)) ? 2 : 1) : 0;
@@ -288,11 +313,22 @@ function scrubCopies(
     const node = resolveValue(pdf, value);
     if (!node || seen.has(node)) return 0;
     seen.add(node);
-    if (node.kind === 'array')
-      return node.items.reduce((most, kid) => Math.max(most, visit(kid, inherited)), 0);
+    if (node.kind === 'array') {
+      if (!scrub.deleted)
+        return node.items.reduce((most, kid) => Math.max(most, visit(kid, inherited)), 0);
+      let most = 0;
+      node.items = node.items.filter((kid) => {
+        const state = visit(kid, inherited);
+        most = Math.max(most, state);
+        return state !== 3;
+      });
+      return node.items.length ? Math.min(most, 2) : most;
+    }
     if (node.kind !== 'dict') return change(inherited, node);
     const own = get(node, 'Pg');
     const page = own ?? inherited;
+    const target = get(node, 'Stm') ?? get(node, 'Obj');
+    if (scrub.deleted && target?.kind === 'ref' && !gone(page)) taggedObjects.add(target.num);
     const mcid = get(node, 'MCID');
     // the numbers of a form's own marked contents (/Stm) are not the page's
     if (mcid) return change(page, get(node, 'Stm') ? undefined : mcid);
@@ -301,13 +337,49 @@ function scrubCopies(
     if (object?.kind === 'ref' && !listed.has(object.num))
       if (/^\/(?!Widget|Image|Form)/.test(subtype(pdf, object.num) ?? '')) {
         removed.add(object.num);
-        return 2;
+        return gone(page) ? 3 : 2;
       }
     const kids = get(node, 'K');
-    const most = Math.max(change(kids ? own : page), visit(kids, page));
+    const below = visit(kids, page);
+    const most = Math.max(change(kids ? own : page), below);
+    if (below === 3 || (!kids && most === 3)) {
+      if (value?.kind === 'ref') removed.add(value.num);
+      return 3;
+    }
+    if (gone(own)) set(node, 'Pg', undefined);
     if (most) for (const key of REPEATS) set(node, key, undefined);
     if (most > 1) set(node, ALTERNATE, undefined);
-    return most;
+    return Math.min(most, 2);
   };
-  visit(get(root, 'StructTreeRoot'));
+  const structure = resolveValue(pdf, get(root, 'StructTreeRoot'));
+  if (!structure) return;
+  if (visit(structure) === 3) set(structure, 'K', undefined);
+  const parents = get(structure, 'ParentTree');
+  if (!scrub.deleted || !parents) return;
+  const kept = new Set<string>();
+  for (const num of [...tree, ...listed, ...taggedObjects]) {
+    const obj = pdf.object(num).value;
+    const key = get(obj, 'StructParents') ?? get(obj, 'StructParent');
+    if (key?.kind === 'atom') kept.add(key.raw);
+  }
+  // A single number-tree leaf needs no /Limits to update as pages go.
+  const entries: Value[] = [];
+  const prune = (ref: Value): void => {
+    const node = resolveValue(pdf, ref);
+    if (node?.kind !== 'dict' || seen.has(node)) return;
+    seen.add(node);
+    const kids = resolveValue(pdf, get(node, 'Kids'));
+    if (kids?.kind === 'array') kids.items.forEach(prune);
+    const nums = resolveValue(pdf, get(node, 'Nums'));
+    if (nums?.kind !== 'array') return;
+    for (let i = 0; i < nums.items.length; i += 2) {
+      const key = nums.items[i]!;
+      if (key.kind === 'atom' && kept.has(key.raw)) entries.push(key, nums.items[i + 1]!);
+    }
+  };
+  prune(parents);
+  set(structure, 'ParentTree', {
+    kind: 'dict',
+    pairs: [{ key: '/Nums', value: { kind: 'array', items: entries } }],
+  });
 }

@@ -449,6 +449,9 @@ field`, `apps/pdf/tests/engine/formScripts.test.ts`). A
   Filled auto-size form fields keep a valid default font and their text appearance
   when flattened. Annotation rectangles use PDFium's native left/top/right/bottom
   memory order while the document model exposes named coordinates.
+- **Text stamps** use the embedded appearance fonts for text outside WinAnsi.
+  Acceptance in `tests/engine/page-edits.test.ts`: `a stamp draws Chinese inside its frame`,
+  `a stamp refuses a character without a font`.
 - **Text in any script** (fields and text boxes). PDFium draws a form field or a text box in
   the field's own font and leaves out the characters that font lacks. The editor, the CLI and
   the MCP server then draw that text themselves (`engine/pdfium/missing-text.ts`), before the
@@ -595,6 +598,11 @@ rewrite also takes out what still refers to deleted content:
 - **A deleted note** goes with its pop-up window (Acrobat writes one for each note), whose `/Parent` would keep it.
 - **A changed note** has its formatted copy of the text (`/RC`, which Acrobat writes and shows) written anew from the new words, and
   its drawing made again (review, 2026-12-24).
+- **Page edits** (`tests/engine/page-edits.test.ts`): `resize scales destinations on their target page`
+  (XYZ, horizontal and vertical fits and rectangles, keeping null coordinates and zoom).
+  `delete removes dead bookmarks and disables links but keeps headings over surviving children`.
+  `delete prunes the tag tree and ParentTree but keeps content on surviving pages`:
+  a content item follows its own or inherited page. Empty ancestors go with it.
 - **A deleted page or picture**: the `/Alt`, `/ActualText`, `/E` and `/T` of its structure elements, and
   what shared resources name and nothing draws (`dropUndrawn`, below).
 - **A page edited in the text editor**: its thumbnail and `/PieceInfo` (a program's private copy of the page), and the `/ActualText`, `/E` and `/T` of its elements,

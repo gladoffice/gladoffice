@@ -338,8 +338,9 @@ export async function runPageTool(
       return `duplicated ${plural(operation.indices.length, 'page')}`;
     case 'resize':
       scalePagesToPaper(doc, operation.size);
-      state.edited = true;
-      return `fitted ${plural(doc.pageCount, 'page')} to ${operation.size.width} × ${operation.size.height} pt`;
+      // the save scales the places of links and bookmarks: those of later ops are not among them
+      await reopenSaved(state, env);
+      return `fitted ${plural(state.doc.pageCount, 'page')} to ${operation.size.width} × ${operation.size.height} pt`;
     case 'nup':
     case 'splitGrid': {
       // from the document as the earlier ops left it; the PDF itself is unchanged
