@@ -518,3 +518,252 @@ fn index_zero_and_match_over_an_array_find_the_first_month() {
     assert_eq!(model._get_text("A5"), *"#REF!");
     assert_eq!(model._get_text("A6"), *NOT_COMPUTED);
 }
+
+fn excel_number(m: &crate::model::Model, address: &str, expected: f64) {
+    let value = m
+        .get_cell_value_by_ref(&format!("Sheet1!{address}"))
+        .unwrap();
+    let crate::cell::CellValue::Number(n) = value else {
+        panic!("{address}: {value:?}")
+    };
+    assert!(
+        (n - expected).abs() <= expected.abs() * 1.5e-14,
+        "{address}: {n} vs {expected}"
+    );
+}
+
+#[test]
+fn excel_workday() {
+    let mut m = new_empty_model();
+    for (i, n) in [42422, 42423, 42437, 42499].iter().enumerate() {
+        m._set(&format!("D{}", i + 2), &n.to_string());
+    }
+    m._set("B2", "=WORKDAY(42429,6,D2:D5)");
+    evaluate_import(&mut m);
+    excel_number(&m, "B2", 42438.);
+}
+
+#[test]
+fn excel_weekend() {
+    let mut m = new_empty_model();
+    for (i, n) in [41714, 41733, 41718, 41640].iter().enumerate() {
+        m._set(&format!("G{}", i + 44), &n.to_string());
+    }
+    m._set("B77", "=WORKDAY.INTL(41709,24,,G44:G47)");
+    evaluate_import(&mut m);
+    excel_number(&m, "B77", 41745.);
+}
+
+#[test]
+fn excel_networkdays() {
+    let mut m = new_empty_model();
+    m._set("D4", "42437");
+    m._set("B2", "=NETWORKDAYS(42430,42438,D2:D5)");
+    m._set("B3", "=NETWORKDAYS.INTL(42430,42438,,D2:D5)");
+    evaluate_import(&mut m);
+    excel_number(&m, "B2", 6.);
+    excel_number(&m, "B3", 6.);
+}
+
+#[test]
+fn excel_lookup() {
+    let mut m = new_empty_model();
+    m._set("A4", "text");
+    m._set("B3", "=LOOKUP(A3,A:A,B:B)");
+    m._set("C3", "=LOOKUP(1,A:B)");
+    evaluate_import(&mut m);
+    assert_eq!(m._get_text("B3"), "#N/A");
+    assert_eq!(m._get_text("C3"), "#N/A");
+    m._set("A2", "0");
+    m._set("B2", "99");
+    evaluate_import(&mut m);
+    excel_number(&m, "B3", 99.);
+    excel_number(&m, "C3", 99.);
+}
+
+#[test]
+fn excel_lookup_halves_unsorted_keys() {
+    let mut m = new_empty_model();
+    for (i, n) in ["1", "9", "3", "", "#DIV/0!", "12"].iter().enumerate() {
+        m._set(&format!("A{}", i + 1), n);
+        m._set(&format!("B{}", i + 1), &(i + 1).to_string());
+    }
+    m._set("C1", "=LOOKUP(5,A1:A3,B1:B3)");
+    m._set("C2", "=LOOKUP(99,A1:A20,B1:B20)");
+    m._set("C3", "=LOOKUP(2,1/(A1:A3>2),B1:B3)");
+    evaluate_import(&mut m);
+    excel_number(&m, "C1", 1.);
+    excel_number(&m, "C2", 6.);
+    assert_eq!(m._get_text("C3"), NOT_COMPUTED);
+}
+
+#[test]
+fn excel_relative_names() {
+    let mut m = new_empty_model();
+    for (name, r) in [
+        ("HOURS_PER_DAY", "$B1"),
+        ("COLUMN_DATA_VALUES", "A$4:A$8"),
+        ("WRAPPED", "XFD1048576"),
+    ] {
+        m.new_defined_name(name, None, &format!("Sheet1!{r}"))
+            .unwrap();
+    }
+    m._set("B1", "7.5");
+    m._set("B5", "8");
+    m._set("C5", "=HOURS_PER_DAY*B1");
+    m._set("C10", "=SUM(COLUMN_DATA_VALUES)");
+    m._set("D6", "=WRAPPED");
+    evaluate_import(&mut m);
+    for a in ["C5", "C10", "D6"] {
+        excel_number(&m, a, 60.);
+    }
+}
+
+#[test]
+fn excel_three_sheets() {
+    let mut m = new_empty_model();
+    m.new_sheet();
+    m.new_sheet();
+    for i in 1..=3 {
+        m._set(&format!("Sheet{i}!A1"), "25");
+    }
+    m._set("B8", "=IFERROR(B6,0)");
+    m._set("B9", "=SUM(Sheet1!A1:Sheet1!A2)");
+    m._set("B6", "=COUNT(Sheet1:Sheet3!A$1)");
+    m._set("B7", "=IFERROR(SUM('Sheet1:Sheet3'!A1:A2),0)");
+    evaluate_import(&mut m);
+    assert_eq!(m._get_text("B6"), NOT_COMPUTED);
+    assert_eq!(m._get_text("B7"), NOT_COMPUTED);
+    assert_eq!(m._get_text("B8"), NOT_COMPUTED);
+    excel_number(&m, "B9", 25.);
+}
+
+#[test]
+fn excel_normal() {
+    let mut m = new_empty_model();
+    m._set("B50", "=NORM.S.DIST(4/3,1)");
+    evaluate_import(&mut m);
+    excel_number(&m, "B50", 0.90878878027413212);
+}
+
+#[test]
+fn excel_chisq() {
+    let mut m = new_empty_model();
+    for (col, nums) in [
+        ("F", [2., 1.5, 2., 2. / 15., 4. / 3., 2., 2., 4., 2.]),
+        ("G", [44., 4. / 3., 5., 1., 2., 6., 6.6, 8., 1.]),
+    ] {
+        for (i, n) in nums.iter().enumerate() {
+            m._set(&format!("{col}{}", i + 2), &n.to_string());
+        }
+    }
+    m._set("B15", "=CHISQ.TEST(F2:F10,G2:G10)");
+    evaluate_import(&mut m);
+    excel_number(&m, "B15", 1.8744045912597986e-8);
+}
+
+#[test]
+fn excel_legacy() {
+    let mut m = new_empty_model();
+    for i in 1..=10 {
+        m._set(&format!("B{}", i + 29), &i.to_string());
+    }
+    m._set("E34", "=STDEV(B30:B39)");
+    m._set("E35", "=VAR(B30:B39)");
+    m._set("B30", "11");
+    evaluate_import(&mut m);
+    let ctx = crate::expressions::types::CellReferenceRC {
+        sheet: "Sheet1".into(),
+        row: 34,
+        column: 5,
+    };
+    assert_eq!(
+        crate::expressions::parser::stringify::to_excel_string(&m.parsed_formulas[0][0], &ctx),
+        "STDEV(B30:B39)"
+    );
+    excel_number(&m, "E34", 3.0276503540974917);
+    excel_number(&m, "E35", 9.166666666666666);
+}
+
+fn evaluate_import(m: &mut crate::model::Model) {
+    use crate::expressions::parser::{
+        static_analysis::add_implicit_intersection, stringify::to_rc_format,
+    };
+    for (node, rc) in m.parsed_formulas[0]
+        .iter_mut()
+        .zip(&mut m.workbook.worksheets[0].shared_formulas)
+    {
+        add_implicit_intersection(node, true);
+        *rc = to_rc_format(node);
+    }
+    m.parse_formulas();
+    m.evaluate();
+}
+
+#[test]
+fn excel_spellings() {
+    let mut m = new_empty_model();
+    for (i, n) in [1, 2, 2, 4].iter().enumerate() {
+        m._set(&format!("A{}", i + 1), &n.to_string());
+    }
+    m._set("D1", "=TDIST(-1,5,1)");
+    let cases = [
+        ("STDEVP(A1:A4)", "STDEV.P(A1:A4)"),
+        ("VARP(A1:A4)", "VAR.P(A1:A4)"),
+        ("PERCENTILE(A1:A4,0.75)", "2.5"),
+        ("QUARTILE(A1:A4,1)", "1.75"),
+        ("RANK(2,A1:A4)", "2"),
+        ("MODE(A1:A4)", "2"),
+        ("PERCENTRANK(A1:A4,2)", "0.333"),
+        ("NORMDIST(1,0,1,1)", "NORM.DIST(1,0,1,1)"),
+        ("NORMINV(0.8,0,1)", "NORM.INV(0.8,0,1)"),
+        ("NORMSDIST(1)", "NORM.S.DIST(1,1)"),
+        ("NORMSINV(0.8)", "NORM.S.INV(0.8)"),
+        ("CHIDIST(3,2)", "CHISQ.DIST.RT(3,2)"),
+        ("CHIINV(0.2,2)", "CHISQ.INV.RT(0.2,2)"),
+        ("CHITEST(A1:A3,A2:A4)", "CHISQ.TEST(A1:A3,A2:A4)"),
+        ("FDIST(2,3,4)", "F.DIST.RT(2,3,4)"),
+        ("FINV(0.2,3,4)", "F.INV.RT(0.2,3,4)"),
+        ("FTEST(A1:A3,A2:A4)", "F.TEST(A1:A3,A2:A4)"),
+        ("TDIST(1,5,1)", "T.DIST.RT(1,5)"),
+        ("TDIST(1,5,2)", "T.DIST.2T(1,5)"),
+        ("TINV(0.2,5)", "T.INV.2T(0.2,5)"),
+        ("TTEST(A1:A3,A2:A4,2,2)", "T.TEST(A1:A3,A2:A4,2,2)"),
+        ("BETADIST(2,2,3,1,4)", "BETA.DIST(2,2,3,TRUE,1,4)"),
+        ("BETAINV(0.2,2,3)", "BETA.INV(0.2,2,3)"),
+        ("BINOMDIST(2,4,0.5,1)", "BINOM.DIST(2,4,0.5,1)"),
+        ("CRITBINOM(4,0.5,0.6)", "BINOM.INV(4,0.5,0.6)"),
+        ("EXPONDIST(1,2,1)", "EXPON.DIST(1,2,1)"),
+        ("GAMMADIST(1,2,3,1)", "GAMMA.DIST(1,2,3,1)"),
+        ("GAMMAINV(0.2,2,3)", "GAMMA.INV(0.2,2,3)"),
+        ("HYPGEOMDIST(2,4,5,10)", "HYPGEOM.DIST(2,4,5,10,FALSE)"),
+        ("LOGNORMDIST(2,0,1)", "LOGNORM.DIST(2,0,1,TRUE)"),
+        ("LOGINV(0.2,0,1)", "LOGNORM.INV(0.2,0,1)"),
+        ("NEGBINOMDIST(2,4,0.5)", "NEGBINOM.DIST(2,4,0.5,FALSE)"),
+        ("POISSON(1,2,1)", "POISSON.DIST(1,2,1)"),
+        ("WEIBULL(1,2,3,1)", "WEIBULL.DIST(1,2,3,1)"),
+        ("ZTEST(A1:A4,2)", "Z.TEST(A1:A4,2)"),
+        ("COVAR(A1:A3,A2:A4)", "COVARIANCE.P(A1:A3,A2:A4)"),
+        ("CONFIDENCE(0.1,2,5)", "CONFIDENCE.NORM(0.1,2,5)"),
+        ("FLOOR(5,2)", "4"),
+        ("CEILING(5,2)", "6"),
+    ];
+    for (i, (old, new)) in cases.iter().enumerate() {
+        m._set(&format!("B{}", i + 1), &format!("={old}"));
+        m._set(&format!("C{}", i + 1), &format!("={new}"));
+    }
+    evaluate_import(&mut m);
+    assert_eq!(m._get_text("D1"), "#NUM!");
+    for (i, (old, _)) in cases.iter().enumerate() {
+        let actual = m.get_cell_value_by_index(0, i as i32 + 1, 2).unwrap();
+        assert!(
+            matches!(actual, crate::cell::CellValue::Number(_)),
+            "{old}: {actual:?}"
+        );
+        assert_eq!(
+            actual,
+            m.get_cell_value_by_index(0, i as i32 + 1, 3).unwrap(),
+            "{old}"
+        );
+    }
+}

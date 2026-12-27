@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use std::cmp::Ordering;
 
 use crate::constants::{LAST_COLUMN, LAST_ROW};
@@ -8,7 +10,7 @@ use crate::{
 };
 
 impl<'a> Model<'a> {
-    fn for_each_value<F>(
+    pub(crate) fn for_each_value<F>(
         &mut self,
         args: &[Node],
         cell: CellReferenceIndex,

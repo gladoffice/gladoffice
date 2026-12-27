@@ -298,6 +298,17 @@ impl<'a> Parser<'a> {
     }
 
     pub fn parse(&mut self, formula: &str, context: &CellReferenceRC) -> Node {
+        // A 3D span becomes a range with an invalid endpoint, which COUNT ignores.
+        if formula.contains(':') && formula.contains('!') {
+            static SHEETS: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+            #[allow(clippy::expect_used)]
+            let re = SHEETS.get_or_init(|| regex::Regex::new(
+                r#""(?:[^"]|"")*"|'(?:[^']|'')*'!|(?:^|[(,=+*/ -])[^ \t\n!,()+*/^&=<>:"']+:[^ \t\n!,()+*/^&=<>:"']+!"#
+            ).expect("sheet span"));
+            if re.find_iter(formula).any(|m| m.as_str().ends_with('!') && m.as_str().contains(':')) {
+                return Node::ParseErrorKind { formula: formula.into(), position: 0, message: "3D reference".into() };
+            }
+        }
         self.lexer.set_formula(formula);
         self.context = context.clone();
         self.parse_expr()

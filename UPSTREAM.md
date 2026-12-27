@@ -650,6 +650,12 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
   (`ironcalc/src/import/tables.rs`). The lexer and parser match multiline references
   (`ironcalc_base/src/expressions/lexer/structured_references.rs`, `parser/mod.rs`).
   Tests: `multiline_table_total_after_edit`, `multiline_table_column`.
+- Vendored `ironcalc_base/src` (see `packages/xlsx-wasm/vendor/README.md`): `expressions/parser`
+  keeps holiday ranges, flags 3D spans and preserves legacy spelling. `new_empty.rs`, `utils.rs`,
+  `model.rs`, `functions/information.rs` and `functions/lookup_and_reference.rs` resolve names at
+  the caller and skip blank LOOKUP keys. `functions/gladoffice.rs`, `gladoffice/statistics.rs`
+  and `functions/statistical` handle legacy functions and probability tails.
+  Tests: `excel_*` in `test/test_gladoffice_functions.rs`.
 - `src/external_links.rs`, `src/valueless_cells.rs`, `src/rels_normalize.rs`: left out, as only
   upstream's recalculation calls them. Two of its fixes are in our copy of IronCalc's importer instead
   (`packages/xlsx-wasm/vendor/README.md`): a cell without a value is blank (cb76f9df1b), and a workbook

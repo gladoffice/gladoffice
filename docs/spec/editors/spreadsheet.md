@@ -356,8 +356,15 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     time zone (`today_and_now_are_in_the_given_time_zone`, `recalc_tests.rs`).
   - IronCalc reads `Jan!B2:Jan!B5` as `Jan!B2:B5` when the two sheet names agree.
     Acceptance: `sheet read sums a range that names the same sheet at both ends`.
-  - IronCalc still answers `#VALUE!` for 3D
-    references and for `OFFSET` with a negative height or width, `#REF!` for `INDIRECT`
+  - Headless recalculation treats holiday ranges as lists, skips blank LOOKUP keys,
+    moves relative names from A1 with sheet-edge wrapping, and reports 3D arguments as
+    uncomputed (`sheet read names held 3D cells and keeps stored results`). Normal probabilities and chi-square tails retain double precision.
+    Legacy statistical names keep their spelling on save (`excel_spellings`).
+    A relative name can read different cells at each use, so dependency checks treat
+    it like OFFSET (`sheet check accepts a relative name in a calculated workbook`).
+    Acceptance: `excel_workday`, `excel_weekend`, `excel_networkdays`, `excel_lookup`, `excel_lookup_halves_unsorted_keys`,
+    `excel_relative_names`, `excel_three_sheets`, `excel_normal`, `excel_chisq`, `excel_legacy`.
+  - IronCalc still answers `#VALUE!` for `OFFSET` with a negative height or width, `#REF!` for `INDIRECT`
     of a defined name and for a quoted reference to another workbook (the file's
     external-link cache is not used, so `IFERROR(…,0)` over it answers 0), and computes
     the date functions in the 1900 system in a 1904 workbook (`TEXT` in the CLI follows the

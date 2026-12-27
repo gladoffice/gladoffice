@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 // Reading a sheet: ranges, matches, stats, features, cell formats and stored colours (xlsx.ts).
 import JSZip from 'jszip'
+import { scanSheetRanges } from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import { columnLabel, parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { ChartSeriesVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { WorkbookStyleEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
@@ -48,6 +49,7 @@ import {
   arrayFormulaCells,
   arrayFormulasWarning,
   notEvaluatedWarning,
+  list,
   boundingBox,
   recalcRangeForRead,
 } from './xlsx-formulas'
@@ -318,6 +320,7 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
       const width = bounds.endColumn - bounds.startColumn + 1
       const rows: Scalar[][] = Array.from({ length: height }, () => Array<Scalar>(width).fill(null))
       const formulas: Record<string, string> = {}
+      const held = new Set<string>()
       const pending: { row: number; column: number }[] = []
       for (const c of result.cells) {
         const r = c.row - bounds.startRow
@@ -325,10 +328,14 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
         if (r < 0 || k < 0 || r >= height || k >= width) continue
         rows[r]![k] = c.value ?? null
         if (c.formula) {
-          formulas[`${columnLabel(c.column)}${c.row + 1}`] = c.formula.startsWith('=')
-            ? c.formula
-            : `=${c.formula}`
-          if (c.value === undefined || c.value === null)
+          const address = `${columnLabel(c.column)}${c.row + 1}`
+          formulas[address] = c.formula.startsWith('=') ? c.formula : `=${c.formula}`
+          if (
+            c.formula.includes(':') &&
+            scanSheetRanges(c.formula).some(({ first }) => first.qualifier?.last)
+          )
+            held.add(address)
+          else if (c.value === undefined || c.value === null)
             pending.push({ row: c.row, column: c.column })
         }
       }
@@ -351,10 +358,16 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
           const r = cell.row - bounds.startRow
           const k = cell.column - bounds.startColumn
           if (r < 0 || k < 0 || r >= height || k >= width) continue
+          if (held.has(`${columnLabel(cell.column)}${cell.row + 1}`)) continue
           if (rows[r]![k] === null && cell.formatted !== '')
             rows[r]![k] = cell.boolean ?? cell.number ?? cell.formatted
         }
       }
+      if (!arrays.length && held.size)
+        warnings.push({
+          code: 'formula_not_evaluated',
+          message: `3D references (${list([...held])}) show stored results when available. Recalculate in Excel.`,
+        })
       const rangeLabel = `${columnLabel(bounds.startColumn)}${bounds.startRow + 1}:${columnLabel(bounds.endColumn)}${bounds.endRow + 1}`
       const stats = opts.stats
         ? sheetStats(wb, meta, result, rows, formulas, rangeLabel)

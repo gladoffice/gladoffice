@@ -13,6 +13,7 @@
 mod arrays;
 pub(crate) use arrays::{refuse_large_range, refuse_large_text};
 mod index_array;
+mod statistics;
 mod regex_subset;
 
 #[cfg(feature = "use_regex_lite")]
@@ -698,7 +699,7 @@ impl Model<'_> {
     }
 
     /// The last row any sheet uses, worked out once per evaluation.
-    fn used_rows(&self) -> i32 {
+    pub(crate) fn used_rows(&self) -> i32 {
         if let Some(rows) = USED_ROWS.with(Cell::get) {
             return rows;
         }

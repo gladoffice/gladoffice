@@ -543,88 +543,57 @@ impl<'a> Model<'a> {
         if args.len() > 3 || args.len() < 2 {
             return CalcResult::new_args_number_error(cell);
         }
-        let target = self.evaluate_node_in_context(&args[0], cell);
-        if target.is_error() {
-            return target;
+        let target = match self.evaluate_node_in_context(&args[0], cell) {
+            CalcResult::EmptyCell | CalcResult::EmptyArg => CalcResult::Number(0.0),
+            value if value.is_error() => return value,
+            value => value,
+        };
+        let missing = || CalcResult::new_error(Error::NA, cell, "Not found".into());
+        let (left, right) = match self.evaluate_node_in_context(&args[1], cell) {
+            CalcResult::Range { left, right } => (left, right),
+            e @ CalcResult::Error { .. } => return e,
+            _ => return missing(),
+        };
+        let vertical = right.row - left.row >= right.column - left.column;
+        let mut result = left;
+        if args.len() == 3 {
+            match self.evaluate_node_in_context(&args[2], cell) {
+                CalcResult::Range { left, .. } => result = left,
+                e @ CalcResult::Error { .. } => return e,
+                _ => return missing(),
+            }
+        } else if vertical {
+            result.column = right.column;
+        } else {
+            result.row = right.row;
         }
-        let value = self.evaluate_node_in_context(&args[1], cell);
-        match value {
-            CalcResult::Range { left, right } => {
-                let is_row_vector;
-                if left.row == right.row {
-                    is_row_vector = false;
-                } else if left.column == right.column {
-                    is_row_vector = true;
-                } else {
-                    // second argument must be a vector
-                    return CalcResult::Error {
-                        error: Error::ERROR,
-                        origin: cell,
-                        message: "Second argument must be a vector".to_string(),
-                    };
-                }
-                let l = self.binary_search(&target, &left, &right, is_row_vector);
-                if l == -2 {
-                    return CalcResult::Error {
-                        error: Error::NA,
-                        origin: cell,
-                        message: "Not found".to_string(),
-                    };
-                }
-
-                if args.len() == 3 {
-                    let target_range = self.evaluate_node_in_context(&args[2], cell);
-                    match target_range {
-                        CalcResult::Range {
-                            left: l1,
-                            right: _r1,
-                        } => {
-                            let row;
-                            let column;
-                            if is_row_vector {
-                                row = l1.row + l;
-                                column = l1.column;
-                            } else {
-                                column = l1.column + l;
-                                row = l1.row;
-                            }
-                            self.evaluate_cell(CellReferenceIndex {
-                                sheet: left.sheet,
-                                row,
-                                column,
-                            })
-                        }
-                        error @ CalcResult::Error { .. } => error,
-                        _ => CalcResult::Error {
-                            error: Error::NA,
-                            origin: cell,
-                            message: "Range expected".to_string(),
-                        },
-                    }
-                } else {
-                    let row;
-                    let column;
-                    if is_row_vector {
-                        row = left.row + l;
-                        column = left.column;
-                    } else {
-                        column = left.column + l;
-                        row = left.row;
-                    }
-                    self.evaluate_cell(CellReferenceIndex {
-                        sheet: left.sheet,
-                        row,
-                        column,
-                    })
+        let end = if vertical { right.row.min(self.used_rows()) - left.row } else { right.column - left.column };
+        let offset = |mut r: CellReferenceIndex, i| {
+            if vertical { r.row += i; } else { r.column += i; }
+            r
+        };
+        // Excel halves the keys, which shows where they are not sorted, and steps over blanks,
+        // errors and other types to the next key it can compare.
+        let (mut low, mut high, mut found) = (0, end, None);
+        while low <= high {
+            let middle = low + (high - low) / 2;
+            let mut next = None;
+            for i in middle..=high {
+                let key = self.evaluate_cell(offset(left, i));
+                if std::mem::discriminant(&key) == std::mem::discriminant(&target) {
+                    next = Some((i, compare_values(&key, &target)));
+                    break;
                 }
             }
-            error @ CalcResult::Error { .. } => error,
-            _ => CalcResult::Error {
-                error: Error::NA,
-                origin: cell,
-                message: "Range expected".to_string(),
-            },
+            match next {
+                Some((i, order)) if order <= 0 => {
+                    found = Some(i);
+                    low = i + 1;
+                }
+                _ => high = middle - 1,
+            }
         }
+        found.map_or_else(missing, |i| self.evaluate_cell(offset(result, i)))
     }
 
     // ROW([reference])
@@ -745,7 +714,7 @@ impl<'a> Model<'a> {
                     Err(message) => {
                         // GladOffice: a defined name that is a reference is that reference,
                         // as in Excel (`INDIRECT("Rate")`), the sheet's own name first
-                        if let Some(reference) = self.name_reference(&s, cell.sheet) {
+                        if let Some(reference) = self.name_reference(&s, cell) {
                             return reference;
                         }
                         return CalcResult::Error {
@@ -772,7 +741,7 @@ impl<'a> Model<'a> {
     /// workbook's; a sheet-qualified name (`Sheet1!Rate`, `'My Sheet'!Rate`) is that sheet's
     /// own name only, from any sheet. None for an unknown name or sheet, or a name that is not
     /// a reference.
-    fn name_reference(&self, text: &str, sheet: u32) -> Option<CalcResult> {
+    fn name_reference(&self, text: &str, cell: CellReferenceIndex) -> Option<CalcResult> {
         let text = text.trim();
         let (scope, name) = match text.rfind('!') {
             Some(at) => {
@@ -791,16 +760,10 @@ impl<'a> Model<'a> {
             }
             None => (None, text),
         };
-        let upper = name.to_uppercase();
-        let found = |scope: Option<u32>| {
-            self.parsed_defined_names
-                .iter()
-                .find(|(key, _)| key.0 == scope && key.1.to_uppercase() == upper)
-                .map(|(_, parsed)| parsed.clone())
-        };
+        let found = |scope| self.get_parsed_defined_name(name, scope, cell).ok().flatten();
         let parsed = match scope {
             Some(index) => found(Some(index))?,
-            None => found(Some(sheet)).or_else(|| found(None))?,
+            None => found(Some(cell.sheet)).or_else(|| found(None))?,
         };
         match parsed {
             ParsedDefinedName::CellReference(reference) => Some(CalcResult::Range {

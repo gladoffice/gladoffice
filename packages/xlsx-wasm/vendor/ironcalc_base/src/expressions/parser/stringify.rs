@@ -771,7 +771,7 @@ fn stringify(
             format!("{x}^{y}")
         }
         InvalidFunctionKind { name, args } => format_function(
-            &name.to_lowercase(),
+            &if export_to_excel { name.to_uppercase() } else { name.to_lowercase() },
             args,
             context,
             displace_data,

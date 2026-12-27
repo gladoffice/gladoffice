@@ -963,3 +963,35 @@ it('an edit computes named table totals and leaves no old result of other names'
   const read = await run(['sheet', 'read', file, '--range', 'B1:C1', '--json'])
   expect(read.json().detail.rows).toEqual([[70, '#NAME?']])
 })
+
+it('sheet read names held 3D cells and keeps stored results', async () => {
+  const file = await book(tempDir(), [
+    [1, '=COUNT(table:Last!A1)', '=SUM(table:Last!A1)', '=STDEV(A1:A2)'],
+    [2],
+  ])
+  await apply(file, [
+    { op: 'addSheet', name: 'Middle' },
+    { op: 'addSheet', name: 'Last' },
+    { op: 'setCell', sheet: 'Middle', address: 'A1', value: 25 },
+    { op: 'setCell', sheet: 'Last', address: 'A1', value: 5 },
+  ])
+  const zip = await JSZip.loadAsync(readFileSync(file))
+  const path = 'xl/worksheets/sheet1.xml'
+  const xml = await zip.file(path)!.async('string')
+  zip.file(path, xml.replace('COUNT(table:Last!A1)</f>', 'COUNT(table:Last!A1)</f><v>3</v>'))
+  writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }))
+  const read = await run(['sheet', 'read', file, '--range', 'B1:C1', '--json'])
+  expect(read.json().detail.rows).toEqual([[3, null]])
+  expect(messages(read.json().warnings, 'formula_not_evaluated')).toMatch(/B1.*C1/)
+  await apply(file, [{ op: 'setCell', address: 'A2', value: 3 }])
+  expect((await cells(file, path)).get('D1')?.formula).toBe('STDEV(A1:A2)')
+})
+
+it('sheet check accepts a relative name in a calculated workbook', async () => {
+  const file = await book(tempDir(), [[7.5], [8, '=HOURS_PER_DAY*7.5']])
+  await apply(file, [{ op: 'addDefinedName', name: 'HOURS_PER_DAY', ref: 'table!$A1' }])
+  const result = await run(['sheet', 'check', file, '--json'])
+  expect(result.json().detail.issues.map((issue: { code: string }) => issue.code)).not.toContain(
+    'formula_not_evaluated',
+  )
+})

@@ -21,7 +21,7 @@ const TOKENS = new RegExp(
   'giu',
 )
 const ITEMS = /(?:^|\[)((?:'[\s\S]|[^[\]'])+)(?:$|\])/g
-/** The names the engine reads: cells, whole columns or whole rows, fixed; a relative one it misreads. */
+/** Only absolute names read the same area at every use. */
 const NAMED_AREA = /^(?:\$[A-Z]+\$\d+(?::\$[A-Z]+\$\d+)?|\$[A-Z]+:\$[A-Z]+|\$\d+:\$\d+)$/i
 
 /**
@@ -62,7 +62,9 @@ export function formulaReads(wb: Pick<OpenedWorkbook, 'sheets' | 'definedNames'>
     const reads: Read[] = []
     for (const formula of names.get(name.toLowerCase()) ?? [tableArea(name, '') ?? '']) {
       const { qualifier, address = '' } = scanSheetRanges(formula)[0]?.first ?? {}
-      if (!qualifier || !NAMED_AREA.test(formula.slice(qualifier.text.length + 1))) return undefined
+      if (!qualifier || qualifier.last || !address || formula !== `${qualifier.text}!${address}`)
+        return undefined
+      if (!NAMED_AREA.test(address)) return ['any']
       reads.push({ sheet: qualifier.first.toLowerCase(), area: areasOf(address)[0]! })
     }
     return reads

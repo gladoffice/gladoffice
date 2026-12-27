@@ -1,4 +1,6 @@
-use statrs::distribution::{Continuous, ContinuousCDF, LogNormal};
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
+use statrs::distribution::{Continuous, LogNormal};
 
 use crate::expressions::types::CellReferenceIndex;
 use crate::{
@@ -52,7 +54,7 @@ impl<'a> Model<'a> {
             }
         };
 
-        let result = if cumulative { dist.cdf(x) } else { dist.pdf(x) };
+        let result = if cumulative { super::normal::normal_cdf((x.ln() - mean) / std_dev) } else { dist.pdf(x) };
 
         if !result.is_finite() {
             return CalcResult::Error {
