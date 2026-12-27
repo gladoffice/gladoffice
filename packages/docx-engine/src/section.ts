@@ -9,7 +9,7 @@ import type {
   NoteProps,
   LineNumbering,
 } from './types'
-import { firstElement } from './glad/values'
+import { compactPageSettings, firstElement } from './glad/values'
 import { onOffTagIn } from './parse-xml-text'
 import { escapeXmlAttr } from './xml-utils'
 
@@ -665,7 +665,7 @@ export const applySectionSettings = onLiveSectPr(sectionSettingsXml)
 function sectionSettingsXml(sectPrXml: string, settings: SectionSettings): string {
   const orient = settings.orientation === 'landscape' ? ' w:orient="landscape"' : ''
   const pgSz = `<w:pgSz w:w="${settings.pageWidth}" w:h="${settings.pageHeight}"${orient}/>`
-  let xml = sectPrXml
+  let xml = compactPageSettings(sectPrXml)
   if (/<w:pgSz[^>]*\/?>/.test(xml)) {
     xml = xml.replace(/<w:pgSz[^>]*\/?>/, pgSz)
   } else {

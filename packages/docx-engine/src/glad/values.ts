@@ -15,3 +15,7 @@ export function firstElement(xml: string, tag: string): string {
 // a block content control with nothing in it (its properties stop at their own end)
 export const EMPTY_SDT =
   /<w:sdt(?:\s[^>]*)?>\s*<w:sdtPr\b(?:(?!<\/w:sdtPr>)[\s\S])*<\/w:sdtPr>\s*(?:<w:sdtEndPr\s*\/>|<w:sdtEndPr>(?:(?!<\/w:sdtEndPr>)[\s\S])*<\/w:sdtEndPr>)?\s*<w:sdtContent>\s*<\/w:sdtContent>\s*<\/w:sdt>/
+
+export function compactPageSettings(xml: string): string {
+  return xml.replace(/<w:(pgSz|pgMar)\b([^>]*)>\s*<\/w:\1>/g, '<w:$1$2/>')
+}

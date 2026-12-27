@@ -129,6 +129,8 @@ rules those cases hold:
   - `page setup is written into the section, not into its tracked older copy`
   - `a field whose result has a tracked format change is read whole`
   - `page setup and a new section break keep a tracked section change whole` (CLI)
+- A margin edit replaces each page size and margin element once, including empty elements with separate closing tags.
+  - `editing margins preserves paired page settings on reopen`
 - Header and footer lines (2026-12-22). `hfPartParagraphs` numbers the part's paragraphs, also
   those in content controls, on the original XML; the reader gives each line its number
   (`HfParagraph.source`) and the save uses the same numbers. A line as read keeps its
