@@ -22,7 +22,6 @@ import {
   moveSlide,
   patchedElementXml,
   patchSlideXml,
-  removeRelationshipAndCollectOwnedTarget,
   reorderElement,
   setElementConnection,
   setSlideBgGraphicsHidden,
@@ -212,15 +211,13 @@ export function linkedTo<T>(value: T, pages: Set<string>): T {
 /** Copy the slide a new page is a copy of, with what the page does not hold (SmartArt, click
  * triggers, hover links, a chart's workbook), to the place of page `k`. */
 function insertCopy(opened: OpenedPptx, k: number, slide: string): boolean {
-  const { deck, archive } = opened
+  const { deck } = opened
   const copy = duplicateSlide(
     opened,
     deck.slides.findIndex((s) => s.path === slide),
+    { fromPage: true },
   )
   if (!copy) return false
-  for (const rel of archive.readRels(copy.path).values())
-    if (rel.type.endsWith('/comments'))
-      removeRelationshipAndCollectOwnedTarget(archive, copy.path, rel.id)
   // PowerPoint 365 names its comments part in the slide too
   const mark = /<p:ext\b[^>]*>\s*<\w+:commentRel\b[^>]*\/>\s*<\/p:ext>/
   if (mark.test(copy.bodySuffix)) {

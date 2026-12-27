@@ -7,6 +7,9 @@ import {
   addOleObject,
   blankOlePackage,
   createBlankPptx,
+  copyElementData,
+  pasteElements,
+  insertBlankSlide,
   deleteElement,
   duplicateSlide,
   oleShowsContent,
@@ -357,7 +360,7 @@ describe('addOleObject', () => {
     expect(r.elementId).toBeTruthy()
   })
 
-  it('a write-back redraws the object on a duplicated slide too, since both hold the one file', async () => {
+  it('editing the embedded file on a duplicate leaves the original and its preview intact', async () => {
     const opened = await openPptx(await createBlankPptx())
     addOleObject(opened, 0, {
       bytes: FILE,
@@ -385,11 +388,11 @@ describe('addOleObject', () => {
       const el = s.elements.at(-1) as PassthroughElement
       return [el.transform?.offset.cy, el.previewPicture?.mediaRef]
     })
-    expect(pictures[0]).toEqual(pictures[1])
-    expect(pictures[0]![0]).toBe(1000000)
-    expect([...reopened.archive.entries.keys()].filter((p) => p.includes('/media/'))).toHaveLength(
-      1,
-    )
+    expect(pictures[0]![0]).toBe(500000)
+    expect(pictures[1]![0]).toBe(1000000)
+    expect(pictures[0]![1]).not.toBe(pictures[1]![1])
+    const original = reopened.deck.slides[0]!
+    expect(readOlePackage(reopened, original, original.elements.at(-1)!)?.bytes).toEqual(FILE)
   })
 })
 
@@ -398,6 +401,18 @@ describe('an object stored as mc:Choice and mc:Fallback', () => {
   const preview = { png: solidPng(6, 9, [1, 2, 3]), cx: 3000000, cy: 4000000 }
   const partOf = (opened: Awaited<ReturnType<typeof openPptx>>, path: string) =>
     new Uint8Array(opened.archive.entries.get(path)!)
+
+  it('an object carried to a second slide has its own file', async () => {
+    const opened = await openPptx(await contentObjectDeck())
+    const original = opened.deck.slides[0]!
+    const item = copyElementData(opened, original, original.elements.at(-1)!)
+    insertBlankSlide(opened, 0)
+    const copy = pasteElements(opened, 1, [item], { dx: 0, dy: 0 })!.slide
+    expect(setOleObjectData(opened, copy, copy.elements.at(-1)!, edited, preview)).toBe(true)
+    const saved = await openPptx(await savePptx(opened))
+    const first = saved.deck.slides[0]!
+    expect(readOlePackage(saved, first, first.elements.at(-1)!)?.bytes).toEqual(FILE)
+  })
 
   it('takes the edited file and the new picture in both branches and keeps the wrapper', async () => {
     const opened = await openPptx(await foreignForm(await contentObjectDeck()))
@@ -477,7 +492,7 @@ describe('an object stored as mc:Choice and mc:Fallback', () => {
     )
   })
 
-  it('redraws an object whose only picture is the VML one, and the copy on a duplicated slide once', async () => {
+  it('redraws only the edited slide when the preview is VML', async () => {
     const deck = await JSZip.loadAsync(await foreignForm(await contentObjectDeck(), {}))
     const path = 'ppt/slides/slide1.xml'
     const xml = await deck.file(path)!.async('string')
@@ -487,13 +502,13 @@ describe('an object stored as mc:Choice and mc:Fallback', () => {
     const first = opened.deck.slides[0]!
     expect(setOleObjectData(opened, first, first.elements.at(-1)!, edited, preview)).toBe(true)
     const reopened = await openPptx(await savePptx(opened))
-    for (const s of reopened.deck.slides) {
-      const el = s.elements.at(-1) as PassthroughElement
-      expect(el.transform?.offset).toMatchObject({ cx: 1500000, cy: 2000000 })
-      expect(partOf(reopened, el.previewPicture!.mediaRef!)).toEqual(new Uint8Array(preview.png))
-    }
+    const el = reopened.deck.slides[0]!.elements.at(-1) as PassthroughElement
+    expect(el.transform?.offset).toMatchObject({ cx: 1500000, cy: 2000000 })
+    expect(partOf(reopened, el.previewPicture!.mediaRef!)).toEqual(new Uint8Array(preview.png))
+    const copy = reopened.deck.slides[1]!.elements.at(-1) as PassthroughElement
+    expect(copy.previewPicture!.mediaRef).toBe('ppt/media/legacy1.png')
     expect(reopened.archive.readRels(VML_PATH).size).toBe(1)
-    expect(reopened.archive.entries.has('ppt/media/legacy1.png')).toBe(false)
+    expect(reopened.archive.entries.has('ppt/media/legacy1.png')).toBe(true)
   })
 
   it('an icon in this form keeps its picture and its XML when its file is written back', async () => {

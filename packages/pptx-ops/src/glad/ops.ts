@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // What our ops do beyond upstream's: each is upstream's op with a step before or after it.
 import {
+  firstSlideNumber,
   getSlideNotes,
   isChartexKind,
   reparseDeck,
@@ -132,7 +133,6 @@ extend('setOleObjectData', (theirs) => ({
       ([path, bytes]) => path.startsWith('ppt/embeddings/') && before.get(path) !== bytes,
     )?.[0]
     const name = part?.slice(part.lastIndexOf('/'))
-    // a duplicated slide holds the same file as the slide it was made from
     const holders = deck.slides.flatMap((slide, i) =>
       name && [...archive.readRels(slide.path).values()].some((rel) => rel.target.endsWith(name))
         ? [i]
@@ -257,17 +257,18 @@ function remainingMatches(ctx: OpContext, op: Op): string[] {
 extend('applyHeaderFooter', (theirs) => ({
   apply(op, ctx) {
     const settings = op.settings as HeaderFooterOptions
-    if (ctx.opened.deck.slides.every((slide, i) => hasHeaderFooter(slide, i, settings)))
+    const first = firstSlideNumber(ctx.opened.archive)
+    if (ctx.opened.deck.slides.every((slide, i) => hasHeaderFooter(slide, first + i, settings)))
       throw new GuidedError('op "applyHeaderFooter": nothing changed (same settings as before).')
     return theirs.apply(op, ctx)
   },
 }))
 
-function hasHeaderFooter(slide: Slide, index: number, settings: HeaderFooterOptions): boolean {
+function hasHeaderFooter(slide: Slide, number: number, settings: HeaderFooterOptions): boolean {
   const slots = [
     { type: 'ftr', text: settings.footer },
     { type: 'dt', text: settings.date, field: settings.dateAuto ? 'datetime1' : undefined },
-    { type: 'sldNum', text: settings.slideNum ? String(index + 1) : '', field: 'slidenum' },
+    { type: 'sldNum', text: settings.slideNum ? String(number) : '', field: 'slidenum' },
   ]
   return slots.every(({ type, text, field }) => {
     const placeholders = slide.elements.filter((el) => requestedFooter(el, settings) === type)

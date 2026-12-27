@@ -12,6 +12,7 @@ import {
   type GroupElement,
   openPptx,
   type OpenedPptx,
+  relsPathFor,
   savePptx,
   setSlideNotes,
   solidPng,
@@ -270,6 +271,9 @@ describe('our additions to the ops', () => {
     const alone = run({ ...set, bytes: b64(0x50, 0x4b, 3, 4, 2) })
     expect(alone.records![0]!.warning).toBeUndefined()
     run({ op: 'duplicateSlide', target })
+    const [original, copy] = opened.deck.slides
+    const entries = opened.archive.entries
+    entries.set(relsPathFor(copy!.path), entries.get(relsPathFor(original!.path))!)
     const shared = run({ ...set, bytes: b64(0x50, 0x4b, 3, 4, 3) })
     expect(shared.records![0]!.warning).toMatch(/^slides 0, 1 hold/)
   })
@@ -303,6 +307,36 @@ describe('our additions to the ops', () => {
     expect(await texts()).toEqual([...own, 'Final'])
     expect(apply({ footer: null }).applied).toBe(true)
     expect(await texts()).toEqual(own)
+  })
+
+  it('slide numbers start at firstSlideNum', async () => {
+    const path = 'ppt/presentation.xml'
+    opened.archive.entries.set(
+      path,
+      Buffer.from(
+        opened.archive
+          .readText(path)!
+          .replace('<p:presentation ', '<p:presentation firstSlideNum="3" '),
+      ),
+    )
+    const op = { op: 'applyHeaderFooter', settings: { slideNum: true } }
+    expect(run({ op: 'duplicateSlide', target }, op).applied).toBe(true)
+    opened = await openPptx(await savePptx(opened))
+    for (const [i, slide] of opened.deck.slides.entries()) {
+      expect(opened.archive.readText(slide.path)).toMatch(
+        new RegExp(`type="slidenum"[^]*?<a:t>${3 + i}</a:t>`),
+      )
+      expect(
+        slide.elements.some(
+          (el) =>
+            (el.type === 'text' || el.type === 'shape') &&
+            el.text?.paragraphs.some((p) =>
+              p.runs.some((r) => r.field === 'slidenum' && r.text === String(3 + i)),
+            ),
+        ),
+      ).toBe(true)
+    }
+    expect(run(op).failures![0]!.error).toMatch(/nothing changed/)
   })
 
   it('the same header and footer settings again are refused', () => {

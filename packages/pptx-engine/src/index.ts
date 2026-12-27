@@ -154,7 +154,6 @@ import {
   CHART_REL_TYPE,
   buildChartSpaceXml,
   cloneChartPart,
-  cloneSlideChartParts,
   isBar3DKind,
   isChartRelType,
   isChartexKind,
@@ -195,6 +194,8 @@ import {
   type SlideBundleRel,
 } from './slide-transfer'
 import { moveSlide } from './sections'
+import { firstSlideNumber } from './page-master'
+import type { SlideLinks } from './glad/slide-copy'
 import { MODEL3D_REL_TYPE, syncModel3dFrame } from './model3d'
 import { INK_REL_TYPE, syncInkFrame } from './ink'
 import {
@@ -203,7 +204,7 @@ import {
   removePartWithOwnedResources,
 } from './resource-cleanup'
 import { foreignPictureSlots } from './dgm-foreign-pres'
-import { cloneDiagramPart, cloneSlideDiagramParts, diagramPaths, relTarget } from './dgm-write'
+import { cloneDiagramPart, diagramPaths, relTarget } from './dgm-write'
 import { appendRelationship } from './part-registry'
 import {
   DGM_LAYOUT_VERSION,
@@ -505,7 +506,7 @@ export {
   unescapeXml,
   type NotesEquation,
 } from './notes'
-import { getSlideNotes, setSlideNotes, unescapeXml } from './notes'
+import { unescapeXml } from './notes'
 export { isPresetShapeType } from './preset-shape-types'
 export {
   getSlideComments,
@@ -1129,7 +1130,7 @@ function buildDecorations(
   let slideNum: number | undefined
   try {
     const idx = archive.readPresentation().slidePaths.indexOf(slidePath)
-    if (idx >= 0) slideNum = idx + 1
+    if (idx >= 0) slideNum = idx + firstSlideNumber(archive)
   } catch {
     /* missing slide-number substitution is acceptable */
   }
@@ -3332,7 +3333,8 @@ function registerNewSlide(opened: OpenedPptx, sourceIndex: number, newPath: stri
     ),
   )
 
-  const newSldId = `<p:sldId id="${nextSlideId(pres)}" r:id="${newRid}"/>`
+  const id = nextSlideId(pres)
+  const newSldId = `<p:sldId id="${id}" r:id="${newRid}"/>`
   // Insert after the source slide's sldId; append to the end of the list when not found
   const srcRid = [...archive.readRels(presPath).values()].find(
     (r) => resolveTarget(presPath, r.target) === src.path,
@@ -3340,9 +3342,15 @@ function registerNewSlide(opened: OpenedPptx, sourceIndex: number, newPath: stri
   const srcTag = srcRid
     ? new RegExp(`<p:sldId\\s[^>]*r:id="${srcRid}"[^>]*/>`).exec(pres)?.[0]
     : undefined
-  const nextPres = srcTag
+  let nextPres = srcTag
     ? pres.replace(srcTag, () => `${srcTag}${newSldId}`)
     : pres.replace('</p:sldIdLst>', () => `${newSldId}</p:sldIdLst>`)
+  const sourceId = /\sid="(\d+)"/.exec(srcTag ?? '')?.[1]
+  if (sourceId)
+    nextPres = nextPres.replace(
+      new RegExp(`<p14:sldId\\s[^>]*id="${sourceId}"[^>]*/>`),
+      (tag) => tag + `<p14:sldId id="${id}"/>`,
+    )
   archive.entries.set(presPath, Buffer.from(nextPres, 'utf8'))
 
   const slide = parseSlideFromArchive(archive, newPath)
@@ -3354,14 +3362,11 @@ function registerNewSlide(opened: OpenedPptx, sourceIndex: number, newPath: stri
 /**
  * Duplicate the sourceIndex slide as a new slide inserted after it; returns the
  * new slide model.
- *
- * The new slideK.xml includes the source slide's unsaved patches; rels are copied
- * verbatim but with notesSlide removed, so two slides don't share the same notes.
  */
 export function duplicateSlide(
   opened: OpenedPptx,
   sourceIndex: number,
-  opts?: { clearText?: boolean },
+  opts?: { clearText?: boolean; fromPage?: boolean },
 ): Slide | null {
   const { deck, archive } = opened
   const src = deck.slides[sourceIndex]
@@ -3369,17 +3374,17 @@ export function duplicateSlide(
   syncDiagramFrames(opened)
 
   const newPath = nextSlidePath(archive)
-  archive.entries.set(newPath, Buffer.from(patchSlideXml(src), 'utf8'))
-
-  const srcRels = archive.readText(relsPathFor(src.path))
-  if (srcRels) {
-    const cleaned = srcRels.replace(/<Relationship\s[^>]*\/notesSlide"[^>]*\/>/g, '')
-    archive.entries.set(relsPathFor(newPath), Buffer.from(cleaned, 'utf8'))
-  }
-  // a diagram's parts are edited in place: the copy gets parts of its own
-  cloneSlideDiagramParts(archive, newPath)
-  // charts and their embedded workbooks are edited in place too
-  cloneSlideChartParts(archive, newPath)
+  const bundle = collectSlideBundle(
+    archive,
+    src.path,
+    patchSlideXml(src),
+    opts?.fromPage ? 'page' : 'duplicate',
+  )
+  archive.entries.set(newPath, Buffer.from(bundle.slideXml))
+  archive.entries.set(
+    relsPathFor(newPath),
+    Buffer.from(materializeSlideBundle(archive, bundle, newPath)),
+  )
 
   const slide = registerNewSlide(opened, sourceIndex, newPath)
   if (!slide) return null
@@ -3429,8 +3434,9 @@ export function pasteSlide(
   if (!layoutPath) return null
 
   const newPath = nextSlidePath(archive)
-  const relsXml = materializeSlideBundle(archive, bundle, newPath, layoutPath)
+  // first, so that a slide its links bring along does not take the same name
   archive.entries.set(newPath, Buffer.from(bundle.slideXml, 'utf8'))
+  const relsXml = materializeSlideBundle(archive, bundle, newPath, layoutPath)
   archive.entries.set(relsPathFor(newPath), Buffer.from(relsXml, 'utf8'))
 
   if (anchorIndex < 0) {
@@ -3530,9 +3536,7 @@ const MIME_BY_EXT: Record<string, string> = {
  *
  * Precondition (pipeline homogeneity): all single-slide pptx files share the same
  * layout/master/theme structure, so the appended slide reuses the target's
- * existing slideLayout (the source's layout/master/theme is not imported); only
- * the slide XML + the media it references are moved (rIds reassigned to avoid
- * cross-slide name clashes); speaker notes come along as text.
+ * existing slideLayout (the source's layout/master/theme is not imported); the slide's own parts travel with it.
  */
 export async function mergeSlideFromPptx(
   target: OpenedPptx,
@@ -3561,10 +3565,9 @@ export interface MergeSlideSource {
   media: Array<{ path: string; bytes: Uint8Array }>
   /** Source layout→master→theme chain parts (used only when the target has no layout) */
   layoutChain: Array<{ path: string; bytes: Uint8Array; rels?: Uint8Array }>
-  /** Speaker notes of the source slide, written onto the target's own notes page */
-  notes?: string
   /** What the slide references besides media and its layout (charts with their workbooks, links), parts base64 */
   linked?: {
+    links: SlideLinks
     rels: SlideBundleRel[]
     parts: Record<string, string>
     contentTypes: Record<string, string>
@@ -3598,18 +3601,22 @@ export async function extractMergeSlideSource(
     const relsBytes = src.readBytes(relsPathFor(p))
     layoutChain.push({ path: p, bytes, ...(relsBytes ? { rels: relsBytes } : {}) })
   }
-  const notes = getSlideNotes(src, srcSlidePath)
-  const linked: NonNullable<MergeSlideSource['linked']> = { rels: [], parts: {}, contentTypes: {} }
+  const linked: NonNullable<MergeSlideSource['linked']> = {
+    links: { slide: srcSlidePath },
+    rels: [],
+    parts: {},
+    contentTypes: {},
+  }
   for (const rel of rels) {
     if (MEDIA_REL_SUFFIXES.some((s) => rel.type.endsWith(s))) continue
     // a jump to another slide of the source has nothing to point at in the target
-    if (['/slideLayout', '/notesSlide', '/slide'].some((t) => rel.type.endsWith(t))) continue
+    if (['/slideLayout', '/slide'].some((t) => rel.type.endsWith(t))) continue
     if (rel.targetMode === 'External') {
       linked.rels.push({ id: rel.id, type: rel.type, target: rel.target, external: true })
       continue
     }
     const path = resolveTarget(srcSlidePath, rel.target)
-    collectPart(src, path, linked.parts, linked.contentTypes)
+    collectPart(src, path, linked.parts, linked.contentTypes, linked.links)
     linked.rels.push({ id: rel.id, type: rel.type, target: path })
   }
   return {
@@ -3618,7 +3625,6 @@ export async function extractMergeSlideSource(
     rels,
     media,
     layoutChain,
-    ...(notes ? { notes } : {}),
     ...(linked.rels.length ? { linked } : {}),
   }
 }
@@ -3672,11 +3678,16 @@ export function mergeSlideFromSource(
       // With no target layout (rare: empty deck), move the source's whole layout→master→theme chain over
       if (!layoutTarget) importLayoutChain(archive, source)
     }
-    // the notesSlide part is not moved; the rest travels in `linked`
   }
 
   if (source.linked) {
-    const pathMap = importSlideParts(archive, source.linked.parts, source.linked.contentTypes)
+    const pathMap = importSlideParts(
+      archive,
+      source.linked.parts,
+      source.linked.contentTypes,
+      newPath,
+      source.linked.links,
+    )
     for (const rel of source.linked.rels) {
       const written = rel.external ? rel.target : pathMap.get(rel.target)
       if (!written) continue
@@ -3705,11 +3716,7 @@ export function mergeSlideFromSource(
   archive.entries.set(relsPathFor(newPath), Buffer.from(relsXml, 'utf8'))
 
   // Register with the package: Content_Types Override + new sldId/rId in presentation.xml(.rels), inserted at the end
-  const slide = registerNewSlide(target, deck.slides.length - 1, newPath)
-  if (slide && typeof source.notes === 'string' && source.notes) {
-    setSlideNotes(target, deck.slides.indexOf(slide), source.notes)
-  }
-  return slide
+  return registerNewSlide(target, deck.slides.length - 1, newPath)
 }
 
 /** Starting from an empty deck: move the source single slide's layout→master→theme chain into the target verbatim (rare branch). */
@@ -6384,8 +6391,14 @@ export function pasteElements(
     Object.assign(bundledCT, item.contentTypes ?? {})
   }
   const existing = new Set(archive.entries.keys())
+  const separate = items.some((item) =>
+    item.rels.some(
+      (rel) => /\/(?:package|oleObject)$/.test(rel.type) && !byKey.has(`${rel.type} ${rel.target}`),
+    ),
+  )
+  const importParts = separate ? importSlideParts : importClipboardParts
   const pathMap = Object.keys(bundledParts).length
-    ? importClipboardParts(archive, bundledParts, bundledCT)
+    ? importParts(archive, bundledParts, bundledCT)
     : null
   // A pasted diagram never shares a part with the diagram it was copied from: a part the
   // deck already had is copied, and the paste is related to the copy

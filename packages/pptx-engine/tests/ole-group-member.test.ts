@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /** An embedded object that is a member of a group: read, written back, deleted, copied and ungrouped. */
 import { describe, it, expect } from 'vitest'
 import JSZip from 'jszip'
@@ -218,7 +220,7 @@ describe.each([
     expect(readOlePackage(reopened, now.slide, now.el)).toEqual({ bytes: next, ext: 'bin' })
   })
 
-  it('is redrawn on a duplicated slide too, and when the edit comes from a top-level copy of it', async () => {
+  it('a write through a top-level copy leaves the duplicated slide alone', async () => {
     const opened = await openPptx(await groupedDeck({}, nested))
     duplicateSlide(opened, 0)
     const first = member(opened, 0)
@@ -236,12 +238,13 @@ describe.each([
     const reopened = await openPptx(saved)
     const pictures = [0, 1].map((at) => member(reopened, at).el.previewPicture?.mediaRef)
     const own = (reopened.deck.slides[0]!.elements.at(-1) as PassthroughElement).previewPicture
-    expect(pictures).toEqual([own!.mediaRef, own!.mediaRef])
-    expect(parts(reopened, '/media/')).toHaveLength(1)
-    expect(parts(reopened, 'embeddings/')).toHaveLength(1)
+    expect(pictures[0]).toEqual(own!.mediaRef)
+    expect(pictures[1]).not.toEqual(own!.mediaRef)
+    expect(parts(reopened, '/media/')).toHaveLength(2)
+    expect(parts(reopened, 'embeddings/')).toHaveLength(2)
     for (const at of [0, 1]) {
       const now = member(reopened, at)
-      expect(readOlePackage(reopened, now.slide, now.el)?.bytes).toEqual(EDITED)
+      expect(readOlePackage(reopened, now.slide, now.el)?.bytes).toEqual(at ? FILE : EDITED)
     }
   })
 

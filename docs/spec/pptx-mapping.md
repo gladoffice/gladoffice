@@ -844,8 +844,14 @@ pictures`, `removes the links to the slide from SmartArt and its place in the ou
      So a link counts as part of the snapshot only when the snapshot has its page: a slide
      deleted, saved and brought back by Undo has its links written again (`a slide deleted,
 saved and brought back has the links to it again`). A page that is a copy of a slide of the original (Duplicate, or Paste in the
-     same deck) starts as a copy of that slide (`duplicateSlide`, without its notes and
-     comments), and the page's changes are saved onto it as onto any slide: what the page
+     same deck) starts as a copy of that slide. The editor asks `duplicateSlide` to leave
+     notes and comments to the page saver. Otherwise the engine copies them with the slide.
+     Editable parts, including embedded files, belong to each copy. Acceptance
+     (`pptx-engine/tests/glad/slide-copy.test.ts`) includes `deleting a copied comment leaves the original`,
+     `a duplicate keeps its notes and links them to the copy and the same master` and
+     `a duplicate follows its original in the section`. Slide numbers start at the presentation's
+     `firstSlideNum` (`slide numbers start at firstSlideNum`, `pptx-ops/tests/glad/ops.test.ts`).
+     The slide retains its layout, and the page's changes are saved onto it as onto any slide: what the page
      does not hold stays (SmartArt, click triggers, hover links, End Show actions, a chart's
      workbook). The editor records what each page and element was copied from, beside the
      document and until the editor closes (`copiedIds`, `packages/artboard/src/utils/resize.ts`;

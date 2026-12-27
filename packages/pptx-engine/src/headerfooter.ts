@@ -8,6 +8,7 @@
  * segments) instead of relying on same-idx placeholder inheritance from the layout,
  * so they are visible with stable positions under any template.
  */
+import { firstSlideNumber } from './page-master'
 import { requestedFooter } from './glad/footer-boxes'
 import type { Paragraph, Slide, TextElement } from './types'
 import { generateParagraphXml } from './generate'
@@ -62,6 +63,7 @@ export function applyHeaderFooter(
   slideIndexes?: number[],
 ): boolean {
   const { deck } = opened
+  const first = firstSlideNumber(opened.archive)
   const targets = slideIndexes ?? deck.slides.map((_, i) => i)
   const { cx, cy } = deck.size
   const barH = Math.round(cy * 0.045)
@@ -142,7 +144,7 @@ export function applyHeaderFooter(
             align: 'right',
             // cache the real deck position: targets may be a subset, and the
             // cached field text is what readers show before recomputation
-            runs: [{ text: String(deck.slides.indexOf(slide) + 1), field: 'slidenum', ...style }],
+            runs: [{ text: String(first + i), field: 'slidenum', ...style }],
           },
         ),
       )

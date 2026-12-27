@@ -18,7 +18,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 211           |
-| pptx-engine  | `6f20ab6380`    | 418           |
+| pptx-engine  | `6f20ab6380`    | 620           |
 | pptx-ops     | `6f20ab6380`    | 39            |
 | pptx-render  | `6f20ab6380`    | 43            |
 | xlsx-gateway | `6f20ab6380`    | 2761          |
@@ -240,6 +240,12 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
   Tests: `tests/chart-points-surface.test.ts`, `tests/chartex-insert.test.ts`,
   `tests/group-object-block.test.ts` and `tests/insert-extended.test.ts`, where upstream looks for the
   text, `packages/pptx-ops/tests/glad/ops.test.ts`, `packages/pptx-artboard/tests/chart-books.test.ts`.
+- `src/index.ts`, `src/slide-transfer.ts`: duplicate, paste and merge copy editable parts
+  and reconnect notes (`src/glad/slide-copy.ts`). Insertions follow their section anchor.
+  Tests: `tests/glad/slide-copy.test.ts`, `tests/copy-slide-across-decks.test.ts`,
+  `tests/ole-insert.test.ts`, `tests/ole-group-member.test.ts`. Unlike upstream, a duplicate
+  has its own embedded file. `src/headerfooter.ts` and `src/index.ts` respect `firstSlideNum`,
+  as does the check for unchanged settings in pptx-ops (`tests/glad/ops.test.ts` there).
 - `src/headerfooter.ts`: only the boxes the settings name are changed, those made in Slides among
   them (`src/glad/footer-boxes.ts`). Test: `packages/pptx-ops/tests/glad/ops.test.ts`.
 - `tests/embedded-fonts.test.ts` (its fixture is well-formed here, as a save checks it), `tests/clipboard-quoted-rid.test.ts`, `tests/ole-insert.test.ts`: a part

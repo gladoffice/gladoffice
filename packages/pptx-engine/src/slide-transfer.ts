@@ -11,6 +11,7 @@ import { Buffer } from 'buffer'
 /// a layout in the destination, which is what PowerPoint's "use destination theme"
 /// paste does.
 
+import { slideTargets, type SlideLinks } from './glad/slide-copy'
 import { PackageArchive, relsPathFor, resolveTarget, type Relationship } from './zip'
 import { hasContentTypeOverride, maxRelationshipIdNumber } from './xml-utils'
 
@@ -38,6 +39,7 @@ export interface SlideBundleChain {
 }
 
 export interface SlideBundle {
+  readonly links?: SlideLinks
   readonly slideXml: string
   readonly rels: readonly SlideBundleRel[]
   /** every dependency part, base64 so the bundle survives IPC and JSON */
@@ -77,7 +79,9 @@ export function collectPart(
   partPath: string,
   parts: Record<string, string>,
   contentTypes: Record<string, string>,
+  links?: SlideLinks,
 ): void {
+  if (links?.local && partPath.startsWith('ppt/media/')) return
   if (parts[partPath]) return
   const bytes = archive.readBytes(partPath)
   if (!bytes) return
@@ -98,7 +102,10 @@ export function collectPart(
   parts[relsPath] = Buffer.from(relsXml, 'utf8').toString('base64')
   for (const rel of archive.readRels(partPath).values()) {
     if (rel.targetMode === 'External') continue
-    collectPart(archive, resolveTarget(partPath, rel.target), parts, contentTypes)
+    const path = resolveTarget(partPath, rel.target)
+    if (links && rel.type.endsWith('/slide')) continue
+    if (links && rel.type.endsWith('/notesMaster')) links.master = path
+    else collectPart(archive, path, parts, contentTypes, links)
   }
 }
 
@@ -115,28 +122,34 @@ export function collectSlideBundle(
   archive: PackageArchive,
   slidePath: string,
   slideXml: string,
+  local?: 'duplicate' | 'page',
 ): SlideBundle {
+  const links: SlideLinks = { local: !!local, slide: slidePath }
   const parts: Record<string, string> = {}
   const contentTypes: Record<string, string> = {}
   const rels: SlideBundleRel[] = []
   let layoutName: string | undefined
 
   for (const rel of archive.readRels(slidePath).values()) {
-    if (rel.type.endsWith(NOTES_REL)) continue
+    if (local === 'page' && (rel.type.endsWith(NOTES_REL) || rel.type.endsWith('/comments')))
+      continue
     if (rel.targetMode === 'External') {
       rels.push({ id: rel.id, type: rel.type, target: rel.target, external: true })
       continue
     }
     const absolute = resolveTarget(slidePath, rel.target)
     if (rel.type.endsWith(LAYOUT_REL)) {
-      layoutName = layoutNameOf(archive, absolute)
-      rels.push({ id: rel.id, type: rel.type, target: absolute, layout: true })
+      if (!local) layoutName = layoutNameOf(archive, absolute)
+      rels.push({ id: rel.id, type: rel.type, target: absolute, layout: !local })
       continue
     }
-    collectPart(archive, absolute, parts, contentTypes)
+    // another deck does not have the slide a link goes to
+    if (!rel.type.endsWith('/slide') || (!local && absolute !== slidePath))
+      collectPart(archive, absolute, parts, contentTypes, links)
     rels.push({ id: rel.id, type: rel.type, target: absolute })
   }
 
+  if (local) return { slideXml, rels, parts, contentTypes, links }
   let slideSize: { cx: number; cy: number } | undefined
   try {
     slideSize = archive.readPresentation().size
@@ -162,6 +175,7 @@ export function collectSlideBundle(
 
   return {
     slideXml,
+    links,
     rels,
     parts,
     contentTypes,
@@ -226,9 +240,9 @@ function writeParts(
   parts: Readonly<Record<string, string>>,
   contentTypes: Readonly<Record<string, string>>,
   reusable?: ReadonlySet<string>,
+  pathMap = new Map<string, string>(),
 ): Map<string, string> {
   // rels parts follow their owner, so map the owners first
-  const pathMap = new Map<string, string>()
   const taken = new Set<string>()
   for (const sourcePath of Object.keys(parts)) {
     if (sourcePath.includes('/_rels/')) continue
@@ -334,21 +348,35 @@ export function importSlideParts(
   archive: PackageArchive,
   parts: Readonly<Record<string, string>>,
   contentTypes: Readonly<Record<string, string>>,
+  slidePath?: string,
+  links?: SlideLinks,
 ): Map<string, string> {
-  return writeParts(archive, parts, contentTypes)
+  return writeParts(
+    archive,
+    parts,
+    contentTypes,
+    undefined,
+    slidePath && links ? slideTargets(archive, links, slidePath) : undefined,
+  )
 }
 
 export function materializeSlideBundle(
   archive: PackageArchive,
   bundle: SlideBundle,
   slidePath: string,
-  layoutPath: string,
+  layoutPath?: string,
 ): string {
-  const pathMap = writeParts(archive, bundle.parts, bundle.contentTypes)
+  const pathMap = importSlideParts(
+    archive,
+    bundle.parts,
+    bundle.contentTypes,
+    slidePath,
+    bundle.links,
+  )
 
   const relLines = bundle.rels.map((rel) => {
     if (rel.layout) {
-      return `<Relationship Id="${rel.id}" Type="${rel.type}" Target="${escapeAttr(relative(slidePath, layoutPath))}"/>`
+      return `<Relationship Id="${rel.id}" Type="${rel.type}" Target="${escapeAttr(relative(slidePath, layoutPath!))}"/>`
     }
     if (rel.external) {
       return `<Relationship Id="${rel.id}" Type="${rel.type}" Target="${escapeAttr(rel.target)}" TargetMode="External"/>`
