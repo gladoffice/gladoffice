@@ -150,7 +150,7 @@ export function fileSparklinesNow(state: LazyWorkbookState, sheetId: string) {
     const changes: Move[] = [...names]
     if (origin !== id)
       changes.push({ kind: 'rename', sheet: nameNow(state, origin), newName: sheet })
-    return originals.get(origin)!.map((group) => ({
+    return (originals.get(origin) ?? []).map((group) => ({
       id,
       group: {
         ...group,
