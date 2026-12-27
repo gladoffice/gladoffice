@@ -20,7 +20,7 @@ import { SET_ZOOM_OPERATION } from '../src/renderer/app-constants'
 import { namesProtection } from '../src/renderer/app/names-protection'
 import { installClipboardAnchorTile } from '../src/renderer/clipboard-anchor-tile'
 import { handleApplyHeaderFooter } from '../src/renderer/page-layout-actions'
-import { journalSize, recordPageSetup } from '../src/renderer/edit-journal'
+import { journalSize, recordPageSetup, toSaveEdits } from '../src/renderer/edit-journal'
 import { COLOR_SCHEMES } from '../src/renderer/themes'
 import { replaceRangeStyles } from '../src/renderer/style-replay-undo'
 import { beginUndoBatch, inOneStep } from '../src/renderer/undo-batch'
@@ -240,6 +240,29 @@ describe('one Undo takes the edit back and no other, one Redo brings it again', 
     expect(await look(), 'after Redo').toEqual(after)
     await undo()
     expect(await look(), 'after Undo again').toEqual(before)
+  })
+
+  it.each([
+    ['a value', { op: 'set_cell', sheetId: 'data', address: 'B2', value: 42 }],
+    ['formatting', { op: 'format_range', sheetId: 'data', range: 'B2', format: { bold: true } }],
+  ] as const)("Undo of %s keeps the file's theme colour", async (_, edit) => {
+    // The grid holds the colour resolved from the theme. Only the file has the reference.
+    f.worksheet
+      .getSheet()
+      .getCellMatrix()
+      .setValue(1, 1, { v: 21, s: { cl: { rgb: '#4472C4' } } })
+    const edits = () => toSaveEdits(f.state.editJournal)
+    await f.runOps([edit])
+    const after = edits()
+    expect(after).toHaveLength(1)
+    await undo()
+    expect(edits()).toEqual([])
+    await redo()
+    expect(edits()).toEqual(after)
+    await f.runOps([{ op: 'set_cell', sheetId: 'data', address: 'B2', value: 17 }])
+    await undo()
+    await undo()
+    expect(edits()).toEqual([])
   })
 
   it('of two sizes for the same lines Undo takes back the later one only', async () => {

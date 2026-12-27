@@ -1207,6 +1207,9 @@ workbooks`, `xlsm opens and keeps its macros on save`.
     value removes the rich text the cell had. Both hold in one place, Univer's `set-range-values`
     mutation, which every write, undo and redo ends in (`cell-write-rule.ts`); a caller adds nothing.
     A style edit also preserves the file's `quotePrefix` (`restyling quoted text keeps its apostrophe`).
+    Undo of the first edit leaves the file's own style in place. Saving the grid's resolved
+    colours would detach them from the theme (`undo-steps.test.ts`, `Undo of a value keeps the
+file's theme colour`, `Undo of formatting keeps the file's theme colour`).
     Undo and Redo of a style, Clear Formats too, leave the formulas under it calculating
     (`style-replay-undo.ts`; `taken-format.test.ts`, `a formula goes on calculating after Redo of …`).
     - **Line breaks.** A value with line breaks in a cell that does not wrap is kept as the plain

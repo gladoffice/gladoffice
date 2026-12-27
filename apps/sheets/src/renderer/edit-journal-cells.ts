@@ -44,7 +44,7 @@ export function recordSetRangeValues(
           if (materialized) ingest = { ...cell, f: materialized }
         }
       }
-      const entry = mergeIntoJournal(journal, sheetId, row, column, ingest)
+      const entry = mergeIntoJournal(journal, sheetId, row, column, ingest, true)
       if (entry) recorded.push(entry)
     }
   }
@@ -214,32 +214,42 @@ function mergeIntoJournal(
   row: number,
   column: number,
   cell: unknown,
+  rangeWrite = false,
 ): JournalEntry | null {
   const { mutation, undone } = journal.step ?? {}
   let sheetEntries = journal.cells.get(sheetId)
   let previous = sheetEntries?.get(`${row}:${column}`)
   const resets = (cell as { s?: unknown } | null | undefined)?.s === null
-  // the first of the step's resets; it stays, as an Undo may write the cell more than once
+  // Undo writes the grid's resolved colours even for a value edit. Before the first
+  // range write the file still has the theme references that those colours would replace.
+  const untouched = !previous?.hasValue && !previous?.style && !previous?.styleReset
   let first: JournalEntry['reset']
-  for (let one = resets ? previous?.reset : undefined; one; one = one.reset)
+  for (let one = undone?.length ? previous?.reset : undefined; one; one = one.reset)
     if (undone?.includes(one.by)) first = one
   if (first) {
-    // the step's reset is taken back: the style is the one from before it
+    // Keep the first snapshot: one Undo may write the cell more than once.
     const { style: _style, styleReset: _styleReset, ...kept } = previous!
     const { by: _by, ...style } = first
     previous = { ...kept, ...style, reset: first }
-    const { s: _s, ...content } = cell as { s: null }
+    const { s: _s, ...content } = (cell ?? { v: null, f: null }) as {
+      s?: unknown
+      v?: unknown
+      f?: unknown
+    }
     cell = content
     sheetEntries!.set(`${row}:${column}`, previous)
     if (Object.keys(content).length === 0) return previous
   }
   const reset =
-    resets && mutation && !undone?.length && previous?.reset?.by !== mutation
+    (resets || (rangeWrite && untouched)) &&
+    mutation &&
+    !undone?.length &&
+    previous?.reset?.by !== mutation
       ? {
           by: mutation,
           ...(previous?.style && { style: previous.style }),
           ...(previous?.styleReset && { styleReset: true }),
-          ...(previous?.reset && { reset: previous.reset }),
+          ...(!untouched && previous?.reset && { reset: previous.reset }),
         }
       : previous?.reset
   const merged = mergeCellIntoEntry(previous, row, column, cell)
