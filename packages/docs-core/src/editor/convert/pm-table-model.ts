@@ -275,7 +275,7 @@ export function patchableRows(table: PmNode): Array<number | null> {
   })
 }
 
-function paragraphText(node: PmNode): string {
+export function paragraphText(node: PmNode): string {
   return inlineToRuns(node.content ?? [])
     .map((run) => run.text)
     .join('')

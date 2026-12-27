@@ -31,7 +31,12 @@ and navigation-triggered reveal. Clicking a thread scrolls to and highlights all
 of its document anchors. Navigation scrolls only on a new focus request. Existing
 composers cannot mutate after permissions change. Comparison preserves added,
 removed and changed paragraphs, collapsed unchanged runs, counts, empty paragraphs,
-identical-document feedback and close.
+identical-document feedback and close. Compare reads the full text of editable
+tables on both sides, including unsaved edits, with tabs between cells and newlines
+between rows or paragraphs. Each table remains one comparison entry.
+
+- `Compare shows an unsaved row deletion`
+- `Compare finds saved cell edits beyond the table preview`
 
 Comments accepts an optional `anchorRoot` for its owning editor DOM. When supplied,
 anchor summaries, scrolling and highlighting stay inside that root, even when

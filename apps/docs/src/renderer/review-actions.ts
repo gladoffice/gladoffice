@@ -422,9 +422,7 @@ export async function compareWithFile(ctx: ReviewContext): Promise<void> {
     const otherParsed = await parseDocxOffThread(other.bytes)
     if (!current()) return
     const entries = compareParagraphs(
-      ctx.editor
-        ? editorBlockTexts(ctx.editor.getJSON(), ctx.doc.parsed.blocks)
-        : blockTexts(ctx.doc.parsed.blocks),
+      ctx.editor ? editorBlockTexts(ctx.editor.getJSON()) : blockTexts(ctx.doc.parsed.blocks),
       blockTexts(otherParsed.blocks),
     )
     ctx.setCompareResult({ otherName: other.name, entries })

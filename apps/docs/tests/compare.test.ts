@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { parseDocx, type Block } from '@gladoffice/docx-engine'
+import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import {
   blockTexts,
@@ -47,8 +48,8 @@ describe('editorBlockTexts', () => {
       ],
     }
 
-    expect(editorBlockTexts(live, saved)).toEqual(['Saved', 'Unsaved'])
-    expect(compareParagraphs(editorBlockTexts(live, saved), blockTexts(saved))).toContainEqual({
+    expect(editorBlockTexts(live)).toEqual(['Saved', 'Unsaved'])
+    expect(compareParagraphs(editorBlockTexts(live), blockTexts(saved))).toContainEqual({
       kind: 'removed',
       left: 'Unsaved',
     })
@@ -74,7 +75,7 @@ describe('editorBlockTexts', () => {
       ],
     }
 
-    expect(editorBlockTexts(live, saved)).toEqual(blockTexts(saved))
+    expect(editorBlockTexts(live)).toEqual(blockTexts(saved))
   })
 })
 
@@ -103,6 +104,39 @@ it('compares the live unsaved document after picking the original DOCX', async (
   expect(setCompareResult).toHaveBeenCalledWith({
     otherName: 'original.docx',
     entries: expect.arrayContaining([{ kind: 'removed', left: 'Unsaved' }]),
+  })
+})
+
+async function tableFile(last: string) {
+  const rows = ['A'.repeat(125), last].map(
+    (text) => `<w:tr><w:tc><w:p><w:r><w:t>${text}</w:t></w:r></w:p></w:tc></w:tr>`,
+  )
+  return parseDocx(
+    await buildDocx({
+      bodyXml: `<w:tbl><w:tblGrid><w:gridCol w:w="3000"/></w:tblGrid>${rows.join('')}</w:tbl>`,
+    }),
+  )
+}
+
+it('Compare shows an unsaved row deletion', async () => {
+  const { blocks } = await tableFile('Total')
+  const live = blocksToPmDoc(blocks)
+  expect(editorBlockTexts(live)).toEqual(blockTexts(blocks))
+  live.content![0]!.content!.pop()
+  expect(compareParagraphs(editorBlockTexts(live), blockTexts(blocks))).toContainEqual({
+    kind: 'changed',
+    left: 'A'.repeat(125),
+    right: 'A'.repeat(125) + '\nTotal',
+  })
+})
+
+it('Compare finds saved cell edits beyond the table preview', async () => {
+  const left = await tableFile('Paid')
+  const right = await tableFile('Due')
+  expect(compareParagraphs(blockTexts(left.blocks), blockTexts(right.blocks))).toContainEqual({
+    kind: 'changed',
+    left: 'A'.repeat(125) + '\nPaid',
+    right: 'A'.repeat(125) + '\nDue',
   })
 })
 
