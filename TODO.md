@@ -73,7 +73,9 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
   - Assistant: a connection that goes silent waits until Stop
   - Music: MIDI import rounds note lengths to its grid and does not follow a program change inside a channel
   - PDF: Undo of an edit in rotated text draws the text anew
-  - Sheets: Undo of the first of two edits of one cell; `SUM(INDEX(SEQUENCE(…)))` and CHOOSECOLS in the grid answer #REF!; the command line leaves unions, intersections, calculated names and AGGREGATE over calculated arrays or filtered rows uncomputed
+  - Sheets: Undo of the first of two edits of one cell; `SUM(INDEX(SEQUENCE(…)))` and CHOOSECOLS in the grid answer #REF!; the command line leaves unions, intersections, calculated names and AGGREGATE over calculated arrays or filtered rows uncomputed; printing leaves out repeated columns, the order down or across, centring on the page and comments; tab-separated text with a line break inside quotes pastes as two rows
+  - Slides and Design: of a pasted table the first 500 rows come in, without a word
+  - Code & Text: decimals with more digits than a number holds are rounded between JSON and YAML
   - Video: words timed for karaoke in an ASS file leave out punctuation and line breaks
   - CLI: a command ended by a signal leaves its temporary file beside the workbook, which itself stays whole
 - [ ] Desktop release in the owner's order (owner decisions, 2026-12-14; the web app is live; 2026-12-23: the desktop app waits for dev.5, and the Desktop suite must be green on the dev.5 commit): (1) Linux (`.deb`, AppImage; our own updater and apt keys) and with it the Windows installer, unsigned, as a test build (2026-12-23); (2) macOS, unsigned, as a test build for Apple silicon, after dev.8 (decision 2026-12-27), and Windows and macOS signed once their signing is set up. Left for Linux: `desktop-release.yml` on the dev.5 tag (its only run so far was cancelled) and the two "owner steps" lines below (desktop release, desktop updates) — spec: docs/RELEASE.md, docs/spec/desktop.md, docs/spec/desktop-electron.md
