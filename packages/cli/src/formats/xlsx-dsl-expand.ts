@@ -326,9 +326,9 @@ export async function resolveSort(
   }
   if (rangeCellCount(bounds) > MAX_RANGE_OP_CELLS)
     reject(`sortRange covers more than ${MAX_RANGE_OP_CELLS} cells. Sort a smaller range.`)
-  const cells = current.sheets.find((s) => s.id === sheetId)?.cells ?? {}
-  const sheetName =
-    current.sheets.find((s) => s.id === sheetId)?.name ?? namesById[sheetId] ?? sheetId
+  const target = current.sheets.find((s) => s.id === sheetId)
+  const cells = target?.cells ?? {}
+  const sheetName = target?.name ?? namesById[sheetId] ?? sheetId
   const state = file.sheets.get(namesById[sheetId] ?? sheetName)
   const excluded = new Set<number>()
   if (state?.hiddenRows.length) {
@@ -378,7 +378,7 @@ export async function resolveSort(
   }
   setSortLocale(regionLocale())
   try {
-    return sortedRows(
+    const sorted = sortedRows(
       { range, byColumn, order, ...(thenBy ? { thenBy } : {}), hasHeader },
       sheetName,
       excluded,
@@ -391,6 +391,18 @@ export async function resolveSort(
         return v && !v.isError ? (v.value as string | number | boolean | null) : null
       },
     )
+    // The save moves cells but leaves merges in place, hiding values under their anchors.
+    const { area, rows } = sorted
+    for (const merge of target?.merges ?? []) {
+      const block = parseRange(merge)
+      if (!areasOverlap(area, block)) continue
+      const end = Math.min(area.endRow, block.endRow)
+      for (let row = Math.max(area.startRow, block.startRow); row <= end; row++) {
+        if (rows[row - area.startRow] !== row)
+          throw new Error(`${range} overlaps the existing merged range ${merge}.`)
+      }
+    }
+    return sorted
   } catch (err) {
     return reject(describeError(err))
   }

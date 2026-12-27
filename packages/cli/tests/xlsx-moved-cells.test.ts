@@ -142,6 +142,27 @@ it('moveRange transfers a merge to another sheet', async () => {
   expect(await savedMerges(file, 'xl/worksheets/sheet2.xml')).toEqual(['E5:F5'])
 })
 
+it('sortRange refuses to hide data under a merge but allows a merged header', async () => {
+  const file = await book(tempDir(), [
+    ['Rank', 'Amounts', null],
+    [2, 5, null],
+    [1, 3, 9],
+  ])
+  await applied(file, [
+    { op: 'mergeCells', range: 'B1:C1' },
+    { op: 'mergeCells', range: 'B2:C2' },
+  ])
+  const sort = { op: 'sortRange', range: 'A1:C3', byColumn: 'A', order: 'asc', hasHeader: true }
+  const before = readFileSync(file)
+  const result = await apply(file, [sort])
+  expect(result.code).not.toBe(0)
+  expect(result.stdout).toContain('B2:C2')
+  expect(readFileSync(file)).toEqual(before)
+  const sorted = await applied(file, [{ op: 'unmergeCells', range: 'B2:C2' }, sort])
+  expect(sorted.get('C2')?.value).toBe(9)
+  expect(await savedMerges(file)).toEqual(['B1:C1'])
+})
+
 it('sortRange takes each cell of a shared formula with its row', async () => {
   const file = await shared()
   const sheet = await applied(file, [

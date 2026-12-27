@@ -404,6 +404,9 @@ starts with` (app).
   executor and the CLI's sort, so all three order rows alike.
   In the CLI and MCP, filtered-out rows stay in place. Manually hidden rows take part
   (`sortRange skips filtered rows and sorts manually hidden rows`).
+  The CLI and MCP refuse to move a row through merged cells in the sort range. A merged
+  header excluded from the sort stays in place
+  (`sortRange refuses to hide data under a merge but allows a merged header`).
   In the CLI and MCP each cell goes whole, as in the grid's own Sort (the save's `sort-rows`): its
   format, its note and its link go with it, those of the file and those the batch gave before the
   sort. Validations, conditional formats and sparklines stay where they are, and so does a link over
