@@ -256,14 +256,39 @@ function cellParas(cell: Element, bold: boolean): Pick<TableCell, 'paras' | 'ric
 function parseTable(el: Element): PmNode | null {
   const trs = Array.from(el.querySelectorAll('tr'))
   if (trs.length === 0) return null
-  const rawRows = trs.map((tr) => Array.from(tr.children).filter((c) => /^t[hd]$/i.test(c.tagName)))
+  // A slot under a cell of several rows is an empty cell (null here), as a rewrite counts them.
+  let covers = new Map<number, { rows: number; cols: number }>()
+  const rawRows = trs.map((tr) => {
+    const row: (Element | null)[] = []
+    const next: typeof covers = new Map()
+    let col = 0
+    const pass = () => {
+      for (let c = covers.get(col); c; c = covers.get(col)) {
+        row.push(null)
+        if (c.rows > 1) next.set(col, { ...c, rows: c.rows - 1 })
+        col += c.cols
+      }
+    }
+    for (const cell of tr.children) {
+      if (!/^t[hd]$/i.test(cell.tagName)) continue
+      pass()
+      row.push(cell)
+      const span = (name: string) => Math.max(1, Math.trunc(Number(cell.getAttribute(name))) || 1)
+      const cols = span('colspan')
+      if (span('rowspan') > 1) next.set(col, { rows: span('rowspan') - 1, cols })
+      col += cols
+    }
+    pass()
+    covers = next
+    return row
+  })
   const cols = Math.max(...rawRows.map((r) => r.length))
   if (cols === 0) return null
-  const headerRow = rawRows[0].some((c) => c.tagName.toLowerCase() === 'th')
+  const headerRow = rawRows[0].some((c) => c?.tagName.toLowerCase() === 'th')
   const rows: TableCell[][] = rawRows.map((cells, r) => {
     const isHeader = headerRow && r === 0
     const row: TableCell[] = cells.map((cell) => ({
-      ...cellParas(cell, isHeader),
+      ...(cell ? cellParas(cell, isHeader) : { paras: [''] }),
       ...(isHeader ? { bold: true, fill: TABLE_HEADER_FILL } : {}),
     }))
     while (row.length < cols)
