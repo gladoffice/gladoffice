@@ -46,7 +46,6 @@ import {
   type NoteKind,
 } from '../note-ops'
 import {
-  blockRangePositions,
   buildCommentsContext,
   buildDocumentContext,
   buildRevisionsContext,
@@ -166,7 +165,9 @@ export function executeSyncTool(
     }
 
     case 'insert_content': {
-      const html = String(call.input.html ?? '')
+      const html = call.input.html
+      if (typeof html !== 'string')
+        return fail(t('aiSumInsertContent'), 'html did not parse into any content blocks')
       const echo = toolEchoError(html) ?? contextMarkerError(html)
       if (echo) return fail(t('aiSumInsertContent'), echo)
       let nodes: ReturnType<typeof parseHtmlFragment>
@@ -177,6 +178,12 @@ export function executeSyncTool(
       }
       if (nodes.length === 0)
         return fail(t('aiSumInsertContent'), 'html did not parse into any content blocks')
+      const index = call.input.afterBlockIndex
+      if (index !== undefined && typeof index !== 'number')
+        return fail(t('aiSumInsertContent'), 'invalid afterBlockIndex')
+      const at = insertPosition(editor, index ?? getCursorBlockIndex(editor, scope))
+      if ('error' in at) return fail(t('aiSumInsertContent'), at.error)
+      const { after } = at
       const count = editor.state.doc.childCount
       if (isBlankDocument(editor)) {
         // the blank template's single empty paragraph gets replaced
@@ -187,12 +194,6 @@ export function executeSyncTool(
           summary: t('aiSumInsertedParagraphs', { count: nodes.length }),
         }
       }
-      const cursorScope = call.input.afterBlockIndex === undefined
-      const after = cursorScope
-        ? getCursorBlockIndex(editor, scope)
-        : Math.min(Math.max(Number(call.input.afterBlockIndex), -1), count - 1)
-      if (!Number.isInteger(after)) return fail(t('aiSumInsertContent'), 'invalid afterBlockIndex')
-      // -1 hits blockRangePositions' 0/0 default, i.e. insert at doc start
       insertBlocksAfter(editor, after, nodes, track)
       return {
         output: `Inserted ${nodes.length} block(s) after block ${blockNumber(editor.state.doc, after)}.`,
@@ -206,7 +207,9 @@ export function executeSyncTool(
       if (!range) return fail(t('aiSumReplaceContent'), rangeError(editor))
       if (tornRange(editor.state.doc, range.start, range.end))
         return fail(t('aiSumReplaceContent'), 'These blocks no longer stand side by side.')
-      const html = String(call.input.html ?? '')
+      const html = call.input.html
+      if (typeof html !== 'string')
+        return fail(t('aiSumReplaceContent'), 'html did not parse into any content blocks')
       const echo = toolEchoError(html) ?? contextMarkerError(html)
       if (echo) return fail(t('aiSumReplaceContent'), echo)
       let nodes: ReturnType<typeof parseHtmlFragment>
@@ -254,7 +257,9 @@ export function executeSyncTool(
     }
 
     case 'replace_selection': {
-      const html = String(call.input.html ?? '')
+      const html = call.input.html
+      if (typeof html !== 'string')
+        return fail(t('aiSumReplaceSelection'), 'html did not parse into any text')
       const echo = toolEchoError(html) ?? contextMarkerError(html)
       if (echo) return fail(t('aiSumReplaceSelection'), echo)
       const range = selectionRange(editor, scope)
@@ -335,13 +340,11 @@ export function executeSyncTool(
       const title = String(call.input.title ?? '').trim() || 'Chart title'
       const spec: NewChart = { kind, title, categories, series }
       const display: ChartDisplay = { partPath: '', kind, title, categories, series }
-      const count = editor.state.doc.childCount
-      const after =
-        call.input.afterBlockIndex === undefined
-          ? getCursorBlockIndex(editor, scope)
-          : Math.min(Math.max(Number(call.input.afterBlockIndex), -1), count - 1)
-      if (!Number.isInteger(after)) return fail(t('aiSumInsertChart'), 'invalid afterBlockIndex')
-      const { to } = blockRangePositions(editor, after, after)
+      const index = call.input.afterBlockIndex
+      if (index !== undefined && typeof index !== 'number')
+        return fail(t('aiSumInsertChart'), 'invalid afterBlockIndex')
+      const at = insertPosition(editor, index ?? getCursorBlockIndex(editor, scope))
+      if ('error' in at) return fail(t('aiSumInsertChart'), at.error)
       const chart = {
         type: 'docProtected',
         attrs: {
@@ -353,8 +356,8 @@ export function executeSyncTool(
         },
       }
       // one inserted at the caret takes it along, so that the next goes after it
-      if (call.input.afterBlockIndex === undefined) insertBlock(editor, chart, to, editor.chain())
-      else editor.commands.insertContentAt(to, chart, { updateSelection: false })
+      if (index === undefined) insertBlock(editor, chart, at.pos, editor.chain())
+      else editor.commands.insertContentAt(at.pos, chart, { updateSelection: false })
       return {
         output: `Inserted a ${kind} chart "${title}" (${categories.length} categories × ${series.length} series).`,
         mutated: true,

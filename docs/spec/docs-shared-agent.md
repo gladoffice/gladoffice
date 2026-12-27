@@ -842,6 +842,11 @@ changed blocks …`).
   `` `gladoffice docs read` `` (surface.ts `outsideApp`), which the MCP wording turns
   into `docs_read`. The in-app text is unchanged.
 
+- Content edits require string HTML. Content and chart insertions reject an explicit
+  index outside the current document, including on a blank document. Index -1
+  still means the start. Tests in `packages/docs-core/tests/content-tools.test.ts`
+  include `non-string html leaves the document intact` and
+  `insertions reject a missing block without appending`.
 - **Block indexes in a batch are sequential** (decision, 2026-11-18): each op sees the
   document as the ops before it left it, as the app's `apply_ops` does and as the
   command line always has (a dry run executes the batch for that reason). A stable
