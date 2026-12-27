@@ -6,8 +6,9 @@
  * link annotations over web and mail links, and bookmarks from the headings. Loaded only
  * when the user exports.
  */
-import { PDFDocument, PDFHexString, type PDFPage } from 'pdf-lib'
+import { PDFDocument, type PDFPage } from 'pdf-lib'
 import {
+  addPdfLink,
   drawWords,
   embedFaces,
   faceLoader,
@@ -198,28 +199,12 @@ export async function sheetPictures(
 /** Link annotations (URI actions) over the page's links. */
 function addLinks(page: PDFPage, links: readonly SheetLink[], pxToPt: number): void {
   const height = page.getHeight()
-  const context = page.doc.context
   for (const link of links) {
-    let href: string
-    try {
-      href = new URL(link.url).href
-    } catch {
-      continue
-    }
-    // URI strings are 7-bit ASCII (the URL parser percent-encodes the rest)
-    const hex = Array.from(href, (c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join('')
-    const annotation = context.obj({
-      Type: 'Annot',
-      Subtype: 'Link',
-      Rect: [
-        link.left * pxToPt,
-        height - link.bottom * pxToPt,
-        link.right * pxToPt,
-        height - link.top * pxToPt,
-      ],
-      Border: [0, 0, 0],
-      A: { Type: 'Action', S: 'URI', URI: PDFHexString.of(hex) },
-    })
-    page.node.addAnnot(context.register(annotation))
+    addPdfLink(page, link.url, [
+      link.left * pxToPt,
+      height - link.bottom * pxToPt,
+      link.right * pxToPt,
+      height - link.top * pxToPt,
+    ])
   }
 }

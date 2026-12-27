@@ -11,7 +11,7 @@ import {
   PDFName,
   PDFNumber,
   PDFRawStream,
-  PDFString,
+  PDFHexString,
   decodePDFRawStream,
 } from 'pdf-lib'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -315,7 +315,7 @@ describe('exportPdf', () => {
     expect(vi.mocked(pagePicture).mock.calls[0]![2]).toBe(3)
   })
 
-  it('links on elements stay clickable in the exported PDF, over the element', async () => {
+  it('PDF links preserve Unicode paths and unmatched parentheses', async () => {
     // jsdom has no layout: each element's box is its own style box, the page's is the page
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
       this: Element,
@@ -330,6 +330,7 @@ describe('exportPdf', () => {
           )
         : new DOMRect(0, 0, 400, 300)
     })
+    Range.prototype.getClientRects ??= () => [] as unknown as DOMRectList
     // jsdom has no CSS.escape; the ids here need no escaping
     vi.stubGlobal('CSS', { escape: (id: string) => id })
     vi.mocked(withRenderedPage).mockImplementationOnce(async (page, w, h, capture) => {
@@ -346,7 +347,7 @@ describe('exportPdf', () => {
       Object.assign(createShape({ x, y, width: 100, height: 50 }), { link })
     const doc = { ...createDocument({ width: 400, height: 300 }), kind: 'deck' as const }
     doc.pages[0]!.elements = [
-      linked(20, 30, { url: 'https://example.com/a' }),
+      linked(20, 30, { url: 'https://example.com/東京' }),
       linked(200, 100, { url: 'mailto:team@example.com' }),
       linked(250, 200, { url: 'javascript:alert(1)' }),
       linked(20, 200, { page: doc.pages[0]!.id }),
@@ -359,7 +360,7 @@ describe('exportPdf', () => {
         height: 300,
         rotation: 0,
         opacity: 1,
-        children: [linked(140, 220, { url: 'http://example.com/b' })],
+        children: [linked(140, 220, { url: 'http://example.com/search?q=1)' })],
       },
     ]
     const pdf = await PDFDocument.load(new Uint8Array(await (await exportPdf(doc)).arrayBuffer()))
@@ -376,13 +377,13 @@ describe('exportPdf', () => {
         .asArray()
         .map((n) => (n as PDFNumber).asNumber()),
       url: (
-        (annot.get(PDFName.of('A')) as PDFDict).get(PDFName.of('URI')) as PDFString
+        (annot.get(PDFName.of('A')) as PDFDict).get(PDFName.of('URI')) as PDFHexString
       ).decodeText(),
     }))
     expect(links).toEqual([
-      { subtype: '/Link', rect: [10, 110, 60, 135], url: 'https://example.com/a' },
+      { subtype: '/Link', rect: [10, 110, 60, 135], url: 'https://example.com/%E6%9D%B1%E4%BA%AC' },
       { subtype: '/Link', rect: [100, 75, 150, 100], url: 'mailto:team@example.com' },
-      { subtype: '/Link', rect: [70, 15, 120, 40], url: 'http://example.com/b' },
+      { subtype: '/Link', rect: [70, 15, 120, 40], url: 'http://example.com/search?q=1)' },
     ])
     vi.unstubAllGlobals()
   })

@@ -63,7 +63,7 @@ export async function exportPdf(
   } = {},
 ): Promise<Blob> {
   // loaded only when someone exports
-  const [{ PDFDocument, PDFString }, text, { domToForeignObjectSvg }] = await Promise.all([
+  const [{ PDFDocument }, text, { domToForeignObjectSvg }] = await Promise.all([
     import('pdf-lib'),
     import('@gladoffice/pdf-text'),
     import('modern-screenshot'),
@@ -126,16 +126,7 @@ export async function exportPdf(
         (link.x + link.width) * ptPerPx,
         (h - link.y) * ptPerPx,
       ]
-      const annot = pdf.context.register(
-        pdf.context.obj({
-          Type: 'Annot',
-          Subtype: 'Link',
-          Rect: rect,
-          Border: [0, 0, 0],
-          A: { Type: 'Action', S: 'URI', URI: PDFString.of(link.url) },
-        }),
-      )
-      out.node.addAnnot(annot)
+      text.addPdfLink(out, link.url, rect)
     }
     drawn.push({ out, words, ptPerPx })
     // each page's progress paints before the next page is drawn

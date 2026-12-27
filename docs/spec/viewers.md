@@ -689,7 +689,8 @@ says why, until the next Save`).
   `@gladoffice/fonts`, the standard PDF faces where the fonts cannot be read), loaded only
   on Save As PDF: the subject, the headers, the attachments' names and the plain body (or
   the text of the HTML body when the plain one is missing or blank; a table's cells
-  separated by a tab), not a picture of the HTML layout. A word wider than the line breaks
+  separated by a tab), not a picture of the HTML layout.
+  `Email PDF keeps ligature-forming words searchable`. A word wider than the line breaks
   between its characters wherever it falls in the paragraph (`the PDF of an HTML-only
 table keeps its cells apart`, `a long address after other text wraps inside the page`,
   `packages/viewer-email/tests/email.test.ts`).

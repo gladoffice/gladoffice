@@ -5,7 +5,7 @@
  * word is stretched or squeezed to the width the browser gave it, so the text sits where
  * the page picture had it.
  */
-import type { PDFDocument, PDFFont, PDFHexString, PDFName, PDFPage } from 'pdf-lib'
+import { type PDFDocument, type PDFFont, PDFHexString, type PDFName, type PDFPage } from 'pdf-lib'
 import type { Subsetter } from './subset'
 import type { FaceLoader, Word } from './words'
 import { embedShapedFont, type EncodedShape } from './shaped-font'
@@ -22,7 +22,7 @@ export interface EmbeddedFace {
  * fontkit's default shaping would join "ti" or "fi" into a ligature glyph whose text
  * pdf.js and search tools cannot read back.
  */
-const NO_LIGATURES = { liga: false, clig: false, dlig: false, hlig: false, calt: false }
+export const NO_LIGATURES = { liga: false, clig: false, dlig: false, hlig: false, calt: false }
 
 /**
  * Scripts whose glyphs the font reorders or stacks (Devanagari to Myanmar, Thai among them,
@@ -230,4 +230,24 @@ export async function joinPdfs(parts: readonly Uint8Array[]): Promise<Uint8Array
     if (lang) out.catalog.set(PDFName.of('Lang'), lang)
   }
   return out.save()
+}
+
+export function addPdfLink(page: PDFPage, url: string, rect: number[]): void {
+  let href: string
+  try {
+    href = new URL(url).href
+  } catch {
+    return
+  }
+  // URI actions need ASCII, and unmatched parentheses break PDF literal strings.
+  const hex = Array.from(href, (c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join('')
+  const context = page.doc.context
+  const annotation = context.obj({
+    Type: 'Annot',
+    Subtype: 'Link',
+    Rect: rect,
+    Border: [0, 0, 0],
+    A: { Type: 'Action', S: 'URI', URI: PDFHexString.of(hex) },
+  })
+  page.node.addAnnot(context.register(annotation))
 }

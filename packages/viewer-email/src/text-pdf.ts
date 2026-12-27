@@ -51,7 +51,7 @@ async function embedFaces(
   const { StandardFonts } = await import('pdf-lib')
   const faces: Faces = { sans: new Map(), bold: new Map(), mono: new Map() }
   if (!standard) {
-    const [{ sfntBytes, fallbackRuns }, { loadFontkit }] = await Promise.all([
+    const [{ sfntBytes, fallbackRuns }, { loadFontkit, NO_LIGATURES }] = await Promise.all([
       import('@gladoffice/fonts'),
       import('@gladoffice/pdf-text'),
     ])
@@ -67,7 +67,7 @@ async function embedFaces(
         const result = await sfntBytes(name, weight, text)
         if (!result.ok) continue
         for (const face of result.faces) {
-          const font = await pdf.embedFont(face.bytes)
+          const font = await pdf.embedFont(face.bytes, { features: NO_LIGATURES })
           for (const char of face.text) if (!faces[style].has(char)) faces[style].set(char, font)
         }
       }
