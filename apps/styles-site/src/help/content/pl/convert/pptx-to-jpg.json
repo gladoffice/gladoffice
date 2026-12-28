@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Czy mogę wybrać jakość JPG?",
-      "a": "Nie w oknie eksportu: zapis odbywa się z jakością 92 na 100, a tamtejsze ustawienie Jakość określa rozmiar od 1x do 3x. W sekcji **Ustawienia** › **Obrazy stron** konwersji wsadowej ustawisz jakość od 1 do 100 (domyślnie 92) i skalę 1×, 2× lub 3× (domyślnie 2×). Konwersja wsadowa zawsze zapisuje ZIP, nawet z prezentacji zawierającej tylko jeden slajd."
+      "a": "Nie w oknie eksportu: zapis odbywa się z jakością 92 na 100, a tamtejsze ustawienie Jakość określa rozmiar od 1x do 3x. W sekcji **Ustawienia** › **Obrazy stron** konwersji zbiorczej ustawisz jakość od 1 do 100 (domyślnie 92) i skalę 1×, 2× lub 3× (domyślnie 2×). Konwersja zbiorcza zawsze zapisuje ZIP, nawet z prezentacji zawierającej tylko jeden slajd."
     }
   ]
 }

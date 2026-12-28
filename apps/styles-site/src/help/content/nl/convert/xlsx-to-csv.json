@@ -76,8 +76,8 @@
       "a": "Voor de export is elke rij nodig. Kies je de export terwijl de rest van de werkmap nog wordt geladen, dan staat dat in de statusbalk. De export start automatisch zodra het laden klaar is."
     },
     {
-      "q": "Welk werkblad slaat Batchconversie op?",
-      "a": "Eén werkblad per werkmap: het actieve werkblad bij het openen van het bestand. Batchconversie slaat het op als CSV zonder het venster over verloren formules."
+      "q": "Welk werkblad slaat Bulkconversie op?",
+      "a": "Eén werkblad per werkmap: het actieve werkblad bij het openen van het bestand. Bulkconversie slaat het op als CSV zonder het venster over verloren formules."
     }
   ],
   "related": [

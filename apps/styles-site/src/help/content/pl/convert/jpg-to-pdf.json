@@ -71,7 +71,7 @@
   "faq": [
     {
       "q": "Czy mogę utworzyć osobny PDF dla każdego zdjęcia?",
-      "a": "Tak. Konwersja wsadowa, dostępna z linku pod instrukcją, tworzy po jednym PDF-ie na obraz. **Rozmiar strony** domyślnie ma wartość **Dopasuj do obrazu**, a **Margines (mm)** dotyczy formatów A4 i Letter."
+      "a": "Tak. Konwersja zbiorcza, dostępna z linku pod instrukcją, tworzy po jednym PDF-ie na obraz. **Rozmiar strony** domyślnie ma wartość **Dopasuj do obrazu**, a **Margines (mm)** dotyczy formatów A4 i Letter."
     }
   ]
 }

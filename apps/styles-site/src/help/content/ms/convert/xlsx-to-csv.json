@@ -76,8 +76,8 @@
       "a": "Eksport memerlukan setiap baris. Jika anda memilihnya ketika baki buku kerja masih dimuatkan, bar status memaklumkannya. Eksport bermula secara automatik selepas pemuatan selesai."
     },
     {
-      "q": "Helaian manakah yang ditulis oleh penukaran kelompok?",
-      "a": "Satu helaian bagi setiap buku kerja: helaian yang aktif apabila fail dibuka. Penukaran kelompok menyimpannya sebagai CSV tanpa dialog tentang kehilangan formula."
+      "q": "Helaian manakah yang ditulis oleh Tukar kelompok?",
+      "a": "Satu helaian bagi setiap buku kerja: helaian yang aktif apabila fail dibuka. Tukar kelompok menyimpannya sebagai CSV tanpa dialog tentang kehilangan formula."
     }
   ],
   "related": [

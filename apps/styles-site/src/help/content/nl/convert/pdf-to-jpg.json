@@ -62,7 +62,7 @@
     {
       "h2": "Meerdere PDF's tegelijk",
       "paragraphs": [
-        "Batchconversie schrijft elke pagina van elke PDF als JPG, in één ZIP per PDF (`<name>-jpg.zip`), ook bij een PDF van één pagina. Onder Instellingen › Pagina-afbeeldingen stel je **Kwaliteit** in van 1 tot 100 (92 als beginwaarde) en **Schaal**: 1× is 72 dpi, 2× (de beginwaarde) 144 dpi en 3× 216 dpi."
+        "Bulkconversie schrijft elke pagina van elke PDF als JPG, in één ZIP per PDF (`<name>-jpg.zip`), ook bij een PDF van één pagina. Onder Instellingen › Pagina-afbeeldingen stel je **Kwaliteit** in van 1 tot 100 (92 als beginwaarde) en **Schaal**: 1× is 72 dpi, 2× (de beginwaarde) 144 dpi en 3× 216 dpi."
       ]
     }
   ],

@@ -63,9 +63,9 @@
       ]
     },
     {
-      "h2": "Opties in Batchconversie",
+      "h2": "Opties in Bulkconversie",
       "paragraphs": [
-        "Batchconversie maakt hetzelfde type PDF van meerdere Word-bestanden. Onder Instellingen › PDF staat **Bladwijzers van koppen** standaard aan. Vink die optie uit voor PDF's zonder overzicht. Elke PDF behoudt de paginaformaten van het document. Je hoeft dus geen papierformaat te kiezen."
+        "Bulkconversie maakt hetzelfde type PDF van meerdere Word-bestanden. Onder Instellingen › PDF staat **Bladwijzers van koppen** standaard aan. Vink die optie uit voor PDF's zonder overzicht. Elke PDF behoudt de paginaformaten van het document. Je hoeft dus geen papierformaat te kiezen."
       ]
     }
   ],

@@ -89,7 +89,7 @@
       "h2": "Zapisywanie i eksport",
       "paragraphs": [
         "Plik › Eksportuj PDF i Drukuj zapisują strony dokładnie jak na podglądzie.",
-        "Zakładki PDF odpowiadają nagłówkom od poziomu 1 do 6 i są zagnieżdżone według poziomu. Widać je po otwarciu PDF. Nagłówki w tabelach, polach tekstowych, nagłówkach stron i stopkach nie mają zakładek. W konwersji wsadowej wyłączysz je w Ustawienia › **Zakładki z nagłówków**.",
+        "Zakładki PDF odpowiadają nagłówkom od poziomu 1 do 6 i są zagnieżdżone według poziomu. Widać je po otwarciu PDF. Nagłówki w tabelach, polach tekstowych, nagłówkach stron i stopkach nie mają zakładek. W konwersji zbiorczej wyłączysz je w Ustawienia › **Zakładki z nagłówków**.",
         "Obraz SVG jest zapisywany tak jak w Word: jako rysunek z kopią PNG dla starszych programów. Animowany SVG wyświetla się jako obraz statyczny.",
         "Tylko formaty Word zachowują hasło. Gdy zapiszesz chroniony plik w innym formacie, kopia zostanie zapisana bez hasła. Aplikacja poinformuje cię o tym."
       ]

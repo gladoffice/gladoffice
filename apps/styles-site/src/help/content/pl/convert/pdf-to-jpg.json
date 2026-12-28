@@ -62,7 +62,7 @@
     {
       "h2": "Wiele plików PDF naraz",
       "paragraphs": [
-        "Konwersja wsadowa tworzy osobne archiwum ZIP dla każdego pliku PDF (`<name>-jpg.zip`). Trafiają do niego obrazy JPG wszystkich stron, także gdy dokument jest jednostronicowy. W sekcji Ustawienia › Obrazy stron wybierz **Jakość** od 1 do 100 (domyślnie 92) i **Skalę**: 1× oznacza 72 dpi, 2× (domyślnie) oznacza 144 dpi, a 3× oznacza 216 dpi."
+        "Konwersja zbiorcza tworzy osobne archiwum ZIP dla każdego pliku PDF (`<name>-jpg.zip`). Trafiają do niego obrazy JPG wszystkich stron, także gdy dokument jest jednostronicowy. W sekcji Ustawienia › Obrazy stron wybierz **Jakość** od 1 do 100 (domyślnie 92) i **Skalę**: 1× oznacza 72 dpi, 2× (domyślnie) oznacza 144 dpi, a 3× oznacza 216 dpi."
       ]
     }
   ],

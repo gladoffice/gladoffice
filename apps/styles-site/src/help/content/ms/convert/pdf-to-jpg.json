@@ -62,7 +62,7 @@
     {
       "h2": "Banyak PDF sekali gus",
       "paragraphs": [
-        "Penukaran kelompok menulis setiap halaman pada setiap PDF sebagai JPG, dalam satu ZIP bagi setiap PDF (`<name>-jpg.zip`), walaupun PDF hanya mempunyai satu halaman. Tetapan › Imej halaman menetapkan **Kualiti** antara 1 hingga 100 (nilai awal 92) dan **Skala**: 1× ialah 72 dpi, 2× (nilai awal) 144 dpi dan 3× 216 dpi."
+        "Tukar kelompok menulis setiap halaman pada setiap PDF sebagai JPG, dalam satu ZIP bagi setiap PDF (`<name>-jpg.zip`), walaupun PDF hanya mempunyai satu halaman. Tetapan › Imej halaman menetapkan **Kualiti** antara 1 hingga 100 (nilai awal 92) dan **Skala**: 1× ialah 72 dpi, 2× (nilai awal) 144 dpi dan 3× 216 dpi."
       ]
     }
   ],

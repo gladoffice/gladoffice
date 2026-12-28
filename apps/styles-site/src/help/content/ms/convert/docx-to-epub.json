@@ -66,9 +66,9 @@
       ]
     },
     {
-      "h2": "EPUB dalam Penukaran kelompok",
+      "h2": "EPUB dalam Tukar kelompok",
       "paragraphs": [
-        "Penukaran kelompok menghasilkan buku yang sama daripada banyak fail Word, dengan satu perbezaan: tajuk pertama menjadi judul buku. Nama fail hanya digunakan jika tiada tajuk. Dalam Tetapan › EPUB, kosongkan **Jadual kandungan** supaya senarai kandungan buku hanya menyenaraikan bab."
+        "Tukar kelompok menghasilkan buku yang sama daripada banyak fail Word, dengan satu perbezaan: tajuk pertama menjadi judul buku. Nama fail hanya digunakan jika tiada tajuk. Dalam Tetapan › EPUB, kosongkan **Jadual kandungan** supaya senarai kandungan buku hanya menyenaraikan bab."
       ]
     }
   ],

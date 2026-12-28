@@ -63,9 +63,9 @@
       ]
     },
     {
-      "h2": "Opcje konwersji wsadowej",
+      "h2": "Opcje konwersji zbiorczej",
       "paragraphs": [
-        "Konwersja wsadowa tworzy oddzielny PDF z każdego pliku Word tą samą metodą. W sekcji Ustawienia › PDF opcja **Zakładki z nagłówków** jest domyślnie włączona. Wyłącz ją, by utworzyć PDF-y bez konspektu. Każdy PDF zachowuje rozmiary stron dokumentu, więc nie musisz wybierać formatu papieru."
+        "Konwersja zbiorcza tworzy oddzielny PDF z każdego pliku Word tą samą metodą. W sekcji Ustawienia › PDF opcja **Zakładki z nagłówków** jest domyślnie włączona. Wyłącz ją, by utworzyć PDF-y bez konspektu. Każdy PDF zachowuje rozmiary stron dokumentu, więc nie musisz wybierać formatu papieru."
       ]
     }
   ],

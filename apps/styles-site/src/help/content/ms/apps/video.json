@@ -72,7 +72,7 @@
           "text": "Ketelusan dalam WebM tidak dikekalkan."
         },
         {
-          "text": "Simpan sebagai **GIF Animasi** meminta **Lebar** 240, 360, 480 atau 720 px serta **Kadar bingkai** 10, 12, 15 atau 24 fps. Tetapan awal dialog ialah 480 px dan 15 fps. Selepas itu ia menggunakan pilihan terakhir dalam tab tersebut. **Batal** tidak menulis apa-apa. Penukaran berkelompok atau simpanan oleh AI tidak memaparkan dialog dan menggunakan nilai pilihan terakhir, atau 480 px dan 15 fps jika tiada pilihan."
+          "text": "Simpan sebagai **GIF Animasi** meminta **Lebar** 240, 360, 480 atau 720 px serta **Kadar bingkai** 10, 12, 15 atau 24 fps. Tetapan awal dialog ialah 480 px dan 15 fps. Selepas itu ia menggunakan pilihan terakhir dalam tab tersebut. **Batal** tidak menulis apa-apa. Tukar kelompok atau simpanan oleh AI tidak memaparkan dialog dan menggunakan nilai pilihan terakhir, atau 480 px dan 15 fps jika tiada pilihan."
         },
         {
           "text": "Setiap saat, GIF mengambil bingkai pada selang yang sekata daripada bahagian berkenaan mengikut **Kadar bingkai**. Video yang lebih lebar daripada **Lebar** pilihan anda dikecilkan mengikut ukuran itu; video yang lebih sempit kekal pada lebar asal. GIF tidak dibesarkan, dan tingginya mengikut nisbah video. Setiap bingkai mempunyai palet sendiri sehingga 256 warna. Bingkai berturutan yang sama digabungkan menjadi satu bingkai yang dipaparkan lebih lama, dan GIF berulang tanpa henti. GIF tidak berbunyi. Tiada had tempoh, jadi tandakan bahagian pendek dan pilih **Lebar** yang lebih kecil serta **Kadar bingkai** yang lebih rendah untuk mengecilkan fail."

@@ -63,7 +63,7 @@
     {
       "h2": "Wiele prezentacji naraz",
       "paragraphs": [
-        "Konwersja wsadowa tworzy takie samo wideo bez otwierania okna. W sekcji **Ustawienia** › **Wideo** wybierz rozdzielczość (720p lub 1080p, czyli wysokość wideo), liczbę klatek na sekundę (30 lub 60 fps) i jakość (Średnia, Wysoka lub Bardzo wysoka). Okno eksportu używa jakości Wysoka. Slajdy bez określonego czasu trwają 5 sekund. W przeglądarce bez kodera wideo prezentacja jest pomijana z komunikatem „Ta przeglądarka nie może zapisywać wideo”."
+        "Konwersja zbiorcza tworzy takie samo wideo bez otwierania okna. W sekcji **Ustawienia** › **Wideo** wybierz rozdzielczość (720p lub 1080p, czyli wysokość wideo), liczbę klatek na sekundę (30 lub 60 fps) i jakość (Średnia, Wysoka lub Bardzo wysoka). Okno eksportu używa jakości Wysoka. Slajdy bez określonego czasu trwają 5 sekund. W przeglądarce bez kodera wideo prezentacja jest pomijana z komunikatem „Ta przeglądarka nie może zapisywać wideo”."
       ]
     }
   ],

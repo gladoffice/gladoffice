@@ -89,7 +89,7 @@
       "h2": "Opslaan en exporteren",
       "paragraphs": [
         "Bestand › PDF exporteren en Afdrukken schrijven de pagina's exact zoals het paginavoorbeeld ze toont.",
-        "De bladwijzers in de PDF volgen Kop 1 tot en met Kop 6, ingesprongen per niveau. De PDF opent met de bladwijzers zichtbaar. Koppen in tabellen, tekstvakken, kopteksten of voetteksten krijgen geen bladwijzer. Zet in Batchconversie onder Instellingen de optie **Bladwijzers van koppen** uit om ze weg te laten.",
+        "De bladwijzers in de PDF volgen Kop 1 tot en met Kop 6, ingesprongen per niveau. De PDF opent met de bladwijzers zichtbaar. Koppen in tabellen, tekstvakken, kopteksten of voetteksten krijgen geen bladwijzer. Zet in Bulkconversie onder Instellingen de optie **Bladwijzers van koppen** uit om ze weg te laten.",
         "Een SVG-afbeelding wordt opgeslagen zoals Word dat doet: de tekening met een PNG-kopie voor oudere programma's. Een geanimeerde SVG wordt stilstaand weergegeven.",
         "Alleen Word-indelingen behouden het wachtwoord. Sla je een beveiligd bestand op in een ander formaat, dan heeft de kopie geen wachtwoord. De app meldt dit."
       ]

@@ -63,7 +63,7 @@
     {
       "h2": "Meerdere presentaties tegelijk",
       "paragraphs": [
-        "Batchconversie maakt dezelfde video zonder het dialoogvenster. In **Instellingen** › **Video** kun je resolutie (720p of 1080p, de hoogte van de video), framesnelheid (30 of 60 fps) en kwaliteit (Gemiddeld, Hoog of Zeer hoog; Hoog is de waarde van het exportdialoogvenster) instellen. Dia's zonder eigen tijdsinstelling blijven 5 seconden in beeld. In een browser zonder video-encoder wordt de presentatie overgeslagen met de melding ‘Deze browser kan geen video wegschrijven’."
+        "Bulkconversie maakt dezelfde video zonder het dialoogvenster. In **Instellingen** › **Video** kun je resolutie (720p of 1080p, de hoogte van de video), framesnelheid (30 of 60 fps) en kwaliteit (Gemiddeld, Hoog of Zeer hoog; Hoog is de waarde van het exportdialoogvenster) instellen. Dia's zonder eigen tijdsinstelling blijven 5 seconden in beeld. In een browser zonder video-encoder wordt de presentatie overgeslagen met de melding ‘Deze browser kan geen video wegschrijven’."
       ]
     }
   ],
