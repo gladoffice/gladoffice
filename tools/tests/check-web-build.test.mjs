@@ -1304,25 +1304,15 @@ test("the engine chunk the preview worker loads reaches no chunk that touches th
   try {
     mkdirSync(join(dist, 'assets'))
     const write = (file, text) => writeFileSync(join(dist, file), text)
-    write('assets/engine.js', 'import{a}from"./data.js";import"./links.js";export const e=1')
+    write('assets/engine.js', 'import{a}from"./data.js";import"./links.js";export const e=a')
     write('assets/data.js', 'export const a=1')
+    write('assets/links.js', 'export const link=()=>document.createElement("link")')
+    const report = { modules: { 'assets/engine.js': ['packages/stylepick/src/engine/apply.ts'] } }
+    assert.deepEqual(engineWorkerLoadErrors(report, dist), [])
     write('assets/links.js', 'document.createElement("link")')
-    const report = (polyfillIn) => ({
-      modules: {
-        'assets/engine.js': ['packages/stylepick/src/engine/apply.ts'],
-        'assets/data.js': ['apps/web/src/stylepick-data.ts'],
-        'assets/links.js': [
-          'apps/web/src/site-links.ts',
-          ...(polyfillIn ? ['virtual:vite/modulepreload-polyfill.js'] : []),
-        ],
-      },
-    })
-    assert.deepEqual(engineWorkerLoadErrors(report(false), dist), [])
-    // da3da37574: the engine chunk reached Vite's modulepreload polyfill, which reads
-    // `document` as it loads, and every preview in the worker failed
     assert.match(
-      engineWorkerLoadErrors(report(true), dist).join(),
-      /assets\/engine\.js .*assets\/links\.js.*modulepreload polyfill/,
+      engineWorkerLoadErrors(report, dist).join(),
+      /assets\/engine\.js .*document is not defined[^]*links\.js/,
     )
   } finally {
     rmSync(dist, { recursive: true, force: true })

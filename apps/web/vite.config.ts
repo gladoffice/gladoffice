@@ -25,6 +25,7 @@ import { workspaceAliases } from './config/workspace-aliases'
 import { ownLucideIcons } from './config/own-lucide-icons'
 import { fluentIconsWithoutSizes } from './config/fluent-icons-without-sizes'
 import { mediabunnyWithoutNode } from './config/mediabunny-without-node'
+import { svelteInWorkers } from './config/svelte-in-workers'
 import { dracoGltfOnly } from './config/draco-gltf-only'
 import { webBoundary } from './config/web-boundary'
 import { captureWorkerGraph } from './config/capture-worker-graph'
@@ -92,6 +93,7 @@ export default defineConfig(({ command }) => ({
     localSites(repoRoot),
     translationsPlugin(),
     svelte(),
+    svelteInWorkers(),
     // the build does not depend on its folder (docs/spec/quality.md, Budgets; svelte.config.js)
     relativeHeadHash(repoRoot),
     ...gladofficePdf(),

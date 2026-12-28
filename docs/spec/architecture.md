@@ -974,7 +974,7 @@ deployed` (`tools/tests/check-deploy.test.mjs`), `the apps are never built spars
   `…_IMAGES_URL`, `…_FONTS_URL`, `…_MUSIC_URL`), the sparse mark, the feature switches and
   each kind's editor entry (`editorSources`). Each plugin is a module of its own under
   `apps/web/config/`, named after it (`web-boundary.ts`, `own-lucide-icons.ts`,
-  `mediabunny-without-node.ts`, `draco-gltf-only.ts`, `capture-worker-graph.ts`,
+  `mediabunny-without-node.ts`, `svelte-in-workers.ts`, `draco-gltf-only.ts`, `capture-worker-graph.ts`,
   `retire-service-worker-in-dev.ts`, `production-preview-headers.ts`, `static-output.ts`, …);
   so are the shared-library chunks (`shared-library-chunk.ts`, `output.manualChunks`) and
   the workspace aliases (`workspace-aliases.ts`). A new lazy module joins an existing chunk
