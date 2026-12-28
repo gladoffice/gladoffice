@@ -1,6 +1,6 @@
 {
   "$comment": "The release tag that carries each system's desktop packages, null until it has shipped; set after a desktop release (docs/RELEASE.md, step 7; docs/spec/shell.md, Install).",
-  "linux": "v1.0.0-alpha.0.dev.7",
-  "windows": "v1.0.0-alpha.0.dev.7",
+  "linux": "v1.0.0-alpha.0.dev.8",
+  "windows": "v1.0.0-alpha.0.dev.8",
   "macos": null
 }
