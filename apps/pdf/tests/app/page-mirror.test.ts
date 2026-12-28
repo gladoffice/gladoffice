@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-import '../engine/helpers/pdfium';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createMirror, type MirrorRequest } from '@/engine/pdfium/mirror';
 import { makeFixture } from '../engine/helpers/fixtures';
@@ -42,6 +41,8 @@ const sent = (type: MirrorRequest['type'], page?: number) =>
   ).length;
 
 async function load() {
+  // after vi.resetModules, so that the modules loaded next get the WASM file
+  await import('../engine/helpers/pdfium');
   const { documentStore } = await import('@/app/stores/documentStore');
   const mirror = await import('@/app/render/pageMirror');
   const { renderPage } = await import('@/engine/pdfium/render');

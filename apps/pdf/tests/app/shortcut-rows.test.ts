@@ -7,6 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { zoomKey, type ZoomKey } from '@gladoffice/ui/zoom-keys';
 import { en } from '@/locales/en';
 import { navigationAction } from '@/app/view/keyboard-navigation';
 import { GROUPS, PDF_SHORTCUT_ROWS } from '@/app/shortcuts/rows';
@@ -28,18 +29,32 @@ type Evidence =
   /** F6, the shell's key between the top bar and the editor */
   | { region: string }
   /** the page keys: navigationAction acts on the key */
-  | { nav: KeyboardEventInit };
+  | { nav: KeyboardEventInit }
+  /** the zoom keys: zoomKey names the zoom */
+  | { zoom: KeyboardEventInit; is: ZoomKey };
 
 const EVIDENCE: Record<string, Evidence[]> = {
   open: [{ shell: "key === 'o'" }],
   save: [{ shell: "key === 's'" }, { editor: "case 's':" }],
   'save-as': [{ shell: 'requestSave(tab, event.shiftKey)' }],
   print: [{ viewer: "mod && letterKey(e) === 'p'" }],
-  'zoom-in': [{ viewer: "mod && (e.key === '=' || e.key === '+')" }],
-  'zoom-out': [{ viewer: "mod && e.key === '-'" }],
-  'fit-page': [{ viewer: "mod && !e.altKey && e.key === '0'" }],
-  'fit-width': [{ viewer: "if (e.code === 'Digit0') view.setZoomMode('fit-width')" }],
-  'actual-size': [{ viewer: 'else view.setZoom(1)' }],
+  'zoom-in': [
+    { viewer: "zoom === 'in') view.zoomIn()" },
+    { zoom: { key: '+', ctrlKey: true }, is: 'in' },
+  ],
+  'zoom-out': [
+    { viewer: "zoom === 'out') view.zoomOut()" },
+    { zoom: { key: '-', ctrlKey: true }, is: 'out' },
+  ],
+  'fit-page': [{ viewer: ": 'fit-page')" }, { zoom: { key: '0', ctrlKey: true }, is: 'fit' }],
+  'fit-width': [
+    { viewer: "zoom === 'fitWidth' ? 'fit-width'" },
+    { zoom: { code: 'Digit0', ctrlKey: true, altKey: true }, is: 'fitWidth' },
+  ],
+  'actual-size': [
+    { viewer: "zoom === 'actual') view.setZoom(1)" },
+    { zoom: { code: 'Digit1', ctrlKey: true, altKey: true }, is: 'actual' },
+  ],
   find: [{ viewer: "mod && letterKey(e) === 'f'" }],
   page: [{ nav: { key: 'ArrowLeft' } }, { nav: { key: 'ArrowRight' } }],
   screen: [
@@ -77,6 +92,8 @@ function holds(evidence: Evidence): boolean {
   if ('shell' in evidence) return shell.includes(evidence.shell);
   if ('search' in evidence) return search.includes(evidence.search);
   if ('region' in evidence) return region.includes(evidence.region);
+  if ('zoom' in evidence)
+    return zoomKey(new KeyboardEvent('keydown', evidence.zoom)) === evidence.is;
   const event = new KeyboardEvent('keydown', evidence.nav);
   return (
     navigationAction(event, {

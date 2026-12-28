@@ -77,7 +77,8 @@ export async function scoreFile(input: Uint8Array, identity: ScoreIdentity): Pro
 export function sameNotes(a: MusicDoc, b: MusicDoc): boolean {
   // words are not notes: their lyric versions are named by the library, not the source; nor
   // are kept MusicXML elements (`extra`) or a written name that is not the key's (`spelled`),
-  // which an older piece does not have; nor are
+  // which an older piece does not have; nor is the wording of a hairpin (`hairpinText`), which
+  // an older import kept from a mark that lost to another; nor are
   // track ids, which a MusicXML import writes as track1, track2… (MusicXML pack, Tracks matched
   // in order)
   const notes = (doc: MusicDoc) => {
@@ -90,7 +91,9 @@ export function sameNotes(a: MusicDoc, b: MusicDoc): boolean {
           Object.fromEntries(
             Object.entries(bar.notes).map(([track, events]) => [
               order.get(track) ?? `?${track}`,
-              events.map(({ lyric: _, extra: _x, spelled: _s, ...event }) => event),
+              events.map(
+                ({ lyric: _, extra: _x, spelled: _s, hairpinText: _h, ...event }) => event,
+              ),
             ]),
           ),
         ),
