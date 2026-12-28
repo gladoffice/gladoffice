@@ -181,3 +181,42 @@ test('clicking the table handle highlights every cell', async ({ page }) => {
   await handle.click()
   for (let cell = 0; cell < 4; cell++) await expect.poll(() => cellOverlay(cell)).toBe(dragged)
 })
+
+test('a line typed in a nested table is a paragraph of its own, and the comment stays on the line above', async ({
+  page,
+}, testInfo) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const run = (text: string) => `<w:r><w:t>${text}</w:t></w:r>`
+  const table = (cell: string) =>
+    `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="6000"/></w:tblGrid><w:tr><w:tc>${cell}</w:tc></w:tr></w:tbl>`
+  const commented = `<w:commentRangeStart w:id="0"/>${run('Mine')}<w:commentRangeEnd w:id="0"/>`
+  const bytes = await buildDocx({
+    bodyXml: table(table(`<w:p>${commented}</w:p><w:p>${run('Last')}</w:p>`) + '<w:p/>') + '<w:p/>',
+  })
+  await dropFile(
+    page,
+    'Nested.docx',
+    Buffer.from(bytes),
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  )
+  const frame = await editor(page, 'docs')
+  const line = frame
+    .locator('.editor-scroll .tiptap table table')
+    .getByText('Mine', { exact: true })
+  await line.click()
+  await page.keyboard.press('End')
+  await page.keyboard.press('Enter')
+  await page.keyboard.type('Typed')
+  await expect(frame.locator('.editor-scroll .tiptap table table')).toContainText('Typed')
+  const saved = await saveDownload(page, testInfo, 'nested.docx')
+  const xml = strFromU8(unzipSync(saved.bytes)['word/document.xml']!)
+  const lines = [...xml.matchAll(/<w:p[ >](?:(?!<\/w:p>).)*<\/w:p>/gs)].map(([p]) => p)
+  const holding = (text: string) => lines.filter((p) => p.includes(`>${text}<`))
+  expect(holding('Mine')).toHaveLength(1)
+  expect(holding('Mine')[0]).toMatch(/commentRangeStart.*Mine.*commentRangeEnd/s)
+  expect(holding('Typed')).toHaveLength(1)
+  expect(holding('Typed')[0]).not.toContain('comment')
+  expect(xml.indexOf('Mine')).toBeLessThan(xml.indexOf('Typed'))
+  expect(xml.indexOf('Typed')).toBeLessThan(xml.indexOf('Last'))
+})
