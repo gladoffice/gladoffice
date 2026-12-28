@@ -452,20 +452,22 @@ reports exist (7 days):
 node tools/ci/e2e-shard.mjs --measure <run id>   # rewrites tools/ci/e2e-times.json
 ```
 
-Release suite (lite), run 51378535232 of 2026-12-23 (148 min), in minutes a job, and what the
-changes of that day should make of it:
+Release suite (lite), runs 52195324061 and 52245186681 of 2026-12-28, in minutes a job. A whole
+run took 185 minutes with other runs beside it (the 9.9 GB build is uploaded as one artifact):
 
-| Job                                                      | Measured                 | Now (calculated) |
-| -------------------------------------------------------- | ------------------------ | ---------------- |
-| `build`, before every job that tests it                  | 21, 6 of them the upload | 16-21            |
-| `sites`, renders from nothing / kept                     | 120 / 27                 | 27               |
-| `linux` Chromium: 165 min of tests                       | 21-35 in 8 shards        | 34 in 6          |
-| `linux` Firefox: 249 min                                 | 29-52 in 8               | 37 in 8          |
-| `linux` WebKit: 317 min                                  | 26-72 in 8               | 38 in 10         |
-| `windows-shards` Chromium: 184 min                       | 25-48 in 8               | 35 in 8          |
-| of which setup and the build's download, Linux / Windows | 6 / 12                   | the same         |
-| `visual-diff`, `render-harness`, `os-build-windows`      | 39, 30, 39               | the same         |
-| `load-sensitive`, after the shards                       | 5-7                      | the same         |
+| Job                                               | Minutes |
+| ------------------------------------------------- | ------- |
+| `build`, before every job that tests it           | 18      |
+| `sites`, with the renders kept (120 from nothing) | 23-29   |
+| `linux` Chromium, 6 shards                        | 29-56   |
+| `linux` Firefox, 8 shards                         | 39-72   |
+| `linux` WebKit, 10 shards                         | 30-61   |
+| `windows-shards` Chromium, 8 shards               | 34-55   |
+| `visual-diff`                                     | 38-41   |
+| `render-harness`                                  | 36-51   |
+| `os-build-windows`                                | 19-35   |
+| `site-modes`                                      | 12-19   |
+| `load-sensitive`, after the shards                | 4-16    |
 
 The jobs after the build take about 1,240 minutes together: two waves on 20 runners, longer
 beside other runs (the push tier, the Desktop suite and the web release build share the 20).
