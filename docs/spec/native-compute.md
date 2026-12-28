@@ -40,7 +40,7 @@ batch) need no native code and run in every build.
 ```text
 {
   "version": 1,
-  "onnx": { "providers": ["cpu", "cuda", "directml", "coreml"], "unorm8": true } | null,
+  "onnx": { "providers": ["cpu", "cuda", "directml"], "unorm8": true } | null,
   "sheets": true | false,
   "libreoffice": { "path": "/usr/bin/soffice", "version": "25.8.2" } | null,
   "ocr": { "version": "5.5.1", "library": "bundled" | "system", "langs": ["eng"] } | null,
@@ -111,7 +111,7 @@ Upscale) and from the `denoise` pack through a local stand-in for our site; noth
 downloaded from anyone else.
 
 - `the probe lists what the package’s libraries give on this system`: `directml` on Windows
-  where `DirectML.dll` is there (`cpu` alone where it is not), `coreml` on macOS, `cpu` last,
+  where `DirectML.dll` is there (`cpu` alone where it is not), `cpu` alone on Linux and macOS,
   and the bundled Tesseract
 - for Remove Background, Smart Upscale and Smart Denoise each: `runs in the native ONNX
 Runtime`, `finishes on WebAssembly when a native run fails`, `runs on WebAssembly when no
@@ -122,7 +122,7 @@ provider opens the model`, and `gives its result with this system's own GPU prov
   does, on `PATH`; Linux is the control). The conversion itself needs the converter package,
   which the check builds do not carry
 
-A model on a real GPU through DirectML or Core ML is proven only where the log names that
+A model on a real GPU through DirectML is proven only where the log names that
 provider.
 
 ## Opt-out
@@ -313,11 +313,14 @@ display ([desktop-electron.md](desktop-electron.md#owner-decisions-2026-12-10), 
   WASM.
 - **Providers.** CUDA's own libraries (cudart, cuBLAS, cuDNN) are never bundled. The caps
   part lists the providers that may work, in the order a load tries them:
-  `{ "providers": ["cuda"?, "directml"?, "coreml"?, "cpu"] }`, `cpu` always last. `cuda`
+  `{ "providers": ["cuda"?, "directml"?, "cpu"] }`, `cpu` always last. `cuda`
   is listed when the loaded ONNX Runtime has the CUDA provider and (on Linux) the system
   opens NVIDIA's `libcudart.so.13` and `libcublas.so.13`; `directml` when the runtime has
   the DirectML provider and `DirectML.dll` loads (the app's own copy if shipped, else
-  Windows' own); `coreml` when the runtime has it. A DirectML session runs without memory
+  Windows' own). Core ML is not listed (2026-12-28): on GitHub's Apple silicon Mac it
+  refused the Smart Upscale model, and it opened the Smart Denoise model and answered a
+  picture rougher than the noisy one without an error, which no fallback sees; macOS keeps
+  the web paths (WebGPU, WebAssembly). A DirectML session runs without memory
   patterns and sequentially, as that provider requires. On Windows the app's `DirectML.dll`
   (when shipped) and the runtime are loaded first with `LoadLibraryExW` and
   `LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS`, so their own imports
@@ -337,7 +340,7 @@ display ([desktop-electron.md](desktop-electron.md#owner-decisions-2026-12-10), 
   (default: the caps list's order). The first provider that opens the model wins; one that
   fails to register or to open the model is skipped, so the answer names the one that runs.
 - Answer: bytes, the UTF-8 JSON below (every command answers bytes, which `invokeNative`
-  reads), with `provider` one of `cuda`, `directml`, `coreml`, `cpu` and a dynamic
+  reads), with `provider` one of `cuda`, `directml`, `cpu` and a dynamic
   dimension as `-1`:
 
   ```text

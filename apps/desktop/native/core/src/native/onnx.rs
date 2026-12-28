@@ -62,18 +62,18 @@ fn providers() -> Option<&'static [&'static str]> {
             Some(provider_list(
                 has(&ep::CUDA::default()) && cuda_runtime_present(),
                 has(&ep::DirectML::default()) && directml_present(),
-                has(&ep::CoreML::default()),
             ))
         })
         .as_deref()
 }
 
 /// The caps list: the runtime's providers whose own libraries open, GPUs first, CPU last.
-fn provider_list(cuda: bool, directml: bool, coreml: bool) -> Vec<&'static str> {
+/// Core ML is left out: it opened the Smart Denoise model and answered a wrong picture without
+/// an error (docs/spec/native-compute.md).
+fn provider_list(cuda: bool, directml: bool) -> Vec<&'static str> {
     [
         ("cuda", cuda),
         ("directml", directml),
-        ("coreml", coreml),
         ("cpu", true),
     ]
     .into_iter()
@@ -167,7 +167,6 @@ fn dispatch(provider: &str) -> Option<ExecutionProviderDispatch> {
     Some(match provider {
         "cuda" => ep::CUDA::default().build(),
         "directml" => ep::DirectML::default().build(),
-        "coreml" => ep::CoreML::default().build(),
         _ => return None,
     })
 }
