@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "Zvuk tak, jak se dekóduje, bez dalších ztrát."
+      "text": "Dekódovaný zvuk ve zvolené bitové hloubce."
     },
     {
       "text": "Vzorkovací frekvence souboru Ogg Vorbis; Ogg Opus se dekóduje při 48 kHz."

@@ -40,7 +40,7 @@
   ],
   "changes": [
     {
-      "text": "Nur fünf Kopffelder werden geschrieben. Bcc, Reply-To, Message-ID und der Antwortverlauf entfallen."
+      "text": "Bis zu fünf Kopffelder der Nachricht werden kopiert. Bcc, Reply-To, Message-ID und der Antwortverlauf werden nicht übernommen."
     },
     {
       "text": "Outlook-spezifische Daten wie Kategorien, Kennzeichnungen und Nachverfolgungstermine bleiben nicht erhalten."

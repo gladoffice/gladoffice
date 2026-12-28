@@ -32,7 +32,7 @@
     {
       "glyph": "presentation",
       "title": "Modo do apresentador",
-      "text": "Apresentar mostra o slide atual e o próximo, suas notas, o número do slide e o tempo decorrido, enquanto o público vê os slides em uma segunda janela."
+      "text": "Uma nova janela mostra o slide atual e o próximo, suas notas, o número do slide e o tempo decorrido, enquanto o público vê os slides na janela original."
     },
     {
       "glyph": "pen-tool",
@@ -72,7 +72,7 @@
     {
       "glyph": "message-square-text",
       "title": "Imagens, comentários e o recurso Localizar e substituir",
-      "text": "Deixe comentários nos slides e localize ou substitua texto em toda a apresentação. A barra de ferramentas da imagem oferece **Remover fundo**: a remoção com um clique identifica o assunto com o modelo de IA U²-Net, executado no dispositivo (cerca de 5 MB, baixados uma vez do próprio site do GladOffice). **Editar imagem** abre o [aplicativo Imagem](apps/image) sobre o slide."
+      "text": "Deixe comentários nos slides e localize ou substitua texto em toda a apresentação. A barra de ferramentas da imagem oferece **Remover fundo**: a remoção com um clique identifica o assunto com o modelo de IA U²-Net, executado no dispositivo (cerca de 5 ou 7 MB, baixados uma vez do próprio site do GladOffice). **Editar imagem** abre o [aplicativo Imagem](apps/image) sobre o slide."
     },
     {
       "glyph": "shield-check",
@@ -105,7 +105,7 @@
   "faq": [
     {
       "q": "O modo do apresentador precisa de duas telas?",
-      "a": "Não, mas foi feito para elas. A visão do público abre em uma janela própria, que você arrasta para o projetor e onde pressiona F para tela cheia."
+      "a": "Não, mas foi feito para elas. Suas notas abrem em uma nova janela. Leve a janela original para o projetor e pressione F nela para tela cheia."
     },
     {
       "q": "O público pode digitar números em um slide?",

@@ -44,7 +44,7 @@
       "text": "Liczby, `true` i `false` stają się zwykłym tekstem, ponieważ CSV nie ma typów."
     },
     {
-      "text": "Liczby całkowite dłuższe niż 15 lub 16 cyfr tracą końcowe cyfry, ponieważ JSON jest czytany jako liczby JavaScript."
+      "text": "Liczby całkowite o 16 lub więcej cyfrach mogą zostać zaokrąglone."
     },
     {
       "text": "Plik to UTF-8 bez znacznika kolejności bajtów, z przecinkami i końcami wierszy LF."

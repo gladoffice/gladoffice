@@ -18,7 +18,7 @@
         },
         {
           "title": "Ověřte připojení",
-          "text": "Tlačítko **Otestovat připojení** odešle jeden malý požadavek a srozumitelně oznámí, jestli klíč funguje, jestli je model dostupný a jestli umí číst obrázky."
+          "text": "Tlačítko **Otestovat připojení** odešle jeden malý požadavek, někdy dva. Zkontroluje klíč a model a může také sdělit, jestli model umí číst obrázky."
         },
         {
           "title": "Rozhodněte, zda klíč uložit",
@@ -53,7 +53,7 @@
     {
       "h2": "Co se odesílá a kdy",
       "paragraphs": [
-        "Poskytovatele kontaktují přímo z vašeho zařízení jen tlačítka **Odeslat** v panelu AI a **Otestovat připojení**. Otevřením panelu, přepnutím karty ani změnou jazyka se nic neodešle. Poskytovatel může každý požadavek zpoplatnit."
+        "Tlačítka **Odeslat** v panelu AI, **Otestovat připojení** a **Použít toto nastavení** kontaktují vašeho poskytovatele přímo z vašeho zařízení. Otevřením panelu, přepnutím karty ani změnou jazyka se nic neodešle. Poskytovatel může každý požadavek zpoplatnit."
       ],
       "list": [
         {

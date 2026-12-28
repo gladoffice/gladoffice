@@ -11,11 +11,11 @@
     },
     {
       "label": "Imej terbesar",
-      "text": "4096 px pada sisi lebih panjang. Imej yang lebih besar dikecilkan apabila dibuka."
+      "text": "Chrome dan Edge desktop membenarkan sehingga 8192 px setiap sisi dan 50 megapiksel kesemuanya. Di tempat lain hadnya 4096 px setiap sisi. Imej yang lebih besar dikecilkan apabila dibuka."
     },
     {
       "label": "Imej baharu",
-      "text": "Tetapkan lebar dan tinggi pada kad permulaan (sehingga 4096 px atau pilih satu daripada lima pratetap) dan pilih latar putih atau lutsinar."
+      "text": "Tetapkan lebar dan tinggi pada kad permulaan (sehingga had di atas, atau pilih satu daripada lima pratetap) dan pilih latar putih atau lutsinar."
     },
     {
       "label": "Zum",
@@ -60,7 +60,7 @@
     {
       "glyph": "scissors",
       "title": "Alih keluar latar belakang",
-      "text": "**Imej › Alih keluar latar belakang…** membuka dialog. **Buang dengan satu klik** mencari subjek menggunakan model terbina dalam (U²-Net) dan membuang selebihnya. **Mengikut warna** membuang warna yang anda klik, tanpa model. Potongan itu mengekalkan resolusi penuh lapisan. **Pilih › Pilih subjek** menggunakan model yang sama untuk membuat pilihan, bukan memotong."
+      "text": "**Imej › Alih keluar latar belakang…** membuka dialog. **Alih keluar sekali klik** mencari subjek menggunakan model terbina dalam (U²-Net) dan membuang selebihnya. **Mengikut warna** membuang warna yang anda klik, tanpa model. Potongan itu mengekalkan resolusi penuh lapisan. **Pilih › Pilih subjek** menggunakan model yang sama untuk membuat pilihan, bukan memotong."
     },
     {
       "glyph": "scan-text",
@@ -134,19 +134,19 @@
           "text": "[JPEG](formats/jpg), [WebP](formats/webp) dan [AVIF](formats/avif) menawarkan Kualiti dari 1 hingga 100, dengan nilai awal 90 atau 60 bagi AVIF. JPEG disimpan dengan latar putih kerana tidak menyokong ketelusan. WebP juga mempunyai pilihan **Tanpa kehilangan**."
         },
         {
-          "text": "AVIF dan WebP tanpa kehilangan menggunakan pengekod GladOffice dalam setiap pelayar. WebP yang dimampatkan dengan kehilangan data menggunakan pengekod pelayar."
+          "text": "AVIF dan WebP tanpa kehilangan ditulis dengan pengekod terbina dalam dalam setiap pelayar; WebP dengan kehilangan data menggunakan pengekod pelayar."
         },
         {
-          "text": "Apabila anda menyimpan dalam format [PSD](formats/psd), semua unsur ini ditulis semula: teks sebagai lapisan teks Photoshop dan bentuk sebagai lapisan bentuk vektor, berserta salinan dengan semua lapisan digabungkan untuk program lain. Bayang teks hanya disimpan dalam pikselnya. Apabila teks dibuka semula, bayang itu tidak lagi tersedia sebagai tetapan. Selain PSD dan GIF, semua format menyimpan imej seperti yang anda lihat dengan menggabungkan semua lapisan menjadi satu."
+          "text": "Apabila anda menyimpan dalam format [PSD](formats/psd), semua unsur ini ditulis semula: teks sebagai lapisan teks Photoshop dan bentuk sebagai lapisan bentuk vektor, berserta salinan dengan semua lapisan digabungkan untuk program lain. Bayang teks hanya disimpan dalam pikselnya. Apabila teks dibuka semula, bayang itu tidak lagi tersedia sebagai tetapan. GIF, PNG dan WebP boleh mengekalkan animasi. Format lain menggabungkan semua lapisan imej."
         },
         {
-          "text": "[GIF](formats/gif) mengekalkan tempoh paparan bingkai dan bilangan ulangan animasi, dengan 16 hingga 256 warna setiap bingkai dan pilihan resap warna. Imej berlapisan biasa menjadi GIF berulang, dengan satu bingkai bagi setiap lapisan yang kelihatan. Fail › Eksport lapisan sebagai imej… menyimpan setiap lapisan sebagai PNG dalam satu ZIP."
+          "text": "[GIF](formats/gif) mengekalkan tempoh paparan bingkai dan bilangan ulangan animasi, dengan 16 hingga 256 warna setiap bingkai dan pilihan resap warna. Menyimpan GIF pegun menggabungkan lapisannya kecuali anda menetapkan tempoh bingkai. Fail › Eksport lapisan sebagai imej… menyimpan setiap lapisan imej sebagai PNG dalam satu ZIP."
         },
         {
           "text": "[TIFF](formats/tiff) tidak dimampatkan melainkan anda memilih LZW atau Deflate di bawah **Mampatan**."
         },
         {
-          "text": "[ICO](formats/ico) mengandungi imej pada 16, 32, 48 dan 256 px, setiap satu dimuatkan ke segi empat sama. [BMP](formats/bmp) ialah 32 bit tanpa mampatan. TGA ialah 32 bit, atau 24 bit tanpa ketelusan, dikodkan dengan pengekodan panjang larian."
+          "text": "Secara lalai, [ICO](formats/ico) mengandungi imej pada 16, 32, 48 dan 256 px, setiap satu dimuatkan ke segi empat sama. [BMP](formats/bmp) ialah 32 bit tanpa mampatan. TGA ialah 32 bit, atau 24 bit tanpa ketelusan, dikodkan dengan pengekodan panjang larian."
         }
       ]
     },
@@ -162,7 +162,7 @@
       "h2": "Sokongan pelayar",
       "list": [
         {
-          "text": "HEIC dibuka dalam Safari, dan dalam Chrome atau Edge pada Windows atau macOS. Firefox dan kebanyakan pelayar Linux tidak dapat membukanya."
+          "text": "HEIC dibuka dalam Safari, dan dalam Chrome atau Edge pada Windows atau macOS yang menyokong HEVC. Firefox dan kebanyakan pelayar Linux tidak dapat membukanya."
         },
         {
           "text": "Safari tiada pengekod WebP, jadi Simpan Sebagai tidak menyenaraikan WebP dalam pelayar itu. WebP yang anda sunting disimpan sebagai PNG dalam folder yang sama dengan fail asal."
@@ -171,7 +171,7 @@
           "text": "JPEG XL hanya boleh dibuka jika pelayar dapat menyahkodnya. Buat masa ini, Safari, Chrome dan Firefox versi semasa menyokong format ini."
         },
         {
-          "text": "Isian AI dan Buang dengan satu klik menggunakan kad grafik melalui WebGPU jika disokong oleh pelayar. Jika tidak, kedua-duanya menggunakan WebAssembly yang lebih perlahan."
+          "text": "Isian AI dan Alih keluar sekali klik menggunakan kad grafik melalui WebGPU jika disokong oleh pelayar. Jika tidak, kedua-duanya menggunakan WebAssembly yang lebih perlahan."
         }
       ]
     },
@@ -205,11 +205,11 @@
   "faq": [
     {
       "q": "Apakah yang dimuat turun oleh Isian AI, Alih keluar latar belakang dan Kenal pasti teks, dan dari mana?",
-      "a": "Setiap alat memuat turun failnya sekali daripada laman GladOffice sendiri apabila digunakan buat kali pertama. Fail kekal pada peranti anda supaya alat boleh digunakan di luar talian. Buang dengan satu klik memuat turun kira-kira 5 MB (model U²-Net berukuran 2.4 MB dan persekitaran pelaksanaannya). Isian AI memuat turun kira-kira 14 MB bagi model MI-GAN dan persekitaran pelaksanaan yang sama. Kenal pasti teks memuat turun enjin dan fail bahasa pilihan anda, masing-masing sekitar 0.4 hingga 3 MB. Bar kemajuan menunjukkan status muat turun."
+      "a": "Setiap alat memuat turun failnya sekali daripada laman GladOffice sendiri apabila digunakan buat kali pertama. Fail kekal pada peranti anda supaya alat boleh digunakan di luar talian. Alih keluar sekali klik memuat turun kira-kira 5 atau 7 MB (model U²-Net berukuran 2.4 MB dan persekitaran pelaksanaannya). Isian AI memuat turun kira-kira 14 MB bagi model MI-GAN dan persekitaran pelaksanaan yang sama. Kenal pasti teks memuat turun enjin serta fail bahasa untuk bahasa Inggeris dan bahasa pilihan anda. Bar kemajuan menunjukkan status muat turun."
     },
     {
       "q": "Adakah alat AI memerlukan kunci penyedia AI?",
-      "a": "Tidak. Isian AI, Buang dengan satu klik, Pilih subjek dan Kenal pasti teks menjalankan model yang terbina dalam GladOffice pada peranti anda. Pembantu AI ialah ciri berasingan. Ia hanya berfungsi dengan kunci penyedia anda sendiri atau ejen yang anda sambungkan, dan kekal tersembunyi sehingga itu."
+      "a": "Tidak. Isian AI, Alih keluar sekali klik, Pilih subjek dan Kenal pasti teks menjalankan model yang terbina dalam GladOffice pada peranti anda. Pembantu AI ialah ciri berasingan. Ia hanya berfungsi dengan kunci penyedia anda sendiri atau ejen yang anda sambungkan, dan kekal tersembunyi sehingga itu."
     },
     {
       "q": "Bilakah saya patut menggunakan Isian AI dan bukannya Isian sedar kandungan?",

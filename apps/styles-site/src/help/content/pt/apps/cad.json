@@ -48,7 +48,7 @@
     {
       "glyph": "file-output",
       "title": "Salve como SVG, PNG ou PDF",
-      "text": "Salvar Como grava as camadas visíveis, sobre o fundo escolhido, com as cores reais das linhas. O PDF tem uma página vetorial de tamanho A3. O PNG tem 4096 px no lado maior."
+      "text": "Salvar Como grava as camadas visíveis, sobre o fundo escolhido, com as cores reais das linhas. O PDF tem uma página vetorial do comprimento de uma folha A3. O PNG tem 4096 px no lado maior."
     }
   ],
   "sections": [

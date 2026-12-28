@@ -44,17 +44,17 @@
       "text": "L'audio a 24 bit viene codificato come qualsiasi altro: MP3 non ha una profondità in bit da conservare."
     },
     {
-      "text": "Titolo, artista e album vengono copiati nell'MP3; il numero di traccia e l'immagine di copertina no, e un avviso lo segnala."
+      "text": "Titolo, artista, album e numero di traccia vengono copiati nell’MP3. Un avviso segnala che l’immagine di copertina è stata omessa."
     },
     {
-      "text": "Di un FLAC surround si conservano solo i primi due canali."
+      "text": "L’audio surround viene mixato in stereo."
     }
   ],
   "sections": [
     {
       "h2": "La tua libreria musicale",
       "paragraphs": [
-        "Un'app di libreria musicale elenca il nuovo MP3 con titolo, artista e album, ma senza copertina e numero di traccia. Aggiungili di nuovo nell'app."
+        "Un’app di libreria musicale elenca il nuovo MP3 con titolo, artista, album e numero di traccia, ma senza copertina. Aggiungila di nuovo nell’app."
       ]
     }
   ],

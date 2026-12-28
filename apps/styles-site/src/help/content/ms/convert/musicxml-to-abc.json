@@ -44,7 +44,7 @@
   ],
   "changes": [
     {
-      "text": "Nama not ditentukan mengikut tonaliti, jadi ejaan enharmonik seperti G flet dalam tonaliti syap menjadi F syap."
+      "text": "Ejaan not mengikut fail atau tonaliti."
     },
     {
       "text": "Halaju not, tremolo, garis oktaf dan lirik suara kedua pada staf yang sama hilang, dan disenaraikan dalam laporan."
@@ -53,7 +53,7 @@
       "text": "Perubahan tempo beransur-ansur menjadi perubahan tempo pada penghujungnya."
     },
     {
-      "text": "Penjarian, glissando dan sesetengah hiasan yang jarang digunakan dibuang semasa skor dibaca."
+      "text": "Penjarian, glissando dan sesetengah hiasan yang jarang digunakan tidak disertakan dalam fail ABC."
     },
     {
       "text": "Pemisah baris dibuat semula: bar ditulis empat sebaris, suara demi suara. Tataletak dan fon fail tidak dikekalkan."

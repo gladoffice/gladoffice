@@ -37,7 +37,7 @@
       "text": "Il convertitore non elenca ancora ciò che non è stato trasferito."
     },
     {
-      "text": "Dopo Salva con nome, la scheda modifica il DOCX e la cronologia Annulla ricomincia."
+      "text": "Salva con nome scrive una copia. Salva continua ad aggiornare l’RTF originale."
     }
   ],
   "sections": [

@@ -18,7 +18,7 @@
         },
         {
           "title": "Tester la connexion",
-          "text": "**Tester la connexion** envoie une petite requête et indique clairement si la clé fonctionne, si le modèle est disponible et s’il peut lire des images."
+          "text": "**Tester la connexion** envoie une petite requête, parfois deux. Il vérifie la clé et le modèle et peut aussi indiquer si le modèle sait lire des images."
         },
         {
           "title": "Choisir de mémoriser ou non la clé",
@@ -53,7 +53,7 @@
     {
       "h2": "Quelles données sont envoyées et quand",
       "paragraphs": [
-        "Seuls les boutons **Envoyer** du panneau IA et **Tester la connexion** contactent votre fournisseur, directement depuis votre appareil. Ouvrir le panneau, changer d’onglet ou changer de langue n’envoie rien. Le fournisseur peut facturer chaque requête."
+        "**Envoyer** dans le panneau IA, **Tester la connexion** et **Utiliser ces paramètres** contactent votre fournisseur, directement depuis votre appareil. Ouvrir le panneau, changer d’onglet ou changer de langue n’envoie rien. Le fournisseur peut facturer chaque requête."
       ],
       "list": [
         {

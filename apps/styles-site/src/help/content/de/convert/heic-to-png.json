@@ -36,12 +36,12 @@
       "text": "Fotos aus Kacheln, wie iPhones sie speichern, werden in der richtigen Reihenfolge zusammengesetzt."
     },
     {
-      "text": "Pixelgröße bis 4096 Pixel an der längeren Seite. Ein 12-Megapixel-iPhone-Foto (4032 × 3024) behält seine Größe."
+      "text": "Die Pixelgröße, innerhalb der unten genannten Grenzen. Ein 12-Megapixel-iPhone-Foto (4032 × 3024) behält seine Größe."
     }
   ],
   "changes": [
     {
-      "text": "Fotos mit mehr als 4096 Pixeln an der längeren Seite, etwa Aufnahmen mit 48 Megapixeln, werden beim Öffnen auf 4096 Pixel verkleinert."
+      "text": "Große Bilder werden beim Öffnen verkleinert. Chrome und Edge auf dem Desktop: 8192 px pro Seite, insgesamt 50 Megapixel. Anderswo: 4096 px pro Seite."
     },
     {
       "text": "Farben bleiben mit 8 Bit pro Kanal erhalten. Zusätzliche Tiefe eines 10-Bit- oder HDR-Fotos entfällt."

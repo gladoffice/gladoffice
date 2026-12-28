@@ -6,7 +6,7 @@
   "app": "audio",
   "why": {
     "h2": "Pourquoi convertir M4A en WAV",
-    "text": "Les éditeurs audio et vidéo, échantillonneurs et outils de transcription demandent souvent du WAV. La conversion évite aussi d’autres pertes pendant les retouches, car le WAV n’est pas réencodé avec perte à chaque enregistrement."
+    "text": "Les éditeurs audio et vidéo, les échantillonneurs et les outils de transcription demandent souvent du WAV. Vous pouvez modifier et enregistrer un WAV sans nouvelle compression avec perte."
   },
   "steps": [
     {
@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "Le son tel qu’il est décodé, sans suppression supplémentaire."
+      "text": "Le son décodé, à la profondeur de bits que vous choisissez."
     },
     {
       "text": "La fréquence d’échantillonnage indiquée dans le fichier."

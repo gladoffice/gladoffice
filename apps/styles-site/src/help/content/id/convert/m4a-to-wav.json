@@ -6,7 +6,7 @@
   "app": "audio",
   "why": {
     "h2": "Mengapa mengubah M4A ke WAV",
-    "text": "Editor audio dan video, sampler, serta alat transkripsi sering meminta WAV. Mengubah ke WAV juga menghentikan kehilangan tambahan selama mengedit, karena WAV tidak dienkode ulang saat disimpan."
+    "text": "Editor audio dan video, sampler, serta alat transkripsi sering meminta WAV. Anda dapat mengedit dan menyimpan WAV tanpa kompresi lossy sekali lagi."
   },
   "steps": [
     {
@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "Suara sesuai hasil dekode, tanpa ada lagi yang dihilangkan."
+      "text": "Suara hasil dekode pada kedalaman bit pilihan Anda."
     },
     {
       "text": "Laju sampel yang ditulis dalam berkas."

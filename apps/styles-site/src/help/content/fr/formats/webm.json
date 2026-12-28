@@ -41,7 +41,7 @@
           "text": "[L’application Vidéo](apps/video) lit un WebM avec le lecteur du navigateur. Un WebM enregistré dans le navigateur n’a souvent pas de durée dans son en-tête ; l’application la détermine avant lecture."
         },
         {
-          "text": "Enregistre le WebM avec une vidéo VP9, ou VP8 si le navigateur ne sait pas encoder en VP9, et un son Opus ou Vorbis."
+          "text": "Le WebM conserve VP8 ou VP9 quand c’est possible. Sinon, il essaie d’abord VP9. Le son est en Opus ou Vorbis."
         },
         {
           "text": "À l’enregistrement en MP4, l’image VP9, VP8 ou AV1 du WebM est réencodée en H.264. Le son Opus devient de l’AAC."

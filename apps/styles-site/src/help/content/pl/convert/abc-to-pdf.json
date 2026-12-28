@@ -53,7 +53,7 @@
       "text": "Części z `P:` drukują się kolejno według zapisu, każda z nazwą w ramce. Kolejność odtwarzania z nagłówka, np. `AABB`, dotyczy grania, nie druku."
     },
     {
-      "text": "Dyrektywy formatowania (`%%…`), określenia kluczy i podziały wierszy są ignorowane. Aplikacja układa muzykę według naturalnych szerokości taktów."
+      "text": "Dyrektywy formatowania (`%%…`) i podziały wierszy w pliku są ignorowane. Aplikacja układa muzykę według naturalnych szerokości taktów."
     },
     {
       "text": "Pola informacji, np. `O:`, `R:` i `N:`, nie są drukowane. Palcowanie, ozdobniki roll (`~`) i oznaczenia smyczkowania są pomijane. Raport wymienia oba rodzaje pominięć."

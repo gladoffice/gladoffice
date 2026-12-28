@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "El sonido tal como se descodifica, sin eliminar nada más."
+      "text": "El sonido descodificado con la profundidad de bits que elijas."
     },
     {
       "text": "La frecuencia de muestreo de Ogg Vorbis; Ogg Opus se descodifica a 48 kHz."

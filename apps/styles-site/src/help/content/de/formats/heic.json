@@ -49,7 +49,7 @@
       "h2": "Was die App Bild mit HEIC macht",
       "list": [
         {
-          "text": "Sie öffnet das Hauptbild in voller Größe bis zu 4096 px an der längeren Seite, fügt die Kacheln zusammen und wendet Drehung, Spiegelung und Zuschnitt des Fotos an."
+          "text": "Sie öffnet das Hauptbild mit zusammengefügten Kacheln und angewandter Drehung, Spiegelung und Zuschnitt des Fotos. Größengrenzen in Chrome und Edge auf dem Desktop: 8192 px pro Seite, insgesamt 50 Megapixel. Anderswo: 4096 px pro Seite."
         },
         {
           "text": "Sie schreibt kein HEIC. Speichern schreibt eine PNG neben dem Original; Datei › Speichern unter… bietet JPEG und die anderen Formate."

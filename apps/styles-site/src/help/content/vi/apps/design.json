@@ -33,7 +33,7 @@
     {
       "glyph": "image-minus",
       "title": "Xóa nền ảnh",
-      "text": "Chọn **Xóa nền** trên thanh công cụ ảnh hoặc trong menu chuột phải để mở hộp thoại có hai cách. **Xóa bằng một lần bấm** dùng mô hình nhỏ tích hợp (U²-Net) để nhận diện chủ thể và làm trong suốt phần còn lại; **Theo màu** xóa màu bạn bấm, với dung sai có thể chỉnh. Lần đầu xóa bằng một lần bấm, mô hình và môi trường chạy được tải từ trang GladOffice (khoảng 5 MB). Sau đó có thể dùng ngoại tuyến."
+      "text": "Chọn **Xóa nền** trên thanh công cụ ảnh hoặc trong menu chuột phải để mở hộp thoại có hai cách. **Xóa bằng một lần nhấp** dùng mô hình nhỏ tích hợp (U²-Net) để nhận diện chủ thể và làm trong suốt phần còn lại; **Theo màu** xóa màu bạn bấm, với dung sai có thể chỉnh. Lần đầu xóa bằng một lần nhấp, mô hình và môi trường chạy được tải từ trang GladOffice (khoảng 5 hoặc 7 MB). Sau đó có thể dùng ngoại tuyến."
     },
     {
       "glyph": "images",
@@ -80,8 +80,8 @@
     {
       "h2": "Lưu và xuất",
       "paragraphs": [
-        "Mỗi trang trở thành một trang PDF, với kích thước tính theo 96 pixel mỗi inch, để thiết kế A4 hoặc US Letter tạo ra trang có kích thước thực của A4 hoặc Letter. Văn bản là văn bản thật có thể chọn, dùng đúng phông nếu phông nhúng được; nếu không, văn bản trở thành một phần ảnh trang và thông báo nêu tên phông. Liên kết vẫn nhấp được.",
-        "Bản xuất HTML và SVG nhúng các tệp phông cần dùng."
+        "Mỗi trang trở thành một trang PDF, với kích thước tính theo 96 pixel mỗi inch, để thiết kế A4 hoặc US Letter tạo ra trang có kích thước thực của A4 hoặc Letter. Văn bản chọn được, trừ khi bị thành phần khác che hoặc phông của nó không nhúng được. Thông báo nêu tên các phông bị thiếu. Liên kết vẫn nhấp được.",
+        "Bản xuất HTML và SVG nhúng những phông nhúng được và nêu tên các phông còn lại."
       ]
     },
     {

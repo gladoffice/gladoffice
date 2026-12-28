@@ -47,13 +47,13 @@
       "text": "Le durate vengono scritte con i valori notati più grandi, collegati con legature di valore attraverso pulsazioni e stanghette dove necessario."
     },
     {
-      "text": "Un file senza armatura viene scritto in do maggiore. Il MusicXML esportato indica ogni nota dei tasti neri con un diesis, ad esempio la diesis per si bemolle."
+      "text": "Un file senza armatura viene scritto in do maggiore. Le note vengono scritte secondo la tonalità."
     },
     {
-      "text": "Cassa, rullante e charleston del canale batteria vengono scritti come note; le altre percussioni non vengono importate."
+      "text": "Cassa, rullante, charleston, tom, piatti e le altre percussioni vengono scritti come note."
     },
     {
-      "text": "Chiavi, travature e direzioni dei gambi vengono lasciate alla scelta del programma di notazione."
+      "text": "Il file include le chiavi. Travature e direzioni dei gambi vengono lasciate alla scelta del programma di notazione."
     }
   ],
   "sections": [

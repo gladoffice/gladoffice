@@ -48,7 +48,7 @@
           "text": "De map `pages` bevat voor elke pagina een bestand met de achtergrond, het formaat en de elementen van die pagina: tekst, afbeeldingen, vormen, lijnen, groepen, tabellen, grafieken, video, audio, ingesloten inhoud en formulierbesturingselementen."
         },
         {
-          "text": "Afbeeldingen, video en audio staan elk maar één keer in de map `media` in het bestand en nooit als link naar een andere site. Lettertypen worden met hun familienaam aangeduid en niet ingesloten."
+          "text": "Afbeeldingen, video en audio staan elk maar één keer in de map `media` van het bestand, nooit als link naar een andere site. Lettertypen worden met hun familienaam aangeduid. Je kunt ze insluiten bij Opslaan als."
         }
       ]
     },

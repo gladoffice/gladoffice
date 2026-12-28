@@ -44,7 +44,7 @@
       "text": "Números são salvos como valor, não como a célula exibe: `95.5%` vira `0.955`, e `1,200` vira `1200`."
     },
     {
-      "text": "Uma data é número na planilha, então é salva como esse número, a contagem de dias usada pelo Excel."
+      "text": "Uma célula formatada como data é salva como texto, como `2024-01-02`. Um número simples continua sendo número."
     },
     {
       "text": "Células vazias são omitidas do objeto, e uma linha vazia vira `{}`. Um cabeçalho vazio recebe a letra da coluna; um repetido é numerado (`Name 2`)."

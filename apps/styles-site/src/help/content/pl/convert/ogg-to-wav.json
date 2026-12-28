@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "Zdekodowany dźwięk bez dalszego usuwania danych."
+      "text": "Zdekodowany dźwięk w wybranej głębi bitowej."
     },
     {
       "text": "Częstotliwość próbkowania pliku Ogg Vorbis; Ogg Opus jest dekodowany przy 48 kHz."

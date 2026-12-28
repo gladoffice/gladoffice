@@ -41,7 +41,7 @@
       "text": "Setiap halaman memuat gambar desain di bawah teks; Kualitas 1x hingga 3x menetapkan resolusi dan ukuran berkasnya."
     },
     {
-      "text": "Teks dalam font yang tidak bisa ditanam PDF, atau tertutup elemen berikutnya, tetap berada dalam gambar, dan pemberitahuan menyebut font tersebut."
+      "text": "Teks tetap berada dalam gambar jika tertutup elemen lain atau font-nya tidak dapat disematkan. Pemberitahuan menyebut font yang tidak tersedia."
     },
     {
       "text": "Tidak ditambahkan tanda potong atau bleed, dan warna tetap RGB."

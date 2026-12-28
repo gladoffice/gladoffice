@@ -60,13 +60,13 @@
           "text": "WebM lub MP4 zachowuje wymiary wideo, jeśli koder przeglądarki je obsługuje. Jeśli nie, film jest zmniejszany tak, by mieścił się w 1920 × 1080. Po zapisie pojawi się odpowiedni komunikat."
         },
         {
-          "text": "W WebCodecs obraz lub dźwięk zakodowany już kodekiem zgodnym z nowym formatem jest kopiowany bez ponownego kodowania, jeśli zapisany fragment zaczyna się na początku wideo."
+          "text": "Z WebCodecs zapis od początku kopiuje zgodny obraz i dźwięk bez ponownego kodowania. W MP4 dźwięk Opus zwykle staje się AAC."
         },
         {
-          "text": "W przeciwnym razie MP4 używa obrazu H.264 i dźwięku AAC lub Opus, jeśli ani przeglądarka, ani koder w GladOffice nie mogą utworzyć AAC. WebM używa obrazu VP9 lub VP8, jeśli VP9 nie jest kodowany, oraz dźwięku Opus lub Vorbis."
+          "text": "W przeciwnym razie MP4 używa obrazu H.264 i dźwięku AAC lub Opus, jeśli ani przeglądarka, ani koder w GladOffice nie mogą utworzyć AAC. WebM w miarę możliwości zachowuje VP8 lub VP9. W przeciwnym razie najpierw próbuje VP9. Dźwięk to Opus lub Vorbis."
         },
         {
-          "text": "Jeśli przeglądarka nie może kodować dźwięku żadnym kodekiem obsługiwanym przez nowy format, plik zostanie zapisany bez dźwięku i pojawi się komunikat."
+          "text": "Jeśli aplikacja nie może skopiować ani zakodować dźwięku, plik zostanie zapisany bez dźwięku i pojawi się komunikat."
         },
         {
           "text": "Przezroczystość WebM nie jest zachowywana."

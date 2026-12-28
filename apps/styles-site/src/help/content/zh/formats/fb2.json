@@ -44,7 +44,7 @@
           "text": "通过文件 › 另存为保存为EPUB、AZW3、PDF或DOCX，保留标题、作者、语言和文件内部存储的图像。"
         },
         {
-          "text": "仅直接打开`.fb2`。请先在[压缩包应用](apps/archive)中解压`.fb2.zip`；对于`.fbz`，先将其扩展名改为`.zip`再在那里打开。"
+          "text": "打开`.fb2`和`.fbz`文件。`.fb2.zip`请先在[压缩包应用](apps/archive)中解压。"
         },
         {
           "text": "GladOffice不写入FB2。"

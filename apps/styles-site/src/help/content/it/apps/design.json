@@ -33,7 +33,7 @@
     {
       "glyph": "image-minus",
       "title": "Rimuovi lo sfondo di un'immagine",
-      "text": "**Rimuovi sfondo**, nella barra degli strumenti o nel menu contestuale di un’immagine, apre una finestra con due metodi. **Rimozione con un clic** individua il soggetto con un piccolo modello integrato (U²-Net) e rende trasparente il resto. **Per colore** cancella il colore su cui fai clic, con una tolleranza regolabile. La prima rimozione con un clic scarica circa 5 MB dal sito di GladOffice, per il modello e il suo ambiente di esecuzione; quelle successive funzionano anche senza connessione."
+      "text": "**Rimuovi sfondo**, nella barra degli strumenti o nel menu contestuale di un’immagine, apre una finestra con due metodi. **Rimuovi con un clic** individua il soggetto con un piccolo modello integrato (U²-Net) e rende trasparente il resto; **Per colore** cancella il colore su cui fai clic, con una tolleranza. La prima rimozione con un clic scarica circa 5 o 7 MB, il modello e il suo ambiente di esecuzione, dal sito di GladOffice; quelle successive funzionano senza connessione."
     },
     {
       "glyph": "images",
@@ -80,8 +80,8 @@
     {
       "h2": "Salvataggio ed esportazione",
       "paragraphs": [
-        "Ogni pagina diventa una pagina PDF, dimensionata a 96 pixel per pollice, in modo che un progetto A4 o US Letter produca una pagina nelle dimensioni reali del formato A4 o Letter. Il testo è reale e selezionabile nel suo carattere quando questo si può incorporare; altrimenti fa parte dell'immagine della pagina e l'avviso nomina il carattere. I link restano cliccabili.",
-        "Le esportazioni HTML e SVG incorporano i file dei caratteri necessari."
+        "Ogni pagina diventa una pagina PDF, dimensionata a 96 pixel per pollice, in modo che un progetto A4 o US Letter sia una vera pagina A4 o Letter. Il testo è selezionabile, a meno che un altro elemento lo copra o il suo font non possa essere incorporato. L’avviso indica i font mancanti. I link restano cliccabili.",
+        "Le esportazioni HTML e SVG incorporano i font che possono e indicano gli altri."
       ]
     },
     {

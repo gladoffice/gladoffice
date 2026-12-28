@@ -57,7 +57,7 @@
     },
     {
       "q": "Bisakah saya membuka berkas .fbz atau .fb2.zip?",
-      "a": "Tidak langsung. Buka `.fb2.zip` di [aplikasi Arsip](apps/archive), lalu klik dua kali `.fb2` di dalamnya; berkas terbuka di aplikasi E-book, tempat Anda bisa menyimpannya sebagai EPUB. `.fbz` juga berupa ZIP, tetapi GladOffice tidak membuka ekstensi itu: ganti nama salinannya agar berakhiran `.zip` dahulu."
+      "a": "Buka `.fbz` secara langsung. Buka `.fb2.zip` di [aplikasi Arsip](apps/archive), lalu klik dua kali `.fb2` di dalamnya. Simpan sebagai EPUB di aplikasi E-book."
     }
   ],
   "related": [

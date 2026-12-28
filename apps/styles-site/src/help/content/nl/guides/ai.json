@@ -18,7 +18,7 @@
         },
         {
           "title": "Test de verbinding",
-          "text": "**Verbinding testen** verzendt één klein verzoek. Je ziet in gewone taal of de sleutel werkt, of het model beschikbaar is en of het afbeeldingen kan lezen."
+          "text": "**Verbinding testen** verzendt één klein verzoek, soms twee. Het controleert de sleutel en het model en kan ook aangeven of het model afbeeldingen kan lezen."
         },
         {
           "title": "Kies of je de sleutel wilt bewaren",
@@ -53,7 +53,7 @@
     {
       "h2": "Wat er wordt verzonden en wanneer",
       "paragraphs": [
-        "Alleen **Verzenden** in het AI-paneel en **Verbinding testen** maken rechtstreeks vanaf je apparaat contact met je aanbieder. Bij het openen van het paneel, het wisselen van tabblad of het veranderen van de taal wordt niets verstuurd. De aanbieder kan voor elk verzoek kosten in rekening brengen."
+        "**Verzenden** in het AI-paneel, **Verbinding testen** en **Deze instellingen gebruiken** maken rechtstreeks vanaf je apparaat contact met je aanbieder. Bij het openen van het paneel, het wisselen van tabblad of het veranderen van de taal wordt niets verstuurd. De aanbieder kan voor elk verzoek kosten in rekening brengen."
       ],
       "list": [
         {

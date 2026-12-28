@@ -30,7 +30,7 @@
           "text": "O aplicativo para computador verifica no GitHub se há uma nova versão cerca de uma vez por dia. Ele envia apenas o número da própria versão. Você pode desativar a verificação em **Atualizações e armazenamento**."
         },
         {
-          "text": "Após um erro, **Relatar no GitHub** abre, em uma nova aba, um formulário de relato já preenchido e copia o mesmo texto. O texto inclui a versão do aplicativo, o navegador, o idioma e o erro, mas nunca o conteúdo de documentos, nomes de arquivos ou chaves. Nada é enviado até você enviar o relato no GitHub."
+          "text": "Após um erro, **Relatar no GitHub** abre, em uma nova aba, um formulário de relato já preenchido e copia o mesmo texto. O texto inclui a versão do aplicativo, o navegador, o idioma e o erro, mas nunca o conteúdo de documentos, nomes de arquivos ou chaves. Abrir a página envia o relato ao GitHub no endereço. Ao enviar o relato, ele se torna público."
         },
         {
           "text": "Ao usar um agente local ou o prompt copiado, seu agente ou ferramenta de IA se comunica com o próprio provedor, conforme os termos desse provedor. O GladOffice não vê esse tráfego."

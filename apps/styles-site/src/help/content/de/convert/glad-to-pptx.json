@@ -44,7 +44,7 @@
       "text": "Ein Zahlenfeld wird zu einem Textfeld mit seinem Standardwert. Ein berechnetes Ergebnis wird zu einem Textfeld mit dem Ergebnis für diese Standardwerte."
     },
     {
-      "text": "Schriftstärken außer normal und fett werden einer dieser beiden zugeordnet; Schriften werden nicht eingebettet."
+      "text": "Schriftstärken außer normal und fett werden einer dieser beiden zugeordnet. Schriften werden standardmäßig nicht eingebettet. Sie können sie unter Speichern unter einbetten."
     },
     {
       "text": "Die Schreibmaschinenanimation wird zu Wischen, Hochzählen zu Verblassen; Hover- und Scrolleffekte entfallen."

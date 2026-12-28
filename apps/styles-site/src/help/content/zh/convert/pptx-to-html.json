@@ -55,10 +55,10 @@
       "h2": "放映HTML文件",
       "list": [
         {
-          "text": "下一张幻灯片：向右键、Space、PageDown、Enter，或点击页面右侧。"
+          "text": "下一个动画或幻灯片：向右键、Space、PageDown、Enter，或点击页面右侧70%区域。"
         },
         {
-          "text": "上一张幻灯片：向左键、PageUp、Backspace，或点击页面左侧。"
+          "text": "上一张幻灯片：向左键、PageUp、Backspace，或点击页面左侧30%区域。"
         },
         {
           "text": "第一张和最后一张幻灯片：Home和End。全屏：F。"

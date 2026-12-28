@@ -49,7 +49,7 @@
     {
       "glyph": "image-minus",
       "title": "Hintergründe entfernen und Bilder bearbeiten",
-      "text": "Wählen Sie ein Bild und dann Bildformat › **Hintergrund entfernen**. **Mit einem Klick entfernen** erkennt das Motiv mit U²-Net, einem kleinen KI-Modell auf Ihrem Gerät, und macht den Rest transparent. **Nach Farbe** entfernt eine angeklickte Farbe. Das Modell (etwa 5 MB) wird einmal von der GladOffice-Website geladen und funktioniert danach offline. **Bild bearbeiten** öffnet das Bild in der [Bild-App](apps/image) über der Seite."
+      "text": "Wählen Sie ein Bild und dann Bildformat › **Hintergrund entfernen**. **Mit einem Klick entfernen** erkennt das Motiv mit U²-Net, einem kleinen KI-Modell auf Ihrem Gerät, und macht den Rest transparent. **Nach Farbe** entfernt eine angeklickte Farbe. Das Werkzeug lädt einmal etwa 5 oder 7 MB von der GladOffice-Website und funktioniert danach offline. **Bild bearbeiten** öffnet das Bild in der [Bild-App](apps/image) über der Seite."
     },
     {
       "glyph": "highlighter",
@@ -82,13 +82,13 @@
       "h2": "Word-Dateien öffnen",
       "paragraphs": [
         "Die App Dokument berechnet das Seitenlayout selbst in Ihrem Browser. Seitenumbrüche können an anderen Stellen liegen als in Word, meist wenn eine im Dokument genannte Schrift auf Ihrem Gerät fehlt.",
-        "Fehlende Office-Schriften wie Calibri oder Cambria werden durch breitenkompatible Schriften ersetzt. Die Schriftliste zeigt sowohl die auf jedem Computer gleich aussehenden GladOffice-Schriften als auch die Schriften auf Ihrem Gerät."
+        "Für fehlende Schriften wie Calibri und Cambria gibt es Ersatzschriften mit gleicher Breite. Andere Ersatzschriften können in der Breite abweichen. Die Schriftliste zeigt die GladOffice-Schriften, die auf jedem Computer gleich aussehen, und die auf Ihrem Gerät installierten Schriften."
       ]
     },
     {
       "h2": "Speichern und exportieren",
       "paragraphs": [
-        "Datei › PDF exportieren und Drucken schreiben die Seiten genau wie in der Seitenvorschau. Ein Dokument mit 38 Seiten wird auf einem sonst nicht ausgelasteten Computer in etwa fünf Sekunden als PDF exportiert.",
+        "Datei › PDF exportieren und Drucken schreiben die Seiten genau so, wie die Seitenvorschau sie zeigt.",
         "Die PDF-Lesezeichen folgen den Überschriften der Ebenen 1 bis 6 und sind entsprechend verschachtelt. Beim Öffnen sind sie eingeblendet. Überschriften in Tabellen, Textfeldern, Kopf- und Fußzeilen erhalten keine Lesezeichen. Für die Stapelkonvertierung deaktivieren Sie sie unter Einstellungen › **Lesezeichen aus Überschriften**.",
         "Ein SVG-Bild wird wie in Word gespeichert: als Zeichnung mit einer PNG-Kopie für ältere Programme. Animierte SVG-Bilder erscheinen als Standbild.",
         "Nur Word-Formate behalten das Kennwort. Speichern Sie eine geschützte Datei in einem anderen Format, wird sie ohne Kennwort geschrieben. Die App weist darauf hin."

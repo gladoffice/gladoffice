@@ -91,7 +91,7 @@
     {
       "h2": "Salvar e exportar",
       "paragraphs": [
-        "**Para Word** e **Para PowerPoint** primeiro reconhecem o texto em uma cópia temporária de cada página sem texto, no idioma da interface e em inglês, a 300 dpi. No novo arquivo, as palavras reconhecidas substituem as imagens da página; seu PDF não muda. **Para Excel** mantém as páginas digitalizadas como estão.",
+        "**Para Word** e **Para PowerPoint** primeiro reconhecem o texto em uma cópia temporária de cada página que tenha uma imagem, mas não tenha texto, no idioma da interface e em inglês, a 300 dpi. No novo arquivo, as palavras reconhecidas substituem as imagens e os desenhos da página; seu PDF não muda. **Para Excel** mantém as páginas digitalizadas como estão.",
         "A conversão não acessa as fontes instaladas no dispositivo. O novo arquivo referencia fontes comuns do Windows e do Mac, e as linhas podem quebrar em pontos diferentes."
       ]
     },
@@ -131,7 +131,7 @@
     },
     {
       "q": "A remoção de informações sigilosas é segura?",
-      "a": "Sim. Ela remove o texto e as imagens sob a caixa preta do próprio arquivo, em vez de apenas cobri-los. Você pode conferir pesquisando as palavras removidas no PDF salvo. Marcadores, propriedades do documento e arquivos anexados não são alterados; depois de **Aplicar**, uma mensagem informa os locais que ainda contêm as palavras ou que não puderam ser pesquisados. Uma página em que uma marcação toca algo além de texto simples e linhas é transformada em imagem. Um vestígio pode permanecer: uma fonte dentro do PDF mantém o desenho de todas as letras com que veio, então quem examinar o arquivo pode ver quais letras o texto removido usava, mas não as palavras."
+      "a": "Sim. Ela remove o texto e as imagens sob a caixa preta do próprio arquivo, em vez de apenas cobri-los. Olhe o PDF salvo. A pesquisa sozinha não encontra palavras em imagens. Marcadores, propriedades do documento e arquivos anexados não são alterados; depois de **Aplicar**, uma mensagem lista as ocorrências e avisa sobre alguns locais que não puderam ser pesquisados. Uma página em que uma marcação toca algo além de texto simples e linhas é transformada em imagem. Um vestígio pode permanecer: uma fonte dentro do PDF mantém o desenho de todas as letras com que veio, então quem examinar o arquivo pode ver quais letras o texto removido usava, mas não as palavras."
     },
     {
       "q": "A assinatura inserida com Assinar é uma assinatura digital?",

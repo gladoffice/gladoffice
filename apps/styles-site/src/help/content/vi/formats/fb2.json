@@ -44,7 +44,7 @@
           "text": "Lưu dưới dạng EPUB, AZW3, PDF hoặc DOCX qua Tệp › Lưu dưới dạng…, với tiêu đề, tác giả, ngôn ngữ và ảnh lưu trong tệp."
         },
         {
-          "text": "Chỉ mở `.fb2`. Giải nén `.fb2.zip` trong [ứng dụng Tệp nén](apps/archive) trước; đổi đuôi `.fbz` thành `.zip` để mở ở đó."
+          "text": "Mở tệp `.fb2` và `.fbz`. Giải nén `.fb2.zip` trong [ứng dụng Tệp nén](apps/archive) trước."
         },
         {
           "text": "GladOffice không ghi FB2."

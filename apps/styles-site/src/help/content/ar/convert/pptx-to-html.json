@@ -55,10 +55,10 @@
       "h2": "تقديم ملف HTML",
       "list": [
         {
-          "text": "الشريحة التالية: Right arrow أو Space أو Page Down أو Enter أو نقرة على يمين الصفحة."
+          "text": "الحركة أو الشريحة التالية: Right arrow أو Space أو Page Down أو Enter أو نقرة في 70% اليمنى من الصفحة."
         },
         {
-          "text": "الشريحة السابقة: Left arrow أو Page Up أو Backspace أو نقرة على يسار الصفحة."
+          "text": "الشريحة السابقة: Left arrow أو Page Up أو Backspace أو نقرة في 30% اليسرى من الصفحة."
         },
         {
           "text": "الشريحتان الأولى والأخيرة: Home وEnd. ملء الشاشة: F."

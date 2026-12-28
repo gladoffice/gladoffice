@@ -31,12 +31,12 @@
     {
       "glyph": "layout-grid",
       "title": "Diseño automático y puntos de ruptura",
-      "text": "Los grupos con disposición automática se reorganizan como en una página web. Si modificas un elemento en el ancho de tableta o de teléfono, el cambio solo afecta a ese ancho: puedes ocultarlo, adelantarlo o retrasarlo, o convertir una fila en una **Fila deslizable** o un **Acordeón**."
+      "text": "Los grupos con disposición automática se reorganizan como en una página web. En los sitios web, los cambios de disposición hechos para tableta se aplican también a los teléfonos, salvo que los cambies allí. Puedes ocultar un elemento, adelantarlo o retrasarlo, o convertir una fila en una **Fila deslizable** o un **Acordeón**."
     },
     {
       "glyph": "scaling",
       "title": "Haz adaptable la página",
-      "text": "Un comando convierte una página fija en diseño automático. Si no puede convertirse sin desplazar su diseño, permanece igual y un mensaje lo indica."
+      "text": "En el ancho de escritorio, anula la selección y elige Hacer adaptable la página para convertir una página fija de un sitio web a diseño automático. Si no puede convertirse sin desplazar su diseño, permanece igual y un mensaje lo indica."
     },
     {
       "glyph": "rows-3",
@@ -51,7 +51,7 @@
     {
       "glyph": "file-cog",
       "title": "Configuración del sitio web",
-      "text": "Archivo › Configuración del sitio web… define el **Título del sitio**, la dirección, una descripción, la **Imagen para compartir** en las vistas previas de enlaces, el **Favicon** y el idioma. La exportación incluye estos datos en cada página para que el sitio se muestre correctamente en los resultados de búsqueda y al compartir enlaces. **Enviar formularios a** define el destino y permite elegir POST o GET."
+      "text": "Archivo › Configuración del sitio web… define el **Título del sitio**, la dirección, una descripción, la **Imagen para compartir** en las vistas previas de enlaces, el **Favicon** y el idioma. La exportación incluye estos datos en cada página para que el sitio se muestre correctamente en los resultados de búsqueda y al compartir enlaces. **Enviar formularios a** define adónde van los formularios. Para una dirección web, elige POST o GET."
     },
     {
       "glyph": "sun-moon",
@@ -78,8 +78,8 @@
     {
       "h2": "Guardar y exportar",
       "paragraphs": [
-        "La carpeta del sitio es un ZIP con `index.html`, las demás páginas, CSS y JavaScript compartidos, tokens de diseño y las fuentes e imágenes usadas. Los enlaces entre archivos son relativos, así que el sitio funciona tras extraerlo. Un README describe las páginas para un desarrollador o agente de IA.",
-        "El archivo HTML único incluye todos los estilos, scripts, fuentes e imágenes. Cada página pasa a ser una sección y los enlaces entre páginas se convierten en enlaces dentro del archivo.",
+        "La carpeta del sitio es un ZIP con `index.html`, las demás páginas, CSS y JavaScript compartidos, tokens de diseño y las imágenes y fuentes que puede incluir. Los enlaces entre archivos son relativos, así que el sitio funciona tras extraerlo. Un README describe las páginas para un desarrollador o agente de IA.",
+        "El archivo HTML único incluye los estilos, scripts, imágenes y fuentes que puede incrustar. Puede que haya que instalar algunas fuentes. Cada página pasa a ser una sección y los enlaces entre páginas se convierten en enlaces dentro del archivo.",
         "La opción **Proyecto Astro** (en Para desarrolladores) exporta el mismo sitio web como proyecto Astro: un archivo `.astro` por página, un archivo JSON por página para editar sus textos, el CSS en `src/styles/` y las imágenes, fuentes y scripts en `public/`. Ejecuten `npm install` y `npm run dev` para trabajar en el proyecto, y `npm run build` para generar un sitio estático.",
         "Una página exportada se dimensiona con CSS desde el primer renderizado, así que no salta al ejecutarse un script. Las páginas con diseño automático se redistribuyen; las demás se escalan a la ventana. Marca **Diseño exacto** para exportar cada página píxel por píxel."
       ]
@@ -88,7 +88,7 @@
   "faq": [
     {
       "q": "¿Los formularios envían datos a algún lugar?",
-      "a": "Solo adonde tú indiques. En Archivo › Configuración del sitio web…, **Enviar formularios a** permite introducir una dirección web o una dirección `mailto:` y elegir el método POST o GET. Los formularios exportados envían los datos allí. Sin dirección no envían nada. GladOffice no ofrece ningún servicio de formularios y el editor nunca envía formularios por sí mismo."
+      "a": "Solo adonde tú indiques. En Archivo › Configuración del sitio web…, **Enviar formularios a** admite una dirección web (POST o GET) o una dirección `mailto:` (solo POST). Sin dirección, los formularios no envían nada. GladOffice no ofrece ningún servicio de formularios y el editor nunca envía formularios por sí mismo."
     },
     {
       "q": "¿Puedo diseñar pantallas de aplicaciones móviles?",

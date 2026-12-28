@@ -40,7 +40,7 @@
   ],
   "changes": [
     {
-      "text": "Seuls cinq en-têtes sont écrits. Bcc, Reply-To, Message-ID et le fil de réponses ne sont pas repris."
+      "text": "Jusqu’à cinq en-têtes du message sont copiés. Bcc, Reply-To, Message-ID et le fil de réponses ne sont pas repris."
     },
     {
       "text": "Les données propres à Outlook, comme catégories, indicateurs et dates de suivi, ne sont pas conservées."

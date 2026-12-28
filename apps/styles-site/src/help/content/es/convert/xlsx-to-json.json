@@ -44,7 +44,7 @@
       "text": "Los números se guardan como valores, no como se muestran: `95.5%` pasa a `0.955` y `1,200` a `1200`."
     },
     {
-      "text": "Una fecha es un número en una hoja de cálculo, así que se guarda como ese número: el recuento de días que usa Excel."
+      "text": "Una celda con formato de fecha se guarda como texto, como `2024-01-02`. Un número simple sigue siendo un número."
     },
     {
       "text": "Las celdas vacías se omiten de su objeto y una fila vacía pasa a `{}`. Una cabecera vacía recibe la letra de columna y una repetida se numera (`Name 2`)."

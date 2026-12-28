@@ -44,7 +44,7 @@
       "text": "Angka, `true`, dan `false` menjadi teks biasa, karena CSV tidak memiliki tipe."
     },
     {
-      "text": "Bilangan bulat lebih panjang dari 15 atau 16 digit kehilangan digit terakhirnya, karena JSON dibaca sebagai angka JavaScript."
+      "text": "Bilangan bulat dengan 16 digit atau lebih bisa dibulatkan."
     },
     {
       "text": "Berkas memakai UTF-8 tanpa penanda urutan byte, dengan koma dan akhir baris LF."

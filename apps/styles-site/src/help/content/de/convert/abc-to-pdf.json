@@ -53,7 +53,7 @@
       "text": "Teile aus `P:` werden nacheinander in notierter Reihenfolge gedruckt, jeweils mit eingerahmtem Namen. Die Abspielreihenfolge der Kopfzeile, etwa `AABB`, gilt für die Wiedergabe, nicht für den Druck."
     },
     {
-      "text": "Formatierungsanweisungen (`%%…`), Schlüsselangaben und Zeilenumbrüche werden ignoriert. Die App setzt die Musik nach den natürlichen Taktbreiten."
+      "text": "Formatierungsanweisungen (`%%…`) und Zeilenumbrüche in der Datei werden ignoriert. Die App setzt die Musik nach den natürlichen Taktbreiten."
     },
     {
       "text": "Informationsfelder wie `O:`, `R:` und `N:` werden nicht gedruckt. Fingersätze, Roll-Verzierungen (`~`) und Bogenstrichzeichen entfallen. Der Bericht nennt beides."

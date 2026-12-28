@@ -36,7 +36,7 @@
       "text": "Trilos, grupetos e tremolos como as notas que executam; pizzicato muda a faixa para o som Cordas em pizzicato nessas notas."
     },
     {
-      "text": "Uma faixa MIDI por parte, com um programa General MIDI para o instrumento; bateria vai para o canal 10."
+      "text": "Uma faixa MIDI para cada faixa da partitura, com um programa General MIDI para o instrumento; bateria vai para o canal 10."
     }
   ],
   "changes": [
@@ -47,7 +47,7 @@
       "text": "Cifras de acordes e letras não são gravadas no MIDI."
     },
     {
-      "text": "MIDI tem 16 canais, um para bateria, então uma partitura com mais de 15 partes de altura definida não pode ser exportada para MIDI."
+      "text": "MIDI tem 16 canais, um para bateria, então uma partitura com mais de 15 faixas de altura definida não pode ser exportada para MIDI."
     },
     {
       "text": "O arquivo é MIDI tipo 1 a 480 pulsos por semínima."
@@ -60,7 +60,7 @@
     },
     {
       "q": "A exportação diz que há faixas demais. O que posso fazer?",
-      "a": "MIDI tem 15 canais para instrumentos de altura definida. Apague ou una partes na aba **Faixas** até restarem 15 ou menos, ou exporte cada grupo de partes separadamente."
+      "a": "MIDI tem 15 canais para instrumentos de altura definida. Apague ou una faixas de altura definida na aba **Faixas** até restarem 15 ou menos, ou exporte cada grupo de faixas separadamente."
     }
   ],
   "related": [

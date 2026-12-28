@@ -57,7 +57,7 @@
     },
     {
       "q": "能打开.fbz或.fb2.zip文件吗？",
-      "a": "不能直接打开。请在[压缩包应用](apps/archive)中打开`.fb2.zip`，双击其中的`.fb2`，它会在电子书应用中打开，随后可保存为EPUB。`.fbz`也是ZIP，但GladOffice不支持该扩展名，请先将副本扩展名改为`.zip`。"
+      "a": "`.fbz`可直接打开。`.fb2.zip`请在[压缩包应用](apps/archive)中打开，再双击其中的`.fb2`。在电子书应用中将其保存为EPUB。"
     }
   ],
   "related": [

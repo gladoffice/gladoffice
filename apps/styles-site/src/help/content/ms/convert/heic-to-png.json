@@ -36,12 +36,12 @@
       "text": "Foto yang terdiri daripada jubin, seperti yang disimpan oleh iPhone, dicantumkan semula mengikut urutan."
     },
     {
-      "text": "Saiz piksel, sehingga 4096 piksel pada sisi panjang. Foto iPhone 12 megapiksel (4032 × 3024) mengekalkan saiznya."
+      "text": "Saiz piksel, dalam had di bawah. Foto iPhone 12 megapiksel (4032 × 3024) mengekalkan saiznya."
     }
   ],
   "changes": [
     {
-      "text": "Foto yang sisi panjangnya melebihi 4096 piksel, seperti tangkapan 48 megapiksel, dikecilkan kepada 4096 semasa dibuka."
+      "text": "Imej besar dikecilkan apabila dibuka. Chrome dan Edge desktop: 8192 px setiap sisi, jumlah 50 megapiksel. Di tempat lain: 4096 px setiap sisi."
     },
     {
       "text": "Warna dikekalkan pada 8 bit setiap saluran. Kedalaman tambahan foto 10 bit atau HDR tidak dikekalkan."

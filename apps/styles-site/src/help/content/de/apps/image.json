@@ -11,11 +11,11 @@
     },
     {
       "label": "Maximale Bildgröße",
-      "text": "4096 px an der längeren Seite. Größere Bilder werden beim Öffnen verkleinert."
+      "text": "Chrome und Edge auf dem Desktop erlauben bis zu 8192 px pro Seite und insgesamt 50 Megapixel. Anderswo liegt die Grenze bei 4096 px pro Seite. Größere Bilder werden beim Öffnen verkleinert."
     },
     {
       "label": "Neues Bild",
-      "text": "Auf der Startkarte legen Sie Breite und Höhe (bis 4096 px oder eine von fünf Vorgaben) sowie einen weißen oder transparenten Hintergrund fest."
+      "text": "Auf der Startkarte legen Sie Breite und Höhe (bis zu den obigen Grenzen oder eine von fünf Vorgaben) sowie einen weißen oder transparenten Hintergrund fest."
     },
     {
       "label": "Zoom",
@@ -134,19 +134,19 @@
           "text": "Für [JPEG](formats/jpg), [WebP](formats/webp) und [AVIF](formats/avif) können Sie eine Qualität von 1 bis 100 wählen. Die Voreinstellung ist 90, bei AVIF 60. JPEG wird mit weißem Hintergrund gespeichert, weil es keine Transparenz unterstützt. Für WebP gibt es außerdem die Option **Verlustfrei**."
         },
         {
-          "text": "Für AVIF und verlustfreies WebP verwendet GladOffice in jedem Browser eigene Encoder. Verlustbehaftetes WebP verwendet den Encoder des Browsers."
+          "text": "AVIF und verlustfreies WebP werden in jedem Browser mit eigenen Encodern geschrieben; verlustbehaftetes WebP verwendet den Encoder des Browsers."
         },
         {
-          "text": "Beim Speichern als [PSD](formats/psd) bleiben all diese Elemente erhalten: Text als Photoshop-Textebenen, Formen als Vektorformebenen. Für andere Programme wird eine auf eine Ebene reduzierte Kopie mitgespeichert. Der Schatten eines Texts wird nur in den Pixeln gespeichert und lässt sich nach dem erneuten Öffnen nicht mehr einstellen. Alle anderen Formate außer GIF speichern das Bild so, wie Sie es sehen, mit zusammengeführten Ebenen."
+          "text": "[PSD](formats/psd) schreibt all diese Elemente zurück, Text als Photoshop-Textebenen und Formen als Vektorformebenen, mit einer auf eine Ebene reduzierten Kopie für andere Programme. Der Schatten eines Texts wird nur in dessen Pixeln gespeichert, sodass ein erneut geöffneter Text ihn nicht mehr als Einstellung hat. GIF, PNG und WebP können eine Animation behalten. Andere Formate reduzieren das Bild auf eine Ebene."
         },
         {
-          "text": "[GIF](formats/gif) behält Anzeigedauer und Wiederholungsanzahl einer Animation bei. Jedes Einzelbild hat 16 bis 256 Farben, auf Wunsch mit Dithering. Aus einem Bild mit normalen Ebenen wird ein GIF mit Wiederholung und je einem Einzelbild pro sichtbarer Ebene. Datei › Ebenen als Bilder exportieren… speichert jede Ebene als PNG in einer ZIP-Datei."
+          "text": "[GIF](formats/gif) behält die Anzeigedauer der Einzelbilder und die Wiederholungsanzahl einer Animation bei, mit 16 bis 256 Farben pro Einzelbild und auf Wunsch mit Dithering. Beim Speichern eines unbewegten GIF werden dessen Ebenen zusammengeführt, sofern Sie keine Anzeigedauer festlegen. Datei › Ebenen als Bilder exportieren… speichert jede Bildebene als PNG in einer ZIP-Datei."
         },
         {
           "text": "[TIFF](formats/tiff) wird unkomprimiert gespeichert, sofern Sie unter **Komprimierung** nicht LZW oder Deflate wählen."
         },
         {
-          "text": "[ICO](formats/ico) enthält das Bild mit 16, 32, 48 und 256 px, jeweils in ein Quadrat eingepasst. [BMP](formats/bmp) ist unkomprimiert mit 32-Bit. TGA hat 32-Bit oder ohne Transparenz 24-Bit und nutzt Lauflängenkodierung."
+          "text": "Standardmäßig enthält [ICO](formats/ico) das Bild mit 16, 32, 48 und 256 px, jeweils in ein Quadrat eingepasst. [BMP](formats/bmp) ist unkomprimiert mit 32-Bit. TGA hat 32-Bit oder ohne Transparenz 24-Bit und nutzt Lauflängenkodierung."
         }
       ]
     },
@@ -162,7 +162,7 @@
       "h2": "Browserunterstützung",
       "list": [
         {
-          "text": "HEIC öffnet sich in Safari sowie in Chrome oder Edge unter Windows oder macOS. Firefox und die meisten Linux-Browser können es nicht öffnen."
+          "text": "HEIC öffnet sich in Safari sowie in Chrome oder Edge unter Windows oder macOS mit HEVC-Unterstützung. Firefox und die meisten Linux-Browser können es nicht öffnen."
         },
         {
           "text": "Safari hat keinen WebP-Encoder. Deshalb fehlt WebP dort unter „Speichern unter“, und ein bearbeitetes WebP wird als PNG neben der Originaldatei gespeichert."
@@ -205,7 +205,7 @@
   "faq": [
     {
       "q": "Was laden KI-Füllung, „Hintergrund entfernen“ und „Text erkennen“ herunter, und woher stammen die Dateien?",
-      "a": "Jedes Werkzeug lädt seine Dateien beim ersten Einsatz einmal von der Website von GladOffice herunter und speichert sie auf Ihrem Gerät, damit es ohne Verbindung funktioniert. „Mit einem Klick entfernen“ lädt etwa 5 MB (das 2,4 MB große Modell U²-Net und seine Laufzeitumgebung), die KI-Füllung etwa 14 MB für das Modell MI-GAN und dieselbe Laufzeitumgebung. „Text erkennen“ lädt die Texterkennungssoftware und die Datei für die gewählte Sprache, jeweils etwa 0,4 bis 3 MB. Ein Fortschrittsbalken zeigt den Download an."
+      "a": "Jedes Werkzeug lädt seine Dateien beim ersten Einsatz einmal von der Website von GladOffice herunter und speichert sie auf Ihrem Gerät, damit es ohne Verbindung funktioniert. „Mit einem Klick entfernen“ lädt etwa 5 oder 7 MB (das 2,4 MB große Modell U²-Net und seine Laufzeitumgebung), die KI-Füllung etwa 14 MB für das Modell MI-GAN und dieselbe Laufzeitumgebung. „Text erkennen“ lädt die Texterkennungssoftware und die Sprachdateien für Englisch und die gewählte Sprache. Ein Fortschrittsbalken zeigt den Download an."
     },
     {
       "q": "Brauchen die KI-Werkzeuge einen Schlüssel eines KI-Anbieters?",

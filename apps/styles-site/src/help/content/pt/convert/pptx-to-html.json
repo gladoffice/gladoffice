@@ -55,10 +55,10 @@
       "h2": "Apresente o arquivo HTML",
       "list": [
         {
-          "text": "Próximo slide: Right arrow, Space, Page Down, Enter ou clique à direita da página."
+          "text": "Próxima animação ou próximo slide: Right arrow, Space, Page Down, Enter ou clique nos 70% à direita da página."
         },
         {
-          "text": "Slide anterior: Left arrow, Page Up, Backspace ou clique à esquerda da página."
+          "text": "Slide anterior: Left arrow, Page Up, Backspace ou clique nos 30% à esquerda da página."
         },
         {
           "text": "Primeiro e último slide: Home e End. Tela cheia: F."

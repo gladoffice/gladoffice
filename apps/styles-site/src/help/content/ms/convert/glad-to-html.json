@@ -47,7 +47,7 @@
       "text": "**Susun atur tepat** mengeksport setiap halaman piksel demi piksel dan bukannya responsif."
     },
     {
-      "text": "Borang tiada penghantaran atau pengesahan; anda menyambungkannya sendiri."
+      "text": "Tetapkan **Hantar borang ke** dalam Tetapan laman web… supaya pelawat boleh menghantar borang."
     }
   ],
   "sections": [
@@ -67,7 +67,7 @@
   "faq": [
     {
       "q": "Adakah JavaScript digunakan untuk susun atur?",
-      "a": "Tidak. Saiz dan skala setiap halaman menggunakan CSS sahaja sejak paparan pertama. Skrip hanya memainkan gerakan dan membaca semula skala."
+      "a": "Tidak. Saiz dan skala setiap halaman menggunakan CSS sahaja sejak paparan pertama. Skrip boleh memainkan gerakan, membaca skala, mengira hasil dan menukar skema warna."
     },
     {
       "q": "Bahasa apakah yang diisytiharkan oleh halaman?",

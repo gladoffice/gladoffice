@@ -82,7 +82,7 @@
           "text": "Teilnehmer und Erinnerungen werden nicht angezeigt. Der Organisator erscheint in den Details, wird aber nicht exportiert."
         },
         {
-          "text": "Nennt ein Kalender eine dem Browser unbekannte Zeitzone, wird deren Standardversatz aus der Datei ohne Sommerzeit verwendet."
+          "text": "Erkennt der Browser eine Zeitzone nicht, prüft die App die Windows-Zeitzonen und die eigenen Regeln des Kalenders, einschließlich der Sommerzeit."
         },
         {
           "text": "Kontaktfotos, Typen von Telefonnummern und E-Mail-Adressen sowie Websites werden nicht exportiert."

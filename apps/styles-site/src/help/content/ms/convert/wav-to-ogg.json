@@ -41,7 +41,7 @@
       "text": "Bunyi disampel semula kepada 48 kHz."
     },
     {
-      "text": "WAV mono menjadi stereo; WAV dengan lebih daripada dua saluran mengekalkan dua yang pertama."
+      "text": "WAV mono menjadi stereo. Bunyi keliling diadun kepada stereo."
     },
     {
       "text": "Bunyi di dalam ialah Opus, bukan Vorbis: pastikan enjin permainan atau pemain anda memainkan Ogg Opus."

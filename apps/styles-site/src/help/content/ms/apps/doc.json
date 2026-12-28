@@ -49,7 +49,7 @@
     {
       "glyph": "image-minus",
       "title": "Mengalih keluar latar belakang dan menyunting imej",
-      "text": "Pilih imej dan pilih Format Imej › **Alih keluar latar belakang**. **Alih keluar dengan sekali klik** menggunakan U²-Net, model AI kecil yang berjalan pada peranti anda, untuk mengesan subjek dan menjadikan selebihnya lutsinar. **Mengikut warna** membuang warna yang anda klik. Model itu dimuat turun sekali daripada laman GladOffice, kira-kira 5 MB, kemudian berfungsi di luar talian. **Sunting imej** membuka imej dalam [apl Imej](apps/image) di hadapan halaman."
+      "text": "Pilih imej dan pilih Format Imej › **Alih keluar latar belakang**. **Alih keluar sekali klik** menggunakan U²-Net, model AI kecil yang berjalan pada peranti anda, untuk mengesan subjek dan menjadikan selebihnya lutsinar. **Mengikut warna** membuang warna yang anda klik. Alat ini memuat turun kira-kira 5 atau 7 MB sekali daripada laman GladOffice, kemudian berfungsi di luar talian. **Sunting imej** membuka imej dalam [apl Imej](apps/image) di hadapan halaman."
     },
     {
       "glyph": "highlighter",
@@ -82,13 +82,13 @@
       "h2": "Membuka fail Word",
       "paragraphs": [
         "Aplikasi Dokumen menyusun halaman sendiri dalam pelayar. Pemisah halaman boleh berada di tempat berbeza berbanding Word, paling kerap apabila fon yang dinyatakan dokumen tiada pada peranti anda.",
-        "Calibri, Cambria dan fon Office lain yang tiada digantikan dengan fon sama lebar. Senarai fon menunjukkan fon GladOffice yang kelihatan sama pada setiap komputer serta fon yang dipasang pada peranti anda."
+        "Calibri dan Cambria yang tiada mempunyai fon ganti sama lebar. Fon ganti lain mungkin berbeza lebarnya. Senarai fon menunjukkan fon GladOffice yang kelihatan sama pada setiap komputer serta fon yang dipasang pada peranti anda."
       ]
     },
     {
       "h2": "Menyimpan dan mengeksport",
       "paragraphs": [
-        "Fail › Eksport PDF dan Cetak menulis halaman tepat seperti Pratonton Halaman. Dokumen 38 halaman dieksport ke PDF dalam kira-kira lima saat pada komputer yang tidak sibuk.",
+        "Fail › Eksport PDF dan Cetak menulis halaman tepat seperti Pratonton Halaman.",
         "Penanda buku dalam PDF mengikut tajuk aras 1 hingga 6 dan disarang mengikut aras. PDF dibuka dengan penanda buku dipaparkan. Tajuk di dalam jadual, kotak teks, pengepala dan pengaki tidak mendapat penanda buku. Untuk mematikannya dalam Penukaran kelompok, buka Tetapan › **Penanda buku daripada tajuk**.",
         "Imej SVG disimpan dengan cara yang sama seperti Word, iaitu lukisan bersama salinan PNG untuk program lama. SVG beranimasi dipaparkan sebagai imej pegun.",
         "Hanya format Word mengekalkan kata laluan. Menyimpan fail terlindung dalam format lain menghasilkan salinan tanpa kata laluan dan apl memberitahu anda."

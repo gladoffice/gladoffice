@@ -55,7 +55,7 @@
       "h2": "Cara lain: Kod & Teks",
       "paragraphs": [
         "Anda juga boleh menukar teks itu sendiri. Pilih Fail › Buka dengan › Kod & Teks, kemudian Fail › Simpan Sebagai… dan **JSON (.json)**. Kod & Teks juga menawarkan YAML dan XML.",
-        "Hasilnya berbeza sedikit. Kod & Teks menulis sel kosong sebagai `null` dan bukannya meninggalkannya, serta membaca `true` dan `false` sebagai Boolean JSON. Ia memerlukan koma sebagai pembatas dan membaca setiap sel yang kelihatan seperti nombor sebagai nombor, jadi ID panjang dengan 16 digit atau lebih kehilangan digit akhirnya. Kod dengan sifar awalan kekal sebagai teks dalam kedua-dua aplikasi."
+        "Hasilnya berbeza sedikit. Kod & Teks menulis sel kosong sebagai `null` dan bukannya meninggalkannya, serta membaca `true` dan `false` sebagai Boolean JSON. Ia memerlukan koma sebagai pembatas. ID panjang dikekalkan sebagai teks jika membacanya sebagai nombor akan mengubahnya. Kod dengan sifar awalan kekal sebagai teks dalam kedua-dua aplikasi."
       ]
     }
   ],

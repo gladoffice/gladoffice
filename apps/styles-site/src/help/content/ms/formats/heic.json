@@ -49,7 +49,7 @@
       "h2": "Cara aplikasi Imej mengendalikan HEIC",
       "list": [
         {
-          "text": "Ia membuka imej utama pada saiz penuh, sehingga 4096 px pada sisi lebih panjang, dengan jubin dicantumkan serta putaran, pencerminan dan pangkasan foto digunakan."
+          "text": "Ia membuka imej utama dengan jubin dicantumkan serta putaran, pencerminan dan pangkasan foto digunakan. Had saiz dalam Chrome dan Edge desktop: 8192 px setiap sisi, jumlah 50 megapiksel. Di tempat lain: 4096 px setiap sisi."
         },
         {
           "text": "Ia tidak menulis HEIC. Simpan menulis PNG di sisi fail asal; Fail › Simpan Sebagai… menawarkan JPEG dan format lain."

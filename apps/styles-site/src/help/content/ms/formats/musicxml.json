@@ -52,7 +52,7 @@
       "h2": "Cara GladOffice membacanya",
       "paragraphs": [
         "Aplikasi Muzik & skor membaca MusicXML 3.x dan 4.0 tanpa sebarang permintaan rangkaian dan menukarnya kepada skor sendiri. Not, suara, ikatan not, tuplet, not hias, ulangan dan pengakhiran, dinamik, slur, hiasan, tanda pedal dan lirik dipindahkan.",
-        "Tataletak halaman, pemisah sistem, arah tangkai not, palang not, fon, warna dan klef diketepikan: aplikasi menyusun semula skor untuk skrin dan PDF. Penjarian dan glissando dibuang dan disenaraikan dalam laporan penukaran."
+        "Tataletak halaman, pemisah sistem, arah tangkai not, palang not, fon dan warna diketepikan: aplikasi menyusun semula skor untuk skrin dan PDF. Penjarian dan glissando dikekalkan untuk eksport MusicXML."
       ]
     }
   ],
@@ -98,7 +98,7 @@
     },
     {
       "q": "Adakah skor kelihatan sama seperti dalam program notasi saya?",
-      "a": "Not akan sama, tetapi bukan halaman. GladOffice mengabaikan tataletak, pemisah sistem, arah tangkai not dan klef fail, lalu menyusun skor sendiri. Not dieja mengikut tonaliti, jadi ejaan enharmonik seperti G flet dalam tonaliti syap dipaparkan sebagai F syap."
+      "a": "Not akan sama, tetapi bukan halaman. GladOffice mengabaikan tataletak, pemisah sistem dan arah tangkai not fail, lalu menyusun skor sendiri. Ejaan not mengikut fail atau tonaliti."
     },
     {
       "q": "Bolehkah saya membuka fail MuseScore?",

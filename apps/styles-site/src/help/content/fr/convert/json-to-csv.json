@@ -44,7 +44,7 @@
       "text": "Les nombres, `true` et `false` deviennent du texte brut, car CSV ne définit pas de types."
     },
     {
-      "text": "Les entiers de plus de 15 ou 16 chiffres perdent leurs derniers chiffres, car le JSON est lu avec les nombres JavaScript."
+      "text": "Les entiers de 16 chiffres ou plus peuvent être arrondis."
     },
     {
       "text": "Le fichier est en UTF-8 sans marque d’ordre des octets, avec des virgules et des fins de ligne LF."

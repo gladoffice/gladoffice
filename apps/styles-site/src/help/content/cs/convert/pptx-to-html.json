@@ -55,10 +55,10 @@
       "h2": "Předvádění souboru HTML",
       "list": [
         {
-          "text": "Další snímek: šipka vpravo, Space, Page Down, Enter nebo kliknutí vpravo na stránce."
+          "text": "Další animace nebo snímek: šipka vpravo, Space, Page Down, Enter nebo kliknutí v pravých 70% stránky."
         },
         {
-          "text": "Předchozí snímek: šipka vlevo, Page Up, Backspace nebo kliknutí vlevo na stránce."
+          "text": "Předchozí snímek: šipka vlevo, Page Up, Backspace nebo kliknutí v levých 30% stránky."
         },
         {
           "text": "První a poslední snímek: Home a End. Celá obrazovka: F."

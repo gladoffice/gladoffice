@@ -44,13 +44,13 @@
       "text": "L'impaginazione è nuova: interruzioni di pagina e sistema, spaziatura, font e colori del file non vengono usati."
     },
     {
-      "text": "Le chiavi vengono scelte in base alle note di ogni pentagramma e gambi e travature sono disegnati dall'app."
+      "text": "L’app usa la prima chiave di ogni pentagramma o ne sceglie una in base alle note. Disegna i gambi e le travature."
     },
     {
-      "text": "Le note vengono scritte in base alla tonalità, quindi una grafia enarmonica come sol bemolle in una tonalità con diesis si stampa come fa diesis."
+      "text": "La grafia delle note segue il file o la tonalità."
     },
     {
-      "text": "Diteggiatura, glissando e alcuni abbellimenti rari vengono omessi e il rapporto indica dove."
+      "text": "Diteggiatura e glissando vengono conservati per l’esportazione MusicXML, ma non compaiono nel PDF."
     }
   ],
   "sections": [

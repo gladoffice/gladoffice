@@ -36,7 +36,7 @@
       "text": "Tril, turn dan tremolo sebagai not yang dimainkannya; pizzicato menukar trek kepada bunyi Tali Pizzicato untuk not tersebut."
     },
     {
-      "text": "Satu trek MIDI bagi setiap bahagian, dengan program General MIDI untuk instrumennya; dram menggunakan saluran 10."
+      "text": "Satu trek MIDI bagi setiap trek dalam skor, dengan program General MIDI untuk instrumennya; dram menggunakan saluran 10."
     }
   ],
   "changes": [
@@ -47,7 +47,7 @@
       "text": "Simbol kord dan lirik tidak ditulis ke fail MIDI."
     },
     {
-      "text": "MIDI mempunyai 16 saluran dan satu untuk dram, jadi skor dengan lebih daripada 15 bahagian berpic tidak boleh dieksport ke MIDI."
+      "text": "MIDI mempunyai 16 saluran dan satu untuk dram, jadi skor dengan lebih daripada 15 trek berpic tidak boleh dieksport ke MIDI."
     },
     {
       "text": "Fail ini ialah MIDI jenis 1 pada 480 detik per not suku."
@@ -60,7 +60,7 @@
     },
     {
       "q": "Eksport menyatakan terlalu banyak trek. Apa yang boleh saya lakukan?",
-      "a": "MIDI mempunyai 15 saluran untuk instrumen berpic. Padam atau gabungkan bahagian dalam tab **Trek** sehingga tinggal 15 atau kurang, atau eksport setiap kumpulan bahagian secara berasingan."
+      "a": "MIDI mempunyai 15 saluran untuk instrumen berpic. Padam atau gabungkan trek berpic dalam tab **Trek** sehingga tinggal 15 atau kurang, atau eksport setiap kumpulan trek secara berasingan."
     }
   ],
   "related": [

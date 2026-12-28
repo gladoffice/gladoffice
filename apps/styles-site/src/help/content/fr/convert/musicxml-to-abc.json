@@ -44,7 +44,7 @@
   ],
   "changes": [
     {
-      "text": "Les notes sont écrites selon la tonalité : une orthographe enharmonique comme sol bémol dans une tonalité à dièses devient fa dièse."
+      "text": "La graphie des notes suit le fichier ou la tonalité."
     },
     {
       "text": "Les vélocités, trémolos, lignes d’octave et paroles d’une deuxième voix sur la même portée sont perdus et signalés."
@@ -53,7 +53,7 @@
       "text": "Un changement progressif de tempo devient un changement à son terme."
     },
     {
-      "text": "Doigtés, glissandos et certains ornements rares sont omis à la lecture de la partition."
+      "text": "Les doigtés, les glissandos et certains ornements plus rares sont omis du fichier ABC."
     },
     {
       "text": "Les sauts de ligne sont recréés : quatre mesures par ligne, voix par voix. Mise en page et polices d’origine ne sont pas conservées."

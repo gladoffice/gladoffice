@@ -83,7 +83,7 @@
           "text": "Andere Einstellungsebenen wie Dynamik oder Belichtung werden beim Öffnen weggelassen."
         },
         {
-          "text": "16- und 32-Bit-Dateien öffnen sich mit 8 Bit pro Kanal. Bilder mit mehr als 4096 px an der längeren Seite werden verkleinert."
+          "text": "16- und 32-Bit-Dateien öffnen sich mit 8 Bit pro Kanal. Größere Bilder werden beim Öffnen verkleinert. Chrome und Edge auf dem Desktop: 8192 px pro Seite, insgesamt 50 Megapixel. Anderswo: 4096 px pro Seite."
         },
         {
           "text": "`.psb`-Dateien (Large Document Format) gehören nicht zu den Formaten, die die App Bild öffnet."

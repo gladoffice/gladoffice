@@ -55,7 +55,7 @@
       "h2": "Cara lain: Kode & Teks",
       "paragraphs": [
         "Anda juga bisa mengonversi teksnya langsung. Pilih File › Buka dengan › Kode & Teks, lalu File › Simpan Sebagai… dan **JSON (.json)**. Kode & Teks juga menawarkan YAML dan XML.",
-        "Hasilnya sedikit berbeda. Kode & Teks menulis sel kosong sebagai `null`, bukan menghilangkannya, serta membaca `true` dan `false` sebagai boolean JSON. Aplikasi memerlukan koma sebagai pemisah, dan membaca setiap sel mirip angka sebagai angka, sehingga ID panjang dengan 16 digit atau lebih kehilangan digit terakhirnya. Kode dengan nol di awal tetap berupa teks di kedua aplikasi."
+        "Hasilnya sedikit berbeda. Kode & Teks menulis sel kosong sebagai `null`, bukan menghilangkannya, serta membaca `true` dan `false` sebagai boolean JSON. Aplikasi memerlukan koma sebagai pemisah. ID panjang tetap disimpan sebagai teks jika membacanya sebagai angka akan mengubahnya. Kode dengan nol di awal tetap berupa teks di kedua aplikasi."
       ]
     }
   ],

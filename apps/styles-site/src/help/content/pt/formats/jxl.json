@@ -51,7 +51,7 @@
           "text": "O GladOffice não inclui um decodificador próprio de JPEG XL, o que mantém o app leve."
         },
         {
-          "text": "O app não grava JPEG XL. Salvar cria um PNG na mesma pasta do original. Arquivo › Salvar como oferece JPEG, AVIF e outros formatos de imagem, mas não WebP, pois o Safari não grava nesse formato."
+          "text": "O app não grava JPEG XL. Salvar cria um PNG na mesma pasta do original. Arquivo › Salvar como oferece JPEG, AVIF e os outros formatos de imagem. WebP fica disponível se o navegador puder gravar nesse formato."
         },
         {
           "text": "Ao abrir um JPEG XL animado, o app lê apenas o primeiro quadro, com 8 bits por canal."

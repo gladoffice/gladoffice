@@ -41,7 +41,7 @@
           "text": "`.tsv` selalu dibuka dengan tab sebagai pemisah. Set karakter dideteksi seperti CSV."
         },
         {
-          "text": "Simpan menulis kembali sebagai TSV: nilai tampilan lembar aktif, dalam set karakter dan dengan akhir baris milik berkas semula. TSV baru memakai UTF-8 dengan penanda urutan byte."
+          "text": "Simpan menulis kembali sebagai TSV: sel yang tidak diubah seperti aslinya dan sel yang diedit seperti tampilannya, dalam set karakter dan dengan akhir baris milik berkas semula. TSV baru memakai UTF-8 dengan penanda urutan byte."
         },
         {
           "text": "Bidang yang memuat tab, baris baru, atau kutip diapit kutip ganda, seperti CSV."
@@ -59,7 +59,7 @@
     },
     {
       "app": "text",
-      "text": "Melalui File › Buka dengan › Kode & Teks: mengedit teks mentah di samping pratinjau tabel 2,000 baris pertama, membaca pengodean lama seperti Windows-1252 atau Shift-JIS, dan mengonversi ke JSON, YAML, atau XML melalui File › Simpan Sebagai…."
+      "text": "Melalui File › Buka dengan › Kode & Teks: mengedit teks mentah di samping pratinjau tabel hingga 2.000 baris atau 100.000 sel, membaca pengodean lama seperti Windows-1252 atau Shift-JIS, dan mengonversi ke JSON, YAML, atau XML melalui File › Simpan Sebagai…."
     }
   ],
   "compare": {

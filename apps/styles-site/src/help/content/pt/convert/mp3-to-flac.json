@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "O som do MP3 exatamente como é decodificado, sem perda adicional."
+      "text": "Som decodificado com a profundidade de bits que você escolher."
     },
     {
       "text": "A taxa de amostragem do MP3."

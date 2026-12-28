@@ -44,7 +44,7 @@
   ],
   "changes": [
     {
-      "text": "Las notas se escriben según la tonalidad, por lo que una grafía enarmónica como sol bemol en una tonalidad con sostenidos sale como fa sostenido."
+      "text": "La grafía de las notas sigue la del archivo o la tonalidad."
     },
     {
       "text": "Se pierden las velocidades de pulsación, trémolos, líneas de octava y letras de una segunda voz en el mismo pentagrama; el informe los enumera."
@@ -53,7 +53,7 @@
       "text": "Un cambio gradual de tempo pasa a ser un cambio de tempo al final."
     },
     {
-      "text": "La digitación, glissando y algunos adornos poco comunes se omiten al leer la partitura."
+      "text": "La digitación, el glissando y algunos adornos poco comunes se omiten en el archivo ABC."
     },
     {
       "text": "Los saltos de línea son nuevos: se escriben cuatro compases por línea, voz por voz. No se conservan el diseño ni las fuentes del archivo."

@@ -47,7 +47,7 @@
       "text": "**Giữ nguyên bố cục** xuất từng trang đúng từng pixel thay vì thích ứng."
     },
     {
-      "text": "Biểu mẫu chưa có gửi hay xác thực; bạn tự kết nối."
+      "text": "Đặt **Gửi biểu mẫu đến** trong Cài đặt trang web… để khách truy cập gửi được biểu mẫu."
     }
   ],
   "sections": [
@@ -67,7 +67,7 @@
   "faq": [
     {
       "q": "Bố trí có dùng JavaScript không?",
-      "a": "Không. Kích thước và tỷ lệ từng trang hoàn toàn bằng CSS từ lần vẽ đầu. Tập lệnh chỉ phát chuyển động và đọc lại tỷ lệ."
+      "a": "Không. Kích thước và tỷ lệ từng trang hoàn toàn bằng CSS từ lần vẽ đầu. Tập lệnh có thể phát chuyển động, đọc tỷ lệ, tính kết quả và đổi bảng màu."
     },
     {
       "q": "Trang khai báo ngôn ngữ nào?",

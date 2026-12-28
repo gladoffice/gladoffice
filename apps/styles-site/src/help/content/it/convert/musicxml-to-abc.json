@@ -44,7 +44,7 @@
   ],
   "changes": [
     {
-      "text": "Le note vengono scritte in base alla tonalità, quindi una grafia enarmonica come sol bemolle in una tonalità con diesis esce come fa diesis."
+      "text": "La grafia delle note segue il file o la tonalità."
     },
     {
       "text": "Velocity delle note, tremolo, linee d'ottava e testi di una seconda voce sullo stesso pentagramma vanno persi e il rapporto li elenca."
@@ -53,7 +53,7 @@
       "text": "Un cambio graduale di tempo diventa un cambio di tempo al suo termine."
     },
     {
-      "text": "Diteggiatura, glissando e alcuni abbellimenti rari vengono omessi alla lettura dello spartito."
+      "text": "Diteggiatura, glissando e alcuni abbellimenti più rari vengono omessi dal file ABC."
     },
     {
       "text": "Le interruzioni di riga sono nuove: si scrivono quattro battute per riga, voce per voce. Layout e font del file non vengono conservati."

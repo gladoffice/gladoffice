@@ -35,7 +35,7 @@
       "text": "PNG ist meist um ein Vielfaches größer als JPG. Die Umwandlung stellt durch JPG-Kompression verlorene Details nicht wieder her."
     },
     {
-      "text": "Bilder über 4096 Pixel an der längeren Seite werden beim Öffnen auf 4096 verkleinert."
+      "text": "Große Bilder werden beim Öffnen verkleinert. Chrome und Edge auf dem Desktop: 8192 px pro Seite, insgesamt 50 Megapixel. Anderswo: 4096 px pro Seite."
     },
     {
       "text": "EXIF-Daten wie Aufnahmedatum, Kamera und Standort werden ins PNG kopiert. Für ein PNG ohne sie verwenden Sie Datei › Stapelkonvertierung…."

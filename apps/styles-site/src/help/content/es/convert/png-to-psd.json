@@ -44,7 +44,7 @@
       "text": "El PSD tiene 8 bits por canal en RGB y un PNG de 16 bits se reduce a 8."
     },
     {
-      "text": "Las imágenes cuyo lado mayor supera los 4096 píxeles se reducen a 4096 al abrirse."
+      "text": "Las imágenes grandes se abren reducidas. Chrome y Edge de escritorio: 8192 px por lado, 50 megapíxeles en total. En los demás casos: 4096 px por lado."
     }
   ],
   "sections": [

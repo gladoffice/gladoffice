@@ -44,7 +44,7 @@
       "text": "Font, colori, dimensioni, impaginazione, intestazioni e piè di pagina non vengono conservati: Markdown non li prevede."
     },
     {
-      "text": "Una tabella con celle unite o più di un paragrafo in una cella diventa una semplice tabella Markdown: le celle non sono più unite e si conserva solo il primo paragrafo di ciascuna. L'avviso dopo il salvataggio identifica la tabella."
+      "text": "Una tabella con celle unite, o con più di un paragrafo in una cella, diventa una semplice tabella Markdown: le celle non sono più unite e i paragrafi di ogni cella vengono uniti con spazi. L’avviso dopo il salvataggio identifica la tabella."
     },
     {
       "text": "Un'immagine che Markdown non può incorporare diventa il suo testo alternativo e le note lo segnalano."
@@ -57,7 +57,7 @@
     {
       "h2": "Continua a lavorare in Markdown",
       "paragraphs": [
-        "Salva con nome lascia il documento Word nella sua scheda; il file `.md` è una copia separata. Per continuare a lavorare in Markdown, apri quella copia con File › Apri…: l’app Documento la modifica come documento formattato e ogni Salva scrive Markdown. Per vedere e modificare il sorgente, aprila in [Codice e testo](apps/text)."
+        "Salva con nome lascia il documento Word nella sua scheda; il file `.md` è una copia separata. Per continuare a lavorare in Markdown, apri quella copia con File › Apri con › Documento. L’app la modifica come documento formattato e ogni Salva scrive Markdown. Per vedere e modificare il sorgente, aprila in [Codice e testo](apps/text)."
       ]
     }
   ],

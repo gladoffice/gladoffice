@@ -44,7 +44,7 @@
       "text": "Il convertitore non elenca ancora ciò che non è stato trasferito, quindi controlla il documento prima di inviarlo."
     },
     {
-      "text": "Le macro non vengono trasferite, perché DOCX non può contenerle. Salva come Documento di Word con attivazione macro (.docm) se ti serve un tipo di file che le supporti."
+      "text": "Le macro vanno perse quando apri il DOC. Salvare come Documento di Word con attivazione macro (.docm) non le ripristina."
     },
     {
       "text": "La scheda del `.doc` conserva la cronologia di annullamento; il file `.docx` si apre senza una cronologia propria."

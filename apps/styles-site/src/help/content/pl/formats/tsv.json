@@ -41,7 +41,7 @@
           "text": "Plik `.tsv` zawsze otwiera się z tabulatorem jako separatorem. Zestaw znaków jest wykrywany tak jak w CSV."
         },
         {
-          "text": "Zapisz zapisuje plik ponownie jako TSV: wyświetlane wartości aktywnego arkusza, z zestawem znaków i zakończeniami wierszy, które miał plik. Nowy TSV to UTF-8 ze znacznikiem kolejności bajtów."
+          "text": "Zapisz zapisuje plik ponownie jako TSV: niezmienione komórki tak, jak były zapisane, a edytowane tak, jak są wyświetlane, z zestawem znaków i zakończeniami wierszy, które miał plik. Nowy TSV to UTF-8 ze znacznikiem kolejności bajtów."
         },
         {
           "text": "Pole zawierające tabulator, podział wiersza lub cudzysłów jest ujmowane w podwójne cudzysłowy, jak w CSV."
@@ -59,7 +59,7 @@
     },
     {
       "app": "text",
-      "text": "Przez Plik › Otwórz w edytorze › Kod i tekst: edytuje surowy tekst obok podglądu tabeli z pierwszymi 2000 wierszami, odczytuje starsze kodowania, np. Windows-1252 lub Shift-JIS, i konwertuje na JSON, YAML lub XML przez Plik › Zapisz jako…"
+      "text": "Przez Plik › Otwórz w edytorze › Kod i tekst: edytuje surowy tekst obok podglądu tabeli obejmującego do 2000 wierszy lub 100 000 komórek, odczytuje starsze kodowania, np. Windows-1252 lub Shift-JIS, i konwertuje na JSON, YAML lub XML przez Plik › Zapisz jako…"
     }
   ],
   "compare": {

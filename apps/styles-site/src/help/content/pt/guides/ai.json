@@ -18,7 +18,7 @@
         },
         {
           "title": "Teste a conexão",
-          "text": "**Testar conexão** envia uma pequena solicitação e informa de forma simples se a chave funciona, se o modelo está disponível e se ele consegue ler imagens."
+          "text": "**Testar conexão** envia uma pequena solicitação, às vezes duas. Ela verifica a chave e o modelo e também pode informar se o modelo consegue ler imagens."
         },
         {
           "title": "Decida se quer guardar a chave",
@@ -53,7 +53,7 @@
     {
       "h2": "O que é enviado e quando",
       "paragraphs": [
-        "Só **Enviar** no painel de IA e **Testar conexão** entram em contato com seu provedor, diretamente do seu dispositivo. Abrir o painel, mudar de guia ou trocar de idioma não envia nada. O provedor pode cobrar por cada solicitação."
+        "**Enviar** no painel de IA, **Testar conexão** e **Usar estas configurações** entram em contato com seu provedor, diretamente do seu dispositivo. Abrir o painel, mudar de guia ou trocar de idioma não envia nada. O provedor pode cobrar por cada solicitação."
       ],
       "list": [
         {

@@ -47,7 +47,7 @@
       "text": "Testo come `yes` e date come `2024-01-02` vengono scritti senza virgolette. I lettori YAML 1.2 li leggono come testo, ma lettori YAML 1.1 come PyYAML leggono `yes` come vero e la data come data."
     },
     {
-      "text": "Gli interi con oltre 15 o 16 cifre perdono le ultime cifre, perché il JSON viene letto come numeri JavaScript."
+      "text": "I numeri interi lunghi conservano le loro cifre."
     },
     {
       "text": "Il file viene scritto in UTF-8 con interruzioni di riga LF."

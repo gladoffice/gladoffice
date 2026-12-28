@@ -37,7 +37,7 @@
       "text": "Les données EXIF (date, appareil, localisation) sont copiées dans le WebP. Pour ne pas les publier sur votre site, créez le WebP avec Fichier › Conversion par lot…."
     },
     {
-      "text": "Les photos dont le grand côté dépasse 4096 pixels sont réduites à 4096 à l’ouverture."
+      "text": "Les grandes images sont réduites à l’ouverture. Chrome et Edge sur ordinateur : 8192 px par côté, 50 mégapixels au total. Ailleurs : 4096 px par côté."
     }
   ],
   "sections": [

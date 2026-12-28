@@ -37,7 +37,7 @@
           "text": "[Ứng dụng Sách điện tử](apps/ebook) hiển thị một ảnh mỗi trang, theo tên với số được tính như số, nên `page2` đứng trước `page10`."
         },
         {
-          "text": "Trang có thể là JPEG, PNG, GIF, BMP, WebP, SVG hoặc AVIF. Phần mở rộng được so khớp bằng chữ thường, nên ảnh tên `PAGE01.JPG` bị bỏ qua."
+          "text": "Trang có thể là JPEG, PNG, GIF, BMP, WebP, SVG, JPEG XL hoặc AVIF. Phần mở rộng chữ hoa như `PAGE01.JPG` cũng được."
         },
         {
           "text": "Trang đầu là bìa; tên tệp là tiêu đề. Không đọc `ComicInfo.xml`."

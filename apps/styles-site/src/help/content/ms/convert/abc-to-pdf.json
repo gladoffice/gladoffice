@@ -53,7 +53,7 @@
       "text": "Bahagian daripada `P:` dicetak berturutan mengikut susunan bertulis, setiap satunya dengan nama dalam kotak. Urutan main pengepala, seperti `AABB`, digunakan untuk main balik, bukan untuk cetakan."
     },
     {
-      "text": "Arahan pemformatan (`%%…`), perkataan klef dan pemisah baris dalam fail diabaikan. Aplikasi menyusun muzik mengikut lebar semula jadi bar."
+      "text": "Arahan pemformatan (`%%…`) dan pemisah baris dalam fail diabaikan. Aplikasi menyusun muzik mengikut lebar semula jadi bar."
     },
     {
       "text": "Medan maklumat seperti `O:`, `R:` dan `N:` tidak dicetak. Penjarian, hiasan roll (`~`) dan tanda gesekan busur digugurkan. Laporan menyenaraikan kedua-duanya."

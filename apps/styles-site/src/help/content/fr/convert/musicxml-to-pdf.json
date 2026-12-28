@@ -44,13 +44,13 @@
       "text": "La mise en page est recréée : sauts de page et de système, espacements, polices et couleurs d’origine ne sont pas utilisés."
     },
     {
-      "text": "Les clefs sont choisies selon les notes de chaque portée, et hampes et ligatures sont dessinées par l’application."
+      "text": "L’application utilise la première clef de chaque portée ou en choisit une d’après les notes. Elle dessine les hampes et les ligatures."
     },
     {
-      "text": "Les notes suivent la tonalité : une orthographe enharmonique comme sol bémol dans une tonalité à dièses s’imprime fa dièse."
+      "text": "La graphie des notes suit le fichier ou la tonalité."
     },
     {
-      "text": "Doigtés, glissandos et certains ornements rares sont omis, avec leur emplacement indiqué dans le rapport."
+      "text": "Les doigtés et les glissandos sont conservés pour l’exportation MusicXML, mais n’apparaissent pas dans le PDF."
     }
   ],
   "sections": [

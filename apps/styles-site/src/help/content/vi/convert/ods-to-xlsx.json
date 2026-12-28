@@ -48,7 +48,7 @@
     {
       "h2": "Giữ dạng ODS",
       "paragraphs": [
-        "Bạn cũng có thể sửa `.ods` rồi lưu `.ods`: Lưu ghi lại qua cùng bộ chuyển đổi. Sau Lưu dưới dạng `.xlsx`, thẻ làm việc trên tệp mới và tiếp tục lưu `.xlsx`."
+        "Bạn cũng có thể sửa `.ods` rồi lưu `.ods`: Lưu ghi lại qua cùng bộ chuyển đổi. Lưu dưới dạng ghi ra một bản sao. Lưu vẫn cập nhật tệp ODS gốc."
       ]
     }
   ],

@@ -47,7 +47,7 @@
       "text": "**Diseño exacto** exporta cada página píxel por píxel en lugar de hacerla adaptable."
     },
     {
-      "text": "Los formularios no tienen envío ni validación; debes conectarlos tú."
+      "text": "Define **Enviar formularios a** en Configuración del sitio web… para que los visitantes puedan enviar formularios."
     }
   ],
   "sections": [
@@ -67,7 +67,7 @@
   "faq": [
     {
       "q": "¿Se usa JavaScript para el diseño?",
-      "a": "No. El tamaño y la escala de cada página son CSS puro desde el primer dibujado. El script solo reproduce movimiento y lee la escala."
+      "a": "No. El tamaño y la escala de cada página son CSS puro desde el primer dibujado. Los scripts pueden reproducir movimiento, leer la escala, calcular resultados y cambiar de esquema de color."
     },
     {
       "q": "¿Qué idioma declara la página?",

@@ -44,17 +44,17 @@
       "text": "El sonido de 24 bits se codifica como cualquier otro: MP3 no tiene profundidad de bits que conservar."
     },
     {
-      "text": "El título, el artista y el álbum se copian al MP3; el número de pista y la portada no, y un aviso lo indica."
+      "text": "El título, el artista, el álbum y el número de pista se copian al MP3. Un aviso indica que se ha omitido la portada."
     },
     {
-      "text": "Un FLAC envolvente conserva solo sus dos primeros canales."
+      "text": "El sonido envolvente se mezcla a estéreo."
     }
   ],
   "sections": [
     {
       "h2": "Tu biblioteca musical",
       "paragraphs": [
-        "Una aplicación de biblioteca musical muestra el MP3 nuevo con su título, artista y álbum, pero sin la portada ni el número de pista. Añádelos de nuevo en esa aplicación."
+        "Una aplicación de biblioteca musical muestra el MP3 nuevo con su título, artista, álbum y número de pista, pero sin la portada. Añádela de nuevo en esa aplicación."
       ]
     }
   ],

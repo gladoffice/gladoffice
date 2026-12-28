@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "El sonido tal como se descodifica el MP3, sin eliminar nada más."
+      "text": "El sonido descodificado con la profundidad de bits que elijas."
     },
     {
       "text": "La frecuencia de muestreo del MP3, como 44.1 o 48 kHz."

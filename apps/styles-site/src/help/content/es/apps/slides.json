@@ -32,7 +32,7 @@
     {
       "glyph": "presentation",
       "title": "Vista del moderador",
-      "text": "Presentar muestra la diapositiva actual y la siguiente, tus notas, el número de diapositiva y el tiempo transcurrido; el público ve las diapositivas en otra ventana."
+      "text": "Una ventana nueva muestra la diapositiva actual y la siguiente, tus notas, el número de diapositiva y el tiempo transcurrido, mientras el público ve las diapositivas en la ventana original."
     },
     {
       "glyph": "pen-tool",
@@ -72,7 +72,7 @@
     {
       "glyph": "message-square-text",
       "title": "Imágenes, comentarios y búsqueda y reemplazo",
-      "text": "Añade comentarios a las diapositivas y busca o reemplaza texto en toda la presentación. La barra de herramientas de la imagen incluye **Quitar fondo**. Su opción Quitar con un clic detecta el sujeto con U²-Net, un modelo de IA que se ejecuta en tu dispositivo (unos 5 MB, descargados una sola vez del sitio de GladOffice). **Editar imagen** abre la [aplicación Imagen](apps/image) sobre la diapositiva."
+      "text": "Añade comentarios a las diapositivas y busca o reemplaza texto en toda la presentación. La barra de herramientas de la imagen incluye **Quitar fondo**. Su opción Quitar con un clic detecta el sujeto con U²-Net, un modelo de IA que se ejecuta en tu dispositivo (unos 5 o 7 MB, descargados una sola vez del sitio de GladOffice). **Editar imagen** abre la [aplicación Imagen](apps/image) sobre la diapositiva."
     },
     {
       "glyph": "shield-check",
@@ -105,7 +105,7 @@
   "faq": [
     {
       "q": "¿La vista del moderador necesita dos pantallas?",
-      "a": "No, pero está pensada para ellas. La vista del público se abre en otra ventana; arrástrala al proyector y pulsa F allí para verla a pantalla completa."
+      "a": "No, pero está pensada para ellas. Tus notas se abren en una ventana nueva. Mueve la ventana original al proyector y pulsa F allí para verla a pantalla completa."
     },
     {
       "q": "¿Puede el público introducir números en una diapositiva?",

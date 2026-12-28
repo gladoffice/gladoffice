@@ -83,7 +83,7 @@
           "text": "Lapisan penyesuaian lain seperti Vibrance atau Exposure tidak disertakan saat berkas dibuka."
         },
         {
-          "text": "Berkas 16-bit dan 32-bit dibuka pada 8 bit per kanal, dan gambar dengan sisi terpanjang melebihi 4096 px diperkecil."
+          "text": "Berkas 16-bit dan 32-bit dibuka pada 8 bit per kanal. Gambar yang lebih besar diperkecil saat dibuka. Chrome dan Edge desktop: 8192 px per sisi, total 50 megapiksel. Di tempat lain: 4096 px per sisi."
         },
         {
           "text": "`.psb` (Large Document Format) tidak termasuk berkas yang dibuka aplikasi Gambar."

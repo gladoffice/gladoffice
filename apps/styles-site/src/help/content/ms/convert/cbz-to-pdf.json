@@ -50,7 +50,7 @@
   "faq": [
     {
       "q": "Mengapa sesetengah halaman hilang?",
-      "a": "Hanya imej dengan sambungan huruf kecil (`.jpg`, `.png`, `.webp` dan sebagainya) digunakan, jadi halaman bernama `PAGE01.JPG` dilangkau. Namakan semula fail tersebut dalam ZIP dan cuba lagi."
+      "a": "Pastikan setiap halaman berakhir dengan `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg`, `.jxl` atau `.avif`. Huruf besar juga boleh."
     },
     {
       "q": "Bolehkah saya menukar CBR kepada PDF?",

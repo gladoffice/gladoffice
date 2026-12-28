@@ -54,7 +54,7 @@
     {
       "h2": "Como o GladOffice salva um CSV",
       "paragraphs": [
-        "Salvar grava novamente como CSV: os valores exibidos da planilha ativa, com o delimitador, o conjunto de caracteres e os finais de linha que o arquivo tinha. Se um novo caractere não couber nesse conjunto, o arquivo passa a UTF-8 e um aviso informa isso. Um CSV novo criado a partir de outro formato é UTF-8 com marca de ordem de bytes e finais de linha do Windows, que o Excel lê corretamente. Se a pasta de trabalho tiver mais que valores simples (fórmulas, formatação ou outras planilhas), o app pergunta antes se deve manter CSV ou salvar como `.xlsx`.",
+        "Salvar grava novamente como CSV: as células não alteradas como foram escritas originalmente e as editadas como são exibidas, com o delimitador, o conjunto de caracteres e os finais de linha que o arquivo tinha. Se um novo caractere não couber nesse conjunto, o arquivo passa a UTF-8 e um aviso informa isso. Um CSV novo criado a partir de outro formato é UTF-8 com marca de ordem de bytes e finais de linha do Windows, que o Excel lê corretamente. Se a pasta de trabalho tiver mais que valores simples (fórmulas, formatação ou outras planilhas), o app pergunta antes se deve manter CSV ou salvar como `.xlsx`.",
         "Dados › De Texto/CSV importa um CSV para a seleção atual de outra pasta de trabalho, até 50,000 células."
       ]
     }
@@ -66,7 +66,7 @@
     },
     {
       "app": "text",
-      "text": "Por Arquivo › Abrir com › Código e texto: edita o texto bruto ao lado da prévia de tabela das primeiras 2,000 linhas (também CSV com ponto e vírgula), lê codificações antigas como Windows-1252 ou Shift-JIS e converte em JSON, YAML ou XML com Arquivo › Salvar Como…. Veja [CSV para JSON](convert/csv-to-json)."
+      "text": "Por Arquivo › Abrir com › Código e texto: edita o texto bruto ao lado da prévia de tabela de até 2.000 linhas ou 100.000 células (também CSV com ponto e vírgula), lê codificações antigas como Windows-1252 ou Shift-JIS e converte em JSON, YAML ou XML com Arquivo › Salvar Como…. Veja [CSV para JSON](convert/csv-to-json)."
     }
   ],
   "compare": {

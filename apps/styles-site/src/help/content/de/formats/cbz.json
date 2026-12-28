@@ -37,7 +37,7 @@
           "text": "Die [App E-Book](apps/ebook) zeigt ein Bild pro Seite in Namensreihenfolge. Zahlen werden dabei als Zahlen gewertet, sodass `page2` vor `page10` kommt."
         },
         {
-          "text": "Seiten können JPEG, PNG, GIF, BMP, WebP, SVG oder AVIF sein. Erweiterungen werden in Kleinschreibung abgeglichen, daher wird ein Bild namens `PAGE01.JPG` übersprungen."
+          "text": "Seiten können JPEG, PNG, GIF, BMP, WebP, SVG, JPEG XL oder AVIF sein. Auch großgeschriebene Erweiterungen wie `PAGE01.JPG` funktionieren."
         },
         {
           "text": "Die erste Seite ist das Cover, und der Dateiname ist der Titel. `ComicInfo.xml` wird nicht gelesen."

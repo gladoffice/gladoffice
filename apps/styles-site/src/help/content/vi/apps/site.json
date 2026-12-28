@@ -31,12 +31,12 @@
     {
       "glyph": "layout-grid",
       "title": "Bố cục tự động và điểm ngắt",
-      "text": "Các nhóm có bố cục tự động sẽ sắp xếp lại giống trên web. Khi chỉnh thành phần tại chiều rộng máy tính bảng hoặc điện thoại, thay đổi chỉ áp dụng ở chiều rộng đó. Bạn có thể ẩn thành phần, chuyển lên trước hoặc xuống sau, hay biến một hàng thành **Hàng vuốt ngang** hoặc **Mục đóng mở**."
+      "text": "Các nhóm có bố cục tự động sẽ sắp xếp lại giống trên web. Trên trang web, thay đổi bố cục cho máy tính bảng cũng áp dụng cho điện thoại, trừ khi bạn đổi riêng ở đó. Bạn có thể ẩn thành phần, chuyển lên trước hoặc xuống sau, hay biến một hàng thành **Hàng vuốt ngang** hoặc **Mục đóng mở**."
     },
     {
       "glyph": "scaling",
       "title": "Chuyển sang bố cục thích ứng",
-      "text": "Một lệnh chuyển trang cố định sang bố cục tự động. Nếu không thể chuyển mà không dịch chuyển thiết kế, trang giữ nguyên và có thông báo."
+      "text": "Ở chiều rộng máy tính, bỏ chọn tất cả rồi chọn Chuyển sang bố cục thích ứng để chuyển một trang web cố định sang bố cục tự động. Nếu không thể chuyển mà không dịch chuyển thiết kế, trang giữ nguyên và có thông báo."
     },
     {
       "glyph": "rows-3",
@@ -51,7 +51,7 @@
     {
       "glyph": "file-cog",
       "title": "Cài đặt trang web",
-      "text": "Tệp › Cài đặt trang web… cho phép đặt **Tiêu đề trang web**, địa chỉ, mô tả, **Ảnh chia sẻ** để xem trước liên kết, **Biểu tượng trang** và ngôn ngữ. Khi xuất, những thông tin này được ghi vào từng trang để kết quả tìm kiếm và liên kết chia sẻ hiển thị đúng trang web. **Gửi biểu mẫu đến** đặt địa chỉ nhận biểu mẫu qua POST hoặc GET."
+      "text": "Tệp › Cài đặt trang web… cho phép đặt **Tiêu đề trang web**, địa chỉ, mô tả, **Ảnh chia sẻ** để xem trước liên kết, **Biểu tượng trang** và ngôn ngữ. Khi xuất, những thông tin này được ghi vào từng trang để kết quả tìm kiếm và liên kết chia sẻ hiển thị đúng trang web. **Gửi biểu mẫu đến** đặt nơi nhận biểu mẫu. Với địa chỉ web, hãy chọn POST hoặc GET."
     },
     {
       "glyph": "sun-moon",
@@ -78,8 +78,8 @@
     {
       "h2": "Lưu và xuất",
       "paragraphs": [
-        "Thư mục website là ZIP gồm `index.html`, các trang khác, CSS và JavaScript dùng chung, token thiết kế, cùng phông và ảnh mà các trang dùng. Liên kết giữa tệp là tương đối nên website hoạt động sau khi giải nén. README mô tả các trang cho nhà phát triển hoặc tác nhân AI.",
-        "Tệp HTML đơn chứa mọi kiểu, mã lệnh, phông và ảnh trong một tệp. Mỗi trang trở thành một phần, liên kết giữa trang trở thành liên kết trong tệp.",
+        "Thư mục website là ZIP gồm `index.html`, các trang khác, CSS và JavaScript dùng chung, token thiết kế, cùng những ảnh và phông đưa vào được. Liên kết giữa tệp là tương đối nên website hoạt động sau khi giải nén. README mô tả các trang cho nhà phát triển hoặc tác nhân AI.",
+        "Tệp HTML đơn gồm kiểu, mã lệnh, ảnh và những phông nhúng được. Một số phông có thể cần được cài đặt. Mỗi trang trở thành một phần, liên kết giữa trang trở thành liên kết trong tệp.",
         "Tùy chọn **Dự án Astro** (trong nhóm Dành cho lập trình viên) xuất chính trang web đó thành một dự án Astro: mỗi trang có một tệp `.astro`, văn bản của từng trang nằm trong một tệp JSON để chỉnh sửa, CSS nằm trong `src/styles/`, còn ảnh, phông chữ và tập lệnh nằm trong `public/`. Chạy `npm install` và `npm run dev` để tiếp tục phát triển, hoặc `npm run build` để tạo trang web tĩnh.",
         "Trang xuất được định kích thước bằng CSS ngay từ lần vẽ đầu nên không nhảy khi mã lệnh chạy. Trang có bố cục tự động dàn lại; trang không có thì co giãn theo cửa sổ. Chọn **Giữ nguyên bố cục** để xuất từng trang đúng từng pixel."
       ]
@@ -88,7 +88,7 @@
   "faq": [
     {
       "q": "Biểu mẫu có gửi dữ liệu đi đâu không?",
-      "a": "Chỉ gửi đến địa chỉ bạn chỉ định. Trong Tệp › Cài đặt trang web…, nhập địa chỉ web hoặc địa chỉ `mailto:` và chọn POST hoặc GET ở **Gửi biểu mẫu đến**. Biểu mẫu đã xuất sẽ gửi tới địa chỉ đó. Nếu không có địa chỉ, biểu mẫu không gửi gì. GladOffice không vận hành dịch vụ biểu mẫu và bản thân trình chỉnh sửa không bao giờ gửi biểu mẫu."
+      "a": "Chỉ gửi đến địa chỉ bạn chỉ định. Trong Tệp › Cài đặt trang web…, **Gửi biểu mẫu đến** nhận một địa chỉ web (POST hoặc GET) hoặc địa chỉ `mailto:` (chỉ POST). Nếu không có địa chỉ, biểu mẫu không gửi gì. GladOffice không vận hành dịch vụ biểu mẫu và bản thân trình chỉnh sửa không bao giờ gửi biểu mẫu."
     },
     {
       "q": "Tôi có thể thiết kế màn hình ứng dụng di động không?",

@@ -44,7 +44,7 @@
       "text": "Číselné pole se změní na textové pole s výchozí hodnotou a vypočítaný výsledek na textové pole s výsledkem pro výchozí hodnoty vstupních polí."
     },
     {
-      "text": "Jiné tloušťky písma než běžná a tučná se změní na jednu z těchto dvou a písma se nevkládají."
+      "text": "Jiné tloušťky písma než běžná a tučná se změní na jednu z těchto dvou. Písma se ve výchozím nastavení nevkládají. Můžete je vložit v Uložit jako."
     },
     {
       "text": "Animace psacího stroje se změní na setření, počítání nahoru na prolnutí a efekty při najetí a posouvání se vynechají."

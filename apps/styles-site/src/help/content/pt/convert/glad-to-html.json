@@ -47,7 +47,7 @@
       "text": "**Layout exato** exporta cada página pixel por pixel, em vez de torná-la responsiva."
     },
     {
-      "text": "Formulários não têm envio nem validação; você faz essas conexões."
+      "text": "Defina **Enviar formulários para** em Configurações do site… para que os visitantes possam enviar formulários."
     }
   ],
   "sections": [
@@ -67,7 +67,7 @@
   "faq": [
     {
       "q": "JavaScript é usado para o layout?",
-      "a": "Não. O tamanho e a escala de cada página são CSS puro desde a primeira renderização. O script só reproduz o movimento e lê a escala resultante."
+      "a": "Não. O tamanho e a escala de cada página são CSS puro desde a primeira renderização. Os scripts podem reproduzir movimento, ler a escala, calcular resultados e alternar esquemas de cores."
     },
     {
       "q": "Qual idioma a página declara?",

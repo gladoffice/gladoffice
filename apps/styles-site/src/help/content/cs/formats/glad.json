@@ -48,7 +48,7 @@
           "text": "Ve složce `pages` má každá stránka vlastní soubor. Ten obsahuje její pozadí, rozměry a prvky: text, obrázky, tvary, čáry, skupiny, tabulky, grafy, video, zvuk, vložený obsah a ovládací prvky formulářů."
         },
         {
-          "text": "Obrázky, video a zvuk jsou uloženy ve složce `media` uvnitř souboru, vždy pouze jednou a nikdy jako odkazy na jiný web. Písma nejsou vložena, uvádí se jen název rodiny."
+          "text": "Obrázky, video a zvuk jsou uloženy ve složce `media` uvnitř souboru, vždy pouze jednou a nikdy jako odkazy na jiný web. Písma se uvádějí názvem rodiny. Můžete je vložit v Uložit jako."
         }
       ]
     },

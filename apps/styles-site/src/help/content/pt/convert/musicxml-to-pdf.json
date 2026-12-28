@@ -44,13 +44,13 @@
       "text": "O layout é novo: quebras de página e de sistema, espaçamento, fontes e cores do arquivo não são usados."
     },
     {
-      "text": "As claves são escolhidas a partir das notas de cada pauta, e hastes e barras de união são desenhadas pelo app."
+      "text": "O app usa a primeira clave de cada pauta ou escolhe uma a partir das notas. Ele desenha as hastes e as barras de união."
     },
     {
-      "text": "As notas são grafadas conforme a tonalidade, então uma grafia enarmônica como sol bemol em uma tonalidade com sustenidos é impressa como fá sustenido."
+      "text": "A grafia das notas segue o arquivo ou a tonalidade."
     },
     {
-      "text": "Dedilhado, glissando e alguns ornamentos mais raros são descartados, e o relatório informa onde."
+      "text": "Dedilhado e glissando são mantidos para a exportação em MusicXML, mas não aparecem no PDF."
     }
   ],
   "sections": [

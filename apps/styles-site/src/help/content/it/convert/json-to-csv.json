@@ -44,7 +44,7 @@
       "text": "Numeri, `true` e `false` diventano testo semplice, perché CSV non ha tipi."
     },
     {
-      "text": "Gli interi con oltre 15 o 16 cifre perdono le ultime cifre, perché il JSON viene letto come numeri JavaScript."
+      "text": "I numeri interi con 16 o più cifre possono essere arrotondati."
     },
     {
       "text": "Il file è UTF-8 senza indicatore dell'ordine dei byte, con virgole e interruzioni di riga LF."

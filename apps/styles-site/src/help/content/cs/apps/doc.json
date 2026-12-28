@@ -49,7 +49,7 @@
     {
       "glyph": "image-minus",
       "title": "Odstranění pozadí a úpravy obrázků",
-      "text": "Vyberte obrázek a zvolte Formát obrázku › **Odstranit pozadí**. **Odstranit jedním kliknutím** najde motiv malým modelem U²-Net běžícím na vašem zařízení a zbytek zprůhlední. **Podle barvy** odstraní barvu, na kterou kliknete. Model (asi 5 MB) se jednou stáhne z webu GladOffice a potom funguje offline. **Upravit obrázek** otevře [editor obrázků](apps/image) nad stránkou."
+      "text": "Vyberte obrázek a zvolte Formát obrázku › **Odstranit pozadí**. **Odstranit jedním kliknutím** najde motiv malým modelem U²-Net běžícím na vašem zařízení a zbytek zprůhlední. **Podle barvy** odstraní barvu, na kterou kliknete. Nástroj jednou stáhne asi 5 nebo 7 MB z webu GladOffice a potom funguje offline. **Upravit obrázek** otevře [editor obrázků](apps/image) nad stránkou."
     },
     {
       "glyph": "highlighter",
@@ -82,13 +82,13 @@
       "h2": "Otevírání souborů Word",
       "paragraphs": [
         "Aplikace Dokument sama rozvrhuje stránky v prohlížeči. Konce stránek mohou být jinde než ve Word, nejčastěji když na zařízení chybí písmo uvedené v dokumentu.",
-        "Chybějící písma Office, například Calibri nebo Cambria, nahrazují písma se stejnou šířkou znaků. V seznamu jsou písma GladOffice, která vypadají stejně na všech počítačích, i písma nainstalovaná na vašem zařízení."
+        "Chybějící písma Calibri a Cambria nahrazují písma se stejnou šířkou znaků. Jiné náhrady se mohou šířkou lišit. V seznamu jsou písma GladOffice, která vypadají stejně na všech počítačích, i písma nainstalovaná na vašem zařízení."
       ]
     },
     {
       "h2": "Ukládání a export",
       "paragraphs": [
-        "Soubor › Exportovat PDF a Tisk zapisují stránky přesně podle náhledu. Dokument s 38 stránkami se na nezatíženém počítači exportuje do PDF asi za pět sekund.",
+        "Soubor › Exportovat PDF a Tisk zapisují stránky přesně podle náhledu.",
         "Záložky PDF odpovídají nadpisům úrovní 1 až 6 a jsou podle úrovní vnořené. Při otevření PDF se zobrazují. Nadpisy v tabulkách, textových polích, záhlaví ani zápatí záložku nemají. Při hromadném převodu je vypnete přes Nastavení › **Záložky z nadpisů**.",
         "Obrázek SVG se ukládá stejně jako ve Wordu: kresba a kopie PNG pro starší programy. Animovaný SVG se zobrazí jako statický obrázek.",
         "Heslo zachovávají pouze formáty Wordu. Při uložení chráněného souboru do jiného formátu se heslo nepřenese a aplikace vás na to upozorní."

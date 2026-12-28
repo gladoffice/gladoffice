@@ -47,7 +47,7 @@
   "faq": [
     {
       "q": "Mengapa ada halaman yang hilang?",
-      "a": "Hanya gambar dengan ekstensi huruf kecil yang dipakai. Halaman bernama `PAGE01.JPG` dilewati."
+      "a": "Pastikan setiap halaman berakhiran `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg`, `.jxl`, atau `.avif`. Huruf besar juga bisa."
     },
     {
       "q": "Bisakah saya mengonversi CBR untuk Kindle?",

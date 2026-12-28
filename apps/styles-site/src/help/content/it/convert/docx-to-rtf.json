@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Salva continua a scrivere RTF dopo la conversione?",
-      "a": "Sì. Dopo Salva con nome, la scheda modifica il file RTF e ogni Salva scrive di nuovo RTF tramite il convertitore."
+      "a": "No. Salva con nome scrive una copia. Salva continua ad aggiornare il DOCX originale."
     }
   ],
   "related": [

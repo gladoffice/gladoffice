@@ -52,7 +52,7 @@
       "h2": "Jak ho GladOffice čte",
       "paragraphs": [
         "Aplikace Hudba a noty čte MusicXML 3.x a 4.0 bez síťových požadavků a převádí ho na vlastní partituru. Přenese noty, hlasy, ligatury, nepravidelná dělení, přírazy, repetice a volty, dynamiku, frázovací obloučky, ozdoby, pedálové značky i text.",
-        "Rozložení stránek, zalomení systémů, směry nožiček, trámce, písma, barvy a klíče vynechá: partituru znovu rozvrhne pro obrazovku a PDF. Prstoklad a glissando vypustí a uvede ve zprávě o převodu."
+        "Rozložení stránek, zalomení systémů, směry nožiček, trámce, písma a barvy vynechá: partituru znovu rozvrhne pro obrazovku a PDF. Prstoklad a glissando se uchovají pro export do MusicXML."
       ]
     }
   ],
@@ -94,7 +94,7 @@
     },
     {
       "q": "Bude partitura vypadat stejně jako v mém notačním programu?",
-      "a": "Noty budou stejné, ale stránka ne. GladOffice ignoruje rozložení, zalomení systémů, směry nožiček a klíče ze souboru a partituru rozvrhne sám. Noty pojmenovává podle tóniny, takže enharmonický zápis jako ges v křížkové tónině zobrazí jako fis."
+      "a": "Noty budou stejné, ale stránka ne. GladOffice ignoruje rozložení, zalomení systémů a směry nožiček ze souboru a partituru rozvrhne sám. Zápis not se řídí souborem nebo tóninou."
     },
     {
       "q": "Mohu otevřít soubor MuseScore?",

@@ -43,7 +43,7 @@
       "text": "Un WAV mono devient un MP3 stéréo avec le même son dans les deux canaux."
     },
     {
-      "text": "Un WAV de plus de deux canaux ne conserve que les deux premiers."
+      "text": "Le son multicanal est mixé en stéréo."
     },
     {
       "text": "La profondeur de bits d’un WAV de 24 bits ou à virgule flottante n’est pas conservée : MP3 n’en a pas en propre."

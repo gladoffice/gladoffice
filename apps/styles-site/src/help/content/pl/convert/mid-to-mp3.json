@@ -47,7 +47,7 @@
       "text": "Zmiany programu po pierwszej nucie ścieżki, pitch bend, aftertouch i kontrolery inne niż sustain są pomijane."
     },
     {
-      "text": "Bębny inne niż stopa, werbel i hi-hat, np. tomy i talerze, nie są importowane, a uderzenia trafiają na siatkę szesnastek."
+      "text": "Importowane są stopa, werbel, hi-hat, tomy, talerze i inne instrumenty perkusyjne. Uderzenia trafiają na siatkę szesnastek."
     },
     {
       "text": "Ścieżki są rozmieszczone z lewej i prawej jak zespół na scenie, z pewnym pogłosem. MP3 jest stereo przy 192 kbit/s."

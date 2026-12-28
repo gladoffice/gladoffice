@@ -51,7 +51,7 @@
           "text": "GladOffice không kèm bộ giải mã JPEG XL riêng nên ứng dụng vẫn gọn nhẹ."
         },
         {
-          "text": "Ứng dụng không ghi tệp JPEG XL. Lệnh Lưu tạo một tệp PNG bên cạnh tệp gốc. Tệp › Lưu dưới dạng cho phép chọn JPEG, AVIF và các định dạng ảnh khác, nhưng không có WebP vì Safari không ghi được định dạng đó."
+          "text": "Ứng dụng không ghi tệp JPEG XL. Lệnh Lưu tạo một tệp PNG bên cạnh tệp gốc. Tệp › Lưu dưới dạng cho phép chọn JPEG, AVIF và các định dạng ảnh khác. Có thể chọn WebP nếu trình duyệt ghi được định dạng này."
         },
         {
           "text": "Với JPEG XL động, ứng dụng chỉ mở khung hình đầu tiên ở độ sâu 8 bit mỗi kênh."

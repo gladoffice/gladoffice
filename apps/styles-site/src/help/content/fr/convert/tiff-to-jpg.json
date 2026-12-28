@@ -31,7 +31,7 @@
       "text": "Un TIFF multipage s’ouvre sur sa plus grande page uniquement. Les autres pages ne sont pas converties."
     },
     {
-      "text": "Les grands scans sont réduits à 4096 pixels sur le côté le plus long à l’ouverture."
+      "text": "Les grandes images sont réduites à l’ouverture. Chrome et Edge sur ordinateur : 8192 px par côté, 50 mégapixels au total. Ailleurs : 4096 px par côté."
     },
     {
       "text": "Un TIFF de 16 bits est réduit à 8 bits par canal."

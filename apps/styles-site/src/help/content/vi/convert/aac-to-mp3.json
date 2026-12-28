@@ -55,7 +55,7 @@
     },
     {
       "q": "Thẻ thông tin có được giữ không?",
-      "a": "Không. MP3 do ứng dụng Âm thanh ghi không có thẻ thông tin."
+      "a": "MP3 giữ được các thẻ như tiêu đề, nghệ sĩ và album."
     }
   ],
   "related": [

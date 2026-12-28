@@ -33,7 +33,7 @@
     {
       "glyph": "image-minus",
       "title": "Quita el fondo de una imagen",
-      "text": "**Quitar fondo**, en la barra de herramientas o el menú contextual de una imagen, abre un diálogo con dos métodos. **Quitar con un clic** detecta el sujeto con un pequeño modelo integrado (U²-Net) y vuelve transparente el resto. **Por color** elimina el color en el que hagas clic, con un margen de tolerancia. El primer uso de Quitar con un clic descarga unos 5 MB del sitio de GladOffice, que incluyen el modelo y su entorno de ejecución. Después funciona sin conexión."
+      "text": "**Quitar fondo**, en la barra de herramientas o el menú contextual de una imagen, abre un diálogo con dos métodos. **Quitar con un clic** detecta el sujeto con un pequeño modelo integrado (U²-Net) y vuelve transparente el resto. **Por color** elimina el color en el que hagas clic, con un margen de tolerancia. El primer uso de Quitar con un clic descarga unos 5 o 7 MB del sitio de GladOffice, que incluyen el modelo y su entorno de ejecución. Después funciona sin conexión."
     },
     {
       "glyph": "images",
@@ -80,8 +80,8 @@
     {
       "h2": "Guardar y exportar",
       "paragraphs": [
-        "Cada página se convierte en una página PDF, a 96 píxeles por pulgada, para que un diseño A4 o US Letter dé una página con las dimensiones reales de A4 o Letter. El texto es real y seleccionable, con su propia fuente si se puede incrustar; de lo contrario, forma parte de la imagen de la página y un aviso indica la fuente. Los enlaces siguen siendo pulsables.",
-        "Las exportaciones HTML y SVG incrustan los archivos de fuente necesarios."
+        "Cada página se convierte en una página PDF, a 96 píxeles por pulgada, para que un diseño A4 o US Letter dé una página con las dimensiones reales de A4 o Letter. El texto se puede seleccionar, salvo que otro elemento lo cubra o que su fuente no se pueda incrustar. El aviso indica las fuentes que faltan. Los enlaces siguen siendo pulsables.",
+        "Las exportaciones HTML y SVG incrustan las fuentes que pueden e indican las demás."
       ]
     },
     {

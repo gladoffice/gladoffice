@@ -30,7 +30,7 @@
           "text": "De desktopapp controleert ongeveer één keer per dag op GitHub of er een nieuwe versie is en verstuurt alleen zijn versienummer. Je kunt deze controle uitschakelen bij **Updates en opslag**."
         },
         {
-          "text": "Na een fout opent **Melden op GitHub** een ingevuld meldingsformulier in een nieuw tabblad en kopieert dezelfde tekst. Die bevat de appversie, browser, taal en fout, maar nooit documentinhoud, bestandsnamen of sleutels. Er wordt niets verstuurd totdat je de melding op GitHub indient."
+          "text": "Na een fout opent **Melden op GitHub** een ingevuld meldingsformulier in een nieuw tabblad en kopieert dezelfde tekst. Die bevat de appversie, de browser, de taal en de fout, maar nooit documentinhoud, bestandsnamen of sleutels. Bij het openen van de pagina wordt het rapport in het adres naar GitHub gestuurd. Als je het indient, wordt het openbaar."
         },
         {
           "text": "Gebruik je een lokale agent of de gekopieerde prompt, dan communiceert je agent of AI-hulpmiddel met de eigen aanbieder volgens diens voorwaarden. GladOffice ziet dat verkeer niet."

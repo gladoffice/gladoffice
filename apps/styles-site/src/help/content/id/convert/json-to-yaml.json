@@ -47,7 +47,7 @@
       "text": "Teks seperti `yes` dan tanggal seperti `2024-01-02` ditulis tanpa tanda kutip. Pembaca YAML 1.2 membacanya sebagai teks, tetapi pembaca YAML 1.1 seperti PyYAML membaca `yes` sebagai true dan tanggal sebagai tanggal."
     },
     {
-      "text": "Bilangan bulat lebih panjang dari 15 atau 16 digit kehilangan digit terakhirnya, karena JSON dibaca sebagai angka JavaScript."
+      "text": "Bilangan bulat yang panjang mempertahankan semua digitnya."
     },
     {
       "text": "Berkas ditulis sebagai UTF-8 dengan akhir baris LF."

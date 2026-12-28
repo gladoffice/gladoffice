@@ -41,7 +41,7 @@
       "text": "Ogni pagina contiene un'immagine del progetto sotto il testo; Qualità da 1x a 3x ne imposta risoluzione e dimensioni del file."
     },
     {
-      "text": "Il testo in un font che il PDF non può incorporare o coperto da un elemento successivo resta nell'immagine e l'avviso indica il font."
+      "text": "Il testo resta nell’immagine se un altro elemento lo copre o il suo font non può essere incorporato. L’avviso indica i font mancanti."
     },
     {
       "text": "Non vengono aggiunti indicatori di taglio né abbondanza e i colori restano RGB."

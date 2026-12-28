@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Lưu có tiếp tục ghi RTF sau chuyển đổi không?",
-      "a": "Có. Sau Lưu dưới dạng, thẻ sửa tệp RTF và mỗi lần Lưu lại ghi RTF qua bộ chuyển đổi."
+      "a": "Không. Lưu dưới dạng ghi ra một bản sao. Lưu vẫn cập nhật tệp DOCX gốc."
     }
   ],
   "related": [

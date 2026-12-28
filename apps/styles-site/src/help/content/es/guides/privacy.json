@@ -30,7 +30,7 @@
           "text": "La aplicación de escritorio consulta GitHub aproximadamente una vez al día para ver si hay una versión nueva. Solo envía el número de su versión. Puedes desactivar esta comprobación en **Actualizaciones y almacenamiento**."
         },
         {
-          "text": "Tras un error, **Informar en GitHub** abre en una pestaña nueva un formulario de incidencia ya completado y copia el mismo texto. El texto incluye la versión de la aplicación, el navegador, el idioma y el error, pero nunca el contenido de los documentos, los nombres de archivo ni las claves. No se envía nada hasta que presentas la incidencia en GitHub."
+          "text": "Tras un error, **Informar en GitHub** abre en una pestaña nueva un formulario de incidencia ya completado y copia el mismo texto. El texto incluye la versión de la aplicación, el navegador, el idioma y el error, pero nunca el contenido de los documentos, los nombres de archivo ni las claves. Al abrir la página, el informe se envía a GitHub en la dirección. Al presentar la incidencia, se hace público."
         },
         {
           "text": "Si usas un agente local o la instrucción que has copiado, tu agente o herramienta de IA se comunica con su propio proveedor según las condiciones de este. GladOffice no tiene acceso a ese tráfico."

@@ -93,7 +93,7 @@
   "faq": [
     {
       "q": "Dlaczego mój MP4 nie odtwarza się w przeglądarce?",
-      "a": "MP4 prawdopodobnie używa kodeka, którego przeglądarka nie dekoduje, np. H.265 (HEVC) w niektórych przeglądarkach. Aplikacja Wideo informuje wtedy „Nie można odtworzyć tego wideo w tej przeglądarce”. Spróbuj innej przeglądarki lub przekonwertuj wideo na urządzeniu, które je odtwarza."
+      "a": "MP4 prawdopodobnie używa kodeka, którego przeglądarka nie dekoduje, np. H.265 (HEVC) w niektórych przeglądarkach. Możesz słyszeć dźwięk bez obrazu. Spróbuj innej przeglądarki lub przekonwertuj wideo na urządzeniu, które je odtwarza."
     },
     {
       "q": "Czy MP4 to to samo co MPEG-4?",

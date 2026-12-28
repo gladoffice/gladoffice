@@ -47,7 +47,7 @@
       "text": "Mudanças de programa após a primeira nota de uma faixa, pitch bend, aftertouch e controladores diferentes do pedal de sustentação são descartados."
     },
     {
-      "text": "Instrumentos de bateria além de bumbo, caixa e chimbal, como tons e pratos, não são importados, e as batidas ficam em uma grade de semicolcheias."
+      "text": "Bumbo, caixa, chimbal, tons, pratos e outras percussões são importados. As batidas ficam em uma grade de semicolcheias."
     },
     {
       "text": "As faixas são distribuídas à esquerda e à direita como um conjunto em um palco, com alguma reverberação. O MP3 é estéreo a 192 kbit/s."

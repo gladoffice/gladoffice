@@ -40,7 +40,7 @@
   ],
   "changes": [
     {
-      "text": "Chỉ ghi năm trường đầu thư. Bcc, Reply-To, Message-ID và chuỗi trả lời không được chuyển theo."
+      "text": "Tối đa năm trường đầu thư được sao chép. Bcc, Reply-To, Message-ID và chuỗi trả lời không được chuyển theo."
     },
     {
       "text": "Dữ liệu riêng Outlook như danh mục, cờ và ngày theo dõi không được giữ."

@@ -41,7 +41,7 @@
       "text": "Chaque page contient une image de la création sous le texte ; Qualité 1x à 3x règle sa résolution et la taille du fichier."
     },
     {
-      "text": "Le texte dans une police non intégrable au PDF, ou recouvert par un élément ultérieur, reste dans l’image ; l’avis nomme la police."
+      "text": "Le texte reste dans l’image si un autre élément le recouvre ou si sa police ne peut pas être incorporée. L’avis nomme les polices manquantes."
     },
     {
       "text": "Aucun trait de coupe ni fond perdu n’est ajouté, et les couleurs restent en RVB."

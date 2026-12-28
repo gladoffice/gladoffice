@@ -37,7 +37,7 @@
           "text": "[電子書籍アプリ](apps/ebook)は1ページ1画像で名前順に表示し、数字は数値として並べるため、`page2`が`page10`の前になります。"
         },
         {
-          "text": "ページはJPEG、PNG、GIF、BMP、WebP、SVG、AVIFを使えます。拡張子は小文字で照合するため、`PAGE01.JPG`という画像はスキップします。"
+          "text": "ページはJPEG、PNG、GIF、BMP、WebP、SVG、JPEG XL、AVIFを使えます。`PAGE01.JPG`のような大文字の拡張子も使えます。"
         },
         {
           "text": "最初のページを表紙、ファイル名をタイトルとし、`ComicInfo.xml`は読みません。"

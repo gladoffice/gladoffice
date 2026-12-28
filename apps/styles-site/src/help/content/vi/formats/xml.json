@@ -47,7 +47,7 @@
           "text": "Chú thích và chỉ thị xử lý không được giữ khi chuyển đổi. Tệp sai cấu trúc không được chuyển đổi; thanh trạng thái giải thích lý do."
         },
         {
-          "text": "Có thể lưu tệp JSON, YAML, TOML, CSV và TSV thành XML. Giá trị có một khóa cấp cao nhất trở thành phần tử gốc; mọi trường hợp khác được bọc trong `<root>`."
+          "text": "Có thể lưu tệp JSON, YAML, TOML, CSV và TSV thành XML. Giá trị có một khóa cấp cao nhất mà khóa đó không chứa danh sách thì khóa trở thành phần tử gốc; mọi trường hợp khác được bọc trong `<root>`."
         }
       ]
     }

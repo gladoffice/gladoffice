@@ -47,13 +47,13 @@
       "text": "Les durées sont écrites avec les plus grandes valeurs notées possibles, liées à travers les temps et barres de mesure si nécessaire."
     },
     {
-      "text": "Un fichier sans armure est écrit en do majeur. Le MusicXML exporté note les touches noires avec des dièses, par exemple la dièse pour si bémol."
+      "text": "Un fichier sans armure est écrit en do majeur. Les notes sont écrites selon la tonalité."
     },
     {
-      "text": "Grosse caisse, caisse claire et charleston du canal de percussion sont transcrits en notes ; les autres percussions ne sont pas importées."
+      "text": "La grosse caisse, la caisse claire, le charleston, les toms, les cymbales et les autres percussions sont écrits sous forme de notes."
     },
     {
-      "text": "Clefs, ligatures et directions des hampes sont laissées au choix du logiciel de notation."
+      "text": "Le fichier contient les clefs. Les ligatures et la direction des hampes sont laissées au choix du logiciel de notation."
     }
   ],
   "sections": [

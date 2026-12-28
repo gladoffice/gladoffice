@@ -36,7 +36,7 @@
       "text": "Triller, Doppelschläge und Tremoli als gespielte Noten. Pizzicato schaltet die Spur für die betreffenden Noten auf den Klang Pizzicato Strings."
     },
     {
-      "text": "Eine MIDI-Spur pro Part mit General-MIDI-Programm für das Instrument; Schlagzeug auf Kanal 10."
+      "text": "Eine MIDI-Spur für jede Spur der Partitur, mit einem General-MIDI-Programm für das Instrument; Schlagzeug geht auf Kanal 10."
     }
   ],
   "changes": [
@@ -47,7 +47,7 @@
       "text": "Akkordsymbole und Liedtext werden nicht in MIDI geschrieben."
     },
     {
-      "text": "MIDI hat 16 Kanäle, davon einen fürs Schlagzeug. Mehr als 15 gestimmte Parts lassen sich daher nicht als MIDI exportieren."
+      "text": "MIDI hat 16 Kanäle, davon einen fürs Schlagzeug. Eine Partitur mit mehr als 15 gestimmten Spuren lässt sich daher nicht als MIDI exportieren."
     },
     {
       "text": "Das Ergebnis ist MIDI Typ 1 mit 480 Ticks pro Viertelnote."
@@ -60,7 +60,7 @@
     },
     {
       "q": "Der Export meldet zu viele Spuren. Was kann ich tun?",
-      "a": "MIDI hat 15 Kanäle für gestimmte Instrumente. Löschen oder verbinden Sie Parts im Reiter **Spuren**, bis höchstens 15 bleiben, oder exportieren Sie Gruppen getrennt."
+      "a": "MIDI hat 15 Kanäle für gestimmte Instrumente. Löschen oder verbinden Sie gestimmte Spuren im Reiter **Spuren**, bis höchstens 15 bleiben, oder exportieren Sie jede Spurgruppe getrennt."
     }
   ],
   "related": [

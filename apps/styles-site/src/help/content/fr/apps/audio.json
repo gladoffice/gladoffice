@@ -85,7 +85,7 @@
       "h2": "Enregistrement et exportation",
       "list": [
         {
-          "text": "**WAV** : PCM non compressé, 16 ou 24 bits, avec tous les canaux et la fréquence d’échantillonnage du document. C’est le seul format audio qui conserve les repères sous forme de points de calage reconnus par d’autres éditeurs audio."
+          "text": "**WAV** : PCM non compressé, 16 ou 24 bits, avec tous les canaux et la fréquence d’échantillonnage du document. Le WAV conserve les repères sous forme de points de calage. Les formats MP3, FLAC et Ogg les conservent sous forme de chapitres."
         },
         {
           "text": "**FLAC** : sans perte, 16 ou 24 bits. Enregistrer conserve la profondeur de l’original ; Enregistrer sous la propose en premier."

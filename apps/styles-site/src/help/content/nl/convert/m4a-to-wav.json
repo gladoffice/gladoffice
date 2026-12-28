@@ -6,7 +6,7 @@
   "app": "audio",
   "why": {
     "h2": "Waarom M4A naar WAV omzetten",
-    "text": "Audio- en video-editors, samplers en transcriptietools vragen vaak WAV. Omzetten naar WAV voorkomt ook verder verlies tijdens het bewerken, omdat WAV bij het opslaan niet opnieuw wordt gecodeerd."
+    "text": "Audio- en video-editors, samplers en transcriptietools vragen vaak WAV. Je kunt een WAV bewerken en opslaan zonder nog een ronde compressie met verlies."
   },
   "steps": [
     {
@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "Het geluid zoals het decodeert, zonder iets extra weg te laten."
+      "text": "Het gedecodeerde geluid in de gekozen bitdiepte."
     },
     {
       "text": "De in het bestand opgeslagen samplefrequentie."

@@ -15,7 +15,7 @@
           "text": "Vous pouvez aussi indiquer un format dans l’adresse. Avec `/new/docx`, `/new/xlsx` ou `/new/pptx`, le format correspondant est proposé au premier enregistrement du nouveau document. `/new/md` crée un fichier Markdown dans Code et texte."
         },
         {
-          "text": "Ouvrez un fichier avec Ctrl+O (⌘O sur Mac) ou en le déposant n’importe où dans la fenêtre. Il s’ouvre dans son propre onglet, dans l’application correspondant à son extension. Si vous masquez le titre de l’accueil, un bouton **+** après les onglets permet aussi d’ouvrir un fichier."
+          "text": "Ouvrez un fichier avec Ctrl+O (⌘O sur Mac) ou en le déposant n’importe où dans la fenêtre ; il s’ouvre dans son propre onglet, dans l’application correspondant à son extension. Vous pouvez aussi ouvrir un fichier depuis le menu **+** après les onglets."
         },
         {
           "text": "Ctrl+K (⌘K) ouvre les **Commandes** : créer un document de chaque type, effectuer une conversion par lot, ouvrir ou enregistrer un fichier, changer d’onglet, de thème ou de langue. Dans les applications Document et Feuille de calcul, Ctrl+K insère un lien. Dans Design, il ouvre les commandes propres à cette application."

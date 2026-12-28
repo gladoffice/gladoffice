@@ -44,7 +44,7 @@
   ],
   "changes": [
     {
-      "text": "Nootnamen volgen de toonsoort, dus een enharmonische spelling zoals ges in een kruistoonsoort wordt fis."
+      "text": "De spelling van de noten volgt het bestand of de toonsoort."
     },
     {
       "text": "Aanslagsterktes, tremolo, octaaflijnen en liedtekst van een tweede stem op dezelfde balk gaan verloren en staan in het rapport."
@@ -53,7 +53,7 @@
       "text": "Een geleidelijke tempowijziging wordt een tempowisseling aan het einde."
     },
     {
-      "text": "Vingerzetting, glissando en sommige zeldzamere versieringen worden bij het lezen weggelaten."
+      "text": "Vingerzetting, glissando en sommige zeldzamere versieringen worden in het ABC-bestand weggelaten."
     },
     {
       "text": "Regeleinden worden opnieuw bepaald: vier maten per regel, stem voor stem. De bestandsindeling en lettertypen blijven niet behouden."

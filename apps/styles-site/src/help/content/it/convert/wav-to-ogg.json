@@ -41,7 +41,7 @@
       "text": "L'audio viene ricampionato a 48 kHz."
     },
     {
-      "text": "Un WAV mono diventa stereo; un WAV con più di due canali conserva i primi due."
+      "text": "Un WAV mono diventa stereo. L’audio surround viene mixato in stereo."
     },
     {
       "text": "L'audio interno è Opus, non Vorbis: verifica che il motore di gioco o lettore riproduca Ogg Opus."

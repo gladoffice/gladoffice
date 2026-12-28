@@ -37,7 +37,7 @@
           "text": "De [E-book-app](apps/ebook) toont één afbeelding per pagina, op naamvolgorde met getallen als getallen, zodat `page2` vóór `page10` komt."
         },
         {
-          "text": "Pagina's kunnen JPEG, PNG, GIF, BMP, WebP, SVG of AVIF zijn. Extensies worden als kleine letters vergeleken, dus een afbeelding met de naam `PAGE01.JPG` wordt overgeslagen."
+          "text": "Pagina's kunnen JPEG, PNG, GIF, BMP, WebP, SVG, JPEG XL of AVIF zijn. Extensies in hoofdletters, zoals `PAGE01.JPG`, werken ook."
         },
         {
           "text": "De eerste pagina is de omslag en de bestandsnaam is de titel. `ComicInfo.xml` wordt niet gelezen."

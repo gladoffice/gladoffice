@@ -35,7 +35,7 @@
       "text": "De PNG is meestal meerdere keren groter dan de JPG. Omzetten herstelt geen details die JPG-compressie heeft verwijderd."
     },
     {
-      "text": "Afbeeldingen met meer dan 4096 pixels aan de langste zijde worden bij het openen verkleind tot 4096."
+      "text": "Grote afbeeldingen worden verkleind geopend. Chrome en Edge op de desktop: 8192 px per zijde, 50 megapixels in totaal. Elders: 4096 px per zijde."
     },
     {
       "text": "De EXIF-gegevens van de foto (opnamedatum, camera, locatie) worden naar de PNG gekopieerd. Gebruik Bestand › Bulkconversie… voor een PNG zonder die gegevens."

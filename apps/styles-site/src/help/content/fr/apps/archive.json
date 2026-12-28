@@ -71,7 +71,7 @@
       "h2": "Limites",
       "list": [
         {
-          "text": "Les archives RAR. L’application indique « Les archives RAR ne sont pas prises en charge. » Les bandes dessinées en RAR (`.cbr`) ne s’ouvrent pas non plus."
+          "text": "Les archives RAR et les bandes dessinées en RAR (`.cbr`) ne peuvent pas être décompressées."
         },
         {
           "text": "Les archives chiffrées : un ZIP contenant un fichier chiffré (chiffrement ZIP classique ou WinZip AES) et un 7z avec AES, que ses noms de fichiers soient masqués ou non. Aucun mot de passe n’est demandé ; l’application indique « Cette archive est chiffrée et ne peut pas être ouverte. »"
@@ -94,7 +94,7 @@
   "faq": [
     {
       "q": "Pourquoi certains noms de fichiers affichent-ils des caractères étranges ?",
-      "a": "Si un ZIP ne déclare pas ses noms en UTF-8, ils sont lus en UTF-8 lorsque leurs octets le permettent, sinon en Latin-1. Les noms écrits dans une autre page de codes, par exemple par d’anciens outils Windows en chinois ou en russe, peuvent alors afficher des caractères erronés."
+      "a": "Pour les noms d’un ZIP sans encodage déclaré, l’application essaie d’abord UTF-8, puis devine l’encodage. Les noms écrits dans une autre page de codes, par exemple par d’anciens outils Windows en chinois ou en russe, peuvent alors afficher des caractères erronés."
     },
     {
       "q": "Puis-je ajouter ou supprimer des fichiers dans une archive ?",

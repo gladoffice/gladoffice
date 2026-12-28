@@ -53,7 +53,7 @@
       "text": "Các phần từ `P:` in liên tiếp theo thứ tự viết, mỗi tên phần trong một khung. Thứ tự ở phần đầu như `AABB` dùng để phát, không dùng để in."
     },
     {
-      "text": "Chỉ thị định dạng (`%%…`), từ chỉ khóa nhạc và dấu xuống dòng trong tệp bị bỏ qua. Ứng dụng dàn nhạc theo độ rộng tự nhiên của ô nhịp."
+      "text": "Chỉ thị định dạng (`%%…`) và dấu xuống dòng trong tệp bị bỏ qua. Ứng dụng dàn nhạc theo độ rộng tự nhiên của ô nhịp."
     },
     {
       "text": "Trường thông tin như `O:`, `R:` và `N:` không được in. Ngón bấm, nốt láy cuộn (`~`) và dấu kéo vĩ bị bỏ. Báo cáo liệt kê cả hai nhóm."

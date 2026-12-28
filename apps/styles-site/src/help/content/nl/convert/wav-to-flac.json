@@ -1,8 +1,8 @@
 {
   "title": "WAV gratis en verliesvrij naar FLAC, zonder upload | GladOffice",
-  "description": "Comprimeer WAV op je apparaat naar verliesvrije FLAC, ongeveer half zo groot, met behoud van elke sample. 16- of 24-bits, tot 8 kanalen. Gratis, zonder upload.",
+  "description": "Comprimeer 16- of 24-bits WAV op je eigen apparaat naar verliesvrije FLAC. Ongeveer half zo groot, tot 8 kanalen. Gratis, zonder upload, zonder account.",
   "h1": "WAV naar FLAC omzetten",
-  "lead": "Verklein WAV-opnamen tot ongeveer de helft zonder ook maar één sample te verliezen.",
+  "lead": "Verklein 16- en 24-bits WAV-opnamen tot ongeveer de helft zonder ook maar één sample te verliezen.",
   "app": "audio",
   "why": {
     "h2": "Waarom WAV naar FLAC omzetten",
@@ -15,15 +15,15 @@
     },
     {
       "title": "Opslaan als FLAC",
-      "text": "Kies Bestand › Opslaan als…, selecteer **FLAC-audio, 16-bits (.flac)** bij Opslaan als type en sla op."
+      "text": "Kies Bestand › Opslaan als. Kies bij Opslaan als type, passend bij de WAV, **FLAC-audio, 16-bits (.flac)** of **FLAC-audio, 24-bits (.flac)** en sla op."
     }
   ],
   "kept": [
     {
-      "text": "Elke sample van een 16-bits of 24-bits WAV, exact."
+      "text": "Elke sample van een 16-bits of 24-bits WAV, als je dezelfde bitdiepte kiest."
     },
     {
-      "text": "De bitdiepte: een 16-bits WAV geeft een 16-bits FLAC, een 24-bits WAV een 24-bits FLAC."
+      "text": "De bitdiepte die je kiest, 16 of 24 bits."
     },
     {
       "text": "De samplefrequentie, ongeacht welke."
@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "Een 32-bits of floating-point-WAV wordt geschreven als 24-bits FLAC, het maximum van de encoder. Geluid boven het maximale niveau wordt afgeknipt."
+      "text": "Een 32-bits of floating-point-WAV verliest zelfs bij 24 bits precisie. Geluid boven het maximale niveau wordt afgeknipt."
     },
     {
       "text": "Een 8-bits WAV wordt geschreven als 16-bits FLAC."

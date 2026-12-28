@@ -48,7 +48,7 @@
     {
       "glyph": "file-output",
       "title": "Als SVG, PNG oder PDF speichern",
-      "text": "Speichern unter… schreibt die sichtbaren Ebenen auf dem gewählten Hintergrund mit den tatsächlichen Linienfarben. Das PDF besteht aus einer Vektorseite in A3. Das PNG ist an der längeren Seite 4096 px groß."
+      "text": "Speichern unter… schreibt die sichtbaren Ebenen auf dem gewählten Hintergrund mit den tatsächlichen Linienfarben. Das PDF besteht aus einer Vektorseite, die so lang ist wie ein A3-Blatt. Das PNG ist an der längeren Seite 4096 px groß."
     }
   ],
   "sections": [

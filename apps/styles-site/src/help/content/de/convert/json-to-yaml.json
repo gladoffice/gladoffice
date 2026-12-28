@@ -47,7 +47,7 @@
       "text": "Text wie `yes` und Datumsangaben wie `2024-01-02` werden ohne Anführungszeichen geschrieben. YAML-1.2-Leser behandeln sie als Text, YAML-1.1-Leser wie PyYAML dagegen `yes` als wahr und das Datum als Datumswert."
     },
     {
-      "text": "Ganze Zahlen mit mehr als 15 oder 16 Stellen verlieren die letzten Stellen, da JSON als JavaScript-Zahlen gelesen wird."
+      "text": "Lange ganze Zahlen behalten ihre Stellen."
     },
     {
       "text": "Die Datei wird als UTF-8 mit LF-Zeilenenden geschrieben."

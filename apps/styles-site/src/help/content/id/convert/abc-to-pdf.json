@@ -53,7 +53,7 @@
       "text": "Bagian dari `P:` dicetak satu demi satu sesuai urutan penulisan, masing-masing dengan nama dalam kotak. Urutan putar pada header, seperti `AABB`, dipakai untuk pemutaran, bukan pencetakan."
     },
     {
-      "text": "Arahan pemformatan (`%%…`), kata kunci tanda kunci, dan pemisah baris dalam berkas diabaikan. Aplikasi menata musik berdasarkan lebar alami birama."
+      "text": "Arahan pemformatan (`%%…`) dan pemisah baris dalam berkas diabaikan. Aplikasi menata musik berdasarkan lebar alami birama."
     },
     {
       "text": "Kolom informasi seperti `O:`, `R:`, dan `N:` tidak dicetak. Penjarian, roll (`~`), dan tanda gesekan dihilangkan. Laporan mencantumkan keduanya."

@@ -44,7 +44,7 @@
   ],
   "changes": [
     {
-      "text": "As notas são grafadas conforme a tonalidade, então uma grafia enarmônica como sol bemol em uma tonalidade com sustenidos sai como fá sustenido."
+      "text": "A grafia das notas segue o arquivo ou a tonalidade."
     },
     {
       "text": "Velocidades das notas, tremolo, linhas de oitava e letras de uma segunda voz na mesma pauta são perdidos, e o relatório os lista."
@@ -53,7 +53,7 @@
       "text": "Uma mudança gradual de andamento vira uma mudança no seu final."
     },
     {
-      "text": "Dedilhado, glissando e alguns ornamentos mais raros são descartados na leitura da partitura."
+      "text": "Dedilhado, glissando e alguns ornamentos mais raros ficam de fora do arquivo ABC."
     },
     {
       "text": "As quebras de linha são novas: os compassos são escritos quatro por linha, voz por voz. O layout e as fontes do arquivo não são mantidos."

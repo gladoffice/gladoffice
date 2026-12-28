@@ -47,7 +47,7 @@
       "text": "**Tata letak persis** mengekspor setiap halaman piksel demi piksel, bukan responsif."
     },
     {
-      "text": "Formulir tidak memiliki pengiriman atau validasi; Anda menghubungkannya sendiri."
+      "text": "Atur **Kirim formulir ke** di Pengaturan situs web… agar pengunjung dapat mengirim formulir."
     }
   ],
   "sections": [
@@ -67,7 +67,7 @@
   "faq": [
     {
       "q": "Apakah JavaScript dipakai untuk tata letak?",
-      "a": "Tidak. Ukuran dan skala setiap halaman memakai CSS murni sejak penggambaran pertama. Skrip hanya menjalankan gerakan dan membaca kembali skalanya."
+      "a": "Tidak. Ukuran dan skala setiap halaman memakai CSS murni sejak penggambaran pertama. Skrip dapat menjalankan gerakan, membaca skala, menghitung hasil, dan mengganti skema warna."
     },
     {
       "q": "Bahasa apa yang dideklarasikan halaman?",

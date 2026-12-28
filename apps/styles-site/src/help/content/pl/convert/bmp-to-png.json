@@ -35,7 +35,7 @@
       "text": "Plik zwykle staje się znacznie mniejszy."
     },
     {
-      "text": "Obrazy większe niż 4096 pikseli na dłuższym boku są zmniejszane do 4096."
+      "text": "Duże obrazy otwierają się pomniejszone. Chrome i Edge na komputerze: 8192 px na bok, łącznie 50 megapikseli. W pozostałych przypadkach: 4096 px na bok."
     }
   ],
   "sections": [

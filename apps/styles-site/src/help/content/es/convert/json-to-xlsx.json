@@ -47,7 +47,7 @@
       "text": "La hoja recibe el nombre del archivo, recortado a los 31 caracteres que admite un nombre de hoja."
     },
     {
-      "text": "Las fechas y otros textos siguen como celdas de texto tal como están escritos, como `2024-01-02`. Solo los números simples pasan a ser celdas numéricas."
+      "text": "Las fechas como `2024-01-02` siguen siendo texto. Un número entre comillas, como `\"42\"`, puede pasar a ser una celda numérica."
     }
   ],
   "sections": [
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "¿Puedo editar los datos y guardarlos de nuevo como JSON?",
-      "a": "Sí. Mientras la pestaña muestre el `.json` como hoja, Guardar vuelve a escribir JSON: una matriz de objetos cuyas claves proceden de la primera fila."
+      "a": "Sí. Guardar escribe una matriz de objetos cuyas claves proceden de la primera fila. Si eso cambiaría la estructura, Guardar abre Guardar como."
     },
     {
       "q": "¿Cómo hago que JSON vuelva a abrirse en Código y texto?",

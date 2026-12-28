@@ -47,7 +47,7 @@
       "text": "La feuille reprend le nom du fichier, limité aux 31 caractères autorisés pour un nom de feuille."
     },
     {
-      "text": "Dates et autres textes restent tels quels dans des cellules textuelles, par exemple `2024-01-02`. Seuls les nombres simples deviennent des cellules numériques."
+      "text": "Les dates comme `2024-01-02` restent du texte. Un nombre entre guillemets, comme `\"42\"`, peut devenir une cellule numérique."
     }
   ],
   "sections": [
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "Puis-je modifier les données puis les réenregistrer en JSON ?",
-      "a": "Oui. Tant que l’onglet affiche le `.json` comme feuille, Enregistrer réécrit du JSON : un tableau d’objets dont les clés viennent de la première ligne."
+      "a": "Oui. Enregistrer écrit un tableau d’objets dont les clés viennent de la première ligne. Si cela devait changer la structure, Enregistrer ouvre Enregistrer sous."
     },
     {
       "q": "Comment rouvrir les JSON dans Code et texte par défaut ?",

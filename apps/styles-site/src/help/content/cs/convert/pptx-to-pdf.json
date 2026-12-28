@@ -41,7 +41,7 @@
       "text": "Každá stránka má pod textem obrázek snímku. Kvalita 1×, 2× (výchozí) nebo 3× určuje jeho rozlišení a velikost souboru."
     },
     {
-      "text": "Text v písmu, které nelze vložit, a text zakrytý pozdějším prvkem zůstane součástí obrázku. Oznámení po exportu tato písma uvede."
+      "text": "Text zůstane v obrázku, pokud ho zakrývá jiný prvek nebo jeho písmo nelze vložit. Upozornění uvede chybějící písma."
     },
     {
       "text": "Animace, přechody a video se nepřehrávají. Každý snímek se zobrazí v konečném stavu."

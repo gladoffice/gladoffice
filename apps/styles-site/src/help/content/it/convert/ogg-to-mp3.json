@@ -37,7 +37,7 @@
       "text": "Titolo, artista e album dei commenti Vorbis vengono copiati nell'MP3; l'immagine di copertina no."
     },
     {
-      "text": "Un file mono diventa MP3 stereo; un file con più di due canali conserva i primi due."
+      "text": "Un file mono diventa un MP3 stereo. L’audio surround viene mixato in stereo."
     }
   ],
   "sections": [

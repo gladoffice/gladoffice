@@ -44,13 +44,13 @@
       "text": "Tata letak dibuat baru: pemisah halaman, pemisah sistem, spasi, font, dan warna berkas tidak dipakai."
     },
     {
-      "text": "Tanda kunci dipilih berdasarkan not setiap paranada, dan tangkai serta balok penghubung digambar oleh aplikasi."
+      "text": "Aplikasi memakai tanda kunci pertama setiap paranada atau memilihnya berdasarkan not. Aplikasi menggambar tangkai dan balok penghubung."
     },
     {
-      "text": "Not ditulis menurut tangga nada, sehingga penulisan enharmonik seperti G mol dalam tangga nada berkres dicetak sebagai F kres."
+      "text": "Ejaan not mengikuti berkas atau tangga nada."
     },
     {
-      "text": "Penjarian, glissando, dan beberapa ornamen langka dihilangkan, dan laporan menyebutkan lokasinya."
+      "text": "Penjarian dan glissando disimpan untuk ekspor MusicXML tetapi tidak muncul di PDF."
     }
   ],
   "sections": [

@@ -11,7 +11,7 @@
     },
     {
       "label": "Biblioteca musical",
-      "text": "Abra uma cópia de uma das 1.502 peças disponíveis: 1.270 originais e 232 obras clássicas baseadas em partituras de domínio público."
+      "text": "Mais de 3.400 peças para abrir como cópia, incluindo obras clássicas baseadas em partituras de domínio público."
     },
     {
       "label": "Zoom",
@@ -84,14 +84,14 @@
     {
       "h2": "Abrir outros arquivos de notação",
       "paragraphs": [
-        "Ao abrir um MusicXML, compactado (`.mxl`) ou não, um MIDI ou um arquivo ABC, o aplicativo o converte para o próprio formato de partitura. O **Relatório de conversão** informa por parte e compasso tudo o que não pôde ser reproduzido com exatidão. Nenhuma nota é inventada ou corrigida.",
+        "Ao abrir um MusicXML, compactado (`.mxl`) ou não, um MIDI ou um arquivo ABC, o aplicativo o converte para o próprio formato de partitura e, quando necessário, mostra um **Relatório de conversão** por parte e compasso. Nenhuma nota é inventada ou corrigida.",
         "Um arquivo `.xml` comum abre no app Código e texto pelo Início. Para abrir um MusicXML salvo como `.xml`, use Arquivo › Importar… no app Música e partituras."
       ]
     },
     {
       "h2": "Limites",
       "paragraphs": [
-        "O app não abre arquivos de áudio: MP3, WAV e outros formatos de áudio abrem no [app Áudio](apps/audio). Ele não transforma gravações em notas.",
+        "MP3, WAV e outros arquivos de som abrem no [app Áudio](apps/audio). Em Música e partituras, use Adicionar áudio de referência… para tocar junto, ou Gravar melodia ou Melodia de um arquivo de áudio… para transformar uma melodia em notas.",
         "As letras são mantidas e impressas, mas as vozes não as cantam. Para um arquivo MuseScore `.mscz`, exporte MusicXML pelo MuseScore e abra o resultado."
       ]
     }

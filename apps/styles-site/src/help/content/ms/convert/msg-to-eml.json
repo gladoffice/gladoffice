@@ -40,7 +40,7 @@
   ],
   "changes": [
     {
-      "text": "Hanya lima pengepala ditulis. Bcc, Reply-To, Message-ID dan rantaian balasan tidak dibawa bersama."
+      "text": "Sehingga lima pengepala mesej disalin. Bcc, Reply-To, Message-ID dan rantaian balasan tidak dibawa bersama."
     },
     {
       "text": "Data khusus Outlook seperti kategori, bendera dan tarikh susulan tidak dikekalkan."

@@ -7,7 +7,7 @@
   "glance": [
     {
       "label": "Modos",
-      "text": "**Design** para a arte, **Animação** para a linha do tempo"
+      "text": "**Design** para a arte, **Animação** para a linha do tempo, Código para o texto SVG"
     },
     {
       "label": "Novo desenho",
@@ -42,7 +42,7 @@
     {
       "glyph": "clock",
       "title": "Animação com quadros-chave",
-      "text": "Em Animação, uma alteração na posição do cursor de reprodução cria um quadro-chave. Posição, rotação, escala, opacidade, cores de preenchimento e traçado, espessura do traçado, desenho de linhas e a própria forma do caminho podem mudar, cada um com sua curva de aceleração."
+      "text": "Em Animação, o Quadro-chave automático registra, no cursor de reprodução, as alterações em propriedades animadas. Posição, rotação, escala, opacidade, cores de preenchimento e traçado, espessura do traçado, desenho de linhas e a própria forma do caminho podem mudar, cada um com sua curva de aceleração."
     },
     {
       "glyph": "bone",
@@ -52,7 +52,7 @@
     {
       "glyph": "library",
       "title": "Biblioteca de recursos",
-      "text": "Arquivo › Novo a partir de recurso… abre uma biblioteca com mais de 2.000 desenhos em cinco estilos (papel recortado plano, traço único, cartoon arredondado, arte de jogo com sombras e pixel art) e oito categorias: pessoas, animais, objetos, veículos, edifícios, natureza, símbolos e blocos. Pesquise, filtre por estilo ou mostre apenas os recursos **Animados ou com esqueleto**. O botão **Recursos** insere um recurso no desenho aberto como um grupo de formas editáveis. Pessoas e animais já têm esqueleto: use o menu **Movimento** do painel Ossos para fazê-los andar, correr ou sentar a partir do cursor de reprodução. A guia **Amostras de cor** troca uma cor em todo o desenho."
+      "text": "Arquivo › Novo a partir de recurso… abre uma biblioteca com mais de 10.000 desenhos em 11 estilos e oito categorias: pessoas, animais, objetos, veículos, edifícios, natureza, símbolos e blocos. Pesquise, filtre por estilo ou mostre apenas os recursos **Animados ou com esqueleto**. O botão **Recursos** insere um recurso no desenho aberto como um grupo de formas editáveis. Algumas pessoas e animais têm esqueleto: use o menu **Movimento** do painel Ossos para fazê-los andar, correr ou sentar a partir do cursor de reprodução. A guia **Amostras de cor** troca uma cor em todos os lugares do desenho que usam essa amostra."
     },
     {
       "glyph": "repeat",
@@ -67,7 +67,7 @@
     {
       "glyph": "shield-check",
       "title": "Os scripts continuam desativados",
-      "text": "Um script na raiz de um arquivo SVG é mantido com o desenho, mas nunca é executado no editor. Um aviso informa isso ao salvar ou exportar. **Exibição › Executar pré-visualização do script** reproduz o desenho com o script em uma janela própria. Assim como a pré-visualização da animação original, a janela é aberta a partir de outro site do GladOffice. Ela não tem acesso à página do editor nem à rede e só carrega imagens e fontes incluídas no arquivo. Ao abrir o desenho, o editor remove os manipuladores de eventos e os scripts que estejam em outras partes dele e avisa você."
+      "text": "Um script na raiz de um arquivo SVG é mantido com o desenho, mas nunca é executado no editor. Um aviso informa isso ao salvar ou exportar. **Exibição › Executar pré-visualização do script** reproduz o desenho com o script em uma caixa de diálogo. Assim como a pré-visualização da animação original, essa pré-visualização vem de outro site do GladOffice. Ela não tem acesso à página do editor nem à rede e só carrega imagens e fontes incluídas no arquivo. Ao abrir o desenho, o editor remove os manipuladores de eventos e os scripts que estejam em outras partes dele e avisa você."
     },
     {
       "glyph": "file-code",

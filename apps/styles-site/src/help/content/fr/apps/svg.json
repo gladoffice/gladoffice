@@ -7,7 +7,7 @@
   "glance": [
     {
       "label": "Modes",
-      "text": "**Création** pour le dessin, **Animation** pour la chronologie"
+      "text": "**Création** pour le dessin, **Animation** pour la chronologie, Code pour le texte SVG"
     },
     {
       "label": "Nouveau dessin",
@@ -42,7 +42,7 @@
     {
       "glyph": "clock",
       "title": "Animation par images clés",
-      "text": "Dans Animation, une modification à la tête de lecture écrit une image clé. Position, rotation, échelle, opacité, couleurs de fond et de contour, épaisseur du trait, dessin des lignes et forme du tracé peuvent évoluer, chacun avec sa propre courbe d’accélération."
+      "text": "Dans Animation, Image clé auto enregistre les changements des propriétés animées à la tête de lecture. Position, rotation, échelle, opacité, couleurs de fond et de contour, épaisseur du trait, dessin des lignes et forme du tracé elle-même peuvent évoluer, chacun avec sa propre courbe d’accélération."
     },
     {
       "glyph": "bone",
@@ -52,7 +52,7 @@
     {
       "glyph": "library",
       "title": "Bibliothèque de ressources",
-      "text": "Fichier › Nouveau à partir d’une ressource… ouvre une bibliothèque de plus de 2 000 dessins répartis en cinq styles (papier découpé à plat, trait simple, dessin animé arrondi, jeu vidéo ombré et pixel art) et huit catégories : personnages, animaux, objets, véhicules, bâtiments, nature, symboles et tuiles. Recherchez par mot, filtrez par style ou limitez la liste aux ressources **Animées ou dotées d’un squelette**. Le bouton **Ressources** insère le dessin choisi comme groupe de formes modifiables. Les personnages et les animaux possèdent déjà un squelette : dans le panneau Os, le menu **Mouvement** permet de les faire marcher, courir ou s’asseoir à partir de la tête de lecture. L’onglet **Nuancier** remplace une couleur partout où le dessin l’utilise."
+      "text": "Fichier › Nouveau à partir d’une ressource… ouvre une bibliothèque de plus de 10 000 dessins répartis en 11 styles et huit catégories : personnages, animaux, objets, véhicules, bâtiments, nature, symboles et tuiles. Faites une recherche, filtrez par Style ou n’affichez que les ressources **Animées ou avec squelette**. Le bouton **Ressources** en insère une dans le dessin ouvert comme groupe de formes modifiables. Certains personnages et animaux ont un squelette : le menu **Mouvement** du panneau Os les fait alors marcher, courir ou s’asseoir à partir de la tête de lecture. L’onglet **Nuancier** change une couleur partout où le dessin utilise cette nuance."
     },
     {
       "glyph": "repeat",
@@ -67,7 +67,7 @@
     {
       "glyph": "shield-check",
       "title": "Les scripts restent désactivés",
-      "text": "Un script à la racine d’un fichier SVG est conservé avec le dessin, mais ne s’exécute jamais dans l’éditeur. Un message le signale à l’enregistrement ou à l’exportation. **Affichage › Exécuter l’aperçu du script** lance le dessin avec son script dans une fenêtre distincte. Comme celle de l’aperçu de l’animation originale, cette fenêtre provient d’un site GladOffice séparé : elle n’a accès ni à la page de l’éditeur ni au réseau et ne charge que les images et les polices intégrées au fichier. Les gestionnaires d’événements et les scripts situés ailleurs dans le dessin sont supprimés à l’ouverture, et l’éditeur vous en avertit."
+      "text": "Un script à la racine d’un fichier SVG est conservé avec le dessin, mais ne s’exécute jamais dans l’éditeur, et l’enregistrement ou l’exportation le signale. **Affichage › Exécuter l’aperçu du script** lance le dessin avec son script dans une boîte de dialogue. Comme l’aperçu de l’animation originale, cet aperçu provient d’un site GladOffice séparé : il n’a accès ni à la page de l’éditeur ni au réseau et ne charge que les images et les polices contenues dans le fichier. Les gestionnaires d’événements et les scripts situés ailleurs dans un dessin sont supprimés à l’ouverture, et l’éditeur le signale."
     },
     {
       "glyph": "file-code",

@@ -50,7 +50,7 @@
   "faq": [
     {
       "q": "¿Por qué faltan algunas páginas?",
-      "a": "Solo se usan imágenes con extensión en minúsculas (`.jpg`, `.png`, `.webp`, etc.), por lo que se omite una página llamada `PAGE01.JPG`. Cambia el nombre de esos archivos dentro del ZIP e inténtalo de nuevo."
+      "a": "Comprueba que cada página termine en `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg`, `.jxl` o `.avif`. Las mayúsculas también valen."
     },
     {
       "q": "¿Puedo convertir un CBR a PDF?",

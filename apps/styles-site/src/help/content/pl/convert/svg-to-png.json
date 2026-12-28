@@ -30,7 +30,7 @@
       "text": "Wygląd rysunku renderowanego przez przeglądarkę: kształty, kolory, gradienty i osadzone obrazy."
     },
     {
-      "text": "Rozmiar określony przez szerokość i wysokość SVG, do 4096 pikseli na dłuższym boku."
+      "text": "Rozmiar SVG do tych limitów. Chrome i Edge na komputerze: 8192 px na bok, łącznie 50 megapikseli. W pozostałych przypadkach: 4096 px na bok."
     }
   ],
   "changes": [

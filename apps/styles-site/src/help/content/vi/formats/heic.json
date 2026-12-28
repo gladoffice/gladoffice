@@ -49,7 +49,7 @@
       "h2": "Ứng dụng Hình ảnh làm gì với HEIC",
       "list": [
         {
-          "text": "Mở ảnh chính ở kích thước đầy đủ, cạnh dài tối đa 4096 px, ghép các ô và áp dụng xoay, lật gương, cắt của ảnh."
+          "text": "Mở ảnh chính, ghép các ô và áp dụng xoay, lật gương, cắt của ảnh. Giới hạn kích thước trên Chrome và Edge máy tính: 8192 px mỗi cạnh, tổng 50 megapixel. Ở nơi khác: 4096 px mỗi cạnh."
         },
         {
           "text": "Không ghi HEIC. Lưu ghi PNG cạnh tệp gốc; Tệp › Lưu dưới dạng… có JPEG và định dạng khác."

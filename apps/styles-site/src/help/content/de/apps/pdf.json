@@ -91,7 +91,7 @@
     {
       "h2": "Speichern und exportieren",
       "paragraphs": [
-        "**In Word** und **In PowerPoint** führen zunächst auf einer temporären Kopie jeder textlosen Seite eine Texterkennung in der Oberflächensprache und auf Englisch mit 300 dpi aus. In der neuen Datei ersetzen die erkannten Wörter die Bilder der jeweiligen Seite; Ihr PDF bleibt unverändert. **In Excel** übernimmt gescannte Seiten unverändert.",
+        "**In Word** und **In PowerPoint** führen zunächst auf einer temporären Kopie jeder Seite mit Bild, aber ohne Text, eine Texterkennung in der Oberflächensprache und auf Englisch mit 300 dpi aus. Die erkannten Wörter ersetzen in der neuen Datei die Bilder und Zeichnungen der jeweiligen Seite; Ihr PDF bleibt unverändert. **In Excel** übernimmt gescannte Seiten unverändert.",
         "Die Konvertierung kann nicht auf die installierten Schriften Ihres Geräts zugreifen. Die neue Datei verwendet daher die Namen gängiger Windows- und Mac-Schriften. Zeilen können an anderen Stellen umbrechen."
       ]
     },
@@ -131,7 +131,7 @@
     },
     {
       "q": "Ist Schwärzen sicher?",
-      "a": "Ja. Schwärzen entfernt Text und Bilder unter dem schwarzen Kasten aus der Datei selbst, statt sie nur zu verdecken. Sie können das prüfen, indem Sie im gespeicherten PDF nach den entfernten Wörtern suchen. Lesezeichen, Dokumenteigenschaften und Dateianhänge werden nicht geändert; nach **Anwenden** nennt eine Meldung die Stellen, die die Wörter noch enthalten oder nicht durchsucht werden konnten. Eine Seite, auf der eine Markierung mehr als reinen Text und Linien berührt, wird in ein Bild umgewandelt. Eine Spur kann bleiben: Eine Schriftart im PDF behält die Formen aller Buchstaben, mit denen sie geliefert wurde. Wer die Datei untersucht, kann daher möglicherweise sehen, welche Buchstaben der entfernte Text verwendet hat, aber nicht die Wörter."
+      "a": "Ja. Schwärzen entfernt Text und Bilder unter dem schwarzen Kasten aus der Datei selbst, statt sie nur zu verdecken. Sehen Sie sich das gespeicherte PDF an. Die Suche allein findet keine Wörter in Bildern. Lesezeichen, Dokumenteigenschaften und Dateianhänge werden nicht geändert; nach **Anwenden** listet eine Meldung Fundstellen auf und warnt vor einigen Stellen, die nicht durchsucht werden konnten. Eine Seite, auf der eine Markierung mehr als reinen Text und Linien berührt, wird in ein Bild umgewandelt. Eine Spur kann bleiben: Eine Schriftart im PDF behält die Formen aller Buchstaben, mit denen sie geliefert wurde. Wer die Datei untersucht, kann daher möglicherweise sehen, welche Buchstaben der entfernte Text verwendet hat, aber nicht die Wörter."
     },
     {
       "q": "Ist eine mit „Unterschreiben“ eingefügte Unterschrift eine digitale Signatur?",

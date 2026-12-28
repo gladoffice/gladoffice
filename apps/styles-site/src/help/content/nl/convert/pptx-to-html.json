@@ -55,10 +55,10 @@
       "h2": "Het HTML-bestand presenteren",
       "list": [
         {
-          "text": "Volgende dia: Right arrow, Spatiebalk, Page Down, Enter of een klik op de rechterkant van de pagina."
+          "text": "Volgende animatie of dia: Right arrow, Spatiebalk, Page Down, Enter of een klik in de rechter 70% van de pagina."
         },
         {
-          "text": "Vorige dia: Left arrow, Page Up, Backspace of een klik op de linkerkant van de pagina."
+          "text": "Vorige dia: Left arrow, Page Up, Backspace of een klik in de linker 30% van de pagina."
         },
         {
           "text": "Eerste en laatste dia: Home en End. Volledig scherm: F."

@@ -1,6 +1,6 @@
 {
   "title": "Editor teks dan kode gratis, pratinjau Markdown | GladOffice",
-  "description": "Edit Markdown, HTML, JSON, YAML, Python, dan teks lain di browser. Pratinjau langsung, ekspor Word dan EPUB, berbagai pengodean. Tanpa unggah atau akun.",
+  "description": "Edit Markdown, HTML, JSON, YAML, Python, dan teks lain di browser. Pratinjau langsung, ekspor Word dan EPUB, banyak pengodean. Tanpa unggah atau akun.",
   "h1": "Edit teks, Markdown, dan kode di browser",
   "lead": "Buka berkas teks apa pun, lihat Markdown dan HTML dirender di samping sumber, lalu ekspor Markdown ke Word atau EPUB.",
   "fan": ["html", "txt", "md", "json", "py"],
@@ -11,7 +11,7 @@
     },
     {
       "label": "Juga membuka",
-      "text": "Berkas lain apa pun yang byte-nya berupa teks, apa pun namanya"
+      "text": "Berkas teks dengan ekstensi yang tidak dikenali"
     }
   ],
   "features": [
@@ -38,12 +38,12 @@
     {
       "glyph": "table",
       "title": "CSV dan TSV sebagai tabel",
-      "text": "Buka CSV atau TSV di sini, bukan aplikasi Spreadsheet, untuk mengedit teks mentah dengan pratinjau tabel: 2,000 baris pertama, baris pertama sebagai header, bidang bertanda kutip, serta CSV bertitik koma."
+      "text": "Buka CSV atau TSV di sini, bukan aplikasi Spreadsheet, untuk mengedit teks mentah dengan pratinjau tabel: hingga 2.000 baris atau 100.000 sel. Baris pertama adalah header. Bidang bertanda kutip dan CSV bertitik koma juga didukung."
     },
     {
       "glyph": "file-down",
       "title": "Markdown dan HTML ke Word, Markdown ke EPUB",
-      "text": "File › Ekspor sebagai Word… mengubah Markdown atau HTML menjadi `.docx` dengan persamaan yang dapat diedit dan diagram sebagai gambar. File › Ekspor sebagai EPUB… membuat buku elektronik dari berkas yang sama."
+      "text": "File › Ekspor sebagai Word… mengubah Markdown atau HTML menjadi `.docx`. Persamaan Markdown tetap dapat diedit dan diagram menjadi gambar. File › Ekspor sebagai EPUB… membuat buku elektronik dari Markdown."
     },
     {
       "glyph": "arrow-left-right",
@@ -68,7 +68,7 @@
     {
       "glyph": "printer",
       "title": "Cetak dan simpan sebagai PDF",
-      "text": "File › Cetak… mencetak hasil pratinjau Markdown, HTML, dan SVG, atau teksnya saja untuk berkas lain. Dalam dialog cetak browser, Anda dapat memilih untuk menyimpan sebagai PDF."
+      "text": "File › Cetak… mencetak hasil pratinjau Markdown, HTML, dan SVG, seluruh tabel untuk CSV dan TSV, atau teksnya saja untuk berkas lain. Dalam dialog cetak browser, Anda dapat memilih untuk menyimpan sebagai PDF."
     },
     {
       "glyph": "file-check",
@@ -86,7 +86,7 @@
       "h2": "Dengan aplikasi lain",
       "paragraphs": [
         "Markdown dan HTML pertama kali dibuka di sini. File › Buka dengan › Dokumen membuka berkas yang sama di [aplikasi Dokumen](apps/doc), tempat Markdown diedit sebagai dokumen berformat dan disimpan kembali sebagai Markdown. CSV dan TSV pertama kali dibuka di [aplikasi Spreadsheet](apps/sheet); Buka dengan › Kode & Teks menampilkan teksnya. GladOffice mengingat pilihan Anda untuk tiap format.",
-        "Berkas teks biasa, JSON, kode, dan format teks lainnya hanya dibuka di sini."
+        "Buka dengan juga menawarkan Dokumen untuk `.txt` dan Spreadsheet untuk `.json`."
       ]
     },
     {

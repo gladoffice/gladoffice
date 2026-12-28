@@ -44,13 +44,13 @@
       "text": "Układ jest nowy: podziały stron i systemów, odstępy, czcionki i kolory pliku nie są używane."
     },
     {
-      "text": "Klucze są dobierane z nut każdej pięciolinii, a laski i belki rysuje aplikacja."
+      "text": "Aplikacja używa pierwszego klucza każdej pięciolinii lub dobiera go z nut. Rysuje laski i belki."
     },
     {
-      "text": "Zapis nut wynika z tonacji, więc zapis enharmoniczny, np. ges w tonacji krzyżykowej, drukuje się jako fis."
+      "text": "Zapis nut wynika z pliku lub tonacji."
     },
     {
-      "text": "Palcowanie, glissando i niektóre rzadsze ozdobniki są pomijane, a raport wskazuje miejsca."
+      "text": "Palcowanie i glissando są zachowywane do eksportu MusicXML, ale nie pojawiają się w PDF."
     }
   ],
   "sections": [

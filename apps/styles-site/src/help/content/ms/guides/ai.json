@@ -18,7 +18,7 @@
         },
         {
           "title": "Uji sambungan",
-          "text": "Butang **Uji sambungan** menghantar satu permintaan kecil dan memberitahu anda sama ada kunci berfungsi, model tersedia dan model boleh membaca imej."
+          "text": "Butang **Uji sambungan** menghantar satu permintaan kecil, kadangkala dua. Ia menyemak kunci dan model, dan mungkin juga memberitahu anda sama ada model boleh membaca imej."
         },
         {
           "title": "Tentukan sama ada hendak menyimpan kunci",
@@ -53,7 +53,7 @@
     {
       "h2": "Data yang dihantar dan bila dihantar",
       "paragraphs": [
-        "Hanya **Hantar** dalam panel AI dan **Uji sambungan** menghubungi penyedia anda, terus daripada peranti anda. Membuka panel, menukar tab atau menukar bahasa tidak menghantar apa-apa. Penyedia mungkin mengenakan caj untuk setiap permintaan."
+        "**Hantar** dalam panel AI, **Uji sambungan** dan **Gunakan tetapan ini** menghubungi penyedia anda, terus daripada peranti anda. Membuka panel, menukar tab atau menukar bahasa tidak menghantar apa-apa. Penyedia mungkin mengenakan caj untuk setiap permintaan."
       ],
       "list": [
         {

@@ -32,7 +32,7 @@
     {
       "glyph": "presentation",
       "title": "Presentatorweergave",
-      "text": "Presenteren toont de huidige en volgende dia, je notities, het dianummer en de verstreken tijd, terwijl het publiek de dia's in een tweede venster ziet."
+      "text": "Een nieuw venster toont de huidige en volgende dia, je notities, het dianummer en de verstreken tijd, terwijl het publiek de dia's in het oorspronkelijke venster ziet."
     },
     {
       "glyph": "pen-tool",
@@ -72,7 +72,7 @@
     {
       "glyph": "message-square-text",
       "title": "Afbeeldingen, opmerkingen en Zoeken en vervangen",
-      "text": "Plaats opmerkingen op dia's en zoek of vervang tekst in de hele presentatie. In de werkbalk van een afbeelding staat **Achtergrond verwijderen**. De optie In één klik verwijderen vindt het onderwerp met U²-Net, een AI-model dat op je apparaat draait (ongeveer 5 MB, eenmalig gedownload van de eigen site van GladOffice). **Afbeelding bewerken** opent de [app Afbeelding](apps/image) over de dia."
+      "text": "Plaats opmerkingen op dia's en zoek of vervang tekst in de hele presentatie. In de werkbalk van een afbeelding staat **Achtergrond verwijderen**, waarvan Met één klik verwijderen het onderwerp vindt met U²-Net, een AI-model dat op je apparaat draait (ongeveer 5 of 7 MB, eenmalig gedownload van de eigen site van GladOffice), en **Afbeelding bewerken**, dat de [app Afbeelding](apps/image) over de dia opent."
     },
     {
       "glyph": "shield-check",
@@ -105,7 +105,7 @@
   "faq": [
     {
       "q": "Heeft de presentatorweergave twee schermen nodig?",
-      "a": "Nee, maar ze is ervoor gemaakt. De publieksweergave opent in een eigen venster dat je naar de projector sleept; druk daar op F voor volledig scherm."
+      "a": "Nee, maar ze is ervoor gemaakt. Je notities openen in een nieuw venster. Sleep het oorspronkelijke venster naar de projector en druk daar op F voor volledig scherm."
     },
     {
       "q": "Kan het publiek getallen invoeren op een dia?",

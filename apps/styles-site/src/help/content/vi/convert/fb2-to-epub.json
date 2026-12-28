@@ -57,7 +57,7 @@
     },
     {
       "q": "Tôi có thể mở .fbz hoặc .fb2.zip không?",
-      "a": "Không trực tiếp. Mở `.fb2.zip` trong [ứng dụng Tệp nén](apps/archive), bấm đúp `.fb2` bên trong; tệp mở ở Sách điện tử để lưu EPUB. `.fbz` cũng là ZIP nhưng GladOffice không mở đuôi đó: hãy đổi đuôi bản sao thành `.zip` trước."
+      "a": "Mở trực tiếp tệp `.fbz`. Với `.fb2.zip`, mở trong [ứng dụng Tệp nén](apps/archive) rồi bấm đúp `.fb2` bên trong. Lưu thành EPUB trong ứng dụng Sách điện tử."
     }
   ],
   "related": [

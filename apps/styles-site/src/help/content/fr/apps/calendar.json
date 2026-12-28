@@ -82,7 +82,7 @@
           "text": "Les participants et rappels ne sont pas affichés. L’organisateur figure dans les détails, mais n’est pas exporté."
         },
         {
-          "text": "Si un calendrier indique un fuseau inconnu du navigateur, le décalage standard fourni dans le fichier est utilisé, sans heure d’été."
+          "text": "Si le navigateur ne reconnaît pas un fuseau horaire, l’application consulte les fuseaux Windows et les règles propres au calendrier, heure d’été comprise."
         },
         {
           "text": "Les photos, types de téléphone et d’e-mail et sites web des contacts ne sont pas exportés."

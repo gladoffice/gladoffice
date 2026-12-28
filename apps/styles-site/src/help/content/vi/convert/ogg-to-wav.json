@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "Âm thanh đúng như giải mã, không bỏ thêm."
+      "text": "Âm thanh đã giải mã ở độ sâu bit bạn chọn."
     },
     {
       "text": "Tần số của Ogg Vorbis; Ogg Opus giải mã ở 48 kHz."

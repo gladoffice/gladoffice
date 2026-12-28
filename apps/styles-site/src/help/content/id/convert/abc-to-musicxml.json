@@ -53,13 +53,13 @@
       "text": "Modus seperti D dorian ditulis dengan tanda mula tangga nada mayor atau minor yang sesuai. Notnya tetap sama."
     },
     {
-      "text": "Not tuts hitam ditulis sebagai kres dalam MusicXML, jadi B mol menjadi A kres. Program notasi bisa menuliskannya ulang."
+      "text": "Ejaan not mengikuti berkas atau tangga nada."
     },
     {
       "text": "Simbol akor ditempatkan pada ketukan utuh, dan teks simbol dipertahankan seperti aslinya."
     },
     {
-      "text": "Arahan pemformatan, kata kunci tanda kunci, kolom informasi seperti `O:` dan `R:`, penjarian, roll (`~`), dan tanda gesekan dihilangkan."
+      "text": "Arahan pemformatan, kolom informasi seperti `O:` dan `R:`, penjarian, roll (`~`), dan tanda gesekan dihilangkan."
     }
   ],
   "faq": [

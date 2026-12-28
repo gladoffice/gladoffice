@@ -55,10 +55,10 @@
       "h2": "Présenter le HTML",
       "list": [
         {
-          "text": "Diapositive suivante : flèche droite, Espace, Page suivante, Entrée ou clic à droite de la page."
+          "text": "Animation ou diapositive suivante : flèche droite, Espace, Page suivante, Entrée ou un clic dans les 70 % de droite de la page."
         },
         {
-          "text": "Diapositive précédente : flèche gauche, Page précédente, Retour arrière ou clic à gauche de la page."
+          "text": "Diapositive précédente : flèche gauche, Page précédente, Retour arrière ou un clic dans les 30 % de gauche de la page."
         },
         {
           "text": "Première et dernière diapositives : Origine et Fin. Plein écran : F."

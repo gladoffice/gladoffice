@@ -47,7 +47,7 @@
       "text": "**Mise en page exacte** exporte chaque page pixel pour pixel, sans adaptation."
     },
     {
-      "text": "Les formulaires n’ont ni envoi ni validation : vous devez les raccorder vous-même."
+      "text": "Renseignez **Envoyer les formulaires à** dans Paramètres du site web… pour que les visiteurs puissent envoyer les formulaires."
     }
   ],
   "sections": [
@@ -67,7 +67,7 @@
   "faq": [
     {
       "q": "La mise en page utilise-t-elle JavaScript ?",
-      "a": "Non. La taille et l’échelle de chaque page reposent sur du CSS pur dès le premier affichage. Le script joue uniquement les animations et lit l’échelle calculée."
+      "a": "Non. La taille et l’échelle de chaque page sont en CSS pur dès le premier affichage. Les scripts peuvent jouer les animations, lire l’échelle, calculer des résultats et changer de jeu de couleurs."
     },
     {
       "q": "Quelle langue la page déclare-t-elle ?",

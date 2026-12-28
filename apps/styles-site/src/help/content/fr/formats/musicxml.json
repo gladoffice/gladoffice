@@ -52,7 +52,7 @@
       "h2": "Comment GladOffice le lit",
       "paragraphs": [
         "L’application Musique et partitions lit MusicXML 3.x et 4.0 sans aucune requête réseau et le convertit en sa propre partition. Notes, voix, liaisons de prolongation, divisions irrégulières, appoggiatures, reprises et fins, nuances, liaisons d’expression, ornements, marques de pédale et paroles sont conservés.",
-        "Mise en page, sauts de système, direction des hampes, ligatures, polices, couleurs et clés sont omis : l’application remet en page pour l’écran et le PDF. Les doigtés et glissandos sont supprimés et répertoriés dans le rapport de conversion."
+        "La mise en page, les sauts de système, la direction des hampes, les ligatures, les polices et les couleurs sont omis : l’application remet la partition en page pour l’écran et le PDF. Les doigtés et les glissandos sont conservés pour l’exportation MusicXML."
       ]
     }
   ],
@@ -98,7 +98,7 @@
     },
     {
       "q": "La partition aura-t-elle le même aspect que dans mon logiciel de notation ?",
-      "a": "Les notes seront identiques, pas la page. GladOffice ignore mise en page, sauts de système, direction des hampes et clés du fichier et remet lui-même en page. Les notes sont nommées selon la tonalité : une graphie enharmonique comme sol bémol dans une tonalité à dièses s’affiche fa dièse."
+      "a": "Les notes seront identiques, pas la page. GladOffice ignore la mise en page, les sauts de système et la direction des hampes du fichier et remet lui-même la partition en page. La graphie des notes suit le fichier ou la tonalité."
     },
     {
       "q": "Puis-je ouvrir un fichier MuseScore ?",

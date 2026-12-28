@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "¿Guardar sigue escribiendo RTF después de convertir?",
-      "a": "Sí. Tras Guardar como, la pestaña edita el archivo RTF y cada Guardar vuelve a escribir RTF mediante el conversor."
+      "a": "No. Guardar como escribe una copia. Guardar sigue actualizando el DOCX original."
     }
   ],
   "related": [

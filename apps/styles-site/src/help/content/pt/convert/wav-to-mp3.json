@@ -43,7 +43,7 @@
       "text": "WAV mono vira MP3 estéreo com o mesmo som nos dois canais."
     },
     {
-      "text": "Um WAV com mais de dois canais mantém apenas os dois primeiros."
+      "text": "O som surround é mixado para estéreo."
     },
     {
       "text": "A profundidade de bits de um WAV de 24 bits ou ponto flutuante não é transferida: MP3 não tem profundidade própria."

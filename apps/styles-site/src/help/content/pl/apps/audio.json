@@ -85,7 +85,7 @@
       "h2": "Zapisywanie i eksport",
       "list": [
         {
-          "text": "**WAV**: nieskompresowany PCM, 16- lub 24-bitowy, ze wszystkimi kanałami i częstotliwością próbkowania dokumentu. Tylko ten format dźwięku zachowuje znaczniki jako punkty cue czytelne dla innych edytorów dźwięku."
+          "text": "**WAV**: nieskompresowany PCM, 16- lub 24-bitowy, ze wszystkimi kanałami i częstotliwością próbkowania dokumentu. WAV zachowuje znaczniki jako punkty cue. MP3, FLAC i Ogg zachowują je jako rozdziały."
         },
         {
           "text": "**FLAC**: bezstratny, 16- lub 24-bitowy. Polecenie Zapisz zachowuje głębię bitową otwartego pliku, a Zapisz jako pokazuje ją na początku listy."

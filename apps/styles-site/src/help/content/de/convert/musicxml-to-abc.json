@@ -44,7 +44,7 @@
   ],
   "changes": [
     {
-      "text": "Die Notenschreibweise folgt der Tonart. Eine enharmonische Schreibweise wie Ges in einer Kreuztonart wird daher zu Fis."
+      "text": "Die Schreibweise der Noten folgt der Datei oder der Tonart."
     },
     {
       "text": "Anschlagstärken, Tremolo, Oktavlinien und Liedtext einer zweiten Stimme auf demselben System entfallen; der Bericht listet sie auf."
@@ -53,7 +53,7 @@
       "text": "Ein allmählicher Tempowechsel wird zu einem Tempowechsel an seinem Ende."
     },
     {
-      "text": "Fingersätze, Glissando und einige seltenere Verzierungen entfallen beim Einlesen."
+      "text": "Fingersätze, Glissando und einige seltenere Verzierungen werden in der ABC-Datei weggelassen."
     },
     {
       "text": "Zeilenumbrüche werden neu gesetzt: vier Takte pro Zeile, Stimme für Stimme. Layout und Schriften bleiben nicht erhalten."

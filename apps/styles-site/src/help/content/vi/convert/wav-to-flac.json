@@ -1,8 +1,8 @@
 {
   "title": "Đổi WAV sang FLAC miễn phí, không mất dữ liệu | GladOffice",
-  "description": "Nén WAV sang FLAC không mất dữ liệu trên thiết bị, còn khoảng nửa dung lượng, giữ mọi mẫu. 16 hoặc 24-bit, tới 8 kênh. Miễn phí, không tải lên.",
+  "description": "Nén WAV 16-bit hoặc 24-bit sang FLAC không mất dữ liệu trên thiết bị. Còn khoảng nửa dung lượng, tới 8 kênh. Miễn phí, không tải lên, không cần tài khoản.",
   "h1": "Đổi WAV sang FLAC",
-  "lead": "Giảm bản ghi WAV còn khoảng nửa dung lượng mà không mất một mẫu nào.",
+  "lead": "Giảm bản ghi WAV 16-bit và 24-bit còn khoảng nửa dung lượng mà không mất một mẫu nào.",
   "app": "audio",
   "why": {
     "h2": "Vì sao nên đổi WAV sang FLAC",
@@ -15,15 +15,15 @@
     },
     {
       "title": "Lưu dưới dạng FLAC",
-      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Âm thanh FLAC 16 bit (.flac)** dưới Loại tệp rồi lưu."
+      "text": "Chọn Tệp › Lưu dưới dạng…. Trong Loại tệp, chọn **Âm thanh FLAC 16 bit (.flac)** hoặc **Âm thanh FLAC 24 bit (.flac)** cho khớp với WAV, rồi lưu."
     }
   ],
   "kept": [
     {
-      "text": "Mọi mẫu của WAV 16-bit hoặc 24-bit, chính xác tuyệt đối."
+      "text": "Mọi mẫu của WAV 16-bit hoặc 24-bit, nếu bạn chọn đúng độ sâu bit của nó."
     },
     {
-      "text": "Độ sâu bit: WAV 16-bit cho FLAC 16-bit, WAV 24-bit cho FLAC 24-bit."
+      "text": "Độ sâu bit bạn chọn, 16 hoặc 24 bit."
     },
     {
       "text": "Tần số lấy mẫu, bất kể là bao nhiêu."
@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "WAV 32-bit hoặc dấu phẩy động được ghi thành FLAC 24-bit, mức tối đa bộ mã hóa ghi được. Âm thanh vượt toàn thang bị cắt đỉnh."
+      "text": "WAV 32-bit hoặc dấu phẩy động mất độ chính xác ngay cả ở 24 bit. Âm thanh vượt toàn thang bị cắt đỉnh."
     },
     {
       "text": "WAV 8-bit được ghi thành FLAC 16-bit."

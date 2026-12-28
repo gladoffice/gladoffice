@@ -1,6 +1,6 @@
 {
   "title": "Converti MIDI in notazione ABC gratis nel browser | GladOffice",
-  "description": "Trasforma MIDI in testo ABC. Note quantizzate su una griglia di semicrome, ogni nota spostata segnalata, senza caricamenti. Gratis.",
+  "description": "Trasforma un file MIDI in notazione ABC. Le note vengono arrotondate a semicrome o terzine di semicrome. Gratis, senza upload.",
   "h1": "Converti MIDI in ABC",
   "lead": "Trasforma le note di un MIDI in notazione ABC, uno spartito testuale da leggere, modificare e condividere. La conversione segnala ogni nota che ha dovuto spostare.",
   "app": "music",
@@ -50,7 +50,7 @@
       "text": "Un file senza armatura viene scritto in `K:C` e le note vengono scritte in base alla tonalità."
     },
     {
-      "text": "Cassa, rullante e charleston del canale batteria vengono scritti come voci di percussioni su `%%MIDI channel 10`; le altre percussioni non vengono importate."
+      "text": "Cassa, rullante, charleston, tom, piatti e le altre percussioni vengono scritti su `%%MIDI channel 10`."
     },
     {
       "text": "I cambi di programma dopo la prima nota della traccia, gli altri controller e il pitch bend vengono omessi e segnalati."
@@ -59,7 +59,7 @@
   "faq": [
     {
       "q": "Perché l'ABC sembra più complicato della melodia suonata?",
-      "a": "Le note suonate durano raramente esattamente una semiminima o una croma. L'importazione le allinea a una griglia di semicrome e scrive il risultato con legature di valore e pause dove serve. Correggi il ritmo sul pentagramma prima dell'esportazione per un risultato più pulito."
+      "a": "Le note suonate durano raramente esattamente una semiminima o una croma. L’importazione le allinea a semicrome o terzine di semicrome e scrive il risultato con legature di valore e pause dove serve. Correggi il ritmo sul pentagramma prima dell’esportazione per un risultato più pulito."
     },
     {
       "q": "Le ripetizioni vengono scritte come ritornelli?",

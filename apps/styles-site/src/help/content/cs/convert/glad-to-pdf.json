@@ -41,7 +41,7 @@
       "text": "Každá stránka obsahuje pod textem obrázek návrhu; Kvalita 1× až 3× určuje jeho rozlišení a velikost souboru."
     },
     {
-      "text": "Text v písmu, které PDF nemůže vložit, nebo překrytý pozdějším prvkem zůstane v obrázku a upozornění uvede název písma."
+      "text": "Text zůstane v obrázku, pokud ho zakrývá jiný prvek nebo jeho písmo nelze vložit. Upozornění uvede chybějící písma."
     },
     {
       "text": "Nepřidávají se ořezové značky ani spadávka a barvy zůstávají RGB."

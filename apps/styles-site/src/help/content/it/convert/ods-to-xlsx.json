@@ -48,7 +48,7 @@
     {
       "h2": "Mantenerlo in ODS",
       "paragraphs": [
-        "Puoi anche modificare il `.ods` e salvarlo come `.ods`: Salva riscrive il formato tramite lo stesso convertitore. Dopo Salva con nome `.xlsx`, la scheda lavora sul nuovo file e continua a salvare `.xlsx`."
+        "Puoi anche modificare il `.ods` e salvarlo come `.ods`: Salva riscrive il formato tramite lo stesso convertitore. Salva con nome scrive una copia. Salva continua ad aggiornare l’ODS originale."
       ]
     }
   ],

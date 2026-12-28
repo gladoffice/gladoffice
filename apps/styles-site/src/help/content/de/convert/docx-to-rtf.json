@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Schreibt Speichern nach der Umwandlung weiterhin RTF?",
-      "a": "Ja. Nach Speichern unter… bearbeitet der Tab die RTF-Datei; jedes Speichern schreibt sie erneut über den Konverter."
+      "a": "Nein. Speichern unter… schreibt eine Kopie. Speichern aktualisiert weiterhin die ursprüngliche DOCX."
     }
   ],
   "related": [

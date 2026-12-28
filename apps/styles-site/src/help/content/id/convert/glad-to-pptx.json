@@ -44,7 +44,7 @@
       "text": "Input angka menjadi kotak teks yang menampilkan nilai bawaannya, dan hasil perhitungan menjadi kotak teks yang menampilkan hasil berdasarkan nilai bawaan tersebut."
     },
     {
-      "text": "Ketebalan font selain reguler dan tebal menjadi salah satu dari keduanya, dan font tidak ditanam."
+      "text": "Ketebalan font selain reguler dan tebal menjadi salah satu dari keduanya. Secara bawaan font tidak disematkan. Anda dapat menyematkannya di Simpan Sebagai."
     },
     {
       "text": "Animasi mesin ketik menjadi sapuan, hitungan naik menjadi pudar, dan efek saat ditunjuk serta gulir dihilangkan."

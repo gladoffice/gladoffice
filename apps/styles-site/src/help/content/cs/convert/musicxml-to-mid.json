@@ -36,7 +36,7 @@
       "text": "Trylky, obaly a tremola jako noty, které znějí; pizzicato přepne stopu pro dané noty na zvuk Pizzicato Strings."
     },
     {
-      "text": "Jedna stopa MIDI pro každý part s programem General MIDI pro jeho nástroj; bicí používají kanál 10."
+      "text": "Jedna stopa MIDI pro každou stopu partitury s programem General MIDI pro její nástroj; bicí používají kanál 10."
     }
   ],
   "changes": [
@@ -47,7 +47,7 @@
       "text": "Akordové značky a texty se do souboru MIDI nezapisují."
     },
     {
-      "text": "MIDI má 16 kanálů a jeden je pro bicí, takže partituru s více než 15 melodickými party nelze exportovat do MIDI."
+      "text": "MIDI má 16 kanálů a jeden je pro bicí, takže partituru s více než 15 melodickými stopami nelze exportovat do MIDI."
     },
     {
       "text": "Soubor je MIDI typu 1 se 480 tiky na čtvrťovou notu."
@@ -60,7 +60,7 @@
     },
     {
       "q": "Export hlásí příliš mnoho stop. Co můžu udělat?",
-      "a": "MIDI má 15 kanálů pro melodické nástroje. Odstraňte nebo slučte party na kartě **Stopy**, dokud jich nezůstane nejvýše 15, nebo exportujte jednotlivé skupiny partů samostatně."
+      "a": "MIDI má 15 kanálů pro melodické nástroje. Odstraňte nebo slučte melodické stopy na kartě **Stopy**, dokud jich nezůstane nejvýše 15, nebo exportujte jednotlivé skupiny stop samostatně."
     }
   ],
   "related": [

@@ -44,7 +44,7 @@
       "text": "Getallen worden opgeslagen als hun waarde, niet zoals de cel ze toont: `95.5%` wordt `0.955` en `1,200` wordt `1200`."
     },
     {
-      "text": "Een datum is een getal in een spreadsheet en wordt dus opgeslagen als dat getal, de dagentelling die Excel gebruikt."
+      "text": "Een cel met datumopmaak wordt als tekst opgeslagen, zoals `2024-01-02`. Een gewoon getal blijft een getal."
     },
     {
       "text": "Lege cellen worden uit hun object weggelaten en een lege rij wordt `{}`. Een lege kop krijgt de kolomletter als naam, een herhaalde kop krijgt een nummer (`Name 2`)."

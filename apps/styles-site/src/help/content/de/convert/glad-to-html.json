@@ -47,7 +47,7 @@
       "text": "**Exaktes Layout** exportiert jede Seite pixelgenau statt responsiv."
     },
     {
-      "text": "Formulare haben weder Versand noch Validierung; diese verbinden Sie selbst."
+      "text": "Legen Sie in Website-Einstellungen… **Formulardaten senden an** fest, damit Besucher Formulare absenden können."
     }
   ],
   "sections": [
@@ -67,7 +67,7 @@
   "faq": [
     {
       "q": "Wird JavaScript für das Layout verwendet?",
-      "a": "Nein. Größe und Skalierung jeder Seite sind vom ersten Zeichnen an reines CSS. Das Skript spielt nur Bewegungen ab und liest die Skalierung aus."
+      "a": "Nein. Größe und Skalierung jeder Seite sind vom ersten Zeichnen an reines CSS. Skripte können Bewegungen abspielen, die Skalierung auslesen, Ergebnisse berechnen und Farbschemata wechseln."
     },
     {
       "q": "Welche Sprache deklariert die Seite?",

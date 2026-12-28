@@ -40,7 +40,7 @@
       "text": "PSD 16-bit và 32-bit được giảm xuống 8 bit mỗi kênh."
     },
     {
-      "text": "Tài liệu lớn được thu nhỏ xuống 4096 pixel ở cạnh dài hơn."
+      "text": "Ảnh lớn được thu nhỏ khi mở. Chrome và Edge trên máy tính: 8192 px mỗi cạnh, tổng 50 megapixel. Ở nơi khác: 4096 px mỗi cạnh."
     }
   ],
   "sections": [

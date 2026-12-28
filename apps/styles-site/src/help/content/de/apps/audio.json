@@ -85,7 +85,7 @@
       "h2": "Speichern und exportieren",
       "list": [
         {
-          "text": "**WAV**: unkomprimiertes PCM mit 16 oder 24 Bit, allen Kanälen und der Abtastrate des Dokuments. Nur dieses Audioformat erhält Marken als Cue-Punkte, die andere Audioeditoren lesen können."
+          "text": "**WAV**: unkomprimiertes PCM mit 16 oder 24 Bit, allen Kanälen und der Abtastrate des Dokuments. WAV erhält Marken als Cue-Punkte. MP3, FLAC und Ogg erhalten sie als Kapitel."
         },
         {
           "text": "**FLAC**: verlustfrei mit 16 oder 24 Bit. Beim Speichern bleibt die Bittiefe der geöffneten Datei erhalten; unter „Speichern unter“ steht sie an erster Stelle."

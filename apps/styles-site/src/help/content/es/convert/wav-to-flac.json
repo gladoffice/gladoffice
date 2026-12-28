@@ -1,8 +1,8 @@
 {
   "title": "Convertir WAV a FLAC gratis y sin pérdidas | GladOffice",
-  "description": "Comprime WAV a FLAC sin pérdidas en tu dispositivo, cerca de la mitad y conservando cada muestra. 16 o 24 bits, hasta 8 canales. Gratis y sin cuenta.",
+  "description": "Comprime WAV de 16 o 24 bits a FLAC sin pérdidas en tu dispositivo. Cerca de la mitad de tamaño, hasta 8 canales. Gratis, sin subirlo y sin cuenta.",
   "h1": "Convertir WAV a FLAC",
-  "lead": "Reduce grabaciones WAV a aproximadamente la mitad sin perder una sola muestra.",
+  "lead": "Reduce grabaciones WAV de 16 y 24 bits a aproximadamente la mitad sin perder una sola muestra.",
   "app": "audio",
   "why": {
     "h2": "Por qué convertir WAV a FLAC",
@@ -15,15 +15,15 @@
     },
     {
       "title": "Guarda como FLAC",
-      "text": "Elige Archivo › Guardar como…, selecciona **Audio FLAC, 16 bits (.flac)** en Guardar como tipo y guarda."
+      "text": "Elige Archivo › Guardar como…. En Guardar como tipo, haz coincidir el WAV con **Audio FLAC, 16 bits (.flac)** o **Audio FLAC, 24 bits (.flac)** y guarda."
     }
   ],
   "kept": [
     {
-      "text": "Cada muestra de un WAV de 16 o 24 bits, exactamente."
+      "text": "Cada muestra de un WAV de 16 o 24 bits, si eliges su misma profundidad de bits."
     },
     {
-      "text": "La profundidad de bits: un WAV de 16 bits produce FLAC de 16 bits y un WAV de 24 bits, FLAC de 24 bits."
+      "text": "La profundidad de bits que elijas, 16 o 24 bits."
     },
     {
       "text": "La frecuencia de muestreo, sea cual sea."
@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "Un WAV de 32 bits o coma flotante se escribe como FLAC de 24 bits, el máximo del codificador. El sonido por encima de plena escala se recorta."
+      "text": "Un WAV de 32 bits o de coma flotante pierde precisión incluso a 24 bits. El sonido por encima de plena escala se recorta."
     },
     {
       "text": "Un WAV de 8 bits se escribe como FLAC de 16 bits."

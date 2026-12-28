@@ -44,7 +44,7 @@
           "text": "Speichert es über Datei › Speichern unter… als EPUB, AZW3, PDF oder DOCX, mit Titel, Autoren, Sprache und den in der Datei gespeicherten Bildern."
         },
         {
-          "text": "Öffnet nur `.fb2`-Dateien. Entpacken Sie eine `.fb2.zip` zuerst in der [App Archiv](apps/archive); benennen Sie eine `.fbz` so um, dass sie auf `.zip` endet, um sie dort zu öffnen."
+          "text": "Öffnet `.fb2`- und `.fbz`-Dateien. Entpacken Sie eine `.fb2.zip` zuerst in der [App Archiv](apps/archive)."
         },
         {
           "text": "GladOffice schreibt kein FB2."

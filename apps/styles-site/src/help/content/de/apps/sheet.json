@@ -72,7 +72,7 @@
     {
       "glyph": "image-minus",
       "title": "Bilder und Hintergrundentfernung",
-      "text": "Fügen Sie Bilder, Symbole, Kontrollkästchen, Textfelder, Links, Formeln und Sonderzeichen ein. Klicken Sie ein Bild rechts an und wählen Sie **Hintergrund entfernen**. **Mit einem Klick entfernen** erkennt das Motiv mit U²-Net, einem KI-Modell auf Ihrem Gerät. **Nach Farbe** entfernt eine ausgewählte Farbe. Das Modell (etwa 5 MB) wird einmalig von der GladOffice-Website geladen und bleibt offline verfügbar. **Bild bearbeiten** öffnet das Bild in der [Bild-App](apps/image)."
+      "text": "Fügen Sie Bilder, Symbole, Kontrollkästchen, Textfelder, Links, Formeln und Sonderzeichen ein. Klicken Sie ein Bild rechts an und wählen Sie **Hintergrund entfernen**: **Mit einem Klick entfernen** erkennt das Motiv mit U²-Net, einem KI-Modell auf Ihrem Gerät, oder **Nach Farbe** entfernt eine ausgewählte Farbe. Dafür werden einmalig etwa 5 oder 7 MB von der GladOffice-Website geladen; danach funktioniert es offline. **Bild bearbeiten** öffnet das Bild in der [Bild-App](apps/image)."
     },
     {
       "glyph": "sparkles",

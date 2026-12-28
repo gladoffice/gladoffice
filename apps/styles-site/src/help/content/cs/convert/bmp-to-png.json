@@ -35,7 +35,7 @@
       "text": "Soubor se obvykle výrazně zmenší."
     },
     {
-      "text": "Obrázky s delší stranou přes 4096 pixelů se zmenší na 4096."
+      "text": "Velké obrázky se otevřou zmenšené. Chrome a Edge v počítači: 8192 px na stranu, celkem 50 megapixelů. Jinde: 4096 px na stranu."
     }
   ],
   "sections": [

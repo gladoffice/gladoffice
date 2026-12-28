@@ -41,7 +41,7 @@
       "text": "Elke pagina bevat onder de tekst een afbeelding van het ontwerp. Kwaliteit 1x tot 3x bepaalt de resolutie en bestandsgrootte."
     },
     {
-      "text": "Tekst in een niet in te bedden lettertype of bedekt door een later element blijft in de afbeelding. De melding noemt het lettertype."
+      "text": "Tekst blijft in de afbeelding als een ander element hem bedekt of het lettertype niet kan worden ingesloten. De melding noemt ontbrekende lettertypen."
     },
     {
       "text": "Er worden geen snijtekens of afloop toegevoegd en kleuren blijven RGB."

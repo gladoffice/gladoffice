@@ -1,6 +1,6 @@
 {
   "title": "Editor de texto e código grátis com prévia Markdown | GladOffice",
-  "description": "Edite Markdown, HTML, JSON, YAML, Python e outros textos no navegador. Prévia ao vivo, exportação Word e EPUB, qualquer codificação. Sem envio nem conta.",
+  "description": "Edite Markdown, HTML, JSON, YAML, Python e outros textos no navegador. Prévia ao vivo, exportação Word e EPUB, muitas codificações. Sem envio nem conta.",
   "h1": "Edite texto, Markdown e código no navegador",
   "lead": "Abra qualquer arquivo de texto, veja Markdown e HTML renderizados ao lado do código-fonte e exporte Markdown para Word ou EPUB.",
   "fan": ["html", "txt", "md", "json", "py"],
@@ -11,7 +11,7 @@
     },
     {
       "label": "Também abre",
-      "text": "Qualquer outro arquivo cujos bytes sejam texto, independentemente do nome"
+      "text": "Arquivos de texto com extensão não reconhecida"
     }
   ],
   "features": [
@@ -38,12 +38,12 @@
     {
       "glyph": "table",
       "title": "CSV e TSV como tabela",
-      "text": "Abra um CSV ou TSV aqui em vez de no app Planilha para editar o texto bruto com prévia de tabela: as primeiras 2,000 linhas, a primeira como cabeçalho, campos entre aspas e CSV com ponto e vírgula."
+      "text": "Abra um CSV ou TSV aqui em vez de no app Planilha para editar o texto bruto com prévia de tabela: até 2.000 linhas ou 100.000 células. A primeira linha é o cabeçalho. Campos entre aspas e CSV com ponto e vírgula também funcionam."
     },
     {
       "glyph": "file-down",
       "title": "Markdown e HTML para Word, Markdown para EPUB",
-      "text": "Arquivo › Exportar como Word… transforma Markdown ou HTML em `.docx` com equações editáveis e diagramas como imagens. Arquivo › Exportar como EPUB… cria um e-book a partir do mesmo arquivo."
+      "text": "Arquivo › Exportar como Word… transforma Markdown ou HTML em `.docx`. As equações do Markdown continuam editáveis e os diagramas viram imagens. Arquivo › Exportar como EPUB… cria um e-book a partir de Markdown."
     },
     {
       "glyph": "arrow-left-right",
@@ -68,7 +68,7 @@
     {
       "glyph": "printer",
       "title": "Imprima e salve como PDF",
-      "text": "Arquivo › Imprimir… imprime a prévia renderizada de Markdown, HTML e SVG. Para outros arquivos, imprime o próprio texto. Na janela de impressão do navegador, você pode escolher salvar como PDF."
+      "text": "Arquivo › Imprimir… imprime a prévia renderizada de Markdown, HTML e SVG, a tabela inteira para CSV e TSV ou o próprio texto para outros arquivos. Na janela de impressão do navegador, você pode escolher salvar como PDF."
     },
     {
       "glyph": "file-check",
@@ -86,7 +86,7 @@
       "h2": "Com outros apps",
       "paragraphs": [
         "Arquivos Markdown e HTML abrem aqui primeiro. Arquivo › Abrir com › Documento abre o mesmo arquivo no [app Documento](apps/doc), onde Markdown é editado como documento formatado e salvo novamente como Markdown. Arquivos CSV e TSV abrem primeiro no [app Planilha](apps/sheet), e Abrir com › Código e texto mostra seu texto. O GladOffice lembra sua escolha para cada formato.",
-        "Arquivos de texto simples, JSON, código e outros formatos de texto abrem apenas aqui."
+        "Abrir com também oferece Documento para `.txt` e Planilha para `.json`."
       ]
     },
     {

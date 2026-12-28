@@ -55,10 +55,10 @@
       "h2": "HTML 파일로 발표",
       "list": [
         {
-          "text": "다음 슬라이드: Right arrow, Space, Page Down, Enter 또는 페이지 오른쪽 클릭."
+          "text": "다음 애니메이션 또는 슬라이드: Right arrow, Space, Page Down, Enter 또는 페이지의 오른쪽 70% 영역 클릭."
         },
         {
-          "text": "이전 슬라이드: Left arrow, Page Up, Backspace 또는 페이지 왼쪽 클릭."
+          "text": "이전 슬라이드: Left arrow, Page Up, Backspace 또는 페이지의 왼쪽 30% 영역 클릭."
         },
         {
           "text": "첫 슬라이드와 마지막 슬라이드: Home과 End. 전체 화면: F."

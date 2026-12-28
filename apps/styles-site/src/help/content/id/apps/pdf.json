@@ -91,7 +91,7 @@
     {
       "h2": "Menyimpan dan mengekspor",
       "paragraphs": [
-        "**Ke Word** dan **Ke PowerPoint** terlebih dahulu menjalankan pengenalan teks pada salinan sementara setiap halaman tanpa teks, dalam bahasa antarmuka dan bahasa Inggris pada 300 dpi. Teks yang dikenali menggantikan gambar halaman itu dalam berkas baru. PDF Anda tidak berubah. **Ke Excel** mempertahankan halaman pindaian apa adanya.",
+        "**Ke Word** dan **Ke PowerPoint** terlebih dahulu menjalankan pengenalan teks pada salinan sementara setiap halaman yang berisi gambar tetapi tanpa teks, dalam bahasa antarmuka dan bahasa Inggris pada 300 dpi. Teks yang dikenali menggantikan foto dan gambar garis pada halaman itu dalam berkas baru. PDF Anda tidak berubah. **Ke Excel** mempertahankan halaman pindaian apa adanya.",
         "Konversi tidak dapat membaca font yang terinstal di perangkat Anda. Berkas baru mencantumkan font Windows dan Mac yang umum, sehingga pemenggalan baris bisa berbeda."
       ]
     },
@@ -131,7 +131,7 @@
     },
     {
       "q": "Apakah penyensoran aman?",
-      "a": "Ya. Penyensoran menghapus teks dan gambar di bawah kotak hitam dari berkas itu sendiri, bukan sekadar menutupinya. Anda dapat memeriksanya dengan mencari kata yang dihapus dalam PDF hasil simpan. Markah, properti dokumen, dan berkas terlampir tidak diubah; setelah **Terapkan**, sebuah pesan menyebutkan tempat yang masih memuat kata-kata itu atau tidak dapat dicari. Halaman yang tandanya menyentuh lebih dari teks biasa dan garis diubah menjadi gambar. Satu jejak bisa tertinggal: font di dalam PDF menyimpan bentuk semua huruf yang dibawanya, sehingga orang yang memeriksa berkas mungkin dapat melihat huruf apa saja yang dipakai teks yang dihapus, tetapi tidak kata-katanya."
+      "a": "Ya. Penyensoran menghapus teks dan gambar di bawah kotak hitam dari berkas itu sendiri, bukan sekadar menutupinya. Lihat PDF hasil simpan. Pencarian saja tidak dapat menemukan kata di dalam gambar. Markah, properti dokumen, dan berkas terlampir tidak diubah; setelah **Terapkan**, sebuah pesan mencantumkan kecocokan dan memperingatkan tentang sebagian tempat yang tidak dapat dicari. Halaman yang tandanya menyentuh lebih dari teks biasa dan garis diubah menjadi gambar. Satu jejak bisa tertinggal: font di dalam PDF menyimpan bentuk semua huruf yang dibawanya, sehingga orang yang memeriksa berkas mungkin dapat melihat huruf apa saja yang dipakai teks yang dihapus, tetapi tidak kata-katanya."
     },
     {
       "q": "Apakah tanda tangan dari Tandatangani termasuk tanda tangan digital?",

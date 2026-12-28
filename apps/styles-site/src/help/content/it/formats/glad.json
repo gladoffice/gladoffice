@@ -48,7 +48,7 @@
           "text": "Nella cartella `pages` trovi un file per pagina, con lo sfondo, le dimensioni e gli elementi della pagina: testo, immagini, forme, linee, gruppi, tabelle, grafici, video, audio, contenuti incorporati e controlli dei moduli."
         },
         {
-          "text": "Immagini, video e audio sono salvati una sola volta ciascuno nella cartella `media` del file, mai come collegamenti a un altro sito. I caratteri sono indicati con il nome della famiglia, ma non sono incorporati."
+          "text": "Immagini, video e audio sono salvati nella cartella `media` del file, ciascuno una sola volta, mai come collegamenti a un altro sito. I font sono indicati con il nome della famiglia. Puoi incorporarli in Salva con nome."
         }
       ]
     },

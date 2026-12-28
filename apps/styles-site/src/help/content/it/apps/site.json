@@ -31,12 +31,12 @@
     {
       "glyph": "layout-grid",
       "title": "Layout automatico e breakpoint",
-      "text": "I gruppi con layout automatico si ridispongono come sul web. Se modifichi un elemento alla larghezza del tablet o del telefono, il cambiamento vale solo per quella larghezza: puoi nasconderlo, spostarlo prima o dopo gli altri, oppure convertire una riga in una **Riga scorrevole** o una **Fisarmonica**."
+      "text": "I gruppi con layout automatico si ridispongono come sul web. Nei siti web, le modifiche al layout per tablet valgono anche per i telefoni, a meno che non le cambi lì. Puoi nascondere un elemento, spostarlo prima o dopo, oppure trasformare una riga in una **Riga a scorrimento** o in una **Fisarmonica**."
     },
     {
       "glyph": "scaling",
       "title": "Rendi la pagina responsive",
-      "text": "Un comando trasforma una pagina fissa in layout automatico. Se non si può convertire senza spostarne la grafica, resta com'è e un messaggio lo segnala."
+      "text": "Alla larghezza desktop, deseleziona tutto e scegli Rendi la pagina responsive per trasformare una pagina fissa di un sito in layout automatico. Se la pagina non si può convertire senza spostarne la grafica, resta com’è e un messaggio lo segnala."
     },
     {
       "glyph": "rows-3",
@@ -51,7 +51,7 @@
     {
       "glyph": "file-cog",
       "title": "Impostazioni del sito web",
-      "text": "File › Impostazioni del sito web… imposta il **Titolo del sito**, l’indirizzo, una descrizione, l’**Immagine di condivisione** per le anteprime dei collegamenti, la **Favicon** e la lingua. L’esportazione li scrive in ogni pagina affinché il sito appaia correttamente nei risultati di ricerca e nei collegamenti condivisi. **Invia moduli a** imposta la destinazione dei moduli e il metodo POST o GET."
+      "text": "File › Impostazioni sito web… imposta il **Titolo del sito**, l’indirizzo del sito, una descrizione, l’**Immagine di anteprima del link**, la **Favicon** e la lingua. L’esportazione li scrive in ogni pagina affinché il sito appaia correttamente nei risultati di ricerca e nei collegamenti condivisi. **Invia i moduli a** imposta la destinazione dei moduli. Per un indirizzo web, scegli POST o GET."
     },
     {
       "glyph": "sun-moon",
@@ -78,8 +78,8 @@
     {
       "h2": "Salvataggio ed esportazione",
       "paragraphs": [
-        "La cartella sito web è uno ZIP con `index.html`, le altre pagine, CSS e JavaScript condivisi, token di design e i caratteri e le immagini usati. I link tra file sono relativi, così il sito funziona dopo l'estrazione. Un README descrive le pagine per uno sviluppatore o un agente AI.",
-        "Il file HTML singolo contiene ogni stile, script, carattere e immagine in un solo file. Ogni pagina diventa una sezione e i link tra pagine diventano link interni al file.",
+        "La cartella del sito web è uno ZIP con `index.html`, le altre pagine, CSS e JavaScript condivisi, token di design e le immagini e i font che può includere. I link tra file sono relativi, così il sito funziona dopo l’estrazione. Un README descrive le pagine per uno sviluppatore o un agente AI.",
+        "Il file HTML singolo contiene stili, script, immagini e i font che può incorporare. Alcuni font potrebbero dover essere installati. Ogni pagina diventa una sezione e i link tra pagine diventano link interni al file.",
         "L’opzione **Progetto Astro** (in Per sviluppatori) esporta lo stesso sito come progetto Astro: una pagina `.astro` per ogni pagina del sito, i testi di ciascuna pagina in un file JSON modificabile, il CSS in `src/styles/` e immagini, caratteri e script in `public/`. Esegui `npm install` e `npm run dev` per lavorare al progetto e `npm run build` per generare un sito statico.",
         "Una pagina esportata è dimensionata con CSS fin dalla prima visualizzazione, quindi non salta quando parte uno script. Le pagine con layout automatico si ridispongono; le altre si ridimensionano alla finestra. Seleziona **Layout esatto** per esportare ogni pagina pixel per pixel."
       ]
@@ -88,7 +88,7 @@
   "faq": [
     {
       "q": "I moduli inviano dati da qualche parte?",
-      "a": "Solo all’indirizzo che indichi. In File › Impostazioni del sito web…, **Invia moduli a** accetta un indirizzo web o un indirizzo `mailto:` e un metodo, POST o GET. I moduli esportati inviano i dati lì. Senza indirizzo non inviano nulla. GladOffice non gestisce un servizio di moduli e l’editor stesso non invia mai moduli."
+      "a": "Solo dove li invii tu. In File › Impostazioni sito web…, **Invia i moduli a** accetta un indirizzo web (POST o GET) o un indirizzo `mailto:` (solo POST). Senza indirizzo i moduli non inviano nulla. GladOffice non gestisce un servizio di moduli e l’editor stesso non invia mai moduli."
     },
     {
       "q": "Posso progettare schermate di app mobili?",

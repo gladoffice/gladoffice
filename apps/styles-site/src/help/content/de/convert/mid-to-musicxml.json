@@ -47,13 +47,13 @@
       "text": "Notenlängen werden mit den größtmöglichen Notenwerten geschrieben, bei Bedarf über Zählzeiten und Taktstriche hinweg gebunden."
     },
     {
-      "text": "Ohne Tonart wird C-Dur verwendet. MusicXML schreibt alle Töne schwarzer Tasten mit Kreuz, etwa Ais statt B."
+      "text": "Eine Datei ohne Tonartvorzeichnung wird in C-Dur geschrieben. Die Noten werden der Tonart entsprechend notiert."
     },
     {
-      "text": "Bassdrum, Snare und Hi-Hat des Schlagzeugkanals werden als Noten geschrieben; andere Schlaginstrumente werden nicht übernommen."
+      "text": "Bassdrum, Snare, Hi-Hat, Toms, Becken und andere Schlaginstrumente werden als Noten geschrieben."
     },
     {
-      "text": "Schlüssel, Balken und Halsrichtungen bestimmt das Notensatzprogramm."
+      "text": "Die Datei enthält Schlüssel. Balken und Halsrichtungen wählt das Notensatzprogramm."
     }
   ],
   "sections": [

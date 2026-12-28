@@ -36,12 +36,12 @@
       "text": "Fotos compostas de blocos, como os iPhones as armazenam, são remontadas em ordem."
     },
     {
-      "text": "O tamanho em pixels, até 4096 pixels no lado maior. Uma foto de iPhone de 12 megapixels (4032 × 3024) mantém o tamanho."
+      "text": "O tamanho em pixels, dentro dos limites abaixo. Uma foto de iPhone de 12 megapixels (4032 × 3024) mantém o tamanho."
     }
   ],
   "changes": [
     {
-      "text": "Fotos com mais de 4096 pixels no lado maior, como fotos de 48 megapixels, são reduzidas a 4096 ao abrir."
+      "text": "Imagens grandes abrem reduzidas. Chrome e Edge para computador: 8192 px por lado, 50 megapixels no total. Nos demais casos: 4096 px por lado."
     },
     {
       "text": "As cores são mantidas em 8 bits por canal. A profundidade adicional de uma foto de 10 bits ou HDR não é preservada."

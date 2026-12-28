@@ -43,7 +43,7 @@
       "text": "Monofonní WAV se změní na stereofonní MP3 se stejným zvukem v obou kanálech."
     },
     {
-      "text": "WAV s více než dvěma kanály zachová jen první dva."
+      "text": "Prostorový zvuk se smíchá do stereo."
     },
     {
       "text": "Bitová hloubka 24bitového WAV nebo WAV s plovoucí desetinnou čárkou se nepřenese: MP3 vlastní bitovou hloubku nemá."

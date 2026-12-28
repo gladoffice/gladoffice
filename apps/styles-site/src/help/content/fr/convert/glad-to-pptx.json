@@ -44,7 +44,7 @@
       "text": "Un champ numérique devient une zone de texte qui affiche sa valeur par défaut, et un résultat calculé devient une zone de texte qui affiche le résultat obtenu avec les valeurs par défaut."
     },
     {
-      "text": "Les graisses autres que normal et gras deviennent l’une de ces deux valeurs, et les polices ne sont pas intégrées."
+      "text": "Les graisses autres que normal et gras deviennent l’une de ces deux valeurs. Les polices ne sont pas incorporées par défaut. Vous pouvez les incorporer dans Enregistrer sous."
     },
     {
       "text": "L’animation machine à écrire devient un balayage, le décompte croissant un fondu, et les effets au survol et au défilement sont omis."

@@ -41,7 +41,7 @@
       "text": "Zvuk se převzorkuje na 48 kHz."
     },
     {
-      "text": "Monofonní WAV se změní na stereo; WAV s více než dvěma kanály zachová první dva."
+      "text": "Monofonní WAV se změní na stereo. Prostorový zvuk se smíchá do stereo."
     },
     {
       "text": "Zvuk uvnitř je Opus, ne Vorbis: ověřte, že herní engine či přehrávač přehrává Ogg Opus."

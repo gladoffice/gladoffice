@@ -48,7 +48,7 @@
           "text": "Für jede Seite liegt im Ordner `pages` eine Datei mit Hintergrund, Größe und Elementen der Seite: Text, Bilder, Formen, Linien, Gruppen, Tabellen, Diagramme, Video, Audio, eingebettete Inhalte und Formularsteuerelemente."
         },
         {
-          "text": "Im Ordner `media` der Datei liegt jede Bild-, Video- und Audiodatei genau einmal, nie als Link auf eine andere Website. Schriftarten sind mit dem Namen ihrer Schriftfamilie angegeben und nicht eingebettet."
+          "text": "Bilder, Video und Audio liegen jeweils genau einmal im Ordner `media` der Datei, nie als Links auf eine andere Website. Schriften sind mit dem Namen ihrer Schriftfamilie angegeben. Sie können sie unter Speichern unter einbetten."
         }
       ]
     },

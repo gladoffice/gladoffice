@@ -82,7 +82,7 @@
           "text": "Participantes e lembretes não são mostrados. O organizador aparece nos detalhes, mas não é exportado."
         },
         {
-          "text": "Quando um calendário indica um fuso horário que o navegador não conhece, usa-se o deslocamento padrão do fuso registrado no arquivo, sem horário de verão."
+          "text": "Se o navegador não reconhecer um fuso horário, o app consulta os fusos horários do Windows e as regras do próprio calendário, incluindo o horário de verão."
         },
         {
           "text": "Fotos dos contatos, tipos de telefone e e-mail e sites não são exportados."

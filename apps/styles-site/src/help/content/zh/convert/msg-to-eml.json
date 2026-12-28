@@ -40,7 +40,7 @@
   ],
   "changes": [
     {
-      "text": "只写入五个邮件头字段，不保留密送、Reply-To、Message-ID和回复会话。"
+      "text": "最多复制五个邮件头字段。不保留密送、Reply-To、Message-ID和回复会话。"
     },
     {
       "text": "不保留分类、标记和跟进日期等Outlook专属数据。"

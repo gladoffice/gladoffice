@@ -1,6 +1,6 @@
 {
   "title": "MIDI na notację ABC za darmo w przeglądarce | GladOffice",
-  "description": "Zamień MIDI na tekst notacji ABC. Nuty kwantowane do siatki szesnastek, każde przesunięcie w raporcie, bez wysyłania. Za darmo.",
+  "description": "Zamień MIDI na notację ABC. Nuty są zaokrąglane do szesnastek lub triol szesnastkowych. Za darmo, bez wysyłania.",
   "h1": "Konwersja MIDI na ABC",
   "lead": "Zamień nuty MIDI na notację ABC, tekstową partyturę do czytania, edycji i udostępniania. Konwersja zgłasza każdą nutę, którą musiała przesunąć.",
   "app": "music",
@@ -50,7 +50,7 @@
       "text": "Plik bez znaków przykluczowych jest zapisywany w `K:C`, a zapis nut wynika z tonacji."
     },
     {
-      "text": "Stopa, werbel i hi-hat z kanału perkusji są głosami perkusyjnymi na `%%MIDI channel 10`; inne bębny nie są importowane."
+      "text": "Stopa, werbel, hi-hat, tomy, talerze i inne instrumenty perkusyjne są zapisywane na `%%MIDI channel 10`."
     },
     {
       "text": "Zmiany programu po pierwszej nucie ścieżki, inne kontrolery i pitch bend są pomijane i zgłaszane."
@@ -59,7 +59,7 @@
   "faq": [
     {
       "q": "Dlaczego ABC wygląda bardziej skomplikowanie niż zagrana melodia?",
-      "a": "Grane nuty rzadko trwają dokładnie ćwierćnutę lub ósemkę. Import dopasowuje je do siatki szesnastek i zapisuje wynik jako nuty połączone łukami i pauzy, gdzie potrzeba. Popraw rytm na pięciolinii przed eksportem, aby zapis był czytelniejszy."
+      "a": "Grane nuty rzadko trwają dokładnie ćwierćnutę lub ósemkę. Import dopasowuje je do szesnastek lub triol szesnastkowych i zapisuje wynik jako nuty połączone łukami i pauzy, gdzie potrzeba. Popraw rytm na pięciolinii przed eksportem, aby zapis był czytelniejszy."
     },
     {
       "q": "Czy powtórzenia są zapisane znakami repetycji?",

@@ -53,7 +53,7 @@
           "text": "Makra w plikach `.docm`, `.xlsm` i `.pptm` nigdy się nie uruchamiają. Polecenia Zapisz i Zapisz jako w tym samym formacie obsługującym makra zachowują je bez zmian."
         },
         {
-          "text": "Zapis w dowolnym innym formacie, w tym PDF, pomija makra. Przed rozpoczęciem zapisu lista formatów wyświetla komunikat **Makra nie są zapisywane w tym formacie.**"
+          "text": "Formaty `.gladdoc` i `.gladsheet` również zachowują makra. PDF je pomija. Lista formatów może wyświetlać komunikat **Makra nie są zapisywane w tym formacie.**"
         }
       ]
     },

@@ -71,7 +71,7 @@
       "h2": "Omezení",
       "list": [
         {
-          "text": "Archivy RAR. Aplikace hlásí „Archivy RAR nejsou podporovány.“ Neotevře ani komiksy v RAR (`.cbr`)."
+          "text": "Archivy RAR a komiksy v RAR (`.cbr`) nelze rozbalit."
         },
         {
           "text": "Šifrované archivy: ZIP se šifrovaným souborem (klasické šifrování ZIP nebo WinZip AES) a 7z s AES, ať už skrývá názvy souborů, nebo ne. Výzva k zadání hesla se nezobrazí; aplikace hlásí „Tento archiv je šifrovaný a nelze jej otevřít.“"
@@ -94,7 +94,7 @@
   "faq": [
     {
       "q": "Proč některé názvy souborů zobrazují podivné znaky?",
-      "a": "Názvy v ZIP, které nejsou označeny jako UTF-8, se čtou jako UTF-8, pokud to bajty dovolují, jinak jako Latin-1. Názvy zapsané v jiné kódové stránce, například staršími nástroji Windows v čínštině či ruštině, pak mohou zobrazovat nesprávné znaky."
+      "a": "U názvů v ZIP bez uvedeného kódování aplikace nejprve zkusí UTF-8 a potom kódování odhadne. Názvy zapsané v jiné kódové stránce, například staršími nástroji Windows v čínštině či ruštině, pak mohou zobrazovat nesprávné znaky."
     },
     {
       "q": "Mohu do archivu přidávat soubory nebo je z něj mazat?",

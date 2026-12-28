@@ -44,17 +44,17 @@
       "text": "24-Bit-Audio wird wie anderes Audio codiert: MP3 hat keine zu erhaltende Bittiefe."
     },
     {
-      "text": "Titel, Interpret und Album werden ins MP3 kopiert; Titelnummer und Coverbild nicht, und ein Hinweis macht darauf aufmerksam."
+      "text": "Titel, Interpret, Album und Titelnummer werden ins MP3 kopiert. Ein Hinweis sagt, dass das Coverbild weggelassen wurde."
     },
     {
-      "text": "Bei Surround-FLAC bleiben nur die ersten zwei Kanäle."
+      "text": "Surround-Ton wird auf Stereo heruntergemischt."
     }
   ],
   "sections": [
     {
       "h2": "Ihre Musikbibliothek",
       "paragraphs": [
-        "Eine Musikbibliothek führt das neue MP3 mit Titel, Interpret und Album auf, aber ohne Cover und Titelnummer. Ergänzen Sie diese dort erneut."
+        "Eine Musikbibliothek führt das neue MP3 mit Titel, Interpret, Album und Titelnummer auf, aber ohne Cover. Ergänzen Sie dieses dort erneut."
       ]
     }
   ],

@@ -97,7 +97,7 @@
   "faq": [
     {
       "q": "Waarom speelt mijn MP4 niet af in de browser?",
-      "a": "De MP4 gebruikt waarschijnlijk een codec die je browser niet kan decoderen, zoals H.265 (HEVC) in sommige browsers. De Video-app meldt dan \"Deze video kan niet in deze browser worden afgespeeld\". Probeer een andere browser of zet de video om op een apparaat dat die afspeelt."
+      "a": "De MP4 gebruikt waarschijnlijk een codec die je browser niet kan decoderen, zoals H.265 (HEVC) in sommige browsers. Je hoort mogelijk geluid zonder beeld. Probeer een andere browser of zet de video om op een apparaat dat die afspeelt."
     },
     {
       "q": "Is MP4 hetzelfde als MPEG-4?",

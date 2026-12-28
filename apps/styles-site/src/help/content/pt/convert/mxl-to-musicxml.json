@@ -15,7 +15,7 @@
     },
     {
       "title": "Confira o relatório",
-      "text": "O **Relatório de conversão** lista tudo que o app não conseguiu preservar, como dedilhado."
+      "text": "O **Relatório de conversão** pode listar marcas mantidas para a exportação, como dedilhado."
     },
     {
       "title": "Exporte MusicXML",
@@ -41,16 +41,16 @@
       "text": "O arquivo é regravado como MusicXML 4.0, não copiado do pacote."
     },
     {
-      "text": "Layout de página, quebras de sistema, direções das hastes, barras de união, fontes, cores e claves do original não são regravados."
+      "text": "Layout de página, quebras de sistema, direções das hastes, barras de união, fontes e cores do original não são regravados."
     },
     {
       "text": "Uma parte com várias pautas, como piano, volta como uma parte por pauta."
     },
     {
-      "text": "Notas de teclas pretas são escritas como sustenidos, então um si bemol sai como lá sustenido."
+      "text": "A grafia das notas segue o arquivo ou a tonalidade."
     },
     {
-      "text": "Dedilhado, glissando e outras marcas que o app não comporta são descartados."
+      "text": "Dedilhado e glissando são mantidos para a exportação em MusicXML."
     },
     {
       "text": "Imagens e outros arquivos extras no pacote não são mantidos."

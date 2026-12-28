@@ -54,7 +54,7 @@
     {
       "h2": "Cara GladOffice menyimpan CSV",
       "paragraphs": [
-        "Simpan menulis semula fail sebagai CSV: nilai yang dipaparkan pada helaian aktif, dengan pembatas, set aksara dan pengakhiran baris yang dimiliki fail itu. Jika aksara baharu tidak muat dalam set aksara itu, fail menjadi UTF-8 dan notis menyatakannya. CSV baharu yang dibuat daripada format lain ialah UTF-8 dengan tanda tertib bait dan penghujung baris Windows, yang dibaca dengan betul oleh Excel. Jika buku kerja mengandungi lebih daripada nilai biasa (formula, pemformatan, helaian tambahan), aplikasi terlebih dahulu bertanya sama ada hendak mengekalkan CSV atau menyimpan sebagai `.xlsx`.",
+        "Simpan menulis semula fail sebagai CSV: sel yang tidak diubah seperti asalnya dan sel yang disunting seperti yang dipaparkan, dengan pembatas, set aksara dan pengakhiran baris yang dimiliki fail itu. Jika aksara baharu tidak muat dalam set aksara itu, fail menjadi UTF-8 dan notis menyatakannya. CSV baharu yang dibuat daripada format lain ialah UTF-8 dengan tanda tertib bait dan penghujung baris Windows, yang dibaca dengan betul oleh Excel. Jika buku kerja mengandungi lebih daripada nilai biasa (formula, pemformatan, helaian tambahan), aplikasi terlebih dahulu bertanya sama ada hendak mengekalkan CSV atau menyimpan sebagai `.xlsx`.",
         "Data › Daripada Teks/CSV mengimport CSV ke pilihan semasa buku kerja lain, sehingga 50,000 sel."
       ]
     }
@@ -66,7 +66,7 @@
     },
     {
       "app": "text",
-      "text": "Melalui Fail › Buka dengan › Kod & Teks: menyunting teks mentah di sebelah pratonton jadual 2,000 baris pertama (termasuk CSV koma bertitik), membaca pengekodan lama seperti Windows-1252 atau Shift-JIS, dan menukarnya kepada JSON, YAML atau XML dengan Fail › Simpan Sebagai…. Lihat [CSV kepada JSON](convert/csv-to-json)."
+      "text": "Melalui Fail › Buka dengan › Kod & Teks: menyunting teks mentah di sebelah pratonton jadual sehingga 2,000 baris atau 100,000 sel (termasuk CSV koma bertitik), membaca pengekodan lama seperti Windows-1252 atau Shift-JIS, dan menukarnya kepada JSON, YAML atau XML dengan Fail › Simpan Sebagai…. Lihat [CSV kepada JSON](convert/csv-to-json)."
     }
   ],
   "compare": {

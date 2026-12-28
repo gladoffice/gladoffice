@@ -72,7 +72,7 @@
     {
       "glyph": "image-minus",
       "title": "Afbeeldingen invoegen en achtergronden verwijderen",
-      "text": "Voeg afbeeldingen, pictogrammen, selectievakjes, tekstvakken, links, vergelijkingen en symbolen in. Klik met rechts op een afbeelding en kies **Achtergrond verwijderen**. **In één klik verwijderen** vindt het onderwerp met U²-Net, een AI-model dat op je apparaat draait. Met **Op kleur** verwijder je een gekozen kleur. Het model wordt eenmaal gedownload van de eigen site van GladOffice (ongeveer 5 MB) en bewaard voor offlinegebruik. **Afbeelding bewerken** opent de afbeelding in de [app Afbeelding](apps/image)."
+      "text": "Voeg afbeeldingen, pictogrammen, selectievakjes, tekstvakken, links, vergelijkingen en symbolen in. Klik met rechts op een afbeelding en kies **Achtergrond verwijderen**: **Met één klik verwijderen** vindt het onderwerp met U²-Net, een AI-model dat op je apparaat draait, of **Op kleur** verwijdert een gekozen kleur. Hiervoor wordt eenmalig ongeveer 5 of 7 MB van de eigen site van GladOffice gedownload; daarna werkt het offline. **Afbeelding bewerken** opent de afbeelding in de [app Afbeelding](apps/image)."
     },
     {
       "glyph": "sparkles",

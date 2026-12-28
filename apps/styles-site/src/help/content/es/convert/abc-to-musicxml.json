@@ -53,13 +53,13 @@
       "text": "Un modo como re dórico se escribe con la armadura de la tonalidad mayor o menor equivalente. Las notas no cambian."
     },
     {
-      "text": "Las teclas negras se escriben como sostenidos en MusicXML: si bemol pasa a la sostenido. Los programas de notación pueden reescribirlas."
+      "text": "La grafía de las notas sigue la del archivo o la tonalidad."
     },
     {
       "text": "Los símbolos de acordes se colocan en pulsos enteros y conservan su texto."
     },
     {
-      "text": "Se omiten directivas de formato, palabras de clave, campos como `O:` y `R:`, digitaciones, adornos roll (`~`) e indicaciones de arco."
+      "text": "Se omiten directivas de formato, campos como `O:` y `R:`, digitaciones, adornos roll (`~`) e indicaciones de arco."
     }
   ],
   "faq": [

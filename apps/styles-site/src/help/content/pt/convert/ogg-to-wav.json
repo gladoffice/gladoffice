@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "O som como é decodificado, sem remover mais nada."
+      "text": "Som decodificado com a profundidade de bits que você escolher."
     },
     {
       "text": "A taxa de amostragem de um Ogg Vorbis; Ogg Opus é decodificado a 48 kHz."

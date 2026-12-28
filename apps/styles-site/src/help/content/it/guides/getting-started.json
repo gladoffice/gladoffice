@@ -15,7 +15,7 @@
           "text": "Nell’indirizzo puoi usare anche i nomi dei formati. `/new/docx`, `/new/xlsx` e `/new/pptx` creano un documento e propongono il formato corrispondente al primo salvataggio. `/new/md` crea un file Markdown in Codice e testo."
         },
         {
-          "text": "Apri un file con Ctrl+O (⌘O su Mac) oppure trascinalo in qualsiasi punto della finestra. Si apre in una scheda separata nell’app corrispondente alla sua estensione. Se nascondi il titolo della Home, puoi fare la stessa cosa con il pulsante **+** dopo le schede."
+          "text": "Apri un file con Ctrl+O (⌘O su Mac) oppure trascinalo in qualsiasi punto della finestra; si apre in una scheda separata nell’app corrispondente alla sua estensione. Puoi aprire un file anche dal menu **+** dopo le schede."
         },
         {
           "text": "Ctrl+K (⌘K) apre **Comandi**: puoi creare un documento di qualsiasi tipo, usare Converti in serie, aprire, salvare, cambiare scheda, tema o lingua. Nelle app Documento e Foglio di calcolo, Ctrl+K inserisce un link. In Design apre i comandi di Design."

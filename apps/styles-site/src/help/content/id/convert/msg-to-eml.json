@@ -40,7 +40,7 @@
   ],
   "changes": [
     {
-      "text": "Hanya lima header ditulis. Bcc, Reply-To, Message-ID, dan utas balasan tidak dibawa."
+      "text": "Hingga lima header pesan disalin. Bcc, Reply-To, Message-ID, dan utas balasan tidak dibawa."
     },
     {
       "text": "Data khusus Outlook seperti kategori, bendera, dan tanggal tindak lanjut tidak dipertahankan."

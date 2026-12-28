@@ -48,7 +48,7 @@
           "text": "Di folder `pages`, tiap halaman memiliki berkas sendiri yang memuat latar belakang, ukuran, dan elemennya: teks, gambar, bentuk, garis, grup, tabel, bagan, video dan audio, konten sematan, serta kontrol formulir."
         },
         {
-          "text": "Gambar, video, dan audio tersimpan di folder `media` di dalam berkas. Masing-masing hanya disimpan sekali dan tidak pernah disimpan sebagai tautan ke situs lain. Font dicatat dengan nama keluarga font, bukan disematkan."
+          "text": "Gambar, video, dan audio tersimpan di folder `media` di dalam berkas. Masing-masing hanya disimpan sekali dan tidak pernah disimpan sebagai tautan ke situs lain. Font dicatat dengan nama keluarganya. Anda dapat menyematkannya di Simpan Sebagai."
         }
       ]
     },

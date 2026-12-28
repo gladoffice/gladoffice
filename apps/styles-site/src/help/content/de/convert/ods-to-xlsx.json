@@ -48,7 +48,7 @@
     {
       "h2": "ODS beibehalten",
       "paragraphs": [
-        "Sie können `.ods` auch bearbeiten und als `.ods` speichern: Speichern schreibt über denselben Konverter zurück. Nach Speichern unter… `.xlsx` arbeitet der Tab an der neuen Datei und speichert weiterhin `.xlsx`."
+        "Sie können die `.ods` auch bearbeiten und als `.ods` speichern: Speichern schreibt das Format über denselben Konverter zurück. Speichern unter… schreibt eine Kopie. Speichern aktualisiert weiterhin die ursprüngliche ODS."
       ]
     }
   ],

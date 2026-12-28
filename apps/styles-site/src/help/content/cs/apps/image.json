@@ -11,11 +11,11 @@
     },
     {
       "label": "Největší obrázek",
-      "text": "4096 px na delší straně. Větší obrázek se při otevření zmenší."
+      "text": "Chrome a Edge v počítači umožňují až 8192 px na stranu a celkem 50 megapixelů. Jinde je limit 4096 px na stranu. Větší obrázky se otevřou zmenšené."
     },
     {
       "label": "Nový obrázek",
-      "text": "Na úvodní kartě nastavíte šířku a výšku (až 4096 px nebo jednu z pěti předvoleb) a bílé či průhledné pozadí."
+      "text": "Na úvodní kartě nastavíte šířku a výšku (v rámci výše uvedených limitů nebo jednu z pěti předvoleb) a bílé či průhledné pozadí."
     },
     {
       "label": "Přiblížení",
@@ -134,19 +134,19 @@
           "text": "U formátů [JPEG](formats/jpg), [WebP](formats/webp) a [AVIF](formats/avif) lze nastavit Kvalitu od 1 do 100. Výchozí je 90, u AVIF 60. JPEG se ukládá na bílém pozadí, protože nepodporuje průhlednost. WebP nabízí také volbu **Bezeztrátově**."
         },
         {
-          "text": "AVIF a bezeztrátový WebP zapisuje GladOffice ve všech prohlížečích vlastními kodéry. Ztrátový WebP používá kodér prohlížeče."
+          "text": "AVIF a bezeztrátový WebP se ve všech prohlížečích zapisují vestavěnými kodéry. Ztrátový WebP používá kodér prohlížeče."
         },
         {
-          "text": "Formát [PSD](formats/psd) zapíše všechny tyto prvky zpět, text jako textové vrstvy aplikace Photoshop a tvary jako vektorové vrstvy tvarů. Pro ostatní programy přidá sloučenou kopii. Stín textu se uloží pouze do jeho pixelů, takže po opětovném otevření už v nastavení textu není. Všechny ostatní formáty kromě GIF uloží obrázek tak, jak ho vidíte, se sloučenými vrstvami."
+          "text": "Formát [PSD](formats/psd) zapíše všechny tyto prvky zpět, text jako textové vrstvy aplikace Photoshop a tvary jako vektorové vrstvy tvarů. Pro ostatní programy přidá sloučenou kopii. Stín textu se uloží pouze do jeho pixelů, takže po opětovném otevření už v nastavení textu není. GIF, PNG a WebP mohou zachovat animaci. Ostatní formáty obrázek sloučí do jedné vrstvy."
         },
         {
-          "text": "[GIF](formats/gif) zachová prodlevy snímků a počet opakování animace. Každý snímek má 16 až 256 barev, případně s rozkladem barev. Z obrázku s běžnými vrstvami vznikne GIF přehrávaný ve smyčce, s jedním snímkem na viditelnou vrstvu. Soubor › Exportovat vrstvy jako obrázky… uloží každou vrstvu jako PNG do jednoho ZIPu."
+          "text": "[GIF](formats/gif) zachová prodlevy snímků a počet opakování animace. Každý snímek má 16 až 256 barev, případně s rozkladem barev. Uložením statického GIF se vrstvy sloučí, pokud nenastavíte prodlevu snímku. Soubor › Exportovat vrstvy jako obrázky… uloží každou obrazovou vrstvu jako PNG do jednoho ZIPu."
         },
         {
           "text": "[TIFF](formats/tiff) se ukládá bez komprese, pokud v nabídce **Komprese** nezvolíte LZW nebo Deflate."
         },
         {
-          "text": "[ICO](formats/ico) obsahuje obrázek ve velikostech 16, 32, 48 a 256 px, vždy přizpůsobený do čtverce. [BMP](formats/bmp) je 32bitový a nekomprimovaný. TGA je 32bitový, nebo 24bitový bez průhlednosti, s kompresí opakujících se hodnot."
+          "text": "Ve výchozím nastavení [ICO](formats/ico) obsahuje obrázek ve velikostech 16, 32, 48 a 256 px, vždy přizpůsobený do čtverce. [BMP](formats/bmp) je 32bitový a nekomprimovaný. TGA je 32bitový, nebo 24bitový bez průhlednosti, s kompresí opakujících se hodnot."
         }
       ]
     },
@@ -162,7 +162,7 @@
       "h2": "Podpora prohlížečů",
       "list": [
         {
-          "text": "HEIC se otevře v Safari a v Chrome nebo Edge na Windows či macOS. Firefox a většina prohlížečů na Linux jej neotevřou."
+          "text": "HEIC se otevře v Safari a v Chrome nebo Edge na Windows či macOS s podporou HEVC. Firefox a většina prohlížečů na Linux jej neotevřou."
         },
         {
           "text": "Safari nemá kodér WebP, takže v tomto prohlížeči volba Uložit jako formát WebP nenabízí. WebP upravený v Safari se uloží jako PNG vedle původního souboru."
@@ -205,7 +205,7 @@
   "faq": [
     {
       "q": "Co si nástroje Výplň pomocí AI, Odstranit pozadí a Rozpoznat text stahují a odkud?",
-      "a": "Každý nástroj si při prvním použití jednou stáhne vlastní soubory z webu GladOffice a ponechá je v zařízení, aby fungoval bez připojení. Odstranit jedním kliknutím potřebuje asi 5 MB (model U²-Net o velikosti 2,4 MB a jeho běhové prostředí), Výplň pomocí AI asi 14 MB pro model MI-GAN a stejné prostředí. Rozpoznat text stáhne svůj modul a soubor pro zvolený jazyk, každý o velikosti přibližně 0,4 až 3 MB. Průběh stahování vidíte na ukazateli."
+      "a": "Každý nástroj si při prvním použití jednou stáhne vlastní soubory z webu GladOffice a ponechá je v zařízení, aby fungoval bez připojení. Odstranit jedním kliknutím potřebuje asi 5 nebo 7 MB (model U²-Net o velikosti 2,4 MB a jeho běhové prostředí), Výplň pomocí AI asi 14 MB pro model MI-GAN a stejné prostředí. Rozpoznat text stáhne svůj modul a jazykové soubory pro angličtinu a zvolený jazyk. Průběh stahování vidíte na ukazateli."
     },
     {
       "q": "Potřebují nástroje AI klíč od poskytovatele AI?",

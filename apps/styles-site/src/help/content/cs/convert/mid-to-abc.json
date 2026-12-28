@@ -1,6 +1,6 @@
 {
   "title": "MIDI do notace ABC zdarma v prohlížeči | GladOffice",
-  "description": "Převeďte MIDI na textovou notaci ABC. Noty se kvantizují na šestnáctinovou mřížku, každý posun se zaznamená a nic se nenahrává. Zdarma.",
+  "description": "Převeďte MIDI na notaci ABC. Noty se zaokrouhlí na šestnáctiny nebo šestnáctinové trioly. Zdarma, bez nahrávání.",
   "h1": "Převod MIDI na ABC",
   "lead": "Převeďte noty ze souboru MIDI na notaci ABC, textovou partituru, kterou můžete číst, upravovat a sdílet. Převod zaznamená každou notu, kterou musel posunout.",
   "app": "music",
@@ -50,7 +50,7 @@
       "text": "Soubor bez předznamenání se zapíše v `K:C` a názvy not se odvodí z tóniny."
     },
     {
-      "text": "Velký buben, malý buben a hi-hat z bicího kanálu se zapíšou jako bicí hlasy na `%%MIDI channel 10`; ostatní bicí se nepřenesou."
+      "text": "Velký buben, malý buben, hi-hat, tomy, činely a další bicí se zapíšou na `%%MIDI channel 10`."
     },
     {
       "text": "Změny programu po první notě stopy, další kontroléry a ohýbání tónu se vynechají a uvedou ve zprávě."
@@ -59,7 +59,7 @@
   "faq": [
     {
       "q": "Proč ABC vypadá složitěji než melodie, kterou jsem zahrál?",
-      "a": "Zahrané noty málokdy trvají přesně čtvrtinu či osminu. Importér je přichytí k šestnáctinové mřížce a podle potřeby výsledek zapíše pomocí ligatur a pomlk. Pro přehlednější výsledek opravte rytmus v osnově před exportem."
+      "a": "Zahrané noty málokdy trvají přesně čtvrtinu či osminu. Importér je přichytí na šestnáctiny nebo šestnáctinové trioly a podle potřeby výsledek zapíše pomocí ligatur a pomlk. Pro přehlednější výsledek opravte rytmus v osnově před exportem."
     },
     {
       "q": "Zapisují se opakování jako repetice?",

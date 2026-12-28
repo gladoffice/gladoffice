@@ -48,7 +48,7 @@
     {
       "h2": "Conservar ODS",
       "paragraphs": [
-        "También puedes editar el `.ods` y guardarlo como `.ods`: Guardar escribe de nuevo el formato mediante el mismo conversor. Después de Guardar como `.xlsx`, la pestaña trabaja en el archivo nuevo y sigue guardando `.xlsx`."
+        "También puedes editar el `.ods` y guardarlo como `.ods`: Guardar escribe de nuevo el formato mediante el mismo conversor. Guardar como escribe una copia. Guardar sigue actualizando el ODS original."
       ]
     }
   ],

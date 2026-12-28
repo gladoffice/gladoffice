@@ -85,7 +85,7 @@
       "h2": "Salvataggio ed esportazione",
       "list": [
         {
-          "text": "**WAV**: PCM non compresso, a 16 o 24 bit, con tutti i canali e la frequenza di campionamento del documento. È l’unico formato audio che conserva le etichette come punti di riferimento leggibili da altri editor audio."
+          "text": "**WAV**: PCM non compresso, a 16 o 24 bit, con tutti i canali e la frequenza di campionamento del documento. WAV conserva le etichette come punti di riferimento. MP3, FLAC e Ogg le conservano come capitoli."
         },
         {
           "text": "**FLAC**: senza perdita, a 16 o 24 bit. Salva conserva la profondità in bit del file aperto, mentre Salva con nome la propone come prima opzione."

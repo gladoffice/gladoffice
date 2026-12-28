@@ -6,7 +6,7 @@
   "app": "audio",
   "why": {
     "h2": "Warum M4A in WAV umwandeln",
-    "text": "Audio- und Videoeditoren, Sampler und Transkriptionswerkzeuge verlangen oft WAV. Es verhindert auch weitere Verluste beim Bearbeiten, da WAV beim Speichern nicht erneut verlustbehaftet codiert wird."
+    "text": "Audio- und Videoeditoren, Sampler und Transkriptionswerkzeuge verlangen oft WAV. Sie können eine WAV bearbeiten und speichern, ohne erneut verlustbehaftet zu komprimieren."
   },
   "steps": [
     {
@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "Der decodierte Klang ohne weitere Verluste."
+      "text": "Den decodierten Klang in der gewählten Bittiefe."
     },
     {
       "text": "Die in der Datei gespeicherte Abtastrate."

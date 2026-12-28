@@ -37,7 +37,7 @@
       "text": "Andere samplefrequenties, zoals 96 kHz of 22.05 kHz, worden geresampled naar 48 kHz."
     },
     {
-      "text": "Een WAV met meer dan twee kanalen behoudt alleen de eerste twee."
+      "text": "Surroundgeluid wordt naar stereo gemixt."
     },
     {
       "text": "De bitdiepte van de WAV wordt niet overgenomen; AAC heeft geen eigen bitdiepte."

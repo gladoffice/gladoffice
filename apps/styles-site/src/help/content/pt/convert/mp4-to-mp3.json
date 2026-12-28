@@ -41,7 +41,7 @@
       "text": "O MP3 é codificado na taxa de bits constante escolhida. O áudio do vídeo já está compactado, então essa segunda compactação perde um pouco mais de detalhe."
     },
     {
-      "text": "Som surround mantém apenas os dois primeiros canais, frontal esquerdo e direito. A fala no canal central de um filme 5.1 é perdida."
+      "text": "O som surround é mixado para estéreo. A fala do canal central vai para os dois alto-falantes."
     },
     {
       "text": "Título, artista e imagem da capa não são gravados no MP3."

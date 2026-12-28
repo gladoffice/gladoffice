@@ -53,13 +53,13 @@
       "text": "Ein Modus wie D-Dorisch erhält die Vorzeichen der entsprechenden Dur- oder Molltonart. Die Noten bleiben unverändert."
     },
     {
-      "text": "Töne auf schwarzen Tasten werden in MusicXML mit Kreuz geschrieben: B wird so zu Ais. Notensatzprogramme können die Schreibweise ändern."
+      "text": "Die Schreibweise der Noten folgt der Datei oder der Tonart."
     },
     {
       "text": "Akkordsymbole stehen auf ganzen Zählzeiten; ihr Text bleibt wie geschrieben."
     },
     {
-      "text": "Formatierungsanweisungen, Schlüsselangaben, Informationsfelder wie `O:` und `R:`, Fingersätze, Roll-Verzierungen (`~`) und Bogenstrichzeichen entfallen."
+      "text": "Formatierungsanweisungen, Informationsfelder wie `O:` und `R:`, Fingersätze, Roll-Verzierungen (`~`) und Bogenstrichzeichen entfallen."
     }
   ],
   "faq": [

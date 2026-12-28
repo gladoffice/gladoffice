@@ -51,7 +51,7 @@
           "text": "Enregistrer conserve le format TGA d’origine, et Enregistrer sous propose le TGA pour toute image. Le fichier est encodé par plages sur 32 bits, ou sur 24 bits si aucune partie de l’image n’est transparente."
         },
         {
-          "text": "Un TGA ne contient qu’un seul calque : les calques de l’image sont donc aplatis à l’enregistrement. Si le grand côté de l’image dépasse 4096 px, l’image est réduite à l’ouverture."
+          "text": "Un TGA ne contient qu’un calque : une image à plusieurs calques est donc aplatie dans le fichier. Les grandes images sont réduites à l’ouverture. Chrome et Edge sur ordinateur : 8192 px par côté, 50 mégapixels au total. Ailleurs : 4096 px par côté."
         },
         {
           "text": "Les données supplémentaires que peut contenir un fichier en version 2.0, comme le nom de l’auteur et une vignette, ne sont pas lues et ne figurent pas dans le fichier enregistré."

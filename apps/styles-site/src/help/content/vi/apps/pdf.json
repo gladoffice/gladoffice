@@ -91,7 +91,7 @@
     {
       "h2": "Lưu và xuất",
       "paragraphs": [
-        "**Sang Word** và **Sang PowerPoint** nhận dạng văn bản trước trên bản sao tạm của các trang không có chữ, ở 300 dpi, theo ngôn ngữ giao diện và tiếng Anh. Trong tệp mới, văn bản nhận dạng sẽ thay cho hình ảnh trên trang đó; PDF gốc không đổi. **Sang Excel** giữ nguyên các trang quét.",
+        "**Sang Word** và **Sang PowerPoint** nhận dạng văn bản trước trên bản sao tạm của từng trang có hình nhưng không có chữ, ở 300 dpi, theo ngôn ngữ giao diện và tiếng Anh. Trong tệp mới, văn bản nhận dạng sẽ thay cho hình ảnh và hình vẽ trên trang đó; PDF gốc không đổi. **Sang Excel** giữ nguyên các trang quét.",
         "Bộ chuyển đổi không đọc được phông đã cài trên thiết bị. Do đó tệp mới dùng tên các phông phổ biến trên Windows và Mac, nên dòng có thể ngắt ở vị trí khác."
       ]
     },
@@ -131,7 +131,7 @@
     },
     {
       "q": "Che giấu nội dung có an toàn không?",
-      "a": "Có. Che giấu nội dung loại bỏ văn bản và ảnh dưới ô đen khỏi chính tệp, không chỉ che chúng. Bạn có thể kiểm tra bằng cách tìm các từ đã xóa trong PDF đã lưu. Dấu trang, thuộc tính tài liệu và tệp đính kèm không bị thay đổi; sau khi bấm **Áp dụng**, một thông báo nêu những nơi vẫn còn các từ đó hoặc không tìm kiếm được. Trang có vùng đánh dấu chạm đến nội dung khác ngoài văn bản thuần và đường kẻ sẽ được chuyển thành hình ảnh. Có thể còn lại một dấu vết: phông chữ bên trong PDF vẫn giữ hình dạng của mọi chữ cái mà nó mang theo, nên người kiểm tra tệp có thể thấy văn bản đã xóa dùng những chữ cái nào, nhưng không thấy được các từ."
+      "a": "Có. Che giấu nội dung loại bỏ văn bản và ảnh dưới ô đen khỏi chính tệp, không chỉ che chúng. Hãy xem lại PDF đã lưu. Chỉ tìm kiếm thì không thể phát hiện chữ trong hình. Dấu trang, thuộc tính tài liệu và tệp đính kèm không bị thay đổi; sau khi bấm **Áp dụng**, một thông báo liệt kê các chỗ khớp và cảnh báo về một số nơi không tìm kiếm được. Trang có vùng đánh dấu chạm đến nội dung khác ngoài văn bản thuần và đường kẻ sẽ được chuyển thành hình ảnh. Có thể còn lại một dấu vết: phông chữ bên trong PDF vẫn giữ hình dạng của mọi chữ cái mà nó mang theo, nên người kiểm tra tệp có thể thấy văn bản đã xóa dùng những chữ cái nào, nhưng không thấy được các từ."
     },
     {
       "q": "Chữ ký từ lệnh Ký có phải chữ ký số không?",

@@ -30,7 +30,7 @@
       "text": "Tampilan gambar sesuai hasil render browser: bentuk, warna, gradien, dan gambar tertanam."
     },
     {
-      "text": "Ukuran yang dinyatakan SVG pada lebar dan tingginya, hingga 4096 piksel pada sisi panjang."
+      "text": "Ukuran SVG, hingga batas berikut. Chrome dan Edge desktop: 8192 px per sisi, total 50 megapiksel. Di tempat lain: 4096 px per sisi."
     }
   ],
   "changes": [

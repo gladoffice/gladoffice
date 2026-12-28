@@ -44,7 +44,7 @@
       "text": "Penukar belum menyenaraikan perkara yang tidak dipindahkan, jadi semak dokumen sebelum menghantarnya."
     },
     {
-      "text": "Makro tidak dipindahkan kerana DOCX tidak boleh memuatkannya. Simpan sebagai Dokumen Word Didayakan Makro (.docm) jika anda memerlukan jenis fail yang boleh."
+      "text": "Makro hilang apabila anda membuka DOC. Menyimpan sebagai Dokumen Word Didayakan Makro (.docm) tidak dapat mengembalikannya."
     },
     {
       "text": "Tab `.doc` mengekalkan sejarah buat asal. Apabila `.docx` dibuka, fail itu belum mempunyai sejarah buat asal sendiri."

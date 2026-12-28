@@ -37,7 +37,7 @@
       "text": "Laju sampel lain, seperti 96 kHz atau 22.05 kHz, disampel ulang ke 48 kHz."
     },
     {
-      "text": "WAV dengan lebih dari dua kanal hanya mempertahankan dua kanal pertama."
+      "text": "Suara surround dicampur menjadi stereo."
     },
     {
       "text": "Kedalaman bit WAV tidak terbawa; AAC tidak memiliki kedalaman bit sendiri."

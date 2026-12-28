@@ -55,10 +55,10 @@
       "h2": "Trình chiếu tệp HTML",
       "list": [
         {
-          "text": "Trang chiếu tiếp theo: Right arrow, Space, Page Down, Enter hoặc nhấp bên phải trang."
+          "text": "Hoạt ảnh hoặc trang chiếu tiếp theo: Right arrow, Space, Page Down, Enter hoặc nhấp vào 70% bên phải trang."
         },
         {
-          "text": "Trang chiếu trước: Left arrow, Page Up, Backspace hoặc nhấp bên trái trang."
+          "text": "Trang chiếu trước: Left arrow, Page Up, Backspace hoặc nhấp vào 30% bên trái trang."
         },
         {
           "text": "Trang chiếu đầu và cuối: Home và End. Toàn màn hình: F."

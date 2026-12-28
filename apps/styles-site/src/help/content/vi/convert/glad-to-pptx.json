@@ -44,7 +44,7 @@
       "text": "Ô nhập số trở thành hộp văn bản hiển thị giá trị mặc định của ô; kết quả tính toán cũng trở thành hộp văn bản hiển thị kết quả tính từ các giá trị mặc định đó."
     },
     {
-      "text": "Độ đậm phông ngoài thường và đậm chuyển thành một trong hai; phông không được nhúng."
+      "text": "Độ đậm phông ngoài thường và đậm chuyển thành một trong hai. Theo mặc định, phông không được nhúng. Bạn có thể nhúng phông trong Lưu dưới dạng."
     },
     {
       "text": "Hoạt ảnh máy đánh chữ thành quét, đếm tăng thành mờ dần; hiệu ứng rê chuột và cuộn bị bỏ."

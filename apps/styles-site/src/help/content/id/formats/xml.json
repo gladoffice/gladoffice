@@ -47,7 +47,7 @@
           "text": "Komentar dan instruksi pemrosesan tidak dipertahankan dalam konversi. Berkas yang tidak tersusun dengan benar tidak dikonversi, dan baris status menjelaskan alasannya."
         },
         {
-          "text": "Berkas JSON, YAML, TOML, CSV, dan TSV bisa disimpan sebagai XML. Nilai dengan satu kunci tingkat atas menjadi elemen akar; yang lain dibungkus dalam `<root>`."
+          "text": "Berkas JSON, YAML, TOML, CSV, dan TSV bisa disimpan sebagai XML. Nilai dengan satu kunci tingkat atas yang tidak berisi daftar menjadi elemen akar; yang lain dibungkus dalam `<root>`."
         }
       ]
     }

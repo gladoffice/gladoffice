@@ -47,13 +47,13 @@
       "text": "As durações são escritas com os maiores valores notados, ligados através de tempos e barras de compasso quando necessário."
     },
     {
-      "text": "Um arquivo sem armadura é escrito em dó maior. O MusicXML exportado nomeia todas as notas de teclas pretas como sustenidos, por exemplo, lá sustenido para si bemol."
+      "text": "Um arquivo sem armadura é escrito em dó maior. As notas são grafadas conforme a tonalidade."
     },
     {
-      "text": "Bumbo, caixa e chimbal do canal de bateria são escritos como notas; outros instrumentos de bateria não são importados."
+      "text": "Bumbo, caixa, chimbal, tons, pratos e outras percussões são escritos como notas."
     },
     {
-      "text": "Claves, barras de união e direções das hastes ficam a cargo do programa de notação."
+      "text": "O arquivo inclui as claves. As barras de união e as direções das hastes ficam a cargo do programa de notação."
     }
   ],
   "sections": [

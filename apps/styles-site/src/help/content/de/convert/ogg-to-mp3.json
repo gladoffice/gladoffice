@@ -37,7 +37,7 @@
       "text": "Titel, Interpret und Album aus den Vorbis-Kommentaren werden in die MP3 kopiert; ein Coverbild nicht."
     },
     {
-      "text": "Eine Monodatei wird zu einer Stereo-MP3; bei mehr als zwei Kanälen bleiben die ersten beiden erhalten."
+      "text": "Eine Monodatei wird zu einer Stereo-MP3. Surround-Ton wird auf Stereo heruntergemischt."
     }
   ],
   "sections": [

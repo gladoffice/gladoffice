@@ -30,7 +30,7 @@
       "text": "Vzhled kresby podle vykreslení v prohlížeči: tvary, barvy, přechody a vložené obrázky."
     },
     {
-      "text": "Rozměry uvedené v šířce a výšce SVG, nejvýše 4096 pixelů na delší straně."
+      "text": "Rozměry SVG do těchto limitů. Chrome a Edge v počítači: 8192 px na stranu, celkem 50 megapixelů. Jinde: 4096 px na stranu."
     }
   ],
   "changes": [

@@ -44,7 +44,7 @@
       "text": "Nombor disimpan sebagai nilainya, bukan seperti dipaparkan sel: `95.5%` menjadi `0.955`, dan `1,200` menjadi `1200`."
     },
     {
-      "text": "Tarikh ialah nombor dalam hamparan, jadi disimpan sebagai nombor itu, iaitu kiraan hari yang digunakan Excel."
+      "text": "Sel yang diformat sebagai tarikh disimpan sebagai teks, seperti `2024-01-02`. Nombor biasa kekal sebagai nombor."
     },
     {
       "text": "Sel kosong ditinggalkan daripada objeknya, dan baris kosong menjadi `{}`. Tajuk kosong dinamakan mengikut huruf lajur, tajuk berulang dinomborkan (`Name 2`)."

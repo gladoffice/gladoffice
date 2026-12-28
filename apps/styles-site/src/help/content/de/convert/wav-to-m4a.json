@@ -37,7 +37,7 @@
       "text": "Andere Abtastraten wie 96 kHz oder 22,05 kHz werden auf 48 kHz umgerechnet."
     },
     {
-      "text": "Eine WAV mit mehr als zwei Kanälen behält nur die ersten beiden."
+      "text": "Surround-Ton wird auf Stereo heruntergemischt."
     },
     {
       "text": "Die Bittiefe der WAV wird nicht übernommen; AAC hat keine eigene."

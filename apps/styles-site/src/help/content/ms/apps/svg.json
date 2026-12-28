@@ -7,7 +7,7 @@
   "glance": [
     {
       "label": "Mod",
-      "text": "**Reka Bentuk** untuk karya, **Animasi** untuk garis masa"
+      "text": "**Reka Bentuk** untuk karya, **Animasi** untuk garis masa, Kod untuk teks SVG"
     },
     {
       "label": "Lukisan baharu",
@@ -42,7 +42,7 @@
     {
       "glyph": "clock",
       "title": "Animasi bingkai utama",
-      "text": "Dalam Animasi, perubahan pada kepala main menulis bingkai utama. Kedudukan, putaran, skala, kelegapan, warna isian dan strok, lebar strok, lukisan garisan dan bentuk laluan sendiri boleh bergerak, setiap satu dengan pelicinan gerakan sendiri."
+      "text": "Dalam Animasi, Kunci auto merakam perubahan pada sifat yang dianimasikan di kepala main. Kedudukan, putaran, skala, kelegapan, warna isian dan strok, lebar strok, lukisan garisan dan bentuk laluan sendiri boleh bergerak, setiap satu dengan pelicinan gerakan sendiri."
     },
     {
       "glyph": "bone",
@@ -52,7 +52,7 @@
     {
       "glyph": "library",
       "title": "Pustaka aset",
-      "text": "Fail › Baharu daripada aset… membuka pustaka dengan lebih daripada 2,000 lukisan dalam lima gaya: potongan kertas rata, garis tunggal, kartun berbentuk bulat, grafik permainan berlorek dan seni piksel. Terdapat lapan kategori: manusia, haiwan, objek, kenderaan, bangunan, alam semula jadi, simbol dan jubin. Cari aset, tapis mengikut Gaya atau papar hanya aset **Beranimasi atau mempunyai rangka**. Butang **Aset** menyisipkannya ke dalam lukisan terbuka sebagai kumpulan bentuk yang boleh disunting. Manusia dan haiwan mempunyai rangka sedia guna, jadi menu **Gerakan** dalam panel Tulang boleh membuatnya berjalan, berlari atau duduk dari kedudukan penanda main balik. Tab **Sampel warna** menukar warna di semua tempat yang menggunakannya dalam lukisan."
+      "text": "Fail › Baharu daripada aset… membuka pustaka dengan lebih daripada 10,000 lukisan dalam 11 gaya dan lapan kategori: manusia, haiwan, objek, kenderaan, bangunan, alam semula jadi, simbol dan jubin. Cari aset, tapis mengikut Gaya atau papar hanya aset **Beranimasi atau mempunyai rangka**. Butang **Aset** menyisipkannya ke dalam lukisan terbuka sebagai kumpulan bentuk yang boleh disunting. Sesetengah manusia dan haiwan mempunyai rangka, jadi menu **Gerakan** dalam panel Tulang boleh membuatnya berjalan, berlari atau duduk dari kedudukan penanda main balik. Tab **Sampel warna** menukar warna di mana sahaja lukisan menggunakan sampel warna itu."
     },
     {
       "glyph": "repeat",
@@ -67,7 +67,7 @@
     {
       "glyph": "shield-check",
       "title": "Skrip kekal dinyahaktifkan",
-      "text": "Skrip di bahagian atas fail SVG disimpan bersama lukisan tetapi tidak pernah dijalankan dalam penyunting. Notis tentang perkara ini dipaparkan semasa anda menyimpan atau mengeksport. **Paparan › Jalankan pratonton skrip** memainkan lukisan bersama skripnya dalam tetingkap tersendiri. Seperti Pratonton animasi asal, tetingkap ini datang daripada laman GladOffice yang berasingan. Tetingkap ini tidak dapat mencapai halaman penyunting atau rangkaian dan hanya memuatkan gambar serta fon daripada fail itu sendiri. Apabila lukisan dibuka, penyunting membuang pengendali peristiwa serta skrip di bahagian lain lukisan dan memaklumkan perkara itu kepada anda."
+      "text": "Skrip di bahagian atas fail SVG disimpan bersama lukisan tetapi tidak pernah dijalankan dalam penyunting. Notis tentang perkara ini dipaparkan semasa anda menyimpan atau mengeksport. **Paparan › Jalankan pratonton skrip** memainkan lukisan bersama skripnya dalam dialog. Seperti Pratonton animasi asal, pratonton ini datang daripada laman GladOffice yang berasingan. Ia tidak dapat mencapai halaman penyunting atau rangkaian dan hanya memuatkan gambar serta fon daripada fail itu sendiri. Apabila lukisan dibuka, penyunting membuang pengendali peristiwa serta skrip di bahagian lain lukisan dan memaklumkan perkara itu kepada anda."
     },
     {
       "glyph": "file-code",

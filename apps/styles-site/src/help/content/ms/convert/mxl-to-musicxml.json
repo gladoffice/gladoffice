@@ -15,7 +15,7 @@
     },
     {
       "title": "Semak laporan",
-      "text": "**Laporan penukaran** menyenaraikan apa-apa yang tidak dapat dibawa oleh aplikasi, seperti penjarian."
+      "text": "**Laporan penukaran** boleh menyenaraikan tanda yang dikekalkan untuk eksport, seperti penjarian."
     },
     {
       "title": "Eksport MusicXML",
@@ -41,16 +41,16 @@
       "text": "Fail ditulis semula sebagai MusicXML 4.0, bukan disalin keluar daripada arkib."
     },
     {
-      "text": "Tataletak halaman, pemisah sistem, arah tangkai not, palang not, fon, warna dan klef asal tidak ditulis semula."
+      "text": "Tataletak halaman, pemisah sistem, arah tangkai not, palang not, fon dan warna asal tidak ditulis semula."
     },
     {
       "text": "Bahagian berbilang staf, seperti piano, kembali sebagai satu bahagian bagi setiap staf."
     },
     {
-      "text": "Not kekunci hitam ditulis sebagai syap, jadi B flet menjadi A syap."
+      "text": "Ejaan not mengikut fail atau tonaliti."
     },
     {
-      "text": "Penjarian, glissando dan tanda lain yang tidak disimpan oleh aplikasi dibuang."
+      "text": "Penjarian dan glissando dikekalkan untuk eksport MusicXML."
     },
     {
       "text": "Imej dan fail tambahan lain dalam arkib tidak dikekalkan."

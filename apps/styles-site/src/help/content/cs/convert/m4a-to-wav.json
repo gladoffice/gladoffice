@@ -6,7 +6,7 @@
   "app": "audio",
   "why": {
     "h2": "Proč převádět M4A na WAV",
-    "text": "Audio a video editory, samplery a nástroje pro přepis často vyžadují WAV. Převod na WAV také zastaví další ztráty při úpravách, protože se WAV při ukládání znovu nekóduje."
+    "text": "Audio a video editory, samplery a nástroje pro přepis často vyžadují WAV. WAV můžete upravovat a ukládat bez dalšího kola ztrátové komprese."
   },
   "steps": [
     {
@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "Zvuk tak, jak se dekóduje, bez dalších ztrát."
+      "text": "Dekódovaný zvuk ve zvolené bitové hloubce."
     },
     {
       "text": "Vzorkovací frekvence zapsaná v souboru."

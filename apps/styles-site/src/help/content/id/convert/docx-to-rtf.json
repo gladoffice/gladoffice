@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Apakah Simpan terus menulis RTF setelah konversi?",
-      "a": "Ya. Setelah Simpan Sebagai, tab mengedit berkas RTF, dan setiap Simpan menulis RTF lagi melalui konverter."
+      "a": "Tidak. Simpan Sebagai menulis salinan. Simpan tetap memperbarui DOCX asli."
     }
   ],
   "related": [

@@ -85,7 +85,7 @@
       "h2": "Menyimpan dan mengekspor",
       "list": [
         {
-          "text": "**WAV**: PCM tanpa kompresi, 16-bit atau 24-bit, dengan semua kanal dan laju sampel dokumen. Hanya format suara ini yang mempertahankan label sebagai titik isyarat yang dapat dibaca editor audio lain."
+          "text": "**WAV**: PCM tanpa kompresi, 16-bit atau 24-bit, dengan semua kanal dan laju sampel dokumen. WAV menyimpan label sebagai titik isyarat. MP3, FLAC, dan Ogg menyimpannya sebagai bab."
         },
         {
           "text": "**FLAC**: tanpa kehilangan data, 16-bit atau 24-bit. Simpan mempertahankan kedalaman bit berkas yang Anda buka, dan Simpan Sebagai menempatkan kedalaman bit tersebut di urutan pertama."

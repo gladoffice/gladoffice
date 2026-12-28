@@ -30,7 +30,7 @@
           "text": "L'app desktop verifica su GitHub se è disponibile una nuova versione circa una volta al giorno, inviando solo il proprio numero di versione. Puoi disattivare il controllo in **Aggiornamenti e spazio di archiviazione**."
         },
         {
-          "text": "Dopo un errore, **Segnala su GitHub** apre in una nuova scheda il modulo di segnalazione già compilato e copia lo stesso testo. Il testo contiene la versione dell'app, il browser, la lingua e l'errore, ma mai il contenuto dei documenti, i nomi dei file o le chiavi. Non viene inviato nulla fino a quando non invii la segnalazione su GitHub."
+          "text": "Dopo un errore, **Segnala su GitHub** apre in una nuova scheda il modulo di segnalazione già compilato e copia lo stesso testo. Contiene la versione dell’app, il browser, la lingua e l’errore, mai il contenuto dei documenti, i nomi dei file o le chiavi. L’apertura della pagina invia il rapporto a GitHub nell’indirizzo. Inviandolo diventa pubblico."
         },
         {
           "text": "Se usi un agente locale o il prompt copiato, l'agente o lo strumento di IA comunica con il proprio fornitore, secondo le condizioni di quest'ultimo. GladOffice non vede questo traffico."

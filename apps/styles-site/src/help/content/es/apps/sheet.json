@@ -72,7 +72,7 @@
     {
       "glyph": "image-minus",
       "title": "Imágenes y eliminación del fondo",
-      "text": "Inserta imágenes, iconos, casillas, cuadros de texto, enlaces, ecuaciones y símbolos. Haz clic derecho en una imagen y elige **Quitar fondo**: **Quitar con un clic** detecta el sujeto con U²-Net, un modelo de IA que se ejecuta en tu dispositivo; **Por color** borra el color que elijas. El modelo se descarga una sola vez del sitio de GladOffice (unos 5 MB) y se conserva para usarlo sin conexión. **Editar imagen** abre la imagen en la [aplicación Imagen](apps/image)."
+      "text": "Inserta imágenes, iconos, casillas, cuadros de texto, enlaces, ecuaciones y símbolos. Haz clic derecho en una imagen y elige **Quitar fondo**: **Quitar con un clic** detecta el sujeto con U²-Net, un modelo de IA que se ejecuta en tu dispositivo; **Por color** borra el color que elijas. Descarga una sola vez unos 5 o 7 MB del sitio de GladOffice y después funciona sin conexión. **Editar imagen** abre la imagen en la [aplicación Imagen](apps/image)."
     },
     {
       "glyph": "sparkles",

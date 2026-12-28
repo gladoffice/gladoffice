@@ -44,7 +44,7 @@
       "text": "Der Konverter listet noch nicht auf, was nicht übernommen wurde. Prüfen Sie das Dokument vor dem Versenden."
     },
     {
-      "text": "Makros werden nicht übernommen, da DOCX sie nicht enthalten kann. Speichern Sie als Word-Dokument mit Makros (.docm), wenn Sie einen dafür geeigneten Dateityp brauchen."
+      "text": "Makros gehen beim Öffnen der DOC verloren. Das Speichern als Word-Dokument mit Makros (.docm) bringt sie nicht zurück."
     },
     {
       "text": "Der Tab der `.doc`-Datei behält seinen Rückgängig-Verlauf. Die `.docx`-Datei wird ohne eigenen Verlauf geöffnet."

@@ -52,7 +52,7 @@
       "h2": "Jak GladOffice go odczytuje",
       "paragraphs": [
         "Aplikacja Muzyka i nuty odczytuje MusicXML 3.x i 4.0 bez żądań sieciowych i konwertuje na własny zapis. Przenosi nuty, głosy, łuki przedłużające, grupy niemiarowe, przednutki, repetycje i wolty, dynamikę, łuki artykulacyjne, ozdobniki, oznaczenia pedału i słowa.",
-        "Układ strony, podziały systemów, kierunki lasek, wiązania, czcionki, kolory i klucze są pomijane: aplikacja ponownie układa nuty dla ekranu i PDF. Palcowanie i glissando są usuwane i wymieniane w raporcie konwersji."
+        "Układ strony, podziały systemów, kierunki lasek, wiązania, czcionki i kolory są pomijane: aplikacja ponownie układa nuty dla ekranu i PDF. Palcowanie i glissando są zachowywane do eksportu MusicXML."
       ]
     }
   ],
@@ -94,7 +94,7 @@
     },
     {
       "q": "Czy nuty będą wyglądały jak w moim programie notacyjnym?",
-      "a": "Nuty będą te same, ale strona nie. GladOffice ignoruje układ pliku, podziały systemów, kierunki lasek i klucze oraz sam układa zapis. Nazwy nut wynikają z tonacji, więc enharmoniczny zapis, np. ges w tonacji krzyżykowej, pokazuje się jako fis."
+      "a": "Nuty będą te same, ale strona nie. GladOffice ignoruje układ pliku, podziały systemów i kierunki lasek oraz sam układa zapis. Zapis nut wynika z pliku lub tonacji."
     },
     {
       "q": "Czy mogę otworzyć plik MuseScore?",

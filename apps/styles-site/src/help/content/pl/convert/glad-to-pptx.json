@@ -44,7 +44,7 @@
       "text": "Zamiast pola liczbowego pojawia się pole tekstowe z wartością domyślną. Wynik obliczeń również staje się polem tekstowym: pokazuje wynik dla domyślnych wartości pól liczbowych."
     },
     {
-      "text": "Grubości czcionki inne niż zwykła i pogrubiona stają się jedną z tych dwóch; czcionki nie są osadzane."
+      "text": "Grubości czcionki inne niż zwykła i pogrubiona stają się jedną z tych dwóch. Czcionki domyślnie nie są osadzane. Możesz je osadzić w Zapisz jako."
     },
     {
       "text": "Animacja maszyny do pisania staje się ścieraniem, odliczanie wzwyż zanikaniem, a efekty najechania i przewijania są pomijane."

@@ -44,7 +44,7 @@
   ],
   "changes": [
     {
-      "text": "Zapis nut wynika z tonacji, więc zapis enharmoniczny, np. ges w tonacji krzyżykowej, staje się fis."
+      "text": "Zapis nut wynika z pliku lub tonacji."
     },
     {
       "text": "Siła uderzenia, tremolo, oznaczenia oktawowe i słowa drugiego głosu na tej samej pięciolinii giną, a raport je wymienia."
@@ -53,7 +53,7 @@
       "text": "Stopniowa zmiana tempa staje się zmianą tempa na jej końcu."
     },
     {
-      "text": "Palcowanie, glissando i niektóre rzadsze ozdobniki są pomijane przy odczycie partytury."
+      "text": "Palcowanie, glissando i niektóre rzadsze ozdobniki są pomijane w pliku ABC."
     },
     {
       "text": "Podziały wierszy są nowe: takty są zapisywane po cztery na wiersz, głos po głosie. Układ i czcionki pliku nie zostają."

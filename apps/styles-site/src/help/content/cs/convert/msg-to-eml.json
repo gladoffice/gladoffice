@@ -40,7 +40,7 @@
   ],
   "changes": [
     {
-      "text": "Zapíše se pouze pět polí záhlaví. Skrytá kopie, Reply-To, Message-ID a vlákno odpovědí se nepřenesou."
+      "text": "Zkopíruje se až pět polí záhlaví zprávy. Skrytá kopie, Reply-To, Message-ID a vlákno odpovědí se nepřenesou."
     },
     {
       "text": "Data specifická pro Outlook, například kategorie, příznaky a data následných akcí, se nezachovají."

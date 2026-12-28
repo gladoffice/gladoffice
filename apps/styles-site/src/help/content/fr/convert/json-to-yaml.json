@@ -47,7 +47,7 @@
       "text": "Les textes comme `yes` et dates comme `2024-01-02` sont écrits sans guillemets. Les lecteurs YAML 1.2 les lisent comme du texte, mais les lecteurs YAML 1.1 comme PyYAML interprètent `yes` comme vrai et la date comme une date."
     },
     {
-      "text": "Les entiers de plus de 15 ou 16 chiffres perdent leurs derniers chiffres, car le JSON est lu avec les nombres JavaScript."
+      "text": "Les grands entiers conservent tous leurs chiffres."
     },
     {
       "text": "Le fichier est écrit en UTF-8 avec des fins de ligne LF."

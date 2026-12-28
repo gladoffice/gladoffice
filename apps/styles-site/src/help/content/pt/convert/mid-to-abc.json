@@ -1,6 +1,6 @@
 {
   "title": "Converta MIDI em notação ABC grátis no navegador | GladOffice",
-  "description": "Transforme MIDI em texto de notação ABC. Notas quantizadas em grade de semicolcheias, cada nota movida relatada, sem enviar nada. Grátis.",
+  "description": "Transforme MIDI em notação ABC. As notas são arredondadas para semicolcheias ou tercinas de semicolcheia. Grátis, sem envio.",
   "h1": "Converta MIDI em ABC",
   "lead": "Transforme as notas de um MIDI em notação ABC, uma partitura de texto simples para ler, editar e compartilhar. A conversão relata cada nota que precisou mover.",
   "app": "music",
@@ -50,7 +50,7 @@
       "text": "Um arquivo sem armadura é escrito em `K:C`, e as notas são grafadas conforme a tonalidade."
     },
     {
-      "text": "Bumbo, caixa e chimbal do canal de bateria são escritos como vozes de bateria em `%%MIDI channel 10`; outros instrumentos de bateria não são importados."
+      "text": "Bumbo, caixa, chimbal, tons, pratos e outras percussões são escritos em `%%MIDI channel 10`."
     },
     {
       "text": "Mudanças de programa após a primeira nota de uma faixa, outros controladores e pitch bend são descartados e relatados."
@@ -59,7 +59,7 @@
   "faq": [
     {
       "q": "Por que o ABC parece mais complicado que a melodia que toquei?",
-      "a": "Notas tocadas raramente duram exatamente uma semínima ou colcheia. O importador as ajusta a uma grade de semicolcheias e escreve o resultado como notas ligadas e pausas quando necessário. Corrija o ritmo na pauta antes de exportar para um resultado mais limpo."
+      "a": "Notas tocadas raramente duram exatamente uma semínima ou colcheia. O importador as ajusta a semicolcheias ou tercinas de semicolcheia e escreve o resultado como notas ligadas e pausas quando necessário. Corrija o ritmo na pauta antes de exportar para um resultado mais limpo."
     },
     {
       "q": "Repetições são escritas como sinais de repetição?",

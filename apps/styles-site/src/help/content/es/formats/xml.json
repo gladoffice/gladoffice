@@ -47,7 +47,7 @@
           "text": "La conversión no conserva comentarios ni instrucciones de procesamiento. Un archivo mal formado no se convierte; la barra de estado indica el motivo."
         },
         {
-          "text": "JSON, YAML, TOML, CSV y TSV se pueden guardar como XML. Un valor con una única clave superior se convierte en raíz; el resto se envuelve en `<root>`."
+          "text": "JSON, YAML, TOML, CSV y TSV se pueden guardar como XML. Un valor con una única clave superior que no contenga una lista se convierte en el elemento raíz; el resto se envuelve en `<root>`."
         }
       ]
     }

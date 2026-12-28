@@ -41,7 +41,7 @@
       "text": "MP3 jest kodowany z wybraną stałą przepływnością. Dźwięk wideo jest już skompresowany, więc druga kompresja powoduje niewielką dodatkową utratę jakości."
     },
     {
-      "text": "Dźwięk przestrzenny zachowuje tylko dwa pierwsze kanały, przedni lewy i prawy. Mowa w środkowym kanale filmu 5.1 ginie."
+      "text": "Dźwięk przestrzenny jest miksowany do stereo. Mowa ze środkowego kanału trafia do obu głośników."
     },
     {
       "text": "Tytuł, wykonawca i okładka nie są zapisywane w MP3."

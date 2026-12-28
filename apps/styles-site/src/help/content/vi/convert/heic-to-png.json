@@ -36,12 +36,12 @@
       "text": "Ảnh ghép từ ô, như iPhone lưu, được ghép lại đúng thứ tự."
     },
     {
-      "text": "Kích thước pixel, tối đa 4096 pixel ở cạnh dài. Ảnh iPhone 12 megapixel (4032 × 3024) giữ nguyên cỡ."
+      "text": "Kích thước pixel, trong giới hạn dưới đây. Ảnh iPhone 12 megapixel (4032 × 3024) giữ nguyên cỡ."
     }
   ],
   "changes": [
     {
-      "text": "Ảnh cạnh dài vượt 4096 pixel, như ảnh 48 megapixel, bị thu xuống 4096 khi mở."
+      "text": "Ảnh lớn được thu nhỏ khi mở. Chrome và Edge trên máy tính: 8192 px mỗi cạnh, tổng 50 megapixel. Ở nơi khác: 4096 px mỗi cạnh."
     },
     {
       "text": "Màu giữ ở 8 bit mỗi kênh. Độ sâu bổ sung của ảnh 10-bit hoặc HDR không được giữ."

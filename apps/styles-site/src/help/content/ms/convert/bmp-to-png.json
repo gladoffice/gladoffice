@@ -35,7 +35,7 @@
       "text": "Fail biasanya menjadi jauh lebih kecil."
     },
     {
-      "text": "Imej yang sisi panjangnya melebihi 4096 piksel dikecilkan kepada 4096."
+      "text": "Imej besar dikecilkan apabila dibuka. Chrome dan Edge desktop: 8192 px setiap sisi, jumlah 50 megapiksel. Di tempat lain: 4096 px setiap sisi."
     }
   ],
   "sections": [

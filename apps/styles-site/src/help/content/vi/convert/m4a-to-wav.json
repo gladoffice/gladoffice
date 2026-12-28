@@ -6,7 +6,7 @@
   "app": "audio",
   "why": {
     "h2": "Vì sao đổi M4A sang WAV",
-    "text": "Trình chỉnh sửa âm thanh, video, máy lấy mẫu và công cụ chép lời thường cần WAV. Chuyển WAV còn tránh mất thêm dữ liệu khi sửa vì WAV không mã hóa lại lúc lưu."
+    "text": "Trình chỉnh sửa âm thanh, video, máy lấy mẫu và công cụ chép lời thường cần WAV. Bạn có thể sửa và lưu WAV mà không phải nén mất dữ liệu thêm lần nữa."
   },
   "steps": [
     {
@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "Âm thanh đúng như giải mã, không bỏ thêm gì."
+      "text": "Âm thanh đã giải mã ở độ sâu bit bạn chọn."
     },
     {
       "text": "Tần số lấy mẫu ghi trong tệp."

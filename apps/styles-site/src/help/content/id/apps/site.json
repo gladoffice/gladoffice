@@ -31,12 +31,12 @@
     {
       "glyph": "layout-grid",
       "title": "Tata letak otomatis dan breakpoint",
-      "text": "Grup dengan tata letak otomatis menata ulang isinya seperti di web. Perubahan elemen pada ukuran tablet atau ponsel hanya berlaku pada lebar itu. Anda dapat menyembunyikannya, menggeser urutannya, atau mengubah baris menjadi **Baris geser** atau **Akordeon**."
+      "text": "Grup dengan tata letak otomatis menata ulang isinya seperti di web. Di situs web, perubahan tata letak pada tablet juga berlaku untuk ponsel kecuali Anda mengubahnya di sana. Anda dapat menyembunyikan elemen, menggeser urutannya, atau mengubah baris menjadi **Baris geser** atau **Akordeon**."
     },
     {
       "glyph": "scaling",
       "title": "Jadikan halaman responsif",
-      "text": "Satu perintah mengubah halaman tetap menjadi tata letak otomatis. Jika konversi akan menggeser desain, halaman tetap seperti semula dan pesan menjelaskannya."
+      "text": "Pada lebar desktop, batalkan semua pilihan lalu pilih Jadikan halaman responsif untuk mengubah halaman situs web tetap menjadi tata letak otomatis. Jika konversi akan menggeser desain, halaman tetap seperti semula dan pesan menjelaskannya."
     },
     {
       "glyph": "rows-3",
@@ -51,7 +51,7 @@
     {
       "glyph": "file-cog",
       "title": "Pengaturan situs web",
-      "text": "File › Pengaturan situs web… mengatur **Judul situs**, alamat, deskripsi, **Gambar untuk berbagi** sebagai pratinjau tautan, **Favicon**, dan bahasa. Ekspor memasukkan semua pengaturan ini ke setiap halaman, sehingga situs tampil sebagaimana mestinya dalam hasil pencarian dan tautan yang dibagikan. **Kirim formulir ke** mengatur tujuan pengiriman formulir melalui POST atau GET."
+      "text": "File › Pengaturan situs web… mengatur **Judul situs**, alamat, deskripsi, **Gambar untuk berbagi** sebagai pratinjau tautan, **Favicon**, dan bahasa. Ekspor memasukkan semua pengaturan ini ke setiap halaman, sehingga situs tampil sebagaimana mestinya dalam hasil pencarian dan tautan yang dibagikan. **Kirim formulir ke** mengatur tujuan pengiriman formulir. Untuk alamat web, pilih POST atau GET."
     },
     {
       "glyph": "sun-moon",
@@ -78,8 +78,8 @@
     {
       "h2": "Menyimpan dan mengekspor",
       "paragraphs": [
-        "Folder situs berupa ZIP berisi `index.html`, halaman lain, CSS dan JavaScript bersama, token desain, serta font dan gambar yang digunakan halaman. Tautan antarberkas bersifat relatif, sehingga situs berfungsi setelah diekstrak. README menjelaskan halaman kepada pengembang atau agen AI.",
-        "Berkas HTML tunggal memuat semua gaya, skrip, font, dan gambar dalam satu berkas. Setiap halaman menjadi bagian, dan tautan antarhalaman menjadi tautan di dalam berkas.",
+        "Folder situs berupa ZIP berisi `index.html`, halaman lain, CSS dan JavaScript bersama, token desain, serta gambar dan font yang bisa disertakan. Tautan antarberkas bersifat relatif, sehingga situs berfungsi setelah diekstrak. README menjelaskan halaman kepada pengembang atau agen AI.",
+        "Berkas HTML tunggal memuat gaya, skrip, gambar, dan font yang bisa disematkan. Beberapa font mungkin perlu diinstal. Setiap halaman menjadi bagian, dan tautan antarhalaman menjadi tautan di dalam berkas.",
         "Opsi **Proyek Astro** (di bagian Untuk developer) mengekspor situs yang sama sebagai proyek Astro: tiap halaman memiliki satu berkas `.astro`, teks tiap halaman tersimpan dalam berkas JSON yang bisa diedit, CSS berada di `src/styles/`, sedangkan gambar, font, dan skrip berada di `public/`. Jalankan `npm install` dan `npm run dev` untuk mengembangkan situs, atau `npm run build` untuk membuat situs statis.",
         "Ukuran halaman hasil ekspor diatur dengan CSS sejak penggambaran pertama, sehingga tidak melompat saat skrip berjalan. Halaman dengan tata letak otomatis mengalir ulang; yang tanpa itu diskalakan mengikuti jendela. Centang **Tata letak persis** untuk mengekspor setiap halaman piksel demi piksel."
       ]
@@ -88,7 +88,7 @@
   "faq": [
     {
       "q": "Apakah formulir mengirim data ke suatu tempat?",
-      "a": "Hanya ke tujuan yang Anda tetapkan. Di File › Pengaturan situs web…, **Kirim formulir ke** menerima alamat web atau alamat `mailto:` dan metode POST atau GET. Formulir yang diekspor dikirim ke tujuan itu. Tanpa alamat, formulir tidak mengirim apa pun. GladOffice tidak menyediakan layanan formulir dan editornya sendiri tidak pernah mengirim formulir."
+      "a": "Hanya ke tujuan yang Anda tetapkan. Di File › Pengaturan situs web…, **Kirim formulir ke** menerima alamat web (POST atau GET) atau alamat `mailto:` (hanya POST). Tanpa alamat, formulir tidak mengirim apa pun. GladOffice tidak menyediakan layanan formulir dan editornya sendiri tidak pernah mengirim formulir."
     },
     {
       "q": "Bisakah saya mendesain layar aplikasi ponsel?",

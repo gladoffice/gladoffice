@@ -18,7 +18,7 @@
         },
         {
           "title": "Kiểm tra kết nối",
-          "text": "Nút **Kiểm tra kết nối** gửi một yêu cầu nhỏ và cho biết khóa có hoạt động không, mô hình có sẵn không và có thể đọc ảnh không."
+          "text": "**Kiểm tra kết nối** gửi một yêu cầu nhỏ, đôi khi hai. Nút này kiểm tra khóa và mô hình, và có thể cho biết mô hình có đọc được ảnh không."
         },
         {
           "title": "Quyết định có lưu khóa hay không",
@@ -53,7 +53,7 @@
     {
       "h2": "Dữ liệu được gửi và thời điểm gửi",
       "paragraphs": [
-        "Chỉ nút **Gửi** trong bảng AI và nút **Kiểm tra kết nối** liên lạc với nhà cung cấp, trực tiếp từ thiết bị của bạn. Việc mở bảng, chuyển thẻ hay đổi ngôn ngữ không gửi dữ liệu nào. Nhà cung cấp có thể tính phí cho mỗi yêu cầu."
+        "**Gửi** trong bảng AI, **Kiểm tra kết nối** và **Dùng các cài đặt này** liên lạc với nhà cung cấp, trực tiếp từ thiết bị của bạn. Việc mở bảng, chuyển thẻ hay đổi ngôn ngữ không gửi dữ liệu nào. Nhà cung cấp có thể tính phí cho mỗi yêu cầu."
       ],
       "list": [
         {

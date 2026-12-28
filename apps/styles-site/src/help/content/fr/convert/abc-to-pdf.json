@@ -53,7 +53,7 @@
       "text": "Les parties de `P:` s’impriment à la suite dans l’ordre écrit, chacune avec son nom encadré. L’ordre de l’en-tête, par exemple `AABB`, sert à la lecture, pas à l’impression."
     },
     {
-      "text": "Les directives de mise en forme (`%%…`), mots de clef et sauts de ligne du fichier sont ignorés. L’application dispose la musique selon la largeur naturelle des mesures."
+      "text": "Les directives de mise en forme (`%%…`) et les sauts de ligne du fichier sont ignorés. L’application dispose la musique selon la largeur naturelle des mesures."
     },
     {
       "text": "Les champs d’information tels que `O:`, `R:` et `N:` ne sont pas imprimés. Doigtés, roulements (`~`) et indications d’archet sont omis. Le rapport signale ces deux catégories."

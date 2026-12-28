@@ -53,13 +53,13 @@
       "text": "Mod seperti D Dorian ditulis dengan tanda nada bagi nada major atau minor yang sepadan. Not tidak berubah."
     },
     {
-      "text": "Not kekunci hitam ditulis sebagai syap dalam MusicXML, jadi B flet menjadi A syap. Program notasi boleh mengejanya semula."
+      "text": "Ejaan not mengikut fail atau tonaliti."
     },
     {
       "text": "Simbol kord diletakkan pada detik penuh dan teks simbol dikekalkan seperti yang ditulis."
     },
     {
-      "text": "Arahan pemformatan, perkataan klef, medan maklumat seperti `O:` dan `R:`, penjarian, hiasan roll (`~`) dan tanda gesekan busur ditinggalkan."
+      "text": "Arahan pemformatan, medan maklumat seperti `O:` dan `R:`, penjarian, hiasan roll (`~`) dan tanda gesekan busur ditinggalkan."
     }
   ],
   "faq": [

@@ -34,7 +34,7 @@
       "text": "16bitový TIFF se změní na 8bitové PNG, takže se ztratí dodatečná tonální hloubka pro úpravy fotografií."
     },
     {
-      "text": "Obrázky s delší stranou přes 4096 pixelů se zmenší na 4096."
+      "text": "Velké obrázky se otevřou zmenšené. Chrome a Edge v počítači: 8192 px na stranu, celkem 50 megapixelů. Jinde: 4096 px na stranu."
     },
     {
       "text": "Tagy TIFF, například rozlišení (dpi) a EXIF, se nekopírují; data XMP a barevný profil RGB ano."

@@ -44,7 +44,7 @@
       "text": "Un campo numerico diventa una casella di testo con il valore predefinito; un risultato calcolato diventa una casella di testo con il risultato ottenuto dai valori predefiniti."
     },
     {
-      "text": "I pesi dei font diversi da normale e grassetto diventano uno dei due e i font non vengono incorporati."
+      "text": "I pesi dei font diversi da normale e grassetto diventano uno dei due. I font non vengono incorporati per impostazione predefinita. Puoi incorporarli in Salva con nome."
     },
     {
       "text": "L'animazione macchina da scrivere diventa una comparsa a scorrimento, il conteggio crescente diventa una dissolvenza e gli effetti al passaggio del puntatore e allo scorrimento vengono omessi."

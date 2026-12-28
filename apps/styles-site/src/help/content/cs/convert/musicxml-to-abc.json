@@ -44,7 +44,7 @@
   ],
   "changes": [
     {
-      "text": "Noty se pojmenují podle tóniny, takže enharmonický zápis, například ges v tónině s křížky, vyjde jako fis."
+      "text": "Zápis not se řídí souborem nebo tóninou."
     },
     {
       "text": "Rychlosti úhozu, tremolo, oktávové čáry a texty druhého hlasu ve stejné osnově se ztratí a zpráva je vypíše."
@@ -53,7 +53,7 @@
       "text": "Postupná změna tempa se změní na změnu tempa na svém konci."
     },
     {
-      "text": "Prstoklad, glissando a některé vzácnější ozdoby se při načtení partitury vynechají."
+      "text": "Prstoklad, glissando a některé vzácnější ozdoby se v souboru ABC vynechají."
     },
     {
       "text": "Zalomení řádků je nové: takty se zapisují po čtyřech na řádek, hlas po hlasu. Rozvržení a písma souboru se nezachovají."

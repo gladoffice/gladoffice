@@ -54,7 +54,7 @@
     {
       "h2": "Hoe GladOffice een CSV opslaat",
       "paragraphs": [
-        "Opslaan schrijft het bestand terug als CSV: de getoonde waarden van het actieve werkblad, met het scheidingsteken, de tekenset en de regeleinden die het bestand had. Past een nieuw teken niet in die tekenset, dan wordt het bestand UTF-8 en verschijnt een melding. Een nieuwe CSV die van een ander formaat is gemaakt, is UTF-8 met een bytevolgordemarkering en Windows-regeleinden, die Excel correct leest. Als de werkmap meer dan gewone waarden bevat (formules, opmaak, meer werkbladen), vraagt de app eerst of je CSV wilt behouden of wilt opslaan als `.xlsx`.",
+        "Opslaan schrijft het bestand terug als CSV: ongewijzigde cellen zoals ze oorspronkelijk waren geschreven en bewerkte cellen zoals weergegeven, met het scheidingsteken, de tekenset en de regeleinden die het bestand had. Past een nieuw teken niet in die tekenset, dan wordt het bestand UTF-8 en verschijnt een melding. Een nieuwe CSV die van een ander formaat is gemaakt, is UTF-8 met een bytevolgordemarkering en Windows-regeleinden, die Excel correct leest. Als de werkmap meer dan gewone waarden bevat (formules, opmaak, meer werkbladen), vraagt de app eerst of je CSV wilt behouden of wilt opslaan als `.xlsx`.",
         "Gegevens › Uit tekst/CSV importeert een CSV in de huidige selectie van een andere werkmap, tot 50,000 cellen."
       ]
     }
@@ -66,7 +66,7 @@
     },
     {
       "app": "text",
-      "text": "Via Bestand › Openen met › Code en tekst: bewerkt de ruwe tekst naast een tabelvoorbeeld van de eerste 2,000 rijen (ook CSV met puntkomma's), leest oudere coderingen zoals Windows-1252 of Shift-JIS en zet om naar JSON, YAML of XML via Bestand › Opslaan als…. Zie [CSV naar JSON](convert/csv-to-json)."
+      "text": "Via Bestand › Openen met › Code en tekst: bewerkt de ruwe tekst naast een tabelvoorbeeld van tot 2.000 rijen of 100.000 cellen (ook CSV met puntkomma's), leest oudere coderingen zoals Windows-1252 of Shift-JIS en zet om naar JSON, YAML of XML via Bestand › Opslaan als…. Zie [CSV naar JSON](convert/csv-to-json)."
     }
   ],
   "compare": {

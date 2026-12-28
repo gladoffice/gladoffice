@@ -71,7 +71,7 @@
       "h2": "Limiti",
       "list": [
         {
-          "text": "Archivi RAR. L'app dice \"Gli archivi RAR non sono supportati.\" Non vengono aperti nemmeno i fumetti in RAR (`.cbr`)."
+          "text": "Gli archivi RAR e i fumetti in RAR (`.cbr`) non possono essere estratti."
         },
         {
           "text": "Archivi crittografati: ZIP con un file crittografato (crittografia ZIP classica o WinZip AES) e 7z con AES, con nomi dei file nascosti o meno. Non viene chiesta una password; l'app dice \"Questo archivio è crittografato e non può essere aperto.\""
@@ -94,7 +94,7 @@
   "faq": [
     {
       "q": "Perché alcuni nomi di file mostrano caratteri strani?",
-      "a": "Un ZIP che non indica UTF-8 per i nomi viene letto come UTF-8 quando i byte lo consentono, altrimenti come Latin-1. I nomi scritti in un'altra tabella codici, ad esempio da vecchi strumenti Windows in cinese o russo, possono quindi mostrare caratteri errati."
+      "a": "Per i nomi in uno ZIP senza codifica indicata, l’app prova prima UTF-8 e poi ipotizza la codifica. I nomi scritti in un’altra tabella codici, ad esempio da vecchi strumenti Windows in cinese o russo, possono quindi mostrare caratteri errati."
     },
     {
       "q": "Posso aggiungere file a un archivio o eliminarli?",

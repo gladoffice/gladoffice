@@ -18,7 +18,7 @@
         },
         {
           "title": "Verifica la connessione",
-          "text": "**Verifica connessione** invia una breve richiesta e indica in modo semplice se la chiave funziona, se il modello è disponibile e se può leggere le immagini."
+          "text": "**Prova connessione** invia una breve richiesta, a volte due. Controlla la chiave e il modello e può anche dirti se il modello è in grado di leggere le immagini."
         },
         {
           "title": "Decidi se conservare la chiave",
@@ -53,7 +53,7 @@
     {
       "h2": "Che cosa viene inviato e quando",
       "paragraphs": [
-        "Solo **Invia** nel pannello dell’IA e **Verifica connessione** contattano il tuo fornitore, direttamente dal tuo dispositivo. Aprire il pannello, cambiare scheda o cambiare lingua non invia nulla. Il fornitore può addebitarti un costo per ogni richiesta."
+        "**Invia** nel pannello dell’IA, **Prova connessione** e **Usa queste impostazioni** contattano il tuo fornitore, direttamente dal tuo dispositivo. Aprire il pannello, cambiare scheda o cambiare lingua non invia nulla. Il fornitore può addebitarti un costo per ogni richiesta."
       ],
       "list": [
         {

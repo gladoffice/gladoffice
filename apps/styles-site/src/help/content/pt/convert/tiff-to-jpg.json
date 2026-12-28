@@ -31,7 +31,7 @@
       "text": "Um TIFF com várias páginas abre só na maior. As outras páginas não são convertidas."
     },
     {
-      "text": "Digitalizações grandes são reduzidas a 4096 pixels no lado maior ao abrir."
+      "text": "Imagens grandes abrem reduzidas. Chrome e Edge para computador: 8192 px por lado, 50 megapixels no total. Nos demais casos: 4096 px por lado."
     },
     {
       "text": "Um TIFF de 16 bits é reduzido a 8 bits por canal."

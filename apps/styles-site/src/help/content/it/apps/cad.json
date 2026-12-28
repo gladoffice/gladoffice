@@ -48,7 +48,7 @@
     {
       "glyph": "file-output",
       "title": "Salva in SVG, PNG o PDF",
-      "text": "Salva con nome scrive i livelli visibili sullo sfondo scelto, con i colori reali delle linee. Il PDF è una pagina vettoriale A3. Il PNG misura 4096 px sul lato più lungo."
+      "text": "Salva con nome scrive i livelli visibili sullo sfondo scelto, con i colori reali delle linee. Il PDF è una pagina vettoriale lunga quanto un foglio A3. Il PNG misura 4096 px sul lato più lungo."
     }
   ],
   "sections": [

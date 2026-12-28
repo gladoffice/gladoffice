@@ -44,7 +44,7 @@
       "text": "O campo numérico vira uma caixa de texto com o valor padrão. O resultado calculado também vira uma caixa de texto, com o resultado obtido a partir dos valores padrão dos campos."
     },
     {
-      "text": "Pesos de fonte diferentes de normal e negrito viram um dos dois, e as fontes não são incorporadas."
+      "text": "Pesos de fonte diferentes de normal e negrito viram um dos dois. As fontes não são incorporadas por padrão. Você pode incorporá-las em Salvar como."
     },
     {
       "text": "A animação de máquina de escrever vira uma varredura, a contagem crescente vira um esmaecimento, e efeitos ao passar o ponteiro e rolar são omitidos."

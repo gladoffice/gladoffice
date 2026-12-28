@@ -34,7 +34,7 @@
       "text": "TIFF 16-bit thành PNG 8-bit, nên mất độ sâu sắc độ bổ sung dành cho chỉnh sửa ảnh."
     },
     {
-      "text": "Ảnh có cạnh dài hơn vượt 4096 pixel được thu nhỏ xuống 4096."
+      "text": "Ảnh lớn được thu nhỏ khi mở. Chrome và Edge trên máy tính: 8192 px mỗi cạnh, tổng 50 megapixel. Ở nơi khác: 4096 px mỗi cạnh."
     },
     {
       "text": "Không sao chép các thẻ TIFF như độ phân giải (dpi) và EXIF; dữ liệu XMP và hồ sơ màu RGB thì được sao chép."

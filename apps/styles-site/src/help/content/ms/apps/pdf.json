@@ -57,7 +57,7 @@
     {
       "glyph": "eraser",
       "title": "Mengalih keluar latar belakang imej",
-      "text": "Pilih imej pada tab Sunting dan pilih **Alih keluar latar belakang**. **Alih keluar dengan sekali klik** menggunakan U²-Net, model AI kecil yang berjalan pada peranti anda, untuk mengesan subjek dan menjadikan selebihnya lutsinar. **Mengikut warna** membuang warna yang anda klik. Model dan persekitaran pelaksanaannya dimuat turun sekali daripada laman GladOffice, kira-kira 5 MB (7 MB jika menggunakan kad grafik), kemudian berfungsi di luar talian."
+      "text": "Pilih imej pada tab Sunting dan pilih **Alih keluar latar belakang**. **Alih keluar sekali klik** menggunakan U²-Net, model AI kecil yang berjalan pada peranti anda, untuk mengesan subjek dan menjadikan selebihnya lutsinar. **Mengikut warna** membuang warna yang anda klik. Model dan persekitaran pelaksanaannya dimuat turun sekali daripada laman GladOffice, kira-kira 5 MB (7 MB jika menggunakan kad grafik), kemudian berfungsi di luar talian."
     },
     {
       "glyph": "shield-check",
@@ -91,7 +91,7 @@
     {
       "h2": "Menyimpan dan mengeksport",
       "paragraphs": [
-        "**Ke Word** dan **Ke PowerPoint** menjalankan pengecaman teks terlebih dahulu pada salinan sementara setiap halaman tanpa teks, dalam bahasa antara muka dan bahasa Inggeris pada 300 dpi. Perkataan yang dicam menggantikan imej halaman itu dalam fail baharu; PDF anda tidak berubah. **Ke Excel** mengekalkan halaman imbasan seperti asal.",
+        "**Ke Word** dan **Ke PowerPoint** menjalankan pengecaman teks terlebih dahulu pada salinan sementara setiap halaman yang mempunyai gambar tetapi tiada teks, dalam bahasa antara muka dan bahasa Inggeris pada 300 dpi. Perkataan yang dicam menggantikan gambar dan lukisan pada halaman itu dalam fail baharu; PDF anda tidak berubah. **Ke Excel** mengekalkan halaman imbasan seperti asal.",
         "Penukar tidak boleh membaca fon yang dipasang pada peranti anda, jadi fail baharu merujuk fon Windows dan Mac yang lazim. Baris mungkin beralih ke baris baharu di tempat yang berbeza."
       ]
     },
@@ -131,7 +131,7 @@
     },
     {
       "q": "Adakah pemadaman kandungan selamat?",
-      "a": "Ya. Pemadaman kandungan membuang teks dan imej di bawah kotak hitam daripada fail itu sendiri, bukan sekadar menutupinya. Anda boleh menyemak dengan mencari perkataan yang dibuang dalam PDF tersimpan. Penanda halaman, sifat dokumen dan fail yang dilampirkan tidak diubah; selepas **Gunakan**, mesej menamakan tempat yang masih mengandungi perkataan itu atau yang tidak dapat dicari. Halaman yang tandanya menyentuh lebih daripada teks dan garisan biasa ditukar menjadi gambar. Satu kesan boleh tertinggal: fon di dalam PDF menyimpan bentuk semua huruf yang disertakan bersamanya, jadi orang yang memeriksa fail itu mungkin dapat melihat huruf yang digunakan oleh teks yang dibuang, tetapi bukan perkataannya."
+      "a": "Ya. Pemadaman kandungan membuang teks dan imej di bawah kotak hitam daripada fail itu sendiri, bukan sekadar menutupinya. Lihat PDF yang disimpan. Carian sahaja tidak dapat menemui perkataan dalam gambar. Penanda halaman, sifat dokumen dan fail yang dilampirkan tidak diubah; selepas **Gunakan**, mesej menyenaraikan padanan dan memberi amaran tentang sesetengah tempat yang tidak dapat dicarinya. Halaman yang tandanya menyentuh lebih daripada teks dan garisan biasa ditukar menjadi gambar. Satu kesan boleh tertinggal: fon di dalam PDF menyimpan bentuk semua huruf yang disertakan bersamanya, jadi orang yang memeriksa fail itu mungkin dapat melihat huruf yang digunakan oleh teks yang dibuang, tetapi bukan perkataannya."
     },
     {
       "q": "Adakah tandatangan daripada Tandatangan ialah tandatangan digital?",

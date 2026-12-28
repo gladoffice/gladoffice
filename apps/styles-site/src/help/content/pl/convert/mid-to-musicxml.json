@@ -47,13 +47,13 @@
       "text": "Długości nut są zapisywane największymi możliwymi wartościami, łączonymi łukami przez miary i kreski taktowe, gdzie potrzeba."
     },
     {
-      "text": "Plik bez znaków przykluczowych zapisuje się w C-dur. Eksport MusicXML nazywa każdy dźwięk czarnego klawisza z krzyżykiem, np. ais zamiast b."
+      "text": "Plik bez znaków przykluczowych zapisuje się w C-dur. Nazwy nut wynikają z tonacji."
     },
     {
-      "text": "Stopa, werbel i hi-hat z kanału perkusji są zapisane nutami; inne bębny nie są importowane."
+      "text": "Stopa, werbel, hi-hat, tomy, talerze i inne instrumenty perkusyjne są zapisywane nutami."
     },
     {
-      "text": "Klucze, belki i kierunki lasek wybiera później program nutowy."
+      "text": "Plik zawiera klucze. Belki i kierunki lasek wybiera później program nutowy."
     }
   ],
   "sections": [

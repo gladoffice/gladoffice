@@ -50,7 +50,7 @@
   "faq": [
     {
       "q": "Perché mancano alcune pagine?",
-      "a": "Vengono usate solo immagini con estensione minuscola (`.jpg`, `.png`, `.webp` e così via), quindi una pagina chiamata `PAGE01.JPG` viene saltata. Rinomina questi file nello ZIP e riprova."
+      "a": "Controlla che ogni pagina termini in `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg`, `.jxl` o `.avif`. Funzionano anche le lettere maiuscole."
     },
     {
       "q": "Posso convertire un CBR in PDF?",

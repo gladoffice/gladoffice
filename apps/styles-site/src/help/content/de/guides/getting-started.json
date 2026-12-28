@@ -15,7 +15,7 @@
           "text": "Auch Formatnamen sind in der Adresse möglich. `/new/docx`, `/new/xlsx` und `/new/pptx` erstellen ein Dokument, für das beim ersten Speichern das jeweilige Format vorgeschlagen wird. `/new/md` erstellt eine Markdown-Datei in Code und Text."
         },
         {
-          "text": "Öffnen Sie eine Datei mit Strg+O (⌘O auf einem Mac) oder ziehen Sie sie an eine beliebige Stelle im Fenster. Sie öffnet sich je nach Dateiendung in der passenden App und in einem eigenen Tab. Wenn Sie die Überschrift der Startseite ausblenden, können Sie Dateien auch über die Schaltfläche **+** hinter den Tabs öffnen."
+          "text": "Öffnen Sie eine Datei mit Strg+O (⌘O auf einem Mac) oder ziehen Sie sie an eine beliebige Stelle im Fenster; sie öffnet sich je nach Dateiendung in der passenden App und in einem eigenen Tab. Sie können eine Datei auch über das Menü **+** hinter den Tabs öffnen."
         },
         {
           "text": "Strg+K (⌘K) öffnet **Befehle**. Dort können Sie ein neues Dokument jedes Typs erstellen, die Stapelkonvertierung nutzen, öffnen oder speichern und Tab, Design oder Sprache wechseln. In den Apps Dokument und Tabellenkalkulation fügt Strg+K einen Link ein. In der Design-App öffnet es die Befehle dieser App."

@@ -51,7 +51,7 @@
           "text": "Lệnh Lưu giữ nguyên định dạng TGA; Lưu dưới dạng cho phép chọn TGA cho bất kỳ ảnh nào. Tệp được ghi ở 32 bit với mã hóa theo độ dài loạt, hoặc 24 bit nếu không có phần nào trong ảnh trong suốt."
         },
         {
-          "text": "TGA chỉ chứa một lớp nên ảnh có nhiều lớp sẽ được gộp thành một lớp khi ghi vào tệp. Ảnh có cạnh dài nhất vượt quá 4096 px sẽ được thu nhỏ khi mở."
+          "text": "TGA chỉ chứa một lớp nên ảnh có nhiều lớp sẽ được gộp thành một lớp khi ghi vào tệp. Ảnh lớn được thu nhỏ khi mở. Chrome và Edge trên máy tính: 8192 px mỗi cạnh, tổng 50 megapixel. Ở nơi khác: 4096 px mỗi cạnh."
         },
         {
           "text": "Ứng dụng không đọc dữ liệu bổ sung mà tệp phiên bản 2.0 có thể chứa, như tên tác giả hay ảnh thu nhỏ. Tệp được lưu cũng không chứa dữ liệu đó."

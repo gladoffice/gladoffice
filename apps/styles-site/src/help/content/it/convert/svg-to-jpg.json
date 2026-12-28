@@ -27,7 +27,7 @@
       "text": "L'aspetto del disegno come reso dal browser."
     },
     {
-      "text": "Le dimensioni dichiarate da larghezza e altezza dell'SVG, fino a 4096 pixel sul lato maggiore."
+      "text": "Le dimensioni dell’SVG, fino a questi limiti. Chrome ed Edge su computer: 8192 px per lato, 50 megapixel in totale. Altrove: 4096 px per lato."
     },
     {
       "text": "Le modifiche aggiunte nell'app Immagine, come un livello di sfondo colorato."
@@ -62,7 +62,7 @@
     },
     {
       "q": "Quali dimensioni avrà il JPG?",
-      "a": "Larghezza e altezza dichiarate dall'SVG, fino a 4096 pixel sul lato maggiore. Immagine › Dimensione immagine… può cambiarle dopo l'apertura, ma i pixel ingranditi appaiono meno nitidi; per un JPG più grande e nitido, aumenta prima larghezza e altezza nell'SVG."
+      "a": "Le dimensioni impostate nell’SVG, entro i limiti sopra indicati. Immagine › Dimensione immagine… può cambiarle dopo l’apertura dell’SVG, ma i pixel ingranditi appaiono meno nitidi; per un JPG più grande e nitido, aumenta prima larghezza e altezza nell’SVG."
     }
   ],
   "related": [

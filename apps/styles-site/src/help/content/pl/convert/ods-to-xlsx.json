@@ -48,7 +48,7 @@
     {
       "h2": "Zachowanie formatu ODS",
       "paragraphs": [
-        "Możesz też edytować `.ods` i zapisać go jako `.ods`: Zapisz zapisuje ten format przez ten sam konwerter. Po użyciu Zapisz jako z formatem `.xlsx` karta pracuje na nowym pliku i nadal zapisuje `.xlsx`."
+        "Możesz też edytować `.ods` i zapisać go jako `.ods`: Zapisz zapisuje ten format przez ten sam konwerter. Zapisz jako zapisuje kopię. Zapisz nadal aktualizuje oryginalny ODS."
       ]
     }
   ],

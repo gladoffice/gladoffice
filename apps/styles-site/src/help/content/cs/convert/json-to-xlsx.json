@@ -47,7 +47,7 @@
       "text": "List dostane název souboru, zkrácený na 31 znaků povolených pro název listu."
     },
     {
-      "text": "Data a další text zůstanou textovými buňkami tak, jak jsou zapsané, například `2024-01-02`. Jen prostá čísla se změní na číselné buňky."
+      "text": "Data, například `2024-01-02`, zůstanou textem. Číslo v uvozovkách, například `\"42\"`, se může změnit na číselnou buňku."
     }
   ],
   "sections": [
@@ -61,7 +61,7 @@
   "faq": [
     {
       "q": "Mohu data upravit a uložit zpět jako JSON?",
-      "a": "Ano. Dokud karta zobrazuje soubor `.json` jako list, Uložit ho znovu zapíše jako JSON: pole objektů s klíči podle prvního řádku."
+      "a": "Ano. Uložit zapíše pole objektů s klíči podle prvního řádku. Pokud by se tím změnila struktura, Uložit otevře Uložit jako."
     },
     {
       "q": "Jak soubory JSON znovu otevírat v aplikaci Kód a text?",

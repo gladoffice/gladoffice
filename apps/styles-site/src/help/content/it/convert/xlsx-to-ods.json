@@ -19,7 +19,7 @@
     },
     {
       "title": "Salva il file",
-      "text": "Scegli dove salvarlo. La prima volta si scarica il convertitore (circa 35 MB). La scheda lavora poi sul `.ods` e Salva continua a scrivere `.ods`."
+      "text": "Scegli dove salvarlo. La prima volta si scarica il convertitore (circa 35 MB). Salva con nome scrive una copia. Salva continua ad aggiornare l’XLSX originale."
     }
   ],
   "kept": [

@@ -53,13 +53,13 @@
       "text": "Um modo como ré dórico é escrito com a armadura da tonalidade maior ou menor correspondente. As notas permanecem iguais."
     },
     {
-      "text": "Notas de teclas pretas são escritas como sustenidos no MusicXML, então si bemol sai como lá sustenido. Programas de notação podem reescrevê-las."
+      "text": "A grafia das notas segue o arquivo ou a tonalidade."
     },
     {
       "text": "Cifras são posicionadas em tempos inteiros, e seu texto é mantido como escrito."
     },
     {
-      "text": "Diretivas de formatação, indicações textuais de clave, campos como `O:` e `R:`, dedilhados, ornamentos do tipo roll (`~`) e marcações de arco são omitidos."
+      "text": "Diretivas de formatação, campos como `O:` e `R:`, dedilhados, ornamentos do tipo roll (`~`) e marcações de arco são omitidos."
     }
   ],
   "faq": [

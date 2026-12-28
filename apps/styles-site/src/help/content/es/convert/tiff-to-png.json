@@ -34,7 +34,7 @@
       "text": "Un TIFF de 16 bits pasa a ser PNG de 8 bits, perdiendo la profundidad tonal adicional para editar fotos."
     },
     {
-      "text": "Las imágenes cuyo lado mayor supera los 4096 píxeles se reducen a 4096."
+      "text": "Las imágenes grandes se abren reducidas. Chrome y Edge de escritorio: 8192 px por lado, 50 megapíxeles en total. En los demás casos: 4096 px por lado."
     },
     {
       "text": "No se copian etiquetas TIFF como resolución (ppp) y EXIF; sí los datos XMP y un perfil de color RGB."

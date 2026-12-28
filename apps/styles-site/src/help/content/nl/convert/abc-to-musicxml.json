@@ -53,13 +53,13 @@
       "text": "Een modus zoals D-dorisch wordt geschreven met de voortekening van de bijbehorende majeur- of mineurtoonsoort. De noten blijven hetzelfde."
     },
     {
-      "text": "Noten op zwarte toetsen worden met kruisen in MusicXML geschreven, dus bes wordt ais. Notatieprogramma's kunnen ze enharmonisch herschrijven."
+      "text": "De spelling van de noten volgt het bestand of de toonsoort."
     },
     {
       "text": "Akkoordsymbolen worden op hele tellen geplaatst; hun tekst blijft zoals geschreven."
     },
     {
-      "text": "Opmaakaanwijzingen, sleutelwoorden, informatievelden zoals `O:` en `R:`, vingerzettingen, rolls (`~`) en strijktekens worden weggelaten."
+      "text": "Opmaakaanwijzingen, informatievelden zoals `O:` en `R:`, vingerzettingen, rolls (`~`) en strijktekens worden weggelaten."
     }
   ],
   "faq": [

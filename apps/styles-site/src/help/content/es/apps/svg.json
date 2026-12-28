@@ -7,7 +7,7 @@
   "glance": [
     {
       "label": "Modos",
-      "text": "**Diseño** para el dibujo, **Animación** para la línea de tiempo"
+      "text": "**Diseño** para el dibujo, **Animación** para la línea de tiempo y Código para el texto SVG"
     },
     {
       "label": "Dibujo nuevo",
@@ -42,7 +42,7 @@
     {
       "glyph": "clock",
       "title": "Animación con fotogramas clave",
-      "text": "En Animación, un cambio en el cabezal escribe un fotograma clave. Posición, rotación, escala, opacidad, color de relleno y trazo, anchura del trazo, dibujo de líneas y la propia forma del trazado pueden moverse, cada uno con su propia aceleración."
+      "text": "En Animación, Clave automática registra en el cabezal los cambios de las propiedades animadas. Posición, rotación, escala, opacidad, color de relleno y trazo, anchura del trazo, dibujo de líneas y la propia forma del trazado pueden moverse, cada uno con su propia aceleración."
     },
     {
       "glyph": "bone",
@@ -52,7 +52,7 @@
     {
       "glyph": "library",
       "title": "Biblioteca de recursos",
-      "text": "Archivo › Nuevo a partir de un recurso… abre una biblioteca con más de 2000 dibujos en cinco estilos: papel recortado plano, dibujo monolineal, caricatura redondeada, juego con sombreado y arte de píxeles. Hay ocho categorías: personas, animales, objetos, vehículos, edificios, naturaleza, símbolos y teselas. Busca, filtra por estilo o muestra solo los recursos **Animados o con esqueleto**. El botón **Recursos** inserta el dibujo como grupo de formas editables. Las personas y animales ya tienen esqueleto: con el menú **Movimiento** del panel Huesos puedes hacer que caminen, corran o se sienten a partir del cabezal de reproducción. En **Muestras** puedes cambiar un color en todo el dibujo."
+      "text": "Archivo › Nuevo a partir de un recurso… abre una biblioteca con más de 10,000 dibujos en 11 estilos y ocho categorías: personas, animales, objetos, vehículos, edificios, naturaleza, símbolos y teselas. Busca, filtra por estilo o muestra solo los recursos **Animados o con esqueleto**. El botón **Recursos** inserta un dibujo como grupo de formas editables. Algunas personas y animales tienen esqueleto: con el menú **Movimiento** del panel Huesos puedes hacer que caminen, corran o se sienten a partir del cabezal de reproducción. En **Muestras** puedes cambiar un color en todos los lugares del dibujo que usan esa muestra."
     },
     {
       "glyph": "repeat",
@@ -67,7 +67,7 @@
     {
       "glyph": "shield-check",
       "title": "Los scripts permanecen desactivados",
-      "text": "Un script situado en la raíz de un archivo SVG se conserva con el dibujo, pero nunca se ejecuta en el editor. Un aviso te lo recuerda al guardar o exportar. **Vista › Ejecutar vista previa del script** reproduce el dibujo con su script en una ventana propia. Al igual que la vista previa de la animación original, esa ventana se abre desde otro sitio de GladOffice: no tiene acceso a la página del editor ni a la red y solo carga imágenes y fuentes incluidas en el propio archivo. Los controladores de eventos y los scripts situados en otras partes del dibujo se eliminan al abrirlo, y el editor te avisa."
+      "text": "Un script situado en la raíz de un archivo SVG se conserva con el dibujo, pero nunca se ejecuta en el editor. Un aviso te lo recuerda al guardar o exportar. **Vista › Ejecutar vista previa del script** reproduce el dibujo con su script en un cuadro de diálogo. Al igual que la vista previa de la animación original, esta vista previa procede de otro sitio de GladOffice: no tiene acceso a la página del editor ni a la red y solo carga imágenes y fuentes incluidas en el propio archivo. Los controladores de eventos y los scripts situados en otras partes del dibujo se eliminan al abrirlo, y el editor te avisa."
     },
     {
       "glyph": "file-code",

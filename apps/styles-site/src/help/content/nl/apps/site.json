@@ -31,12 +31,12 @@
     {
       "glyph": "layout-grid",
       "title": "Automatische indeling en breekpunten",
-      "text": "Groepen met automatische indeling herschikken zich zoals op het web. Een wijziging bij tablet- of telefoonbreedte geldt alleen voor die schermbreedte. Je kunt een element daar verbergen, eerder of later zetten, of een rij veranderen in een **Veegbare rij** of **Accordeon**."
+      "text": "Groepen met automatische indeling herschikken zich zoals op het web. Op websites gelden indelingswijzigingen voor tablets ook voor telefoons, tenzij je ze daar aanpast. Je kunt een element verbergen, eerder of later zetten, of een rij veranderen in een **Veegbare rij** of een **Accordeon**."
     },
     {
       "glyph": "scaling",
       "title": "Pagina responsief maken",
-      "text": "Eén opdracht zet een vaste pagina om naar automatische indeling. Als de pagina niet kan worden omgezet zonder het ontwerp te verplaatsen, blijft deze ongewijzigd en verschijnt een melding."
+      "text": "Hef bij desktopbreedte de selectie op en kies Pagina responsief maken om een vaste websitepagina om te zetten naar automatische indeling. Kan de pagina niet worden omgezet zonder het ontwerp te verplaatsen, dan blijft ze ongewijzigd en verschijnt een melding."
     },
     {
       "glyph": "rows-3",
@@ -51,7 +51,7 @@
     {
       "glyph": "file-cog",
       "title": "Website-instellingen",
-      "text": "Via Bestand › Website-instellingen… stel je de **Sitetitel**, het siteadres, een beschrijving, de **Deelafbeelding** voor linkvoorbeelden, het **Favicon** en de taal in. De export neemt die gegevens op in elke pagina, zodat je site goed wordt weergegeven in zoekresultaten en gedeelde links. Met **Formulieren versturen naar** kies je de bestemming en stel je POST of GET in."
+      "text": "Via Bestand › Website-instellingen… stel je de **Sitetitel**, het siteadres, een beschrijving, de **Afbeelding bij delen** voor linkvoorbeelden, het **Favicon** en de taal in. De export neemt die gegevens op in elke pagina, zodat je site goed wordt weergegeven in zoekresultaten en gedeelde links. Met **Formulieren verzenden naar** stel je in waar formulieren naartoe gaan. Bij een webadres kies je POST of GET."
     },
     {
       "glyph": "sun-moon",
@@ -78,8 +78,8 @@
     {
       "h2": "Opslaan en exporteren",
       "paragraphs": [
-        "De websitemap is een ZIP met `index.html`, de andere pagina's, gedeelde CSS en JavaScript, ontwerptokens en de gebruikte lettertypen en afbeeldingen. Koppelingen tussen bestanden zijn relatief, zodat de site werkt na uitpakken. Een README beschrijft de pagina's voor een ontwikkelaar of AI-agent.",
-        "Het afzonderlijke HTML-bestand bevat alle stijlen, scripts, lettertypen en afbeeldingen in één bestand. Elke pagina wordt een sectie; koppelingen tussen pagina's worden interne koppelingen.",
+        "De websitemap is een ZIP met `index.html`, de andere pagina's, gedeelde CSS en JavaScript, ontwerptokens en de afbeeldingen en lettertypen die erin kunnen worden opgenomen. Koppelingen tussen bestanden zijn relatief, zodat de site werkt na uitpakken. Een README beschrijft de pagina's voor een ontwikkelaar of AI-agent.",
+        "Het afzonderlijke HTML-bestand bevat de stijlen, scripts, afbeeldingen en lettertypen die kunnen worden ingesloten. Sommige lettertypen moeten mogelijk geïnstalleerd zijn. Elke pagina wordt een sectie, en koppelingen tussen pagina's worden koppelingen binnen het bestand.",
         "Met **Astro-project** (onder Voor ontwikkelaars) exporteer je dezelfde website als Astro-project: voor elke pagina is er een `.astro`-pagina met de bijbehorende teksten in een bewerkbaar JSON-bestand, de CSS staat in `src/styles/` en de afbeeldingen, lettertypen en scripts staan in `public/`. Voer `npm install` en `npm run dev` uit om aan het project te werken en `npm run build` om een statische site te bouwen.",
         "Een geëxporteerde pagina krijgt vanaf de eerste weergave afmetingen via CSS, zodat deze nooit verspringt wanneer een script draait. Pagina's met automatische indeling herschikken zich; pagina's zonder schalen mee met het venster. Vink **Exacte indeling** aan om elke pagina pixel voor pixel te exporteren."
       ]
@@ -88,7 +88,7 @@
   "faq": [
     {
       "q": "Versturen formulieren ergens gegevens naartoe?",
-      "a": "Alleen naar het adres dat je zelf opgeeft. Bij Bestand › Website-instellingen… geef je onder **Formulieren versturen naar** een webadres of een `mailto:`-adres en de methode POST of GET op. De geëxporteerde formulieren versturen de gegevens naar dat adres. Zonder adres versturen ze niets. GladOffice beheert geen formulierdienst en de editor verstuurt zelf nooit formulieren."
+      "a": "Alleen naar het adres waarnaar je ze verstuurt. Bij Bestand › Website-instellingen… accepteert **Formulieren verzenden naar** een webadres (POST of GET) of een `mailto:`-adres (alleen POST). Zonder adres versturen de formulieren niets. GladOffice beheert geen formulierdienst en de editor verstuurt zelf nooit formulieren."
     },
     {
       "q": "Kan ik mobiele appschermen ontwerpen?",

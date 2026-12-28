@@ -49,7 +49,7 @@
     {
       "glyph": "image-minus",
       "title": "Hapus latar belakang dan edit gambar",
-      "text": "Pilih gambar dan buka Format Gambar › **Hapus latar belakang**. **Hapus sekali klik** mendeteksi subjek dengan U²-Net, model AI kecil yang berjalan di perangkat Anda, lalu menjadikan bagian lain transparan. **Menurut warna** menghapus warna yang Anda klik. Model berukuran sekitar 5 MB ini diunduh sekali dari situs GladOffice sendiri, lalu berfungsi secara luring. **Edit gambar** membukanya di [aplikasi Gambar](apps/image) di depan halaman."
+      "text": "Pilih gambar dan buka Format Gambar › **Hapus latar belakang**. **Hapus sekali klik** mendeteksi subjek dengan U²-Net, model AI kecil yang berjalan di perangkat Anda, lalu menjadikan bagian lain transparan. **Menurut warna** menghapus warna yang Anda klik. Alat ini mengunduh sekitar 5 atau 7 MB satu kali dari situs GladOffice sendiri, lalu berfungsi secara luring. **Edit gambar** membukanya di [aplikasi Gambar](apps/image) di depan halaman."
     },
     {
       "glyph": "highlighter",
@@ -82,13 +82,13 @@
       "h2": "Membuka berkas Word",
       "paragraphs": [
         "Aplikasi Dokumen menata halaman sendiri di browser. Pemisah halaman dapat berbeda dari Word, biasanya saat font yang disebut dokumen tidak tersedia di perangkat Anda.",
-        "Calibri, Cambria, dan font Office lain yang tidak tersedia ditampilkan dengan pengganti yang lebarnya sama. Daftar font menampilkan font GladOffice sendiri yang tampak sama di setiap komputer, serta font yang terinstal di perangkat Anda."
+        "Calibri dan Cambria yang tidak tersedia memiliki pengganti dengan lebar yang sama. Pengganti lain mungkin berbeda lebarnya. Daftar font menampilkan font GladOffice sendiri yang tampak sama di setiap komputer, serta font yang terinstal di perangkat Anda."
       ]
     },
     {
       "h2": "Menyimpan dan mengekspor",
       "paragraphs": [
-        "File › Ekspor PDF dan Cetak menulis halaman persis seperti pratinjau halaman. Dokumen 38 halaman diekspor ke PDF dalam sekitar lima detik pada komputer yang sedang tidak sibuk.",
+        "File › Ekspor PDF dan Cetak menulis halaman persis seperti pratinjau halaman.",
         "Penanda PDF mengikuti judul tingkat 1 hingga 6, dikelompokkan menurut tingkatnya, dan langsung terlihat saat PDF dibuka. Judul dalam tabel, kotak teks, header, dan footer tidak mendapatkan penanda. Untuk menonaktifkannya di Konversi massal, buka Pengaturan › **Penanda dari judul**.",
         "Gambar SVG disimpan seperti di Word, yaitu sebagai gambar vektor dengan salinan PNG untuk aplikasi lama. SVG animasi ditampilkan sebagai gambar diam.",
         "Hanya format Word yang mempertahankan kata sandi. Aplikasi memberi tahu Anda saat menyimpan berkas terlindungi dalam format lain yang tidak mempertahankan kata sandinya."

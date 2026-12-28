@@ -44,7 +44,7 @@
           "text": "Zapisuje jako EPUB, AZW3, PDF lub DOCX przez Plik › Zapisz jako…, z tytułem, autorami, językiem i obrazami zapisanymi w pliku."
         },
         {
-          "text": "Otwiera tylko pliki `.fb2`. Najpierw wypakuj `.fb2.zip` w [aplikacji Archiwum](apps/archive); zmień rozszerzenie `.fbz` na `.zip`, aby tam go otworzyć."
+          "text": "Otwiera pliki `.fb2` i `.fbz`. Plik `.fb2.zip` najpierw wypakuj w [aplikacji Archiwum](apps/archive)."
         },
         {
           "text": "GladOffice nie zapisuje FB2."

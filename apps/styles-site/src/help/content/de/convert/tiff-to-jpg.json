@@ -31,7 +31,7 @@
       "text": "Von einer TIFF mit mehreren Seiten wird nur die größte geöffnet. Die übrigen Seiten werden nicht umgewandelt."
     },
     {
-      "text": "Große Scans werden beim Öffnen auf 4096 Pixel an der längeren Seite verkleinert."
+      "text": "Große Bilder werden beim Öffnen verkleinert. Chrome und Edge auf dem Desktop: 8192 px pro Seite, insgesamt 50 Megapixel. Anderswo: 4096 px pro Seite."
     },
     {
       "text": "Eine 16-Bit-TIFF wird auf 8 Bit pro Kanal reduziert."

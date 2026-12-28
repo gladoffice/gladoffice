@@ -40,7 +40,7 @@
   ],
   "changes": [
     {
-      "text": "Zapisywanych jest tylko pięć nagłówków. Bcc, Reply-To, Message-ID i wątek odpowiedzi nie są przenoszone."
+      "text": "Kopiowanych jest do pięciu nagłówków wiadomości. Bcc, Reply-To, Message-ID i wątek odpowiedzi nie są przenoszone."
     },
     {
       "text": "Dane tylko Outlook, np. kategorie, flagi i daty monitów, nie są zachowywane."

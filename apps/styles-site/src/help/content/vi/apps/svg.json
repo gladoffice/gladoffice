@@ -7,7 +7,7 @@
   "glance": [
     {
       "label": "Chế độ",
-      "text": "**Thiết kế** cho hình vẽ, **Hoạt ảnh** cho dòng thời gian"
+      "text": "**Thiết kế** cho hình vẽ, **Hoạt ảnh** cho dòng thời gian, Mã cho văn bản SVG"
     },
     {
       "label": "Bản vẽ mới",
@@ -42,7 +42,7 @@
     {
       "glyph": "clock",
       "title": "Hoạt ảnh bằng khung hình chính",
-      "text": "Trong Hoạt ảnh, thay đổi tại đầu phát ghi một khung hình chính. Vị trí, góc xoay, tỷ lệ, độ mờ đục, màu tô và viền, độ rộng viền, vẽ đường và chính hình dạng đường đều chuyển động được, mỗi mục có đường cong tốc độ riêng."
+      "text": "Trong Hoạt ảnh, Tự động key ghi lại thay đổi của các thuộc tính chuyển động tại đầu phát. Vị trí, góc xoay, tỷ lệ, độ mờ đục, màu tô và viền, độ rộng viền, vẽ đường và chính hình dạng đường đều chuyển động được, mỗi mục có đường cong tốc độ riêng."
     },
     {
       "glyph": "bone",
@@ -52,7 +52,7 @@
     {
       "glyph": "library",
       "title": "Thư viện tài nguyên",
-      "text": "Tệp › Tạo mới từ tài nguyên… mở thư viện hơn 2.000 bản vẽ thuộc năm phong cách: giấy cắt phẳng, nét đơn, hoạt hình bo tròn, đồ họa trò chơi đổ bóng và tranh điểm ảnh. Có tám danh mục: người, động vật, đồ vật, phương tiện, công trình, thiên nhiên, ký hiệu và ô ghép. Tìm, lọc theo phong cách hoặc chỉ hiện tài nguyên **Có hoạt ảnh hoặc đã gắn xương**. Nút **Tài nguyên** chèn bản vẽ vào tài liệu đang mở dưới dạng nhóm hình chỉnh sửa được. Người và động vật có sẵn bộ xương; dùng menu **Chuyển động** trong bảng Xương để làm chúng đi, chạy hoặc ngồi kể từ vị trí đầu phát. Thẻ **Mẫu màu** đổi một màu ở mọi nơi dùng màu đó trong bản vẽ."
+      "text": "Tệp › Tạo mới từ tài nguyên… mở thư viện hơn 10.000 bản vẽ thuộc 11 phong cách và tám danh mục: người, động vật, đồ vật, phương tiện, công trình, thiên nhiên, ký hiệu và ô ghép. Tìm, lọc theo phong cách hoặc chỉ hiện tài nguyên **Có hoạt ảnh hoặc đã gắn xương**. Nút **Tài nguyên** chèn bản vẽ vào tài liệu đang mở dưới dạng nhóm hình chỉnh sửa được. Một số người và động vật có bộ xương, nên menu **Chuyển động** trong bảng Xương làm chúng đi, chạy hoặc ngồi kể từ vị trí đầu phát. Thẻ **Mẫu màu** đổi màu ở mọi nơi bản vẽ dùng mẫu màu đó."
     },
     {
       "glyph": "repeat",
@@ -67,7 +67,7 @@
     {
       "glyph": "shield-check",
       "title": "Trình chỉnh sửa không chạy script",
-      "text": "Script ở đầu tệp SVG được giữ lại cùng bản vẽ nhưng không bao giờ chạy trong trình chỉnh sửa. Bạn sẽ thấy thông báo về việc này khi lưu hoặc xuất. **Xem › Chạy bản xem trước với script** phát bản vẽ cùng script trong một cửa sổ riêng. Cũng như Xem trước hoạt ảnh gốc, cửa sổ này đến từ một trang GladOffice riêng: nó không thể truy cập trang của trình chỉnh sửa hay truy cập mạng, và chỉ tải hình ảnh và phông chữ có sẵn trong tệp. Khi mở bản vẽ, trình chỉnh sửa loại bỏ các trình xử lý sự kiện và các script nằm ở vị trí khác rồi thông báo cho bạn."
+      "text": "Script ở đầu tệp SVG được giữ lại cùng bản vẽ nhưng không bao giờ chạy trong trình chỉnh sửa. Bạn sẽ thấy thông báo về việc này khi lưu hoặc xuất. **Xem › Chạy bản xem trước với script** phát bản vẽ cùng script trong một hộp thoại. Cũng như Xem trước hoạt ảnh gốc, bản xem trước đến từ một trang GladOffice riêng: nó không thể truy cập trang của trình chỉnh sửa hay truy cập mạng, và chỉ tải hình ảnh và phông chữ có sẵn trong tệp. Khi mở bản vẽ, trình chỉnh sửa loại bỏ các trình xử lý sự kiện và các script nằm ở vị trí khác rồi thông báo cho bạn."
     },
     {
       "glyph": "file-code",

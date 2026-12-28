@@ -17,8 +17,8 @@
           "text": "W polu **Dostawca** wybierz Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter lub **Inna usługa zgodna z OpenAI**. Następnie podaj **Identyfikator modelu** tego dostawcy i swój **Klucz API**."
         },
         {
-          "title": "Sprawdź połączenie",
-          "text": "Przycisk **Sprawdź połączenie** wysyła jedno małe żądanie i prostym językiem informuje, czy klucz działa, czy model jest dostępny i czy potrafi odczytywać obrazy."
+          "title": "Przetestuj połączenie",
+          "text": "Przycisk **Przetestuj połączenie** wysyła jedno małe żądanie, czasem dwa. Sprawdza klucz i model, a może też poinformować, czy model potrafi odczytywać obrazy."
         },
         {
           "title": "Zdecyduj, czy zapamiętać klucz",
@@ -34,13 +34,13 @@
       "h2": "Informacje o dostawcach",
       "list": [
         {
-          "text": "DeepSeek i OpenRouter wypełniają pole własnego adresu. W przypadku OpenRouter przycisk **Sprawdź połączenie** wyświetla identyfikatory dostępnych modeli. W DeepSeek model `deepseek-flash` odczytuje obrazy, a `deepseek-v4-pro` odczytuje tylko tekst."
+          "text": "DeepSeek i OpenRouter wypełniają pole własnego adresu. W przypadku OpenRouter przycisk **Przetestuj połączenie** wyświetla identyfikatory dostępnych modeli. W DeepSeek model `deepseek-flash` odczytuje obrazy, a `deepseek-v4-pro` odczytuje tylko tekst."
         },
         {
           "text": "DeepSeek udostępnia opcję **Rozumowanie**. Ustawienie **Automatycznie (według edytora)** włącza rozumowanie modelu w dokumentach, arkuszach kalkulacyjnych, plikach PDF i kodzie, gdzie pozwala ograniczyć liczbę błędów. Przy pracy nad projektami, prezentacjami i muzyką model odpowiada szybciej."
         },
         {
-          "text": "Dla opcji **Inna usługa zgodna z OpenAI** podaj bazowy adres URL usługi, który zwykle kończy się na `/v1`. Nieszyfrowane połączenie `http://` działa tylko w przypadku `localhost`. W przeglądarce usługa musi przyjmować żądania ze stron internetowych. Przycisk **Sprawdź połączenie** poinformuje cię, jeśli tego nie robi. Aplikacja komputerowa wysyła żądania bezpośrednio, więc to ograniczenie jej nie dotyczy."
+          "text": "Dla opcji **Inna usługa zgodna z OpenAI** podaj bazowy adres URL usługi, który zwykle kończy się na `/v1`. Nieszyfrowane połączenie `http://` działa tylko w przypadku `localhost`. W przeglądarce usługa musi przyjmować żądania ze stron internetowych. Przycisk **Przetestuj połączenie** poinformuje cię, jeśli tego nie robi. Aplikacja komputerowa wysyła żądania bezpośrednio, więc to ograniczenie jej nie dotyczy."
         },
         {
           "text": "W przeglądarce GladOffice łączy się tylko ze znanymi mu usługami AI. Aby skorzystać z innej usługi, dodaj nazwę jej hosta w polu **Inne hosty, z którymi aplikacja może się łączyć**, po jednej nazwie w każdym wierszu, a następnie przeładuj stronę."
@@ -53,7 +53,7 @@
     {
       "h2": "Co jest wysyłane i kiedy",
       "paragraphs": [
-        "Tylko przyciski **Wyślij** w panelu AI i **Sprawdź połączenie** inicjują połączenie z dostawcą bezpośrednio z twojego urządzenia. Otwarcie panelu, przełączenie karty ani zmiana języka niczego nie wysyłają. Dostawca może pobierać opłatę za każde żądanie."
+        "Przyciski **Wyślij** w panelu AI, **Przetestuj połączenie** i **Użyj tych ustawień** łączą się z dostawcą bezpośrednio z twojego urządzenia. Otwarcie panelu, przełączenie karty ani zmiana języka niczego nie wysyłają. Dostawca może pobierać opłatę za każde żądanie."
       ],
       "list": [
         {

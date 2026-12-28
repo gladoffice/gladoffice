@@ -83,7 +83,7 @@
           "text": "Altri livelli di regolazione, come Vividezza o Esposizione, vengono omessi all’apertura del file."
         },
         {
-          "text": "I file a 16 e 32 bit si aprono a 8 bit per canale e un'immagine oltre 4096 px sul lato più lungo viene ridotta."
+          "text": "I file a 16 e 32 bit si aprono a 8 bit per canale. Le immagini più grandi si aprono ridotte. Chrome ed Edge su computer: 8192 px per lato, 50 megapixel in totale. Altrove: 4096 px per lato."
         },
         {
           "text": "I `.psb` (Large Document Format) non sono tra i file aperti dall'app Immagine."

@@ -36,12 +36,12 @@
       "text": "Zdjęcia z kafelków, tak zapisywane przez iPhone, są składane ponownie w kolejności."
     },
     {
-      "text": "Rozmiar pikselowy do 4096 pikseli na dłuższym boku. Zdjęcie 12-megapikselowe z iPhone (4032 × 3024) zachowuje rozmiar."
+      "text": "Rozmiar pikselowy w granicach limitów podanych niżej. Zdjęcie 12-megapikselowe z iPhone (4032 × 3024) zachowuje rozmiar."
     }
   ],
   "changes": [
     {
-      "text": "Zdjęcia większe niż 4096 pikseli na dłuższym boku, np. 48-megapikselowe, są przy otwarciu zmniejszane do 4096."
+      "text": "Duże obrazy otwierają się pomniejszone. Chrome i Edge na komputerze: 8192 px na bok, łącznie 50 megapikseli. W pozostałych przypadkach: 4096 px na bok."
     },
     {
       "text": "Kolory są zachowywane przy 8 bitach na kanał. Dodatkowa głębia 10-bitowego zdjęcia lub HDR nie zostaje."

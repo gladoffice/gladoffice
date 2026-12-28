@@ -55,7 +55,7 @@
     },
     {
       "q": "Czy znaczniki są zachowywane?",
-      "a": "Nie. MP3 zapisywany przez aplikację Audio nie ma znaczników."
+      "a": "MP3 może zachować znaczniki, takie jak tytuł, wykonawca i album."
     }
   ],
   "related": [

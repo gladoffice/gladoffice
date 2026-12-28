@@ -44,17 +44,17 @@
       "text": "24bitový zvuk se kóduje jako každý jiný: MP3 nemá bitovou hloubku, kterou by zachoval."
     },
     {
-      "text": "Název, interpret a album se do MP3 zkopírují; číslo stopy a obrázek obalu ne a upozornění to oznámí."
+      "text": "Název, interpret, album a číslo stopy se do MP3 zkopírují. Upozornění oznámí, že obrázek obalu byl vynechán."
     },
     {
-      "text": "Prostorový FLAC zachová jen první dva kanály."
+      "text": "Prostorový zvuk se smíchá do stereo."
     }
   ],
   "sections": [
     {
       "h2": "Vaše hudební knihovna",
       "paragraphs": [
-        "Aplikace hudební knihovny zařadí nový MP3 podle názvu, interpreta a alba, ale bez obalu a čísla stopy. Ty v ní přidejte znovu."
+        "Aplikace hudební knihovny zařadí nový MP3 podle názvu, interpreta, alba a čísla stopy, ale bez obalu. Ten v ní přidejte znovu."
       ]
     }
   ],

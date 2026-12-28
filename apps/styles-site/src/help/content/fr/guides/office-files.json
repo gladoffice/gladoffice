@@ -53,7 +53,7 @@
           "text": "Les macros des fichiers `.docm`, `.xlsm` et `.pptm` ne s’exécutent jamais. Enregistrer, ou Enregistrer sous dans le même format prenant en charge les macros, les conserve sans modification."
         },
         {
-          "text": "L’enregistrement dans tout autre format, y compris PDF, les omet. La liste des formats affiche **Les macros ne sont pas enregistrées dans ce format.** avant toute écriture."
+          "text": "Les formats `.gladdoc` et `.gladsheet` conservent aussi les macros. Le PDF les omet. La liste des types peut afficher **Les macros ne sont pas enregistrées dans ce format.**"
         }
       ]
     },

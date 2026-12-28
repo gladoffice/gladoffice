@@ -97,7 +97,7 @@
   "faq": [
     {
       "q": "¿Por qué mi MP4 no se reproduce en el navegador?",
-      "a": "El MP4 probablemente usa un códec que el navegador no descodifica, como H.265 (HEVC) en algunos navegadores. Vídeo indica «Este vídeo no se puede reproducir en este navegador». Prueba otro navegador o conviértelo en un dispositivo que lo reproduzca."
+      "a": "El MP4 probablemente usa un códec que el navegador no descodifica, como H.265 (HEVC) en algunos navegadores. Puede que oigas el sonido sin ver imagen. Prueba otro navegador o conviértelo en un dispositivo que lo reproduzca."
     },
     {
       "q": "¿MP4 es lo mismo que MPEG-4?",

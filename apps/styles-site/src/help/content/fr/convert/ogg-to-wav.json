@@ -20,7 +20,7 @@
   ],
   "kept": [
     {
-      "text": "Le son tel que décodé, sans perte supplémentaire."
+      "text": "Le son décodé, à la profondeur de bits que vous choisissez."
     },
     {
       "text": "La fréquence d’un Ogg Vorbis ; Ogg Opus est décodé à 48 kHz."

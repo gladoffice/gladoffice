@@ -44,7 +44,7 @@
       "text": "El conversor aún no enumera lo que no se ha conservado, así que revisa el documento antes de enviarlo."
     },
     {
-      "text": "Las macros no se conservan porque DOCX no puede contenerlas. Guarda como Documento de Word habilitado para macros (.docm) si necesitas un tipo de archivo que las admita."
+      "text": "Las macros se pierden al abrir el DOC. Guardar como Documento de Word habilitado para macros (.docm) no puede recuperarlas."
     },
     {
       "text": "La pestaña del `.doc` conserva su historial de deshacer. El `.docx` se abre sin historial propio."

@@ -15,7 +15,7 @@
           "text": "Nama format juga boleh digunakan dalam alamat. `/new/docx`, `/new/xlsx` dan `/new/pptx` mencipta dokumen, dan aplikasi mencadangkan format berkenaan apabila anda menyimpannya buat kali pertama. `/new/md` mencipta fail Markdown dalam Kod dan Teks."
         },
         {
-          "text": "Buka fail dengan Ctrl+O (⌘O pada Mac) atau lepaskan fail yang diseret di mana-mana bahagian tetingkap. Fail dibuka dalam tab tersendiri menggunakan aplikasi yang sepadan dengan sambungan failnya. Jika tajuk Laman Utama disembunyikan, butang **+** selepas deretan tab berfungsi dengan cara yang sama."
+          "text": "Buka fail dengan Ctrl+O (⌘O pada Mac) atau lepaskan fail yang diseret di mana-mana bahagian tetingkap. Fail dibuka dalam tab tersendiri menggunakan aplikasi yang sepadan dengan sambungan failnya. Anda juga boleh membuka fail daripada menu **+** selepas deretan tab."
         },
         {
           "text": "Ctrl+K (⌘K) membuka **Perintah** untuk mencipta dokumen baharu bagi setiap jenis, Penukaran kelompok, membuka atau menyimpan fail, beralih tab, menukar tema dan bahasa. Dalam Dokumen dan Hamparan, Ctrl+K menyisipkan pautan. Dalam Reka Bentuk, pintasan itu membuka perintah Reka Bentuk sendiri."

@@ -97,7 +97,7 @@
   "faq": [
     {
       "q": "Warum spielt meine MP4 nicht im Browser?",
-      "a": "Vermutlich verwendet die MP4 einen Codec, den Ihr Browser nicht dekodieren kann, etwa H.265 (HEVC) in manchen Browsern. Die App Video meldet dann „Dieses Video kann in diesem Browser nicht abgespielt werden“. Probieren Sie einen anderen Browser oder wandeln Sie das Video auf einem Gerät um, das es abspielt."
+      "a": "Vermutlich verwendet die MP4 einen Codec, den Ihr Browser nicht dekodieren kann, etwa H.265 (HEVC) in manchen Browsern. Möglicherweise hören Sie Ton ohne Bild. Probieren Sie einen anderen Browser oder wandeln Sie das Video auf einem Gerät um, das es abspielt."
     },
     {
       "q": "Ist MP4 dasselbe wie MPEG-4?",

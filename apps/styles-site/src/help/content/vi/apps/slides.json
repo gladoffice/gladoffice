@@ -32,7 +32,7 @@
     {
       "glyph": "presentation",
       "title": "Chế độ xem Người thuyết trình",
-      "text": "Trình chiếu hiển thị trang hiện tại và tiếp theo, ghi chú, số trang và thời gian đã qua; khán giả xem trang chiếu trong cửa sổ thứ hai."
+      "text": "Một cửa sổ mới hiển thị trang hiện tại và tiếp theo, ghi chú, số trang và thời gian đã qua, còn khán giả xem trang chiếu trong cửa sổ ban đầu."
     },
     {
       "glyph": "pen-tool",
@@ -72,7 +72,7 @@
     {
       "glyph": "message-square-text",
       "title": "Ảnh, nhận xét và Tìm và thay thế",
-      "text": "Bạn có thể nhận xét trên trang chiếu và tìm hoặc thay văn bản trong cả bản trình bày. Thanh công cụ ảnh có **Xóa nền**, trong đó Xóa bằng một lần bấm dùng U²-Net để tìm chủ thể. Mô hình AI chạy trên thiết bị (khoảng 5 MB, chỉ tải một lần từ trang GladOffice). **Chỉnh sửa ảnh** mở [ứng dụng Ảnh](apps/image) trên trang chiếu."
+      "text": "Bạn có thể nhận xét trên trang chiếu và tìm hoặc thay văn bản trong cả bản trình bày. Thanh công cụ ảnh có **Xóa nền**, trong đó Xóa bằng một lần nhấp dùng U²-Net, mô hình AI chạy trên thiết bị, để tìm chủ thể (khoảng 5 hoặc 7 MB, chỉ tải một lần từ trang GladOffice). **Chỉnh sửa ảnh** mở [ứng dụng Ảnh](apps/image) trên trang chiếu."
     },
     {
       "glyph": "shield-check",
@@ -105,7 +105,7 @@
   "faq": [
     {
       "q": "Chế độ xem Người thuyết trình cần hai màn hình không?",
-      "a": "Không, nhưng được thiết kế cho hai màn hình. Góc xem khán giả mở trong cửa sổ riêng; kéo sang máy chiếu rồi nhấn F ở đó để toàn màn hình."
+      "a": "Không, nhưng được thiết kế cho hai màn hình. Ghi chú của bạn mở trong cửa sổ mới. Hãy chuyển cửa sổ ban đầu sang máy chiếu rồi nhấn F ở đó để toàn màn hình."
     },
     {
       "q": "Khán giả có thể nhập số vào trang chiếu không?",

@@ -15,7 +15,7 @@
           "text": "W adresie możesz też podać nazwę formatu. Adresy `/new/docx`, `/new/xlsx` i `/new/pptx` tworzą dokument, przy którego pierwszym zapisie aplikacja proponuje wybrany format. Adres `/new/md` tworzy plik Markdown w aplikacji Kod i tekst."
         },
         {
-          "text": "Otwórz plik skrótem Ctrl+O (⌘O na Macu) lub upuść go w dowolnym miejscu okna. Plik otworzy się w osobnej karcie, w aplikacji odpowiedniej dla jego rozszerzenia. Gdy ukryjesz nagłówek strony głównej, przycisk **+** za kartami działa tak samo."
+          "text": "Otwórz plik skrótem Ctrl+O (⌘O na Macu) lub upuść go w dowolnym miejscu okna. Plik otworzy się w osobnej karcie, w aplikacji odpowiedniej dla jego rozszerzenia. Plik możesz też otworzyć z menu **+** za kartami."
         },
         {
           "text": "Ctrl+K (⌘K) otwiera menu **Polecenia**. Możesz utworzyć dokument dowolnego typu, wykonać konwersję zbiorczą, otworzyć lub zapisać plik, przełączyć kartę albo zmienić motyw lub język. W aplikacjach Dokument i Arkusz kalkulacyjny Ctrl+K wstawia link, a w aplikacji Projektowanie otwiera jej własne polecenia."

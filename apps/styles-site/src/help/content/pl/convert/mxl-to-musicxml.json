@@ -15,7 +15,7 @@
     },
     {
       "title": "Sprawdź raport",
-      "text": "**Raport konwersji** wymienia elementy nieprzeniesione przez aplikację, np. palcowanie."
+      "text": "**Raport konwersji** może wymieniać oznaczenia zachowane do eksportu, np. palcowanie."
     },
     {
       "title": "Eksport MusicXML",
@@ -41,16 +41,16 @@
       "text": "Plik jest zapisany ponownie jako MusicXML 4.0, nie skopiowany z archiwum."
     },
     {
-      "text": "Układ stron, podziały systemów, kierunki lasek, belki, czcionki, kolory i klucze oryginału nie są zapisywane ponownie."
+      "text": "Układ stron, podziały systemów, kierunki lasek, belki, czcionki i kolory oryginału nie są zapisywane ponownie."
     },
     {
       "text": "Partia z wieloma pięcioliniami, np. fortepian, wraca jako osobna partia na pięciolinię."
     },
     {
-      "text": "Dźwięki czarnych klawiszy zapisują się z krzyżykami, więc b staje się ais."
+      "text": "Zapis nut wynika z pliku lub tonacji."
     },
     {
-      "text": "Palcowanie, glissando i inne oznaczenia nieprzechowywane przez aplikację są pomijane."
+      "text": "Palcowanie i glissando są zachowywane do eksportu MusicXML."
     },
     {
       "text": "Obrazy i inne dodatkowe pliki archiwum nie są zachowywane."

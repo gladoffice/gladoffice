@@ -36,7 +36,7 @@
       "text": "Tryle, obiegniki i tremolo jako grane nuty; pizzicato przełącza ścieżkę na brzmienie Pizzicato Strings dla tych nut."
     },
     {
-      "text": "Ścieżka MIDI na partię, z programem General MIDI instrumentu; perkusja trafia na kanał 10."
+      "text": "Ścieżka MIDI dla każdej ścieżki partytury, z programem General MIDI instrumentu; perkusja trafia na kanał 10."
     }
   ],
   "changes": [
@@ -47,7 +47,7 @@
       "text": "Symbole akordów i słowa nie są zapisywane do MIDI."
     },
     {
-      "text": "MIDI ma 16 kanałów, z czego jeden dla perkusji, więc partytury z ponad 15 partiami o określonej wysokości nie da się eksportować do MIDI."
+      "text": "MIDI ma 16 kanałów, z czego jeden dla perkusji, więc partytury z ponad 15 ścieżkami o określonej wysokości nie da się eksportować do MIDI."
     },
     {
       "text": "Plik to MIDI typu 1 przy 480 impulsach na ćwierćnutę."
@@ -60,7 +60,7 @@
     },
     {
       "q": "Eksport zgłasza za dużo ścieżek. Co mogę zrobić?",
-      "a": "MIDI ma 15 kanałów instrumentów o określonej wysokości. Usuń lub scal partie na karcie **Ścieżki**, aż zostanie najwyżej 15, albo eksportuj grupy partii osobno."
+      "a": "MIDI ma 15 kanałów instrumentów o określonej wysokości. Usuń lub scal ścieżki o określonej wysokości na karcie **Ścieżki**, aż zostanie najwyżej 15, albo eksportuj grupy ścieżek osobno."
     }
   ],
   "related": [

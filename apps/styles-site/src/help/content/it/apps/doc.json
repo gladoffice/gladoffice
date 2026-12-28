@@ -49,7 +49,7 @@
     {
       "glyph": "image-minus",
       "title": "Rimuovi gli sfondi e modifica le immagini",
-      "text": "Seleziona un’immagine e scegli Formato immagine › **Rimuovi sfondo**. **Rimozione con un clic** individua il soggetto con U²-Net, un piccolo modello AI eseguito sul tuo dispositivo, e rende trasparente il resto. **Per colore** rimuove il colore su cui fai clic. Il modello si scarica una sola volta dal sito di GladOffice, per circa 5 MB, e poi funziona offline. **Modifica immagine** apre l’immagine nell’[app Immagine](apps/image) sopra la pagina."
+      "text": "Seleziona un’immagine e scegli Formato immagine › **Rimuovi sfondo**: **Rimuovi con un clic** individua il soggetto con U²-Net, un piccolo modello AI eseguito sul tuo dispositivo, e rende trasparente il resto; **Per colore** rimuove il colore su cui fai clic. Lo strumento scarica una sola volta circa 5 o 7 MB dal sito di GladOffice e poi funziona offline. **Modifica immagine** apre l’immagine nell’[app Immagine](apps/image) sopra la pagina."
     },
     {
       "glyph": "highlighter",
@@ -82,13 +82,13 @@
       "h2": "Apertura dei file Word",
       "paragraphs": [
         "L'app Documento impagina da sé nel browser. Le interruzioni di pagina possono cadere in punti diversi da Word, soprattutto quando un carattere richiesto dal documento manca sul dispositivo.",
-        "Calibri, Cambria e gli altri caratteri di Office mancanti vengono visualizzati con caratteri sostitutivi della stessa larghezza. L’elenco mostra sia i caratteri di GladOffice, che hanno lo stesso aspetto su ogni computer, sia quelli installati sul dispositivo."
+        "I font Calibri e Cambria mancanti hanno sostituti della stessa larghezza. Altri sostituti possono differire in larghezza. L’elenco mostra i font di GladOffice, che hanno lo stesso aspetto su ogni computer, e i font installati sul dispositivo."
       ]
     },
     {
       "h2": "Salvataggio ed esportazione",
       "paragraphs": [
-        "File › Esporta PDF e Stampa scrivono le pagine esattamente come appaiono nell'anteprima. Un documento di 38 pagine viene esportato in PDF in circa cinque secondi su un computer non occupato.",
+        "File › Esporta PDF e Stampa scrivono le pagine esattamente come appaiono nell’anteprima.",
         "Il PDF si apre con i segnalibri visibili, ricavati dai titoli di livello da 1 a 6 e organizzati per livello. I titoli dentro tabelle, caselle di testo, intestazioni e piè di pagina non generano segnalibri. Nella conversione in batch, disattivali da Impostazioni › **Segnalibri dai titoli**.",
         "Un’immagine SVG viene salvata come in Word: il disegno è accompagnato da una copia PNG per i programmi meno recenti. Un SVG animato viene mostrato come immagine statica.",
         "Solo i formati Word mantengono la password. Se salvi un file protetto in un altro formato, l’app ti informa che la copia verrà scritta senza password."

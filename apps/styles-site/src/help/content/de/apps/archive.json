@@ -71,7 +71,7 @@
       "h2": "Grenzen",
       "list": [
         {
-          "text": "RAR-Archive. Die App meldet „RAR-Archive werden nicht unterstützt.“ Auch Comics in RAR (`.cbr`) werden nicht geöffnet."
+          "text": "RAR-Archive und Comics in RAR (`.cbr`) lassen sich nicht entpacken."
         },
         {
           "text": "Verschlüsselte Archive: ZIP mit einer verschlüsselten Datei (klassische ZIP-Verschlüsselung oder WinZip AES) und 7z mit AES, unabhängig davon, ob die Dateinamen verborgen sind. Es gibt keine Passwortabfrage. Die App meldet „Dieses Archiv ist verschlüsselt und kann nicht geöffnet werden.“"
@@ -94,7 +94,7 @@
   "faq": [
     {
       "q": "Warum enthalten manche Dateinamen seltsame Zeichen?",
-      "a": "Ein ZIP-Archiv, das seine Namen nicht als UTF-8 kennzeichnet, wird als UTF-8 gelesen, wenn die Bytes das erlauben, sonst als Latin-1. Namen aus einer anderen Codepage, etwa von älteren Windows-Programmen auf Chinesisch oder Russisch, können dann falsche Zeichen anzeigen."
+      "a": "Bei ZIP-Namen ohne Kodierungsangabe versucht die App zuerst UTF-8 und errät dann die Kodierung. Namen aus einer anderen Codepage, etwa von älteren Windows-Programmen auf Chinesisch oder Russisch, können dann falsche Zeichen anzeigen."
     },
     {
       "q": "Kann ich Dateien zu einem Archiv hinzufügen oder daraus löschen?",

@@ -31,12 +31,12 @@
     {
       "glyph": "layout-grid",
       "title": "Automatisches Layout und Umbruchpunkte",
-      "text": "Gruppen mit automatischem Layout passen sich wie im Web an. Ändern Sie ein Element bei Tablet- oder Smartphonebreite, betrifft dies nur diese Breite: Blenden Sie es aus, verschieben Sie es in der Reihenfolge oder machen Sie aus einer Zeile eine **Wischleiste** oder ein **Akkordeon**."
+      "text": "Gruppen mit automatischem Layout passen sich wie im Web an. Auf Websites gelten Layoutänderungen fürs Tablet auch für Smartphones, sofern Sie sie dort nicht ändern. Sie können ein Element ausblenden, nach vorn oder hinten verschieben oder aus einer Zeile eine **Wischbare Zeile** oder ein **Akkordeon** machen."
     },
     {
       "glyph": "scaling",
       "title": "Seite responsiv machen",
-      "text": "Ein Befehl wandelt eine feste Seite in ein automatisches Layout um. Kann die Seite nicht ohne Verschiebung ihres Designs umgewandelt werden, bleibt sie unverändert, und eine Meldung weist darauf hin."
+      "text": "Heben Sie bei Desktopbreite die Auswahl auf und wählen Sie Seite responsiv machen, um eine feste Website-Seite in ein automatisches Layout umzuwandeln. Kann die Seite nicht ohne Verschiebung ihres Designs umgewandelt werden, bleibt sie unverändert, und eine Meldung weist darauf hin."
     },
     {
       "glyph": "rows-3",
@@ -51,7 +51,7 @@
     {
       "glyph": "file-cog",
       "title": "Website-Einstellungen",
-      "text": "Unter Datei › Website-Einstellungen… legen Sie **Website-Titel**, Adresse, Beschreibung, **Vorschaubild für geteilte Links**, **Favicon** und Sprache fest. Beim Export werden diese Angaben auf jede Seite geschrieben, damit Ihre Website in Suchergebnissen und geteilten Links richtig erscheint. Unter **Formulare senden an** bestimmen Sie Ziel und Methode (POST oder GET)."
+      "text": "Unter Datei › Website-Einstellungen… legen Sie **Titel der Website**, die Adresse der Website, eine Beschreibung, das **Vorschaubild beim Teilen** für Linkvorschauen, das **Favicon** und die Sprache fest. Der Export schreibt diese Angaben in jede Seite, damit Ihre Website in Suchergebnissen und geteilten Links richtig erscheint. **Formulardaten senden an** bestimmt, wohin Formulare gehen. Bei einer Webadresse wählen Sie POST oder GET."
     },
     {
       "glyph": "sun-moon",
@@ -78,8 +78,8 @@
     {
       "h2": "Speichern und exportieren",
       "paragraphs": [
-        "Der Website-Ordner ist ein ZIP mit `index.html`, weiteren Seiten, gemeinsamem CSS und JavaScript, Design-Tokens sowie den verwendeten Schriften und Bildern. Links zwischen Dateien sind relativ, sodass die Website nach dem Entpacken funktioniert. Eine README beschreibt die Seiten für Entwickler oder KI-Agenten.",
-        "Die einzelne HTML-Datei enthält alle Stile, Skripte, Schriften und Bilder in einer Datei. Jede Seite wird zu einem Abschnitt, und Links zwischen Seiten werden zu Links innerhalb der Datei.",
+        "Der Website-Ordner ist ein ZIP mit `index.html`, den weiteren Seiten, gemeinsamem CSS und JavaScript, Design-Tokens sowie den Bildern und Schriften, die er enthalten kann. Links zwischen Dateien sind relativ, sodass die Website nach dem Entpacken funktioniert. Eine README beschreibt die Seiten für Entwickler oder KI-Agenten.",
+        "Die einzelne HTML-Datei enthält Stile, Skripte, Bilder und die Schriften, die sich einbetten lassen. Manche Schriften müssen möglicherweise installiert sein. Jede Seite wird zu einem Abschnitt, und Links zwischen Seiten werden zu Links innerhalb der Datei.",
         "Die Option **Astro-Projekt** (unter Für Entwickler) exportiert dieselbe Website als Astro-Projekt: Für jede Seite gibt es eine Datei mit der Endung `.astro` und eine JSON-Datei zum Bearbeiten der Texte; das CSS liegt in `src/styles/`, Bilder, Schriften und Skripte in `public/`. Führen Sie `npm install` und `npm run dev` aus, um am Projekt zu arbeiten, und `npm run build`, um eine statische Website zu erstellen.",
         "Eine exportierte Seite wird ab der ersten Darstellung durch CSS dimensioniert und springt daher nicht beim Ausführen eines Skripts. Seiten mit automatischem Layout ordnen sich neu an; andere skalieren zum Fenster. Markieren Sie **Exaktes Layout**, um jede Seite pixelgenau zu exportieren."
       ]
@@ -88,7 +88,7 @@
   "faq": [
     {
       "q": "Senden die Formulare Daten irgendwohin?",
-      "a": "Nur an das von Ihnen festgelegte Ziel. Unter Datei › Website-Einstellungen… geben Sie bei **Formulare senden an** eine Webadresse oder `mailto:`-Adresse und die Methode POST oder GET an. Exportierte Formulare senden dorthin. Ohne Adresse wird nichts gesendet. GladOffice betreibt keinen Formulardienst, und der Editor selbst versendet nie ein Formular."
+      "a": "Nur dorthin, wohin Sie sie senden. Unter Datei › Website-Einstellungen… nimmt **Formulardaten senden an** eine Webadresse (POST oder GET) oder eine `mailto:`-Adresse (nur POST) entgegen. Ohne Adresse senden die Formulare nichts. GladOffice betreibt keinen Formulardienst, und der Editor selbst versendet nie ein Formular."
     },
     {
       "q": "Kann ich mobile App-Bildschirme gestalten?",

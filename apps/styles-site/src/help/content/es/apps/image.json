@@ -11,11 +11,11 @@
     },
     {
       "label": "Imagen más grande",
-      "text": "4096 px en el lado más largo. Las imágenes mayores se reducen al abrirlas."
+      "text": "Chrome y Edge de escritorio admiten hasta 8192 px por lado y 50 megapíxeles en total. En los demás casos, el límite es de 4096 px por lado. Las imágenes mayores se abren reducidas."
     },
     {
       "label": "Imagen nueva",
-      "text": "La tarjeta inicial permite indicar el ancho y el alto (hasta 4096 px o con uno de los cinco ajustes preestablecidos) y elegir un fondo blanco o transparente."
+      "text": "La tarjeta inicial permite indicar el ancho y el alto (hasta los límites anteriores o con uno de los cinco ajustes preestablecidos) y elegir un fondo blanco o transparente."
     },
     {
       "label": "Zoom",
@@ -134,19 +134,19 @@
           "text": "[JPEG](formats/jpg), [WebP](formats/webp) y [AVIF](formats/avif) admiten una Calidad de 1 a 100, con un valor inicial de 90, o de 60 en AVIF. JPEG se guarda sobre un fondo blanco porque no admite transparencia. WebP tiene además la opción **Sin pérdida**."
         },
         {
-          "text": "AVIF y WebP sin pérdida se guardan con los codificadores de GladOffice en todos los navegadores. WebP con pérdida usa el codificador del navegador."
+          "text": "AVIF y WebP sin pérdida se guardan con codificadores integrados en todos los navegadores. WebP con pérdida usa el codificador del navegador."
         },
         {
-          "text": "El formato [PSD](formats/psd) vuelve a guardar todos estos elementos: el texto como capas de texto de Photoshop y las formas como capas de forma vectoriales. Incluye una copia acoplada para otros programas. La sombra de un texto se guarda solo en sus píxeles, por lo que al volver a abrirlo ya no puedes ajustarla. Los demás formatos, salvo GIF, guardan la imagen tal como la ves, con las capas acopladas."
+          "text": "El formato [PSD](formats/psd) vuelve a guardar todos estos elementos: el texto como capas de texto de Photoshop y las formas como capas de forma vectoriales. Incluye una copia acoplada para otros programas. La sombra de un texto se guarda solo en sus píxeles, por lo que al volver a abrirlo ya no puedes ajustarla. GIF, PNG y WebP pueden conservar una animación. Los demás formatos acoplan la imagen."
         },
         {
-          "text": "[GIF](formats/gif) conserva la duración de los fotogramas y el número de repeticiones de una animación, con entre 16 y 256 colores por fotograma y tramado opcional. Una imagen con capas normales se convierte en un GIF en bucle, con un fotograma por capa visible. Archivo › Exportar capas como imágenes… guarda todas las capas en PNG dentro de un ZIP."
+          "text": "[GIF](formats/gif) conserva la duración de los fotogramas y el número de repeticiones de una animación, con entre 16 y 256 colores por fotograma y tramado opcional. Al guardar un GIF fijo se acoplan sus capas, salvo que definas una duración de fotograma. Archivo › Exportar capas como imágenes… guarda cada capa de imagen como PNG dentro de un ZIP."
         },
         {
           "text": "[TIFF](formats/tiff) se guarda sin comprimir, salvo que elijas LZW o Deflate en **Compresión**."
         },
         {
-          "text": "[ICO](formats/ico) contiene la imagen a 16, 32, 48 y 256 px, ajustada a un cuadrado en cada tamaño. [BMP](formats/bmp) es de 32 bits sin comprimir. TGA es de 32 bits, o de 24 bits sin transparencia, con codificación por longitud de secuencias."
+          "text": "De forma predeterminada, [ICO](formats/ico) contiene la imagen a 16, 32, 48 y 256 px, ajustada a un cuadrado en cada tamaño. [BMP](formats/bmp) es de 32 bits sin comprimir. TGA es de 32 bits, o de 24 bits sin transparencia, con codificación por longitud de secuencias."
         }
       ]
     },
@@ -162,7 +162,7 @@
       "h2": "Compatibilidad del navegador",
       "list": [
         {
-          "text": "HEIC se abre en Safari y en Chrome o Edge en Windows o macOS. Firefox y la mayoría de los navegadores de Linux no pueden abrirlo."
+          "text": "HEIC se abre en Safari y en Chrome o Edge en Windows o macOS compatibles con HEVC. Firefox y la mayoría de los navegadores de Linux no pueden abrirlo."
         },
         {
           "text": "Safari no tiene codificador WebP, por lo que Guardar como no ofrece WebP en ese navegador. Si editas un WebP, se guarda como PNG junto al original."
@@ -205,7 +205,7 @@
   "faq": [
     {
       "q": "¿Qué descargan Relleno con IA, Quitar fondo y Reconocer texto, y desde dónde?",
-      "a": "Cada herramienta descarga sus propios archivos desde el sitio de GladOffice la primera vez que la usas. Los guarda en tu dispositivo para funcionar sin conexión. Quitar con un clic descarga unos 5 MB (el modelo U²-Net de 2.4 MB y su entorno de ejecución); Relleno con IA, unos 14 MB para el modelo MI-GAN y el mismo entorno; y Reconocer texto, su motor y el archivo del idioma elegido, de unos 0.4 a 3 MB cada uno. Una barra de progreso muestra la descarga."
+      "a": "Cada herramienta descarga sus propios archivos desde el sitio de GladOffice la primera vez que la usas. Los guarda en tu dispositivo para funcionar sin conexión. Quitar con un clic descarga unos 5 o 7 MB (el modelo U²-Net de 2.4 MB y su entorno de ejecución); Relleno con IA, unos 14 MB para el modelo MI-GAN y el mismo entorno. Reconocer texto descarga su motor y los archivos de idioma del inglés y del idioma elegido. Una barra de progreso muestra la descarga."
     },
     {
       "q": "¿Necesitan las herramientas de IA una clave de un proveedor de IA?",

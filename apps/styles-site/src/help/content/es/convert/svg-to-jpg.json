@@ -27,7 +27,7 @@
       "text": "El aspecto del dibujo tal como lo representa tu navegador."
     },
     {
-      "text": "El tamaño indicado en el ancho y alto del SVG, hasta 4096 píxeles en el lado mayor."
+      "text": "El tamaño del SVG, hasta estos límites. Chrome y Edge de escritorio: 8192 px por lado, 50 megapíxeles en total. En los demás casos: 4096 px por lado."
     },
     {
       "text": "Las ediciones que añadas en Imagen, como una capa de fondo de color."
@@ -62,7 +62,7 @@
     },
     {
       "q": "¿Qué dimensiones tendrá el JPG?",
-      "a": "El ancho y alto indicados en el SVG, hasta 4096 píxeles en el lado mayor. Imagen › Tamaño de imagen puede cambiarlos después de abrirlo, pero los píxeles ampliados se ven suaves; para un JPG mayor y nítido, aumenta antes ancho y alto en el SVG."
+      "a": "El tamaño definido en el SVG, dentro de los límites anteriores. Imagen › Tamaño de imagen puede cambiarlo después de abrir el SVG, pero los píxeles ampliados se ven suaves; para un JPG mayor y nítido, aumenta antes el ancho y el alto en el SVG."
     }
   ],
   "related": [

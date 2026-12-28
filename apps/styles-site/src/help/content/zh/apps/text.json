@@ -1,6 +1,6 @@
 {
   "title": "免费在线文本和代码编辑器，支持Markdown预览 | GladOffice",
-  "description": "在浏览器中编辑Markdown、HTML、JSON、YAML、Python和其他文本文件。支持实时预览、Word和EPUB导出及各种编码。无需上传或注册账号。",
+  "description": "在浏览器中编辑Markdown、HTML、JSON、YAML、Python和其他文本文件。支持实时预览、Word和EPUB导出及多种编码。无需上传或注册账号。",
   "h1": "在浏览器中编辑文本、Markdown和代码",
   "lead": "打开任何文本文件，在源代码旁预览Markdown和HTML，并将Markdown导出为Word或EPUB。",
   "fan": ["html", "txt", "md", "json", "py"],
@@ -11,7 +11,7 @@
     },
     {
       "label": "还可打开",
-      "text": "任何字节内容为文本的其他文件，不限名称"
+      "text": "扩展名无法识别的文本文件"
     }
   ],
   "features": [
@@ -38,12 +38,12 @@
     {
       "glyph": "table",
       "title": "将CSV和TSV预览为表格",
-      "text": "在此应用而非表格应用中打开CSV或TSV，即可编辑原始文本并查看表格预览：显示前2,000行，首行作为标题，支持带引号的字段及分号分隔的CSV。"
+      "text": "在此应用而非表格应用中打开CSV或TSV，即可编辑原始文本并查看表格预览：最多2,000行或100,000个单元格。首行为标题。也支持带引号的字段及分号分隔的CSV。"
     },
     {
       "glyph": "file-down",
       "title": "Markdown和HTML转Word，Markdown转EPUB",
-      "text": "文件 › 导出为Word…可将Markdown或HTML转换为`.docx`，其中公式可编辑，图表作为图像保留。文件 › 导出为EPUB…可将同一文件制作成电子书。"
+      "text": "文件 › 导出为Word…可将Markdown或HTML转换为`.docx`。Markdown公式仍可编辑，图表会变为图像。文件 › 导出为EPUB…可将Markdown制作成电子书。"
     },
     {
       "glyph": "arrow-left-right",
@@ -68,7 +68,7 @@
     {
       "glyph": "printer",
       "title": "打印和另存为PDF",
-      "text": "“文件 › 打印…”会打印Markdown、HTML和SVG的渲染预览；其他文件则打印文本本身。在浏览器的打印对话框中，可选择另存为PDF。"
+      "text": "“文件 › 打印…”会打印Markdown、HTML和SVG的渲染预览，CSV和TSV打印整个表格，其他文件则打印文本本身。在浏览器的打印对话框中，可选择另存为PDF。"
     },
     {
       "glyph": "file-check",
@@ -86,7 +86,7 @@
       "h2": "与其他应用配合使用",
       "paragraphs": [
         "Markdown和HTML文件默认在此打开。文件 › 打开方式 › 文档可改用[文档应用](apps/doc)打开同一文件，将Markdown作为带格式的文档编辑，再保存回Markdown。CSV和TSV默认在[表格应用](apps/sheet)中打开，打开方式 › 代码与文本可显示其文本。GladOffice会记住每种格式的选择。",
-        "纯文本文件、JSON、代码和其他文本格式仅在此应用中打开。"
+        "“打开方式”还为`.txt`提供“文档”，为`.json`提供“表格”。"
       ]
     },
     {

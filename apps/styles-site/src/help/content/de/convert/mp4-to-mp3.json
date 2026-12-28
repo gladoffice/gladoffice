@@ -41,7 +41,7 @@
       "text": "Das MP3 wird mit der gewählten konstanten Bitrate codiert. Der Ton eines Videos ist bereits komprimiert. Die erneute Komprimierung kostet etwas mehr Qualität."
     },
     {
-      "text": "Bei Surround bleiben nur die ersten zwei Kanäle, vorne links und rechts. Sprache im Centerkanal eines 5.1-Films geht verloren."
+      "text": "Surround-Ton wird auf Stereo heruntergemischt. Sprache im Centerkanal geht auf beide Lautsprecher."
     },
     {
       "text": "Titel, Interpret und Coverbild werden nicht ins MP3 geschrieben."

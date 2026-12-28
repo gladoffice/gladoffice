@@ -91,7 +91,7 @@
     {
       "h2": "Salvataggio ed esportazione",
       "paragraphs": [
-        "**In Word** e **In PowerPoint** eseguono prima il riconoscimento del testo su una copia temporanea di ogni pagina senza testo, nella lingua dell’interfaccia e in inglese, a 300 dpi. Nel nuovo file il testo riconosciuto sostituisce le immagini della pagina; il PDF originale non cambia. **In Excel** mantiene le pagine acquisite così come sono.",
+        "**In Word** e **In PowerPoint** eseguono prima il riconoscimento del testo su una copia temporanea di ogni pagina con un’immagine ma senza testo, nella lingua dell’interfaccia e in inglese, a 300 dpi. Nel nuovo file le parole riconosciute sostituiscono le immagini e i disegni della pagina; il tuo PDF non cambia. **In Excel** mantiene le pagine acquisite così come sono.",
         "La conversione non può leggere i caratteri installati sul dispositivo. Il nuovo file indica quindi i caratteri comuni di Windows e Mac e le righe possono andare a capo in punti diversi."
       ]
     },
@@ -131,7 +131,7 @@
     },
     {
       "q": "L'oscuramento è sicuro?",
-      "a": "Sì. L’oscuramento rimuove dal file il testo e le immagini sotto il riquadro nero, non si limita a coprirli. Puoi verificarlo cercando le parole rimosse nel PDF salvato. Segnalibri, proprietà del documento e file allegati non vengono modificati; dopo **Applica**, un messaggio indica i punti che contengono ancora le parole o in cui non è stato possibile cercare. Una pagina in cui un segno tocca qualcosa di più di semplice testo e linee viene trasformata in immagine. Può restare una traccia: un font all’interno del PDF conserva le forme di tutte le lettere che conteneva in origine, quindi chi esamina il file può vedere quali lettere usava il testo rimosso, ma non le parole."
+      "a": "Sì. L’oscuramento rimuove dal file il testo e le immagini sotto il riquadro nero, non si limita a coprirli. Guarda il PDF salvato. La sola ricerca non trova le parole nelle immagini. Segnalibri, proprietà del documento e file allegati non vengono modificati; dopo **Applica**, un messaggio elenca le corrispondenze e segnala alcuni punti in cui non è stato possibile cercare. Una pagina in cui un segno tocca qualcosa di più di semplice testo e linee viene trasformata in immagine. Può restare una traccia: un font all’interno del PDF conserva le forme di tutte le lettere che conteneva in origine, quindi chi esamina il file può vedere quali lettere usava il testo rimosso, ma non le parole."
     },
     {
       "q": "La firma inserita con Firma è una firma digitale?",

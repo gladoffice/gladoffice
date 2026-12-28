@@ -55,10 +55,10 @@
       "h2": "นำเสนอไฟล์ HTML",
       "list": [
         {
-          "text": "สไลด์ถัดไป: Right arrow, Space, Page Down, Enter หรือคลิกด้านขวาของหน้า"
+          "text": "แอนิเมชันหรือสไลด์ถัดไป: Right arrow, Space, Page Down, Enter หรือคลิกในพื้นที่ 70% ด้านขวาของหน้า"
         },
         {
-          "text": "สไลด์ก่อนหน้า: Left arrow, Page Up, Backspace หรือคลิกด้านซ้ายของหน้า"
+          "text": "สไลด์ก่อนหน้า: Left arrow, Page Up, Backspace หรือคลิกในพื้นที่ 30% ด้านซ้ายของหน้า"
         },
         {
           "text": "สไลด์แรกและสุดท้าย: Home และ End เต็มหน้าจอ: F"

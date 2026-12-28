@@ -47,13 +47,13 @@
       "text": "Panjang not ditulis sebagai nilai not terbesar, diikat merentasi detik dan garis bar apabila perlu."
     },
     {
-      "text": "Fail tanpa tanda nada ditulis dalam C major. MusicXML yang dieksport menamakan setiap not kekunci hitam sebagai syap, contohnya A syap untuk B flet."
+      "text": "Fail tanpa tanda nada ditulis dalam C major. Not dieja mengikut tonaliti."
     },
     {
-      "text": "Dram bes, dram snare dan hi-hat daripada saluran dram ditulis sebagai not; dram lain tidak dibawa masuk."
+      "text": "Dram bes, dram snare, hi-hat, tom, simbal dan perkusi lain ditulis sebagai not."
     },
     {
-      "text": "Klef, palang not dan arah tangkai ditentukan oleh program notasi."
+      "text": "Fail menyertakan klef. Palang not dan arah tangkai ditentukan oleh program notasi."
     }
   ],
   "sections": [

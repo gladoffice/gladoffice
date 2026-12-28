@@ -55,10 +55,10 @@
       "h2": "Presentare il file HTML",
       "list": [
         {
-          "text": "Diapositiva successiva: Freccia destra, Barra spaziatrice, PgGiù, Invio oppure clic sul lato destro della pagina."
+          "text": "Animazione o diapositiva successiva: Freccia destra, Barra spaziatrice, PgGiù, Invio oppure un clic nel 70% destro della pagina."
         },
         {
-          "text": "Diapositiva precedente: Freccia sinistra, PgSu, Backspace oppure clic sul lato sinistro della pagina."
+          "text": "Diapositiva precedente: Freccia sinistra, PgSu, Backspace oppure un clic nel 30% sinistro della pagina."
         },
         {
           "text": "Prima e ultima diapositiva: Home ed End. Schermo intero: F."

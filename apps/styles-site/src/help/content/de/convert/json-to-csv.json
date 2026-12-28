@@ -44,7 +44,7 @@
       "text": "Zahlen, `true` und `false` werden Klartext, da CSV keine Typen kennt."
     },
     {
-      "text": "Ganze Zahlen mit mehr als 15 oder 16 Stellen verlieren die letzten Stellen, da JSON als JavaScript-Zahlen gelesen wird."
+      "text": "Ganze Zahlen mit 16 oder mehr Stellen können gerundet werden."
     },
     {
       "text": "Die Datei ist UTF-8 ohne Byte-Reihenfolge-Markierung, mit Kommas und LF-Zeilenenden."

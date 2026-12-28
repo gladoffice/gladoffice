@@ -41,7 +41,7 @@
       "text": "Setiap halaman mengandungi imej reka bentuk di bawah teks; Kualiti 1x hingga 3x menetapkan resolusi dan saiz failnya."
     },
     {
-      "text": "Teks dalam fon yang tidak dapat dibenamkan oleh PDF, atau ditutupi elemen kemudian, kekal dalam imej dan notis menamakan fon itu."
+      "text": "Teks kekal dalam imej jika ditutupi elemen lain atau fonnya tidak dapat dibenamkan. Notis menamakan fon yang tiada."
     },
     {
       "text": "Tiada tanda pangkas atau bleed ditambah dan warna kekal RGB."

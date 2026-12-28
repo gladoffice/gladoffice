@@ -53,7 +53,7 @@
           "text": "Makra v souborech `.docm`, `.xlsm` a `.pptm` se nikdy nespouštějí. Příkazy Uložit a Uložit jako je při uložení ve stejném formátu s podporou maker zachovají beze změny."
         },
         {
-          "text": "Uložením v jiném formátu, včetně PDF, se makra vynechají. Než se soubor zapíše, seznam formátů zobrazí zprávu **Makra se do tohoto formátu neukládají.**"
+          "text": "Formáty `.gladdoc` a `.gladsheet` makra také zachovávají. PDF je vynechá. Seznam formátů může zobrazit zprávu **Makra se do tohoto formátu neukládají.**"
         }
       ]
     },

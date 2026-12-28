@@ -7,7 +7,7 @@
   "glance": [
     {
       "label": "Tryby",
-      "text": "**Projektowanie** do grafiki, **Animacja** do osi czasu"
+      "text": "**Projektowanie** do grafiki, **Animacja** do osi czasu, Kod do tekstu SVG"
     },
     {
       "label": "Nowy rysunek",
@@ -42,7 +42,7 @@
     {
       "glyph": "clock",
       "title": "Animacja klatek kluczowych",
-      "text": "W trybie Animuj zmiana w pozycji głowicy zapisuje klatkę kluczową. Położenie, obrót, skala, krycie, kolory wypełnienia i obrysu, szerokość obrysu, rysowanie linii i sam kształt ścieżki mogą się zmieniać, każde z własnym wygładzaniem tempa."
+      "text": "W trybie Animuj opcja Auto-klatki zapisuje w pozycji głowicy zmiany animowanych właściwości. Położenie, obrót, skala, krycie, kolory wypełnienia i obrysu, szerokość obrysu, rysowanie linii i sam kształt ścieżki mogą się zmieniać, każde z własnym wygładzaniem tempa."
     },
     {
       "glyph": "bone",
@@ -52,7 +52,7 @@
     {
       "glyph": "library",
       "title": "Biblioteka zasobów",
-      "text": "Plik › Nowy z zasobu… otwiera bibliotekę ponad 2 000 rysunków w pięciu stylach: płaskie wycinanki, linie o stałej grubości, zaokrąglona kreskówka, cieniowana grafika do gier i grafika pikselowa. Jest osiem kategorii: ludzie, zwierzęta, przedmioty, pojazdy, budynki, przyroda, symbole i kafelki. Wyszukuj, filtruj według stylu lub wyświetl zasoby **Animowane lub ze szkieletem**. Przycisk **Zasoby** wstawia rysunek jako grupę edytowalnych kształtów. Ludzie i zwierzęta mają gotowy szkielet. W panelu Kości menu **Ruch** pozwala od bieżącej pozycji odtwarzania animować chód, bieg lub siadanie. Karta **Próbki kolorów** zmienia kolor wszędzie tam, gdzie występuje w rysunku."
+      "text": "Plik › Nowy z zasobu… otwiera bibliotekę ponad 10 000 rysunków w 11 stylach i ośmiu kategoriach: ludzie, zwierzęta, przedmioty, pojazdy, budynki, przyroda, symbole i kafelki. Wyszukuj, filtruj według stylu lub wyświetl tylko zasoby **Animowane lub ze szkieletem**. Przycisk **Zasoby** wstawia rysunek jako grupę edytowalnych kształtów. Niektórzy ludzie i zwierzęta mają szkielet, więc menu **Ruch** w panelu Kości pozwala od bieżącej pozycji odtwarzania animować chód, bieg lub siadanie. Karta **Próbki kolorów** zmienia kolor wszędzie tam, gdzie rysunek używa tej próbki."
     },
     {
       "glyph": "repeat",
@@ -67,7 +67,7 @@
     {
       "glyph": "shield-check",
       "title": "Skrypty pozostają wyłączone",
-      "text": "Skrypt na najwyższym poziomie pliku SVG jest zachowywany razem z rysunkiem, ale nigdy nie jest wykonywany w edytorze. Przy zapisie lub eksporcie pojawia się o tym informacja. **Widok › Uruchom podgląd ze skryptem** odtwarza rysunek wraz ze skryptem w osobnym oknie. Podobnie jak podgląd oryginalnej animacji, okno to jest wczytywane z osobnej witryny GladOffice. Nie ma dostępu do strony edytora ani do sieci, a obrazy i czcionki wczytuje tylko z samego pliku. Przy otwieraniu rysunku edytor usuwa procedury obsługi zdarzeń i skrypty umieszczone w innych miejscach rysunku oraz informuje cię o tym."
+      "text": "Skrypt na najwyższym poziomie pliku SVG jest zachowywany razem z rysunkiem, ale nigdy nie jest wykonywany w edytorze. Przy zapisie lub eksporcie pojawia się o tym informacja. **Widok › Uruchom podgląd ze skryptem** odtwarza rysunek wraz ze skryptem w oknie dialogowym. Ten podgląd, podobnie jak podgląd oryginalnej animacji, pochodzi z osobnej witryny GladOffice. Nie ma dostępu do strony edytora ani do sieci, a obrazy i czcionki wczytuje tylko z samego pliku. Przy otwieraniu rysunku edytor usuwa procedury obsługi zdarzeń i skrypty umieszczone w innych miejscach rysunku oraz informuje cię o tym."
     },
     {
       "glyph": "file-code",

@@ -43,7 +43,7 @@
       "text": "WAV mono menjadi MP3 stereo dengan suara yang sama pada kedua kanal."
     },
     {
-      "text": "WAV dengan lebih dari dua kanal hanya mempertahankan dua kanal pertama."
+      "text": "Suara surround dicampur menjadi stereo."
     },
     {
       "text": "Kedalaman bit WAV 24-bit atau floating-point tidak terbawa: MP3 tidak memiliki kedalaman bit sendiri."

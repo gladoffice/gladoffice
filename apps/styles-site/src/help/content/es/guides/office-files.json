@@ -53,7 +53,7 @@
           "text": "Las macros de los archivos `.docm`, `.xlsm` y `.pptm` nunca se ejecutan. Si usan Guardar o Guardar como en el mismo formato compatible con macros, se conservan sin cambios."
         },
         {
-          "text": "Si guardan en cualquier otro formato, incluido PDF, se omiten. La lista de formatos muestra **Las macros no se guardan en este formato.** antes de escribir nada."
+          "text": "Los formatos `.gladdoc` y `.gladsheet` también conservan las macros. PDF las omite. La lista de formatos puede mostrar **Las macros no se guardan en este formato.**"
         }
       ]
     },

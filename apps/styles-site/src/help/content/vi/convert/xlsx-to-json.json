@@ -44,7 +44,7 @@
       "text": "Số được lưu theo giá trị, không theo cách ô hiển thị: `95.5%` thành `0.955`, và `1,200` thành `1200`."
     },
     {
-      "text": "Ngày tháng là số trong bảng tính nên được lưu thành số đó, số đếm ngày mà Excel dùng."
+      "text": "Ô định dạng ngày tháng được lưu thành văn bản, như `2024-01-02`. Số thường vẫn là số."
     },
     {
       "text": "Ô trống bị bỏ khỏi đối tượng, còn hàng trống thành `{}`. Tiêu đề trống được đặt tên bằng chữ cái cột, tiêu đề lặp được đánh số (`Name 2`)."

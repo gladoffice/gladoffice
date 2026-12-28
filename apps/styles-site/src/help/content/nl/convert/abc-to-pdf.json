@@ -53,7 +53,7 @@
       "text": "Delen uit `P:` worden achter elkaar in geschreven volgorde afgedrukt, elk met de naam in een kader. De afspeelvolgorde uit de kop, zoals `AABB`, wordt gebruikt voor afspelen, niet voor afdrukken."
     },
     {
-      "text": "Opmaakaanwijzingen (`%%…`), sleutelwoorden en regeleinden in het bestand worden genegeerd. De app deelt de muziek in op basis van de natuurlijke breedte van de maten."
+      "text": "Opmaakaanwijzingen (`%%…`) en regeleinden in het bestand worden genegeerd. De app deelt de muziek in op basis van de natuurlijke breedte van de maten."
     },
     {
       "text": "Informatievelden zoals `O:`, `R:` en `N:` worden niet afgedrukt. Vingerzettingen, rolls (`~`) en strijktekens worden weggelaten. Het rapport vermeldt beide."

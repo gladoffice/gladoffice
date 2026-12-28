@@ -47,7 +47,7 @@
   "faq": [
     {
       "q": "Vì sao thiếu một số trang?",
-      "a": "Chỉ ảnh có phần mở rộng chữ thường được dùng: `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg` và `.avif`. Trang tên `PAGE01.JPG` bị bỏ qua."
+      "a": "Kiểm tra xem tên mỗi trang có kết thúc bằng `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg`, `.jxl` hoặc `.avif` không. Chữ hoa cũng được."
     },
     {
       "q": "Tôi có thể chuyển CBR không?",

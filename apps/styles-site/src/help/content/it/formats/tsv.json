@@ -41,7 +41,7 @@
           "text": "Un `.tsv` si apre sempre usando la tabulazione come delimitatore. La codifica viene rilevata come per CSV."
         },
         {
-          "text": "Salva riscrive il file in TSV: i valori visualizzati del foglio attivo, nel set di caratteri e con i terminatori di riga che aveva il file. Un nuovo TSV è in UTF-8 con indicatore dell'ordine dei byte."
+          "text": "Salva riscrive il file in TSV: le celle non modificate come erano scritte in origine e le celle modificate come sono visualizzate, nel set di caratteri e con i terminatori di riga che aveva il file. Un nuovo TSV è in UTF-8 con indicatore dell’ordine dei byte."
         },
         {
           "text": "Un campo con tabulazione, a capo o virgolette viene racchiuso tra virgolette doppie, come in CSV."
@@ -59,7 +59,7 @@
     },
     {
       "app": "text",
-      "text": "Tramite File › Apri con › Codice e testo: modifica il testo grezzo accanto a un'anteprima tabellare delle prime 2,000 righe, legge vecchie codifiche come Windows-1252 o Shift-JIS e converte in JSON, YAML o XML con File › Salva con nome…."
+      "text": "Tramite File › Apri con › Codice e testo: modifica il testo grezzo accanto a un’anteprima tabellare di massimo 2.000 righe o 100.000 celle, legge vecchie codifiche come Windows-1252 o Shift-JIS e converte in JSON, YAML o XML con File › Salva con nome…."
     }
   ],
   "compare": {

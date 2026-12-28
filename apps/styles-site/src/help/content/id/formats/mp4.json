@@ -97,7 +97,7 @@
   "faq": [
     {
       "q": "Mengapa MP4 saya tidak dapat diputar di browser?",
-      "a": "MP4 mungkin memakai codec yang tidak dapat didekode browser, seperti H.265 (HEVC) pada beberapa browser. Aplikasi Video menampilkan \"Video ini tidak dapat diputar di browser ini\". Coba browser lain atau konversi pada perangkat yang dapat memutarnya."
+      "a": "MP4 mungkin memakai codec yang tidak dapat didekode browser, seperti H.265 (HEVC) pada beberapa browser. Anda mungkin mendengar suara tanpa gambar. Coba browser lain atau konversi pada perangkat yang dapat memutarnya."
     },
     {
       "q": "Apakah MP4 sama dengan MPEG-4?",

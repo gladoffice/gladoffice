@@ -30,7 +30,7 @@
           "text": "Aplikasi desktop memeriksa versi baru di GitHub kira-kira sekali sehari dan hanya mengirim nomor versinya. Anda bisa menonaktifkan pemeriksaan ini di **Pembaruan dan penyimpanan**."
         },
         {
-          "text": "Jika terjadi kesalahan, **Laporkan di GitHub** membuka halaman laporan yang sudah diisi di tab baru dan menyalin teks yang sama. Laporan memuat versi aplikasi, browser, bahasa, dan kesalahannya, tetapi tidak pernah memuat isi dokumen, nama file, atau kunci. Tidak ada yang dikirim sebelum Anda mengirim laporan di halaman itu."
+          "text": "Jika terjadi kesalahan, **Laporkan di GitHub** membuka halaman laporan yang sudah diisi di tab baru dan menyalin teks yang sama. Laporan memuat versi aplikasi, browser, bahasa, dan kesalahannya, tetapi tidak pernah memuat isi dokumen, nama file, atau kunci. Membuka halaman itu mengirim laporan ke GitHub melalui alamatnya. Mengirimkannya menjadikannya publik."
         },
         {
           "text": "Jika Anda menggunakan agen lokal atau prompt yang Anda salin, agen atau alat AI Anda berkomunikasi dengan penyedianya sendiri sesuai ketentuan penyedia tersebut. GladOffice tidak melihat lalu lintas itu."

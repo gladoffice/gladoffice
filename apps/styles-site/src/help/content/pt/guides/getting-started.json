@@ -15,7 +15,7 @@
           "text": "Os nomes de formato também funcionam no endereço. `/new/docx`, `/new/xlsx` e `/new/pptx` criam um documento e sugerem o formato correspondente no primeiro salvamento. `/new/md` cria um arquivo Markdown no aplicativo Código e texto."
         },
         {
-          "text": "Abra o arquivo com Ctrl+O (⌘O no Mac) ou solte-o em qualquer lugar da janela. Ele abre em uma guia própria, no aplicativo correspondente à extensão. Se você ocultar o título do Início, o botão **+** depois das guias faz a mesma coisa."
+          "text": "Abra o arquivo com Ctrl+O (⌘O no Mac) ou solte-o em qualquer lugar da janela. Ele abre em uma guia própria, no aplicativo correspondente à extensão. Você também pode abrir um arquivo pelo menu **+** depois das guias."
         },
         {
           "text": "Ctrl+K (⌘K) abre **Comandos**: você pode criar um documento de qualquer tipo, Converter em lote, abrir, salvar, mudar de guia, trocar o tema ou trocar o idioma. Nos aplicativos Documento e Planilha, Ctrl+K insere um link. Em Design, abre os comandos do próprio aplicativo."

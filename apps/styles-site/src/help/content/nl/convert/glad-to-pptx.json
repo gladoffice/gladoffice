@@ -44,7 +44,7 @@
       "text": "Een numeriek veld wordt een tekstvak met de standaardwaarde. Een berekend resultaat wordt een tekstvak met de uitkomst voor de standaardwaarden van de velden."
     },
     {
-      "text": "Andere letterdiktes dan normaal en vet worden één van die twee. Lettertypen worden niet ingebed."
+      "text": "Andere letterdiktes dan normaal en vet worden één van die twee. Lettertypen worden standaard niet ingesloten. Je kunt ze insluiten bij Opslaan als."
     },
     {
       "text": "De typemachine-animatie wordt Wissen, optellen wordt Vervagen en aanwijs- en scrolleffecten worden weggelaten."

@@ -1,8 +1,8 @@
 {
   "title": "Convertir WAV en FLAC gratuit, sans perte | GladOffice",
-  "description": "Compressez WAV en FLAC sans perte sur votre appareil, environ deux fois plus petit. Chaque échantillon gardé, 16 ou 24 bits, jusqu’à 8 canaux. Gratuit.",
+  "description": "Compressez un WAV 16 ou 24 bits en FLAC sans perte sur votre appareil. Environ deux fois plus petit, jusqu’à 8 canaux. Gratuit, sans envoi ni compte.",
   "h1": "Convertir WAV en FLAC",
-  "lead": "Réduisez vos enregistrements WAV d’environ moitié sans perdre un seul échantillon.",
+  "lead": "Réduisez vos enregistrements WAV 16 et 24 bits d’environ moitié sans perdre un seul échantillon.",
   "app": "audio",
   "why": {
     "h2": "Pourquoi convertir WAV en FLAC",
@@ -15,15 +15,15 @@
     },
     {
       "title": "Enregistrez en FLAC",
-      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Audio FLAC, 16 bits (.flac)** dans Type de fichier, puis enregistrez."
+      "text": "Choisissez Fichier › Enregistrer sous. Dans Type de fichier, choisissez selon le WAV **Audio FLAC, 16 bits (.flac)** ou **Audio FLAC, 24 bits (.flac)**, puis enregistrez."
     }
   ],
   "kept": [
     {
-      "text": "Chaque échantillon d’un WAV de 16 ou 24 bits, exactement."
+      "text": "Chaque échantillon d’un WAV de 16 ou 24 bits, si vous gardez la même profondeur de bits."
     },
     {
-      "text": "La profondeur de bits : un WAV de 16 bits donne un FLAC de 16 bits, un WAV de 24 bits un FLAC de 24 bits."
+      "text": "La profondeur de bits que vous choisissez, 16 ou 24 bits."
     },
     {
       "text": "La fréquence d’échantillonnage, quelle qu’elle soit."
@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "Un WAV de 32 bits ou à virgule flottante est écrit en FLAC de 24 bits, le maximum de l’encodeur. Le son dépassant la pleine échelle est écrêté."
+      "text": "Un WAV de 32 bits ou à virgule flottante perd de la précision même à 24 bits. Le son dépassant la pleine échelle est écrêté."
     },
     {
       "text": "Un WAV de 8 bits est écrit en FLAC de 16 bits."

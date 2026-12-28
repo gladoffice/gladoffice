@@ -53,13 +53,13 @@
       "text": "Modus, například d dórská, se zapíše s předznamenáním odpovídající durové či mollové tóniny. Noty zůstanou stejné."
     },
     {
-      "text": "Tóny černých kláves se v MusicXML zapisují s křížky, takže b vyjde jako ais. Notační programy mohou jejich zápis změnit."
+      "text": "Zápis not se řídí souborem nebo tóninou."
     },
     {
       "text": "Akordové značky se umisťují na celé doby a jejich text se zachovává podle zápisu."
     },
     {
-      "text": "Formátovací direktivy, slova pro klíče, informační pole jako `O:` a `R:`, prstoklady, ozdoby roll (`~`) a smyky se vynechají."
+      "text": "Formátovací direktivy, informační pole jako `O:` a `R:`, prstoklady, ozdoby roll (`~`) a smyky se vynechají."
     }
   ],
   "faq": [

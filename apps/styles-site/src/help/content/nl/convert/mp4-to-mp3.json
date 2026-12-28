@@ -41,7 +41,7 @@
       "text": "De MP3 wordt gecodeerd op de gekozen constante bitsnelheid. Het geluid in de video is al gecomprimeerd, dus deze tweede compressie kost wat extra detail."
     },
     {
-      "text": "Surround behoudt alleen de eerste twee kanalen, links- en rechtsvoor. Spraak in het middenkanaal van een 5.1-film gaat verloren."
+      "text": "Surroundgeluid wordt naar stereo gemixt. Spraak in het middenkanaal gaat naar beide luidsprekers."
     },
     {
       "text": "Titel, artiest en omslagafbeelding worden niet in de MP3 geschreven."

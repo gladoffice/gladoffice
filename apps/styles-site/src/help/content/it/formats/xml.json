@@ -47,7 +47,7 @@
           "text": "Commenti e istruzioni di elaborazione non vengono mantenuti in conversione. Un file non ben formato non viene convertito e la riga di stato spiega perché."
         },
         {
-          "text": "JSON, YAML, TOML, CSV e TSV possono essere salvati in XML. Un valore con una sola chiave al livello superiore diventa l'elemento radice; il resto viene racchiuso in `<root>`."
+          "text": "I file JSON, YAML, TOML, CSV e TSV possono essere salvati in XML. Un valore con una sola chiave al livello superiore che non contiene un elenco diventa l’elemento radice; il resto viene racchiuso in `<root>`."
         }
       ]
     }

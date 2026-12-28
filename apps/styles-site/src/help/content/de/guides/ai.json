@@ -18,7 +18,7 @@
         },
         {
           "title": "Verbindung testen",
-          "text": "**Verbindung testen** sendet eine kleine Anfrage und zeigt verständlich an, ob der Schlüssel funktioniert, das Modell verfügbar ist und Bilder lesen kann."
+          "text": "**Verbindung testen** sendet eine kleine Anfrage, manchmal zwei. Damit werden Schlüssel und Modell geprüft, und Sie erfahren möglicherweise auch, ob das Modell Bilder lesen kann."
         },
         {
           "title": "Entscheiden, ob der Schlüssel gespeichert werden soll",
@@ -53,7 +53,7 @@
     {
       "h2": "Welche Daten wann gesendet werden",
       "paragraphs": [
-        "Nur **Senden** im KI-Panel und **Verbindung testen** kontaktieren Ihren Anbieter, direkt von Ihrem Gerät aus. Beim Öffnen des Panels, dem Wechseln von Tabs oder dem Ändern der Sprache wird nichts gesendet. Der Anbieter kann jede Anfrage berechnen."
+        "**Senden** im KI-Panel, **Verbindung testen** und **Diese Einstellungen verwenden** kontaktieren Ihren Anbieter, direkt von Ihrem Gerät aus. Beim Öffnen des Panels, beim Wechseln von Tabs oder beim Ändern der Sprache wird nichts gesendet. Der Anbieter kann jede Anfrage berechnen."
       ],
       "list": [
         {

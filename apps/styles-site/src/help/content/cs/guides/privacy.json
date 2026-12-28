@@ -30,7 +30,7 @@
           "text": "Počítačová aplikace zhruba jednou denně ověřuje na GitHubu, zda je k dispozici nová verze. Odesílá přitom jen číslo své verze. Kontrolu můžete vypnout v části **Aktualizace a úložiště**."
         },
         {
-          "text": "Pokud dojde k chybě, tlačítko **Nahlásit na GitHubu** otevře na nové kartě předvyplněný formulář hlášení a zkopíruje stejný text. V hlášení je verze aplikace, prohlížeč, jazyk a chyba. Nikdy neobsahuje obsah dokumentů, názvy souborů ani klíče. Nic se neodešle, dokud hlášení na GitHubu neodešlete."
+          "text": "Pokud dojde k chybě, tlačítko **Nahlásit na GitHubu** otevře na nové kartě předvyplněný formulář hlášení a zkopíruje stejný text. V hlášení je verze aplikace, prohlížeč, jazyk a chyba, nikdy obsah dokumentů, názvy souborů ani klíče. Otevřením stránky se hlášení odešle na GitHub v adrese. Odesláním hlášení se stane veřejným."
         },
         {
           "text": "Když použijete místního agenta nebo zkopírovaný pokyn, váš agent nebo nástroj AI komunikuje se svým poskytovatelem podle podmínek tohoto poskytovatele. GladOffice tuto komunikaci nevidí."

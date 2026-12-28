@@ -40,7 +40,7 @@
   ],
   "changes": [
     {
-      "text": "Vengono scritte solo cinque intestazioni. Ccn, Reply-To, Message-ID e la conversazione di risposta non vengono trasferiti."
+      "text": "Vengono copiate fino a cinque intestazioni del messaggio. Ccn, Reply-To, Message-ID e la conversazione di risposta non vengono trasferiti."
     },
     {
       "text": "Dati esclusivi di Outlook come categorie, contrassegni e date di completamento non vengono conservati."

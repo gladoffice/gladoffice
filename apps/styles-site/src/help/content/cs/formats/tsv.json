@@ -41,7 +41,7 @@
           "text": "Soubor `.tsv` se vždy otevírá s tabulátorem jako oddělovačem. Znaková sada se zjišťuje stejně jako u CSV."
         },
         {
-          "text": "Uložit zapíše soubor zpět jako TSV: zobrazené hodnoty aktivního listu ve znakové sadě a s konci řádků, které soubor měl. Nový TSV je v UTF-8 se značkou pořadí bajtů."
+          "text": "Uložit zapíše soubor zpět jako TSV: nezměněné buňky tak, jak byly zapsány, a upravené tak, jak se zobrazují, ve znakové sadě a s konci řádků, které soubor měl. Nový TSV je v UTF-8 se značkou pořadí bajtů."
         },
         {
           "text": "Pole obsahující tabulátor, zalomení řádku či uvozovku se uzavře do dvojitých uvozovek jako v CSV."
@@ -59,7 +59,7 @@
     },
     {
       "app": "text",
-      "text": "Přes Soubor › Otevřít v editoru editoru › Kód a text: upravuje surový text vedle tabulkového náhledu prvních 2 000 řádků, čte starší kódování jako Windows-1252 či Shift-JIS a převádí na JSON, YAML či XML přes Soubor › Uložit jako…."
+      "text": "Přes Soubor › Otevřít v editoru › Kód a text: upravuje surový text vedle tabulkového náhledu až 2000 řádků nebo 100 000 buněk, čte starší kódování jako Windows-1252 či Shift-JIS a převádí na JSON, YAML či XML přes Soubor › Uložit jako…."
     }
   ],
   "compare": {

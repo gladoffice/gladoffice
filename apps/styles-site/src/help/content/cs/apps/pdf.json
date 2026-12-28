@@ -91,7 +91,7 @@
     {
       "h2": "Ukládání a export",
       "paragraphs": [
-        "**Do Wordu** a **Do PowerPointu** nejprve rozpoznají text dočasné kopie každé stránky bez textu v jazyce rozhraní a v angličtině při 300 dpi. Rozpoznaná slova v novém souboru nahradí obrázky příslušné stránky. Vaše PDF se nezmění. **Do Excelu** zachová naskenované stránky tak, jak jsou.",
+        "**Do Wordu** a **Do PowerPointu** nejprve rozpoznají text dočasné kopie každé stránky, která má obrázek, ale žádný text, v jazyce rozhraní a v angličtině při 300 dpi. Rozpoznaná slova v novém souboru nahradí obrázky a kresby na příslušné stránce. Vaše PDF se nezmění. **Do Excelu** zachová naskenované stránky tak, jak jsou.",
         "Převod nemůže číst písma nainstalovaná na vašem zařízení. V novém souboru proto použije názvy běžných písem pro Windows a Mac a řádky se mohou zalamovat jinde."
       ]
     },
@@ -131,7 +131,7 @@
     },
     {
       "q": "Je začernění bezpečná?",
-      "a": "Ano. Začernění odstraní text a obrázky pod černým obdélníkem ze samotného souboru, nejen je zakryje. Ověřit to můžete vyhledáním odstraněných slov v uloženém PDF. Záložky, vlastnosti dokumentu a přiložené soubory se nemění; po **Použít** zpráva vyjmenuje místa, která slova stále obsahují nebo která nešlo prohledat. Stránka, na které se označení dotýká něčeho víc než prostého textu a čar, se změní na obrázek. Jedna stopa zůstat může: písmo uvnitř PDF si uchovává tvary všech písmen, se kterými bylo vloženo, takže kdo soubor zkoumá, může zjistit, která písmena odstraněný text používal, ale ne slova."
+      "a": "Ano. Začernění odstraní text a obrázky pod černým obdélníkem ze samotného souboru, nejen je zakryje. Uložené PDF si prohlédněte. Samotné hledání nenajde slova v obrázcích. Záložky, vlastnosti dokumentu a přiložené soubory se nemění; po **Použít** zpráva vypíše nalezené shody a upozorní na některá místa, která nešlo prohledat. Stránka, na které se označení dotýká něčeho víc než prostého textu a čar, se změní na obrázek. Jedna stopa zůstat může: písmo uvnitř PDF si uchovává tvary všech písmen, se kterými bylo vloženo, takže kdo soubor zkoumá, může zjistit, která písmena odstraněný text používal, ale ne slova."
     },
     {
       "q": "Je podpis vložený příkazem Podepsat digitálním podpisem?",

@@ -49,7 +49,7 @@
       "h2": "Qué hace Imagen con HEIC",
       "list": [
         {
-          "text": "Abre la imagen principal a tamaño completo, hasta 4096 px en el lado mayor, con mosaicos unidos y rotación, reflejo y recorte aplicados."
+          "text": "Abre la imagen principal con los mosaicos unidos y la rotación, el reflejo y el recorte de la foto aplicados. Límites de tamaño en Chrome y Edge de escritorio: 8192 px por lado, 50 megapíxeles en total. En los demás casos: 4096 px por lado."
         },
         {
           "text": "No escribe HEIC. Guardar escribe un PNG junto al original; Archivo › Guardar como… ofrece JPEG y otros formatos."

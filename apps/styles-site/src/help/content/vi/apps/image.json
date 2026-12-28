@@ -11,11 +11,11 @@
     },
     {
       "label": "Ảnh lớn nhất",
-      "text": "Cạnh dài 4096 px. Ảnh lớn hơn được thu nhỏ khi mở."
+      "text": "Chrome và Edge trên máy tính cho phép tối đa 8192 px mỗi cạnh và tổng cộng 50 megapixel. Ở nơi khác, giới hạn là 4096 px mỗi cạnh. Ảnh lớn hơn được thu nhỏ khi mở."
     },
     {
       "label": "Ảnh mới",
-      "text": "Trên thẻ khởi tạo, hãy đặt chiều rộng và chiều cao (tối đa 4096 px, hoặc chọn một trong năm thiết lập sẵn), rồi chọn nền trắng hoặc trong suốt."
+      "text": "Trên thẻ khởi tạo, hãy đặt chiều rộng và chiều cao (trong giới hạn nêu trên, hoặc chọn một trong năm thiết lập sẵn), rồi chọn nền trắng hoặc trong suốt."
     },
     {
       "label": "Thu phóng",
@@ -134,19 +134,19 @@
           "text": "[JPEG](formats/jpg), [WebP](formats/webp) và [AVIF](formats/avif) có mức Chất lượng từ 1 đến 100, mặc định là 90, riêng AVIF là 60. JPEG được ghi trên nền trắng vì không hỗ trợ độ trong suốt. WebP còn có tùy chọn **Không mất dữ liệu**."
         },
         {
-          "text": "Trên mọi trình duyệt, GladOffice dùng bộ mã hóa riêng để ghi AVIF và để ghi WebP ở chế độ không mất dữ liệu. WebP có mất dữ liệu dùng bộ mã hóa của trình duyệt."
+          "text": "Trên mọi trình duyệt, AVIF và WebP không mất dữ liệu được ghi bằng bộ mã hóa tích hợp. WebP có mất dữ liệu dùng bộ mã hóa của trình duyệt."
         },
         {
-          "text": "[PSD](formats/psd) lưu lại tất cả các thành phần này: văn bản dưới dạng lớp văn bản Photoshop, hình dạng dưới dạng lớp hình dạng vectơ, kèm một bản gộp lớp cho các chương trình khác. Bóng đổ của văn bản chỉ được lưu trong các điểm ảnh của văn bản, nên khi mở lại, bạn không còn tùy chọn chỉnh bóng đổ. Ngoài PSD và GIF, các định dạng đều gộp các lớp và lưu ảnh đúng như bạn thấy."
+          "text": "[PSD](formats/psd) lưu lại tất cả các thành phần này: văn bản dưới dạng lớp văn bản Photoshop, hình dạng dưới dạng lớp hình dạng vectơ, kèm một bản gộp lớp cho các chương trình khác. Bóng đổ của văn bản chỉ được lưu trong các điểm ảnh của văn bản, nên khi mở lại, bạn không còn tùy chọn chỉnh bóng đổ. GIF, PNG và WebP giữ được ảnh động. Các định dạng khác gộp các lớp ảnh."
         },
         {
-          "text": "[GIF](formats/gif) giữ thời lượng từng khung và số lần lặp của ảnh động. Mỗi khung dùng từ 16 đến 256 màu, có thể bật phối màu (dithering). Ảnh có các lớp thông thường trở thành GIF lặp, mỗi lớp đang hiện là một khung. Tệp › Xuất các lớp thành hình ảnh… lưu mỗi lớp thành một PNG trong cùng một tệp ZIP."
+          "text": "[GIF](formats/gif) giữ thời lượng từng khung và số lần lặp của ảnh động. Mỗi khung dùng từ 16 đến 256 màu, có thể bật phối màu (dithering). Lưu GIF tĩnh sẽ gộp các lớp, trừ khi bạn đặt thời lượng khung. Tệp › Xuất các lớp thành hình ảnh… lưu mỗi lớp ảnh thành một PNG trong cùng một tệp ZIP."
         },
         {
           "text": "[TIFF](formats/tiff) không được nén trừ khi bạn chọn LZW hoặc Deflate trong **Nén**."
         },
         {
-          "text": "[ICO](formats/ico) chứa ảnh ở 16, 32, 48 và 256 px, mỗi ảnh vừa một hình vuông. [BMP](formats/bmp) là 32-bit và không nén. TGA là 32-bit, hoặc 24-bit nếu không có độ trong suốt, mã hóa theo độ dài chuỗi."
+          "text": "Theo mặc định, [ICO](formats/ico) chứa ảnh ở 16, 32, 48 và 256 px, mỗi ảnh vừa một hình vuông. [BMP](formats/bmp) là 32-bit và không nén. TGA là 32-bit, hoặc 24-bit nếu không có độ trong suốt, mã hóa theo độ dài chuỗi."
         }
       ]
     },
@@ -162,7 +162,7 @@
       "h2": "Hỗ trợ trình duyệt",
       "list": [
         {
-          "text": "HEIC mở trong Safari, và Chrome hoặc Edge trên Windows hay macOS. Firefox và hầu hết trình duyệt Linux không mở được."
+          "text": "HEIC mở trong Safari, và trong Chrome hoặc Edge trên Windows hay macOS có hỗ trợ HEVC. Firefox và hầu hết trình duyệt Linux không mở được."
         },
         {
           "text": "Safari không có bộ mã hóa WebP, nên Lưu dưới dạng không liệt kê WebP. WebP đã chỉnh sửa sẽ được lưu thành PNG bên cạnh tệp gốc."
@@ -205,7 +205,7 @@
   "faq": [
     {
       "q": "Lấp đầy bằng AI, Xóa nền và Nhận dạng văn bản tải những tệp nào, từ đâu?",
-      "a": "Mỗi công cụ tải tệp của mình một lần từ trang web của GladOffice khi dùng lần đầu, rồi lưu trên thiết bị để dùng không cần mạng. Xóa chỉ với một lần nhấp tải khoảng 5 MB (mô hình U²-Net 2,4 MB và môi trường chạy). Lấp đầy bằng AI tải khoảng 14 MB cho mô hình MI-GAN và cùng môi trường chạy. Nhận dạng văn bản tải bộ nhận dạng và tệp ngôn ngữ đã chọn, mỗi tệp khoảng 0,4 đến 3 MB. Thanh tiến trình cho biết quá trình tải."
+      "a": "Mỗi công cụ tải tệp của mình một lần từ trang web của GladOffice khi dùng lần đầu, rồi lưu trên thiết bị để dùng không cần mạng. Xóa bằng một lần nhấp tải khoảng 5 hoặc 7 MB (mô hình U²-Net 2,4 MB và môi trường chạy). Lấp đầy bằng AI tải khoảng 14 MB cho mô hình MI-GAN và cùng môi trường chạy. Nhận dạng văn bản tải bộ nhận dạng cùng tệp ngôn ngữ cho tiếng Anh và ngôn ngữ bạn chọn. Thanh tiến trình cho biết quá trình tải."
     },
     {
       "q": "Các công cụ AI có cần khóa của nhà cung cấp AI không?",

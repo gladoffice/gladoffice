@@ -37,7 +37,7 @@
           "text": "L'[app E-book](apps/ebook) mostra un'immagine per pagina, in ordine di nome trattando i numeri come numeri, così `page2` viene prima di `page10`."
         },
         {
-          "text": "Le pagine possono essere JPEG, PNG, GIF, BMP, WebP, SVG o AVIF. Le estensioni sono confrontate in minuscolo, quindi un'immagine chiamata `PAGE01.JPG` viene ignorata."
+          "text": "Le pagine possono essere JPEG, PNG, GIF, BMP, WebP, SVG, JPEG XL o AVIF. Funzionano anche le estensioni maiuscole come `PAGE01.JPG`."
         },
         {
           "text": "La prima pagina è la copertina e il nome del file è il titolo. `ComicInfo.xml` non viene letto."

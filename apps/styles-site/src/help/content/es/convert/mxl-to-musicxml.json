@@ -15,7 +15,7 @@
     },
     {
       "title": "Comprueba el informe",
-      "text": "El **Informe de conversión** enumera lo que no se pudo conservar, como la digitación."
+      "text": "El **Informe de conversión** puede enumerar marcas que se conservan para la exportación, como la digitación."
     },
     {
       "title": "Exporta MusicXML",
@@ -41,16 +41,16 @@
       "text": "El archivo se vuelve a escribir como MusicXML 4.0, no se copia del archivo comprimido."
     },
     {
-      "text": "No se vuelven a escribir el diseño de página, saltos de sistema, direcciones de plica, barras de unión, fuentes, colores ni claves del original."
+      "text": "No se vuelven a escribir el diseño de página, los saltos de sistema, las direcciones de plica, las barras de unión, las fuentes ni los colores del original."
     },
     {
       "text": "Una parte con varios pentagramas, como piano, vuelve como una parte por pentagrama."
     },
     {
-      "text": "Las notas de tecla negra se escriben como sostenidos, por lo que si bemol sale como la sostenido."
+      "text": "La grafía de las notas sigue la del archivo o la tonalidad."
     },
     {
-      "text": "Se omiten digitación, glissando y otras marcas que la aplicación no admite."
+      "text": "La digitación y el glissando se conservan para la exportación a MusicXML."
     },
     {
       "text": "No se conservan imágenes ni otros archivos adicionales del archivo comprimido."

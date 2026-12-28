@@ -44,13 +44,13 @@
       "text": "Das Layout ist neu: Seiten- und Systemumbrüche, Abstände, Schriften und Farben der Datei werden nicht verwendet."
     },
     {
-      "text": "Schlüssel folgen den Noten jedes Systems; Hälse und Balken werden von der App gezeichnet."
+      "text": "Die App verwendet den ersten Schlüssel jedes Systems oder wählt einen anhand der Noten. Sie zeichnet die Hälse und Balken."
     },
     {
-      "text": "Die Notenschreibweise folgt der Tonart. Eine enharmonische Schreibweise wie Ges in einer Kreuztonart wird daher als Fis gedruckt."
+      "text": "Die Schreibweise der Noten folgt der Datei oder der Tonart."
     },
     {
-      "text": "Fingersätze, Glissando und seltenere Verzierungen entfallen. Der Bericht nennt die Stellen."
+      "text": "Fingersätze und Glissando bleiben für den MusicXML-Export erhalten, erscheinen aber nicht im PDF."
     }
   ],
   "sections": [

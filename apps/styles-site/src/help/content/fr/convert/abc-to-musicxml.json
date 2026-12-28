@@ -53,13 +53,13 @@
       "text": "Un mode comme ré dorien reçoit l’armure de la tonalité majeure ou mineure correspondante. Les notes restent identiques."
     },
     {
-      "text": "Les notes des touches noires sont écrites avec des dièses dans le MusicXML : un si bémol devient donc un la dièse. Les logiciels de notation peuvent les réécrire."
+      "text": "La graphie des notes suit le fichier ou la tonalité."
     },
     {
       "text": "Les symboles d’accords sont placés sur des temps entiers et leur texte reste tel qu’il a été écrit."
     },
     {
-      "text": "Les directives de mise en forme, mots de clef, champs d’information tels que `O:` et `R:`, doigtés, roulements (`~`) et indications d’archet sont omis."
+      "text": "Les directives de mise en forme, les champs d’information tels que `O:` et `R:`, les doigtés, les roulements (`~`) et les indications d’archet sont omis."
     }
   ],
   "faq": [

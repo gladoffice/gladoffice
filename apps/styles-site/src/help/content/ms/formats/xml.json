@@ -47,7 +47,7 @@
           "text": "Komen dan arahan pemprosesan tidak dikekalkan dalam penukaran. Fail yang tidak terbentuk dengan betul tidak ditukar, dan baris status menyatakan sebabnya."
         },
         {
-          "text": "Fail JSON, YAML, TOML, CSV dan TSV boleh disimpan sebagai XML. Nilai dengan satu kunci aras teratas menjadi unsur akar; yang lain dibungkus dalam `<root>`."
+          "text": "Fail JSON, YAML, TOML, CSV dan TSV boleh disimpan sebagai XML. Nilai dengan satu kunci aras teratas yang tidak mengandungi senarai menjadi unsur akar; yang lain dibungkus dalam `<root>`."
         }
       ]
     }

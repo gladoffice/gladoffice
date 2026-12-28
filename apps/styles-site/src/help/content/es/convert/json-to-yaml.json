@@ -47,7 +47,7 @@
       "text": "Textos como `yes` y fechas como `2024-01-02` se escriben sin comillas. Los lectores YAML 1.2 los leen como texto, pero los YAML 1.1, como PyYAML, leen `yes` como verdadero y la fecha como fecha."
     },
     {
-      "text": "Los enteros de más de 15 o 16 dígitos pierden sus últimos dígitos porque el JSON se lee como números JavaScript."
+      "text": "Los números enteros largos conservan sus dígitos."
     },
     {
       "text": "El archivo se escribe como UTF-8 con finales de línea LF."

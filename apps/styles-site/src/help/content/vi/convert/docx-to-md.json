@@ -44,7 +44,7 @@
       "text": "Phông, màu, cỡ, bố trí trang, đầu và chân trang không được giữ: Markdown không có chỗ cho chúng."
     },
     {
-      "text": "Bảng có ô gộp hoặc ô chứa nhiều đoạn thành bảng Markdown đơn giản: ô không còn gộp, chỉ giữ đoạn đầu mỗi ô. Thông báo sau khi lưu nêu tên bảng."
+      "text": "Bảng có ô gộp hoặc ô chứa nhiều đoạn thành bảng Markdown đơn giản: ô không còn gộp và các đoạn trong mỗi ô được nối bằng dấu cách. Thông báo sau khi lưu nêu tên bảng."
     },
     {
       "text": "Ảnh Markdown không thể nhúng thành văn bản thay thế; ghi chú sẽ nêu rõ."
@@ -57,7 +57,7 @@
     {
       "h2": "Tiếp tục làm việc với Markdown",
       "paragraphs": [
-        "Sau Lưu dưới dạng, tài liệu Word vẫn ở trong thẻ của nó; tệp `.md` là một bản sao riêng. Để tiếp tục làm việc với Markdown, mở bản sao đó bằng Tệp › Mở…: ứng dụng Tài liệu sửa bản sao như tài liệu có định dạng, và mỗi lần Lưu đều ghi Markdown. Muốn xem và sửa mã nguồn, mở bản sao trong [Mã và văn bản](apps/text)."
+        "Sau Lưu dưới dạng, tài liệu Word vẫn ở trong thẻ của nó; tệp `.md` là một bản sao riêng. Để tiếp tục làm việc với Markdown, mở bản sao đó bằng Tệp › Mở bằng › Tài liệu. Bản sao được sửa như tài liệu có định dạng, và mỗi lần Lưu đều ghi Markdown. Muốn xem và sửa mã nguồn, mở bản sao trong [Mã và văn bản](apps/text)."
       ]
     }
   ],

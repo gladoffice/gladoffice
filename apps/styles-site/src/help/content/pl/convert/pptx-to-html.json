@@ -55,10 +55,10 @@
       "h2": "Prezentowanie pliku HTML",
       "list": [
         {
-          "text": "Następny slajd: strzałka w prawo, Space, Page Down, Enter lub kliknięcie po prawej stronie."
+          "text": "Następna animacja lub slajd: strzałka w prawo, Space, Page Down, Enter lub kliknięcie w prawych 70% strony."
         },
         {
-          "text": "Poprzedni slajd: strzałka w lewo, Page Up, Backspace lub kliknięcie po lewej stronie."
+          "text": "Poprzedni slajd: strzałka w lewo, Page Up, Backspace lub kliknięcie w lewych 30% strony."
         },
         {
           "text": "Pierwszy i ostatni slajd: Home i End. Pełny ekran: F."

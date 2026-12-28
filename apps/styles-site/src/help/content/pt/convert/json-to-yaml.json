@@ -47,7 +47,7 @@
       "text": "Texto como `yes` e datas como `2024-01-02` são gravados sem aspas. Leitores YAML 1.2 os leem como texto, mas leitores YAML 1.1 como PyYAML leem `yes` como verdadeiro e a data como data."
     },
     {
-      "text": "Números inteiros com mais de 15 ou 16 dígitos perdem os últimos dígitos, pois o JSON é lido como números JavaScript."
+      "text": "Números inteiros longos mantêm os dígitos."
     },
     {
       "text": "O arquivo é gravado em UTF-8 com fins de linha LF."

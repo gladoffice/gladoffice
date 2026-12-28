@@ -44,7 +44,7 @@
       "text": "O conversor ainda não lista o que não foi preservado, então confira o documento antes de enviá-lo."
     },
     {
-      "text": "As macros não são preservadas, pois um DOCX não pode contê-las. Salve como Documento Habilitado para Macro do Word (.docm) se precisar de um tipo de arquivo que as aceite."
+      "text": "As macros se perdem ao abrir o DOC. Salvar como Documento Habilitado para Macro do Word (.docm) não as traz de volta."
     },
     {
       "text": "A aba do `.doc` mantém o histórico de desfazer; o `.docx` abre sem histórico."

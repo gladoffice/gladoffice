@@ -48,7 +48,7 @@
     {
       "h2": "Zachování formátu ODS",
       "paragraphs": [
-        "Můžete také upravit `.ods` a uložit ho jako `.ods`: příkaz Uložit zapíše formát zpět pomocí stejného převodníku. Po Uložit jako `.xlsx` karta pracuje s novým souborem a dál ukládá `.xlsx`."
+        "Můžete také upravit `.ods` a uložit ho jako `.ods`: příkaz Uložit zapíše formát zpět pomocí stejného převodníku. Uložit jako zapíše kopii. Uložit dál aktualizuje původní ODS."
       ]
     }
   ],

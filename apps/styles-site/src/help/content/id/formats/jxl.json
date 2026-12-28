@@ -51,7 +51,7 @@
           "text": "GladOffice tidak menyertakan dekoder JPEG XL sendiri agar ukuran aplikasi tetap kecil."
         },
         {
-          "text": "Aplikasi tidak menulis JPEG XL. Simpan membuat PNG di folder yang sama dengan berkas asli. File › Simpan Sebagai menawarkan JPEG, AVIF, dan format gambar lainnya, tetapi tidak menawarkan WebP karena Safari tidak bisa menulisnya."
+          "text": "Aplikasi tidak menulis JPEG XL. Simpan membuat PNG di folder yang sama dengan berkas asli. File › Simpan Sebagai menawarkan JPEG, AVIF, dan format gambar lainnya. WebP tersedia jika browser Anda dapat menulisnya."
         },
         {
           "text": "Untuk JPEG XL beranimasi, hanya bingkai pertama yang dibuka, dengan 8 bit per kanal."

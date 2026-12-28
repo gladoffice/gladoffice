@@ -41,7 +41,7 @@
       "text": "MP3 používá zvolený konstantní datový tok. Zvuk videa je už komprimovaný, takže druhá komprese způsobí další mírnou ztrátu kvality."
     },
     {
-      "text": "Prostorový zvuk si zachová jen první dva kanály, přední levý a pravý. Řeč ve středovém kanálu filmu 5.1 se ztratí."
+      "text": "Prostorový zvuk se smíchá do stereo. Řeč ze středového kanálu jde do obou reproduktorů."
     },
     {
       "text": "Název, interpret a obrázek obalu se do MP3 nezapisují."

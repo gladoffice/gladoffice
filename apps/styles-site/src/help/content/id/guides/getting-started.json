@@ -15,7 +15,7 @@
           "text": "Nama format juga bisa digunakan dalam alamat. `/new/docx`, `/new/xlsx`, dan `/new/pptx` membuat dokumen yang menawarkan format tersebut saat pertama kali disimpan. `/new/md` membuat file Markdown di Kode dan Teks."
         },
         {
-          "text": "Buka file dengan Ctrl+O (⌘O di Mac) atau seret dan lepaskan di mana saja dalam jendela. File terbuka di tab tersendiri dalam aplikasi yang sesuai dengan ekstensi file. Jika judul Beranda disembunyikan, tombol **+** setelah deretan tab melakukan hal yang sama."
+          "text": "Buka file dengan Ctrl+O (⌘O di Mac) atau seret dan lepaskan di mana saja dalam jendela. File terbuka di tab tersendiri dalam aplikasi yang sesuai dengan ekstensi file. Anda juga bisa membuka file dari menu **+** setelah deretan tab."
         },
         {
           "text": "Ctrl+K (⌘K) membuka **Perintah** untuk membuat dokumen baru dari tiap jenis, Konversi massal, membuka atau menyimpan file, berpindah tab, serta mengganti tema dan bahasa. Di Dokumen dan Spreadsheet, Ctrl+K menyisipkan tautan. Di Desain, pintasan itu membuka perintah khusus Desain."

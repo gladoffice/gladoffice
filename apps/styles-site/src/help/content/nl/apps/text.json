@@ -1,6 +1,6 @@
 {
   "title": "Gratis tekst- en code-editor met Markdown-voorbeeld | GladOffice",
-  "description": "Bewerk Markdown, HTML, JSON, YAML, Python en andere tekst in je browser. Livevoorbeeld, Word- en EPUB-export, elke codering. Zonder upload of account.",
+  "description": "Bewerk Markdown, HTML, JSON, YAML, Python en andere tekst in je browser. Livevoorbeeld, Word- en EPUB-export, vele coderingen. Zonder upload of account.",
   "h1": "Bewerk tekst, Markdown en code in je browser",
   "lead": "Open elk tekstbestand, bekijk opgemaakte Markdown en HTML naast de broncode en exporteer Markdown naar Word of EPUB.",
   "fan": ["html", "txt", "md", "json", "py"],
@@ -11,7 +11,7 @@
     },
     {
       "label": "Opent ook",
-      "text": "Elk ander bestand waarvan de bytes tekst zijn, ongeacht de naam"
+      "text": "Tekstbestanden met een onbekende extensie"
     }
   ],
   "features": [
@@ -38,12 +38,12 @@
     {
       "glyph": "table",
       "title": "CSV en TSV als tabel",
-      "text": "Open hier een CSV of TSV in plaats van in Spreadsheet om de ruwe tekst met een tabelvoorbeeld te bewerken: de eerste 2,000 rijen, de eerste rij als kop, velden tussen aanhalingstekens en CSV met puntkomma's."
+      "text": "Open hier een CSV- of TSV-bestand in plaats van in de app Spreadsheet om de ruwe tekst met een tabelvoorbeeld te bewerken: tot 2.000 rijen of 100.000 cellen. De eerste rij is de kop. Velden tussen aanhalingstekens en CSV met puntkomma's werken ook."
     },
     {
       "glyph": "file-down",
       "title": "Markdown en HTML naar Word, Markdown naar EPUB",
-      "text": "Bestand › Exporteren als Word… maakt van Markdown of HTML een `.docx` met bewerkbare vergelijkingen en diagrammen als afbeeldingen. Bestand › Exporteren als EPUB… maakt een e-book van hetzelfde bestand."
+      "text": "Bestand › Exporteren als Word… maakt van Markdown of HTML een `.docx`. Vergelijkingen uit Markdown blijven bewerkbaar en diagrammen worden afbeeldingen. Bestand › Exporteren als EPUB… maakt een e-book van Markdown."
     },
     {
       "glyph": "arrow-left-right",
@@ -68,7 +68,7 @@
     {
       "glyph": "printer",
       "title": "Afdrukken en opslaan als PDF",
-      "text": "Bestand › Afdrukken… drukt het gerenderde voorbeeld van Markdown, HTML en SVG af. Bij andere bestanden drukt het de tekst zelf af. In het afdrukvenster van je browser kun je ook kiezen voor opslaan als PDF."
+      "text": "Bestand › Afdrukken… drukt het gerenderde voorbeeld van Markdown, HTML en SVG af, de hele tabel bij CSV en TSV, of de tekst zelf bij andere bestanden. In het afdrukvenster van je browser kun je kiezen voor opslaan als PDF."
     },
     {
       "glyph": "file-check",
@@ -86,7 +86,7 @@
       "h2": "Met andere apps",
       "paragraphs": [
         "Markdown en HTML openen eerst hier. Bestand › Openen met › Document opent hetzelfde bestand in de [app Document](apps/doc), waar Markdown als opgemaakt document wordt bewerkt en als Markdown terug wordt opgeslagen. CSV en TSV openen eerst in de [app Spreadsheet](apps/sheet); Openen met › Code en tekst toont hun tekst. GladOffice onthoudt je keuze per formaat.",
-        "Platte tekst, JSON, code en de andere tekstformaten openen alleen hier."
+        "Openen met biedt ook Document voor `.txt` en Spreadsheet voor `.json`."
       ]
     },
     {

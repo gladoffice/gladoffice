@@ -19,7 +19,7 @@
     },
     {
       "title": "Enregistrez le fichier",
-      "text": "Choisissez où l’enregistrer. La première fois, le convertisseur est téléchargé (environ 35 Mo). L’onglet travaille ensuite sur le `.xls`, et Enregistrer continue d’écrire du `.xls`."
+      "text": "Choisissez où l’enregistrer. La première fois, le convertisseur est téléchargé (environ 35 Mo). Enregistrer sous écrit une copie. Enregistrer continue de mettre à jour le XLSX d’origine."
     }
   ],
   "kept": [

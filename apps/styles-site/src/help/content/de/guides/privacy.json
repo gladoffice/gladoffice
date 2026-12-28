@@ -30,7 +30,7 @@
           "text": "Die Desktop-App prüft ungefähr einmal täglich auf GitHub, ob es eine neue Version gibt. Sie sendet dabei nur ihre Versionsnummer. Unter **Updates und Speicher** können Sie die Prüfung abschalten."
         },
         {
-          "text": "Nach einem Fehler öffnet **Auf GitHub melden** eine vorausgefüllte Meldeseite in einem neuen Tab und kopiert denselben Text. Darin stehen die App-Version, der Browser, die Sprache und der Fehler, aber nie Dokumentinhalte, Dateinamen oder Schlüssel. Es wird erst etwas gesendet, wenn Sie die Meldung auf GitHub absenden."
+          "text": "Nach einem Fehler öffnet **Auf GitHub melden** eine ausgefüllte Meldeseite in einem neuen Tab und kopiert denselben Text. Darin stehen die App-Version, der Browser, die Sprache und der Fehler, aber nie Dokumentinhalte, Dateinamen oder Schlüssel. Beim Öffnen der Seite wird der Bericht in der Adresse an GitHub gesendet. Mit dem Absenden wird er öffentlich."
         },
         {
           "text": "Wenn Sie einen lokalen Agenten oder die kopierte Eingabeaufforderung nutzen, kommuniziert Ihr Agent oder KI-Werkzeug mit dem jeweiligen Anbieter zu dessen Bedingungen. GladOffice hat keinen Einblick in diesen Datenverkehr."

@@ -71,7 +71,7 @@
       "h2": "Ograniczenia",
       "list": [
         {
-          "text": "Archiwa RAR. Aplikacja wyświetla komunikat „Archiwa RAR nie są obsługiwane.” Nie otwiera też komiksów w RAR (`.cbr`)."
+          "text": "Archiwów RAR ani komiksów w RAR (`.cbr`) nie można rozpakować."
         },
         {
           "text": "Archiwa zaszyfrowane: ZIP z zaszyfrowanym plikiem (klasyczne szyfrowanie ZIP lub WinZip AES) i 7z z AES, niezależnie od ukrycia nazw plików. Nie ma pytania o hasło; aplikacja wyświetla komunikat „To archiwum jest zaszyfrowane i nie można go otworzyć.”"
@@ -94,7 +94,7 @@
   "faq": [
     {
       "q": "Dlaczego niektóre nazwy plików mają dziwne znaki?",
-      "a": "ZIP bez oznaczenia nazw jako UTF-8 jest odczytywany jako UTF-8, gdy pozwalają na to bajty, a w przeciwnym razie jako Latin-1. Nazwy zapisane w innej stronie kodowej, np. przez starsze chińskie lub rosyjskie narzędzia Windows, mogą wtedy mieć błędne znaki."
+      "a": "W archiwach ZIP, których nazwy nie mają oznaczonego kodowania, aplikacja najpierw próbuje UTF-8, a potem zgaduje kodowanie. Nazwy zapisane w innej stronie kodowej, np. przez starsze chińskie lub rosyjskie narzędzia Windows, mogą wtedy mieć błędne znaki."
     },
     {
       "q": "Czy mogę dodawać pliki do archiwum lub je usuwać?",

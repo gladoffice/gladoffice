@@ -19,7 +19,7 @@
     },
     {
       "title": "Zapisz plik",
-      "text": "Wybierz miejsce zapisu. Za pierwszym razem pobiera się konwerter (około 35 MB). Karta pracuje potem na `.ods`, a Zapisz nadal zapisuje `.ods`."
+      "text": "Wybierz miejsce zapisu. Za pierwszym razem pobiera się konwerter (około 35 MB). Zapisz jako zapisuje kopię. Zapisz nadal aktualizuje oryginalny XLSX."
     }
   ],
   "kept": [

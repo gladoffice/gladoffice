@@ -33,7 +33,7 @@
     {
       "glyph": "image-minus",
       "title": "Alih keluar latar belakang imej",
-      "text": "**Alih keluar latar belakang** pada bar alat imej atau menu klik kanan membuka dialog dengan dua kaedah. **Alih keluar dengan sekali klik** mengesan subjek dengan model kecil terbina dalam (U²-Net) dan menjadikan selebihnya lutsinar. **Mengikut warna** memadam warna yang anda klik, mengikut toleransi yang ditetapkan. Penggunaan pertama bagi kaedah sekali klik memuat turun model dan persekitaran pelaksanaannya, kira-kira 5 MB, daripada laman GladOffice. Selepas itu ia berfungsi di luar talian."
+      "text": "**Alih keluar latar belakang** pada bar alat imej atau menu klik kanan membuka dialog dengan dua kaedah. **Alih keluar sekali klik** mengesan subjek dengan model kecil terbina dalam (U²-Net) dan menjadikan selebihnya lutsinar. **Mengikut warna** memadam warna yang anda klik, mengikut toleransi yang ditetapkan. Penggunaan pertama bagi kaedah sekali klik memuat turun model dan persekitaran pelaksanaannya, kira-kira 5 atau 7 MB, daripada laman GladOffice. Selepas itu ia berfungsi di luar talian."
     },
     {
       "glyph": "images",
@@ -80,8 +80,8 @@
     {
       "h2": "Menyimpan dan mengeksport",
       "paragraphs": [
-        "Setiap halaman menjadi satu halaman PDF pada 96 piksel seinci, supaya reka bentuk A4 atau US Letter menjadi halaman bersaiz A4 atau Letter sebenar. Teks ialah teks sebenar yang boleh dipilih dalam fonnya sendiri apabila fon boleh dibenamkan; jika tidak, ia menjadi sebahagian imej halaman dan notis menamakan fon itu. Pautan kekal boleh diklik.",
-        "Eksport HTML dan SVG membenamkan fail fon yang diperlukan."
+        "Setiap halaman menjadi satu halaman PDF pada 96 piksel seinci, supaya reka bentuk A4 atau US Letter menjadi halaman bersaiz A4 atau Letter sebenar. Teks boleh dipilih kecuali jika ditutupi elemen lain atau fonnya tidak dapat dibenamkan. Notis menamakan fon yang tiada. Pautan kekal boleh diklik.",
+        "Eksport HTML dan SVG membenamkan fon yang boleh dibenamkan dan menamakan yang lain."
       ]
     },
     {

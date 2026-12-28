@@ -49,7 +49,7 @@
     {
       "glyph": "image-minus",
       "title": "Xóa nền và chỉnh sửa ảnh",
-      "text": "Chọn ảnh rồi chọn Định dạng ảnh › **Xóa nền**. **Xóa bằng một lần bấm** dùng U²-Net, mô hình AI nhỏ chạy trên thiết bị, để tìm chủ thể và làm trong suốt phần còn lại. **Theo màu** xóa màu bạn bấm. Mô hình khoảng 5 MB, chỉ tải một lần từ trang GladOffice rồi dùng được ngoại tuyến. **Chỉnh sửa ảnh** mở ảnh trong [ứng dụng Ảnh](apps/image) trên trang."
+      "text": "Chọn ảnh rồi chọn Định dạng ảnh › **Xóa nền**. **Xóa bằng một lần nhấp** dùng U²-Net, mô hình AI nhỏ chạy trên thiết bị, để tìm chủ thể và làm trong suốt phần còn lại. **Theo màu** xóa màu bạn bấm. Công cụ tải khoảng 5 hoặc 7 MB một lần từ trang GladOffice, rồi dùng được ngoại tuyến. **Chỉnh sửa ảnh** mở ảnh trong [ứng dụng Ảnh](apps/image) trên trang."
     },
     {
       "glyph": "highlighter",
@@ -82,13 +82,13 @@
       "h2": "Mở tệp Word",
       "paragraphs": [
         "Ứng dụng Tài liệu tự dàn trang trong trình duyệt. Ngắt trang có thể ở vị trí khác so với Word, thường nhất là khi thiết bị thiếu phông được tài liệu chỉ định.",
-        "Nếu thiếu Calibri, Cambria hoặc phông Office khác, ứng dụng hiển thị phông thay thế có cùng độ rộng. Danh sách cho thấy cả phông riêng của GladOffice, có cùng hình thức trên mọi máy, lẫn phông đã cài trên thiết bị."
+        "Phông Calibri và Cambria bị thiếu có phông thay thế cùng độ rộng. Các phông thay thế khác có thể khác độ rộng. Danh sách cho thấy phông riêng của GladOffice, có cùng hình thức trên mọi máy, và phông đã cài trên thiết bị."
       ]
     },
     {
       "h2": "Lưu và xuất",
       "paragraphs": [
-        "Tệp › Xuất PDF và In ghi các trang đúng như bản xem trước. Tài liệu 38 trang xuất sang PDF trong khoảng năm giây trên máy tính đang rảnh.",
+        "Tệp › Xuất PDF và In ghi các trang đúng như bản xem trước.",
         "PDF có dấu trang cho tiêu đề cấp 1 đến 6, lồng theo cấp và hiện khi mở. Tiêu đề trong bảng, hộp văn bản, đầu trang hoặc chân trang không tạo dấu trang. Khi chuyển đổi hàng loạt, bỏ chọn **Tạo dấu trang từ tiêu đề** trong Cài đặt nếu không muốn tạo dấu trang.",
         "Ảnh SVG được lưu như trong Word: bản vẽ kèm một bản PNG cho chương trình cũ. SVG động chỉ hiển thị ảnh tĩnh.",
         "Chỉ các định dạng Word giữ mật khẩu. Nếu lưu tệp được bảo vệ sang định dạng khác, bản lưu sẽ không có mật khẩu và ứng dụng sẽ báo cho bạn."

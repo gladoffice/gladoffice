@@ -1,6 +1,6 @@
 {
   "title": "Convertir MIDI a notación ABC gratis en tu navegador | GladOffice",
-  "description": "Convierte MIDI a notación ABC textual. Las notas se cuantizan a semicorcheas, se informa de cada nota desplazada y no se sube nada. Gratis.",
+  "description": "Convierte MIDI a notación ABC. Las notas se redondean a semicorcheas o a tresillos de semicorchea. Gratis, sin subir archivos.",
   "h1": "Convertir MIDI a ABC",
   "lead": "Convierte las notas de un MIDI a notación ABC, una partitura de texto que puedes leer, editar y compartir. La conversión informa de cada nota que ha tenido que desplazar.",
   "app": "music",
@@ -50,7 +50,7 @@
       "text": "Un archivo sin armadura se escribe en `K:C` y las notas se escriben según la tonalidad."
     },
     {
-      "text": "Bombo, caja y charles del canal de percusión se escriben como voces de percusión en `%%MIDI channel 10`; no se importan otros instrumentos de percusión."
+      "text": "Bombo, caja, charles, toms, platillos y otros instrumentos de percusión se escriben en `%%MIDI channel 10`."
     },
     {
       "text": "Los cambios de programa posteriores a la primera nota de una pista, otros controladores y la inflexión de tono se omiten y se indican en el informe."
@@ -59,7 +59,7 @@
   "faq": [
     {
       "q": "¿Por qué el ABC parece más complicado que la melodía que toqué?",
-      "a": "Las notas tocadas rara vez duran exactamente una negra o corchea. El importador las ajusta a una cuadrícula de semicorcheas y escribe el resultado como notas ligadas y silencios cuando hace falta. Corrige el ritmo en el pentagrama antes de exportar para un resultado más limpio."
+      "a": "Las notas tocadas rara vez duran exactamente una negra o corchea. El importador las ajusta a semicorcheas o a tresillos de semicorchea y escribe el resultado como notas ligadas y silencios cuando hace falta. Corrige el ritmo en el pentagrama antes de exportar para un resultado más limpio."
     },
     {
       "q": "¿Las repeticiones se escriben con signos de repetición?",

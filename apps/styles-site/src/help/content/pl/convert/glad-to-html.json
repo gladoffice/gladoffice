@@ -47,7 +47,7 @@
       "text": "**Dokładny układ** eksportuje każdą stronę piksel w piksel zamiast responsywnie."
     },
     {
-      "text": "Formularze nie mają wysyłania ani walidacji; podłączasz je sam."
+      "text": "Ustaw **Wysyłaj formularze na adres** w Ustawieniach witryny…, aby odwiedzający mogli wysyłać formularze."
     }
   ],
   "sections": [
@@ -67,7 +67,7 @@
   "faq": [
     {
       "q": "Czy układ używa JavaScript?",
-      "a": "Nie. Rozmiar i skala każdej strony to czysty CSS od pierwszego rysowania. Skrypt tylko odtwarza ruch i odczytuje skalę."
+      "a": "Nie. Rozmiar i skala każdej strony to czysty CSS od pierwszego rysowania. Skrypty mogą odtwarzać ruch, odczytywać skalę, obliczać wyniki i przełączać schematy kolorów."
     },
     {
       "q": "Jaki język deklaruje strona?",

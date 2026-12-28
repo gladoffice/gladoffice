@@ -1,6 +1,6 @@
 {
   "title": "HEIC na JPG za darmo, bez wysyłania | GladOffice",
-  "description": "Zdjęcia HEIC z iPhone na JPG na twoim urządzeniu. Za darmo, bez wysyłania i konta. Dłuższy bok do 4096 px. Kroki, obsługa przeglądarek i odpowiedzi.",
+  "description": "Zdjęcia HEIC z iPhone na JPG na twoim urządzeniu. Za darmo, bez wysyłania i konta. Kroki, obsługa przeglądarek i odpowiedzi.",
   "h1": "Konwersja HEIC na JPG",
   "lead": "**Konwertuj obrazy.** Zamień zdjęcia iPhone na JPG otwierane wszędzie: w Windows, witrynach, poczcie i starszych aplikacjach.",
   "app": "image",
@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "**Szerokość i wysokość**: do 4096 pikseli na dłuższym boku. Większe zdjęcie, na przykład 48-megapikselowe, jest przy otwarciu zmniejszane do tego rozmiaru."
+      "text": "**Szerokość i wysokość** do tych limitów. Chrome i Edge na komputerze: 8192 px na bok, łącznie 50 megapikseli. W pozostałych przypadkach: 4096 px na bok."
     },
     {
       "text": "**Orientacja**: obrót i odbicie zapisane w HEIC są stosowane, więc zdjęcie jest wszędzie właściwie ustawione."

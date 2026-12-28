@@ -41,7 +41,7 @@
       "text": "Elke pagina heeft onder de tekst een afbeelding van de dia. Kwaliteit 1x, 2x (standaard) of 3x bepaalt de resolutie daarvan en de bestandsgrootte."
     },
     {
-      "text": "Tekst in een lettertype dat niet kan worden ingesloten en tekst bedekt door een later element blijven deel van de afbeelding. De melding na de export vermeldt die lettertypen."
+      "text": "Tekst blijft in de afbeelding als een ander element hem bedekt of het lettertype niet kan worden ingesloten. De melding noemt ontbrekende lettertypen."
     },
     {
       "text": "Animaties, overgangen en video spelen niet af. Elke dia wordt getoond zoals die er in de eindtoestand uitziet."
