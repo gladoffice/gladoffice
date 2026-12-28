@@ -547,3 +547,15 @@ open (Beta, scripts after the first paint).
   364 KB for a box of 267 × 178 px).
   Since 2026-12-26 they fetch card pictures (architecture.md, Card pictures): on that day's cards at
   1440 px, 1,500 KB of pictures became 80 KB (11 files each), at one and two device pixels alike.
+
+## Lighthouse LCP of the style pages on the live site, dev.8 (2026-12-29)
+
+`tools/lighthouse-pages.mjs --presets mobile --runs 3 --lcp`, started at a 1-minute load under 0.5. Medians:
+
+| Page               | Mobile LCP (s) | On dev.1 | CLS   |
+| ------------------ | -------------- | -------- | ----- |
+| `/styles`          | **3.30**       | 6.16     | 0.000 |
+| `/styles/art-deco` | 2.10           | 3.08     | 0.190 |
+
+The style page's CLS was 0.04, 0.20 and 0.19 in its three runs (0.001 on dev.1); its cause is not
+looked into yet.
