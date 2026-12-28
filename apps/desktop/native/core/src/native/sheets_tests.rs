@@ -3,18 +3,16 @@ use super::*;
 use crate::native::{decode_frame, encode_frame};
 
 const GOLDEN: &str = include_str!("sheets_golden.json");
-/// The day the golden file was written, as a sheet's serial number: its TODAY() cell holds
-/// that day, while the native engine answers the day the test runs.
-const GOLDEN_DAY: f64 = 46382.0;
 
-/// A TODAY() cell: the golden file's day against a day near now (time zones apart).
+/// Dates!C14 of 10-text-date-functions.xlsx, the one TODAY() cell: the golden file holds the
+/// day it was written, the native engine answers a day near now (time zones apart).
 fn today_cell(native: &Value, wasm: &Value) -> bool {
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
         .as_secs() as f64;
     let today = now / 86_400.0 + 25_569.0;
-    wasm["number"].as_f64() == Some(GOLDEN_DAY)
+    [&wasm["sheet"], &wasm["row"], &wasm["column"]] == [&json!("Dates"), &json!(13.0), &json!(2.0)]
         && native["number"]
             .as_f64()
             .is_some_and(|day| (day - today).abs() < 2.0)
