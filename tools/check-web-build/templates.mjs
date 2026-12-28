@@ -293,7 +293,7 @@ export function engineWorkerLoadErrors(report, dist) {
         timeout: 60_000,
       })
       if (run.status === 0) return []
-      const why = /^\w*Error: .*(?:\n +at .*){0,3}/m.exec(run.stderr)?.[0] ?? run.stderr
+      const why = /^\w*Error: .*(?:\r?\n +at .*){0,3}/m.exec(run.stderr)?.[0] ?? run.stderr
       return [`${engine} (stylepick's engine) does not load in the preview worker: ${why}`]
     })
 }

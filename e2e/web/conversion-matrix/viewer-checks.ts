@@ -288,21 +288,23 @@ export async function mediaInfo(
         video.currentTime = 1e9
         await new Promise((resolve) => (video.ontimeupdate = resolve))
       }
-      // Only WebM checks sound. Chromium counts decoded audio bytes as playback advances.
-      if (type === 'video/webm') {
-        await video.play()
-        await new Promise((resolve) => (video.ontimeupdate = resolve))
-        video.pause()
-      }
       const counted = video as HTMLVideoElement & {
         webkitAudioDecodedByteCount?: number
         mozHasAudio?: boolean
         audioTracks?: { length: number }
       }
-      const sound =
+      const hasSound = () =>
         (counted.webkitAudioDecodedByteCount ?? 0) > 0 ||
         !!counted.mozHasAudio ||
         (counted.audioTracks?.length ?? 0) > 0
+      // Only WebM checks sound. Chromium counts decoded audio bytes as playback advances; WebKit
+      // lists the tracks at once, and on Linux its playback may never advance.
+      if (type === 'video/webm' && !hasSound()) {
+        await video.play()
+        await new Promise((resolve) => (video.ontimeupdate = resolve))
+        video.pause()
+      }
+      const sound = hasSound()
       URL.revokeObjectURL(video.src)
       return { duration: video.duration, width: video.videoWidth, height: video.videoHeight, sound }
     },
