@@ -54,6 +54,11 @@ the `.gst` sheet files, styles, names, the layout marks and the declared normali
 
 ## .gladaudio
 
+### 1.1
+
+`tags` in `project.json`: the text tags of the sound file the project was made from that `meta`
+has no field for.
+
 ### 1.0
 
 The first released version (Alpha): the package and its folder form, `project.json` with
