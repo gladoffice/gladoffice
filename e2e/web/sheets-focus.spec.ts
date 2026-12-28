@@ -280,6 +280,8 @@ test('Sheets Undo in the formula bar takes back the typing by key and by button,
     await expect(field).toBeFocused()
     await expect.poll(async () => (await texts()).editing).toBe(true)
   }
+  // a new sheet takes the focus for its cells a moment after it opens, also from the bar
+  await expect(frame.locator('[id="__editor___INTERNAL_EDITOR__DOCS_NORMAL"]')).toBeFocused()
   // what is typed and given up here is no step of the next edit
   await edit()
   await page.keyboard.type('gone')

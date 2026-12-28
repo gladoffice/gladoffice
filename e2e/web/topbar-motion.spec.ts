@@ -18,18 +18,13 @@ function recordMotion(popup: Locator) {
       width: parseFloat(style.width),
     })
 
-    async function record() {
+    function record() {
       const css = {
         properties: style.transitionProperty,
         durations: style.transitionDuration,
         easings: style.transitionTimingFunction,
         behaviors: style.transitionBehavior,
       }
-      // macOS WebKit can create the entrance after the open mutation.
-      if (menu.open && !list.getAnimations().length)
-        await new Promise((resolve) =>
-          list.addEventListener('transitionrun', resolve, { once: true }),
-        )
       const animations = list.getAnimations()
       const properties = animations.map((a) => (a as CSSTransition).transitionProperty)
       for (const animation of menu.getAnimations({ subtree: true })) {
@@ -49,14 +44,29 @@ function recordMotion(popup: Locator) {
       return { frames: { css, properties, start, middle: sample(), content }, animations }
     }
 
-    let motion: ReturnType<typeof record>
-    new MutationObserver(() => (motion = record())).observe(menu, { attributeFilter: ['open'] })
+    // macOS WebKit can create the entrance after the open mutation.
+    async function recordEntrance() {
+      if (menu.open && !list.getAnimations().length)
+        await new Promise((resolve) =>
+          list.addEventListener('transitionrun', resolve, { once: true }),
+        )
+      return record()
+    }
+
+    // Firefox continues no promise in a page without JavaScript: its record is a plain value
+    let motion: ReturnType<typeof record> | ReturnType<typeof recordEntrance>
+    const recorded = <T>(use: (from: ReturnType<typeof record>) => T) =>
+      motion instanceof Promise ? motion.then(use) : use(motion)
+    new MutationObserver(() => (motion = recordEntrance())).observe(menu, {
+      attributeFilter: ['open'],
+    })
     return {
-      read: async () => (await motion).frames,
-      async finish() {
-        for (const animation of (await motion).animations) animation.finish()
-        return sample()
-      },
+      read: () => recorded((from) => from.frames),
+      finish: () =>
+        recorded(({ animations }) => {
+          for (const animation of animations) animation.finish()
+          return sample()
+        }),
       // Without JavaScript no observer runs.
       toggle() {
         menu.open = !menu.open
