@@ -6,7 +6,12 @@
  * has written the transition and the timing; read beside the engine's own reading.
  */
 import { sfxFromWav, sfxInfo, sfxWav } from '@gladoffice/music-core/sfx'
-import { escapeXmlAttr, type OpenedPptx, type Slide } from '@gladoffice/pptx-engine'
+import {
+  escapeXmlAttr,
+  readSlideTransitionSoundXml,
+  type OpenedPptx,
+  type Slide,
+} from '@gladoffice/pptx-engine'
 import type { EffectSound } from '@gladoffice/artboard/model'
 import { partPath } from '@gladoffice/platform/part-path'
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
@@ -110,7 +115,9 @@ export function writeTransitionSound(
   if (sound !== undefined) {
     const { name, bytes } = soundFile(sound)
     const id = embedSound(opened, slide, bytes)
-    const action = `<p:sndAc><p:stSnd><p:snd xmlns:r="${R_NS}" r:embed="${id}" name="${escapeXmlAttr(name)}"/></p:stSnd></p:sndAc>`
+    const previous = readSlideTransitionSoundXml(slide.bodySuffix)
+    const loop = previous.kind === 'file' && previous.rId === id && previous.loop ? ' loop="1"' : ''
+    const action = `<p:sndAc><p:stSnd${loop}><p:snd xmlns:r="${R_NS}" r:embed="${id}" name="${escapeXmlAttr(name)}"/></p:stSnd></p:sndAc>`
     if (TRANSITION.test(body)) {
       TRANSITION.lastIndex = 0
       body = body.replace(TRANSITION, (t) => {

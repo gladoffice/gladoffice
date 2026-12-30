@@ -10,7 +10,7 @@ import {
   type ArtboardDocument,
   type ElementAnimation,
 } from '@gladoffice/artboard/model'
-import { openPptx } from '@gladoffice/pptx-engine'
+import { openPptx, savePptx, setSlideTransitionSoundLoop } from '@gladoffice/pptx-engine'
 import { encodeWav } from '@gladoffice/music-core'
 import { sfxWav } from '@gladoffice/music-core/sfx'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
@@ -134,6 +134,21 @@ describe('sounds in PowerPoint files', () => {
     expect(s1!.animation?.sound).toBe('pop')
     expect(s2!.animation?.sound).toBeUndefined()
     expect(t1!.animation).toMatchObject({ byParagraph: true, sound: imported })
+  })
+
+  it('changing the fade duration keeps the recording looping', async () => {
+    const original = deck()
+    original.pages[0]!.transition!.duration = 600
+    const opened = await openPptx((await exportPptx(original)).bytes)
+    expect(setSlideTransitionSoundLoop(opened.deck.slides[0]!, true)).toBe(true)
+    const bytes = await savePptx(opened)
+    const { doc, source } = await importPptx(bytes)
+    const snapshot = structuredClone(doc)
+    doc.pages[0]!.transition!.duration = 900
+    const saved = await savePptxOnto(doc, { bytes, source, snapshot })
+    const [slide] = await slides(saved.bytes)
+    expect(slide).toContain('dur="900"')
+    expect(slide).toContain('<p:stSnd loop="1">')
   })
 
   it('an imported sound keeps its bytes and name through import, save and export', async () => {
