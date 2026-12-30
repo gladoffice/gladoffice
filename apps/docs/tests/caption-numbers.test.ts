@@ -43,8 +43,7 @@ it('Update Field numbers the captions in the order of the text', async () => {
   const outcome = await editAndSave(body, (editor, parsed) => {
     editor.commands.setNodeSelection(0)
     insertReferenceCaption(editor, parsed.blocks, 'Figure', 'new', (key) => key)
-    // inserted as Figure 4
-    expect(update(editor, parsed)).toBe(1)
+    expect(update(editor, parsed)).toBe(0)
     expect(shown(editor)).toEqual([
       'Figure 1 one',
       'Figure 2 new',
@@ -59,6 +58,16 @@ it('Update Field numbers the captions in the order of the text', async () => {
   const { numbers, lines } = read(saved(outcome).xml)
   expect(numbers).toEqual(['1', '2', '3'])
   expect(lines).toEqual(expect.arrayContaining(['Figure 1 new', 'Figure 2 three', 'Figure 3 four']))
+})
+
+it('Insert Caption between two numbers the later ones, and one Undo takes both back', async () => {
+  await editAndSave(caption('1', 'one') + caption('2', 'two'), (editor, parsed) => {
+    editor.commands.setNodeSelection(0)
+    insertReferenceCaption(editor, parsed.blocks, 'Figure', 'new', (key) => key)
+    expect(shown(editor)).toEqual(['Figure 1 one', 'Figure 2 new', 'Figure 3 two'])
+    editor.commands.undo()
+    expect(shown(editor)).toEqual(['Figure 1 one', 'Figure 2 two'])
+  })
 })
 
 it('a caption keeps its typed text and its look when its number changes', async () => {

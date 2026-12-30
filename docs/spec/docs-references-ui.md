@@ -26,7 +26,8 @@ a message, when the bookmark is missing, has no end or covers only part of a hea
 the refusal is our choice. Known limit: the chapter numbers of `\s` ("2-14") are not written, only
 the page; the instruction keeps `\s`, so Word writes them when it updates the field.
 The agent's `update_toc` and the CLI's `updateToc` do the same as Update Table.
-Update Field (F9) counts the numbers of captions (`SEQ`) again, in the order of the text, in the body
+Insert Caption gives the new caption its number by its place and numbers the later ones again in the
+same Undo step, as Word does (2026-12-30). Update Field (F9) counts the numbers of captions (`SEQ`) again, in the order of the text, in the body
 and in table cells, and writes them into their fields; text typed in a caption stays (2026-12-30). A
 label keeps its numbers where the count cannot be told: a restart at headings (`\s`), a switch not
 read here, or a field of it in a text box, in a table with a nested table or in an equation.
@@ -76,6 +77,7 @@ Acceptance criteria:
 - `Docs Svelte References inserts and updates TOC fields with matching page numbers`
 - `Docs Svelte References preserves an original TOC trailing page break on update`
 - `Docs Svelte References reports missing headings TOC sources and index terms`
+- `Insert Caption between two numbers the later ones, and one Undo takes both back`
 - `Update Field numbers the captions in the order of the text`, `a caption keeps its typed text and its
 look when its number changes`, `a label counted by headings keeps its numbers`
 - `Update Table passes over a list of figures`, `Update Table keeps the instruction, its levels and the
