@@ -92,7 +92,12 @@ import { namesProtection, type NamesProtectionDeps } from './app/names-protectio
 import { createChromeActions } from './app/chrome-actions'
 import { selectionHelpers, type SelectionHelpersDeps } from './app/selection-helpers'
 import { pageBreakPreview, type PageBreakPreviewDeps } from './app/page-break-preview'
-import { selectedChartEcho, activePageLayoutEcho, chartDialogTargetEcho } from './app/chrome-echo'
+import {
+  selectedChartEcho,
+  activePageLayoutEcho,
+  chartDialogTargetEcho,
+  dialogOfSelection,
+} from './app/chrome-echo'
 import { registerSheetsAgent } from './app/agent-binding'
 import { ribbonDispatch, type RibbonDispatchDeps } from './app/ribbon-dispatch'
 import { inspectWorkbook, type InspectWorkbookDeps } from './app/inspect-workbook'
@@ -407,7 +412,7 @@ export function App({
 
   // The format pane follows the chart selection; deselecting closes it.
   useEffect(() => {
-    if (!selectedVisual) setChartDialog(null)
+    setChartDialog((open) => dialogOfSelection(open, selectedVisual))
   }, [selectedVisual])
 
   /// A citation link in an AI answer ([B12](sheetnav://B12)): jump the grid to
