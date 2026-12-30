@@ -50,7 +50,7 @@ gives the focus back`, `the "+" menu closes as the other menus do: the "+", a pr
 Escape, Tab`, `a cancelled press on the "+" leaves its menu open and still closable`, `the "+" menu
 closes when the focus moves to another control, and stays on the "+"`, `the "+"
 menu takes only its own keys`; (`e2e/web/shell-basics.spec.ts`) `the "+" menu shows which item has the keyboard focus
-in forced colours and makes a new document`; (`e2e/web/shell-phone-topbar.spec.ts`) `on a
+in forced colours and makes a new document` (and Open file opens the file picker); (`e2e/web/shell-phone-topbar.spec.ts`) `on a
 phone with four documents open the tabs scroll and the "+" and Menu stay in the window`;
 
 - the connection state, shown only when offline;
@@ -621,7 +621,11 @@ moves the focused tab and the order survives a reload`. Test:
     change of the strip's width, such as a narrowed window, also while the tab is renamed; the
     name field is never narrower than a tab (100 px), so the other tabs scroll instead. A tab
     wider than the strip shows its inline start: its left edge, its right edge in
-    right-to-left text. Acceptance (`e2e/web/shell-basics.spec.ts`): `the active tab
+    right-to-left text. The strip shows no scrollbar, since one that takes room would lift the
+    tabs off the bar's bottom line; a vertical mouse wheel over it scrolls the tabs, down
+    towards the last one (`apps/web/src/bar-extras.ts`, loaded after the first paint; `the wheel
+over the tabs scrolls a full strip, down towards the last tab`,
+    `apps/web/tests/components/bar-extras.test.ts`). Acceptance (`e2e/web/shell-basics.spec.ts`): `the active tab
 scrolls into view in a full strip without moving the page`;
     (`apps/web/tests/components/header-open.test.ts`) `the active tab comes into view from
 its inline start, in either direction`; (`apps/web/tests/components/tab-keys.test.ts`)
