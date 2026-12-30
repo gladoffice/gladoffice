@@ -39,6 +39,7 @@ import { TEMPLATE_CATEGORIES } from '@gladoffice/templates/categories'
 import { CATEGORY_SYNONYMS } from '@gladoffice/templates/category-synonyms'
 import lexiconShards from '@gladoffice/templates/lexicon-shards.json'
 import { decodeSummary, type Columns } from '@gladoffice/templates/summary-core'
+import { CATALOGUE_NAME_LANGS } from '@gladoffice/templates/translations-core'
 import { siteFile, templatesAvailable } from '../library-site'
 import { templatesDir } from '../resources'
 import { CliError, EXIT, unavailable } from '../result'
@@ -131,7 +132,9 @@ async function readSiteLibrary(
         fileIds: metas.get(category)!.map((m) => m.id),
       }
     },
-    loadNames: (category, lang) => json(`catalog/${category}.${lang}.json`, {}),
+    // the other languages' names are in the catalogue itself
+    loadNames: async (category, lang) =>
+      CATALOGUE_NAME_LANGS.includes(lang) ? json(`catalog/${category}.${lang}.json`, {}) : {},
     lexiconShards,
     loadLexicon: (lang, n) => json(`search/lexicon.${lang}.${n}.json`, {}),
   }
@@ -167,8 +170,11 @@ export async function searchTemplates(
 
 /** a library template with its pictures inlined, as a template to lay pages out with */
 function inlined(t: LoadedTemplate) {
-  const { doc } = designFromTemplate(t)
-  return { ...t, width: doc.width, height: doc.height, pages: doc.pages }
+  const { doc, missingAssets } = designFromTemplate(t)
+  return {
+    t: { ...t, width: doc.width, height: doc.height, pages: doc.pages },
+    missing: missingAssets.length ? { missingAssets } : {},
+  }
 }
 
 const hasContent = (doc: ArtboardDocument) => doc.pages.some((p) => holdsContent(p.elements))
@@ -183,7 +189,7 @@ export function applyTemplateTo(
   sample: boolean,
   onePage?: { templatePage: unknown; page?: unknown; layout?: unknown },
 ): { doc: ArtboardDocument; detail: Record<string, unknown>; music?: AudioClip[] } {
-  const t = inlined(template)
+  const { t, missing } = inlined(template)
   if (onePage) {
     // one page of it (docs/spec/agent-editors.md, One template page): added after the last
     // page unless --page names one; --layout names the page it lays out
@@ -196,7 +202,7 @@ export function applyTemplateTo(
       throw new CliError(EXIT.usage, step.error, undefined, { reason: 'invalid_argument' })
     const next = structuredClone(doc)
     step.apply(next)
-    return { doc: next, detail: step.report }
+    return { doc: next, detail: { ...step.report, ...missing } }
   }
   const refused = !sample && restyleRefusal(doc, CLI_WAYS)
   if (refused) throw new CliError(EXIT.usage, refused, undefined, { reason: 'invalid_argument' })
@@ -204,7 +210,7 @@ export function applyTemplateTo(
   // a video's library music from the template, still to be rendered (docs/spec/video.md, 1)
   const music = templateMusicFor(next, template)
   takeTemplate(next, t)
-  return { doc: next, detail: { keptContent: false, pages: next.pages.length }, music }
+  return { doc: next, detail: { keptContent: false, pages: next.pages.length, ...missing }, music }
 }
 
 const CLI_WAYS = {
@@ -254,18 +260,13 @@ export function writeContentTo(
   // a page without a role gets the rules' role
   const roles = slideRoles(slides, {}, kind)
   const size = { width: doc.width, height: doc.height }
-  const result = writeContent(
-    slides,
-    roles,
-    size,
-    template ? inlined(template) : doc,
-    estimateMeasurer,
-    kind,
-  )
+  const from = template && inlined(template)
+  const result = writeContent(slides, roles, size, from?.t ?? doc, estimateMeasurer, kind)
   return {
     doc: { ...doc, kind, pages: result.pages },
     detail: {
       template: template?.id ?? null,
+      ...from?.missing,
       [kind === 'deck' ? 'slides' : 'pages']: result.pages.length,
       requested: slides.length,
       // pages beyond those given: entries split over more pages, text with no slot

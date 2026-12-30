@@ -2155,7 +2155,8 @@ path goes into a deck with addPicture and into a design as an image src`).
     first, and a `GLADOFFICE_MUSIC_LIBRARY` that is no library is an error, never a download.
     Acceptance (`packages/cli/tests/library-site.test.ts`): `design search and create take a
 template and its pictures from the site`; `a downloaded file is asked for again by its ETag, a
-picture is not, and both work offline`; `an unknown template id and an unreachable site say
+picture is not, and both work offline`; `a picture the site lacks is reported, and a deleted
+template does not come back offline`; `an unknown template id and an unreachable site say
 which`; `music search and open read the site's music folder`; `the libraries are offered
 without a request, and GLADOFFICE_LIBRARY_SITE=off turns them off`.
   - **Libraries.** The template library, the image library (its pictures come with

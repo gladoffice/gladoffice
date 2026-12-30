@@ -81,7 +81,10 @@ export async function siteFile(
     const etag = kept?.toString('latin1', 0, line)
     const response = await get(site + path, etag ? { 'If-None-Match': etag } : {})
     if (response.status === 304 && kept) return body()
-    if (response.status === 404) return null
+    if (response.status === 404) {
+      rmSync(file, { force: true })
+      return null
+    }
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     const bytes = Buffer.from(await response.arrayBuffer())
     keep(file, Buffer.concat([Buffer.from(`${response.headers.get('etag') ?? ''}\n`), bytes]))

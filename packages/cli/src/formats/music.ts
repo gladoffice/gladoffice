@@ -30,6 +30,7 @@ import {
 } from '@gladoffice/music-core'
 import { loadDataFor, setDataSource } from '@gladoffice/music-core/data'
 import type { ScoreSound } from '@gladoffice/audio-core/score-sound'
+import { uiLang } from '@gladoffice/i18n/lazy-strings'
 import { readMusicPackage } from '@gladoffice/music-core/package'
 // the strict check of kept instrument sounds, which the app loads on use
 import '@gladoffice/music-core/voice-check'
@@ -805,7 +806,7 @@ function libraryDir(env: NodeJS.ProcessEnv): string | null {
 const libraryModule = () => import('@gladoffice/music-library')
 
 /** The library's files, from disk or our site: the URLs the library builds map back to paths. */
-async function libraryFiles(env: NodeJS.ProcessEnv): Promise<LibraryFiles> {
+export async function libraryFiles(env: NodeJS.ProcessEnv): Promise<LibraryFiles> {
   const dir = libraryDir(env)
   const { LibraryFiles, musicLibraryBase } = await libraryModule()
   const base = musicLibraryBase()
@@ -823,12 +824,12 @@ async function libraryFiles(env: NodeJS.ProcessEnv): Promise<LibraryFiles> {
 }
 
 export async function searchLibrary(
-  env: NodeJS.ProcessEnv,
+  files: LibraryFiles,
   lang: string,
   query: LibraryQuery,
 ): Promise<{ total: number; pieces: LibraryResult[] }> {
   const { queryLibrary } = await libraryModule()
-  return queryLibrary(await libraryFiles(env), lang, query)
+  return queryLibrary(files, uiLang(lang), query)
 }
 
 /** A library piece's `.gladmusic` text, checked against the catalogue and the parser. */

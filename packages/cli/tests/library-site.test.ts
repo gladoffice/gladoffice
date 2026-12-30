@@ -123,6 +123,22 @@ it('a downloaded file is asked for again by its ETag, a picture is not, and both
   expect(offline.json().detail).not.toHaveProperty('missingAssets')
 })
 
+it('a picture the site lacks is reported, and a deleted template does not come back offline', async () => {
+  const dir = tempDir()
+  delete files['/img/band.png']
+  await cli(['design', 'create', '--blank', '400x600', '--out', 'a.glad'], dir)
+  const applied = await cli(['design', 'apply-template', 'a.glad', '--template', ID], dir)
+  expect(applied.code, applied.stdout + applied.stderr).toBe(0)
+  expect(applied.json().detail.missingAssets).toEqual(['band.png'])
+  expect(JSON.stringify(applied.json().warnings)).toContain('images_missing')
+
+  delete files[`/${templateShardFile(ID)}`]
+  const create = () => cli(['design', 'create', '--template', ID, '--out', 'b.glad'], dir)
+  expect((await create()).json()).toMatchObject({ code: 'file_not_found' })
+  await close()
+  expect((await create()).json()).toMatchObject({ code: 'unavailable' })
+})
+
 it('an unknown template id and an unreachable site say which', async () => {
   const dir = tempDir()
   const none = await cli(['design', 'create', '--template', 'no-such', '--out', 'a.glad'], dir)
@@ -149,6 +165,13 @@ it("music search and open read the site's music folder", async () => {
   expect(found.code, found.stdout + found.stderr).toBe(0)
   const opened = await cli(['music', 'open', id, '--out', 'a.gladmusic'], dir)
   expect(opened.code, opened.stdout + opened.stderr).toBe(0)
+
+  // what is typed as a language is never sent, and a search without a hit reads each file once
+  asked.length = 0
+  const none = await cli(['music', 'search', '--mood', 'none', '--lang', 'en-x-jane-doe'], dir)
+  expect(none.code, none.stdout).toBe(0)
+  expect(asked.filter((line) => line.includes('jane'))).toEqual([])
+  expect(asked.filter((line) => line.endsWith('/music/catalog.json'))).toHaveLength(1)
 })
 
 it('the libraries are offered without a request, and GLADOFFICE_LIBRARY_SITE=off turns them off', async () => {

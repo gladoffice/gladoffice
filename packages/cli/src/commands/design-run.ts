@@ -552,14 +552,8 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
     detail.template = t.id
     // a video template's library music, rendered into the file (docs/spec/video.md, 1)
     if (doc.kind === 'video') await withTemplateMusic(doc, templateMusic(t), detail, ctx)
-    if (made.missingAssets.length) {
-      detail.missingAssets = made.missingAssets
-      ctx.warn({
-        code: 'images_missing',
-        message: `${made.missingAssets.length} template image(s) were not found and became placeholders`,
-        suggestion: 'set image sources with updateElement { "set": { "src": "data:…" } }',
-      })
-    }
+    if (made.missingAssets.length) detail.missingAssets = made.missingAssets
+    warnMissingImages(detail, ctx)
   } else {
     doc = blankDesign(blank!, name, kind as ArtboardDocument['kind'] | undefined)
   }
@@ -810,6 +804,16 @@ async function withTemplateMusic(
   })
 }
 
+function warnMissingImages(detail: Record<string, unknown>, ctx: CommandContext) {
+  const missing = detail.missingAssets as string[] | undefined
+  if (missing)
+    ctx.warn({
+      code: 'images_missing',
+      message: `${missing.length} template image(s) were not found and became placeholders`,
+      suggestion: 'set image sources with updateElement { "set": { "src": "data:…" } }',
+    })
+}
+
 async function applyTemplate(
   file: string | undefined,
   args: ParsedArgs,
@@ -836,6 +840,7 @@ async function applyTemplate(
       ? undefined
       : { templatePage, page, layout: flagBool(args, 'layout') },
   )
+  warnMissingImages(result.detail, ctx)
   await withTemplateMusic(result.doc, result.music ?? [], result.detail, ctx)
   const { output, dry, errors, check } = await save(path, notes, result.doc, args, ctx)
   const outcome = checkOutcome(errors, result.detail)
@@ -869,6 +874,7 @@ async function write(
     )
   }
   const result = writeContentTo(doc, input, await templateFlag(args, ctx))
+  warnMissingImages(result.detail, ctx)
   if (!Array.isArray(input)) warnUnknownFields(ctx.warn, input as object, ['pages'])
   // a field the format does not take is ignored, not refused: scripts send extra keys
   for (const f of (result.detail.ignored ?? []) as IgnoredField[])

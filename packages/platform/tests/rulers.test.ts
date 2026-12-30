@@ -69,6 +69,25 @@ describe('rulers', () => {
     expect(columns).toEqual([50, 100, 150, 200].map((x) => (x - 30) * 2))
   })
 
+  it('a label below zero fits its band, and a narrow page keeps its heights', () => {
+    const deep = withRulers(blank(400, 400), {
+      pageWidth: 200,
+      pageHeight: 200,
+      bottomLeft: { x: 0, y: -1200 },
+    })
+    // the band's first columns stay free, so no label is cut at the picture's edge
+    for (let y = deep.offsetY; y < deep.height; y++) expect(px(deep, 1, y)).toEqual(px(deep, 1, 2))
+    // 160 × 3000 pt drawn 20 × 368 px: the picture's sides are rounded apart
+    const receipt = withRulers(blank(20, 368), {
+      pageWidth: 160,
+      pageHeight: 3000,
+      grid: true,
+      bottomLeft: { x: 0, y: 0 },
+    })
+    const y = receipt.offsetY + Math.round((2000 / 3000) * 368)
+    expect(px(receipt, receipt.offsetX + 10, y)).not.toEqual([255, 255, 255])
+  })
+
   it('marks box each finding in its severity colour with a numbered tag', () => {
     const img = withRulers(blank(400, 200), { pageWidth: 400, pageHeight: 200 })
     markIssues(img, [{ n: 3, box: [100, 100, 80, 40], severity: 'error' }])

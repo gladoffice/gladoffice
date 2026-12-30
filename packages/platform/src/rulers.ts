@@ -168,8 +168,9 @@ export interface RuledImage extends RgbaImage {
   /** where the page sits in the picture */
   offsetX: number
   offsetY: number
-  /** picture px a page unit */
+  /** picture px a page unit, across and down: a small picture's sides round apart */
   ratio: number
+  ratioY: number
 }
 
 /**
@@ -177,7 +178,14 @@ export interface RuledImage extends RgbaImage {
  * labels in page units, and optionally a faint grid on the majors.
  */
 export function withRulers(page: RgbaImage, opts: RulerOptions): RuledImage {
-  const { top, left } = rulerBands(opts.pageWidth, opts.pageHeight)
+  const from = opts.bottomLeft ?? { x: 0, y: 0 }
+  // the coordinate with the longest label: a PDF's crop can start far from 0, or below it
+  const longest = [from.x, from.y, from.x + opts.pageWidth, from.y + opts.pageHeight].reduce(
+    (a, b) => (String(Math.round(b)).length > String(Math.round(a)).length ? b : a),
+  )
+  const bands = rulerBands(opts.pageWidth, opts.pageHeight)
+  const top = bands.top
+  const left = Math.max(bands.left, textWidth(String(Math.round(longest))) + 12)
   const width = page.width + left
   const height = page.height + top
   const out: RuledImage = {
@@ -187,22 +195,22 @@ export function withRulers(page: RgbaImage, opts: RulerOptions): RuledImage {
     offsetX: left,
     offsetY: top,
     ratio: page.width / Math.max(opts.pageWidth, 1e-9),
+    ratioY: page.height / Math.max(opts.pageHeight, 1e-9),
   }
   fillRect(out, 0, 0, width, height, BAND_BG)
   for (let y = 0; y < page.height; y++) {
     const from = y * page.width * 4
     out.data.set(page.data.subarray(from, from + page.width * 4), ((y + top) * width + left) * 4)
   }
-  const ratio = out.ratio
-  const { major, minor } = rulerSteps(ratio, Math.max(opts.pageWidth, opts.pageHeight))
-  const from = opts.bottomLeft ?? { x: 0, y: 0 }
+  const { ratio, ratioY } = out
+  const { major, minor } = rulerSteps(ratio, longest)
   const ticks = (start: number, length: number, step: number) => {
     const out: number[] = []
     for (let v = Math.ceil(start / step) * step; v <= start + length + 1e-9; v += step) out.push(v)
     return out
   }
   const xOf = (v: number) => left + (v - from.x) * ratio
-  const yOf = (v: number) => top + (opts.bottomLeft ? from.y + opts.pageHeight - v : v) * ratio
+  const yOf = (v: number) => top + (opts.bottomLeft ? from.y + opts.pageHeight - v : v) * ratioY
   // the band edges
   fillRect(out, left - 1, 0, 1, height, INK, 0.35)
   fillRect(out, 0, top - 1, width, 1, INK, 0.35)
@@ -249,9 +257,9 @@ export function markIssues(img: RuledImage, marks: readonly IssueMark[]): void {
   for (const m of order) {
     const c = SEVERITY_COLORS[m.severity]
     const x = img.offsetX + m.box[0] * img.ratio
-    const y = img.offsetY + m.box[1] * img.ratio
+    const y = img.offsetY + m.box[1] * img.ratioY
     const w = Math.max(line * 3, m.box[2] * img.ratio)
-    const h = Math.max(line * 3, m.box[3] * img.ratio)
+    const h = Math.max(line * 3, m.box[3] * img.ratioY)
     strokeRect(img, x, y, w, h, c, line)
     const label = String(m.n)
     const tw = textWidth(label) + 6
