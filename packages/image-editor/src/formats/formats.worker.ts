@@ -60,11 +60,11 @@ export type LayeredReply = {
   layers: LayerData[]
   plays?: number
   pixels?: Pixels
-  paper?: PaperId
+  paper?: PaperId | undefined
   /** what a PSD holds that a save drops */
   loses?: Loss[]
   /** a .gladimage's Info, and whether a newer minor version wrote it */
-  info?: ImageInfo
+  info?: ImageInfo | undefined
   newer?: true
   /** what it holds that is kept, but not drawn */
   undrawn?: Loss[]
