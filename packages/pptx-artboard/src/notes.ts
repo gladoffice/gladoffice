@@ -6,6 +6,7 @@ import { child, serialize } from '@gladoffice/ooxml-repair/xml'
 import {
   getSlideNotes,
   notesPathForSlide,
+  removeRelationshipAndCollectOwnedTarget,
   setSlideNotes,
   type OpenedPptx,
 } from '@gladoffice/pptx-engine'
@@ -27,7 +28,7 @@ function notesBox(archive: Archive, slidePath: string) {
         path!,
         new TextEncoder().encode(xml.slice(0, index) + now + xml.slice(index + markup.length)),
       )
-    return { markup, box, body, text: body && bodyText(body), write }
+    return { path: path!, markup, box, body, text: body && bodyText(body), write }
   }
   return null
 }
@@ -42,15 +43,30 @@ export function readNotes(archive: Archive, slidePath: string): string {
 export function writeNotes(opened: OpenedPptx, index: number, text: string): void {
   const { path } = opened.deck.slides[index]!
   const page = notesBox(opened.archive, path)
+  let carried = false
   if (page?.box && page.body && page.text) {
     const was = page.text.slice(0, -1).replaceAll('\v', '\n')
     // the empty lines at the end, which `readNotes` left out, stay there
     const now = text + /\n*$/.exec(was)![0]
-    if (carryText(page.body, createText({ text: now }), createText({ text: was }), () => undefined))
-      return void page.write(serialize(page.box))
+    carried = carryText(
+      page.body,
+      createText({ text: now }),
+      createText({ text: was }),
+      () => undefined,
+    )
+    if (carried) page.write(serialize(page.box))
   }
-  setSlideNotes(opened, index, text)
-  // the engine marks every note as Chinese, which PowerPoint's spelling check then goes by
-  const made = notesBox(opened.archive, path)
-  made?.write(made.markup.replaceAll(' lang="zh-CN"', ''))
+  if (!carried) {
+    setSlideNotes(opened, index, text)
+    // the engine marks every note as Chinese, which PowerPoint's spelling check then goes by
+    const made = notesBox(opened.archive, path)
+    made?.write(made.markup.replaceAll(' lang="zh-CN"', ''))
+  }
+  if (page) {
+    // Another shape on the same notes page can share the link.
+    const current = opened.archive.readText(page.path)!
+    const used = new Set([...current.matchAll(/\br:id\s*=\s*["']([^"']+)["']/g)].map((m) => m[1]))
+    for (const [, id] of page.markup.matchAll(/<a:hlink\w+\b[^>]*\br:id\s*=\s*["']([^"']+)["']/g))
+      if (!used.has(id)) removeRelationshipAndCollectOwnedTarget(opened.archive, page.path, id!)
+  }
 }
