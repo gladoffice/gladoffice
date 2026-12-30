@@ -126,10 +126,11 @@ export function blurScene(
       const m = op.matrix
       if (!rect || Math.abs(m[0] * m[3] - m[1] * m[2]) < 1e-6) return null
       const back = invert(m)
-      // an op not drawn at an end (an entrance starting) stays where the frame has it
+      // an op not drawn at an end (an entrance starting), or drawn there by the player, whose
+      // op has no matrix, stays where the frame has it
       const end = (p: PageDraw | undefined) => {
         const o = p?.ops.find((x) => x.layer === op.layer)
-        return o ? mul(o.matrix, back) : IDENTITY
+        return o && o.sample === undefined ? mul(o.matrix, back) : IDENTITY
       }
       return { open: end(open), close: end(close), pts: corners(rect, m) }
     }

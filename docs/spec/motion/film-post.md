@@ -61,8 +61,9 @@ Owner rule: blur by on-screen speed, only for moving layers.
   its pictures moves from the open to the close, in output px. Under 2 px the run is drawn
   as without blur. A layer drawn as the player shows it (`sampled`) or from a deep zoom's
   picture (`deep`), a blended layer (`blend`) and an opted-out element's layer never join a
-  run and are never blurred; an op not drawn at an end (an entrance starting, a page across a cut) stays where the frame
-  has it at that end.
+  run and are never blurred; an op not drawn at an end (an entrance starting, a page across a cut), or drawn
+  there by the player (`sampled`: its op has no matrix), stays where the frame has it at
+  that end.
 - **How many samples.** `n = min(samples, ceil(travel / 2) + 1)`, at least 2: about one
   sample every 2 output px, capped. The samples sit in the middle of `n` equal slices of
   the shutter; the move is straight from the open to the frame's moment and on to the
