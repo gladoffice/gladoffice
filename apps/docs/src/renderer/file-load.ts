@@ -29,7 +29,6 @@ import { t } from '@gladoffice/docs-core/i18n/locale'
 import { resetCrossDocEditState } from './doc-dirty'
 import { checkMissingFonts, collectDocFonts } from '@gladoffice/docs-core/font-check'
 import { setDocFontTable } from '@gladoffice/docs-core/line-metrics'
-import { adoptAptosWidths, usesAptos } from './aptos-widths'
 import { adoptEmbeddedFonts } from './embedded-fonts'
 import { loadGladOfficeFonts, gladofficeFamily } from './gladoffice-fonts'
 import { showToast } from '@gladoffice/ui/toast-bus'
@@ -214,10 +213,7 @@ export async function loadFile(
     }
     setLazyMediaHashes(parsed.extras.lazyMediaHashes)
     // before setContent: blockAttrs/marks bake fontTable-driven factors and chains into the DOM
-    const [adopted] = await Promise.all([
-      adoptEmbeddedFonts(parsed.embeddedFonts),
-      usesAptos(parsed) && adoptAptosWidths(),
-    ])
+    const adopted = await adoptEmbeddedFonts(parsed.embeddedFonts)
     if (
       !adopted ||
       !isCurrent() ||

@@ -46,8 +46,7 @@ Aptos letters run ~6.8% wider than Carlito's, digits +5.4%, the space 10%
 narrower, so each weight registers three faces (general, `U+0030-0039`,
 `U+0020/00A0`) — later faces win inside their unicode-range. Aptos Display is
 close to Carlito for letters but shares the narrow space. Pitch stays Calibri's
-1.22 (`lineHeightFactor`). `../aptos-widths.ts` gives the regular `Aptos GO` face Aptos' width
-letter by letter at run time (docs/spec/docs-word-fidelity.md, 19). `tests/aptos-alias-metrics.test.ts` holds the probed
+1.22 (`lineHeightFactor`). `tests/aptos-alias-metrics.test.ts` holds the probed
 sentence widths.
 
 ## CJK fallback
