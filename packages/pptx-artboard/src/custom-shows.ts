@@ -6,6 +6,7 @@ import type { ArtboardDocument, CustomShow } from '@gladoffice/artboard/model'
 import { uid } from '@gladoffice/artboard/model'
 import {
   escapeXmlAttr,
+  getSlideActions,
   readShowSetup,
   setShowSetup,
   unescapeXml,
@@ -47,7 +48,11 @@ export function readCustomShows(opened: OpenedPptx, pageIds: string[]): CustomSh
 }
 
 /** Write the document's custom shows as presentation.xml's `p:custShowLst` (none: removed). */
-export function writeCustomShows(opened: OpenedPptx, doc: ArtboardDocument): void {
+export function writeCustomShows(
+  opened: OpenedPptx,
+  doc: ArtboardDocument,
+  startupShow?: number,
+): void {
   const pres = opened.archive.readText(PRES)
   if (!pres) return
   const rels = slideRels(opened)
@@ -61,10 +66,17 @@ export function writeCustomShows(opened: OpenedPptx, doc: ArtboardDocument): voi
     return m ? Number(m[1]) : undefined
   }
   const taken = new Set(all.map(sourceId).filter((n) => n !== undefined))
-  // A new show can take the deleted show's number in this very save.
-  const setup = readShowSetup(opened)
-  if (setup.customShow !== null && !taken.has(setup.customShow))
-    setShowSetup(opened, { ...setup, customShow: null })
+  if (startupShow !== undefined)
+    setShowSetup(opened, {
+      ...readShowSetup(opened),
+      customShow: taken.has(startupShow) ? startupShow : null,
+    })
+  // A navigation button can still name a deleted show.
+  if (all.length > taken.size)
+    for (const index of opened.deck.slides.keys())
+      for (const { click, hover } of getSlideActions(opened, index))
+        for (const action of [click, hover])
+          if (action?.link?.kind === 'customshow') taken.add(action.link.id)
   const given = new Set<number>()
   let free = 0
   const idOf = (show: CustomShow) => {

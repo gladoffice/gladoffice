@@ -138,7 +138,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   if (doc.width !== base.snapshot.width || doc.height !== base.snapshot.height)
     writeSlideSize(opened, emu(doc.width), emu(doc.height))
   const before = new Map(base.snapshot.pages.map((p) => [p.id, p]))
-  const source: PptxSource = { pages: {} }
+  const source: PptxSource = { pages: {}, startupShow: base.source.startupShow }
   // The original has no link to a page it has not got: one that is there now (its deletion
   // undone after a save) makes the element differ, one that is in neither does not.
   const inOriginal = new Set(before.keys())
@@ -592,7 +592,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     (doc.customShows?.length || base.snapshot.customShows?.length) &&
     (!same(doc.customShows, base.snapshot.customShows) || slideIds(doc) !== slideIds(base.snapshot))
   )
-    writeCustomShows(opened, doc)
+    writeCustomShows(opened, doc, source.startupShow)
   // the motion policy, only when it changed (motion.md, 9.27)
   const never = (d: ArtboardDocument) =>
     d.motion?.policy === 'never' || d.motion?.policy === 'hover-only'

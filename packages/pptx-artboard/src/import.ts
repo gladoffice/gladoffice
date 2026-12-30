@@ -26,6 +26,7 @@ import {
   getSlideAdvanceTime,
   getSlideHidden,
   openPptx,
+  readShowSetup,
   type PackageArchive,
   unescapeXml,
   withParseMemo,
@@ -529,7 +530,10 @@ async function importDeck(
   const guides = readGuides(opened)
   if (guides) doc.guides = guides
   const customShows = readCustomShows(opened, pageIds)
-  if (customShows) doc.customShows = customShows
+  if (customShows) {
+    doc.customShows = customShows
+    source.startupShow = readShowSetup(opened).customShow ?? undefined
+  }
   // PowerPoint's Show without animation is the motion policy never (motion.md, 9.27)
   if (!readShowAnimation(opened)) doc.motion = { ...doc.motion, policy: 'never' }
   // Loop continuously until 'Esc' (design-slide-tools.md, Present button and its menu)

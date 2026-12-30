@@ -39,6 +39,7 @@ export interface ImportReport {
  * the master or layout).
  */
 export interface PptxSource {
+  startupShow?: number
   pages: Record<
     string,
     {
