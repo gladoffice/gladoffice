@@ -199,7 +199,7 @@ export function replayStructure(
     const plan = adapter.plan({
       dslVersion: 1,
       transactionId: `gladoffice-structure-${index}`,
-      baseRevision: adapter.getSnapshot().revision,
+      baseRevision: adapter.revision,
       summary: 'structural replay',
       operations: [toEngineSheetOp(op)],
     })

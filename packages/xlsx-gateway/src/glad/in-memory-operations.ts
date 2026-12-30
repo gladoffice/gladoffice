@@ -45,7 +45,7 @@ export interface WorkbookOptions {
 /** The cell maps made for the step at hand, the only ones written into: a step may still read the
  *  map it began with, and a snapshot shares its cells with every copy of it. Copying one for each
  *  cell took minutes on a sheet of 200,000 rows. */
-export type OwnCells = Set<Readonly<Record<string, CellState>>>
+export type OwnCells = WeakSet<Readonly<Record<string, CellState>>>
 
 /** A snapshot whose sheets can be replaced, over the same cell maps. */
 export function copySnapshot({ sheets, ...rest }: WorkbookSnapshot): WorkbookSnapshot {

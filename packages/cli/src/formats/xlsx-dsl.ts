@@ -550,7 +550,7 @@ export async function runWorkbookDsl(
           plan = planner.plan({
             dslVersion: 1,
             transactionId: `gladoffice-${Date.now()}-${position}`,
-            baseRevision: adapter.getSnapshot().revision,
+            baseRevision: adapter.revision,
             summary: 'gladoffice sheet apply',
             operations: [engineOp],
           })

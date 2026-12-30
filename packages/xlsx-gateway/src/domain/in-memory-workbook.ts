@@ -98,6 +98,8 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
   private readonly auditLog: AuditRecord[] = []
   /** every sheet id this workbook has held: a deleted tab's id is never given to a new one */
   private readonly usedSheetIds: Set<string>
+  /** the cell maps only this workbook holds: the next step writes into them, not into a copy */
+  private own: OwnCells = new WeakSet()
 
   constructor(
     snapshot: WorkbookSnapshot,
@@ -107,7 +109,12 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
     this.usedSheetIds = new Set(snapshot.sheets.map((sheet) => sheet.id))
   }
 
+  get revision(): number {
+    return this.snapshot.revision
+  }
+
   getSnapshot(): WorkbookSnapshot {
+    this.own = new WeakSet()
     return copySnapshot(this.snapshot)
   }
 
@@ -126,7 +133,7 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
 
     const working = copySnapshot(this.snapshot)
     const plannedIds = new Set(this.usedSheetIds)
-    let own: OwnCells = new Set()
+    let own: OwnCells = new WeakSet()
     const cellChanges: CellChange[] = []
     const sheetRenames: SheetRename[] = []
     const structuralChanges: StructuralChange[] = []
@@ -139,8 +146,9 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
       return sheet.cells[address] ?? { value: null }
     }
 
-    for (const operation of expandToPrimitiveOps(batch.operations, readCell)) {
-      if (!('address' in operation)) own = new Set()
+    const operations = expandToPrimitiveOps(batch.operations, readCell)
+    for (const operation of operations) {
+      if (!('address' in operation)) own = new WeakSet()
       if (planOurs(working, operation, cellChanges, warnings, own)) continue
       if (operation.op === 'fill_range') {
         // Demo workbooks clone every cell per revision, so fills stay at the
@@ -321,7 +329,9 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
             ? { value: null, formula: operation.formula }
             : { value: null }
       cellChanges.push({ sheetId: sheet.id, address: operation.address, before, after })
-      replaceCell(working, sheet.id, operation.address, after, own)
+      // nothing reads the last one's: a batch of one cell needs no copy of the sheet's
+      if (operation !== operations.at(-1))
+        replaceCell(working, sheet.id, operation.address, after, own)
     }
 
     return {
@@ -356,7 +366,7 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
       // fill_range / clear_range never reach the demo adapter as range-level
       // entries — plan() expands them into ordinary cellChanges above.
     }
-    const own: OwnCells = new Set()
+    const own = this.options.forgets ? this.own : new WeakSet()
     for (const change of plan.cellChanges) {
       replaceCell(next, change.sheetId, change.address, change.after, own)
     }
