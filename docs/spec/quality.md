@@ -2856,6 +2856,9 @@ without an intermediate welcome screen` (`apps/pdf/tests/app/mount.test.ts`).
 - Native File System Access save in place in Chrome or Edge.
 - Install as a PWA, then open a `.docx` from the OS.
 - Desktop bundles install and open files on Windows, macOS and Linux (deb).
+- The system's own dialogs start where the app says (desktop.md, Dialog start folder), on each
+  system: open a file in folder A; go to folder B in the open dialog and cancel; the next one
+  shows A; after Clear all data it shows Documents.
 - In Cloudflare, every optional statistics feature (Web Analytics, browser performance
   insights) is off for gladoffice.com and its template and font sites, as the Privacy
   page says ([site-pages.md](site-pages.md)).
