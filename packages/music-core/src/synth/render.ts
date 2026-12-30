@@ -16,6 +16,13 @@ import { hash32, mulberry32 } from './prng'
 import { reverbPlan } from './reverb'
 import { CutReverb, fadeOut, fadeSamples, segmentCut, tailCuts } from './cuts'
 import { SAMPLE_RATE } from './sample-rate'
+import { playedCurve } from '../curves'
+import {
+  applyCurve,
+  curvePart,
+  volumeCurveGain,
+  type CurvePoint,
+} from '@gladoffice/gladformat/curve'
 
 export { SAMPLE_RATE }
 
@@ -49,6 +56,10 @@ export interface SegmentSpec {
   drum: boolean
   /** a cut tail's fade, [from, to) samples from the segment's start; it ends at the cut */
   cut?: [number, number]
+  /** the track's volume curve over the segment, places in samples from its start */
+  volume?: CurvePoint[]
+  /** one side of a track whose pan moves: such a track has a segment for each side */
+  pan?: { side: 0 | 1; points: CurvePoint[] }
 }
 
 const dbToGain = (db: number) => 10 ** (db / 20)
@@ -66,6 +77,8 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
   for (const { track: own, events } of arrangement.tracks) {
     // a kept voice, else the preset's; an unknown preset plays as its fallback
     const { track, voice, params, key: voiceKey, drum, legato, pizzicato } = trackVoice(own)
+    const volume = playedCurve(arrangement, track.id, 'volume', sr)
+    const pan = playedCurve(arrangement, track.id, 'pan', sr)
     const byBar = new Map<number, number[]>()
     events.forEach((event, i) => {
       const list = byBar.get(event.bar)
@@ -106,20 +119,27 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
       const start = Math.round(secondsAt(arrangement, barStart) * sr)
       const cut = segmentCut(cuts.get(track.id), start, length, fadeSamples(sr))
       if (cut) length = cut[1]
-      const key = JSON.stringify([voiceKey, params, sr, doc.seed, placed, cut])
-      specs.push({
-        key,
-        track,
-        section: arrangement.bars[bar]!.section.id,
-        start,
-        length,
-        events: placed,
-        params,
-        voice,
-        voiceKey,
-        drum,
-        ...(cut ? { cut } : {}),
-      })
+      const part = (points: CurvePoint[]) => curvePart(points, start, start + length)
+      const level = volume.length ? part(volume) : undefined
+      const sides = pan.length
+        ? ([0, 1] as const).map((side) => ({ side, points: part(pan) }))
+        : [undefined]
+      for (const side of sides)
+        specs.push({
+          key: JSON.stringify([voiceKey, params, sr, doc.seed, placed, cut, level, side]),
+          track,
+          section: arrangement.bars[bar]!.section.id,
+          start,
+          length,
+          events: placed,
+          params,
+          voice,
+          voiceKey,
+          drum,
+          ...(cut ? { cut } : {}),
+          ...(level ? { volume: level } : {}),
+          ...(side ? { pan: side } : {}),
+        })
     }
   }
   return specs
@@ -195,6 +215,11 @@ export function renderSegment(spec: SegmentSpec, seed: number, sr: number): Floa
     const n = Math.min(voice.length, out.length - event.offset)
     for (let i = 0; i < n; i++) out[event.offset + i] = out[event.offset + i]! + voice[i]!
   }
+  if (spec.volume) applyCurve(out, spec.volume, 0, volumeCurveGain)
+  if (spec.pan) {
+    const { side, points } = spec.pan
+    applyCurve(out, points, 0, (pan) => panGains(pan)[side])
+  }
   return spec.cut ? fadeOut(out, spec.cut) : out
 }
 
@@ -207,15 +232,18 @@ export interface TrackGains {
 
 /**
  * The track's dry and send gains in a section, zero when it is muted (song-wide or in the
- * section) or another track is soloed; the section's level adds to the track's.
+ * section) or another track is soloed; the section's level adds to the track's. One side of a
+ * track whose pan moves has the pan in its samples.
  */
-export function trackGains(doc: MusicDoc, track: Track, section?: string): TrackGains {
+export function trackGains(
+  doc: MusicDoc,
+  { track, section, pan }: Pick<SegmentSpec, 'track' | 'section' | 'pan'>,
+): TrackGains {
   const soloed = doc.tracks.some((t) => t.mix.solo)
-  const own =
-    section === undefined ? undefined : doc.sections.find((s) => s.id === section)?.mix?.[track.id]
+  const own = doc.sections.find((s) => s.id === section)?.mix?.[track.id]
   const audible = !track.mix.mute && !own?.mute && (!soloed || track.mix.solo)
   const gain = audible ? dbToGain(track.mix.gainDb + (own?.gainDb ?? 0)) : 0
-  const [l, r] = panGains(track.mix.pan)
+  const [l, r] = pan ? [1 - pan.side, pan.side] : panGains(track.mix.pan)
   return {
     dryL: gain * l,
     dryR: gain * r,
@@ -267,7 +295,7 @@ export function renderScore(score: MusicDoc, options: RenderOptions = {}): Stere
   const sendR = new Float64Array(s1)
   for (const spec of specs) {
     if (spec.start >= s1) continue
-    const gains = trackGains(doc, spec.track, spec.section)
+    const gains = trackGains(doc, spec)
     if (!gains.dryL && !gains.dryR) continue
     const reaches = spec.start + spec.length > s0
     const sends = gains.sendL !== 0 || gains.sendR !== 0

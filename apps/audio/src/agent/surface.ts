@@ -47,7 +47,7 @@ import { decodeAudio } from '../decode'
 import { text, uiLang } from '../i18n'
 
 const AUDIO_SYSTEM_PROMPT = [
-  'You edit one sound open in the GladOffice Audio editor: tracks of clips on a timeline, mixed with each track’s volume, mute, solo and ducking.',
+  'You edit one sound open in the GladOffice Audio editor: tracks of clips on a timeline, mixed with each track’s volume, mute, solo, ducking and its volume and pan over time (setTrackCurve).',
   'Read with audio_read before editing (tracks with ids, clip positions, the selection, loudness in LUFS, peaks, the quiet stretches and the sections: consecutive parts with their level, clicks marked; never the samples), then edit with audio_apply. Before the first op of a group, read its fields with guide {topic}.',
   "Times are seconds. An op without track, from and to acts on the selection (the editor's, or the range the last select op set; no other op changes it), else on the whole selected track (loudnessMatch: on the mix). A batch is atomic and one undo step: one rejected op changes nothing. audio_check lists clipping, DC offset, silence at the ends and loudness against a target.",
   'A sound file the user attached is "attachment:<index>" (0-based) in the file field of join and addTrack.',

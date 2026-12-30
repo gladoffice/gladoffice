@@ -116,12 +116,12 @@ describe('lyric versions in the file', () => {
 
   it("a newer minor's lyric fields are ignored and the file opens read-only", () => {
     const text = edited(sung(), (f) => {
-      f.minor = 2
+      f.minor = 9
       f.lyrics.versions.en.direction = 'ltr'
       f.lyrics.script = 'Latn'
     })
     const { doc, newer } = readMusicFile(text)
-    expect(newer).toEqual({ schema: 2, minor: 2 })
+    expect(newer).toEqual({ schema: 2, minor: 9 })
     expect(doc.lyrics!.versions.en).toEqual({ lang: 'en' })
     // at this version's own minor the same fields are refused
     expect(() =>

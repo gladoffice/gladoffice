@@ -16,11 +16,12 @@ import {
   BAR_KEY,
   MusicFileError,
   WRITTEN_PITCH,
-  keepsXml,
   readMusicFileText,
   writeMusicText,
 } from './file-text'
-import { FILE_MINOR, FILE_SCHEMA, VOICE_MINOR } from './file-version'
+import { CURVE_MINOR, FILE_MINOR, FILE_SCHEMA, VOICE_MINOR } from './file-version'
+import { barCurvesSchema, curvesProblem, hasCurves } from './curves'
+import { keepsXml } from './file-minor'
 import { readMusicMeta } from './file-meta'
 import { MAX_LYRIC_TEXT } from './lyrics'
 import { sectionMixFields } from './section-mix'
@@ -295,6 +296,7 @@ const barSchema = z.strictObject({
     .min(1)
     .max(MAX_TEMPO_AT)
     .optional(),
+  curves: barCurvesSchema,
   repeatStart: z.literal(true).optional(),
   repeatEnd: z.number().int().min(2).max(16).optional(),
   ending: z.array(z.number().int().min(1).max(16)).min(1).max(16).optional(),
@@ -512,6 +514,11 @@ export function readMusicFile(input: Uint8Array | string): {
       if (minor < VOICE_MINOR && keepsXml(doc))
         throw new MusicFileError(
           `a kept MusicXML element needs "minor": ${VOICE_MINOR} (version 2.${VOICE_MINOR})`,
+          '',
+        )
+      if (minor < CURVE_MINOR && hasCurves(doc))
+        throw new MusicFileError(
+          `a volume or pan curve needs "minor": ${CURVE_MINOR} (version 2.${CURVE_MINOR})`,
           '',
         )
       if (keepsVoices(doc)) {
@@ -754,6 +761,8 @@ export function validateReferences(doc: MusicDoc): void {
           `beat ${misfit.chord} is past the bar's ${beats} beats`,
           `${barAt}.chords`,
         )
+      const curve = curvesProblem(bar, contexts[b]!.ticks, (id) => tracks.has(id))
+      if (curve) throw new MusicFileError(curve.message, `${barAt}.curves.${curve.at}`)
       for (const [trackId, events] of Object.entries(bar.notes)) {
         const track = tracks.get(trackId)
         if (!track || track.kind !== 'notes')

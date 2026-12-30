@@ -39,6 +39,7 @@ import { pasteClipSchema } from '../clipboard'
 import { DRUM_PARTS, TRACK_ROLES } from '../tracks'
 import { LYRIC_LANG, LYRIC_VERSION_ID, MAX_LYRIC_VERSION_NAME } from '../lyric-versions'
 import { ACCOMPANIMENT_STYLE_IDS } from '../styles'
+import { setTrackCurveSchema } from './schema-curve'
 
 // ── schemas ───────────────────────────────────────────────────────────
 
@@ -595,6 +596,7 @@ export const OP_SCHEMAS = {
     .describe(
       "A track's level and mute in one section only (mute the drums in the intro); cutTails makes a clean silent gap",
     ),
+  setTrackCurve: setTrackCurveSchema,
   setTrackPattern: z
     .strictObject({
       op: z.literal('setTrackPattern'),

@@ -2650,6 +2650,52 @@
         },
         "group": "tracks"
       },
+      "setTrackCurve": {
+        "fields": {
+          "from": {
+            "minimum": 0,
+            "type": "number",
+            "unit": "seconds"
+          },
+          "param": {
+            "enum": [
+              "volume",
+              "pan"
+            ],
+            "required": true,
+            "type": "string",
+            "unit": "dB"
+          },
+          "points": {
+            "items": {
+              "properties": {
+                "at": {
+                  "minimum": 0,
+                  "required": true,
+                  "type": "number"
+                },
+                "value": {
+                  "required": true,
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 10000,
+            "required": true,
+            "type": "array"
+          },
+          "to": {
+            "minimum": 0,
+            "type": "number",
+            "unit": "seconds"
+          },
+          "track": {
+            "type": "string"
+          }
+        },
+        "group": "tracks"
+      },
       "silence": {
         "fields": {
           "from": {
@@ -21292,6 +21338,67 @@
           }
         },
         "group": "tracks"
+      },
+      "setTrackCurve": {
+        "aliases": [
+          "set_track_curve"
+        ],
+        "fields": {
+          "bar": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "required": true,
+            "type": "integer"
+          },
+          "param": {
+            "enum": [
+              "volume",
+              "pan"
+            ],
+            "required": true,
+            "type": "string",
+            "unit": "dB"
+          },
+          "points": {
+            "items": {
+              "properties": {
+                "at": {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "bar": {
+                  "maximum": 9007199254740991,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "value": {
+                  "required": true,
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 2000,
+            "required": true,
+            "type": "array",
+            "unit": "bars"
+          },
+          "section": {
+            "required": true,
+            "type": "string"
+          },
+          "toBar": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "track": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "sound"
       },
       "setTrackInstrument": {
         "aliases": [

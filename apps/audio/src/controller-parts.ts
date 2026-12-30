@@ -12,7 +12,7 @@ import type { Spoken } from '@gladoffice/audio-core/ops'
 
 /** The track plays as recorded: from 0, whole or cut into clips that adjoin, nothing set on it. */
 export function asRecorded(track: Track): boolean {
-  if (track.mute || track.volume !== 1 || track.pan || track.ducking) return false
+  if (track.mute || track.volume !== 1 || track.pan || track.ducking || track.curves) return false
   let end = 0
   return [...track.clips]
     .sort((a, b) => a.at - b.at)

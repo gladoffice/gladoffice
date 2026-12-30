@@ -56,8 +56,8 @@ of a newer minor version opens read-only ([README.md](README.md), Status).
 | Extension       | `.gladaudio` (a ZIP file, or a folder conventionally named `<name>.gladaudio`) |
 | Media type      | `application/vnd.gladoffice.audio+zip` (the `mimetype` entry) |
 | Container       | ZIP, or a folder with the same entries |
-| Version field   | `"schema": 1` and an optional `"minor"` in `project.json` (this version: schema 1, minor 1, which added `tags`) |
-| JSON Schema     | gladoffice.com/schema/gladaudio.json (pinned: gladaudio-1.1.json), generated from the reader's tables (`packages/audio-core/src/project-schema.ts`) |
+| Version field   | `"schema": 1` and an optional `"minor"` in `project.json` (this version: schema 1, minor 2; minor 1 added `tags`, minor 2 a track's `curves`) |
+| JSON Schema     | gladoffice.com/schema/gladaudio.json (pinned: gladaudio-1.2.json), generated from the reader's tables (`packages/audio-core/src/project-schema.ts`) |
 | Reader, writer  | `readProject`, `decodeProject`, `writeProject`, `packProject` (`@gladoffice/audio-core/project`, DOM-free, loaded on use) |
 | The two forms   | `packPackage`, `unpackPackage`, `readPackageFolder`, `writePackageFolder` (`@gladoffice/platform/package-folder`, shared with `.glad`, `.gladdoc` and `.gladsheet`) |
 | Checker         | `checkProject` (`@gladoffice/audio-core/project-check`); `gladoffice audio check` |
@@ -483,7 +483,7 @@ included, whose `slice` shares memory): each works on its own copy.
 `tags` (minor 1) keeps what a sound file's tags say in words and `meta` has no field for, such as
 `{ "TRACKNUMBER": "3/12", "GENRE": "Podcast" }`: at most 500 names of 1 to 100 characters, as a Vorbis
 comment allows them (printable ASCII without `=` and `~`), each with a text of at most 65 536 UTF-16
-units. A file that has them is minor 1; any other project stays minor 0, which every reader edits.
+units. A file that has them is minor 1, or 2 with a curve (Curves); any other project stays minor 0, which every reader edits.
 
 A name is the Vorbis comment's; an ID3v2.4 frame and a `LIST INFO` item that say the same have that
 name too: `TRACKNUMBER` (`TRCK`, `ITRK`), `DISCNUMBER` (`TPOS`), `GENRE` (`TCON`, `IGNR`),
@@ -542,9 +542,24 @@ the source has fewer), as the editor's Import does.
 | `mute`       | no  | `true`: left out of the mix (default `false`) |
 | `solo`       | no  | `true`: while any track is soloed, only soloed tracks are in the mix |
 | `ducking`    | no  | `{amount, attack, release}`: this track lowers the others while it sounds, `amount` in dB (0 to 60), `attack` and `release` in seconds (0 to 10); as audio-core's `mix` computes it |
+| `curves`     | no  | minor 2: its volume and pan over time (Curves) |
 | `colour`     | no  | a colour name from a growing list (`teal`, `blue`, `violet`, `pink`, `red`, `orange`, `yellow`, `green`, `grey`); an unknown one draws as the default and is kept. A name, never a hex value, so an editor maps it to a pair of colours that read in both themes. This version keeps and writes it (`setTrack`'s `colour`); its editor does not draw it yet |
 | `clips`      | yes | the track's clips, sorted by `at`, then by `id`; may be empty |
 | `extensions` | no  | as on the project |
+
+### Curves
+
+Minor 2. A track's `curves` holds `volume`, `pan` or both, each a list of points
+`[at, value]`: `{"volume": [[0, -60], [48000, 0]]}`. `at` is a frame of the timeline, rising from
+point to point; at least one point and at most 10,000. Between two points the value moves in a
+straight line; before the first and after the last it holds theirs.
+
+- `volume`: dB added to the track's `volume`, −60 to 12. −60 is silence (gain 0), every other
+  value the gain 10^(dB / 20).
+- `pan`: the pan itself, −1 to 1, in place of the track's `pan`, by the same law.
+
+A track that ducks others is heard before its curves, as before its `volume`. A project without
+curves stays at the lower minor.
 
 ### Clips
 
@@ -619,8 +634,8 @@ Every reader renders the same mix, so the definition is exact:
    project's rate and channels (Sources), frames `in` to `in + length`; a silent clip is
    zeros.
 2. Each sample is multiplied by the clip's `volume` and its fade gains.
-3. A track is the sum of its clips at their `at`; each channel times the track's `volume`
-   and its `pan` gain.
+3. A track is the sum of its clips at their `at`; each channel times the track's `volume`,
+   its volume curve's gain at that frame, and the gain of its `pan`, or of its pan curve there.
 4. The mix is the sum of the tracks that sound (not muted; beside a soloed track only the
    soloed ones), with ducking as `@gladoffice/audio-core` `mix` computes it (a ducking track
    lowers the tracks without ducking while its level passes −40 dBFS).
@@ -657,7 +672,7 @@ other change:
   the clip's tooltip and the CLI's `check` warns `unknown_effect`. A known effect's `params` are
   strict.
 
-The minor that adds `effects` is a newer one to a reader of 1.1: it opens such a file read-only, as
+The minor that adds `effects` is a newer one to a reader of 1.2: it opens such a file read-only, as
 every newer minor.
 
 ## Media

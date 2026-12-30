@@ -27,10 +27,10 @@
     },
     {
       "label": "Versions",
-      "value": "Schema 2, two minor versions",
+      "value": "Schema 2, three minor versions",
       "src": [
         "docs/spec/music/format-ops.md › File format",
-        "packages/music-core/src/file-version.ts FILE_MINOR, VOICE_MINOR"
+        "packages/music-core/src/file-version.ts FILE_MINOR, CURVE_MINOR, VOICE_MINOR"
       ]
     },
     {

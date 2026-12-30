@@ -4,6 +4,7 @@
  * `audio_read` (tracks, clips, selection, loudness and peak, the quiet stretches, the
  * sections; never the samples) and `checkAudio` for `audio_check`. Shared by the editor's agent and the CLI.
  */
+import type { CurvePoint } from '@gladoffice/gladformat/curve'
 import { dbOf, round } from './db'
 import { loudness, peakOf, quietStretches } from './effects'
 import { mix } from './mix'
@@ -46,6 +47,8 @@ export interface AudioTrackInfo {
   mute: boolean
   solo: boolean
   ducking?: { amount: number; attack: number; release: number }
+  /** its volume (dB added) and pan over time, points in seconds */
+  curves?: Partial<Record<'volume' | 'pan', { at: number; value: number }[]>>
   /** where each clip plays, seconds */
   clips: { from: number; to: number }[]
   /** integrated LUFS, null when silent or too short */
@@ -277,6 +280,16 @@ export function describeAudio(doc: AudioDoc, selection?: AudioSelection): AudioI
         mute: track.mute,
         solo: track.solo,
         ...(track.ducking ? { ducking: { ...track.ducking } } : {}),
+        ...(track.curves
+          ? {
+              curves: Object.fromEntries(
+                Object.entries(track.curves).map(([name, points]) => [
+                  name,
+                  points.map((p: CurvePoint) => ({ at: s(p.at), value: p.value })),
+                ]),
+              ),
+            }
+          : {}),
         clips: clips.slice(0, LIST),
         loudness: lufsOf(samples, rate),
         peakDb: dbOf(peakOf(samples)),

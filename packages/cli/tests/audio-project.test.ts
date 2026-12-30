@@ -368,7 +368,7 @@ describe('audio projects in the CLI', () => {
     expect((await cli(make, dir)).code).toBe(0)
     const zip = unzipSync(readFileSync(newer))
     const json = JSON.parse(new TextDecoder().decode(zip['project.json']))
-    json.minor = 2
+    json.minor = 9
     json.automation = 'automation.json'
     zip['project.json'] = new TextEncoder().encode(JSON.stringify(json))
     zip['automation.json'] = new TextEncoder().encode('{"lanes":[]}')

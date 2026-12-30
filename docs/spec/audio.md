@@ -943,6 +943,22 @@ label`, `the agent's export offers labels once a range label exists and writes t
 audio_render writes a file per label range`; E2E (`e2e/web/audio-effects-more.spec.ts`): `a
 label added at the selection is renamed, saved in the WAV and exported as a range`.
 
+### Curves (2026-12-30)
+
+A track's volume and pan can move over time without changing its samples (Envelope writes new
+samples of a range): `Track.curves`, points in frames of the timeline, the same `CurvePoint` as
+Music's (`@gladoffice/gladformat/curve`; docs/format/gladaudio.md, Curves). `mix` applies them
+to a track rendered on its own, so a project without curves takes the path it took before, to the
+bit. An edit that cuts, inserts or stretches the track's time moves its points with the sound, the
+curve keeping its value on both sides of a cut (`movedCurves`); Reverse, and effects that keep the
+length, leave them. `setTrackCurve {track?, param, points: [{at, value}], from?, to?}`, times in
+seconds, replaces the whole curve or the points of a part; `[]` removes them. `audio_read` lists
+the points of each track. In the editor a button on the track (on at first where the track has
+curves) shows a lane under the waveform, on the same time, with a select for volume or pan: the
+lane of Music's piano roll (music/editor.md, Curves). Enter adds a point at the cursor. Tests:
+`packages/audio-core/tests/track-curves.test.ts`, `the curve button shows the lane` in
+`apps/audio/tests/editor-commands.test.ts` and `e2e/web/track-curves.spec.ts`.
+
 ## AI (owner-delegated decision, 2026-11-12)
 
 The Audio editor integrates with AI like the Music editor ([ai.md](ai.md)): hidden until
@@ -955,7 +971,7 @@ user's.
   after the end), `silence`, `gain`,
   `normalize`, `fadeIn`, `fadeOut`, `loudnessMatch`, `noiseReduction`, `removeSilence`,
   `tempo`, `pitch`, `eq`, `reverse`, `addTrack`, `removeTrack`, `setTrack` (volume, pan,
-  mute, solo, ducking, colour: the project file's track fields), `select`, `insertSound` (a built-in sound effect by its id from
+  mute, solo, ducking, colour: the project file's track fields), `setTrackCurve` (Curves), `select`, `insertSound` (a built-in sound effect by its id from
   sound-effects.md, Sounds, at `at` seconds, by default the cursor, on the track, by
   default the selected one; what follows moves later; in a document without tracks a new
   track named `name`, by default the sound's English name; owner decision, 2026-11-17),

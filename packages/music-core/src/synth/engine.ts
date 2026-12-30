@@ -133,10 +133,10 @@ export class MusicRenderer {
       throw new RangeError(`Invalid typed array length: ${length}`)
     const next = new Map<string, Placement>()
     for (const spec of byStart(specs))
-      next.set(`${spec.track.id}:${spec.start}`, {
+      next.set(`${spec.track.id}:${spec.start}:${spec.pan?.side ?? ''}`, {
         key: spec.key,
         start: spec.start,
-        gains: trackGains(doc, spec.track, spec.section),
+        gains: trackGains(doc, spec),
       })
     const prepared: Prepared = {
       source,

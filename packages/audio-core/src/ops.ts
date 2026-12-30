@@ -44,6 +44,7 @@ import {
   READ_ONLY,
   type TrackPatch,
 } from './model'
+import { applyCurveOp } from './ops-curves'
 import { applyLabelOp, isLabelOp } from './ops-labels'
 import { applyMetaOp, META_OP, metaOpFault } from './ops-meta'
 import { isSoundOp } from './ops-sound'
@@ -672,6 +673,8 @@ function applyOne(state: State, op: AudioOp): string {
       doc.setTrack(id, patch)
       return `set ${Object.keys(patch).join(', ')} of ${nameOf(doc, id)}`
     }
+    case 'setTrackCurve':
+      return applyCurveOp(doc, op, trackOf(state, op), usageOf(op.op))
     default: {
       if (isLabelOp(op.op))
         return applyLabelOp(doc, { ...op, op: op.op }, state.selection, usageOf(op.op))

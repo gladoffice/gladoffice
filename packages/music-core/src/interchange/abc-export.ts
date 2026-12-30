@@ -30,7 +30,7 @@ import { lengthText, LETTERS } from './abc-keys'
 import { authorNames } from '@gladoffice/gladformat/metadata'
 import { drumKeyForPreset, presetForProgram, programForPreset } from './gm'
 import { materialize, type ExportBar } from './musicxml-export'
-import { lostMetadata, type InterchangeNote } from './report'
+import { lostCurves, lostMetadata, type InterchangeNote } from './report'
 
 const UNIT = 24 // L:1/8 in ticks
 const BARS_PER_LINE = 4
@@ -198,6 +198,7 @@ export function exportAbcText(doc: MusicDoc): { text: string; report: Interchang
       kind: 'dropped',
       what: 'song authors other than composers are not represented in ABC',
     })
+  report.push(...lostCurves(doc))
   const lost = (
     part: string | undefined,
     what: string,

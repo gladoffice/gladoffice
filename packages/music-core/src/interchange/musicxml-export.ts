@@ -24,7 +24,7 @@ import {
 import { grandStaffParts, trackClef } from '../tracks'
 import { UNKNOWN_LYRIC_LANG } from '../lyric-versions'
 import { programForPreset } from './gm'
-import { lostMetadata, type InterchangeNote } from './report'
+import { lostCurves, lostMetadata, type InterchangeNote } from './report'
 import { escapeMarkup as x } from '@gladoffice/platform/escape'
 import { fragments, TYPES } from './musicxml-notes'
 import { identificationXml } from './musicxml-meta'
@@ -439,6 +439,7 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
     report.push({ kind: 'dropped', what: 'lyric versions other than the default' })
   if (JSON.stringify(doc.master) !== JSON.stringify(defaultMaster()) || doc.seed !== 1)
     report.push({ kind: 'dropped', what: 'synthesizer master settings and random seed' })
+  report.push(...lostCurves(doc))
   for (const track of doc.tracks)
     if (
       track.kind === 'notes' &&

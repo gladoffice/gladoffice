@@ -32,6 +32,7 @@ import {
   type Section,
   type VoiceNo,
 } from '../model'
+import { mapBarCurves, setBarCurve } from '../curves'
 import { pieces, takeTicks } from '../voice-edit'
 import type { MusicOp } from './schemas'
 import { describeDuration, findBar, findSection } from './helpers'
@@ -60,6 +61,7 @@ function startMarks(bar: Bar): Partial<Bar> {
     partial: _partial,
     ending: _ending,
     patterns: _patterns,
+    curves: _curves,
     repeatEnd: _repeatEnd,
     jump: _jump,
     fine: _fine,
@@ -386,6 +388,24 @@ function locate(group: Group, at: number): { bar: number; rel: number } {
   return { bar: 0, rel: at }
 }
 
+/** The points of volume and pan curves move with the music; of two on one tick the later holds. */
+function moveCurves(group: Group, olds: Bar[], contexts: BarContext[], factor: Factor): void {
+  let start = 0
+  olds.forEach((old, k) => {
+    mapBarCurves(old, (points, track, name) => {
+      for (const { at, value } of points) {
+        const { bar, rel } = locate(group, Math.floor((start + at) * factor))
+        const target = group.bars[bar]!
+        const before = target.curves?.[track]?.[name] ?? []
+        const rest = before.filter((p) => p.at !== rel)
+        setBarCurve(target, track, name, [...rest, { at: rel, value }])
+      }
+      return points
+    })
+    start += contexts[k]!.ticks
+  })
+}
+
 /**
  * Tempo changes move with the music. Halving can put one between two ticks; it moves to
  * the tick before (the file keeps whole ticks), and of two on one tick the later holds.
@@ -527,6 +547,7 @@ function stretchBars(
     const where = (k: number) => `${section.name} bar ${from + group.from + k}`
     for (const track of notesTracks(doc)) rebarTrack(track.id, own, lengths, group, factor, where)
     moveTempos(group, own, ownContexts, factor)
+    moveCurves(group, own, ownContexts, factor)
     let rel = 0
     own.forEach((old, k) => {
       const beat = TICKS_PER_WHOLE / ownContexts[k]!.timeSig[1]

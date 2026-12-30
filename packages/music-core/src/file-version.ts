@@ -5,7 +5,7 @@
 /** The file's major version (format-ops.md, File format › Versions). */
 export const FILE_SCHEMA = 2
 /** The minor version this app reads in full; a file's absent `minor` is 0. */
-export const FILE_MINOR = 1
+export const FILE_MINOR = 2
 /**
  * The minor version that added kept instrument sounds (`instrument.engine`, `.voice`) and
  * lyric versions (`lyrics`), the reference recording's description (`reference`) and kept
@@ -14,3 +14,5 @@ export const FILE_MINOR = 1
  * stay 2.0.
  */
 export const VOICE_MINOR = 1
+/** The minor version that added curves of a track's volume and pan (score-model.md, Curves). */
+export const CURVE_MINOR = 2

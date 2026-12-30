@@ -10,6 +10,7 @@ import { goneLabels, movedLabels, movesSound, type Moved } from './label-moves'
 import { firstChars, LIMITS } from './project-fields'
 import { remap } from './resample'
 import type { ProjectMeta } from './project-meta'
+import { movedCurves, type TrackCurves } from './track-curves'
 
 /** one Float32Array per channel, all the same length */
 export type Channels = Float32Array[]
@@ -81,6 +82,8 @@ export interface Track {
   readonly ducking?: Ducking
   /** -1 (left) to 1 (right), default 0: the far side goes down linearly (`balance`'s law) */
   readonly pan?: number
+  /** its volume and pan over time (docs/format/gladaudio.md, Curves) */
+  readonly curves?: TrackCurves
   /** a colour name from a growing list (docs/format/gladaudio.md, Tracks) */
   readonly colour?: string
   readonly extensions?: Extensions
@@ -127,7 +130,7 @@ function sameSound(a: Track, b: Track): boolean {
 }
 
 export type TrackPatch = Partial<
-  Pick<Track, 'name' | 'volume' | 'mute' | 'solo' | 'ducking' | 'pan' | 'colour'>
+  Pick<Track, 'name' | 'volume' | 'mute' | 'solo' | 'ducking' | 'pan' | 'curves' | 'colour'>
 >
 
 const end = (clip: Clip) => clip.at + clip.length
@@ -385,6 +388,11 @@ export class AudioDoc {
     const clips = (list: readonly Track[]) => list.reduce((n, t) => n + t.clips.length, 0)
     const sounds = (list: readonly Track[]) =>
       new Set(list.flatMap((t) => t.clips.map((c) => c.source)).filter((s) => !isSilent(s))).size
+    const points = (list: readonly Track[]) =>
+      Math.max(
+        0,
+        ...list.flatMap((t) => [t.curves?.volume, t.curves?.pan].map((c) => c?.length ?? 0)),
+      )
     const hours = (list: readonly Track[]) =>
       list.reduce((last, t) => Math.max(last, lastEnd(t.clips)), 0) / this.sampleRate / 3600
     const check = (now: number, before: number, most: number, what: string) => {
@@ -395,6 +403,7 @@ export class AudioDoc {
     if (tracks === this.#tracks) return
     check(tracks.length, this.#tracks.length, LIMITS.tracks, 'tracks')
     check(clips(tracks), clips(this.#tracks), LIMITS.clips, 'clips')
+    check(points(tracks), points(this.#tracks), LIMITS.curvePoints, 'points in a curve')
     check(sounds(tracks), sounds(this.#tracks), LIMITS.sources, 'separate sounds')
     check(hours(tracks), hours(this.#tracks), LIMITS.timelineSeconds / 3600, 'hours of sound')
   }
@@ -420,14 +429,18 @@ export class AudioDoc {
   }
 
   /**
-   * `moves`: what the edit did to the timeline, for the labels. Beside another track they stay: its
+   * `moves`: what the edit did to the timeline, for the track's curves and the labels. Beside another track the labels stay: its
    * sound does, and a label is of the timeline, not of a track.
    */
   #withClips(id: string, clips: readonly Clip[], ...moves: Moved[]): void {
     const before = this.#labels
     const labels = this.#tracks.length > 1 ? before : moves.reduce(movedLabels, before)
     this.commit(
-      this.#tracks.map((t) => (t.id === id ? { ...t, clips } : t)),
+      this.#tracks.map((t) =>
+        t.id === id
+          ? { ...t, clips, ...(t.curves ? { curves: moves.reduce(movedCurves, t.curves) } : {}) }
+          : t,
+      ),
       labels,
       this.#meta,
       moves.some(movesSound),

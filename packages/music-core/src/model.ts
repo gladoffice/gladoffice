@@ -11,6 +11,7 @@ import type { Voice } from './synth/instruments/voice'
 import type { VoiceData } from './synth/voice-data'
 import type { LyricVersions } from './lyric-versions'
 import type { MusicReference } from './reference'
+import type { TrackCurves } from './curves'
 import type { Metadata } from '@gladoffice/gladformat/metadata'
 
 export const MUSIC_MIME = 'application/vnd.gladoffice.music+json'
@@ -284,6 +285,8 @@ export interface Bar {
   ramp?: TempoRamp
   /** schema 3: tempo changes inside the bar */
   tempoAt?: TempoAt[]
+  /** 2.2: per track, its volume and pan over time (score-model.md, Curves) */
+  curves?: Record<string, TrackCurves>
   repeatStart?: true
   /** how many times the passage plays */
   repeatEnd?: number

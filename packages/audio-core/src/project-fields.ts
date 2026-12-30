@@ -8,7 +8,10 @@
 
 export const GLADAUDIO_SCHEMA = 1
 /** 1: `tags` */
-export const GLADAUDIO_MINOR = 1
+export const TAGS_MINOR = 1
+/** 2: a track's `curves` */
+export const CURVES_MINOR = 2
+export const GLADAUDIO_MINOR = CURVES_MINOR
 
 /** each strict level's fields, in the order of the format's tables (Layout) */
 export const PROJECT_FIELDS = [
@@ -60,6 +63,7 @@ export const TRACK_FIELDS = [
   'mute',
   'solo',
   'ducking',
+  'curves',
   'colour',
   'clips',
   'extensions',
@@ -77,6 +81,7 @@ export const CLIP_FIELDS = [
 ] as const
 export const FADE_FIELDS = ['length', 'curve'] as const
 export const DUCKING_FIELDS = ['amount', 'attack', 'release'] as const
+export const CURVE_FIELDS = ['volume', 'pan'] as const
 export const LABEL_FIELDS = ['id', 'at', 'end', 'text', 'extensions'] as const
 
 /** a track's colours this version knows (a growing list: docs/format/README.md) */
@@ -154,6 +159,11 @@ export const LIMITS = {
   clipVolume: 16,
   duckingDb: 60,
   duckingSeconds: 10,
+  /** points of one curve */
+  curvePoints: 10_000,
+  /** their values (`VOLUME_CURVE`, `PAN_CURVE`, @gladoffice/gladformat/curve; a test holds them equal) */
+  volumeCurve: [-60, 12],
+  panCurve: [-1, 1],
   trackName: 200,
   text: 1_000,
   /** the tags beside `meta`, and the UTF-16 units of one */

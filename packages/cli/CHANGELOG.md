@@ -64,6 +64,8 @@
 
 ### Added
 
+- `audio apply` (MCP `audio_apply`) `setTrackCurve {track?, param, points, from?, to?}`: a track's volume or pan over time, without changing its samples; `audio read` lists the points as `tracks[].curves`. A project with curves is a `.gladaudio` 1.2 file.
+- `music apply` (MCP `music_apply`) `setTrackCurve {track, param, section, bar, toBar?, points}`: a track's volume or pan over time, on notes and accompaniment tracks, a held note too. A song with curves is a `.gladmusic` 2.2 file; MIDI, MusicXML and ABC exports leave the curves out and report it.
 - `music apply` (MCP `music_apply`) accepts `addNotesAt` and `reshapeNotes` to layer and edit sounding notes across bar lines. A tied chain counts as one note.
 
 - `gladoffice setup` lets the extension from the Chrome Web Store and from Edge Add-ons connect. Run it once more after the update.

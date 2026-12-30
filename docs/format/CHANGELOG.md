@@ -54,6 +54,12 @@ the `.gst` sheet files, styles, names, the layout marks and the declared normali
 
 ## .gladaudio
 
+### 1.2
+
+A track's `curves`: its volume and pan over time ([gladaudio.md](gladaudio.md), Curves). A
+project without them is written as before; a reader of 1.1 opens one with them read-only and
+plays the steady levels.
+
 ### 1.1
 
 `tags` in `project.json`: the text tags of the sound file the project was made from that `meta`
@@ -68,6 +74,13 @@ project's tags (`meta`: the common metadata of [README.md](README.md), with `alb
 describes them. The 2026-11-19 JSON draft was never released, and no reader converts it.
 
 ## .gladmusic
+
+### 2.2
+
+Curves of a track's volume and pan over time, points in the bar strings (`volume[pad]=0:-6,96:0`,
+`pan[pad]=0:-1`; [gladmusic.md](gladmusic.md), Bar strings). A song without curves is written as
+before, at 2.1 or 2.0; a reader of 2.1 opens a song with curves read-only and plays the track's
+steady level and pan.
 
 ### 2.1
 

@@ -38,10 +38,10 @@ file, the CLI, MCP and the in-app AI (owner decision, 2026-11-25).
 
 **Versions.** Like `.gladdoc`, `.gladsheet` and the SVG editor, `.gladmusic` uses
 `readVersion` from `@gladoffice/gladformat` ([Versions and extensions](../../format/README.md)).
-`schema` is the major version. This version reads **2.1** (`FILE_MINOR` 1: a track's kept
+`schema` is the major version. This version reads **2.2** (`FILE_MINOR` 2: curves of a track's volume and pan; 2.1: a track's kept
 sound, `instrument.engine` and `instrument.voice`, below; lyric versions; the common metadata
 in `meta`, Song metadata below; a track's `part`) and writes the lowest version that holds the
-song: 2.1 (`"minor": 1`) when a track keeps its sound or names its part or the song has
+song: 2.2 (`"minor": 2`) when a bar has a curve, 2.1 (`"minor": 1`) when a track keeps its sound or names its part or the song has
 `lyrics`, else 2.0 with
 `minor` omitted.
 
@@ -80,7 +80,7 @@ is ignored`, `a title XML cannot hold is refused`.
 
 The envelope has a JSON Schema (2020-12), `gladmusicSchema()` in
 `packages/music-core/src/file-schema.ts`, published at `gladoffice.com/schema/gladmusic.json`
-(the current version) and `schema/gladmusic-2.1.json` (pinned). It checks the envelope's
+(the current version) and `schema/gladmusic-2.2.json` (pinned). It checks the envelope's
 structure and value types; the strings inside are checked by the grammar and the gate. The
 schema is also kept as data in `packages/music-core/src/file-schema.json`
 (`bun run gen:gladmusic-schema`), which the site build publishes: the schema's code reaches
@@ -707,6 +707,12 @@ trem?, orn?, tech?, ottava?, words?, rehearsal?, soundLevel?}`: `null` removes a
   `none` silences every auto track there (`null` overrides) instead of deleting it; a
   style for the section lifts those silences (editor.md, Accompaniment styles › One
   section).
+- `setTrackCurve {track, param, section, bar, toBar?, points: [{bar?, at?, value}]}` (2026-12-30)
+  sets the points of a track's `volume` or `pan` curve (Score model, Curves) in bars `bar` to
+  `toBar`: all their points are replaced, `[]` removes them. A point's `bar` is the op's by
+  default, `at` its tick in the bar (0). Refused, with nothing changed: a value outside −60 to 12
+  dB or −1 to 1, a tick past the bar's end, two points at one tick, a bar outside the span, more
+  than 256 points in a bar.
 - `setSectionMix {section, track?, gainDb?, mute?, cutTails?}` sets a track's level and mute in one
   section (Score model, Section mix): `gainDb` −24 to +12 dB, added to the track's level,
   `0` removes it; `mute: false` removes the mute; at least one of the three is given.

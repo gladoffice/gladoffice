@@ -47,7 +47,10 @@ const ACCIDENTAL = 11
 const HEAD = 14
 const TIME = 28
 const SPACE: Record<number, number> = { 64: 20, 32: 22, 16: 24, 8: 28, 4: 36, 2: 46, 1: 56 }
-export type BarMarks = Omit<Bar, 'notes' | 'patterns' | 'chords' | 'key' | 'timeSig' | 'partial'>
+export type BarMarks = Omit<
+  Bar,
+  'notes' | 'patterns' | 'curves' | 'chords' | 'key' | 'timeSig' | 'partial'
+>
 export interface RampSpan {
   text: 'rit.' | 'accel.'
   first: boolean
@@ -164,6 +167,7 @@ export function sectionNotation(doc: MusicDoc, section: Section, tempo = false) 
     const {
       notes: _notes,
       patterns: _patterns,
+      curves: _curves,
       chords: _chords,
       key: _key,
       timeSig: _time,

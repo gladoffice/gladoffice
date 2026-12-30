@@ -87,6 +87,11 @@ export const OP_NOTES: Readonly<Record<AudioOpName, { note: string; example?: st
     note: 'Change a track: name, volume (linear, 0 to 2, 1 as recorded), pan (-1 left to 1 right), mute, solo, ducking, colour.',
     example: '{"op":"setTrack","track":"t1","ducking":{"amount":12,"attack":0.05,"release":0.3}}',
   },
+  setTrackCurve: {
+    note: "Move a track's volume or pan over time (a fade under a voice, a swell, a sweep from left to right) without changing its samples: straight lines between the points, the first and last value holding before and after. The points replace the whole curve, or only the part from `from` to `to`; an empty list removes them. An edit that cuts or moves the track's sound moves its points along.",
+    example:
+      '{"op":"setTrackCurve","track":"t2","param":"volume","points":[{"at":4,"value":0},{"at":5,"value":-15},{"at":12,"value":-15},{"at":14,"value":0}]}',
+  },
   compressor: {
     note: 'Compress the range: above `thresholdDb` (default -18 dBFS) the level rises only 1/`ratio` as fast (default 4); the gain reduction follows in `attackMs` (default 10) and recovers in `releaseMs` (default 150); `makeupDb` (default 0) raises it all after. The channels share one gain.',
     example: '{"op":"compressor","thresholdDb":-20,"ratio":3,"makeupDb":4}',
@@ -176,6 +181,10 @@ export const GROUPS: readonly { name: string; summary: string }[] = [
   { name: 'space', summary: 'reverb, echo' },
   { name: 'channels', summary: 'stereo to mono, swapping left and right, balance' },
   { name: 'labels', summary: 'labels naming points and ranges of the sound' },
-  { name: 'tracks', summary: 'adding, removing and changing tracks: volume, mute, solo, ducking' },
+  {
+    name: 'tracks',
+    summary:
+      'adding, removing and changing tracks: volume, mute, solo, ducking, volume and pan over time',
+  },
   { name: 'info', summary: "the project's tags: title, authors, license, album, date and more" },
 ]

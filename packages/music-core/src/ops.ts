@@ -21,6 +21,7 @@ import { applyStructureOp } from './ops/apply-structure'
 import { applyPlayedOp } from './ops/apply-played'
 import { applyEditOp } from './ops/apply-edits'
 import { applyLyricsOp } from './ops/apply-lyrics'
+import { setTrackCurve } from './ops/apply-curve'
 import { setBarNotes } from './ops/apply-bar-notes'
 import { MusicFileError, serializeReadable } from './file'
 
@@ -141,6 +142,8 @@ function applyOne(
       if (!stretchRhythm)
         throw new OpError('stretchRhythm is still loading; send it again.', 'op_rejected')
       return stretchRhythm(doc, op)
+    case 'setTrackCurve':
+      return setTrackCurve(doc, op)
     case 'setReference': {
       const { op: _op, ...fields } = op
       const { name, hash, size } = { ...doc.reference, ...fields }

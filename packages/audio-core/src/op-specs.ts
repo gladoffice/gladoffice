@@ -5,6 +5,7 @@
  * which only the catalogue loads.
  */
 import type { JsonSchema } from '@gladoffice/platform/op-catalog'
+import { CURVE_OPS } from './ops-curves'
 import { LABEL_OPS } from './ops-labels'
 import { LAZY_EFFECTS, type LazyEffectSpec } from './ops-effects'
 import { COLOURS, LIMITS } from './project-fields'
@@ -226,6 +227,7 @@ const withRange = <T extends Record<string, LazyEffectSpec>>(specs: T) =>
 
 export const OPS = {
   ...BASE_OPS,
+  ...(CURVE_OPS satisfies Record<string, OpSpec>),
   ...withRange(LAZY_EFFECTS),
   ...(LABEL_OPS satisfies Record<string, OpSpec>),
   ...(SOUND_OPS satisfies Record<string, OpSpec>),

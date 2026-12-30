@@ -21,6 +21,7 @@ import { instrumentSpecs, keepSounds } from '../played-track'
 import { cleanMetadata, readMetadata } from '@gladoffice/gladformat/metadata'
 import { isMusicTitle } from '../file-meta'
 import { FreezeError, dropOverrides, freezeTrack, newTrack } from '../tracks'
+import { CURVES, setBarCurve } from '../curves'
 import { keyName, parseKey } from '../theory'
 import { accompanimentStyleOps, fittingStyles } from '../styles'
 import type { MusicOp } from './schemas'
@@ -407,6 +408,7 @@ export function applyStructureOp(
           delete bar.notes[track.id]
           bar.extra = bar.extra?.filter((x) => x.track !== track.id)
           if (!bar.extra?.length) delete bar.extra
+          for (const name of CURVES) setBarCurve(bar, track.id, name, [])
         }
         if (section.mix && track.id in section.mix) {
           delete section.mix[track.id]
@@ -440,6 +442,7 @@ export function applyStructureOp(
         for (const bar of section.bars) {
           copy(bar)
           if (bar.notes[track.id]) bar.notes[id] = clone(bar.notes[track.id]!)
+          if (bar.curves?.[track.id]) bar.curves[id] = clone(bar.curves[track.id]!)
           // as many as the bar can hold, so the score still saves
           for (const x of bar.extra?.filter((k) => k.track === track.id) ?? [])
             if (bar.extra!.length < MAX_KEPT_IN_BAR) bar.extra!.push({ ...x, track: id })

@@ -20,10 +20,12 @@ import {
   type Track,
 } from './model'
 import {
+  CURVES_MINOR,
   GLADAUDIO_MINOR,
   GLADAUDIO_SCHEMA,
   LIMITS,
   MEDIA_FILE,
+  TAGS_MINOR,
   type MediaExt,
 } from './project-fields'
 import {
@@ -410,6 +412,7 @@ export async function decodeProject(
     mute: t.mute ?? false,
     solo: t.solo ?? false,
     ...(t.ducking ? { ducking: t.ducking } : {}),
+    ...(t.curves ? { curves: t.curves } : {}),
     ...(t.pan ? { pan: t.pan } : {}),
     ...(t.colour !== undefined ? { colour: t.colour } : {}),
     ...(t.extensions ? { extensions: t.extensions } : {}),
@@ -559,6 +562,7 @@ export async function writeProject(
       ...(track.mute ? { mute: true } : {}),
       ...(track.solo ? { solo: true } : {}),
       ...(track.ducking ? { ducking: { ...track.ducking } } : {}),
+      ...(track.curves ? { curves: track.curves } : {}),
       ...(track.colour !== undefined ? { colour: track.colour } : {}),
       clips,
       ...(track.extensions ? { extensions: { ...track.extensions } } : {}),
@@ -576,7 +580,12 @@ export async function writeProject(
     format: 'gladaudio',
     schema: GLADAUDIO_SCHEMA,
     // the lowest minor that has what the file uses (README, Versions and extensions)
-    ...(info.tags ? { minor: GLADAUDIO_MINOR, tags: info.tags } : {}),
+    ...(tracks.some((t) => t.curves)
+      ? { minor: CURVES_MINOR }
+      : info.tags
+        ? { minor: TAGS_MINOR }
+        : {}),
+    ...(info.tags ? { tags: info.tags } : {}),
     sampleRate: rate,
     channels: doc.channelCount,
     ...(info.bits === 24 ? { bits: 24 as const } : {}),

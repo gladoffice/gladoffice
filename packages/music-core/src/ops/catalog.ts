@@ -92,11 +92,12 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
   },
   {
     name: 'sound',
-    summary: 'instruments, mix, accompaniment patterns, master',
+    summary: 'instruments, mix, volume and pan over time, accompaniment patterns, master',
     ops: [
       'setTrackInstrument',
       'setTrackMix',
       'setSectionMix',
+      'setTrackCurve',
       'setTrackPattern',
       'setAccompanimentStyle',
       'setMaster',
@@ -153,6 +154,10 @@ const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
   setSectionMix: [
     '{"op":"setSectionMix","section":"a","track":"kick","mute":true}',
     '{"op":"setSectionMix","section":"a","track":"pad","gainDb":4}',
+  ],
+  setTrackCurve: [
+    '{"op":"setTrackCurve","track":"pad","param":"volume","section":"a","bar":1,"toBar":2,"points":[{"value":-60},{"bar":2,"at":96,"value":0}]}',
+    '{"op":"setTrackCurve","track":"pad","param":"pan","section":"a","bar":1,"points":[]}',
   ],
   addTrack: [
     '{"op":"addTrack","role":"bass","name":"Bass line"}',

@@ -66,7 +66,7 @@ describe('.gladaudio review decisions', () => {
     const future = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
     const futureName = mediaName(future, 'xyz')
     const newer = editJson(entries, (j) => {
-      j.minor = 2
+      j.minor = 9
       j.bits = 32
       const sources = j.sources as Record<string, unknown>[]
       sources.push({ href: 'https://example.com/a.wav', rate: RATE, channels: 1, frames: 10 })
