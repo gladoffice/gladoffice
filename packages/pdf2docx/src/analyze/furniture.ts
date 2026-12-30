@@ -307,8 +307,13 @@ export function detectFurniture(
       // cell-data promises the data survives somewhere: a slot with no
       // header/footer seat stays in the cells instead of vanishing
       if (!entry && keepUnemitted) continue
+      // a tagged number that is not the page's own is the text's, and the footer cannot show it
       for (const line of entry
-        ? slot.lines
+        ? slot.lines.filter(
+            (l) =>
+              !l.chars.some((c) => c.tagged) ||
+              digitRuns(lineText(l.chars)).some((run) => run.value === l.page + 1),
+          )
         : countingLines(
             slot.lines.filter((l) => !l.chars.some((c) => c.tagged)),
             (l) => lineText(l.chars),

@@ -41,7 +41,9 @@
       signatures: doc?.m.FPDF_GetSignatureCount(doc.handle),
     };
   });
-  const text = (value: PdfInfo[keyof PdfInfo]) => (value?.length ? JSON.stringify(value) : '');
+  // the fields give a value of spaces only as none, which is no edit
+  const text = (value: PdfInfo[keyof PdfInfo]) =>
+    typeof value === 'string' && !value.trim() ? '' : value?.length ? JSON.stringify(value) : '';
   const submit = async () => {
     // only what was edited: an author string the list reads in another way stays as it is
     const patch: PdfInfo = Object.fromEntries(

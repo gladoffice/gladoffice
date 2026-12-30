@@ -62,7 +62,7 @@ describe('detectFurniture: what leaves the page', () => {
   })
 
   it('a tagged number that counts with the pages stays in the text', async () => {
-    const convert = async (inTree: boolean) => {
+    const convert = async (inTree: boolean, numbers = [2022, 2023, 2024]) => {
       const doc = await PDFDocument.create()
       const ctx = doc.context
       const root = ctx.register(ctx.obj({ Type: 'StructTreeRoot' }))
@@ -70,9 +70,8 @@ describe('detectFurniture: what leaves the page', () => {
       doc.catalog.set(PDFName.of('MarkInfo'), ctx.obj({ Marked: true }))
       const kids: PDFRef[] = []
       const parents: (number | PDFRef[])[] = []
-      for (const year of [2022, 2023, 2024]) {
+      for (const [at, number] of numbers.entries()) {
         const page = doc.addPage([612, 792])
-        const at = kids.length / 2
         page.node.set(PDFName.of('StructParents'), ctx.obj(at))
         const refs = [0, 1].map((id) =>
           ctx.register(ctx.obj({ Type: 'StructElem', S: 'P', K: id, P: root, Pg: page.ref })),
@@ -91,8 +90,8 @@ describe('detectFurniture: what leaves the page', () => {
           page.drawText(text, { x: 72, y, size: 11 })
           page.pushOperators(PDFOperator.of(PDFOperatorNames.EndMarkedContent))
         }
-        draw(0, `Results ${'q'.repeat(year - 2021)}`, 400, false)
-        draw(1, String(year), 740, !inTree)
+        draw(0, `Results ${'q'.repeat(at + 1)}`, 400, false)
+        draw(1, String(number), 740, !inTree)
       }
       ctx.lookup(root, PDFDict).set(PDFName.of('K'), ctx.obj(kids))
       ctx.lookup(root, PDFDict).set(PDFName.of('ParentTree'), ctx.obj({ Nums: parents }))
@@ -105,5 +104,7 @@ describe('detectFurniture: what leaves the page', () => {
       expect(tagged).toContain(year)
       expect(artifact).not.toContain(year)
     }
+    // one of them is not its page's number: a header that counts the pages cannot stand for it
+    expect(await convert(true, [1, 57, 3, 4])).toContain('57')
   })
 })

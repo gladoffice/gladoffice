@@ -137,7 +137,9 @@ it('PDF crop dialog applies numeric margins in the selected unit', async () => {
 });
 it('PDF properties dialog edits authors and the language and leaves the rest as it was', async () => {
   const doc = () => documentStore.getState().doc!;
-  await runDocumentOp('info', (d) => writeMetadata(d, { author: 'Ann; Bo', keywords: 'a, b' }));
+  await runDocumentOp('info', (d) =>
+    writeMetadata(d, { title: ' ', author: 'Ann; Bo', keywords: 'a, b' }),
+  );
   const close = setup(PropertiesDialog);
   const field = (id: string) => document.querySelector<HTMLInputElement>(`[data-field="${id}"]`)!;
   expect(document.querySelector('[data-author-role], [data-field="license"]')).toBeNull();
@@ -151,7 +153,7 @@ it('PDF properties dialog edits authors and the language and leaves the rest as 
     authors: [{ name: 'Ann' }, { name: 'Cy' }],
     language: ['de'],
   });
-  expect(readMetadata(doc()).keywords).toBe('a, b');
+  expect(readMetadata(doc())).toMatchObject({ title: ' ', keywords: 'a, b' });
 });
 it('PDF properties dialog writes edited metadata and supports undo', async () => {
   const { modDate } = readMetadata(documentStore.getState().doc!);
