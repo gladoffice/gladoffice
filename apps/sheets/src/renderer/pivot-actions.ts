@@ -37,6 +37,7 @@ import {
   pivotAreas,
   pivotDefinition,
   pivotSourceSheetId,
+  readPivotDefinition,
   sheetPivots,
   type SheetPivot,
 } from './sheet-pivots'
@@ -483,9 +484,11 @@ function fieldsWithFilterPanel(ctx: PivotActionContext, pivotPath: string): Set<
 }
 
 /** The pivot at the selection for a field picker, or null once the user is told why not. */
-function pickerPivot(
-  ctx: PivotActionContext,
-): { found: FoundPivot; definition: WorkbookPivotDefinition; taken: Set<number> } | null {
+async function pickerPivot(ctx: PivotActionContext): Promise<{
+  found: FoundPivot
+  definition: WorkbookPivotDefinition
+  taken: Set<number>
+} | null> {
   const state = ctx.lazyWorkbookRef.current
   if (!state) {
     ctx.setMessage(t('appSlicerNeedsFile'))
@@ -496,11 +499,13 @@ function pickerPivot(
     ctx.setMessage(t('appCursorNotInPivot'))
     return null
   }
-  if (!found.definition) {
+  const { pivot } = found
+  const definition = await readPivotDefinition(state, pivot.path)
+  if (ctx.lazyWorkbookRef.current !== state) return null
+  if (!definition) {
     ctx.setMessage(t('appPivotDefNotLoaded'))
     return null
   }
-  const { definition, pivot } = found
   return {
     found,
     // what a report filter hides has no place in a new pivot's journal entry
@@ -522,8 +527,8 @@ function dimensionFields(definition: WorkbookPivotDefinition): number[] {
 
 /// Insert slicer: when the cursor hits a pivot, open the field picker
 /// (row/column/report-filter dimension fields).
-export function handleOpenSlicerPicker(ctx: PivotActionContext): void {
-  const picked = pickerPivot(ctx)
+export async function handleOpenSlicerPicker(ctx: PivotActionContext): Promise<void> {
+  const picked = await pickerPivot(ctx)
   if (!picked) return
   const { found, definition, taken } = picked
   const fields: { field: number; name: string }[] = []
@@ -767,8 +772,8 @@ export function handleRemoveSlicer(ctx: PivotActionContext, slicerId: string): v
 
 /// Insert timeline: like the slicer picker, but only ungrouped fields whose
 /// non-blank cache items all parse as dates qualify.
-export function handleOpenTimelinePicker(ctx: PivotActionContext): void {
-  const picked = pickerPivot(ctx)
+export async function handleOpenTimelinePicker(ctx: PivotActionContext): Promise<void> {
+  const picked = await pickerPivot(ctx)
   if (!picked) return
   const { found, definition, taken } = picked
   const fields: { field: number; name: string }[] = []

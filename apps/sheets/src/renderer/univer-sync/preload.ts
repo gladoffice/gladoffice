@@ -36,7 +36,7 @@ import {
   trackPreIndexMeasuredRows,
 } from './wrap-autofit'
 import { installDecorations } from './decorations'
-import { noteShownRange } from './shown-cells'
+import { forgetShownRanges, noteShownRange } from './shown-cells'
 import { shareRows } from './grid-filters'
 
 /// Formula mode: pull every sheet block by block and patch cells with their
@@ -84,6 +84,7 @@ export async function preloadEntireWorkbook(
   const state = lazyWorkbookRef.current
   const workbook = runtime.univerAPI.getActiveWorkbook()
   if (!state || !workbook) return
+  forgetShownRanges(state)
   state.flags.preloadRunning = true
   try {
     await preloadEntireWorkbookInner(runtime, state, workbook, lazyWorkbookRef, setMessage)

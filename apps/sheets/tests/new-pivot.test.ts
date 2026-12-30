@@ -153,8 +153,8 @@ it('a date counted in Rows and a number formatted as a date later keep their cac
 })
 
 const cells = (a1: string) => f.worksheet.getRange(a1).getValues()
-const slicer = () => {
-  handleOpenSlicerPicker(ctx)
+const slicer = async () => {
+  await handleOpenSlicerPicker(ctx)
   expect(messages.at(-1) ?? '', 'the picker opens').toBe('')
   expect(handleCreateSlicer(ctx, pickers.at(-1)!, pickers.at(-1)!.fields[0]!.field)).toBeNull()
   return slicers.at(-1)!
@@ -253,7 +253,7 @@ it('a PivotTable reads its source sheet by any name, not the sheet that took the
   expect(handleRefreshPivot(ctx)).toBeNull()
   expect(cells('F2:G4').map((row) => row[1])).toEqual([3, 13, 16])
   messages.length = 0
-  const { id, members } = slicer()
+  const { id, members } = await slicer()
   handleSlicerToggle(ctx, id, members[0]!.member)
   expect(cells('F2:G3').map((row) => row[1])).toEqual([13, 13])
   expect(pivotSourceSheetId(f.state, 'xl/pivotTables/pivotTable1.xml')).toBe('data')
@@ -420,7 +420,7 @@ describe('a PivotTable with a column field', () => {
       await addAt('J1')
       if (whose !== 'new') await reopen()
       expect(cells('J1:O6')).toEqual(WHOLE)
-      const region = slicer()
+      const region = await slicer()
       handleSlicerToggle(ctx, region.id, region.members[0]!.member)
       expect(messages.at(-1)).toBe(t('appSlicerApplied', { name: 'Region' }))
       expect(cells('J1:O5')).toEqual([
@@ -433,7 +433,7 @@ describe('a PivotTable with a column field', () => {
       handleSlicerToggle(ctx, region.id, region.members[0]!.member)
       expect(cells('J1:O6')).toEqual(WHOLE)
       messages.length = 0
-      const rep = slicer()
+      const rep = await slicer()
       expect(rep.fieldName).toBe('Rep')
       handleSlicerToggle(ctx, rep.id, rep.members[0]!.member)
       expect(cells('J1:O5')).toEqual([
@@ -499,7 +499,7 @@ describe('a PivotTable with a column field', () => {
     expect(ok).toBe(true)
     f.select('J1')
     const before = cells('J1:R8')
-    const { id, members } = slicer()
+    const { id, members } = await slicer()
     handleSlicerToggle(ctx, id, members[0]!.member)
     expect(messages.at(-1)).toBe(t('appPivotGrowUnsupported'))
     expect(cells('J1:R8')).toEqual(before)
@@ -541,7 +541,7 @@ describe.each([
   })
 
   it('a slicer on a new PivotTable filters it, on screen and in the file', async () => {
-    const { id, members } = slicer()
+    const { id, members } = await slicer()
     expect(members.map(({ label }) => label)).toEqual(['East', 'West'])
     handleSlicerToggle(ctx, id, members[0]!.member)
     expect(cells('F2:G4').map((row) => row[1] ?? null)).toEqual([12, 12, null])
@@ -601,7 +601,7 @@ describe.each([
         const { ok } = await applyChangePlan(plan, context, { userFacing: true })
         return ok ? null : 'refused'
       }
-      const { id, members } = slicer()
+      const { id, members } = await slicer()
       handleSlicerToggle(ctx, id, members[0]!.member)
       const filtered = slicers
       await settle()
@@ -632,7 +632,7 @@ describe.each([
   })
 
   it('Undo takes the slicer back, then the PivotTable, which no command finds any more', async () => {
-    const { id, members } = slicer()
+    const { id, members } = await slicer()
     handleSlicerToggle(ctx, id, members[0]!.member)
     await settle()
     await f.command('univer.command.undo')

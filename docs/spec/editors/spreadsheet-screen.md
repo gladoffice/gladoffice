@@ -255,7 +255,7 @@ and by button, and still takes keys`.
   that a full load is needed and leave the output alone. Acceptance (`new-pivot.test.ts`):
   `Create and Refresh refuse a partially loaded PivotTable source`.
 - Slicer, Timeline and PivotChart pressed before the file's PivotTables are read, right after an
-  opening, run as soon as they are; before, their message to try again was replaced at once by the
+  opening, run as soon as they are, on the PivotTable that was selected when they were pressed; before, their message to try again was replaced at once by the
   loading status, so nothing seemed to happen (`pivot-dialog-panels.test.ts`, `Slicer pressed before
 the PivotTable is read opens its fields once it is`).
 - Refresh, Refresh All, Edit PivotTable, slicers, timelines, GETPIVOTDATA and the assistant work on

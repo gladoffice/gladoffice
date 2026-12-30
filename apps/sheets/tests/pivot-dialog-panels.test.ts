@@ -20,7 +20,7 @@ import {
 } from '../src/renderer/pivot-actions'
 import { handleEditPivotApply } from '../src/renderer/pivot-dialog-actions'
 import type { SlicerUiState, TimelineUiState } from '../src/renderer/panel-models'
-import { readPivotDefinitions, whenPivotsAreRead } from '../src/renderer/sheet-pivots'
+import { readPivotDefinitions } from '../src/renderer/sheet-pivots'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
 
 const PIVOT = 'xl/pivotTables/pivotTable1.xml'
@@ -120,10 +120,9 @@ it('Slicer pressed before the PivotTable is read opens its fields once it is', a
   readPivotDefinitions(f.state)
 
   const openFieldPicker = vi.fn()
-  const pressed = whenPivotsAreRead(ctx.lazyWorkbookRef, () =>
-    handleOpenSlicerPicker({ ...ctx, slicers: [], timelines: [], openFieldPicker }),
-  )
+  const pressed = handleOpenSlicerPicker({ ...ctx, slicers: [], timelines: [], openFieldPicker })
   await settle()
+  f.select('A1', 'data')
   expect(openFieldPicker).not.toHaveBeenCalled()
   answer(definition)
   await pressed

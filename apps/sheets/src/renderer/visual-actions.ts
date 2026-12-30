@@ -40,6 +40,7 @@ import {
 } from './edit-journal'
 import { t } from './i18n/locale'
 import { findPivotAtSelection, type PivotActionContext } from './pivot-actions'
+import { readPivotDefinition } from './sheet-pivots'
 import {
   fitPictureFrame,
   pictureFileProblem,
@@ -325,7 +326,9 @@ export async function handleInsertPivotChart(
     ctx.setMessage(t('appCursorNotInPivot'))
     return
   }
-  if (!found.definition) {
+  const definition = await readPivotDefinition(state, found.pivot.path)
+  if (ctx.lazyWorkbookRef.current !== state) return
+  if (!definition) {
     ctx.setMessage(t('appPivotDefNotLoaded'))
     return
   }
@@ -339,12 +342,7 @@ export async function handleInsertPivotChart(
   }
   if (ctx.lazyWorkbookRef.current !== state || isSheetRemoved(state.editJournal, found.sheetId))
     return
-  const chartData = buildPivotChartData(
-    found.definition,
-    worksheet.getSheetName(),
-    bounds,
-    outputValues,
-  )
+  const chartData = buildPivotChartData(definition, worksheet.getSheetName(), bounds, outputValues)
   if (chartData.series.length === 0) {
     ctx.setMessage(t('appPivotNoChartData'))
     return

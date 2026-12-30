@@ -100,16 +100,15 @@ export function readPivotDefinitions(state: LazyWorkbookState): void {
   beingRead.set(state, all)
 }
 
-/** Runs a command that needs the definitions: at once, or when they are read. Pressed right after
- *  an opening it only said to try again, in a message the next one replaced. */
-export async function whenPivotsAreRead(
-  ref: { readonly current: LazyWorkbookState | null },
-  run: () => unknown,
-): Promise<void> {
-  const state = ref.current
-  const reading = state && beingRead.get(state)
-  if (reading) await reading
-  if (ref.current === state) await run()
+/** The definition of the PivotTable a command was pressed on, once it is read; undefined when it
+ *  cannot be. Right after an opening the command only said to try again, in a message the next one
+ *  replaced. */
+export async function readPivotDefinition(
+  state: LazyWorkbookState,
+  path: string,
+): Promise<WorkbookPivotDefinition | undefined> {
+  await beingRead.get(state)
+  return pivotDefinition(state, path)
 }
 
 export function pivotDefinition(

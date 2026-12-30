@@ -21,7 +21,6 @@ import { t, getLang, type StringKey } from '../i18n/locale'
 import { formatNumber } from '../i18n/numbers'
 import { requestCellsAction } from '../insert-delete-cells'
 import { handleOpenSlicerPicker, handleOpenTimelinePicker } from '../pivot-actions'
-import { whenPivotsAreRead } from '../sheet-pivots'
 import { collectPrecedents, installTraceArrows, collectDependents } from '../trace-arrows'
 import { applyFormatPatchToRange, characterWidthToPixels, getScrollAnchor } from '../univer-sync'
 import { commitActiveCellEditor, hasOpenEntry, type ActiveCellEditor } from '../cell-entry'
@@ -517,18 +516,15 @@ export function handleViewInsertCommand(
     return
   }
   if (command.startsWith('insert-pivot-chart:')) {
-    const type = command.slice('insert-pivot-chart:'.length)
-    void whenPivotsAreRead(ctx.lazyWorkbookRef, () =>
-      handleInsertPivotChart(ctx.visualContext(), type),
-    )
+    void handleInsertPivotChart(ctx.visualContext(), command.slice('insert-pivot-chart:'.length))
     return
   }
   if (command === 'slicer-open') {
-    void whenPivotsAreRead(ctx.lazyWorkbookRef, () => handleOpenSlicerPicker(ctx.pivotContext()))
+    void handleOpenSlicerPicker(ctx.pivotContext())
     return
   }
   if (command === 'timeline-open') {
-    void whenPivotsAreRead(ctx.lazyWorkbookRef, () => handleOpenTimelinePicker(ctx.pivotContext()))
+    void handleOpenTimelinePicker(ctx.pivotContext())
     return
   }
   if (command.startsWith('insert-shape:')) {

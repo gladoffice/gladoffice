@@ -6,7 +6,11 @@ import { SetRangeValuesMutation } from '@univerjs/sheets'
 import { IEditorBridgeService } from '@univerjs/sheets-ui'
 import { afterEach, expect, it, vi } from 'vitest'
 import { keepOpenEditThroughLoads } from '../src/renderer/cell-entry'
-import { isCellStillLoading } from '../src/renderer/univer-sync/shown-cells'
+import {
+  forgetShownRanges,
+  isCellStillLoading,
+  noteShownRange,
+} from '../src/renderer/univer-sync/shown-cells'
 import { formatBook } from './helpers/format-grid'
 import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
 
@@ -50,4 +54,16 @@ it('the file arriving leaves an open cell editor as it is; another write still r
   expect(refreshEditCellState).not.toHaveBeenCalled()
   b.sheet('Sheet1').getRange('A1').setValue(5)
   expect(refreshEditCellState).toHaveBeenCalled()
+})
+
+it('a full load that starts again forgets what the one that failed had shown', async () => {
+  const b = await liveWorkbook(await book())
+  const state = b.state()
+  const [sheet] = state.file.sheets
+  state.loadedRanges.clear()
+  Object.assign(state.flags, { preloadComplete: false, preloadRunning: true })
+  noteShownRange(state, sheet!.id, { startRow: 0, endRow: 9, startColumn: 0, endColumn: 0 })
+  expect(isCellStillLoading(state, sheet!, 0, 0)).toBe(false)
+  forgetShownRanges(state)
+  expect(isCellStillLoading(state, sheet!, 0, 0)).toBe(true)
 })
