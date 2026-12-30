@@ -324,3 +324,38 @@ describe('text typed in a letter with merge fields', () => {
     expect(await typed(link, 'the ', 'See ', 4)).toBe(link.replace('See page', 'See the page'))
   })
 })
+
+describe('typing beside a field keeps it as it was read', () => {
+  const by = 'w:author="Ann" w:date="2026-01-01T00:00:00Z"'
+  const p = (inner: string) => `<w:p>${inner}</w:p>`
+  const cell = (inner: string) =>
+    `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="900"/></w:tblGrid><w:tr><w:tc>${p(inner)}</w:tc></w:tr></w:tbl>${p(run('x'))}`
+  const begun = (attrs: string, code: string, result = run('r')) =>
+    field(code, result).replace('"begin"/>', `"begin" ${attrs}/>`) + run(' tail')
+  it.each([
+    ['a locked NEXT', p(begun('w:fldLock="1"', 'NEXT'))],
+    ['a NEXT to update', p(begun('w:dirty="1"', 'NEXT'))],
+    ['an INCLUDETEXT to update', p(begun('w:dirty="1"', 'INCLUDETEXT "a.docx"'))],
+    ['a LINK to update, in a cell', cell(begun('w:dirty="1"', 'LINK Excel.Sheet "a.xlsx"'))],
+    [
+      'a merge field in two looks',
+      p(`${field('MERGEFIELD City', run('Ab') + styled('cd'))}${run(' tail')}`),
+    ],
+    [
+      'a check box without its data, in a cell',
+      cell(`${field('FORMCHECKBOX', '')}${run(' tail')}`),
+    ],
+    ['a list without its data, in a cell', cell(`${field('FORMDROPDOWN', '')}${run(' tail')}`)],
+    [
+      'a move whose range begins between two paragraphs',
+      `<w:moveFromRangeStart w:id="1" w:name="m" ${by}/>${p(`<w:moveFrom w:id="2" ${by}>${run('moved')}</w:moveFrom>${run(' tail')}`)}<w:moveFromRangeEnd w:id="1"/>` +
+        `<w:moveToRangeStart w:id="3" w:name="m" ${by}/>${p(`<w:moveTo w:id="4" ${by}>${run('moved')}</w:moveTo>`)}<w:moveToRangeEnd w:id="3"/>`,
+    ],
+  ])('%s', async (_, body) => {
+    const outcome = await editAndSave(body, (editor) =>
+      editor.view.dispatch(editor.state.tr.insertText('!', after(editor, ' tail'))),
+    )
+    const xml = saved(outcome).xml.replace(/ w14:paraId="[^"]*"/g, '')
+    expect(xml).toBe(`<w:body>${body.replace('tail', 'tail!')}`)
+  })
+})
