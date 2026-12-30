@@ -463,7 +463,7 @@ const svgOnUse = [
  */
 const musicOnUse = [
   [
-    /packages\/music-core\/src\/interchange\/(?:musicxml|musicxml-import)\.ts$/,
+    /packages\/music-core\/src\/interchange\/(?:musicxml|musicxml-import|mscx)\.ts$/,
     'the MusicXML reader',
   ],
   [/node_modules\/fflate\//, 'the ZIP code'],

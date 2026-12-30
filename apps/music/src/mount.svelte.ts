@@ -98,7 +98,7 @@ export async function mountEditor(
   let packaged = false
   if (original) {
     try {
-      if (/\.(musicxml|mxl|midi?|abc)$/i.test(original.name)) {
+      if (/\.(musicxml|mxl|msc[xz]|midi?|abc)$/i.test(original.name)) {
         // the converters load on use, in the import Worker (quality.md, Budgets)
         const { importInWorker } = await import('./import-score')
         const result = await importInWorker(original)

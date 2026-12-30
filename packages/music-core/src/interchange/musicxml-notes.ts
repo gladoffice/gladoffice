@@ -245,7 +245,9 @@ export function readNote(
     (t) => t.attrs.type === 'start',
   )
   if (tie && !grace && midi !== null) event.tie = true
-  const notations = child(node, 'notations')
+  // a note can have several: MuseScore writes a hidden tuplet's apart from its other marks
+  const groups = children(node, 'notations')
+  const notations = groups[0] && { ...groups[0], children: groups.flatMap((g) => g.children) }
   const marked = child(notations, 'dynamics')
   const notated = readDynamics(marked, report, (mark, ...what) => lose([marked!, mark], ...what))
   if (notated.dyn) event.dyn = notated.dyn

@@ -31,7 +31,7 @@ it('a run capture hands an executing tool the exact bytes of an accepted attachm
 
 it('returns the exact bytes of each supported score extension', async () => {
   const registry = createAgentAttachmentRegistry('session')
-  const extensions = ['musicxml', 'mxl', 'mid', 'midi', 'abc', 'xml']
+  const extensions = ['musicxml', 'mxl', 'mscz', 'mscx', 'mid', 'midi', 'abc', 'xml']
   const bytes = Uint8Array.of(42)
   const files = registry.register(extensions.map((ext) => new File([bytes], 'score.' + ext)))
   const capture = registry.capture(

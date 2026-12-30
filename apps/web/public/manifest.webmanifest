@@ -127,6 +127,8 @@
         "application/vnd.gladoffice.music+json": [".gladmusic"],
         "application/vnd.recordare.musicxml+xml": [".musicxml"],
         "application/vnd.recordare.musicxml": [".mxl"],
+        "application/x-musescore": [".mscz"],
+        "application/x-musescore+xml": [".mscx"],
         "audio/midi": [".mid", ".midi"],
         "text/vnd.abc": [".abc"],
         "image/heic": [".heic"],

@@ -597,6 +597,13 @@ const ROWS: Row[] = [
     to: 'gladmusic',
     check: async (out) => expect(await gladmusic(out)).toMatchObject({ tracks: 3, bars: 4 }),
   },
+  ...['mscz', 'mscx'].map((ext) => ({
+    source: repo('packages/music-core/tests/fixtures/musicxml/openscore/lc6019054.mscz'),
+    alias: ext,
+    to: 'gladmusic',
+    check: async (out: string) =>
+      expect(await gladmusic(out)).toMatchObject({ tracks: 3, bars: 4 }),
+  })),
   ...['mid', 'midi'].map((ext) => ({
     source: fx('matrix.mid'),
     alias: ext,

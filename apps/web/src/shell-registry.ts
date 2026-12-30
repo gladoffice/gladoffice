@@ -247,12 +247,14 @@ export const kindRegistry = {
   },
   // scores with notation and a synthesizer (docs/spec/music.md)
   music: {
-    extensions: ['musicxml', 'gladmusic', 'mid', 'midi', 'mxl', 'abc'],
+    extensions: ['musicxml', 'gladmusic', 'mid', 'midi', 'mxl', 'mscz', 'mscx', 'abc'],
     typical: 3,
-    // .midi is .mid under another name: it saves back as .midi (docs/spec/music.md)
-    aliases: ['midi'],
-    // a compressed MusicXML opens as a new score; Export writes plain .musicxml, never .mxl
-    openOnly: ['mxl'],
+    // .midi is .mid under another name: it saves back as .midi (docs/spec/music.md); .mscx is
+    // the score inside a .mscz
+    aliases: ['midi', 'mscx'],
+    // a compressed MusicXML opens as a new score; Export writes plain .musicxml, never .mxl.
+    // MuseScore files are only read
+    openOnly: ['mxl', 'mscz', 'mscx'],
     // File › Import reads MusicXML saved as .xml (owner decision, 2026-11-25); the shell
     // opens .xml in Code & Text
     imports: ['xml'],
@@ -260,6 +262,8 @@ export const kindRegistry = {
       'application/vnd.gladoffice.music+json',
       'application/vnd.recordare.musicxml+xml',
       'application/vnd.recordare.musicxml',
+      'application/x-musescore',
+      'application/x-musescore+xml',
       'audio/midi',
       'audio/x-midi',
       'text/vnd.abc',
@@ -813,8 +817,9 @@ export const kindBuild = {
     ],
     workerPartsOnUse: [
       {
-        module: /\/packages\/zip-gate\/src\/|\/packages\/platform\/src\/zip-parts\.ts$/,
-        why: 'the ZIP checks the import Worker loads with the first compressed MusicXML (.mxl), so a first offline .mxl import finds them',
+        module:
+          /\/packages\/zip-gate\/src\/|\/packages\/platform\/src\/zip-parts\.ts$|\/packages\/music-core\/src\/interchange\/mscx\.ts$/,
+        why: 'the ZIP checks the import Worker loads with the first compressed score (.mxl, .mscz) and the reader of MuseScore files, so a first offline import finds them',
       },
       {
         module:

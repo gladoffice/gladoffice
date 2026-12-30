@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Notation files into a score (docs/spec/music.md, Interchange): MusicXML, MXL, MIDI and
- * ABC by their extension. Open and File › Import convert in a short-lived Worker, which
+ * Notation files into a score (docs/spec/music.md, Interchange): MusicXML, MXL, MuseScore,
+ * MIDI and ABC by their extension. Open and File › Import convert in a short-lived Worker, which
  * Import's Cancel terminates (Editor wiring); without a Worker, on the main thread. The
  * score out to those formats too (File › Export): this module loads on first use, so the
  * ABC and MIDI converters stay out of the editor's first open (quality.md, First-open time).
@@ -25,7 +25,7 @@ export { clipFromMusicXml } from '@gladoffice/music-core'
 /** Bounds for a score supplied to an agent, before reading or converting its bytes. */
 export function checkAgentScore(name: string, size: number): void {
   if (!SCORE_IMPORT_EXTENSIONS.some((ext) => name.toLowerCase().endsWith('.' + ext)))
-    throw new Error('Choose a MusicXML, MXL, MIDI or ABC score file.')
+    throw new Error('Choose a MusicXML, MXL, MuseScore, MIDI or ABC score file.')
   if (!size || size > 16 * 1024 * 1024)
     throw new Error('Choose a non-empty score file of at most 16 MiB.')
 }
