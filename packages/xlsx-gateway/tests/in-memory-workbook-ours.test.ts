@@ -38,7 +38,7 @@ function workbook(options?: WorkbookOptions) {
     adapter.plan({
       dslVersion: 1,
       transactionId: `transaction-${(count += 1)}`,
-      baseRevision: adapter.getSnapshot().revision,
+      baseRevision: adapter.revision,
       summary: 'a test',
       operations: operations.map((operation) => ({ sheetId: 'sheet-1', ...operation })),
     })
@@ -190,4 +190,19 @@ it('writes leave the snapshots taken before them as they were', () => {
     D2: value(20),
     D3: value(1),
   })
+})
+
+it('a workbook without Undo writes the next steps into its own cells, never into a snapshot given out', () => {
+  const { adapter, apply } = workbook({ forgets: true })
+  const cells = () => adapter['snapshot'].sheets[0]!.cells
+  apply({ op: 'set_cell', address: 'B2', value: 10 })
+  const own = cells()
+  apply({ op: 'set_cell', address: 'B3', value: 20 })
+  expect(cells()).toBe(own)
+  expect(CELLS.B2).toEqual(value(1))
+
+  const given = adapter.getSnapshot().sheets[0]!.cells
+  apply({ op: 'set_cell', address: 'B2', value: 30 })
+  expect(given).toEqual({ ...CELLS, B2: value(10), B3: value(20) })
+  expect(cells()).toEqual({ ...CELLS, B2: value(30), B3: value(20) })
 })
