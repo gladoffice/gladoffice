@@ -5,7 +5,6 @@
 // (`REGION_KEYS`, `STATUS_BAR_KEYS`), so display and binding agree.
 
 import { isComposing } from './composing'
-import { tabStops } from './keep-focus'
 
 /**
  * The keys the list shows, in Mac notation for `platformShortcuts`: F6, and Ctrl+F6 where the
@@ -34,7 +33,13 @@ export function focusStatusBar(editor: ParentNode): boolean {
   const bar = statusBar(editor)
   const from = bar?.ownerDocument.activeElement as HTMLElement | null | undefined
   if (!bar || bar.contains(from ?? null)) return false
-  tabStops(bar)[0]?.focus()
+  // not keep-focus.ts's tabStops: the shell's first scripts hold this file, and that one would
+  // bring the dialogs' chunk into them
+  const control = [...bar.querySelectorAll<HTMLElement>('button, input, [tabindex]')].find(
+    // jsdom has no checkVisibility
+    (el) => el.tabIndex >= 0 && !el.matches(':disabled') && el.checkVisibility?.() !== false,
+  )
+  control?.focus()
   // a bar behind an opening overlay is inert and takes no focus
   if (!bar.contains(bar.ownerDocument.activeElement)) return false
   left = from ?? null
