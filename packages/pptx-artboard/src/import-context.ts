@@ -58,7 +58,14 @@ export interface PptxSource {
    * of the children of its groups */
   masters?: Record<
     string,
-    { part: string; elements: Record<string, number[]>; children?: Record<string, number[]> }
+    {
+      part: string
+      elements: Record<string, number[]>
+      children?: Record<string, number[]>
+      /** shapes a save took out, by element id, as they were and the shape each was right above:
+       * an undo puts them back */
+      gone?: Record<string, { el: CanvasElement; xml: string; above?: number }>
+    }
   >
   /** the layouts saves took out of the file, by page id, as they were: an undo puts them back */
   removed?: Record<string, RemovedLayout>

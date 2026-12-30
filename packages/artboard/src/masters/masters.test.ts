@@ -2,8 +2,8 @@
 // Slide Master view (docs/spec/editors.md, Slide Master view).
 import { describe, expect, it } from 'vitest'
 import { layoutElements, layoutsOf } from '../layouts/layouts'
-import type { CanvasElement, TextElement } from '../types'
-import { createDocument, createPage, createShape } from '../utils/factory'
+import type { CanvasElement, Page, TextElement } from '../types'
+import { createDocument, createPage, createShape, createText } from '../utils/factory'
 import { layoutOfPage, mastersOf, propagateMasters } from './masters'
 
 function deck() {
@@ -96,6 +96,31 @@ describe('closing master view moves placeholders and replaces background graphic
     expect(t0).toMatchObject({ fontFamily: 'Georgia', color: '#c00000' })
     expect(t0.paragraphs![0]!.runs[0]!.color).toBe('#c00000')
     expect(title(doc.pages[1]!.elements)).toMatchObject({ fontFamily: 'Georgia', color: '#00aa00' })
+  })
+
+  it('a slide without the graphics gets hidden ones, and the number its master shows goes along', () => {
+    const doc = deck()
+    const [bare, numbered] = doc.pages as [Page, Page]
+    const master = doc.masters!.find((m) => m.kind === 'master')!
+    const logo = createShape({ id: 'logo', x: 1700, y: 20, width: 100, height: 100 })
+    const number = createText({ text: '2', x: 1600, y: 1000 })
+    number.field = 'slide-number'
+    master.page.elements.push(logo, number)
+    numbered.elements.unshift(
+      { ...structuredClone(logo), id: 'copy', master: true, locked: true },
+      { ...structuredClone(number), id: 'number', master: true, locked: true },
+    )
+    const before = structuredClone(doc.masters!)
+    logo.x = 40
+    number.y = 30
+    propagateMasters(doc, before)
+    const drawn = (page: Page) =>
+      page.elements.filter((e) => e.master).map((e) => [e.type, e.x, e.y, e.hidden])
+    expect(drawn(bare)).toEqual([['shape', 40, 20, true]])
+    expect(drawn(numbered)).toEqual([
+      ['shape', 40, 20, undefined],
+      ['text', 1600, 30, undefined],
+    ])
   })
 
   it('nothing changed: slides stay exactly as they were', () => {

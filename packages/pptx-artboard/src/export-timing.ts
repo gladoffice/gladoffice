@@ -212,6 +212,7 @@ function timing(
   note: (effect: string) => void,
   size: { width: number; height: number },
   spidOf: SpidOf,
+  kept?: Kept,
 ): {
   anims: SlideAnimation[]
   sounds: (EffectSound | undefined)[]
@@ -268,6 +269,23 @@ function timing(
     // a group's step on its next child plays with the one before, not its delay later
     const again = animation === last
     last = animation
+    const step = {
+      spid,
+      trigger: !first ? 'withPrev' : key === 'auto' ? 'afterPrev' : 'onClick',
+      delayMs: again ? 0 : delay,
+    } as const
+    const asRead = kept?.get(animation)
+    if (asRead) {
+      const effect: SlideAnimation = { ...asRead, ...step }
+      if (asRead.presetXml)
+        effect.presetXml = asRead.presetXml.replace(
+          /(<p:spTgt\s[^>]*\bspid=")\d+/g,
+          (_, head: string) => head + spid,
+        )
+      if (animation.sound !== undefined) sounds.set(effect, animation.sound)
+      out.push(effect)
+      continue
+    }
     const preset = written.get(animation)!
     // effects PowerPoint plays as another one; a group's wipe clips each child on its own
     if (preset.lossy || (again && (preset.effect === 'wipe' || preset.effect === 'wipeOut')))
@@ -302,7 +320,7 @@ function timing(
         ? from
         : preset.direction
     const effect: SlideAnimation = {
-      spid,
+      ...step,
       effect: preset.effect,
       ...(direction ? { direction } : {}),
       ...(preset.variant ? { variant: preset.variant } : {}),
@@ -311,9 +329,7 @@ function timing(
         : animation.effect === 'path' && animation.path
           ? { motionPath: slidePath(animation.path, size.width, size.height) }
           : {}),
-      trigger: !first ? 'withPrev' : key === 'auto' ? 'afterPrev' : 'onClick',
       durationMs: animation.duration,
-      delayMs: again ? 0 : delay,
       ...(media && MEDIA_COMMANDS.has(animation.effect) ? { mediaKind: media } : {}),
     }
     if (animation.effect === 'chart-grow' && chart && chart.categories > 0) {
@@ -322,11 +338,11 @@ function timing(
       out.push(...build)
       continue
     }
-    const step = animation.params?.chartStep
-    if (chart && step === 'gridLegend') effect.chart = { step }
-    if (chart && (step === 'ptInSeries' || step === 'ptInCategory'))
+    const chartStep = animation.params?.chartStep
+    if (chart && chartStep === 'gridLegend') effect.chart = { step: chartStep }
+    if (chart && (chartStep === 'ptInSeries' || chartStep === 'ptInCategory'))
       effect.chart = {
-        step,
+        step: chartStep,
         series: Number(animation.params!.series),
         category: Number(animation.params!.category),
       }
@@ -357,6 +373,9 @@ const speed = (ms: number) => (ms <= 600 ? 'fast' : ms <= 875 ? 'med' : 'slow')
  * draws it, as PowerPoint starts no effect by a click on that. */
 type SpidOf = (id: string) => number | null | undefined
 
+/** the effects written as the file had them (kept-effects.ts) */
+type Kept = ReadonlyMap<ElementAnimation, SlideAnimation>
+
 /**
  * The slide's main sequence, and those that clicks on objects start, from these animated
  * shapes (an empty list clears them). Held sequences (triggers.ts) stay as they are.
@@ -367,6 +386,7 @@ export function writeTiming(
   animated: Animated[],
   notice: ExportNotice[],
   spidOf: SpidOf,
+  kept?: Kept,
 ): void {
   const slide = opened.deck.slides[index]!
   const targets = new Set<number>()
@@ -389,6 +409,7 @@ export function writeTiming(
       height: opened.deck.size.cy / EMU_PER_PX,
     },
     spidOf,
+    kept,
   )
   const body = normalizedTimingXml(slide.bodySuffix)
   const rest = withoutTriggers(body)

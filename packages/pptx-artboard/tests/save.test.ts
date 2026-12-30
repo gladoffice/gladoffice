@@ -118,8 +118,7 @@ describe('saving onto the original pptx', () => {
     const object = doc.pages[0]!.elements.find((e) => e.type === 'image')!
     if (object.type === 'image') object.src = ''
     base.snapshot = structuredClone(doc)
-    // a change its shape cannot take: it would be written again
-    if (object.type === 'image') object.radius = 20
+    if (object.type === 'image') object.radius = 30
     const { bytes, notice } = await savePptxOnto(doc, base)
     expect((await slideXml(bytes))[0]).toContain('<p:pic>')
     expect(notice).toContainEqual({
@@ -182,8 +181,8 @@ describe('saving onto the original pptx', () => {
     const picture = doc.pages[0]!.elements.find((e) => e.type === 'image')!
     if (picture.type === 'image') picture.src = 'blob:gladoffice/missing'
     base.snapshot = structuredClone(doc)
-    // a change its shape cannot take: the picture must be written again
-    if (picture.type === 'image') picture.radius = 20
+    // a change its XML cannot say in place: the picture must be written again
+    if (picture.type === 'image') picture.radius = 30
     const { bytes, notice } = await savePptxOnto(doc, base)
     expect(notice.length).toBeGreaterThan(0)
     const [slide] = await slideXml(bytes)
@@ -293,7 +292,7 @@ describe('saving onto the original pptx', () => {
     const { doc, base } = await open(zipSync(zip))
     const pictures = doc.pages[0]!.elements.filter((e) => e.type === 'image')
     expect(pictures.slice(0, 2).map((e) => e.alt)).toEqual(['A field\n\nby the "sea"', ''])
-    for (const e of pictures.slice(0, 2)) e.radius = 20
+    for (const e of pictures.slice(0, 2)) e.radius = 30
     const { bytes } = await savePptxOnto(doc, base)
     const xml = (await slideXml(bytes))[0]!
     expect(xml).toContain('descr="A field&#10;&#10;by the &quot;sea&quot;"')

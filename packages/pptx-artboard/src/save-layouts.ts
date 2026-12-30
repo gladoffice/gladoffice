@@ -47,7 +47,8 @@ import { toBase64 } from '@gladoffice/platform/base64'
 import type { RemovedLayout } from './import-context'
 import { same, unframed } from './save-compare'
 import { moveFrame, placementOf } from './save-elements'
-import { named, placeAbove, type PptxBase } from './save-slides'
+import { named } from './save-masters'
+import { placeAbove, type PptxBase } from './save-slides'
 
 type MasterSource = NonNullable<PptxBase['source']['masters']>
 
@@ -113,8 +114,7 @@ export async function writeAddedLayouts(
   for (const mp of doc.masters!) {
     if (mp.kind !== 'layout' || !mp.layout) continue
     if (known[mp.id]) continue
-    const master = masterOf(doc.masters!, mp)
-    const masterPart = master && known[master.id]?.part
+    const masterPart = known[masterOf(doc.masters!, mp)?.id ?? '']?.part
     if (!masterPart) continue
     const first = Math.max(
       0,

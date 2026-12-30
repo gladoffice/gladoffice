@@ -1490,7 +1490,7 @@ export function animEffectSound(presetXml: string | undefined): string | null {
 }
 
 /** How many passes an effect holds what follows it for: its repeat count, one without or when open-ended. */
-function passesOf(par: string | null | undefined): number {
+export function passesOf(par: string | null | undefined): number {
   const repeat = par ? parRepeat(par) : null
   return typeof repeat === 'number' ? repeat : 1
 }
@@ -1604,6 +1604,11 @@ function readEffectsIn(timing: string, seq: { start: number; end: number }): Sli
     if (/<p:sndTgt\b/.test(body)) modeled = false
     // nor a repeat
     if (/\brepeatCount=/.test(attrs)) modeled = false
+    // nor Auto-reverse, or an amount of turning or growing that is no option
+    if (/\sautoRev="(?:1|true)"/.test(attrs)) modeled = false
+    if (!option && effect === 'spin' && !/\sby="21600000"/.test(body)) modeled = false
+    if (!option && effect === 'grow' && !/<p:by x="150000" y="150000"\/>/.test(body))
+      modeled = false
     const direction = directionFromPreset(effect, psub)
     if (direction && psub !== presetIdsOf(effect).sub) anim.direction = direction
     if (!modeled && parStart >= 0 && parClose >= 0) {

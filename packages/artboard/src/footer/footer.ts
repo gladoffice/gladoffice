@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Header and Footer (docs/spec/editors.md, Header and Footer): the date, footer text and
 // slide number boxes at PowerPoint's bottom row.
-import type { ArtboardDocument, Page, TextElement } from '../types'
+import type { ArtboardDocument, CanvasElement, Page, TextElement } from '../types'
 import { layoutsOf } from '../layouts/layouts'
 import { sameTree } from '../store/same-tree'
 import { contrastRatio, luminance, mixColors, parseColor } from '../utils/color'
@@ -31,10 +31,13 @@ function isTitle(doc: ArtboardDocument, page: Page): boolean {
   return layout.name === 'Title Slide' || layout.placeholders.some((p) => p.role === 'subtitle')
 }
 
+/** a Header and Footer box of the page's own, not its master's in the file */
+const isBox = (e: CanvasElement): e is TextElement => e.type === 'text' && !!e.footer && !e.master
+
 /** what a page shows now, as the dialog's starting point */
 export function footerOf(page: Page): FooterOptions {
   const box = (kind: TextElement['footer']) =>
-    page.elements.find((e): e is TextElement => e.type === 'text' && e.footer === kind)
+    page.elements.filter(isBox).find((e) => e.footer === kind)
   const date = box('date')
   const text = box('text')
   return {
@@ -103,9 +106,7 @@ export function applyFooter(doc: ArtboardDocument, pages: Page[], o: FooterOptio
       number: was.number === o.number,
     }
     if (!hide && keep.date && keep.text && keep.number) continue
-    page.elements = page.elements.filter(
-      (e) => e.type !== 'text' || !e.footer || (!hide && keep[e.footer]),
-    )
+    page.elements = page.elements.filter((e) => !isBox(e) || (!hide && keep[e.footer!]))
     if (hide) continue
     if (!keep.date && o.date) {
       const el: TextElement = {

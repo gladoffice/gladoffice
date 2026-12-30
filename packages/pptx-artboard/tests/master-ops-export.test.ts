@@ -168,8 +168,12 @@ describe('master ops on export', () => {
     expect(names).toHaveLength(layouts.length)
     expect(names).toEqual(expect.arrayContaining(['Price $& list', 'Second']))
     const opened = await openPptx(second.bytes)
-    const xml = opened.deck.slides.map((s) => opened.archive.readText(s.path) ?? '').join('')
-    expect(xml.toUpperCase()).toContain('A1B2C3')
+    const master = opened.archive.readText('ppt/slideMasters/slideMaster1.xml')!
+    expect(master.toUpperCase()).toContain('A1B2C3')
+    for (const page of back.doc.pages)
+      expect(page.elements.filter((e) => e.type === 'shape' && e.fill === '#a1b2c3')).toMatchObject(
+        [{ master: true }],
+      )
     expect(back.doc.pages).toHaveLength(doc.pages.length)
   })
 

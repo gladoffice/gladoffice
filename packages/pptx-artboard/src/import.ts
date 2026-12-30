@@ -339,6 +339,9 @@ async function importDeck(
       // PowerPoint's background graphics: Hide background graphics hides them
       if (node.decoration) Object.assign(el, { locked: true, master: true })
       const engine = ctx.byId.get(node.sourceId)
+      // a date, footer or number the master shows is no graphic, and follows the master's box
+      const box = node.decoration && FOOTER_PLACEHOLDERS[engine?.placeholder ?? '']
+      if (box && el.type === 'text') el.footer = box
       const spid = engine ? elementSpid(engine) : null
       from.elements[el.id] = node.decoration ? 'decoration' : spid != null ? [spid] : []
       if (!node.decoration && spid != null && hidden.has(spid)) el.hidden = true

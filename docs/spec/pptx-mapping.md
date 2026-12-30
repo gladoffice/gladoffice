@@ -383,8 +383,7 @@ changes layout.
 - **In a group:** each frame is a shape in the group, or on the slide when the group is
   flattened (Groups below). **Slide masters and layouts:** Export writes a frame
   on a master or layout page the same way (Slide master and layouts on export); a save
-  writes a master's shapes only by moving or deleting them (Saving onto the original), so
-  a frame there keeps its original XML.
+  writes a frame there again only when it changed (Saving a Slide Master edit).
 - **Saving onto the original:** a frame that came from such a shape is written again
   when changed (its original is a frame, not a picture that could not be drawn); a new
   frame, also a new child in a kept group, is written as above.
@@ -541,7 +540,9 @@ its data. A point filled with a picture (`dgm:spPr` `a:blipFill`) keeps that pic
 the Strict relationship namespace) and never against the slide's, so the node shows it and an
 edited diagram saved as its shapes writes it. Acceptance: `a SmartArt node filled with a
 picture keeps its picture when the edited diagram saves as its shapes`, `a point picture
-the data part has no relationship for is not taken from the slide`. A picture written into a package that already
+the data part has no relationship for is not taken from the slide`: that point has the colour of its
+layout. The picture is its point's alone, not its child's or a connector's
+(`pptx-engine/tests/glad/diagram-pictures.test.ts`). A crop on it (`a:srcRect`) is not read. A picture written into a package that already
 holds the same bytes shares that part, whichever of `.jpg` and `.jpeg` each spells (the part
 keeps its name and the content types stay as they were), so the picture keeps its part name
 too (`a JPEG written as .jpg reuses the same picture stored as .jpeg, content types
@@ -607,8 +608,20 @@ as here, and what each option means there (its side, axis, shape or spokes as th
 way to the effect itself`). The percentage of a Transparency is not in its ids and is written as 50.
 - By Paragraph takes lines of one preset with the same options only (`paragraphs with other options of
 one preset stay apart`).
-- Presets of PowerPoint 97 to 2003 that its gallery no longer has (Crawl In, Flash Once, Thread and
-  others) play as the nearest of their class, and a slide written again has that.
+- **Kept as the file has them:** a preset of PowerPoint 97 to 2003 that its gallery no longer has
+  (Crawl In, Flash Once, Thread and others), and any effect set otherwise than the gallery's (a repeat,
+  Auto-reverse, letters one by one, another amount of Spin or Grow/Shrink), plays as the nearest of its class. When a save writes
+  the slide's timing again, it writes such an effect's own XML back in its new place, for the shape
+  its element is now, as long as the element's effect does what it did: another effect, length or
+  option writes the effect itself. Of a shape's effects that do the same each is known by its turn,
+  while the page has as many as the file. A repeat that goes this way is named in the save's notice.
+  What follows a repeated effect starts on the page after its repeats. One on a paragraph or another part of its shape is written from the
+  page. A fresh Export has no file to take them from and writes the nearest (`src/kept-effects.ts`;
+  `a preset the gallery no longer has, and one set otherwise in the file, keep their XML in a slide
+written again`, `an effect with a repeat, Auto-reverse or another amount goes with what it does, not
+with its place`, `a repeat stays beside a By Paragraph build, and goes with
+a notice when its path is another on a wider slide`, `what follows a repeated effect waits for its
+repeats`).
 
 Acceptance (`packages/pptx-artboard/tests/anim-presets.test.ts`): `every preset, with its options, plays
 as an effect of its class and is saved as it was`, `every preset path keeps its name while its path is
@@ -1179,10 +1192,10 @@ placeholder where it was`. A text box with a placeholder role (`TextElement.plac
 one included`, `a new slide is saved on its layout, not on the layout of the slide
 before it`, `an edited placeholder, an empty one typed into included, is saved as its
 layout's placeholder`.
+     Background graphics that changed because the master or layout did are the next step's.
   5. A changed slide size is written to `p:sldSz` whether or not any page changed.
      Only the size: the document already holds the geometry the user chose (content
-     scaled or not), so slides and masters are not rescaled again. Layouts are written before their
-     master, as their boxes may take their place from it. Acceptance: `a new
+     scaled or not), so slides and masters are not rescaled again. Acceptance: `a new
 slide size is saved, whether or not the content was scaled`. A motion path in a file is in fractions of
      the slide, so the timing of a slide with one is written again (`a motion path keeps its length on the
 page when the deck is resized`).
@@ -1494,6 +1507,46 @@ Pitfalls the probe hit:
   `generateRunXml` writes `fontFamily` into the latin, ea and cs slots (E/generate.ts:905-913).
   The one exception is a placeholder on a layout the export wrote itself (below).
 
+### Saving a Slide Master edit
+
+What Slide Master view changed is saved in the master and layout parts, and the slides are left
+to them (`src/save-masters.ts`), so the file and the deck agree on what is the master's, and the
+next edit, after a reopen or an undo, starts from the same state.
+
+- **Shapes.** A changed master or layout shape is changed in its part's own XML where that can say
+  it, else written anew in its place; new ones are added, deleted ones go, and the stacking order
+  follows. Of placeholders and of date, footer and slide number boxes only the place, a deletion and
+  hiding are written: their text and its look reach PowerPoint through the slides.
+- **A deleted shape** is remembered in the source map as its XML was, so undoing the deletion after
+  a save puts that XML back, with another number when a shape made since has its own. One that names
+  other parts (a picture) is written from the page instead.
+- **Slides.** When a layout draws other shapes than at the last save, a slide whose background
+  graphics are those shapes keeps none of its own: it shows the layout's. A slide that hides them
+  stays `showMasterSp="0"`, without copies. Where a shape cannot be written (a picture that does not
+  load, or that was never shown), the part keeps the old one, at the page's place for it, and the save
+  says so for the first slide that shows it. A date, footer or number box the master shows on a slide
+  (`<p:hf>`) is no graphic of the slide: it follows its box in the master or layout. A slide whose
+  layout has no graphics left cannot say that it hides them: ones added later show on it.
+- **Backgrounds.** A layout's background is written only when it is its own (`ownBackground`), and
+  leaves the part when it stops being so. A slide with no `<p:bg>` gets one only when its page's
+  background is not the one it inherits.
+- **Order.** The parts are made before the slides, which need to know what their layouts draw, and
+  put in the package after them: a slide's placeholders are read with the places they had.
+
+Acceptance (`packages/pptx-artboard/tests/master-saves.test.ts`): `a shape added to a layout and
+deleted comes back into the file when that is undone after a save`, `a deleted placeholder and a
+deleted logo come back as the file had them`, `a logo moved twice, with a save and a reopen between,
+is on its slides once`, `a logo given another colour, and a shape added, are the master’s own in the
+file`, `a slide that hides its background graphics keeps them hidden until it shows them`, `a slide
+number the master shows stays on its slides`, `a slide put on another master’s layout shows that
+one’s logo once`, `a layout and a slide without a background of their own follow their master’s, save
+after save`, `a background a layout got, undone after a save, goes from its part`, `a picture background a
+layout got and lost leaves no picture in the file`, `a picture that cannot be shown, or does not load,
+leaves the master’s own where the page has it`, `a placeholder comes back when a shape has its number
+by then`, `a new shape keeps its link, and a connector its shapes`, `a layout added to a deck whose
+second master changed shows its own master’s logo`, `a logo moved away and back between saves stays the
+master’s on its slides`, `a footer the master shows stays when its logo moves, and moves with its box`.
+
 ### Slide master and layouts on export
 
 A deck with masters, its own or derived from its design (`withMasters`, editors/design-editing.md,
@@ -1755,7 +1808,8 @@ packages/pptx-artboard/src/
     export-text.ts      text boxes and paragraphs
     export-timing.ts    animations, the timing tree, transitions
   save.ts           savePptxOnto: changed parts only onto the original
-    save-slides.ts      slide order, layouts, placeholders, new pages, masters
+    save-slides.ts      slide order, layouts, placeholders, new pages
+    save-masters.ts     what Slide Master view changed, and whether a slide leaves it to its layout
     save-elements.ts    element comparison and in-place patches
   index.ts          importPptx(bytes, opts), exportPptx(doc, opts)
 ```
