@@ -176,7 +176,7 @@ test('an SVG becomes a PDF, and a PDF behind a password is skipped at once with 
   ).toBe('%PDF-')
   const skipped = page.locator('[data-convert-skipped]')
   await expect(skipped).toContainText('locked.pdf')
-  await expect(skipped).toContainText('protected with a password')
+  await expect(skipped).toContainText('Password required')
 })
 
 test('the Home card opens Batch convert at #/convert', async ({ page }) => {

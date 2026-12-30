@@ -83,7 +83,7 @@ describe('the GladOffice island', () => {
       uiStore.setState({ passwordPrompt: null, errorDialog: null });
       return ctx.onOpenFailed.mock.calls;
     };
-    expect(await heard(locked)).toEqual([[expect.stringContaining('protected with a password')]]);
+    expect(await heard(locked)).toEqual([[expect.stringContaining('Password required')]]);
     expect(await heard(new Uint8Array([1, 2, 3]))).toEqual([[expect.stringContaining('a.pdf')]]);
     expect(await heard(await makeFixture('text'))).toEqual([]);
   });

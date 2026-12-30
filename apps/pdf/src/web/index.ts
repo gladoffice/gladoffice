@@ -103,9 +103,7 @@ export async function mountEditor(
     // nobody sees the password prompt or the message there
     if (context.conversion) {
       const { passwordPrompt, errorDialog } = uiStore.getState();
-      const failure = passwordPrompt
-        ? await (await import('@gladoffice/ui/open-errors')).openErrorText(lang, 'needsPassword')
-        : errorDialog?.message;
+      const failure = passwordPrompt ? t('dialogs.password.title') : errorDialog?.message;
       if (failure) context.onOpenFailed?.(failure);
     }
   } else {

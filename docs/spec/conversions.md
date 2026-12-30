@@ -1006,7 +1006,7 @@ settings })` → `{ files, skipped, notes, canceled }`, each job a `File` and it
   beside it, native-compute.md, Multi-core batch). A file gets 3
   minutes to open and 2 minutes without progress to convert; then it is skipped with "The
   conversion took too long". A PDF that needs a password or is damaged is skipped at once with
-  that reason, as a protected Office file is (pdf `mount.test.ts`:
+  that reason (for a password "Password required", the title of the editor's own prompt; pdf `mount.test.ts`:
   `a conversion hears at once why a PDF cannot be opened: a password, or damage`).
 - Headless fixes this needs (each in its editor's spec): Sheets' Save As CSV, TSV and JSON
   loss dialog asks nothing for `agent: true`; Audio's Save As MP3 and Ogg takes
