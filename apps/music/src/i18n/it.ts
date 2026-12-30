@@ -256,6 +256,10 @@ export default {
   pianoKeyboard: 'Tastiera del pianoforte',
   pianoKeyboardTooltip:
     'Mostra o nascondi la tastiera del pianoforte: fai clic su un tasto per scrivere quella nota',
+  midiKeyboard: 'MIDI keyboard',
+  midiKeyboardTooltip: 'Write notes with a connected MIDI keyboard',
+  midiRefused: 'The browser did not allow MIDI devices.',
+  midiNone: 'No MIDI keyboard is connected.',
   // transpose
   transpose: 'Trasponi',
   transposeTooltip: 'Trasponi tutto il brano o la selezione',

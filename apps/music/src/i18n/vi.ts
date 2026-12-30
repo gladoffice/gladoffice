@@ -245,6 +245,10 @@ export default {
   // on-screen piano
   pianoKeyboard: 'Bàn phím piano',
   pianoKeyboardTooltip: 'Hiện hoặc ẩn bàn phím piano: nhấp vào một phím để viết nốt đó',
+  midiKeyboard: 'MIDI keyboard',
+  midiKeyboardTooltip: 'Write notes with a connected MIDI keyboard',
+  midiRefused: 'The browser did not allow MIDI devices.',
+  midiNone: 'No MIDI keyboard is connected.',
   // transpose
   transpose: 'Chuyển giọng',
   transposeTooltip: 'Chuyển giọng toàn bộ bài hát hoặc phần đã chọn',

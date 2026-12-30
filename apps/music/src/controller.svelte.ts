@@ -64,6 +64,7 @@ export class MusicController {
   /** the notes track the staff shows */
   track = $state('')
   pianoRoll = $state(false)
+  midiKeyboard = $state(false)
   issues = $derived.by<Issue[]>(() => checkScore(this.doc))
   /** bumps on every change, for the views that depend on the score */
   revision = $state(0)
@@ -217,6 +218,7 @@ export class MusicController {
     this.redoStack = []
     this.selection = null
     this.pianoRoll = false
+    this.midiKeyboard = false
     this.track = notesTracks(doc)[0]?.id ?? ''
     // another document: none of its tracks is one held before
     this.trackSerials.clear()

@@ -255,6 +255,10 @@ export default {
   pianoKeyboard: 'Klawiatura fortepianu',
   pianoKeyboardTooltip:
     'Pokaż lub ukryj klawiaturę fortepianu: kliknij klawisz, aby wpisać tę nutę',
+  midiKeyboard: 'MIDI keyboard',
+  midiKeyboardTooltip: 'Write notes with a connected MIDI keyboard',
+  midiRefused: 'The browser did not allow MIDI devices.',
+  midiNone: 'No MIDI keyboard is connected.',
   // transpose
   transpose: 'Transponuj',
   transposeTooltip: 'Transponuj cały utwór lub zaznaczenie',

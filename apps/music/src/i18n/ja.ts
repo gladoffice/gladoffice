@@ -250,6 +250,10 @@ export default {
   // on-screen piano
   pianoKeyboard: 'ピアノ鍵盤',
   pianoKeyboardTooltip: 'ピアノ鍵盤の表示／非表示：鍵をクリックするとその音を書き込めます',
+  midiKeyboard: 'MIDI keyboard',
+  midiKeyboardTooltip: 'Write notes with a connected MIDI keyboard',
+  midiRefused: 'The browser did not allow MIDI devices.',
+  midiNone: 'No MIDI keyboard is connected.',
   // transpose
   transpose: '移調',
   transposeTooltip: '曲全体または選択範囲を移調します',

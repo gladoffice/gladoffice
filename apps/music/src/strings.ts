@@ -343,6 +343,10 @@ export const en = {
   // on-screen piano
   pianoKeyboard: 'Piano keyboard',
   pianoKeyboardTooltip: 'Show or hide the piano keyboard: click a key to write that note',
+  midiKeyboard: 'MIDI keyboard',
+  midiKeyboardTooltip: 'Write notes with a connected MIDI keyboard',
+  midiRefused: 'The browser did not allow MIDI devices.',
+  midiNone: 'No MIDI keyboard is connected.',
   // transpose
   transpose: 'Transpose',
   transposeTooltip: 'Transpose the whole song or the selection',

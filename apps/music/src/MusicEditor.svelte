@@ -4,7 +4,7 @@
   import { letterKey } from '@gladoffice/ui/letter-key'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { normalizeLang, platformShortcuts, type Params } from '@gladoffice/i18n'
-  import { onDestroy, tick, untrack } from 'svelte'
+  import { getAbortSignal, onDestroy, tick, untrack } from 'svelte'
   import {
     BPM_RANGE,
     PRESETS,
@@ -174,7 +174,8 @@
     musicLibrary.open()
   }
   let message = $state<MusicMessage | null>(null)
-  const statusMessage = $derived(busy ?? player.error ?? message)
+  let midiNotice = $state<MusicMessage | null>(null)
+  const statusMessage = $derived(busy ?? player.error ?? message ?? midiNotice)
   $effect(() => {
     if (failure) message = failure
   })
@@ -383,10 +384,10 @@
     return start
   }
   /** Write at the selected event: a rest takes the input value, a note only the pitch. */
-  function write(address: Address, pitch: number): void {
+  function write(address: Address, pitch: number): boolean {
     const event = controller.event(address)
-    if (!event) return
-    run(
+    if (!event) return false
+    return run(
       writeNote(
         controller.doc,
         track(),
@@ -1222,6 +1223,34 @@
     if (chord && event?.pitch != null) run(addChordNote(controller.doc, track(), at, pitch))
     else write(at, pitch)
   }
+  $effect(() => {
+    midiNotice = null
+    if (!controller.midiKeyboard) return
+    const signal = getAbortSignal()
+    message = null
+    void import('./midi-in').then(
+      async ({ openMidi, stepEntry }) => {
+        if (signal.aborted) return
+        const hear = stepEntry(controller, () => player.front, cursor, write, run)
+        try {
+          const input = await openMidi(hear, (connected) => {
+            if (!signal.aborted) midiNotice = connected ? null : { key: 'midiNone' }
+          })
+          if (signal.aborted) input.close()
+          else signal.addEventListener('abort', input.close)
+        } catch {
+          if (signal.aborted) return
+          controller.midiKeyboard = false
+          message = { key: 'midiRefused' }
+        }
+      },
+      (error) => {
+        if (signal.aborted) return
+        controller.midiKeyboard = false
+        message = { key: 'editRefused', error }
+      },
+    )
+  })
   const pianoKeyInfo = $derived(parseKey(controller.doc.global.key) ?? parseKey('C major')!)
 </script>
 
@@ -1334,6 +1363,7 @@
           keys={shortcut(t('keyboardShortcuts'))}
           {inputDur}
           voice={inputVoice}
+          onVoice={(v) => (inputVoice = v)}
           {selected}
           {sound}
           {apply}

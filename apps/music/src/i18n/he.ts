@@ -242,6 +242,10 @@ export default {
   // on-screen piano
   pianoKeyboard: 'מקלדת פסנתר',
   pianoKeyboardTooltip: 'הצגה או הסתרה של מקלדת הפסנתר: לחצו על מקש כדי לכתוב את הצליל הזה',
+  midiKeyboard: 'MIDI keyboard',
+  midiKeyboardTooltip: 'Write notes with a connected MIDI keyboard',
+  midiRefused: 'The browser did not allow MIDI devices.',
+  midiNone: 'No MIDI keyboard is connected.',
   // transpose
   transpose: 'טרנספוזיציה',
   transposeTooltip: 'טרנספוזיציה של כל השיר או של הבחירה',

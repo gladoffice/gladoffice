@@ -251,6 +251,10 @@ export default {
   pianoKeyboard: 'Klavírní klávesnice',
   pianoKeyboardTooltip:
     'Zobrazit nebo skrýt klavírní klávesnici: kliknutím na klávesu zapíšete danou notu',
+  midiKeyboard: 'MIDI keyboard',
+  midiKeyboardTooltip: 'Write notes with a connected MIDI keyboard',
+  midiRefused: 'The browser did not allow MIDI devices.',
+  midiNone: 'No MIDI keyboard is connected.',
   // transpose
   transpose: 'Transponovat',
   transposeTooltip: 'Transponovat celou skladbu nebo výběr',

@@ -237,6 +237,10 @@ export default {
   // on-screen piano
   pianoKeyboard: '钢琴键盘',
   pianoKeyboardTooltip: '显示或隐藏钢琴键盘：点击琴键即可写入该音符',
+  midiKeyboard: 'MIDI keyboard',
+  midiKeyboardTooltip: 'Write notes with a connected MIDI keyboard',
+  midiRefused: 'The browser did not allow MIDI devices.',
+  midiNone: 'No MIDI keyboard is connected.',
   // transpose
   transpose: '移调',
   transposeTooltip: '移调整首歌曲或所选内容',

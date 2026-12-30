@@ -243,6 +243,10 @@ export default {
   // on-screen piano
   pianoKeyboard: 'คีย์บอร์ดเปียโน',
   pianoKeyboardTooltip: 'แสดงหรือซ่อนคีย์บอร์ดเปียโน: คลิกที่คีย์เพื่อเขียนโน้ตนั้น',
+  midiKeyboard: 'MIDI keyboard',
+  midiKeyboardTooltip: 'Write notes with a connected MIDI keyboard',
+  midiRefused: 'The browser did not allow MIDI devices.',
+  midiNone: 'No MIDI keyboard is connected.',
   // transpose
   transpose: 'ทรานสโพส',
   transposeTooltip: 'ทรานสโพสทั้งเพลงหรือส่วนที่เลือก',

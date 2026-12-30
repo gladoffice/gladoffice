@@ -249,6 +249,10 @@ export default {
   pianoKeyboard: 'Papan kekunci piano',
   pianoKeyboardTooltip:
     'Tunjuk atau sembunyikan papan kekunci piano: klik pada kekunci untuk menulis nota itu',
+  midiKeyboard: 'MIDI keyboard',
+  midiKeyboardTooltip: 'Write notes with a connected MIDI keyboard',
+  midiRefused: 'The browser did not allow MIDI devices.',
+  midiNone: 'No MIDI keyboard is connected.',
   // transpose
   transpose: 'Transpos',
   transposeTooltip: 'Transpos seluruh lagu atau pilihan',

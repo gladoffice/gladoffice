@@ -248,6 +248,10 @@ export default {
   pianoKeyboard: 'पियानो कीबोर्ड',
   pianoKeyboardTooltip:
     'पियानो कीबोर्ड दिखाएँ या छिपाएँ: वह स्वर लिखने के लिए किसी कुंजी पर क्लिक करें',
+  midiKeyboard: 'MIDI keyboard',
+  midiKeyboardTooltip: 'Write notes with a connected MIDI keyboard',
+  midiRefused: 'The browser did not allow MIDI devices.',
+  midiNone: 'No MIDI keyboard is connected.',
   // transpose
   transpose: 'ट्रांसपोज़ करें',
   transposeTooltip: 'पूरे गीत या चयन को ट्रांसपोज़ करें',

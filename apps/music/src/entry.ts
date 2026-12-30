@@ -520,7 +520,7 @@ export function addChordNote(
   track: string,
   address: Address,
   pitch: number,
-): EditResult {
+): Edit | null {
   const view = voiceView(doc, track, address.section, address.bar, address.voice ?? 1)
   const event = view?.events[address.note - 1]
   if (!event || event.pitch === null || pitch < 0 || pitch > 127) return null

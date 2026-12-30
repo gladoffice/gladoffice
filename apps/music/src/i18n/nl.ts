@@ -255,6 +255,10 @@ export default {
   pianoKeyboard: 'Pianotoetsenbord',
   pianoKeyboardTooltip:
     'Het pianotoetsenbord tonen of verbergen: klik op een toets om die noot te schrijven',
+  midiKeyboard: 'MIDI keyboard',
+  midiKeyboardTooltip: 'Write notes with a connected MIDI keyboard',
+  midiRefused: 'The browser did not allow MIDI devices.',
+  midiNone: 'No MIDI keyboard is connected.',
   // transpose
   transpose: 'Transponeren',
   transposeTooltip: 'Het hele nummer of de selectie transponeren',

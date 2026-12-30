@@ -243,6 +243,10 @@ export default {
   // on-screen piano
   pianoKeyboard: 'لوحة مفاتيح البيانو',
   pianoKeyboardTooltip: 'إظهار لوحة مفاتيح البيانو أو إخفاؤها: انقر مفتاحًا لكتابة تلك النغمة',
+  midiKeyboard: 'MIDI keyboard',
+  midiKeyboardTooltip: 'Write notes with a connected MIDI keyboard',
+  midiRefused: 'The browser did not allow MIDI devices.',
+  midiNone: 'No MIDI keyboard is connected.',
   // transpose
   transpose: 'تحويل السلّم',
   transposeTooltip: 'تحويل سلّم الأغنية كاملة أو التحديد',

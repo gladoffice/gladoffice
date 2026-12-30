@@ -132,6 +132,7 @@ it('editor-preload.json keeps Record melody and Transpose for a first offline us
   const rules = kindBuild.music.onUseAfterOpen ?? []
   for (const id of [
     '/repo/apps/music/src/hum/HumRecord.svelte',
+    '/repo/apps/music/src/midi-in.ts',
     '/repo/apps/music/src/Transpose.svelte',
   ])
     expect(

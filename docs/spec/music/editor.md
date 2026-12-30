@@ -941,6 +941,24 @@ track's first event. Shift+click adds the pitch to the selected note's chord. Ke
 buttons named by their pitch as the key spells it ("C#4"), C keys labelled. Chrome
 tokens only.
 
+### MIDI keyboard
+
+Where Web MIDI is available, **MIDI keyboard** beside **Piano keyboard** starts off
+for every song. Its first press loads the input code and requests ordinary MIDI access.
+Refusal turns it off. With no inputs it stays on and reports that in the status bar
+until one connects. All inputs and channels work. Nothing is sent to devices.
+
+The first key writes and advances like the on-screen piano. Overlapping keys add
+pitches to that note without moving the cursor. Release all keys to start another
+note. Step entry ignores velocity. A background tab, a focused dialog or text field,
+a read-only song and a melody take block entry.
+
+Tests in `apps/music/tests/midi-in.test.ts` include
+`MIDI access is never asked for before the press`, `a key writes at the cursor and advances`,
+`keys held together make one chord`, `note-on with velocity 0 ends a note`,
+`an input plugged in later is heard`, `refusal says so and turns the toggle off` and
+`turning it off or closing the song stops listening`.
+
 ### Piano roll
 
 Every song opens on staves. Piano roll loads on first use and shares the notes track,

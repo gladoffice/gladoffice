@@ -109,6 +109,19 @@ it('dragging a tied note moves it whole', async () => {
   expect(notes()).toMatchObject([{ pitch: 64, start: 24, ticks: 240 }])
 })
 
+it('a press on a note of the other voice makes it the edited voice', async () => {
+  const doc = newScore()
+  doc.sections[0]!.bars[0]!.notes.melody = [
+    { pitch: null, dur: { base: 1 } },
+    { pitch: 60, dur: { base: 1 }, voice: 2 },
+  ]
+  const { note, pointer } = await show(await open(doc))
+  expect(note().classList.contains('other')).toBe(true)
+  pointer('pointerdown', 20, 945, note())
+  pointer('pointerup', 20, 945)
+  expect(note().classList.contains('other')).toBe(false)
+})
+
 it('dragging the end changes the length', async () => {
   const { drag, notes } = await show(await open(tied()))
   drag(198, 20, -28)

@@ -783,6 +783,10 @@ export const kindBuild = {
         why: "Record melody (its dialog, capture and analysis, with the Worker its code names; music/hum.md), the piano roll and Transpose dialog with Note values (music/editor.md) and the reference recording's strip (music/reference.md), so a first offline use finds them",
       },
       {
+        module: /\/apps\/music\/src\/midi-in\.ts$/,
+        why: 'MIDI keyboard step entry on first use (music/editor.md)',
+      },
+      {
         module: /\/apps\/music\/src\/import-score\.ts$/,
         why: 'Open and Import of MusicXML, MXL, MIDI and ABC with the import Worker its code names, and Export as MusicXML, MIDI and ABC (music/interchange.md), so a first offline import or export finds them',
       },

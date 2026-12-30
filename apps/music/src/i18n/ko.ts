@@ -246,6 +246,10 @@ export default {
   // on-screen piano
   pianoKeyboard: '피아노 건반',
   pianoKeyboardTooltip: '피아노 건반 표시 또는 숨기기: 건반을 클릭하면 해당 음을 입력합니다',
+  midiKeyboard: 'MIDI keyboard',
+  midiKeyboardTooltip: 'Write notes with a connected MIDI keyboard',
+  midiRefused: 'The browser did not allow MIDI devices.',
+  midiNone: 'No MIDI keyboard is connected.',
   // transpose
   transpose: '조옮김',
   transposeTooltip: '곡 전체 또는 선택 영역을 조옮김합니다',

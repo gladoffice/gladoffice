@@ -44,6 +44,7 @@
     t,
     keys,
     voice,
+    onVoice,
     inputDur,
     selected,
     sound,
@@ -61,6 +62,7 @@
     t: (key: MusicKey, params?: Params) => string
     keys: string
     voice: VoiceNo
+    onVoice: (voice: VoiceNo) => void
     inputDur: Duration
     selected: Address[]
     sound: (pitches: number[]) => void
@@ -82,8 +84,8 @@
   const key = $derived(parseKey(controller.doc.global.key) ?? parseKey('C major')!)
   const tracks = $derived(notesTracks(controller.doc))
   let host: HTMLDivElement, grid: HTMLDivElement
-  let row = $state(14),
-    width = $state(0),
+  const row = window.matchMedia?.('(pointer: coarse)').matches ? 20 : 14
+  let width = $state(0),
     height = $state(0)
   let left = $state(0),
     top = $state(0)
@@ -111,14 +113,7 @@
       height = (entry!.contentRect.height ?? 0) - grid.offsetTop
     })
     observer.observe(host)
-    const media = window.matchMedia?.('(pointer: coarse)')
-    const update = () => (row = media?.matches ? 20 : 14)
-    update()
-    media?.addEventListener?.('change', update)
-    return () => {
-      observer.disconnect()
-      media?.removeEventListener?.('change', update)
-    }
+    return () => observer.disconnect()
   })
   $effect(() => {
     if (fitted && width > 0) {
@@ -160,6 +155,7 @@
 
   function select(list: RollNote[], whole = false) {
     if (!list.length) return
+    onVoice(list[0]!.voice)
     controller.select(
       head(list[0]!),
       false,

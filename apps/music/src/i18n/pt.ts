@@ -257,6 +257,10 @@ export default {
   pianoKeyboard: 'Teclado de piano',
   pianoKeyboardTooltip:
     'Mostrar ou ocultar o teclado de piano: clique numa tecla para escrever essa nota',
+  midiKeyboard: 'MIDI keyboard',
+  midiKeyboardTooltip: 'Write notes with a connected MIDI keyboard',
+  midiRefused: 'The browser did not allow MIDI devices.',
+  midiNone: 'No MIDI keyboard is connected.',
   // transpose
   transpose: 'Transpor',
   transposeTooltip: 'Transpor toda a música ou a seleção',
