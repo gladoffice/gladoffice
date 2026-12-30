@@ -584,7 +584,10 @@ export function usableConfiguration(configuration: AiConfiguration | null | unde
  */
 export const noEndpoint = (provider: Provider | undefined): boolean =>
   provider === 'acp' || provider === 'prompt'
-/** A Forget whose write failed: the key still in storage stays forgotten for this page. */
+/**
+ * From a Forget until storage takes it or a newer save: the key still in storage stays
+ * forgotten for this page.
+ */
 let forgottenHere = false
 /**
  * Another window's save or Forget takes effect when this window comes back to the front
@@ -687,7 +690,6 @@ export async function setConfiguration(
 ): Promise<ConfigurationUpdateResult> {
   // an editor frame never writes settings: they are saved in the shell's key tab
   if (shellHost()) throw new Error('AI settings are saved in the app, not in an editor.')
-  forgottenHere = false
   // the form's held key (`KEY_HELD_BY_SHELL`) is the key stored now, for the same provider
   // origin only: a key never moves to another provider or endpoint, nor comes back once gone
   let apiKey = input.apiKey
@@ -756,6 +758,7 @@ export async function setConfiguration(
     }
   }
   if (session.revision === revision) {
+    forgottenHere = false
     if (config.remember) nextRevision()
     session.configuration = held
     session.unlock = unlock
@@ -767,6 +770,7 @@ export async function setConfiguration(
 export async function forgetConfiguration(): Promise<ForgetConfigurationResult> {
   if (shellHost()) throw new Error('AI settings are saved in the app, not in an editor.')
   nextRevision()
+  forgottenHere = true
   // Revocation takes effect immediately, even while storage is blocked or a
   // prior settings read/write is pending. Null also suppresses future reloads.
   session.configuration = null
@@ -776,9 +780,9 @@ export async function forgetConfiguration(): Promise<ForgetConfigurationResult> 
   notifyChange()
   try {
     await writeRemembered(null)
+    forgottenHere = false
     return {}
   } catch {
-    forgottenHere = true
     return {
       warning: en.forgetPartial,
     }

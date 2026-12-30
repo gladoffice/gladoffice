@@ -48,6 +48,33 @@ it('a Forget whose write failed stays forgotten for this page when the window co
   expect(await a.getConfiguration()).toBeNull()
 })
 
+it('a replacement that storage refuses after a failed Forget does not bring the old key back', async () => {
+  const a = await openWindow()
+  await a.setConfiguration(key)
+  writes.fail = true
+  await a.forgetConfiguration()
+  await expect(a.setConfiguration({ ...key, apiKey: 'sk-new' })).rejects.toThrow()
+  await a.rereadStored()
+  expect(await a.getConfiguration()).toBeNull()
+  // once storage takes a save, other windows' changes reach this one again
+  writes.fail = false
+  await a.setConfiguration({ ...key, apiKey: 'sk-new' })
+  stored.set('gladoffice.ai.configuration', { ...key, model: 'gpt-y' })
+  await a.rereadStored()
+  expect((await a.getConfiguration())?.model).toBe('gpt-y')
+})
+
+it('coming back to the window while a Forget is being written does not bring the key back', async () => {
+  const a = await openWindow()
+  await a.setConfiguration(key)
+  writes.fail = true
+  const forgetting = a.forgetConfiguration()
+  const returning = a.rereadStored()
+  await Promise.all([forgetting, returning])
+  expect(a.getAgentAccess().available).toBe(false)
+  expect(await a.getConfiguration()).toBeNull()
+})
+
 it("another window's Forget takes effect when this window comes back", async () => {
   const a = await openWindow()
   await a.setConfiguration(key)
