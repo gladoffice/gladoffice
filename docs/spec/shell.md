@@ -5031,7 +5031,11 @@ a month's grid has every day once in any time zone`.
   picks once when the palette closes, one undo step, as the native input's `change` did; the
   palette's strings are its own, every language in `packages/ui/src/strings-color-picker.ts`.
   A palette that closes on every pick (Docs' ribbon palette) gets an Apply button under the
-  square, and the colour waits for it. The palette loads on the field's first open, and the
+  square, and the colour waits for it. Escape closes the palette before a popover around the
+  field (`Escape closes the palette before a popover around the field`), and the keyboard
+  leaving a palette that holds a colour closes it and picks the colour, so it goes to what it was chosen for
+  (`a held colour is picked when the keyboard leaves the open palette`,
+  `packages/ui/tests/color-dropdown.test.ts`). The palette loads on the field's first open, and the
   square on More Colors' first press, so a field costs only its well when an editor opens.
   A first open still loading is given up by Escape, a press elsewhere or the well again, so a
   slow palette never opens after the user moved on; one that failed to load is asked for again by

@@ -8,6 +8,7 @@
   import { ProjectFiles, type OpenFile } from './files.svelte'
   import { translate, type CodeKey, type CodeStrings } from '../strings'
   import type { Params } from '@gladoffice/i18n'
+  import { tabList } from '@gladoffice/ui/tab-keys'
   import ProjectText from './ProjectText.svelte'
   import type { ProjectHost } from './agent'
   import { tabList } from '@gladoffice/ui/tab-keys'
