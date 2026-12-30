@@ -653,9 +653,11 @@ export function shapeWrapPatchOf(
   return out
 }
 
-export function fieldTextPatch(node: PmNode, original: Block): FieldTextPatch | null {
-  const current = node.attrs?.fieldDisplay as FieldDisplay | null
-  const initial = original.fieldDisplay
+export function fieldTextPatch(
+  attrs: PmNode['attrs'],
+  initial: FieldDisplay | undefined,
+): FieldTextPatch | null {
+  const current = attrs?.fieldDisplay as FieldDisplay | null
   if (!current || !initial || current.kind !== initial.kind) return null
   const patch: FieldTextPatch = {}
   if ((current.left ?? '') !== (initial.left ?? '')) patch.left = current.left ?? ''

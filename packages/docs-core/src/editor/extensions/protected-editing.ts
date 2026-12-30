@@ -9,6 +9,7 @@ import { NodeSelection, Plugin, TextSelection, type EditorState } from '@tiptap/
 import type { EditorView } from '@tiptap/pm/view'
 import { t } from '../../i18n/locale'
 import {
+  patchFieldParagraphXml,
   patchMathTokens,
   type FieldDisplay,
   type FormulaDisplay,
@@ -18,7 +19,7 @@ import {
 import { ommlFragmentsOf, ommlToMathML } from '@gladoffice/math-latex'
 import { dropActiveSubEditor, notifySubEditorState, setActiveSubEditor } from '../active-editor'
 import { inlineToRuns, runsToInline, textboxParaSignature, type PmNode as PmJson } from '../convert'
-import { boxStillEmpty } from '../convert/save-patches'
+import { boxStillEmpty, fieldTextPatch } from '../convert/save-patches'
 import { formulaLatex, inlineMathML } from '../equation'
 import { notExported } from '../not-exported'
 import { namePastedMissing } from '../paste-source'
@@ -394,9 +395,10 @@ export function wireFieldEditing(
     if (JSON.stringify(next) === JSON.stringify(currentField)) return
     const pos = getPos()
     if (typeof pos !== 'number') return
-    view.dispatch(
-      view.state.tr.setNodeMarkup(pos, undefined, { ...current.attrs, fieldDisplay: next }),
-    )
+    const attrs: Record<string, unknown> = { ...current.attrs, fieldDisplay: next }
+    const patch = current.attrs.genXml && fieldTextPatch({ fieldDisplay: next }, currentField)
+    if (patch) attrs.genXml = patchFieldParagraphXml(String(current.attrs.genXml), patch)
+    view.dispatch(view.state.tr.setNodeMarkup(pos, undefined, attrs))
   })
   return { ...editor, opensOnClick: field.kind === 'text' }
 }

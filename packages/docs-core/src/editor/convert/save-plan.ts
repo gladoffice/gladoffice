@@ -485,7 +485,7 @@ function* planSave(
           textboxOffsetY !== undefined &&
           (textboxOffsetX !== original.imageOffsetXEmu ||
             textboxOffsetY !== original.imageOffsetYEmu)
-        const fieldText = fieldTextPatch(node, original)
+        const fieldText = fieldTextPatch(node.attrs, original.fieldDisplay)
         const formulaXml = formulaXmlPatch(node, original)
         // chart data edits live in the chart's own part; the body block stays original
         const chartPatch = chartPatchOf(node, original)

@@ -455,7 +455,10 @@ keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
   replaces was, and beside a field it stands outside the field, in a run of its own if need be.
   Another title or another number leaves the number in its field. When the whole text is typed
   anew, a letter that is alike by chance can leave text on both sides of the field.
-  A block content control round such a paragraph stays as it is (2026-12-26).
+  A block content control round such a paragraph stays as it is (2026-12-26). One the editor made
+  (Insert Caption, a table of contents) takes the text the same way (2026-12-30).
+  - `a caption typed on after Insert Caption is saved, its number in its field`
+  - `a line of an inserted table of contents takes its new title`
   - `FY 2026 before a caption keeps its SEQ result and bookmark`
   - `<a caption alone, first, between, last, in two controls, a heading with a number> takes the new
 text and the control stays whole`

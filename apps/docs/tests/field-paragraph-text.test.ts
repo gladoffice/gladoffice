@@ -6,6 +6,10 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Editor } from '@tiptap/core'
 import { describe, expect, it } from 'vitest'
+import {
+  insertReferenceCaption,
+  insertReferencesToc,
+} from '@gladoffice/docs-core/editor/references'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
 
 const mark = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
@@ -163,6 +167,35 @@ describe('text typed in a paragraph shown by its fields', () => {
     expect(body(saved(outcome).xml)).toBe(
       body(`${before.slice(0, at)}>FY 2026 ${before.slice(at + 1)}`),
     )
+  })
+})
+
+describe('text typed in a paragraph the editor made', () => {
+  const words = (xml: string) => xml.replace(/<w:instrText.*?<\/w:instrText>|<[^>]*>/g, '')
+
+  it('a caption typed on after Insert Caption is saved, its number in its field', async () => {
+    const typed = async (change: (text: string) => string) => {
+      const outcome = await editAndSave(`<w:p>${run('Body')}</w:p>`, (editor) => {
+        insertReferenceCaption(editor, [], 'Figure', 'Red picture', (key) => key)
+        typeIn(editor, 'Red picture', change)
+      })
+      return saved(outcome).xml
+    }
+    const more = await typed((text) => `${text} EDITED`)
+    expect(words(more)).toContain('Figure 1 Red picture EDITED')
+    expect(more).toMatch(
+      /"separate"\/><\/w:r><w:r>.{0,120}<w:t[^>]*>1<\/w:t><\/w:r><w:r>.{0,120}"end"/,
+    )
+    expect(words(await typed(() => ''))).not.toMatch(/Figure|picture/)
+  })
+
+  it('a line of an inserted table of contents takes its new title', async () => {
+    const heading = `<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr>${run('1\tCosts')}</w:p>`
+    const outcome = await editAndSave(heading, (editor) => {
+      insertReferencesToc(editor, (key) => key)
+      typeIn(editor, 'Costs', (text) => text.replace('Costs', 'Costs in May'))
+    })
+    expect(words(saved(outcome).xml).match(/Costs in May/g)).toHaveLength(1)
   })
 })
 
