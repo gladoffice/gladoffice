@@ -86,7 +86,12 @@ interface AgentContext {
   `execute` runs one tool; the editor validates the tool name against its current
   catalog and the input against its schema, and checks its own permissions
   (`forbidden` when read-only). Calls are serialized. `endRun` ends the run; Stop
-  calls it too. Tool calls committed before Stop stay part of the run.
+  calls it too. Tool calls committed before Stop stay part of the run. `endRun` waits for the
+  running call, which hears the run's signal; one that goes on for 5 seconds after it (a load
+  that never ends, a tool that does not listen) is left behind as `stale`, so the tab is free
+  for the next Send. It edits nothing afterwards, as `run.commit` refuses an ended run (`a tool
+that ignores Stop leaves the editor free for the next run, and edits nothing later`,
+  `packages/platform/tests/agent-surface.test.ts`).
 - **Undo.** One AI run is one undo group in the editor's own history. `undoRun`
   undoes that group if it is still the latest change in the editor (`undone`);
   otherwise it changes nothing and answers `not-latest`, and the user undoes in order
