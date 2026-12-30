@@ -147,6 +147,26 @@ async function setField(dialog: Locator, key: string, value: string): Promise<vo
   await field.press('Escape')
 }
 
+// Light and style effects (docs/spec/image-editor.md, More adjustments and filters)
+test('a pencil sketch and a glitch apply from the Filter menu', async ({ page }) => {
+  await page.goto('/#/new/image')
+  const root = await editor(page, 'image')
+  const canvas = root.locator('[data-pe-canvas]')
+  await expect(canvas).toBeVisible()
+  await expect.poll(() => centre(canvas)).toBe(255)
+  const history = root.locator('[data-pe-panel="history"]')
+  const dialog = root.locator('[data-pe-dialog]')
+  for (const [row, step] of [
+    ['pencilSketch', 'Pencil sketch'],
+    ['glitch', 'Glitch'],
+  ] as const) {
+    await root.locator('[data-pe-filter-menu]').click()
+    await root.locator(`[data-pe-command-${row}]`).click()
+    await dialog.locator('[data-pe-adjust-ok]').click()
+    await expect(history.getByRole('button').last()).toHaveText(step)
+  }
+})
+
 // Film grain and Vignette (docs/spec/image-editor.md, More adjustments and filters)
 test('film grain and vignette apply from the Filter menu', async ({ page }) => {
   await page.goto('/#/new/image')

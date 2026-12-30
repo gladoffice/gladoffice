@@ -601,7 +601,7 @@ export const imageOnUse =
  * `blur.ts` and `def.ts`, which layer styles and the filter dialog import without a filter.
  */
 export const imageFilters =
-  /\/packages\/image-editor\/src\/filters\/(?:add-noise|auto-enhance|emboss|film-grain|find-edges|gaussian-blur|high-pass|median|motion-blur|pixelate|reduce-noise|remove-scratches|unsharp-mask|vignette)\.ts$/
+  /\/packages\/image-editor\/src\/filters\/(?:add-noise|auto-enhance|comic|emboss|film-grain|find-edges|gaussian-blur|glitch|halation|halftone|high-pass|light|light-leak|median|motion-blur|pencil-sketch|pixelate|reduce-noise|remove-scratches|unsharp-mask|vignette)\.ts$/
 
 /**
  * The image editor's late strings in one language (`late/locales/<lang>.ts`, loaded when a

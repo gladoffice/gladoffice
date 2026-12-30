@@ -227,6 +227,12 @@ export const firstOpen = {
   findEdges: 'Find edges',
   filmGrain: 'Film grain',
   vignette: 'Vignette',
+  lightLeak: 'Light leak',
+  halation: 'Halation',
+  halftone: 'Halftone',
+  glitch: 'Glitch',
+  pencilSketch: 'Pencil sketch',
+  comic: 'Comic',
   roundness: 'Roundness',
   // formats and size
   imageSize: 'Image size',
