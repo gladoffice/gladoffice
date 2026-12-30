@@ -329,7 +329,8 @@ kept when it is replaced or its slide is duplicated`).
   - `opacity` (E/types.ts:571) → `opacity` (a);
   - `stroke` → `borderColor`/`borderWidth` (a);
   - `shadow` → `shadow` (a);
-  - `lum` → `filters.brightness`/`contrast` (approx);
+  - `lum` (brightness and contrast) is not drawn yet; it is reported as `picture.recolor` and
+    stays in the file of an unchanged picture;
   - `duotone`, `clrChange`, `biLevel`, `softEdge`, glow and reflection → approx;
   - flips (a).
 - **Video and audio:** `media` (E/types.ts:578). An embedded clip of a type the browser
