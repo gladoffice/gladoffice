@@ -119,7 +119,10 @@ export async function assignParaIds(
     }
     if (own) tag = tag.replace(own[0], '')
     else missing++
-    let seed = `${n}|${tag}|${documentXml.slice(at, documentXml.indexOf('</w:p>', at))}`
+    // a table is known by its first paragraph, so all its words count there
+    const before = documentXml.slice(documentXml.lastIndexOf('</w:p>', at) + 1, at)
+    const end = before.includes('<w:tbl>') ? '</w:tbl>' : '</w:p>'
+    let seed = `${n}|${tag}|${documentXml.slice(at, documentXml.indexOf(end, at))}`
     let id: string
     do {
       seed = sha256Hex(new TextEncoder().encode(seed))
