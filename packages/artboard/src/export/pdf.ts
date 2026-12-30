@@ -8,6 +8,7 @@ import { pdfFonts } from '../fonts/pdf-faces'
 import { pictureFonts } from '@gladoffice/fonts/picture'
 import { pageShot } from '../fly-through/shot'
 import { shownPages } from './print'
+import { foldLayout } from '../fold/fold'
 
 /** the longest PDF page side, in points: 200 in, the PDF limit */
 const MAX_PAGE_PT = 14400
@@ -54,6 +55,8 @@ export async function exportPdf(
     pageIndexes?: number[]
     /** picture density: `scale` × 144 dots per PDF inch, default 2 (288 dpi) */
     scale?: number
+    /** bleed, crop marks and fold marks around each page (docs/spec/leaflets.md, Print PDF) */
+    marks?: boolean
     onProgress?: (done: number, total: number) => void
     /** the families whose text stays in the page picture, for the export notice */
     onMissingFonts?: (families: string[]) => void
@@ -128,7 +131,7 @@ export async function exportPdf(
       ]
       text.addPdfLink(out, link.url, rect)
     }
-    drawn.push({ out, words, ptPerPx })
+    drawn.push({ out, words, ptPerPx, picture, page })
     // each page's progress paints before the next page is drawn
     if (opts.onProgress) {
       opts.onProgress(++done, indexes.length)
@@ -141,6 +144,11 @@ export async function exportPdf(
   const faces = await text.embedFaces(pdf, all, load, text.subsetter(text.fetchSubsetWasm))
   for (const { out, words, ptPerPx } of drawn) await text.drawWords(out, words, ptPerPx, faces)
   opts.onTextLayer?.(faces.size > 0)
+  if (opts.marks) {
+    const { addPrintMarks } = await import('./pdf-marks')
+    for (const { out, picture, ptPerPx, page } of drawn)
+      await addPrintMarks(out, picture, foldLayout(doc, page)?.lines ?? [], ptPerPx)
+  }
   const bytes = await pdf.save()
   return new Blob([bytes as BlobPart], { type: 'application/pdf' })
 }

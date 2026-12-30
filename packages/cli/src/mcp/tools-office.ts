@@ -68,6 +68,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       { key: 'exact', kind: 'boolean', description: '.glad→html: auto layout fixed' },
       { key: 'pages', description: '.glad/.pptx: range 1-3,5' },
       { key: 'transparent', kind: 'boolean', description: '.glad/.pptx→png' },
+      { key: 'marks', kind: 'boolean', description: '.glad→pdf: bleed, crop, fold marks' },
       {
         key: 'seconds_per_page',
         option: 'seconds-per-page',

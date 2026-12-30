@@ -38,13 +38,14 @@ const count = (doc: ArtboardDocument, o: Paged) => (o.pages ?? shownPages(doc)).
 const keep = async (blob: Blob) => keepExport(new Uint8Array(await blob.arrayBuffer()))
 
 /** The dialog's PDF; the families whose text stays in the page picture. */
-async function exportPdfFile(doc: ArtboardDocument, o: { scale: number } & Paged) {
+async function exportPdfFile(doc: ArtboardDocument, o: { scale: number; marks?: boolean } & Paged) {
   begin()
   let missing: string[] = []
   let textLayer = false
   const pictureTexts: string[] = []
   const blob = await exportPdf(doc, {
     scale: o.scale,
+    marks: o.marks,
     pageIndexes: o.pages,
     onProgress: exportProgress,
     onMissingFonts: (families) => (missing = families),

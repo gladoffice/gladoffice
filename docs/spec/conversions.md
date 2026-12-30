@@ -1109,6 +1109,8 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
       on the whole video's clock).
     - `transparent`, a design's PNG (one page or the ZIP) as the dialog's Transparent
       background: without the page's fill, background picture and fly-through backdrop.
+    - `marks`, a design's PDF with bleed, crop marks and fold marks, the dialog's Bleed and crop
+      marks ([leaflets.md](leaflets.md), Print PDF); the CLI's `--marks`, the MCP's `marks`.
     - `text`, an SVG drawing's Optimized SVG with its fonts embedded (`embed`), as outlines
       (`outline`) or with font names only (`names`, the default), the dialog's Text. Text no
       GladOffice font draws keeps its font name, and the answer names those fonts (the
