@@ -47,13 +47,7 @@ export {
 export { createMedia, mediaExtension, MEDIA_TYPES } from './media/media'
 export { withPageNumber } from './text/field'
 export { connectionSites, connectorBox, connectorEnds, routeConnectors } from './utils/connectors'
-export {
-  ADJUSTABLE,
-  adjustmentsOf,
-  ROUNDED_RECT_ADJ,
-  roundedRectRadius,
-  textRectOf,
-} from './data/adjust'
+export { ADJUSTABLE, adjustmentsOf, ROUNDED_RECT_ADJ, roundedRectRadius } from './data/adjust'
 export {
   graphics,
   layoutGraphics,
