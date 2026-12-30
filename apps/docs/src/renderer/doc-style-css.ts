@@ -1077,7 +1077,12 @@ export function docStyleCss(parsed: ParsedDocFull): string {
     // w:contextualSpacing: consecutive same-style paragraphs swallow the spacing
     // between them (ListParagraph/ListBullet carry this — Word lists are tight)
     if (d.contextualSpacing) {
-      const s = `[data-style="${CSS.escape(info.styleId)}"]`
+      const styled = `[data-style="${CSS.escape(info.styleId)}"]`
+      // a list item made here names no style until its save gives it the list one
+      const s =
+        info.styleId === parsed.listParagraphStyleId
+          ? `:is(${styled}, .doc-li:not([data-style], [data-idx]))`
+          : styled
       // !important so blockAttrs' inline margins (direct w:spacing) can't win:
       // Word swallows adjacent same-style spacing regardless of its source.
       // A direct w:contextualSpacing w:val="0" (.ctx-sp-off) re-enables the
