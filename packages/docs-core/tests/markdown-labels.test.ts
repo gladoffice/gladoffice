@@ -26,7 +26,9 @@ const source = {
 }
 const dictionaries: Record<string, Record<string, string>> = appStrings
 const locales = Object.keys(dictionaries)
-const placeholders = (value: string) => value.match(/\{[^{}]+\}/g)?.sort() ?? []
+// by name: a plural has other forms in each language
+const placeholders = (value: string) =>
+  [...value.matchAll(/\{(\w+)[,}]/g)].map(([, name]) => name).sort()
 
 it('Docs Markdown labels preserve the exact English source in 21 dictionaries', () => {
   expect(locales).toHaveLength(21)

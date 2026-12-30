@@ -30,7 +30,7 @@ const lines =
     ]
   }
 
-export const EDITS: Record<string, Edit> = {
+const EDITS: Record<string, Edit> = {
   rows: lines('rows'),
   columns: lines('cols'),
   moveRows: ({ id: sheetId, rowCount }, r) => {

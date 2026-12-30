@@ -33,7 +33,7 @@ const paragraphsOf = (el: Any): Any[] =>
 
 type Edit = (doc: ArtboardDocument, r: Random, text: Any) => boolean
 
-export const EDITS: Record<string, Edit> = {
+const EDITS: Record<string, Edit> = {
   move: (doc, r) => {
     const at = one(doc, r)
     if (!at) return false

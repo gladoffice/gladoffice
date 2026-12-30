@@ -102,7 +102,7 @@ const paragraphs = (editor: Editor, attrs: Record<string, unknown>) =>
 const WORDS = ['word ', 'Größe', '漢字', 'a & b < c', ' x', 'שלום', '“q”', '\u00a0', 'e\u0301 ']
 
 /** every edit answers false when the document has no place for it */
-export const EDITS: Record<string, (editor: Editor, r: Random, by: Edits) => boolean> = {
+const EDITS: Record<string, (editor: Editor, r: Random, by: Edits) => boolean> = {
   type: (editor, r) =>
     select(editor, r, 'caret') &&
     (editor.view.dispatch(editor.state.tr.insertText(r.pick(WORDS))), true),
@@ -259,7 +259,7 @@ function withoutId(value: Json): Json {
   return { ...rest, old: plain({ attrs: { ...old, ...format } }).attrs }
 }
 /** a document as the reader sees it: no defaults, no places in the file, neighbouring runs joined */
-export function plain(json: Json): Json {
+function plain(json: Json): Json {
   const attrsOf = (attrs: Json = {}) =>
     Object.fromEntries(
       Object.entries(attrs)
