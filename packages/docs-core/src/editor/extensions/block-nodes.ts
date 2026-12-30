@@ -287,7 +287,8 @@ export const DocListItem = Node.create({
                   $from.before(),
                   node.type.create({
                     ...node.attrs,
-                    docxIndex: null,
+                    // The save wraps both halves of a controlled body item by their shared index.
+                    docxIndex: node.attrs.sdtShell ? node.attrs.docxIndex : null,
                     bookmarks: null,
                     hiddenBookmarks: null,
                     commentStarts: null,
