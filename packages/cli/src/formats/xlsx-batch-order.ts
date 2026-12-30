@@ -39,7 +39,7 @@ export type BatchOp = Record<string, unknown> & { op: string; __index?: number }
  * do: a formula follows the renames made after it was entered and keeps the names it was
  * given for those made before, so the save receives every formula in final names.
  */
-export const BATCH_WORKBOOK = { renameInFormula: renameSheetInFormula } as const
+export const BATCH_WORKBOOK = { renameInFormula: renameSheetInFormula, forgets: true } as const
 
 /**
  * The references a batch op carries for the save (a link target, a rule or validation

@@ -369,7 +369,7 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
       })
     }
 
-    this.history.push(previous)
+    if (!this.options.forgets) this.history.push(previous)
     this.snapshot = { ...next, revision: next.revision + 1 }
     this.committedTransactions.add(plan.transactionId)
     const receipt = {

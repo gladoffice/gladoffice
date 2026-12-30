@@ -56,6 +56,24 @@ describe('StylesheetEditor alignment carries', () => {
     expect(xf).toContain('readingOrder="2"')
   })
 
+  it('keeps them, and a wrap written as true, when the edit clears the alignment', () => {
+    const editor = new StylesheetEditor(
+      STYLES.replace('<xf applyAlignment="1">', '<xf>').replace(
+        'shrinkToFit="1"',
+        'shrinkToFit="1" wrapText="true"',
+      ),
+    )
+    const index = editor.resolveStyle(1, { horizontalAlignment: null })
+    const xf = xfAt(editor.serialize(), index)
+    expect(xf).not.toContain('horizontal=')
+    expect(xf).toContain('wrapText="1"')
+    for (const name of CARRIED) expect(xf).toContain(name)
+    const own = STYLES.replace('<xf applyAlignment="1">', '<xf>')
+    const plain = new StylesheetEditor(own)
+    const cleared = plain.resolveStyle(1, { horizontalAlignment: null })
+    expect(xfAt(plain.serialize(), cleared)).toContain('readingOrder="2"')
+  })
+
   it('does not read a namespace-prefixed name off the alignment element', () => {
     // the prefixed spelling is the only place these appear, so anything emitted came from it
     const prefixed = STYLES.replace(

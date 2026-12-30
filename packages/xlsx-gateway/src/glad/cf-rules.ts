@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The conditional formats src/gateway/xlsx-cf.ts writes for ours: only the rules the file does not
 // have as they are now, beside its own (file-formats.ts keeps those).
-import { parseRange } from '../domain/cell-address'
 import { areasOverlap } from '../domain/pivot-layout'
 import {
   CF_BLOCK_RE,
@@ -12,6 +11,7 @@ import {
   type DxfSink,
 } from '../gateway/xlsx-cf'
 import { listBars, newBar, type BarChange } from './data-bar'
+import { areasOf } from './move-references'
 import { placeElement } from './sheet-children'
 
 /** A rule of the file that stays as the file has it, but for the ranges and the settings of a data
@@ -67,17 +67,11 @@ export function applyCfRules(
 }
 
 const X14_SQREF =
-  /<x14:conditionalFormatting\b(?:(?!<\/x14:conditionalFormatting>)[\s\S])*?<xm:sqref>([^<]*)<\/xm:sqref>/g
+  /<x14:conditionalFormatting\b(?:(?!<\/x14:conditionalFormatting>)[\s\S])*?<xm:sqref\b[^>]*>([^<]*)<\/xm:sqref>/g
 
 function removeCfSections(xml: string, remove: readonly CfCellArea[]): string {
   const touched = (sqref: string) =>
-    sqref
-      .split(/\s+/)
-      .filter(Boolean)
-      .some((part) => {
-        const area = sqrefArea(part)
-        return area !== null && remove.some((other) => areasOverlap(area, other))
-      })
+    areasOf(sqref).some((area) => remove.some((other) => areasOverlap(area, other)))
   // a rule may be in the extension list alone: Excel's 3Stars, or one that reads another sheet
   const gone = [...xml.matchAll(X14_SQREF)]
     .map(([, sqref]) => ({ sqref: sqref!, text: '' }))
@@ -89,13 +83,4 @@ function removeCfSections(xml: string, remove: readonly CfCellArea[]): string {
     return ''
   })
   return removeX14CfTwins(left, gone)
-}
-
-/** null for the forms parseRange does not read (whole rows or columns): such a section stays. */
-function sqrefArea(part: string): CfCellArea | null {
-  try {
-    return parseRange(part)
-  } catch {
-    return null
-  }
 }

@@ -6,6 +6,7 @@ import {
   type MutationPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { CentralEntry } from '@gladoffice/zip-gate'
+import { CliError, EXIT } from '../result'
 import { PACKAGE_LIMITS, readPartBytes, readZipDirectory } from '../limits'
 
 export function workbookPackage(bytes: Buffer) {
@@ -17,7 +18,12 @@ export function workbookPackage(bytes: Buffer) {
   const check = (entry: CentralEntry) => {
     const data = readPartBytes(bytes, entry)
     if (data.length !== entry.usize || crc32(data) !== Buffer.from(entry.header).readUInt32LE(16))
-      throw new Error(`Workbook entry ${entry.name} is damaged: its checksum does not match.`)
+      throw new CliError(
+        EXIT.file,
+        `${entry.name} in the workbook is damaged: its checksum does not match`,
+        undefined,
+        { reason: 'invalid_file' },
+      )
     checked.add(entry)
     return data
   }

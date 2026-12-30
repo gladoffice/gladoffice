@@ -26,9 +26,9 @@ function sections(encoded: string): Record<Section, { raw: string; text: string 
     }
     parts[current].raw += token
     // bold, italic, underline, strikethrough, double underline, superscript, subscript
-    if (/["K\dBIUSEXY]/.test(code)) continue
+    if (/^["K\dBIUSEXY]$/.test(code)) continue
     // any other code Excel does not know is text, in the case it was typed
-    parts[current].text += /[PNDTFAGZ]/.test(code) ? `&${code}` : token
+    parts[current].text += /^[PNDTFAGZ]$/.test(code) ? `&${code}` : token
   }
   return parts
 }
@@ -58,7 +58,10 @@ export function encodeHeaderFooter(
   const old = sections(file)
   const text = Object.entries(SECTIONS)
     .map(([marker, name]) =>
-      parts[name] && parts[name] === old[name].text
+      parts[name] &&
+      parts[name] === old[name].text &&
+      // `&12&C2026` was a size and a year: without the marker between them it is a size alone
+      sections(`&${marker}${old[name].raw}`)[name].text === old[name].text
         ? `&${marker}${old[name].raw}`
         : plain({ [name]: parts[name] }),
     )

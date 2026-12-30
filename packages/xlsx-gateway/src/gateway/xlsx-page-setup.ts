@@ -6,6 +6,7 @@
 /// name in workbook.xml. Untouched attributes and elements stay verbatim.
 
 import { columnIndex, parseRange } from '../domain/cell-address'
+import { decodeXmlText } from './xlsx-escapes'
 import { parseSheetElements } from './xlsx-sheets'
 import { applyTabColor } from './xlsx-tab-color'
 import { encodeHeaderFooter } from '../glad/header-footer'
@@ -318,7 +319,7 @@ function setHeaderFooter(
     return escapeXml(
       file === undefined
         ? encodeHeaderFooterSections(parts)
-        : encodeHeaderFooter(parts, unescapeXml(file), encodeHeaderFooterSections),
+        : encodeHeaderFooter(parts, decodeXmlText(file), encodeHeaderFooterSections),
     )
   }
   setSection('oddHeader', encode(header, 'oddHeader'))

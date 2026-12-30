@@ -519,4 +519,18 @@ describe('an edited header or footer', () => {
       `<oddHeader>&amp;CReport&amp;R${right}</oddHeader>`,
     )
   })
+
+  it('reads what the file wrote in another way, and never joins a size with a number', () => {
+    const over = (file: string, header: object) =>
+      applyPageSetupState(
+        `<worksheet><sheetData/><headerFooter><oddHeader>${file}</oddHeader></headerFooter></worksheet>`,
+        { sheetName: 'S', header },
+      )
+    expect(over('&amp;L&amp;BO&apos;Brien&amp;Rold', { left: "O'Brien", right: 'new' })).toContain(
+      '&amp;L&amp;BO',
+    )
+    expect(over('&amp;C&amp;12&amp;LJoe&amp;C2026', { left: 'Anna', center: '2026' })).toContain(
+      '<oddHeader>&amp;LAnna&amp;C2026</oddHeader>',
+    )
+  })
 })

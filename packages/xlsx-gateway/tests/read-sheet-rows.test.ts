@@ -97,6 +97,13 @@ describe('readSheetRows', () => {
 
   it('reads a cell that lives in the shared string table', async () => {
     expect(await readSheetRows(await sharedStringWorkbook())).toEqual([['Name'], ['Ada']])
+    // the part's name in another case
+    const zip = await JSZip.loadAsync(await sharedStringWorkbook())
+    const part = 'xl/sharedStrings.xml'
+    zip.file(part.toUpperCase().replace('XL/', 'xl/'), await zip.file(part)!.async('string'))
+    zip.remove(part)
+    const renamed = await zip.generateAsync({ type: 'nodebuffer' })
+    expect(await readSheetRows(renamed)).toEqual([['Name'], ['Ada']])
   })
 
   it('keeps a cell that holds a comma inside a quoted field', async () => {

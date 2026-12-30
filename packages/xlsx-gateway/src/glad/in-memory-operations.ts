@@ -38,6 +38,8 @@ export interface WorkbookOptions {
    * made before (the CLI's batch replay).
    */
   readonly renameInFormula?: (formula: string, before: string, after: string) => string
+  /** No undo: each step of a long batch would keep the cells of a large sheet once more. */
+  readonly forgets?: boolean
 }
 
 /** The cell maps made for the step at hand, the only ones written into: a step may still read the

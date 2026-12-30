@@ -3818,8 +3818,10 @@ function parseWorksheetCells(
 }
 
 async function readSharedStrings(source: EntrySource): Promise<readonly string[]> {
-  if (!(await source.has('xl/sharedStrings.xml'))) return []
-  const xml = await source.readText('xl/sharedStrings.xml')
+  // some writers spell the part's name in another case
+  const part = (await source.paths()).find((path) => /^xl\/sharedStrings\.xml$/i.test(path))
+  if (!part) return []
+  const xml = await source.readText(part)
   return parseSharedStringsXml(xml)
 }
 
