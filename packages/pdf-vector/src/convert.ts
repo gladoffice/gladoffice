@@ -6,7 +6,7 @@
 import { toBase64 } from '@gladoffice/platform/base64'
 import { encodePng } from '@gladoffice/platform/png'
 import { extract } from '@gladoffice/pdf2docx'
-import { isLabel } from './codes'
+import { rareFonts } from './codes'
 import { readPaintEvents, type Paint, type PaintEvent } from './content'
 import { gradientTag } from './gradient'
 import {
@@ -25,7 +25,7 @@ import {
   TEXT_INVISIBLE,
   type VectorPdfium,
 } from './pdfium'
-import { laysOutAlike, readRuns, type Run } from './runs'
+import { askGlyph, laysOutAlike, readRuns, type Run } from './runs'
 
 const PAGEOBJ_TEXT = 1
 const PAGEOBJ_PATH = 2
@@ -569,12 +569,13 @@ class PageWriter {
     // scaled by the font size, then placed by the object's matrix
     let d = ''
     for (const { code, x, y } of run.glyphs) {
-      if (!isLabel(code)) {
+      const ask = askGlyph(run, code)
+      if (!ask) {
         this.warnings.add('text')
         continue
       }
       const key = `${run.font} ${code}`
-      const path = this.glyphPaths.get(key) ?? m._FPDFFont_GetGlyphPath(run.font, code, 1)
+      const path = this.glyphPaths.get(key) ?? m._FPDFFont_GetGlyphPath(ask.font, ask.character, 1)
       this.glyphPaths.set(key, path)
       // none for a space
       const count = path ? m._FPDFGlyphPath_CountGlyphSegments(path) : 0
@@ -820,7 +821,11 @@ export async function pdfToSvg(
       const wanted = (options.pages ?? Array.from({ length: pageCount }, (_, i) => i)).filter(
         (index) => index >= 0 && index < pageCount,
       )
-      const convert = (index: number, copy: number | null): SvgPage => {
+      const convert = (
+        index: number,
+        copy: number | null,
+        rare: () => ReadonlyMap<number, number>,
+      ): SvgPage => {
         const paints = large ? 'large' : (reading?.events.get(index) ?? [])
         const events = paints === 'large' ? undefined : paints
         const coded = reading?.codedPages.indexOf(index) ?? -1
@@ -830,13 +835,27 @@ export async function pdfToSvg(
           // the copy stays open: its fonts give the outlines
           return copy === null || coded < 0
             ? draw(new Map())
-            : withPage(m, copy, coded, (other) => draw(readRuns(m, file, other, limits.objects)))
+            : withPage(m, copy, coded, (other) =>
+                draw(readRuns(m, file, other, limits.objects, rare)),
+              )
         })
         return events ? page : { ...page, warnings: [...page.warnings, 'large'] }
       }
       return {
         pageCount,
-        pages: withCopy((copy) => wanted.map((index) => convert(index, copy))),
+        pages: withCopy((copy) => {
+          // opened once, by the first rare code, and open to the end: its fonts live as long
+          let last = 0
+          const fonts = () => {
+            last ||= m._FPDF_LoadPage(copy!, reading!.codedPages.length)
+            return last ? rareFonts(m, last) : new Map<number, number>()
+          }
+          try {
+            return wanted.map((index) => convert(index, copy, fonts))
+          } finally {
+            if (last) m._FPDF_ClosePage(last)
+          }
+        }),
       }
     },
     options.password,
