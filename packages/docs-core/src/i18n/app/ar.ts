@@ -517,6 +517,7 @@ export const ar = {
   appFormatNoteScripts: 'أُزيلت وحدات الماكرو والبرامج النصية',
   appFormatNoteHidden: 'قد يظهر الآن نص كان مخفيًا',
   appFormatNoteFailed: 'تعذّر تحويل الملف',
+  appFormatNoteBytes: 'some bytes are not readable text and show as \uFFFD',
   appDocsConverterUnavailable:
     'يحتاج هذا التنسيق إلى محوّل المستندات، وهو غير متوفر في هذا الإصدار.',
   appDocsConverterDownload: 'جارٍ تنزيل محوّل المستندات… {percent}',

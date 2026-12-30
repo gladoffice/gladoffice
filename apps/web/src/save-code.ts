@@ -94,7 +94,7 @@ export const saveCode: Record<Exclude<EditorKind, ViewerKindOf>, KindSaves> = {
     formats: 'docx docm dotx dotm gladdoc txt md markdown html htm encoding recovery'.split(' '),
     starts: [
       'apps/docs/src/web/capture-as.ts',
-      'apps/docs/src/web/save-as.ts',
+      'apps/docs/src/web/save-encode.ts',
       'apps/docs/src/web/markdown-session.ts',
       'apps/docs/src/web/text-format-adapter.ts',
       'apps/docs/src/renderer/doc-bytes.ts',

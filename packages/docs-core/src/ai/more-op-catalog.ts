@@ -113,7 +113,12 @@ let loaded: typeof import('./more-ops') | null = null
 // setImageProperties' `position` writes the Position gallery's place, whose code loads with these
 const placing = (op: Op) => op.op === 'setImageProperties' && op.position !== undefined
 
-/** `ops` hold one of these ops, or a `position`, whose code has not loaded yet */
+// a length typed with its unit may be in characters or lines, whose words load with these
+const typedLength = (op: Op) =>
+  op.op === 'setParagraphFormat' &&
+  Object.entries(op).some(([key, v]) => /^(?:indent|space)/.test(key) && typeof v === 'string')
+
+/** `ops` hold one of these ops, a `position` or a typed length, whose code has not loaded yet */
 export const needsMoreOps = (ops: unknown): boolean =>
   !loaded &&
   Array.isArray(ops) &&
@@ -121,7 +126,7 @@ export const needsMoreOps = (ops: unknown): boolean =>
     (op) =>
       !!op &&
       typeof op === 'object' &&
-      (Object.hasOwn(MORE_OP_INFO, (op as Op).op) || placing(op as Op)),
+      (Object.hasOwn(MORE_OP_INFO, (op as Op).op) || placing(op as Op) || typedLength(op as Op)),
   )
 
 export async function loadMoreOps(): Promise<void> {
@@ -130,6 +135,10 @@ export async function loadMoreOps(): Promise<void> {
 
 /** the Position gallery's place for setImageProperties, once loaded */
 export const loadedPlace = () => loaded?.PICTURE_PLACE
+
+/** a typed length in characters or lines, once loaded; undefined for any other value */
+export const loadedCharLine = (value: unknown) =>
+  typeof value === 'string' ? loaded?.parseCharLine(value) : undefined
 
 /** check_accessibility's answer (accessibility-tool.ts), which loads with these */
 export async function accessibilityReport(

@@ -106,7 +106,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   {
     name: 'write_document',
     description:
-      '[For long new content: a whole document, a chapter, a full report, article or translation] Hands the writing to the system writer, which streams restricted HTML straight into the document while the user watches; you never write the text yourself. Give a concrete plan (title, section outline with the key points of each, tone, target length) and put every fact, figure, name and quote the text must use into context — the writer sees only the plan and context, not the conversation. Omit afterBlockIndex on a blank document; on a document with content, pass afterBlockIndex to insert after that block, or replaceDocument=true when the user asked to rewrite everything. Short additions (a paragraph or two) use insert_content instead.',
+      '[For long new content: a whole document, a chapter, a full report, article or translation] Hands the writing to the system writer, which streams restricted HTML straight into the document while the user watches; you never write the text yourself. Give a concrete plan (title, section outline with the key points of each, tone, target length) and put every fact, figure, name and quote the text must use into context — the writer sees only the plan and context, not the conversation. Omit afterBlockIndex on a blank document; on a document with content, pass afterBlockIndex to insert after that block, or replaceDocument=true when the user asked to rewrite everything.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -138,7 +138,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   {
     name: 'replace_blocks',
     description:
-      "Replace a block range with new content (restricted HTML). For rewriting/translating/condensing/expanding existing content; the new block count may differ from the old. New blocks inherit the replaced blocks' paragraph and text formatting (font, size, color, indent, spacing, alignment) automatically, and a rewritten <table> keeps the old table's column widths, borders, shading and cell formatting (unchanged cells keep their content); never try to restore formatting afterwards.",
+      "Replace a block range with new content (restricted HTML). For rewriting/translating/condensing/expanding existing content; the new block count may differ from the old. New blocks inherit the replaced blocks' paragraph and text formatting (font, size, color, indent, spacing, alignment) automatically, and a rewritten <table> keeps the old table's column widths, borders, shading and cell formatting (unchanged cells keep their content).",
     inputSchema: {
       type: 'object',
       properties: {
@@ -198,7 +198,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   {
     name: 'check_accessibility',
     description:
-      "What keeps the document from readers who hear it or see little: pictures without alternative text, skipped, empty and fake headings, tables without a header row, low contrast, links that do not say where they lead, no language or title. Each finding has its block and, where one is certain, the apply_ops op that settles it; setAltText needs your words or the user's. Run it when the user asks about accessibility, and again after the fixes.",
+      "What keeps the document from readers who hear it or see little: alternative text, headings, table headers, contrast, links, language, title. Each finding has its block and, where one is certain, the apply_ops op that settles it; setAltText needs your words or the user's.",
     inputSchema: { type: 'object', properties: {}, required: [] },
   },
   {

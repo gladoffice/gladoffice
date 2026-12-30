@@ -14,7 +14,8 @@ import {
   type DocsConversionResult,
   type DocsFormat,
 } from './docs-formats'
-import { encodeDocsAs, fontFormats, savedName } from './save-as'
+import { fontFormats, savedName } from './save-as'
+import { encodeDocsAs } from './save-encode'
 import { infoToSave, removesPersonalInfo } from '../renderer/doc-state'
 import { settingsEdited } from '../renderer/doc-dirty'
 import type { createMarkdownSession } from './markdown-session'

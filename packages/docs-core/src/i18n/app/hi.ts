@@ -523,6 +523,7 @@ export const hi = {
   appFormatNoteScripts: 'मैक्रो और स्क्रिप्ट हटा दिए गए',
   appFormatNoteHidden: 'छिपा हुआ टेक्स्ट अब दिखाई दे सकता है',
   appFormatNoteFailed: 'फ़ाइल को रूपांतरित नहीं किया जा सका',
+  appFormatNoteBytes: 'some bytes are not readable text and show as \uFFFD',
   appDocsConverterUnavailable:
     'इस फ़ॉर्मेट के लिए दस्तावेज़ कनवर्टर चाहिए, जो इस बिल्ड में उपलब्ध नहीं है।',
   appDocsConverterDownload: 'दस्तावेज़ कनवर्टर डाउनलोड हो रहा है… {percent}',

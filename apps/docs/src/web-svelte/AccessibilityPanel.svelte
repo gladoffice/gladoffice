@@ -243,10 +243,6 @@
     font: inherit;
     color: var(--text);
   }
-  button:disabled {
-    cursor: default;
-    opacity: 0.5;
-  }
   .accessibility-place {
     display: block;
     width: 100%;

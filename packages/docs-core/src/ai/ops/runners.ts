@@ -14,8 +14,8 @@ import { dirFlipAttrs, effectiveBidi, turnParagraph } from '../../editor/directi
 import type { Op, OpResult, SelRange, RunEnv } from '../ops'
 import { parseTwips } from '../lengths'
 import { runPictureView, setPictureAttrs } from '../../editor/run-picture'
-import { loadedPlace } from '../more-op-catalog'
-import { parseCharLine, unitAttrs, type LengthKey } from '../../editor/para-units'
+import { loadedCharLine, loadedPlace } from '../more-op-catalog'
+import { unitAttrs, type LengthKey } from '../../editor/para-units'
 import { PARA_KEYS, PARA_LENGTH_KEYS, PICTURE_WRAPS, present, normalizeHex } from './validate'
 import {
   wantsAiMark,
@@ -237,7 +237,7 @@ export function runSetParagraphFormat(op: Op, env: RunEnv): OpResult {
       const d = op.dropCap as { type: string; lines?: number } | null
       patch.dropCap = d ? JSON.stringify({ type: d.type, lines: d.lines ?? 3 }) : null
     } else if ((PARA_LENGTH_KEYS as readonly string[]).includes(k)) {
-      const unit = parseCharLine(op[k])
+      const unit = loadedCharLine(op[k])
       lengths[k as LengthKey] = unit
       if (!unit) patch[k] = op[k] == null ? null : parseTwips(op[k])
     } else patch[k] = op[k] ?? null

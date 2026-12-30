@@ -131,7 +131,7 @@ function presetOf(key: string): { kind: Kind; variant?: string } | undefined {
         { kind: Kind; variant: string } | undefined)
 }
 
-export interface Played {
+interface Played {
   effect: AnimationEffect
   /** those that are not the effect's own */
   params?: Params
@@ -226,7 +226,7 @@ function stillSays(preset: { kind: Kind; variant?: string }, a: ElementAnimation
   )
 }
 
-export type Written = Pick<
+type Written = Pick<
   SlideAnimation,
   'effect' | 'direction' | 'variant' | 'motionPath' | 'pathPreset'
 > & { lossy?: true }

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { applyCurveOp } from '@gladoffice/audio-core/curve-op'
   import { PAN_CURVE, VOLUME_CURVE } from '@gladoffice/gladformat/curve'
   import CurveLane from '@gladoffice/ui/svelte/CurveLane.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
@@ -38,12 +39,15 @@
       label={controller.t(param)}
       text={(value) => (param === 'volume' ? `${value} dB` : String(value))}
       onchange={(points) =>
-        controller.trackOp({
-          op: 'setTrackCurve',
-          track: track.id,
-          param,
-          points: points.map((p) => ({ at: p.at / controller.doc.sampleRate, value: p.value })),
-        })}
+        controller.trackOp(
+          {
+            op: 'setTrackCurve',
+            track: track.id,
+            param,
+            points: points.map((p) => ({ at: p.at / controller.doc.sampleRate, value: p.value })),
+          },
+          { curve: applyCurveOp },
+        )}
     />
   </div>
 </div>

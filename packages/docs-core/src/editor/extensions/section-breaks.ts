@@ -5,7 +5,7 @@
 // A join also keeps the bookmarks and comment ends of the paragraph it takes in.
 import { Extension } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
-import { addBookmark, bookmarkNames, markBookmarks } from '../bookmarks'
+import { addBookmark, bookmarkNames, bookmarkRanges, markBookmarks } from '../bookmarks'
 import { Plugin, type Transaction } from '@tiptap/pm/state'
 import { Mapping, ReplaceStep } from '@tiptap/pm/transform'
 import { isIgnored, TRACK_IGNORE } from '../revision-fields'
@@ -21,14 +21,99 @@ function takeComments(doc: PmNode, joined: PmNode, last: PmNode) {
   return Object.keys(attrs).length ? attrs : null
 }
 
-function keepBookmarks(tr: Transaction, before: PmNode, step: ReplaceStep, later: Mapping) {
+/** What Track Changes strikes stays in the document, and so do its bookmarks: on their paragraph, or
+ *  on all of its text when that now stands in several or beside new text. False when the first paragraph went for good, as
+ *  one's own insertion does. */
+function keepRecordedBookmarks(tr: Transaction, before: PmNode, step: ReplaceStep, later: Mapping) {
+  const paragraphs = (doc: PmNode, from: number, to: number) => {
+    const found: { pos: number; node: PmNode }[] = []
+    doc.nodesBetween(from, to, (node, pos) => {
+      if (node.isTextblock) found.push({ pos, node })
+      return !node.isTextblock
+    })
+    return found
+  }
+  const [from, to] = [before.resolve(step.from).before(), before.resolve(step.to).after()]
+  const was = paragraphs(before, from, to).map(({ node }) => node)
+  const now = paragraphs(tr.doc, later.map(from, -1), later.map(step.getMap().map(to, 1), 1))
+  const [first, last] = [was[0]!, was.at(-1)!]
+  // an Enter or a paste put in the other marks
+  const marks = new Set([null, ...was.map(({ attrs }) => attrs.paraMarkIns)])
+  const isOld = ({ node }: { node: PmNode }) => marks.has(node.attrs.paraMarkIns)
+  const { paraMarkIns } = first.attrs
+  const end =
+    first === last
+      ? now.length - 1
+      : now.findIndex((p) => (paraMarkIns ? p.node.attrs.paraMarkIns === paraMarkIns : isOld(p)))
+  if (end < 0) return false
+  const start = now.slice(0, -1).map(isOld).lastIndexOf(true) + 1
+  const own = [{ node: first, parts: now.slice(0, end + 1) }]
+  if (first !== last) own.push({ node: last, parts: now.slice(start) })
+  for (const { node: old, parts } of own) {
+    const names = bookmarkNames(old)
+    if (!names.length) continue
+    for (const { pos } of now) dropAnchors(tr, pos, names)
+    const isNew = ({ marks }: PmNode) => {
+      const ins = marks.find(({ type }) => type.name === 'ins')
+      return !!ins && !old.children.some((child) => ins.isInSet(child.marks))
+    }
+    const holding = parts.filter(({ node }) => node.children.some((child) => !isNew(child)))
+    const whole = holding.length < 2 && !holding[0]?.node.children.some(isNew)
+    if (parts.length > 1 && !whole)
+      for (const { pos, node } of holding)
+        node.forEach((child, offset) => {
+          const at = pos + 1 + offset
+          if (!isNew(child)) markBookmarks(tr, at, at + child.nodeSize, names)
+        })
+    else {
+      const held = bookmarkRanges(tr.doc)
+      const at = (holding[0] ?? parts.at(-1)!).pos + 1
+      for (const name of names) if (!held.has(name)) addBookmark(tr, at, at, name)
+    }
+  }
+  return true
+}
+
+function dropAnchors(tr: Transaction, pos: number, names: string[]) {
+  for (const key of ['bookmarks', 'hiddenBookmarks']) {
+    const held = tr.doc.nodeAt(pos)!.attrs[key] as string[] | null
+    const rest = held?.filter((name) => !names.includes(name))
+    if (rest && rest.length !== held!.length)
+      tr.setNodeAttribute(pos, key, rest.length ? rest : null)
+  }
+}
+
+function keepBookmarks(
+  tr: Transaction,
+  before: PmNode,
+  step: ReplaceStep,
+  later: Mapping,
+  recorded: boolean,
+) {
   const from = before.resolve(step.from)
   const to = before.resolve(step.to)
   if (!from.parent.isTextblock || !to.parent.isTextblock) return
   const same = from.sameParent(to)
   // Only a bookmark spanning the entire paragraph survives typing over its text.
   if (same && !step.slice.openStart) {
-    if (from.parentOffset || to.pos !== to.end() || !from.parent.childCount) return
+    const { childCount } = from.parent
+    if (!childCount) return
+    const atEnd = to.pos === to.end()
+    if (from.parentOffset || !atEnd) {
+      // a bookmark that goes on in another paragraph has no end here for text to stand behind
+      const edge = !step.slice.size ? -1 : atEnd ? childCount - 1 : from.parentOffset ? -1 : 0
+      const near = edge < 0 ? [] : bookmarkNames(from.parent.child(edge))
+      if (!near.length) return
+      const start = later.map(from.pos, -1)
+      const parent = tr.doc.resolve(start)
+      const ranges = bookmarkRanges(tr.doc)
+      const through = near.filter((name) => {
+        const range = ranges.get(name)
+        return range && (atEnd ? range.to > parent.end() : range.from < parent.start())
+      })
+      markBookmarks(tr, start, later.map(from.pos + step.slice.size), through)
+      return
+    }
     const end = bookmarkNames(from.parent.lastChild!)
     const names = bookmarkNames(from.parent.firstChild!).filter((name) => end.includes(name))
     if (!names.length) return
@@ -41,6 +126,7 @@ function keepBookmarks(tr: Transaction, before: PmNode, step: ReplaceStep, later
   const first = bookmarkNames(from.parent)
   const last = new Set(same ? first : bookmarkNames(to.parent))
   if (!first.length && !last.size) return
+  if (recorded && keepRecordedBookmarks(tr, before, step, later)) return
   const left = tr.doc.resolve(later.map(step.from, -1))
   const right = tr.doc.resolve(later.map(step.from + step.slice.size, 1))
   // A drag can move the second paragraph's opening to the drop.
@@ -52,15 +138,8 @@ function keepBookmarks(tr: Transaction, before: PmNode, step: ReplaceStep, later
     })
   }
   // A split can copy the paragraph anchors. Only the surviving text should carry them.
-  for (const at of left.sameParent(right) ? [left] : [left, right]) {
-    for (const key of ['bookmarks', 'hiddenBookmarks']) {
-      const held = at.parent.attrs[key] as string[] | null
-      if (!held) continue
-      const rest = held.filter((name) => !first.includes(name) && !last.has(name))
-      if (rest.length !== held.length)
-        tr.setNodeAttribute(at.before(), key, rest.length ? rest : null)
-    }
-  }
+  for (const at of left.sameParent(right) ? [left] : [left, right])
+    dropAnchors(tr, at.before(), [...first, ...last])
   markBookmarks(tr, left.start(), left.pos, first)
   markBookmarks(tr, right.pos, right.end(), [...last])
   // An empty paragraph has no text to carry its names through a join.
@@ -102,7 +181,7 @@ export const SectionBreakKeeper = Extension.create({
                     paraMarkDel: null,
                   })
               }
-            keepBookmarks(tr, docBefore, step, mapping.slice(i + 1))
+            keepBookmarks(tr, docBefore, step, mapping.slice(i + 1), !!recorded)
             const $to = docBefore.resolve(step.to)
             const { sectionBreak, docxIndex } = $to.parent.attrs
             const breaks = $to.depth === 1 && sectionBreak && docxIndex != null

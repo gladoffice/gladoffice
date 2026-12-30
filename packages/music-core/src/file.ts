@@ -20,7 +20,8 @@ import {
   writeMusicText,
 } from './file-text'
 import { CURVE_MINOR, FILE_MINOR, FILE_SCHEMA, VOICE_MINOR } from './file-version'
-import { barCurvesSchema, curvesProblem, hasCurves } from './curves'
+import { curvesProblem, hasCurves } from './curves'
+import { barCurvesSchema } from './curves-schema'
 import { keepsXml } from './file-minor'
 import { MAX_TRANSPOSE } from './written-key'
 import { readMusicMeta } from './file-meta'

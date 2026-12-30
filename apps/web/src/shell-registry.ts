@@ -702,6 +702,7 @@ export const kindBuild = {
     mount: 'page',
     // its first budget: 733 ms measured + 3 %, 2026-12-24
     firstOpenMs: 755,
+    likelyAfterOpen: [lazySelect('the encoding a file is read again in')],
     onUseAfterOpen: [shortcutListOnUse, ...subtitlesOnUse],
     ownCode: /apps\/subtitles\/src\/|packages\/subtitles-core\/src\//,
     firstOpenBrotli: 40 * 1024,
