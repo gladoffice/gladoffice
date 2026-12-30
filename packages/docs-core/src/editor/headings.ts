@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import type { Node as PmNode } from '@tiptap/pm/model'
+import type { Mark, Node as PmNode } from '@tiptap/pm/model'
 import type { StyleInfo } from '@gladoffice/docx-engine'
 
 export interface HeadingRef {
@@ -20,10 +20,11 @@ export type HeadingStyles = ReadonlyMap<
 const HEADING_CAPABLE: Record<string, true> = { docParagraph: true, docListItem: true }
 
 /** The words a reader sees: without hidden text (w:vanish, its style's included). */
-export function visibleText(node: PmNode): string {
+export function visibleText(node: PmNode, withDeleted = true): string {
   let text = ''
+  const left = (mark: Mark) => mark.attrs.vanish || (!withDeleted && mark.type.name === 'del')
   node.descendants((child) => {
-    if (child.isLeaf && !child.marks.some((mark) => mark.attrs.vanish)) text += child.textContent
+    if (child.isLeaf && !child.marks.some(left)) text += child.textContent
   })
   return text
 }

@@ -18,6 +18,7 @@ import { textOrder } from '@gladoffice/platform/text-order'
 import type { TFunc } from '../i18n/locale'
 import { renumberCaptions } from './caption-numbers'
 import { FIELD_UPDATE } from './control-locks'
+import { newFieldId } from './convert/to-pm-inline'
 import { cellOf, insertBlock, insertInline } from './place'
 import { collectTocEntries, tocTables, xmlOfNode } from './toc-field'
 
@@ -166,7 +167,7 @@ function captionParagraph(label: string, number: number, description: string): J
       {
         type: 'text',
         text: String(number),
-        marks: [look, { type: 'instrField', attrs: { instr } }],
+        marks: [look, { type: 'instrField', attrs: { instr, fieldId: newFieldId() } }],
       },
       ...(description ? [{ type: 'text', text: ` ${description}`, marks: [look] }] : []),
     ],

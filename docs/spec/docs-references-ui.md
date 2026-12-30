@@ -33,7 +33,8 @@ and in table cells, and writes them into their fields; text typed in a caption s
 label keeps its numbers where the count cannot be told: a restart at headings (`\s`), a switch not
 read here, or a field of it in a text box, in a table with a nested table or in an equation.
 The assistant's `updateFields` counts only the captions in cells and ordinary paragraphs, and leaves
-a locked number and a label counted by headings as they are
+a locked number and a label counted by headings as they are. Both count a hidden number (`\h`) without
+showing it, and neither counts nor changes a number that a tracked deletion holds
 (`packages/docs-core/tests/caption-fields.test.ts`). In all of these,
 missing headings or fields show the existing translated messages without mutation.
 Footnote and endnote insertion dispatch their existing callbacks. Citations use the
@@ -83,6 +84,10 @@ Acceptance criteria:
 - `Insert Caption between two numbers the later ones, and one Undo takes both back`
 - `Update Field numbers the captions in the order of the text`, `a caption keeps its typed text and its
 look when its number changes`, `a label counted by headings keeps its numbers`
+- `a new number in two looks is written as one field`, `Update Field leaves the number a tracked deletion
+holds for Reject`, `Update Field counts a hidden restart without a result`, `a reference to a whole caption
+shows none of its hidden words`, `a number in a link field stays in the block that shows it`, `a list of
+contents takes a heading without its tracked deletions` (`apps/docs/tests/caption-numbers.test.ts`)
 - `Update Table passes over a list of figures`, `Update Table keeps the instruction, its levels and the
 tab stop`, `Update Table lists the paragraphs of the styles the instruction names`
   (`apps/docs/tests/toc-update.test.ts`)

@@ -107,7 +107,8 @@ export function collectTocEntries(
     const own = headings[index]?.level
     const style = styles?.get(String(node.attrs.styleId))?.name.toLowerCase() ?? ''
     const level = levelOf.get(style) ?? (own && (takes(own) || unnamed.has(own)) ? own : undefined)
-    const text = visibleText(node)
+    // the list keeps its words when a tracked deletion in the heading is accepted
+    const text = visibleText(node, false)
     if (level === undefined || !text.trim()) return
     cut ||= inside?.get(pos) === false
     entries.push({

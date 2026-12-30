@@ -50,6 +50,10 @@ export function fieldMarks(node: PmNode): readonly Mark[] {
   return mark.addToSet(node.marks)
 }
 
+/** what a field kept as read says of itself: locked, so Word leaves its result, or to update */
+export const hasFieldFlag = (xml: unknown, flag: 'fldLock' | 'dirty'): boolean =>
+  new RegExp(`\\bw:${flag}\\s*=\\s*"(?:1|true|on)"`).test(String(xml ?? ''))
+
 /** the field (contiguous run of one instrField mark instance) around `pos` */
 export function fieldRangeAt(state: EditorState, pos: number): FieldRange | null {
   const markType = state.schema.marks.instrField

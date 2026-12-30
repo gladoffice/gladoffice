@@ -3,9 +3,12 @@
 import type { Editor } from '@tiptap/core'
 import { expect, it } from 'vitest'
 import { type Block, parseDocx } from '@gladoffice/docx-engine'
+import { loadMoreOps } from '@gladoffice/docs-core/ai/more-op-catalog'
+import { executeOps } from '@gladoffice/docs-core/ai/ops'
 import { renumberCaptions } from '@gladoffice/docs-core/editor/caption-numbers'
 import { blocksToPmDoc, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { insertReferenceCaption } from '@gladoffice/docs-core/editor/references'
+import { collectTocEntries } from '@gladoffice/docs-core/editor/toc-field'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
 
 const mark = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
@@ -133,5 +136,71 @@ it('a label counted by headings keeps its numbers', async () => {
   await editAndSave(body, (editor, parsed) => {
     expect(update(editor, parsed)).toBe(0)
     expect(shown(editor)).toEqual(['Figure 5 a', 'Figure 7 b'])
+  })
+})
+
+it('a new number in two looks is written as one field', async () => {
+  const outcome = await editAndSave(
+    run('x').replace(/^.*$/, (r) => `<w:p>${r}</w:p>`),
+    (editor, parsed) => {
+      editor.commands.setNodeSelection(0)
+      insertReferenceCaption(editor, parsed.blocks, 'Figure', 'new')
+      const { tr } = editor.state
+      const at = after(editor, 'Figure ')
+      tr.replaceWith(at, at + 1, editor.schema.text('10', editor.state.doc.nodeAt(at)!.marks))
+      editor.view.dispatch(tr.addMark(at, at + 1, editor.schema.marks.bold!.create()))
+    },
+  )
+  expect(saved(outcome).xml.match(/<w:instrText/g)).toHaveLength(1)
+})
+
+it('Update Field leaves the number a tracked deletion holds for Reject', async () => {
+  const by = 'w:author="Ann" w:date="2026-01-01T00:00:00Z"'
+  const deleted = caption('1', 'one').replace(
+    /(<w:p>)(.*)(<\/w:p>)/s,
+    (_, a, inner, b) =>
+      `${a}<w:del w:id="5" ${by}>${inner.replace(/w:t(?=[ >])/g, 'w:delText').replace(/w:instrText/g, 'w:delInstrText')}</w:del>${b}`,
+  )
+  await editAndSave(deleted + caption('2', 'two'), (editor, parsed) => {
+    expect(update(editor, parsed)).toBe(1)
+    expect(shown(editor)).toEqual(['Figure 1 one', 'Figure 1 two'])
+  })
+})
+
+it('Update Field counts a hidden restart without a result', async () => {
+  const hidden = `<w:p>${run('x')}${mark('begin')}<w:r><w:instrText> SEQ Figure \\h \\r 9 </w:instrText></w:r>${mark('end')}</w:p>`
+  await editAndSave(hidden + caption('10', 'ten'), (editor, parsed) => {
+    expect(update(editor, parsed)).toBe(0)
+  })
+})
+
+it('a reference to a whole caption shows none of its hidden words', async () => {
+  await loadMoreOps()
+  const enclosed = caption('7', 'Costs')
+    .replace('<w:p>', '<w:p><w:bookmarkStart w:id="9" w:name="_Ref1"/>')
+    .replace(
+      '</w:p>',
+      '<w:r><w:rPr><w:vanish/></w:rPr><w:t>SECRET</w:t></w:r><w:bookmarkEnd w:id="9"/></w:p>',
+    )
+  const ref = `<w:p>${mark('begin')}<w:r><w:instrText> REF _Ref1 \\h </w:instrText></w:r>${mark('separate')}${run('old')}${mark('end')}</w:p>`
+  await editAndSave(enclosed + ref, (editor) => {
+    expect(executeOps(editor, [{ op: 'updateFields' }]).ok).toBe(true)
+    expect(editor.state.doc.child(1).textContent).toBe('Figure 1 Costs')
+  })
+})
+
+it('a number in a link field stays in the block that shows it', async () => {
+  const link = `<w:p>${mark('begin')}<w:r><w:instrText> HYPERLINK "https://a.example" </w:instrText></w:r>${mark('separate')}<w:fldSimple w:instr=" SEQ Figure ">${run('1')}</w:fldSimple>${mark('end')}</w:p>`
+  await editAndSave(link + caption('2', 'two'), (editor, parsed) => {
+    expect(update(editor, parsed)).toBe(0)
+  })
+})
+
+it('a list of contents takes a heading without its tracked deletions', async () => {
+  const by = 'w:author="Ann" w:date="2026-01-01T00:00:00Z"'
+  const heading = `<w:p><w:pPr><w:outlineLvl w:val="0"/></w:pPr>${run('Kept')}<w:del w:id="5" ${by}><w:r><w:delText>GONE</w:delText></w:r></w:del></w:p>`
+  await editAndSave(heading, (editor) => {
+    const entries = collectTocEntries(editor)
+    expect(entries?.map(({ text }) => text)).toEqual(['Kept'])
   })
 })

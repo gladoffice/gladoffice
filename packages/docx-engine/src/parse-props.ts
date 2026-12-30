@@ -673,10 +673,11 @@ export function onlyOleFields(xml: string): boolean {
 
 function fieldsNested(xml: string): boolean {
   let depth = 0
-  const re = /<w:fldChar\b[^>]*\bw:fldCharType=["'](begin|end)["']/g
+  const re =
+    /<w:fldChar\b[^>]*\bw:fldCharType=["'](begin|end)["']|<w:(fldSimple)\b[^>]*[^/]>|<\/w:fldSimple>/g
   let m: RegExpExecArray | null
   while ((m = re.exec(xml)) !== null) {
-    if (m[1] === 'begin') {
+    if (m[1] === 'begin' || m[2]) {
       if (++depth > 1) return true
     } else depth--
   }

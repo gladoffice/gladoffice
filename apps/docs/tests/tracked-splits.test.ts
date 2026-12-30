@@ -924,9 +924,9 @@ describe('Backspace behind struck text', () => {
 })
 
 it.each([
-  ['a caption', '<w:pStyle w:val="Caption"/>', 'Table '],
+  ['a caption', '<w:pStyle w:val="Caption"/>', 'Table ', ''],
   ['a caption numbered by chapter', '', 'Table ', '2'],
-  ['a heading with a number', '<w:pStyle w:val="Heading1"/>', ''],
+  ['a heading with a number', '<w:pStyle w:val="Heading1"/>', '', ''],
 ])('text typed in %s is a change, and Enter in it one too', async (_, pPr, label, chapter) => {
   const field = (code: string, result: string) =>
     `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> ${code} </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>${run(result)}<w:r><w:fldChar w:fldCharType="end"/></w:r>`

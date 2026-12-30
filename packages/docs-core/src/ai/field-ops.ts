@@ -8,7 +8,9 @@ import type { MoreOpRun } from './more-op-catalog'
 import { FIELD_UPDATE } from '../editor/control-locks'
 import { dateResult, switchOf } from '../editor/date-field'
 import { toBase26Letters, toRoman } from '@gladoffice/i18n/numbering'
-import { fieldMarks } from '../editor/field-codes'
+import { newFieldId } from '../editor/convert/to-pm-inline'
+import { keptRun } from '../editor/convert/run-kept'
+import { fieldMarks, hasFieldFlag } from '../editor/field-codes'
 import { posAfterText } from './after-text'
 import { blockNumber } from './block-numbers'
 import { validateShape } from './ops/validate'
@@ -193,7 +195,10 @@ function liveTextOf(doc: PmNode, excludeRef: string): string | undefined {
     }
     inSeq = seq
     const skip = child.marks.some(
-      (m) => m.type.name === 'del' || (m.type.name === 'refField' && m.attrs.name === excludeRef),
+      (m) =>
+        m.type.name === 'del' ||
+        m.attrs.vanish ||
+        (m.type.name === 'refField' && m.attrs.name === excludeRef),
     )
     if (!skip) out += child.text ?? ''
     return true
@@ -204,10 +209,6 @@ function liveTextOf(doc: PmNode, excludeRef: string): string | undefined {
 function seqIdentifier(args: string): string | undefined {
   return tokens(args.replace(/\\\S+(?:\s+"[^"]*"|\s+\S+)?/g, ' '))[0]
 }
-
-/** Word leaves the result of a locked field as it is */
-export const isLockedField = ({ attrs }: Mark): boolean =>
-  /\bw:fldLock\s*=\s*"(?:1|true|on)"/.test(`${attrs.code ?? ''} ${attrs.simple ?? ''}`)
 
 function keywordOf(instr: string): string {
   return /^\s*([A-Za-z]+)/.exec(instr)?.[1]?.toUpperCase() ?? ''
@@ -335,7 +336,7 @@ function runInsertField(op: Op, env: RunEnv): OpResult {
   const r = resolveField(op, tr.doc, pos, env.ctx.styles?.lang)
   const fieldMark = r.refName
     ? schema.marks.refField!.create({ name: r.refName, instr: ` ${r.instr.trim()} `, dirty: false })
-    : schema.marks.instrField!.create({ instr: r.instr, dirty: r.dirty })
+    : schema.marks.instrField!.create({ instr: r.instr, dirty: r.dirty, fieldId: newFieldId() })
   // an empty result is legal for a field but not for a text node: Word's own convention is a space
   tr.insert(pos, schema.text(r.result || ' ', [...inheritedMarks(tr.doc, pos), fieldMark]))
   markChanged(tr, b.pos, env.ctx)
@@ -379,9 +380,13 @@ interface FieldRun {
   split: boolean
   instr: Mark | undefined
   ref: Mark | undefined
+  locked: boolean
 }
 
-/** one entry per field: adjacent text nodes carrying an equal field mark are the same field */
+/**
+ * one entry per field: adjacent text nodes carrying an equal field mark are the same field. A
+ * tracked deletion is no part of it: it stays for Reject, and Word does not count it.
+ */
 export function fieldRuns(doc: PmNode): FieldRun[] {
   const out: FieldRun[] = []
   doc.descendants((node, pos) => {
@@ -391,7 +396,7 @@ export function fieldRuns(doc: PmNode): FieldRun[] {
     const instr = marks.find((m) => m.type.name === 'instrField')
     const ref = marks.find((m) => m.type.name === 'refField')
     const mark = instr ?? ref
-    if (!mark) return true
+    if (!mark || node.marks.some((m) => m.type.name === 'del')) return true
     const prev = out[out.length - 1]
     if (prev && !empty && prev.end === pos && (prev.instr ?? prev.ref)!.eq(mark)) {
       prev.end += node.nodeSize
@@ -406,6 +411,9 @@ export function fieldRuns(doc: PmNode): FieldRun[] {
         split: false,
         instr,
         ref,
+        locked: [mark.attrs.code, mark.attrs.simple, keptRun(node.attrs).fldXml].some((xml) =>
+          hasFieldFlag(xml, 'fldLock'),
+        ),
       })
     }
     return true
@@ -492,7 +500,9 @@ function runUpdateFields(op: Op, env: RunEnv): OpResult {
       if (!id || byHeading.has(id)) continue
       const value = seqValue(args, seq.get(id))
       seq.set(id, value)
-      if ((scope !== 'all' && scope !== 'SEQ') || isLockedField(run.instr!)) continue
+      if ((scope !== 'all' && scope !== 'SEQ') || run.locked) continue
+      // \h counts without showing its number, unless a format says how
+      if (hasSwitch(args, 'h') && !switchOf(args, '*')) continue
       // a code kept as read is written so, its number being known
       const dirty = run.instr!.attrs.code ? null : true
       rewrite(run, formatSeqNumber(value, switchOf(args, '*')), dirty)
