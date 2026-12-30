@@ -8,12 +8,12 @@ import {
   sectionPictures,
 } from '../src/renderer/print-html'
 import {
-  decodeHeaderFooter,
   printAreasFromFormula,
   printTitleRowsFromFormula,
   resolveEffectivePageSetup,
   type EffectivePageSetup,
 } from '../src/renderer/print-settings'
+import { decodeHeaderFooter } from '@gladoffice/xlsx-gateway/glad/header-footer'
 import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { PrintWorksheet } from '../src/renderer/print-html'
 
@@ -29,16 +29,16 @@ describe('decodeHeaderFooter', () => {
     expect(decodeHeaderFooter('Quarterly Report')).toEqual({ center: 'Quarterly Report' })
   })
 
-  it('strips font, size, color and unsupported codes', () => {
-    expect(decodeHeaderFooter('&C&"Broadway,Bold Italic"&12&KFF0000Big &BRed&B Title&Z')).toEqual({
+  it('strips font, size and color codes', () => {
+    expect(decodeHeaderFooter('&C&"Broadway,Bold Italic"&12&KFF0000Big &BRed&B Title')).toEqual({
       center: 'Big Red Title',
     })
   })
 
-  it('drops the path code but keeps the file and picture codes', () => {
+  it('keeps the path, file and picture codes', () => {
     expect(decodeHeaderFooter('&C&P / &N&R&Z&F&G')).toEqual({
       center: '&P / &N',
-      right: '&F&G',
+      right: '&Z&F&G',
     })
     expect(decodeHeaderFooter('&L&G')).toEqual({ left: '&G' })
   })
@@ -48,7 +48,7 @@ describe('decodeHeaderFooter', () => {
   })
 
   it('returns null when everything strips away', () => {
-    expect(decodeHeaderFooter('&L&Z')).toBeNull()
+    expect(decodeHeaderFooter('&L&B')).toBeNull()
     expect(decodeHeaderFooter('')).toBeNull()
   })
 
@@ -68,9 +68,10 @@ describe('decodeHeaderFooter', () => {
     // (&B is Excel's bold toggle, so "A&B" still prints a bold "A").
     expect(decodeHeaderFooter('&LProfit && Loss')).toEqual({ left: 'Profit && Loss' })
     expect(decodeHeaderFooter('&C&P of &N in &F')).toEqual({ center: '&P of &N in &F' })
-    expect(decodeHeaderFooter('&C&"Broadway,Bold"&12&KFF0000Big &BRed&B Title&Z')).toEqual({
+    expect(decodeHeaderFooter('&C&"Broadway,Bold"&12&KFF0000Big &BRed&B Title')).toEqual({
       center: 'Big Red Title',
     })
+    expect(decodeHeaderFooter('Tom&jerry')).toEqual({ center: 'Tom&jerry' })
     expect(decodeHeaderFooter('A&B')).toEqual({ center: 'A' })
   })
 })
@@ -370,6 +371,10 @@ describe('renderHeaderFooterHtml', () => {
     useRegionFormats('DE')
     expect(renderHeaderFooterHtml('&D &T', 'Book', 'S1', now)).toBe('2.1.2026 03:04:05')
     useRegionFormats(undefined)
+  })
+
+  it('the path code &Z prints nothing, never its letters', () => {
+    expect(renderHeaderFooterHtml('&Z&F', 'Book.xlsx', 'S', new Date(0))).toBe('Book.xlsx')
   })
 
   it('resolves static codes and escapes markup', () => {

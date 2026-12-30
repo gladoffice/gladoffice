@@ -8,6 +8,7 @@
 import { columnIndex, parseRange } from '../domain/cell-address'
 import { parseSheetElements } from './xlsx-sheets'
 import { applyTabColor } from './xlsx-tab-color'
+import { encodeHeaderFooter } from '../glad/header-footer'
 import * as ours from '../glad/page-setup'
 import { besideCustomViews, placeElement } from '../glad/sheet-children'
 import { GLAD } from '../glad/switch'
@@ -311,14 +312,17 @@ function setHeaderFooter(
     const at = oddHeader ? oddHeader.index + oddHeader[0].length : 0
     body = body.slice(0, at) + element + body.slice(at)
   }
-  const encode = (parts: HeaderFooterParts | null | undefined): string | undefined =>
-    parts === undefined
-      ? undefined
-      : parts === null
-        ? ''
-        : escapeXml(encodeHeaderFooterSections(parts))
-  setSection('oddHeader', encode(header))
-  setSection('oddFooter', encode(footer))
+  const encode = (parts: HeaderFooterParts | null | undefined, tag: string): string | undefined => {
+    if (!parts) return parts === null ? '' : undefined
+    const file = GLAD ? new RegExp(`<${tag}\\b[^>]*>([^<]*)</${tag}>`).exec(body)?.[1] : undefined
+    return escapeXml(
+      file === undefined
+        ? encodeHeaderFooterSections(parts)
+        : encodeHeaderFooter(parts, unescapeXml(file), encodeHeaderFooterSections),
+    )
+  }
+  setSection('oddHeader', encode(header, 'oddHeader'))
+  setSection('oddFooter', encode(footer, 'oddFooter'))
   const element =
     body.trim() === ''
       ? attributes.trim() === ''

@@ -497,3 +497,26 @@ describe('applyPageSetupState rightToLeft', () => {
     )
   })
 })
+
+describe('an edited header or footer', () => {
+  const FILE =
+    '<worksheet><sheetData/><headerFooter><oddHeader>&amp;L&amp;Z&amp;F&amp;C&amp;"Arial,Bold"&amp;14Report&amp;R&amp;KFF0000Draft</oddHeader>' +
+    '</headerFooter></worksheet>'
+  const edited = (header: object) => applyPageSetupState(FILE, { sheetName: 'S', header })
+
+  it('keeps the codes of the sections whose text did not change', () => {
+    expect(edited({ left: '&Z&F', center: 'Report', right: 'Final' })).toContain(
+      '<oddHeader>&amp;L&amp;Z&amp;F&amp;C&amp;&quot;Arial,Bold&quot;&amp;14Report&amp;RFinal</oddHeader>',
+    )
+    expect(edited({ center: 'Report' })).toContain(
+      '<oddHeader>&amp;C&amp;&quot;Arial,Bold&quot;&amp;14Report</oddHeader>',
+    )
+  })
+
+  it('gives the codes up when Excel would refuse the length', () => {
+    const right = 'x'.repeat(235)
+    expect(edited({ center: 'Report', right })).toContain(
+      `<oddHeader>&amp;CReport&amp;R${right}</oddHeader>`,
+    )
+  })
+})

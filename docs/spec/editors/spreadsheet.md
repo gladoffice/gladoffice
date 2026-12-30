@@ -1848,6 +1848,12 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
       and footer are filled in per page, with the first-page and even-page variants and
       the page number and count. In Print and Export PDF, `&F` includes the source file extension
       (`ribbon-layout-page-setup.test.ts`, `&F prints the workbook name including its extension in headers and footers`).
+      The path code `&Z` prints nothing, as a web page is never told a folder. The Header & Footer
+      dialog shows field codes, `&Z` with them, but no formatting codes; a section whose text is
+      the file's keeps the file's formatting codes when another section is edited, by the dialog,
+      the assistant or the CLI, unless all would pass Excel's 255 characters
+      (`glad/header-footer.ts`; test `keeps the codes of the sections whose text did not change`,
+      `xlsx-page-setup.test.ts`).
       The pages print from a hidden, script-less iframe with
       `window.print()`, with `@page` set to the paper size and no browser margins. The
       browser does not report a cancelled print dialog, so the status says the job was
