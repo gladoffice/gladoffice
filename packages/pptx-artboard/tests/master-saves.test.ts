@@ -219,7 +219,7 @@ describe('a Slide Master edit saved, then edited again', () => {
     const media = () => Object.keys(unzipSync(s.base.bytes)).filter((p) => /^ppt\/media\/./.test(p))
     const was = media()
     const before = structuredClone(s.doc)
-    s.inMasterView(() => (s.master(L22).page.backgroundImage = { src: png, mode: 'fill' }))
+    s.inMasterView(() => (s.master(L22).page.backgroundImage = { src: png, fit: 'cover' }))
     await s.save()
     expect(media()).toHaveLength(was.length + 1)
     s.doc = before
@@ -276,7 +276,6 @@ describe('a Slide Master edit saved, then edited again', () => {
       const line = createLine({ x: 140, y: 320, width: 160, height: 0 })
       line.connector = {
         ...line.connector,
-        kind: 'straight',
         start: { id: a.id, site: 0 },
         end: { id: b.id, site: 0 },
       }

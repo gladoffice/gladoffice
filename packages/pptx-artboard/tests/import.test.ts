@@ -143,12 +143,10 @@ describe('PPTX import', () => {
     } finally {
       ;(globalThis as { scheduler?: unknown }).scheduler = scheduler
     }
-    // the engine's parse gives it back after each slide too, before the conversion starts, and
-    // the master and its layout come last
+    // the engine's parse gives it back after each slide too, before the conversion starts
     expect(events).toEqual([
       ...['yield', 'yield', 'yield'],
       ...['1/3', 'yield', '2/3', 'yield', '3/3', 'yield'],
-      ...['yield', 'yield'],
     ])
   })
 

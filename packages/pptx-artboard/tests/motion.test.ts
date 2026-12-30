@@ -970,8 +970,6 @@ describe("PowerPoint's Zoom, preset 53 (docs/spec/pptx-mapping.md, Animations)",
     const base: PptxBase = { bytes, source, snapshot: structuredClone(opened) }
     const title = opened.pages[0]!.elements[0]!
     title.animation = fx('fade', { trigger: 'click', order: 1, duration: 900 })
-    // the others at another length, or they keep the file's own
-    for (const el of opened.pages[0]!.elements.slice(1)) el.animation!.duration = 700
     const saved = await savePptxOnto(opened, base)
     const notice = (element: string) => ({ page: 0, kind: 'animation-effect', element })
     expect(saved.notice).toEqual([notice('fade'), notice('fade-out')])

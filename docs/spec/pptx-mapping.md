@@ -608,20 +608,8 @@ as here, and what each option means there (its side, axis, shape or spokes as th
 way to the effect itself`). The percentage of a Transparency is not in its ids and is written as 50.
 - By Paragraph takes lines of one preset with the same options only (`paragraphs with other options of
 one preset stay apart`).
-- **Kept as the file has them:** a preset of PowerPoint 97 to 2003 that its gallery no longer has
-  (Crawl In, Flash Once, Thread and others), and any effect set otherwise than the gallery's (a repeat,
-  Auto-reverse, letters one by one, another amount of Spin or Grow/Shrink), plays as the nearest of its class. When a save writes
-  the slide's timing again, it writes such an effect's own XML back in its new place, for the shape
-  its element is now, as long as the element's effect does what it did: another effect, length or
-  option writes the effect itself. Of a shape's effects that do the same each is known by its turn,
-  while the page has as many as the file. A repeat that goes this way is named in the save's notice.
-  What follows a repeated effect starts on the page after its repeats. One on a paragraph or another part of its shape is written from the
-  page. A fresh Export has no file to take them from and writes the nearest (`src/kept-effects.ts`;
-  `a preset the gallery no longer has, and one set otherwise in the file, keep their XML in a slide
-written again`, `an effect with a repeat, Auto-reverse or another amount goes with what it does, not
-with its place`, `a repeat stays beside a By Paragraph build, and goes with
-a notice when its path is another on a wider slide`, `what follows a repeated effect waits for its
-repeats`).
+- Presets of PowerPoint 97 to 2003 that its gallery no longer has (Crawl In, Flash Once, Thread and
+  others) play as the nearest of their class, and a slide written again has that.
 
 Acceptance (`packages/pptx-artboard/tests/anim-presets.test.ts`): `every preset, with its options, plays
 as an effect of its class and is saved as it was`, `every preset path keeps its name while its path is
