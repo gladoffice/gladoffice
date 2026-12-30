@@ -249,6 +249,19 @@ describe('buildStandaloneHtml', () => {
     expect(out).not.toMatch(/font-family|line-height|width|px/)
   })
 
+  it('a book hangs a drawn list number at its width, and lays no vertical block on a page', () => {
+    const root = mount(
+      '<div><span style="display:inline-block;min-width:24px;margin-left:-24px">•</span>Item</div>' +
+        '<p style="writing-mode:vertical-rl;transform:translate(9px, 9px);margin:-40px 8px 30px 0">縦</p>' +
+        '<p style="margin:240px 0 0">Set far down</p>',
+    )
+    const [item, down, far] = new DOMParser().parseFromString(buildBookHtml(root, {}), 'text/html')
+      .body.children
+    expect(item!.firstElementChild!.getAttribute('style')).toContain('min-width:24px')
+    expect(down!.getAttribute('style')).toBe('margin:0px 8px 0px 0px')
+    expect(far!.getAttribute('style')).toContain('margin:96px 0px 0px 0px')
+  })
+
   it('keeps links, images, table spans and inline widths', () => {
     const root = mount(
       '<p><a href="https://x.test" class="doc-link">x</a>' +

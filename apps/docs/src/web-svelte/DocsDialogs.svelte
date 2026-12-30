@@ -21,6 +21,7 @@
   import type { ZoomFitMode } from '../renderer/wheel-zoom'
   import type { MarkdownInsertRequest } from '../renderer/markdown-tools'
   import { docsDialogs } from './docs-dialogs'
+  import { mailMergeDialog } from '../renderer/mail-merge-dialog.svelte'
   import { documentProperties } from '../renderer/document-properties.svelte'
   import { htmlExportDialog } from '../renderer/html-export-dialog.svelte'
   import type { LazyPart } from '@gladoffice/ui/svelte/lazy-part'
@@ -93,6 +94,7 @@
   const WordCount = $derived(docsDialogs.wordCount.component)
   const AutoCorrect = $derived(docsDialogs.autoCorrect.component)
   const Preferences = $derived(docsDialogs.preferences.component)
+  const MailMergeDialog = $derived(docsDialogs.mailMerge.component)
   const DocumentProperties = $derived(docsDialogs.documentProperties.component)
   const ExportHtmlDialog = $derived(docsDialogs.exportHtml.component)
   const ProtectDialog = $derived(docsDialogs.protect.component)
@@ -440,6 +442,10 @@
       {lang}
     />{/if}{/if}{#if htmlExportDialog.request}{#if need(docsDialogs.exportHtml) && ExportHtmlDialog}<ExportHtmlDialog
       onClose={() => (htmlExportDialog.request = null)}
+      {lang}
+    />{/if}{/if}{#if mailMergeDialog.open}{#if need(docsDialogs.mailMerge) && MailMergeDialog}<MailMergeDialog
+      {vm}
+      onClose={() => (mailMergeDialog.open = false)}
       {lang}
     />{/if}{/if}{#if documentProperties.open}{#if need(docsDialogs.documentProperties) && DocumentProperties}<DocumentProperties
       onClose={() => (documentProperties.open = false)}

@@ -231,7 +231,23 @@ export function runUserExport(ctx: FileActionContext, kind: PdfExportKind): Prom
 // at once, so a document replaced while that code loads is not exported (shell.md, Long actions).
 const more = () => import('./file-export-more')
 export type ExportCtx = Pick<FileActionContext, 'doc' | 'editor' | 'setStatus' | 'host'> &
-  Partial<Pick<FileActionContext, 'footnotes' | 'endnotes'>>
+  Partial<
+    Pick<
+      FileActionContext,
+      | 'footnotes'
+      | 'endnotes'
+      | 'comments'
+      | 'sections'
+      | 'header'
+      | 'footer'
+      | 'hfVariants'
+      | 'sectionHfEdits'
+      | 'hfLinks'
+      | 'docInfo'
+      | 'removePersonalInfo'
+      | 'removePersonalInfoDirty'
+    >
+  >
 
 /** `run` once that code is here; a load that fails (offline) replaces "Exporting…" with why
  * (quality.md, Nothing spins forever) */

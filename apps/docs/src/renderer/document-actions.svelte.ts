@@ -10,6 +10,7 @@ import {
 import { createDocumentCommands } from './document-commands'
 import { asOneStep, settleElsewhere } from './settle-elsewhere'
 import { documentProperties } from './document-properties.svelte'
+import { mailMergeDialog } from './mail-merge-dialog.svelte'
 import { htmlExportDialog } from './html-export-dialog.svelte'
 import { confirmReplacedFonts } from '../web/font-embedding'
 import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
@@ -103,6 +104,7 @@ export function createDocumentActions(
         exportImages,
         exportHtml: async (format) => askHtmlExport(format ?? 'single'),
         exportEpub: () => exportEpub(),
+        mailMerge: () => (mailMergeDialog.open = true),
         documentProperties: () => (documentProperties.open = true),
         preferences: () => setShowPreferences(true),
         shortcuts: () => setShowShortcuts(true),

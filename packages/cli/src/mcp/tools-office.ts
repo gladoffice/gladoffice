@@ -313,6 +313,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         required: true,
       },
       { key: 'split', description: 'one file per record' },
+      { key: 'labels', description: 'docx: a record per cell of the first table' },
       'force',
       { key: 'on_missing', option: 'on-missing', choices: ['keep', 'error'] },
       'password',

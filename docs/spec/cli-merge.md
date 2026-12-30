@@ -1,12 +1,50 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# `merge`: placeholders and mail merge (CLI and MCP)
+# `merge`: placeholders and mail merge
 
 `gladoffice merge <template> --data <json> --out <path>` fills `{{key}}` placeholders in a
 .docx, .pptx or .xlsx template (packages/cli/src/commands/merge-run.ts; the MCP tool
 `merge`). This spec covers the mail merge (audit D5, 2026-11-18): records and repeating
-table rows. Alpha (owner decision, 2026-11-19); there is no app part (a MERGEFIELD source
-picker in Docs is not part of it) and no feature switch.
+table rows. Alpha (owner decision, 2026-11-19). Beta (2026-12-30) adds Word's own merge fields,
+labels, and File › Mail merge… in Docs (In Docs, below).
+
+A Word document is filled by one module, `packages/docs-core/src/mail-merge.ts`, for Docs, its
+assistant, the CLI and MCP: in the markup of its parts (`replaceInPart`), so that everything a
+field does not touch, a table's format included, stays as it was. `mail-merge-join.ts` beside it
+joins the copies.
+
+## Word's merge fields (docx)
+
+- A `MERGEFIELD` is a field like `{{name}}`, filled in the format of its result, with its `\b`,
+  `\f` and `\*` switches. Word writes `_` in a field's name for a space in the column's; both
+  match. A name without a column stays a field and counts as unresolved, shown as `«name»`; so
+  does one that only some records have, in the others as the text `«name»`.
+- `NEXT` goes on with the next record on the same copy, as in Word's own label documents.
+- The other fields of Word's merges (`IF`, `SKIPIF`, `ASK`, `ADDRESSBLOCK`, `GREETINGLINE`), and
+  a `MERGEFIELD` inside another field, stay as they are.
+
+## Labels (docx)
+
+`--labels` (MCP `labels`, a check box in Docs): the first table is a sheet of labels. Its first
+cell, with its format, is written into the table's other cells of the same width, a record each; a
+narrower cell is the space between labels. There are as many sheets as the records need; the last
+one's other cells are empty.
+
+## In Docs
+
+- **File › Mail merge…** (after Export) opens a dialog. Without a field in the document it says how
+  to write one. Else: rows pasted from a spreadsheet, or a table opened (the first sheet of an
+  .xlsx, a .csv or a .tsv), its first row the names of the columns, read as Bulk create reads them
+  (`@gladoffice/platform/table-records`); names match in any case. Nothing leaves the browser.
+- The page with one record in it is shown, with steps to the previous and the next one: the
+  document's own HTML export with its fields filled, in a frame without scripts. It shows the
+  document's look, not its pages, and one record also where the document has `NEXT` fields.
+- **One document** opens the copies as a new unsaved document in a tab; **Separate files (ZIP)**
+  exports one Word document each, named by the document, the record's number and its first value.
+  The open document is never changed. Fields without a column are named and stay.
+- The check box **Labels** is there when the document has a table.
+- The assistant's `merge_records {records, labels}` makes the one document in a background tab.
+- Not there: sending e-mail, conditions, and array fields (a table has none).
 
 ## One record (as before)
 
@@ -31,9 +69,10 @@ and count as unresolved (`merge matches Unicode and spaced headings and reports 
   copy filled from its entry (a field path inside the entry may be dotted). A row naming
   several arrays repeats as often as the longest; a missing entry or field leaves an empty
   cell. An empty array removes the row. The row's other placeholders are filled as usual.
+- Array fields may be written in several formats; text an entry gives is never taken for a field.
 - Rows repeat in Word tables only. Array placeholders outside a table row, and in .pptx and
   .xlsx templates, stay unresolved (`no_key`); a table nested inside a repeating row is not
-  supported.
+  supported, nor is a row with a `NEXT` field in it.
 
 ## Records
 
@@ -71,12 +110,12 @@ and count as unresolved (`merge matches Unicode and spaced headings and reports 
 - **MCP:** `merge`'s `data` takes an object or an array of records, and `split` is a boolean;
   the tool text stays within the tool-list budget.
 
-A repeated row substitutes its fields once. A field split by formatting that cannot be
-expanded is unresolved, including under `--on-missing error`. A key absent from some
+A repeated row substitutes its fields once. A field that a picture or another field divides
+is unresolved, including under `--on-missing error`. A key absent from some
 records is still unused if no record used it.
 
 - `repeated rows keep field syntax in supplied text literal`
-- `strict merge refuses a split array field it cannot expand`
+- `strict merge refuses a field that another field divides`
 - `unused keys include optional columns no record used`
 
 ## Acceptance
@@ -92,5 +131,12 @@ of one name is refused`, `two records that would write the same file are refused
 record starts a new page with the template page size, margins and headers`; `guide search finds a
 command by its summary`, `guide search finds a command by its options`
 (`packages/cli/tests/guide-search.test.ts`); the
-single-record tests in `packages/cli/tests/merge.test.ts` keep passing. No E2E: there is no
-app part.
+single-record tests in `packages/cli/tests/merge.test.ts` keep passing;
+`--labels fills the first table, a record per cell`. The core:
+`packages/docs-core/tests/mail-merge.test.ts` (`text in the runs of a field’s marks stays`, `a row
+after NEXT repeats for the next record’s list`, `a picture that divides a field stays in a
+repeated row`, `a merge field reads its column in a repeated row, and one record without it is
+told`, `names the fields after NEXT`, `a label with a recorded paragraph change stays whole`).
+Docs: `the preview fills Word’s merge fields as the merge does`, `apps/docs/tests/mail-merge.test.ts`, and
+`e2e/web/docs-mail-merge.spec.ts`: `a pasted table fills a letter, and One document opens the
+copies in a tab`.

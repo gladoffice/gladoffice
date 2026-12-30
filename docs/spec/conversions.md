@@ -771,11 +771,32 @@ and `blob:` URLs are embedded (an unlinked first picture before any text is the 
 with their alt text. A `data:` URL is decoded in place, never fetched: the app's CSP has no
 `data:` in `connect-src`, so `fetch` refused every picture of a Docs EPUB until 2026-11-12
 (the conversion matrix found 0 of 6 pictures of `06-images-inline.docx`). Pictures inline
-in a line and in table cells are embedded like block pictures. From the File menu the title is the file name without its extension;
+in a line and in table cells are embedded like block pictures. The title is the one of a Word document's
+Info; without one, from the File menu the file name without its extension, and
 a conversion without a dialog (10.7, the CLI and MCP `convert`) takes the first heading's text, else the
 file name (`firstHeading` in `@gladoffice/ebook/html-epub`; audit U19, 2026-11-18). The language is the
-document's (Docs detects it from the text, falling back to the UI language); a Markdown
+document's (that of Info, else Docs detects it from the text, falling back to the UI language); a Markdown
 file's is the UI language.
+
+What a book takes from a Word document beside its words (2026-12-30), decided once for Docs, its
+assistant, the CLI and MCP by `documentBook` (`packages/docs-core/src/book-export.ts`):
+
+- **Info**: title, authors (`dc:creator`) and language; no authors when Inspect
+  Document removed the personal information.
+- **Cover page**: one from Word's Cover Page gallery or from ours is a page of its own before the first
+  chapter (`epub:type="titlepage"`), without the page break after it. Its first picture is the
+  book's cover; a cover page that is only a picture is the cover alone.
+- **Direction**: a right-to-left book turns its pages from the right
+  (`page-progression-direction`). A document with most of its letters in vertical sections is a
+  vertical book (`writing-mode: vertical-rl`), which turns that way too; one that mixes both is
+  written in the way of most of its letters.
+- **Styles** are the classes of one `style.css`, not `style` attributes, so that a reader's own
+  settings win. No space above or below a block is over 96 px: a cover's title set far down its
+  page would be alone on a phone's.
+- **Notes**: a mark is a `noteref` and its text a `footnote`, which readers show in place.
+- **What a book cannot hold** is named after the export (a notice in Docs, the warning
+  `formatting_dropped` in the CLI and MCP): headers and footers, comments, hidden text, vertical
+  text in a horizontal book, pictures that could not be read. There is no fixed layout.
 
 One path makes the book (audit D15, 2026-11-18): `htmlToBook` takes the title (with
 `headingTitle`, the first heading's text, else the given title) and `toc` (false: the
@@ -792,6 +813,26 @@ Chapter markup (`packages/ebook/tests/html-epub.test.ts`)
 - `EPUB preserves equations alone and beside text as MathML`
 - `EPUB shows completed and open tasks before their labels`
 - `EPUB links to headings in this chapter and the next`
+- `styles are classes of one stylesheet, those of a drawing stay`
+- `notes are marked as a reader shows them in place`
+- `a cover page is a page of its own without the break after it; its picture is the cover`
+- `a vertical or right-to-left book turns its pages from the right`
+- `a picture that cannot be read is told`
+- `a link to a heading that begins like a note is no note`
+
+What a book takes from a Word document:
+
+- `an EPUB has the authors and title of Info, the cover page apart, and a notice of what it lacks`
+  (`apps/docs/tests/epub-export.test.ts`)
+- `Word to EPUB takes the title and authors of Info, and says that headers are left out`,
+  `a vertical Word document is a vertical book read from the right`,
+  `a vertical section made longer decides the book`,
+  `the authors are left out when Word removes personal information, a lost picture is told`,
+  `a cover page of Word’s gallery is a page of its own, its picture the cover`
+  (`packages/cli/tests/docx-epub.test.ts`)
+- `the language of an EPUB is not that of its hidden text` (`apps/docs/tests/epub-export.test.ts`)
+- `a book hangs a drawn list number at its width, and lays no vertical block on a page`
+  (`apps/docs/tests/html-export.test.ts`)
 
 Acceptance: `a document with headings saves as an EPUB with a table of contents`
 (`apps/docs/tests/epub-export.test.ts`), `Markdown exports as EPUB`

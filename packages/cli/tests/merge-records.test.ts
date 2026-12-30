@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import JSZip from 'jszip'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import { joinDocx } from '../src/commands/merge-records'
+import { joinCopies } from '@gladoffice/docs-core/mail-merge-join'
 import { run, tempDir } from './helpers'
 
 async function documentXml(path: string): Promise<string> {
@@ -279,23 +279,22 @@ describe('gladoffice merge with records', () => {
 
 describe('joining records into one document', () => {
   const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
-  const copy = (body: string) =>
-    zipSync({
-      'word/document.xml': strToU8(
-        `<w:document xmlns:w="${W}"><w:body>${body}<w:sectPr/></w:body></w:document>`,
-      ),
-    })
+  const copy = (body: string) => ({
+    'word/document.xml': strToU8(
+      `<w:document xmlns:w="${W}"><w:body>${body}<w:sectPr/></w:body></w:document>`,
+    ),
+  })
   const mark = (name: string, id: number) =>
     `<w:p><w:bookmarkStart w:id="${id}" w:name="${name}"/><w:r><w:t>x</w:t></w:r><w:bookmarkEnd w:id="${id}"/></w:p>`
 
   it('two records sharing a bookmark name are refused', () => {
-    expect(() => joinDocx([copy(mark('Person_2', 1)), copy(mark('Person', 2))])).toThrow(
+    expect(() => joinCopies([copy(mark('Person_2', 1)), copy(mark('Person', 2))])).toThrow(
       /share the bookmark Person_2/,
     )
   })
 
   it('two records sharing a bookmark id are refused', () => {
-    expect(() => joinDocx([copy(mark('A', 100002)), copy(mark('B', 2))])).toThrow(
+    expect(() => joinCopies([copy(mark('A', 100002)), copy(mark('B', 2))])).toThrow(
       /share the bookmark/,
     )
   })
@@ -304,17 +303,17 @@ describe('joining records into one document', () => {
     const box = (name: string, id: number) =>
       `<w:p><w:r><mc:AlternateContent><mc:Choice Requires="wps">${mark(name, id)}</mc:Choice><mc:Fallback>${mark(name, id)}</mc:Fallback></mc:AlternateContent></w:r></w:p>`
     expect(() =>
-      joinDocx([copy(box('BillingAddress', 1)), copy(box('BillingAddress', 1))]),
+      joinCopies([copy(box('BillingAddress', 1)), copy(box('BillingAddress', 1))]),
     ).not.toThrow()
   })
 
   it('bookmarks written with single quotes are read by their names and ids', () => {
     const single = (name: string, id: number) => mark(name, id).replaceAll('"', "'")
-    expect(() => joinDocx([copy(`${single('Party', 1)}${single('Amount', 2)}`)])).not.toThrow()
+    expect(() => joinCopies([copy(`${single('Party', 1)}${single('Amount', 2)}`)])).not.toThrow()
   })
 
   it('each record keeps its own _GoBack, written as before', () => {
-    const joined = joinDocx([copy(mark('_GoBack', 0)), copy(mark('_GoBack', 0))])
+    const joined = joinCopies([copy(mark('_GoBack', 0)), copy(mark('_GoBack', 0))])
     const xml = strFromU8(unzipSync(joined)['word/document.xml']!)
     expect(xml.match(/w:name="_GoBack"/g)).toHaveLength(2)
     expect(xml).toContain('w:id="100000"')
@@ -398,15 +397,24 @@ it('repeated rows keep field syntax in supplied text literal', async () => {
   expect((await documentXml(out)).replace(/<[^>]+>/g, '')).toContain('Use {{name}}SamR&amp;DSam')
 })
 
-it('strict merge refuses a split array field it cannot expand', async () => {
+it('strict merge refuses a field that another field divides', async () => {
   const dir = tempDir()
-  const path = await template(dir, '| Item | Cost |\n| --- | --- |\n| {{it**ems**.name}} | 2 |\n')
+  const path = await template(dir, 'Hello MARK\n')
+  const parts = unzipSync(readFileSync(path))
+  const page = '<w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple>'
+  parts['word/document.xml'] = strToU8(
+    strFromU8(parts['word/document.xml']!).replace(
+      /<w:p\b(?:(?!<w:p\b)[^])*?MARK[^]*?<\/w:p>/,
+      `<w:p><w:r><w:t>{{na</w:t></w:r>${page}<w:r><w:t>me}}</w:t></w:r></w:p>`,
+    ),
+  )
+  writeFileSync(path, zipSync(parts))
   const out = join(dir, 'order.docx')
   const r = await run([
     'merge',
     path,
     '--data',
-    JSON.stringify({ items: [{ name: 'Tea' }] }),
+    JSON.stringify({ name: 'Tea' }),
     '--out',
     out,
     '--on-missing',
@@ -416,6 +424,50 @@ it('strict merge refuses a split array field it cannot expand', async () => {
   expect(r.code).toBe(1)
   expect(r.stdout).toContain('split_placeholder')
   expect(existsSync(out)).toBe(false)
+})
+
+it('strict merge refuses a divided field also where NEXT puts two records on a copy', async () => {
+  const dir = tempDir()
+  const path = await template(dir, 'Hello MARK\n')
+  const parts = unzipSync(readFileSync(path))
+  const fieldOf = (code: string) =>
+    `<w:fldSimple w:instr=" ${code} "><w:r><w:t>1</w:t></w:r></w:fldSimple>`
+  const text = (words: string) => `<w:r><w:t>${words}</w:t></w:r>`
+  const make = (divided: string) => {
+    const line = `${text('{{name}}')}${fieldOf('NEXT')}${text('{{name}}')}`
+    const xml = strFromU8(unzipSync(readFileSync(path))['word/document.xml']!).replace(
+      /<w:p\b(?:(?!<w:p\b)[^])*?MARK[^]*?<\/w:p>/,
+      `<w:p>${line}</w:p><w:p>${divided}</w:p>`,
+    )
+    const file = join(dir, `next-${divided.length}.docx`)
+    writeFileSync(file, zipSync({ ...parts, 'word/document.xml': strToU8(xml) }))
+    return file
+  }
+  const data = JSON.stringify([{ name: 'Tea' }, { name: 'Rye' }])
+  const merge = (file: string, out: string) =>
+    run(['merge', file, '--data', data, '--out', join(dir, out), '--on-missing', 'error', '--json'])
+  const divided = await merge(make(`${text('{{na')}${fieldOf('PAGE')}${text('me}}')}`), 'a.docx')
+  expect(divided.code).toBe(1)
+  expect(divided.stdout).toContain('split_placeholder')
+  expect((await merge(make(text('Bye')), 'b.docx')).code).toBe(0)
+})
+
+it('--labels fills the first table, a record a cell, on as many sheets as it takes', async () => {
+  const dir = tempDir()
+  const path = await template(dir, '| To {{name}} |  |\n| --- | --- |\n|  |  |\n')
+  const out = join(dir, 'labels.docx')
+  const names = ['Ada', 'Lin', 'Sam', 'Kim', 'Bo']
+  const data = JSON.stringify(names.map((name) => ({ name })))
+  const r = await run(['merge', path, '--data', data, '--labels', '--out', out, '--json'])
+  expect(r.code, r.stderr).toBe(0)
+  expect(r.json().detail).toMatchObject({ records: 5, filled: 5, unresolved_placeholders: [] })
+  const xml = await documentXml(out)
+  expect([...xml.replace(/<[^>]+>/g, '').matchAll(/To [A-Z][a-z]{1,2}/g)].map(String)).toEqual(
+    names.map((name) => `To ${name}`),
+  )
+  expect(xml.match(/<w:tbl>/g)).toHaveLength(2)
+  const deck = await run(['merge', join(dir, 'x.xlsx'), '--data', data, '--labels', '--out', out])
+  expect(deck.code).not.toBe(0)
 })
 
 it('unused keys include optional columns no record used', async () => {

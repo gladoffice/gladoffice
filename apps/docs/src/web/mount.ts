@@ -42,6 +42,7 @@ import {
   applyBrowserPreferences,
   requestShellSave,
   signal,
+  asOfficeFile,
 } from './shared'
 import type { DocsHost } from './host'
 import { bindFontEmbedding, currentFontEmbedding, storeFontEmbedding } from './font-embedding'
@@ -515,10 +516,8 @@ export async function mountEditor(
         })
       },
       onBusy: (message) => context.onBusy?.(message),
-      async exportFile(file) {
-        const exported = { ...file, id: crypto.randomUUID(), lastModified: Date.now() }
-        return context.exportFile(exported)
-      },
+      openNew: context.openNew && ((file) => context.openNew!(asOfficeFile(file))),
+      exportFile: async (file) => context.exportFile(asOfficeFile(file)),
       pickComparisonFile: comparison.pick,
       pickImage: common.pickImageData,
       saveImageAs: common.saveImageAs,

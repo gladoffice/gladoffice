@@ -24,6 +24,13 @@ export function signal<T extends unknown[] = []>() {
   }
 }
 
+/** A file an editor made, for the shell: a file of its own, of now. */
+export const asOfficeFile = <T extends object>(file: T) => ({
+  ...file,
+  id: crypto.randomUUID(),
+  lastModified: Date.now(),
+})
+
 export function exactBuffer(bytes: Uint8Array): ArrayBuffer {
   return bytes.slice().buffer
 }
