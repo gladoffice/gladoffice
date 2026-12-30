@@ -94,4 +94,13 @@
     font-weight: 500;
     color: var(--color-ink-500);
   }
+
+  /* as the number fields beside it */
+  .fold-row :global([role='combobox']) {
+    padding: 0.25rem 0.5rem;
+    border-color: var(--color-ink-200);
+    border-radius: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+  }
 </style>

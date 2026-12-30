@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import { createDocument } from '../utils/factory'
+import { pxPerInch } from '../utils/pages'
 import { resizeDocument } from '../utils/resize'
 import type { PageFold } from '../types-fold'
 import { foldProblem } from './check'
@@ -23,6 +24,15 @@ describe('folded leaflets (docs/spec/leaflets.md)', () => {
     const inside = lay({ type: 'roll', side: 'inside' })
     expect(mm(inside, 'width')).toEqual([100, 100, 97])
     expect(names(inside)).toEqual(['inside1', 'inside2', 'inside3'])
+  })
+
+  it('a folded file that names no kind is a design, at its paper size', () => {
+    const doc = createDocument({ width: 1123, height: 794 })
+    delete doc.kind
+    doc.pages.push({ ...doc.pages[0]!, id: 'inside' })
+    expect(pxPerInch(doc)).toBe(144)
+    doc.pages[0]!.fold = { type: 'z' }
+    expect(pxPerInch(doc)).toBe(96)
   })
 
   it('the flaps of a gate fold meet', () => {

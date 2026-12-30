@@ -34,7 +34,8 @@
 
   /** where a panel's name stands: beside the page edge the panel is on */
   function place(panel: FoldPanel) {
-    const gap = 8 / z
+    // the page fitted to the window has 19 px above it, and a name is 15 px high
+    const gap = 3 / z
     if (stacked)
       return panel.x < 1
         ? { x: -gap, y: panel.y + panel.height / 2, shift: '-100%, -50%', room: undefined }

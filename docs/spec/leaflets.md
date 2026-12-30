@@ -8,7 +8,8 @@ computed from that (approved 2026-12-30). Code: `packages/artboard/src/fold/`.
 
 ## Model
 
-`Page.fold` (types.ts `PageFold`), on a design's pages only; a page without it is as before:
+`Page.fold` (types.ts `PageFold`), on a design's pages only, so a file with a fold and no `kind` is a
+design; a page without it is as before:
 
 | Field       | Meaning                                                                                                                                                                     |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -82,7 +83,7 @@ A page has one fold system (no letter fold inside a gate fold), and no creep per
 - `fold.test.ts`: `an A4 roll fold is 97, 100 and 100 mm, mirrored inside`, `the flaps of a gate fold
 meet`, `a Z fold's back cover is on the inside, a four-panel accordion's on the outside`, `the
 opening row of a cross fold is upside down`, `horizontal folds stack the panels`, `widths are
-proportions and survive a resize`, `a right-to-left leaflet opens the other way`
+proportions and survive a resize`, `a folded file that names no kind is a design, at its paper size`, `a right-to-left leaflet opens the other way`
 - `fold-file.test.ts`: `a file without a fold has no minor`, `a fold is written as minor 1 and read
 back`, `a malformed fold is dropped`
 - `fold-ops.test.ts`: `setFold folds every page, outside and inside in turn`, `a read lists the panels`
@@ -91,3 +92,5 @@ mark at both ends`, `without marks the page is as before`
 - `ResizeDialog.test.ts`: `the fold is chosen where the size is, and one undo takes both back`;
   `fold-layer.test.ts`: `a folded page
 shows its lines and names, and the menu hides them`
+- `e2e/web/leaflets.spec.ts`: `a roll fold shows its panels, a new page is its inside, and the PDF has
+marks`, `undo takes the fold away in one step`
