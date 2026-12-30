@@ -211,7 +211,7 @@ which the artboard takes from `fnv1a` of the element's id). The types are in
 
 - `living.ts`, light and always bundled: `isLiving(el)` (the switch on, a photo, and
   `living` or a `living-photo` step), `livingCrop(el)` (the part of the photo the box
-  shows, uncropped photo coordinates, mirrored with the picture's flips), `livingStep(el)`,
+  shows, uncropped photo coordinates, the same whatever the flips), `livingStep(el)`,
   `elementLivingPlan(el, repeat?)` (the plan from the element and its step: what the still,
   the video export and the panel's preview hand the runtime) and `sanitizeLiving` (the
   `.glad` reader's call of `cleanLiving`). The effect context of a `living-photo` step on an
@@ -249,7 +249,7 @@ Acceptance (`packages/artboard/src/animation/living.test.ts`, switch off;
 `living-on.test.ts`, switch on): `the living-photo effect is a 15 s loop that carries its
 phase, still under reduced motion`, `the catalogue has a row for images only, listed nowhere
 with the switch off`, `off, a living picture is a plain picture: no plan, no still, no
-runtime`, `the crop is the part of the photo the box shows, mirrored with the flips`, `the
+runtime`, `the crop is the part of the photo the box shows, whatever the flips`, `the
 Animate panel lists Living Photo for pictures only`, `the clock step carries the picture's
 plan: period, still, crop and seed`, `reduced motion and a still policy drop the live
 picture; bounded loops bound it`, `the pieces mount the runtime in the picture's crop box`,
@@ -455,10 +455,10 @@ and WebP writers; nothing new. Progress shows at once and the export can be canc
   when a page has a living picture) and draws each frame with `frame(plan, w, h, t)`, where
   `t = livingClock(plan, seconds)`: ms into the loop, wrapping at the period (a bounded
   loop holds its end, its still, after `r` periods). The runtime's frame is the box's part
-  of the photo (`livingCrop`, mirrored with the flips); the reader draws it in the box as
+  of the photo (`livingCrop`); the reader draws it in the box as
   `ImageBody` shows it: clipped to the mask outline or the corners (circle: an ellipse), the
   border filled inside the box and the photo inside it, the picture's adjustments as a canvas
-  filter (blur scaled to output px), flipped back about the centre. `draw.ts` places that
+  filter (blur scaled to output px), mirrored about the centre with the flips. `draw.ts` places that
   frame in the element's box with the layer's moves, clips, filters and masks, as any clip.
 - `run.ts`: the reader runs where the frame loop runs (the worker's OffscreenCanvas, or the
   page); when it cannot (no WebGL there), the page draws the frames (`PageSession.artwork`,

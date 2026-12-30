@@ -35,7 +35,7 @@ import { glyphLayout, scaledGlyphs, type GlyphLayout } from './glyphs'
 import { model3dClip, modelBytes, type Model3dClip } from './model3d'
 import { livingClip, livingReader, type LivingClip } from './living'
 import { lightFieldClip, needsSamples, type LightFieldClip } from '../../lightfield/clip'
-import { cropGeometry } from '../../utils/crop'
+import { cropGeometry, flippedCropGeometry } from '../../utils/crop'
 import { artworkFontCss, artworkFrameWithFonts } from '../../media/artwork'
 import { svgArtwork, type PictureFrames, type SvgArtworkModule } from '../../host/capabilities'
 import { animatedPictures, pictureClock } from './animated-picture'
@@ -272,7 +272,7 @@ async function paintArtwork(
   ].filter(Boolean)
   if (filters.length) ctx.filter = filters.join(' ')
   // the picture in its box, flipped about its own centre (ImageBody)
-  const { imgW, imgH, left, top } = cropGeometry(el)
+  const { imgW, imgH, left, top } = flippedCropGeometry(el)
   ctx.translate(left + imgW / 2, top + imgH / 2)
   ctx.scale(el.flipH ? -1 : 1, el.flipV ? -1 : 1)
   ctx.drawImage(image, -imgW / 2, -imgH / 2, imgW, imgH)
