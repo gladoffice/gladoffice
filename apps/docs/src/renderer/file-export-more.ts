@@ -12,7 +12,14 @@ import {
   type PdfMarkup,
 } from '@gladoffice/platform/export-settings'
 import { exportContent, type ExportNote } from '@gladoffice/docs-core/export-content'
-import { coverPageEnd, documentBook, type BookLoss } from '@gladoffice/docs-core/book-export'
+import {
+  coverPageEnd,
+  documentBook,
+  wordsOf,
+  type BookLoss,
+} from '@gladoffice/docs-core/book-export'
+import { withStrips } from '@gladoffice/docs-core/editor/hf-sections'
+import { sectionsInText } from '@gladoffice/docs-core/editor/sections-in-text'
 import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { openedGitFileInfo } from '../web/git-file-info'
@@ -266,11 +273,22 @@ export async function exportEpubFrom(
   if (!isCurrent()) return false
   // the content's markup now: later edits do not change this export
   const { document, hidden, ...page } = besidePage(ctx)
+  const sections = sectionsInText(editor.state.doc, ctx.sections ?? [], doc.parsed)
   const book = documentBook({
-    document,
-    sections: ctx.sections ?? [],
+    text: editor.state.doc,
+    sections,
     info: infoOf(ctx),
-    strips: [ctx.header, ctx.footer, ...Object.values(ctx.hfVariants ?? {})],
+    strips: withStrips({
+      sections: sections.map(({ info }) => info),
+      edits: ctx.sectionHfEdits ?? {},
+      links: ctx.hfLinks ?? {},
+      docStrips: ctx.hfVariants && {
+        header: ctx.header ?? null,
+        footer: ctx.footer ?? null,
+        variants: ctx.hfVariants,
+      },
+      parsed: doc.parsed,
+    }),
     comments: ctx.comments ?? [],
     hidden,
   })
@@ -288,10 +306,8 @@ export async function exportEpubFrom(
       import('@gladoffice/ebook/html-epub'),
       import('@gladoffice/templates/detect-lang'),
     ])
-    const { lang, dir } = documentLanguage(
-      editor.state.doc.textBetween(0, editor.state.doc.content.size, '\n'),
-      getLang(),
-    )
+    // not of the hidden text, which the book leaves out
+    const { lang, dir } = documentLanguage(wordsOf(document), getLang())
     let lostPictures = false
     const bytes = await htmlToEpub(html, {
       title: book.title ?? stem,

@@ -193,12 +193,19 @@ it('an EPUB has the authors and title of Info, the cover page apart, and a notic
   toasts.length = 0 // one of an earlier test waited for this
   const editor = story()
   insertCoverPage(editor, COVER_PRESETS[0]!)
+  // the empty paragraph after the cover is on the next page
+  let next = 0
+  editor.state.doc.forEach((node, at) => {
+    if (node.attrs.hiddenBookmarks?.includes('_GladOfficeCoverPageEnd')) next = at + 1
+  })
+  editor.commands.insertContentAt(next, 'Zuerst dies.')
   const parsed = await parseDocx(await buildBlankDocx())
   const ctx = {
     editor,
     doc: { parsed, filePath: null, fileName: 'a.docx', hash: '' },
     docInfo: { title: 'Winter', authors: [{ name: 'Ana Lee' }], language: ['de-AT'] },
     header: { text: 'Kopf' },
+    hfVariants: {},
     host: { exportFile: vi.fn(async () => true) },
     setStatus: vi.fn(),
   } as unknown as FileActionContext
@@ -211,13 +218,47 @@ it('an EPUB has the authors and title of Info, the cover page apart, and a notic
   expect(opf).toContain('<dc:creator>Ana Lee</dc:creator>')
   const cover = strFromU8(zip['OEBPS/chapter-1.xhtml']!)
   expect(cover).toContain('Document title')
-  expect(cover).not.toContain('Ein Vorwort')
+  expect(cover).not.toMatch(/Zuerst dies|Ein Vorwort/)
   expect(strFromU8(zip['OEBPS/chapter-2.xhtml']!)).toContain('Ein Vorwort')
   expect(toasts).toEqual(['An e-book has no fixed pages: headers and footers are left out.'])
   setToastEmitter(null)
   // what a save would scrub is in no export either
   const scrubbed = { ...ctx, removePersonalInfo: true, removePersonalInfoDirty: true }
   expect((await opfOf(scrubbed)).opf).not.toContain('Ana Lee')
+})
+
+it('the language of an EPUB is not that of its hidden text', async () => {
+  const hidden = 'The quick brown fox jumps over the lazy dog and runs away. '.repeat(20)
+  const editor = new Editor({
+    element: document.body.appendChild(document.createElement('div')),
+    extensions: editorExtensions,
+    content: {
+      type: 'doc',
+      content: [
+        {
+          type: 'docParagraph',
+          content: [
+            {
+              type: 'text',
+              text: hidden,
+              marks: [{ type: 'docTextStyle', attrs: { vanish: true } }],
+            },
+            ...text('كان هناك بيت صغير على ضفة النهر، ثم جاء الشتاء على البلاد.'),
+          ],
+        },
+      ],
+    },
+  })
+  editors.push(editor)
+  const ctx = {
+    editor,
+    doc: { parsed: await parseDocx(await buildBlankDocx()), filePath: null, fileName: 'a.docx' },
+    host: { exportFile: vi.fn(async () => true) },
+    setStatus: vi.fn(),
+  } as unknown as FileActionContext
+  const opf = strFromU8(unzipSync((await exportFile(ctx, 'epub'))!.bytes)['OEBPS/content.opf']!)
+  expect(opf).toContain('<dc:language>ar</dc:language>')
+  expect(opf).toContain('page-progression-direction="rtl"')
 })
 
 it('a document with headings saves as an EPUB with a table of contents', async () => {

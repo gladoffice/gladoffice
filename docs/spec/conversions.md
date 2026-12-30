@@ -814,6 +814,7 @@ Chapter markup (`packages/ebook/tests/html-epub.test.ts`)
 - `a cover page is a page of its own without the break after it; its picture is the cover`
 - `a vertical or right-to-left book turns its pages from the right`
 - `a picture that cannot be read is told`
+- `a link to a heading that begins like a note is no note`
 
 What a book takes from a Word document:
 
@@ -821,8 +822,11 @@ What a book takes from a Word document:
   (`apps/docs/tests/epub-export.test.ts`)
 - `Word to EPUB takes the title and authors of Info, and says that headers are left out`,
   `a vertical Word document is a vertical book read from the right`,
+  `a vertical section made longer decides the book`,
+  `the authors are left out when Word removes personal information, a lost picture is told`,
   `a cover page of Word’s gallery is a page of its own, its picture the cover`
   (`packages/cli/tests/docx-epub.test.ts`)
+- `the language of an EPUB is not that of its hidden text` (`apps/docs/tests/epub-export.test.ts`)
 - `a book hangs a drawn list number at its width, and lays no vertical block on a page`
   (`apps/docs/tests/html-export.test.ts`)
 

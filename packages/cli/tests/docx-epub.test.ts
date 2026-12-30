@@ -58,6 +58,31 @@ it('a vertical Word document is a vertical book read from the right', async () =
   expect(mixed.warnings).toContain('vertical text is written in horizontal lines')
 })
 
+it('the authors are left out when Word removes personal information, a lost picture is told', async () => {
+  const zip = unzipSync(readFileSync(fixture('06-images-inline.docx')))
+  const settings = strFromU8(zip['word/settings.xml']!)
+  zip['word/settings.xml'] = strToU8(
+    settings.replace(/<w:settings\b[^>]*>/, (open) => `${open}<w:removePersonalInformation/>`),
+  )
+  const media = Object.keys(zip).find((name) => /^word\/media\/.*\.png$/.test(name))!
+  zip[media] = strToU8('BM no picture')
+  const path = join(tempDir(), 'private.docx')
+  writeFileSync(path, zipSync(zip))
+  const { opf, warnings } = await book(path)
+  expect(opf).not.toContain('dc:creator')
+  expect(warnings).toContain('1 picture could not be read')
+})
+
+it('a vertical section made longer decides the book', async () => {
+  const input = changed('23-chinese-vertical.docx', (xml) => {
+    const sections = [...xml.matchAll(/<w:p\b(?:(?!<\/w:p>)[^])*<w:sectPr\b[^]*?<\/w:p>/g)]
+    const first = sections[0]!
+    const at = first.index + first[0].length
+    return `${xml.slice(0, at)}<w:p><w:r><w:t>${'縦'.repeat(1800)}</w:t></w:r></w:p>${xml.slice(at)}`
+  })
+  expect((await book(input)).opf).toContain('page-progression-direction="rtl"')
+})
+
 it('a cover page of Word’s gallery is a page of its own, its picture the cover', async () => {
   const input = changed('06-images-inline.docx', (xml) => {
     const picture = /<w:drawing>[^]*?<\/w:drawing>/.exec(xml)![0]

@@ -22,8 +22,7 @@ interface ExportHtml {
   formulasAsText: number
   /** the notes, whose marks notesInHtml or notesMarkdown writes */
   notes: ExportNote[]
-  /** what the export writes, and whether hidden text was left out of it */
-  document: JSONContent
+  /** hidden text was left out */
   hidden: boolean
 }
 
@@ -106,7 +105,7 @@ export function documentHtml(
         (_m, latex: string) =>
           `<span data-type="inline-math" data-latex="${latex.replace(/"/g, '&quot;')}"></span>`,
       )
-  return { html, skipped, formulasAsText, notes, document, hidden }
+  return { html, skipped, formulasAsText, notes, hidden }
 }
 
 /** Says that an export left out text Word hides. */

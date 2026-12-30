@@ -245,24 +245,27 @@ async function toEpub(
   const language = (text: string) => documentLanguage(text, 'en').lang
   if (from === 'docx') {
     const { openDocument, closeDocument, documentHtml, notesInHtml } = await import('./docx')
-    const [{ documentBook }, { readDocInfo }, { readSections }] = await Promise.all([
-      import('@gladoffice/docs-core/book-export'),
-      import('@gladoffice/ooxml-repair/doc-info'),
-      import('@gladoffice/docx-engine'),
-    ])
+    const [{ documentBook }, { readDocInfo }, { withoutPersonalInfo }, { hfState, sections }] =
+      await Promise.all([
+        import('@gladoffice/docs-core/book-export'),
+        import('@gladoffice/ooxml-repair/doc-info'),
+        import('@gladoffice/ooxml-repair/doc-info-fields'),
+        import('./docx-sections'),
+      ])
     const bytes = readInput(input)
     const doc = await openDocument(bytes, 'read')
     let html: string
     let about: ReturnType<typeof documentBook>
     try {
       const exported = documentHtml(doc, ctx.warn, { images: true, cover: true })
-      const { hfDoc, comments } = doc.side
+      const info = readDocInfo(bytes)
       about = documentBook({
-        ...exported,
-        sections: readSections(doc.parsed),
-        info: readDocInfo(bytes),
-        strips: [hfDoc.header, hfDoc.footer, ...Object.values(hfDoc.variants)],
-        comments,
+        text: doc.editor.state.doc,
+        sections: sections(doc),
+        info: doc.parsed.removePersonalInfo ? withoutPersonalInfo(info) : info,
+        strips: hfState(doc),
+        comments: doc.side.comments,
+        hidden: exported.hidden,
       })
       html = await renderMathInHtml(notesInHtml(exported.html, exported.notes))
     } finally {
@@ -272,7 +275,9 @@ async function toEpub(
     for (const loss of about.losses)
       if (loss !== 'hidden') ctx.warn({ code: 'formatting_dropped', message: BOOK_LOSSES[loss] })
     const { lang, dir } = documentLanguage(text, 'en')
+    let lost = 0
     const book = await htmlToBook(await images(html), {
+      onLostPicture: () => lost++,
       title: about.title ?? title,
       authors: about.authors,
       language: about.language ?? lang,
@@ -280,6 +285,11 @@ async function toEpub(
       rtl: dir === 'rtl',
       headingTitle: !about.title,
     })
+    if (lost)
+      ctx.warn({
+        code: 'pictures_dropped',
+        message: `${lost} ${lost === 1 ? 'picture' : 'pictures'} could not be read: the alternative text stands in the place`,
+      })
     return { bytes: writeEpub(book), detail: { chapters: book.chapters.length } }
   }
   const markdown = readDataText(input)

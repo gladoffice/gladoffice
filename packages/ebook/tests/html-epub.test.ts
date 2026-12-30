@@ -166,6 +166,14 @@ describe('html-epub', () => {
     expect(book.chapters[0]!.xhtml).toContain('epub:type="footnote"')
   })
 
+  it('a link to a heading that begins like a note is no note', async () => {
+    const book = await htmlToBook(
+      '<p><a href="#note-taking">Read</a> <a href="#note-gone">gone</a></p><h1 id="note-taking">Note Taking</h1>',
+      options,
+    )
+    expect(book.chapters.map(({ xhtml }) => xhtml).join('')).not.toContain('noteref')
+  })
+
   it('a cover page is a page of its own without the break after it; its picture is the cover', async () => {
     const page = `<p>Report</p><p><img src="${dataUrl}" alt="Logo"></p><p> </p><hr data-cover-end="">`
     const book = await htmlToBook(`${page}<p>Preface</p><h1>One</h1><p>x</p>`, options)
@@ -181,6 +189,13 @@ describe('html-epub', () => {
     const alone = await htmlToBook(`${picture}<h1>One</h1><p>x</p>`, options)
     expect(alone.cover).toBeDefined()
     expect(alone.chapters.map((chapter) => chapter.title)).toEqual(['One'])
+    // two pictures stay on their page, and a title in a heading does not divide it
+    const two = `<p><img src="${dataUrl}"></p><h1>Report</h1><p><img src="${dataUrl}"></p><hr data-cover-end="">`
+    const rich = await htmlToBook(`${two}<h1>One</h1><p>x</p>`, options)
+    expect(rich.chapters).toHaveLength(2)
+    expect(rich.chapters[0]!.xhtml.match(/<img /g)).toHaveLength(2)
+    const pictures = await htmlToBook(`${two.replace('<h1>Report</h1>', '')}<p>x</p>`, options)
+    expect(pictures.chapters[0]!.xhtml.match(/<img /g)).toHaveLength(2)
   })
 
   it('a vertical or right-to-left book turns its pages from the right', async () => {
@@ -189,6 +204,8 @@ describe('html-epub', () => {
     expect(strFromU8(vertical.files[0]!.bytes)).toContain('writing-mode:vertical-rl')
     expect((await htmlToBook('<p>x</p>', { ...options, rtl: true })).pageProgression).toBe('rtl')
     expect((await htmlToBook('<p>x</p>', options)).pageProgression).toBeUndefined()
+    const hebrew = await htmlToBook('<p>שיר</p>', { ...options, language: 'he-IL' })
+    expect(hebrew.pageProgression).toBe('rtl')
   })
 
   it('a picture that cannot be read is told', async () => {

@@ -90,6 +90,8 @@ function takeStyles(body: Element): string {
   return [...names].map(([style, name]) => `.${name}{${style}}\n`).join('')
 }
 
+const RTL_LANGUAGE = /^(?:ar|ckb|dv|fa|he|iw|ps|sd|syr|ug|ur|yi)(?:-|$)/i
+
 const VERTICAL =
   'html{-epub-writing-mode:vertical-rl;-webkit-writing-mode:vertical-rl;writing-mode:vertical-rl}\n'
 
@@ -119,10 +121,13 @@ export async function htmlToBook(html: string, options: BookOptions): Promise<Bo
     text.prepend(task.getAttribute('data-checked') === 'true' ? '☑ ' : '☐ ')
   }
 
-  for (const mark of body.querySelectorAll('a[href^="#note-"]'))
-    mark.setAttribute('epub:type', 'noteref')
-  for (const note of body.querySelectorAll('li[id^="note-"]'))
+  const notes = new Set<string>()
+  for (const note of body.querySelectorAll('li[id^="note-"]')) {
+    notes.add(`#${note.id}`)
     note.setAttribute('epub:type', 'footnote')
+  }
+  for (const mark of body.querySelectorAll('a[href^="#note-"]'))
+    if (notes.has(mark.getAttribute('href')!)) mark.setAttribute('epub:type', 'noteref')
 
   const coverEnd = body.querySelector(':scope > hr[data-cover-end]')
   const coverPage: ChildNode[] = []
@@ -130,7 +135,11 @@ export async function htmlToBook(html: string, options: BookOptions): Promise<Bo
     coverPage.push(node!)
   // the break after a cover page would make an empty page of its own
   while (coverPage.length && !hasContent(coverPage.at(-1)!)) coverPage.pop()!.remove()
-  const coverHasText = coverPage.some((node) => node.textContent?.trim())
+  // a cover page that is one picture is the cover alone
+  const coverStays =
+    coverPage.some((node) => node.textContent?.trim()) ||
+    [...body.querySelectorAll('img')].filter((img) => coverPage.some((node) => node.contains(img)))
+      .length > 1
 
   let cover: BookFile | undefined
   let coverPicture: Element | undefined
@@ -146,7 +155,7 @@ export async function htmlToBook(html: string, options: BookOptions): Promise<Bo
     const found = await picture((node as Element).getAttribute('src') ?? '')
     if (found) {
       cover = { href: `images/cover.${extensionFor(found.mediaType)}`, ...found }
-      if (coverHasText) coverPicture = node as Element
+      if (coverStays) coverPicture = node as Element
       else (node as Element).remove()
     }
     break
@@ -182,7 +191,7 @@ export async function htmlToBook(html: string, options: BookOptions): Promise<Bo
       groups.push({ title: '', nodes: [] })
       continue
     }
-    const isH1 = node.nodeType === Node.ELEMENT_NODE && (node as Element).localName === 'h1'
+    const isH1 = (node as Element).localName === 'h1' && !coverPage.includes(node)
     if (isH1 || !groups.length)
       groups.push({ title: isH1 ? (node.textContent ?? '').trim() : '', nodes: [] })
     groups.at(-1)!.nodes.push(node)
@@ -249,7 +258,9 @@ export async function htmlToBook(html: string, options: BookOptions): Promise<Bo
     ...(cover ? { cover } : {}),
     files,
     toc,
-    ...(options.vertical || options.rtl ? { pageProgression: 'rtl' as const } : {}),
+    ...(options.vertical || options.rtl || RTL_LANGUAGE.test(options.language)
+      ? { pageProgression: 'rtl' as const }
+      : {}),
     chapters: chapters.map((chapter) => {
       const markup = chapter.nodes
         .map((n) => serializer.serializeToString(n))

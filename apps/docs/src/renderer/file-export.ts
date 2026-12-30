@@ -228,6 +228,8 @@ export type ExportCtx = Pick<FileActionContext, 'doc' | 'editor' | 'setStatus' |
       | 'header'
       | 'footer'
       | 'hfVariants'
+      | 'sectionHfEdits'
+      | 'hfLinks'
       | 'docInfo'
       | 'removePersonalInfo'
       | 'removePersonalInfoDirty'

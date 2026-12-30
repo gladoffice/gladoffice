@@ -2,9 +2,13 @@
 // What an EPUB takes from a document beside its words: names, language, the way it is read, the
 // end of its cover page, and what a book has no place for (docs/spec/conversions.md, 9).
 import type { JSONContent } from '@tiptap/core'
-import type { Block, SectionInfo } from '@gladoffice/docx-engine'
+import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
+import type { Block } from '@gladoffice/docx-engine'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { COVER_END_MARK, COVER_START_MARK } from './editor/cover-pages'
+import { exportContent } from './export-content'
+import { resolveHf, type HfSectionState } from './editor/hf-sections'
+import { sectionAt, type SectionInText } from './editor/sections-in-text'
 import { sectionVertical } from './pagination-sections'
 
 /** Written after the cover page's last block, for `htmlToBook` of `@gladoffice/ebook`. */
@@ -22,11 +26,11 @@ export interface DocumentBook {
 }
 
 export interface BookSource {
-  document: JSONContent
-  sections: SectionInfo[]
+  text: ProseMirrorNode
+  sections: SectionInText[]
+  /** the Info to write, without what Inspect Document removes */
   info: DocInfo
-  /** the headers and footers, null for none */
-  strips: unknown[]
+  strips: HfSectionState
   comments: unknown[]
   /** hidden text was left out */
   hidden: boolean
@@ -34,10 +38,10 @@ export interface BookSource {
 
 export function documentBook(source: BookSource): DocumentBook {
   const { info } = source
-  const { down, across } = lettersByDirection(source.document.content ?? [], source.sections)
+  const { down, across } = lettersByDirection(source.text, source.sections)
   const vertical = down > across
   const lost: [BookLoss, boolean][] = [
-    ['headers', source.strips.some(Boolean)],
+    ['headers', hasStrips(source.strips)],
     ['comments', source.comments.length > 0],
     ['hidden', source.hidden],
     // a book is read one way: the smaller part of a mixed document is turned
@@ -57,7 +61,8 @@ export function coverPageEnd(content: JSONContent[] = [], blocks: Block[] = []):
   const marked = (mark: string) =>
     content.findIndex(({ attrs }) => attrs?.hiddenBookmarks?.includes(mark))
   const end = marked(COVER_END_MARK)
-  if (end >= 0 && marked(COVER_START_MARK) >= 0) return end
+  // ours ends with an empty paragraph on the next page: what is typed there is no cover
+  if (end >= 0 && marked(COVER_START_MARK) >= 0) return content[end]!.content ? end - 1 : end
   // the control's closing block is on its first block too (docx-engine, SdtShell)
   const last = blocks
     .flatMap((block) => block.sdtShells ?? [])
@@ -69,17 +74,30 @@ export function coverPageEnd(content: JSONContent[] = [], blocks: Block[] = []):
   )
 }
 
-const lettersOf = ({ text, content }: JSONContent): number =>
-  (text?.length ?? 0) + (content ?? []).reduce((sum, node) => sum + lettersOf(node), 0)
+/** The words of a node, for what tells its language. */
+export const wordsOf = ({ text, content = [] }: JSONContent): string =>
+  text ?? `${content.map(wordsOf).join('')}\n`
 
-function lettersByDirection(content: JSONContent[], sections: SectionInfo[]) {
+const hasStrips = (state: HfSectionState): boolean =>
+  // a lone section can be missing from the list, and still has the document's
+  (state.sections.length ? state.sections : [null]).some((_, at) =>
+    (['header', 'footer'] as const).some((kind) =>
+      (['default', 'first', 'even'] as const).some(
+        (view) => resolveHf(state, at, kind, view).value,
+      ),
+    ),
+  )
+
+/** as the book has them: a block the editor keeps whole has words of its own */
+const lettersOf = (node: ProseMirrorNode): number =>
+  wordsOf(exportContent({ type: 'doc', content: [node.toJSON()] }).document).replace(/\s/g, '')
+    .length
+
+function lettersByDirection(text: ProseMirrorNode, sections: SectionInText[]) {
   const count = { down: 0, across: 0 }
-  let section = sections[0]
-  for (const node of content) {
-    const at = node.attrs?.docxIndex
-    // a block typed since the file was opened has no index: it stands in the section before it
-    if (typeof at === 'number') section = sections.find((s) => at <= s.lastBlockIndex) ?? section
-    count[sectionVertical(section?.settings) ? 'down' : 'across'] += lettersOf(node)
-  }
+  text.children.forEach((node, place) => {
+    const settings = sections[sectionAt(sections, place)]?.info.settings
+    count[sectionVertical(settings) ? 'down' : 'across'] += lettersOf(node)
+  })
   return count
 }
