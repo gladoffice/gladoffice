@@ -8,6 +8,7 @@ import type {
   FieldTextRun,
   GeneratedBlock,
   ImageWrap,
+  NewImage,
   ParaFormat,
   PageNumberChapter,
   ParaFrame,
