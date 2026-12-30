@@ -119,7 +119,13 @@ export interface LazyWorkbookState {
   readonly editJournal: EditJournal
   /// preloadRunning: preloadEntireWorkbook is filling the model — viewport
   /// loads must not evict installed rows or shrink loadedRanges meanwhile.
-  readonly flags: { preloadComplete: boolean; preloadRunning: boolean }
+  /// pastGrid: an entered formula reads cells the grid does not have (past-grid.ts); it is
+  /// 'loading' until the full load has given it its result, 'none' where that cannot be.
+  readonly flags: {
+    preloadComplete: boolean
+    preloadRunning: boolean
+    pastGrid?: 'loading' | 'none' | undefined
+  }
   /// Closure mode: on streamed workbooks whose formula dependency closure is
   /// small, the closure cells are installed once and pinned (re-applied after
   /// viewport eviction) so the engine recalculates them live.

@@ -1784,6 +1784,18 @@ meanwhile is in the CSV and the JSON with the results it gives`, `a row inserted
 leaves no formula without its result`, `an edit while the first one calculates is waited for
 too`, `Manual calculation writes the results the sheet shows`, `results that do not come in
 30 seconds refuse the file`.
+    - **A formula entered in a large workbook.** Of a workbook over 50,000 cells the grid has the
+      rows near the screen. A formula entered there in any way that reads cells the grid does not
+      have, or may (`INDIRECT`, `OFFSET`, a name), has the workbook loaded in full at once, with
+      the status of any full load (`past-grid.ts`). Until then the cell shows `#GETTING_DATA`,
+      never the sum of the loaded rows; then the grid calculates it as every other. Above 250,000
+      cells (`FULL_LOAD_MAX_CELLS`), or when the load fails, it shows `#N/A`; the status says that
+      the formula was recorded, and a full load asked for by hand gives the result. The file's own
+      formulas start no load. Acceptance (unit, `apps/sheets/tests/large-typed-formulas.test.ts`):
+      the cases of `has the sum of every row in`, `gives every kind of result, also over a formula
+of the file and after a sheet is renamed`, `is calculated in Manual calculation after one Calculate
+Now`, `is undone while the workbook loads, and saved while it loads`, `is #N/A with the message
+where the workbook is too large to load`.
     - **An edit's results.** The formulas calculate only some 100 ms after an edit, and an
       inserted row empties those it moves until then. The sheet counts, from its start, the
       edits Univer calculates after and those a calculation has ended with (`watchEdits`), and

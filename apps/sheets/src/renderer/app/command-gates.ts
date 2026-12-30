@@ -59,7 +59,6 @@ interface StructuralListenerDeps {
   readonly runtime: UniverRuntime
   readonly lazyWorkbookRef: RefObject<LazyWorkbookState | null>
   readonly setMessage: Dispatch<SetStateAction<string>>
-  readonly fullLoadRunning: RefObject<boolean>
   readonly chrome: SheetsChrome
 }
 
@@ -84,7 +83,7 @@ export function installFormulaGates(deps: StructuralListenerDeps) {
 }
 
 export function installStructuralListener(deps: StructuralListenerDeps) {
-  const { runtime, lazyWorkbookRef, setMessage, fullLoadRunning, chrome } = deps
+  const { runtime, lazyWorkbookRef, setMessage, chrome } = deps
   return runtime.univerAPI.addEvent(runtime.univerAPI.Event.BeforeCommandExecute, (event) => {
     const state = lazyWorkbookRef.current
     if (journalSuppression.active || !state) return
@@ -214,7 +213,7 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         event.cancel = true
         // A silent footer note read as "filtering is broken" — raise an
         // explicit offer to fully load instead.
-        if (fullLoadRunning.current || state.formulaMode) {
+        if (state.flags.preloadRunning || state.formulaMode) {
           // formula-mode workbooks preload automatically at open — the
           // gate only holds during that brief window
           setMessage(t('appFullLoadRunning'))

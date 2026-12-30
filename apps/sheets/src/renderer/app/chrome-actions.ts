@@ -6,7 +6,7 @@ import type { ChromeActions } from '../../chrome/types'
 import { hasOpenEntry } from '../cell-entry'
 import { afterFullLoad } from '../after-full-load'
 import { liveDelimitedSaveWouldLose } from '../delimited-save'
-import { preloadEntireWorkbook } from '../univer-sync'
+import { loadEntireWorkbook } from '../univer-sync'
 import type { UniverRuntime, LazyWorkbookState } from '../univer-state'
 import { IUniverInstanceService, type Workbook, UniverInstanceType } from '@univerjs/core'
 import { closeFind } from '../find-loader'
@@ -86,7 +86,6 @@ interface ChromeActionDeps {
     ranges: readonly { name: string; sqref: string }[],
   ) => string | null
   readonly visualContext: () => VisualActionContext
-  readonly fullLoadRunning: RefObject<boolean>
   readonly readContext: () => WorkbookReadContext
   readonly chartDialog: { kind: ChartDialogKind; editKey: string } | null
   readonly chartEditRef: RefObject<(chartPath: string, edit: ChartEditData) => void>
@@ -150,7 +149,6 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     protectedRangesSnapshot,
     applyProtectedRanges,
     visualContext,
-    fullLoadRunning,
     readContext,
     chartDialog,
     chartEditRef,
@@ -162,19 +160,13 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     watchCells,
     setWatchOpen,
   } = deps
-  function loadEntireWorkbook(): void {
-    const runtime = univerRef.current
-    if (!runtime || fullLoadRunning.current) return
-    fullLoadRunning.current = true
-    setMessage(t('appFullLoadRunning'))
-    void preloadEntireWorkbook(runtime, lazyWorkbookRef, setMessage).finally(() => {
-      fullLoadRunning.current = false
-    })
+  function loadAll(): void {
+    if (univerRef.current) loadEntireWorkbook(univerRef.current, lazyWorkbookRef, setMessage)
   }
   async function fullLoad(): Promise<void> {
     const state = lazyWorkbookRef.current
     if (!state || state.flags.preloadComplete) return
-    if (!state.flags.preloadRunning) loadEntireWorkbook()
+    loadAll()
     await afterFullLoad({ lazyWorkbookRef, setMessage }, t('appFullLoadRunning'), async () => {})
   }
   return {
@@ -273,7 +265,7 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     insertEquation: (dataUrl, width, height) =>
       handleInsertEquationImpl(visualContext(), dataUrl, width, height),
     insertChart: (kind) => void handleInsertChartImpl(visualContext(), kind),
-    loadEntireWorkbook,
+    loadEntireWorkbook: loadAll,
     fullLoad,
     focusGrid: () => univerRef.current?.univer.__getInjector().get(ILayoutService).focus(),
     findWorkbook: () =>

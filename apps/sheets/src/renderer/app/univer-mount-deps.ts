@@ -51,7 +51,6 @@ export interface UniverMountDeps extends Pick<
   readonly queueChartDataSync: (sheetId: string, bounds: CellBounds) => void
   readonly installPageBreakLayers: (sheetId: string) => void
   readonly refreshLazyVisuals: (state: LazyWorkbookState) => void
-  readonly fullLoadRunning: RefObject<boolean>
   readonly closeSaveRef: RefObject<(background: boolean) => Promise<void>>
   readonly visualContext: () => VisualActionContext
   readonly selectionDragRef: RefObject<{

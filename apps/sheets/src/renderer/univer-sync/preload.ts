@@ -89,6 +89,18 @@ export async function preloadEntireWorkbook(
   } finally {
     state.flags.preloadRunning = false
   }
+  if (!state.flags.pastGrid || lazyWorkbookRef.current !== state) return
+  if (!state.flags.preloadComplete) state.flags.pastGrid = 'none'
+  await (await import('../calc-settle')).calculateNowApplied(runtime)
+  if (state.flags.preloadComplete) state.flags.pastGrid = undefined
+}
+
+/** `preloadEntireWorkbook` for who does not wait, unless it is done or under way. */
+export function loadEntireWorkbook(...args: Parameters<typeof preloadEntireWorkbook>): void {
+  const [, { current }, setMessage] = args
+  if (!current || current.flags.preloadComplete || current.flags.preloadRunning) return
+  setMessage(t('appFullLoadRunning'))
+  void preloadEntireWorkbook(...args)
 }
 
 async function preloadEntireWorkbookInner(
