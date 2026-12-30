@@ -34,6 +34,8 @@ const mimeTypes: Record<string, string> = {
   wav: 'audio/wav',
   musicxml: 'application/vnd.recordare.musicxml+xml',
   mxl: 'application/vnd.recordare.musicxml',
+  mscz: 'application/x-musescore',
+  mscx: 'application/x-musescore+xml',
   mid: 'audio/midi',
   midi: 'audio/midi',
   abc: 'text/vnd.abc',

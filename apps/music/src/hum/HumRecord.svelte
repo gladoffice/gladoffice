@@ -3,7 +3,7 @@
   import { onDestroy, untrack } from 'svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import type { Params } from '@gladoffice/i18n'
-  import { barTicks, clickBeats } from '@gladoffice/music-core'
+  import { barTicks, clickBeats, loadLateOps } from '@gladoffice/music-core'
   import {
     humInsertOps,
     humSetting,
@@ -137,6 +137,9 @@
     if (!canOpenMicrophone() || typeof AudioContext === 'undefined')
       return void (phase = { kind: 'error', message: l('humUnsupported') })
     try {
+      // Insert respells the notes: no take is sung that could not go in
+      await loadLateOps()
+      if (closed) return
       const opened = await startHumTake({ ...setting, countIn })
       if (closed) return opened.cancel()
       take = opened
@@ -206,6 +209,7 @@
     analysis = new AbortController()
     const name = picked.name
     try {
+      await loadLateOps()
       const { samples, sampleRate } = await decodeHumFile(picked, name, analysis.signal)
       const notes = await hearTake(samples, sampleRate, { signal: analysis.signal })
       if (!closed) phase = { kind: 'preview', notes }

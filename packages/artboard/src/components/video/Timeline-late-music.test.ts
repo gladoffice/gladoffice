@@ -6,8 +6,10 @@ import { flushSync } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import { createDocument, createShape } from '../../utils/factory'
+import { templateApplied } from '../../utils/template-sound'
 import Timeline from './Timeline.svelte'
 import { timeline } from './state.svelte'
+import { addTemplateMusic } from './template-music'
 
 vi.mock('../config', () => ({ getEditorConfig: () => ({ saveExport: vi.fn() }) }))
 class NoObserver {
@@ -20,7 +22,7 @@ globalThis.IntersectionObserver ??= NoObserver as unknown as typeof Intersection
 
 afterEach(() => timeline.stopPreview())
 
-it('music that joins the document while the video plays leaves it playing', () => {
+it('music that joins the document while the video plays leaves it playing', async () => {
   const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'video' as const }
   doc.pages[0]!.advanceAfter = 10_000
   const shape = createShape()
@@ -31,7 +33,12 @@ it('music that joins the document while the video plays leaves it playing', () =
   timeline.play()
   flushSync()
   expect(timeline.playing).toBe(true)
-  editor.amendFrom(editor.doc, (d) => void (d.name = 'With music'))
+  await addTemplateMusic(
+    [{ id: 'm', track: 'music', src: '', piece: 'tune', name: 'tune', start: 0, duration: 4000 }],
+    { token: templateApplied(), base: editor.doc },
+    async () => ({ src: 'data:audio/mpeg;base64,AA==', name: 'tune', duration: 4000 }),
+  )
+  expect(editor.doc.audio?.map((c) => c.piece)).toEqual(['tune'])
   flushSync()
   expect(timeline.playing).toBe(true)
   expect(timeline.previewing).toBe(true)

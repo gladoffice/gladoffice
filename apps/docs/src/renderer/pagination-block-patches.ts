@@ -121,11 +121,11 @@ export function applyBlockPatches(input: BlockPatchesInput): boolean {
       if (list) list.push({ i, bb })
       else byTop.set(k, [{ i, bb }])
     })
-    return (top: number): BlockBox | undefined => {
+    return (top: number, taken?: ReadonlySet<BlockBox>): BlockBox | undefined => {
       const k = Math.round(top)
       let hit: { i: number; bb: BlockBox } | undefined
       for (const kk of [k - 1, k, k + 1]) {
-        const c = byTop.get(kk)?.find((e) => Math.abs(e.bb.top - top) < 0.5)
+        const c = byTop.get(kk)?.find((e) => Math.abs(e.bb.top - top) < 0.5 && !taken?.has(e.bb))
         if (c && (!hit || c.i < hit.i)) hit = c
       }
       return hit?.bb
@@ -133,9 +133,12 @@ export function applyBlockPatches(input: BlockPatchesInput): boolean {
   }
   const pageRelBlockAt = blockAtTop((bb) => bb.pageRelVyPx !== undefined)
   let pictureBandMoved = false
+  // frames side by side share their top: the shifts come in the blocks' order
+  const shifted = new Set<BlockBox>()
   for (const f of floatVShifts) {
-    const b = pageRelBlockAt(f.blockTop)
+    const b = pageRelBlockAt(f.blockTop, shifted)
     if (!b?.el) continue
+    shifted.add(b)
     floatVEls.push({ el: b.el, dyPx: f.dyPx })
     if (
       b.pageBandOffsetPx !== undefined &&

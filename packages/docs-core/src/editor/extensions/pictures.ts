@@ -9,13 +9,11 @@ import {
   parseLazyMediaUrl,
   type ChartDisplay,
   type ImageEffects,
-  type ParaFrameBox,
   type TextboxDisplay,
 } from '@gladoffice/docx-engine'
 // the defining module, not protected-render.ts: its exports reach back here, and a module in an
 // import cycle that two imports load at once hands one of them its unfinished exports
 import { CHART_MAX_WIDTH_PX, chartTitleRowPx } from '../protected-render/chart'
-import { PAST_SECTION } from '../para-frame'
 import { isStraightLineKind } from '../shape-svg'
 import { PERSISTABLE_IMAGE_URL } from '../sanitize-markdown-html'
 
@@ -97,31 +95,6 @@ export function pictureFilterCss(fx: ImageEffects | null | undefined): string {
     fns.push(...affineFilterCss(1000, 0.5 - Math.max(0, Math.min(1, fx.biLevelThresh))))
   }
   return fns.length ? `filter:${fns.join(' ')}` : ''
-}
-
-/** w:framePr box: the paragraph lays out at the frame size, floating beside the text when it wraps */
-export function frameBoxCss(json: string): string[] {
-  let box: ParaFrameBox
-  try {
-    box = JSON.parse(json) as ParaFrameBox
-  } catch {
-    return []
-  }
-  const px = (twips: number): string => `${(twips / 15).toFixed(1)}px`
-  const out: string[] = []
-  if (box.wTwips) out.push(`width:${px(box.wTwips)}`, 'box-sizing:border-box')
-  if (box.hTwips) {
-    if (box.hRule === 'exact') out.push(`height:${px(box.hTwips)}`, 'overflow:hidden')
-    else out.push(`min-height:${px(box.hTwips)}`)
-  }
-  if (box.floatSide === 'left' || box.floatSide === 'right') {
-    out.push(`float:${box.floatSide}`)
-    if (box.floatSide === 'right') out.push(`margin-right:${PAST_SECTION}`)
-    if (box.hSpaceTwips)
-      out.push(`margin-${box.floatSide === 'left' ? 'right' : 'left'}:${px(box.hSpaceTwips)}`)
-    if (box.vSpaceTwips) out.push(`margin-bottom:${px(box.vSpaceTwips)}`)
-  }
-  return out
 }
 
 export const imageMetaJson = (attrs: Record<string, unknown>): string =>

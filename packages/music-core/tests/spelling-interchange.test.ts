@@ -42,7 +42,7 @@ describe('a written spelling through MusicXML and ABC', () => {
     expect((await importMusicXml(out, { defaultMix: false })).doc.sections).toEqual(doc.sections)
   })
 
-  it('a part an octave off keeps them too; one at another interval sounds right by the key', async () => {
+  it('a part an octave off keeps them too; one at another interval gives them as they sound', async () => {
     const notes: Written[] = [
       ['F', 1, 4],
       ['G', 0, 4],
@@ -58,9 +58,20 @@ describe('a written spelling through MusicXML and ABC', () => {
     expect(guitar.map((e) => e.spelled)).toEqual([['F#3'], undefined, ['A#3'], undefined])
     const clarinet = await at(-2, 0)
     expect(events(clarinet).map((e) => e.pitch)).toEqual([64, 65, 68, 69])
-    expect(events(clarinet).some((e) => e.spelled)).toBe(false)
+    expect(events(clarinet).map((e) => e.spelled)).toEqual([
+      undefined,
+      undefined,
+      ['G#4'],
+      undefined,
+    ])
     const back = await importMusicXml(exportMusicXml(clarinet).text, { defaultMix: false })
     expect(events(back.doc).map((e) => e.pitch)).toEqual([64, 65, 68, 69])
+    expect(events(back.doc).map((e) => e.spelled)).toEqual([
+      undefined,
+      undefined,
+      ['G#4'],
+      undefined,
+    ])
   })
 
   it('ABC keeps them, and a tied note its letter', () => {

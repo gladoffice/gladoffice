@@ -207,3 +207,10 @@ it('says what it cannot read', async () => {
     'film.srt cannot be read as subtitles.',
   )
 })
+
+it('a TTML file that is not XML is refused with its line', async () => {
+  const text = '<tt>\n<body>\n<p begin="1s" end="2s">a</div>\n</body>\n</tt>\n'
+  await expect(open(subtitleFile(text, 'film.ttml'))).rejects.toThrow(
+    'film.ttml cannot be read as subtitles: line 3 is not valid XML.',
+  )
+})

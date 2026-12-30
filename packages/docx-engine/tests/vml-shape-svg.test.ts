@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import {
   vmlFloatAnchor,
@@ -194,4 +196,15 @@ describe('readWatermarkShape', () => {
       '<v:textpath string="GHOST"/></v:shape></w:pict>'
     expect(readWatermarkShape(noFill)?.wordArt?.opacity).toBe(1)
   })
+})
+
+it('a dashed VML stroke is drawn in its pattern, named or listed, at its own width', () => {
+  const frame = (dash: string) =>
+    svgOf(
+      '<w:pict><v:rect style="position:absolute;width:90pt;height:30pt" strokeweight="1.5pt">' +
+        `<v:stroke dashstyle="${dash}"/></v:rect></w:pict>`,
+    )
+  expect(frame('dash')).toContain('stroke-dasharray="8 6"')
+  expect(frame('1 1')).toContain('stroke-dasharray="2 2"')
+  expect(frame('solid')).not.toContain('stroke-dasharray')
 })

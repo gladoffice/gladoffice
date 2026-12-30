@@ -6,7 +6,9 @@
  * `writeMusicText` writes a score in the file's fixed order and layout.
  */
 import { readVersion } from '@gladoffice/gladformat/version'
-import { FILE_MINOR, FILE_SCHEMA, VOICE_MINOR } from './file-version'
+import { FILE_MINOR, FILE_SCHEMA } from './file-version'
+import { lowestMinor } from './file-minor'
+import { readCurve, writeCurves } from './curves'
 import { writeMusicMeta } from './file-meta'
 import {
   ARTICULATIONS,
@@ -442,6 +444,7 @@ export function writeBar(b: Bar): string {
       `ramp=${num(b.ramp.bpm)}:${num(b.ramp.bars)}${b.ramp.at === undefined ? '' : `:${num(b.ramp.at)}`}`,
     )
   if (b.tempoAt) out.push(`tempoAt=${b.tempoAt.map((t) => `${num(t.at)}:${num(t.bpm)}`).join(',')}`)
+  out.push(...writeCurves(b))
   if (b.segno) out.push('segno')
   if (b.coda) out.push('coda')
   if (b.repeatStart) out.push('repeatStart')
@@ -456,12 +459,6 @@ export function writeBar(b: Bar): string {
 }
 const KEPT_BAR_XML = /^xml\[([^\]]+)\]@([^=]*)=([\s\S]*)$/
 
-/** Whether a bar or note keeps a MusicXML element (2.1: Kept MusicXML elements). */
-export const keepsXml = (doc: MusicDoc) =>
-  doc.sections.some((s) =>
-    s.bars.some((b) => b.extra || Object.values(b.notes).some((es) => es.some((e) => e.extra))),
-  )
-
 type BarMarks = Omit<Bar, 'notes' | 'patterns'>
 
 export function readBar(line: string): BarMarks {
@@ -472,6 +469,7 @@ export function readBar(line: string): BarMarks {
       bar[token as (typeof BAR_FLAGS)[number]] = true
       continue
     }
+    if (readCurve(token, bar)) continue
     const kept = KEPT_BAR_XML.exec(token)
     if (kept) {
       const at = readInt(kept[2]!)
@@ -714,6 +712,7 @@ function trackValue(t: Track): Record<string, unknown> {
       solo: t.mix.solo,
     },
     ...(t.clef ? { clef: t.clef } : {}),
+    ...(t.transpose ? { transpose: t.transpose } : {}),
     ...(t.part ? { part: t.part } : {}),
     ...verbatim(t.extensions),
   }
@@ -725,13 +724,7 @@ function envelope(doc: MusicDoc): Record<string, unknown> {
   return {
     format: 'gladmusic',
     schema: FILE_SCHEMA,
-    // the lowest version that holds the song: 2.1 for kept sounds, else 2.0 (format-ops.md, Versions)
-    ...(doc.lyrics ||
-    doc.reference ||
-    doc.tracks.some((t) => t.instrument.voice || t.part) ||
-    keepsXml(doc)
-      ? { minor: VOICE_MINOR }
-      : {}),
+    ...lowestMinor(doc),
     synth: doc.synth ?? SYNTH_VERSION,
     meta: writeMusicMeta(doc.meta),
     global: {

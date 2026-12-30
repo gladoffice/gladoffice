@@ -4,6 +4,7 @@
  * tabulated at 512 phases; going down, the cutoff follows the new rate.
  */
 import type { Channels } from './model'
+import { layoutOf, noteSpeakers, speakersOf } from './speakers'
 
 const TAPS = 32
 const PHASES = 512
@@ -29,10 +30,15 @@ function kernel(cutoff: number): Float32Array {
 /** every channel stretched to `length` frames (the rate changes by length / input length) */
 export function resampleTo(channels: Channels, length: number): Channels {
   const input = channels[0]?.length ?? 0
-  if (length === input) return channels.map((c) => c.slice())
+  const speakers = speakersOf(channels)
+  if (length === input)
+    return noteSpeakers(
+      channels.map((c) => c.slice()),
+      speakers,
+    )
   const step = input / length
   const table = kernel(Math.min(1, 1 / step))
-  return channels.map((x) => {
+  const made = channels.map((x) => {
     const out = new Float32Array(length)
     for (let i = 0; i < length; i++) {
       const position = i * step
@@ -48,6 +54,7 @@ export function resampleTo(channels: Channels, length: number): Channels {
     }
     return out
   })
+  return noteSpeakers(made, speakers)
 }
 
 export function resample(channels: Channels, from: number, to: number): Channels {
@@ -56,16 +63,6 @@ export function resample(channels: Channels, from: number, to: number): Channels
 }
 
 const G = Math.SQRT1_2
-
-/** each surround layout's channels, in the WAV/SMPTE order */
-const LAYOUTS: Record<number, string[]> = {
-  3: ['L', 'R', 'C'],
-  4: ['L', 'R', 'Ls', 'Rs'],
-  5: ['L', 'R', 'C', 'Ls', 'Rs'],
-  6: ['L', 'R', 'C', 'LFE', 'Ls', 'Rs'],
-  7: ['L', 'R', 'C', 'LFE', 'Cs', 'Ls', 'Rs'],
-  8: ['L', 'R', 'C', 'LFE', 'Lb', 'Rb', 'Ls', 'Rs'],
-}
 
 /**
  * Each channel's weights in [left, right]: front left and right as they are, the centre
@@ -82,15 +79,17 @@ const WEIGHTS: Record<string, [number, number]> = {
   Rs: [0, G],
   Lb: [G, 0],
   Rb: [0, G],
+  Lc: [G, 0],
+  Rc: [0, G],
 }
 
 /**
  * The channels made `count` channels: a mono mix down; surround (3 to 8 channels) mixed
- * down to stereo; else the first ones copied out.
+ * down to stereo by the speakers its file names; else the first ones copied out.
  */
 export function remap(channels: Channels, count: number): Channels {
   if (channels.length === count) return channels
-  const layout = count === 2 ? LAYOUTS[channels.length] : undefined
+  const layout = count === 2 ? layoutOf(channels) : undefined
   if (layout) {
     const length = channels[0]?.length ?? 0
     const out = [new Float32Array(length), new Float32Array(length)]

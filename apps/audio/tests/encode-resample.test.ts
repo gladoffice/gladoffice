@@ -2,9 +2,9 @@
 // docs/spec/audio.md, Formats: M4A and Ogg Opus mix down and resample in the encode Worker,
 // the channel buffers moved there in a transfer list; WebCodecs then encodes on the page.
 import { afterEach, expect, it, vi } from 'vitest'
-import { AudioDoc } from '@gladoffice/audio-core'
+import { AudioDoc, noteSpeakers, speakersOf } from '@gladoffice/audio-core'
 import { decodeProject, readProject } from '@gladoffice/audio-core/project'
-import { encode } from '../src/encode/save'
+import { encode, prepare } from '../src/encode/save'
 import { saveProject } from '../src/project'
 import { stubOpusEncoder } from '../../../packages/audio-core/tests/opus-fake'
 
@@ -80,6 +80,22 @@ it('Save As M4A at a rate AAC does not take resamples in the encode Worker', asy
   await encode('m4a', [new Float32Array(4410)], 44100)
   expect(made).toHaveLength(1)
   expect(aac.calls[1]).toEqual({ rate: 44100, frames: [4410] })
+})
+
+it('the encode Worker mixes surround down by the speakers its file names', async () => {
+  const made = fakeWorker()
+  const lfe = new Float32Array(441).fill(1)
+  const quiet = new Float32Array(441)
+  const threeOne = noteSpeakers([quiet, quiet, quiet, lfe], 0x0f)
+  const channels = await prepare(threeOne, 44100, 2, 48000)
+  expect(made).toHaveLength(1)
+  expect(channels.map((c) => Math.max(...c))).toEqual([0, 0])
+  // resampled with all its channels, it still names them
+  expect(
+    speakersOf(
+      await prepare(noteSpeakers([quiet, quiet, quiet, lfe.slice()], 0x0f), 44100, 4, 48000),
+    ),
+  ).toBe(0x0f)
 })
 
 it('Cancel during the resample terminates the encode Worker', async () => {

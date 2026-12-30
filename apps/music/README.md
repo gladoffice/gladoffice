@@ -16,7 +16,7 @@ synthesizer are `@gladoffice/music-core`; the pieces are `@gladoffice/music-libr
 
 ## Layout
 
-- `src/mount.svelte.ts`, `src/MusicEditor.svelte`, `ScoreView`, `Panel`, `PianoKeyboard`, …: the UI.
+- `src/mount.svelte.ts`, `src/MusicEditor.svelte`, `ScoreView`, `roll/PianoRoll`, `IssueList`, `Panel`, `PianoKeyboard`, …: the UI.
 - `src/controller.svelte.ts`, `src/entry.ts`: state, commands, note entry (each edit one op batch).
 - `src/notation.ts`, `layout.ts`, `full-score.ts`: drawing; `player.svelte.ts`, `render-worker.ts`: playback.
 - `src/import-score.ts`, `src/import-worker.ts`, `src/score-export.ts`, `src/score-pdf.ts`,

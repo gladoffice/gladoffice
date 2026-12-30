@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Hum to score at its edges (docs/spec/music/hum.md): the count-in, the ends of a phrase, the
 // tempo and meter at the insertion bar, the destination and the longest take.
-import { describe, expect, it } from 'vitest'
-import { applyMusicOps, arrange } from '../../src'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { applyMusicOps, arrange, loadLateOps } from '../../src'
 import { newScore, type MusicDoc, type NoteEvent } from '../../src/model'
 import {
   hearHum,
@@ -14,6 +14,8 @@ import {
   type HumNote,
 } from '../../src/hum'
 import { synthHum } from './synth-hum'
+
+beforeAll(loadLateOps)
 
 const quarters = (...ps: number[]): NoteEvent[][] => [
   ps.map((pitch) => ({ pitch, dur: { base: 4 } })),

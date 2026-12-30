@@ -32,6 +32,8 @@
     "./project": "./src/project.ts",
     "./project-fields": "./src/project-fields.ts",
     "./project-check": "./src/project-check.ts",
+    "./score-bytes": "./src/score-bytes.ts",
+    "./score-source": "./src/score-source.ts",
     "./source-keep": "./src/source-keep.ts",
     "./tags": "./src/tags.ts",
     "./tags-file": "./src/tags-file.ts",

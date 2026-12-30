@@ -187,7 +187,8 @@ export function selectFrames(a: number, b: number, index = 0) {
  */
 export async function effectDialog(command: string): Promise<HTMLElement> {
   click(command)
-  await vi.waitFor(() => expect(ui.host.querySelector('[role="dialog"]')).not.toBeNull())
+  // the first dialog of a file loads its module, which takes seconds on a busy computer
+  await vi.waitFor(() => expect(ui.host.querySelector('[role="dialog"]')).not.toBeNull(), 10_000)
   flushSync()
   return ui.host.querySelector<HTMLElement>('[role="dialog"]')!
 }

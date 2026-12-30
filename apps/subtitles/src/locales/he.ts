@@ -82,6 +82,7 @@ export default {
   noWaveform: 'אין צורת גל לקובץ זה',
   mediaFailed: 'הדפדפן לא יכול להפעיל את {name}.',
   cannotOpen: 'לא ניתן לקרוא את {name} ככתוביות.',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes:
     '{count, plural, one {בשורה אחת (#) יש זמנים שלא ניתן לקרוא. היא נשארת בקובץ.} two {ב-# שורות יש זמנים שלא ניתן לקרוא. הן נשארות בקובץ.} other {ב-# שורות יש זמנים שלא ניתן לקרוא. הן נשארות בקובץ.}}',
   encoding: 'פתיחה מחדש בקידוד',
@@ -101,6 +102,7 @@ export default {
   loss_metadata: 'פרטי הקובץ',
   loss_markup: 'נטוי, מודגש וקו תחתון',
   loss_characters: 'סוגריים מסולסלים ולוכסנים הפוכים בטקסט',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'מעברי שורה בתוך כתובית',
   loss_overlaps: 'הסיומים של כתוביות חופפות',
   loss_precision: 'אלפיות שנייה',

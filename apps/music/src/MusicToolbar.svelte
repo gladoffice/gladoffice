@@ -13,7 +13,12 @@
   import { BPM_RANGE } from '@gladoffice/music-core'
   import { LIBRARY_ICON } from './music-library-icon'
   import { MP3_EXPORT_ENABLED, type AudioFormat } from './audio-formats'
-  import type { MetronomeSettings } from './metronome'
+  import {
+    readRecordGrid,
+    writeRecordGrid,
+    type MetronomeSettings,
+    type RecordGrid,
+  } from './metronome'
   import type { ChordPreview } from './suggest'
   import type { MusicController } from './controller.svelte'
   import type { Player } from './player.svelte'
@@ -109,6 +114,7 @@
    * File's own rows (docs/spec/music.md, Editor wiring), each with its `data-command`; the
    * command search lists the Export submenu's rows from here (docs/spec/command-search.md).
    */
+  let recordGrid = $state(readRecordGrid())
   /** the File row, whose editor the command search reads */
   let row = $state<HTMLElement>()
   // Record melody (docs/spec/music/hum.md): shown where a microphone can be opened (checked
@@ -361,6 +367,25 @@
       >
       <span class="music-tool-label">{t('showAccompaniment')}</span>
     </button>
+    <button
+      type="button"
+      class="music-tool"
+      data-command="music.pianoRoll"
+      aria-pressed={controller.pianoRoll}
+      disabled={!editable || listening}
+      aria-label={t('pianoRoll')}
+      title={t('pianoRollTooltip')}
+      onclick={() => {
+        hint = null
+        controller.pianoRoll = !controller.pianoRoll
+      }}
+    >
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M2 2v12h12M2 5h2M2 8h2M2 11h2" />
+        <path d="M5 10h3v2H5zM8 6h3v2H8zM11 2h3v2h-3z" />
+      </svg>
+      <span class="music-tool-label">{t('pianoRoll')}</span>
+    </button>
   </div>
   {#if listening}
     <span class="music-toolbar-item" role="group" aria-label={t('scoreView')}>
@@ -420,6 +445,33 @@
         ><rect class="filled" x="4" y="4" width="8" height="8" /></svg
       >
     </button>
+    {#if controller.midiKeyboard}
+      <button
+        type="button"
+        class="music-tool gladoffice-tool-button"
+        aria-pressed={controller.recording}
+        aria-label={t('recordTake')}
+        data-command="music.recordTake"
+        title={t('recordTakeTooltip')}
+        disabled={!editable || controller.readOnly || controller.lockedElsewhere}
+        onclick={() => (controller.recording = !controller.recording)}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><circle class="filled" cx="8" cy="8" r="4.5" /></svg
+        >
+      </button>
+      <LazySelect
+        aria-label={t('recordGrid')}
+        data-command="music.recordGrid"
+        title={t('recordGrid')}
+        value={String(recordGrid)}
+        options={['8', '16', '32'].map((value) => ({ value, label: `1/${value}` }))}
+        onchange={(event) => {
+          recordGrid = Number(event.currentTarget.value) as RecordGrid
+          writeRecordGrid(recordGrid)
+        }}
+      />
+    {/if}
     <button
       type="button"
       class="music-tool gladoffice-tool-button"
@@ -427,6 +479,7 @@
       aria-label={t('loop')}
       data-command="music.loop"
       title={t('loopTooltip')}
+      disabled={controller.recording}
       onclick={toggleLoop}
     >
       <svg viewBox="0 0 16 16" aria-hidden="true"
@@ -445,7 +498,7 @@
       aria-label={t('seekPosition')}
       data-command="music.seekPosition"
       aria-valuetext={t('positionOf', { at: clock(now), total: clock(player.duration) })}
-      disabled={!player.duration}
+      disabled={!player.duration || controller.recording}
       oninput={(event) => seek(Number((event.currentTarget as HTMLInputElement).value))}
       onkeydown={scrubKey}
     />
@@ -478,6 +531,18 @@
       ]}
       onchange={(event) =>
         setMetronome({ ...metronome, countIn: Number(event.currentTarget.value) as 0 | 1 | 2 })}
+    />
+    <LazySelect
+      aria-label={t('practiceSpeed')}
+      data-command="music.practiceSpeed"
+      title={t('practiceSpeedTooltip')}
+      disabled={controller.recording}
+      value={String(player.speed)}
+      options={[0.5, 0.6, 0.7, 0.8, 0.9, 1].map((speed) => ({
+        value: String(speed),
+        label: new Intl.NumberFormat(lang, { style: 'percent' }).format(speed),
+      }))}
+      onchange={(event) => player.setSpeed(Number(event.currentTarget.value))}
     />
     {#if canHum}
       <button

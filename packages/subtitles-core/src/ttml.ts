@@ -71,6 +71,7 @@ export function readTtml(text: string): Partial<SubtitleDoc> {
   const open: { base: number; keep: boolean }[] = [{ base: 0, keep: false }]
   let p: { tag: XmlTag; depth: number } | undefined
   let done = 0
+  const lineAt = (at: number) => text.slice(0, at).split(/\r\n|\n|\r/).length
 
   const add = (tag: XmlTag, innerEnd: number, to: number) => {
     const { base, keep } = open.at(-1)!
@@ -81,7 +82,7 @@ export function readTtml(text: string): Partial<SubtitleDoc> {
     if (Number.isNaN(begin) || Number.isNaN(end)) {
       // a paragraph without its own times (or with some we cannot read) is no cue
       if (attribute(tag, 'begin') || attribute(tag, 'end') || text.slice(tag.end, innerEnd).trim())
-        badTimes.push(text.slice(0, tag.start).split(/\r\n|\n|\r/).length)
+        badTimes.push(lineAt(tag.start))
       return
     }
     const shown = showText(text.slice(tag.end, innerEnd), own ? own === 'preserve' : keep)
@@ -135,7 +136,8 @@ export function readTtml(text: string): Partial<SubtitleDoc> {
       })
     }
   } catch (error) {
-    if (error instanceof XmlUnreadable) throw new SubtitleReadError('not readable as XML')
+    if (error instanceof XmlUnreadable)
+      throw new SubtitleReadError('not readable as XML', lineAt(error.at))
     throw error
   }
   // without a cue, new ones go into the first <div> or the body, when it has one

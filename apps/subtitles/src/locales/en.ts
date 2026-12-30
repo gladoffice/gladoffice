@@ -97,6 +97,7 @@ export const en = {
 
   // opening and saving
   cannotOpen: '{name} cannot be read as subtitles.',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes:
     '{count, plural, one {# line has times that cannot be read. It stays in the file.} other {# lines have times that cannot be read. They stay in the file.}}',
   encoding: 'Reopen with encoding',
@@ -116,6 +117,7 @@ export const en = {
   loss_metadata: 'file details',
   loss_markup: 'italic, bold and underline',
   loss_characters: 'braces and backslashes in the text',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'line breaks inside a cue',
   loss_overlaps: 'the ends of overlapping cues',
   loss_precision: 'milliseconds',

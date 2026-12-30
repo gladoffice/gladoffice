@@ -479,6 +479,10 @@ export const subtitlesOnUse: AfterOpenRule[] = [
     why: 'the linked video or sound with its waveform, the Timing dialogs, Find and replace (subtitles.md, 9), so a first offline use finds them',
   },
   {
+    module: /\/apps\/subtitles\/src\/long-wave\.ts$/,
+    why: 'the decoder in pieces for the waveform of a sound over 20 minutes, with Mediabunny, so a first offline use finds it',
+  },
+  {
     module: /\/apps\/subtitles\/src\/ask-losses\.ts$|\/packages\/platform\/src\/text-legacy\.ts$/,
     why: 'the question before a save that loses something, and the encodings other than Unicode a file is saved back in, so a first offline save has both',
   },
@@ -531,6 +535,10 @@ export const audioOnUse: AfterOpenRule[] = [
     module:
       /\/(?:apps\/audio\/src\/SoundPicker\.svelte|packages\/music-core\/src\/sfx\/index\.ts)$/,
     why: 'the sound effects picker and the renderer of the sounds it inserts, so a first offline insert finds them',
+  },
+  {
+    module: /\/(?:apps\/audio\/src\/score|packages\/music-library\/src\/preview\.svelte)\.ts$/,
+    why: 'a score track (audio.md, Score tracks): its reader and the player whose Worker renders it, so a project with a song opens offline',
   },
 ]
 

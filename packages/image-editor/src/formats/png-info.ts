@@ -7,9 +7,9 @@ import { strFromU8, Unzlib } from 'fflate'
 import { concat, crc32, pngChunk } from '@gladoffice/platform/png'
 import {
   cleanMetadata,
-  isSpdxExpression,
   joinList,
   readMetadata,
+  rightsIn,
   splitNames,
 } from '@gladoffice/gladformat/metadata'
 import type { ImageInfo } from '../agent/info'
@@ -402,7 +402,7 @@ function infoOf(texts: Map<string, string>): ImageInfo | undefined {
     else if (keyword === 'Description') raw.description = text
     else if (keyword === 'Source') raw.source = text
     else if (keyword === 'Author') raw.authors = splitNames(text).map((name) => ({ name }))
-    else if (keyword === 'Copyright') raw[isSpdxExpression(text) ? 'license' : 'licenseText'] = text
+    else if (keyword === 'Copyright') Object.assign(raw, rightsIn(text))
   }
   const info = cleanMetadata(readMetadata(raw))
   return Object.keys(info).length ? info : undefined

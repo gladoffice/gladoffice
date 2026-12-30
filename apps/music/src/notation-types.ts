@@ -32,6 +32,8 @@ export interface StaffSpec {
   /** the track a click on this staff belongs to ("drums" for the merged kit) */
   track: string
   clef: Clef
+  /** semitones it sounds from where it is written: its events are the written ones, the bars' key the sounding one */
+  transpose?: number
   /** the previous system's last note on this staff is tied into this one */
   tieIn: boolean
   tieInVoices?: VoiceNo[]
@@ -90,6 +92,7 @@ export interface DrawnStaff {
   /** the staff's id: the track's, or StaffSpec.staff */
   staff: string
   clef: Clef
+  transpose?: number
   /** y of the top and bottom staff lines */
   top: number
   bottom: number

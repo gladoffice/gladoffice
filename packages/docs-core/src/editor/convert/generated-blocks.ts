@@ -252,7 +252,7 @@ export function nodeFormat(node: PmNode): ParaFormat | undefined {
   if (node.attrs?.frame) {
     try {
       const parsed = JSON.parse(String(node.attrs.frame))
-      if (parsed && typeof parsed === 'object' && parsed.wTwips > 0) format.frame = parsed
+      if (parsed && typeof parsed === 'object') format.frame = parsed
     } catch {
       /* ignore malformed */
     }

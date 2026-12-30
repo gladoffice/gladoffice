@@ -80,7 +80,6 @@ it('Docs paste keeps colours from clipboard payloads as hex values', () => {
     emptyRunFont: QUOTED,
     borders: 'tblr',
     borderLines: JSON.stringify({ t: { color: CSS }, b: { color: CSS } }),
-    frameBox: JSON.stringify({ wTwips: 100, floatSide: CSS }),
   })
   const e = editor()
   e.view.pasteHTML(

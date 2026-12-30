@@ -58,7 +58,8 @@ export const BITRATES: Partial<
 }
 
 /** what the files pickers offer */
-export const ACCEPT = '.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.gladaudio,.mp4,.webm,audio/*'
+export const ACCEPT =
+  '.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.gladaudio,.gladmusic,.mp4,.webm,audio/*'
 
 /**
  * The formats this browser writes for a document of this rate, channel count and bit

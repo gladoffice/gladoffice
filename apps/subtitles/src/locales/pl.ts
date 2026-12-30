@@ -84,6 +84,7 @@ export default {
   noWaveform: 'Brak przebiegu fali dla tego pliku',
   mediaFailed: 'Przeglądarka nie może odtworzyć pliku {name}.',
   cannotOpen: 'Nie można odczytać pliku {name} jako napisów.',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes:
     '{count, plural, one {# wiersz ma czasy, których nie można odczytać. Pozostaje w pliku.} few {# wiersze mają czasy, których nie można odczytać. Pozostają w pliku.} many {# wierszy ma czasy, których nie można odczytać. Pozostają w pliku.} other {# wiersza ma czasy, których nie można odczytać. Pozostaje w pliku.}}',
   encoding: 'Otwórz ponownie z kodowaniem',
@@ -103,6 +104,7 @@ export default {
   loss_metadata: 'szczegółów pliku',
   loss_markup: 'kursywy, pogrubienia i podkreślenia',
   loss_characters: 'nawiasów klamrowych i ukośników odwrotnych w tekście',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'podziałów wierszy wewnątrz napisu',
   loss_overlaps: 'czasów zakończenia nakładających się napisów',
   loss_precision: 'milisekund',

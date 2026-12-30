@@ -136,6 +136,56 @@ describe('line width and dash', () => {
   })
 })
 
+it('a layoutInCell shape is placed and aligned in its cell, another one on the page', async () => {
+  const boxIn = async (h: string, v: string, layoutInCell = '1') => {
+    const shape = anchoredShape({ cx: 952500, cy: 476250 })
+      .replace(
+        /<wp:positionH[\s\S]*?<\/wp:positionH>/,
+        `<wp:positionH relativeFrom="page">${h}</wp:positionH>`,
+      )
+      .replace(
+        /<wp:positionV[\s\S]*?<\/wp:positionV>/,
+        `<wp:positionV relativeFrom="page">${v}</wp:positionV>`,
+      )
+      .replace(/layoutInCell="\d"/, `layoutInCell="${layoutInCell}"`)
+    const doc = await parseDocx(
+      await buildDocx({
+        bodyXml: `<w:tbl><w:tblGrid><w:gridCol w:w="5000"/></w:tblGrid><w:tr><w:tc><w:p>${shape}</w:p></w:tc></w:tr></w:tbl><w:p/>`,
+      }),
+    )
+    return doc.blocks[0].table!.rows[0][0].anchoredBoxes![0]
+  }
+  const offset = '<wp:posOffset>95250</wp:posOffset>'
+  const placed = await boxIn(offset, offset)
+  expect(placed).toMatchObject({ offsetXEmu: 95250, offsetYEmu: 95250 })
+  expect(placed.pageRelX ?? placed.pageRelV).toBeUndefined()
+  expect((await boxIn('<wp:align>center</wp:align>', offset)).cellAlign).toBe('center')
+  const onPage = await boxIn(offset, offset, '0')
+  expect(onPage).toMatchObject({ pageRelX: true, pageRelV: true })
+})
+
+it('a connector keeps its bends, its flips and the ends its arrows stand at', async () => {
+  const shape = anchoredShape({
+    cx: 1714501,
+    cy: 90488,
+    ln: '<a:ln><a:tailEnd type="triangle"/></a:ln>',
+  })
+    .replace(
+      /<a:prstGeom prst="rect">[\s\S]*?<\/a:prstGeom>/,
+      '<a:prstGeom prst="bentConnector5"><a:avLst><a:gd name="adj1" fmla="val -13333"/>' +
+        '<a:gd name="adj2" fmla="val 352630"/></a:avLst></a:prstGeom>',
+    )
+    .replace('<a:xfrm>', '<a:xfrm rot="10800000" flipH="1">')
+  const doc = await parseDocx(await buildDocx({ bodyXml: `<w:p>${shape}</w:p>` }))
+  const box = doc.blocks[0].textboxes?.[0]
+  expect(box?.connector).toEqual({
+    prst: 'bentConnector5',
+    adjust: { adj1: -13333, adj2: 352630 },
+    tail: true,
+  })
+  expect(box).toMatchObject({ prst: 'lineBent', rotDeg: 180, flipH: true })
+})
+
 const WPC_URI = 'http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas'
 const lineWsp = (x: number, y: number, cx: number, cy: number, xfrmAttrs = ''): string =>
   `<wps:wsp><wps:cNvCnPr/><wps:spPr><a:xfrm${xfrmAttrs}><a:off x="${x}" y="${y}"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm>` +

@@ -23,7 +23,8 @@ import { child, children, descendants, number, value, xmlText, type Xml } from '
 import { MAX_KEPT_ON_NOTE, MAX_KEPT_XML, MAX_TUPLET } from '../file'
 import { readDynamics } from './musicxml-directions'
 import { UNKNOWN_LYRIC_LANG } from '../lyric-versions'
-import { spelledName } from '../theory'
+import { ornamentNeighbor, parseKey, spelledName } from '../theory'
+import { moveName } from '../written-key'
 
 export type Report = (kind: 'dropped' | 'approximated' | 'kept', what: string) => void
 /**
@@ -152,6 +153,8 @@ export function readNote(
   node: Xml,
   divisions: number,
   transpose: number,
+  /** fifths from the written key to the concert key */
+  shift: number,
   report: Report,
   measureTicks: number,
   auxAlter: AuxAlter = () => 0,
@@ -222,15 +225,17 @@ export function readNote(
       `duration ${sourceTicks} ticks disagrees with written value ${written}; written value used`,
     )
   const event: NoteEvent = { pitch: midi, dur }
-  // the names are of sounding pitches, so a B♭ clarinet's written ones do not fit (interchange.md)
-  if (pitch && transpose % 12 === 0)
-    event.spelled = [
-      spelledName({
-        letter: LETTERS.indexOf(value(pitch, 'step')),
-        alt: number(pitch, 'alter'),
-        octave: number(pitch, 'octave') + transpose / 12,
-      }),
-    ]
+  // the names are of sounding pitches: a B♭ clarinet's written ones move with its key
+  if (pitch) {
+    const octaves = transpose % 12 === 0
+    const name = spelledName({
+      letter: LETTERS.indexOf(value(pitch, 'step')),
+      alt: number(pitch, 'alter'),
+      octave: number(pitch, 'octave') + (octaves ? transpose / 12 : 0),
+    })
+    const sounding = octaves ? name : moveName(name, shift, midi!)
+    if (sounding) event.spelled = [sounding]
+  }
   if (grace && midi !== null) {
     event.grace = grace.attrs.slash === 'yes' ? 'acciaccatura' : 'appoggiatura'
     if (Object.keys(grace.attrs).some((a) => a !== 'slash'))
@@ -240,7 +245,9 @@ export function readNote(
     (t) => t.attrs.type === 'start',
   )
   if (tie && !grace && midi !== null) event.tie = true
-  const notations = child(node, 'notations')
+  // a note can have several: MuseScore writes a hidden tuplet's apart from its other marks
+  const groups = children(node, 'notations')
+  const notations = groups[0] && { ...groups[0], children: groups.flatMap((g) => g.children) }
   const marked = child(notations, 'dynamics')
   const notated = readDynamics(marked, report, (mark, ...what) => lose([marked!, mark], ...what))
   if (notated.dyn) event.dyn = notated.dyn
@@ -300,10 +307,16 @@ export function readNote(
           const alter = mark ? ACCIDENTAL_ALTERS[value(mark)] : undefined
           if (mark && alter === undefined) report('dropped', `accidental-mark ${value(mark)}`)
           orn[key] = n.natural + (alter ?? auxAlter(n.letter, n.octave))
-          orn[key === 'upper' ? 'upperNatural' : 'lowerNatural'] = n.natural
+          // the sign is on the letter beside the note's sounding name, as its pitch is kept
+          const natural =
+            transpose % 12
+              ? ornamentNeighbor(midi, direction, parseKey('C major')!, 0, event.spelled)
+              : n.natural
+          orn[key === 'upper' ? 'upperNatural' : 'lowerNatural'] = natural
           // a hidden accidental-mark only fixes the pitch (our export writes one)
-          if (alter !== undefined && mark!.attrs['print-object'] !== 'no')
-            orn[key === 'upper' ? 'accUpper' : 'accLower'] = alter as -1
+          const sign = orn[key]! - natural
+          if (alter !== undefined && mark!.attrs['print-object'] !== 'no' && Math.abs(sign) <= 2)
+            orn[key === 'upper' ? 'accUpper' : 'accLower'] = sign as -1
         }
         event.orn = orn
       } else if (mark.name === 'wavy-line') {

@@ -29,6 +29,10 @@ export const OP_NOTES: Readonly<Record<AudioOpName, { note: string; example?: st
     example: '{"op":"crossfade","at":12.5,"length":0.5}',
   },
   join: { note: 'Add a sound file after the end of the track.' },
+  replaceSound: {
+    note: "Put another file in place of the sound the clip at `at` plays (default: the cursor), in every clip that plays it: each keeps its place, cut, gain and fades, and one that ran to the sound's end runs to the new end. For a cleaned take, or a score (.gladmusic) changed with the music tools: audio_read's clips name a score.",
+    example: '{"op":"replaceSound","track":"t2","at":0,"file":"song.gladmusic"}',
+  },
   tts: {
     note: 'Speak `text` offline (Chinese and English) and insert it as a clip at `at` seconds (default: the cursor) on the track (default: the selected one); what follows moves later, and the clip is selected. `voice` is a voice id (default: the first of the text\'s language), `speed` 0.5 to 2 (default 1), `lang` zh or en (default: from the text). In a document without tracks it goes on a new track named `name` (default "Speech"). The summary gives the word times on the document\'s clock.',
     example: '{"op":"tts","text":"Welcome back.","at":2}',
@@ -86,6 +90,11 @@ export const OP_NOTES: Readonly<Record<AudioOpName, { note: string; example?: st
   setTrack: {
     note: 'Change a track: name, volume (linear, 0 to 2, 1 as recorded), pan (-1 left to 1 right), mute, solo, ducking, colour.',
     example: '{"op":"setTrack","track":"t1","ducking":{"amount":12,"attack":0.05,"release":0.3}}',
+  },
+  setTrackCurve: {
+    note: "Move a track's volume or pan over time (a fade under a voice, a swell, a sweep from left to right) without changing its samples: straight lines between the points, the first and last value holding before and after. The points replace the whole curve, or only the part from `from` to `to`; an empty list removes them. An edit that cuts or moves the track's sound moves its points along.",
+    example:
+      '{"op":"setTrackCurve","track":"t2","param":"volume","points":[{"at":4,"value":0},{"at":5,"value":-15},{"at":12,"value":-15},{"at":14,"value":0}]}',
   },
   compressor: {
     note: 'Compress the range: above `thresholdDb` (default -18 dBFS) the level rises only 1/`ratio` as fast (default 4); the gain reduction follows in `attackMs` (default 10) and recovers in `releaseMs` (default 150); `makeupDb` (default 0) raises it all after. The channels share one gain.',
@@ -176,6 +185,10 @@ export const GROUPS: readonly { name: string; summary: string }[] = [
   { name: 'space', summary: 'reverb, echo' },
   { name: 'channels', summary: 'stereo to mono, swapping left and right, balance' },
   { name: 'labels', summary: 'labels naming points and ranges of the sound' },
-  { name: 'tracks', summary: 'adding, removing and changing tracks: volume, mute, solo, ducking' },
+  {
+    name: 'tracks',
+    summary:
+      'adding, removing and changing tracks: volume, mute, solo, ducking, volume and pan over time',
+  },
   { name: 'info', summary: "the project's tags: title, authors, license, album, date and more" },
 ]

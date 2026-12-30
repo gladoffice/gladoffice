@@ -100,7 +100,7 @@ export async function mountEditor(
   let packaged = false
   if (original) {
     try {
-      if (/\.(musicxml|mxl|midi?|abc)$/i.test(original.name)) {
+      if (/\.(musicxml|mxl|msc[xz]|midi?|abc)$/i.test(original.name)) {
         // the converters load on use, in the import Worker (quality.md, Budgets)
         const { importInWorker } = await import('./import-score')
         const result = await importInWorker(original)
@@ -307,10 +307,18 @@ export async function mountEditor(
       // the export handle (Batch Convert, an agent) has no status line: the words go in the error
       if (silentAudio()) throw new Error(translate(props.strings, 'nothingToPlay'))
       // a new whole percent only
-      let buffer = await player.current(
-        wholePercents((share) => step?.({ progress: share })),
-        signal,
-      )
+      // slow practice never reaches a file: the song is rendered again at its own tempo
+      const full = player.speed === 1 ? player : new Player()
+      let buffer
+      try {
+        if (full !== player) full.render(controller.doc, 0)
+        buffer = await full.current(
+          wholePercents((share) => step?.({ progress: share })),
+          signal,
+        )
+      } finally {
+        if (full !== player) full.dispose()
+      }
       // the reference recording, when File › Export asks for it (music/reference.md, Export)
       const reference = controller.doc.reference
       if (reference && player.referenceMix !== 'score') {

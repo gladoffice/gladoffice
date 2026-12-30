@@ -7,7 +7,7 @@
       "files": [
         "packages/music-core/src/ops/schemas.ts"
       ],
-      "pattern": "^  ([a-z][a-zA-Z0-9]*): z$",
+      "pattern": "^  (?!semitones)([a-z][a-zA-Z0-9]*): (?:z|\\w+Schema,)$",
       "flags": "m",
       "prefix": "op.",
       "min": 41
@@ -380,6 +380,25 @@
       "status": "covered"
     },
     {
+      "id": "music.curves",
+      "surface": "panel",
+      "defined": "apps/music/src/roll/PianoRoll.svelte",
+      "tests": [
+        "apps/music/tests/roll-view.test.ts › the lane under the roll shapes any track, accompaniment too, in the bar the point lies in"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "op.setTrackCurve",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schema-curve.ts",
+      "tests": [
+        "packages/music-core/tests/curves.test.ts › setTrackCurve writes, replaces and removes the points of its bars"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.setSectionMix",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
@@ -462,9 +481,27 @@
       "status": "covered"
     },
     {
+      "id": "op.respellNotes",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schema-staff.ts",
+      "tests": [
+        "packages/music-core/tests/context-spelling.test.ts › names a chromatic note as the notes around it would, each as a keynote"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setTrackTranspose",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schema-staff.ts",
+      "tests": [
+        "packages/music-core/tests/tracks.test.ts › setTrackTranspose shows a part in its written key and moves no note"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.setTrackClef",
       "surface": "ai-op",
-      "defined": "packages/music-core/src/ops/schemas.ts",
+      "defined": "packages/music-core/src/ops/schema-staff.ts",
       "tests": [
         "packages/music-core/tests/tracks.test.ts › setTrackClef sets, clears and rejects a clef"
       ],
@@ -485,6 +522,24 @@
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
         "packages/music-core/tests/lyrics.test.ts › music ops moveNotes moves pitches diatonically and chromatically, spelled in the key"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.addNotesAt",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schemas.ts",
+      "tests": [
+        "packages/music-core/tests/played-notes.test.ts › addNotesAt fills rests and adds to a sounding chord with ties for that pitch only"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.reshapeNotes",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schemas.ts",
+      "tests": [
+        "packages/music-core/tests/played-notes.test.ts › moving a note in time carries its lyric, slur and articulation"
       ],
       "status": "covered"
     },
@@ -1122,6 +1177,42 @@
       "manual": true
     },
     {
+      "id": "toolbar.pianoRoll",
+      "surface": "toolbar",
+      "defined": "apps/music/src/MusicToolbar.svelte",
+      "tests": [
+        "apps/music/tests/roll-view.test.ts › the toggle shows the roll and back with the same selection"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.recordTake",
+      "surface": "toolbar",
+      "defined": "apps/music/src/MusicToolbar.svelte",
+      "tests": [
+        "apps/music/tests/midi-in.test.ts › counts in, writes the take as one undo step and restores the metronome"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.recordGrid",
+      "surface": "toolbar",
+      "defined": "apps/music/src/MusicToolbar.svelte",
+      "tests": [
+        "apps/music/tests/midi-in.test.ts › the take goes to the grid picked beside Record"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.practiceSpeed",
+      "surface": "toolbar",
+      "defined": "apps/music/src/MusicToolbar.svelte",
+      "tests": [
+        "e2e/web/music-midi.spec.ts › the practice speed is picked and the song plays at it"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "palette.moreValues",
       "surface": "palette",
       "defined": "apps/music/src/NotePalette.svelte",
@@ -1221,6 +1312,15 @@
       ],
       "status": "covered",
       "manual": true
+    },
+    {
+      "id": "palette.midiKeyboard",
+      "surface": "palette",
+      "defined": "apps/music/src/NotePalette.svelte",
+      "tests": [
+        "apps/music/tests/midi-in.test.ts › a key writes at the cursor and advances"
+      ],
+      "status": "covered"
     },
     {
       "id": "key.letter",

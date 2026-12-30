@@ -934,12 +934,14 @@ function autoEvents(
           span.start + k * step < part.end - 1e-9;
           k++
         ) {
+          const vel = p.velocities[k % p.velocities.length]!
+          if (!vel) continue
           const order = p.order[k % p.order.length]!
           out.push({
             start: span.start + k * step,
             dur: step,
             pitches: [tones[order % tones.length]!],
-            vel: p.velocities[k % p.velocities.length]!,
+            vel,
             bar: part.bar,
           })
         }

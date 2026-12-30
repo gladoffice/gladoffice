@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 export * from './model'
+export { CURVE_RANGES, type CurveName } from './curves'
+export type { CurvePoint } from '@gladoffice/gladformat/curve'
+export { beatGroup, alignment, meterRests } from './voice-edit'
 export * from './played-track'
 export {
   LYRIC_LANG,
@@ -11,6 +14,7 @@ export {
 } from './lyric-versions'
 export * from './preset-compat'
 export * from './theory'
+export * from './written-key'
 export {
   MAX_BARS,
   MAX_FORM,
@@ -42,7 +46,7 @@ export {
 export {
   MUSIC_OP_NAMES,
   applyMusicOps,
-  loadStretchRhythm,
+  loadLateOps,
   audioTranscribeOp,
   chordNote,
   describeDuration,
@@ -146,6 +150,7 @@ export {
   TRACK_ROLES,
   grandStaffParts,
   trackClef,
+  trackTranspose,
   type DrumPart,
   type TrackRoleName,
 } from './tracks'

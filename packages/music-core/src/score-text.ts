@@ -35,7 +35,7 @@ export function scoreText(doc: MusicDoc, only?: string): string {
       const role = t.kind === 'notes' ? 'notes' : `auto ${t.role}`
       // a kept voice's own parameters, as it plays them (Instrument sounds as data)
       const params = t.instrument.voice ? trackVoice(t).params : effectiveParams(t)
-      return `- ${t.id} "${t.name}" (${role}): ${t.instrument.preset} ${JSON.stringify(params)}; ${mix}${t.pattern ? `; pattern ${writePattern(t.pattern)}` : ''}${t.clef ? `; clef ${t.clef}` : ''}`
+      return `- ${t.id} "${t.name}" (${role}): ${t.instrument.preset} ${JSON.stringify(params)}; ${mix}${t.pattern ? `; pattern ${writePattern(t.pattern)}` : ''}${t.clef ? `; clef ${t.clef}` : ''}${t.transpose ? `; sounds ${t.transpose} semitones from where it is written` : ''}`
     }),
     `Master: ${JSON.stringify(doc.master)}`,
     // docs/spec/music/reference.md

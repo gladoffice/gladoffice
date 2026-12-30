@@ -38,10 +38,10 @@ file, the CLI, MCP and the in-app AI (owner decision, 2026-11-25).
 
 **Versions.** Like `.gladdoc`, `.gladsheet` and the SVG editor, `.gladmusic` uses
 `readVersion` from `@gladoffice/gladformat` ([Versions and extensions](../../format/README.md)).
-`schema` is the major version. This version reads **2.1** (`FILE_MINOR` 1: a track's kept
+`schema` is the major version. This version reads **2.2** (`FILE_MINOR` 2: curves of a track's volume and pan; 2.1: a track's kept
 sound, `instrument.engine` and `instrument.voice`, below; lyric versions; the common metadata
 in `meta`, Song metadata below; a track's `part`) and writes the lowest version that holds the
-song: 2.1 (`"minor": 1`) when a track keeps its sound or names its part or the song has
+song: 2.2 (`"minor": 2`) when a bar has a curve, 2.1 (`"minor": 1`) when a track keeps its sound or names its part or the song has
 `lyrics`, else 2.0 with
 `minor` omitted.
 
@@ -80,7 +80,7 @@ is ignored`, `a title XML cannot hold is refused`.
 
 The envelope has a JSON Schema (2020-12), `gladmusicSchema()` in
 `packages/music-core/src/file-schema.ts`, published at `gladoffice.com/schema/gladmusic.json`
-(the current version) and `schema/gladmusic-2.1.json` (pinned). It checks the envelope's
+(the current version) and `schema/gladmusic-2.2.json` (pinned). It checks the envelope's
 structure and value types; the strings inside are checked by the grammar and the gate. The
 schema is also kept as data in `packages/music-core/src/file-schema.json`
 (`bun run gen:gladmusic-schema`), which the site build publishes: the schema's code reaches
@@ -417,6 +417,23 @@ note by the key and saves it so. An op keeps a name it is given (`setNote`, `ins
 note has for that pitch, else the key's. A move by semitones drops the spelling, and a new key
 drops it in the bars whose key changes.
 
+**Respelling** (2026-12-30). `respellNotes {section?, bar?, toBar?, track?, voice?, byKey?}`
+names the notes that are neither in the bar's scale nor a minor key's raised sixth or seventh
+from their context, in place of the names they had. The chord symbol sounding there decides
+first (B♭7 in D major gives B♭ and A♭). Else each of the notes heard just before and after it, in
+every pitched track, gives the letter the note would have were that one the keynote (C D♭ D E♭ E F
+F♯ G A♭ A B♭ B), and most letters win; a semitone step of its own voice weighs in: up to the next
+note or down from the one before asks for a sharp, the other way round for a flat. In 181 classical
+pieces of the library whose names are the score's, 88 % of the chromatic notes get the score's name;
+the key's side alone gives 82 %. Never a double accidental; a tied note keeps the name it began
+with, over a bar line past the bars named too; a name the user gave one of the key's own notes
+stays. `byKey: true` gives the key's own names again. Drum tracks are left out. A MIDI import and a
+hummed or recorded melody, whose notes come without names, are named so. Nothing else respells: opening, drawing, saving, MusicXML, ABC and the other ops keep the names there
+are, so `addNotesAt` and a MIDI keyboard still write the key's own name beside notes the user
+has named. In the editor the bar menu's "Respell accidentals" does it for the menu's bar, or
+the selected bars when it is one of them, in every notes track.
+Tests: `context-spelling.test.ts`.
+
 Steps and ornaments go from the letter the note is written on, the key's or its own: in D
 minor C♯ a diatonic step up is D♯ (its offset from the key signature kept), a trill on C♯ goes
 to D and a mordent to B♭; in B♭ major a kept F♯ steps up to G♯, a name it keeps too, and its
@@ -521,17 +538,17 @@ first notes track; `voice` (1 or 2) to 1, and `note` counts the events of that v
 (rests and grace notes count). A pitch is a MIDI number or a note name (`"F#5"`); a
 duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4.."`.
 
-| Group      | Ops                                                                                                                                                                      |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| notes      | `setBarNotes`, `setNote`, `insertNote`, `deleteNote`, `transpose`, `moveNotes`, `addTuplet`, `removeTuplet`, `insertGrace`, `deleteVoice`                                |
-| expression | `setExpression` (dynamic, hairpin, pedal, articulations of an event)                                                                                                     |
-| lyrics     | `setLyric`, `setLyrics`, `addLyricVersion`, `renameLyricVersion`, `deleteLyricVersion`, `selectLyricVersion`                                                             |
-| clipboard  | `paste`, `deleteNotes`, `clearBars`                                                                                                                                      |
-| harmony    | `setChord` (validated with tonal, root and slash bass written in upper case: "am" is stored as "Am"; `null` removes), `harmonize`                                        |
-| structure  | `setBar` (key, time, tempo, ramp, repeats, ending), `addBar`, `deleteBar`, `duplicateBar`, `addSection`, `renameSection`, `deleteSection`, `duplicateSection`, `setForm` |
-| tracks     | `addTrack`, `deleteTrack`, `duplicateTrack`, `moveTrack`, `setTrackName`, `freezeTrack`                                                                                  |
-| sound      | `setTrackInstrument`, `setTrackMix`, `setSectionMix`, `setTrackPattern`, `setAccompanimentStyle`, `setMaster`                                                            |
-| song       | `setGlobal` (bpm, key, time signature), `setMeta`, `transposePiece`, `stretchRhythm`                                                                                     |
+| Group      | Ops                                                                                                                                                                                     |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| notes      | `setBarNotes`, `setNote`, `insertNote`, `deleteNote`, `transpose`, `moveNotes`, `addNotesAt`, `reshapeNotes`, `respellNotes`, `addTuplet`, `removeTuplet`, `insertGrace`, `deleteVoice` |
+| expression | `setExpression` (dynamic, hairpin, pedal, articulations of an event)                                                                                                                    |
+| lyrics     | `setLyric`, `setLyrics`, `addLyricVersion`, `renameLyricVersion`, `deleteLyricVersion`, `selectLyricVersion`                                                                            |
+| clipboard  | `paste`, `deleteNotes`, `clearBars`                                                                                                                                                     |
+| harmony    | `setChord` (validated with tonal, root and slash bass written in upper case: "am" is stored as "Am"; `null` removes), `harmonize`                                                       |
+| structure  | `setBar` (key, time, tempo, ramp, repeats, ending), `addBar`, `deleteBar`, `duplicateBar`, `addSection`, `renameSection`, `deleteSection`, `duplicateSection`, `setForm`                |
+| tracks     | `addTrack`, `deleteTrack`, `duplicateTrack`, `moveTrack`, `setTrackName`, `freezeTrack`                                                                                                 |
+| sound      | `setTrackInstrument`, `setTrackMix`, `setSectionMix`, `setTrackPattern`, `setAccompanimentStyle`, `setMaster`                                                                           |
+| song       | `setGlobal` (bpm, key, time signature), `setMeta`, `transposePiece`, `stretchRhythm`                                                                                                    |
 
 - Lyric versions (owner decision, 2026-12-03; File format › Lyric versions):
   `addLyricVersion {lang, name?, id?, copyFrom?}` adds a version (its id `id`, else its
@@ -707,6 +724,12 @@ trem?, orn?, tech?, ottava?, words?, rehearsal?, soundLevel?}`: `null` removes a
   `none` silences every auto track there (`null` overrides) instead of deleting it; a
   style for the section lifts those silences (editor.md, Accompaniment styles › One
   section).
+- `setTrackCurve {track, param, section, bar, toBar?, points: [{bar?, at?, value}]}` (2026-12-30)
+  sets the points of a track's `volume` or `pan` curve (Score model, Curves) in bars `bar` to
+  `toBar`: all their points are replaced, `[]` removes them. A point's `bar` is the op's by
+  default, `at` its tick in the bar (0). Refused, with nothing changed: a value outside −60 to 12
+  dB or −1 to 1, a tick past the bar's end, two points at one tick, a bar outside the span, more
+  than 256 points in a bar.
 - `setSectionMix {section, track?, gainDb?, mute?, cutTails?}` sets a track's level and mute in one
   section (Score model, Section mix): `gainDb` −24 to +12 dB, added to the track's level,
   `0` removes it; `mute: false` removes the mute; at least one of the three is given.
@@ -740,6 +763,20 @@ when it is deleted, duplicated or frozen`; (`packages/music-core/tests/synth.tes
   (`packages/music-core/tests/file.test.ts`): `a section mix names known tracks`.
 - `setNote`'s `blend` (`true` or `false`) makes a chord sound as one voice (Lyrics and
   blended chords); a note without a chord cannot blend.
+- `addNotesAt {section, track?, voice?, notes: [{bar, at, pitch, ticks, vel?}]}`
+  writes sounding notes from tick `at` in a bar (48 per quarter). `reshapeNotes
+{section, track?, notes: [{bar, note, voice?, pitch?}], moveTicks?, semitones?,
+lengthen?, vel?, remove?}` edits each selected chain once, all pitches when
+  unspecified. Give at least one change, with `remove` alone. Both take 1–2000
+  entries. `playedNotes` follows ties per pitch and voice within a section, skipping
+  grace notes. Overlapping pitches share a stem and tie independently across cuts
+  and bars. A new attack of the same pitch replaces the overlap and the old tail.
+  Moves carry the note's marks and preceding graces, leaving shared marks on a
+  surviving chord. Use at least 3 ticks and the 64th grid or existing event
+  boundaries. Tuplet events cannot be split. Tests in `played-notes.test.ts`
+  include `a tied chain across bar lines is one played note`, `addNotesAt fills rests and adds to a sounding chord with ties for that pitch only`,
+  `moving a note in time carries its lyric, slur and articulation` and
+  `seeded time edits agree with a list of sounding notes`.
 - `moveNotes {section, notes: [{bar, note, voice?}], track?, steps? | semitones?,
 ticks?}` is the drag of selected notes: `steps` moves each note diatonically in its
   bar's key and `semitones` chromatically (with its chord, tie list and ornament
@@ -910,15 +947,16 @@ halving after doubling gives the song back`.
 
 ## Tracks
 
-| Op               | Fields                                                      | What                                                                         |
-| ---------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `addTrack`       | `kind?`, `role?`, `drum?`, `preset?`, `name?`, `id?`, `at?` | add a notes track (default) or an auto track                                 |
-| `deleteTrack`    | `track`                                                     | remove it with its notes and pattern overrides                               |
-| `duplicateTrack` | `track`, `name?`                                            | copy it right after itself: notes, overrides, instrument, mix and extensions |
-| `moveTrack`      | `track`, `to`                                               | move it to 1-based place `to` in the track list                              |
-| `setTrackName`   | `track`, `name`                                             | rename it; its id, notes and sound stay                                      |
-| `setTrackClef`   | `track`, `clef` (`null`: chosen again)                      | the clef its staff shows: treble, bass, alto or tenor                        |
-| `freezeTrack`    | `track`                                                     | turn an auto track into a notes track that sounds the same                   |
+| Op                  | Fields                                                      | What                                                                         |
+| ------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `addTrack`          | `kind?`, `role?`, `drum?`, `preset?`, `name?`, `id?`, `at?` | add a notes track (default) or an auto track                                 |
+| `deleteTrack`       | `track`                                                     | remove it with its notes and pattern overrides                               |
+| `duplicateTrack`    | `track`, `name?`                                            | copy it right after itself: notes, overrides, instrument, mix and extensions |
+| `moveTrack`         | `track`, `to`                                               | move it to 1-based place `to` in the track list                              |
+| `setTrackName`      | `track`, `name`                                             | rename it; its id, notes and sound stay                                      |
+| `setTrackClef`      | `track`, `clef` (`null`: chosen again)                      | the clef its staff shows: treble, bass, alto or tenor                        |
+| `setTrackTranspose` | `track`, `semitones` (`null` or 0: as it sounds)            | the key its player reads: the staff and MusicXML move, no pitch does         |
+| `freezeTrack`       | `track`                                                     | turn an auto track into a notes track that sounds the same                   |
 
 - **Defaults.** `role` is `melody` (notes tracks only, the default), `pad`, `arp`, `bass`
   or `drums`; `drum` picks a kit part, `kick` (default), `snare` or `hat`. A new track
@@ -939,6 +977,23 @@ halving after doubling gives the song back`.
   (MusicXML `part-name`, the MIDI track name, ABC `V:` names) use it, and the editor shows
   it as typed. Only the names new scores and the library give their tracks are shown
   translated (Tracks in the panel, Track names).
+- **Written key** (2026-12-30). A notes track may say how far it sounds from where it is
+  written: `transpose`, in semitones, as MusicXML counts it (a B♭ clarinet -2, a horn in F
+  -7, a guitar -12; -36 to 36, never 0, absent = written as it sounds). The notes, the
+  chord symbols and the song's key stay stored as they sound, so playback, the piano
+  roll, MIDI and every other op are unchanged. Only the staff changes: its key signature
+  is the song's key moved by `-transpose` (`transposeKey`, the fewest accidentals; a move
+  by whole octaves keeps the key), and each note moves by as many fifths as the key, from
+  the name it has in the song's key, so a part agrees with the other staves about what is
+  a sharp and what is a flat. The clef is chosen from the written notes. What names a note
+  beside the staff (the status line, the dragged note's label, the letters A to G) uses
+  the written name; the piano roll shows and takes notes as they sound. Chord symbols
+  belong to the whole song, so the editor shows them as they sound; a printed score (PDF,
+  PNG, SVG) whose every staff has one written key writes them in it.
+  `setTrackTranspose {track, semitones}` sets it (`null` or 0: as it sounds); an auto track
+  or a drum voice's track is rejected. MusicXML writes `<transpose>` with the written key,
+  notes and chord symbols, and reads them back; an import keeps a part's own `transpose`.
+  The file is a 2.2 file. Size budget: 250 lines without tests.
 - **Clef** (owner decision #5, M-N2, 2026-11-14). A notes track's staff shows the
   treble, bass, alto or tenor clef its `clef` names. Without one the clef is chosen
   (`trackClef` in `packages/music-core/src/tracks.ts`): the bass clef when most of its

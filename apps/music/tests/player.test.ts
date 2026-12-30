@@ -39,6 +39,9 @@ class TestAudioContext {
   state = 'suspended'
   currentTime = 0
   sampleRate = 44_100
+  getOutputTimestamp() {
+    return { contextTime: 1, performanceTime: performance.now() }
+  }
   destination = {}
   resume() {
     return resume()
@@ -123,6 +126,23 @@ describe('music player sound measurements', () => {
     expect(await second).toEqual({ lufs: -20 })
   })
 
+  it('measures the song at its own tempo while slow practice is on', async () => {
+    const { subject, worker } = await ready()
+    await subject.setSpeed(0.5)
+    const sound = subject.measure()
+    await vi.runOnlyPendingTimersAsync()
+    const own = RenderWorker.latest
+    expect(own).not.toBe(worker)
+    expect(own.requests.at(-1)!.doc.global.bpm).toBe(score().global.bpm)
+    const post = vi.spyOn(own, 'postMessage')
+    own.settle()
+    await vi.waitFor(() =>
+      expect(post).toHaveBeenCalledWith(expect.objectContaining({ type: 'measure', id: 1 })),
+    )
+    own.reply({ id: 1, kind: 'sound', sound: figures })
+    expect(await sound).toEqual(figures)
+  })
+
   it('Stop ends the wait and keeps the figures for the next call; a failed one starts again', async () => {
     const { subject, worker, post, asked } = await ready()
     const stop = new AbortController()
@@ -147,6 +167,23 @@ describe('music player sound measurements', () => {
     subject.dispose()
     expect(await closed).toBe('The music player is closed.')
   })
+})
+
+it('the heard position counts back through the count-in on the clock of events', async () => {
+  const subject = player()
+  subject.setMetronome({ on: false, countIn: 1 })
+  expect(subject.positionAt(performance.now())).toBeNull()
+  subject.render(score(), 0)
+  const playing = subject.play()
+  await vi.runOnlyPendingTimersAsync()
+  RenderWorker.latest.settle()
+  await playing
+  const now = performance.now()
+  // the output is 1 s into the context's clock now: one bar of count-in is not over yet
+  const position = subject.positionAt(now)!
+  expect(position).toBeLessThan(0)
+  expect(subject.positionAt(now + 250)).toBeCloseTo(position + 0.25)
+  expect(subject.positionAt(now + 1000 * (1 - position))).toBeCloseTo(1)
 })
 
 describe('music player render failures', () => {

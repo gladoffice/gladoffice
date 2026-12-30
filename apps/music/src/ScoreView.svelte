@@ -7,7 +7,8 @@
     arrange,
     byline,
     diatonicStep,
-    pitchName,
+    writtenKey,
+    writtenName,
     type ChordSlot,
     type Duration,
     type Issue,
@@ -19,7 +20,7 @@
   import { layoutScore } from './full-score'
   import { COARSE_HEADER, cursorX, lowerStaves, tickAtX, type LaidSystem } from './layout'
   import { chordTop, nameTop } from './score-labels'
-  import { displayBars, playbackAt, secondsAtBar, type BarRange } from './loop'
+  import { displayBars, inRange, playbackAt, secondsAtBar, type BarRange } from './loop'
   import type { DrawnBar, DrawnEvent, DrawnStaff } from './notation'
   import { formatIssue, trackName } from './names'
   import type { Player } from './player.svelte'
@@ -162,8 +163,6 @@
       return first
     })
   })
-  const inRange = (range: BarRange | null, index: number) =>
-    !!range && index >= range.from && index <= range.to
   /** a drag along the bar-number strip selects the bars it crosses */
   let dragging = false
   /** each system's drawn bars, once drawn */
@@ -483,7 +482,8 @@
       return preset ? drumPitch(preset) : 38
     }
     // from the clef's top line (F5 treble, A3 bass, G4 alto, E4 tenor)
-    return Math.max(0, Math.min(127, staffStepPitch(staff.clef, stepAt(staff, y), bar.key)))
+    const read = staffStepPitch(staff.clef, stepAt(staff, y), writtenKey(bar.key, staff.transpose))
+    return Math.max(0, Math.min(127, read + (staff.transpose ?? 0)))
   }
 
   function slotAt(bar: DrawnBar, staff: DrawnStaff, x: number): Slot | undefined {
@@ -615,7 +615,7 @@
       top: staff.top,
       half: halfSpace(staff),
       step,
-      label: pitchName(pitch, bar.key),
+      label: writtenName(pitch, bar.key, staff.transpose),
       dur,
     }
   }

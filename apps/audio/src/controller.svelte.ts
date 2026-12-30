@@ -16,7 +16,6 @@ import {
 import {
   applyAudioOpsSync,
   prepareAudioOps,
-  timing,
   type AudioOpEnv,
   type AudioOpModules,
   type AudioOpsResult,
@@ -36,6 +35,7 @@ import {
   cancelled,
   HeardMix,
   PREVIEW,
+  scoreAt,
   speechOp,
   takeOps,
   taskText,
@@ -100,6 +100,8 @@ export class AudioController {
   player = new Player()
   /** the shell's library opener (EditorContext.openLibrary), when the host has one */
   openLibrary: EditorContext['openLibrary']
+  /** the shell's linked tabs, when the host has them */
+  openLinked: EditorContext['openLinked']
   /** plays a sound effect's preview, apart from the transport */
   #audition = new Player()
   #recording: Recording | undefined
@@ -218,8 +220,8 @@ export class AudioController {
   }
 
   /** ops with all they need at hand, as one undo step; false when one failed */
-  #do(ops: Record<string, unknown>[], modules?: AudioOpModules): boolean {
-    return !('failure' in this.#took(applyAudioOpsSync(this.doc, ops, this.#env(), modules)))
+  #do(ops: Record<string, unknown>[], modules?: AudioOpModules, env = this.#env()): boolean {
+    return !('failure' in this.#took(applyAudioOpsSync(this.doc, ops, env, modules)))
   }
 
   /** ops that need no code or file loaded (the edit commands); false when one failed */
@@ -411,7 +413,7 @@ export class AudioController {
 
   /** a file decoded to the document's rate and channel count; "Decoding…" with Cancel, or
    * without it for a recording, which must not be lost */
-  async #load(file: Blob, cancellable = true): Promise<Channels | undefined> {
+  async load(file: Blob, cancellable = true): Promise<Channels | undefined> {
     this.message = ''
     let bytes = new Uint8Array()
     // out of the first open (docs/spec/audio.md, Budgets)
@@ -426,32 +428,7 @@ export class AudioController {
           bytes = new Uint8Array(await file.arrayBuffer())
           signal.throwIfAborted()
           const decoded = await decoder.decodeAudio(bytes, { signal })
-          signal.throwIfAborted()
-          // read before the decoded buffers move to the encode Worker
-          const source = {
-            rate: decoded.sampleRate,
-            channels: decoded.channels.length,
-            frames: decoded.channels[0]?.length ?? 0,
-          }
-          const { prepare } = await import('./encode/save')
-          const channels = await prepare(
-            decoded.channels,
-            decoded.sampleRate,
-            this.doc.channelCount,
-            this.rate,
-            signal,
-          )
-          // a project keeps the file's own bytes when its reader takes them back the same
-          // (docs/format/gladaudio.md, Media), judged by the bytes, never the name; a
-          // project's mix and a video's sound are written as render sources
-          const name = (file as File).name ?? ''
-          if (!decoded.mixed)
-            (await import('@gladoffice/audio-core/source-keep')).keepImported(channels, {
-              bytes,
-              ...source,
-              ...(name ? { name } : { origin: 'recording' }),
-            })
-          return channels
+          return decoder.fitImported(decoded, bytes, (file as File).name ?? '', this.doc, signal)
         },
         cancellable,
       )
@@ -472,7 +449,7 @@ export class AudioController {
   /** Join: a file after the end of the selected track */
   async join(): Promise<void> {
     const file = await this.pickFile()
-    const channels = file && (await this.#load(file))
+    const channels = file && (await this.load(file))
     if (channels)
       this.#run([{ op: 'join', track: this.selection.track, file: file.name }], {
         files: new Map([[file.name, channels]]),
@@ -494,7 +471,7 @@ export class AudioController {
 
   async importAudio(): Promise<void> {
     const file = await this.pickFile()
-    const channels = file && (await this.#load(file))
+    const channels = file && (await this.load(file))
     if (!channels) return
     const name = [...file.name.replace(/\.[^.]+$/, '')].slice(0, LIMITS.trackName).join('')
     this.#newTrack(name, channels, this.selection.start)
@@ -574,22 +551,29 @@ export class AudioController {
     this.#run([{ op: 'removeTrack', track: id }])
   }
 
+  /** the score at the cursor, in a linked Music tab (docs/spec/audio.md, Score tracks) */
+  async editScore(): Promise<void> {
+    const source = scoreAt(this.doc, this.selection)
+    if (source && this.openLinked)
+      (await import('./score')).openLinkedScore(this.openLinked, this, source)
+  }
+
+  /** every clip of `old` plays `next`, one undo step */
+  replaceSource(old: Channels, next: Channels): void {
+    this.stop()
+    this.doc.replaceSource(old, next)
+    this.#changed()
+  }
+
   setTrack(id: string, patch: TrackPatch): void {
+    const ducking = 'ducking' in patch ? { ducking: patch.ducking ?? null } : {}
+    this.trackOp({ op: 'setTrack', track: id, ...patch, ...ducking })
+  }
+
+  /** an op on a track's place in the mix, heard at once */
+  trackOp(op: object): void {
     const playing = this.playing
-    this.#took(
-      applyAudioOpsSync(
-        this.doc,
-        [
-          {
-            op: 'setTrack',
-            track: id,
-            ...patch,
-            ...('ducking' in patch ? { ducking: patch.ducking ?? null } : {}),
-          },
-        ],
-        this.#env(),
-      ),
-    )
+    this.#took(applyAudioOpsSync(this.doc, [op], this.#env()))
     if (playing) void this.play()
   }
 
@@ -612,31 +596,31 @@ export class AudioController {
     this.stop()
     this.message = ''
     const op = effectOp(effect, values)
+    const env = () => this.#env({ selection: { track, start: a, end: b } })
     const clips = () => this.doc.tracks.find((t) => t.id === track)?.clips
     const before = clips()
     try {
-      const out = await this.runTask(
+      const { ops, modules } = await this.runTask(
         () => this.t('applyingEffect', { effect: this.t(effect.id) }),
-        async (signal, progress) =>
-          (await effectRun()).runEffect(
-            {
-              part: this.doc.renderTrack(track, a, b),
-              rate: this.rate,
-              op,
-              ...(this.noiseProfile ? { noiseProfile: this.noiseProfile } : {}),
-            },
-            { signal, progress },
-          ),
+        async (signal, progress) => {
+          const batch = await prepareAudioOps([op], env())
+          if ('failure' in batch) throw new Error(batch.failure.error)
+          const job = {
+            part: this.doc.renderTrack(track, a, b),
+            rate: this.rate,
+            op,
+            ...(this.noiseProfile ? { noiseProfile: this.noiseProfile } : {}),
+          }
+          const made = await (await effectRun()).runEffect(job, { signal, progress })
+          return { ops: batch.ops, modules: { ...batch.modules, made } }
+        },
       )
       // Undo, Cut or Paste meanwhile: the result fits no part of the track any more
       if (clips() !== before) {
         this.message = this.t('effectOutdated', { effect: this.t(effect.id) })
         return false
       }
-      this.doc.replace(track, a, b, out, timing(op.op))
-      this.#changed()
-      this.select({ track, start: a, end: a + (out[0]?.length ?? 0) })
-      return true
+      return this.#do(ops, modules, env())
     } catch (error) {
       if (!cancelled(error)) this.message = error instanceof Error ? error.message : String(error)
       return false
@@ -942,7 +926,7 @@ export class AudioController {
       this.recordWaits = true
       clearInterval(this.#clock)
       const take = await recording.stop()
-      const channels = await this.#load(take, false)
+      const channels = await this.load(take, false)
       const kept = !!channels && this.#recorded(channels)
       await this.onTake?.(false, kept ? undefined : take)
       this.recordWaits = false

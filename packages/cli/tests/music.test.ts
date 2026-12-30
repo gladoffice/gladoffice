@@ -373,7 +373,7 @@ describe('music command', () => {
     const dir = tempDir()
     const path = await song(dir)
     const file = JSON.parse(readFileSync(path, 'utf8'))
-    file.minor = 2
+    file.minor = 9
     file.sections[0].bars[0].glow = 'C4/4'
     writeFileSync(path, JSON.stringify(file, null, 2))
     const before = readFileSync(path, 'utf8')
