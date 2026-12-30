@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="260" viewBox="0 0 320 260" data-name="Gallery shapes">
+  <metadata>
+    <gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1">
+{
+  "format": "glad-svg",
+  "schema": 1,
+  "minor": 1,
+  "id": "gallery-shapes",
+  "name": "Gallery shapes",
+  "background": "#ffffff",
+  "duration": 3000,
+  "fps": 30,
+  "height": 260,
+  "width": 320,
+  "nodes": {
+    "arc": {
+      "id": "arc",
+      "type": "shape",
+      "name": "Arc",
+      "d": "M30 0C46.57 0 60 20.15 60 45",
+      "fill": {"kind": "none"},
+      "height": 90,
+      "locked": false,
+      "opacity": 1,
+      "shapeId": "prst:arc",
+      "stroke": {
+        "cap": "round",
+        "dash": [],
+        "dashOffset": 0,
+        "join": "round",
+        "paint": {"color": "#171a21", "kind": "solid"},
+        "width": 2
+      },
+      "transform": {
+        "anchorX": 30,
+        "anchorY": 45,
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "x": 150,
+        "y": 150
+      },
+      "visible": true,
+      "width": 60
+    },
+    "arrow": {
+      "id": "arrow",
+      "type": "shape",
+      "name": "Arrow right",
+      "adjust": {"adj1": 35000, "adj2": 50000},
+      "d": "M0 26L100 26L100 0L140 40L100 80L100 54L0 54Z",
+      "fill": {"color": "#3060c0", "kind": "solid"},
+      "height": 80,
+      "locked": false,
+      "opacity": 1,
+      "shapeId": "arrow-right",
+      "stroke": null,
+      "transform": {
+        "anchorX": 70,
+        "anchorY": 40,
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "x": 150,
+        "y": 30
+      },
+      "visible": true,
+      "width": 140
+    },
+    "ring": {
+      "id": "ring",
+      "type": "shape",
+      "name": "Ring",
+      "attrs": {"fill-rule": "evenodd"},
+      "d": "M45 0A45 45 0 1 1 45 90A45 45 0 1 1 45 0ZM45 19.8A25.2 25.2 0 1 0 45 70.2A25.2 25.2 0 1 0 45 19.8Z",
+      "fill": {"color": "#209060", "kind": "solid"},
+      "height": 90,
+      "locked": false,
+      "opacity": 1,
+      "shapeId": "ring",
+      "stroke": null,
+      "transform": {
+        "anchorX": 45,
+        "anchorY": 45,
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "x": 20,
+        "y": 150
+      },
+      "visible": true,
+      "width": 90
+    },
+    "star": {
+      "id": "star",
+      "type": "shape",
+      "name": "Star",
+      "d": "M50 0L63.96 30.79L97.55 34.55L72.59 57.34L79.39 90.45L50 73.75L20.61 90.45L27.41 57.34L2.45 34.55L36.04 30.79Z",
+      "fill": {"color": "#e0a030", "kind": "solid"},
+      "height": 100,
+      "locked": false,
+      "opacity": 1,
+      "shapeId": "star-5",
+      "stroke": null,
+      "transform": {
+        "anchorX": 50,
+        "anchorY": 50,
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "x": 20,
+        "y": 20
+      },
+      "visible": true,
+      "width": 100
+    }
+  },
+  "rootIds": [
+    "star",
+    "arrow",
+    "ring",
+    "arc"
+  ],
+  "tracks": []
+}
+    </gladoffice:svg>
+  </metadata>
+  <rect data-artboard-background="" width="320" height="260" fill="#ffffff"/>
+  <path data-name="Star" transform="translate(20 20)" fill="#e0a030" d="M50 0L63.96 30.79L97.55 34.55L72.59 57.34L79.39 90.45L50 73.75L20.61 90.45L27.41 57.34L2.45 34.55L36.04 30.79Z" data-gladoffice-shape="star-5" data-gladoffice-shape-size="100 100"/>
+  <path data-name="Arrow right" transform="translate(150 30)" fill="#3060c0" d="M0 26L100 26L100 0L140 40L100 80L100 54L0 54Z" data-gladoffice-shape="arrow-right" data-gladoffice-shape-size="140 80" data-gladoffice-shape-adjust="adj1=35000;adj2=50000"/>
+  <path data-name="Ring" transform="translate(20 150)" fill="#209060" d="M45 0A45 45 0 1 1 45 90A45 45 0 1 1 45 0ZM45 19.8A25.2 25.2 0 1 0 45 70.2A25.2 25.2 0 1 0 45 19.8Z" data-gladoffice-shape="ring" data-gladoffice-shape-size="90 90" fill-rule="evenodd"/>
+  <path data-name="Arc" transform="translate(150 150)" fill="none" stroke="#171a21" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M30 0C46.57 0 60 20.15 60 45" data-gladoffice-shape="prst:arc" data-gladoffice-shape-size="60 90"/>
+</svg>
