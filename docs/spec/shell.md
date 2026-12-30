@@ -5851,7 +5851,8 @@ shell library's insert address` (`apps/svg/src/components/MenuBar/MenuBar.svelte
   the number alone, the caret never enters the unit and typing never changes it (a press on
   the unit lands in the field's end, the caret after the number).
   The slider shows, in a popover under the field kept in the window (`dropdownOf`, Menus
-  stay in the window), whenever the focus is in the component (the number, the slider, the
+  stay in the window), and above it where it would lie on a dialog's buttons (`the slider never
+covers the buttons of its dialog`), whenever the focus is in the component (the number, the slider, the
   arrow) and hides when the focus leaves it or on a press outside. Showing it never moves the
   focus: it stays in the number, so typing works at once. Escape hides it and keeps (or
   gives back) the focus in the number, and goes no further (it never closes a dialog around
