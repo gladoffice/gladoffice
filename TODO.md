@@ -1936,7 +1936,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] huashu-design ideas: appearance ledger, template-tic warnings, directions first, brand kit (2026-10-23)
 - [ ] Motion leftovers: `descend`, `axis-wave`, the material effects not yet made, each batch's "kept" items (2026-10-22) — spec: docs/spec/motion.md
 - [ ] Interface motion guidelines, break-ui stress tests, a checklist of phone details (2026-10-20)
-- [ ] Slides by an outside AI: `addBlock`, several layout sets, an AI editing mask (the local ops file exists: `gladoffice slides apply --ops`) (2026-10-23)
+- [ ] Slides by an outside AI, two points left of the list of 2026-10-23: (1) several layouts for one page role in a template (three, four or five items), chosen by the number of items; it needs new template pages. (2) While a batch of the agent's ops runs, a veil over the canvas that says so and has Stop, with editing locked for that time only; a new visible control, so its look is decided first. Done since: the ops file (`gladoffice slides apply --ops`), and `addBlock`, whose blocks `addSmartArt` makes in one call, in the theme's colours and editable (lists, processes, chevrons, cycles, matrices, with levels), in Design, Slides, Docs, the CLI and MCP (checked 2026-12-31)
 - [ ] AI: a sandboxed script tool, an intent step, generated pictures, real provider limits (2026-10-17) — spec: docs/spec/ai.md
 - [ ] `window.gladoffice` page API, after a security review (2026-10-23) — spec: docs/spec/architecture.md#build-and-hosting
 - [ ] Annotate for AI: the PDF editor (2026-10-23)
