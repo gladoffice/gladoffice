@@ -13,6 +13,7 @@ export default {
   empty: 'Tệp nén này trống.',
   noMatch: 'Không có mục nào khớp.',
   tooLarge: 'Quá lớn để giải nén',
+  unpacking: 'Unpacking {name}…',
   extracting: 'Đang giải nén {done}/{total}…',
   extracted: '{count, plural, other {Đã giải nén # tệp.}}',
   encrypted: 'Tệp nén này đã được mã hóa và không thể mở.',

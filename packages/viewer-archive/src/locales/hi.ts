@@ -13,6 +13,7 @@ export default {
   empty: 'यह आर्काइव खाली है।',
   noMatch: 'कोई प्रविष्टि मेल नहीं खाती।',
   tooLarge: 'निकालने के लिए बहुत बड़ा',
+  unpacking: 'Unpacking {name}…',
   extracting: '{total} में से {done} निकाले जा रहे हैं…',
   extracted: '{count, plural, one {# फ़ाइल निकाली गई।} other {# फ़ाइलें निकाली गईं।}}',
   encrypted: 'यह आर्काइव एन्क्रिप्टेड है और खोला नहीं जा सकता।',

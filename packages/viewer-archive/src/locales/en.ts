@@ -13,6 +13,7 @@ export const en = {
   empty: 'This archive is empty.',
   noMatch: 'No entries match.',
   tooLarge: 'Too large to unpack',
+  unpacking: 'Unpacking {name}…',
   extracting: 'Extracting {done} of {total}…',
   extracted: '{count, plural, one {# file extracted.} other {# files extracted.}}',
   encrypted: 'This archive is encrypted and cannot be opened.',

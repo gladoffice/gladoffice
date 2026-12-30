@@ -39,10 +39,25 @@ export async function openArchive(file: OfficeFile, context: EditorContext): Pro
     throw error
   }
 
+  /** Runs `work`; when that takes long, the status names what is being unpacked meanwhile. */
+  async function unpacking<T>(name: string, work: Promise<T>): Promise<T> {
+    let shown = ''
+    const timer = setTimeout(
+      () => (props.status = shown = text(strings, lang, 'unpacking', { name })),
+      300,
+    )
+    try {
+      return await work
+    } finally {
+      clearTimeout(timer)
+      if (shown && props.status === shown) props.status = ''
+    }
+  }
+
   async function open(entry: Entry) {
     try {
       const name = safePath(entry.path).pop() ?? entry.path
-      const bytes = await entry.read()
+      const bytes = await unpacking(name, entry.read())
       // the archive can be closed while a large entry unpacks
       if (host) context.openNew?.(officeFile(name, bytes, entry.modified?.getTime()))
     } catch (error) {
@@ -84,9 +99,9 @@ export async function openArchive(file: OfficeFile, context: EditorContext): Pro
           .filter(Boolean)
           .join(' ')
       } else if (files.length === 1) {
-        await context.exportFile(await entryFile(files[0]!))
+        await context.exportFile(await unpacking(files[0]!.path, entryFile(files[0]!)))
       } else {
-        const { bytes, skipped } = await zipOf(files)
+        const { bytes, skipped } = await unpacking(file.name, zipOf(files))
         props.status = skippedNote(skipped)
         await context.exportFile(officeFile(`${stem(file.name)}.zip`, bytes))
       }

@@ -586,7 +586,9 @@ shows`).
 - Unpacking and packing run in slices (quality.md, Long tasks yield), so the window answers
   while a large entry opens or a zip is written: `a large LZMA 7z entry unpacks a step at a
 time, once for two readers`, `a large zip entry unpacks a step at a time`, `Save As ZIP packs
-a step at a time and keeps the dates` (`slices.test.ts`). An archive closed meanwhile opens
+a step at a time and keeps the dates` (`slices.test.ts`). When that takes longer than
+  300 ms, the status line says which entry is being unpacked (`the status names an entry that
+takes long to unpack until it opens`). An archive closed meanwhile opens
   nothing: `an entry still unpacking when its archive closes opens nothing`. Small entries,
   which an archive can hold by the thousand, go in one step without a stream of their own
   (`small entries are unpacked and packed without a stream each`), and a 7z folder that

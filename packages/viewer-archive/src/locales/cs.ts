@@ -13,6 +13,7 @@ export default {
   empty: 'Tento archiv je prázdný.',
   noMatch: 'Žádné položky neodpovídají.',
   tooLarge: 'Příliš velké k rozbalení',
+  unpacking: 'Unpacking {name}…',
   extracting: 'Rozbalování {done} z {total}…',
   extracted:
     '{count, plural, one {Rozbalen # soubor.} few {Rozbaleny # soubory.} many {Rozbaleno # souboru.} other {Rozbaleno # souborů.}}',
