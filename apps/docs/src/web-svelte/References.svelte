@@ -10,10 +10,10 @@
     updateReferencesToc,
     insertReferenceCitation,
     insertReferencesBibliography,
-    insertReferenceCaption,
     insertReferenceIndexMark,
     insertReferencesIndex,
   } from '@gladoffice/docs-core/editor/references'
+  import { insertReferenceCaption } from '@gladoffice/docs-core/editor/insert-caption'
   import { closeMenuOnEscape, keepDocumentFocus } from '../renderer/ribbon-focus'
   import type { ReferencesProps } from './references-props'
   import Icon from './ReferencesIcon.svelte'

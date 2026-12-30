@@ -22,10 +22,10 @@ import {
   svgPictureAttrsFor,
 } from '@gladoffice/docs-core/editor/image-actions'
 import {
-  insertReferenceCaption,
   insertReferenceCitation,
   insertReferencesToc,
 } from '@gladoffice/docs-core/editor/references'
+import { insertReferenceCaption } from '@gladoffice/docs-core/editor/insert-caption'
 import { setPictureAttrs } from '@gladoffice/docs-core/editor/run-picture'
 import { insertHfInstrField } from '@gladoffice/docs-core/editor/hf-editor'
 import { insertColumnBreak, insertPageBreak } from '@gladoffice/docs-core/editor/page-break'

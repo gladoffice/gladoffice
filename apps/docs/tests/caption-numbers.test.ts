@@ -4,7 +4,7 @@ import type { Editor } from '@tiptap/core'
 import { expect, it } from 'vitest'
 import { type Block, parseDocx } from '@gladoffice/docx-engine'
 import { renumberCaptions } from '@gladoffice/docs-core/editor/caption-numbers'
-import { insertReferenceCaption } from '@gladoffice/docs-core/editor/references'
+import { insertReferenceCaption } from '@gladoffice/docs-core/editor/insert-caption'
 import { editAndSave, run, saved } from './helpers/checked-save'
 
 const mark = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`

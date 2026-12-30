@@ -2,11 +2,8 @@
 import { createDocsAgentStores } from '../src/renderer/ai/store-access'
 import { pictureNode } from '@gladoffice/docs-core/ai/floating-ops'
 import { setFloatingWrap } from '@gladoffice/docs-core/editor/floating-z-order'
-import {
-  insertReferencesToc,
-  insertReferenceCaption,
-  nextCaptionNumber,
-} from '@gladoffice/docs-core/editor/references'
+import { insertReferencesToc, nextCaptionNumber } from '@gladoffice/docs-core/editor/references'
+import { insertReferenceCaption } from '@gladoffice/docs-core/editor/insert-caption'
 import { t } from '@gladoffice/docs-core/i18n/locale'
 import { expect, it } from 'vitest'
 import { flushSync } from 'svelte'

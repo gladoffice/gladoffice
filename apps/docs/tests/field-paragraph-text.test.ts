@@ -6,10 +6,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Editor } from '@tiptap/core'
 import { describe, expect, it } from 'vitest'
-import {
-  insertReferenceCaption,
-  insertReferencesToc,
-} from '@gladoffice/docs-core/editor/references'
+import { insertReferencesToc } from '@gladoffice/docs-core/editor/references'
+import { insertReferenceCaption } from '@gladoffice/docs-core/editor/insert-caption'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
 
 const mark = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
