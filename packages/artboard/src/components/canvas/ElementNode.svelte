@@ -115,12 +115,13 @@
       {#if fx.type === 'image'}<ImageBody el={fx} />{:else}<ShapeBody el={fx} />{/if}
     </div>
   {/if}
+  <!-- without -webkit-mask-composite: Chromium writes its value into the `mask` shorthand of the
+    pictures for PNG and PDF, where it is invalid and drops the mask -->
   <div
     style:width="100%"
     style:height="100%"
     style:mask-image={soft}
     style:mask-composite={soft ? 'intersect' : undefined}
-    style:-webkit-mask-composite={soft ? 'source-in' : undefined}
   >
     {#if fx.type === 'image'}<ImageBody el={fx} />{:else}<ShapeBody el={fx} />{/if}
   </div>
