@@ -113,6 +113,14 @@ it('a new output on a volume without hard links appears whole, or not at all', a
     })
     expect(() => writeOutput(file, 'three', exists)).toThrow('EIO')
     expect(real.readdirSync(dir)).toEqual([])
+    // another program writes the file while a refused rename is tried again
+    vi.mocked(fs.renameSync).mockImplementation((_, to) => {
+      real.writeFileSync(to, 'theirs')
+      throw Object.assign(new Error('EBUSY'), { code: 'EBUSY' })
+    })
+    expect(() => writeOutput(file, 'four', exists)).toThrow('exists')
+    expect(real.readFileSync(file, 'utf8')).toBe('theirs')
+    expect(real.readdirSync(dir)).toEqual(['a.txt'])
   } finally {
     vi.mocked(fs.linkSync).mockImplementation(real.linkSync)
     vi.mocked(fs.renameSync).mockImplementation(real.renameSync)

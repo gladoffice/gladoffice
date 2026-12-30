@@ -78,17 +78,19 @@ export async function addHeaderFooter(
   const all = [...Object.values(spec.header), ...Object.values(spec.footer)].filter(
     (s): s is string => !!s,
   );
-  await prepareFonts([...all, spec.file ?? '']);
   const total = doc.pageCount;
+  const { file, region, date = new Date() } = spec;
+  // as written: a region's time may hold letters the template has not
+  await prepareFonts(all.map((text) => expandMacros(text, { page: 1, total, file, date, region })));
   spec.pages.forEach((pageIndex, k) => {
     const info = doc.pageInfo(pageIndex);
     const display = DisplayTransform.fromPage(doc.m, doc.page(pageIndex), info.width, info.height);
     const mac: Macros = {
       page: (spec.startNumber ?? 1) + k,
       total,
-      file: spec.file,
-      date: spec.date,
-      region: spec.region,
+      file,
+      date,
+      region,
     };
     const slots: [string | undefined, 'left' | 'center' | 'right', number, number][] = [
       [spec.header.left, 'left', spec.margin, info.height - spec.margin - spec.style.size],

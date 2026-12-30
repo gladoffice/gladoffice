@@ -19,7 +19,7 @@ import {
   type Entries,
 } from '@gladoffice/gladformat'
 import { ID } from '@gladoffice/gladformat/ids'
-import { METADATA_FIELDS } from '@gladoffice/gladformat/metadata'
+import { AUTHOR_KEYS, METADATA_FIELDS } from '@gladoffice/gladformat/metadata'
 import { checkedFormat } from '@gladoffice/platform/package-entries'
 import { GLADIMAGE_MIMETYPE, isGladimagePackage } from '@gladoffice/platform/zip-head'
 import type { ImageInfo } from '../agent/info'
@@ -89,7 +89,6 @@ const LAYER_KEYS = new Set([
   ...OPTIONAL_KEYS,
 ])
 const INFO_KEYS: ReadonlySet<string> = new Set(METADATA_FIELDS)
-const AUTHOR_KEYS: ReadonlySet<string> = new Set(['name', 'role'])
 const ENVELOPE_KEYS = new Set('format schema minor info width height color paper layers'.split(' '))
 
 /** `held` bytes of pixels and a `width` × `height` picture's more, within what opens together */
@@ -259,12 +258,15 @@ export function withKept(zip: Uint8Array, source: Uint8Array, icc?: Uint8Array):
     keep(info, opened.manifest.info, INFO_KEYS)
     const authorsOf = (v: unknown) =>
       isObj(v) && Array.isArray(v.authors) ? v.authors.filter(isObj) : []
-    for (const was of authorsOf(opened.manifest.info))
-      keep(
-        authorsOf(info).find((author) => author.name === was.name),
-        was,
-        AUTHOR_KEYS,
-      )
+    // by name and role, as one person may be there twice; by name alone where only the role changed
+    const [then, left] = [authorsOf(opened.manifest.info), new Set(authorsOf(info))]
+    for (const was of then) {
+      const named = [...left].filter((author) => author.name === was.name)
+      const alone = named.length === 1 && then.filter((a) => a.name === was.name).length === 1
+      const to = named.find((author) => author.role === was.role) ?? (alone ? named[0] : undefined)
+      if (to) left.delete(to)
+      keep(to, was, AUTHOR_KEYS)
+    }
     if (Object.keys(info).length) manifest.info = info
     const was = new Map(layersIn(opened.manifest.layers).map((layer) => [layer.id, layer]))
     for (const layer of layersIn(manifest.layers)) keep(layer, was.get(layer.id), LAYER_KEYS)

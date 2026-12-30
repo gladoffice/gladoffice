@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { downloadFile, inputFiles, mimeTypeForName, pickerTypes } from './browser'
-import { awayMutations, forgetMutations, keepMutations, recentFiles } from './recent-files'
+import {
+  awayMutations,
+  forgetMutations,
+  keepMutations,
+  recentFiles,
+  renameAway,
+} from './recent-files'
 import { equalFileContent, IndexedDbStorage, PART } from './storage'
 import { sameBytes } from './same-bytes'
 import { checkExtension, ownExtensions, requiredExtensions } from './save-extension'
@@ -824,12 +830,19 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         ? await handle.renamed?.(name).catch(() => undefined)
         : undefined
     if (moved) {
-      handles.set(id, moved)
-      savedElsewhere.add(id)
-      mutations.push({ store: 'handles', key: id, value: { id, handle: moved } })
-      await storage.write(mutations)
-      savedElsewhere.delete(id)
-      return 'renamed'
+      try {
+        if (!stored) mutations.push(...(await renameAway(storage, id, name)))
+        mutations.push({ store: 'handles', key: id, value: { id, handle: moved } })
+        await storage.write(mutations)
+        handles.set(id, moved)
+        return 'renamed'
+      } catch (error) {
+        // after a restart only storage knows the path: the file goes back to the one it has
+        const back = await moved.renamed?.(handle!.name).catch(() => undefined)
+        handles.set(id, back ?? moved)
+        if (!back) savedElsewhere.add(id)
+        throw error
+      }
     }
     // The handle still names the old file: a tab reopened from Recent has no Save As
     // promise, so without the handle its next Save asks where instead of overwriting.

@@ -126,6 +126,23 @@ describe('desktop files', () => {
     expect((await restarted.files.recent()).map(({ name }) => name)).toEqual(['plan.md'])
     await restarted.files.save({ ...write('# Later'), name: 'plan.md' })
     expect(files['/home/me/plan.md']).toBe('# Later')
+    // storage refuses the new path, the only one a restart would know: the file goes back
+    const write$ = vi.spyOn(storage, 'write').mockRejectedValueOnce(new Error('full'))
+    await expect(restarted.files.rename!(opened!.id, 'lost.md')).rejects.toThrow()
+    write$.mockRestore()
+    expect(files['/home/me/plan.md']).toBe('# Later')
+    expect(restarted.files.path!(opened!.id)).toBe('/home/me/plan.md')
+    // a file with no copy in storage is listed under its new name
+    await storage.write([
+      { store: 'files', key: opened!.id, delete: true },
+      {
+        store: 'settings',
+        key: `recent:${opened!.id}`,
+        value: { id: opened!.id, name: 'plan.md', accessedAt: 1, away: true },
+      },
+    ])
+    expect(await restarted.files.rename!(opened!.id, 'away.md')).toBe('renamed')
+    expect(await restarted.files.recent()).toMatchObject([{ name: 'away.md', away: true }])
     // the name is taken: the next save asks where, as in a browser
     expect(await restarted.files.rename!(opened!.id, 'taken.md')).toBe('save-as')
     expect(files['/home/me/taken.md']).toBe('theirs')

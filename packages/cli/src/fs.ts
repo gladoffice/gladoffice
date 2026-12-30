@@ -389,10 +389,14 @@ function createNew(tmp: string, abs: string, existing: () => Error): void {
       // a file system without hard links (FAT, some network shares): an empty file takes the
       // name, then the whole one its place; a copy cut short would leave a partial document
       closeSync(openSync(abs, 'wx'))
+      // bytes there are another program's, which took the name while a rename was tried again
+      const taken = () => !!statSync(abs, { throwIfNoEntry: false })?.size
       try {
-        replaceWith(tmp, abs, undefined)
+        replaceWith(tmp, abs, undefined, () => {
+          if (taken()) throw existing()
+        })
       } catch (failed) {
-        rmSync(abs, { force: true })
+        if (!taken()) rmSync(abs, { force: true })
         throw failed
       }
     }
@@ -402,12 +406,13 @@ function createNew(tmp: string, abs: string, existing: () => Error): void {
   }
 }
 
-function replaceWith(tmp: string, abs: string, mode: number | undefined): void {
+function replaceWith(tmp: string, abs: string, mode: number | undefined, check?: () => void): void {
   if (mode !== undefined) chmodSync(tmp, mode)
   const real = realizedPath(abs)
   for (let attempt = 0; ; attempt++) {
     try {
       assertUnchanged(real)
+      check?.()
       renameSync(tmp, abs)
       return
     } catch (err) {
