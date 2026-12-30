@@ -26,7 +26,13 @@ export const CURVE_OPS = {
         description: 'the points, in any order; [] removes them',
         items: {
           type: 'object',
-          properties: { at: seconds('seconds on the timeline'), value: { type: 'number' } },
+          properties: {
+            at: seconds('seconds on the timeline'),
+            value: {
+              type: 'number',
+              description: `volume: ${VOLUME_CURVE.min} to ${VOLUME_CURVE.max} dB; pan: -1 to 1`,
+            },
+          },
           required: ['at', 'value'],
         },
       },

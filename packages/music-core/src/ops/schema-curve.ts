@@ -19,7 +19,11 @@ export const setTrackCurveSchema = z
         z.strictObject({
           bar: z.number().int().min(1).optional().describe("default: the op's bar"),
           at: z.number().int().min(0).optional().describe('ticks into the bar (192 a whole), 0'),
-          value: z.number(),
+          value: z
+            .number()
+            .describe(
+              `volume: ${CURVE_RANGES.volume.min} to ${CURVE_RANGES.volume.max} dB; pan: -1 to 1`,
+            ),
         }),
       )
       .max(2000)

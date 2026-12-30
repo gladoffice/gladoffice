@@ -529,7 +529,7 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
     return { command: 'svg', file: 'd.svg', opFiles: { applyMotion: 'person.svg' } }
   },
 
-  async audio(dir) {
+  async audio(dir, cli) {
     const rate = 8000
     const tone = new Float32Array(20 * rate)
     for (let i = 0; i < tone.length; i++) tone[i] = 0.2 * Math.sin((2 * Math.PI * 440 * i) / rate)
@@ -537,7 +537,15 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
     const labels = [{ id: 'l1', at: 2 * rate, end: 4 * rate, text: 'Intro' }]
     writeFileSync(join(dir, 'a.wav'), withWavLabels(writeWav([tone, tone.slice()], rate), labels))
     writeFileSync(join(dir, 'music.wav'), writeWav([tone.slice(0, 5 * rate)], rate))
-    return { command: 'audio', file: 'a.wav' }
+    // a project with a second track, and a score to put in its place
+    const music = ops(dir, [{ op: 'addTrack', name: 'Music', file: 'music.wav' }])
+    await ok(cli, ['audio', 'apply', 'a.wav', '--ops', music, '--out', 'mix.gladaudio'], dir)
+    await ok(cli, ['music', 'create', '--out', 'song.gladmusic'], dir)
+    return {
+      command: 'audio',
+      file: 'a.wav',
+      opFiles: { replaceSound: 'mix.gladaudio', setTrackCurve: 'mix.gladaudio' },
+    }
   },
 
   async subtitles(dir) {

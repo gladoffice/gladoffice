@@ -113,9 +113,9 @@ const selectedNote = z.strictObject({
 const vel = z.number().min(0).max(1).optional().describe('velocity, 0 to 1')
 const timedNote = z.strictObject({
   bar: barNo,
-  at: z.number().min(0),
+  at: z.number().min(0).describe('ticks'),
   pitch,
-  ticks: z.number(),
+  ticks: z.number().describe('ticks, at least 3'),
   vel,
 })
 
@@ -794,9 +794,9 @@ export const OP_SCHEMAS = {
       section: sectionRef,
       track: trackRef.optional(),
       notes: z.array(selectedNote).min(1).max(2000),
-      moveTicks: z.number().optional(),
-      semitones: z.number().int().optional(),
-      lengthen: z.number().optional(),
+      moveTicks: z.number().optional().describe('ticks, negative: earlier'),
+      semitones: z.number().int().optional().describe('semitones, negative: down'),
+      lengthen: z.number().optional().describe('ticks, negative: shorter'),
       vel,
       remove: z.literal(true).optional(),
     })
