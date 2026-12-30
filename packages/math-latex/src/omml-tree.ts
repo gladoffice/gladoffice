@@ -104,8 +104,11 @@ export function on(el: El, pr: string, name: string): boolean {
 export function textFace(r: El): { bold: boolean; italic: boolean } {
   const word = child(r, 'w:rPr')
   const drawing = child(r, 'a:rPr')?.attrs
-  const has = (key: 'b' | 'i') =>
-    !!child(word, `w:${key}`) || drawing?.[key] === '1' || drawing?.[key] === 'true'
+  const has = (key: 'b' | 'i') => {
+    const own = child(word, `w:${key}`)
+    if (own) return !['0', 'false', 'off'].includes((own.attrs['w:val'] ?? '1').toLowerCase())
+    return drawing?.[key] === '1' || drawing?.[key] === 'true'
+  }
   return { bold: has('b'), italic: has('i') }
 }
 
