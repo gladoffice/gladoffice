@@ -432,8 +432,8 @@ export function pmTableToModel(table: PmNode): TableModel {
           nestedModels.push({ ...(n.attrs.model as TableModel), place: n.attrs.place as string })
           nestedAnchors.push(paraCount)
         } else if (n.type === 'docCellBoxes' && Array.isArray(n.attrs?.boxes)) {
-          heldBoxes.push((n.attrs.cellSource as number | null | undefined) ?? -1)
           for (const box of n.attrs.boxes as TextboxDisplay[]) {
+            heldBoxes.push((n.attrs.cellSource as number | null | undefined) ?? -1)
             cellBoxes.push(box)
             cellBoxAnchors.push(paraCount)
           }
