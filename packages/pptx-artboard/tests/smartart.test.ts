@@ -89,7 +89,7 @@ describe('SmartArt', () => {
     people.paragraphs![1]!.runs = [{ ...people.paragraphs![1]!.runs[0]!, text: '130 drivers' }]
     people.text = 'People\n130 drivers\nTraining from 1 Nov'
     const saved = await savePptxOnto(opened.doc, { bytes, source: opened.source, snapshot })
-    expect(exportLosses(saved.notice).lost).toEqual([{ slide: 2, kind: 'smartart' }])
+    expect(exportLosses(saved.notice)).toMatchObject({ lost: [], smartArtAsShapes: [2] })
     const xml = strFromU8(unzipSync(saved.bytes)['ppt/slides/slide2.xml']!)
     expect(xml).toContain('<a:t>130 drivers</a:t>')
     expect(xml).not.toMatch(/<a:t>•/)
@@ -103,9 +103,9 @@ describe('SmartArt', () => {
   })
 
   it.each([
-    ['grouped with another shape', false],
-    ['cut and pasted on another slide', true],
-  ])('SmartArt %s is loose shapes, and the save says so', async (_name, pasted) => {
+    ['grouped with another shape is its shapes, and the save says so', false],
+    ['cut and pasted on another slide is SmartArt there', true],
+  ])('SmartArt %s', async (_name, pasted) => {
     const bytes = new Uint8Array(
       readFileSync(resolve(import.meta.dirname, '../../../fixtures/slides/06-smartart.pptx')),
     )
@@ -133,10 +133,21 @@ describe('SmartArt', () => {
         children: [diagram, ...page.elements.splice(0, 1)],
       })
     const saved = await savePptxOnto(doc, { bytes, source, snapshot })
-    expect(exportLosses(saved.notice).lost).toEqual([{ slide: pasted ? 1 : 2, kind: 'smartart' }])
+    expect(exportLosses(saved.notice)).toMatchObject({
+      lost: [],
+      smartArtAsShapes: pasted ? [] : [2],
+    })
+    const frames = [1, 2].map(
+      (n) =>
+        strFromU8(unzipSync(saved.bytes)[`ppt/slides/slide${n}.xml`]!).split('<dgm:relIds').length -
+        1,
+    )
+    // the first slide has one of its own
+    expect(frames).toEqual([pasted ? 2 : 1, 0])
   })
 
-  it('inserted SmartArt round-trips through PowerPoint as a group of its shapes and text', async () => {
+  // as SmartArt now: its drawing is the shapes and text (docs/spec/smartart.md, PowerPoint files)
+  it('inserted SmartArt round-trips through PowerPoint as its shapes and text', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'SmartArt' })
     doc.pages = SMARTART_LAYOUTS.map(({ id }) => {
       const g = smartArt(id, 1100, 600, 'Step')
@@ -149,8 +160,7 @@ describe('SmartArt', () => {
     expect(compatReasons(await openPptx(bytes))).toEqual([])
     const { doc: back } = await importPptx(bytes)
     back.pages.forEach((page, i) => {
-      const [group] = page.elements as GroupElement[]
-      const texts = group!.children.filter((e) => e.type === 'text') as TextElement[]
+      const texts = flat(page.elements).filter((e) => e.type === 'text') as TextElement[]
       const want = doc.pages[i]!.elements[0]!
       const count =
         want.type === 'group' ? want.children.filter((c) => c.type === 'text').length : 0

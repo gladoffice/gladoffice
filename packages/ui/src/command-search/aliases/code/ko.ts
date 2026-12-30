@@ -28,4 +28,5 @@ export default {
   'file.exportWord': '워드 문서로 내보내기, 워드로 변환, DOCX',
   'file.exportEpub': '전자책으로 내보내기, 이북, EPUB',
   'file.print': '인쇄, 프린트, 프린터, PDF로 인쇄',
+  'toolbar.project': '폴더 열기, 파일 트리, 탐색기, 작업 영역, 프로젝트 파일, 사이드바',
 }

@@ -29,7 +29,8 @@ const MARKS: Record<string, string> = {
  */
 export function typedNumber(text: string): { value: number; rest: string } | null {
   const ascii = asciiDigits(text).replace(/[．，٫−－＋]/g, (c) => MARKS[c]!)
-  const m = /^\s*([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))\s*(.*?)\s*$/.exec(ascii)
+  // an exponent only with its digits, so the `e` of `1em` stays the unit's
+  const m = /^\s*([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:e[+-]?\d+)?)\s*(.*?)\s*$/i.exec(ascii)
   const value = m ? Number(m[1]!.replace(',', '.')) : NaN
   return Number.isFinite(value) ? { value, rest: m![2]! } : null
 }

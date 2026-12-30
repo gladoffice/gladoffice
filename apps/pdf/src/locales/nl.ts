@@ -2,6 +2,10 @@
 import type { en } from './en';
 
 export default {
+  'app.fontsReplacedAsk':
+    'Deze lettertypen zijn hier niet beschikbaar en worden vervangen: {fonts}',
+  'app.fontsSimilar': 'een vergelijkbaar lettertype',
+  'app.fontsReplacedContinue': 'Doorgaan',
   'app.untitled': 'Naamloos.pdf',
   'app.largeFile': '“{name}” is een groot bestand ({size} MB). Openen en bewerken kan traag zijn.',
   'app.saveFailed': 'De PDF kan niet worden opgeslagen. Uw wijzigingen blijven geopend.',

@@ -30,4 +30,6 @@ export default {
   'file.exportWord': 'Word-Datei erstellen, als DOCX exportieren, word-dokument',
   'file.exportEpub': 'e-book exportieren, EPUB erstellen, als e-book speichern',
   'file.print': 'drucken, drucker, als PDF drucken',
+  'toolbar.project':
+    'ordner öffnen, dateibaum, explorer, arbeitsbereich, projektdateien, seitenleiste',
 }

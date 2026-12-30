@@ -335,7 +335,9 @@ whole piece before the first sample played. Now:
   the context's sample clock (the `AudioContext` runs at the render's 44.1 kHz, so they
   join sample for sample). A finished render plays from one buffer. A new render takes
   over from the old audio at the same place once it covers the playhead; until then the
-  old audio plays on.
+  old audio plays on. The place is the same second after an edit, and the same bar and beat
+  when the dock switches between Before and After a run (ai.md, Hear an AI edit before it is
+  kept).
 - **Feedback.** While Play is on and there is no audio at the play position yet (the
   first render, an instrument change, a seek far ahead, a render that falls behind),
   the Play button shows a busy state: a spinner in place of its icon, in the same square
@@ -866,7 +868,11 @@ undoable step. `ACCOMPANIMENT_STYLES` and `accompanimentStyleOps(doc, style)` li
   the band (a pad alone) is refused, saying so, so no empty undo step is kept. Other sections and the defaults are untouched.
   A song whose Form, arranged as Play arranges it, holds no note and no accompaniment event
   is silent for Play and audio export (Transport, `isSilent`): a bar override added back
-  after No accompaniment sounds, a section left out of the Form does not.
+  after No accompaniment sounds, a section left out of the Form does not. A score with a
+  written note answers without arranging; an accompaniment-only one is arranged once on the
+  main thread at its first Play after an edit. That costs 5–9 ms for 1,024 bars and seven
+  tracks (measured 2026-12-10, load ~60), so Play does not share the render Worker's
+  arrangement: the Worker protocol would change for no felt gain.
 - **Tracks tab**: an **Accompaniment style** select (`accompanimentStyle`) above Mix for,
   its first option "Choose a style…" (`chooseStyle`), then No accompaniment (`style_none`)
   and the styles that fit (`style_<id>`); choosing one
@@ -1446,7 +1452,9 @@ changed in plain words, in the interface language`).
   Acceptance (`apps/music/tests/surface.test.ts`): `music_apply lists the bars still to
 write after the written notes`.
 - `music_check {}`: the checker's findings as JSON (`code`, `severity`, section, bar,
-  note, track, message), the same list `music_check` gives outside agents.
+  note, track, message), the same list `music_check` gives outside agents. With
+  `sound: true` also `sound`, the rendered score in figures (synthesizer.md, Sound
+  measurements), or `soundError` when it cannot be measured.
 - `music_harmonize {section, bar?, toBar?, track?, voice?}`: chord suggestions from the
   melody with their degree, score and alternatives, without changing the score; the
   `harmonize` or `setChord` ops apply them.
@@ -1477,7 +1485,9 @@ section's mix`.
 - Acceptance: `music surface checks the score and suggests chords without
 editing` (`apps/music/tests/surface.test.ts`).
 - Run undo undoes a run's batches while they are still the latest changes, and answers
-  `not-latest` after a later edit, as Code & Text does.
+  `not-latest` after a later edit, as Code & Text does. A run of the dock's assistant is one
+  undo step once it ends, and can be heard before and after it before it is kept (ai.md, Hear
+  an AI edit before it is kept).
 
 ### Shell
 

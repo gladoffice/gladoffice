@@ -52,6 +52,8 @@ describe('file routing', () => {
     ['Libre.ods', 'sheets'],
     ['Scan.PDF', 'pdf'],
     ['Poster.GLAD', 'design'],
+    // svg-editor.md, Import of .ai and PDF
+    ['Logo.ai', 'svg'],
   ])('routes %s to %s', (name, kind) => expect(fileKind(name)).toBe(kind))
   it('uses a supported MIME type when an extension is absent', () => {
     expect(fileKind('download', 'application/pdf')).toBe('pdf')
@@ -184,6 +186,7 @@ describe('file routing', () => {
       'image',
       'svg',
       'audio',
+      'subtitles',
       ...viewerKinds,
       'scene3d',
       'hex',
@@ -327,7 +330,7 @@ describe('the SVG and Video switches (architecture.md, Feature switches)', () =>
 })
 
 describe('Home categories', () => {
-  it('lists the twelve categories in the spec order; Website & App opens a website canvas', () => {
+  it('lists the categories in the spec order; Website & App opens a website canvas', () => {
     expect(homeCategories.map((c) => c.id)).toEqual([
       'docs',
       'sheets',
@@ -341,6 +344,7 @@ describe('Home categories', () => {
       'code',
       'music',
       'audio',
+      'subtitles',
       'scene3d',
     ])
     const web = homeCategories.find((c) => c.id === 'web')!
@@ -371,8 +375,9 @@ describe('Home categories', () => {
       web: '.glad',
       movie: '.glad',
       music: '.musicxml .gladmusic .mid .mxl .abc .xml',
-      svg: '.svg .lottie .json',
+      svg: '.svg .ai .lottie .json',
       audio: '.mp3 .wav .m4a .flac .ogg .aac .opus .gladaudio .mp4 .webm .mov .m4v',
+      subtitles: '.srt .vtt .ass .ssa .sbv .ttml .lrc',
       scene3d: '.glb .gltf .obj .stl',
     })
     expect(lists('opens').image).toMatch(/^\.png \.jpg \.webp \.gif .* \.raf \.svg$/)
@@ -392,9 +397,10 @@ describe('Home categories', () => {
       web: '.glad',
       movie: '.glad',
       music: '.gladmusic',
-      image: '.png .jpg .webp .gif .avif .tif .psd .bmp .tga',
+      image: '.png .jpg .webp .gif .avif .tif .psd .gladimage .bmp .tga',
       svg: '.svg',
       audio: '.mp3 .wav .m4a .flac .ogg .opus .gladaudio',
+      subtitles: '.srt .vtt .ass .ssa .sbv .ttml .lrc',
       scene3d: '.glb',
     })
     expect(lists('saves').code).toMatch(/^\.md \.txt \.html /)
@@ -409,8 +415,9 @@ describe('Home categories', () => {
       code: '.docx .epub .json .yaml .toml .xml .csv .tsv .srt .vtt',
       music: '.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png',
       image: '.ico',
-      svg: '.png .pdf .svg .json .lottie .mp4 .webm .gif',
+      svg: '.png .pdf .svg .json .lottie .mp4 .webm .gif .apng .webp',
       audio: '',
+      subtitles: '',
       scene3d: '.obj .stl .png .jpg .webp .mp4 .webm .gif',
     })
   })
@@ -647,6 +654,13 @@ describe('Open with', () => {
     expect(editorsOf('page.HTM')).toEqual(['code', 'docs'])
     expect(editorsOf('logo.svg')).toEqual(['svg', 'code', 'image'])
     expect(editorsOf('data.json')).toEqual(['code', 'sheets'])
+    // cues in a table, or the file's own text (docs/spec/subtitles.md, 9)
+    expect(editorsOf('film.srt')).toEqual(['subtitles', 'code'])
+    expect(editorsOf('film.VTT')).toEqual(['subtitles', 'code'])
+    for (const name of ['a.ass', 'a.ssa', 'a.sbv', 'a.ttml', 'a.dfxp', 'song.lrc']) {
+      expect(editorsOf(name), name).toEqual([])
+      expect(fileKind(name), name).toBe('subtitles')
+    }
     // one editor: no choice (binary pictures never open as text; no PDF-to-Docs path)
     for (const name of ['photo.png', 'photo.jpg', 'a.webp', 'a.gif', 'a.bmp', 'a.avif', 'a.pdf'])
       expect(editorsOf(name), name).toEqual([])
@@ -899,7 +913,7 @@ describe('more formats (docs/spec/viewers.md, More formats)', () => {
 
   it('the new programming languages and Dockerfile and Makefile route to Code & Text', () => {
     const binary = new Uint8Array([0x00, 0x01, 0x02])
-    for (const extension of 'tex sql srt vtt c cpp cc h hpp java kt go rs rb php swift cs lua r pl bat ps1'.split(
+    for (const extension of 'tex sql c cpp cc h hpp java kt go rs rb php swift cs lua r pl bat ps1'.split(
       ' ',
     )) {
       expect(fileKind(`file.${extension}`), extension).toBe('code')

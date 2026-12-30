@@ -70,3 +70,43 @@ it('the Paragraph dialog keeps explicit zero and fractional point spacing', () =
   )
   expect(attrsAt(spaced, 0)).toMatchObject({ spaceAfter: 0, indentLeft: 0, spaceBefore: 150 })
 })
+
+it('the Paragraph dialog sets spacing in lines and shows it in lines again', () => {
+  // docs-format-dialogs-ui.md, Indents in characters, spacing in lines
+  const editor = make([{}])
+  const draft = paragraphDraft(editor)
+  expect(draft.spaceUnits).toEqual({ spaceBefore: 'pt', spaceAfter: 'pt' })
+  const lines = {
+    ...draft,
+    spaceBefore: 0.5,
+    spaceUnits: { spaceBefore: 'line', spaceAfter: 'pt' },
+  } as const
+  expect(applyParagraphDraft(editor, lines, new Set(['spaceBefore']))).toBe(true)
+  expect(attrsAt(editor, 0)).toMatchObject({ spaceBefore: 120, paraUnits: { before: [50, 120] } })
+  const again = paragraphDraft(editor)
+  expect(again.spaceBefore).toBe(0.5)
+  expect(again.spaceUnits.spaceBefore).toBe('line')
+  // back to points: the twips change, so the line value no longer holds
+  applyParagraphDraft(
+    editor,
+    { ...again, spaceBefore: 12, spaceUnits: { spaceBefore: 'pt', spaceAfter: 'pt' } },
+    new Set(['spaceBefore']),
+  )
+  expect(paragraphDraft(editor).spaceUnits.spaceBefore).toBe('pt')
+  expect(attrsAt(editor, 0).spaceBefore).toBe(240)
+})
+
+it('the Paragraph dialog sets indents in characters and shows them in characters again', () => {
+  const editor = make([{}])
+  const draft = paragraphDraft(editor)
+  expect(draft.chars).toEqual({})
+  const chars = {
+    ...draft,
+    special: { special: 'hanging', by: 0 },
+    chars: { indentLeft: 1, special: 2 },
+  } as const
+  expect(applyParagraphDraft(editor, chars, new Set(['indentLeft', 'special']))).toBe(true)
+  // no host size: 11 pt characters
+  expect(attrsAt(editor, 0)).toMatchObject({ indentLeft: 220, indentFirstLine: -440 })
+  expect(paragraphDraft(editor).chars).toEqual({ indentLeft: 1, special: 2 })
+})

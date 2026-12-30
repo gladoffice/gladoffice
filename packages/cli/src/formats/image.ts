@@ -6,7 +6,6 @@
  */
 import { colorizeShipped } from '@gladoffice/cutout/folder'
 import { imageOpCatalogBody, imageOps, needText, type Need } from '@gladoffice/image-editor/agent'
-import { APP_RUNTIME } from '../op-errors'
 import { cutoutModelDir, pictureLibrary } from '../resources'
 import {
   FIELD_NOTATION,
@@ -27,10 +26,9 @@ const SUBJECT_OPS = new Set(['selectSubject', 'removeBackground', 'blurBackgroun
 // Colorize is named only when the build ships it (docs/spec/image-editor.md, Colorize)
 const pictureGuide = (colorize: boolean) =>
   '`removeBackground` and `blurBackground` run the cut-out model here, on this machine, and `smartDenoise` the denoise model when it is installed (slow: minutes for a photo). ' +
-  (colorize
-    ? '`recognizeText` (OCR), `upscale` and `colorize`'
-    : '`recognizeText` (OCR) and `upscale`') +
-  " run in the app: with the picture open in a GladOffice Image tab, connect with `live_connect` and use `live_tab_execute` with `image_apply`. To read a picture's text here, use `gladoffice image read <file> --ocr` (words with pixel boxes)."
+  '`recognizeText` (OCR) runs here too, and alone leaves the file as it is; `gladoffice image read <file> --ocr` gives the words with pixel boxes. ' +
+  (colorize ? '`upscale` and `colorize` run' : '`upscale` runs') +
+  ' in the app: with the picture open in a GladOffice Image tab, connect with `live_connect` and use `live_tab_execute` with `image_apply`.'
 
 /** why the frames ops do not run here (`gladoffice image apply` refuses them with it) */
 const FRAMES_REFUSED =
@@ -43,6 +41,9 @@ const needRefused = (need: Need, colorize: boolean) =>
 const CUTOUT_HERE = 'needs the cut-out model, which runs here, on this machine'
 const DENOISE_HERE =
   'needs the denoise model, which runs here, on this machine, when its release pack is installed'
+
+const OCR_HERE =
+  "here the default language is English, and a language's data is downloaded once from gladoffice.com"
 
 /** the text op here: drawn by resvg in GladOffice fonts (formats/image-text.ts) */
 const TEXT_HERE =
@@ -64,8 +65,8 @@ function catalogFor(pictures: boolean, colorize = colorizeShipped()): OpCatalog 
     )
     const cutout = cutoutModelDir() !== null
     // the frames ops and the ops that need the app are the app's: the command line opens and
-    // saves no animation and runs no upscale or colorize model, text editing or text recognition;
-    // the cut-out model and the text op run here too. smartDenoise is listed on every machine (its release pack
+    // saves no animation and runs no upscale or colorize model or text editing; the cut-out
+    // model, the text op and text recognition run here too. smartDenoise is listed on every machine (its release pack
     // may be missing here): image-run.ts refuses it when it runs without the model
     const body = {
       ...all,
@@ -80,12 +81,9 @@ function catalogFor(pictures: boolean, colorize = colorizeShipped()): OpCatalog 
         if (cutout && SUBJECT_OPS.has(e.op)) return here(CUTOUT_HERE)
         if (e.op === 'smartDenoise') return here(DENOISE_HERE)
         if (e.op === 'text') return { ...e, note: `${e.note}; ${TEXT_HERE}` }
+        if (need === 'ocr') return { ...e, note: `${e.note}; ${OCR_HERE}` }
         if (!need) return e
-        return {
-          ...e,
-          available: false,
-          reason: need === 'ocr' ? APP_RUNTIME : needRefused(need, colorize),
-        }
+        return { ...e, available: false, reason: needRefused(need, colorize) }
       }),
     }
     // insertPicture takes a picture file's path here, and a library picture's id only with the library

@@ -13,7 +13,8 @@ import type {
   StoredFace,
 } from '@gladoffice/platform/font-embed'
 import { embedDocxFonts, readDocxFontEmbedding } from '@gladoffice/docs-core/font-embed/docx'
-import { docxFontUses } from '@gladoffice/docs-core/font-embed/docx-font-uses'
+import { docxFontScan } from '@gladoffice/docs-core/font-embed/docx-font-uses'
+import { checkMissingFonts } from '@gladoffice/docs-core/font-check'
 import { unzipSync } from 'fflate'
 
 export interface OpenedFontEmbedding {
@@ -36,8 +37,8 @@ export function openedFontEmbedding(parsed: ParsedDocFull): OpenedFontEmbedding 
 /** The status logic and the faces (the desktop app's font reader is their default). */
 const fontCode = () => import('@gladoffice/fonts/embed')
 
-const usesOf = (docx: Uint8Array, stored: readonly StoredFace[]) =>
-  docxFontUses(
+const scanOf = (docx: Uint8Array, stored: readonly StoredFace[]) =>
+  docxFontScan(
     unzipSync(docx),
     stored.map((face) => face.family),
   )
@@ -50,7 +51,22 @@ export async function docsFontEmbedState(
 ): Promise<FontEmbedState> {
   const { setting, stored } = openedFontEmbedding(parsed)
   const { fontEmbedRows } = await fontCode()
-  return { rows: await fontEmbedRows(usesOf(docx, stored), stored), setting: chosen ?? setting }
+  const rows = await fontEmbedRows(scanOf(docx, stored).uses, stored)
+  // a family drawn in another face names the face Docs' fallback chain finds (section 10)
+  const standIns = new Map(
+    checkMissingFonts(
+      rows
+        .filter((row) => row.status === 'missing' || row.status === 'metric-only')
+        .map((row) => row.family),
+    ).map((font) => [font.name, font.substitute]),
+  )
+  return {
+    rows: rows.map((row) => {
+      const standIn = standIns.get(row.family)
+      return standIn ? { ...row, standIn } : row
+    }),
+    setting: chosen ?? setting,
+  }
 }
 
 /**
@@ -68,9 +84,10 @@ export async function applyDocsFontEmbedding(
   const { setting: own, stored } = openedFontEmbedding(parsed)
   const setting = chosen ?? own
   if (!setting.embed && stored.length === 0) return { bytes: docx, kept: [] }
+  if (!setting.embed) return { bytes: await embedDocxFonts(docx, [], setting), kept: [] }
+  // one walk of the runs gives the faces' characters and the font table's charsets
+  const scan = scanOf(docx, stored)
   const { embedFaces } = await fontCode()
-  const { faces, kept } = setting.embed
-    ? await embedFaces(usesOf(docx, stored), stored, setting)
-    : { faces: [], kept: [] }
-  return { bytes: await embedDocxFonts(docx, faces, setting), kept }
+  const { faces, kept } = await embedFaces(scan.uses, stored, setting)
+  return { bytes: await embedDocxFonts(docx, faces, setting, scan.charsets), kept }
 }

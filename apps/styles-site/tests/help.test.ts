@@ -195,7 +195,7 @@ describe('help site', () => {
     // the Video viewer's Save frame as PNG, outside its Save As
     expect(new Set(APPS.formatsOf('video').exports)).toEqual(new Set(['webm', 'mp4', 'gif', 'png']))
     // the SVG editor opens Lottie through File › Import Lottie…
-    expect(APPS.formatsOf('svg').opens).toEqual(['svg', 'lottie', 'json'])
+    expect(APPS.formatsOf('svg').opens).toEqual(['svg', 'ai', 'lottie', 'json'])
     expect(APPS.formatsOf('music').saves).toEqual(['gladmusic'])
     // a viewer exports what its Save As converts to: an e-book to AZW3
     expect(APPS.formatsOf('ebook').exports).toContain('azw3')

@@ -2,7 +2,7 @@
 // Progressive playback and seeking (docs/spec/music.md, Progressive playback, Seeking):
 // the player against a scripted Worker and a recording AudioContext.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { newScore, type MusicDoc } from '@gladoffice/music-core'
+import { applyMusicOps, newScore, type MusicDoc } from '@gladoffice/music-core'
 import { Player } from '../src/player.svelte'
 import type { RenderReply, RenderRequest, WorkerRequest } from '../src/render-worker'
 
@@ -424,6 +424,66 @@ describe('music player progressive playback', () => {
     expect(sounding()).toHaveLength(0)
     expect(started.every(({ node }) => node.disconnected)).toBe(true)
     expect(subject.position()).toBe(0)
+  })
+
+  // docs/spec/ai.md, Hear an AI edit before it is kept
+  it('the other side of an edit joins at the same bar', async () => {
+    const at = (bpm: number): MusicDoc => {
+      const result = applyMusicOps(score(), [{ op: 'setGlobal', bpm }])
+      if ('failure' in result) throw new Error(result.failure.error)
+      return result.doc
+    }
+    const fast = at(120)
+    const slow = at(60)
+    const subject = player()
+    const rendered = async (doc: MusicDoc, length: number) => {
+      subject.render(doc, 0)
+      await vi.advanceTimersByTimeAsync(0)
+      ScriptedWorker.latest.reply({
+        id: ScriptedWorker.latest.renders.at(-1)!.id,
+        kind: 'full',
+        left: seconds(length),
+        right: seconds(length),
+        sampleRate: SR,
+        ms: 1,
+        rendered: 1,
+        full: true,
+      })
+    }
+    await rendered(fast, 8)
+    // one bar, looped: 2 s at 120 BPM, 4 s at 60
+    subject.setLoop({ start: 0, end: 2 })
+    await subject.play()
+    context.currentTime = started[0]!.when + 1
+    expect(subject.position()).toBeCloseTo(1, 6)
+    // the other side is shown while the old one still sounds: the same beat of the bar
+    subject.moveTo(fast, slow)
+    subject.setLoop({ start: 0, end: 4 }, true)
+    expect(started).toHaveLength(1)
+    expect(subject.position()).toBeCloseTo(2, 6)
+    // the old audio goes round its own loop meanwhile
+    context.currentTime = started[0]!.when + 2.5
+    expect(subject.position()).toBeCloseTo(1, 6)
+    // there and back: exactly where it was
+    subject.moveTo(slow, fast)
+    subject.setLoop({ start: 0, end: 2 }, true)
+    expect(started).toHaveLength(1)
+    expect(subject.position()).toBeCloseTo(0.5, 6)
+    subject.moveTo(fast, slow)
+    subject.setLoop({ start: 0, end: 4 }, true)
+    await rendered(slow, 16)
+    expect(started).toHaveLength(2)
+    const join = started[1]!.when - (started[0]!.when + 2)
+    expect(started[1]!.offset).toBeCloseTo(join * 2, 3)
+    expect(started[0]!.node.stopped).toBe(started[1]!.when)
+    // from here it is the new audio's own time
+    context.currentTime = started[1]!.when + 0.5
+    expect(subject.position()).toBeCloseTo(started[1]!.offset + 0.5, 6)
+    // stopped or paused, the place moves at once
+    subject.pause()
+    const paused = subject.at
+    subject.moveTo(slow, fast)
+    expect(subject.at).toBeCloseTo(paused / 2, 6)
   })
 
   it('music player clamps a seek to the active loop', async () => {

@@ -58,4 +58,12 @@ export default {
   refDetectTempo: '從錄音檢測速度',
   refRemove: '移除',
   refFailed: '無法使用參考音訊：{reason}',
+  stemsTitle: '匯出分軌',
+  stemsFormat: '格式',
+  stemsMuted: '包含已靜音的音軌',
+  stemsNote:
+    '一個ZIP壓縮包，每個音軌對應一個檔案，長度全部相同。不套用主控壓縮器和限幅器，以便分軌可以重新混音。',
+  stemsTooBig:
+    '分軌約需{gb} GB，而其ZIP最多容納2 GB。MP3體積更小，GladOffice命令列則可將每個分軌寫為單獨的檔案',
+  stemsLowered: '某個音軌對其檔案而言音量過大，因此所有分軌都降低了{db} dB。',
 } satisfies Record<keyof typeof en, string>

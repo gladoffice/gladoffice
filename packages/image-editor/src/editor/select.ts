@@ -119,12 +119,14 @@ export function layerViaCopy(ed: EditorState) {
     settle(ed)
     const { target, selection } = surface()
     const layer = target()
-    if (layer)
-      ed.doc.addLayer(
-        copySelected(layer.pixels, selection),
-        ed.t('layerName', { n: ed.doc.layers.length + 1 }),
-        'layerViaCopy',
-      )
+    if (!layer) return
+    const copy = ed.doc.addLayer(
+      copySelected(layer.pixels, selection),
+      ed.t('layerName', { n: ed.doc.layers.length + 1 }),
+      'layerViaCopy',
+    )
+    // no selection: the whole layer, its pixels outside the canvas too
+    if (!selection) copy.outside = layer.outside
   })
 }
 

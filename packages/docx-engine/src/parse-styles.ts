@@ -3,6 +3,7 @@
 // styles.xml: paragraph / character / table style resolution into the
 // ParsedDoc style tables.
 import JSZip from 'jszip'
+import { spacingLinesOf } from './glad/para-units'
 
 import {
   attrsOf,
@@ -440,6 +441,9 @@ export async function parseStyles(
       if (parent.display.indentChars && own?.indentChars) {
         info.display.indentChars = mergeCharIndents(parent.display.indentChars, own.indentChars)
       }
+      if (parent.display.spacingLines && own?.spacingLines) {
+        info.display.spacingLines = { ...parent.display.spacingLines, ...own.spacingLines }
+      }
       // w14 typography merges per element: a child's ligatures keep the parent's stylistic sets
       if (parent.display.otf && own?.otf) {
         info.display.otf = { ...parent.display.otf, ...own.otf }
@@ -858,6 +862,9 @@ function styleDisplayOf(
     if (spacing['w:after'] !== undefined) {
       display.spaceAfterTwips = parseInt(spacing['w:after'], 10) || 0
     }
+    // like indentChars: the twips value depends on the section grid, so the parser resolves it
+    const lines = spacingLinesOf(findChild(pPr, 'w:spacing'))
+    if (lines) display.spacingLines = lines
     // tri-state so a child style's explicit "0" overrides the basedOn chain's auto
     if (spacing['w:beforeAutospacing'] !== undefined)
       display.spaceBeforeAuto =

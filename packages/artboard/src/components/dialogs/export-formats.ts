@@ -15,7 +15,7 @@ import {
   PenTool,
   Presentation,
 } from 'lucide'
-import { playsAsVideo } from '../../export/formats'
+import { exportsToRemotion, playsAsVideo } from '../../export/formats'
 import { t } from '../../i18n'
 import type { DocKind } from '../../types'
 
@@ -55,7 +55,7 @@ const FORMATS: FormatTile[] = [
     caption: 'A composition to render as video',
     icon: Clapperboard,
   },
-  // docs/spec/video.md, 13: a Remotion project (video documents only)
+  // docs/spec/video.md, 13: a Remotion project (video documents and decks)
   {
     id: 'remotion',
     title: 'Remotion project (.zip)',
@@ -110,7 +110,7 @@ const WORD: FormatTile = {
 /**
  * The tiles the Export dialog shows for a document (`kind`, `video`: a video document), in
  * order: video, GIF and HyperFrames only where it plays as video, Remotion for a video
- * document, and Astro for a website or app. A deck exports to PowerPoint first (when the host
+ * document or a deck, and Astro for a website or app. A deck exports to PowerPoint first (when the host
  * writes it, `toPptx`) and has handouts, a design exports to PowerPoint and Word last.
  * The dialog and the command search (its "Export as <format>" entries) both read this list.
  */
@@ -120,7 +120,11 @@ export function exportTiles(kind: DocKind, video: boolean, toPptx: boolean): For
     playsAsVideo(kind)
       ? FORMATS
       : FORMATS.filter((f) => !['video', 'gif', 'hyperframes'].includes(f.id))
-  ).filter((f) => (f.id !== 'remotion' || video) && (f.id !== 'astro' || websiteOrApp))
+  ).filter(
+    (f) =>
+      (f.id !== 'remotion' || video || exportsToRemotion(kind)) &&
+      (f.id !== 'astro' || websiteOrApp),
+  )
   if (kind === 'deck') return [...(toPptx ? [PPTX] : []), HANDOUTS, ...shown]
   if (kind === 'design') return [...shown, ...(toPptx ? [PPTX] : []), WORD]
   return shown

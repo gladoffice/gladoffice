@@ -12,6 +12,7 @@ import {
   musicOpCatalogBody,
   scoreImportFile,
   scoreText,
+  sentAloneFailure,
   suggestChords,
   tempoDetectOp,
   type VoiceNo,
@@ -22,7 +23,6 @@ import type {
   AgentHostPort,
   DestructiveNotice,
   ToolExecution,
-  UndoStatus,
 } from '@gladoffice/platform'
 import {
   AgentSurfaceError,
@@ -33,18 +33,13 @@ import {
   type AgentSurfaceRun,
 } from '@gladoffice/platform/agent-surface'
 import { readRunAttachment } from '@gladoffice/platform/agent-attachment'
+import { createRunEdits } from '@gladoffice/platform/run-edits'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { SCORE_IMPORT_EXTENSIONS } from '../formats'
-import {
-  guideTool,
-  normalizeOps,
-  opAliasIndex,
-  opGroupTopics,
-  opNamesArray,
-  readGuide,
-} from '@gladoffice/platform/op-catalog'
+import { guideTool, opGroupTopics, opNamesArray, readGuide } from '@gladoffice/platform/op-catalog'
 import type { MusicDoc, MusicOp } from '@gladoffice/music-core'
 import type { Address, MusicController } from '../controller.svelte'
+import type { Player } from '../player.svelte'
 import { trackName } from '../names'
 import { en, translate, type MusicKey, type MusicStrings } from '../strings'
 
@@ -167,7 +162,7 @@ function longCall<S>(run: AgentSurfaceRun<S>): LongCall {
   let done = 0
   const alive = setInterval(() => run.progress({ done, total: 10 }), ALIVE_MS)
   const deadline = setTimeout(
-    () => stop.abort(new Error('Hearing the take took too long; nothing was written.')),
+    () => stop.abort(new Error('Working on the sound took too long; nothing was written.')),
     LONG_CALL_MAX_MS,
   )
   return {
@@ -181,13 +176,6 @@ function longCall<S>(run: AgentSurfaceRun<S>): LongCall {
       run.signal.removeEventListener('abort', onStop)
     },
   }
-}
-
-/** Where a batch holds a transcribeAudio op, by any of its names; -1 when it holds none. */
-function transcribeIndex(ops: unknown[]): number {
-  return normalizeOps(opAliasIndex(musicOpCatalogBody().ops), ops).findIndex(
-    (op) => (op as { op?: unknown } | null)?.op === 'transcribeAudio',
-  )
 }
 
 /** Whether a batch holds stretchRhythm, by any casing or its snake_case alias. */
@@ -206,7 +194,7 @@ export const MUSIC_SYSTEM_PROMPT = [
   'Sections are addressed by id (Section id "a" in music_read), never its name; bars and notes are 1-based. Notes count within voice 1 (default) to 8. Each voice of a bar is exactly full: changing a duration consumes or leaves rests. Pitches are MIDI numbers or names such as "F#5"; durations are "1" (whole) "2" "4" "8" "16" "32" "64", with "." for one dot or ".." for two (one dot through 32nds, two through 16ths). Tuplets, grace notes, chords, expression and bar changes use the notes, expression and structure op groups; read guide for their fields.',
   'Use addTuplet/removeTuplet to group notes, insertGrace for a note before the beat, deleteVoice to remove an extra voice, setExpression for marks (dynamics pppp to ffff and accents such as sf or fp, hairpins and text crescendos, slurs, tremolo, ornaments, pizz./arco, 8va, expression words, rehearsal marks) and setBar for meter, key, tempo (also mid-bar tempoAt) and repeats. Op fields and defaults come from guide.',
   'Tracks are added, copied, moved, deleted and frozen (an auto track into editable notes) with the tracks group; moveNotes moves selected notes by steps, semitones or in time; setLyrics writes a phrase of lyrics into a lyric version (the default unless version or lang is given; lang adds the version of that language when there is none; the words in another language are another version: addLyricVersion, renameLyricVersion, deleteLyricVersion, and selectLyricVersion for the one the score shows); paste, deleteNotes and clearBars are the clipboard; the sound group sets instruments, the mix (level, pan, reverb, mute, solo; per section with setSectionMix), accompaniment patterns per track, section or bar, and the master.',
-  'music_check lists what is still wrong (overfull bars, notes out of range, unknown chords); music_harmonize suggests chords from the melody with alternatives without changing anything, and the harmonize or setChord ops apply them.',
+  'music_check lists what is still wrong (overfull bars, notes out of range, unknown chords), and with sound true it measures the rendered score, to judge a mix you cannot hear: use it when the mix, the balance or the loudness matters, not after every edit; music_harmonize suggests chords from the melody with alternatives without changing anything, and the harmonize or setChord ops apply them.',
   'To replace the score with one attached MusicXML, MXL, MIDI or ABC file, send importScore alone with file "attachment:0" (the first attachment) or "attachment:<id>".',
   'To find ready-made music, use music_library_search, and music_library_open to open a copy in a new tab.',
   'Write at most 4 bars per music_apply call, then continue with the next call. The tempo of the whole song is setGlobal bpm; setBar tempo only for a change mid-song the user asked for.',
@@ -275,8 +263,17 @@ export function musicTools(): AgentToolCapability[] {
       tool: {
         name: 'music_check',
         description:
-          "The checker's findings: overfull or underfull bars, notes out of an instrument's range, unknown chords or keys, parameters out of range, open slurs or hairpins.",
-        inputSchema: { type: 'object', properties: {} },
+          "The checker's findings: overfull or underfull bars, notes out of an instrument's range, unknown chords or keys, parameters out of range, open slurs or hairpins. With sound also the rendered score in figures, to judge the mix.",
+        inputSchema: {
+          type: 'object',
+          properties: {
+            sound: {
+              type: 'boolean',
+              description:
+                'measure the rendered score too, seconds of work or more: loudness (LUFS), true peak (dBTP), tracks ([id, LU against the mix of the tracks before reverb and master], loudest first; null: not heard, or a section under 0.5 s), and per section in play order its bars as played, seconds, loudness, playing tracks and silences of 1 s or more (bar of the section)',
+            },
+          },
+        },
       },
       effect: 'read',
     },
@@ -348,12 +345,23 @@ function editSummary(before: MusicDoc, after: MusicDoc, strings: MusicStrings): 
 
 export function createMusicAgentSurface(
   controller: MusicController,
+  player: Pick<Player, 'moveTo' | 'measure'>,
   /** the interface strings, for step summaries in the dock (English by default) */
   strings: () => MusicStrings = () => en,
   readAttachment?: AgentHostPort['readAttachment'],
 ): HostedAgentSurface<Address[]> {
-  /** the history steps of each run */
-  const runs = new Map<string, number[]>()
+  /** a step is told by its id */
+  const edits = createRunEdits<number>({
+    latest: (count) => controller.latestSteps(count),
+    next: () => controller.nextRedo,
+    join: (count) => controller.join(count),
+    step(to) {
+      const before = controller.doc
+      const moved = controller[to]()
+      if (moved) player.moveTo(before, controller.doc)
+      return moved
+    },
+  })
   const topics = opGroupTopics(musicOpCatalogBody())
 
   async function apply(ops: unknown, run: AgentSurfaceRun<Address[]>): Promise<ToolExecution> {
@@ -366,24 +374,17 @@ export function createMusicAgentSurface(
       }
     if (stretches(ops)) await loadStretchRhythm()
     const before = controller.doc
-    // hum to score: an attached take, heard in Record melody's Worker (music/hum.md); with
-    // other ops it is refused for that first, as the command line refuses it
-    const take = audioTranscribeOp(ops)
-    const sungAt = transcribeIndex(ops)
-    if (!take && sungAt >= 0 && ops.length > 1)
+    // an op sent alone (a score import, an attached take) with other ops is refused for that
+    // first, naming the first such op, as the command line refuses it (music/hum.md)
+    const alone = sentAloneFailure(ops)
+    if (alone)
       return {
-        output: JSON.stringify({
-          applied: false,
-          failure: {
-            index: sungAt,
-            op: 'transcribeAudio',
-            reason: 'op_rejected',
-            error: 'Send transcribeAudio alone with an audio file.',
-          },
-        }),
+        output: JSON.stringify({ applied: false, failure: alone }),
         isError: true,
         summary: rejected,
       }
+    // hum to score: an attached take, heard in Record melody's Worker (music/hum.md)
+    const take = audioTranscribeOp(ops)
     let sung: object[] | undefined
     if (take && !controller.readOnly && !controller.lockedElsewhere) {
       try {
@@ -439,28 +440,54 @@ export function createMusicAgentSurface(
         }
       }
     }
-    // the ops a take stands for land as one step, as the caller's one op
+    // the ops a take stands for land as one step and one record, as the caller's one op,
+    // as the command line reports them (music/hum.md)
+    const heard = sung && (take ? 'transcribeAudio' : 'detectTempo')
     const result = run.commit(() => controller.apply(sung ?? ops, undefined, imported))
     if ('failure' in result)
       return {
-        output: JSON.stringify({ applied: false, failure: result.failure }),
+        output: JSON.stringify({
+          applied: false,
+          failure: heard ? { ...result.failure, index: 0, op: heard } : result.failure,
+        }),
         isError: true,
         summary: rejected,
       }
-    runs.set(run.id, [...(runs.get(run.id) ?? []), result.step])
+    edits.add(run.id)
     // bars left to write keep the run budget in its composing mode (ai.md, Run budget)
     const emptyBars = imported ? 0 : barsToWrite(before, controller.doc)
     return {
       mutated: true,
       output: JSON.stringify({
         applied: true,
-        summary: result.summary,
+        summary: heard ? [`${heard}: ${result.summary.join('; ')}`] : result.summary,
         issues: checkScore(controller.doc).length,
         ...(emptyBars ? { emptyBars } : {}),
       }),
       summary: imported
         ? translate(strings(), 'aiChangedScore')
         : editSummary(before, controller.doc, strings()),
+    }
+  }
+
+  async function check(
+    withSound: boolean,
+    run: AgentSurfaceRun<Address[]>,
+  ): Promise<ToolExecution> {
+    const issues = checkScore(controller.doc)
+    const summary = 'Checked the score'
+    if (!withSound) return { output: JSON.stringify({ issues }), summary }
+    const call = longCall(run)
+    try {
+      return {
+        output: JSON.stringify({ issues, sound: await player.measure(call.signal) }),
+        summary,
+      }
+    } catch (error) {
+      const soundError = error instanceof Error ? error.message : String(error)
+      return { output: JSON.stringify({ issues, soundError }), isError: true, summary }
+    } finally {
+      call.end()
     }
   }
 
@@ -534,26 +561,15 @@ export function createMusicAgentSurface(
           summary: section ? `Read section ${section}` : 'Read the score',
         }
       }
-      if (call.name === 'music_check')
-        return {
-          output: JSON.stringify({ issues: checkScore(controller.doc) }),
-          summary: 'Checked the score',
-        }
+      if (call.name === 'music_check') return check(call.input.sound === true, run)
       if (call.name === 'music_harmonize') return harmonize(call.input)
       if (call.name === 'guide')
         return { ...readGuide(topics, call.input), summary: 'Read the guide' }
       if (call.name === 'music_apply') return apply(call.input.ops, run)
       throw new AgentSurfaceError('unsupported', `Unknown tool ${call.name}.`)
     },
-    undoRun(runId): UndoStatus {
-      const steps = runs.get(runId)
-      if (!steps) return 'gone'
-      const latest = controller.latestSteps(steps.length)
-      if (latest.length !== steps.length || latest.some((id, i) => id !== steps[i]))
-        return 'not-latest'
-      for (let i = 0; i < steps.length; i++) controller.undo()
-      runs.delete(runId)
-      return 'undone'
-    },
+    endRun: edits.end,
+    undoRun: edits.undoRun,
+    listen: edits.listen,
   })
 }

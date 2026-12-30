@@ -35,7 +35,7 @@ const OPTIONS: InfoOpOptions = {
 
 const ENTRY = infoOpEntry(
   'document',
-  "the picture's Info, written into a PNG save (Title, Author, Description, Copyright, Source); `image_read` shows it",
+  "the picture's Info, written into a PNG or .gladimage save (Title, Author, Description, Copyright, Source); `image_read` shows it",
   OPTIONS,
 )
 

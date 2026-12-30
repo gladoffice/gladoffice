@@ -76,6 +76,7 @@ export const ja = {
   aiSumInsertedChart: 'グラフ「{title}」を挿入',
   aiSumEditChart: 'グラフを編集',
   aiSumEditedChartData: 'グラフデータを編集',
+  aiSumSmartArt: 'SmartArtを編集',
   aiSumSetHeader: 'ヘッダーを更新',
   aiSumSetFooter: 'フッターを更新',
   aiSumSetPageSetup: 'ページ設定を更新',

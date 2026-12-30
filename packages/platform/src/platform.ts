@@ -4,6 +4,7 @@ import { awayMutations, forgetMutations, keepMutations, recentFiles } from './re
 import { equalFileContent, IndexedDbStorage, PART } from './storage'
 import { sameBytes } from './same-bytes'
 import { checkExtension, ownExtensions, requiredExtensions } from './save-extension'
+import { documentHandles, projectFolder } from './project-folder'
 import { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
 import type { PackageDirectory } from './package-folder'
 import { answered, answeredBytes } from './slow-drive'
@@ -18,6 +19,7 @@ import {
 import type {
   BrowserFileHandle,
   BrowserPickers,
+  ConfirmLabels,
   GitFolderHost,
   OfficeFile,
   PlatformApp,
@@ -41,7 +43,6 @@ import type {
  * (docs/spec/shell.md, Saving): no one reads and closes a save dialog in half a second.
  */
 const PICKER_FAILED_MS = 500
-
 export interface PlatformOptions {
   storage?: PlatformStorage
   pickers?: () => BrowserPickers
@@ -49,7 +50,7 @@ export interface PlatformOptions {
   handleOf?: (file: File) => BrowserFileHandle | undefined
   inputFiles?: (options: OpenOptions) => Promise<File[]>
   download?: (file: OfficeFile) => Promise<void>
-  confirm?: (message: string) => boolean | Promise<boolean>
+  confirm?: (message: string, labels?: ConfirmLabels) => boolean | Promise<boolean>
   alert?: (message: string, title?: string) => void | Promise<void>
   now?: () => number
   createId?: () => string
@@ -392,7 +393,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     id: string,
   ): Promise<string[]> {
     if (!handle.isSameEntry) return []
-    const known = await storage.all<StoredHandle>('handles').catch(() => [])
+    const known = await documentHandles(storage)
     const same: string[] = []
     for (const entry of known)
       if (entry.id !== id && (await handle.isSameEntry(entry.handle).catch(() => false)))
@@ -405,7 +406,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   ): Promise<OfficeFile[]> {
     if (!selected.length) return []
     const before = new Map(handles)
-    const stored = await storage.all<StoredHandle>('handles').catch((): StoredHandle[] => [])
+    const stored = await documentHandles(storage)
     const known = stored.filter(({ id }) => !savedElsewhere.has(id))
     // and the files open here whose handle storage does not have
     for (const id of new Set([...unstoredHandles, ...savedElsewhere])) {
@@ -533,7 +534,10 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   }
 
   /** Save As to a folder: the package goes in the picked folder or a folder of its own. */
-  async function chooseFolder(input: OfficeFile): Promise<DirectoryHandleLike> {
+  async function chooseFolder(
+    input: OfficeFile,
+    replace: SaveOptions['replaceFolder'],
+  ): Promise<DirectoryHandleLike> {
     let picked: DirectoryHandleLike
     try {
       picked = await pickers().showDirectoryPicker!.call(pickers(), { mode: 'readwrite' })
@@ -542,7 +546,12 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       throw error
     }
     await ensureWritable(picked)
-    return (await import('./package-folder')).saveFolderHandle(picked, input.name, input.bytes)
+    return (await import('./package-folder')).saveFolderHandle(
+      picked,
+      input.name,
+      input.bytes,
+      replace,
+    )
   }
 
   async function saveFile(input: OfficeFile, saveOptions: SaveOptions): Promise<OfficeFile> {
@@ -570,7 +579,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     // A new file or Save As must open the picker before any asynchronous storage access.
     if (saveOptions.saveAs && saveOptions.folder) {
       saveOptions.onPick?.()
-      handle = await chooseFolder(input)
+      handle = await chooseFolder(input, saveOptions.replaceFolder?.bind(saveOptions))
       picked = true
     } else if (saveOptions.saveAs && picker) {
       handle = await pick()
@@ -820,6 +829,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       fromFile: (file) => visible('Import file', () => importFile(file)),
       openHandles: (selected) => visible('Open files', () => importHandles(selected)),
       canSaveFolders: () => !!pickers().showDirectoryPicker,
+      ...projectFolder({ storage, visible, pickers, ensureWritable }),
       openFolder: () =>
         visible('Open files', async () => {
           let picked: DirectoryHandleLike
@@ -945,11 +955,11 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         ),
     },
     dialogs: {
-      confirm: (message) =>
+      confirm: (message, labels) =>
         visible('Confirm', async () => {
           const confirm = options.confirm ?? dialogHost.confirm
           if (!confirm) throw new UnsupportedCapabilityError('Confirmation dialog')
-          return confirm(message)
+          return labels ? confirm(message, labels) : confirm(message)
         }),
       alert: (message, title) =>
         visible('Show alert', async () => {

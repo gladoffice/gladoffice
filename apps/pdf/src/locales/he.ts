@@ -2,6 +2,9 @@
 import type { en } from './en';
 
 export default {
+  'app.fontsReplacedAsk': 'הגופנים האלה אינם זמינים כאן, ויוחלפו: {fonts}',
+  'app.fontsSimilar': 'גופן דומה',
+  'app.fontsReplacedContinue': 'המשך',
   'app.untitled': 'ללא שם.pdf',
   'app.largeFile': '“{name}” הוא קובץ גדול ({size} MB). פתיחה ועריכה שלו עשויות להיות איטיות.',
   'app.saveFailed': 'לא ניתן היה לשמור את ה-PDF. העריכות שלך עדיין פתוחות.',

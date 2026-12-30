@@ -116,6 +116,17 @@ const CASES: Case[] = [
     seen: fileText,
   },
   {
+    domain: 'subtitles',
+    tool: 'subtitles_apply',
+    make: async (dir) => {
+      writeFileSync(join(dir, 'a.srt'), '1\n00:00:01,000 --> 00:00:02,000\nHello\n')
+      return join(dir, 'a.srt')
+    },
+    good: (mark) => ({ op: 'addCue', start: 3, end: 4, text: mark }),
+    bad: { op: 'setCue', id: 99, text: 'x' },
+    seen: fileText,
+  },
+  {
     domain: 'music',
     tool: 'music_apply',
     make: (dir) => made(['music', 'create'], dir, 's.gladmusic'),

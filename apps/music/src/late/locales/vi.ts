@@ -62,4 +62,12 @@ export default {
   refDetectTempo: 'Nhận diện nhịp độ từ bản thu',
   refRemove: 'Xóa',
   refFailed: 'Không dùng được âm thanh tham chiếu: {reason}',
+  stemsTitle: 'Xuất stem',
+  stemsFormat: 'Định dạng',
+  stemsMuted: 'Bao gồm các rãnh đã tắt tiếng',
+  stemsNote:
+    'Một tệp ZIP gồm mỗi rãnh một tệp, tất cả dài bằng nhau. Bộ nén và bộ giới hạn tổng không được áp dụng, để có thể trộn lại các stem.',
+  stemsTooBig:
+    'các stem sẽ chiếm khoảng {gb} GB, trong khi tệp ZIP chỉ chứa được 2 GB. MP3 nhỏ hơn, và dòng lệnh GladOffice ghi mỗi stem thành một tệp riêng',
+  stemsLowered: 'Có rãnh quá to so với tệp của nó, nên tất cả stem đã được giảm {db} dB.',
 } satisfies Record<keyof typeof en, string>

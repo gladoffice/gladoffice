@@ -18,7 +18,7 @@ export const CATEGORY_FORMATS: Readonly<Record<string, readonly string[]>> = Obj
     presentation: 'pptx odp ppt pptm ppsx key potx potm ppsm',
     pdf: 'pdf xps djvu oxps djv',
     picture:
-      'jpg png heic webp gif avif tiff bmp psd ico raw jxl tga dng cr2 cr3 nef arw orf rw2 raf apng',
+      'jpg png heic webp gif avif tiff bmp psd ico raw jxl tga dng cr2 cr3 nef arw orf rw2 raf apng gladimage',
     vector: 'svg glad ai eps dxf vsdx vsd pub',
     audio: 'mp3 wav flac ogg opus m4a aac gladaudio',
     music: 'gladmusic musicxml mid mxl abc',
@@ -27,7 +27,7 @@ export const CATEGORY_FORMATS: Readonly<Record<string, readonly string[]>> = Obj
     archive: 'zip 7z tar rar gz bz2 xz',
     font: 'ttf woff2 otf woff',
     code: 'html js css ts py ipynb sql sh tex',
-    text: 'txt md log srt vtt',
+    text: 'txt md log srt vtt ass ssa sbv ttml lrc',
     data: 'json xml yaml toml sqlite ini',
     model: 'stl glb obj gltf 3mf',
     mail: 'eml msg mbox',
@@ -49,6 +49,7 @@ export const ALIASES: Readonly<Record<string, string>> = {
   yml: 'yaml',
   azw: 'azw3',
   tgz: 'gz',
+  dfxp: 'ttml',
 }
 
 const clean = (ext: string) => String(ext).toLowerCase().replace(/^\./, '')

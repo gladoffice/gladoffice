@@ -37,6 +37,7 @@ vi.mock('../config', () => ({
 vi.mock('../overlays.svelte', async (original) => ({
   ...(await original<object>()),
   confirmExportFonts: async () => true,
+  confirmReplacedFonts: async () => true,
 }))
 // jsdom draws no pictures: each page drawn is recorded with the background it was given
 const drawn = vi.hoisted(

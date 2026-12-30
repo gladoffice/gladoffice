@@ -133,4 +133,9 @@ export default {
   copyPromptText: 'Prompt',
   copyPromptAgain: 'Copia di nuovo',
   copyPromptClose: 'Chiudi',
+  listenGroup: 'Ascolta la modifica dell’IA',
+  listenBefore: 'Prima',
+  listenAfter: 'Dopo',
+  listenKeep: 'Mantieni',
+  listenDiscard: 'Ignora',
 } satisfies AgentPanelStrings

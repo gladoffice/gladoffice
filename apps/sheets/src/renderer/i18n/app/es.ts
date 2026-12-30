@@ -1361,6 +1361,9 @@ export const es = {
     'La copia de recuperación solo conserva 32.767 caracteres de una celda. Guarda el archivo para conservar todo el texto.',
   appCsvOpenedDecimal: 'El archivo se abrió con la coma como separador decimal.',
   appCsvOpenSeparators: 'Volver a abrir con la coma como delimitador',
+  appFontsReplacedAsk: 'Estas fuentes no están disponibles aquí y se sustituirán: {fonts}',
+  appFontsSimilar: 'una fuente similar',
+  appFontsReplacedContinue: 'Continuar',
   appCsvReopenAsk:
     '¿Quieres volver a abrir el archivo? Se perderán los cambios que hayas hecho desde que lo abriste.',
   appCsvDelimiter: 'Delimitador',

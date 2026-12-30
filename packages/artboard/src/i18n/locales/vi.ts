@@ -301,6 +301,8 @@ export default {
   'Pictures without alt text: {list}': 'Hình ảnh không có văn bản thay thế: {list}',
   'Picture|missing alt text': 'Hình ảnh',
   '{count} more|missing alt text': 'và {count} hình ảnh khác',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    'Không thể lưu “Lặp đến khi nhấn Esc” và “Trình chiếu không có hiệu ứng chuyển động” trong tệp PowerPoint này',
   '{count} elements could not be exported to PowerPoint':
     'Không thể xuất {count} phần tử sang PowerPoint',
   'Show or hide the page strip': 'Hiện hoặc ẩn dải trang',
@@ -1162,7 +1164,14 @@ export default {
   'Remove background': 'Xóa nền',
   'Edit image': 'Chỉnh sửa hình ảnh',
   SmartArt: 'SmartArt',
-  'Vertical List': 'Danh sách dọc',
+  'Basic Block List': 'Danh sách khối cơ bản',
+  'Vertical Bullet List': 'Danh sách dấu đầu dòng dọc',
+  'Basic Chevron Process': 'Quy trình mũi tên chữ V cơ bản',
+  'Basic Radial': 'Sơ đồ tỏa tròn cơ bản',
+  'Add below': 'Thêm bên dưới',
+  'Remove node': 'Xóa nút',
+  Promote: 'Tăng cấp',
+  Demote: 'Hạ cấp',
   'Basic Process': 'Quy trình cơ bản',
   'Basic Cycle': 'Chu trình cơ bản',
   'Organization Chart': 'Sơ đồ tổ chức',
@@ -3433,4 +3442,33 @@ export default {
   'Notes from {time}': 'Notes from {time}',
   'The slide plays on a clock and waits for a click at each pause point.':
     'The slide plays on a clock and waits for a click at each pause point.',
+  // ── speech to text (docs/spec/stt.md, 4)
+  'Transcribe speech…': 'Chép lời nói…',
+  'Transcribe speech': 'Chép lời nói',
+  Transcribe: 'Chép lời',
+  'Detect automatically': 'Tự động phát hiện',
+  Model: 'Mô hình',
+  'Standard ({size})': 'Tiêu chuẩn ({size})',
+  'Better, slower ({size})': 'Tốt hơn, chậm hơn ({size})',
+  'Speech to text is not available in this build.':
+    'Tính năng chuyển giọng nói thành văn bản không có trong bản dựng này.',
+  'All speech': 'Toàn bộ lời nói',
+  'Closing this tab stops the transcription.': 'Đóng tab này sẽ dừng việc chép lời.',
+  'The video changed while its speech was transcribed. Replace the captions anyway?':
+    'Video đã thay đổi trong khi đang chép lời. Vẫn thay thế phụ đề?',
+  'Replace the captions under this clip with the transcript?':
+    'Thay phụ đề bên dưới clip này bằng bản chép lời?',
+  'The sound to transcribe is longer than an hour.': 'Âm thanh cần chép lời dài hơn một giờ.',
+  'The speech stays on this device.': 'Lời nói được giữ lại trên thiết bị này.',
+  'Downloading the speech model… {percent}%': 'Đang tải xuống mô hình giọng nói… {percent}%',
+  'Transcribing… {percent}%': 'Đang chép lời… {percent}%',
+  'The speech could not be transcribed.': 'Không thể chép lại lời nói.',
+  'No speech was heard in this video.': 'Không nghe thấy lời nói nào trong video này.',
+  'Replace the captions of this video with the transcript?':
+    'Thay phụ đề của video này bằng bản chép lời?',
+  '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
+    '{count, plural, other {Đã chép # phụ đề}}',
+  'These fonts aren’t available here and will be replaced: {fonts}':
+    'Các phông chữ này không có ở đây và sẽ được thay thế: {fonts}',
+  'a similar font': 'một phông chữ tương tự',
 } satisfies Record<keyof typeof en, string>

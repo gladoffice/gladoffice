@@ -4,6 +4,7 @@
 //! the readers and the formulas. An .xlsx or .xlsb is read cell by cell here: calamine's ranges
 //! are dense rectangles, so two populated cells far apart (A1 and XFD1048576) would ask for
 //! billions of slots.
+use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 use std::io::{BufReader, Cursor, Read, Write};
 use std::path::Path;
@@ -20,8 +21,9 @@ use super::xls_arrays::{self, ArrayRange};
 use crate::SidecarError;
 use crate::convert::{cell_xml, convert_to_xlsx};
 use crate::xlsx_package::{
-    STYLES_XML, SheetSpec, cell_reference, escape_xml, worksheet_document, write_package,
+    STYLES_XML, SheetSpec, cell_reference, worksheet_document, write_package,
 };
+use crate::xml_util::decode_xlsx_escapes;
 
 const OLE2: [u8; 8] = [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
 
@@ -166,7 +168,7 @@ impl FormulaElements {
                     Some(_) => return None,
                     None => String::new(),
                 };
-                let formula = escape_xml(&excel_formula(self.source, &text)?);
+                let formula = escape_cell_text(&excel_formula(self.source, &text)?);
                 Some((position, format!("<f{array}>{formula}</f>")))
             })
             .collect()
@@ -292,11 +294,28 @@ fn sheet_cells(workbook: &mut Workbook, name: &str) -> Result<SheetCells, String
             if chart {
                 return Ok((Vec::new(), Vec::new()));
             }
-            streamed!(book)
+            let sheet: Result<SheetCells, String> = streamed!(book);
+            // calamine decodes the escapes of an xlsx's text, not of its formulas
+            sheet.map(|(values, mut formulas)| {
+                for (_, formula) in &mut formulas {
+                    if let Cow::Owned(decoded) = decode_xlsx_escapes(formula) {
+                        *formula = decoded;
+                    }
+                }
+                (values, formulas)
+            })
         }
         Sheets::Xlsb(book) => streamed!(book),
         _ => Err("the sheet is of another format".into()),
     }
+}
+
+/// Cell text and formula text with the OOXML escapes too, so a literal `_xHHHH_` reads back
+/// as written (spreadsheet.md, Escapes in formula text).
+pub(crate) fn escape_cell_text(text: &str) -> String {
+    let mut out = Vec::with_capacity(text.len());
+    super::csv_import::push_cell_text(&mut out, text);
+    String::from_utf8(out).expect("built from a str")
 }
 
 fn worksheet_xml(cells: &[(Position, Data)], mut formulas: HashMap<Position, String>) -> String {

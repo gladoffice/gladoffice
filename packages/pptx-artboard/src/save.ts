@@ -60,6 +60,14 @@ import { writeGuides } from './guides'
 import { writeCustomShows } from './custom-shows'
 import { writeShowAnimation, writeShowLoop } from './show-props'
 import { emu } from './units'
+import { lostOutlines } from './export-smartart'
+import {
+  deletedLayouts,
+  knownParts,
+  onParts,
+  removeDeletedLayouts,
+  writeAddedLayouts,
+} from './save-layouts'
 import {
   canonicalMediaTargetXml,
   normalizedTimingXml,
@@ -131,7 +139,26 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   // a PowerPoint 365 3D model keeps its own frame; its code loads only for a deck with a
   // GLB part (scene3d-embed.md, Budgets)
   await loadModel3dFrames(opened)
-  const layouts = new Set(listSlideLayouts(opened.archive).map((l) => l.path))
+  // a layout the agent added is a part of the package first, so slides can go on it; from
+  // here on every layout id is the part it is saved as
+  const layoutParts = await writeAddedLayouts(opened, doc, base, load, notice)
+  doc = onParts(doc, layoutParts.parts)
+  // and is in the file as the deck has it, so a new slide on it leaves it what it draws
+  const snapshot = onParts(base.snapshot, knownParts(base.snapshot, base))
+  const fresh = (doc.masters ?? []).filter((m) => layoutParts.added[m.id])
+  base = {
+    ...base,
+    snapshot: fresh.length
+      ? { ...snapshot, masters: [...(snapshot.masters ?? []), ...fresh] }
+      : snapshot,
+  }
+  // a layout the deck deleted takes no slide, not even a page that follows the one before
+  const gone = deletedLayouts(doc, base)
+  const layouts = new Set(
+    listSlideLayouts(opened.archive)
+      .map((l) => l.path)
+      .filter((path) => !gone.has(path)),
+  )
   const nameCopies = lostInCopies(opened, base, notice)
   const books = chartBooks(opened, base)
   const copies = arrangeSlides(opened, doc, base, layouts, options.copied)
@@ -365,8 +392,11 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     for (const el of page.elements)
       if (el.type === 'group' && kept.has(el.id) && !patched.has(el.id)) keepIds(el.children)
     // master graphics that are not the new layout's are the slide's own from now on
+    // (a slide that hides the master's shapes, as an earlier save may have made it, shows none)
+    const hides = opened.deck.slides[index]!.masterSpHidden
+    const fits = relaid && !hides && mastersFit(opened, index, doc, page, base)
     const decorationsChanged =
-      (relaid && !mastersFit(opened, index, doc, page, base)) ||
+      (relaid && !fits) ||
       old.elements.some((e) => from.elements[e.id] === 'decoration' && !kept.has(e.id))
     // remove what changed or went: only shapes the import brought in, never ones it skipped
     const remove = (spids: number[]) => {
@@ -400,6 +430,11 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     const rewritten: Written = []
     for (const el of page.elements) {
       const mapped = from.elements[el.id]
+      // a master graphic the new layout draws is the layout's: the slide shows it (review r1)
+      if (fits && !decorationsChanged && el.master && mapped === undefined) {
+        map[el.id] = 'decoration'
+        continue
+      }
       if (kept.has(el.id) && Array.isArray(mapped)) {
         map[el.id] = mapped
         if (restacked)
@@ -440,7 +475,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
         )
         const xml = own.map((e) => e.anchor.originalXml).join('')
         if (written.length)
-          for (const kind of lostWith(xml))
+          for (const kind of lostWith(xml, el))
             notice.push({ page: index, kind, element: el.name ?? el.id })
         remove(mapped)
       }
@@ -452,6 +487,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       }
       map[el.id] = spids
       rewritten.push(...written)
+      notice.push(...lostOutlines(index, [el], written))
       retimed ||= !!page.camera || hasEffects(el) || hasEffects(oldById.get(el.id))
     }
     const { groups, members } = grouping(page.elements)
@@ -583,6 +619,14 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     if (inPlace) materializeSlide(opened, index)
   }
   await writeMasters(opened, doc, base, load, source)
+  if (Object.keys(layoutParts.added).length)
+    Object.assign((source.masters ??= {}), layoutParts.added)
+  const inDeck = new Set(doc.masters?.map((m) => m.id))
+  const removed = Object.entries({
+    ...base.source.removed,
+    ...removeDeletedLayouts(opened, gone, base),
+  }).filter(([id]) => !inDeck.has(id))
+  if (removed.length) source.removed = Object.fromEntries(removed)
   // sections only when they changed: untouched decks keep presentation.xml as it was
   const shape = (d: ArtboardDocument) =>
     JSON.stringify(sectionRanges(d).map((r) => [r.section.name, r.pages]))

@@ -30,4 +30,5 @@ export default {
   'file.exportWord': 'eksport ke Word, tukar kepada Word, dokumen Word, fail DOCX',
   'file.exportEpub': 'eksport e-buku, tukar kepada EPUB, buku elektronik, fail EPUB',
   'file.print': 'cetak, pencetak, cetak ke PDF, kertas',
+  'toolbar.project': 'buka folder, pokok fail, penjelajah fail, ruang kerja, fail projek, bar sisi',
 }

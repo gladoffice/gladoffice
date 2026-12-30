@@ -192,7 +192,7 @@ export function svgGuideText(group?: string): string {
       '',
       'Read a group before its first op: `gladoffice guide svg <group>` prints its fields and how to use them.',
       // docs/spec/svg-editor.md, Samples, (f): the MCP has no svg export tool of its own
-      'Export: convert the .svg to pdf, png, gif, mp4, webm, zip (PNG frames) or lottie (MCP: the convert tool); the command line also has svg export, with webp, dotlottie, --time, --fps and a size.',
+      'Export: convert the .svg to pdf, png, gif, apng, mp4, webm, zip (PNG frames), lottie, or webp with animated for an animated WebP (MCP: the convert tool); the command line also has svg export, with webp, dotlottie, --time, --fps and a size.',
     ].join('\n')
   const g = catalog.groups.find((x) => x.name === group)!
   const lines = [NOTATION, '', `${group[0]!.toUpperCase()}${group.slice(1)} (${g.summary}):`]
@@ -205,10 +205,12 @@ export function svgGuideText(group?: string): string {
     const properties: Record<string, JsonSchema> = {}
     for (const [key, field] of fields) {
       const type = JSON.stringify(field)
-      const first = shown.get(type)
+      const long = type.length > 200
+      // also inside another op's field: setKeys' keys hold the easing setEasing takes
+      const first = long && [...shown].find(([seen]) => seen.includes(type))?.[1]
       if (first) properties[key] = { type: `as in ${first}` }
       else {
-        if (type.length > 200) shown.set(type, entry.op)
+        if (long) shown.set(type, entry.op)
         properties[key] = field
       }
     }

@@ -21,6 +21,10 @@ const state = vi.hoisted(() => ({
   log: [] as string[],
   /** the loop flag each GIF sink was opened with */
   gifLoops: [] as unknown[],
+  /** the loop flag each APNG or WebP sink was opened with */
+  imageLoops: [] as unknown[],
+  /** the distinct frames the animated picture writer takes before it is full */
+  imageBudget: Infinity,
 }))
 
 // The real encoder module is never loaded: its choice of codec is tested in the artboard
@@ -63,8 +67,41 @@ vi.mock('@gladoffice/artboard/video-encoder', () => {
     },
   }
 })
+// the artboard's APNG and animated WebP sink; its writer is tested there (animated-image.test.ts)
+vi.mock('@gladoffice/artboard/export/video/animated-image', () => {
+  class AnimatedImageTooLargeError extends Error {}
+  return {
+    AnimatedImageTooLargeError,
+    animatedImageFile: (format: string) =>
+      format === 'apng'
+        ? { mimeType: 'image/apng', ext: 'png' }
+        : { mimeType: 'image/webp', ext: 'webp' },
+    animatedImageFrames: (_c: unknown, format: 'apng' | 'webp', _fps: number, loop: boolean) => {
+      state.imageLoops.push(loop)
+      const sink: FakeSink = {
+        kind: format,
+        added: [],
+        cancelled: false,
+        add: async (n) => {
+          if (sink.added.length === state.imageBudget) throw new AnimatedImageTooLargeError()
+          sink.added.push(n)
+        },
+        finish: async () => ({ blob: new Blob(), ext: '' }),
+        cancel: async () => undefined,
+      }
+      state.sinks.push(sink)
+      return { add: sink.add, finish: () => new Uint8Array([4, 5]) }
+    },
+  }
+})
 
-import { exportVideo, planFrames, VideoUnsupportedError, type FramePainter } from './video-export'
+import {
+  AnimationTooLargeError,
+  exportVideo,
+  planFrames,
+  VideoUnsupportedError,
+  type FramePainter,
+} from './video-export'
 
 const AVC: EncoderChoice = { kind: 'webcodecs', container: 'mp4', codec: 'avc', fallback: false }
 
@@ -272,6 +309,97 @@ describe('exportVideo', () => {
       await exportVideo(movingProject(), { ...options, draw: recordingPainter([]) })
       await exportVideo(movingProject({ loop: false }), { ...options, draw: recordingPainter([]) })
       expect(state.gifLoops).toEqual([true, false])
+    },
+    SLOW,
+  )
+
+  it(
+    'an APNG and an animated WebP have every frame, the exact size, the transparency and the Loop',
+    async () => {
+      state.choice = null
+      state.imageLoops = []
+      for (const format of ['apng', 'webp'] as const) {
+        const frames: { svg: string; width: number; height: number }[] = []
+        const result = await exportVideo(movingProject(), {
+          format,
+          scale: 1,
+          fps: 5,
+          background: null,
+          draw: recordingPainter(frames),
+        })
+        expect(result).toMatchObject(
+          format === 'apng'
+            ? { extension: 'png', mimeType: 'image/apng' }
+            : { extension: 'webp', mimeType: 'image/webp' },
+        )
+        expect(state.sinks.at(-1)!.added).toEqual([0, 1, 2, 3, 4])
+        // no codec: the drawing's own odd size, and no white ground under a transparent one
+        expect(frames[0]).toMatchObject({ width: 201, height: 101 })
+        expect(frames.some((frame) => frame.svg.includes('fill="#ffffff"'))).toBe(false)
+      }
+      // a chosen ground is drawn as in a GIF
+      const grounded: { svg: string; width: number; height: number }[] = []
+      await exportVideo(movingProject({ loop: false }), {
+        format: 'apng',
+        scale: 1,
+        fps: 5,
+        background: '#112233',
+        draw: recordingPainter(grounded),
+      })
+      expect(grounded[0]!.svg).toContain('fill="#112233"')
+      // they repeat as the drawing's Loop says
+      expect(state.imageLoops).toEqual([true, true, false])
+    },
+    SLOW,
+  )
+
+  it(
+    'Cancel stops an APNG export and returns nothing',
+    async () => {
+      const controller = new AbortController()
+      let drawn = 0
+      const draw: FramePainter = async () => {
+        if (++drawn === 2) controller.abort()
+      }
+      const error = await exportVideo(movingProject(), {
+        format: 'apng',
+        scale: 1,
+        background: null,
+        signal: controller.signal,
+        draw,
+      }).catch((e: unknown) => e)
+      expect((error as DOMException).name).toBe('AbortError')
+      expect(state.sinks[0]!.added).toEqual([0])
+    },
+    SLOW,
+  )
+
+  it(
+    'an APNG or WebP too large to hold is refused with the dialog message, before its first frame when surely so',
+    async () => {
+      const refused = (
+        format: 'apng' | 'webp',
+        project: Project,
+        scale = 1,
+        draw = recordingPainter([]),
+      ) => exportVideo(project, { format, scale, background: null, draw }).catch((e: unknown) => e)
+      // 4,000 × 3,000 px for 60 s at 60 fps: 172 GB of raw pixels; nothing is drawn
+      const frames: { svg: string; width: number; height: number }[] = []
+      const huge = movingProject({ width: 4000, height: 3000, duration: 60_000, fps: 60 })
+      const early = await refused('apng', huge, 1, recordingPainter(frames))
+      expect(early).toBeInstanceOf(AnimationTooLargeError)
+      expect((early as AnimationTooLargeError).key).toBe('export.animated.tooLarge')
+      expect(frames).toHaveLength(0)
+      // WebP holds at most 16,383 px a side
+      const wide = movingProject({ width: 6000, height: 100, duration: 100 })
+      expect(await refused('webp', wide, 3)).toBeInstanceOf(AnimationTooLargeError)
+      expect(await refused('apng', wide, 3)).not.toBeInstanceOf(Error)
+      // the writer's budget of distinct frames, reached on the way
+      state.imageBudget = 3
+      const full = await refused('webp', movingProject())
+      state.imageBudget = Infinity
+      expect(full).toBeInstanceOf(AnimationTooLargeError)
+      expect(state.sinks.at(-1)!.added).toEqual([0, 1, 2])
     },
     SLOW,
   )

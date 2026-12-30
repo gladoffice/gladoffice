@@ -371,7 +371,10 @@ transform-origin: 0 0`). Bones in an IK chain (at any mix) have their solved rot
   which let long chains drift past 0.5 px). The bound is verified, not estimated (review
   2026-12-04, replacing bounds worked out from each bone's reach or rate, which missed
   cancelling turns and animated artwork): each baked bone is first thinned cheaply (samples
-  within 0.05° and 0.05 units of the line between kept ones are dropped); then, on every
+  within 0.05° and 0.05 units of the line between kept ones are dropped; one pass keeping the
+  slopes from the last kept sample that every dropped one still allows, so a long run costs
+  its length, not its square; a motion's body lowered for a planted leg likewise weighs
+  only the frames within its spread, `spreadDrops`); then, on every
   pass, at every frame where a sample was dropped, the rig is posed from the kept samples as the exporters
   interpolate them (linearly) and every attached part a baked bone moves (its bone's chain
   and those of attached groups around it) is drawn from it and from the sampler's pose, as

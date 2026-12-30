@@ -78,6 +78,10 @@ export async function probeMedia(src: string): Promise<MediaProbe | null> {
   }
 }
 
+/** a media file's length, ms; undefined when its container cannot be read or does not say */
+export const fileLength = async (file: Blob): Promise<number | undefined> =>
+  (await readContainer(file))?.probe.duration
+
 /**
  * The codecs of a media file's first video and sound tracks, by Mediabunny's names (`avc`,
  * `hevc`, `av1`, `vp9`, `aac`, `opus`…; `unknown` for a track it cannot name, null for a

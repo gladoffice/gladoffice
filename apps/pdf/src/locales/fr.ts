@@ -2,6 +2,9 @@
 import type { en } from './en';
 
 export default {
+  'app.fontsReplacedAsk': 'Ces polices ne sont pas disponibles ici et seront remplacées : {fonts}',
+  'app.fontsSimilar': 'une police similaire',
+  'app.fontsReplacedContinue': 'Continuer',
   'app.untitled': 'Sans titre.pdf',
   'app.largeFile':
     "« {name} » est un fichier volumineux ({size} Mo). L'ouverture et la modification peuvent être lentes.",

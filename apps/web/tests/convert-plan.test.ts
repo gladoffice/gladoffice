@@ -68,7 +68,7 @@ it('each type starts at its most useful common target', () => {
   expect(start('a.svg')).toBe('png')
 })
 
-it('a design reaches APNG, animated WebP and HyperFrames, a Video document also Remotion', () => {
+it('a design reaches APNG, animated WebP and HyperFrames, a Video document and a deck also Remotion', () => {
   const reach = (docKind: string) => {
     const listed = listFile(new File([], 'a.glad'), docKind)
     return Object.fromEntries(
@@ -88,6 +88,7 @@ it('a design reaches APNG, animated WebP and HyperFrames, a Video document also 
     zip: 'zip',
   })
   expect(reach('video')).toMatchObject({ hyperframes: 'hyperframes', remotion: 'remotion' })
+  expect(reach('deck')).toMatchObject({ hyperframes: 'hyperframes', remotion: 'remotion' })
   // a website plays as no video
   expect(reach('site')).toMatchObject({ apng: undefined, webp: undefined, hyperframes: undefined })
   // a deck opened from PowerPoint reaches them too; an animated picture takes the GIF settings
@@ -95,6 +96,8 @@ it('a design reaches APNG, animated WebP and HyperFrames, a Video document also 
   expect(choiceFor(deck, 'apng')?.target).toMatchObject({ via: 'export', options: 'gif' })
   expect(choiceFor(deck, 'webp')?.target).toMatchObject({ needs: 'webp', options: 'gif' })
   expect(choiceFor(deck, 'hyperframes')?.target.via).toBe('export')
+  // a PowerPoint file opens as a deck: the Remotion project too
+  expect(choiceFor(deck, 'remotion')?.target.via).toBe('export')
 })
 
 it('a website or app reaches the Astro project as a ZIP export', () => {

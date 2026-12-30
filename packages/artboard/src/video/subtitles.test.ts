@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { wordsToCues } from '@gladoffice/platform/subtitles'
+import { wordsToCues } from '@gladoffice/subtitles-core'
 import { fitCues } from './model'
 import { captionsFile } from './subtitles'
 

@@ -9,6 +9,7 @@
  */
 import { namedActionOf } from './named-action'
 import { XMLParser } from './glad/parse-memo'
+import { diagramData } from './glad/diagram-data'
 import { outlineOver } from './glad/style-outline'
 import { layoutHierTree, parseHierConstraints } from './dgm-hier'
 import { scanSlide, type SpElement } from './scan'
@@ -1669,6 +1670,8 @@ function graphicFramePassthrough(node: any, anchor: ByteAnchor, ctx: ParseContex
   // SmartArt read-only preview: dgm:relIds@r:dm → prerendered drawing part (assembled in index.ts)
   if (kind === 'smartart') {
     const dm = data?.['dgm:relIds']?.['@_r:dm']
+    const parts = diagramData(data?.['dgm:relIds'], ctx)
+    if (parts) el.diagramData = parts
     // A layout of this app's own is laid out here from the data part, at the frame's
     // size: the cached drawing is what other readers show, and may be older than both
     const loRel = data?.['dgm:relIds']?.['@_r:lo']

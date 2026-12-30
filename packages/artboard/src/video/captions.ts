@@ -167,9 +167,19 @@ export function removeCue<D extends ArtboardDocument>(doc: D, id: string): D {
   return withCaptions(doc, { ...doc.captions, cues: cues.filter((c) => c.id !== id) })
 }
 
-/** `doc` with every cue replaced by `cues` (fitted; new ids where they have none) */
-export function replaceCues<D extends ArtboardDocument>(doc: D, cues: readonly CueInput[]): D {
-  return withCaptions(doc, { ...doc.captions, cues: fitCues(cues) })
+/**
+ * `doc` with every cue replaced by `cues` (fitted; new ids where they have none), or with
+ * `within` (ms) those that show between its times
+ */
+export function replaceCues<D extends ArtboardDocument>(
+  doc: D,
+  cues: readonly CueInput[],
+  within?: { start: number; end: number },
+): D {
+  const kept = within
+    ? cuesOf(doc).filter((c) => c.start >= within.end || c.end <= within.start)
+    : []
+  return withCaptions(doc, { ...doc.captions, cues: fitCues([...kept, ...cues]) })
 }
 
 /** `doc` with its caption style changed; a field set to undefined goes back to its default */

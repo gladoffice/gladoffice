@@ -7,7 +7,7 @@
   import { onMount, untrack } from 'svelte'
   import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
   import { isComposing } from '@gladoffice/ui/composing'
-  import { parseUnitValue } from '@gladoffice/ui/units'
+  import { parseUnitChoice, parseUnitValue } from '@gladoffice/ui/units'
   import { createLengthMeasurement } from '../renderer/length-measurement.svelte'
   import { UNIT_STEP } from '../renderer/units'
 
@@ -27,7 +27,10 @@
     onFocus,
     onBlur,
     command,
+    onChars,
   }: {
+    /** a value typed in characters (`2ch`, a CJK word): the field switches to characters */
+    onChars?: (chars: number) => void
     value: number | null
     onCommit: (twips: number | null) => void
     min?: number
@@ -99,6 +102,12 @@
     if (raw === '' && allowEmpty) {
       emit(null)
       format(null)
+      return
+    }
+    const chars = onChars ? parseUnitChoice(raw, measure.unit, ['ch']) : null
+    if (chars?.unit === 'ch') {
+      format(committed)
+      onChars?.(chars.value)
       return
     }
     const parsed = raw === '' ? null : parse(raw)

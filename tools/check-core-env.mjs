@@ -44,6 +44,7 @@ const CORE = [
   'agent-core',
   'audio-core',
   'bridge-protocol',
+  'diagram-core',
   'docs-core',
   'gladdoc',
   'gladformat',
@@ -55,9 +56,11 @@ const CORE = [
   'model-library',
   'music-core',
   'ooxml-repair',
+  'pdf-vector',
   'pipelines',
   'scene3d-core',
   'sheets-core',
+  'subtitles-core',
   ...ENGINES,
 ]
 
@@ -119,6 +122,7 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/digits',
   '@gladoffice/platform/expression',
   '@gladoffice/platform/part-path',
+  '@gladoffice/platform/numbered-name',
   // the alignment of two lists of strings (gladsheet's rows, Docs' HTML anchors)
   '@gladoffice/platform/lcs',
   '@gladoffice/platform/sha256',
@@ -167,6 +171,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/ui/shape-paths',
   '@gladoffice/ui/wordart-presets',
   '@gladoffice/ui/toast-bus',
+  // a typed value's unit words: strings only
+  '@gladoffice/ui/units',
   // the artboard model's font fallbacks, script tables and hosted-font list, and the
   // yield helper
   '@gladoffice/fonts/fallback',

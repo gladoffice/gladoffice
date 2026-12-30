@@ -301,6 +301,8 @@ export default {
   'Pictures without alt text: {list}': 'बिना वैकल्पिक पाठ वाली तस्वीरें: {list}',
   'Picture|missing alt text': 'तस्वीर',
   '{count} more|missing alt text': 'और {count}',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    '“Esc दबाने तक दोहराएँ” और “बिना एनिमेशन दिखाएँ” इस PowerPoint फ़ाइल में सहेजे नहीं जा सके',
   '{count} elements could not be exported to PowerPoint':
     '{count} तत्व PowerPoint में निर्यात नहीं हो सके',
   'Show or hide the page strip': 'पेज स्ट्रिप दिखाएँ या छिपाएँ',
@@ -1168,7 +1170,14 @@ export default {
   'Remove background': 'बैकग्राउंड हटाएँ',
   'Edit image': 'इमेज संपादित करें',
   SmartArt: 'SmartArt',
-  'Vertical List': 'लंबवत सूची',
+  'Basic Block List': 'बुनियादी ब्लॉक सूची',
+  'Vertical Bullet List': 'लंबवत बुलेट सूची',
+  'Basic Chevron Process': 'बुनियादी शेवरॉन प्रक्रिया',
+  'Basic Radial': 'बुनियादी रेडियल आरेख',
+  'Add below': 'नीचे जोड़ें',
+  'Remove node': 'नोड हटाएँ',
+  Promote: 'स्तर ऊपर करें',
+  Demote: 'स्तर नीचे करें',
   'Basic Process': 'बुनियादी प्रक्रिया',
   'Basic Cycle': 'बुनियादी चक्र',
   'Organization Chart': 'संगठन चार्ट',
@@ -3440,4 +3449,33 @@ export default {
   'Notes from {time}': 'Notes from {time}',
   'The slide plays on a clock and waits for a click at each pause point.':
     'The slide plays on a clock and waits for a click at each pause point.',
+  // ── speech to text (docs/spec/stt.md, 4)
+  'Transcribe speech…': 'बोली को ट्रांसक्राइब करें…',
+  'Transcribe speech': 'बोली को ट्रांसक्राइब करें',
+  Transcribe: 'ट्रांसक्राइब करें',
+  'Detect automatically': 'अपने-आप पहचानें',
+  Model: 'मॉडल',
+  'Standard ({size})': 'मानक ({size})',
+  'Better, slower ({size})': 'बेहतर, धीमा ({size})',
+  'Speech to text is not available in this build.': 'इस बिल्ड में स्पीच-टू-टेक्स्ट उपलब्ध नहीं है।',
+  'All speech': 'सारी बोली',
+  'Closing this tab stops the transcription.': 'यह टैब बंद करने पर ट्रांसक्रिप्शन रुक जाएगा।',
+  'The video changed while its speech was transcribed. Replace the captions anyway?':
+    'ट्रांसक्रिप्शन के दौरान वीडियो बदल गया। फिर भी कैप्शन बदलें?',
+  'Replace the captions under this clip with the transcript?':
+    'इस क्लिप के नीचे के कैप्शन को ट्रांसक्रिप्ट से बदलें?',
+  'The sound to transcribe is longer than an hour.':
+    'ट्रांसक्राइब की जाने वाली ध्वनि एक घंटे से लंबी है।',
+  'The speech stays on this device.': 'बोली इसी डिवाइस पर रहती है।',
+  'Downloading the speech model… {percent}%': 'स्पीच मॉडल डाउनलोड हो रहा है… {percent}%',
+  'Transcribing… {percent}%': 'ट्रांसक्राइब हो रहा है… {percent}%',
+  'The speech could not be transcribed.': 'बोली को ट्रांसक्राइब नहीं किया जा सका।',
+  'No speech was heard in this video.': 'इस वीडियो में कोई बोली सुनाई नहीं दी।',
+  'Replace the captions of this video with the transcript?':
+    'इस वीडियो के कैप्शन को ट्रांसक्रिप्ट से बदलें?',
+  '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
+    '{count, plural, one {# कैप्शन ट्रांसक्राइब किया गया} other {# कैप्शन ट्रांसक्राइब किए गए}}',
+  'These fonts aren’t available here and will be replaced: {fonts}':
+    'ये फ़ॉन्ट यहाँ उपलब्ध नहीं हैं, इसलिए इन्हें बदला जाएगा: {fonts}',
+  'a similar font': 'मिलता-जुलता फ़ॉन्ट',
 } satisfies Record<keyof typeof en, string>

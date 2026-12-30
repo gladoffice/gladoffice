@@ -9,8 +9,11 @@ import { appIpc } from './desktop-window'
 /** What `native_caps` answers (apps/desktop/native/core/src/native/mod.rs). */
 export interface NativeCaps {
   version: 1
-  /** `unorm8`: runs take and give 8-bit pixels (native-compute.md, ONNX Runtime, Commands) */
-  onnx: { providers: string[]; unorm8?: boolean } | null
+  /**
+   * `unorm8`: runs take and give 8-bit pixels; `keep`: a session keeps outputs for later runs
+   * (native-compute.md, ONNX Runtime, Commands)
+   */
+  onnx: { providers: string[]; unorm8?: boolean; keep?: boolean } | null
   sheets: boolean
   libreoffice: { path: string; version: string } | null
   /** Absent from an app older than native OCR. */

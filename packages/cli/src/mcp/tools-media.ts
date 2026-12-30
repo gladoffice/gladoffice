@@ -111,13 +111,15 @@ export const MEDIA_TOOLS: ToolSpec[] = [
       'dry-run',
       {
         key: 'out',
-        description: 'png jpg webp gif tif psd tga bmp; required for a picture over 4096 px',
+        description:
+          'png jpg webp gif tif psd gladimage tga bmp; required for a picture over 4096 px',
       },
       { key: 'quality', kind: 'number', description: 'jpg webp 1-100' },
       { key: 'lossless', kind: 'boolean', description: 'webp' },
       { key: 'colors', kind: 'number', description: 'png 0|2-256, gif' },
       { key: 'dither', kind: 'boolean', description: 'with colors' },
       'force',
+      { key: 'folder', kind: 'boolean', description: 'gladimage: the folder form' },
     ],
   },
   {
@@ -128,6 +130,14 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     description:
       'Check a .gladmusic score: bars not full, notes out of range, unknown chords or keys, values out of range, open slurs and hairpins; each finding with section, bar, note and track.',
     positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
+    options: [
+      {
+        key: 'sound',
+        kind: 'boolean',
+        description:
+          'render and measure too (slow; detail.sound): loudness (LUFS), true peak (dBTP), tracks ([id, LU against the dry mix], loudest first; null: not heard, or under 0.5 s), and each section as played: bars, seconds, loudness, playing tracks, silences from 1 s (bar of the section)',
+      },
+    ],
   },
   {
     name: 'music_create',
@@ -211,6 +221,18 @@ export const MEDIA_TOOLS: ToolSpec[] = [
         key: 'tail',
         kind: 'boolean',
         description: "without end: keep the release and reverb tail after the score's end",
+      },
+      {
+        key: 'stems',
+        kind: 'boolean',
+        description:
+          'audio: each track as a file beside out, "<stem> 01 <track>.<ext>" (detail.files), all of one length, at mix level with its own reverb, without the master compressor and limiter; not with start, end, reference or mix',
+      },
+      {
+        key: 'include_muted',
+        option: 'include-muted',
+        kind: 'boolean',
+        description: 'with stems: muted tracks too',
       },
       {
         key: 'reference',
@@ -552,6 +574,50 @@ export const MEDIA_TOOLS: ToolSpec[] = [
       { key: 'file', description: 'path of the .gladaudio file' },
       { key: 'folder', description: 'output folder' },
     ],
+  },
+  {
+    name: 'subtitles_read',
+    command: 'subtitles',
+    verb: 'read',
+    readOnly: true,
+    description:
+      'The cues of a subtitle file: id, start and end (seconds), text, characters a second; more.from when there are more.',
+    positionals: [{ key: 'file', description: 'path' }],
+    options: [
+      { key: 'from', kind: 'integer', description: 'the first cue id' },
+      { key: 'count', kind: 'integer', description: 'cues at most (default 500)' },
+    ],
+  },
+  {
+    name: 'subtitles_apply',
+    command: 'subtitles',
+    verb: 'apply',
+    description:
+      'Edit a subtitle file with a batch of ops (seconds): read guide("subtitles", <group>) for their fields first. ' +
+      READ_THEN_APPLY +
+      'A new file starts with addCue.',
+    positionals: [{ key: 'file', description: 'path' }],
+    options: [
+      {
+        key: 'ops',
+        kind: OPS_JSON,
+        typed: 'subtitles-ops',
+        description: 'JSON array of ops, each with "op"',
+        required: true,
+      },
+      'dry-run',
+      { key: 'out', description: 'default: in place; another extension writes that format' },
+      'force',
+    ],
+  },
+  {
+    name: 'subtitles_check',
+    command: 'subtitles',
+    verb: 'check',
+    readOnly: true,
+    description:
+      'Check a subtitle file: overlaps, flashes, reading speed, line length, empty cues, times that cannot be.',
+    positionals: [{ key: 'file', description: 'path' }],
   },
   {
     name: 'tts',

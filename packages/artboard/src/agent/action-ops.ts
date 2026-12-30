@@ -7,8 +7,16 @@ import { resolveKind } from '../export/html/kind'
 import { WARP_GALLERY } from '../text/warp'
 import { WORDART, applyWordArt, setWarp, wordArtLook } from '../text/wordArt'
 import { SMARTART_LAYOUTS, smartArt, type SmartArtLayout } from '../smartart/smartart'
-import { setPlainText } from '../text/runs'
-import type { ArtboardDocument, CanvasElement, TextElement } from '../types'
+import { editDiagram, isDiagram, nodeTextIds } from '../smartart/element'
+import { safeImageSrc } from '../export/safe-image-src'
+import {
+  createDiagram,
+  DiagramOpError,
+  MAX_DIAGRAM_LEVEL,
+  MAX_DIAGRAM_NODES,
+  type DiagramOp,
+} from '@gladoffice/diagram-core'
+import type { ArtboardDocument, GroupElement } from '../types'
 import { cloneElement } from '../utils/factory'
 import { pageHeight } from '../utils/pages'
 import { themeOf } from '../utils/theme'
@@ -35,6 +43,7 @@ import { placed } from './table-ops'
  */
 
 const WARPS = WARP_GALLERY.flatMap((g) => g.presets) as [string, ...string[]]
+const layout = z.enum(SMARTART_LAYOUTS.map((l) => l.id) as [SmartArtLayout, ...SmartArtLayout[]])
 
 export const ACTION_OP_SCHEMAS = {
   duplicateElement: z
@@ -82,16 +91,63 @@ export const ACTION_OP_SCHEMAS = {
     .object({
       op: z.literal('addSmartArt'),
       page: pageRef,
-      layout: z.enum(SMARTART_LAYOUTS.map((l) => l.id) as [SmartArtLayout, ...SmartArtLayout[]]),
+      layout: z
+        .enum([...layout.options, 'vertical-list'])
+        .describe('vertical-list: the former name of vertical-bullet-list'),
       labels: z
-        .array(z.string().min(1))
+        .array(z.string())
+        .min(1)
+        .max(MAX_DIAGRAM_NODES)
         .optional()
-        .describe('the nodes’ text in order (default "Text" in each)'),
+        .describe(
+          'the nodes’ text in outline order (default: the layout’s sample, "Text" in each)',
+        ),
+      levels: z
+        .array(z.number().int().min(0).max(MAX_DIAGRAM_LEVEL))
+        .max(MAX_DIAGRAM_NODES)
+        .optional()
+        .describe(
+          'each label’s outline level, 0 top-level (default 0 each); a level is at most one deeper than the one before',
+        ),
       ...boxFields,
       index: stackIndex,
     })
     .describe(
-      'Insert › SmartArt: a layout as a group of editable shapes and text boxes (default: centred, 60 % of the page wide). Returns the group id and its text ids',
+      'Insert › SmartArt: a diagram (an outline of nodes laid out by the layout) as a group of shapes and text boxes (default: centred, 60 % of the page wide). Returns the group id, the node ids and their text box ids',
+    ),
+  editSmartArt: z
+    .object({
+      op: z.literal('editSmartArt'),
+      id: elementId.describe('the SmartArt group'),
+      action: z.enum([
+        'add',
+        'remove',
+        'promote',
+        'demote',
+        'moveUp',
+        'moveDown',
+        'setLayout',
+        'setText',
+        'setPicture',
+      ]),
+      node: z
+        .string()
+        .optional()
+        .describe(
+          'a node id (design read › diagram); add: the node to add after (default: after the last); every other action but setLayout needs it',
+        ),
+      text: z.string().optional().describe('add, setText: the text'),
+      child: z.boolean().optional().describe('add: as the node’s last child'),
+      layout: layout.optional().describe('setLayout'),
+      picture: z
+        .string()
+        .regex(/^data:image\//i)
+        .nullable()
+        .optional()
+        .describe('setPicture: the node’s picture as a data:image URL; null removes it'),
+    })
+    .describe(
+      'One SmartArt node op: add, remove (with its subtree), promote, demote, moveUp, moveDown, setLayout, setText, setPicture; the diagram is laid out again in its box. Returns the node ids after the op',
     ),
   recolorDesign: z
     .object({
@@ -119,6 +175,32 @@ type ActionOp = {
 export const ACTION_NOTES = [
   `setWordArt warps: ${WARP_GALLERY.map((g) => `${g.group.toLowerCase()} ${g.presets.join(', ')}`).join('; ')}.`,
 ]
+
+function smartArtOp(op: Extract<ActionOp, { op: 'editSmartArt' }>): DiagramOp {
+  const { action, node } = op
+  if (action === 'add') return { op: 'add', after: node, text: op.text ?? '', child: op.child }
+  if (action === 'setLayout') {
+    if (!op.layout) throw new OpError('setLayout needs layout')
+    return { op: 'setLayout', layout: op.layout }
+  }
+  if (node === undefined) throw new OpError(`${action} needs node`)
+  if (action === 'setPicture') {
+    if (op.picture === undefined) throw new OpError('setPicture needs picture (null removes it)')
+    if (op.picture !== null && !safeImageSrc(op.picture))
+      throw new OpError('picture is not a picture the document can hold')
+    return { op: 'setPicture', id: node, picture: op.picture }
+  }
+  if (action !== 'setText') return { op: action, id: node }
+  if (op.text === undefined) throw new OpError('setText needs text')
+  return { op: 'setText', id: node, text: op.text }
+}
+
+/** a diagram group's node ids and the text box of each drawn node */
+const diagramIds = (group: GroupElement) => ({
+  nodes: group.diagram?.nodes.map((n) => n.id) ?? [],
+  texts: isDiagram(group) ? nodeTextIds(group) : {},
+  ids: group.children.filter((c) => c.type === 'text').map((c) => c.id),
+})
 
 const idsOf = (el: { id: string; type: string; children?: unknown }): string[] =>
   el.type === 'group' ? [el.id, ...(el.children as (typeof el)[]).flatMap(idsOf)] : [el.id]
@@ -172,23 +254,24 @@ export function applyActionOp(doc: ArtboardDocument, op: ActionOp): OpRecord {
         width: Math.round(doc.width * 0.6),
         height: Math.round(doc.height * 0.55),
       })
-      const group = smartArt(op.layout, box.width, box.height, 'Text')
+      const kind = op.layout === 'vertical-list' ? 'vertical-bullet-list' : op.layout
+      const diagram = op.labels && createDiagram(kind, op.labels, op.levels)
+      const group = smartArt(kind, box.width, box.height, 'Text', diagram)
       Object.assign(group, { x: box.x, y: box.y })
-      const texts: TextElement[] = []
-      const walk = (els: CanvasElement[]): void => {
-        for (const e of els)
-          if (e.type === 'group') walk(e.children)
-          else if (e.type === 'text') texts.push(e)
-      }
-      walk(group.children)
-      if ((op.labels?.length ?? 0) > texts.length)
-        throw new OpError(
-          `${op.layout} has ${texts.length} nodes; give at most ${texts.length} labels`,
-        )
-      op.labels?.forEach((label, i) => setPlainText(texts[i]!, label))
       const list = doc.pages[at]!.elements
       list.splice(op.index ?? list.length, 0, group)
-      return { op: op.op, page: doc.pages[at]!.id, created: group.id, ids: texts.map((t) => t.id) }
+      return { op: op.op, page: doc.pages[at]!.id, created: group.id, ...diagramIds(group) }
+    }
+    case 'editSmartArt': {
+      const { el } = element(doc, op.id)
+      if (!isDiagram(el)) throw new OpError(`element "${op.id}" is not a SmartArt diagram`)
+      try {
+        const r = editDiagram(el, smartArtOp(op))
+        return { op: op.op, id: el.id, ...(r.nodeId ? { node: r.nodeId } : {}), ...diagramIds(el) }
+      } catch (e) {
+        if (e instanceof DiagramOpError) throw new OpError(e.message)
+        throw e
+      }
     }
     case 'recolorDesign': {
       if (op.font && !fontFamilies().includes(op.font))

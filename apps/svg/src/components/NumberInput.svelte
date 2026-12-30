@@ -101,6 +101,12 @@
       }
   }
 
+  /** typed text as a number in the field's unit (`12pt` once the parser is there); else null */
+  function read(text: string): number | null {
+    const plain = Number(text)
+    return Number.isFinite(plain) ? plain : (parse?.(text, unit) ?? null)
+  }
+
   function commit() {
     const text = typed
     typed = null
@@ -109,8 +115,7 @@
       typedAt.ids === editor.selection.selectedIds &&
       typedAt.bone === editor.selection.selectedBoneId
     if (!current || text === null || text.trim() === '') return
-    const plain = Number(text)
-    const number = Number.isFinite(plain) ? plain : (parse?.(text, unit) ?? null)
+    const number = read(text)
     if (number === null) return
     // one undo step per commit, also in a field still focused after Enter
     const key = nextMergeKey(fieldKey)
@@ -120,8 +125,8 @@
 
   /** ArrowUp and ArrowDown step the shown value, as a number field's own arrows did */
   function stepBy(direction: 1 | -1) {
-    const base = Number(typed ?? value)
-    if (!Number.isFinite(base)) return
+    const base = typed === null ? Number(value) : read(typed)
+    if (base === null || !Number.isFinite(base)) return
     const next = Number((base + direction * step).toFixed(6))
     begin()
     typed = String(Math.min(max ?? Infinity, Math.max(min ?? -Infinity, next)))

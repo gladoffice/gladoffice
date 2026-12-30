@@ -5,6 +5,8 @@ import type { RoadFlyThrough } from '../../types-fly-through'
 import { flyThroughTrack } from '../track'
 import { REST_DISTANCE, UNIT_HEIGHT } from './camera'
 import { faceRects, roadFloor } from './paint'
+// every theme, as the app's kind loader gives the editor (../load)
+import './themes'
 
 const refs = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id }))
 const size = { width: 1920, height: 1080 }

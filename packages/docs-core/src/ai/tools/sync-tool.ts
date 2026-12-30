@@ -3,6 +3,7 @@
 import type { Editor } from '@tiptap/core'
 import type { Mark } from '@tiptap/pm/model'
 import type { ChartDisplay, NewChart, NoteInfo } from '@gladoffice/docx-engine'
+import { runSmartArtTool } from './smartart-tool'
 import type { AgentToolCall } from '../../shared/ipc'
 import { t } from '../../i18n/locale'
 import { blockNumber, tornRange } from '../block-numbers'
@@ -73,6 +74,7 @@ import type { KeptInline } from '../protocol/serialize'
 import { editChart } from './edit-chart'
 import {
   fail,
+  getCursorBlockIndex,
   clipText,
   toolEchoError,
   contextMarkerError,
@@ -367,6 +369,10 @@ export function executeSyncTool(
 
     case 'edit_chart':
       return editChart(editor, call.input)
+
+    case 'insert_smart_art':
+    case 'edit_smart_art':
+      return runSmartArtTool(editor, call, getCursorBlockIndex(editor, scope))
 
     case 'read_revisions':
       return {
@@ -852,7 +858,14 @@ export function executeSyncTool(
                   ? (s.width - s.margins.left - s.margins.right - s.margins.gutter) / 15
                   : null
               },
+              lineUnitTwips: (blockIndex: number) => {
+                const sections = pageSetup.list()
+                return sections[sectionIndexOfBlock(sections, blockIndex)]?.lineUnit ?? null
+              },
             }
+          : {}),
+        ...(extras?.normalSizeHalfPoints
+          ? { normalSizeHalfPoints: extras.normalSizeHalfPoints }
           : {}),
       })
       if (!outcome.ok) return fail(t('aiSumApplyCommands'), outcome.error ?? 'op execution failed')
@@ -889,18 +902,4 @@ function leftNote(editor: Editor, extras: AiDocExtras | undefined, all = false):
   return places.length
     ? ` Tracked changes also stay in: ${places.join(', ')}. ${all ? 'These tools cannot settle them; Word can.' : 'accept_changes or reject_changes with all: true settles them.'}`
     : ''
-}
-
-/** top-level index of the block containing the caret (doc end as fallback);
- *  a frozen scope wins over the live caret — it is what the prompt described */
-function getCursorBlockIndex(editor: Editor, scope?: SelectionScope | null): number {
-  if (scope) return Math.min(Math.max(scope.endIndex, 0), editor.state.doc.childCount - 1)
-  const { from } = editor.state.selection
-  let result = editor.state.doc.childCount - 1
-  let index = 0
-  editor.state.doc.forEach((node, offset) => {
-    if (from >= offset && from <= offset + node.nodeSize) result = index
-    index++
-  })
-  return result
 }

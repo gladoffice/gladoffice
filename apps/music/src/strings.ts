@@ -22,6 +22,7 @@ export const en = {
   exportOgg: 'Ogg (Opus)…',
   exportM4a: 'M4A (AAC)…',
   exportFlac: 'FLAC (lossless)…',
+  exportStems: 'Stems, one file per track…',
   exportPdf: 'PDF score…',
   exportSvg: 'Score image (SVG)…',
   exportPng: 'Score image (PNG)…',

@@ -11,13 +11,15 @@
  * in i18n/locales/*.ts (catalogue.test.ts fails while a registered id has no row).
  */
 import { FEATURE_LIVING } from '@gladoffice/platform/features'
-import type { ElementAnimation, ElementType } from '../types'
+import type { ElementType } from '../types'
 import { EFFECTS } from './effects/index'
 import { KITSCH_TRANSITIONS, TRANSITIONS } from './effects/transitions'
 import { CATEGORY_TRIGGERS, type MotionCategory } from './motion-category'
 import type { MotionKind } from './registry'
 import {
+  AXES,
   DRAW_WAYS,
+  IRIS_SHAPES,
   LINE_STYLES,
   ORIGIN_POINTS,
   SIDES_FROM,
@@ -37,6 +39,9 @@ import {
 import { CAMERA_ROWS } from './catalogue-camera'
 import { TRANSITION_ROWS } from './catalogue-transitions'
 import { CARD_FLIP_AXES } from './catalogue-turn'
+import type { ParamSpec, PreviewSample, Trigger } from './catalogue-types'
+
+export type * from './catalogue-types'
 
 export { CAMERA_ROWS, TRANSITION_ROWS }
 
@@ -59,49 +64,6 @@ export type MotionGroup =
 /** what a document is for, as far as motion goes */
 export type { MotionCategory } from './motion-category'
 export { CATEGORY_TRIGGERS, motionCategory, triggerLabel } from './motion-category'
-
-export type Trigger = ElementAnimation['trigger']
-
-/** the sample page the picker's preview plays an entry on */
-export type PreviewSample =
-  | 'shape'
-  | 'text'
-  | 'number'
-  | 'lines'
-  | 'stroke'
-  | 'bar'
-  | 'chart'
-  /** no preview: it needs a scrolling viewport (Present shows it) */
-  | 'none'
-
-/** one choice of a `choice` parameter: its value and English label */
-export interface ParamOption {
-  value: string
-  label: string
-}
-
-/** a parameter the panel shows, with its control and English label */
-export type ParamSpec = { key: string; label: string } & (
-  | {
-      control: 'range'
-      min: number
-      max: number
-      step: number
-      /** shown after the number */
-      unit?: 'px' | 'ms' | 's' | '%' | '°' | 'em' | '×' | 'Hz' | 'px/s'
-      /** the value times this is what the control shows (0.6 → 60 %) */
-      scale?: number
-    }
-  | { control: 'choice'; options: readonly ParamOption[] }
-  | { control: 'toggle' }
-  | { control: 'color' }
-  | {
-      control: 'text'
-      placeholder?: string
-      /** at most this many characters */
-      max?: number
-    }
-)
 
 export interface CatalogueRow {
   id: string
@@ -154,15 +116,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
     params: [from(), angle('angle', 'Angle', 0, 60)],
   }),
   row('iris', 'entrance', 'Iris', 'A circle opens from a point.', {
-    params: [
-      choice('shape', 'Shape', [
-        { value: 'circle', label: 'Circle' },
-        { value: 'rectangle', label: 'Rectangle' },
-        { value: 'diamond', label: 'Diamond' },
-        { value: 'cross', label: 'Cross' },
-      ]),
-      ...focus,
-    ],
+    params: [choice('shape', 'Shape', IRIS_SHAPES), ...focus],
   }),
   row('wheel', 'entrance', 'Wheel', 'Spokes sweep round from the middle to show it.', {
     params: [range('spokes', 'Spokes', 1, 8, 1)],
@@ -173,24 +127,11 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
     'Split',
     'Two doors open from the middle, or close in from the edges.',
     {
-      params: [
-        choice('axis', 'Orientation', [
-          { value: 'vertical', label: 'Vertical' },
-          { value: 'horizontal', label: 'Horizontal' },
-        ]),
-        toggle('inward', 'Close in from the edges'),
-      ],
+      params: [choice('axis', 'Orientation', AXES), toggle('inward', 'Close in from the edges')],
     },
   ),
   row('blinds', 'entrance', 'Blinds', 'Slats open to show it.', {
-    params: [
-      range('slats', 'Slats', 2, 24, 1),
-      choice('axis', 'Slats run', [
-        { value: 'horizontal', label: 'Horizontal' },
-        { value: 'vertical', label: 'Vertical' },
-      ]),
-      stagger,
-    ],
+    params: [range('slats', 'Slats', 2, 24, 1), choice('axis', 'Slats run', AXES), stagger],
   }),
   row('drop', 'entrance', 'Drop', 'Falls into place and bounces, like a card landing.', {
     params: [

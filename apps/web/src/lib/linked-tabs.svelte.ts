@@ -74,6 +74,7 @@ function standAlone(tab: Tab): void {
   tab.link = undefined
   tab.dirty = true
   tab.seedFromFile()
+  tab.send({ type: 'detached' })
 }
 
 /** Save in a linked tab: the host writes the tab's content into its document. */

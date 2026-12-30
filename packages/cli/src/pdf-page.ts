@@ -5,7 +5,7 @@
 // /input and PDFium's WebAssembly at /asset/pdfium.wasm; the PDF goes back through the
 // headless export's chunks (design-page-export.ts).
 import { htmlToPdf, layoutHtml } from '@gladoffice/pdf/html-pdf'
-import { configurePdfium } from '@gladoffice/pdf/pdfium'
+import { configurePdfium } from '@gladoffice/platform/pdfium'
 import { exportProgress, keepExport, startExport } from './design-page-export'
 
 /** what the CLI asks for: how the text is read, and Add files' paper and margin (pt) */

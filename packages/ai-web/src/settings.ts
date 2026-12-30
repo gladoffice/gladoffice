@@ -435,6 +435,8 @@ export const EDITOR_THINKS: Readonly<Record<AgentDomain, boolean>> = Object.free
   // path data, coordinates and keyframes are numbers, like code (docs/spec/svg-editor.md)
   svg: true,
   audio: false,
+  // times are sums
+  subtitles: true,
   image: false,
   // answers from a file's facts (docs/spec/viewers.md, AI)
   viewer: true,

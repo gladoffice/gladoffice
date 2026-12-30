@@ -10,7 +10,7 @@ import type { RoadFlyThrough } from '../../types-fly-through'
 import type { Track } from '../track'
 import { fieldCamera, type RoadCamera } from './camera'
 import { cameraAt } from './space'
-import { roadTheme } from './themes'
+import { roadThemes } from '../theme-registry'
 
 /** a dust layer is drawn in this many cells along the road, each its own slot of layers */
 const CELLS = 3
@@ -96,7 +96,7 @@ export function themeField(
   let field: LightField
   if (own) field = { ...own, camera: { ...own.camera, ...camera } }
   else {
-    const theme = roadTheme(flyThrough.theme).field
+    const theme = roadThemes.of(flyThrough.theme).field
     const layers = theme.layers.flatMap((l) =>
       l.kind === 'dust' && !l.from ? dustCells(l, cam) : [follow(l, cam)],
     )

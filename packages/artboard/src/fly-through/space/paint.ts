@@ -11,7 +11,7 @@ import type { SpaceFlyThrough } from '../../types-fly-through'
 import type { Track } from '../track'
 import { drawBand, drawSky } from '../road/paint'
 import { paintLandscape } from '../road/landscape'
-import { roadTheme } from '../road/themes'
+import { roadThemes } from '../theme-registry'
 import { sceneMs, themeField } from '../road/scene'
 import { spaceShot } from './planes'
 
@@ -67,7 +67,7 @@ export function paintSpace(
   const theme = flyThrough.environment?.theme
   if (!theme) return
   ctx.save()
-  const landscape = roadTheme(theme).landscape
+  const landscape = roadThemes.of(theme).landscape
   if (landscape) {
     // the road's landscape seen from the space camera's place and heading (3.3, Landscapes)
     const { camera, travel } = spaceShot(track, t, flyThrough)

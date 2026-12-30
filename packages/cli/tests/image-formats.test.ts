@@ -220,7 +220,7 @@ describe('image formats on the command line', () => {
     )
     expect(JSON.parse(refused.stdout).code).toBe('invalid_argument')
     const help = await run(['help', 'convert'], { cwd: dir, env })
-    expect(help.stdout).toContain('png/jpg/webp/gif/psd/tif/tga/bmp/avif→each other')
+    expect(help.stdout).toContain('png/jpg/webp/gif/psd/gladimage/tif/tga/bmp/avif→each other')
   })
 
   it.skipIf(!findBrowser())(

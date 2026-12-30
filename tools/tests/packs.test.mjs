@@ -292,6 +292,7 @@ describe('fetching', () => {
     // optional.mjs gives the reason of each
     assert.deepEqual(OPTIONAL_GROUPS, [
       'tts',
+      'stt',
       'colorize',
       'denoise',
       'motion',
@@ -475,6 +476,7 @@ describe('fetching', () => {
       'models',
       'svg-library',
       'tts',
+      'stt',
       'inpaint',
       'colorize',
       'denoise',

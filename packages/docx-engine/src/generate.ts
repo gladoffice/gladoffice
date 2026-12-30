@@ -56,6 +56,7 @@ import {
   type CellParaFormat,
 } from './glad/cell'
 import { soundFormat } from './glad/format-values'
+import { charIndentAttrs, sameSpacing, withKeptUnits } from './glad/para-units'
 import { editedParagraph, withoutSymbolFont } from './glad/paragraph-merge'
 import { newMarkRPr, ownNoteMarkXml } from './glad/note-marks'
 import { resizeVmlPicture } from './glad/picture-runs'
@@ -1809,6 +1810,8 @@ function paraSpacingXml(format: ParaFormat): string {
   if (format.spaceBefore && format.spaceBefore > 0) {
     attrs.push(`w:before="${Math.round(format.spaceBefore)}"`)
   }
+  const lines = format.spacingLines
+  if (lines?.before !== undefined) attrs.push(`w:beforeLines="${Math.round(lines.before)}"`)
   // explicit "0" must be written back: a bare literal would not override a
   // style-chain autospacing (Word resolves the attributes independently)
   if (format.spaceBeforeAuto !== undefined)
@@ -1817,6 +1820,7 @@ function paraSpacingXml(format: ParaFormat): string {
   if (format.spaceAfter !== undefined && format.spaceAfter >= 0) {
     attrs.push(`w:after="${Math.round(format.spaceAfter)}"`)
   }
+  if (lines?.after !== undefined) attrs.push(`w:afterLines="${Math.round(lines.after)}"`)
   if (format.spaceAfterAuto !== undefined)
     attrs.push(`w:afterAutospacing="${format.spaceAfterAuto ? 1 : 0}"`)
   if ((format.lineRule === 'exact' || format.lineRule === 'atLeast') && format.lineRawTwips) {
@@ -1893,6 +1897,7 @@ function formatPPrChildren(format: ParaFormat | undefined): PPrChild[] {
       indAttrs.push(`w:firstLine="${Math.round(format.indentFirstLine)}"`)
     else indAttrs.push(`w:hanging="${Math.round(-format.indentFirstLine)}"`)
   }
+  indAttrs.push(...charIndentAttrs(format.indentChars))
   if (indAttrs.length > 0) out.push({ name: 'w:ind', xml: `<w:ind ${indAttrs.join(' ')}/>` })
   if (format.align) {
     let jc: string = format.align === 'justify' ? 'both' : format.align
@@ -2255,8 +2260,14 @@ function pprGroupUnchanged(
       return rawAlign === f.align
     }
     case 'w:spacing':
+      // set in lines by this edit, also where the twips come out the same
+      if (f.spacingLines) return false
+      // laid out with line values (possibly from the style alone): unchanged twips mean
+      // an unedited group, whatever twins the raw bytes carry
+      if (original?.linesInForce && sameSpacing(original, f)) return true
       return rawSpacingUnchanged(raw, f)
     case 'w:ind':
+      if (f.indentChars) return false
       if (original !== undefined) {
         if (sameIndent(original, f)) return true
         // laid out with character-unit indents (possibly from the style alone, with no
@@ -2444,14 +2455,15 @@ export function mergePPrFormat(
   onlyTags?: ReadonlySet<string>,
 ): string {
   const open = /^<w:pPr(?: [^>]*)?>/.exec(rawPPr)?.[0]
-  const fresh = formatPPrChildren(format)
+  const units = format && withKeptUnits(format, original)
+  const fresh = formatPPrChildren(units)
   // an indent edit on a paragraph laid out with character-unit indents: the
   // twips-only rebuild also cancels the components the edit drops
   // (`w:firstLineChars="0"`…), or Word — and this parser — would keep
   // resolving the character indent over the new value; components the new
   // format still carries are re-emitted (with their *Chars attribute) instead
   if (original?.charIndents && !sameIndent(original, format ?? {})) {
-    const cancel = charIndentCancelAttrs(original.charIndents, format)
+    const cancel = charIndentCancelAttrs(original.charIndents, { charIndents: units?.indentChars })
     if (cancel.length > 0) {
       const at = fresh.findIndex((c) => c.name === 'w:ind')
       const xml =

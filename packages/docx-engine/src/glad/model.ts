@@ -2,8 +2,11 @@
 // What our reader and writer add to the document model, merged into upstream's interfaces so
 // that its types.ts stays its own text (UPSTREAM.md, "Where a change of ours goes"). A field
 // inside a nested object type of upstream's cannot be merged and stands there.
+import type { Diagram } from '@gladoffice/diagram-core'
+import type { CharIndents } from '../types'
 import type { Locks } from './control-locks'
 import type { DocumentPass } from './document-pass'
+import type { SpacingLines } from './para-units'
 
 /** An inline content control: its properties as written and the text it held. */
 export interface InlineSdt {
@@ -77,6 +80,24 @@ declare module '../notes' {
 }
 
 declare module '../types' {
+  interface ParaFormat {
+    /** character-unit indents to write on a rebuilt w:ind next to their twips twins,
+     *  set by an edit in characters (the parser never sets it: it fills charIndents) */
+    indentChars?: CharIndents
+    /** spacing in hundredths of a line to write on a rebuilt w:spacing next to its twips
+     *  twins, set by an edit in lines (the parser never sets it: it fills linesInForce) */
+    spacingLines?: SpacingLines
+    /** the nonzero line values (style chain under direct) spaceBefore / spaceAfter were
+     *  resolved from. Parse-side only: a save that rebuilds w:spacing keeps the unchanged
+     *  ones and cancels the rest with `*Lines="0"`, like charIndents. */
+    linesInForce?: SpacingLines
+  }
+
+  interface StyleDisplay {
+    /** w:beforeLines / w:afterLines of the style (zeros kept); resolved per paragraph */
+    spacingLines?: SpacingLines
+  }
+
   interface NoteRun {
     href?: string
     /** drawn in place of the text a field without a result does not have (display only) */
@@ -159,6 +180,8 @@ declare module '../types' {
   }
 
   interface DiagramDisplay {
+    /** the outline, when the layout is one of ours (docs/spec/smartart.md, Word files) */
+    diagram?: Diagram
     /** as AnchorPlacement */
     wrapSide?: 'left' | 'right'
     wrapEdgePx?: number

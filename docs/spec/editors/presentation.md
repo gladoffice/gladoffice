@@ -26,6 +26,10 @@ Part of [editors.md](../editors.md).
     groups (pptx-mapping.md, Groups), links, entrance animations (typewriter
     becomes a wipe), transitions and speaker notes. Anything it cannot write is
     counted in a notice, never dropped silently.
+  - **Remotion project (Beta):** Export › For developers › Remotion project (.zip), and
+    `convert deck.glad|deck.pptx --to remotion`, write the deck as a Remotion project: each
+    slide a scene for its timing, its builds, transitions, notes (as comments) and sounds
+    ([video.md](../video.md), 13, Decks).
 - **Resize by kind** (owner decisions, 2026-11-09 and 2026-11-17). Design's Resize (the top
   bar button, File › Resize design and the canvas menu) offers every
   design size, never a video size; in Slides it offers only slide sizes (16:9, 4:3 and a
@@ -197,7 +201,7 @@ at the slide on show`, `PresenterView.controls.test.ts`).
       previous slide, or a web address in a new tab, opened from the window that was clicked,
       as only that one may open it. A link to a deleted slide does nothing, nor does any link
       while the pen or the laser is up. In its window the page's click still goes full screen
-      first. A click beside a link turns no page here. A zoom with Return to zoom comes back
+      first (not with the pen or the laser). A click beside a link turns no page here. A zoom with Return to zoom comes back
       to its slide after its target (a section's last shown slide), as in Present; the presenter's
       next-slide preview shows that slide. A followed zoom zooms into its slide in both windows,
       in place of that slide's transition, as in Present. Where no link is, a click on an object
@@ -280,6 +284,7 @@ presenter window leaves the show running, and Open presenter view brings it back
 the pop-up blocked the show runs and Open presenter view opens it`, `End show leaves
 presenter view on the slide shown` (and full screen), `F in the audience window asks for
 full screen there; other keys move the show`, `a click on the slides asks for full screen`,
+      `the pen draws on the audience page too, and the presenter window shows the ink`,
       `a link in the presenter window goes to its slide in both windows`, `a link on the audience
 page goes to its slide once it is full screen`, `a web link opens from the window clicked`,
       `Return to zoom comes back to the zoom’s slide in both windows, also from the last slide`,

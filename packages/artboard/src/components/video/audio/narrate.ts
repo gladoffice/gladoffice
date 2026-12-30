@@ -8,7 +8,7 @@ import { locale } from '../../../i18n/locale.svelte'
 import { editor } from '../../../store/editorStore.svelte'
 import { CLIP_REFUSALS } from '../../../video/clips'
 import { addNarration, overlappingCues } from '../../../video/narration'
-import { wordsToCues } from '@gladoffice/platform/subtitles'
+import { wordsToCues } from '@gladoffice/subtitles-core'
 import { choiceDialog, errorToast, toast } from '../../overlays.svelte'
 
 /** the clip's name: the text's first 40 characters, an ellipsis when cut */

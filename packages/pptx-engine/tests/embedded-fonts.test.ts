@@ -7,13 +7,14 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { PackageArchive } from '../src/zip'
 import {
+  editedGlyphDemand,
   eotToSfnt,
   listEmbeddedFonts,
   sfntCmapLookup,
   staleEmbeddedTypefaces,
   stripEmbeddedFonts,
 } from '../src/embedded-fonts'
-import type { TextElement } from '../src/types'
+import type { Slide, TextElement } from '../src/types'
 import { openPptx, savePptx, setElementFont, duplicateSlide } from '../src/index'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -218,6 +219,17 @@ describe('sfntCmapLookup', () => {
   it('skips a format-4 subtable whose segCountX2 overruns the font', () => {
     const lookup = sfntCmapLookup(sfntWithHostileSegCount())
     expect(lookup === null || lookup(0x48) === false).toBe(true)
+  })
+})
+
+describe('editedGlyphDemand', () => {
+  it('counts the text a SmartArt frame draws', () => {
+    const shape = { type: 'shape', text: { paragraphs: [{ runs: [{ text: 'Ω' }] }] } }
+    const frame = { type: 'passthrough', kind: 'smartart', previewShapes: [shape] }
+    const slide = { structureDirty: true, elements: [frame] } as unknown as Slide
+    expect([...editedGlyphDemand({ slides: [slide] })!.values()]).toEqual([
+      new Set(['Ω'.codePointAt(0)!]),
+    ])
   })
 })
 

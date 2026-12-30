@@ -4,7 +4,7 @@
 import { shapeMoves, withShape, type PictureDoc } from '../doc'
 import type { TileEdit } from '../history'
 import type { Key } from '../i18n'
-import type { Layer } from '../pixels'
+import { beyond, type Layer } from '../pixels'
 import { Adjustments, type Pending } from '../pending'
 import { bounds, shiftMask } from '../selection'
 import { boxQuad, contentBox, snapQuad, transformPixels, type Box, type Quad } from '../transform'
@@ -14,16 +14,28 @@ import { captureSelection } from './commands'
 import type { EditorState } from './state.svelte'
 
 /**
+ * What a move that lands waits for: the code that keeps the pixels it takes past the canvas,
+ * fetched while idle with the long actions; undefined once it is there. Offline before it was
+ * cached the move lands all the same, cut at the canvas's edge.
+ */
+export const outsideCode = (): Promise<void> | undefined =>
+  beyond.code
+    ? undefined
+    : import('../outside').then(
+        () => {},
+        () => {},
+      )
+
+/** a layer's content box, its pixels outside the canvas included */
+const contentOf = (l: Layer): Box | null =>
+  l.outside ? beyond.code!.contentBounds(l) : contentBox(l.pixels)
+
+/**
  * The Move tool's Auto-select (docs/spec/image-editor.md, Tools › Move): the index of the
  * topmost visible pixel layer with a visible pixel at the picture point (x, y), its alpha
  * through the layer's opacity, its mask and its groups' opacity at least 8 of 255; -1 for none.
  */
-export function layerAt(
-  doc: PictureDoc,
-  x: number,
-  y: number,
-  boxOf = (l: Layer) => contentBox(l.pixels),
-): number {
+export function layerAt(doc: PictureDoc, x: number, y: number, boxOf = contentOf): number {
   return layersAt(doc, x, y, boxOf, true)[0] ?? -1
 }
 
@@ -35,7 +47,7 @@ export function layersAt(
   doc: PictureDoc,
   x: number,
   y: number,
-  boxOf = (l: Layer) => contentBox(l.pixels),
+  boxOf = contentOf,
   first = false,
 ): number[] {
   const found: number[] = []
@@ -81,7 +93,8 @@ export function startTransform(
   mask = ed.doc.selection,
 ) {
   const { doc } = ed
-  const box = mask ? bounds(mask, doc.width, doc.height) : contentBox(layer.pixels)
+  // without a selection the whole layer moves, its pixels outside the canvas too
+  const box = mask ? bounds(mask, doc.width, doc.height) : contentOf(layer)
   // a locked layer refuses (and says so; Layer model › Lock)
   if (!box || doc.lockedLayer(layer)) return null
   // a shape layer keeps its shape when the step maps it (shapeMoves); a text layer its text
@@ -112,14 +125,10 @@ export function renderTransform(ed: EditorState) {
   if (!moving) return
   const p = moving.layer.pixels
   p.data.set(moving.base)
-  const moved = transformPixels(
-    p,
-    moving.mask,
-    moving.box,
-    snapped(ed, moving.quad),
-    moving.copy,
-    ed.pixel.snap,
-  )
+  const quad = snapped(ed, moving.quad)
+  const moved =
+    beyond.code?.movedOut(doc, moving, quad, ed.pixel.snap) ??
+    transformPixels(p, moving.mask, moving.box, quad, moving.copy, ed.pixel.snap)
   if (moving.mask) {
     doc.selection = moved
     rebuildAnts(ed)
@@ -130,12 +139,16 @@ export function commitTransform(ed: EditorState) {
   if (!ed.moving) return
   // a commit during a drag (Enter, Apply, a step) applies the frame where it is now
   if (ed.grab) renderTransform(ed)
-  const { edit, quad, box, join, mask, layer } = ed.moving
-  // every adjustment stepped back: nothing to apply
-  if (quad.every(([x, y], i) => x === boxQuad(box)[i]![0] && y === boxQuad(box)[i]![1]))
+  const { edit, quad, box, join, mask, layer, outside } = ed.moving
+  // every adjustment stepped back, or a frame no pixel can be kept at: nothing to apply
+  if (
+    ed.moving.stays ||
+    quad.every(([x, y], i) => x === boxQuad(box)[i]![0] && y === boxQuad(box)[i]![1])
+  )
     return cancelTransform(ed)
   ed.moving = null
   ed.grab = null
+  beyond.code?.withOutside(edit, layer, outside)
   mapShape(ed, layer, edit, box, snapped(ed, quad), mask)
   // an Alt-drag's move joins the duplicate's step
   if (join) ed.doc.commitInto(edit, join)
@@ -146,7 +159,7 @@ export function commitTransform(ed: EditorState) {
  * layer its text, moved or in its transform (src/text/commit.ts, loaded with every text
  * layer), else the step rasterizes it (Text stays editable)
  */
-function mapShape(
+export function mapShape(
   ed: EditorState,
   layer: Layer,
   edit: TileEdit,
@@ -215,27 +228,9 @@ export function nudge(ed: EditorState, e: KeyboardEvent, by: number): boolean {
     // a drag under way keeps the pixels
     if (ed.moving) return true
     const target = doc.captureTarget()
-    void ed.enqueue(() => {
+    void ed.enqueue(async () => {
       const layer = target()
-      if (!layer) return
-      // applied at once; nudges less than a second apart are one undo step, the second
-      // counted from the end of the last nudge (a slow one still joins the next). The run's
-      // step is taken back and the whole offset applied from before the run, so the history
-      // holds one copy of the layer, not one per nudge.
-      const join = ed.nudged.layer === layer && now - ed.nudged.time < 1000 ? ed.nudged : null
-      const run = join?.step && doc.history.cancelLast(join.step) ? join : null
-      const [ox, oy] = run ? run.offset : [0, 0]
-      const mask = run ? run.mask : doc.selection
-      const started = startTransform(ed, 'move', false, false, layer, mask)
-      if (!started) return
-      const quad = started.quad.map(([x, y]) => [x + ox + dx, y + oy + dy]) as Quad
-      ed.moving = { ...started, quad }
-      renderTransform(ed)
-      const { edit } = started
-      ed.moving = null
-      mapShape(ed, layer, edit, started.box, quad, started.mask)
-      const step = doc.commitInto(edit)
-      ed.nudged = { time: performance.now(), step, layer, offset: [ox + dx, oy + dy], mask }
+      if (layer) (await import('./long-actions')).nudgePixels(ed, layer, dx, dy, now)
     })
     return true
   }

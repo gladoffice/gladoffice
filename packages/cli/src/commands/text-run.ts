@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
+import { statSync } from 'node:fs'
 import { basename } from 'node:path'
 import { textDiff } from '@gladoffice/code/agent/text-diff'
+import { listProject, ProjectError } from '@gladoffice/code/project'
+import { nodeDirectory } from '../node-directory'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { applyTextOps, decodeText, encodeText } from '../formats/text'
-import { readInput, resolveInput, writeChecked } from '../fs'
+import { readInput, resolveInput, resolveInputPath, writeChecked } from '../fs'
 import { inPlaceOutput } from '../in-place-output'
 import { opSuggestion } from '../op-errors'
 import { runApplyBatch } from '../batch'
@@ -17,15 +20,47 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   if (verb === 'read') return read(file, args, ctx)
   if (verb === 'apply') return apply(file, args, ctx)
   if (verb === 'diff') return diff(file, args, ctx)
+  if (verb === 'list') return list(file, args, ctx)
   throw new CliError(
     EXIT.usage,
-    'expected "text read|apply|diff <file>"',
-    { supported: ['read', 'apply', 'diff'] },
+    'expected "text read|apply|diff <file>" or "text list <folder>"',
+    { supported: ['read', 'apply', 'diff', 'list'] },
     {
       reason: verb === undefined ? 'missing_argument' : 'invalid_argument',
       suggestion: 'run `gladoffice help text`',
     },
   )
+}
+
+/** A project folder listed as Code & Text's tree lists it (docs/spec/editors/code-text.md,
+ * Project folder): one level, folders first, `.git` and `node_modules` hidden. */
+async function list(
+  folder: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
+  const root = resolveInputPath(folder, ctx)
+  if (!statSync(root).isDirectory())
+    throw new CliError(EXIT.usage, `${root} is not a folder`, undefined, {
+      reason: 'invalid_argument',
+    })
+  const sub = flagString(args, 'path') ?? ''
+  let listing: Awaited<ReturnType<typeof listProject>>
+  try {
+    listing = await listProject(nodeDirectory(root), sub)
+  } catch (error) {
+    if (error instanceof ProjectError)
+      throw new CliError(EXIT.usage, `--path ${sub}: ${error.code}`, undefined, {
+        reason: 'invalid_argument',
+      })
+    throw error
+  }
+  const lines = listing.entries.map((e) => (e.kind === 'directory' ? `${e.path}/` : e.path))
+  if (listing.hidden) lines.push(`(${listing.hidden} more not listed)`)
+  return {
+    summary: lines.join('\n') || `${basename(root)} is empty`,
+    ...(flagBool(args, 'json') ? { detail: { ...listing } } : {}),
+  }
 }
 
 function positiveInt(raw: string, flag: string): number {

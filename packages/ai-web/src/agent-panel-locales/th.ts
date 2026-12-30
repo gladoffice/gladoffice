@@ -128,4 +128,9 @@ export default {
   copyPromptText: 'พรอมต์',
   copyPromptAgain: 'คัดลอกอีกครั้ง',
   copyPromptClose: 'ปิด',
+  listenGroup: 'ฟังการแก้ไขของ AI',
+  listenBefore: 'ก่อน',
+  listenAfter: 'หลัง',
+  listenKeep: 'เก็บไว้',
+  listenDiscard: 'ละทิ้ง',
 } satisfies AgentPanelStrings

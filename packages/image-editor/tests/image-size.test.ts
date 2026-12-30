@@ -107,7 +107,7 @@ describe('Image size', () => {
     expect(top).toEqual([
       ['adjustments'],
       ['autoTone', 'autoColor', 'autoEnhance'],
-      ['imageSize', 'upscale', 'canvasSize', 'fit-canvas'],
+      ['imageSize', 'upscale', 'canvasSize', 'fit-canvas', 'reveal-all'],
       ['image-rotation'],
       ['remove-background', 'recognise-text'],
       ['pixel-art'],
@@ -332,7 +332,7 @@ describe('Image size and the text and shape sources', () => {
     imageSize(doc, 80, 60)
     const scaled = doc.layers[1]!.text!
     expect(textExtra(scaled.spec.box.extra).strokeWidth).toBe(80)
-    expect(JSON.stringify(textToPsd(scaled, doc.layers[1]!.pixels))).toContain('"outlineWidth":80')
+    expect(JSON.stringify(textToPsd(scaled, doc.layers[1]!))).toContain('"outlineWidth":80')
   })
 
   it('Keep proportions: the check rounds as the dialog does (640 × 480, width 338 is 338 × 254, uniform)', async () => {

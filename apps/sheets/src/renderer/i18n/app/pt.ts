@@ -1364,6 +1364,9 @@ export const pt = {
     'A cópia de recuperação mantém apenas 32.767 caracteres de uma célula. Salve o arquivo para manter o texto inteiro.',
   appCsvOpenedDecimal: 'O arquivo foi aberto com vírgulas como separadores decimais.',
   appCsvOpenSeparators: 'Reabrir com vírgulas como delimitadores de coluna',
+  appFontsReplacedAsk: 'Estas fontes não estão disponíveis aqui e serão substituídas: {fonts}',
+  appFontsSimilar: 'uma fonte semelhante',
+  appFontsReplacedContinue: 'Continuar',
   appCsvReopenAsk:
     'Reabrir o arquivo? As alterações feitas desde que ele foi aberto serão perdidas.',
   appCsvDelimiter: 'Delimitador',

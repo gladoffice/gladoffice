@@ -70,6 +70,8 @@ export const anchorAttrs = {
   indentFirstLine: { default: null as number | null },
   spaceBefore: { default: null as number | null },
   spaceAfter: { default: null as number | null },
+  /** sides set in characters or lines (para-units.ts); never filled on open, the save keeps the file's own */
+  paraUnits: { default: null as Record<string, [number, number]> | null },
   /** w:beforeAutospacing / w:afterAutospacing: Word's HTML auto spacing (14pt) replaces
       the literal; false = explicit "0" overriding a style-chain auto */
   spaceBeforeAuto: { default: null as boolean | null },

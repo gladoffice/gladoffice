@@ -29,12 +29,18 @@ CodeMirror stays in Code & Text's own chunk.
   (docs/spec/conversions.md 10.7, option group `epub`).
 - `src/agent/`: agent surface and text ops; `src/strings.ts` (English, the key set) and
   `src/i18n/<lang>.ts`: strings; `tests/`: unit tests.
+- `src/project/` (Beta): the project folder. `project.ts` is the core the panel and the
+  CLI's `text list` share (exported as `./project`); `tree.ts` the panel's tree, tabs and
+  keys; `agent.ts` the assistant's project tools; `ProjectPanel.svelte` the panel, loaded on
+  first use, and `ProjectText.svelte` a tab's CodeMirror, with the document editor's setup
+  (`src/editor-setup.ts`). Its strings are the `project*` keys of `src/strings.ts`, English in
+  every dictionary until translated (docs/spec/editors/code-text.md, Project folder).
 
 ## Tests
 
 - `bun run --filter @gladoffice/code test` and `bun run --filter @gladoffice/code typecheck`
 - E2E: `e2e/web/code.spec.ts`, `code-convert.spec.ts`, `code-encoding.spec.ts`,
-  `preview-privacy.spec.ts`, `narrow-code-dialogs.spec.ts`.
+  `preview-privacy.spec.ts`, `narrow-code-dialogs.spec.ts`, `code-project-folder.spec.ts`.
 
 ## Rules
 

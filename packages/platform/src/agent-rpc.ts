@@ -23,6 +23,7 @@ const SURFACE_METHODS = [
   'undoRun',
   'verifyResponse',
   'assess',
+  'listen',
 ] as const
 /** Editor-level actions of the workspace control (docs/spec/agent-rpc.md). */
 const CONTROL_METHODS = [

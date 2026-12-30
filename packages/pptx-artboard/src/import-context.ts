@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // PPTX import: the report, the source and options, and the per-slide context (import.ts).
-import type { CanvasElement, LineCap, LineElement } from '@gladoffice/artboard/model'
+import type { CanvasElement, LineCap, LineElement, MasterPage } from '@gladoffice/artboard/model'
 import {
   elementSpid,
   type LinkTarget,
+  type SlideBundle,
   type SlideElement,
   type TextElement as PptxText,
 } from '@gladoffice/pptx-engine'
@@ -59,6 +60,15 @@ export interface PptxSource {
     string,
     { part: string; elements: Record<string, number[]>; children?: Record<string, number[]> }
   >
+  /** the layouts saves took out of the file, by page id, as they were: an undo puts them back */
+  removed?: Record<string, RemovedLayout>
+}
+
+export interface RemovedLayout {
+  layout: MasterPage
+  elements: Record<string, number[]>
+  /** the part, and the parts it used */
+  bundle: SlideBundle
 }
 
 export interface ImportOptions {

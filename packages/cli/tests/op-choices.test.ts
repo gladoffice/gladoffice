@@ -195,6 +195,12 @@ const DOMAINS: Record<Exclude<GuideDomain, 'slides'>, Domain> = {
     },
   },
   pdf: { single: true, make: async (dir) => writeMinimalPdf(join(dir, 'a.pdf'), ['p1', 'p2']) },
+  subtitles: {
+    make: async (dir) => {
+      writeFileSync(join(dir, 'a.srt'), '1\n00:00:00,000 --> 00:00:01,000\nword\n')
+      return join(dir, 'a.srt')
+    },
+  },
 }
 
 async function made(argv: string[], dir: string, out: string): Promise<string> {
@@ -223,7 +229,7 @@ describe('a field with a list of values refuses another value and names the choi
           })),
         )
       // a catalog of another shape must not pass as one without choices
-      expect(cases.length > 0).toBe(domain !== 'text')
+      expect(cases.length > 0).toBe(domain !== 'text' && domain !== 'subtitles')
       if (!cases.length) return
       const dir = tempDir()
       const file = await make(dir)

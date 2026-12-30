@@ -135,4 +135,9 @@ export default {
   copyPromptText: 'Anweisung',
   copyPromptAgain: 'Erneut kopieren',
   copyPromptClose: 'Schließen',
+  listenGroup: 'KI-Änderung anhören',
+  listenBefore: 'Vorher',
+  listenAfter: 'Nachher',
+  listenKeep: 'Behalten',
+  listenDiscard: 'Verwerfen',
 } satisfies AgentPanelStrings

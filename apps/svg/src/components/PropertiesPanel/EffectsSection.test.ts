@@ -4,7 +4,7 @@ import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { loadLazyParts } from '../../lazy-parts'
-import { makeProject, rect } from '../../bones/testing'
+import { group, makeProject, rect } from '../../bones/testing'
 import type { BoneNode } from '../../bones/types'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import { editorCss, last } from '../../styles/testing'
@@ -91,6 +91,28 @@ describe('Effects section', () => {
     expect(node().blend).toBe('overlay')
     undo()
     expect(node().blend).toBeUndefined()
+  })
+
+  it('the Opacity mask dropdown sets a masked group’s mode as one undo step', async () => {
+    const editor = new Editor()
+    const masked = { ...group('m', ['a', 'b'], {}), mask: 'luminance' as const }
+    editor.document.replaceProject(
+      makeProject({ bones: [], nodes: [masked, rect('a', {}), rect('b', {})] }),
+      true,
+    )
+    enterMode(editor, 'design')
+    editor.selection.select(['m'])
+    const view = render(PropertiesPanel, { context: editorContext(editor) })
+    flushSync()
+    const select = () => view.getByRole('combobox', { name: 'Opacity mask' }) as HTMLButtonElement
+    expect(select().value).toBe('luminance')
+    await pickOption(select, 'alpha')
+    expect(editor.document.project.nodes.m).toMatchObject({ mask: 'alpha' })
+    editor.document.undo()
+    expect(editor.document.project.nodes.m).toMatchObject({ mask: 'luminance' })
+    editor.selection.select(['a'])
+    flushSync()
+    expect(view.queryByRole('combobox', { name: 'Opacity mask' })).toBeNull()
   })
 
   it('a label wider than the label column widens it, so the Blend mode label keeps its gap to the select', () => {

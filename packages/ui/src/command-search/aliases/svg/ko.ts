@@ -14,6 +14,9 @@ export default {
   'svg.edit.ungroup': '그룹 해제, 묶음 풀기, 개체 나누기',
   'svg.edit.makeClip': '클리핑 마스크, 클리핑 패스, 도형으로 자르기',
   'svg.edit.releaseClip': '클리핑 해제, 클리핑 마스크 풀기, 클립 제거',
+  'svg.edit.makeMask':
+    '투명 마스크, 투명도 마스크, 페이드, 휘도 마스크, 알파 마스크, 소프트 마스크, 가장자리 흐리게',
+  'svg.edit.releaseMask': '투명 마스크 제거, 마스크 풀기, 마스크 해제',
   'svg.edit.bringForward': '앞으로 가져오기, 한 단계 앞으로, 한 레이어 위로',
   'svg.edit.sendBackward': '뒤로 보내기, 한 단계 뒤로, 한 레이어 아래로',
   'svg.edit.bringToFront': '맨 앞으로, 최상단으로, 맨 앞에 배치',

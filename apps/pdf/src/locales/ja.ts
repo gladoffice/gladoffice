@@ -2,6 +2,9 @@
 import type { en } from './en';
 
 export default {
+  'app.fontsReplacedAsk': '次のフォントはここでは使用できないため、置き換えられます：{fonts}',
+  'app.fontsSimilar': '似たフォント',
+  'app.fontsReplacedContinue': '続行',
   'app.untitled': '無題.pdf',
   'app.largeFile':
     '「{name}」は大きなファイルです（{size} MB）。開いたり編集したりすると動作が遅くなる場合があります。',

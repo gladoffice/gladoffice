@@ -13,6 +13,7 @@ import {
   type Box,
   type Quad,
 } from '../transform'
+import { fillOf, reachesOut, wholeLayer } from '../outside'
 import { draw, recomposite } from './canvas'
 import type { EditorState } from './state.svelte'
 
@@ -191,7 +192,23 @@ function start(ed: EditorState, grab: Grab, moving: Moving): NonNullable<EditorS
   ed.anim?.edited()
   // the layer as it is under the moved pixels: back to the original where a frame put them, then lifted out
   restore(p, { ...moving, copy: true }, placed)
-  lifted = liftPixels(p, moving.mask, moving.box, moving.copy).lifted
+  // a box past the canvas (a layer with pixels outside it): the moved pixels come from the
+  // whole layer, and only the canvas part is lifted out of the layer (Pixels outside the canvas)
+  const [bx0, by0, bx1, by1] = moving.box
+  const past = bx0 < 0 || by0 < 0 || bx1 > p.width || by1 > p.height
+  const fill = fillOf(doc, moving.layer)
+  const inside: Box = [
+    Math.max(0, bx0),
+    Math.max(0, by0),
+    Math.min(p.width, bx1),
+    Math.min(p.height, by1),
+  ]
+  if (past) {
+    const base = { pixels: { ...p, data: moving.base }, outside: moving.layer.outside }
+    lifted = wholeLayer(base, fill, moving.box).pixels
+    if (inside[2] > inside[0] && inside[3] > inside[1])
+      liftPixels(p, moving.mask, inside, moving.copy)
+  } else lifted = liftPixels(p, moving.mask, moving.box, moving.copy).lifted
   function composite() {
     // the picture up to the active layer, whose pixels are the rest now
     const view = Object.assign(Object.create(doc) as PictureDoc, {
@@ -235,7 +252,12 @@ function start(ed: EditorState, grab: Grab, moving: Moving): NonNullable<EditorS
     sprite = above = null
     p.data.set(moving.base)
     const q = grab.quad
-    if (q.some(([x, y], k) => x !== boxQuad(moving.box)[k]![0] || y !== boxQuad(moving.box)[k]![1]))
+    // a layer reaching past the canvas stays where it was until the release: moving it would
+    // take a buffer the size of the whole layer just when memory is short
+    const moved = q.some(
+      ([x, y], k) => x !== boxQuad(moving.box)[k]![0] || y !== boxQuad(moving.box)[k]![1],
+    )
+    if (moved && !reachesOut(moving.layer, q))
       transformPixels(p, moving.mask, moving.box, q, moving.copy, ed.pixel.snap)
     recomposite(ed)
   }

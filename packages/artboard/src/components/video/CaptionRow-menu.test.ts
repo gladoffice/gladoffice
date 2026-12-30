@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // The Captions row's menu (docs/spec/video.md, 10): Export subtitles as .srt and .vtt,
-// Caption style… and its controls (with what the caption then draws as), Remove all captions.
+// Transcribe speech…, Caption style… and its controls (with what the caption then draws as), Remove all captions.
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -15,14 +15,42 @@ import CaptionRow from './CaptionRow.svelte'
 import { timeline } from './state.svelte'
 
 const saved = vi.hoisted(() => [] as { blob: Blob; name: string }[])
+const busy = vi.hoisted(() => [] as (string | null)[])
+type Run = { signal: AbortSignal; onProgress: (p: { stage: 'transcribe'; done: number }) => void }
+const stt = vi.hoisted(() => ({
+  availability: vi.fn(async () => ({ state: 'ready', bytes: 66_000_000 })),
+  transcribeVideo: vi.fn(async (_doc?: unknown, _request?: unknown, _run?: Run) => ({
+    language: 'en',
+    cues: [
+      {
+        start: 500,
+        end: 1500,
+        text: 'Spoken here',
+        words: [
+          { t0: 500, t1: 900, text: 'Spoken' },
+          { t0: 1000, t1: 1500, text: 'here' },
+        ],
+      },
+    ],
+  })),
+}))
+vi.mock('../../video/transcribe', () => ({ transcribeVideo: stt.transcribeVideo }))
+vi.mock('@gladoffice/stt/client', () => ({
+  transcriber: { availability: stt.availability },
+}))
 vi.mock('../config', () => ({
   getEditorConfig: () => ({
     saveExport: vi.fn(async (blob: Blob, name: string) => void saved.push({ blob, name })),
+    onBusy: (message: string) => {
+      busy.push(message)
+      return () => void busy.push(null)
+    },
   }),
 }))
 
 afterEach(() => {
   saved.length = 0
+  busy.length = 0
   document.body.replaceChildren()
 })
 
@@ -218,5 +246,108 @@ it('Spoken words and Words to come set readColor and unreadColor', async () => {
   expect(editor.past.length - steps).toBe(2)
   editor.undo()
   expect(captionStyle(editor.doc).unreadColor).toBeUndefined()
+  view.unmount()
+})
+
+/** Transcribe speech… of a video with a voice clip, its dialog open and checked */
+async function transcribeDialog(cues: CaptionCue[] = CUES) {
+  const area = document.createElement('div')
+  area.dataset.canvasArea = ''
+  document.body.append(area)
+  const view = row(cues)
+  const spoken = { id: 'spoken', track: 'voice', src: 'data:audio/wav;base64,AA==', name: 'Take 1' }
+  const clip = { ...spoken, start: 0, duration: 2000, offset: 0, volume: 1, fadeIn: 0, fadeOut: 0 }
+  editor.loadDoc({ ...editor.doc, audio: [{ ...clip, loop: false }] } as typeof editor.doc)
+  await menu(view, 'Transcribe speech…')
+  const run = await vi.waitFor(() => {
+    const button = document.querySelector<HTMLButtonElement>('[data-transcribe-run]')
+    expect(button?.disabled).toBe(false)
+    return button!
+    // the dialog loads on use: slow on a busy machine
+  }, 5000)
+  return { view, run }
+}
+
+const step = () => document.querySelector<HTMLElement>('[data-transcribe-step]')
+
+it('Transcribe speech replaces the captions, one undo step', async () => {
+  const { view, run } = await transcribeDialog()
+  const steps = editor.past.length
+  stt.transcribeVideo.mockClear()
+  await fireEvent.click(run)
+  // the video has captions: the replacement is confirmed before the work starts
+  await vi.waitFor(() => expect(overlays.dialog).toBeTruthy(), 5000)
+  expect(document.querySelector('[data-captions-transcribe]')).toBeNull()
+  expect(stt.transcribeVideo).not.toHaveBeenCalled()
+  overlays.dialog!.resolve('replace')
+  await vi.waitFor(() => expect(editor.doc.captions!.cues).toHaveLength(1))
+  expect(stt.transcribeVideo).toHaveBeenCalledWith(
+    expect.objectContaining({ kind: 'video' }),
+    { model: 'base', traditional: false },
+    expect.anything(),
+  )
+  expect(editor.doc.captions!.cues[0]).toMatchObject({ start: 500, text: 'Spoken here' })
+  expect(editor.doc.captions!.cues[0]!.words?.[1]).toMatchObject({ t0: 1000, t1: 1500 })
+  expect(editor.past.length - steps).toBe(1)
+  await vi.waitFor(() => expect(step()).toBeNull())
+  expect(busy).toEqual(['Closing this tab stops the transcription.', null])
+  editor.undo()
+  expect(editor.doc.captions!.cues.map((c) => c.id)).toEqual(['a', 'b'])
+  view.unmount()
+})
+
+it('Transcribe speech runs behind the editor, and Cancel stops it', async () => {
+  const { view, run } = await transcribeDialog([])
+  let heard!: AbortSignal
+  stt.transcribeVideo.mockImplementationOnce(
+    (_doc, _request, run) =>
+      new Promise((_resolve, reject) => {
+        const { signal, onProgress } = run!
+        heard = signal
+        onProgress({ stage: 'transcribe', done: 0.42 })
+        signal.addEventListener('abort', () => reject(signal.reason))
+      }),
+  )
+  await fireEvent.click(run)
+  await vi.waitFor(() => expect(step()?.textContent).toContain('42%'))
+  // choosing it again joins the running one
+  await menu(view, 'Transcribe speech…')
+  await vi.waitFor(() =>
+    expect(document.activeElement?.hasAttribute('data-transcribe-cancel')).toBe(true),
+  )
+  expect(document.querySelector('[data-captions-transcribe]')).toBeNull()
+  await fireEvent.click(step()!.querySelector('[data-transcribe-cancel]')!)
+  await vi.waitFor(() => expect(step()).toBeNull())
+  expect(heard.aborted).toBe(true)
+  expect(editor.doc.captions).toBeUndefined()
+  view.unmount()
+})
+
+it('a video changed while it was transcribed asks before its captions go in', async () => {
+  const { view, run } = await transcribeDialog([])
+  let finish!: () => void
+  const result = await stt.transcribeVideo()
+  stt.transcribeVideo.mockImplementationOnce(
+    () => new Promise((resolve) => (finish = () => resolve(result))),
+  )
+  await fireEvent.click(run)
+  await vi.waitFor(() => expect(finish).toBeTruthy())
+  const doc = editor.doc as typeof editor.doc & { audio: { start: number }[] }
+  editor.loadDoc({ ...doc, audio: [{ ...doc.audio[0]!, start: 700 }] } as typeof editor.doc)
+  finish()
+  await vi.waitFor(() => expect(step()?.dataset.transcribeStep).toBe('changed'))
+  expect(editor.doc.captions).toBeUndefined()
+  await fireEvent.click(step()!.querySelector('[data-transcribe-replace]')!)
+  await vi.waitFor(() => expect(editor.doc.captions!.cues).toHaveLength(1))
+  view.unmount()
+})
+
+it('Transcribe speech offers Retry when the models cannot be checked', async () => {
+  stt.availability.mockRejectedValueOnce(new Error('offline'))
+  const { view, run } = await transcribeDialog([])
+  expect(run.textContent).toContain('Retry')
+  await fireEvent.click(run)
+  await vi.waitFor(() => expect(run.textContent).toContain('Transcribe'))
+  expect(document.querySelector('[data-captions-transcribe] [role=alert]')).toBeNull()
   view.unmount()
 })

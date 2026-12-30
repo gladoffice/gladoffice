@@ -14,6 +14,9 @@ export default {
   'svg.edit.ungroup': 'nyahkumpul, pisahkan kumpulan, asingkan objek',
   'svg.edit.makeClip': 'topeng pangkas, laluan pangkas, potong ikut bentuk, klip dalam bentuk',
   'svg.edit.releaseClip': 'buang topeng pangkas, lepaskan laluan pangkas, tanggalkan klip',
+  'svg.edit.makeMask':
+    'topeng ketelusan, pudarkan, topeng luminans, topeng alfa, topeng lembut, tepi lembut',
+  'svg.edit.releaseMask': 'buang topeng kelegapan, alih keluar topeng, nyah topeng',
   'svg.edit.bringForward': 'majukan satu lapisan, naikkan objek, naik satu aras',
   'svg.edit.sendBackward': 'undur satu lapisan, turunkan objek, turun satu aras',
   'svg.edit.bringToFront':

@@ -1,0 +1,59 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`a deck as a Remotion project (docs/spec/video.md, 13) > the deck's TSX type-checks and its tree matches the snapshot 1`] = `
+"// The video, written by GladOffice: its scenes in order, its sounds and its captions.
+import { AbsoluteFill, Easing } from 'remotion'
+import { TransitionSeries, linearTiming } from '@remotion/transitions'
+import { iris } from '@remotion/transitions/iris'
+import { none } from '@remotion/transitions/none'
+import { wipe } from '@remotion/transitions/wipe'
+import { Scene1 } from './scenes/Scene1'
+import { Scene2 } from './scenes/Scene2'
+import { Scene3 } from './scenes/Scene3'
+import { Scene4 } from './scenes/Scene4'
+
+const css = ".gladoffice-video *{box-sizing:border-box}.gladoffice-video img{display:block}.gladoffice-video a{color:inherit;text-decoration:none}"
+
+export const Video = () => {
+  return (
+    <AbsoluteFill className="gladoffice-video" style={{ backgroundColor: '#000' }}>
+      <style>{css}</style>
+      <TransitionSeries>
+        <TransitionSeries.Sequence durationInFrames={78} name="Slide 1">
+          <Scene1 />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition presentation={wipe({ direction: 'from-top' })} timing={linearTiming({ durationInFrames: 18, easing: Easing.bezier(0.2, 0.7, 0.2, 1) })} />
+        <TransitionSeries.Sequence durationInFrames={195} name="Slide 2">
+          <Scene2 />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition presentation={iris({ width: 1280, height: 720 })} timing={linearTiming({ durationInFrames: 30, easing: Easing.bezier(0.2, 0.7, 0.2, 1) })} />
+        <TransitionSeries.Sequence durationInFrames={105} name="Slide 3">
+          <Scene3 />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition presentation={none()} timing={linearTiming({ durationInFrames: 15 })} />
+        <TransitionSeries.Sequence durationInFrames={30} name="Slide 4">
+          <Scene4 />
+        </TransitionSeries.Sequence>
+      </TransitionSeries>
+    </AbsoluteFill>
+  )
+}
+"
+`;
+
+exports[`a deck as a Remotion project (docs/spec/video.md, 13) > the deck's TSX type-checks and its tree matches the snapshot 2`] = `
+"import { Composition } from 'remotion'
+import { Video } from './Video'
+
+export const RemotionRoot = () => (
+  <Composition
+    id="Video"
+    component={Video}
+    durationInFrames={345}
+    fps={30}
+    width={1280}
+    height={720}
+  />
+)
+"
+`;

@@ -212,6 +212,8 @@ and the file is written as the apply writes any file (its format from its extens
 - Audio: `setLength {seconds}` on a missing `.wav`, `.flac` or `.mp3` starts from the app's
   New audio (48 kHz stereo, one empty track), so the sound ops then place sounds on it
   (audio.md, Blank sounds).
+- Subtitles: `addCue` on a missing subtitle file starts from an empty one of its extension's
+  format (subtitles.md, 8).
 
 Acceptance (`packages/cli/tests/new-files.test.ts`): `image apply makes a blank picture and
 edits it in one batch`, `a missing file without a creating first op is not found, and newImage
@@ -990,6 +992,9 @@ say which lines changed, in the interface language`).
 - `text_diff {}` returns the unified diff from the file as it is on disk now to the open
   text (the shared `textDiff`; editors/code-text.md, Compare), or says the file has none on
   disk. The MCP `text_diff {file, from}` diffs two files with the same function.
+- `text_list {path?}`, `text_project_read {path}` and `text_project_write {path, text}` work on
+  the folder open in the Project panel, never on the open file (editors/code-text.md, Project
+  folder). The MCP `text_list {folder, path?}` lists any folder the same way.
 - Run undo: CodeMirror joins history events only by time, so each `text_apply` is
   one isolated history event and a run is that run's events. "Undo run" undoes them
   with the editor's own undo while the document and history still end with them;
@@ -1455,7 +1460,8 @@ refuses one it lacks`, `setCamera sets, keeps and removes a page camera move`).
     paste renames them), `autoAnimate` (the Animate panel's Auto-animate, one page or
     every page), `setWordArt` (a WordArt style by its gallery index and/or a text warp
     preset, `null` straightens), `addSmartArt` (Insert › SmartArt's layouts with the node
-    labels in order), `recolorDesign {palette, mode?, font?}` (the Recolor panel: the palette
+    labels and levels in outline order), `editSmartArt` (a node op on a diagram; smartart.md,
+    Agent, CLI and MCP), `recolorDesign {palette, mode?, font?}` (the Recolor panel: the palette
     and font half of the in-app `restyle_design`, `restyle` in `agent/generate.ts`, so an
     outside agent can recolour a design; parity recount, 2026-12-09). Fields: text runs take `highlight`, `href` (the `.glad` parser's own
     rule, `isRunHref`) and `textTransform`, paragraphs `rtl` (also `formatParagraphs`), so a
@@ -1576,12 +1582,13 @@ imported numbered paragraph reads with`, `design read tells autofit resize from 
     does the same). The record lists the inner ops' records.
   - `addLayout {name, copy?, placeholders?}`: a new layout page after the others (or
     after `copy`, a layout it copies with new ids, its connectors and animations on the
-    copies, `clonePageWithNewIds`); without `copy` it has the master's
+    copies, `clonePageMappingIds`, and its source in `copyOf`); without `copy` it has the master's
     background and a placeholder per role in `placeholders` (default `["title"]`, each
     role once), each
     the master's placeholder of that role, else the built-in layouts' box in the master's
     body font and colour. Its layout id is `custom-<n>` (the record's `created`);
-    `setSlideLayout` and `add_slide` take it at once.
+    `setSlideLayout` and `add_slide` take it at once. Its page id (the record's `page`) is
+    its own, never that of a layout removed before, even one with the same layout id.
   - `renameLayout {layout, name}` (a name another layout has is refused);
     `removeLayout {layout}` deletes a layout no slide is on (else it is refused and names the slides; a
     deck keeps one layout). `layout` is a layout id or name, as `setSlideLayout` takes
@@ -1598,10 +1605,9 @@ imported numbered paragraph reads with`, `design read tells autofit resize from 
     edited master and layouts as real slideMaster and slideLayout parts (pptx-mapping.md,
     Slide master and layouts on export), the slides on them without copies of their
     shapes. A deck opened from PowerPoint saves onto its file: a renamed layout's name
-    goes into its part, master edits reach PowerPoint as Slide Master view's do, and its
-    layouts, being that file's parts, are never added or deleted: `addLayout` and
-    `removeLayout` refuse such a deck (its layout ids are `ppt/slideLayouts/…` paths) and
-    say to rename, edit or use them instead.
+    goes into its part, master edits reach PowerPoint as Slide Master view's do, a layout
+    `addLayout` made becomes a new layout part of that file and one `removeLayout` deleted
+    leaves it (pptx-mapping.md, Saving onto the original).
   - Acceptance (`packages/artboard/src/agent/master-ops.test.ts`): `design_read masters
 lists the master and layouts with their placeholders`, `editMasters adds a logo to the
 master and every slide shows it`, `editMasters changes the default title font and the
@@ -1618,13 +1624,13 @@ elsewhere`, `a layout id goes before a layout name, and an ambiguous name is ref
     `a document without a kind that reads as a deck has masters too`, `a layout rename keeps
 the slides as they are`, `a master read too large at once lists the pages, and a page is
 read alone`, `a slide on no layout takes the master shapes too`, `a deck whose layouts are
-a PowerPoint file refuses adding and deleting layouts`, `a rename to a name another layout
+a PowerPoint file adds and deletes layouts`, `a rename to a name another layout
 has is refused`, `Reset Background on a layout shows the master shapes again`, `editMasters
 keeps a master page an inner op replaced, and refuses form controls`;
     (`packages/pptx-artboard/tests/master-ops-export.test.ts`) `a master edited by the
 agent exports as real master and layout parts, not copies on each slide`, `an opened
-PowerPoint file keeps layout renames and master edits over two saves, and refuses adding
-or deleting a layout`, `a layout whose name holds a raw > is renamed whole`, `editing the
+PowerPoint file keeps layout renames and master edits over two saves`, `an opened PowerPoint
+file writes an added layout as a new part and removes a deleted one, save after save`, `a layout whose name holds a raw > is renamed whole`, `editing the
 master leaves slides of another master's layout as they are`; CLI
     (`packages/cli/tests/design-masters.test.ts`) `design read --masters and design apply
 master ops edit a deck's masters`.

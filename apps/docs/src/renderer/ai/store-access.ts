@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Editor } from '@tiptap/core'
+import { normalSizeOf } from '@gladoffice/docs-core/editor/para-units'
 import { type StyleUpsert, nextNoteId, pendingHeadingLevel } from '@gladoffice/docx-engine'
 import { readHf, setHf } from '@gladoffice/docs-core/ai/hf-access'
 import { describeSection } from '@gladoffice/docs-core/ai/page-setup'
@@ -219,6 +220,9 @@ function accesses(
     extras: {
       // apply_ops { id } targets: the opened file's paragraph ids (agent-editors.md, Docs block ids)
       paraIdOf: (docxIndex) => paraIdsOf(file.doc?.parsed.blocks)(docxIndex),
+      get normalSizeHalfPoints() {
+        return file.doc ? normalSizeOf(file.doc.parsed) : undefined
+      },
       revisionSource: () => sourceOf(file),
       settleElsewhere: async (mode) => {
         const tr = await settleElsewhere(file, mode)

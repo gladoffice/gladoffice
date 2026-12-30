@@ -81,3 +81,32 @@ test('the Export dialog downloads a Remotion project of a video', async ({ page 
   expect(root).toMatch(/background: "(#0b1d2a|rgb\(11, 29, 42\))"/)
   expect(scene).toContain('interpolate(frame')
 })
+
+test('the Export dialog downloads a Remotion project of a deck', async ({ page }, testInfo) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const doc: ArtboardDocument = { ...videoDoc(), kind: 'deck', name: 'Pitch' }
+  doc.pages[0]!.notes = 'Open with the harbour.'
+  doc.pages[1]!.transition = { effect: 'wipe', duration: 500 }
+  await dropFile(page, 'Pitch.glad', gladBytes(doc), GLAD_MIME)
+  const frame = await editor(page, 'slides')
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: /^Export / }).click()
+  const dialog = frame.getByRole('dialog', { name: 'Export', exact: true })
+  await dialog.getByTitle('Export as Remotion project (.zip)').click()
+  const next = page.waitForEvent('download')
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  const download = await next
+  expect(download.suggestedFilename()).toMatch(/-remotion\.zip$/)
+  const path = testInfo.outputPath(download.suggestedFilename())
+  await download.saveAs(path)
+  const files = unzipSync(new Uint8Array(readFileSync(path)))
+  // 3 s + 2 s at 30 fps; the wipe a TransitionSeries transition of the generated project
+  expect(strFromU8(files['src/Root.tsx']!)).toContain('durationInFrames={150}')
+  const video = strFromU8(files['src/Video.tsx']!)
+  expect(video).toContain("presentation={wipe({ direction: 'from-left' })}")
+  expect(JSON.parse(strFromU8(files['package.json']!)).dependencies).toHaveProperty(
+    '@remotion/transitions',
+  )
+  expect(strFromU8(files['src/scenes/Scene1.tsx']!)).toContain('//   Open with the harbour.')
+})

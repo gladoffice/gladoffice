@@ -141,7 +141,7 @@ describe('reading a HyperFrames composition', () => {
       y: -10,
       rotate: 180,
     })
-    expect(parseTransform('skewX(10deg)', box)).toBeNull()
+    expect(parseTransform('matrix(1, 0, 0, 1, 0, 0)', box)).toBeNull()
     expect(parseTransform('none', box)).toEqual({})
     const { list, unsupported } = cssKeyframes(
       [
@@ -171,6 +171,119 @@ describe('reading a HyperFrames composition', () => {
       [0.5, 20],
       [1, -20],
     ])
+  })
+
+  it("skew, blur and inset keyframes import as the keyframes effect's skew, blur and inset", () => {
+    const box = { width: 200, height: 100 }
+    expect(parseTransform('translateX(10px) rotate(5deg) skew(12deg, -4deg)', box)).toEqual({
+      x: 10,
+      rotate: 5,
+      skewX: 12,
+      skewY: -4,
+    })
+    expect(parseTransform('skewY(0.05turn)', box)).toEqual({ skewY: 18 })
+    expect(parseTransform('scale(2) skewX(10deg) skewY(0deg)', box)).toEqual({
+      scale: 2,
+      skewX: 10,
+      skewY: 0,
+    })
+    const { list, unsupported } = cssKeyframes(
+      [
+        {
+          offset: 0,
+          style: { transform: 'skewX(-20deg)', filter: 'blur(8px)', 'clip-path': 'inset(0 50%)' },
+        },
+        {
+          offset: 0.5,
+          style: { filter: 'blur(0.25em)', 'clip-path': 'inset(10px 20px 30% 0)' },
+        },
+        { offset: 1, style: { transform: 'none', filter: 'none', 'clip-path': 'none' } },
+      ],
+      box,
+    )
+    expect(unsupported).toEqual([])
+    expect(list).toEqual([
+      { offset: 0, skewX: -20, blur: 8, inset: [0, 50, 0, 50] },
+      // px of the box: top and bottom of its height, right and left of its width
+      { offset: 0.5, blur: 4, inset: [10, 10, 30, 0] },
+      { offset: 1, skewX: 0, blur: 0, inset: [0, 0, 0, 0] },
+    ])
+  })
+
+  it('a transform that leaves out a function another keyframe names has it at rest there', () => {
+    const { list, unsupported } = cssKeyframes(
+      [
+        { offset: 0, style: { transform: 'translate3d(100%, 0, 0) skewX(-30deg)' } },
+        // no transform here: the values pass through
+        { offset: 0.3, style: { opacity: '1' } },
+        { offset: 0.6, style: { transform: 'skewX(20deg)' } },
+        // a property of its own beside the transform stays
+        { offset: 0.8, style: { transform: 'none', translate: '5px 6px' } },
+        { offset: 1, style: { transform: 'none' } },
+      ],
+      { width: 200, height: 100 },
+    )
+    expect(unsupported).toEqual([])
+    expect(list).toEqual([
+      { offset: 0, x: 200, y: 0, skewX: -30 },
+      { offset: 0.3, opacity: 1 },
+      { offset: 0.6, x: 0, y: 0, skewX: 20 },
+      { offset: 0.8, x: 5, y: 6, skewX: 0 },
+      { offset: 1, x: 0, y: 0, skewX: 0 },
+    ])
+  })
+
+  it("brightness, saturate and a rounded inset import as the effect's grade and radius", () => {
+    const box = { width: 200, height: 100 }
+    const { list, unsupported } = cssKeyframes(
+      [
+        {
+          offset: 0,
+          style: {
+            filter: 'brightness(0.5) blur(2px) saturate(150%)',
+            'clip-path': 'inset(10% round 12px)',
+          },
+        },
+        // a field this keyframe leaves out is at rest here, as CSS reads it
+        { offset: 0.5, style: { filter: 'brightness(2)', 'clip-path': 'inset(0)' } },
+        { offset: 1, style: { filter: 'none', 'clip-path': 'none' } },
+      ],
+      box,
+    )
+    expect(unsupported).toEqual([])
+    expect(list).toEqual([
+      { offset: 0, blur: 2, brightness: 0.5, saturate: 1.5, inset: [10, 10, 10, 10], round: 12 },
+      { offset: 0.5, blur: 0, brightness: 2, saturate: 1, inset: [0, 0, 0, 0], round: 0 },
+      { offset: 1, blur: 0, brightness: 1, saturate: 1, inset: [0, 0, 0, 0], round: 0 },
+    ])
+  })
+
+  it('a skew the player cannot compose, other filters and an uneven radius are reported', () => {
+    const box = { width: 200, height: 100 }
+    // the player draws skew after the move, turn and scale; a skew pair is no single skew
+    expect(parseTransform('skewX(10deg) translateX(5px)', box)).toBeNull()
+    expect(parseTransform('skewX(10deg) skewY(10deg)', box)).toBeNull()
+    expect(parseTransform('skew(10deg) skew(5deg)', box)).toBeNull()
+    const { list, unsupported } = cssKeyframes(
+      [
+        {
+          offset: 0,
+          style: {
+            transform: 'skewX(10deg) rotate(4deg)',
+            filter: 'blur(2px) blur(1px)',
+            'clip-path': 'inset(5% round 8px 4px)',
+          },
+        },
+        {
+          offset: 0.5,
+          style: { filter: 'blur(2px) sepia(1)', 'clip-path': 'inset(5% round 10%)' },
+        },
+        { offset: 1, style: { filter: 'contrast(2)', 'clip-path': 'circle(40%)', opacity: '1' } },
+      ],
+      box,
+    )
+    expect(unsupported.sort()).toEqual(['clip-path', 'filter', 'transform'])
+    expect(list).toEqual([{ offset: 0 }, { offset: 0.5 }, { offset: 1, opacity: 1 }])
   })
 
   it('a composition with CSS animations imports as a scene with timed elements and keyframes effects', () => {

@@ -284,6 +284,13 @@
           "via": "export"
         },
         {
+          "id": "remotion",
+          "ext": "remotion",
+          "file": "zip",
+          "via": "export",
+          "docKind": ["deck"]
+        },
+        {
           "id": "glad",
           "ext": "glad",
           "via": "export"
@@ -474,6 +481,13 @@
           "docKind": ["deck", "design", "video"]
         },
         {
+          "id": "remotion",
+          "ext": "remotion",
+          "file": "zip",
+          "via": "export",
+          "docKind": ["deck", "video"]
+        },
+        {
           "id": "docx",
           "ext": "docx",
           "via": "export",
@@ -485,13 +499,6 @@
           "file": "zip",
           "via": "export",
           "docKind": ["site", "app"]
-        },
-        {
-          "id": "remotion",
-          "ext": "remotion",
-          "file": "zip",
-          "via": "export",
-          "docKind": ["video"]
         }
       ]
     },
@@ -701,6 +708,7 @@
         "tif",
         "tiff",
         "psd",
+        "gladimage",
         "bmp",
         "ico",
         "tga",
@@ -773,6 +781,11 @@
           "notice": "lossy"
         },
         {
+          "id": "gladimage",
+          "ext": "gladimage",
+          "via": "save"
+        },
+        {
           "id": "tga",
           "ext": "tga",
           "via": "save"
@@ -799,7 +812,7 @@
       "kind": "svg",
       "category": "images",
       "feature": "svg",
-      "opens": ["svg"],
+      "opens": ["svg", "ai"],
       "targets": [
         {
           "id": "png",
@@ -895,6 +908,19 @@
           "ext": "gif",
           "via": "export",
           "options": "gif"
+        },
+        {
+          "id": "apng",
+          "ext": "apng",
+          "via": "export",
+          "options": "gif"
+        },
+        {
+          "id": "animated-webp",
+          "ext": "webp",
+          "via": "export",
+          "needs": "webp",
+          "options": "gif"
         }
       ]
     },
@@ -948,6 +974,48 @@
         {
           "id": "gladaudio",
           "ext": "gladaudio",
+          "via": "save"
+        }
+      ]
+    },
+    {
+      "kind": "subtitles",
+      "category": "subtitles",
+      "opens": ["srt", "vtt", "ass", "ssa", "sbv", "ttml", "dfxp", "lrc"],
+      "targets": [
+        {
+          "id": "srt",
+          "ext": "srt",
+          "via": "save"
+        },
+        {
+          "id": "vtt",
+          "ext": "vtt",
+          "via": "save"
+        },
+        {
+          "id": "ass",
+          "ext": "ass",
+          "via": "save"
+        },
+        {
+          "id": "ssa",
+          "ext": "ssa",
+          "via": "save"
+        },
+        {
+          "id": "sbv",
+          "ext": "sbv",
+          "via": "save"
+        },
+        {
+          "id": "ttml",
+          "ext": "ttml",
+          "via": "save"
+        },
+        {
+          "id": "lrc",
+          "ext": "lrc",
           "via": "save"
         }
       ]
@@ -1220,6 +1288,10 @@
     {
       "extensions": ["json"],
       "editors": ["code", "sheets"]
+    },
+    {
+      "extensions": ["srt", "vtt"],
+      "editors": ["subtitles", "code"]
     },
     {
       "extensions": ["glb", "gltf", "obj", "stl"],

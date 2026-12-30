@@ -7,6 +7,8 @@ import * as props from '../road/landscape-props'
 import { placeholderKind } from '../placeholder'
 import { runDeck, runSite, spreadTops, type SlideEventDetail, type FlyThroughData } from './runtime'
 import { siteBoards } from './boards'
+import { themesData } from './export'
+import { useThemes } from '../theme-registry'
 
 // A site's runtime keeps its scroll loop for the page's life, and a frame that draws while the
 // page moves asks for the next one. Frames run on timers here, and every timer still pending
@@ -179,6 +181,8 @@ describe('the fly-through runtime of an exported website', () => {
       width: 800,
       height: 450,
     }
+    // the theme the export writes in the data, as startFlyThrough takes it
+    useThemes(themesData(data.flyThrough).themes)
     const layer = runSite(road, data)!
     try {
       await layer.ready

@@ -303,6 +303,8 @@ export default {
   'Pictures without alt text: {list}': 'Gambar tanpa teks alternatif: {list}',
   'Picture|missing alt text': 'Gambar',
   '{count} more|missing alt text': '{count} lainnya',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    '“Ulangi sampai Esc ditekan” dan “Tampilkan tanpa animasi” tidak dapat disimpan dalam file PowerPoint ini',
   '{count} elements could not be exported to PowerPoint':
     '{count} elemen tidak dapat diekspor ke PowerPoint',
   'Show or hide the page strip': 'Tampilkan atau sembunyikan strip halaman',
@@ -1167,7 +1169,14 @@ export default {
   'Remove background': 'Hapus latar belakang',
   'Edit image': 'Edit gambar',
   SmartArt: 'SmartArt',
-  'Vertical List': 'Daftar Vertikal',
+  'Basic Block List': 'Daftar Blok Dasar',
+  'Vertical Bullet List': 'Daftar Berpoin Vertikal',
+  'Basic Chevron Process': 'Proses Chevron Dasar',
+  'Basic Radial': 'Radial Dasar',
+  'Add below': 'Tambahkan di bawah',
+  'Remove node': 'Hapus simpul',
+  Promote: 'Naikkan tingkat',
+  Demote: 'Turunkan tingkat',
   'Basic Process': 'Proses Dasar',
   'Basic Cycle': 'Siklus Dasar',
   'Organization Chart': 'Bagan Organisasi',
@@ -3471,4 +3480,33 @@ export default {
   'Notes from {time}': 'Notes from {time}',
   'The slide plays on a clock and waits for a click at each pause point.':
     'The slide plays on a clock and waits for a click at each pause point.',
+  // ── speech to text (docs/spec/stt.md, 4)
+  'Transcribe speech…': 'Transkripsikan ucapan…',
+  'Transcribe speech': 'Transkripsikan ucapan',
+  Transcribe: 'Transkripsikan',
+  'Detect automatically': 'Deteksi otomatis',
+  Model: 'Model',
+  'Standard ({size})': 'Standar ({size})',
+  'Better, slower ({size})': 'Lebih baik, lebih lambat ({size})',
+  'Speech to text is not available in this build.': 'Ucapan ke teks tidak tersedia di versi ini.',
+  'All speech': 'Semua ucapan',
+  'Closing this tab stops the transcription.': 'Menutup tab ini akan menghentikan transkripsi.',
+  'The video changed while its speech was transcribed. Replace the captions anyway?':
+    'Video berubah saat ucapannya ditranskripsikan. Tetap ganti takarir?',
+  'Replace the captions under this clip with the transcript?':
+    'Ganti takarir di bawah klip ini dengan transkrip?',
+  'The sound to transcribe is longer than an hour.':
+    'Suara yang akan ditranskripsikan lebih panjang dari satu jam.',
+  'The speech stays on this device.': 'Ucapan tetap berada di perangkat ini.',
+  'Downloading the speech model… {percent}%': 'Mengunduh model ucapan… {percent}%',
+  'Transcribing… {percent}%': 'Mentranskripsikan… {percent}%',
+  'The speech could not be transcribed.': 'Ucapan tidak dapat ditranskripsikan.',
+  'No speech was heard in this video.': 'Tidak ada ucapan yang terdengar di video ini.',
+  'Replace the captions of this video with the transcript?':
+    'Ganti takarir video ini dengan transkrip?',
+  '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
+    '{count, plural, other {# takarir ditranskripsikan}}',
+  'These fonts aren’t available here and will be replaced: {fonts}':
+    'Font berikut tidak tersedia di sini dan akan diganti: {fonts}',
+  'a similar font': 'font serupa',
 } satisfies Record<keyof typeof en, string>

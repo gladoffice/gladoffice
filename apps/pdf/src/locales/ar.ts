@@ -2,6 +2,9 @@
 import type { en } from './en';
 
 export default {
+  'app.fontsReplacedAsk': 'هذه الخطوط غير متاحة هنا وسيتم استبدالها: {fonts}',
+  'app.fontsSimilar': 'خط مشابه',
+  'app.fontsReplacedContinue': 'متابعة',
   'app.untitled': 'بدون عنوان.pdf',
   'app.largeFile': '“{name}” ملف كبير ({size} ميغابايت). قد يكون فتحه وتحريره بطيئًا.',
   'app.saveFailed': 'تعذّر حفظ ملف PDF. لا تزال تعديلاتك مفتوحة.',

@@ -114,6 +114,11 @@ it('pdf: a measuring field in ft or m converts a typed length', () => {
   // a short length in a large unit keeps its digits
   type(known, '1in');
   expect(known.value).toBe('0.0833');
+  // a tiny length is not shown as 0, typed plainly or in scientific notation
+  type(known, '0.00001');
+  expect(known.value).toBe('0.00001');
+  type(known, '2e-6');
+  expect(known.value).toBe('0.000002');
 });
 
 it('pdf: the watermark dialog shows pt, ° and % and converts a typed size', async () => {

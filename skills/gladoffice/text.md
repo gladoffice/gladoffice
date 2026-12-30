@@ -20,6 +20,7 @@ The domain: `text` (any plain text file).
 ## Behaviour to know
 
 - **Text (`text`)**: line numbers are 1-based and live within a batch; `replaceText` must match exactly once unless `all: true`, and with `regex: true` its `find` is a JavaScript regular expression (`^`/`$` per line; `$1`, `$<name>` in `replace`); `applyDiff` takes a unified diff of that one file, relocates a hunk to the nearest exact match of its context and refuses one that matches nowhere. Binary and UTF-16 files are refused.
+- `gladoffice text list <folder> [--path <sub/folder>]` lists one level of a project folder as Code & Text's tree shows it (folders first, `.git` and `node_modules` hidden, at most 2,000 entries).
 
 ## Before you say "done"
 

@@ -141,6 +141,7 @@ const DIRECT = [
   'image.image.pixel-art',
   'image.image.recognise-text',
   'image.image.remove-background',
+  'image.image.reveal-all',
   'image.image.rotate-180',
   'image.image.rotate-angle',
   'image.image.rotate-left',

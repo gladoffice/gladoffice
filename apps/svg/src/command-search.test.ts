@@ -15,6 +15,12 @@ import { source } from './command-search'
 import { loadLazyParts } from './lazy-parts'
 import { mountApp, stubCanvasLayout } from './hooks/test/app-testing'
 
+// jsdom's canvas writes no WebP; a browser that does is offered the Animated WebP tab
+const webp = vi.hoisted(() => ({ ok: true }))
+vi.mock('@gladoffice/artboard/export/video/webp-probe', () => ({
+  canEncodeWebpFrames: async () => webp.ok,
+}))
+
 /** the alias file's keys (packages/ui/src/command-search/aliases/svg/en.ts), read as text */
 const aliasKeys = () =>
   [
@@ -162,9 +168,11 @@ describe('command search', () => {
       'svg.edit.group',
       'svg.edit.intersect',
       'svg.edit.makeClip',
+      'svg.edit.makeMask',
       'svg.edit.paste',
       'svg.edit.redo',
       'svg.edit.releaseClip',
+      'svg.edit.releaseMask',
       'svg.edit.reversePath',
       'svg.edit.selectAll',
       'svg.edit.sendBackward',
@@ -178,6 +186,7 @@ describe('command search', () => {
       'svg.export',
       // the Export dialog's tabs: Run chooses the tab (command-search.md, Save as and export types)
       'svg.export.animated-svg',
+      'svg.export.apng',
       'svg.export.dotlottie',
       'svg.export.frames',
       'svg.export.gif',
@@ -188,6 +197,7 @@ describe('command search', () => {
       'svg.export.png',
       'svg.export.static-svg',
       'svg.export.webm',
+      'svg.export.webp',
       'svg.inspector.toggle',
       'svg.keyframe.fillColor',
       'svg.keyframe.opacity',
@@ -205,6 +215,7 @@ describe('command search', () => {
       'svg.shadow.toggle',
       'svg.stroke.toggle',
       'svg.timeline.autoKey',
+      'svg.timeline.curves',
       'svg.timeline.loop',
       'svg.timeline.play',
       'svg.timeline.start',
@@ -302,6 +313,18 @@ describe('command search', () => {
     const open = (await search.commands()).map((command) => command.id)
     expect(open.filter((id) => id === 'svg.export.optimized-svg')).toHaveLength(1)
     expect(editor.view.exportFormat).toBeNull()
+  })
+
+  it('a browser that writes no WebP frames has no Animated WebP command', async () => {
+    webp.ok = false
+    try {
+      const { search } = await mount()
+      const ids = (await search.commands()).map((command) => command.id)
+      expect(ids).toContain('svg.export.apng')
+      expect(ids).not.toContain('svg.export.webp')
+    } finally {
+      webp.ok = true
+    }
   })
 
   it('with the Export dialog open from File › Export…, a search lists each tab once, and the dialog opens on its default tab even when a search left a tab unread', async () => {

@@ -57,9 +57,7 @@ const parity = JSON.parse(
  * Gaps added after the baseline, each with its decision: inspect and clean of a PDF moved to
  * Beta (owner decision 2026-12-06; pdf-clean.test.ts checks both refuse), and the Slides
  * assistant's restyle_design, which the guard lists since it reads the assistant's own
- * catalogue (Codex review cli-parity-all r1; owner informed), and the image editor's
- * recognizeText, new for the agent and offered through the live connection (owner correction
- * 2026-12-07: OCR is offered to AI).
+ * catalogue (Codex review cli-parity-all r1; owner informed).
  */
 const OWNER_ADDED = [
   'inspect:pdf',
@@ -73,7 +71,6 @@ const OWNER_ADDED = [
   'convert:video:mp4',
   'convert:model:glb',
   'convert:scene3d:glb',
-  'image:recognizeText',
   // Colorize's 130 MB model runs in the app (docs/research/beta-plans/photo-ai.md, D7; owner
   // decisions 2026-12-10)
   'image:colorize',
@@ -264,7 +261,9 @@ function conversionGaps(): string[] {
         // a target in the kind's own format converts the other formats it opens (FB2 → EPUB);
         // one the editor offers only for that format itself converts nothing (a .ppsx's own type)
         const itself = only?.length === 1 && only[0] === ext
-        const sources = itself ? [] : own(opens).filter((from) => from !== ext)
+        const sources = itself
+          ? []
+          : [...own(opens), ...(only ?? [])].filter((from) => from !== ext)
         return sources.length > 0 && !sources.some((from) => routed(kind, from, name))
       })
       .map(({ id }) => `convert:${kind}:${id}`),

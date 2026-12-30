@@ -20,6 +20,7 @@ export default {
   exportOgg: 'Ogg (Opus)…',
   exportM4a: 'M4A (AAC)…',
   exportFlac: 'FLAC (लॉसलेस)…',
+  exportStems: 'स्टेम, हर ट्रैक की एक फ़ाइल…',
   exportPdf: 'PDF स्वरलिपि…',
   exportSvg: 'स्वरलिपि छवि (SVG)…',
   exportPng: 'स्वरलिपि छवि (PNG)…',

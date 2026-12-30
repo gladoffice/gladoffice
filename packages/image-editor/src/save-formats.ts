@@ -4,6 +4,7 @@
  * offers them (`offeredFormats`), the conversion table lists them (conversions.md, 10.1).
  */
 import type { SaveFormat } from '@gladoffice/platform'
+import { GLADIMAGE_MIMETYPE } from '@gladoffice/platform/zip-head'
 import type { SaveType } from './codec'
 
 export const FORMATS: SaveFormat[] = [
@@ -15,6 +16,9 @@ export const FORMATS: SaveFormat[] = [
   { id: 'tiff', extensions: ['tif', 'tiff'], mimeType: 'image/tiff' },
   { id: 'psd', extensions: ['psd'], mimeType: 'image/vnd.adobe.photoshop' },
   { id: 'gif', extensions: ['gif'], mimeType: 'image/gif', notice: 'lossy' },
+  // the git-friendly layered format, a file or a folder (docs/spec/gladimage.md)
+  { id: 'gladimage', extensions: ['gladimage'], mimeType: GLADIMAGE_MIMETYPE },
+  { id: 'gladimage_folder', extensions: ['gladimage'], mimeType: GLADIMAGE_MIMETYPE, folder: true },
   // our own small writers (docs/spec/image-editor.md, Full image editor → Formats)
   { id: 'tga', extensions: ['tga'], mimeType: 'image/x-tga' },
   { id: 'bmp', extensions: ['bmp'], mimeType: 'image/bmp' },

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Crop's options: Aspect (with Custom's two numbers and the swap button), Straighten, Cancel and Apply. -->
+<!-- Crop's options: Aspect (with Custom's two numbers and the swap button), Straighten, Delete cropped pixels, Cancel and Apply. -->
 <script lang="ts">
   import '../../late/words'
   import { untrack } from 'svelte'
@@ -70,6 +70,10 @@
   fieldClass="pe-number"
   fieldAttrs={{ 'data-pe-straighten': '' }}
 />
+<label
+  ><input type="checkbox" bind:checked={s.deleteCropped} data-pe-crop-delete />
+  {ctx.t('deleteCropped')}</label
+>
 <span class="pe-pending"
   ><button
     type="button"

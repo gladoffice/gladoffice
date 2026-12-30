@@ -10,6 +10,8 @@ import { en as late } from '../late/locales/en'
 import { analyse, autoColor, autoTone, enhanceValues, suggested, type StepId } from '../adjust/auto'
 import { levelTables, tables, type Render } from '../adjust/maths'
 import autoEnhanceFilter from '../filters/auto-enhance'
+import type { FilterDef, FilterValues } from '../filters/def'
+import type { filterWhole } from '../outside'
 import type { ApplyEnv } from './apply'
 import type { Field, OpDef } from './catalog'
 import { int, LAYER } from './fields'
@@ -60,8 +62,10 @@ const AUTO_OP_NAMES: ReadonlySet<string> = new Set(AUTO_OPS.map((d) => d.op))
 export interface RenderHelpers {
   pick(): void
   needPixels(editing?: boolean): void
+  /** what the render runs on: the whole layer, or null, its canvas part (src/outside.ts, filterWhole) */
+  whole(filter?: FilterDef, values?: FilterValues): ReturnType<typeof filterWhole>
   /** `render` on the active layer inside the selection, a step named `label` */
-  renderOn(label: Key, render: Render): void
+  renderOn(label: Key, render: Render, whole?: ReturnType<typeof filterWhole>): void
   /** `ApplyEnv.filter`: a filter run off the page */
   filter?: ApplyEnv['filter']
 }
@@ -93,8 +97,10 @@ async function autoOp(doc: PictureDoc, def: OpDef, raw: Record<string, unknown>,
     return `autoEnhance analysis of ${at}: ${findings}; measures ${JSON.stringify(plan.measures)}; values ${JSON.stringify(values)}`
   if (h.filter) {
     // the app: in the filter worker, as the dialog's OK, so the page stays free meanwhile
-    const result = await h.filter('auto-enhance', values, doc.layer.pixels)
-    h.renderOn(def.name, (_, dst) => dst.data.set(result.data))
+    const whole = h.whole()
+    const src = whole?.pixels ?? doc.layer.pixels
+    const result = await h.filter('auto-enhance', values, src)
+    h.renderOn(def.name, (_, dst) => dst.data.set(result.data), whole)
   } else h.renderOn(def.name, autoEnhanceFilter.render(values))
   return `autoEnhance on ${at}: ${findings}`
 }

@@ -130,4 +130,9 @@ export default {
   copyPromptText: 'الطلب',
   copyPromptAgain: 'النسخ مجددًا',
   copyPromptClose: 'إغلاق',
+  listenGroup: 'الاستماع إلى تعديل الذكاء الاصطناعي',
+  listenBefore: 'قبل',
+  listenAfter: 'بعد',
+  listenKeep: 'احتفاظ',
+  listenDiscard: 'تجاهل',
 } satisfies AgentPanelStrings

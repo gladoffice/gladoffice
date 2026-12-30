@@ -369,10 +369,12 @@ describe('PPTX export', () => {
     expect(exportLosses(notice)).toEqual({
       lost: [{ slide: 2, kind: 'picture' }],
       effects: ['typewriter'],
+      smartArtAsShapes: [],
       workbooks: 0,
       pictures: 0,
       scaled: false,
       leftOut: [],
+      settings: [],
     })
   })
 

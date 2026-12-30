@@ -11,6 +11,7 @@ export class FakeTab {
   agentFailed = $state(false)
   agentMount:
     | {
+        surface?: unknown
         available?: boolean
         attachments?: unknown
         editQueue?: unknown
@@ -20,6 +21,7 @@ export class FakeTab {
     | undefined = undefined
   /** what the editor reported with `onAnnotate` */
   annotate = $state.raw<{ offered: boolean; active: boolean } | undefined>()
+  editRev = $state(0)
   sent: unknown[] = []
   send(message: unknown) {
     this.sent.push(message)

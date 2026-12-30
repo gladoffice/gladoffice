@@ -2,7 +2,7 @@
 // Captions in the HyperFrames export (docs/spec/video.md, 10): one clip per cue on the root
 // composition, above the scenes, each the caption page drawn by the HTML export's renderer
 // (the layout the preview and the video export draw); and the cues as `captions.vtt`.
-import { writeVtt } from '@gladoffice/platform/subtitles'
+import { writeVtt } from '@gladoffice/subtitles-core'
 import type { LineMeasurer } from '../../keep/fit'
 import type { ArtboardDocument, CaptionCue, Page } from '../../types'
 import { createPage, createText } from '../../utils/factory'

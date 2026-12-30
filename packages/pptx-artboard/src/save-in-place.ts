@@ -56,7 +56,7 @@ import {
 } from './export-shapes'
 import { engineRunLink, text } from './export-text'
 import { readsBack } from './read-back'
-import { fitsText, same, unlabelled } from './save-compare'
+import { fitsText, same, turnedDiagram, unlabelled } from './save-compare'
 import { tableXml } from './table'
 import { emu } from './units'
 
@@ -384,7 +384,7 @@ async function keep(
   was: CanvasElement,
 ): Promise<string | null> {
   const root = parseIn(on.opened.deck.slides[on.index]!.bodyPrefix, xml)
-  if (!root || el.type !== was.type) return null
+  if (!root || el.type !== was.type || turnedDiagram(el, was)) return null
   // the branches of a markup-compatibility block are one shape, and the first is the real one
   const branches =
     root.name === 'mc:AlternateContent' ? children(root).flatMap((b) => children(b)) : [root]

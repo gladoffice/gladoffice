@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 // Modified by GladOffice.
+import { sanitizeMasters } from './masters-file'
 import { isPoster } from './glad-unknown'
 import { sanitizeLayout } from '../layout/sanitize'
 import { sanitizeForm, sanitizeResult } from '../form/glad'
+import { safeImageSrc } from './safe-image-src'
 import {
   ICON_LIBRARIES,
   ICON_WEIGHTS,
@@ -329,17 +331,6 @@ function validBackgroundImage(v: unknown): boolean {
     (b.transparency === undefined ||
       (isFiniteNumber(b.transparency) && b.transparency >= 0 && b.transparency <= 1))
   )
-}
-
-/** a picture from the document itself, a same-origin path, or an empty frame; never remote */
-const IMAGE_SRC = /^(data:image\/[a-z0-9.+-]+[;,]|blob:|\/(?![/\\])|$)/i
-const HERE = 'https://gladoffice.invalid'
-
-function safeImageSrc(src: unknown): boolean {
-  if (typeof src !== 'string' || !IMAGE_SRC.test(src)) return false
-  // the URL parser drops tabs and newlines, so `/\t/host` would name another host
-  if (/\p{Cc}/u.test(src)) return false
-  return !src.startsWith('/') || new URL(src, HERE).origin === HERE
 }
 
 /**
@@ -890,29 +881,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
     if (ok.length) raw.sections = ok
     else delete raw.sections
   }
-  if (raw.masters !== undefined) {
-    const masters = Array.isArray(raw.masters) ? (raw.masters as unknown[]) : []
-    const ok = masters.every((m) => {
-      const r = m as Record<string, unknown> | null
-      const page = r?.page as Record<string, unknown> | undefined
-      return (
-        !!r &&
-        typeof r.id === 'string' &&
-        typeof r.name === 'string' &&
-        (r.kind === 'master' || r.kind === 'layout') &&
-        (r.layout === undefined || typeof r.layout === 'string') &&
-        (r.ownBackground === undefined || typeof r.ownBackground === 'boolean') &&
-        (r.hidesMaster === undefined || typeof r.hidesMaster === 'boolean') &&
-        !!page &&
-        typeof page.id === 'string' &&
-        (typeof page.background === 'string' ||
-          (typeof page.background === 'object' && page.background !== null)) &&
-        Array.isArray(page.elements) &&
-        (page.elements as unknown[]).every((el) => elementProblem(el) === null)
-      )
-    })
-    if (!ok || !masters.length) delete raw.masters
-  }
+  sanitizeMasters(raw, (el) => elementProblem(el) === null)
   sanitizeFlyThroughs(doc) // the deck's or website pages' fly-throughs (docs/spec/fly-through.md, 1)
   for (const page of [...doc.pages, ...(doc.masters ?? []).map((m) => m.page)]) {
     const p = page as unknown as Record<string, unknown>

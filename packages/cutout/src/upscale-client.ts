@@ -7,11 +7,12 @@
  * files on use).
  */
 import {
-  DOWNLOADS_FILE,
+  isStored,
   LIST_FILE,
+  missingPieces,
   pieceUrls,
+  readDownloads,
   type FileSizes,
-  type Piece,
 } from '@gladoffice/heavy-files'
 import { filesInApp } from '@gladoffice/heavy-files/in-app'
 import { hasGpu, RUNTIMES } from '@gladoffice/heavy-files/ort'
@@ -75,14 +76,6 @@ async function tiled(
   return { width: reply.width, height: reply.height, data: reply.data, ms: reply.ms }
 }
 
-const stored = async (url: string) => {
-  try {
-    return Boolean(await globalThis.caches?.match(url))
-  } catch {
-    return false
-  }
-}
-
 /**
  * Whether file `name` of a heavy folder is stored: every piece of it, when the folder's stored
  * list says it is served in pieces (a file above the host's file limit); without the list, the
@@ -96,19 +89,17 @@ async function storedFile(folder: string, name: string): Promise<boolean> {
     sizes = undefined
   }
   if (sizes?.[name]) {
-    for (const url of pieceUrls(folder, name, sizes)) if (!(await stored(url))) return false
+    for (const url of pieceUrls(folder, name, sizes)) if (!(await isStored(url))) return false
     return true
   }
-  return (await stored(folder + name)) || stored(folder + name.replace(/(\.[^.]+)$/, '.0$1'))
+  return (await isStored(folder + name)) || isStored(folder + name.replace(/(\.[^.]+)$/, '.0$1'))
 }
 
 /** whether the worker kept every piece of a model downloaded on its own (the build's list) */
 async function storedDownload(name: string): Promise<boolean> {
   try {
-    const response = await fetch(modelFolder() + DOWNLOADS_FILE)
-    const pieces = ((await response.json()) as Record<string, Piece[]>)[name] ?? []
-    for (const { url } of pieces) if (!(await stored(new URL(url, modelsSite()).href))) return false
-    return pieces.length > 0
+    const pieces = (await readDownloads(modelFolder()))[name] ?? []
+    return pieces.length > 0 && !(await missingPieces(pieces, modelsSite())).length
   } catch {
     return false
   }

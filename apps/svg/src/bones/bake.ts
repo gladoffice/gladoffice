@@ -116,15 +116,67 @@ function reproduces(
   return true
 }
 
+const THINNED = ['rotation', 'x', 'y'] as const
+
+/**
+ * The slopes from the anchor a line may take and still pass within tolerance of every sample
+ * since it, per value: a line to a later sample reproduces them all when its slope is inside.
+ * Kept as the run grows, so a long run is not checked again from its anchor at every sample
+ * (quadratic on a long dense bake, Codex svg-blend2-r1 P2).
+ */
+type Corridor = Record<(typeof THINNED)[number], [number, number]>
+
+const openCorridor = (): Corridor => ({
+  rotation: [-Infinity, Infinity],
+  x: [-Infinity, Infinity],
+  y: [-Infinity, Infinity],
+})
+
+function narrow(
+  corridor: Corridor,
+  left: BoneSample,
+  sample: BoneSample,
+  tolerance: ThinTolerance,
+) {
+  const dt = sample.timeMs - left.timeMs
+  for (const key of THINNED) {
+    const tol = key === 'rotation' ? tolerance.rotation : tolerance.position
+    const range = corridor[key]
+    const off = sample[key] - left[key]
+    if (dt > 0) {
+      range[0] = Math.max(range[0], (off - tol) / dt)
+      range[1] = Math.min(range[1], (off + tol) / dt)
+    } else if (Math.abs(off) > tol) range[0] = Infinity
+  }
+}
+
+function fits(corridor: Corridor, left: BoneSample, right: BoneSample): boolean {
+  const span = right.timeMs - left.timeMs
+  return THINNED.every((key) => {
+    const slope = (right[key] - left[key]) / span
+    return corridor[key][0] <= slope && slope <= corridor[key][1]
+  })
+}
+
 /** The indices of the samples kept when every one a line between kept ones gives is dropped. */
 function thinIndices(samples: BoneSample[], tolerance: ThinTolerance): number[] {
   if (samples.length <= 2) return samples.map((_, index) => index)
   const kept = [0]
   let anchor = 0
+  let corridor = openCorridor()
   for (let index = 2; index < samples.length; index += 1) {
-    if (reproduces(samples, anchor, index, tolerance)) continue
+    narrow(corridor, samples[anchor], samples[index - 1], tolerance)
+    // a line of no length (two samples at one time) is checked sample by sample, as before
+    const span = samples[index].timeMs - samples[anchor].timeMs
+    if (
+      span > 0
+        ? fits(corridor, samples[anchor], samples[index])
+        : reproduces(samples, anchor, index, tolerance)
+    )
+      continue
     anchor = index - 1
     kept.push(anchor)
+    corridor = openCorridor()
   }
   kept.push(samples.length - 1)
   return kept

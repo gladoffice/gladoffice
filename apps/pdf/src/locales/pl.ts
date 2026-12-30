@@ -2,6 +2,9 @@
 import type { en } from './en';
 
 export default {
+  'app.fontsReplacedAsk': 'Te czcionki nie są tu dostępne i zostaną zastąpione: {fonts}',
+  'app.fontsSimilar': 'podobna czcionka',
+  'app.fontsReplacedContinue': 'Kontynuuj',
   'app.untitled': 'Bez nazwy.pdf',
   'app.largeFile': '„{name}” to duży plik ({size} MB). Otwieranie i edycja mogą być wolne.',
   'app.saveFailed':

@@ -2,10 +2,7 @@
 // Crop's frame (docs/spec/image-editor.md, Selection tools › Crop): an upright box in
 // picture pixels over the picture turned by the Straighten angle about its centre. The frame
 // always stays inside the turned picture: every change moves it as far as it can go.
-import type { PictureDoc } from '../../doc'
 import { blank, sample, type Pixels } from '../../pixels'
-import { resizeMapped } from '../../size/map-texts'
-import { compose, translate, turnAbout } from '../../text/affine'
 
 /** [x0, y0, x1, y1] in picture pixels */
 export type Frame = [number, number, number, number]
@@ -94,17 +91,4 @@ export function cropPixels(
     }
   }
   return out
-}
-
-/** the picture turned by `degrees` and cut to the box at (x0, y0), w × h, in one step */
-export function cropDoc(
-  doc: PictureDoc,
-  x0: number,
-  y0: number,
-  w: number,
-  h: number,
-  degrees: number,
-): void {
-  const map = compose(translate(-x0, -y0), turnAbout(degrees, [doc.width, doc.height]))
-  resizeMapped(doc, w, h, (p) => cropPixels(p, x0, y0, w, h, degrees), 'crop', map)
 }

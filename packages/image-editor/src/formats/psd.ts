@@ -19,6 +19,7 @@ import type { LayerData } from '../codec'
 import { fitScale } from '../doc'
 import { maskValue } from '../layers/mask-value'
 import { blank, type BlendMode, type Pixels } from '../pixels'
+import { splitWhole, wholeLayer } from '../whole'
 import { ownParts, type OwnParts } from './carry'
 import type { Loss } from './losses'
 import { effectsPatterned, effectsToPsd, effectsUndrawn, styleFromPsd } from './psd-effects'
@@ -150,6 +151,25 @@ function placeMask(mask: NonNullable<PsdLayer['mask']>, width: number, height: n
   return out
 }
 
+/** a mask's grey pixels past the canvas, kept as our masks keep them (white where nothing is kept) */
+function maskOutside(mask: NonNullable<PsdLayer['mask']>, width: number, height: number) {
+  const image = mask.imageData
+  const left = mask.left ?? 0
+  const top = mask.top ?? 0
+  if (
+    !image ||
+    (left >= 0 && top >= 0 && left + image.width <= width && top + image.height <= height)
+  )
+    return undefined
+  const src = bytes(image.data)
+  const grey = blank(image.width, image.height)
+  for (let i = 0; i < grey.data.length; i += 4) {
+    grey.data[i] = grey.data[i + 1] = grey.data[i + 2] = src[i]!
+    grey.data[i + 3] = 255
+  }
+  return splitWhole({ x: left, y: top, pixels: grey }, width, height, 255).outside
+}
+
 export function decodePsd(file: Uint8Array): {
   width: number
   height: number
@@ -223,8 +243,11 @@ export function decodePsd(file: Uint8Array): {
       if (!layer.clipping) base = data
       if (parent !== undefined) data.parent = parent
       const blend = layer.blendMode && FROM_PSD.get(layer.blendMode)
-      if (layer.mask?.imageData || layer.mask?.defaultColor !== undefined)
+      if (layer.mask?.imageData || layer.mask?.defaultColor !== undefined) {
         data.mask = { visible: !layer.mask.disabled, pixels: placeMask(layer.mask, width, height) }
+        const outside = maskOutside(layer.mask, width, height)
+        if (outside) data.mask.outside = outside
+      }
       const edges: NonNullable<PsdLayer['mask']> = layer.mask ?? {}
       const { userMaskDensity, userMaskFeather } = edges
       if (softens(edges.vectorMaskDensity, edges.vectorMaskFeather)) loses.add('maskEdges')
@@ -257,9 +280,25 @@ export function decodePsd(file: Uint8Array): {
         if (drawnInPart(layer.adjustment)) undrawn.add('adjustmentParts')
         if (blend && blend !== 'normal' && blend !== 'passThrough') data.blend = blend
       } else if (layer.imageData || layer.vectorMask || !layer.vectorFill) {
-        if (layer.imageData)
-          data.pixels = place(layer.imageData, layer.left ?? 0, layer.top ?? 0, width, height)
-        else if (!layer.vectorMask) {
+        if (layer.imageData) {
+          const left = layer.left ?? 0
+          const top = layer.top ?? 0
+          const image = layer.imageData
+          if (left < 0 || top < 0 || left + image.width > width || top + image.height > height) {
+            // pixels past the canvas stay outside it (Pixels outside the canvas)
+            const split = splitWhole(
+              {
+                x: left,
+                y: top,
+                pixels: { width: image.width, height: image.height, data: bytes(image.data) },
+              },
+              width,
+              height,
+            )
+            data.pixels = split.pixels
+            if (split.outside) data.outside = split.outside
+          } else data.pixels = place(image, left, top, width, height)
+        } else if (!layer.vectorMask) {
           data.pixels = blank(width, height)
           empty++
         }
@@ -268,7 +307,7 @@ export function decodePsd(file: Uint8Array): {
         if (style) data.style = style
         // a type layer is a text layer: its pixels and its text (psd-text.ts)
         const record = layer.id !== undefined ? textRecords.get(layer.id) : undefined
-        const text = layer.text && textFromPsd(layer.text, data.pixels, record)
+        const text = layer.text && textFromPsd(layer.text, data, record)
         if (text) [data.text, kept.text] = [text, layer.text!]
         // a vector shape layer (Layer model › Shape layers); without pixels it is drawn
         shapeFromPsd(layer, data, width, height)
@@ -410,27 +449,35 @@ export function encodePsd(
       if (layer.kind === 'adjustment') {
         if (layer.psd) out.adjustment = layer.psd as NonNullable<PsdLayer['adjustment']>
       } else {
-        Object.assign(out, { top: 0, left: 0, imageData: layer.pixels })
+        // a layer's pixels outside the canvas go with it: its rectangle reaches past the canvas
+        const whole = layer.outside
+          ? wholeLayer({ pixels: layer.pixels, outside: layer.outside })
+          : { x: 0, y: 0, pixels: layer.pixels }
+        Object.assign(out, { top: whole.y, left: whole.x, imageData: whole.pixels })
         if (layer.text)
-          out.text = text
-            ? textOverPsd(layer.text, layer.pixels, text)
-            : textToPsd(layer.text, layer.pixels)
-        const record = layer.text && textRecordToPsd(layer.text, layer.pixels)
+          out.text = text ? textOverPsd(layer.text, layer, text) : textToPsd(layer.text, layer)
+        const record = layer.text && textRecordToPsd(layer.text, layer)
         if (record) textRecords.set(i + 1, record)
         if (layer.shape) Object.assign(out, shapeToPsd(layer.shape))
       }
     }
-    if (layer.mask)
+    if (layer.mask) {
+      // a mask with pixels outside the canvas goes with its whole rectangle, white round it:
+      // where our masks keep nothing outside the canvas the layer shows, and a black default
+      // would hide a layer's own pixels outside the canvas in Photoshop
+      const { outside, pixels } = layer.mask
+      const whole = outside ? wholeLayer({ pixels, outside }, 255) : { x: 0, y: 0, pixels }
       out.mask = {
-        top: 0,
-        left: 0,
-        right: width,
-        bottom: height,
-        defaultColor: 0,
+        top: whole.y,
+        left: whole.x,
+        right: whole.x + whole.pixels.width,
+        bottom: whole.y + whole.pixels.height,
+        defaultColor: outside || layer.outside ? 255 : 0,
         disabled: !layer.mask.visible,
-        imageData: psdMask(layer.mask.pixels),
+        imageData: psdMask(whole.pixels),
         ...layer.mask.psdKept,
       }
+    }
     const into =
       layer.parent !== undefined && known.has(layer.parent) ? groupOf(layer.parent).children! : root
     into.push(out)

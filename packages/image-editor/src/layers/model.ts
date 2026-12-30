@@ -5,8 +5,9 @@
 // above its layers, which name it as `parent` (see `Layer` in `src/pixels.ts`).
 import { makeLayer, type FullModel, type PictureDoc } from '../doc'
 import { same } from '../formats/psd-effects'
-import type { Step } from '../history'
+import { weightOf, type Step } from '../history'
 import type { Key } from '../i18n'
+import { mergeOutside } from '../outside'
 import { blank, clone, type BlendMode, type Layer, type LayerStyle, type Pixels } from '../pixels'
 import { composite, mergeInto } from './composite'
 
@@ -49,6 +50,7 @@ export function restructure(doc: PictureDoc, label: Key, change: () => Step | nu
     [...a.held].reduce((sum, data) => sum + (b.held.has(data) ? 0 : data.byteLength), 0)
   doc.record({
     label,
+    ...weightOf(pixels),
     bytes: only(before, after) + only(after, before) + (pixels?.bytes ?? 0),
     undo: () => {
       pixels?.undo()
@@ -207,6 +209,7 @@ function mergeDown(doc: PictureDoc, i: number): void {
     const edit = doc.begin('mergeDown', below)
     if (!edit) return
     edit.touchAll()
+    mergeOutside(edit, below, top)
     if (top.visible) mergeInto(below.pixels, top)
     // merged as shown here, so a PSD's Fill opacity or Blend If would change the result
     delete below.psdKept

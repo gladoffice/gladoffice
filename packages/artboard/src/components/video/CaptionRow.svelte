@@ -23,7 +23,8 @@
    * The Captions row (docs/spec/video.md, 10), above the audio rows: each cue a block with
    * its text; drag to move, an edge to trim, double-click or Enter to edit the text in
    * place, Delete removes, `+` adds a two-second cue at the playhead. Snapping and the
-   * keyboard as for clips. The row's menu imports and exports subtitle files, opens the
+   * keyboard as for clips. The row's menu imports and exports subtitle files, transcribes the
+   * video's speech (docs/spec/stt.md, 4), opens the
    * caption style and removes every caption. Every change is one undo step.
    */
   let {
@@ -50,6 +51,18 @@
   let styleAt = $state({ left: 0, bottom: 0 })
   let styleBox = $state<HTMLElement>()
   let picker = $state<HTMLInputElement>()
+  /** Transcribe speech…'s dialog, loaded on first use (docs/spec/stt.md, 4) */
+  let transcribe = $state.raw<Pick<
+    typeof import('./TranscribeDialog.svelte'),
+    'default' | 'transcribeInBackground'
+  > | null>(null)
+  async function openTranscribe() {
+    const dialog = await import('./TranscribeDialog.svelte')
+    if (dialog.joinTranscription()) return
+    // each named here: check:dead-code does not see a name the markup takes from the module
+    const { default: Dialog, transcribeInBackground } = dialog
+    transcribe = { default: Dialog, transcribeInBackground }
+  }
 
   // a cue deleted or undone away is not selected
   $effect(() => {
@@ -227,6 +240,10 @@
     styleAt = { left: Math.max(8, box.left - 40), bottom: window.innerHeight - top + 4 }
     showContextMenu(box.left, box.bottom + 4, [
       { label: t('Import subtitles…'), onClick: () => picker?.click() },
+      {
+        label: t('Transcribe speech…'),
+        onClick: () => void openTranscribe(),
+      },
       { label: t('Export subtitles (.srt)'), onClick: () => void save('srt'), disabled: none },
       { label: t('Export subtitles (.vtt)'), onClick: () => void save('vtt'), disabled: none },
       'divider',
@@ -321,6 +338,17 @@
         if (file) void importSubtitles(file)
       }}
     />
+    {#if transcribe}
+      {@const { default: TranscribeDialog, transcribeInBackground } = transcribe}
+      <TranscribeDialog
+        onDone={(request) => {
+          // read before the dialog goes: the import it comes from is gone with it
+          const start = transcribeInBackground
+          transcribe = null
+          if (request) void start(request, config)
+        }}
+      />
+    {/if}
     {#if styleOpen}
       <div
         bind:this={styleBox}

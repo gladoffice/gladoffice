@@ -19,6 +19,7 @@ export const ribbonTabs = {
   tableLayout: lazyPart(() => import('./TableLayout.svelte')),
   pictureFormat: lazyPart(() => import('./PictureTab.svelte')),
   shapeFormat: lazyPart(() => import('./ShapeFormatTab.svelte')),
+  smartArt: lazyPart(() => import('./SmartArtTab.svelte')),
 }
 
 /** Load every lazy tab: for a host or a test that needs them all at once. */

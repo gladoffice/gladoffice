@@ -39,6 +39,9 @@ export const boneSection = lazyPart(() => import('./components/PropertiesPanel/B
  */
 export const textEditBox = lazyPart(() => import('./components/CanvasStage/TextEditBox.svelte'))
 
+/** The timeline's curve editor, in the easing editor's chunk (svg-editor.md, Curve editor). */
+export const curveEditor = lazyPart(() => import('./components/CurveEditor/CurveEditor.svelte'))
+
 /**
  * Animate mode's timeline: a drawing without tracks opens in Design mode, which shows none.
  * Fetched ahead while the editor is idle (`likelyAfterOpen`); a drawing that opens in Animate
@@ -49,9 +52,16 @@ export const timeline = lazyPart(() => import('./components/Timeline/Timeline.sv
 /** Every part above, loaded (the tests that use them at once). */
 export function loadLazyParts(): Promise<unknown> {
   return Promise.all(
-    [handleKit, shapesGallery, adjustHandles, layerMenu, boneSection, textEditBox, timeline].map(
-      (part) => part.load(),
-    ),
+    [
+      handleKit,
+      shapesGallery,
+      adjustHandles,
+      layerMenu,
+      boneSection,
+      textEditBox,
+      curveEditor,
+      timeline,
+    ].map((part) => part.load()),
   )
 }
 

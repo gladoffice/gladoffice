@@ -132,4 +132,9 @@ export default {
   copyPromptText: 'Prompt',
   copyPromptAgain: 'Opnieuw kopiëren',
   copyPromptClose: 'Sluiten',
+  listenGroup: 'De AI-bewerking beluisteren',
+  listenBefore: 'Voor',
+  listenAfter: 'Na',
+  listenKeep: 'Behouden',
+  listenDiscard: 'Verwerpen',
 } satisfies AgentPanelStrings

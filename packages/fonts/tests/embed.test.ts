@@ -10,10 +10,12 @@ import {
   embedFaces,
   familyStatus,
   fontEmbedRows,
+  unavailableFonts,
   type FontEmbedSetting,
   type FontUse,
   type StoredFace,
 } from '../src/embed'
+import { replacedFonts } from '../src/substitution'
 import { facesForWeight, familyFaces, inRange } from '../src/loader'
 import type { HostedFace, HostedFaces } from '../src/hosted'
 import { characterMap, faceStyle } from '../src/sfnt'
@@ -194,6 +196,38 @@ describe('the list', () => {
       faces: [],
       kept: [],
     })
+  })
+})
+
+describe('fonts that will be replaced (section 10)', () => {
+  it('a missing family and a look-alike Office stand-in are replaced; metric-compatible and installed ones are not', async () => {
+    installed('Device Serif')
+    const stored: StoredFace[] = [
+      { family: 'Stored Sans', style: 'regular', bytes: repoFont('Carlito-Regular.ttf') },
+    ]
+    const families = ['Lora', 'Stored Sans', 'Device Serif', 'Calibri', 'Aptos', 'Nowhere Sans']
+    const rows = await fontEmbedRows(
+      families.map((f) => use(f, { regular: 'Hi' })),
+      stored,
+    )
+    expect(replacedFonts(rows)).toEqual([
+      { family: 'Aptos', face: null },
+      { family: 'Nowhere Sans', face: null },
+    ])
+  })
+
+  it('unavailableFonts names the stand-in the editor gives, else none', async () => {
+    const uses = ['Nowhere Sans', 'Gone Serif', 'Lora'].map((f) => use(f, { regular: 'Hi' }))
+    expect(
+      await unavailableFonts(uses, [], (f) => (f === 'Gone Serif' ? 'Noto Serif' : null)),
+    ).toEqual([
+      { family: 'Nowhere Sans', face: null },
+      { family: 'Gone Serif', face: 'Noto Serif' },
+    ])
+    const [row] = await fontEmbedRows([use('Nowhere Sans', { regular: 'Hi' })])
+    expect(replacedFonts([{ ...row!, standIn: 'Noto Sans' }])).toEqual([
+      { family: 'Nowhere Sans', face: 'Noto Sans' },
+    ])
   })
 })
 

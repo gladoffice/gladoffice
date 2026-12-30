@@ -29,4 +29,6 @@ export default {
   'file.exportWord': 'ekspor ke Word, ubah ke dokumen Word, simpan sebagai DOCX',
   'file.exportEpub': 'ekspor ke EPUB, simpan buku elektronik, ubah ke EPUB',
   'file.print': 'cetak, printer, cetak ke PDF, print',
+  'toolbar.project':
+    'buka folder, pohon file, penjelajah file, ruang kerja, file proyek, bilah samping',
 }

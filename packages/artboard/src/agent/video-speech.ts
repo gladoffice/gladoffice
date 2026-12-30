@@ -12,7 +12,7 @@ import type { ArtboardDocument } from '../types'
 import { CLIP_REFUSALS } from '../video/clips'
 import { VIDEO_MAX } from '../video/model'
 import { addNarration } from '../video/narration'
-import { wordsToCues } from '@gladoffice/platform/subtitles'
+import { wordsToCues } from '@gladoffice/subtitles-core'
 import type { OpContext, OpRecord, SpeechRequest } from './op-common'
 
 export const SPEECH_SCHEMAS = {

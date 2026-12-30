@@ -13,7 +13,14 @@ import {
 } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
 import type { AnimTrack, Vec2 } from '../model/types'
-import { boneAnimation, boneChain, groupConjugation, PART_ERROR, unbindMatrix } from './bake'
+import {
+  boneAnimation,
+  boneChain,
+  groupConjugation,
+  PART_ERROR,
+  thinSamples,
+  unbindMatrix,
+} from './bake'
 import type { BoneSample } from './bake'
 import {
   boneLocalMatrix,
@@ -735,5 +742,28 @@ describe('bones bake', () => {
         expectPoint(applyMatrix(wrapped, point), applyMatrix(expected, point))
       }
     }
+  })
+})
+
+describe('thinning baked samples', () => {
+  it('a long run on one line is thinned in one pass, keeping the same samples', () => {
+    // a 10-minute bake at 30 fps (Codex svg-blend2-r1, P2): every frame of a run was checked
+    // again from the run's first sample
+    const samples: BoneSample[] = Array.from({ length: 18_000 }, (_, i) => ({
+      timeMs: (i * 1000) / 30,
+      x: i * 0.01,
+      y: 5,
+      rotation: i < 9000 ? 0 : 90,
+    }))
+    let reads = 0
+    const counted = new Proxy(samples, {
+      get(target, property, receiver) {
+        if (typeof property === 'string' && /^\d+$/.test(property)) reads += 1
+        return Reflect.get(target, property, receiver)
+      },
+    })
+    const kept = thinSamples(counted, { rotation: 0.05, position: 0.05 })
+    expect(kept.map((sample) => samples.indexOf(sample))).toEqual([0, 8999, 9000, 17_999])
+    expect(reads).toBeLessThan(10 * samples.length)
   })
 })

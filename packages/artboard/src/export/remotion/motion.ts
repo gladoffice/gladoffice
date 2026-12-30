@@ -37,7 +37,7 @@ const SIMPLE_REST: Simple = { opacity: 1, ...AT_REST }
  * A series (one value per frame from 0) as a JS expression on `frame`: a number when it
  * never changes, else `interpolate` over the points where its slope changes
  */
-function seriesExpr(values: number[], offset = 0): string {
+export function seriesExpr(values: number[], offset = 0): string {
   const v = values.map(r)
   if (v.every((x) => x === v[0])) return String(v[0] ?? 0)
   const keep = v

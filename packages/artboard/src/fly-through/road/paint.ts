@@ -13,7 +13,9 @@ import { AHEAD, billboards, distanceFade, REST_DISTANCE, UNIT_HEIGHT, unitPx } f
 import { paintLandscape } from './landscape'
 import { cameraAt } from './space'
 import { sceneField, sceneMs } from './scene'
-import { roadTheme } from './themes'
+import { roadThemes } from '../theme-registry'
+
+const roadTheme = (id: string | undefined) => roadThemes.of(id)
 
 type DrawField = (
   ctx: Ctx2D,

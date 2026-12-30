@@ -302,6 +302,8 @@ export default {
   'Pictures without alt text: {list}': 'Obrázky bez alternativního textu: {list}',
   'Picture|missing alt text': 'Obrázek',
   '{count} more|missing alt text': 'a ještě {count}',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    'Do tohoto souboru PowerPoint se nepodařilo uložit nastavení „Opakovat do stisknutí Esc“ a „Zobrazit bez animací“',
   '{count} elements could not be exported to PowerPoint':
     'Prvky, které se nepodařilo exportovat do PowerPointu: {count}',
   'Show or hide the page strip': 'Zobrazit nebo skrýt pás stránek',
@@ -1166,7 +1168,14 @@ export default {
   'Remove background': 'Odstranit pozadí',
   'Edit image': 'Upravit obrázek',
   SmartArt: 'SmartArt',
-  'Vertical List': 'Svislý seznam',
+  'Basic Block List': 'Základní blokový seznam',
+  'Vertical Bullet List': 'Svislý odrážkový seznam',
+  'Basic Chevron Process': 'Základní proces se šipkovými ukazateli',
+  'Basic Radial': 'Základní kruhový diagram',
+  'Add below': 'Přidat níže',
+  'Remove node': 'Odebrat uzel',
+  Promote: 'Zvýšit úroveň',
+  Demote: 'Snížit úroveň',
   'Basic Process': 'Základní proces',
   'Basic Cycle': 'Základní cyklus',
   'Organization Chart': 'Organizační diagram',
@@ -3442,4 +3451,33 @@ export default {
   'Notes from {time}': 'Notes from {time}',
   'The slide plays on a clock and waits for a click at each pause point.':
     'The slide plays on a clock and waits for a click at each pause point.',
+  // ── speech to text (docs/spec/stt.md, 4)
+  'Transcribe speech…': 'Přepsat řeč…',
+  'Transcribe speech': 'Přepsat řeč',
+  Transcribe: 'Přepsat',
+  'Detect automatically': 'Rozpoznat automaticky',
+  Model: 'Model',
+  'Standard ({size})': 'Standardní ({size})',
+  'Better, slower ({size})': 'Lepší, pomalejší ({size})',
+  'Speech to text is not available in this build.':
+    'Převod řeči na text není v tomto sestavení k dispozici.',
+  'All speech': 'Veškerá řeč',
+  'Closing this tab stops the transcription.': 'Zavřením této karty se přepis zastaví.',
+  'The video changed while its speech was transcribed. Replace the captions anyway?':
+    'Video se během přepisu řeči změnilo. Přesto nahradit titulky?',
+  'Replace the captions under this clip with the transcript?':
+    'Nahradit titulky pod tímto klipem přepisem?',
+  'The sound to transcribe is longer than an hour.': 'Zvuk k přepisu je delší než hodina.',
+  'The speech stays on this device.': 'Řeč zůstává v tomto zařízení.',
+  'Downloading the speech model… {percent}%': 'Stahování řečového modelu… {percent} %',
+  'Transcribing… {percent}%': 'Přepisování… {percent} %',
+  'The speech could not be transcribed.': 'Řeč se nepodařilo přepsat.',
+  'No speech was heard in this video.': 'V tomto videu nebyla rozpoznána žádná řeč.',
+  'Replace the captions of this video with the transcript?':
+    'Nahradit titulky tohoto videa přepisem?',
+  '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
+    '{count, plural, one {Přepsán # titulek} few {Přepsány # titulky} many {Přepsáno # titulku} other {Přepsáno # titulků}}',
+  'These fonts aren’t available here and will be replaced: {fonts}':
+    'Tato písma zde nejsou dostupná a budou nahrazena: {fonts}',
+  'a similar font': 'podobné písmo',
 } satisfies Record<keyof typeof en, string>

@@ -20,6 +20,14 @@ export interface SlideTimeline {
   segments: { start: number; notes?: string }[]
 }
 
+/** how long a slide stays, and what it plays on */
+export interface PageTiming {
+  /** Advance Slide › After: ms the show stays before moving on by itself */
+  advanceAfter?: number
+  /** a slide that plays on a clock with pause points */
+  timeline?: SlideTimeline
+}
+
 /** PowerPoint's Set Up Slide Show, as far as a deck keeps it (presProps.xml `p:showPr`) */
 export interface ShowSettings {
   /** Loop until Esc: after the last slide the show starts again at the first */

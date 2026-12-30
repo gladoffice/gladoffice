@@ -32,7 +32,7 @@
     {
       "id": "keymap",
       "files": [
-        "apps/code/src/CodeEditor.svelte"
+        "apps/code/src/editor-setup.ts"
       ],
       "pattern": "^\\s+(?:\\.\\.\\.)?(\\w+Keymap|indentWithTab),?$",
       "flags": "m",
@@ -135,6 +135,17 @@
       "tests": [
         "apps/code/tests/chrome.test.ts › preview is a toggle only for previewable files",
         "e2e/web/code.spec.ts › markdown preview renders and can be turned off"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.project",
+      "label": "Project",
+      "surface": "toolbar",
+      "defined": "apps/code/src/CodeEditor.svelte",
+      "tests": [
+        "apps/code/tests/command-search.test.ts › code: the commands Run can activate",
+        "e2e/web/code-project-folder.spec.ts › a project folder opens, edits and saves a file in its tree"
       ],
       "status": "covered"
     },
@@ -386,7 +397,7 @@
       "id": "shortcut.searchKeymap",
       "label": "Find, replace and go to line (Ctrl/⌘+F, Ctrl/⌘+Alt+G)",
       "surface": "shortcut",
-      "defined": "apps/code/src/CodeEditor.svelte (CodeMirror searchKeymap)",
+      "defined": "apps/code/src/editor-setup.ts (CodeMirror searchKeymap)",
       "tests": [
         "apps/code/tests/editing-keys.test.ts › Ctrl+F opens Find, and Enter in its field goes to the next match",
         "e2e/web/narrow-code-dialogs.spec.ts › Code phone Find and Replace changes text and returns to editing",
@@ -398,7 +409,7 @@
       "id": "shortcut.historyKeymap",
       "label": "Undo and redo keys (Ctrl/⌘+Z, Ctrl/⌘+Y)",
       "surface": "shortcut",
-      "defined": "apps/code/src/CodeEditor.svelte (CodeMirror historyKeymap)",
+      "defined": "apps/code/src/editor-setup.ts (CodeMirror historyKeymap)",
       "tests": [
         "apps/code/tests/editing-keys.test.ts › Ctrl+Z undoes, Ctrl+Y and Ctrl+Shift+Z redo",
         "apps/code/tests/mount.test.ts › the workspace control runs the editor's own history and goes to a line"
@@ -409,7 +420,7 @@
       "id": "shortcut.defaultKeymap",
       "label": "CodeMirror's editing keys (line move, comment, indent, select line…)",
       "surface": "shortcut",
-      "defined": "apps/code/src/CodeEditor.svelte (CodeMirror defaultKeymap)",
+      "defined": "apps/code/src/editor-setup.ts (CodeMirror defaultKeymap)",
       "tests": [
         "apps/code/tests/editing-keys.test.ts › the editing keys move a line and indent it"
       ],
@@ -419,7 +430,7 @@
       "id": "shortcut.closeBracketsKeymap",
       "label": "Auto-closed brackets (Backspace deletes the pair)",
       "surface": "shortcut",
-      "defined": "apps/code/src/CodeEditor.svelte (CodeMirror closeBracketsKeymap)",
+      "defined": "apps/code/src/editor-setup.ts (CodeMirror closeBracketsKeymap)",
       "tests": [
         "apps/code/tests/editing-keys.test.ts › Backspace inside an empty bracket pair deletes both brackets"
       ],
@@ -429,7 +440,7 @@
       "id": "shortcut.indentWithTab",
       "label": "Tab / Shift+Tab indent",
       "surface": "shortcut",
-      "defined": "apps/code/src/CodeEditor.svelte (CodeMirror indentWithTab)",
+      "defined": "apps/code/src/editor-setup.ts (CodeMirror indentWithTab)",
       "tests": [
         "apps/code/tests/editing-keys.test.ts › Tab indents the line and Shift+Tab takes the indent away"
       ],

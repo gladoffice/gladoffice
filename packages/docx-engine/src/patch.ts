@@ -176,6 +176,7 @@ import { applyPropertyChanges, type PropertyChanges } from './doc-properties'
 import { patchHfPicturesXml } from './run-picture'
 import type { BlockRevisionMark } from './glad/block-revision-xml'
 import { ownChart, type ChartEdit } from './glad/chart-copy'
+import { diagramWriter, type SizedDiagram } from './glad/diagram-parts'
 import { passOnSave, withoutOldContent } from './glad/document-pass'
 import { writeCommentTimes } from './glad/comment-times'
 import { dropUnreachable } from './glad/unreachable'
@@ -514,6 +515,8 @@ export type SaveBlock = (
       imageLink?: string | null
       /** a copied chart: its data differ, so it gets parts of its own (glad/chart-copy.ts) */
       chart?: ChartEdit
+      /** the fragment's SmartArt, edited: it is written anew and the fragment points at it */
+      replaceDiagram?: SizedDiagram
     }
   /** a new inline image; bytes become word/media/... + relationship */
   | { kind: 'image'; image: NewImage }
@@ -522,6 +525,8 @@ export type SaveBlock = (
   | { kind: 'images'; images: NewImage[] }
   /** a new embedded chart; data becomes word/charts/chartN.xml + relationship */
   | { kind: 'chart'; chart: NewChart; extentPx?: { w: number; h: number } }
+  /** a new SmartArt diagram, drawn by our layout (docs/spec/smartart.md, Word files) */
+  | ({ kind: 'diagram' } & SizedDiagram)
 ) & {
   /** Top-level tracked insertion/deletion wrapper. */
   revision?: BlockRevisionMark
@@ -1487,6 +1492,21 @@ export async function saveDocx(
     )
   }
 
+  const {
+    parts: newDiagramParts,
+    newDiagramXml,
+    retargetDiagram,
+  } = diagramWriter({
+    zip,
+    relate(type, target) {
+      const rId = `rId${nextRelNum++}`
+      newRels.push({ rId, type, target, external: false })
+      return rId
+    },
+    landMedia,
+    docPrId: () => DOCPR_ID_BASE + ++docPrSeq,
+  })
+
   // ---- ink annotations: floating anchored pictures, re-emitted wholesale ----
   const inksByBlock = new Map<number, NewInkImage[]>()
   for (const ink of options.inks ?? []) {
@@ -2421,8 +2441,11 @@ export async function saveDocx(
         newRels.push({ rId, type: CHART_REL_TYPE, target: `/${chart}`, external: false })
         xml = xml.replace(/(?<=<c:chart\b[^>]*\br:id=")[^"]+/, () => rId)
       }
+      if (fb.replaceDiagram) xml = retargetDiagram(xml, fb.replaceDiagram)
     } else if (fb.kind === 'chart') {
       xml = await embedChart(fb.chart, fb.extentPx)
+    } else if (fb.kind === 'diagram') {
+      xml = newDiagramXml(fb)
     } else if (fb.kind === 'images') {
       xml = embedImages(fb.images)
     } else {
@@ -2986,6 +3009,7 @@ export async function saveDocx(
     hfOverrides.length > 0 ||
     newChartParts.length > 0 ||
     newChartWorkbooks.length > 0 ||
+    newDiagramParts.length > 0 ||
     settingsIsNew ||
     commentsIsNew ||
     commentsExtIsNew ||
@@ -3055,6 +3079,7 @@ export async function saveDocx(
       }
       for (const part of newChartParts) addOverride(`/${part.path}`, part.contentType)
       for (const wb of newChartWorkbooks) addOverride(`/${wb.xlsxPath}`, XLSX_CONTENT_TYPE)
+      for (const part of newDiagramParts) if (part.type) addOverride(`/${part.path}`, part.type)
       for (const part of notesParts) {
         if (part.isNew) addOverride(`/${part.path}`, NOTE_CONTENT_TYPE[part.kind])
       }
@@ -3177,6 +3202,7 @@ export async function saveDocx(
   for (const part of newChartParts) {
     out.file(part.path, part.xml)
   }
+  for (const part of newDiagramParts) out.file(part.path, part.xml)
   for (const wb of newChartWorkbooks) {
     if (!zip.file(wb.relsPath)) {
       out.file(wb.relsPath, wb.relsXml)

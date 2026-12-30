@@ -37,31 +37,31 @@
     {
       "text": "Every cue with its start and end time, to the millisecond.",
       "src": [
-        "packages/platform/src/subtitles.ts srtToVtt",
-        "packages/platform/tests/subtitles.test.ts SRT to WebVTT and back keep basic tags and write LF"
+        "packages/subtitles-core/src/document.ts convertText",
+        "packages/subtitles-core/tests/cues.test.ts SRT to WebVTT and back keep basic tags and write LF"
       ]
     },
     {
       "text": "The text, including line breaks inside a cue.",
       "src": [
-        "packages/platform/src/subtitles.ts readSubtitles",
-        "packages/platform/tests/subtitles.test.ts SRT to WebVTT and back keep basic tags and write LF"
+        "packages/subtitles-core/src/document.ts readDocument, convertText",
+        "packages/subtitles-core/tests/cues.test.ts SRT to WebVTT and back keep basic tags and write LF"
       ]
     },
     {
       "text": "Italic, bold and underline: `<i>`, `<b>` and `<u>`.",
-      "src": ["packages/platform/src/subtitles.ts cleanLine"]
+      "src": ["packages/subtitles-core/src/cues.ts cleanLine"]
     }
   ],
   "changes": [
     {
       "text": "The file starts with the `WEBVTT` line that WebVTT requires.",
-      "src": ["packages/platform/src/subtitles.ts srtToVtt"]
+      "src": ["packages/subtitles-core/src/document.ts convertText"]
     },
     {
       "text": "Times use a dot before the milliseconds: `00:00:01,000` becomes `00:00:01.000`.",
       "src": [
-        "packages/platform/src/subtitles.ts readTime, writeTime",
+        "packages/subtitles-core/src/time.ts readTime, writeTime",
         "docs/spec/conversions.md › 5 Subtitles"
       ]
     },
@@ -69,35 +69,35 @@
       "text": "Cue numbers are dropped. They are optional in WebVTT.",
       "src": [
         "docs/spec/conversions.md › 5 Subtitles \"towards WebVTT the cue numbers are dropped too\"",
-        "packages/platform/src/subtitles.ts srtToVtt"
+        "packages/subtitles-core/src/document.ts convertText"
       ]
     },
     {
       "text": "`<font color>` and other tags are removed, so colours are lost. The text inside them stays.",
       "src": [
-        "packages/platform/src/subtitles.ts cleanLine",
-        "packages/platform/tests/subtitles.test.ts SRT to WebVTT and back keep basic tags and write LF"
+        "packages/subtitles-core/src/cues.ts cleanLine",
+        "packages/subtitles-core/tests/cues.test.ts SRT to WebVTT and back keep basic tags and write LF"
       ]
     },
     {
       "text": "Position codes such as `{\\an8}` are removed, so a subtitle meant for the top of the picture shows at the bottom. Add a `line:` cue setting by hand to move it.",
       "src": [
-        "packages/platform/src/subtitles.ts cleanLine",
+        "packages/subtitles-core/src/cues.ts cleanLine",
         "general: WebVTT cue settings, W3C WebVTT specification"
       ]
     },
     {
       "text": "`&`, `<` and `>` in the text are written as `&amp;`, `&lt;` and `&gt;`, as WebVTT requires, and `&nbsp;` becomes a no-break space.",
       "src": [
-        "packages/platform/src/subtitles.ts escapeCue, decode",
-        "packages/platform/tests/subtitles.test.ts with basic tags, <i>, <b> and <u> stay and the text around them is escaped",
+        "packages/subtitles-core/src/cues.ts escapeCue, decodeReferences",
+        "packages/subtitles-core/tests/cues.test.ts with basic tags, <i>, <b> and <u> stay and the text around them is escaped",
         "docs/spec/conversions.md › 5 Subtitles (since 2026-11-18)"
       ]
     },
     {
       "text": "Blank lines inside a cue are removed, because a blank line ends a cue in WebVTT.",
       "src": [
-        "packages/platform/src/subtitles.ts fileText",
+        "packages/subtitles-core/src/document.ts tidy",
         "docs/spec/conversions.md › 5 Subtitles (since 2026-11-18)"
       ]
     },
@@ -130,7 +130,7 @@
     {
       "q": "What if my SRT file has a broken cue?",
       "a": "A block without a valid time line, or whose end time is not after its start, is skipped. The other cues are converted.",
-      "src": ["packages/platform/src/subtitles.ts readSubtitles"]
+      "src": ["packages/subtitles-core/src/document.ts readDocument, convertText"]
     }
   ],
   "related": [

@@ -21,6 +21,7 @@ export default {
   exportOgg: 'Ogg（Opus）…',
   exportM4a: 'M4A（AAC）…',
   exportFlac: 'FLAC（ロスレス）…',
+  exportStems: 'ステム（トラックごとに1ファイル）…',
   exportPdf: 'PDF楽譜…',
   exportSvg: '楽譜画像（SVG）…',
   exportPng: '楽譜画像（PNG）…',

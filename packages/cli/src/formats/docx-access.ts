@@ -684,6 +684,7 @@ export function docExtras(doc: OpenDocument): DocExtras {
       },
     },
     paraIdOf: doc.mods.blockIds.paraIdLookup(doc.parsed.blocks),
+    normalSizeHalfPoints: doc.mods.paraUnits.normalSizeOf(doc.parsed),
     lists: listsAccess(doc),
   }
 }

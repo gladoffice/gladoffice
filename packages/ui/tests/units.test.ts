@@ -1,6 +1,33 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
-import { convertUnit, formatUnitValue, parseUnitValue, unitOf } from '../src/units'
+import {
+  convertUnit,
+  formatUnitValue,
+  parseUnitChoice,
+  parseUnitValue,
+  unitLabel,
+  unitOf,
+} from '../src/units'
+
+it('characters and lines show as Word writes them in Chinese, Japanese and Korean only', () => {
+  expect(unitLabel('ch')).toBe('ch')
+  expect(unitLabel('line', 'de')).toBe('line')
+  expect(unitLabel('ch', 'zh')).toBe('字符')
+  expect(unitLabel('line', 'zh')).toBe('行')
+  expect(unitLabel('ch', 'zh-TW')).toBe('字元')
+  expect(unitLabel('ch', 'ja')).toBe('字')
+  expect(unitLabel('line', 'ko')).toBe('줄')
+  expect(unitLabel('pt', 'zh')).toBe('pt')
+})
+
+it('a field that can switch units keeps a typed character or line value in its unit', () => {
+  expect(parseUnitChoice('2 字符', 'pt', ['ch'])).toEqual({ value: 2, unit: 'ch' })
+  expect(parseUnitChoice('1line', 'pt', ['line'])).toEqual({ value: 1, unit: 'line' })
+  expect(parseUnitChoice('12pt', 'line', ['pt'])).toEqual({ value: 12, unit: 'pt' })
+  expect(parseUnitChoice('0.5cm', 'pt', ['ch'])?.unit).toBe('pt')
+  expect(parseUnitChoice('2ch', 'pt', [])).toBeNull()
+  expect(parseUnitValue('2ch', 'pt')).toBeNull()
+})
 
 // docs/spec/shell.md, UI consistency › Units inside number fields
 
@@ -69,6 +96,15 @@ it('metres and feet convert, as a measuring unit (PDF Measure › Calibrate)', (
   expect(parseUnitValue('50 cm', 'm')).toBe(0.5)
   expect(parseUnitValue('2 feet', 'in')).toBe(24)
   expect(parseUnitValue('1米', 'cm')).toBe(100)
+})
+
+it('scientific notation is a number, as a number field took it (PDF Measure)', () => {
+  expect(parseUnitValue('1e-2', 'm')).toBe(0.01)
+  expect(parseUnitValue('2.5E3 mm', 'm')).toBe(2.5)
+  expect(parseUnitValue('1e5', '')).toBe(100000)
+  // an `e` that starts a unit stays the unit
+  expect(parseUnitValue('1em', 'em')).toBe(1)
+  expect(parseUnitValue('1e', 'pt')).toBeNull()
 })
 
 it('converts between units and formats a value', () => {

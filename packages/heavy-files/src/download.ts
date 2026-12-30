@@ -142,12 +142,49 @@ export async function readList(folder: string, fetching?: Fetching): Promise<Fil
   return JSON.parse(new TextDecoder().decode(bytes)) as FileSizes
 }
 
+/** the build's list of its models downloaded on their own (`folder`: the models' folder) */
+export async function readDownloads(
+  folder: string,
+  fetching?: Fetching,
+): Promise<Record<string, Piece[]>> {
+  const bytes = await download([folder + DOWNLOADS_FILE], () => {}, fetching)
+  return JSON.parse(new TextDecoder().decode(bytes)) as Record<string, Piece[]>
+}
+
+/** whether this device holds the response of `url` */
+export async function isStored(url: string): Promise<boolean> {
+  try {
+    return Boolean(await globalThis.caches?.match(url))
+  } catch {
+    return false
+  }
+}
+
+/** the pieces of a model downloaded on its own that this device does not hold yet */
+export async function missingPieces(pieces: readonly Piece[], site: string): Promise<Piece[]> {
+  const held = await Promise.all(pieces.map(({ url }) => isStored(new URL(url, site).href)))
+  return pieces.filter((_, i) => !held[i])
+}
+
 /** the name a file is served under: gzipped when the list has it so */
 const served = (name: string, sizes: FileSizes) => (sizes[`${name}.gz`] ? `${name}.gz` : name)
 
 /** the bytes a page downloads for these files */
 export const downloadBytes = (sizes: FileSizes, names: readonly string[]): number =>
   names.reduce((n, name) => n + (sizes[served(name, sizes)] ?? []).reduce((a, b) => a + b, 0), 0)
+
+/**
+ * whether the service worker holds every piece of these files: a download stopped halfway
+ * (the tab closed) leaves some, and that is not a stored file
+ */
+export async function storedAll(
+  folder: string,
+  names: readonly string[],
+  sizes: FileSizes,
+): Promise<boolean> {
+  const urls = names.flatMap((name) => pieceUrls(folder, served(name, sizes), sizes))
+  return (await Promise.all(urls.map(isStored))).every(Boolean)
+}
 
 /** gzip data decompressed */
 export async function gunzip(bytes: Uint8Array): Promise<Uint8Array> {

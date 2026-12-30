@@ -23,7 +23,7 @@ export async function noCopyPdf(
   await content?.(pdf)
   const plain = await pdf.save()
   await loadPdfium()
-  const { getPdfium } = await import('@gladoffice/pdf/pdfium')
+  const { getPdfium } = await import('@gladoffice/platform/pdfium')
   const m = (await getPdfium()) as unknown as Record<string, (...a: unknown[]) => number> & {
     pdfium: {
       wasmExports: { malloc(n: number): number; free(p: number): void; memory: WebAssembly.Memory }

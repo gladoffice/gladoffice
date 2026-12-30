@@ -39,6 +39,7 @@
     "@gladoffice/pptx-artboard": "*",
     "@gladoffice/pptx-engine": "*",
     "@gladoffice/stylepick": "*",
+    "@gladoffice/subtitles": "*",
     "@gladoffice/svg": "*",
     "@gladoffice/templates": "*",
     "@gladoffice/ui": "*",

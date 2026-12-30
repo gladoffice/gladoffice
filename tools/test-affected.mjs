@@ -54,6 +54,7 @@ export const ALIASES = {
   model3d: ['apps/scene3d', 'packages/scene3d-core'],
   code: ['apps/code'],
   audio: ['apps/audio', 'packages/audio-core'],
+  subtitles: ['apps/subtitles', 'packages/subtitles-core'],
   viewer: ['packages/viewer-kit'],
   viewers: ['packages/viewer-kit'],
   template: ['packages/templates'],

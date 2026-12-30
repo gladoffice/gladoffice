@@ -16,6 +16,7 @@ import type { ChartData } from './types-chart'
 export * from './types-chart'
 import type { Extensible } from './types-extensions'
 import type { FontsDoc, InfoDoc } from './types-fonts'
+import type { GroupArrangement } from './types-group'
 import type { DocMotion, EffectSound, FilmSettings, PageCamera } from './types-motion'
 export type * from './types-motion'
 import type { DesignStates, PageDecor, PlateMarks } from './types-style'
@@ -38,7 +39,7 @@ import type { ImageFilters, ImageRecolor, ImageZoom, PictureLook } from './types
 export * from './types-image'
 import type { SketchFill } from './types-sketch'
 export * from './types-sketch'
-import type { CustomShow, ShowSettings, SlideTimeline } from './types-show'
+import type { CustomShow, PageTiming, ShowSettings } from './types-show'
 import type { MapGroup } from './types-map'
 export type * from './types-map'
 export type * from './types-show'
@@ -389,19 +390,13 @@ export interface ElementAnimation {
   sync?: string
   /** a text effect's segments: lines, words or graphemes (docs/spec/motion.md, 1.9) */
   split?: 'line' | 'word' | 'grapheme'
-  /**
-   * an automatic step's start, ms on the page's (a video scene's) clock: it starts then
+  /** an automatic step's start, ms on the page's (a video scene's) clock: it starts then
    * whatever its order, delay, sync and its element's time; a later step without one
-   * counts its delay from it (docs/spec/video.md, 1, Absolute starts)
-   */
+   * counts its delay from it (docs/spec/video.md, 1, Absolute starts) */
   at?: number
   /** the sound it plays when it starts (docs/spec/sound-effects.md); automatic and click steps only */
   sound?: EffectSound
-  /**
-   * the PowerPoint preset it came from, `class:id:subtype` (docs/spec/pptx-mapping.md,
-   * Animation presets): written back while the effect is still the one it plays as
-   */
-  pptxPreset?: string
+  pptxPreset?: string // PowerPoint's `class:id:subtype` (pptx-mapping.md, Animation presets)
 }
 
 /** PowerPoint's slide transitions the show plays (`random` picks one each time) */
@@ -1012,6 +1007,7 @@ export interface MasterPage {
   ownBackground?: boolean
   /** a layout that does not show the master's shapes (PowerPoint's showMasterSp="0") */
   hidesMaster?: boolean
+  copyOf?: { id: string; elements: Record<string, string> } // its source (design-editing.md)
   /** its background, its own shapes and its placeholder boxes (role and prompt) */
   page: Page
 }
@@ -1204,16 +1200,13 @@ export interface LineElement extends ElementBase, Pick<Effects, 'glow'> {
   endCapSize?: { length: number; width: number }
 }
 
-export interface GroupElement extends ElementBase, AssetGroup, MapGroup {
+export interface GroupElement extends ElementBase, AssetGroup, MapGroup, GroupArrangement {
   type: 'group'
   children: CanvasElement[]
   /** lays out its children in a row or column (docs/spec/auto-layout.md) */
   autoLayout?: AutoLayout
   /** without auto layout: the content scales as one picture with the group's width */
   scaleContent?: true
-  /** without auto layout: a hive, its children the cells of interlocking hexagon rows
-   * (utils/honeycomb.ts; docs/spec/auto-layout.md, Honeycomb) */
-  honeycomb?: { columns: number; gap: number }
   /** drawn only (layout/render.ts, never stored): the factor its content is drawn at */
   drawScale?: number
   /** a native SVG asset (svg-asset-library.md, 11): its swatches and rig; a part's bone pivot (% of its box) */
@@ -1448,7 +1441,7 @@ export type CanvasElement =
 
 export type ElementType = CanvasElement['type']
 
-export interface Page extends Grainy, Extensible, FlyThroughHolder, PageDecor {
+export interface Page extends Grainy, Extensible, FlyThroughHolder, PageDecor, PageTiming {
   id: string
   background: Fill
   elements: CanvasElement[]
@@ -1468,10 +1461,6 @@ export interface Page extends Grainy, Extensible, FlyThroughHolder, PageDecor {
   /** what the user set on the page by hand ('transition'), which a style leaves; never in
    * templates (docs/spec/template-semantics.md, Visual styles) */
   custom?: string[]
-  /** Advance Slide › After: ms the show stays before moving on by itself */
-  advanceAfter?: number
-  /** a slide that plays on a clock with pause points */
-  timeline?: SlideTimeline
   /** the page's camera move (docs/spec/motion.md, 5.1) */
   camera?: PageCamera
   /** review comments on the page (schema 3) */

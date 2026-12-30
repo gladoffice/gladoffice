@@ -18,7 +18,8 @@ import type { Track } from '../track'
 import { assetUrl } from './assets'
 import { heroArt, heroFrameUrl, type HeroArt } from './hero'
 import { coinPop, feetAt, heroPose, jumpArcs, type Arc, type Obstacle } from './jump'
-import { stripTheme, type StripTheme } from './themes'
+import type { StripTheme } from './themes'
+import { stripThemes } from '../theme-registry'
 
 export type { Piece }
 export type StripLayerName = 'sky' | StripLayer
@@ -96,7 +97,7 @@ export function pieceSize(
   asset: string | undefined,
   H: number,
 ) {
-  const theme = stripTheme(flyThrough.theme)
+  const theme = stripThemes.of(flyThrough.theme)
   const svg = svgOf(
     flyThrough,
     asset ?? (role === 'step' || role === 'gap' ? undefined : theme.pieces[role][0]),
@@ -151,7 +152,7 @@ const DEFAULT_SPAN: Partial<Record<StripRole, [number, number]>> = {
 
 /** the fly-through laid out on a frame `track.width` × `track.height` */
 export function stripScene(flyThrough: StripFlyThrough, track: Track): StripScene {
-  const theme = stripTheme(flyThrough.theme)
+  const theme = stripThemes.of(flyThrough.theme)
   const W = track.width
   const H = track.height
   const groundY = groundShare(flyThrough) * H

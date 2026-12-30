@@ -1,0 +1,25 @@
+{
+  "name": "@gladoffice/pdf-vector",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "description": "A PDF page's vector art, or an Illustrator .ai's (its PDF part), as editable SVG: paths, text, pictures and clipping, read with PDFium",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@gladoffice/pdf2docx": "*",
+    "@gladoffice/platform": "*",
+    "pdf-lib": "^1.17.1"
+  },
+  "devDependencies": {
+    "@embedpdf/pdfium": "^2.15.0",
+    "typescript": "~6.0.3",
+    "vitest": "^4.1.12"
+  }
+}

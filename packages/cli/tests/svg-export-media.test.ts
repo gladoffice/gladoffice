@@ -120,6 +120,56 @@ describe('svg export: PDF and media', () => {
     },
   )
 
+  it('svg export names APNG and animated WebP files, and --animated is only for svg→webp', async () => {
+    const dir = tempDir()
+    const path = await drawing(dir)
+    const gif = await cli(['svg', 'export', path, '--format', 'apng', '--out', 'b.gif'], dir)
+    expect(gif.code).not.toBe(0)
+    expect(gif.stderr + gif.stdout).toMatch(/\.apng file/)
+    const webp = await cli(
+      ['svg', 'export', path, '--format', 'animated-webp', '--out', 'b.png'],
+      dir,
+    )
+    expect(webp.stderr + webp.stdout).toMatch(/\.webp file/)
+    const animated = await cli(['convert', path, '--to', 'gif', '--animated'], dir)
+    expect(animated.code).not.toBe(0)
+    expect(animated.stderr + animated.stdout).toMatch(/--animated is for svg→webp/)
+    const help = await cli(['convert', path, '--to', 'docx'], dir)
+    expect(help.json().detail.supported).toEqual(expect.arrayContaining(['apng', 'webp']))
+  })
+
+  it.skipIf(!browser)(
+    'svg export --format apng|animated-webp writes every frame, the Loop and the transparency',
+    async () => {
+      const dir = tempDir()
+      const path = await drawing(dir)
+      const opts = ['--background', 'none']
+      const apng = await cli(
+        ['svg', 'export', path, '--format', 'apng', '--out', 'b.png', ...opts],
+        dir,
+      )
+      expect(apng.code, apng.stderr).toBe(0)
+      expect(apng.json().detail).toMatchObject({ format: 'apng', width: 200, height: 100 })
+      const png = readFileSync(join(dir, 'b.png'))
+      // IHDR colour type 6 (RGBA), then acTL: 5 frames (500 ms at 10 fps), played forever
+      expect(png.subarray(12, 16).toString()).toBe('IHDR')
+      expect(png[25]).toBe(6)
+      expect(png.subarray(37, 41).toString()).toBe('acTL')
+      expect([png.readUInt32BE(41), png.readUInt32BE(45)]).toEqual([5, 0])
+
+      const webp = await cli(['convert', path, '--to', 'webp', '--animated', ...opts], dir)
+      expect(webp.code, webp.stderr).toBe(0)
+      const anim = readFileSync(join(dir, 'ball.webp'))
+      expect([anim.subarray(0, 4).toString(), anim.subarray(8, 16).toString()]).toEqual([
+        'RIFF',
+        'WEBPVP8X',
+      ])
+      // animation (0x02) and alpha (0x10); the frames, one ANMF each
+      expect(anim[20]! & 0x12).toBe(0x12)
+      expect(anim.toString('latin1').split('ANMF').length - 1).toBe(5)
+    },
+  )
+
   it.skipIf(!browser)('svg export --format frames writes a folder of PNG frames', async () => {
     const dir = tempDir()
     const path = await drawing(dir)

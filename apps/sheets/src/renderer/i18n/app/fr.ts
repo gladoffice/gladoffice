@@ -1385,6 +1385,9 @@ export const fr = {
     'La copie de récupération ne conserve que 32 767 caractères par cellule. Enregistrez le fichier pour conserver tout le texte.',
   appCsvOpenedDecimal: 'Fichier ouvert avec la virgule comme séparateur décimal.',
   appCsvOpenSeparators: 'Rouvrir avec la virgule comme séparateur de colonnes',
+  appFontsReplacedAsk: 'Ces polices ne sont pas disponibles ici et seront remplacées : {fonts}',
+  appFontsSimilar: 'une police similaire',
+  appFontsReplacedContinue: 'Continuer',
   appCsvReopenAsk:
     'Rouvrir le fichier ? Les modifications apportées depuis son ouverture seront perdues.',
   appCsvDelimiter: 'Séparateur',

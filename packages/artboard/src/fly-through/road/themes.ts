@@ -11,6 +11,7 @@
  */
 import type { LightField } from '../../types-lightfield'
 import type { Landscape } from './landscape'
+import { roadThemes } from '../theme-registry'
 
 /** a colour stop of the sky under the light, `at` 0 the frame's top, 1 its bottom */
 export interface SkyStop {
@@ -390,6 +391,9 @@ export const ROAD_THEMES: RoadTheme[] = [
     ],
   }),
 ]
+
+// the drawing code reads the themes from the registry (an exported runtime carries one)
+roadThemes.add(ROAD_THEMES)
 
 /** a theme by id; an unknown id: the first */
 export const roadTheme = (id: string | undefined): RoadTheme =>

@@ -23,7 +23,7 @@ export function isAnimated(project: Project): boolean {
   return project.tracks.some((track) => track.keyframes.length > 0)
 }
 
-/** Video and GIF frames have no transparency: a see-through ground is drawn as white. */
+/** A see-through ground is no ground: white in a video or GIF, transparent in an APNG or WebP. */
 function isTransparent(color: string): boolean {
   const text = color.trim()
   return (
@@ -54,7 +54,7 @@ interface MediaOptions {
   fps: number
   /** the encoder quality (Batch convert's Settings); the dialog's is high */
   quality?: VideoQuality
-  /** the chosen ground; null or see-through is drawn as white */
+  /** the chosen ground; null or see-through: white in a video or GIF, else transparent */
   background: string | null
   signal?: AbortSignal
   onProgress?: (frame: number, total: number, realtime: boolean) => void
@@ -62,7 +62,7 @@ interface MediaOptions {
 }
 
 /**
- * A video or an animated GIF: the exporter loads on first use. Rejects with its
+ * A video, an animated GIF, APNG or WebP: the exporter loads on first use. Rejects with its
  * `VideoUnsupportedError` when the browser writes no video, an AbortError when cancelled.
  */
 export async function exportMedia(

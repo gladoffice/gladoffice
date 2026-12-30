@@ -8,9 +8,11 @@ import { drawnPixels } from './canvas-codec'
 import type { ImageInfo } from '../agent/info'
 import type { OwnParts } from './carry'
 import type { Finish, finish } from './finish'
+import type { GladImage } from './gladimage'
 import type { Loss } from './losses'
 import type { SaveOptions, TiffCompression } from './save-options'
 import type { PaperId } from '../brush/ids'
+import { newerFormatOf, type NewerFormat } from '@gladoffice/platform/newer-format'
 
 export type FormatRequest =
   | { op: 'decode-tiff'; bytes: Uint8Array }
@@ -22,6 +24,7 @@ export type FormatRequest =
   /** a PNG's Info, paper and losses */
   | { op: 'read-png'; bytes: Uint8Array }
   | ({ op: 'finish' } & Finish)
+  | { op: 'decode-gladimage'; bytes: Uint8Array }
   /** a large picture the page decoded: drawn here at the editor's size (Off the page) */
   | { op: 'draw-bitmap'; bitmap: ImageBitmap; width: number; height: number }
   | { op: 'encode-tiff'; pixels: Pixels; compression: TiffCompression }
@@ -36,6 +39,7 @@ export type FormatRequest =
       pixels: Pixels
       paper?: PaperId | undefined
     }
+  | ({ op: 'encode-gladimage' } & GladImage)
   | { op: 'encode-gif'; layers: LayerData[]; width: number; height: number; options: SaveOptions }
   | {
       op: 'encode-gif-frames'
@@ -56,9 +60,12 @@ export type LayeredReply = {
   layers: LayerData[]
   plays?: number
   pixels?: Pixels
-  paper?: PaperId
+  paper?: PaperId | undefined
   /** what a PSD holds that a save drops */
   loses?: Loss[]
+  /** a .gladimage's Info, and whether a newer minor version wrote it */
+  info?: ImageInfo | undefined
+  newer?: true
   /** what it holds that is kept, but not drawn */
   undrawn?: Loss[]
   /** what a recovery copy keeps beside its PSD */
@@ -78,6 +85,8 @@ export type FormatReply =
   | ({ pixels: Pixels } & Partial<From>)
   | LayeredReply
   | { still: true }
+  /** a file of a newer major version: an error crosses the worker as text only */
+  | { newerFormat: NewerFormat }
   | RawReply
   | PngReply
   | ReturnType<typeof finish>
@@ -128,6 +137,16 @@ export async function answer(request: FormatRequest): Promise<FormatReply> {
       return fitted((await import('./tiff')).decodeTiff(request.bytes))
     case 'decode-psd':
       return fittedLayers((await import('./psd')).decodePsd(request.bytes))
+    case 'decode-gladimage': {
+      const { readGladImage, unpackGladImage } = await import('./gladimage')
+      try {
+        return await fittedLayers(readGladImage(unpackGladImage(request.bytes)))
+      } catch (error) {
+        const newerFormat = newerFormatOf(error)
+        if (newerFormat) return { newerFormat }
+        throw error
+      }
+    }
     case 'decode-gif': {
       const frames = (await import('./gif-frames')).gifFrames(request.bytes)
       return frames ? fittedLayers(frames) : { still: true }
@@ -187,6 +206,10 @@ export async function answer(request: FormatRequest): Promise<FormatReply> {
           request.paper,
         ),
       }
+    }
+    case 'encode-gladimage': {
+      const { gladImageEntries, packGladImage } = await import('./gladimage')
+      return { bytes: packGladImage(gladImageEntries(request)) }
     }
     case 'encode-gif': {
       const { encodeGif } = await import('./gif')

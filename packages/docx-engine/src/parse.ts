@@ -368,8 +368,10 @@ import { placeByKeyword, placeWrappingBox } from './glad/box-position'
 import { changesOutsideBody } from './glad/changes-outside'
 import { inlineComputedFieldResults } from './glad/computed-fields'
 import { diagramFrames } from './glad/diagram-frames'
+import { diagramOutline } from './glad/diagram-parts'
 import { canvasBackgroundBox, cellAnchoredRuns } from './glad/drawing-canvas'
 import { sideWrapOf } from './glad/drawing-side-wrap'
+import { resolveLineSpacing, spacingLinesOf } from './glad/para-units'
 import { chartAlign, textBeforeDrawing, textBeside, textBesideChart } from './glad/drawing-text'
 import { hfSourceOf, lockHfParagraphs, numberHfParagraphs } from './glad/hf-paragraphs'
 import { hfPictureLine, hfPictureLineRanges } from './glad/hf-picture-lines'
@@ -1973,6 +1975,17 @@ async function buildBlockOf(
         ? null
         : ((await extractDiagramDrawing(detect, ctx)) ??
           (await diagramFrames(detect, (frag) => extractDiagramText(frag, ctx), sect)))
+      // the save swaps one diagram's parts and keeps the rest of the paragraph as it was, so an
+      // outline to edit is offered only where the diagram is the paragraph's one drawing
+      if (diagramDisplay && topLevelDrawings(detect).length === 1) {
+        const outline = await diagramOutline(
+          detect,
+          ctx.zip,
+          (rId) => relPartPath(ctx, rId),
+          (path) => mediaPartDataUrl(ctx.zip, path),
+        )
+        if (outline) diagramDisplay.diagram = outline
+      }
       // the diagram may share its paragraph with other anchored drawings
       // (photos, gallery shapes): extract those too, each at its own anchor,
       // instead of silently dropping everything but the diagram
@@ -3162,7 +3175,16 @@ function buildTextParagraph(
         charUnits: charUnitsOf(ctx, runs, pNode, pPr, styleId, docOffset),
       })
     : eff0
-  format = foldEffectiveFormat(format, pPr, eff)
+  // a line value from the style chain stays in force under a direct twips w:before,
+  // as a style's *Chars does under a direct w:firstLine; only a *Lines attribute replaces it
+  format = resolveLineSpacing(
+    foldEffectiveFormat(format, pPr, eff),
+    {
+      ...paraStyleDisplay(ctx, styleId)?.spacingLines,
+      ...spacingLinesOf(pPr && findChild(pPr, 'w:spacing')),
+    },
+    docOffset !== undefined ? ctx.sectionAt?.(docOffset).docGrid : undefined,
+  )
   const markSz = listRef ? markSizeOf(eff, pPr) : undefined
   if (markSz) format.markSizeHalfPoints = markSz
   if (listRef) Object.assign(format, markPaintOf(eff, pPr))

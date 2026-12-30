@@ -300,6 +300,8 @@ export default {
   'Pictures without alt text: {list}': 'תמונות ללא טקסט חלופי: {list}',
   'Picture|missing alt text': 'תמונה',
   '{count} more|missing alt text': 'ועוד {count}',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    'לא ניתן לשמור את ״חזרה עד להקשה על Esc״ ואת ״הצגה ללא הנפשה״ בקובץ PowerPoint זה',
   '{count} elements could not be exported to PowerPoint':
     'לא ניתן היה לייצא {count} רכיבים אל PowerPoint',
   'Show or hide the page strip': 'הצגה או הסתרה של סרגל העמודים',
@@ -1159,7 +1161,14 @@ export default {
   'Remove background': 'הסר רקע',
   'Edit image': 'עריכת תמונה',
   SmartArt: 'SmartArt',
-  'Vertical List': 'רשימה אנכית',
+  'Basic Block List': 'רשימת בלוקים בסיסית',
+  'Vertical Bullet List': 'רשימה אנכית עם תבליטים',
+  'Basic Chevron Process': 'תהליך שברונים בסיסי',
+  'Basic Radial': 'תרשים רדיאלי בסיסי',
+  'Add below': 'הוסף מתחת',
+  'Remove node': 'הסר צומת',
+  Promote: 'העלה רמה',
+  Demote: 'הורד רמה',
   'Basic Process': 'תהליך בסיסי',
   'Basic Cycle': 'מחזור בסיסי',
   'Organization Chart': 'תרשים ארגוני',
@@ -3366,4 +3375,32 @@ export default {
   'Notes from {time}': 'Notes from {time}',
   'The slide plays on a clock and waits for a click at each pause point.':
     'The slide plays on a clock and waits for a click at each pause point.',
+  // ── speech to text (docs/spec/stt.md, 4)
+  'Transcribe speech…': 'תמלול דיבור…',
+  'Transcribe speech': 'תמלול דיבור',
+  Transcribe: 'תמלל',
+  'Detect automatically': 'זיהוי אוטומטי',
+  Model: 'מודל',
+  'Standard ({size})': 'רגיל ({size})',
+  'Better, slower ({size})': 'טוב יותר, איטי יותר ({size})',
+  'Speech to text is not available in this build.': 'המרת דיבור לטקסט אינה זמינה בגרסה זו.',
+  'All speech': 'כל הדיבור',
+  'Closing this tab stops the transcription.': 'סגירת כרטיסייה זו תפסיק את התמלול.',
+  'The video changed while its speech was transcribed. Replace the captions anyway?':
+    'הווידאו השתנה בזמן תמלול הדיבור. להחליף את הכתוביות בכל זאת?',
+  'Replace the captions under this clip with the transcript?':
+    'להחליף את הכתוביות שמתחת לקליפ זה בתמלול?',
+  'The sound to transcribe is longer than an hour.': 'השמע לתמלול ארוך משעה.',
+  'The speech stays on this device.': 'הדיבור נשאר במכשיר זה.',
+  'Downloading the speech model… {percent}%': 'מוריד את מודל הדיבור… {percent}%',
+  'Transcribing… {percent}%': 'מתמלל… {percent}%',
+  'The speech could not be transcribed.': 'לא ניתן היה לתמלל את הדיבור.',
+  'No speech was heard in this video.': 'לא נשמע דיבור בווידאו זה.',
+  'Replace the captions of this video with the transcript?':
+    'להחליף את הכתוביות של ווידאו זה בתמלול?',
+  '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
+    '{count, plural, one {תומללה כתובית אחת (#)} two {תומללו # כתוביות} other {תומללו # כתוביות}}',
+  'These fonts aren’t available here and will be replaced: {fonts}':
+    'הגופנים האלה אינם זמינים כאן, ויוחלפו: {fonts}',
+  'a similar font': 'גופן דומה',
 } satisfies Record<keyof typeof en, string>

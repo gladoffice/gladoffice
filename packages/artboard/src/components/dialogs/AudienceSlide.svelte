@@ -94,6 +94,7 @@
     const click = (e: MouseEvent) => {
       if (tools && tools.tool !== 'arrow') return
       if (document.fullscreenElement) onFollow?.(e)
+      else if (tools && tools.tool !== 'arrow') return
       else if (!(e.target as Element).closest?.('button')) void audienceFullScreen(window)
     }
     const wheel = (e: WheelEvent) => onWheel?.(e, root)

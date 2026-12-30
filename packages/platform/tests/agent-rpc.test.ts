@@ -101,6 +101,24 @@ describe('agent RPC', () => {
     })
   })
 
+  it('agent RPC carries listen and answers unsupported for an editor without it', async () => {
+    const listen = vi.fn(async () => ({
+      ok: true as const,
+      value: { runId: 'run-1', shown: 'before' as const },
+    }))
+    const { client } = pair(backend({ listen }))
+    expect(await client.surface.listen!({ show: 'before' })).toEqual({
+      ok: true,
+      value: { runId: 'run-1', shown: 'before' },
+    })
+    expect(listen).toHaveBeenCalledWith({ show: 'before' })
+    const without = pair(backend())
+    expect(await without.client.surface.listen!({})).toMatchObject({
+      ok: false,
+      code: 'unsupported',
+    })
+  })
+
   it('agent RPC ignores foreign sessions and rejects malformed requests', async () => {
     const replies: AgentRpcResponse[] = []
     const inspect = vi.fn(async () => ({ ok: true as const, value: context }))

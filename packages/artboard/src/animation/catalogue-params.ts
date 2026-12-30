@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Animate panel catalogue's parameter vocabulary (catalogue.ts): the controls its rows
 // share, each with its English label (a key of i18n/en.ts).
-import type { ParamOption, ParamSpec } from './catalogue'
+import type { ParamOption, ParamSpec } from './catalogue-types'
 
 export const SIDES_FROM: readonly ParamOption[] = [
   { value: 'left', label: 'From left' },
@@ -21,6 +21,16 @@ export const LINE_STYLES: readonly ParamOption[] = [
   { value: 'hand', label: 'Hand-drawn' },
   { value: 'stitch', label: 'Stitched' },
   { value: 'chalk', label: 'Chalk' },
+]
+export const AXES: readonly ParamOption[] = [
+  { value: 'horizontal', label: 'Horizontal' },
+  { value: 'vertical', label: 'Vertical' },
+]
+export const IRIS_SHAPES: readonly ParamOption[] = [
+  { value: 'circle', label: 'Circle' },
+  { value: 'rectangle', label: 'Rectangle' },
+  { value: 'diamond', label: 'Diamond' },
+  { value: 'cross', label: 'Cross' },
 ]
 
 /** a named point of a group's bounds (orders.ts Origin) */

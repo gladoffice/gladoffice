@@ -2,6 +2,9 @@
 // The PDF editor's interface strings (docs/spec/i18n.md). English is the source and
 // defines the key set; a plural has one key per category (`_zero`, `_one`, … `_other`).
 export const en = {
+  'app.fontsReplacedAsk': 'These fonts aren’t available here and will be replaced: {fonts}',
+  'app.fontsSimilar': 'a similar font',
+  'app.fontsReplacedContinue': 'Continue',
   'app.untitled': 'Untitled.pdf',
   'app.largeFile': '"{name}" is a large file ({size} MB). Opening and editing it may be slow.',
   'app.saveFailed': 'The PDF could not be saved. Your edits are still open.',

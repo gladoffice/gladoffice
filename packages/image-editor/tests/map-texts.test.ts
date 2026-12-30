@@ -8,10 +8,10 @@ import { blank } from '../src/pixels'
 import { rotateByAngle } from '../src/rotate/angle'
 import { canvasSize } from '../src/size/canvas'
 import { fitCanvas } from '../src/size/fit'
+import { cropTurned, reframe } from '../src/size/reframe'
 import { turnImage } from '../src/size/turn'
 import type { Key } from '../src/i18n'
 import type { TextSource } from '../src/text/commit'
-import { cropDoc } from '../src/tools/select/crop-frame'
 import { solid } from './harness'
 
 const [W, H] = [40, 30]
@@ -57,10 +57,24 @@ describe('a text through a crop, a turn or a new canvas', () => {
   it.each<[string, (doc: PictureDoc) => void, number[]]>([
     [
       'cropped through its lettering',
-      (d) => cropDoc(d, 12, 4, 20, 20, 0),
+      (d) => reframe(d, [12, 4, 32, 24], 'crop', { deleteCropped: true }),
       [X - 12, Y - 4, 1, 0, 0, 1],
     ],
-    ['cropped away', (d) => cropDoc(d, 30, 20, 10, 10, 0), [X - 30, Y - 20, 1, 0, 0, 1]],
+    [
+      'cropped through, the rest kept outside the canvas',
+      (d) => reframe(d, [12, 4, 32, 24], 'crop'),
+      [X - 12, Y - 4, 1, 0, 0, 1],
+    ],
+    [
+      'cropped away',
+      (d) => reframe(d, [30, 20, 40, 30], 'crop', { deleteCropped: true }),
+      [X - 30, Y - 20, 1, 0, 0, 1],
+    ],
+    [
+      'cropped away, kept outside the canvas',
+      (d) => reframe(d, [30, 20, 40, 30], 'crop'),
+      [X - 30, Y - 20, 1, 0, 0, 1],
+    ],
     ['on a smaller canvas', (d) => canvasSize(d, 20, 30, 2), [X - 20, Y, 1, 0, 0, 1]],
     ['on a canvas cut to it', fitCanvas, [X - 8, Y - 6, 1, 0, 0, 1]],
     ['turned right', (d) => turnImage(d, 'right'), [H - Y, X, 0, 1, -1, 0]],
@@ -70,7 +84,7 @@ describe('a text through a crop, a turn or a new canvas', () => {
     ['flipped upside down', (d) => turnImage(d, 'flipV'), [X, H - Y, 1, 0, 0, -1]],
     [
       'turned by 45° and cropped',
-      (d) => cropDoc(d, 3, 2, 30, 25, 45),
+      (d) => cropTurned(d, [3, 2, 33, 27], 45, true),
       [
         round(W / 2 + (X - W / 2 - Y + H / 2) * half - 3),
         round(H / 2 + (X - W / 2 + Y - H / 2) * half - 2),

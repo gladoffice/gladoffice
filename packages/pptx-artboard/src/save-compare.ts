@@ -57,6 +57,10 @@ export const unframed = (el: CanvasElement) => ({
   ...{ animation: undefined, animations: undefined },
 })
 
+/** A turned diagram is written as shapes: its frame cannot turn (docs/spec/smartart.md). */
+export const turnedDiagram = (el: CanvasElement, was: CanvasElement) =>
+  el.type === 'group' && !!el.diagram && el.rotation !== was.rotation
+
 /** An element apart from its name and link too, which its shape's label has. */
 export const unlabelled = (el: CanvasElement) => ({
   ...unframed(el),

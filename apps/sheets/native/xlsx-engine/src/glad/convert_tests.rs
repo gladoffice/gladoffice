@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 use super::*;
 use crate::glad::convert_formula::xls_formula;
+use crate::xlsx_package::escape_xml;
 
 fn read_entry(bytes: &[u8], name: &str) -> String {
     let mut archive = zip::ZipArchive::new(Cursor::new(bytes)).unwrap();
@@ -25,6 +26,30 @@ fn converts_a_calamine_readable_workbook_into_minimal_xlsx() {
     assert!(sheet.contains(r#"<c r="B2"><f>B1*2</f>"#));
     let workbook = read_entry(&target, "xl/workbook.xml");
     assert!(workbook.contains(r#"<sheet name="Data" sheetId="1" r:id="rId1"/>"#));
+}
+
+#[test]
+fn converted_formulas_and_text_keep_a_literal_escape() {
+    let target = convert_to_xlsx_bytes(&xlsx_fixture(
+        r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>_x005F_x0041_</t></is></c><c r="B1"><f>"_x005F_x0041_"&amp;"_x000D_"</f></c></row></sheetData></worksheet>"#,
+    ))
+    .unwrap();
+    let sheet = read_entry(&target, "xl/worksheets/sheet1.xml");
+    assert!(sheet.contains(">_x005F_x0041_</t>"), "{sheet}");
+    assert!(
+        sheet.contains("<f>&quot;_x005F_x0041_&quot;&amp;&quot;_x000D_&quot;</f>"),
+        "{sheet}"
+    );
+    // an array formula's text is written the same way
+    let elements = FormulaElements {
+        source: FormulaSource::Excel,
+        arrays: vec![vec![((0, 0), (1, 0))]],
+    };
+    let array = elements.of_cells(0, vec![((0, 0), "\"_x0041_\"".to_owned())]);
+    assert_eq!(
+        array[&(0, 0)],
+        r#"<f t="array" ref="A1:A2">&quot;_x005F_x0041_&quot;</f>"#
+    );
 }
 
 const ODS_NS: &str = r#"xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0""#;

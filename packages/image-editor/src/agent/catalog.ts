@@ -290,8 +290,12 @@ const OTHER: OpDef[] = [
     op: 'crop',
     group: 'size',
     name: 'crop',
-    note: 'keeps the box; angle straightens the picture first (turned about its centre)',
-    fields: { ...BOX, angle: num(-45, 45, 'degrees') },
+    note: 'keeps the box; the layers keep their pixels outside it unless deleteCropped; angle straightens the picture first (turned about its centre)',
+    fields: {
+      ...BOX,
+      angle: num(-45, 45, 'degrees'),
+      deleteCropped: { type: 'boolean', description: 'Delete cropped pixels (default false)' },
+    },
     examples: ['{"op":"crop","x":40,"y":20,"width":800,"height":600}'],
   },
   {

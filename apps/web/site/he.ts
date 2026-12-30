@@ -108,6 +108,8 @@ export default {
     'Real-ESRGAN (להגדלת תמונות; המפתחים אימנו את המודל על מאגרי התמונות DF2K ו-OST. המאגר DIV2K, הכלול ב-DF2K, ״זמין למטרות מחקר אקדמי בלבד״);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba וכן pypinyin (המרת טקסט לדיבור במצב לא מקוון; נתוני האימון של הקולות הסיניים של Kokoro נרכשו ברישיון מאת LongMaoData).',
+  builtOnSpeechToText:
+    'Whisper, Silero VAD ו-OpenCC (המרת דיבור לטקסט במצב לא מקוון; OpenAI אימנה את Whisper על 680,000 שעות של שמע ותמלולים שנאספו מהאינטרנט, ולא פרסמה אותם);',
   enginesText:
     'הרישיונות והקרדיטים שלהם נמצאים במסמך “{notices}”; דברי תודה נוספים נמצאים במסמך “{notice}”.',
   mtxText:

@@ -276,9 +276,10 @@ export function writeSoundInfo(
     const placed = chunks.map((c) => ascii(c, 0)).filter((id) => /bext|acid/.test(id))
     if (placed.length) dropped.push(`new places for its ${placed.join(', ')} chunks`)
   }
-  // a new encode given no Info holds none (its encoder writes no tags)
-  if (!Object.keys(kept).length && !blocks.length && !items.length && !chunks.length)
-    return { bytes, dropped, held: {} }
+  // a new encode given no Info holds none (its encoder writes no tags); a FLAC still gets its
+  // comment block and PADDING here (withTags), never in the encoder, so it is copied once
+  const bare = !blocks.length && !items.length && !chunks.length
+  if (!Object.keys(kept).length && bare && kind !== 'flac') return { bytes, dropped, held: {} }
   // authors nobody edited keep every role the source's tags give a name (Lennon in both the
   // artist and the composer tag), which the Info cannot say
   const asRead =

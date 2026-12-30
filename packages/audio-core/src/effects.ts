@@ -152,10 +152,13 @@ function kWeighting(rate: number): Biquad[] {
   return [shelf, highPass]
 }
 
+const TINY = 1e-30
+
 /**
  * A streamed loudness meter (ITU-R BS.1770-4): K-weighted, in 400 ms blocks every 100 ms,
  * gated at -70 LUFS and 10 LU under the mean. `add` takes the next frames of every channel
- * (any length), `lufs` the integrated loudness so far (-Infinity for silence). The whole-film
+ * (any length), `lufs` the integrated loudness so far (-Infinity for silence), or of the
+ * whole 100 ms steps between two seconds. The whole-film
  * mix of a video export is measured a window at a time this way.
  */
 export function loudnessMeter(rate: number, channels: number) {
@@ -189,12 +192,15 @@ export function loudnessMeter(rate: number, channels: number) {
           w2 = second![3]!
         for (let i = 0; i < n; i++) {
           const x = input?.[i] ?? 0
-          const y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2
+          // a filter dying away in silence must reach 0: subnormal numbers are 50 times slower
+          let y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2
+          if (y < TINY && y > -TINY) y = 0
           x2 = x1
           x1 = x
           y2 = y1
           y1 = y
-          const w = c0 * y + c1 * u1 + c2 * u2 - d1 * w1 - d2 * w2
+          let w = c0 * y + c1 * u1 + c2 * u2 - d1 * w1 - d2 * w2
+          if (w < TINY && w > -TINY) w = 0
           u2 = u1
           u1 = y
           w2 = w1
@@ -213,9 +219,10 @@ export function loudnessMeter(rate: number, channels: number) {
         }
       }
     },
-    lufs(): number {
+    lufs(from = 0, to = Infinity): number {
       const powers: number[] = []
-      for (let k = 0; k + 4 <= steps.length; k++)
+      const last = Math.min(steps.length, Math.floor((to * rate) / step + 1e-6))
+      for (let k = Math.ceil((from * rate) / step - 1e-6); k + 4 <= last; k++)
         powers.push((steps[k]! + steps[k + 1]! + steps[k + 2]! + steps[k + 3]!) / (4 * step))
       const lufs = (p: number) => -0.691 + 10 * Math.log10(p)
       const mean = (list: number[]) => list.reduce((a, b) => a + b, 0) / list.length

@@ -71,6 +71,11 @@ export default {
   action_audio: 'Nuovo audio',
   description_audio: 'Registra, taglia, ripulisci e mixa l’audio, con effetti e tracce',
   untitled_audio: 'Audio senza titolo',
+  label_subtitles: 'Sottotitoli',
+  action_subtitles: 'Nuovi sottotitoli',
+  description_subtitles:
+    'Modifica, sincronizza, controlla e converti i sottotitoli accanto al loro video',
+  untitled_subtitles: 'Sottotitoli senza titolo',
   label_scene3d: '3D',
   action_scene3d: 'Nuova scena 3D',
   description_scene3d: 'Posiziona modelli, forme, luci e fotocamere, poi esegui il render',
@@ -422,6 +427,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (stessa larghezza dei caratteri)',
   fontNoticeOtherLook: '{family} → {face} (aspetto diverso)',
   fontNoticeSimilarFont: 'un carattere simile',
+  fontsReplacedAsk: 'Questi caratteri non sono disponibili qui e verranno sostituiti: {fonts}',
+  fontsReplacedContinue: 'Continua',
   editorChoiceLabel: 'Editor per questo file',
   openWithEditor: 'Apri con {editor}',
   markdownAsSource: 'Modifica del sorgente Markdown.',
@@ -488,6 +495,8 @@ export default {
   errorFileInUse: 'Il file è in uso da un altro programma. Riprova.',
   errorFolderMissing:
     'Impossibile trovare l’unità o la cartella del file. Collegala e riprova, oppure salva altrove un documento aperto con Salva con nome.',
+  replaceFolderConfirm: '{name} esiste già in questa cartella. Vuoi sostituirlo?',
+  replaceFolder: 'Sostituisci',
   starFile: 'Contrassegna «{name}» con una stella',
   unstarFile: 'Rimuovi la stella da «{name}»',
   removeRecent: 'Rimuovi «{name}» dall’elenco',
@@ -692,6 +701,11 @@ export default {
   saveFormat_tsv: 'Valori separati da tabulazione (.tsv)',
   saveFormat_srt: 'Sottotitoli SubRip (.srt)',
   saveFormat_vtt: 'Sottotitoli WebVTT (.vtt)',
+  saveFormat_ass: 'Sottotitoli Advanced SubStation Alpha (.ass)',
+  saveFormat_ssa: 'Sottotitoli SubStation Alpha (.ssa)',
+  saveFormat_sbv: 'Sottotitoli YouTube (.sbv)',
+  saveFormat_ttml: 'Sottotitoli TTML (.ttml)',
+  saveFormat_lrc: 'Testi LRC (.lrc)',
   saveFormat_tga: 'Immagine TGA (.tga)',
   saveFormat_bmp: 'Immagine BMP (.bmp)',
   saveFormat_ico: 'Icona di Windows (.ico)',
@@ -713,6 +727,8 @@ export default {
   // English until translated (docs/format/gladaudio.md)
   saveFormat_gladaudio: 'Progetto audio GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Cartella di un progetto audio GladOffice (.gladaudio)',
+  saveFormat_gladimage: 'Immagine GladOffice con livelli (.gladimage)',
+  saveFormat_gladimage_folder: 'Cartella immagine GladOffice con livelli (.gladimage)',
   errorNewerPackage:
     '«{name}» è stato creato con una versione più recente di GladOffice. Salvalo in un’altra cartella.',
   errorNewerFile:
@@ -733,6 +749,7 @@ export default {
   saveFormat_apng: 'PNG animato (.apng)',
   saveFormat_slides_webp: 'WebP animato (.webp)',
   saveFormat_design_webp: 'WebP animato (.webp)',
+  'saveFormat_svg_animated-webp': 'WebP animato (.webp)',
   saveFormat_hyperframes: 'Composizione HyperFrames (.zip)',
   saveFormat_remotion: 'Progetto Remotion (.zip)',
   saveFormat_astro: 'Progetto Astro (.zip)',

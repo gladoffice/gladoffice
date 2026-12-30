@@ -5,6 +5,7 @@ import { formulaLatexOf } from './formula-latex'
 import { decodeEntities } from './epub'
 import type { Editor } from '@tiptap/core'
 import { chartPartPatches } from '@gladoffice/docs-core/chart-part-patches'
+import { diagramOfAttrs, smartArtOutline } from '@gladoffice/docs-core/editor/smartart'
 import { refreshDataBindings } from '@gladoffice/docs-core/docx-data-binding'
 import { writeDataBindings } from '@gladoffice/docs-core/docx-data-binding-write'
 import {
@@ -95,6 +96,7 @@ export async function docsModules() {
     themePresets,
     pictureTools,
     imageActions,
+    paraUnits,
     listOps,
   ] = await Promise.all([
     import('@tiptap/core'),
@@ -120,6 +122,7 @@ export async function docsModules() {
     import('@gladoffice/docs-core/editor/theme-presets'),
     import('@gladoffice/docs-core/ai/picture-tools'),
     import('@gladoffice/docs-core/editor/image-actions'),
+    import('@gladoffice/docs-core/editor/para-units'),
     import('@gladoffice/docs-core/ai/list-ops'),
   ])
   // <formula> and $LaTeX$ build equations with the LaTeX parser, which loads on its own
@@ -152,6 +155,7 @@ export async function docsModules() {
     themePresets,
     pictureTools,
     imageActions,
+    paraUnits,
     listOps,
   }
 }
@@ -490,6 +494,9 @@ function readableText(
     const latex = formulaLatexOf(formula)
     if (latex) return `$$${latex}$$`
     if (formula?.tokens?.length) return formula.tokens.join(' ')
+    // the outline names the node ids editSmartArt takes, as the in-app block list does
+    const diagram = diagramOfAttrs(node.attrs)
+    if (diagram) return smartArtOutline(diagram)
     const xml = xmlOf(node.attrs.docxIndex)
     // previewText drops deleted text: a field paragraph with tracked changes reads from its XML
     if (!within && xml && /<w:(?:ins|del|moveFrom|moveTo)\b[^>]*(?<!\/)>/.test(xml))

@@ -132,6 +132,11 @@ export interface GroupNode extends BaseNode {
   children: NodeId[]
   /** A clipping group: its top child cuts the others and is not drawn (docs/spec/svg-effects.md). */
   clip?: true
+  /**
+   * An opacity mask: the top child is not drawn but masks the others by its luminance or
+   * alpha (docs/spec/svg-effects.md, Opacity masks). Ignored on a clipping group.
+   */
+  mask?: 'luminance' | 'alpha'
 }
 export interface RectNode extends BaseNode {
   type: 'rect'

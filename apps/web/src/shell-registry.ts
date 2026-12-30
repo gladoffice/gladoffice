@@ -6,7 +6,7 @@
  * this file, so it holds data only and imports nothing but types. Editor loaders stay in
  * page-editors.ts and editor-runtime.ts, whose `import()`s must be literal.
  */
-import type { DesignBlank, EditorKind } from '@gladoffice/platform'
+import type { EditorKind } from '@gladoffice/platform'
 import type { FeatureSwitch } from '@gladoffice/platform/features'
 
 export type { FeatureSwitch }
@@ -47,6 +47,7 @@ import {
   sheetsLikely,
   shortcutListOnUse,
   codeDiffOnUse,
+  subtitlesOnUse,
   codeSaveOnUse,
   svgLikely,
   svgOnUse,
@@ -56,13 +57,6 @@ import {
   type KindBuild,
 } from './kind-build-rules.ts'
 export type { AfterOpenRule, KindBuild, WorkerOnUseRule } from './kind-build-rules.ts'
-
-/**
- * The format a link starts a document in. `xlsx` and `docx` are Sheets' and Docs' own
- * defaults, so they need nothing more; `pptx` and `md` start Slides and Code & Text on a
- * file in that format. `csv` is `xlsx`: Sheets keeps a workbook and has no CSV start.
- */
-export type NewFormat = 'pptx' | 'xlsx' | 'docx' | 'md'
 
 /**
  * What each editor opens. The first `typical` extensions are the ones people know it
@@ -279,6 +273,7 @@ export const kindRegistry = {
       'tif',
       'tiff',
       'psd',
+      'gladimage',
       'bmp',
       'ico',
       'tga',
@@ -308,6 +303,7 @@ export const kindRegistry = {
       'image/avif',
       'image/tiff',
       'image/vnd.adobe.photoshop',
+      'application/vnd.gladoffice.image+zip',
       'image/heic',
       'image/heif',
       'image/x-tga',
@@ -320,8 +316,10 @@ export const kindRegistry = {
   // .svg too, the SVG editor by default (editorChoices); with SVG off its type is Code &
   // Text's (fileKind)
   svg: {
-    extensions: ['svg'],
+    // an .ai opens as new drawings, saved as .svg (svg-editor.md, Import of .ai and PDF)
+    extensions: ['svg', 'ai'],
     typical: 1,
+    openOnly: ['ai'],
     // File › Import Lottie… (and a drop) reads Lottie JSON and dotLottie as a new drawing
     // (svg-editor.md, dotLottie); `.json` stays Code & Text's and Sheets' to route
     imports: ['lottie', 'json'],
@@ -351,6 +349,13 @@ export const kindRegistry = {
       'audio/opus',
       'application/vnd.gladoffice.audio+zip',
     ],
+  },
+  // subtitle files (docs/spec/subtitles.md); Code & Text opens .srt and .vtt too
+  subtitles: {
+    extensions: ['srt', 'vtt', 'ass', 'ssa', 'sbv', 'ttml', 'dfxp', 'lrc'],
+    typical: 3,
+    aliases: ['dfxp'],
+    mimeTypes: ['application/x-subrip', 'text/vtt', 'text/x-ssa', 'application/ttml+xml'],
   },
   // the viewers (docs/spec/viewers.md, Kinds), never on a Home card, in the Other viewers
   // page's order (the page lists every `viewer: true` kind)
@@ -474,197 +479,14 @@ export type PageKindOf<R = typeof kindBuild> = {
   [K in keyof R]: R[K] extends { mount: 'page' } ? K : never
 }[keyof R]
 
-/**
- * A Home create card (docs/spec/shell.md, Home): an editor, or an editor opened on a
- * particular blank. `exports` are the formats its editor writes that are not its own
- * editable file (export menus, lossy Save As copies; docs/spec/shell.md, Format bubbles),
- * every other format it opens and writes being a save. `opens` names fewer formats than its
- * editor opens, for a card on a particular blank. `newTypes` are its new links' types
- * (`#/new/<type>`), the first being the card's own link, each with the format it starts
- * in. Its label, action and description are `label_<id>`, `action_<id>` and
- * `description_<id>`; its tile `fileTile(<id>)`.
- */
-export interface HomeCardEntry {
-  /** `movie` is Video, the design editor on a video: `video` is the Video viewer's kind */
-  readonly id: EditorKind | 'web' | 'movie'
-  readonly kind: EditorKind
-  readonly blank?: DesignBlank
-  readonly exports: readonly string[]
-  /** exports that share their extension with a save, listed in both (a different writer:
-   * the SVG editor's Optimized SVG `.svg` drops the model its Save keeps) */
-  readonly alsoSaved?: readonly string[]
-  readonly opens?: readonly string[]
-  readonly newTypes: readonly (readonly [string, NewFormat?])[]
-  readonly feature?: FeatureSwitch
-}
-
-/** Home's create cards, in the spec's order. */
-export const homeCardRegistry = [
-  {
-    id: 'docs',
-    kind: 'docs',
-    exports: ['.pdf', '.html', '.png', '.md', '.txt', '.epub'],
-    newTypes: [['doc'], ['docs'], ['docx', 'docx'], ['word', 'docx'], ['document']],
-  },
-  {
-    id: 'sheets',
-    kind: 'sheets',
-    // the text formats keep the active sheet's values, written as copies (Save As)
-    exports: ['.pdf', '.csv', '.tsv', '.html', '.json'],
-    newTypes: [
-      ['sheet'],
-      ['sheets'],
-      ['xlsx', 'xlsx'],
-      ['csv', 'xlsx'],
-      ['xls', 'xlsx'],
-      ['excel', 'xlsx'],
-      ['spreadsheet'],
-    ],
-  },
-  {
-    id: 'slides',
-    kind: 'slides',
-    exports: [
-      '.pdf',
-      '.html',
-      '.mp4',
-      '.png',
-      '.jpg',
-      '.svg',
-      '.webm',
-      '.gif',
-      '.apng',
-      '.webp',
-      '.docx',
-    ],
-    newTypes: [
-      ['slides'],
-      ['slide'],
-      ['pptx', 'pptx'],
-      ['ppt', 'pptx'],
-      ['powerpoint', 'pptx'],
-      ['presentation'],
-    ],
-  },
-  {
-    id: 'design',
-    kind: 'design',
-    // a new design opens A4 portrait (docs/spec/editors/presentation.md, New-document sizes)
-    blank: { kind: 'design', width: 794, height: 1123 },
-    exports: [
-      '.png',
-      '.jpg',
-      '.pdf',
-      '.svg',
-      '.html',
-      '.pptx',
-      '.docx',
-      '.mp4',
-      '.webm',
-      '.gif',
-      '.apng',
-      '.webp',
-    ],
-    newTypes: [['design']],
-  },
-  {
-    id: 'web',
-    kind: 'design',
-    blank: { kind: 'site', width: 1440, height: 1024 },
-    // Visio and Publisher files open as a design
-    opens: ['.glad'],
-    exports: ['.html', '.png', '.pdf', '.jpg', '.svg'],
-    newTypes: [['site'], ['app'], ['website'], ['web'], ['mobile']],
-  },
-  // videos with a timeline and sound (docs/spec/video.md, 2); the Video viewer's link is `player`
-  {
-    id: 'movie',
-    kind: 'design',
-    blank: { kind: 'video', width: 1920, height: 1080 },
-    opens: ['.glad'],
-    exports: ['.mp4', '.webm', '.gif', '.apng', '.webp', '.html', '.png', '.jpg', '.pdf', '.svg'],
-    newTypes: [['video'], ['movie'], ['clip']],
-    feature: 'video',
-  },
-  {
-    id: 'pdf',
-    kind: 'pdf',
-    exports: ['.docx', '.pptx', '.xlsx', '.png', '.jpg', '.txt'],
-    newTypes: [['pdf']],
-  },
-  // an icon holds at most 256 px: written as a copy (image-editor.md, ICO out)
-  { id: 'image', kind: 'image', exports: ['.ico'], newTypes: [['image'], ['picture'], ['photo']] },
-  {
-    id: 'svg',
-    kind: 'svg',
-    // File › Export: PNG, PDF, Optimized SVG, Lottie JSON, dotLottie, video, animated GIF
-    // (svg-editor.md); the frame sequence's .zip is a viewer's format, which no card shows
-    exports: ['.png', '.pdf', '.svg', '.json', '.lottie', '.mp4', '.webm', '.gif'],
-    alsoSaved: ['.svg'],
-    newTypes: [['svg'], ['vector'], ['drawing']],
-    feature: 'svg',
-  },
-  {
-    id: 'code',
-    kind: 'code',
-    // Markdown and HTML as a document or a book; Save As's data and subtitle conversions,
-    // copies that can lose comments, value types or cue numbers (shell.md, Format bubbles:
-    // a format that can lose data is an export)
-    exports: ['.docx', '.epub', '.json', '.yaml', '.toml', '.xml', '.csv', '.tsv', '.srt', '.vtt'],
-    newTypes: [['text'], ['txt'], ['md', 'md'], ['markdown', 'md'], ['code']],
-  },
-  // every format Music's Export menu writes: Ogg and M4A where the browser has the encoder
-  // (docs/spec/music.md, Audio); Music opens no audio file, Audio does. Save writes
-  // .gladmusic only: an opened MusicXML, MIDI or ABC file becomes a new song
-  {
-    id: 'music',
-    kind: 'music',
-    exports: [
-      '.musicxml',
-      '.mid',
-      '.abc',
-      '.mp3',
-      '.wav',
-      '.ogg',
-      '.m4a',
-      '.flac',
-      '.pdf',
-      '.svg',
-      '.png',
-    ],
-    newTypes: [['music'], ['sound'], ['song'], ['score'], ['scores']],
-  },
-  // every format Audio writes it also opens and saves (docs/spec/audio.md, Formats)
-  { id: 'audio', kind: 'audio', exports: [], newTypes: [['audio'], ['wav'], ['recording']] },
-  {
-    id: 'scene3d',
-    kind: 'scene3d',
-    // OBJ and STL lose the scene (scene3d.md, Save As and Export); Render image's pictures;
-    // Export video's films (scene3d.md, Export video)
-    exports: ['.obj', '.stl', '.png', '.jpg', '.webp', '.mp4', '.webm', '.gif'],
-    newTypes: [['3d'], ['scene'], ['glb']],
-    feature: '3d',
-  },
-] as const satisfies readonly HomeCardEntry[]
-
-/**
- * Home's page cards (docs/spec/shell.md, Batch convert page): the last create cards, each a
- * link to a page shown in Home's place. Home, its hidden items, the layout's card list
- * (home-layout.ts) and the command palette read this list; nothing else names them. Each has
- * `label_<id>` and `description_<id>`, and its tile is the glyph `icon` (icons.ts).
- * `palette`: the command palette offers it after the New entries.
- */
-export const homePageCards = [
-  { id: 'viewers', route: '#/viewers', icon: 'eye' },
-  { id: 'convert', route: '#/convert', icon: 'convert', palette: true },
-] as const satisfies readonly {
-  id: string
-  route: `#/${string}`
-  icon: string
-  palette?: true
-}[]
-/** a page card's id, which is also its route's name */
-export type HomePageId = (typeof homePageCards)[number]['id']
+// Home's cards, in a module of their own for the same reason
+export {
+  homeCardRegistry,
+  homePageCards,
+  type HomeCardEntry,
+  type HomePageId,
+  type NewFormat,
+} from './home-cards.ts'
 
 export const kindBuild = {
   docs: {
@@ -778,8 +600,9 @@ export const kindBuild = {
     ],
     onUseAfterOpen: [
       {
-        module: /\/apps\/music\/src\/(hum\/HumRecord|Transpose|reference\/ReferenceStrip)\.svelte$/,
-        why: "Record melody (its dialog, capture and analysis, with the Worker its code names; music/hum.md), the Transpose dialog with Note values (music/editor.md) and the reference recording's strip (music/reference.md), so a first offline use finds them",
+        module:
+          /\/apps\/music\/src\/(hum\/HumRecord|Transpose|StemsDialog|reference\/ReferenceStrip)\.svelte$/,
+        why: "Record melody (its dialog, capture and analysis, with the Worker its code names; music/hum.md), the Transpose dialog with Note values (music/editor.md), the dialog and ZIP of Export › Stems (music/interchange.md) and the reference recording's strip (music/reference.md), so a first offline use finds them",
       },
       {
         module: /\/apps\/music\/src\/import-score\.ts$/,
@@ -813,8 +636,8 @@ export const kindBuild = {
       },
       {
         module:
-          /\/packages\/music-core\/src\/flac\.ts$|\/packages\/audio-core\/src\/encoders\/(?:encode|mp3)\.ts$/,
-        why: 'the FLAC and MP3 encoders the audio-export Worker loads with the first export of its format, so a first offline FLAC or MP3 export finds them',
+          /\/packages\/music-core\/src\/(?:flac|synth\/stems)\.ts$|\/packages\/audio-core\/src\/encoders\/(?:encode|mp3)\.ts$/,
+        why: 'the FLAC and MP3 encoders the audio-export Worker loads with the first export of its format, and the renderer of one track alone the render Worker loads with the first Export › Stems (music/interchange.md), so a first offline export finds them',
       },
     ],
     workersOnUse: [
@@ -858,6 +681,16 @@ export const kindBuild = {
     ],
     ownCode: /apps\/audio\/src\/|packages\/audio-core\/src\//,
     firstOpenBrotli: 150 * 1024,
+  },
+  // the Subtitle editor (subtitles.md, 9): no time budget yet, nothing is measured
+  subtitles: {
+    source: '/apps/subtitles/src/index.ts',
+    mount: 'page',
+    // its first budget: 733 ms measured + 3 %, 2026-12-24
+    firstOpenMs: 755,
+    onUseAfterOpen: [shortcutListOnUse, ...subtitlesOnUse],
+    ownCode: /apps\/subtitles\/src\/|packages\/subtitles-core\/src\//,
+    firstOpenBrotli: 40 * 1024,
   },
   ebook: {
     source: '/packages/ebook/src/index.ts',

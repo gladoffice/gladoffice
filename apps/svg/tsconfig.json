@@ -10,5 +10,9 @@
       "@gladoffice/platform": ["../../packages/platform/src/index.ts"]
     }
   },
-  "include": ["src", "../../packages/markdown-docx/src/wavedrom.d.ts"]
+  "include": [
+    "src",
+    "../../packages/markdown-docx/src/wavedrom.d.ts",
+    "../../packages/pdf2docx/src/bidi-js.d.ts"
+  ]
 }

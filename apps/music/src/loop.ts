@@ -163,6 +163,33 @@ export function playbackAt(arrangement: Arrangement, seconds: number) {
   return { index, bar, tick: (beat - bar.start) * TICKS_PER_QUARTER }
 }
 
+/**
+ * From seconds of one side of a run to the same bar and beat of the other (docs/spec/ai.md,
+ * Hear an AI edit before it is kept): the bar's section, its number there and the time round
+ * tell it; where the other side has no such bar, the nearest one before it that both have.
+ */
+export function samePlace(from: MusicDoc, to: MusicDoc): (seconds: number) => number {
+  if (from === to) return (seconds) => seconds
+  let sides: [Arrangement, Arrangement] | undefined
+  return (seconds) => {
+    if (seconds <= 0) return 0
+    const [here, there] = (sides ??= [arrange(from), arrange(to)])
+    const at = playbackAt(here, seconds)
+    for (let i = at?.index ?? -1; i >= 0; i--) {
+      const own = here.bars[i]!
+      const found = there.bars.findIndex(
+        (b) =>
+          b.section.id === own.section.id &&
+          b.bar === own.bar &&
+          b.pass === own.pass &&
+          b.repeatPass === own.repeatPass,
+      )
+      if (found >= 0) return secondsAtTick(there, found, at!.tick)
+    }
+    return 0
+  }
+}
+
 /** Seconds a scrub key moves the playhead by */
 const SCRUB_KEYS: Record<string, number> = {
   ArrowLeft: -1,

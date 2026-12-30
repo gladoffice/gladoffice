@@ -29,9 +29,13 @@ import {
 } from '../../store/path-ops-actions'
 import {
   canMakeClip,
+  canMakeMask,
   canReleaseClip,
+  canReleaseMask,
   makeClipSelection,
+  makeMaskSelection,
   releaseClipSelection,
+  releaseMaskSelection,
 } from '../../store/clip-actions'
 import { BOOLEAN_MODES, booleanSelection, canBooleanSelection } from '../../store/boolean-actions'
 import { enterMode, viewModeOf } from '../../store/mode'
@@ -158,6 +162,16 @@ function actionsFor(editor: Editor, menu: MenuName, tr: Translate): MenuBarRow[]
           ...row('edit.releaseClip'),
           disabled: !canReleaseClip(editor),
           run: () => releaseClipSelection(editor),
+        },
+        {
+          ...row('edit.makeMask'),
+          disabled: !canMakeMask(editor),
+          run: () => makeMaskSelection(editor),
+        },
+        {
+          ...row('edit.releaseMask'),
+          disabled: !canReleaseMask(editor),
+          run: () => releaseMaskSelection(editor),
         },
         'separator',
         {

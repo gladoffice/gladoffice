@@ -14,6 +14,9 @@ export default {
   'svg.edit.ungroup': 'zrušit skupinu, rozdělit skupinu, oddělit objekty',
   'svg.edit.makeClip': 'ořezová maska, oříznout podle tvaru, ořezová cesta',
   'svg.edit.releaseClip': 'zrušit ořezovou masku, odebrat ořez, uvolnit ořez',
+  'svg.edit.makeMask':
+    'maska průhlednosti, prolnutí do průhledna, jasová maska, alfa maska, měkká maska, měkký okraj',
+  'svg.edit.releaseMask': 'odstranit masku, uvolnit masku, vypnout masku průhlednosti',
   'svg.edit.bringForward': 'posunout o vrstvu výš, posunout vpřed, zvednout vrstvu',
   'svg.edit.sendBackward': 'posunout o vrstvu níž, posunout vzad, snížit vrstvu',
   'svg.edit.bringToFront': 'přenést úplně dopředu, do popředí, na vrchní vrstvu',

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * An SVG drawing as PDF, video, GIF or frame sequence (docs/spec/svg-editor.md, Samples, (f)):
+ * An SVG drawing as PDF, video, GIF, APNG, animated WebP or frame sequence (docs/spec/svg-editor.md, Samples, (f)):
  * the SVG editor's own exporters. The PDF writer needs no DOM and runs here in Node; the
  * video, GIF and frame exports run on the CLI's design page in a local Chrome, Chromium or
  * Edge (design-page-svg.ts) through the shared headless export (`runPageExport`). `svg
@@ -17,7 +17,7 @@ import { DiagramBrowser } from './diagrams'
 import { runPageExport, type PageExportOptions } from './headless-export'
 import { svgFontCss, svgTextOutlines } from './svg-fonts'
 
-type SvgMediaFormat = 'gif' | 'mp4' | 'webm' | 'frames'
+type SvgMediaFormat = 'gif' | 'apng' | 'webp' | 'mp4' | 'webm' | 'frames'
 
 /** The drawing at `time` ms as the editor's vector PDF; its notices as `pdf_export` warnings. */
 export async function pdfFile(

@@ -25,6 +25,12 @@ export { EXTENSIONS, loadDataUrl, type LoadImage } from './load-data-url'
 
 export interface ExportNotice {
   page: number
+  /**
+   * `smartart`: a SmartArt frame of the file, whose outline we do not read, became loose shapes;
+   * `smartart-shapes`: a diagram saved as its shapes, without its outline (docs/spec/smartart.md);
+   * `show-setting`: a Set Up Slide Show setting (`element`: `loop` or `showAnimation`) the
+   * deck's presProps part could not take
+   */
   kind:
     | CanvasElement['type']
     | 'image-source'
@@ -32,6 +38,8 @@ export interface ExportNotice {
     | 'workbook'
     | 'equation'
     | 'smartart'
+    | 'smartart-shapes'
+    | 'show-setting'
     | 'scaled'
     | 'ole'
     | 'left-out'
@@ -43,13 +51,15 @@ export interface ExportNotice {
 /**
  * What an export notice says (docs/spec/pptx-mapping.md, Lossy on export): each element, or
  * element's picture, the file leaves out, by 1-based slide and kind, and apart, whose elements
- * are in the file: the animation effects played as another or left out, and how many changed
- * charts lost the workbook their data came from.
+ * are in the file: the animation effects played as another or left out, how many changed charts
+ * lost the workbook their data came from, and the SmartArt diagrams written as their shapes.
  */
 export function exportLosses(notice: readonly ExportNotice[]): {
   lost: { slide: number; kind: string }[]
   effects: string[]
   workbooks: number
+  /** the 1-based slides whose SmartArt is in the file as shapes */
+  smartArtAsShapes: number[]
   /** equations and embedded objects that are in the file as their pictures */
   pictures: number
   /** the pages were scaled into the sizes PowerPoint opens */
@@ -65,15 +75,33 @@ export function exportLosses(notice: readonly ExportNotice[]): {
   const effects = notice.filter((n) => n.kind === 'animation-effect').map((n) => n.element)
   const workbooks = notice.filter((n) => n.kind === 'workbook').length
   const scaled = notice.some((n) => n.kind === 'scaled')
+  const smartArtAsShapes = notice.filter((n) => n.kind === 'smartart-shapes').map((n) => n.page + 1)
   const pictures = notice.filter((n) => PICTURED.includes(n.kind)).length
   const leftOut = notice.filter((n) => n.kind === 'left-out').map((n) => n.element as LeftOut)
   const settings = [
     ...new Set(notice.filter((n) => n.kind === 'show-setting').map((n) => n.element)),
   ]
-  return { lost, effects: [...new Set(effects)], workbooks, pictures, scaled, leftOut, settings }
+  return {
+    lost,
+    effects: [...new Set(effects)],
+    workbooks,
+    smartArtAsShapes,
+    pictures,
+    scaled,
+    leftOut,
+    settings,
+  }
 }
 const PICTURED = ['equation', 'ole']
-const APART = ['animation-effect', 'workbook', 'scaled', 'left-out', 'show-setting', ...PICTURED]
+const APART = [
+  'animation-effect',
+  'workbook',
+  'smartart-shapes',
+  'scaled',
+  'left-out',
+  'show-setting',
+  ...PICTURED,
+]
 
 type LeftOut = 'Lock' | 'Weight' | 'Embed'
 

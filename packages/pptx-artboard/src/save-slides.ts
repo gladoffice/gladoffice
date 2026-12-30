@@ -250,7 +250,12 @@ export function arrangeSlides(
     const after = Math.max(0, k - 1)
     // the page's layout, else the one the page before is saved on (its new one, when the
     // save moves it to another)
-    const layout = [page.layout, doc.pages[k - 1]?.layout].find((l) => l && layouts.has(l))
+    // (a blank slide takes the layout of the slide it follows, unless the deck deleted that
+    // layout: then the first layout)
+    const prev = opened.deck.slides[after]?.layoutPath
+    const layout =
+      [page.layout, doc.pages[k - 1]?.layout].find((l) => l && layouts.has(l)) ??
+      (prev && layouts.has(prev) ? undefined : [...layouts][0])
     if (layout) insertSlideWithLayout(opened, after, layout)
     else insertBlankSlide(opened, after)
     if (k === 0) moveSlide(opened, 1, 0)
@@ -574,6 +579,15 @@ export async function writeNewPage(
   return { written, fits }
 }
 
+/** A master or layout part with another name. */
+export const named = (xml: string, name: string): string =>
+  // the start tag by its quoted attributes (a raw `>` may stand in one); a function, so a
+  // name with `$&` or `$1` stays literal
+  xml.replace(
+    /<p:cSld\b(?:\s+[\w:]+\s*=\s*(?:"[^"]*"|'[^']*'))*\s*>/,
+    () => `<p:cSld name="${escapeXmlAttr(name)}">`,
+  )
+
 /**
  * Slide Master view's edits that PowerPoint's master and layout parts take back: the
  * background, and the moves, resizes, deletions and hiding of their own shapes. The rest
@@ -599,18 +613,7 @@ export async function writeMasters(
     source.masters[mp.id] = { ...from, elements: map }
     // a renamed layout (the agent's renameLayout): its `<p:cSld name>`
     const xml = mp.name !== old.name ? opened.archive.readText(from.part) : undefined
-    if (xml)
-      opened.archive.entries.set(
-        from.part,
-        new TextEncoder().encode(
-          // the start tag by its quoted attributes (a raw `>` may stand in one); a function,
-          // so a name with `$&` or `$1` stays literal
-          xml.replace(
-            /<p:cSld\b(?:\s+[\w:]+\s*=\s*(?:"[^"]*"|'[^']*'))*\s*>/,
-            () => `<p:cSld name="${escapeXmlAttr(mp.name)}">`,
-          ),
-        ),
-      )
+    if (xml) opened.archive.entries.set(from.part, new TextEncoder().encode(named(xml, mp.name)))
     if (same(mp.page, old.page)) {
       Object.assign(map, from.elements)
       continue

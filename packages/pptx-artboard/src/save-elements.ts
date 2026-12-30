@@ -26,13 +26,14 @@ import {
 } from '@gladoffice/pptx-engine'
 import { linkTarget, writeElements, writeLinks } from './export'
 import type { ExportNotice, LoadImage, Written } from './export'
+import { holdsDiagram, lostOutlines } from './export-smartart'
 import { renamed } from './export-shapes'
 import { objectLost } from './carried'
 import type { ChartBooks } from './chart'
 import { emu, EMU_PER_PX } from './units'
 import { canonicalMediaTargetXml } from './media-timing'
 import { frameMarkers } from './frame'
-import { canonical, fitsText, graphic, same, unlabelled } from './save-compare'
+import { canonical, fitsText, graphic, same, turnedDiagram, unlabelled } from './save-compare'
 import { boxesOf, hasEquation, keepXml, relabelled, tidy } from './save-in-place'
 import type { PptxBase } from './save-slides'
 import { ownIds } from './shape-ids'
@@ -81,7 +82,8 @@ export function lostInCopies(opened: OpenedPptx, base: PptxBase, notice: ExportN
     for (const el of els) {
       const lost = objectLost(el)
       const kind = lost ? 'ole' : lost === undefined && kinds.size && kinds.get(look(el) ?? '')
-      if (kind) notice.push({ page, kind, element: el.name ?? el.id })
+      const again = kind === 'smartart' && holdsDiagram(el)
+      if (kind && !again) notice.push({ page, kind, element: el.name ?? el.id })
       else if (el.type === 'group') name(page, el.children)
     }
   }
@@ -96,10 +98,11 @@ export function notWritten(notice: ExportNotice[], before: number): boolean {
 }
 
 /** What goes with the shape `xml` when it is written again, as the notice names it (a chart
- * takes its workbook along, ./chart-books). */
-export const lostWith = (xml: string): ExportNotice['kind'][] => [
+ * takes its workbook along, ./chart-books). `by`: the element written for it, which may be a
+ * diagram again. */
+export const lostWith = (xml: string, by?: CanvasElement): ExportNotice['kind'][] => [
   ...(hasEquation(xml) ? (['equation'] as const) : []),
-  ...(hasSmartArt(xml) ? (['smartart'] as const) : []),
+  ...(hasSmartArt(xml) && !(by && holdsDiagram(by)) ? (['smartart'] as const) : []),
   ...(hasObject(xml) ? (['ole'] as const) : []),
 ]
 
@@ -367,7 +370,10 @@ export async function patchGroup(
     if (!spids[id]?.length || !spids[id]!.every((x) => inGroup.has(x))) return null
   const stay = now.filter((c) => before.has(c.id)).map((c) => c.id)
   const changed = new Set(
-    now.filter((c) => !before.has(c.id) || !same(content(c), content(before.get(c.id)!))),
+    now.filter((c) => {
+      const w = before.get(c.id)
+      return !w || !same(content(c), content(w)) || turnedDiagram(c, w)
+    }),
   )
   if ([...changed].some((c) => c.type === 'group' && hasMedia(c))) return null
 
@@ -437,7 +443,7 @@ export async function patchGroup(
   /** replace the group's shapes `old` with `xml` (at the first one), or insert `xml` right
    * after the shapes `after` (at the start without them); the replaced ones go with what
    * only they used and their timing */
-  const splice = (old: number[], xml: string, after: number[] = []) => {
+  const splice = (old: number[], xml: string, after: number[] = [], by?: CanvasElement) => {
     const grp = group()
     let grpXml = grp.anchor.originalXml
     const slices = groupChildSlices(grpXml)
@@ -455,7 +461,7 @@ export async function patchGroup(
     const removed = gone.map((s) => s.xml).join('')
     if (!removed) return
     if (xml)
-      for (const kind of lostWith(removed))
+      for (const kind of lostWith(removed, by))
         notice.push({ page: index, kind, element: el.name ?? el.id })
     cleanupSupersededSlideResources(opened, slide(), removed, patchSlideXml(slide()))
     const ids = cNvPrIdsInXml(removed)
@@ -504,6 +510,7 @@ export async function patchGroup(
       return null
     }
     writeLinks(opened, index, pages, written)
+    notice.push(...lostOutlines(index, [c], written))
     // Glue to shapes outside the group is written once the page is (rebindConnectors).
     const glue = c.type === 'line' ? childGlue(c, ids, spids, group().anchor.originalXml) : null
     let xml = ''
@@ -639,7 +646,7 @@ export async function patchGroup(
       if (pieces.length) previous = pieces
       continue
     }
-    splice(pieces, done.xml, previous)
+    splice(pieces, done.xml, previous, c)
     keepNested(c, false)
     for (const x of done.written) ids[x.el.id] = [x.spid]
     ids[c.id] = done.spids

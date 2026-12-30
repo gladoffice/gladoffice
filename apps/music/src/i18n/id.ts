@@ -19,6 +19,7 @@ export default {
   exportOgg: 'Ogg (Opus)…',
   exportM4a: 'M4A (AAC)…',
   exportFlac: 'FLAC (tanpa kehilangan)…',
+  exportStems: 'Stem, satu file per trek…',
   exportPdf: 'Partitur PDF…',
   exportSvg: 'Gambar partitur (SVG)…',
   exportPng: 'Gambar partitur (PNG)…',

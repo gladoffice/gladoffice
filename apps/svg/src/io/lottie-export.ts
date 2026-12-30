@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { isPartialEllipse, rectRadii } from '../model/arc'
-import { drawnChildren } from '../model/clip'
+import { drawnChildren, maskLayerOf } from '../model/clip'
 import { shapeToPathData } from '../engine/to-path'
 import { hasEffects } from '../model/effects'
 import { drawnMarkers } from '../model/markers'
@@ -459,10 +459,16 @@ function transformShapeItem(node: SceneNode, context: ExportContext): JsonObject
   return { ty: 'tr', nm: `${node.name} Transform`, ...transformProperty(node, context) }
 }
 
-/** A group's drawn children; a clipping group is written unclipped, with a warning. */
+/** A group's drawn children; a clipping or masked group is written unclipped, with a warning. */
 function lottieChildren(node: GroupNode, context: ExportContext): string[] {
   const drawn = drawnChildren(context.project, node)
-  if (drawn.length !== node.children.length)
+  if (drawn.length !== node.children.length && maskLayerOf(context.project, node))
+    warn(
+      context,
+      'Opacity masks are not supported by the Lottie subset; their layers were written unmasked.',
+      'io.lottie.maskIgnored',
+    )
+  else if (drawn.length !== node.children.length)
     warn(
       context,
       'Clipping groups are not supported by the Lottie subset; their layers were written unclipped.',

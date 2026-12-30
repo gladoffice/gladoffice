@@ -76,6 +76,7 @@ it('each Home card has a new link', () => {
     '#/new/text',
     '#/new/music',
     '#/new/audio',
+    '#/new/subtitles',
     '#/new/3d',
   ])
   for (const { id } of homeCategories)

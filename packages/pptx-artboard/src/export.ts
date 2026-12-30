@@ -4,6 +4,7 @@
 // lines, groups (`isRealGroup`, or flattened), number inputs (their label and field), links, entrance
 // animations, transitions and speaker notes. Anything it cannot write is named in the notice.
 import {
+  isDiagram,
   marksAsRuns,
   pageContext,
   sectionRanges,
@@ -87,6 +88,7 @@ import { SHOW_ACTIONS } from './show-links'
 import { writeShowAnimation, writeShowLoop } from './show-props'
 import { inSlideSize } from './slide-size'
 import { emu, hexColor } from './units'
+import { lostOutlines, writeSmartArt } from './export-smartart'
 import {
   EXTENSIONS,
   type ExportNotice,
@@ -237,8 +239,14 @@ export function linkTarget(pages: string[], link: ElementLink | undefined) {
 
 /** What each written element became: its pptx shape id (ids change on a reparse) and the
  * top-level artboard element it came from (a flattened group writes one shape per child, a real
- * one a shape of its own with those `inGroup`). */
-export type Written = Array<{ spid: number; el: CanvasElement; top: string; inGroup?: true }>
+ * one a shape of its own with those `inGroup`, and a diagram one frame, `smartArt`). */
+export type Written = Array<{
+  spid: number
+  el: CanvasElement
+  top: string
+  inGroup?: true
+  smartArt?: true
+}>
 
 /** Write artboard elements onto slide `index`, appended in this order. */
 export async function writeElements(
@@ -259,9 +267,16 @@ export async function writeElements(
   for (const top of elements) {
     // Hide background graphics: the slide says so, and needs no copies of them
     if (top.hidden && top.master) continue
+    // where a diagram's shapes start, on the slide and in `written`
+    const diagram = isDiagram(top) &&
+      !top.rotation && {
+        group: top,
+        from: opened.deck.slides[index]!.elements.length,
+        at: written.length,
+      }
     // a number input is its label and its field holding the default value (form.ts)
     const real = isRealGroup(top) ? unpacked(top) : undefined
-    if (real) groups.push(...real.groups)
+    if (real && !diagram) groups.push(...real.groups)
     const parts = real?.leaves ?? (top.type === 'group' ? flatten(top) : [top])
     const placed = parts.flatMap((el) => (isNumberField(el) ? flatten(numberInputGroup(el)) : [el]))
     for (const each of placed) {
@@ -421,6 +436,19 @@ export async function writeElements(
         }
       }
     }
+    if (diagram) {
+      const spid = writeSmartArt(
+        opened,
+        index,
+        diagram.group,
+        diagram.from,
+        written.slice(diagram.at),
+      )
+      // no notice here: a save onto a file reads one as a failed write (lostOutlines tells)
+      if (spid !== null)
+        written.splice(diagram.at, Infinity, { spid, el: top, top: top.id, smartArt: true })
+      else if (real) groups.push(...real.groups)
+    }
   }
   // the groups of drawn and sketch-filled shapes, parsed once for the slide
   reparseGrouped(opened, index)
@@ -477,6 +505,7 @@ export function writeSlideSettings(
   written: Written,
   notice: ExportNotice[],
 ): void {
+  notice.push(...lostOutlines(index, page.elements, written))
   writeLinks(
     opened,
     index,

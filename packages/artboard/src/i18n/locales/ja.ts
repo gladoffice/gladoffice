@@ -300,6 +300,8 @@ export default {
   'Pictures without alt text: {list}': '代替テキストのない画像：{list}',
   'Picture|missing alt text': '画像',
   '{count} more|missing alt text': 'ほか{count}件',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    '「Escキーを押すまで繰り返す」と「アニメーションを表示しない」の設定は、このPowerPointファイルに保存できませんでした',
   '{count} elements could not be exported to PowerPoint':
     '{count}個の要素をPowerPointにエクスポートできませんでした',
   'Show or hide the page strip': 'ページ一覧の表示/非表示',
@@ -1163,7 +1165,14 @@ export default {
   'Remove background': '背景の削除',
   'Edit image': '画像を編集',
   SmartArt: 'SmartArt',
-  'Vertical List': '縦方向リスト',
+  'Basic Block List': '基本ブロックリスト',
+  'Vertical Bullet List': '縦方向の箇条書き',
+  'Basic Chevron Process': '基本山形プロセス',
+  'Basic Radial': '基本放射状',
+  'Add below': '下に追加',
+  'Remove node': 'ノードを削除',
+  Promote: 'レベル上げ',
+  Demote: 'レベル下げ',
   'Basic Process': '基本プロセス',
   'Basic Cycle': '基本サイクル',
   'Organization Chart': '組織図',
@@ -3430,4 +3439,33 @@ export default {
   'Notes from {time}': 'Notes from {time}',
   'The slide plays on a clock and waits for a click at each pause point.':
     'The slide plays on a clock and waits for a click at each pause point.',
+  // ── speech to text (docs/spec/stt.md, 4)
+  'Transcribe speech…': '音声を文字起こし…',
+  'Transcribe speech': '音声を文字起こし',
+  Transcribe: '文字起こし',
+  'Detect automatically': '自動検出',
+  Model: 'モデル',
+  'Standard ({size})': '標準({size})',
+  'Better, slower ({size})': '高精度、低速({size})',
+  'Speech to text is not available in this build.':
+    'このビルドでは音声テキスト変換を利用できません。',
+  'All speech': 'すべての音声',
+  'Closing this tab stops the transcription.': 'このタブを閉じると文字起こしが中止されます。',
+  'The video changed while its speech was transcribed. Replace the captions anyway?':
+    '文字起こし中にビデオが変更されました。それでも字幕を置き換えますか?',
+  'Replace the captions under this clip with the transcript?':
+    'このクリップの下の字幕を文字起こしの結果に置き換えますか?',
+  'The sound to transcribe is longer than an hour.': '文字起こしする音声が1時間を超えています。',
+  'The speech stays on this device.': '音声はこのデバイスの外に送信されません。',
+  'Downloading the speech model… {percent}%': '音声モデルをダウンロードしています… {percent}%',
+  'Transcribing… {percent}%': '文字起こししています… {percent}%',
+  'The speech could not be transcribed.': '音声を文字起こしできませんでした。',
+  'No speech was heard in this video.': 'このビデオでは音声が検出されませんでした。',
+  'Replace the captions of this video with the transcript?':
+    'このビデオの字幕を文字起こしの結果に置き換えますか?',
+  '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
+    '{count, plural, other {#件の字幕を文字起こししました}}',
+  'These fonts aren’t available here and will be replaced: {fonts}':
+    '次のフォントはここでは使用できないため、置き換えられます：{fonts}',
+  'a similar font': '似たフォント',
 } satisfies Record<keyof typeof en, string>

@@ -5,7 +5,7 @@
 // runs the same functions (`@gladoffice/code/convert`; XML needs a DOM there).
 import { csvToValue, isObject, swapDelimiter, valueToCsv } from './csv'
 import { ConvertError } from './error'
-import { srtToVtt, vttToSrt } from '@gladoffice/platform/subtitles'
+import { convertText as convertSubtitles } from '@gladoffice/subtitles-core/document'
 import { valueToXml, xmlToValue } from './xml'
 
 export { convertReason } from './strings'
@@ -15,8 +15,8 @@ const DELIMITERS: Partial<Record<string, ',' | '\t'>> = { csv: ',', tsv: '\t' }
 
 /** The open file's text in another format; throws a ConvertError when it cannot be made. */
 export async function convertText(text: string, from: string, to: string): Promise<string> {
-  if (from === 'srt' && to === 'vtt') return srtToVtt(text)
-  if (from === 'vtt' && to === 'srt') return vttToSrt(text)
+  if ((from === 'srt' && to === 'vtt') || (from === 'vtt' && to === 'srt'))
+    return convertSubtitles(text, from, to).text
   // CSV ↔ TSV keeps every cell as text: duplicate headers, big numbers, a header-only file
   if (DELIMITERS[from] && DELIMITERS[to])
     return swapDelimiter(text, DELIMITERS[from], DELIMITERS[to])

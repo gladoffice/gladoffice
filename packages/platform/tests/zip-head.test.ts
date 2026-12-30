@@ -6,6 +6,7 @@ import { sniffMagic } from '../src/magic'
 import {
   gladPackageKind,
   isGladdocPackage,
+  isGladimagePackage,
   isGladPackage,
   isGladsheetPackage,
 } from '../src/zip-head'
@@ -43,6 +44,13 @@ describe('.glad sniffing', () => {
     expect(isGladPackage(described)).toBe(false)
     expect(gladPackageKind(new Uint8Array(3))).toBeUndefined()
   })
+})
+
+it('a misnamed .gladimage opens in Image by its mimetype (docs/spec/gladimage.md)', () => {
+  const image = zipSync({ mimetype: stored('application/vnd.gladoffice.image+zip') })
+  expect(sniffMagic(image)).toMatchObject({ id: 'gladimage', ext: 'gladimage' })
+  expect(isGladimagePackage(image)).toBe(true)
+  expect(isGladimagePackage(zipSync({ mimetype: stored(MIME) }))).toBe(false)
 })
 
 describe('.gladdoc sniffing (docs/spec/gladdoc.md)', () => {

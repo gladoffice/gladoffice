@@ -68,6 +68,11 @@
     >
       #
     </text>
+  {:else if kind === 'SmartArt'}
+    <rect x="5.5" y="2.5" width="5" height="3" rx="0.6" />
+    <rect x="2" y="10.5" width="4.5" height="3" rx="0.6" />
+    <rect x="9.5" y="10.5" width="4.5" height="3" rx="0.6" />
+    <path d="M 8 5.5 v 2.5 M 4.25 10.5 v -2.5 h 7.5 v 2.5" />
   {:else if kind === 'Chart'}
     <path d="M 3.02 3.02 v 9.96 h 9.96" />
     <rect x="5.09" y="8" width="1.83" height="3.32" fill="currentColor" stroke="none" />

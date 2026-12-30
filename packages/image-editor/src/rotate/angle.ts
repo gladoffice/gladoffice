@@ -6,6 +6,7 @@
 import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
 import { blank, type Pixels } from '../pixels'
+import { placedWhole, wholeBox } from '../outside'
 import { place } from '../size/canvas'
 import { resizeMapped } from '../size/map-texts'
 import { turnImage, type Turn } from '../size/turn'
@@ -81,14 +82,23 @@ export function rotateByAngle(doc: PictureDoc, degrees: number, label: Key): voi
     selection = new Uint8Array(width * height).map((_, i) => moved.data[i * 4 + 3]!)
     if (!selection.some(Boolean)) selection = null
   }
-  const map = turnAbout(a, [doc.width, doc.height], [width, height])
+  const { width: w, height: h } = doc
   resizeMapped(
     doc,
     width,
     height,
-    (p) => turned(p, a, width, height, masks.has(p)),
+    (p, layer) => {
+      const white = masks.has(p)
+      if (!layer.outside) return turned(p, a, width, height, white)
+      // the whole layer turns once about the same centre (Pixels outside the canvas)
+      const quad = rotate(boxQuad(wholeBox(layer)), a, [w / 2, h / 2]).map(([x, y]) => [
+        x + (width - w) / 2,
+        y + (height - h) / 2,
+      ]) as Quad
+      return placedWhole(layer, quad, width, height, white ? 255 : 0)
+    },
     label,
-    map,
+    turnAbout(a, [w, h], [width, height]),
     selection,
   )
 }

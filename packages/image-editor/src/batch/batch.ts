@@ -22,7 +22,7 @@ import type { Key } from '../i18n'
  * shell.svelte.ts, which this module must not load; a test keeps the two equal)
  */
 export const BATCH_ACCEPT =
-  'image/*,.heic,.heif,.tif,.tiff,.psd,.tga,.jxl,.pdf,.dng,.cr2,.cr3,.nef,.arw,.orf,.rw2,.raf'
+  'image/*,.heic,.heif,.tif,.tiff,.psd,.gladimage,.tga,.jxl,.pdf,.dng,.cr2,.cr3,.nef,.arw,.orf,.rw2,.raf'
 
 /** the target formats the dialog offers; "keep" writes each file in its own format */
 export const BATCH_TARGETS = ['keep', 'png', 'jpeg', 'webp', 'avif', 'tiff', 'bmp', 'ico'] as const

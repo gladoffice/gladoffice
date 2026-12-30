@@ -57,6 +57,12 @@ import {
 } from './video-captions'
 import { SPEECH_SCHEMAS, applySpeechOp, isSpeechOp, type SpeechOp } from './video-speech'
 import {
+  TRANSCRIBE_SCHEMAS,
+  applyTranscribeOp,
+  isTranscribeOp,
+  type TranscribeOp,
+} from './video-transcribe'
+import {
   FILM_NOTES,
   FILM_SCHEMAS,
   applyFilmOp,
@@ -224,13 +230,15 @@ const SCHEMAS = {
   ...LIGHTFIELD_SCHEMAS,
   // speech on the Voice lane (docs/spec/tts.md, 9)
   ...SPEECH_SCHEMAS,
+  // captions from the video's speech (docs/spec/stt.md, 5)
+  ...TRANSCRIBE_SCHEMAS,
   // a pointer moved like a hand (docs/spec/video.md, 6, Cursor path)
   ...CURSOR_SCHEMAS,
 }
 
 type VideoOp = Exclude<
   { [K in keyof typeof SCHEMAS]: z.infer<(typeof SCHEMAS)[K]> }[keyof typeof SCHEMAS],
-  CaptionOp | ClipOp | FilmOp | LightFieldOp | SpeechOp | CursorOp
+  CaptionOp | ClipOp | FilmOp | LightFieldOp | SpeechOp | TranscribeOp | CursorOp
 >
 
 /** a value outside its range: the op is refused naming the range */
@@ -402,10 +410,11 @@ function clipOf(doc: ArtboardDocument, id: string): AudioClip {
 
 function applyVideoOp(
   doc: ArtboardDocument,
-  op: VideoOp | CaptionOp | ClipOp | FilmOp | LightFieldOp | SpeechOp | CursorOp,
+  op: VideoOp | CaptionOp | ClipOp | FilmOp | LightFieldOp | SpeechOp | TranscribeOp | CursorOp,
   context: OpContext,
 ): OpRecord {
   if (isSpeechOp(op)) return applySpeechOp(doc, op, context)
+  if (isTranscribeOp(op)) return applyTranscribeOp(doc, op, context)
   if (isCursorOp(op)) return applyCursorOp(doc, op)
   if (isCaptionOp(op)) return applyCaptionOp(doc, op)
   if (isFilmOp(op)) return applyFilmOp(doc, op)
@@ -617,6 +626,7 @@ const NOTES = [
   "Triggers: With the page (auto) and loop only; a click step plays as an automatic one. retimeAnimation sets one step's absolute start; addAnimation, setAnimation, setTransition and setCamera: guide animation; every effect, transition and camera move a video takes: guide effects.",
   'Audio lanes music, sfx and voice on the video clock: addAudioClip with sound (built-in), piece (music library) or file (a local audio file, the CLI); setAudioClip; removeAudioClip. Audio bytes never come from you. Music dips under voice by default (12 dB, 150 ms attack, 400 ms release). A duck object sets the dip, false turns it off, and setAudioClip with duck null restores the default. A sound repeated several times: a rate per repeat (0.94, 1.06) so it never sounds like a machine gun. setFilm loudness -14 normalises the export to -14 LUFS with the true peak at most -1 dBTP.',
   'Narration: tts speaks text offline (Chinese and English) onto the Voice lane at `at` ms with word-timed captions, replacing the captions under it.',
+  "transcribeCaptions turns the video's speech (the Voice lane and the clips' own sound) into word-timed captions on the device, replacing all captions; then fix names and terms with setCaption.",
   'A Music clip of a library piece has the tempo: design read shows video.beats { bpm, beatsPerBar, firstBeat } when one has; beat n is at firstBeat + n × 60000 / bpm ms on the video clock, so place cuts and hits on beats.',
   'design read shows video: { length, scenes: [{ page, start, length, transition, elements: [{ id, start, end, motions: [{ index, effect, trigger, start, duration }] }] }], audio: { music, sfx, voice }, captions? }.',
   ...CAPTION_NOTES,
@@ -640,7 +650,8 @@ const VIDEO_OPS: DesignOpGroup = {
   apply: (doc, op, context) =>
     applyVideoOp(
       doc,
-      op as VideoOp | CaptionOp | ClipOp | FilmOp | LightFieldOp | SpeechOp | CursorOp,
+      op as
+        VideoOp | CaptionOp | ClipOp | FilmOp | LightFieldOp | SpeechOp | TranscribeOp | CursorOp,
       context,
     ),
   describe: describeVideo,

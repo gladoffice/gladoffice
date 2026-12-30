@@ -173,6 +173,15 @@ export function gladSchema(id?: string): Record<string, unknown> {
             layout: { type: 'string' },
             ownBackground: { type: 'boolean' },
             hidesMaster: { type: 'boolean' },
+            copyOf: {
+              description: 'the layout it was copied from, and its element ids to their copies',
+              type: 'object',
+              required: ['id', 'elements'],
+              properties: {
+                id: { type: 'string' },
+                elements: { type: 'object', additionalProperties: { type: 'string' } },
+              },
+            },
             page,
           },
         },

@@ -34,10 +34,11 @@ describe('guide and the feature switches', () => {
     )
   })
 
-  it('says the cut-out runs here and OCR in a connected Image tab', async () => {
+  it('says the cut-out and OCR run here, upscale and colorize in a connected Image tab', async () => {
     const guide = (await run(['guide', 'image', 'picture'])).stdout
     expect(guide).toContain('`removeBackground` and `blurBackground` run the cut-out model here')
-    expect(guide).toContain('`recognizeText` (OCR), `upscale` and `colorize` run in the app')
+    expect(guide).toContain('`recognizeText` (OCR) runs here too')
+    expect(guide).toContain('`upscale` and `colorize` run in the app')
   })
 
   it('shows how to break Sheets sort ties with thenBy', async () => {

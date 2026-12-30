@@ -14,6 +14,9 @@ export default {
   'svg.edit.ungroup': 'グループ解除, グループを分ける, グループを外す',
   'svg.edit.makeClip': 'クリッピングマスクを作成, クリップパス, 図形で切り抜く, クリップを適用',
   'svg.edit.releaseClip': 'クリッピングマスクを解除, クリップを解除, 切り抜きを解除',
+  'svg.edit.makeMask':
+    '透明マスク, 透明度マスク, ぼかし, フェード, 輝度マスク, アルファマスク, ソフトマスク',
+  'svg.edit.releaseMask': '透明マスクを外す, マスク解除, 透明マスク削除',
   'svg.edit.bringForward': '前面へ移動, 一つ前に出す, 重なり順を上げる',
   'svg.edit.sendBackward': '背面へ移動, 一つ後ろに下げる, 重なり順を下げる',
   'svg.edit.bringToFront': '最前面へ移動, 一番上に重ねる, 一番前に出す',

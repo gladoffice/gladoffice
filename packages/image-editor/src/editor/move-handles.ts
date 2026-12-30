@@ -6,7 +6,6 @@
 import type { Layer } from '../pixels'
 import {
   boxQuad,
-  contentBox,
   edgeHandles,
   insideQuad,
   rotate,
@@ -16,6 +15,7 @@ import {
   type Quad,
 } from '../transform'
 import { handleReach } from '../frame-reach'
+import { contentBounds } from '../outside'
 import { draw } from './canvas'
 import type { EditorState } from './state.svelte'
 import { layerAt } from './transform'
@@ -180,7 +180,8 @@ const boxes = new WeakMap<Layer, { version: number; box: Box | null }>()
 function boxOf(ed: EditorState, layer: Layer): Box | null {
   const known = boxes.get(layer)
   if (known?.version === ed.version) return known.box
-  const box = contentBox(layer.pixels)
+  // the outside included, as the Move frame's (Pixels outside the canvas)
+  const box = contentBounds(layer)
   boxes.set(layer, { version: ed.version, box })
   return box
 }

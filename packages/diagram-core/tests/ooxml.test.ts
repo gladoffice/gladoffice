@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from 'vitest'
+import { createDiagram, MAX_DIAGRAM_NODES } from '../src'
+import { dataModelXml, diagramFromData } from '../src/ooxml'
+
+const read = (xml: string) => diagramFromData(xml, 'default')
+
+describe('SmartArt data part (docs/spec/smartart.md, SmartArt in opened files)', () => {
+  it('soft line breaks and fields keep their text and place in a node', () => {
+    const xml = dataModelXml(createDiagram('basic-list', ['One']), 1, 'rId1').replace(
+      '<a:t>One</a:t></a:r>',
+      '<a:t>One</a:t></a:r><a:br><a:rPr lang="en-US"/></a:br><a:r><a:t>Two </a:t></a:r><a:fld id="{0}" type="slidenum"><a:rPr/><a:t>3</a:t></a:fld><a:br/><a:r><a:t>end</a:t></a:r>',
+    )
+    expect(read(xml)?.nodes.map((n) => n.text)).toEqual(['One\nTwo 3\nend'])
+  })
+
+  it('a file diagram past our limits keeps its drawing only', () => {
+    const wide = createDiagram('basic-list', Array<string>(MAX_DIAGRAM_NODES).fill('x'))
+    expect(read(dataModelXml(wide, 1, 'rId1'))?.nodes).toHaveLength(MAX_DIAGRAM_NODES)
+    wide.nodes.push({ id: 'more', text: 'x', level: 0 })
+    expect(read(dataModelXml(wide, 1, 'rId1'))).toBeNull()
+    const deep = createDiagram('basic-list', ['x'])
+    deep.nodes = Array.from({ length: 40 }, (_, i) => ({ id: `d${i}`, text: 'x', level: i }))
+    expect(read(dataModelXml(deep, 1, 'rId1'))).toBeNull()
+  })
+})

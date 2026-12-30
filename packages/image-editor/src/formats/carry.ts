@@ -3,6 +3,7 @@
 // image-editor.md, What a file holds beside the picture). Loaded by a save of an opened file.
 import { toBase64 } from '@gladoffice/platform/base64'
 import { concat, pngChunk } from '@gladoffice/platform/png'
+import { isGladimagePackage } from '@gladoffice/platform/zip-head'
 import type { LayerData, SaveType } from '../codec'
 import { jpegSegments } from '@gladoffice/ooxml-repair/jpeg'
 import { webpChunks } from '@gladoffice/ooxml-repair/webp'
@@ -10,6 +11,7 @@ import { zlibSync } from 'fflate'
 import { latin1 as text, tiffAt, viewOf } from './ifd'
 import type { SaveOptions } from './save-options'
 import { ICC_ID, isRgbProfile, jpegParts, tiffPage, XMP_ID } from './losses'
+import { gladImageProfile, withKept } from './gladimage'
 import { dropKeywords, iptcWithout, withoutPeople } from './people'
 import { pngParts, withChunksAfterHead, withPngChunks } from './png-info'
 
@@ -185,6 +187,7 @@ function partsOf(b: Uint8Array, raw: boolean, placed: boolean): Parts {
     const { icc, ...parts } = pngParts(b)
     return raw ? { ...parts, icc } : { ...parts, converted: !!icc }
   }
+  if (isGladimagePackage(b)) return { icc: gladImageProfile(b) }
   if (isPsd(b)) {
     const { all } = psdResources(b)
     const ids = [...PSD_SETTINGS, ...(placed ? PSD_GUIDES : [])]
@@ -475,14 +478,19 @@ export function carried(
   try {
     // a PSD's height and width
     const placed = !moved && text(bytes, 14, 22) === text(source, 14, 22)
-    return withParts(bytes, partsOf(source, raw, placed), moved)
+    return withParts(bytes, partsOf(source, raw, placed), source, moved)
   } catch (error) {
     if (error instanceof RangeError) return bytes
     throw error
   }
 }
 
-function withParts(bytes: Uint8Array, parts: Parts, moved: boolean): Uint8Array {
+function withParts(
+  bytes: Uint8Array,
+  parts: Parts,
+  source: Uint8Array,
+  moved: boolean,
+): Uint8Array {
   const icc = parts.icc && isRgbProfile(parts.icc) ? parts.icc : undefined
   const packet = new TextDecoder().decode(parts.xmp)
   // one of the people marked in it may be cut out
@@ -502,6 +510,7 @@ function withParts(bytes: Uint8Array, parts: Parts, moved: boolean): Uint8Array 
     if (icc) tags.push([ICC_TAG, 7, icc])
     return tags.length ? tiffWith(bytes, tags) : bytes
   }
+  if (isGladimagePackage(bytes)) return withKept(bytes, source, icc)
   if (isPsd(bytes))
     return exif || xmp || iptc || icc || settings?.length
       ? psdWith(bytes, { exif, xmp, iptc, icc, settings: settings ?? [] })

@@ -301,6 +301,8 @@ export default {
   'Pictures without alt text: {list}': 'Bilder ohne Alternativtext: {list}',
   'Picture|missing alt text': 'Bild',
   '{count} more|missing alt text': 'noch {count}',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    '„Bis Esc wiederholen“ und „Ohne Animation anzeigen“ konnten in dieser PowerPoint-Datei nicht gespeichert werden',
   '{count} elements could not be exported to PowerPoint':
     '{count} Elemente konnten nicht nach PowerPoint exportiert werden',
   'Show or hide the page strip': 'Seitenleiste ein- oder ausblenden',
@@ -1169,7 +1171,14 @@ export default {
   'Remove background': 'Hintergrund entfernen',
   'Edit image': 'Bild bearbeiten',
   SmartArt: 'SmartArt',
-  'Vertical List': 'Vertikale Liste',
+  'Basic Block List': 'Einfache Blockliste',
+  'Vertical Bullet List': 'Vertikale Aufzählung',
+  'Basic Chevron Process': 'Einfacher Winkelpfeilprozess',
+  'Basic Radial': 'Einfaches Radialdiagramm',
+  'Add below': 'Darunter hinzufügen',
+  'Remove node': 'Knoten entfernen',
+  Promote: 'Eine Ebene höher',
+  Demote: 'Eine Ebene tiefer',
   'Basic Process': 'Einfacher Prozess',
   'Basic Cycle': 'Einfacher Zyklus',
   'Organization Chart': 'Organigramm',
@@ -3489,4 +3498,35 @@ export default {
   'Notes from {time}': 'Notes from {time}',
   'The slide plays on a clock and waits for a click at each pause point.':
     'The slide plays on a clock and waits for a click at each pause point.',
+  // ── speech to text (docs/spec/stt.md, 4)
+  'Transcribe speech…': 'Sprache transkribieren…',
+  'Transcribe speech': 'Sprache transkribieren',
+  Transcribe: 'Transkribieren',
+  'Detect automatically': 'Automatisch erkennen',
+  Model: 'Modell',
+  'Standard ({size})': 'Standard ({size})',
+  'Better, slower ({size})': 'Besser, langsamer ({size})',
+  'Speech to text is not available in this build.':
+    'Die Spracherkennung ist in dieser Version nicht verfügbar.',
+  'All speech': 'Gesamte Sprache',
+  'Closing this tab stops the transcription.':
+    'Wenn Sie diesen Tab schließen, wird die Transkription abgebrochen.',
+  'The video changed while its speech was transcribed. Replace the captions anyway?':
+    'Das Video wurde während der Transkription geändert. Untertitel trotzdem ersetzen?',
+  'Replace the captions under this clip with the transcript?':
+    'Untertitel unter diesem Clip durch das Transkript ersetzen?',
+  'The sound to transcribe is longer than an hour.':
+    'Der zu transkribierende Ton ist länger als eine Stunde.',
+  'The speech stays on this device.': 'Die Sprachaufnahme bleibt auf diesem Gerät.',
+  'Downloading the speech model… {percent}%': 'Sprachmodell wird heruntergeladen… {percent} %',
+  'Transcribing… {percent}%': 'Wird transkribiert… {percent} %',
+  'The speech could not be transcribed.': 'Die Sprache konnte nicht transkribiert werden.',
+  'No speech was heard in this video.': 'In diesem Video wurde keine Sprache erkannt.',
+  'Replace the captions of this video with the transcript?':
+    'Untertitel dieses Videos durch das Transkript ersetzen?',
+  '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
+    '{count, plural, one {# Untertitel transkribiert} other {# Untertitel transkribiert}}',
+  'These fonts aren’t available here and will be replaced: {fonts}':
+    'Diese Schriftarten sind hier nicht verfügbar und werden ersetzt: {fonts}',
+  'a similar font': 'eine ähnliche Schriftart',
 } satisfies Record<keyof typeof en, string>

@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // Formulas: stored formula cells, evaluating them and recalculating ranges (xlsx.ts).
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import {
   applyCellEditsToXlsx,
   type SheetFormulaValues,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { encodeXlsxEscapes } from '@gladoffice/xlsx-gateway/gateway/xlsx-escapes'
 import { extractFunctionNames } from '@gladoffice/sheets-core/formula-functions'
 import { XlsxEngineClient } from './xlsx-engine'
 import { CliError, EXIT, type Warning } from '../result'
@@ -30,6 +33,17 @@ import {
 const UNKNOWN_FUNCTION_RESULT = '#NAME?'
 /** The engine could not parse the formula at all — a reference it cannot read, not a missing function. */
 export const UNPARSED_RESULT = '#ERROR!'
+/** Any other error result is the engine's own, which no file may store. */
+const EXCEL_ERRORS = new Set([
+  '#NULL!',
+  '#DIV/0!',
+  '#VALUE!',
+  '#REF!',
+  '#NUM!',
+  '#N/A',
+  '#SPILL!',
+  '#CALC!',
+])
 export const list = (cells: readonly string[]) =>
   cells.slice(0, 3).join(', ') + (cells.length > 3 ? ', …' : '')
 
@@ -201,6 +215,29 @@ export async function evaluateFormulas(
  * file stores).
  */
 export async function withEngineValues(path: string, bytes: Uint8Array): Promise<Uint8Array> {
+  return (await engineValuesFor(path, bytes)).bytes
+}
+
+/**
+ * A brand-new workbook with the engine's values (spreadsheet.md, A brand-new CLI workbook
+ * gets the engine's values): the engine reads a file, so it gets a temporary copy, never
+ * the destination.
+ */
+export async function newWorkbookValues(bytes: Uint8Array) {
+  const { withTempDir } = await import('./gladsheet')
+  return withTempDir(async (dir) => {
+    const copy = join(dir, 'new.xlsx')
+    writeFileSync(copy, bytes)
+    return engineValuesFor(copy, bytes)
+  })
+}
+
+/** `withEngineValues`, with how many formulas got a value. */
+async function engineValuesFor(
+  path: string,
+  bytes: Uint8Array,
+): Promise<{ bytes: Uint8Array; count: number }> {
+  const unchanged = { bytes, count: 0 }
   let values: SheetFormulaValues[]
   try {
     values = await withOpenWorkbook(path, async (client, wb) => {
@@ -211,7 +248,8 @@ export async function withEngineValues(path: string, bytes: Uint8Array): Promise
           if (cell.formula !== undefined && cell.value == null)
             missing.push({ sheet: sheet.name, row: cell.row, column: cell.column })
       if (!missing.length) return []
-      const counted = await countedResults(client, path, wb, await workbookFormulas(client, wb))
+      const formulas = await workbookFormulas(client, wb)
+      const counted = await countedResults(client, path, wb, formulas, [], noExcelResult)
       const bySheet = new Map<string, SheetFormulaValues['cells'][number][]>()
       for (const { sheet, row, column } of missing) {
         const cell = counted.get(cellAt({ sheet, row, column }))
@@ -226,7 +264,7 @@ export async function withEngineValues(path: string, bytes: Uint8Array): Promise
       }
       return [...bySheet].map(([sheetName, cells]) => ({ sheetName, cells }))
     })
-    if (!values.length) return bytes
+    if (!values.length) return unchanged
     // the planner loads the sheets an edit or a structural journal names: an empty journal
     // loads each sheet that takes values
     const written = await applyCellEditsToXlsx(
@@ -245,9 +283,10 @@ export async function withEngineValues(path: string, bytes: Uint8Array): Promise
       [],
       values,
     )
-    return written.buffer
+    const count = values.reduce((sum, sheet) => sum + sheet.cells.length, 0)
+    return { bytes: written.buffer, count }
   } catch {
-    return bytes
+    return unchanged
   }
 }
 
@@ -316,21 +355,22 @@ async function missingFunctions(
   names: readonly string[],
 ): Promise<Set<string>> {
   if (!names.length) return new Set()
+  // these it computes for some arguments only
+  const partial = names.filter((name) => name === 'CELL' || name === 'INFO')
   const row = 1_048_575
   const range = { startRow: row, endRow: row, startColumn: 0, endColumn: names.length - 1 }
   const edits = names.map((name, column) => ({ sheet, row, column, input: `=${name}()` }))
   const reads = [{ sheet, range }]
   const { cells } = (await client.recalcCells({ path, edits, reads })) as RecalcResult
-  return new Set(
-    cells.flatMap((c) => (c.formatted === UNKNOWN_FUNCTION_RESULT ? names[c.column]! : [])),
-  )
+  const unknown = cells.filter((c) => c.formatted === UNKNOWN_FUNCTION_RESULT)
+  return new Set([...partial, ...unknown.map((c) => names[c.column]!)])
 }
 
 /**
  * The engine's results that count, by `cellAt`: those that rest on no cell it cannot compute,
  * whatever it answers, as `IFERROR` and the like make a plain value of one. It cannot compute a
- * formula that it does not parse, that has a function it lacks or a reference it cannot read
- * (formulaReads), or that reads such a cell, straight or through others. `formulas` are the whole
+ * formula that it does not parse, that has a function it lacks, an escaped text or a reference it
+ * cannot read (formulaReads), or that reads such a cell, straight or through others. `formulas` are the whole
  * workbook's, the `edits` applied.
  */
 export async function countedResults(
@@ -339,13 +379,14 @@ export async function countedResults(
   wb: OpenedWorkbook,
   formulas: readonly (CellAt & { formula: string })[],
   edits: readonly RecalcEdit[] = [],
+  isGap = (cell: RecalcResult['cells'][number]) => isEngineGap(cell.formatted),
 ): Promise<Map<string, RecalcResult['cells'][number]>> {
   const results = new Map<string, RecalcResult['cells'][number]>()
   if (!formulas.length) return results
   for (const { name } of wb.sheets) {
     const own = formulas.filter((cell) => cell.sheet === name)
     for (const cell of await recalcCellsAt(client, path, name, own, edits))
-      if (!isEngineGap(cell.formatted)) results.set(cellAt({ ...cell, sheet: name }), cell)
+      if (!isGap(cell)) results.set(cellAt({ ...cell, sheet: name }), cell)
   }
   const names = [...new Set(formulas.flatMap(({ formula }) => extractFunctionNames(formula)))]
   const missing = await missingFunctions(client, path, formulas[0]!.sheet, names)
@@ -375,6 +416,8 @@ export async function countedResults(
   let left = formulas.flatMap((cell) => {
     const computed =
       results.has(cellAt(cell)) &&
+      // the vendored engine computes with a formula's escapes undecoded
+      encodeXlsxEscapes(cell.formula) === cell.formula &&
       !extractFunctionNames(cell.formula).some((name) => missing.has(name))
     const reads = computed ? readsOf(cell.formula, cell.sheet) : undefined
     if (!reads) drop(cell)
@@ -391,6 +434,10 @@ export async function countedResults(
   }
   return results
 }
+
+/** A result that no file may store: an engine gap, or an error of the engine's own. */
+const noExcelResult = ({ formatted, isError }: RecalcResult['cells'][number]): boolean =>
+  isEngineGap(formatted) || (isError === true && !EXCEL_ERRORS.has(formatted))
 
 /** A result that says the engine could not compute the formula, not what the formula gives. */
 export const isEngineGap = (formatted: unknown): boolean =>

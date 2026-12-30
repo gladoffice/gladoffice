@@ -119,6 +119,7 @@ const DOMAINS: GuideDomain[] = [
   'music',
   'svg',
   'audio',
+  'subtitles',
   'image',
   'pdf',
   ...(FEATURE_3D ? (['3d'] as GuideDomain[]) : []),

@@ -37,26 +37,26 @@
     {
       "text": "Every cue with its start and end time.",
       "src": [
-        "packages/platform/src/subtitles.ts vttToSrt",
-        "packages/platform/tests/subtitles.test.ts SRT to WebVTT and back keep basic tags and write LF"
+        "packages/subtitles-core/src/document.ts convertText",
+        "packages/subtitles-core/tests/cues.test.ts SRT to WebVTT and back keep basic tags and write LF"
       ]
     },
     {
       "text": "The text, including line breaks inside a cue.",
-      "src": ["packages/platform/src/subtitles.ts readSubtitles"]
+      "src": ["packages/subtitles-core/src/document.ts readDocument, convertText"]
     },
     {
       "text": "Italic, bold and underline: `<i>`, `<b>` and `<u>`.",
       "src": [
-        "packages/platform/src/subtitles.ts cleanLine",
-        "packages/platform/tests/subtitles.test.ts SRT to WebVTT and back keep basic tags and write LF"
+        "packages/subtitles-core/src/cues.ts cleanLine",
+        "packages/subtitles-core/tests/cues.test.ts SRT to WebVTT and back keep basic tags and write LF"
       ]
     },
     {
       "text": "`&amp;`, `&lt;`, `&gt;` and `&nbsp;`, written as the characters they stand for.",
       "src": [
-        "packages/platform/src/subtitles.ts decode",
-        "packages/platform/tests/subtitles.test.ts SRT to WebVTT and back keep basic tags and write LF"
+        "packages/subtitles-core/src/cues.ts decodeReferences",
+        "packages/subtitles-core/tests/cues.test.ts SRT to WebVTT and back keep basic tags and write LF"
       ]
     }
   ],
@@ -64,42 +64,42 @@
     {
       "text": "Cues are numbered 1, 2, 3 in order. Cue identifiers from the VTT file are replaced by these numbers.",
       "src": [
-        "packages/platform/src/subtitles.ts vttToSrt",
+        "packages/subtitles-core/src/document.ts convertText",
         "docs/spec/conversions.md › 5 Subtitles"
       ]
     },
     {
       "text": "Times always have hours and use a comma before the milliseconds: `01:02.000` becomes `00:01:02,000`.",
       "src": [
-        "packages/platform/src/subtitles.ts readTime, writeTime",
-        "packages/platform/tests/subtitles.test.ts SRT to WebVTT and back keep basic tags and write LF"
+        "packages/subtitles-core/src/time.ts readTime, writeTime",
+        "packages/subtitles-core/tests/cues.test.ts SRT to WebVTT and back keep basic tags and write LF"
       ]
     },
     {
       "text": "Cue settings such as `align:start` and `line:0` are dropped, so every subtitle shows in the player's default place.",
       "src": [
-        "packages/platform/src/subtitles.ts readSubtitles",
-        "packages/platform/tests/subtitles.test.ts SRT to WebVTT and back keep basic tags and write LF"
+        "packages/subtitles-core/src/document.ts readDocument, convertText",
+        "packages/subtitles-core/tests/cues.test.ts SRT to WebVTT and back keep basic tags and write LF"
       ]
     },
     {
       "text": "Speaker tags such as `<v Ann>` are removed, and the speaker's name with them. Class and karaoke timing tags are removed too.",
       "src": [
-        "packages/platform/src/subtitles.ts cleanLine",
-        "packages/platform/tests/subtitles.test.ts SRT to WebVTT and back keep basic tags and write LF"
+        "packages/subtitles-core/src/cues.ts cleanLine",
+        "packages/subtitles-core/tests/cues.test.ts SRT to WebVTT and back keep basic tags and write LF"
       ]
     },
     {
       "text": "The `WEBVTT` header and `NOTE`, `STYLE` and `REGION` blocks are dropped.",
       "src": [
         "docs/spec/conversions.md › 5 Subtitles",
-        "packages/platform/src/subtitles.ts readSubtitles"
+        "packages/subtitles-core/src/document.ts readDocument, convertText"
       ]
     },
     {
       "text": "Lines end with LF. If an older player needs Windows CRLF, open the new file and pick CRLF in the line-ending picker of the status bar.",
       "src": [
-        "packages/platform/src/subtitles.ts vttToSrt (lineEnd LF)",
+        "packages/subtitles-core/src/document.ts convertText (lineEnd LF)",
         "docs/spec/conversions.md › 5 (Converted files are UTF-8 without a BOM with LF line endings)",
         "docs/spec/conversions.md › 1 (Line-ending picker)",
         "apps/code/src/strings.ts lineEndingPicker"
@@ -113,7 +113,7 @@
         "WebVTT can position a cue, colour it through CSS and name the speaker. SRT has none of this, so the converted file keeps the words, the times and basic emphasis only. If the speaker matters, add the name to the text, for example `ANN: Hello`, before you convert."
       ],
       "src": [
-        "packages/platform/src/subtitles.ts",
+        "packages/subtitles-core/src/cues.ts",
         "general: WebVTT cue settings and voice spans, W3C WebVTT specification"
       ]
     }

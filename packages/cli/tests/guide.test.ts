@@ -221,6 +221,7 @@ describe('op catalogs', () => {
       // 3d only with the 3D switch on (guide-features.test.ts; model3d.test.ts turns it on)
       'svg',
       'audio',
+      'subtitles',
       'image',
       'pdf',
     ])
@@ -249,6 +250,7 @@ describe('guide navigation', () => {
     expect(r.stdout).toContain(
       'audio: edit, sound, level, repair, time, space, channels, labels, tracks',
     )
+    expect(r.stdout).toContain('subtitles: cues, timing')
     expect(r.stdout).toMatch(/^ {2}slides: .*; also design, spec$/m)
     expect(r.stdout).toContain('"12pt"')
     expect(r.stdout).toContain('n(-60..12 dB)')
@@ -289,6 +291,7 @@ describe('guides on the command line', () => {
       ['svg'],
       ['svg', 'bones'],
       ['audio'],
+      ['subtitles'],
       ['slides', 'design'],
       ['slides', 'spec'],
       ['design', 'check'],

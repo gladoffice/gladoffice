@@ -247,3 +247,112 @@ iframe.code-print {
   border: 0;
   visibility: hidden;
 }
+/* the project folder panel (docs/spec/editors/code-text.md, Project folder) */
+.code-project-host {
+  flex: 0 0 auto;
+  max-height: 45%;
+  min-height: 0;
+  display: flex;
+  border-bottom: 1px solid var(--border);
+}
+.code-project-host[hidden] {
+  display: none;
+}
+.code-project {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  background: var(--surface-subtle);
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+.code-project-files {
+  flex: 0 0 16rem;
+  min-height: 0;
+  overflow: auto;
+  border-inline-end: 1px solid var(--border);
+  padding: var(--space-2);
+}
+.code-project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+}
+.code-project button {
+  cursor: pointer;
+}
+.code-project-notice {
+  color: var(--text-secondary);
+  margin: var(--space-2) 0;
+}
+.code-project-tree {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.code-project-row {
+  cursor: pointer;
+  padding-block: 2px;
+  padding-inline-end: var(--space-1);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.code-project-row:hover,
+.code-project-row[aria-selected='true'] {
+  background: var(--surface);
+}
+.code-project-more {
+  color: var(--text-secondary);
+  padding: 2px var(--space-1);
+}
+.code-project-editor {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.code-project-tabs {
+  display: flex;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+}
+.code-project-tab {
+  display: flex;
+  align-items: center;
+  border-inline-end: 1px solid var(--border);
+}
+.code-project-tab button {
+  border: 0;
+  background: none;
+  color: inherit;
+  padding: var(--space-1) var(--space-2);
+}
+.code-project-tab.active {
+  background: var(--surface);
+}
+.code-project-dot {
+  margin-inline-start: var(--space-1);
+  color: var(--text-secondary);
+}
+.code-project-pane {
+  flex: 1;
+  min-height: 6rem;
+  display: flex;
+}
+.code-project-pane[hidden] {
+  display: none;
+}
+.code-project-text {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.code-project-save {
+  padding: var(--space-1) var(--space-2);
+  border-top: 1px solid var(--border);
+}

@@ -25,9 +25,53 @@ export function clipShapeOf(
   return isClipShape(top) ? top : null
 }
 
-/** The children a group draws: all but a clipping group's clipping shape. */
+export type MaskMode = NonNullable<GroupNode['mask']>
+export const MASK_MODES: readonly MaskMode[] = ['luminance', 'alpha']
+export const isMaskMode = (value: unknown): value is MaskMode =>
+  MASK_MODES.includes(value as MaskMode)
+
+/**
+ * The region every `<mask>` is written with. The default, the group's box and 10 % around it,
+ * is empty for a straight line, which has no height, and cuts off a thick stroke.
+ */
+export const MASK_REGION = {
+  maskUnits: 'userSpaceOnUse',
+  x: -100_000,
+  y: -100_000,
+  width: 200_000,
+  height: 200_000,
+} as const
+
+/** The mask layer of a masked group (docs/spec/svg-effects.md, Opacity masks); else null. */
+export function maskLayerOf(
+  project: Pick<Project, 'nodes'>,
+  node: SceneNode | undefined,
+): SceneNode | null {
+  if (node?.type !== 'group' || !node.mask || node.clip || node.children.length < 2) return null
+  return project.nodes[node.children[node.children.length - 1]!] ?? null
+}
+
+/** The children a group draws: all but a clipping group's shape or a masked group's mask. */
 export function drawnChildren(project: Pick<Project, 'nodes'>, node: GroupNode): NodeId[] {
-  return clipShapeOf(project, node) ? node.children.slice(0, -1) : node.children
+  return clipShapeOf(project, node) || maskLayerOf(project, node)
+    ? node.children.slice(0, -1)
+    : node.children
+}
+
+/** The masked group a layer is, or is directly inside; null for none. */
+export function maskGroupOf(project: Project, id: NodeId): GroupNode | null {
+  const node = project.nodes[id]
+  if (node?.type === 'group' && node.mask) return node
+  const parentId = findParentId(project, id)
+  const parent = parentId ? project.nodes[parentId] : undefined
+  return parent?.type === 'group' && parent.mask ? parent : null
+}
+
+/** Why the layers cannot become a masked group; null when they can. */
+export function maskRefusal(project: Project, ids: readonly NodeId[]): string | null {
+  return ids.filter((id) => project.nodes[id]).length < 2
+    ? 'an opacity mask needs two or more layers'
+    : null
 }
 
 /** The clipping group a layer is, or is directly inside; null for none. */

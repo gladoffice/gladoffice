@@ -29,4 +29,6 @@ export default {
   'file.exportWord': 'esporta in Word, converti in Word, DOCX',
   'file.exportEpub': 'esporta come libro elettronico, ebook, converti in EPUB',
   'file.print': 'stampa, stampante, stampa su carta, stampa in PDF',
+  'toolbar.project':
+    'apri cartella, albero dei file, esplora file, area di lavoro, file di progetto, barra laterale',
 }

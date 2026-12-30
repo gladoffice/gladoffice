@@ -1,0 +1,160 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Project panel against files another program changes (docs/spec/editors/code-text.md,
+// Project folder).
+import { afterEach, expect, it, vi } from 'vitest'
+import { flushSync, mount, unmount } from 'svelte'
+import { undo } from '@codemirror/commands'
+import { EditorView } from '@codemirror/view'
+import type { Platform } from '@gladoffice/platform'
+import ProjectPanel from '../src/project/ProjectPanel.svelte'
+import type { ProjectHost } from '../src/project/agent'
+import { en, type CodeStrings } from '../src/strings'
+
+const bytes = (text: string) => new TextEncoder().encode(text)
+
+/** a picked folder with one level of files */
+function folder(files: Map<string, Uint8Array>) {
+  return {
+    kind: 'directory' as const,
+    name: 'project',
+    async *values() {
+      for (const name of files.keys()) yield { kind: 'file' as const, name }
+    },
+    readUpTo: async (name: string) => {
+      const found = files.get(name)
+      if (!found) throw new DOMException('gone', 'NotFoundError')
+      return found
+    },
+    removeKind: async (name: string) => void files.delete(name),
+    getFileHandle: async (name: string) => ({
+      createWritable: async () => ({
+        write: async (data: Uint8Array) => void files.set(name, data.slice()),
+        close: async () => {},
+      }),
+    }),
+  }
+}
+
+let cleanup: (() => void) | undefined
+afterEach(() => cleanup?.())
+
+async function open(name: string, content: string) {
+  const files = new Map([[name, bytes(content)]])
+  const confirm = vi.fn(async () => false)
+  let host!: ProjectHost
+  const platform = {
+    files: { canSaveFolders: () => true, pickProjectFolder: async () => folder(files) },
+    dialogs: { confirm },
+  } as unknown as Platform
+  const target = document.body.appendChild(document.createElement('div'))
+  const panel = mount(ProjectPanel, {
+    target,
+    props: { platform, strings: en as CodeStrings, onHost: (given: ProjectHost) => (host = given) },
+  })
+  cleanup = () => {
+    void unmount(panel)
+    target.remove()
+  }
+  const element = <T extends HTMLElement>(selector: string) =>
+    vi.waitFor(() => {
+      const found = target.querySelector<T>(selector)
+      expect(found).toBeTruthy()
+      return found!
+    })
+  const view = async (path = name) =>
+    EditorView.findFromDOM(await element(`[data-project-text="${path}"] .cm-editor`))!
+  const openFile = async () => (await element(`[data-project-path="${name}"]`)).click()
+  ;(await element('.code-project-open')).click()
+  await openFile()
+  return {
+    confirm,
+    element,
+    project: () => host.project()!,
+    view,
+    openFile,
+    text: () => new TextDecoder('utf-8', { ignoreBOM: true }).decode(files.get(name)),
+    change: (text: string) => files.set(name, bytes(text)),
+    edited: () => !!target.querySelector('.code-project-dot'),
+    save: async () => {
+      flushSync()
+      ;(await element('[data-project-action="save"]')).click()
+    },
+  }
+}
+
+it('a save asks before it replaces a project file changed on disk', async () => {
+  const project = await open('a.md', 'one')
+  ;(await project.view()).dispatch({ changes: { from: 3, insert: ' mine' } })
+  project.change('theirs')
+  await project.save()
+  await vi.waitFor(() => expect(project.confirm).toHaveBeenCalledTimes(1))
+  expect(project.confirm).toHaveBeenCalledWith(
+    '“a.md” was changed on disk by another program since it was opened here.',
+    { confirm: 'Replace' },
+  )
+  expect(project.text()).toBe('theirs')
+  expect(project.edited()).toBe(true)
+
+  project.confirm.mockResolvedValue(true)
+  await project.save()
+  await vi.waitFor(() => expect(project.text()).toBe('one mine'))
+  await vi.waitFor(() => expect(project.edited()).toBe(false))
+
+  // its own write raises no question
+  ;(await project.view()).dispatch({ changes: { from: 0, insert: 'x' } })
+  await project.save()
+  await vi.waitFor(() => expect(project.text()).toBe('xone mine'))
+  expect(project.confirm).toHaveBeenCalledTimes(2)
+})
+
+it('an edited project file keeps its byte-order mark and CRLF', async () => {
+  const project = await open('a.txt', '\uFEFFone\r\ntwo\r\n')
+  const view = await project.view()
+  expect(view.state.doc.lines).toBe(3)
+  expect(view.state.doc.line(1).text).toBe('one')
+  view.dispatch({ changes: { from: 3, insert: '!\nnew' } })
+  await project.save()
+  await vi.waitFor(() => expect(project.text()).toBe('\uFEFFone!\r\nnew\r\ntwo\r\n'))
+  expect(project.confirm).not.toHaveBeenCalled()
+})
+
+it('a project file opened again shows what is on disk now', async () => {
+  const project = await open('a.md', 'one')
+  await project.view()
+  project.change('two')
+  await project.openFile()
+  await vi.waitFor(async () => expect((await project.view()).state.doc.toString()).toBe('two'))
+  ;(await project.view()).dispatch({ changes: { from: 3, insert: ' mine' } })
+  project.change('three')
+  await project.openFile()
+  await new Promise((resolve) => setTimeout(resolve))
+  expect((await project.view()).state.doc.toString()).toBe('two mine')
+  expect(project.edited()).toBe(true)
+})
+
+it('a rename keeps the undo history of the open file', async () => {
+  const project = await open('a.md', 'one')
+  const view = await project.view()
+  view.dispatch({ changes: { from: 3, insert: ' mine' } })
+  ;(await project.element('[data-project-action="rename"]')).click()
+  const field = await project.element<HTMLInputElement>('.code-project-name input')
+  field.value = 'c.md'
+  field.dispatchEvent(new Event('input', { bubbles: true }))
+  field.form!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+  expect(await project.view('c.md')).toBe(view)
+  await vi.waitFor(() => expect(view.contentDOM.getAttribute('aria-label')).toBe('c.md'))
+  expect(undo(view)).toBe(true)
+  expect(view.state.doc.toString()).toBe('one')
+})
+
+it('a write the assistant stages is one undoable edit in the file’s own line ending', async () => {
+  const project = await open('a.txt', '\uFEFFone\r\ntwo')
+  const view = await project.view()
+  await project.project().read('a.txt')
+  await project.project().stage('a.txt', 'three\nfour')
+  flushSync()
+  expect(view.state.doc.line(2).text).toBe('four')
+  expect(project.project().active!.text).toBe('\uFEFFthree\r\nfour')
+  undo(view)
+  expect(project.project().active!.edited).toBe(false)
+})

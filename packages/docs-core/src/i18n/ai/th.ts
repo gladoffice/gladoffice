@@ -75,6 +75,7 @@ export const th = {
   aiSumInsertedChart: 'แทรกแผนภูมิ "{title}"',
   aiSumEditChart: 'แก้ไขแผนภูมิ',
   aiSumEditedChartData: 'แก้ไขข้อมูลแผนภูมิ',
+  aiSumSmartArt: 'แก้ไข SmartArt',
   aiSumSetHeader: 'อัปเดตหัวกระดาษ',
   aiSumSetFooter: 'อัปเดตท้ายกระดาษ',
   aiSumSetPageSetup: 'อัปเดตการตั้งค่าหน้าแล้ว',

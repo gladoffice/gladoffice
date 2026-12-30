@@ -246,12 +246,13 @@ describe('keys after the usability review', () => {
     await press('ArrowRight')
     now += 400
     await press('ArrowDown')
+    // the nudge is a long action, loaded on its first use
+    await vi.waitFor(() => expect(at(doc.layer.pixels, 12, 11)).toEqual([255, 0, 0, 255]), 10_000)
     expect(doc.history.steps.length).toBe(1)
-    expect(at(doc.layer.pixels, 12, 11)).toEqual([255, 0, 0, 255])
     // a second later a nudge is a step of its own
     now += 1500
     await press('ArrowRight')
-    expect(doc.history.steps.length).toBe(2)
+    await vi.waitFor(() => expect(doc.history.steps.length).toBe(2))
     await edit(() => doc.undo())
     expect(at(doc.layer.pixels, 12, 11)).toEqual([255, 0, 0, 255])
     await edit(() => doc.undo())

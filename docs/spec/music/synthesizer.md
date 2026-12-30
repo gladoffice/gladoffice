@@ -444,6 +444,44 @@ to F5 without a noise tick`).
 - Acceptance: `instrument and sound-effect fingerprints match the released baseline`, `a
 changed sound fails with the rule` (`tests/sound-fingerprints.test.ts`).
 
+### Stems
+
+A stem is one track alone, as it sounds in the mix (decision 2026-12-23).
+`scoreStems(doc, {muted?, to?, sampleRate?})` in `packages/music-core/src/synth/stems.ts`
+(`@gladoffice/music-core/stems`) gives the `tracks` that sound, the `length` every stem has
+and `render(index, progress?)`, which renders one of them; the caller holds one at a time.
+
+- **In a stem:** the track's level, pan, section mix and cut tails, its own share of the
+  reverb (the reverb is linear, so the shares add up to the shared one), and the master's
+  drive and level as plain gains.
+- **Not in a stem:** the compressor and the limiter. They act on the sum, so a share of them
+  belongs to no track, and stems without them can be mixed again. Nor the metronome, the
+  count-in or the reference recording: they are not tracks. Nothing else in the synthesizer
+  reaches from one track to another (there is no side chain).
+- **The sum.** With the compressor and the limiter off, the stems added up are the mix to
+  within −110 dBFS (32-bit float rounding). With them on, the sum less the drive and the
+  level, put through the master, is the finished mix to within −100 dBFS.
+- **Length.** Every stem starts at the first bar and lasts as long as a render of the mix:
+  the last tail of any track, muted ones included, and the reverb's decay. Tempo changes and
+  repeats come from the one arrangement of the whole score.
+- **Tracks.** A track that makes no sound in the mix has no stem: muted, silenced by another
+  track's solo, or without notes. `muted` lifts mute and solo from every track; a section's
+  own mute stays, as it is part of the piece. A drum kit on one track is one stem.
+- **Files** (`writeStems`, `packages/music-core/src/stem-files.ts`, the one loop of the editor and
+  the CLI). Each stem is rendered, handed to the encoder and let go before the next. Without a
+  limiter a stem can be louder than its file holds (some library pieces have one, a
+  solo piano or a choir written loud: up to +9 dBFS measured). Then all are written again at one lower gain, so their
+  balance stays, and the user is told by how many dB. A lossy format's limit is −3.5 dBTP, under
+  which its export changes no sample (`lossyHeadroom`).
+- Acceptance (`packages/music-core/tests/stems.test.ts`): `without the compressor and the
+limiter the stems add up to the mix`, `the stems added up and put through the master are the
+finished mix`, `every stem lasts as long as the mix, tail included, or up to the time asked
+for`, `muted tracks and those another solo silences are left out unless asked for`, `a track
+that plays nothing has no stem`, `a stem tells the share of it rendered`,
+  `stems that fit are written once, as they are`, `a stem too loud for its file lowers every stem
+alike`, `a stem for a lossy file keeps its samples through the encoder headroom`, `a song without
+a sounding track has no stems`.
+
 ### Incremental rendering
 
 `MusicRenderer` (in `music-core`, used by the editor's Worker) keeps rendered segments
@@ -456,6 +494,58 @@ its stored state before the span and goes on past the span's end until the detec
 state equals the stored one (it then stays equal, so the rest of the output is
 unchanged), or to the end. A change of tempo, length or reverb rebuilds the mix from the
 cached segments; a change of a master setting runs the master over the whole piece.
+
+### Sound measurements
+
+Decision, 2026-12-23: an agent judges the mix, not only the notes, from a few figures of the
+rendered score. `scoreMeter` (`packages/audio-core/src/score-sound.ts`) is the one core; the
+callers are `music_check {sound: true}` in the app and over MCP, and `music check --sound`.
+Nothing is rendered for them unless `sound` is asked for.
+
+- **What is measured**: the score from its start to its end, as `music render` writes it (the
+  fade of its last 20 ms, the tail after the end, the metronome and the reference recording are
+  not in it), with the mutes and solos as they are. Loudness is the Audio editor's meter
+  (BS.1770-4), the true peak the shared one (Annex 2).
+- **The figures**: `seconds`; `lufs` (integrated) and `truePeakDb` (dBTP), `null` for silence;
+  `tracks`, a list of `[id, level]`, loudest first: each track's loudness in LU against the mix
+  of the tracks, both before the reverb and the master, so the master's level does not move
+  them; `null` for a track that is not heard (muted, silenced by a solo, or without notes). The
+  gate leaves rests out: a track that plays seldom has its level while it plays.
+- **Sections**, in play order (a section the form plays twice is there twice): the section's
+  id, `bars` (first and last as played, as `music read --timeline` numbers them), `from` and
+  `to` in seconds, `lufs`, `tracks` (those with notes in it, against the section's own mix) and
+  `silences`: stretches of the mix under -60 dBFS for a second or more that start in it (or up
+  to 10 ms before it), with the section's own bar, the one the ops take. A section's loudness is
+  taken over its whole 100 ms steps; one under about half a second has none, nor its tracks
+  (`null`; "too short" in the lines).
+- **Cost**: a render where none is held, then a pass over the mix and one over every track, so it
+  grows with the length and the number of tracks. No time is given yet: it has to be taken for a
+  piece of three minutes at the processor's normal speed.
+- **Memory**: the CLI renders, meters and drops one track at a time (`renderScore`'s `hear`), so
+  it holds what `music render` holds and one track more, however many tracks there are; the meters
+  keep only the energy of each 100 ms.
+- **In the app** the render's Worker measures (`measureScore`), from the segments it holds for
+  playback: the page's thread stays free and nothing is rendered a second time. It waits for a render under way. Stop
+  ends the call at once, and the Worker finishes the figures for the next one; an edit ends the
+  measurement between two tracks, with an error that says so. An unchanged score's figures are
+  kept, by the player for the open score and by the CLI's process (an MCP session) for the
+  last score measured.
+
+Acceptance: `measureScore gives a tone of known level its loudness, true peak, levels, bars and
+silences`, `measureScore gives a silence that starts with a section to that section`,
+`measureScore lists the loudest track first, whatever the ids`, `renderScore hands scoreMeter one
+track at a time, for the figures measureScore gives`, `measureScore measures a rendered score, a muted track as not heard, and renders
+nothing twice`, `measureScore ends when its pause throws, and gives a score without sound no
+figures` (`packages/audio-core/tests/score-sound.test.ts`); `the render worker measures the
+render it holds, and stops when the score changes`
+(`apps/music/tests/render-worker.test.ts`); `measures a finished render in its Worker, and an
+unchanged score only once` and `Stop ends the wait and keeps the figures for the next call; a
+failed one starts again` (`player.test.ts`); `music_check with sound measures the rendered
+score, and one that cannot play says why` (`surface.test.ts`); `music_check with sound gives the
+rendered score in figures, and an unchanged score is not rendered again`
+(`packages/cli/tests/mcp-workflows-music.test.ts`); `music check --sound prints the figures as
+lines` and `music check --sound calls a section without a whole loudness block too short, not
+unheard` (`music.test.ts`).
 
 ### Metronome and count-in
 

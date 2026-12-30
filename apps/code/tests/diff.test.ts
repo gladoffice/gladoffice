@@ -48,6 +48,8 @@ window.matchMedia ??= ((query: string) => ({
   media: query,
   addListener() {},
   removeListener() {},
+  addEventListener() {},
+  removeEventListener() {},
 })) as never
 
 async function open(text: string, disk?: () => Promise<Uint8Array>, agentSessionId?: string) {
@@ -127,6 +129,26 @@ describe('Code & Text compare', () => {
     flushSync()
     expect(host.querySelector('.code-diff')).toBeNull()
     expect(host.querySelector<HTMLElement>('.code-body')!.style.display).toBe('')
+    handle.dispose()
+  })
+
+  it('the diff view follows the window across 720 px', async () => {
+    const narrow = Object.assign(new EventTarget(), { matches: false, media: '' })
+    const matchMedia = vi.spyOn(window, 'matchMedia').mockReturnValue(narrow as never)
+    const { host, handle, type } = await open('one\n')
+    type('two\n')
+    handle.compareWith!(file('one\n'))
+    flushSync()
+    const diff = await pane(host)
+    expect(diff.querySelectorAll('.cm-editor')).toHaveLength(2)
+    // a phone-width window: one column, then side by side again
+    narrow.matches = true
+    narrow.dispatchEvent(new Event('change'))
+    await vi.waitFor(() => expect(diff.querySelectorAll('.cm-editor')).toHaveLength(1))
+    narrow.matches = false
+    narrow.dispatchEvent(new Event('change'))
+    await vi.waitFor(() => expect(diff.querySelectorAll('.cm-editor')).toHaveLength(2))
+    matchMedia.mockRestore()
     handle.dispose()
   })
 

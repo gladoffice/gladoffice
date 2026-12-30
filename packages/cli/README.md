@@ -144,8 +144,10 @@ gladoffice music read song.gladmusic [--section a] --json    # summary + the sco
 gladoffice music read song.gladmusic --timeline --json       # each played bar's start second, meter and tempo
 gladoffice music apply song.gladmusic --ops ops.json [--dry-run] [--quiet] [--out copy.gladmusic]   # every op of the editor (`gladoffice guide music`)
 gladoffice music check song.gladmusic --json
+gladoffice music check song.gladmusic --sound   # rendered and measured too: LUFS, true peak, each track's level, silences
 gladoffice music conform song.gladmusic --anchors anchors.json [--pulse 0.25] [--apply] --json   # a bar plan that puts the film's hits on downbeats
 gladoffice music render song.gladmusic --out song.mp3 [--format wav|mp3|flac] [--bits 24] [--start 0 --end 30] [--tail]
+gladoffice music render song.gladmusic --out stems/song.wav --stems [--include-muted]   # every track as its own file ("song 01 Piano.wav", …), of one length, before the master compressor and limiter
 gladoffice music render song.gladmusic --out check.wav --reference take.wav [--mix score|both|reference]   # the reference recording (WAV or FLAC) at its offset and volume, or alone aligned to bar 1
 gladoffice music render song.gladmusic --out score.pdf [--format pdf|svg|png] [--no-accompaniment] [--allow-missing-fonts]   # the notation; png needs a local Chrome; a PDF refuses lyrics no font draws unless allowed
 gladoffice music harmonize song.gladmusic --section a [--bar 1 --to-bar 4] [--voice 1] --json   # chord suggestions, nothing written
@@ -164,6 +166,9 @@ gladoffice audio apply voice.wav --ops ops.json [--dry-run] [--quiet] [--out voi
 gladoffice audio check voice.wav [--target -16] --json
 gladoffice audio render voice.wav --out voice.mp3 [--format wav|flac|mp3] [--bits 24] [--bitrate 128]
 gladoffice tts --text "Hello." --out hello.wav [--voice af_maple] [--speed 1.2] [--captions hello.srt]   # offline speech (Chinese, English), files from GLADOFFICE_TTS_DIR or a checkout, word times in detail.words
+gladoffice transcribe talk.mp4 [--out talk.srt|vtt|ass|txt|json] [--lang auto|zh|en…] [--model base|small] [--traditional]   # speech to text on this device (Whisper), files from GLADOFFICE_STT_DIR or a checkout
+gladoffice subtitles read film.srt [--from 12] [--count 50] --json   # .srt, .vtt, .ass, .ssa, .sbv, .ttml, .lrc: cues with ids and times in seconds
+gladoffice subtitles apply film.srt --ops ops.json [--dry-run] [--out film.vtt]   # text and timing ops (`gladoffice guide subtitles`); then `subtitles check film.srt`
 gladoffice audio render talk.wav --out parts/talk.flac --labels   # one file per range label: "talk 01 Intro.flac"…
 gladoffice audio apply voice.wav --ops ops.json --out session.gladaudio [--folder]   # an Audio project: every track, clip and label, the sounds kept as they are
 gladoffice audio unpack session.gladaudio session-src.gladaudio   # and `audio pack <folder> <file.gladaudio>`: the folder form to keep in git
@@ -176,14 +181,16 @@ gladoffice svg insert-asset walk.svg --asset <id> [--out copy.svg]   # one group
 gladoffice svg insert-asset poster.glad --asset <id> [--id <image-id> | --page 0 --width 400 [--x 120 --y 80]]   # an SVG picture: into an image element, or a new picture (centred unless --x/--y place its top left)
 gladoffice svg export walk.svg --format png|webp|lottie|dotlottie --out walk.webp [--time 500] [--width 480 | --height 480 | --scale 2] [--background '#ffffff'|none] [--max-bytes 32768]   # a frame (local Chrome) or the animation
 gladoffice svg export walk.svg --format pdf --out walk.pdf [--time 500]   # a vector PDF page the artboard's size (no browser)
-gladoffice svg export walk.svg --format gif|mp4|webm|frames --out walk.gif [--fps 24] [--scale 2]   # the animation (local Chrome); frames: PNGs in a folder, or a .zip
-gladoffice convert walk.svg --to pdf|gif|mp4|zip   # the same exporters through convert (and the MCP convert tool)
+gladoffice svg export walk.svg --format gif|apng|animated-webp|mp4|webm|frames --out walk.gif [--fps 24] [--scale 2]   # the animation (local Chrome); APNG (.apng or .png) and animated WebP keep transparency; frames: PNGs in a folder, or a .zip
+gladoffice convert walk.svg --to pdf|gif|apng|mp4|zip   # the same exporters through convert (and the MCP convert tool)
+gladoffice convert walk.svg --to webp --animated   # the animation as an animated WebP (without --animated: one frame)
 gladoffice svg export walk.svg --format optimized --out walk.min.svg [--svgo '{"floatPrecision": 2, "plugins": {"removeTitle": true}}']   # a smaller plain SVG through SVGO, without the editor model (--svgo: JSON or a JSON file)
 gladoffice convert walk.svg --to svg [--svgo options.json]   # the same Optimized SVG through convert and export
 
 gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
 gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
 gladoffice text diff src/app.ts --from src/app.old.ts      # a unified diff from --from to the file
+gladoffice text list . [--path src]                         # a project folder as Code & Text lists it
 gladoffice svg apply walk.svg --ops ops.json --mode best-effort  # any apply: the valid ops apply, the rejected ones come back in detail.failures and detail.retry
 
 gladoffice inspect report.docx [--json]                     # hidden data by category: properties, comments, tracked changes, hidden sheets/slides/text, notes, picture metadata…
@@ -312,7 +319,10 @@ recalculate on open (`fullCalcOnLoad`), so Excel and GladOffice compute every re
 themselves; a batch of styles or metadata only keeps every stored result byte for byte
 (`docs/spec/editors/spreadsheet.md`, Formula results in the saved file). A program that
 reads values without a formula engine (openpyxl, pandas) sees no result for those formulas
-until a spreadsheet application saves the file again. The formulas a batch writes are
+until a spreadsheet application saves the file again. A brand-new workbook, one `create`
+makes or `convert` (or `sheet apply --out`) converts from another format, is the exception:
+each formula the local engine can compute stores its result (`engine_values` counts them),
+and `fullCalcOnLoad` is still set. The formulas a batch writes are
 checked with the engine: those it cannot calculate are listed in the `formulas_not_cached`
 warning. A workbook that calculates manually (`calcMode="manual"`) keeps its mode and gets
 the `manual_calculation` warning. A formula such as `=B2:B5*2` is saved as a dynamic array
@@ -376,6 +386,15 @@ keeping the imported files' own bytes, `check` adds the project reader's warning
 `join` and `addTrack` take a project as its mix. `audio unpack <file.gladaudio> <folder>` and
 `audio pack <folder> <file.gladaudio>` (MCP `audio_unpack`, `audio_pack`) turn one form into
 the other, the same bytes back.
+
+### Subtitles (`.srt`, `.vtt`, `.ass`, `.ssa`, `.sbv`, `.ttml`, `.lrc`)
+
+`subtitles read|apply|check` (`guide subtitles`: cues, timing; times in seconds) edit a subtitle
+file and leave everything the ops do not touch as it is, its encoding too. `subtitles apply --out`
+with another extension writes that format and warns (`subtitle_losses`) about what it cannot hold;
+`convert film.srt --to ass` turns every format into every other. `subtitles check` reports
+overlaps, flashes, reading speed, long lines and times that cannot be. MCP: `subtitles_read`,
+`subtitles_apply`, `subtitles_check`.
 
 #### Music with Claude Code or Codex
 
@@ -610,9 +629,9 @@ There is one tool per command verb, named `<command>_<verb>` (`docs_read`, `docs
 the deck tools and `live_status` / `live_connect`; each parameter comes from the command's
 own option list. Ops, cell lists, specs and Markdown are passed inline. The apply tools
 name no op (`guide <domain>` lists them by group) and the model reads a group's fields
-with the `guide` tool before its first op, so the tool list stays small: 72 tools and about
-92 KB with every library, 66 tools and about 84 KB in the npm package, which carries no
-template, picture, music or SVG asset library (measured 2026-12-25; `tests/readme-mcp-size.test.ts`
+with the `guide` tool before its first op, so the tool list stays small: 76 tools and about
+95 KB with every library, 70 tools and about 87 KB in the npm package, which carries no
+template, picture, music or SVG asset library (measured 2026-12-24; `tests/readme-mcp-size.test.ts`
 fails when these numbers go stale). Without a
 library its tools (`design_templates`, `design_pictures`, `music_library_search`,
 `music_library_open`) are not listed and the server's instructions say so (without the

@@ -37,6 +37,7 @@ import { FORMATS as PICTURE_FORMATS } from '../packages/image-editor/src/save-fo
 import { BATCH_TARGETS } from '../packages/image-editor/src/batch/batch'
 import { QUALITY_START } from '../packages/image-editor/src/codec'
 import { BITRATES, FORMATS as AUDIO_FORMATS } from '../apps/audio/src/formats'
+import { FORMATS as SUBTITLE_FORMATS } from '../apps/subtitles/src/formats'
 import { EXPORTS as SCENE_EXPORTS, FORMATS as SCENE_FORMATS } from '../apps/scene3d/src/formats'
 import { bookConverters } from '../packages/ebook/src/convert/index'
 import { videoFormats } from '../packages/viewer-video/src/formats'
@@ -104,7 +105,13 @@ const pictureTargets = (formats: readonly SaveFormat[]): Offer[] => [
  * a video export needs the browser's encoder, an animated WebP its WebP writer, probed when
  * the batch runs (10.7)
  */
-const VIDEO = { mp4: 'video-encoder', webm: 'video-encoder', webp: 'webp' } as const
+const VIDEO = {
+  mp4: 'video-encoder',
+  webm: 'video-encoder',
+  webp: 'webp',
+  // the SVG editor's, apart from the picture batch's still `webp`
+  'animated-webp': 'webp',
+} as const
 /**
  * the option group of each former dialog export (conversions.md 10.7), by kind; the groups'
  * choices and start values are `@gladoffice/platform/export-settings`
@@ -115,7 +122,7 @@ const OPTION_GROUPS: Partial<Record<EditorKind, Record<string, ExportOptionGroup
   slides: { jpeg: 'images', mp4: 'video', webm: 'video', gif: 'gif', apng: 'gif', webp: 'gif' },
   design: { jpeg: 'images', mp4: 'video', webm: 'video', gif: 'gif', apng: 'gif', webp: 'gif' },
   pdf: { jpeg: 'images' },
-  svg: { mp4: 'video', webm: 'video', gif: 'gif' },
+  svg: { mp4: 'video', webm: 'video', gif: 'gif', apng: 'gif', 'animated-webp': 'gif' },
 }
 /**
  * The PDF editor's Home › Combine files (Create PDF, apps/pdf add-files): a new PDF from
@@ -201,6 +208,7 @@ async function kindLists(): Promise<Record<EditorKind, Lists>> {
     ],
     // Export offers the same list as Save As
     audio: () => save(AUDIO_FORMATS, SOUND),
+    subtitles: () => save(SUBTITLE_FORMATS),
     ebook: (ext) => save(bookConverters(async () => ({}) as never, ext === 'cbz')),
     archive: () => save(Object.values(ARCHIVE_FORMATS)),
     // TrueType, or OpenType for CFF outlines: told by the file's name where it says

@@ -123,7 +123,10 @@ export async function layerExtraOp(
       const from = h.pick()
       h.needPixels(false)
       const label = h.name('layerName').replace('{n}', String(doc.layers.length + 1))
-      doc.addLayer(copySelected(doc.layers[from]!.pixels, doc.selection), label, 'layerViaCopy')
+      const source = doc.layers[from]!
+      const copy = doc.addLayer(copySelected(source.pixels, doc.selection), label, 'layerViaCopy')
+      // no selection: the whole layer, as the editor's Ctrl/⌘+J (Pixels outside the canvas)
+      if (!doc.selection && source.outside) copy.outside = source.outside
       doc.target = 'pixels'
       return `layer via copy: #${doc.active} from #${from}`
     }

@@ -34,16 +34,12 @@ import { hasSignature } from '@gladoffice/ooxml-repair/has-signature'
 import {
   type SaveFontsChoice,
   askChangedOnDisk,
+  askConfirm,
   askGesture,
   askSaveFormat,
   askSaveGesture,
 } from '../dialogs.svelte'
-import {
-  currentSaveFormat,
-  fontEmbedStateFrom,
-  needsFreshSaveGesture,
-  needsSaveFormatChoice,
-} from '../../save-intent'
+import { currentSaveFormat, needsFreshSaveGesture, needsSaveFormatChoice } from '../../save-intent'
 import { firstSaveStem } from '@gladoffice/platform/file-stem'
 import { fileNameFor } from '../../doc-name'
 import { scheduleIdle, whenInputRests } from '../../idle'
@@ -55,6 +51,7 @@ import { notify } from '../notices.svelte'
 import { contentDigest } from './editor'
 import { holdLocalVersions, keepVersion, replacedCopy } from './keep-version'
 import { notifyNotKept, refreshRecent } from './recent'
+import { askFontEmbedding, confirmReplacedFonts, replacedFontsOf } from './save-fonts'
 import { currentTabFormat, outgrownFor } from './tab-format'
 import { reopenTab } from './tabs'
 import { t } from '../../i18n/runtime.svelte'
@@ -222,42 +219,13 @@ export function serialize(
   })
 }
 
-/** the open font embedding requests (`font-embedding`), by request id */
-const fontRequests = new Map<string, { tabId: string; done(state?: FontEmbedState): void }>()
-
-/**
- * The tab's fonts and their embedding, for Save As's Embed fonts row
- * (docs/spec/font-embedding.md, 2): undefined when the editor has none, gives a malformed
- * answer or none within 30 s.
- */
-export function askFontEmbedding(tab: Tab): Promise<FontEmbedState | undefined> {
-  if (!tab.mounted || !tab.channel || tab.closed) return Promise.resolve(undefined)
-  const requestId = crypto.randomUUID()
-  return new Promise((resolve) => {
-    const done = (state?: FontEmbedState) => {
-      clearTimeout(timer)
-      fontRequests.delete(requestId)
-      resolve(state)
-    }
-    const timer = setTimeout(done, 30_000)
-    fontRequests.set(requestId, { tabId: tab.id, done })
-    tab.send({ type: 'font-embedding', requestId })
-  })
-}
-
-/** An editor's answer to `font-embedding`, checked: only the asking tab's counts. */
-export function fontEmbeddingAnswer(tab: Tab, requestId: string, state: unknown): void {
-  const request = fontRequests.get(requestId)
-  if (request?.tabId === tab.id) request.done(fontEmbedStateFrom(state))
-}
-
 const isNamed = (file: OfficeFile, ext: string) => file.name.toLowerCase().endsWith(ext)
 
 /**
  * Whether the recovery copy lacks what the tab's own file holds, so a plain Save would write
- * less over it: a sound's WAV without the tags its MP3, FLAC or Opus has, or the workbook of a
- * JSON, CSV or TSV file, which no longer knows the file's own values, nor the rows that did not
- * fit a sheet (docs/spec/shell.md, Restore).
+ * less over it: a sound's WAV without the tags its MP3, FLAC or Opus has, or the workbook of a JSON,
+ * CSV or TSV file, which no longer knows the file's own values, nor the rows that did not fit a
+ * sheet (docs/spec/shell.md, Restore).
  */
 const lacksOwn = (own: OfficeFile, copy: OfficeFile): boolean =>
   (isNamed(copy, '.wav') && !isNamed(own, '.wav') && !copy.keepsTags) ||
@@ -627,10 +595,13 @@ export async function saveTab(
     // the Embed fonts row of a format that embeds fonts (docs/spec/font-embedding.md, 2);
     // unchanged, or for an AI's save, the stored setting holds
     let fonts: FontEmbedSetting | undefined
+    // read once: the Embed fonts row and the replaced-fonts question share it
+    let fontState: Promise<FontEmbedState | undefined> | undefined
+    const readFonts = () => (fontState ??= askFontEmbedding(tab))
     const preselected = tab.saveFormats?.find((entry) => entry.id === options.preselect) ?? current
     const fontsChoice: SaveFontsChoice | undefined =
       !options.agent && tab.saveFormats?.some((entry) => entry.fonts)
-        ? { state: () => askFontEmbedding(tab), choose: (setting) => (fonts = setting) }
+        ? { state: readFonts, choose: (setting) => (fonts = setting) }
         : undefined
     // a first Save whose own type loses the macros (conversions.md, 11), or what Docs' converter
     // does not carry, says so, and an edited signed file that its signature ends (A signed file):
@@ -655,6 +626,19 @@ export async function saveTab(
             tileKind(tab.kind, tab.docKind),
           )
         : undefined
+    // the user's Save As names the fonts drawn here in another face before anything is
+    // written (docs/spec/font-embedding.md, 10); the workspace control's `format` never asks.
+    // The PDF editor's plain Save asks too, as it is how a PDF is usually written, but once
+    // per set of fonts in the session.
+    const plainAsks = !saveAs && tab.kind === 'pdf'
+    if ((saveAs || plainAsks) && !viewer && !options.agent && !options.format) {
+      const fallen = await replacedFontsOf(tab, (format ?? current)?.id, readFonts)
+      const key = fallen.map((font) => font.family).join('\n')
+      if (!plainAsks || key !== tab.fontsAgreed) {
+        if (!(await confirmReplacedFonts(fallen))) return false
+        if (plainAsks) tab.fontsAgreed = key
+      }
+    }
     // a save in a git folder is a version there, maybe with a note (git-folder.md); a plain
     // Save plans it now, any save commits where it went
     const git = !viewer && platform.gitFolder ? await import('../../git-folder/shell') : undefined
@@ -778,7 +762,17 @@ export async function saveTab(
           ...(obsolete.length ? { obsolete: obsolete.map((old) => old.file) } : {}),
           ...(target ? { extensions: target.extensions } : {}),
           // a package written as a folder (docs/spec/gladdoc.md, Folder form)
-          ...(target?.folder ? { folder: true } : {}),
+          ...(target?.folder
+            ? {
+                folder: true,
+                // the picked folder holds a package of that name: asked, as a file picker asks
+                replaceFolder: (name: string) =>
+                  askConfirm({
+                    message: t('replaceFolderConfirm', { name }),
+                    confirm: t('replaceFolder'),
+                  }),
+              }
+            : {}),
           ...(git && !copy ? { onEntries: (written) => (entries = written) } : {}),
           // a copy's dialog starts beside the tab's own file (docs/spec/desktop.md)
           ...(copy ? { startFrom: tab.file?.id ?? file.id } : {}),

@@ -16,7 +16,8 @@ const GROUPS = {
   content: (name: string) => name === 'gladoffice-templates' || name === 'gladoffice-fonts',
   /**
    * the converter, OCR, Remove Background (with the AI fill model), the shared onnxruntime-web
-   * runtime and speech's model, voices and data, stored on first use
+   * runtime, speech's model, voices and data, and the models downloaded on their own (Smart
+   * Denoise, Colorize, speech to text), stored on first use
    */
   tools: (name: string) =>
     [
@@ -25,6 +26,7 @@ const GROUPS = {
       'gladoffice-cutout',
       'gladoffice-ort',
       'gladoffice-tts',
+      'gladoffice-models',
     ].includes(name),
 }
 type StorageGroup = keyof typeof GROUPS

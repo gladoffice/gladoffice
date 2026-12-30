@@ -300,6 +300,8 @@ export default {
   'Pictures without alt text: {list}': '缺少替代文字的图片：{list}',
   'Picture|missing alt text': '图片',
   '{count} more|missing alt text': '另有{count}张',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    '无法在此PowerPoint文件中保存“循环放映，按Esc键退出”和“放映时不加动画”设置',
   '{count} elements could not be exported to PowerPoint': '有{count}个元素无法导出到PowerPoint',
   'Show or hide the page strip': '显示或隐藏页面栏',
   'Undo / redo': '撤销 / 重做',
@@ -1155,7 +1157,14 @@ export default {
   'Remove background': '去背景（抠图）',
   'Edit image': '编辑图片',
   SmartArt: 'SmartArt',
-  'Vertical List': '垂直列表',
+  'Basic Block List': '基本块列表',
+  'Vertical Bullet List': '垂直项目符号列表',
+  'Basic Chevron Process': '基本V形箭头流程',
+  'Basic Radial': '基本放射图',
+  'Add below': '在下方添加',
+  'Remove node': '删除节点',
+  Promote: '提升层级',
+  Demote: '降低层级',
   'Basic Process': '基本流程',
   'Basic Cycle': '基本循环',
   'Organization Chart': '组织结构图',
@@ -3317,4 +3326,31 @@ export default {
   'Notes from {time}': 'Notes from {time}',
   'The slide plays on a clock and waits for a click at each pause point.':
     'The slide plays on a clock and waits for a click at each pause point.',
+  // ── speech to text (docs/spec/stt.md, 4)
+  'Transcribe speech…': '转录语音…',
+  'Transcribe speech': '转录语音',
+  Transcribe: '转录',
+  'Detect automatically': '自动检测',
+  Model: '模型',
+  'Standard ({size})': '标准（{size}）',
+  'Better, slower ({size})': '效果更好，速度较慢（{size}）',
+  'Speech to text is not available in this build.': '此版本不支持语音转文字。',
+  'All speech': '全部语音',
+  'Closing this tab stops the transcription.': '关闭此标签页将停止转录。',
+  'The video changed while its speech was transcribed. Replace the captions anyway?':
+    '转录语音期间视频发生了更改。仍要替换字幕吗？',
+  'Replace the captions under this clip with the transcript?':
+    '要用转录文字替换此剪辑下方的字幕吗？',
+  'The sound to transcribe is longer than an hour.': '要转录的声音超过一小时。',
+  'The speech stays on this device.': '语音不会离开此设备。',
+  'Downloading the speech model… {percent}%': '正在下载语音模型…{percent}%',
+  'Transcribing… {percent}%': '正在转录…{percent}%',
+  'The speech could not be transcribed.': '无法转录语音。',
+  'No speech was heard in this video.': '此视频中未听到语音。',
+  'Replace the captions of this video with the transcript?': '要用转录文字替换此视频的字幕吗？',
+  '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
+    '{count, plural, other {已转录#条字幕}}',
+  'These fonts aren’t available here and will be replaced: {fonts}':
+    '以下字体在此设备上不可用，将被替换：{fonts}',
+  'a similar font': '相似字体',
 } satisfies Record<keyof typeof en, string>

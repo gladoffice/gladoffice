@@ -14,6 +14,7 @@ import { createAgentAttachmentRegistry } from '@gladoffice/ai-web/agent-attachme
 import { parseMusicFile } from '@gladoffice/music-core'
 import { writeWav } from '@gladoffice/audio-core'
 import { mountEditor } from '../src/index'
+import { Player } from '../src/player.svelte'
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
 
 // the conversion-matrix ABC, read from the e2e fixtures (no import leaves the workspace)
@@ -190,7 +191,7 @@ describe('music agent surface', () => {
     const { run, handle, context } = await open()
     context.onEdit = vi.fn()
     const edit = (pitch: string) =>
-      run('edit', [
+      run(`edit ${pitch}`, [
         {
           name: 'music_apply',
           input: { ops: [{ op: 'set_note', section: 'a', bar: 1, note: 1, pitch }] },
@@ -689,6 +690,77 @@ describe('music agent surface', () => {
     }
   })
 
+  it("the editor's agent forgets a transcription's answer when its run ends", async () => {
+    // Codex r3, 2026-12-04: a denied transcription's entry stayed until the editor closed
+    const { handle, agent, value, run, op } = await withTake(() => sungWav([67, 69, 71, 72]))
+    try {
+      value(await agent.beginRun({ runId: 'asked', attachmentIds: ['take'] }))
+      value(
+        await agent.assess!({
+          runId: 'asked',
+          call: { id: 'ask', name: 'music_apply', input: { ops: [op(1)] } },
+        }),
+      )
+      value(await agent.endRun({ runId: 'asked' }))
+      await run('edit', [
+        { name: 'music_apply', input: { ops: [{ op: 'setMeta', title: 'Edited' }] } },
+      ])
+      value(await agent.beginRun({ runId: 'hum', attachmentIds: ['take'] }))
+      const result = value(
+        await agent.execute({
+          runId: 'hum',
+          call: { id: 'go', name: 'music_apply', input: { ops: [op(1)] } },
+        }),
+      )
+      expect(result.isError, result.output).toBeFalsy()
+    } finally {
+      handle.dispose()
+    }
+  })
+
+  it("the editor's agent reports a transcription as one record", async () => {
+    const { handle, agent, value, send } = await withTake(() => sungWav([67, 69, 71, 72]))
+    try {
+      await agent.inspect({})
+      value(await agent.beginRun({ runId: 'hum', attachmentIds: ['take'] }))
+      const result = await send(1)
+      expect(result.isError, result.output).toBeFalsy()
+      const { summary } = JSON.parse(result.output) as { summary: string[] }
+      // as the command line: the caller's one op, not the paste it stands for
+      expect(summary).toHaveLength(1)
+      expect(summary[0]).toMatch(/^transcribeAudio: /)
+    } finally {
+      handle.dispose()
+    }
+  })
+
+  it("the editor's agent names the first op sent alone in a batch, as the command line does", async () => {
+    const { handle, agent, value } = await open('transcribe', { requestAgent: vi.fn() })
+    try {
+      await agent.inspect({})
+      value(await agent.beginRun({ runId: 'mixed', attachmentIds: [] }))
+      const take = { op: 'transcribeAudio', file: 'attachment:0', section: 'a', bar: 1 }
+      const result = value(
+        await agent.execute({
+          runId: 'mixed',
+          call: {
+            id: 'both',
+            name: 'music_apply',
+            input: { ops: [{ op: 'importScore', file: 'attachment:0' }, take] },
+          },
+        }),
+      )
+      expect(result.isError).toBe(true)
+      expect(JSON.parse(result.output).failure).toMatchObject({
+        index: 0,
+        op: 'importScore',
+        error: 'Send importScore alone with a score file.',
+      })
+    } finally {
+      handle.dispose()
+    }
+  })
+
   it("the editor's agent does not write a take over a score edited while it was read", async () => {
     let edit: () => Promise<unknown> = async () => {}
     const { handle, agent, value, score, run, op } = await withTake(async () => {
@@ -806,6 +878,28 @@ describe('music agent surface', () => {
     expect(missing!.output).toContain('unknown section "nope"')
     expect(await score()).toEqual(before)
     expect(context.onDirty).not.toHaveBeenCalledWith(true)
+    handle.dispose()
+  })
+
+  it('music_check with sound measures the rendered score, and one that cannot play says why', async () => {
+    const { run, handle, score } = await open()
+    const before = await score()
+    const figures = { lufs: -15.2 }
+    const measure = vi.spyOn(Player.prototype, 'measure').mockResolvedValueOnce(figures as never)
+    const [plain, sound] = await run('sound', [
+      { name: 'music_check', input: {} },
+      { name: 'music_check', input: { sound: true } },
+    ])
+    expect(JSON.parse(plain!.output)).toEqual({ issues: [] })
+    expect(JSON.parse(sound!.output)).toEqual({ issues: [], sound: figures })
+    expect(measure).toHaveBeenCalledTimes(1)
+    expect(sound!.mutated).toBeUndefined()
+    measure.mockRejectedValueOnce(new Error('no sound'))
+    const [failed] = await run('again', [{ name: 'music_check', input: { sound: true } }])
+    expect(failed!.isError).toBe(true)
+    expect(JSON.parse(failed!.output)).toEqual({ issues: [], soundError: 'no sound' })
+    expect(await score()).toEqual(before)
+    measure.mockRestore()
     handle.dispose()
   })
 

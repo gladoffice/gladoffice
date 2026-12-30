@@ -11,7 +11,13 @@ import { PNG } from 'pngjs'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { encodeTga } from '@gladoffice/image-editor/formats/tga'
 import { parseMusicFile } from '@gladoffice/music-core'
-import { ROUTES } from '../src/commands/convert'
+import {
+  convertText,
+  plainText,
+  readDocument,
+  type SubtitleFormat,
+} from '@gladoffice/subtitles-core/document'
+import { ROUTES, SUBTITLES } from '../src/commands/convert'
 import { DATA_EXPORTS } from '../src/exports/data-routes'
 import { DESIGN_EXPORTS } from '../src/exports/design-routes'
 import { PDF_EXPORTS } from '../src/exports/pdf-routes'
@@ -44,6 +50,7 @@ const repo = (path: string) => join(REPO, path)
  * file: fixtures stay text in git)
  */
 const MATRIX_GLAD = join(tempDir(), 'matrix.glad')
+const MATRIX_AI = join(tempDir(), 'matrix.ai')
 /** the same page as a deck and as a website, for the handouts and Astro rows */
 const MATRIX_DECK_GLAD = join(tempDir(), 'matrix-deck.glad')
 const MATRIX_SITE_GLAD = join(tempDir(), 'matrix-site.glad')
@@ -347,6 +354,19 @@ const ROWS: Row[] = [
       expect(x.cells).toMatchObject({ A1: 'Conversion Matrix', A4: 'Widget', B4: '42' })
     },
   },
+  // an .ai saved with "Create PDF Compatible File" is a PDF: the matrix PDF under that name
+  ...[fx('matrix.pdf'), MATRIX_AI].map((source) => ({
+    source,
+    to: 'svg',
+    check: (out: string, detail: Record<string, unknown>) => {
+      const svg = text(out)
+      expect(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"')).toBe(true)
+      // the title stays text (Helvetica draws as Liberation Sans) and the picture comes along
+      expect(xmlText(svg)).toContain('Conversion Matrix')
+      expect(svg).toContain('href="data:image/png;base64,')
+      expect(detail).toMatchObject({ page: 1, pages: 2 })
+    },
+  })),
   ...['csv', 'xls', 'xlsb', 'ods'].map((ext) => ({
     source: fx(`matrix.${ext}`),
     to: 'xlsx',
@@ -1004,6 +1024,18 @@ const ROWS: Row[] = [
       for (const [, png] of files) expect(strFromU8(png.subarray(1, 4))).toBe('PNG')
     },
   },
+  // a deck as a Remotion project, under the dialog's name (docs/spec/video.md, 13)
+  ...(['glad', 'pptx', 'pptm', 'ppsx', 'potx'] as const).map((from): Row => ({
+    source: from === 'glad' ? MATRIX_DECK_GLAD : DECK,
+    ...(from === 'glad' || from === 'pptx' ? {} : { alias: from, deckForm: true as const }),
+    to: 'remotion',
+    browser: true,
+    check: (out, detail) => {
+      expect(detail.format).toContain('Remotion project')
+      const files = zip(out.replace(/\.remotion$/, '-remotion.zip'))
+      expect(Object.keys(files)).toContain('package.json')
+    },
+  })),
   // Slides' project file, in Node (conversions.md, Headless exports, Designs and decks)
   ...(['pptx', 'pptm', 'ppsx', 'potx'] as const).map((form): Row => ({
     source: DECK,
@@ -1048,7 +1080,7 @@ const ROWS: Row[] = [
     to: 'remotion',
     browser: true,
     check: (out, detail) => {
-      expect(detail.format).toBe('Remotion project (zip)')
+      expect(detail.format).toContain('Remotion project (zip)')
       const files = zip(out.replace(/\.remotion$/, '-remotion.zip'))
       expect(strFromU8(files['package.json']!)).toContain('"remotion"')
       expect(Object.keys(files)).toContain('README.md')
@@ -1159,9 +1191,9 @@ const ROWS: Row[] = [
 const routeOf = (row: { source: string; alias?: string; to: string }) =>
   `${row.alias ?? /\.([^.]+)$/.exec(row.source)![1]!}→${row.to}`
 
-let dir: string
+const dir = tempDir()
 beforeAll(async () => {
-  dir = tempDir()
+  copyFileSync(fx('matrix.pdf'), MATRIX_AI)
   const design = JSON.parse(text(fx('matrix.glad.json')))
   await writeGladFile(MATRIX_GLAD, design)
   await writeGladFile(MATRIX_DECK_GLAD, { ...design, kind: 'deck' })
@@ -1173,6 +1205,11 @@ beforeAll(async () => {
   })
   const sfnt = new Uint8Array(readFileSync(CARLITO))
   writeFileSync(FONTS.woff!, storedWoff(sfnt))
+  for (const to of [...SUBTITLES, 'dfxp'] as (SubtitleFormat | 'dfxp')[])
+    writeFileSync(
+      join(dir, `subtitles.${to}`),
+      convertText(text(fx('matrix.srt')), 'srt', to === 'dfxp' ? 'ttml' : to).text,
+    )
   writeFileSync(FONTS.woff2!, await sfntToWoff2(sfnt))
   writeFileSync(FONTS.ttc!, fontCollection(sfnt))
   writeFileSync(FONTS.otc!, fontCollection(sfnt))
@@ -1185,6 +1222,23 @@ beforeAll(async () => {
   await ensureDom()
 })
 
+/** every subtitle format from every other: the SRT fixture's two cues, their times and italic */
+const SUBTITLE_ROWS: Row[] = [...SUBTITLES, 'dfxp'].flatMap((from) =>
+  SUBTITLES.filter((to) => to !== from && !`${from} ${to}`.match(/^(?:srt vtt|vtt srt)$/)).map(
+    (to) => ({
+      source: join(dir, `subtitles.${from}`),
+      to,
+      check: (out, detail) => {
+        const doc = readDocument(text(out), to as SubtitleFormat)
+        expect(detail.cues).toBe(2)
+        expect(doc.cues.map((cue) => cue.start)).toEqual([1000, 4000])
+        expect(plainText(doc.format, doc.cues[0]!.text)).toBe('Conversion Matrix & subtitles')
+      },
+    }),
+  ),
+)
+ROWS.push(...SUBTITLE_ROWS)
+
 describe('conversion matrix (gladoffice convert)', () => {
   it('every ROUTES pair has a row', () => {
     const all = [ROUTES, DESIGN_EXPORTS.routes, PDF_EXPORTS.routes, DATA_EXPORTS.routes].flatMap(
@@ -1193,9 +1247,9 @@ describe('conversion matrix (gladoffice convert)', () => {
     expect(new Set(ROWS.map(routeOf))).toEqual(new Set(all))
   })
 
-  it.each(ROWS.map((row) => [routeOf(row), row] as const))(
+  it.each(ROWS.map((row, i) => [routeOf(row), row, i] as const))(
     '%s',
-    async (route, row) => {
+    async (route, row, i) => {
       if (row.browser && !findBrowser()) return
       let source = row.source
       if (row.deckForm)
@@ -1204,7 +1258,8 @@ describe('conversion matrix (gladoffice convert)', () => {
         source = join(dir, `${route.replace('→', '-to-')}.${row.alias}`)
         copyFileSync(row.source, source)
       }
-      const out = join(dir, `${route.replace('→', '-to-')}-out.${row.to}`)
+      // two rows may take one route
+      const out = join(dir, `${route.replace('→', '-to-')}-${i}-out.${row.to}`)
       const r = await run(
         ['convert', source, '--to', row.to, '--out', out, ...(row.args ?? []), '--json'],
         { cwd: dir },

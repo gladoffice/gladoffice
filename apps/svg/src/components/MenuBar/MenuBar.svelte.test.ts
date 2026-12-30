@@ -231,4 +231,39 @@ describe('the menu bar', () => {
     editor.document.undo()
     expect(editor.document.project.nodes[groupId!]).toMatchObject({ clip: true })
   })
+
+  it('the Edit menu makes and releases an opacity mask', () => {
+    const editor = new Editor()
+    editor.document.replaceProject(
+      makeProject({ bones: [], nodes: [rect('a', {}), rect('b', { x: 20 })] }),
+      true,
+    )
+    editor.selection.select(['a', 'b'])
+    const view = render(MenuBar, {
+      context: editorContext(editor),
+      props: { onImportLottie: () => {} },
+    })
+    const item = (name: string) =>
+      [...view.container.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find(
+        (button) => button.textContent?.trim() === name,
+      )!
+    view.getByRole('button', { name: 'Edit' }).click()
+    flushSync()
+    expect(item('Release Opacity Mask').disabled).toBe(true)
+    item('Make Opacity Mask').click()
+    flushSync()
+    const [groupId] = editor.selection.selectedIds
+    expect(editor.document.project.nodes[groupId!]).toMatchObject({
+      type: 'group',
+      mask: 'luminance',
+      children: ['a', 'b'],
+    })
+    view.getByRole('button', { name: 'Edit' }).click()
+    flushSync()
+    item('Release Opacity Mask').click()
+    flushSync()
+    expect(editor.document.project.nodes[groupId!]).not.toHaveProperty('mask')
+    editor.document.undo()
+    expect(editor.document.project.nodes[groupId!]).toMatchObject({ mask: 'luminance' })
+  })
 })

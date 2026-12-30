@@ -9,7 +9,7 @@ import { sha256Hex } from './sha256'
 import { changedOnDisk } from './write-guard'
 
 /** the manifests a package's reader starts from: written after every file they name */
-const MANIFESTS = ['document.json', 'workbook.json']
+const MANIFESTS = ['document.json', 'workbook.json', 'image.json']
 
 /** `mimetype` first, the manifests last, the rest by name */
 export function writeOrder(names: Iterable<string>): string[] {

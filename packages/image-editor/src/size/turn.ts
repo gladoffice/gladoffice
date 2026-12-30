@@ -6,6 +6,7 @@ import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
 import type { Pixels } from '../pixels'
 import type { Affine } from '../text/affine'
+import { splitWhole, wholeLayer } from '../whole'
 import { resizeMapped } from './map-texts'
 
 export type Turn = 'left' | 'right' | 'half' | 'flipH' | 'flipV'
@@ -61,10 +62,11 @@ export function turnPixels(p: Pixels, turn: Turn): Pixels {
 /** every layer and mask of `doc` (and its selection) turned or mirrored, as one undo step named `label` */
 export function turnImage(doc: PictureDoc, turn: Turn, label: Key = LABELS[turn]): void {
   const side = turn === 'left' || turn === 'right'
-  const selection =
-    doc.selection &&
-    turnInto(doc.selection, new Uint8Array(doc.selection.length), doc.width, doc.height, turn)
   const { width: w, height: h } = doc
+  const selection =
+    doc.selection && turnInto(doc.selection, new Uint8Array(doc.selection.length), w, h, turn)
+  const masks = new Set(doc.layers.flatMap((l) => (l.mask ? [l.mask] : [])))
+  const [nw, nh] = side ? [h, w] : [w, h]
   const maps: Record<Turn, Affine> = {
     right: [0, 1, -1, 0, h, 0],
     left: [0, -1, 1, 0, 0, w],
@@ -74,9 +76,23 @@ export function turnImage(doc: PictureDoc, turn: Turn, label: Key = LABELS[turn]
   }
   resizeMapped(
     doc,
-    side ? h : w,
-    side ? w : h,
-    (p) => turnPixels(p, turn),
+    nw,
+    nh,
+    (p, layer) => {
+      if (!layer.outside) return turnPixels(p, turn)
+      // the layer with its pixels outside the canvas, turned about the canvas
+      const fill = masks.has(layer) ? 255 : 0
+      const { x, y, pixels } = wholeLayer(layer, fill)
+      const [W, H] = [pixels.width, pixels.height]
+      const at = {
+        right: [h - y - H, x],
+        left: [y, w - x - W],
+        half: [w - x - W, h - y - H],
+        flipH: [w - x - W, y],
+        flipV: [x, h - y - H],
+      }[turn]
+      return splitWhole({ x: at[0]!, y: at[1]!, pixels: turnPixels(pixels, turn) }, nw, nh, fill)
+    },
     label,
     maps[turn],
     selection,

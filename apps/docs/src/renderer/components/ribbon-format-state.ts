@@ -15,7 +15,10 @@ import {
   selectedSizeMixed,
 } from '@gladoffice/docs-core/editor/text-style-resolve'
 import { textHasCjk } from '@gladoffice/docs-core/line-metrics'
+import { selectedSmartArt } from '@gladoffice/docs-core/editor/smartart-pick'
 import { cachedByDoc } from '../doc-cache'
+
+type SelectedSmartArt = NonNullable<ReturnType<typeof selectedSmartArt>>
 
 /**
  * Snapshot of every editor-state read the ribbon (and its tabs) shows at render
@@ -49,6 +52,8 @@ export interface RibbonFormatState {
   /** document position of the selected picture: per-picture UI state keys on it */
   imageKey: number | null
   textboxSelected: boolean
+  /** the selected SmartArt block and the node its panel acts on (docs/spec/smartart.md) */
+  smartArt: SelectedSmartArt | null
   shapeFill: string | null
   shapeBorderColor: string | null
   shapePrst: string | null
@@ -125,6 +130,7 @@ export const EMPTY_FORMAT_STATE: RibbonFormatState = {
   imageHasDocxIndex: false,
   imageKey: null,
   textboxSelected: false,
+  smartArt: null,
   shapeFill: null,
   shapeBorderColor: null,
   shapePrst: null,
@@ -328,6 +334,7 @@ export function computeFormatState(
     imageHasDocxIndex: protAttrs.docxIndex != null,
     imageKey: imageSelected ? pictureEditor.state.selection.from : null,
     textboxSelected: Array.isArray(protAttrs.textboxes) && protAttrs.textboxes.length > 0,
+    smartArt: sub ? null : selectedSmartArt(editor.state),
     shapeFill: Array.isArray(protAttrs.textboxes)
       ? str((protAttrs.textboxes[0] as { fill?: string } | undefined)?.fill)
       : null,

@@ -8,6 +8,7 @@ import { applied, type FilterDef, type FilterValues } from './def'
 import { isPlatformCancellation } from '@gladoffice/platform'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import type { Layer } from '../pixels'
+import { filterWhole } from '../outside'
 import { Session } from '../adjust/session.svelte'
 import type { AdjustSession } from '../adjust/registry'
 import { lateText } from '../late/strings.svelte'
@@ -49,8 +50,10 @@ async function runOnLayer(
   try {
     say(0)
     await nextPaint()
-    const result = await smartFiltered(def, values, layer.pixels, signal, say)
-    session.ok((_, dst) => dst.data.set(result.data))
+    // no selection: the filter runs on the whole layer, its pixels outside the canvas too
+    const whole = session.surface.selection ? null : filterWhole(ctx.doc, layer, def, values)
+    const result = await smartFiltered(def, values, whole?.pixels ?? layer.pixels, signal, say)
+    session.ok((_, dst) => dst.data.set(result.data), whole)
     remember(ctx, def, values)
   } catch (error) {
     if (!isPlatformCancellation(error)) throw error

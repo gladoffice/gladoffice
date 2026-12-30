@@ -74,6 +74,7 @@ export const zh = {
   aiSumInsertedChart: '插入图表“{title}”',
   aiSumEditChart: '编辑图表',
   aiSumEditedChartData: '编辑图表数据',
+  aiSumSmartArt: '编辑SmartArt',
   aiSumSetHeader: '更新页眉',
   aiSumSetFooter: '更新页脚',
   aiSumSetPageSetup: '更新页面设置',

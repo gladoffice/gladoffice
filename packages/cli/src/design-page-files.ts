@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Export dialog's file exports on the CLI's design page (docs/spec/conversions.md,
-// Headless exports): PDF, page pictures, PowerPoint, HTML, SVG, Word, Slides' handouts and
-// the Astro project, each the app's own
+// Headless exports): PDF, page pictures, PowerPoint, HTML, SVG, Word, Slides' handouts, the
+// Astro project and the Remotion project, each the app's own
 // function (packages/artboard/src/export/), run by exports/design.ts through the headless
 // export (design-page-export.ts, formats/headless-export.ts).
 import type { ArtboardDocument } from '@gladoffice/artboard/types'
 import { exportPdf } from '@gladoffice/artboard/export/pdf'
 import { exportDocx } from '@gladoffice/artboard/export/docx'
 import { exportHandouts } from '@gladoffice/artboard/export/handouts'
+import { exportRemotion } from '@gladoffice/artboard/export/remotion/index'
 import { shownPages } from '@gladoffice/artboard/export/print'
 import {
   astroExport,
@@ -15,7 +16,6 @@ import {
   pagesZip,
   svgExport,
 } from '@gladoffice/artboard/export/dialog-exports'
-import { exportRemotion } from '@gladoffice/artboard/export/remotion/index'
 import { pptxDocument } from '@gladoffice/artboard/export/pptx-pages'
 import { toPptx } from '@gladoffice/artboard/export/pptx-file'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
@@ -148,16 +148,16 @@ async function exportAstroFile(doc: ArtboardDocument, o: { name: string }) {
   return { bytes: await keep(out.blob), missingFonts: missing }
 }
 
-/** A video as a Remotion project (a ZIP): what it leaves out, the fonts it does not carry. */
+/** A video or deck as a Remotion project (a ZIP); what it leaves out and the fonts it does not carry. */
 async function exportRemotionFile(doc: ArtboardDocument) {
   begin()
   exportProgress(0, 1)
-  const { blob, leftOut, missingFonts } = await exportRemotion(doc)
+  const out = await exportRemotion(doc)
   exportProgress(1, 1)
   return {
-    bytes: await keep(blob),
-    missingFonts,
-    leftOut: leftOut.map(({ name, what }) => ({ name, what })),
+    bytes: await keep(out.blob),
+    leftOut: out.leftOut.map((l) => ({ name: l.name, what: l.what })),
+    missingFonts: out.missingFonts,
   }
 }
 

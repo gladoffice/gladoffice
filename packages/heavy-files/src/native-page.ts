@@ -15,11 +15,17 @@ type Call = { id: number; cmd: string; bytes: Uint8Array; meta: unknown }
 const release = (session: number) =>
   invokeNative('native_onnx_release', new Uint8Array(0), { session }).catch(() => {})
 
-export function serveNativeOnnx(worker: Worker): void {
+/**
+ * `cpu`: the worker's models run natively on the processor too, and keep values with their
+ * sessions (`NativeRunOptions.keep`), which an older app's runtime cannot
+ */
+export function serveNativeOnnx(worker: Worker, { cpu = false } = {}): void {
   const none = () => worker.postMessage({ type: NATIVE_HELLO, port: null })
   nativeCaps().then((caps) => {
-    // native on the CPU measured about WebAssembly's speed on these models: a GPU or nothing
-    if (!caps?.onnx?.providers.some((provider) => GPU_PROVIDERS.has(provider))) return none()
+    // native on the CPU measured about WebAssembly's speed on the other models: a GPU or nothing
+    if (!caps?.onnx) return none()
+    const { providers, keep } = caps.onnx
+    if (cpu ? !keep : !providers.some((provider) => GPU_PROVIDERS.has(provider))) return none()
     // the worker's open sessions: a terminated worker or a page that goes cannot release its
     // own, and each holds its model on the GPU (native-compute.md, The page's side)
     const open = new Set<number>()

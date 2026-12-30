@@ -301,6 +301,8 @@ export default {
   'Pictures without alt text: {list}': 'รูปภาพที่ไม่มีข้อความแสดงแทน: {list}',
   'Picture|missing alt text': 'รูปภาพ',
   '{count} more|missing alt text': 'อีก {count} รูป',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    'ไม่สามารถบันทึกการตั้งค่า “เล่นวนจนกด Esc” และ “แสดงโดยไม่มีแอนิเมชัน” ในไฟล์ PowerPoint นี้ได้',
   '{count} elements could not be exported to PowerPoint':
     'ส่งออกองค์ประกอบ {count} รายการไปยัง PowerPoint ไม่ได้',
   'Show or hide the page strip': 'แสดงหรือซ่อนแถบหน้า',
@@ -1161,7 +1163,14 @@ export default {
   'Remove background': 'เอาพื้นหลังออก',
   'Edit image': 'แก้ไขรูปภาพ',
   SmartArt: 'SmartArt',
-  'Vertical List': 'รายการแนวตั้ง',
+  'Basic Block List': 'รายการบล็อกพื้นฐาน',
+  'Vertical Bullet List': 'รายการหัวข้อย่อยแนวตั้ง',
+  'Basic Chevron Process': 'กระบวนการแบบบั้งพื้นฐาน',
+  'Basic Radial': 'แผนภาพรัศมีพื้นฐาน',
+  'Add below': 'เพิ่มด้านล่าง',
+  'Remove node': 'ลบโหนด',
+  Promote: 'เลื่อนระดับขึ้น',
+  Demote: 'เลื่อนระดับลง',
   'Basic Process': 'กระบวนการพื้นฐาน',
   'Basic Cycle': 'วงจรพื้นฐาน',
   'Organization Chart': 'ผังองค์กร',
@@ -3392,4 +3401,33 @@ export default {
   'Notes from {time}': 'Notes from {time}',
   'The slide plays on a clock and waits for a click at each pause point.':
     'The slide plays on a clock and waits for a click at each pause point.',
+  // ── speech to text (docs/spec/stt.md, 4)
+  'Transcribe speech…': 'ถอดเสียงพูด…',
+  'Transcribe speech': 'ถอดเสียงพูด',
+  Transcribe: 'ถอดเสียง',
+  'Detect automatically': 'ตรวจหาโดยอัตโนมัติ',
+  Model: 'โมเดล',
+  'Standard ({size})': 'มาตรฐาน ({size})',
+  'Better, slower ({size})': 'ดีกว่า แต่ช้ากว่า ({size})',
+  'Speech to text is not available in this build.':
+    'การแปลงเสียงพูดเป็นข้อความไม่พร้อมใช้งานในรุ่นนี้',
+  'All speech': 'เสียงพูดทั้งหมด',
+  'Closing this tab stops the transcription.': 'การปิดแท็บนี้จะหยุดการถอดเสียง',
+  'The video changed while its speech was transcribed. Replace the captions anyway?':
+    'วิดีโอเปลี่ยนไประหว่างถอดเสียงพูด ต้องการแทนที่คำบรรยายต่อไปหรือไม่',
+  'Replace the captions under this clip with the transcript?':
+    'แทนที่คำบรรยายใต้คลิปนี้ด้วยบทถอดความหรือไม่',
+  'The sound to transcribe is longer than an hour.': 'เสียงที่จะถอดความยาวเกินหนึ่งชั่วโมง',
+  'The speech stays on this device.': 'เสียงพูดจะอยู่ในอุปกรณ์นี้เท่านั้น',
+  'Downloading the speech model… {percent}%': 'กำลังดาวน์โหลดโมเดลเสียงพูด… {percent}%',
+  'Transcribing… {percent}%': 'กำลังถอดเสียง… {percent}%',
+  'The speech could not be transcribed.': 'ถอดเสียงพูดไม่สำเร็จ',
+  'No speech was heard in this video.': 'ไม่พบเสียงพูดในวิดีโอนี้',
+  'Replace the captions of this video with the transcript?':
+    'แทนที่คำบรรยายของวิดีโอนี้ด้วยบทถอดความหรือไม่',
+  '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
+    '{count, plural, other {ถอดเป็นคำบรรยายแล้ว # รายการ}}',
+  'These fonts aren’t available here and will be replaced: {fonts}':
+    'แบบอักษรเหล่านี้ไม่มีให้ใช้ที่นี่และจะถูกแทนที่: {fonts}',
+  'a similar font': 'แบบอักษรที่คล้ายกัน',
 } satisfies Record<keyof typeof en, string>

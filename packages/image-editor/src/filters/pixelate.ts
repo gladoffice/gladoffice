@@ -9,6 +9,7 @@ export default defineFilter({
   name: 'pixelate',
   defaults: () => ({ cellSize: 10 }),
   fields: [{ key: 'cellSize', kind: 'range', min: 2, max: 200, px: true }],
+  grid: (values) => Math.round(within(values.cellSize, 2, 200)),
   render: (values) => (src, dst) => {
     const cell = Math.round(within(values.cellSize, 2, 200))
     const { width, height } = src
@@ -32,8 +33,7 @@ export default defineFilter({
             a += w
           }
         const rgba = a > 0 ? [r / a, g / a, b / a, a / ((y1 - y0) * (x1 - x0))] : [0, 0, 0, 0]
-        for (let y = y0; y < y1; y++)
-          for (let x = x0; x < x1; x++) d.set(rgba, (y * width + x) * 4)
+        for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) d.set(rgba, (y * width + x) * 4)
       }
   },
 })

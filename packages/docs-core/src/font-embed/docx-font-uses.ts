@@ -363,9 +363,22 @@ const CONTENT = new Set(['header', 'footer', 'footnotes', 'endnotes', 'comments'
  * families named in `alsoName` (a stored face's family) even when no text uses them.
  */
 export function docxFontUses(parts: DocxParts, alsoName: readonly string[] = []): FontUse[] {
+  return docxFontScan(parts, alsoName).uses
+}
+
+export interface DocxFontScan {
+  uses: FontUse[]
+  charsets: Map<string, Charset | 'other'>
+}
+
+/**
+ * `docxFontUses` and `docxFamilyCharsets` from one walk of the runs: a save that embeds
+ * passes the charsets on to `embedDocxFonts`, so a long document is scanned once.
+ */
+export function docxFontScan(parts: DocxParts, alsoName: readonly string[] = []): DocxFontScan {
   const uses = scanPackage(parts)
   for (const family of alsoName) uses.name(family)
-  return uses.list()
+  return { uses: uses.list(), charsets: charsetsOf(uses) }
 }
 
 /**
@@ -375,7 +388,10 @@ export function docxFontUses(parts: DocxParts, alsoName: readonly string[] = [])
  * Hangul, else 86; for text of another script 'other'; for Latin text only, 00.
  */
 export function docxFamilyCharsets(parts: DocxParts): Map<string, Charset | 'other'> {
-  const uses = scanPackage(parts)
+  return charsetsOf(scanPackage(parts))
+}
+
+function charsetsOf(uses: Uses): Map<string, Charset | 'other'> {
   const out = new Map<string, Charset | 'other'>()
   for (const family of uses.drawn()) out.set(family, uses.otherScript.has(family) ? 'other' : '00')
   for (const [family, counts] of uses.eastAsian) {

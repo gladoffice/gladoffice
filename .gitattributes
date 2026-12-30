@@ -8,6 +8,7 @@
 *.xlsx binary
 *.pptx binary
 *.pdf binary
+*.ai binary
 *.png binary
 *.ico binary
 *.icns binary

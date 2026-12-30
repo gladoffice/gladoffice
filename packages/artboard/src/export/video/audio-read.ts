@@ -18,6 +18,8 @@ export interface Decoded {
 }
 
 interface ReadOptions {
+  /** the sources' rate (absent: `RATE`) */
+  rate?: number
   /** decodes a data or blob URL's audio (rejects when it cannot) */
   decode(src: string): Promise<Decoded>
   /** a built-in sound's samples at `rate` (mono) */
@@ -29,7 +31,7 @@ interface ReadOptions {
 }
 
 /**
- * Every source the sounds play, by `src`, read once at `RATE` (two channels at most); the
+ * Every source the sounds play, by `src`, read once at `rate` (two channels at most); the
  * names of the sounds that could not be read. A video clip without sound is not named; one
  * whose file has a sound track that could not be decoded is (`hasSound`).
  */
@@ -37,6 +39,7 @@ export async function readSources(
   sounds: readonly PlannedSound[],
   options: ReadOptions,
 ): Promise<{ sources: Map<string, Source>; skipped: string[] }> {
+  const to = options.rate ?? RATE
   const sources = new Map<string, Source>()
   const failed = new Set<string>()
   const skipped = new Set<string>()
@@ -58,18 +61,18 @@ export async function readSources(
         const rate = s.rate && s.rate > 0 ? s.rate : 1
         if (s.synth) {
           if (!options.synth) throw new Error('no synthesizer')
-          const channels = await options.synth(s.synth, RATE)
-          sources.set(key, rate === 1 ? channels : resample(channels, RATE * rate, RATE))
+          const channels = await options.synth(s.synth, to)
+          sources.set(key, rate === 1 ? channels : resample(channels, to * rate, to))
         } else if (isSfxId(s.src)) {
-          const mono = [await options.sfx(s.src, RATE)]
-          sources.set(key, rate === 1 ? mono : resample(mono, RATE * rate, RATE))
+          const mono = [await options.sfx(s.src, to)]
+          sources.set(key, rate === 1 ? mono : resample(mono, to * rate, to))
         } else {
           const d = await options.decode(s.src)
           // surround is mixed down as the preview's player does it: the centre has the speech
           const channels = d.channels.length > 2 ? remap(d.channels, 2) : d.channels
           if (!channels.length) throw new Error('no audio')
           const from = d.sampleRate * rate
-          sources.set(key, from === RATE ? channels : resample(channels, from, RATE))
+          sources.set(key, from === to ? channels : resample(channels, from, to))
         }
       } catch {
         failed.add(key)

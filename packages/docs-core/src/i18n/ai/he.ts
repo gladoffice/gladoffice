@@ -75,6 +75,7 @@ export const he = {
   aiSumInsertedChart: 'נוסף התרשים "{title}"',
   aiSumEditChart: 'עריכת תרשים',
   aiSumEditedChartData: 'נערכו נתוני התרשים',
+  aiSumSmartArt: 'עריכת SmartArt',
   aiSumSetHeader: 'הכותרת העליונה עודכנה',
   aiSumSetFooter: 'הכותרת התחתונה עודכנה',
   aiSumSetPageSetup: 'הגדרת העמוד עודכנה',

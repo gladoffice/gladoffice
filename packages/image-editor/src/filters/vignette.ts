@@ -20,6 +20,7 @@ export default defineFilter({
     { key: 'feather', kind: 'range', min: 0, max: 100, unit: '%' },
     { key: 'roundness', kind: 'range', min: -100, max: 100 },
   ],
+  framed: () => true,
   render: (values) => (src, dst, progress) => {
     const amount = within(values.amount, -100, 100) / 100
     const start = within(values.size, 0, 100) / 100

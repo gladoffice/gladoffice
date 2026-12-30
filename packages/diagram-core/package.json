@@ -1,0 +1,24 @@
+{
+  "name": "@gladoffice/diagram-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "GladOffice SmartArt diagrams: the node outline, the layout engine and the node operations (DOM-free)",
+  "exports": {
+    ".": "./src/index.ts",
+    "./ooxml": "./src/ooxml.ts"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.3.4"
+  },
+  "scripts": {
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3",
+    "vitest": "^4.1.12"
+  },
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0"
+}

@@ -433,8 +433,6 @@ export const office: MatrixCase[] = [
       ['matrix.yaml', 'toml', ['title = "Matrix"', '[[items]]']],
       ['matrix.toml', 'json', ['"title": "Matrix"', '"name": "Ada"']],
       ['matrix.xml', 'json', ['"@version": "2"', '"title": "Apples"']],
-      ['matrix.srt', 'vtt', ['WEBVTT', '00:00:01.000 --> 00:00:03.500']],
-      ['matrix.vtt', 'srt', ['00:00:04,000 --> 00:00:06,000', 'Second cue & more']],
     ] as const
   ).map(([source, format, text]) =>
     saveAsCase(
@@ -447,6 +445,14 @@ export const office: MatrixCase[] = [
       },
     ),
   ),
+  // ---------------------------------------------------------------- Subtitles
+  saveAsCase('Subtitles: srt → vtt', fixture('matrix.srt'), 'subtitles', 'vtt', {
+    expect: { format: 'text', text: ['WEBVTT', '00:00:01.000 --> 00:00:03.500'] },
+  }),
+  saveAsCase('Subtitles: vtt → srt', fixture('matrix.vtt'), 'subtitles', 'srt', {
+    expect: { format: 'text', text: ['01:00:04,000 --> 01:00:06,000', 'Past an hour'] },
+  }),
+
   {
     name: 'Code & Text: csv → json (Open with Code & Text)',
     run: async (page, info) =>

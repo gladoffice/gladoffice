@@ -105,6 +105,8 @@ describe('the conversion table', () => {
         'svg:mp4:video',
         'svg:webm:video',
         'svg:gif:gif',
+        'svg:apng:gif',
+        'svg:animated-webp:gif',
       ].sort(),
     )
     // a video export needs the browser's encoder, probed when the batch runs

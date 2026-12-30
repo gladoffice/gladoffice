@@ -102,6 +102,7 @@ const cases: Case[] = [
   { name: 'code', kind: 'code', token: 'code', open: newLink('text') },
   { name: 'music', kind: 'music', token: 'music', open: newLink('music') },
   { name: 'audio', kind: 'audio', token: 'audio', open: newLink('audio') },
+  { name: 'subtitles', kind: 'subtitles', token: 'subtitles', open: newLink('subtitles') },
   ...(feature3d
     ? [{ name: 'scene3d', kind: 'scene3d' as const, token: 'scene3d', open: newLink('3d') }]
     : []),

@@ -31,7 +31,6 @@ import type {
   AgentToolCapability,
   DestructiveNotice,
   ToolExecution,
-  UndoStatus,
 } from '@gladoffice/platform'
 import {
   AgentSurfaceError,
@@ -42,7 +41,9 @@ import {
 } from '@gladoffice/platform/agent-surface'
 import { readRunAttachment } from '@gladoffice/platform/agent-attachment'
 import { guideTool, opGroupTopics, opNamesArray, readGuide } from '@gladoffice/platform/op-catalog'
+import { createRunEdits } from '@gladoffice/platform/run-edits'
 import type { AudioController } from '../controller.svelte'
+import { switchSide } from '../switch-side'
 import { decodeAudio } from '../decode'
 import { text, uiLang } from '../i18n'
 
@@ -228,10 +229,18 @@ export function createAudioAgentSurface(
   controller: AudioController,
   readAttachment?: AgentHostPort['readAttachment'],
 ): HostedAgentSurface<AudioSelection> {
-  /** the document's state (tracks, labels and tags) after each step of each run */
-  const runs = new Map<string, AudioDoc['state'][]>()
-  const same = (a: AudioDoc['state'], b: AudioDoc['state'] | undefined) =>
-    a.tracks === b?.tracks && a.labels === b.labels && a.meta === b.meta
+  const { doc } = controller
+  /** a step is told by the state it left: tracks, labels and tags */
+  const edits = createRunEdits<AudioDoc['state']>({
+    latest: (count) => doc.recent(count),
+    next: () => doc.next,
+    same: (a, b) => a.tracks === b.tracks && a.labels === b.labels && a.meta === b.meta,
+    join: (count) => doc.join(count),
+    step(to) {
+      switchSide(controller, to)
+      return true
+    },
+  })
   const topics = opGroupTopics(audioOpCatalogBody(SFX_IDS, VOICE_IDS, SOUND_GUIDE))
   const t = (key: 'aiEdited' | 'aiEditRejected', params?: Record<string, number>) =>
     text(controller.strings, uiLang(controller.lang), key, params)
@@ -255,7 +264,7 @@ export function createAudioAgentSurface(
         isError: true,
         summary: t('aiEditRejected'),
       }
-    if (result.changed) runs.set(run.id, [...(runs.get(run.id) ?? []), controller.doc.state])
+    if (result.changed) edits.add(run.id)
     return {
       ...(result.changed ? { mutated: true } : {}),
       output: JSON.stringify({
@@ -309,15 +318,8 @@ export function createAudioAgentSurface(
       if (call.name === 'audio_apply') return apply(call.input.ops, run)
       throw new AgentSurfaceError('unsupported', `Unknown tool ${call.name}.`)
     },
-    undoRun(runId): UndoStatus {
-      const steps = runs.get(runId)
-      if (!steps) return 'gone'
-      const latest = controller.doc.recent(steps.length)
-      if (latest.length !== steps.length || latest.some((state, i) => !same(state, steps[i])))
-        return 'not-latest'
-      for (let i = 0; i < steps.length; i++) controller.undo()
-      runs.delete(runId)
-      return 'undone'
-    },
+    endRun: edits.end,
+    undoRun: edits.undoRun,
+    listen: edits.listen,
   })
 }

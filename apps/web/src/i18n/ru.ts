@@ -70,6 +70,11 @@ export default {
   action_audio: 'Новое аудио',
   description_audio: 'Запись, нарезка, микширование, очистка, эффекты и дорожки',
   untitled_audio: 'Аудио без названия',
+  label_subtitles: 'Субтитры',
+  action_subtitles: 'Новые субтитры',
+  description_subtitles:
+    'Редактирование, синхронизация, проверка и преобразование субтитров рядом с видео',
+  untitled_subtitles: 'Субтитры без названия',
   label_scene3d: '3D',
   action_scene3d: 'Новая 3D-сцена',
   description_scene3d: 'Размещайте модели, фигуры, свет и камеры, рендерите изображения',
@@ -423,6 +428,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (та же ширина символов)',
   fontNoticeOtherLook: '{family} → {face} (выглядит иначе)',
   fontNoticeSimilarFont: 'похожий шрифт',
+  fontsReplacedAsk: 'Эти шрифты здесь недоступны и будут заменены: {fonts}',
+  fontsReplacedContinue: 'Продолжить',
   editorChoiceLabel: 'Редактор для этого файла',
   openWithEditor: 'Открыть в: {editor}',
   markdownAsSource: 'Редактирование исходного кода Markdown.',
@@ -488,6 +495,8 @@ export default {
   errorFileInUse: 'Файл используется другой программой — повторите попытку.',
   errorFolderMissing:
     'Не удаётся найти диск или папку этого файла. Подключите их и повторите попытку или сохраните открытый документ в другом месте с помощью команды «Сохранить как».',
+  replaceFolderConfirm: 'В этой папке уже есть «{name}». Заменить?',
+  replaceFolder: 'Заменить',
   starFile: 'Отметить «{name}» звёздочкой',
   unstarFile: 'Убрать звёздочку у «{name}»',
   removeRecent: 'Убрать «{name}» из списка',
@@ -691,6 +700,11 @@ export default {
   saveFormat_tsv: 'Значения, разделённые табуляцией (.tsv)',
   saveFormat_srt: 'Субтитры SubRip (.srt)',
   saveFormat_vtt: 'Субтитры WebVTT (.vtt)',
+  saveFormat_ass: 'Субтитры Advanced SubStation Alpha (.ass)',
+  saveFormat_ssa: 'Субтитры SubStation Alpha (.ssa)',
+  saveFormat_sbv: 'Субтитры YouTube (.sbv)',
+  saveFormat_ttml: 'Субтитры TTML (.ttml)',
+  saveFormat_lrc: 'Тексты песен LRC (.lrc)',
   saveFormat_tga: 'Изображение TGA (.tga)',
   saveFormat_bmp: 'Изображение BMP (.bmp)',
   saveFormat_ico: 'Значок Windows (.ico)',
@@ -712,6 +726,8 @@ export default {
   // English until translated (docs/format/gladaudio.md)
   saveFormat_gladaudio: 'Аудиопроект GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Папка аудиопроекта GladOffice (.gladaudio)',
+  saveFormat_gladimage: 'Многослойное изображение GladOffice (.gladimage)',
+  saveFormat_gladimage_folder: 'Папка многослойного изображения GladOffice (.gladimage)',
   errorNewerPackage:
     '«{name}» создан в более новой версии GladOffice. Сохраните проект в другой папке.',
   errorNewerFile:
@@ -730,6 +746,7 @@ export default {
   saveFormat_apng: 'Анимированный PNG (.apng)',
   saveFormat_slides_webp: 'Анимированный WebP (.webp)',
   saveFormat_design_webp: 'Анимированный WebP (.webp)',
+  'saveFormat_svg_animated-webp': 'Анимированный WebP (.webp)',
   saveFormat_hyperframes: 'Композиция HyperFrames (.zip)',
   saveFormat_remotion: 'Проект Remotion (.zip)',
   saveFormat_astro: 'Проект Astro (.zip)',

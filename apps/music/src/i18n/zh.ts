@@ -19,6 +19,7 @@ export default {
   exportOgg: 'Ogg（Opus）…',
   exportM4a: 'M4A（AAC）…',
   exportFlac: 'FLAC（无损）…',
+  exportStems: '分轨，每个音轨一个文件…',
   exportPdf: 'PDF乐谱…',
   exportSvg: '乐谱图片（SVG）…',
   exportPng: '乐谱图片（PNG）…',

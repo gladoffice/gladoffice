@@ -271,7 +271,8 @@ locks its Info`, `a FLAC is read only when every comment is UTF-8`, `a FLAC with
 application or picture block keeps its Info editable: every encode carries them`, `an Info
 edit of a FLAC with cover art keeps its picture blocks byte for byte`, `a sound edit saved into
 a FLAC keeps its cue sheet and application blocks byte for byte, in order`, `writeSoundInfo leaves out and
-names what the format cannot hold, and writes the whole Info it holds`, `only a WAV's and a FLAC's tags are read with certainty: any other file's are shown
+names what the format cannot hold, and writes the whole Info it holds`, `a tagged FLAC export is
+copied once: encodeAudio writes the bare stream, writeSoundInfo the comments and PADDING`, `only a WAV's and a FLAC's tags are read with certainty: any other file's are shown
 as read and locked`; `packages/audio-core/tests/encode.test.ts`: `encodeAudio writes the
 same WAV, FLAC and MP3 bytes as before`;
   `packages/audio-core/tests/ops-meta.test.ts`: `a sound whose Info is locked refuses
@@ -1009,6 +1010,9 @@ user's.
   tempo and pitch are not deletions. The surface is a lazy chunk
   (`apps/audio/src/agent/lazy.ts`): the editor's first open carries only its loader.
   The dock offers no OCR in Audio, and Auto does not think there (ai.md, Thinking).
+- **Before and after a run** (ai.md, Hear an AI edit before it is kept): the dock's Before and
+  After undo and redo the run. A playing sound stops, and the other side plays on from the same
+  frame, in the loop or selection there is, once its mix is made (`switchSide`). Past the end of the other side, playback ends.
 - **Sections** (`sections` per track in `audio_read`, `packages/audio-core/src/inspect.ts`):
   a coarse picture of the sound over time, so the model can find "the second tone" or "the
   clicks in the middle" without the samples. The track is measured in windows of 0.1 s

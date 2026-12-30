@@ -4,9 +4,8 @@
 // lettering, and writes it into a PSD, where it stood before. Loaded with the actions that use it.
 import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
-import type { Pixels } from '../pixels'
+import { contentBounds } from '../outside'
 import { compose, translate, type Affine } from '../text/affine'
-import { contentBox } from '../transform'
 
 /** `resize` (one step of `doc.resize`) and `put` as one step; `back` undoes what `put` set */
 export function resizeWith(
@@ -31,12 +30,15 @@ export function resizeWith(
     })
 }
 
-/** `doc.resize` where every picture point moves by `map`: each text's source moves with it */
+/**
+ * `doc.resize` where every picture point moves by `map`: each text's source moves with it, by the
+ * box of all its lettering (Pixels outside the canvas)
+ */
 export function resizeMapped(
   doc: PictureDoc,
   width: number,
   height: number,
-  pixels: (p: Pixels) => Pixels,
+  pixels: Parameters<PictureDoc['resize']>[2],
   label: Key,
   map: Affine,
   selection?: Uint8Array | null,
@@ -46,14 +48,14 @@ export function resizeMapped(
   if (!texts.length || !doc.mayWrite()) return resize()
   const turns = map.slice(0, 4).join() !== '1,0,0,1'
   const places = texts.map(({ layer, text }) => {
-    const now = contentBox(layer.pixels) ?? text.box
+    const now = contentBounds(layer) ?? text.box
     return compose(map, translate(now[0] - text.box[0], now[1] - text.box[1]))
   })
   let mapped: typeof texts | undefined
   const put = () => {
     mapped ??= texts.map(({ layer, text }, i) => {
       const place = places[i]!
-      const box = contentBox(layer.pixels)
+      const box = contentBounds(layer)
       // only moved: its box is where it was drawn, so its place is the offset from there
       if (box && !turns) {
         const [dx, dy] = [place[4], place[5]]

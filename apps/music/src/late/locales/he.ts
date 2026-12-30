@@ -60,4 +60,12 @@ export default {
   refDetectTempo: 'זיהוי הטמפו מתוך ההקלטה',
   refRemove: 'הסרה',
   refFailed: 'לא ניתן היה להשתמש בהקלטת הייחוס: {reason}',
+  stemsTitle: 'ייצוא Stems',
+  stemsFormat: 'תבנית',
+  stemsMuted: 'כלול רצועות מושתקות',
+  stemsNote:
+    'קובץ ZIP עם קובץ לכל רצועה, כולם באותו אורך. המדחס והמגביל של המאסטר אינם נכללים, כדי שניתן יהיה למקסס את ה-Stems מחדש.',
+  stemsTooBig:
+    'ה-Stems יתפסו כ-{gb} GB, וקובץ ה-ZIP שלהם יכול להכיל 2 GB. קובצי MP3 קטנים יותר, ושורת הפקודה של GladOffice כותבת כל Stem כקובץ נפרד',
+  stemsLowered: 'אחת הרצועות הייתה חזקה מדי לקובץ שלה, ולכן כל ה-Stems חלשים יותר ב-{db} dB.',
 } satisfies Record<keyof typeof en, string>

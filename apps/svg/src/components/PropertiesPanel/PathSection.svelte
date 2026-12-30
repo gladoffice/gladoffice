@@ -27,7 +27,10 @@
     breakAtSelectedAnchor,
     joinableAnchors,
     joinSelectedEnds,
+    offsetSelectedPaths,
   } from '../../store/path-ops-actions'
+  import { DEFAULT_MITER_LIMIT, OFFSET_JOINS, type OffsetJoin } from '../../engine/path-ops'
+  import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
   import Icon from '../Icon.svelte'
   import type { IconName } from '../Icon.svelte'
   import NumericProperty from './NumericProperty.svelte'
@@ -72,6 +75,17 @@
   const editor = getEditor()
   const { t } = editor
   let { project, nodes }: { project: Project; nodes: SceneNode[] } = $props()
+  const uid = $props.id()
+  let offsetDistance = $state(4)
+  let offsetJoin = $state<OffsetJoin>('round')
+  let miterLimit = $state(DEFAULT_MITER_LIMIT)
+  let offsetRefusal = $state<Awaited<ReturnType<typeof offsetSelectedPaths>>>(null)
+  // a refusal is about the paths it was asked for: another selection clears it
+  const selectionKey = $derived(nodes.map((node) => node.id).join('|'))
+  $effect.pre(() => {
+    void selectionKey
+    offsetRefusal = null
+  })
 
   // Parsing is keyed by the path data so panel updates during a drag stay cheap.
   const signature = $derived(
@@ -196,6 +210,59 @@
         onclick={() => joinSelectedEnds(editor)}>{t('nodeEdit.join')}</button
       >
     </div>
+    <!-- Offset path: the whole selected paths, not their anchors -->
+    <div class="property-grid path-offset">
+      <NumericProperty
+        fieldKey="offset-distance"
+        label={t('nodeEdit.offsetDistance')}
+        value={offsetDistance}
+        min={-1000}
+        max={1000}
+        onChange={(value) => (offsetDistance = value)}
+      />
+      <div class="property-field">
+        <span id="{uid}-offset-join">{t('nodeEdit.offsetJoin')}</span>
+        <LazySelect
+          labelledby="{uid}-offset-join"
+          value={offsetJoin}
+          options={OFFSET_JOINS.map((join) => ({
+            value: join,
+            label: t(`nodeEdit.offsetJoin.${join}`),
+          }))}
+          onchange={(event) => (offsetJoin = event.currentTarget.value as OffsetJoin)}
+        />
+      </div>
+      {#if offsetJoin === 'miter'}
+        <NumericProperty
+          fieldKey="offset-miter-limit"
+          label={t('nodeEdit.offsetMiterLimit')}
+          value={miterLimit}
+          min={1}
+          max={100}
+          step={0.5}
+          suffix=""
+          onChange={(value) => (miterLimit = value)}
+        />
+      {/if}
+    </div>
+    <div class="path-node-actions">
+      <button
+        type="button"
+        class="path-offset-apply"
+        disabled={offsetDistance === 0}
+        onclick={async () => {
+          offsetRefusal = await offsetSelectedPaths(editor, offsetDistance, {
+            join: offsetJoin,
+            miterLimit,
+          })
+        }}>{t('nodeEdit.offset')}</button
+      >
+    </div>
+    {#if offsetRefusal}
+      <p class="path-node-hint path-offset-refused" role="status">
+        {t(`nodeEdit.offsetRefused.${offsetRefusal.reason}`, { name: offsetRefusal.name })}
+      </p>
+    {/if}
     <div class="property-grid">
       <NumericProperty
         fieldKey="anchor-x"

@@ -933,6 +933,19 @@ canvas from the current section to the next one. App screens have no fly-through
   worker pipeline's target; a checkout bundles the one asked for in memory), so a deck or website
   exported from the CLI carries the same `js/fly-through-<kind>.js` within the same budgets. An
   address nobody answers never turns into an empty file: the export fails.
+  **One theme in a runtime** (2026-12-10): the strip, road and space drawing code reads its
+  theme from a registry (`fly-through/theme-registry.ts`), never from the theme lists. The
+  editor's kind loader (`fly-through/load.ts`) imports the lists, which fill it with every
+  theme; an export writes the one strip or road theme the fly-through draws into its data
+  (`FlyThroughData.themes`, `themesData`: a strip's or a road's theme, a space environment's
+  road theme, under the id the fly-through names, an unknown id the first theme), and
+  `startFlyThrough` adds it before it runs, so a runtime carries no theme of its own. The
+  package's `sideEffects` names the two lists, as a bundler leaves out a module imported only
+  for its effect otherwise. Saved per runtime (esbuild, minified, Brotli; 2026-12-10): strip
+  17.2 → 13.5 KiB, road 30.7 → 29.3, space 30.7 → 29.2, space-3d 163.0 → 161.6. Acceptance
+  (`fly-through/theme-registry.test.ts`): `the data carries the deck's one strip or road theme
+under the id it asks by`, `the drawing code reads the editor's themes, and a runtime's from its
+data`, `a bundle keeps the lists that fill the registry, and a runtime carries none`.
   A deck's runtime (`fly-through/site/runtime.ts`) listens to the deck runtime's `gladoffice:slide`
   event (`{ from, to, how, hold(promise) }`, sent on every slide change; the slide's builds
   wait for the promises held): it plays the move with `playFlyThroughMove`, laying the exported

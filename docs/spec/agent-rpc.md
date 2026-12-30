@@ -35,6 +35,8 @@ interface AgentSurface {
     attachmentIds: string[]
     // a run the bridge's control begins: it never calls the user's provider (ai.md)
     outside?: boolean
+    // the run this one continues (Continue): both are one edit
+    continues?: string
     reader?: string
   }): Promise<Reply<null>>
   execute(
@@ -49,6 +51,10 @@ interface AgentSurface {
     executed: ExecutedToolCall[]
   }): Promise<Reply<string | null>>
   assess?(request: { runId: string; call: AgentToolCall }): Promise<Reply<DestructiveNotice | null>>
+  listen?(request: {
+    show?: 'before' | 'after'
+    keep?: boolean
+  }): Promise<Reply<{ runId: string; shown: 'before' | 'after' } | null>>
 }
 interface DestructiveNotice {
   kind: DestructiveKind // 'delete-pages', 'redact', 'overwrite-cells', 'close-discard', …
@@ -94,6 +100,10 @@ interface AgentContext {
   (execute refuses the edit itself) or input the predicate cannot read (execute reports
   it). It changes nothing and runs outside the call queue. An editor without it answers
   `unsupported` over the RPC, which the dock treats as null.
+- **Listen** (Music and Audio) says whether the last run can still be heard before and after
+  it, and which side is shown; `show` switches, `keep` shows After and ends the choice, and
+  `undoRun` discards ([ai.md](ai.md), Hear an AI edit before it is kept). `busy` while a run
+  is active.
 - **Errors** are `Reply` failures with a code (`invalid`, `unsupported`,
   `forbidden`, `stale`, `busy`, `timeout`, `disposed`) and a short message the
   editor wrote. A thrown exception never crosses: the surface helper and the RPC
@@ -256,6 +266,7 @@ text and emptied ones are counted, a change of their format is not`), and PDF a 
 | SVG         | the drawing's store                                      | node, field and its value                                                           |
 | Image       | the picture's history                                    | the step's name and layer                                                           |
 | 3D          | the scene's history                                      | the nodes' ids                                                                      |
+| Subtitles   | the document's undo steps                                | cue, field and its value                                                            |
 | Viewers     | nothing changes                                          | nothing                                                                             |
 
 Acceptance: every editor runs one contract on its own surface
@@ -560,7 +571,9 @@ its caller ended is ended at once, so the tab is not left busy`, control.test.ts
   file goes through the shell's export path (picker or download, with the same prompt)
   or, for a bridge, `deliver: "bytes"`. A sound file written with Info (Audio, Music) adds `infoDropped`: the fields
   its format could not hold, left out (docs/format/gladaudio.md, One save rule); a
-  `document_save_as` delivery carries it too. `options` are the export dialog's choices
+  `document_save_as` delivery carries it too. A document naming fonts drawn here in another
+  face adds `fontsReplaced: [{ family, face }]` to an export and a `document_save_as`, never
+  asking (font-embedding.md, 10). `options` are the export dialog's choices
   (headless parity H3 and A1, 2026-12-08): the `ExportSettings` Batch convert already
   hands an editor's `exportAs` (`@gladoffice/platform/export-settings`; video resolution,
   frame rate and quality, GIF width and frame rate, page image quality and scale, EPUB

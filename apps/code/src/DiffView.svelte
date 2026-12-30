@@ -96,23 +96,31 @@
     ]
     const named = (label: string) => EditorView.contentAttributes.of({ 'aria-label': label })
     const collapseUnchanged = {}
-    // one column where the preview stacks too (code.css)
-    const view = matchMedia('(max-width: 720px)').matches
-      ? new EditorView({
-          parent: host,
-          doc: after,
-          extensions: [
-            ...extensions,
-            named(afterLabel),
-            unifiedMergeView({ original: before, mergeControls: false, collapseUnchanged }),
-          ],
-        })
-      : new MergeView({
-          parent: host,
-          a: { doc: before, extensions: [...extensions, named(beforeLabel)] },
-          b: { doc: after, extensions: [...extensions, named(afterLabel)] },
-          collapseUnchanged,
-        })
+    // one column where the preview stacks too (code.css), following the window's width
+    const narrow = matchMedia('(max-width: 720px)')
+    const build = () =>
+      narrow.matches
+        ? new EditorView({
+            parent: host,
+            doc: after,
+            extensions: [
+              ...extensions,
+              named(afterLabel),
+              unifiedMergeView({ original: before, mergeControls: false, collapseUnchanged }),
+            ],
+          })
+        : new MergeView({
+            parent: host,
+            a: { doc: before, extensions: [...extensions, named(beforeLabel)] },
+            b: { doc: after, extensions: [...extensions, named(afterLabel)] },
+            collapseUnchanged,
+          })
+    let view = build()
+    const relayout = () => {
+      view.destroy()
+      view = build()
+    }
+    narrow.addEventListener('change', relayout)
     // on the pane: Escape closes while focus is in it, never another tab's
     root.addEventListener('keydown', keydown)
     root.addEventListener('click', click, true)
@@ -120,6 +128,7 @@
     return () => {
       root.removeEventListener('keydown', keydown)
       root.removeEventListener('click', click, true)
+      narrow.removeEventListener('change', relayout)
       view.destroy()
     }
   })

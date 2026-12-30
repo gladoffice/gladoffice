@@ -43,6 +43,7 @@ const INHERITED_PARA_ATTRS = [
   'indentFirstLine',
   'spaceBefore',
   'spaceAfter',
+  'paraUnits',
   'spaceBeforeAuto',
   'spaceAfterAuto',
   'contextualSpacing',

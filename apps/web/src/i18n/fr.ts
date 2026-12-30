@@ -71,6 +71,11 @@ export default {
   action_audio: 'Nouvel audio',
   description_audio: 'Enregistrer, couper, nettoyer et mixer le son, avec effets et pistes',
   untitled_audio: 'Audio sans titre',
+  label_subtitles: 'Sous-titres',
+  action_subtitles: 'Nouveaux sous-titres',
+  description_subtitles:
+    'Modifiez, calez, vérifiez et convertissez des sous-titres à côté de leur vidéo',
+  untitled_subtitles: 'Sous-titres sans titre',
   label_scene3d: '3D',
   action_scene3d: 'Nouvelle scène 3D',
   description_scene3d: 'Placez modèles, formes, lumières et caméras, et générez des rendus',
@@ -426,6 +431,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (mêmes largeurs de caractères)',
   fontNoticeOtherLook: '{family} → {face} (aspect différent)',
   fontNoticeSimilarFont: 'une police similaire',
+  fontsReplacedAsk: 'Ces polices ne sont pas disponibles ici et seront remplacées : {fonts}',
+  fontsReplacedContinue: 'Continuer',
   editorChoiceLabel: 'Éditeur de ce fichier',
   openWithEditor: 'Ouvrir avec {editor}',
   markdownAsSource: 'Modification de la source Markdown.',
@@ -491,6 +498,8 @@ export default {
   errorFileInUse: 'Un autre programme utilise ce fichier. Réessayez.',
   errorFolderMissing:
     'Le lecteur ou le dossier du fichier est introuvable. Connectez-le et réessayez, ou enregistrez un document ouvert ailleurs avec Enregistrer sous.',
+  replaceFolderConfirm: '{name} existe déjà dans ce dossier. Le remplacer ?',
+  replaceFolder: 'Remplacer',
   errorNotAPackage: '« {name} » n’est pas un dossier de document GladOffice.',
   starFile: 'Marquer « {name} » d’une étoile',
   unstarFile: 'Retirer l’étoile de « {name} »',
@@ -699,6 +708,11 @@ export default {
   saveFormat_tsv: 'Valeurs séparées par des tabulations (.tsv)',
   saveFormat_srt: 'Sous-titres SubRip (.srt)',
   saveFormat_vtt: 'Sous-titres WebVTT (.vtt)',
+  saveFormat_ass: 'Sous-titres Advanced SubStation Alpha (.ass)',
+  saveFormat_ssa: 'Sous-titres SubStation Alpha (.ssa)',
+  saveFormat_sbv: 'Sous-titres YouTube (.sbv)',
+  saveFormat_ttml: 'Sous-titres TTML (.ttml)',
+  saveFormat_lrc: 'Paroles LRC (.lrc)',
   saveFormat_tga: 'Image TGA (.tga)',
   saveFormat_bmp: 'Image BMP (.bmp)',
   saveFormat_ico: 'Icône Windows (.ico)',
@@ -720,6 +734,8 @@ export default {
   // English until translated (docs/format/gladaudio.md)
   saveFormat_gladaudio: 'Projet audio GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Dossier de projet audio GladOffice (.gladaudio)',
+  saveFormat_gladimage: 'Image GladOffice avec calques (.gladimage)',
+  saveFormat_gladimage_folder: 'Dossier d’image GladOffice avec calques (.gladimage)',
   errorNewerPackage:
     '« {name} » a été créé avec une version plus récente de GladOffice. Enregistrez-le dans un autre dossier.',
   errorNewerFile:
@@ -741,6 +757,7 @@ export default {
   saveFormat_apng: 'PNG animé (.apng)',
   saveFormat_slides_webp: 'WebP animé (.webp)',
   saveFormat_design_webp: 'WebP animé (.webp)',
+  'saveFormat_svg_animated-webp': 'WebP animé (.webp)',
   saveFormat_hyperframes: 'Composition HyperFrames (.zip)',
   saveFormat_remotion: 'Projet Remotion (.zip)',
   saveFormat_astro: 'Projet Astro (.zip)',

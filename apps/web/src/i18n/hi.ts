@@ -71,6 +71,11 @@ export default {
   action_audio: 'नया ऑडियो',
   description_audio: 'आवाज़ रिकॉर्ड करें, काटें, साफ़ करें और मिलाएँ, इफ़ेक्ट और ट्रैक के साथ',
   untitled_audio: 'बिना शीर्षक का ऑडियो',
+  label_subtitles: 'उपशीर्षक',
+  action_subtitles: 'नए उपशीर्षक',
+  description_subtitles:
+    'उपशीर्षकों को उनके वीडियो के साथ संपादित करें, उनका समय तय करें, जाँचें और कन्वर्ट करें',
+  untitled_subtitles: 'बिना शीर्षक के उपशीर्षक',
   label_scene3d: '3D',
   action_scene3d: 'नया 3D दृश्य',
   description_scene3d: 'मॉडल, आकार, लाइट और कैमरे रखें और इमेज रेंडर करें',
@@ -417,6 +422,8 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (अक्षरों की चौड़ाई समान)',
   fontNoticeOtherLook: '{family} → {face} (दिखने में अलग)',
   fontNoticeSimilarFont: 'मिलता-जुलता फ़ॉन्ट',
+  fontsReplacedAsk: 'ये फ़ॉन्ट यहाँ उपलब्ध नहीं हैं, इसलिए इन्हें बदला जाएगा: {fonts}',
+  fontsReplacedContinue: 'जारी रखें',
   editorChoiceLabel: 'इस फ़ाइल का संपादक',
   openWithEditor: '{editor} के साथ खोलें',
   markdownAsSource: 'Markdown स्रोत संपादित किया जा रहा है।',
@@ -482,6 +489,8 @@ export default {
   errorFileInUse: 'कोई दूसरा प्रोग्राम इस फ़ाइल का उपयोग कर रहा है। फिर कोशिश करें।',
   errorFolderMissing:
     'इसकी ड्राइव या फ़ोल्डर नहीं मिल रहा है। उसे कनेक्ट करके फिर कोशिश करें, या खुले दस्तावेज़ को “इस रूप में सहेजें” से कहीं और सहेजें।',
+  replaceFolderConfirm: 'इस फ़ोल्डर में {name} पहले से मौजूद है। इसे बदलें?',
+  replaceFolder: 'बदलें',
   starFile: '“{name}” पर स्टार लगाएँ',
   unstarFile: '“{name}” से स्टार हटाएँ',
   removeRecent: '“{name}” को सूची से हटाएँ',
@@ -675,6 +684,11 @@ export default {
   saveFormat_tsv: 'टैब से अलग किए गए मान (.tsv)',
   saveFormat_srt: 'SubRip उपशीर्षक (.srt)',
   saveFormat_vtt: 'WebVTT उपशीर्षक (.vtt)',
+  saveFormat_ass: 'Advanced SubStation Alpha उपशीर्षक (.ass)',
+  saveFormat_ssa: 'SubStation Alpha उपशीर्षक (.ssa)',
+  saveFormat_sbv: 'YouTube उपशीर्षक (.sbv)',
+  saveFormat_ttml: 'TTML उपशीर्षक (.ttml)',
+  saveFormat_lrc: 'LRC गीत के बोल (.lrc)',
   saveFormat_tga: 'TGA इमेज (.tga)',
   saveFormat_bmp: 'BMP इमेज (.bmp)',
   saveFormat_ico: 'Windows आइकन (.ico)',
@@ -696,6 +710,8 @@ export default {
   // English until translated (docs/format/gladaudio.md)
   saveFormat_gladaudio: 'GladOffice ऑडियो प्रोजेक्ट (.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOffice ऑडियो प्रोजेक्ट फ़ोल्डर (.gladaudio)',
+  saveFormat_gladimage: 'GladOffice लेयर वाली इमेज (.gladimage)',
+  saveFormat_gladimage_folder: 'GladOffice लेयर वाली इमेज का फ़ोल्डर (.gladimage)',
   errorNewerPackage:
     '{name} को GladOffice के इससे नए संस्करण में बनाया गया था। इसे किसी दूसरे फ़ोल्डर में सहेजें।',
   errorNewerFile:
@@ -715,6 +731,7 @@ export default {
   saveFormat_apng: 'एनिमेटेड PNG (.apng)',
   saveFormat_slides_webp: 'एनिमेटेड WebP (.webp)',
   saveFormat_design_webp: 'एनिमेटेड WebP (.webp)',
+  'saveFormat_svg_animated-webp': 'एनिमेटेड WebP (.webp)',
   saveFormat_hyperframes: 'HyperFrames कंपोज़िशन (.zip)',
   saveFormat_remotion: 'Remotion प्रोजेक्ट (.zip)',
   saveFormat_astro: 'Astro प्रोजेक्ट (.zip)',

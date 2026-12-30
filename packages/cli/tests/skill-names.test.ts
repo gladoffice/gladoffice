@@ -11,6 +11,7 @@ import { AGENT_TOOLS as DOCS_APP_TOOLS } from '@gladoffice/docs-core/ai/tools'
 import { textTools } from '@gladoffice/code/agent/tools'
 import { musicTools } from '@gladoffice/music/agent/surface'
 import { audioTools } from '@gladoffice/audio/agent/surface'
+import { subtitleTools } from '@gladoffice/subtitles/agent/surface'
 import { artboardTools } from '@gladoffice/artboard/agent/tools'
 import { defaultRegistry } from '../src/cli'
 import { loadCatalog } from '../src/commands/guide-run'
@@ -51,13 +52,14 @@ const DOMAINS: GuideDomain[] = [
   'music',
   'svg',
   'audio',
+  'subtitles',
   'image',
   'pdf',
 ]
 
 /** A word shaped like a tool name (as in mcp-wording.test.ts). */
 const TOOLISH =
-  /\b(?:docs|sheets?|slides|design|text|music|model3d|svg|audio|deck|create|pdf|live|template|style|apply|write|read|get|generate|regenerate|execute|insert|replace|web|tab)_[a-z_]+\b/g
+  /\b(?:docs|sheets?|slides|design|text|music|model3d|svg|audio|subtitles|deck|create|pdf|live|template|style|apply|write|read|get|generate|regenerate|execute|insert|replace|web|tab)_[a-z_]+\b/g
 
 /** The Sheets assistant's tool names, read from its source (its module needs the app's window types). */
 function sheetsAppTools(): string[] {
@@ -174,6 +176,7 @@ describe('the skill', () => {
       ...textTools().map((t) => t.tool.name),
       ...musicTools().map((t) => t.tool.name),
       ...audioTools().map((t) => t.tool.name),
+      ...subtitleTools().map((t) => t.tool.name),
       ...Object.values(artboardTools())
         .flat()
         .map((t) => t.tool.name),

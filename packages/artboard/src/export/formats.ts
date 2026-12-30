@@ -107,6 +107,9 @@ export function pptxSaveFormats(
 export const playsAsVideo = (kind: DocKind) =>
   kind === 'deck' || kind === 'design' || kind === 'video'
 
+/** a video document or a deck exports as a Remotion project (docs/spec/video.md, 13) */
+export const exportsToRemotion = (kind: DocKind) => kind === 'video' || kind === 'deck'
+
 /** the Export dialog's HTML by default: a website or app as a folder, the rest as one file */
 export const htmlOutputFor = (kind: DocKind): 'folder' | 'single' =>
   kind === 'site' || kind === 'app' ? 'folder' : 'single'
@@ -116,7 +119,7 @@ export const htmlOutputFor = (kind: DocKind): 'folder' | 'single' =>
  * current page), ZIP (every page as PNG), a deck's handouts (Word), PowerPoint (a deck or a
  * design, when the host can write it), Word (a design); then every page as JPEG (one zip),
  * every page as SVG (one zip), HTML, video (MP4, WebM), animated GIF, APNG and animated WebP
- * and HyperFrames where the document plays as video, a Video document's Remotion project, a
+ * and HyperFrames where the document plays as video, a video's or deck's Remotion project, a
  * website or app's Astro project, and the Project file (.glad) of a deck opened from
  * PowerPoint (`fromPptx`: a .glad's own save is that file already).
  * An APNG's first extension is `apng` and a bundle's its id: the
@@ -144,7 +147,7 @@ export const exportFormats = (kind: DocKind, pptx: boolean, fromPptx = false): S
         { id: 'hyperframes', extensions: ['hyperframes', 'zip'], mimeType: 'application/zip' },
       ]
     : []),
-  ...(kind === 'video'
+  ...(exportsToRemotion(kind)
     ? [{ id: 'remotion', extensions: ['remotion', 'zip'], mimeType: 'application/zip' }]
     : []),
   ...(kind === 'site' || kind === 'app'

@@ -10,7 +10,7 @@ import type { Matrix } from '../model/geometry'
 import type { Project } from '../model/types'
 import { newTrack } from '../store/track-commands'
 import { RIGS } from './index'
-import { applyMotion, motionsFor } from './motion'
+import { applyMotion, motionsFor, spreadDrops } from './motion'
 import type { MotionBlend } from './motion-blend'
 import { COIN, DOG, PERSON } from './testing'
 
@@ -470,5 +470,26 @@ describe('motion blending', () => {
           ).toBeLessThan(0.1)
       }
     }
+  })
+})
+
+describe('the body lowered for a planted leg', () => {
+  it("spreads each frame's drop to the frames within its width, weighing only those", () => {
+    const times = Array.from({ length: 18_000 }, (_, i) => (i * 1000) / 30)
+    const need = times.map((_, i) => (i % 97 === 0 ? 1 + (i % 5) : 0))
+    let reads = 0
+    const counted = new Proxy(need, {
+      get(target, property, receiver) {
+        if (typeof property === 'string' && /^\d+$/.test(property)) reads += 1
+        return Reflect.get(target, property, receiver)
+      },
+    })
+    const width = 1000
+    const extra = spreadDrops(counted, times, width)
+    // a 10-minute loop at 30 fps: every frame was weighed against all 18,000
+    expect(reads).toBeLessThan(100 * times.length)
+    const naive = (i: number) =>
+      Math.max(0, ...need.map((n, j) => n * (1 - Math.abs(times[j] - times[i]) / width)))
+    for (const i of [0, 1, 96, 97, 120, 9000, 17_999]) expect(extra[i]).toBeCloseTo(naive(i), 12)
   })
 })

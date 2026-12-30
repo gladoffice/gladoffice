@@ -63,4 +63,13 @@ export default {
   refDetectTempo: 'Wykryj tempo nagrania',
   refRemove: 'Usuń',
   refFailed: 'Nie udało się użyć nagrania odniesienia: {reason}',
+  stemsTitle: 'Eksportuj stemy',
+  stemsFormat: 'Format',
+  stemsMuted: 'Uwzględnij wyciszone ścieżki',
+  stemsNote:
+    'Plik ZIP z jednym plikiem na ścieżkę, wszystkie tej samej długości. Kompresor i limiter na sumie są pominięte, dzięki czemu stemy można zmiksować ponownie.',
+  stemsTooBig:
+    'stemy zajęłyby około {gb} GB, a ich plik ZIP może pomieścić 2 GB. MP3 jest mniejszy, a wiersz polecenia GladOffice zapisuje każdy stem jako osobny plik',
+  stemsLowered:
+    'Jedna ze ścieżek była za głośna dla swojego pliku, więc wszystkie stemy zostały ściszone o {db} dB.',
 } satisfies Record<keyof typeof en, string>

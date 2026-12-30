@@ -29,6 +29,8 @@ export interface CheckIssue {
   bar?: number
   note?: number
   track?: string
+  /** subtitles: the cue of the finding, by its id */
+  cue?: number
   /** design critic: the number of its box in the overlay, the elements, the box (page px) and a fix */
   mark?: number
   ids?: string[]

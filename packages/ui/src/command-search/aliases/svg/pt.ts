@@ -15,6 +15,9 @@ export default {
   'svg.edit.makeClip': 'criar máscara de recorte, caminho de recorte, recortar na forma, clipping',
   'svg.edit.releaseClip':
     'remover máscara de recorte, desfazer recorte, liberar caminho de recorte',
+  'svg.edit.makeMask':
+    'máscara de transparência, esmaecer, máscara de luminância, máscara alfa, máscara suave, bordas suaves',
+  'svg.edit.releaseMask': 'remover máscara de opacidade, desfazer máscara, tirar máscara',
   'svg.edit.bringForward': 'avançar uma camada, trazer uma camada para frente, subir um nível',
   'svg.edit.sendBackward': 'recuar uma camada, enviar uma camada para trás, descer um nível',
   'svg.edit.bringToFront': 'trazer para frente de todos, colocar no topo, camada superior',

@@ -21,6 +21,7 @@ const CONTRACT: Partial<Record<EditorKind, string>> = {
   svg: 'apps/svg/src/agent/agent-gate.test.ts',
   audio: 'apps/audio/tests/agent-gate.test.ts',
   scene3d: 'packages/scene3d-core/tests/agent-gate.test.ts',
+  subtitles: 'apps/subtitles/tests/agent-gate.test.ts',
 }
 
 describe("the gate of the AI's edits in every editor", () => {

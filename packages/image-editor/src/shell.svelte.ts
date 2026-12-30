@@ -29,9 +29,10 @@ export async function offeredFormats(): Promise<SaveFormat[]> {
   const webp = await canvasWrites('image/webp')
   return FORMATS.filter((f) => webp || f.id !== 'webp')
 }
+
 /** what the file pickers offer: the browser's formats and those loaded on use */
 export const ACCEPT =
-  'image/*,.heic,.heif,.tif,.tiff,.psd,.tga,.jxl,.pdf,.dng,.cr2,.cr3,.nef,.arw,.orf,.rw2,.raf'
+  'image/*,.heic,.heif,.tif,.tiff,.psd,.gladimage,.tga,.jxl,.pdf,.dng,.cr2,.cr3,.nef,.arw,.orf,.rw2,.raf'
 
 /** the dictionary message of a format the browser or the file cannot give */
 /** the decoders and encoders load when a file opens or saves: a new image draws without them (image-editor.md, Budgets) */
@@ -271,7 +272,7 @@ export async function mountEditor(
   // a file go over one that holds more than a save keeps (What a file holds beside the picture)
   const loses = original && saves(original.name) ? (decoded?.loses ?? []) : []
   const asks = loses.some((loss) => loss !== 'colors' && loss !== 'hdr')
-  if ((decoded?.scaled || asks) && !context.linked) context.onSaveAsFirst?.()
+  if ((decoded?.scaled || decoded?.newer || asks) && !context.linked) context.onSaveAsFirst?.()
   // a camera RAW opened as its preview, an image scaled down and a file cut short: said once
   // (docs/spec/image-editor.md, Document and Formats)
   const notes: [Key, Params?][] = []
@@ -397,10 +398,13 @@ export async function mountEditor(
       const perform = async () => {
         const format = formats.find((f) => f.id === wanted)
         const type = format ? (format.mimeType as SaveType) : typeFor(name)
+        // the tab's own format, which the shell names once its recovery copy is in another one
+        // (shell.md, Restore): nobody chose it, so it saves as a plain Save does
+        const own = options?.ownFormat
         // a plain Save takes the options chosen last for the file's type (the codec's defaults
         // otherwise: a GIF's frames keep their own delays)
         let picked = chosen.get(type)
-        const choosing = format && !options?.background
+        const choosing = format && !own && !options?.background
         // the card's code loads beside the options' (an AI's save asks nothing: agent-rpc.md, No
         // editor dialog on an AI save)
         const [cards, askOptions] = await Promise.all([
@@ -478,6 +482,11 @@ export async function mountEditor(
       }
     },
     saveFormats: () => formats,
+    detached() {
+      // unsaved as a converted file is, until a Save writes it (`saved` clears it)
+      converted = true
+      props.unsaved = true
+    },
     saved(file) {
       // only this editor's own capture marks a revision saved; bytes it did not capture (an
       // outside agent's write rebuilt by the shell) take the name and mark nothing saved
@@ -494,7 +503,7 @@ export async function mountEditor(
       }
       if (props.editor) void props.editor.enqueue(adopt, false)
       else adopt()
-      // a layered image saved to a flat format: said once that only a PSD keeps the layers
+      // a layered image saved to a flat format: said once that only a PSD or .gladimage keeps the layers
       if (!saidFlat && doc.layers.length > 1 && file.mimeType !== 'image/vnd.adobe.photoshop')
         void saveOptions().then(async ({ keepsLayers }) => {
           if (keepsLayers(doc.layers, typeFor(file.name), chosen)) return

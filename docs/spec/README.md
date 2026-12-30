@@ -19,6 +19,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [git-folder.md](git-folder.md)                 | Git folders (desktop): a folder's history in git, package folders, generated messages, notes, AI commits          |
 | [editors.md](editors.md)                       | Each editor category: scope, sources, acceptance (index; parts in `editors/`)                                     |
 | [gladdoc.md](gladdoc.md)                       | `.gladdoc`: the git-friendly Docs format, its codec package, Docs Save As, folder form, CLI and MCP               |
+| [gladimage.md](gladimage.md)                   | `.gladimage`: the image editor's git-friendly layered format (PNG per layer + JSON), its codec, CLI and MCP       |
 | [gladsheet.md](gladsheet.md)                   | `.gladsheet`: the git-friendly Sheets format, its codec, the merge check, Save As, CLI and MCP                    |
 | [music.md](music.md)                           | The music editor: score model, `.gladmusic`, ops, synthesizer, editor (index; parts in `music/`)                  |
 | [image-editor.md](image-editor.md)             | The image editor: layers, tools, patch, Edit image, the Image kind                                                |
@@ -28,8 +29,10 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [docs-site.md](docs-site.md)                   | Developer docs (`/docs`): file formats, versions, samples, changelog, CLI, MCP, AI operations, generated          |
 | [audio.md](audio.md)                           | The audio editor: waveform edits, effects, tracks, recording, formats                                             |
 | [video.md](video.md)                           | The Video kind: scenes, element times, audio tracks, timeline, sound, HyperFrames                                 |
+| [subtitles.md](subtitles.md)                   | Subtitle files and their editor (Beta): seven formats kept as they are, conversion, losses, encodings, timing     |
 | [fly-through.md](fly-through.md)               | Shared scenes and camera stops for decks, videos and websites, six kinds, editing and exports                     |
 | [tts.md](tts.md)                               | Offline text to speech: Kokoro v1.1-zh, Chinese and English G2P, Voice lane narration, Insert speech, `tts` op    |
+| [stt.md](stt.md)                               | Speech to text on the device: Whisper with Silero VAD, Transcribe speech to captions, `transcribe` CLI and MCP    |
 | [living-photo.md](living-photo.md)             | Living Photo (Alpha, `FEATURE_LIVING`): a photo that loops (water, clouds, glow), masks, export                   |
 | [svg-editor.md](svg-editor.md)                 | The SVG editor (Beta, `beta` branch): shell, file format, animation, exports, look                                |
 | [svg-bones.md](svg-bones.md)                   | SVG editor: 2D bone animation: bones, binding, IK, exports                                                        |

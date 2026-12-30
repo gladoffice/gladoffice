@@ -30,4 +30,6 @@ export default {
   'file.exportWord': 'xuất sang Word, tài liệu Word, lưu DOCX',
   'file.exportEpub': 'xuất sách điện tử, lưu EPUB, ebook',
   'file.print': 'in, máy in, in ra giấy, bản in',
+  'toolbar.project':
+    'mở thư mục, cây thư mục, trình quản lý tệp, không gian làm việc, tệp dự án, thanh bên',
 }

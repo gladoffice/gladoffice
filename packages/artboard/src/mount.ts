@@ -68,6 +68,7 @@ import {
   PPTX_MIME,
   ZIP_MIME,
   exportFormats,
+  exportsToRemotion,
   exportsToSlides,
   isCompositionFile,
   isPptx,
@@ -469,7 +470,9 @@ export async function mountEditor(
   /** the exports and recordings running: one that ends leaves the others reported */
   const running: string[] = []
   const tellBusy = () => context.onBusy?.(running.at(-1) ?? null)
+  const closed = new AbortController()
   const config: EditorConfig = {
+    closed: closed.signal,
     onBusy: (message) => {
       running.push(message)
       tellBusy()
@@ -611,6 +614,7 @@ export async function mountEditor(
   const dispose = () => {
     if (disposed) return
     disposed = true
+    closed.abort()
     sound.stop()
     annotating()
     unwatchFront?.()
@@ -870,6 +874,8 @@ export async function mountEditor(
           onProgress,
           pages,
         ))
+        // named as the conversion table's `apng` (`png` is the still page there)
+        if (format === 'apng') file = `${name}.apng`
         // the dialog's notice (a fallback, Opus sound, sounds left out…)
         if (told.notes.length) {
           const { videoNotice } = await import('./components/dialogs/export-formats')
@@ -895,8 +901,7 @@ export async function mountEditor(
           lossNotice = t('Exported. Some motion stays at its end state: {elements}', {
             elements: kept.join(', '),
           })
-      } else if (format === 'remotion' && kind === 'video') {
-        // the Export dialog's Remotion project (docs/spec/video.md, 13)
+      } else if (format === 'remotion' && exportsToRemotion(kind)) {
         const out = await (await import('./export/remotion')).exportRemotion(doc)
         ;({ blob } = out)
         file = `${name}-remotion.zip`

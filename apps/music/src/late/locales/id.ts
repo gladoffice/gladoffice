@@ -63,4 +63,13 @@ export default {
   refDetectTempo: 'Deteksi tempo dari rekaman',
   refRemove: 'Hapus',
   refFailed: 'Audio referensi tidak dapat digunakan: {reason}',
+  stemsTitle: 'Ekspor stem',
+  stemsFormat: 'Format',
+  stemsMuted: 'Sertakan trek yang dibisukan',
+  stemsNote:
+    'ZIP berisi satu file per trek, semuanya sama panjang. Kompresor dan pembatas master tidak diterapkan, sehingga stem dapat di-mix ulang.',
+  stemsTooBig:
+    'stem akan berukuran sekitar {gb} GB, sedangkan ZIP-nya hanya dapat menampung 2 GB. MP3 lebih kecil, dan baris perintah GladOffice menulis setiap stem sebagai file tersendiri',
+  stemsLowered:
+    'Ada trek yang terlalu keras untuk filenya, sehingga semua stem dipelankan {db} dB.',
 } satisfies Record<keyof typeof en, string>

@@ -130,4 +130,9 @@ export default {
   copyPromptText: 'Pokyn',
   copyPromptAgain: 'Zkopírovat znovu',
   copyPromptClose: 'Zavřít',
+  listenGroup: 'Poslechnout úpravu od AI',
+  listenBefore: 'Před',
+  listenAfter: 'Po',
+  listenKeep: 'Ponechat',
+  listenDiscard: 'Zahodit',
 } satisfies AgentPanelStrings

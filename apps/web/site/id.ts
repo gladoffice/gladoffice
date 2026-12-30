@@ -114,6 +114,8 @@ export default {
     'Real-ESRGAN (untuk memperbesar gambar; pembuatnya melatih model ini dengan kumpulan gambar DF2K dan OST. DIV2K, bagian dari DF2K, “disediakan hanya untuk keperluan penelitian akademis”);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba, dan pypinyin (teks ke suara luring; data pelatihan suara Mandarin Kokoro dilisensikan dari LongMaoData).',
+  builtOnSpeechToText:
+    'Whisper, Silero VAD, dan OpenCC (ucapan ke teks secara offline; OpenAI melatih Whisper dengan 680.000 jam audio dan transkrip yang dikumpulkan dari internet, yang tidak dipublikasikannya);',
   enginesText:
     'Lisensi dan atribusinya ada di {notices}; ucapan terima kasih lebih lanjut ada di {notice}.',
   mtxText:

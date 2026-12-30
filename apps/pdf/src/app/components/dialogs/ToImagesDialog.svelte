@@ -7,6 +7,9 @@
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import { convertActions } from '@/app/convert/convertActions';
+  import { confirmReplacedPdfFonts } from '@/app/convert/replacedFonts';
+  import { editorStore } from '@/app/editor/editorSession';
+  import { platform } from '@gladoffice/platform';
   let { onClose }: { onClose: () => void } = $props();
   const id = $props.id();
   let format: 'png' | 'jpeg' = $state('png');
@@ -16,6 +19,16 @@
   const submit = async () => {
     if (!pages) return;
     onClose();
+    // the pictures draw the fallback face: named first (font-embedding.md, 10)
+    const agreed = await confirmReplacedPdfFonts(
+      editorStore.getState().pages,
+      (fonts) =>
+        platform.dialogs.confirm(t('app.fontsReplacedAsk', { fonts }), {
+          confirm: t('app.fontsReplacedContinue'),
+        }),
+      t('app.fontsSimilar'),
+    );
+    if (!agreed) return;
     await convertActions.toImages({ format, dpi: Number(dpi), pages });
   };
 </script>

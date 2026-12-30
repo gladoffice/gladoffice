@@ -69,6 +69,7 @@ export {
   audioTranscribeOp,
   musicOpCatalogBody,
   scoreImportFile,
+  sentAloneFailure,
   tempoDetectOp,
   usageOf,
 } from './ops/catalog'

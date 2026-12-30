@@ -104,6 +104,21 @@ describe('history', () => {
     expect(big.size).toBe(2)
   })
 
+  it('a buffer several steps hold counts once, and the newest two steps stay whatever they weigh', () => {
+    const steps = new History(10, 100)
+    const [a, b, c] = [30, 30, 30].map((n) => new ArrayBuffer(n))
+    const push = (bytes: number, ...holds: ArrayBuffer[]) =>
+      steps.push({ label: 'move', bytes, holds, undo() {}, redo() {} })
+    push(0, a!, b!)
+    push(0, b!, c!)
+    push(5, c!, a!)
+    expect([steps.size, steps.bytes]).toEqual([3, 95])
+    push(1000, a!)
+    expect(steps.size).toBe(2)
+    push(1000, b!)
+    expect(steps.size).toBe(2)
+  })
+
   it('replaceLast evicts older steps past the byte ceiling without evicting the replaced step', () => {
     const steps = new History(10, 25)
     const log: string[] = []
@@ -116,11 +131,14 @@ describe('history', () => {
     steps.push(step('a', 10))
     steps.push(step('b', 10))
     steps.replaceLast(step('b2', 20))
-    expect([steps.size, steps.bytes]).toEqual([1, 20])
-    steps.replaceLast(step('b3', 40))
-    expect([steps.size, steps.bytes]).toEqual([1, 40])
+    // the newest two stay whatever they weigh
+    expect([steps.size, steps.bytes]).toEqual([2, 30])
+    steps.push(step('c', 5))
+    expect([steps.size, steps.bytes]).toEqual([2, 25])
+    steps.replaceLast(step('c2', 40))
+    expect([steps.size, steps.bytes]).toEqual([2, 60])
     while (steps.undo());
-    expect(log).toEqual(['b3'])
+    expect(log).toEqual(['c2', 'b2'])
   })
 
   it('layer changes undo and redo', () => {

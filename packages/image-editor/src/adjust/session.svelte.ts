@@ -8,6 +8,7 @@ import { blank, type Layer, type Pixels } from '../pixels'
 import type { CommandSurface, ToolContext } from '../tools/context'
 import { analyse, autoColor, autoTone } from './auto'
 import { bounds, masked, type Render } from './maths'
+import { applyWhole, filterWhole } from '../outside'
 import {
   adjustmentDef,
   renderOf,
@@ -142,10 +143,22 @@ export class Session {
       layer.pixels = src
     }
   }
-  ok(render: Render): void {
+  /** `given`: what `render` runs on, the layer's canvas part when null (`filterWhole`) */
+  ok(render: Render, given?: ReturnType<typeof filterWhole>): void {
     this.stop()
     const layer = this.surface.target()
     if (!layer || this.ctx.doc.lockedLayer(layer)) return
+    // no selection: the pixels outside the canvas change too (Pixels outside the canvas)
+    const whole = this.surface.selection
+      ? null
+      : given === undefined
+        ? filterWhole(this.ctx.doc, layer)
+        : given
+    if (whole) {
+      const out = blank(whole.pixels.width, whole.pixels.height)
+      render(whole.pixels, out)
+      return applyWhole(this.ctx.doc, this.label, layer, whole, out)
+    }
     const { dst, box } = adjusted(layer, this.surface.selection, render)
     if (box) this.ctx.doc.edit(this.label, (p) => p.data.set(dst.data), layer, [...box])
   }

@@ -496,6 +496,8 @@ export const en = {
   'No notes for this slide': 'No notes for this slide',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Editable slides (.pptx)',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    'Loop until Esc and Show without animation could not be saved in this PowerPoint file',
   '{count} elements could not be exported to PowerPoint':
     '{count} elements could not be exported to PowerPoint',
   'PowerPoint plays {count} animation effects as others or leaves them out':
@@ -679,7 +681,14 @@ export const en = {
   'Remove background': 'Remove background',
   'Edit image': 'Edit image',
   SmartArt: 'SmartArt',
-  'Vertical List': 'Vertical List',
+  'Basic Block List': 'Basic Block List',
+  'Vertical Bullet List': 'Vertical Bullet List',
+  'Basic Chevron Process': 'Basic Chevron Process',
+  'Basic Radial': 'Basic Radial',
+  'Add below': 'Add below',
+  'Remove node': 'Remove node',
+  Promote: 'Promote',
+  Demote: 'Demote',
   'Basic Process': 'Basic Process',
   'Basic Cycle': 'Basic Cycle',
   'Organization Chart': 'Organization Chart',
@@ -2732,6 +2741,10 @@ export const en = {
     'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.',
+  // Export names the fonts drawn here in another face (docs/spec/font-embedding.md, 10)
+  'These fonts aren’t available here and will be replaced: {fonts}':
+    'These fonts aren’t available here and will be replaced: {fonts}',
+  'a similar font': 'a similar font',
   // ── light and dark colours (docs/spec/editors.md, Light and dark colours)
   'Light and dark': 'Light and dark',
   'Light|color scheme': 'Light|color scheme',
@@ -3475,6 +3488,33 @@ export const en = {
   'Notes from {time}': 'Notes from {time}',
   'The slide plays on a clock and waits for a click at each pause point.':
     'The slide plays on a clock and waits for a click at each pause point.',
+  // ── speech to text (docs/spec/stt.md, 4)
+  'Transcribe speech…': 'Transcribe speech…',
+  'Transcribe speech': 'Transcribe speech',
+  Transcribe: 'Transcribe',
+  'Detect automatically': 'Detect automatically',
+  Model: 'Model',
+  'Standard ({size})': 'Standard ({size})',
+  'Better, slower ({size})': 'Better, slower ({size})',
+  'Speech to text is not available in this build.':
+    'Speech to text is not available in this build.',
+  'All speech': 'All speech',
+  'Closing this tab stops the transcription.': 'Closing this tab stops the transcription.',
+  'The video changed while its speech was transcribed. Replace the captions anyway?':
+    'The video changed while its speech was transcribed. Replace the captions anyway?',
+  'Replace the captions under this clip with the transcript?':
+    'Replace the captions under this clip with the transcript?',
+  'The sound to transcribe is longer than an hour.':
+    'The sound to transcribe is longer than an hour.',
+  'The speech stays on this device.': 'The speech stays on this device.',
+  'Downloading the speech model… {percent}%': 'Downloading the speech model… {percent}%',
+  'Transcribing… {percent}%': 'Transcribing… {percent}%',
+  'The speech could not be transcribed.': 'The speech could not be transcribed.',
+  'No speech was heard in this video.': 'No speech was heard in this video.',
+  'Replace the captions of this video with the transcript?':
+    'Replace the captions of this video with the transcript?',
+  '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
+    '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}',
 }
 
 export type MessageKey = keyof typeof en

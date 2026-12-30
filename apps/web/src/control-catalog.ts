@@ -34,6 +34,7 @@ const NEW_KINDS = [
   'video',
   'image',
   'audio',
+  'subtitles',
   'scene3d',
 ] as const
 export type NewKind = (typeof NEW_KINDS)[number]

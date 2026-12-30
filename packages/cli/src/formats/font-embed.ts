@@ -3,7 +3,7 @@
  * Font embedding from the command line (docs/spec/font-embedding.md, 6): `--embed-fonts`
  * on the commands that write docx, pptx, .gladdoc or .glad, and the `fonts` field of
  * `docs read`, `slides read` and `design read`. The readers here are small XML walks over the
- * saved file (a docx's runs are walked by Docs' own `docxFontUses`, a `.glad` is read by the
+ * saved file (a docx's runs are walked by Docs' own `docxFontScan`, a `.glad` is read by the
  * editor's own reader, then walked): the families it
  * names with the characters each style draws,
  * the faces it already embeds and its stored setting. The status logic and the faces come
@@ -13,6 +13,7 @@ import { assertPackageWithinLimits } from '../limits'
 import JSZip from 'jszip'
 import { unzipSync } from 'fflate'
 import { parseFontTable, readEmbeddedFonts } from '@gladoffice/docx-engine'
+import { drawsText, replacedFontsList } from '@gladoffice/fonts/substitution'
 import { fromBase64 } from '@gladoffice/platform/base64'
 import {
   DEFAULT_FONT_EMBED_SETTING,
@@ -26,7 +27,7 @@ import {
 } from '@gladoffice/platform/font-embed'
 import type { CommandContext } from '../registry'
 import { configureLocalFontFiles } from '../resources'
-import { CliError, EXIT } from '../result'
+import { CliError, EXIT, type Warning } from '../result'
 
 async function fontCore() {
   configureLocalFontFiles()
@@ -57,6 +58,8 @@ interface FileFonts {
   setting: FontEmbedSetting
   /** the families the file embeds faces for now */
   embedded: string[]
+  /** a docx's charset by family, from the same walk as `uses` (font-embedding.md, 5) */
+  charsets?: Map<string, string>
 }
 
 /** The `fonts` field of a read: each family's status, whether it is embedded now, the setting. */
@@ -105,6 +108,34 @@ export async function fontsField(bytes: Uint8Array, target: FontTarget): Promise
   }
 }
 
+/**
+ * The `fonts_replaced` warning of a converted file (font-embedding.md, 10): the families it
+ * names that are drawn in another face. The CLI has no device fonts, so every family that is
+ * not hosted or stored and has no metric-compatible face counts. Never throws: a file whose
+ * fonts cannot be read gives none, and so does a package folder (a .glad folder), which
+ * `read` cannot read as one file.
+ */
+export async function fontsReplacedWarning(
+  read: () => Uint8Array,
+  target: FontTarget,
+  format: string,
+): Promise<Warning | undefined> {
+  try {
+    // a docx, md or txt keeps the font's name and draws nothing
+    if (!drawsText(format)) return undefined
+    const file = await readFileFonts(read(), target)
+    const { unavailableFonts } = await fontCore()
+    const replaced = await unavailableFonts(file.uses, file.stored)
+    if (!replaced.length) return undefined
+    return {
+      code: 'fonts_replaced',
+      message: `fonts not available here, replaced: ${replacedFontsList(replaced, 'a similar font')}`,
+    }
+  } catch {
+    return undefined
+  }
+}
+
 /** The families a save embedded, and those that stay names. */
 interface EmbedOutcome {
   bytes: Uint8Array
@@ -126,7 +157,7 @@ export async function embedFontsInto(
   const { embedFaces } = await fontCore()
   const { faces, kept } = await embedFaces(file.uses, file.stored, setting)
   const write = await writer(target)
-  const out = await write(bytes, faces, setting)
+  const out = await write(bytes, faces, setting, file.charsets)
   if (kept.length)
     ctx.warn({
       code: 'fonts_kept',
@@ -139,6 +170,7 @@ type FontWriter = (
   file: Uint8Array,
   faces: EmbedFace[],
   setting: FontEmbedSetting,
+  charsets?: Map<string, string>,
 ) => Uint8Array | Promise<Uint8Array>
 
 /**
@@ -247,13 +279,15 @@ async function readDocx(zip: JSZip, bytes: Uint8Array): Promise<FileFonts> {
   )
   const embedded = [...new Set(stored.map((face) => face.family))]
   // Docs' own walk: every slot of every run, so the CLI embeds what a Docs save would
-  const { docxFontUses } = await import('@gladoffice/docs-core/font-embed/docx-font-uses')
+  const { docxFontScan } = await import('@gladoffice/docs-core/font-embed/docx-font-uses')
+  // the walk reads XML parts only: pictures and fonts stay compressed
+  const { uses, charsets } = docxFontScan(
+    unzipSync(bytes, { filter: (file) => /\.(?:xml|rels)$/i.test(file.name) }),
+    embedded,
+  )
   return {
-    // the walk reads XML parts only: pictures and fonts stay compressed
-    uses: docxFontUses(
-      unzipSync(bytes, { filter: (file) => /\.(?:xml|rels)$/i.test(file.name) }),
-      embedded,
-    ),
+    uses,
+    charsets,
     stored,
     setting: embed
       ? {
@@ -420,4 +454,4 @@ function message(error: unknown): string {
 }
 
 /** The warning codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
-export const FONT_EMBED_WARNING_CODES = ['fonts_kept'] as const
+export const FONT_EMBED_WARNING_CODES = ['fonts_kept', 'fonts_replaced'] as const

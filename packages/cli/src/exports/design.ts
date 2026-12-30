@@ -5,13 +5,14 @@
  * page pictures, PowerPoint, HTML, SVG, Word, video and animated pictures) run on the CLI's
  * design page in a local browser by the shared headless export (formats/headless-export.ts,
  * src/design-page-files.ts, src/design-page-video.ts), the HyperFrames video composition,
- * and a deck as Slides' Project file (in Node). Loaded on first use.
+ * the Remotion project of a video or a deck, and a deck as Slides' Project file (in Node).
+ * Loaded on first use.
  */
 import { basename } from 'node:path'
 import { unzipSync } from 'fflate'
 import { PNG } from 'pngjs'
 import { metricCompatible } from '@gladoffice/fonts/metric-compatible'
-import { exportsToSlides } from '@gladoffice/artboard/export/formats'
+import { exportsToRemotion, exportsToSlides } from '@gladoffice/artboard/export/formats'
 import { shownPages } from '@gladoffice/artboard/export/print'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
 import { missingAlt, missingAltList } from '@gladoffice/artboard/export/html/missing-alt'
@@ -266,6 +267,7 @@ async function pptx({ input, ctx }: ExportCall): Promise<Produced> {
 interface PptxLosses {
   lost: { slide: number; kind: string }[]
   effects: string[]
+  smartArtAsShapes: number[]
   workbooks: number
   scaled?: boolean
   leftOut?: string[]
@@ -274,7 +276,7 @@ interface PptxLosses {
 
 /** The PowerPoint export's notice as warnings, each loss named (pptx-mapping.md, Lossy on export). */
 export function pptxLossWarnings(losses: PptxLosses) {
-  const { lost, effects, workbooks, scaled, leftOut, settings } = losses
+  const { lost, effects, smartArtAsShapes, workbooks, scaled, leftOut, settings } = losses
   const warnings = []
   if (settings?.includes('Timeline'))
     warnings.push({
@@ -314,6 +316,11 @@ export function pptxLossWarnings(losses: PptxLosses) {
       code: 'settings_left_out',
       message: `PowerPoint leaves out: ${leftOut.join(', ')} (it has no such lock, only regular and bold, and shows an embed as a linked box)`,
       suggestion: 'keep the .glad file to go on editing with them',
+    })
+  if (smartArtAsShapes.length)
+    warnings.push({
+      code: 'smartart_as_shapes',
+      message: `SmartArt that is turned, in another group, or whose shapes have links or animations of their own is saved as plain shapes: slide ${smartArtAsShapes.join(', ')}`,
     })
   return warnings
 }
@@ -559,22 +566,22 @@ async function astro(call: ExportCall): Promise<Produced> {
   }
 }
 
-/** a Video document as a Remotion project (docs/spec/video.md, 13) */
+/** a video or a deck as a Remotion project (docs/spec/video.md, 13) */
 async function remotion(call: ExportCall): Promise<Produced> {
-  const { input, ctx } = call
-  const kind = resolveKind(await openDesign(input))
-  if (kind !== 'video')
+  const { input, from, ctx } = call
+  const kind = from === 'glad' ? resolveKind(await openDesign(input)) : 'deck'
+  if (!exportsToRemotion(kind))
     throw new CliError(
       EXIT.usage,
-      `a ${kind} cannot be exported as a Remotion project: videos can`,
+      `a ${kind} cannot be exported as a Remotion project: videos and decks can`,
       undefined,
       { reason: 'unsupported', suggestion: 'export it with --to hyperframes or --to mp4' },
     )
   const written = dialogName(call, 'zip')
   const { bytes, made, fonts } = await headlessExport<{
     bytes: number
-    missingFonts: string[]
     leftOut: { name: string; what: string }[]
+    missingFonts: string[]
   }>(input, ctx, 'gladofficeExportRemotion', {})
   warnFonts(ctx, fonts)
   warnNotEmbedded(ctx, made.missingFonts)
@@ -582,7 +589,8 @@ async function remotion(call: ExportCall): Promise<Produced> {
     bytes,
     ...(written !== call.output ? { output: written } : {}),
     detail: {
-      format: 'Remotion project (zip)',
+      format: 'Remotion project (zip): npm i, then npx remotion studio src/index.ts',
+      kind,
       fonts,
       ...(made.leftOut.length ? { lossy: made.leftOut } : {}),
     },
@@ -634,6 +642,7 @@ export const DESIGN_EXPORTS_WARNING_CODES = [
   'pages_scaled',
   'settings_left_out',
   'pictures_not_converted',
+  'smartart_as_shapes',
   'fly_through_not_in_pptx',
   'svg_pages_zip',
   'missing_alt',

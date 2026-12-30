@@ -25,14 +25,15 @@ import { systemOcrEngine } from './ocr-system'
 let pdfiumPromise: Promise<PdfiumModule> | null = null
 
 /**
- * One PDFium for the command line: the PDF editor's engine module (`@gladoffice/pdf/pdfium`),
- * whose documents `pdf apply` opens, and its raw functions for pdf2docx. Same bootstrap as
+ * One PDFium for the command line: the shared instance (`@gladoffice/platform/pdfium`) the PDF
+ * editor's engine, whose documents `pdf apply` opens, uses too, and its raw functions for
+ * pdf2docx and pdf-vector. Same bootstrap as
  * the app (apps/shell/src/main/pdf2docx-local.ts): wasm bytes read by us, thisProgram pinned
  * so CJK argv cannot abort emscripten init.
  */
 export function loadPdfium(): Promise<PdfiumModule> {
   pdfiumPromise ??= (async () => {
-    const { configurePdfium, getPdfium } = await import('@gladoffice/pdf/pdfium')
+    const { configurePdfium, getPdfium } = await import('@gladoffice/platform/pdfium')
     configurePdfium({ wasmBinary: readFileSync(pdfiumWasmPath()), thisProgram: 'gladoffice' })
     const wrapped = (await getPdfium()) as unknown as { pdfium: PdfiumModule }
     return wrapped.pdfium

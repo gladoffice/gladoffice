@@ -245,6 +245,22 @@ export async function svgPictureAttrsFor(
 }
 
 /**
+ * A picked picture as PNG, JPEG or GIF, the kinds a Word part holds (a SmartArt node picture,
+ * docs/spec/smartart.md), prepared as an inserted picture is. Null when it cannot be.
+ */
+export async function wordPictureSrc(
+  dataUrl: string,
+  rasterize: SvgRasterizer = svgPng,
+): Promise<string | null> {
+  const svg = /^data:image\/svg\+xml[;,]/.test(dataUrl) ? svgTextOf(dataUrl) : null
+  const attrs =
+    svg === null
+      ? await rasterPictureAttrs(dataUrl, '')
+      : await svgPictureAttrsFor(svg, '', rasterize)
+  return (attrs?.imageDataUrl as string | undefined) ?? null
+}
+
+/**
  * A new picture beside the selection (docs-insert-ui.md, Place), or `over` it as a paste goes:
  * inline in a cell, header, footer or text box, else a block of its own.
  */

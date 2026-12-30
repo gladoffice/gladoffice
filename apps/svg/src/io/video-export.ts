@@ -1,15 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
-// Video (MP4 or WebM) and animated GIF export of the SVG editor (docs/spec/svg-editor.md,
-// Export): each planned frame sampled with `frameSvg`, painted on one canvas and handed to
-// the Design editor's encoder module (docs/spec/editors.md, Encoding), which is loaded only
-// when a video or GIF is exported.
+// Video (MP4 or WebM), animated GIF, APNG and animated WebP export of the SVG editor
+// (docs/spec/svg-editor.md, Export): each planned frame sampled with `frameSvg`, painted on
+// one canvas and handed to the Design editor's encoder module or animated picture writer
+// (docs/spec/editors.md, Encoding), loaded only when one of them is exported.
 import type { EncoderChoice, FrameSink } from '@gladoffice/artboard/video-encoder'
 import type { VideoQuality } from '@gladoffice/platform/export-settings'
 import type { Project } from '../model/types'
 import type { SvgText } from './svg-serialization'
 import { frameSize, frameSvg } from './png-export'
 
-export type VideoFormat = 'mp4' | 'webm' | 'gif'
+export type VideoFormat = 'mp4' | 'webm' | 'gif' | 'apng' | 'webp'
+
+/** APNG and animated WebP keep the frames' transparency; video and GIF frames have none. */
+export const keepsAlpha = (format: VideoFormat): format is 'apng' | 'webp' =>
+  format === 'apng' || format === 'webp'
 
 export interface FramePlan {
   fps: number
@@ -55,7 +59,7 @@ export interface VideoExportOptions {
   fps?: number
   /** the encoder quality; high (the dialog's) when absent */
   quality?: VideoQuality
-  /** null: white (video and GIF frames have no transparency here) */
+  /** null: transparent for APNG and WebP, white for video and GIF */
   background: string | null
   signal?: AbortSignal
   /** frames done of total; `realtime` while MediaRecorder records on the wall clock */
@@ -68,7 +72,7 @@ export interface VideoExportOptions {
 export interface VideoExportResult {
   bytes: Uint8Array
   mimeType: string
-  /** mp4, webm or gif */
+  /** mp4, webm, gif, png (an APNG) or webp */
   extension: string
   notice?: VideoNotice
 }
@@ -83,35 +87,115 @@ export class VideoUnsupportedError extends Error {
   }
 }
 
+/** An APNG or WebP this large would run the page out of memory, or WebP cannot hold it. */
+export class AnimationTooLargeError extends Error {
+  /** the dialog's message */
+  readonly key = 'export.animated.tooLarge'
+  constructor(options?: ErrorOptions) {
+    super('The animation is too large for an animated picture', options)
+    this.name = 'AnimationTooLargeError'
+  }
+}
+
+/**
+ * Frames whose raw pixels (frames × width × height × 4 bytes) pass this are refused before
+ * the first one: they would need more than 32:1 compression to stay in the writer's
+ * 512 MB budget (artboard `MAX_FRAME_BYTES`).
+ */
+const MAX_RAW_FRAME_BYTES = 16 * 1024 ** 3
+
+/** WebP's largest side in px; a canvas past it writes a PNG instead */
+const WEBP_MAX_SIDE = 16383
+
 const abortError = () => new DOMException('Export cancelled', 'AbortError')
 
 /** ms of work between two breaks for the page */
 const YIELD_EVERY = 30
 
-/** Exports the animation as a video or an animated GIF. Rejects with an AbortError when cancelled. */
+/** Exports the animation as a video or an animated picture. Rejects with an AbortError when cancelled. */
 export async function exportVideo(
   project: Project,
   options: VideoExportOptions,
 ): Promise<VideoExportResult> {
-  const { signal } = options
+  const { signal, format } = options
   const plan = planFrames(project, {
     scale: options.scale,
     ...(options.fps ? { fps: options.fps } : {}),
+    // no codec asks for even sizes
+    even: !keepsAlpha(format),
   })
+  // a GIF, an APNG and a WebP repeat as the document's Loop says; a video has no loop of its own
+  const loop = project.loop !== false
+  if (keepsAlpha(format)) {
+    // what is surely too much is refused before the first frame; the writer stops at its
+    // budget of distinct frames (docs/spec/svg-editor.md, APNG and animated WebP)
+    const raw = plan.count * plan.width * plan.height * 4
+    const webpTooWide = format === 'webp' && Math.max(plan.width, plan.height) > WEBP_MAX_SIDE
+    if (raw > MAX_RAW_FRAME_BYTES || webpTooWide) throw new AnimationTooLargeError()
+    const picture = await import('@gladoffice/artboard/export/video/animated-image')
+    if (signal?.aborted) throw abortError()
+    const { mimeType, ext } = picture.animatedImageFile(format)
+    try {
+      return await framesOf(project, options, plan, (canvas) => {
+        const frames = picture.animatedImageFrames(canvas, format, plan.fps, loop)
+        return {
+          add: frames.add,
+          finish: async () => ({ bytes: frames.finish(), mimeType, extension: ext }),
+          cancel: async () => undefined,
+        }
+      })
+    } catch (error) {
+      if (error instanceof picture.AnimatedImageTooLargeError)
+        throw new AnimationTooLargeError({ cause: error })
+      throw error
+    }
+  }
   const encoder = await import('@gladoffice/artboard/video-encoder')
   const env = await encoder.browserEncoders(plan.width, plan.height, plan.fps)
-  const choice = await encoder.chooseEncoder(options.format, env)
+  const choice = await encoder.chooseEncoder(format, env)
   if (!choice) throw new VideoUnsupportedError()
   if (signal?.aborted) throw abortError()
-  return framesOf(project, options, encoder, plan, choice)
+  const result = await framesOf(
+    project,
+    options,
+    plan,
+    async (canvas) =>
+      fromBlobs(await openSink(encoder, canvas, choice, plan.fps, loop, options.quality)),
+    choice.kind === 'recorder',
+  )
+  if (choice.kind !== 'gif' && choice.fallback)
+    result.notice =
+      choice.container === 'webm' ? 'export.video.fallbackWebm' : 'export.video.fallbackMp4'
+  return result
 }
+
+/** what the frame loop feeds: an encoder's sink, or the animated picture writer */
+interface Frames {
+  add(frame: number): Promise<void>
+  finish(): Promise<Omit<VideoExportResult, 'notice'>>
+  cancel(): Promise<void>
+}
+
+/** an encoder's sink, its Blob read back as bytes */
+const fromBlobs = (sink: FrameSink): Frames => ({
+  add: (frame) => sink.add(frame),
+  finish: async () => {
+    const out = await sink.finish()
+    return {
+      bytes: new Uint8Array(await out.blob.arrayBuffer()),
+      mimeType: out.blob.type,
+      extension: out.ext,
+    }
+  },
+  cancel: () => sink.cancel(),
+})
 
 async function framesOf(
   project: Project,
   options: VideoExportOptions,
-  encoder: typeof import('@gladoffice/artboard/video-encoder'),
   plan: FramePlan,
-  choice: EncoderChoice,
+  open: (canvas: HTMLCanvasElement) => Promise<Frames> | Frames,
+  realtime = false,
 ): Promise<VideoExportResult> {
   const { signal } = options
 
@@ -119,18 +203,9 @@ async function framesOf(
   const canvas = document.createElement('canvas')
   canvas.width = plan.width
   canvas.height = plan.height
-  // a GIF repeats as the document's Loop says; a video has no loop of its own
-  const sink = await openSink(
-    encoder,
-    canvas,
-    choice,
-    plan.fps,
-    project.loop !== false,
-    options.quality,
-  )
+  const sink = await open(canvas)
   const draw = options.draw ?? paintSvg
-  const background = options.background ?? '#ffffff'
-  const realtime = choice.kind === 'recorder'
+  const background = options.background ?? (keepsAlpha(options.format) ? null : '#ffffff')
   try {
     let since = performance.now()
     for (let n = 0; n < plan.count; n++) {
@@ -145,16 +220,7 @@ async function framesOf(
       }
     }
     if (signal?.aborted) throw abortError()
-    const out = await sink.finish()
-    const result: VideoExportResult = {
-      bytes: new Uint8Array(await out.blob.arrayBuffer()),
-      mimeType: out.blob.type,
-      extension: out.ext,
-    }
-    if (choice.kind !== 'gif' && choice.fallback)
-      result.notice =
-        choice.container === 'webm' ? 'export.video.fallbackWebm' : 'export.video.fallbackMp4'
-    return result
+    return await sink.finish()
   } catch (err) {
     await sink.cancel().catch(() => undefined)
     throw err

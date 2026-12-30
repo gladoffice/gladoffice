@@ -15,16 +15,26 @@ const fakes = vi.hoisted(() => {
   class VideoUnsupportedError extends Error {
     readonly key = 'export.video.unsupported'
   }
+  class AnimationTooLargeError extends Error {
+    readonly key = 'export.animated.tooLarge'
+  }
   return {
     VideoUnsupportedError,
+    AnimationTooLargeError,
     calls: [] as { kind: string; options: Record<string, unknown> }[],
     settle: null as null | ((outcome: 'done' | Error) => void),
     notice: undefined as string | undefined,
     realtime: false,
     /** no progress until the test settles: the exporter is still preparing */
     silent: false,
+    /** whether this browser's canvas writes WebP frames */
+    webp: true,
   }
 })
+
+vi.mock('@gladoffice/artboard/export/video/webp-probe', () => ({
+  canEncodeWebpFrames: async () => fakes.webp,
+}))
 
 function fakeRun<T>(
   kind: string,
@@ -46,11 +56,14 @@ function fakeRun<T>(
 
 vi.mock('../../io/video-export', () => ({
   VideoUnsupportedError: fakes.VideoUnsupportedError,
+  AnimationTooLargeError: fakes.AnimationTooLargeError,
   exportVideo: (_project: Project, options: { format: string; signal?: AbortSignal }) =>
     fakeRun(options.format, options, {
       bytes: new Uint8Array([1, 2]),
-      mimeType: options.format === 'gif' ? 'image/gif' : `video/${options.format}`,
-      extension: options.format,
+      mimeType: ['gif', 'apng', 'webp'].includes(options.format)
+        ? `image/${options.format}`
+        : `video/${options.format}`,
+      extension: options.format === 'apng' ? 'png' : options.format,
       notice: fakes.notice,
     }),
 }))
@@ -78,7 +91,14 @@ vi.mock('../../io/svg-text-export', async (actual) => ({
       : { outlines: new Map(), missing: [] },
 }))
 
-const MEDIA_TABS = ['Video (MP4)', 'Video (WebM)', 'Animated GIF', 'Frame sequence (ZIP)']
+const MEDIA_TABS = [
+  'Video (MP4)',
+  'Video (WebM)',
+  'Animated GIF',
+  'Animated PNG (APNG)',
+  'Animated WebP',
+  'Frame sequence (ZIP)',
+]
 
 function animatedProject(): Project {
   const project = { ...createDefaultProject(), name: 'Logo' }
@@ -167,11 +187,19 @@ beforeEach(() => {
   fakes.notice = undefined
   fakes.realtime = false
   fakes.silent = false
+  fakes.webp = true
 })
 
+/** the dialog once it knows whether the browser writes WebP frames */
+async function opened(...args: Parameters<typeof open>) {
+  const dialog = open(...args)
+  await vi.waitFor(() => expect(dialog.tab('Animated WebP') !== undefined).toBe(fakes.webp), WAIT)
+  return dialog
+}
+
 describe('ExportDialog', () => {
-  it('export tabs run SVG, PNG, then the animated formats, and say why video is off', () => {
-    const still = open(createDefaultProject())
+  it('export tabs run SVG, PNG, then the animated formats, and say why video is off', async () => {
+    const still = await opened(createDefaultProject())
     const tabs = [...still.container.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent)
     expect(tabs).toEqual([
       'Static SVG',
@@ -284,7 +312,7 @@ describe('ExportDialog', () => {
       localStorage.setItem('gladoffice.svg.exportText', 'names')
       for (const tab of [...MEDIA_TABS, 'PNG']) {
         fakes.calls = []
-        const dialog = open(textProject())
+        const dialog = await opened(textProject())
         await fireEvent.click(dialog.tab(tab))
         await fireEvent.click(dialog.button('Download')!)
         await vi.waitFor(() => expect(fakes.calls, tab).toHaveLength(1), WAIT)
@@ -435,18 +463,17 @@ describe('ExportDialog', () => {
   it(
     'the dialog offers video, GIF and frame sequence for an animated document',
     async () => {
-      const still = open(createDefaultProject())
+      const still = await opened(createDefaultProject())
       // a document without animation shows them disabled, never hidden
-      expect(MEDIA_TABS.map((label) => still.tab(label).disabled)).toEqual([true, true, true, true])
+      expect(MEDIA_TABS.map((label) => still.tab(label).disabled)).toEqual(
+        MEDIA_TABS.map(() => true),
+      )
       still.unmount()
 
-      const dialog = open(animatedProject())
-      expect(MEDIA_TABS.map((label) => dialog.tab(label).disabled)).toEqual([
-        false,
-        false,
-        false,
-        false,
-      ])
+      const dialog = await opened(animatedProject())
+      expect(MEDIA_TABS.map((label) => dialog.tab(label).disabled)).toEqual(
+        MEDIA_TABS.map(() => false),
+      )
       await fireEvent.click(dialog.tab('Video (MP4)'))
       // the PNG options plus frames per second, the project's by default
       const fps = dialog.container.querySelector<HTMLInputElement>('input[type="number"]')!
@@ -492,6 +519,56 @@ describe('ExportDialog', () => {
   )
 
   it(
+    'APNG and animated WebP save beside GIF with its options, transparency kept',
+    async () => {
+      const dialog = await opened(animatedProject())
+      await fireEvent.click(dialog.tab('Animated PNG (APNG)'))
+      // named apart from the still PNG; the GIF's size, ground and frame rate options
+      expect(dialog.filename()).toBe('Logo-animated.png')
+      expect(dialog.container.querySelectorAll('[role="radio"]')).toHaveLength(3)
+      expect(dialog.container.querySelector('[role="combobox"]')).not.toBeNull()
+      const fps = dialog.container.querySelector<HTMLInputElement>('input[type="number"]')!
+      await fireEvent.input(fps, { target: { value: '12' } })
+      await fireEvent.click(dialog.container.querySelectorAll<HTMLElement>('[role="radio"]')[1]!)
+      await fireEvent.click(dialog.button('Download')!)
+      await vi.waitFor(() => expect(fakes.settle).not.toBeNull(), WAIT)
+      expect(fakes.calls[0]).toMatchObject({ kind: 'apng', options: { fps: 12, scale: 2 } })
+      fakes.settle!('done')
+      await vi.waitFor(() => expect(dialog.exportFile).toHaveBeenCalledOnce(), WAIT)
+      expect(dialog.exportFile.mock.calls[0]).toEqual([
+        expect.objectContaining({ name: 'Logo-animated.png', mimeType: 'image/apng' }),
+      ])
+
+      // Transparent reaches the exporter as no ground (a GIF or video draws it white)
+      fakes.settle = null
+      await fireEvent.click(dialog.tab('Animated WebP'))
+      expect(dialog.filename()).toBe('Logo.webp')
+      await fireEvent.click(dialog.container.querySelector<HTMLElement>('[role="combobox"]')!)
+      await fireEvent.click(
+        [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+          (option) => option.textContent?.trim() === 'Transparent',
+        )!,
+      )
+      await fireEvent.click(dialog.button('Download')!)
+      await vi.waitFor(() => expect(fakes.settle).not.toBeNull(), WAIT)
+      expect(fakes.calls[1]).toMatchObject({ kind: 'webp', options: { background: null } })
+      fakes.settle!('done')
+      await vi.waitFor(() => expect(dialog.exportFile).toHaveBeenCalledTimes(2), WAIT)
+      expect(dialog.exportFile.mock.calls[1]).toEqual([
+        expect.objectContaining({ name: 'Logo.webp', mimeType: 'image/webp' }),
+      ])
+    },
+    SLOW,
+  )
+
+  it('a browser that writes no WebP frames is not offered the WebP tab', async () => {
+    fakes.webp = false
+    const dialog = await opened(animatedProject())
+    expect(dialog.tab('Animated PNG (APNG)')).toBeDefined()
+    expect(dialog.tab('Animated WebP')).toBeUndefined()
+  })
+
+  it(
     'export shows frame progress and Cancel saves nothing',
     async () => {
       const dialog = open(animatedProject())
@@ -516,6 +593,20 @@ describe('ExportDialog', () => {
       )
       await fireEvent.click(dialog.button('Cancel')!)
       await vi.waitFor(() => expect(dialog.button('Download')).toBeDefined(), WAIT)
+      expect(dialog.exportFile).not.toHaveBeenCalled()
+    },
+    SLOW,
+  )
+
+  it(
+    'an APNG or WebP too large to hold says so and saves nothing',
+    async () => {
+      const dialog = await opened(animatedProject())
+      await fireEvent.click(dialog.tab('Animated WebP'))
+      await fireEvent.click(dialog.button('Download')!)
+      await vi.waitFor(() => expect(fakes.settle).not.toBeNull(), WAIT)
+      fakes.settle!(new fakes.AnimationTooLargeError('too large'))
+      await vi.waitFor(() => expect(dialog.status()).toMatch(/^This animation is too large/), WAIT)
       expect(dialog.exportFile).not.toHaveBeenCalled()
     },
     SLOW,

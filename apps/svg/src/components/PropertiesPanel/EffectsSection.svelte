@@ -12,6 +12,8 @@
   import type { BlendMode, DropShadow, SceneNode } from '../../model/types'
   import { forAll, SetNodePropsCommand, type NodePropsPatches } from '../../store/commands'
   import { getEditor } from '../../store/editor.svelte'
+  import { MASK_MODES, type MaskMode } from '../../model/clip'
+  import { SetMaskModeCommand } from '../../store/clip-actions'
   import { hexColor, parseColor } from '../ColorPicker/color'
   import ColorPicker from '../ColorPicker/ColorPicker.svelte'
   import Icon from '../Icon.svelte'
@@ -31,6 +33,13 @@
   const keptFilter = $derived(nodes.some((node) => node.attrs?.filter !== undefined))
 
   const blendKey = (mode: BlendMode) => `props.blend.${mode}` as const
+  // the opacity mask's mode, when every selected layer is a masked group
+  const masked = $derived(
+    nodes.length > 0 && nodes.every((node) => node.type === 'group' && node.mask !== undefined),
+  )
+  const maskModes = $derived(
+    new Set(nodes.map((node) => (node.type === 'group' ? node.mask : undefined))),
+  )
 
   function execute(patches: NodePropsPatches, label: string, mergeKey?: string) {
     const command = SetNodePropsCommand(
@@ -77,6 +86,23 @@
       }}
     />
   </div>
+  {#if masked}
+    <div class="wide-property-field">
+      <span id="{uid}-mask-mode">{t('props.maskMode')}</span>
+      <LazySelect
+        labelledby="{uid}-mask-mode"
+        value={maskModes.size === 1 ? [...maskModes][0] : ''}
+        options={MASK_MODES.map((mode) => ({ value: mode, label: t(`props.maskMode.${mode}`) }))}
+        onchange={(event) =>
+          editor.document.execute(
+            SetMaskModeCommand(
+              nodes.map((node) => node.id),
+              event.currentTarget.value as MaskMode,
+            ),
+          )}
+      />
+    </div>
+  {/if}
   <div class="property-grid property-grid-single">
     <NumericProperty
       fieldKey="blur"

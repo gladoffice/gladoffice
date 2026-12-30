@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import manifest from '../hosted/manifest.json'
+import { METRIC_FACES, metricCompatible } from './metric-compatible'
 
 /**
  * The GladOffice fonts: the self-hosted families in packages/fonts/hosted, written by
@@ -43,6 +44,19 @@ export interface HostedFamily {
 }
 
 export const HOSTED = (manifest as unknown as { families: Record<string, HostedFamily> }).families
+
+/**
+ * Whether GladOffice draws `family` in its own face or one with the same widths: a hosted
+ * family, a metric-compatible face, or an Office name one stands in for. Text in any other
+ * family keeps its look only as outlines (svg-editor.md, Import of .ai and PDF).
+ */
+export function drawsAsItself(family: string): boolean {
+  return (
+    Object.hasOwn(HOSTED, family) ||
+    METRIC_FACES.has(family.toLowerCase()) ||
+    metricCompatible(family) !== undefined
+  )
+}
 
 /** The hosted math font: equations draw in it where the device has no Cambria Math. */
 export const MATH_FAMILY = 'STIX Two Math'

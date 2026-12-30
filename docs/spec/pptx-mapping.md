@@ -520,7 +520,7 @@ picture path, which keeps them. Acceptance: `Office pie labels sit outside the s
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Chart                                   | `ChartElement` (E/types.ts:678), or passthrough with `kind:'chart'` (chartEx without a renderable choice) | (b) a `chart` element when `chartRepresentable` (src/chart.ts): data, type, grouping, title, legend, labels, gridlines, axis titles and colours, and the style fields (line width, marker, grid colour, text size; editors/design-objects.md, Charts); `chart.redrawn` (approx). Otherwise (c) hard trigger, and opened anyway an SVG picture (`chart-svg.ts`, approx) |
 | Chartex chart without a renderer layout | the frame's `cx:chart` part (or the fallback shape PowerPoint stores beside it)                           | (a) waterfall, histogram, Pareto, box and whisker and treemap are read and drawn by `src/chartex.ts` as an SVG picture in the theme's accents (`object.chart`); the chart stays in the file while the picture is unchanged. Not yet editable, like every chart the model cannot edit.                                                                                  |
-| SmartArt                                | passthrough with `kind:'smartart'`, with `previewShapes` (E/types.ts:618)                                 | (a) a group of the drawing's shapes (`object.smartart` in the report), like PowerPoint's Convert to Shapes; the diagram stays in the file while the group is unchanged. Without a drawing: (c) hard trigger.                                                                                                                                                           |
+| SmartArt                                | passthrough with `kind:'smartart'`, with `previewShapes` (E/types.ts:618)                                 | (a) a group of the drawing's shapes (`object.smartart` in the report), like PowerPoint's Convert to Shapes; the diagram stays in the file while the group is unchanged. One of our ten layouts also brings its outline, and a node op then saves new SmartArt ([smartart.md](smartart.md)). Without a drawing: (c) hard trigger.                                       |
 | OLE object                              | passthrough with `kind:'ole'`, with `previewPicture` (E/types.ts:620)                                     | (a) an `ImageElement` of the preview picture (`object.ole` in the report); the object itself stays in the file while the picture is unchanged, and an edited one saves as a picture. Without a preview picture: (c) hard trigger.                                                                                                                                      |
 | Other visible passthrough               | passthrough with `kind:'unknown'` and `!noChip`                                                           | (c) hard trigger                                                                                                                                                                                                                                                                                                                                                       |
 | Ink                                     | `mc:AlternateContent` fallback picture (E/parse.ts:397-425)                                               | (a) as a picture, info                                                                                                                                                                                                                                                                                                                                                 |
@@ -754,13 +754,57 @@ PowerPoint onto its own file, keeping what it cannot edit`.
 
 A layout renamed by the agent (`renameLayout`) gets its new name in its part's
 `<p:cSld name>` (written literally, whatever the name holds), on every later save too.
-The package's layouts are never added or deleted on a save, and a fresh write would lose
-what Slides does not model (document properties, charts, other masters, custom XML), so
-the agent's `addLayout` and `removeLayout` refuse a deck whose layouts are a PowerPoint
-file's (agent-editors.md, Slide masters and layouts). Acceptance
+A layout the agent added (`addLayout`; agent-editors.md, Slide masters and layouts) is
+written into the package before the slides (`writeAddedLayouts`), as the fresh export
+writes one (Slide master and layouts on export): a new `ppt/slideLayouts/slideLayoutN.xml`
+part with its shapes, its placeholders (the master's text styles, with the font, colour,
+size, weight and alignment of the placeholder's first level in its own `a:lstStyle`, all of
+them, since the save keeps the master part's text styles as the file has them whatever the
+deck's master now says) and its own background when it has one, its relationship to the first master, that master's
+relationship and `p:sldLayoutId` (the next free id of the range master and layout ids
+share) and a content type override. A layout copied from one of the file's (its
+`copyOf`, which `addLayout` with `copy` records, the first one's for a copy of a copy; also when
+that one is deleted in the same save or was taken out by an earlier one) is a copy of
+that part instead, and one an earlier save took out, back by an undo, is that part again, kept in
+the source map (`removed`) with the parts it used: date, footer and slide number boxes, a content
+placeholder's kind and whatever else the deck does not hold stay. Only what the deck changed is
+written into it: the name, the background, moved, deleted, changed and new shapes and placeholders;
+the stacking order; a changed date, footer or slide number box is only moved, and is in the export
+notice as a text left out. A layout without `copyOf`, or whose source is neither in the file nor
+in the source map, is written anew: nothing is guessed, and its date, footer and slide number boxes
+are in the notice. From there on the save goes by the part: each layout
+id that is not its part's path (`custom-<n>`) is read as that part, on this save and on
+every later one (the source map keys the part to the layout page, whose id no other added
+layout ever has; the deck as saved and the deck now are each read by their own layout
+pages, so a `custom-<n>` removed and one added since are two parts). A slide moved onto the
+new layout shows its shapes from the layout, as a new slide does, without a copy of its
+own, unless it hides the master's shapes (the user hid them, or an earlier save wrote them as
+the slide's own): then it writes the shown ones as its own, on every later Change Layout or undo too
+(`Change Layout, saved and undone, keeps the master shapes over the next save`). A layout the agent
+deleted (`removeLayout`) takes no slide on this save, not even a new page that follows a
+slide on it (that page goes on the first layout), and leaves the package with its
+relationship, its `p:sldLayoutId`, its content type and the pictures only it used. A fresh
+write would lose what Slides does not model (document properties, charts, other masters,
+custom XML), so it is never used for this. The parts written pass the OOXML schemas
+(`tools/ooxml-validate`, no new problem against the original). Acceptance
 (`packages/pptx-artboard/tests/master-ops-export.test.ts`): `an opened PowerPoint file
-keeps layout renames and master edits over two saves, and refuses adding or deleting a
-layout`.
+keeps layout renames and master edits over two saves`, `an opened PowerPoint file writes
+an added layout as a new part and removes a deleted one, save after save`, `a layout
+removed and added again between two saves is a new part, never the old one`, `a deleted
+layout is not kept for a new page that followed a slide on it (review r1)`, `an added
+layout's placeholder keeps the font, colour and size it differs from the master by`, `an
+added layout's placeholder is styled against the master as the file has it (review r2)`, `a
+slide moved between custom layouts sharing an id across saves goes on the new one (review
+r2)`, `a slide with the master's shapes moved onto a new layout still shows the layout's
+(review r2)`, `a slide duplicated as another moves onto an added layout keeps what only its
+file has`, `a copied layout has the frame its original's title takes from the master`, `an
+added layout's picture leaves the file with it, and an undo after the save writes both
+again`, `a deleted layout undone after the save has its part again, date, footer and content boxes
+included`, `a copied layout has every placeholder of its original, and the changes made to the
+copy`, `every layout copied and recoloured keeps its placeholders, its source deleted in the same
+save or not`, `a copy of a copy keeps the placeholders of the file, in the same save and after
+one`, `a copied layout has its shapes in the order the deck has them`, `a date, footer or number box
+a layout cannot keep, or whose change it cannot take, is in the notice`.
 
 - **Source map.** `importPptx` also returns, per page, the slide part it came from
   (`ppt/slides/slideN.xml`) and, per top-level element, the `p:cNvPr id` (spid) of its
@@ -1025,11 +1069,12 @@ and unlinked equation box stays an equation, in both branches`). Any other chang
 so`), as it does a copy of the box, on its slide or another (`a copied equation box is a
 picture in PowerPoint, and the save says so`; `an equation box with the id of another shape
 is still the one moved, hidden or copied`). A SmartArt diagram changed in one of its
-     shapes, hidden ones too, is written as loose shapes, and counts in the notice as not
-     exported (`SmartArt child
-bullets are markers, saved as PowerPoint bullets`), as do its copies: grouped with something
-     else, cut and pasted, on a new slide (`SmartArt grouped with another shape is loose shapes,
-and the save says so`; `lostInCopies` finds a copy by what it draws). A group only moved
+     shapes is written again from its outline ([smartart.md](smartart.md), PowerPoint files), and so
+     is a copy of it, on its slide or another (`SmartArt cut and pasted on another slide is SmartArt
+there`). One that cannot be written so, or that is grouped with something else, is its shapes, which
+     the notice says (`SmartArt child bullets are markers, saved as PowerPoint bullets`, `SmartArt
+grouped with another shape is its shapes, and the save says so`); one whose outline we do not
+     read counts as not exported, its copies too (`lostInCopies` finds a copy by what it draws). A group only moved
      or turned (its children unchanged) is patched the same way: its `grpSpPr` frame moves,
      `chOff`/`chExt` and every child stay byte for byte (`a moved or turned group keeps its
 children, only its frame changes`). Any other change to a group keeps the group and

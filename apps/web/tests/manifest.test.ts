@@ -54,6 +54,7 @@ describe('web app manifest', () => {
       'paged',
       'cad',
       'audio',
+      'subtitles',
     ] as const)
       for (const extension of editors[kind].extensions)
         expect(handled, kind).toContain(`.${extension}`)

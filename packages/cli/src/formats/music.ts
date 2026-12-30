@@ -17,6 +17,7 @@ import {
   readMusicFile,
   PRESET_NAMES,
   renderScore,
+  SAMPLE_RATE,
   soundTags,
   mixReference,
   type Issue,
@@ -24,13 +25,17 @@ import {
   type MusicDoc,
   type ReferenceAudio,
   type ReferenceMix,
+  type StereoBuffer,
   type TimeSig,
 } from '@gladoffice/music-core'
 import { loadDataFor, setDataSource } from '@gladoffice/music-core/data'
+import type { ScoreSound } from '@gladoffice/audio-core/score-sound'
 import { readMusicPackage } from '@gladoffice/music-core/package'
 // the strict check of kept instrument sounds, which the app loads on use
 import '@gladoffice/music-core/voice-check'
 import { encodeFlacAudio } from '@gladoffice/music-core/flac'
+import { scoreStems, stemPeak, type Stems } from '@gladoffice/music-core/stems'
+import type { StemPart } from '@gladoffice/music-core/stem-files'
 import { lossyHeadroom } from '@gladoffice/music-core/synth/lossy-headroom'
 import { starterScore } from '@gladoffice/music/starter'
 import type {
@@ -169,7 +174,7 @@ export function musicGuideText(group?: string): string {
     ...renderGroups(typed, group),
     ...groupExamples(catalog, group),
     '',
-    '`gladoffice music check song.gladmusic` lists what is still wrong; `gladoffice music render song.gladmusic --out song.wav` lets you hear it.',
+    '`gladoffice music check song.gladmusic` lists what is still wrong; `gladoffice music check song.gladmusic --sound` also renders the score and measures it, to judge the mix without hearing it: loudness (LUFS), true peak (dBTP), and per section its loudness, the level of each track that plays (LU against the mix of the tracks) and silences of a second or more. `gladoffice music render song.gladmusic --out song.wav` lets you hear it.',
   ].join('\n')
   // the instrument presets once, not in every field that takes one
   const presets = PRESET_NAMES.join('|')
@@ -181,6 +186,43 @@ export function musicGuideText(group?: string): string {
 export { applyMusicOps }
 
 // ── check ──────────────────────────────────────────────────────────────
+
+/** the last score measured and its figures: an unchanged score is not rendered again */
+let measured: { score: string; sound: ScoreSound } | undefined
+
+/** `music check --sound`: the rendered score in figures (synthesizer.md, Sound measurements). */
+export async function musicSound(doc: MusicDoc): Promise<ScoreSound> {
+  const score = JSON.stringify(doc)
+  if (measured?.score !== score) {
+    await loadMusicData(doc)
+    const { scoreMeter } = await import('@gladoffice/audio-core/score-sound')
+    // not a `MusicRenderer`, which holds every segment: gigabytes for a long orchestral score
+    const { end, hear, figures } = scoreMeter(doc, SAMPLE_RATE)
+    const { left, right } = renderScore(doc, { to: end, hear })
+    measured = { score, sound: figures([left, right]) }
+  }
+  return measured.sound
+}
+
+/** The figures as lines, for a person at the terminal. */
+export function musicSoundText(sound: ScoreSound): string {
+  // a section under half a second may hold no 400 ms block to measure
+  const levels = (tracks: ScoreSound['tracks'], seconds: number) =>
+    tracks.map(([id, level]) => `${id} ${level ?? (seconds < 0.5 ? 'too short' : 'not heard')}`)
+  return [
+    `sound: ${sound.lufs ?? '-'} LUFS, true peak ${sound.truePeakDb ?? '-'} dBTP, ${sound.seconds} s`,
+    `tracks, LU against the mix: ${levels(sound.tracks, sound.seconds).join(', ')}`,
+    ...sound.sections.map((s) =>
+      [
+        `${s.section}, bars ${s.bars.join('-')}, ${s.from}-${s.to} s: ${s.lufs ?? '-'} LUFS`,
+        ...levels(s.tracks, s.to - s.from),
+        ...(s.silences ?? []).map(
+          (q) => `silence of ${q.seconds} s from ${q.from} s (bar ${q.bar})`,
+        ),
+      ].join(', '),
+    ),
+  ].join('\n')
+}
 
 const CODES = {
   'bar-underfull': true,
@@ -425,29 +467,77 @@ const RENDER_END_FADE_SECONDS = 0.02
 
 const dbfs = (x: number) => (x > 0 ? Math.round(20 * Math.log10(x) * 10) / 10 : -Infinity)
 
+/** A buffer that ends at the score's end, with the short fade there: a cue as long as its bars. */
+function fadeAtEnd(buffer: StereoBuffer): StereoBuffer {
+  const fade = Math.min(buffer.left.length, Math.round(RENDER_END_FADE_SECONDS * buffer.sampleRate))
+  for (const ch of [buffer.left, buffer.right])
+    for (let i = 0, k = ch.length - fade; i < fade; i++, k++)
+      ch[k] = ch[k]! * ((fade - i - 1) / fade)
+  return buffer
+}
+
+const scoreEnd = (doc: MusicDoc): number => {
+  const arrangement = arrange(doc)
+  return secondsAt(arrangement, arrangement.totalBeats)
+}
+
+/**
+ * The song's stems (docs/spec/music/synthesizer.md, Stems), each as long as `renderMusic`
+ * writes the mix: to the score's end with its fade, or with the tail after it.
+ */
+export async function songStems(
+  doc: MusicDoc,
+  options: { lossy: boolean; muted: boolean; tail: boolean },
+): Promise<{ stems: Stems; render: (index: number) => StemPart }> {
+  await loadMusicData(doc)
+  const { muted, tail, lossy } = options
+  const stems = scoreStems(doc, { muted, ...(tail ? {} : { to: scoreEnd(doc) }) })
+  return {
+    stems,
+    render: (index) => {
+      const stem = stems.render(index)
+      if (!tail) fadeAtEnd(stem)
+      const { id } = stems.tracks[index]!
+      return { ...stem, id, count: stems.tracks.length, peak: stemPeak(stem, lossy) }
+    },
+  }
+}
+
+/** Samples as a sound file with the song's tags; `dropped`: the fields its format cannot hold. */
+export async function encodeSong(
+  buffer: StereoBuffer,
+  format: 'wav' | 'mp3' | 'm4a' | 'flac',
+  doc: MusicDoc,
+  options: { bits?: 16 | 24; kbps?: number } = {},
+): Promise<{ bytes: Uint8Array; dropped: string[] }> {
+  const bits = options.bits ?? (format === 'flac' ? 24 : 16)
+  const encoded =
+    format === 'wav'
+      ? encodeWav([buffer.left, buffer.right], buffer.sampleRate, bits)
+      : format === 'flac'
+        ? encodeFlacAudio(buffer, bits)
+        : // MP3 at `kbps`; M4A as the app writes it (AAC-LC, 192 kbit/s)
+          await encodeSound([buffer.left, buffer.right], buffer.sampleRate, format, {
+            ...(format === 'mp3' ? { kbps: options.kbps } : {}),
+          })
+  // the song's metadata in the file's own tags (docs/spec/music/interchange.md, Song
+  // metadata), through the one writer of sound files with Info: what the format cannot hold
+  // is left out and named, what it holds is read back
+  return tagged(encoded, format, soundTags(doc.meta))
+}
+
 export async function renderMusic(
   doc: MusicDoc,
   format: 'wav' | 'mp3' | 'm4a' | 'flac',
   options: RenderOptions,
 ): Promise<{ bytes: Uint8Array; dropped: string[]; detail: Record<string, unknown> }> {
   await loadMusicData(doc)
-  const arrangement = arrange(doc)
-  const scoreEnd = secondsAt(arrangement, arrangement.totalBeats)
   const atEnd = options.end === undefined && !options.tail
   let buffer = renderScore(doc, {
     ...(options.start !== undefined ? { from: options.start } : {}),
-    ...(options.end !== undefined ? { to: options.end } : atEnd ? { to: scoreEnd } : {}),
+    ...(options.end !== undefined ? { to: options.end } : atEnd ? { to: scoreEnd(doc) } : {}),
   })
-  if (atEnd) {
-    // the score's end with a short fade, so a cue is exactly as long as its bars
-    const fade = Math.min(
-      buffer.left.length,
-      Math.round(RENDER_END_FADE_SECONDS * buffer.sampleRate),
-    )
-    for (const ch of [buffer.left, buffer.right])
-      for (let i = 0, k = ch.length - fade; i < fade; i++, k++)
-        ch[k] = ch[k]! * ((fade - i - 1) / fade)
-  }
+  if (atEnd) fadeAtEnd(buffer)
   if (options.reference)
     buffer = mixReference(
       buffer,
@@ -468,22 +558,8 @@ export async function renderMusic(
   const frames = buffer.left.length
   const rms = frames ? Math.sqrt(sum / (2 * frames)) : 0
   const bits = options.bits ?? (format === 'flac' ? 24 : 16)
-  const encoded =
-    format === 'wav'
-      ? encodeWav([buffer.left, buffer.right], buffer.sampleRate, bits)
-      : format === 'flac'
-        ? encodeFlacAudio(buffer, bits)
-        : // MP3 at `kbps`; M4A as the app writes it (AAC-LC, 192 kbit/s)
-          await encodeSound([buffer.left, buffer.right], buffer.sampleRate, format, {
-            ...(format === 'mp3' ? { kbps: options.kbps } : {}),
-          })
-  // the song's metadata in the file's own tags (docs/spec/music/interchange.md, Song
-  // metadata), through the one writer of sound files with Info: what the format cannot hold
-  // is left out and named, what it holds is read back
-  const { bytes, dropped } = tagged(encoded, format, soundTags(doc.meta))
   return {
-    bytes,
-    dropped,
+    ...(await encodeSong(buffer, format, doc, options)),
     detail: {
       format,
       ...(format === 'mp3'

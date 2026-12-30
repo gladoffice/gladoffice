@@ -56,7 +56,7 @@ import { gladdocDocx, previousGladdoc, readGladdoc, writeGladdoc } from '../form
 import { outputForm } from '../package-folder'
 import { withOfficePassword } from '../formats/docx-password'
 import { embedFontsFlag } from '../embed-fonts'
-import { embedFontsInto, fontTarget } from '../formats/font-embed'
+import { embedFontsInto, fontTarget, fontsReplacedWarning } from '../formats/font-embed'
 
 /**
  * `convert <file> <output>`: two paths, no --to and no glob; the output's extension is
@@ -185,7 +185,17 @@ async function convertFile(
       fonts: { embedded: embedded.embedded, kept: embedded.kept },
     }
   }
-  if (bytes) await writeChecked(written, bytes)
+  // the fonts drawn in another face are named, never asked about (font-embedding.md, 10)
+  const source = fontTarget(from)
+  const replaced = source && (await fontsReplacedWarning(() => readInput(input), source, to))
+  if (replaced) ctx.warn(replaced)
+  // a .gladimage's folder form (docs/spec/gladimage.md, Folder form)
+  if (bytes && to === 'gladimage' && form() === 'folder')
+    result.detail = {
+      ...result.detail,
+      gladimage: await (await import('../formats/image-file')).writeGladImageFolder(written, bytes),
+    }
+  else if (bytes) await writeChecked(written, bytes)
   return { output: written, detail: result.detail }
 }
 
@@ -416,6 +426,7 @@ async function fromGladsheet(
     return {
       detail: {
         cached_values: w.cachedValues,
+        ...(w.engineValues !== undefined ? { engine_values: w.engineValues } : {}),
         ...(to === 'xlsx' && macros ? { macros_removed: true } : {}),
         ...(w.warning ? { warning: w.warning } : {}),
       },
@@ -444,6 +455,10 @@ async function produce(
   const password = flagString(args, 'password')
   if (from === 'gladmusic' || to === 'gladmusic') return convertMusic(input, from, to, ctx)
   if (isViewerRoute(from, to)) return convertViewer(input, from, to, ctx)
+  if (to === 'svg' && (from === 'pdf' || from === 'ai')) {
+    const { vectorToSvg } = await import('../formats/pdf-vector')
+    return vectorToSvg(input, { pages: flagString(args, 'pages'), password, warn: ctx.warn })
+  }
   if (from === 'pdf') {
     try {
       const read = readInput(input)
@@ -594,7 +609,13 @@ async function produce(
   if (lost.length)
     ctx.warn({ code: 'legacy_sheet_loss', message: `The XLSX copy omits: ${lost.join(', ')}.` })
   const macros = hasLegacyMacros(source)
-  return { detail: { sheets: r.sheets, ...(macros ? { macros_removed: true } : {}) } }
+  return {
+    detail: {
+      sheets: r.sheets,
+      engine_values: r.engineValues,
+      ...(macros ? { macros_removed: true } : {}),
+    },
+  }
 }
 
 /** MusicXML and MIDI both ways; what the conversion dropped or approximated is detail.report. */

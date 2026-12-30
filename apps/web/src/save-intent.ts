@@ -134,6 +134,7 @@ export function fontEmbedStateFrom(value: unknown): FontEmbedState | undefined {
       checked: row.checked === true,
       star: row.star === true,
       styles: [...row.styles],
+      ...(family(row.standIn) ? { standIn: row.standIn } : {}),
     })
   }
   return {

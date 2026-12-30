@@ -63,4 +63,13 @@ export default {
   refDetectTempo: 'Detectar o andamento da gravação',
   refRemove: 'Remover',
   refFailed: 'Não foi possível usar o áudio de referência: {reason}',
+  stemsTitle: 'Exportar stems',
+  stemsFormat: 'Formato',
+  stemsMuted: 'Incluir faixas silenciadas',
+  stemsNote:
+    'Um ZIP com um arquivo por faixa, todos com a mesma duração. O compressor e o limitador master ficam de fora, para que os stems possam ser mixados novamente.',
+  stemsTooBig:
+    'os stems ocupariam cerca de {gb} GB, e o ZIP deles comporta 2 GB. O MP3 é menor, e a linha de comando do GladOffice grava cada stem em um arquivo próprio',
+  stemsLowered:
+    'Uma faixa estava alta demais para o arquivo, por isso todos os stems ficaram {db} dB mais baixos.',
 } satisfies Record<keyof typeof en, string>

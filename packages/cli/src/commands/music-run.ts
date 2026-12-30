@@ -18,6 +18,8 @@ import {
   libraryScore,
   MUSIC_CHECKS,
   musicIssueDrafts,
+  musicSound,
+  musicSoundText,
   musicSummary,
   newSong,
   parseMusic,
@@ -39,6 +41,7 @@ import {
   secondsAt,
   scoreText,
   scoreImportFile,
+  sentAloneFailure,
   serializeReadable,
   suggestChords,
   tempoDetectOp,
@@ -75,7 +78,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     case 'apply':
       return apply(file, args, ctx)
     case 'check':
-      return check(file, ctx)
+      return check(file, args, ctx)
     case 'create':
       return create(args, ctx)
     case 'render':
@@ -181,17 +184,11 @@ async function apply(
   const { text, source } = readOpsInput(args, ctx)
   const { ops, aliased } = await canonicalOps(parseOpsArray(text, source, ctx.warn), 'music')
   const suggest = (f: OpFailure) => opSuggestion(f, 'music')
-  const index = ops.findIndex((op) => (op as { op?: unknown } | null)?.op === 'importScore')
-  if (index >= 0 && ops.length !== 1)
+  // the first op sent alone in a batch of several is named, as the editor's agent names it
+  const alone = sentAloneFailure(ops)
+  if (alone)
     throw rejectedBatch(
-      [
-        {
-          index,
-          op: 'importScore',
-          code: 'op_rejected',
-          message: 'Send importScore alone with a score file.',
-        },
-      ],
+      [{ index: alone.index, op: alone.op, code: 'op_rejected', message: alone.error }],
       ops.length,
       suggest,
     )
@@ -410,7 +407,11 @@ function readBounded(
   }
 }
 
-function check(file: string | undefined, ctx: CommandContext): CommandResult {
+async function check(
+  file: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
   const path = resolveInput(file, ctx)
   let doc: MusicDoc
   try {
@@ -422,7 +423,11 @@ function check(file: string | undefined, ctx: CommandContext): CommandResult {
       MUSIC_CHECKS,
     )
   }
-  return checkResult(path, musicIssueDrafts(doc), MUSIC_CHECKS)
+  const result = checkResult(path, musicIssueDrafts(doc), MUSIC_CHECKS)
+  if (!flagBool(args, 'sound')) return result
+  const sound = await musicSound(doc)
+  if (!flagBool(args, 'json')) result.summary += `\n${musicSoundText(sound)}`
+  return { ...result, detail: { ...result.detail, sound } }
 }
 
 /** the starter's options, which a song from ABC notation does not take */
@@ -556,6 +561,16 @@ async function render(
     throw new CliError(EXIT.usage, '--page applies to a PNG render only', undefined, {
       reason: 'invalid_argument',
     })
+  const stems = flagBool(args, 'stems')
+  if (!stems && flagBool(args, 'include-muted'))
+    throw new CliError(EXIT.usage, '--include-muted applies with --stems only', undefined, {
+      reason: 'invalid_argument',
+    })
+  if (stems && (format === 'pdf' || format === 'svg' || format === 'png'))
+    throw new CliError(EXIT.usage, '--stems applies to a sound file only', undefined, {
+      reason: 'invalid_argument',
+      suggestion: 'use --format wav, flac, mp3 or m4a',
+    })
   if (format === 'pdf' || format === 'svg' || format === 'png') {
     const page = format === 'png' ? intFlag(args, 'page', 1, 10_000) : undefined
     // a PNG of several pages is written beside --out, so --out is checked once it is known
@@ -589,6 +604,11 @@ async function render(
     throw new CliError(EXIT.usage, '--bits must be 16 or 24', undefined, {
       reason: 'invalid_argument',
     })
+  if (stems) {
+    const { renderStems } = await import('./music-stems')
+    const sound = format as 'wav' | 'mp3' | 'm4a' | 'flac'
+    return renderStems(path, doc, sound, bitsRaw, args, ctx, destination)
+  }
   const start = flagSeconds(args, 'start')
   const end = flagSeconds(args, 'end')
   if (start !== undefined && end !== undefined && end <= start)
@@ -811,14 +831,21 @@ async function open(
 }
 
 /**
- * The files beside `written[0]` named as the pages of `out` (`<stem>-<n><ext>`) that this
- * render did not write. They are only named, never deleted: a name of that shape may be the
- * user's own file (cli-and-acceptance.md, Render formats).
+ * The files beside `written[0]` named as the pages of `out` (`<stem>-<n><ext>`), or with
+ * another `joint` and `part` as its stems, that this render did not write. They are only
+ * named, never deleted: a name of that shape may be the user's own file
+ * (cli-and-acceptance.md, Render formats).
  */
-export function stalePages(beside: string, out: string, written: readonly string[]): string[] {
+export function stalePages(
+  beside: string,
+  out: string,
+  written: readonly string[],
+  joint = '-',
+  part = /^[1-9]\d*$/,
+): string[] {
   // Windows and macOS compare file names without case
   const ext = extname(out).toLowerCase()
-  const stem = `${out.slice(0, out.length - ext.length)}-`.toLowerCase()
+  const stem = `${out.slice(0, out.length - ext.length)}${joint}`.toLowerCase()
   const dir = dirname(beside)
   // the page number cut from the lower-case name: lower case may change a name's length (İ)
   const number = (name: string) => {
@@ -839,11 +866,11 @@ export function stalePages(beside: string, out: string, written: readonly string
       return (
         lower.startsWith(stem) &&
         lower.endsWith(ext) &&
-        /^[1-9]\d*$/.test(number(name)) &&
+        part.test(number(name)) &&
         !done.has(join(dir, name).toLowerCase())
       )
     })
-    .sort((a, b) => Number(number(a)) - Number(number(b)))
+    .sort((a, b) => parseInt(number(a), 10) - parseInt(number(b), 10))
     .map((name) => join(dir, name))
 }
 
@@ -855,4 +882,6 @@ export const MUSIC_WARNING_CODES = [
   'reference_mismatch',
   'silent_render',
   'stale_pages',
+  'stale_stems',
+  'stems_lowered',
 ] as const

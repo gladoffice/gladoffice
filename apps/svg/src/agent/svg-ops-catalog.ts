@@ -456,6 +456,30 @@ export const OPS = {
     fields: { id: ref('clipping group') },
     required: ['id'],
   },
+  mask: {
+    group: 'shapes',
+    note: 'Make an opacity mask: the top-most layer is not drawn and masks the others by its luminance (white shows, black hides) or alpha',
+    fields: {
+      ids: refs('layer', 2),
+      id: newId,
+      name: text('the group name'),
+      mode: { enum: ['luminance', 'alpha'], description: 'default luminance' },
+    },
+    required: ['ids'],
+    examples: ['{"op":"mask","ids":["photo","fade"],"mode":"luminance"}'],
+  },
+  releaseMask: {
+    group: 'shapes',
+    note: 'Release an opacity mask: it stays a group and draws its mask layer again',
+    fields: { id: ref('masked group') },
+    required: ['id'],
+  },
+  setMaskMode: {
+    group: 'shapes',
+    note: 'Set a masked group’s mode: luminance (white shows, black hides) or alpha (the mask’s opacity)',
+    fields: { id: ref('masked group'), mode: { enum: ['luminance', 'alpha'] } },
+    required: ['id', 'mode'],
+  },
   moveInto: {
     group: 'shapes',
     note: 'Move layers into a group (or to the top level with null), keeping how they look',
@@ -610,10 +634,18 @@ export const OPS = {
   },
   offsetPath: {
     group: 'path',
-    note: 'Grow paths’ filled area by distance px (negative shrinks), round corners; curves are flattened within 0.1 px',
+    note: 'Grow paths’ filled area by distance px (negative shrinks), round, bevel or miter corners; curves are flattened within 0.1 px',
     fields: {
       ids: refs('path'),
       distance: num('px, own units', { minimum: -1000, maximum: 1000 }),
+      join: { enum: ['round', 'bevel', 'miter'], description: 'corner style; default round' },
+      miterLimit: num(
+        'miter corners longer than this many times the distance are bevelled; default 4',
+        {
+          minimum: 1,
+          maximum: 100,
+        },
+      ),
     },
     required: ['ids', 'distance'],
     examples: ['{"op":"offsetPath","ids":["logo"],"distance":4}'],
@@ -699,6 +731,20 @@ export const OPS = {
     note: 'Move one keyframe to another time',
     fields: { ...target, property, time, to: time },
     required: ['property', 'time', 'to'],
+  },
+  setEasing: {
+    group: 'animate',
+    note: 'Set how existing keys move on to the next key, keeping their values (the curve editor’s handles)',
+    fields: {
+      ...target,
+      property,
+      times: { type: 'array', items: time, minItems: 1 },
+      easing,
+    },
+    required: ['property', 'times', 'easing'],
+    examples: [
+      '{"op":"setEasing","node":"ball","property":"y","times":[0],"easing":[0.2,0,0.4,1]}',
+    ],
   },
   removeKeys: {
     group: 'animate',
@@ -848,6 +894,18 @@ export const OPS = {
     note: 'Replace the drawing with SVG markup, as Code mode’s Apply does; read it again for its ids',
     fields: { markup: text('the whole SVG document', { minLength: 1 }) },
     required: ['markup'],
+  },
+  importVector: {
+    group: 'document',
+    note: 'Replace the drawing with one page of an Illustrator (.ai) or PDF file, as File › Import Illustrator or PDF does; read it again for its ids',
+    fields: {
+      file: text('"attachment:<index>" in the app, a file path on the command line', {
+        minLength: 1,
+      }),
+      page: int('1-based; the first when absent', { minimum: 1 }),
+    },
+    required: ['file'],
+    examples: ['{"op":"importVector","file":"logo.ai","page":1}'],
   },
 } satisfies Record<string, OpDef>
 

@@ -2,7 +2,8 @@
 
 # @gladoffice/ocr
 
-Text recognition shared by the PDF editor's OCR and the image editor's Recognize text:
+Text recognition shared by the PDF editor's OCR, the image editor's Recognize text (in the
+app and the CLI) and the AI attachments:
 tesseract.js (one SIMD LSTM core), a PNG in, word boxes out, and the reading of the best
 orientation. Everything loads on first use; this package changes no document.
 

@@ -192,6 +192,7 @@ export const saveCode: Record<Exclude<EditorKind, ViewerKindOf>, KindSaves> = {
       'apps/music/src/import-score.ts': opening,
       'apps/music/src/reference/recording.ts': 'a reference recording',
       'apps/music/src/score-export.ts': export_,
+      'apps/music/src/stems.ts': export_,
       'apps/music/src/audio-encode.ts': export_,
       'packages/music-core/src/wav.ts': export_,
       'packages/audio-core/src/sound-write.ts': export_,
@@ -203,7 +204,7 @@ export const saveCode: Record<Exclude<EditorKind, ViewerKindOf>, KindSaves> = {
     never: { musicxml: newScore, mid: newScore, midi: newScore, abc: newScore, ...notText },
   },
   image: {
-    formats: 'png jpg jpeg webp avif gif tif tiff psd tga bmp ico recovery'.split(' '),
+    formats: 'png jpg jpeg webp avif gif tif tiff psd gladimage tga bmp ico recovery'.split(' '),
     starts: [
       'packages/image-editor/src/shell.svelte.ts',
       'packages/image-editor/src/codec.ts',
@@ -255,6 +256,11 @@ export const saveCode: Record<Exclude<EditorKind, ViewerKindOf>, KindSaves> = {
     },
     online: { m4a: aac },
     never: { mp4: soundOnly, webm: soundOnly, mov: soundOnly, m4v: soundOnly, ...notText },
+  },
+  subtitles: {
+    formats: 'srt vtt ass ssa sbv ttml dfxp lrc encoding recovery'.split(' '),
+    // file.ts is in the opening, whose modules the walk does not follow
+    starts: ['apps/subtitles/src/mount.svelte.ts', 'packages/subtitles-core/src/file.ts'],
   },
   scene3d: {
     formats: ['glb', 'obj', 'stl', 'recovery'],

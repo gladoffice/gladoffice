@@ -32,6 +32,7 @@ export type GuideDomain =
   | '3d'
   | 'svg'
   | 'audio'
+  | 'subtitles'
   | 'image'
   | 'pdf'
 

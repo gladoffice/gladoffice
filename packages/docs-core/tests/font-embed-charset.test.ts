@@ -9,7 +9,7 @@ import type { EmbedFace, FontEmbedSetting } from '@gladoffice/platform/font-embe
 import { validateOoxml, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { embedDocxFonts, readDocxFontEmbedding } from '../src/font-embed/docx'
 import { chooseCharset, type Charset } from '../src/font-embed/docx-charset'
-import { docxFamilyCharsets, docxFontUses } from '../src/font-embed/docx-font-uses'
+import { docxFamilyCharsets, docxFontScan, docxFontUses } from '../src/font-embed/docx-font-uses'
 
 const CARLITO = new Uint8Array(
   readFileSync(join(__dirname, '../../ui/src/fonts/Carlito-Regular.ttf')),
@@ -333,6 +333,27 @@ describe('the font table entry of an embedded font', () => {
     expect(entryOf(table, 'Serif')).toMatch(
       /^<w:font w:name="Serif"><w:panose1 w:val="020F0502020204030204"\/><w:charset w:val="00"\/><w:family w:val="swiss"\/><w:pitch w:val="variable"\/><w:embedRegular /,
     )
+  })
+
+  it("a save's one scan gives the faces and the charsets, and the writer does not scan again", async () => {
+    const source = docx(
+      run('w:eastAsia="Sans JP"', 'かな') + run('w:ascii="Serif" w:hAnsi="Serif"', 'Latin'),
+    )
+    const parts = unzipSync(source)
+    const scan = docxFontScan(parts, ['Kept'])
+    expect(scan.uses).toEqual(docxFontUses(parts, ['Kept']))
+    expect(scan.charsets).toEqual(docxFamilyCharsets(parts))
+    // the writer takes the scan's charsets as they are: a planted one shows it did not walk
+    const planted = new Map(scan.charsets).set('serif', '81')
+    const out = await embedDocxFonts(
+      source,
+      [face('Sans JP', CARLITO), face('Serif', CARLITO)],
+      ON,
+      planted,
+    )
+    const table = strFromU8(unzipSync(out)['word/fontTable.xml'])
+    expect(charsetIn(table, 'Sans JP')).toBe('80')
+    expect(charsetIn(table, 'Serif')).toBe('81')
   })
 
   it('every face of a family declares the written charset after the save', async () => {

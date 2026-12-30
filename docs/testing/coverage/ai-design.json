@@ -79,6 +79,20 @@
       "note": "registered only for a video document (registerVideoOps)"
     },
     {
+      "id": "op.transcribeCaptions",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-transcribe.ts",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/agent/video-transcribe.test.ts › transcribeCaptions replaces captions with the transcript",
+        "packages/artboard/src/agent/video-transcribe.test.ts › transcribeCaptions of one clip leaves the captions elsewhere",
+        "packages/artboard/src/agent/video-transcribe.test.ts › transcribeCaptions takes Chinese by its script",
+        "packages/artboard/src/agent/video-transcribe.test.ts › transcribeCaptions without a transcript is refused, and a design refuses it",
+        "packages/cli/tests/design-transcribe.test.ts › design apply transcribeCaptions replaces the captions with the video speech"
+      ],
+      "note": "registered only for a video document (registerVideoOps)"
+    },
+    {
       "id": "op.addCaption",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/video-captions.ts",
@@ -1070,6 +1084,15 @@
       "defined": "packages/artboard/src/agent/action-ops.ts",
       "tests": [
         "packages/artboard/src/agent/action-ops.test.ts › setWordArt sets a gallery style and a warp, and straightens it again"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.editSmartArt",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/action-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/action-ops.test.ts › addSmartArt and editSmartArt round-trip through the design ops"
       ],
       "status": "covered"
     },

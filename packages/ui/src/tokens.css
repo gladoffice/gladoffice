@@ -290,6 +290,11 @@ html {
   --kind-audio-accent: #007e8a;
   --kind-audio-accent-hover: #006064;
   --kind-audio-on-accent: #ffffff;
+  /* the Subtitle editor (subtitles.md, 9): blue grey, a proposal to be confirmed */
+  --kind-subtitles: #546e7a;
+  --kind-subtitles-accent: #455a64;
+  --kind-subtitles-accent-hover: #37474f;
+  --kind-subtitles-on-accent: #ffffff;
   /* the 3D editor: saturated orange (scene3d.md; to be confirmed by the owner) */
   --kind-scene3d: #f57c00;
   --kind-scene3d-accent: #b34a00;
@@ -499,6 +504,9 @@ html {
   --kind-audio-accent: #4dd0e1;
   --kind-audio-accent-hover: #80deea;
   --kind-audio-on-accent: #18191d;
+  --kind-subtitles-accent: #b0bec5;
+  --kind-subtitles-accent-hover: #cfd8dc;
+  --kind-subtitles-on-accent: #18191d;
   --kind-scene3d-accent: #ffa94d;
   --kind-scene3d-accent-hover: #ffc078;
   --kind-scene3d-on-accent: #18191d;
@@ -655,6 +663,9 @@ html {
     --kind-audio-accent: #4dd0e1;
     --kind-audio-accent-hover: #80deea;
     --kind-audio-on-accent: #18191d;
+    --kind-subtitles-accent: #b0bec5;
+    --kind-subtitles-accent-hover: #cfd8dc;
+    --kind-subtitles-on-accent: #18191d;
     --kind-scene3d-accent: #ffa94d;
     --kind-scene3d-accent-hover: #ffc078;
     --kind-scene3d-on-accent: #18191d;

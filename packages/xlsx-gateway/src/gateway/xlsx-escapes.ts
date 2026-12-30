@@ -1,7 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// ECMA-376 Part 1 §22.4.2.4: characters illegal in XML (and CR, which XML
 /// parsers would fold into LF) are stored in cell text as `_xHHHH_`; a
 /// literal `_x` that would read as an escape is itself written `_x005F_x…`.
-/// Formula text never carries these escapes.
+/// Formula text, an ST_Xstring too, carries the same escapes (spreadsheet.md, Escapes in
+/// formula text).
 
 export function decodeXlsxEscapes(text: string): string {
   if (!text.includes('_x')) return text

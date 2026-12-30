@@ -303,6 +303,8 @@ export default {
   'Pictures without alt text: {list}': 'Изображения без замещающего текста: {list}',
   'Picture|missing alt text': 'Изображение',
   '{count} more|missing alt text': 'и ещё {count}',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    'Не удалось сохранить параметры «Повторять до нажатия Esc» и «Показать без анимации» в этом файле PowerPoint',
   '{count} elements could not be exported to PowerPoint':
     'Не удалось экспортировать в PowerPoint элементов: {count}',
   'Show or hide the page strip': 'Показать или скрыть ленту страниц',
@@ -1168,7 +1170,14 @@ export default {
   'Remove background': 'Удалить фон',
   'Edit image': 'Редактировать изображение',
   SmartArt: 'SmartArt',
-  'Vertical List': 'Вертикальный список',
+  'Basic Block List': 'Базовый блочный список',
+  'Vertical Bullet List': 'Вертикальный маркированный список',
+  'Basic Chevron Process': 'Базовый шевронный процесс',
+  'Basic Radial': 'Базовая радиальная диаграмма',
+  'Add below': 'Добавить ниже',
+  'Remove node': 'Удалить узел',
+  Promote: 'Повысить уровень',
+  Demote: 'Понизить уровень',
   'Basic Process': 'Базовый процесс',
   'Basic Cycle': 'Базовый цикл',
   'Organization Chart': 'Организационная диаграмма',
@@ -3458,4 +3467,32 @@ export default {
   'Notes from {time}': 'Notes from {time}',
   'The slide plays on a clock and waits for a click at each pause point.':
     'The slide plays on a clock and waits for a click at each pause point.',
+  // ── speech to text (docs/spec/stt.md, 4)
+  'Transcribe speech…': 'Расшифровать речь…',
+  'Transcribe speech': 'Расшифровка речи',
+  Transcribe: 'Расшифровать',
+  'Detect automatically': 'Определять автоматически',
+  Model: 'Модель',
+  'Standard ({size})': 'Стандартная ({size})',
+  'Better, slower ({size})': 'Лучше, но медленнее ({size})',
+  'Speech to text is not available in this build.': 'Распознавание речи недоступно в этой сборке.',
+  'All speech': 'Вся речь',
+  'Closing this tab stops the transcription.': 'Если закрыть эту вкладку, расшифровка остановится.',
+  'The video changed while its speech was transcribed. Replace the captions anyway?':
+    'Пока речь расшифровывалась, видео изменилось. Всё равно заменить субтитры?',
+  'Replace the captions under this clip with the transcript?':
+    'Заменить субтитры под этим клипом расшифровкой?',
+  'The sound to transcribe is longer than an hour.': 'Звук для расшифровки длиннее часа.',
+  'The speech stays on this device.': 'Речь не покидает это устройство.',
+  'Downloading the speech model… {percent}%': 'Скачивание речевой модели… {percent}%',
+  'Transcribing… {percent}%': 'Расшифровка… {percent}%',
+  'The speech could not be transcribed.': 'Не удалось расшифровать речь.',
+  'No speech was heard in this video.': 'В этом видео не слышно речи.',
+  'Replace the captions of this video with the transcript?':
+    'Заменить субтитры этого видео расшифровкой?',
+  '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
+    '{count, plural, one {Расшифрован # субтитр} few {Расшифровано # субтитра} many {Расшифровано # субтитров} other {Расшифровано # субтитра}}',
+  'These fonts aren’t available here and will be replaced: {fonts}':
+    'Эти шрифты здесь недоступны и будут заменены: {fonts}',
+  'a similar font': 'похожий шрифт',
 } satisfies Record<keyof typeof en, string>

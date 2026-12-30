@@ -6,6 +6,8 @@ import type { FlyThroughFrame } from '../kind'
 import { flyThroughTrack } from '../track'
 import { setFlyThroughFaces } from '../faces'
 import { kind } from './index'
+// every theme, as the app's kind loader gives the editor (../load)
+import '../road/themes'
 
 /** the light field's drawings (their cameras), recorded instead of drawn */
 const drawn = vi.hoisted(() => [] as { z: number; w: number; h: number }[])

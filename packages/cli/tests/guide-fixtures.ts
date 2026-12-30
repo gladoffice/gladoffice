@@ -472,6 +472,18 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
           { op: 'addEllipse', id: 'ball', cx: 400, cy: 100, rx: 30, ry: 30, fill: '#ff8800' },
           // a path for the path examples (offsetPath)
           { op: 'addPath', id: 'logo', d: 'M500 400 L560 400 L560 460 Z', fill: '#663399' },
+          // two keys for setEasing
+          {
+            op: 'setKeys',
+            node: 'ball',
+            property: 'y',
+            keys: [
+              { time: 0, value: 100 },
+              { time: 500, value: 400 },
+            ],
+          },
+          // the mask layer of the mask example
+          { op: 'addRect', id: 'fade', x: 0, y: 0, width: 40, height: 40, fill: '#808080' },
           // a picture for traceImage
           {
             op: 'addImage',
@@ -512,6 +524,8 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
         ),
       ),
     )
+    // importVector reads an Illustrator file by its PDF part
+    await pdfFile(dir, 'logo.ai', 1)
     return { command: 'svg', file: 'd.svg', opFiles: { applyMotion: 'person.svg' } }
   },
 
@@ -524,6 +538,21 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
     writeFileSync(join(dir, 'a.wav'), withWavLabels(writeWav([tone, tone.slice()], rate), labels))
     writeFileSync(join(dir, 'music.wav'), writeWav([tone.slice(0, 5 * rate)], rate))
     return { command: 'audio', file: 'a.wav' }
+  },
+
+  async subtitles(dir) {
+    // the examples name cues 3, 7, 12 and 310, a text to split and a word to replace
+    const texts: Record<number, string> = {
+      3: 'The colour of the sky',
+      7: 'I never said that. Not once.',
+    }
+    const clock = (s: number) => `${new Date(s * 1000).toISOString().slice(11, 19)},000`
+    const cues = Array.from({ length: 310 }, (_, i) => {
+      const start = clock((i + 1) * 8)
+      return `${i + 1}\n${start} --> ${clock((i + 1) * 8 + 4)}\n${texts[i + 1] ?? `Line ${i + 1}`}\n`
+    })
+    writeFileSync(join(dir, 'film.srt'), cues.join('\n'))
+    return { command: 'subtitles', file: 'film.srt' }
   },
 
   async image(dir) {

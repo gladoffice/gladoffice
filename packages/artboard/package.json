@@ -7,7 +7,8 @@
   "type": "module",
   "sideEffects": [
     "*.css",
-    "*.svelte"
+    "*.svelte",
+    "./src/fly-through/*/themes.ts"
   ],
   "exports": {
     ".": "./src/index.ts",
@@ -75,6 +76,7 @@
     "@gladoffice/ai-web": "*",
     "@gladoffice/audio-core": "*",
     "@gladoffice/cutout": "*",
+    "@gladoffice/diagram-core": "*",
     "@gladoffice/docx-engine": "*",
     "@gladoffice/fonts": "*",
     "@gladoffice/geo": "*",
@@ -93,6 +95,8 @@
     "@gladoffice/pptx-ops": "*",
     "@gladoffice/scene3d": "*",
     "@gladoffice/scene3d-core": "*",
+    "@gladoffice/stt": "*",
+    "@gladoffice/subtitles-core": "*",
     "@gladoffice/tts-ui": "*",
     "@gladoffice/ui": "*",
     "@gladoffice/zip-gate": "*",

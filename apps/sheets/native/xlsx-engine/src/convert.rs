@@ -22,7 +22,9 @@ use calamine::{Data, Dimensions, Reader, Sheets};
 use crate::SidecarError;
 use crate::escher::{self, Blip, BlipKind};
 pub use crate::glad::convert::convert_to_xlsx_bytes;
-use crate::glad::convert::{FormulaElements, check_sheet_names, open_by_content};
+use crate::glad::convert::{
+    FormulaElements, check_sheet_names, escape_cell_text, open_by_content,
+};
 use crate::glad::convert_formula::{duration_days, iso_serial};
 use crate::glad::memory_files::File;
 use crate::spreadsheetml;
@@ -629,7 +631,7 @@ pub(crate) fn cell_xml(
         }
         Data::String(text) => format!(
             r#"<c {head} t="inlineStr">{formula_xml}<is><t xml:space="preserve">{}</t></is></c>"#,
-            escape_xml(text),
+            escape_cell_text(text),
         ),
         Data::Float(number) => format!(r#"<c {head}>{formula_xml}<v>{number}</v></c>"#),
         Data::Int(number) => format!(r#"<c {head}>{formula_xml}<v>{number}</v></c>"#),
@@ -687,7 +689,7 @@ fn date_cell(reference: &str, formula_xml: &str, serial: f64, style: Option<u16>
 fn text_cell(head: &str, formula_xml: &str, text: &str) -> String {
     format!(
         r#"<c {head} t="inlineStr">{formula_xml}<is><t xml:space="preserve">{}</t></is></c>"#,
-        escape_xml(text),
+        escape_cell_text(text),
     )
 }
 

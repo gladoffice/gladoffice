@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Canvas size (docs/spec/image-editor.md, Start card and canvas size): the canvas cut or
 // extended about an anchor, nothing scaled; the new area transparent on the layers and white
-// on the masks; one undo step.
+// on the masks unless pixels outside the canvas show there; one undo step.
 import type { PictureDoc } from '../doc'
 import { blank, type Pixels } from '../pixels'
-import { translate } from '../text/affine'
-import { resizeMapped } from './map-texts'
+import { reframe } from './reframe'
 
 /** the anchor: 0–8, row by row from the top left (4: the centre) */
 export type Anchor = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
@@ -59,18 +58,6 @@ export function canvasSize(
 ): void {
   if (width === doc.width && height === doc.height) return
   const [dx, dy] = anchorOffset(doc.width, doc.height, width, height, anchor)
-  const masks = new Set(doc.layers.flatMap((l) => (l.mask ? [l.mask.pixels] : [])))
-  let selection: Uint8Array | null = null
-  if (doc.selection) {
-    selection = new Uint8Array(width * height)
-    for (let y = Math.max(0, dy); y < Math.min(height, dy + doc.height); y++)
-      for (let x = Math.max(0, dx); x < Math.min(width, dx + doc.width); x++)
-        selection[y * width + x] = doc.selection[(y - dy) * doc.width + (x - dx)]!
-    if (!selection.some(Boolean)) selection = null
-  }
-  const bottom = doc.layers.find((l) => !l.kind)?.pixels
-  const filled = fill ? [fill[0]!, fill[1]!, fill[2]!, 255] : 0
-  const placed = (p: Pixels) =>
-    place(p, width, height, dx, dy, masks.has(p) ? 255 : p === bottom ? filled : 0)
-  resizeMapped(doc, width, height, placed, 'canvasSize', translate(dx, dy), selection)
+  // what the smaller canvas cuts off stays outside it (Pixels outside the canvas)
+  reframe(doc, [-dx, -dy, width - dx, height - dy], 'canvasSize', fill ? { fill } : {})
 }

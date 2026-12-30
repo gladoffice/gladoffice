@@ -4,7 +4,7 @@
 // made here and read the result back chunk by chunk.
 import { deflateSync, crc32 } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
-import { animatedImageWriter } from './animated-image'
+import { AnimatedImageTooLargeError, animatedImageWriter } from './animated-image'
 
 const u32 = (b: Uint8Array, at: number) =>
   ((b[at]! << 24) | (b[at + 1]! << 16) | (b[at + 2]! << 8) | b[at + 3]!) >>> 0
@@ -184,5 +184,41 @@ describe('animated images', () => {
     expect(one.inner).toEqual(['ALPH'])
     expect(one.flags & 0x10).toBe(0x10)
     expect(one.durations).toEqual([100])
+  })
+
+  it('an animated picture stops past its frame budget, counting each distinct frame once', () => {
+    const budget = png(4, 3, 0).length + png(4, 3, 128).length
+    const apng = animatedImageWriter('apng', 4, 3, 10, true, budget)
+    // repeats of a frame cost nothing
+    for (const r of [0, 0, 0, 0, 128]) apng.add(png(4, 3, r))
+    expect(() => apng.add(png(4, 3, 255))).toThrow(AnimatedImageTooLargeError)
+  })
+
+  it('above 50 fps frames hold for at least 20 ms, so browsers play them at their speed', () => {
+    const apng = animatedImageWriter('apng', 4, 3, 120)
+    // 13 distinct frames at 120 fps: 108 ms in all
+    for (let r = 0; r < 13; r++) apng.add(png(4, 3, r * 10))
+    const got = readApng(apng.finish())
+    const delays = got.delays.map(([ms]) => ms!)
+    expect(delays.every((ms) => ms >= 20)).toBe(true)
+    expect(delays.reduce((sum, ms) => sum + ms, 0)).toBe(108)
+    const anim = animatedImageWriter('webp', 4, 3, 100)
+    for (let r = 0; r < 10; r++) anim.add(webp(r))
+    const durations = readWebp(anim.finish()).durations
+    expect(durations.every((ms) => ms >= 20)).toBe(true)
+    expect(durations.reduce((sum, ms) => sum + ms, 0)).toBe(100)
+    // 50 fps and below are untouched
+    const fifty = animatedImageWriter('webp', 4, 3, 50)
+    for (let r = 0; r < 3; r++) fifty.add(webp(r))
+    expect(readWebp(fifty.finish()).durations).toEqual([20, 20, 20])
+  })
+
+  it('an APNG or animated WebP asked to play once says so', () => {
+    const apng = animatedImageWriter('apng', 4, 3, 10, false)
+    for (const r of [0, 128]) apng.add(png(4, 3, r))
+    expect(readApng(apng.finish())).toMatchObject({ frames: 2, plays: 1 })
+    const anim = animatedImageWriter('webp', 4, 3, 10, false)
+    for (const r of [0, 128]) anim.add(webp(r))
+    expect(readWebp(anim.finish()).loops).toBe(1)
   })
 })

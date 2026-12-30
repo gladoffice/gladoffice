@@ -64,4 +64,13 @@ export default {
   refDetectTempo: 'Zjistit tempo z nahrávky',
   refRemove: 'Odebrat',
   refFailed: 'Referenční nahrávku se nepodařilo použít: {reason}',
+  stemsTitle: 'Exportovat stemy',
+  stemsFormat: 'Formát',
+  stemsMuted: 'Zahrnout ztlumené stopy',
+  stemsNote:
+    'Soubor ZIP s jedním souborem pro každou stopu, všechny stejně dlouhé. Kompresor a limitér hlavního výstupu se vynechají, aby bylo možné stemy znovu smíchat.',
+  stemsTooBig:
+    'stemy by zabraly asi {gb} GB a jejich ZIP pojme 2 GB. MP3 je menší a příkazový řádek GladOffice zapíše každý stem jako samostatný soubor',
+  stemsLowered:
+    'Některá stopa byla pro svůj soubor příliš hlasitá, proto jsou všechny stemy o {db} dB tišší.',
 } satisfies Record<keyof typeof en, string>

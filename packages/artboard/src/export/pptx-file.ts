@@ -45,6 +45,7 @@ export async function toPptx(source: ArtboardDocument) {
   const {
     lost,
     effects,
+    smartArtAsShapes,
     workbooks,
     pictures: pictured,
     scaled,
@@ -56,6 +57,7 @@ export async function toPptx(source: ArtboardDocument) {
     skipped: lost.length,
     lost,
     effects,
+    smartArtAsShapes,
     workbooks,
     pictures: pictured,
     scaled,

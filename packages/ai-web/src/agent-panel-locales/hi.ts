@@ -131,4 +131,9 @@ export default {
   copyPromptText: 'प्रॉम्प्ट',
   copyPromptAgain: 'फिर से कॉपी करें',
   copyPromptClose: 'बंद करें',
+  listenGroup: 'AI का संपादन सुनें',
+  listenBefore: 'पहले',
+  listenAfter: 'बाद में',
+  listenKeep: 'रखें',
+  listenDiscard: 'छोड़ें',
 } satisfies AgentPanelStrings

@@ -6,9 +6,9 @@ import type { CommandDef } from '../registry'
 export const svgCommand: CommandDef = {
   name: 'svg',
   summary:
-    "Read, edit, create and export SVG drawings (.svg) with the GladOffice SVG Vector editor's operations: shapes, style, arrange, paths and booleans, keyframes, bones and IK. Saves the editor's own file, an SVG any browser plays; plain SVGs are imported. Export: a frame as PNG/WebP (local Chrome) or vector PDF; the animation as GIF, MP4, WebM or PNG frames (local Chrome), Lottie or dotLottie; an optimized plain SVG through SVGO. Assets: search the GladOffice SVG assets and insert one into a drawing or a .glad design.",
+    "Read, edit, create and export SVG drawings (.svg) with the GladOffice SVG Vector editor's operations: shapes, style, arrange, paths and booleans, keyframes, bones and IK. Saves the editor's own file, an SVG any browser plays; plain SVGs are imported. Export: a frame as PNG/WebP (local Chrome) or vector PDF; the animation as GIF, APNG, animated WebP, MP4, WebM or PNG frames (local Chrome), Lottie or dotLottie; an optimized plain SVG through SVGO. Assets: search the GladOffice SVG assets and insert one into a drawing or a .glad design.",
   usage:
-    'svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|mp4|webm|frames --out <file|folder> [--svgo <json|file>] [--text embed|outline|names] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force] | svg assets <query> [--lang code] [--limit n] [--style <style>] [--category <category>] | svg insert-asset <file.svg|file.glad> --asset <id> [--id <image-id>] [--page n] [--width px] [--x px] [--y px] [--lang code] [--dry-run] [--out <path>] [--force]',
+    'svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|apng|animated-webp|mp4|webm|frames --out <file|folder> [--svgo <json|file>] [--text embed|outline|names] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force] | svg assets <query> [--lang code] [--limit n] [--style <style>] [--category <category>] | svg insert-asset <file.svg|file.glad> --asset <id> [--id <image-id>] [--page n] [--width px] [--x px] [--y px] [--lang code] [--dry-run] [--out <path>] [--force]',
   options: [
     {
       name: 'asset',
@@ -68,9 +68,9 @@ export const svgCommand: CommandDef = {
     },
     {
       name: 'format',
-      value: 'png|webp|pdf|lottie|dotlottie|optimized|gif|mp4|webm|frames',
+      value: 'png|webp|pdf|lottie|dotlottie|optimized|gif|apng|animated-webp|mp4|webm|frames',
       description:
-        'export: a frame as PNG/WebP/PDF; the animation as Lottie/dotLottie, GIF, MP4, WebM or frames (PNGs in the --out folder, or a .zip); optimized: a smaller plain SVG through SVGO, without the editor model',
+        'export: a frame as PNG/WebP/PDF; the animation as Lottie/dotLottie, GIF, APNG (.apng or .png), animated WebP (.webp; APNG and WebP keep transparency), MP4, WebM or frames (PNGs in the --out folder, or a .zip); optimized: a smaller plain SVG through SVGO, without the editor model',
     },
     {
       name: 'svgo',
@@ -87,12 +87,14 @@ export const svgCommand: CommandDef = {
     {
       name: 'scale',
       value: 'n',
-      description: 'export png|webp|gif|mp4|webm|frames: size times n, 0 < n <= 4',
+      description:
+        'export png|webp|gif|apng|animated-webp|mp4|webm|frames: size times n, 0 < n <= 4',
     },
     {
       name: 'fps',
       value: 'n',
-      description: "export gif|mp4|webm|frames: frames per second, 1-120 (default the drawing's)",
+      description:
+        "export gif|apng|animated-webp|mp4|webm|frames: frames per second, 1-120 (default the drawing's)",
     },
     { name: 'ops', value: 'file', description: 'apply: JSON ops file, or "-" for stdin' },
     { name: 'dry-run', description: 'apply, insert-asset: validate without writing' },

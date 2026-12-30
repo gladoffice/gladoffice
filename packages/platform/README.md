@@ -152,6 +152,14 @@ format workers and the build's compressed sizes use it (docs/spec/native-compute
 Multi-core batch). Plain JavaScript with its types beside it (`map-limited.d.mts`), as the
 build's config loads it in Node; no DOM. Tests: `tests/map-limited.test.ts`.
 
+## PDFium
+
+`./pdfium` is the one PDFium (`@embedpdf/pdfium`) of a page, worker or process:
+`configurePdfium({ wasmUrl | wasmBinary, thisProgram? })` before first use, then
+`getPdfium()`; `pdfiumSource()` hands a worker the same source. The PDF editor's engine
+(`@gladoffice/pdf/pdfium` re-exports it), the image editor's PDF pages, SVG Vector's import
+worker and the CLI load it here, so the WebAssembly is fetched once.
+
 ## Search in any language
 
 `./search-lexicon`: the shell provides the template search lexicon once
@@ -159,15 +167,6 @@ build's config loads it in Node; no DOM. Tests: `tests/map-limited.test.ts`.
 their English concepts (`queryPositions`, `watchQueryPositions` for an effect); nothing loads
 before a query has words, and without a provider a query has none (docs/spec/libraries.md, 9).
 Imports nothing.
-
-## Subtitles
-
-`./subtitles` reads SubRip and WebVTT into cues in ms (`readSubtitles`) and writes them
-(`writeSrt`, `writeVtt`); with `basicTags` the text keeps `<i>`, `<b>` and `<u>`.
-`srtToVtt` and `vttToSrt` are Code & Text's Save As and the CLI's `convert`; the video
-editor imports and exports captions through the same functions. `writeAss` writes ASS with a
-karaoke tag per word when a cue has `words`, and `wordsToCues` groups speech's word times
-into cues (docs/spec/tts.md, 5). Pure, no DOM.
 
 ## Desktop app
 

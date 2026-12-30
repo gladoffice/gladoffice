@@ -2,6 +2,10 @@
 import type { en } from './en';
 
 export default {
+  'app.fontsReplacedAsk':
+    'Diese Schriftarten sind hier nicht verfügbar und werden ersetzt: {fonts}',
+  'app.fontsSimilar': 'eine ähnliche Schriftart',
+  'app.fontsReplacedContinue': 'Weiter',
   'app.untitled': 'Unbenannt.pdf',
   'app.largeFile':
     '„{name}“ ist eine große Datei ({size} MB). Das Öffnen und Bearbeiten kann langsam sein.',

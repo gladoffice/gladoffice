@@ -14,6 +14,9 @@ export default {
   'svg.edit.ungroup': 'gruppierung aufheben, gruppe auflösen, objekte trennen',
   'svg.edit.makeClip': 'schnittmaske erstellen, beschneidungspfad, auf form zuschneiden, clipping',
   'svg.edit.releaseClip': 'schnittmaske lösen, beschneidung aufheben, beschneidungspfad entfernen',
+  'svg.edit.makeMask':
+    'deckkraftmaske, transparenzmaske, alphamaske, luminanzmaske, weiche maske, ausblenden',
+  'svg.edit.releaseMask': 'deckkraftmaske lösen, maske entfernen, maskierung aufheben',
   'svg.edit.bringForward': 'eine ebene nach vorn, nach vorne verschieben, eine stufe höher',
   'svg.edit.sendBackward': 'eine ebene nach hinten, nach hinten verschieben, eine stufe tiefer',
   'svg.edit.bringToFront': 'in den vordergrund, ganz nach vorne, oberste ebene',

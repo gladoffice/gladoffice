@@ -302,6 +302,8 @@ export default {
   'Pictures without alt text: {list}': 'صور بلا نص بديل: {list}',
   'Picture|missing alt text': 'صورة',
   '{count} more|missing alt text': 'والمزيد: {count}',
+  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
+    'تعذّر حفظ خياري «تكرار حتى الضغط على Esc» و«إظهار بلا حركة» في ملف PowerPoint هذا',
   '{count} elements could not be exported to PowerPoint':
     'تعذّر تصدير {count} من العناصر إلى PowerPoint',
   'Show or hide the page strip': 'إظهار شريط الصفحات أو إخفاؤه',
@@ -1161,7 +1163,14 @@ export default {
   'Remove background': 'إزالة الخلفية',
   'Edit image': 'تحرير الصورة',
   SmartArt: 'SmartArt',
-  'Vertical List': 'قائمة رأسية',
+  'Basic Block List': 'قائمة كتل أساسية',
+  'Vertical Bullet List': 'قائمة تعداد نقطي رأسية',
+  'Basic Chevron Process': 'عملية أساسية بأسهم متتابعة',
+  'Basic Radial': 'مخطط شعاعي أساسي',
+  'Add below': 'إضافة أسفل',
+  'Remove node': 'إزالة العقدة',
+  Promote: 'رفع المستوى',
+  Demote: 'خفض المستوى',
   'Basic Process': 'عملية أساسية',
   'Basic Cycle': 'دورة أساسية',
   'Organization Chart': 'مخطط هيكلي',
@@ -3384,4 +3393,32 @@ export default {
   'Notes from {time}': 'Notes from {time}',
   'The slide plays on a clock and waits for a click at each pause point.':
     'The slide plays on a clock and waits for a click at each pause point.',
+  // ── speech to text (docs/spec/stt.md, 4)
+  'Transcribe speech…': 'نسخ الكلام إلى نص…',
+  'Transcribe speech': 'نسخ الكلام إلى نص',
+  Transcribe: 'نسخ',
+  'Detect automatically': 'اكتشاف تلقائي',
+  Model: 'النموذج',
+  'Standard ({size})': 'قياسي ({size})',
+  'Better, slower ({size})': 'أفضل وأبطأ ({size})',
+  'Speech to text is not available in this build.': 'تحويل الكلام إلى نص غير متوفر في هذا الإصدار.',
+  'All speech': 'كل الكلام',
+  'Closing this tab stops the transcription.': 'يؤدي إغلاق علامة التبويب هذه إلى إيقاف النسخ.',
+  'The video changed while its speech was transcribed. Replace the captions anyway?':
+    'تغيّر الفيديو أثناء نسخ الكلام. هل تريد استبدال الترجمات على أي حال؟',
+  'Replace the captions under this clip with the transcript?':
+    'هل تريد استبدال الترجمات الموجودة تحت هذا المقطع بالنص المنسوخ؟',
+  'The sound to transcribe is longer than an hour.': 'الصوت المراد نسخه أطول من ساعة.',
+  'The speech stays on this device.': 'يبقى الكلام على هذا الجهاز.',
+  'Downloading the speech model… {percent}%': 'جارٍ تنزيل نموذج الكلام… {percent}%',
+  'Transcribing… {percent}%': 'جارٍ النسخ… {percent}%',
+  'The speech could not be transcribed.': 'تعذّر نسخ الكلام.',
+  'No speech was heard in this video.': 'لم يُسمع أي كلام في هذا الفيديو.',
+  'Replace the captions of this video with the transcript?':
+    'هل تريد استبدال ترجمات هذا الفيديو بالنص المنسوخ؟',
+  '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
+    '{count, plural, zero {لم تُنسخ أي ترجمة (#)} one {تم نسخ ترجمة واحدة (#)} two {تم نسخ ترجمتين (#)} few {تم نسخ # ترجمات} many {تم نسخ # ترجمة} other {تم نسخ # ترجمة}}',
+  'These fonts aren’t available here and will be replaced: {fonts}':
+    'هذه الخطوط غير متاحة هنا وسيتم استبدالها: {fonts}',
+  'a similar font': 'خط مشابه',
 } satisfies Record<keyof typeof en, string>

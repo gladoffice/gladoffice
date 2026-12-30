@@ -11,7 +11,8 @@ agentGateContract('Music', () => {
   const controller = new MusicController(newScore('Song'))
   let shell = 0
   controller.edits = documentEdits({ onEdit: (rev) => (shell = rev), onDirty() {} })
-  const surface = createMusicAgentSurface(controller, undefined, async () => {
+  const player = { moveTo() {}, measure: () => Promise.reject(new Error('no sound here')) }
+  const surface = createMusicAgentSurface(controller, player, undefined, async () => {
     await new Promise((resolve) => setTimeout(resolve, 15))
     return { ok: true, value: { name: 'song.abc', bytes: new TextEncoder().encode(ABC) } }
   })

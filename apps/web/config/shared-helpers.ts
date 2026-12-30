@@ -79,9 +79,12 @@ export const editorHelpers =
  * 682 of 680, the hex viewer 651 of 650); no existing chunk is shared by those four openings
  * alone (op-catalog would bring 2.6 KB into the video viewer's), so it is an exception to "a
  * new lazy module joins an existing chunk" (AGENTS.md, pitfall 9). The four load it with
- * their opening at the same level: a request more, no round trip more.
+ * their opening at the same level: a request more, no round trip more. The Subtitle editor opens
+ * with it too, and the keep-alive of a long save (`with-beat`, about 0.1 KB), which Audio opens
+ * with and the Subtitle editor's question before a save shares, joins it: on its own it was a
+ * request more in Audio's first open.
  */
-export const playbackReport = /\/packages\/platform\/src\/playback\.ts$/
+export const playbackReport = /\/packages\/platform\/src\/(?:playback|with-beat)\.ts$/
 
 /**
  * The `render` tool's catalog entry (`@gladoffice/platform/agent-render-tool`, under 0.5 KB)
@@ -136,8 +139,8 @@ export function editorControlChunk(path: string): string | undefined {
     )
   )
     return 'AnnotateBar'
-  // The Present button's menu (ShowMenu.svelte) and a selected chart's controls
-  // (ChartControls.svelte) are lazy parts with chunks of their own, an exception to joining
+  // The Present button's menu (ShowMenu.svelte) and a selected chart's or diagram's controls
+  // (ChartControls, SmartArtControls) are lazy parts with chunks of their own, an exception to joining
   // an existing chunk: both import lazy-parts.ts, and a named chunk that does makes Rollup
   // treat it as an entry and merge the artboard's lazy parts into one chunk (build 25 trial:
   // 880 KB loaded by the first dialog). The offline copy holds them (kind-build-rules.ts,
@@ -183,6 +186,16 @@ export function editorControlChunk(path: string): string | undefined {
     )
   )
     return 'settings'
+  // The SVG timeline's curve editor joins the easing editor's chunk (svg-editor.md, Curve editor).
+  if (
+    /\/apps\/svg\/src\/components\/(?:EasingEditor\/EasingEditor|CurveEditor\/CurveEditor)\.svelte(?:\?|$)/.test(
+      path,
+    )
+  )
+    return 'EasingEditor'
+  // SVG Vector's Offset path joins the shape combining (svg-effects.md, Path operations).
+  if (/\/apps\/svg\/src\/agent\/(?:boolean|path-ops|path-offset)\.ts(?:\?|$)/.test(path))
+    return 'boolean'
   // The SVG editor's timeline is one chunk with its number field, which the onion skin's settings
   // use too: they show in the timeline's own settings row, so the timeline is there before them.
   if (/\/apps\/svg\/src\/components\/Timeline\/[\w-]+\.(?:svelte|ts)(?:\?|$)/.test(path))
@@ -417,10 +430,11 @@ export const codeLayer =
  * is at its budget). Without this the engine, which music-core loads on use and the AI panel
  * loads too, would be a chunk of its own beside the dialog's. The reference recording's strip
  * and its playback, storage and export (docs/spec/music/reference.md) join it: also on use,
- * and too small for a request of their own. Only these modules.
+ * and too small for a request of their own; so do Export › Stems's dialog and ZIP
+ * (docs/spec/music/interchange.md, Stems). Only these modules.
  */
 export const musicNoteValues =
-  /\/(?:apps\/music\/src\/(?:Transpose\.svelte|reference\/(?:ReferenceStrip\.svelte|recording\.ts))|packages\/music-core\/src\/ops\/stretch\.ts)(?:\?|$)/
+  /\/(?:apps\/music\/src\/(?:(?:Transpose|StemsDialog)\.svelte|stems\.ts|reference\/(?:ReferenceStrip\.svelte|recording\.ts))|packages\/music-core\/src\/(?:ops\/stretch|stem-files)\.ts)(?:\?|$)/
 
 /**
  * Inspect document (docs/spec/office-hidden-data.md, Editors): the shell's dialog and the
@@ -568,14 +582,16 @@ export const upscaleParts =
  * a press before they arrive waits for them, docs/spec/image-editor.md, Brush engine ›
  * Loading), and the loaders of Smart Upscale, Colorize, the shortcuts list and the command
  * search (`editor/on-use.ts`: their lists of files, 0.2 KB Brotli, left the first open on
- * 2026-12-16) and of the packs' tools, options and commands (`packs/on-use.ts`, about 0.9 KB): ONE
- * chunk, `long-actions`, with the Layers column and its editable names, which the
+ * 2026-12-16) and of the packs' tools, options and commands (`packs/on-use.ts`, about 0.9 KB), and
+ * a layer's pixels outside the canvas (`outside.ts`: the Move tool, Crop, the sizes, filters,
+ * shapes and texts, the AI's ops): ONE chunk, `long-actions`, with the Layers column and its
+ * editable names, which the
  * opened editor fetches while idle (shell-registry.ts, `likelyAfterOpen`). Left to Rollup the
  * small modules would be chunks of their own, each a request on first use, and the last three
  * joined a 287 KB Brotli chunk with three.js and Audio's encoders (2026-12-12).
  */
 export const imageOnUse =
-  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer|on-use)|packs\/on-use|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source|paste|cutout|stroke|brush\/(?:preview|choice|media|presets|begin|fields|bristles|grain|ink|random|wet))\.ts$|(?:editor\/LayersColumn|LayerName|formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker|PresetButton))\.svelte(?:\?|$))/
+  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer|on-use)|packs\/on-use|outside|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source|paste|cutout|stroke|brush\/(?:preview|choice|media|presets|begin|fields|bristles|grain|ink|random|wet))\.ts$|(?:editor\/LayersColumn|LayerName|formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker|PresetButton))\.svelte(?:\?|$))/
 
 /**
  * The image editor's pixel filters (`src/filters/<name>.ts`, 0.3 to 1.4 KB Brotli each) as ONE
