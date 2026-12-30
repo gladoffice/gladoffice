@@ -2238,7 +2238,7 @@ opts)`, with the page side `src/design-page-export.ts`): any export the page scr
 that asked for them`. Acceptance
     (`packages/cli/tests/video-export.test.ts`, skipped without Chrome or ffmpeg): `convert
 --to mp4 writes the video with its sound and captions, and verify-mp4 passes it`, `--srt
-writes the captions beside the MP4`, `--no-sound writes a silent MP4`;
+writes the captions beside the MP4 under a name players do not load`, `--no-sound writes a silent MP4`;
     (`packages/cli/tests/mcp-workflows-office.test.ts`) `the convert tool writes an MP4 from a
 video`.
   - **Frames over time** (video gaps, 2026-11-18; an outside agent rendered one `--time` at a
@@ -2554,7 +2554,8 @@ through undoable operations`, `render --time draws the caption showing at that m
 (CLI), `adding, editing and trimming a cue on the Captions row`
 (E2E), `an imported SRT shows in the preview at its times` (E2E), `a video exports with
 burned-in captions and an SRT file` (E2E), `the subtitle file beside burned-in captions has a
-name players do not load` (`packages/artboard/src/video/subtitles.test.ts`).
+name players do not load` (`packages/artboard/src/video/subtitles.test.ts`). The CLI warns
+(`subtitle_file_beside`) when an earlier export left a `film.srt` beside such a video.
 
 ## 11. Video and audio elements as clips
 

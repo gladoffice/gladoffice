@@ -424,6 +424,7 @@
         ])
         videoAbort = new AbortController()
         frames = { done: 0, total: summary?.frames ?? 0, realtime: false }
+        const burned = captionsOn
         const out = await exportVideo(
           doc,
           { ...videoOptions, runCode: trustedCode },
@@ -438,7 +439,7 @@
           const { besideVideo, captionsFile, SUBTITLE_TYPES } =
             await import('../../video/subtitles')
           const srt = new Blob([captionsFile(doc, 'srt')], { type: SUBTITLE_TYPES.srt })
-          await save(srt, besideVideo(name, captionsOn))
+          await save(srt, besideVideo(name, burned))
         }
         if (saved) {
           toast(videoNotice(out.notes, out.simplified, out.skipped, out.ext, container), {

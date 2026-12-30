@@ -7,6 +7,7 @@
  * the headless export (headless-export.ts, design-page-video.ts). No encoder of our own and
  * no ffmpeg. The captions can also go beside it as an .srt (the app's SRT writer).
  */
+import { existsSync } from 'node:fs'
 import { basename, dirname, extname, join } from 'node:path'
 import type { ArtboardDocument, CanvasElement } from '@gladoffice/artboard/types'
 import { besideVideo, captionsFile } from '@gladoffice/artboard/video/subtitles'
@@ -145,6 +146,13 @@ export async function convertMotion(
         fresh: true,
       })
     : undefined
+  // left by an earlier export: a player would still show it over the burned captions
+  const loaded = join(dir, besideVideo(name, false))
+  if (srt && opts.captions && existsSync(loaded))
+    ctx.warn({
+      code: 'subtitle_file_beside',
+      message: `players load ${basename(loaded)} by itself and show the captions twice: delete or rename it`,
+    })
   const { bytes, made, fonts } = await headlessExport<Made>(
     input,
     ctx,
