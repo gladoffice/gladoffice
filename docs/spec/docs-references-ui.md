@@ -27,7 +27,8 @@ the refusal is our choice. Known limit: the chapter numbers of `\s` ("2-14") are
 the page; the instruction keeps `\s`, so Word writes them when it updates the field.
 The agent's `update_toc` and the CLI's `updateToc` do the same as Update Table.
 Insert Caption gives the new caption its number by its place and numbers the later ones again in the
-same Undo step, as Word does (2026-12-30). Update Field (F9) counts the numbers of captions (`SEQ`) again, in the order of the text, in the body
+same Undo step, as Word does (2026-12-30). It is centred, 9 pt and blue-grey on the page at once, as
+in the file (`a new caption has the look it has when it is opened again`). Update Field (F9) counts the numbers of captions (`SEQ`) again, in the order of the text, in the body
 and in table cells, and writes them into their fields; text typed in a caption stays (2026-12-30). A
 label keeps its numbers where the count cannot be told: a restart at headings (`\s`), a switch not
 read here, or a field of it in a text box, in a table with a nested table or in an equation.

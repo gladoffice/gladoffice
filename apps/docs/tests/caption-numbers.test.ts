@@ -2,7 +2,7 @@
 // docs/spec/docs-references-ui.md, Update Field on the numbers of captions
 import type { Editor } from '@tiptap/core'
 import { expect, it } from 'vitest'
-import type { Block } from '@gladoffice/docx-engine'
+import { type Block, parseDocx } from '@gladoffice/docx-engine'
 import { renumberCaptions } from '@gladoffice/docs-core/editor/caption-numbers'
 import { insertReferenceCaption } from '@gladoffice/docs-core/editor/references'
 import { editAndSave, run, saved } from './helpers/checked-save'
@@ -68,6 +68,16 @@ it('Insert Caption between two numbers the later ones, and one Undo takes both b
     editor.commands.undo()
     expect(shown(editor)).toEqual(['Figure 1 one', 'Figure 2 two'])
   })
+})
+
+it('a new caption has the look it has when it is opened again', async () => {
+  let inserted: unknown
+  const outcome = await editAndSave(run('Body'), (editor, parsed) => {
+    insertReferenceCaption(editor, parsed.blocks, 'Figure', 'new', (key) => key)
+    editor.state.doc.descendants((node) => void (inserted ??= node.attrs.fieldDisplay))
+  })
+  const { blocks } = await parseDocx(saved(outcome).bytes)
+  expect(inserted).toEqual(blocks.find((block) => block.fieldDisplay)!.fieldDisplay)
 })
 
 it('a caption keeps its typed text and its look when its number changes', async () => {

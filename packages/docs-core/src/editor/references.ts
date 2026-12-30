@@ -156,9 +156,11 @@ export function nextCaptionNumber(editor: Editor, blocks: Block[], label: string
   })
   return count + 1
 }
-/** a table cell holds a caption as a paragraph with its field, with generateCaptionXml's look */
+/** the look generateCaptionXml writes */
+const CAPTION_LOOK = { color: '44546A', sizeHalfPoints: 18 }
+/** a table cell holds a caption as a paragraph with its field */
 function captionParagraph(label: string, number: number, description: string): JSONContent {
-  const look = { type: 'docTextStyle', attrs: { color: '44546A', sizeHalfPoints: 18 } }
+  const look = { type: 'docTextStyle', attrs: CAPTION_LOOK }
   const instr = ` SEQ ${/\s/.test(label) ? `"${label}"` : label} \\* ARABIC `
   return {
     type: 'docParagraph',
@@ -200,6 +202,7 @@ function insertCaption(editor: Editor, blocks: Block[], label: string, text: str
     insertInline(editor, captionParagraph(label, number, description))
     return
   }
+  const texts = [`${label} `, String(number), ...(description ? [` ${description}`] : [])]
   insertBlock(editor, {
     type: 'docProtected',
     attrs: {
@@ -209,7 +212,12 @@ function insertCaption(editor: Editor, blocks: Block[], label: string, text: str
       genXml: generateCaptionXml(label, number, description),
       fieldDisplay: {
         kind: 'text',
-        left: `${label} ${number}${description ? ` ${description}` : ''}`,
+        left: texts.join(''),
+        runs: texts.map((text) => ({ text, ...CAPTION_LOOK })),
+        align: 'center',
+        szHalfPoints: CAPTION_LOOK.sizeHalfPoints,
+        spaceBeforeTwips: 80,
+        spaceAfterTwips: 200,
       },
     },
   })
