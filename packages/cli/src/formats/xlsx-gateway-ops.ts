@@ -68,6 +68,7 @@ import { CliError, EXIT } from '../result'
 import { cellAfter, type BatchOp } from './xlsx-batch-order'
 import {
   carryAnnotations,
+  moveRules,
   chartAddFromVisual,
   copyName,
   cfWireRule,
@@ -240,7 +241,9 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         if (op.op === 'moveRange' || (!op.filterColumn && (op.paste ?? 'all') === 'all')) {
           // the save moves and copies the rules of the file, before it writes the batch's
           const source = name(op.sourceSheetId ?? op.sheetId)
-          const [from, to] = [parseRange(op.source), copyTargetBounds(op as never)]
+          const from = parseRange(op.source)
+          const kind = op.op === 'copyRange' ? 'copy_range' : 'move_range'
+          const to = copyTargetBounds({ ...op, op: kind } as never)
           const left = [...(cf.get(source)?.rules ?? []), ...(dv.get(source)?.rules ?? [])].some(
             ({ ranges }) =>
               ranges.some((range) => areasOverlap(range, from)) &&
@@ -253,6 +256,8 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
               op.op,
               'its cells have a validation or conditional format given earlier in this batch; send this op in a later batch',
             )
+          if (op.op === 'moveRange')
+            moveRules([cf, dv], source, { from, to, toSheet: name(op.sheetId) })
         }
         carryAnnotations(
           op,
@@ -261,7 +266,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           notes,
           hyperlinks,
           (message) => reject(i, op.op, message),
-          cellAfter(ops as unknown as BatchOp[], ops.indexOf(op), op.sheetId),
+          (sheet) => cellAfter(ops as unknown as BatchOp[], ops.indexOf(op), sheet),
         )
         break
       case 'setHyperlink': {

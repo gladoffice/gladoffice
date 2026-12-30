@@ -7,6 +7,7 @@ import { ResponseTooLargeError, fetchRemoteImage, readBodyCapped } from '../remo
 import {
   cellMover,
   holds,
+  moveFormula,
   moveLocation,
   offsetFormula,
   ownCell,
@@ -46,6 +47,7 @@ import { assertAllowed, type PathContext } from '../fs'
 import { classifyOpError } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import { imageSize } from './image-size'
+import type { cellAfter } from './xlsx-batch-order'
 import type { FileFilter, SheetFileState } from './xlsx-gateway-payloads'
 import { officePicture } from './picture-convert'
 
@@ -354,7 +356,42 @@ export function ruleFrom(
   return cut
 }
 
+type RuleDrafts = ReadonlyMap<string, { rules: { rule: object }[] }>
+
+/** The rules the batch gave read the cells where a cut puts them. */
+export function moveRules(
+  drafts: readonly RuleDrafts[],
+  source: string,
+  cut: { from: RangeBounds; to: RangeBounds; toSheet: string },
+): void {
+  const move = moveOf({ kind: 'move-range', ...cut }, source)!
+  for (const [home, { rules }] of drafts.flatMap((draft) => [...draft]))
+    for (const each of rules) {
+      const { subType } = each.rule as { subType?: string }
+      const keys = subType === 'formula' ? ['value'] : ['formula1', 'formula2']
+      each.rule = Object.fromEntries(
+        Object.entries(each.rule).map(([key, text]) => [
+          key,
+          keys.includes(key) && typeof text === 'string' && text.startsWith('=')
+            ? moveFormula(text, home, move)
+            : text,
+        ]),
+      )
+    }
+}
+
 type Link = SheetHyperlinkEdits['edits'][number]
+
+/** The cells of `area` by the address each has after later sorts. */
+function cellsBefore(area: RangeBounds, go: ReturnType<typeof cellAfter>) {
+  const cells = new Map<string, { row: number; column: number }>()
+  for (let row = area.startRow; row <= area.endRow; row++)
+    for (let column = area.startColumn; column <= area.endColumn; column++) {
+      const at = go(row, column)
+      if (at) cells.set(formatAddress(at.row, at.column), { row, column })
+    }
+  return cells
+}
 
 export function carryAnnotations(
   op: Extract<SheetOperation, { op: 'moveRange' | 'copyRange' }>,
@@ -363,8 +400,8 @@ export function carryAnnotations(
   notes: Map<string, SheetNote[]>,
   edits: Map<string, Link[]>,
   reject: (message: string) => never,
-  /** where the sorts after the op put a cell of its target sheet */
-  sorted: (row: number, column: number) => { row: number; column: number } | null,
+  /** where the sorts after the op put a cell of a sheet; the links are read as they stand after them */
+  after: (sheetId: string) => ReturnType<typeof cellAfter>,
 ) {
   const copy = op.op === 'copyRange'
   if (copy && (op.filterColumn !== undefined || (op.paste ?? 'all') !== 'all')) return
@@ -372,6 +409,7 @@ export function carryAnnotations(
   const dest = name(op.sheetId)
   const from = parseRange(op.source)
   const to = copyTargetBounds({ ...op, op: copy ? 'copy_range' : 'move_range' })
+  const sorted = after(op.sheetId)
   const move = moveOf({ kind: 'move-range', from, to, toSheet: dest }, source)!
   const sheets = [...new Set([source, dest])]
   const arrived: SheetNote[] = []
@@ -405,6 +443,10 @@ export function carryAnnotations(
       links.set(ref, edit.target)
     }
     const kept: Link[] = []
+    const origins =
+      copy && links.size
+        ? cellsBefore(from, after(op.sourceSheetId ?? op.sheetId))
+        : new Map<string, never>()
     if (!copy) state.links.clear()
     for (const [ref, value] of links) {
       const { row, column } = parseAddress(ref)
@@ -412,8 +454,13 @@ export function carryAnnotations(
       if (copy) {
         if (sheet === dest && holds(to, parseRange(ref)))
           cleared.push({ ...sorted(row, column)!, target: null })
-        else if (sheet === source && holds(from, parseRange(ref))) {
-          const offset = copySourceOffset(op, row - from.startRow, column - from.startColumn)
+        const own = sheet === source && origins.get(ref)
+        if (own) {
+          const offset = copySourceOffset(
+            op,
+            own.row - from.startRow,
+            own.column - from.startColumn,
+          )
           pending.push({
             ...sorted(to.startRow + offset.row, to.startColumn + offset.column)!,
             target: value,

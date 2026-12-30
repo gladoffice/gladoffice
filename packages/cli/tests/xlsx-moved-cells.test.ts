@@ -137,6 +137,61 @@ it('cells with a validation or format of the same batch are not moved without it
   expect((await apply(file, [rules[0], down])).code).toBe(0)
 })
 
+it('a dropdown and a formula rule of the batch follow the cells they read', async () => {
+  const file = await book(tempDir(), [['a'], ['b']])
+  const rule = { kind: 'formula', formula: '=$A$1="a"', format: { bold: true } }
+  await applied(file, [
+    dropdown('B1:B4', 'A1:A2'),
+    { op: 'addConditionalFormat', range: 'D1:D4', rule },
+    { op: 'moveRange', source: 'A1:A2', target: 'F1' },
+  ])
+  const sheet = await sheetXml(file)
+  expect(sheet).toContain('<formula1>$F$1:$F$2</formula1>')
+  expect(sheet).toMatch(/<formula>\$F\$1=/)
+})
+
+it('a copy on its side is refused when the validation given before covers a part of it', async () => {
+  const across = { op: 'copyRange', source: 'A1:A2', target: 'B2', transpose: true }
+  for (const [range, refused] of [
+    ['A1:C2', false],
+    ['A1:B3', true],
+  ] as const) {
+    const file = await book(tempDir(), [['a'], ['b']])
+    const { stdout } = await apply(file, [dropdown(range, 'F1:F2'), across])
+    expect(stdout.includes('in a later batch')).toBe(refused)
+  }
+})
+
+it('a copied link is the one the cell had before a later sort', async () => {
+  const file = await book(tempDir(), [
+    [2, 'beta'],
+    [1, 'alpha'],
+  ])
+  const link = (address: string, name: string) => ({
+    op: 'setHyperlink',
+    address,
+    target: `https://${name}.test/`,
+  })
+  await applied(file, [link('B1', 'beta'), link('B2', 'alpha')])
+  await applied(file, [
+    { op: 'copyRange', source: 'B1', target: 'C1' },
+    { op: 'sortRange', range: 'A1:C2', byColumn: 'A', order: 'asc' },
+  ])
+  const ids = new Map(
+    [...(await sheetXml(file)).matchAll(/<hyperlink ref="(\w+)" r:id="(\w+)"/g)].map((m) => [
+      m[1],
+      m[2],
+    ]),
+  )
+  const rels = await part(file, 'xl/worksheets/_rels/sheet1.xml.rels')
+  const target = (cell: string) =>
+    [...rels.matchAll(/<Relationship [^>]*>/g)]
+      .map(String)
+      .find((r) => r.includes(`"${ids.get(cell)}"`))
+  expect(target('B2')).toContain('beta.test')
+  expect(target('C2')).toContain('beta.test')
+})
+
 it('the link of a copied cell goes along when the copy is sorted', async () => {
   const file = await book(tempDir(), [['x'], ['y']])
   await applied(file, [{ op: 'setHyperlink', address: 'A1', target: 'https://a.test/' }])
