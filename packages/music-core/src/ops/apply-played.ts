@@ -10,6 +10,7 @@ import {
   type NoteEvent,
   type TimeSig,
   type TimedEvent,
+  type VoiceNo,
 } from '../model'
 import { parsePitchName } from '../theory'
 import { playedNotes, type PlayedNote } from '../played-notes'
@@ -33,6 +34,7 @@ import {
 import type { MusicOp } from './schemas'
 
 type Op = Extract<MusicOp, { op: 'addNotesAt' | 'reshapeNotes' }>
+type Reshape = Extract<Op, { op: 'reshapeNotes' }>
 type List = ReturnType<typeof voiceList>
 interface Write {
   start: number
@@ -44,8 +46,19 @@ interface Write {
   extra?: NoteEvent['extra']
   graces?: NoteEvent[]
 }
+/** A sounding note taken out of its events and what is written for it. */
+type Edit = [from: PlayedNote, to: Write]
+/** One voice of the section on one line of ticks; its bars are read when first needed. */
+interface Line {
+  starts: number[]
+  total: number
+  bars: Map<number, List>
+  bar(bar: number): List
+}
 const eps = 1e-6
 const marked = (e: NoteEvent) => e.slur || ATTACK_MARKS.some((k) => e[k] !== undefined)
+
+const partsOf = (e: NoteEvent) => chordParts(e).map((p) => ({ ...p, vel: p.vel ?? e.vel }))
 
 function putParts(e: NoteEvent, parts: ReturnType<typeof chordParts>) {
   if (!parts.length) return toRest(e)
@@ -131,8 +144,7 @@ function put(list: List, n: Write, offset: number, op: Op) {
   const tail = offset + last.start + last.ticks >= n.end - eps
   for (const [i, e] of chunk.entries()) {
     if (e.grace) continue
-    const parts = chordParts(e)
-    for (const p of parts) p.vel ??= e.vel
+    const parts = partsOf(e)
     parts.push({ pitch: n.pitch, vel: n.vel, tie: !tail || i < chunk.length - 1 })
     e.tie = true
     putParts(e, parts)
@@ -163,186 +175,208 @@ function put(list: List, n: Write, offset: number, op: Op) {
   )
 }
 
+/** The sounding notes addressed, each once however many of its events are named. */
+function choose(refs: Reshape['notes'], played: PlayedNote[], line: Line, op: Op) {
+  const named = new Set<string>()
+  for (const r of refs) {
+    const { events } = line.bar(r.bar)
+    checkNote(events, r.note)
+    const e = events[r.note - 1]!
+    if (e.grace || e.pitch === null)
+      throw rejected('select a sounding note instead of a grace note or rest', op.op)
+    for (const p of r.pitch === undefined ? eventPitches(e) : [resolvePitch(r.pitch, op.op)]) {
+      if (!eventPitches(e).includes(p)) throw rejected(`note ${r.note} has no pitch ${p}`, op.op)
+      named.add(`${r.bar}:${r.note}:${p}`)
+    }
+  }
+  return played.filter((n) => n.events.some((e) => named.has(`${e.bar}:${e.note}:${n.pitch}`)))
+}
+
+// Every note is checked before any is written: a later one in the batch can shorten or erase it.
+function check(w: Write, { starts, total, bar }: Line, op: Op) {
+  checkMidi(w.pitch, op.op)
+  if (w.start < -eps) throw rejected('the note would start before the section', op.op)
+  if (w.end > total + eps) throw rejected('the note would end after the section', op.op)
+  if (w.end - w.start < 3 - eps) throw rejected('a note needs at least 3 ticks', op.op)
+  for (const at of [w.start, w.end]) {
+    const b = starts.findIndex((s, i) => s < at - eps && (starts[i + 1] ?? total) > at + eps)
+    if (b < 0) continue
+    const local = at - starts[b]!
+    const inside = timeVoice(bar(b + 1).events).find(
+      (e) => e.start < local - eps && e.start + e.ticks > local + eps,
+    )
+    if (inside?.group !== undefined) throw rejected('a tuplet is in the way', op.op)
+    if (inside && Math.abs(local - Math.round(local / 3) * 3) > eps)
+      throw rejected('use the 64th grid (multiples of 3 ticks)', op.op)
+  }
+}
+
+/** A new attack ends every note of its pitch still sounding: the others' cuts, the batch's own in place. */
+function settle(writes: Write[], others: PlayedNote[]): Edit[] {
+  const cuts = new Map<PlayedNote, Write>()
+  for (const [i, w] of writes.entries()) {
+    for (const n of others) {
+      if (n.pitch !== w.pitch || n.start >= w.end - eps || n.start + n.ticks <= w.start + eps)
+        continue
+      const end = Math.min(w.start, cuts.get(n)?.end ?? Infinity)
+      cuts.set(n, { start: n.start, end, pitch: n.pitch, vel: n.vel })
+    }
+    for (const other of writes.slice(0, i))
+      if (other.pitch === w.pitch && other.start < w.end - eps && other.end > w.start + eps)
+        other.end = w.start
+  }
+  return [...cuts]
+}
+
+/** A pitch or velocity change leaves the events, their ties and their marks where they are. */
+function repitch(edits: Edit[], line: Line, op: Reshape) {
+  for (const [n, w] of edits)
+    for (const { bar, note } of n.events) {
+      const { events, context } = line.bar(bar)
+      const e = events[note - 1]!
+      const parts = partsOf(e)
+      const part = parts.find((p) => p.pitch === n.pitch)!
+      part.pitch = w.pitch
+      if (op.vel !== undefined) part.vel = op.vel
+      movePitchExtra(e, (p) => (p === n.pitch ? w.pitch : p))
+      putParts(e, parts)
+      if (op.semitones) nameEvent(e, barKey(context), [])
+    }
+}
+
+/** The marks of an event whose last note leaves go with that note. */
+function takeMarks(e: NoteEvent, w: Write, op: Op) {
+  const marks = (w.marks ??= {})
+  for (const k of ATTACK_MARKS)
+    if (e[k] !== undefined) {
+      if (k in marks) throw rejected(`the tied notes have separate ${k} marks`, op.op)
+      Object.assign(marks, { [k]: e[k] })
+      delete e[k]
+    }
+  if (e.slur) marks.slur = { ...marks.slur, ...e.slur }
+}
+
+/** Takes the notes out of their events, with what is theirs alone; a chord keeps what it shares. */
+function lift(edits: Edit[], line: Line, op: Op) {
+  const graces = new Set<NoteEvent>()
+  for (const [n, w] of edits)
+    for (const ref of n.events) {
+      const { events, context } = line.bar(ref.bar)
+      const e = events[ref.note - 1]!
+      const rest = partsOf(e).filter((p) => p.pitch !== n.pitch)
+      if (n.pitch === w.pitch) w.name ??= e.spelled?.find((s) => parsePitchName(s) === n.pitch)
+      const own = (e.extra ?? []).filter((x) => !rest.length || x.pitch === n.pitch)
+      if (own.length) {
+        w.extra = [
+          ...(w.extra ?? []),
+          ...own.map((x) => (x.pitch === undefined ? x : { ...x, pitch: w.pitch })),
+        ]
+        e.extra = e.extra!.filter((x) => !own.includes(x))
+        if (!e.extra.length) delete e.extra
+      }
+      if (!rest.length) {
+        if (w.end > w.start) takeMarks(e, w, op)
+        delete e.slur
+        for (let j = ref.note - 2; j >= 0 && events[j]!.grace; j--) {
+          ;(w.graces ??= []).unshift(events[j]!)
+          graces.add(events[j]!)
+        }
+      } else if (w.marks && e.slur?.end && ref === n.events.at(-1)) {
+        // pieces puts the slur end on the tail, even if another note sounds there
+        w.marks.slur = { ...w.marks.slur, end: e.slur.end }
+        if (e.slur.start) delete e.slur.end
+        else delete e.slur
+      }
+      putParts(e, rest)
+      nameEvent(e, barKey(context), [])
+    }
+  for (const l of line.bars.values()) l.events = l.events.filter((e) => !graces.has(e))
+}
+
+function rewrite(edits: Edit[], writes: Write[], line: Line, op: Op) {
+  const { starts, total, bars } = line
+  lift(edits, line, op)
+  for (const w of writes) {
+    // removed, or covered by a later note of its pitch
+    if (w.end <= w.start + eps) continue
+    if (w.end - w.start < 3 - eps) throw rejected('a note needs at least 3 ticks', op.op)
+    if (w.vel === 1) delete w.vel
+    for (let b = 0; b < starts.length && starts[b]! < w.end - eps; b++)
+      if ((starts[b + 1] ?? total) > w.start + eps) put(line.bar(b + 1), w, starts[b]!, op)
+  }
+  for (const l of bars.values()) l.events = tidy(timeVoice(l.events), l.context.timeSig)
+}
+
+function addNotes(op: Extract<Op, { op: 'addNotesAt' }>, played: PlayedNote[], line: Line) {
+  const writes = op.notes.map(({ bar, at, ticks, pitch, vel }): Write => {
+    const start = line.starts[bar - 1]! + at
+    return {
+      start,
+      end: start + ticks,
+      pitch: resolvePitch(pitch, op.op),
+      vel,
+      name: typeof pitch === 'string' ? pitch : undefined,
+    }
+  })
+  for (const w of writes) check(w, line, op)
+  const cuts = settle(writes, played)
+  rewrite(cuts, [...writes, ...cuts.map(([, w]) => w)], line, op)
+  return writes.length
+}
+
+function reshape(op: Reshape, refs: Reshape['notes'], played: PlayedNote[], line: Line) {
+  const { moveTicks = 0, lengthen = 0, semitones = 0 } = op
+  const chosen = choose(refs, played, line, op)
+  const edits = chosen.map((n): Edit => {
+    const start = n.start + moveTicks
+    const end = op.remove ? start : start + n.ticks + lengthen
+    return [n, { start, end, pitch: n.pitch + semitones, vel: op.vel ?? n.vel }]
+  })
+  const writes = edits.map(([, w]) => w)
+  if (!op.remove) {
+    for (const w of writes) check(w, line, op)
+    const others = played.filter((n) => !chosen.includes(n))
+    // a new velocity alone sounds no new note
+    if (moveTicks || lengthen || semitones) edits.push(...settle(writes, others))
+  }
+  const all = edits.map(([, w]) => w)
+  // On the way up the highest goes first, so another selected pitch can take its place.
+  edits.sort(([a], [b]) => (b.pitch - a.pitch) * semitones)
+  if (op.remove || moveTicks || lengthen || all.length > chosen.length)
+    rewrite(edits, all, line, op)
+  else repitch(edits, line, op)
+  return chosen.length
+}
+
 export function applyPlayedOp(doc: MusicDoc, op: Op): string {
   const section = findSection(doc, op.section)
   const track = findTrack(doc, op.track, 'notes')
-  let total = 0
-  const starts = sectionContexts(doc, section).map(({ ticks }) => {
-    const start = total
-    total += ticks
-    return start
-  })
-  const reshape = op.op === 'reshapeNotes' ? op : undefined
-  if (reshape) {
-    const { moveTicks, lengthen, semitones, vel } = reshape
-    const action = [moveTicks, lengthen, semitones, vel].some((x) => x !== undefined)
-    if (reshape.remove && action) throw rejected('use remove alone', op.op)
-    if (!reshape.remove && !action)
+  if (op.op === 'reshapeNotes') {
+    const changes = [op.moveTicks, op.lengthen, op.semitones, op.vel].some((x) => x !== undefined)
+    if (op.remove && changes) throw rejected('use remove alone', op.op)
+    if (!op.remove && !changes)
       throw rejected('give moveTicks, semitones, lengthen, vel or remove', op.op)
   }
-  let count = 0
-  for (const voice of new Set(
-    op.op === 'reshapeNotes' ? op.notes.map((r) => r.voice ?? 1) : [op.voice ?? 1],
-  )) {
+  let total = 0
+  const starts = sectionContexts(doc, section).map(({ ticks }) => (total += ticks) - ticks)
+  const inVoice = (voice: VoiceNo, edit: (played: PlayedNote[], line: Line) => number) => {
     const bars = new Map<number, List>()
-    function list(bar: number) {
-      if (!bars.has(bar)) bars.set(bar, voiceList(doc, section, bar, track, voice))
-      return bars.get(bar)!
+    const bar = (n: number) => {
+      if (!bars.has(n)) bars.set(n, voiceList(doc, section, n, track, voice))
+      return bars.get(n)!
     }
-    const original = playedNotes(doc, section, track.id, voice)
-    const edits = new Map<PlayedNote, Write>()
-    const writes: Write[] = []
-    if (op.op === 'addNotesAt') {
-      for (const { bar, at, ticks, pitch, vel } of op.notes) {
-        findBar(section, bar)
-        const start = starts[bar - 1]! + at
-        writes.push({
-          start,
-          end: start + ticks,
-          pitch: resolvePitch(pitch, op.op),
-          vel,
-          name: typeof pitch === 'string' ? pitch : undefined,
-        })
-      }
-    } else {
-      const refs = new Set<string>()
-      for (const r of op.notes) {
-        if ((r.voice ?? 1) !== voice) continue
-        const { events } = list(r.bar)
-        checkNote(events, r.note)
-        const e = events[r.note - 1]!
-        if (e.grace || e.pitch === null)
-          throw rejected('select a sounding note instead of a grace note or rest', op.op)
-        const pitches = r.pitch === undefined ? eventPitches(e) : [resolvePitch(r.pitch, op.op)]
-        for (const p of pitches)
-          if (!eventPitches(e).includes(p))
-            throw rejected(`note ${r.note} has no pitch ${p}`, op.op)
-        for (const p of pitches) refs.add(`${r.bar}:${r.note}:${p}`)
-      }
-      for (const n of original) {
-        if (!n.events.some(({ bar, note }) => refs.has(`${bar}:${note}:${n.pitch}`))) continue
-        const start = n.start + (op.moveTicks ?? 0)
-        const w = {
-          start,
-          end: start + n.ticks + (op.lengthen ?? 0),
-          pitch: n.pitch + (op.semitones ?? 0),
-          vel: op.vel ?? n.vel,
-        }
-        edits.set(n, w)
-        if (!op.remove) writes.push(w)
-      }
-    }
-    count += reshape ? edits.size : writes.length
-    const remaining = original.filter((n) => !edits.has(n))
-    let rewrite = !reshape || !!(reshape.moveTicks || reshape.lengthen || reshape.remove)
-    for (const [i, w] of writes.entries()) {
-      checkMidi(w.pitch, op.op)
-      if (w.start < -eps) throw rejected('the note would start before the section', op.op)
-      if (w.end > total + eps) throw rejected('the note would end after the section', op.op)
-      if (w.end - w.start < 3 - eps) throw rejected('a note needs at least 3 ticks', op.op)
-      // Validate before a later attack in the batch can shorten or erase this span.
-      if (rewrite)
-        for (const at of [w.start, w.end]) {
-          const b = starts.findIndex((s, i) => s < at - eps && (starts[i + 1] ?? total) > at + eps)
-          if (b < 0) continue
-          const local = at - starts[b]!
-          const inside = timeVoice(list(b + 1).events).find(
-            (e) => e.start < local - eps && e.start + e.ticks > local + eps,
-          )
-          if (inside?.group !== undefined) throw rejected('a tuplet is in the way', op.op)
-          if (inside && Math.abs(local - Math.round(local / 3) * 3) > eps)
-            throw rejected('use the 64th grid (multiples of 3 ticks)', op.op)
-        }
-      if (!rewrite && !reshape?.semitones) continue
-      for (const n of remaining) {
-        if (n.pitch !== w.pitch || n.start >= w.end - eps || n.start + n.ticks <= w.start + eps)
-          continue
-        rewrite = true
-        edits.set(n, {
-          start: n.start,
-          end: Math.min(w.start, edits.get(n)?.end ?? Infinity),
-          pitch: n.pitch,
-          vel: n.vel,
-        })
-      }
-      for (let j = 0; j < i; j++) {
-        const other = writes[j]!
-        if (other.pitch === w.pitch && other.start < w.end - eps && other.end > w.start + eps)
-          other.end = w.start
-      }
-    }
-    const removed = new Set<NoteEvent>()
-    // Move the highest pitches first on the way up so another selected pitch can take their place.
-    for (const [n, w] of [...edits].sort(
-      ([a], [b]) => (b.pitch - a.pitch) * (reshape?.semitones ?? 0),
-    )) {
-      for (const ref of n.events) {
-        const { bar, note } = ref
-        const { events, context } = list(bar)
-        const e = events[note - 1]!
-        const parts = chordParts(e)
-        for (const p of parts) p.vel ??= e.vel
-        const index = parts.findIndex((p) => p.pitch === n.pitch)
-        const move = (p: number) => (p === n.pitch ? w.pitch : p)
-        if (!rewrite) {
-          parts[index]!.pitch = w.pitch
-          if (reshape?.vel !== undefined) parts[index]!.vel = reshape.vel
-          movePitchExtra(e, move)
-        } else {
-          parts.splice(index, 1)
-          if (n.pitch === w.pitch) w.name ??= e.spelled?.find((s) => parsePitchName(s) === n.pitch)
-          if (e.extra) {
-            e.extra = e.extra.filter((x) => {
-              if (parts.length && x.pitch !== n.pitch) return true
-              const extra = (w.extra ??= [])
-              extra.push(x.pitch === undefined ? x : { ...x, pitch: move(x.pitch) })
-              return false
-            })
-            if (!e.extra.length) delete e.extra
-          }
-          // pieces puts the slur end on the tail, even if another note sounds there.
-          if (parts.length && w.marks && e.slur?.end && ref === n.events.at(-1)) {
-            w.marks.slur = { ...w.marks.slur, end: e.slur.end }
-            if (e.slur.start) delete e.slur.end
-            else delete e.slur
-          }
-          if (!parts.length) {
-            if (!reshape?.remove && w.end > w.start) {
-              const marks = (w.marks ??= {})
-              for (const k of ATTACK_MARKS)
-                if (e[k] !== undefined) {
-                  if (k in marks) throw rejected(`the tied notes have separate ${k} marks`, op.op)
-                  Object.assign(marks, { [k]: e[k] })
-                  delete e[k]
-                }
-              if (e.slur) marks.slur = { ...marks.slur, ...e.slur }
-            }
-            delete e.slur
-            for (let j = note - 2; j >= 0 && events[j]!.grace; j--) {
-              const graces = (w.graces ??= [])
-              graces.unshift(events[j]!)
-              removed.add(events[j]!)
-            }
-          }
-        }
-        putParts(e, parts)
-        if (rewrite || reshape?.semitones) nameEvent(e, barKey(context), [])
-      }
-    }
-    if (rewrite) {
-      for (const l of bars.values()) l.events = l.events.filter((e) => !removed.has(e))
-      const pending = reshape ? edits.values() : [...writes, ...edits.values()]
-      if (!reshape?.remove)
-        for (const w of pending) {
-          if (w.end <= w.start + eps) continue
-          if (w.end - w.start < 3 - eps) throw rejected('a note needs at least 3 ticks', op.op)
-          if (w.vel === 1) delete w.vel
-          for (let b = 0; b < starts.length && starts[b]! < w.end - eps; b++)
-            if ((starts[b + 1] ?? total) > w.start + eps) put(list(b + 1), w, starts[b]!, op)
-        }
-    }
-    for (const l of bars.values())
-      l.save(rewrite ? tidy(timeVoice(l.events), l.context.timeSig) : l.events)
+    const count = edit(playedNotes(doc, section, track.id, voice), { starts, total, bars, bar })
+    for (const l of bars.values()) l.save()
+    return count
   }
-  return `${section.name}: ${count} notes ${reshape ? 'reshaped' : 'added'}`
+  if (op.op === 'addNotesAt') {
+    for (const { bar } of op.notes) findBar(section, bar)
+    return `${section.name}: ${inVoice(op.voice ?? 1, (played, line) => addNotes(op, played, line))} notes added`
+  }
+  let count = 0
+  for (const voice of new Set(op.notes.map((r) => r.voice ?? 1))) {
+    const refs = op.notes.filter((r) => (r.voice ?? 1) === voice)
+    count += inVoice(voice, (played, line) => reshape(op, refs, played, line))
+  }
+  return `${section.name}: ${count} notes reshaped`
 }
