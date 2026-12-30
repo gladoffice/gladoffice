@@ -1235,7 +1235,8 @@ never the browser print`
 
 ### Steps and sessions
 
-What is one undo step in Design, Slides, Video and Website & App (`store/steps.svelte.ts`):
+What is one undo step in Design, Slides, Video and Website & App (`store/steps.svelte.ts`); Undo
+goes back 100 steps (`HISTORY_LIMIT`):
 
 - **Every edit is a step.** A gesture (a drag, a slider, a colour being dragged) is one. A
   change with no gesture open is a step of its own: a click on a swatch, a typed HEX value, the

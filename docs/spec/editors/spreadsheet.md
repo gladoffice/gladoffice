@@ -3086,6 +3086,14 @@ it where the cell is` in `undo-delete-save.test.ts`.
   first ones (`patches/@univerjs%2Fsheets@0.25.1.patch`). Acceptance: `undo-steps.test.ts`,
   which compares the saved file for each edit after Undo, Redo and Undo, and
   `pivot-dialog-panels.test.ts`; in a browser, `sheets-clipboard.nightly.spec.ts`.
+- **How far Undo goes back (decision 2026-12-30):** 100 steps, as in Slides and Design. The
+  grid's history holds every cell of a step as it was and as it is: a typed value 2 kB, a format
+  of 200 cells 40 kB, a write of 50,000 cells 11 MB, so 100 such writes would hold over 1 GB.
+  The newest 20 steps, as many as Univer keeps by itself, therefore stay whatever they hold, and
+  older ones while together they write no more than 100,000 cells. Univer's own limit is raised by
+  `patches/@univerjs%2Fcore@0.25.1.patch`. Acceptance (`undo-depth.test.ts`): `Undo goes back 100
+steps, not further`, `of steps that write many cells, the newest 20 stay and older ones while
+they are small`.
 - **Hidden rows without an element (2026-12-26):** a sheet whose unused rows are hidden to its
   end has `<sheetFormatPr zeroHeight="1">`: every row without a `<row>` is hidden. The reader
   gives those rows as runs in the sheet's metadata (`hiddenRowRuns`,

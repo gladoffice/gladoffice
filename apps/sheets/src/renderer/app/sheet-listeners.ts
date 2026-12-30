@@ -17,6 +17,7 @@ import {
   holdsVisuals,
   inheritDuplicateFileState,
   lazySheetMeta,
+  UNDO_STEPS,
   type UniverRuntime,
   type LazyWorkbookState,
 } from '../univer-state'
@@ -124,9 +125,6 @@ interface JournalListenerDeps {
   readonly sparklineDisposablesRef: RefObject<{ dispose(): void }[]>
   readonly sparklineTimerRef: RefObject<ReturnType<typeof setTimeout> | null>
 }
-
-/** how many steps Univer's history keeps */
-const UNDO_STEPS = 20
 
 export function installJournalListener(deps: JournalListenerDeps) {
   const {
