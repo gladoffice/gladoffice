@@ -520,6 +520,14 @@ fn a_document_libreoffice_opens_files_for_itself_never_reaches_it() {
         &renamed(zipped(&[("content.xmk", plain)]), 1)
     ));
 
+    // two times for one part are no reason, nor do they hide one
+    let mut late = zipped(&[("content.xml", plain)]);
+    late[10] ^= 1;
+    assert!(!refused("odp", "pptx", &late));
+    let mut late = renamed(zipped(&[("content.xmk", plain)]), 1);
+    late[10] ^= 1;
+    assert!(refused("odp", "pptx", &late));
+
     assert!(!refused("rtf", "docx", br"{\rtf1 Hello\par}"));
     for (path, from, to) in [
         (
