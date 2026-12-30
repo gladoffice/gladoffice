@@ -428,7 +428,8 @@ export class AudioController {
           signal.throwIfAborted()
           bytes = new Uint8Array(await file.arrayBuffer())
           signal.throwIfAborted()
-          return decoder.importSound(bytes, (file as File).name ?? '', this.doc, signal)
+          const decoded = await decoder.decodeAudio(bytes, { signal })
+          return decoder.fitImported(decoded, bytes, (file as File).name ?? '', this.doc, signal)
         },
         cancellable,
       )

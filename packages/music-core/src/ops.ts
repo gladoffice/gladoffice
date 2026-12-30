@@ -28,9 +28,9 @@ import { MusicFileError, serializeReadable } from './file'
  * Music's first open (editor.md, Late ops): loaded on use, in those parts' chunk. Whoever sends
  * one loads them before; an op sent before is refused, to be sent again.
  */
-let lateOps: typeof import('./ops/late') | undefined
+let lateOps: (typeof import('./ops/late'))['lateOps'] | undefined
 export async function loadLateOps(): Promise<void> {
-  lateOps ??= await import('./ops/late')
+  lateOps ??= (await import('./ops/late')).lateOps
 }
 const late = (op: string) => {
   if (!lateOps) throw new OpError(`${op} is still loading; send it again.`, 'op_rejected')

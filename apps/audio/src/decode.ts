@@ -156,18 +156,18 @@ export async function decodeAudio(
 }
 
 /**
- * A file for a clip: at the document's rate and channel count, its bytes noted, so a project
+ * A decoded file for a clip: at the document's rate and channel count, its bytes noted, so a project
  * keeps the file itself where its reader takes it back the same (docs/format/gladaudio.md,
  * Media), judged by the bytes, never the name; a project's mix and a video's sound are written
  * as render sources.
  */
-export async function importSound(
+export async function fitImported(
+  decoded: Awaited<ReturnType<typeof decodeAudio>>,
   bytes: Uint8Array,
   name: string,
   doc: { channelCount: number; sampleRate: number },
   signal: AbortSignal,
 ): Promise<Channels> {
-  const decoded = await decodeAudio(bytes, { signal })
   signal.throwIfAborted()
   // read before the decoded buffers move to the encode Worker
   const source = {
