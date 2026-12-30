@@ -23,7 +23,7 @@ it('the converter frame lets the downloaded wasm go once it is instantiated', as
   const piece = gzipSync(new Uint8Array(1 << 20))
   const sandbox: Record<string, unknown> = {
     parent,
-    location: { origin },
+    location: { origin, href: `${origin}/` },
     addEventListener: (_type: string, fn: (event: unknown) => void) => (listener = fn),
     fetch: async (name: string) =>
       name === 'parts.json'
