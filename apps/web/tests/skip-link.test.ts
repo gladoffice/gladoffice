@@ -57,7 +57,7 @@ describe('F6 between the top bar and the open editor', () => {
     expect(document.activeElement?.id).toBe('open')
   })
 
-  it('Shift+F6 in the editor goes to its status bar first, and from there to the open tab', () => {
+  it('Shift+F6 in the editor goes to its status bar first, and from there to the open tab or with F6 back', () => {
     page()
     document
       .querySelector('.editor-page')!
@@ -65,6 +65,9 @@ describe('F6 between the top bar and the open editor', () => {
     document.getElementById('text')!.focus()
     f6({ shiftKey: true })
     expect(document.activeElement?.id).toBe('zoom')
+    f6()
+    expect(document.activeElement?.id).toBe('text')
+    f6({ shiftKey: true })
     f6({ shiftKey: true })
     expect(document.activeElement?.id).toBe('open')
     document.getElementById('text')!.focus()

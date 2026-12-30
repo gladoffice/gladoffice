@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { platformShortcuts } from '@gladoffice/i18n'
-import { focusStatusBar, isRegionKey, REGION_KEYS } from '../src/region-keys'
+import { focusStatusBar, isRegionKey, leaveStatusBar, REGION_KEYS } from '../src/region-keys'
 
 const root = resolve(__dirname, '../../..')
 const read = (path: string) => readFileSync(resolve(root, path), 'utf8')
@@ -78,44 +78,35 @@ it('F6 stays with the input method', () => {
 
 describe('Shift+F6 to the status bar', () => {
   afterEach(() => document.body.replaceChildren())
-  const press = (key: string) => {
-    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
-    document.activeElement!.dispatchEvent(event)
-    return event
-  }
   const page = () => {
     document.body.innerHTML = `<div id="text" tabindex="0"></div><div data-status-bar>
       <button disabled>Track</button><button id="words">Words</button><input id="zoom"></div>`
   }
 
-  it('goes to the first control that can take the focus, and Escape gives it back', () => {
+  it('goes to the first control that can take the focus, and F6 there gives it back', () => {
     page()
     document.getElementById('text')!.focus()
+    expect(leaveStatusBar(document)).toBe(false)
     expect(focusStatusBar(document)).toBe(true)
     expect(document.activeElement?.id).toBe('words')
     document.getElementById('zoom')!.focus()
-    expect(press('Escape').defaultPrevented).toBe(true)
+    expect(leaveStatusBar(document)).toBe(true)
     expect(document.activeElement?.id).toBe('text')
-    // a bar the focus came to in another way keeps its Escape
+    // a bar the focus came to in another way: F6 goes on to the top bar
     document.getElementById('words')!.focus()
-    expect(press('Escape').defaultPrevented).toBe(false)
+    expect(leaveStatusBar(document)).toBe(false)
   })
 
-  it('from a canvas, which has no focus of its own, Escape leaves the bar', () => {
+  it('from a canvas, or a text box that closed meanwhile, F6 leaves the bar to the page', () => {
     page()
     expect(focusStatusBar(document)).toBe(true)
-    press('Escape')
+    expect(leaveStatusBar(document)).toBe(true)
     expect(document.activeElement).toBe(document.body)
-  })
-
-  it('Escape that a control of the bar takes stays there', () => {
-    page()
+    document.getElementById('text')!.focus()
     focusStatusBar(document)
-    const zoom = document.getElementById('zoom')!
-    zoom.addEventListener('keydown', (event) => event.preventDefault())
-    zoom.focus()
-    press('Escape')
-    expect(document.activeElement).toBe(zoom)
+    document.getElementById('text')!.remove()
+    expect(leaveStatusBar(document)).toBe(true)
+    expect(document.activeElement).toBe(document.body)
   })
 
   it('is no stop when the focus is in the bar, or the editor has none', () => {

@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // F6, the key that moves the focus between the top bar and the open editor, and Shift+F6, to the
 // editor's status bar first (docs/spec/accessibility.md, Keyboard › No trap): the shell binds
-// them (`isRegionKey`, `focusStatusBar`) and every editor's Keyboard shortcuts list shows them
+// them (`isRegionKey`, `focusStatusBar`, `leaveStatusBar`) and every editor's Keyboard shortcuts list shows them
 // (`REGION_KEYS`, `STATUS_BAR_KEYS`), so display and binding agree.
 
 import { isComposing } from './composing'
+import { tabStops } from './keep-focus'
 
 /**
  * The keys the list shows, in Mac notation for `platformShortcuts`: F6, and Ctrl+F6 where the
@@ -20,38 +21,34 @@ export function isRegionKey(event: KeyboardEvent): boolean {
   return event.key === 'F6' && !isComposing(event) && !event.altKey && !event.metaKey
 }
 
+const statusBar = (editor: ParentNode) => editor.querySelector<HTMLElement>('[data-status-bar]')
+
+/** where Shift+F6 left the editor for its status bar */
+let left: HTMLElement | null = null
+
 /**
- * Moves the focus to the first control of the editor's status bar (`data-status-bar`), where
- * Escape gives it back; false when `editor` shows none, or the focus is in it already.
+ * Moves the focus to the first control of the editor's status bar (`data-status-bar`); false
+ * when `editor` shows none that takes it, or the focus is in it already.
  */
 export function focusStatusBar(editor: ParentNode): boolean {
-  const bar = editor.querySelector<HTMLElement>('[data-status-bar]')
+  const bar = statusBar(editor)
   const from = bar?.ownerDocument.activeElement as HTMLElement | null | undefined
   if (!bar || bar.contains(from ?? null)) return false
-  const control = [...bar.querySelectorAll<HTMLElement>('button, input, [tabindex]')].find(
-    // jsdom has no checkVisibility
-    (el) => el.tabIndex >= 0 && !el.matches(':disabled') && el.checkVisibility?.() !== false,
-  )
-  if (!control) return false
-  control.focus()
-  const left = new AbortController()
-  bar.addEventListener(
-    'keydown',
-    (event) => {
-      if (event.key !== 'Escape' || event.defaultPrevented || isComposing(event)) return
-      event.preventDefault()
-      // a canvas has no focus of its own: the page's body had it
-      if (from && from !== bar.ownerDocument.body) from.focus({ preventScroll: true })
-      else (bar.ownerDocument.activeElement as HTMLElement).blur()
-    },
-    { signal: left.signal },
-  )
-  bar.addEventListener(
-    'focusout',
-    (event) => {
-      if (!bar.contains(event.relatedTarget as Node | null)) left.abort()
-    },
-    { signal: left.signal },
-  )
+  tabStops(bar)[0]?.focus()
+  // a bar behind an opening overlay is inert and takes no focus
+  if (!bar.contains(bar.ownerDocument.activeElement)) return false
+  left = from ?? null
+  return true
+}
+
+/** F6 in the status bar: back to where Shift+F6 came from; false with the focus elsewhere. */
+export function leaveStatusBar(editor: ParentNode): boolean {
+  const bar = statusBar(editor)
+  const active = bar?.ownerDocument.activeElement as HTMLElement | null | undefined
+  if (!bar || !left || !bar.contains(active ?? null)) return false
+  left.focus({ preventScroll: true })
+  // a canvas has no focus of its own, and a text box may have closed: the page's body has the keys
+  if (bar.contains(bar.ownerDocument.activeElement)) active!.blur()
+  left = null
   return true
 }

@@ -46,14 +46,14 @@ comment is a button that selects it and F2 edits it` (`apps/pdf/tests/app/svelte
   command from `apps/web/src/editor-runtime.ts`; the keys are `REGION_KEYS` and
   `isRegionKey` in `@gladoffice/ui/region-keys`). **Shift+F6** goes the other way round, past the
   status bar (2026-12-30): from anywhere in the editor to the first control of its status bar,
-  where Tab moves on as usual and Escape goes back to where the focus was, and from there to the
-  top bar; in Sheets' grid to the sheet tabs before that (editors/spreadsheet.md, Menus from the
+  where Tab moves on as usual, F6 goes back to where the focus was (Escape stays the editor's own:
+  it deselects, or cancels a transform) and Shift+F6 goes on to the top bar; in Sheets' grid to the sheet tabs before that (editors/spreadsheet.md, Menus from the
   keyboard). The bar is the element marked `data-status-bar` (Docs, Sheets, PDF, the design
   editors, Image, Code & Text, Music, Subtitles); an editor without one goes to the top bar at
   once, as with F6. A row "Status bar" in the shortcuts lists shows the key; in Sheets the row
   of the sheet tabs has it. Acceptance: `goes to the first control that can take the focus, and
-Escape gives it back` (`packages/ui/tests/region-keys.test.ts`), `Shift+F6 in the editor goes to
-its status bar first, and from there to the open tab` (`apps/web/tests/skip-link.test.ts`). During conversion the input method keeps F6 (`F6 stays with the input method`).
+F6 there gives it back` (`packages/ui/tests/region-keys.test.ts`), `Shift+F6 in the editor goes to
+its status bar first, and from there to the open tab or with F6 back` (`apps/web/tests/skip-link.test.ts`). During conversion the input method keeps F6 (`F6 stays with the input method`).
   Every editor's Keyboard shortcuts list
   (editors.md, Keyboard shortcuts button) has a row for it, "Move between the top bar and the
   editor", with the keys F6 and Ctrl+F6 (⌃F6 on a Mac) in the system's own names (quality.md,
