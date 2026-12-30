@@ -424,6 +424,7 @@ export default {
   fontNoticeSimilarFont: 'मिलता-जुलता फ़ॉन्ट',
   fontsReplacedAsk: 'ये फ़ॉन्ट यहाँ उपलब्ध नहीं हैं, इसलिए इन्हें बदला जाएगा: {fonts}',
   fontsReplacedContinue: 'जारी रखें',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'इस फ़ाइल का संपादक',
   openWithEditor: '{editor} के साथ खोलें',
   markdownAsSource: 'Markdown स्रोत संपादित किया जा रहा है।',
@@ -489,8 +490,6 @@ export default {
   errorFileInUse: 'कोई दूसरा प्रोग्राम इस फ़ाइल का उपयोग कर रहा है। फिर कोशिश करें।',
   errorFolderMissing:
     'इसकी ड्राइव या फ़ोल्डर नहीं मिल रहा है। उसे कनेक्ट करके फिर कोशिश करें, या खुले दस्तावेज़ को “इस रूप में सहेजें” से कहीं और सहेजें।',
-  replaceFolderConfirm: 'इस फ़ोल्डर में {name} पहले से मौजूद है। इसे बदलें?',
-  replaceFolder: 'बदलें',
   starFile: '“{name}” पर स्टार लगाएँ',
   unstarFile: '“{name}” से स्टार हटाएँ',
   removeRecent: '“{name}” को सूची से हटाएँ',
@@ -717,6 +716,7 @@ export default {
   errorNewerFile:
     '{name} को GladOffice के इससे नए संस्करण में बनाया गया था। इसे किसी दूसरे नाम से सहेजें।',
   errorOtherKind: '{name} में दूसरे प्रकार का GladOffice दस्तावेज़ है। कोई दूसरा नाम चुनें।',
+  replaceFolderConfirm: 'इस फ़ोल्डर में {name} पहले से मौजूद है। इसे बदलें?',
   errorUncheckedTarget:
     '{name} को पढ़कर यह जाँचना संभव नहीं हुआ कि यह GladOffice के नए संस्करण का प्रोजेक्ट तो नहीं है। इसे किसी दूसरे नाम से सहेजें।',
   errorChangedOnDisk:

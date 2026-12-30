@@ -49,6 +49,45 @@ describe('isForeignPasteHtml', () => {
   })
 })
 
+describe('formatting of a web page', () => {
+  const paste = (html: string) => parseHtml(makeEditor(), pushDownWebInlineStyles(html))
+
+  it('keeps colours by name, a highlight, and superscript in text of its own size', () => {
+    const runs = runStyles(
+      paste(
+        '<p><span style="color:red">red</span><span style="background-color:yellow">marked</span>' +
+          '<span style="background-color:#fce5cd;font-size:12pt">E=mc<sup>2</sup></span>' +
+          '<span style="background-color:white">page</span></p>',
+      ),
+    )
+    const of = (text: string) => runs.find((run) => run.text === text)?.attrs
+    expect(of('red')).toMatchObject({ color: 'FF0000' })
+    expect(of('marked')).toMatchObject({ highlight: 'yellow' })
+    expect(of('E=mc')).toMatchObject({ shading: 'FCE5CD', sizeHalfPoints: 24 })
+    expect(of('2')).toMatchObject({
+      shading: 'FCE5CD',
+      sizeHalfPoints: 24,
+      vertAlign: 'superscript',
+    })
+    expect(of('page') ?? null).toBeNull()
+  })
+
+  it('keeps the alignment of paragraphs, headings and list items, and the fill of cells', () => {
+    const doc = paste(
+      '<p style="text-align:center">a</p><h2 align="right">b</h2><ul><li style="text-align:justify">c</li></ul>' +
+        '<p style="text-align:start">d</p><table><tr><td style="background:#DDEBF7">e</td><td bgcolor="yellow">f</td><td>g</td></tr></table>',
+    )
+    const aligns: unknown[] = []
+    const fills: unknown[] = []
+    doc.forEach((node) => void (node.isTextblock && aligns.push(node.attrs.align)))
+    doc.descendants(
+      (node) => void (node.type.name === 'docTableCell' && fills.push(node.attrs.fill)),
+    )
+    expect(aligns.slice(0, 4)).toEqual(['center', 'right', 'justify', null])
+    expect(fills).toEqual(['DDEBF7', 'FFFF00', null])
+  })
+})
+
 describe('pushDownWebInlineStyles', () => {
   it('moves block-level font/size/color onto a span the mark parser reads', () => {
     const editor = makeEditor()

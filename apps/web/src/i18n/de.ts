@@ -433,6 +433,7 @@ export default {
   fontNoticeSimilarFont: 'eine ähnliche Schriftart',
   fontsReplacedAsk: 'Diese Schriftarten sind hier nicht verfügbar und werden ersetzt: {fonts}',
   fontsReplacedContinue: 'Weiter',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'Editor für diese Datei',
   openWithEditor: 'Öffnen mit {editor}',
   markdownAsSource: 'Markdown-Quelltext wird bearbeitet.',
@@ -499,8 +500,6 @@ export default {
   errorFileInUse: 'Ein anderes Programm verwendet die Datei. Versuchen Sie es erneut.',
   errorFolderMissing:
     'Das Laufwerk oder der Ordner der Datei wurde nicht gefunden. Schließen Sie das Laufwerk an und versuchen Sie es erneut, oder speichern Sie ein geöffnetes Dokument mit „Speichern unter“ an einem anderen Ort.',
-  replaceFolderConfirm: '{name} ist in diesem Ordner bereits vorhanden. Ersetzen?',
-  replaceFolder: 'Ersetzen',
   starFile: '„{name}“ mit einem Stern markieren',
   unstarFile: 'Stern von „{name}“ entfernen',
   removeRecent: '„{name}“ aus der Liste entfernen',
@@ -742,6 +741,7 @@ export default {
     '„{name}“ wurde mit einer neueren Version von GladOffice erstellt. Speichern Sie es unter einem anderen Namen.',
   errorOtherKind:
     '„{name}“ enthält ein GladOffice-Dokument eines anderen Typs. Wählen Sie einen anderen Namen.',
+  replaceFolderConfirm: '{name} ist in diesem Ordner bereits vorhanden. Ersetzen?',
   errorUncheckedTarget:
     '„{name}“ konnte nicht gelesen werden. Daher lässt sich nicht prüfen, ob das Projekt mit einer neueren Version von GladOffice erstellt wurde. Speichern Sie es unter einem anderen Namen.',
   errorChangedOnDisk:

@@ -678,7 +678,7 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   `tests/hf-variants.test.ts`, `tests/hostile-input.test.ts`, `tests/image-edit.test.ts`,
   `tests/image-wrap.test.ts`, `tests/insert-and-layout.test.ts`, `tests/linked-image.test.ts`,
   `tests/math.test.ts`, `tests/mathtype-roundtrip.test.ts`, `tests/metafile-render.test.ts`,
-  `tests/new-cell-picture.test.ts`, `tests/notes.test.ts`, `tests/numbering-defs.test.ts`,
+  `tests/new-cell-picture.test.ts`, `tests/no-break-hyphen.test.ts`, `tests/notes.test.ts`, `tests/numbering-defs.test.ts`,
   `tests/page-rel-v-from.test.ts`, `tests/para-mark-color.test.ts`,
   `tests/rels-id-quote-styles.test.ts`, `tests/resource-cleanup.test.ts`,
   `tests/scan-multiple-body.test.ts`, `tests/sdt.test.ts`, `tests/sections.test.ts`,

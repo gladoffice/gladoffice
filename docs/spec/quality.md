@@ -788,7 +788,8 @@ keeps only its packs` (`tools/tests/packs.test.mjs`).
   menu, playback control and editor choice strip load with their use. All stay in the
   offline precache. Acceptance (`tools/tests/check-web-build.test.mjs`):
   `shell dialogs and document tab controls stay out of the initial shell`.
-- No editor, engine, WASM or font request before first contentful paint.
+- No editor, engine, WASM or font request before first contentful paint on Home. The files
+  its HTML names (Inter's Latin slice among them) and the shared interface code are Home's own.
 - **Reproducible builds** (2026-11-27). A build does not depend on the folder it is made in:
   the same commit built in two checkouts gives the same files byte for byte, so a budget does
   not move between worktrees. Svelte hashes a component's absolute path into its scoped class

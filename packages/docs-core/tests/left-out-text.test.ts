@@ -27,7 +27,8 @@ const moved = (text: string) => tracked('moveFrom', run(text))
 const field = (code: string, result: string) =>
   `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText> ${code} </w:instrText></w:r>` +
   `<w:r><w:fldChar w:fldCharType="separate"/></w:r>${run(result)}<w:r><w:fldChar w:fldCharType="end"/></w:r>`
-const caption = (rest: string) => run('Figure ') + field('SEQ Figure', '1') + rest
+/** a line the editor keeps as a block, for a field it does not know */
+const caption = (rest: string) => run('Figure ') + field('DOCPROPERTY Figure', '1') + rest
 const contentsLine = (title: string) =>
   `<w:pPr><w:pStyle w:val="TOC1"/><w:tabs><w:tab w:val="right" w:pos="9000"/></w:tabs></w:pPr>` +
   `${title}<w:r><w:tab/></w:r>${field('PAGEREF _Toc1', '3')}`

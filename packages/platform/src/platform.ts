@@ -546,12 +546,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       throw error
     }
     await ensureWritable(picked)
-    return (await import('./package-folder')).saveFolderHandle(
-      picked,
-      input.name,
-      input.bytes,
-      replace,
-    )
+    const { saveFolderHandle } = await import('./package-folder')
+    return saveFolderHandle(picked, input.name, input.bytes, replace)
   }
 
   async function saveFile(input: OfficeFile, saveOptions: SaveOptions): Promise<OfficeFile> {
@@ -579,7 +575,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     // A new file or Save As must open the picker before any asynchronous storage access.
     if (saveOptions.saveAs && saveOptions.folder) {
       saveOptions.onPick?.()
-      handle = await chooseFolder(input, saveOptions.replaceFolder?.bind(saveOptions))
+      handle = await chooseFolder(input, saveOptions.replaceFolder)
       picked = true
     } else if (saveOptions.saveAs && picker) {
       handle = await pick()
@@ -613,7 +609,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       ...(handle && isDirectoryHandle(handle) ? { form: 'folder' as const } : {}),
     }
     let method: SaveResult['method']
-    saveOptions.onWrite?.()
+    saveOptions.onWrite?.(own)
     if (handle) {
       let expected: Uint8Array[] | undefined
       if (own && !saveOptions.replace) {

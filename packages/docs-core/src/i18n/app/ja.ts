@@ -541,6 +541,13 @@ export const ja = {
   appDocsFormatOpenUnsupported: 'この文書形式を開けませんでした。詳細：{details}',
   appDocsFormatSaveUnsupported: 'この文書は元の形式では保存できません。詳細：{details}',
   appDocsFormatWarning: '形式変換に関する注記：{details}',
+  appFormatNoteFormatting: 'some formatting was left out',
+  appFormatNotePictures: 'some pictures are not included',
+  appFormatNoteContent: 'some content was simplified or left out',
+  appFormatNoteLinks: 'some links were removed',
+  appFormatNoteScripts: 'macros and scripts were removed',
+  appFormatNoteHidden: 'text that was hidden may now show',
+  appFormatNoteFailed: 'the file could not be converted',
   appDocsConverterUnavailable:
     'この形式にはドキュメントコンバーターが必要ですが、このビルドでは利用できません。',
   appDocsConverterDownload: 'ドキュメントコンバーターをダウンロードしています… {percent}',

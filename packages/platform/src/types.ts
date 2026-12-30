@@ -681,13 +681,15 @@ export interface SaveOptions {
    */
   onPick?(): void
   /**
-   * A folder Save As resolved to an existing package folder `name` inside the folder the
-   * user picked: true writes into it; false, or no such callback, cancels the save
-   * (docs/spec/gladdoc.md, Folder form).
+   * The folder picked holds a package folder of this `name` already: true writes into it, false
+   * or no answerer cancels the save (docs/spec/gladdoc.md, Folder form).
    */
-  replaceFolder?(name: string): Promise<boolean>
-  /** The target is known and the bytes are about to be written (or downloaded). */
-  onWrite?(): void
+  replaceFolder?: (name: string) => Promise<boolean>
+  /**
+   * The target is known and the bytes are about to be written (or downloaded). `own`: over the
+   * document's own file, without a pick; throwing then leaves it as it is.
+   */
+  onWrite?(own: boolean): void
   /**
    * The id of the file a copy is made from (Save As another format): the desktop dialog
    * starts in that file's folder, the copy having an id of its own (docs/spec/desktop.md,

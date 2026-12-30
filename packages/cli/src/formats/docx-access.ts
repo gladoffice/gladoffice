@@ -15,7 +15,7 @@ import type { AiCommentsAccess, AiHeaderFooterAccess } from '@gladoffice/docs-co
 import type { HfStore } from '@gladoffice/docs-core/ai/hf-access'
 import type { AiHfState } from '@gladoffice/docs-core/ai/protocol'
 import type { PendingNumberingPort } from '@gladoffice/docs-core/editor/pending-numbering'
-import { fieldMarks } from '@gladoffice/docs-core/editor/field-codes'
+import { fieldMarks, hasFieldFlag } from '@gladoffice/docs-core/editor/field-codes'
 import { wordTimes } from '@gladoffice/platform/wall-time'
 import { pictureFit } from '@gladoffice/ooxml-repair'
 import { jpegOrientation, jpegUpright } from '@gladoffice/ooxml-repair/hidden-data'
@@ -377,7 +377,9 @@ export function listFields(doc: OpenDocument): FieldSummary[] {
             type: keywordOf(String(instr.attrs.instr)),
             instr: String(instr.attrs.instr),
             result: node.text ?? '',
-            dirty: instr.attrs.dirty === true,
+            dirty:
+              instr.attrs.dirty === true ||
+              [instr.attrs.code, instr.attrs.simple].some((xml) => hasFieldFlag(xml, 'dirty')),
           }
         : {
             blockIndex,

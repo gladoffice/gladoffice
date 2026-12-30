@@ -518,6 +518,13 @@ export const id = {
   appDocsFormatSaveUnsupported:
     'Dokumen ini tidak dapat disimpan dalam format asalnya. Detail: {details}',
   appDocsFormatWarning: 'Catatan konversi format: {details}',
+  appFormatNoteFormatting: 'some formatting was left out',
+  appFormatNotePictures: 'some pictures are not included',
+  appFormatNoteContent: 'some content was simplified or left out',
+  appFormatNoteLinks: 'some links were removed',
+  appFormatNoteScripts: 'macros and scripts were removed',
+  appFormatNoteHidden: 'text that was hidden may now show',
+  appFormatNoteFailed: 'the file could not be converted',
   appDocsConverterUnavailable:
     'Format ini memerlukan konverter dokumen, yang tidak tersedia di build ini.',
   appDocsConverterDownload: 'Mengunduh konverter dokumen… {percent}',

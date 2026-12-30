@@ -516,6 +516,13 @@ export const vi = {
   appDocsFormatOpenUnsupported: 'Không thể mở định dạng tài liệu này. Chi tiết: {details}',
   appDocsFormatSaveUnsupported: 'Không thể lưu tài liệu này ở định dạng gốc. Chi tiết: {details}',
   appDocsFormatWarning: 'Ghi chú về chuyển đổi định dạng: {details}',
+  appFormatNoteFormatting: 'some formatting was left out',
+  appFormatNotePictures: 'some pictures are not included',
+  appFormatNoteContent: 'some content was simplified or left out',
+  appFormatNoteLinks: 'some links were removed',
+  appFormatNoteScripts: 'macros and scripts were removed',
+  appFormatNoteHidden: 'text that was hidden may now show',
+  appFormatNoteFailed: 'the file could not be converted',
   appDocsConverterUnavailable:
     'Định dạng này cần trình chuyển đổi tài liệu, nhưng bản dựng này không có.',
   appDocsConverterDownload: 'Đang tải trình chuyển đổi tài liệu… {percent}',

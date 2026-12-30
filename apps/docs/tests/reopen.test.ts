@@ -2,11 +2,8 @@
 import { createDocsAgentStores } from '../src/renderer/ai/store-access'
 import { pictureNode } from '@gladoffice/docs-core/ai/floating-ops'
 import { setFloatingWrap } from '@gladoffice/docs-core/editor/floating-z-order'
-import {
-  insertReferencesToc,
-  insertReferenceCaption,
-  nextCaptionNumber,
-} from '@gladoffice/docs-core/editor/references'
+import { insertReferenceCaption } from '@gladoffice/docs-core/editor/insert-caption'
+import { insertReferencesToc, nextCaptionNumber } from '@gladoffice/docs-core/editor/references'
 import { t } from '@gladoffice/docs-core/i18n/locale'
 import { expect, it } from 'vitest'
 import { flushSync } from 'svelte'
@@ -306,12 +303,13 @@ it('the contents and caption keep their entries and numbering', async () => {
   caret(opened, 'Beta')
   applyParagraphStyleId(editor, 'Heading1', 1)
   caret(opened, 'Manual')
-  insertReferenceCaption(editor, doc!.parsed.blocks, 'Figure', 'Map', t)
+  insertReferenceCaption(editor, doc!.parsed.blocks, 'Figure', 'Map')
   caret(opened, 'Alpha')
   insertReferencesToc(editor, t, () => [2])
   const back = await reopen(opened)
   const fields = back.editor.state.doc.children.map((n) => n.attrs.fieldDisplay).filter(Boolean)
-  expect(fields).toMatchObject([{ left: 'Beta source.', right: '2' }, { left: 'Figure 1 Map' }])
+  expect(fields).toMatchObject([{ left: 'Beta source.', right: '2' }])
+  expect(back.editor.state.doc.children.map((n) => n.textContent)).toContain('Figure 1 Map')
   expect(nextCaptionNumber(back.editor, back.doc!.parsed.blocks, 'Figure')).toBe(2)
 })
 

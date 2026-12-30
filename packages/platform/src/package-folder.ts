@@ -19,7 +19,8 @@ import * as saving from './folder-writes'
 import { sameBytes } from './same-bytes'
 import { unzipCapped } from './unzip-capped'
 import { assertWritableTarget } from './write-guard'
-import type { DirectoryHandleLike, PackageDirectory, PackageEntry } from './directory-handle'
+import type { DirectoryHandleLike } from './directory-handle'
+import type { PackageDirectory, PackageEntry } from './package-directory'
 import {
   classifyListing,
   entryCount,
@@ -38,12 +39,8 @@ import { FOLDER_PACKAGES, GLADAUDIO_MIMETYPE, storedMimetype } from './zip-head'
 /** A package's entries by their `/` path, `mimetype` first. */
 export type PackageFiles = Map<string, Uint8Array>
 
-export {
-  isDirectoryHandle,
-  type DirectoryHandleLike,
-  type PackageDirectory,
-  type PackageEntry,
-} from './directory-handle'
+export { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
+export type { PackageDirectory, PackageEntry } from './package-directory'
 
 /** A File System Access directory handle (or the desktop app's) as a package directory. */
 export function fsaDirectory(handle: DirectoryHandleLike): PackageDirectory {
@@ -804,9 +801,8 @@ const notAPackage = (name: string) =>
  * holds a package of this media type, or is empty and named like the file (`*.gladdoc`);
  * else a subfolder `name` in it, refused when one of that name in any letter case exists and
  * is neither empty nor such a package. A save never removes a file it did not write, nor
- * writes over a newer audio project (`assertWritableTarget`). A subfolder that already holds
- * such a package was not picked by the user: `replace` is asked first, as a file picker asks,
- * and without a yes the save is cancelled.
+ * writes over a newer audio project (`assertWritableTarget`). Nobody picked a subfolder that
+ * already holds such a package: `replace` is asked, and without a yes the save is cancelled.
  */
 export async function prepareSaveFolder(
   picked: PackageDirectory,
@@ -814,21 +810,20 @@ export async function prepareSaveFolder(
   mimetype: string,
   replace?: (name: string) => Promise<boolean>,
 ): Promise<PackageDirectory> {
-  const dir = await saveFolder(picked, name, mimetype)
+  const { dir, holdsPackage } = await saveFolder(picked, name, mimetype)
   await assertWritableTarget({ kind: 'folder', name: dir.name, dir })
-  // asked last: never for a folder the save would refuse anyway
-  if (dir !== picked && !empty(await dir.list(LISTED)) && !(await replace?.(dir.name)))
-    throw new PlatformCancelledError('Save file')
+  if (holdsPackage && !(await replace?.(dir.name))) throw new PlatformCancelledError('Save file')
   return dir
 }
 
 const empty = (listed: PackageEntry[]) => !listed.some((entry) => !isDotName(entry.name))
 
+/** `holdsPackage`: the folder is not the one picked and holds a document already. */
 async function saveFolder(
   picked: PackageDirectory,
   name: string,
   mimetype: string,
-): Promise<PackageDirectory> {
+): Promise<{ dir: PackageDirectory; holdsPackage: boolean }> {
   const extension = /\.[^.]+$/.exec(name)?.[0].toLowerCase() ?? ''
   // the folder picked is the user's, not a package: listed once, without the package limit
   const listed = await picked.list()
@@ -836,7 +831,7 @@ async function saveFolder(
     (await folderMimetype(picked, listed)) === mimetype ||
     (picked.name.toLowerCase().endsWith(extension) && empty(listed))
   )
-    return picked
+    return { dir: picked, holdsPackage: false }
   // the folder spelled exactly so; else a case-insensitive volume opens `report.gladdoc` for
   // `Report.gladdoc`: the one folded match, and several with none exact are refused
   const folded = listed.filter((entry) => fold(entry.name) === fold(name))
@@ -847,8 +842,9 @@ async function saveFolder(
   const dir = await picked.directory(existing?.name ?? name, !existing)
   // listed again, even when made just now: a sync client may have filled it meanwhile
   const inside = await dir.list(LISTED)
-  if (!empty(inside) && (await folderMimetype(dir, inside)) !== mimetype) throw notAPackage(name)
-  return dir
+  const holdsPackage = !empty(inside)
+  if (holdsPackage && (await folderMimetype(dir, inside)) !== mimetype) throw notAPackage(name)
+  return { dir, holdsPackage }
 }
 
 /**

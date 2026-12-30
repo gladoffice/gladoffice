@@ -75,7 +75,7 @@ describe('protected field and formula editing', () => {
     const parsed = await parseDocx(
       await buildDocx({
         bodyXml:
-          `<w:p>${text('Table ')}${mark('begin')}<w:r><w:instrText> SEQ Table </w:instrText></w:r>` +
+          `<w:p>${text('Table ')}${mark('begin')}<w:r><w:instrText> DOCPROPERTY Table </w:instrText></w:r>` +
           `${mark('separate')}${text('2', '<w:rPr><w:b/></w:rPr>')}${mark('end')}${text('. Headcount')}</w:p>`,
       }),
     )
@@ -100,7 +100,7 @@ describe('protected field and formula editing', () => {
 
   const CAPTION =
     '<w:p><w:r><w:t xml:space="preserve">Table </w:t></w:r><w:r><w:fldChar w:fldCharType="begin"/></w:r>' +
-    '<w:r><w:instrText> SEQ Table </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>' +
+    '<w:r><w:instrText> DOCPROPERTY Table </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>' +
     '<w:r><w:t>2</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r><w:r><w:t>. Budget</w:t></w:r></w:p>'
   const BOX =
     '<w:p><w:r><w:t>Beside the box</w:t></w:r><w:r><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">' +
@@ -143,7 +143,7 @@ describe('protected field and formula editing', () => {
       expect(document.activeElement).toBe(box.querySelector('.doc-textbox-editor'))
     }))
 
-  it('one click puts the caret into the text of a caption, and Enter there starts a line below it', () =>
+  it('one click puts the caret into the text of a field block, and Enter there starts a line below it', () =>
     onPage(CAPTION + AFTER, (editor) => {
       const text = editor.view.dom.querySelector<HTMLElement>('.doc-field-text')!
       press(text, 'mousedown', 'mouseup', 'click')

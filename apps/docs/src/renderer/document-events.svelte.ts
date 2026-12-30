@@ -23,7 +23,7 @@ import { withPlace } from '@gladoffice/docs-core/editor/paste-source'
 import { pickedPicture } from '@gladoffice/docs-core/editor/image-actions'
 import { focusDocumentNow } from './ribbon-focus'
 import { appIpc } from '@gladoffice/platform/desktop-window'
-import { untrack } from 'svelte'
+import { flushSync, untrack } from 'svelte'
 import { installSelectionBar } from '@gladoffice/docs-core/editor/selection-bar'
 import type { DocumentState } from './document-state.svelte'
 import type { DocumentPanels } from './document-panels.svelte'
@@ -388,17 +388,20 @@ export function createDocumentEvents(
 
   const lastPageIdx = $derived(Math.max(0, st.pageInfo.total - 1))
 
+  /** the first page's header and the last one's footer: the strips outside the page gaps */
+  const isEdgeHf = (kind: 'header' | 'footer', pageIdx: number) =>
+    pageIdx === (kind === 'header' ? 0 : lastPageIdx)
+
   const openHfEditor = (kind: 'header' | 'footer', pageIdx?: number) => {
     hfEditorRef.current?.exit()
-    const edge =
-      pageIdx === undefined || (kind === 'header' ? pageIdx === 0 : pageIdx === lastPageIdx)
-    const el = edge
-      ? null
-      : options
-          .root()
-          ?.querySelector<HTMLElement>(
-            `.page-gap-hf.page-hf-${kind}[data-hf-page-idx="${pageIdx}"]`,
-          )
+    const el =
+      pageIdx === undefined || isEdgeHf(kind, pageIdx)
+        ? null
+        : options
+            .root()
+            ?.querySelector<HTMLElement>(
+              `.page-gap-hf.page-hf-${kind}[data-hf-page-idx="${pageIdx}"]`,
+            )
     if (el) startGapHfEdit(el)
     else setHfAreaEditRequest({ kind, nonce: Date.now() })
   }
@@ -432,6 +435,12 @@ export function createDocumentEvents(
     // the ribbon button took the focus; Word keeps the caret in the strip
     const refocus = () => {
       if (hfEditorRef.current) sub?.commands.focus()
+    }
+    // the switch gives the strip another text: its editor closes, and opens again on that one
+    const reopen = () => {
+      if (!cur || !isEdgeHf(cur.kind, cur.pageIdx)) return
+      flushSync()
+      openHfEditor(cur.kind, cur.pageIdx)
     }
     // from the open strip, else for the page of the caret
     const { section, variant, pageIdx } = cur ?? layout.caretHf()
@@ -497,11 +506,11 @@ export function createDocumentEvents(
       case 'titlePg':
         hfEditorRef.current?.exit()
         late.withStoreUndo(() => toggleTitlePg(action.on))
-        refocus()
+        reopen()
         break
       case 'evenOddHf':
         toggleEvenOddHf(action.on)
-        refocus()
+        reopen()
         break
     }
   }

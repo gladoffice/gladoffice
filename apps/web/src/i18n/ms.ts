@@ -428,6 +428,7 @@ export default {
   fontNoticeSimilarFont: 'fon yang serupa',
   fontsReplacedAsk: 'Fon ini tidak tersedia di sini dan akan diganti: {fonts}',
   fontsReplacedContinue: 'Teruskan',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'Editor untuk fail ini',
   openWithEditor: 'Buka dengan {editor}',
   markdownAsSource: 'Mengedit sumber Markdown.',
@@ -492,8 +493,6 @@ export default {
   errorFileInUse: 'Fail sedang digunakan oleh program lain. Cuba lagi.',
   errorFolderMissing:
     'Pemacu atau foldernya tidak dapat ditemui. Sambungkannya dan cuba lagi, atau simpan dokumen yang terbuka di tempat lain dengan Simpan Sebagai.',
-  replaceFolderConfirm: '{name} sudah wujud dalam folder ini. Gantikan?',
-  replaceFolder: 'Gantikan',
   starFile: 'Tandakan “{name}” dengan bintang',
   unstarFile: 'Alih keluar bintang daripada “{name}”',
   removeRecent: 'Alih keluar “{name}” daripada senarai',
@@ -724,6 +723,7 @@ export default {
   errorNewerFile:
     '{name} dibuat menggunakan versi GladOffice yang lebih baharu. Simpan dengan nama lain.',
   errorOtherKind: '{name} mengandungi dokumen GladOffice daripada jenis lain. Pilih nama lain.',
+  replaceFolderConfirm: '{name} sudah wujud dalam folder ini. Gantikan?',
   errorUncheckedTarget:
     '{name} tidak dapat dibaca untuk memastikan projek itu bukan daripada versi GladOffice yang lebih baharu. Simpan dengan nama lain.',
   errorChangedOnDisk: '“{name}” telah diubah pada cakera oleh program lain sejak dibuka di sini.',

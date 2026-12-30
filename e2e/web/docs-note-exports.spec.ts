@@ -38,7 +38,7 @@ async function reviewed(): Promise<Buffer> {
   const char = (type: string) => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`
   const caption =
     `<w:p>${char('begin')}<w:r><w:instrText> SEQ Figure </w:instrText></w:r>${char('separate')}` +
-    `<w:r><w:t>7</w:t></w:r>${char('end')}<w:r><w:t> Caption</w:t></w:r>` +
+    `<w:r><w:t>7</w:t></w:r>${char('end')}<w:r><w:t xml:space="preserve"> Caption</w:t></w:r>` +
     '<w:r><w:footnoteReference w:id="5"/></w:r></w:p>'
   const box =
     '<w:p><w:r><w:pict xmlns:v="urn:schemas-microsoft-com:vml"><v:shape style="width:120pt;height:60pt">' +
@@ -92,7 +92,8 @@ for (const format of ['HTML (single file)', 'EPUB (.epub)'])
     for (const anchor of ['footnote-2', 'footnote-4', 'footnote-5', 'footnote-6', 'endnote-1'])
       for (const part of [`id="ref-${anchor}"`, `id="note-${anchor}"`])
         expect(occurrences(text, part), part).toBe(1)
-    expect(text).toMatch(/#note-footnote-5"[^>]*><sup>\d+<\/sup>/)
+    // in the text and in the caption
+    expect(text.match(/<sup[^>]*><a href="[^"]*#note-footnote-5">\d+<\/a><\/sup>/g)).toHaveLength(2)
     expect(text).toContain('Boxed words')
     expect(occurrences(text, 'id="_Ref77"')).toBe(1)
     expect(text).toMatch(/href="[^"]*#_Ref77"/)

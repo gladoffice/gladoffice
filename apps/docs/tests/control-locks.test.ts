@@ -174,9 +174,9 @@ describe('locks of content controls', () => {
     }
   })
 
-  it('a caption, held whole, in a locked control keeps its words and its place', async () => {
+  it('a block shown by its fields in a locked control keeps its words and its place', async () => {
     const caption = p(
-      `${run('Figure ')}<w:fldSimple w:instr=" SEQ Figure ">${run('7')}</w:fldSimple>`,
+      `${run('Figure ')}<w:fldSimple w:instr=" DOCPROPERTY Figure ">${run('7')}</w:fldSimple>`,
     )
     const { editor } = await open(p(run('One')) + control('sdtContentLocked', caption))
     const [pos, node] = [editor.state.doc.child(0).nodeSize, editor.state.doc.child(1)]

@@ -3824,8 +3824,17 @@ window's Remove leaves the editing window's recovery copy`,
 window is refused and names it`, `apps/web/tests/linked-tabs.test.ts`). The editor is told through `EditorHandle.setReadOnly(true)` (`{ type: 'read-only' }`
   to a frame, sent again when the editor mounts) and blocks edits with the read-only mode it
   already has:
-  - **Docs** opens its Read mode (the reading view, in which the document is not editable);
-    Edit here leaves it again, unless the user had chosen Read mode themselves.
+  - **Docs** opens its Read mode (the reading view, in which the document is not editable), and
+    neither loading a document nor Escape leaves it; its Exit button is not shown. Edit here leaves
+    it again, unless the user had chosen Read mode themselves. What is still being typed in a
+    header, text box, cell or equation is committed first and its editing ends (`drafts are committed
+before the right to edit goes, and nothing edits the document after`,
+    `apps/docs/tests/read-only-elsewhere.test.ts`; `a text box being typed in ends its editing, with
+its text, as another window edits the file`, `apps/docs/tests/move-mode.test.ts`). From then on the
+    editor refuses every change of the document but loading and layout, whoever asks: Undo by an
+    assistant in another tab, a picture dragged, a field updated in Page Preview. Read mode hides
+    the Find panel, so Ctrl+F there is the browser's own search (`Ctrl+F in Read mode is the
+browser's own search, as the panel is not shown`).
   - **Music** refuses every edit, Undo and Redo and the AI's ops included, as for a file of a
     newer version (music/editor.md, Files of a newer version; `MusicController.lockedElsewhere`),
     with its plain "That change could not be made." (the strip says why).
@@ -3840,9 +3849,17 @@ window is refused and names it`, `apps/web/tests/linked-tabs.test.ts`). The edit
   save is still a version of the file (version-history.md).
 - **Data safety.** The lock never decides what is kept. A tab that loses the lock keeps its
   unsaved state and writes its recovery copy at once if it holds an edit its last copy does
-  not; so unsaved work is in the copy by the time the other window edits. A read-only tab
-  writes a recovery copy only for an edit made in it (an editor without a read-only mode), so
-  hiding or reloading it never replaces the newer copy the editing window wrote. For the moment
+  not; so unsaved work is in the copy by the time the other window edits. After that, and in a tab
+  that was read-only from the start, it writes none (2026-12-30): the copy is the editing window's,
+  and an edit made in an editor without a read-only mode would replace newer work. Such an edit
+  stays in its tab, closing asks about it, and Edit here lets it be copied and saved. A copy still
+  being made as the lock went, and one made by a tab without an edit since its last copy (a Reload
+  after Edit here), is not written over a stored copy newer than the tab's own (`a copy still being
+made as editing goes never replaces the newer one of the other window`, `Reload after Edit here
+leaves the other window's newer copy, unless this tab was edited`). A Save that was already
+  running asks the lock again just before it writes over the tab's own file; one to a file picked
+  for it goes on, as that file is the user's choice and a picker may have emptied it (`a Save over
+the file is refused if editing went while it ran; one to another file is not`). For the moment
   before a restored tab's lock is refused, a Save that ends without one (cancelled or failed)
   copies nothing its own copy already holds (`a Save cancelled right after Restore leaves the
 editing window's recovery copy`, `apps/web/tests/save-model.test.ts`). Closing it
@@ -3862,16 +3879,18 @@ Acceptance (`apps/web/tests/workspace-file-lock.test.ts`): `a tab takes the lock
 and releases it when it closes`, `a tab whose file is locked elsewhere is read-only and its
 save is refused`, `Edit here steals the lock and the tab that lost it becomes read-only`,
 `a tab that loses the lock writes its unsaved edit to its recovery copy`, `a read-only tab
-writes no recovery copy without an edit of its own`, `a tab reopened in place keeps its
+writes no recovery copy, not even of an edit made in it`, `a tab reopened in place keeps its
 window's lock`, `the lock follows the tab’s file when a save gives it another id`, `the
 editor hears read-only when it mounts and when the lock changes`, `viewers take no lock`, `without Web Locks every tab stays editable`;
 (`apps/music/tests/read-only.test.ts`) `a score open in another window refuses edits, Undo and
-Redo`; (`apps/docs/tests/read-only-elsewhere.test.ts`) `the lock's read-only opens Read mode
-and Edit here leaves it`, `Edit here keeps the Read mode the user chose`;
+Redo`; (`apps/docs/tests/read-only-elsewhere.test.ts`) `a document loaded in
+a window without the right to edit stays in Read mode until Edit here`, `Edit here keeps the Read
+mode the user chose`;
 (`apps/web/tests/editor-runtime-read-only.test.ts`) `an editor frame passes read-only to its
 editor`; (E2E, `e2e/web/multi-tab.spec.ts`) `a file open in another window is read-only
 here with Edit here`, `Edit here moves editing to this window and the other becomes
-read-only`.
+read-only`, `a Word file edited in another window takes no typing, and that window's recovery copy
+stays`.
 
 ## Linked tabs (owner, 2026-11-11)
 

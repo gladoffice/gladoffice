@@ -52,3 +52,70 @@ it('updateFields uses the positions after earlier inserts in the batch', () => {
   expect(editor.state.doc.textContent).toBe('A1B2')
   editor.destroy()
 })
+
+it('updateFields leaves a locked number, and a label counted by headings, as they are', () => {
+  const field = (text: string, instr: string, attrs = {}) => ({
+    type: 'docParagraph',
+    content: [{ type: 'text', text, marks: [{ type: 'instrField', attrs: { instr, ...attrs } }] }],
+  })
+  const locked = '<w:r><w:fldChar w:fldCharType="begin" w:fldLock="1"/></w:r>'
+  const editor = new Editor({
+    extensions: editorExtensions,
+    content: {
+      type: 'doc',
+      content: [
+        field('7', 'SEQ Figure', { code: locked }),
+        field('7', 'SEQ Figure'),
+        field('5', 'SEQ Table \\s 1'),
+        field('6', 'SEQ Table'),
+      ],
+    },
+  })
+  expect(executeOps(editor, [{ op: 'updateFields' }]).ok).toBe(true)
+  expect(editor.state.doc.content.content.map((node) => node.textContent)).toEqual([
+    '7',
+    '2',
+    '5',
+    '6',
+  ])
+  editor.destroy()
+})
+
+it('updateFields counts a hidden number without showing it, and no number of a tracked deletion', () => {
+  const revision = { author: 'Ann', date: '2026-01-01T00:00:00Z' }
+  const number = (text: string, instr: string, ...marks: object[]) => ({
+    type: 'text',
+    text,
+    marks: [...marks, { type: 'instrField', attrs: { instr, fieldId: 1 } }],
+  })
+  const paragraph = (...content: object[]) => ({ type: 'docParagraph', content })
+  const editor = new Editor({
+    extensions: editorExtensions,
+    content: {
+      type: 'doc',
+      content: [
+        paragraph(number('7', 'SEQ Figure', { type: 'del', attrs: revision })),
+        paragraph(
+          number('3', 'SEQ Figure', { type: 'del', attrs: revision }),
+          number('4', 'SEQ Figure', { type: 'ins', attrs: revision }),
+        ),
+        paragraph(number('x', 'SEQ Figure \\h \\r 9')),
+        paragraph(number('2', 'SEQ Figure')),
+      ],
+    },
+  })
+  expect(executeOps(editor, [{ op: 'updateFields' }]).ok).toBe(true)
+  expect(editor.state.doc.content.content.map((node) => node.textContent)).toEqual([
+    '7',
+    '31',
+    'x',
+    '10',
+  ])
+  expect(
+    editor.state.doc
+      .child(1)
+      .child(0)
+      .marks.map((mark) => mark.type.name),
+  ).toContain('del')
+  editor.destroy()
+})

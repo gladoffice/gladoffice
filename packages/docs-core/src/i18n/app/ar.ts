@@ -508,6 +508,13 @@ export const ar = {
   appDocsFormatOpenUnsupported: 'تعذّر فتح هذا المستند بهذه الصيغة. التفاصيل: {details}',
   appDocsFormatSaveUnsupported: 'لا يمكن حفظ هذا المستند بصيغته الأصلية. التفاصيل: {details}',
   appDocsFormatWarning: 'ملاحظات تحويل الصيغة: {details}',
+  appFormatNoteFormatting: 'some formatting was left out',
+  appFormatNotePictures: 'some pictures are not included',
+  appFormatNoteContent: 'some content was simplified or left out',
+  appFormatNoteLinks: 'some links were removed',
+  appFormatNoteScripts: 'macros and scripts were removed',
+  appFormatNoteHidden: 'text that was hidden may now show',
+  appFormatNoteFailed: 'the file could not be converted',
   appDocsConverterUnavailable:
     'يحتاج هذا التنسيق إلى محوّل المستندات، وهو غير متوفر في هذا الإصدار.',
   appDocsConverterDownload: 'جارٍ تنزيل محوّل المستندات… {percent}',

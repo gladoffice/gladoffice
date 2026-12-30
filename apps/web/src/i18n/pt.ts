@@ -432,6 +432,7 @@ export default {
   fontNoticeSimilarFont: 'uma fonte semelhante',
   fontsReplacedAsk: 'Estas fontes não estão disponíveis aqui e serão substituídas: {fonts}',
   fontsReplacedContinue: 'Continuar',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'Editor deste arquivo',
   openWithEditor: 'Abrir com {editor}',
   markdownAsSource: 'Editando o código-fonte do Markdown.',
@@ -497,8 +498,6 @@ export default {
   errorFileInUse: 'Outro programa está usando o arquivo. Tente novamente.',
   errorFolderMissing:
     'Não foi possível encontrar a unidade ou a pasta do arquivo. Conecte-a e tente novamente, ou salve um documento aberto em outro lugar com Salvar Como.',
-  replaceFolderConfirm: '{name} já existe nesta pasta. Substituir?',
-  replaceFolder: 'Substituir',
   starFile: 'Marcar “{name}” com estrela',
   unstarFile: 'Remover a estrela de “{name}”',
   removeRecent: 'Remover “{name}” da lista',
@@ -731,6 +730,7 @@ export default {
   errorNewerFile:
     '“{name}” foi criado em uma versão mais recente do GladOffice. Salve com outro nome.',
   errorOtherKind: '“{name}” contém outro tipo de documento do GladOffice. Escolha outro nome.',
+  replaceFolderConfirm: '{name} já existe nesta pasta. Substituir?',
   errorUncheckedTarget:
     'Não foi possível ler “{name}” para verificar se o projeto é de uma versão mais recente do GladOffice. Salve com outro nome.',
   errorChangedOnDisk:

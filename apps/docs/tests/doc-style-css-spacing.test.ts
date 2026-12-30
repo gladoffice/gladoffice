@@ -147,6 +147,19 @@ describe('docStyleCss spacing', () => {
     )
   })
 
+  it('spaces a list item made here as the list style its save gives it', () => {
+    const css = docStyleCss({
+      ...parsedWith('ListParagraph', { contextualSpacing: true }),
+      listParagraphStyleId: 'ListParagraph',
+    })
+    const [, item] = /(:is\([^{]*?\)):has/.exec(css)!
+    const host = document.createElement('div')
+    // made here; read from the file without a style; of the style itself
+    host.innerHTML =
+      '<div class="doc-li"></div><div class="doc-li" data-idx="1"></div><div class="doc-li" data-idx="2" data-style="ListParagraph"></div>'
+    expect([...host.children].map((el) => el.matches(item!))).toEqual([true, false, true])
+  })
+
   it('emits direct-ctxSp (.ctx-sp) same-style suppression for styles without style-level ctxSp', () => {
     const css = docStyleCss(parsedWith('SBul', {}))
     expect(css).toContain(

@@ -418,6 +418,7 @@ export default {
   fontNoticeSimilarFont: 'แบบอักษรที่คล้ายกัน',
   fontsReplacedAsk: 'แบบอักษรเหล่านี้ไม่มีให้ใช้ที่นี่และจะถูกแทนที่: {fonts}',
   fontsReplacedContinue: 'ดำเนินการต่อ',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'ตัวแก้ไขสำหรับไฟล์นี้',
   openWithEditor: 'เปิดด้วย {editor}',
   markdownAsSource: 'กำลังแก้ไขต้นฉบับ Markdown',
@@ -481,8 +482,6 @@ export default {
   errorFileInUse: 'โปรแกรมอื่นกำลังใช้ไฟล์นี้อยู่ — โปรดลองอีกครั้ง',
   errorFolderMissing:
     'ไม่พบไดรฟ์หรือโฟลเดอร์ของไฟล์นี้ โปรดเชื่อมต่อแล้วลองอีกครั้ง หรือบันทึกเอกสารที่เปิดอยู่ไว้ที่อื่นด้วย “บันทึกเป็น”',
-  replaceFolderConfirm: 'มี {name} อยู่ในโฟลเดอร์นี้แล้ว ต้องการแทนที่หรือไม่?',
-  replaceFolder: 'แทนที่',
   starFile: 'ติดดาว “{name}”',
   unstarFile: 'นำดาวออกจาก “{name}”',
   removeRecent: 'นำ “{name}” ออกจากรายการ',
@@ -702,6 +701,7 @@ export default {
   errorNewerPackage: '{name} สร้างด้วย GladOffice รุ่นที่ใหม่กว่า ให้บันทึกในโฟลเดอร์อื่น',
   errorNewerFile: '{name} สร้างด้วย GladOffice รุ่นที่ใหม่กว่า ให้บันทึกโดยใช้ชื่ออื่น',
   errorOtherKind: '{name} มีเอกสาร GladOffice คนละชนิด ให้เลือกชื่ออื่น',
+  replaceFolderConfirm: 'มี {name} อยู่ในโฟลเดอร์นี้แล้ว ต้องการแทนที่หรือไม่?',
   errorUncheckedTarget:
     'อ่าน {name} ไม่ได้ จึงตรวจสอบไม่ได้ว่าเป็นโปรเจกต์จาก GladOffice รุ่นที่ใหม่กว่าหรือไม่ ให้บันทึกโดยใช้ชื่ออื่น',
   errorChangedOnDisk: 'โปรแกรมอื่นแก้ไข “{name}” บนดิสก์หลังจากที่เปิดไว้ที่นี่',

@@ -179,6 +179,7 @@ import { ownChart, type ChartEdit } from './glad/chart-copy'
 import type { SizedDiagram } from './glad/diagram-parts'
 import { passOnSave, withoutOldContent } from './glad/document-pass'
 import { writeCommentTimes } from './glad/comment-times'
+import { dropEmptiedLinks } from './glad/emptied-links'
 import { dropUnreachable } from './glad/unreachable'
 import { hfPartCopy, hfPartXml, withoutWatermark } from './glad/hf-part'
 import { loadHash, mediaPathFor, settleDrawingIds } from './glad/ids'
@@ -3720,7 +3721,7 @@ function buildCommentsXml(
         // In-paragraph w:t-level patch: text edits keep the comment's rich formatting,
         // multiple paragraphs, and inline links
         const patched = patchParagraphTexts(orig.xml, c.text)
-        if (patched !== null) return patched
+        if (patched !== null) return dropEmptiedLinks(patched)
       }
       const attrs =
         `w:id="${escapeXmlAttr(c.id)}" w:author="${escapeXmlAttr(c.author)}"` +

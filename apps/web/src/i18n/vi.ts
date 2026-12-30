@@ -425,6 +425,7 @@ export default {
   fontNoticeSimilarFont: 'một phông chữ tương tự',
   fontsReplacedAsk: 'Các phông chữ này không có ở đây và sẽ được thay thế: {fonts}',
   fontsReplacedContinue: 'Tiếp tục',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'Trình chỉnh sửa cho tệp này',
   openWithEditor: 'Mở bằng {editor}',
   markdownAsSource: 'Đang chỉnh sửa nguồn Markdown.',
@@ -489,8 +490,6 @@ export default {
   errorFileInUse: 'Tệp đang được chương trình khác sử dụng. Hãy thử lại.',
   errorFolderMissing:
     'Không tìm thấy ổ đĩa hoặc thư mục chứa tệp. Hãy kết nối rồi thử lại, hoặc lưu tài liệu đang mở ở nơi khác bằng Lưu dưới dạng.',
-  replaceFolderConfirm: '{name} đã tồn tại trong thư mục này. Thay thế mục đó?',
-  replaceFolder: 'Thay thế',
   starFile: 'Gắn dấu sao cho “{name}”',
   unstarFile: 'Bỏ dấu sao khỏi “{name}”',
   removeRecent: 'Xóa “{name}” khỏi danh sách',
@@ -717,6 +716,7 @@ export default {
   errorNewerPackage: '{name} được tạo bằng phiên bản GladOffice mới hơn. Hãy lưu vào thư mục khác.',
   errorNewerFile: '{name} được tạo bằng phiên bản GladOffice mới hơn. Hãy lưu với tên khác.',
   errorOtherKind: '{name} chứa một loại tài liệu GladOffice khác. Hãy chọn tên khác.',
+  replaceFolderConfirm: '{name} đã tồn tại trong thư mục này. Thay thế mục đó?',
   errorUncheckedTarget:
     'Không đọc được {name} để kiểm tra xem dự án có được tạo bằng phiên bản GladOffice mới hơn hay không. Hãy lưu với tên khác.',
   errorChangedOnDisk:

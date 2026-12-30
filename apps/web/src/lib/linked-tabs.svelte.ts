@@ -19,6 +19,7 @@ import {
   captureRev,
   createTab,
   findTab,
+  refusedElsewhere,
   saveEnded,
   saveTab,
   serialize,
@@ -82,10 +83,7 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
   const link = tab.link
   const host = link && findTab(link.hostId)
   if (!link || !host) return saveTab(tab)
-  if (host.openElsewhere) {
-    notify(() => t('openElsewhereSaveBlocked', { name: host.title }), { input: true })
-    return false
-  }
+  if (refusedElsewhere(host)) return false
   // several tracks: the host gets their mix, which is not all of the tab (audio.md, Linked tabs)
   const partial = !!outgrownFor(tab)
   tab.phase = 'writing'

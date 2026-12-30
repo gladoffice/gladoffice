@@ -405,6 +405,7 @@ export default {
   fontNoticeSimilarFont: '相似字体',
   fontsReplacedAsk: '以下字体在此设备上不可用，将被替换：{fonts}',
   fontsReplacedContinue: '继续',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: '此文件的编辑器',
   openWithEditor: '使用{editor}打开',
   markdownAsSource: '正在编辑Markdown源码。',
@@ -464,8 +465,6 @@ export default {
   errorFileInUse: '其他程序正在使用此文件。请重试。',
   errorFolderMissing:
     '找不到文件所在的磁盘或文件夹。请接好后重试，或用“另存为”将打开的文档保存到其他位置。',
-  replaceFolderConfirm: '此文件夹中已存在{name}。要替换吗？',
-  replaceFolder: '替换',
   starFile: '为“{name}”加星标',
   unstarFile: '移除“{name}”的星标',
   removeRecent: '从列表中移除“{name}”',
@@ -673,6 +672,7 @@ export default {
   errorNewerPackage: '“{name}”由较新版本的GladOffice创建，请保存到其他文件夹。',
   errorNewerFile: '“{name}”由较新版本的GladOffice创建，请换个文件名保存。',
   errorOtherKind: '“{name}”中已有其他类型的GladOffice文档，请另选文件名。',
+  replaceFolderConfirm: '此文件夹中已存在{name}。要替换吗？',
   errorUncheckedTarget:
     '无法读取“{name}”，因此无法确认它是否为较新版本的GladOffice项目。请换个文件名保存。',
   errorChangedOnDisk: '在此处打开“{name}”之后，其他程序在磁盘上修改了它。',

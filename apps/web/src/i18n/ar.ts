@@ -417,6 +417,7 @@ export default {
   fontNoticeSimilarFont: 'خط مشابه',
   fontsReplacedAsk: 'هذه الخطوط غير متاحة هنا وسيتم استبدالها: {fonts}',
   fontsReplacedContinue: 'متابعة',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'محرر هذا الملف',
   openWithEditor: 'فتح باستخدام {editor}',
   markdownAsSource: 'تحرير مصدر Markdown.',
@@ -480,8 +481,6 @@ export default {
   errorFileInUse: 'الملف قيد الاستخدام في برنامج آخر. حاول مجددًا.',
   errorFolderMissing:
     'تعذّر العثور على محرك الأقراص أو المجلد الذي يوجد فيه. وصّله وحاول مجددًا، أو احفظ المستند المفتوح في مكان آخر باستخدام «حفظ باسم».',
-  replaceFolderConfirm: 'يوجد «{name}» بالفعل في هذا المجلد. هل تريد استبداله؟',
-  replaceFolder: 'استبدال',
   starFile: 'تمييز «{name}» بنجمة',
   unstarFile: 'إزالة النجمة من «{name}»',
   removeRecent: 'إزالة «{name}» من القائمة',
@@ -702,6 +701,7 @@ export default {
   errorNewerPackage: 'أُنشئ «{name}» بإصدار أحدث من GladOffice. احفظه في مجلد آخر.',
   errorNewerFile: 'أُنشئ «{name}» بإصدار أحدث من GladOffice. احفظه باسم آخر.',
   errorOtherKind: 'يحتوي «{name}» على مستند GladOffice من نوع آخر. اختر اسمًا آخر.',
+  replaceFolderConfirm: 'يوجد «{name}» بالفعل في هذا المجلد. هل تريد استبداله؟',
   errorUncheckedTarget:
     'تعذّرت قراءة «{name}» للتحقق من أنه ليس مشروعًا من إصدار أحدث من GladOffice. احفظه باسم آخر.',
   errorChangedOnDisk: 'غيّر برنامج آخر «{name}» على القرص منذ فتحه هنا.',

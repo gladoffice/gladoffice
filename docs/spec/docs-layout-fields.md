@@ -130,15 +130,21 @@ with their original instructions and cached results.
   Recovery waits up to three seconds for scheduled passes so typing can continue.
   Test in `apps/docs/tests/document-runtime.test.ts`:
   `a save during pagination writes the heading page into the contents (recovery %s)`.
-- **A paragraph kept as a passthrough block for its field** (a caption, a heading with a SEQ) is
-  edited like a line of text (2026-12-26): one click puts the caret into its text, as in Word;
+- **A caption or a heading with a SEQ is an ordinary paragraph** with its number, and the STYLEREF
+  of its chapter, as fields in it: Track Changes records what is typed in it, Enter splits it, and
+  a save keeps the fields as read. It stays a block where a field stands in another, or a picture,
+  a chart or an object shares the paragraph.
+  Tests: `apps/docs/tests/tracked-splits.test.ts`:
+  `text typed in %s is a change, and Enter in it one too`.
+- **A paragraph kept as a passthrough block for its field** (a DOCPROPERTY, a caption beside its
+  picture) is edited like a line of text (2026-12-26): one click puts the caret into its text, as in Word;
   Enter starts a paragraph below it wherever the caret stands, the arrow keys leave it at its first
   and last line, and Escape selects the block. Text typed while such a block, a contents line, a
   text box, an equation or a chart is selected goes into a new paragraph below it and never
   replaces it; Delete and Backspace remove it. A selected picture is replaced, as in Word.
   Known limit: Track Changes does not record what is typed in such a paragraph.
   Tests: `apps/docs/tests/protected-text-edit.test.ts`:
-  - `one click puts the caret into the text of a caption, and Enter there starts a line below it`
+  - `one click puts the caret into the text of a field block, and Enter there starts a line below it`
   - `one click leaves the text alone where the document cannot be edited`
   - `typing while a block with text is selected goes on a line of its own, typed or composed`
 - **TIME, DATE** and the other document fields keep their cached results (Word refreshes

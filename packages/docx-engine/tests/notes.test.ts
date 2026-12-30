@@ -537,20 +537,16 @@ describe('captions', () => {
     expect(xml).toContain('系统架构')
   })
 
-  it('caption paragraphs parse as protected SEQ field blocks with visible text', async () => {
+  it('caption paragraphs parse as paragraphs with a SEQ field in them', async () => {
     const doc = await parseDocx(await buildDocx({ bodyXml: generateCaptionXml('图', 1, '测试') }))
     const p = doc.blocks[0]
-    expect(p.type).toBe('passthrough')
-    expect(p.fieldDisplay).toEqual({
-      kind: 'text',
-      left: '图 1 测试',
-      szHalfPoints: 18,
-      align: 'center',
-      // the SEQ result is its own (field) run
-      runs: ['图 ', '1', ' 测试'].map((text) => ({ text, color: '44546A', sizeHalfPoints: 18 })),
-      spaceBeforeTwips: 80,
-      spaceAfterTwips: 200,
-    })
+    expect(p).toMatchObject({ type: 'paragraph' })
+    const look = { color: '44546A', sizeHalfPoints: 18 }
+    expect(p.runs).toMatchObject([
+      { text: '图 ', ...look },
+      { text: '1', instrField: 'SEQ 图 \\* ARABIC', ...look },
+      { text: ' 测试', ...look },
+    ])
   })
 })
 

@@ -543,7 +543,7 @@
               </div>
             </div>{/if}
         </div>
-        {#if vm.readMode}<button
+        {#if vm.readMode && !vm.lockedElsewhere}<button
             class="read-exit"
             use:focusReadModeExit
             onclick={() => vm.setReadMode(false)}>{t('appExitReadMode')}</button

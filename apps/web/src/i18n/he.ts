@@ -415,6 +415,7 @@ export default {
   fontNoticeSimilarFont: 'גופן דומה',
   fontsReplacedAsk: 'הגופנים האלה אינם זמינים כאן, ויוחלפו: {fonts}',
   fontsReplacedContinue: 'המשך',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'עורך עבור קובץ זה',
   openWithEditor: 'פתח באמצעות {editor}',
   markdownAsSource: 'עריכת מקור Markdown.',
@@ -478,8 +479,6 @@ export default {
   errorFileInUse: 'הקובץ נמצא בשימוש של תוכנה אחרת. יש לנסות שוב.',
   errorFolderMissing:
     'לא ניתן למצוא את הכונן או את התיקייה של הקובץ. יש לחבר אותם ולנסות שוב, או לשמור מסמך פתוח במקום אחר באמצעות ״שמירה בשם״.',
-  replaceFolderConfirm: '״{name}״ כבר קיים בתיקייה זו. להחליף אותו?',
-  replaceFolder: 'החלפה',
   starFile: 'סימון „{name}” בכוכב',
   unstarFile: 'הסרת הכוכב מ-„{name}”',
   removeRecent: 'הסרת „{name}” מהרשימה',
@@ -694,6 +693,7 @@ export default {
   errorNewerPackage: '{name} נוצר בגרסה חדשה יותר של GladOffice. יש לשמור אותו בתיקייה אחרת.',
   errorNewerFile: '{name} נוצר בגרסה חדשה יותר של GladOffice. יש לשמור אותו בשם אחר.',
   errorOtherKind: '{name} מכיל מסמך GladOffice מסוג אחר. יש לבחור שם אחר.',
+  replaceFolderConfirm: '״{name}״ כבר קיים בתיקייה זו. להחליף אותו?',
   errorUncheckedTarget:
     'לא ניתן לקרוא את {name} ולבדוק אם נוצר בגרסה חדשה יותר של GladOffice. יש לשמור אותו בשם אחר.',
   errorChangedOnDisk: 'תוכנה אחרת שינתה את “{name}” בדיסק מאז שנפתח כאן.',

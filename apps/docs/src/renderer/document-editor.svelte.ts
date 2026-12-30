@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { Editor } from '@tiptap/core'
+import { Editor, Extension } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { MarkdownMetadata } from './markdown-metadata'
 import { Model3dPictures } from '@gladoffice/docs-core/model3d/picture'
@@ -15,7 +15,7 @@ import {
 import { insertImageViaDialog } from '@gladoffice/docs-core/editor/image-actions'
 import { createPasteQueue } from './paste-queue'
 import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
-import { NodeSelection } from '@tiptap/pm/state'
+import { NodeSelection, Plugin } from '@tiptap/pm/state'
 import type { Slice as PmSlice } from '@tiptap/pm/model'
 import { freshDragCopy, noteDrop } from '@gladoffice/docs-core/editor/drag-copy'
 import { bindDocsHost } from '@gladoffice/docs-core/host'
@@ -53,6 +53,20 @@ export function createDocumentEditor(
     ...{
       extensions: [
         ...editorExtensions,
+        Extension.create({
+          name: 'lockedElsewhere',
+          addProseMirrorPlugins: () => [
+            new Plugin({
+              // loading, layout, and what a plugin adds to a change let through still pass
+              filterTransaction: (tr, state) =>
+                !tr.docChanged ||
+                !st.lockedElsewhere ||
+                tr.getMeta('preventUpdate') !== undefined ||
+                tr.getMeta('addToHistory') === false ||
+                state !== editorRef.current?.state,
+            }),
+          ],
+        }),
         MarkdownMetadata,
         // 3D pictures: stale posters drawn again, a double click turns (docs-model3d.md)
         Model3dPictures.configure({

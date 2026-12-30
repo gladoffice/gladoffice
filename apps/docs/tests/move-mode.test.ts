@@ -69,6 +69,25 @@ function verifyInteractionModes(
 }
 
 describe('object move and text modes', () => {
+  it('a text box being typed in ends its editing, with its text, as another window edits the file', async () => {
+    const editor = await openDocument()
+    document.body.append(editor.options.element as HTMLElement)
+    const box = editor.view.dom.querySelector<HTMLElement>('.doc-textbox')!
+    const field = box.querySelector<HTMLElement>('.ProseMirror')!
+    const wrapper = box.closest<HTMLElement>('.doc-protected')!
+    box.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }))
+    box.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, button: 0 }))
+    ;(field as unknown as { editor: Editor }).editor.commands.insertContent('Draft ')
+    // a save commits the text and leaves the box open
+    window.dispatchEvent(new Event('ai-docs-commit-tables'))
+    expect(field.getAttribute('contenteditable')).toBe('true')
+    window.dispatchEvent(new CustomEvent('ai-docs-commit-tables', { detail: 'end' }))
+    expect(wrapper.classList.contains('doc-content-editing')).toBe(false)
+    expect(field.getAttribute('contenteditable')).toBe('false')
+    expect(JSON.stringify(editor.getJSON())).toContain('Draft ')
+    editor.destroy()
+  })
+
   it('keeps native table cells editable while the table remains a top-level movable node', async () => {
     const editor = await openDocument()
     const table = editor.view.dom.querySelector('table.doc-table') as HTMLElement

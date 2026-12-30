@@ -434,6 +434,7 @@ export default {
   fontNoticeSimilarFont: 'een vergelijkbaar lettertype',
   fontsReplacedAsk: 'Deze lettertypen zijn hier niet beschikbaar en worden vervangen: {fonts}',
   fontsReplacedContinue: 'Doorgaan',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'Editor voor dit bestand',
   openWithEditor: 'Openen met {editor}',
   markdownAsSource: 'De Markdown-bron wordt bewerkt.',
@@ -500,8 +501,6 @@ export default {
   errorFileInUse: 'Een ander programma gebruikt dit bestand. Probeer het opnieuw.',
   errorFolderMissing:
     'Het station of de map van het bestand is niet gevonden. Sluit het aan en probeer het opnieuw, of sla een geopend document elders op met Opslaan als.',
-  replaceFolderConfirm: '{name} bestaat al in deze map. Vervangen?',
-  replaceFolder: 'Vervangen',
   starFile: '‘{name}’ een ster geven',
   unstarFile: 'De ster van ‘{name}’ verwijderen',
   removeRecent: '‘{name}’ uit de lijst verwijderen',
@@ -738,6 +737,7 @@ export default {
   errorNewerFile:
     '‘{name}’ is gemaakt met een nieuwere versie van GladOffice. Sla het op onder een andere naam.',
   errorOtherKind: '‘{name}’ bevat een ander soort GladOffice-document. Kies een andere naam.',
+  replaceFolderConfirm: '{name} bestaat al in deze map. Vervangen?',
   errorUncheckedTarget:
     '‘{name}’ kon niet worden gelezen. Daardoor is niet te controleren of het project uit een nieuwere versie van GladOffice komt. Sla het op onder een andere naam.',
   errorChangedOnDisk:

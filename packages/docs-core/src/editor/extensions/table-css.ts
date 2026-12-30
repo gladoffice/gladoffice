@@ -22,6 +22,24 @@ import { borderLineCss } from '../hf-dom'
 import { PAST_SECTION } from '../para-frame'
 import { DK_SIDE, dkBackground, dkBorder, dkColor, dkTableBorders } from '../dark-page'
 import { fillInk } from '../shading-ink'
+import { cssFill } from '../text-color'
+
+const LINE = { style: 'single', szEighths: 4, color: 'auto' }
+/** Word's borders of a new table: what a save writes for a table that names none. */
+export const GRID_BORDERS = {
+  top: LINE,
+  bottom: LINE,
+  left: LINE,
+  right: LINE,
+  insideH: LINE,
+  insideV: LINE,
+}
+
+/** A pasted table asks for lines by its `border` attribute, unless its own style does; one
+ *  copied in another GladOffice window has them in `tableBordersCss`. */
+export const pastedGrid = ({ border, style }: HTMLTableElement): boolean =>
+  (Number(border) > 0 && !/border\s*:/i.test(style.cssText)) ||
+  /--doc-b-[trblhv]:\s*(?!none)\S/.test(style.cssText)
 
 export const tableCellAttrs = {
   vAlign: { default: null as string | null },
@@ -55,7 +73,10 @@ export const tableCellAttrs = {
   colspan: { default: 1, parseHTML: htmlSpanAttr('colspan') },
   rowspan: { default: 1, parseHTML: htmlSpanAttr('rowspan') },
   colwidth: { default: null as number[] | null },
-  fill: { default: null as string | null },
+  fill: {
+    default: null as string | null,
+    parseHTML: (cell: HTMLTableCellElement) => cssFill(cell, cell.bgColor),
+  },
   /** the table style's look of this cell: drawn under its own, never saved */
   styleFill: { default: null as string | null },
   styleBorders: { default: null as CellBorders | null },

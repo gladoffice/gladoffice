@@ -387,18 +387,15 @@ describe('package folders', () => {
     await report.write('content.gdt', strToU8('original'))
     const asked: string[] = []
     const answer = (yes: boolean) => async (name: string) => (asked.push(name), yes)
-    // No, or nobody to ask: cancelled, nothing written
-    await expect(
-      prepareSaveFolder(documents, 'Report.gladdoc', DOC, answer(false)),
-    ).rejects.toMatchObject({ name: 'PlatformCancelledError' })
-    await expect(prepareSaveFolder(documents, 'Report.gladdoc', DOC)).rejects.toMatchObject({
-      name: 'PlatformCancelledError',
-    })
+    // a no, or nobody to ask: nothing written
+    for (const replace of [answer(false), undefined])
+      await expect(
+        prepareSaveFolder(documents, 'Report.gladdoc', DOC, replace),
+      ).rejects.toMatchObject({ name: 'PlatformCancelledError' })
     expect(asked).toEqual(['Report.gladdoc'])
     expect(report.writes).toEqual(['mimetype', 'content.gdt'])
-    // Yes: that package
     expect(await prepareSaveFolder(documents, 'Report.gladdoc', DOC, answer(true))).toBe(report)
-    // never asked for the package folder picked itself, an empty one, or one made now
+    // never for the package folder picked itself, an empty one, or one made now
     asked.length = 0
     expect(await prepareSaveFolder(report, 'Report.gladdoc', DOC, answer(false))).toBe(report)
     await documents.directory('Empty.gladdoc', true)

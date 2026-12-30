@@ -526,6 +526,13 @@ export const fr = {
   appDocsFormatSaveUnsupported:
     'Ce document ne peut pas être enregistré dans son format d’origine. Détails : {details}',
   appDocsFormatWarning: 'Notes sur la conversion de format : {details}',
+  appFormatNoteFormatting: 'some formatting was left out',
+  appFormatNotePictures: 'some pictures are not included',
+  appFormatNoteContent: 'some content was simplified or left out',
+  appFormatNoteLinks: 'some links were removed',
+  appFormatNoteScripts: 'macros and scripts were removed',
+  appFormatNoteHidden: 'text that was hidden may now show',
+  appFormatNoteFailed: 'the file could not be converted',
   appDocsConverterUnavailable:
     'Ce format nécessite le convertisseur de documents, qui n’est pas disponible dans cette version.',
   appDocsConverterDownload: 'Téléchargement du convertisseur de documents… {percent}',

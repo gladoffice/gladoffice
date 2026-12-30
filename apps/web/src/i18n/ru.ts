@@ -430,6 +430,7 @@ export default {
   fontNoticeSimilarFont: 'похожий шрифт',
   fontsReplacedAsk: 'Эти шрифты здесь недоступны и будут заменены: {fonts}',
   fontsReplacedContinue: 'Продолжить',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'Редактор для этого файла',
   openWithEditor: 'Открыть в: {editor}',
   markdownAsSource: 'Редактирование исходного кода Markdown.',
@@ -495,8 +496,6 @@ export default {
   errorFileInUse: 'Файл используется другой программой — повторите попытку.',
   errorFolderMissing:
     'Не удаётся найти диск или папку этого файла. Подключите их и повторите попытку или сохраните открытый документ в другом месте с помощью команды «Сохранить как».',
-  replaceFolderConfirm: 'В этой папке уже есть «{name}». Заменить?',
-  replaceFolder: 'Заменить',
   starFile: 'Отметить «{name}» звёздочкой',
   unstarFile: 'Убрать звёздочку у «{name}»',
   removeRecent: 'Убрать «{name}» из списка',
@@ -733,6 +732,7 @@ export default {
   errorNewerFile:
     '«{name}» создан в более новой версии GladOffice. Сохраните файл под другим именем.',
   errorOtherKind: '«{name}» содержит документ GladOffice другого типа. Выберите другое имя.',
+  replaceFolderConfirm: 'В этой папке уже есть «{name}». Заменить?',
   errorUncheckedTarget:
     'Не удалось прочитать «{name}» и проверить, не создан ли проект в более новой версии GladOffice. Сохраните проект под другим именем.',
   errorChangedOnDisk: 'После открытия здесь файл «{name}» изменила на диске другая программа.',

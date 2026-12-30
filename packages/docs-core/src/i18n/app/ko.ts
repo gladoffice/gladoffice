@@ -540,6 +540,13 @@ export const ko = {
   appDocsFormatOpenUnsupported: '이 문서 형식을 열지 못했습니다. 세부 정보: {details}',
   appDocsFormatSaveUnsupported: '이 문서는 원본 형식으로 저장할 수 없습니다. 세부 정보: {details}',
   appDocsFormatWarning: '형식 변환 참고 사항: {details}',
+  appFormatNoteFormatting: 'some formatting was left out',
+  appFormatNotePictures: 'some pictures are not included',
+  appFormatNoteContent: 'some content was simplified or left out',
+  appFormatNoteLinks: 'some links were removed',
+  appFormatNoteScripts: 'macros and scripts were removed',
+  appFormatNoteHidden: 'text that was hidden may now show',
+  appFormatNoteFailed: 'the file could not be converted',
   appDocsConverterUnavailable:
     '이 형식에는 문서 변환기가 필요하지만 이 빌드에서는 사용할 수 없습니다.',
   appDocsConverterDownload: '문서 변환기를 다운로드하는 중… {percent}',

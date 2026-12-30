@@ -8,7 +8,9 @@ import type { MoreOpRun } from './more-op-catalog'
 import { FIELD_UPDATE } from '../editor/control-locks'
 import { dateResult, switchOf } from '../editor/date-field'
 import { toBase26Letters, toRoman } from '@gladoffice/i18n/numbering'
-import { fieldMarks } from '../editor/field-codes'
+import { newFieldId } from '../editor/convert/to-pm-inline'
+import { keptRun } from '../editor/convert/run-kept'
+import { fieldMarks, hasFieldFlag } from '../editor/field-codes'
 import { posAfterText } from './after-text'
 import { blockNumber } from './block-numbers'
 import { validateShape } from './ops/validate'
@@ -193,7 +195,10 @@ function liveTextOf(doc: PmNode, excludeRef: string): string | undefined {
     }
     inSeq = seq
     const skip = child.marks.some(
-      (m) => m.type.name === 'del' || (m.type.name === 'refField' && m.attrs.name === excludeRef),
+      (m) =>
+        m.type.name === 'del' ||
+        m.attrs.vanish ||
+        (m.type.name === 'refField' && m.attrs.name === excludeRef),
     )
     if (!skip) out += child.text ?? ''
     return true
@@ -331,7 +336,7 @@ function runInsertField(op: Op, env: RunEnv): OpResult {
   const r = resolveField(op, tr.doc, pos, env.ctx.styles?.lang)
   const fieldMark = r.refName
     ? schema.marks.refField!.create({ name: r.refName, instr: ` ${r.instr.trim()} `, dirty: false })
-    : schema.marks.instrField!.create({ instr: r.instr, dirty: r.dirty })
+    : schema.marks.instrField!.create({ instr: r.instr, dirty: r.dirty, fieldId: newFieldId() })
   // an empty result is legal for a field but not for a text node: Word's own convention is a space
   tr.insert(pos, schema.text(r.result || ' ', [...inheritedMarks(tr.doc, pos), fieldMark]))
   markChanged(tr, b.pos, env.ctx)
@@ -375,10 +380,14 @@ interface FieldRun {
   split: boolean
   instr: Mark | undefined
   ref: Mark | undefined
+  locked: boolean
 }
 
-/** one entry per field: adjacent text nodes carrying an equal field mark are the same field */
-function fieldRuns(doc: PmNode): FieldRun[] {
+/**
+ * one entry per field: adjacent text nodes carrying an equal field mark are the same field. A
+ * tracked deletion is no part of it: it stays for Reject, and Word does not count it.
+ */
+export function fieldRuns(doc: PmNode): FieldRun[] {
   const out: FieldRun[] = []
   doc.descendants((node, pos) => {
     const empty = !node.isText
@@ -387,7 +396,7 @@ function fieldRuns(doc: PmNode): FieldRun[] {
     const instr = marks.find((m) => m.type.name === 'instrField')
     const ref = marks.find((m) => m.type.name === 'refField')
     const mark = instr ?? ref
-    if (!mark) return true
+    if (!mark || node.marks.some((m) => m.type.name === 'del')) return true
     const prev = out[out.length - 1]
     if (prev && !empty && prev.end === pos && (prev.instr ?? prev.ref)!.eq(mark)) {
       prev.end += node.nodeSize
@@ -402,6 +411,9 @@ function fieldRuns(doc: PmNode): FieldRun[] {
         split: false,
         instr,
         ref,
+        locked: [mark.attrs.code, mark.attrs.simple, keptRun(node.attrs).fldXml].some((xml) =>
+          hasFieldFlag(xml, 'fldLock'),
+        ),
       })
     }
     return true
@@ -419,6 +431,14 @@ function runUpdateFields(op: Op, env: RunEnv): OpResult {
   // A forward REF needs the new caption number. Keep SEQ fields in document order.
   runs.sort((a, b) => Number(!a.instr) - Number(!b.instr))
   const seq = new Map<string, number>()
+  // counted afresh under each heading, which only Word does
+  const byHeading = new Set(
+    runs.map(({ instr }) => {
+      const code = String(instr?.attrs.instr ?? '')
+      const args = argsOf(code)
+      return keywordOf(code) === 'SEQ' && hasSwitch(args, 's') ? seqIdentifier(args) : undefined
+    }),
+  )
   let recomputed = 0
   let dirtied = 0
   let missing = 0
@@ -477,11 +497,15 @@ function runUpdateFields(op: Op, env: RunEnv): OpResult {
     const args = argsOf(instr)
     if (keyword === 'SEQ') {
       const id = seqIdentifier(args)
-      if (!id) continue
+      if (!id || byHeading.has(id)) continue
       const value = seqValue(args, seq.get(id))
       seq.set(id, value)
-      if (scope !== 'all' && scope !== 'SEQ') continue
-      rewrite(run, formatSeqNumber(value, switchOf(args, '*')), true)
+      if ((scope !== 'all' && scope !== 'SEQ') || run.locked) continue
+      // \h counts without showing its number, unless a format says how
+      if (hasSwitch(args, 'h') && !switchOf(args, '*')) continue
+      // a code kept as read is written so, its number being known
+      const dirty = run.instr!.attrs.code ? null : true
+      rewrite(run, formatSeqNumber(value, switchOf(args, '*')), dirty)
       recomputed++
     } else if (keyword === 'DATE' || keyword === 'TIME') {
       if (scope !== 'all' && scope !== 'DATE') continue

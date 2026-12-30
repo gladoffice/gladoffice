@@ -162,6 +162,8 @@ export const DocProtected = Node.create({
       diagramDisplay: { default: null as DiagramDisplay | null },
       /** self-contained OOXML fragment for editor-created content (new tables) */
       genXml: { default: null as string | null },
+      /** what Update Field put in the number fields of the opened paragraph (caption-numbers.ts) */
+      fieldNumbers: { default: null as Array<string | null> | null },
       /** of a new section break */
       cut: { default: null as SectionCut | null },
       /** new image awaiting embedding at save time */

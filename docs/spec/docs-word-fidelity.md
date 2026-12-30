@@ -889,7 +889,8 @@ the grid`).
   app, its assistant and the CLI's `acceptChanges` and `rejectChanges` with `all: true` share it, and
   one Undo takes everything back, in a session that never used the assistant too
   (`without an assistant, Reject All takes a tracked Replace All back in every place, and Undo each`):
-  `accept all settles it, and one Undo and Redo take it back and forth`.
+  `accept all settles it, and one Undo and Redo take it back and forth`. A header or footer part may
+  have any number or word in its name (`a header part of any name is settled`).
   Accept or Reject of one change, or by author or date, leaves them.
 - **Accept and Reject of one change** settle the one Next or Previous highlighted,
   even when both changes cover the same words. A cell or single-cell row uses the cell highlight.

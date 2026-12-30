@@ -407,6 +407,7 @@ export const en = {
   errorNewerPackage: '{name} was made by a newer GladOffice; save it in another folder.',
   errorNewerFile: '{name} was made by a newer GladOffice; save it under another name.',
   errorOtherKind: '{name} holds another kind of GladOffice document; choose another name.',
+  replaceFolderConfirm: '{name} already exists in this folder. Replace it?',
   errorUncheckedTarget:
     '{name} could not be read to check that it is not a newer GladOffice project; save it under another name.',
   // another program changed the file since it was opened here (docs/spec/shell.md, A file
@@ -425,8 +426,6 @@ export const en = {
   // the drive is unplugged, the share offline, or the folder was renamed; follows "Could not save …:"
   errorFolderMissing:
     'Its drive or folder cannot be found. Connect it and try again, or save an open document elsewhere with Save As.',
-  replaceFolderConfirm: '{name} already exists in this folder. Replace it?',
-  replaceFolder: 'Replace',
   // the disk the document is saved to, not the browser's own storage; follows "Could not save …:"
   errorDiskFull:
     'The disk is full. Free up space and try again, or save an open document elsewhere with Save As.',
@@ -525,6 +524,7 @@ export const en = {
   // Save As names the fonts drawn here in another face (docs/spec/font-embedding.md, 10)
   fontsReplacedAsk: 'These fonts aren’t available here and will be replaced: {fonts}',
   fontsReplacedContinue: 'Continue',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'Editor for this file',
   openWithEditor: 'Open with {editor}',
   markdownAsSource: 'Editing the Markdown source.',
