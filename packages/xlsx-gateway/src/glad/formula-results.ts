@@ -24,8 +24,8 @@ import type { EntrySource } from '../gateway/xlsx-gateway'
 import { ensureFullCalcOnLoad, hasFullCalcOnLoad } from './full-calc'
 import { entryOf, FormulaResultsError, workbookParts, type WorkbookParts } from './workbook-parts'
 import { dynamicArrayMetadata } from './dynamic-array-metadata'
-import { shiftCellArea, type StructuralOp } from '../gateway/xlsx-structure'
-import { holds, outside } from './move-references'
+import { shiftCellArea, type CellArea, type StructuralOp } from '../gateway/xlsx-structure'
+import { holds, outside, remainingRefs } from './move-references'
 
 /**
  * Every kind of save operation, as value-changing (formulas may read what it changes) or
@@ -195,7 +195,11 @@ export function arrayRanges(xml: string): Area[] {
  * inserts move or grow them, deletes shrink them (a range whose anchor row or column is
  * gone keeps its surviving cells, which still lose their values), moves carry them whole.
  */
-export function shiftedRanges(ranges: readonly Area[], ops: readonly StructuralOp[]): Area[] {
+export function shiftedRanges(
+  ranges: readonly Area[],
+  ops: readonly StructuralOp[],
+  incoming: readonly CellArea[] = [],
+): Area[] {
   return ranges.flatMap(({ top, bottom, left, right }) => {
     const cells = {
       startRow: top - 1,
@@ -212,6 +216,7 @@ export function shiftedRanges(ranges: readonly Area[], ops: readonly StructuralO
         return shiftCellArea(area, [op]) ?? []
       })
     }
+    for (const block of incoming) remaining = remaining.flatMap((area) => outside(area, block))
     return remaining.map((moved) => ({
       top: moved.startRow + 1,
       bottom: moved.endRow + 1,
@@ -222,6 +227,8 @@ export function shiftedRanges(ranges: readonly Area[], ops: readonly StructuralO
 }
 
 export interface StripOptions {
+  /** Cut destinations in the saved sheet, zero-based like the move itself. */
+  readonly pasted?: readonly CellArea[]
   /** the cells this save wrote, as `${row}|${column}`, 1-based (the stripper's coordinates) */
   readonly written?: ReadonlySet<string>
   /** ranges this save wrote whole (constant fills), 1-based; a cell inside one counts as written */
@@ -373,11 +380,19 @@ export function formulaResultsStripper(options: StripOptions = {}): (xml: string
             if (index !== undefined && cm === undefined)
               throw new FormulaResultsError(part, `has a cell metadata index cm="${index}"`)
             const spills = cm !== undefined && dynamic.has(cm)
-            const over = cell.held && isWrittenInto(area)
+            // A block carrying the whole array carries its cached results too.
+            const results = options.pasted?.length
+              ? remainingRefs([ref], options.pasted)
+              : undefined
+            const split = results?.length && results[0] !== ref
+            const over = cell.held && (split || isWrittenInto(area))
             // Excel finds a spill blocked by the value, but would write a fixed array over it
             const renewed = written.has(`${cell.row}|${cell.column}`)
             if (over && (spills || renewed || type === 'dataTable')) cell.held = false
-            ;(cell.held ? kept : active).add(area)
+            if (cell.held) kept.add(area)
+            else if (split) {
+              for (const result of results) active.add(areaOf(result)!)
+            } else active.add(area)
             cell.anchor = true
             if (type === 'array' && ref !== own && (cell.held ? over : spills))
               cell.extent = {
@@ -524,6 +539,19 @@ export async function sheetStripOptions(
     bottom: area.bottom + 1,
     right: area.right + 1,
   })
+  // A cut is recorded on the source sheet only.
+  const incoming = new Map<string, CellArea[]>()
+  const moves = [...(batch?.structural.values() ?? [])]
+  for (const sheet of batch?.added?.values() ?? []) moves.push(sheet.structural)
+  for (const ops of moves)
+    for (const op of ops) {
+      if (op.kind !== 'move-range' || !op.toSheet) continue
+      for (const name of op.into ?? [op.toSheet]) {
+        const blocks = incoming.get(name) ?? []
+        blocks.push(op.to)
+        incoming.set(name, blocks)
+      }
+    }
   const plan = new Map<string, StripOptions>()
   for (const sheet of now.worksheets) {
     const from = originalNameOf.get(fold(sheet))
@@ -537,11 +565,13 @@ export async function sheetStripOptions(
     // the original part the ranges come from: the sheet's own, or a duplicate's source
     const seed = from !== undefined ? sheet : added?.source && before?.sheets.get(added.source)
     const formerPart = seed ? before?.entry(seed) : undefined
+    const arrivals = savedName === undefined ? [] : (incoming.get(savedName) ?? [])
     const former =
       original && formerPart !== undefined
         ? shiftedRanges(
             await rangesOf(formerPart),
             added ? added.structural : (batch?.structural.get(from!) ?? []),
+            arrivals,
           )
         : []
     const written = new Set(
@@ -553,7 +583,14 @@ export async function sheetStripOptions(
       toStripper,
     )
     const held = (added ? (added.held ?? []) : (batch?.held?.get(from!) ?? [])).map(toStripper)
-    plan.set(sheet, { written, filled, former, held, dynamic })
+    const ops = added ? added.structural : (batch?.structural.get(from!) ?? [])
+    const pasted = ops.flatMap((op, index) =>
+      op.kind === 'move-range' && !op.toSheet
+        ? (shiftCellArea(op.to, ops.slice(index + 1)) ?? [])
+        : [],
+    )
+    pasted.push(...arrivals)
+    plan.set(sheet, { written, filled, former, held, dynamic, pasted })
   }
   return plan
 }
