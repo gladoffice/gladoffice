@@ -275,6 +275,7 @@
 )}
   <div
     class="pv-footnote"
+    data-note={`${kind} ${n.id}`}
     style={previewStyle({
       ...(n.flow ? { minBlockSize: `${minHeight}px` } : { minHeight }),
       ...(n.lineHeightPx ? { lineHeight: `${n.lineHeightPx}px` } : {}),

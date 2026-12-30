@@ -237,7 +237,7 @@ export function hideText(nodes: readonly Text[]): void {
  * The texts that show on `page` and are not among the nodes `readWords` read: a chart's or an
  * equation's, turned ones, those with a letter no face draws, those of an SVG picture. They
  * are in the page picture only, where neither search nor copy finds them. A transparent text
- * counts: a gradient fill shows through it.
+ * counts: a gradient fill shows through it. `found` gets every text, also one without a letter.
  */
 export function pictureTexts(
   page: HTMLElement,
@@ -267,7 +267,7 @@ export function pictureTexts(
     const element = text ? text.parentElement! : (node as Element)
     if (text && read.has(text)) continue
     const words = (text ? [text.data] : svgPictureTexts(element)).filter(hasWord)
-    if (!words.length) continue
+    if (!words.length && !(found && text?.data.trim())) continue
     range.selectNodeContents(node)
     if (!shows(element, text ? range.getClientRects() : [element.getBoundingClientRect()])) continue
     out.push(...words.map((word) => word.replace(/\s+/g, ' ').trim()))

@@ -29,6 +29,7 @@ function tree(pdf: PDFDocument, ref: PDFRef, depth = 0): string[] {
   const said = text('Alt') ?? text('ActualText')
   const scope = element.lookupMaybe(name('A'), PDFDict)?.get(name('Scope'))
   const held = element.lookup(name('K'))
+  // an empty cell has none
   const kids = held instanceof PDFArray ? held.asArray() : [element.get(name('K'))]
   const own = `${' '.repeat(depth)}${String(element.get(name('S'))).slice(1)}`
   return [
@@ -49,16 +50,19 @@ test('Export PDF tags headings, lists, tables, pictures and links in reading ord
     withImage: true,
     bodyXml:
       p('Report', '<w:pStyle w:val="Heading1"/>') +
-      '<w:p><w:r><w:t xml:space="preserve">Read </w:t></w:r><w:hyperlink r:id="costs"><w:r><w:t>the costs</w:t></w:r></w:hyperlink></w:p>' +
+      '<w:p><w:r><w:t xml:space="preserve">Half is </w:t></w:r><m:oMath><m:f><m:num><m:r><m:t>1</m:t></m:r></m:num><m:den><m:r><m:t>2</m:t></m:r></m:den></m:f></m:oMath></w:p>' +
       item('First', 2) +
-      item('Second', 2) +
+      // the link is found before the list is read, and must not move its item
+      '<w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="2"/></w:numPr></w:pPr><w:hyperlink r:id="costs"><w:r><w:t>the costs</w:t></w:r></w:hyperlink></w:p>' +
+      item('Third', 2) +
       p('Between the lists') +
       item('Point', 1) +
       picture(' descr="The lake in spring"') +
       picture('', decorative) +
       `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="dxa"/></w:tblPr><w:tblGrid><w:gridCol w:w="2500"/><w:gridCol w:w="2500"/></w:tblGrid>` +
       row(['Item', 'Price'], '<w:trPr><w:tblHeader/></w:trPr>') +
-      Array.from({ length: 60 }, (_, i) => row([`Thing ${i}`, String(i)])).join('') +
+      row(['', 'no name']) +
+      Array.from({ length: 59 }, (_, i) => row([`Thing ${i}`, String(i)])).join('') +
       '</w:tbl>' +
       p('The end'),
     extraRels:
@@ -84,11 +88,11 @@ test('Export PDF tags headings, lists, tables, pictures and links in reading ord
   expect(found.filter((line) => line === '  TR')).toHaveLength(61)
   expect(found.filter((line) => line === ' Table')).toHaveLength(1)
   // down to the table's second row, and the last paragraph
-  expect([...found.slice(0, 24), found.at(-1)]).toEqual([
+  expect([...found.slice(0, 28), found.at(-1)]).toEqual([
     'Document',
     ' H1',
     ' P',
-    '  Link',
+    '  Formula "1/2"',
     ' L',
     '  LI',
     // this numbering names no start, which counts from 0
@@ -96,6 +100,10 @@ test('Export PDF tags headings, lists, tables, pictures and links in reading ord
     '   LBody',
     '  LI',
     '   Lbl "1."',
+    '   LBody',
+    '    Link',
+    '  LI',
+    '   Lbl "2."',
     '   LBody',
     ' P',
     ' L',

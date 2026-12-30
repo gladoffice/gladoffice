@@ -23,7 +23,6 @@ import {
   notInTextLayer,
   type PageRun,
   pictureTexts,
-  type PdfTag,
   PdfTags,
   readWords,
   subsetter,
@@ -34,7 +33,7 @@ import { faceChooser, type ExportFace } from './faces'
 import { ownOriginDataUrl, pagePictures } from '@gladoffice/pdf-text/page-svg'
 import { pictureFontCss } from './picture-fonts'
 import { copySheet, createHolder, sheetPoints } from './sheets'
-import { sheetHeadings, sheetLinks } from './outline'
+import { sheetHeadings, sheetLinks, shownText } from './outline'
 import { SheetTags } from './tags'
 
 /** The export no longer belongs to a live document or preview. */
@@ -104,13 +103,8 @@ export async function renderSheets(
       check()
       const box = copy.getBoundingClientRect()
       const pxToPt = size.width / box.width
-      const linkTags = new Map<object, { tag: PdfTag | undefined; text: string }>()
-      const links = sheetLinks(
-        copy,
-        tags &&
-          ((link, anchor) =>
-            linkTags.set(link, { tag: tags.sheets.link(anchor), text: anchor.textContent! })),
-      )
+      const anchors = new Map<object, HTMLAnchorElement>()
+      const links = sheetLinks(copy, (link, anchor) => anchors.set(link, anchor))
       const marks = bookmarks ? sheetHeadings(copy) : []
       let hidden: Text[] = []
       const words = await readWords(copy, chooseFaces, load, (nodes) => (hidden = nodes), !!tags)
@@ -124,8 +118,9 @@ export async function renderSheets(
       if (content)
         Object.assign(entry, { runs: content.runs, open: tags!.pdf.page(page, content.runs) })
       addLinks(page, links, pxToPt, undefined, (annotation, link) => {
-        const { tag, text } = linkTags.get(link) ?? {}
-        if (tag) tags!.pdf.link(page, annotation, tag, text!.trim() || link.url)
+        const anchor = anchors.get(link)!
+        const tag = tags?.sheets.link(anchor)
+        if (tag) tags!.pdf.link(page, annotation, tag, shownText(anchor).text.trim() || link.url)
       })
       for (const mark of marks) headings.push({ ...mark, page, top: mark.top * pxToPt })
       drawn.push(entry)

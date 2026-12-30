@@ -8,7 +8,8 @@
 import { isWebLink, lineShows, type PageRun, type PdfTag } from '@gladoffice/pdf-text'
 
 /** the parts of a sheet that hold the document's own content */
-const BODY = '.pv-content, .pv-footnotes, .pv-endnotes'
+const BODY = '.pv-content, .pv-footnotes, .pv-endnotes, .pv-markup'
+const NOTE = '.pv-footnote, .pv-comment-bubble'
 const REPEATED = '.pv-repeated-rows'
 /** what a piece of text is a paragraph of; a note's paragraphs are spans (note-dom.ts) */
 const BLOCK = 'p, h1, h2, h3, h4, h5, h6, td, th, div, .pv-footnote span[dir]'
@@ -29,6 +30,59 @@ const isFigure = (element: Element) =>
   !element.closest(DECORATIVE) &&
   !element.parentElement!.closest(DRAWING)
 
+const isEmptyCell = (element: Element) =>
+  element.matches('td, th') &&
+  !element.textContent!.trim() &&
+  !element.querySelector(`${FIGURE}, math`)
+
+/** The characters of `node` the sheet shows: a clip or the page's end can cut the rest. */
+function shownPart(node: Text, sheet: HTMLElement): string {
+  const range = sheet.ownerDocument.createRange()
+  const shows = (rect: DOMRect) => lineShows(node.parentElement!, rect, sheet)
+  range.selectNodeContents(node)
+  if ([...range.getClientRects()].every(shows)) return node.data
+  let from = 0
+  return Array.from(node.data)
+    .filter((char) => {
+      range.setStart(node, from)
+      range.setEnd(node, (from += char.length))
+      return !char.trim() || [...range.getClientRects()].some(shows)
+    })
+    .join('')
+    .trim()
+}
+
+/** A formula in one line, as it is said: (a+b)/2, x^2, √(x). */
+function formula(element: Element): string {
+  const kids = Array.from(element.children, formula)
+  const [a = '', b = '', c = ''] = kids.map((kid) => (kid.trim().length > 1 ? `(${kid})` : kid))
+  switch (element.localName) {
+    case 'mfrac':
+      return `${a}/${b}`
+    case 'msup':
+    case 'mover':
+      return `${a}^${b}`
+    case 'msub':
+    case 'munder':
+      return `${a}_${b}`
+    case 'msubsup':
+    case 'munderover':
+      return `${a}_${b}^${c}`
+    case 'msqrt':
+      return `√(${kids.join('')})`
+    case 'mroot':
+      return `${b}√${a}`
+    case 'mtr':
+      return kids.join(', ')
+    case 'mtable':
+      return `[${kids.join('; ')}]`
+    case 'annotation':
+      return ''
+    default:
+      return kids.length ? kids.join('') : element.textContent!
+  }
+}
+
 interface OpenList {
   level: number
   id: string
@@ -43,6 +97,7 @@ export class SheetTags {
   /** the lists still open at the end of each container */
   private readonly lists = new Map<PdfTag | undefined, OpenList[]>()
   private keys = new Map<Element, string>()
+  private places = new Map<Element, number>()
   private sheet = 0
 
   constructor(private readonly lang: string | undefined) {}
@@ -54,6 +109,7 @@ export class SheetTags {
   runs(copy: HTMLElement, read: readonly Text[], pictured: ReadonlySet<Text>) {
     this.sheet++
     this.keys = new Map()
+    this.places = new Map()
     const origin = copy.getBoundingClientRect()
     const indexes = new Map(read.map((node, i) => [node, i]))
     const runs: PageRun[] = []
@@ -76,16 +132,19 @@ export class SheetTags {
     const text = (node: Text) => {
       const element = node.parentElement!
       const index = indexes.get(node)
-      const drawn = pictured.has(node) && !element.closest(DRAWING)
-      const tag = index === undefined && !drawn ? undefined : this.textTag(element)
+      const tag = index === undefined && !pictured.has(node) ? undefined : this.textTag(element)
       if (!tag) return
       const rects = () => {
         range.selectNodeContents(node)
         return range.getClientRects()
       }
       this.marker(element, rects, inPicture)
-      if (index === undefined)
-        return inPicture({ role: 'Span', parent: tag, actualText: node.data }, element, rects())
+      if (index === undefined) {
+        // the alternative text stands for a drawing's labels
+        if (tag.alt) return
+        const actualText = shownPart(node, copy)
+        return inPicture({ role: 'Span', parent: tag, actualText }, element, rects())
+      }
       const last = runs.at(-1)
       if (last?.tag !== tag || last.picture) runs.push({ tag })
       runOf[index] = runs.length - 1
@@ -99,7 +158,7 @@ export class SheetTags {
           if (node.nodeType === Node.TEXT_NODE) return NodeFilter.FILTER_ACCEPT
           const element = node as Element
           if (element.localName !== 'math') return NodeFilter.FILTER_ACCEPT
-          const alt = element.textContent!.replace(/\s+/g, ' ').trim()
+          const alt = formula(element).replace(/\s+/g, ' ').trim()
           const parent = this.textTag(element)
           inPicture({ role: 'Formula', parent, alt }, element, [element.getBoundingClientRect()])
           return NodeFilter.FILTER_REJECT
@@ -110,6 +169,10 @@ export class SheetTags {
         else if (isFigure(node as Element)) {
           const tag = this.tagOf(node as Element)!
           inPicture(tag, node as Element, [(node as Element).getBoundingClientRect()])
+        } else if (isEmptyCell(node as Element)) {
+          const cell = node as Element
+          if (lineShows(cell, cell.getBoundingClientRect(), copy))
+            runs.push({ tag: this.tagOf(cell)!, empty: true })
         }
       }
     }
@@ -166,7 +229,7 @@ export class SheetTags {
       return { role: `H${Math.min(6, level || 6)}`, parent: parent() }
     }
     if (element.matches('.doc-li')) return this.item(element as HTMLElement, parent())
-    if (element.matches('.pv-footnote')) return { role: 'Note' }
+    if (element.matches(NOTE)) return { role: 'Note' }
     if (isFigure(element)) {
       const holder = element.closest<HTMLElement>('[data-doc-protected]')
       const alt = element.getAttribute('alt') || holder?.dataset.alt
@@ -244,11 +307,14 @@ export class SheetTags {
     const known = this.keys.get(element)
     if (known) return known
     const parent = element.parentElement!
-    const at = Array.prototype.indexOf.call(parent.children, element)
+    if (!this.places.has(element))
+      Array.from(parent.children, (child, i) => this.places.set(child, i))
+    const at = this.places.get(element)
     const key = parent.matches('.pv-content')
-      ? `${element.getAttribute('data-pv-block') ?? `${this.sheet}.${at}`}`
+      ? (element.getAttribute('data-pv-block') ?? `${this.sheet}.${at}`)
       : parent.matches(BODY)
-        ? `${parent.className}.${this.sheet}.${at}`
+        ? // a note goes on over the next sheet as a block does
+          (element.getAttribute('data-note') ?? `${parent.className}.${this.sheet}.${at}`)
         : `${this.keyOf(parent)}/${at}`
     this.keys.set(element, key)
     return key

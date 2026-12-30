@@ -12,7 +12,7 @@ import { shownHeadingLevel } from '@gladoffice/docs-core/editor/headings'
  * which `textContent` still reads into the bookmark (docs-pdf-export.md, Markup). `start` is
  * the first node with words.
  */
-function shownText(heading: HTMLElement): { text: string; start?: Text } {
+export function shownText(heading: HTMLElement): { text: string; start?: Text } {
   const view = heading.ownerDocument.defaultView!
   const walker = heading.ownerDocument.createTreeWalker(
     heading,

@@ -71,13 +71,16 @@ looks the same to the pixel, and its text, links and bookmarks are those of befo
   order. Roles: `Document`, `H1` to `H6`, `P`, `L`/`LI`/`Lbl`/`LBody`, `Table`/`TR`/`TH`/`TD` (a cell of
   one paragraph holds its text itself), `Figure` with `/Alt`, `Formula`, `Link`, `Note`, `Span` with
   `/Lang` for text in another language. A caption, a quotation and a table of contents are paragraphs.
-  A chart or a diagram is one figure with its labels.
+  A chart or a diagram is one figure; without alternative text it has its labels. A formula is said in one line
+  (`(a+b)/2`). An empty cell is an element without contents, so the cells after it keep their columns.
+  The balloons of All Markup are notes.
 - A block over several sheets is one element with contents on each: the preview's clones carry the
-  block's index (`data-pv-block`).
+  block's index (`data-pv-block`), a note's its id (`data-note`).
 - The page picture, headers, footers, repeated header rows and decorative pictures are artifacts.
 - What is in the picture only (a figure, a list's number, an emoji, a formula) has the page picture drawn
   once more, clipped to its place, as its marked content; one image object, so no bytes and no change on
-  the page. Text there has `/ActualText`.
+  the page. Text there has `/ActualText`: only what the
+  sheet shows, never what a clip cuts or Track Changes hides.
 - The language is Info's, else the styles', else the one the text is in; the title is Info's only. A
   file without a title shows its name.
 

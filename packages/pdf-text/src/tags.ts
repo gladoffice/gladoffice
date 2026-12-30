@@ -9,6 +9,7 @@ import {
   type PDFDocument,
   PDFHexString,
   PDFName,
+  PDFNull,
   PDFNumber,
   type PDFObject,
   PDFOperator,
@@ -47,6 +48,8 @@ export interface PageRun {
   tag: PdfTag
   /** page px */
   picture?: Rect
+  /** no content, but an element all the same: an empty cell keeps its column */
+  empty?: true
 }
 
 const ARTIFACT = PDFOperator.of(Op.BeginMarkedContent, [PDFName.of('Artifact')])
@@ -83,8 +86,9 @@ export class PdfTags {
   /** The page's runs in the tree; gives what opens the marked content of one of them. */
   page(page: PDFPage, runs: readonly PageRun[]): (run: number | undefined) => PDFOperator {
     const { context } = this.pdf
-    const held = runs.map(({ tag }, id) => {
+    const held = runs.map(({ tag, empty }, id) => {
       const element = this.element(tag)
+      if (empty) return PDFNull
       element.page ??= page
       element.kids.push(
         element.page === page
@@ -123,7 +127,7 @@ export class PdfTags {
         S: tag?.role ?? 'Document',
         P: tag ? this.element(tag.parent ?? null).ref : this.root,
         ...(page && { Pg: page.ref }),
-        K: kids.length === 1 ? kids[0]! : kids,
+        ...(kids.length && { K: kids.length === 1 ? kids[0]! : kids }),
       })
       const text = (key: string, value: string | undefined) =>
         value && dict.set(PDFName.of(key), PDFHexString.fromText(value))
