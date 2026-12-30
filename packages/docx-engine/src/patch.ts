@@ -508,6 +508,7 @@ export type SaveBlock = (
       kind: 'xml'
       xml: string
       docxIndex?: number
+      hyperlinks?: string[]
       /** svgBase64: the new bytes as an SVG, written beside the bitmap */
       replaceImage?: { base64: string; mime: NewImage['mime']; svgBase64?: string }
       /** the outside file the fragment's picture is linked to from now on; null breaks the link */
@@ -2403,6 +2404,11 @@ export async function saveDocx(
     } else if (fb.kind === 'xml') {
       xml = unwrapSlicesByIndex.size > 0 ? stripUnwrappedShell(fb.xml, fb.docxIndex) : fb.xml
       fbDocxIndex = fb.docxIndex
+      if (fb.hyperlinks?.length)
+        xml = xml.replace(
+          /<w:hyperlink r:id="glad:link:(\d+)"/g,
+          (_, i) => `<w:hyperlink r:id="${allocateHyperlinkRel(fb.hyperlinks![i]!)}"`,
+        )
       if (fb.replaceImage) {
         const { svgBase64, ...bitmap } = fb.replaceImage
         xml = retargetImageBlip(
