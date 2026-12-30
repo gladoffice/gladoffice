@@ -4294,7 +4294,11 @@ function buildHBarNode(
         ) +
         8
       : 0
-  const plotR = box.w - pad - labelSizePx * 0.7 - legendW
+  const tickLabels = ticks.map((t) => (grouping === 'percentStacked' ? `${fmtNum(t)}%` : fmtNum(t)))
+  // half of the label at the right end stands beyond the plot
+  const endLabel = valLabelsOff ? '' : (tickLabels.at(model.valAxis?.reversed ? 0 : -1) ?? '')
+  const plotR =
+    box.w - Math.max(pad + labelSizePx * 0.7, measure(endLabel, labelSizePx) / 2) - legendW
   // Bottom row = 0.75em tick gap + one label line (PPT-measured ≈2em at 18pt)
   const valRowH = labelSizePx * (valNoReserve ? (dt ? 0 : 0.5) : 2.0)
   const plotB =
@@ -4350,7 +4354,6 @@ function buildHBarNode(
 
   // Value ticks (x axis, bottom) + vertical grid
   const gridColor = majorGridColor(model.valAxis, model)
-  const tickLabels = ticks.map((t) => (grouping === 'percentStacked' ? `${fmtNum(t)}%` : fmtNum(t)))
   ticks.forEach((t, i) => {
     const x = xOf(t)
     if (gridColor && t !== min) {
