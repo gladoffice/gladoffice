@@ -1413,6 +1413,24 @@ cell has no frame`, `a paragraph's frame fills in from its style`, `a frame plac
 the margin takes its Y from the pagination`, `paragraphs in a row with the same frame are one frame,
 and the text clears the lowest`.
 
+## 19. The letter widths of Aptos
+
+Aptos ships inside Office only, so its text is drawn in Carlito. One scale for the whole face
+(`Aptos GO`, fonts.css) keeps a line's length about right, but single letters were off by up to
+17 %: half the words of a line stood 1.4 px or more from Word's place, a tenth of them 4.3 px (11 pt).
+`apps/docs/src/renderer/aptos-widths.ts` holds Aptos' own advances, fitted by least squares to the
+text of 194 of Word's PDFs. A document whose default font or font table names Aptos fetches the
+Carlito TrueType file from our own origin, `withLetterWidths` (`@gladoffice/fonts/letter-widths`)
+draws each letter as wide as the table says, never higher, and the result is added as the regular
+face of `Aptos GO`. No font file is added. An open waits 1.5 s at most for it; when it comes later,
+or cannot be fetched, the text has the one-scale face. Bold and italic keep that face: Word's PDFs hold
+too little of them to fit. The PDF export places each word where the page shows it, in Carlito.
+
+Tests: `apps/docs/tests/aptos-alias-metrics.test.ts` `the pangram and the body sentence come within
+0.5% of Word`, `a document in Aptos is known by its default font or its font table`;
+`apps/docs/tests/letter-widths.test.ts` `each letter takes the width given, its accented forms too`,
+`a letter is widened, not raised; one without a width is only scaled`.
+
 ## Harness results
 
 The 500-file sample (`tools/docs-fidelity`, `--sample 500 --seed 1`, Word's own PDFs as the

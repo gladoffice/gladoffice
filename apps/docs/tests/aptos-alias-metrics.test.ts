@@ -10,6 +10,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import * as opentype from 'opentype.js'
 import { describe, expect, it } from 'vitest'
+import { withLetterWidths } from '@gladoffice/fonts/letter-widths'
+import { APTOS_SCALE, APTOS_WIDTHS, usesAptos } from '../src/renderer/aptos-widths'
 
 const css = readFileSync(join(__dirname, '../src/renderer/fonts/fonts.css'), 'utf8')
 const FONT_DIR = join(__dirname, '../../../packages/ui/src/fonts')
@@ -91,6 +93,24 @@ describe('Aptos GO reproduces Word Aptos advances', () => {
   it('unscaled Carlito would miss by more than 3%', () => {
     const plain = [{ adjust: 1, ranges: null, file: 'Regular' }]
     expect(widthEm(BODY, plain) / 58.2748).toBeLessThan(0.97)
+  })
+})
+
+describe('Aptos GO with the letter widths of Aptos', () => {
+  const bytes = new Uint8Array(readFileSync(join(FONT_DIR, 'Carlito-Regular.ttf')))
+  const face = opentype.parse(withLetterWidths(bytes, APTOS_SCALE, APTOS_WIDTHS)!.slice().buffer)
+  const width = (text: string) =>
+    [...text].reduce((em, ch) => em + face.charToGlyph(ch).advanceWidth! / face.unitsPerEm, 0)
+
+  it('the pangram and the body sentence come within 0.5% of Word', () => {
+    expect(Math.abs(width(PANGRAM) / 24.2718 - 1)).toBeLessThan(0.005)
+    expect(Math.abs(width(BODY) / 58.2748 - 1)).toBeLessThan(0.005)
+  })
+
+  it('a document in Aptos is known by its default font or its font table', () => {
+    expect(usesAptos({ docDefaults: { asciiFont: 'Aptos' } })).toBe(true)
+    expect(usesAptos({ fontTable: [{ name: 'Aptos' }] })).toBe(true)
+    expect(usesAptos({ docDefaults: { asciiFont: 'Calibri' } })).toBe(false)
   })
 })
 

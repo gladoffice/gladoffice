@@ -5,6 +5,7 @@ import {
   noteEmbeddedFontsChanged,
   setEmbeddedLineMetrics,
 } from '@gladoffice/docs-core/line-metrics'
+import { watchAptos } from './aptos-widths'
 
 let active: FontFace[] = []
 let generation = 0
@@ -25,6 +26,7 @@ export async function adoptEmbeddedFonts(
   fonts: readonly EmbeddedFont[] | undefined,
 ): Promise<boolean> {
   if (typeof FontFace === 'undefined' || typeof document === 'undefined') return true
+  watchAptos()
   const my = ++generation
   const loaded = await Promise.all(
     (fonts ?? []).map(async (f) => {
