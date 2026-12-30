@@ -216,8 +216,8 @@ keywords, descriptions and prompt data in the other languages come from a transl
 their pictures and coverage templates (8.1) from Dot. Test: `thirteen more styles, each with a
 family, a category and its swatch (owner, 2026-12-02)` (`packages/stylepick/tests/vocabulary.test.ts`).
 
-**Four more styles** (decision 2026-12-30). Looks people ask for by name that no style covered by
-meaning. The catalogue grows to 1,130 styles:
+**Eight more styles** (decision 2026-12-30). Looks people ask for by name that no style covered by
+meaning. The catalogue grows to 1,134 styles:
 
 | id                   | English name             | Category                                      | Family      | Not to be confused with                                                                                                                                                    |
 | -------------------- | ------------------------ | --------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -225,15 +225,21 @@ meaning. The catalogue grows to 1,130 styles:
 | `inflatable-3d`      | Puffy inflatable         | digital-internet/vector-3d                    | `digital`   | `balloon` (long modelling balloons twisted into segments), `soft-3d` (seamless matte volumes), `clay`, `plush` (fur, thread seams), `liquid-chrome` (flowing mirror metal) |
 | `embroidered-frieze` | Embroidered story frieze | crafts-folk/embroidery-lace                   | `craft`     | `embroidery` (a motif in a hoop, satin stitch), `lit-chivalric-romance` and `coptic-textile` (woven tapestry), `cross-stitch`                                              |
 | `pencil-test`        | Pencil animation test    | animation-comics-games/experimental-animation | `animation` | `storyboard-sketch` (ruled frames, grey marker), `graphite` (tonal shading), `colored-pencil`                                                                              |
+| `knolling`           | Knolling flat lay        | photography/light-and-genre                   | `photo`     | `photo-aerial` (long low-sun shadows, places from the air), `photo-typology` (a grid of frontal photographs), `photo-studio`                                               |
+| `gyotaku`            | Gyotaku fish print       | printmaking/relief-print                      | `print`     | `nature-print` (leaves and ferns), `ink-wash` (brush strokes), `ukiyo-e` and `woodcut` (carved outlines)                                                                   |
+| `microscopy`         | Light microscopy         | photography/scientific-unusual                | `photo`     | `photo-sem` (grey electron relief), `voronoi-cells` and `reaction-diffusion` (generated patterns), `prof-research-lab` (a profession convention)                           |
+| `ink-in-water`       | Ink in water             | photography/camera-technique                  | `photo`     | `alcohol-ink` (flat blooms on paper), `ink-blot` (mirrored), `ink-wash`, `watercolor`, `photo-highspeed` (splashes in the air)                                             |
 
-`balloon` is only the craft of twisting modelling balloons, and its Avoid excludes matte surfaces
-and foil letters, so it is a different look from `inflatable-3d`, whose marks are welded seams,
-pinched folds and a valve. Their stimulus batch is 8: still and scene in `stimuli/plan.json`, and a
-person picture for `silent-film`, `embroidered-frieze` and `pencil-test`, whose prompts go only
-into the picture package (the plan has the two themes every style has). The pictures come from Dot;
-until they are imported the picker lists the four without pictures, as it did for earlier batches.
-The pictures hold no lettering: title cards, stitched captions and frame numbers belong to the
-page, not to the picture.
+`balloon` is only the craft of twisting modelling balloons, and its Avoid excludes matte
+surfaces and foil letters, so it is a different look from `inflatable-3d`, whose marks are
+welded seams, pinched folds and a valve. Not added: a double-exposure style, since
+`photo-double` (Double exposure) is that look, a silhouette filled with a second photograph on a
+pale ground. Their stimulus batch is 8: still and scene in `stimuli/plan.json`, and a person
+picture for `silent-film`, `embroidered-frieze` and `pencil-test` (the other five do not draw
+people), whose prompts go only into the picture package (the plan has the two themes every style
+has). The pictures come from Dot; until they are imported the picker lists the eight without
+pictures, as it did for earlier batches. The pictures hold no lettering: title cards, stitched
+captions, frame numbers, seals and scale bars belong to the page, not to the picture.
 
 ## 4. Item libraries
 

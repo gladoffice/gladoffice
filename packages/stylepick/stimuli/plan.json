@@ -39476,5 +39476,145 @@
     ],
     "avoid": "Ruled boxes in rows, grey marker shading and camera arrows, full tonal shading and smudged modelling, layered colour, clean ink lines and flat cel colour, speed lines, notebook rules, written notes or numbers, known cartoon characters, so many ghosts that the main drawing is lost.",
     "prompt": "Rough animation pencil drawing of the subject described below on one sheet of thin, slightly yellow punched animation paper lying on a softly glowing light table and seen straight from above: one lively, searching graphite contour line, light blue pencil construction circles, boxes and centre lines under it, a few short red pencil correction strokes, open forms without shading or colour fills, faint smudges and erased lines. Exactly one or two very pale grey ghosts of the neighbouring drawings show through, each the same outline shifted a little to one side. Along the bottom edge of the sheet, below the drawing, one round peg hole between two narrow horizontal slots. The paper fills the whole picture. No written notes, no numbers, no known characters. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, drawn in simple open contours, the ghosts showing the crown of the tree and the clouds a little to the side, as if the wind were moving them. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (empty paper) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "knolling--still",
+    "style": "knolling",
+    "theme": "still",
+    "batch": 8,
+    "method": "image",
+    "file": "public/design/stimuli/img/knolling--still.webp",
+    "required": [
+      "圆肚陶茶壶",
+      "两只小杯",
+      "切开的柑橘",
+      "插着几枝野花的矮瓶",
+      "一本合上的书"
+    ],
+    "avoid": "Long low-sun shadows, an aerial landscape, a grid of separate framed photographs, loose casual arrangements with crumbs and leaves, diagonal, touching or overlapping objects, an oblique camera angle, a visible horizon or wall, parts floating in the air, extra props.",
+    "prompt": "Knolling photograph of the subject described below: the camera points straight down without any perspective, all objects lie separately on one plain matte warm grey-beige surface, exactly parallel and at right angles to each other and to the picture edges, with equal gaps and aligned edges, soft even light from all sides with only thin contact shadows, nothing overlapping, nothing cut by the frame. No hands, no logos. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, here every one of them is a separate object seen from straight above in one neat rectangular layout: the teapot with its spout pointing straight to one side, the two cups in one column, the citrus half cut side up, the short vase lying on its side with the few flower stems laid parallel beside it, and the closed book square to the frame. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (the same plain surface, completely empty) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "knolling--scene",
+    "style": "knolling",
+    "theme": "scene",
+    "batch": 8,
+    "method": "image",
+    "file": "public/design/stimuli/img/knolling--scene.webp",
+    "required": [
+      "蜿蜒小路",
+      "带简单屋顶的小房子",
+      "房子旁一棵大树",
+      "沿路的矮墙或篱笆",
+      "天空和几朵云",
+      "远处的山丘或地平线"
+    ],
+    "avoid": "Long low-sun shadows, an aerial landscape, a grid of separate framed photographs, loose casual arrangements with crumbs and leaves, diagonal, touching or overlapping objects, an oblique camera angle, a visible horizon or wall, parts floating in the air, extra props.",
+    "prompt": "Knolling photograph of the subject described below: the camera points straight down without any perspective, all objects lie separately on one plain matte warm grey-beige surface, exactly parallel and at right angles to each other and to the picture edges, with equal gaps and aligned edges, soft even light from all sides with only thin contact shadows, nothing overlapping, nothing cut by the frame. No hands, no logos. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, here the scene is taken apart into small, simple, hand-painted wooden model pieces that lie flat in one neat rectangular layout: the winding path as one flat S-shaped piece, the house, the tree on its side, a row of short fence pieces, two or three flat clouds on a piece of pale blue sky, and long flat pieces of hills in two greens, each piece square to the frame. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (the same plain surface, completely empty) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "gyotaku--still",
+    "style": "gyotaku",
+    "theme": "still",
+    "batch": 8,
+    "method": "image",
+    "file": "public/design/stimuli/img/gyotaku--still.webp",
+    "required": [
+      "圆肚陶茶壶",
+      "两只小杯",
+      "切开的柑橘",
+      "插着几枝野花的矮瓶",
+      "一本合上的书"
+    ],
+    "avoid": "Carved or drawn outlines with flat colour, brush-stroke painting and washes, inked leaves and ferns as the main texture, perfectly even vector-like scales, bright colours, waves and cherry blossom, writing or invented characters, seals, a dead or bleeding fish.",
+    "prompt": "Gyotaku, a Japanese fish print, showing the subject described below: direct ink impressions rubbed by hand onto thin off-white washi, grey to black sumi ink that is dense in places and broken where the paper did not touch, forms made by the printed texture itself and never by a drawn outline, visible paper fibres and soft creases, one thin tint of blue-grey, a mostly empty sheet. No seal, no writing, no logos. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, all of them printed by the same rubbing, and in front of them one whole fish, printed with clear scales, fin rays and tail and a small brushed eye. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (empty washi) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "gyotaku--scene",
+    "style": "gyotaku",
+    "theme": "scene",
+    "batch": 8,
+    "method": "image",
+    "file": "public/design/stimuli/img/gyotaku--scene.webp",
+    "required": [
+      "蜿蜒小路",
+      "带简单屋顶的小房子",
+      "房子旁一棵大树",
+      "沿路的矮墙或篱笆",
+      "天空和几朵云",
+      "远处的山丘或地平线"
+    ],
+    "avoid": "Carved or drawn outlines with flat colour, brush-stroke painting and washes, inked leaves and ferns as the main texture, perfectly even vector-like scales, bright colours, waves and cherry blossom, writing or invented characters, seals, a dead or bleeding fish.",
+    "prompt": "Gyotaku, a Japanese fish print, showing the subject described below: direct ink impressions rubbed by hand onto thin off-white washi, grey to black sumi ink that is dense in places and broken where the paper did not touch, forms made by the printed texture itself and never by a drawn outline, visible paper fibres and soft creases, one thin tint of blue-grey, a mostly empty sheet. No seal, no writing, no logos. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, the whole scene composed from fish impressions: the hills and the path from bands of printed scales, the crown of the tree from fanned fin rays, the roof and the wall from rows of larger scales, the clouds from pale, broken impressions, and one whole small fish with a brushed eye printed along the foot of the scene. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (empty washi) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "microscopy--still",
+    "style": "microscopy",
+    "theme": "still",
+    "batch": 8,
+    "method": "image",
+    "file": "public/design/stimuli/img/microscopy--still.webp",
+    "required": [
+      "圆肚陶茶壶",
+      "两只小杯",
+      "切开的柑橘",
+      "插着几枝野花的矮瓶",
+      "一本合上的书"
+    ],
+    "avoid": "Grey relief with glowing edges like an electron microscope, geometric cell patterns without nuclei, DNA spirals, virus balls with spikes, molecule models, faces or eyes in cells, a picture of a microscope, scale bars, labels or numbers, rainbow colours.",
+    "prompt": "Light micrograph in which the subject described below appears as shapes of plausible plant tissue in one thin optical slice: packed cells of similar size with clear walls and one nucleus each, a few vessels and fibres, one sharp focal plane and a soft glow from the layers above and below. No scale bar, no labels, no logos. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, fluorescence on a black field, blue nuclei, green cell walls and magenta vessels, each object recognizable by its outline and filled with its own tissue, the citrus half shown as a real cross-section with segments and juice cells; the picture is the round field of the eyepiece, a circle centred at 63% of the width with a diameter of about 86% of the height, and everything outside it is black. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (plain black outside the round field) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "microscopy--scene",
+    "style": "microscopy",
+    "theme": "scene",
+    "batch": 8,
+    "method": "image",
+    "file": "public/design/stimuli/img/microscopy--scene.webp",
+    "required": [
+      "蜿蜒小路",
+      "带简单屋顶的小房子",
+      "房子旁一棵大树",
+      "沿路的矮墙或篱笆",
+      "天空和几朵云",
+      "远处的山丘或地平线"
+    ],
+    "avoid": "Grey relief with glowing edges like an electron microscope, geometric cell patterns without nuclei, DNA spirals, virus balls with spikes, molecule models, faces or eyes in cells, a picture of a microscope, scale bars, labels or numbers, rainbow colours.",
+    "prompt": "Light micrograph in which the subject described below appears as shapes of plausible plant tissue in one thin optical slice: packed cells of similar size with clear walls and one nucleus each, a few vessels and fibres, one sharp focal plane and a soft glow from the layers above and below. No scale bar, no labels, no logos. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, bright field on white light, a thin section stained pink, violet and blue-green that fills the frame without a circle: the hills are wavy layers of tissue, the path a pale vessel, the wall a row of block-shaped cells, the house and its roof two differently stained tissues, the tree a branching vein with a crown of round cells, the clouds a few loose pale cells. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (clear white light with only two or three very faint cell outlines) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "ink-in-water--still",
+    "style": "ink-in-water",
+    "theme": "still",
+    "batch": 8,
+    "method": "image",
+    "file": "public/design/stimuli/img/ink-in-water--still.webp",
+    "required": [
+      "圆肚陶茶壶",
+      "两只小杯",
+      "切开的柑橘",
+      "插着几枝野花的矮瓶",
+      "一本合上的书"
+    ],
+    "avoid": "Flat blooms with a hard drying ring on paper, mirror-symmetric blots, brush strokes, paper grain and washes, splash crowns and round droplets in the air, smoke, fire or nebula effects, muddy brown mixtures, rainbow colours, a visible tank edge, bubbles or fingers.",
+    "prompt": "High-resolution studio photograph of the subject described below, formed by clouds of coloured ink unfolding in clear, still water: silky plumes with rolled heads, translucent folded veils, fine trailing threads, dense velvety cores and transparent edges, real depth, indigo and magenta with a little saffron that barely mix, sharp frozen motion. Each object is recognizable by its silhouette while its edges curl away into the water. No bubbles, no paper texture, no logos. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, all hanging close together in the clear water, on a pure white background. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (pure white clear water with nothing in it) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "ink-in-water--scene",
+    "style": "ink-in-water",
+    "theme": "scene",
+    "batch": 8,
+    "method": "image",
+    "file": "public/design/stimuli/img/ink-in-water--scene.webp",
+    "required": [
+      "蜿蜒小路",
+      "带简单屋顶的小房子",
+      "房子旁一棵大树",
+      "沿路的矮墙或篱笆",
+      "天空和几朵云",
+      "远处的山丘或地平线"
+    ],
+    "avoid": "Flat blooms with a hard drying ring on paper, mirror-symmetric blots, brush strokes, paper grain and washes, splash crowns and round droplets in the air, smoke, fire or nebula effects, muddy brown mixtures, rainbow colours, a visible tank edge, bubbles or fingers.",
+    "prompt": "High-resolution studio photograph of the subject described below, formed by clouds of coloured ink unfolding in clear, still water: silky plumes with rolled heads, translucent folded veils, fine trailing threads, dense velvety cores and transparent edges, real depth, indigo and magenta with a little saffron that barely mix, sharp frozen motion. Each object is recognizable by its silhouette while its edges curl away into the water. No bubbles, no paper texture, no logos. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, the path a long winding stream of saffron ink, the house a compact dense form, the crown of the tree a large unfolding plume, the fence a row of short threads, the clouds pale veils and the hills wide low veils, all on a deep black background. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (deep black clear water with nothing in it) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
   }
 ]

@@ -49878,7 +49878,7 @@
     "temperamentStatus": "draft-scored",
     "prompt": "Silent film of the 1910s and 1920s: a black-and-white frame tinted sepia or blue, a soft iris around the scene, fine grain, vertical scratches and dust, and ornamented title cards between the pictures.",
     "avoid": null,
-    "note": "Added 2026-12-30 (four more styles, docs/spec/stylepick.md).",
+    "note": "Added 2026-12-30 (eight more styles, docs/spec/stylepick.md).",
     "method": "image",
     "regions": [],
     "breadth": "general",
@@ -49921,7 +49921,7 @@
     "temperamentStatus": "draft-scored",
     "prompt": "Puffy inflatable: letters and objects as air-filled vinyl or foil cushions with welded seams, small valves and pinched folds, glossy or matte in saturated colours on a plain pale ground.",
     "avoid": null,
-    "note": "Added 2026-12-30 (four more styles, docs/spec/stylepick.md).",
+    "note": "Added 2026-12-30 (eight more styles, docs/spec/stylepick.md).",
     "method": "image",
     "regions": [],
     "breadth": "general",
@@ -49963,7 +49963,7 @@
     "temperamentStatus": "draft-scored",
     "prompt": "Embroidered story frieze: a long linen strip with flat side-view figures outlined in dark wool and filled with laid stitch, plant-dyed madder, blue, olive and ochre, borders of paired beasts and slanting bars, stitched captions.",
     "avoid": null,
-    "note": "Added 2026-12-30 (four more styles, docs/spec/stylepick.md).",
+    "note": "Added 2026-12-30 (eight more styles, docs/spec/stylepick.md).",
     "method": "image",
     "regions": [
       "FR",
@@ -50008,7 +50008,7 @@
     "temperamentStatus": "draft-scored",
     "prompt": "Pencil animation test: a rough drawing on punched animation paper, one lively graphite line over blue and red construction lines, pale ghosts of the neighbouring drawings, peg holes and frame numbers.",
     "avoid": null,
-    "note": "Added 2026-12-30 (four more styles, docs/spec/stylepick.md).",
+    "note": "Added 2026-12-30 (eight more styles, docs/spec/stylepick.md).",
     "method": "image",
     "regions": [],
     "breadth": "general",
@@ -50025,6 +50025,179 @@
       "education",
       "personal",
       "children"
+    ],
+    "complexity": 2
+  },
+  {
+    "id": "knolling",
+    "family": "photo",
+    "name": {
+      "en": "Knolling flat lay"
+    },
+    "core": false,
+    "tags": [
+      "fidelity-realistic"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": -2,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Knolling flat lay: every part of a set laid out in parallel and at right angles with equal gaps on one plain surface, seen from straight above in soft, even light.",
+    "avoid": null,
+    "note": "Added 2026-12-30 (eight more styles, docs/spec/stylepick.md).",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 8,
+    "category": "photography/light-and-genre",
+    "era": [
+      "2010s",
+      "2020s"
+    ],
+    "uses": [
+      "fashion-retail",
+      "food-drink",
+      "travel-outdoors",
+      "education",
+      "business"
+    ],
+    "complexity": 2
+  },
+  {
+    "id": "gyotaku",
+    "family": "print",
+    "name": {
+      "en": "Gyotaku fish print"
+    },
+    "core": false,
+    "tags": [
+      "nature-natural"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Gyotaku fish print: the ink impression of a real fish rubbed onto washi, scales and fins as uneven texture, a hand-brushed eye, brush lettering and a small red seal on a mostly empty sheet.",
+    "avoid": null,
+    "note": "Added 2026-12-30 (eight more styles, docs/spec/stylepick.md).",
+    "method": "image",
+    "regions": [
+      "JP"
+    ],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 8,
+    "category": "printmaking/relief-print",
+    "era": [
+      "1800s",
+      "timeless"
+    ],
+    "uses": [
+      "food-drink",
+      "culture-arts",
+      "travel-outdoors",
+      "fashion-retail"
+    ],
+    "complexity": 2
+  },
+  {
+    "id": "microscopy",
+    "family": "photo",
+    "name": {
+      "en": "Light microscopy"
+    },
+    "core": false,
+    "tags": [
+      "era-futuristic"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Light microscopy: cells, crystals and diatoms in the round or full field of a microscope, fluorescent dyes glowing on black or a stained section on white, with a scale bar and fine labels.",
+    "avoid": null,
+    "note": "Added 2026-12-30 (eight more styles, docs/spec/stylepick.md).",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 8,
+    "category": "photography/scientific-unusual",
+    "era": [
+      "2000s",
+      "2010s",
+      "2020s",
+      "timeless"
+    ],
+    "uses": [
+      "education",
+      "technology",
+      "wellness-beauty",
+      "culture-arts"
+    ],
+    "complexity": 3
+  },
+  {
+    "id": "ink-in-water",
+    "family": "photo",
+    "name": {
+      "en": "Ink in water"
+    },
+    "core": false,
+    "tags": [
+      "intensity-exaggerated"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Ink in water: photographed clouds of coloured ink unfolding in clear water, silky plumes, translucent veils and fine threads hanging weightless on plain white or black.",
+    "avoid": null,
+    "note": "Added 2026-12-30 (eight more styles, docs/spec/stylepick.md).",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 8,
+    "category": "photography/camera-technique",
+    "era": [
+      "2010s",
+      "2020s"
+    ],
+    "uses": [
+      "culture-arts",
+      "wellness-beauty",
+      "fashion-retail",
+      "technology"
     ],
     "complexity": 2
   }
