@@ -3,7 +3,7 @@
 import type { PdfDocument } from './document';
 import { readUtf16, readUtf8, withUtf16 } from './memory';
 
-export interface Metadata {
+interface Metadata {
   title: string;
   author: string;
   subject: string;
