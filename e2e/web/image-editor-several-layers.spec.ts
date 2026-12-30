@@ -81,3 +81,32 @@ test('Shift-click chooses two layers and one drag moves both', async ({ page }) 
   await expect.poll(() => colourAt(canvas, 0.65, 0.65)).toEqual(BLUE)
   await expect(chosen).toHaveCount(2)
 })
+
+test.describe('by touch', () => {
+  test.use({ hasTouch: true })
+  test('a held finger and a tap choose several layers', async ({ page }) => {
+    await page.goto('/#/new/image')
+    const root = await editor(page, 'image')
+    const layers = root.locator('[data-pe-layer]')
+    for (const count of [2, 3]) {
+      await page.keyboard.press('ControlOrMeta+Alt+Shift+n')
+      await expect(layers).toHaveCount(count)
+    }
+    const chosen = root.locator('[data-pe-layer][aria-selected="true"]')
+    const name = (i: number) => root.locator(`[data-pe-layer="${i}"] .pe-layer-name`)
+    await expect(chosen).toHaveCount(1)
+    const cdp = await page.context().newCDPSession(page)
+    const box = (await name(1).boundingBox())!
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }],
+    })
+    await expect(chosen).toHaveCount(2)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await name(0).tap()
+    await expect(chosen).toHaveCount(3)
+    await name(2).tap()
+    await expect(chosen).toHaveCount(2)
+    await expect(root.locator('[data-pe-layer="2"]')).toHaveAttribute('aria-selected', 'false')
+  })
+})

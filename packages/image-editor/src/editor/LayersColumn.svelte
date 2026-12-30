@@ -25,7 +25,7 @@
   import type { Key } from '../i18n'
   import { BLEND_MODES, type BlendMode, type Layer, type Pixels } from '../pixels'
   import { addPicture, newLayer } from './actions'
-  import { pickOf, rowKeys, type Pick } from '../layer-rows'
+  import { pickOf, rowKeys, rowTouch, type Pick } from '../layer-rows'
   import { enqueueLayer, enqueueLayers } from './command-queue.svelte'
   import { layersModel, selectLayer, setOpacity } from './commands'
   import { alphaMask } from '../selection'
@@ -166,6 +166,10 @@
       aria-multiselectable="true"
       aria-label={ed.t('layers')}
       {@attach rowKeys((index, pick) => choose(index, 'pixels', pick))}
+      {@attach rowTouch(
+        (index, pick) => choose(index, 'pixels', pick),
+        () => !!ed.doc.several,
+      )}
     >
       {#each ed.layersTopFirst as { layer, index } (layer.id)}
         {@const chosen = ed.several?.includes(layer) ?? index === ed.active}
@@ -454,6 +458,11 @@
   .pe-layers :global(:is(ul, .pe-full-layers) > li) {
     min-height: 38px;
     gap: 2px;
+  }
+  /* a finger holds a row to choose it: no callout, no selected text */
+  .pe-layers :global(:is(button.pe-layer-name, .pe-thumb)) {
+    -webkit-touch-callout: none;
+    user-select: none;
   }
   .pe-layers :global(.pe-thumb) {
     flex: none;

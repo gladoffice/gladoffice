@@ -24,7 +24,7 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import LayerName from '../LayerName.svelte'
   import { lateText } from '../late/strings.svelte'
-  import { pickOf, rowKeys, type Pick } from '../layer-rows'
+  import { pickOf, rowKeys, rowTouch, type Pick } from '../layer-rows'
   import { styled, type Layer } from '../pixels'
   import { layerThumb } from '../thumb'
   import type { ToolContext } from '../tools/context'
@@ -127,6 +127,10 @@
   aria-multiselectable="true"
   aria-label={ctx.t('layers')}
   {@attach rowKeys((index, pick) => onSelect(index, 'pixels', pick))}
+  {@attach rowTouch(
+    (index, pick) => onSelect(index, 'pixels', pick),
+    () => !!doc.several,
+  )}
   data-pe-full-layers
 >
   {#each rows as row (row.layer.id)}
