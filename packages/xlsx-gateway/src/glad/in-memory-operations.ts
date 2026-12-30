@@ -138,7 +138,7 @@ function copyRange(
               column,
             }),
           }
-        : { value: cell.value }
+        : { value: cell.value, error: cell.error }
       write(working, to.id, [address, to.cells[address] ?? { value: null }, after], changes, own)
     }
   return true
@@ -172,10 +172,10 @@ function removeDuplicates(
     const source = kept[offset]
     if (source === offset) return
     cells.forEach((before, column) => {
-      const value = source === undefined ? null : (rows[source]?.[column]?.value ?? null)
-      if (before.formula === undefined && before.value === value) return
+      const { value = null, error } = (source !== undefined && rows[source]?.[column]) || {}
+      if (before.formula === undefined && before.value === value && before.error === error) return
       const address = formatAddress(bounds.startRow + offset, bounds.startColumn + column)
-      write(working, sheet.id, [address, before, { value }], changes, own)
+      write(working, sheet.id, [address, before, { value, error }], changes, own)
     })
   })
 }

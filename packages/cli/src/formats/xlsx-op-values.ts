@@ -124,7 +124,11 @@ export async function withFormulaValues(
     if (gap || (result.isError && !errorsCount))
       return [`${address} (${gap ? 'not computed' : result.formatted})`]
     const plain = result.isError ? undefined : (result.number ?? result.boolean)
-    cells[address] = { ...cells[address], value: plain ?? (result.formatted || null) }
+    cells[address] = {
+      ...cells[address],
+      value: plain ?? (result.formatted || null),
+      error: result.isError || undefined,
+    }
     return []
   })
   if (unusable.length)

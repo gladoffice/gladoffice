@@ -241,7 +241,9 @@ answer "not available headless … use the GladOffice app".
   batch no longer counts (`A batch can move the cells of a table it deleted`).
 - **Paste Special** is `copyRange` with `paste` (`all` by default, `values`, `formulas`,
   `formats`) and `transpose`. In CLI and MCP, Paste All replaces the destination link with the
-  source link or clears it when absent (`copyRange Paste All replaces and clears links`). Values paste computed results, formulas paste formulas and
+  source link or clears it when absent (`copyRange Paste All replaces and clears links`). An error
+  typed as a value stays one where it lands, and a text that reads like it a text (`an error typed
+as a value stays an error where it is copied, moved or filled to, a text stays a text`). Values paste computed results, formulas paste formulas and
   constants, both keep the target's formats; formats reset the target's formats and lay the
   source's, keeping its contents: a formula stays, in the grid and in the saved file, and
   the selection and merges are left alone. Paste All also replaces the whole cell format,

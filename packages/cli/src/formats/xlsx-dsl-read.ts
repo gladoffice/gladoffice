@@ -6,7 +6,7 @@ import {
   parseRange,
   type RangeBounds,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import type { WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
+import type { CellState, WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import type {
   CellFormatPatch,
   FillPatch,
@@ -299,7 +299,7 @@ export function diffCells(
         column,
         writeValue: true,
         cell: a
-          ? { value: a.value, ...(a.formula ? { formula: a.formula } : {}) }
+          ? { value: a.value, error: a.error, ...(a.formula ? { formula: a.formula } : {}) }
           : { value: null },
       })
     }
@@ -307,13 +307,10 @@ export function diffCells(
   return out
 }
 
-function sameCell(
-  a: { value: unknown; formula?: string | undefined } | undefined,
-  b: { value: unknown; formula?: string | undefined } | undefined,
-): boolean {
+function sameCell(a: CellState | undefined, b: CellState | undefined): boolean {
   const av = a?.value ?? null
   const bv = b?.value ?? null
-  return av === bv && (a?.formula ?? null) === (b?.formula ?? null)
+  return av === bv && a?.error === b?.error && (a?.formula ?? null) === (b?.formula ?? null)
 }
 
 export function buildSheetPlan(
