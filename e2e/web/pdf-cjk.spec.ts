@@ -3,6 +3,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { extractPageText, pageTextObjectFonts } from '../../apps/pdf/src/engine/pdfium/text'
 import { fallbackFileApis, saveDownload } from './helpers'
+import { caretKey } from './helpers/keyboard'
 import { inspectPdf, openPdf, subsetPdf } from './pdf-helpers'
 
 // Route failures must reach the font loader rather than the shell service worker.
@@ -14,7 +15,7 @@ async function openForEditing(page: Page) {
   const run = frame.locator('[data-testid^="pdf-editor-run-"]').first()
   await expect(run).toContainText('quick brown fox')
   await run.click()
-  await page.keyboard.press('End')
+  await page.keyboard.press(caretKey('End'))
   return frame
 }
 

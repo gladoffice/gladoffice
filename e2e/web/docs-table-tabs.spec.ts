@@ -12,6 +12,7 @@ import {
   saveDownload,
 } from './helpers'
 import { clipboardCarriesHtml } from './helpers/clipboard'
+import { caretKey } from './helpers/keyboard'
 import { clickRibbonButton, openRibbonTab, revealRibbonControl } from './docs-ribbon-helpers'
 
 test.use(clipboardTestOptions)
@@ -205,7 +206,7 @@ test('a line typed in a nested table is a paragraph of its own, and the comment 
     .locator('.editor-scroll .tiptap table table')
     .getByText('Mine', { exact: true })
   await line.click()
-  await page.keyboard.press('End')
+  await page.keyboard.press(caretKey('End'))
   await page.keyboard.press('Enter')
   await page.keyboard.type('Typed')
   await expect(frame.locator('.editor-scroll .tiptap table table')).toContainText('Typed')

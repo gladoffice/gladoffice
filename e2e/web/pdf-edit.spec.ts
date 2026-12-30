@@ -9,6 +9,7 @@ import {
 } from '../../apps/pdf/src/engine/pdfium/text'
 import { buildClassicPdf, streamBody } from '../../apps/pdf/tests/engine/text/pdfFixtures'
 import { fallbackFileApis } from './helpers'
+import { caretKey } from './helpers/keyboard'
 import { renderedOverGreen } from './pdf-acceptance-helpers'
 import {
   dragPdf,
@@ -36,7 +37,7 @@ test('pdf edits existing text in place and saves', async ({ page }, info) => {
   const run = frame.locator('[data-testid^="pdf-editor-run-"]').first()
   await expect(run).toContainText('quick brown fox')
   await run.click()
-  await page.keyboard.press('End')
+  await page.keyboard.press(caretKey('End'))
   await page.keyboard.type(' the fox')
   await page.keyboard.press('Escape')
   await expect(page.locator('.tab[aria-selected="true"]')).toHaveClass(/dirty/)
@@ -95,7 +96,7 @@ test('pdf keeps two spot colours of a page apart after a text edit and a save', 
   const run = frame.getByTestId('edit-overlay-0').locator('[data-testid^="pdf-editor-run-"]')
   await expect(run).toHaveText('Hello')
   await run.click()
-  await page.keyboard.press('End')
+  await page.keyboard.press(caretKey('End'))
   await page.keyboard.type(' world')
   await expect(run).toHaveText('Hello world')
   await page.keyboard.press('Escape')
@@ -137,7 +138,7 @@ test('typing far down a long PDF goes on after Ctrl and the wheel change the zoo
   await frame.getByTestId('page-input').press('Enter')
   const run = frame.getByTestId('edit-overlay-29').locator('[data-testid^="pdf-editor-run-"]')
   await run.click()
-  await page.keyboard.press('End')
+  await page.keyboard.press(caretKey('End'))
   await page.keyboard.type(' one')
   await expect(run).toHaveText('Hello one')
   const width = async () => (await frame.getByTestId('page-29').boundingBox())!.width
@@ -161,7 +162,7 @@ test('a word an input method still composes is kept when its page scrolls away',
   await frame.getByTestId('tab-edit').click()
   const run = frame.getByTestId('edit-overlay-0').locator('[data-testid^="pdf-editor-run-"]')
   await run.click()
-  await page.keyboard.press('End')
+  await page.keyboard.press(caretKey('End'))
   const cdp = await page.context().newCDPSession(page)
   await cdp.send('Input.imeSetComposition', { text: 'xyz', selectionStart: 3, selectionEnd: 3 })
   await expect(run).toHaveText('Helloxyz')
