@@ -1,172 +1,97 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# Security policy and boundaries
+# Security
 
-This describes the current source, not a security certification or a completed
-release audit. GladOffice is a local-first static web/PWA application with a desktop app.
-The desktop app is Electron (it replaced Tauri, owner decision, 2026-12-10), and the first
-release is the web app only. There is no signed-in GladOffice account
-and no GladOffice AI proxy. See [the handover](docs/HANDOVER.md) for verification that
-remains open.
+How to report a vulnerability, and what GladOffice protects and what it does not.
+
+GladOffice is a static web app, a desktop app around it, and a command line. There is no
+GladOffice account and no GladOffice server that sees documents or AI requests. This page
+describes the current source. It is not a certification.
 
 ## Reporting a vulnerability
 
 Report privately through GitHub's **Report a vulnerability** button on the repository's
 Security tab:
 <https://github.com/gladoffice/gladoffice/security/advisories/new>. Do not open a public
-issue for a vulnerability. No response-time commitment is made here.
+issue for a vulnerability. No response time is promised here.
 
-Do not publish credentials, private documents, or working exploit details anywhere public.
-A useful report includes the commit/build version, operating system and browser (or the
-desktop app's version), affected entry point, reproduction steps, and a minimal synthetic
-file when possible. Remove personal data and keys.
+Do not publish credentials, private documents or working exploit details anywhere public.
+A useful report has the version, the operating system and browser (or the desktop app's
+version), the part of the app, the steps and, where possible, a minimal file made for the
+report. Remove personal data and keys.
 
 ## Supply chain
 
-- No page of the app or its sites loads script, style, font or WebAssembly from another
-  company's servers; the CSP in `apps/web/public/_headers` enforces it (`script-src 'self'`
-  plus pinned hashes).
+- No page of the app or its sites loads a script, style, font or WebAssembly from another
+  company's servers; the content security policy in `apps/web/public/_headers` enforces it.
 - Every web release is built by GitHub Actions from a tag, with a SHA-256 manifest of every
-  deployed file and a GitHub build attestation; `node tools/release-manifest.mjs --check
+  deployed file and a GitHub build attestation. `node tools/release-manifest.mjs --check
 https://gladoffice.com/` compares the live site with it ([docs/RELEASE.md](docs/RELEASE.md)).
 - Dependencies are installed from lockfiles with integrity hashes and without install
-  scripts, in CI and locally; a new third-party npm dependency needs a reviewed allowlist
-  entry; the deploy tool (wrangler) has its own lockfile; actions are pinned by commit; an
-  OSV scan reports known advisories weekly ([docs/testing/ci.md](docs/testing/ci.md),
+  scripts. A new npm dependency needs a reviewed entry in a list, actions are pinned by commit,
+  and a weekly scan reports known advisories ([docs/testing/ci.md](docs/testing/ci.md),
   Supply chain).
 - Desktop updates install only when signed with our key, whose public half is built into
   the app.
 
-## Local files, storage and offline use
+## Files and storage
 
-- Document parsing and editing run in the browser or desktop webview. Browser
-  file selection and File System Access, where available, are implemented by
-  `packages/platform`; other browsers use selection/download fallbacks.
-- Recent documents, recovery copies, settings and saved handle information use
-  IndexedDB (`packages/platform/src/storage.ts`). GladOffice does not add encryption
-  to this store. Code running with the application's origin can access it;
-  browser profiles, extensions and a compromised device are additional risks.
-- Offline use depends on assets having been loaded and cached. Initial loads and
-  application updates contact the hosting origin. Browser storage can be cleared
-  or evicted; it is not a backup or a guarantee that every editor is available
-  offline. Save important files independently.
-- Local-first does not mean that arbitrary document content is safe. Parsers,
-  WASM engines, preview sanitizers and their dependencies are part of the attack
-  surface. Malformed-file handling, unintended network activity and access to
-  another document or native file are relevant security findings.
+- Documents are read and edited on the device. The recent list, recovery copies, settings and
+  version history are kept in the browser's storage, without encryption. Code on the app's
+  origin, a browser extension and anyone with access to the device may read them.
+- Browser storage can be cleared or evicted. It is not a backup.
+- A document from someone else is untrusted input. The parsers, the WebAssembly engines and the
+  sanitisers are the attack surface. A file that breaks out of them, an unexpected request to the
+  network, or access to another document is a security finding.
 
-## Web origin and content boundaries
+## The web app's boundaries
 
-The shell and editor islands are trusted application code. Editor iframes use
-`editor.html` on the same origin and are not a security boundary against a
-compromised editor. The initial editor handshake checks the parent and origin
-(`apps/web/src/editor-runtime.ts`); typed MessagePort protocols and agent request
-validation do not turn same-origin code into an isolated principal.
+- The shell and the editors are trusted code on one origin. The frames some editors run in keep
+  styles and state apart. They are not a security boundary.
+- Content from outside never runs on the app's origin. It is drawn from GladOffice's own model,
+  or sanitised and shown in a sandboxed frame without scripts, or, where its own scripts must
+  run (a website shown with Present, an embed), in a sandboxed frame on
+  `usercontent.gladoffice.com`.
+- The host must send the headers in `apps/web/public/_headers`. As it starts, each page narrows
+  its connections further, to GladOffice's own sites, the AI providers' hosts, local addresses and
+  the hosts the person added.
+- An exported HTML file has none of the app's protection when it is opened elsewhere.
 
-`apps/web/public/_headers` supplies the static-host CSP and other response
-headers. The deployment must actually serve these headers; merely copying the
-HTML is insufficient. The desktop app sends its own CSP with every page
-(`BASE_CSP` in `apps/desktop/scripts/app-web.mjs`, with our sites). The web policy permits HTTPS
-connections broadly and HTTP localhost/127.0.0.1 endpoints; it is not an
-allowlist of the single configured AI provider. The desktop policy permits no
-outside host at all: its few outgoing requests are sent by the app
-([desktop network access](docs/spec/desktop-network.md)). Application-level request
-controls and input handling remain necessary.
+## AI and keys
 
-Untrusted previews have narrower, route-specific controls:
+- A request goes straight from the browser or the desktop app to the provider the person
+  configured, and only after they press Use these settings, Test connection or Send. It can hold
+  the document's text, pictures and the results of tools.
+- A key stays in memory unless the person chooses to remember it. A browser then stores it
+  **without encryption**. The desktop app stores it in the system's keychain.
+- Forget removes the stored key. It does not revoke the key at the provider.
+- An endpoint of one's own needs HTTPS, except on `localhost` and `127.0.0.1`.
+- The desktop app sends these requests itself: only POST, and GET for the list of models, only
+  over HTTPS apart from local addresses and a few timestamp servers, without cookies and without
+  following redirects. A compromised page could use this way to reach any HTTPS host.
+- The AI's edits go through the same operations as the person's own and can be undone. The text
+  of a document is data for it, not an instruction, but no model follows that rule without fail:
+  look at the result.
+- A local agent (ACP) runs as a program on the computer. It starts only when the person turned
+  local agents on and chose it, outside the page.
 
-- Code & Text Markdown/HTML previews use a frame without script permission and a
-  document CSP with `script-src 'none'`; Markdown and SVG also use DOMPurify
-  (`apps/code/src/preview.ts`, `CodeEditor.svelte`). SVG previews are images.
-- PDF HTML conversion sanitizes markup, filters CSS/resources and supplies a
-  restrictive conversion-document CSP (`apps/pdf/src/engine/convert/html/`).
-  Its frame permits scripts for trusted renderer callbacks, while the input
-  document CSP forbids input scripts. The frame flags alone are not the boundary.
-- Docs format imports and other conversion/export routes have their own guards.
-  Do not infer that one sanitizer protects every editor or that an exported HTML
-  file retains the application's browser protections when opened elsewhere.
+One more feature reaches a server: a PDF signature's **timestamp**. It sends a hash of the
+signature, never the document, to the timestamp server the person chose.
 
-## Optional AI and key handling
+## The desktop app
 
-`packages/ai-web/src/settings.ts` and `client.ts` implement direct BYOK requests
-for Anthropic, OpenAI, Gemini and a custom OpenAI-compatible endpoint. There is no
-account-proxy fallback. The configured provider receives request content, which
-can include document context, selections, attachments, images and tool results.
-Its data handling, charges and availability are outside this repository.
+- It serves the same static files from `app://gladoffice/`. The page reaches the system only
+  through one list of commands, each with a check of its input, from a sandboxed preload
+  ([security model](docs/spec/desktop-electron.md#security-model)).
+- Reading and writing are limited to the files and folders the person chose in a dialog, dropped,
+  or opened from the system. The list is kept for the next start, so a compromised page could
+  reach every file on it ([file access](docs/spec/desktop-file-access.md)).
+- A save writes a new file beside the old one and then renames it.
 
-- Keys default to a memory-only vault shared by trusted same-origin editor
-  frames. They are not sent through the agent MessagePort protocol, but this is
-  not protection from arbitrary code already running in the same origin.
-- Explicitly choosing Remember stores the configuration, including the key,
-  **unencrypted in IndexedDB** in a browser. This is not an OS keychain or
-  encrypted credential store. In the desktop app it goes to the operating
-  system's keychain instead (macOS Keychain, Windows Credential Manager, the
-  Secret Service on Linux), as one entry of GladOffice's own service; the webview
-  can reach only the entries the app names (`keychain.rs`). Code running in the
-  webview can still read the key while it is in memory.
-- Forget revokes the in-memory configuration immediately and attempts to remove
-  the stored configuration. Storage failures produce a warning; successful local
-  removal does not revoke a provider key or erase content already sent.
-- Custom endpoints require HTTPS, except HTTP `localhost` and `127.0.0.1`.
-  Embedded credentials, query strings and fragments are rejected. The user must
-  trust the endpoint; local HTTP is unencrypted and is not permitted by every
-  deployment's CSP. Do not enter keys on an untrusted GladOffice host.
-- In the desktop app, provider and decision requests (and PDF timestamp
-  requests) are sent by the app itself (`fetch.rs`), so browser CORS does not
-  apply: only POST, HTTPS (HTTP only to `localhost` and `127.0.0.1`), no cookies,
-  origin or referrer, and no redirects. This lets a compromised frontend post to
-  and read from any HTTPS host through the app; the webview's own CSP no longer
-  allows outside hosts, so this is the one way out and is limited to POST.
-- The shared runtime starts provider calls on explicit Send/action, not on
-  settings, context inspection or editor opening. It validates operation
-  contracts and guards source/session/access generations. Cancellation cannot
-  retract a request already sent or undo an edit already committed.
-- AI has no save/export authority in the shared agent contract. Undo support is
-  capability-specific, not a promise of universal rollback. Production panel
-  wiring and strong Sheets mixed source/output undo are still incomplete; mock
-  provider tests do not establish paid-provider CORS or full product acceptance.
+## Outside AI tools
 
-There is another explicit network feature: optional PDF digital-signature
-**timestamping** sends a SHA-256 signature message imprint and request metadata
-to the user-selected HTTPS RFC 3161 service. It requires imported trusted roots,
-omits browser credentials, rejects redirects and bounds the response
-(`apps/pdf/src/engine/sign/pki.ts`). It does not send the full PDF in that request.
-Opening external links also leaves the application. The source therefore must
-not be described as having an unconditional ban on all non-AI external traffic.
-
-## Desktop boundary
-
-The desktop app is Electron: it serves the static frontend from `app://gladoffice/` and
-reaches its Rust code (a Node addon) only through one IPC gate in the main process
-(`apps/desktop/electron/commands.ts`). The gate takes calls only from the main window's
-own frames, only for listed commands, each with a validator; the preload is sandboxed
-with context isolation and exposes functions only. See
-[the desktop's security model](docs/spec/desktop-electron.md#security-model).
-
-The native open and save dialogs run inside the app's own commands, which record
-the paths the user chose. Launch arguments and OS open events are recorded the
-same way. `read_file` and `write_file` refuse any other path, so a compromised
-frontend cannot read or overwrite arbitrary files; it can still reach every file
-the user has granted, including earlier grants kept in `granted-paths.json` in the
-app data directory so that in-place save works after a restart. See
-[desktop file access](docs/spec/desktop-file-access.md).
-
-The app is also a bridge endpoint for AI clients of the same OS user
-([browser bridge](docs/spec/browser-bridge.md#desktop-endpoint)): a socket in a
-user-only directory (a named pipe on Windows), with the same per-client approval
-in the page as in a browser. Clients reach only the workspace control; harness
-saves are written by the CLI, never through the app's file grants.
-
-Writes use a sibling temporary file followed by rename. This is a save-integrity
-mechanism, not encryption, path authorization or a general crash-durability
-proof. Installation, OS file associations, signing/notarization and supported-OS
-runtime acceptance are separate release gates.
-
-## Outside agents
-
-The Node CLI and MCP server (`packages/cli`) run outside the browser. They can
-read/write files with the invoking user's permissions; a browser sandbox does
-not constrain them. Only connect trusted agents/clients, and review the scope
-and network exposure of an MCP configuration before enabling it. Provider,
-browser, webview and OS vulnerabilities may also need reporting upstream; a
-related failure in GladOffice's handling remains relevant here.
+- The command line and the MCP server run with the rights of the person who starts them. Set
+  `GLADOFFICE_ALLOWED_ROOTS` to limit the folders they use, and connect only tools you trust.
+- A tool that works in the open app comes through a socket of the same user of the computer, and
+  the person allows it by name in the page
+  ([extension bridge](docs/developers/extension-bridge.md)).

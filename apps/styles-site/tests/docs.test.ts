@@ -6,7 +6,13 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import en from '../src/docs/i18n/en'
-import { FORMAT_SOURCES, parseHelp, typeOf, type DocsData } from '../src/docs/lib/data'
+import {
+  DEVELOPER_SOURCES,
+  FORMAT_SOURCES,
+  parseHelp,
+  typeOf,
+  type DocsData,
+} from '../src/docs/lib/data'
 import { docsPathOf, specPathOf } from '../src/docs/lib/links'
 import { codeBlocks, markdownUnits, renderMarkdown } from '../src/docs/lib/markdown'
 import { docsPages, linkFor, renderPage, samples } from '../src/docs/lib/model'
@@ -30,6 +36,9 @@ const data: DocsData = {
   chrome: { theme: '', script: '', bars: {} },
   readme: read('docs/format/README.md'),
   changelog: read('docs/format/CHANGELOG.md'),
+  developers: Object.fromEntries(
+    Object.entries(DEVELOPER_SOURCES).map(([id, path]) => [id, read(path)]),
+  ),
   formats: FORMAT_SOURCES.map((f) => ({
     id: f.id,
     markdown: read(f.markdown),
@@ -102,12 +111,33 @@ describe('developer docs', () => {
       'ai-guide',
       'ai-guide/design',
       'ai-guide/check',
+      'extension-bridge',
+      'exported-sites',
+      'npm-packages',
+      'architecture',
+      'contributing',
+      'security',
+      'assets',
     ])
     expect(docsPathOf('', 'en')).toBe('/docs')
     expect(docsPathOf('cli', 'en')).toBe('/docs/cli')
     // the language first, as on the Help and style sites (owner, 2026-12-01)
     expect(docsPathOf('cli', 'de')).toBe('/de/docs/cli')
     expect(docsPathOf('', 'zh-TW')).toBe('/zh-TW/docs')
+    // each page for developers has its title and its line from its source, on the home too
+    const home = renderPage(
+      pages[0]!,
+      data,
+      {
+        lang: 'de',
+        s: en,
+        translate: translator(pages[0]!, 'de', {
+          de: { contributing: { [unitId('# Contributing')]: '# Mitmachen' } },
+        }),
+      },
+      pages,
+    ).html
+    expect(home).toContain('<a href="/de/docs/contributing"><b>Mitmachen</b><span>How to report')
     // a Help format page of an own format links its specification
     expect(specPathOf('glad')).toBe('/docs/file-formats/glad')
     expect(specPathOf('docx')).toBeUndefined()
@@ -134,6 +164,9 @@ describe('developer docs', () => {
       href: 'https://github.com/gladoffice/gladoffice/blob/main/docs/spec/editors/design.md',
       external: true,
     })
+    expect(linkFor('docs/developers/assets.md', 'en')('../../SECURITY.md').href).toBe(
+      '/docs/security',
+    )
     expect(link('https://gladoffice.com/agents.md')).toEqual({
       href: '/agents.md',
       external: false,
