@@ -15636,7 +15636,8 @@
           "angle": {
             "maximum": 90,
             "minimum": -90,
-            "type": "number"
+            "type": "number",
+            "unit": "degrees"
           },
           "cellSize": {
             "maximum": 100,
