@@ -1954,6 +1954,26 @@ decision: the md/html/txt → pdf layout page, about 570 KB. 22.5 MB since 2026-
 brush engine; measured 20.6 MB since 2026-12-24, without the image editor. Further growth must first find
 savings, not another raise).
 
+##### Word and Excel pages without a browser (design only, 2026-12-30)
+
+What holds today: `convert --to pdf` and `render` of a `.docx` or `.xlsx` work offline and
+without the app, but need a Chrome, Chromium or Edge on the computer; without one they answer
+`unavailable` with the way to install it. What is missing is only a computer with no browser,
+such as a small container. Three ways, none built:
+
+| Way                                                                              | What it takes                                                                                                                                                                 | Size for the user                                           | Same pages as the app                                                       | Work (agent time, estimated) |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------- |
+| A. `gladoffice setup --browser` fetches Chrome's headless shell once, when asked | a pinned version and checksum per system, a folder the browser search also looks in, removal                                                                                  | 262 to 282 MB unpacked on Linux; nothing in the npm package | yes, the same code                                                          | about half a day             |
+| B. The CLI lays pages out itself in Node                                         | line breaking, tables, floats, notes and shaping with the bundled fonts for Word; cell text, charts and drawings for Excel; both today measured from the browser's own layout | a few MB more                                               | no: a second layout engine, which would differ from the app at every change | weeks, and then for ever     |
+| C. LibreOffice when it is installed                                              | a call and a time limit                                                                                                                                                       | nothing                                                     | no: another program's pages, which `render` would show as ours              | an hour                      |
+
+**Choice: A, when somebody asks for it; not B or C.** `render` is how an agent checks its own
+work, so pages that differ from the app's are worse than a clear refusal. A is a download, which
+AGENTS.md allows the CLI today only for a picture the user named: it needs a decision first. It
+would never run by itself, only by that command, and the shell also needs system libraries that
+a bare container may lack (the error then names them). Until then a container image adds
+Chromium from its own packages and sets `CHROME_PATH`.
+
 #### SVG drawings (`exports/svg-routes.ts`; agent Alpha pack, 2026-11-18)
 
 Each `.svg` route runs `gladoffice svg export` with the same options (svg-editor.md,
