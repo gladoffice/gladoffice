@@ -17,12 +17,11 @@ vi.mock('../../src/glad/diagram-parts', async (original) => {
 })
 
 it('a document without old equations or SmartArt loads neither reader', async () => {
-  const before = loaded.length
   const doc = await parseDocx(
     await buildDocx({ bodyXml: '<w:p><w:r><w:t>Plain</w:t></w:r></w:p>' }),
   )
   expect(doc.blocks.length).toBeGreaterThan(0)
-  expect(loaded.slice(before)).toEqual([])
+  expect(loaded).toEqual([])
 })
 
 it('the light ProgID check agrees with the reader, which bytes it cannot read leave null', async () => {

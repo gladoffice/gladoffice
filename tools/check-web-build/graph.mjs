@@ -73,9 +73,12 @@ export function slidesCssErrors(preload, sizeOf) {
 // The page's own Word parser and JSZip too: the parse worker has its copy. A `?slice` of the
 // parser, its small helpers alone, may stay (apps/web/config/engine-slices.ts).
 const docsWholeEngine = /packages\/docx-engine\/src\/parse\.ts$|node_modules\/jszip\//
+const docxReaders =
+  /packages\/docx-engine\/src\/(?:metafile|tiff|mtef|glad\/diagram-parts)\.ts$|packages\/docx-engine\/src\/vendor\/emf-converter\/|node_modules\/utif2\//
 const docsOnUse = new RegExp(
   [
-    /packages\/docx-engine\/src\/(?:metafile|tiff|patch)\.ts$|packages\/docx-engine\/src\/vendor\/emf-converter\/|node_modules\/utif2\//,
+    docxReaders,
+    /packages\/docx-engine\/src\/patch\.ts$/,
     /apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab|SmartArtTab)\.svelte$/,
     /apps\/docs\/src\/web-svelte\/(?:Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog)\.svelte$/,
     /apps\/docs\/src\/web-svelte\/(?:PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasswordDialog|PageNumberFormat|PasteSpecial|StyleDialog|CropDialog|Ruler|NavigationPane|MarkdownTools|CommentsPanel|StylesPane|ComparePanel|AiAskPopover|InkOverlay|ContextMenu)\.svelte$/,
@@ -270,6 +273,11 @@ export function checkModuleGraph(report) {
         errors.push(`The SHA-256 code of a save entered Docs first open: ${id}`)
     }
   }
+  // the parse worker's own chunks count in the opening; it needs the parser, not the readers
+  for (const file of report.firstOpen?.docs ?? [])
+    for (const id of report.modules[`worker:${file}`] ?? [])
+      if (docxReaders.test(id.replaceAll('\\', '/')))
+        errors.push(`A part Docs loads on use entered its parse worker: ${id}`)
   for (const [chunk, modules] of Object.entries(report.modules)) {
     for (const id of modules) {
       if (banned.test(id)) errors.push(`${chunk} contains forbidden module ${id}`)

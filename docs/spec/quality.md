@@ -1022,8 +1022,9 @@ none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
     worker, for a document that has such equations or diagrams, and the SmartArt layout engine
     and node actions on the page, with the SmartArt Design tab, the Insert tab or the agent
     (2026-12-30). A reader that cannot be fetched leaves the equation's preview picture and the
-    diagram's drawing. The writer of
-    SmartArt loads with a save that needs it. All are kept for offline use (`docsWorkerParts`). Acceptance:
+    diagram's drawing. The writer of SmartArt loads with a save that needs it. All are kept for
+    offline use, the workers' copies and the page's (`docxReaders`,
+    `apps/web/src/kind-build-rules.ts`). Acceptance:
     `a document without old equations or SmartArt loads neither reader`
     (`packages/docx-engine/tests/glad/ole-equations.test.ts`);
   - the save plan and its cell writer load with `doc-bytes.ts` in `docs-text`, fetched while
