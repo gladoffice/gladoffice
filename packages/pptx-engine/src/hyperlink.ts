@@ -21,6 +21,7 @@ import { cleanupSupersededSlideResources } from './resource-cleanup'
 import { materializeSlide, patchedElementXml, patchSlideXml, type OpenedPptx } from './index'
 import { namedActionAttr, namedActionOf, type NamedAction } from './named-action'
 import { unescapeXml } from './notes'
+import { ownCNvPr } from './element-action'
 
 export const HYPERLINK_REL_TYPE =
   'http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink'
@@ -111,14 +112,22 @@ export function setElementLink(
 
   const previousXml = patchSlideXml(slide)
   const existingXml = patchedElementXml(el)
-  let xml = stripHlink(existingXml)
-  const extras = clickExtras(existingXml)
+  const own = ownCNvPr(existingXml)
+  if (!own) return null
+  const { open: cNvPr, inner, innerEnd } = own
+  const at = cNvPr.index + cNvPr[0].length
+  const rest = existingXml.slice(innerEnd)
+  let xml =
+    existingXml.slice(0, at) +
+    stripHlink(inner) +
+    (hasFallback(existingXml) ? stripHlink(rest) : rest)
+  const extras = clickExtras(inner)
   const close = extras.children ? `>${extras.children}</a:hlinkClick>` : '/>'
 
   if (target || extras.attrs || extras.children) {
     let hlink: string
     // The UI edits the target only; keep PowerPoint's ScreenTip unless the caller sets one
-    const tooltip = target?.tooltip ?? tooltipOf(/<a:hlinkClick\b[^>]*>/.exec(existingXml)?.[0])
+    const tooltip = target?.tooltip ?? tooltipOf(/<a:hlinkClick\b[^>]*>/.exec(inner)?.[0])
     const tip = (tooltip ? ` tooltip="${escapeXmlAttr(tooltip)}"` : '') + extras.attrs
     if (!target) {
       hlink = `<a:hlinkClick xmlns:r="${R_NS}" r:id="" action="${NO_ACTION}"${extras.attrs}${close}`
@@ -136,8 +145,6 @@ export function setElementLink(
       hlink = `<a:hlinkClick xmlns:r="${R_NS}" r:id="${rid}" action="${SLDJUMP_ACTION}"${tip}${close}`
     }
     // Insert into the first cNvPr (hlinkClick is cNvPr's first valid child)
-    const cNvPr = /<p:cNvPr\b((?:"[^"]*"|'[^']*'|[^"'>])*?)(\/?)>/.exec(xml)
-    if (!cNvPr) return null
     if (cNvPr[2] === '/') {
       // Self-closing → expand into a tag pair
       xml =
@@ -145,7 +152,6 @@ export function setElementLink(
         `<p:cNvPr${cNvPr[1]}>${hlink}</p:cNvPr>` +
         xml.slice(cNvPr.index + cNvPr[0].length)
     } else {
-      const at = cNvPr.index + cNvPr[0].length
       xml = xml.slice(0, at) + hlink + xml.slice(at)
     }
   }
@@ -277,9 +283,14 @@ export function getRunLinks(
   return out
 }
 
+/** PowerPoint's zooms keep their link on the fallback picture only. */
+const hasFallback = (xml: string) => /^\s*<mc:AlternateContent\b/.test(xml)
+
 /** Resolve the hlinkClick rId in an element fragment against the slide rels; null if none/unresolvable. */
 function resolveLinkInXml(opened: OpenedPptx, slide: Slide, xml: string): LinkTarget | null {
-  const tag = /<a:hlinkClick\b[^>]*>/.exec(xml)?.[0]
+  const own = (part: string) => /<a:hlinkClick\b[^>]*>/.exec(ownCNvPr(part)?.inner ?? '')?.[0]
+  const tag =
+    own(xml) ?? (hasFallback(xml) ? own(xml.slice(xml.lastIndexOf('<mc:Fallback'))) : null)
   return tag ? resolveHlinkTag(opened, slide, tag) : null
 }
 

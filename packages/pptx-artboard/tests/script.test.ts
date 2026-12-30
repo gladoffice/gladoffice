@@ -77,6 +77,27 @@ describe('slide number field', () => {
 })
 
 describe('links on text runs', () => {
+  it('a pasted text box keeps its own link and the separate link on here', async () => {
+    const original = createDocument({ width: 1920, height: 1080, name: 'Links' })
+    const help = 'https://example.com/help'
+    const home = 'https://example.com/home'
+    const box = createText({ text: 'Click here', x: 100, y: 100, width: 600, height: 80 })
+    box.paragraphs = [{ runs: [{ text: 'Click ' }, { text: 'here', href: help }] }]
+    original.pages[0]!.elements.push(box)
+    const { bytes } = await exportPptx(original)
+    const { doc, source } = await importPptx(bytes)
+    const snapshot = structuredClone(doc)
+    const page = doc.pages[0]!
+    const cut = page.elements.pop()!
+    page.elements.push({ ...cut, id: 'pasted', link: { url: home } })
+    const saved = await savePptxOnto(doc, { bytes, source, snapshot })
+    const back = (await importPptx(saved.bytes)).doc.pages[0]!.elements[0] as TextElement
+    expect(back.link).toEqual({ url: home })
+    expect(back.paragraphs![0]!.runs).toContainEqual(
+      expect.objectContaining({ text: 'here', href: help }),
+    )
+  })
+
   it('a run links to a web page or a slide, through PowerPoint and back', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Links' })
     doc.pages.push({ ...doc.pages[0]!, id: 'second', elements: [] })
