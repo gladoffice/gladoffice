@@ -9,6 +9,7 @@ import {
   planCellEditsToXlsx,
 } from '../src/gateway/xlsx-gateway'
 import { renameColumnsInFormula } from '../src/glad/table-headers'
+import { tablesAsCells } from '../src/glad/tables-as-cells'
 
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 const PACKAGE = 'http://schemas.openxmlformats.org/package/2006'
@@ -98,6 +99,55 @@ async function save(source: Buffer, edits: ReturnType<typeof edit>[], ops?: Ops)
       )?.[1],
   }
 }
+
+describe('a copy for .xls', () => {
+  it('names the cells where the workbook names a table, and no text that looks like one', async () => {
+    const zip = await JSZip.loadAsync(await book())
+    const path = 'xl/worksheets/sheet1.xml'
+    const formulas = [
+      'Sales[@Amount]',
+      '[@Tax]+Sales[[#This Row],[Item]:[Tax]]',
+      'Sales[#All]',
+      'Sales[[#Headers],[Tax]]',
+      'Sales[#Totals]',
+      'Sales[Gone]',
+      'Other[Amount]',
+      'COLUMNS(Sales)',
+    ]
+    const row = (r: number) =>
+      `<row r="${r}">${formulas.map((f, i) => `<c r="${'EFGHIJKL'[i]}${r}"><f>${f}</f></c>`).join('')}</row>`
+    const xml = await zip.file(path)!.async('string')
+    zip.file(path, xml.replace('</sheetData>', `${row(4)}</sheetData>`))
+    const copy = await JSZip.loadAsync(
+      await tablesAsCells(await zip.generateAsync({ type: 'uint8array' })),
+    )
+    const read = async (part: string) => (await copy.file(part)!.async('string')) ?? ''
+    const sheet = await read(path)
+    expect([...sheet.matchAll(/<f>([^<]*)</g)].map((match) => match[1])).toEqual([
+      '$B2*0.2',
+      '$B3*0.2',
+      '#VALUE!',
+      '[@Tax]+#VALUE!',
+      '$A$1:$C$3',
+      '$C$1',
+      '#REF!',
+      '#REF!',
+      'Other[Amount]',
+      'COLUMNS($A$2:$C$3)',
+    ])
+    expect(await read('xl/worksheets/sheet2.xml')).toContain(
+      '<f>SUM(Data!$B$2:$B$3)&amp;"Sales[Amount]"</f>',
+    )
+    expect(await read('xl/workbook.xml')).toContain('>SUM(Data!$B$2:$B$3)</definedName>')
+  })
+
+  it('stays the same bytes without a table', async () => {
+    const zip = await JSZip.loadAsync(await book())
+    zip.remove('xl/worksheets/_rels/sheet1.xml.rels')
+    const bytes = await zip.generateAsync({ type: 'uint8array' })
+    expect(await tablesAsCells(bytes)).toBe(bytes)
+  })
+})
 
 describe('table headers', () => {
   it('a renamed header renames the table column and every formula that names it', async () => {

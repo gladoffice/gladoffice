@@ -1407,7 +1407,11 @@ bare values` (`apps/sheets/tests/web-bridge.test.ts`).
       converter caution. The last two are listed only when the converter can write them
       here (asked once while the editor mounts, at most 5 s), so a build or page
       without it shows no chooser. Saving in one writes the xlsx as usual, then
-      converts it; each converter step keeps the save alive (`onProgress`). A workbook
+      converts it; each converter step keeps the save alive (`onProgress`). `.xls` has no
+      table references and LibreOffice writes `#N/A` for each, so in the copy that goes to the
+      converter they name their cells (`$A$2:$A$9`; `$A4` for this row). Acceptance (unit,
+      `packages/xlsx-gateway/tests/table-headers.test.ts`): `names the cells where the workbook
+names a table, and no text that looks like one`. A workbook
       saved as `.xls` or `.ods` keeps saving in that format, and so does the tab the
       shell reopens on the saved file, since that file opens as itself.
     - **Recovery.** Recovery copies hold what Save writes (the `.xls` or `.ods`,

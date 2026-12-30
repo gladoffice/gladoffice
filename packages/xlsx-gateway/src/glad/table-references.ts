@@ -109,6 +109,65 @@ export function tableRequest(asked: string): { parts: string[]; columns: string[
   }
 }
 
+/** The table's name alone, for its data. */
+const BARE_NAME =
+  /"[^"]*"|'(?:[^']|'')*'|\[(?:'[^]|[^[\]']|\[(?:'[^]|[^\]'])*\])*\]|(?<![\p{L}\p{N}_.\\!\]#])([\p{L}_\\][\p{L}\p{M}\p{N}_.\\]*)(?![\p{L}\p{M}\p{N}_.\\([!])/gu
+const LET_OR_LAMBDA = /(?<![\p{L}\p{N}_])(LET|LAMBDA)\s*\(/iu
+const LET_TOKENS =
+  /"[^"]*"|'(?:[^']|'')*'|\[(?:'[^]|[^[\]']|\[(?:'[^]|[^\]'])*\])*\]|[(){},]|(?<=([(,]?)\s*)([\p{L}_\\][\p{L}\p{M}\p{N}_.\\]*)(?=\s*([,(]?))/gu
+
+/** The names a `LET` or `LAMBDA` of the formula gives, in lower case: one may be spelled like a
+ *  table. Such a name is the whole of an argument, in a `LET` of every second one. */
+function variablesOf(formula: string): Set<string> {
+  const variables = new Set<string>()
+  if (!LET_OR_LAMBDA.test(formula)) return variables
+  const calls = [{ name: '', at: 0 }]
+  let called = ''
+  for (const [text, before, name, after] of formula.matchAll(LET_TOKENS)) {
+    const call = calls.at(-1)!
+    if (text === '(' || text === '{') calls.push({ name: called, at: 0 })
+    else if ((text === ')' || text === '}') && calls.length > 1) calls.pop()
+    else if (text === ',') call.at += 1
+    else if (name && before && after === ',')
+      if (call.name === 'LAMBDA' || (call.name === 'LET' && call.at % 2 === 0))
+        variables.add(name.toLowerCase())
+    called = name && after === '(' ? name.toUpperCase().replace(/^_XLFN\./, '') : ''
+  }
+  return variables
+}
+/** The formula with `Items[]` for a table's name alone. */
+export function withBrackets(formula: string, isTable: (name: string) => boolean): string {
+  const variables = variablesOf(formula)
+  return formula.replace(BARE_NAME, (match, name?: string) =>
+    name && isTable(name) && !variables.has(name.toLowerCase()) ? `${name}[]` : match,
+  )
+}
+
+/** The cells these parts of a table stand for, in these columns or in all of them: undefined for a
+ *  part Excel does not have, null where the table has no such row. */
+export function tableArea(
+  { area, headers, totals }: { area: Area; headers: number; totals: number },
+  parts: readonly string[],
+  columns: readonly number[],
+): Area | null | undefined {
+  const [first, last] = [area.startRow + headers, area.endRow - totals]
+  const rows = (parts.length > 0 ? parts : ['#data']).map(
+    (part) =>
+      ({
+        '#all': [area.startRow, area.endRow],
+        '#data': [first, last],
+        '#headers': [area.startRow, first - 1],
+        '#totals': [last + 1, area.endRow],
+      })[part],
+  )
+  if (rows.includes(undefined)) return undefined
+  const across = columns.length > 0 ? columns : [area.startColumn, area.endColumn]
+  const startRow = Math.min(...rows.map((row) => row![0]!))
+  const endRow = Math.max(...rows.map((row) => row![1]!))
+  if (startRow > endRow) return null
+  return { startRow, endRow, startColumn: Math.min(...across), endColumn: Math.max(...across) }
+}
+
 /** `Items[@Cost]` is how a person writes it; a file with it is damaged for Excel. */
 export const withStoredRows = (formula: string): string =>
   editTableReferences(formula, (table, asked) => {

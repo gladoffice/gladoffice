@@ -921,8 +921,14 @@ export async function createSheetsBridge(
               ...(switchToXlsx ? { saveAsFormat: 'xlsx' } : {}),
             }
           : file
+      const source =
+        target === 'xls'
+          ? await (
+              await import('@gladoffice/xlsx-gateway/glad/tables-as-cells')
+            ).tablesAsCells(file.bytes)
+          : file.bytes
       const bytes = await convertWith(
-        file.bytes,
+        source,
         'xlsx',
         target,
         !options?.background,

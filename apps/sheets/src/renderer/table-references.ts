@@ -8,7 +8,12 @@ import { shiftCellArea } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { areaText, type Area } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { isCellMove } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { formatSheetQualifier } from '@gladoffice/xlsx-gateway/glad/sheet-references'
-import { editTableReferences, tableRequest } from '@gladoffice/xlsx-gateway/glad/table-references'
+import {
+  editTableReferences,
+  tableArea,
+  tableRequest,
+  withBrackets,
+} from '@gladoffice/xlsx-gateway/glad/table-references'
 import { START_MUTATION } from './calc-options'
 import { resolveDuplicateSource, type EditJournal } from './edit-journal'
 import { timeOf } from './edit-journal-moves'
@@ -17,7 +22,7 @@ import { engineChanged } from './formula-parser'
 import { nameNow } from './moved-file-state'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
-type TableNow = ReturnType<typeof tablesNow>[number]
+export type TableNow = ReturnType<typeof tablesNow>[number]
 /** The column of the sheet a name stands for; null when it is deleted. */
 type Column = readonly [name: string, at: number | null]
 type EngineTable = TableNow & {
@@ -161,39 +166,6 @@ export const TABLE_ROWS = 'GladofficeRows'
 const rowsOf = (table: string) =>
   TABLE_ROWS + Array.from(table.toLowerCase(), (letter) => letter.codePointAt(0)!).join('x')
 
-/** The table's name alone, for its data. */
-const BARE_NAME =
-  /"[^"]*"|'(?:[^']|'')*'|\[(?:'[^]|[^[\]']|\[(?:'[^]|[^\]'])*\])*\]|(?<![\p{L}\p{N}_.\\!\]#])([\p{L}_\\][\p{L}\p{M}\p{N}_.\\]*)(?![\p{L}\p{M}\p{N}_.\\([!])/gu
-const LET_OR_LAMBDA = /(?<![\p{L}\p{N}_])(LET|LAMBDA)\s*\(/iu
-const LET_TOKENS =
-  /"[^"]*"|'(?:[^']|'')*'|\[(?:'[^]|[^[\]']|\[(?:'[^]|[^\]'])*\])*\]|[(){},]|(?<=([(,]?)\s*)([\p{L}_\\][\p{L}\p{M}\p{N}_.\\]*)(?=\s*([,(]?))/gu
-
-/** The names a `LET` or `LAMBDA` of the formula gives, in lower case: one may be spelled like a
- *  table. Such a name is the whole of an argument, in a `LET` of every second one. */
-function variablesOf(formula: string): Set<string> {
-  const variables = new Set<string>()
-  if (!LET_OR_LAMBDA.test(formula)) return variables
-  const calls = [{ name: '', at: 0 }]
-  let called = ''
-  for (const [text, before, name, after] of formula.matchAll(LET_TOKENS)) {
-    const call = calls.at(-1)!
-    if (text === '(' || text === '{') calls.push({ name: called, at: 0 })
-    else if ((text === ')' || text === '}') && calls.length > 1) calls.pop()
-    else if (text === ',') call.at += 1
-    else if (name && before && after === ',')
-      if (call.name === 'LAMBDA' || (call.name === 'LET' && call.at % 2 === 0))
-        variables.add(name.toLowerCase())
-    called = name && after === '(' ? name.toUpperCase().replace(/^_XLFN\./, '') : ''
-  }
-  return variables
-}
-/** The formula with `Items[]` for a table's name alone. */
-function withBrackets(formula: string, isTable: (name: string) => boolean): string {
-  const variables = variablesOf(formula)
-  return formula.replace(BARE_NAME, (match, name?: string) =>
-    name && isTable(name) && !variables.has(name.toLowerCase()) ? `${name}[]` : match,
-  )
-}
 const EVERY_COLUMN = new Map(Array.from({ length: 16_384 }, (_, at) => [`c${at}`, at]))
 
 /** The formula with the cells its table references stand for; `used` gets the tables. */
@@ -215,29 +187,15 @@ export function expandTables(
     const columns = asks.length > 0 ? asks : [area.startColumn, area.endColumn]
     const [startColumn, endColumn] = [Math.min(...columns), Math.max(...columns)]
     const [first, last] = [area.startRow + table.headers, area.endRow - table.totals]
-    const cellsOf = (startRow: number, endRow: number) => {
-      const cells = areaText({ startRow, endRow, startColumn, endColumn })
-      return `${formatSheetQualifier(sheet)}!${cells.replace(/[A-Z]+|\d+/g, '$$$&')}`
-    }
+    const cellsOf = (cells: string) =>
+      `${formatSheetQualifier(sheet)}!${cells.replace(/[A-Z]+|\d+/g, '$$$&')}`
     if (parts.includes('#this row'))
       // the engine joins no row to a cell, but an INDEX, as in a running total
       return isEnd && startColumn === endColumn && first < last
-        ? `INDEX(${cellsOf(first, last)},ROW()-${first})`
+        ? `INDEX(${cellsOf(areaText({ startRow: first, endRow: last, startColumn, endColumn }))},ROW()-${first})`
         : `${rowsOf(table.name)}[[#This Row],[c${startColumn}]:[c${endColumn}]]`
-    const rows = (parts.length > 0 ? parts : ['#data']).map(
-      (part) =>
-        ({
-          '#all': [area.startRow, area.endRow],
-          '#data': [first, last],
-          '#headers': [area.startRow, first - 1],
-          '#totals': [last + 1, area.endRow],
-        })[part],
-    )
-    if (rows.includes(undefined)) return undefined
-    const startRow = Math.min(...rows.map((row) => row![0]!))
-    const endRow = Math.max(...rows.map((row) => row![1]!))
-    if (startRow > endRow) return '#REF!'
-    return cellsOf(startRow, endRow)
+    const cells = tableArea({ area, headers: table.headers, totals: table.totals }, parts, columns)
+    return cells ? cellsOf(areaText(cells)) : cells === null ? '#REF!' : undefined
   })
 }
 
