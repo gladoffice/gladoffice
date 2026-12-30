@@ -30,6 +30,7 @@ import { applyShowFormulasView } from '../formula-view'
 import { createEditJournal } from '../edit-journal'
 import { t } from '../i18n/locale'
 import { readTables } from '../table-references'
+import { readPivotDefinitions } from '../sheet-pivots'
 import { resetCalculationMode } from '../calc-options'
 import type { SlicerUiState, TimelineUiState } from '../panel-models'
 import type { ChartEditData, ChartVectorRead, ShapeEditChanges } from '../WorkbookVisuals'
@@ -196,26 +197,7 @@ export function lazyWorkbookOpener(deps: LazyWorkbookOpenerDeps) {
       }
     }
     lazyWorkbookRef.current = state
-    // Pivot definitions load eagerly so refresh (a synchronous apply step)
-    // never waits on IPC. Best effort: a failed parse just disables refresh.
-    for (const sheet of selected.sheets) {
-      for (const pivot of sheet.pivotTables) {
-        if (pivot.cachePath === null) continue
-        void window.desktopApi
-          .readPivotDefinition({
-            sessionId: selected.sessionId,
-            path: pivot.path,
-            cachePath: pivot.cachePath,
-          })
-          .then((definition) => {
-            if (lazyWorkbookRef.current === state) {
-              state.pivotDefinitions.set(pivot.path, definition)
-              pivot.name = definition.name
-            }
-          })
-          .catch(() => undefined)
-      }
-    }
+    readPivotDefinitions(state)
     // Dev-only diagnosis hooks: e2e drivers dump journal state and dispatch
     // Univer commands (drag interactions are hard to synthesize over CDP).
     if (import.meta.env.DEV) {
