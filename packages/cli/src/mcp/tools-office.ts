@@ -107,6 +107,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         description: 'mp4/webm',
       },
       { key: 'no_sound', option: 'no-sound', kind: 'boolean', description: 'mp4/webm' },
+      { key: 'recording', kind: 'boolean', description: 'mp4/webm: the recorded talk' },
       { key: 'no_captions', option: 'no-captions', kind: 'boolean', description: 'video' },
       { key: 'srt', kind: 'boolean', description: 'mp4: also an .srt' },
       {

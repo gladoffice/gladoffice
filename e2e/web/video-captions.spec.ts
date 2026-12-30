@@ -4,7 +4,7 @@
 // with the captions burned in and an SRT file beside it.
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { createDocument, createPage, createShape } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument } from '../../packages/artboard/src/types'
 import { readSubtitles } from '@gladoffice/subtitles-core'
@@ -227,6 +227,8 @@ test.describe('video captions', () => {
     await saved
     const webm = downloads.find((p) => p.endsWith('.webm'))!
     const srt = downloads.find((p) => p.endsWith('.srt'))!
+    // a player loads a name that starts with the film's, on top of the burned captions
+    expect(basename(srt)).toMatch(/^subtitles-/)
     expect(readSubtitles(readFileSync(srt, 'utf8'))).toEqual([
       { start: 1000, end: 3000, text: 'Burned in' },
     ])

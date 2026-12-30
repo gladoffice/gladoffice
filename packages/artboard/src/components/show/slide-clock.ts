@@ -6,6 +6,7 @@ import { stopsOf } from '../../animation/slide-timeline'
 import type { Step, Timeline } from '../../animation/timeline'
 import { timedElements } from '../../animation/timeline-starts'
 import type { Page, SlideTimeline } from '../../types'
+import { ui } from '../uiState.svelte'
 import { syncStageMedia } from '../video/stage-media'
 
 /** where the slide stands: at `at` ms, moving on from there (`since`, performance.now) to `until`, or still */
@@ -25,6 +26,8 @@ export class SlideClock {
   /** the stop it plays to or waits at: the segment on show */
   #segment = 0
   #playing = false
+  /** the farthest it came, two to a segment: it plays, it stands at its stop */
+  #farthest = 0
   #timer: ReturnType<typeof setTimeout> | undefined
 
   /** `changed`: the slide goes on from, or stands at, another moment; `stopped`: at a stop */
@@ -47,6 +50,7 @@ export class SlideClock {
   }
   /** the slide's end, as going back to it shows it */
   finish() {
+    this.#farthest = 2 * this.#stops.length - 1
     this.#stop(this.#stops.length - 1)
   }
   /** on to the pause point while it plays, past it while it waits; false at the slide's end */
@@ -66,11 +70,19 @@ export class SlideClock {
     clearTimeout(this.#timer)
   }
 
+  /** a talk being recorded hears each stop and each start of the next segment, the first time only */
+  #tell() {
+    const step = 2 * this.#segment + (this.#playing ? 0 : 1)
+    if (step <= this.#farthest) return
+    this.#farthest = step
+    ui.talk?.click()
+  }
   #play(segment: number) {
     clearTimeout(this.#timer)
     const at = this.#stops[segment - 1] ?? 0
     this.#segment = segment
     this.#playing = true
+    this.#tell()
     const until = this.#stops[segment]!
     this.#timer = setTimeout(() => this.#stop(segment, true), until - at)
     this.#changed({ at, until, run: true, since: now() })
@@ -79,6 +91,7 @@ export class SlideClock {
     clearTimeout(this.#timer)
     this.#segment = segment
     this.#playing = false
+    this.#tell()
     // the slide's end does not stand still: its loops go on
     const last = segment === this.#stops.length - 1
     const at = this.#stops[segment]!

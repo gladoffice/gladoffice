@@ -12,14 +12,15 @@ newest entry of each format is the version GladOffice reads and writes.
 
 ### 6.1
 
-Two fields of a page (Beta), written as minor 1 only when a page has one; a file with neither is
-still written as 6.0. A reader of 6.0 opens a 6.1 file read-only, everything drawn in place, without
-them.
+Fields written as minor 1 only when a document has one; a file with none is still written as 6.0.
+A reader of 6.0 opens a 6.1 file read-only, everything drawn in place, without them.
 
-- `fold`: `{type, direction?, panels?, side?}`, the page as one side of a folded leaflet
+- A page's `fold`: `{type, direction?, panels?, side?}`, the page as one side of a folded leaflet
   ([glad.md](glad.md), Folded pages).
-- `timeline`: a slide that plays on a clock with pause points, and speaker notes for each segment
-  ([glad.md](glad.md), A slide's timeline).
+- A page's `timeline`: a slide that plays on a clock with pause points, and speaker notes for each
+  segment ([glad.md](glad.md), A slide's timeline).
+- A deck's `recording`: a talk that was recorded while presenting ([glad.md](glad.md), A recorded
+  talk).
 
 ### 6.0
 

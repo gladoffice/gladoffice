@@ -1190,6 +1190,17 @@ export default {
   'From beginning': '从头开始',
   'From current slide': '从当前幻灯片开始',
   'Next placeholder': '下一个占位符',
+  'Record…': 'Record…',
+  'Record the presentation': 'Record the presentation',
+  'Recorded: {time}': 'Recorded: {time}',
+  'Open as a video': 'Open as a video',
+  'None of the recorded slides is in this presentation any more.':
+    'None of the recorded slides is in this presentation any more.',
+  'Your voice, the slides and your clicks are recorded while you present, and kept in this presentation. Nothing leaves this device.':
+    'Your voice, the slides and your clicks are recorded while you present, and kept in this presentation. Nothing leaves this device.',
+  'Recording again replaces the recording.': 'Recording again replaces the recording.',
+  'The microphone stopped. What was recorded is kept.':
+    'The microphone stopped. What was recorded is kept.',
   'Custom slide show…': '自定义幻灯片放映…',
   'Custom Shows': '自定义放映',
   'Custom Show': '自定义放映',

@@ -9,6 +9,9 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { host } from '../host.svelte'
   import InkLayer from '../show/InkLayer.svelte'
+  import TalkMark from '../show/TalkMark.svelte'
+  import { clock } from '../show/clock'
+  import { ui } from '../uiState.svelte'
   import ShowToolButtons from '../show/ShowToolButtons.svelte'
   import ShowSlide from '../show/ShowSlide.svelte'
   import type { PresenterSession } from '../show/presenter-session.svelte'
@@ -40,10 +43,6 @@
   })
   const inView = (i: number) => (node: HTMLElement) => {
     if (i === session.segment) node.scrollIntoView?.({ block: 'nearest' })
-  }
-  const clock = (ms: number) => {
-    const s = Math.floor(ms / 1000)
-    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
   }
 
   $effect(() => {
@@ -93,6 +92,7 @@
       <button type="button" onclick={session.restartTimer} class="timer-btn"
         >{t('Restart timer')}</button
       >
+      {#if ui.talk}<TalkMark talk={ui.talk} />{/if}
       <span class="clock" aria-label={t('Time')} data-clock
         >{new Date(session.now).toLocaleTimeString(locale.current, {
           hour: '2-digit',

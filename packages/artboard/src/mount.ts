@@ -26,7 +26,7 @@ export type {
 } from './mount-context'
 import { setTheme } from './components/host.svelte'
 import { closeOverlays, missingPictures, toast } from './components/overlays.svelte'
-import { exportNotice, gladLossNotice, pptxLossNotice } from './export/pptx-notice'
+import { documentLosses, exportNotice, gladLossNotice, pptxLossNotice } from './export/pptx-notice'
 import { ui } from './components/uiState.svelte'
 import { hasMacros } from '@gladoffice/ooxml-repair/has-macros'
 import {
@@ -689,7 +689,8 @@ export async function mountEditor(
           unsaid = nothing()
           const [effects, books] = [[...said.effects], said.workbooks]
           const left = [...said.settings].map((s) => t(s))
-          const losses = pptxLossNotice(said.skipped, effects, books, left, false, said.pictures)
+          const without = documentLosses(deck, left)
+          const losses = pptxLossNotice(said.skipped, effects, books, without, false, said.pictures)
           if (losses) toast(losses)
         }
         if (format === 'ppt' || format === 'odp') {
@@ -929,7 +930,7 @@ export async function mountEditor(
         const left: string[] = []
         const made = await toPptx(pptxDocument(doc), left)
         const { effects, workbooks, flyThroughLosses = [], settings = [], scaled, pictures } = made
-        const without = [...flyThroughLosses, ...settings.map((s) => t(s))]
+        const without = documentLosses(doc, [...flyThroughLosses, ...settings.map((s) => t(s))])
         lossNotice = exportNotice(
           left,
           pptxLossNotice(made.skipped, effects, workbooks, without, scaled, pictures),

@@ -273,6 +273,7 @@ times its minified size).
 | `theme`       | no | a deck's theme: `colors` (the twelve PowerPoint slots `dk1` … `folHlink` as `#rrggbb`) and `fonts` (`major`, `minor`) |
 | `customShows` | no | named runs of slides: `{id, name, pages}` (page ids) |
 | `show`        | no | a deck's Set Up Slide Show settings: `{loop?: true}` (Loop until Esc: after the last slide the show starts again at the first) |
+| `recording`   | no | minor 1: a deck's recorded talk (A recorded talk, below) |
 | `audio`       | no | a video's sound clips, any number (Animation and time, below) |
 | `captions`    | no | a video's captions, at most 2000 cues (below) |
 | `film`        | no | a video's motion blur, grade and grain ([docs/spec/motion/film-post.md](../spec/motion/film-post.md)) |
@@ -326,6 +327,39 @@ writes `info` only when one of its fields is not empty, and leaves empty fields 
 value of the wrong shape is dropped, a string over its limit is cut, and `gladoffice design
 check` names each (`value_reset`), a key that is not one of the fields above included; an
 `info` that is not an object is dropped.
+
+### A recorded talk
+
+A deck presented once and kept (minor 1; [docs/spec/editors/design-slide-tools.md](../spec/editors/design-slide-tools.md),
+Record a talk). Every time in `recording` is ms on the recording's own clock, from 0 to `duration`:
+
+- `voice`: the speaker, a `media/<16 hex>.weba` (or other audio) entry; absent when none was kept.
+- `slides`: each slide as it came on show, in order of time, a slide as often as it was shown:
+  `{page, at, back?, zoom?, clicks?, on?}`. `page` is the page id (one no longer in the file is skipped by
+  a reader, the slide before it staying); `back: true` shows it finished,
+  `zoom: true` zooms it in (a followed zoom) instead of its own transition; `clicks` are the times its
+  click builds were played, in order (of a slide with a `timeline`, by turns when it came to a
+  pause point or its end and when a click played on, each the first time); `on` the clicks on elements that start effects of their own
+  (`clickOn`), `{at, id}`.
+- `screens`: when the screen was `black` or `white`: `{at, end, color}`.
+- `ink`: the pen's strokes, `{page, at, end, gone?, d}`: drawn from `at` to `end` along the SVG path
+  `d` (`M` and `L` only, in page px), shown whenever its slide is, until it was erased at `gone`.
+- `laser`: where the laser pointed, a list of trails of `[ms, x, y]` in page px on the slide shown
+  then; the dot moves evenly between two points and is off between two trails.
+
+```json
+"recording": {
+  "duration": 9200,
+  "voice": "media/5f0c1f4f3a0d9b21.weba",
+  "slides": [
+    { "page": "p1", "at": 0, "clicks": [2100, 4000] },
+    { "page": "p2", "at": 6300 }
+  ],
+  "screens": [{ "at": 8000, "end": 9200, "color": "black" }]
+}
+```
+
+A malformed `recording` is dropped whole.
 
 ### Pages
 
@@ -893,8 +927,8 @@ rule, the same for all four GladOffice formats, is in
   and extensions). Another major is refused too ("Not a valid .glad design file: schema is
   not 6"); nothing was released before schema 6.
 - A writer writes the lowest minor the file actually uses (README.md, Versions and
-  extensions): GladOffice writes `"minor": 1` only for a document with a page's `fold` or a slide's
-  `timeline`, the fields above minor 0, and leaves `minor` out of every other.
+  extensions): GladOffice writes `"minor": 1` only for a document with a page's `fold`, a slide's
+  `timeline` or a deck's `recording`, the fields above minor 0, and leaves `minor` out of every other.
 - A file of schema 6 and a higher minor opens: the reader drops the fields it does not
   know (except inside an element of an unknown type), at every level and inside `app`,
   says that the file was made by a newer GladOffice, and keeps the file read-only:

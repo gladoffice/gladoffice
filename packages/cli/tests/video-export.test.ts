@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { writeWav } from '@gladoffice/audio-core/wav'
 import { findBrowser } from '../src/formats/diagrams'
-import { run, tempDir } from './helpers'
+import { readGladFile, run, tempDir, writeGladFile } from './helpers'
 
 const REPO = resolve(__dirname, '../../..')
 const hasFfmpeg = ['ffprobe', 'ffmpeg'].every(
@@ -120,7 +120,7 @@ describe.skipIf(!findBrowser() || !hasFfmpeg)('convert --to mp4', () => {
     expect(report.checks.find((c) => c.name.startsWith('audio ('))?.detail).toBe(detail.audio_codec)
   }, 300_000)
 
-  it('--srt writes the captions beside the MP4', async () => {
+  it('--srt writes the captions beside the MP4 under a name players do not load', async () => {
     const { dir, file } = await clip()
     const out = join(dir, 'film.mp4')
     const r = await run(
@@ -141,15 +141,16 @@ describe.skipIf(!findBrowser() || !hasFfmpeg)('convert --to mp4', () => {
       { cwd: dir },
     )
     expect(r.code, r.stdout).toBe(0)
-    const srt = join(dir, 'film.srt')
+    const srt = join(dir, 'subtitles-film.srt')
     expect(r.json().detail).toMatchObject({ fps: 15, frames: 30, srt })
     expect(readFileSync(srt, 'utf8')).toBe('1\r\n00:00:00,200 --> 00:00:01,500\r\nA caption\r\n')
   }, 300_000)
 
   it('--srt keeps an existing captions file unless --force', async () => {
     const { dir, file } = await clip()
-    const srt = join(dir, 'film.srt')
+    const srt = join(dir, 'subtitles-film.srt')
     writeFileSync(srt, 'hand-edited')
+    writeFileSync(join(dir, 'film.srt'), 'of an earlier export')
     const args = ['convert', file, '--to', 'mp4', '--out', join(dir, 'film.mp4'), '--srt']
     const refused = await run([...args, '--json'], { cwd: dir })
     expect(refused.code).toBe(2)
@@ -159,6 +160,47 @@ describe.skipIf(!findBrowser() || !hasFfmpeg)('convert --to mp4', () => {
     const forced = await run([...args, '--resolution', '360', '--force', '--json'], { cwd: dir })
     expect(forced.code, forced.stdout).toBe(0)
     expect(readFileSync(srt, 'utf8')).toContain('A caption')
+    expect(forced.json().warnings).toContainEqual(
+      expect.objectContaining({ code: 'subtitle_file_beside' }),
+    )
+  }, 300_000)
+
+  it('--recording writes the recorded talk, and refuses a deck without one', async () => {
+    const { dir, file } = await clip()
+    const film = await readGladFile(file)
+    const deck = join(dir, 'talk.glad')
+    const [first] = film.pages
+    const doc = {
+      ...film,
+      kind: 'deck',
+      audio: undefined,
+      captions: undefined,
+      pages: [first, { ...first, id: 'two', elements: [] }],
+    }
+    await writeGladFile(deck, doc)
+    const out = join(dir, 'talk.mp4')
+    const args = ['convert', deck, '--to', 'mp4', '--out', out, '--resolution', '360']
+    args.push('--fps', '15', '--recording', '--json')
+    const refused = await run(args, { cwd: dir })
+    expect(refused.code).toBe(1)
+    expect(refused.stdout + refused.stderr).toContain('no recorded talk')
+
+    const some = await run([...args, '--pages', '1'], { cwd: dir })
+    expect([some.code, some.stdout + some.stderr]).toEqual([
+      1,
+      expect.stringContaining('leave --pages out'),
+    ])
+
+    const voice = `data:audio/wav;base64,${readFileSync(join(dir, 'tone.wav')).toString('base64')}`
+    const slides = [
+      { page: first.id, at: 0 },
+      { page: 'two', at: 1200 },
+    ]
+    await writeGladFile(deck, { ...doc, recording: { duration: 2000, voice, slides } })
+    const r = await run(args, { cwd: dir })
+    expect(r.code, r.stdout).toBe(0)
+    // the talk's two seconds, not five for each slide
+    expect(r.json().detail).toMatchObject({ duration_ms: 2000, frames: 30, audio_codec: 'aac' })
   }, 300_000)
 
   it('--no-sound writes a silent MP4', async () => {

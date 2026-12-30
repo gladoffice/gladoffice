@@ -1196,6 +1196,17 @@ export default {
   'From beginning': 'จากต้น',
   'From current slide': 'จากสไลด์ปัจจุบัน',
   'Next placeholder': 'พื้นที่ที่สำรองไว้ถัดไป',
+  'Record…': 'Record…',
+  'Record the presentation': 'Record the presentation',
+  'Recorded: {time}': 'Recorded: {time}',
+  'Open as a video': 'Open as a video',
+  'None of the recorded slides is in this presentation any more.':
+    'None of the recorded slides is in this presentation any more.',
+  'Your voice, the slides and your clicks are recorded while you present, and kept in this presentation. Nothing leaves this device.':
+    'Your voice, the slides and your clicks are recorded while you present, and kept in this presentation. Nothing leaves this device.',
+  'Recording again replaces the recording.': 'Recording again replaces the recording.',
+  'The microphone stopped. What was recorded is kept.':
+    'The microphone stopped. What was recorded is kept.',
   'Custom slide show…': 'การนำเสนอสไลด์แบบกำหนดเอง…',
   'Custom Shows': 'การนำเสนอแบบกำหนดเอง',
   'Custom Show': 'การนำเสนอแบบกำหนดเอง',

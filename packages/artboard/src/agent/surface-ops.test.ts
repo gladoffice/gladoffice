@@ -103,6 +103,7 @@ function deck(): ArtboardDocument {
     { id: 's1', name: 'One', start: doc.pages[0]!.id },
     { id: 's2', name: 'Two', start: 'p2' },
   ]
+  doc.recording = { duration: 1000, slides: [{ page: 'p2', at: 0 }] }
   return doc
 }
 
@@ -767,6 +768,11 @@ const CASES: [string, unknown[], () => void][] = [
     'setShowSettings',
     [{ op: 'setShowSettings', loop: true }],
     () => expect(doc().show).toEqual({ loop: true }),
+  ],
+  [
+    'removeRecording',
+    [{ op: 'removeRecording' }],
+    () => expect(doc()).not.toHaveProperty('recording'),
   ],
   [
     'arrange places elements in a row, a column and a grid inside a box',

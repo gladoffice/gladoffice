@@ -254,6 +254,10 @@ export function describeDesign(doc: ArtboardDocument, only?: number): DesignSumm
       : {}),
     // Set Up Slide Show (setShowSettings)
     ...(doc.show?.loop ? { show: { loop: true } } : {}),
+    // a recorded talk (removeRecording; its video: convert --recording)
+    ...(doc.recording
+      ? { recording: { duration: doc.recording.duration, slides: doc.recording.slides.length } }
+      : {}),
     ...Object.assign({}, ...loadedGroups(doc).map((g) => g.describe?.(doc, only) ?? {})),
   }
 }

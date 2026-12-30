@@ -40,7 +40,7 @@ import type { ImageFilters, ImageRecolor, ImageZoom, PictureLook } from './types
 export * from './types-image'
 import type { SketchFill } from './types-sketch'
 export * from './types-sketch'
-import type { CustomShow, ShowSettings, SlideTimeline } from './types-show'
+import type { CustomShow, ShowSettings, SlideTimeline, TalkRecording } from './types-show'
 import type { MapGroup } from './types-map'
 export type * from './types-map'
 export type * from './types-show'
@@ -1551,6 +1551,7 @@ export interface ArtboardDocument extends SiteDoc, Extensible, FontsDoc, InfoDoc
   customShows?: CustomShow[]
   /** a deck's Set Up Slide Show settings (design-slide-tools.md, Present button and its menu) */
   show?: ShowSettings
+  recording?: TalkRecording // a talk kept (design-slide-tools.md, Record a talk)
   kind?: DocKind
   /** a video's audio clips, any number (docs/spec/video.md, Audio tracks) */
   audio?: AudioClip[]
@@ -1574,8 +1575,7 @@ export interface ArtboardDocument extends SiteDoc, Extensible, FontsDoc, InfoDoc
   film?: FilmSettings
   /** shades made from colours (docs/spec/editors.md, Shades), at most 8 */
   ramps?: ColorRamp[]
-  /** both colour schemes by role (docs/spec/editors.md, Light and dark colours); absent:
-   * worked out from the document's own colours when needed */
+  /** both colour schemes by role (docs/spec/editors.md, Light and dark colours); absent: computed */
   colorScheme?: ColorScheme
   createdAt: number
   updatedAt: number

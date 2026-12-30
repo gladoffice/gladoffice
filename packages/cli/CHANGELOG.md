@@ -6,6 +6,7 @@
 
 ### Breaking
 
+- `convert … --srt` (MCP `srt`) writes `subtitles-<name>.srt` beside a video with burned captions (`detail.srt` names it): VLC and mpv loaded `<name>.srt` by itself and showed the captions twice. With `--no-captions` it is `<name>.srt` as before, for the player to load.
 - `sheet apply` (MCP `sheet_apply`): `moveRange` now cuts and pastes, including across sheets and onto overlapping cells. References follow the moved cells. Merged cells go with them; a move that would split a merge is refused. Use `copyRange` to shift relative references.
 - The CLI and MCP save a formula such as `=B2:B5*2` as a dynamic array so Excel shows every result. Use `=@B2:B5*2` for one value.
 - MCP `sheet_read`: `cols` is a string of column letters (`A,C,E:G`), as `--cols` takes; its schema asked for a number, so no call could use it.
@@ -65,6 +66,7 @@
 
 ### Added
 
+- `convert talk.glad --to mp4 --recording` (`webm` too; MCP `recording`) writes the talk recorded while presenting as a video: its voice, the slides and the builds when they were clicked. `design read` shows `recording: {duration, slides}`, and the op `removeRecording` deletes it.
 - SmartArt diagrams (docs/spec/smartart.md): `design apply` `addSmartArt` takes `levels` and ten layouts (`basic-list`, `vertical-bullet-list`, `basic-process`, `chevron-process`, `basic-cycle`, `org-chart`, `basic-pyramid`, `basic-matrix`, `basic-venn`, `radial`; `vertical-list` still works as the former name of `vertical-bullet-list`) and returns `nodes` and `texts`; the new `editSmartArt {id, action, node?, text?, child?, layout?, picture?}` adds, removes, promotes, demotes and moves nodes, sets their text and picture and changes the layout; `design read` shows a SmartArt group's `diagram`. A diagram exports to `.pptx` as real SmartArt; one a graphic frame cannot hold is written as its shapes, with the new warning `smartart_as_shapes`.
 - `docs apply` (MCP `docs_apply`): `insertSmartArt {layout, items, afterBlockIndex?}` and `editSmartArt {blockIndex, ops}` add and edit Word SmartArt, node pictures (PNG, JPEG or GIF `data:image` URLs) included; `docs read` lists a diagram's node ids.
 - `design apply` (MCP `design_apply`) `setSlideTimeline`: a deck's slide plays on a clock and waits for a click at each pause point, with speaker notes for each segment; `design read` gives a page's `timeline`. A `.glad` file with one is schema 6, minor 1. `convert` to pptx says so when a slide's timeline became clicks (`slide_timeline_as_clicks`).

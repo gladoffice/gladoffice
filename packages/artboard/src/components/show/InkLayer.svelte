@@ -1,5 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { ui } from '../uiState.svelte'
+  import { INK, LASER, LASER_OPACITY, inkWidth, laserRadius } from './ink-look'
   import type { ShowTools } from './tools.svelte'
 
   /**
@@ -38,6 +40,7 @@
     const p = at(e)
     // a line of no length: a tap leaves a dot
     drawing = `M${p.x} ${p.y} L${p.x} ${p.y}`
+    ui.talk?.penDown()
   }
   const move = (e: PointerEvent) => {
     if (tools.tool === 'laser') tools.laser = { page, ...at(e) }
@@ -51,7 +54,15 @@
     tools.addStroke(page, drawing)
     drawing = null
   }
-  const stroke = $derived(Math.max(3, width / 320))
+  const laser = $derived(tools.tool === 'laser' && tools.laser?.page === page ? tools.laser : null)
+
+  // a talk being recorded (design-slide-tools.md, Record a talk)
+  $effect(() => {
+    if (interactive) ui.talk?.strokes(page, tools.ink[page] ?? [])
+  })
+  $effect(() => {
+    if (interactive) ui.talk?.laser(laser)
+  })
 </script>
 
 <svg
@@ -81,20 +92,20 @@
       {d}
       data-ink-stroke
       fill="none"
-      stroke="var(--show-ink, #e81123)"
-      stroke-width={stroke}
+      stroke="var(--show-ink, {INK})"
+      stroke-width={inkWidth(width)}
       stroke-linecap="round"
       stroke-linejoin="round"
     />
   {/each}
-  {#if tools.tool === 'laser' && tools.laser?.page === page}
+  {#if laser}
     <circle
       data-laser
-      cx={tools.laser.x}
-      cy={tools.laser.y}
-      r={stroke * 2.2}
-      fill="var(--show-laser, #ff2020)"
-      opacity="0.9"
+      cx={laser.x}
+      cy={laser.y}
+      r={laserRadius(width)}
+      fill="var(--show-laser, {LASER})"
+      opacity={LASER_OPACITY}
     />
   {/if}
 </svg>

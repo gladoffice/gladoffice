@@ -258,6 +258,38 @@ describe('.glad schema 6 files', () => {
     expect(notes).toEqual(newNotes())
   })
 
+  it('a recorded talk survives a save and a malformed one is dropped', async () => {
+    const doc = deck(2)
+    const [a, b] = doc.pages.map((page) => page.id)
+    doc.recording = {
+      duration: 9200,
+      voice: 'data:audio/webm;base64,GkXfowEAAAAAAAAf',
+      slides: [
+        { page: a!, at: 0, clicks: [2100], on: [{ at: 3000, id: 'x' }] },
+        { page: b!, at: 6300 },
+        { page: a!, at: 7000, back: true },
+      ],
+      screens: [{ at: 8000, end: 9200, color: 'black' }],
+      ink: [{ page: a!, at: 100, end: 400, gone: 900, d: 'M10 20 L30 40' }],
+      laser: [
+        [
+          [1000, 10, 20],
+          [1100, 12, 20],
+        ],
+      ],
+    }
+    const bytes = await writeGlad(doc)
+    const document = JSON.parse(filesOf(bytes)['document.json']!)
+    // the voice is a file of its own, and the file says it needs the version that knows a talk
+    expect(document.recording.voice).toMatch(/^media\/[0-9a-f]{16}\.weba$/)
+    expect(document.minor).toBe(1)
+    const notes = newNotes()
+    expect((await readGlad(bytes, notes)).recording).toEqual(doc.recording)
+    expect(notes).toMatchObject({ resets: [], unknown: [] })
+    doc.recording.slides[1]!.at = 9300
+    expect(await readGlad(await writeGlad(doc))).not.toHaveProperty('recording')
+  })
+
   it('a newer minor opens with the fields it does not know dropped and says so', async () => {
     const shape = { id: 's', type: 'shape', x: 0, y: 0, width: 10, height: 10 }
     const newer = fileDoc(
@@ -277,6 +309,8 @@ describe('.glad schema 6 files', () => {
     )
     expect(doc.pages[0]!.elements).toHaveLength(1)
     expect(doc).not.toHaveProperty('minor')
+    // also for a caller that asks for no notes, as the CLI's conversions do
+    expect((await readGlad(packageOf(newer))).pages).toHaveLength(1)
     // the same unknown field in a file of this minor is refused
     await expect(readGlad(packageOf({ ...newer, minor: 0 }))).rejects.toThrow('unknown field')
     await expect(readGlad(packageOf({ ...newer, minor: -1 }))).rejects.toThrow('minor is not')

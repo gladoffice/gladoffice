@@ -409,7 +409,7 @@ describe('Design over MCP', () => {
       })
       expect(r.detail.audio_codec).toMatch(/^(aac|opus)$/)
       expect(readFileSync(mp4).subarray(4, 8).toString('latin1')).toBe('ftyp')
-      expect(readFileSync(join(dir, 'clip.srt'), 'utf8')).toContain('Hello')
+      expect(readFileSync(join(dir, 'subtitles-clip.srt'), 'utf8')).toContain('Hello')
     },
     180_000,
   )

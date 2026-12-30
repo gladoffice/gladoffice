@@ -3,6 +3,7 @@
 import type { Pen } from '../utils/ink'
 import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 import type { ArtboardDocument, TemplateMeta } from '../types'
+import type { TalkRecorder } from '../talk/recorder.svelte'
 import { NOTES, RAIL, shownSize, SIDE_PANEL } from './panels/paneSize'
 import { provideCanvasHost } from './canvas/host'
 /** Which editor dialogs / modes are open. Separate from the document store:
@@ -15,6 +16,8 @@ type EditorDialog =
   | 'bulk'
   | 'footer'
   | 'custom-shows'
+  /** Present menu › Record… (docs/spec/editors/design-slide-tools.md, Record a talk) */
+  | 'record-talk'
   | 'zoom-slide'
   | 'zoom-section'
   | 'equation'
@@ -68,6 +71,8 @@ class UiState {
   rehearse = $state(false)
   /** the custom show the running show plays (null: every slide) */
   customShow = $state<string | null>(null)
+  /** the talk the show records (design-slide-tools.md, Record a talk) */
+  talk = $state.raw<TalkRecorder | null>(null)
   /** Insert › Screen Recording under way: how to stop it */
   recording = $state.raw<{ stop(): void } | null>(null)
   /** presenter view: notes and the next slide here, the slides in an audience window */
@@ -179,6 +184,8 @@ class UiState {
   reset() {
     this.recording?.stop()
     this.recording = null
+    void this.talk?.finish()
+    this.talk = null
     this.dialog = null
     this.templateLibrary = null
     this.presenting = false

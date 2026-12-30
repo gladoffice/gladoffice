@@ -25,6 +25,7 @@ export const DOC_FIELDS: readonly string[] = [
   'name',
   'pages',
   'ramps',
+  'recording',
   'schema',
   'sections',
   'show',

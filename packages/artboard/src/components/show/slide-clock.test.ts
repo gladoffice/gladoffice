@@ -6,6 +6,7 @@ import { buildTimeline, type Step } from '../../animation/timeline'
 import { createMedia } from '../../media/media'
 import type { Page } from '../../types'
 import { createPage } from '../../utils/factory'
+import { ui } from '../uiState.svelte'
 import { SlideClock, playMoment, stepsFrom, type ClockMoment } from './slide-clock'
 
 const timeline = { length: 3000, segments: [{ start: 0 }, { start: 1000 }, { start: 2000 }] }
@@ -49,6 +50,29 @@ it('forward while it plays jumps to the pause point', () => {
   expect(seen.at(-1)).toEqual({ at: 1000, run: false })
   vi.advanceTimersByTime(60_000)
   expect(seen).toHaveLength(2)
+})
+
+it('a talk hears each stop and each start once, whatever is gone back to', () => {
+  const click = vi.fn()
+  ui.talk = { click } as never
+  clock.start()
+  expect(click).not.toHaveBeenCalled()
+  vi.advanceTimersByTime(1000)
+  expect(click).toHaveBeenCalledTimes(1)
+  clock.forward()
+  clock.forward()
+  expect(click).toHaveBeenCalledTimes(3)
+  clock.back()
+  clock.forward()
+  vi.advanceTimersByTime(1000)
+  expect(click).toHaveBeenCalledTimes(3)
+  clock.forward()
+  expect(click).toHaveBeenCalledTimes(4)
+  clock.finish()
+  clock.back()
+  clock.forward()
+  expect(click).toHaveBeenCalledTimes(4)
+  ui.talk = null
 })
 
 it('back shows the pause point before', () => {

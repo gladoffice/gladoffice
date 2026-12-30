@@ -40,6 +40,7 @@ import { AT_MAX, validIds, validParams } from '../animation/params'
 import { sanitizeEmbed } from '../embed/embed'
 import { sanitizeMap } from '../map/glad'
 import { foldProblem } from '../fold/check'
+import { sanitizeShow } from '../talk/recording'
 import { sanitizeSlot } from '../media/slot'
 import { sanitizeLiving } from '../animation/living'
 import { sanitizeModel3d } from '../model3d/glad'
@@ -475,10 +476,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
   if (raw.template !== undefined && (typeof raw.template !== 'string' || !raw.template))
     delete raw.template
   sanitizeMotion(raw)
-  // Set Up Slide Show: only `loop: true` (design-slide-tools.md, Present button and its menu)
-  if (raw.show !== undefined)
-    if ((raw.show as { loop?: unknown } | null)?.loop === true) raw.show = { loop: true }
-    else delete raw.show
+  sanitizeShow(raw)
   if (raw.defaultShape !== undefined) {
     if (!validDefaultShape(raw.defaultShape)) delete raw.defaultShape
     else
@@ -949,7 +947,8 @@ export function parseGladModel(raw: unknown, options: GladModelOptions = {}): Ar
   const d = raw as Record<string, unknown>
 
   // a newer minor's fields this version does not know are dropped (glad-strict.ts)
-  if (options.newer) options.notes?.ignored?.push(...dropStrays(d).map(where))
+  const strays = options.newer ? dropStrays(d) : []
+  options.notes?.ignored?.push(...strays.map(where))
   // another schema is refused whole; the model holds only its known fields (glad-strict.ts)
   checkSchemaAndFields(d, fail, where)
   // the fields the writer left out as defaults come back first (glad-defaults.ts)

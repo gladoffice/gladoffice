@@ -107,8 +107,9 @@ export function packageJson(fileShaped: Json): Map<string, string> {
   const pages = Array.isArray(fileShaped.pages) ? (fileShaped.pages as Json[]) : []
   const names = pageNames(pages.map((page) => page?.id))
   // the lowest minor the file uses (docs/format/README.md, Versions and extensions): 1 brought
-  // a page's `fold` and `timeline`
-  const minor = pages.some((page) => page?.fold !== undefined || page?.timeline) ? { minor: 1 } : {}
+  // a page's `fold` and `timeline`, and `recording`
+  const newer = pages.some((page) => page?.fold !== undefined || page?.timeline)
+  const minor = newer || fileShaped.recording !== undefined ? { minor: 1 } : {}
   const document = { ...fileShaped, ...minor, pages: names }
   const entries = new Map([['document.json', formatGladJson(document)]])
   pages.forEach((page, n) => entries.set(pagePath(names[n]!), formatGladJson(page)))
