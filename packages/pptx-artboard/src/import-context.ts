@@ -55,6 +55,7 @@ export interface PptxSource {
       comments?: Record<string, CommentRef>
     }
   >
+  cachedCharts?: Set<string>
   /** master pages by id: the master or layout part, and the shape ids there of each element and
    * of the children of its groups */
   masters?: Record<

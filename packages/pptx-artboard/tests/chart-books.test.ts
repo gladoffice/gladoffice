@@ -457,6 +457,45 @@ it('a chart of a layout is no element, so its part and its workbook stay', async
   for (const path of [`ppt/${chart}`, `ppt/${book}`]) expect(saved[path]).toEqual(zip[path])
 })
 
+it('undoing slide deletion keeps both cached charts without creating or reporting a workbook', async () => {
+  const opened = await openPptx(await createBlankPptx())
+  insertBlankSlide(opened, 0)
+  for (const index of [0, 1])
+    addChart(opened, index, {
+      kind: 'bar',
+      title: 'Sales',
+      categories: ['Q1'],
+      series: [{ name: 'North', values: [4.3] }],
+      offset,
+    })
+  const zip = unzipSync(await savePptx(opened))
+  for (const path of Object.keys(zip)) {
+    if (path.endsWith('.xlsx') || /^ppt\/charts\/_rels\/chart\d+\.xml\.rels$/.test(path))
+      delete zip[path]
+    if (/^ppt\/charts\/chart\d+\.xml$/.test(path))
+      zip[path] = strToU8(
+        strFromU8(zip[path]!).replace(
+          /<c:externalData\b[^>]*?(?:\/>|>[\s\S]*?<\/c:externalData>)/,
+          '',
+        ),
+      )
+  }
+  const { doc, base } = await open(zipSync(zip))
+  doc.pages.pop()
+  const first = await savePptxOnto(doc, base)
+  const saved = await savePptxOnto(base.snapshot, { ...first, snapshot: doc })
+  const back = await importPptx(saved.bytes)
+  expect(back.doc.pages.map((p) => chartsIn(p.elements)[0]?.chart.series[0]?.values)).toEqual([
+    [4.3],
+    [4.3],
+  ])
+  expect(Object.keys(unzipSync(saved.bytes)).filter((p) => p.endsWith('.xlsx'))).toEqual([])
+  expect(exportLosses(saved.notice).workbooks).toBe(0)
+  for (const [part, xml] of Object.entries(unzipSync(saved.bytes)))
+    if (/^ppt\/charts\/chart\d+\.xml$/.test(part))
+      expect(strFromU8(xml)).not.toContain('externalData')
+})
+
 it('undoing a slide deletion warns instead of borrowing a lookalike chart’s workbook', async () => {
   const opened = await openPptx(await createBlankPptx())
   insertBlankSlide(opened, 0)

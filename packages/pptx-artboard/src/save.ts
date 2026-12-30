@@ -133,13 +133,15 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   await loadModel3dFrames(opened)
   const layouts = new Set(listSlideLayouts(opened.archive).map((l) => l.path))
   const nameCopies = lostInCopies(opened, base, notice)
-  const books = chartBooks(opened, base)
+  const cachedCharts = new Set(base.source.cachedCharts)
+  const books = chartBooks(opened, base, cachedCharts)
   const copies = arrangeSlides(opened, doc, base, layouts, options.copied)
   // the slide size is the document's, whether or not any page changed with it
   if (doc.width !== base.snapshot.width || doc.height !== base.snapshot.height)
     writeSlideSize(opened, emu(doc.width), emu(doc.height))
   const before = new Map(base.snapshot.pages.map((p) => [p.id, p]))
   const source: PptxSource = { pages: {}, startupShow: base.source.startupShow }
+  if (cachedCharts.size) source.cachedCharts = cachedCharts
   // The original has no link to a page it has not got: one that is there now (its deletion
   // undone after a save) makes the element differ, one that is in neither does not.
   const inOriginal = new Set(before.keys())
