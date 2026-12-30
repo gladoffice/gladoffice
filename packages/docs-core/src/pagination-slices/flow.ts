@@ -170,7 +170,6 @@ export function computeSectionedSlicesF2(
     const blockH = block.height - heightOf(notes)
     // a table above may push a floating block down, not the text beside it
     const top = block.floated ? Math.min(block.top, flow.textTop(bi)) : block.top
-    if (!block.floated && blocks[bi - 1]?.floated) flow.goOn(bi)
 
     // section change
     const bSection = block.section ?? s.section
@@ -202,10 +201,7 @@ export function computeSectionedSlicesF2(
       // holding the previous section's float) takes it over
       if (
         g.forceBreak &&
-        (markTurn ||
-          top > s.pageStart ||
-          flow.holdsFloat() ||
-          emptySectionClaimsPage(bSection))
+        (markTurn || top > s.pageStart || flow.holdsFloat() || emptySectionClaimsPage(bSection))
       ) {
         startPage(top)
       } else if (blank() && !claimed && !flow.holdsFloat()) {
@@ -228,14 +224,8 @@ export function computeSectionedSlicesF2(
         // page (prod100r3/45 lost its whole first page to a 2-line region) —
         // natural overflow still yields a full first-column segment.
         const balancedH = tryBalanceRegion(bi, top)
-        const { entries, height } = flow.lastRegion()
-        const tallest = Math.max(
-          ...entries.map(
-            ({ y, repeatHeader }, i) =>
-              (entries[i + 1]?.y ?? top) - y + (repeatHeader?.height ?? 0),
-          ),
-        )
-        const bottom = s.regionTop + (balancedH ?? Math.min(Math.max(tallest, 0), height))
+        const { height } = flow.lastRegion()
+        const bottom = s.regionTop + (balancedH ?? Math.min(Math.max(s.deepest, s.used), height))
         flow.closeRegion(bottom)
         s.used = 0
         if (room() < 1 || s.waiting.length > 0) {
@@ -294,7 +284,7 @@ export function computeSectionedSlicesF2(
         flow.startPage(y, s.section, headerH, headerTop)
       else newColumn(y, headerH, headerTop)
     }
-    const col: Column = { room, fits, place, stuck, fresh, turn, keep: flow.keep, moves: flow.moves }
+    const col: Column = { room, fits, place, stuck, fresh, turn, keep: flow.keep }
     const vertical = !!geomOf(s.section).vertical
 
     // page-relative top-and-bottom drawing: the float inside the anchor
@@ -392,11 +382,7 @@ export function computeSectionedSlicesF2(
     // table's own top holds the whole table in its content box
     if (block.liftPx) {
       if (s.touched) s.used -= block.liftPx
-      else if (
-        blank() &&
-        block.top < s.pageStart &&
-        block.top + block.liftPx >= s.pageStart
-      ) {
+      else if (blank() && block.top < s.pageStart && block.top + block.liftPx >= s.pageStart) {
         // the same window applyLiftTops opens: the hang is at most the lift
         const hang = s.pageStart - block.top
         s.used -= Math.min(hang, geomOf(s.section).topPx ?? hang)
@@ -454,7 +440,7 @@ export function computeSectionedSlicesF2(
 
     // ── Paragraph line-level placement ────────────────────────────────────
     const { lineBoxes, spaceAfterPx = 0 } = block
-    const placeParagraph = () => {
+    const placeParagraph = (): boolean => {
       // The first of consecutive empty paragraphs needs its full box above the notes.
       if (
         s.notesPx > 0 &&
@@ -466,94 +452,111 @@ export function computeSectionedSlicesF2(
         !fits(block.height)
       )
         turn(block.top)
-      placePara(col, block, bi, () => colView(block), s.colCount > 1, startPage, (y) => {
-        s.regionBroke = true
-        newColumn(y)
-      })
-      breaksAfter(block)
+      const turned = placePara(
+        col,
+        block,
+        bi,
+        () => colView(block),
+        s.colCount > 1,
+        startPage,
+        (y) => {
+          s.regionBroke = true
+          newColumn(y)
+        },
+      )
+      if (!turned) breaksAfter(block)
+      return turned
     }
 
-    // keepNext chain (a keepNext on the document's last block has no anchor — plain placement)
-    // checked before keepLines: Word heading styles carry both, and the chain decides the page push
-    // what a page's end left of a chain that no page holds is a chain of its own
-    const chainHead = chainStart[bi] === bi || !s.touched
-    if (block.keepNext && !innerBroken(block) && chainHead && bi < blocks.length - 1) {
-      const { chainEnd, lastIdx, chainH, kept, tailLead, anchorNeedH, anchorNotesPx, anchorBlock } =
-        chainDemand(blocks, bi, (section) => !!geomOf(section).forceBreak, fresh)
-      // the keepNext blocks after a cut form their own chain
-      if (lastIdx + 1 < chainEnd) chainStart.fill(lastIdx + 1, lastIdx + 1, chainEnd + 1)
-      // whichever line ends the kept stack (anchor demand, else the chain tail)
-      // may spill its leading; every guard below measures the stack that way
-      const anchorLead =
-        !anchorBlock?.tableRows?.length && anchorBlock?.oversizeLineH === undefined
-          ? (anchorBlock?.lineLeadPx ?? 0)
-          : 0
-      const ownH = chainH - tailLead
-      const ownNotesPx = leastOf(kept)
-      // the chain + anchor demand must share a page (keepNext semantics); if it doesn't fit,
-      // push the whole chain to the next page (Word behavior; corpus 04 evidence: section 3.2
-      // chain pushed). When no page can hold both, the constraint is dropped, but the chain
-      // blocks still place whole (a heading must not be cut). A footnote cut above the anchor
-      // would fill the page before it.
-      const stackH = anchorNeedH > 0 ? chainH + anchorNeedH - anchorLead : ownH
-      const stackNotesPx = anchorNeedH > 0 ? heightOf(kept) + anchorNotesPx : ownNotesPx
-      const onePage = stackH + stackNotesPx <= fresh(stackNotesPx > 0)
-      if (ownH + ownNotesPx <= fresh(kept.length > 0))
-        while (
-          !stuck() &&
-          ((onePage && !fits(stackH, stackNotesPx)) || !fits(ownH, ownNotesPx))
-        )
-          turn(block.top)
-      if (fits(ownH, ownNotesPx)) {
-        if (fits(stackH, stackNotesPx)) flow.keep(stackH)
-        place(chainH, kept)
-        bi = lastIdx
-        breaksAfter(blocks[lastIdx])
-        continue
-      }
-
-      // chain exceeds one page: Word moves its head to a fresh page whenever the page
-      // already holds something, then breaks the chain where that page ends
-      // (docs-word-fidelity.md 4, Rec2013_023 appendix B)
-      if (!stuck()) turn(block.top)
-      if (!block.keepLines) {
-        placeParagraph()
-        continue
-      }
-      // keepLines head falls through to the keepLines branch (must not split)
-    }
-
-    // keepLines: the whole paragraph must stay on one page (one column in
-    // multi-column layout). Like any paragraph, only its text must fit: the
-    // trailing space-after may overflow into the bottom margin (Word probe
-    // 2026-09-05, sas2 079 p5)
-    if (block.keepLines && !innerBroken(block)) {
-      const textH = blockH - spaceAfterPx - (block.lineLeadPx ?? 0)
-      const least = leastOf(notes)
-      if (textH + least <= fresh(notes.length > 0))
-        while (!fits(textH, least) && !stuck()) turn(block.top)
-      if (fits(textH, least)) {
-        place(blockH, notes, spaceAfterPx)
-      } else if (lineBoxes?.length) {
-        // paragraph exceeds one page: hard line-level cut (best effort)
-        hardCutLines(col, block, bi, lineBoxes)
-      } else {
-        // no line data: hard pixel cuts consuming the remainder column by
-        // column. (Retesting the full block height after each turn never
-        // fits a block taller than one column and used to loop forever.)
-        let offset = 0
-        while (blockH - offset > room() + 0.01 && !flow.isRunaway()) {
-          offset += Math.max(room(), 1)
-          turn(block.top + Math.min(offset, blockH))
+    /** true when it only turned the page: what the block keeps with is asked again there */
+    const placeText = (): boolean => {
+      // keepNext chain (a keepNext on the document's last block has no anchor — plain placement)
+      // checked before keepLines: Word heading styles carry both, and the chain decides the page push
+      // what a page's end left of a chain that no page holds is a chain of its own
+      const chainHead = chainStart[bi] === bi || !s.touched
+      if (block.keepNext && !innerBroken(block) && chainHead && bi < blocks.length - 1) {
+        const {
+          chainEnd,
+          lastIdx,
+          chainH,
+          kept,
+          tailLead,
+          anchorNeedH,
+          anchorNotesPx,
+          anchorBlock,
+        } = chainDemand(blocks, bi, (section) => !!geomOf(section).forceBreak, fresh)
+        // the keepNext blocks after a cut form their own chain
+        if (lastIdx + 1 < chainEnd) chainStart.fill(lastIdx + 1, lastIdx + 1, chainEnd + 1)
+        // whichever line ends the kept stack (anchor demand, else the chain tail)
+        // may spill its leading; every guard below measures the stack that way
+        const anchorLead =
+          !anchorBlock?.tableRows?.length && anchorBlock?.oversizeLineH === undefined
+            ? (anchorBlock?.lineLeadPx ?? 0)
+            : 0
+        const ownH = chainH - tailLead
+        const ownNotesPx = leastOf(kept)
+        // the chain + anchor demand must share a page (keepNext semantics); if it doesn't fit,
+        // push the whole chain to the next page (Word behavior; corpus 04 evidence: section 3.2
+        // chain pushed). When no page can hold both, the constraint is dropped, but the chain
+        // blocks still place whole (a heading must not be cut). A footnote cut above the anchor
+        // would fill the page before it.
+        const stackH = anchorNeedH > 0 ? chainH + anchorNeedH - anchorLead : ownH
+        const stackNotesPx = anchorNeedH > 0 ? heightOf(kept) + anchorNotesPx : ownNotesPx
+        const onePage = stackH + stackNotesPx <= fresh(stackNotesPx > 0)
+        if (ownH + ownNotesPx <= fresh(kept.length > 0))
+          while (!stuck() && ((onePage && !fits(stackH, stackNotesPx)) || !fits(ownH, ownNotesPx)))
+            turn(block.top)
+        if (fits(ownH, ownNotesPx)) {
+          if (fits(stackH, stackNotesPx)) flow.keep(stackH)
+          place(chainH, kept)
+          bi = lastIdx
+          breaksAfter(blocks[lastIdx])
+          return false
         }
-        place(blockH - offset, notes)
-      }
-      breaksAfter(block)
-      continue
-    }
 
-    // ordinary block (incl. mid/tail keepNext chain blocks; chain constraints were handled by the chain head)
-    placeParagraph()
+        // chain exceeds one page: Word moves its head to a fresh page whenever the page
+        // already holds something, then breaks the chain where that page ends
+        // (docs-word-fidelity.md 4, Rec2013_023 appendix B)
+        if (!stuck()) turn(block.top)
+        if (!block.keepLines) {
+          return placeParagraph()
+        }
+        // keepLines head falls through to the keepLines branch (must not split)
+      }
+
+      // keepLines: the whole paragraph must stay on one page (one column in
+      // multi-column layout). Like any paragraph, only its text must fit: the
+      // trailing space-after may overflow into the bottom margin (Word probe
+      // 2026-09-05, sas2 079 p5)
+      if (block.keepLines && !innerBroken(block)) {
+        const textH = blockH - spaceAfterPx - (block.lineLeadPx ?? 0)
+        const least = leastOf(notes)
+        if (textH + least <= fresh(notes.length > 0))
+          while (!fits(textH, least) && !stuck()) turn(block.top)
+        if (fits(textH, least)) {
+          place(blockH, notes, spaceAfterPx)
+        } else if (lineBoxes?.length) {
+          // paragraph exceeds one page: hard line-level cut (best effort)
+          hardCutLines(col, block, bi, lineBoxes)
+        } else {
+          // no line data: hard pixel cuts consuming the remainder column by
+          // column. (Retesting the full block height after each turn never
+          // fits a block taller than one column and used to loop forever.)
+          let offset = 0
+          while (blockH - offset > room() + 0.01 && !flow.isRunaway()) {
+            offset += Math.max(room(), 1)
+            turn(block.top + Math.min(offset, blockH))
+          }
+          place(blockH - offset, notes)
+        }
+        breaksAfter(block)
+        return false
+      }
+
+      // ordinary block (incl. mid/tail keepNext chain blocks; chain constraints were handled by the chain head)
+      return placeParagraph()
+    }
+    while (placeText());
   }
 
   // a trailing page break keeps its deliberate blank last page (Word: the final

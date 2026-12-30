@@ -49,18 +49,19 @@ export function placeFloat(
   // the page that opens for it begins with the text beside it, which a table above may have left
   // further up
   const textY = Math.min(block.top, flow.textTop(bi))
-  const pageY = (y: number) =>
-    y - block.top + (pieces ? flow.floatY(bi) : flow.pageY(block.top))
-  /** whether `h` px of it from flow Y `y` have room on the page above `notesPx` more of footnotes */
-  const fitsAt = (y: number, h: number, notesPx = 0) => {
-    const used = pageY(y) - s.regionTop - s.used
-    return col.fits(used + h, notesPx)
-  }
-  const atTop = () => col.stuck() && pageY(block.top) <= 0.5
+  /** px down the page of the block's flow position */
+  let y = flow.floatY(bi)
+  /** whether `h` px of it from `dy` px below that have room on the page above `notesPx` more of
+   *  footnotes */
+  const fitsAt = (dy: number, h: number, notesPx = 0) =>
+    col.fits(y + dy + h - s.regionTop - s.used, notesPx)
   // a page takes the leading header rows and the first other one, or none of it
   const leadH = rows ? floatLeadHeight(rows, s.contentH) : blockH
   const leadNotesPx = leastOf(notes.filter(({ offset }) => offset < leadH))
-  while (!fitsAt(block.top, leadH, leadNotesPx) && !atTop()) col.turn(textY)
+  while (!fitsAt(0, leadH, leadNotesPx) && !(col.stuck() && y <= 0.5)) {
+    col.turn(textY)
+    y = flow.floatY(bi)
+  }
 
   // page/margin-anchored w:tblpY: shift the float to its target Y on the
   // page it lands on. Never up past content already placed (flow position
@@ -70,19 +71,16 @@ export function placeFloat(
   // flowed pass could not strip it and would not re-run.
   const shift = () => {
     if (block.pageRelVyPx === undefined || flowing) return 0
-    const flowY = pageY(block.top)
-    const down = pageRelTarget(block) - flowY
+    const down = pageRelTarget(block) - y
     if (down >= 0) return down
     const topPx = flow.geomOf(s.section).topPx ?? 0
-    const floor = block.pageRelVAnchor === 'page' ? -topPx - flowY : -flowY
-    return flow.blank() ? Math.max(down, floor) : 0
+    const floor = block.pageRelVAnchor === 'page' ? -topPx - y : -y
+    return flow.blank() && s.stackBottom <= 0.01 ? Math.max(down, floor) : 0
   }
   let dy = shift()
   // as far down as the page has room for it
-  if (dy > 0 && !fitsAt(block.top + dy, leadH, leadNotesPx)) {
-    const down = pageY(block.top) - s.regionTop - s.used
-    dy = Math.min(dy, Math.max(0, col.room(leadNotesPx) - down - leadH))
-  }
+  if (dy > 0 && !fitsAt(dy, leadH, leadNotesPx))
+    dy = Math.min(dy, Math.max(0, col.room(leadNotesPx) - (y - s.regionTop - s.used) - leadH))
   if (block.pageRelVyPx !== undefined && !flowing)
     out?.floatVShifts?.push({ blockTop: block.top, dyPx: dy })
   const top = block.top + dy
@@ -90,26 +88,26 @@ export function placeFloat(
   const stands = (from: number, to: number) => {
     if (!pieces) {
       s.boxBottom = Math.max(s.boxBottom, bottom)
+      s.stackBottom = y + dy + blockH
       return
     }
-    const { y, repeatHeader } = flow.lastRegion().entries.at(-1)!
+    const { y: start, repeatHeader } = flow.lastRegion().entries.at(-1)!
     const later = from > top + 0.5
-    const header = later && repeatHeader && y === from ? { repeatHeader } : {}
-    const at = later ? flow.pageY(from) : pageY(from)
+    const header = later && repeatHeader && start === from ? { repeatHeader } : {}
+    const at = later ? flow.pageY(from) : y + dy
     const apart = later || Math.abs(at - flow.pageY(from)) > 0.5
     flow.stands({ block: bi, from, to, y: at, apart, ...header })
   }
 
-  if (!rows || fitsAt(top, blockH, heightOf(notes))) {
+  if (!rows || fitsAt(dy, blockH, heightOf(notes))) {
     stands(top, bottom)
-    flow.shifted(bi, dy)
     col.place(0, notes)
     return
   }
   const { used, touched } = s
   const cuts: number[] = []
   let from = top
-  s.used = pageY(top) - s.regionTop
+  s.used = y + dy - s.regionTop
   const turn: Column['turn'] = (y, headerH, headerTop) => {
     if (y > from + 0.5) stands(from, y)
     from = y
@@ -124,7 +122,6 @@ export function placeFloat(
   if (headerPx) flow.dropHeader()
   s.used = cuts.length > 0 ? (pieces ? 0 : (entry.repeatHeader?.height ?? 0)) : used
   s.touched = cuts.length > 0 ? false : touched
-  flow.shifted(bi, dy)
   if (cuts.length > 0) {
     out?.floatSplits?.push({
       blockTop: block.top,

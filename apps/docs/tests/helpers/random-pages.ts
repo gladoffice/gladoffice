@@ -86,7 +86,11 @@ export function layOut(
   doc: Doc,
   look?: (blocks: BlockBox[], slices: PageSlice[], out: SliceOutputs) => void,
 ): Layout | null {
-  const state = doc.parts.map(() => ({ carry: 0, dy: 0, fills: new Map<number, [number, number]>() }))
+  const state = doc.parts.map(() => ({
+    carry: 0,
+    dy: 0,
+    fills: new Map<number, [number, number]>(),
+  }))
   for (let round = 0; round < 40; round++) {
     let flow = 0
     let floats = 0
@@ -97,7 +101,11 @@ export function layOut(
       const { spaceBeforePx = 0, spaceAfterPx = 0 } = part.flags
       const rows = part.rows?.map((row, r) => {
         const [height, splitExtra] = state[i].fills.get(r) ?? [row.height, 0]
-        return { ...row, height: Math.max(height, row.height), ...(splitExtra ? { splitExtra } : {}) }
+        return {
+          ...row,
+          height: Math.max(height, row.height),
+          ...(splitExtra ? { splitExtra } : {}),
+        }
       })
       const units = part.lines ?? rows!.map(({ height }) => height)
       const own = sum(units) + spaceBeforePx + spaceAfterPx
@@ -142,15 +150,13 @@ export function layOut(
           : {}),
       }
     })
-    const items = doc.endnotes.map(
-      (height, no): PageNoteItem => ({
-        no,
-        id: String(no),
-        text: '',
-        height,
-        lineEndsPx: noteLines(height),
-      }),
-    )
+    const items = doc.endnotes.map((height, no): PageNoteItem => ({
+      no,
+      id: String(no),
+      text: '',
+      height,
+      lineEndsPx: noteLines(height),
+    }))
     const end = appendEndnotesBlock(blocks, total, items, FOOTNOTE_SEPARATOR_H)
     total = end?.totalHeight ?? total
     const out = newOutputs()
@@ -182,7 +188,8 @@ export function layOut(
         })
       }
     })
-    if (settled) return { doc, blocks, slices, out, total, endnotes: end && { items, top: end.top } }
+    if (settled)
+      return { doc, blocks, slices, out, total, endnotes: end && { items, top: end.top } }
   }
   return null
 }
@@ -280,7 +287,9 @@ function unitsOf({ doc, blocks, out }: Layout, pageOf: (y: number) => number): U
             bottom: top + cut,
           }))
         }
-        const rules = out.rowSplits?.find((s) => s.blockTop === blocks[block].top && s.row === i)?.rules
+        const rules = out.rowSplits?.find(
+          (s) => s.blockTop === blocks[block].top && s.row === i,
+        )?.rules
         return cells.flatMap((cell, c) =>
           cell.lines.flatMap(([from, to], line): Unit[] => {
             const name = `row ${i} cell ${c} line ${line}`
@@ -295,7 +304,13 @@ function unitsOf({ doc, blocks, out }: Layout, pageOf: (y: number) => number): U
               if (!shown) return []
               const move = sum(own.map((r) => r.dy ?? 0))
               return [
-                { block, name, top: top + from + move, bottom: top + to + move, pages: [pageOf(at)] },
+                {
+                  block,
+                  name,
+                  top: top + from + move,
+                  bottom: top + to + move,
+                  pages: [pageOf(at)],
+                },
               ]
             })
           }),
@@ -339,7 +354,8 @@ export function faultsOf(layout: Layout): string[] {
       const bottom = y + to - from
       // only what is higher than its page may leave it
       const over = bottom > rooms[page] + 1 && !(y < 1 && height > rooms[page])
-      if (over) faults.push(`${names(unit)}: ${Math.round(bottom - rooms[page])} px below page ${page}`)
+      if (over)
+        faults.push(`${names(unit)}: ${Math.round(bottom - rooms[page])} px below page ${page}`)
       filled[page] = Math.max(filled[page], bottom)
     }
     if (parts.length > 1 && height <= caps[parts[0].page]) faults.push(`${names(unit)}: cut in two`)
@@ -390,7 +406,8 @@ function noteFaults(
       let shown = 0
       for (const { fromPx, toPx, page } of pieces) {
         if (fromPx !== shown) faults.push(`${name}: goes on at ${fromPx}, not ${shown}`)
-        if (toPx < height && !noteLines(height).includes(toPx)) faults.push(`${name}: cut in a line`)
+        if (toPx < height && !noteLines(height).includes(toPx))
+          faults.push(`${name}: cut in a line`)
         if (toPx <= fromPx) faults.push(`${name}: an empty part on page ${page}`)
         shown = toPx
       }
@@ -408,7 +425,8 @@ function noteFaults(
       if (first && own !== undefined && first.page !== own) {
         // it may only wait where not one of its lines had room
         const free = rooms[own] - filled[own]
-        if (first.page < own || !first.onward) faults.push(`${name}: on page ${first.page}, not ${own}`)
+        if (first.page < own || !first.onward)
+          faults.push(`${name}: on page ${first.page}, not ${own}`)
         else if (free >= Math.min(NOTE_LINE, height) + FOOTNOTE_SEPARATOR_H + 6)
           faults.push(`${name}: page ${own} had ${Math.round(free)} px for it`)
       }
@@ -561,8 +579,7 @@ export function randomDoc(seed: number): Doc {
         )
       : []
   const text = (section: number): Part => {
-    if (odds(12))
-      return { lines: [16 + rnd(16)], marks: [], flags: { emptyPara: true }, section }
+    if (odds(12)) return { lines: [16 + rnd(16)], marks: [], flags: { emptyPara: true }, section }
     const pitch = 16 + rnd(16)
     const lines = Array<number>(1 + rnd(odds(6) ? 50 : 7)).fill(pitch)
     const flags: Flags = {
@@ -645,10 +662,20 @@ export function smallest(doc: Doc, faulty: (doc: Doc) => boolean): Doc {
       ...part.marks.map((_, at) => ({ ...part, marks: without(part.marks, at) })),
       ...part.marks.flatMap((mark, at) =>
         mark.height > NOTE_LINE
-          ? [{ ...part, marks: part.marks.map((m, i) => (i === at ? { ...m, height: m.height - NOTE_LINE } : m)) }]
+          ? [
+              {
+                ...part,
+                marks: part.marks.map((m, i) =>
+                  i === at ? { ...m, height: m.height - NOTE_LINE } : m,
+                ),
+              },
+            ]
           : [],
       ),
-      ...Object.keys(part.flags).map((key) => ({ ...part, flags: { ...part.flags, [key]: undefined } })),
+      ...Object.keys(part.flags).map((key) => ({
+        ...part,
+        flags: { ...part.flags, [key]: undefined },
+      })),
     ]
   }
   for (let round = 0; round < 400; round++) {

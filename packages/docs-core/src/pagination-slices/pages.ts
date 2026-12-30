@@ -24,9 +24,6 @@ export interface Column {
   turn: (y: number, headerH?: number, headerTop?: number) => void
   /** The next `h` px were found to have room together. */
   keep: (h: number) => void
-  /** What was placed is `px` higher than measured: all below it in the column comes to stand so
-   *  much further down. */
-  moves: (px: number) => void
 }
 
 export type Pages = ReturnType<typeof openPages>
@@ -71,10 +68,12 @@ export function openPages(
     used: 0,
     /** how far down the column goes what was found to have room together */
     kept: 0,
-    /** how much further down than measured the end of the column comes to stand */
-    moved: 0,
-    /** the same of what hangs below the last floating block */
-    stackMoved: 0,
+    /** the most that a column of the region before it has used */
+    deepest: 0,
+    /** px down the page where the column's last floating block begins and ends: the next one hangs
+     *  below it */
+    stackTop: 0,
+    stackBottom: 0,
     /** whether the column holds more than that header */
     touched: false,
     /** where the text of the page's columns ends, and where its floating tables do */
@@ -87,9 +86,6 @@ export function openPages(
     wanted: 0,
     /** floating tables of the pages before that reach below the open page's start */
     past: [] as TablePortion[],
-    /** how much higher than in the flow the page's floating tables stand: one that hangs below
-     *  a table of a page before has nothing above it here */
-    floatLift: 0,
     /** flow bottom of the page's boxes that no piece shows: a forced turn starts below them */
     boxBottom: 0,
     /** the same of a box that ran over the end of the page */
@@ -167,10 +163,7 @@ export function openPages(
     s.anyContent = true
     // the page's last line only needs its single-spacing extent (Word)
     if (h > spacePx + 0.01)
-      s.textEnd = Math.max(
-        s.textEnd,
-        s.regionTop + s.used - spacePx - (tableRows ? 0 : lineLeadPx),
-      )
+      s.textEnd = Math.max(s.textEnd, s.regionTop + s.used - spacePx - (tableRows ? 0 : lineLeadPx))
     if (!notes?.length) return
     s.waiting = [...s.waiting, ...notes]
     pour()
@@ -187,10 +180,11 @@ export function openPages(
       y,
       ...(headerH > 0 ? { repeatHeader: { top: headerTop, height: headerH } } : {}),
     })
+    s.deepest = Math.max(s.deepest, s.used)
     s.used = headerH
     s.kept = 0
-    s.stackMoved -= s.moved
-    s.moved = 0
+    s.stackTop = s.regionTop
+    s.stackBottom = s.regionTop
     s.touched = false
     if (headerH > 0) s.textEnd = Math.max(s.textEnd, s.regionTop + headerH)
   }
@@ -208,6 +202,7 @@ export function openPages(
       entries: [],
     })
     pushColumn(y, headerH, headerTop)
+    s.deepest = 0
   }
 
   /** The parts of floating tables that the closing page shows apart from its text: those that end
@@ -259,7 +254,7 @@ export function openPages(
       ...(continued ? { continued: true } : {}),
     })
     Object.assign(s, { regionTop: 0, textEnd: 0, tableEnd: 0, notesPx: 0, wanted: 0 })
-    Object.assign(s, { floatLift: 0, boxBottom: 0, pageBandBottom: 0 })
+    Object.assign(s, { boxBottom: 0, pageBandBottom: 0 })
     s.waiting = s.waiting.map((note) => ({ ...note, onward: true }))
     openRegion(y, section, headerH, headerTop)
     pour()
@@ -321,9 +316,9 @@ export function openPages(
   }
 
   /** px down the page of flow Y `y` in the open column */
-  const pageY = (y: number, moved = s.moved) => {
+  const pageY = (y: number) => {
     const entry = lastRegion().entries.at(-1)!
-    return s.regionTop + (entry.repeatHeader?.height ?? 0) + moved + y - entry.y
+    return s.regionTop + (entry.repeatHeader?.height ?? 0) + y - entry.y
   }
 
   /** flow Y where the text before block `bi` ends */
@@ -340,12 +335,6 @@ export function openPages(
     const next = blocks[i]
     const top = next ? next.top - (next.carryAppliedPx ?? 0) : textBottom(bi)
     return Math.max(top, lastRegion().entries.at(-1)!.y)
-  }
-
-  /** a floating block hangs below the one before or stands beside the text */
-  const floatMoved = (bi: number) => {
-    const { top } = blocks[bi]
-    return top > Math.max(textBottom(bi), lastRegion().entries.at(-1)!.y) + 0.5 ? s.stackMoved : s.moved
   }
 
   if (resume?.continued) midPageStart.set(resume.section, -Infinity)
@@ -370,9 +359,6 @@ export function openPages(
     keep: (h: number) => {
       s.kept = s.used + h
     },
-    moves: (px: number) => {
-      s.moved += px
-    },
     startPage,
     newColumn,
     openRegion,
@@ -382,15 +368,6 @@ export function openPages(
     breakY: (y: number) => Math.max(y, s.boxBottom, s.pageStart),
     pageY,
     textTop,
-    /** Floating block `bi` stands, `dy` px below its place in the flow. */
-    shifted: (bi: number, dy: number) => {
-      s.stackMoved = floatMoved(bi) + dy - (blocks[bi].dyAppliedPx ?? 0)
-    },
-    /** Text begins behind floating tables: beside the last part of a split one, whatever an
-     *  earlier pass said. */
-    goOn: (bi: number) => {
-      s.moved += textTop(bi - 1) - blocks[bi].top
-    },
     /** the height of the region above the footnotes */
     limit: () => s.contentH - footPx(0) - s.regionTop,
     /** the open page holds a floating table or picture */
@@ -401,22 +378,22 @@ export function openPages(
       s.regionTop = bottom
       s.textEnd = bottom
     },
-    /** px down the page of floating block `bi` */
+    /** px down the page of floating block `bi`, as CSS stacks it: not above the end of the text
+     *  before it, and below the last floating block unless it has room beside that one. What was
+     *  placed says so, not where an earlier pass had put the block. */
     floatY: (bi: number) => {
-      const { top } = blocks[bi]
-      const next = textTop(bi)
-      const y = pageY(top, floatMoved(bi))
-      const textY = Math.min(top, next)
-      const entry = lastRegion().entries.at(-1)!
-      const left = [...s.past, ...lastPage().portions.filter((p) => p.entry !== entry)]
-      const above = Math.max(...left.map(({ to }) => to))
-      if (above > textY + s.moved && top + floatMoved(bi) >= above - 0.5) s.floatLift ||= above - textY - s.moved
-      return Math.max(pageY(textY), y - s.floatLift)
+      let before = bi - 1
+      while (before >= 0 && !blocks[before].floated) before--
+      const { top = 0, height = 0, footnoteExtraPx = 0, dyAppliedPx = 0 } = blocks[before] ?? {}
+      const beside = blocks[bi].top < top + dyAppliedPx + height - footnoteExtraPx - 0.5
+      return Math.max(s.regionTop + s.used, beside ? s.stackTop : s.stackBottom)
     },
     /** Tells the page of a part of a floating table. */
     stands: (portion: Omit<TablePortion, 'entry'>) => {
       lastPage().portions.push({ ...portion, entry: lastRegion().entries.at(-1)! })
-      s.tableEnd = Math.max(s.tableEnd, portion.y + portion.to - portion.from)
+      s.stackTop = portion.y
+      s.stackBottom = portion.y + portion.to - portion.from
+      s.tableEnd = Math.max(s.tableEnd, s.stackBottom)
     },
     /** The repeated header of the open column belongs to a floating table: the text beside it
      *  begins at the top. */

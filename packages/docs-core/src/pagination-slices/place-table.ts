@@ -354,10 +354,8 @@ export function placeTable(
         ? Math.max(0, ...row.cells.map(({ lines }) => lines[0]?.[1] ?? 0)) + rowBottomPad(row)
         : row.height,
     )
-  /** Row `ri` stands, `height` px of it in the end. */
-  const done = (ri: number, height = rows[ri].height) => {
+  const done = (ri: number) => {
     rowCursor += measured[ri].height
-    col.moves(height - measured[ri].height)
     if (rows[ri].isHeader && ri < headerRows) placedHeader = true
   }
   /** Turns before row `ri`, for the loop to ask of the new page what it asked of this one: gives
@@ -403,7 +401,8 @@ export function placeTable(
         : 0
       need += cut
       // below a line whose note goes on nothing has room
-      const notesPx = heightOf(marks.slice(ri, k).flat()) + (anchor ? headNotesPx(anchor, marks[k], cut) : 0)
+      const notesPx =
+        heightOf(marks.slice(ri, k).flat()) + (anchor ? headNotesPx(anchor, marks[k], cut) : 0)
       if (fits(need, notesPx)) col.keep(need)
       else if (!stuck() && need + repeatH <= freshH(notesPx) + 0.01) {
         chainUntil = ri - 1
@@ -470,7 +469,7 @@ export function placeTable(
               ri,
               plan.rules.map((r) => ({ ...r, from: r.from + rowCursor })),
             )
-          done(ri, plan.target)
+          done(ri)
           continue
         }
       }
@@ -485,7 +484,12 @@ export function placeTable(
           if (seg <= 0.5) continue
           const marked = segNotes(prev, cut)
           const turnHere = () => {
-            turnTo(rowCursor + prev, repeatH, Math.min(cut - prev, contentH - repeatH), leastOf(marked))
+            turnTo(
+              rowCursor + prev,
+              repeatH,
+              Math.min(cut - prev, contentH - repeatH),
+              leastOf(marked),
+            )
             segTurns++
             lastTurnPrev = prev
           }
