@@ -1018,6 +1018,14 @@ none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
     worker, for a document that has such pictures (`docx-engine/src/glad/image-decoders.ts`).
     Acceptance: `a document without EMF, WMF or TIFF pictures does not load the decoders`
     (`packages/docx-engine/tests/lazy-image-decoders.test.ts`);
+  - the MathType and Equation Editor reader and the SmartArt outline reader, on the parse
+    worker, for a document that has such equations or diagrams, and the SmartArt layout engine
+    and node actions on the page, with the SmartArt Design tab, the Insert tab or the agent
+    (2026-12-30). A reader that cannot be fetched leaves the equation's preview picture and the
+    diagram's drawing. The writer of
+    SmartArt loads with a save that needs it. All are kept for offline use (`docsWorkerParts`). Acceptance:
+    `a document without old equations or SmartArt loads neither reader`
+    (`packages/docx-engine/tests/glad/ole-equations.test.ts`);
   - the save plan and its cell writer load with `doc-bytes.ts` in `docs-text`, fetched while
     idle for offline saves and recovery copies. Review and the assistant load the same plan
     with their lazy commands to report which tracked changes remain. Acceptance
@@ -1047,7 +1055,7 @@ worker refuses shows the worker's reason when the page's parser cannot load`
   - the worker that reads Markdown and HTML (`markup-worker` with `marked`), which starts with
     a paste or such a file (`docsWorkers`, `apps/web/src/kind-build-rules.ts`);
   - the agent's field ops (docs-shared-agent.md, List numbering, Laziness and budget);
-  - the ribbon tabs but Home, the dialogs and the side panels but Find (editors.md, Docs,
+  - the ribbon tabs but Home, the dialogs, the side panels but Find and the ink layer (editors.md, Docs,
     First open), which the idle preload fetches for an open Docs tab (shell.md);
   - React, which only the editors written in it load: its own chunk (`react` in
     `sharedLibraryChunk`, `apps/web/config/shared-library-chunk.ts`), and Docs imports `@gladoffice/ui`

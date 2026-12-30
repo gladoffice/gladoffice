@@ -273,6 +273,8 @@ assistants go. It is one undo step, and nothing changes before it.
 
 ## Editing in Docs
 
+- What draws and picks a block opens with Docs (docs-core `editor/smartart-attrs.ts`,
+  `editor/smartart-pick.ts`); the layout engine and the actions load on use (quality.md, Docs).
 - A SmartArt block (docs-core `editor/smartart.ts`) keeps an inserted or edited outline in
   `genDiagram` and shows `diagramDisplay` drawn by our layout (`diagramDrawing` in
   diagram-core: the shapes Slides draws, as flat boxes with the shared colours

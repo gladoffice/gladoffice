@@ -76,14 +76,15 @@ const docsWholeEngine = /packages\/docx-engine\/src\/parse\.ts$|node_modules\/js
 const docsOnUse = new RegExp(
   [
     /packages\/docx-engine\/src\/(?:metafile|tiff|patch)\.ts$|packages\/docx-engine\/src\/vendor\/emf-converter\/|node_modules\/utif2\//,
-    /apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab)\.svelte$/,
+    /apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab|SmartArtTab)\.svelte$/,
     /apps\/docs\/src\/web-svelte\/(?:Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog)\.svelte$/,
-    /apps\/docs\/src\/web-svelte\/(?:PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasswordDialog|PageNumberFormat|PasteSpecial|StyleDialog|CropDialog|Ruler|NavigationPane|MarkdownTools|CommentsPanel|StylesPane|ComparePanel|AiAskPopover|ContextMenu)\.svelte$/,
+    /apps\/docs\/src\/web-svelte\/(?:PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasswordDialog|PageNumberFormat|PasteSpecial|StyleDialog|CropDialog|Ruler|NavigationPane|MarkdownTools|CommentsPanel|StylesPane|ComparePanel|AiAskPopover|InkOverlay|ContextMenu)\.svelte$/,
     /apps\/docs\/src\/renderer\/(?:navigation-session|markdown-files|html-import|html-export)\.ts$/,
     /apps\/docs\/src\/renderer\/ai\/(?:agent-surface|guide|document-writing)\.ts$|packages\/docs-core\/src\/ai\/(?:protocol|protocol\/(?:context|serialize|parse-html)|doc-writer|tools\/(?:agent-tools|tool-helpers))\.ts$|node_modules\/buffer\/|packages\/platform\/src\/(?:agent-surface|op-catalog)\.ts$/,
     /apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)\.ts$/,
     /packages\/docs-core\/src\/editor\/(?:nav-outline|protected-render\/chart-(?:svg|axes|plots))\.ts$/,
     /packages\/ui\/src\/shape-(?:clip|library)\.ts$/,
+    /packages\/diagram-core\/src\/(?:layout|ops|ooxml)\.ts$|packages\/docs-core\/src\/editor\/smartart\.ts$/,
     /node_modules\/(?:react|marked)\/|packages\/pptx-engine\/src\/generate\.ts$|packages\/(?:templates\/scripts|artboard\/src\/template-rules)\/detect-lang\.mjs$/,
   ]
     .map((pattern) => pattern.source)

@@ -1,4 +1,6 @@
-import { isMathTypeProgId } from './mtef'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import { isMathTypeProgId } from './glad/ole-equations'
 import { parseSeqInstruction } from './seq-fields'
 import type { Run } from './types'
 import {

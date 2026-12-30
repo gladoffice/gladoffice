@@ -2,6 +2,8 @@
 // SmartArt in Docs (docs/spec/smartart.md, Editing in Docs): a protected block drawn from our
 // layout (diagram-core `diagramDrawing`) and saved from its outline (`genDiagram`); node
 // actions are diagram-core's, as in Slides' node panel.
+import type { Editor } from '@tiptap/core'
+import { NodeSelection } from '@tiptap/pm/state'
 import {
   actionOp,
   applyDiagramOp,
@@ -17,9 +19,8 @@ import {
   type DiagramOp,
 } from '@gladoffice/diagram-core'
 import type { DiagramDisplay } from '@gladoffice/docx-engine'
-
-/** a new diagram's box in px: the width of a page's text column at 6.5 in, 3:2 */
-export const SMARTART_BOX: { readonly w: number; readonly h: number } = { w: 624, h: 360 }
+import { diagramOfAttrs, SMARTART_BOX } from './smartart-attrs'
+import { selectedSmartArt, smartArtPickKey } from './smartart-pick'
 
 /** a diagram's display, drawn by our layout */
 const diagramDisplayOf = (diagram: Diagram, w: number, h: number): DiagramDisplay => ({
@@ -60,12 +61,6 @@ export function newSmartArtAttrs(
   }
 }
 
-/** the outline a block shows: ours, or one read from Word's data part */
-export const diagramOfAttrs = (attrs: Record<string, unknown>): Diagram | null =>
-  (attrs.genDiagram as Diagram | null) ??
-  (attrs.diagramDisplay as DiagramDisplay | null)?.diagram ??
-  null
-
 /**
  * The attributes after one op on the block's outline, or null when it has none. An edited
  * Word diagram keeps its `docxIndex`: the save writes the diagram anew into that paragraph.
@@ -103,4 +98,26 @@ export function smartArtActionAttrs(
   const picture = typeof action === 'object' && 'picture' in action ? action.picture : null
   if (picture !== null && !pictureBytes(picture)) return null
   return editSmartArtAttrs(attrs, actionOp(action, id))
+}
+
+/**
+ * One node panel action on the selected SmartArt block, in one undo step; the block stays
+ * selected and the acted-on node (a new one after add) stays picked. False when it cannot
+ * apply.
+ */
+export function smartArtCommand(editor: Editor, action: DiagramAction): boolean {
+  const hit = selectedSmartArt(editor.state)
+  if (!hit) return false
+  const attrs = smartArtActionAttrs(hit.attrs, action, hit.nodeId)
+  if (!attrs) return false
+  const before = new Set(hit.diagram.nodes.map((n) => n.id))
+  const after = diagramOfAttrs(attrs)!.nodes
+  const nodeId = after.find((n) => !before.has(n.id))?.id ?? hit.nodeId
+  const tr = editor.state.tr.setNodeMarkup(hit.pos, undefined, attrs)
+  tr.setSelection(NodeSelection.create(tr.doc, hit.pos)).setMeta(smartArtPickKey, {
+    pos: hit.pos,
+    nodeId,
+  })
+  editor.view.dispatch(tr)
+  return true
 }

@@ -176,7 +176,7 @@ import { applyPropertyChanges, type PropertyChanges } from './doc-properties'
 import { patchHfPicturesXml } from './run-picture'
 import type { BlockRevisionMark } from './glad/block-revision-xml'
 import { ownChart, type ChartEdit } from './glad/chart-copy'
-import { diagramWriter, type SizedDiagram } from './glad/diagram-parts'
+import type { SizedDiagram } from './glad/diagram-parts'
 import { passOnSave, withoutOldContent } from './glad/document-pass'
 import { writeCommentTimes } from './glad/comment-times'
 import { dropUnreachable } from './glad/unreachable'
@@ -1492,20 +1492,23 @@ export async function saveDocx(
     )
   }
 
-  const {
-    parts: newDiagramParts,
-    newDiagramXml,
-    retargetDiagram,
-  } = diagramWriter({
-    zip,
-    relate(type, target) {
-      const rId = `rId${nextRelNum++}`
-      newRels.push({ rId, type, target, external: false })
-      return rId
-    },
-    landMedia,
-    docPrId: () => DOCPR_ID_BASE + ++docPrSeq,
-  })
+  // loaded for a save with an inserted or edited SmartArt block
+  const savesDiagram = finalBlocks.some(
+    (fb) => fb.kind === 'diagram' || (fb.kind === 'xml' && fb.replaceDiagram),
+  )
+  const diagrams = savesDiagram
+    ? (await import('./glad/diagram-parts')).diagramWriter({
+        zip,
+        relate(type, target) {
+          const rId = `rId${nextRelNum++}`
+          newRels.push({ rId, type, target, external: false })
+          return rId
+        },
+        landMedia,
+        docPrId: () => DOCPR_ID_BASE + ++docPrSeq,
+      })
+    : null
+  const newDiagramParts = diagrams?.parts ?? []
 
   // ---- ink annotations: floating anchored pictures, re-emitted wholesale ----
   const inksByBlock = new Map<number, NewInkImage[]>()
@@ -2441,11 +2444,11 @@ export async function saveDocx(
         newRels.push({ rId, type: CHART_REL_TYPE, target: `/${chart}`, external: false })
         xml = xml.replace(/(?<=<c:chart\b[^>]*\br:id=")[^"]+/, () => rId)
       }
-      if (fb.replaceDiagram) xml = retargetDiagram(xml, fb.replaceDiagram)
+      if (fb.replaceDiagram) xml = diagrams!.retargetDiagram(xml, fb.replaceDiagram)
     } else if (fb.kind === 'chart') {
       xml = await embedChart(fb.chart, fb.extentPx)
     } else if (fb.kind === 'diagram') {
-      xml = newDiagramXml(fb)
+      xml = diagrams!.newDiagramXml(fb)
     } else if (fb.kind === 'images') {
       xml = embedImages(fb.images)
     } else {

@@ -130,6 +130,10 @@ export const docsWorkerParts: AfterOpenRule[] = [
     module: /\/packages\/docs-core\/src\/model3d\/docx\.ts$/,
     why: "the 3D pictures' save pass the .docx build loads for a document with a 3D picture (model3d-open.ts), so a first offline save of one finds it",
   },
+  {
+    module: /\/packages\/docx-engine\/src\/(?:mtef|glad\/diagram-parts)\.ts$/,
+    why: 'the MathType equations and the SmartArt of a .docx that has them, on its open and its save (docx-engine parse.ts, patch.ts), so one opens and saves the same the first time offline',
+  },
 ]
 
 /** the shared colour field, which Image's tool rail loads after the first open (`likelyAfterOpen`) */
@@ -589,7 +593,7 @@ export const docsOnUse: AfterOpenRule[] = [
   },
   {
     module:
-      /\/apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab)\.svelte$/,
+      /\/apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab|SmartArtTab)\.svelte$/,
     why: 'the ribbon tabs other than Home (Ribbon.svelte)',
   },
   {
@@ -599,8 +603,8 @@ export const docsOnUse: AfterOpenRule[] = [
   },
   {
     module:
-      /\/apps\/docs\/src\/web-svelte\/(?:Ruler|NavigationPane|CommentsPanel|StylesPane|ComparePanel)\.svelte$/,
-    why: 'the ruler and panels except Ask AI, which waits for a provider, and Markdown tools, which wait for a Markdown file',
+      /\/apps\/docs\/src\/web-svelte\/(?:Ruler|NavigationPane|CommentsPanel|StylesPane|ComparePanel|InkOverlay)\.svelte$/,
+    why: 'the ruler, the ink of a document and panels except Ask AI, which waits for a provider, and Markdown tools, which wait for a Markdown file',
   },
   {
     module: /\/node_modules\/marked\/lib\/marked\.esm\.js$/,

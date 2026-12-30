@@ -10,12 +10,8 @@ import {
 } from '@gladoffice/diagram-core'
 import type { AgentToolCall } from '../../shared/ipc'
 import { t } from '../../i18n/locale'
-import {
-  diagramOfAttrs,
-  editSmartArtAttrs,
-  newSmartArtAttrs,
-  smartArtOutline,
-} from '../../editor/smartart'
+import { editSmartArtAttrs, newSmartArtAttrs, smartArtOutline } from '../../editor/smartart'
+import { diagramOfAttrs } from '../../editor/smartart-attrs'
 import { blockNumber } from '../block-numbers'
 import { blockRangePositions } from '../protocol'
 import type { ToolExecution } from '../tools'
