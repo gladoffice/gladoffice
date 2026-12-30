@@ -819,7 +819,8 @@
     align-items: center;
     gap: 8px;
   }
-  .pe-notice-cancel {
+  .pe-notices > .pe-notice-cancel {
+    background: var(--surface);
     box-shadow: var(--shadow-btn-hover);
   }
   .pe-notice {
