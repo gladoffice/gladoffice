@@ -349,6 +349,8 @@ export default {
   'export.copyFailed': 'Kopiëren is niet gelukt.',
   'export.saved': 'Opgeslagen als {name}.',
   'export.saveFailed': 'Het bestand kan niet worden opgeslagen.',
+  'export.tooManyFrames':
+    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
   'export.untitledSvg': 'Naamloze SVG',
   'export.animationNeeded': 'Voeg animatie toe om video of GIF te exporteren.',
   'export.preparing': 'Voorbereiden…',

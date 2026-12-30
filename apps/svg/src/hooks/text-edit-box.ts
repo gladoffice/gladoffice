@@ -4,7 +4,8 @@
 // that its letters fall on the drawn text's letters at any zoom. Over a drawn text the box is
 // measured from the drawing (its font as the canvas resolved it, its direction, and the run's
 // drawn extent: its line's top and height, its left edge and width), again whenever the
-// drawing changes; its place follows the layer's matrix and the view live.
+// drawing changes; its place follows the layer's matrix and the view live. Its caret goes where
+// the drawing has the letters.
 import { baselineInLine, fontExtents } from '@gladoffice/ui/css-baseline'
 import type { Matrix } from '../model/geometry'
 import type { TextNode } from '../model/types'
@@ -50,6 +51,8 @@ export interface TextEditBox {
     width: number
     /** Its length is set (`textLength`): the box's letters are fitted to the run. */
     setLength: boolean
+    /** Where the caret goes before each character and after the last, from the left edge. */
+    stops?: number[]
   }
 }
 
@@ -73,6 +76,8 @@ export interface TextEditStyle {
   wordSpacing: number
   /** The box's width, in CSS px, when it is the drawn run's; else the box sizes to its text. */
   width?: number
+  /** The drawn run's caret places, in CSS px; absent, the input shows its own caret. */
+  stops?: number[]
 }
 
 /** The space after the text kept for the caret, in CSS px (outside the anchor's measure). */
@@ -112,7 +117,43 @@ export function textEditStyle(box: TextEditBox, view: TextEditView): TextEditSty
     letterSpacing: round(box.letterSpacing * scale),
     wordSpacing: round(box.wordSpacing * scale),
     ...(box.drawn ? { width: round(box.drawn.width * scale) } : {}),
+    ...(box.drawn?.stops ? { stops: box.drawn.stops.map((stop) => round(stop * scale)) } : {}),
   }
+}
+
+const RIGHT_TO_LEFT = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/
+
+/**
+ * Where the drawing has each letter of `value`: the input lays its text out by itself, so it
+ * keeps spaces the drawing makes one, and spaces no letters out to a `textLength`. Absent for
+ * right-to-left letters, whose places WebKit gives mirrored: the input's caret stays there.
+ */
+export function caretStops(
+  element: SVGTextElement,
+  value: string,
+  run: { x: number; width: number },
+): number[] | undefined {
+  if (typeof element.getNumberOfChars !== 'function' || RIGHT_TO_LEFT.test(value)) return
+  const count = element.getNumberOfChars()
+  if (count === 0) return
+  const places = Array.from({ length: count }, (_, i) => element.getStartPositionOfChar(i).x)
+  places.push(element.getEndPositionOfChar(count - 1).x)
+  // WebKit gives the places of squeezed or stretched glyphs as if they were not
+  const length = places[count]! - run.x
+  const fit = element.getAttribute('textLength') !== null && length > 0 ? run.width / length : 1
+  // spaces the drawing leaves out have no place of their own
+  const kept = count === value.length
+  const stops: number[] = []
+  let drawn = 0
+  let afterSpace = true
+  for (let index = 0; index <= value.length; index++) {
+    stops.push((places[Math.min(drawn, count)]! - run.x) * fit)
+    // XML's own white space: a no-break space is a letter
+    const space = /[ \t\r\n]/.test(value[index] ?? '')
+    if (kept || !space || !afterSpace) drawn++
+    afterSpace = space
+  }
+  return stops
 }
 
 const px = (value: string | undefined): number => {
@@ -205,6 +246,8 @@ export function measureTextEditBox(
         left: run.x - (node.origin?.x ?? 0),
         width: run.width,
         setLength: element.getAttribute('textLength') !== null,
+        stops:
+          measured.direction === 'ltr' ? caretStops(element, element.textContent, run) : undefined,
       },
     }
   } catch {

@@ -523,7 +523,7 @@ function* importElement(
     lengthValue(
       element.getAttribute(name),
       0,
-      context.viewport,
+      { ...context.viewport, fontSize: style.fontSize },
       axis,
       context.warnings,
       `<${tag}> ${name}`,
@@ -534,19 +534,7 @@ function* importElement(
     const height = Math.max(0, length('height', 'y'))
     // either radius alone rounds both axes (SVG's auto); the model leaves out an equal ry
     const radius = (name: 'rx' | 'ry') =>
-      element.hasAttribute(name)
-        ? Math.max(
-            0,
-            lengthValue(
-              element.getAttribute(name),
-              0,
-              context.viewport,
-              name === 'rx' ? 'x' : 'y',
-              context.warnings,
-              `<rect> ${name}`,
-            ),
-          )
-        : null
+      element.hasAttribute(name) ? Math.max(0, length(name, name === 'rx' ? 'x' : 'y')) : null
     const rx = radius('rx') ?? radius('ry') ?? 0
     const ry = radius('ry') ?? rx
     node = createRect({

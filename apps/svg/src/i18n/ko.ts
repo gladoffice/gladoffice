@@ -343,6 +343,8 @@ export default {
   'export.copyFailed': '복사할 수 없습니다.',
   'export.saved': '저장한 파일 이름: {name}',
   'export.saveFailed': '파일을 저장할 수 없습니다.',
+  'export.tooManyFrames':
+    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
   'export.untitledSvg': '제목 없는 SVG',
   'export.animationNeeded': '비디오나 GIF로 내보내려면 애니메이션을 추가하세요.',
   'export.preparing': '준비 중…',

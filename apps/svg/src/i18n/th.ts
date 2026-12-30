@@ -341,6 +341,8 @@ export default {
   'export.copyFailed': 'ไม่สามารถคัดลอกได้',
   'export.saved': 'บันทึกเป็น {name} แล้ว',
   'export.saveFailed': 'ไม่สามารถบันทึกไฟล์ได้',
+  'export.tooManyFrames':
+    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
   'export.untitledSvg': 'SVG ที่ไม่มีชื่อ',
   'export.animationNeeded': 'เพิ่มแอนิเมชันเพื่อส่งออกวิดีโอหรือ GIF',
   'export.preparing': 'กำลังเตรียม…',

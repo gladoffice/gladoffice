@@ -289,15 +289,62 @@ describe('text', () => {
     expect(page.warnings).toEqual([])
   })
 
-  it('a full-width comma of a Unicode-coded font has its label', async () => {
-    const { isLabel, labelOf } = await import('../src/codes')
-    const labels = new Set<number>()
-    for (let code = 0; code < 0x10000; code++) if (isLabel(labelOf(code))) labels.add(labelOf(code))
-    const lost = [...Array(0x10000).keys()].filter((code) => !isLabel(labelOf(code)))
+  it('every code has a label of its own', async () => {
+    const { askedBy, labelOf } = await import('../src/codes')
+    const labels = [...Array(0x10000).keys()].map(labelOf)
     // two codes with one label could not be told apart
-    expect(labels.size).toBe(0x10000 - lost.length)
-    // surrogates and private use: no text of a Unicode-coded font
-    expect([lost[0]! >= 0xd800, lost.at(-1)! <= 0xf8ff]).toEqual([true, true])
+    expect(new Set(labels).size).toBe(0x10000)
+    const asked = new Set(labels.map((label) => JSON.stringify(askedBy(label))))
+    expect(asked.size).toBe(0x10000)
+    expect(asked).not.toContain('null')
+  })
+
+  it('the codes D800 to EAFF of a composite font are outlined', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { PDFName } = await import('pdf-lib')
+    const ttf = readFileSync(
+      new URL('../../../apps/pdf/tests/fixtures/fonts/RareHan-Test.ttf', import.meta.url),
+    )
+    // four glyphs in turn, by code
+    const glyphs = Uint8Array.from({ length: 0x20000 }, (_, i) => (i % 2 ? 1 + ((i >> 1) % 4) : 0))
+    const composite = (inside: boolean) => (kit: Kit) => {
+      const { context } = kit.doc
+      const ref = (value: Dict) => context.register(context.obj(value as never))
+      const descriptor = ref({
+        Type: 'FontDescriptor',
+        FontName: 'Rare',
+        Flags: 4,
+        FontBBox: [0, 0, 1000, 1000],
+        FontFile2: context.register(context.flateStream(ttf)),
+      })
+      const descendant = ref({
+        Type: 'Font',
+        Subtype: 'CIDFontType2',
+        BaseFont: 'Rare',
+        CIDSystemInfo: { Registry: 'Adobe', Ordering: 'Identity', Supplement: 0 },
+        FontDescriptor: descriptor,
+        DW: 1000,
+        CIDToGIDMap: context.register(context.flateStream(glyphs)),
+      })
+      const font = {
+        Type: 'Font',
+        Subtype: 'Type0',
+        BaseFont: 'Rare',
+        Encoding: 'Identity-H',
+        DescendantFonts: [descendant],
+      }
+      const node = kit.page.node
+      if (inside) kit.put('Font', 'Rare', font)
+      else node.setFontDictionary(PDFName.of('Rare'), ref(font))
+    }
+    const text = (codes: string) => `BT /Rare 20 Tf 10 40 Td <${codes}> Tj ET`
+    const plain = await draw(text('0002000300020003'), composite(false))
+    expect(outline(plain)!.length).toBeGreaterThan(100)
+    for (const inside of [false, true]) {
+      const rare = await draw(text('d8020003e002eaff'), composite(inside))
+      expect(outline(rare)).toBe(outline(plain))
+      expect(rare.warnings).toEqual([])
+    }
   })
 
   it('the copy by code holds no pictures', async () => {

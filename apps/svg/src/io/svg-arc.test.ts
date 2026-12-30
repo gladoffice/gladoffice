@@ -78,6 +78,12 @@ describe('rectangle corner radii', () => {
     const [cm, inch] = Object.values(units.nodes) as RectNode[]
     expect(cm.ry).toBeCloseTo(96 / 2.54, 3)
     expect(inch).toMatchObject({ rx: 96, ry: 16 })
+    // em and ex are of the element's own font size, itself in its parent's em
+    const inherited = importSvg(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><g font-size="10"><rect width="99" height="99" font-size="2em" rx="1em" ry="1ex"/></g></svg>',
+    ).project
+    const [em] = Object.values(inherited.nodes).filter((node) => node.type === 'rect')
+    expect(em).toMatchObject({ rx: 20, ry: 10 })
     // an elliptical corner converts to a path with elliptical corners
     expect(shapeToPathData(createRect({ width: 100, height: 60, rx: 10, ry: 20 }))).toMatch(
       /^M\s*10 0/,
