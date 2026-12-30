@@ -23,6 +23,7 @@ import {
   reparseDeck,
   setSlideAdvanceTime,
   setSlideHidden,
+  setSlideTransitionSoundLoop,
   setSlideBgGraphicsHidden,
   ungroupElement,
   withParseMemo,
@@ -153,6 +154,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       slide: opened.deck.slides[index]!.path,
       elements: map,
     }
+    if (from?.loopingSound) entry.loopingSound = from.loopingSound
     source.pages[page.id] = entry
     const comments = (before?: PptxSource['pages'][string]['comments']) => {
       const refs = writeComments(opened, index, page.comments, before)
@@ -557,7 +559,10 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       return there.includes(spid) ? [spid] : id ? there : []
     })
     if (lost) notice.push({ page: index, kind: 'animation-effect', element: 'trigger' })
-    if (!same(page.transition, old.transition) || !same(page.transitionSound, old.transitionSound))
+    if (
+      !same(page.transition, old.transition) ||
+      !same(page.transitionSound, old.transitionSound)
+    ) {
       writeTransition(
         opened,
         index,
@@ -565,6 +570,9 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
         (effect) => notice.push({ page: index, kind: 'animation-effect', element: effect }),
         page.transitionSound,
       )
+      if (from.loopingSound && same(page.transitionSound, from.loopingSound))
+        setSlideTransitionSoundLoop(live, true)
+    }
     if (page.advanceAfter !== old.advanceAfter)
       setSlideAdvanceTime(opened.deck.slides[index]!, page.advanceAfter ?? null)
     if (!!page.hidden !== !!old.hidden) setSlideHidden(opened.deck.slides[index]!, !!page.hidden)

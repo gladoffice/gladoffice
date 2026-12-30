@@ -193,6 +193,22 @@ describe('sounds in PowerPoint files', () => {
     expect(slide).toContain('<p:stSnd loop="1">')
   })
 
+  it('undoing removal of a transition recording restores looping after a save', async () => {
+    const original = deck()
+    original.pages = [{ ...createPage(), transitionSound: imported }]
+    const opened = await openPptx((await exportPptx(original)).bytes)
+    expect(setSlideTransitionSoundLoop(opened.deck.slides[0]!, true)).toBe(true)
+    const bytes = await savePptx(opened)
+    const { doc, source } = await importPptx(bytes)
+    const snapshot = structuredClone(doc)
+    delete doc.pages[0]!.transitionSound
+    const first = await savePptxOnto(doc, { bytes, source, snapshot })
+    expect(wavs(first.bytes)).toEqual([])
+    const saved = await savePptxOnto(snapshot, { ...first, snapshot: doc })
+    expect((await slides(saved.bytes))[0]).toContain('<p:stSnd loop="1">')
+    expect(files(saved.bytes)[wavs(saved.bytes)[0]!]).toEqual(bell)
+  })
+
   it('an imported sound keeps its bytes and name through import, save and export', async () => {
     const first = await exportPptx(deck())
     const opened = await importPptx(first.bytes)

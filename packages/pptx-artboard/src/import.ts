@@ -25,6 +25,7 @@ import {
   getSections,
   getSlideAdvanceTime,
   getSlideHidden,
+  readSlideTransitionSoundXml,
   openPptx,
   readShowSetup,
   type PackageArchive,
@@ -371,7 +372,11 @@ async function importDeck(
     const t = transition(slide)
     if (t) page.transition = t
     const sound = readTransitionSound(opened, slide)
-    if (sound !== undefined) page.transitionSound = sound
+    if (sound !== undefined) {
+      page.transitionSound = sound
+      const start = readSlideTransitionSoundXml(slide.bodySuffix)
+      if (start.kind === 'file' && start.loop) from.loopingSound = sound
+    }
     // Advance Slide › After
     const after = getSlideAdvanceTime(slide)
     if (after != null) page.advanceAfter = after
