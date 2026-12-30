@@ -119,6 +119,7 @@ const CONVERSION_CANCELLED = 'The presentation conversion was cancelled.'
 const CONVERTER_BAD_OUTPUT = 'The presentation converter did not return a usable {format} file.'
 /** A part over the XML part limit (docs/spec/quality.md, Malformed files) */
 const PART_TOO_LARGE = 'This file cannot be opened: one of its parts is larger than {limit} MB.'
+const TOO_SLOW = 'This file cannot be opened: reading it takes too long.'
 /** How long a PowerPoint import runs before it shows the slide it is on. */
 const SLIDES_AFTER_MS = 250
 
@@ -232,7 +233,7 @@ async function importDeck(
         }
         progress.update('slides', undefined, { n, count })
       })
-      .catch(partTooLarge)
+      .catch(refused)
   } finally {
     if (progress) {
       progress.close()
@@ -241,8 +242,10 @@ async function importDeck(
   }
 }
 
-/** a part over the limit, said in the interface language */
-function partTooLarge(error: unknown): never {
+/** a part or a time over the limit, said in the interface language */
+function refused(error: unknown): never {
+  if (error instanceof Error && error.name === 'WorkerTimeoutError')
+    throw new Error(t(TOO_SLOW), { cause: error })
   if (!(error instanceof Error && error.name === 'PartTooLargeError')) throw error
   const { limit } = error as Error & { limit: number }
   throw new Error(t(PART_TOO_LARGE, { limit: limit / 1024 / 1024 }), { cause: error })

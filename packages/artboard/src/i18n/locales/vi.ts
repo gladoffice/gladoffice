@@ -3418,4 +3418,6 @@ export default {
   'The map already has {name}': 'Bản đồ đã có {name}',
   'No city or country called {name} in the map data':
     'Không có thành phố hay quốc gia nào tên là {name} trong dữ liệu bản đồ',
+  'This file cannot be opened: reading it takes too long.':
+    'This file cannot be opened: reading it takes too long.',
 } satisfies Record<keyof typeof en, string>

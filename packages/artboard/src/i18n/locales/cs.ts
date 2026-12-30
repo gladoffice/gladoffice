@@ -3427,4 +3427,6 @@ export default {
   'The map already has {name}': 'Místo s názvem „{name}“ už na mapě je',
   'No city or country called {name} in the map data':
     'V mapových datech není město ani země s názvem „{name}“',
+  'This file cannot be opened: reading it takes too long.':
+    'This file cannot be opened: reading it takes too long.',
 } satisfies Record<keyof typeof en, string>

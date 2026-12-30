@@ -3378,4 +3378,6 @@ export default {
   'The map already has {name}': 'แผนที่มี {name} อยู่แล้ว',
   'No city or country called {name} in the map data':
     'ไม่พบเมืองหรือประเทศชื่อ {name} ในข้อมูลแผนที่',
+  'This file cannot be opened: reading it takes too long.':
+    'This file cannot be opened: reading it takes too long.',
 } satisfies Record<keyof typeof en, string>

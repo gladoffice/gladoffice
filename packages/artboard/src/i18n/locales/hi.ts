@@ -3425,4 +3425,6 @@ export default {
   'The map already has {name}': 'मैप पर {name} पहले से है',
   'No city or country called {name} in the map data':
     'मैप के डेटा में {name} नाम का कोई शहर या देश नहीं है',
+  'This file cannot be opened: reading it takes too long.':
+    'This file cannot be opened: reading it takes too long.',
 } satisfies Record<keyof typeof en, string>

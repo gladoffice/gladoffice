@@ -3460,6 +3460,8 @@ export const en = {
   'The map already has {name}': 'The map already has {name}',
   'No city or country called {name} in the map data':
     'No city or country called {name} in the map data',
+  'This file cannot be opened: reading it takes too long.':
+    'This file cannot be opened: reading it takes too long.',
 }
 
 export type MessageKey = keyof typeof en

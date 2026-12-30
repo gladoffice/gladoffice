@@ -3370,4 +3370,6 @@ export default {
   'The map already has {name}': 'الخريطة تتضمن {name} بالفعل',
   'No city or country called {name} in the map data':
     'لا توجد في بيانات الخريطة مدينة أو دولة باسم {name}',
+  'This file cannot be opened: reading it takes too long.':
+    'This file cannot be opened: reading it takes too long.',
 } satisfies Record<keyof typeof en, string>

@@ -61,6 +61,8 @@ export type ServeHandle<Request, Response> = (
 export interface RunOptions {
   /** the time limit once the worker has loaded; left out, the call has none */
   timeoutMs?: number
+  /** the limit starts anew with each progress: it is how long the worker may say nothing */
+  quiet?: boolean
   /** what a worker that is still loading has on top of it (0: one clock); left out, 60 s */
   loadMs?: number
   /** buffers in the request to move to the worker instead of copying */
@@ -207,7 +209,9 @@ export function createTimedWorker<Request, Response>(
         return
       }
       if ('progress' in reply) {
-        pending.get(reply.id)?.options.progress?.(reply.progress)
+        const entry = pending.get(reply.id)
+        if (entry?.options.quiet) clock(reply.id, entry)
+        entry?.options.progress?.(reply.progress)
         return
       }
       const entry = take(reply.id)

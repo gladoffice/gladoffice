@@ -3415,4 +3415,6 @@ export default {
   'The map already has {name}': 'マップにはすでに{name}があります',
   'No city or country called {name} in the map data':
     'マップデータに「{name}」という都市や国はありません',
+  'This file cannot be opened: reading it takes too long.':
+    'This file cannot be opened: reading it takes too long.',
 } satisfies Record<keyof typeof en, string>

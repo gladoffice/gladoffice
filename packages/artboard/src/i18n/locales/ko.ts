@@ -3411,4 +3411,6 @@ export default {
   'The map already has {name}': '지도에 이미 “{name}” 항목이 있습니다',
   'No city or country called {name} in the map data':
     '지도 데이터에 이름이 “{name}”인 도시나 국가가 없습니다',
+  'This file cannot be opened: reading it takes too long.':
+    'This file cannot be opened: reading it takes too long.',
 } satisfies Record<keyof typeof en, string>

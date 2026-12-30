@@ -3463,4 +3463,6 @@ export default {
   'The map already has {name}': '{name} já está no mapa',
   'No city or country called {name} in the map data':
     'Não há cidade ou país com o nome {name} nos dados do mapa',
+  'This file cannot be opened: reading it takes too long.':
+    'This file cannot be opened: reading it takes too long.',
 } satisfies Record<keyof typeof en, string>
