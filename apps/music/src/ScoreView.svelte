@@ -18,6 +18,7 @@
   import { drumPitch, staffStepPitch } from './staff-events'
   import { layoutScore } from './full-score'
   import { COARSE_HEADER, cursorX, lowerStaves, tickAtX, type LaidSystem } from './layout'
+  import { chordTop, nameTop } from './score-labels'
   import { displayBars, playbackAt, secondsAtBar, type BarRange } from './loop'
   import type { DrawnBar, DrawnEvent, DrawnStaff } from './notation'
   import { formatIssue, trackName } from './names'
@@ -1053,10 +1054,6 @@
     }
   })
 
-  /** Chord symbols sit above the staff and above the bar's highest note. */
-  const chordTop = (bar: DrawnBar) =>
-    Math.max(2, Math.min(first(bar).top - 34, ...first(bar).events.map((e) => e.box.y - 24)))
-
   const beatX = (bar: DrawnBar, beat: number) =>
     cursorX(bar, (beat - 1) * (TICKS_PER_WHOLE / bar.timeSig[1]), bar.ticks)
   /** where the open lyrics field sits: its system and its place there */
@@ -1151,7 +1148,7 @@
                       class:editing={staff.track === controller.track}
                       class:muted={!!track?.mix.mute}
                       style:left="{bar.x + 10}px"
-                      style:top="{staff.top - 28}px"
+                      style:top="{nameTop(bar, k, !!laid?.chords.length)}px"
                       >{track ? trackName(track, strings) : t('role_drums')}</span
                     >
                   {/if}
