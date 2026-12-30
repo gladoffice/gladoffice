@@ -516,6 +516,7 @@ export const en = {
   fontNoticeSameWidths: '{family} → {face} (same widths)',
   fontNoticeOtherLook: '{family} → {face} (different look)',
   fontNoticeSimilarFont: 'a similar font',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'Editor for this file',
   openWithEditor: 'Open with {editor}',
   markdownAsSource: 'Editing the Markdown source.',

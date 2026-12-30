@@ -29,7 +29,7 @@ import {
   scheduleSession,
   workspace,
 } from './state.svelte'
-import type { FontEmbedSetting, FontEmbedState } from '@gladoffice/platform/font-embed'
+import type { FontEmbedSetting } from '@gladoffice/platform/font-embed'
 import { hasSignature } from '@gladoffice/ooxml-repair/has-signature'
 import {
   type SaveFontsChoice,
@@ -38,12 +38,7 @@ import {
   askSaveFormat,
   askSaveGesture,
 } from '../dialogs.svelte'
-import {
-  currentSaveFormat,
-  fontEmbedStateFrom,
-  needsFreshSaveGesture,
-  needsSaveFormatChoice,
-} from '../../save-intent'
+import { currentSaveFormat, needsFreshSaveGesture, needsSaveFormatChoice } from '../../save-intent'
 import { firstSaveStem } from '@gladoffice/platform/file-stem'
 import { fileNameFor } from '../../doc-name'
 import { scheduleIdle, whenInputRests } from '../../idle'
@@ -53,6 +48,7 @@ import { isInputError } from '@gladoffice/platform/error-report'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { notify } from '../notices.svelte'
 import { contentDigest } from './editor'
+import { askFontEmbedding, missingFontsNotice, tellsMissingFonts } from './fonts'
 import { holdLocalVersions, keepVersion, replacedCopy } from './keep-version'
 import { notifyNotKept, refreshRecent } from './recent'
 import { currentTabFormat, outgrownFor } from './tab-format'
@@ -222,35 +218,6 @@ export function serialize(
   })
 }
 
-/** the open font embedding requests (`font-embedding`), by request id */
-const fontRequests = new Map<string, { tabId: string; done(state?: FontEmbedState): void }>()
-
-/**
- * The tab's fonts and their embedding, for Save As's Embed fonts row
- * (docs/spec/font-embedding.md, 2): undefined when the editor has none, gives a malformed
- * answer or none within 30 s.
- */
-export function askFontEmbedding(tab: Tab): Promise<FontEmbedState | undefined> {
-  if (!tab.mounted || !tab.channel || tab.closed) return Promise.resolve(undefined)
-  const requestId = crypto.randomUUID()
-  return new Promise((resolve) => {
-    const done = (state?: FontEmbedState) => {
-      clearTimeout(timer)
-      fontRequests.delete(requestId)
-      resolve(state)
-    }
-    const timer = setTimeout(done, 30_000)
-    fontRequests.set(requestId, { tabId: tab.id, done })
-    tab.send({ type: 'font-embedding', requestId })
-  })
-}
-
-/** An editor's answer to `font-embedding`, checked: only the asking tab's counts. */
-export function fontEmbeddingAnswer(tab: Tab, requestId: string, state: unknown): void {
-  const request = fontRequests.get(requestId)
-  if (request?.tabId === tab.id) request.done(fontEmbedStateFrom(state))
-}
-
 const isNamed = (file: OfficeFile, ext: string) => file.name.toLowerCase().endsWith(ext)
 
 /**
@@ -410,6 +377,10 @@ export async function copyHidden(tab: Tab): Promise<void> {
   if (running && uncopied()) await autosave(tab)
 }
 
+const tell = (notice?: string) => {
+  if (notice) notify(notice)
+}
+
 /** What a finished save says: written, downloaded, or downloaded because the picker failed. */
 function savedNotice(result: SaveResult | undefined, name: string): string {
   if (result?.pickerFailed) return t('pickerFailedDownload', { name })
@@ -446,11 +417,13 @@ function exportWithUserGesture(file: OfficeFile, signal?: AbortSignal): Promise<
 /**
  * An editor's export, written by the shell (docs/spec/shell.md, Exports): true when
  * written, false when the user closed the dialog; never a save or a recent file.
- * `signal` closes the "ready to save" prompt (an AI export the user stopped).
+ * `signal` closes the "ready to save" prompt (an AI export the user stopped); `tab`: the
+ * document of a person's export, whose missing fonts the notice names.
  */
 export async function exportFromEditor(
   { notices = [], ...file }: OfficeFile & { notices?: string[] },
   signal?: AbortSignal,
+  tab?: Tab,
 ): Promise<boolean> {
   try {
     const method = await exportWithUserGesture(file, signal)
@@ -462,6 +435,7 @@ export async function exportFromEditor(
           : t('savedName', { name: file.name }),
     )
     for (const notice of notices) notify(notice)
+    if (tab && tellsMissingFonts(tab, file.name)) void missingFontsNotice(tab).then(tell)
     return true
   } catch (error) {
     if (isPlatformCancellation(error)) return false
@@ -473,7 +447,7 @@ export async function exportFromEditor(
 /** An island's export: the shell writes it and tells the editor how it went. */
 export async function exportForTab(tab: Tab, requestId: string, file: OfficeFile): Promise<void> {
   try {
-    const saved = await exportFromEditor(file)
+    const saved = await exportFromEditor(file, undefined, tab)
     tab.send({ type: 'exported', requestId, outcome: saved ? 'saved' : 'canceled' })
   } catch (error) {
     tab.send({
@@ -692,6 +666,8 @@ export async function saveTab(
       !format && tab.file && recovered && recovered.id !== current?.id ? current : undefined
     // the outside agent's edits this capture holds; one noted later is its own version
     const outsideSeen = git?.outsideEditsSeen()
+    // asked before the capture, for the tab may reopen on the file written
+    const missingFonts = saveAs && !options.agent ? missingFontsNotice(tab) : undefined
     // what a Save As in another format changed, in the user's language; not file data
     const {
       notices = [],
@@ -822,6 +798,7 @@ export async function saveTab(
       tab.unembedded = fonts
     }
     for (const notice of notices) notify(notice)
+    if (tellsMissingFonts(tab, saved.name)) void missingFonts?.then(tell)
     if (!unrecorded) forgetCopies(tab, obsolete)
     // an adopt that would reopen the tab on a file without an edit made while it was written
     // leaves the tab as it was: still unsaved, on its own file

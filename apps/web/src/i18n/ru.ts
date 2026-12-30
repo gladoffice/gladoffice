@@ -423,6 +423,7 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (та же ширина символов)',
   fontNoticeOtherLook: '{family} → {face} (выглядит иначе)',
   fontNoticeSimilarFont: 'похожий шрифт',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'Редактор для этого файла',
   openWithEditor: 'Открыть в: {editor}',
   markdownAsSource: 'Редактирование исходного кода Markdown.',

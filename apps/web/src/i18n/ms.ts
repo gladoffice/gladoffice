@@ -422,6 +422,7 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (lebar aksara sama)',
   fontNoticeOtherLook: '{family} → {face} (rupa berbeza)',
   fontNoticeSimilarFont: 'fon yang serupa',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'Editor untuk fail ini',
   openWithEditor: 'Buka dengan {editor}',
   markdownAsSource: 'Mengedit sumber Markdown.',

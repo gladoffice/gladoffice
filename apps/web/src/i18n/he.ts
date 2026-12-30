@@ -409,6 +409,7 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (רוחבי תווים זהים)',
   fontNoticeOtherLook: '{family} → {face} (מראה שונה)',
   fontNoticeSimilarFont: 'גופן דומה',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'עורך עבור קובץ זה',
   openWithEditor: 'פתח באמצעות {editor}',
   markdownAsSource: 'עריכת מקור Markdown.',

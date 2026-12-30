@@ -35,12 +35,12 @@ import {
   autosaveWhenIdle,
   exportForTab,
   exportFromEditor,
-  fontEmbeddingAnswer,
   removeOwnRecovery,
   requestSave,
   saveTab,
   unsavedEdit,
 } from './save'
+import { fontEmbeddingAnswer } from './fonts'
 import {
   beginRename,
   createTab,
@@ -706,7 +706,7 @@ export async function mountInPage(
       exportFile: (file) =>
         disposed || tab.agentSessionId !== sessionId
           ? Promise.resolve(false)
-          : exportFromEditor(file),
+          : exportFromEditor(file, undefined, tab),
     })
     if (disposed) return handle.dispose()
     handle.setTheme?.(theme.effective)

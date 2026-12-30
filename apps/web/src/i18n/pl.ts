@@ -422,6 +422,7 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (te same szerokości znaków)',
   fontNoticeOtherLook: '{family} → {face} (inny wygląd)',
   fontNoticeSimilarFont: 'podobna czcionka',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'Edytor tego pliku',
   openWithEditor: 'Otwórz w: {editor}',
   markdownAsSource: 'Edycja źródła Markdown.',

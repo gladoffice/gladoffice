@@ -33,6 +33,7 @@ const f = vi.hoisted(() => ({
   },
   askSaveFormat: vi.fn(),
   notify: vi.fn(),
+  t: vi.fn((key: string, _params?: Record<string, string>) => key),
 }))
 vi.mock('@gladoffice/platform', async (original) => ({
   ...(await original<object>()),
@@ -47,7 +48,7 @@ vi.mock('../src/lib/dialogs.svelte', () => ({
   askSaveFormat: f.askSaveFormat,
 }))
 vi.mock('../src/lib/ui.svelte', () => ({ ui: {} }))
-vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key, currentLang: () => 'en' }))
+vi.mock('../src/i18n/runtime.svelte', () => ({ t: f.t, currentLang: () => 'en' }))
 vi.mock('../src/prefetch', () => ({
   prefetchEditor: vi.fn(),
   downloadEditor: vi.fn(async () => {}),
@@ -207,10 +208,65 @@ it('an AI save follows the stored setting without a dialog', async () => {
   )
 })
 
+const drawn = (family: string, status: 'missing' | 'device' | 'metric-only') => ({
+  ...state.rows[0]!,
+  family,
+  status,
+})
+
+it('Save As and an export name the fonts this device lacks, a plain Save and an AI do not', async () => {
+  f.t.mockImplementation((key, params) => `${key} ${params?.fonts ?? ''}`)
+  fontEmbedding.mockResolvedValue({
+    ...state,
+    // Calibri keeps its widths, Gone Sans is used no more, and Late Sans was installed since
+    rows: [
+      drawn('Foo Sans', 'missing'),
+      drawn('aptos', 'metric-only'),
+      drawn('Late Sans', 'device'),
+    ],
+  })
+  const tab = await mounted([docx, md])
+  tab.fontReport = [
+    { family: 'Foo Sans', face: 'Noto Sans', sameWidths: false },
+    { family: 'Aptos', face: null, sameWidths: false },
+    { family: 'Late Sans', face: null, sameWidths: false },
+    { family: 'Gone Sans', face: null, sameWidths: false },
+    { family: 'Calibri', face: 'Carlito', sameWidths: true },
+  ]
+  const said = 'missingFontsShown Foo Sans → Noto Sans, Aptos'
+  const times = () => f.notify.mock.calls.filter(([text]) => text === said).length
+
+  f.askSaveFormat.mockResolvedValueOnce(docx)
+  await workspace.saveTab(tab, true)
+  await vi.waitFor(() => expect(times()).toBe(1))
+  const picture = { name: 'Report.png', bytes: new Uint8Array([1]), mimeType: 'image/png' }
+  await workspace.exportFromEditor(picture as OfficeFile, undefined, tab)
+  await vi.waitFor(() => expect(times()).toBe(2))
+
+  fontEmbedding.mockClear()
+  f.notify.mockClear()
+  await workspace.saveTab(tab)
+  await workspace.saveTab(tab, true, { agent: true, format: 'docx' })
+  // Docs' own notice of a PDF names them, and plain text has no fonts
+  await workspace.exportFromEditor({ ...picture, name: 'Report.pdf' } as OfficeFile, undefined, tab)
+  f.askSaveFormat.mockResolvedValueOnce(md)
+  await workspace.saveTab(tab, true)
+  await workspace.exportFromEditor(picture as OfficeFile)
+  expect(times()).toBe(0)
+})
+
+it('a document whose fonts are all here asks the editor nothing about them', async () => {
+  const tab = await mounted([docx, md])
+  tab.fontReport = [{ family: 'Calibri', face: 'Carlito', sameWidths: true }]
+  f.askSaveFormat.mockResolvedValueOnce(docx)
+  await workspace.saveTab(tab, true)
+  expect(fontEmbedding).not.toHaveBeenCalled()
+})
+
 it('a malformed font answer from an editor gives no list', async () => {
   fontEmbedding.mockResolvedValueOnce({ rows: [{ family: '' }], setting: {} } as never)
   const tab = await mounted([docx, md])
-  const { askFontEmbedding } = await import('../src/lib/workspace/save')
+  const { askFontEmbedding } = await import('../src/lib/workspace/fonts')
   expect(await askFontEmbedding(tab)).toBeUndefined()
   fontEmbedding.mockRejectedValueOnce(new Error('no fonts'))
   expect(await askFontEmbedding(tab)).toBeUndefined()

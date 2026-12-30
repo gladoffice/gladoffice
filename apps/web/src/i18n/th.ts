@@ -412,6 +412,7 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (ความกว้างอักขระเท่าเดิม)',
   fontNoticeOtherLook: '{family} → {face} (หน้าตาต่างกัน)',
   fontNoticeSimilarFont: 'แบบอักษรที่คล้ายกัน',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'ตัวแก้ไขสำหรับไฟล์นี้',
   openWithEditor: 'เปิดด้วย {editor}',
   markdownAsSource: 'กำลังแก้ไขต้นฉบับ Markdown',

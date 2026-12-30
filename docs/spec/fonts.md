@@ -846,6 +846,14 @@ itself the line says "a similar font" instead of a face.
   report of the same families leaves a shown notice as it is (`the font notice stays, with its
 focused button, when the same fonts are reported again`,
   `apps/web/tests/components/font-notice.test.ts`).
+- **When the file is written.** A person's Save As or export of a Docs or Slides document says it
+  again beside "Saved" and names the fonts: "Not available here, so shown with similar fonts:
+  Foo Sans → Noto Sans, Bar Serif". Only those the document still uses and this device still
+  lacks: the editor is asked for its font list (`font-embedding`), and only when the opened file
+  had a different look. No question and no wait: the file is written either way. Plain text says
+  nothing, nor do Docs' PDF and Slides' SVG and HTML, whose own notices name the fonts, nor a
+  plain Save or an AI's (`Save As and an export name the fonts this device lacks, a plain Save and
+an AI do not`, `apps/web/tests/workspace-save-fonts.test.ts`).
 - **The file is never changed.** The document keeps every name as written (docx
   `w:rFonts`, pptx `a:latin`, `a:ea` and `a:cs`, xlsx `<font><name>`); only the
   drawing substitutes.

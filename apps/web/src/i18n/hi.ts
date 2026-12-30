@@ -417,6 +417,7 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (अक्षरों की चौड़ाई समान)',
   fontNoticeOtherLook: '{family} → {face} (दिखने में अलग)',
   fontNoticeSimilarFont: 'मिलता-जुलता फ़ॉन्ट',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'इस फ़ाइल का संपादक',
   openWithEditor: '{editor} के साथ खोलें',
   markdownAsSource: 'Markdown स्रोत संपादित किया जा रहा है।',

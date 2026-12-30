@@ -411,6 +411,7 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (عرض الأحرف نفسه)',
   fontNoticeOtherLook: '{family} → {face} (مظهر مختلف)',
   fontNoticeSimilarFont: 'خط مشابه',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'محرر هذا الملف',
   openWithEditor: 'فتح باستخدام {editor}',
   markdownAsSource: 'تحرير مصدر Markdown.',

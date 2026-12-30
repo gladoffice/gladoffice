@@ -419,6 +419,7 @@ export default {
   fontNoticeSameWidths: '{family} → {face} (độ rộng ký tự giữ nguyên)',
   fontNoticeOtherLook: '{family} → {face} (trông khác)',
   fontNoticeSimilarFont: 'một phông chữ tương tự',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'Trình chỉnh sửa cho tệp này',
   openWithEditor: 'Mở bằng {editor}',
   markdownAsSource: 'Đang chỉnh sửa nguồn Markdown.',
