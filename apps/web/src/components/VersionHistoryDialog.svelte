@@ -69,7 +69,7 @@
     const versions = await git.gitVersions(path).catch((error: unknown) => {
       if (!rows) notifyFailed(error)
     })
-    if (!versions) return rows ?? []
+    if (!versions) return rows ?? localRows(await localVersions(open))
     // since the folder's history began, a local version is one git did not take (a merge, an
     // ignore rule…); older ones gave way to the folder's
     const first = versions.at(-1)?.time ?? -Infinity

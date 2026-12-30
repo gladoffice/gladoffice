@@ -83,7 +83,7 @@ vi.mock('@gladoffice/platform', async (original) => ({
     gitFolder: f.git as unknown as GitFolderHost,
   },
 }))
-vi.mock('../src/versions/store', () => ({ versionStore: () => f.store }))
+vi.mock('../src/versions/store', () => ({ versionStore: () => f.store, MAX_TOTAL_BYTES: 1_000 }))
 vi.mock('../src/lib/theme.svelte', () => ({ theme: { choice: 'light', effective: 'light' } }))
 vi.mock('../src/lib/notices.svelte', () => ({ notify: f.notify }))
 vi.mock('../src/lib/dialogs.svelte', () => ({
@@ -239,11 +239,28 @@ it('a save git can make no version of keeps a local one and says why once', asyn
   await save()
   expect(f.store.record).toHaveBeenCalledTimes(3)
   expect(told()).toHaveLength(2)
+  // the first reason again, still with no version in git: told already
+  f.git.changes.mockRejectedValue(new Error('in the middle of a git merge or rebase'))
+  await save()
+  expect(told()).toHaveLength(2)
+  // an outside agent's own save is kept too
+  await shell.commitOutsideSave(tab, '/work/report', { ...source, bytes: new Uint8Array([9]) })
+  await settle()
+  expect(f.store.record).toHaveBeenCalledTimes(5)
+  // over the local store's limit nothing is kept, and the notice says that
+  await shell.commitOutsideSave(tab, '/work/report', { ...source, bytes: new Uint8Array(1_001) })
+  await settle()
+  expect(f.store.record).toHaveBeenCalledTimes(5)
+  expect(
+    f.notify.mock.calls.filter(
+      ([text]) => typeof text === 'function' && text() === 'versionKeepFailed',
+    ),
+  ).toHaveLength(1)
   // git takes the next one: no local version of it
   f.git.changes.mockResolvedValue([''])
   await save()
   expect(f.git.commit).toHaveBeenCalledOnce()
-  expect(f.store.record).toHaveBeenCalledTimes(3)
+  expect(f.store.record).toHaveBeenCalledTimes(5)
 })
 
 it('closing the window waits for the local version of a document git ignores', async () => {

@@ -270,7 +270,8 @@ version`; `an edit between the capture and the mark keeps its own version`). A
   commit and for its reflog alike (a machine with no git identity at all can turn history on).
 - **Not in the local store.** A document in a git folder keeps no IndexedDB version: its
   history is the repository's. The exception is a save git makes no version of (git's own work
-  under way, a repository a save leaves alone, a file git ignores, an error): it keeps a local
+  under way, a repository a save leaves alone, a file git ignores, an error), an outside agent's
+  save too: unless it is over the local store's size limit (the notice says so), it keeps a local
   version, and closing the window waits for it too.
 - **Save As** commits where the save went: into a folder with history it is a version there
   (the destination decides), out of one it keeps a local version. Export and copies make no
@@ -640,7 +641,6 @@ Shell, through the real save (`apps/web/tests/workspace-git-folder.test.ts`):
 - `closing the window waits for the local version of a document git ignores`
 - `a save git can make no version of keeps a local one and says why once`
 - `the list keeps the local versions of the saves git did not take, by time`
-- `local versions git has none of or are newer than its last are listed (git ignores the document)`
   (`apps/web/tests/components/version-history-git.test.ts`)
 
 Shell (`apps/web/tests/git-folder-messages.test.ts`):

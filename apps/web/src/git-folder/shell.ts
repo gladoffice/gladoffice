@@ -15,6 +15,8 @@ import { notify } from '../lib/notices.svelte'
 import { askConfirm, askText } from '../lib/dialogs.svelte'
 import type { Tab } from '../lib/workspace/state.svelte'
 import { reopenUnsaved } from '../lib/workspace/tabs'
+import { holdLocalVersions, keepVersion } from '../lib/workspace/keep-version'
+import { MAX_TOTAL_BYTES } from '../versions/store'
 import { type GitSave, commitSaved, gitSavePlan } from './commit'
 import {
   aiMessage,
@@ -103,7 +105,7 @@ const gitIgnores = (reason: string) => /git ignores (.+), so GladOffice keeps/s.
  * Why each tab's last save made no version, once told: a merge or an ignore rule lasts for many
  * saves, and a notice at every one nags.
  */
-const toldUnkept = new WeakMap<Tab, string>()
+const toldUnkept = new WeakMap<Tab, Set<string>>()
 
 /**
  * After a save: its version, with a notice when it failed; the save has succeeded anyway.
@@ -137,20 +139,21 @@ export function commitTabSave(
           { stay: true },
         ),
     })
-    toldUnkept.delete(tab)
+    if (version) toldUnkept.delete(tab)
     return version
   }).catch((error: unknown) => {
     const { name } = saved
     const reason = messageForError(error)
     const ignored = gitIgnores(reason)
-    if (!keepLocal && ignored === undefined) {
+    if (!keepLocal || saved.bytes.byteLength > MAX_TOTAL_BYTES) {
       notify(() => t('versionKeepFailed', { name, error: reason }), true)
       return undefined
     }
-    keepLocal?.()
+    keepLocal()
     const why = `${plan.path}\n${reason}`
-    if (toldUnkept.get(tab) === why) return undefined
-    toldUnkept.set(tab, why)
+    const told = toldUnkept.get(tab) ?? new Set()
+    if (told.has(why)) return undefined
+    toldUnkept.set(tab, told.add(why))
     if (ignored === undefined) notify(() => t('gitVersionKeptHere', { name, error: reason }), true)
     // the user's own git settings: nothing to report
     else notify(() => t('gitIgnoresDocument', { path: ignored, name }), { input: true })
@@ -240,6 +243,7 @@ export async function commitOutsideSave(
   seen?: number,
 ): Promise<void> {
   const release = holdVersions()
+  const releaseLocal = holdLocalVersions()
   try {
     await markSaved?.()
     const git = host()
@@ -248,8 +252,12 @@ export async function commitOutsideSave(
     if (!plan) return
     // not knowing what the bytes cover, every pending edit keeps its own version
     if (seen !== undefined) outside.cancel(tab, seen)
-    await commitTabSave(tab, plan, file, { message: outsideAiMessage(agentName(), ['save']) })
+    await commitTabSave(tab, plan, file, {
+      message: outsideAiMessage(agentName(), ['save']),
+      keepLocal: () => keepVersion(tab, file),
+    })
   } finally {
+    releaseLocal()
     release()
   }
 }

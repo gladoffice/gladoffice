@@ -197,8 +197,12 @@ it('the list keeps the local versions of the saves git did not take, by time', a
 it('a history that cannot be read says so and still offers Stop keeping history', async () => {
   f.path = '/work/Report.gladdoc'
   f.failure = 'The history of this folder is gone'
+  f.local = [{ id: 'l1', name: 'Report.gladdoc', size: 3, savedAt: 1_000 }]
   const dialog = await open()
   f.failure = undefined
+  f.local = []
+  // the versions kept here meanwhile are listed all the same
+  expect(dialog.querySelectorAll('.version-row')).toHaveLength(1)
   expect(notify).toHaveBeenCalledOnce()
   button(dialog, 'git-folder-stop')!.click()
   await vi.waitFor(() => expect(f.disable).toHaveBeenCalled(), { timeout: 10_000 })
