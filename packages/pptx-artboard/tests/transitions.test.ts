@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { createDocument, createPage, type TransitionEffect } from '@gladoffice/artboard/model'
 import { openPptx } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
-import { compatReasons, exportPptx, importPptx } from '../src/index'
+import { compatReasons, exportPptx, importPptx, savePptxOnto } from '../src/index'
 
 describe('transitions round-trip through PowerPoint', () => {
   it('circle, cover, uncover, dissolve and random come back as themselves', async () => {
@@ -39,6 +39,28 @@ describe('slide timings', () => {
 })
 
 describe('sections', () => {
+  it('swapping the last slides of two sections keeps both sections', async () => {
+    const original = createDocument({ width: 1920, height: 1080, name: 'Sections' })
+    original.pages = [createPage(), createPage(), createPage(), createPage()]
+    original.sections = [
+      { id: 'a', name: 'Intro', start: original.pages[0]!.id },
+      { id: 'b', name: 'Results', start: original.pages[2]!.id },
+    ]
+    const { bytes } = await exportPptx(original)
+    const { doc, source } = await importPptx(bytes)
+    const snapshot = structuredClone(doc)
+    const [a, b, c, d] = doc.pages
+    doc.pages = [a!, d!, c!, b!]
+    const saved = await savePptxOnto(doc, { bytes, source, snapshot })
+    const { doc: back } = await importPptx(saved.bytes)
+    expect(
+      back.sections?.map((s) => [s.name, back.pages.findIndex((p) => p.id === s.start)]),
+    ).toEqual([
+      ['Intro', 0],
+      ['Results', 2],
+    ])
+  })
+
   it('sections round-trip through PowerPoint', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Sections' })
     doc.pages = [createPage(), createPage(), createPage()]

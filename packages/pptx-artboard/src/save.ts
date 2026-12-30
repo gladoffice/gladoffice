@@ -577,7 +577,9 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   await writeMasters(opened, doc, base, load, source)
   // sections only when they changed: untouched decks keep presentation.xml as it was
   const shape = (d: ArtboardDocument) =>
-    JSON.stringify(sectionRanges(d).map((r) => [r.section.name, r.pages]))
+    JSON.stringify(
+      sectionRanges(d).map((r) => [r.section.name, r.pages.map((i) => d.pages[i]!.id)]),
+    )
   if (shape(doc) !== shape(base.snapshot)) writeSections(opened, doc)
   // the theme only when it changed: untouched decks keep their theme parts
   if (doc.theme && !same(doc.theme, base.snapshot.theme)) writeTheme(opened, doc.theme)
