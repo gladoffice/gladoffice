@@ -83,6 +83,14 @@ const nestedOf = (block: Node) => {
 const picturesIn = ({ richParas = [] }: TableCell) =>
   richParas.flatMap(({ runs }) => runs).flatMap(({ image }, i) => (image ? [i] : []))
 
+/** where the paragraphs of a cell are once those whose marks `mode` takes away are joined */
+function placesOf({ richParas = [] }: TableCell, mode: Mode | null): number[] {
+  let next = 0
+  return richParas.map(({ paraMarkIns, paraMarkDel }) =>
+    (mode === 'accept' && paraMarkDel) || (mode === 'reject' && paraMarkIns) ? next : next++,
+  )
+}
+
 /** the cells typed in, or less a picture, since a nested table was opened, put into what its own in
  *  the file became */
 function withTyped(
@@ -90,6 +98,7 @@ function withTyped(
   opened: TableModel,
   next: TableModel,
   { cells, of }: Pick<Settled, 'cells' | 'of'>,
+  mode: Mode | null,
 ): TableModel | null {
   const [now, was, then] = [live, opened, next].map(({ rows }) =>
     rows.flat().filter((cell) => !cell.gridGap),
@@ -101,17 +110,21 @@ function withTyped(
   if (!isTyped.includes(true) && !now!.some((cell) => cell.gonePictures)) return next
   if (was!.length !== of || then!.length !== cells.length) return null
   const from = new Map(then!.map((cell, i) => [cell, cells[i]!]))
-  // a picture or a paragraph that was settled away: no telling which is which
+  // a picture that was settled away, or paragraphs joined in another way: no telling which is which
   const isUnsure = (cell: TableCell, i: number) =>
     now![i]!.typedRuns
-      ? cell.richParas?.length !== was![i]!.richParas?.length
+      ? cell.richParas?.length !== placesOf(was![i]!, mode).at(-1)! + 1
       : now![i]!.gonePictures && picturesIn(cell).length !== picturesIn(was![i]!).length
   if (then!.some((cell, at) => isUnsure(cell, cells[at]!))) return null
   const settled = (cell: TableCell): TableCell => {
     const i = from.get(cell)
     if (i === undefined) return cell
     const { typedRuns, paras, richParas } = now![i]!
-    if (typedRuns) return { ...cell, typedRuns, paras, richParas }
+    if (typedRuns) {
+      const places = placesOf(was![i]!, mode)
+      const moved = richParas!.map((p) => ({ ...p, source: places[p.source ?? -1] }))
+      return { ...cell, typedRuns, paras, richParas: moved }
+    }
     const pictures = picturesIn(was![i]!)
     const gonePictures = now![i]!.gonePictures?.map((at) => picturesIn(cell)[pictures.indexOf(at)]!)
     const left = gonePictures
@@ -232,7 +245,7 @@ export function takeSettled(
     const { opened, next, to } = own
     const isOwn = isTypedIn(model, opened)
     if (isOwn && !to) return void gone.push(pos)
-    const settled = isOwn && next ? withTyped(model, opened, next, to!) : null
+    const settled = isOwn && next ? withTyped(model, opened, next, to!, mode) : null
     // one that is not told stays as the page shows it, and is saved so: it has no place any more
     if (settled) tr.setNodeAttribute(pos, 'model', settled)
     tr.setNodeAttribute(pos, 'place', settled ? to!.place : null)

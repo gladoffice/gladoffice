@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { parseDocx, saveDocx, type TableModel } from '@gladoffice/docx-engine'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { nestedReview } from '@gladoffice/docs-core/editor/nested-review'
+import { acceptAllRevisions, rejectAllRevisions } from '@gladoffice/docs-core/editor/revisions'
+import { loadNestedReview, nestedReview } from '@gladoffice/docs-core/editor/nested-review'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { noteRefsOf } from '@gladoffice/docs-core/editor/extensions/note-numbers'
 import { t } from '@gladoffice/docs-core/i18n/locale'
@@ -622,6 +623,32 @@ describe('a picture in a cell of a nested table', () => {
       }
   })
 
+  it('a picture deleted with Track Changes on is struck, and Reject brings it back', async () => {
+    // ends a drag an earlier test began, during which nothing counts as deleted
+    document.body.dispatchEvent(new Event('keydown', { bubbles: true }))
+    await loadNestedReview()
+    const { editor, tds, pictures, commit, save } = await open(p(run('Words') + picture(1)))
+    Object.assign(editor.storage.trackChanges, { enabled: true, author: 'Ann' })
+    pictures()[0]!.remove()
+    tds()[0]!.firstElementChild!.firstElementChild!.textContent = 'Words!'
+    commit(tds()[0]!)
+    expect(editor.view.dom.querySelector('.doc-del .doc-inline-img')).not.toBeNull()
+    const struck = await save()
+    expect(struck.xml).toMatch(/<w:del [^>]*"Ann"[^>]*><w:r>.*descr="Alt1".*<\/w:del>/)
+    expect(struck.xml).toMatch(/<w:ins [^>]*"Ann"[^>]*><w:r><w:t[^>]*>!</)
+    rejectAllRevisions(editor)
+    const back = await save()
+    expect(back.alts).toEqual(['Alt1'])
+    expect(back.xml).not.toMatch(/<w:(ins|del)\b/)
+    editor.commands.undo()
+    acceptAllRevisions(editor)
+    const gone = await save()
+    expect(gone.alts).toEqual([])
+    expect(gone.xml).toContain('Words')
+    editor.destroy()
+    delete nestedReview.changes
+  })
+
   it('whatever is deleted, moved and undone in nested cells, what the page shows is saved', async () => {
     for (let seed = 1; seed <= 150; seed++) {
       let state = seed * 2654435761
@@ -836,6 +863,7 @@ describe('nested cell pre-save commit', () => {
   })
 
   it('a cell that holds tracked changes takes no typing and a click says why, so no struck word comes back as text', async () => {
+    delete nestedReview.changes
     const by = 'w:id="9" w:author="Bob" w:date="2026-12-01T00:00:00Z"'
     const bodyXml = NESTED_TABLE_XML.replace(
       '<w:r><w:t>InnerA</w:t></w:r>',

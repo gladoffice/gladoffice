@@ -91,8 +91,8 @@ export function collectRevisions(doc: PmNode): RevisionRange[] {
     if (name === 'docNestedTable')
       nestedReview.changes
         ?.nestedChanges(node.attrs.model)
-        .forEach(({ text, ...change }, index) =>
-          out.push({ ...change, from: pos, to: pos + 1, nested: { index, text } }),
+        .forEach(({ text, name, ...change }, index) =>
+          out.push({ ...change, from: pos, to: pos + 1, nested: { index, text, name } }),
         )
     if (name !== 'docTableRow' && name !== 'docTableCell' && name !== 'docTableHeader') return
     const isRow = name === 'docTableRow'

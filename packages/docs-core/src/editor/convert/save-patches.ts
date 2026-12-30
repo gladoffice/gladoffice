@@ -30,7 +30,7 @@ import { replaceEquations } from '../equation'
 import { shapeWrapOf } from '../floating-z-order'
 import type { PmNode } from '../convert'
 import { cellAsRejected, mergeRuns } from './generated-blocks'
-import { cellTexts, isTypedIn, withoutPictures } from './pm-table-model'
+import { cellTexts, isTypedIn, markedText, withoutPictures } from './pm-table-model'
 import { normalizedFormat, normalizedRuns } from './signatures'
 
 type Attrs = NonNullable<PmNode['attrs']>
@@ -452,11 +452,9 @@ function nestedTextsDiff(
       if (!originalCell || cell.vMerge === 'continue') return null
       if (cell.typedRuns) {
         const opened = originalCell.richParas ?? []
-        const look = ({ runs, paraMarkIns, paraMarkDel }: TableParagraph) =>
-          JSON.stringify([runs, paraMarkIns, paraMarkDel])
         const isPlaced = cell.richParas!.length === opened.length
         const paras = cell.richParas!.map((p, i): CellParaPatch =>
-          isPlaced && p.source === i && look(p) === look(opened[i]!)
+          isPlaced && p.source === i && markedText(p) === markedText(opened[i]!)
             ? null
             : {
                 runs: p.runs,

@@ -570,7 +570,7 @@ export const DocCellBoxes = Node.create({
  *  until what compares the typed text with them has loaded. */
 const holdsMore = (cell: TableCell): boolean =>
   !!cell.nestedTables?.length ||
-  !!cell.richParas?.some(({ runs }) => runs.some((run) => run.rPrChange)) ||
+  !!cell.richParas?.some((p) => p.pPrChange || p.runs.some((run) => run.rPrChange)) ||
   (!nestedReview.changes && holdsChanges(cell))
 
 /** What a typed line would hold as its text alone, though the page shows it as the text. */
@@ -700,19 +700,20 @@ export const DocNestedTable = Node.create({
       }
 
       dom.addEventListener('dragstart', startDrag)
-      /** the cell without the pictures deleted from its `td`: in doubt one stays */
-      const withoutDeleted = (cell: TableCell, td: HTMLElement): TableCell => {
+      /** the runs whose pictures were deleted from the `td` of `cell`: in doubt one stays */
+      const deletedFrom = (cell: TableCell, td: HTMLElement): number[] => {
         const own = drawnPictures.get(td) ?? []
-        const held = cell.richParas ? 'richParas' : 'typedOver'
-        const places = (cell[held] ?? [])
+        const places = (cell.richParas ?? cell.typedOver ?? [])
           .flatMap(({ runs }) => runs)
           .flatMap(({ image }, i) => (image?.dataUrl && !image.rule ? [i] : []))
-        if (isDragging || !dom.isConnected || places.length !== own.length) return cell
+        if (isDragging || !dom.isConnected || places.length !== own.length) return []
         const missing = missingFrom(td)
-        const gone = places.filter(
+        return places.filter(
           (_, i) => missing.includes(own[i]!) && !isMoved(own[i]!, movedTo.get(own[i]!)),
         )
-        if (!gone.length) return cell
+      }
+      const withoutDeleted = (cell: TableCell, gone: number[]): TableCell => {
+        const held = cell.richParas ? 'richParas' : 'typedOver'
         return {
           ...cell,
           [held]: withoutPictures(cell[held], gone),
@@ -780,13 +781,22 @@ export const DocNestedTable = Node.create({
         let k = 0
         let typed = false
         let changed = false
+        const { enabled, author } = editor.storage.trackChanges
+        const by = enabled ? { author, date: wordNow() } : null
         const rows = model.rows.map((row) =>
           row.map((cell) => {
             if (cell.vMerge === 'continue') return cell
             const td = tds[k++]
             if (!td || cell.nestedTables?.length) return cell
             // also in a cell not typed in now: one moved out of it may be deleted where it went
-            const left = withoutDeleted(cell, td)
+            const isRecorded = enabled || cell.typedRuns || holdsChanges(cell)
+            const changes = isRecorded ? nestedReview.changes : undefined
+            const gone = deletedFrom(cell, td)
+            const left = !gone.length
+              ? cell
+              : changes && cell.richParas
+                ? changes.withoutPictures(cell, gone, by)
+                : withoutDeleted(cell, gone)
             if (!dirty.has(td)) {
               changed ||= left !== cell
               return left
@@ -798,14 +808,13 @@ export const DocNestedTable = Node.create({
               (sources, j) =>
                 JSON.stringify(sources) === JSON.stringify(cell.lineSources?.[j] ?? [j]),
             )
-            if (sameLines !== false && JSON.stringify(paras) === JSON.stringify(cellTexts(cell))) {
+            const isSame = JSON.stringify(paras) === JSON.stringify(cellTexts(cell))
+            // text a view hides counts with the recorder alone
+            if (sameLines !== false && isSame && !(changes && holdsChanges(cell))) {
               changed ||= left !== cell
               return left
             }
-            const { changes } = nestedReview
-            const { enabled, author } = editor.storage.trackChanges
-            if (changes && (enabled || cell.typedRuns || holdsChanges(cell))) {
-              const by = enabled ? { author, date: wordNow() } : null
+            if (changes) {
               const sources = lineSources ?? paras.map((_, j) => (j ? [] : [0]))
               const recorded = changes.typedCell(left, paras, sources, by, isShown)
               if (recorded) {

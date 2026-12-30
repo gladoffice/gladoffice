@@ -757,10 +757,14 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   lines with the cell's runs (`editor/nested-changes.ts`, loaded with the first click into a nested
   table or the first cell that holds changes). The cell is one text with a break for each paragraph
   mark; between the first and the last difference the old is struck and the new put in, a field or
-  symbol whole. One's own insertion goes outright, another author's is struck inside it. Such changes
-  are in the list and in the count, and Next, Accept and Reject take each alone. Without Track
+  symbol whole. Somebody's change, a field and a paragraph mark between two differences stay where
+  the text still has them: `what is typed on both sides of a change, a field or a mark at once leaves
+it alone`. A picture deleted is struck too. One's own insertion goes outright, another author's is struck inside it. Such changes
+  are in the list and in the count, and Next, Accept and Reject take each alone;
+  its id for assistants stays while others of its cell are settled. Without Track
   Changes, typing leaves the changes already there. The cell shows them as the text does, in each
-  markup view; with balloons, which a nested table has none of, a deletion stays struck in its line. A cell with a tracked change of format, or with a
+  markup view; with balloons, which a nested table has none of, a deletion stays struck in its line.
+  A cell with a tracked change of format, or with a
   further table, takes no typing, and a click says so. Changes the file came with, in a cell nobody
   typed in, are settled by Accept All and Reject All only. While the code has not loaded (offline
   before its first use), an edit is not recorded and a notice says so once per document:

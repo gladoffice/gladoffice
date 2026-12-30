@@ -166,7 +166,7 @@ function entriesOf(doc: PmNode, revisions: RevisionRange[]): RevisionEntry[] {
         r.author,
         r.date,
         doc.textBetween(r.from, r.to, '\n', ' '),
-        ...(r.nested ? [r.nested.index, r.nested.text] : []),
+        ...(r.nested ? [r.nested.name, r.nested.text] : []),
       ].join('|'),
     })),
   )

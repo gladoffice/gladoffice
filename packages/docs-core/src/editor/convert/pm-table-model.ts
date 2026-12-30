@@ -287,6 +287,10 @@ export const cellTexts = ({ richParas, paras }: TableCell): string[] =>
     ? richParas.map(({ runs }) => runs.map((run) => run.text).join(''))
     : paras
 
+/** what of a paragraph typing in its cell can change, to compare */
+export const markedText = ({ runs, paraMarkIns, paraMarkDel }: TableParagraph): string =>
+  JSON.stringify([runs, paraMarkIns, paraMarkDel])
+
 /** `paragraphs` without the pictures of the runs `gone`, counted over all of them; the runs stay */
 export function withoutPictures(
   paragraphs: readonly TableParagraph[] = [],

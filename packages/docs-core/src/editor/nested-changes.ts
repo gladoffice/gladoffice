@@ -2,6 +2,7 @@
 // Track Changes in the cells of a nested table, which the document holds as one node with a model:
 // typed text is compared with the runs the cell had (docs-word-fidelity.md, 10). Loaded when a
 // person first goes into such a cell (nested-review.ts).
+import { lcs } from '@gladoffice/platform/lcs'
 import type {
   RevisionInfo,
   Run,
@@ -9,6 +10,7 @@ import type {
   TableModel,
   TableParagraph,
 } from '@gladoffice/docx-engine'
+import { markedText } from './convert/pm-table-model'
 import type { RevisionRange } from './revision-fields'
 
 /** A cell is read as one text, in which this ends each paragraph but the last. */
@@ -38,6 +40,89 @@ function typedRun(text: string, model: Run = { text }, before?: Run, after?: Run
   return run
 }
 
+/** how many letters may differ before two texts count as unlike: a comparison costs its square */
+const MOST_CHANGES = 500
+
+interface Hunk {
+  from: number
+  to: number
+  typed: string
+}
+
+/** the one stretch of `old` from `start` on that became another in `text` */
+function hunkOf(shown: readonly Piece[], old: string, text: string, start: number): Hunk {
+  const most = Math.min(old.length, text.length)
+  let from = 0
+  while (from < most && old[from] === text[from]) from++
+  if (cutsPair(old, from) || cutsPair(text, from)) from--
+  let left = 0
+  while (left < most - from && old.at(-1 - left) === text.at(-1 - left)) left++
+  if (cutsPair(old, old.length - left) || cutsPair(text, text.length - left)) left--
+  let to = old.length - left
+  let at = -start
+  for (const run of shown) {
+    const end = at + run.text.length
+    if (isWhole(run) && from < end && to > at) {
+      from = Math.min(from, at)
+      to = Math.max(to, end)
+    }
+    at = end
+  }
+  const typed = text.slice(from, text.length - (old.length - to))
+  return { from: start + from, to: start + to, typed }
+}
+
+/**
+ * The stretches that changed. What is somebody's change, a field or a paragraph mark stays where
+ * the text still has it, however much was typed round it at once.
+ */
+function hunksOf(shown: readonly Piece[], text: string): Hunk[] {
+  const old = textOf(shown)
+  const chars = [old, text].map((whole) => {
+    let at = 0
+    return Array.from(whole, (char) => ({ char, at: (at += char.length) - char.length }))
+  })
+  const pairs = lcs(
+    chars[0]!.map(({ char }) => char),
+    chars[1]!.map(({ char }) => char),
+    MOST_CHANGES,
+  )
+  const became = new Map(pairs.map(([i, j]) => [chars[0]![i]!.at, chars[1]![j]!.at]))
+  const stays: { from: number; to: number; at: number }[] = []
+  let start = 0
+  for (const run of shown) {
+    const from = start
+    start += run.text.length
+    if (!run.ins && !run.del && run.text !== BREAK && !isWhole(run)) continue
+    const parts: typeof stays = []
+    let size = 0
+    let here = from
+    for (const char of run.text) {
+      const at = became.get(here)
+      const part = parts.at(-1)
+      if (at !== undefined) {
+        size += char.length
+        if (part?.to === here && at - part.at === here - part.from) part.to += char.length
+        else parts.push({ from: here, to: here + char.length, at })
+      }
+      here += char.length
+    }
+    // of a run that was mostly written anew no stray letters stay
+    const isKept = isWhole(run)
+      ? parts.length === 1 && size === run.text.length
+      : size * 4 >= run.text.length * 3
+    if (isKept) stays.push(...parts)
+  }
+  let [oldAt, textAt] = [0, 0]
+  return [...stays, { from: old.length, to: old.length, at: text.length }].flatMap((stay) => {
+    const [was, is] = [old.slice(oldAt, stay.from), text.slice(textAt, stay.at)]
+    const hunk = was === is ? [] : [hunkOf(shown, was, is, oldAt)]
+    oldAt = stay.to
+    textAt = stay.at + stay.to - stay.from
+    return hunk
+  })
+}
+
 /**
  * The runs after their shown text became `text`. With `by`, what went is struck and what came is
  * marked inserted; one's own insertion goes outright, and struck text stays struck.
@@ -48,29 +133,22 @@ export function typedRuns(
   by: RevisionInfo | null,
   isShown: (run: Run) => boolean = () => true,
 ): Piece[] {
-  const old = textOf(runs.filter(isShown))
-  if (old === text) return [...runs]
-  const most = Math.min(old.length, text.length)
-  let from = 0
-  while (from < most && old[from] === text[from]) from++
-  if (cutsPair(old, from) || cutsPair(text, from)) from--
-  let left = 0
-  while (left < most - from && old.at(-1 - left) === text.at(-1 - left)) left++
-  if (cutsPair(old, old.length - left) || cutsPair(text, text.length - left)) left--
-  let to = old.length - left
-  let at = 0
-  for (const run of runs.filter(isShown)) {
-    const end = at + run.text.length
-    if (isWhole(run) && from < end && to > at) {
-      from = Math.min(from, at)
-      to = Math.max(to, end)
-    }
-    at = end
-  }
-  const typed = text.slice(from, text.length - (old.length - to))
+  // last first: what stands before a hunk keeps its place
+  return hunksOf(runs.filter(isShown), text).reduceRight(
+    (left: Piece[], hunk) => replaced(left, hunk, by, isShown),
+    [...runs],
+  )
+}
 
-  // cut at both ends of the change
-  at = 0
+function replaced(
+  runs: readonly Piece[],
+  { from, to, typed }: Hunk,
+  by: RevisionInfo | null,
+  isShown: (run: Run) => boolean,
+): Piece[] {
+  // each change has a mark of its own, by which it is known (nameOf)
+  const struck = by && { ...by }
+  let at = 0
   const pieces = runs.flatMap((run) => {
     if (!isShown(run) || !run.text) return [{ run, at: -1 }]
     const [start, end] = [at, (at += run.text.length)]
@@ -88,13 +166,13 @@ export function typedRuns(
   const out = pieces.map((piece) => {
     const { run } = piece
     if (!gone.includes(piece) || run.del) return [run]
-    return by && run.ins?.author !== by.author ? [{ ...run, del: by }] : []
+    return struck && run.ins?.author !== struck.author ? [{ ...run, del: struck }] : []
   })
   if (typed) {
     const run = typedRun(typed, model?.run, before?.run, after?.run)
     const last = gone.at(-1) ?? before
     const place = last ? pieces.indexOf(last) + 1 : after ? pieces.indexOf(after) : pieces.length
-    out.splice(place, 0, [by ? { ...run, ins: by } : run])
+    out.splice(place, 0, [by ? { ...run, ins: { ...by } } : run])
   }
   return out.flat()
 }
@@ -198,9 +276,31 @@ export function typedCell(
   })
   const isAsRead =
     richParas.length === opened.length &&
-    richParas.every(({ runs }, i) => same(runs, opened[i]!.runs))
+    richParas.every((paragraph, i) => markedText(paragraph) === markedText(opened[i]!))
   if (isAsRead) return cell
   return { ...withParagraphs(own, richParas), typedRuns: true }
+}
+
+/** The cell without the pictures of the runs `gone`, counted over all of them; with `by` struck. */
+export function withoutPictures(
+  cell: TableCell,
+  gone: readonly number[],
+  by: RevisionInfo | null,
+): TableCell {
+  let at = 0
+  const left = (run: Run): Run[] => {
+    if (!gone.includes(at++) || run.del) return [run]
+    const text = run.text ? [{ ...run, image: undefined }] : []
+    return by && run.ins?.author !== by.author ? [...text, { ...run, text: '', del: by }] : text
+  }
+  const richParas = cell.richParas!.map((p) => ({ ...p, runs: p.runs.flatMap(left) }))
+  return {
+    ...withParagraphs(
+      cell,
+      richParas.map((p, i) => ({ ...p, source: p.source ?? i })),
+    ),
+    typedRuns: true,
+  }
 }
 
 interface NestedChange extends Pick<RevisionRange, 'author' | 'date' | 'insertedBy'> {
@@ -233,12 +333,34 @@ function changesIn(pieces: readonly Piece[]): { change: NestedChange; runs: Piec
   return out
 }
 
+const names = new WeakMap<RevisionInfo, number>()
+let named = 0
+/** a change is known by its mark, which it keeps while others at its table are settled */
+function nameOf(mark: RevisionInfo): number {
+  if (!names.has(mark)) names.set(mark, ++named)
+  return names.get(mark)!
+}
+
+/** with the mark of the last paragraph, which can be somebody's change but never goes */
+const piecesOf = ({ richParas }: TableCell): Piece[] => [
+  ...joined(richParas!),
+  markOf(richParas!.at(-1)!),
+]
+
 /** the changes in the cells typed in here; those of the others are settled in the file's source */
-export const nestedChanges = (model: TableModel): NestedChange[] =>
+export const nestedChanges = (model: TableModel): (NestedChange & { name: string })[] =>
   model.rows
     .flat()
     .filter((cell) => cell.typedRuns)
-    .flatMap(({ richParas }) => changesIn(joined(richParas!)).map(({ change }) => change))
+    .flatMap((cell) => {
+      const seen = new Map<number, number>()
+      return changesIn(piecesOf(cell)).map(({ change, runs }) => {
+        const mark = nameOf((runs[0]!.del ?? runs[0]!.ins)!)
+        const nth = (seen.get(mark) ?? -1) + 1
+        seen.set(mark, nth)
+        return { ...change, name: `${mark}.${nth}` }
+      })
+    })
 
 /** `model` with the `picked` of its changes settled, as `applyRevisions` settles those of a text */
 export function settleNested(
@@ -250,7 +372,8 @@ export function settleNested(
   let index = 0
   const cellOf = (cell: TableCell): TableCell => {
     if (!cell.typedRuns) return cell
-    const pieces = joined(cell.richParas!)
+    const pieces = piecesOf(cell)
+    const end = pieces.at(-1)
     const settled = new Map<Piece, Piece[]>()
     for (const { runs } of changesIn(pieces)) {
       const at = index++
@@ -263,11 +386,12 @@ export function settleNested(
             ? kind !== 'ins'
             : kind === 'ins' || (kind === 'both' && (all || run.ins!.author === author))
         const left = mode === 'accept' ? { ...run, ins: undefined } : { ...run, del: undefined }
-        settled.set(run, goes ? [] : [left])
+        const none = run === end ? [{ ...run, ins: undefined, del: undefined }] : []
+        settled.set(run, goes ? none : [left])
       }
     }
     const left = pieces.flatMap((run) => settled.get(run) ?? [run])
-    return withParagraphs(cell, parted(left, cell.richParas!.at(-1)!))
+    return withParagraphs(cell, parted(left, cell.richParas!.at(-1)!).slice(0, -1))
   }
   return { ...model, rows: model.rows.map((row) => row.map(cellOf)) }
 }

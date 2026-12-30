@@ -2,9 +2,15 @@
 // Track Changes in the cells of a nested table (docs-word-fidelity.md, 10).
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { Editor } from '@tiptap/core'
+import { Editor } from '@tiptap/core'
+import { parseDocx, saveDocx, settleOutside } from '@gladoffice/docx-engine'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { takeSettled } from '@gladoffice/docs-core/editor/settle-elsewhere'
+import JSZip from 'jszip'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { listRevisionEntries, applyRevisionSelection } from '@gladoffice/docs-core/ai/revision-ops'
+import { carryNumbers, numberBlocks } from '@gladoffice/docs-core/ai/block-numbers'
 import { typedRuns } from '@gladoffice/docs-core/editor/nested-changes'
 import { revisionDisplayState } from '@gladoffice/docs-core/editor/revision-view'
 import { loadNestedReview } from '@gladoffice/docs-core/editor/nested-review'
@@ -14,6 +20,7 @@ import {
   gotoRevision,
   rejectAllRevisions,
 } from '@gladoffice/docs-core/editor/revisions'
+import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { editAndSave, run, saved } from './helpers/checked-save'
 
 const p = (content: string) => `<w:p><w:pPr><w:spacing w:after="60"/></w:pPr>${content}</w:p>`
@@ -206,6 +213,148 @@ describe('typing in a cell of a nested table with Track Changes on', () => {
     )
     expect(cellXml(xml)).toMatch(/one <.*"Bob"[^>]*>.*gone.*two<\/w:t><\/w:r><w:ins Ann>.*!</)
     expect(xml.match(/gone/g)).toHaveLength(1)
+  })
+
+  it('what is typed on both sides of a change, a field or a mark at once leaves it alone', async () => {
+    const PAGE =
+      '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r>' +
+      '<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>7</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>'
+    for (const enabled of [true, false]) {
+      const struck = await save(
+        (editor) => {
+          track(editor, enabled)
+          type(editor, 'aXYZb')
+          acceptAllRevisions(editor)
+        },
+        p(run('A') + del('XYZ') + run('B')),
+      )
+      expect(cellXml(struck.xml).replace(/<[^>]+>/g, '')).toBe('ab')
+      const kept = await save(
+        (editor) => {
+          track(editor, enabled)
+          type(editor, 'xAByC')
+        },
+        p(run('A') + ins(run('B')) + run('C')),
+      )
+      expect(cellXml(kept.xml)).toMatch(
+        /<w:ins [^>]*"Bob"[^>]*><w:r><w:t[^>]*>B<\/w:t><\/w:r><\/w:ins>/,
+      )
+      const field = await save(
+        (editor) => {
+          track(editor, enabled)
+          type(editor, 'on 7 ofB')
+        },
+        p(run('at ') + PAGE + run(' in') + ins(run('B'))),
+      )
+      expect(cellXml(field.xml)).toContain(' PAGE ')
+    }
+  })
+
+  it('a listed change keeps its id while others of its cell are settled', async () => {
+    const { xml } = await save(
+      (editor) => {
+        track(editor)
+        numberBlocks(editor.state.doc)
+        // as the app's agent surface does
+        editor.on('transaction', ({ transaction }) => carryNumbers(transaction))
+        type(editor, 'one!', 'two!', 'three!')
+        expect(listRevisionEntries(editor.state.doc).map(({ id }) => id)).toEqual([
+          'r1',
+          'r2',
+          'r3',
+        ])
+        applyRevisionSelection(editor, { ids: ['r1'] }, 'accept')
+        applyRevisionSelection(editor, { ids: ['r2'] }, 'reject')
+      },
+      ...['one', 'two', 'three'].map((word) => p(run(word))),
+    )
+    expect(cellXml(xml).replace(/<(?!w:ins)[^>]+>/g, '')).toBe('one!twothree<w:ins Ann>!')
+  })
+
+  it('a deleted letter typed again where the view hides it is an insertion', async () => {
+    const { xml } = await save(
+      (editor) => {
+        track(editor)
+        type(editor, 'AC')
+        revisionDisplayState.mode = 'none'
+        cellOf(editor).querySelector('.doc-del')!.remove()
+        type(editor, 'ABC')
+        revisionDisplayState.mode = 'all'
+        acceptAllRevisions(editor)
+      },
+      p(run('ABC')),
+    )
+    expect(cellXml(xml).replace(/<[^>]+>/g, '')).toBe('ABC')
+  })
+
+  it('two lines joined alone are recorded, and Reject parts them again', async () => {
+    const cell = [p(run('AB')), p(run('CD'))]
+    const join = (editor: Editor) => {
+      track(editor)
+      const [first, second] = [...cellOf(editor).children]
+      first!.append(...second!.childNodes)
+      second!.remove()
+      type(editor, 'ABCD')
+      expect(collectRevisions(editor.state.doc).map(({ nested }) => nested!.text)).toEqual(['¶'])
+    }
+    expect((await save(join, ...cell)).xml).toMatch(/<w:rPr><w:del [^>]*"Ann"/)
+    const back = await save(
+      (editor) => {
+        join(editor)
+        rejectAllRevisions(editor)
+      },
+      ...cell,
+    )
+    expect(plain(back.xml)).toBe('<w:body>' + file(...cell))
+  })
+
+  it('the inserted mark of the last paragraph goes with Reject All', async () => {
+    const mark = `<w:p><w:pPr><w:rPr><w:ins w:id="7" ${BOB}/></w:rPr></w:pPr>${run('one')}</w:p>`
+    const { xml } = await save((editor) => {
+      track(editor)
+      type(editor, 'one two')
+      rejectAllRevisions(editor)
+    }, mark)
+    expect(cellXml(xml)).not.toContain('w:ins')
+    expect(cellXml(xml).replace(/<[^>]+>/g, '')).toBe('one')
+  })
+
+  it('a cell with a tracked format of a paragraph stays closed', async () => {
+    const changed = `<w:p><w:pPr><w:jc w:val="center"/><w:pPrChange w:id="7" ${BOB}><w:pPr/></w:pPrChange></w:pPr>${run('one')}</w:p>`
+    await editAndSave(file(changed), (editor) => {
+      expect(cellOf(editor).getAttribute('contenteditable')).toBe('false')
+    })
+  })
+
+  it('Accept All and Reject All settle the cells beside one with joined paragraphs', async () => {
+    const gone = `<w:p><w:pPr><w:rPr><w:del w:id="7" ${BOB}/></w:rPr></w:pPr>${run('one')}</w:p>`
+    const beside = p(run('A') + ins(run('B')) + del('C'))
+    const inner = table(gone + p(run('two'))).replace(
+      '</w:tr>',
+      `<w:tc><w:tcPr><w:tcW w:w="900" w:type="dxa"/></w:tcPr>${beside}</w:tc></w:tr>`,
+    )
+    const was = await parseDocx(await buildDocx({ bodyXml: table(inner + p('')) + p('') }))
+    for (const [mode, lines, left] of [
+      ['accept', /one(?:(?!<\/w:p>).)*!(?:(?!<\/w:p>).)*two/, 'one!twoAB'],
+      ['reject', /one.*<\/w:p><w:p>.*two/, 'onetwoAC'],
+    ] as const) {
+      const element = document.createElement('div')
+      const content = blocksToPmDoc(was.blocks) as never
+      const editor = new Editor({ element, extensions: editorExtensions, content })
+      track(editor)
+      type(editor, 'one!', 'two')
+      ;(mode === 'accept' ? acceptAllRevisions : rejectAllRevisions)(editor)
+      const done = await settleOutside(was.internal.originalBytes, mode)
+      const now = await parseDocx(done!.bytes)
+      editor.view.dispatch(takeSettled(editor.state.tr, was, now, mode))
+      const plan = pmDocToSavePlan(editor.getJSON() as PmNode, now.blocks)
+      const zip = await JSZip.loadAsync(await saveDocx(now, plan.saveBlocks))
+      const xml = await zip.file('word/document.xml')!.async('string')
+      expect(xml, mode).not.toMatch(/<w:(ins|del)\b/)
+      expect(xml.replace(/<[^>]+>/g, '').trim(), mode).toBe(left)
+      expect(xml, mode).toMatch(lines)
+      editor.destroy()
+    }
   })
 
   it('is one step of Undo', async () => {
