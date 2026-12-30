@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Lucide Icons and Contributors. See ./LICENSE.
 // Icon data copied verbatim from lucide 1.53.0: the icons of parts that load on use (the Text
 // tool's options, the shape layers' badge, the Move tool's Align, flip and turn buttons, the Layers
+// column and the Layers
 // panel's groups, the Edit picture modal's Undo and Redo, the frame strip's and Batch convert's
 // X, the Pixel grid button), apart from icons.ts, whose icons are in the image
 // editor's first open (docs/spec/image-editor.md, Budgets).
@@ -136,4 +137,104 @@ export const Undo2: IconNode = [
 export const X: IconNode = [
   ['path', { d: 'M18 6 6 18' }],
   ['path', { d: 'm6 6 12 12' }],
+]
+
+export const ArrowDown: IconNode = [
+  ['path', { d: 'M12 5v14' }],
+  ['path', { d: 'm19 12-7 7-7-7' }],
+]
+
+export const ArrowUp: IconNode = [
+  ['path', { d: 'm5 12 7-7 7 7' }],
+  ['path', { d: 'M12 19V5' }],
+]
+
+export const Contrast: IconNode = [
+  ['circle', { cx: '12', cy: '12', r: '10' }],
+  ['path', { d: 'M12 18a6 6 0 0 0 0-12v12z' }],
+]
+
+export const Copy: IconNode = [
+  ['rect', { width: '14', height: '14', x: '8', y: '8', rx: '2', ry: '2' }],
+  ['path', { d: 'M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2' }],
+]
+
+export const Eye: IconNode = [
+  [
+    'path',
+    {
+      d: 'M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0',
+    },
+  ],
+  ['circle', { cx: '12', cy: '12', r: '3' }],
+]
+
+export const EyeOff: IconNode = [
+  [
+    'path',
+    {
+      d: 'M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49',
+    },
+  ],
+  ['path', { d: 'M14.084 14.158a3 3 0 0 1-4.242-4.242' }],
+  [
+    'path',
+    {
+      d: 'M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143',
+    },
+  ],
+  ['path', { d: 'm2 2 20 20' }],
+]
+
+export const Film: IconNode = [
+  ['rect', { width: '18', height: '18', x: '3', y: '3', rx: '2' }],
+  ['path', { d: 'M7 3v18' }],
+  ['path', { d: 'M3 7.5h4' }],
+  ['path', { d: 'M3 12h18' }],
+  ['path', { d: 'M3 16.5h4' }],
+  ['path', { d: 'M17 3v18' }],
+  ['path', { d: 'M17 7.5h4' }],
+  ['path', { d: 'M17 16.5h4' }],
+]
+
+export const ImagePlus: IconNode = [
+  ['path', { d: 'M16 5h6' }],
+  ['path', { d: 'M19 2v6' }],
+  ['path', { d: 'M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5' }],
+  ['path', { d: 'm21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21' }],
+  ['circle', { cx: '9', cy: '9', r: '2' }],
+]
+
+export const Lock: IconNode = [
+  ['rect', { width: '18', height: '11', x: '3', y: '11', rx: '2', ry: '2' }],
+  ['path', { d: 'M7 11V7a5 5 0 0 1 10 0v4' }],
+]
+
+export const LockOpen: IconNode = [
+  ['rect', { width: '18', height: '11', x: '3', y: '11', rx: '2', ry: '2' }],
+  ['path', { d: 'M7 11V7a5 5 0 0 1 9.9-1' }],
+]
+
+export const Merge: IconNode = [
+  ['path', { d: 'm8 6 4-4 4 4' }],
+  ['path', { d: 'M12 2v10.3a4 4 0 0 1-1.172 2.872L4 22' }],
+  ['path', { d: 'm20 22-5-5' }],
+]
+
+export const Plus: IconNode = [
+  ['path', { d: 'M5 12h14' }],
+  ['path', { d: 'M12 5v14' }],
+]
+
+export const RectangleCircle: IconNode = [
+  ['path', { d: 'M14 4v16H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z' }],
+  ['circle', { cx: '14', cy: '12', r: '8' }],
+]
+
+export const Trash2: IconNode = [
+  ['path', { d: 'M10 11v6' }],
+  ['path', { d: 'M14 11v6' }],
+  ['path', { d: 'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6' }],
+  ['path', { d: 'M3 6h18' }],
+  ['path', { d: 'M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2' }],
 ]

@@ -89,7 +89,8 @@ const COLORIZE_SUMMARY = 'colorize a black and white photo, '
 
 const GROUP_SUMMARY: Record<Group, string> = {
   adjust: 'apply an adjustment to pixels, add an adjustment layer, or edit its settings',
-  filter: 'the Filter menu: blur, sharpen, noise, film grain, vignette, pixelate',
+  filter:
+    'the Filter menu: blur, sharpen, noise, film grain, vignette, pixelate; light leak, halation, halftone, glitch, pencil sketch, comic',
   size: 'crop, image size, canvas size, fit canvas to content, flip, rotate',
   select:
     "the selection: all, none, invert, feather, rectangle, ellipse, by colour, subject, by description, lasso and polygon from points, quick selection from seed points, from a layer's pixels",

@@ -9,6 +9,7 @@ const filterModules = import.meta.glob<{ default: FilterDef }>([
   '!./filter.ts',
   '!./def.ts',
   '!./blur.ts',
+  '!./light.ts',
   '!./load.ts',
   '!./run.ts',
   '!./*.worker.ts',

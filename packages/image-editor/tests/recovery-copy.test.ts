@@ -220,48 +220,13 @@ describe('a tab restored from its recovery copy', () => {
     expect(tab.onSaveAsFirst).not.toHaveBeenCalled()
   })
 
-  const pixels = 'These adjustment layers were saved as pixels in the PSD: '
-
-  it('Save As PSD names the adjustments written as pixels from a TGA', async () => {
-    noCanvas()
-    const { handle, $ } = await openTab(picture())
-    await fireEvent.click(await found($, '[data-pe-new-adjustment]'))
-    await fireEvent.click(await found($, '[data-pe-adjustment-desaturate]'))
-    await found($, '[data-pe-layer="1"]')
-    const copy = await handle.save({ format: 'psd', copy: true })
-    expect(copy.notices).toEqual([pixels + 'Desaturate'])
-  })
-
-  it('Save names the adjustments written as pixels in the PSD', async () => {
-    const { doc } = adjusted()
-    const mimeType = 'image/vnd.adobe.photoshop'
-    const bytes = await recoveryBytes(doc, mimeType, undefined, undefined)
-    const { handle, $ } = await openTab({ ...picture(), name: 'picture.psd', mimeType, bytes })
-    const { notices, ...file } = await handle.save()
-    expect(notices).toEqual([pixels + 'Warm'])
-    handle.saved!(file)
-    expect((await handle.save({ format: 'psd' })).notices).toBeUndefined()
-    await fireEvent.click(await found($, '[data-pe-new-adjustment]'))
-    await fireEvent.click(await found($, '[data-pe-adjustment-desaturate]'))
-    await found($, '[data-pe-layer="3"]')
-    expect((await handle.save()).notices).toEqual([pixels + 'Desaturate and Warm'])
-  })
-
-  it('names the pixel layers from an older copy or an unknown adjustment', async () => {
+  it("an adjustment of a newer version stays the PSD's adjustment layer", async () => {
     const { doc } = adjusted()
     const psd = await saveBytes(doc, 'image/vnd.adobe.photoshop', undefined, undefined)
-    const old = { file: new Uint8Array(), chosen: [], timing: [], flattened: ['Warm'] }
-    const newer = { ...old, adjustments: [{ index: 1, adjustment: { id: 'future', values: {} } }] }
-    for (const own of [old, newer]) {
-      const tab = await openTab({ ...picture(), bytes: withOwnParts(psd, own) })
-      await vi.waitFor(() =>
-        expect(tab.$('.pe-notice')?.textContent).toContain(
-          'Restored from a recovery copy. These adjustment layers are now pixels: Warm',
-        ),
-      )
-      expect(tab.layers()).toBe(3)
-      expect(tab.$('[data-pe-layer="1"]')!.dataset.peLayerKind).toBe('pixels')
-    }
+    const adjustments = [{ index: 1, adjustment: { id: 'future', values: {} } }]
+    const bytes = withOwnParts(psd, { file: new Uint8Array(), chosen: [], timing: [], adjustments })
+    const { layers } = await decode(new Blob([bytes.slice()]), { bytes })
+    expect(layers![1]).toMatchObject({ name: 'Warm', adjustment: { id: 'levels' } })
   })
 
   it('keeps the layers and the name of a picture never saved', async () => {
@@ -273,7 +238,7 @@ describe('a tab restored from its recovery copy', () => {
   })
 })
 
-/** a picture under Temperature and tint, which PSD has none of, and Threshold, which it has */
+/** a picture under Temperature and tint, which a PSD opens as Levels, and Threshold, which it has */
 function adjusted() {
   noCanvas()
   const layer = (id: string, name: string): Layer => ({
@@ -328,11 +293,12 @@ describe('recoveryBytes', () => {
     )
     const mask = decodePsd(clipped).layers[1]!.mask!
     expect(at(mask.pixels, 0, 0)).toEqual([133, 133, 133, 128])
-    for (const id of ['temperatureTint', 'hslRanges', 'desaturate']) {
+    for (const id of ['temperatureTint', 'desaturate', 'hslRanges']) {
       const doc = new PictureDoc(4, 4, solid(4, 4, [190, 70, 30, 255]))
       const values = adjustmentDef(id)!.defaults({} as never)
       if (id === 'temperatureTint') Object.assign(values, { temperature: 53, tint: -27 })
-      if (id === 'hslRanges') values.reds = { hue: 80, saturation: 15, lightness: -21 }
+      if (id === 'hslRanges')
+        Object.assign(values, { reds: { hue: 0.9, saturation: 0, lightness: 0 } })
       const layer = addAdjustmentLayer(doc, id, values, id)
       layer.mask = makeLayer(mask.pixels, '')
       layer.opacity = 0.53
@@ -340,8 +306,7 @@ describe('recoveryBytes', () => {
       const before = composite(doc.layers, 4, 4)
       const exported = await saveBytes(doc, psd, undefined, undefined)
       expect(ownParts(exported)).toBeUndefined()
-      const { doc: back, decoded } = await restored(doc, psd)
-      expect(decoded.flattened).toBeUndefined()
+      const { doc: back } = await restored(doc, psd)
       expect(back.layers[1]).toMatchObject({
         kind: 'adjustment',
         adjustment: { id, values },

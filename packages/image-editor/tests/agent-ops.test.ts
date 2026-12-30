@@ -122,6 +122,12 @@ const FILTER_VALUES: Record<string, Record<string, unknown>> = {
   removeScratches: { sensitivity: 100, maxSize: 2 },
   filmGrain: { amount: 60, size: 1 },
   vignette: { amount: 80, size: 20 },
+  lightLeak: { amount: 100, angle: 180, variation: 3 },
+  halation: { amount: 100, radius: 4, threshold: 0 },
+  halftone: { cellSize: 6, inks: 'blackAndWhite' },
+  glitch: { amount: 100, variation: 2 },
+  pencilSketch: { radius: 4 },
+  comic: { colorSteps: 3 },
 }
 
 describe('adjustment and filter ops', () => {

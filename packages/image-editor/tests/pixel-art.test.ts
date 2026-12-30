@@ -7,6 +7,7 @@
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
+import { resize } from '../src/doc-steps'
 import { paint } from '../src/packs/paint'
 import { pixel } from '../src/packs/pixel'
 import { gridLines } from '../src/pixel/mode'
@@ -138,7 +139,7 @@ describe('pixel art', () => {
     await waitFor(() => expect(first.doc.pixelArt).toBe(true), { timeout: 10_000 })
     // resized before the mode is turned off
     await first.edit(() =>
-      first.doc.resize(32, 32, (p) => resizePixels(p, 32, 32, 'nearest'), 'imageSize'),
+      resize(first.doc, 32, 32, (p) => resizePixels(p, 32, 32, 'nearest'), 'imageSize'),
     )
     await toggleMode(first.$)
     await waitFor(() => expect(first.doc.pixelArt).toBe(false))

@@ -49,6 +49,7 @@ import {
   imageFilters,
   imageLateLocale,
   imageOnUse,
+  imageOutside,
   versionHistory,
 } from './shared-helpers'
 import { scene3dChunk } from './scene3d-chunks'
@@ -126,6 +127,7 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (cutoutClient.test(path)) return 'cutout-client'
   // the image editor's long actions and the small on-use parts with them (config/shared-helpers.ts)
   if (imageOnUse.test(path)) return 'long-actions'
+  if (imageOutside.test(path)) return 'image-outside'
   // its pixel filters, one chunk on the first filter chosen (config/shared-helpers.ts)
   if (imageFilters.test(path)) return 'image-filters'
   // one chunk per language of the image editor's late strings (config/shared-helpers.ts)

@@ -4,8 +4,7 @@
 import { waitFor } from '@testing-library/svelte'
 import type { CommandSearchSource } from '@gladoffice/ui/command-search'
 import { beforeEach, expect, it, vi } from 'vitest'
-import { ADJUSTMENTS } from '../src/adjust/registry'
-import { FILTERS, imageOps } from '../src/agent/catalog'
+import { pictureReasonKey, pictureReasons } from '../src/batch/batch'
 import { onUse } from '../src/late/on-use'
 import german from '../src/locales/de'
 import { PACKS } from '../src/packs'
@@ -56,24 +55,68 @@ const sources = Object.entries(
 )
 const ON_USE = `['"](?:${Object.keys(onUse).join('|')})['"]`
 
-it('names the first open, the history or the agent reads are not on-use words', () => {
-  const names = [
-    ...BUILTIN,
-    ...PACKS.flatMap((p) => [...p.tools, ...p.commands, ...p.panels, ...(p.modes ?? [])]),
-    ...ADJUSTMENTS,
-    ...FILTERS,
-    ...imageOps(true),
-  ].map((def) => def.name)
-  expect(names.length).toBeGreaterThan(200)
-  expect(names.filter((name) => name in onUse)).toEqual([])
-  const step = `\\b(?:begin|edit|structural|selectionStep|name)\\(\\s*${ON_USE}`
-  // the agent also picks a step's name with a return or a ternary (labelOf, agent/apply.ts)
-  const picked = `(?:return|\\s[?:]) ${ON_USE}`
-  const wrong = sources.flatMap(([path, text]) => [
-    ...(text.match(new RegExp(step, 'g')) ?? []),
-    ...(path.includes('/agent/') ? (text.match(new RegExp(picked, 'g')) ?? []) : []),
-  ])
-  expect(wrong).toEqual([])
+/** the modules of the tab's first open: what its static imports reach */
+function firstOpenModules() {
+  const text = new Map(sources)
+  const found = new Set<string>()
+  const add = (path: string) => {
+    if (found.has(path) || !text.has(path)) return
+    found.add(path)
+    for (const [, target] of text
+      .get(path)!
+      .matchAll(/^\s*(?:import|export)\s(?!type\b)(?:[^'";]*?\sfrom\s)?'(\.[^']+)'/gm)) {
+      const base = new URL(target!, `file:///${path.replace('../', '')}`).pathname.slice(1)
+      for (const end of ['', '.ts', '/index.ts']) add(`../${base}${end}`)
+    }
+  }
+  add('../src/shell.svelte.ts')
+  return [...found].map((path) => [path, text.get(path)!] as const)
+}
+
+it('the first open names no on-use word', () => {
+  const shown = [...BUILTIN, ...PACKS.flatMap((p) => [...p.tools, ...(p.modes ?? [])])].map(
+    (def) => def.name,
+  )
+  expect(shown.length).toBeGreaterThan(30)
+  expect(shown.filter((name) => name in onUse)).toEqual([])
+  const modules = firstOpenModules()
+  expect(modules.length).toBeGreaterThan(50)
+  expect(modules.some(([path]) => path.endsWith('/late/words.ts'))).toBe(false)
+  // a pack's commands and the key table only list names, which the menus and the lists show
+  const lists = /\/src\/(?:packs\/.*|keys)\.ts$/
+  const named = new RegExp(
+    `(?:\\bt|\\b(?:begin|edit|structural|selectionStep))\\(\\s*${ON_USE}`,
+    'g',
+  )
+  expect(
+    modules
+      .filter(([path]) => !lists.test(path))
+      .flatMap(([path, text]) => (text.match(named) ?? []).map((use) => `${path}: ${use}`)),
+  ).toEqual([])
+})
+
+it('why a picture was skipped is worded without the editor', async () => {
+  const say = await pictureReasons('en')
+  for (const name of ['HeicUnsupported', 'JxlUnsupported', 'RawNoPreview', 'Error'])
+    expect(pictureReasonKey({ name }) in onUse, name).toBe(false)
+  expect(say(new Error('too large'))).toBe('This file cannot be read as an image.')
+})
+
+it('what shows a name by its key imports late/words.ts', () => {
+  const readers = [
+    'HistoryPanel.svelte',
+    'ShortcutsDialog.svelte',
+    'editor/menu-rows.ts',
+    'editor/PopupMenus.svelte',
+    'editor/command-search.ts',
+    'editor/on-use.ts',
+    'packs/on-use.ts',
+    'agent/apply.ts',
+    'agent/read.ts',
+    'agent/surface.ts',
+  ]
+  const text = new Map(sources)
+  expect(readers.filter((path) => !text.get(`../src/${path}`)?.includes("late/words'"))).toEqual([])
 })
 
 it('every module that shows an on-use word imports late/words.ts', () => {

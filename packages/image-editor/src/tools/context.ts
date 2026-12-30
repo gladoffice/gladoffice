@@ -113,7 +113,7 @@ export interface DialogExports {
 }
 
 export interface ToolContext {
-  /** the picture: layers, active layer, selection, history (`doc.begin(label)`, `doc.edit(label, …)`, `doc.resize`) */
+  /** the picture: layers, active layer, selection, history (`doc.begin(label)`, `doc.edit(label, …)`) */
   readonly doc: PictureDoc
   /** zoom and pan: a picture point (x, y) is at (view.x + x · view.zoom, view.y + y · view.zoom) on the canvas */
   readonly view: View

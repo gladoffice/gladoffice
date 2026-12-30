@@ -3,6 +3,7 @@
      in the order they run, each with a box, its finding and a strength; the checked ones
      preview and apply through the filter dialog's session as one step. -->
 <script lang="ts">
+  import '../late/words'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import type { Key } from '../i18n'
   import { lateText } from '../late/strings.svelte'

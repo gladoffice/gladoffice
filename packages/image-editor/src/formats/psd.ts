@@ -16,6 +16,7 @@ import {
 import { fromBase64 } from '@gladoffice/platform/base64'
 import { unzlibSync } from 'fflate'
 import type { LayerData } from '../codec'
+import { hueRanges } from '../adjust/maps'
 import { fitScale } from '../doc'
 import { maskValue } from '../layers/mask-value'
 import { blank, type BlendMode, type Pixels } from '../pixels'
@@ -96,9 +97,7 @@ const softens = (density = 1, feather = 0) => density < 1 || feather > 0
 function drawnInPart(a: NonNullable<PsdLayer['adjustment']>): boolean {
   if (a.type === 'gradient map') return (a.colorStops?.length ?? 2) !== 2
   if (a.type === 'photo filter') return !!a.color && !('r' in a.color)
-  if (a.type !== 'hue/saturation') return false
-  const ranges = [a.reds, a.yellows, a.greens, a.cyans, a.blues, a.magentas]
-  return !!a.colorize || ranges.some((r) => r && (r.hue || r.saturation || r.lightness))
+  return a.type === 'hue/saturation' && (!!a.colorize || hueRanges(a) === 'moved')
 }
 
 /** our blend modes as PSD names them */

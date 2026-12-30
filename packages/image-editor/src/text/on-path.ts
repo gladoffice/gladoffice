@@ -58,6 +58,22 @@ export function onPathOf(v: unknown): OnPath | null {
   }
 }
 
+/** the length of `path` up to `at`, counted in its segments (1.5: the middle of the second) */
+export function pathLength({ anchors, closed }: PenPath, at: number): number {
+  const ends = closed ? [...anchors, anchors[0]!] : anchors
+  let length = 0
+  for (let i = 0; i < at && i + 1 < ends.length; i++) {
+    const points = flattenPath({ closed: false, anchors: [ends[i]!, ends[i + 1]!] })
+    // evenly spaced in the segment's parameter, but for a straight one, which is even itself
+    const steps = Math.min(1, at - i) * (points.length - 1)
+    for (let k = 0; k < steps; k++) {
+      const [[ax, ay], [bx, by]] = [points[k]!, points[k + 1]!]
+      length += Math.hypot(bx - ax, by - ay) * Math.min(1, steps - k)
+    }
+  }
+  return length
+}
+
 /** how far along `path` the point nearest (x, y) lies, when it is within `reach` px; else null */
 function footOn(path: PenPath, x: number, y: number, reach: number): number | null {
   const points = flattenPath(path)

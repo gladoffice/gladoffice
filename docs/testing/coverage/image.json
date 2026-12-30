@@ -284,7 +284,13 @@
         "packages/image-editor/src/filters/emboss.ts",
         "packages/image-editor/src/filters/find-edges.ts",
         "packages/image-editor/src/filters/film-grain.ts",
-        "packages/image-editor/src/filters/vignette.ts"
+        "packages/image-editor/src/filters/vignette.ts",
+        "packages/image-editor/src/filters/light-leak.ts",
+        "packages/image-editor/src/filters/halation.ts",
+        "packages/image-editor/src/filters/halftone.ts",
+        "packages/image-editor/src/filters/glitch.ts",
+        "packages/image-editor/src/filters/pencil-sketch.ts",
+        "packages/image-editor/src/filters/comic.ts"
       ],
       "pattern": "^  name: '(\\w+)'",
       "flags": "m",
@@ -1024,6 +1030,72 @@
       "tests": [
         "packages/image-editor/tests/filters2.test.ts › find edges makes flat areas white and edges dark",
         "packages/image-editor/tests/filters2.test.ts › the further filters are Filter menu rows and image_apply ops; find edges acts at once"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.lightLeak",
+      "label": "lightLeak",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/style-filters.test.ts › the light and style effects are Filter menu rows and image_apply ops",
+        "packages/image-editor/tests/style-filters.test.ts › light leak lights the side its angle names, red furthest in, and only ever adds light"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.halation",
+      "label": "halation",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/style-filters.test.ts › the light and style effects are Filter menu rows and image_apply ops",
+        "packages/image-editor/tests/style-filters.test.ts › halation glows red round a light and leaves a picture without lights as it is"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.halftone",
+      "label": "halftone",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/style-filters.test.ts › the light and style effects are Filter menu rows and image_apply ops",
+        "packages/image-editor/tests/style-filters.test.ts › halftone prints dots whose cover is the tone, white stays plain"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.glitch",
+      "label": "glitch",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/style-filters.test.ts › the light and style effects are Filter menu rows and image_apply ops",
+        "packages/image-editor/tests/style-filters.test.ts › glitch moves whole rows and parts the colours; an even picture stays even"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.pencilSketch",
+      "label": "pencilSketch",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/style-filters.test.ts › the light and style effects are Filter menu rows and image_apply ops",
+        "packages/image-editor/tests/style-filters.test.ts › pencil sketch draws a dark line at an edge on white paper"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.comic",
+      "label": "comic",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/style-filters.test.ts › the light and style effects are Filter menu rows and image_apply ops",
+        "packages/image-editor/tests/style-filters.test.ts › comic flattens the tones to its steps and inks the edges"
       ],
       "status": "covered"
     },
@@ -3404,6 +3476,72 @@
       "tests": [
         "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
         "packages/image-editor/tests/filters2.test.ts › the further filters are Filter menu rows and image_apply ops; find edges acts at once"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.lightLeak",
+      "label": "lightLeak",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
+        "packages/image-editor/tests/style-filters.test.ts › light leak lights the side its angle names, red furthest in, and only ever adds light"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.halation",
+      "label": "halation",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
+        "packages/image-editor/tests/style-filters.test.ts › halation glows red round a light and leaves a picture without lights as it is"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.halftone",
+      "label": "halftone",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
+        "packages/image-editor/tests/style-filters.test.ts › halftone prints dots whose cover is the tone, white stays plain"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.glitch",
+      "label": "glitch",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
+        "packages/image-editor/tests/style-filters.test.ts › glitch moves whole rows and parts the colours; an even picture stays even"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.pencilSketch",
+      "label": "pencilSketch",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
+        "packages/image-editor/tests/style-filters.test.ts › pencil sketch draws a dark line at an edge on white paper"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.comic",
+      "label": "comic",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
+        "packages/image-editor/tests/style-filters.test.ts › comic flattens the tones to its steps and inks the edges"
       ],
       "status": "covered"
     },

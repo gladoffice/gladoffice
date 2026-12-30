@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import '../late/words'
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
   import { feather as featherMask } from '../selection-shapes'
   import { captureSelection } from './commands'

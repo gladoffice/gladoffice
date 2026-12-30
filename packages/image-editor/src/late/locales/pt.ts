@@ -289,8 +289,6 @@ export default {
     'Este texto perdeu as configurações do Photoshop que este editor não tem, como o espaçamento entre letras, o espaçamento entre linhas e o alinhamento. Desfazer as traz de volta.',
   lossHdr:
     'Ao salvar, o mapa de ganho HDR fica de fora, então a foto parece menos brilhante em uma tela HDR.',
-  restoredFlat:
-    'Restaurado de uma cópia de recuperação. Estas camadas de ajuste agora são pixels: {layers}',
   lossColors:
     'As cores fora do sRGB foram convertidas para sRGB; ao salvar, as cores convertidas são gravadas.',
 } satisfies Record<keyof typeof en, string>

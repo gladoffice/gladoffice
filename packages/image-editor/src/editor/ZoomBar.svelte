@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import '../late/words'
   import ViewTools from '@gladoffice/ui/svelte/ViewTools.svelte'
   import ZoomGroup, { zoomKey } from '@gladoffice/ui/svelte/ZoomGroup.svelte'
   import { MAX_ZOOM, MIN_ZOOM, zoomAbout } from '../view'

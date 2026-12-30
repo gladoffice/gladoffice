@@ -7,9 +7,9 @@ import type { LayerTextData, TextStyle } from 'ag-psd'
 import { contentBounds, type Outside } from '../whole'
 import type { Pixels } from '../pixels'
 import type { OnPath, TextSource } from '../text/commit'
-import { movedPath, onPathOf } from '../text/on-path'
+import { movedPath, onPathOf, pathLength } from '../text/on-path'
 import { WARP_STYLES, type TextWarp } from '../text/warp'
-import { textExtra, VERTICAL_CSS } from '../text/extra'
+import { textExtra, VERTICAL_CSS, type TextExtra } from '../text/extra'
 import { LINE, splitLines } from '../text/layout'
 import { baseStyle, fromRuns, normalize, runsOf, type Run, type RunStyle } from '../text/runs'
 
@@ -137,23 +137,35 @@ export function textOverPsd(
   return { ...raw, transform: t.map((v, i) => at(v, now.transform![i]!, was.transform![i]!, i)) }
 }
 
-/** what a PSD's type layer cannot hold of a text, kept in the file's XMP: a path, a vertical paragraph frame */
+/** what a PSD's type layer cannot hold of a text, kept in the file's XMP: a path, a vertical paragraph frame, the shadow */
 export interface TextRecord {
   path?: OnPath
   frame?: Frame
+  shadow?: Partial<TextExtra>
 }
 type Frame = { width: number; height: number }
+
+const shadowOf = (e: TextExtra): Partial<TextExtra> => ({
+  shadow: true,
+  shadowX: e.shadowX,
+  shadowY: e.shadowY,
+  shadowBlur: e.shadowBlur,
+  shadowColor: e.shadowColor,
+  shadowOpacity: e.shadowOpacity,
+})
 
 /** a text's GladOffice record, its path moved with its lettering; none when the type layer holds it all */
 export function textRecordToPsd(source: TextSource, layer: Lettering): TextRecord | undefined {
   const { path, frame, box } = source.spec
+  const extra = textExtra(box.extra)
   // Photoshop's box text is horizontal only in ag-psd's writer: a vertical frame goes here
-  const vertical = frame && textExtra(box.extra).vertical ? frame : undefined
-  if (!path && !vertical) return undefined
+  const vertical = frame && extra.vertical ? frame : undefined
+  if (!path && !vertical && !extra.shadow) return undefined
   const now = contentBounds(layer) ?? source.box
   return {
     ...(path ? { path: movedPath(path, now[0] - source.box[0], now[1] - source.box[1]) } : {}),
     ...(vertical ? { frame: { width: vertical.width, height: vertical.height } } : {}),
+    ...(extra.shadow ? { shadow: shadowOf(extra) } : {}),
   }
 }
 
@@ -200,18 +212,59 @@ export function textsFromXmp(xmp: string | undefined): Map<number, TextRecord> {
   try {
     const all = JSON.parse(decodeURIComponent(body)) as Record<
       string,
-      { path?: unknown; frame?: unknown } | null
+      { path?: unknown; frame?: unknown; shadow?: Partial<TextExtra> } | null
     >
     for (const [id, v] of Object.entries(all)) {
       const path = onPathOf(v?.path)
       const frame = frameOf(v?.frame)
-      if (path || frame)
-        out.set(Number(id), { ...(path ? { path } : {}), ...(frame ? { frame } : {}) })
+      const shadow = /^#[\da-f]{6}$/i.test(v?.shadow?.shadowColor ?? '')
+        ? shadowOf(textExtra({ ...v!.shadow }))
+        : undefined
+      if (path || frame || shadow)
+        out.set(Number(id), {
+          ...(path ? { path } : {}),
+          ...(frame ? { frame } : {}),
+          ...(shadow ? { shadow } : {}),
+        })
     }
   } catch {
     // a damaged record: the texts open as point text
   }
   return out
+}
+
+/**
+ * the path a Photoshop text stands on, laid out from its place (`x`, `y`) at `scale`: Bézier
+ * segments of four points each in its frame's coordinates, and where the text starts, counted in
+ * segments. None for a text on the path's other side, which we do not draw.
+ */
+function pathFrom(data: LayerTextData, x: number, y: number, scale: number): OnPath | undefined {
+  const { bezierCurve, data: frame } = data.textPath ?? {}
+  const flat = bezierCurve?.controlPoints ?? []
+  // a text on no path has a frame too, of type 1 and without a matrix
+  if (frame?.type !== 2 || frame.pathData.reversed || flat.length < 8) return undefined
+  const [a, b, c, d, e, f] = frame.frameMatrix as Affine
+  const [xs, ys] = [0, 1].map((k) => flat.filter((_, i) => i % 2 === k))
+  const points = xs!.map((px, i): [number, number] => [
+    x + (a * px + c * ys![i]! + e) * scale,
+    y + (b * px + d * ys![i]! + f) * scale,
+  ])
+  const count = Math.floor(points.length / 4)
+  const anchors = Array.from({ length: count + 1 }, (_, i) => {
+    const [ax, ay] = points[i < count ? i * 4 : i * 4 - 1]!
+    return {
+      x: ax,
+      y: ay,
+      in: points[i * 4 - 2] ?? null,
+      out: points[i * 4 + 1] ?? null,
+      smooth: false,
+    }
+  })
+  const [first, last] = [anchors[0]!, anchors.at(-1)!]
+  const closed = count > 1 && Math.hypot(first.x - last.x, first.y - last.y) < 0.01
+  if (closed) first.in = anchors.pop()!.in
+  const path = { closed, anchors }
+  return onPathOf({ path, offset: pathLength(path, frame.textRange[0]!) }) ?? undefined
 }
 
 /** a type layer's warp as a text's, when it is one of the styles we draw (the rest, Custom and Cylinder, open unwarped) */
@@ -299,8 +352,11 @@ export function textFromPsd(
   const list = normalize(runs)
   const vertical = data.orientation === 'vertical'
   const size = firstSize(list, base)
-  // a box text's frame, from the transform's origin; its points scale with the transform as the sizes do
-  const bounds = data.shapeType === 'box' && !vertical ? data.boxBounds : undefined
+  const path = record.path ?? pathFrom(data, t[4]!, t[5]!, scale)
+  // a box text's frame, from the transform's origin; its points scale with the transform as the
+  // sizes do (Photoshop gives a text on a path, `type` 2, one too, round the path)
+  const onPath = path || data.textPath?.data?.type === 2
+  const bounds = data.shapeType === 'box' && !vertical && !onPath ? data.boxBounds : undefined
   const framed =
     bounds?.length === 4 &&
     bounds.every(Number.isFinite) &&
@@ -316,7 +372,7 @@ export function textFromPsd(
   const strokeRun = [data.style, ...(data.styleRuns ?? []).map((r) => r.style)].find(
     (s) => s?.strokeFlag && s.outlineWidth,
   )
-  const extra: Record<string, unknown> = { vertical }
+  const extra: Record<string, unknown> = { vertical, ...record.shadow }
   if (strokeRun) {
     extra.strokeWidth = strokeRun.outlineWidth
     extra.strokeColor = hex(strokeRun.strokeColor) ?? '#ffffff'
@@ -327,7 +383,7 @@ export function textFromPsd(
     ...fromRuns(list, base),
     box: { extra, css: vertical ? VERTICAL_CSS : '' },
     ...(frame ? { frame } : {}),
-    ...(record.path ? { path: record.path } : {}),
+    ...(path ? { path } : {}),
     ...warpFrom(data.warp),
   }
   const box: [number, number, number, number] = contentBounds(layer) ?? [

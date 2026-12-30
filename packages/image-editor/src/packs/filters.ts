@@ -54,6 +54,13 @@ const commands: CommandDef[] = [
   filter('median'),
   filter('emboss'),
   { id: 'findEdges', name: 'findEdges', menu: 'filter', run: applyAtOnce('find-edges') },
+  // Light and style effects (docs/spec/image-editor.md, More adjustments and filters)
+  filter('lightLeak'),
+  filter('halation'),
+  filter('halftone'),
+  filter('glitch'),
+  filter('pencilSketch'),
+  filter('comic'),
 ]
 
 export const filters: Pack = { tools: [], commands, panels: [] }

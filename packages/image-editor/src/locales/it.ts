@@ -356,7 +356,6 @@ export default {
   truncated: 'Questo file è danneggiato: manca una parte dell’immagine.',
   savedFlat:
     'Salvato come un’unica immagine appiattita: solo un file PSD o .gladimage conserva i livelli.',
-  savedAdjustments: 'Questi livelli di regolazione sono stati salvati come pixel nel PSD: {layers}',
   rawNoPreview:
     'Questo file RAW della fotocamera non contiene alcuna immagine di anteprima da aprire.',
   // Batch convert (docs/spec/conversions.md, 4)
@@ -484,7 +483,19 @@ export default {
   brushDragKeysMac: '⌃⌥-trascina',
   filmGrain: 'Grana della pellicola',
   vignette: 'Vignettatura',
+  lightLeak: 'Light leak',
+  halation: 'Halation',
+  halftone: 'Halftone',
+  glitch: 'Glitch',
+  pencilSketch: 'Pencil sketch',
+  comic: 'Comic',
   roughness: 'Ruvidità',
+  variation: 'Variation',
+  inks: 'Inks',
+  colorInks: 'Four colors',
+  shading: 'Shading',
+  colorSteps: 'Color steps',
+  lineWidth: 'Line width',
   roundness: 'Rotondità',
   looks: 'Stili fotografici',
   scale: 'Scala',

@@ -294,8 +294,6 @@ export default {
     'Dieser Text hat die Photoshop-Einstellungen verloren, die dieser Editor nicht kennt, etwa Zeichenabstand, Zeilenabstand und Ausrichtung. Mit „Rückgängig“ werden sie wiederhergestellt.',
   lossHdr:
     'Beim Speichern wird die HDR-Verstärkungskarte weggelassen, sodass das Foto auf einem HDR-Bildschirm weniger hell wirkt.',
-  restoredFlat:
-    'Aus einer Wiederherstellungskopie wiederhergestellt. Diese Einstellungsebenen sind jetzt Pixel: {layers}',
   lossColors:
     'Farben außerhalb von sRGB wurden in sRGB konvertiert; beim Speichern werden die konvertierten Farben geschrieben.',
 } satisfies Record<keyof typeof en, string>

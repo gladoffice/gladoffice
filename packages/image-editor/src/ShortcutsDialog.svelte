@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import './late/words'
   import { platformShortcuts } from '@gladoffice/i18n'
   import { COMMAND_SEARCH_KEYS } from '@gladoffice/ui/command-search/button'
   import { REGION_KEYS, STATUS_BAR_KEYS } from '@gladoffice/ui/region-keys'
