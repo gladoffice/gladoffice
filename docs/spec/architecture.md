@@ -1755,8 +1755,8 @@ cannot add markup to the chart SVG`, `packages/pptx-artboard/tests/chart.test.ts
          entry, of the PDF office converter's worker and of the video worker, and
          `installDefaultPolicy` runs before ONNX Runtime and the 3D decoders start their
          workers, which they also do inside a worker of ours.
-      2. A small policy of the library's own, in a patch (`patches/`), as prosemirror-view has:
-         tiptap, Univer's `ui`, `docs-ui` and `sheets-ui`, modern-screenshot and html2canvas.
+      2. A small policy of the library's own, in a patch (`patches/`): prosemirror-view, which has
+         one but would ask `default` first and paste nothing, tiptap, Univer's `ui`, `docs-ui` and `sheets-ui`, modern-screenshot and html2canvas.
          Each passes its input and is used only where the text is parsed into an inert
          document, was sanitised just before, or is a constant. Any other sink of theirs is
          refused. An update of the library makes the patch again.
@@ -1778,7 +1778,9 @@ installs the default Trusted Types policy before anything else runs`
 and no other script` (`packages/ocr/tests/worker-options.test.ts`), `LibreOffice's glue
 looks up the page's address and no other global` (`apps/web/tests/convert-files.test.ts`),
       `no tiptap editor writes its own stylesheet; Docs ships it as a file`
-      (`packages/platform/tests/trusted-sinks.test.ts`); every E2E suite runs under the header.
+      (`packages/platform/tests/trusted-sinks.test.ts`), `formatted text is pasted under the
+default policy, which refuses markup` (`packages/docs-core/tests/paste-trusted-types.test.ts`);
+      every E2E suite runs under the header.
 
   - **Motion previews** (owner decision, 2026-11-20). Every video template (categories
     `video`, `mobile-video` and `social-story`) has two data files, made by

@@ -24,6 +24,10 @@ const REPORT = {
 describe('Trusted Types collector', () => {
   it('sends the policy to the collector and keeps the rest as it is', () => {
     expect(withReportUri(POLICY)).toBe(`${POLICY}; report-uri /__tt-report`)
+    // the converter's files have two policies
+    expect(withReportUri(`${POLICY}, connect-src 'self';`)).toBe(
+      `${POLICY}; report-uri /__tt-report, connect-src 'self'; report-uri /__tt-report`,
+    )
   })
 
   it('writes one line per report, from report-uri and from the Reporting API', () => {

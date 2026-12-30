@@ -1882,6 +1882,7 @@
   },
   "patchedDependencies": {
     "playwright@1.62.1": "patches/playwright@1.62.1.patch",
+    "prosemirror-view@1.42.6": "patches/prosemirror-view@1.42.6.patch",
     "@univerjs/sheets-find-replace@0.25.1": "patches/@univerjs%2Fsheets-find-replace@0.25.1.patch",
     "html2canvas@1.4.1": "patches/html2canvas@1.4.1.patch",
     "@univerjs/sheets-formula@0.25.1": "patches/@univerjs%2Fsheets-formula@0.25.1.patch",

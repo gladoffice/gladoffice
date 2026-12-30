@@ -9,12 +9,16 @@ export const REPORT_PATH = '/__tt-report'
 const HEADER = 'Content-Security-Policy'
 
 /**
- * The policy `_headers` gave a response, sending its reports to the collector.
+ * The policies `_headers` gave a response (a comma between two), sending their reports to the
+ * collector.
  * No `'report-sample'`: Chromium rejects it in `require-trusted-types-for` and puts the sink
  * and the first 40 characters into every Trusted Types report anyway.
  */
 export function withReportUri(policy: string): string {
-  return `${policy.replace(/;\s*$/, '')}; report-uri ${REPORT_PATH}`
+  return policy
+    .split(',')
+    .map((one) => `${one.trim().replace(/;$/, '')}; report-uri ${REPORT_PATH}`)
+    .join(', ')
 }
 
 /** One JSON line per violation, from a `report-uri` body or a Reporting API batch. */

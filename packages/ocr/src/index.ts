@@ -132,8 +132,8 @@ async function createWasmWorker(
     logger: (msg: { status: string; progress: number }) =>
       onProgress?.({ status: msg.status, progress: msg.progress }),
   }
-  if (assets.workerPath) options.workerPath = assets.workerPath
   if (script) Object.assign(options, { workerPath: script, workerBlobURL: false })
+  else if (assets.workerPath) options.workerPath = assets.workerPath
   if (assets.corePath) options.corePath = assets.corePath
   if (assets.cacheMethod) options.cacheMethod = assets.cacheMethod
   const started = nodeThreadOf(() => createWorker(langs, OEM.LSTM_ONLY, options))
