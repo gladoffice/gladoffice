@@ -20,6 +20,7 @@
   import type { Player } from '../player.svelte'
   import type { MusicKey, MusicStrings } from '../strings'
   import { zoomStep, zoomTo } from '../zoom'
+  import CurveRow from './CurveRow.svelte'
   import {
     endWidth,
     entryAt,
@@ -470,5 +471,18 @@
         <span class="music-cursor" style:transform="translateX({cursor}px)"></span>
       {/if}
     </div>
+    <CurveRow
+      doc={controller.doc}
+      {model}
+      edited={controller.track}
+      {strings}
+      {t}
+      {left}
+      {width}
+      {px}
+      step={gridStep(inputDur)}
+      cursor={bars ? model.bars[bars.from]!.start : 0}
+      {apply}
+    />
   </div>
 </div>

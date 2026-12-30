@@ -7,6 +7,8 @@ import {
   playedNotes,
   sectionContexts,
   voiceEvents,
+  type CurveName,
+  type CurvePoint,
   type Duration,
   type MusicDoc,
   type PlayedNote,
@@ -80,7 +82,37 @@ export function rollModel(doc: MusicDoc, track: string) {
   }
   return { bars, notes, barAt, indexAt, total, track }
 }
-type Model = ReturnType<typeof rollModel>
+export type RollModel = ReturnType<typeof rollModel>
+type Model = RollModel
+
+/** A track's points of one curve on the roll's time, every written bar once. */
+export const rollCurve = (doc: MusicDoc, model: Model, track: string, name: CurveName) =>
+  model.bars.flatMap((b) =>
+    (section(doc, b.section).bars[b.bar - 1]!.curves?.[track]?.[name] ?? []).map((p) => ({
+      at: b.start + p.at,
+      value: p.value,
+    })),
+  )
+
+/** The ops that turn one curve of the roll into another: the bars whose points differ. */
+export function curveOps(
+  track: string,
+  param: CurveName,
+  before: CurvePoint[],
+  after: CurvePoint[],
+  model: Model,
+) {
+  const inBar = (points: CurvePoint[], b: Model['bars'][number]) =>
+    points
+      .filter((p) => p.at >= b.start && p.at < b.start + b.ticks)
+      .map((p) => ({ at: p.at - b.start, value: p.value }))
+  return model.bars.flatMap((b) => {
+    const points = inBar(after, b)
+    if (JSON.stringify(points) === JSON.stringify(inBar(before, b))) return []
+    return [{ op: 'setTrackCurve', track, param, section: b.section, bar: b.bar, points }]
+  })
+}
+const section = (doc: MusicDoc, id: string) => doc.sections.find((s) => s.id === id)!
 
 export function entryAt(model: Model, tick: number, pitch: number, dur: Duration, voice: VoiceNo) {
   if (tick < 0 || tick >= model.total || pitch < 0 || pitch > 127) return

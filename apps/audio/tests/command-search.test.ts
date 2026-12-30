@@ -83,6 +83,7 @@ const DIRECT: string[] = [
   'toolbar.zoomFit',
   'toolbar.zoomIn',
   'toolbar.zoomOut',
+  'track.curves',
   'track.ducking',
   'track.mute',
   'track.solo',

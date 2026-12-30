@@ -39,6 +39,8 @@ export default {
   mute: 'म्यूट',
   solo: 'सोलो',
   ducking: 'डकिंग',
+  trackCurves: 'Volume and pan over time',
+  pan: 'Pan',
   duckAmount: 'मात्रा (dB)',
   duckAttack: 'अटैक',
   duckRelease: 'रिलीज़',

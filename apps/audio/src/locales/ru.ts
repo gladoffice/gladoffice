@@ -39,6 +39,8 @@ export default {
   mute: 'Без звука',
   solo: 'Соло',
   ducking: 'Даккинг',
+  trackCurves: 'Volume and pan over time',
+  pan: 'Pan',
   duckAmount: 'Величина (дБ)',
   duckAttack: 'Атака',
   duckRelease: 'Восстановление',

@@ -296,6 +296,15 @@
       "status": "covered"
     },
     {
+      "id": "op.setTrackCurve",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops-curves.ts",
+      "tests": [
+        "packages/audio-core/tests/track-curves.test.ts › setTrackCurve replaces a part and removes, and refuses what a file cannot hold"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.setTrack",
       "surface": "ai-op",
       "defined": "packages/audio-core/src/op-specs.ts",
@@ -964,6 +973,17 @@
       "defined": "apps/audio/src/Track.svelte",
       "tests": [
         "apps/audio/tests/editor.test.ts › a save says how many muted tracks were left out of the file"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "track.curves",
+      "surface": "track",
+      "defined": "apps/audio/src/Track.svelte",
+      "tests": [
+        "apps/audio/tests/editor-commands.test.ts › the curve button shows the lane, whose points are undoable changes of the track",
+        "packages/ui/tests/curve-lane.test.ts › a press adds a point where it lands, and a drag moves it before it is written"
       ],
       "status": "covered",
       "manual": true

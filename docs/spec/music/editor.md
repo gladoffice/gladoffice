@@ -1018,6 +1018,19 @@ Tests in `apps/music/tests/roll.test.ts` and `roll-view.test.ts` include
 `Delete removes a tied note whole` and
 `the roll keeps the notes in the page few on a long song`.
 
+### Curves
+
+A button under the roll's keys shows a lane there (off at first) with a
+track's level or pan over time (score-model.md, Curves). Its own selects choose any track,
+accompaniment tracks too, and which of the two; it starts on the edited track. A press adds a
+point on the roll's grid, a drag moves it, between its neighbours and with its value shown, a
+double-click or Delete removes it. By keyboard, Enter adds a point at the selected bar and the
+arrows move the focused one. Each change is one `setTrackCurve` batch for the bars it touches.
+The lane shows every written bar once, so where the form repeats or jumps the line drawn between
+two bars is not always the one played. The lane is `CurveLane.svelte` of `packages/ui`, which
+Audio draws too. Tests: `packages/ui/tests/curve-lane.test.ts`, `the lane under the roll shapes
+any track` in `roll-view.test.ts` and `e2e/web/track-curves.spec.ts`.
+
 ### Transpose
 
 The toolbar's **Transpose** button opens a small dialog: **Whole song** or

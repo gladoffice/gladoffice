@@ -39,6 +39,8 @@ export default {
   mute: '静音',
   solo: '独奏',
   ducking: '闪避',
+  trackCurves: 'Volume and pan over time',
+  pan: 'Pan',
   duckAmount: '幅度(dB)',
   duckAttack: '启动时间',
   duckRelease: '释放时间',

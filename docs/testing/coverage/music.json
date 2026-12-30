@@ -380,6 +380,25 @@
       "status": "covered"
     },
     {
+      "id": "music.curves",
+      "surface": "panel",
+      "defined": "apps/music/src/roll/PianoRoll.svelte",
+      "tests": [
+        "apps/music/tests/roll-view.test.ts › the lane under the roll shapes any track, accompaniment too, in the bar the point lies in"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "op.setTrackCurve",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schema-curve.ts",
+      "tests": [
+        "packages/music-core/tests/curves.test.ts › setTrackCurve writes, replaces and removes the points of its bars"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.setSectionMix",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",

@@ -39,6 +39,8 @@ export default {
   mute: 'השתקה',
   solo: 'סולו',
   ducking: 'הנמכה אוטומטית',
+  trackCurves: 'Volume and pan over time',
+  pan: 'Pan',
   duckAmount: 'כמות (dB)',
   duckAttack: 'זמן התקף',
   duckRelease: 'זמן שחרור',

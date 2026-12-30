@@ -313,3 +313,23 @@ it('a band selects a whole chord even when it touches one pitch', async () => {
   pointer('pointerup', 65, 945)
   expect(roll.querySelectorAll('.music-selected')).toHaveLength(2)
 })
+
+it('the lane under the roll shapes any track, accompaniment too, in the bar the point lies in', async () => {
+  const editor = await open(newScore())
+  const { roll } = await show(editor)
+  const { controller } = editor
+  const button = roll.querySelector<HTMLButtonElement>('[data-command="music.curves"]')!
+  flushSync(() => button.click())
+  const lane = () => roll.querySelector<SVGElement>('.curve-lane svg')!
+  pick(roll.querySelector<HTMLElement>('.roll-curve [role="combobox"]')!, 'pad')
+  const key = (target: Element, key: string) =>
+    flushSync(() =>
+      target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })),
+    )
+  key(lane(), 'Enter')
+  key(lane().querySelector('circle')!, 'ArrowDown')
+  const curves = (bar: number) => controller.doc.sections[0]!.bars[bar - 1]!.curves
+  expect(curves(1)).toEqual({ pad: { volume: [{ at: 0, value: -1 }] } })
+  for (let i = 0; i < 16; i++) key(lane().querySelector('circle')!, 'ArrowRight')
+  expect([curves(1), curves(2)]).toEqual([undefined, { pad: { volume: [{ at: 0, value: -1 }] } }])
+})

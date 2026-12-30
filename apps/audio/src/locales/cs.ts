@@ -39,6 +39,8 @@ export default {
   mute: 'Ztlumit',
   solo: 'Sólo',
   ducking: 'Ducking',
+  trackCurves: 'Volume and pan over time',
+  pan: 'Pan',
   duckAmount: 'Míra (dB)',
   duckAttack: 'Doba náběhu',
   duckRelease: 'Doba doběhu',

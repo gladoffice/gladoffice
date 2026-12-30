@@ -39,6 +39,8 @@ export default {
   mute: 'كتم',
   solo: 'منفرد',
   ducking: 'الخفض التلقائي',
+  trackCurves: 'Volume and pan over time',
+  pan: 'Pan',
   duckAmount: 'المقدار (dB)',
   duckAttack: 'زمن الهجوم',
   duckRelease: 'زمن التحرير',

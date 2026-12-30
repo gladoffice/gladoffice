@@ -39,6 +39,8 @@ export default {
   mute: 'Tắt tiếng',
   solo: 'Phát riêng',
   ducking: 'Ducking',
+  trackCurves: 'Volume and pan over time',
+  pan: 'Pan',
   duckAmount: 'Mức giảm (dB)',
   duckAttack: 'Thời gian tác động',
   duckRelease: 'Thời gian nhả',

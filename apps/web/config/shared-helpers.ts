@@ -612,7 +612,7 @@ export const cutoutClient = /\/packages\/cutout\/src\/(?:client|channel)\.ts$/
  * nothing in Audio's opening does.
  */
 export const audioEffectParts =
-  /\/apps\/audio\/src\/(?:(?:EffectDialog|DuckingFields)\.svelte|effect-run\.ts)(?:\?|$)/
+  /\/apps\/audio\/src\/(?:(?:EffectDialog|DuckingFields|TrackCurve)\.svelte|effect-run\.ts)(?:\?|$)/
 
 /**
  * Code & Text's and Audio's Keyboard shortcuts lists (editors.md, Keyboard shortcuts button):

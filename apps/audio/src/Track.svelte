@@ -4,10 +4,11 @@
 
   /** out of the first open with the unit field they alone draw there (docs/spec/audio.md, Budgets) */
   export const duckingFields = lazyPart(() => import('./DuckingFields.svelte'))
+  const trackCurve = lazyPart(() => import('./TrackCurve.svelte'))
 </script>
 
 <script lang="ts">
-  import { ArrowDownWideNarrow, Headphones, VolumeOff, X } from 'lucide'
+  import { ArrowDownWideNarrow, Headphones, Spline, VolumeOff, X } from 'lucide'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import type { Track } from '@gladoffice/audio-core'
   import type { AudioController } from './controller.svelte'
@@ -109,6 +110,8 @@
   }
 
   const ducking = { amount: 12, attack: 0.05, release: 0.3 }
+  // svelte-ignore state_referenced_locally
+  let curves = $state(!!track.curves)
   /** the toolbar says why, as for an effect's dialog; the next press of Ducking tries again */
   function loadFailed(error: unknown) {
     controller.message = error instanceof Error ? error.message : String(error)
@@ -164,6 +167,15 @@
       <button
         type="button"
         class="au-icon"
+        data-command="track.curves"
+        aria-label={controller.t('trackCurves')}
+        title={controller.t('trackCurves')}
+        aria-pressed={curves}
+        onclick={() => (curves = !curves)}><Icon icon={Spline} size={14} /></button
+      >
+      <button
+        type="button"
+        class="au-icon"
         data-command="track.remove"
         aria-label={controller.t('removeTrack')}
         title={controller.t('removeTrack')}
@@ -195,6 +207,10 @@
     {/if}
   </div>
 </div>
+{#if curves}
+  {@const Curve = trackCurve.need(loadFailed)}
+  {#if Curve}<Curve {controller} {track} {width} />{/if}
+{/if}
 
 <style>
   .au-track {

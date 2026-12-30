@@ -575,21 +575,14 @@ export class AudioController {
   }
 
   setTrack(id: string, patch: TrackPatch): void {
+    const ducking = 'ducking' in patch ? { ducking: patch.ducking ?? null } : {}
+    this.trackOp({ op: 'setTrack', track: id, ...patch, ...ducking })
+  }
+
+  /** an op on a track's place in the mix, heard at once */
+  trackOp(op: object): void {
     const playing = this.playing
-    this.#took(
-      applyAudioOpsSync(
-        this.doc,
-        [
-          {
-            op: 'setTrack',
-            track: id,
-            ...patch,
-            ...('ducking' in patch ? { ducking: patch.ducking ?? null } : {}),
-          },
-        ],
-        this.#env(),
-      ),
-    )
+    this.#took(applyAudioOpsSync(this.doc, [op], this.#env()))
     if (playing) void this.play()
   }
 

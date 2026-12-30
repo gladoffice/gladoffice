@@ -39,6 +39,8 @@ export default {
   mute: 'Redam',
   solo: 'Solo',
   ducking: 'Ducking',
+  trackCurves: 'Volume and pan over time',
+  pan: 'Pan',
   duckAmount: 'Jumlah (dB)',
   duckAttack: 'Masa tindak balas',
   duckRelease: 'Masa pelepasan',

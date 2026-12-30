@@ -46,6 +46,8 @@ export const en = {
   mute: 'Mute',
   solo: 'Solo',
   ducking: 'Ducking',
+  trackCurves: 'Volume and pan over time',
+  pan: 'Pan',
   duckAmount: 'Amount (dB)',
   duckAttack: 'Attack',
   duckRelease: 'Release',
