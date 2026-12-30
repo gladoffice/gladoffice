@@ -11,7 +11,6 @@
   import { tabList } from '@gladoffice/ui/tab-keys'
   import ProjectText from './ProjectText.svelte'
   import type { ProjectHost } from './agent'
-  import { tabList } from '@gladoffice/ui/tab-keys'
   import { onMount, tick } from 'svelte'
 
   let {
