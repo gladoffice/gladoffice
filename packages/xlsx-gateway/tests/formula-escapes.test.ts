@@ -76,7 +76,7 @@ it('the snapshot reader decodes formula escapes, so a plan writes them back once
 it('a part too large to read whole is searched for the escaped name too', async () => {
   const holds = (xml: string) =>
     mayReferenceSheet(
-      { containsText: async (_, text) => xml.includes(text) } as never,
+      { containsText: async (_: string, text: string) => xml.includes(text) } as never,
       SHEET,
       'FY_x0041_',
     )
