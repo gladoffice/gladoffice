@@ -421,6 +421,13 @@ export function rebindConnectors(
   }
   walk(page.elements)
   const shapesOf = (id: string) => children[id] ?? map[id]
+  const groupIds = new Set(
+    slide.elements.flatMap((e) =>
+      [...e.anchor.originalXml.matchAll(/<p:nvGrpSpPr>\s*<p:cNvPr\b[^>]*?\sid="(\d+)"/g)].map((m) =>
+        Number(m[1]),
+      ),
+    ),
+  )
   for (const line of all.values()) {
     const spids = shapesOf(line.id)
     if (line.type !== 'line' || !Array.isArray(spids) || spids.length !== 1) continue
@@ -437,12 +444,12 @@ export function rebindConnectors(
       const glued = line.connector?.[which]
       const target = glued && all.get(glued.id)
       const ids = glued && shapesOf(glued.id)
-      // a group written again is its children's shapes, which glue cannot name
+      // a group written as loose shapes has none that glue could name
       const one =
         target &&
         Array.isArray(ids) &&
         ids.length === 1 &&
-        (target.type !== 'group' || same(ids, from.elements[glued.id]))
+        (target.type !== 'group' || groupIds.has(ids[0]!))
           ? ids[0]!
           : undefined
       if (group) {

@@ -11,9 +11,9 @@
     hiddenNext,
     nextShown,
     pageHeight,
+    showEnd,
     showOrder,
     showStart,
-    showEnd,
     stepShown,
   } from '../../utils/pages'
   import { resolveKind } from '../../export/html/kind'
@@ -41,6 +41,7 @@
   import { ShowTools, showMove } from '../show/tools.svelte'
   import { ShowWheel } from '../show/wheel'
   import { keepAwake } from '../show/wake-lock'
+  import { StageClock, stepsFrom, withoutClips, type ClockMoment } from '../show/slide-clock'
   import {
     firedSteps,
     followLink,
@@ -96,7 +97,7 @@
   // long web pages fit the width and scroll; everything else fits the screen
   const long = $derived(ph / doc.width > (size.h / size.w) * 1.6)
   const scale = $derived(long ? size.w / doc.width : Math.min(size.w / doc.width, size.h / ph))
-  const hasBuilds = $derived(buildTimeline(page).clicks.length > 0)
+  const hasBuilds = $derived(!!page.timeline || buildTimeline(page).clicks.length > 0)
   /**
    * a deck's fly-through: its move replaces the slide transition, the slide's builds
    * start once it has arrived (docs/spec/fly-through.md, 2.4)
@@ -134,6 +135,8 @@
   const soundByKey = $derived(documentSounds(doc))
   /** each sounding step of a group as it starts; a new page or the end of the show drops them */
   const { steps: soundSteps, quiet } = showSounds(sounds, motion, () => soundByKey)
+  /** a slide with a timeline: its clock */
+  let clock: StageClock | null = null
   /** the click group the next forward plays */
   let clickAt = 0
   /** the elements clicked on this visit that start effects of their own */
@@ -256,7 +259,8 @@
   /** the next click build, or the next page once the builds are used up */
   const forward = () => {
     if (ended) return exit()
-    if (player?.next()) {
+    if (clock?.forward()) return
+    if (!clock && player?.next()) {
       soundSteps(shownTimeline?.clicks[clickAt++])
       return
     }
@@ -272,6 +276,7 @@
   }
   const back = () => {
     if (ended) ended = false
+    else if (clock?.back()) return
     else if (visited.length) {
       const path = visited.slice(0, -1)
       const to = visited.at(-1)!
@@ -436,7 +441,7 @@
       // a new page starts at its top (the previous one may have been scrolled)
       root.scrollTop = 0
       const timeline = showTimeline(doc, page, motion)
-      const p = artboardPlayer(node, timeline, livePieces)
+      const p = artboardPlayer(node, withoutClips(page, timeline), livePieces)
       player = p
       quiet()
       shownTimeline = timeline
@@ -469,19 +474,27 @@
           if (stopped || index !== shown) return
           if (paused || tools.tool !== 'arrow' || tools.screen !== 'none' || menu || grid) {
             // a looping show of one slide with nothing left to play has nothing to wait for
-            if (looping && nextIndex === index && clickAt >= (shownTimeline?.clicks.length ?? 0))
-              return
+            const played = !clock && clickAt >= (shownTimeline?.clicks.length ?? 0)
+            if (looping && nextIndex === index && played) return
             return tick()
           }
           const builds = clickAt
           forward()
           // still on this slide (a build played): wait again; a looping show of one slide
-          // with nothing left to play stays put without polling
-          if (index === shown && !ended && !(looping && nextIndex === index && clickAt === builds))
-            tick()
+          // with nothing left to play stays put without polling; a clock waits at its next stop
+          const still = looping && nextIndex === index && clickAt === builds
+          if (!clock && index === shown && !ended && !still) tick()
         }, ms)
       }
-      if (nav === 'back') {
+      if (page.timeline) {
+        const change = (moment: ClockMoment) => {
+          clearTimeout(timer)
+          quiet()
+          soundSteps(stepsFrom(timeline.auto, moment))
+        }
+        const stage = { root: node, player: p, page, timeline }
+        clock = new StageClock(stage, arrival, nav === 'back', change, () => tick())
+      } else if (nav === 'back') {
         p.finish()
         tick()
       } else {
@@ -495,6 +508,8 @@
       }
       return () => {
         stopped = true
+        clock?.close()
+        clock = null
         clearTimeout(timer)
         quiet()
         p.finish()
@@ -678,7 +693,7 @@
       type="button"
       aria-label={t('Previous page')}
       onclick={back}
-      disabled={prevIndex === index}
+      disabled={prevIndex === index && !page.timeline}
       class="round-btn"
     >
       <Icon icon={ChevronLeft} size={18} />

@@ -6,7 +6,6 @@ import { beginParseMemo, endParseMemo, withParseMemo } from './parse-memo'
 import { removeLinksToSlide, slideRef } from './slide-links'
 
 export * from '../index'
-export { animIdsOf, animOfIds } from './anim-ids'
 export { chartExtension } from './chart-mark'
 export {
   getSlideAnimations,
@@ -31,6 +30,7 @@ export {
 } from './chart-text'
 export { footerBoxName, footerBoxOf, requestedFooter } from './footer-boxes'
 export { withParseMemo } from './parse-memo'
+export { scaleTableGrid } from './table-scale'
 export { nextCNvPrId } from '../insert'
 export {
   removePartWithOwnedResources,

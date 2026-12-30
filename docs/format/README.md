@@ -257,7 +257,7 @@ How a reader treats a version:
 - **A lower major:** refused; nothing was released before the current majors, so no reader
   converts an older one.
 
-The current versions are `.glad` schema 6 (minor 1: a page's `fold`), `.gladmusic` schema 2 (minor 1; [gladmusic.md](gladmusic.md), Versions and extensions), `.gladdoc`
+The current versions are `.glad` schema 6 (minor 1: a page's `fold` and `timeline`), `.gladmusic` schema 2 (minor 1; [gladmusic.md](gladmusic.md), Versions and extensions), `.gladdoc`
 schema 1, `.gladsheet` schema 1, `.gladaudio` schema 1 (minor 1: `tags`) and the SVG editor's model `glad-svg` schema 1.
 
 ### Files inside files

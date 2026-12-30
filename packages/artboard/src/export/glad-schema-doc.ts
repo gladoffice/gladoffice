@@ -11,7 +11,7 @@ import { PANEL_COUNTS } from '../fold/check'
 import { FOLD_TYPES } from '../types-fold'
 import { PAGE_ROLES } from '../roles'
 import { THEME_SLOTS } from '../utils/theme'
-import { CLIPS_GUARD, MUSIC_SCORE_URL } from '../video/model'
+import { CLIPS_GUARD, MUSIC_SCORE_URL, SCENE_MAX, SCENE_MIN } from '../video/model'
 import { EASING_IDS } from '../animation/easing'
 import { LIMITS } from './glad-limits'
 import { CAMERA_MOVES } from './glad-transitions'
@@ -378,6 +378,13 @@ export const PAGE_VALUES: Record<string, Schema> = {
       direction: oneOf(['right', 'left', 'up', 'down']),
     },
     ['move'],
+  ),
+  timeline: obj(
+    {
+      length: range(SCENE_MIN, SCENE_MAX),
+      segments: list(obj({ start: range(0, SCENE_MAX), notes: str }, ['start']), { minItems: 1 }),
+    },
+    ['length', 'segments'],
   ),
   comments: list(
     obj(

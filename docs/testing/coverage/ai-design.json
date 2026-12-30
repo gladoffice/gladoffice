@@ -794,6 +794,16 @@
       "status": "covered"
     },
     {
+      "id": "op.setFold",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/fold-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/fold-ops.test.ts › setFold folds every page, outside and inside in turn",
+        "packages/artboard/src/agent/fold-ops.test.ts › refuses other kinds, a wrong number of panels and a side without a page"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.setModel3dCamera",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/model3d-ops.ts",
@@ -1045,6 +1055,16 @@
       "defined": "packages/artboard/src/agent/slide-ops.ts",
       "tests": [
         "packages/artboard/src/agent/motion-catalog.test.ts › setCamera sets, keeps and removes a page camera move",
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setSlideTimeline",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/slide-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/motion-catalog.test.ts › setSlideTimeline is for decks",
         "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
       ],
       "status": "covered"

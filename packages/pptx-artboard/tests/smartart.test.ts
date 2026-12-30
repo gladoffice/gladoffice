@@ -147,7 +147,7 @@ describe('SmartArt', () => {
   })
 
   // as SmartArt now: its drawing is the shapes and text (docs/spec/smartart.md, PowerPoint files)
-  it('inserted SmartArt round-trips through PowerPoint as its shapes and text', async () => {
+  it('inserted SmartArt round-trips through PowerPoint as a group of its shapes and text', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'SmartArt' })
     doc.pages = SMARTART_LAYOUTS.map(({ id }) => {
       const g = smartArt(id, 1100, 600, 'Step')

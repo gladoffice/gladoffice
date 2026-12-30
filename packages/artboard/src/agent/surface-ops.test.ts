@@ -585,6 +585,29 @@ const CASES: [string, unknown[], () => void][] = [
     () => expect(doc().pages[1]!.camera).toEqual({ move: 'push-in', amount: 0.04 }),
   ],
   [
+    'setSlideTimeline',
+    [
+      {
+        op: 'setSlideTimeline',
+        page: 0,
+        length: 4000,
+        segments: [{ start: 0, notes: 'Hello' }, { start: 1500 }],
+        times: [{ id: 'a', start: 1500 }],
+      },
+      { op: 'setSlideTimeline', page: 1, length: 2000 },
+      { op: 'setSlideTimeline', page: 1, length: null },
+    ],
+    () => {
+      expect(doc().pages[0]!.timeline).toEqual({
+        length: 4000,
+        segments: [{ start: 0, notes: 'Hello' }, { start: 1500 }],
+      })
+      expect(el('a').time).toEqual({ start: 1500 })
+      expect(el('c').animation).toMatchObject({ trigger: 'auto', at: expect.any(Number) })
+      expect(doc().pages[1]).not.toHaveProperty('timeline')
+    },
+  ],
+  [
     'autoAnimate',
     [{ op: 'autoAnimate', page: 0 }],
     () => expect(el('t').animation ?? el('t').animations).toBeTruthy(),

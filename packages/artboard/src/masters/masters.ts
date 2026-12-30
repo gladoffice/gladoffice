@@ -125,10 +125,19 @@ const backdrop = (page: Page) => ({
   backgroundImage: page.backgroundImage,
 })
 
-/** the background a slide of a layout inherits: the layout's own, else the master's */
+/**
+ * the master a layout page is of: the one before it, as a deck from PowerPoint may have
+ * several, each followed by its layouts; the first for a page on no layout
+ */
+export function masterOf(masters: readonly MasterPage[], lp?: MasterPage): MasterPage | undefined {
+  const all = masters.filter((m) => m.kind === 'master' || m === lp)
+  return (lp && all[all.indexOf(lp) - 1]) ?? all.find((m) => m.kind === 'master')
+}
+
+/** the background a slide of a layout inherits: the layout's own, else its master's */
 function inheritedBackground(masters: MasterPage[], layout: string | undefined) {
   const lp = masters.find((m) => m.kind === 'layout' && m.layout === layout)
-  const from = lp?.ownBackground ? lp : masters.find((m) => m.kind === 'master')
+  const from = lp?.ownBackground ? lp : masterOf(masters, lp)
   return from && backdrop(from.page)
 }
 
@@ -149,9 +158,9 @@ export const graphics = (mp: MasterPage | undefined) =>
       )
     : []
 
-/** the master's shapes (unless the layout hides them), then the layout's own */
+/** its master's shapes (unless the layout hides them), then the layout's own */
 export const layoutGraphics = (masters: MasterPage[], lp: MasterPage | undefined) => [
-  ...(lp?.hidesMaster ? [] : graphics(masters.find((m) => m.kind === 'master'))),
+  ...(lp?.hidesMaster ? [] : graphics(masterOf(masters, lp))),
   ...graphics(lp),
 ]
 
@@ -216,15 +225,19 @@ export function placeOnLayout(doc: ArtboardDocument, page: Page, layout: SlideLa
  */
 export function propagateMasters(doc: ArtboardDocument, before: MasterPage[]): void {
   const masters = doc.masters ?? []
-  const master = masters.find((m) => m.kind === 'master')
+  /** a layout's master now and before */
+  const both = (lp: MasterPage | undefined) => {
+    const now = masterOf(masters, lp)
+    return { master: now, oldMaster: before.find((m) => m.id === now?.id) }
+  }
   const layoutPage = (id: string | undefined) =>
     masters.find((m) => m.kind === 'layout' && m.layout === id)
   // the master's placeholders pass their text style to the layouts' of the same role
-  const oldMaster = before.find((m) => m.kind === 'master')
   const role = (mp: MasterPage | undefined, r: TextElement['placeholder']) =>
     mp?.page.elements.find((el): el is TextElement => isPlaceholder(el) && el.placeholder === r)
   for (const lp of masters)
-    if (lp.kind === 'layout')
+    if (lp.kind === 'layout') {
+      const { master, oldMaster } = both(lp)
       for (const el of lp.page.elements)
         if (isPlaceholder(el))
           inherit(el, role(oldMaster, el.placeholder), role(master, el.placeholder), [
@@ -234,7 +247,8 @@ export function propagateMasters(doc: ArtboardDocument, before: MasterPage[]): v
             'fontSize',
             'fontWeight',
           ])
-  // the layouts of these masters are rebuilt; another master's (an imported deck's) stay
+    }
+  // the layouts of these masters are rebuilt; one that is on none of them stays
   const own = new Set([...before, ...masters].map((m) => m.layout))
   doc.layouts = [
     ...masters.filter((m) => m.kind === 'layout').map(layoutOfPage),
@@ -246,15 +260,16 @@ export function propagateMasters(doc: ArtboardDocument, before: MasterPage[]): v
     if (lp.kind !== 'layout') continue
     const was = before.find((m) => m.id === lp.id)
     if (was && !same(backdrop(was.page), backdrop(lp.page))) lp.ownBackground = true
+    const { master } = both(lp)
     if (!lp.ownBackground && master && !same(backdrop(lp.page), backdrop(master.page)))
       setBackdrop(lp.page, backdrop(master.page))
   }
 
   for (const page of doc.pages) {
     const lp = layoutPage(page.layout)
-    // a slide on a layout of another master (an imported deck's) is not these masters'; a
-    // slide on no layout shows the master's
+    // a slide on a layout of no master here is not theirs; one on no layout shows the first's
     if (page.layout && !lp) continue
+    const { master, oldMaster } = both(lp)
     // a slide still on the background it inherited takes the new inherited one
     const was = inheritedBackground(before, page.layout)
     const now = inheritedBackground(masters, page.layout)

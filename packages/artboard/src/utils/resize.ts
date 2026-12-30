@@ -170,8 +170,15 @@ function canStretch(el: CanvasElement): boolean {
   return false
 }
 
-function anchor(start: number, size: number, oldLen: number, newLen: number, newSize: number) {
-  const s = size ? newSize / size : newLen / oldLen
+/** where a box goes along one axis; `s`: what scales one with no size */
+function anchor(
+  start: number,
+  size: number,
+  oldLen: number,
+  newLen: number,
+  newSize: number,
+  s = size ? newSize / size : newLen / oldLen,
+) {
   // the page itself only scales along this axis: everything keeps its place
   if (Math.abs(newLen / oldLen - s) < 1e-9) return start * s
   const center = start + size / 2
@@ -243,6 +250,11 @@ export function resizePageContent(
 ) {
   if (from.width === to.width && from.height === to.height) return
   const { s, dx, dy } = ensureFit(from, to)
+  for (const comment of page.comments ?? []) {
+    const { x, y } = comment
+    comment.x = whole ? x * s + dx : anchor(x, 0, from.width, to.width, 0, s)
+    comment.y = whole ? y * s + dy : anchor(y, 0, from.height, to.height, 0, s)
+  }
   scaleLayout(page, undefined, s)
   for (const el of page.elements) {
     if (!whole || isBackground(el, from)) {

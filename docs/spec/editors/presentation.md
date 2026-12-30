@@ -23,7 +23,7 @@ Part of [editors.md](../editors.md).
     rotation (webp re-encoded as PNG; SVG rasterised by the browser, with the SVG itself
     beside it as `asvg:svgBlip`), library shapes (presets, or custom geometry from the
     shape's path), lines with their arrowheads,
-    groups (flattened into their children), links, entrance animations (typewriter
+    groups (pptx-mapping.md, Groups), links, entrance animations (typewriter
     becomes a wipe), transitions and speaker notes. Anything it cannot write is
     counted in a notice, never dropped silently.
   - **Remotion project (Beta):** Export › For developers › Remotion project (.zip), and
@@ -45,7 +45,8 @@ Part of [editors.md](../editors.md).
   another size (`a deck's slides move as one piece, centred, and only a full-page background
 fills the new page`; the deck's masters, layouts and guides move with its slides, on the canvas
   and in the saved file: `a deck's masters, layouts and guides move with its slides`, `a resized
-deck saves its master and layouts where its slides have them`; `a 4:3 slide pastes into a 16:9 deck as one piece, centred`). A template's
+deck saves its master and layouts where its slides have them`; comments stay at what they are on, `a comment
+stays at the object it is on`; `a 4:3 slide pastes into a 16:9 deck as one piece, centred`). A template's
   page added to a deck of another size keeps the design rule.
 - **Size presets** (owner decision, 2026-11-17; `data/presets.ts`). One catalogue, each
   size once, filtered by the document's kind (category `video` only in a video,
@@ -153,7 +154,8 @@ video sizes`.
       the pop-up in the first click and full screen in the second hold in Chromium and
       Firefox (the blocker-on E2E below); WebKit was checked once with a separate probe page,
       and the blocker-on E2E skips it, so this claim is not under test there; a pop-up
-      opened while the page is full screen (Alt+F5 from Present, the fallback button) keeps full screen in Chromium and leaves it in Firefox and WebKit,
+      opened while the page is full screen (Alt+F5 from Present, the
+      fallback button) keeps full screen in Chromium and leaves it in Firefox and WebKit,
       where the show goes on in the window with the prompt. The browser is not fought.
     - **Starting from Present** (Alt+F5): Present puts the whole page full screen
       (`document.documentElement`), so the hand-off keeps the same full-screen element and
@@ -187,10 +189,12 @@ at the slide on show`, `PresenterView.controls.test.ts`).
       too, with the mouse on the slide: a stroke drawn there shows in the presenter window,
       and a click with the pen or laser draws or points rather than putting the page full
       screen (F still does). As in Present, Advance Slide › After waits while the pen or
-      laser is picked, in either window. The pop-up's `lang` and `dir` follow a live
-      language switch. Its styles follow the page's: only the style and stylesheet nodes
-      added or removed (and a style whose text changed) are copied, so a font rule arriving
-      later never re-imports the others (`components/show/head-mirror.ts`).
+      laser is picked, in either window (test: the pen draws on the audience page too, and
+      the presenter window shows the ink). The pop-up's `lang` and `dir`
+      follow a live language switch. The pop-up's styles follow the page's: only the style
+      and stylesheet nodes added or removed (and a style whose text changed) are copied, so
+      a font rule arriving later never re-imports the others (`components/show/head-mirror.ts`;
+      test: copies only the added or removed head nodes, and a changed style text).
     - **Links** (2026-12-24): a click on a link in the presenter window, or on the audience
       page once it is full screen, does what it does in Present (one handler, `followLink` in
       `components/show/stage.ts`): a chosen slide, hidden or not, the first, last, next or
@@ -268,8 +272,7 @@ soon it is left`, `a presenter view that fails to load switches presenter view o
 closes its window`, `a presenter view that fails to load after Alt+F5 from Present leaves
 full screen`, `the window the gesture opened closes when the page goes while the code
 loads`, `a presenter window closed while the code loads is not taken`, `each frame names
-its presenter window on its own and reuses it`; (`head-mirror.test.ts`) `copies only the added
-or removed head nodes, and a changed style text`; (`PresenterView.controls.test.ts`) `the audience page shows the slides
+its presenter window on its own and reuses it`; (`PresenterView.controls.test.ts`) `the audience page shows the slides
 and the presenter window the notes`, `Esc on the audience page ends the show and closes the
 presenter window`, `Esc soon after the slides went full screen in the window ends the
 show`, `Esc puts the pen down first, and full screen left with the pen keeps the

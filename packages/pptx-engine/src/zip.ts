@@ -67,6 +67,25 @@ export function assertZipWithinLimits(zip: JSZip): void {
   }
 }
 
+/** A part the package holds uncompressed, as pictures, sounds and videos are: a view of the file's
+ * own bytes, where a copy would hold them a second time. */
+function storedPart(file: JSZip.JSZipObject): Uint8Array | undefined {
+  const { compression, compressedContent, uncompressedSize } = (
+    file as unknown as {
+      _data: {
+        compression?: { magic: string }
+        compressedContent?: Uint8Array
+        uncompressedSize: number
+      }
+    }
+  )._data
+  if (compression?.magic !== '\0\0' || compressedContent?.length !== uncompressedSize)
+    return undefined
+  // of a Node Buffer it is one, whose slice() is no copy
+  const { buffer, byteOffset, byteLength } = compressedContent
+  return new Uint8Array(buffer, byteOffset, byteLength)
+}
+
 export class PackageArchive {
   includeHidden?: boolean
   private constructor(
@@ -88,11 +107,10 @@ export class PackageArchive {
     for (const name of names) {
       const file = zip.files[name]
       if (file.dir) continue
-      entries.set(name, await file.async('uint8array'))
+      entries.set(name, storedPart(file) ?? (await file.async('uint8array')))
     }
-    // The JSZip object is not kept: it pins the caller's compressed bytes (a second copy of
-    // every part next to the inflated entries) and nothing reads it after this point — saves
-    // rebuild the package from `entries`.
+    // The JSZip object is not kept: nothing reads it after this point — saves rebuild the
+    // package from `entries`.
     return trustParts(new PackageArchive(entries, originalHash))
   }
 

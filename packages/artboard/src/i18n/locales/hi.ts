@@ -301,8 +301,6 @@ export default {
   'Pictures without alt text: {list}': 'बिना वैकल्पिक पाठ वाली तस्वीरें: {list}',
   'Picture|missing alt text': 'तस्वीर',
   '{count} more|missing alt text': 'और {count}',
-  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
-    '“Esc दबाने तक दोहराएँ” और “बिना एनिमेशन दिखाएँ” इस PowerPoint फ़ाइल में सहेजे नहीं जा सके',
   '{count} elements could not be exported to PowerPoint':
     '{count} तत्व PowerPoint में निर्यात नहीं हो सके',
   'Show or hide the page strip': 'पेज स्ट्रिप दिखाएँ या छिपाएँ',
@@ -3490,4 +3488,12 @@ export default {
   'Hide fold guides': 'Hide fold guides',
   'Show fold guides': 'Show fold guides',
   'Bleed and crop marks': 'Bleed and crop marks',
+  'This file cannot be opened: reading it takes too long.':
+    'This file cannot be opened: reading it takes too long.',
+  'Add a pause point': 'Add a pause point',
+  'Remove the pause point': 'Remove the pause point',
+  'Pause point {n}': 'Pause point {n}',
+  'Notes from {time}': 'Notes from {time}',
+  'The slide plays on a clock and waits for a click at each pause point.':
+    'The slide plays on a clock and waits for a click at each pause point.',
 } satisfies Record<keyof typeof en, string>

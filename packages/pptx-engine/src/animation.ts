@@ -126,10 +126,7 @@ export interface SlideAnimation {
    * writer emits them unchanged, so editing another animation never downgrades this one.
    */
   presetXml?: string
-  /**
-   * presetID/presetClass/presetSubtype of a kept-verbatim effect (read-back, with presetXml);
-   * without presetXml, ids of the effect's own class to write in place of the effect's
-   */
+  /** presetID/presetClass/presetSubtype of a kept-verbatim effect (read-back, with presetXml) */
   preset?: { id: number; cls: string; sub: number }
   /**
    * Media effects only: the target's media kind, so the writer can add the
@@ -815,12 +812,11 @@ function effectParXml(gen: IdGen, p: Placed): string {
   if (p.a.presetXml) return placePresetXml(gen, p)
   const def = animPresetOf(p.a.effect, p.a.variant)
   if (def) return presetParXml(gen, p, def)
-  const own = PRESET[p.a.effect as HandEffectKind]
-  const preset = p.a.preset?.cls === own.cls ? p.a.preset : { ...own, sub: presetSubtypeOf(p.a) }
+  const preset = PRESET[p.a.effect as HandEffectKind]
   const path = motionPathPresetFor(p.a)
   return (
     '<p:par>' +
-    `<p:cTn id="${gen.next()}" presetID="${path?.id ?? preset.id}" presetClass="${preset.cls}" presetSubtype="${preset.sub}"${p.a.effect === 'motionPath' ? ` ${MOTION_PATH_EASE}` : ''} fill="hold"${grpAttr(p)} nodeType="${NODE_TYPE[p.a.trigger]}">` +
+    `<p:cTn id="${gen.next()}" presetID="${path?.id ?? preset.id}" presetClass="${preset.cls}" presetSubtype="${presetSubtypeOf(p.a)}"${p.a.effect === 'motionPath' ? ` ${MOTION_PATH_EASE}` : ''} fill="hold"${grpAttr(p)} nodeType="${NODE_TYPE[p.a.trigger]}">` +
     `<p:stCondLst><p:cond delay="${p.startMs}"/></p:stCondLst>` +
     (path ? '<p:iterate type="lt"><p:tmPct val="0"/></p:iterate>' : '') +
     `<p:childTnLst>${effectBehaviorsXml(gen, p.a)}</p:childTnLst>` +
@@ -830,12 +826,11 @@ function effectParXml(gen: IdGen, p: Placed): string {
 
 /** The effect node of a PowerPoint preset, attribute for attribute as PowerPoint writes it. */
 function presetParXml(gen: IdGen, p: Placed, def: AnimPresetDef): string {
-  const ids = p.a.preset?.cls === def.cls ? p.a.preset : def
   const attrs = [
     `id="${gen.next()}"`,
-    `presetID="${ids.id}"`,
+    `presetID="${def.id}"`,
     `presetClass="${def.cls}"`,
-    `presetSubtype="${ids.sub}"`,
+    `presetSubtype="${def.sub}"`,
     def.head,
     def.iter && !unbuilt(p.a) ? `grpId="${p.grpId}"` : '',
     `nodeType="${NODE_TYPE[p.a.trigger]}"`,
@@ -1636,8 +1631,6 @@ function animEq(x: SlideAnimation, y: SlideAnimation): boolean {
     (x.paragraph ?? null) === (y.paragraph ?? null) &&
     (x.direction ?? null) === (y.direction ?? null) &&
     (x.variant ?? null) === (y.variant ?? null) &&
-    (x.preset?.id ?? null) === (y.preset?.id ?? null) &&
-    (x.preset?.sub ?? null) === (y.preset?.sub ?? null) &&
     (x.presetXml ?? null) === (y.presetXml ?? null) &&
     (x.triggerSpid ?? null) === (y.triggerSpid ?? null)
   )

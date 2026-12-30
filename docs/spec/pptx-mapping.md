@@ -380,8 +380,8 @@ changes layout.
 - **Pictures that cannot be written** (a source that does not load, a cross-origin URL, a
   type `addPicture` does not take) are written the same way, so the layout survives, and
   are still listed in the export notice.
-- **In a group:** groups are flattened on export (Groups below), so each frame is a
-  shape of its own on the slide. **Slide masters and layouts:** Export writes a frame
+- **In a group:** each frame is a shape in the group, or on the slide when the group is
+  flattened (Groups below). **Slide masters and layouts:** Export writes a frame
   on a master or layout page the same way (Slide master and layouts on export); a save
   writes a master's shapes only by moving or deleting them (Saving onto the original), so
   a frame there keeps its original XML.
@@ -421,6 +421,36 @@ drawn columns and rows through Ungroup and a save`).
 - Group flips mirror child positions and geometry recursively, including the subgroups
   that hold a shape and its text; text stays readable
   (`group flips mirror nested shape geometry and child positions`).
+
+**Writing a group** (2026-12-26), in an export and in a save onto the original. A group is a
+`p:grpSp` when PowerPoint can hold a group with all that is on it and in it (`isRealGroup`,
+`src/groups.ts`): its opacity is 1 and it has no link, and each child is a shape, text, line,
+picture, chart or such a group, without effects of its own, a Morph name (`!!`), a placeholder's or
+footer's role, or a glued end outside its group. Its children are written as shapes of the slide,
+where they are before the group turns, linked and glued there, and grouped then, inner groups
+first; the group has its box as its frame, with `chOff`/`chExt` equal to `off`/`ext`, its own turn, name,
+hidden flag and effects. The next save finds it as it finds any PowerPoint group (Saving onto the
+original).
+
+Any other group is flattened as a whole, with the groups in it: its children are shapes on the
+slide, with its turn and opacity folded in, and its link, hidden flag and effects on each.
+
+A group made here is afterwards saved as any PowerPoint group is (Saving onto the original), so
+what PowerPoint added to it since, such as alternative text and names, stays; one that then gets
+what PowerPoint cannot group (a link, an opacity, an effect on a child) stays a group too. A nested
+group's link is written on its own `p:cNvPr`, a picture fill cut anew keeps its effects, and a table put in a
+resized group has its columns and rows in the group's child space.
+
+Acceptance (`tests/new-group.test.ts`): `turned and nested groups come back as they were, every
+leaf where it was`, `one that … after a save, is then ungrouped or has it undone, is saved as a new
+file has it` (each edit), `a group in a resized group, or resized in one, keeps its turned shapes as drawn`,
+`one that … keeps what PowerPoint added to it since`, `a table put in a group that was resized keeps its size`,
+`an effect on a linked group in a group plays on all its shapes, again after the next save`, `a connector and the
+group it is glued to stay glued when they are grouped`,
+`a connector glued to a group stays glued when the group is resized`, `an untouched second save
+changes no byte`, `an animation on a new group plays on the group`, `a connector stays
+glued to the shapes in its group, and loose to one outside it`, `a group with what PowerPoint groups
+cannot hold is written as loose shapes`.
 
 ### Tables
 
@@ -524,21 +554,20 @@ Source: `getSlideAnimations(slide)` (E/animation.ts:1110) returns `SlideAnimatio
 (E/animation.ts:128). Inside groups, match the child's `p:cNvPr id`. The target field is
 `ElementAnimation` (A/types.ts:40).
 
-| pptx                                                                                | Artboard                                                                                                                                                                    | Class                                                             |
-| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `fade`; `appear`                                                                    | `'fade'`; `appear` with `duration: 1`                                                                                                                                       | (a)                                                               |
-| `flyIn` + `direction` left, right, top or bottom                                    | `'fly-left'`, `'fly-right'`, `'fly-down'`, `'fly-up'` (it comes _from_ that side)                                                                                           | (a)                                                               |
-| `zoom`; `wipe`, `wipeDown`                                                          | `'zoom'`; `'wipe'`                                                                                                                                                          | (a). `wipeDown` is approx (the artboard wipe runs left to right). |
-| `splitIn`                                                                           | `'barn-door'`, its subtype as `axis` and `inward` ([Animation presets](#animation-presets))                                                                                 | (a)                                                               |
-| `bounce`, `flipIn`                                                                  | `'fade'`                                                                                                                                                                    | approx                                                            |
-| `pulse`, `spin`, `grow`, `teeter` (emphasis)                                        | the same names (`grow` returns to its size at the end: approx)                                                                                                              | (a)                                                               |
-| `disappear`, `fadeOut`, `flyOut` + direction, `wipeOut`, `zoomOut`, `shrink` (exit) | `'disappear'`, `'fade-out'`, `'fly-out-*'`, `'wipe-out'`, `'zoom-out'`, `'shrink-turn'`                                                                                     | (a)                                                               |
-| A second effect on the same shape                                                   | one more of the element's `animations` (Add Animation)                                                                                                                      | (a)                                                               |
-| Media commands on a clip the browser plays                                          | `'play'`, `'pause'`, `'stop'`                                                                                                                                               | (a)                                                               |
-| `motionPath`                                                                        | `'path'` with `path` in page px                                                                                                                                             | (a)                                                               |
-| Any other preset of PowerPoint's gallery                                            | its effect in [Animation presets](#animation-presets) (not exact: `animation.effect` approx), with `pptxPreset`; an id not listed: the nearest effect of its class (approx) | approx                                                            |
-| Paragraph builds: one effect per paragraph (`paragraph`, `pgRg`) on a text box      | one effect with `byParagraph: true` (a range `st != end` or a shape that is not a text box: the whole box, approx)                                                          | (a)                                                               |
-| Other media commands                                                                | none                                                                                                                                                                        | (c) hard trigger                                                  |
+| pptx                                                                                | Artboard                                                                                                           | Class                                                             |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| `fade`; `appear`                                                                    | `'fade'`; `appear` with `duration: 1`                                                                              | (a)                                                               |
+| `flyIn` + `direction` left, right, top or bottom                                    | `'fly-left'`, `'fly-right'`, `'fly-down'`, `'fly-up'` (it comes _from_ that side)                                  | (a)                                                               |
+| `zoom`; `wipe`, `wipeDown`                                                          | `'zoom'`; `'wipe'`                                                                                                 | (a). `wipeDown` is approx (the artboard wipe runs left to right). |
+| `bounce`, `flipIn`                                                                  | `'fade'`                                                                                                           | approx                                                            |
+| `pulse`, `spin`, `grow`, `teeter` (emphasis)                                        | the same names (`grow` returns to its size at the end: approx)                                                     | (a)                                                               |
+| `disappear`, `fadeOut`, `flyOut` + direction, `wipeOut`, `zoomOut`, `shrink` (exit) | `'disappear'`, `'fade-out'`, `'fly-out-*'`, `'wipe-out'`, `'zoom-out'`, `'shrink-turn'`                            | (a)                                                               |
+| A second effect on the same shape                                                   | one more of the element's `animations` (Add Animation)                                                             | (a)                                                               |
+| Media commands on a clip the browser plays                                          | `'play'`, `'pause'`, `'stop'`                                                                                      | (a)                                                               |
+| `motionPath`                                                                        | `'path'` with `path` in page px                                                                                    | (a)                                                               |
+| Any other preset of PowerPoint's gallery                                            | its effect in [Animation presets](#animation-presets), or the nearest of its class                                 | (a) or approx                                                     |
+| Paragraph builds: one effect per paragraph (`paragraph`, `pgRg`) on a text box      | one effect with `byParagraph: true` (a range `st != end` or a shape that is not a text box: the whole box, approx) | (a)                                                               |
+| Other media commands                                                                | none                                                                                                               | (c) hard trigger                                                  |
 
 Only a complete run in text order with the same effect and one start per paragraph
 becomes By Paragraph. Partial builds and paragraphs sharing clicks keep individual
@@ -547,14 +576,45 @@ targets and click groups. Acceptance in `compat.test.ts` includes
 `deleting the middle shape and copying an animated shape keep the surviving targets`.
 
 PowerPoint's **Zoom** (preset 53, entrance and exit; 23 is its Basic Zoom) has no effect of its
-own here, and its nearest is `zoom` or `zoom-out`, not a fade: it plays as one, and a slide written
-again has PowerPoint's Zoom (Animation presets, Round trip). A save that writes the slide's timing
-again names, as animation effects played as others (Lossy on export), the effects it wrote in
-place of presets the engine has no writer for. Acceptance: `a Zoom stays a Zoom when another shape
-of its slide is written again`, `a save names no replaced preset that the user took off or left on
-an untouched slide` and, for the gallery's other effects and transitions, `an animation of its
-gallery plays as the nearest of its class`, `a transition of its gallery plays as the one it names
-for older versions` (`packages/pptx-artboard/tests/motion.test.ts`).
+own here, and its nearest is `zoom` or `zoom-out`, not a fade. A save that writes the slide's timing
+again names, as animation effects played as others (Lossy on export), the effects it wrote in place of
+presets it cannot write: those the engine does not know, and `bounce` and `flipIn`. Acceptance: `a Zoom
+stays a Zoom when another shape of its slide is written again`, `a save names the presets it wrote as another effect, once`,
+`a save names no replaced preset that
+the user took off or left on an untouched slide` and, for the gallery's other effects and transitions,
+`an animation of its gallery plays as the nearest of its class`, `a transition of its gallery plays as
+the one it names for older versions` (`packages/pptx-artboard/tests/motion.test.ts`).
+
+#### Animation presets
+
+The engine writes every effect of PowerPoint's gallery with PowerPoint's own behaviours and Effect
+Options (`pptx-engine/src/anim-presets.ts`). `pptx-artboard/src/anim-presets.ts` says what each plays
+as here, and what each option means there (its side, axis, shape or spokes as the effect's params):
+
+- **Exactly:** Split (`barn-door`), Wheel (`wheel`), Circle, Box, Diamond and Plus opening out
+  (`iris` with its `shape`), Shrink & Turn (`shrink-turn`) and the preset motion paths, whose path data
+  is played. These are also what the editor's own effects are written as. An iris off the centre is
+  written as a Circle, a wheel with 5 to 7 spokes as a Wheel with one, both in the notice.
+- **As the nearest effect:** every other, such as Blinds and Random Bars as `blinds`, Peek In as a
+  `wipe` from its side, Strips as a `diagonal-wipe`, Wedge as a `wheel`, Swivel as a `card-flip`; one in
+  no list fades or pulses. The import report says `animation.effect`, approx.
+- **Round trip:** such an effect keeps its preset as `ElementAnimation.pptxPreset`
+  (`class:id:subtype`, PowerPoint's own ids, such as `entr:3:5`; a motion path's as `path:1:0`). Export
+  and a save that writes the timing again write the preset itself, so PowerPoint plays it as before.
+  A changed side or axis is written as the option that names it; another effect, a changed path, a
+  setting the preset has no option for, or a length for one that only sets a look (Bold Reveal) drops
+  the preset, and the effect is written as itself (`a preset that cannot say what was changed gives
+way to the effect itself`). The percentage of a Transparency is not in its ids and is written as 50.
+- By Paragraph takes lines of one preset with the same options only (`paragraphs with other options of
+one preset stay apart`).
+- Presets of PowerPoint 97 to 2003 that its gallery no longer has (Crawl In, Flash Once, Thread and
+  others) play as the nearest of their class, and a slide written again has that.
+
+Acceptance (`packages/pptx-artboard/tests/anim-presets.test.ts`): `every preset, with its options, plays
+as an effect of its class and is saved as it was`, `every preset path keeps its name while its path is
+the same`, `%s %s plays as %s %j, exactly`, `%s %s plays as %s %j, its nearest, and stays itself`, `a
+changed side writes the option that names it, and another effect its own preset`, `an iris off the
+centre is a Circle, and a wheel with five spokes a Wheel, both listed`.
 
 The play order follows the main sequence:
 
@@ -569,7 +629,7 @@ The play order follows the main sequence:
 sequence does, each effect with trigger `click` and `clickOn`, the object's element
 ([editors/design-slide-tools.md](editors/design-slide-tools.md), Effects started by a click on an
 object). A slide's timing written again writes them from the model, one sequence per object, after
-the main one; an object written as several shapes, a group in a group too, is clicked on its first.
+the main one; an object written as several shapes (a flattened group) is clicked on its first.
 PowerPoint starts no effect of a slide by a click on a shape of its master: the derived master never
 takes such an object (editors/design-editing.md), and where the deck's own master draws it, its
 effects are plain click steps and the notice has the animation effect `trigger` (`the same button on
@@ -610,73 +670,6 @@ of an object`, `a group put in a group is still the object to
 click on, over two saves`, `an object written as several shapes is clicked on its first`; `tests/motion.test.ts`: `the import report names the slide of a
 click-triggered animation, and a save keeps it`, `a clip's own click to play, which PowerPoint
 writes for every video, is no trigger`.
-
-#### Animation presets
-
-`packages/pptx-artboard/src/anim-presets.ts` lists every PowerPoint animation preset by
-`presetClass` and `presetID`: 52 entrance, 31 emphasis, 52 exit and 65 motion-path presets
-(200), each with the name PowerPoint shows and the effect GladOffice plays.
-
-- Sources: ECMA-376 Part 1, 19.5.33 cTn (the attributes `presetClass`, `presetID` and
-  `presetSubtype`; the standard leaves the ids to the application). [MS-OI29500]
-  (revision 25.0, 2026-08-18) 2.1.1157 a says only that PowerPoint reads `presetID="0"`
-  as a custom effect; [MS-PPTX] (current revision) does not mention the preset ids. Neither
-  lists them, so the ids are PowerPoint's own as LibreOffice's preset table records them
-  (`oox/source/ppt/commontimenodecontext.cxx`, ids only); the reference recordings in
-  PowerPoint confirm them (TODO.md).
-- **Exact** (85): Appear, Fly In, Fade, Wipe, Basic Zoom, Split (`barn-door`, its four subtypes
-  as `axis` and `inward`; motion/effects.md, 2.4), Wheel (`wheel`, subtype = `spokes`,
-  written with its `wheel(n)` filter), Box, Circle, Diamond and Plus opening
-  out (`iris` with `shape` rectangle, circle, diamond or cross; closing in, subtype 16,
-  plays opening out: approx, and is written back as 16); Grow/Shrink, Spin, Pulse, Teeter;
-  Disappear, Fly Out, Fade, Wipe, Basic Zoom (exit); every motion path (its path data is played
-  as written). A Split is written with its subtype and that direction's `barn(…)` filter,
-  an iris from the centre as its shape's preset with its filter (the engine's one-filter
-  entrance); an iris off the centre stays a zoom (approx).
-- **Nearest** (115): every other entrance, emphasis and exit preset plays as the nearest
-  effect of its class (Blinds as `blinds`, Wedge as
-  `iris`, Checkerboard and Dissolve In as `pixel-resolve`, Rise Up and Float In as `rise`,
-  Falling In and Descend as `drop`, Swivel and Flip as `card-flip`, colour and font
-  emphasis as `pulse`, Lighten as `glow-up`, Wave as `wiggle`, Shimmer as `shake`; exits as
-  `fade-out`, `zoom-out`, `wipe-out`, `fly-out-*` or `shrink-turn`). The import report
-  says `animation.effect` approx, as before; no new strings.
-- **Round trip:** the import keeps the preset as `ElementAnimation.pptxPreset`
-  (`class:id:subtype`, e.g. `entr:3:10`). While the element's effect is
-  still the preset's (a fly or a wipe may change side), the export writes PowerPoint's own
-  effect of those ids, which the engine has for its whole gallery (`animOfIds`), so PowerPoint
-  plays it as before; for ids the engine has none for it writes them on the nearest effect's
-  `p:cTn`, and PowerPoint names the preset but plays the nearest effect. Another effect drops
-  the preset and is written with its own. A changed side or axis is
-  written as the subtype that names it (Crawl Out turned to the left saves subtype 8). The engine writes a caller's preset of the effect's own class
-  (`SlideAnimation.preset`) and reads a motion path's preset ids (an unavoidable engine
-  edit, marked `Modified by GladOffice.`).
-- Bounce and Float entrances (`entr:26`, `entr:30`) and Float Out (`exit:30`), which the
-  engine models itself, import as `fade` or `shrink-turn` (approx) and keep their preset
-  too, and are written as the engine's own. A `shrink-turn` not from a file is written
-  as Shrink & Turn (`exit:31`), as LibreOffice's table has it. The engine names `entr:30`/`exit:30`
-  Grow & Turn and Shrink & Turn while LibreOffice's table has Float there and Grow & Turn
-  at 31; reference recordings in PowerPoint settle it (TODO.md).
-- **Subtypes:** the subtype bits name sides as Fly In's do (1 top, 2 right, 4 bottom,
-  8 left). Crawl In plays as the fly from that side, Crawl Out as the fly out towards it,
-  Peek In as a wipe `from` it, Peek Out as a wipe out `to` it; Strips (a corner) as the
-  diagonal wipe from its left or right side; Blinds and Random Bars read 10 as
-  `axis: 'vertical'` (5, horizontal, is the default; LibreOffice's `convert_subtype` list
-  in the same file). Other subtypes play the preset's
-  default side and are still written back unchanged.
-
-Acceptance: `preset %i (%s) imports as its listed effect and saves with the same ids` (per
-class: entrance, emphasis, exit, motion path), `the %s entrance (%i:%i) keeps its ids`,
-`%s:%i:%i plays as %s %j and keeps its ids`, `Split %i plays as barn-door %j and saves with
-its subtype and filter`, `is dropped once the effect changes to another one`, `a changed side
-or axis writes the subtype that names it`, `%s:%i:%i edited to %j saves subtype %i and
-reopens the same`, `shrink-turn saves as Shrink & Turn`, `preset %i plays as iris %s and saves
-with its filter`, `an iris of the editor saves as its shape; off the centre it stays a zoom`,
-`a changed shape drops the kept preset`, `Wheel with %i spokes plays as wheel and saves with
-its filter`, `wheel sweeps its spokes round the centre`, `iris opens a rectangle, a diamond or a cross from
-the centre`, `an edited effect saves with its own preset`, `timing written with kept presets is
-schema-valid` (one per class; xmllint, where installed; docs/testing/e2e.md);
-(`packages/pptx-engine/tests/animation-incremental.test.ts`) `a changed preset is a changed
-animation, also beside another change`.
 
 Sounds: an effect's `p:subTnLst` sound (`p:sndTgt`) and a transition's `p:sndAc` import as
 `ElementAnimation.sound` and `Page.transitionSound` and export the same way
@@ -767,7 +760,8 @@ writes one (Slide master and layouts on export): a new `ppt/slideLayouts/slideLa
 part with its shapes, its placeholders (the master's text styles, with the font, colour,
 size, weight and alignment of the placeholder's first level in its own `a:lstStyle`, all of
 them, since the save keeps the master part's text styles as the file has them whatever the
-deck's master now says) and its own background when it has one, its relationship to the first master, that master's
+deck's master now says) and its own background when it has one, its relationship to its master (the one it stands under in Slide Master
+view; one that is no copy goes under the first), that master's
 relationship and `p:sldLayoutId` (the next free id of the range master and layout ids
 share) and a content type override. A layout copied from one of the file's (its
 `copyOf`, which `addLayout` with `copy` records, the first one's for a copy of a copy; also when
@@ -924,7 +918,7 @@ read gives, on its slide only`).
   opens the deck with `includeHidden` so slides, masters and layouts have editable hidden shapes
   with their original XML. By default the engine skips them when rendering
   (`tests/hidden.test.ts`: `includeHidden reads a hidden group and its child without changing their XML`).
-  PowerPoint cannot hide a group a save wrote as its children: they are hidden each. Master
+  PowerPoint cannot hide a group written flattened: its children are hidden each. Master
   graphics hidden by Hide background graphics are not written, and hidden shapes of a master
   or layout are listed in Slide Master view as hidden, where they can be shown again, and are on no
   slide (`tests/masters.test.ts`: `are listed in Slide Master view as hidden, and drawn on no
@@ -1088,7 +1082,9 @@ children, only its frame changes`). Any other change to a group keeps the group 
      every child the user did not change (an SVG picture with its PNG fallback, a chart
      or OLE `p:graphicFrame` with its relationships): the group's frame moves by the
      change; a child that a resized group scales along with it keeps its XML byte for
-     byte, because the group's `a:ext` against its unchanged `chOff`/`chExt` scales it;
+     byte, because the group's `a:ext` against its unchanged `chOff`/`chExt` scales it, but a picture
+     whose box gets another shape is cut anew (A resized picture, below) and a child turned a quarter,
+     also in a nested group, gets the frame it is drawn with; children in a new order change places;
      a child moved, resized or turned on its own gets only its `xfrm` moved, in the
      group's child space. A changed child keeps its own XML too (below); one written again,
      as in Export, stays in its place in the group: written as if the group's box were the slide, their
@@ -1098,9 +1094,8 @@ children, only its frame changes`). Any other change to a group keeps the group 
      relationships go when nothing else uses them. Children are matched by id: a removed
      child's shapes go from the group (with what only they used and their timing); an
      added child is written like a changed one and goes in right after the child before
-     it. A changed nested group that keeps its place in its group (in a group not
-     resized, with its link unchanged; not turned in a group scaled unevenly) is saved the
-     same way, inside its group: it keeps its XML and its unchanged children, and only its
+     it. A changed nested group whose link is unchanged is saved the
+     same way, inside its group, whose frame for it moves first: it keeps its XML and its unchanged children, and only its
      changed children are written again, in its own child space, and its children keep
      their animations (`a changed child of a nested group keeps the nested group and its
 other children`, `a child of a nested group keeps its animation when a sibling is changed`). A flipped group keeps its flip: the import mirrors its children, so the save
@@ -1109,8 +1104,8 @@ other children`, `a child of a nested group keeps its animation when a sibling i
      the group: its name on its `p:cNvPr`, its link as the `a:hlinkClick` there, its
      animations onto the group's shape id (the slide's timing is rebuilt, with the
      animations of its kept children on theirs). PowerPoint has no group opacity: as in
-     Export it is multiplied into the shapes in the group, which are written again;
-     the other children keep their XML, so a kept picture or text box does not fade. A
+     Export it is multiplied into the shapes, texts, lines and pictures in the group; a chart, table or
+     embedded object keeps its XML and does not fade. A
      changed video or sound in the group is written again like any other child and
      keeps its playback options (mute, volume and the rest of its timing node), as on
      the slide. A group's lock and roles are not in a `.pptx`, so they change nothing
@@ -1119,9 +1114,8 @@ other children`, `a child of a nested group keeps its animation when a sibling i
      rebuilt so its animations follow it. A group flattened by an earlier save has its own
      effects on each of its shapes, as in Export, whenever the timing is written again (`a group
 written in one save keeps its own animation on every shape in the next`). A group written
-     again as a whole, flattened as in Export, is one with no `chOff`/`chExt`, an empty one, one whose other
-     properties changed, one whose kept children changed order, or
-     one with a changed video or sound in a nested group. Acceptance: `a scaled group keeps its SVG
+     again as a whole, as in Export (Groups), is one with no `chOff`/`chExt`, an empty one, one whose other
+     properties changed, or one with a changed video or sound in a nested group. Acceptance: `a scaled group keeps its SVG
 picture, chart and OLE object, only its frame changes`, `changing one child of a group
 keeps the others, only that child changes`, `a child moved in its group keeps
 its object, only its frame changes`, `a group changed again after a save keeps its
@@ -1189,7 +1183,9 @@ layout's placeholder`.
      Only the size: the document already holds the geometry the user chose (content
      scaled or not), so slides and masters are not rescaled again. Layouts are written before their
      master, as their boxes may take their place from it. Acceptance: `a new
-slide size is saved, whether or not the content was scaled`.
+slide size is saved, whether or not the content was scaled`. A motion path in a file is in fractions of
+     the slide, so the timing of a slide with one is written again (`a motion path keeps its length on the
+page when the deck is resized`).
   6. If the slide's animations changed, or an element that has some was written again (on a
      slide with a camera: any element), the slide's timing is rewritten from the model
      (`setSlideAnimations`), so no animation points at a shape that is gone; otherwise it is
@@ -1221,8 +1217,8 @@ attribute order and quotes`, `a grouped connector glued again to another top-lev
 takes the new shape`). Glue in a group is set once the page's elements are written too, so
      an end the document glues to a shape written after the group goes to that shape (`a grouped
 connector glued again to a shape added in the same save takes the new shape`). A group
-     written again is its children's shapes on the slide, and the save records each child's
-     shape id as it does a kept group's, so a later save in the same session rebinds a
+     written again, flattened or not, has each child's shape id recorded by the save, as a
+     kept group's are, so a later save in the same session rebinds a
      connector in it (`a connector grouped in one save follows a shape outside the group
 written again in the next`).
   8. A slide part that would be written as malformed XML stops the save with an error
@@ -1291,8 +1287,11 @@ again as in Export: another number of rows, columns or merged cells, a drawn lin
 and its text pulled apart, SmartArt, an equation's picture, a changed shape in a compatibility block
 that is no equation (its fallback is what shows; `a shape in a compatibility block shows what was
 typed when it is opened again`). A shape of ours that PowerPoint does not
-have (a pill) gets its outline anew at another size. A picture (`p:pic`) is moved in place; any other
-change of it, such as its opacity, flip or corners, writes it again. The two written versions are only
+have (a pill) gets its outline anew at another size. A picture (`p:pic`) is moved in place,
+and gets its opacity there. **A resized picture** is cut anew: PowerPoint stretches the part that shows and
+the outline with the box, where the editor fills the box, so `a:srcRect` and the geometry are written
+where the new size changes them (`a loose picture made wider, higher or fainter after a save is written
+where it is`). Any other change of a picture, such as its flip or corners, writes it again. The two written versions are only
 compared: a picture or link they put on the slide goes unless the shape names it (`a shape filled with a
 picture, given %s, leaves none that is not shown`).
 
@@ -1487,7 +1486,7 @@ Pitfalls the probe hit:
   (E/identity.ts:68) also accepts `e_<cNvPr id>`.
 - `groupElements` accepts only text, shape and picture elements, and at least two of them
   (E/index.ts). A nested group needs `buildGrpSpXml(slide, bbox, childrenXml)`
-  (E/insert.ts:677) plus `appendRawElements`. Defer nested groups.
+  (E/insert.ts:677) plus `appendRawElements`, as `groupWritten` uses it.
 - A `'textbox'` always gets `spAutoFit`: `NewElementBodyPr.autoFit` has no `'none'`
   (E/insert.ts:43, :84-89). For fixed-height boxes, clear it afterwards (step 3).
 - Write every run explicitly: no `*Implicit` flags, and `fontFamily` set. The blank master
@@ -1500,7 +1499,10 @@ Pitfalls the probe hit:
 A deck with masters, its own or derived from its design (`withMasters`, editors/design-editing.md,
 Masters derived from the deck's design), is exported with them as real parts, so
 PowerPoint's Slide Master view shows the deck's design and an edit there reaches the
-slides. A deck with neither keeps the blank master (steps above). In
+slides. A deck with neither keeps the blank master (steps above). A deck with several masters
+is exported with the first alone: a layout of another one draws that master's shapes and
+background itself, so its slides look the same (writing several theme and master parts is not
+worth its size; a save onto the original keeps them all). In
 `src/masters-export.ts`:
 
 1. **The parts.** A first pass writes the master page and each layout page onto slides of a
@@ -1591,14 +1593,17 @@ Details for text elements:
 | `ShapeElement`     | `addElement(slide, { kind: prst, offset, fillColor, stroke:{color, widthEmu}, adjustments })`                                                       | Rule: only stretch-invariant shapes map to presets: `rect`→`rect`, `circle`→`ellipse`, `triangle`, `right-triangle`→`rtTriangle`, `diamond`, `pill`→`roundRect` with `{adj: 50000}`, a plain `rounded-rect` (no `adjust`)→`roundRect` with `{adj: 12000}` (its corners are 12 % of the shorter side; docs/spec/editors.md, Rounded corners stay circular). Every other library shape, and (b) `path`, becomes `addElement({ kind:'rect' })` followed by `setShapeCustomGeometry` with the shape's path (`pathFor(w,h)` when it has one) converted to absolute M/L/C/Q/Z in EMU (`custGeomXml`, E/custgeom.ts:476). Arcs become cubics; that needs a small SVG path parser in the new package. A gradient `fill` uses `setElementFill(opened, slide, id, GradientFillPatch)` (E/index.ts). Flips and rotation go through `dirtyTransform`. `strokeStyle` → `dash` `'dash'` or `'sysDot'`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `LineElement`      | `addElement(slide, { kind:'line' \| 'lineArrow' \| 'lineArrowDouble', offset:{ x: cx - L/2, y: cy, cx: L, cy: 0 }, stroke })` (E/insert.ts:117-123) | Then `rot = rotation * 60000`. Caps other than "both triangle" are a string edit of `<a:headEnd>`/`<a:tailEnd>` in the new fragment's `anchor.originalXml` before the slide reparses: `arrow`→`arrow`, `circle`→`oval`. `square` and `bar` are lossy.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `ImageElement`     | `addPicture(opened, slide, { bytes, ext, offset, name })` (E/insert.ts:591)                                                                         | `ext` must be png, jpg, gif, bmp, webp or tiff (E/insert.ts:489-498; no SVG). SVG, AVIF, `generated` icons and QR codes are rasterised to PNG at 2× (A/export/rasterize.ts). Crop: `l = -left / imgW`, `t = -top / imgH`, `r = 1 - (width - left) / imgW`, `b = 1 - (height - top) / imgH` from `cropGeometry` (A/utils/crop.ts:6), then `editPictureSrcRect`. Geometry (`pictureGeometryXml`): string-edit `prstGeom` in the fragment to `ellipse` for `radius: 'circle'`, to `roundRect` with `adj = min(50000, radius / min(w,h) * 100000)` for a radius, and for a `mask` to the geometry a shape with that id writes (its preset, else `a:custGeom`; mirrored `a:custGeom` on a flipped picture unless the preset is symmetric). `setShapePresetGeometry` and `setShapeCustomGeometry` refuse pictures (E/index.ts, 1151). Border → `stroke` + `dirtyStroke`. Non-neutral `filters` are baked into the exported bitmap with a canvas filter: before the export the browser draws each filtered picture with the canvas's own `filter` (the CSS filter the editor shows) into a PNG of at most 4,096 px a side, and the picture goes with neutral filters (`withBakedFilters`, A/export/filter-bake.ts; `a filtered picture goes with its filters drawn in, the document unchanged`). A browser without canvas filters, or a picture it cannot draw, keeps the picture unfiltered. A picture's `grain` is drawn over it the same way, at its size on the slide (`a picture with grain goes with its grain drawn in`); a page's grain is not written (PowerPoint has no texture over a slide). A `pixelated` picture (pixel art) goes first pre-scaled by a whole factor with nearest-neighbour pixels so PowerPoint shows it sharp (`withPixelScaled`, A/export/pixel-scale.ts; the factor rule: editors/design-styles.md, Pixel-art pictures); the flag itself is not written. |
-| `GroupElement`     | children inserted with absolute coordinates, then `groupElements`                                                                                   | One level now; nested groups later via `buildGrpSpXml`. A group's `opacity` is multiplied into the children.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `GroupElement`     | children inserted with absolute coordinates, then `writeGroups`                                                                                     | Groups, above: a real group, or flattened (its `opacity` is multiplied into the children).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | Page               | `setSlideBackground`, `setSlideTransition`, `setSlideHidden` (b), `setSlideNotes` (b)                                                               | `Page.height` (long pages) does not apply to decks; `Page.name` is dropped.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `ElementAnimation` | `SlideAnimation`                                                                                                                                    | Reverse of the import table; each effect's preset comes from the motion engine's registry (`effectOf(id).pptx`, docs/spec/motion/build-foundation.md, 9.6). `typewriter` → `wipe` and `count-up` → `fade` (lossy); a `wipe` with `params.from` keeps its side; `loop`, `hover` and `scroll` steps and effects without a preset (`scroll-parallax`) are left out and listed. A flattened group's effects come after each child's own (an exit leaves every child, one with an entrance of its own too): the group's one step is written for each child, the first with its delay and the others with it (delay 0); a group's wipe then clips each child on its own and is listed as approximate. A page camera (`drift`) is one motion path per depth layer, with the slide, three layers at most (motion/camera-and-web.md, 5.4). Pages are walked in `buildTimeline` order (A/animation/timeline.ts). `auto` steps: the first is `afterPrev`, later ones `withPrev`. In each click step, the first is `onClick` and later ones are `withPrev`. `delayMs` is the step's own delay, from the start of the step before, as the engine's `withPrev` reads it (the engine writes each start from the click); import reads it back the same way. A `byParagraph` effect writes one effect per non-empty paragraph (`paragraph` = its index; the engine adds `bldP build="p"`): the first where the effect stands, the others after its group, each `onClick` (click) or `afterPrev` (auto).                                                                                                                                                                                                                                                                                                                                                                                              |
-| `ElementLink`      | `setElementLink`                                                                                                                                    | `{page}` → `{kind:'slide', slideIndex}`. Links on group children are lost (the engine only links top-level elements).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `ElementLink`      | `setElementLink`                                                                                                                                    | `{page}` → `{kind:'slide', slideIndex}`. Links on group children are written before they are grouped (the engine only links top-level elements).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 ### Lossy on export (kept only in `.glad`)
 
 These cases go in a short export notice, not in the import report.
+
+A slide's timeline goes as clicks, one for each pause point (editors/design-animation.md, Animated
+presentations), named `Timeline` among what the file leaves out.
 
 The notice lists what the file leaves out (an element of a kind PowerPoint has no place for,
 a clip or a 3D model that could not be written, a picture that could not be read, a SmartArt
@@ -1671,7 +1676,7 @@ validates`.
     requests); they export as an empty frame (Empty picture frames) and are listed in
     the notice.
 - **Editable shape presets** become freeforms for library shapes outside the preset rule.
-- **Group nesting** beyond one level (until `buildGrpSpXml` support lands).
+- **A group** that PowerPoint cannot hold (Groups): its children are loose shapes.
 - **`locked`**, named by the CLI and MCP only.
 - **Empty-paragraph height:** `generateParagraphXml` writes no `endParaRPr`
   (E/generate.ts:795-856), so empty lines take the 18 pt default.

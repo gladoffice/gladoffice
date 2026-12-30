@@ -11226,6 +11226,79 @@
         },
         "group": "pages"
       },
+      "setSlideTimeline": {
+        "fields": {
+          "length": {
+            "anyOf": [
+              {
+                "maximum": 600000,
+                "minimum": 500,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "ms"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "required": true,
+            "unit": "0-based"
+          },
+          "segments": {
+            "items": {
+              "properties": {
+                "notes": {
+                  "type": "string"
+                },
+                "start": {
+                  "maximum": 600000,
+                  "minimum": 0,
+                  "required": true,
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "type": "array",
+            "unit": "ms"
+          },
+          "times": {
+            "items": {
+              "properties": {
+                "end": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "id": {
+                  "required": true,
+                  "type": "string"
+                },
+                "start": {
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 500,
+            "type": "array"
+          }
+        },
+        "group": "animation"
+      },
       "setTableBorders": {
         "fields": {
           "color": {
@@ -37028,6 +37101,7 @@
     "signature_removed",
     "silent_render",
     "smartart_as_shapes",
+    "slide_timeline_as_clicks",
     "sound_skipped",
     "stale_kept_value",
     "stale_pages",

@@ -84,7 +84,8 @@ describe('the batch 1 effects', () => {
     for (const id of Object.keys(NEW)) {
       const e = EFFECTS[id]
       expect(e, id).toBeDefined()
-      // the ambient Ken Burns has no PowerPoint preset; every other is a listed fallback
+      // the ambient Ken Burns has no PowerPoint preset; every other is a listed fallback,
+      // but the iris, PowerPoint's Circle
       if (id === 'ken-burns') {
         expect(e!.kind).toBe('loop')
         expect(e!.pptx).toBeNull()
@@ -92,7 +93,7 @@ describe('the batch 1 effects', () => {
       } else {
         expect(e!.kind).toBe('entrance')
         expect(e!.reduced).toBe('fade')
-        expect(e!.pptx?.lossy, id).toBe(true)
+        expect(!!e!.pptx?.lossy, id).toBe(id !== 'iris')
       }
     }
   })

@@ -302,8 +302,6 @@ export default {
   'Pictures without alt text: {list}': 'صور بلا نص بديل: {list}',
   'Picture|missing alt text': 'صورة',
   '{count} more|missing alt text': 'والمزيد: {count}',
-  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
-    'تعذّر حفظ خياري «تكرار حتى الضغط على Esc» و«إظهار بلا حركة» في ملف PowerPoint هذا',
   '{count} elements could not be exported to PowerPoint':
     'تعذّر تصدير {count} من العناصر إلى PowerPoint',
   'Show or hide the page strip': 'إظهار شريط الصفحات أو إخفاؤه',
@@ -3433,4 +3431,12 @@ export default {
   'Hide fold guides': 'Hide fold guides',
   'Show fold guides': 'Show fold guides',
   'Bleed and crop marks': 'Bleed and crop marks',
+  'This file cannot be opened: reading it takes too long.':
+    'This file cannot be opened: reading it takes too long.',
+  'Add a pause point': 'Add a pause point',
+  'Remove the pause point': 'Remove the pause point',
+  'Pause point {n}': 'Pause point {n}',
+  'Notes from {time}': 'Notes from {time}',
+  'The slide plays on a clock and waits for a click at each pause point.':
+    'The slide plays on a clock and waits for a click at each pause point.',
 } satisfies Record<keyof typeof en, string>

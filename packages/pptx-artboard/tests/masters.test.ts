@@ -18,6 +18,7 @@ import {
 import { applyDesignOps, applyDesignOpsInPlace } from '@gladoffice/artboard/agent/design-ops'
 import { resizeDocument } from '@gladoffice/artboard/utils/resize'
 import { openPptx } from '@gladoffice/pptx-engine'
+import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
 
 const repo = resolve(import.meta.dirname, '../../..')
@@ -173,10 +174,33 @@ describe('masters and layouts of a resized deck', () => {
     resized(doc)
     const { bytes } = await savePptxOnto(doc, base)
     expect(places((await open(bytes)).doc)).toEqual(places(doc))
-    // Slide Master view has the first master alone: the second's parts stay as they are
+    // the second master's parts too
+    expect(doc.masters!.filter((m) => m.kind === 'master')).toHaveLength(2)
     const [was, now] = [unzipSync(original), unzipSync(bytes)]
     for (const path of ['slideMasters/slideMaster2.xml', 'slideLayouts/slideLayout22.xml'])
-      expect(strFromU8(now[`ppt/${path}`]!), path).toBe(strFromU8(was[`ppt/${path}`]!))
+      expect(strFromU8(now[`ppt/${path}`]!), path).not.toBe(strFromU8(was[`ppt/${path}`]!))
+  })
+
+  it('an edit of the second master reaches its part and its slides alone, and a fresh export draws it on them', async () => {
+    const { doc, base } = await open(twoMasters())
+    const second = doc.masters!.filter((m) => m.kind === 'master')[1]!
+    const before = structuredClone(doc.masters!)
+    const logoOf = (els: CanvasElement[]) => els.find((e) => e.type === 'shape' && e.width === 100)
+    logoOf(second.page.elements)!.x += 300
+    second.page.background = '#00ff00'
+    propagateMasters(doc, before)
+    expect(doc.pages.map((p) => p.background === '#00ff00')).toEqual(
+      doc.pages.map((_, i) => i === 1),
+    )
+    const logos = (d: ArtboardDocument) =>
+      d.pages.map((p) => Math.round(logoOf(p.elements)?.x ?? -1))
+    expect(new Set(logos(doc)).size).toBe(2)
+    const saved = await open((await savePptxOnto(doc, base)).bytes)
+    expect(places(saved.doc)).toEqual(places(doc))
+    expect(logos(saved.doc)).toEqual(logos(doc))
+    const fresh = await open((await exportPptx(doc)).bytes)
+    expect(logos(fresh.doc)).toEqual(logos(doc))
+    expect(fresh.doc.pages[1]!.background).toBe('#00ff00')
   })
 
   it('a layout added in the session is exported in its place, and one the file has not got is added to it', async () => {
@@ -198,6 +222,33 @@ describe('masters and layouts of a resized deck', () => {
     doc.masters!.push(structuredClone(done.doc.masters!.find((m) => m.name === 'Quote')!))
     const want = places(doc)
     expect(places((await open((await savePptxOnto(doc, base)).bytes)).doc)).toEqual(want)
+  })
+
+  it('a layout copied or added in the session is listed in its own master', async () => {
+    const { doc, base } = await open(twoMasters())
+    const done = applyDesignOps(doc, [
+      { op: 'addLayout', name: 'Copied', copy: 'ppt/slideLayouts/slideLayout22.xml' },
+      { op: 'addLayout', name: 'Added', placeholders: ['title'] },
+    ])
+    if ('failure' in done) throw new Error(done.failure.error)
+    const { bytes } = await savePptxOnto(done.doc, base)
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    const zip = unzipSync(bytes)
+    const layoutsOf = (n: number) =>
+      strFromU8(zip[`ppt/slideMasters/_rels/slideMaster${n}.xml.rels`]!)
+    const masterAndLists = (name: string) => {
+      const path = Object.keys(zip).find(
+        (p) => LAYOUTS.test(p) && strFromU8(zip[p]!).includes(`<p:cSld name="${name}"`),
+      )!
+      const file = path.split('/').pop()!
+      const rels = strFromU8(zip[`ppt/slideLayouts/_rels/${file}.rels`]!)
+      return [
+        /slideMaster(\d)\.xml/.exec(rels)![1],
+        [1, 2].filter((n) => layoutsOf(n).includes(`/${file}"`)),
+      ]
+    }
+    expect(masterAndLists('Copied')).toEqual(['2', [2]])
+    expect(masterAndLists('Added')).toEqual(['1', [1]])
   })
 
   it('an unedited deck keeps its slides, masters and layouts byte for byte', async () => {

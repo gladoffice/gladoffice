@@ -105,6 +105,9 @@ describe('motion catalogue', () => {
     )
   })
 
+  it('setSlideTimeline is for decks', () => {
+    expect(error(run('video', [{ op: 'setSlideTimeline', page: 0 }]))).toMatch(/for a deck/)
+  })
   it('setCamera sets, keeps and removes a page camera move', () => {
     const r = run('video', [
       { op: 'setCamera', page: 0, move: 'drift', amount: 0.01 },

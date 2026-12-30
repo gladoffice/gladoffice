@@ -303,8 +303,6 @@ export default {
   'Pictures without alt text: {list}': 'Gambar tanpa teks alternatif: {list}',
   'Picture|missing alt text': 'Gambar',
   '{count} more|missing alt text': '{count} lainnya',
-  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
-    '“Ulangi sampai Esc ditekan” dan “Tampilkan tanpa animasi” tidak dapat disimpan dalam file PowerPoint ini',
   '{count} elements could not be exported to PowerPoint':
     '{count} elemen tidak dapat diekspor ke PowerPoint',
   'Show or hide the page strip': 'Tampilkan atau sembunyikan strip halaman',
@@ -3521,4 +3519,12 @@ export default {
   'Hide fold guides': 'Hide fold guides',
   'Show fold guides': 'Show fold guides',
   'Bleed and crop marks': 'Bleed and crop marks',
+  'This file cannot be opened: reading it takes too long.':
+    'This file cannot be opened: reading it takes too long.',
+  'Add a pause point': 'Add a pause point',
+  'Remove the pause point': 'Remove the pause point',
+  'Pause point {n}': 'Pause point {n}',
+  'Notes from {time}': 'Notes from {time}',
+  'The slide plays on a clock and waits for a click at each pause point.':
+    'The slide plays on a clock and waits for a click at each pause point.',
 } satisfies Record<keyof typeof en, string>

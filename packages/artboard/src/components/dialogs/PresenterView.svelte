@@ -61,6 +61,7 @@
     openedAt = Date.now()
     // fonts the slides need arrive later as new @font-face rules
     const stopMirror = mirrorHead(document, win.document)
+    win.document.title = `${session.show.doc.name} – ${t('Presenter view')}`
     win.document.body.style.margin = '0'
     win.document.body.replaceChildren()
     const app = mount(PresenterPanel, {

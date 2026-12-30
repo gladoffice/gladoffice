@@ -52,7 +52,7 @@ import { isEffectSound } from '../sound/sounds'
 import { GLAD_DOC_KINDS, GLAD_FORMAT, GLAD_SCHEMA_VERSION, GLAD_MUSIC_SCORE } from './glad-schema'
 import { sanitizeChart } from './glad-chart'
 import { LIMITS } from './glad-limits'
-import { validCamera } from './glad-transitions'
+import { sanitizePageMotion } from './glad-transitions'
 import { layoutOfPage } from '../masters/masters'
 import { sanitizeMarks } from './glad-names'
 import { sanitizeStroke } from './glad-stroke'
@@ -905,7 +905,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
       delete p.transition
     // a transition's params (docs/spec/motion.md, 9.12): malformed ones are dropped
     else if (tr?.params !== undefined && !validParams(tr.params)) delete tr.params
-    if (p.camera !== undefined && !validCamera(p.camera)) delete p.camera
+    sanitizePageMotion(page)
     sanitizeLayout(page as unknown as Record<string, unknown>, 'page')
     visit(page.elements)
   }

@@ -8360,6 +8360,16 @@
       "status": "covered"
     },
     {
+      "id": "shortcut.status-bar",
+      "surface": "shortcut",
+      "defined": "apps/docs/src/renderer/shortcuts.ts",
+      "tests": [
+        "apps/web/tests/skip-link.test.ts › Shift+F6 in the editor goes to its status bar first, and from there to the open tab or with F6 back",
+        "packages/ui/tests/region-keys.test.ts › goes to the first control that can take the focus, and F6 there gives it back"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "shortcut.regions",
       "surface": "shortcut",
       "defined": "apps/docs/src/renderer/shortcuts.ts",

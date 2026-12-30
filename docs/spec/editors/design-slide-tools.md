@@ -26,12 +26,14 @@ pasted on another page`, `changing the footer updates a duplicated page`,
   import as `field: 'date'`. A box opened with another format (`datetime2` to
   `datetime13`: a long date, a time) keeps it in `fieldType` and writes it back, so a
   saved time field stays a time (found by the corpus sweep).
-- **Colour:** PowerPoint's grey (`#7f7f7f`); on a slide whose own background is one plain
-  dark colour (no gradient, no picture), the theme's text colour that shows on it, with 30 % of
+- **Colour:** PowerPoint's grey (`#7f7f7f`); where the box lies on one plain dark
+  colour (the slide's background, or a shape over it; no gradient, no picture), the theme's text colour that shows on it, with 30 % of
   the background mixed in (`header and footer boxes are
 readable on a dark slide, grey on a light one`). Insert › Slide number takes the same.
 - **The title slide** is one on a title layout (a subtitle placeholder, or named Title Slide), or
-  a template's page whose role is `title`, which the export writes on the layout "Title Slide".
+  a template's page whose role is `title`, which the export writes on the layout "Title Slide". One on
+  the layout Section Header is none, whatever it has (`a template's section slide with a subtitle keeps
+its footer once the deck has masters`).
 - **Acceptance:** `header and footer boxes go on every slide but the title`, `a template's title
 slide has no footer boxes when they are not on the title slide, before a save and after`, `a date field
 round-trips through PowerPoint`, `a date field keeps its PowerPoint format when its box is
@@ -241,11 +243,11 @@ by color makes a transparent picture` (`e2e/web/slides-editing.spec.ts`).
   circles half transparent with dark text), every text "Text" to type over; the node panel
   in the context toolbar adds, removes, promotes, demotes and moves nodes and changes the
   layout.
-- **PowerPoint:** saved as SmartArt, and as its shapes where a graphic frame cannot hold
-  what the group does; a file's own diagrams keep their parts until they are edited
+- **PowerPoint:** saved as SmartArt, and as a group of its shapes where a graphic frame cannot
+  hold what the group does; a file's own diagrams keep their parts until they are edited
   ([smartart.md](../smartart.md), SmartArt in opened files).
 - **Acceptance:** `every layout is a group of shapes with text in its box`, `inserted
-SmartArt round-trips through PowerPoint as its shapes and text`.
+SmartArt round-trips through PowerPoint as a group of its shapes and text`.
 
 ### Equations (Slides P3)
 
@@ -365,10 +367,9 @@ Beginning and From Current Slide rows).
   missing part gets the part written where it points (a target relative to `ppt/`, `./`
   included, or absolute), and its content-type Override is matched in either quote style,
   so neither is written twice; a part in Strict OOXML, not well formed or not UTF-8 is left
-  as it is, and the save says so: a `show-setting` notice (element `loop` or
-  `showAnimation`) and the note "Loop until Esc and Show without animation could not be
-  saved in this PowerPoint file" (test: a show setting a presProps part cannot take is
-  named in the save notice).
+  as it is, and the save says so: "PowerPoint leaves out: Loop
+  until Esc" (or "No animation"; test: a show setting a presProps part cannot take is named in
+  the save notice).
   A looping one-slide show waits on its slide without polling its timer, also while paused
   or blanked (`a looping show of one slide timed at 0 s does not poll while blanked`).
   Agents set it with the `setShowSettings` op (agent-editors.md), which takes any

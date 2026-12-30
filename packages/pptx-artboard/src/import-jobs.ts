@@ -23,6 +23,8 @@ function options({ name }: ImportRequest, call: CallContext): ImportOptions {
     ...(name === undefined ? {} : { name }),
     decodeFonts: async (files) => decodeEmbeddedFonts(files),
     progress: (n, count) => call.progress([n, count] satisfies ImportProgress),
+    // no slide yet: a large deck that is still being parsed is not a quiet one
+    parsed: () => call.progress([0, 0] satisfies ImportProgress),
   }
 }
 

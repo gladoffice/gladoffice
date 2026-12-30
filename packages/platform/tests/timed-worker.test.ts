@@ -295,6 +295,32 @@ describe('timed worker', () => {
     expect(inlineHeard).toEqual([1])
   })
 
+  it('a quiet limit counts from the last progress', async () => {
+    vi.useFakeTimers()
+    try {
+      const step = () => new Promise((done) => setTimeout(done, 80))
+      const fake = workers<number, number>(async (n, call) => {
+        for (let i = 0; i < n; i++) {
+          await step()
+          call.progress(i)
+        }
+        return n < 0 ? never() : n
+      })
+      const worker = createTimedWorker<number, number>({ create: fake.create, inline: () => 0 })
+      const limit = { timeoutMs: 100, quiet: true }
+      const long = worker.run(5, limit)
+      await vi.advanceTimersByTimeAsync(500)
+      await expect(long).resolves.toBe(5)
+      const stuck = expect(worker.run(-1, limit)).rejects.toMatchObject({
+        name: 'WorkerTimeoutError',
+      })
+      await vi.advanceTimersByTimeAsync(101)
+      await stuck
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('an aborted call stops the worker and the other calls go on', async () => {
     const fake = workers<number, number>((n) => (n < 0 ? never() : n * 2))
     const worker = createTimedWorker<number, number>({ create: fake.create, inline: () => 0 })

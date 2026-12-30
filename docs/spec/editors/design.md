@@ -1035,7 +1035,8 @@ reader keeps whole has no problem`, `packages/templates/src/stray-fields-check.t
   extensions). Later versions will add fields (an animated presentation's slide timelines,
   pause points, segment notes); a version that reads only some of a file must never open it
   and drop the rest on the next save. The version is `schema` (major, 6) and `minor`
-  (absent: 0; GladOffice writes it only above 0; this version knows minor 1, a page's `fold`,
+  (absent: 0; GladOffice writes it only above 0; this version knows minor 1, a page's `fold` and a
+  slide's `timeline`,
   `GLAD_SCHEMA_VERSION` and `GLAD_MINOR` in `glad-schema.ts`).
   - A higher major is refused whole with the newer-file error every format gives
     (`NewerFormatError`, `format: "glad"`): "This design was made with a newer GladOffice

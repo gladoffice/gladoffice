@@ -3,7 +3,7 @@
 // centre by default) until it reaches the farthest corner. `shape` opens a rectangle, a
 // diamond or a cross from the centre instead (PowerPoint's Box, Diamond and Plus).
 import type { MotionEffect } from '../registry'
-import { lossy, num } from './kit'
+import { num } from './kit'
 
 /** a diamond or a cross at an opening `k` (0–1), x and y pairs in % of the box */
 function shapePolygon(shape: string, k: number): number[] {
@@ -13,9 +13,8 @@ function shapePolygon(shape: string, k: number): number[] {
     const d = 100 * k
     return [50, r(50 - d), r(50 + d), 50, 50, r(50 + d), r(50 - d), 50]
   }
-  // a cross whose arms pass the edges and whose middle fills the box at k = 1; both grow
-  // evenly, as the frames between the two keyframes are interpolated
-  const arm = r(100 * k)
+  // a cross whose arms reach the edges first and whose middle fills the box at k = 1
+  const arm = r(50 * Math.min(1, k * 2))
   const w = r(50 * k)
   const [a0, a1, w0, w1] = [50 - arm, 50 + arm, 50 - w, 50 + w]
   const corners: [number, number][] = [
@@ -50,10 +49,9 @@ export const iris: MotionEffect = {
       ]
     }
     if (shape === 'diamond' || shape === 'cross') {
-      return [
-        { o: 0, polygon: shapePolygon(shape, 0) },
-        { o: 1, polygon: shapePolygon(shape, 1) },
-      ]
+      // half way the cross's arms reach the edges, and only its middle grows on
+      const steps = shape === 'cross' ? [0, 0.5, 1] : [0, 1]
+      return steps.map((o) => ({ o, polygon: shapePolygon(shape, o) }))
     }
     const cx = num(params.x, 50)
     const cy = num(params.y, 50)
@@ -76,8 +74,6 @@ export const iris: MotionEffect = {
     ]
   },
   reduced: 'fade',
-  // a circle, rectangle, diamond or cross is written as PowerPoint's Circle, Box, Diamond
-  // or Plus by the pptx export (docs/spec/pptx-mapping.md, Animation presets); elsewhere a zoom
-  pptx: lossy('zoom'),
+  pptx: { effect: 'shapeIn' },
   video: 'exact',
 }

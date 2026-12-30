@@ -11,8 +11,6 @@ import {
   type GroupElement,
 } from '@gladoffice/artboard/model'
 import {
-  animIdsOf,
-  animOfIds,
   deleteElement,
   elementSpid,
   cNvPrIdsInXml,
@@ -40,6 +38,7 @@ import {
   writeTiming,
   animatedOf,
   cameraAnimated,
+  chained,
   writeSections,
   writeTransition,
   type ExportNotice,
@@ -49,7 +48,7 @@ import {
 import { dropOldContentFrom } from '@gladoffice/ooxml-repair/old-content'
 import { chartBooks } from './chart-books'
 import type { PptxSource } from './import'
-import { nearestEffect } from './nearest-effect'
+import { playedAs } from './anim-presets'
 import { writeNotes } from './notes'
 import { asMain, holdSequences, releaseSequences, triggerIds, triggerSequences } from './triggers'
 import { writeComments } from './comments'
@@ -164,8 +163,8 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   const books = chartBooks(opened, base)
   const copies = arrangeSlides(opened, doc, base, layouts, options.copied)
   // the slide size is the document's, whether or not any page changed with it
-  if (doc.width !== base.snapshot.width || doc.height !== base.snapshot.height)
-    writeSlideSize(opened, emu(doc.width), emu(doc.height))
+  const sized = doc.width !== base.snapshot.width || doc.height !== base.snapshot.height
+  if (sized) writeSlideSize(opened, emu(doc.width), emu(doc.height))
   const before = new Map(base.snapshot.pages.map((p) => [p.id, p]))
   const source: PptxSource = { pages: {} }
   // The original has no link to a page it has not got: one that is there now (its deletion
@@ -175,8 +174,10 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
 
   for (const [index, raw] of doc.pages.entries()) {
     let from = base.source.pages[raw.id] ?? copies.get(raw.id)?.from
-    const asOpened = linkedTo(before.get(raw.id) ?? copies.get(raw.id)?.old, inOriginal)
-    const page = unrouted(linkedTo(raw, known), asOpened)
+    const last = linkedTo(before.get(raw.id) ?? copies.get(raw.id)?.old, inOriginal)
+    const asOpened = last && chained(last)
+    const page = chained(unrouted(linkedTo(raw, known), asOpened))
+    if (raw.timeline) notice.push({ page: index, kind: 'show-setting', element: 'Timeline' })
     const map: PptxSource['pages'][string]['elements'] = {}
     const entry: PptxSource['pages'][string] = {
       slide: opened.deck.slides[index]!.path,
@@ -203,7 +204,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       const { members } = grouping(page.elements)
       const children: Record<string, number[]> = {}
       for (const w of written) {
-        ;((map[w.top] ??= []) as number[]).push(w.spid)
+        if (!w.inGroup) ((map[w.top] ??= []) as number[]).push(w.spid)
         if (members.has(w.el.id)) children[w.el.id] = [w.spid]
       }
       if (Object.keys(children).length) entry.children = children
@@ -212,7 +213,9 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       comments()
       continue
     }
-    if (same(page, asOpened)) {
+    // a motion path in the file is in fractions of the slide
+    const repath = sized && hasPath(page.elements)
+    if (same(page, asOpened) && !repath) {
       Object.assign(map, from.elements)
       if (from.children) entry.children = from.children
       if (from.triggers) entry.triggers = from.triggers
@@ -262,10 +265,11 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     const inexact = [timed, ...sequences.map((s) => asMain(slide, s))]
       .flatMap(getSlideAnimations)
       .flatMap((a) => {
-        const effect = nearestEffect(a)
-        const ids = animIdsOf(a)
-        // the timing's writer has PowerPoint's own effect of a kept preset (./export-timing)
-        return effect && !(ids && animOfIds(ids)) ? [{ spid: a.spid, effect }] : []
+        // one in a sequence that is kept stays as it is
+        const played = a.triggerSpid == null ? playedAs(a) : null
+        return played && !played.exact && !played.key
+          ? [{ spid: a.spid, effect: played.effect }]
+          : []
       })
     // the sequences we cannot say stay as they are, whatever is written below
     holdSequences(slide, was.ours)
@@ -475,19 +479,19 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
             notice.push({ page: index, kind, element: el.name ?? el.id })
         remove(mapped)
       }
-      writeLinks(opened, index, doc, written)
-      for (const w of written) {
-        placeAbove(opened, index, w.spid, below)
-        below = w.spid
+      writeLinks(opened, index, pages, written)
+      const spids = written.flatMap((w) => (w.inGroup ? [] : [w.spid]))
+      for (const spid of spids) {
+        placeAbove(opened, index, spid, below)
+        below = spid
       }
-      map[el.id] = written.map((w) => w.spid)
+      map[el.id] = spids
       rewritten.push(...written)
       notice.push(...lostOutlines(index, [el], written))
       retimed ||= !!page.camera || hasEffects(el) || hasEffects(oldById.get(el.id))
     }
     const { groups, members } = grouping(page.elements)
-    // a group written again is its children's shapes on the slide: a later save finds each
-    // by its own id, as it finds a kept group's
+    // a later save finds each child of a group written again by its own id, as a kept group's
     for (const w of rewritten) if (members.has(w.el.id)) children[w.el.id] = [w.spid]
     if (Object.keys(children).length) entry.children = children
     // connectors written again glue to shapes written in another element (a group's
@@ -513,6 +517,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     }
     const spidOf = (id: string) => (map[id] === 'decoration' ? null : shapesOf(id)[0])
     const animationsChanged =
+      repath ||
       !same(page.camera, old.camera) ||
       // a sequence went with its object: its effects are plain click steps now
       triggerIds(opened.deck.slides[index]!).length < was.ours.length ||
@@ -526,8 +531,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       // a kept group's children keep their own animations, in nested groups too
       const inKept = (els: CanvasElement[]): ReturnType<typeof animatedOf> =>
         els.flatMap((c) => {
-          const spid = children[c.id]?.[0]
-          const own = spid != null ? animatedOf(spid, c) : []
+          const own = (children[c.id] ?? []).flatMap((spid) => animatedOf(spid, c))
           return c.type === 'group' ? own.concat(inKept(c.children)) : own
         })
       const animated = page.elements.flatMap((e) => {
@@ -642,16 +646,18 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   // the motion policy, only when it changed (motion.md, 9.27)
   const never = (d: ArtboardDocument) =>
     d.motion?.policy === 'never' || d.motion?.policy === 'hover-only'
-  // a setting the deck's presProps part cannot take is named, not lost silently
   const lost = (element: string) => notice.push({ page: 0, kind: 'show-setting', element })
   if (never(doc) !== never(base.snapshot) && !writeShowAnimation(opened, !never(doc)))
-    lost('showAnimation')
+    lost('No animation')
   // Loop until Esc, only when it changed
   if (!!doc.show?.loop !== !!base.snapshot.show?.loop && !writeShowLoop(opened, !!doc.show?.loop))
-    lost('loop')
+    lost('Loop until Esc')
   await dropOldContentFrom(opened.archive.entries, 'pptx')
   return { bytes: await savePptx(opened), notice, source }
 }
+
+const hasPath = (els: CanvasElement[]): boolean =>
+  els.some((e) => effectsOf(e).some((a) => a.path) || (e.type === 'group' && hasPath(e.children)))
 
 /** the page's groups, nested ones too, and the elements in them */
 function grouping(els: CanvasElement[]) {

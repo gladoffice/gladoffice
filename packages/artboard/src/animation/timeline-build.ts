@@ -76,6 +76,8 @@ function bandOf(
  */
 export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT): Timeline {
   const size = { width: ctx.width, height: ctx.height }
+  /** a video's scene, or a slide with a timeline, which plays as one */
+  const video = ctx.video || !!page.timeline
   const found: { id: string; a: ElementAnimation; n: number; index: number; el: CanvasElement }[] =
     []
   // a video (docs/spec/video.md, 1): the timed elements, and the start each element's
@@ -93,21 +95,21 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
       shown.add(el.id)
       let start = from
       let end = until
-      if (ctx.video && (el.time?.start !== undefined || el.time?.end !== undefined)) {
+      if (video && (el.time?.start !== undefined || el.time?.end !== undefined)) {
         times[el.id] = { ...el.time }
         opacities.set(el.id, el.opacity)
         start = el.time.start ?? from
         end = el.time.end ?? until
       }
       if (start > 0) startOf.set(el.id, start)
-      if (ctx.video && el.type === 'media' && !el.music)
+      if (video && el.type === 'media' && !el.music)
         clips.push({ el, start, ...(end !== undefined ? { end } : {}) })
       effectsOf(el).forEach((a, n) =>
         found.push({
           id: el.id,
           // a click step plays as an automatic step in its place in the order
           // (its `at` stays a click's: none, docs/spec/video.md, 1, Absolute starts)
-          a: ctx.video && a.trigger === 'click' ? { ...a, trigger: 'auto', at: undefined } : a,
+          a: video && a.trigger === 'click' ? { ...a, trigger: 'auto', at: undefined } : a,
           n,
           index: found.length,
           el,
@@ -612,7 +614,7 @@ function cameraSteps(
   if (!camera || !CAMERA_MOVES.has(camera.move)) return []
   const move = camera.move
   const size = { width: ctx.width, height: ctx.height }
-  const duration = camera.duration ?? page.advanceAfter ?? autoEnd + 4000
+  const duration = camera.duration ?? page.timeline?.length ?? page.advanceAfter ?? autoEnd + 4000
   // push in and pull out scale about the page's focus; drift and depth parallax slide
   const pushing = move === 'push-in' || move === 'pull-out'
   const focus = pushing ? cameraFocus(page, size) : null

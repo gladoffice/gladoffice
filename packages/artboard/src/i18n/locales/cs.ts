@@ -302,8 +302,6 @@ export default {
   'Pictures without alt text: {list}': 'Obrázky bez alternativního textu: {list}',
   'Picture|missing alt text': 'Obrázek',
   '{count} more|missing alt text': 'a ještě {count}',
-  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
-    'Do tohoto souboru PowerPoint se nepodařilo uložit nastavení „Opakovat do stisknutí Esc“ a „Zobrazit bez animací“',
   '{count} elements could not be exported to PowerPoint':
     'Prvky, které se nepodařilo exportovat do PowerPointu: {count}',
   'Show or hide the page strip': 'Zobrazit nebo skrýt pás stránek',
@@ -3492,4 +3490,12 @@ export default {
   'Hide fold guides': 'Hide fold guides',
   'Show fold guides': 'Show fold guides',
   'Bleed and crop marks': 'Bleed and crop marks',
+  'This file cannot be opened: reading it takes too long.':
+    'This file cannot be opened: reading it takes too long.',
+  'Add a pause point': 'Add a pause point',
+  'Remove the pause point': 'Remove the pause point',
+  'Pause point {n}': 'Pause point {n}',
+  'Notes from {time}': 'Notes from {time}',
+  'The slide plays on a clock and waits for a click at each pause point.':
+    'The slide plays on a clock and waits for a click at each pause point.',
 } satisfies Record<keyof typeof en, string>

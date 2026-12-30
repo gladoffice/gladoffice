@@ -28,15 +28,15 @@ export interface PptxImport {
    * the objects or changes the file could not hold, `effects` names the elements whose
    * animations PowerPoint plays as others or leaves out, `workbooks` counts the changed
    * charts written without their old workbook, `pictures` the equations and embedded
-   * objects that are now pictures in the file; `showSettings`: a Set Up Slide Show setting
-   * (Loop until Esc, Show without animation) its presProps part could not take */
+   * objects that are now pictures in the file */
   save(doc: ArtboardDocument): Promise<{
     bytes: Uint8Array
     skipped: number
     effects?: string[]
     workbooks?: number
     pictures?: number
-    showSettings?: true
+    /** slide show settings the file could not take, by their labels */
+    settings?: string[]
   }>
   /** what the objects on copied slides take along to another deck */
   objects?: ReadObjects

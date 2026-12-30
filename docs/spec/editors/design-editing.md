@@ -237,7 +237,9 @@ in it`, `leaving an empty placeholder keeps its prompt and adds no undo step`.
 
 ### Slide Master view (Slides P2)
 
-- **Model:** `ArtboardDocument.masters` lists the slide master and its layouts as pages
+- **Model:** `ArtboardDocument.masters` lists the slide master and its layouts as pages; a
+  deck from PowerPoint may have several masters, each followed by its layouts, so a layout
+  is of the nearest master before it (`masterOf`)
   (`MasterPage`: `id`, `name`, `kind` master or layout, `layout` the `SlideLayout` id a
   layout page stands for, `hidesMaster` for a layout that does not show the master's
   shapes, `copyOf` for a layout `addLayout` copied: `id`, the source's page id (of a copy of a copy, the first one's source), and `elements`,
@@ -264,15 +266,15 @@ in it`, `leaving an empty placeholder keeps its prompt and adds no undo step`.
   (a slide that hid its background graphics keeps them hidden), moves and
   restyles each placeholder text box to its layout's placeholder of the same role
   (position, size, text size, alignment; the text stays), and gives slides that never
-  set their own background the layout's or the master's (fill and picture). A slide on a
-  layout these master pages do not have (another master of an imported deck) and that
-  master's entries in `layouts` stay as they are. `layouts` are rebuilt from the
+  set their own background the layout's or the master's (fill and picture). With several
+  masters each slide follows its own layout's. A slide on a layout these master pages do not
+  have, and that layout's entry in `layouts`, stay as they are. `layouts` are rebuilt from the
   layout pages, without the boxes hidden there: those are no boxes of a new slide
   (`masters/masters.test.ts`: `a box hidden on its layout is not a new slide’s`; for a file's
   own layouts `pptx-artboard/tests/masters.test.ts`: `are no boxes of a new slide`).
   Render-time linkage (a slide drawing its master live) is not done: the
   canvas, thumbnails, show, print and every export draw slides as they are.
-- **PowerPoint:** import reads the first slide master and its layouts as master pages
+- **PowerPoint:** import reads every slide master and its layouts as master pages
   (`listMasterParts`, `parseMasterPart`, the same renderer as slides; the master's
   shapes a layout shows belong to the master page only; a layout's `showMasterSp="0"` is
   `hidesMaster`). Saving onto the original writes
@@ -286,7 +288,9 @@ in it`, `leaving an empty placeholder keeps its prompt and adds no undo step`.
   slideLayout parts and puts each slide on its layout (pptx-mapping.md, Slide master
   and layouts on export); a deck with neither (every slide on a built-in layout, no
   Slide Master view yet) keeps the blank master part.
-- **Acceptance:** `closing master view moves placeholders and replaces background
+- **Acceptance:** `an edit of the second master reaches its part and its slides alone, and a
+fresh export draws it on them` (`pptx-artboard/tests/masters.test.ts`),
+  `closing master view moves placeholders and replaces background
 graphics on the slides`, `an edited layout saves into slideLayoutN.xml and untouched
 slides stay byte-identical`, `slide master view refuses to add, delete, duplicate or move
 pages`, `closing master view matches master pages by id, not by position`, `slide master

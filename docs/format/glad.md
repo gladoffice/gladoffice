@@ -267,7 +267,7 @@ times its minified size).
 | `id`          | written | a string that names the document |
 | `kind`        | no | `design`, `deck`, `site`, `app` or `video` (Kinds, below); another value is dropped |
 | `layouts`     | no | a deck's slide layouts when it has no `masters` (a deck imported from PowerPoint); with `masters` they are derived from the layout pages and not written; absent: the built-in set |
-| `masters`     | no | a deck's slide master and layouts, as pages (`{id, name, kind: "master" \| "layout", page, …}`), inline |
+| `masters`     | no | a deck's slide masters and layouts, as pages (`{id, name, kind: "master" \| "layout", page, …}`), inline; a layout is of the nearest master before it |
 | `sections`    | no | a deck's sections, in order: `{id, name, start}` (`start` is the page id of its first slide) |
 | `flyThrough`  | no | a deck's or video's fly-through: its `kind` (`strip`, `model`, `road`, `space`, `canvas` or `fixed`), its `stops` keyed by page id, its items and settings; an unknown kind is kept verbatim and not drawn ([docs/spec/fly-through.md](../spec/fly-through.md), 1) |
 | `theme`       | no | a deck's theme: `colors` (the twelve PowerPoint slots `dk1` … `folHlink` as `#rrggbb`) and `fonts` (`major`, `minor`) |
@@ -684,16 +684,14 @@ post 1080 × 1080.
 [docs/spec/video.md](../spec/video.md) and [docs/spec/motion.md](../spec/motion.md)
 specify the rest.
 
-### Reserved: a slide's timeline
+### A slide's timeline
 
-Reserved for animated presentations (Beta; [docs/spec/editors/design-animation.md](../spec/editors/design-animation.md),
-Animated presentations). This version neither writes nor reads it: it arrives with a higher
-minor, so a file that has it opens read-only here (Versions and extensions). A writer must
-not use the name for anything else.
+Minor 1 (animated presentations, [docs/spec/editors/design-animation.md](../spec/editors/design-animation.md),
+Animated presentations): a reader of minor 0 opens a file that has it read-only.
 
 - **`timeline`** on a page: `{length, segments}`. The slide plays on a clock like a video
   scene; its elements' `time` and their steps' `at` are on that clock.
-  - `length`: the clock's length in milliseconds.
+  - `length`: the clock's length in milliseconds, 500 to 600,000.
   - `segments`: `[{start, notes?}, …]`, sorted by `start`, the first at 0. A segment plays
     from its `start` to the next one's: every later `start` is a **pause point**, where the
     show stops and waits for a click (a click while it plays jumps to the pause point). After
@@ -895,8 +893,8 @@ rule, the same for all four GladOffice formats, is in
   and extensions). Another major is refused too ("Not a valid .glad design file: schema is
   not 6"); nothing was released before schema 6.
 - A writer writes the lowest minor the file actually uses (README.md, Versions and
-  extensions): GladOffice writes `"minor": 1` for a document with a page `fold`, the only field
-  above minor 0, and leaves `minor` out of every other.
+  extensions): GladOffice writes `"minor": 1` only for a document with a page's `fold` or a slide's
+  `timeline`, the fields above minor 0, and leaves `minor` out of every other.
 - A file of schema 6 and a higher minor opens: the reader drops the fields it does not
   know (except inside an element of an unknown type), at every level and inside `app`,
   says that the file was made by a newer GladOffice, and keeps the file read-only:

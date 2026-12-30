@@ -9,6 +9,6 @@ export const shrinkTurn: MotionEffect = {
   easing: 'classic',
   keyframes: () => [{ o: 1, opacity: 0, scale: 0.1, rotate: -90 }],
   reduced: 'fade',
-  pptx: { effect: 'shrink' },
+  pptx: { effect: 'shrinkTurn' },
   video: 'exact',
 }

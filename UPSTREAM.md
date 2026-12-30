@@ -247,8 +247,6 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
 - `src/generate.ts`: `show="false"` hides a slide. Test: `tests/glad/hidden-slide.test.ts`.
 - `src/animation.ts`: a deleted chart takes its `p:bldGraphic` along. Test:
   `tests/glad/animation-chart-build.test.ts`.
-- `src/animation.ts`: the ids of a preset the caller names are written in place of the effect's own, and
-  another preset is another animation (`src/glad/anim-ids.ts`). Test: `tests/glad/anim-ids.test.ts`.
 - `src/parse.ts`: a SmartArt's own parts for our tree (`src/glad/diagram-data.ts`). Test:
   `packages/pptx-artboard/tests/smartart-diagram.test.ts`, also for `src/resource-cleanup.ts`: its
   stored drawing goes with the last data part that names it.

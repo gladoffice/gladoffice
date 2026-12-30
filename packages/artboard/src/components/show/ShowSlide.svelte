@@ -13,6 +13,7 @@
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import { firedSteps, showTimeline, ZOOM_MS, type ShowStep } from './stage'
   import type { ShowClips } from './show-clips'
+  import { playMoment, withoutClips } from './slide-clock'
   import { slidesOf } from '../../fly-through/slides'
   import type FlyThroughShow from './FlyThroughShow.svelte'
   import { fillToCss } from '../../utils/fills'
@@ -42,7 +43,7 @@
     silent?: boolean
     /** its clips and the other window's play as one */
     clips?: ShowClips
-    /** the page's automatic steps have played */
+    /** the page's automatic steps have played; with a timeline: the page has come in */
     onplayed?: () => void
     children?: Snippet
   } = $props()
@@ -110,10 +111,21 @@
     if (!el) return
     return untrack(() => {
       shown = timeline()
-      const p = artboardPlayer(el, shown, livePieces)
+      const timed = !!page.timeline
+      const p = artboardPlayer(el, withoutClips(page, shown), livePieces)
       let stopped = false
       player = p
-      if (step.nav === 'back') {
+      if (timed) {
+        p.reset()
+        void (arrival ?? Promise.resolve()).then(() => {
+          if (stopped) return
+          void p.playAuto()
+          p.seek(0)
+          ready = true
+          if (step.clock) moment()
+          else onplayed?.()
+        })
+      } else if (step.nav === 'back') {
         p.finish()
         onplayed?.()
       } else {
@@ -130,10 +142,24 @@
       catchUp()
       return () => {
         stopped = true
+        ready = false
+        unclip()
         player = null
         p.finish()
       }
     })
+  })
+  /** the slide's clock has a player to move */
+  let ready = false
+  let unclip = () => {}
+  const moment = () => {
+    if (!ready || !node || !player || !step.clock) return
+    unclip()
+    unclip = playMoment(node, player, page, shown, step.clock, silent)
+  }
+  $effect(() => {
+    void step.clock
+    untrack(moment)
   })
   // the next click build, in every window at once
   $effect(() => {

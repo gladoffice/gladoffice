@@ -1868,6 +1868,26 @@
       "status": "covered"
     },
     {
+      "id": "context.Hide fold guides",
+      "label": "Hide fold guides",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
+      "tests": [
+        "packages/artboard/src/components/canvas/fold-layer.test.ts › a folded page shows its lines and names, and the menu hides them"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "context.Show fold guides",
+      "label": "Show fold guides",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
+      "tests": [
+        "packages/artboard/src/components/canvas/fold-layer.test.ts › a folded page shows its lines and names, and the menu hides them"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "context.Copy",
       "label": "Copy",
       "surface": "context-menu",

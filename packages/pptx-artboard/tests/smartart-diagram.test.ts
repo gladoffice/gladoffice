@@ -178,7 +178,10 @@ describe('SmartArt data', () => {
     expect([...opened.archive.entries.keys()].some((p) => p.startsWith('ppt/diagrams/'))).toBe(
       false,
     )
-    expect(opened.deck.slides[0]!.elements.length).toBeGreaterThan(1)
+    // one group with its shapes in it, turned as a whole
+    expect(opened.deck.slides[0]!.elements).toMatchObject([
+      { type: 'group', name: 'Team', transform: { rot: 30 * 60000 } },
+    ])
     // an element in the file is not counted as one left out
     expect(exportLosses(notice)).toMatchObject({ lost: [], smartArtAsShapes: [1] })
   })

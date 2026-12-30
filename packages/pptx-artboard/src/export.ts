@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Artboard document → PPTX through pptx-engine (docs/spec/pptx-mapping.md, Export).
 // Slide size and order, backgrounds, text boxes with their runs, pictures, shapes,
-// lines, groups (flattened), number inputs (their label and field), links, entrance
+// lines, groups (`isRealGroup`, or flattened), number inputs (their label and field), links, entrance
 // animations, transitions and speaker notes. Anything it cannot write is named in the notice.
 import {
-  cropGeometry,
   isDiagram,
   marksAsRuns,
   pageContext,
@@ -13,6 +12,7 @@ import {
   type ArtboardDocument,
   type CanvasElement,
   type ElementLink,
+  type GroupElement,
   type Page,
   type ImageElement,
   embedAsTextBox,
@@ -108,10 +108,13 @@ import {
   freeform,
   groupWritten,
   line,
+  pictureCrop,
   pictureGeometryXml,
+  renamed,
   reparseGrouped,
   shape,
 } from './export-shapes'
+import { isRealGroup, unpacked, writeGroups } from './groups'
 import {
   animatedOf,
   cameraAnimated,
@@ -129,7 +132,7 @@ export {
   backgroundImage,
   background,
 } from './export-paint'
-export { animatedOf, cameraAnimated, writeTiming, writeTransition } from './export-timing'
+export { animatedOf, cameraAnimated, chained, writeTiming, writeTransition } from './export-timing'
 export { type PlaceholderSlot } from './export-text'
 
 /** what marks a picture as decorative, in its `p:cNvPr` */
@@ -173,15 +176,8 @@ async function picture(
     }
     added.dirtyStroke = true
   }
-  // the artboard's crop as the fraction cut from each edge; a stretch letterbox is negative
-  const { imgW, imgH, left, top } = cropGeometry(el)
-  const crop = {
-    l: -left / imgW,
-    t: -top / imgH,
-    r: 1 - (el.width - left) / imgW,
-    b: 1 - (el.height - top) / imgH,
-  }
-  if (Object.values(crop).some((v) => Math.abs(v) > 1e-4)) editPictureSrcRect(slide, added.id, crop)
+  const crop = pictureCrop(el)
+  if (crop) editPictureSrcRect(slide, added.id, crop)
   if (el.flipH || el.flipV) {
     added.transform = { ...added.transform, flipH: el.flipH, flipV: el.flipV }
     added.dirtyTransform = true
@@ -231,25 +227,20 @@ function frame(slide: Slide, el: ImageElement): void {
   addEffects(slide, added.id, el)
 }
 
-export function linkTarget(doc: ArtboardDocument, link: ElementLink | undefined) {
+/** `pages`: the document's page ids in order */
+export function linkTarget(pages: string[], link: ElementLink | undefined) {
   if (!link) return null
   if ('url' in link) return { kind: 'url' as const, url: link.url }
   // a slide step as PowerPoint's show action (docs/spec/pptx-mapping.md, Hyperlinks)
   if ('show' in link) return { kind: 'action' as const, action: SHOW_ACTIONS[link.show] }
-  const slideIndex = doc.pages.findIndex((p) => p.id === link.page)
+  const slideIndex = pages.indexOf(link.page)
   return slideIndex >= 0 ? { kind: 'slide' as const, slideIndex } : null
 }
 
-/** `xml` with its first shape named `name` */
-export const renamed = (xml: string, name = ''): string =>
-  xml.replace(
-    /(<p:cNvPr\b[^>]*?\sname=)("[^"]*"|'[^']*')/,
-    (_all, head: string) => `${head}"${escapeXmlAttr(name)}"`,
-  )
-
 /** What each written element became: its pptx shape id (ids change on a reparse) and the
- * top-level artboard element it came from (a group writes one shape per child). */
-export type Written = Array<{ spid: number; el: CanvasElement; top: string }>
+ * top-level artboard element it came from (a flattened group writes one shape per child, a real
+ * one a shape of its own with those `inGroup`). */
+export type Written = Array<{ spid: number; el: CanvasElement; top: string; inGroup?: true }>
 
 /** Write artboard elements onto slide `index`, appended in this order. */
 export async function writeElements(
@@ -266,6 +257,7 @@ export async function writeElements(
   books: ChartBooks = noChartBooks,
 ): Promise<Written> {
   const written: Written = []
+  const groups: GroupElement[] = []
   for (const top of elements) {
     // Hide background graphics: the slide says so, and needs no copies of them
     if (top.hidden && top.master) continue
@@ -276,9 +268,9 @@ export async function writeElements(
       at: written.length,
     }
     // a number input is its label and its field holding the default value (form.ts)
-    const placed = (top.type === 'group' ? flatten(top) : [top]).flatMap((el) =>
-      isNumberField(el) ? flatten(numberInputGroup(el)) : [el],
-    )
+    const real = isRealGroup(top) ? unpacked(top) : undefined
+    const parts = real?.leaves ?? (top.type === 'group' ? flatten(top) : [top])
+    const placed = parts.flatMap((el) => (isNumberField(el) ? flatten(numberInputGroup(el)) : [el]))
     for (const each of placed) {
       // PowerPoint has no web content: an embed is a box naming it, linked to its address
       // (docs/spec/editors.md, Embeds)
@@ -445,12 +437,21 @@ export async function writeElements(
         written.slice(diagram.at),
       )
       // no notice here: a save onto a file reads one as a failed write (lostOutlines tells)
-      if (spid !== null) written.splice(diagram.at, Infinity, { spid, el: top, top: top.id })
+      if (spid !== null) {
+        written.splice(diagram.at, Infinity, { spid, el: top, top: top.id })
+        continue
+      }
     }
+    if (real) groups.push(...real.groups)
   }
   // the groups of drawn and sketch-filled shapes, parsed once for the slide
   reparseGrouped(opened, index)
   glue(opened.deck.slides[index]!, written)
+  if (groups.length) {
+    // while its children are shapes of the slide
+    writeLinks(opened, index, pages, written)
+    writeGroups(opened, index, groups, written, () => glue(opened.deck.slides[index]!, written))
+  }
   return written
 }
 
@@ -480,11 +481,11 @@ export function glue(
 export function writeLinks(
   opened: OpenedPptx,
   index: number,
-  doc: ArtboardDocument,
+  pages: string[],
   written: Written,
 ): void {
   for (const { spid, el } of written) {
-    const target = linkTarget(doc, el.link)
+    const target = linkTarget(pages, el.link)
     const live = opened.deck.slides[index]!.elements.find((e) => elementSpid(e) === spid)
     if (target && live) setElementLink(opened, index, live.id, target)
   }
@@ -499,14 +500,24 @@ export function writeSlideSettings(
   notice: ExportNotice[],
 ): void {
   notice.push(...lostOutlines(index, page.elements, written))
-  writeLinks(opened, index, doc, written)
+  writeLinks(
+    opened,
+    index,
+    doc.pages.map((p) => p.id),
+    written,
+  )
   const noteEffect = (effect: string) =>
     notice.push({ page: index, kind: 'animation-effect', element: effect })
   const animated = [
-    ...cameraAnimated(page, pageContext(doc, page), written, noteEffect),
+    ...cameraAnimated(
+      page,
+      pageContext(doc, page),
+      written.filter((w) => !w.inGroup),
+      noteEffect,
+    ),
     ...written.flatMap(({ spid, el }) => animatedOf(spid, el)),
   ]
-  // a group in a group is its children's shapes, as a top one is
+  // a flattened group in a group is its children's shapes, as a top one is
   const spidOf = (id: string): number | null | undefined => {
     const own = written.find((w) => w.el.id === id || w.top === id)?.spid
     const el = own === undefined ? findElement(page, id) : undefined
@@ -570,6 +581,7 @@ async function exportDeck(
   const books = chartBooks(opened)
   for (const [index, raw] of (deck ?? doc).pages.entries()) {
     const page = chained(raw)
+    if (raw.timeline) notice.push({ page: index, kind: 'show-setting', element: 'Timeline' })
     background(opened, opened.deck.slides[index]!, page.background)
     if (page.backgroundImage)
       await backgroundImage(opened, opened.deck.slides[index]!, page.backgroundImage, load)
@@ -599,7 +611,9 @@ async function exportDeck(
       elements: {},
       triggers: triggerIds(opened.deck.slides[index]!),
     }
-    for (const w of written) ((entry.elements[w.top] ??= []) as number[]).push(w.spid)
+    for (const w of written)
+      if (w.inGroup) (entry.children ??= {})[w.el.id] = [w.spid]
+      else ((entry.elements[w.top] ??= []) as number[]).push(w.spid)
     if (page.comments) {
       const refs = writeComments(opened, index, page.comments)
       if (Object.keys(refs).length) entry.comments = refs

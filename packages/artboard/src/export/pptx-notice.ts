@@ -2,9 +2,8 @@
 // The editor's PowerPoint export notice (docs/spec/pptx-mapping.md, Lossy on export): the
 // elements the file leaves out, and apart those it has only as pictures, the animation effects
 // (each effect once, as `exportLosses` lists them) it plays as others or leaves out, the changed
-// charts whose own workbook gave way to a new one, a fly-through's moves it does not play
-// (docs/spec/fly-through.md, 5) and, on a save onto a .pptx, a slide show setting the file's own
-// part could not take, in one toast (the CLI's warnings say the same: exports/design.ts).
+// charts whose own workbook gave way to a new one, and a fly-through's moves it does not play
+// (docs/spec/fly-through.md, 5), in one toast (the CLI's warnings say the same: exports/design.ts).
 import { t } from '../i18n'
 
 /** An export's one notice: the fonts it could not embed (font-embedding.md, 4), then `losses`. */
@@ -29,7 +28,6 @@ export function pptxLossNotice(
   flyThroughLosses: readonly string[] = [],
   scaled = false,
   pictures = 0,
-  showSettings = false,
 ): string | null {
   const parts = [
     skipped ? t('{count} elements could not be exported to PowerPoint', { count: skipped }) : '',
@@ -51,9 +49,6 @@ export function pptxLossNotice(
       ? t('PowerPoint leaves out: {list}|fly-through pptx notice', {
           list: flyThroughLosses.join(', '),
         })
-      : '',
-    showSettings
-      ? t('Loop until Esc and Show without animation could not be saved in this PowerPoint file')
       : '',
     scaled ? t('Pages scaled to fit slides of 1 to 56 inches') : '',
   ].filter(Boolean)

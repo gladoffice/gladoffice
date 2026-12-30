@@ -4,6 +4,7 @@
 import {
   createDocument,
   markImported,
+  masterOf,
   uid,
   type ArtboardDocument,
   type BackgroundImage,
@@ -20,6 +21,7 @@ import {
   footerBoxOf,
   getSlideLinks,
   listMasterParts,
+  type MasterPartInfo,
   listSlideLayouts,
   type SlideLayoutInfo,
   getSections,
@@ -233,7 +235,8 @@ async function importDeck(
   // an XML part no parser here could hold (docs/spec/quality.md, Malformed files)
   assertXmlPartsWithinLimit(bytes)
   // the parse, too, gives the page back after each slide (presentation.md, Opening PowerPoint files)
-  const opened = await openPptx(bytes, yieldToMain, true)
+  const parsed = () => (opts.parsed?.(), yieldToMain())
+  const opened = await openPptx(bytes, parsed, true)
   const source: PptxSource = { pages: {} }
   const { deck, archive } = opened
   // PowerPoint 365 3D models: their reader loads only for a deck with a GLB part, so the
@@ -394,17 +397,10 @@ async function importDeck(
   }
   if (!doc.pages.length) doc.pages = [{ id: uid(), background: '#ffffff', elements: [] }]
 
-  // the first slide master and its layouts, for Slide Master view
-  const parts = listMasterParts(archive)
-  const start = parts.findIndex((p) => p.kind === 'master')
-  const group = start < 0 ? [] : [parts[start]!]
-  for (const part of parts.slice(start + 1)) {
-    if (part.kind === 'master') break
-    group.push(part)
-  }
+  // the slide masters, each followed by its layouts, for Slide Master view
   const masterReport = new Map<string, ImportReportItem>()
   source.masters = {}
-  const masters = group.flatMap((part): MasterPage[] => {
+  const importMaster = (part: MasterPartInfo): MasterPage[] => {
     const partSlide = masterOfOwnIds(archive, part.partPath)
     if (!partSlide) return []
     const byId = new Map<string, SlideElement>()
@@ -478,7 +474,12 @@ async function importDeck(
     }
     source.masters![mp.id] = { part: part.partPath, elements: map, children }
     return [mp]
-  })
+  }
+  const masters: MasterPage[] = []
+  for (const part of listMasterParts(archive)) {
+    masters.push(...importMaster(part))
+    await yieldToMain()
+  }
   if (masters.some((m) => m.kind === 'master')) doc.masters = masters
   function fit(page: Page, parent: Page | undefined, master = false) {
     for (const el of page.elements) {
@@ -493,7 +494,7 @@ async function importDeck(
       values.autofit = box.autoHeight ? 'resize' : (box.autofit ?? 'none')
     }
   }
-  for (const m of masters) if (m.kind === 'layout') fit(m.page, masters[0]?.page, true)
+  for (const m of masters) if (m.kind === 'layout') fit(m.page, masterOf(masters, m)?.page, true)
   for (const page of doc.pages)
     if (page.layout) fit(page, masters.find((m) => m.layout === page.layout)?.page)
   // a box hidden on its layout is not a new slide's

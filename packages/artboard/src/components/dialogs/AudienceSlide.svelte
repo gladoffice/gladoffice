@@ -92,8 +92,8 @@
     // a click on the slides in the window puts them full screen (not on a button of its own,
     // nor with the pen or laser, whose clicks draw or point; F still does)
     const click = (e: MouseEvent) => {
+      if (tools && tools.tool !== 'arrow') return
       if (document.fullscreenElement) onFollow?.(e)
-      else if (tools && tools.tool !== 'arrow') return
       else if (!(e.target as Element).closest?.('button')) void audienceFullScreen(window)
     }
     const wheel = (e: WheelEvent) => onWheel?.(e, root)

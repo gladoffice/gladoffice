@@ -300,8 +300,6 @@ export default {
   'Pictures without alt text: {list}': '대체 텍스트가 없는 이미지: {list}',
   'Picture|missing alt text': '이미지',
   '{count} more|missing alt text': '외 {count}개',
-  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
-    '“Esc 키를 누를 때까지 반복”과 “애니메이션 없이 표시” 설정을 이 PowerPoint 파일에 저장할 수 없습니다',
   '{count} elements could not be exported to PowerPoint':
     '요소 {count}개를 PowerPoint로 내보내지 못했습니다',
   'Show or hide the page strip': '페이지 목록 표시 또는 숨기기',
@@ -3476,4 +3474,12 @@ export default {
   'Hide fold guides': 'Hide fold guides',
   'Show fold guides': 'Show fold guides',
   'Bleed and crop marks': 'Bleed and crop marks',
+  'This file cannot be opened: reading it takes too long.':
+    'This file cannot be opened: reading it takes too long.',
+  'Add a pause point': 'Add a pause point',
+  'Remove the pause point': 'Remove the pause point',
+  'Pause point {n}': 'Pause point {n}',
+  'Notes from {time}': 'Notes from {time}',
+  'The slide plays on a clock and waits for a click at each pause point.':
+    'The slide plays on a clock and waits for a click at each pause point.',
 } satisfies Record<keyof typeof en, string>

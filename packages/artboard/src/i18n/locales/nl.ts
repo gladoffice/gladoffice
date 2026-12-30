@@ -304,8 +304,6 @@ export default {
   'Pictures without alt text: {list}': 'Afbeeldingen zonder alternatieve tekst: {list}',
   'Picture|missing alt text': 'Afbeelding',
   '{count} more|missing alt text': 'nog {count}',
-  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
-    '‘Herhalen tot Esc’ en ‘Geen animatie’ konden niet worden opgeslagen in dit PowerPoint-bestand',
   '{count} elements could not be exported to PowerPoint':
     '{count} elementen konden niet naar PowerPoint worden geëxporteerd',
   'Show or hide the page strip': 'Paginastrook tonen of verbergen',
@@ -3524,4 +3522,12 @@ export default {
   'Hide fold guides': 'Hide fold guides',
   'Show fold guides': 'Show fold guides',
   'Bleed and crop marks': 'Bleed and crop marks',
+  'This file cannot be opened: reading it takes too long.':
+    'This file cannot be opened: reading it takes too long.',
+  'Add a pause point': 'Add a pause point',
+  'Remove the pause point': 'Remove the pause point',
+  'Pause point {n}': 'Pause point {n}',
+  'Notes from {time}': 'Notes from {time}',
+  'The slide plays on a clock and waits for a click at each pause point.':
+    'The slide plays on a clock and waits for a click at each pause point.',
 } satisfies Record<keyof typeof en, string>

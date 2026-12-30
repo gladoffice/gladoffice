@@ -105,11 +105,18 @@ export function planVideo(doc: ArtboardDocument, settings: VideoSettings): Video
     const page = doc.pages[index]
     if (!page) continue
     const timeline = buildTimeline(page, pageContext(doc, page))
-    // a video's scene lasts its length exactly, its clicks played as automatic steps, and
-    // the video stops at 30 minutes (docs/spec/video.md, 1)
-    const { duration, clicks } = isVideo(doc)
-      ? { duration: Math.min(sceneLength(page), VIDEO_MAX - start), clicks: [] }
-      : pageTiming(timeline, page.advanceAfter, settings.perPage)
+    // a video's scene (and a slide's timeline, straight through its pause points) lasts its
+    // length exactly, its clicks played as automatic steps, and the video stops at 30 minutes
+    // (docs/spec/video.md, 1)
+    const { duration, clicks } =
+      isVideo(doc) || page.timeline
+        ? {
+            duration: isVideo(doc)
+              ? Math.min(sceneLength(page), VIDEO_MAX - start)
+              : sceneLength(page),
+            clicks: [],
+          }
+        : pageTiming(timeline, page.advanceAfter, settings.perPage)
     if (isVideo(doc) && duration <= 0) break
     const planned: PlannedPage = { index, start, duration, clicks, timeline }
     const tr = page.transition

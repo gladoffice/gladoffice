@@ -120,6 +120,7 @@ const CONVERSION_CANCELLED = 'The presentation conversion was cancelled.'
 const CONVERTER_BAD_OUTPUT = 'The presentation converter did not return a usable {format} file.'
 /** A part over the XML part limit (docs/spec/quality.md, Malformed files) */
 const PART_TOO_LARGE = 'This file cannot be opened: one of its parts is larger than {limit} MB.'
+const TOO_SLOW = 'This file cannot be opened: reading it takes too long.'
 /** How long a PowerPoint import runs before it shows the slide it is on. */
 const SLIDES_AFTER_MS = 250
 
@@ -233,7 +234,7 @@ async function importDeck(
         }
         progress.update('slides', undefined, { n, count })
       })
-      .catch(partTooLarge)
+      .catch(refused)
   } finally {
     if (progress) {
       progress.close()
@@ -242,8 +243,10 @@ async function importDeck(
   }
 }
 
-/** a part over the limit, said in the interface language */
-function partTooLarge(error: unknown): never {
+/** a part or a time over the limit, said in the interface language */
+function refused(error: unknown): never {
+  if (error instanceof Error && error.name === 'WorkerTimeoutError')
+    throw new Error(t(TOO_SLOW), { cause: error })
   if (!(error instanceof Error && error.name === 'PartTooLargeError')) throw error
   const { limit } = error as Error & { limit: number }
   throw new Error(t(PART_TOO_LARGE, { limit: limit / 1024 / 1024 }), { cause: error })
@@ -430,14 +433,14 @@ export async function mountEditor(
     : undefined
   // Save onto the PowerPoint file: the VBA project stays until the chosen type drops it
   const savePptx = source ? withFontsAndInfo((doc) => source.save(doc), true) : undefined
-  const nothingUnsaid = () => ({
+  const nothing = () => ({
     skipped: 0,
     effects: new Set<string>(),
     workbooks: 0,
     pictures: 0,
-    showSettings: false,
+    settings: new Set<string>(),
   })
-  let unsaid = nothingUnsaid()
+  let unsaid = nothing()
   type Say = (notice: string) => void
   /** a .glad file of `doc`; what it cannot hold is said */
   const gladFile = async (doc: ArtboardDocument, media?: GladMediaCache, say: Say = toast) => {
@@ -664,8 +667,10 @@ export async function mountEditor(
       if (source) {
         // with the slides, also while Slide Master view is open
         const deck = plainCopy(editor.documentNow)
-        const saved = await savePptx!(deck, unembedded)
-        const { bytes, skipped, effects, workbooks, pictures } = saved
+        const { bytes, skipped, effects, workbooks, pictures, settings } = await savePptx!(
+          deck,
+          unembedded,
+        )
         // a .ppt or .odp (opened as one, or saved as one) keeps saving in that format;
         // a recovery capture holds the same bytes as a save (editors.md)
         const current = /\.(\w+)$/.exec(fileName!)?.[1]!.toLowerCase()
@@ -675,23 +680,16 @@ export async function mountEditor(
         // has what it wrote: kept until a save the user sees
         unsaid.skipped = Math.max(unsaid.skipped, skipped)
         for (const e of effects ?? []) unsaid.effects.add(e)
+        for (const s of settings ?? []) unsaid.settings.add(s)
         unsaid.workbooks += workbooks ?? 0
-        if (saved.showSettings) unsaid.showSettings = true
         unsaid.pictures += pictures ?? 0
         const say = () => {
           if (background) return
           const said = unsaid
-          unsaid = nothingUnsaid()
+          unsaid = nothing()
           const [effects, books] = [[...said.effects], said.workbooks]
-          const losses = pptxLossNotice(
-            said.skipped,
-            effects,
-            books,
-            [],
-            false,
-            said.pictures,
-            said.showSettings,
-          )
+          const left = [...said.settings].map((s) => t(s))
+          const losses = pptxLossNotice(said.skipped, effects, books, left, false, said.pictures)
           if (losses) toast(losses)
         }
         if (format === 'ppt' || format === 'odp') {
@@ -930,10 +928,11 @@ export async function mountEditor(
         const { pptxDocument } = await import('./export/pptx-pages')
         const left: string[] = []
         const made = await toPptx(pptxDocument(doc), left)
-        const { effects, workbooks, flyThroughLosses, scaled, pictures } = made
+        const { effects, workbooks, flyThroughLosses = [], settings = [], scaled, pictures } = made
+        const without = [...flyThroughLosses, ...settings.map((s) => t(s))]
         lossNotice = exportNotice(
           left,
-          pptxLossNotice(made.skipped, effects, workbooks, flyThroughLosses, scaled, pictures),
+          pptxLossNotice(made.skipped, effects, workbooks, without, scaled, pictures),
         )
         blob = new Blob([made.bytes.slice()], { type: PPTX_MIME })
       } else if (format === 'docx' && kind === 'design') {

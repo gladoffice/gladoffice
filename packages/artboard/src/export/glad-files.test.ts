@@ -245,6 +245,19 @@ describe('.glad schema 6 files', () => {
     ])
   })
 
+  it('a file with a slide timeline is minor 1 and any other minor 0', async () => {
+    const documentJson = async () => JSON.parse(filesOf(await writeGlad(doc))['document.json']!)
+    const doc = createDocument({ width: 100, height: 100 })
+    expect(await documentJson()).not.toHaveProperty('minor')
+    const timeline = { length: 3000, segments: [{ start: 0, notes: 'a' }, { start: 1000 }] }
+    doc.pages[0]!.timeline = timeline
+    expect(await documentJson()).toMatchObject({ schema: 6, minor: 1 })
+    const notes = newNotes()
+    const back = await readGlad(await writeGlad(doc), notes)
+    expect(back.pages[0]!.timeline).toEqual(timeline)
+    expect(notes).toEqual(newNotes())
+  })
+
   it('a newer minor opens with the fields it does not know dropped and says so', async () => {
     const shape = { id: 's', type: 'shape', x: 0, y: 0, width: 10, height: 10 }
     const newer = fileDoc(

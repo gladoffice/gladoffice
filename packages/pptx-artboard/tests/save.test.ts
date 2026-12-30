@@ -118,7 +118,8 @@ describe('saving onto the original pptx', () => {
     const object = doc.pages[0]!.elements.find((e) => e.type === 'image')!
     if (object.type === 'image') object.src = ''
     base.snapshot = structuredClone(doc)
-    object.opacity = 0.5
+    // a change its shape cannot take: it would be written again
+    if (object.type === 'image') object.radius = 20
     const { bytes, notice } = await savePptxOnto(doc, base)
     expect((await slideXml(bytes))[0]).toContain('<p:pic>')
     expect(notice).toContainEqual({
@@ -181,8 +182,8 @@ describe('saving onto the original pptx', () => {
     const picture = doc.pages[0]!.elements.find((e) => e.type === 'image')!
     if (picture.type === 'image') picture.src = 'blob:gladoffice/missing'
     base.snapshot = structuredClone(doc)
-    // a change beyond its frame: the picture must be written again
-    picture.opacity = 0.5
+    // a change its shape cannot take: the picture must be written again
+    if (picture.type === 'image') picture.radius = 20
     const { bytes, notice } = await savePptxOnto(doc, base)
     expect(notice.length).toBeGreaterThan(0)
     const [slide] = await slideXml(bytes)
@@ -292,7 +293,7 @@ describe('saving onto the original pptx', () => {
     const { doc, base } = await open(zipSync(zip))
     const pictures = doc.pages[0]!.elements.filter((e) => e.type === 'image')
     expect(pictures.slice(0, 2).map((e) => e.alt)).toEqual(['A field\n\nby the "sea"', ''])
-    for (const e of pictures.slice(0, 2)) e.opacity = 0.5
+    for (const e of pictures.slice(0, 2)) e.radius = 20
     const { bytes } = await savePptxOnto(doc, base)
     const xml = (await slideXml(bytes))[0]!
     expect(xml).toContain('descr="A field&#10;&#10;by the &quot;sea&quot;"')
@@ -602,7 +603,7 @@ describe('saving onto the original pptx', () => {
     for (const anim of anims) expect(spids.has(anim.spid)).toBe(true)
   })
 
-  it('an animation on a new group plays on every shape of the group after a save', async () => {
+  it('an animation on a new flattened group plays on every shape of it after a save', async () => {
     const deck = createDocument({ width: 1920, height: 1080, name: 'Grouped' })
     deck.pages[0]!.elements.push(
       createShape({ shapeId: 'rect', fill: '#111111', x: 0, y: 0 }),
@@ -611,7 +612,7 @@ describe('saving onto the original pptx', () => {
     const { doc, base } = await open((await exportPptx(deck)).bytes)
     const children = doc.pages[0]!.elements.splice(0, 2)
     doc.pages[0]!.elements.push({
-      ...createShape({}),
+      ...createShape({ opacity: 0.5 }),
       type: 'group',
       x: 0,
       y: 0,

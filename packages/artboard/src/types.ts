@@ -40,7 +40,7 @@ import type { ImageFilters, ImageRecolor, ImageZoom, PictureLook } from './types
 export * from './types-image'
 import type { SketchFill } from './types-sketch'
 export * from './types-sketch'
-import type { CustomShow, ShowSettings } from './types-show'
+import type { CustomShow, ShowSettings, SlideTimeline } from './types-show'
 import type { MapGroup } from './types-map'
 export type * from './types-map'
 export type * from './types-show'
@@ -397,7 +397,11 @@ export interface ElementAnimation {
   at?: number
   /** the sound it plays when it starts (docs/spec/sound-effects.md); automatic and click steps only */
   sound?: EffectSound
-  pptxPreset?: string // PowerPoint's `class:id:subtype` (pptx-mapping.md, Animation presets)
+  /**
+   * the PowerPoint preset it came from, `class:id:subtype` (docs/spec/pptx-mapping.md,
+   * Animation presets): written back while the effect is still the one it plays as
+   */
+  pptxPreset?: string
 }
 
 /** PowerPoint's slide transitions the show plays (`random` picks one each time) */
@@ -1465,6 +1469,8 @@ export interface Page extends Grainy, Extensible, FlyThroughHolder, PageDecor {
   custom?: string[]
   /** Advance Slide › After: ms the show stays before moving on by itself */
   advanceAfter?: number
+  /** a slide that plays on a clock with pause points */
+  timeline?: SlideTimeline
   /** the page's camera move (docs/spec/motion.md, 5.1) */
   camera?: PageCamera
   /** review comments on the page (schema 3) */

@@ -15063,6 +15063,35 @@
           "additionalProperties": false,
           "minProperties": 1
         },
+        "timeline": {
+          "type": "object",
+          "required": ["length", "segments"],
+          "properties": {
+            "length": {
+              "type": "number",
+              "minimum": 500,
+              "maximum": 600000
+            },
+            "segments": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["start"],
+                "properties": {
+                  "start": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 600000
+                  },
+                  "notes": {
+                    "type": "string"
+                  }
+                }
+              },
+              "minItems": 1
+            }
+          }
+        },
         "transition": {
           "type": "object",
           "required": ["effect", "duration"],

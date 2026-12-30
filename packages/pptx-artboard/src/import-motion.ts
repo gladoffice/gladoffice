@@ -9,7 +9,6 @@ import type {
   Page,
 } from '@gladoffice/artboard/model'
 import {
-  animIdsOf,
   getSlideAnimations,
   type OpenedPptx,
   type Slide,
@@ -17,11 +16,10 @@ import {
   isMediaEffect,
 } from '@gladoffice/pptx-engine'
 import { NATIVE_TRANSITIONS, plainTransition } from './transitions'
-import { presetKey } from './anim-presets'
 import { normalizedTimingXml } from './media-timing'
 import { readEffectSounds } from './sounds'
-import { type SlideContext, note, round } from './import-context'
-import { listedPreset, nearestEffect } from './nearest-effect'
+import { type SlideContext, note } from './import-context'
+import { pagePath, playedAs } from './anim-presets'
 import { asMain, presets, repeats, triggerSequences } from './triggers'
 
 const DIRECTIONS: Record<string, AnimationEffect> = {
@@ -29,16 +27,6 @@ const DIRECTIONS: Record<string, AnimationEffect> = {
   right: 'fly-right',
   top: 'fly-down',
   bottom: 'fly-up',
-}
-
-/** PowerPoint's motion path (fractions of the slide) in page px */
-function pagePath(path: string, ctx: SlideContext): string {
-  let i = 0
-  return path
-    .replace(/\s*E\s*$/i, '')
-    .replace(/-?\d*\.?\d+(?:e-?\d+)?/gi, (n) =>
-      String(round(Number(n) * (i++ % 2 === 0 ? ctx.size.width : ctx.size.height))),
-    )
 }
 
 const FLY_OUT: Record<string, AnimationEffect> = {
@@ -61,13 +49,11 @@ function animationParams(a: SlideAnimation): ElementAnimation['params'] {
 }
 
 function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect | null {
-  const nearest = nearestEffect(a)
-  if (nearest) {
-    note(ctx, 'animation.effect', 'approx')
-    return nearest
+  const played = playedAs(a)
+  if (played) {
+    if (!played.exact) note(ctx, 'animation.effect', 'approx')
+    return played.effect
   }
-  const listed = listedPreset(a)
-  if (listed) return listed.effect
   switch (a.effect) {
     case 'fade':
     case 'appear':
@@ -212,19 +198,17 @@ function importSequence(
         order,
         ...(clickOn !== undefined && { clickOn }),
       }
-      const listed = charted ? undefined : listedPreset(a)
-      const params = charted ? undefined : listed ? listed.params : animationParams(a)
-      if (params) animation.params = { ...params }
-      // the preset is written back while the effect stays (Animation presets)
-      const ids = charted ? undefined : animIdsOf(a)
-      // the engine's Shrink & Turn is LibreOffice's Float Out (anim-presets.ts)
-      if (ids && (listed || (ids.cls === 'path' && ids.id) || a.effect === 'shrink'))
-        animation.pptxPreset = presetKey(ids.cls, ids.id, ids.sub)
+      const played = charted ? null : playedAs(a)
+      const params = charted ? undefined : played ? played.params : animationParams(a)
+      if (params) animation.params = params
       const sound = sounds[at]
       if (sound !== undefined) animation.sound = sound
       if (charted) grows.set(el, { grow: animation, part: 0, stagger: 60 })
       // a motion path in page px (PowerPoint's is in fractions of the slide)
-      if (effect === 'path') animation.path = pagePath(a.motionPath ?? 'M 0 0 L 0.25 0', ctx)
+      if (effect === 'path') animation.path = pagePath(a.motionPath ?? 'M 0 0 L 0.25 0', ctx.size)
+      // the preset is written back while the effect stays (Animation presets)
+      if (played?.key) animation.pptxPreset = played.key
+      if (a.pathPreset) animation.pptxPreset = `path:${a.pathPreset}:0`
       // a second effect on the same shape is one more of its effects (Add Animation)
       if (el.animation) el.animations = [...(el.animations ?? []), animation]
       else el.animation = animation
@@ -239,8 +223,8 @@ function importSequence(
               part?.spid === a.spid &&
               part.paragraph === line &&
               part.effect === a.effect &&
-              part.direction === a.direction &&
               part.variant === a.variant &&
+              part.direction === a.direction &&
               part.durationMs === a.durationMs &&
               (!i || (part.trigger === later && !part.delayMs && !sounds[at + i]))
             )

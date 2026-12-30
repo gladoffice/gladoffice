@@ -85,6 +85,8 @@ export interface ImportOptions {
   decodeFonts?: (files: EmbeddedFont[]) => Promise<EmbeddedFont[]>
   /** hears each slide imported, `n` of `count`; the page is given back after each one */
   progress?: (n: number, count: number) => void
+  /** hears each slide parsed, before the first is imported */
+  parsed?: () => void
 }
 
 export const MIME: Record<string, string> = {

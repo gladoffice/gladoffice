@@ -106,11 +106,11 @@ export function nestApp(doc: Json): Json {
 export function packageJson(fileShaped: Json): Map<string, string> {
   const pages = Array.isArray(fileShaped.pages) ? (fileShaped.pages as Json[]) : []
   const names = pageNames(pages.map((page) => page?.id))
-  // the lowest minor the file uses (docs/format/README.md): 1 brought a page's `fold`
-  const minor = pages.some((page) => page?.fold !== undefined) ? { minor: 1 } : {}
-  const entries = new Map([
-    ['document.json', formatGladJson({ ...fileShaped, ...minor, pages: names })],
-  ])
+  // the lowest minor the file uses (docs/format/README.md, Versions and extensions): 1 brought
+  // a page's `fold` and `timeline`
+  const minor = pages.some((page) => page?.fold !== undefined || page?.timeline) ? { minor: 1 } : {}
+  const document = { ...fileShaped, ...minor, pages: names }
+  const entries = new Map([['document.json', formatGladJson(document)]])
   pages.forEach((page, n) => entries.set(pagePath(names[n]!), formatGladJson(page)))
   return entries
 }

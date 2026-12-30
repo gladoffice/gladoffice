@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // PPTX export: shapes, their geometry and effects, lines, freeforms and connectors (export.ts).
 import {
+  cropGeometry,
   ADJUSTABLE,
   adjustmentsOf,
   connectorEnds,
@@ -28,6 +29,7 @@ import {
   patchedElementXml,
   setElementFill,
   setShapeCustomGeometry,
+  type EmuRect,
   type OpenedPptx,
   type Slide,
   type SlideElement,
@@ -122,6 +124,19 @@ export function pictureGeometryXml(el: ImageElement, cx: number, cy: number): st
     return prstGeomXml('roundRect', { adj })
   }
   return null
+}
+
+/** the artboard's crop as the fraction cut from each edge; a stretch letterbox is negative */
+export function pictureCrop(el: ImageElement) {
+  const { imgW, imgH, left, top } = cropGeometry(el)
+  const share = (v: number) => Math.round(v * 1e5) / 1e5
+  const crop = {
+    l: share(-left / imgW),
+    t: share(-top / imgH),
+    r: share(1 - (el.width - left) / imgW),
+    b: share(1 - (el.height - top) / imgH),
+  }
+  return Object.values(crop).some((v) => Math.abs(v) > 1e-4) ? crop : null
 }
 
 /** a colour as `<a:srgbClr>`, its alpha as `<a:alpha>` */
@@ -310,6 +325,13 @@ export function line(opened: OpenedPptx, index: number, slide: Slide, el: LineEl
   rotate(added, el.rotation)
 }
 
+/** `xml` with its first shape named `name` */
+export const renamed = (xml: string, name = ''): string =>
+  xml.replace(
+    /(<p:cNvPr\b[^>]*?\sname=)("[^"]*"|'[^']*')/,
+    (_all, head: string) => `${head}"${escapeXmlAttr(name)}"`,
+  )
+
 /** the id prefix of a group `groupWritten` made, until `reparseGrouped` parses it */
 const GROUPED = 'gladgroup_'
 
@@ -318,29 +340,37 @@ const GROUPED = 'gladgroup_'
  * and outline's freeforms) grouped where the first of them was, as raw XML. The engine's
  * groupElements reparses the whole slide each time, so a slide of many such shapes took
  * time growing with their square; `reparseGrouped` parses the slide once at the end.
+ * `box`: the frame of a group of the document (else what the members cover).
  */
-export function groupWritten(opened: OpenedPptx, index: number, ids: string[]): void {
+export function groupWritten(
+  opened: OpenedPptx,
+  index: number,
+  ids: string[],
+  box?: EmuRect,
+): SlideElement | undefined {
   const slide = opened.deck.slides[index]
   if (!slide) return
   const members = ids.flatMap((id) => slide.elements.filter((e) => e.id === id))
-  if (members.length < 2) return
+  if (members.length < (box ? 1 : 2)) return
   const xml = buildGrpSpXml(
     slide,
-    calcBoundingBox(members),
+    box ?? calcBoundingBox(members),
     members.map((e) => patchedElementXml(e)).join(''),
   )
   const at = slide.elements.indexOf(members[0]!)
   const grouped = new Set(members)
   const rest = slide.elements.filter((e) => !grouped.has(e))
-  rest.splice(at, 0, {
+  const made: SlideElement = {
     id: `${GROUPED}${at}`,
     type: 'passthrough',
     kind: 'unknown',
     anchor: { spIndex: at, originalXml: xml, range: [0, 0] },
     transform: { offset: { x: 0, y: 0, cx: 0, cy: 0 }, rot: 0, flipH: false, flipV: false },
-  })
+  }
+  rest.splice(at, 0, made)
   slide.elements = rest
   slide.structureDirty = true
+  return made
 }
 
 /** slide `index` parsed again when `groupWritten` left raw groups on it */
