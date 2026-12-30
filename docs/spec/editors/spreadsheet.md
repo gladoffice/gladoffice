@@ -878,7 +878,7 @@ keeps the computer's order after a conversion's region and after a DOM`;
     `regionCsvDelimiter` in `@gladoffice/sheets-core/csv-field`) separates fields with a
     semicolon where the region's decimal is a comma, as Excel does there, else with a comma
     (owner decision, 2026-12-09). A semicolon CSV leaves a decimal `1,5` bare and quotes a
-    tab and a comma that is not between two digits (`"Smith, J."`), so a one-column file
+    tab and a comma that is no decimal one (`"Smith, J."`, `"1,2,3"`), so a one-column file
     reopens whole; a TSV keeps the tab;
   - copied text is the text the grid shows (owner decision, 2026-12-09, as Excel): a General
     number in the region's separators (`1,5`), a formatted one as its format draws it, also

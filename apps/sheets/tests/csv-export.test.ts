@@ -60,11 +60,12 @@ describe('a decimal-comma region', () => {
       expect(text).toBe('"ACME, Ltd";1,5\r\n"a;b";1.234,50\r\n')
       expect(parseCsv(text, csvDelimiter(text, true).delimiter)).toEqual(rows)
       // one column: no semicolon on any line, so a text comma must not split it
-      const column = csvFromDisplayRows([['Smith, J.'], ['2,5']], ';')
-      expect(column).toBe('"Smith, J."\r\n2,5\r\n')
+      const column = csvFromDisplayRows([['Smith, J.'], ['2,5'], ['1,2,3']], ';')
+      expect(column).toBe('"Smith, J."\r\n2,5\r\n"1,2,3"\r\n')
       expect(parseCsv(column, csvDelimiter(column, true).delimiter)).toEqual([
         ['Smith, J.'],
         ['2,5'],
+        ['1,2,3'],
       ])
     } finally {
       useRegionFormats(undefined)
