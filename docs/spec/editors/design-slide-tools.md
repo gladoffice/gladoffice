@@ -419,7 +419,7 @@ the Video editor's work: no second timeline, no talk editor.
   on show and how (forward, back shown finished, through a zoom), the clicks that played its
   builds, the clicks on elements that start effects of their own, the times of the black and
   white screen (the black end of the show too), each pen stroke with the time it was drawn and
-  erased, and where the laser pointed (20 times a second at most). A voice over 50 MB (about an hour and a half) is
+  erased, and where the laser pointed (about 20 times a second). A voice over 50 MB (about an hour and a half) is
   offered as a file instead, and the talk is kept without it.
 - **Playing it back** is `talkVideo(doc)` (`packages/artboard/src/talk/talk-video.ts`, pure): a
   document of kind `video` with a scene for each time a slide was shown and the voice on the
@@ -430,7 +430,8 @@ the Video editor's work: no second timeline, no talk editor.
   a dot on custom keyframes, 64 to an element. Slide numbers are written out. A slide shown for
   under half a second (the shortest scene) is skipped, one shown for over ten minutes becomes
   two scenes, and a slide deleted since is covered by the one before it, so the voice keeps its
-  place. As on every video's scene, loops start after the last click's effects; a clip that plays
+  place. As on every video's scene, loops start after the last click's effects
+  and the last of the pen and the laser; a clip that plays
   across the ten minutes stops there. In a fly-through a slide's own animations start once the camera
   has arrived, as in the show.
 - **The dialog with a recording** adds its length and three buttons: **Export video** (the

@@ -156,7 +156,7 @@ it('the pen and the laser are recorded on their slides', async () => {
   key('Escape', 4000)
   key('Escape', 4000)
   const { ink, laser } = await recorded()
-  expect(ink).toEqual([{ page: 'a', at: 1000, end: 1400, gone: 1800, d: 'M20 40 L60 40' }])
+  expect(ink).toEqual([{ page: 'a', at: 1000, end: 1400, gone: 1800, d: 'M20 40 L20 40 L60 40' }])
   expect(laser).toEqual([
     [
       [2100, 200, 200],

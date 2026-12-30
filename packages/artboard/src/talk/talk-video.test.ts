@@ -101,6 +101,30 @@ describe('a recorded talk as a video', () => {
       expect(middle).toBeCloseTo(200 + (at - 1000) / 5, 0)
     }
     expect(scene!.elements.at(-1)!.time!.end).toBe(5950)
+    // over the slide, whatever the page's camera does
+    expect(scene!.elements.every((el) => el.depth === null)).toBe(true)
+  })
+
+  it('a resting laser stays across a split of its slide', () => {
+    const at = 590_000
+    const video = talkVideo(
+      deck([page('a')], {
+        duration: 620_000,
+        slides: [{ page: 'a', at: 0 }],
+        laser: [
+          [
+            [at, 100, 100],
+            [at + 19_950, 100, 100],
+            [at + 20_000, 200, 100],
+          ],
+        ],
+      }),
+    )!
+    const times = video.pages.map((p) => p.elements.map((el) => el.time))
+    expect(times).toEqual([
+      [{ start: 590_000, end: 600_000 }],
+      [{ end: 9950 }, { start: 9950, end: 10_000 }],
+    ])
   })
 
   it('is exported whole, however long it was', () => {

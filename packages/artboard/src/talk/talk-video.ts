@@ -194,7 +194,29 @@ function strokes(
     })
 }
 
-/** the laser's dot from `start` to `end`, an element for every `MAX_KEYFRAMES` points */
+type LaserPoint = NonNullable<TalkRecording['laser']>[number][number]
+
+/**
+ * a trail from `start` to `end` in runs of at most `MAX_KEYFRAMES` points; a rest is a run of
+ * its own, so that the movement after it keeps its times
+ */
+function dotRuns(trail: LaserPoint[], start: number, end: number): LaserPoint[][] {
+  const runs: LaserPoint[][] = []
+  let resting = false
+  trail.forEach((p, k) => {
+    const last = trail[k - 1]
+    if (!last || p[0] <= start || last[0] >= end) return
+    const rest = p[1] === last[1] && p[2] === last[2]
+    const run = runs.at(-1)
+    if (!run || rest || resting || run.length === MAX_KEYFRAMES)
+      runs.push([[Math.max(start, last[0]), last[1], last[2]]])
+    runs.at(-1)!.push([Math.min(end, p[0]), p[1], p[2]])
+    resting = rest
+  })
+  return runs
+}
+
+/** the laser's dot from `start` to `end`, an element for every run of it */
 function laserDots(
   { width }: ArtboardDocument,
   id: string,
@@ -208,9 +230,7 @@ function laserDots(
     // pointed at a slide this scene only covers
     const on = talk.slides.filter((s) => s.at <= trail[0]![0]).at(-1)
     if (on?.page !== id) continue
-    const seen = trail.filter(([at]) => at >= start && at <= end)
-    for (let k = 0; k + 1 < seen.length; k += MAX_KEYFRAMES - 1) {
-      const points = seen.slice(k, k + MAX_KEYFRAMES)
+    for (const points of dotRuns(trail, start, end)) {
       const [from, x0, y0] = points[0]!
       const duration = points.at(-1)![0] - from
       if (duration <= 0) continue
@@ -275,9 +295,12 @@ export function talkVideo(source: ArtboardDocument): ArtboardDocument | null {
       animate(page, steps, start, end)
       page.elements = numbered(page.elements, visit.index + 1)
       page.elements.push(
-        ...strokes(source, from.id, recording, start, end),
-        ...laserDots(source, from.id, recording, start, end),
-        ...screens(source, page, recording, start, end),
+        // over the slide as in the show: the page's camera moves none of them
+        ...[
+          ...strokes(source, from.id, recording, start, end),
+          ...laserDots(source, from.id, recording, start, end),
+          ...screens(source, page, recording, start, end),
+        ].map((el) => ({ ...el, depth: null })),
       )
       page.advanceAfter = Math.round(end) - Math.round(start)
       delete page.hidden

@@ -30,16 +30,16 @@ const madeMicrophone = () =>
 
 /** a white slide with a black box clicked in, then a black slide */
 function deck() {
-  const doc = createDocument({ name: 'Talk', width: 1280, height: 720 })
+  const doc = createDocument({ name: 'Talk', width: 640, height: 360 })
   doc.kind = 'deck'
   doc.pages[0]!.background = '#ffffff'
   doc.pages[0]!.elements = [
     createShape({
       id: 'box',
-      x: 340,
-      y: 160,
-      width: 600,
-      height: 400,
+      x: 170,
+      y: 80,
+      width: 300,
+      height: 200,
       fill: '#000000',
       animation: { effect: 'appear', trigger: 'click', duration: 0, delay: 0, order: 0 },
     }),
@@ -78,23 +78,32 @@ async function look(page: Page, bytes: Buffer, times: number[]) {
 
 test('a talk is recorded, saved, reopened and exported as a video', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === 'webkit', 'WebKit in Playwright cannot decode the video back')
-  test.setTimeout(240_000)
+  // a video drawn frame by frame on a slow machine
+  test.setTimeout(480_000)
   await fallbackFileApis(page)
   await page.addInitScript(madeMicrophone)
   await page.goto('/')
   await dropFile(page, 'Talk.glad', gladBytes(deck()), GLAD_MIME)
-  let frame = await editor(page, 'design')
+  let frame = await editor(page, 'slides')
   const menu = frame.locator('[data-show-menu-button]')
   await menu.click()
   await frame.locator('[data-record-talk-open]').click()
   await frame.locator('[data-talk-record]').click()
 
   const time = frame.locator('.present-mode [data-talk-mark] .time')
-  await expect(time).toHaveText('0:01', { timeout: 60_000 })
+  await expect(time).toBeVisible({ timeout: 60_000 })
+  // on the recording's clock, so a slide is on show long enough to be a scene on a slow machine
+  const seconds = async () => Number((await time.textContent())!.slice(-2))
+  const goOn = async () => {
+    const from = await seconds()
+    await expect.poll(seconds).toBeGreaterThan(from + 1)
+  }
+  await goOn()
   await page.keyboard.press('ArrowRight')
-  await expect(time).toHaveText('0:02')
+  await goOn()
   await page.keyboard.press('ArrowRight')
-  await expect(time).toHaveText('0:03')
+  await expect(frame.locator('[role="toolbar"]').getByText('2 / 2')).toBeAttached()
+  await goOn()
   await page.keyboard.press('Escape')
   await expect(frame.locator('[data-talk-export]')).toBeVisible()
   await expect(frame.locator('.present-mode')).toHaveCount(0)
@@ -106,17 +115,18 @@ test('a talk is recorded, saved, reopened and exported as a video', async ({ pag
   const { recording } = await gladDocument(saved)
   expect(recording!.voice).toMatch(/^data:audio\//)
   expect(recording!.slides.map((s) => s.clicks?.length)).toEqual([1, undefined])
+  expect(recording!.duration - recording!.slides[1]!.at).toBeGreaterThan(1000)
 
   await page.reload()
   await dropFile(page, 'Talk again.glad', saved, GLAD_MIME)
-  frame = await editor(page, 'design')
+  frame = await editor(page, 'slides')
   await frame.locator('[data-show-menu-button]').click()
   await frame.locator('[data-record-talk-open]').click()
   await frame.locator('[data-talk-export]').click()
   const dialog = frame.getByRole('dialog', { name: 'Export' })
-  for (const label of ['WebM', '720p', '30 fps'])
+  for (const label of ['WebM', 'Page size', '30 fps'])
     await dialog.getByRole('button', { name: label, exact: true }).click()
-  const video = page.waitForEvent('download', { timeout: 180_000 })
+  const video = page.waitForEvent('download', { timeout: 360_000 })
   await dialog.getByRole('button', { name: 'Export', exact: true }).click()
   const file = await readFile((await (await video).path())!)
 

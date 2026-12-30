@@ -38,7 +38,8 @@
     e.stopPropagation()
     svg!.setPointerCapture(e.pointerId)
     const p = at(e)
-    drawing = `M${p.x} ${p.y}`
+    // a tap is a dot
+    drawing = `M${p.x} ${p.y} L${p.x} ${p.y}`
     ui.talk?.penDown()
   }
   const move = (e: PointerEvent) => {

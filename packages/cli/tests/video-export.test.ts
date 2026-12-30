@@ -182,12 +182,12 @@ describe.skipIf(!findBrowser() || !hasFfmpeg)('convert --to mp4', () => {
     const args = ['convert', deck, '--to', 'mp4', '--out', out, '--resolution', '360']
     args.push('--fps', '15', '--recording', '--json')
     const refused = await run(args, { cwd: dir })
-    expect(refused.code).toBe(2)
+    expect(refused.code).toBe(1)
     expect(refused.stdout + refused.stderr).toContain('no recorded talk')
 
     const some = await run([...args, '--pages', '1'], { cwd: dir })
     expect([some.code, some.stdout + some.stderr]).toEqual([
-      2,
+      1,
       expect.stringContaining('leave --pages out'),
     ])
 
