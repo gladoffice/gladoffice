@@ -85,6 +85,23 @@ it('a transposition of one staff leaves the part’s other staff', async () => {
   expect(doc.tracks.map((t) => notes[t.id]!.map((e) => e.pitch))).toEqual([[60], [48]])
 })
 
+it('each staff reads its notes in its own written key', async () => {
+  const note = (staff: number, step: string, more = '') =>
+    `<note><pitch><step>${step}</step><octave>4</octave></pitch><duration>4</duration><type>whole</type><staff>${staff}</staff>${more}</note>`
+  const trill = '<notations><ornaments><trill-mark/></ornaments></notations>'
+  const { doc } = await importMusicXml(
+    `<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Two</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><key number="1"><fifths>0</fifths></key><key number="2"><fifths>2</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><transpose number="2"><chromatic>-2</chromatic></transpose></attributes>${note(1, 'E', trill)}<backup><duration>4</duration></backup>${note(2, 'E', trill)}</measure></part></score-partwise>`,
+    { defaultMix: false },
+  )
+  expect(doc.global.key).toBe('C major')
+  const { notes } = doc.sections[0]!.bars[0]!
+  // E to F in C; E to F sharp in D, which sounds D to E
+  expect(doc.tracks.map((t) => [notes[t.id]![0]!.pitch, notes[t.id]![0]!.orn!.upper])).toEqual([
+    [64, 65],
+    [62, 64],
+  ])
+})
+
 it('ABC keeps the clef of the sounding notes', () => {
   const doc = song('C major', -12, [{ pitch: 50, dur: { base: 1 } }])
   expect(exportAbc(doc).text).toContain('clef=bass')

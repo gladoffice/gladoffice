@@ -903,10 +903,11 @@ MusicXML (Open, Import, the assistant's `importScore`, `convert`, MCP) are the s
   by a number of bars and a part of one; a dynamic's words and level share one text ("sempre p").
 - **What the page hides** (`visible` 0) is left out and reported, but for what is heard: a hidden
   tempo or dynamic keeps its sound, a hidden "arco" its words.
-- **Silent notes.** A small note the score does not play is a cue, left out as MusicXML's are; one of
-  full size is kept, plays, and is reported: the model has no silent note.
-- **A staff's own meter** (12/8 beside 4/4) is written as tuplets of the bar's meter, reported. A
-  rit. or accel. goes as far as the file says, else as the MusicXML importer's.
+- **Silent notes.** A small note the score does not play is a cue, left out as MusicXML's are, also
+  beside notes of its chord that sound; one of full size is kept, plays, and is reported: the model has no silent note.
+- **A staff's own meter** (12/8 beside 4/4) is written as tuplets of the bar's meter, reported; it
+  is never the score's, whichever staff is the longest. A rit. or accel. goes as far as the file
+  says, else as the MusicXML importer's, and ends where its line does.
 - **Not read, reported:** glissando lines, "let ring" ties, texts in frames but the title and the
   authors, layout.
 
