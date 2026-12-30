@@ -239,6 +239,7 @@ function pathHandle(path: string): PathHandle {
   return {
     name,
     path,
+    renamed: async (to) => pathHandle(await invoke<string>('rename_file', { path, name: to })),
     async getFile() {
       const bytes = await fileCommand<ArrayBuffer>('read_file', { path })
       return new File([bytes], name, { type: mimeTypeForName(name), lastModified: Date.now() })

@@ -8,6 +8,8 @@ import type { RangeReader } from './write-guard'
 /** Structural subset: browsers without File System Access still compile and run this package. */
 export interface BrowserFileHandle {
   readonly name: string
+  /** the desktop app: the file under this name in its folder, refused where another has it */
+  renamed?(name: string): Promise<BrowserFileHandle>
   getFile(): Promise<File>
   /** Chromium: delete the file */
   remove?(): Promise<void>

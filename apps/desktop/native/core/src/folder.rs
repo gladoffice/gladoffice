@@ -230,6 +230,21 @@ mod unix {
             done(unsafe { libc::renameat(fd, from.as_ptr(), fd, to.as_ptr()) })
         }
 
+        /// `rename` that fails where an entry already has the name, or where the file system
+        /// cannot promise that.
+        pub fn rename_new(&self, from: &OsStr, to: &OsStr) -> io::Result<()> {
+            let (from, to) = (c_name(from)?, c_name(to)?);
+            let fd = self.fd.as_raw_fd();
+            // SAFETY (both): the names are NUL-terminated and alive for the call
+            #[cfg(any(target_os = "linux", target_os = "android"))]
+            let result = unsafe {
+                libc::syscall(libc::SYS_renameat2, fd, from.as_ptr(), fd, to.as_ptr(), libc::RENAME_NOREPLACE) as libc::c_int
+            };
+            #[cfg(any(target_os = "macos", target_os = "ios"))]
+            let result = unsafe { libc::renameatx_np(fd, from.as_ptr(), fd, to.as_ptr(), libc::RENAME_EXCL) };
+            done(result)
+        }
+
         /// A file, a link itself or an empty folder, never what a link leads to.
         pub fn remove(&self, name: &OsStr, folder: bool) -> io::Result<()> {
             let name = c_name(name)?;
@@ -434,6 +449,16 @@ impl Folder {
 
     pub fn rename(&self, from: &OsStr, to: &OsStr) -> io::Result<()> {
         std::fs::rename(self.path.join(from), self.path.join(to))
+    }
+
+    /// `rename` that fails where an entry already has the name.
+    pub fn rename_new(&self, from: &OsStr, to: &OsStr) -> io::Result<()> {
+        use windows::core::PCWSTR;
+        use windows::Win32::Storage::FileSystem::{MoveFileExW, MOVE_FILE_FLAGS};
+        let wide = |name| crate::atomic_save::wide(&self.path.join(name));
+        let (from, to) = (wide(from), wide(to));
+        // SAFETY: both are NUL-terminated UTF-16 buffers that outlive the call
+        unsafe { MoveFileExW(PCWSTR(from.as_ptr()), PCWSTR(to.as_ptr()), MOVE_FILE_FLAGS(0)) }.map_err(io::Error::other)
     }
 
     pub fn remove(&self, name: &OsStr, folder: bool) -> io::Result<()> {

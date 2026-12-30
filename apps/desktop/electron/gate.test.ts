@@ -104,6 +104,7 @@ describe('the IPC gate', () => {
       ['read_file_range', { path: '/a', offset: 0, length: 2 ** 31 }],
       ['read_file_range', { path: '/a', offset: Number.NaN, length: 1 }],
       ['remove_path', { path: '/a', kind: 'symlink' }],
+      ['rename_file', { path: '/a', name: 'n'.repeat(1025) }],
       ['list_dir', { path: '/a', limit: 2 ** 32 }],
       ['git_read', { path: '/a', version: 'v', entries: 'all' }],
       ['git_read', { path: '/a', version: 'v', entries: [1] }],
