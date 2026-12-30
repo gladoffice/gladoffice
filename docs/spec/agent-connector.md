@@ -386,6 +386,20 @@ endpoint again; a silent one is dropped for five minutes`,
   have answered or after 500 ms; the desktop endpoint passes it to its page like other
   client messages. `bridge-host` and the desktop endpoint accept `open_check` from
   socket clients.
+- **Planned, not built: a busy tab is not taken for a closed file.** (decision 2026-12-16: until
+  then a tab that misses the 500 ms counts as not having the file open.)
+  1. After 500 ms with a tab still silent, the extension answers `open_status` with
+     `incomplete: true` and the tabs known so far. It keeps the check, and once the last tab has
+     answered or gone it sends `open_status` with the same `id` again, without the mark; after
+     three more seconds it drops the check. Version 1 ignores unknown properties, so an older
+     connector or extension behaves as today.
+  2. The connector takes an open tab in either answer as today (a write is refused, a read of
+     unsaved changes warned about). An incomplete answer without one makes it wait for the second,
+     at most three seconds, before it writes. Complete answers cost nothing more, and an endpoint
+     that sends nothing at all is treated as now.
+  3. When the second never comes, the write goes on with the warning `open_check_unanswered`,
+     which names the endpoint. Refusing would let one frozen background tab stop every write.
+  4. The desktop endpoint has one page and passes the question on; it needs no change.
 - **The desktop's own file grants are unchanged:** a path from `open_check` or from the
   bridge never becomes a grant ([desktop-file-access.md](desktop-file-access.md)).
 
