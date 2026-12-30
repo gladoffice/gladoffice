@@ -1947,7 +1947,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] Slides: a group is still rewritten whole in the edge cases listed in pptx-mapping.md (untouched members are kept since 776398ccbf); SmartArt edits only as a shape group (c5583dad91) (2026-10-14) — spec: docs/spec/pptx-mapping.md
 - [ ] Docs: Word opening re-encrypted files; altChunk loses colours (2026-10-14). The first is a check in Word itself, by hand. The second: a chunk becomes Markdown on its way in (docs/spec/docs-alt-chunks.md), which has no colours; the reader of pasted web pages keeps them, but gives paragraphs to an editor and not a Word file, so it needs a converter of its own
 - [x] Docs: a person only @mentioned, or given a task, in a deleted comment goes from `people.xml` — done, "Docs save: people a deleted comment only mentioned leave the file"; no corpus file has a mention to test with
-- [ ] Templates: matching by section (the shared search vocabulary, dcdd903725, and responsive website HTML are done) (2026-10-17)
+- [x] Templates: matching by section (the shared search vocabulary, dcdd903725, and responsive website HTML are done) (2026-10-17) — done 2026-12-30: keeping content in a website template puts what was in a band into the band of the same `section` kind (docs/spec/template-semantics.md, Keeping content)
 - [ ] Mobile app: signing, licence notices, backup rules; wording that never mentions browser/CORS; slow writes of large files (2026-10-22) — spec: docs/spec/mobile.md
 - [ ] Mobile app: iOS (needs a Mac); method 2 over the local network (2026-10-17)
 - [ ] `docs/HANDOVER.md`: sections for music, motion, the template site and the bridge (today only a short summary in §1.1) (2026-10-25)

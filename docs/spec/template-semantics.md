@@ -2279,9 +2279,11 @@ on the page, the template keeps none`). Before (2026-11-05) an imported deck's f
     less stays in the notes and is reported as `unplaced`, for the AI to place or name
     (`a design's content goes into a design template; a little overflow is reported, not a page`).
 - **Sections:** a website page is matched as a whole (its page role, else the best
-  fit above); inside it, content fills the slots in reading order, so the first
-  heading and body go to the template's first band. Matching `section` bands by their
-  kind waits for templates that carry them (none does yet).
+  fit above); inside it, what was in a band goes first to the template's band of the same
+  `section` kind, whatever its place on the page (2026-12-30): each item, in reading order,
+  to a free slot of its own or a related role there. Bands of a kind the template does not
+  have, and what their band had no slot for, then fill the free slots in reading order, as
+  does the content of a page without bands.
 - **Preview:** the library's cards show each template as it is, its first page with its
   own sample content (owner decision, 2026-10-31). The preview page opened from an editor
   (owner decision, 2026-12-05: the switch moved there from the Templates panel) has a
@@ -2301,7 +2303,8 @@ on the page, the template keeps none`). Before (2026-11-05) an imported deck's f
   `packages/templates/src/keep-copies.integration.test.ts`,
   `e2e/web/slides-keep-content.spec.ts`, `e2e/web/design-keep-content.spec.ts`):
   `a design keeps its content in a design template`, `a write-in line stays the
-template's design`, `a website page takes the template
+template's design`, `what was in a website band goes to the
+template's band of the same kind`, `a website page takes the template
 page with its own role`, `text with no slot in a design goes to a new page`, `a
 website page grows to hold the text with no slot`, `a fixed page shrinks the text with
 no slot`, the tests of `keep/samples.test.ts` (Samples, Nothing is lost) and, with random

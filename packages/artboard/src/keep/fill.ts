@@ -3,7 +3,7 @@
 // content): each content element takes the place and style of the template element with
 // the same role, collections repeat the template's item design, text that does not fit
 // shrinks, and what finds no slot is reported.
-import type { ElementRole } from '../roles'
+import type { ElementRole, SectionKind } from '../roles'
 import { paragraphProps, setParagraphs, textParagraphs } from '../text/runs'
 import type {
   CanvasElement,
@@ -136,8 +136,8 @@ export function overflowCost(item: ContentItem, { el }: Slot, room: number): num
 }
 
 /**
- * Content into slots: each item, in reading order, takes the first free slot of its best
- * role; with `room` (each text slot's height to fill), a text takes a slot further down
+ * Content into slots: what was in a website band goes first to the template's band of the same
+ * kind; then each item, in reading order, takes the first free slot of its best role; with `room` (each text slot's height to fill), a text takes a slot further down
  * its role chain when that saves it a large shrink. To `keep` a user's elements, each is
  * placed whole or not at all, and no text but the title in a slot half too small for it.
  */
@@ -156,21 +156,22 @@ export function assign(
   const cardsFirst = [...slots].sort((a, b) => Number(!a.card) - Number(!b.card))
   // while the page has a card slot of a role, an entry's text takes no other slot of it
   const cardRoles = new Set(slots.flatMap((s) => (s.card ? [s.role] : [])))
-  const place = (item: ContentItem): boolean => {
+  const place = (item: ContentItem, only?: SectionKind): boolean => {
     const card = item.kind === 'text' && item.card
     if (card) {
       const mates = pairs.filter(([other]) => other.kind === 'text' && other.card === card)
-      if (mates.length) return placeWithMates(item as ContentText, mates)
+      if (mates.length) return placeWithMates(item as ContentText, mates, only)
     }
     const order = card ? cardsFirst : slots
     let best: { slot: Slot; rank: number; cost: number } | null = null
     const related = chainOf(item).length
     for (const [rank, role] of chainOf(item, keep).entries()) {
-      if (best && rank >= related) break
+      if ((best || only) && rank >= related) break
       // a text looks for room in the first free card only: entries fill cards in order
       let first: Box | undefined
       for (const slot of order) {
         if (used.has(slot) || slot.role !== role || !fits(item, slot, keep)) continue
+        if (only && slot.section !== only) continue
         if (entries && !card && slot.card) continue
         if (card && !slot.card && cardRoles.has(role)) continue
         if (first && slot.card && slot.card !== first) continue
@@ -195,7 +196,11 @@ export function assign(
    * the entry already took while another is free; a body whose card has no slot for it
    * joins the entry's first text as a new paragraph, any other text has no slot.
    */
-  function placeWithMates(item: ContentText, mates: Assignment['pairs']): boolean {
+  function placeWithMates(
+    item: ContentText,
+    mates: Assignment['pairs'],
+    only?: SectionKind,
+  ): boolean {
     const chain = chainOf(item, keep)
     const home = mates.find(([, s]) => s.card)?.[1].card
     const free = slots.filter(
@@ -203,6 +208,7 @@ export function assign(
         !used.has(s) &&
         chain.includes(s.role) &&
         fits(item, s) &&
+        (!only || s.section === only) &&
         (home ? s.card === home : !s.card),
     )
     const taken = new Set(mates.map(([, s]) => s.role))
@@ -243,8 +249,9 @@ export function assign(
     ]
     return true
   }
+  const settled = new Set(items.filter((item) => item.section && place(item, item.section)))
   for (const item of items) {
-    if (place(item)) continue
+    if (settled.has(item) || place(item)) continue
     if (item.kind === 'collection' && !keep) {
       for (const part of flatten(item)) if (!place(part)) rest.push(part)
     } else rest.push(item)
