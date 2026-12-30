@@ -9,6 +9,7 @@ import {
   readBasicWorkbook,
 } from '../src/gateway/xlsx-gateway'
 import { sheetCsvToXlsxBuffer } from '../src/glad/csv-import'
+import { mayReferenceSheet } from '../src/glad/save-parts'
 import { renameSheetReferencesInWorksheet } from '../src/glad/sheet-list'
 
 const SHEET = 'xl/worksheets/sheet1.xml'
@@ -70,4 +71,16 @@ it('the snapshot reader decodes formula escapes, so a plan writes them back once
     sheetNamesById,
   )
   expect(await sheetOf(saved.buffer)).toContain(STORED)
+})
+
+it('a part too large to read whole is searched for the escaped name too', async () => {
+  const holds = (xml: string) =>
+    mayReferenceSheet(
+      { containsText: async (_, text) => xml.includes(text) } as never,
+      SHEET,
+      'FY_x0041_',
+    )
+  expect(await holds('<f>FY_x005F_x0041_!B1</f>')).toBe(true)
+  expect(await holds('<c:f>FY_x0041_!B1</c:f>')).toBe(true)
+  expect(await holds('<f>Data!B1</f>')).toBe(false)
 })
