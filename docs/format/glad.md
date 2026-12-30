@@ -335,8 +335,9 @@ Record a talk). Every time in `recording` is ms on the recording's own clock, fr
 
 - `voice`: the speaker, a `media/<16 hex>.weba` (or other audio) entry; absent when none was kept.
 - `slides`: each slide as it came on show, in order of time, a slide as often as it was shown:
-  `{page, at, back?, clicks?, on?}`. `page` is the page id (one no longer in the file is skipped by
-  a reader, the slide before it staying); `back: true` shows it finished; `clicks` are the times its
+  `{page, at, back?, zoom?, clicks?, on?}`. `page` is the page id (one no longer in the file is skipped by
+  a reader, the slide before it staying); `back: true` shows it finished,
+  `zoom: true` zooms it in (a followed zoom) instead of its own transition; `clicks` are the times its
   click builds were played, in order; `on` the clicks on elements that start effects of their own
   (`clickOn`), `{at, id}`.
 - `screens`: when the screen was `black` or `white`: `{at, end, color}`.

@@ -85,7 +85,7 @@ export const NESTED_FIELDS: Readonly<Record<string, string>> = {
   'doc.recording': 'duration ink laser screens slides voice',
   'doc.recording.ink[]': 'at d end gone page',
   'doc.recording.screens[]': 'at color end',
-  'doc.recording.slides[]': 'at back clicks on page',
+  'doc.recording.slides[]': 'at back clicks on page zoom',
   'doc.recording.slides[].on[]': 'at id',
   'doc.sections[]': 'collapsed id name start',
   'doc.show': 'loop',

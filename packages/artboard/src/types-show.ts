@@ -22,6 +22,8 @@ export interface TalkSlide {
   at: number
   /** it was come back to: shown finished */
   back?: true
+  /** a followed zoom brought it: it zoomed in instead of its own transition */
+  zoom?: true
   /** the clicks that played a build of it */
   clicks?: number[]
   /** the clicks on elements that start effects of their own */

@@ -162,7 +162,7 @@ describe('a recorded talk as a video', () => {
 
   it('a build never clicked in is not there', () => {
     const text = createText({ id: 'list', text: 'one\ntwo' })
-    text.animation = fade({ order: 1, byParagraph: true })
+    text.animation = fade({ order: 1, byParagraph: true, sound: 'pop' })
     const video = talkVideo(
       deck([page('a', [box('one', fade()), text, box('last', fade({ order: 2 }))])], {
         duration: 4000,
@@ -171,11 +171,11 @@ describe('a recorded talk as a video', () => {
     )!
     const [one, list, last] = video.pages[0]!.elements
     expect([one!.hidden, list!.hidden, last!.hidden]).toEqual([undefined, undefined, true])
-    // the second paragraph was never clicked in
+    // the second paragraph was never clicked in: not under the next slide's transition either
     const paragraphs = [list!.animation!, ...(list!.animations ?? [])]
-    expect(paragraphs.map((a) => [a.params?.paragraph, a.at])).toEqual([
-      [0, 2000],
-      [1, 4000],
+    expect(paragraphs.map((a) => [a.params?.paragraph, a.at, a.sound])).toEqual([
+      [0, 2000, 'pop'],
+      [1, 1_200_000, undefined],
     ])
   })
 
@@ -241,6 +241,28 @@ describe('a recorded talk as a video', () => {
     expect(opacity(video, 2, second[0]!.id, 40)).toBe(1)
     expect(opacity(video, 2, second[1]!.id, minute)).toBe(0)
     expect(opacity(video, 2, second[1]!.id, 2 * minute + 400)).toBe(1)
+  })
+
+  it('a rest too short for a scene is made longer, not the talk', () => {
+    const lengths = (duration: number) =>
+      talkVideo(deck([page('a')], { duration, slides: [{ page: 'a', at: 0 }] }))!.pages.map(
+        (p) => p.advanceAfter,
+      )
+    expect(lengths(600_100)).toEqual([599_600, 500])
+  })
+
+  it('a slide a zoom brought zooms in instead of its own transition', () => {
+    const push = { transition: { effect: 'push' as const, duration: 500 } }
+    const video = talkVideo(
+      deck([page('a'), page('b', [], push)], {
+        duration: 3000,
+        slides: [
+          { page: 'a', at: 0 },
+          { page: 'b', at: 1000, zoom: true },
+        ],
+      }),
+    )!
+    expect(video.pages[1]!.transition).toEqual({ effect: 'zoom', duration: 700 })
   })
 
   it('a black screen covers the slides while it lasted, over two of them', () => {

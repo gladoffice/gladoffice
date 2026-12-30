@@ -200,11 +200,11 @@ it('presenter view records the same', () => {
   session.close()
   ui.talk = null
   expect(heard).toEqual([
-    ['slide', 'a', false],
+    ['slide', 'a', { back: false, zoom: false }],
     ['click'],
-    ['slide', 'b', false],
+    ['slide', 'b', { back: false, zoom: false }],
     ['fired', 'key'],
-    ['slide', 'a', true],
+    ['slide', 'a', { back: true, zoom: false }],
   ])
 })
 

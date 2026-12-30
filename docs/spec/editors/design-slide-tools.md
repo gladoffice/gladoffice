@@ -406,7 +406,7 @@ the Video editor's work: no second timeline, no talk editor.
 - **Start.** Record… in the Present button's menu, after Presenter view, opens the dialog
   **Record the presentation**: one sentence on what is recorded and where it stays, a
   Presenter view box (left out below 640 px, as the menu's row), and **Record**. Only Record asks for the
-  microphone. The show then starts at the first slide shown; the recording starts with it.
+  microphone. The row is off in Slide Master view, which shows no slides. The show then starts at the first slide shown; the recording starts with it.
   Refused, or without a microphone, nothing starts and the dialog says why.
 - **While it runs** a mark shows a dot, the time and the voice's level: over the slides in Present,
   in the presenter window in presenter view, never in the video. However the show ends, the
@@ -430,7 +430,9 @@ the Video editor's work: no second timeline, no talk editor.
   a dot on custom keyframes, 64 to an element. Slide numbers are written out. A slide shown for
   under half a second (the shortest scene) is skipped, one shown for over ten minutes becomes
   two scenes, and a slide deleted since is covered by the one before it, so the voice keeps its
-  place. As on every video's scene, loops start after the last click's effects.
+  place. As on every video's scene, loops start after the last click's effects; a clip that plays
+  across the ten minutes stops there. In a fly-through a slide's own animations start once the camera
+  has arrived, as in the show.
 - **The dialog with a recording** adds its length and three buttons: **Export video** (the
   Export dialog on `talkVideo(doc)`), **Open as a video** (a new document in the Video editor, where the talk is
   re-timed, cut, captioned and its voice replaced; not over 30 minutes, the longest video

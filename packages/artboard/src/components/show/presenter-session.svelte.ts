@@ -143,7 +143,7 @@ export class PresenterSession {
     this.#effects.quiet()
     clearTimeout(this.#advance)
     this.#appeared = Date.now()
-    ui.talk?.slide(this.page.id, this.show.nav === 'back')
+    ui.talk?.slide(this.page.id, { back: this.show.nav === 'back', zoom: !!this.show.zoomed })
     if (this.show.nav !== 'forward') return
     this.#sounds.play(this.page.transitionSound)
     this.#effects.steps(this.timeline.auto)

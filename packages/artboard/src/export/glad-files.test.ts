@@ -296,6 +296,8 @@ describe('.glad schema 6 files', () => {
     )
     expect(doc.pages[0]!.elements).toHaveLength(1)
     expect(doc).not.toHaveProperty('minor')
+    // also for a caller that asks for no notes, as the CLI's conversions do
+    expect((await readGlad(packageOf(newer))).pages).toHaveLength(1)
     // the same unknown field in a file of this minor is refused
     await expect(readGlad(packageOf({ ...newer, minor: 0 }))).rejects.toThrow('unknown field')
     await expect(readGlad(packageOf({ ...newer, minor: -1 }))).rejects.toThrow('minor is not')

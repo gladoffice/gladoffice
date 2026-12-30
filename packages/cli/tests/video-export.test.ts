@@ -185,6 +185,12 @@ describe.skipIf(!findBrowser() || !hasFfmpeg)('convert --to mp4', () => {
     expect(refused.code).toBe(2)
     expect(refused.stdout + refused.stderr).toContain('no recorded talk')
 
+    const some = await run([...args, '--pages', '1'], { cwd: dir })
+    expect([some.code, some.stdout + some.stderr]).toEqual([
+      2,
+      expect.stringContaining('leave --pages out'),
+    ])
+
     const voice = `data:audio/wav;base64,${readFileSync(join(dir, 'tone.wav')).toString('base64')}`
     const slides = [
       { page: first.id, at: 0 },

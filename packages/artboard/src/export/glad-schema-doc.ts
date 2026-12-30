@@ -463,6 +463,7 @@ export const DOC_VALUES: Record<string, Schema> = {
             page: str,
             at: atLeast0,
             back: { const: true },
+            zoom: { const: true },
             clicks: list(atLeast0),
             on: list(obj({ at: atLeast0, id: str }, ['at', 'id'])),
           },

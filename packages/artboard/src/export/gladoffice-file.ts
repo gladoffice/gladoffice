@@ -947,7 +947,8 @@ export function parseGladModel(raw: unknown, options: GladModelOptions = {}): Ar
   const d = raw as Record<string, unknown>
 
   // a newer minor's fields this version does not know are dropped (glad-strict.ts)
-  if (options.newer) options.notes?.ignored?.push(...dropStrays(d).map(where))
+  const strays = options.newer ? dropStrays(d) : []
+  options.notes?.ignored?.push(...strays.map(where))
   // another schema is refused whole; the model holds only its known fields (glad-strict.ts)
   checkSchemaAndFields(d, fail, where)
   // the fields the writer left out as defaults come back first (glad-defaults.ts)

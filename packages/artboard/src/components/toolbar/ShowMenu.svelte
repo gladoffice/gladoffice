@@ -90,6 +90,7 @@
     class="show-item"
     data-record-talk-open
     data-command="toolbar.top.Record…"
+    disabled={!!editor.masterView}
     onclick={() => {
       close()
       toArrow()

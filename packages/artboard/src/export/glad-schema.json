@@ -3642,6 +3642,9 @@
               "back": {
                 "const": true
               },
+              "zoom": {
+                "const": true
+              },
               "clicks": {
                 "type": "array",
                 "items": {

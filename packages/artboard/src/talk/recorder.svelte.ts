@@ -47,7 +47,7 @@ export class TalkRecorder {
   }
 
   /** a slide comes on show; the first one starts the recording */
-  slide(page: string, back = false) {
+  slide(page: string, how: { back?: boolean; zoom?: boolean } = {}) {
     if (!this.#take && this.#end === null) {
       let take: VoiceTake
       try {
@@ -70,7 +70,10 @@ export class TalkRecorder {
       })
     }
     const at = this.#now
-    if (at !== undefined) this.#slides.push({ page, at, ...(back ? { back } : {}) })
+    if (at !== undefined) {
+      const { back, zoom } = how
+      this.#slides.push({ page, at, ...(back ? { back } : {}), ...(zoom ? { zoom } : {}) })
+    }
   }
   /** a click played a build of the slide */
   click() {

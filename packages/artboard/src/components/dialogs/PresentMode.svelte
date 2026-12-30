@@ -442,7 +442,7 @@
       const p = artboardPlayer(node, timeline, livePieces)
       player = p
       quiet()
-      ui.talk?.slide(page.id, nav === 'back')
+      ui.talk?.slide(page.id, { back: nav === 'back', zoom: zooming })
       shownTimeline = timeline
       clickAt = 0
       fired = []

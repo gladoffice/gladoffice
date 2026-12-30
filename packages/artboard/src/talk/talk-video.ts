@@ -2,7 +2,7 @@
 // A recorded talk as a video document (docs/spec/editors/design-slide-tools.md, Record a
 // talk): a scene for each time a slide was shown, its builds at the times they were clicked,
 // the voice on the Voice lane. The video export draws it and the Video editor edits it.
-import { animationKind, effectsOf, setEffects } from '../animation/effects'
+import { animationKind, effectsOf, MEDIA_EFFECTS, setEffects } from '../animation/effects'
 import { documentSeed } from '../animation/random'
 import { buildTimeline, pageContext, type Step } from '../animation/timeline'
 import { t } from '../i18n'
@@ -17,7 +17,9 @@ import { SCENE_MAX, SCENE_MIN } from '../video/model'
 import { inkShape } from '../utils/ink'
 import { MAX_KEYFRAMES } from '../animation/effects/keyframes'
 import { INK, LASER, LASER_OPACITY, inkWidth, laserRadius } from '../components/show/ink-look'
-import { firedSteps } from '../components/show/stage'
+import { firedSteps, ZOOM_MS } from '../components/show/stage'
+import { flyThroughMove, stopOf, videoFlyThrough } from '../export/video/fly-through-frames'
+import { slidesOf } from '../fly-through/slides'
 
 /** a slide on show from `from` to `to`, ms on the recording's clock */
 interface Visit {
@@ -54,8 +56,16 @@ interface Played {
   at?: number
 }
 
-/** every step of a slide's timeline in the order the talk played them, then the others */
-function playedSteps(doc: ArtboardDocument, page: Page, { slide, from }: Visit): Played[] {
+/**
+ * every step of a slide's timeline in the order the talk played them, then the others; its
+ * automatic ones began once the fly-through's camera had arrived, `travel` ms after the slide
+ */
+function playedSteps(
+  doc: ArtboardDocument,
+  page: Page,
+  { slide, from }: Visit,
+  travel: number,
+): Played[] {
   const timeline = buildTimeline(page, { ...pageContext(doc, page), triggers: true })
   const out: Played[] = []
   const play = (steps: Step[], start: number | undefined) => {
@@ -68,7 +78,7 @@ function playedSteps(doc: ArtboardDocument, page: Page, { slide, from }: Visit):
   }
   // a slide come back to stands as at its end
   const ended = slide.back ? -Infinity : undefined
-  play(timeline.auto, ended ?? from)
+  play(timeline.auto, ended ?? from + travel)
   timeline.clicks.forEach((steps, k) => play(steps, ended ?? slide.clicks?.[k]))
   const fired = slide.on?.map((o) => o.id) ?? []
   const run = new Set<Step[]>()
@@ -82,7 +92,8 @@ function playedSteps(doc: ArtboardDocument, page: Page, { slide, from }: Visit):
   return out.sort((a, b) => (a.at ?? Infinity) - (b.at ?? Infinity) || 0)
 }
 
-const MEDIA = new Set(['play', 'pause', 'stop'])
+/** past every scene's end, also while the next one's transition still shows this one */
+const NEVER = 2 * SCENE_MAX
 
 /** `page` (a copy, changed in place) as it was from `start` to `end` of the talk */
 function animate(page: Page, steps: Played[], start: number, end: number): void {
@@ -101,11 +112,11 @@ function animate(page: Page, steps: Played[], start: number, end: number): void 
       (p) => p.step.paragraph !== undefined && !shown.has(p.step.paragraph) && waits(p),
     )
     const kept = effects.filter((a) => a.trigger === 'loop')
-    for (const { step, at = end } of [...played, ...(played.length ? later : [])]) {
+    for (const { step, at = start + NEVER } of [...played, ...(played.length ? later : [])]) {
       const { clickOn: _on, sync: _sync, byParagraph: _by, sound, ...a } = effects[step.index ?? 0]!
       const over = at < start
       // a clip played before is not played again
-      if (over && MEDIA.has(a.effect)) continue
+      if (over && MEDIA_EFFECTS.includes(a.effect)) continue
       const out: ElementAnimation = {
         ...a,
         trigger: 'auto',
@@ -113,14 +124,14 @@ function animate(page: Page, steps: Played[], start: number, end: number): void 
         delay: 0,
         at: over ? 0 : Math.round(at - start),
         // what was over before the scene stands from its first frame
-        ...(over ? { duration: 1 } : sound ? { sound } : {}),
+        ...(over ? { duration: 1 } : sound && at < end ? { sound } : {}),
       }
       if (el.type === 'text' && step.paragraph !== undefined)
         out.params = { ...a.params, paragraph: step.paragraph }
       kept.push(out)
     }
     // a clip plays by itself in a video, and only when started in a show
-    if (el.type === 'media' && !kept.some((a) => MEDIA.has(a.effect)))
+    if (el.type === 'media' && !kept.some((a) => MEDIA_EFFECTS.includes(a.effect)))
       kept.push({ effect: 'pause', trigger: 'auto', order: order++, delay: 0, duration: 0, at: 0 })
     setEffects(el, kept)
   })
@@ -195,7 +206,8 @@ function laserDots(
   const dots: CanvasElement[] = []
   for (const trail of talk.laser ?? []) {
     // pointed at a slide this scene only covers
-    if (talk.slides.findLast((s) => s.at <= trail[0]![0])?.page !== id) continue
+    const on = talk.slides.filter((s) => s.at <= trail[0]![0]).at(-1)
+    if (on?.page !== id) continue
     const seen = trail.filter(([at]) => at >= start && at <= end)
     for (let k = 0; k + 1 < seen.length; k += MAX_KEYFRAMES - 1) {
       const points = seen.slice(k, k + MAX_KEYFRAMES)
@@ -244,11 +256,21 @@ export function talkVideo(source: ArtboardDocument): ArtboardDocument | null {
   const pages: Page[] = []
   const used = new Set<string>()
   const stops = { ...source.flyThrough?.stops }
+  const camera = videoFlyThrough(source)
+  const flies = camera && slidesOf(camera.flyThrough) !== 'flat' ? camera : null
+  let before: Page | undefined
   for (const visit of shown) {
     const from = source.pages[visit.index]!
-    const steps = playedSteps(source, from, visit)
-    for (let start = visit.from; start < visit.to; start += SCENE_MAX) {
-      const end = Math.min(visit.to, start + SCENE_MAX)
+    const move =
+      flies && before
+        ? flyThroughMove(flies, stopOf(flies, before.id), stopOf(flies, from.id), Infinity)
+        : undefined
+    before = from
+    const steps = playedSteps(source, from, visit, move?.duration ?? 0)
+    for (let start = visit.from, end; start < visit.to; start = end) {
+      end = Math.min(visit.to, start + SCENE_MAX)
+      // the rest must be long enough for a scene
+      if (visit.to - end < SCENE_MIN && end < visit.to) end = visit.to - SCENE_MIN
       let page: Page = JSON.parse(JSON.stringify(from))
       animate(page, steps, start, end)
       page.elements = numbered(page.elements, visit.index + 1)
@@ -262,7 +284,7 @@ export function talkVideo(source: ArtboardDocument): ArtboardDocument | null {
       if (visit.slide.back || start > visit.from) {
         delete page.transition
         delete page.transitionSound
-      }
+      } else if (visit.slide.zoom) page.transition = { effect: 'zoom', duration: ZOOM_MS }
       // a slide shown again is a scene of its own, at the same stop of a fly-through
       if (used.has(from.id)) {
         page = clonePageWithNewIds(page)

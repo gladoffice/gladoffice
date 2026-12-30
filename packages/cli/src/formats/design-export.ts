@@ -40,6 +40,8 @@ interface MotionOptions {
   quality?: VideoQuality
   sound: boolean
   captions: boolean
+  /** the deck's recorded talk (design-page-video.ts) */
+  recording?: boolean
   runCode?: boolean
 }
 
@@ -138,6 +140,8 @@ export async function convertMotion(
   ctx: CommandContext,
 ): Promise<{ bytes: Uint8Array; output: string; detail: Record<string, unknown> }> {
   const opts = motionOptions(format, args)
+  if (opts.recording && flagString(args, 'pages'))
+    throw usage('--recording plays the slides the talk showed, not --pages', 'leave --pages out')
   if (opts.recording && !(await openDesign(input)).recording)
     throw usage('--recording: this presentation has no recorded talk', 'leave --recording out')
   const dir = dirname(output)
