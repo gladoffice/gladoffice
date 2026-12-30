@@ -40,6 +40,8 @@ export const lazyParts = {
   // a selected map's panel and the map code and data it loads (docs/spec/map-element.md, 4)
   mapControls: lazyPart(() => import('../map/MapControls.svelte')),
   showMenu: lazyPart(() => import('./toolbar/ShowMenu.svelte')),
+  // the notes of a timeline's segments, in the speaker notes
+  segmentNotes: lazyPart(() => import('./panels/SegmentNotes.svelte')),
   // a folded page's fold lines, safe boxes and panel names (docs/spec/leaflets.md, Editor)
   fold: lazyPart(() => import('./canvas/FoldLayer.svelte')),
   // the bars of a mode: Slide Master view, Find, the pen, Annotate
