@@ -497,6 +497,65 @@ async function exportPng(page: Page, frame: FrameLocator, testInfo: TestInfo, na
   return readFileSync(path)
 }
 
+test('a pattern in a placed SVG stays sharp when the canvas zooms in', async ({ page }) => {
+  await page.goto('/')
+  const drawing = (body: string) =>
+    svgDataUrl(
+      Buffer.from(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><rect width="60" height="60" fill="${WHITE}"/>${body}</svg>`,
+      ),
+    )
+  const cross = '<path d="M0 0L10 10M10 0L0 10" stroke="#000" stroke-width="1"/>'
+  const crosses = Array.from(
+    { length: 36 },
+    (_, i) => `<g transform="translate(${(i % 6) * 10} ${Math.floor(i / 6) * 10})">${cross}</g>`,
+  )
+  // the same crosses twice, side by side in the page's middle: as a pattern, and drawn out
+  const doc = createDocument({ name: 'Pattern', width: 1600, height: 1600 })
+  const at = { naturalAspect: 1, y: 750, width: 100, height: 100 }
+  doc.pages[0]!.elements = [
+    createImage({
+      ...at,
+      id: 'pattern',
+      x: 700,
+      src: drawing(
+        `<defs><pattern id="p" width="10" height="10" patternUnits="userSpaceOnUse">${cross}</pattern></defs><rect width="60" height="60" fill="url(#p)"/>`,
+      ),
+    }),
+    createImage({ ...at, id: 'drawn', x: 800, src: drawing(crosses.join('')) }),
+  ]
+  const { frame } = await openDesign(page, doc, 'pattern')
+  const picture = (id: string) => frame.locator(`.artboard-page-shell [data-el-id="${id}"] img`)
+  await expect(picture('pattern')).toBeVisible()
+  const width = async () => (await picture('pattern').boundingBox())!.width
+  const zoomIn = frame.locator('[data-command="zoom.in"]')
+  while ((await width()) < 350) {
+    const before = await width()
+    await zoomIn.click()
+    await expect.poll(width).toBeGreaterThan(before)
+  }
+  /** the share of half-dark pixels, the edges, in 100 px of the picture beside the middle */
+  const edges = async (id: string, side: -1 | 1) => {
+    const box = (await picture(id).boundingBox())!
+    const x = side < 0 ? box.x + box.width - 150 : box.x + 50
+    const clip = { x, y: box.y + box.height / 2 - 50, width: 100, height: 100 }
+    const png = (await page.screenshot({ clip })).toString('base64')
+    return page.evaluate(async (b64) => {
+      const image = new Image()
+      image.src = `data:image/png;base64,${b64}`
+      await image.decode()
+      const canvas = new OffscreenCanvas(image.width, image.height)
+      const ctx = canvas.getContext('2d')!
+      ctx.drawImage(image, 0, 0)
+      const { data } = ctx.getImageData(0, 0, image.width, image.height)
+      return data.filter((v, i) => i % 4 === 0 && v > 25 && v < 230).length / (data.length / 4)
+    }, png)
+  }
+  const drawn = await edges('drawn', 1)
+  expect(drawn).toBeGreaterThan(0)
+  await expect.poll(() => edges('pattern', -1)).toBeLessThan(drawn * 2)
+})
+
 test('a text artwork placed in a design exports to PNG in its own font', async ({
   page,
 }, testInfo) => {

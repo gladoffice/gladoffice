@@ -3,7 +3,7 @@
 // A slot for the user's material on the canvas and in pictures of the page
 // (docs/spec/video.md, 11, Slots).
 import { flushSync, mount, unmount } from 'svelte'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { embedLiveContext } from '../../embed/preview.svelte'
 import { SLOT_HINTS, STILL } from '../../media/playing.svelte'
 import type { ImageElement } from '../../types'
@@ -23,6 +23,50 @@ function draw(el: ImageElement, context?: Map<unknown, unknown>) {
   flushSync()
   return target
 }
+
+describe('patterns in placed artwork', () => {
+  const svg = (body: string) =>
+    `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9">${body}</svg>`)}`
+  const tiled = svg('<defs><pattern id="p" width="3" height="3"/></defs>')
+  const picture = (src: string) => createImage({ src, width: 80, height: 40, flipH: true })
+  const layout = (target: Element) => {
+    const { width, height, left, top, transform } = target.querySelector('img')!.style
+    return [width, height, left, top, transform]
+  }
+  const unzoomed = ['80px', '40px', '0px', '0px', 'scale(-1, 1)']
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    editor.zoom = 1
+  })
+  const browser = (userAgent: string) =>
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent)
+
+  it('in WebKit a picture with a pattern is laid out at the zoomed size', () => {
+    browser('Mozilla/5.0 AppleWebKit/605.1.15 Version/26.5 Safari/605.1.15')
+    editor.zoom = 4
+    const canvas = embedLiveContext('canvas')
+    // scaled back about its centre, it stands where it stood
+    expect(layout(draw(picture(tiled), canvas))).toEqual([
+      '320px',
+      '160px',
+      '-120px',
+      '-60px',
+      'scale(-0.25, 0.25)',
+    ])
+    expect(layout(draw(picture(svg('<path d="M0 0h9"/>')), canvas))).toEqual(unzoomed)
+    // a picture of the page is no zoomed canvas
+    expect(layout(draw(picture(tiled), new Map<unknown, unknown>([[STILL, true]])))).toEqual(
+      unzoomed,
+    )
+  })
+
+  it('in Chromium a picture with a pattern keeps its layout at every zoom', () => {
+    browser('Mozilla/5.0 AppleWebKit/537.36 Chrome/150.0.0.0 Safari/537.36')
+    editor.zoom = 4
+    expect(layout(draw(picture(tiled), embedLiveContext('canvas')))).toEqual(unzoomed)
+  })
+})
 
 describe('slots', () => {
   it('a slot shows its label only on the editing canvas', () => {

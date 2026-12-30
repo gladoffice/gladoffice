@@ -78,6 +78,10 @@ export function svgArtworkOf(src: string): { animated: boolean; sampled: boolean
   return { animated: ANIMATION.test(text), sampled: text.includes(EDITOR_NS) }
 }
 
+/** whether an SVG picture draws with a `<pattern>` */
+export const hasPattern = (src: string): boolean =>
+  /<(?:[\w-]+:)?pattern[\s>]/.test(svgText(src) ?? '')
+
 /**
  * An animated SVG picture without its animation: the SMIL elements removed and a closing
  * rule that stops every CSS animation. Any other picture comes back as it is.
