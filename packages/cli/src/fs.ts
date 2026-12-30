@@ -6,8 +6,6 @@ import { homedir } from 'node:os'
 import {
   chmodSync,
   closeSync,
-  constants,
-  copyFileSync,
   existsSync,
   fsyncSync,
   linkSync,
@@ -355,7 +353,7 @@ export function writeOutput(
       // read, and deleted since: not made anew
       assertUnchanged(realizedPath(abs))
       createNew(tmp, asked, existing ?? (() => outputExists(asked)))
-      rmSync(tmp)
+      rmSync(tmp, { force: true })
     } else replaceWith(tmp, abs, mode)
   } catch (err) {
     rmSync(tmp, { force: true })
@@ -388,18 +386,14 @@ function createNew(tmp: string, abs: string, existing: () => Error): void {
       linkSync(tmp, abs)
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code === 'EEXIST') throw err
-      // a file system without hard links (FAT, some network shares): an exclusive copy
-      copyFileSync(tmp, abs, constants.COPYFILE_EXCL)
-      // other bytes than the temporary file's, which were synced; Windows syncs only a file
-      // open for writing
-      const fd = openSync(abs, 'r+')
+      // a file system without hard links (FAT, some network shares): an empty file takes the
+      // name, then the whole one its place; a copy cut short would leave a partial document
+      closeSync(openSync(abs, 'wx'))
       try {
-        syncFile(fd)
+        replaceWith(tmp, abs, undefined)
       } catch (failed) {
         rmSync(abs, { force: true })
         throw failed
-      } finally {
-        closeSync(fd)
       }
     }
   } catch (err) {

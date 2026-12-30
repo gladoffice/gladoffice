@@ -505,6 +505,12 @@ required parameter is the invalid_argument envelope`, `packages/cli/tests/mcp-pa
   gets `output_exists` and the first file stays. Test in
   `packages/cli/tests/write-scope.test.ts`:
   - `of two concurrent creators of one file, one writes it and the other is refused`
+
+  On a file system without hard links (FAT, some network shares) an empty file takes the name
+  and the whole one replaces it, so a command cut short never leaves part of a document there
+  (`a new output on a volume without hard links appears whole, or not at all`,
+  `packages/cli/tests/fs-atomic.test.ts`).
+
 - **A folder that refuses the write.** An output, or a folder made for it, that the system
   refuses (read-only folder or drive, no permission) fails with `not_writable` (exit 2), naming
   the file asked for (`an output in a read-only folder is refused by its own name, not a temporary
