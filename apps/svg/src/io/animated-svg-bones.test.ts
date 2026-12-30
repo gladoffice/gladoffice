@@ -9,7 +9,7 @@ import {
   TooManyFramesError,
   unbindMatrix,
 } from '../bones/bake'
-import { bone, boneTrack, group, makeProject, rect } from '../bones/testing'
+import { bone, boneTrack, group, makeProject, rect, stretchedArm } from '../bones/testing'
 import { displayProjectAt } from '../engine/apply'
 import { createGroup, createPath, createRect } from '../model/factories'
 import { applyMatrix, getNodeWorldMatrix, multiplyMatrices } from '../model/geometry'
@@ -42,7 +42,7 @@ function track(
  * Every frame of the exported CSS (groups, wrappers and bones, as played) draws `ids` where
  * the editor does.
  */
-function expectFramesDrawn(project: Project, ids: string[]): void {
+function expectFramesDrawn(project: Project, ids: string[], within = 1e-3): void {
   const svg = exportAnimatedSvg(project, { loop: true })
   const document = new DOMParser().parseFromString(svg, 'image/svg+xml')
   const css = readBoneCss(svg)
@@ -66,11 +66,17 @@ function expectFramesDrawn(project: Project, ids: string[]): void {
         expect(
           Math.hypot(actual.x - wanted.x, actual.y - wanted.y),
           `${id} at ${time} ms`,
-        ).toBeLessThan(1e-3)
+        ).toBeLessThan(within)
       }
     }
   }
 }
+
+it('animated SVG stretches a part round its bone and moves the child bones with it', () => {
+  expectFramesDrawn(stretchedArm(), ['sleeve', 'cuff'])
+  // its own x and its parent's stretch at once: baked
+  expectFramesDrawn(stretchedArm(), ['glove'], PART_ERROR)
+})
 
 /** A document without bones, using every kind of animated property the exporter writes. */
 function boneless(): Project {

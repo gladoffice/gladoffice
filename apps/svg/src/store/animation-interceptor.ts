@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { fkPoseAt, ikBoneIds, partMatrices } from '../bones/pose'
+import { BONE_PROPERTIES, fkPoseAt, ikBoneIds, partMatrices, stretchOf } from '../bones/pose'
 import type { BoneLocal, PosePatch } from '../bones/types'
 import { nodeWithMatrix, nodeWithOverrides, sampledProjectAt } from '../engine/apply'
 import { sampleProject } from '../engine/sample'
@@ -116,15 +116,16 @@ function boneAwareCommand(
   const driven = ikBoneIds(project).has(boneId)
   const writes: KeyframeWrite[] = []
   const preview: Partial<BoneLocal> = {}
-  for (const property of ['x', 'y', 'rotation'] as const) {
+  for (const property of BONE_PROPERTIES) {
     const value = change.values[property]
-    if (typeof value !== 'number' || !Number.isFinite(value) || value === shown[property]) continue
+    const before = property === 'scaleX' ? stretchOf(shown) : shown[property]
+    if (typeof value !== 'number' || !Number.isFinite(value) || value === before) continue
     // A rotation solved by IK cannot be keyed or previewed: the target drives it.
     if (property === 'rotation' && driven) continue
     if (hasTrack(project, { boneId }, property))
       writes.push({ target: { boneId }, property, value })
     else if (autoKey)
-      writes.push(...startKey({ boneId }, property, shown[property], currentTime), {
+      writes.push(...startKey({ boneId }, property, before, currentTime), {
         target: { boneId },
         property,
         value,

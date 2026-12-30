@@ -212,14 +212,16 @@ const STEPS_BY_WEIGHT: [number, Step][] = [
     (rng, project) => {
       const id = rng.pick(boneIds(project))
       if (!id) return null
-      const property = rng.pick(['x', 'y', 'rotation'] as const)! as AnimatableProperty
+      const property = rng.pick(['x', 'y', 'rotation', 'scaleX'] as const)! as AnimatableProperty
       const frame = 1000 / project.fps
       const time = Math.round(rng.between(0, project.duration) / frame) * frame
       const bone = project.bones![id]!
       const value =
         property === 'rotation'
           ? bone.rotation + rng.between(-180, 180)
-          : bone[property as 'x' | 'y'] + rng.between(-50, 50)
+          : property === 'scaleX'
+            ? rng.between(0.4, 2)
+            : bone[property as 'x' | 'y'] + rng.between(-50, 50)
       return SetKeyframeCommand({ boneId: id }, property, time, value)
     },
   ],

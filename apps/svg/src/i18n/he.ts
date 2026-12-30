@@ -636,6 +636,10 @@ export default {
   'bones.poseNotSaved': 'פריים מפתח אוטומטי כבוי: התנוחה הזו לא תישמר.',
   'bones.treeLabel': 'עץ עצמות',
   'bones.empty': 'עדיין אין עצמות. במצב עיצוב, בחר בכלי עצם (B) וגרור ממפרק אל קצה.',
+  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRigHint':
+    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
+  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
   'bones.kind': 'עצם',
   'bones.section': 'עצם',
   'bones.name': 'שם העצם',

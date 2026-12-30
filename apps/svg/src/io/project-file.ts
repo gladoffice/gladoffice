@@ -97,7 +97,7 @@ const ANIMATABLE_PROPERTIES = new Set([
   'ikMix',
   'ikBend',
 ])
-const BONE_PROPERTIES = new Set(['x', 'y', 'rotation'])
+const BONE_PROPERTIES = new Set(['x', 'y', 'rotation', 'scaleX'])
 const IK_PROPERTIES = new Set(['ikMix', 'ikBend'])
 const EASING_PRESETS = new Set([
   'easeInQuad',

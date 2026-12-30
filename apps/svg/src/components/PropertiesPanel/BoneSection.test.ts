@@ -115,6 +115,35 @@ describe('bone properties', () => {
     expect(editor.timeline.expandedBoneIds).toContain('arm')
   })
 
+  it('Scale X stretches a bone in Animate mode only, keyed as its other values', () => {
+    const { editor, view } = setup(rig())
+    editor.selection.selectBone('arm')
+    flushSync()
+    expect(view.queryByRole('spinbutton', { name: 'Scale X' })).toBeNull()
+    enterMode(editor, 'animate')
+    editor.timeline.autoKey = true
+    editor.playback.seek(500)
+    flushSync()
+    const field = number(view, 'Scale X')
+    expect(field.value).toBe('1')
+    fireEvent.focus(field)
+    field.value = '1.5'
+    fireEvent.input(field)
+    fireEvent.blur(field)
+    flushSync()
+    const track = editor.document.project.tracks.find((item) => item.boneId === 'arm')!
+    expect(track.property).toBe('scaleX')
+    expect(track.keyframes).toMatchObject([
+      { time: 0, value: 1 },
+      { time: 500, value: 1.5 },
+    ])
+    // the hand hangs from the arm's tip
+    expect(editor.displayedBones.find((item) => item.id === 'hand')!.origin.x).toBeCloseTo(220)
+    expect(editor.displayedBones.find((item) => item.id === 'arm')!.tip.x).toBeCloseTo(220)
+    editor.document.undo()
+    expect(editor.document.project.tracks).toEqual([])
+  })
+
   it('adds IK in Design mode, with One bone, and flips the bend', () => {
     const { editor, view } = setup(rig())
     editor.selection.selectBone('hand')

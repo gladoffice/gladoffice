@@ -665,6 +665,10 @@ export default {
   'bones.treeLabel': 'बोन ट्री',
   'bones.empty':
     'अभी कोई बोन नहीं। डिज़ाइन मोड में बोन टूल (B) चुनें और जोड़ से सिरे तक ड्रैग करें।',
+  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRigHint':
+    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
+  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
   'bones.kind': 'बोन',
   'bones.section': 'बोन',
   'bones.name': 'बोन का नाम',

@@ -85,7 +85,7 @@ interface AnimTrack {
   node tracks. Rotation interpolates as a plain number, so 350° to 370° turns 20° and
   several turns are possible.
 - A bone's local matrix is `translate(x, y) · rotate(rotation)`; its world matrix is its
-  parent's world matrix times its local one. Bones have no scale in this version.
+  parent's world matrix times its local one (a stretched parent: Stretch, below).
 - **Binding.** A part (any node, a group too) with `boneId` is drawn with one more matrix
   in front of its own: `D = W(t) · W(setup)⁻¹`, where `W` is the bone's world matrix now
   and in the setup pose. A part inside a group takes `P⁻¹ · D · P` (`P`: the world matrix of
@@ -167,6 +167,27 @@ interface AnimTrack {
   solve IK, world matrices, part matrices; `ik.ts`: the solver; `matrix.ts` if the editor
   has no 2D matrix helper yet), with no DOM and no Svelte, so the canvas, every exporter
   and the tests use the same numbers.
+
+### Stretch (Beta)
+
+A bone may be stretched along its own x axis over time: squash and stretch, and the scale
+DragonBones gives its bones. Only a track holds it (property `scaleX` of a bone, 1: as
+drawn, at least 0.01); the setup pose has none, since there the drawing itself is changed.
+
+- The bone's parts are drawn with `D = W(t) · S(t) · W(setup)⁻¹`, `S = scale(s, 1)`.
+- A child bone takes no stretch. It keeps its place on the stretched bone: its `x` counts
+  `s` times, its `y`, its turn and its own parts stay (`placedPose`). So a forearm stays at
+  the elbow of a stretched upper arm, and is not stretched.
+- IK solves the limb with its stretched lengths (it reaches farther) and turns it as before; it
+  never stretches a limb by itself.
+- **Editing:** Animate mode's Properties of a bone show **Scale X** with its keyframe button;
+  the timeline has its row, the curve editor its curve. No canvas handle.
+- **Export:** the animated SVG writes the stretch on one more `<g>` inside the bone's own, round
+  the part only, and Lottie on a null layer between the bone's and the part's; a child's `x`
+  keys are the parent's stretch keys times its `x`, with their easing. A child whose own `x` is
+  keyed too is baked per frame with the bones of IK chains. No runtime.
+- The track is additive: an older version drops it with its warning and opens the rest.
+- Agents: `setKeys {bone, property: "scaleX"}`; `svg_read` with a time lists `scaleX`.
 
 ## Editing
 
@@ -257,6 +278,35 @@ interface AnimTrack {
   change so the animation keeps its shape.
 - Undo and redo cover every bone command. Copying parts to another document drops their
   `boneId`. Deleting a part leaves the bone.
+
+## Rig by layer names (Beta)
+
+A person drawn anywhere gets the standard humanoid rig in one step when its layers are named
+for the rig's bones (svg-asset-library.md, 6): the bones, the attached parts, the arms' and
+legs' IK, and with them the motion library. `apps/svg/src/library/auto-rig.ts` finds the
+joints and hands them to `rigAsset`, which opens the library's own assets.
+
+- **Names:** a layer of any kind named `chest`, `head`, `upper-arm-l`, `forearm-l`,
+  `thigh-l`, `shin-l`, `foot-l` and the same with `-r` (the person's right side); `hand-l`,
+  `hand-r`, `hips`, `spine` and `neck` when drawn apart. Case, spaces, underscores and dots do
+  not matter, and `left` and `right` are `l` and `r`. Several layers may carry one name. A part
+  may lie inside another (a forearm in its upper arm's group): then the layers around it are
+  attached one by one and the group is not, so the draw order stays and nothing moves twice.
+- **Joints** come from the parts' boxes: a joint is the middle of two neighbours' overlap (or
+  of the gap between them), the far end of a limb's first and last part lies across its middle
+  from the joint it has. The hips lie between the hip joints, the waist and the ribcage at a
+  fifth and a half of the way to the neck. A knee or elbow off the limb's line by less than an
+  eighth of its length, and to the wrong side, goes onto the line, so that the rig chooses the bend:
+  boxes tell no more. Nothing drawn moves; a joint is put right by dragging it with Alt.
+- **View:** `side` when both feet point the same way from their shins, else `front`; it chooses
+  the motions offered. Motions are made for a side view facing right.
+- **Where:** the empty Bones panel shows **Rig by layer names** when three or more layers have
+  such names; a needed layer that is missing is named in a toast. The op `autoRig {view?}`
+  (assistant, CLI, MCP) refuses likewise, refuses a drawing with bones, and warns
+  (`faces_left`) of a side view facing left. `svg_read`'s `hint` offers it when the names fit.
+- **Not done:** animals (`quadruped-v1`), other tools' names for the same parts, and mirroring a
+  person who faces left.
+- Tests: `library/auto-rig.test.ts`; `the Bones panel rigs a drawing by its layers' names`.
 
 ## Rendering and playback
 
@@ -583,9 +633,49 @@ sessions per rig, `GLADOFFICE_BONES_FUZZ=long` many long ones.
 
 ## Limits of this version
 
-No mesh deformation or weights, no bone scale or shear, no IK stretch, no keyed IK
+No mesh deformation or weights, no bone scale across the bone or in the setup pose, no shear, no IK stretch, no keyed IK
 softness, no IK chains longer than two bones, no constraints other than IK, no skins, no events, no importer for
 other skeleton formats.
+
+## Mesh skinning (a design, not built)
+
+A part that bends over several bones: a sleeve over an elbow, a tail, hair. Size budget: 900
+lines with tests, in the order below; each step is of use alone.
+
+- **What bends:** a path, by its own points; no triangle mesh is laid over it, and pictures,
+  text and groups do not bend. A shape is turned into a path first (Convert to path). A long
+  line needs points to bend at: attaching adds none, the brush offers **Add points** (each
+  segment halved, the drawing unchanged).
+- **Model:** `PathNode.skin?: { bones: BoneId[]; weights: number[][] }`, one row per anchor in
+  the order of `d`, one share per bone, at most four above 0, a sum of 1. A path has a skin or
+  a `boneId`, never both. An additive field: an older version drops it and shows the path at
+  rest. A row count that does not fit `d` drops the skin on reading.
+- **Drawing:** an anchor's place is `Σ wᵢ · Dᵢ · p`, `Dᵢ` the matrix of `stretchedMatrices` and
+  `partMatrix` for that bone, in the path's own space. Its handles use the anchor's weights, so
+  a smooth point stays smooth. Linear blending thins a joint turned past about 100°; no dual
+  quaternions, a joint is drawn overlapping instead.
+- **With a `pathD` track:** the track gives `p`, the skin moves it. An edit of points in Animate
+  mode writes `pathD` through the inverse of the anchor's blended matrix; adding or deleting a
+  point splits or drops its row, in `engine/path-edit.ts` with the point itself.
+- **Automatic weights:** attaching a path to two or more bones (Properties › Bone takes
+  several) weighs each anchor by `1 / d⁴`, `d` its distance from the bone's segment, the four
+  nearest kept, below 0.02 dropped. Only the chosen bones take part, so an arm by the body does
+  not take the body along.
+- **Brush:** a tool in the Bones panel, Design mode, for one bone at a time: points coloured by
+  its share, painting raises it (Alt lowers), the other shares scale to keep the sum. The size
+  is in screen pixels. One stroke is one undo step. A selected point's shares are number fields
+  too, which is also the way without a pointer.
+- **Exports, no runtime:** the deformed path is baked per frame as path keys, thinned while
+  every anchor and handle stays within the part error (0.2 px), and written as a `pathD`
+  track is today: an `<animate>` of `d` in the animated SVG, `ks` keys in Lottie. The part is
+  not inside a bone's wrapper. 200 points over 300 frames are about 1 MB before thinning: past
+  5 MB of path keys the export warns.
+- **Agents:** `setSkin {id, bones}` (automatic weights) and `setSkinWeights {id, points,
+bone, weight}`; `svg_read` names the bones, the weights only for one layer asked for by id.
+- **Order:** model, drawing and automatic weights; exports; ops; the brush last.
+- **To be settled when it starts:** whether the rig of a library asset may carry skins
+  (svg-asset-library.md, 6), and the DragonBones meshes, which are triangles over a picture and
+  do not fit this model.
 
 ## Acceptance
 
@@ -593,6 +683,11 @@ Unit tests in `apps/svg/src/bones/*.test.ts` and beside the commands, exporters 
 components they cover; E2E `e2e/web/svg-bones.spec.ts`:
 
 - `a child bone's world matrix is its parents' chain`
+- `a stretched bone stretches its own parts along its axis; a child moves with the tip, unstretched`
+- `IK solves a limb with its stretched lengths`
+- `animated SVG stretches a part round its bone and moves the child bones with it`
+- `Lottie stretches a part on a layer of its own below the bone`
+- `Scale X stretches a bone in Animate mode only, keyed as its other values`
 - `a part attached in the setup pose does not move, and follows its bone's rotation about the pivot`
 - `a part inside a group follows its bone in artboard space`
 - `two-bone IK reaches a target in range with either bend`

@@ -684,6 +684,10 @@ export default {
   'bones.treeLabel': 'Arborescence des os',
   'bones.empty':
     'Aucun os pour le moment. En mode Design, choisissez l’outil Os (B) et faites glisser d’une articulation vers une extrémité.',
+  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRigHint':
+    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
+  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
   'bones.kind': 'Os',
   'bones.section': 'Os',
   'bones.name': 'Nom de l’os',

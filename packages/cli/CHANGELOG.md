@@ -65,6 +65,8 @@
 
 ### Added
 
+- `svg apply` (MCP `svg_apply`): `autoRig` gives a drawn person whose layers are named for the standard rig its bones, IK and motions; `svg read` hints at it when the names fit.
+- `svg apply` (MCP `svg_apply`): `setKeys` keys a bone's `scaleX`, its stretch along its own axis; `svg read --time` lists it.
 - SmartArt diagrams (docs/spec/smartart.md): `design apply` `addSmartArt` takes `levels` and ten layouts (`basic-list`, `vertical-bullet-list`, `basic-process`, `chevron-process`, `basic-cycle`, `org-chart`, `basic-pyramid`, `basic-matrix`, `basic-venn`, `radial`; `vertical-list` still works as the former name of `vertical-bullet-list`) and returns `nodes` and `texts`; the new `editSmartArt {id, action, node?, text?, child?, layout?, picture?}` adds, removes, promotes, demotes and moves nodes, sets their text and picture and changes the layout; `design read` shows a SmartArt group's `diagram`. A diagram exports to `.pptx` as real SmartArt; one a graphic frame cannot hold is written as its shapes, with the new warning `smartart_as_shapes`.
 - `docs apply` (MCP `docs_apply`): `insertSmartArt {layout, items, afterBlockIndex?}` and `editSmartArt {blockIndex, ops}` add and edit Word SmartArt, node pictures (PNG, JPEG or GIF `data:image` URLs) included; `docs read` lists a diagram's node ids.
 - `gladoffice setup` lets the extension from the Chrome Web Store and from Edge Add-ons connect. Run it once more after the update.

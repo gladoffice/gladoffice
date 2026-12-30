@@ -14,24 +14,30 @@ import type { Matrix } from '../model/geometry'
 import type { AnimTrack, Keyframe, NodeId, Project, Vec2 } from '../model/types'
 import {
   boneWorldMatrices,
+  chainMatrices,
   IDENTITY,
   ikBoneIds,
   ikChainBoneIds,
+  isBoneProperty,
   isIdentityMatrix,
+  placedPose,
   poseAt,
   setupPose,
+  stretchedMatrices,
 } from './pose'
-import type { BoneId, BoneLocal, BoneProject, Pose } from './types'
+import type { BoneProperty } from './pose'
+import type { BoneId, BonePlace, BoneProject, Pose } from './types'
 
-export interface BoneSample extends BoneLocal {
+/** A bone's place at one frame, as its stretched parent puts it (`placedPose`). */
+export interface BoneSample extends BonePlace {
   timeMs: number
 }
 
 export type BoneAnimation =
-  | ({ kind: 'static' } & BoneLocal)
+  | ({ kind: 'static' } & BonePlace)
   /** The bone's own tracks, easing kept; a property without a track keeps its `base` value. */
-  | { kind: 'keyframes'; base: BoneLocal; x?: Keyframe[]; y?: Keyframe[]; rotation?: Keyframe[] }
-  /** One sample per frame, thinned; for bones driven by IK. */
+  | { kind: 'keyframes'; base: BonePlace; x?: Keyframe[]; y?: Keyframe[]; rotation?: Keyframe[] }
+  /** One sample per frame, thinned; for `bakedBoneIds`. */
   | { kind: 'baked'; samples: BoneSample[] }
 
 /** The bone's ancestors and the bone itself, root first; empty for a missing bone. */
@@ -108,7 +114,7 @@ function reproduces(
   for (let index = from + 1; index < to; index += 1) {
     const sample = samples[index]
     const progress = span > 0 ? (sample.timeMs - left.timeMs) / span : 0
-    const at = (key: keyof BoneLocal) => left[key] + (right[key] - left[key]) * progress
+    const at = (key: keyof BonePlace) => left[key] + (right[key] - left[key]) * progress
     if (Math.abs(at('rotation') - sample.rotation) > tolerance.rotation) return false
     if (Math.abs(at('x') - sample.x) > tolerance.position) return false
     if (Math.abs(at('y') - sample.y) > tolerance.position) return false
@@ -297,7 +303,7 @@ interface Kept {
 }
 
 /** A baked bone's value at frame `index` as the exporters play its kept samples (linearly). */
-function played(samples: BoneSample[], kept: Kept, index: number): BoneLocal {
+function played(samples: BoneSample[], kept: Kept, index: number): BonePlace {
   if (kept.at[index]) return samples[index]!
   let [low, high] = [0, kept.indices.length - 1]
   while (high - low > 1) {
@@ -307,7 +313,7 @@ function played(samples: BoneSample[], kept: Kept, index: number): BoneLocal {
   }
   const [left, right] = [samples[kept.indices[low]!]!, samples[kept.indices[high]!]!]
   const progress = (samples[index]!.timeMs - left.timeMs) / (right.timeMs - left.timeMs)
-  const at = (key: keyof BoneLocal) => left[key] + (right[key] - left[key]) * progress
+  const at = (key: keyof BonePlace) => left[key] + (right[key] - left[key]) * progress
   return { x: at('x'), y: at('y'), rotation: at('rotation') }
 }
 
@@ -346,13 +352,14 @@ function verify(
   const driven = ikBoneIds(project)
   // the parts' bones' own tracks (an IK chain's rotation tracks are ignored, as poseAt does)
   const tracks = project.tracks.filter(
-    (track): track is AnimTrack & { boneId: BoneId; property: 'x' | 'y' | 'rotation' } =>
+    (track): track is AnimTrack & { boneId: BoneId; property: BoneProperty } =>
       track.boneId !== undefined &&
       rig.bones![track.boneId] !== undefined &&
-      (track.property === 'x' || track.property === 'y' || track.property === 'rotation') &&
+      isBoneProperty(track.property) &&
       track.keyframes.length > 0 &&
       !(track.property === 'rotation' && driven.has(track.boneId)),
   )
+  const stretches = tracks.some((track) => track.property === 'scaleX')
   // A part's box is measured once unless its own drawing (it or a node inside it) is
   // animated; its chain is read from the sampled document only when a node on it is.
   const animated = new Set(
@@ -373,23 +380,26 @@ function verify(
     // every frame on every pass: a sample put back for one part changes the others on its bone
     for (const index of times.keys()) {
       const time = times[index]!
-      const exact: Pose = { ...setup }
+      const own: Pose = { ...setup }
       for (const track of tracks) {
         const value = sampleTrack(track, time)
         if (typeof value === 'number' && Number.isFinite(value))
-          exact[track.boneId] = { ...exact[track.boneId]!, [track.property]: value }
+          own[track.boneId] = { ...own[track.boneId]!, [track.property]: value }
       }
+      const exact = stretches ? { ...placedPose(rig, own) } : own
       const thinned: Pose = { ...exact }
       let dropped = false
       for (const [id, samples] of full) {
         if (!exact[id]) continue
-        exact[id] = samples[index]!
-        thinned[id] = played(samples, kept.get(id)!, index)
+        exact[id] = { ...exact[id], ...samples[index]! }
+        thinned[id] = { ...exact[id], ...played(samples, kept.get(id)!, index) }
         dropped ||= !kept.get(id)!.at[index]
       }
       if (!dropped) continue
       const nodes = sampled ? sampledProjectAt(project, time) : project
-      const [truth, shown] = [boneWorldMatrices(rig, exact), boneWorldMatrices(rig, thinned)]
+      const [truth, shown] = [exact, thinned].map((pose) =>
+        stretchedMatrices(chainMatrices(rig, pose), pose),
+      ) as [Map<BoneId, Matrix>, Map<BoneId, Matrix>]
       parts.forEach((part, k) => {
         if (part.bones.every((id) => kept.get(id)!.at[index])) return
         const corners = still[k] ?? boxCorners(nodes, part.chain.at(-1)!)
@@ -433,12 +443,12 @@ function bakedSamples(
   const key = `${fps}/${durationMs}`
   const cached = bakeCache.get(project)
   if (cached?.key === key) return cached.samples.get(boneId) ?? []
-  const baked = ikChainBoneIds(project)
+  const baked = bakedBoneIds(project)
   const times = frameTimes(fps, durationMs)
   // one frame at a time: only the baked bones' samples are kept
   const full = new Map<BoneId, BoneSample[]>([...baked].map((id) => [id, []]))
   for (const timeMs of times) {
-    const pose = poseAt(project, timeMs)
+    const pose = placedPose(project, poseAt(project, timeMs))
     for (const [id, own] of full) {
       const local = pose[id]
       if (!local) continue
@@ -464,7 +474,29 @@ function bakedSamples(
   return samples.get(boneId) ?? []
 }
 
-/** How a bone moves over the animation: static, its own keyframes, or baked per frame (IK). */
+/** The keys of a bone's own stretch, which its parts and its children's places take on. */
+export function boneStretch(project: BoneProject, boneId: BoneId): Keyframe[] | null {
+  const track = project.tracks.find(
+    (item) => item.boneId === boneId && item.property === 'scaleX' && item.keyframes.length > 0,
+  )
+  return track?.keyframes ?? null
+}
+
+/**
+ * The bones an export bakes per frame: those of an IK chain, and one whose keyed `x` a keyed
+ * stretch of its parent multiplies (two easings at once).
+ */
+function bakedBoneIds(project: BoneProject): Set<BoneId> {
+  const baked = ikChainBoneIds(project)
+  for (const { boneId, property, keyframes } of project.tracks) {
+    const parentId = boneId === undefined ? null : project.bones?.[boneId]?.parentId
+    if (property === 'x' && keyframes.length > 0 && parentId && boneStretch(project, parentId))
+      baked.add(boneId!)
+  }
+  return baked
+}
+
+/** How a bone moves over the animation: static, its own keyframes, or baked per frame. */
 export function boneAnimation(
   project: BoneProject,
   boneId: BoneId,
@@ -472,7 +504,7 @@ export function boneAnimation(
 ): BoneAnimation {
   const bone = project.bones?.[boneId]
   if (!bone) return { kind: 'static', x: 0, y: 0, rotation: 0 }
-  if (ikChainBoneIds(project).has(boneId)) {
+  if (bakedBoneIds(project).has(boneId)) {
     return {
       kind: 'baked',
       samples: bakedSamples(project, boneId, options.fps, options.durationMs),
@@ -487,6 +519,11 @@ export function boneAnimation(
     if (track.boneId !== boneId || track.keyframes.length === 0) continue
     if (track.property !== 'x' && track.property !== 'y' && track.property !== 'rotation') continue
     animation[track.property] = track.keyframes
+    animated = true
+  }
+  const stretch = bone.x !== 0 && bone.parentId ? boneStretch(project, bone.parentId) : null
+  if (stretch) {
+    animation.x = stretch.map((key) => ({ ...key, value: Number(key.value) * bone.x }))
     animated = true
   }
   return animated ? animation : { kind: 'static', ...animation.base }

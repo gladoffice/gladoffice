@@ -4,7 +4,7 @@
  * agents): a wrap-around spin between two rotation keys, an IK target out of reach, a foot
  * sliding on the ground (standard rigs), keys that change nothing. Warnings only; pure.
  */
-import { boneWorldMatrices, ikBoneIds, poseAt, validIk } from '../bones/pose'
+import { boneWorldMatrices, ikBoneIds, poseAt, stretchOf, validIk } from '../bones/pose'
 import { sampleTrack } from '../engine/sample'
 import { footSlides } from '../library/motion'
 import type { Matrix } from '../model/geometry'
@@ -163,8 +163,8 @@ function reach(project: Project, list: Frame[]): AnimationCheck[] {
     const [a, b] = constraint.boneIds
     const length = project.bones![b].length
     for (const span of spans(list, (frame) => {
-      const l1 = Math.hypot(frame.pose[b].x, frame.pose[b].y)
-      const limb = l1 + Math.abs(length)
+      const l1 = Math.hypot(frame.pose[b].x * stretchOf(frame.pose[a]), frame.pose[b].y)
+      const limb = l1 + Math.abs(length) * stretchOf(frame.pose[b])
       const pivot = frame.world.get(a)!
       const target = frame.world.get(constraint.targetId)!
       const gap = Math.hypot(target.e - pivot.e, target.f - pivot.f) - limb

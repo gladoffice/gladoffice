@@ -667,6 +667,10 @@ export default {
   'bones.treeLabel': 'Дерево костей',
   'bones.empty':
     'Костей пока нет. В режиме дизайна выберите инструмент «Кость» (B) и протяните от сустава к кончику.',
+  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRigHint':
+    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
+  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
   'bones.kind': 'Кость',
   'bones.section': 'Кость',
   'bones.name': 'Имя кости',

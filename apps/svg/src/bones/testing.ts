@@ -72,6 +72,54 @@ export function makeProject(options: {
   }
 }
 
+/**
+ * An arm whose bones stretch with their own easings: `fore` at the tip of `upper`, `hand` with a
+ * keyed `x` on the stretched `fore` (baked by the exports), a part on each.
+ */
+export function stretchedArm(): BoneProject {
+  const ease = (track: BoneTrack, easing: BoneTrack['keyframes'][number]['easing']) => {
+    for (const key of track.keyframes) key.easing = easing
+    return track
+  }
+  return makeProject({
+    bones: [
+      bone('upper', null, 100, 100, 30, 80),
+      bone('fore', 'upper', 80, 0, 40, 60),
+      bone('hand', 'fore', 60, 5, -20, 20),
+    ],
+    nodes: [
+      rect('sleeve', { x: 100, y: 90, rotation: 12 }, 'upper'),
+      rect('cuff', { x: 170, y: 150 }, 'fore'),
+      rect('glove', { x: 190, y: 200 }, 'hand'),
+    ],
+    tracks: [
+      ease(
+        boneTrack('upper', 'scaleX', [
+          [0, 1],
+          [400, 1.6],
+          [1000, 0.7],
+        ]),
+        { kind: 'preset', name: 'easeInOutCubic' },
+      ),
+      boneTrack('fore', 'rotation', [
+        [0, 40],
+        [1000, 100],
+      ]),
+      ease(
+        boneTrack('fore', 'scaleX', [
+          [0, 0.8],
+          [1000, 1.5],
+        ]),
+        { kind: 'bezier', p1: { x: 0.3, y: 0 }, p2: { x: 0.2, y: 1 } },
+      ),
+      boneTrack('hand', 'x', [
+        [0, 60],
+        [700, 90],
+      ]),
+    ],
+  })
+}
+
 export function expectPoint(actual: Vec2, expected: Vec2, digits = 6): void {
   expect(actual.x).toBeCloseTo(expected.x, digits)
   expect(actual.y).toBeCloseTo(expected.y, digits)

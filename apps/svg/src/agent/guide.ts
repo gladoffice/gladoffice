@@ -40,8 +40,10 @@ const HOW_TO: Record<string, string[]> = {
     'A loop: give the last key the same value as the first. Keys of a bone move it relative to its parent bone, like setBone.',
   ],
   bones: [
+    'A drawn person whose layers are named for the standard rig (chest, head, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l, the same with -r) is rigged in one op, {"op":"autoRig"}, and then takes applyMotion; draw and name the parts so when a character is to walk.',
     'How to rig: add a root bone at the hip, then child bones from each pivot to the next (thigh from the hip to the knee, shin from the knee to the ankle); attach each part to its bone (attach), which moves it rigidly about the pivot. Draw order stays the layers’ order.',
     'How to animate a limb with IK: {"op":"addIk","bone":"shin","id":"legIk","target":"foot"} adds the IK constraint legIk to the shin (its parent, the thigh, joins the chain) and makes the target bone foot at the ankle. The target is a bone: key its x and y with setKeys {"bone":"foot"}, and the two bones follow. Rotation keys of bones in an IK chain are ignored while it is on (the result warns, listing them). flipBend turns the knee the other way.',
+    'Squash and stretch: key a bone’s scaleX (1: as drawn). Its parts stretch along the bone, its child bones move with its tip and keep their size, and an IK limb reaches farther.',
     'Pin a limb, then let go: key ikMix (0–1) or ikBend (1 or -1, held) on the chain’s last bone.',
     'A walk cycle: duration about 1000 ms; key each foot target’s x and y at 0, 250, 500, 750 and 1000 ms (lift the foot by a negative y while it moves forward, the last key equal to the first), the second foot half a cycle later, and the hip’s y down a little at each step.',
   ],

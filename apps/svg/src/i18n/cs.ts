@@ -669,6 +669,10 @@ export default {
   'bones.treeLabel': 'Strom kostí',
   'bones.empty':
     'Zatím žádné kosti. V režimu návrhu vyberte nástroj Kost (B) a táhněte od kloubu ke špičce.',
+  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRigHint':
+    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
+  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
   'bones.kind': 'Kost',
   'bones.section': 'Kost',
   'bones.name': 'Název kosti',

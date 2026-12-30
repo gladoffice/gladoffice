@@ -6,6 +6,7 @@ import {
   addBone,
   addIk,
   attachNodes,
+  boneTip,
   detachNodes,
   flipIkBend,
   removeBone,
@@ -16,6 +17,7 @@ import {
   setIk,
 } from '../bones/edit'
 import { isBoneDescendant } from '../bones/pose'
+import { autoRig, autoRigNames } from '../library/auto-rig'
 import type { BoneId, Vec2 } from '../model/types'
 import {
   type Apply,
@@ -137,5 +139,22 @@ export const BONE_APPLY = {
     const ik = ikOf(project, s(op, 'id')!)
     if (ik.boneIds.length !== 2) throw new OpError('only a two-bone limb has a bend to flip')
     return flipIkBend(project, ik.id)
+  },
+  autoRig(project, op, context) {
+    if (Object.keys(project.bones ?? {}).length)
+      throw new OpError('the drawing has bones already; removeBone them to rig it by layer names')
+    const { missing } = autoRigNames(project)
+    if (missing.length)
+      throw new OpError(
+        `no layer is named ${missing.join(', ')}: name the parts for the rig's bones (op rename)`,
+      )
+    const next = autoRig(project, op.view as 'side' | 'front' | undefined)
+    if (next.asset!.view === 'side' && boneTip(next, 'foot-r')!.x < boneTip(next, 'shin-r')!.x)
+      context.warnings.push({
+        code: 'faces_left',
+        message:
+          'the feet point left; the motions are made for a side view facing right, so this one walks backwards',
+      })
+    return next
   },
 } satisfies Partial<Record<SvgOpName, Apply>>
