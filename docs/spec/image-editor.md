@@ -2539,6 +2539,12 @@ on the canvas`, `PSD keeps the layer lock`.
   - **By keys:** when the keyboard brought the focus to the list (after a click the arrows still
     nudge), the Up and Down arrows choose the next row, with Shift the rows from the active
     layer to it. Ctrl/⌘+Enter on a name adds it or takes it out, Shift+Enter chooses to it.
+  - **By touch** (Beta, 2026-12-30): a finger held on a row's name or thumbnail
+    (`@gladoffice/ui/long-press`) adds the layer or takes it out, as Ctrl/⌘-click on the name
+    does; lifting it changes nothing more, and no context menu opens. While several are chosen a
+    tap does the same; with one left a tap chooses one again. A finger that moves first scrolls.
+    The eye, the lock, a group's arrow, a mask's thumbnail and a double tap (Rename) stay as they
+    are, and so do mouse and pen.
   - **On the canvas** (Move, no selection, nothing pending): Shift-click adds the layer
     Auto-select finds, or takes out a chosen one; Shift-drag moves all of them straight. A
     press on a chosen layer keeps them all for the drag; a click there without a drag chooses
@@ -2582,7 +2588,8 @@ on the canvas`, `PSD keeps the layer lock`.
 Shift-click chooses a range`, `arrows with Shift choose rows once the keyboard brought the
 focus`, `another active layer ends the choice, and undo brings it back`, `Shift-click with
 Move adds a layer and a drag moves all in one undo step`, `a click on a chosen layer chooses
-it alone, a drag from it moves all`, `Auto-select group moves the group`, `a run of nudges
+it alone, a drag from it moves all`, `a held finger adds a layer or takes it out, and a tap does
+while several are chosen`, `Auto-select group moves the group`, `a run of nudges
 moves all in one undo step`, `the free transform scales all about their common box`, `an
 Alt-drag moves copies, one undo step with them`, `locked layers stay put`, `Align and
 Distribute move the chosen layers`, `delete, duplicate, group, hide, opacity and blend act on
@@ -2590,7 +2597,7 @@ all in one undo step`, `what is for one layer is disabled`; (`tests/move-live.te
 drag of several shows them at the pointer, the layer between in its place`;
     (`tests/agent-several.test.ts`) `layers takes several in one step`, `a wrong list is
 refused`; E2E (`e2e/web/image-editor-several-layers.spec.ts`): `Shift-click chooses two
-layers and one drag moves both`.
+layers and one drag moves both`, `a held finger and a tap choose several layers`.
 
 ### Shape layers (owner, 2026-11-23; Photoshop's and Photopea's shape layers)
 

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { mover } from '../src/editor/canvas'
 import { severalBounds } from '../src/editor/several'
-import { groupLayer, install } from '../src/layers/model'
+import { addMask, groupLayer, install } from '../src/layers/model'
 import { range } from '../src/layers/several'
 import { adjust } from '../src/packs/adjust'
 import { layers as layerKeys } from '../src/packs/layers'
@@ -116,6 +116,85 @@ describe('several layers: choosing', () => {
     await fireEvent.click(name(editor, 2))
     expect(names(doc)).toEqual(['blue'])
     expect(steps(doc)).toEqual([])
+  })
+
+  it('a held finger adds a layer or takes it out, and a tap does while several are chosen', async () => {
+    // the simple list, then the full one
+    for (const full of [false, true]) {
+      const doc = picture()
+      if (full) {
+        install(doc)
+        addMask(doc)
+      }
+      const editor = mountEditor({ doc })
+      const { $ } = editor
+      await found($, full ? '[data-pe-full-layers]' : '[data-pe-layer="1"]')
+      const thumb = (i: number) => $(`[data-pe-layer="${i}"] [data-pe-layer-thumb]`)!
+      const at = (type: string, clientY = 5) => ({ pointerType: type, clientX: 5, clientY })
+      const down = (el: Element, type = 'touch') => fireEvent.pointerDown(el, at(type))
+      const up = async (el: Element, type = 'touch') => {
+        await fireEvent.pointerUp(el, at(type))
+        await fireEvent.click(el, { detail: 1 })
+      }
+      const tap = async (el: Element, type = 'touch') => {
+        await down(el, type)
+        await up(el, type)
+      }
+      const are = (...list: string[]) => waitFor(() => expect(names(doc)).toEqual(list))
+      const held = () => new Promise((done) => setTimeout(done, 600))
+
+      await tap(name(editor, 1))
+      await are('red')
+      await down(name(editor, 3))
+      await are('red', 'green')
+      await up(name(editor, 3))
+      await are('red', 'green')
+      await tap(thumb(2))
+      await are('red', 'blue', 'green')
+      // held again: out
+      await down(thumb(3))
+      await are('red', 'blue')
+      await up(thumb(3))
+      await are('red', 'blue')
+      // a finger that moves scrolls
+      await down(name(editor, 3))
+      await fireEvent.pointerMove(name(editor, 3), at('touch', 40))
+      await held()
+      await fireEvent.pointerCancel(name(editor, 3), at('touch', 40))
+      await are('red', 'blue')
+      // Android's menu may come before the hold ends: the layer once, and no menu
+      await down(name(editor, 3))
+      expect(await fireEvent.contextMenu(name(editor, 3))).toBe(false)
+      await are('red', 'blue', 'green')
+      await held()
+      await are('red', 'blue', 'green')
+      // the eye is no part of it
+      await tap($('[data-pe-layer="0"] .pe-eye')!)
+      await waitFor(() => expect(doc.layers[0]!.visible).toBe(false))
+      await are('red', 'blue', 'green')
+      // with one left a tap chooses one again
+      await tap(name(editor, 3))
+      await are('red', 'blue')
+      await tap(name(editor, 2))
+      await are('red')
+      await tap(name(editor, 2))
+      await are('blue')
+      // the mouse and the pen as before, and the keyboard's click after a finger
+      for (const type of ['mouse', 'pen']) {
+        await choose(editor, 1, 3)
+        await down(name(editor, 2), type)
+        await held()
+        await are('red', 'green')
+        expect(await fireEvent.contextMenu(name(editor, 2))).toBe(true)
+        await up(name(editor, 2), type)
+        await are('blue')
+      }
+      await down(name(editor, 3))
+      await are('blue', 'green')
+      await fireEvent.click(name(editor, 1), { detail: 0 })
+      await are('red')
+      editor.unmount()
+    }
   })
 
   it('arrows with Shift choose rows once the keyboard brought the focus', async () => {
