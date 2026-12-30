@@ -66,18 +66,25 @@ export function applyCfRules(
   return listBars(written, bars)
 }
 
+const X14_SQREF =
+  /<x14:conditionalFormatting\b(?:(?!<\/x14:conditionalFormatting>)[\s\S])*?<xm:sqref>([^<]*)<\/xm:sqref>/g
+
 function removeCfSections(xml: string, remove: readonly CfCellArea[]): string {
-  const gone: { sqref: string; text: string }[] = []
-  const left = xml.replace(CF_BLOCK_RE, (block) => {
-    const sqref = /\bsqref="([^"]*)"/.exec(block)?.[1] ?? ''
-    const touched = sqref
+  const touched = (sqref: string) =>
+    sqref
       .split(/\s+/)
       .filter(Boolean)
       .some((part) => {
         const area = sqrefArea(part)
         return area !== null && remove.some((other) => areasOverlap(area, other))
       })
-    if (!touched) return block
+  // a rule may be in the extension list alone: Excel's 3Stars, or one that reads another sheet
+  const gone = [...xml.matchAll(X14_SQREF)]
+    .map(([, sqref]) => ({ sqref: sqref!, text: '' }))
+    .filter(({ sqref }) => touched(sqref))
+  const left = xml.replace(CF_BLOCK_RE, (block) => {
+    const sqref = /\bsqref="([^"]*)"/.exec(block)?.[1] ?? ''
+    if (!touched(sqref)) return block
     if (/<extLst\b/.test(block)) gone.push({ sqref, text: block })
     return ''
   })

@@ -14,6 +14,8 @@
     "docs:apply_ops": "docs_apply",
     "docs:set_track_changes": "docs_apply",
     "docs:write_document": "create_docx",
+    "docs:create_document": "create_docx",
+    "docs:picture_search": "design_pictures",
     "docs:replace_selection": "n/a: the user's text selection; a file is edited by block (replaceBlocks)",
     "sheets:get_workbook_context": "sheet_read",
     "sheets:read_range": "sheet_read",
