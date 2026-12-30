@@ -833,7 +833,7 @@ conversion did not look at the size of a `video` template):
 | `mobile-video`, `social-story`, `vertical-post` | 1080×1920                     | shell.md, blank formats; the conversion's Where they go (above) |
 | `youtube-thumbnail`                             | 1280×720                      | the conversion's Where they go (above)                          |
 | `mobile-app`                                    | 390×844                       | AUTHORING.md, Mobile apps                                       |
-| `website`                                       | 1440 wide, any height         | AUTHORING.md, Websites                                          |
+| `website`                                       | 1440×900 (the first screen)   | AUTHORING.md, Websites                                          |
 
 - **The check** (`categorySizeProblem` in `scripts/validate-core.mjs`, part of
   `validateTemplate`, so the CLI, the delivery import and the catalogue tests run it): an
@@ -846,8 +846,9 @@ conversion did not look at the size of a `video` template):
   lists the templates already in the library that break it and wait for the owner; the corpus
   pass of `templates.test.ts` fails unless the templates that break the rule are exactly the
   pending ones, so a fixed, moved or renamed one must leave the list.
-- **A website's top-level height** is not checked (width only): AUTHORING.md gives 1440×900,
-  the library has five sites at another top-level height (TODO.md).
+- **A website's top-level height** is its first screen, 900 (decision 2026-12-30); the pages
+  carry their own. Five older sites with another top-level height are in `SIZE_PENDING` until
+  the template repository changes that one number (TODO.md).
 - **Moving a template** to the category its size fits changes `category`, the id's category
   prefix (`quote-…`, `social-post-…`; an id keeps the `-gNNNNN` tail), the first tag (the
   category's id) and the files named by the id (`translations/<lang>/<id>.json`);

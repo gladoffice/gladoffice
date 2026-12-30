@@ -103,7 +103,7 @@ export const TEMPLATE_CATEGORIES = [
     width: 1920,
     height: 1080,
   },
-  { id: 'website', label: 'Website', width: 1440, height: 1024 },
+  { id: 'website', label: 'Website', width: 1440, height: 900 },
   {
     id: 'worksheet',
     label: 'Worksheet',
