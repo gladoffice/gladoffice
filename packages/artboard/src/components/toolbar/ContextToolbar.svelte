@@ -35,7 +35,6 @@
   import Popover from '../ui/Popover.svelte'
   import ToolbarDivider from '../ui/ToolbarDivider.svelte'
   import ImageControls from './ImageControls.svelte'
-  import LineControls from './LineControls.svelte'
   import LinkPopover from './LinkPopover.svelte'
   import PageControls from './PageControls.svelte'
   import ShapeControls from './ShapeControls.svelte'
@@ -148,7 +147,7 @@
     {:else if allOf('image')}
       <ImageControls els={els as ImageElement[]} {ids} />
     {:else if allOf('line')}
-      <LineControls els={els as LineElement[]} {ids} />
+      <LazyPart part={lazyParts.lineControls} els={els as LineElement[]} {ids} />
     {/if}
 
     {#if single && diagramOf(editor.page.elements, first.id)}
