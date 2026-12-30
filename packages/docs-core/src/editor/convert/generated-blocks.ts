@@ -325,6 +325,9 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
   return {
     type: 'paragraph',
     styleId: (node.attrs?.styleId as string) ?? undefined,
+    ...(node.attrs?.styleId && node.attrs.styleId === node.attrs.unnumberedStyle
+      ? { numberingOff: true }
+      : {}),
     format,
     bookmarks,
     hiddenBookmarks,

@@ -16,6 +16,8 @@ import {
 } from '@gladoffice/docx-engine'
 import { blocksToPmDoc, pmDocToSavePlan } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { paragraphListActions, type ParagraphGroupProps } from '../src/renderer/paragraph-group'
+import { applyParagraphStyleId } from '../src/renderer/style-actions'
 import { editListLevel, setNumberingValue } from '../src/renderer/numbering-dialog-actions'
 import { EMPTY_PENDING_NUMBERING, type PendingNumbering } from '../src/renderer/doc-state'
 import {
@@ -38,6 +40,7 @@ async function harness(file?: Uint8Array) {
   })
   editors.push(editor)
   editor.storage.listNumbering.defs = new Map(parsed.numbering)
+  editor.storage.listNumbering.styles = parsed.styles
   let pending: PendingNumbering = EMPTY_PENDING_NUMBERING
   const statuses: string[] = []
   const ctx: NumberingContext = {
@@ -57,7 +60,7 @@ async function harness(file?: Uint8Array) {
     const bytes = await saveDocx(parsed, plan.saveBlocks, {
       numbering: pruneUnreferencedNumbering(pending, editor.getJSON() as never),
     })
-    return Object.assign(await parseDocx(bytes), { zip: await JSZip.loadAsync(bytes) })
+    return Object.assign(await parseDocx(bytes), { bytes, zip: await JSZip.loadAsync(bytes) })
   }
   return { editor, ctx, statuses, save }
 }
@@ -104,6 +107,94 @@ function markers(editor: Editor) {
   })
   return computeListMarkers(refs, editor.storage.listNumbering.defs as Map<string, NumberingDef>)
 }
+
+describe('removing numbering', () => {
+  const style = '<w:pStyle w:val="Chapter"/>'
+  const off = '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="0"/></w:numPr>'
+  const paragraph = (props: string, text = 'Intro') =>
+    `<w:p><w:pPr>${props}</w:pPr><w:r><w:t>${text}</w:t></w:r></w:p>`
+  const open = async (bodyXml = paragraph(style)) =>
+    harness(
+      await buildDocx({
+        bodyXml,
+        withNumbering: true,
+        extraStylesXml:
+          '<w:style w:type="paragraph" w:styleId="Numbered"><w:name w:val="Numbered"/>' +
+          '<w:pPr><w:numPr><w:numId w:val="2"/></w:numPr></w:pPr></w:style>' +
+          '<w:style w:type="paragraph" w:styleId="Chapter"><w:name w:val="heading 1"/>' +
+          '<w:basedOn w:val="Numbered"/></w:style>',
+      }),
+    )
+
+  it('Backspace removes a heading number across saves and Undo brings it back', async () => {
+    const untouched = paragraph(style, 'Next')
+    const { editor, save } = await open(paragraph(style) + untouched)
+    expect(numIds(editor)).toEqual(['2', '2'])
+    editor.commands.keyboardShortcut('Backspace')
+    expect(numIds(editor)).toEqual([null, '2'])
+    const first = await save()
+    expect(first.blocks[0].list).toBeUndefined()
+    expect(first.blocks[0].rawPPr).toContain(style + off)
+    expect(first.blocks[1].originalXml).toBe(untouched)
+    const reopened = await harness(first.bytes)
+    reopened.editor.commands.insertContent('New ')
+    const second = await reopened.save()
+    expect(second.blocks[0].list).toBeUndefined()
+    expect(second.blocks[0].rawPPr).toContain(off)
+    expect(second.blocks[0].originalXml).toContain('New ')
+    editor.commands.undo()
+    expect(numIds(editor)).toEqual(['2', '2'])
+    expect((await save()).blocks[0].originalXml).toBe(paragraph(style))
+  })
+
+  it('the list button leaves a heading unnumbered after reopening', async () => {
+    const { editor, save } = await open()
+    paragraphListActions(
+      () => ({ editor }) as ParagraphGroupProps,
+      () => true,
+    ).toggle('ordered')
+    expect(numIds(editor)).toEqual([null])
+    const [heading] = (await save()).blocks
+    expect(heading.list).toBeUndefined()
+    expect(heading.rawPPr).toContain(style + off)
+  })
+
+  it('a heading added with Enter stays unnumbered after Backspace and reopening', async () => {
+    const { editor, save } = await open()
+    editor.commands.keyboardShortcut('Enter')
+    expect(numIds(editor)).toEqual(['2', '2'])
+    caretIn(editor, 0)
+    editor.commands.keyboardShortcut('Backspace')
+    editor.commands.insertContent('Before')
+    const { blocks } = await save()
+    expect(blocks[0].list).toBeUndefined()
+    expect(blocks[0].rawPPr).toContain(style + off)
+    expect(blocks[1].originalXml).toBe(paragraph(style))
+  })
+
+  it('Backspace drops direct numbering and applying a numbered style gives a plain paragraph its number', async () => {
+    const normal = '<w:pStyle w:val="Normal"/>'
+    const { editor, save } = await open(
+      paragraph(normal + '<w:numPr><w:numId w:val="2"/></w:numPr>') + paragraph(normal, 'Next'),
+    )
+    editor.commands.keyboardShortcut('Backspace')
+    caretIn(editor, 1)
+    applyParagraphStyleId(editor, 'Numbered', null)
+    const { blocks } = await save()
+    expect(blocks[0].list).toBeUndefined()
+    expect(blocks[1].list?.numId).toBe('2')
+    for (const block of blocks) expect(block.originalXml).not.toContain('<w:numPr>')
+  })
+
+  it('tracking a removed number keeps the previous list in the paragraph revision', async () => {
+    const { editor, save } = await open()
+    editor.storage.trackChanges.enabled = true
+    editor.commands.keyboardShortcut('Backspace')
+    const [heading] = (await save()).blocks
+    expect(heading.pPrChangeInfo?.old).toMatchObject({ type: 'docListItem', numId: '2' })
+    expect(heading.list).toBeUndefined()
+  })
+})
 
 describe('Restart at 1 (context menu)', () => {
   const roman = async (items: string[]) => {

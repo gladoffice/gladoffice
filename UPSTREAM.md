@@ -23,7 +23,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-render  | `6f20ab6380`    | 43            |
 | xlsx-gateway | `6f20ab6380`    | 2888          |
 | xlsx-engine  | `6f20ab6380`    | 7416          |
-| docx-engine  | `6f20ab6380`    | 3875          |
+| docx-engine  | `6f20ab6380`    | 3883          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -531,7 +531,8 @@ grows only its table`).
 ### docx-engine
 
 - `src/parse-package.ts`, `src/patch.ts`: the levels a list has of its own go with a restart, and a
-  changed level reaches them. Test: `apps/docs/tests/coverage-d-numbering.test.ts`.
+  changed level reaches them; `src/generate.ts`, `src/types.ts`: a number taken away stays away where
+  the style has one. Test: `apps/docs/tests/coverage-d-numbering.test.ts`.
 - `src/parse.ts`, `src/glad/link-atoms.ts`, `src/glad/model.ts`, `src/glad/notes.ts`: resolve note
   links in their own part and carry picture click destinations to export.
   Test: packages/cli/tests/docx-html.test.ts.
