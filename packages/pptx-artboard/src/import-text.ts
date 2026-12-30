@@ -185,6 +185,7 @@ export function textElement(
   ctx: SlideContext,
   name?: string,
   empty = false,
+  linkedBox = false,
 ): TextElement | null {
   const blank = !body.paragraphs.some((p) => p.runs.some((r) => !r.paraMark && r.text.trim()))
   if (blank && !empty) return null
@@ -313,7 +314,7 @@ export function textElement(
     if (runs.some((r) => r.glow?.color !== glow.color || r.glow.radius !== glow.radius))
       note(ctx, 'text.glow', 'approx')
   }
-  const link = textLink(body, ctx)
+  const link = linkedBox ? undefined : textLink(body, ctx)
   if (link) el.link = link
   if (slideNumber) el.field = 'slide-number'
   if (date) el.field = 'date'
@@ -378,7 +379,6 @@ export function textElement(
       ...(after ? { spaceAfter: after } : {}),
       ...(p.level ? { level: Math.min(8, p.level) } : {}),
       ...(p.rtl ? { rtl: true } : {}),
-      // a box that links as a whole carries the link itself, not on each run
       runs: line.map(({ href, ...r }) => (href && !link ? { ...r, href } : r)),
     }
   })

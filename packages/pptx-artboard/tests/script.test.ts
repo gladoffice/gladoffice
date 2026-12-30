@@ -77,6 +77,25 @@ describe('slide number field', () => {
 })
 
 describe('links on text runs', () => {
+  it('cutting and pasting a box keeps the separate link on all its text', async () => {
+    const original = createDocument({ width: 1920, height: 1080, name: 'Links' })
+    const help = 'https://example.com/help'
+    const home = 'https://example.com/home'
+    const box = createText({ text: 'Help', width: 600, height: 80 })
+    box.link = { url: home }
+    box.paragraphs = [{ runs: [{ text: 'Help', href: help }] }]
+    original.pages[0]!.elements.push(box)
+    const { bytes } = await exportPptx(original)
+    const { doc, source } = await importPptx(bytes)
+    const snapshot = structuredClone(doc)
+    const elements = doc.pages[0]!.elements
+    elements.push({ ...elements.pop()!, id: 'pasted' })
+    const saved = await savePptxOnto(doc, { bytes, source, snapshot })
+    const back = (await importPptx(saved.bytes)).doc.pages[0]!.elements[0] as TextElement
+    expect(back.link).toEqual({ url: home })
+    expect(back.paragraphs?.[0]?.runs[0]?.href).toBe(help)
+  })
+
   it('a pasted text box keeps its own link and the separate link on here', async () => {
     const original = createDocument({ width: 1920, height: 1080, name: 'Links' })
     const help = 'https://example.com/help'
