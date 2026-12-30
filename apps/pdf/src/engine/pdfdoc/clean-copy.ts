@@ -4,6 +4,7 @@ import { isPdfError } from '../errors';
 import { PdfDocument } from '../pdfium/document';
 import { flattenForms } from '../pdfium/forms';
 import { listRedactions } from '../pdfium/redact';
+import { renderPage } from '../pdfium/render';
 import { isEncrypted } from '../pdfium/security';
 import { closeXrefGaps, linkInfo } from '../pdfium/xref';
 import {
@@ -284,6 +285,22 @@ function rebuild(pdf: EditablePdf, drop: Drop) {
   set(pdf.trailer, 'Root', pdf.add(catalog));
 }
 
+/** Whether both files draw every page alike, whatever the copy left out. */
+function sameLook(a: PdfDocument, b: PdfDocument) {
+  if (a.pageCount !== b.pageCount) return false;
+  for (let i = 0; i < a.pageCount; i++) {
+    const { width, height } = a.pageInfo(i);
+    const [x, y] = [a, b].map((doc) => {
+      const scale = Math.min(1, 800 / Math.max(width, height));
+      const { data } = renderPage(doc, i, { scale, annotations: false, forms: false });
+      doc.releasePage(i);
+      return new Uint32Array(data.buffer);
+    });
+    if (x!.length !== y!.length || x!.some((v, at) => v !== y![at])) return false;
+  }
+  return true;
+}
+
 const password = 'Remove the password from the protected PDF first.';
 export async function cleanPdf(input: Uint8Array) {
   const doc = await PdfDocument.open(input).catch((error) => {
@@ -317,9 +334,12 @@ export async function cleanPdf(input: Uint8Array) {
       rewriteCanonicalPdf(source, { mutate: (pdf) => rebuild(pdf, drop) }),
     );
     const result = await PdfDocument.open(bytes);
-    const count = result.pageCount;
-    result.dispose();
-    if (count !== doc.pageCount) refuse('The rewritten page count changed. Keep the original PDF.');
+    try {
+      if (!sameLook(doc, result))
+        refuse('The rewritten pages would not look the same. Keep the original PDF.');
+    } finally {
+      result.dispose();
+    }
     const found = Array.from(inventory, ([id, entries]) => ({
       id,
       count: entries.count,

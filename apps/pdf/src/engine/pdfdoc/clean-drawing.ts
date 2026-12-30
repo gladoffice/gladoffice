@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { isLanguageTag } from '@gladoffice/gladformat/metadata';
-import { stripJpegMetadata } from '@gladoffice/ooxml-repair/jpeg';
+import { jpegSegments, stripJpegMetadata } from '@gladoffice/ooxml-repair/jpeg';
 import { zlibSync } from 'fflate';
 import { PdfError, isPdfError } from '../errors';
 import { concatBytes, fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
@@ -119,6 +119,24 @@ const scalars: Record<string, RegExp> = {
   params: /^null$/,
   name: /^\//,
 };
+
+/** The picture and the segments its colours need, without anything an application added. */
+function jpeg(bytes: Uint8Array) {
+  const cut = stripJpegMetadata(bytes);
+  const found = jpegSegments(cut);
+  if (!found) refuse('Cannot read a JPEG picture. Export a readable PDF first.');
+  const kept = found.list.filter(({ marker, start }) => {
+    if (marker < 0xe0 || marker > 0xef) return true;
+    const label = toLatin1(cut.subarray(start + 4, start + 16));
+    return /^(JFIF|ICC_PROFILE|Adobe)/.test(label);
+  });
+  if (kept.length === found.list.length) return cut;
+  return concatBytes([
+    cut.subarray(0, 2),
+    ...kept.map(({ start, end }) => cut.subarray(start, end)),
+    cut.subarray(found.scan),
+  ]);
+}
 
 function jp2(bytes: Uint8Array) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -264,7 +282,7 @@ export function drawingCopier(pdf: EditablePdf, drop: Drop) {
   function picture(v: Value, stream: Uint8Array) {
     const filter = resolve(get(v, 'Filter'));
     const codec = raw(resolve(last(filter)));
-    if (codec !== '/DCTDecode' && codec !== '/JPXDecode') return stream;
+    if (!['/DCTDecode', '/DCT', '/JPXDecode'].includes(codec)) return stream;
     let data = stream;
     if (filter?.kind === 'array' && filter.items.length > 1) {
       const outer = dict();
@@ -277,7 +295,7 @@ export function drawingCopier(pdf: EditablePdf, drop: Drop) {
         refuse('Cannot decode a picture. Export a readable PDF first.');
       }
     }
-    const cleaned = codec === '/DCTDecode' ? stripJpegMetadata(data) : jp2(data);
+    const cleaned = codec === '/JPXDecode' ? jp2(data) : jpeg(data);
     return cleaned === data ? stream : cleaned;
   }
   function inlinePicture(inline: string) {
@@ -292,7 +310,7 @@ export function drawingCopier(pdf: EditablePdf, drop: Drop) {
       refuse('Cannot decode a picture. Export a readable PDF first.');
     const body = inline.slice(head.length, -3);
     const data = fromLatin1(body);
-    const cleaned = stripJpegMetadata(data);
+    const cleaned = jpeg(data);
     if (cleaned !== data) drop('Picture metadata', 'properties');
     return { inline: head + toLatin1(cleaned) + inline.slice(-3), cs: cs?.[1] };
   }
@@ -334,7 +352,11 @@ export function drawingCopier(pdf: EditablePdf, drop: Drop) {
         continue;
       }
       const next = copy(entry.value, entry.kind, uses);
-      if (!next) continue;
+      if (!next) {
+        const source = resolve(entry.value);
+        if (!source || raw(source) === 'null') continue;
+        refuse('Cannot read something that a page draws. Export a readable PDF first.');
+      }
       entry.drawn = true;
       if (!get(out, entry.table)) set(out, entry.table, dict());
       const table = get(out, entry.table);

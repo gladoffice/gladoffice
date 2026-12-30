@@ -96,7 +96,7 @@ async function pdfData(args: Args, ctx: Ctx, write: boolean) {
     throw pdfLoadCliError(engineLoadError(error), undefined)
   })
   const note =
-    'The drawing keeps invisible text such as OCR, text outside the page or under pictures, font names and data in image pixels, font programs or colour profiles.'
+    'The pages stay as they are drawn, also what does not show: invisible text such as OCR, anything outside the page or under something else, cropped parts of pictures, font names, and data inside image pixels, JPEG 2000 comments, font programs or colour profiles. Comments go with what they draw, such as text boxes, stamps and ink.'
   if (!write)
     return {
       summary: found.length

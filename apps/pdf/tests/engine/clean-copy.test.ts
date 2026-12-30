@@ -226,7 +226,8 @@ it('hidden and no-view widgets leave no ink', async () => {
 
 it('a picture inside other filters or in the content loses its metadata', async () => {
   const jpeg = Buffer.from(RED_JPEG).toString('latin1');
-  const exif = '\xff\xe1\0\x14Exif\0\0SecretArtist';
+  // the second is a kind no list of metadata names
+  const exif = '\xff\xe1\0\x14Exif\0\0SecretArtist\xff\xec\0\x0eSecretArtist';
   const tagged = Buffer.from('\xff\xd8' + exif + jpeg.slice(2), 'latin1');
   const source = file([
     '<< /Type /Catalog /Pages 2 0 R >>',
@@ -274,6 +275,25 @@ it('drawing that names nothing of its own keeps its look', async () => {
       '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
     ]),
     'missing names',
+  );
+});
+
+it('refuses a page that would lose something it draws', async () => {
+  const drawn = (resources: string, content: string) =>
+    cleanPdf(
+      file([
+        '<< /Type /Catalog /Pages 2 0 R >>',
+        tree,
+        `<< ${page} /Resources << ${resources} >> >>`,
+        streamBody('', content),
+      ]),
+    );
+  await expect(
+    drawn('/Font << /F << /Subtype /Odd /BaseFont /Helvetica >> >>', 'BT /F 20 Tf (Hi) Tj ET'),
+  ).rejects.toThrow('something that a page draws');
+  // PDFium reads this opacity as none; without the entry the square would show
+  await expect(drawn('/ExtGState << /G << /ca (0) >> >>', '/G gs 0 0 50 50 re f')).rejects.toThrow(
+    'would not look the same',
   );
 });
 

@@ -623,15 +623,19 @@ picture`, `a text looked for on a page that is a picture is never said to be gon
   The new flat page tree carries inherited geometry and only the resources used by the
   drawing. A grammar admits keys by object kind and value type. Page, form, pattern and
   glyph streams lose comments and marked content wrappers. Inline images stay intact.
-  JPEG metadata is stripped and JP2 retains the signature, file type, header and codestream.
+  A JPEG keeps its picture and its JFIF, Adobe and colour profile segments; JP2 retains the
+  signature, file type, header and codestream.
   Visible widgets become page content. Links and bookmarks retain only URI or explicit
-  local targets. The catalog can retain Lang, PageLayout and PageMode. The writer opens
-  the result in PDFium and checks its page count before writing to disk.
+  local targets. The catalog can retain Lang, PageLayout and PageMode. The writer draws
+  every page of both files with PDFium and refuses when one differs in a pixel
+  (`refuses a page that would lose something it draws`).
   The inventory groups omitted entries by `properties` (Info except Producer and XMP),
   `comments`, `attachments`, `form-data`, `scripts`, `tags` and `other` (key names).
   Structural replacements do not count. All categories have `default: false`.
-  Both commands include a note that the drawing keeps invisible OCR text, text outside
-  the page or under pictures, font names and data in image pixels, font programs or colour profiles.
+  Both commands include a note of what stays: invisible OCR text, anything outside the page
+  or under something else, cropped parts of pictures, font names, and data in image pixels, JPEG 2000
+  comments, font programs or colour profiles. It says too that comments go with what they
+  draw, such as text boxes, stamps and ink.
 
 - **Not headless yet.** The in-app ops the command line does not run yet are the `pdf:`
   entries of `packages/cli/tests/headless-parity.json`, each with its reason (Headless
