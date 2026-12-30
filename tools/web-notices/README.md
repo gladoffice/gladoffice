@@ -141,12 +141,12 @@ built by another rustc than the active one fails`.
 
 ## Licences the Rust graphs may carry
 
-A crate's licence expression must offer at least one licence of the reviewed set (the
-spreadsheet engine's `deny.toml` list, plus ISC, MIT-0, NCSA, Unicode-DFS-2016,
-CDLA-Permissive-2.0, BlueOak-1.0.0 and MPL-2.0, whose source location the native notices
-print): `OR` takes the best branch, `AND` needs both, `/` reads as `OR`. The web build's
+A crate's licence expression must offer at least one licence of the reviewed set, the
+root `deny.toml` (of MPL-2.0 the native notices print the source location): `OR` takes the best branch, `AND` needs both, `/` reads as `OR`. The web build's
 WASM graphs and the desktop's native graph (`apps/desktop/scripts/native-notices.mjs`)
-both fail on any other (GPL, AGPL, LGPL alone…). Acceptance: `a crate licence outside the
+both fail on any other (GPL, AGPL, LGPL alone…), and so do CI's cargo-deny steps, one for each
+shipped graph, which read the same file; the spreadsheet engine's own step reads upstream's
+shorter list beside its manifest. Acceptance: `a crate licence outside the
 reviewed set fails`.
 
 ## Licence files the asset groups need

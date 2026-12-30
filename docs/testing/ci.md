@@ -56,7 +56,7 @@ macOS is no longer the Safari stand-in.
 `ci.yml` and `web.yml` together are the push tier; every job runs once, in parallel where it
 can:
 
-- `ci.yml` › `checks`: `bun run licenses`, `check:new-deps`, `cargo deny check licenses` (spreadsheet engine),
+- `ci.yml` › `checks`: `bun run licenses`, `check:new-deps`, `cargo deny check licenses` (every shipped Rust graph),
   `format:check`, `check:theme-colors`, `check:core-env`, `check:file-size`,
   `check:duplicates`, `check:native-controls`, `check:storage-access`, `check:replacements`, `check:composing`, `check:locale-calls`, `check:timing-asserts`, `check:skill-version`, `check:versions` (every file of the release-check's version table agrees with the root `package.json`), `check:binaries`, `check:repo-growth`, `check:picture-sites`, `check:english-comments`,
   `check:home-paths`, `check:shortcut-notation`, `check:imports`, `check:layers`, `check:cycles`, `check:worker-imports`, `lint` (Oxlint for
