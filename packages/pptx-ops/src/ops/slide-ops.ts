@@ -495,6 +495,9 @@ register({
   name: 'setHidden',
   validate(op, ctx) {
     resolveSlide(ctx, op)
+    if (typeof op.hidden !== 'boolean') {
+      throw new GuidedError('op "setHidden" needs "hidden": true or false.')
+    }
   },
   apply(op, ctx): OpRecord {
     const { slide } = resolveSlide(ctx, op)
