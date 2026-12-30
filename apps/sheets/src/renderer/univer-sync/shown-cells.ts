@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /// Which cells hold what the file has, so that an edit overwrites nothing the user never saw
 /// (docs/spec/editors/spreadsheet.md, Typing while the file loads).
-import type { IRange } from '@univerjs/core'
+import { type IRange, Rectangle } from '@univerjs/core'
 import type { WorkbookFile } from '../../shared/desktop-api'
 import type { LazyWorkbookState } from '../univer-state'
 import { netAxisDelta, screenToFile } from '../view-transform'
@@ -11,10 +11,15 @@ import { netAxisDelta, screenToFile } from '../view-transform'
 const shown = new WeakMap<LazyWorkbookState, Map<string, IRange[]>>()
 
 const covers = (range: IRange, row: number, column: number) =>
-  row >= range.startRow &&
-  row <= range.endRow &&
-  column >= range.startColumn &&
-  column <= range.endColumn
+  Rectangle.contains(range, {
+    startRow: row,
+    endRow: row,
+    startColumn: column,
+    endColumn: column,
+  })
+
+/** A full preload starts: one that failed before it may have lost its rows to scrolling since. */
+export const forgetShownRanges = (state: LazyWorkbookState) => shown.delete(state)
 
 /** `range` was written while a full preload runs. */
 export function noteShownRange(state: LazyWorkbookState, sheetId: string, range: IRange): void {
