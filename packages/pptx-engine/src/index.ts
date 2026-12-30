@@ -15,6 +15,7 @@ import { checkParts, typesUntouched } from './glad/save-check'
 import { inSection, withRelationshipPrefix } from './glad/new-parts'
 import { slideInOrder } from './glad/slide-order'
 import { scaleTableGrid } from './glad/table-scale'
+import { liesOnItsSide } from './glad/lying'
 import { dropSlideFromCustomShows, parseCustomShows } from './custom-shows'
 import { readShowSetup, setShowSetup } from './show-setup'
 import { isLockedXml, patchAspectLockXml, patchLockXml } from './object-lock'
@@ -7334,7 +7335,7 @@ function throughGroups(
     const o = g.transform.offset
     const ch = childRect(g)
     const { sx, sy } = groupScale(g)
-    const lying = Math.abs(((((rot / 60000) % 180) + 180) % 180) - 90) < 45
+    const lying = liesOnItsSide(rot)
     cx *= lying ? sy : sx
     cy *= lying ? sx : sy
     const dx = ((px - ch.x) * sx - o.cx / 2) * (g.transform.flipH ? -1 : 1)

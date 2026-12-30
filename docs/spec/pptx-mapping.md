@@ -1318,8 +1318,8 @@ picture, given %s, leaves none that is not shown`).
   turned box keeps its slope (`a turned line made longer keeps its direction`). An upright or level
   line does not show that the file flips it across itself: the flip it had is taken from the way it runs (`%s line with%s,
 turned or longer, opens where it was left`). In a group stretched unevenly the change is worked out on the
-  slide and taken back to the group's space; a child turned a quarter has its own width along the
-  group's height there, as when it is opened (`a line or shape with "%s" in a group stretched unevenly
+  slide and taken back to the group's space; a child nearer a quarter turn than upright (45 up to 135 degrees) has
+  its own width along the group's height there, as when it is opened and ungrouped (`liesOnItsSide`) (`a line or shape with "%s" in a group stretched unevenly
 opens where it was left`). A text box that fits its text and
   was only moved keeps its height. Acceptance: `moving %s changes only its place`, `a wider text
 box, and a taller shape, get only a new size`, `a connector follows the shape moved, and keeps its

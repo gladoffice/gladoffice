@@ -12,6 +12,7 @@ import {
   deleteElement,
   elementSpid,
   groupChildSlices,
+  liesOnItsSide,
   patchedElementXml,
   patchElementXfrm,
   patchGroupChildXml,
@@ -397,9 +398,8 @@ export async function patchGroup(
   const sx = scale(has.cx, ch.cx) * to[0]!
   const sy = scale(has.cy, ch.cy) * to[1]!
   /** how the own width and height of a child turned by `rot` grow with the group: those of one
-   * turned a quarter change places, as when it is opened (placeTransform, pptx-render) */
-  const sides = (rot: number, x: number, y: number) =>
-    Math.abs(((((rot / 60000) % 180) + 180) % 180) - 90) < 0.5 ? [y, x] : [x, y]
+   * lying on its side change places, as when it is opened (placeTransform, pptx-render) */
+  const sides = (rot: number, x: number, y: number) => (liesOnItsSide(rot) ? [y, x] : [x, y])
   /** a child's frame as opened, from child space to the slide */
   const onSlide = (o: Frame, rot = 0): Frame => {
     const [w, h] = sides(rot, sx0, sy0)

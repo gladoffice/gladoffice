@@ -29,6 +29,7 @@ export {
   setChartData,
 } from './chart-text'
 export { footerBoxName, footerBoxOf, requestedFooter } from './footer-boxes'
+export { liesOnItsSide } from './lying'
 export { withParseMemo } from './parse-memo'
 export { scaleTableGrid } from './table-scale'
 export { nextCNvPrId } from '../insert'
