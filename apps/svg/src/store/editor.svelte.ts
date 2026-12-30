@@ -168,6 +168,7 @@ class DocumentState {
       before,
       this.#editor.playback.currentTime,
       this.#editor.timeline.autoKey,
+      this.#editor.mode.mode === 'design' ? null : this.#editor.playback.currentTime,
     )
     const after = effectiveCommand.apply(before)
     if (after === before) {

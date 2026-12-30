@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readVersion, type FormatVersion } from '@gladoffice/gladformat/version'
 import { formatJsonLines, type JsonLinesLayout } from '@gladoffice/platform/json-lines'
+import { isBoneProperty } from '../bones/pose'
 import { readEffects } from '../model/effects'
 import { isMaskMode } from '../model/clip'
 import { ARC_TYPES, arcFields } from '../model/arc'
@@ -41,12 +42,15 @@ type JsonObject = Record<string, unknown>
 const SVG_FORMAT = 'glad-svg'
 /**
  * the model's version this editor reads, and the newest it writes (docs/spec/svg-editor.md,
- * Model version): minor 1 has gallery shape layers, minor 2 a layer's `origin`
+ * Model version): minor 1 has gallery shape layers, minor 2 a layer's `origin`, minor 3 a
+ * bone's stretch (its `scaleX` track)
  */
-export const SVG_VERSION = { format: SVG_FORMAT, schema: 1, minor: 2 } as const
+export const SVG_VERSION = { format: SVG_FORMAT, schema: 1, minor: 3 } as const
 
 /** The lowest minor that holds `project`, so a file without the newer parts stays readable. */
 function minorFor(project: Project): number {
+  if (project.tracks.some((track) => track.boneId !== undefined && track.property === 'scaleX'))
+    return 3
   const nodes = Object.values(project.nodes)
   if (nodes.some((node) => node.origin)) return 2
   return nodes.some((node) => node.type === 'shape') ? 1 : 0
@@ -97,7 +101,6 @@ const ANIMATABLE_PROPERTIES = new Set([
   'ikMix',
   'ikBend',
 ])
-const BONE_PROPERTIES = new Set(['x', 'y', 'rotation', 'scaleX'])
 const IK_PROPERTIES = new Set(['ikMix', 'ikBend'])
 const EASING_PRESETS = new Set([
   'easeInQuad',
@@ -817,7 +820,7 @@ function validateBones(project: Project): Project {
       track.boneId === undefined
         ? !IK_PROPERTIES.has(track.property)
         : bones[track.boneId] !== undefined &&
-          (BONE_PROPERTIES.has(track.property) ||
+          (isBoneProperty(track.property) ||
             (IK_PROPERTIES.has(track.property) && ikEnds.has(track.boneId))),
     ),
     ...(project.bones === undefined ? {} : { bones }),

@@ -31978,6 +31978,17 @@
         },
         "group": "bones"
       },
+      "autoRig": {
+        "fields": {
+          "view": {
+            "enum": [
+              "side",
+              "front"
+            ]
+          }
+        },
+        "group": "bones"
+      },
       "boolean": {
         "fields": {
           "id": {

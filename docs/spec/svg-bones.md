@@ -184,9 +184,11 @@ drawn, at least 0.01); the setup pose has none, since there the drawing itself i
   the timeline has its row, the curve editor its curve. No canvas handle.
 - **Export:** the animated SVG writes the stretch on one more `<g>` inside the bone's own, round
   the part only, and Lottie on a null layer between the bone's and the part's; a child's `x`
-  keys are the parent's stretch keys times its `x`, with their easing. A child whose own `x` is
+  keys are the parent's stretch keys times its `x`, with their easing. A child whose own `x` or `y` is
   keyed too is baked per frame with the bones of IK chains. No runtime.
-- The track is additive: an older version drops it with its warning and opens the rest.
+- A file with such a track is model minor 3, so an older version opens it read-only.
+- A back easing towards a stretch near 0 may pass below 0.01 between two keys: the editor stops
+  at 0.01, the exports follow the easing.
 - Agents: `setKeys {bone, property: "scaleX"}`; `svg_read` with a time lists `scaleX`.
 
 ## Editing
@@ -296,7 +298,8 @@ joints and hands them to `rigAsset`, which opens the library's own assets.
   of the gap between them), the far end of a limb's first and last part lies across its middle
   from the joint it has. The hips lie between the hip joints, the waist and the ribcage at a
   fifth and a half of the way to the neck. A knee or elbow off the limb's line by less than an
-  eighth of its length, and to the wrong side, goes onto the line, so that the rig chooses the bend:
+  eighth of its length, and to the wrong side, goes onto the line, so that the rig chooses the bend (just past
+  it for the left arm of a front view, whose elbow also bends away from the body):
   boxes tell no more. Nothing drawn moves; a joint is put right by dragging it with Alt.
 - **View:** `side` when both feet point the same way from their shins, else `front`; it chooses
   the motions offered. Motions are made for a side view facing right.
@@ -655,10 +658,11 @@ lines with tests, in the order below; each step is of use alone.
   a smooth point stays smooth. Linear blending thins a joint turned past about 100°; no dual
   quaternions, a joint is drawn overlapping instead.
 - **With a `pathD` track:** the track gives `p`, the skin moves it. An edit of points in Animate
-  mode writes `pathD` through the inverse of the anchor's blended matrix; adding or deleting a
+  mode writes `pathD` through the inverse of the anchor's blended matrix (where that has none, as
+  between two bones turned half a turn apart, the point does not move); adding or deleting a
   point splits or drops its row, in `engine/path-edit.ts` with the point itself.
 - **Automatic weights:** attaching a path to two or more bones (Properties › Bone takes
-  several) weighs each anchor by `1 / d⁴`, `d` its distance from the bone's segment, the four
+  several) weighs each anchor by `1 / d⁴`, `d` its distance from the bone's segment (at least 1), the four
   nearest kept, below 0.02 dropped. Only the chosen bones take part, so an arm by the body does
   not take the body along.
 - **Brush:** a tool in the Bones panel, Design mode, for one bone at a time: points coloured by

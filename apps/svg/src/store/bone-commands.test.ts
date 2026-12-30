@@ -118,6 +118,17 @@ describe('bone commands', () => {
     expect(editor.document.project).toBe(before)
   })
 
+  it('moving a part in Design mode moves it as shown, whatever its bone is keyed to', () => {
+    const project = makeProject({
+      bones: [bone('arm', null, 100, 100, 0, 50)],
+      nodes: [rect('sleeve', { x: 100, y: 90 }, 'arm')],
+      tracks: [boneTrack('arm', 'scaleX', [[0, 2]]), boneTrack('arm', 'rotation', [[0, 90]])],
+    })
+    load(project)
+    editor.document.execute(SetNodePropsCommand(['sleeve'], forAll({ transform: { x: 110 } })))
+    expect(editor.document.project.nodes.sleeve!.transform).toMatchObject({ x: 110, y: 90 })
+  })
+
   it('rotating a bone in Animate mode with auto-key writes a rotation keyframe', () => {
     load(rig(), 'animate')
     const before = editor.document.project

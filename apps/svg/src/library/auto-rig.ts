@@ -90,17 +90,22 @@ const between = (a: Vec2, b: Vec2, share: number): Vec2 => ({
 /** Off the line by less than this share of its length, a knee is straight: boxes tell no more. */
 const STRAIGHT = 0.12
 
+/** Enough off the line for `rigAsset` to read the bend from the joints. */
+const HINT = 0.015
+
 /**
  * An elbow or knee bent the wrong way by less than the boxes can tell goes onto the limb's
- * line, so the rig chooses its bend; one drawn clearly bent stays.
+ * line, so the rig chooses its bend, or `hint` past it where the rig would choose the other;
+ * one drawn clearly bent stays.
  */
-function settle(root: Vec2, middle: Vec2, end: Vec2, bend: 1 | -1): Vec2 {
+function settle(root: Vec2, middle: Vec2, end: Vec2, bend: 1 | -1, hint: number): Vec2 {
   const [dx, dy] = [end.x - root.x, end.y - root.y]
   const size = dx * dx + dy * dy
   if (size === 0) return middle
   const off = (dx * (middle.y - root.y) - dy * (middle.x - root.x)) / size
-  if (off * bend >= 0 || Math.abs(off) > STRAIGHT) return middle
-  return { x: middle.x + off * dy, y: middle.y - off * dx }
+  if (off * bend >= hint || off * bend < -STRAIGHT) return middle
+  const by = off - bend * hint
+  return { x: middle.x + by * dy, y: middle.y - by * dx }
 }
 
 /**
@@ -120,20 +125,22 @@ export function autoRig(project: Project, view?: 'side' | 'front'): Project {
   const put = (id: string, pivot: Vec2, tip?: Vec2) => {
     bones[id] = { pivot: [pivot.x, pivot.y], ...(tip ? { tip: [tip.x, tip.y] } : {}) }
   }
-  const limb = (upper: string, lower: string, end: string, bend: 1 | -1): Vec2 => {
+  const limb = (upper: string, lower: string, end: string, bend: 1 | -1, hint = 0): Vec2 => {
     const middle = joint(boxes[upper]!, boxes[lower]!)
     const root = across(boxes[upper]!, middle)
     const last = boxes[end] ? joint(boxes[lower]!, boxes[end]) : across(boxes[lower]!, middle)
     put(upper, root)
-    put(lower, settle(root, middle, last, bend), last)
+    put(lower, settle(root, middle, last, bend, hint), last)
     if (boxes[end]) put(end, last, across(boxes[end], last))
     return root
   }
   const seen = view ?? drawnView(boxes)
   const [hipL, hipR] = ['l', 'r'].map((side) => {
     // seen from the front the elbows point away from the body, each to its own side
-    const elbow = seen === 'front' && side === 'l' ? -1 : 1
-    limb(`upper-arm-${side}`, `forearm-${side}`, `hand-${side}`, elbow)
+    // (the rig's own choice is the side view's)
+    const outward = seen === 'front' && side === 'l'
+    const arm = [`upper-arm-${side}`, `forearm-${side}`, `hand-${side}`] as const
+    limb(...arm, outward ? -1 : 1, outward ? HINT : 0)
     return limb(`thigh-${side}`, `shin-${side}`, `foot-${side}`, -1)
   }) as [Vec2, Vec2]
 

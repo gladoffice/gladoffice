@@ -259,6 +259,8 @@ export function prepareAnimationAwareCommand(
   project: Project,
   currentTime: number,
   autoKey: boolean,
+  /** the time the bones are shown at: null, the setup pose, in Design mode */
+  boneTime: number | null = currentTime,
 ): Command {
   if (command.bonePoseChange) {
     return boneAwareCommand(command, command.bonePoseChange, project, currentTime, autoKey)
@@ -268,7 +270,7 @@ export function prepareAnimationAwareCommand(
 
   const sampled = sampleProject(project, currentTime)
   const boneMatrices = project.bones
-    ? partMatrices(sampledProjectAt(project, currentTime), currentTime)
+    ? partMatrices(sampledProjectAt(project, currentTime), boneTime)
     : null
   const basePatches: Partial<Record<NodeId, NodePropsPatch>> = Object.create(null)
   const writes: KeyframeWrite[] = []

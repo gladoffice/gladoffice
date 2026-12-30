@@ -91,6 +91,9 @@ describe('rig by layer names', () => {
       'upper-arm-l',
       'forearm-l',
     ])
+    // straight arms: each elbow bends away from the body
+    const bends = Object.fromEntries(rigged.ik!.map((ik) => [ik.id, ik.bend]))
+    expect([bends['arm-l-ik'], bends['arm-r-ik']]).toEqual([-1, 1])
   })
 
   it('a limb nested in its parent part attaches once per layer and keeps the draw order', () => {

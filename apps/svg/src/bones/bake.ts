@@ -483,15 +483,15 @@ export function boneStretch(project: BoneProject, boneId: BoneId): Keyframe[] | 
 }
 
 /**
- * The bones an export bakes per frame: those of an IK chain, and one whose keyed `x` a keyed
- * stretch of its parent multiplies (two easings at once).
+ * The bones an export bakes per frame: those of an IK chain, and one with a keyed place on a
+ * parent with a keyed stretch (two easings at once).
  */
 function bakedBoneIds(project: BoneProject): Set<BoneId> {
   const baked = ikChainBoneIds(project)
   for (const { boneId, property, keyframes } of project.tracks) {
     const parentId = boneId === undefined ? null : project.bones?.[boneId]?.parentId
-    if (property === 'x' && keyframes.length > 0 && parentId && boneStretch(project, parentId))
-      baked.add(boneId!)
+    const places = (property === 'x' || property === 'y') && keyframes.length > 0
+    if (places && parentId && boneStretch(project, parentId)) baked.add(boneId!)
   }
   return baked
 }
