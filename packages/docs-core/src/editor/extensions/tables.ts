@@ -66,6 +66,10 @@ export {
 } from './table-css'
 export type { CellMarTwips, TableBordersAttr } from './table-css'
 
+/** the columns of the grid, as the first row has them */
+const columnsOf = (table: PmNode) =>
+  table.firstChild?.children.reduce((n, { attrs }) => n + (Number(attrs.colspan) || 1), 0) ?? 0
+
 export const DocTable = Node.create({
   name: 'docTable',
   group: 'block',
@@ -378,10 +382,7 @@ export const DocTable = Node.create({
     // A colgroup with normalized percentages defines the column grid whenever the
     // pct list matches the grid, so a table clamped to the content box compresses
     // its columns proportionally instead of overflowing via fixed td px widths.
-    let firstRowCols = 0
-    node.firstChild?.forEach((cell) => {
-      firstRowCols += Number(cell.attrs.colspan) || 1
-    })
+    const firstRowCols = columnsOf(node)
     const rawPct = node.attrs.colWidthsPct as number[] | null
     if (displayAutoFit !== 'contents' && rawPct?.length) {
       // zero-width grid slots get a small floor, short grids pad with the average —
@@ -435,7 +436,8 @@ export const DocTable = Node.create({
         dom,
         contentDOM,
         update: (next, decos) => {
-          if (!next.sameMarkup(current)) return false
+          // the drawn <col>s are those of the columns it was built with
+          if (!next.sameMarkup(current) || columnsOf(next) !== columnsOf(current)) return false
           current = next
           sizeGrid(decos)
           return true
