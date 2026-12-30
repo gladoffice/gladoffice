@@ -1934,6 +1934,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] Right-to-left PDF: PDF.js spaces, the base direction of mixed lines (2026-10-15)
 - [ ] Font width: kept content is estimated at normal width, PowerPoint drops axes, `fontVariation` has no UI (2026-10-22) — spec: docs/spec/editors.md
 - [ ] WebKit: user-uploaded `<pattern>` SVGs look blurry (2026-10-20)
+- [ ] Sheets: a workbook whose xl/workbook.xml is UTF-16 does not open, in the engine (Rust) and in the gateway. Seen only in PhpSpreadsheet's own reader tests (utf16be.xlsx, utf16be.bom.xlsx) among 9,920 files; parts with a UTF-8 byte order mark open (2026-12-31)
 - [ ] Sheets: whole-sheet structural rewrites under the 64 MiB limit; saving comments and slicers (2026-10-17)
 - [ ] Slides: a group is still rewritten whole in the edge cases listed in pptx-mapping.md (untouched members are kept since 776398ccbf); SmartArt edits only as a shape group (c5583dad91) (2026-10-14) — spec: docs/spec/pptx-mapping.md
 - [ ] Docs: Word opening re-encrypted files; altChunk loses colours (2026-10-14). The first is a check in Word itself, by hand. The second: a chunk becomes Markdown on its way in (docs/spec/docs-alt-chunks.md), which has no colours; the reader of pasted web pages keeps them, but gives paragraphs to an editor and not a Word file, so it needs a converter of its own

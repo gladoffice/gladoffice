@@ -78,13 +78,16 @@ export function xmllintAvailable() {
   return spawnSync('xmllint', ['--version'], { encoding: 'utf8' }).status === 0
 }
 
+/** xmldom takes no byte order mark, which Office does */
+const parseXml = (xml) => new DOMParser().parseFromString(xml.replace(/^\uFEFF/, ''), 'text/xml')
+
 /**
  * Markup Compatibility preprocessing against the base schema (no extension namespace
  * understood). With `choice`, an mc:AlternateContent collapses to its first mc:Choice
  * instead, and inside it whatever is not in a namespace ./schemas define is taken out.
  */
 export function mcePreprocess(xml, { choice = false } = {}) {
-  const doc = new DOMParser().parseFromString(xml, 'text/xml')
+  const doc = parseXml(xml)
   /** a Choice's content without the extension namespaces it requires (no schema for them) */
   const known = (el) => {
     for (const attr of Array.from(el.attributes))
@@ -190,7 +193,7 @@ export async function validatePptx(input) {
     // on its own against [MS-ODRAWXML]'s schema
     for (const name of Object.keys(zip.files)) {
       if (!/^ppt\/slides\/[^/]+\.xml$/.test(name) || malformed.has(name)) continue
-      const doc = new DOMParser().parseFromString(await zip.file(name).async('string'), 'text/xml')
+      const doc = parseXml(await zip.file(name).async('string'))
       const models = Array.from(doc.getElementsByTagNameNS(AM3D, 'model3d'))
       models.forEach((model, i) => {
         const file = path.join(tmp, `${name.replace(/\//g, '__')}__model3d${i}.xml`)
