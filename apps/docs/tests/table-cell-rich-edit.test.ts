@@ -8,6 +8,7 @@ import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-doc
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
+import { open, p } from './helpers/cell-file'
 // A real edit inside a table cell used to go through the plain-text cell patch:
 // every run collapsed onto the first run's rPr and hyperlinks lost their
 // w:hyperlink wrapper. The rich per-paragraph patch must keep both.
@@ -38,6 +39,22 @@ async function openDoc() {
 }
 
 describe('rich table cell edits', () => {
+  it('changing a cell equation from x squared to x subscript two survives saving', async () => {
+    const { editedInlineEquationAttrs, latexParserReady } =
+      await import('@gladoffice/docs-core/editor/equation')
+    await latexParserReady
+    const math =
+      '<m:oMath><m:sSup><m:e><m:r><m:t>x</m:t></m:r></m:e><m:sup><m:r><m:t>2</m:t></m:r></m:sup></m:sSup></m:oMath>'
+    const { editor, at, save } = await open(p(math))
+    const pos = at('docInlineMath')[0]!
+    const attrs = editedInlineEquationAttrs(editor.state.doc.nodeAt(pos)!.attrs, 'x_2')
+    editor.view.dispatch(editor.state.tr.setNodeMarkup(pos, undefined, attrs))
+    const { cell } = await save()
+    expect(cell).toContain('<m:sSub>')
+    expect(cell).not.toContain('<m:sSup>')
+    editor.destroy()
+  })
+
   it('keeps hyperlink and per-run formatting when the cell text is edited', async () => {
     const { editor, parsed } = await openDoc()
     let at = -1
