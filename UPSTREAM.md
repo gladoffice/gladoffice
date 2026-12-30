@@ -18,10 +18,10 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 276           |
-| pptx-engine  | `6f20ab6380`    | 1242          |
-| pptx-ops     | `6f20ab6380`    | 78            |
+| pptx-engine  | `6f20ab6380`    | 1284          |
+| pptx-ops     | `6f20ab6380`    | 103           |
 | pptx-render  | `6f20ab6380`    | 50            |
-| xlsx-gateway | `6f20ab6380`    | 2888          |
+| xlsx-gateway | `6f20ab6380`    | 2912          |
 | xlsx-engine  | `6f20ab6380`    | 7416          |
 | docx-engine  | `6f20ab6380`    | 3891          |
 
@@ -185,6 +185,9 @@ that no test misses. A whole engine takes hours.
 
 ### pptx-engine
 
+- `src/builtin-layouts.ts`, `src/layout.ts`, `src/slide-transfer.ts`, `src/index.ts`: the numbers of new masters
+  and layouts, the section of an added slide and the prefix `r` come from `src/glad/new-parts.ts`. Test:
+  `tests/glad/new-parts.test.ts`.
 - `src/hyperlink.ts`, `src/element-action.ts` (`ownCNvPr` exported): an object's link is read from and
   written to its own properties only; the links in its text stay. A zoom's link is on its fallback
   picture. A link on some words is theirs, not their box's. Tests: `tests/run-hyperlink.test.ts`, and
@@ -287,6 +290,8 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
 
 ### pptx-ops
 
+- `src/ops/executor.ts`: what an op made is named by its durable id, as a later transaction parses the
+  part again with other ids. Test: `tests/master-add-element.test.ts`.
 - `src/ops/text-ops.ts` prunes effects when setText shortens a list (`tests/glad/ops.test.ts`).
 
 - `package.json` adds platform for the shared number reader in `src/glad/ops.ts`. Test in `packages/cli/tests/slides-spec.test.ts`.
