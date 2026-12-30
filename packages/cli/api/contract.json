@@ -168,6 +168,7 @@
         "height": "value",
         "html-format": "value",
         "lossless": "switch",
+        "marks": "switch",
         "markup": "value",
         "max-bytes": "value",
         "no-accompaniment": "switch",
@@ -313,6 +314,7 @@
         "height": "value",
         "html-format": "value",
         "lossless": "switch",
+        "marks": "switch",
         "markup": "value",
         "max-bytes": "value",
         "no-accompaniment": "switch",
@@ -33529,6 +33531,9 @@
             "single"
           ],
           "type": "string"
+        },
+        "marks": {
+          "type": "boolean"
         },
         "markup": {
           "enum": [
