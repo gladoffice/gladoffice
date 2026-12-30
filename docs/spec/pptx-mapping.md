@@ -92,7 +92,11 @@ and Footer boxes`). For PowerPoint's own dialog they are ordinary boxes. A box
    (`setThemeColors saves pasted colours without surrounding spaces`).
 6. **Shapes with text become two elements.** An artboard `ShapeElement` has no text
    (A/types.ts:203). A pptx `sp` with both geometry and text imports as a group of the
-   shape and a text element. Export does not merge them back.
+   shape and a text element. Export does not merge them back. The text's box is the preset's text
+   rectangle (`a:rect` in ECMA-376's presetShapeDefinitions.xml, with the shape's adjustments and
+   flips; `textRectOf`), as in PowerPoint; a freeform's is its whole box, and a centred text that does not wrap has the
+   shape's width about the same middle. Acceptance: `the text of a
+chevron, a star or a circle lies in the part PowerPoint keeps for it`.
 
 ## Units
 

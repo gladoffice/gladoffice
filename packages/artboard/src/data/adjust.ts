@@ -8,7 +8,7 @@
  * 0–100 view box.
  */
 
-import { presetDrawing, presetHandles, presetMove } from './ooxml-geometry'
+import { presetDrawing, presetHandles, presetMove, presetTextRect } from './ooxml-geometry'
 import { OOXML_SHAPES } from './ooxml-shapes'
 
 interface AdjustHandle {
@@ -276,6 +276,17 @@ export function roundedRectRadius(
 ): number {
   const adj = adjustmentsOf('rounded-rect', el?.adjust)!.adj!
   return (Math.max(0, Math.min(width, height)) * clamp(adj, 0, 50000)) / 100000
+}
+
+/** The part of a PowerPoint preset's box its text is laid out in, in px of the box. */
+export function textRectOf(
+  preset: string,
+  width: number,
+  height: number,
+  adjust?: Record<string, number>,
+) {
+  const def = OOXML_SHAPES[preset]
+  return def?.rect ? presetTextRect(def, width, height, adjust) : undefined
 }
 
 /** The library shape for an OOXML preset that has adjustment handles here. */

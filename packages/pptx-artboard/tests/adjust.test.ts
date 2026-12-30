@@ -30,6 +30,40 @@ describe('adjustment handles', () => {
     ])
   })
 
+  it('the text of a chevron, a star or a circle lies in the part PowerPoint keeps for it', async () => {
+    const deck = async (
+      prst: string,
+      xfrm = '',
+      look = '<a:solidFill><a:srgbClr val="FF0000"/></a:solidFill>',
+      wrap = '',
+    ) => {
+      const zip = await JSZip.loadAsync(
+        (await exportPptx(createDocument({ width: 1920, height: 1080, name: 'Text' }))).bytes,
+      )
+      const path = 'ppt/slides/slide1.xml'
+      const sp =
+        `<p:sp><p:nvSpPr><p:cNvPr id="9" name="S"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm${xfrm}>` +
+        `<a:off x="1905000" y="952500"/><a:ext cx="1905000" cy="952500"/></a:xfrm><a:prstGeom prst="${prst}"><a:avLst/></a:prstGeom>${look}</p:spPr>` +
+        `<p:txBody><a:bodyPr${wrap}/><a:lstStyle/><a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="en-US"/><a:t>Pack</a:t></a:r></a:p></p:txBody></p:sp>`
+      const xml = await zip.file(path)!.async('string')
+      zip.file(path, xml.replace('</p:spTree>', `${sp}</p:spTree>`))
+      const { doc } = await importPptx(await zip.generateAsync({ type: 'uint8array' }))
+      const el = doc.pages[0]!.elements[0]!
+      const t = el.type === 'group' ? el.children[1]! : el
+      return [t.x, t.y, t.width, t.height].map(Math.round)
+    }
+    // 200 × 100 on the slide's 1280 wide, 300 × 150 px here
+    expect(await deck('rect')).toEqual([0, 0, 300, 150])
+    expect(await deck('chevron')).toEqual([75, 0, 150, 150])
+    expect(await deck('ellipse')).toEqual([44, 22, 212, 106])
+    expect(await deck('homePlate')).toEqual([0, 0, 263, 150])
+    expect(await deck('homePlate', ' flipH="1"')).toEqual([38, 0, 263, 150])
+    // a centred line that does not wrap has the whole width about the same middle
+    expect(await deck('homePlate', '', undefined, ' wrap="none"')).toEqual([-19, 0, 300, 150])
+    // text alone, turned a quarter about the middle of its shape (450, 225)
+    expect(await deck('homePlate', ' rot="5400000"', '<a:noFill/>')).toEqual([319, 131, 263, 150])
+  })
+
   it('a plain rounded rectangle saves as roundRect with adj 12000 and comes back the same', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Bars' })
     doc.pages[0]!.elements.push(createShape({ shapeId: 'rounded-rect', width: 600, height: 100 }))

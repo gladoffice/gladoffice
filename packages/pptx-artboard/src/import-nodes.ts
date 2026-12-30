@@ -14,6 +14,7 @@ import {
   createShape,
   createText,
   textParagraphs,
+  textRectOf,
   linkHref,
   safeLinkUrl,
   uid,
@@ -77,6 +78,24 @@ import {
 } from './import-fill'
 import { runStyle, textElement } from './import-text'
 
+/** Where a shape's text goes in its box: its preset's text rectangle, flipped as the shape is. */
+function textArea(node: ShapeRenderNode, src: PptxText | undefined) {
+  const { w, h, flipH, flipV } = node.box
+  const at = src?.presetGeometry && textRectOf(src.presetGeometry, w, h, src.adjust)
+  if (!at) return { x: 0, y: 0, w, h }
+  return { ...at, x: flipH ? w - at.x - at.w : at.x, y: flipV ? h - at.y - at.h : at.y }
+}
+
+/** Centred text that does not wrap may be wider than the rectangle: it gets the shape's width
+ * about the same middle, as a line longer than its box runs out on the right only. */
+function unwrapped(text: ReturnType<typeof textElement>, w: number) {
+  if (text?.wrap === false && text.align === 'center' && text.width < w) {
+    text.x = round(text.x - (w - text.width) / 2)
+    text.width = round(w)
+  }
+  return text
+}
+
 function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | null {
   const src = ctx.byId.get(node.sourceId) as PptxText | undefined
   const name = src?.name
@@ -94,14 +113,23 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
   if (node.extrusion && !flatBevel) note(ctx, 'shape.3d', 'approx')
   if (node.fillOverlay) note(ctx, 'fill.overlay', 'approx')
   const body = src?.text
-  const local = { x: 0, y: 0, w, h }
+  const local = textArea(node, src)
   if (node.fill.kind === 'none' && !(node.stroke && node.stroke.widthPx > 0)) {
     // text only; a no-fill box's shadow falls on the glyphs
     if (!body) return null
     // the box's glow falls on its glyphs too (design-styles.md, Text glow)
     effects({ ...node, glow: undefined }, ctx)
     // an empty placeholder comes as an empty box; one without a role goes (markPlaceholders)
-    const text = textElement(body, node.text, { x, y, w, h }, ctx, name, !!node.placeholder)
+    // turned with the shape, about the middle of the shape
+    const turn = (node.box.rotationDeg * Math.PI) / 180
+    const dx = local.x + (local.w - w) / 2
+    const dy = local.y + (local.h - h) / 2
+    const box = {
+      ...local,
+      x: x + (w - local.w) / 2 + dx * Math.cos(turn) - dy * Math.sin(turn),
+      y: y + (h - local.h) / 2 + dx * Math.sin(turn) + dy * Math.cos(turn),
+    }
+    const text = unwrapped(textElement(body, node.text, box, ctx, name, !!node.placeholder), w)
     if (!text) return null
     const sh = shadow(node.shadow)
     if (sh) text.shadow = sh
@@ -189,7 +217,7 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
       shape.stroke = stroke.slice(0, 7)
     }
   }
-  const text = body ? textElement(body, node.text, local, ctx, name) : null
+  const text = body ? unwrapped(textElement(body, node.text, local, ctx, name), w) : null
   if (node.placeholder && text) note(ctx, 'placeholder.flattened', 'info')
   if (!text) return placed(shape, node)
   // a shape with text is the shape and its text, grouped (Decisions 6)
