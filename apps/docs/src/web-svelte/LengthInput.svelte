@@ -112,6 +112,8 @@
     }
     const parsed = raw === '' ? null : parse(raw)
     if (parsed === null) {
+      // `2em` typed live has set the `2` already
+      if (live && (shownTwips !== null || allowEmpty)) emit(shownTwips)
       format(committed)
       return
     }

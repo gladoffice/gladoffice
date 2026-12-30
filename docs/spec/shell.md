@@ -4869,7 +4869,8 @@ tool's font size shows px` (`packages/image-editor/tests/units.test.ts`).
 layer before a press selects another`, `Escape drops a typed or stepped value and keeps the
 selection`, `PropertiesPanel.multi.test.ts`). A field that previews its value live (`oninput`) goes back to the value from
   before the typing on Escape and when it is left empty or unreadable (`a live field goes back
-to its value from before the typing`); such fields change a dialog's draft or a tool's
+to its value from before the typing`; Docs' lengths: `a live field left with an unreadable value
+goes back to its value from before the typing`, `apps/docs/tests/measurement-units.test.ts`); such fields change a dialog's draft or a tool's
   setting, never the document, so typing adds no undo step. When the object changes in another way while text waits (an undo, an AI edit),
   the text is dropped, never applied to the new object: a field of a selection names it
   (`target`). A field marks waiting text with `markTyped`
@@ -5031,7 +5032,11 @@ a month's grid has every day once in any time zone`.
   picks once when the palette closes, one undo step, as the native input's `change` did; the
   palette's strings are its own, every language in `packages/ui/src/strings-color-picker.ts`.
   A palette that closes on every pick (Docs' ribbon palette) gets an Apply button under the
-  square, and the colour waits for it. The palette loads on the field's first open, and the
+  square, and the colour waits for it. Escape closes the palette before a popover around the
+  field (`Escape closes the palette before a popover around the field`), and a colour held in the
+  well is picked when the keyboard leaves the open palette, so it goes to what it was chosen for
+  (`a held colour is picked when the keyboard leaves the open palette`,
+  `packages/ui/tests/color-dropdown.test.ts`). The palette loads on the field's first open, and the
   square on More Colors' first press, so a field costs only its well when an editor opens.
   A first open still loading is given up by Escape, a press elsewhere or the well again, so a
   slow palette never opens after the user moved on; one that failed to load is asked for again by

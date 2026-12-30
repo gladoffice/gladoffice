@@ -3,6 +3,7 @@
 // The suite's colour field (docs/spec/shell.md, Colours are the shared picker).
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { onPressOutside } from '../src/popover-dismiss'
 import ColorDropdown from '../src/svelte/ColorDropdown.svelte'
 
 let app: ReturnType<typeof mount> | null = null
@@ -140,6 +141,42 @@ describe('ColorDropdown colour field', () => {
     void unmount(app!)
     app = null
     expect(onPick).toHaveBeenCalledExactlyOnceWith('#123456')
+  })
+
+  it('a held colour is picked when the keyboard leaves the open palette', async () => {
+    // Design's scheme colours: Light or Dark, switched next, must not get the other's colour
+    const { target, onPick, open, typeHex } = field({ live: false })
+    const next = document.body.appendChild(document.createElement('button'))
+    await open()
+    await typeHex('#123456')
+    const hex = target.querySelector<HTMLInputElement>('.gcp-hex')!
+    hex.focus()
+    target.querySelector<HTMLElement>('.gcp-more')!.focus()
+    expect(onPick).not.toHaveBeenCalled()
+    next.focus()
+    expect(onPick).toHaveBeenCalledExactlyOnceWith('#123456')
+    void unmount(app!)
+    app = null
+    expect(onPick).toHaveBeenCalledTimes(1)
+  })
+
+  it('Escape closes the palette before a popover around the field', async () => {
+    const { target, well, open } = field()
+    const close = vi.fn()
+    const off = onPressOutside(() => target, close, { escape: true })
+    const escape = (on: Element) => {
+      on.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      flushSync()
+    }
+    for (const on of [well, document.body]) {
+      await open()
+      escape(on)
+      expect(target.querySelector('.gcp-palette')).toBeNull()
+      expect(close).not.toHaveBeenCalled()
+    }
+    escape(well)
+    expect(close).toHaveBeenCalledTimes(1)
+    off()
   })
 
   it('inside a <label>, a press on the colour square keeps the palette open', async () => {

@@ -148,6 +148,28 @@ describe('LengthInput', () => {
     unmount()
   })
 
+  it('a live field left with an unreadable value goes back to its value from before the typing', () => {
+    setMeasurementUnit('in')
+    const onCommit = vi.fn()
+    const { container, cleanup: unmount } = mountSvelte(LengthInput, {
+      value: 1440,
+      onCommit,
+      live: true,
+      ariaLabel: 'Top',
+    })
+    const input = container.querySelector<HTMLInputElement>('input')!
+    flushSync(() => input.focus())
+    for (const text of ['2', '2e', '2em'])
+      flushSync(() => {
+        input.value = text
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+      })
+    flushSync(() => input.dispatchEvent(new FocusEvent('focusout', { bubbles: true })))
+    expect(onCommit).toHaveBeenLastCalledWith(1440)
+    expect(input.value).toBe('1')
+    unmount()
+  })
+
   it('shows the preferred unit, commits twips on blur and keeps untouched values exact', () => {
     setMeasurementUnit('cm')
     const onCommit = vi.fn()
