@@ -612,6 +612,7 @@ export async function createSheetsBridge(
       // converted from another format (spreadsheet.md, Conversions)
       if (useOriginal && valuesChangedSessions.has(current.metadata.sessionId)) {
         const from = current.file
+        const [resolve, reject] = [saveResolve, saveReject]
         void import('./formula-results')
           .then(({ withoutFormulaValues }) =>
             withoutFormulaValues(client, from.bytes, {
@@ -619,11 +620,13 @@ export async function createSheetsBridge(
             }),
           )
           .then((bytes) => {
+            // its capture timed out: a newer one has its own bytes
+            if (saveResolve !== resolve) return
             serializedFile = { ...from, bytes }
             capturedFrom = bytes
-            saveResolve?.(selectWorkbookSnapshot(current.file, serializedFile, false))
+            resolve?.(selectWorkbookSnapshot(current.file, serializedFile, false))
           })
-          .catch((error: unknown) => saveReject?.(error as Error))
+          .catch((error: unknown) => reject?.(error as Error))
         return
       }
       capturedFrom = (useOriginal ? current.file : serializedFile).bytes
@@ -745,7 +748,6 @@ export async function createSheetsBridge(
       await savePromise.catch(() => {})
       return capture(options)
     }
-    journalRev = edits.rev
     if (queued) {
       // the editor has not shown it yet: the file as opened, without converted values
       const held = edits.rev
@@ -761,11 +763,10 @@ export async function createSheetsBridge(
       return { ...current.file, bytes: stripped ?? current.file.bytes.slice(), rev: held }
     }
     recovering = options?.background === true
-    const running = new Promise<OfficeFile>((resolve, reject) => {
+    const running = (savePromise = new Promise<OfficeFile>((resolve, reject) => {
       saveResolve = resolve
       saveReject = reject
-    }).then((file) => ({ ...file, rev: journalRev }))
-    savePromise = running
+    }).then((file) => ({ ...file, rev: journalRev })))
     // A save that stops moving for a minute gives up; a large workbook that keeps
     // finishing steps reports them, so the shell's own timeout restarts too.
     let timer: ReturnType<typeof setTimeout> | undefined

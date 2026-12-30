@@ -3276,7 +3276,8 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
       is dropped by its `captureId`; it never replaces kept bytes or answers a later `saved`.
       Sheets starts a capture only after the renderer's run before it has ended, also one whose
       capture timed out, so that run's older workbook never answers with the newer revision (`a
-      save after one that timed out waits for the old run and never takes its bytes`).
+      save after one that timed out waits for the old run and never takes its bytes`, `a converted
+      workbook still losing its values after its save timed out never answers the next save`).
     - **The tab's file.** `own`: the tab's file (id, handle, name, format, form) or none. A
       recovery copy is a separate record (`copy`, with its revision) and is never assigned to
       `own`; Open with, rename, Save As and Discard read `own` only. Open with goes on with the
