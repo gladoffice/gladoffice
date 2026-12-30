@@ -69,9 +69,9 @@ export type Fetch = (
  * electron-updater's feed for this system's package, as electron-builder names it. macOS has
  * none, as an unsigned app cannot update itself: its package marks a release that is for it.
  */
-function feedFile(platform: string): string {
+function feedFile(platform: string, arch: string): string {
   if (platform === 'win32') return 'latest.yml'
-  return platform === 'darwin' ? 'GladOffice-macos-arm64.dmg' : 'latest-linux.yml'
+  return platform === 'darwin' ? `GladOffice-macos-${arch}.dmg` : 'latest-linux.yml'
 }
 
 /** A version's channel: its first pre-release identifier (`alpha` in 1.0.0-alpha.2), else null. */
@@ -99,6 +99,7 @@ export async function releaseWithFeed(
   platform: string,
   current: string,
   fetch: Fetch,
+  arch: string = process.arch,
 ): Promise<{ url: string; version: string } | null> {
   const atom = await fetch(`${REPOSITORY}.atom`)
   if (!atom.ok) throw new Error(`the releases feed answered ${atom.status}`)
@@ -111,7 +112,7 @@ export async function releaseWithFeed(
     const version = tag.slice(1)
     if (!eligible(current, version)) continue
     const url = `${RELEASES}${tag}/`
-    const found = await fetch(url + feedFile(platform), { method: 'HEAD' })
+    const found = await fetch(url + feedFile(platform, arch), { method: 'HEAD' })
     if (found.ok) return { url, version }
     if (found.status !== 404) throw new Error(`${tag}'s feed answered ${found.status}`)
   }

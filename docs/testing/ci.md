@@ -413,6 +413,16 @@ web build on Linux, as that build needs all the memory GitHub's macOS runner has
   A step of several commands names its shell (`bash`, or `pwsh` that starts with
   `$ErrorActionPreference = 'Stop'` and checks the exit codes that matter):
   Windows runs a step without one in PowerShell, which goes on past a failed command.
+- **New packages.** The input `new-packages` (`none` by default) makes packages no release
+  carries yet instead of the systems': `rpm` (inspected, then installed, started, updated and
+  removed in a container of the current Fedora) and `macos-x64` (an Intel Mac starts the app in the
+  `.dmg` and runs its native libraries). Such a run is named `Desktop suite (new packages …)`,
+  which the release gate reads as no system, opens no issue, and shares no queue with the others,
+  so it can neither block nor delay a release:
+  `gh workflow run desktop-suite.yml --ref <branch> -f new-packages=rpm,macos-x64`.
+  Acceptance: `a new package is built only when asked for, in a run no release counts or waits
+for`.
+
   Acceptance in `apps/desktop/scripts/ci.test.mjs`: `desktop CI builds each system with
 electron-builder, macOS on Apple silicon`, `desktop CI runs the electron E2E project
 on Linux under Xvfb and the smoke elsewhere`, `desktop CI rejects native Clippy warnings on

@@ -418,7 +418,9 @@ the Microsoft Store layout copies it too (`scripts/msix.mjs`)
 ([desktop-electron.md](desktop-electron.md#building-the-packages-step-8)). A development run
 or a package built `--without-libraries` still works; the app then has no native inference.
 
-- Linux, macOS, Windows arm64: Microsoft's GitHub release, the CPU build.
+- Linux, Apple silicon Macs, Windows arm64: Microsoft's GitHub release, the CPU build.
+- Intel Macs: none, as Microsoft publishes no build; `onnx` is `null` in the probe and the
+  models run in WebAssembly (`the probe lists what the package’s libraries give on this system`).
 - Windows x64: Microsoft's NuGet package `Microsoft.ML.OnnxRuntime.DirectML` 1.24.4 (MIT;
   ONNX Runtime with its DirectML provider), unpacked by the script's own zip reader.
 - `--cuda` (Linux x64 and Windows x64) takes the CUDA 13 build instead, whose CUDA provider

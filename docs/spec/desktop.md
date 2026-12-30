@@ -633,7 +633,8 @@ dialog sends no current path`. Shell: `a copy’s Save As asks the dialog to sta
 tab’s own file` (`apps/web/tests/workspace-save-as.test.ts`). Native, also:
 `only_a_plain_suggested_name_reaches_the_dialog`,
 `a_document_folder_starts_in_the_folder_that_holds_it`
-(`start_folder.rs`), `the folder dialog starts where the document is`
+(`start_folder.rs`), `dialogs_start_in_the_folder_picked_from_until_all_data_is_cleared`
+(`storage.rs`), `the folder dialog starts where the document is`
 (`packages/platform/tests/desktop-git.test.ts`), `keeping history asks the folder dialog to
 start at the document` (`apps/web/tests/workspace-git-folder.test.ts`), `holds_matches_an_exact_grant_or_a_granted_folder_itself`
 (`granted_paths.rs`).
@@ -902,10 +903,12 @@ desktop-electron.md, Packaging and signing):
 | ------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | Linux   | AppImage (x86_64)                   | `package.mjs --linux deb,AppImage` on Linux                                                            |
 | Linux   | `.deb` (amd64)                      | the same run                                                                                           |
-| Linux   | `.rpm`, Flatpak                     | Beta (owner decision, 2026-12-11); until then the AppImage serves Fedora and other systems             |
+| Linux   | `.rpm` (x86_64)                     | `package.mjs --linux rpm` on Linux; not released yet ([below](#the-rpm))                               |
+| Linux   | Flatpak                             | Beta (owner decision, 2026-12-11); until then the AppImage serves other systems                        |
 | Windows | NSIS installer (x64)                | `package.mjs --win` on Windows                                                                         |
 | Windows | MSIX (x64), for the Microsoft Store | the Windows run's app folder, packed by `makeappx` on Windows ([below](#microsoft-store-package-msix)) |
-| macOS   | `.dmg` (arm64; x64 Beta)            | `package.mjs --mac --arch arm64` on macOS, unsigned ([below](#unsigned-macos-app))                     |
+| macOS   | `.dmg` (arm64)                      | `package.mjs --mac --arch arm64` on macOS, unsigned ([below](#unsigned-macos-app))                     |
+| macOS   | `.dmg` (x64)                        | `package.mjs --mac --arch x64` on an Intel Mac; not released yet                                       |
 
 The Alpha update's Linux packages are the `.deb` and the AppImage only. The `.rpm` (a dnf
 repository later; it updates by download until then) and a Flatpak (first a self-hosted
@@ -919,6 +922,32 @@ set up (decision 2026-12-23, below); the MSIX is signed by Microsoft when the St
 it. The macOS app is released unsigned as a test build too (decision 2026-12-27, below).
 The release order (web, then Linux and Windows, then macOS) is in
 [desktop-electron.md](desktop-electron.md).
+
+### The .rpm
+
+For Fedora and other rpm systems, built by `package.mjs --linux rpm` alone, never beside the
+`.deb` and the AppImage, and made in CI only when asked for (docs/testing/ci.md, Desktop
+suite, New packages). It holds the `.deb`'s files but our apt key, under the same paths.
+
+- **Dependencies** are library names (`libgtk-3.so.0()(64bit)`), which every rpm system's
+  packages provide, whatever each system calls them.
+- **Version.** `1.0.0-alpha.1` is `1.0.0~alpha.1`, which rpm orders before 1.0.0.
+- **Updating.** rpm runs the old package's removal script after the new one's install step, and
+  electron-builder's would take `/usr/bin/gladoffice` away; ours ends at once unless the last
+  copy goes (`rpmAfterRemove`).
+- **Removing** leaves nothing in `/opt/GladOffice` or `/usr/share/doc/gladoffice`: the package
+  owns both folders.
+- **Checks.** `verify-deb.mjs` inspects it as it does the `.deb`; `scripts/rpm-smoke.sh` installs
+  it in a Fedora container, looks for libraries it does not ask for, starts the app
+  (`launch-check.mjs`), updates it over itself and removes it.
+
+Before it is released: its name in `release-assets.json` and the Install dialog, a size budget,
+and its job in `desktop-release.yml`.
+
+Acceptance (`node --test apps/desktop/scripts/*.test.mjs`): `the .rpm installs what the .deb
+does, without the apt key, and removes all of it`, `rpm inspection accepts the same files`,
+`rpm inspection rejects a mismatched version`, `rpm inspection rejects a launcher of another
+name` (the last three skip without `rpmbuild`).
 
 ### Unsigned Windows installer
 
@@ -965,6 +994,11 @@ for Apple silicon and macOS 13 or later (what Electron 45 supports).
   update: a new version leads to the release page, as for a `.deb` without our apt source. So
   there is no `latest-mac.yml` and no `.zip`; a release has a macOS version when it holds the
   `.dmg`, and that is what the app looks for.
+- **Intel Macs** (not released yet): the same app built for x64, without ONNX Runtime, which has
+  no build for them; its models run in WebAssembly ([native-compute.md](native-compute.md), ONNX
+  Runtime). It looks for a release that holds its own `GladOffice-macos-x64.dmg`. Made in CI only
+  when asked for (docs/testing/ci.md, Desktop suite, New packages). Acceptance: `only the Intel
+macOS app goes without ONNX Runtime` (`electron-builder.test.mjs`).
 - **Later**, with an Apple Developer account: Developer ID, notarization, the `.zip` and
   `latest-mac.yml`, and updates in the app (TODO.md, "macOS signing").
 
