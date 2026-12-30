@@ -212,10 +212,16 @@ async function saveFont(bytes: Uint8Array, to: string, ctx: CommandContext): Pro
   return { bytes: await sfntToWoff2(font), detail }
 }
 
+const BOOK_LOSSES = {
+  headers: 'headers and footers are left out: a book has no fixed pages',
+  comments: 'comments are left out',
+  vertical: 'vertical text is written in horizontal lines, as most of the document is',
+}
+
 /**
  * Markdown and Word documents as EPUB through the e-book package, as the app's conversion
- * without a dialog: the first heading is the title, else the file name; the language is the
- * one the text is written in, else English (docs/spec/conversions.md, 10.7).
+ * without a dialog: the Info of a Word document, else the first heading as the title, else the
+ * file name; the language is the one the text is written in, else English (docs/spec/conversions.md, 10.7).
  */
 async function toEpub(
   input: string,
@@ -239,19 +245,40 @@ async function toEpub(
   const language = (text: string) => documentLanguage(text, 'en').lang
   if (from === 'docx') {
     const { openDocument, closeDocument, documentHtml, notesInHtml } = await import('./docx')
-    const doc = await openDocument(readInput(input), 'read')
+    const [{ documentBook }, { readDocInfo }, { readSections }] = await Promise.all([
+      import('@gladoffice/docs-core/book-export'),
+      import('@gladoffice/ooxml-repair/doc-info'),
+      import('@gladoffice/docx-engine'),
+    ])
+    const bytes = readInput(input)
+    const doc = await openDocument(bytes, 'read')
     let html: string
+    let about: ReturnType<typeof documentBook>
     try {
-      const exported = documentHtml(doc, ctx.warn, { images: true })
+      const exported = documentHtml(doc, ctx.warn, { images: true, cover: true })
+      const { hfDoc, comments } = doc.side
+      about = documentBook({
+        ...exported,
+        sections: readSections(doc.parsed),
+        info: readDocInfo(bytes),
+        strips: [hfDoc.header, hfDoc.footer, ...Object.values(hfDoc.variants)],
+        comments,
+      })
       html = await renderMathInHtml(notesInHtml(exported.html, exported.notes))
     } finally {
       closeDocument(doc)
     }
     const text = new DOMParser().parseFromString(html, 'text/html').body.textContent ?? ''
+    for (const loss of about.losses)
+      if (loss !== 'hidden') ctx.warn({ code: 'formatting_dropped', message: BOOK_LOSSES[loss] })
+    const { lang, dir } = documentLanguage(text, 'en')
     const book = await htmlToBook(await images(html), {
-      title,
-      language: language(text),
-      headingTitle: true,
+      title: about.title ?? title,
+      authors: about.authors,
+      language: about.language ?? lang,
+      vertical: about.vertical,
+      rtl: dir === 'rtl',
+      headingTitle: !about.title,
     })
     return { bytes: writeEpub(book), detail: { chapters: book.chapters.length } }
   }

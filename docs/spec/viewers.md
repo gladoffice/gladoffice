@@ -508,7 +508,8 @@ fetched for Save As PDF`).
   use `@gladoffice/ebook/html-epub` (the HTML as a book, then `epub-write`) loaded on use.
   Code & Text's item is **Export as EPUB…**, beside Export as Word. Docs hands it the
   content its HTML export writes
-  ([docs-export-lifecycle.md](docs-export-lifecycle.md), What an export leaves out). A link to
+  ([docs-export-lifecycle.md](docs-export-lifecycle.md), What an export leaves out), with its
+  Info, cover page and direction (conversions.md, 9). A link to
   a place in another chapter names that chapter; one whose target the book lacks is plain text.
 
 Acceptance (`packages/ebook/tests/`):

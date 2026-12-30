@@ -2,13 +2,15 @@
 // decoded here, not fetched: the app's CSP leaves `data:` out of `connect-src` (every picture
 // of a Docs EPUB was lost)
 import { dataUrlBytes } from '@gladoffice/platform/base64'
+import { strToU8 } from 'fflate'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 /**
  * Docs' and Code & Text's EPUB export (docs/spec/viewers.md, E-book › Docs and Markdown
  * export to EPUB): an HTML body as an EPUB. The cover is the first picture if it stands
- * before any text, chapters split at Heading 1, and the contents list Heading 1 and 2.
- * Pictures come only from `data:` and `blob:` URLs; any other is left out. Needs a DOM;
- * the hosts load it (and the EPUB writer) on use as `@gladoffice/ebook/html-epub`.
+ * before any text, or the first of a cover page, whose blocks end with `<hr data-cover-end>`.
+ * Chapters split at Heading 1, and the contents list Heading 1 and 2. Pictures come only
+ * from `data:` and `blob:` URLs; any other is left out. Needs a DOM; the hosts load it (and
+ * the EPUB writer) on use as `@gladoffice/ebook/html-epub`.
  */
 import {
   extensionFor,
@@ -26,6 +28,10 @@ export interface HtmlEpubOptions {
   language: string
   authors?: string[]
   identifier?: string
+  /** lines run down the page and stack from the right */
+  vertical?: boolean
+  /** the pages turn from right to left, as in a right-to-left language */
+  rtl?: boolean
 }
 
 /**
@@ -62,7 +68,30 @@ interface BookOptions extends HtmlEpubOptions {
   headingTitle?: boolean
   /** false: the navigation lists only the chapters, not the headings */
   toc?: boolean
+  /** called for a picture that could not be read, whose alt text stands in its place */
+  onLostPicture?: () => void
 }
+
+const hasContent = (node: Node) =>
+  !!node.textContent?.trim() ||
+  (node as Element).localName === 'img' ||
+  !!(node as Element).querySelector?.('img, svg, math')
+
+/** The style attributes as classes of one stylesheet, which a reader's own settings can override. */
+function takeStyles(body: Element): string {
+  const names = new Map<string, string>()
+  for (const el of body.querySelectorAll('[style]')) {
+    const style = el.getAttribute('style')!
+    if (el.closest('svg, math') || /[{}]/.test(style)) continue
+    el.removeAttribute('style')
+    if (!names.has(style)) names.set(style, `s${names.size + 1}`)
+    el.classList.add(names.get(style)!)
+  }
+  return [...names].map(([style, name]) => `.${name}{${style}}\n`).join('')
+}
+
+const VERTICAL =
+  'html{-epub-writing-mode:vertical-rl;-webkit-writing-mode:vertical-rl;writing-mode:vertical-rl}\n'
 
 /** The book an HTML body makes. */
 export async function htmlToBook(html: string, options: BookOptions): Promise<Book> {
@@ -90,12 +119,26 @@ export async function htmlToBook(html: string, options: BookOptions): Promise<Bo
     text.prepend(task.getAttribute('data-checked') === 'true' ? '☑ ' : '☐ ')
   }
 
-  // the cover: a picture before any text
+  for (const mark of body.querySelectorAll('a[href^="#note-"]'))
+    mark.setAttribute('epub:type', 'noteref')
+  for (const note of body.querySelectorAll('li[id^="note-"]'))
+    note.setAttribute('epub:type', 'footnote')
+
+  const coverEnd = body.querySelector(':scope > hr[data-cover-end]')
+  const coverPage: ChildNode[] = []
+  for (let node = body.firstChild; coverEnd && node !== coverEnd; node = node!.nextSibling)
+    coverPage.push(node!)
+  // the break after a cover page would make an empty page of its own
+  while (coverPage.length && !hasContent(coverPage.at(-1)!)) coverPage.pop()!.remove()
+  const coverHasText = coverPage.some((node) => node.textContent?.trim())
+
   let cover: BookFile | undefined
+  let coverPicture: Element | undefined
   const walker = doc.createTreeWalker(body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT)
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (node === coverEnd) break
     if (node.nodeType === Node.TEXT_NODE) {
-      if (node.textContent?.trim()) break
+      if (!coverEnd && node.textContent?.trim()) break
       continue
     }
     if ((node as Element).localName !== 'img') continue
@@ -103,15 +146,21 @@ export async function htmlToBook(html: string, options: BookOptions): Promise<Bo
     const found = await picture((node as Element).getAttribute('src') ?? '')
     if (found) {
       cover = { href: `images/cover.${extensionFor(found.mediaType)}`, ...found }
-      ;(node as Element).remove()
+      if (coverHasText) coverPicture = node as Element
+      else (node as Element).remove()
     }
     break
   }
 
   const files: BookFile[] = cover ? [cover] : []
   for (const img of body.querySelectorAll('img')) {
+    if (img === coverPicture) {
+      img.setAttribute('src', cover!.href)
+      continue
+    }
     const found = await picture(img.getAttribute('src') ?? '')
     if (!found) {
+      options.onLostPicture?.()
       img.replaceWith(doc.createTextNode(img.getAttribute('alt') ?? ''))
       continue
     }
@@ -122,18 +171,24 @@ export async function htmlToBook(html: string, options: BookOptions): Promise<Bo
     if (!img.hasAttribute('alt')) img.setAttribute('alt', '')
   }
 
+  const css = (options.vertical ? VERTICAL : '') + takeStyles(body)
+  if (css) files.push({ href: 'style.css', mediaType: 'text/css', bytes: strToU8(css) })
+  const page = { lang: options.language, stylesheets: css ? ['style.css'] : [] }
+
   // chapters at each Heading 1 (top-level, so a split never cuts an element)
   const groups: { title: string; nodes: Node[] }[] = []
   for (const node of [...body.childNodes]) {
+    if (node === coverEnd) {
+      groups.push({ title: '', nodes: [] })
+      continue
+    }
     const isH1 = node.nodeType === Node.ELEMENT_NODE && (node as Element).localName === 'h1'
     if (isH1 || !groups.length)
       groups.push({ title: isH1 ? (node.textContent ?? '').trim() : '', nodes: [] })
     groups.at(-1)!.nodes.push(node)
   }
   const chapters = groups
-    .filter((g) =>
-      g.nodes.some((n) => n.textContent?.trim() || (n as Element).querySelector?.('img')),
-    )
+    .filter((g) => g.nodes.some(hasContent))
     .map((g, i) => ({ ...g, href: `chapter-${i + 1}.xhtml`, title: g.title || title }))
 
   // a link's target may stand in another chapter; one with no target is plain text
@@ -194,15 +249,21 @@ export async function htmlToBook(html: string, options: BookOptions): Promise<Bo
     ...(cover ? { cover } : {}),
     files,
     toc,
+    ...(options.vertical || options.rtl ? { pageProgression: 'rtl' as const } : {}),
     chapters: chapters.map((chapter) => {
       const markup = chapter.nodes
         .map((n) => serializer.serializeToString(n))
         .join('')
         .replaceAll(` xmlns="${XHTML}"`, '')
+      const isCover = coverPage.includes(chapter.nodes[0] as ChildNode)
       return {
         href: chapter.href,
         title: chapter.title,
-        xhtml: xhtmlDocument(chapter.title, markup, { lang: options.language }),
+        xhtml: xhtmlDocument(
+          chapter.title,
+          isCover ? `<section epub:type="titlepage">${markup}</section>` : markup,
+          page,
+        ),
       }
     }),
   }
@@ -210,7 +271,7 @@ export async function htmlToBook(html: string, options: BookOptions): Promise<Bo
     book.chapters.push({
       href: 'chapter-1.xhtml',
       title,
-      xhtml: xhtmlDocument(title, '', { lang: options.language }),
+      xhtml: xhtmlDocument(title, '', page),
     })
   // without the headings' contents the book's navigation lists its chapters
   if (options.toc === false) book.toc = []

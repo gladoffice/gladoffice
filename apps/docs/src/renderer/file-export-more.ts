@@ -12,6 +12,11 @@ import {
   type PdfMarkup,
 } from '@gladoffice/platform/export-settings'
 import { exportContent, type ExportNote } from '@gladoffice/docs-core/export-content'
+import { coverPageEnd, documentBook, type BookLoss } from '@gladoffice/docs-core/book-export'
+import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
+import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
+import { openedGitFileInfo } from '../web/git-file-info'
+import { infoToSave } from './doc-state'
 import { noteMarkText } from '@gladoffice/docs-core/note-format'
 import { waitForFullContent } from '@gladoffice/docs-core/phased-content'
 import { t, getLang } from '@gladoffice/docs-core/i18n/locale'
@@ -38,13 +43,15 @@ function besidePage({ doc, editor, footnotes, endnotes }: ExportCtx) {
   const { blocks, noteNumbers = {} } = doc!.parsed
   const source = editor!.getJSON()
   const walk = exportContent(source, { footnote: footnotes, endnote: endnotes }, blocks)
-  const { document, notes } = walk
+  const { document, notes, hidden } = walk
   // once notes were added or removed, the marks in the text count on without those in captions
   // and text boxes
   const numberRead = ({ kind, id }: ExportNote) => noteNumbers[`${kind}:${id}`]
   const read = notes.every((note) => note.num === undefined || note.num === numberRead(note))
   const count = { footnote: 0, endnote: 0 }
   return {
+    document,
+    hidden,
     leftOut: leftOutOfPage(editor!, source, walk),
     notes: notes.map((note) => {
       const number = () => (read && numberRead(note)) || ++count[note.kind]
@@ -220,6 +227,23 @@ export interface EpubExportOptions {
   headingTitle?: boolean
 }
 
+/** The Info an export writes: the session's or the file's, without what a save would scrub. */
+function infoOf(ctx: ExportCtx): DocInfo {
+  const { doc, docInfo, removePersonalInfo = false, removePersonalInfoDirty = false } = ctx
+  const info =
+    docInfo ??
+    openedGitFileInfo() ??
+    readDocInfo(doc!.parsed.internal.originalBytes ?? new Uint8Array())
+  return infoToSave({ doc, docInfo: info, removePersonalInfo, removePersonalInfoDirty })!
+}
+
+const LOSS_TEXTS = {
+  headers: 'appEpubNoHeaders',
+  comments: 'appEpubNoComments',
+  hidden: 'appEpubNoHidden',
+  vertical: 'appEpubNoVertical',
+} as const satisfies Record<BookLoss, string>
+
 /**
  * File › Export › EPUB (docs/spec/viewers.md, Docs and Markdown export to EPUB): the
  * document's content through `@gladoffice/ebook/html-epub`, loaded on use, handed to
@@ -241,26 +265,43 @@ export async function exportEpubFrom(
   ])
   if (!isCurrent()) return false
   // the content's markup now: later edits do not change this export
+  const { document, hidden, ...page } = besidePage(ctx)
+  const book = documentBook({
+    document,
+    sections: ctx.sections ?? [],
+    info: infoOf(ctx),
+    strips: [ctx.header, ctx.footer, ...Object.values(ctx.hfVariants ?? {})],
+    comments: ctx.comments ?? [],
+    hidden,
+  })
+  const coverEnd = coverPageEnd(editor.getJSON().content, doc.parsed.blocks)
   const html = buildBookHtml(editor.view.dom as HTMLElement, {
     styles: doc.parsed.styles,
-    ...besidePage(ctx),
+    ...page,
+    coverEnd:
+      coverEnd < 0 ? null : editor.view.nodeDOM(editor.state.doc.resolve(0).posAtIndex(coverEnd)),
   })
-  const title = fileStem(doc.fileName)
-  const name = `${title}.epub`
+  const stem = fileStem(doc.fileName)
+  const name = `${stem}.epub`
   try {
     const [{ htmlToEpub }, { documentLanguage }] = await Promise.all([
       import('@gladoffice/ebook/html-epub'),
       import('@gladoffice/templates/detect-lang'),
     ])
-    const { lang } = documentLanguage(
+    const { lang, dir } = documentLanguage(
       editor.state.doc.textBetween(0, editor.state.doc.content.size, '\n'),
       getLang(),
     )
+    let lostPictures = false
     const bytes = await htmlToEpub(html, {
-      title,
-      language: lang,
+      title: book.title ?? stem,
+      authors: book.authors,
+      language: book.language ?? lang,
+      vertical: book.vertical,
+      rtl: dir === 'rtl',
       toc: options.toc,
-      headingTitle: options.headingTitle,
+      headingTitle: !book.title && options.headingTitle,
+      onLostPicture: () => (lostPictures = true),
     })
     if (!isCurrent()) return false
     const ok = await (take ?? ctx.host.exportFile)({
@@ -270,6 +311,9 @@ export async function exportEpubFrom(
     })
     if (!isCurrent()) return false
     ctx.setStatus(ok ? t('appExportedEpub', { path: name }) : t('appExportEpubCanceled'))
+    const lost = book.losses.map((loss) => t(LOSS_TEXTS[loss]))
+    if (lostPictures) lost.push(t('appEpubNoPictures'))
+    if (ok && lost.length) showToast(lost.join(' '), 'info')
     return ok
   } catch (error) {
     if (!isCurrent()) return false

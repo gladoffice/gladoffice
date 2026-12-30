@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // The Word document as HTML and Markdown for export and preview, and filling it from HTML (docx.ts).
+import type { JSONContent } from '@tiptap/core'
+import { COVER_END_HTML, coverPageEnd } from '@gladoffice/docs-core/book-export'
 import { linkedHtml, exportContent, type ExportNote } from '@gladoffice/docs-core/export-content'
 import { safeLinkHref } from '@gladoffice/docs-core/editor/link-actions'
 import { withNumberedHeadings } from '@gladoffice/docs-core/numbered-headings'
@@ -20,6 +22,9 @@ interface ExportHtml {
   formulasAsText: number
   /** the notes, whose marks notesInHtml or notesMarkdown writes */
   notes: ExportNote[]
+  /** what the export writes, and whether hidden text was left out of it */
+  document: JSONContent
+  hidden: boolean
 }
 
 /**
@@ -33,7 +38,11 @@ export function documentHtml(
   doc: OpenDocument,
   warn: (warning: Warning) => void,
   /** pictures as data: URLs (an HTML file); otherwise they are counted in skipped.images */
-  opts: { images?: boolean } = {},
+  opts: {
+    images?: boolean
+    /** `COVER_END_HTML` after the cover page (a book) */
+    cover?: boolean
+  } = {},
 ): ExportHtml {
   const exported = exportContent(
     doc.editor.getJSON(),
@@ -78,20 +87,26 @@ export function documentHtml(
       })
       .join('\n')
   }
-  const shown = document.content!.filter((node) => {
+  const blocks = document.content!
+  const shown = blocks.filter((node) => {
     const empty = node.attrs?.kept && !node.content
     if (empty) skipped.fields++
     return !empty
   })
-  const html = doc.mods.protocol
-    .blocksToHtml(shown as PmNode[], { inlineImage, block, styles })
-    // the protocol escapes & < > in formula text but not quotes, which would end the attribute
-    .replace(
-      /<formula>([\s\S]*?)<\/formula>/g,
-      (_m, latex: string) =>
-        `<span data-type="inline-math" data-latex="${latex.replace(/"/g, '&quot;')}"></span>`,
-    )
-  return { html, skipped, formulasAsText, notes }
+  const coverEnd = opts.cover ? coverPageEnd(blocks, doc.parsed.blocks) : -1
+  const onCover = new Set(blocks.slice(0, coverEnd + 1))
+  const cover = shown.filter((node) => onCover.has(node))
+  const write = (nodes: JSONContent[]) =>
+    doc.mods.protocol.blocksToHtml(nodes as PmNode[], { inlineImage, block, styles })
+  const html =
+    `${cover.length ? write(cover) + COVER_END_HTML : ''}${write(shown.slice(cover.length))}`
+      // the protocol escapes & < > in formula text but not quotes, which would end the attribute
+      .replace(
+        /<formula>([\s\S]*?)<\/formula>/g,
+        (_m, latex: string) =>
+          `<span data-type="inline-math" data-latex="${latex.replace(/"/g, '&quot;')}"></span>`,
+      )
+  return { html, skipped, formulasAsText, notes, document, hidden }
 }
 
 /** Says that an export left out text Word hides. */

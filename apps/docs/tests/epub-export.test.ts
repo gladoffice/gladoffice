@@ -5,6 +5,8 @@ import { strFromU8, unzipSync } from 'fflate'
 import { Editor } from '@tiptap/core'
 import { buildBlankDocx, parseDocx } from '@gladoffice/docx-engine'
 import { setPageGaps } from '@gladoffice/docs-core/editor/pagination-gaps'
+import { COVER_PRESETS, insertCoverPage } from '@gladoffice/docs-core/editor/cover-pages'
+import { setToastEmitter } from '@gladoffice/ui/toast-bus'
 import type { DocsHost } from '../src/web/host'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
@@ -12,6 +14,10 @@ import { exportEpub, exportFile, type FileActionContext } from '../src/renderer/
 
 const picture =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg=='
+
+// inserting a cover scrolls to it, which jsdom cannot
+Range.prototype.getClientRects = () => [] as unknown as DOMRectList
+Range.prototype.getBoundingClientRect = () => new DOMRect()
 
 const editors: Editor[] = []
 afterEach(() => {
@@ -178,6 +184,40 @@ it('an EPUB has the accepted text and its notes, without deletions, headers and 
   const page = new TextDecoder().decode((await exportFile(ctx, 'html'))!.bytes)
   expect(page).toContain('Without tax.')
   expect(page).not.toMatch(/DELETEDTEXT|HEADERTEXT|PAGENOTE/)
+})
+
+it('an EPUB has the authors and title of Info, the cover page apart, and a notice of what it lacks', async () => {
+  setModuleLang('en')
+  const toasts: string[] = []
+  setToastEmitter((toast) => toasts.push(toast.text))
+  toasts.length = 0 // one of an earlier test waited for this
+  const editor = story()
+  insertCoverPage(editor, COVER_PRESETS[0]!)
+  const parsed = await parseDocx(await buildBlankDocx())
+  const ctx = {
+    editor,
+    doc: { parsed, filePath: null, fileName: 'a.docx', hash: '' },
+    docInfo: { title: 'Winter', authors: [{ name: 'Ana Lee' }], language: ['de-AT'] },
+    header: { text: 'Kopf' },
+    host: { exportFile: vi.fn(async () => true) },
+    setStatus: vi.fn(),
+  } as unknown as FileActionContext
+  const opfOf = async (context: FileActionContext) => {
+    const zip = unzipSync((await exportFile(context, 'epub'))!.bytes)
+    return { zip, opf: strFromU8(zip['OEBPS/content.opf']!) }
+  }
+  const { zip, opf } = await opfOf(ctx)
+  expect(opf).toContain('<dc:title>Winter</dc:title><dc:language>de-AT</dc:language>')
+  expect(opf).toContain('<dc:creator>Ana Lee</dc:creator>')
+  const cover = strFromU8(zip['OEBPS/chapter-1.xhtml']!)
+  expect(cover).toContain('Document title')
+  expect(cover).not.toContain('Ein Vorwort')
+  expect(strFromU8(zip['OEBPS/chapter-2.xhtml']!)).toContain('Ein Vorwort')
+  expect(toasts).toEqual(['An e-book has no fixed pages: headers and footers are left out.'])
+  setToastEmitter(null)
+  // what a save would scrub is in no export either
+  const scrubbed = { ...ctx, removePersonalInfo: true, removePersonalInfoDirty: true }
+  expect((await opfOf(scrubbed)).opf).not.toContain('Ana Lee')
 })
 
 it('a document with headings saves as an EPUB with a table of contents', async () => {

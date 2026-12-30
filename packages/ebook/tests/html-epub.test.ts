@@ -95,10 +95,12 @@ describe('html-epub', () => {
         '<h1>Two</h1><ol><li id="note-1"><a href="#ref-1">1</a>. Note <a href="#note-1">self</a></li></ol>',
       { title: 'T', language: 'en' },
     )
-    expect(book.chapters[0]!.xhtml).toContain('<a href="chapter-2.xhtml#note-1">1</a>')
+    expect(book.chapters[0]!.xhtml).toContain(
+      '<a href="chapter-2.xhtml#note-1" epub:type="noteref">1</a>',
+    )
     expect(book.chapters[0]!.xhtml).toContain('<a>dead</a>')
     expect(book.chapters[1]!.xhtml).toContain('<a href="chapter-1.xhtml#ref-1">1</a>')
-    expect(book.chapters[1]!.xhtml).toContain('<a href="#note-1">self</a>')
+    expect(book.chapters[1]!.xhtml).toContain('<a href="#note-1" epub:type="noteref">self</a>')
   })
 
   it("a photo's camera data stays out of the book", async () => {
@@ -140,6 +142,62 @@ describe('html-epub', () => {
     expect(plain.book.metadata.title).toBe('plain')
     const flat = await markdownToEpub(md, { title: 'notes', language: 'en', toc: false })
     expect(flat.book.toc).toEqual([])
+  })
+
+  it('styles are classes of one stylesheet, those of a drawing stay', async () => {
+    const book = await htmlToBook(
+      '<h1>One</h1><p style="color:red">a</p><p style="color:red">b</p>' +
+        '<h1>Two</h1><p style="color:red">c <svg style="width:1px"></svg></p>',
+      options,
+    )
+    const css = book.files.find((file) => file.href === 'style.css')!
+    expect(strFromU8(css.bytes)).toBe('.s1{color:red}\n')
+    expect(book.chapters[0]!.xhtml).toContain('<p class="s1">a</p><p class="s1">b</p>')
+    expect(book.chapters[1]!.xhtml).toContain('href="style.css"')
+    expect(book.chapters[1]!.xhtml).toContain('style="width:1px"')
+  })
+
+  it('notes are marked as a reader shows them in place', async () => {
+    const book = await htmlToBook(
+      '<p id="ref-1">Text <a href="#note-1">1</a></p><ol><li id="note-1">Note</li></ol>',
+      options,
+    )
+    expect(book.chapters[0]!.xhtml).toContain('epub:type="noteref"')
+    expect(book.chapters[0]!.xhtml).toContain('epub:type="footnote"')
+  })
+
+  it('a cover page is a page of its own without the break after it; its picture is the cover', async () => {
+    const page = `<p>Report</p><p><img src="${dataUrl}" alt="Logo"></p><p> </p><hr data-cover-end="">`
+    const book = await htmlToBook(`${page}<p>Preface</p><h1>One</h1><p>x</p>`, options)
+    expect(book.cover?.href).toBe('images/cover.png')
+    expect(book.files).toHaveLength(1)
+    expect(book.chapters).toHaveLength(3)
+    expect(book.chapters[0]!.xhtml).toContain(
+      '<body><section epub:type="titlepage"><p>Report</p><p><img src="images/cover.png" alt="Logo" /></p></section></body>',
+    )
+    expect(book.chapters[1]!.xhtml).toContain('<body><p>Preface</p></body>')
+    // a page that is a picture alone is the cover itself
+    const picture = `<p><img src="${dataUrl}"></p><hr data-cover-end="">`
+    const alone = await htmlToBook(`${picture}<h1>One</h1><p>x</p>`, options)
+    expect(alone.cover).toBeDefined()
+    expect(alone.chapters.map((chapter) => chapter.title)).toEqual(['One'])
+  })
+
+  it('a vertical or right-to-left book turns its pages from the right', async () => {
+    const vertical = await htmlToBook('<p>縦</p>', { ...options, vertical: true })
+    expect(vertical.pageProgression).toBe('rtl')
+    expect(strFromU8(vertical.files[0]!.bytes)).toContain('writing-mode:vertical-rl')
+    expect((await htmlToBook('<p>x</p>', { ...options, rtl: true })).pageProgression).toBe('rtl')
+    expect((await htmlToBook('<p>x</p>', options)).pageProgression).toBeUndefined()
+  })
+
+  it('a picture that cannot be read is told', async () => {
+    const onLostPicture = vi.fn()
+    await htmlToBook('<p>a <img src="https://example.com/x.png" alt="x"></p>', {
+      ...options,
+      onLostPicture,
+    })
+    expect(onLostPicture).toHaveBeenCalledOnce()
   })
 
   it('markdownToEpub hands the page body to images before the book reads it', async () => {
