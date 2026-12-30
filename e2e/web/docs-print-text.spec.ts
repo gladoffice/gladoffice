@@ -1048,8 +1048,10 @@ test('Docs hangs no stop under the digits, Latin letters or spaces after it', as
 })
 
 /** the space on each sheet from the lowest line or row to see down to the notes, where it has both */
-const roomAboveNotes = (body: Element) =>
-  Array.from(body.querySelectorAll('.pv-page'), (sheet) => {
+const roomAboveNotes = (body: Element) => {
+  // hidden behind the Print dialog, as in misdrawnVerticalLines
+  body.querySelector<HTMLElement>('.pagination-preview')!.style.visibility = 'visible'
+  return Array.from(body.querySelectorAll('.pv-page'), (sheet) => {
     const notes = sheet.querySelector('.pv-footnotes')
     if (!notes) return Infinity
     const bottoms = Array.from(sheet.querySelectorAll('.pv-clip'), (clip) => {
@@ -1062,23 +1064,25 @@ const roomAboveNotes = (body: Element) =>
     })
     return Math.round(notes.getBoundingClientRect().top - Math.max(...bottoms.flat()))
   }).filter(Number.isFinite)
+}
 
+// at most 54 rows: a table that is taller than a page in any case is not floated (to-pm.ts)
 const headed = (tag: string, rows: number) =>
   table(tag, rows, 4000, floatRight).replace('<w:tr>', '<w:tr><w:trPr><w:tblHeader/></w:trPr>')
 for (const [name, body, notes] of [
-  ['that repeats its header', lines('Before', 12) + headed('Row', 60) + lines('Beside', 110), 0],
+  ['that repeats its header', lines('Before', 12) + headed('Row', 30) + lines('Beside', 60), 0],
   [
     'that repeats its header, over three pages',
-    lines('Before', 5) + headed('Row', 110) + lines('Beside', 130),
+    lines('Before', 5) + headed('Row', 54) + lines('Beside', 60),
     0,
   ],
   [
     'with footnotes in its rows',
     lines('Before', 5) +
-      headed('Row', 60).replace(/Row (20|45|55) a<\/w:t><\/w:r>/g, (cell, row) =>
-        cell.concat(mark([20, 45, 55].indexOf(Number(row)) + 1)),
+      headed('Row', 54).replace(/Row (10|30|50) a<\/w:t><\/w:r>/g, (cell, row) =>
+        cell.concat(mark([10, 30, 50].indexOf(Number(row)) + 1)),
       ) +
-      lines('Beside', 110),
+      lines('Beside', 60),
     3,
   ],
 ] as const)
@@ -1101,7 +1105,7 @@ for (const [name, body, notes] of [
       texts.map((text, i) => `${i + 1}${text}`).join(''),
     )
     const rooms = await docs.locator('body').evaluate(roomAboveNotes)
-    expect(rooms.length).toBeGreaterThanOrEqual(notes ? 2 : 0)
+    expect(rooms.length).toBeGreaterThanOrEqual(notes)
     for (const room of rooms) expect(room).toBeGreaterThanOrEqual(0)
   })
 
