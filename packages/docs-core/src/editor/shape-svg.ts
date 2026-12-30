@@ -6,7 +6,13 @@
  * The shape visual is a data-URI SVG background so the box DOM stays a plain
  * div (textbox sub-editors replaceChildren() the box on mount).
  */
-import { isPillPreset, presetPath, presetPolygon } from '@gladoffice/pptx-render/preset-geometry'
+import type { TextboxDisplay } from '@gladoffice/docx-engine'
+import {
+  connectorPoints,
+  isPillPreset,
+  presetPath,
+  presetPolygon,
+} from '@gladoffice/pptx-render/preset-geometry'
 import { arrowHeadD, polygonPathD, round2, roundRectPathD } from '@gladoffice/ui/shape-paths'
 
 interface ShapePaths {
@@ -224,6 +230,75 @@ export function custGeomBackgroundCss(
   return `background-image:${image};background-size:100% 100%;background-repeat:no-repeat`
 }
 
+/** An image over l,t..r,b of a w×h box. Border images paint outside the box without relaxing its
+ *  text clipping. */
+function outsetImageCss(
+  image: string,
+  w: number,
+  h: number,
+  l: number,
+  t: number,
+  r: number,
+  b: number,
+): string {
+  return (
+    `border-image-source:${image};border-image-slice:0 fill;border-image-width:0;` +
+    `border-image-outset:${round2(-t)}px ${round2(r - w)}px ${round2(b - h)}px ${round2(-l)}px`
+  )
+}
+
+/** A bent or curved connector with its own bends, which may lie outside its box. */
+export function connectorCss(
+  connector: NonNullable<TextboxDisplay['connector']>,
+  w: number,
+  h: number,
+  color: string,
+  line: LineRenderOpts,
+): string {
+  const { prst, adjust, head, tail } = connector
+  const p = connectorPoints(prst, w, h, !!line.flipH, !!line.flipV, adjust)
+  const at = (i: number): [number, number] => [p[2 * i]!, p[2 * i + 1]!]
+  const mid = (i: number, j: number): [number, number] => {
+    const [a, b] = [at(i), at(j)]
+    return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+  }
+  const d = (...points: [number, number][]) => points.map((q) => q.map(round2).join(' ')).join(' ')
+  const last = p.length / 2 - 1
+  const parts = [`M ${d(at(0))}`]
+  if (!prst.startsWith('curved')) for (let i = 1; i <= last; i++) parts.push(`L ${d(at(i))}`)
+  else {
+    // ECMA-376 curvedConnector*: one curve a corner, from the middle of a leg to that of the next
+    let from = at(0)
+    for (let i = 1; i < last; i++) {
+      const to = i === last - 1 ? at(last) : mid(i, i + 1)
+      const [cx, cy] = at(i)
+      parts.push(
+        `C ${d([(from[0] + cx) / 2, (from[1] + cy) / 2], [(cx + to[0]) / 2, (cy + to[1]) / 2], to)}`,
+      )
+      from = to
+    }
+  }
+  const stroke = line.widthPx || 1
+  const arrow = 4 + 3 * stroke
+  if (tail) parts.push(arrowHeadD(...at(last - 1), ...at(last), arrow))
+  if (head) parts.push(arrowHeadD(...at(1), ...at(0), arrow))
+  const xs = p.filter((_, i) => i % 2 === 0)
+  const ys = p.filter((_, i) => i % 2 === 1)
+  const [l, t] = [Math.min(0, ...xs) - arrow, Math.min(0, ...ys) - arrow]
+  const [r, b] = [Math.max(w, ...xs) + arrow, Math.max(h, ...ys) + arrow]
+  const image = pathsBackgroundImage(
+    { strokeOnly: parts.join(' ') },
+    r - l,
+    b - t,
+    undefined,
+    color,
+    l,
+    t,
+    lineStrokeAttrs({ ...line, widthPx: stroke }, stroke),
+  )
+  return outsetImageCss(image, w, h, l, t, r, b)
+}
+
 /** Same visual as full CSS background properties (for style strings). */
 export function shapeBackgroundCss(
   prst: string,
@@ -243,11 +318,7 @@ export function shapeBackgroundCss(
     const r = Math.max(w, tipX) + 1
     const b = Math.max(h, tipY) + 1
     const image = pathsBackgroundImage({ main: paths.path }, r - l, b - t, fillHex, borderHex, l, t)
-    // Border images paint outside the box without relaxing its text clipping.
-    return (
-      `border-image-source:${image};border-image-slice:0 fill;border-image-width:0;` +
-      `border-image-outset:${round2(-t)}px ${round2(r - w)}px ${round2(b - h)}px ${round2(-l)}px`
-    )
+    return outsetImageCss(image, w, h, l, t, r, b)
   }
   const image = shapeBackgroundImage(prst, w, h, fillHex, borderHex, line)
   if (!image) return null

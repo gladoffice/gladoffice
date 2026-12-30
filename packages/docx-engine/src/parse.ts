@@ -369,7 +369,12 @@ import { placeByKeyword, placeWrappingBox } from './glad/box-position'
 import { changesOutsideBody } from './glad/changes-outside'
 import { inlineComputedFieldResults } from './glad/computed-fields'
 import { diagramFrames } from './glad/diagram-frames'
-import { canvasBackgroundBox, cellAnchoredRuns } from './glad/drawing-canvas'
+import {
+  alignInCell,
+  canvasBackgroundBox,
+  cellAnchorMeta,
+  cellAnchoredRuns,
+} from './glad/drawing-canvas'
 import { sideWrapOf } from './glad/drawing-side-wrap'
 import { chartAlign, textBeforeDrawing, textBeside, textBesideChart } from './glad/drawing-text'
 import { hfSourceOf, lockHfParagraphs, numberHfParagraphs } from './glad/hf-paragraphs'
@@ -397,6 +402,8 @@ import { leftOutText } from './glad/left-out-text'
 import { linkAtoms, pictureHref } from './glad/link-atoms'
 import { lineUnitTwips } from './glad/line-units'
 import { withoutListIndent } from './glad/list-indent'
+import { withFrame } from './glad/para-frames'
+import { vmlBorderDash } from './glad/vml-dash'
 import {
   hasLinkedPictures,
   isLinkedTarget,
@@ -3056,7 +3063,11 @@ function buildTextParagraph(
   }
   const listRef = listRefOf(ctx, pPr, styleId)
   const direct = resolvedParaFormat(eff0, pPr, ctx.themeColors)
-  let format = direct
+  let format = withFrame(direct, pPr, {
+    styleId,
+    styles: ctx.styles,
+    section: docOffset !== undefined ? ctx.sectionAt?.(docOffset) : undefined,
+  })
   const rawPPr = rawPPrOf(xml)
   const mathXml = mathSourceXmlOf(xml)
   const runs = extractRuns(
@@ -3848,6 +3859,7 @@ function extractTextboxes(
     if (meta.behind) box.behind = true
     if (meta.noWrap) box.noWrap = true
     if (meta.outsideCell) box.outsideCell = true
+    if (opts?.inCell && !grouped) alignInCell(box, meta)
     if (meta.z !== undefined) box.z = meta.z
     // first-page page-anchored cover art: raw page coordinates, rendered
     // against the page box (doc-protected-pagepinned)
@@ -4109,7 +4121,7 @@ function extractTextboxes(
     } catch {
       continue
     }
-    const meta = fragMetas[fragIndex]
+    const meta = opts?.inCell ? cellAnchorMeta(fragMetas[fragIndex]) : fragMetas[fragIndex]
     if (pinAll && pinnable(meta) && opts?.section) {
       const marL = opts.section.marginLeft * EMU_PER_TWIP
       const marT = opts.section.marginTop * EMU_PER_TWIP
@@ -4514,6 +4526,8 @@ function extractTextboxes(
         box.borderColor = vmlColorHex(inherited('strokecolor')) ?? '000000'
         const weight = vmlStrokeWeightPx(inherited('strokeweight'))
         if (weight !== undefined) box.borderWidthPx = weight
+        const dash = vmlBorderDash(shape)
+        if (dash) box.borderDash = dash
       }
       // absolutely positioned VML shape: leaves the flow like a wp:anchor box
       // (page banners stack at full height otherwise, tdf 1194 family).
@@ -7205,7 +7219,12 @@ function extractCell(
         const pictures =
           topLevelDrawings(pXml).filter((f) => f.includes('<wp:anchor') && f.includes('<pic:pic'))
             .length >= 2
-        const boxes = extractTextboxes(pXml, ctx, { shapes: true, pictures, docOffset })
+        const boxes = extractTextboxes(pXml, ctx, {
+          shapes: true,
+          pictures,
+          docOffset,
+          inCell: true,
+        })
         if (boxes.length > 0) {
           if (rawPXml.includes('<w:txbxContent')) {
             carrier = boxes[0]
@@ -7290,7 +7309,11 @@ function extractCell(
         : eff0
     const direct = resolvedParaFormat(eff0, pPr, ctx.themeColors)
     shadowParaFormat(ctx, 'cell', pPr, styleBidiOf(ctx, cellStyleId, cellRef), direct, runs)
-    const format = foldEffectiveFormat(direct, pPr, eff)
+    const format = foldEffectiveFormat(
+      withFrame(direct, pPr, { styles: ctx.styles, inCell: true }),
+      pPr,
+      eff,
+    )
     const spaceOnly = runs.length > 0 && spaceOnlyRuns(runs) && !hasLayoutRunContent(p)
     const markSized = runs.length === 0 || spaceOnly
     const emptySz = markSized

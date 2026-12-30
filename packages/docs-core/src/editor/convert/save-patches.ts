@@ -660,6 +660,7 @@ export function textboxStylesPatch(
 interface ShapeWrapChange {
   index: number
   shapeId?: string
+  drawingIndex?: number
   wrap: ImageWrap | null
   wrapChanged: boolean
   z?: number
@@ -687,6 +688,7 @@ export function shapeWrapPatchOf(
       out.push({
         index: i,
         shapeId: boxes[i].shapeId,
+        drawingIndex: originals[i].drawingIndex,
         wrap: mode,
         wrapChanged,
         ...(zChanged ? { z } : {}),

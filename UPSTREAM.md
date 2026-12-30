@@ -20,10 +20,10 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pdf2docx     | `6f20ab6380`    | 290           |
 | pptx-engine  | `6f20ab6380`    | 1364          |
 | pptx-ops     | `6f20ab6380`    | 106           |
-| pptx-render  | `6f20ab6380`    | 50            |
+| pptx-render  | `6f20ab6380`    | 56            |
 | xlsx-gateway | `6f20ab6380`    | 3121          |
 | xlsx-engine  | `6f20ab6380`    | 7505          |
-| docx-engine  | `6f20ab6380`    | 4133          |
+| docx-engine  | `6f20ab6380`    | 4218          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -337,7 +337,9 @@ The entry is `src/glad/index.ts`: `src/glad/chart.ts` stands around upstream's c
   pptx-engine. Test: `tests/chart-layout-parts.test.ts`, where upstream looks for the text.
 - `src/image-dpi.ts`: without the `Buffer` import, as it asks for the global itself: Docs opens
   without that package. Test: `tests/image-dpi.test.ts`, `tools/tests/check-web-build-lazy.test.mjs`.
-- `src/preset-geometry.ts`: the rounded callout as one outline. Test: `tests/glad/callout.test.ts`.
+- `src/preset-geometry.ts`: the rounded callout as one outline, and a connector's bends far outside
+  its box, at half the way without values of their own. Tests: `tests/glad/callout.test.ts`,
+  `tests/connector-geometry.test.ts`, `apps/docs/tests/shape-svg.test.ts`.
 - `src/render-tree.ts`: a marker's symbol, and the line and marker of a legend key. Test:
   `tests/glad/chart.test.ts`.
 - `src/image-dpi.ts`: no `buffer` import, which `vendorText` adds: the file asks whether there is a
@@ -640,6 +642,13 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   extension marked as shown only. Tests: `tests/chart-insert.test.ts`,
   `tests/glad/chart-workbook.test.ts`, `tests/chart-workbook-bomb.test.ts`, `apps/docs/tests/ai-chart-tools.test.ts`.
 - `src/parse-block-passes.ts`: the order of a drawing at the base. Test: `tests/drawing-shapes-fidelity.test.ts`.
+- `src/parse.ts`, `src/parse-styles.ts`, `src/generate.ts`, `src/types.ts`: paragraph frames
+  (`w:framePr`) where Word puts them, a style's attributes filled in (`src/glad/para-frames.ts`), and
+  shapes placed in their table cell. Tests: `tests/body-frames.test.ts`,
+  `tests/para-frame-flow.test.ts`, `tests/drawing-shapes-fidelity.test.ts`.
+- `src/parse-drawing-geometry.ts`, `src/parse-vml.ts`: connectors with their own bends, flips and
+  arrowheads, and the dashes of a VML stroke (`src/glad/vml-dash.ts`). Tests:
+  `tests/drawing-shapes-fidelity.test.ts`, `tests/vml-shape-svg.test.ts`.
 - `src/parse-drawing-geometry.ts`, `src/parse-vml.ts`, `src/watermark.ts`: line strokes, and WordArt
   as painted. Tests: `tests/drawing-shapes-fidelity.test.ts`, `tests/watermark-paint.test.ts`.
 - `src/parse-fields.ts`, `src/parse-props.ts`, `src/eq-field.ts`: SET and SYMBOL results, the fields of
@@ -697,13 +706,14 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   `tests/image-wrap.test.ts`, `tests/insert-and-layout.test.ts`, `tests/linked-image.test.ts`,
   `tests/math.test.ts`, `tests/mathtype-roundtrip.test.ts`, `tests/metafile-render.test.ts`,
   `tests/new-cell-picture.test.ts`, `tests/no-break-hyphen.test.ts`, `tests/notes.test.ts`, `tests/numbering-defs.test.ts`,
-  `tests/page-rel-v-from.test.ts`, `tests/para-mark-color.test.ts`,
+  `tests/page-rel-v-from.test.ts`, `tests/para-frame-flow.test.ts`, `tests/para-mark-color.test.ts`,
   `tests/rels-id-quote-styles.test.ts`, `tests/resource-cleanup.test.ts`,
   `tests/scan-multiple-body.test.ts`, `tests/sdt.test.ts`, `tests/sections.test.ts`,
   `tests/smartart-ole.test.ts`, `tests/style-link-bidi-defaults.test.ts`,
   `tests/svg-picture.test.ts`, `tests/table-formula-field.test.ts`,
   `tests/table-grid-reconcile.test.ts`, `tests/text-patch.test.ts`, `tests/tiff-dims.test.ts`,
-  `tests/verify16-p1p2.test.ts`, `tests/vml-textbox.test.ts`, `tests/w14-text-outline.test.ts`,
+  `tests/verify16-p1p2.test.ts`, `tests/vml-shape-svg.test.ts`,
+  `tests/vml-textbox.test.ts`, `tests/w14-text-outline.test.ts`,
   `tests/watermark-spec.test.ts`, `tests/zip-local-names.test.ts`: cases of ours beside upstream's,
   and expectations that a change above turns.
 - `src/vendor/emf-converter/README.md`: names no upstream project, as the served licence notices quote it

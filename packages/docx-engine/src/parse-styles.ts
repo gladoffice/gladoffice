@@ -3,6 +3,7 @@
 // styles.xml: paragraph / character / table style resolution into the
 // ParsedDoc style tables.
 import JSZip from 'jszip'
+import { ownFrameAttrs } from './glad/para-frames'
 
 import {
   attrsOf,
@@ -379,6 +380,7 @@ export async function parseStyles(
           ? onOffOf(findChild(styleNode, 'w:pPr') ?? {}, 'w15:collapsed')
           : undefined,
       basedOn,
+      frameAttrs: ownFrameAttrs(styleNode),
       semiHidden: onOffOf(styleNode, 'w:semiHidden'),
       qFormat: onOffOf(styleNode, 'w:qFormat'),
       uiPriority,

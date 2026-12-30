@@ -494,7 +494,7 @@ their VML twins, as Word draws them.
   (docs-picture-tab-ui.md).
 - **Line width and dash.** A line or connector shape draws its own `a:ln w` and `a:prstDash`
   (Word's patterns in line widths: `dash` 4-3, `lgDash` 8-3, `sysDash` 3-1, `dot` 1-3, `sysDot`
-  1-1 and the dash-dot mixes), in the `a:ln` colour (scheme colours included) before the style's
+  1-1 and the dash-dot mixes; a VML stroke's `dashstyle` the same), in the `a:ln` colour (scheme colours included) before the style's
   `a:lnRef`. A box thinner than its stroke grows about the line's centre so the stroke is not cut,
   and a line no taller than its stroke is drawn level.
 - **Groups and canvases.** Children of a group (`wpg:wgp`, nested `wpg:grpSp`) map through each
@@ -506,7 +506,11 @@ their VML twins, as Word draws them.
   middle of a narrow band, centred on the line.
 - **Drawings in table cells.** A picture anchored in a table cell with `layoutInCell="1"` is laid
   out in the cell: its page- and margin-relative offsets measure from the cell's paragraph and
-  column, not from the page. With `layoutInCell="0"` it keeps the page frame.
+  column, not from the page. With `layoutInCell="0"` it keeps the page frame. A shape follows
+  the same rule, and its `wp:align` counts in the cell: centred or right in it, at the left when it
+  is the wider one (WC048, WC049).
+- **Bent and curved connectors** draw their own `a:avLst` bends, which may lie outside the shape's
+  box, with their flips and the arrowheads of `a:headEnd` and `a:tailEnd`.
 
 Tests (`packages/docx-engine/tests/drawing-shapes-fidelity.test.ts`):
 
@@ -524,6 +528,10 @@ paragraph's earlier lines`
 - `canvas children sit at their own offsets over the canvas background`
 - `an inline canvas draws its picture at the picture own size and offset`
 - `a layoutInCell picture measures its margin-relative offset from the cell`
+- `a layoutInCell shape is placed and aligned in its cell, another one on the page`
+- `a connector keeps its bends, its flips and the ends its arrows stand at`, and in
+  `apps/docs/tests/shape-svg.test.ts` `a bent connector turns where its adjust values say, also
+outside its box`
 - `children of a group with tiny child units keep their mapped size`
 
 ## 8. Charts
@@ -1392,6 +1400,43 @@ Tests:
 - `packages/docs-core/tests/font-embed-docx.test.ts`:
   `a new docx saved with Used slices and Mirror margins keeps mode 15 and one settings part`
   (the settings writer and the font embedder both reuse the blank document's part)
+
+## 18. Paragraph frames (w:framePr)
+
+Read from Word's own PDFs of 69 body files with frames (2026-12-30):
+
+- A frame in a table cell is plain text of the cell, and so is a frame that names no size and
+  no place (`w:wrap` alone).
+- A missing `w:hAnchor` is the page when `w:x` is given, else the margin. A missing `w:vAnchor` is
+  the page when `w:y` is given, the margin when `w:yAlign` is, else the text. A `w:y` wins over
+  `w:yAlign`, and nothing aligns to the text. A missing `w:wrap` is `around`; `none` lets the text
+  run through the frame.
+- A paragraph's `w:framePr` fills in attribute by attribute from its style's; a save writes the
+  paragraph's own attributes back as they were. A `w:x` or `w:y` of 0 also
+  wins over the alignment, and without an anchor is at the margin or the text (tdf112287B).
+- Paragraphs in a row with the same `w:framePr` are one frame. Without `w:w`, one paragraph is as
+  wide as its text, several take the whole column; in text columns no frame without a width is wider than one of them.
+- After a frame at the text with `notBeside` the next one stands below it.
+- Other different frames in a row are each placed from their own anchor and may overlap; the text keeps
+  clear of the one that reaches lowest.
+
+The canvas shows a frame as a float at its horizontal place. One measured from the page or the
+margin gets its height on the page from the pagination, by the same `data-tblp-*` shift as a
+floating table (section 9). A negative `w:y` from the text moves the frame up.
+
+Known limits: CSS wraps text on one side of a float, so a centred frame and one with `notBeside`
+take their lines whole, and a frame past the middle of the column has its text on the left only;
+a frame's `w:h` is not kept for a frame of several paragraphs; a frame whose place on the page is
+above its anchor moves up only while the page is still blank there; a frame that only its
+paragraph style sets is plain text; the text of a cell runs under a shape in it that Word wraps
+above and below.
+
+Tests: `packages/docx-engine/tests/body-frames.test.ts` and `apps/docs/tests/para-frame.test.ts`:
+`a missing anchor is the page for a number, the margin for an alignment`, `a paragraph in a table
+cell has no frame`, `a paragraph's frame fills in from its style`, `a frame placed from the page or
+the margin takes its Y from the pagination`, `paragraphs in a row with the same frame are one frame,
+and the text clears the lowest`, `a changed paragraph keeps its own w:framePr, without its style's`,
+`typing keeps the decorations as they are; new markup of the paragraph makes them anew`.
 
 ## Harness results
 

@@ -62,7 +62,7 @@ function bentConnectorPts(
   adjust?: Record<string, number>,
 ): number[] {
   const n = parseInt(preset.slice(-1), 10) || 2
-  const clamp = (v: number, lo = -2, hi = 3) => Math.min(Math.max(v, lo), hi)
+  const clamp = (v: number, lo = -20, hi = 20) => Math.min(Math.max(v, lo), hi)
   const adj = (name: string, dflt: number) =>
     adjust?.[name] != null ? clamp(adjust[name]! / 100000) : dflt
 
@@ -83,9 +83,9 @@ function bentConnectorPts(
     return [0, 0, mx, 0, mx, my, w, my, w, h]
   } else {
     // bentConnector5: adj1=x1, adj2=y1, adj3=x2 (the two x legs split y into three parts)
-    const a1 = adj('adj1', 0.333)
+    const a1 = adj('adj1', 0.5)
     const a2 = adj('adj2', 0.5)
-    const a3 = adj('adj3', 0.667)
+    const a3 = adj('adj3', 0.5)
     const x1 = w * a1
     const y1 = h * a2
     const x2 = w * a3

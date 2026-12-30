@@ -4,6 +4,7 @@
 import { attrsOf, findChild, type XNode } from './xml-utils'
 import { EMU_PER_PX } from './parse-xml-text'
 import type { HfImage, Run, TextboxDisplay } from './types'
+import { vmlDashArray } from './glad/vml-dash'
 import { stretchWordArt } from './glad/wordart-paint'
 
 /** VML length ("46pt", "16in", "2cm", "12px"; unitless = pt) → CSS px */
@@ -511,10 +512,14 @@ export function vmlShapeSvg(
   const opacity = vmlFraction(fillNode['opacity'])
   const stroked = !off(a['stroked']) && !off(strokeNode['on'])
   const sw = stroked ? (vmlLengthPx(a['strokeweight']) ?? 1) : 0
+  const dash = stroked ? vmlDashArray(strokeNode['dashstyle'], sw) : undefined
   const paint =
     ` fill="${fill}"` +
     (opacity != null && opacity < 1 ? ` fill-opacity="${opacity}"` : '') +
-    (stroked ? ` stroke="#${vmlColorHex(a['strokecolor']) ?? '000000'}" stroke-width="${sw}"` : '')
+    (stroked
+      ? ` stroke="#${vmlColorHex(a['strokecolor']) ?? '000000'}" stroke-width="${sw}"`
+      : '') +
+    (dash ? ` stroke-dasharray="${dash}"` : '')
   // o:spt 2 / 3 shapes drawn as v:shape keep their preset geometry (the
   // shapetype's own path is a curve the path converter cannot take)
   const spt = own['path'] ? undefined : a['o:spt']

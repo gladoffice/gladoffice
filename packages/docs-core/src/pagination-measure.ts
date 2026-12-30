@@ -268,7 +268,11 @@ export function measureBlocks(
     const pictureBand = pictureBandsByBlock.get(el)?.[0]
     const pageBand = !!pictureBand || el.matches('.doc-protected-pageband:not(.doc-vert-block)')
     const anchor = pictureBand ?? el
-    const relVy = floated || pageBand ? parseFloat(anchor.dataset.tblpVy ?? '') : NaN
+    // a frame's later paragraphs hang below its first, which takes the shift
+    const relVy =
+      (floated || pageBand) && !el.classList.contains('doc-para-frame-next')
+        ? parseFloat(anchor.dataset.tblpVy ?? '')
+        : NaN
     const relVAnchor = anchor.dataset.tblpVanchor
     const relVSpec = anchor.dataset.tblpVspec
     const appliedDy = parseFloat(el.dataset.tblpDy ?? '') || 0
