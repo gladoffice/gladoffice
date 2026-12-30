@@ -18,7 +18,7 @@ import {
 import { NATIVE_TRANSITIONS, plainTransition } from './transitions'
 import { normalizedTimingXml } from './media-timing'
 import { readEffectSounds } from './sounds'
-import { type SlideContext, note, round } from './import-context'
+import { type SlideContext, note } from './import-context'
 import { pagePath, playedAs } from './anim-presets'
 import { asMain, presets, repeats, triggerSequences } from './triggers'
 
