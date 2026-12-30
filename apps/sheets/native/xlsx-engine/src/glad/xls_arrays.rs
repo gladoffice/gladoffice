@@ -4,7 +4,8 @@
 //! no trace of the range, so the converter would write it into each cell as an ordinary
 //! formula (each one #VALUE!). The BIFF Array record (MS-XLS 2.4.4) names the range. calamine
 //! also reads only the first token of a defined name (OFFSET(Data!$A$1,…) as Data!$A$1), so the
-//! length of each name's formula is read here too (Lbl, 2.4.150).
+//! length of each name's formula is read here too (Lbl, 2.4.150), and whether it reads several
+//! sheets, of which calamine names the first (ExternSheet, 2.4.105).
 
 use std::io::{Cursor, Read};
 
@@ -17,6 +18,7 @@ const EOF: u16 = 0x000A;
 const ARRAY: u16 = 0x0221;
 const FILE_PASS: u16 = 0x002F;
 const LBL: u16 = 0x0018;
+const EXTERN_SHEET: u16 = 0x0017;
 
 /// One list per sheet, in the order the workbook lists them (BoundSheet8 records), which is
 /// the order of calamine's `sheet_names`. Empty when the file cannot be read this way
@@ -27,7 +29,8 @@ pub(crate) fn array_ranges(source: &[u8]) -> Vec<Vec<ArrayRange>> {
         .unwrap_or_default()
 }
 
-/// The bytes of each defined name's formula, in the order of calamine's `defined_names`.
+/// The bytes of each defined name's formula, in the order of calamine's `defined_names`; 0 for
+/// one that reads a span of sheets (`Jan:Mar!$B$2`).
 pub(crate) fn name_lengths(source: &[u8]) -> Vec<u16> {
     workbook_stream(source)
         .map(|stream| name_lengths_in(&stream))
@@ -35,10 +38,26 @@ pub(crate) fn name_lengths(source: &[u8]) -> Vec<u16> {
 }
 
 fn name_lengths_in(stream: &[u8]) -> Vec<u16> {
-    records(stream, 0)
-        .take_while(|(kind, _)| *kind != EOF)
+    let globals = || records(stream, 0).take_while(|(kind, _)| *kind != EOF);
+    // a count, then the workbook, first and last sheet of each entry
+    let spans: Vec<bool> = globals()
+        .filter(|(kind, _)| *kind == EXTERN_SHEET)
+        .flat_map(|(_, data)| data.get(2..).unwrap_or_default().chunks_exact(6))
+        .map(|entry| entry[2..4] != entry[4..6])
+        .collect();
+    globals()
         .filter(|(kind, data)| *kind == LBL && data.len() >= 6)
-        .map(|(_, data)| u16::from_le_bytes([data[4], data[5]]))
+        .map(|(_, data)| {
+            let length = u16::from_le_bytes([data[4], data[5]]);
+            // the formula ends the record; its token is one byte, then the entry's number
+            let entry = data
+                .len()
+                .checked_sub(length as usize)
+                .and_then(|start| data.get(start + 1..start + 3))
+                .map(|at| u16::from_le_bytes([at[0], at[1]]) as usize);
+            let spanned = entry.is_some_and(|at| spans.get(at) == Some(&true));
+            if spanned { 0 } else { length }
+        })
         .collect()
 }
 
@@ -226,6 +245,24 @@ mod tests {
         stream.extend(record(EOF, &[]));
         stream.extend(record(LBL, &[0, 0, 0, 4, 11, 0, 0, 0]));
         assert_eq!(name_lengths_in(&stream), [7, 29]);
+    }
+
+    #[test]
+    fn a_name_over_several_sheets_has_no_length() {
+        let name = |entry: u8| {
+            let mut data = vec![0, 0, 0, 1, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, b'Q'];
+            data.extend([0x3A, entry, 0, 1, 0, 1, 0]);
+            record(LBL, &data)
+        };
+        let sheets = [2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 1, 0, 1, 0];
+        let stream = [
+            record(EXTERN_SHEET, &sheets),
+            name(0),
+            name(1),
+            record(EOF, &[]),
+        ]
+        .concat();
+        assert_eq!(name_lengths_in(&stream), [0, 7]);
     }
 
     #[test]

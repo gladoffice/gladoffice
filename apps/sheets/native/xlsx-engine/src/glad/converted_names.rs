@@ -59,8 +59,13 @@ impl ConvertedNames {
     pub(crate) fn is_lost_in(&self, formula: &str) -> bool {
         !self.lost.is_empty()
             && formula.split('"').step_by(2).any(|code| {
-                code.split(|c| !is_name_char(c))
-                    .any(|word| self.lost.contains(&word.to_lowercase()))
+                // what stands in quotes, or before a `!`, is a sheet
+                code.split('\'').step_by(2).any(|code| {
+                    code.split_inclusive(|c| !is_name_char(c)).any(|word| {
+                        let name = word.trim_end_matches(|c| !is_name_char(c));
+                        !word.ends_with('!') && self.lost.contains(&name.to_lowercase())
+                    })
+                })
             })
     }
 }
@@ -134,7 +139,14 @@ mod tests {
         for formula in ["A1*tax", "SUM(Far)", "Twice+1", "SUM(Moving)", "Gone"] {
             assert!(xls.is_lost_in(formula), "{formula}");
         }
-        for formula in ["A1*Taxes", "_xlfn.CONCAT(A1)", "LEN(\"tax\")", "SUM(A1:B2)"] {
+        for formula in [
+            "A1*Taxes",
+            "_xlfn.CONCAT(A1)",
+            "LEN(\"tax\")",
+            "Tax!B1",
+            "'My tax'!B1",
+            "SUM(A1:B2)",
+        ] {
             assert!(!xls.is_lost_in(formula), "{formula}");
         }
     }
