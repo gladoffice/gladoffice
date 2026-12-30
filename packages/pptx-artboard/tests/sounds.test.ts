@@ -63,6 +63,24 @@ const wavs = (bytes: Uint8Array) =>
   Object.keys(files(bytes)).filter((k) => /^ppt\/media\/.*\.wav$/.test(k))
 
 describe('sounds in PowerPoint files', () => {
+  it('replacing a private recording with Pop and then removing Pop leaves no audio', async () => {
+    const original = deck()
+    original.pages = [{ ...createPage(), transitionSound: imported }]
+    const { bytes } = await exportPptx(original)
+    const { doc, source } = await importPptx(bytes)
+    const snapshot = structuredClone(doc)
+    doc.pages[0]!.transitionSound = 'pop'
+    const first = await savePptxOnto(doc, { bytes, source, snapshot })
+    const base = { ...first, snapshot: structuredClone(doc) }
+    delete doc.pages[0]!.transitionSound
+    const saved = await savePptxOnto(doc, base)
+    expect(wavs(saved.bytes)).toEqual([])
+    expect(strFromU8(files(saved.bytes)['ppt/slides/_rels/slide1.xml.rels']!)).not.toContain(
+      '/audio',
+    )
+    expect(wavs(first.bytes).map((k) => files(first.bytes)[k])).toEqual([sfxWav('pop')])
+  })
+
   it('removing a transition recording removes its file and audio link', async () => {
     const original = deck()
     original.pages = [{ ...createPage(), transitionSound: { ...imported, name: 'memo.wav' } }]
@@ -168,7 +186,10 @@ describe('sounds in PowerPoint files', () => {
     doc.pages[1]!.transitionSound = imported
     doc.pages[0]!.elements[0]!.animation = fx({ effect: 'zoom', sound: 'thud' })
     const saved = await savePptxOnto(doc, base)
-    expect(wavs(saved.bytes)).toHaveLength(5)
+    const zip = files(saved.bytes)
+    const recordings = wavs(saved.bytes).map((path) => zip[path])
+    expect(recordings).toHaveLength(4)
+    expect(recordings).not.toContainEqual(sfxWav('coin'))
     const [one, two] = await slides(saved.bytes)
     expect(two).toMatch(/<p:push[^>]*\/><p:sndAc><p:stSnd><p:snd [^>]*name="bell.wav"/)
     expect(one!.match(/<p:subTnLst>/g)).toHaveLength(2)

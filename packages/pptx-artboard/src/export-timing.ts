@@ -14,7 +14,9 @@ import {
   type Page,
 } from '@gladoffice/artboard/model'
 import {
+  cleanupSupersededSlideResources,
   elementSpid,
+  patchSlideXml,
   patchSlideTimingXml,
   setSlideAnimations,
   setSlideTransitionOptions,
@@ -410,8 +412,8 @@ export function writeTransition(
   const nearest = effect ? TRANSITIONS[effect]?.pptx : undefined
   const native = effect ? NATIVE_TRANSITIONS[effect] : undefined
   if (effect && nearest?.lossy) note(effect)
-  // Cleanup needs the recording's relationship before the transition is rewritten.
   if (sound === undefined) setSlideTransitionSound(opened, index, { kind: 'none' })
+  const before = live.bodySuffix
   setPlainTransition(
     live,
     effect === 'uncover' ? 'pull' : nearest?.lossy || native ? nearest!.effect : effect,
@@ -448,6 +450,8 @@ export function writeTransition(
   }
   // the page's sound, also without a transition (docs/spec/sound-effects.md)
   writeTransitionSound(opened, live, sound)
+  if (/<p:stSnd\b/.test(before))
+    cleanupSupersededSlideResources(opened, live, before, patchSlideXml(live))
 }
 
 /**
