@@ -80,6 +80,24 @@ afterEach(() => {
 
 const { exportPdf, coveredLeaves, pdfPageGeometry } = await import('./pdf')
 
+describe('print marks', () => {
+  const page = async (marks?: boolean) => {
+    const doc = createDocument({ width: 1123, height: 794 })
+    doc.kind = 'design'
+    doc.pages[0]!.fold = { type: 'half' }
+    const blob = await exportPdf(doc, { marks })
+    return (await PDFDocument.load(await blob.arrayBuffer())).getPage(0)
+  }
+  it('without marks the page is as before', async () => {
+    const plain = await page()
+    expect(plain.getMediaBox()).toMatchObject({ x: 0, y: 0 })
+    expect(plain.getTrimBox()).toEqual(plain.getMediaBox())
+    const marked = await page(true)
+    expect(marked.getTrimBox()).toEqual(plain.getMediaBox())
+    expect(marked.getMediaBox().x).toBeLessThan(0)
+  })
+})
+
 describe('coveredLeaves', () => {
   const box = (left: number, top: number, width: number, height: number) =>
     new DOMRect(left, top, width, height)
@@ -299,6 +317,8 @@ describe('exportPdf', () => {
     expect(pdfPageGeometry(doc('deck'), 1920, 1080).pictureScale).toBe(2)
     expect(pdfPageGeometry(doc('design'), 794, 1123).pictureScale).toBe(3)
     // a long page stays within the canvas limits, and never below what it had before
+    // with print marks the paper beside the page counts towards the PDF's longest side
+    expect(pdfPageGeometry(doc('design'), 19200, 1000, 2, 57).ptPerPx * 19200).toBeCloseTo(14343, 6)
     const long = pdfPageGeometry(doc('site'), 1440, 15000)
     expect(15000 * long.pictureScale).toBeLessThanOrEqual(32767)
     expect(long.pictureScale).toBeGreaterThanOrEqual(2)

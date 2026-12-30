@@ -80,6 +80,7 @@ const PAGE_KEYS = [
   'transition',
   'transitionSound',
   'custom',
+  'fold',
   'advanceAfter',
   'camera',
   'comments',

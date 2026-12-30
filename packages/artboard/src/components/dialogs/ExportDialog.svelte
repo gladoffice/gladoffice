@@ -65,6 +65,8 @@
   let scale = $state<Scale>('2')
   let range = $state<Range>('current')
   let transparent = $state(false)
+  /** PDF of a design: bleed, crop marks and fold marks (docs/spec/leaflets.md, Print PDF) */
+  let marks = $state(false)
   /** HTML: the fixed export even where pages have auto layout (docs/spec/auto-layout.md) */
   let exactLayout = $state(false)
   let fontScope = $state<FontEmbedScope>(fontScopes.get(editor.doc.id) ?? 'slices')
@@ -487,6 +489,7 @@
         let pictureTexts: string[] = []
         const blob = await exportPdf(doc, {
           pageIndexes: chosenPages,
+          marks: marks && kind === 'design',
           scale: parseInt(scale, 10),
           onProgress: (done, total) =>
             (progress = t('Exporting page {n}/{total}…', { n: done, total })),
@@ -679,6 +682,21 @@
         data-command="dialog.export.exact-layout"
       />
       <span aria-hidden="true" class="artboard-checkbox" class:on={exactLayout}>
+        <Icon icon={Check} size={12} strokeWidth={3} />
+      </span>
+    </label>
+  {/if}
+
+  {#if format === 'pdf' && kind === 'design'}
+    <label class="artboard-toggle-row spaced">
+      <span class="artboard-option-label">{t('Bleed and crop marks')}</span>
+      <input
+        type="checkbox"
+        class="sr-only"
+        bind:checked={marks}
+        data-command="dialog.export.marks"
+      />
+      <span aria-hidden="true" class="artboard-checkbox" class:on={marks}>
         <Icon icon={Check} size={12} strokeWidth={3} />
       </span>
     </label>

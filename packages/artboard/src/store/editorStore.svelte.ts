@@ -26,6 +26,8 @@ import { uid } from '../utils/id'
 import { deleteComment } from '../utils/comments'
 import { clamp, onDevicePixels } from '../utils/geometry'
 import { copyPages, resizeDocument } from '../utils/resize'
+import { foldAfter, foldDocument } from '../fold/fold'
+import type { PageFold } from '../types-fold'
 import { amended } from './edit-stamp'
 import { stackAdded } from './stack'
 import { copyObjects, type ReadObjects } from './slideClipboard'
@@ -260,8 +262,11 @@ class EditorStore extends Steps {
     this.#mutate((d) => removeRamp(d, base))
   }
 
-  resizeDoc(width: number, height: number, scaleContent: boolean) {
-    this.#mutate((d) => resizeDocument(d, width, height, scaleContent))
+  resizeDoc(width: number, height: number, scaleContent: boolean, fold?: PageFold | null) {
+    this.#mutate((d) => {
+      resizeDocument(d, width, height, scaleContent)
+      if (fold !== undefined) foldDocument(d, fold)
+    })
   }
 
   markSaved() {
@@ -938,6 +943,7 @@ class EditorStore extends Steps {
       const page = createPage(typeof background === 'string' ? background : '#ffffff')
       // pages of a long web page stay long
       if (height !== undefined) page.height = height
+      foldAfter(page, d.pages[at - 1])
       // the layout's background graphics below its placeholders, as on an imported slide
       if (layout) placeOnLayout(d, page, layout)
       d.pages.splice(at, 0, page)

@@ -90,6 +90,8 @@ class UiState {
   gridlines = $state(false)
   /** ruler guides on show (the document keeps where they are) */
   guides = $state(false)
+  /** a folded page's lines, safe boxes and panel names on show (docs/spec/leaflets.md) */
+  foldGuides = $state(true)
   /** moving elements snap to the page, their siblings and shown guides (View › Snapping) */
   snapping = $state(readLocalPref(SNAP_KEY) !== '0')
   /** the Find (Ctrl/⌘+F) or Find and Replace (Ctrl/⌘+H) bar */
@@ -191,6 +193,7 @@ class UiState {
     this.ruler = false
     this.gridlines = false
     this.guides = false
+    this.foldGuides = true
     this.find = null
     this.painter = null
     this.drawShape = null

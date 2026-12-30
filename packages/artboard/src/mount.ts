@@ -823,7 +823,10 @@ export async function mountEditor(
       // a long deck reports each page, which keeps the workspace control's request alive
       const onProgress = (done: number, total: number) => options?.onProgress?.({ done, total })
       const paged = { onProgress, pageIndexes: pages }
-      if (format === 'pdf') blob = await (await import('./export/pdf')).exportPdf(doc, paged)
+      if (format === 'pdf')
+        blob = await (
+          await import('./export/pdf')
+        ).exportPdf(doc, { ...paged, marks: settings?.marks })
       else if (format === 'png' || format === 'zip' || format === 'jpeg')
         // a PNG of the current page or the first of the pages asked; a ZIP of every page
         ({ blob, file } = await (

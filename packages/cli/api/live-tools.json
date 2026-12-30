@@ -28,6 +28,9 @@
               "fps": {
                 "type": "integer"
               },
+              "marks": {
+                "type": "boolean"
+              },
               "pages": {
                 "type": "string"
               },

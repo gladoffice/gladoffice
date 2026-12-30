@@ -228,6 +228,10 @@ export const convertCommand: CommandDef = {
     },
     { name: 'transparent', description: '.glad, .pptx→png: no page background' },
     {
+      name: 'marks',
+      description: '.glad→pdf: 3 mm bleed, crop marks and fold marks around each page',
+    },
+    {
       name: 'seconds-per-page',
       value: 's',
       description: '.glad, .pptx→mp4, webm, gif, apng, webp: 1-60 (default 5)',

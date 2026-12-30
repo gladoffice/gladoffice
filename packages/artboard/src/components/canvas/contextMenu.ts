@@ -375,6 +375,14 @@ export function pageItems(): MenuItem[] {
         if (ui.guides) editor.showGuides()
       },
     },
+    ...(editor.page.fold
+      ? [
+          {
+            label: ui.foldGuides ? t('Hide fold guides') : t('Show fold guides'),
+            onClick: () => (ui.foldGuides = !ui.foldGuides),
+          },
+        ]
+      : []),
     // View › Snapping: on by default, remembered per user (design-editing.md, Snapping)
     {
       label: t('Snapping'),

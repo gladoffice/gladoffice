@@ -44,6 +44,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [scene3d-embed.md](scene3d-embed.md)           | 3D models in Slides and Design: the model3d element, poster, orbit, PowerPoint, AI ops                            |
 | [code-layer.md](code-layer.md)                 | The code layer: a code element's script drawing in a sandboxed frame, seek contract, trust, poster, ops           |
 | [map-element.md](map-element.md)               | Maps in Design, Slides, Website & App and Video: the geo pack, projections, lookup, ops                           |
+| [leaflets.md](leaflets.md)                     | Folded leaflets: a page's fold, panels and names, guides, print PDF with bleed and marks, the op                  |
 | [docs-model3d.md](docs-model3d.md)             | 3D models in Docs: a picture with its model beside it, Word's am3d, Turn, ops                                     |
 | [libraries.md](libraries.md)                   | Libraries everywhere: addresses, entry points, the choose rule, insert mode, sound library                        |
 | [music-library.md](music-library.md)           | The music library: import, served files, facets, search, preview, view                                            |

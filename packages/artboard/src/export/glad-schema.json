@@ -3811,7 +3811,7 @@
       "const": "glad"
     },
     "minor": {
-      "description": "the minor version (absent: 0); this schema describes minor 0",
+      "description": "the minor version (absent: 0); this schema describes minor 1",
       "type": "integer",
       "minimum": 0
     },
@@ -14455,6 +14455,138 @@
                     }
                   },
                   "maxItems": 200
+                }
+              }
+            }
+          ]
+        },
+        "fold": {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": {
+              "enum": ["half", "roll", "z", "gate", "accordion", "cross"]
+            },
+            "direction": {
+              "const": "horizontal"
+            },
+            "panels": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "side": {
+              "const": "inside"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "type": {
+                    "const": "half"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "panels": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "type": {
+                    "const": "roll"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "panels": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "type": {
+                    "const": "z"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "panels": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "type": {
+                    "const": "gate"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "panels": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "type": {
+                    "const": "accordion"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "panels": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 12
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "type": {
+                    "const": "cross"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "panels": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 8
+                  }
                 }
               }
             }

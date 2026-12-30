@@ -51,6 +51,7 @@ const OPTIONS: Record<string, readonly string[]> = {
   resolution: MOTION_FORMATS,
   'seconds-per-page': MOTION_FORMATS,
   transparent: ['png', 'webp'],
+  marks: ['pdf'],
   // the formats whose dialog offers Current page or All pages
   pages: ['pdf', 'png', 'jpg', 'svg', 'docx', ...MOTION_FORMATS],
 }
@@ -121,7 +122,7 @@ async function pdf({ input, from, args, ctx }: ExportCall): Promise<Produced> {
     input,
     ctx,
     'gladofficeExportPdf',
-    { scale: scale(args) },
+    { scale: scale(args), marks: flagBool(args, 'marks') },
     { onProgress: (done, total) => ctx.log(`page ${done}/${total}`), ...pages(args) },
   )
   for (const font of fonts.missing) font.fallback = metricCompatible(font.family) ?? font.fallback

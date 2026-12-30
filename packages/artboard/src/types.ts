@@ -31,6 +31,7 @@ import type { FormControlElement, TextCalc } from './types-form'
 export { FORM_CONTROLS, type FormControlElement, type TextCalc } from './types-form'
 export type * from './types-video'
 import type { LightFieldElement } from './types-lightfield'
+import type { PageFold } from './types-fold'
 import type { CodeElement } from './types-code'
 export type * from './types-code'
 import type { FlyThrough, FlyThroughHolder } from './types-fly-through'
@@ -1451,6 +1452,7 @@ export interface Page extends Grainy, Extensible, FlyThroughHolder, PageDecor {
   name?: string
   /** what the page is for (docs/spec/template-semantics.md, Roles) */
   role?: PageRole
+  fold?: PageFold // one side of a folded leaflet (docs/spec/leaflets.md)
   post?: PagePost // an `article` page's post metadata, which makes it a post (website-app.md)
   transition?: PageTransition
   /**

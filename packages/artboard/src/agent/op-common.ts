@@ -188,6 +188,8 @@ export interface OpRecord {
   created?: string
   changed?: number
   ids?: string[]
+  /** setFold: each folded page's panels */
+  pages?: Record<string, unknown>[]
   /** addAnimation: the new effect's index on its element */
   index?: number
   /** makeRamp: the shades, darkest first */

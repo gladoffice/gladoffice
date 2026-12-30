@@ -45,6 +45,7 @@ export const PAGE_FIELDS: readonly string[] = [
   'elements',
   'extensions',
   'flyThrough',
+  'fold',
   'grain',
   'height',
   'hidden',

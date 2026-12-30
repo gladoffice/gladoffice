@@ -8,6 +8,8 @@ import { pdfFonts } from '../fonts/pdf-faces'
 import { pictureFonts } from '@gladoffice/fonts/picture'
 import { pageShot } from '../fly-through/shot'
 import { shownPages } from './print'
+import { foldLayout } from '../fold/fold'
+import { addPrintMarks, MARGIN_PT } from './pdf-marks'
 
 /** the longest PDF page side, in points: 200 in, the PDF limit */
 const MAX_PAGE_PT = 14400
@@ -28,8 +30,10 @@ export function pdfPageGeometry(
   width: number,
   height: number,
   scale = 2,
+  /** points of paper beside the page, the print marks' */
+  beside = 0,
 ): { ptPerPx: number; pictureScale: number } {
-  const ptPerPx = Math.min(72 / pxPerInch(doc), MAX_PAGE_PT / Math.max(width, height))
+  const ptPerPx = Math.min(72 / pxPerInch(doc), (MAX_PAGE_PT - beside) / Math.max(width, height))
   const pictureScale = Math.min(
     ((scale * DPI_PER_SCALE) / 72) * ptPerPx,
     MAX_CANVAS_SIDE / Math.max(width, height),
@@ -54,6 +58,8 @@ export async function exportPdf(
     pageIndexes?: number[]
     /** picture density: `scale` × 144 dots per PDF inch, default 2 (288 dpi) */
     scale?: number
+    /** bleed, crop marks and fold marks around each page (docs/spec/leaflets.md, Print PDF) */
+    marks?: boolean
     onProgress?: (done: number, total: number) => void
     /** the families whose text stays in the page picture, for the export notice */
     onMissingFonts?: (families: string[]) => void
@@ -84,7 +90,13 @@ export async function exportPdf(
   for (const i of indexes) {
     const page = doc.pages[i]!
     const [w, h] = [doc.width, pageHeight(doc, page)]
-    const { ptPerPx, pictureScale } = pdfPageGeometry(doc, w, h, opts.scale)
+    const { ptPerPx, pictureScale } = pdfPageGeometry(
+      doc,
+      w,
+      h,
+      opts.scale,
+      opts.marks ? 2 * MARGIN_PT : 0,
+    )
     const { words, jpeg, links } = await withRenderedPage(
       page,
       w,
@@ -128,7 +140,7 @@ export async function exportPdf(
       ]
       text.addPdfLink(out, link.url, rect)
     }
-    drawn.push({ out, words, ptPerPx })
+    drawn.push({ out, words, ptPerPx, picture, page })
     // each page's progress paints before the next page is drawn
     if (opts.onProgress) {
       opts.onProgress(++done, indexes.length)
@@ -141,6 +153,9 @@ export async function exportPdf(
   const faces = await text.embedFaces(pdf, all, load, text.subsetter(text.fetchSubsetWasm))
   for (const { out, words, ptPerPx } of drawn) await text.drawWords(out, words, ptPerPx, faces)
   opts.onTextLayer?.(faces.size > 0)
+  if (opts.marks)
+    for (const { out, picture, ptPerPx, page } of drawn)
+      await addPrintMarks(out, picture, foldLayout(doc, page)?.lines ?? [], ptPerPx)
   const bytes = await pdf.save()
   return new Blob([bytes as BlobPart], { type: 'application/pdf' })
 }

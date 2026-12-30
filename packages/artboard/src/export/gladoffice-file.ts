@@ -39,6 +39,7 @@ import { sanitizeComposite } from '../animation/clip-shape'
 import { AT_MAX, validIds, validParams } from '../animation/params'
 import { sanitizeEmbed } from '../embed/embed'
 import { sanitizeMap } from '../map/glad'
+import { foldProblem } from '../fold/check'
 import { sanitizeSlot } from '../media/slot'
 import { sanitizeLiving } from '../animation/living'
 import { sanitizeModel3d } from '../model3d/glad'
@@ -887,11 +888,10 @@ function sanitizeExtras(doc: ArtboardDocument) {
     const p = page as unknown as Record<string, unknown>
     if (!validFill(p.background)) p.background = '#ffffff'
     if (outside(p.height, 50, LIMITS.pageHeight)) delete p.height
-    if (p.name !== undefined && typeof p.name !== 'string') delete p.name
-    if (p.notes !== undefined && typeof p.notes !== 'string') delete p.notes
+    for (const key of ['name', 'notes', 'layout']) if (typeof p[key] !== 'string') delete p[key]
     if (p.hidden !== undefined && typeof p.hidden !== 'boolean') delete p.hidden
-    if (p.layout !== undefined && typeof p.layout !== 'string') delete p.layout
     if (p.role !== undefined && !isCatalogName(p.role)) delete p.role
+    if (p.fold !== undefined && foldProblem(p.fold)) delete p.fold
     sanitizeCustom(p)
     keepDecor(p)
     keepGrain(page)

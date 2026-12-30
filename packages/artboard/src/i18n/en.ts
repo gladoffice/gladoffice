@@ -3507,6 +3507,26 @@ export const en = {
     'Replace the captions of this video with the transcript?',
   '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
     '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}',
+  'Half fold': 'Half fold',
+  'Roll fold (trifold)': 'Roll fold (trifold)',
+  'Z fold': 'Z fold',
+  'Gate fold': 'Gate fold',
+  'Accordion fold': 'Accordion fold',
+  'Cross fold (map)': 'Cross fold (map)',
+  'Cover|leaflet': 'Cover|leaflet',
+  'Cover, left half': 'Cover, left half',
+  'Cover, right half': 'Cover, right half',
+  'Cover, top half': 'Cover, top half',
+  'Cover, bottom half': 'Cover, bottom half',
+  'Back cover': 'Back cover',
+  'Inside flap': 'Inside flap',
+  'Outside {n}': 'Outside {n}',
+  'Inside {n}': 'Inside {n}',
+  'Opening {n}': 'Opening {n}',
+  '{panel} (upside down)': '{panel} (upside down)',
+  'Hide fold guides': 'Hide fold guides',
+  'Show fold guides': 'Show fold guides',
+  'Bleed and crop marks': 'Bleed and crop marks',
 }
 
 export type MessageKey = keyof typeof en
