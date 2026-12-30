@@ -44,6 +44,31 @@ export function notifySubEditorState(docChanged: boolean): void {
   emit(docChanged)
 }
 
+/** blocks with text typed in place that the document does not hold yet */
+const openText = new Set<HTMLElement>()
+
+export const hasOpenText = () => openText.size > 0
+
+/** Text typed in `dom` counts as an edit of the document until the returned `commit` has run. */
+export function countOpenText(dom: HTMLElement, commit: () => void) {
+  const settle = () => {
+    if (openText.delete(dom)) emit(false)
+  }
+  dom.addEventListener('input', ({ target }) => {
+    // a text box has an editor of its own, which counts itself
+    if ((target as Element).closest('.doc-textbox')) return
+    openText.add(dom)
+    emit(true)
+  })
+  return {
+    commit: () => {
+      commit()
+      settle()
+    },
+    settle,
+  }
+}
+
 /** App subscribes to re-render the ribbon and mark the document dirty */
 export function subscribeSubEditorState(fn: Listener): () => void {
   listeners.add(fn)

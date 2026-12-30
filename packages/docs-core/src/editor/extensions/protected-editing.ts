@@ -17,7 +17,12 @@ import {
   type TextboxDisplay,
 } from '@gladoffice/docx-engine'
 import { ommlFragmentsOf, ommlToMathML } from '@gladoffice/math-latex'
-import { dropActiveSubEditor, notifySubEditorState, setActiveSubEditor } from '../active-editor'
+import {
+  countOpenText,
+  dropActiveSubEditor,
+  notifySubEditorState,
+  setActiveSubEditor,
+} from '../active-editor'
 import { inlineToRuns, runsToInline, textboxParaSignature, type PmNode as PmJson } from '../convert'
 import { boxStillEmpty, fieldTextPatch } from '../convert/save-patches'
 import { formulaLatex, inlineMathML } from '../equation'
@@ -277,7 +282,7 @@ export function wireTableEditing(
     if (td) dirty.add(td)
   })
 
-  const commit = () => {
+  const { commit, settle } = countOpenText(dom, () => {
     const current = getNode()
     const model = current.attrs.table as TableModel
     const domTds = Array.from(dom.querySelectorAll('td'))
@@ -301,7 +306,7 @@ export function wireTableEditing(
     view.dispatch(
       view.state.tr.setNodeMarkup(pos, undefined, { ...current.attrs, table: { ...model, rows } }),
     )
-  }
+  })
 
   dom.addEventListener('focusout', (e) => {
     const next = (e as FocusEvent).relatedTarget as HTMLElement | null
@@ -312,7 +317,10 @@ export function wireTableEditing(
   return {
     setEditable,
     commit,
-    cleanup: () => window.removeEventListener('ai-docs-commit-tables', commit),
+    cleanup: () => {
+      window.removeEventListener('ai-docs-commit-tables', commit)
+      settle()
+    },
   }
 }
 
@@ -341,11 +349,11 @@ function wireProtectedTextEditing(
   const markDirty = () => {
     dirty = true
   }
-  const commit = () => {
+  const { commit, settle } = countOpenText(dom, () => {
     if (!dirty) return
     dirty = false
     commitChanges()
-  }
+  })
   for (const target of targets) target.addEventListener('keydown', preventProtectedLineBreak)
   dom.addEventListener('input', markDirty)
   window.addEventListener('ai-docs-commit-tables', commit)
@@ -356,6 +364,7 @@ function wireProtectedTextEditing(
       for (const target of targets) target.removeEventListener('keydown', preventProtectedLineBreak)
       dom.removeEventListener('input', markDirty)
       window.removeEventListener('ai-docs-commit-tables', commit)
+      settle()
     },
   }
 }

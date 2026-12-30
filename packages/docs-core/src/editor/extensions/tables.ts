@@ -28,6 +28,7 @@ import {
   revisionDisplayState,
 } from '../revision-view'
 import { cellSpacingGridSharesTwips } from '../convert'
+import { countOpenText } from '../active-editor'
 import { cellTexts, withoutPictures } from '../convert/pm-table-model'
 import { constrainTableWidthAtCell } from '../table-sizing'
 import { tableColumnDrag } from '../table-column-drag'
@@ -761,7 +762,7 @@ export const DocNestedTable = Node.create({
       }
       render()
 
-      const commit = () => {
+      const { commit, settle } = countOpenText(dom, () => {
         // before a cell is drawn anew
         noteMoved(isDragging ? undefined : ownTds())
         const model = currentNode.attrs.model as TableModel | null
@@ -814,7 +815,7 @@ export const DocNestedTable = Node.create({
           track.warnedNested = true
           showToast(t('ribbonNestedUntracked'), 'info')
         }
-      }
+      })
 
       const onFocusOut = (e: Event) => {
         const next = (e as FocusEvent).relatedTarget as HTMLElement | null
@@ -848,6 +849,7 @@ export const DocNestedTable = Node.create({
         },
         destroy: () => {
           window.removeEventListener('ai-docs-commit-tables', commit)
+          settle()
           editor.off('update', applyEditable)
         },
       }
