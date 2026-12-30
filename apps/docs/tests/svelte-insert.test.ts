@@ -5,6 +5,8 @@ import { Editor } from '@tiptap/core'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { strFromU8, unzipSync } from 'fflate'
 import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
+import { after, editAndSave, saved, run as wordRun } from './helpers/checked-save'
+import { table, p } from './helpers/cell-file'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { LANGS } from '@gladoffice/i18n'
@@ -203,6 +205,29 @@ it('Docs Svelte Insert Link preserves formatting and tooltip while editing or re
     tooltip: 'Tip',
   })
 })
+it('changing a cell link clears the old section after reopening', async () => {
+  const bodyXml = table(
+    p(`<w:hyperlink r:id="rId20" w:anchor="oldsection">${wordRun('Visit')}</w:hyperlink>`),
+  )
+  const extraRels =
+    '<Relationship Id="rId20" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://old.test" TargetMode="External"/>'
+  const { bytes } = saved(
+    await editAndSave({ bodyXml, extraRels }, (doc) => {
+      doc.commands.setTextSelection(after(doc, 'Visit', 1))
+      const view = dialog('link', doc)
+      const url = view.target.querySelectorAll<HTMLInputElement>('input')[1]!
+      expect(url.value).toBe('https://old.test#oldsection')
+      input(url, 'https://new.test')
+      view.button('ribbonApply').click()
+    }),
+  )
+  const reopened = await parseDocx(bytes)
+  expect(
+    reopened.blocks.find((block) => block.table)!.table!.rows[0]![0]!.richParas![0]!.runs[0]!.link
+      ?.href,
+  ).toBe('https://new.test')
+})
+
 it('Docs Svelte Insert dialogs refuse changed documents editors and permissions', async () => {
   for (const change of ['document', 'editor', 'permission', 'selection', 'destroy'] as const) {
     const view = dialog('link')
