@@ -28,7 +28,8 @@ export type ToSaver =
 /**
  * the saved file, how many objects or changes it could not hold, the elements whose
  * animations it plays as others or leaves out, how many changed charts lost their
- * workbook, and how many equations and embedded objects are pictures now (the save notice)
+ * workbook, how many equations and embedded objects are pictures now, and the slide show
+ * settings it has no place for, by their labels (the save notice)
  */
 type SavedPptx = {
   bytes: Uint8Array
@@ -36,6 +37,7 @@ type SavedPptx = {
   effects: string[]
   workbooks: number
   pictures: number
+  settings?: string[]
 }
 
 export type FromSaver =

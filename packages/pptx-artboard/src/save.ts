@@ -598,9 +598,12 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   // the motion policy, only when it changed (motion.md, 9.27)
   const never = (d: ArtboardDocument) =>
     d.motion?.policy === 'never' || d.motion?.policy === 'hover-only'
-  if (never(doc) !== never(base.snapshot)) writeShowAnimation(opened, !never(doc))
+  const lost = (element: string) => notice.push({ page: 0, kind: 'show-setting', element })
+  if (never(doc) !== never(base.snapshot) && !writeShowAnimation(opened, !never(doc)))
+    lost('No animation')
   // Loop until Esc, only when it changed
-  if (!!doc.show?.loop !== !!base.snapshot.show?.loop) writeShowLoop(opened, !!doc.show?.loop)
+  if (!!doc.show?.loop !== !!base.snapshot.show?.loop && !writeShowLoop(opened, !!doc.show?.loop))
+    lost('Loop until Esc')
   await dropOldContentFrom(opened.archive.entries, 'pptx')
   return { bytes: await savePptx(opened), notice, source }
 }

@@ -432,7 +432,14 @@ export async function mountEditor(
     : undefined
   // Save onto the PowerPoint file: the VBA project stays until the chosen type drops it
   const savePptx = source ? withFontsAndInfo((doc) => source.save(doc), true) : undefined
-  let unsaid = { skipped: 0, effects: new Set<string>(), workbooks: 0, pictures: 0 }
+  const nothing = () => ({
+    skipped: 0,
+    effects: new Set<string>(),
+    workbooks: 0,
+    pictures: 0,
+    settings: new Set<string>(),
+  })
+  let unsaid = nothing()
   type Say = (notice: string) => void
   /** a .glad file of `doc`; what it cannot hold is said */
   const gladFile = async (doc: ArtboardDocument, media?: GladMediaCache, say: Say = toast) => {
@@ -656,7 +663,10 @@ export async function mountEditor(
       if (source) {
         // with the slides, also while Slide Master view is open
         const deck = plainCopy(editor.documentNow)
-        const { bytes, skipped, effects, workbooks, pictures } = await savePptx!(deck, unembedded)
+        const { bytes, skipped, effects, workbooks, pictures, settings } = await savePptx!(
+          deck,
+          unembedded,
+        )
         // a .ppt or .odp (opened as one, or saved as one) keeps saving in that format;
         // a recovery capture holds the same bytes as a save (editors.md)
         const current = /\.(\w+)$/.exec(fileName!)?.[1]!.toLowerCase()
@@ -666,14 +676,16 @@ export async function mountEditor(
         // has what it wrote: kept until a save the user sees
         unsaid.skipped = Math.max(unsaid.skipped, skipped)
         for (const e of effects ?? []) unsaid.effects.add(e)
+        for (const s of settings ?? []) unsaid.settings.add(s)
         unsaid.workbooks += workbooks ?? 0
         unsaid.pictures += pictures ?? 0
         const say = () => {
           if (background) return
           const said = unsaid
-          unsaid = { skipped: 0, effects: new Set(), workbooks: 0, pictures: 0 }
+          unsaid = nothing()
           const [effects, books] = [[...said.effects], said.workbooks]
-          const losses = pptxLossNotice(said.skipped, effects, books, [], false, said.pictures)
+          const left = [...said.settings].map((s) => t(s))
+          const losses = pptxLossNotice(said.skipped, effects, books, left, false, said.pictures)
           if (losses) toast(losses)
         }
         if (format === 'ppt' || format === 'odp') {

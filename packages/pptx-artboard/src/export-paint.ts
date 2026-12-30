@@ -35,6 +35,7 @@ export interface ExportNotice {
     | 'scaled'
     | 'ole'
     | 'left-out'
+    | 'show-setting'
   /** the element's name or id; what it loses, when it is written without that */
   element: string
 }
@@ -55,20 +56,22 @@ export function exportLosses(notice: readonly ExportNotice[]): {
   scaled: boolean
   /** what elements that are in the file are there without */
   leftOut: LeftOut[]
+  /** the slide show settings the deck's presProps part could not take, by their labels */
+  settings: string[]
 } {
   const lost = notice
-    .filter(
-      (n) => !['animation-effect', 'workbook', 'scaled', 'left-out', ...PICTURED].includes(n.kind),
-    )
+    .filter((n) => !APART.includes(n.kind))
     .map((n) => ({ slide: n.page + 1, kind: n.kind === 'image-source' ? 'picture' : n.kind }))
   const effects = notice.filter((n) => n.kind === 'animation-effect').map((n) => n.element)
   const workbooks = notice.filter((n) => n.kind === 'workbook').length
   const scaled = notice.some((n) => n.kind === 'scaled')
   const pictures = notice.filter((n) => PICTURED.includes(n.kind)).length
   const leftOut = notice.filter((n) => n.kind === 'left-out').map((n) => n.element as LeftOut)
-  return { lost, effects: [...new Set(effects)], workbooks, pictures, scaled, leftOut }
+  const settings = notice.filter((n) => n.kind === 'show-setting').map((n) => n.element)
+  return { lost, effects: [...new Set(effects)], workbooks, pictures, scaled, leftOut, settings }
 }
 const PICTURED = ['equation', 'ole']
+const APART = ['animation-effect', 'workbook', 'scaled', 'left-out', 'show-setting', ...PICTURED]
 
 type LeftOut = 'Lock' | 'Weight' | 'Embed'
 

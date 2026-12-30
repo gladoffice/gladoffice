@@ -202,6 +202,27 @@ describe('Loop until Esc', () => {
     }
   })
 
+  it('a looping show of one slide timed at 0 s does not poll while blanked', async () => {
+    vi.useFakeTimers()
+    try {
+      // timed and looping before the show starts (review presenter-swap r2)
+      const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+      doc.pages = [{ ...createPage(), advanceAfter: 0 }]
+      doc.show = { loop: true }
+      editor.loadDoc(doc)
+      ui.presenting = true
+      const timers = vi.spyOn(window, 'setTimeout')
+      app = mount(PresentMode, { target: document.body.appendChild(document.createElement('div')) })
+      flushSync()
+      key('b')
+      await vi.advanceTimersByTimeAsync(1_000)
+      expect(timers.mock.calls.filter(([, ms]) => !ms).length).toBeLessThan(5)
+      expect(shown()).toBe('1 / 1')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('Alt+F5 opens the presenter view of a deck without a kind', () => {
     present(3, 1)
     editor.mapDocument((d) => delete d.kind, { noHistory: true })
@@ -209,6 +230,16 @@ describe('Loop until Esc', () => {
     key('F5', { altKey: true })
     expect(ui.presenter).toBe(true)
     ui.presenter = false
+  })
+
+  it('Alt+F5 while rehearsing keeps the rehearsal and asks nothing over the show', () => {
+    ui.rehearse = true
+    present(3, 1)
+    key('F5', { altKey: true })
+    expect(ui.presenter).toBe(false)
+    expect(ui.presenting).toBe(true)
+    expect(document.querySelector('[data-rehearse-timer]')).not.toBeNull()
+    expect(document.body.textContent).not.toContain('Keep the new slide timings?')
   })
 
   it('Rehearse Timings goes round a looping show once', () => {

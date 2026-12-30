@@ -78,8 +78,11 @@ export const forgetScreens = (): void => {
  */
 let presenterAt: WindowRect | null = null
 
-/** the window's name: a second start reuses the window still open */
-const NAME = 'gladoffice-presenter'
+/**
+ * the window's name, this frame's own (each Slides frame loads this module): a second start
+ * reuses the window still open, another Slides tab never takes it over
+ */
+const NAME = `gladoffice-presenter-${Math.random().toString(36).slice(2, 10)}`
 
 const presenterFeatures = (at: WindowRect | null | undefined): string =>
   at
@@ -147,16 +150,19 @@ let pending: { win: Window | null } | null = null
 /** in the gesture that starts presenter view: the presenter window, and nothing else */
 export function beginPresenter(host: Window = window): void {
   pending = { win: openPresenterWindow(host) }
+  // the page going while the view's code loads takes the window with it (the view's own
+  // pagehide listener comes only once it mounts)
+  host.addEventListener?.('pagehide', dropPresenter, { once: true })
 }
 
 /**
- * The presenter window the gesture opened (null: blocked), for the presenter view that
- * starts; a view started without `beginPresenter` opens it now.
+ * The presenter window the gesture opened (null: blocked, or closed while the code loaded),
+ * for the presenter view that starts; a view started without `beginPresenter` opens it now.
  */
 export function takePresenter(host: Window = window): Window | null {
   const opened = pending ? pending.win : openPresenterWindow(host)
   pending = null
-  return opened
+  return opened && !opened.closed ? opened : null
 }
 
 /** presenter view could not start: the window the gesture opened goes */

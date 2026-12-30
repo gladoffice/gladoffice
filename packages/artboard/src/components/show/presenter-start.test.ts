@@ -37,4 +37,24 @@ describe('presenter view loading', () => {
     await Promise.resolve()
     expect(ui.presenter).toBe(true)
   })
+
+  it('a presenter view that fails to load after Alt+F5 from Present leaves full screen', async () => {
+    loads.fail = true
+    vi.spyOn(window, 'open').mockReturnValue({ close: vi.fn(), closed: false } as unknown as Window)
+    // Present handed its full screen over (the whole page stays full screen)
+    const exit = vi.fn(() => Promise.resolve())
+    Object.defineProperty(document, 'fullscreenElement', {
+      configurable: true,
+      get: () => document.documentElement,
+    })
+    Object.defineProperty(document, 'exitFullscreen', { configurable: true, value: exit })
+    try {
+      startPresenter()
+      await vi.waitFor(() => expect(ui.presenter).toBe(false))
+      expect(exit).toHaveBeenCalledTimes(1)
+    } finally {
+      delete (document as { fullscreenElement?: unknown }).fullscreenElement
+      delete (document as { exitFullscreen?: unknown }).exitFullscreen
+    }
+  })
 })

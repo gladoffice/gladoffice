@@ -35,6 +35,8 @@ export interface PptxImport {
     effects?: string[]
     workbooks?: number
     pictures?: number
+    /** slide show settings the file could not take, by their labels */
+    settings?: string[]
   }>
   /** what the objects on copied slides take along to another deck */
   objects?: ReadObjects

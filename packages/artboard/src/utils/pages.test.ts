@@ -9,6 +9,7 @@ import {
   pageHeight,
   remapPageLinks,
   showOrder,
+  showEnd,
   showStart,
   stepShown,
 } from './pages'
@@ -210,6 +211,17 @@ describe('custom slide shows', () => {
     expect(stepShown(pages, 0, 1, order)).toBe(0)
     expect(stepShown(pages, 0, -1, order)).toBe(3)
     expect(stepShown(pages, pages.length, -1, order)).toBe(0)
+  })
+
+  // docs/spec/editors/design-slide-tools.md, Custom shows (review presenter-swap r2)
+  it('Home and End stay put in a custom show whose slides are all hidden', () => {
+    const pages = [createPage(), { ...createPage(), hidden: true }, createPage(), createPage()]
+    expect(showEnd(pages, 1, 1, [1])).toBe(1)
+    expect(showEnd(pages, -1, 1, [1])).toBe(1)
+    // otherwise its first and last shown slide, and the deck's without a show
+    expect(showEnd(pages, 1, 1, [3, 1, 2])).toBe(3)
+    expect(showEnd(pages, -1, 3, [3, 1, 2])).toBe(2)
+    expect(showEnd(pages, -1, 0)).toBe(3)
   })
 
   // docs/spec/editors/design-slide-tools.md, Present button and its menu

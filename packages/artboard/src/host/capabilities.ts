@@ -54,6 +54,7 @@ export interface PptxModule {
     pictures: number
     scaled: boolean
     leftOut: PptxLeftOut[]
+    settings: string[]
   }
   savePptxOnto(
     doc: ArtboardDocument,

@@ -298,8 +298,10 @@ async function keepPart(
   // a picture that covers its shape is cut anew for a new size
   let cover: string | undefined
   if (el.type === 'shape' && el.fillImage && same(el.fillImage, (was as ShapeElement).fillImage)) {
-    before = { ...before, fillImage: undefined } as CanvasElement
-    after = { ...el, fillImage: undefined }
+    // nor is the colour under it, whose opacity would be carried over the picture
+    const bare = { fillImage: undefined, fill: 'transparent' }
+    before = { ...before, ...bare } as CanvasElement
+    after = { ...el, ...bare }
     if (el.opacity !== was.opacity) fade(own, (1 - (el.fillImage.transparency ?? 0)) * el.opacity)
     if (resized && el.fillImage.mode === 'fill') {
       const bytes = (await on.load(el.fillImage.src))?.bytes
