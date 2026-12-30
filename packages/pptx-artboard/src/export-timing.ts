@@ -276,11 +276,12 @@ function timing(
     } as const
     const asRead = kept?.get(animation)
     if (asRead) {
-      const xml = asRead.presetXml!.replace(
-        /(<p:spTgt\s[^>]*\bspid=")\d+/g,
-        (_, head: string) => head + spid,
-      )
-      const effect: SlideAnimation = { ...asRead, ...step, presetXml: xml }
+      const effect: SlideAnimation = { ...asRead, ...step }
+      if (asRead.presetXml)
+        effect.presetXml = asRead.presetXml.replace(
+          /(<p:spTgt\s[^>]*\bspid=")\d+/g,
+          (_, head: string) => head + spid,
+        )
       if (animation.sound !== undefined) sounds.set(effect, animation.sound)
       out.push(effect)
       continue

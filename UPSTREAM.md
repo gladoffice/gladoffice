@@ -245,6 +245,8 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
   `src/animation.ts`: text of the document never reaches `String.replace` as a pattern. Test:
   `tests/glad/replacement-patterns.test.ts`.
 - `src/generate.ts`: `show="false"` hides a slide. Test: `tests/glad/hidden-slide.test.ts`.
+- `src/animation.ts`: Auto-reverse, and an amount of Spin or Grow/Shrink other than PowerPoint's own,
+  keep the effect's bytes. Test: `packages/pptx-artboard/tests/anim-presets.test.ts`.
 - `src/animation.ts`: a deleted chart takes its `p:bldGraphic` along. Test:
   `tests/glad/animation-chart-build.test.ts`.
 - `src/parse.ts`: a SmartArt's own parts for our tree (`src/glad/diagram-data.ts`). Test:

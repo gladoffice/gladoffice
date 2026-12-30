@@ -326,6 +326,7 @@ export {
   animDiagramPart,
   animOnDiagramPart,
   animEffectSound,
+  passesOf,
   type AnimTarget,
 } from './animation'
 export { animOptionSections, animVariantOf } from './anim-presets'

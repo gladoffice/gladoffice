@@ -1,55 +1,69 @@
 // SPDX-License-Identifier: Apache-2.0
 // Effects a save writes back as the file had them (docs/spec/pptx-mapping.md, Animation presets).
-import { effectsOf, type CanvasElement, type ElementAnimation } from '@gladoffice/artboard/model'
+import { effectsOf, type ElementAnimation, type Page } from '@gladoffice/artboard/model'
+import { forEachElement } from '@gladoffice/artboard/utils/pages'
 import type { SlideAnimation } from '@gladoffice/pptx-engine'
+import { playedAs } from './anim-presets'
 import type { PptxSource } from './import'
-import { same } from './save-compare'
+import type { SlideContext } from './import-context'
+import { readAs } from './import-motion'
+import { canonical } from './save-compare'
+import { repeats } from './triggers'
 
 /** what an effect does; the save places it anew (its step, start and sound) */
-const doing = (a: ElementAnimation) => ({
-  ...a,
-  ...{ trigger: undefined, order: undefined, delay: undefined, at: undefined },
-  ...{ clickOn: undefined, sound: undefined },
-})
+const doing = (a: ReturnType<typeof readAs>) =>
+  canonical({
+    ...a,
+    ...{ trigger: undefined, order: undefined, delay: undefined, at: undefined },
+    ...{ clickOn: undefined, sound: undefined },
+  })
+
+const step = (a: ElementAnimation) => (a.clickOn !== undefined ? 2 : a.trigger === 'click' ? 1 : 0)
+
+const PART = /<p:(?:txEl|graphicEl|subSp|bg)\b/
+
+/** an effect of the file as the import reads it, without its notes */
+export const readAgain = (a: SlideAnimation, size: { width: number; height: number }) =>
+  readAs(a, { size, bySpid: new Map(), report: new Map() } as unknown as SlideContext)
+
+/** an effect, or an option of one, that the page has only the nearest of */
+const isNearest = (a: SlideAnimation) => {
+  const played = playedAs(a)
+  return !!played && !played.exact && !played.key
+}
+/** whether an effect written from the page does less than the file's did */
+export const isLess = (a: SlideAnimation) => isNearest(a) || repeats(a.presetXml ?? '')
 
 /**
- * The effects of a slide that Slides plays as their nearest and the engine reads as XML it has no
- * writer for, by the animation that still stands for each on the page now. One of a paragraph or
- * another part of its shape is written from the page, as the parts may be others by now.
+ * The effects of a slide that Slides plays as their nearest or the engine reads as XML it has no
+ * writer for (`items`, in playing order), by the animation of the page that is still each of them.
+ * They are matched by what they do; of a shape's effects that do the same, in playing order, and only
+ * while there are as many as in the file. One of a paragraph or another part of its shape is written
+ * from the page, as the parts may be others by now.
  */
 export function keptEffects(
   items: SlideAnimation[],
-  old: CanvasElement[],
-  page: CanvasElement[],
+  page: Page,
   from: Pick<PptxSource['pages'][string], 'elements' | 'children'>,
+  size: { width: number; height: number },
 ): Map<ElementAnimation, SlideAnimation> {
   const kept = new Map<ElementAnimation, SlideAnimation>()
-  const now = new Map<string, CanvasElement>()
-  const index = (els: CanvasElement[]) => {
-    for (const el of els) {
-      now.set(el.id, el)
-      if (el.type === 'group') index(el.children)
+  forEachElement(page, (el) => {
+    const spids = from.elements[el.id] ?? from.children?.[el.id]
+    if (!Array.isArray(spids) || spids.length !== 1) return
+    const now = effectsOf(el).sort((a, b) => step(a) - step(b) || a.order - b.order)
+    const was = items
+      .filter((a) => a.spid === spids[0] && a.paragraph == null && !PART.test(a.presetXml ?? ''))
+      .map((a) => ({ a, does: doing(readAgain(a, size)) }))
+    for (const does of new Set(was.map((w) => w.does))) {
+      const read = was.filter((w) => w.does === does)
+      const still = now.filter((a) => doing(a) === does)
+      if (still.length === read.length)
+        still.forEach((now, i) => {
+          const { a } = read[i]!
+          if (a.presetXml || isNearest(a)) kept.set(now, a)
+        })
     }
-  }
-  index(page)
-  const walk = (els: CanvasElement[], ids: PptxSource['pages'][string]['elements']) => {
-    for (const was of els) {
-      if (was.type === 'group') walk(was.children, from.children ?? {})
-      const spids = ids[was.id]
-      const el = now.get(was.id)
-      if (!el || !Array.isArray(spids) || spids.length !== 1) continue
-      const read = items.filter((a) => a.spid === spids[0])
-      const effects = effectsOf(was)
-      // a list's or a chart's build is several effects in the file and one here
-      if (read.length !== effects.length) continue
-      const left = effectsOf(el)
-      read.forEach((a, i) => {
-        if (!a.presetXml || /<p:(?:txEl|graphicEl|subSp|bg)\b/.test(a.presetXml)) return
-        const at = left.findIndex((x) => same(doing(x), doing(effects[i]!)))
-        if (at >= 0) kept.set(left.splice(at, 1)[0]!, a)
-      })
-    }
-  }
-  walk(old, from.elements)
+  })
   return kept
 }

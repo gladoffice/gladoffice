@@ -45,8 +45,7 @@ import {
 import { dropOldContentFrom } from '@gladoffice/ooxml-repair/old-content'
 import { chartBooks } from './chart-books'
 import type { PptxSource } from './import'
-import { playedAs } from './anim-presets'
-import { keptEffects } from './kept-effects'
+import { isLess, keptEffects, readAgain } from './kept-effects'
 import { writeNotes } from './notes'
 import { asMain, holdSequences, releaseSequences, triggerIds, triggerSequences } from './triggers'
 import { writeComments } from './comments'
@@ -266,11 +265,11 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     const effects = [timed, ...sequences.map((s) => asMain(slide, s))]
       .flatMap(getSlideAnimations)
       .filter((a) => a.triggerSpid == null)
-    const verbatim = keptEffects(effects, old.elements, page.elements, from)
+    const verbatim = keptEffects(effects, page, from, doc)
     const untouched = new Set(verbatim.values())
     const inexact = effects.flatMap((a) => {
-      const played = untouched.has(a) ? null : playedAs(a)
-      return played && !played.exact && !played.key ? [{ spid: a.spid, effect: played.effect }] : []
+      const effect = !untouched.has(a) && isLess(a) && readAgain(a, doc)?.effect
+      return effect ? [{ spid: a.spid, effect }] : []
     })
     // the sequences we cannot say stay as they are, whatever is written below
     holdSequences(slide, was.ours)
