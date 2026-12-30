@@ -16,7 +16,7 @@ import {
 import type { PdfDocument } from '@/engine/pdfium/document';
 import { annotates } from '@/app/document/edits';
 import { documentStore } from '@/app/stores/documentStore';
-import { annotationStore } from '@/app/stores/annotationStore';
+import { annotationStore, isAnnotation } from '@/app/stores/annotationStore';
 import { runDocumentOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { commitTyped } from '@/app/document/turns';
 
@@ -200,7 +200,11 @@ function authorFor(guard: DocumentOpGuard): string {
 function reconcileSelection(): void {
   const { selected } = annotationStore.getState();
   if (!selected || !documentStore.getState().doc) return;
-  const found = annotationsOn(selected.pageIndex).find((a) => a.name === selected.name);
+  const { pageIndex, name } = selected;
+  const list = annotationsOn(pageIndex);
+  const found =
+    list.find((a) => isAnnotation(selected, pageIndex, a)) ??
+    (name ? list.find((a) => a.name === name) : undefined);
   if (!found) annotationStore.getState().select(null);
   else if (found.index !== selected.index)
     annotationStore.getState().select({ ...selected, index: found.index });

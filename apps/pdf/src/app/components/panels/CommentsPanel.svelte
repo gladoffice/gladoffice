@@ -5,7 +5,7 @@
   import { ANNOT, type AnnotationInfo } from '@/engine/pdfium/annots';
   import { fromPdfDate } from '@/engine/pdfium/metadata';
   import { documentStore } from '@/app/stores/documentStore';
-  import { annotationStore } from '@/app/stores/annotationStore';
+  import { annotationStore, isAnnotation } from '@/app/stores/annotationStore';
   import { viewStore } from '@/app/stores/viewStore';
   import { annotationActions, pageAnnotations } from '@/app/annotations/annotationActions';
   import { isComposing } from '@gladoffice/ui/composing';
@@ -30,9 +30,9 @@
   const document = documentStore;
   const annotation = annotationStore;
   const selected = $derived(annotation.current.selected);
-  let replyTo = $state<string | null>(null);
+  let replyTo = $state.raw<typeof selected>(null);
   let draft = $state('');
-  let editing = $state<string | null>(null);
+  let editing = $state.raw<typeof selected>(null);
   const groups = $derived.by(() => {
     const { doc, pages, pageRevisions } = document.current;
     if (!doc || doc.isDisposed) return [];
@@ -79,15 +79,14 @@
         </div>
         {#each g.items.filter((a) => !a.inReplyTo) as a (a.index)}
           {@const replies = g.items.filter((r) => r.inReplyTo === a.name)}
-          {@const isSel = selected?.name === a.name && selected.pageIndex === g.pageIndex}
+          {@const place = { pageIndex: g.pageIndex, index: a.index, name: a.name }}
+          {@const isSel = isAnnotation(selected, g.pageIndex, a)}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
           <div
             data-testid={`comment-${g.pageIndex}-${a.index}`}
             class={['comment', isSel && 'selected']}
             onclick={() => {
-              annotationStore
-                .getState()
-                .select({ pageIndex: g.pageIndex, index: a.index, name: a.name });
+              annotationStore.getState().select(place);
               viewStore.getState().goToPage(g.pageIndex);
             }}
           >
@@ -97,7 +96,7 @@
               <span class="spacer"></span>
               <span class="date">{when(a.modified)}</span>
             </div>
-            {#if editing === a.name}
+            {#if isAnnotation(editing, g.pageIndex, a)}
               <textarea
                 {@attach (input) => input.focus()}
                 data-testid="comment-editor"
@@ -112,7 +111,7 @@
                 }}
                 onblur={(event) => {
                   // Escape gave the text up: its field also blurs as it goes
-                  if (editing !== a.name) return;
+                  if (!isAnnotation(editing, g.pageIndex, a)) return;
                   editing = null;
                   if (event.currentTarget.value !== a.contents)
                     void annotationActions.update(g.pageIndex, a.index, {
@@ -128,12 +127,12 @@
                 aria-current={isSel ? 'true' : undefined}
                 ondblclick={(event) => {
                   event.stopPropagation();
-                  editing = a.name;
+                  editing = place;
                 }}
                 onkeydown={(event) => {
                   if (event.key === 'F2') {
                     event.preventDefault();
-                    editing = a.name;
+                    editing = place;
                   }
                 }}
               >
@@ -160,7 +159,7 @@
                 <p class="reply-body">{r.contents}</p>
               </div>
             {/each}
-            {#if replyTo === a.name}
+            {#if isAnnotation(replyTo, g.pageIndex, a)}
               <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
               <div class="reply-form" onclick={(event) => event.stopPropagation()}>
                 <input
@@ -196,7 +195,7 @@
                   data-command="comments.reply"
                   onclick={(event) => {
                     event.stopPropagation();
-                    replyTo = a.name;
+                    replyTo = place;
                     draft = '';
                   }}><Icon icon={Reply} size={11} /> {t('comments.reply')}</button
                 >
