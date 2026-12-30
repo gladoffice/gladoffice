@@ -413,7 +413,8 @@ starts with` (app).
   several cells. The link of a cell copied earlier in the batch goes along too. A `moveRange` or a
   `copyRange` of everything whose cells have a validation or conditional format given earlier in
   the batch, and whose target the rule does not cover, is refused with the way out (a later batch),
-  as the save would leave the rule behind;
+  as the save would leave the rule behind. A rule given earlier reads the cells where a `moveRange`
+  puts them;
   a validation cut at its first cell keeps each cell's own check. The assistant's `sort_range` in
   the editor still moves values only. Acceptance
   (`packages/cli/tests/xlsx-moved-cells.test.ts`):
