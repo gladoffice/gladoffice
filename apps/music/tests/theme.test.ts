@@ -14,10 +14,6 @@ const cursorCss = readFileSync(
   resolve(dirname(fileURLToPath(import.meta.url)), '../src/cursor.css'),
   'utf8',
 )
-const chordsCss = readFileSync(
-  resolve(dirname(fileURLToPath(import.meta.url)), '../src/chords.css'),
-  'utf8',
-)
 const tokens = readFileSync(
   resolve(dirname(fileURLToPath(import.meta.url)), '../../../packages/ui/src/tokens.css'),
   'utf8',
@@ -33,8 +29,8 @@ it('music feedback overlays use shared light and dark tokens while paper stays f
     'issue',
     'chord-hover',
   ]) {
-    expect(css + cursorCss + chordsCss).not.toMatch(new RegExp(`--music-${name}:`))
-    expect(css + cursorCss + chordsCss).toContain(`var(--music-${name})`)
+    expect(css + cursorCss).not.toMatch(new RegExp(`--music-${name}:`))
+    expect(css + cursorCss).toContain(`var(--music-${name})`)
     // Light, explicit dark and system-dark each supply feedback colours.
     expect(tokens.match(new RegExp(`--music-${name}:`, 'g'))).toHaveLength(3)
   }
@@ -61,7 +57,6 @@ it('music controls meet the desktop hit-area sizes and grow to 44 px on touch', 
     [
       '.music-chord',
       /--target: max\(24px, 24px \/ var\(--music-zoom, 1\)\)[\s\S]*min-width: var\(--target\)[\s\S]*min-height: var\(--target\)/,
-      chordsCss,
     ],
     ['.music-track-name', /min-height: 24px/],
     ['.music-toggle', /width: 28px[\s\S]*height: 28px/, trackControls],
