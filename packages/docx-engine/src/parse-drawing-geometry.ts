@@ -4,7 +4,7 @@
 // anchor metadata and page-position resolution, group transforms.
 import { attrsOf, childrenOf, findChild, nameOf, type XNode } from './xml-utils'
 import { EMU_PER_PX } from './parse-xml-text'
-import { readLineStroke } from './glad/drawing-canvas'
+import { readConnector, readLineStroke } from './glad/drawing-canvas'
 import { placedOutsideGroup, type GroupXfrm } from './group-drawings'
 import { DEFAULT_THEME_COLORS } from './theme'
 import type {
@@ -28,7 +28,7 @@ import type {
  * every box.
  */
 export const LINE_PRSTS_RE =
-  /<a:prstGeom[^>]*prst="(?:line|straightConnector1|bentConnector[234]|curvedConnector[234])"/
+  /<a:prstGeom[^>]*prst="(?:line|straightConnector1|bentConnector[2345]|curvedConnector[2345])"/
 
 /** stroke-only line/connector prsts shown as display boxes despite no text body */
 export const LINE_PRSTS = new Set([
@@ -37,9 +37,11 @@ export const LINE_PRSTS = new Set([
   'bentConnector2',
   'bentConnector3',
   'bentConnector4',
+  'bentConnector5',
   'curvedConnector2',
   'curvedConnector3',
   'curvedConnector4',
+  'curvedConnector5',
 ])
 
 /** a:xfrm flipH / flipV onto a display box */
@@ -87,6 +89,7 @@ export function lineBoxOf(
         : head || tail
           ? 'lineArrow'
           : 'line'
+  if (/^(?:bent|curved)Connector/.test(prst)) readConnector(box, prst, spPr, head, tail)
   const xfrm = findChild(spPr, 'a:xfrm')
   const xfrmAttrs = attrsOf(xfrm ?? {})
   const ext = findChild(xfrm ?? {}, 'a:ext')
@@ -821,6 +824,8 @@ export interface ExtractTextboxOpts {
   shapes?: boolean
   /** include picture-only drawings (pic:pic without a shape) as picture boxes */
   pictures?: boolean
+  /** the paragraph stands in a table cell: a layoutInCell shape is placed from the cell */
+  inCell?: boolean
   /** page geometry of the governing section (page/margin-anchored placement) */
   section?: SectionSettings
   /** document.xml byte offset of the host paragraph: textbox paragraphs resolve

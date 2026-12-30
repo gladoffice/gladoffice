@@ -154,7 +154,12 @@ number`, `Change Shape keeps the shape and swaps its outline`, `switch row and c
   PowerPoint shows them (`masterGraphicsFor`): copies of those a slide on that layout
   shows (what the import gave it), else of the master's shapes (unless the layout
   hides them, `hidesMaster`) and the layout's own, never their date and slide-number
-  boxes (a slide shows those only in boxes of its own). A built-in layout names no text
+  boxes (a slide shows those only in boxes of its own). Its background is the one its layout
+  inherits, which a .pptx save leaves to the layout; after a slide with a plain colour of its
+  own it is that colour. The placeholders have their layout's margins and anchor, and show
+  their prompts in its text style. Acceptance: `New Slide has the background and text area its
+layout inherits, unless its slide has a colour of its own`, `a new slide on its layout’s
+background leaves it to the layout`. A built-in layout names no text
   colour: its boxes are dark, and white on a ground where dark text cannot be read (3:1), as in
   a deck from a dark template. Acceptance: `a new slide on a dark ground has light text where
 its layout names no colour` (`packages/artboard/src/store/slides.test.ts`).
@@ -705,7 +710,9 @@ shows the open page as a tree, as Figma and Photoshop do.
   selects the range), Alt+↑/↓ moves the element one place up or down among its siblings.
   Keys handled by the tree never reach the canvas (the arrows do not nudge).
 - **Rename** by double-click on the name (Enter keeps it, Escape cancels, empty restores the
-  automatic name). **Hide** and **Lock** toggle the element's `hidden` and `locked` per row
+  automatic name). Delete and Cut (keys and menus) leave a locked element where it is and take the
+  unlocked ones of the selection (`components/actions.test.ts`: `Delete and Cut leave a locked
+element where it is`). **Hide** and **Lock** toggle the element's `hidden` and `locked` per row
   (shown on hover, always when set or on touch).
 - **Reorder** by dragging rows: a row (or the selected rows when it is one of them and they
   share a parent) moves above or below another row **of the same parent**, one undo step
@@ -1139,6 +1146,11 @@ size by 1 pt and keep the layer order for other elements`; (`canvas/habits.test.
   the document's text as the HTML export detects it, else the app's). Acceptance
   (`canvas/habits.test.ts`): `the text editor checks spelling in the document's
 language`.
+- **A new text's colour:** a text added from the Text panel, with `T` or as a calculated
+  result is near-black. Where that does not read (4.5 : 1) on the plain fill behind it, it takes
+  the first of the document's scheme colours text, ground, surface and primary that does, else
+  white (`components/panels/panels.test.ts`: `a new text takes a colour that reads on a dark
+page`).
 - **Typing in a shape:** a shape has no text of its own (no data-model change). Enter, F2
   or a double-click on a shape gives it a centred text box grouped with it, the same
   structure the PowerPoint import makes for a shape with text (the shape, then a text box

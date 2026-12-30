@@ -246,6 +246,19 @@ export function stillArtwork(pages: Page[]): boolean {
   return pages.some((page) => still(page.elements))
 }
 
+/** whether the pages show a light field that moves: only a video document's is drawn moving */
+export function hasMovingField(pages: Page[]): boolean {
+  const moving = (els: CanvasElement[]): boolean =>
+    els.some(
+      (el) =>
+        !el.hidden &&
+        (el.type === 'group'
+          ? moving(el.children)
+          : el.type === 'lightfield' && el.field.speed !== 0),
+    )
+  return pages.some((page) => moving(page.elements))
+}
+
 /** an element's box (0,0 – w,h) in page px, through its parent's matrix */
 export const boxOf = (el: CanvasElement, parent: Mat): Mat =>
   mul(

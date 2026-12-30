@@ -255,6 +255,38 @@ unclosed HTML paragraphs take seconds to tens of seconds and gigabytes, and an h
 (the parse worker), a pptx (the import worker) and a .mxl (on a page thread). Deep HTML only hangs in
 jsdom, whose parser has no nesting cap; browsers cap the tree the HTML parser builds.
 
+## Property tests
+
+The fast-check suites live in `tests/properties.test.ts` in sheets-core, platform,
+viewer-calendar, zip-gate, markdown-docx, music-core and apps/code, and in
+`apps/svg/src/io/svg-properties.test.ts`. They compare reopened files and displayed
+values with the original data or an independent calculation. A
+"known fault" comment stands where a generated case is left out because it still fails.
+The shared seed is 20261230 (`tools/testing/properties.ts`). For a longer run from a package, use
+`PROPERTY_RUNS=20000 PROPERTY_SEED=20261230 node ../../node_modules/.bin/vitest run --maxWorkers=1 tests/properties.test.ts`
+with the SVG path substituted there. Each property runs for at most two minutes.
+Random edits of whole Word, Excel and PowerPoint files are a tool started by hand
+(`tools/roundtrip/README.md`, Random edits).
+
+## Mutation samples
+
+Stryker changes one operator or value at a time and runs the package's tests: a change no test
+notices is a gap in the tests. It is a sample taken by hand, not a dependency and not in CI: a
+throwaway clone, `@stryker-mutator/core` and its vitest runner (Apache-2.0) installed outside it,
+one worker, `coverageAnalysis: perTest`, `ignoreStatic`, and `PROPERTY_RUNS=10`. About 500
+changes took an hour and a half on a busy computer.
+
+| 2026-12-30, before the tests it led to            | Noticed | Not noticed |
+| ------------------------------------------------- | ------- | ----------- |
+| `packages/platform/src/region-number.ts`          | 100     | 109         |
+| `packages/zip-gate/src/glad/central-directory.ts` | 336     | 96          |
+| `packages/zip-gate/src/glad/gate.ts`              | 38      | 25          |
+
+The region reader's tests were in sheets-core, which the run did not count; it has its own now.
+The ZIP gate had no test for a directory entry that declares nothing and carries data, a second
+ZIP64 field, a plain archive on several disks and the cap on a file's directory; it has now. Most of the
+rest is the wording of messages, or a check that a later one repeats. The scores were not taken again.
+
 ## Bad networks
 
 Picture-only interruptions in browser tests cut picture requests while keeping catalogue
@@ -704,8 +736,9 @@ jobs, triggers, timings, caches and the commands that run each tier locally;
   Its wall times and longest main-thread tasks are reported without a timing gate.
 - **Release suites**, one reusable workflow (`release-suite.yml`, input `level`), each started
   by hand only (`workflow_dispatch`), early, before a release:
-  - **full** (`full.yml`): the `full` set on Chromium, Firefox and WebKit on Linux, macOS and
-    Windows and the load-sensitive specs alone on each; the site modes (img0-img2 among
+  - **full** (`full.yml`): the `full` set on Chromium, Firefox and WebKit on Linux and macOS
+    and on Chromium and Firefox on Windows (Safari does not exist there; decision
+    2026-12-30), and the load-sensitive specs alone on each; the site modes (img0-img2 among
     them), the render harness, the visual diff, the UI sweep, the complete Lighthouse
     release check (Home and every editor's first open, mobile and desktop, four categories
     at 95 or more, the median of three runs), the complete axe-core scan
@@ -755,6 +788,7 @@ reusable workflow`,
 the shards`,
   `the lite suite runs Linux on three browsers, WebKit on macOS and Chromium on Windows, and
 the load-sensitive specs on Linux only`,
+  `no suite runs WebKit on Windows, where Safari does not exist`,
   `only the full suite runs the UI sweep, the app Lighthouse and the axe-core scan; the sites
 run in every level, and the sites level runs nothing else`,
   `the full suite holds Lighthouse to 95 on every page in four categories over three runs,
@@ -2302,7 +2336,10 @@ nothing`, `packages/platform/tests/error-report.test.ts`).
   button beside Dismiss; a part of the shell that fails to render (Home) is
   replaced by a crash panel with Try again, the button and the addresses, and the open
   editors keep running; the PDF editor's error dialog has the button and the addresses
-  next to OK; an editor's own error toast or status error has the button too: Docs and
+  next to OK, but not when it names a mistake in what the user entered: a wrong password, a
+  value the form refuses, a field name that is taken or has a dot, letters no font has (`a
+mistake in what was entered asks for no report`,
+  `apps/pdf/tests/app/error-dialog-report.test.ts`); an editor's own error toast or status error has the button too: Docs and
   Sheets error toasts (Docs also toasts the failures it writes to its status bar: print,
   compare, new document, picture export), Slides and Design toasts for a failed action
   and the Export dialog's failure line, Music's status line for a failed playback, import,
@@ -2437,7 +2474,20 @@ drafts of its own.
   captured again every 15 s, through the same wait, and whenever the page is hidden
   (`visibilitychange`, at once, without the wait), so a tab the browser discards or a
   phone kills in the background has a copy of everything typed before it was hidden. A
-  new document gets its first copy once input rests, 1.8 s after it mounts at the earliest.
+  new document gets its first copy once input rests, 1.8 s after it mounts at the earliest; until
+  a copy holds an edit of it, one waits at most 3 s for rest, not 15 s, so several new documents
+  edited one after another each have theirs (`new documents edited one after another each have a
+copy within 4 seconds, while the typing goes on`, `typing for a minute into a new document makes
+four copies: only the first one comes sooner`: three before, whatever its size). The stored
+  session names it from its first edit on, and marks an opened file as edited from then on too: lost
+  before its first copy, it shows its file with the same notice (`an opened file edited and lost
+before its first copy is named too, and stays as it was`). If the page goes before a copy with an edit is stored,
+  a new document comes back as a tab of its name, empty or as it began, and the notice says that it
+  was opened without the latest changes (`a new document whose copy was not ready comes back after
+a crash as an empty tab of its name, and is named`, `a new document whose only copy is older than
+its first edit is named too`, `apps/web/tests/workspace-new-document.test.ts`). By design a crash
+  loses what was typed since the last copy: for a new document about the first 4 s and the time its
+  editor takes to make the copy, later up to 15 s and that time, or the pause below.
   The first copy stored, like any user data, asks once for persistent storage
   (mobile.md, Keep local copies). Every editor reports each edit (Docs also each change
   of a setting outside the text: page colour, sections, header and footer, styles…), so

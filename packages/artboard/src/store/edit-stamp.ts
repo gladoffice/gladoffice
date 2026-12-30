@@ -8,7 +8,13 @@ import type { editor } from './editorStore.svelte'
 const joined = new WeakMap<ArtboardDocument, number>()
 
 /** the stamp of the last edit someone made: a late part of it is no edit of anybody's */
-const editStamp = (doc: ArtboardDocument) => joined.get(doc) ?? doc.updatedAt
+export const editStamp = (doc: ArtboardDocument) => joined.get(doc) ?? doc.updatedAt
+
+/** `now` is `was` after a sync that is no edit (text measured): the late part stays none */
+export function synced(was: ArtboardDocument, now: ArtboardDocument) {
+  const stamp = joined.get(was)
+  if (stamp !== undefined) joined.set(now, stamp)
+}
 
 /** `now`: `was` with a late part of an edit already made (template music, a page made by itself) */
 export function amended(was: ArtboardDocument, now: ArtboardDocument): ArtboardDocument {

@@ -2971,6 +2971,7 @@ export default {
   'Remove Living Photo': 'जीवंत फ़ोटो का प्रभाव हटाएँ',
   Horizon: 'क्षितिज',
   'Sun|Living Photo': 'सूरज',
+  'Light fields are shown still in the video.': 'रोशनी की लकीरें वीडियो में स्थिर दिखाई जाती हैं।',
   'Living photos are shown still: this browser cannot draw them (no WebGL).':
     'इस ब्राउज़र में WebGL उपलब्ध नहीं है, इसलिए जीवंत फ़ोटो स्थिर चित्र की तरह दिखाई जाती हैं।',
   'No subject was found next to the water or the sky.':

@@ -9,6 +9,7 @@ import { parseDocx } from '@gladoffice/docx-engine'
 import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
+  connectorCss,
   shapeBackgroundImage,
   shapePaths,
   shapeTextInsetsPx,
@@ -49,6 +50,31 @@ describe('straight connector rendering', () => {
       }),
     )
     expect(svg).toContain('M 0 38 L 198 0')
+  })
+})
+
+describe('bent and curved connectors', () => {
+  const css = (prst: string, adjust = {}, flips = {}) =>
+    decodeURIComponent(connectorCss({ prst, adjust, tail: true }, 200, 100, 'FF0000', flips))
+
+  it('a bent connector turns where its adjust values say, also outside its box', () => {
+    const drawn = css('bentConnector5', { adj1: -10000, adj2: 300000, adj3: 110000 })
+    expect(drawn).toContain('M 0 0 L -20 0 L -20 300 L 220 300 L 220 100 L 200 100')
+    expect(drawn).toContain('border-image-outset:7px 27px 207px 27px')
+  })
+
+  it('five legs turn in the middle by default, and far outside the box when told to', () => {
+    expect(css('bentConnector5')).toContain('M 0 0 L 100 0 L 100 50 L 100 50 L 100 100 L 200 100')
+    expect(css('bentConnector5', { adj2: 352630 })).toContain('L 100 352.63')
+  })
+
+  it('a flipped connector starts at the other corner', () => {
+    expect(css('bentConnector2', {}, { flipH: true })).toContain('M 200 0 L 0 0 L 0 100')
+  })
+
+  it('a curved connector is one curve a corner', () => {
+    expect(css('curvedConnector2')).toContain('M 0 0 C 100 0 200 50 200 100')
+    expect(css('curvedConnector3')).toContain('M 0 0 C 50 0 100 25 100 50 C 100 75 150 100 200 100')
   })
 })
 

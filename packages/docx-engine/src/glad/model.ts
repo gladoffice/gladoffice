@@ -80,6 +80,11 @@ declare module '../notes' {
 }
 
 declare module '../types' {
+  interface NumberingDef {
+    /** A restart needs the list's own levels, which may differ from its abstract definition. */
+    levelOverrides?: { numId: string; xml: Record<number, string> }
+  }
+
   interface ParaFormat {
     /** character-unit indents to write on a rebuilt w:ind next to their twips twins,
      *  set by an edit in characters (the parser never sets it: it fills charIndents) */
@@ -258,6 +263,8 @@ declare module '../types' {
   }
 
   interface TextboxDisplay {
+    /** Cell boxes move together. The first carries the drawings for a copy without a source cell. */
+    cellDrawings?: string[]
     /** Rounded callout preset adjustments from a:avLst. */
     adjust?: Record<string, number>
     /** floating VML WordArt (fitshape textpath, e.g. a body watermark): the box draws the
@@ -274,6 +281,15 @@ declare module '../types' {
     wrapCentered?: true
     /** line/connector shape: its a:prstDash val (lgDash, sysDot…), display-only */
     lineDash?: string
+    /** where a shape in a table cell is aligned in it (wp:align) */
+    cellAlign?: 'center' | 'right'
+    /** bent or curved connector: its preset, a:avLst values and arrowheads, display-only */
+    connector?: {
+      prst: string
+      adjust: Record<string, number>
+      head?: boolean
+      tail?: boolean
+    }
   }
 
   interface GeneratedBlock {

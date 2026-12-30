@@ -65,16 +65,16 @@ export function splitTunes(text: string): { header: string[]; tunes: string[][] 
   return { header, tunes }
 }
 
-/** A line without its comment: `%` outside quotes, unless escaped `\%`. */
+/** A line without its comment (`%` outside quotes), an escaped `\%` read as the sign it is. */
 export function stripComment(line: string): string {
   let quoted = false
   for (let i = 0; i < line.length; i++) {
     const c = line[i]
     if (c === '\\') i++
     else if (c === '"') quoted = !quoted
-    else if (c === '%' && !quoted) return line.slice(0, i)
+    else if (c === '%' && !quoted) return line.slice(0, i).replaceAll('\\%', '%')
   }
-  return line
+  return line.replaceAll('\\%', '%')
 }
 
 export function lengthOf(text: string): number {

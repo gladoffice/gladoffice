@@ -3002,6 +3002,8 @@ export default {
   'Remove Living Photo': 'Usuń efekt animowanego zdjęcia',
   Horizon: 'Horyzont',
   'Sun|Living Photo': 'Słońce',
+  'Light fields are shown still in the video.':
+    'Świetlne smugi są w wideo pokazywane jako nieruchome.',
   'Living photos are shown still: this browser cannot draw them (no WebGL).':
     'Animowane zdjęcia są wyświetlane jako nieruchome obrazy: ta przeglądarka nie może ich animować bez WebGL.',
   'No subject was found next to the water or the sky.':

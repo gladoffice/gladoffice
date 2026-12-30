@@ -136,7 +136,10 @@ export function restartList(
   const restart = { numId: nextNumId(ctx), startOverrides: { [ilvl]: value } }
   ctx.setPendingNumbering((p) => ({
     ...p,
-    restartNums: [...p.restartNums, { ...restart, abstractNumId: def.abstractNumId }],
+    restartNums: [
+      ...p.restartNums,
+      { ...restart, abstractNumId: def.abstractNumId, overrideNumId: def.levelOverrides?.numId },
+    ],
   }))
   overlayNumberingDef(ctx, { ...def, ...restart })
   return restart.numId

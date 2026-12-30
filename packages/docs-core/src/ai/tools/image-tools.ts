@@ -13,6 +13,7 @@ import {
   loadImage,
   placePicture,
   replacedPictureAttrs,
+  withoutCameraData,
 } from '../../editor/image-actions'
 import { setPictureAttrs } from '../../editor/run-picture'
 import {
@@ -79,9 +80,7 @@ export async function setPictureWatermark(
   const url = String(call.input.image).trim()
   if (!/^https?:\/\/|^data:image\//.test(url))
     return fail(summary, 'image must be an http(s) or data: image URL')
-  const fetched = url.startsWith('data:')
-    ? { base64: url.slice(url.indexOf(',') + 1) }
-    : await hostCapability(editor, 'fetchImage')(url)
+  const fetched = await pictureOf(editor, url)
   if (signal?.aborted) return fail(summary, 'stopped by the user; the watermark was not set')
   if (!fetched) return fail(summary, 'download failed (the image may not be accessible)')
   const mime = sniffImageMime(fetched.base64)
@@ -108,6 +107,20 @@ export async function setPictureWatermark(
   }
 }
 
+/** The bytes of a picture URL (data:, or http(s) through the host) without their camera data. */
+async function pictureOf(editor: Editor, url: string): Promise<{ base64: string } | null> {
+  let base64 = url.slice(url.indexOf(',') + 1)
+  if (!url.startsWith('data:')) {
+    const fetched = await hostCapability(editor, 'fetchImage')(url)
+    if (!fetched) return null
+    base64 = fetched.base64
+  }
+  const mime = sniffImageMime(base64)
+  if (!mime) return { base64 }
+  const cut = await withoutCameraData(`data:${mime};base64,${base64}`)
+  return { base64: cut.slice(cut.indexOf(',') + 1) }
+}
+
 /** The bytes, type and natural size of a picture URL (data:, or http(s) through the host), or why not. */
 async function pictureBytes(
   editor: Editor,
@@ -122,9 +135,7 @@ async function pictureBytes(
     }
   | { error: string }
 > {
-  const fetched = url.startsWith('data:')
-    ? { base64: url.slice(url.indexOf(',') + 1) }
-    : await hostCapability(editor, 'fetchImage')(url)
+  const fetched = await pictureOf(editor, url)
   if (signal?.aborted) return { error: `stopped by the user; ${notDone}` }
   if (!fetched) return { error: 'download failed (the image may not be accessible)' }
   const mime = sniffImageMime(fetched.base64)
@@ -321,7 +332,7 @@ async function insertImageFromUrl(
   signal: AbortSignal | undefined,
   labels: { failLabel: string; doneLabel: string; blockLabel: string },
 ): Promise<ToolExecution> {
-  const fetched = await hostCapability(editor, 'fetchImage')(url)
+  const fetched = await pictureOf(editor, url)
   // never write after the user hit stop (the download may resolve long after the abort)
   if (signal?.aborted)
     return fail(labels.failLabel, 'stopped by the user; the image was not inserted')

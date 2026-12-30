@@ -862,6 +862,21 @@ describe('saving new slides onto the original', () => {
     }
   })
 
+  it('a new slide on its layout’s background leaves it to the layout', async () => {
+    const { doc, base } = await load(zipSync(fixture()))
+    const page = (background: Page['background']) => ({
+      id: uid(),
+      background,
+      layout: doc.layouts![0]!.id,
+      elements: masterGraphicsFor(doc, doc.layouts![0]!.id)!,
+    })
+    const inherited = doc.masters!.find((m) => m.layout === doc.layouts![0]!.id)!.page.background
+    doc.pages.push(page(inherited), page('#123456'))
+    const { bytes } = await savePptxOnto(doc, base)
+    const slides = (await openPptx(bytes)).deck.slides.slice(-2)
+    expect(slides.map((s) => /<p:bg\b/.test(s.bodyPrefix))).toEqual([false, true])
+  })
+
   it('a duplicated slide whose layout has no original slide left leaves master graphics to the master', async () => {
     const zip = fixture()
     edit(zip, 'ppt/slideMasters/slideMaster1.xml', (xml) =>

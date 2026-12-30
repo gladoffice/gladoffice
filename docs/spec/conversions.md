@@ -707,7 +707,8 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
 - **Running headers in PDF → Office** (`packages/pdf2docx`, furniture pass): a top or bottom
   line counts as a running header only when it repeats at the same place on most pages
   (verbatim, or with the physical page number in it); a single page's first line never does.
-  Word takes such a line as its page header (the number as a PAGE field) and Excel as each
+  Word takes such a line as its page header (the number as a PAGE field in the line's own font,
+  size and colour) and Excel as each
   sheet's print header (`&P`). PowerPoint has no header seat and a slide is its page, so
   every slide keeps its page's lines, running headers included (2026-11-19; before, they
   were removed from every slide and lost). A line leaves the page only when it is written in
@@ -726,6 +727,10 @@ that counts with the pages stays in the text`). Without tags the two look the sa
   table cells and text boxes. External links use the same allowed schemes as PDF extraction.
 - **Tagged tables in PDF → Excel**: a borderless table with tagged cells uses their order in each row, so a header spanning a narrow gap cannot join two numeric columns.
   - `PDF to Excel separates tagged prices and totals and keeps multiword cells`
+- **Running text in PDF → Excel**: a paragraph of more lines is one cell with those lines, and a
+  column that no table sizes is as wide as its widest such paragraph
+  (`a column of running text is as wide as its paragraphs`,
+  `packages/pdf2docx/tests/glad/text-columns.test.ts`).
 - **Links in PDF → Excel** (`packages/pdf2docx/src/glad/cell-links.ts`, 2026-12-25): a cell links to
   the site or page that its text links to; a page is cell A1 of the sheet that holds it. A cell
   holds one link in Excel, so the first is kept, and one longer than 2,079 characters is left out,
@@ -1047,7 +1052,8 @@ settings })` → `{ files, skipped, notes, canceled }`, each job a `File` and it
   while the editor is not ready or busy; `unsupported` means not offered); a Save As is
   checked against the editor's Save As list only once that list has come.
 - Pictures → PDF runs in the shell page: `@gladoffice/pdf/picture-pdf` (`pictureToPdf`, the
-  PDF editor's Add files decoding and `imagesToPdf`; PDFium's WebAssembly from the build's
+  PDF editor's Add files decoding and `imagesToPdf`; an SVG as the picture it draws, through the
+  Image editor's decoder; PDFium's WebAssembly from the build's
   own file, as the Image editor's PDF pages), loaded on use.
 - Once the editor has mounted, the runner calls `save({ format, agent: true, settings })`
   for a `save` target or the workspace control's `exportAs(format)` for an `export`
@@ -1058,7 +1064,9 @@ settings })` → `{ files, skipped, notes, canceled }`, each job a `File` and it
   is removed) before the next file starts; only one host exists at a time (pictures run
   beside it, native-compute.md, Multi-core batch). A file gets 3
   minutes to open and 2 minutes without progress to convert; then it is skipped with "The
-  conversion took too long".
+  conversion took too long". A PDF that needs a password or is damaged is skipped at once with
+  that reason (for a password "Password required", the title of the editor's own prompt; pdf `mount.test.ts`:
+  `a conversion hears at once why a PDF cannot be opened: a password, or damage`).
 - Headless fixes this needs (each in its editor's spec): Sheets' Save As CSV, TSV and JSON
   loss dialog asks nothing for `agent: true`; Audio's Save As MP3 and Ogg takes
   `settings.bitrate`; Slides and Design exports through the workspace control never open

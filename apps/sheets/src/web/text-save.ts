@@ -5,6 +5,7 @@
 import { TEXT_ENCODING_LABELS, type DecodedText } from '@gladoffice/platform/text'
 import { encodeText } from '@gladoffice/platform/text-legacy'
 import { decodeCsv } from '@gladoffice/xlsx-gateway/glad/csv-import'
+import { isTooLargeToLoad } from '../renderer/after-full-load'
 import { settleEdits } from '../renderer/calc-settle'
 import { activeSheetCsvRequest, type CsvExportContext } from '../renderer/csv-export'
 import { t } from '../renderer/i18n/locale'
@@ -25,8 +26,25 @@ export const openedText = ({ csv, metadata }: Opened, target: Format): DecodedTe
     ? decodeCsv(csv.raw, csv.options.charset)
     : undefined
 
-/** The active sheet as text, or why not; `source`: the text the tab opened from. */
-export async function textRequest(context: CsvExportContext, format: Format, source?: string) {
+const TOO_LARGE = {
+  csv: 'appCsvExportTooLarge',
+  tsv: 'appTsvExportTooLarge',
+  json: 'appJsonExportTooLarge',
+} as const
+
+/** The active sheet as text, or why not; `source`: the text the tab opened from. A workbook the
+ *  grid has a part of is loaded in full first, by `fullLoad`. */
+export async function textRequest(
+  context: CsvExportContext,
+  format: Format,
+  source: string | undefined,
+  fullLoad: () => Promise<void>,
+) {
+  const partly = context.lazyWorkbookRef.current
+  if (partly && !partly.flags.preloadComplete) {
+    if (!partly.flags.preloadRunning && isTooLargeToLoad(partly)) return t(TOO_LARGE[format])
+    await fullLoad()
+  }
   if (format === 'json')
     return (await import('../renderer/table-export')).activeSheetJsonRequest(context, source)
   const state = context.lazyWorkbookRef.current

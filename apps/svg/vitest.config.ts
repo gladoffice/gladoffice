@@ -21,6 +21,7 @@ export default defineConfig({
   test: {
     setupFiles: [
       '../../packages/ui/tests/setup-popover.ts',
+      '../../packages/ui/tests/patient-waits.ts',
       '../../packages/ui/tests/setup-zoom-group.ts',
     ],
     include: ['src/**/*.test.ts'],

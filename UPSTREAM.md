@@ -17,13 +17,13 @@ The commit above is the clone. The engine packages have moved on since; each has
 | font-metrics | `6f20ab6380`    | 14            |
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
-| pdf2docx     | `6f20ab6380`    | 278           |
-| pptx-engine  | `6f20ab6380`    | 1185          |
+| pdf2docx     | `6f20ab6380`    | 290           |
+| pptx-engine  | `6f20ab6380`    | 1364          |
 | pptx-ops     | `6f20ab6380`    | 106           |
-| pptx-render  | `6f20ab6380`    | 43            |
-| xlsx-gateway | `6f20ab6380`    | 3098          |
+| pptx-render  | `6f20ab6380`    | 56            |
+| xlsx-gateway | `6f20ab6380`    | 3121          |
 | xlsx-engine  | `6f20ab6380`    | 7505          |
-| docx-engine  | `6f20ab6380`    | 4056          |
+| docx-engine  | `6f20ab6380`    | 4218          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -185,6 +185,10 @@ that no test misses. A whole engine takes hours.
 
 ### pptx-engine
 
+- `src/hyperlink.ts`, `src/element-action.ts` (`ownCNvPr` exported): an object's link is read from and
+  written to its own properties only; the links in its text stay. A zoom's link is on its fallback
+  picture. A link on some words is theirs, not their box's. Tests: `tests/run-hyperlink.test.ts`, and
+  `script.test.ts` and `zoom.test.ts` in `packages/pptx-artboard/tests/`.
 - `src/chartex-build.ts` shares title XML and writes unlabelled observations. `src/index.ts`
   gives those observations workbook rows and keeps linked ends in their runs during replacement.
   Tests in `packages/pptx-ops/tests/glad/ops.test.ts`.
@@ -252,7 +256,8 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
 - `src/animation.ts`: Auto-reverse, and an amount of Spin or Grow/Shrink other than PowerPoint's own,
   keep the effect's bytes. Test: `packages/pptx-artboard/tests/anim-presets.test.ts`.
 - `src/animation.ts`: a deleted chart takes its `p:bldGraphic` along. Test:
-  `tests/glad/animation-chart-build.test.ts`.
+  `tests/glad/animation-chart-build.test.ts`. Deleting the last animated shape keeps a sound that
+  plays on its own. Test: `tests/animation-prune-bounded.test.ts`.
 - `src/parse.ts`: a SmartArt's own parts for our tree (`src/glad/diagram-data.ts`). Test:
   `packages/pptx-artboard/tests/smartart-diagram.test.ts`, also for `src/resource-cleanup.ts`: its
   stored drawing goes with the last data part that names it.
@@ -332,7 +337,9 @@ The entry is `src/glad/index.ts`: `src/glad/chart.ts` stands around upstream's c
   pptx-engine. Test: `tests/chart-layout-parts.test.ts`, where upstream looks for the text.
 - `src/image-dpi.ts`: without the `Buffer` import, as it asks for the global itself: Docs opens
   without that package. Test: `tests/image-dpi.test.ts`, `tools/tests/check-web-build-lazy.test.mjs`.
-- `src/preset-geometry.ts`: the rounded callout as one outline. Test: `tests/glad/callout.test.ts`.
+- `src/preset-geometry.ts`: the rounded callout as one outline, and a connector's bends far outside
+  its box, at half the way without values of their own. Tests: `tests/glad/callout.test.ts`,
+  `tests/connector-geometry.test.ts`, `apps/docs/tests/shape-svg.test.ts`.
 - `src/render-tree.ts`: a marker's symbol, and the line and marker of a legend key. Test:
   `tests/glad/chart.test.ts`.
 - `src/image-dpi.ts`: no `buffer` import, which `vendorText` adds: the file asks whether there is a
@@ -547,7 +554,9 @@ grows only its table`).
 - `src/parse.ts`, `src/parse-props.ts`, `src/types.ts`, `src/generate.ts`: carry partial and
   multi-paragraph bookmarks as run boundaries so edits keep their text and original ids.
   Test: apps/docs/tests/bookmark-ranges.test.ts.
-
+- `src/parse-package.ts`, `src/patch.ts`: the levels a list has of its own go with a restart, and a
+  changed level reaches them; `src/generate.ts`, `src/types.ts`: a number taken away stays away where
+  the style has one. Test: `apps/docs/tests/coverage-d-numbering.test.ts`.
 - `src/parse.ts`, `src/glad/link-atoms.ts`, `src/glad/model.ts`, `src/glad/notes.ts`: resolve note
   links in their own part and carry picture click destinations to export.
   Test: packages/cli/tests/docx-html.test.ts.
@@ -633,6 +642,13 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   extension marked as shown only. Tests: `tests/chart-insert.test.ts`,
   `tests/glad/chart-workbook.test.ts`, `tests/chart-workbook-bomb.test.ts`, `apps/docs/tests/ai-chart-tools.test.ts`.
 - `src/parse-block-passes.ts`: the order of a drawing at the base. Test: `tests/drawing-shapes-fidelity.test.ts`.
+- `src/parse.ts`, `src/parse-styles.ts`, `src/generate.ts`, `src/types.ts`: paragraph frames
+  (`w:framePr`) where Word puts them, a style's attributes filled in (`src/glad/para-frames.ts`), and
+  shapes placed in their table cell. Tests: `tests/body-frames.test.ts`,
+  `tests/para-frame-flow.test.ts`, `tests/drawing-shapes-fidelity.test.ts`.
+- `src/parse-drawing-geometry.ts`, `src/parse-vml.ts`: connectors with their own bends, flips and
+  arrowheads, and the dashes of a VML stroke (`src/glad/vml-dash.ts`). Tests:
+  `tests/drawing-shapes-fidelity.test.ts`, `tests/vml-shape-svg.test.ts`.
 - `src/parse-drawing-geometry.ts`, `src/parse-vml.ts`, `src/watermark.ts`: line strokes, and WordArt
   as painted. Tests: `tests/drawing-shapes-fidelity.test.ts`, `tests/watermark-paint.test.ts`.
 - `src/parse-fields.ts`, `src/parse-props.ts`, `src/eq-field.ts`: SET and SYMBOL results, the fields of
@@ -690,13 +706,14 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   `tests/image-wrap.test.ts`, `tests/insert-and-layout.test.ts`, `tests/linked-image.test.ts`,
   `tests/math.test.ts`, `tests/mathtype-roundtrip.test.ts`, `tests/metafile-render.test.ts`,
   `tests/new-cell-picture.test.ts`, `tests/no-break-hyphen.test.ts`, `tests/notes.test.ts`, `tests/numbering-defs.test.ts`,
-  `tests/page-rel-v-from.test.ts`, `tests/para-mark-color.test.ts`,
+  `tests/page-rel-v-from.test.ts`, `tests/para-frame-flow.test.ts`, `tests/para-mark-color.test.ts`,
   `tests/rels-id-quote-styles.test.ts`, `tests/resource-cleanup.test.ts`,
   `tests/scan-multiple-body.test.ts`, `tests/sdt.test.ts`, `tests/sections.test.ts`,
   `tests/smartart-ole.test.ts`, `tests/style-link-bidi-defaults.test.ts`,
   `tests/svg-picture.test.ts`, `tests/table-formula-field.test.ts`,
   `tests/table-grid-reconcile.test.ts`, `tests/text-patch.test.ts`, `tests/tiff-dims.test.ts`,
-  `tests/verify16-p1p2.test.ts`, `tests/vml-textbox.test.ts`, `tests/w14-text-outline.test.ts`,
+  `tests/verify16-p1p2.test.ts`, `tests/vml-shape-svg.test.ts`,
+  `tests/vml-textbox.test.ts`, `tests/w14-text-outline.test.ts`,
   `tests/watermark-spec.test.ts`, `tests/zip-local-names.test.ts`: cases of ours beside upstream's,
   and expectations that a change above turns.
 - `src/vendor/emf-converter/README.md`: names no upstream project, as the served licence notices quote it

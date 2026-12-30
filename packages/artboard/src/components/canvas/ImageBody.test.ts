@@ -24,6 +24,26 @@ function draw(el: ImageElement, context?: Map<unknown, unknown>) {
   return target
 }
 
+describe('flips', () => {
+  it('a flipped picture shows the same part, mirrored', () => {
+    // a 2:1 picture in a square box, cropped to its left half: it lies at 0, twice as wide
+    const left = createImage({ src: 'a.png', width: 100, height: 100, naturalAspect: 2, cropX: 0 })
+    const lies = (el: ImageElement) => {
+      const { left, top, width, height, transform } = draw(el).querySelector('img')!.style
+      return { left, top, width, height, transform }
+    }
+    expect(lies(left)).toMatchObject({ left: '0px', width: '200px' })
+    // mirrored about its own centre, the left half is in the box when it lies at -100
+    expect(lies({ ...left, flipH: true })).toMatchObject({
+      left: '-100px',
+      width: '200px',
+      transform: 'scale(-1, 1)',
+    })
+    const top = { ...left, naturalAspect: 0.5, cropY: 0, flipV: true }
+    expect(lies(top)).toMatchObject({ top: '-100px', height: '200px', transform: 'scale(1, -1)' })
+  })
+})
+
 describe('slots', () => {
   it('a slot shows its label only on the editing canvas', () => {
     const slot = createImage({ src: '', slot: 'video', width: 640, height: 360 })

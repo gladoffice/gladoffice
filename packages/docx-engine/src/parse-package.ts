@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // Package-level parts: main document path, relationships, comments,
 // protection settings and numbering definitions.
 import JSZip from 'jszip'
@@ -8,6 +10,7 @@ import {
   findChild,
   findChildren,
   nameOf,
+  serializeXNode,
   textOf,
   xmlParser,
   type XNode,
@@ -515,6 +518,7 @@ export async function parseNumbering(zip: JSZip): Promise<{
     if (!numId || !absId) continue
     const levels: Record<number, NumberingLevel> = { ...(absLevels.get(absId) ?? {}) }
     const startOverrides: Record<number, number> = {}
+    let levelOverrides: NumberingDef['levelOverrides']
     for (const over of findChildren(num, 'w:lvlOverride')) {
       const ilvl = parseInt(attrsOf(over)['w:ilvl'] ?? '', 10)
       if (!Number.isFinite(ilvl)) continue
@@ -524,7 +528,11 @@ export async function parseNumbering(zip: JSZip): Promise<{
         if (Number.isFinite(n)) startOverrides[ilvl] = n
       }
       const lvl = findChild(over, 'w:lvl')
-      if (lvl) levels[ilvl] = parseNumberingLevel(lvl)
+      if (lvl) {
+        levels[ilvl] = parseNumberingLevel(lvl)
+        levelOverrides ??= { numId, xml: {} }
+        levelOverrides.xml[ilvl] = serializeXNode(lvl)
+      }
     }
     const listStyleId = numStyleLinks.get(absId) ?? absStyleLink.get(absId)
     defs.set(numId, {
@@ -532,6 +540,7 @@ export async function parseNumbering(zip: JSZip): Promise<{
       abstractNumId: absId,
       levels,
       startOverrides,
+      ...(levelOverrides && { levelOverrides }),
       ...(listStyleId ? { listStyleId } : {}),
     })
     formats.set(numId, levels[0]?.numFmt === 'bullet' ? 'bullet' : 'ordered')

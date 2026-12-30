@@ -7,6 +7,13 @@ import { FallbackFontError } from '@/engine/fonts/fallback';
 /** An error whose message is already written for the user, in the UI language. */
 export class UserFacingError extends Error {}
 
+/** The user entered something the PDF cannot take, and the message says what: no program error. */
+export const isInputMistake = (error: unknown): boolean =>
+  (error instanceof FallbackFontError && error.reason !== 'download') ||
+  isPdfError(error, 'NAME_TAKEN') ||
+  isPdfError(error, 'NAME_DOT') ||
+  isPdfError(error, 'WRONG_PASSWORD');
+
 /** What an error dialog says: an engine's or browser's English message never reaches the user. */
 export function errorMessage(error: unknown): string {
   if (error instanceof UserFacingError) return error.message;

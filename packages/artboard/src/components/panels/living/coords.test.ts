@@ -20,8 +20,8 @@ describe('Living Photo brush coordinates', () => {
     close(boxToPhoto(el, 400, 300), [5 / 6, 1])
     // the crop moved to the left end of the photo
     close(boxToPhoto({ ...el, cropX: 0 }, 0, 150), [0, 0.5])
-    // mirrored: the box's left edge shows the photo's right part
-    close(boxToPhoto({ ...el, cropX: 0, flipH: true }, 0, 150), [1, 0.5])
+    // mirrored: the same part of the photo, its left end now at the box's right edge
+    close(boxToPhoto({ ...el, cropX: 0, flipH: true }, 400, 150), [0, 0.5])
     close(boxToPhoto({ ...el, flipV: true }, 200, 0), [0.5, 1])
   })
 

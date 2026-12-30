@@ -457,7 +457,6 @@ export default {
   documentInfo: 'Documentinformatie',
   pngTextDamaged:
     'De afbeelding is niet opgeslagen: de tekst of de structuur van het PNG-bestand is beschadigd ({chunk}).',
-  // English until translated
   autoTone: 'Automatische tooncorrectie',
   autoColor: 'Automatische kleurcorrectie',
   autoEnhance: 'Automatisch verbeteren…',

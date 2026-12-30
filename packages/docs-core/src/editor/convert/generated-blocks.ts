@@ -252,7 +252,7 @@ export function nodeFormat(node: PmNode): ParaFormat | undefined {
   if (node.attrs?.frame) {
     try {
       const parsed = JSON.parse(String(node.attrs.frame))
-      if (parsed && typeof parsed === 'object' && parsed.wTwips > 0) format.frame = parsed
+      if (parsed && typeof parsed === 'object') format.frame = parsed
     } catch {
       /* ignore malformed */
     }
@@ -338,6 +338,9 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
   return {
     type: 'paragraph',
     styleId: (node.attrs?.styleId as string) ?? undefined,
+    ...(node.attrs?.styleId && node.attrs.styleId === node.attrs.unnumberedStyle
+      ? { numberingOff: true }
+      : {}),
     format,
     bookmarks,
     hiddenBookmarks,

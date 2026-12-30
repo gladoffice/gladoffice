@@ -71,9 +71,10 @@ function leaveTyped(event: Event): void {
 /**
  * Whether an Escape belongs to a control inside a popover or dialog that listens on the window
  * in the capture phase, which then leaves the key to it: a field whose typed text Escape drops
- * (`markTyped`), or an open shared Select (or MenuSelect) in the event's document or shadow
- * root, whose list closes first, wherever the focus is (WebKit leaves it outside the trigger
- * after a click). An expanded combobox of another kind (a font picker's search box) is no Select.
+ * (`markTyped`), or an open shared Select (or MenuSelect) or colour palette (ColorDropdown) in
+ * the event's document or shadow root, which closes first, wherever the focus is (WebKit leaves
+ * it outside the trigger after a click). An expanded combobox of another kind (a font picker's
+ * search box) is no Select.
  */
 export function escapeIsInner(event: Event): boolean {
   // the path's first node: at the window a key from a shadow root is retargeted to its host
@@ -81,7 +82,7 @@ export function escapeIsInner(event: Event): boolean {
   if (target instanceof HTMLElement && target.dataset.typed === 'escape') return true
   const root = typeof target?.getRootNode === 'function' ? target.getRootNode() : document
   return !!(root as ParentNode).querySelector?.(
-    '.menu-select > [aria-haspopup="listbox"][aria-expanded="true"]',
+    '.menu-select > :is([aria-haspopup="listbox"], [aria-haspopup="dialog"])[aria-expanded="true"]',
   )
 }
 

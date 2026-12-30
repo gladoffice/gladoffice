@@ -455,7 +455,6 @@ export default {
   documentInfo: 'Informace o dokumentu',
   pngTextDamaged:
     'Obrázek nebyl uložen, protože text nebo struktura souboru PNG jsou poškozené ({chunk}).',
-  // English until translated
   autoTone: 'Automatická úprava tónů',
   autoColor: 'Automatická úprava barev',
   autoEnhance: 'Automatické vylepšení…',

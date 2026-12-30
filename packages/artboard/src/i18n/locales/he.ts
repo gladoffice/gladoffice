@@ -2902,6 +2902,7 @@ export default {
   'Remove Living Photo': 'הסרת אפקט התמונה הנעה',
   Horizon: 'קו האופק',
   'Sun|Living Photo': 'שמש',
+  'Light fields are shown still in the video.': 'שדות אור מוצגים בווידאו כתמונה סטטית.',
   'Living photos are shown still: this browser cannot draw them (no WebGL).':
     'התמונות הנעות מוצגות כתמונות סטטיות: הדפדפן אינו יכול להנפיש אותן ללא WebGL.',
   'No subject was found next to the water or the sky.': 'לא נמצא נושא צילום בסמוך למים או לשמיים.',

@@ -61,7 +61,7 @@ function lettersToColumn(letters: string): number {
 
 /// Null bounds mean "whole axis" (A:A or 1:5 references), clamped to the
 /// target sheet's used range by the caller.
-function parseReferenceToken(token: string): ParsedToken | null {
+export function parseReferenceToken(token: string): ParsedToken | null {
   const wholeColumn = /^\$?([A-Z]{1,3}):\$?([A-Z]{1,3})$/.exec(token)
   if (wholeColumn) {
     const start = lettersToColumn(wholeColumn[1] ?? 'A')

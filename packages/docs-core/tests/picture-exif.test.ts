@@ -1,13 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // docs/spec/architecture.md, Office compatibility on save, pictures: the in-app agent draws an
-// Exif-rotated JPEG upright even when it is small enough to keep its bytes.
+// Exif-rotated JPEG upright even when it is small enough to keep its bytes. And
+// docs/spec/office-hidden-data.md: a photo a person or the agent adds goes without its camera data.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import JSZip from 'jszip'
 import { afterEach, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '../src/editor/extensions'
 import { executeAsyncTool } from '../src/ai/tools/image-tools'
-import { rasterPictureAttrs } from '../src/editor/image-actions'
+import { pictureAttrsOf, rasterPictureAttrs } from '../src/editor/image-actions'
 import { bindDocsHost } from '../src/host'
+import { jpegMetadata, stripJpegMetadata } from '@gladoffice/ooxml-repair/jpeg'
 
 const DRAWN = Uint8Array.from([0xff, 0xd8, 0xff, 0xd9])
 const convert = vi.fn(async () => DRAWN)
@@ -20,13 +25,6 @@ vi.mock('../src/ai/tools/tool-helpers', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/ai/tools/tool-helpers')>()),
   imageSizeOf: vi.fn(async () => ({ width: 40, height: 80 })),
 }))
-
-// the Exif reader sits in the lazy hidden-data chunk: only a JPEG loads it
-const jpegLoaded = vi.hoisted(() => vi.fn())
-vi.mock('@gladoffice/ooxml-repair/jpeg', async (importOriginal) => {
-  jpegLoaded()
-  return importOriginal()
-})
 
 const editors: Editor[] = []
 afterEach(() => {
@@ -67,8 +65,7 @@ async function insert(orientation: number, bytes = jpeg(orientation)) {
   return src
 }
 
-// first in the file: the module stays loaded once a JPEG has loaded it
-it('insert_picture loads the Exif reader for a JPEG only', async () => {
+it('a PNG with nothing to cut keeps its bytes, and a WebP becomes the drawn JPEG', async () => {
   expect(await insert(1, PNG)).toContain(Buffer.from(PNG).toString('base64'))
   // a WebP the user inserts comes back from the converter as a JPEG, with no Exif to read
   const webp = await rasterPictureAttrs('data:image/webp;base64,UklGRg==', 'Picture', {
@@ -76,8 +73,31 @@ it('insert_picture loads the Exif reader for a JPEG only', async () => {
     height: 80,
   })
   expect(webp?.imageDataUrl).toBe(`data:image/jpeg;base64,${Buffer.from(DRAWN).toString('base64')}`)
-  expect(jpegLoaded).not.toHaveBeenCalled()
-  convert.mockClear()
+})
+
+it('a photo a person or the agent adds loses its camera data and nothing else', async () => {
+  const fixture = join(__dirname, '../../ooxml-repair/tests/fixtures/hidden-data.docx')
+  const turned = await (
+    await JSZip.loadAsync(readFileSync(fixture))
+  )
+    .file('word/media/photo.jpg')!
+    .async('uint8array')
+  // stored upright: a turned photo is drawn again, which leaves no Exif anyway
+  const photo = turned.slice()
+  const at = Buffer.from(photo).indexOf(Buffer.from([0x01, 0x12, 0, 3, 0, 0, 0, 1]))
+  if (at > 0) photo[at + 9] = 1
+  else photo[Buffer.from(photo).indexOf(Buffer.from([0x12, 0x01, 3, 0, 1, 0, 0, 0])) + 8] = 1
+  expect(jpegMetadata(photo)?.kinds).toContain('GPS')
+  const url = (bytes: Uint8Array) =>
+    `data:image/jpeg;base64,${Buffer.from(bytes).toString('base64')}`
+  const cut = url(stripJpegMetadata(photo))
+  const size = { width: 40, height: 80 }
+  expect(await pictureAttrsOf(url(photo), 'Picture', size)).toMatchObject({
+    imageDataUrl: cut,
+    genImage: { base64: cut.slice(cut.indexOf(',') + 1) },
+  })
+  expect(await insert(1, photo)).toBe(cut)
+  expect(convert).not.toHaveBeenCalled()
 })
 
 it('insert_picture draws a small Exif-rotated JPEG upright', async () => {

@@ -18,7 +18,7 @@ import { holdsParagraphs, isRepeatingItem } from './inline-sdt'
 import { nestedSegments } from './nested-tables'
 import { editedParagraph, joinedParagraph, textOf, typedParagraph } from './paragraph-merge'
 import { escapeXmlAttr } from '../xml-utils'
-import { EMPTY_SDT } from './values'
+import { EMPTY_SDT, numPrXml } from './values'
 
 type Seg = { start: number; end: number }
 export type CellDrawing = { para: number; drawing: number | undefined }
@@ -58,12 +58,10 @@ export function cellPPr(raw: string, now: CellParaFormat, was: CellParaFormat = 
   }
   // the list of the old style is written with the new one; one the style alone gives is switched off
   if (differs('list') || (style && now.list)) {
-    const { ilvl, numId } = now.list ?? { ilvl: 0, numId: '0' }
     // the paragraph's own list may stand over one of its style, which would come back
     const own = out.includes('<w:numPr>') && !out.includes('<w:pStyle ')
     const off = !now.list && (style || own)
-    const xml = `<w:numPr><w:ilvl w:val="${ilvl}"/><w:numId w:val="${escapeXmlAttr(numId)}"/></w:numPr>`
-    out = withPPrChild(out, 'w:numPr', off ? null : xml)
+    out = withPPrChild(out, 'w:numPr', off ? null : numPrXml(now.list))
   }
   if (differs('dropCap'))
     out = now.dropCap

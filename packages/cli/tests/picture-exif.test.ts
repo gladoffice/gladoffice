@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/architecture.md, Office compatibility on save, pictures: with no local browser to
 // draw it, an Exif-rotated JPEG goes in tagged upright and turned by its drawing. And
-// docs/spec/office-hidden-data.md: a photo an op puts into a deck goes without its camera data.
+// docs/spec/office-hidden-data.md: a photo an op puts into a file goes without its camera data.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import JSZip from 'jszip'
@@ -58,14 +58,52 @@ it('docs insertPicture without a browser turns an Exif-rotated JPEG by its drawi
   expect(xml).toMatch(/<a:xfrm rot="5400000">/)
 }, 120_000)
 
-it('slides apply adds a photo without its camera data, upright where a browser draws it', async () => {
-  const photo = await (
+const cameraPhoto = async () =>
+  (
     await JSZip.loadAsync(
       readFileSync(join(REPO, 'packages/ooxml-repair/tests/fixtures/hidden-data.docx')),
     )
   )
     .file('word/media/photo.jpg')!
     .async('nodebuffer')
+
+it('docs apply, sheet apply and a Markdown file made a document add a photo without its camera data', async () => {
+  const dir = tempDir()
+  const photo = await cameraPhoto()
+  writeFileSync(join(dir, 'photo.jpg'), photo)
+  writeFileSync(join(dir, 'doc.md'), '# Hi\n\n![Photo](photo.jpg)\n')
+  writeFileSync(join(dir, 'table.csv'), 'a,b\n1,2\n')
+  const url = `data:image/jpeg;base64,${photo.toString('base64')}`
+  const docs = [
+    { op: 'insertPicture', url: 'photo.jpg', width: '1in', afterBlockIndex: 0 },
+    { op: 'setHeaderFooter', kind: 'header', image: url },
+    { op: 'setWatermark', image: url },
+  ]
+  const sheet = { op: 'addImage', path: 'photo.jpg', anchorCell: 'D2' }
+  writeFileSync(join(dir, 'docs.json'), JSON.stringify(docs))
+  writeFileSync(join(dir, 'sheets.json'), JSON.stringify([sheet]))
+  const steps = [
+    ['convert', 'doc.md', '--to', 'docx', '--out', 'doc.docx'],
+    ['docs', 'apply', 'doc.docx', '--ops', 'docs.json'],
+    ['convert', 'table.csv', '--to', 'xlsx', '--out', 'book.xlsx'],
+    ['sheet', 'apply', 'book.xlsx', '--ops', 'sheets.json'],
+  ]
+  for (const step of steps) {
+    const r = await run(step, { cwd: dir })
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+  }
+  // equal pictures are one part, so a picture an op left uncut would be a part of its own
+  for (const file of ['doc.docx', 'book.xlsx']) {
+    const zip = await JSZip.loadAsync(readFileSync(join(dir, file)))
+    const photos = Object.keys(zip.files).filter((n) => /\/media\/.+\.jpe?g$/.test(n))
+    expect(photos.length, file).toBeGreaterThan(0)
+    for (const name of photos)
+      expect(jpegMetadata(await zip.file(name)!.async('uint8array')), name).toBeNull()
+  }
+}, 120_000)
+
+it('slides apply adds a photo without its camera data, upright where a browser draws it', async () => {
+  const photo = await cameraPhoto()
   expect(jpegMetadata(photo)?.kinds).toContain('GPS')
   const base64 = photo.toString('base64')
   const upright = Uint8Array.from([0xff, 0xd8, 0xff, 0xd9])

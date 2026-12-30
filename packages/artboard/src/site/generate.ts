@@ -18,9 +18,11 @@ import {
   type TextElement,
 } from '../types'
 import type { PagePost } from './settings'
+import { groundOf } from '../components/responsive/frame'
+import { parseColor } from '../utils/color'
 import { forEachElement, remapSync } from '../utils/pages'
 import { articleLayout, type ArticleLayout } from './article-layout'
-import { roleStyles, type RoleStyles, type RoleTextStyle } from './role-styles'
+import { roleStyles, textWidth, type RoleStyles, type RoleTextStyle } from './role-styles'
 import { standardId, wantedStandardPages, withoutGenerated, type StandardKind } from './standard'
 import type { StandardStrings } from './standard-strings'
 
@@ -121,7 +123,7 @@ function text(
 
 function inline(el: TextElement): TextElement {
   // Hug text has a stored max-content width in the layout engine.
-  el.width = Math.ceil(Array.from(el.text).length * el.fontSize * 0.6) + 8
+  el.width = textWidth(el) + 8
   el.height = estimateTextHeight(el, el.width)
   el.layout = { height: 'hug', ...el.layout, width: 'hug' }
   return el
@@ -186,6 +188,24 @@ function copyElements<T extends CanvasElement>(
   return copy
 }
 
+/**
+ * the home page's header band; one drawn inside the hero only with a ground of its own, as its
+ * links are else chosen to read on the hero's picture
+ */
+function headerOf(home: Page): CanvasElement | undefined {
+  const band = home.elements.find((el) => el.section === 'nav')
+  if (band) return band
+  let inner: GroupElement | undefined
+  forEachElement(home, (el) => {
+    if (inner || el.type !== 'group' || el.section !== 'nav') return
+    const ground = groundOf(el)
+    const fill = ground?.type === 'shape' && typeof ground.fill === 'string' ? ground.fill : ''
+    if ((parseColor(fill)?.a ?? 0) >= 0.5) inner = el
+  })
+  if (!inner) return
+  return { ...inner, layout: { ...inner.layout, absolute: false, width: 'fill', height: 'hug' } }
+}
+
 function finishPage(
   doc: ArtboardDocument,
   opts: GenerateOptions,
@@ -195,7 +215,7 @@ function finishPage(
   post?: PagePost,
 ): Page {
   const { home, background, designed } = source
-  const nav = home?.elements.find((el) => el.section === 'nav')
+  const nav = home && headerOf(home)
   const footer = home?.elements.filter((el) => el.section === 'footer').at(-1)
   const chrome = copyElements(
     [nav, footer].filter((el): el is CanvasElement => !!el),
@@ -233,27 +253,35 @@ function finishPage(
   )
 }
 
-/** the footer's links get one to the list page, like its last link (else a link of its own) */
+/**
+ * the footer's links get one to the list page, like its last link (a `nav` text, else a text
+ * linked to a page), else a link of its own in the colour of the footer's last text
+ */
 function linkBlog(footer: CanvasElement, opts: GenerateOptions, style: RoleTextStyle) {
-  let last: TextElement | undefined
-  let row: GroupElement | undefined
+  if (footer.type !== 'group') return
+  const texts: { el: TextElement; row: GroupElement }[] = []
   const visit = (g: GroupElement) => {
     for (const el of g.children) {
-      if (el.type === 'text' && el.role === 'nav') [last, row] = [el, g]
+      if (el.type === 'text' && !el.hidden) texts.push({ el, row: g })
       if (el.type === 'group') visit(el)
     }
   }
-  if (footer.type !== 'group') return
   visit(footer)
+  const like =
+    texts.filter(({ el }) => el.role === 'nav').at(-1) ??
+    texts.filter(({ el }) => el.role !== 'brand' && el.link && 'page' in el.link).at(-1)
+  const last = like?.el
   const link = last
     ? (JSON.parse(JSON.stringify(last)) as TextElement)
-    : inline(text('', 'nav', '', style, 0))
+    : inline(text('', 'nav', '', { ...style, color: texts.at(-1)?.el.color ?? style.color }, 0))
+  link.role = 'nav'
   link.id = `${opts.id}-blog-link`
   replaceRange(link, 0, link.text.length, opts.strings.Blog)
   for (const run of allRuns(link)) delete run.href
   link.link = { page: opts.blog! }
   if (link.layout?.width === 'hug' || !last) inline(link)
-  ;(row ?? footer).children.push(link)
+  const row = like?.row ?? footer
+  row.children.splice(last ? row.children.indexOf(last) + 1 : row.children.length, 0, link)
 }
 
 function photo(

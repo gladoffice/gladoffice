@@ -466,7 +466,9 @@ encode Worker`).
   (Where am I). The row stays one line at every width: the selection is cut short with an
   ellipsis; below 400 px of row " / length" gives way (a container query) and the position
   stays; the buttons (44 px on touch) never hide. The time reads left to right in every
-  language (`dir="ltr"`, as Music's clock). Then the tracks with their waveforms
+  language (`dir="ltr"`, as Music's clock), and so do the ruler and the scroll bar under the
+  tracks (`the audio tracks scroll through their time in the Arabic interface`,
+  `e2e/web/rtl-time.spec.ts`). Then the tracks with their waveforms
   (peaks drawn on a canvas, zoom and scroll, a time ruler). A file opens with the whole
   sound fitting the width; an empty document shows ten seconds; Zoom out stops there. Times read "1:05.250", and "1:00:00.000" from an
   hour on; the ruler writes "0:00.5", "0:02", "1:00:00".

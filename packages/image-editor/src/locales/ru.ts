@@ -456,7 +456,6 @@ export default {
   documentInfo: 'Сведения о документе',
   pngTextDamaged:
     'Изображение не сохранено: текстовые данные или структура PNG повреждены ({chunk}).',
-  // English until translated
   autoTone: 'Автотон',
   autoColor: 'Автокоррекция цвета',
   autoEnhance: 'Автоулучшение…',

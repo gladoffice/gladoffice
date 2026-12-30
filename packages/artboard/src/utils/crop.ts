@@ -41,3 +41,40 @@ export function cropGeometry(el: ImageElement) {
   const top = -(imgH - el.height) * el.cropY
   return { imgW, imgH, left, top }
 }
+
+/**
+ * Where the image lies when it is then mirrored about its own centre, as a CSS transform
+ * does: a flip mirrors what the box shows, never which part of the image it shows
+ * (docs/spec/editors/design-slides-more.md).
+ */
+export function flippedCropGeometry(el: ImageElement) {
+  const crop = cropGeometry(el)
+  if (el.flipH) crop.left = el.width - crop.imgW - crop.left
+  if (el.flipV) crop.top = el.height - crop.imgH - crop.top
+  return crop
+}
+
+/** Gives `el` another picture, its crop centred: a library `picture` counts as chosen by hand,
+ * else it is the user's own; `asset`: the SVG sample. */
+export function takePicture(
+  el: ImageElement,
+  src: string,
+  aspect: number,
+  picture?: string,
+  asset?: string,
+): void {
+  el.generated = el.slot = el.assetPack = undefined
+  el.src = src
+  el.assetId = asset
+  if (picture) {
+    el.picture = picture
+    if (!el.custom?.includes('picture')) el.custom = [...(el.custom ?? []), 'picture']
+  } else {
+    delete el.picture
+    delete el.pictureOrigin
+  }
+  el.naturalAspect = aspect
+  el.cropX = el.cropY = 0.5
+  el.cropScale = 1
+  delete el.stretch
+}

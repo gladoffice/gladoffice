@@ -55,6 +55,7 @@ export {
   layoutGraphics,
   masterGraphicsFor,
   masterOf,
+  onLayoutBackground,
   propagateMasters,
 } from './masters/masters'
 export { deriveTheme, mastersForExport, withMasters } from './masters/derive'

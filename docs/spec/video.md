@@ -741,6 +741,9 @@ then`). From the count-in's end until the take is added, offered or dropped the 
     overlap that span, a confirmation asks first (Cancel, Replace); Cancel adds nothing.
     Clip and captions are one undo step. A refusal (the 30-minute end, over 50 MB) is
     said in a toast. Pure part: `video/narration.ts` `addNarration`.
+- **Right-to-left interface:** the rows and their names stay left to right, as time runs; the
+  popovers opened from them follow the interface. Test (`e2e/web/rtl-time.spec.ts`):
+  `the video timeline keeps its playhead and scene span at their times in the Arabic interface`.
 - **Playhead and preview:** a click or drag on the ruler moves the playhead; the canvas
   area shows the frame at that time on a preview stage over the editing canvas (the show's
   renderer and the player's `seek`, the same frames the export draws, except that an empty
@@ -755,9 +758,13 @@ then`). From the count-in's end until the take is added, offered or dropped the 
   `updatedAt`; an undo or redo counts); what the editing canvas writes as it shows the
   next scene under the stage (a text box's measured height, a picture's natural aspect,
   calculated results: no undo step) is not, so it never stops the playback (before, a
-  real video stopped at the first scene change). Reduced motion does not stop a preview
+  real video stopped at the first scene change). Nor is a template's music that joins the
+  document once the whole piece is rendered (1): the playback, which has been playing it from
+  its stream, runs on. Reduced motion does not stop a preview
   the user started. Acceptance (`components/video/Timeline-transport.test.ts`): `Play goes
-on into the next scene while the canvas measures it, and an edit stops it`; E2E
+on into the next scene while the canvas measures it, and an edit stops it`;
+  (`components/video/Timeline-late-music.test.ts`): `music that joins the document while the
+video plays leaves it playing`; E2E
   (`e2e/web/video-timeline.spec.ts`): `Play and Play full screen run on through scenes
 with text to the end of the video`.
 - **Retiming is pure** (`video/retime.ts`): the timeline shows each automatic step's
@@ -985,7 +992,10 @@ sounds.ts`), a video element's own sound staying on its clip.
   clips (section 1) by `@gladoffice/audio-core/sound-clip` (each distinct sound once), at 48 kHz
   stereo (resampled with `@gladoffice/audio-core`; a surround sound mixed down by its `remap`,
   audio.md, Formats, so the centre channel's speech is heard as in the preview: `a 5.1 sound is
-mixed down with its centre, usually the speech`, `export/video/audio-mix.test.ts`); then mixed (`export/video/audio-mix.ts`):
+mixed down with its centre, usually the speech`, `export/video/audio-mix.test.ts`); a video
+  clip's sound track that starts after its picture, which `decodeAudioData` hands over from its
+  first sample, gets that time back as silence (`a clip whose sound starts after its picture
+keeps that time, also when played faster`, same file); then mixed (`export/video/audio-mix.ts`):
   gains and linear fades applied, the sum soft-limited at 0 dBFS, cut at the video's end.
   The mix is pure maths that imports only types, so the encoder chunk the SVG editor's
   video export also loads (`@gladoffice/artboard/video-encoder`) carries neither the sound
@@ -1008,7 +1018,10 @@ mixed down with its centre, usually the speech`, `export/video/audio-mix.test.ts
 duck`, multiplied in `mixWindow`) and by the preview (a second gain node per music clip,
   scheduled with the same points). Only the music lane ducks (`duck` on another lane is
   dropped). Without a clip on the Voice lane there is nothing to duck under, so a film with
-  no voice mixes as before.
+  no voice mixes as before. The Remotion project writes the envelope into the clip's volume
+  (`music ducks under the voice in the project`, `export/remotion/write.test.ts`); HyperFrames
+  has no volume over time, so its export names the clip as left out (`a music clip that ducks is
+named, as HyperFrames cannot carry it`, `export/hyperframes/write.test.ts`).
 - **Loudness** (video gaps item 8). `film.loudness` (`setFilm {loudness}`, LUFS, -24 to
   -10; absent: off; the guide recommends -14, the platforms' level) normalises the whole
   export's mix: the mix is measured (ITU-R BS.1770-4 integrated loudness, K-weighted and
@@ -2442,7 +2455,9 @@ px size with the unit and an example`). `design check` warns
     cue but a style keep the style; Remove all captions removes both.
   - Layout: the text 600 weight, line height 1.25, wrapped greedily at spaces, else
     between characters; the plate pads 0.4 em left and right, 0.15 em above and below,
-    `rgba(0, 0, 0, 0.62)`; the outline a black text stroke of 1/14 em. The cue is drawn as
+    `rgba(0, 0, 0, 0.62)`; the outline a black text stroke of 1/14 em, drawn behind the letters
+    (`an outlined caption keeps its letters whole: the outline is drawn behind them`). The cue
+    is drawn as
     a text element (the canvas renderer's own) on a transparent page of the document's
     size: its box runs to the far safe margin and holds the text against the near one. Its
     lines are the measurer's, each kept on one line (`wrap: false`, `white-space: pre`), so
@@ -3302,7 +3317,9 @@ ease? }`, `at` in ms on the element's clock (from its `time.start`, else its gro
 - **Video export** (`export/video/`): a light field is a layer of its own, as a moving 3D
   model (`split.ts`, `LayerMeta.media`), whose frames the frame loop draws at the element's
   size in output pixels for its seconds on its clock (`lightfield/clip.ts`), in the worker or
-  on the page; MP4, WebM and GIF alike.
+  on the page; MP4, WebM and GIF alike. The video export of a design, a deck or a website draws
+  it still, and its notice says so (`a light field that stands still in the video is named`,
+  `components/dialogs/export-formats.test.ts`).
 - **HyperFrames and Remotion exports**: the poster as a picture, listed as left out (it does
   not move there); no script is added.
 - **Decks, designs, websites and apps** (editors/design-objects.md, Light fields): the same

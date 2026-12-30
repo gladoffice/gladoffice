@@ -18,6 +18,19 @@ interface DragOptions {
   edits?: boolean
 }
 
+/** Space on a button, or on a block or edge reached with the keyboard, is its own; a block
+ *  focused by a press (`drag`) leaves Space to Play */
+export function activates(target: EventTarget | null): boolean {
+  const el = target as Element | null
+  if (el?.closest?.('button')) return true
+  if (!el?.closest?.('[role="button"],[role="slider"]')) return false
+  try {
+    return el.matches(':focus-visible')
+  } catch {
+    return true
+  }
+}
+
 /** start a drag from a primary-button `pointerdown` on `e.currentTarget` */
 export function drag(e: PointerEvent, opts: DragOptions): void {
   if (e.button !== 0) return

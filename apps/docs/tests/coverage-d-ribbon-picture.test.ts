@@ -113,6 +113,28 @@ it('Replace Image puts the picked picture in place, keeps its layout and undoes 
   expect(editor.getJSON()).toEqual(before)
 })
 
+/** an upright JPEG with a comment (what a camera or phone writes is cut the same way), and without it */
+const CUT = [0xff, 0xd8, 0xff, 0xda, 0, 12, 3, 1, 0, 2, 0x11, 3, 0x11, 0, 0x3f, 0, 0, 0xff, 0xd9]
+const PHOTO = [0xff, 0xd8, 0xff, 0xfe, 0, 6, 0x48, 0x6f, 0x6d, 0x65, ...CUT.slice(2)]
+const base64 = (bytes: number[]) => Buffer.from(bytes).toString('base64')
+
+// docs/spec/office-hidden-data.md
+it("Replace Image cuts the photo's camera data", async () => {
+  const editor = imageEditor()
+  const view = ribbon(editor, async () => ({
+    name: 'photo.jpg',
+    mime: 'image/jpeg',
+    base64: base64(PHOTO),
+  }))
+  await settle()
+  view.replace().click()
+  await vi.waitFor(() =>
+    expect(editor.state.doc.firstChild!.attrs.imageDataUrl).toBe(
+      `data:image/jpeg;base64,${base64(CUT)}`,
+    ),
+  )
+})
+
 it('Replace Image with no file picked changes nothing', async () => {
   const editor = imageEditor()
   const before = editor.getJSON()

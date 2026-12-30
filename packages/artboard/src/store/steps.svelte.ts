@@ -10,6 +10,7 @@ import { findElement } from '../utils/pages'
 import type { SnapLine } from '../utils/snapping'
 import { parseCellId } from '../utils/table'
 import { sameTree } from './same-tree'
+import { synced } from './edit-stamp'
 
 export const HISTORY_LIMIT = 100
 
@@ -166,6 +167,7 @@ export class Steps {
     if (quiet) {
       // no part of a gesture that changed nothing yet; derived data never flips `dirty`
       if (this.gestureStart === before) this.gestureStart = next
+      synced(before, next)
       this.doc = next
       return
     }

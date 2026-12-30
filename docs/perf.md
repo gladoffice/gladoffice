@@ -557,5 +557,17 @@ open (Beta, scripts after the first paint).
 | `/styles`          | **3.30**       | 6.16     | 0.000 |
 | `/styles/art-deco` | 2.10           | 3.08     | 0.190 |
 
-The style page's CLS was 0.04, 0.20 and 0.19 in its three runs (0.001 on dev.1); its cause is not
-looked into yet.
+The style page's CLS was 0.04, 0.20 and 0.19 in its three runs (0.001 on dev.1). Two causes, found
+on 2026-12-30:
+
+- The style's own fonts (Lato and Limelight on Art Deco) arrive after the first paint. In the
+  system's font the crumbs and the keywords took a line more each, so the name, the keywords and the
+  preview jumped up by 30 to 53 px (0.17 in one step). The text now starts in a device font
+  scaled to the style's fonts (styles-site.md, Each style page wears its own style).
+- On a phone the preview bar grew to a second row when the page's script showed its buttons, in
+  the runs that painted before the script ran (0.01 to 0.10). Their room is now kept from the start.
+
+Measured by routing the change into the live pages of four styles (Art Deco, Vintage Circus, Lit Haiku,
+Airline) in English, Chinese and Arabic: headless Chromium at 412 × 823, 1.6 Mbit/s, 150 ms, CPU
+slowed 4 times, three runs each. CLS was 0.007 to 0.246 before and 0.004 to 0.011 after (Art Deco
+in English 0.222 to 0.236, then 0.005 in each run). Not yet measured with Lighthouse on a deployed site.

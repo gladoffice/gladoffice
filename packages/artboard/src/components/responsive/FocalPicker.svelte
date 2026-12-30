@@ -20,7 +20,13 @@
   /** the point the keyboard moves (fractions of the picture's box); null: not moved yet */
   let point = $state<{ x: number; y: number } | null>(null)
   const ring = $derived(
-    point ?? (img?.type === 'image' ? { x: img.cropX, y: img.cropY } : { x: 0.5, y: 0.5 }),
+    point ??
+      (img?.type === 'image'
+        ? {
+            x: img.flipH ? 1 - img.cropX : img.cropX,
+            y: img.flipV ? 1 - img.cropY : img.cropY,
+          }
+        : { x: 0.5, y: 0.5 }),
   )
   let el = $state<HTMLElement | null>(null)
 

@@ -241,6 +241,44 @@ describe('Custom Sort dialog', () => {
   })
 })
 
+describe('Data › Sort A to Z', () => {
+  const list = () =>
+    boot({
+      0: { 0: { v: 'Region' }, 1: { v: 'Amount' } },
+      1: { 0: { v: 'West' }, 1: { v: 10, t: CellValueType.NUMBER } },
+      2: { 0: { v: 'East' }, 1: { v: 20, t: CellValueType.NUMBER } },
+      3: { 0: { v: 'North' }, 1: { v: 5, t: CellValueType.NUMBER } },
+      5: { 0: { v: 'Apart' } },
+    })
+  const north = ['North', 5]
+  const [east, west] = [
+    ['East', 20],
+    ['West', 10],
+  ]
+
+  it.each([
+    ['a selected list', 'A1:B4', [east, north, west]],
+    ['one cell, by its column', 'B3', [north, west, east]],
+  ])('keeps the header of %s in place', async (_name, selected, rows) => {
+    const b = list()
+    await withPlugin(b, UniverSheetsSortPlugin)
+    b.select(selected)
+    await run(b, 'sort:asc')
+    expect(values(b, 'A1:B4')).toEqual([['Region', 'Amount'], ...rows])
+    expect(values(b, 'A6')).toEqual([['Apart']])
+    await undo(b)
+    expect(values(b, 'A2:B4')).toEqual([west, east, north])
+  })
+
+  it('sorts every selected row where the first is no header', async () => {
+    const b = list()
+    await withPlugin(b, UniverSheetsSortPlugin)
+    b.select('A2:B4')
+    await run(b, 'sort:asc')
+    expect(values(b, 'A1:B4')).toEqual([['Region', 'Amount'], east, north, west])
+  })
+})
+
 describe('Remove Duplicates dialog', () => {
   it('remove-duplicates:<header> keeps the first of each row, as one undo step', async () => {
     const b = boot({

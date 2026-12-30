@@ -5,7 +5,7 @@ import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { scaleTextFrom } from '../text/runs'
 import { editor } from './editorStore.svelte'
 import { createDocument, createLine, createPage, createShape, createText } from '../utils/factory'
-import type { CanvasElement, LineElement, SlideLayout } from '../types'
+import type { CanvasElement, LineElement, Page, SlideLayout } from '../types'
 import { layoutsOf } from '../layouts/layouts'
 import { sectionRanges } from '../sections/sections'
 
@@ -315,6 +315,34 @@ describe('background graphics of a new or relaid slide', () => {
     }
     expect(colours('#101828')).toEqual(['#ffffff', '#ffffff'])
     expect(colours('#fdf6e3')).toEqual(['#1f232d', '#1f232d'])
+  })
+
+  it('New Slide has the background and text area its layout inherits, unless its slide has a colour of its own', () => {
+    const doc = deck()
+    const ground = { type: 'linear' as const, angle: 180, stops: [{ color: '#fff', offset: 0 }] }
+    const insets = { l: 14, t: 7, r: 14, b: 7 }
+    for (const m of doc.masters!) {
+      m.page.background = ground
+      for (const el of m.page.elements)
+        if (el.type === 'text') Object.assign(el, { insets, verticalAlign: 'middle' })
+    }
+    doc.pages[0]!.layout = 'title'
+    doc.pages[0]!.background = ground
+    editor.loadDoc(doc)
+    editor.addPage(0, editor.doc.layouts![0])
+    expect(editor.page.background).toEqual(ground)
+    expect(editor.page.elements.at(-1)).toMatchObject({ insets, verticalAlign: 'middle' })
+    const [first, ...rest] = doc.pages
+    editor.loadDoc({ ...doc, pages: [{ ...first!, background: '#101828' }, ...rest] })
+    editor.addPage(0, editor.doc.layouts![0])
+    expect(editor.page.background).toBe('#101828')
+    // the colour under a picture is only what shows until it loads
+    const backgroundImage = { src: 'data:image/png;base64,AA==' }
+    const pictured = { ...first!, background: '#ffffff', backgroundImage } as Page
+    editor.loadDoc({ ...doc, pages: [pictured, ...rest] })
+    editor.addPage(0, editor.doc.layouts![0])
+    expect(editor.page.background).toEqual(ground)
+    expect(editor.page.backgroundImage).toBeUndefined()
   })
 
   it('New Slide copies the graphics a slide on that layout already has', () => {

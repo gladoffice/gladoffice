@@ -143,7 +143,6 @@ export function ribbonOpsFixture(
       runtime: f.runtime,
       lazyWorkbookRef: f.refs.lazyWorkbookRef,
       setMessage: (message) => messages.push(String(message)),
-      fullLoadRunning: { current: false },
       chrome: {
         openDialog: (dialog: ChromeDialog) => dialogs.push(dialog),
       } as unknown as SheetsChrome,

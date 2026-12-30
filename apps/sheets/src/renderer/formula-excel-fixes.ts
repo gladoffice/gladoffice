@@ -15,6 +15,8 @@
  *   lacks, an array master) answers the file's formula, not #N/A.
  * - A reference past the sheet's grid (Univer sizes it to the data) is a reference, as anywhere in
  *   Excel's 1,048,576 x 16,384 cells; Univer answered #NAME?.
+ * - SEARCH reads the wildcards `?`, `*` and `~`; Univer searched for the characters.
+ * - CONVERT of a temperature is not rounded to two decimals.
  * - HYPERLINK keeps a number or logical friendly name as that value; MIRR at a rate of -100 % is
  *   #DIV/0!, not NaN. */
 import {
@@ -25,6 +27,7 @@ import {
   ErrorType,
   ErrorValueObject,
   functionCompatibility,
+  functionEngineering,
   functionFinancial,
   functionLookup,
   functionMath,
@@ -311,6 +314,53 @@ const sampleStatistic = (list: unknown, name: string): BaseFunction =>
     }
   })(name)
 
+const WILDCARDS: Record<string, string> = { '?': '.', '*': '.*' }
+
+class WildcardSearch extends builtin(functionText, 'SEARCH') {
+  override calculate(
+    find: BaseValueObject,
+    within: BaseValueObject,
+    start = NumberValueObject.create(1) as BaseValueObject,
+  ): BaseValueObject {
+    return elementwise([find, within, start], (what, text, from) => {
+      const asked = `${what.getValue()}`
+      if (what.isError() || !/[?*~]/.test(asked))
+        return super.calculate(what, text, from) as BaseValueObject
+      // an empty text is found where the search starts, after Univer's checks
+      const at = super.calculate(StringValueObject.create(''), text, from) as BaseValueObject
+      if (!at.isNumber()) return at
+      const pattern = asked.replace(
+        /~([?*~])|[?*]|[\\^$.+()[\]{}|]/g,
+        (one, literal?: string) => WILDCARDS[one] ?? `\\${literal ?? one}`,
+      )
+      const skipped = +at.getValue() - 1
+      const found = `${text.getValue()}`.slice(skipped).search(new RegExp(pattern, 'is'))
+      return found < 0
+        ? ErrorValueObject.create(ErrorType.VALUE)
+        : NumberValueObject.create(skipped + found + 1)
+    })
+  }
+}
+
+/** Where water freezes on each scale, and its steps in one degree Celsius. */
+const TEMPERATURES = new Map<string, readonly [zero: number, steps: number]>([
+  ...['C', 'cel'].map((unit) => [unit, [0, 1]] as const),
+  ...['F', 'fah'].map((unit) => [unit, [32, 1.8]] as const),
+  ...['K', 'kel'].map((unit) => [unit, [273.15, 1]] as const),
+  ['Rank', [491.67, 1.8]] as const,
+  ['Reau', [0, 0.8]] as const,
+])
+
+class ExactConvert extends builtin(functionEngineering, 'CONVERT') {
+  override calculate(number: BaseValueObject, from: BaseValueObject, to: BaseValueObject) {
+    const result = super.calculate(number, from, to) as BaseValueObject
+    const [a, b] = [from, to].map((unit) => TEMPERATURES.get(`${firstValue(unit).getValue()}`))
+    if (!a || !b || !result.isNumber()) return result
+    const degrees = +firstValue(number).getValue() - a[0]
+    return NumberValueObject.create((degrees * b[1]) / a[1] + b[0])
+  }
+}
+
 /// HYPERLINK keeps the type of its friendly name, as Excel and the headless engine do
 /// (spreadsheet.md, Formula functions the headless engine adds): `HYPERLINK(url,42)` is the
 /// number 42, so ISNUMBER and arithmetic read it alike. Univer made every friendly name linked
@@ -436,6 +486,8 @@ export function installFormulaExcelFixes(
     sampleStatistic(functionStatistical, 'STDEV.S'),
     sampleStatistic(functionCompatibility, 'VAR'),
     sampleStatistic(functionCompatibility, 'STDEV'),
+    new WildcardSearch('SEARCH'),
+    new ExactConvert('CONVERT'),
     new TypedHyperlink('HYPERLINK'),
     new MirrWithoutNaN('MIRR'),
     new SortOfCopy('SORT'),

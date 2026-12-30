@@ -7,7 +7,7 @@ interface Block {
   start: number
   end: number
   /** comment, XMP or application data; undefined for a block that stays */
-  kind?: string
+  kind?: string | undefined
 }
 
 /** The end of the data sub-blocks starting at `at` (after their zero terminator), or -1. */

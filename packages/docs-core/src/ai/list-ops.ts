@@ -75,7 +75,12 @@ export function pendingListAccess(port: PendingNumberingPort): AiListAccess {
         ...p,
         restartNums: [
           ...p.restartNums,
-          { numId: id, abstractNumId: source.abstractNumId, startOverrides: { [ilvl]: value } },
+          {
+            numId: id,
+            abstractNumId: source.abstractNumId,
+            overrideNumId: source.levelOverrides?.numId,
+            startOverrides: { [ilvl]: value },
+          },
         ],
       })
       return id

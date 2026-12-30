@@ -3018,6 +3018,8 @@ export default {
   'Remove Living Photo': 'Rimuovi l’effetto foto animata',
   Horizon: 'Orizzonte',
   'Sun|Living Photo': 'Sole',
+  'Light fields are shown still in the video.':
+    'I campi luminosi vengono mostrati fermi nel video.',
   'Living photos are shown still: this browser cannot draw them (no WebGL).':
     'Le foto animate vengono mostrate come immagini fisse: il browser non può animarle senza WebGL.',
   'No subject was found next to the water or the sky.':

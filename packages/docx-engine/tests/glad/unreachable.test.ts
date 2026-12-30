@@ -113,14 +113,14 @@ const COMMENTS: Partial<BuildDocxOptions> = {
   binaryParts: [picture('note')],
 }
 
-const notes = (kind: 'footnote' | 'endnote'): Partial<BuildDocxOptions> => ({
+const notes = (kind: 'footnote' | 'endnote', type = ''): Partial<BuildDocxOptions> => ({
   extraRels: rel('n1', `${kind}s`, `${kind}s.xml`),
   extraParts: [
     story(
       `${kind}s`,
       `${kind}s`,
       `<w:${kind} w:type="separator" w:id="-1"><w:p/></w:${kind}>` +
-        `<w:${kind} w:id="1">${p(`${run('SECRET')}<w:hyperlink r:id="h1">${run('x')}</w:hyperlink>${blip('p1')}`)}</w:${kind}>` +
+        `<w:${kind}${type} w:id="1">${p(`${run('SECRET')}<w:hyperlink r:id="h1">${run('x')}</w:hyperlink>${blip('p1')}`)}</w:${kind}>` +
         `<w:${kind} w:id="2">${p(run('KEPT'))}</w:${kind}><w:${kind} w:id="3">${p(run('UNUSED'))}</w:${kind}>`,
     ),
     relsOf(
@@ -309,6 +309,16 @@ describe('a deleted paragraph takes with it', () => {
     expect(text).not.toContain('secret.example')
     expect([...parts.keys()]).not.toContain('word/media/note.png')
     for (const word of ['KEPT', 'UNUSED', 'separator']) expect(text).toContain(word)
+  })
+
+  it('deleting a paragraph removes its explicitly normal footnote and picture', async () => {
+    const built = await buildDocx({
+      bodyXml: p(run('stays')) + noted('gone', 'footnote', 1),
+      ...notes('footnote', ' w:type="normal"'),
+    })
+    const parts = await without(built, [1])
+    expect(all(parts)).not.toContain('SECRET')
+    expect([...parts.keys()]).not.toContain('word/media/note.png')
   })
 
   it('the header of its section, with the picture in it', async () => {

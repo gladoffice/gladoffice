@@ -285,7 +285,11 @@ function* planSave(
     (original.textboxes ?? []).reduceRight(
       (out, box, i) =>
         box.zNormalized && !ranked.some((c) => c.index === i && c.zChanged)
-          ? applyShapeZOrderAt(out, { shapeId: box.shapeId, boxIndex: i }, box.z ?? 0)
+          ? applyShapeZOrderAt(
+              out,
+              { shapeId: box.shapeId, boxIndex: i, drawingIndex: box.drawingIndex },
+              box.z ?? 0,
+            )
           : out,
       xml,
     )
@@ -378,7 +382,8 @@ function* planSave(
           ? originalByIndex.get(idx)
           : undefined
       const model = asStyled(pmTableToModel(node), isRtl)
-      const retarget = standInPictures(model)
+      const hyperlinks: string[] = []
+      const retarget = standInPictures(model, [], hyperlinks)
       if (original?.type === 'table') {
         usedIndexes.add(idx!)
         mapAnchor(idx!)
@@ -414,7 +419,7 @@ function* planSave(
         if (inPlace && (patched || !texts)) {
           if (patched && (texts || revisionCleared)) {
             changedCount++
-            const edited = texts && { docxIndex: idx!, retarget }
+            const edited = texts && { docxIndex: idx!, retarget, hyperlinks }
             pushBlock({ kind: 'xml', xml: patched, ...edited })
           } else pushBlock({ kind: 'original', docxIndex: idx! })
         } else {
@@ -437,13 +442,14 @@ function* planSave(
             // the table keeps its first paragraph's id (agent-editors.md, Docs block ids)
             docxIndex: idx!,
             retarget,
+            hyperlinks,
           })
         }
       } else {
         changedCount++
         const again = withOpened(node, model)
         const xml = cells.around(node, again, generateTableModelXml(again))
-        pushBlock({ kind: 'xml', xml, retarget })
+        pushBlock({ kind: 'xml', xml, retarget, hyperlinks })
       }
       return
     }
@@ -616,7 +622,8 @@ function* planSave(
           if (textboxSizes) xml = patchTextboxSizes(xml, textboxSizes)
           if (textboxStyles) xml = patchShapeStyles(xml, textboxStyles)
           for (const change of [...shapeWrapChanges].sort((a, b) => b.index - a.index)) {
-            const location = { shapeId: change.shapeId, boxIndex: change.index }
+            const { shapeId, drawingIndex, index: boxIndex } = change
+            const location = { shapeId, boxIndex, drawingIndex }
             if (change.wrapChanged) {
               xml = applyShapeWrapForSaveAt(
                 xml,
@@ -821,6 +828,8 @@ function* planSave(
             generated[name] = generated[name].filter((id) => !isOthers(id))
           continue
         }
+        // oneMarkerPerComment keeps the last end across all halves.
+        if (name === 'commentEnds') continue
         const left = generated[name]?.filter(
           (id) => !(held?.[name] as string[])?.includes(id) && !placed.has(`${name} ${id}`),
         )

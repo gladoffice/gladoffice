@@ -5,6 +5,7 @@
   import { t } from '../../i18n'
   import { parseCsv, toRecords } from '@gladoffice/platform/table-records'
   import { bulkPages, pageFields } from '../../utils/bulk'
+  import { readTextFile } from '../../utils/text-file'
   import { toastWithUndo } from '../actions'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Modal from '../ui/Modal.svelte'
@@ -90,7 +91,7 @@
         onchange={async (e) => {
           const input = e.currentTarget
           const f = input.files?.[0]
-          if (f) raw = await f.text()
+          if (f) raw = await readTextFile(f)
           input.value = ''
         }}
       />

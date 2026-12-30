@@ -100,7 +100,7 @@ export async function speechSound(
   signal?: AbortSignal,
 ): Promise<Float32Array | null> {
   signal?.throwIfAborted()
-  const { probeMedia } = await import('../../media/probe')
+  const { probeMedia, probeSoundStart } = await import('../../media/probe')
   let length = 0
   for (const src of new Set(sounds.map((s) => s.src)))
     if (/^(data|blob):/.test(src)) length += (await probeMedia(src))?.duration ?? 0
@@ -124,6 +124,8 @@ export async function speechSound(
         throw error
       }
     },
+    // the cues stand where the video plays the words
+    soundStart: probeSoundStart,
     sfx: (id, rate) => renderSfx(id, rate),
     synth: async (s, rate) =>
       (await import('@gladoffice/audio-core/sound-clip')).renderSynthClip(s, rate),

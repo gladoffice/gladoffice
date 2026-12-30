@@ -3,7 +3,12 @@
 // the one the engines open (retro-hardening review r2, 2026-12-03).
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
-import { assertZipInflatesWithinLimits, readCentralDirectory } from '../../src/glad'
+import {
+  assertZipInflatesWithinLimits,
+  locateFileCentralDirectory,
+  readCentralDirectory,
+  readCentralRecords,
+} from '../../src/glad'
 import { toZip64, zip64Records, type Zip64Trigger } from './zip64'
 
 const KB = 1024
@@ -102,6 +107,26 @@ describe('ZIP64', () => {
     expect(() => readCentralDirectory(many, 8)).toThrow(/50000 parts exceeds/)
   })
 
+  it('refuses a plain archive on several disks', async () => {
+    for (const field of [4, 6]) {
+      const zip = await onePart(300)
+      zip.writeUInt16LE(1, zip.length - 22 + field)
+      expect(() => readCentralDirectory(zip)).toThrow(/multi-disk/)
+    }
+  })
+
+  it('caps the directory of a file by its announced size, before it is read', () => {
+    const cap = 64 * 1024 * KB
+    const locate = (size: number) => {
+      const end = Buffer.alloc(22)
+      end.writeUInt32LE(0x06054b50, 0)
+      end.writeUInt32LE(size, 12)
+      return locateFileCentralDirectory(end, size + 22, 8)
+    }
+    expect(locate(cap)?.size).toBe(cap)
+    expect(() => locate(cap + 1)).toThrow(/central directory exceeds/)
+  })
+
   it('the gate counts every entry, directories included, before reading them', async () => {
     const zip = new JSZip()
     for (let i = 0; i <= LIMITS.maxParts; i++) zip.folder(`d${i}`)
@@ -127,6 +152,38 @@ describe('ZIP64 fields the other readers would take differently', () => {
     end.writeUInt32LE(offset, 16)
     const classic = Buffer.concat([zip64.subarray(0, record), end])
     await expect(assertZipInflatesWithinLimits(classic, LIMITS)).rejects.toThrow(/zip64/i)
+  })
+
+  it('refuses a second ZIP64 field, a field past its record and an entry on another disk', () => {
+    const read = (
+      diskMarked: boolean,
+      ...extra: Array<[id: number, length: number, value: Buffer]>
+    ) => {
+      const header = Buffer.alloc(47, 'a')
+      header.fill(0, 0, 46)
+      header.writeUInt32LE(0x02014b50, 0)
+      header.writeUInt16LE(1, 28)
+      header.writeUInt32LE(0xffffffff, 24)
+      if (diskMarked) header.writeUInt16LE(0xffff, 34)
+      const field = Buffer.concat(
+        extra.map(([id, length, value]) =>
+          Buffer.concat([Buffer.from(Uint16Array.of(id, length).buffer), value]),
+        ),
+      )
+      header.writeUInt16LE(field.length, 30)
+      const bytes = Buffer.concat([header, field])
+      return () =>
+        readCentralRecords(bytes, { count: 1, offset: 0, size: bytes.length, zip64: true })
+    }
+    const size = (value: number) => Buffer.from(Uint32Array.of(value, 0).buffer)
+    const disk = (value: number) =>
+      Buffer.concat([size(5), Buffer.from(Uint32Array.of(value).buffer)])
+    expect(read(false, [1, 8, size(5)])()[0]!.usize).toBe(5)
+    // JSZip would take the last field, fflate the first
+    expect(read(false, [1, 8, size(5)], [1, 8, size(9)])).toThrow(/two zip64 fields/)
+    expect(read(false, [1, 8, size(5)], [2, 9, size(0)])).toThrow(/runs past its record/)
+    expect(read(true, [1, 12, disk(0)])()[0]!.usize).toBe(5)
+    expect(read(true, [1, 12, disk(1)])).toThrow(/multi-disk/)
   })
 
   it('refuses an entry whose ZIP64 field and record disagree', async () => {

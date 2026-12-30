@@ -824,6 +824,14 @@ or the choice saved in this origin's `localStorage['gladoffice.ui.theme']` by th
 Text colours are checked at build time against their grounds (4.5:1 for text, 3:1 for large
 text and accents) and nudged toward the text end until they pass.
 
+Until a style's fonts arrive its text is drawn in the visitor's own Arial (Times New Roman for a
+serif family, Courier New for a monospaced one; the Liberation or Arimo family of the same widths
+on Linux) scaled to the family's widths and line, so the top's lines wrap as they will and the
+page does not move. The build measures each family at the weights styles use, its capitals on
+their own (`scaled-fallback.ts`), and writes the scaled faces into the family's `f/<slug>.css`; nothing is
+fetched for them. As on Home, other scripts and a device with none of these fonts (Android) start
+in the system's font.
+
 **Compositions.** Navigation, search and the template list keep the same places and
 behaviour on every page; the top of the page (title, description, pictures and preview)
 takes one of ten compositions, chosen from the style's family and temperament
@@ -1147,7 +1155,8 @@ icon, each with its words as tooltip (`title`) and accessible name; Use is the o
 "Use this website template in GladOffice" its tooltip and accessible name (owner decision,
 2026-11-01). The name truncates and the controls
 stay, from 320 px wide. The buttons and the picker are added by the page's script, so a
-page read without JavaScript shows only the name and Use.
+page read without JavaScript shows only the name and Use; with it their room is kept from the
+first paint, so the bar does not grow to a second row on a phone when they show.
 
 - _Colour scheme._ The export draws its own scheme toggle; the copy in `preview/` hides it,
   and the bar's button switches the preview between its light and dark schemes instead. The

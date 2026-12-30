@@ -3,7 +3,10 @@
 import type { TemplateTranslation } from './translations-core.mjs'
 
 export const TEMPLATES_ROOT: string
-export function readFamilies(): Record<string, { category: string; subsets: string[] }>
+export function readFamilies(): Record<
+  string,
+  { category: string; subsets: string[]; weights: number[] }
+>
 export function readTemplate(
   id: string,
   root?: string,

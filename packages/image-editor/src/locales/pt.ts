@@ -458,7 +458,6 @@ export default {
   documentInfo: 'Informações do documento',
   pngTextDamaged:
     'A imagem não foi salva: o PNG tem texto ou dados estruturais danificados ({chunk}).',
-  // English until translated
   autoTone: 'Tom automático',
   autoColor: 'Cor automática',
   autoEnhance: 'Aprimoramento automático…',

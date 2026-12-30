@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { strFromU8, unzipSync } from 'fflate'
 import ts from 'typescript'
 import type { ArtboardDocument, CanvasElement, ElementAnimation, Page } from '../../types'
+import type { AudioClip } from '../../types-video'
 import {
   createDocument,
   createImage,
@@ -350,6 +351,19 @@ describe('the Remotion project export', () => {
     // 0 → 0.5 over the 1 s fade in, 0.5 → 0 over the 2 s fade out, on the video's frame
     expect(attrs).toContain(
       'volume={interpolate(frame, [45, 75, 135, 195], [0, 0.5, 0.5, 0], CLAMP)}',
+    )
+  })
+
+  it('music ducks under the voice in the project', () => {
+    const doc = sample()
+    const duck = { amount: 20, attack: 0, release: 1000 }
+    const voice = { id: 'v', track: 'voice', src: WAV, name: 'Talk', start: 3000, duration: 1000 }
+    doc.audio = [{ ...doc.audio![0]!, duck }, voice as AudioClip]
+    const p = write(doc)
+    expect(typecheck(p.files)).toEqual([])
+    // its fades times the dip: 20 dB down from the voice's start, up again in the second after
+    expect(file(p, 'src/Video.tsx')).toContain(
+      'volume={interpolate(frame, [45, 75, 135, 195], [0, 0.5, 0.5, 0], CLAMP) * interpolate(frame, [90, 91, 120, 150], [1, 0.1, 0.1, 1], CLAMP)}',
     )
   })
 

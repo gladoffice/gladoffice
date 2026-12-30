@@ -407,14 +407,15 @@ const dayNumber = (y: number, m: number, d: number) => Math.round(Date.UTC(y, m 
 const weekday = (day: number) => (((day + 4) % 7) + 7) % 7
 const daysInMonth = (y: number, m: number) => new Date(Date.UTC(y, m, 0)).getUTCDate()
 
+/** a BYMONTHDAY number as a day of a month so long: -1 is its last */
+const fromStart = (n: number, length: number) => (n > 0 ? n : length + n + 1)
+
 /** the days of one month a monthly or yearly rule picks */
 function monthDays(y: number, m: number, rule: Rule, startDay: number): number[] {
   const length = daysInMonth(y, m)
   let days: number[] | null = null
   if (rule.byMonthDay.length)
-    days = rule.byMonthDay
-      .map((n) => (n > 0 ? n : length + n + 1))
-      .filter((d) => d >= 1 && d <= length)
+    days = rule.byMonthDay.map((n) => fromStart(n, length)).filter((d) => d >= 1 && d <= length)
   if (rule.byDay.length) {
     const picked: number[] = []
     for (const { n, day } of rule.byDay) {
@@ -436,6 +437,12 @@ function monthDays(y: number, m: number, rule: Rule, startDay: number): number[]
 function periodDays(event: CalEvent, rule: Rule, k: number): { first: number; days: number[] } {
   const { y, m, d } = event.startParts
   const startDay = dayNumber(y, m, d)
+  const inMonthDays = (day: number) => {
+    if (!rule.byMonthDay.length) return true
+    const at = new Date(day * DAY)
+    const length = daysInMonth(at.getUTCFullYear(), at.getUTCMonth() + 1)
+    return rule.byMonthDay.some((n) => fromStart(n, length) === at.getUTCDate())
+  }
   const inMonths = (day: number) => {
     if (!rule.byMonth.length) return true
     return rule.byMonth.includes(new Date(day * DAY).getUTCMonth() + 1)
@@ -446,7 +453,7 @@ function periodDays(event: CalEvent, rule: Rule, k: number): { first: number; da
       const keep =
         inMonths(day) &&
         (!rule.byDay.length || rule.byDay.some((b) => b.day === weekday(day))) &&
-        (!rule.byMonthDay.length || rule.byMonthDay.includes(new Date(day * DAY).getUTCDate()))
+        inMonthDays(day)
       return { first: day, days: keep ? [day] : [] }
     }
     case 'WEEKLY': {
@@ -467,7 +474,7 @@ function periodDays(event: CalEvent, rule: Rule, k: number): { first: number; da
     }
     case 'YEARLY': {
       const year = y + k * rule.interval
-      const months = rule.byMonth.length ? rule.byMonth : [m]
+      const months = rule.byMonth.length ? [...new Set(rule.byMonth)] : [m]
       return {
         first: dayNumber(year, 1, 1),
         days: [...months].sort((a, b) => a - b).flatMap((month) => monthDays(year, month, rule, d)),

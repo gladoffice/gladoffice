@@ -18,6 +18,7 @@
   import { drumPitch, staffStepPitch } from './staff-events'
   import { layoutScore } from './full-score'
   import { COARSE_HEADER, cursorX, lowerStaves, tickAtX, type LaidSystem } from './layout'
+  import { chordTop, nameTop } from './score-labels'
   import { displayBars, playbackAt, secondsAtBar, type BarRange } from './loop'
   import type { DrawnBar, DrawnEvent, DrawnStaff } from './notation'
   import { formatIssue, trackName } from './names'
@@ -28,7 +29,7 @@
   import { platformShortcuts, type Lang, type Params } from '@gladoffice/i18n'
   import { isComposing } from '@gladoffice/ui/composing'
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
-  import { PAGE_MAX, ZOOM_MAX, ZOOM_MIN, fitWidthZoom, layoutWidth, zoomStep, zoomTo } from './zoom'
+  import { ZOOM_MAX, ZOOM_MIN, fitWidthZoom, layoutWidth, zoomStep, zoomTo } from './zoom'
   import { cursorAt, first, glides, halfSpace, slots, staffAt, stepAt, tickAt } from './score-hit'
   import type { Slot } from './score-hit'
   import GhostNote from './GhostNote.svelte'
@@ -1053,10 +1054,6 @@
     }
   })
 
-  /** Chord symbols sit above the staff and above the bar's highest note. */
-  const chordTop = (bar: DrawnBar) =>
-    Math.max(2, Math.min(first(bar).top - 34, ...first(bar).events.map((e) => e.box.y - 24)))
-
   const beatX = (bar: DrawnBar, beat: number) =>
     cursorX(bar, (beat - 1) * (TICKS_PER_WHOLE / bar.timeSig[1]), bar.ticks)
   /** where the open lyrics field sits: its system and its place there */
@@ -1096,7 +1093,7 @@
   <!-- the key summary is the score's description, not a tooltip over the staff -->
   <span id="{uid}-keys" hidden>{platformShortcuts(t('keyboardShortcuts'), lang)}</span>
   <!-- drawn once the area has a size, at the fit zoom: never at a guess the fit then moves -->
-  {#if sized}<div class="music-paper" style:zoom style:max-width="{PAGE_MAX / zoom}px">
+  {#if sized}<div class="music-paper" style:zoom style:--music-zoom={zoom}>
       {#if renaming}
         <input
           class="music-title music-title-field"
@@ -1151,7 +1148,7 @@
                       class:editing={staff.track === controller.track}
                       class:muted={!!track?.mix.mute}
                       style:left="{bar.x + 10}px"
-                      style:top="{staff.top - 28}px"
+                      style:top="{nameTop(bar, k, !!laid?.chords.length)}px"
                       >{track ? trackName(track, strings) : t('role_drums')}</span
                     >
                   {/if}

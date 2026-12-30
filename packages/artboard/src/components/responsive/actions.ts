@@ -168,6 +168,7 @@ export const stickyCallToAction = (id: string | null) => commit((p) => setCtaBar
 export function setFocalPoint(id: string, fx: number, fy: number) {
   const el = editor.selectedElements.find((e) => e.id === id)
   if (el?.type !== 'image') return
-  const { cropX, cropY } = focalFromClick(el, fx, fy)
+  // the pan is in the picture as it is before its flips
+  const { cropX, cropY } = focalFromClick(el, el.flipH ? 1 - fx : fx, el.flipV ? 1 - fy : fy)
   editor.updateElements([id], { cropX, cropY })
 }

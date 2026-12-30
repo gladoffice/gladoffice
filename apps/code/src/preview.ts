@@ -94,7 +94,8 @@ export function parseDelimited(
   limit = Infinity,
   cellLimit = Infinity,
 ): string[][] {
-  const first = text.slice(0, text.search(/\r?\n|$/))
+  // the first row's own separators: those in quoted fields are text
+  const first = /^(?:"[^"]*"|[^"\r\n])*/.exec(text)![0].replace(/"[^"]*"/g, '')
   const delimiter = tsv
     ? '\t'
     : (first.match(/;/g)?.length ?? 0) > (first.match(/,/g)?.length ?? 0)
