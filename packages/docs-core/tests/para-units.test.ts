@@ -4,6 +4,7 @@ import { expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '../src/editor/extensions'
 import { executeOps } from '../src/ai/ops'
+import { loadMoreOps } from '../src/ai/more-op-catalog'
 import { parseCharLine } from '../src/editor/char-line'
 import { normalSizeOf, unitsFormat } from '../src/editor/para-units'
 
@@ -21,7 +22,9 @@ it('characters and lines parse in English and the CJK words', () => {
   expect(parseCharLine('12pt')).toBeUndefined()
 })
 
-it('an op in characters and lines sizes the paragraph with Normal and the section grid', () => {
+it('an op in characters and lines sizes the paragraph with Normal and the section grid', async () => {
+  await loadMoreOps() // as executeTool does before a typed length
+
   const editor = new Editor({
     element: document.createElement('div'),
     extensions: editorExtensions,
