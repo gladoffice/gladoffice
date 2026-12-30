@@ -495,7 +495,10 @@ package's folders, licences and convert script and installs the repository's fra
   from public test suites and open-data portals) is listed in `fixtures/corpus/MANIFEST.tsv`
   and fetched by `bun run corpus:fetch` into the git-ignored `fixtures/corpus/`;
   `bun run corpus:sweep <docs|sheets|pdf>` runs a sweep over it unless `CORPUS_DIRS` names
-  other directories (`fixtures/corpus/README.md`).
+  other directories (`fixtures/corpus/README.md`). `tools/roundtrip` runs the same saves
+  over a list of files in parallel, and with `--random <n>` also sequences of ordinary edits
+  chosen by a seed: every edit must be in the file saved and opened again, and everything else
+  as before (`tools/roundtrip/README.md`, Random edits).
   - Word (`apps/docs/tests/corpus-roundtrip.test.ts`, `docx corpus round-trips`):
     parse, Tiptap document, save plan, `saveDocx`; the edit types a marker at the start
     of the first paragraph with text. Saved files must reopen and keep every used part,

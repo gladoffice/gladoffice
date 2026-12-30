@@ -432,6 +432,8 @@ test(
           '1000',
           '--ignore-quiet',
           '1',
+          '--random',
+          '4',
         ],
         { cwd: dir, encoding: 'utf8', timeout: 280_000 },
       )
@@ -442,7 +444,7 @@ test(
       const rec = records[good]
       assert.equal(rec.status, 'opened', JSON.stringify(rec))
       assert.deepEqual(rec.unchanged, [])
-      assert.deepEqual(rec.edits, { paragraph: [], cell: [], control: [] })
+      assert.deepEqual(rec.edits, { paragraph: [], cell: [], control: [], random: [] })
       assert.match(readFileSync(join(out, 'summary.md'), 'utf8'), /\| opened \| 1 \|/)
     } finally {
       rmSync(dir, { recursive: true, force: true })

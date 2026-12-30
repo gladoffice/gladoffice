@@ -261,6 +261,8 @@ values with the original data or an independent calculation. A
 The shared seed is 20261230 (`tools/testing/properties.ts`). For a longer run from a package, use
 `PROPERTY_RUNS=20000 PROPERTY_SEED=20261230 node ../../node_modules/.bin/vitest run --maxWorkers=1 tests/properties.test.ts`
 with the SVG path substituted there. Each property runs for at most two minutes.
+Random edits of whole Word, Excel and PowerPoint files are a tool started by hand
+(`tools/roundtrip/README.md`, Random edits).
 
 ## Bad networks
 
