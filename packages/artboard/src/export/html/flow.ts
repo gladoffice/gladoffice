@@ -379,6 +379,18 @@ const style = (d: Decls) =>
     .map(([k, v]) => `${k}:${v}`)
     .join(';')
 
+/** linkCss's focus ring, inside the element */
+const RING_INSIDE: Decls = {
+  content: "''",
+  position: 'absolute',
+  inset: '0px',
+  'z-index': '5',
+  outline: '2px solid #000',
+  'outline-offset': '-4px',
+  'box-shadow': 'inset 0 0 0 6px #fff',
+  'pointer-events': 'none',
+}
+
 function diff(a: Decls, b: Decls): Decls {
   const out: Decls = {}
   for (const k of new Set([...Object.keys(a), ...Object.keys(b)]))
@@ -742,7 +754,18 @@ export function flowMarkup(
     const least = BPS.map((bp, i) =>
       ordered[i] ? Math.min(0, ...els.map((e, k) => overrideAt(e.responsive, bp).order ?? k)) : 0,
     )
-      const up = parentOf.get(el.id)
+    // Tab and a screen reader follow the order shown
+    if (ordered.some(Boolean)) {
+      const box = parentOf.get(els[0]!.id)
+      rules.push({
+        sel: box ? `${elSel(box.id)}>.al-in` : '.al-page',
+        decls: ordered.map((on) => (on ? { 'reading-flow': 'flex-visual' } : {})) as [
+          Decls,
+          Decls,
+          Decls,
+        ],
+      })
+    }
     for (const [index, el] of els.entries()) {
       const n = nodes.get(el.id)
       if (!n) continue
@@ -1090,6 +1113,22 @@ export function flowMarkup(
             })
           }
         }
+        // the row cuts what leaves it: a card's focus ring goes inside, over what the card draws
+        if (swipe.some(Boolean))
+          rules.push(
+            {
+              sel: `${sel}>.al-in>:focus-visible`,
+              decls: swipe.map((on) => (on ? { outline: 'none', 'box-shadow': 'none' } : {})) as [
+                Decls,
+                Decls,
+                Decls,
+              ],
+            },
+            {
+              sel: `${sel}>.al-in>:focus-visible::after`,
+              decls: swipe.map((on) => (on ? RING_INSIDE : {})) as [Decls, Decls, Decls],
+            },
+          )
         visit(
           g.children,
           (bp) => (effectiveElement(g, bp) as GroupElement).autoLayout ?? g.autoLayout!,

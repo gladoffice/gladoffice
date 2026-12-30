@@ -773,6 +773,15 @@ link in the collapsed menu opens in a new tab, as in the nav`); its own children
 Acceptance (`export/html/flow.test.ts`): `an auto-layout group exports as flex`, `a fixed box
 in a column never outgrows its line less its side margins`,
 `fill exports as flex-grow`, `breakpoint overrides become media rules`, `a collapsed nav
+- **Keyboard** (decision 2026-12-30): Tab reaches every link, button and field in the order of
+  the page: the document order, and where a breakpoint's `order` changes it, the order shown
+  (`reading-flow: flex-visual` on that container; a browser without it keeps the document
+  order). A group's own columns are read one after the other. The skip link comes first
+  (template-semantics.md). The focus ring is black between two white lines, so it shows on any
+  ground and picture (the browser's own is lost on a dark one); on a swipe row's cards it is
+  drawn inside, where the row does not cut it. Acceptance (`flow.test.ts`): `orders at a
+breakpoint start at 0, so grounds and the page texture stay behind a section moved first`,
+  `a link's focus ring shows on any ground, inside a swipe row's card`.
 exports a details menu`, `the menu panel takes the ground its links are drawn on`, `menu
 links under 4.5:1 on the panel take the scheme's text on its ground, in both schemes`, `a menu
 without a scheme falls back to black or white on its panel`, `the menu panel hangs from the

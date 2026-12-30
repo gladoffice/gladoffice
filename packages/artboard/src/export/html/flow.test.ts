@@ -313,6 +313,23 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     expect(phone).toMatch(/\[data-el-id="b"\]\{[^}]*order:0!important/)
     expect(phone).toMatch(/\[data-el-id="a"\]\{[^}]*order:5!important/)
     expect(phone).not.toMatch(/order:-/)
+    // Tab goes in the order shown, only where it changes
+    expect(phone).toContain('.al-page{reading-flow:flex-visual!important}')
+    expect(page(site([a]))).not.toContain('reading-flow')
+  })
+
+  it("a link's focus ring shows on any ground, inside a swipe row's card", () => {
+    const card = createText({ id: 'card', text: 'A', link: { url: 'https://example.com' } })
+    const row = setOverride(
+      group('row', [card], { autoLayout: al({ direction: 'row' }) }),
+      'phone',
+      { autoLayout: { swipe: true } },
+    )
+    const html = page(site([row]))
+    expect(html).toMatch(/ :focus-visible[^{]*\{outline:2px solid #000;[^}]*#fff/)
+    expect(html.slice(html.indexOf('@media (max-width:639.98px){'))).toMatch(
+      /\[data-el-id="row"\]>\.al-in>:focus-visible::after\{[^}]*outline-offset:-4px!important/,
+    )
   })
 
   it("a panel behind a row's column follows the column where the row stacks", () => {
