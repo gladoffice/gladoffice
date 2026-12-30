@@ -49,7 +49,7 @@ export function applyHyperlinkEdits(
   let xml = worksheetXml.replace(
     /<hyperlink\b[^>]*?\bref="([^"]+)"[^>]*\/>/g,
     (element, ref: string) => {
-      if (!targets.has(ref)) return element
+      if (!targets.has(ref.split(':')[0]!.replaceAll('$', ''))) return element
       const relId = /\br:id="([^"]+)"/.exec(element)?.[1]
       if (relId !== undefined) unused.add(relId)
       return ''
