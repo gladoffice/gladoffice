@@ -82,14 +82,17 @@ export interface SessionTab extends SaveQuestions {
   dirty: boolean
   /** unsaved edits, which only a recovery copy holds, not the stored file (shell.md, Restore) */
   edited?: boolean
+  /** a new document whose recovery copy, if any, is from before its first edit */
+  uncopied?: boolean
   /** the user named the tab (`Tab.renamed`) */
   renamed?: boolean
 }
-/** A new tab with nothing in it and no recovery copy yet, made again after a reload. */
-type EmptyTab = Pick<Tab, 'id' | 'kind' | 'title' | 'blank' | 'template' | 'templateLang'>
+/** A new tab with no recovery copy yet, made again after a reload; `edited`: its work is lost. */
+type EmptyTab = Pick<Tab, 'id' | 'kind' | 'title' | 'blank' | 'template' | 'templateLang'> &
+  Pick<SessionTab, 'edited' | 'renamed'>
 interface SavedSession {
   tabs: SessionTab[]
-  /** kept for the next load only, when the shell reloads the page itself */
+  /** those edited, and when the shell reloads the page itself the others too */
   empty?: EmptyTab[]
   active: string
 }
@@ -540,14 +543,19 @@ function lockFiles(): void {
   )
 }
 
-/** The new tabs with nothing in them and no recovery copy yet, which a reload brings back. */
+/** A new document with edits that no recovery copy holds: a restored one has its copy. */
+const noCopyYet = (tab: Tab): boolean => !tab.file && !tab.edited && tab.dirty && !tab.copy?.rev
+
+/** The new tabs with no recovery copy yet, which the next start brings back empty. */
 const emptyTabs = (): EmptyTab[] =>
   workspace.tabs
-    .filter((tab) => !tab.docId && !tab.dirty && !tab.sources)
-    .map(({ id, kind, title, blank, template, templateLang }) => ({
+    .filter((tab) => !tab.docId && (tab.dirty || (reloading && !tab.sources)))
+    .map(({ id, kind, title, blank, template, templateLang, dirty, renamed }) => ({
       id,
       kind,
       title,
+      ...(dirty ? { edited: true } : {}),
+      ...(renamed ? { renamed } : {}),
       ...(blank ? { blank } : {}),
       ...(template ? { template } : {}),
       ...(templateLang ? { templateLang } : {}),
@@ -556,7 +564,7 @@ const emptyTabs = (): EmptyTab[] =>
 function saveSession(): Promise<void> {
   clearTimeout(sessionTimer)
   lockFiles()
-  const empty = reloading ? emptyTabs() : []
+  const empty = emptyTabs()
   const session: SavedSession = {
     tabs: workspace.tabs
       .filter((tab) => tab.docId)
@@ -568,6 +576,7 @@ function saveSession(): Promise<void> {
         title: tab.title,
         dirty: tab.dirty,
         ...(tab.dirty && (tab.edited || tab.editRev > 0) ? { edited: true } : {}),
+        ...(noCopyYet(tab) ? { uncopied: true } : {}),
         ...(tab.renamed ? { renamed: true } : {}),
         ...questionsOf(tab.asks ?? {}),
       })),
@@ -824,6 +833,7 @@ export async function restoreSession(startupRoute: string): Promise<void> {
     /** opened without the edits a lost recovery copy held */
     const without: string[] = []
     const missing: string[] = []
+    const empty = [...(session.empty ?? [])]
     // it stays in storage, and the others come back without it (shell.md, Recovery copies)
     const unreadable = (id: string, error: unknown) =>
       console.error(`GladOffice could not read the stored document ${id}`, error)
@@ -860,6 +870,8 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       if (!file) {
         // still on disk, where only the user's click may read it (shell.md, Notices)
         if (await platform.files.recall?.(ownId)) missing.push(saved.title)
+        // begun from a template or a library piece, and in no copy yet
+        else if (saved.uncopied) empty.push(saved)
         continue
       }
       // a document that was never saved is unsaved work only if the session says so
@@ -867,22 +879,24 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       await restoredTab(saved.kind, original, recovery, { ...saved, dirty })
       if (older)
         notify(() => t('changedOnDiskOpen', { name: file.name }), false, [], { stay: true })
-      else if (dirty && saved.edited && !recovery) without.push(file.name)
+      else if (dirty && saved.edited && (!recovery || saved.uncopied)) without.push(file.name)
       else if (dirty) recovered += 1
       else if (platform.files.isUnreadCopy?.(file)) copies.push(file.name)
       else if (platform.files.isCutOff?.(file)) cut.push(file.name)
     }
-    for (const { blank, template, templateLang, ...tab } of session.empty ?? [])
-      if (editorKinds.includes(tab.kind))
-        createTab(
-          tab.kind,
-          undefined,
-          { ...tab, fileId: '', dirty: false },
-          false,
-          template,
-          blank,
-          templateLang,
-        )
+    for (const { blank, template, templateLang, ...tab } of empty) {
+      if (!editorKinds.includes(tab.kind)) continue
+      createTab(
+        tab.kind,
+        undefined,
+        { ...tab, fileId: '', dirty: false },
+        false,
+        template,
+        blank,
+        templateLang,
+      )
+      if (tab.edited) without.push(tab.title)
+    }
     const unclaimed: Parameters<typeof offerRecovery>[0] = []
     for (const recovery of await platform.autosave.list(unreadable)) {
       if (workspace.tabs.some((tab) => tab.docId === recovery.id)) continue
