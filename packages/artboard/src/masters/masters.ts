@@ -159,7 +159,8 @@ export function newBackground(
   const plain = typeof from.background === 'string'
   if (plain) page.background = from.background
   if (!layout || !doc.masters?.some((m) => m.kind === 'layout' && m.layout === layout)) return
-  if (plain && !onLayoutBackground(doc, from)) return
+  // under a picture the colour is only what shows until it loads
+  if (plain && !from.backgroundImage && !onLayoutBackground(doc, from)) return
   setBackdrop(page, inheritedBackground(doc.masters, layout)!)
 }
 

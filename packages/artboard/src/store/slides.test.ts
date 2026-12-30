@@ -5,7 +5,7 @@ import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { scaleTextFrom } from '../text/runs'
 import { editor } from './editorStore.svelte'
 import { createDocument, createLine, createPage, createShape, createText } from '../utils/factory'
-import type { CanvasElement, LineElement, SlideLayout } from '../types'
+import type { CanvasElement, LineElement, Page, SlideLayout } from '../types'
 import { layoutsOf } from '../layouts/layouts'
 import { sectionRanges } from '../sections/sections'
 
@@ -336,6 +336,13 @@ describe('background graphics of a new or relaid slide', () => {
     editor.loadDoc({ ...doc, pages: [{ ...first!, background: '#101828' }, ...rest] })
     editor.addPage(0, editor.doc.layouts![0])
     expect(editor.page.background).toBe('#101828')
+    // the colour under a picture is only what shows until it loads
+    const backgroundImage = { src: 'data:image/png;base64,AA==' }
+    const pictured = { ...first!, background: '#ffffff', backgroundImage } as Page
+    editor.loadDoc({ ...doc, pages: [pictured, ...rest] })
+    editor.addPage(0, editor.doc.layouts![0])
+    expect(editor.page.background).toEqual(ground)
+    expect(editor.page.backgroundImage).toBeUndefined()
   })
 
   it('New Slide copies the graphics a slide on that layout already has', () => {
