@@ -487,7 +487,7 @@
               pageTotal={slices.length}
               boxGeom={hfStripGeom(s)}
             ></PreviewHeaderFooter>{/if}{#if slice.repeatHeader && !slice.regions}<div
-              class="pv-clip"
+              class="pv-clip pv-repeated-rows"
               style={previewStyle({
                 height: (lineEnd ? contentH : headerH) + seamLift,
                 marginBottom: lineEnd ? -contentH : undefined,
@@ -560,7 +560,7 @@
                       })}
                     >
                       {#if col.repeatHeader}<div
-                          class="pv-clip"
+                          class="pv-clip pv-repeated-rows"
                           style={previewStyle({ height: col.repeatHeader.height })}
                         >
                           <div

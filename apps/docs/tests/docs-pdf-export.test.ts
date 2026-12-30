@@ -827,6 +827,7 @@ describe('Docs PDF equations', () => {
 const rendering = vi.hoisted(() => ({
   render: vi.fn<(pages: HTMLElement[], isCurrent: () => boolean) => Promise<Uint8Array>>(),
   substituted: [] as string[],
+  options: undefined as object | undefined,
   pictureTexts: [] as string[],
 }))
 vi.mock('../src/web/pdf-export/render', () => ({
@@ -835,7 +836,9 @@ vi.mock('../src/web/pdf-export/render', () => ({
     isCurrent: () => boolean,
     _families: string[],
     onPage?: (done: number, total: number) => void,
+    options?: object,
   ) => {
+    rendering.options = options
     const bytes = await rendering.render(pages, isCurrent)
     pages.forEach((_, index) => onPage?.(index + 1, pages.length))
     return { bytes, substituted: rendering.substituted, pictureTexts: rendering.pictureTexts }
@@ -889,7 +892,8 @@ function setup(fileName = 'Quarterly Report.docx') {
   const pending: { current: PendingPdfExport | false } = { current: false }
   const ctx = {
     host: { exportFile, onBusy: vi.fn() },
-    doc: { fileName, filePath: null, hash: '' },
+    doc: { fileName, filePath: null, hash: '', parsed: { docDefaults: { lang: 'fr-FR' } } },
+    docInfo: { title: 'Budget' },
     editor: null,
     setStatus: vi.fn(),
     setExportBusy: vi.fn(),
@@ -919,6 +923,8 @@ describe('Docs PDF export', () => {
     window.removeEventListener('gladoffice-save-complete', saved)
     expect(rendering.render).toHaveBeenCalledOnce()
     expect(rendering.render.mock.calls[0]![0]).toEqual([ui.sheets[0], ui.sheets[2]])
+    // a tagged PDF of the document's title and language
+    expect(rendering.options).toMatchObject({ tagged: { title: 'Budget', lang: 'fr-FR' } })
     expect(ui.exported).toHaveLength(1)
     const file = ui.exported[0]!
     expect(file).toMatchObject({ name: 'Quarterly Report.pdf', mimeType: 'application/pdf' })

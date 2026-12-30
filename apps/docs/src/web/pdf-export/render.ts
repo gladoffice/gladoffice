@@ -6,11 +6,13 @@
  * link annotations over web and mail links, and bookmarks from the headings. Loaded only
  * when the user exports.
  */
-import { PDFDocument, type PDFPage } from 'pdf-lib'
+import { PDFDocument, type PDFImage, type PDFOperator, type PDFPage } from 'pdf-lib'
 import {
+  asArtifact,
   addLinks,
   addOutline,
   type OutlineHeading,
+  drawPictureRuns,
   drawWords,
   embedFaces,
   faceLoader,
@@ -19,7 +21,10 @@ import {
   loadFontkit,
   pagePicture,
   notInTextLayer,
+  type PageRun,
   pictureTexts,
+  type PdfTag,
+  PdfTags,
   readWords,
   subsetter,
   type Word,
@@ -30,6 +35,7 @@ import { ownOriginDataUrl, pagePictures } from '@gladoffice/pdf-text/page-svg'
 import { pictureFontCss } from './picture-fonts'
 import { copySheet, createHolder, sheetPoints } from './sheets'
 import { sheetHeadings, sheetLinks } from './outline'
+import { SheetTags } from './tags'
 
 /** The export no longer belongs to a live document or preview. */
 class PdfExportCancelled extends Error {
@@ -61,8 +67,15 @@ export async function renderSheets(
   documentFamilies: readonly string[] = [],
   /** each sheet drawn: a long export reports per page, which keeps the workspace control's call alive */
   onPage?: (done: number, total: number) => void,
-  /** bookmarks: the headings as the PDF's outline (docs-pdf-export.md, Bookmarks; default on) */
-  { bookmarks = true }: { bookmarks?: boolean } = {},
+  {
+    bookmarks = true,
+    tagged,
+  }: {
+    /** the headings as the PDF's outline (docs-pdf-export.md, Bookmarks; default on) */
+    bookmarks?: boolean
+    /** a tagged PDF with the document's language and title (document-accessibility.md, Part B) */
+    tagged?: { lang?: string | undefined; title?: string | undefined }
+  } = {},
 ): Promise<RenderedPdf> {
   const preview = sheets[0]?.closest<HTMLElement>('.pagination-preview')
   if (!preview) throw new PdfExportCancelled()
@@ -74,7 +87,8 @@ export async function renderSheets(
   const { prepared, load, subset, fontCss } = await pictureFonts(sheets, documentFamilies)
   check()
   const chooseFaces = faceChooser(prepared.fonts)
-  const drawn: { page: PDFPage; words: Word[]; pxToPt: number }[] = []
+  const drawn: Drawn[] = []
+  const tags = tagged && { pdf: new PdfTags(pdf), sheets: new SheetTags(tagged.lang) }
   const headings: OutlineHeading[] = []
   const inPicture: string[] = []
   const holder = createHolder(preview)
@@ -90,21 +104,39 @@ export async function renderSheets(
       check()
       const box = copy.getBoundingClientRect()
       const pxToPt = size.width / box.width
-      const links = sheetLinks(copy)
+      const linkTags = new Map<object, { tag: PdfTag | undefined; text: string }>()
+      const links = sheetLinks(
+        copy,
+        tags &&
+          ((link, anchor) =>
+            linkTags.set(link, { tag: tags.sheets.link(anchor), text: anchor.textContent! })),
+      )
       const marks = bookmarks ? sheetHeadings(copy) : []
       let hidden: Text[] = []
-      const words = await readWords(copy, chooseFaces, load, (nodes) => (hidden = nodes))
-      inPicture.push(...pictureTexts(copy, new Set(hidden)))
+      const words = await readWords(copy, chooseFaces, load, (nodes) => (hidden = nodes), !!tags)
+      const pictured = new Set<Text>()
+      inPicture.push(...pictureTexts(copy, new Set(hidden), (node) => pictured.add(node)))
+      const content = tags?.sheets.runs(copy, hidden, pictured)
+      for (const word of content ? words : []) word.run = content!.runOf[word.run!]
       const svg = await pictures.svg(copy, hidden)
       const page = pdf.addPage([size.width, size.height])
-      addLinks(page, links, pxToPt)
+      const entry: Drawn = { page, words, pxToPt }
+      if (content)
+        Object.assign(entry, { runs: content.runs, open: tags!.pdf.page(page, content.runs) })
+      addLinks(page, links, pxToPt, undefined, (annotation, link) => {
+        const { tag, text } = linkTags.get(link) ?? {}
+        if (tag) tags!.pdf.link(page, annotation, tag, text!.trim() || link.url)
+      })
       for (const mark of marks) headings.push({ ...mark, page, top: mark.top * pxToPt })
-      drawn.push({ page, words, pxToPt })
+      drawn.push(entry)
       const previous = inFlight.at(-1)
       const done = pagePicture({ width: box.width, height: box.height }, svg).then(
         async (bytes) => {
-          const jpeg = await pdf.embedJpg(bytes)
-          page.drawImage(jpeg, { x: 0, y: 0, width: size.width, height: size.height })
+          const image = (entry.image = await pdf.embedJpg(bytes))
+          const draw = () =>
+            page.drawImage(image, { x: 0, y: 0, width: size.width, height: size.height })
+          if (tags) asArtifact(page, draw)
+          else draw()
           await previous
           onPage?.(inFlight.indexOf(done) + 1, sheets.length)
         },
@@ -123,7 +155,10 @@ export async function renderSheets(
   // each face embedded once, cut to the characters of the whole document
   const all = drawn.flatMap((entry) => entry.words)
   const faces = await embedFaces(pdf, all, load, subset)
-  for (const { page, words, pxToPt } of drawn) await drawWords(page, words, pxToPt, faces)
+  for (const { page, words, pxToPt, runs, open, image } of drawn) {
+    if (runs) drawPictureRuns(page, image!, runs, pxToPt, open!)
+    await drawWords(page, words, pxToPt, faces, open)
+  }
   check()
   const substituted = new Set<string>()
   for (const word of all) {
@@ -131,11 +166,22 @@ export async function renderSheets(
     if (name) substituted.add(name)
   }
   addOutline(pdf, headings)
+  tags?.pdf.finish(tagged!)
   return {
     bytes: await pdf.save(),
     substituted: [...substituted],
     pictureTexts: notInTextLayer(inPicture, all),
   }
+}
+
+interface Drawn {
+  page: PDFPage
+  words: Word[]
+  pxToPt: number
+  image?: PDFImage
+  /** a tagged PDF's */
+  runs?: PageRun[]
+  open?: (run: number | undefined) => PDFOperator
 }
 
 /** Page pictures drawn at once, each behind the page being copied and read. */

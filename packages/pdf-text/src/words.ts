@@ -49,9 +49,11 @@ export interface Word {
    *  at its natural width instead of stretched to fill it */
   spread?: boolean
   clip: Rect | null
+  /** in a tagged PDF, the run of the page it is in (tags.ts); an artifact without one */
+  run?: number | undefined
 }
 
-interface Rect {
+export interface Rect {
   left: number
   top: number
   right: number
@@ -83,6 +85,8 @@ export async function readWords(
   choose: FaceChooser,
   load: FaceLoader,
   hide: (nodes: Text[]) => void = hideText,
+  /** each word gets the index of its text node among those handed to `hide`, as its `run` */
+  numbered = false,
 ): Promise<Word[]> {
   const doc = page.ownerDocument
   const view = doc.defaultView!
@@ -168,6 +172,7 @@ export async function readWords(
           fakeItalic: italic && !run.face.italic,
           ...(spread && !context.rtl ? { spread: true } : {}),
           clip,
+          ...(numbered ? { run: read.length } : {}),
         })
       }
     }
@@ -234,7 +239,11 @@ export function hideText(nodes: readonly Text[]): void {
  * are in the page picture only, where neither search nor copy finds them. A transparent text
  * counts: a gradient fill shows through it.
  */
-export function pictureTexts(page: HTMLElement, read: ReadonlySet<Text>): string[] {
+export function pictureTexts(
+  page: HTMLElement,
+  read: ReadonlySet<Text>,
+  found?: (node: Text) => void,
+): string[] {
   const doc = page.ownerDocument
   const view = doc.defaultView!
   const origin = page.getBoundingClientRect()
@@ -260,8 +269,9 @@ export function pictureTexts(page: HTMLElement, read: ReadonlySet<Text>): string
     const words = (text ? [text.data] : svgPictureTexts(element)).filter(hasWord)
     if (!words.length) continue
     range.selectNodeContents(node)
-    if (shows(element, text ? range.getClientRects() : [element.getBoundingClientRect()]))
-      out.push(...words.map((word) => word.replace(/\s+/g, ' ').trim()))
+    if (!shows(element, text ? range.getClientRects() : [element.getBoundingClientRect()])) continue
+    out.push(...words.map((word) => word.replace(/\s+/g, ' ').trim()))
+    if (text) found?.(text)
   }
   return out
 }
@@ -355,7 +365,10 @@ export interface PageLink extends Rect {
 }
 
 /** The links a laid-out page shows, one rectangle per line box. */
-export function pageLinks(page: HTMLElement): PageLink[] {
+export function pageLinks(
+  page: HTMLElement,
+  found?: (link: PageLink, anchor: HTMLAnchorElement) => void,
+): PageLink[] {
   const origin = page.getBoundingClientRect()
   const links: PageLink[] = []
   for (const anchor of page.querySelectorAll<HTMLAnchorElement>('a[href]')) {
@@ -363,13 +376,15 @@ export function pageLinks(page: HTMLElement): PageLink[] {
     if (!url) continue
     for (const rect of anchor.getClientRects()) {
       if (!lineShows(anchor, rect, page)) continue
-      links.push({
+      const link = {
         url,
         left: rect.left - origin.left,
         top: rect.top - origin.top,
         right: rect.right - origin.left,
         bottom: rect.bottom - origin.top,
-      })
+      }
+      links.push(link)
+      found?.(link, anchor)
     }
   }
   return links

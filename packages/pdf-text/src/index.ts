@@ -17,6 +17,7 @@ export {
 } from './pdf'
 export { pagePicture } from './picture'
 export { embedShapedFont } from './shaped-font'
+export { asArtifact, drawPictureRuns, PdfTags, type PageRun, type PdfTag } from './tags'
 export { bidiRuns } from './shaping'
 export {
   fetchSubsetWasm,
@@ -40,5 +41,6 @@ export {
   type FaceLoader,
   type FaceSource,
   type LoadedFace,
+  type PageLink,
   type Word,
 } from './words'

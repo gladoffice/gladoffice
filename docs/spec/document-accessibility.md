@@ -2,8 +2,8 @@
 
 # Accessibility of the user's documents: Docs and PDF
 
-Part A (the checker in Docs) is built; part B (tagged PDF from Docs) follows it, without an option:
-every PDF export of Docs is tagged. **Part C (the PDF editor) is not built** and waits for its TODO
+Part A (the checker in Docs) and part B (tagged PDF from Docs) are built; every PDF export of Docs is
+tagged, without an option. **Part C (the PDF editor) is not built** and waits for its TODO
 line (decision 2026-12-30). The interface's own accessibility is
 [accessibility.md](accessibility.md). Exported websites and apps, Slides and Sheets are not in
 this design.
@@ -58,30 +58,43 @@ Tests:
 - `packages/cli/tests/docs-accessibility.test.ts`: `docs check lists what the accessibility panel finds, and its suggested ops settle it`
 - `apps/docs/tests/accessibility-panel.test.ts`: `the panel lists the findings by rule, and each fix takes its row away until nothing is left`, `check_accessibility names each finding with its block and the op that settles it`
 
-## Part B: tagged PDF from Docs
+## Part B: tagged PDF from Docs (built)
 
-`@gladoffice/pdf-text` learns tags, as Docs, the viewers and e-books write through it. The page
-picture is one `/Artifact`; the text carries the structure.
+Every PDF export of Docs is tagged; there is no option, and nothing in the interface says so. The page
+looks the same to the pixel, and its text, links and bookmarks are those of before.
 
-- `readWords` notes for each word the nearest block (`Word.block`, an index); the caller gives the
-  blocks as a flat list `{ role, parent, alt?, scope?, lang? }`, read from the laid-out page by Docs. Roles: `Document`,
-  `H1` to `H6`, `P`, `L`/`LI`/`Lbl`/`LBody`, `Table`/`TR`/`TH`/`TD`, `Figure` with `/Alt`, `Link`, `Note`,
-  `BlockQuote`, `Code`, `Caption`, `TOC`/`TOCI`. Headers, footers, page numbers and decorative pictures are artifacts.
-- `drawWords` opens a marked content per run of words of one block (`/P <</MCID n>> BDC … EMC`), sorted by
-  the document's order and not by where they lie. A block over two pages is one element with contents on both.
-- `tags.ts` (new) writes `/StructTreeRoot`, `/ParentTree`, `/MarkInfo`, `/Lang`, `/ViewerPreferences
-/DisplayDocTitle`, `/Tabs /S` on each page, and an `/OBJR` for each link annotation, which gets `/Contents`.
-- The PDF/UA-1 mark (`pdfuaid:part` in XMP) is written only when nothing stands against it: a title, a
-  language, all fonts embedded, every figure with alt text. Otherwise the file is tagged without the mark. The mark is a claim
-  that no program can prove whole, so the interface says "Tagged PDF", never "PDF/UA compliant".
+- `packages/pdf-text/src/tags.ts`: `PdfTags` writes `/StructTreeRoot`, `/ParentTree`, `/MarkInfo`,
+  `/Lang`, `/ViewerPreferences /DisplayDocTitle`, `/Tabs /S` on each page, and an `/OBJR` for each link
+  annotation, which gets `/Contents`. `drawWords` opens the marked content of a word's run when the
+  caller hands it one. E-books, viewers and music scores hand it none: their files do not change.
+- `apps/docs/src/web/pdf-export/tags.ts`: `SheetTags` reads the laid-out sheet into runs in reading
+  order. Roles: `Document`, `H1` to `H6`, `P`, `L`/`LI`/`Lbl`/`LBody`, `Table`/`TR`/`TH`/`TD` (a cell of
+  one paragraph holds its text itself), `Figure` with `/Alt`, `Formula`, `Link`, `Note`, `Span` with
+  `/Lang` for text in another language. A caption, a quotation and a table of contents are paragraphs.
+  A chart or a diagram is one figure with its labels.
+- A block over several sheets is one element with contents on each: the preview's clones carry the
+  block's index (`data-pv-block`).
+- The page picture, headers, footers, repeated header rows and decorative pictures are artifacts.
+- What is in the picture only (a figure, a list's number, an emoji, a formula) has the page picture drawn
+  once more, clipped to its place, as its marked content; one image object, so no bytes and no change on
+  the page. Text there has `/ActualText`.
+- The language is Info's, else the styles', else the one the text is in; the title is Info's only. A
+  file without a title shows its name.
 
-No option: every PDF export of Docs is tagged (Word's default too). Cost to measure first: 2 to 4 % of the
-size of a text PDF, and time under 5 %. A page whose text stays in the picture (an emoji, a rotated text
-box) gives that block `/ActualText`.
+**No PDF/UA mark.** `pdfuaid:part` in the XMP data is a claim, and nothing here has checked a file
+against the standard: it waits for a run of veraPDF (development only; GPL/MPL, never shipped) with its
+PDF/UA-1 profile on ten documents. The interface never claims it either.
 
-Size: pdf-text 350 lines, Docs' block list 200, tests 350. No interface text. Outside checks: veraPDF
-(development only; GPL/MPL, never shipped) with its PDF/UA-1 profile on ten documents, `pdfinfo -struct-text`,
-and one listening each with NVDA and VoiceOver by a person.
+Measured on ten of `fixtures/docs` (2026-12-30): each page the same at 100 dpi, the text and the links the
+same; 0.6 to 5.5 % larger (5 KB for a document of lists, 1.0 % for 38 pages, 2.9 % for a long table);
+reading the tags takes 1 to 37 ms of an export of 2 to 10 s.
+
+Tests:
+
+- `packages/pdf-text/tests/tags.test.ts`: the tree, its contents and links in the file
+- `e2e/web/docs-pdf-tags.spec.ts`: `Export PDF tags headings, lists, tables, pictures and links in reading order`
+
+Left: one listening each with NVDA and VoiceOver by a person.
 
 ## Part C: PDF editor (not built)
 
