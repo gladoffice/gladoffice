@@ -20651,7 +20651,8 @@
           "semitones": {
             "maximum": 9007199254740991,
             "minimum": -9007199254740991,
-            "type": "integer"
+            "type": "integer",
+            "unit": "semitones"
           },
           "track": {
             "type": "string"
@@ -22422,7 +22423,8 @@
                 "type": "null"
               }
             ],
-            "required": true
+            "required": true,
+            "unit": "semitones"
           },
           "track": {
             "required": true,
