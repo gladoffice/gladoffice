@@ -87,6 +87,8 @@ export interface PdfApplyEnv {
   readPicture?(path: string): Promise<ImageSource>;
   /** The PDF's file name, for the `{file}` macro of headers and footers. */
   fileName?: string;
+  /** The region that writes their `{date}` and `{time}`; the computer's when absent. */
+  region?: string;
   /** A local browser's JPEG encoder, for `pdf_compress` and a redacted scan. */
   encodeJpeg?: JpegEncoder;
   /** The author of new notes, markup and replies; "AI" when absent. */

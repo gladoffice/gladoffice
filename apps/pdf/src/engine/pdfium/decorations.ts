@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Header & footer, page numbers, watermarks and backgrounds. */
-import { writtenDate } from '@gladoffice/platform/region';
+import { regionLocale, writtenDate } from '@gladoffice/platform/region';
 import type { PdfDocument } from './document';
 import { createDecorationIdentity, markDecorationObject } from './decoration-groups';
 import { DisplayTransform } from '../text/model/DisplayTransform';
@@ -24,17 +24,20 @@ interface Macros {
   total: number;
   file?: string;
   date?: Date;
+  /** writes the date and time; the Region setting when absent */
+  region?: string;
 }
 
 /** Expand {page} {total} {date} {file} {year} {time}. */
 export function expandMacros(template: string, mac: Macros): string {
   const d = mac.date ?? new Date();
+  const locale = regionLocale(mac.region);
   return template
     .replace(/\{page\}/gi, String(mac.page))
     .replace(/\{total\}/gi, String(mac.total))
     .replace(/\{file\}/gi, () => mac.file ?? '')
-    .replace(/\{date\}/gi, writtenDate(d))
-    .replace(/\{time\}/gi, writtenDate(d, { timeStyle: 'medium' }))
+    .replace(/\{date\}/gi, writtenDate(d, {}, locale))
+    .replace(/\{time\}/gi, writtenDate(d, { timeStyle: 'medium' }, locale))
     .replace(/\{year\}/gi, String(d.getFullYear()));
 }
 
@@ -63,6 +66,7 @@ export interface HeaderFooterSpec {
   startNumber?: number;
   file?: string;
   date?: Date;
+  region?: string;
 }
 
 export async function addHeaderFooter(
@@ -84,6 +88,7 @@ export async function addHeaderFooter(
       total,
       file: spec.file,
       date: spec.date,
+      region: spec.region,
     };
     const slots: [string | undefined, 'left' | 'center' | 'right', number, number][] = [
       [spec.header.left, 'left', spec.margin, info.height - spec.margin - spec.style.size],
@@ -137,6 +142,7 @@ export interface PageNumberSpec {
   margin: number;
   style: TextStyle;
   pages: number[];
+  region?: string;
 }
 
 export function addPageNumbers(doc: PdfDocument, spec: PageNumberSpec): Promise<void> {
@@ -151,6 +157,7 @@ export function addPageNumbers(doc: PdfDocument, spec: PageNumberSpec): Promise<
       style: spec.style,
       pages: spec.pages,
       startNumber: spec.start,
+      region: spec.region,
     },
     true,
   );

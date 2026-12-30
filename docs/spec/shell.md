@@ -4196,8 +4196,8 @@ keep their own controls in the top bar.
     Word section without a page size (docs-word-fidelity.md, 4), a sheet without a paper size
     (editors/spreadsheet.md, Paper of a sheet that names none) and a score PDF
     (music/interchange.md, Score PDF and image). Design, Slides and the PDF editor's
-    picture pages keep their own paper choices. The CLI has no Region: Word files stay A4
-    and a score PDF takes its locale's paper.
+    picture pages keep their own paper choices. The CLI has no Region setting: Word files stay
+    A4, a score PDF takes its locale's paper, and `convert` and `pdf apply` take `--region`.
   - **Default paper (Docs)** (owner decision, 2026-12-07), under the Region Select: the
     shared Select of **Region default** (the default, nothing stored), then the Docs Size
     gallery's papers (`PAPER_SIZES`: Letter, Legal, Executive, A3, A4, A5, B4 and B5 (JIS),
