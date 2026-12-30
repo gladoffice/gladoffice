@@ -55,6 +55,23 @@ describe('rich table cell edits', () => {
     editor.destroy()
   })
 
+  it('replacing the middle of three adjacent equations keeps both subscripts', async () => {
+    const sup =
+      '<m:oMath><m:sSup><m:e><m:r><m:t>x</m:t></m:r></m:e><m:sup><m:r><m:t>2</m:t></m:r></m:sup></m:sSup></m:oMath>'
+    const sub = sup.replaceAll('Sup', 'Sub').replaceAll('sup', 'sub')
+    const { editor, at, save } = await open(p(sup + sup + sub))
+    const [, middle, last] = at('docInlineMath')
+    editor.view.dispatch(
+      editor.state.tr.replaceWith(middle!, last!, editor.state.doc.nodeAt(last!)!),
+    )
+    expect((await save()).cell.match(/<m:sS(?:up|ub)>/g)).toEqual([
+      '<m:sSup>',
+      '<m:sSub>',
+      '<m:sSub>',
+    ])
+    editor.destroy()
+  })
+
   it('keeps hyperlink and per-run formatting when the cell text is edited', async () => {
     const { editor, parsed } = await openDoc()
     let at = -1

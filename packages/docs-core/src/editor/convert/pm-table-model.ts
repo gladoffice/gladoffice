@@ -96,7 +96,7 @@ function inlineFormattingSignature(content: PmNode[] | undefined): string[] {
     // Different equations can have the same text. Let normalizedRuns compare their OMML.
     const math = node.type === 'docInlineMath' ? node.attrs?.omml : ''
     const style = node.type === 'text' ? marks : `${node.type}${picture}${math}${marks}`
-    if (styles[styles.length - 1] !== style) styles.push(style)
+    if (node.type === 'docInlineMath' || styles[styles.length - 1] !== style) styles.push(style)
   }
   return styles
 }
