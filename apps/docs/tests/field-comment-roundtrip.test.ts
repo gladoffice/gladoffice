@@ -333,6 +333,20 @@ describe('comment ranges survive typing', () => {
     expect(xml.slice(xml.indexOf(cStart(1)), xml.indexOf(cEnd(1)))).toContain('>three<')
   })
 
+  it('splitting the last line of a cell comment keeps its last word in the range', async () => {
+    const body = table([
+      `${cStart(1)}${run('One')}</w:p><w:p>${run('Two three')}${cEnd(1)}${cRef(1)}`,
+    ])
+    const { xml } = saved(
+      await editAndSave(withComments(body), (editor) => {
+        editor.commands.setTextSelection(after(editor, 'Two '))
+        editor.commands.splitBlock()
+      }),
+    )
+    expect(commentMarks(xml)).toEqual({ 1: 'ser' })
+    expect(xml.split(cEnd(1))[0]).toContain('>three<')
+  })
+
   it('Enter in a commented paragraph writes the comment once', async () => {
     const out = saved(
       await editAndSave(

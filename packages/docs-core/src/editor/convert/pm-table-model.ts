@@ -338,14 +338,15 @@ export function pmTableToModel(table: PmNode): TableModel {
   const rowCantSplit: Array<boolean | null> = []
   const rawTrPrs: Array<string | null> = []
   const rowRevisions: TableModel['rowRevisions'] = []
-  // both halves of a split paragraph hold its comment ends and bookmarks: the first writes them,
-  // but an empty one made before the text leaves the text what both hold
+  // oneMarkerPerComment keeps the last end. The first half with text keeps the starts and bookmarks.
   const written = new Set<string>()
   const fresh = (paragraph: PmNode, text?: PmNode) =>
     Object.fromEntries(
       (['commentStarts', 'commentEnds', 'bookmarks', 'hiddenBookmarks'] as const).flatMap((end) => {
         const ids = nodeBookmarks(paragraph, end)?.filter(
-          (id) => !written.has(end + id) && !(text && nodeBookmarks(text, end)?.includes(id)),
+          (id) =>
+            end === 'commentEnds' ||
+            (!written.has(end + id) && !(text && nodeBookmarks(text, end)?.includes(id))),
         )
         ids?.forEach((id) => written.add(end + id))
         return ids?.length ? [[end, ids]] : []

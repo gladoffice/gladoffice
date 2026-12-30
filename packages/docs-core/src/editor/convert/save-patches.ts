@@ -276,8 +276,8 @@ export function tableTextsPatchFromModel(
   const isReplied = (p: TableParagraph) =>
     Object.values(repliesOf(p)).some((ids) => ids && ids.length > 0)
   const placedIn =
-    (was: TableParagraph[] | undefined) =>
-    (p: TableParagraph): CellParaPatch => {
+    (was: TableParagraph[] | undefined, rich: TableParagraph[] | undefined) =>
+    (p: TableParagraph, i = 0): CellParaPatch => {
       const patch = {
         runs: p.runs,
         source: p.source,
@@ -286,6 +286,9 @@ export function tableTextsPatchFromModel(
         bookmarks: namesOf(p),
         shell: p.shell,
         ...repliesOf(p),
+        // Only the first half inherits the original XML.
+        ...(p.source !== undefined &&
+          p.source === rich?.[i - 1]?.source && { commentEnds: p.commentEnds }),
       }
       if (!rows) return patch
       const from = was?.[p.source!]
@@ -352,7 +355,7 @@ export function tableTextsPatchFromModel(
     ): readonly CellParaPatch[] | null => {
       const origTexts = parsedCellParaTexts(originalCell)
       const origRich = originalCell.richParas
-      const placed = placedIn(origRich)
+      const placed = placedIn(origRich, cell.richParas)
       // formatting changed somewhere in the table: patch each paragraph whose runs or settings
       // differ, keeping the others (and their drawings) as written
       if (rows) {
@@ -370,7 +373,7 @@ export function tableTextsPatchFromModel(
           if (rich?.length && origRich?.length) {
             changed = true
             const last = origRich.length - 1
-            return rich.map((p, i) => placed(read ? p : { ...p, source: Math.min(i, last) }))
+            return rich.map((p, i) => placed(read ? p : { ...p, source: Math.min(i, last) }, i))
           }
           rebuild(r)
           return null
