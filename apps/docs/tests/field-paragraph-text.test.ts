@@ -141,6 +141,45 @@ describe('text typed in a paragraph shown by its fields', () => {
     expect(await typed(line, 'Heads', (s) => `${s}!`)).toBe(line.replace('Heads', 'Heads!'))
   })
 
+  const toc = '<w:pPr><w:pStyle w:val="TOC1"/></w:pPr>'
+  it('another page number stays whole in its field', async () => {
+    const numbered = async (chapter: string, was: string, now: string, beside = '') => {
+      const line = (number: string, stray = '') =>
+        `${toc}${run('Heads')}<w:r><w:tab/></w:r>${chapter && run(chapter)}${stray && run(stray)}${field('PAGEREF _Toc1 \\h', run(number))}`
+      const out = await save(line(was, beside), (editor) => {
+        const { fieldDisplay } = editor.state.doc.firstChild!.attrs
+        const next = { ...fieldDisplay, right: chapter + now }
+        editor.view.dispatch(editor.state.tr.setNodeAttribute(0, 'fieldDisplay', next))
+      })
+      expect(out!.replaceAll('<w:r><w:t xml:space="preserve"></w:t></w:r>', '')).toBe(line(now))
+    }
+    for (const [was, now] of [
+      ['45', '34'],
+      ['21', '18'],
+      ['9', '19'],
+      ['1', '14'],
+      ['xi', 'xii'],
+    ] as const)
+      for (const chapter of ['', '1-']) await numbered(chapter, was, now)
+    // the digit a version of December 2026 wrote beside the field goes
+    await numbered('', '34', '35', '3')
+  })
+
+  it('a contents field goes on after a line that takes another page number', async () => {
+    const line = (code: string, text: string, end = '') =>
+      `<w:p>${toc}${code}${run(text)}<w:r><w:tab/></w:r>${field('PAGEREF _Toc1 \\h', run('12'))}${end}</w:p>`
+    const open = `${mark('begin')}<w:r><w:instrText xml:space="preserve"> TOC \\h </w:instrText></w:r>${mark('separate')}`
+    const body = line(open, 'One') + line('', 'Two') + line('', 'Three', mark('end'))
+    const outcome = await editAndSave(body, (editor) => {
+      const { fieldDisplay } = editor.state.doc.firstChild!.attrs
+      const next = { ...fieldDisplay, right: '34' }
+      editor.view.dispatch(editor.state.tr.setNodeAttribute(0, 'fieldDisplay', next))
+    })
+    expect(saved(outcome).xml.replace(/ w14:paraId="[^"]*"/g, '')).toBe(
+      `<w:body>${body.replace('>12<', '>34<')}`,
+    )
+  })
+
   it('leaves what stands unseen beside it', async () => {
     const own = `<w:proofErr w:type="spellStart"/>${run('Tabel ')}<w:proofErr w:type="spellEnd"/><w:bookmarkStart w:id="4" w:name="t"/>${field('SEQ Table', run('1'))}<w:bookmarkEnd w:id="4"/><w:r w:rsidR="00AA0002"><w:t xml:space="preserve"> non</w:t><w:noBreakHyphen/><w:t>stop</w:t></w:r>`
     expect(await typed(own, 'Tabel', (s) => s.replace('stop', 'stops'))).toBe(

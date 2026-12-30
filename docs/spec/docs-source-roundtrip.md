@@ -453,12 +453,16 @@ keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
   its text (`packages/docx-engine/src/glad/field-text.ts`). The new text is compared with the one
   shown when it was opened: a letter that stays keeps its run, a typed one goes where the text it
   replaces was, and beside a field it stands outside the field, in a run of its own if need be.
-  Another title or another number leaves the number in its field. When the whole text is typed
+  Another title or another number leaves the number in its field. A page number is compared number
+  by number and goes whole into its field (2026-12-30). A line with new text keeps its place in a
+  field over several paragraphs, as a table of contents is. When the whole text is typed
   anew, a letter that is alike by chance can leave text on both sides of the field.
   A block content control round such a paragraph stays as it is (2026-12-26). One the editor made
   (Insert Caption, a table of contents) takes the text the same way (2026-12-30).
   - `a caption typed on after Insert Caption is saved, its number in its field`
   - `a line of an inserted table of contents takes its new title`
+  - `another page number stays whole in its field`
+  - `a contents field goes on after a line that takes another page number`
   - `FY 2026 before a caption keeps its SEQ result and bookmark`
   - `<a caption alone, first, between, last, in two controls, a heading with a number> takes the new
 text and the control stays whole`

@@ -637,7 +637,8 @@ function* planSave(
           pushBlock(textboxBlock(xml, textboxTexts))
         } else if (fieldText && original.originalXml) {
           changedCount++
-          pushBlock({ kind: 'xml', xml: patchFieldParagraphXml(original.originalXml, fieldText) })
+          const xml = patchFieldParagraphXml(original.originalXml, fieldText)
+          pushBlock({ kind: 'xml', xml, ...(copy ? {} : { docxIndex: idx }) })
         } else if (formulaXml) {
           changedCount++
           pushBlock({ kind: 'xml', xml: formulaXml })
