@@ -12,7 +12,7 @@ const step: SlideAnimation = {
   durationMs: 500,
   delayMs: 0,
 }
-const written = (preset: NonNullable<SlideAnimation['preset']>, base = '') =>
+const written = (preset: NonNullable<SlideAnimation['preset']>, base = '</p:cSld></p:sld>') =>
   patchSlideTimingXml(base, [{ ...step, ...animOfIds(preset) }])
 
 it('a preset is written as PowerPoint writes it, by its ids', () => {

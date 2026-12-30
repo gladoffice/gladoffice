@@ -411,7 +411,7 @@ describe('the Text tool on a text layer', () => {
       paragraphStyle: { justification: 'center' as const },
     }
     layer.psdKept = { text }
-    layer.text = { ...textFromPsd(text, layer.pixels)!, box: [10, 10, 30, 20] }
+    layer.text = { ...textFromPsd(text, layer)!, box: [10, 10, 30, 20] }
     const steps = doc.history.steps.length
     await press('t')
     await click($('[data-pe-canvas]')!, 15, 15)
