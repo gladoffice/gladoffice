@@ -8,7 +8,7 @@ const INK = '#e81123'
 export const LASER = '#ff2020'
 export const LASER_OPACITY = 0.9
 /** the pen's width and the laser dot's radius on a page `width` px wide */
-export const inkWidth = (width: number) => Math.max(3, width / 320)
+const inkWidth = (width: number) => Math.max(3, width / 320)
 export const showPen = (highlighter: boolean | undefined, width: number): Pen =>
   highlighter
     ? { kind: 'highlighter', color: '#ffff00', width: inkWidth(width) * 4 }
