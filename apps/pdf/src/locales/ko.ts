@@ -127,6 +127,7 @@ export default {
   'ribbon.protect.redactText': '텍스트 표시',
   'ribbon.protect.redactArea': '영역 표시',
   'ribbon.protect.applyRedactions': '적용',
+  'ribbon.protect.hiddenData': 'Remove hidden data',
   'ribbon.protect.removeMetadata': '메타데이터 제거',
   'ribbon.layout.insert': '삽입',
   'ribbon.layout.delete': '삭제',
@@ -395,6 +396,24 @@ export default {
   'dialogs.applyRedactions.elsewhere':
     '가림 처리한 텍스트가 아직 다음 위치에 남아 있습니다: {places}',
   'dialogs.applyRedactions.unsearched': '검색하지 않은 위치: {places}',
+  'dialogs.hiddenData.found':
+    'The PDF is written anew with only what its pages show, its links and its bookmarks. This is removed:',
+  'dialogs.hiddenData.none':
+    'No hidden data was found. Remove still writes the file anew, without what earlier saves may have left in it.',
+  'dialogs.hiddenData.stays':
+    'What the pages draw stays, also text that does not show, such as recognized text, and cropped parts of pictures.',
+  'dialogs.hiddenData.forms': 'Form fields (their values stay on the pages)',
+  'dialogs.hiddenData.scripts': 'Scripts and actions',
+  'dialogs.hiddenData.tags': 'Tags for screen readers',
+  'dialogs.hiddenData.other': 'Other data',
+  'dialogs.hiddenData.signed':
+    'This PDF is digitally signed, and its signatures would no longer be valid. Use a copy without signatures.',
+  'dialogs.hiddenData.redactions':
+    'Apply the redactions first: the text under the marks would stay in the file.',
+  'dialogs.hiddenData.refused':
+    'This PDF cannot be written anew safely: it has hidden layers, an XFA form or something that cannot be read. Nothing was changed.',
+  'dialogs.hiddenData.changed':
+    'The document changed in the meantime. Open Remove hidden data again.',
   'dialogs.removeMetadata.signed':
     '이 PDF에는 디지털 서명이 있습니다. 메타데이터를 제거하면 파일 전체를 다시 쓰므로 서명이 무효화됩니다.',
   'dialogs.createId.title': '새 디지털 ID',
@@ -669,6 +688,7 @@ export default {
   'forms.xfa.saveMessage':
     '이 PDF를 저장하면 XFA 양식 데이터가 손실될 수 있습니다. 계속하기 전에 원본 파일의 복사본을 보관하세요.',
   'forms.xfa.continueSave': '그래도 저장',
+  'protect.hiddenDataRemoved': 'Hidden data removed.',
   'protect.metadataRemoved': '문서 메타데이터를 제거했습니다.',
   'protect.alreadyEncrypted': '문서가 이미 보호되어 있습니다. 변경하려면 먼저 보안을 제거하세요.',
   'protect.signHint':

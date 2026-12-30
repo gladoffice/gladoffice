@@ -129,6 +129,7 @@ export default {
   'ribbon.protect.redactText': 'Text markieren',
   'ribbon.protect.redactArea': 'Bereich markieren',
   'ribbon.protect.applyRedactions': 'Anwenden',
+  'ribbon.protect.hiddenData': 'Remove hidden data',
   'ribbon.protect.removeMetadata': 'Metadaten entfernen',
   'ribbon.layout.insert': 'Einfügen',
   'ribbon.layout.delete': 'Löschen',
@@ -404,6 +405,24 @@ export default {
   'dialogs.applyRedactions.removed': 'Außerdem entfernte Formularfelder und Kommentare: {items}',
   'dialogs.applyRedactions.elsewhere': 'Der geschwärzte Text steht noch hier: {places}',
   'dialogs.applyRedactions.unsearched': 'Nicht durchsucht: {places}',
+  'dialogs.hiddenData.found':
+    'The PDF is written anew with only what its pages show, its links and its bookmarks. This is removed:',
+  'dialogs.hiddenData.none':
+    'No hidden data was found. Remove still writes the file anew, without what earlier saves may have left in it.',
+  'dialogs.hiddenData.stays':
+    'What the pages draw stays, also text that does not show, such as recognized text, and cropped parts of pictures.',
+  'dialogs.hiddenData.forms': 'Form fields (their values stay on the pages)',
+  'dialogs.hiddenData.scripts': 'Scripts and actions',
+  'dialogs.hiddenData.tags': 'Tags for screen readers',
+  'dialogs.hiddenData.other': 'Other data',
+  'dialogs.hiddenData.signed':
+    'This PDF is digitally signed, and its signatures would no longer be valid. Use a copy without signatures.',
+  'dialogs.hiddenData.redactions':
+    'Apply the redactions first: the text under the marks would stay in the file.',
+  'dialogs.hiddenData.refused':
+    'This PDF cannot be written anew safely: it has hidden layers, an XFA form or something that cannot be read. Nothing was changed.',
+  'dialogs.hiddenData.changed':
+    'The document changed in the meantime. Open Remove hidden data again.',
   'dialogs.removeMetadata.signed':
     'Diese PDF-Datei ist digital signiert. Beim Entfernen der Metadaten wird die gesamte Datei neu geschrieben, wodurch die Signaturen ungültig werden.',
   'dialogs.createId.title': 'Neue digitale ID',
@@ -692,6 +711,7 @@ export default {
   'forms.xfa.saveMessage':
     'Beim Speichern dieses PDFs können XFA-Formulardaten verloren gehen. Bewahren Sie vor dem Fortfahren eine Kopie der Originaldatei auf.',
   'forms.xfa.continueSave': 'Trotzdem speichern',
+  'protect.hiddenDataRemoved': 'Hidden data removed.',
   'protect.metadataRemoved': 'Dokumentmetadaten entfernt.',
   'protect.alreadyEncrypted':
     'Das Dokument ist bereits geschützt. Entfernen Sie zuerst den Schutz, um es zu ändern.',

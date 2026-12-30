@@ -136,6 +136,7 @@ export default {
   'ribbon.protect.password': 'encrypt, lock, secure, protect with password',
   'ribbon.protect.removeSecurity': 'decrypt, unlock, remove password',
   'ribbon.protect.removeMetadata': 'privacy, sanitize, scrub, clean properties',
+  'ribbon.protect.hiddenData': 'inspect document, sanitize, privacy, clean copy',
   'ribbon.protect.certify': 'digital signature, certificate, sign digitally',
   'ribbon.protect.validate': 'verify signatures, check signature',
   'ribbon.signatures.trustStore': 'root certificates, trusted ids, certificate store',

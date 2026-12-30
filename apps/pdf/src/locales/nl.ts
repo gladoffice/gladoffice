@@ -127,6 +127,7 @@ export default {
   'ribbon.protect.redactText': 'Tekst markeren',
   'ribbon.protect.redactArea': 'Gebied markeren',
   'ribbon.protect.applyRedactions': 'Toepassen',
+  'ribbon.protect.hiddenData': 'Remove hidden data',
   'ribbon.protect.removeMetadata': 'Metagegevens verwijderen',
   'ribbon.layout.insert': 'Invoegen',
   'ribbon.layout.delete': 'Verwijderen',
@@ -398,6 +399,24 @@ export default {
   'dialogs.applyRedactions.removed': 'Ook verwijderde formuliervelden en opmerkingen: {items}',
   'dialogs.applyRedactions.elsewhere': 'De weggelakte tekst staat nog in: {places}',
   'dialogs.applyRedactions.unsearched': 'Niet doorzocht: {places}',
+  'dialogs.hiddenData.found':
+    'The PDF is written anew with only what its pages show, its links and its bookmarks. This is removed:',
+  'dialogs.hiddenData.none':
+    'No hidden data was found. Remove still writes the file anew, without what earlier saves may have left in it.',
+  'dialogs.hiddenData.stays':
+    'What the pages draw stays, also text that does not show, such as recognized text, and cropped parts of pictures.',
+  'dialogs.hiddenData.forms': 'Form fields (their values stay on the pages)',
+  'dialogs.hiddenData.scripts': 'Scripts and actions',
+  'dialogs.hiddenData.tags': 'Tags for screen readers',
+  'dialogs.hiddenData.other': 'Other data',
+  'dialogs.hiddenData.signed':
+    'This PDF is digitally signed, and its signatures would no longer be valid. Use a copy without signatures.',
+  'dialogs.hiddenData.redactions':
+    'Apply the redactions first: the text under the marks would stay in the file.',
+  'dialogs.hiddenData.refused':
+    'This PDF cannot be written anew safely: it has hidden layers, an XFA form or something that cannot be read. Nothing was changed.',
+  'dialogs.hiddenData.changed':
+    'The document changed in the meantime. Open Remove hidden data again.',
   'dialogs.removeMetadata.signed':
     'Deze PDF is digitaal ondertekend. Bij het verwijderen van de metagegevens wordt het hele bestand herschreven, waardoor de handtekeningen ongeldig worden.',
   'dialogs.createId.title': 'Nieuw digitaal ID',
@@ -685,6 +704,7 @@ export default {
   'forms.xfa.saveMessage':
     'Bij het opslaan van dit PDF-bestand kunnen XFA-formuliergegevens verloren gaan. Bewaar een kopie van het oorspronkelijke bestand voordat u doorgaat.',
   'forms.xfa.continueSave': 'Toch opslaan',
+  'protect.hiddenDataRemoved': 'Hidden data removed.',
   'protect.metadataRemoved': 'Metagegevens van het document verwijderd.',
   'protect.alreadyEncrypted':
     'Het document is al beveiligd. Verwijder eerst de beveiliging om het te wijzigen.',

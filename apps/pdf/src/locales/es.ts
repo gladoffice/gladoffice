@@ -126,6 +126,7 @@ export default {
   'ribbon.protect.redactText': 'Marcar texto',
   'ribbon.protect.redactArea': 'Marcar área',
   'ribbon.protect.applyRedactions': 'Aplicar',
+  'ribbon.protect.hiddenData': 'Remove hidden data',
   'ribbon.protect.removeMetadata': 'Quitar metadatos',
   'ribbon.layout.insert': 'Insertar',
   'ribbon.layout.delete': 'Eliminar',
@@ -398,6 +399,24 @@ export default {
     'También se eliminaron campos de formulario y comentarios: {items}',
   'dialogs.applyRedactions.elsewhere': 'El texto censurado sigue estando en: {places}',
   'dialogs.applyRedactions.unsearched': 'No se buscó en: {places}',
+  'dialogs.hiddenData.found':
+    'The PDF is written anew with only what its pages show, its links and its bookmarks. This is removed:',
+  'dialogs.hiddenData.none':
+    'No hidden data was found. Remove still writes the file anew, without what earlier saves may have left in it.',
+  'dialogs.hiddenData.stays':
+    'What the pages draw stays, also text that does not show, such as recognized text, and cropped parts of pictures.',
+  'dialogs.hiddenData.forms': 'Form fields (their values stay on the pages)',
+  'dialogs.hiddenData.scripts': 'Scripts and actions',
+  'dialogs.hiddenData.tags': 'Tags for screen readers',
+  'dialogs.hiddenData.other': 'Other data',
+  'dialogs.hiddenData.signed':
+    'This PDF is digitally signed, and its signatures would no longer be valid. Use a copy without signatures.',
+  'dialogs.hiddenData.redactions':
+    'Apply the redactions first: the text under the marks would stay in the file.',
+  'dialogs.hiddenData.refused':
+    'This PDF cannot be written anew safely: it has hidden layers, an XFA form or something that cannot be read. Nothing was changed.',
+  'dialogs.hiddenData.changed':
+    'The document changed in the meantime. Open Remove hidden data again.',
   'dialogs.removeMetadata.signed':
     'Este PDF tiene firma digital. Al quitar los metadatos, se reescribe todo el archivo y se invalidan sus firmas.',
   'dialogs.createId.title': 'Nuevo ID digital',
@@ -678,6 +697,7 @@ export default {
   'forms.xfa.saveMessage':
     'Guardar este PDF puede causar la pérdida de datos del formulario XFA. Conserva una copia del archivo original antes de continuar.',
   'forms.xfa.continueSave': 'Guardar de todos modos',
+  'protect.hiddenDataRemoved': 'Hidden data removed.',
   'protect.metadataRemoved': 'Se quitaron los metadatos del documento.',
   'protect.alreadyEncrypted':
     'El documento ya está protegido. Quita primero la seguridad para cambiarla.',

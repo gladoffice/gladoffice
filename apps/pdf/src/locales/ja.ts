@@ -127,6 +127,7 @@ export default {
   'ribbon.protect.redactText': 'テキストをマーク',
   'ribbon.protect.redactArea': '領域をマーク',
   'ribbon.protect.applyRedactions': '適用',
+  'ribbon.protect.hiddenData': 'Remove hidden data',
   'ribbon.protect.removeMetadata': 'メタデータを削除',
   'ribbon.layout.insert': '挿入',
   'ribbon.layout.delete': '削除',
@@ -396,6 +397,24 @@ export default {
   'dialogs.applyRedactions.removed': 'フォームフィールドとコメントも削除しました：{items}',
   'dialogs.applyRedactions.elsewhere': '墨消ししたテキストは次の場所に残っています：{places}',
   'dialogs.applyRedactions.unsearched': '検索していない場所：{places}',
+  'dialogs.hiddenData.found':
+    'The PDF is written anew with only what its pages show, its links and its bookmarks. This is removed:',
+  'dialogs.hiddenData.none':
+    'No hidden data was found. Remove still writes the file anew, without what earlier saves may have left in it.',
+  'dialogs.hiddenData.stays':
+    'What the pages draw stays, also text that does not show, such as recognized text, and cropped parts of pictures.',
+  'dialogs.hiddenData.forms': 'Form fields (their values stay on the pages)',
+  'dialogs.hiddenData.scripts': 'Scripts and actions',
+  'dialogs.hiddenData.tags': 'Tags for screen readers',
+  'dialogs.hiddenData.other': 'Other data',
+  'dialogs.hiddenData.signed':
+    'This PDF is digitally signed, and its signatures would no longer be valid. Use a copy without signatures.',
+  'dialogs.hiddenData.redactions':
+    'Apply the redactions first: the text under the marks would stay in the file.',
+  'dialogs.hiddenData.refused':
+    'This PDF cannot be written anew safely: it has hidden layers, an XFA form or something that cannot be read. Nothing was changed.',
+  'dialogs.hiddenData.changed':
+    'The document changed in the meantime. Open Remove hidden data again.',
   'dialogs.removeMetadata.signed':
     'このPDFには電子署名が付いています。メタデータを削除するとファイル全体が書き換えられるため、署名が無効になります。',
   'dialogs.createId.title': '新しい電子ID',
@@ -676,6 +695,7 @@ export default {
   'forms.xfa.saveMessage':
     'このPDFを保存すると、XFAフォームのデータが失われる可能性があります。続行する前に元のファイルのコピーを残してください。',
   'forms.xfa.continueSave': 'そのまま保存',
+  'protect.hiddenDataRemoved': 'Hidden data removed.',
   'protect.metadataRemoved': 'ドキュメントのメタデータを削除しました。',
   'protect.alreadyEncrypted':
     'このドキュメントはすでに保護されています。変更するには、先にセキュリティを解除してください。',

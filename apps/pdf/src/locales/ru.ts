@@ -127,6 +127,7 @@ export default {
   'ribbon.protect.redactText': 'Пометить текст',
   'ribbon.protect.redactArea': 'Пометить область',
   'ribbon.protect.applyRedactions': 'Применить',
+  'ribbon.protect.hiddenData': 'Remove hidden data',
   'ribbon.protect.removeMetadata': 'Удалить метаданные',
   'ribbon.layout.insert': 'Вставить',
   'ribbon.layout.delete': 'Удалить',
@@ -394,6 +395,24 @@ export default {
   'dialogs.applyRedactions.removed': 'Также удалены поля форм и комментарии: {items}',
   'dialogs.applyRedactions.elsewhere': 'Скрытый текст всё ещё есть здесь: {places}',
   'dialogs.applyRedactions.unsearched': 'Поиск не выполнялся здесь: {places}',
+  'dialogs.hiddenData.found':
+    'The PDF is written anew with only what its pages show, its links and its bookmarks. This is removed:',
+  'dialogs.hiddenData.none':
+    'No hidden data was found. Remove still writes the file anew, without what earlier saves may have left in it.',
+  'dialogs.hiddenData.stays':
+    'What the pages draw stays, also text that does not show, such as recognized text, and cropped parts of pictures.',
+  'dialogs.hiddenData.forms': 'Form fields (their values stay on the pages)',
+  'dialogs.hiddenData.scripts': 'Scripts and actions',
+  'dialogs.hiddenData.tags': 'Tags for screen readers',
+  'dialogs.hiddenData.other': 'Other data',
+  'dialogs.hiddenData.signed':
+    'This PDF is digitally signed, and its signatures would no longer be valid. Use a copy without signatures.',
+  'dialogs.hiddenData.redactions':
+    'Apply the redactions first: the text under the marks would stay in the file.',
+  'dialogs.hiddenData.refused':
+    'This PDF cannot be written anew safely: it has hidden layers, an XFA form or something that cannot be read. Nothing was changed.',
+  'dialogs.hiddenData.changed':
+    'The document changed in the meantime. Open Remove hidden data again.',
   'dialogs.removeMetadata.signed':
     'В этом PDF есть цифровая подпись. При удалении метаданных весь файл будет перезаписан, и его подписи станут недействительными.',
   'dialogs.createId.title': 'Новый цифровой ID',
@@ -677,6 +696,7 @@ export default {
   'forms.xfa.saveMessage':
     'При сохранении этого PDF данные формы XFA могут быть потеряны. Перед продолжением сохраните копию исходного файла.',
   'forms.xfa.continueSave': 'Всё равно сохранить',
+  'protect.hiddenDataRemoved': 'Hidden data removed.',
   'protect.metadataRemoved': 'Метаданные документа удалены.',
   'protect.alreadyEncrypted': 'Документ уже защищён. Сначала снимите защиту, чтобы изменить её.',
   'protect.signHint': 'Выделите рамку для видимой подписи или щёлкните страницу для невидимой.',

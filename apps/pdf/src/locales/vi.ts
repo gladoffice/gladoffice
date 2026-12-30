@@ -126,6 +126,7 @@ export default {
   'ribbon.protect.redactText': 'Đánh dấu văn bản',
   'ribbon.protect.redactArea': 'Đánh dấu vùng',
   'ribbon.protect.applyRedactions': 'Áp dụng',
+  'ribbon.protect.hiddenData': 'Remove hidden data',
   'ribbon.protect.removeMetadata': 'Xóa siêu dữ liệu',
   'ribbon.layout.insert': 'Chèn',
   'ribbon.layout.delete': 'Xóa',
@@ -392,6 +393,24 @@ export default {
   'dialogs.applyRedactions.removed': 'Các trường biểu mẫu và nhận xét cũng đã bị xóa: {items}',
   'dialogs.applyRedactions.elsewhere': 'Văn bản đã che giấu vẫn còn trong: {places}',
   'dialogs.applyRedactions.unsearched': 'Chưa được tìm kiếm: {places}',
+  'dialogs.hiddenData.found':
+    'The PDF is written anew with only what its pages show, its links and its bookmarks. This is removed:',
+  'dialogs.hiddenData.none':
+    'No hidden data was found. Remove still writes the file anew, without what earlier saves may have left in it.',
+  'dialogs.hiddenData.stays':
+    'What the pages draw stays, also text that does not show, such as recognized text, and cropped parts of pictures.',
+  'dialogs.hiddenData.forms': 'Form fields (their values stay on the pages)',
+  'dialogs.hiddenData.scripts': 'Scripts and actions',
+  'dialogs.hiddenData.tags': 'Tags for screen readers',
+  'dialogs.hiddenData.other': 'Other data',
+  'dialogs.hiddenData.signed':
+    'This PDF is digitally signed, and its signatures would no longer be valid. Use a copy without signatures.',
+  'dialogs.hiddenData.redactions':
+    'Apply the redactions first: the text under the marks would stay in the file.',
+  'dialogs.hiddenData.refused':
+    'This PDF cannot be written anew safely: it has hidden layers, an XFA form or something that cannot be read. Nothing was changed.',
+  'dialogs.hiddenData.changed':
+    'The document changed in the meantime. Open Remove hidden data again.',
   'dialogs.removeMetadata.signed':
     'Tệp PDF này đã được ký số. Việc xóa siêu dữ liệu sẽ ghi lại toàn bộ tệp, khiến các chữ ký không còn hợp lệ.',
   'dialogs.createId.title': 'ID số mới',
@@ -668,6 +687,7 @@ export default {
   'forms.xfa.saveMessage':
     'Việc lưu PDF này có thể làm mất dữ liệu biểu mẫu XFA. Hãy giữ một bản sao của tệp gốc trước khi tiếp tục.',
   'forms.xfa.continueSave': 'Vẫn lưu',
+  'protect.hiddenDataRemoved': 'Hidden data removed.',
   'protect.metadataRemoved': 'Đã xóa siêu dữ liệu tài liệu.',
   'protect.alreadyEncrypted': 'Tài liệu đã được bảo vệ. Hãy gỡ bảo mật trước để thay đổi.',
   'protect.signHint':

@@ -783,6 +783,17 @@ command line (pdf-agent.md).
   under Remove document metadata while it is ticked; the assistant's and the command
   line's `pdf_metadata_remove`, and `pdf_compress` with `removeMetadata`, refuse a signed
   source, as redaction does there.
+- **Remove hidden data** (Protect, `cleanPdf`, the same as `clean --remove all` of the command line;
+  pdf-agent.md, Hidden data) lists by kind what a clean copy of the document as it is now leaves out,
+  and Remove puts that copy in its place as one undoable step. Nothing can be chosen, as the file is
+  written anew as a whole. The clean copy is made while the list is read, in the PDFium worker, with
+  Cancel. The dialog refuses a signed PDF, one with redactions that are not applied, and
+  one that cannot be written anew safely, and says why; for a protected one the command is off. A
+  change made meanwhile (by the assistant) is never replaced: the dialog asks to look again. Tests
+  (`apps/pdf/tests/app/hidden-data.test.ts`): `Remove hidden data lists what the file holds, removes
+it in one step and undo brings it back`, `Remove hidden data says why it refuses`, `Remove
+hidden data never replaces a change made since the list was read`, `a large file is cleaned in the
+PDFium worker, and Cancel closes the dialog`.
 - **Compress** (`compressDocument`) redraws each picture above the preset's resolution, measured
   along the picture's own sides, as a smaller JPEG. A picture with transparency and a 1-bit one (a
   black and white scan, a stencil that takes a colour) stay as they are, as does one whose JPEG
