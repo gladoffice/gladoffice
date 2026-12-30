@@ -1422,7 +1422,8 @@ page, the CLI and MCP only call it.
   no such target, an animated picture (a step would keep one frame), `image-compress` where the written format has
   no quality.
 - **No loss for nothing.** A picture no step changes keeps its bytes, and `image-compress` never
-  gives a larger file than it was given.
+  gives a larger file than it was given. What else the written format cannot keep (a TIFF's other
+  pages, a PSD's effects) is said in the notes. A TIFF to clean is always written anew.
 - **The watermark is a layer**: a text stays a text layer; a logo is a picture layer; `tile` is
   one picture layer of the turned mark repeated in staggered rows. `.gladimage` and PSD keep it, other formats show it burnt in.
 - **The page.** "Use a recipe" is the third choice under Convert to. Its part loads when chosen: the saved recipes, the name, the steps (add, remove, Move up,
@@ -1436,7 +1437,7 @@ page, the CLI and MCP only call it.
 - **Cancel** ends as 10.3 says; it also stops text recognition at once. Pages that could not be
   read are named (`pages_not_read`).
 - **CLI and MCP.** `gladoffice convert <files> --recipe <file> --out <folder>` (MCP
-  `recipe`); each output's format comes from the recipe, so `--to` is refused with it. Inputs are never written over. Without files,
+  `recipe`); each output's format comes from the recipe, so `--to` is refused with it. Neither an input nor the recipe is ever written over. Without files,
   `--recipe <file>` checks the recipe and prints its steps.
 - **Left out**, as they need engine work: a logo, a position or tiles in the PDF watermark;
   steps for Office files; steps after an export.

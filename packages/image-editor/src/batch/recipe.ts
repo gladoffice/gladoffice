@@ -119,31 +119,31 @@ async function watermark(doc: PictureDoc, options: RecipeOptions, env: RecipeEnv
 }
 
 /**
- * A picture no step draws on and that stays in its format `ext`, without its pixels being written
- * anew: a JPEG would lose quality for nothing. Undefined where that cannot be.
+ * The bytes of a picture that no step changed and that stays in its format `ext`: writing its
+ * pixels anew would lose quality for nothing. Undefined where its metadata cannot be cut that way:
+ * a TIFF keeps its Artist and description tags (`stripTiffMetadata`).
  */
-export function keptBytes(
-  source: Uint8Array,
-  ext: string,
-  steps: readonly RecipeStep[],
-): Uint8Array | undefined {
-  const has = (...names: RecipeStep['step'][]) => steps.some(({ step }) => names.includes(step))
-  if (has('image-resize', 'image-watermark')) return undefined
-  if (!has('image-clean')) return source
-  return /^(?:png|jpe?g|webp|gif|tiff?)$/.test(ext) ? stripPictureMetadata(source) : undefined
+export function keptBytes(source: Uint8Array, ext: string, clean: boolean): Uint8Array | undefined {
+  if (!clean) return source
+  return /^(?:png|jpe?g|webp|gif)$/.test(ext) ? stripPictureMetadata(source) : undefined
 }
 
-/** the recipe's resize and watermark steps on `doc`; the others say how its file is written */
+/** the recipe's resize and watermark steps on `doc`, and whether they changed it */
 export async function applyPictureSteps(
   doc: PictureDoc,
   steps: readonly RecipeStep[],
   env: RecipeEnv,
-): Promise<void> {
+): Promise<boolean> {
+  let changed = false
   for (const { step, options } of steps)
-    if (step === 'image-watermark') await watermark(doc, options, env)
-    else if (step === 'image-resize') {
+    if (step === 'image-watermark') {
+      await watermark(doc, options, env)
+      changed = true
+    } else if (step === 'image-resize') {
       const { width, height } = plannedSize(doc.width, doc.height, options as unknown as Resize)
-      if (width !== doc.width || height !== doc.height)
-        await apply(doc, [{ op: 'imageSize', width, height }])
+      if (width === doc.width && height === doc.height) continue
+      await apply(doc, [{ op: 'imageSize', width, height }])
+      changed = true
     }
+  return changed
 }

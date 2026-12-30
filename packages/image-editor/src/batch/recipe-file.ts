@@ -7,6 +7,7 @@ import { stepOption, type RecipeStep } from '@gladoffice/platform/recipes'
 import { isAnimation } from '../animation/frames'
 import { decode, QUALITY_START, saveBytes, typeFor } from '../codec'
 import { docFrom } from '../doc'
+import { lossText } from '../formats/loss-text'
 import { losslessWebp } from '../formats/losses'
 import { install } from '../layers/model'
 import { commitText } from '../text/commit'
@@ -20,23 +21,25 @@ export async function runPictureSteps(
   ext: string,
   /** the page's language, and what an animated picture is refused with: a step would keep one frame */
   { lang, animated }: { lang: string; animated: string },
-): Promise<Omit<BatchFile, 'name'>> {
+): Promise<Omit<BatchFile, 'name'> & { notes?: string[] }> {
   const bytes = new Uint8Array(await file.arrayBuffer())
   const type = typeFor(`.${ext}`)
   const clean = steps.some(({ step }) => step === 'image-clean')
   const opened = await decode(file, { bytes }).catch(async (error: unknown) => {
     throw new Error((await pictureReasons(lang))(error))
   })
-  if (isAnimation(opened.layers ?? [])) throw new Error(animated)
-  const asked = stepOption(steps, 'image-compress', 'quality') as number | undefined
-  const kept = opened.type === type ? keptBytes(bytes, ext, steps) : undefined
-  if (kept && asked === undefined) return { bytes: kept, mimeType: type }
+  const { loses = [], undrawn = [] } = opened
+  // an animated AVIF opens as its first picture
+  if (isAnimation(opened.layers ?? []) || loses.includes('frames')) throw new Error(animated)
   const doc = docFrom(opened, 'Background')
   if (doc.advanced) install(doc)
-  await applyPictureSteps(doc, steps, {
+  const changed = await applyPictureSteps(doc, steps, {
     text: (target, spec) => commitText({ doc: target }, spec),
     logo: async (url) => (await decode(url)).pixels,
   })
+  const asked = stepOption(steps, 'image-compress', 'quality') as number | undefined
+  const kept = !changed && opened.type === type ? keptBytes(bytes, ext, clean) : undefined
+  if (kept && asked === undefined) return { bytes: kept, mimeType: type }
   if (clean) delete doc.info
   const quality = asked ?? QUALITY_START[type]
   const options =
@@ -47,5 +50,13 @@ export async function runPictureSteps(
         : { quality }
   const made = await saveBytes(doc, type, options, clean ? undefined : bytes)
   // compressing never makes a file larger
-  return { bytes: kept && kept.length <= made.length ? kept : made, mimeType: type }
+  if (kept && kept.length <= made.length) return { bytes: kept, mimeType: type }
+  const left = loses.filter((loss) => !(clean && loss === 'metadata'))
+  const note = await lossText(
+    left,
+    type === 'image/vnd.adobe.photoshop' ? [] : undrawn,
+    lang,
+    false,
+  )
+  return { bytes: made, mimeType: type, notes: note ? [note] : [] }
 }

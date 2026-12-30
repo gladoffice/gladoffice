@@ -205,6 +205,12 @@ async function batch(
       .filter((input) => sameFile(dirname(input), outDir))
       .map((input) => basename(input).toLowerCase()),
   )
+  // nor over one through a link in the out folder, nor over the recipe
+  const sources = [...inputs, ...(recipe ? [resolve(ctx.cwd, flagString(args, 'recipe')!)] : [])]
+  const isTaken = (name: string) =>
+    taken.has(name.toLowerCase()) ||
+    (existsSync(join(outDir, name)) &&
+      sources.some((source) => sameFile(source, join(outDir, name))))
   const planned = inputs.map((input) => {
     const made = recipe && recipeFormat(recipe.steps, input)
     if (made && 'skip' in made) return { input, skip: made.skip }
@@ -219,7 +225,7 @@ async function batch(
       }
     const stem = basename(input, extname(input))
     let name = `${stem}.${to}`
-    for (let n = 2; taken.has(name.toLowerCase()); n++) name = `${stem}-${n}.${to}`
+    for (let n = 2; isTaken(name); n++) name = `${stem}-${n}.${to}`
     taken.add(name.toLowerCase())
     return { input, to, out: join(outDir, name) }
   })

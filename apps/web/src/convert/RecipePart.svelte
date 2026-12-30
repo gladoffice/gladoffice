@@ -188,7 +188,10 @@
   function recipe(): Recipe | undefined {
     message = ''
     try {
-      return checkRecipe({ version: RECIPE_VERSION, name: name.trim() || w('recipe'), steps })
+      // read back as its file will be, so one too large with its logos is refused here
+      return readRecipe(
+        recipeText({ version: RECIPE_VERSION, name: name.trim() || w('recipe'), steps }),
+      )
     } catch (error) {
       say(error)
       return undefined

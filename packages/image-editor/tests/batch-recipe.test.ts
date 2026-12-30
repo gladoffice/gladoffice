@@ -3,7 +3,7 @@
 // command line's tests run them on real files with drawn text.
 import { expect, it } from 'vitest'
 import { completeStep } from '@gladoffice/platform/recipes'
-import { applyPictureSteps, type RecipeEnv } from '../src/batch/recipe'
+import { applyPictureSteps, keptBytes, type RecipeEnv } from '../src/batch/recipe'
 import { PictureDoc } from '../src/doc'
 import { contentBounds } from '../src/outside'
 import { blank } from '../src/pixels'
@@ -86,4 +86,14 @@ it('a watermark after a resize is sized for the new picture', async () => {
   expect(y1 - y0).toBeGreaterThan(x1 - x0)
   expect(y1).toBeLessThanOrEqual(100)
   expect(x1).toBeLessThanOrEqual(200)
+})
+
+it('a picture no step changes keeps its bytes, but a TIFF to clean is written anew', async () => {
+  const fit = completeStep('image-resize', { mode: 'fit', width: 1920, height: 1080 })
+  expect(await applyPictureSteps(picture(), [fit], env)).toBe(false)
+  const half = completeStep('image-resize', { mode: 'percent', percent: 50 })
+  expect(await applyPictureSteps(picture(), [half], env)).toBe(true)
+  const bytes = new Uint8Array([1, 2, 3])
+  expect(keptBytes(bytes, 'jpg', false)).toBe(bytes)
+  expect(keptBytes(bytes, 'tif', true)).toBeUndefined()
 })

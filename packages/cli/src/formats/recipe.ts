@@ -142,15 +142,15 @@ async function pictureSteps(
   const clean = steps.some(({ step }) => step === 'image-clean')
   const quality = stepOption(steps, 'image-compress', 'quality')
   const { applyPictureSteps, keptBytes } = await import('@gladoffice/image-editor/batch/recipe')
-  const kept = picture.format === target ? keptBytes(source, ext, steps) : undefined
-  if (kept && quality === undefined) return kept
-  await applyPictureSteps(doc, steps, {
+  const changed = await applyPictureSteps(doc, steps, {
     text: async (picture, spec) => (await import('./image-text')).headlessText(picture, spec),
     logo: async (url) => (await loadPicture('logo', browser, ctx, dataUrlBytes(url))).doc.flatten(),
   })
+  const kept = !changed && picture.format === target ? keptBytes(source, ext, clean) : undefined
+  if (kept && quality === undefined) return kept
   if (clean) delete doc.info
   warnLosses(ctx, input, target === 'psd' ? picture.loses : [...picture.loses, ...picture.undrawn])
-  const flags = quality === undefined ? {} : { quality: String(quality) }
+  const flags: ParsedArgs['flags'] = quality === undefined ? {} : { quality: String(quality) }
   const made = await encodePicture(
     doc,
     target,

@@ -105,11 +105,10 @@ export const optionRules = (step: StepName): Rules => RECIPE_STEPS[step].options
 
 /** why a recipe is refused; the page words the first three itself, `invalid` names the fault */
 export class RecipeError extends Error {
-  constructor(
-    readonly code: 'damaged' | 'too-large' | 'newer' | 'invalid',
-    message: string,
-  ) {
+  readonly code: 'damaged' | 'too-large' | 'newer' | 'invalid'
+  constructor(code: RecipeError['code'], message: string) {
     super(message)
+    this.code = code
   }
 }
 const invalid = (message: string) => new RecipeError('invalid', message)

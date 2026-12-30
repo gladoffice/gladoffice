@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // `gladoffice convert --recipe` (docs/spec/conversions.md, 10.9).
-import { copyFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  copyFileSync,
+  existsSync,
+  linkSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs'
 import { join, resolve } from 'node:path'
 import { PNG } from 'pngjs'
 import { describe, expect, it } from 'vitest'
@@ -127,6 +135,26 @@ describe('convert --recipe', () => {
     expect((await convert(dir, ['scan.pdf'], text)).code).toBe(0)
     expect(readFileSync(join(dir, 'out/scan.txt'), 'utf8').toLowerCase()).toContain('invoice')
   }, 180_000)
+
+  it('--force writes over neither the recipe nor an input behind a link', async () => {
+    const dir = tempDir()
+    const path = recipe(dir, ['export', { to: 'json' }])
+    const before = readFileSync(path)
+    writeFileSync(join(dir, 'my.recipe.csv'), 'a,b\n1,2\n')
+    const args = ['convert', 'my.recipe.csv', '--recipe', path, '--out', '.', '--force']
+    expect((await run(args, { cwd: dir })).code).toBe(0)
+    expect(readFileSync(path).equals(before)).toBe(true)
+    expect(existsSync(join(dir, 'my.recipe-2.json'))).toBe(true)
+
+    const photo = png(40, 40)
+    writeFileSync(join(dir, 'a.png'), photo)
+    mkdirSync(join(dir, 'out'))
+    linkSync(join(dir, 'a.png'), join(dir, 'out/a.png'))
+    const half = recipe(dir, ['image-resize', { mode: 'percent', percent: 50 }])
+    const linked = ['convert', 'a.png', '--recipe', half, '--out', 'out', '--force']
+    expect((await run(linked, { cwd: dir })).code).toBe(0)
+    expect(readFileSync(join(dir, 'a.png')).equals(photo)).toBe(true)
+  }, 60_000)
 
   it('a recipe of an export alone takes any file', async () => {
     const dir = tempDir()
