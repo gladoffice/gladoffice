@@ -25,6 +25,20 @@ vi.mock('../src/formats/run', () => ({
 const white = [255, 255, 255, 255]
 const black = [0, 0, 0, 255]
 
+// a two-page PDF of red pages, without PDFium
+vi.mock('../src/formats/pdf-page', () => ({
+  openPdf: async () => ({
+    count: 2,
+    render: () => solid(20, 20, [255, 0, 0, 255]),
+    close: closePdf,
+  }),
+}))
+const closePdf = vi.hoisted(() => vi.fn())
+const removeBackground = vi.hoisted(() =>
+  vi.fn<(options: { signal: AbortSignal }) => Promise<null>>(),
+)
+vi.mock('@gladoffice/cutout', () => ({ openRemoveBackground: removeBackground }))
+
 /** the tabs close before the browser's stand-ins go: a closing dialog draws once more */
 const tabs: EditorHandle[] = []
 beforeEach(stubBrowser)
@@ -228,9 +242,51 @@ it('Layer via Copy after a pending crop copies the cropped canvas', async () => 
   expect(tab.$('[data-pe-history-step="2"]')).not.toBeNull()
 })
 
-// the Save waits until the dialog, which holds the turn, is answered
-it.todo("a Save asked for over Remove Background's open dialog cancels it and saves")
-it.todo('a Save waiting behind an import cancels the page chooser it opens')
+it("a Save asked for over Remove Background's open dialog cancels it and saves", async () => {
+  const cancelled = vi.fn()
+  removeBackground.mockImplementation(
+    ({ signal }) =>
+      new Promise((resolve) =>
+        signal.addEventListener('abort', () => (cancelled(), resolve(null)), { once: true }),
+      ),
+  )
+  vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done) => done(new Blob()))
+  const tab = await openTab()
+  await press('Backspace', { altKey: true })
+  await clickMenu(tab.$, 'image')
+  await fireEvent.click(await found(tab.$, '[data-pe-remove-background]'))
+  await vi.waitFor(() => expect(removeBackground).toHaveBeenCalled())
+  expect(at(await saved(tab), 20, 15)).toEqual(black)
+  expect(cancelled).toHaveBeenCalled()
+})
+
+/** the two-page PDF added as a layer: dropped under a picture's type, as Add picture's file chooser is the browser's */
+const dropPdf = ({ $ }: Tab) => {
+  const file = new File(['%PDF-1.4'], 'two.pdf', { type: 'image/png' })
+  const event = new Event('drop', { bubbles: true, cancelable: true })
+  Object.defineProperty(event, 'dataTransfer', {
+    value: { files: [file], types: ['Files'], items: [{ kind: 'file', type: file.type }] },
+  })
+  $('[data-pe-canvas]')!.dispatchEvent(event)
+}
+
+it('a Save waiting behind an import cancels the page chooser it opens', async () => {
+  const tab = await openTab()
+  await press('Backspace', { altKey: true })
+  dropPdf(tab)
+  expect(at(await saved(tab), 20, 15)).toEqual(black)
+  expect(closePdf).toHaveBeenCalled()
+  expect(tab.$('[data-pe-pdf-page]')).toBeNull()
+})
+
+it('bytes for elsewhere wait for the page chooser an import opens', async () => {
+  const tab = await openTab()
+  dropPdf(tab)
+  const copy = tab.handle.save({ copy: true, agent: true })
+  await fireEvent.click(await found(tab.$, '[data-pe-pdf-page-ok]'))
+  expect(at(decodeTga((await copy).bytes), 20, 15)).toEqual([255, 0, 0, 255])
+})
+
 /** the start card's Start drawing at 30 × 20 */
 async function startDrawing({ $ }: Tab) {
   await fireEvent.input(await found($, '[data-pe-start-width]'), { target: { value: '30' } })
@@ -243,6 +299,24 @@ it('Start drawing on a picture no file holds is no change', async () => {
   await startDrawing(tab)
   await nextPaint()
   expect(tab.onEdit).not.toHaveBeenCalled()
+})
+
+it('a copy of a picture no file holds leaves Start drawing no change', async () => {
+  const tab = await openTab(undefined, false)
+  await tab.handle.save({ format: 'tga', copy: true, agent: true })
+  await startDrawing(tab)
+  await nextPaint()
+  expect(tab.onEdit).not.toHaveBeenCalled()
+})
+
+it('a copy taken before Start drawing never marks the new canvas saved', async () => {
+  const tab = await openTab(undefined, false)
+  const copy = await tab.handle.save({ format: 'tga', copy: true, agent: true })
+  await startDrawing(tab)
+  await nextPaint()
+  tab.handle.saved!(copy, copy.rev)
+  await vi.waitFor(() => expect(tab.onEdit.mock.lastCall?.[0]).toBeGreaterThan(copy.rev!))
+  expect((await saved(tab)).width).toBe(30)
 })
 
 it('a Save after Start drawing writes the new canvas, not the one saved before', async () => {

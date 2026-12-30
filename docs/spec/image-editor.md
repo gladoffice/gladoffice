@@ -79,7 +79,10 @@ hint and no way to choose its size.
   blank picture that size and background, hides the card and gives the picture the focus; it is the creation of the
   picture, not an edit, so it records no undo step and the tab stays clean, unless a Save has already read the
   blank picture: then the new one is a change from that file (`tests/save-races.test.ts`:
-  `a Save after Start drawing writes the new canvas, not the one saved before`). The card goes
+  `a Save after Start drawing writes the new canvas, not the one saved before`). A copy of it
+  (an agent's delivery) is no such file, until the agent marks the tab saved with it (`a copy
+of a picture no file holds leaves Start drawing no change`, `a copy taken before Start
+drawing never marks the new canvas saved`). The card goes
   for good at the first edit of any kind (a stroke, a paste, a library picture, an AI op),
   at the first press on the canvas, and when Open image is chosen; Image library only asks
   the shell, so leaving the library without a choice leaves the card (a choice replaces the
@@ -4191,7 +4194,10 @@ one chunk on use; the worker side stays out`.
       A Save or Save As that writes the tab's file first cancels an open dialog, so no
       preview (Layer Style, an adjustment) is ever written; one still open at the Save's turn
       (kept by an agent's batch it waited for, or opened by the command before it) is
-      cancelled there, and the Save takes the next turn. A capture of bytes for elsewhere
+      cancelled there, and the Save takes the next turn. A dialog whose answer the turn before
+      the Save waits for (a PDF page chooser, Remove Background, Smart Upscale, Denoise,
+      Colorize) is cancelled too, open already or opened while the Save waits: the Save never
+      waits for an answer, and the picture stays as it was. A capture of bytes for elsewhere
       (an agent's delivery or export, Duplicate, Hidden data) leaves the user's dialog alone
       and answers "not ready" while one is open, or once its turn comes while the preview of
       Layer Style or an adjustment layer is in the document; a recovery copy waits as before. A command requested while a dialog holds the
@@ -4299,7 +4305,7 @@ bytes are made, is kept and is in the next copy only`). The cost is the layers' 
       - `two queued Move arrows move the selection twice`
       - `a saved file the editor did not capture marks nothing saved`
       - `Save never writes the preview of an open Layer Style`
-      - in `tests/save-races.test.ts`: `a Save requested while an agent batch holds the editor never writes the Layer Style preview`, `a Save asked for while a new adjustment layer's dialog loads never writes its preview`, `a recovery copy waits while a dialog's preview is on the picture`
+      - in `tests/save-races.test.ts`: `a Save requested while an agent batch holds the editor never writes the Layer Style preview`, `a Save asked for while a new adjustment layer's dialog loads never writes its preview`, `a recovery copy waits while a dialog's preview is on the picture`, `a Save asked for over Remove Background's open dialog cancels it and saves`, `a Save waiting behind an import cancels the page chooser it opens`, `bytes for elsewhere wait for the page chooser an import opens`
       - `Save As never writes the preview of the Layer Style its options dismiss`
       - `Recognize Text applies a visible Free Transform as its own step first`
       - `cancelling a new adjustment layer after another step removes only that layer`

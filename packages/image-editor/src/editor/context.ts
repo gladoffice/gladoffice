@@ -68,6 +68,7 @@ export function makeContext(ed: EditorState): ToolContext {
       const request = {
         component: component as unknown as DialogComponent,
         holdsTurn: ed.queue.running,
+        awaited: options?.awaited,
         props: typeof props === 'function' ? props() : props,
         replaced: () => {
           signal?.removeEventListener('abort', cancel)
