@@ -66,6 +66,7 @@
 
 ### Added
 
+- The npm package has the template and music libraries: `design search`, a library id in `--template`, `music search` and `music open` (MCP `design_templates`, `music_library_search`, `music_library_open`, now listed) download what they need from GladOffice's own sites and keep it for offline use. `GLADOFFICE_LIBRARY_SITE=off` allows no download.
 - `convert talk.glad --to mp4 --recording` (`webm` too; MCP `recording`) writes the talk recorded while presenting as a video: its voice, the slides and the builds when they were clicked. `design read` shows `recording: {duration, slides}`, and the op `removeRecording` deletes it.
 - `svg apply` (MCP `svg_apply`): `autoRig` gives a drawn person whose layers are named for the standard rig its bones, IK and motions; `svg read` hints at it when the names fit.
 - `svg apply` (MCP `svg_apply`): `setKeys` keys a bone's `scaleX`, its stretch along its own axis; `svg read --time` lists it.

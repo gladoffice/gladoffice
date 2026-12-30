@@ -18,6 +18,7 @@ import {
   DESIGN_CHECKS,
   designFromTemplate,
   loadTemplate,
+  withPictures,
   parseDesign,
   readDesignFile,
   saveDesign,
@@ -543,12 +544,7 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
   let doc: ArtboardDocument
   const detail: Record<string, unknown> = stylePrompt === undefined ? {} : { style, stylePrompt }
   if (template !== undefined) {
-    const t = loadTemplate(
-      template,
-      (p) => resolveInput(p, ctx),
-      (p) => assertAllowed(p, ctx.env, 'read'),
-      ctx.warn,
-    )
+    const t = await withPictures(await templateOf(template, ctx), ctx.env)
     const made = designFromTemplate(t)
     doc = made.doc
     if (name) doc.name = name
@@ -597,17 +593,19 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
   }
 }
 
+const templateOf = (spec: string, ctx: CommandContext) =>
+  loadTemplate(
+    spec,
+    ctx.env,
+    (p) => resolveInput(p, ctx),
+    (p) => assertAllowed(p, ctx.env, 'read'),
+    ctx.warn,
+  )
+
 /** `--template <id|file.json>` for apply-template and write */
-function templateFlag(args: ParsedArgs, ctx: CommandContext) {
+async function templateFlag(args: ParsedArgs, ctx: CommandContext) {
   const spec = flagString(args, 'template')
-  return spec === undefined
-    ? undefined
-    : loadTemplate(
-        spec,
-        (p) => resolveInput(p, ctx),
-        (p) => assertAllowed(p, ctx.env, 'read'),
-        ctx.warn,
-      )
+  return spec === undefined ? undefined : withPictures(await templateOf(spec, ctx), ctx.env)
 }
 
 /**
@@ -696,14 +694,7 @@ async function search(
     throw new CliError(EXIT.usage, q, undefined, {
       reason: query === undefined ? 'missing_argument' : 'invalid_argument',
     })
-  const { hits, hint } = await searchTemplates(q, (id) =>
-    loadTemplate(
-      id,
-      (p) => resolveInput(p, ctx),
-      (p) => assertAllowed(p, ctx.env, 'read'),
-      ctx.warn,
-    ),
-  )
+  const { hits, hint } = await searchTemplates(q, (id) => templateOf(id, ctx), ctx.env)
   return {
     summary: hits.length
       ? [
@@ -825,7 +816,7 @@ async function applyTemplate(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const { path, doc, notes } = await load(file, ctx)
-  const template = templateFlag(args, ctx)
+  const template = await templateFlag(args, ctx)
   if (!template)
     throw new CliError(EXIT.usage, 'missing --template <id|file.json>', undefined, {
       reason: 'missing_argument',
@@ -877,7 +868,7 @@ async function write(
       { reason: 'invalid_json' },
     )
   }
-  const result = writeContentTo(doc, input, templateFlag(args, ctx))
+  const result = writeContentTo(doc, input, await templateFlag(args, ctx))
   if (!Array.isArray(input)) warnUnknownFields(ctx.warn, input as object, ['pages'])
   // a field the format does not take is ignored, not refused: scripts send extra keys
   for (const f of (result.detail.ignored ?? []) as IgnoredField[])
