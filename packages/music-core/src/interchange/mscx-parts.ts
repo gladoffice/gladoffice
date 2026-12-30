@@ -50,6 +50,17 @@ const LETTERS: Record<string, string> = {
   '\ue524': 's',
   '\ue525': 'z',
 }
+/** The accidentals of a text beside a trill or a turn, as `readDirection` knows them. */
+const SIGNS: Record<string, string> = {
+  accidentalFlat: '♭',
+  accidentalNatural: '♮',
+  accidentalSharp: '♯',
+  '\ue260': '♭',
+  '\ue261': '♮',
+  '\ue262': '♯',
+}
+/** Stands after each letter of a dynamic mark until its text is read: "f" and "espress." are two words. */
+const END = '\u{f8ff}'
 /**
  * The file with the formatting inside its texts taken out, so that a text is one string:
  * the tree keeps no order between an element's text and its children.
@@ -59,9 +70,15 @@ export const plainTexts = (xml: string): string =>
     const plain = text
       .replace(/<sym>\s*lyricsElision\w*\s*<\/sym>/g, '\u203f')
       .replace(/[\ue550-\ue553]/g, '\u203f')
-      .replace(/<sym>\s*(\w+)\s*<\/sym>/g, (_, glyph: string) => LETTERS[glyph] ?? GLYPH)
-      .replace(/[\ue520-\ue525]/g, (glyph) => LETTERS[glyph]!)
+      .replace(/<sym>\s*(\w+)\s*<\/sym>/g, (_, glyph: string) =>
+        LETTERS[glyph] ? LETTERS[glyph] + END : (SIGNS[glyph] ?? GLYPH),
+      )
+      .replace(/[\ue520-\ue525]/g, (glyph) => LETTERS[glyph]! + END)
+      .replace(/[\ue260-\ue262]/g, (glyph) => SIGNS[glyph]!)
       .replace(/<[^>]*>/g, '')
+      .replace(/\uf8ff(?=[pmfrsz]\uf8ff)/g, '')
+      .replace(/\uf8ff(?=\p{L})/gu, ' ')
+      .replaceAll(END, '')
     return `<${name}>${plain}</${name}>`
   })
 export const hidden = (node: Xml | undefined) => value(node, 'visible') === '0'
@@ -161,10 +178,10 @@ export function writtenTicks(node: Xml): number {
   if (node.children.some((c) => GRACES.includes(c.name) || GRACES_AFTER.includes(c.name))) return 0
   return exact ? fraction(exact) : (TICKS[value(node, 'durationType')] ?? 0) * (2 - 2 ** -dots)
 }
-/** Where each child of a `<voice>` stands in its measure. */
-export function positions(voice: Xml): Map<Xml, number> {
+/** Where each child of a `<voice>` stands in its measure, whose staff's own meter runs `speed` times as fast. */
+export function positions(voice: Xml, speed = 1): Map<Xml, number> {
   const out = new Map<Xml, number>()
-  const ratios: number[] = []
+  const ratios = [1 / speed]
   let at = 0
   for (const node of voice.children) {
     out.set(node, at)

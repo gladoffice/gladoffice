@@ -903,13 +903,17 @@ MusicXML (Open, Import, the assistant's `importScore`, `convert`, MCP) are the s
   by a number of bars and a part of one; a dynamic's words and level share one text ("sempre p").
 - **What the page hides** (`visible` 0) is left out and reported, but for what is heard: a hidden
   tempo or dynamic keeps its sound, a hidden "arco" its words.
-- **Not read, reported:** glissando lines, "let ring" ties, a second bar's meter in one staff only
-  (the first staff's holds), text in frames, layout.
+- **Silent notes.** A small note the score does not play is a cue, left out as MusicXML's are; one of
+  full size is kept, plays, and is reported: the model has no silent note.
+- **A staff's own meter** (12/8 beside 4/4) is written as tuplets of the bar's meter, reported. A
+  rit. or accel. goes as far as the file says, else as the MusicXML importer's.
+- **Not read, reported:** glissando lines, "let ring" ties, texts in frames but the title and the
+  authors, layout.
 
 Tests (`packages/music-core/tests/mscx.test.ts`): two OpenScore songs against the MusicXML their
 publisher made of them, note by note, and each rule above. On 30 songs and 18 quartets and songs of
-MuseScore 3.0 to 4.7 (2026-12-30) the notes differed only where the MusicXML leaves out small or
-hidden notes, or one staff has a meter of its own.
+MuseScore 3.0 to 4.7 (2026-12-30) the notes differed only where the MusicXML leaves out hidden
+notes or rests, or makes the bars too long in which one staff has a meter of its own.
 
 ### MIDI
 

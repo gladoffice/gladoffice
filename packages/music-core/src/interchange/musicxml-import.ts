@@ -424,6 +424,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
             index: mi,
             at,
             type: result.ramp,
+            ...(result.rampFactor ? { factor: result.rampFactor } : {}),
             report: r,
             words: result.rampWords ?? result.ramp,
             staff,

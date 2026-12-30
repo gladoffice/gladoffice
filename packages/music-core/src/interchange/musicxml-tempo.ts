@@ -14,6 +14,8 @@ interface Place {
 export interface RampWord extends Place {
   type: 'rit' | 'accel'
   report: Report
+  /** the tempo it reaches as a part of the one before, where the file says so */
+  factor?: number
   /** where the dashes written with it stop */
   stop?: Place
 }
@@ -54,6 +56,8 @@ export function writtenTempo(
   return bpm
 }
 
+/** The attribute of a rit.'s words that says how much slower: a MuseScore file's own (mscx.ts). */
+export const TEMPO_FACTOR = 'gladoffice-factor'
 /** The default amount of a ramp with no tempo to reach (score-model.md, Played tempo). */
 const FACTOR = { rit: 0.75, accel: 1.33 }
 
@@ -129,9 +133,10 @@ export function placeRamps(
     // the default amount is of the tempo last written, never of one a default reached: rit.
     // after rit. with no tempo between does not compound (Puccini's Crisantemi)
     const written = writtenTempo(bars, opening, ramp.index, ramp.at, defaults)
-    const amount = Math.round(written * FACTOR[ramp.type])
-    const bpm = goes ? target : Math.min(BPM_RANGE.max, Math.max(BPM_RANGE.min, amount))
-    if (bpm !== amount && !goes)
+    const amount = Math.round(written * (ramp.factor ?? FACTOR[ramp.type]))
+    const bpm =
+      goes && !ramp.factor ? target : Math.min(BPM_RANGE.max, Math.max(BPM_RANGE.min, amount))
+    if (bpm !== amount && bpm !== target)
       ramp.report('approximated', 'rit./accel. default amount limited to the tempo range')
     bar.ramp = {
       bpm,

@@ -39,6 +39,7 @@ import {
   words,
   writtenTicks,
 } from './mscx-parts'
+import { TEMPO_FACTOR } from './musicxml-tempo'
 
 /** Where a line starts. */
 interface Start {
@@ -87,7 +88,7 @@ function musicXmlFromMscx(root: Xml): MscxScore {
     // a multimeasure rest stands beside the bars it draws as one
     children(staff, 'Measure').filter((m) => !child(m, 'multiMeasureRest')),
   )
-  const first = bodies[0] ?? []
+  const first = bodies.reduce((a, b) => (b.length > a.length ? b : a), bodies[0] ?? [])
   if (!first.length) throw new Error('MuseScore: score has no measures')
 
   /** where each measure starts, and its length in ticks */
@@ -99,6 +100,23 @@ function musicXmlFromMscx(root: Xml): MscxScore {
     if (sig) meter = fraction(`${value(sig, 'sigN')}/${value(sig, 'sigD')}`) || meter
     starts.push((starts.at(-1) ?? 0) + (lengths.at(-1) ?? 0))
     lengths.push(measure.attrs.len ? fraction(measure.attrs.len) : meter)
+  }
+  /** each staff's own meter where it runs beside the score's: 12/8 in a 4/4 bar is 3 in the time of 2 */
+  const local = bodies.map((measures) => {
+    let own: { n: number; m: number; name: string } | undefined
+    return measures.map((measure) => {
+      const sig = descendants(measure, 'TimeSig')[0]
+      if (sig) {
+        const n = Number(value(sig, 'stretchN')) || 1
+        const m = Number(value(sig, 'stretchD')) || 1
+        own = n === m ? undefined : { n, m, name: `${value(sig, 'sigN')}/${value(sig, 'sigD')}` }
+      }
+      return own
+    })
+  })
+  const speed = (staff: number, mi: number) => {
+    const own = local[staff]?.[mi]
+    return own ? own.n / own.m : 1
   }
   /** A spanner's other end: `<location>` counts whole measures, then a fraction of a whole. */
   const elsewhere = (mi: number, at: number, end: Xml): number => {
@@ -141,10 +159,10 @@ function musicXmlFromMscx(root: Xml): MscxScore {
     })
 
   /** the octave lines of each staff: its notes are stored as they are written under them */
-  const octaves = bodies.map((measures) =>
+  const octaves = bodies.map((measures, staff) =>
     measures.flatMap((measure, mi) =>
       children(measure, 'voice').flatMap((voice) => {
-        const at = positions(voice)
+        const at = positions(voice, speed(staff, mi))
         return children(voice, 'Spanner').flatMap((node) => {
           const next = node.attrs.type === 'Ottava' && child(node, 'next')
           const up = OCTAVES[value(child(node, 'Ottava'), 'subtype')]
@@ -214,6 +232,11 @@ function musicXmlFromMscx(root: Xml): MscxScore {
       const lost = (what: string) => note('dropped', plan.name, mi, what)
       let at = 0
       const ratios: Ratio[] = []
+      const own = local[plan.from + staff]?.[mi]
+      if (own) {
+        ratios.push({ n: own.n, m: own.m, type: '', begun: true })
+        note('approximated', plan.name, mi, `the staff's own meter ${own.name} written as tuplets`)
+      }
       /** what the next chord takes: marks written before it */
       const notations: Xml[] = []
       let after: Xml[] = []
@@ -266,7 +289,9 @@ function musicXmlFromMscx(root: Xml): MscxScore {
         }
         if (type === 'GradualTempoChange') {
           const content = words(body, 'beginText')
-          if (body && content) direction([leaf('words', content)])
+          const factor = value(body, 'tempoChangeFactor')
+          if (body && content)
+            direction([leaf('words', content, factor ? { [TEMPO_FACTOR]: factor } : {})])
           return
         }
         if (!['HairPin', 'Pedal', 'Ottava', 'Trill', 'TextLine'].includes(type)) {
@@ -414,6 +439,10 @@ function musicXmlFromMscx(root: Xml): MscxScore {
         const rest = !shown.length
         if (rest && (grace || late)) return
         const sound = rest ? [node] : shown
+        const small = [node, ...shown].some((n) => value(n, 'small') === '1')
+        const mute = shown.filter((n) => value(n, 'play') === '0').length
+        const cue = !rest && small && mute === shown.length
+        if (mute && !cue) note('approximated', plan.name, mi, 'silent note plays')
         const notes = sound.map((pitched, i): Xml => {
           const tied = children(pitched, 'Spanner').filter((s) => s.attrs.type === 'Tie')
           const starts = tied.some((s) => child(s, 'next'))
@@ -444,6 +473,7 @@ function musicXmlFromMscx(root: Xml): MscxScore {
             'note',
             rest && (hidden(node) || node.name === 'Chord') ? { 'print-object': 'no' } : {},
             !!(grace || late) && el('grace', grace === 'acciaccatura' ? { slash: 'yes' } : {}),
+            cue && el('cue'),
             i > 0 && el('chord'),
             rest
               ? el('rest', type === 'measure' ? { measure: 'yes' } : {})
@@ -528,7 +558,8 @@ function musicXmlFromMscx(root: Xml): MscxScore {
           { number: String((Number(value(node, 'no')) || 0) + 1) },
           leaf('syllabic', value(node, 'syllabic') || 'single'),
           leaf('text', value(node, 'text').replace(GLYPHS, '')),
-          (!!value(node, 'ticks_f') || !!value(node, 'ticks')) && el('extend'),
+          (fraction(value(node, 'ticks_f')) > 0 || Number(value(node, 'ticks')) > 0) &&
+            el('extend'),
         )
 
       for (const node of voiceNode.children) {
@@ -595,10 +626,9 @@ function musicXmlFromMscx(root: Xml): MscxScore {
     const clefs = plan.staves.map((staff, s) => {
       const voice = child(bodies[plan.from + s]?.[0], 'voice')
       const header = child(voice, 'Clef')
-      const given = children(plan.instrument, 'clef').find((c) => c.attrs.staff === String(s + 1))
       return header && !positions(voice!).get(header)
         ? clefName(header)
-        : value(staff, 'defaultClef') || value(given) || (plan.drums ? 'PERC' : 'G')
+        : value(staff, 'defaultClef') || (plan.drums ? 'PERC' : 'G')
     })
 
     first.forEach((head, mi) => {
@@ -704,11 +734,13 @@ function musicXmlFromMscx(root: Xml): MscxScore {
   const creators = children(source, 'metaTag')
     .filter((t) => CREATORS.has(t.attrs.name ?? '') && value(t))
     .map((t) => leaf('creator', value(t), { type: t.attrs.name! }))
-  const frame = (style: string) =>
-    words(
-      descendants(children(source, 'Staff')[0]!, 'Text').find((t) => value(t, 'style') === style),
-    )
-  const title = tag('workTitle') || frame('title')
+  const frames = descendants(children(source, 'Staff')[0]!, 'Text')
+  const title =
+    tag('workTitle') || words(frames.find((t) => value(t, 'style').toLowerCase() === 'title'))
+  const kept = [title, tag('movementTitle'), ...creators.map((c) => c.text)].join('\n')
+  for (const text of frames.map((t) => words(t)))
+    if (text && !kept.includes(text))
+      note('dropped', plans[0]!.name, 0, `text "${text.slice(0, 80)}"`)
   return {
     report,
     score: el(

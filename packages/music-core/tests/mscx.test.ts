@@ -257,6 +257,79 @@ describe('a MuseScore file', () => {
       expect(start!.notes[track.id]!.filter((e) => e.pitch !== null)).toHaveLength(1)
   })
 
+  it('keeps a staff’s own meter in the bar’s time, and the bars past a shorter first staff', async () => {
+    const own =
+      '<TimeSig><sigN>12</sigN><sigD>8</sigD><stretchN>3</stretchN><stretchD>2</stretchD></TimeSig>'
+    const eighths = Array.from({ length: 12 }, () => chord('eighth', note(60, 14)))
+    const file = mscx([
+      { name: 'Flute', staves: [[voice(time(4, 4), chord('whole', note(72, 14)))]] },
+      { name: 'Viola', staves: [[voice(own, ...eighths), voice(...eighths)]] },
+    ])
+    const { doc, report } = await importMusicXml(file)
+    const bars = doc.sections[0]!.bars
+    expect(bars).toHaveLength(2)
+    expect(bars.map((b) => b.timeSig)).toEqual([undefined, undefined])
+    const viola = bars[0]!.notes[doc.tracks[1]!.id]!
+    expect(viola.filter((n) => n.tuplet).map((n) => n.tuplet)).toEqual(
+      Array(4).fill({ n: 3, m: 2, unit: 8 }),
+    )
+    expect(report.map((r) => r.what)).toContain("the staff's own meter 12/8 written as tuplets")
+  })
+  it('leaves out cue notes and says which silent notes it plays', async () => {
+    const silent = (pitch: number) => note(pitch, 14).replace('</Note>', '<play>0</play></Note>')
+    const { doc, report } = await importMusicXml(
+      mscx([
+        {
+          name: 'Voice',
+          staves: [
+            [
+              voice(
+                time(4, 4),
+                chord('half', silent(60)).replace('<Chord>', '<Chord><small>1</small>'),
+                chord('half', silent(60)),
+              ),
+            ],
+          ],
+        },
+      ]),
+    )
+    const notes = doc.sections[0]!.bars[0]!.notes[doc.tracks[0]!.id]!
+    expect(notes.map((n) => n.pitch)).toEqual([null, 60])
+    expect(report.map((r) => r.what)).toContain('silent note plays')
+  })
+  it('reads a level written against its words, a rit. as slow as the file says, and the texts it leaves out', async () => {
+    const level =
+      '<Dynamic><subtype>f</subtype><text><sym>dynamicForte</sym><i>espress.</i></text></Dynamic>'
+    const slower = line(
+      'GradualTempoChange',
+      'next',
+      1,
+      '',
+      '<tempoChangeType>ritardando</tempoChangeType><tempoChangeFactor>0.5</tempoChangeFactor><beginText>rit.</beginText>',
+    )
+    const whole = chord('whole', note(60, 14))
+    const { doc, report } = await importMusicXml(
+      mscx([
+        {
+          name: 'Voice',
+          staves: [
+            [
+              voice(time(4, 4), '<Tempo><tempo>2</tempo></Tempo>', level, whole),
+              voice(slower, whole),
+              voice(whole),
+            ],
+          ],
+        },
+      ]).replace(
+        '<Staff id="1"><Measure>',
+        '<Staff id="1"><VBox><Text><style>frame</style><text>For Clara</text></Text></VBox><Measure>',
+      ),
+    )
+    const [first, second] = doc.sections[0]!.bars
+    expect(first!.notes[doc.tracks[0]!.id]![0]).toMatchObject({ dyn: 'f', words: ['espress.'] })
+    expect(second!.ramp!.bpm).toBe(60)
+    expect(report.map((r) => r.what)).toContain('text "For Clara"')
+  })
   it('opens as a .mscz with the score at its root, not one of its parts', async () => {
     const score = (pitch: number) =>
       strToU8(mscx([{ staves: [[voice(time(4, 4), chord('whole', note(pitch, 14)))]] }]))
