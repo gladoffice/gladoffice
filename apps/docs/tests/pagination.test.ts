@@ -30,9 +30,9 @@ import {
   computePageSlices,
   computeSectionedSlices,
   computeSectionedSlicesF2,
-  planRowSplit,
   cellLinesOf,
   rowSplitCss,
+  placeRowMarks,
   effectiveHfRefs,
   hfVariantOf,
   insertParityBlanks,
@@ -45,7 +45,6 @@ import {
   pageNumbers,
   pageStartBlocks,
   applyBlockMeta,
-  applyRowNotes,
   fillLineBoxes,
   measureBlocks,
   sliceWithLineSplit,
@@ -60,6 +59,7 @@ import {
   type SectionGeom,
   type TableRowBox,
 } from '@gladoffice/docs-core/pagination'
+import { planRow } from './helpers/plan-row'
 import { rowFillAttrs } from '@gladoffice/docs-core/editor/pagination-gaps'
 import { bodyWindowHeight } from '../src/renderer/pagination-preview-model'
 
@@ -2768,9 +2768,8 @@ describe('measureBlocks — break-only paragraphs', () => {
       { offset: 10, height: 20 },
       { offset: 70, height: 40 },
     ])
-    const rows: TableRowBox[] = [{ height: 30 }, { height: 30 }, { height: 30 }]
-    applyRowNotes(el, rows, bands)
-    expect(rows.map((r) => r.notesPx)).toEqual([20, undefined, 40])
+    placeRowMarks(el, blocks[0].noteBands!)
+    expect(blocks[0].noteBands!.map(({ at }) => at?.row)).toEqual([0, 2])
   })
 
   it('applyBlockMeta charges footnotes through the height, never the space-after', () => {
@@ -4905,7 +4904,7 @@ describe('computeSectionedSlicesF2 — multi-cell rows split per cell (Word row 
     }
     const pages = [20, 200]
     let n = -1
-    const plan = planRowSplit(row, 60, 200, () => pages[++n])
+    const plan = planRow(row, 60, 200, () => pages[++n])
     expect(plan).toEqual({
       lastFragment: 40,
       target: 120,
@@ -4919,8 +4918,7 @@ describe('computeSectionedSlicesF2 — multi-cell rows split per cell (Word row 
       ],
     })
     // pages that never hold two lines: the rule yields after one held page (no stall)
-    const tiny = planRowSplit(row, 60, 200, () => 20)
-    expect(tiny).toMatchObject({ lastFragment: 20, target: 120 })
+    expect(planRow(row, 60, 200, () => 20)).toMatchObject({ lastFragment: 20, target: 120 })
   })
 
   it('a paragraph opening in the fragment carries two lines over instead of moving whole', () => {
@@ -4930,7 +4928,7 @@ describe('computeSectionedSlicesF2 — multi-cell rows split per cell (Word row 
       contentBottom: 100,
       cells: [{ ...linesOf(5, 20, 5), alignDy: 0, alignFrac: 0 }],
     }
-    const plan = planRowSplit(row, 80, 200, () => 200)
+    const plan = planRow(row, 80, 200, () => 200)
     expect(plan).toMatchObject({ lastFragment: 40, target: 120 })
     expect(plan !== 'nofit' && plan?.rules[0]).toEqual({
       from: 0,
@@ -5043,7 +5041,7 @@ describe('computeSectionedSlicesF2 — multi-cell rows split per cell (Word row 
       contentBottom: 80,
       cells: [{ ...linesOf(4, 20, 4), alignDy: 0, alignFrac: 0 }],
     }
-    const plan = planRowSplit(row, 85, 200, () => 200)
+    const plan = planRow(row, 85, 200, () => 200)
     expect(plan).toMatchObject({ lastFragment: 50, target: 135 })
     expect(plan !== 'nofit' && plan?.rules[0]).toEqual({
       from: 0,
@@ -5052,7 +5050,7 @@ describe('computeSectionedSlicesF2 — multi-cell rows split per cell (Word row 
       clipBottom: 40,
     })
     // the whole row box fits: no split
-    expect(planRowSplit(row, 90, 200, () => 200)).toEqual({
+    expect(planRow(row, 90, 200, () => 200)).toEqual({
       lastFragment: 90,
       target: 90,
       rules: [],
@@ -5254,7 +5252,7 @@ describe('row splits cut between line boxes (box-relative clips)', () => {
     // The boundary is the gap middle (80) and the inset counts from the 200px box
     // bottom: 120. The old ink-relative inset (197 - 83 = 114) left the top 3px
     // of line 5's glyphs on the page.
-    const plan = planRowSplit(bodyRow(), 90, 120, () => 120)
+    const plan = planRow(bodyRow(), 90, 120, () => 120)
     const rules = plan && plan !== 'nofit' ? plan.rules : []
     expect(rules).toContainEqual({ from: 0, cell: 0, child: 0, clipBottom: 120 })
     // the continuation opens at that boundary: line 5's box top lands on the page top

@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest'
 import {
   type SliceOutputs,
   computeSectionedSlicesF2,
-  planRowSplit,
   rowSplitCss,
   type BlockBox,
   type TableRowBox,
 } from '@gladoffice/docs-core/pagination'
+import { planRow } from './helpers/plan-row'
 
 /** n lines of `pitch` px from `top`, one child, `perPara` lines per paragraph */
 const linesOf = (n: number, pitch: number, perPara: number, top = 0) => ({
@@ -54,7 +54,7 @@ describe('table rows with a vertically merged cell (docs-word-fidelity.md §9)',
     }
     // 60px of room: the row splits, and its last fragment ends at the row's own
     // bottom, not at the merged cell's last line
-    const plan = planRowSplit(row, 60, 200, () => 200)
+    const plan = planRow(row, 60, 200, () => 200)
     expect(plan).toMatchObject({ lastFragment: 40, target: 100 })
   })
 

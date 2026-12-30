@@ -5,10 +5,10 @@
 How the slicer (`packages/docs-core/src/pagination-slices/`) counts a page and what it tells the
 drawing. The rules that say where Word breaks stay where they are (docs-word-fidelity.md 4, 5, 9).
 
-## What was wrong
+## Why pieces
 
-A page was one interval of the flow, `{ start, end }`, and its fill one running total
-(`usedInCol`) into which text, notes and a repeated header were all added. Four faults follow:
+With a page as one interval of the flow and its fill as one running total of text, notes and a
+repeated header, these had no right answer:
 
 1. Beside a floating table that goes on over pages and repeats its header, table and text need
    different places on the page: the table stands below its header, the text beside it at the top.
@@ -18,8 +18,6 @@ A page was one interval of the flow, `{ start, end }`, and its fill one running 
 3. Footnotes of tables: text beside a floating table used up the room of its notes; a row cut over
    two pages counted all notes on the first; every page of a table with a note kept room for the
    separator.
-4. An anchored box taller than the rest of its column moves with its whole paragraph; Word leaves
-   the first lines and moves the box alone.
 
 ## The model
 
@@ -36,8 +34,9 @@ A page was one interval of the flow, `{ start, end }`, and its fill one running 
 - **`hides`**: the blocks whose floating tables the text's window leaves out, because a piece
   shows them: on the page of the piece and on every later one the table still reaches in the flow.
 
-On the canvas the table and the text beside it are one flow, so the table's last part is set down by
-the header's height (`--tblp-header`, a margin above the part) and the text needs nothing.
+On the canvas the header is repeated inside the table, which so reaches further down beside the
+text. Where that header is not drawn, in the measured flow and the preview's copies, a margin of its
+height below the table (`--tblp-header`) keeps the text wrapped as far.
 
 The slicer keeps for the open column only what stands in it: `used` (text and repeated header),
 `notes` (its pieces) and `tableEnd` (how far down floating tables reach). Nothing is subtracted.
@@ -64,38 +63,23 @@ room, and a note marked in the text cannot come to lie on the table.
   cell the note counts with the row its mark stands beside.
 - In sections of several columns no note goes on on the next page: each is placed whole, as before.
 
-## What it replaces
+Kept from before: `footnoteExtraPx` in a block's height. It is only read as "the notes of this
+block", and taking it out would touch every consumer without mending anything.
 
-- `pageNoteSepPx`, `noteRest`, `noteLinePx`, `cutNotes`, `runNotesOn`'s estimate and the
-  `besideNote` flag of `flow.ts`; `chargedNotes`, `headerNotes` and the rest-of-notes sum of
-  `place-table.ts`; its `bands`/`room` loop for vertical rows; `noteBandHeights`' `need`.
-- `PageSlice.noteOverPx` and `runOnNotes` (`pagination-vertical.ts`): cutting the notes a second
-  time while drawing.
-- The search by `pageAt` in `pageFootnotesOf` (`document-layout.svelte.ts`).
-
-Kept: `footnoteExtraPx` in a block's height. It is only read as "the notes of this block" and
-taking it out would touch every consumer without mending anything.
-
-Columns: notes and tables count in the column that holds the mark, as before, and `tables` is
-written in one-column pages only.
+Columns: notes and tables count in the column that holds the mark, and `tables` is written in
+one-column pages only.
 
 ## Known limits
 
 - A heading kept with a table counts the table's first row alone, so a repeated header may stay with
   the heading while its first body row moves.
+- Sometimes Word leaves a line on its page although not one line of its footnote has room, and prints
+  the whole note on the next page (corpus 06 of apps/docs/tests/pagination-corpus, which has no
+  compatibility mode, and one file seen in mode 15). In other files it moves such a line, as is done
+  here. What decides is not known, so corpus 06 begins its second page one paragraph early.
 - "Keep lines together" of the style Footnote Text is not read: such a note is cut as well.
 - The mark of a page turn inside a row of several cells has no place for notes on the canvas; print,
   preview and PDF show them.
-
-## Order of work
-
-1. The new slicer stands beside the old one, chosen by the constant `PAGE_PIECES`
-   (`pagination-slices.ts`). Both run on the same measured blocks; breaks may differ only where a
-   page of the old one has one of the faults.
-2. Preview, print, PDF and canvas draw `notes` and `tables`.
-3. Faults 1, 2, 3, then 4: the anchor paragraph's lines are placed like any text and its box is a
-   piece of the page after.
-4. The old slicer, the constant and the fields above go.
 
 ## Acceptance
 
@@ -108,11 +92,18 @@ written in one-column pages only.
 - `a footnote longer than a page takes pages of its own`
 - `a cut row draws each footnote on the page of its mark's line`
 - `only the pages with a mark keep room for the separator`
+- `a row longer than a page whose footnotes fill one ends`
+- `the space after a paragraph takes no room from its footnote`
+- `the repeated header is read where a table moved down the page has it`
 - `random layouts: every line, row and note once, each page within its room`
 
 `apps/docs/tests/footnote-beneath-text.test.ts`:
 
 - `a floating table that ends below the text beside it ends the page text`
 
-`apps/docs/tests/`: the preview draws a table piece below its header with the text beside it at the
-top, and hides that table in the text's windows.
+`e2e/web/docs-print-text.spec.ts`, on the printed sheets:
+
+- `Docs prints every word once beside a floating table that repeats its header`, the same over
+  three pages and with footnotes in its rows
+- `Docs prints every word once where sections of every two directions meet at footnotes that go on on
+the next page`

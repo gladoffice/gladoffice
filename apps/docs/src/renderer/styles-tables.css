@@ -44,3 +44,9 @@
 .doc-page .doc-col-block.doc-table-centered {
   position: relative;
 }
+
+/* where the header rows repeated above its last part are not drawn in it */
+:is(.measuring-natural, .pv-content)
+  > .doc-table:is(.doc-table-float-left, .doc-table-float-right) {
+  margin-bottom: calc(var(--tblp-bottom, 6px) + var(--tblp-header, 0px));
+}

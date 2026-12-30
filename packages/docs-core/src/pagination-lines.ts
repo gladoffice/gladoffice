@@ -19,7 +19,7 @@ export {
 export {
   outerTableRows,
   rowSplitCss,
-  applyRowNotes,
+  placeRowMarks,
   overlayLiveRowFlags,
   cellLinesOf,
   cellCutYs,

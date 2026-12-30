@@ -74,23 +74,6 @@ export function rowSplitCss(
   return out.join('\n')
 }
 
-/** Charge each footnote's height to the row holding its reference (bands and
- *  refs are both in document order); a count mismatch keeps the block-level
- *  reservation placed after the table */
-export function applyRowNotes(
-  el: HTMLElement,
-  rows: TableRowBox[],
-  bands: Array<{ heightPx: number }>,
-): void {
-  const refs = footnoteMarks(el)
-  if (refs.length !== bands.length) return
-  const trs = outerTableRows(el)
-  refs.forEach((ref, i) => {
-    const ri = trs.findIndex((tr) => tr.contains(ref))
-    if (ri >= 0 && rows[ri]) rows[ri].notesPx = (rows[ri].notesPx ?? 0) + bands[i].heightPx
-  })
-}
-
 /** Tells a table's footnote marks the row and cell they stand in. */
 export function placeRowMarks(el: HTMLElement, marks: NoteBand[]): void {
   const refs = footnoteMarks(el)

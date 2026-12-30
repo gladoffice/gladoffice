@@ -137,9 +137,6 @@ export interface BlockBox {
    *  as lineBoxes): a split paragraph charges each note on the page holding
    *  its reference line. Absent = the whole reservation rides the last line. */
   noteBands?: NoteBand[]
-  /** vertical text only, whose notes may run on over pages: the thickest line of its notes, as
-   *  much as a page may leave empty where one is cut */
-  noteLinePx?: number
   /** break-only paragraph (page-break field, no other content): single line's height, drives absorb-vs-blank-page placement */
   breakOnlyLineH?: number
   /** ink height of the block's sole line when it exceeds the column capacity
@@ -208,9 +205,6 @@ export interface TableRowBox {
   /** declared atLeast trHeight (px): reserved space Word never breaks inside —
    *  when it overflows the page remainder the whole row pushes to the next page */
   minHPx?: number
-  /** footnote heights of the row's references (px): the row only fits a page
-   *  that also holds its notes */
-  notesPx?: number
   /** per-cell line geometry of a multi-cell row (Word breaks each cell at its own
    *  line boundary); absent for single-cell rows and exact-height cells */
   cells?: RowCellBox[]
@@ -332,9 +326,6 @@ export interface PageSlice {
    *  auto-multiple leading of a paragraph kept by its single-spacing extent
    *  (applyLeadSpills); the preview window grows by it so no glyph is clipped */
   leadSpill?: number
-  /** how far the footnotes of a vertical page run past it (px): that much, and up to a line
-   *  more, goes on on the next page (runOnNotes) */
-  noteOverPx?: number
 }
 
 /** Pagination geometry for one section */
@@ -678,7 +669,7 @@ export interface BlockMeta {
   footnoteExtraPx?: number
   /** per-reference reservation heights in run order (matched to the block's
    *  marker elements so a split paragraph charges each note at its line) */
-  footnoteBands?: Array<{ heightPx: number; linePx?: number; lineEndsPx?: number[] }>
+  footnoteBands?: Array<{ heightPx: number; lineEndsPx?: number[] }>
 }
 
 /** `docxIndex` is undefined for a block new since the file was read; `el` tells its notes now */

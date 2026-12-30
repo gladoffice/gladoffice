@@ -235,15 +235,13 @@ export function createDocumentLayout(
       return ids.map((id) => {
         const index = panels.footnotes.findIndex((f) => f.id === id)
         const no = index < 0 ? 0 : noteNo('footnote', id, index)
-        const { height, lineEndsPx, flow } = noteRenderInfoOf(
+        const { height, lineEndsPx } = noteRenderInfoOf(
           panels.footnotes[index],
           no,
           sec,
           'footnote',
         )
-        const ends = [0, ...lineEndsPx, height]
-        const linePx = flow && Math.max(...ends.slice(1).map((end, i) => end - ends[i]))
-        return { heightPx: height, linePx, lineEndsPx }
+        return { heightPx: height, lineEndsPx }
       })
     }
   })

@@ -23,7 +23,7 @@ import {
   colWrapRequestsOf,
   fillColWraps,
 } from './col-wraps'
-import { applyRowNotes, overlayLiveRowFlags, domTableRows, placeRowMarks } from './rows'
+import { overlayLiveRowFlags, domTableRows, placeRowMarks } from './rows'
 import { domLineRects, lineBreakBoundaries } from './anchors'
 
 export function sliceWithLineSplit(
@@ -245,8 +245,7 @@ export function fillLineBoxes(
       if (!hit?.rows) lineSampleCache.set(block.el, { sig, rows: rows.map((r) => ({ ...r })) })
       overlayLiveRowFlags(block.el, rows)
       if (rows.length > 0) {
-        const { tableRowFlags: flags, footnoteBands: bands } =
-          metaOf?.(block.docxIndex, block.el) ?? {}
+        const flags = metaOf?.(block.docxIndex, block.el)?.tableRowFlags
         if (flags)
           rows.forEach((r, i) => {
             // Editable native tables publish an explicit live value on each tr;
@@ -257,7 +256,6 @@ export function fillLineBoxes(
             if (flags[i]?.keepNext) r.keepNext = true
             if (flags[i]?.minHPx) r.minHPx = flags[i].minHPx
           })
-        if (bands) applyRowNotes(block.el, rows, bands)
         if (block.noteBands) placeRowMarks(block.el, block.noteBands)
         block.tableRows = rows
         // a last row that keeps with the next paragraph chains the table to the block after
