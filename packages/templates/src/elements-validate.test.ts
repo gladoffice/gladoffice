@@ -10,7 +10,7 @@ import {
   validateDocument,
   validateTemplate,
 } from '../scripts/validate-core.mjs'
-import { readLooks, readMotions, readStyles } from '../scripts/style-names.mjs'
+import { readLooks, readMotionNames, readMotions, readStyles } from '../scripts/style-names.mjs'
 import * as rules from '../scripts/validate-rules.mjs'
 import { TEMPLATE_CATEGORIES } from './categories'
 
@@ -460,6 +460,10 @@ describe('validator: fonts that are not GladOffice fonts', () => {
     )
     for (const { id, en, zh } of motions.filter((m) => styles.has(m.id)))
       expect(styles.get(id)).toMatchObject({ en, zh })
+    // a name without English terms is no English concept, and search would then take its words
+    // together only after another language's lexicon has loaded
+    const english = (readMotionNames() as Record<string, Record<string, string[]>>).en
+    expect(motions.filter((m) => english[m.id].length < 2)).toEqual([])
     expect(motions.filter((m) => !m.en || !m.zh || !m.definition)).toEqual([])
   })
 

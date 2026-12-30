@@ -1167,9 +1167,10 @@ Decided 2026-12-30: styles and looks name how a still picture looks; an animated
   rows): `kinetic-type`, `line-draw`, `stop-motion`, `match-cut`, `cutaway`, `animated-map`… The
   definition tells a kind from its neighbours. A kind enters with its first film,
   made or planned. No id is also a look's; one that is also a style's (`kinetic-type`,
-  `continuous-line`) has the style's names. Names in other languages go in
-  `motions/i18n/<lang>.json`, as for looks; until a language has them the gallery shows the
-  English ones.
+  `continuous-line`) has the style's names. `motions/i18n/en.json` gives every kind English
+  search terms beyond its name, so that its name counts as one concept in every interface
+  language. Names in other languages go in `motions/i18n/<lang>.json`, as for looks; until a
+  language has them the gallery shows the English ones.
 - **The field** follows `looks`. Only `video`, `mobile-video` and `social-story` templates may
   carry it (`motionProblems`, `validate-core.mjs`); a film no kind fits has none.
   `node tools/motions.mjs apply <labels.json>` writes it (`{ "<template id>": ["<id>", …] }`).

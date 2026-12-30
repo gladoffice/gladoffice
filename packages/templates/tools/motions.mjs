@@ -12,6 +12,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { motionProblems } from '../scripts/validate-core.mjs'
 import { readMotions } from '../scripts/style-names.mjs'
+import { deleteAt } from './lib/json-text-edit.mjs'
 import { setIdsText } from './uses-core.mjs'
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'templates')
@@ -34,7 +35,7 @@ for (const [id, motions] of Object.entries(JSON.parse(readFileSync(file, 'utf8')
   errors.push(...motionProblems(motions, template.category, known).map((e) => `${id}: ${e}`))
   // a template without a kind of motion carries no field
   if (!errors.length && (motions.length || template.motions)) {
-    const next = setIdsText(text, 'motions', motions)
+    const next = motions.length ? setIdsText(text, 'motions', motions) : deleteAt(text, ['motions'])
     if (next !== text) writes.push([path, next])
   }
 }
