@@ -142,11 +142,19 @@ export function toastWithUndo(message: string, duration?: number) {
 
 /** Delete with an "Undo" affordance in the toast. */
 export function deleteWithUndo(ids: string[]) {
-  const count = ids.filter((id) => findElement(editor.page, id)).length
+  if (saysLocked(ids)) return
+  const count = editor.unlocked(ids).filter((id) => findElement(editor.page, id)).length
   if (!count) return
   editor.deleteElements(ids)
   toastWithUndo(count === 1 ? t('Element deleted') : t('{count} elements deleted', { count }))
 }
+/** whether every element of `ids` is locked; says so, as nothing is deleted or cut then */
+export function saysLocked(ids: string[]): boolean {
+  if (!ids.length || editor.unlocked(ids).length) return false
+  toast(t('Locked — unlock to edit'))
+  return true
+}
+
 
 export function copyStyleAction() {
   if (editor.copyStyle()) toast(t('Style copied — select elements and paste style'))

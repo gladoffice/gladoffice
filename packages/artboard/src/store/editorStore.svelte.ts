@@ -767,7 +767,13 @@ class EditorStore extends Steps {
     })
   }
 
-  deleteElements(ids: string[]) {
+  /** of `ids`, what may go: a locked element is unlocked first (design-editing.md, Layers panel) */
+  unlocked(ids: string[]): string[] {
+    return ids.filter((id) => !findElement(this.page, id)?.locked)
+  }
+
+  deleteElements(chosen: string[]) {
+    const ids = this.unlocked(chosen)
     if (!ids.length) return
     this.#mutate((d) => {
       const page = d.pages[this.pageIndex]
@@ -860,15 +866,15 @@ class EditorStore extends Steps {
 
   // ───────────────────────── clipboard
 
-  copySelection() {
-    if (!copyElements(this.selectedElements)) return
+  copySelection(els = this.selectedElements) {
+    if (!copyElements(els)) return
     pasteCount = 0
     // the rail pastes what was copied last
     dropCopiedSlides()
   }
 
   cutSelection() {
-    this.copySelection()
+    this.copySelection(this.selectedElements.filter((el) => !el.locked))
     this.deleteElements(this.selection)
   }
 

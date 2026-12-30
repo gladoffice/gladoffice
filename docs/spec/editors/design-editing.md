@@ -700,7 +700,9 @@ shows the open page as a tree, as Figma and Photoshop do.
   selects the range), Alt+↑/↓ moves the element one place up or down among its siblings.
   Keys handled by the tree never reach the canvas (the arrows do not nudge).
 - **Rename** by double-click on the name (Enter keeps it, Escape cancels, empty restores the
-  automatic name). **Hide** and **Lock** toggle the element's `hidden` and `locked` per row
+  automatic name). Delete and Cut (keys and menus) leave a locked element where it is and take the
+  unlocked ones of the selection (`components/actions.test.ts`: `Delete and Cut leave a locked
+element where it is`). **Hide** and **Lock** toggle the element's `hidden` and `locked` per row
   (shown on hover, always when set or on touch).
 - **Reorder** by dragging rows: a row (or the selected rows when it is one of them and they
   share a parent) moves above or below another row **of the same parent**, one undo step
