@@ -184,6 +184,24 @@ const mergeOver = ({ editor, at }: File, from: number, to: number) => {
   mergeCells(view.state, view.dispatch)
 }
 
+it('deleting a column below two vertical merges leaves one column after reopening', async () => {
+  const top = '<w:tc><w:tcPr><w:vMerge w:val="restart"/></w:tcPr><w:p/></w:tc>'
+  const next = '<w:tc><w:tcPr><w:vMerge/></w:tcPr><w:p/></w:tc>'
+  const bodyXml = table(p(run('Keep')), p(run('Delete'))).replace(
+    '<w:tr>',
+    `<w:tr>${top.repeat(2)}</w:tr><w:tr>${next.repeat(2)}</w:tr><w:tr>`,
+  )
+  const file = await edit(await buildDocx({ bodyXml }))
+  caret(file, 'Delete')
+  deleteColumn(file.editor.state, file.editor.view.dispatch)
+  const { bytes, xml } = await file.save()
+  expect(xml.match(/<w:tc>/g)).toHaveLength(3)
+  const reopened = await edit(bytes)
+  expect(reopened.at('docTableCell')).toHaveLength(2)
+  reopened.editor.destroy()
+  file.editor.destroy()
+})
+
 it('merging the first two full rows leaves two columns after reopening', async () => {
   const row = (a: string, b: string) =>
     `<w:tr><w:tc>${p(run(a))}</w:tc><w:tc>${p(run(b))}</w:tc></w:tr>`

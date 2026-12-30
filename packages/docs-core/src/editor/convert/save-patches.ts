@@ -315,6 +315,7 @@ export function tableTextsPatchFromModel(
     const cells = patchableCells(row)
     // moved into another row's vertical merge: its cells no longer stand where the file has them
     if (
+      cells.length !== origRow.length ||
       cells.some((cell, c) => (cell.vMerge === 'continue') !== (origRow[c]?.vMerge === 'continue'))
     ) {
       rebuild(r)
