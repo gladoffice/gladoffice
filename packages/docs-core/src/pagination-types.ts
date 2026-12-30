@@ -68,6 +68,8 @@ export interface BlockBox {
   /** height of the float-carry spacer already in front of this block (the
    *  anchor paragraph of a split floating table sits beside the last portion) */
   carryAppliedPx?: number
+  /** the floatVShifts shift it already has */
+  dyAppliedPx?: number
   /** floating-anchor wrapper whose height is a column-spanning wrap band:
    *  Word keeps the box on its anchor's page and lets the band overflow the
    *  bottom margin — fill the column instead of pushing the block whole */
@@ -235,6 +237,8 @@ export interface PageColumn {
   end: number
   /** table continued into the column: header-row range repeated at column top (virtual coordinates) */
   repeatHeader?: { top: number; height: number }
+  /** floating tables apart from the column's text, `y` px down the region */
+  tables?: PageTablePiece[]
   /** spilled leading of the column's last line (px), see PageSlice.leadSpill */
   leadSpill?: number
 }
@@ -279,7 +283,7 @@ export interface PageSlice {
   end: number
   /** the page's footnotes, in order (docs/spec/docs-page-pieces.md) */
   notes?: PageNotePiece[]
-  /** floating tables one window cannot show with the text */
+  /** floating tables one window cannot show with the text; a page with `regions` has them there */
   tables?: PageTablePiece[]
   /** the blocks of the floating tables shown so, here or before: the text's window hides them */
   hides?: number[]

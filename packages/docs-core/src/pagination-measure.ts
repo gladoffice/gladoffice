@@ -289,6 +289,7 @@ export function measureBlocks(
       height,
       domHeight: height,
       ...(floated ? { floated: true } : {}),
+      ...(floated && appliedDy ? { dyAppliedPx: appliedDy } : {}),
       ...(floatTable ? { floatTable: true } : {}),
       ...(floatFlowed ? { floatFlowed: true } : {}),
       ...(liftPx > 0 ? { liftPx } : {}),

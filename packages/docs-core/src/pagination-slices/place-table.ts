@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import type { BlockBox, RowCellBox, RowSplitRule, TableRowBox } from '../pagination-types'
 import { heightOf, leastOf, rowNotes, type Note, type RowNote } from './notes'
-import type { Fits, Place } from './place-para'
+import type { Column } from './pages'
 
 /**
  * Word-style split of a multi-cell row: each cell breaks at its own line
@@ -51,7 +51,8 @@ export function planRowSplit(
   room: (notesPx: number) => number,
   contentH: number,
   turn: (placed: number, notes: Note[], y: number) => void,
-  besideNote: () => boolean,
+  /** whether another page has no more room than the open one */
+  stuck: () => boolean,
   widow = true,
 ): { lastFragment: number; notes: Note[]; target: number; rules: RowSplitRule[] } | 'nofit' | null {
   const cells = rowOwnCells(row)
@@ -101,10 +102,10 @@ export function planRowSplit(
   const padB = rowBottomPad(row)
   let y = 0
   let avail = reach(0)
-  let stalled = false
   for (let frag = 0; frag < 256; frag++) {
     let progressed = false
     let held = false
+    const rawIdx = [...next]
     const cutIdx = cells.map((c, k) => {
       const j = next[k]
       let fit = j
@@ -114,7 +115,7 @@ export function planRowSplit(
         if (c.lines[i][1] + dy[k] - y + padB <= avail + 0.5) fit = i + 1
         else break
       }
-      const raw = fit
+      rawIdx[k] = fit
       // widow/orphan control inside cells is Word 2013+ layout only: legacy
       // mode cuts a cell paragraph after any line (probe 2026-09-17: 4+1, 1+1)
       if (widow && fit < c.lines.length && fit > j && c.paraOf[fit - 1] === c.paraOf[fit]) {
@@ -127,32 +128,32 @@ export function planRowSplit(
         if (start >= j && fit - start < 2) fit = start
       }
       if (fit > j) progressed = true
-      else if (raw > j) held = true
+      else if (rawIdx[k] > j) held = true
       return fit
     })
     // a row splits only when every cell fits or breaks legally: a cell whose
     // fitting lines are all held back by the widow rule makes Word move the
     // row whole (probe 2026-09-17: 3-line cell with 2 lines of room), unless
     // the page is already fresh
-    if (frag === 0 && held && room(0) < contentH - 0.5) return 'nofit'
+    if (frag === 0 && held && !stuck()) return 'nofit'
     if (!progressed) {
-      if (frag === 0) return 'nofit'
+      if (frag === 0 && !stuck()) return 'nofit'
       // the end of a note takes the page: its lines go one further
-      if (besideNote()) {
+      if (!stuck()) {
         turn(0, [], y)
         avail = reach(y)
         continue
       }
-      // a fresh page still holds no whole line: force one line per pending cell.
-      // The widow rule may hold fitting lines back for one page, not twice in a row
-      if (!held || stalled) {
-        held = false
+      // no page holds more: the lines the widow rule held back, or one line per pending cell
+      if (held) cutIdx.splice(0, cutIdx.length, ...rawIdx)
+      else {
         cells.forEach((c, k) => {
-          if (next[k] < c.lines.length) cutIdx[k] = next[k] + 1
+          if (next[k] >= c.lines.length) return
+          cutIdx[k] = next[k] + 1
+          avail = Math.max(avail, c.lines[next[k]][1] + dy[k] - y + padB)
         })
       }
     }
-    stalled = !progressed && held
     const allDone = cutIdx.every((f, k) => f >= cells[k].lines.length)
     // the whole row box fits (lines and bottom margin): no split at all
     if (allDone && frag === 0) return { lastFragment: naturalH, notes, target: naturalH, rules: [] }
@@ -254,6 +255,14 @@ function firstLegalCut(
   return Math.max(Math.min(cut + rowBottomPad(row), row.height), minH)
 }
 
+/** px of footnotes that the first `cut` px of a row bring along */
+function headNotesPx(row: TableRowBox, notes: RowNote[], cut: number): number {
+  const own = notes.filter(({ y }) => y < cut)
+  const last = own.at(-1)
+  const bottom = last?.line === undefined ? row.height : row.cells![last.cell!].lines[last.line][1]
+  return bottom + rowBottomPad(row) >= cut - 0.5 ? leastOf(own) : heightOf(own)
+}
+
 /** height a floating table needs on its first page: the leading header rows
  *  plus the first body row (a header block taller than the page cannot stay
  *  together, so only the first row counts) */
@@ -266,30 +275,28 @@ export function floatLeadHeight(rows: TableRowBox[], contentH: number): number {
   return h + (rows[i]?.height ?? 0)
 }
 
-export function _placeTable(
+export function placeTable(
+  col: Column,
   block: BlockBox,
   index: number,
-  rows: TableRowBox[],
+  measured: TableRowBox[],
   vertical: boolean,
-  contentH: number,
-  sepPx: number,
-  fits: Fits,
-  place: Place,
   /** takes back what was placed since it was called */
-  hold: () => () => void,
-  room: (notesPx: number) => number,
-  pageEmpty: () => boolean,
-  newPage: (y: number, section: number, headerH?: number, headerTop?: number) => void,
-  curSection: number,
-  besideNote: () => boolean,
+  save: () => () => void,
   onRowFill?: (row: number, targetPx: number, extraPx?: number) => void,
   onRowSplit?: (row: number, rules: RowSplitRule[]) => void,
 ): void {
-  const remain = () => Math.max(room(0), 0)
-  const marks = rowNotes(block, index, rows)
-  /** what an empty page has for text above these notes */
-  const freshH = (notes: Note[]) =>
-    contentH - (notes.length > 0 ? Math.min(heightOf(notes), leastOf(notes)) + sepPx : 0)
+  const { room, fits, place, stuck } = col
+  // decided from the rows' own heights: what an earlier pass answered would change this one's
+  // answer, and the passes would never agree
+  const rows = measured.map((row) =>
+    row.splitExtra ? { ...row, height: row.height - row.splitExtra, splitExtra: undefined } : row,
+  )
+  const contentH = col.fresh()
+  const remain = () => Math.max(room(), 0)
+  const marks = rowNotes(block, index, measured)
+  /** what an empty page has for text above so many px of notes */
+  const freshH = (notesPx: number) => col.fresh(notesPx > 0) - notesPx
   // find header rows (the first N consecutive isHeader rows); a header block
   // taller than a full page doesn't repeat (Word probe 2026-08-16: a block at
   // 94% of the page still repeats on every page, so the gate is the full
@@ -315,8 +322,8 @@ export function _placeTable(
   // that doesn't fit the remaining space starts the table on a fresh page —
   // even when the block exceeds a full page (probe 2026-08-16, tdf88496 F30/F31;
   // legacy mode instead splits the header block in place)
-  while (block.modernTableHeaders && leadHeaderRows > 0 && !pageEmpty() && headerBlockH > remain())
-    newPage(block.top, curSection)
+  while (block.modernTableHeaders && leadHeaderRows > 0 && !stuck() && headerBlockH > remain())
+    col.turn(block.top)
 
   let rowCursor = block.top
   let placedHeader = false
@@ -328,35 +335,52 @@ export function _placeTable(
   let firstBodyRow = leadHeaderRows
   while (firstBodyRow < rows.length && rows[firstBodyRow].vMergeContinue) firstBodyRow++
   // everything placed before the first body row turns the page stands on the opening page
-  const dropHeader = hold()
+  const dropHeader = save()
   let chainUntil = -1
   let retractable =
-    block.modernTableHeaders && leadHeaderRows > 0 && headerBlockH <= contentH && !pageEmpty()
-  /** Goes on at `y` on a new page, and on the one after where the end of a note leaves no room. */
-  const turnTo = (y: number, repeatH: number, need: number, notes: Note[]) => {
+    block.modernTableHeaders && leadHeaderRows > 0 && headerBlockH <= contentH && !stuck()
+  /** Goes on at `y` on a new page, below the header where `need` px have room there with it. */
+  const turnTo = (y: number, repeatH: number, need: number, notesPx: number) => {
     retractable = false
-    newPage(y, curSection, repeatH, block.top)
-    if (besideNote() && !fits(need, leastOf(notes))) newPage(y, curSection, repeatH, block.top)
+    col.turn(y, repeatH + need <= freshH(notesPx) + 0.01 ? repeatH : 0, block.top)
   }
-  const turnBeforeRow = (ri: number, repeatH: number): boolean => {
+  /** the least of a row that a page takes: a line of the lowest first ones, or all of it */
+  const headOf = (row: TableRowBox) =>
+    Math.min(
+      // a row higher than a page is cut wherever that ends
+      row.height > contentH ? contentH - headerHeight : row.height,
+      row.cutYs?.[0] ?? row.height,
+      row.cells && onRowSplit
+        ? Math.max(0, ...row.cells.map(({ lines }) => lines[0]?.[1] ?? 0)) + rowBottomPad(row)
+        : row.height,
+    )
+  /** Row `ri` stands, `height` px of it in the end. */
+  const done = (ri: number, height = rows[ri].height) => {
+    rowCursor += measured[ri].height
+    col.moves(height - measured[ri].height)
+    if (rows[ri].isHeader && ri < headerRows) placedHeader = true
+  }
+  /** Turns before row `ri`, for the loop to ask of the new page what it asked of this one: gives
+   *  the row before the one to go on with. */
+  const rowAfterTurn = (ri: number, repeatH: number): number => {
     if (retractable && ri === firstBodyRow) {
       retractable = false
       dropHeader()
       chainUntil = -1
       placedHeader = false
       rowCursor = block.top
-      newPage(block.top, curSection)
-      return true
+      col.turn(block.top)
+      return -1
     }
-    turnTo(rowCursor, repeatH, rows[ri].height, marks[ri])
-    return false
+    turnTo(rowCursor, repeatH, headOf(rows[ri]), leastOf(marks[ri]))
+    return ri - 1
   }
 
   for (let ri = 0; ri < rows.length; ri++) {
     const row = rows[ri]
 
     if (row.vMergeContinue) {
-      rowCursor += row.height
+      rowCursor += measured[ri].height
       continue
     }
 
@@ -374,16 +398,16 @@ export function _placeTable(
       for (; k < rows.length && rows[k].keepNext; k++) need += rows[k].height
       chainUntil = k - 1
       const anchor = rows[k]
-      if (anchor)
-        need += firstLegalCut(anchor, block.modernTableHeaders === true, contentH, !!onRowSplit)
-      const chained = marks.slice(ri, k + 1).flat()
-      if (
-        need <= freshH(chained) + 0.01 &&
-        !fits(need, leastOf(chained)) &&
-        !pageEmpty() &&
-        turnBeforeRow(ri, repeatH)
-      ) {
-        ri = -1
+      const cut = anchor
+        ? firstLegalCut(anchor, block.modernTableHeaders === true, contentH, !!onRowSplit)
+        : 0
+      need += cut
+      // below a line whose note goes on nothing has room
+      const notesPx = heightOf(marks.slice(ri, k).flat()) + (anchor ? headNotesPx(anchor, marks[k], cut) : 0)
+      if (fits(need, notesPx)) col.keep(need)
+      else if (!stuck() && need + repeatH <= freshH(notesPx) + 0.01) {
+        chainUntil = ri - 1
+        ri = rowAfterTurn(ri, repeatH)
         continue
       }
     }
@@ -403,55 +427,53 @@ export function _placeTable(
       // on a fresh page instead of splitting into the remainder (near-empty
       // TOC pages, prod100r3/50; Word probe 2026-08-23). Rows taller than a
       // full page still split afterwards — from the fresh page.
-      let turnedForMinH = false
-      if (!vertical && row.minHPx !== undefined && row.minHPx > remain() + 0.01 && !pageEmpty()) {
-        if (turnBeforeRow(ri, repeatH)) {
-          ri = -1
-          continue
-        }
-        turnedForMinH = true
-      }
       const keepWhole = vertical
         ? row.height <= contentH - repeatH + 0.01
-        : row.cantSplit || (row.isHeader && ri < leadHeaderRows && row.height <= contentH + 0.01)
+        : (row.cantSplit || (row.isHeader && ri < leadHeaderRows)) && row.height <= contentH + 0.01
+      const higher = row.height > contentH + 0.01
+      const cuts = row.cutYs ?? []
+      const splits = !!row.cells && !!onRowSplit
+      // what is kept whole is cut all the same where no page holds it: the first can be lower
+      // than the later ones
+      const pushes =
+        keepWhole ||
+        (!vertical && (row.minHPx ?? 0) > remain() + 0.01) ||
+        (!higher && !cuts.length && !splits)
+      if (pushes && !stuck()) {
+        ri = rowAfterTurn(ri, repeatH)
+        continue
+      }
       // Vertical notes follow the mark's measured offset, so their cells break together where the
       // lines of all cells leave an edge often enough.
       const edges = [0, ...(row.cutYs ?? []), row.height]
       const together =
         vertical &&
         notes.length > 0 &&
-        edges.every((y, i) => !i || y - edges[i - 1]! <= contentH - sepPx - repeatH)
-      if (row.cells && !keepWhole && onRowSplit && !together) {
+        edges.every((y, i) => !i || y - edges[i - 1]! <= col.fresh(true) - repeatH)
+      if (row.cells && onRowSplit && !together) {
         const turn = (placed: number, marked: Note[], y: number) => {
           place(placed, marked)
-          newPage(rowCursor + y, curSection, repeatH, block.top)
+          turnTo(rowCursor + y, repeatH, lineNeed, 0)
         }
+        const lineNeed = Math.max(0, ...row.cells.flatMap((c) => c.lines.map(([a, b]) => b - a)))
         const widow = block.modernTableHeaders === true
-        const planRow = () => planRowSplit(row, notes, room, contentH, turn, besideNote, widow)
-        let plan = planRow()
-        if (plan === 'nofit' && !pageEmpty() && !turnedForMinH) {
-          if (turnBeforeRow(ri, repeatH)) {
-            ri = -1
-            continue
-          }
-          turnedForMinH = true
-          plan = planRow()
+        const plan = planRowSplit(row, notes, room, contentH, turn, stuck, widow)
+        if (plan === 'nofit' && !stuck()) {
+          ri = rowAfterTurn(ri, repeatH)
+          continue
         }
         if (plan && plan !== 'nofit') {
           place(plan.lastFragment, plan.notes)
-          const naturalH = row.height - (row.splitExtra ?? 0)
-          if (plan.target > naturalH + 0.5) onRowFill?.(ri, plan.target, plan.target - naturalH)
+          if (plan.target > row.height + 0.5) onRowFill?.(ri, plan.target, plan.target - row.height)
           if (plan.rules.length > 0)
             onRowSplit(
               ri,
               plan.rules.map((r) => ({ ...r, from: r.from + rowCursor })),
             )
-          rowCursor += row.height
-          if (row.isHeader && ri < headerRows) placedHeader = true
+          done(ri, plan.target)
           continue
         }
       }
-      let cuts = !keepWhole && row.cutYs ? [...row.cutYs] : []
       let segTurns = 0
       let lastTurnPrev = 0
       const segNotes = (from: number, to: number) =>
@@ -462,12 +484,20 @@ export function _placeTable(
           const seg = cut - prev
           if (seg <= 0.5) continue
           const marked = segNotes(prev, cut)
-          if (!fits(seg, leastOf(marked)) && !pageEmpty()) {
-            turnTo(rowCursor + prev, repeatH, seg, marked)
+          const turnHere = () => {
+            turnTo(rowCursor + prev, repeatH, Math.min(cut - prev, contentH - repeatH), leastOf(marked))
             segTurns++
             lastTurnPrev = prev
           }
-          place(seg, marked)
+          while (!fits(cut - prev, leastOf(marked)) && !stuck()) turnHere()
+          // higher than an empty page: cut where the page ends
+          while (!fits(cut - prev, leastOf(marked)) && cut - prev > remain() && remain() >= 1) {
+            const part = remain()
+            place(part)
+            prev += part
+            turnHere()
+          }
+          place(cut - prev, marked)
           prev = cut
         }
         return prev
@@ -478,8 +508,7 @@ export function _placeTable(
       const headTurns = (bounds: number[]) =>
         (!vertical || retractable) &&
         !fits(firstSegment(bounds), leastOf(segNotes(0, firstSegment(bounds)))) &&
-        !pageEmpty() &&
-        !turnedForMinH
+        !stuck()
       // Word probe 2026-08-27 (kr_fill_repro): when a declared-height (atLeast
       // trHeight) row splits across pages, the continuation fragment honors the
       // full declared height again as its own minimum — Word lays the row out
@@ -494,7 +523,7 @@ export function _placeTable(
         const contentB = Math.min(row.contentBottom ?? row.height, row.height)
         const target = lastTurnPrev + Math.max(contentB - lastTurnPrev, want)
         const extra = target - row.height
-        if (extra > 0.5) place(Math.min(extra, remain()))
+        if (extra > 0.5) place(Math.min(extra, remain()), undefined, extra)
         // report the content-derived target as-is: it never undercuts the row's
         // own declared-height style (target >= the declared minimum by
         // construction), and a stale taller patch shrinks back after edits
@@ -504,63 +533,23 @@ export function _placeTable(
       // page remainder (Word truncates over-tall rows within the page). Page-sized
       // rows keep the fill glued to the last segment: a clipped fill would desync
       // bookkeeping from DOM height, leaking shading/empty rows past the page edge.
-      if (!vertical && row.height > contentH + 0.01) {
-        if (!row.cantSplit && contentEnd > contentH) {
-          // A fixed-height row can be taller than a page while containing only one
-          // text band, so DOM line sampling may provide too few natural cuts. Keep
-          // every segment page-sized; natural inter-band cuts remain preferred and
-          // a hard content-band cut is only inserted where no legal cut advances.
-          const bounded: number[] = []
-          let previous = 0
-          // several long notes leave no room beside them: they go on on later pages
-          const segH = Math.max(freshH(notes), contentH / 2)
-          for (const candidate of [...cuts, contentEnd]) {
-            while (candidate - previous > segH + 0.01) {
-              previous += segH
-              bounded.push(previous)
-            }
-            if (candidate < row.height - 0.5 && candidate > previous + 0.5) {
-              bounded.push(candidate)
-              previous = candidate
-            }
-          }
-          cuts = bounded
-        }
-        cuts = cuts.filter((c) => c < contentEnd - 0.01)
-        if (cuts.length > 0 || contentEnd < row.height - 0.5) {
-          if (headTurns([...cuts, contentEnd]) && turnBeforeRow(ri, repeatH)) {
-            ri = -1
-            continue
-          }
-          const prev = placeSegments([...cuts, contentEnd])
-          const fill = row.height - prev
-          if (fill > 0.5) place(Math.min(fill, remain()))
-          continuationFill()
-          rowCursor += row.height
-          if (row.isHeader && ri < headerRows) placedHeader = true
+      const filled = !vertical && (higher || !cuts.length) ? contentEnd : row.height
+      if (!vertical || cuts.length > 0) {
+        // Natural inter-band cuts are preferred; a segment higher than a page (a fixed-height
+        // row with one text band) is cut where each page ends.
+        const bounds = [...cuts.filter((c) => c < filled - 0.01), filled]
+        if (headTurns(bounds)) {
+          ri = rowAfterTurn(ri, repeatH)
           continue
         }
-      } else if (cuts.length > 0) {
-        if (headTurns([...cuts, row.height]) && turnBeforeRow(ri, repeatH)) {
-          ri = -1
-          continue
-        }
-        placeSegments([...cuts, row.height])
+        const fill = row.height - placeSegments(bounds)
+        if (fill > 0.5) place(Math.min(fill, remain()), undefined, fill)
         if (!vertical) continuationFill()
-        rowCursor += row.height
-        if (row.isHeader && ri < headerRows) placedHeader = true
-        continue
-      }
-      // cantSplit / empty / no cut points: the row is atomic; turn the page
-      // first if it doesn't fit. A repeated header keeps the fresh page
-      // non-empty, so the minH turn above must not double up here.
-      if (!pageEmpty() && !turnedForMinH && turnBeforeRow(ri, repeatH)) {
-        ri = -1
+        done(ri)
         continue
       }
     }
     place(row.height, notes)
-    rowCursor += row.height
-    if (row.isHeader && ri < headerRows) placedHeader = true
+    done(ri)
   }
 }

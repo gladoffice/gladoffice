@@ -12,6 +12,9 @@ export type Region = {
   entries: ColEntry[]
 }
 
+/** its footnotes stand below all columns, not in them */
+const textEndOf = (b: BlockBox) => b.top + b.height - (b.footnoteExtraPx ?? 0)
+
 /** Equal column widths: the cuts that fill the columns at the smallest common height. */
 export function balanceEqual(
   region: Region,
@@ -20,6 +23,8 @@ export function balanceEqual(
   endY: number,
   blocks: BlockBox[],
   regionStartBi: number,
+  /** the height the footnotes leave the columns */
+  limit: number,
 ): number | null {
   // boundary units: block tops always cuttable; in-block line starts cuttable
   // per widow/orphan atomicity. Each unit carries the counted content height of
@@ -33,8 +38,9 @@ export function balanceEqual(
     const b = blocks[i]
     if (b.tableRows) return null
     if (b.floated) continue
-    if (b.top + b.height < startY + 0.01 || b.top > endY - 0.01) continue
-    const bottom = Math.min(b.top + b.height, endY)
+    const end = textEndOf(b)
+    if (end < startY + 0.01 || b.top > endY - 0.01) continue
+    const bottom = Math.min(end, endY)
     // trailing empty paragraph marks are absorbed (they don't extend the region)
     if (!b.emptyPara) contentEnd = Math.max(contentEnd, bottom)
     const minKeep = b.widowControl !== false ? 2 : 1
@@ -43,9 +49,11 @@ export function balanceEqual(
     for (let k = 0; k < n; k++) {
       // a block split across the page boundary contributes only its lines within
       // the region (clip to startY); its clipped head is not a cut point
-      const rawY = lbs ? b.top + lbs[k].offsetInBlock : b.top
+      const lineTop = (i: number) =>
+        b.top + (i > 0 ? (b.spaceBeforePx ?? 0) + lbs![i].offsetInBlock : 0)
+      const rawY = lineTop(k)
       if (rawY > endY - 0.01) break
-      const next = lbs && k + 1 < n ? Math.min(b.top + lbs[k + 1].offsetInBlock, bottom) : bottom
+      const next = lbs && k + 1 < n ? Math.min(lineTop(k + 1), bottom) : bottom
       if (next < startY + 0.01) continue
       const y = Math.max(rawY, startY)
       units.push({
@@ -87,12 +95,14 @@ export function balanceEqual(
   }
   const cuts = cutsAt(high)!
   while (cuts.length < region.cols - 1) cuts.push(endY) // trailing empty columns
-  region.entries = [region.entries[0], ...cuts.map((y) => ({ y }))]
   // column extents measured to the content end (trailing whitespace excluded)
   const cutEdges = [startY, ...cuts, endY].map((y) => Math.min(y, contentEnd))
   let maxExtent = 0
   for (let k = 1; k < cutEdges.length; k++)
     maxExtent = Math.max(maxExtent, cutEdges[k] - cutEdges[k - 1])
+  // whole paragraphs can need more than the columns have, whose text was cut to fit
+  if (maxExtent > limit + 0.01) return null
+  region.entries = [region.entries[0], ...cuts.map((y) => ({ y }))]
   region.height = maxExtent
   return maxExtent
 }
@@ -115,6 +125,7 @@ export function balanceUnequal(
   colWs: number[],
   blocks: BlockBox[],
   regionStartBi: number,
+  limit: number,
   out: SliceOutputs | undefined,
 ): number | null {
   const startY = region.entries[0].y
@@ -125,9 +136,10 @@ export function balanceUnequal(
     const b = blocks[i]
     if (b.tableRows) return null
     if (b.floated) continue
-    if (b.top + b.height < startY + 0.01 || b.top > endY - 0.01) continue
+    const end = textEndOf(b)
+    if (end < startY + 0.01 || b.top > endY - 0.01) continue
     const y = Math.max(b.top, startY)
-    const bottom = Math.min(b.top + b.height, endY)
+    const bottom = Math.min(end, endY)
     if (!b.emptyPara) contentEnd = Math.max(contentEnd, bottom)
     pieces.push({
       y,
@@ -144,7 +156,7 @@ export function balanceUnequal(
   if (totalInk <= 0.01) return null
   const targetH = totalInk / sumW
   const extentIn = (p: Piece, c: number) => (p.w ? (p.h * p.w) / colWs[c] : p.h)
-  const trailOf = (b: BlockBox) => (b.spaceAfterPx ?? 0) + (b.footnoteExtraPx ?? 0)
+  const trailOf = (b: BlockBox) => b.spaceAfterPx ?? 0
   // undefined: not cuttable inside; null: cuttable, table not measured yet
   const tableOf = (p: Piece, c: number) => {
     if (!p.w || !p.b.el || p.b.keepLines || p.h <= 0.01) return undefined
@@ -232,11 +244,13 @@ export function balanceUnequal(
     acc = pick.carry
     from = pick.next
   }
-  region.entries = [region.entries[0], ...cuts.map((y) => ({ y }))]
   const cutEdges = [startY, ...cuts, endY].map((y) => Math.min(y, contentEnd))
   let maxExtent = 0
   for (let k = 1; k < cutEdges.length; k++)
     maxExtent = Math.max(maxExtent, cutEdges[k] - cutEdges[k - 1])
+  // whole paragraphs can need more than the columns have, whose text was cut to fit
+  if (maxExtent > limit + 0.01) return null
+  region.entries = [region.entries[0], ...cuts.map((y) => ({ y }))]
   region.height = maxExtent
   return maxExtent
 }

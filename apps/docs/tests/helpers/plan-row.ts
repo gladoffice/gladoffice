@@ -13,7 +13,7 @@ export function planRow(row: TableRowBox, first: number, contentH: number, next:
     () => room,
     contentH,
     turn,
-    () => false,
+    () => room >= contentH - 0.5,
   )
   if (!plan || plan === 'nofit') return plan
   const { lastFragment, target, rules } = plan

@@ -1037,10 +1037,10 @@ describe('computeSectionedSlicesF2 — line-level pagination', () => {
     expect(slices[1].start).toBe(150)
   })
 
-  it('a section break right after a page-filling floated table starts below its band', () => {
+  it('a section break right after a page-filling floated table leaves it whole on its page', () => {
     // a landscape form built as one positioned table: the float consumes no
-    // column height, but the next section must not cut into its band — the
-    // form page keeps the whole table, the next page starts below it
+    // column height, and the next section must not cut into its band — the
+    // form page shows the whole table apart, the next page starts with the text
     const geoms: SectionGeom[] = [
       { contentHeight: 900, forceBreak: false, topPx: 96 },
       { contentHeight: 550, forceBreak: true, topPx: 113 },
@@ -1056,18 +1056,17 @@ describe('computeSectionedSlicesF2 — line-level pagination', () => {
       },
       block(25, 20, { section: 2 }),
     ]
-    // dy = 33 (margin target) → float band ends at 20 + 33 + 480 = 533
     const slices = computeSectionedSlicesF2(blocks, geoms, 553)
     expect(slices.map((s) => [s.start, s.end, s.section])).toEqual([
       [0, 20, 0],
-      [20, 533, 1],
-      [533, 553, 2],
+      [20, 25, 1],
+      [25, 45, 2],
     ])
+    expect(slices[1].tables).toEqual([{ block: 1, from: 53, to: 533, y: 33 }])
+    expect(slices[2].hides).toEqual([1])
   })
 
-  it('an empty section crossed after a float band claims its blank page below it, not above', () => {
-    // startPage resets the float bottom: the crossed empty section's second
-    // forced start must stay clamped at the previous start (no inverted slice)
+  it('an empty section crossed after a float band claims its blank page behind it', () => {
     const geoms: SectionGeom[] = [
       { contentHeight: 900, forceBreak: false },
       { contentHeight: 550, forceBreak: true },
@@ -1082,21 +1081,26 @@ describe('computeSectionedSlicesF2 — line-level pagination', () => {
     const slices = computeSectionedSlicesF2(blocks, geoms, 520)
     expect(slices.map((s) => [s.start, s.end, s.section])).toEqual([
       [0, 20, 0],
-      [20, 500, 1],
-      [500, 500, 2],
-      [500, 520, 3],
+      [20, 25, 1],
+      [25, 25, 2],
+      [25, 45, 3],
     ])
+    expect(slices.map((s) => s.tables?.length ?? 0)).toEqual([0, 1, 0, 0])
   })
 
   it('a margin-anchored floated table shifts down to its tblpY target on the landing page', () => {
     const out: SliceOutputs = { floatVShifts: [] }
     const blocks = [
       block(0, 100),
-      { ...block(100, 60), floated: true, pageRelVyPx: 150, pageRelVAnchor: 'margin' as const },
+      { ...block(100, 60), floated: true, pageRelVyPx: 130, pageRelVAnchor: 'margin' as const },
       block(100, 40),
     ]
     computeSectionedSlicesF2(blocks, geoms1, 140, out)
-    expect(out.floatVShifts).toEqual([{ blockTop: 100, dyPx: 50 }])
+    expect(out.floatVShifts).toEqual([{ blockTop: 100, dyPx: 30 }])
+    // no further than the page has room for it
+    blocks[1].pageRelVyPx = 150
+    computeSectionedSlicesF2(blocks, geoms1, 140, out)
+    expect(out.floatVShifts).toEqual([{ blockTop: 100, dyPx: 40 }])
   })
 
   it('a page-anchored tblpY target converts through the section top margin', () => {
@@ -4907,18 +4911,15 @@ describe('computeSectionedSlicesF2 — multi-cell rows split per cell (Word row 
     const plan = planRow(row, 60, 200, () => pages[++n])
     expect(plan).toEqual({
       lastFragment: 40,
-      target: 120,
+      target: 100,
       rules: [
         { from: 0, cell: 0, child: 0, clipBottom: 40 },
         { from: 0, cell: 0, child: 1, tail: true, hide: true },
-        { from: 60, cell: 0, child: 0, clipTop: 60, clipBottom: 40 },
-        { from: 60, cell: 0, child: 1, tail: true, hide: true },
-        { from: 80, cell: 0, child: 0, tail: true, dy: 20 },
-        { from: 80, cell: 0, child: 0, clipTop: 60 },
+        { from: 60, cell: 0, child: 0, clipTop: 60 },
       ],
     })
-    // pages that never hold two lines: the rule yields after one held page (no stall)
-    expect(planRow(row, 60, 200, () => 20)).toMatchObject({ lastFragment: 20, target: 120 })
+    // pages that never hold two lines: the rule yields
+    expect(planRow(row, 60, 20, () => 20)).toMatchObject({ lastFragment: 20, target: 100 })
   })
 
   it('a paragraph opening in the fragment carries two lines over instead of moving whole', () => {

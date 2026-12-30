@@ -103,15 +103,20 @@ export function lastPageFootnoteAreaOf(input: CanvasNotes): FootnoteArea | null 
   })
 }
 
-export function endnoteRows(items: PageNoteItem[], top: number, slice: PageSlice) {
+/** What of the endnotes, `top` down the flow, stands between `start` and `end` there: the slicer
+ *  cut them at their lines, and this cuts them in the same places. */
+export function endnoteRows(
+  items: PageNoteItem[],
+  top: number,
+  slice: Pick<PageSlice, 'start' | 'end'>,
+) {
   return items.flatMap((item, i) => {
     const height = (i === 0 ? FOOTNOTE_SEPARATOR_H : 0) + item.height
     const start = top
     top += height
-    if (start >= slice.end - 0.5) return []
-    if (start < slice.start - 0.5 && (!item.flow || top <= slice.start + 0.5)) return []
+    if (start >= slice.end - 0.5 || top <= slice.start + 0.5) return []
     const withSeparator = i === 0 && start >= slice.start - 0.5
-    if (!item.flow || (start >= slice.start - 0.5 && top <= slice.end + 0.5))
+    if (start >= slice.start - 0.5 && top <= slice.end + 0.5)
       return [{ item, top: start, height, withSeparator }]
     const fromPx = Math.max(0, slice.start - (top - item.height))
     const part = Math.min(top, slice.end) - Math.max(start, slice.start)
