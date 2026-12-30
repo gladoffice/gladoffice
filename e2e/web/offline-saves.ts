@@ -16,6 +16,11 @@ import { openWithChoices } from '../../apps/web/src/open-with-choices'
 import { saveCode } from '../../apps/web/src/save-code'
 import { writeWav } from '../../packages/audio-core/src/wav'
 import { withWavLabels } from '../../packages/audio-core/src/wav-labels'
+import {
+  convertDocument,
+  readDocument,
+  writeDocument,
+} from '../../packages/subtitles-core/src/document'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import conversions from '@gladoffice/platform/conversions.json' with { type: 'json' }
 import { gladBytes } from './glad-file'
@@ -175,7 +180,10 @@ const fixture = (path: string): Sample => ({
 })
 
 const chinese = '城市和人口\n东京有三千七百万人。这是一个简体中文的文本文件。\n'
-const inGbk = (name: string): Sample => ({ name, bytes: encodeText(chinese, 'gb18030', false)! })
+const inGbk = (name: string, content = chinese): Sample => ({
+  name,
+  bytes: encodeText(content, 'gb18030', false)!,
+})
 
 /** the data formats of Code & Text by their Save As type, each as text that has the edit */
 const data: Record<string, string> = {
@@ -359,6 +367,22 @@ const offlineSaves: Partial<Record<SavingKind, OfflineSave>> = {
     },
     holds: (bytes) => textOf(bytes).includes('<rect'),
   },
+  subtitles: {
+    // each format's own file: Save As from another asks about what it loses
+    sample(format) {
+      const srt = '1\n00:00:01,000 --> 00:00:02,000\nAnn\n\n2\n00:00:02,000 --> 00:00:03,000\n'
+      if (format === 'encoding') return inGbk('film.srt', `${srt}${chinese}`)
+      const target = format === 'dfxp' ? 'ttml' : (format as 'srt')
+      const { doc } = convertDocument(readDocument(`${srt}Ben\n`, 'srt'), target)
+      return text(`film.${format}`, writeDocument(doc))
+    },
+    async edit(_page, root) {
+      await root.locator('[data-su-cue]').first().click()
+      await root.locator('[data-command="cue.text"]').fill(words)
+      await expect(root.locator('[data-su-cue]').first()).toContainText(words)
+    },
+    holds: hasWords,
+  },
   audio: {
     // its label brings the label strip with the opening
     sample(format) {
@@ -406,6 +430,7 @@ const common: Record<string, string> = {
   image: 'png',
   svg: 'svg',
   audio: 'wav',
+  subtitles: 'srt',
   scene3d: 'glb',
 }
 

@@ -231,8 +231,8 @@ export const imageOnUse: AfterOpenRule[] = [
   },
   {
     module:
-      /\/packages\/image-editor\/src\/(?:(?:size\/fit-editor|text\/commit|layers\/(?:psd|composite)|formats\/(?:loss-text|save-options|ask-options|avif-native|bmp|ico))\.ts|formats\/Notice\.svelte)$/,
-    why: "the BMP and ICO writers, a layered picture's fit to the editor's size, its text layers' fonts, a PSD's adjustment layers and their flattening (codec.ts, layered), the notice of what it or a flat save does not keep, Save As' options card and AVIF's page side (the desktop's native encoder or the formats Worker's), so a PSD opens and a JPEG, WebP or AVIF saves for the first time offline",
+      /\/packages\/image-editor\/src\/(?:(?:layer-keys|size\/fit-editor|text\/commit|layers\/(?:psd|composite)|formats\/(?:loss-text|save-options|ask-options|avif-native|bmp|ico))\.ts|formats\/Notice\.svelte)$/,
+    why: "the BMP and ICO writers, the layer ids of a .gladimage, a layered picture's fit to the editor's size, its text layers' fonts, a PSD's adjustment layers and their flattening (codec.ts, layered), the notice of what it or a flat save does not keep, Save As' options card and AVIF's page side (the desktop's native encoder or the formats Worker's), so a PSD opens and a JPEG, WebP or AVIF saves for the first time offline",
   },
   colorField,
 ]
@@ -245,8 +245,8 @@ export const imageOnUse: AfterOpenRule[] = [
 export const imageWorkerParts: AfterOpenRule[] = [
   {
     module:
-      /\/packages\/image-editor\/src\/(?:formats\/(?:gif-frames|gif|psd|tga|tiff|png-info|finish|carry|losses|png-indexed|webp-lossless|avif-encode)|animation\/gif-out|size\/fit-editor)\.ts$/,
-    why: "the formats Worker's GIF, PSD, TGA and TIFF readers and writers, a PNG's Info and profile, the EXIF, XMP and profile a save of an opened file carries, its indexed PNG, lossless WebP and AVIF encoders and the fit of a decoded picture to the editor's size, so these open and save offline",
+      /\/packages\/image-editor\/src\/(?:formats\/(?:gif-frames|gif|psd|gladimage|tga|tiff|png-info|finish|carry|losses|png-indexed|webp-lossless|avif-encode)|animation\/gif-out|size\/fit-editor)\.ts$/,
+    why: "the formats Worker's GIF, PSD, .gladimage, TGA and TIFF readers and writers, a PNG's Info and profile, the EXIF, XMP and profile a save of an opened file carries, its indexed PNG, lossless WebP and AVIF encoders and the fit of a decoded picture to the editor's size, so these open and save offline",
   },
 ]
 
@@ -472,8 +472,8 @@ export const subtitlesOnUse: AfterOpenRule[] = [
     why: 'the linked video or sound with its waveform, the Timing dialogs, Find and replace (subtitles.md, 9), so a first offline use finds them',
   },
   {
-    module: /\/apps\/subtitles\/src\/ask-losses\.ts$/,
-    why: 'the question before a save that loses something, so a first offline save can ask it',
+    module: /\/apps\/subtitles\/src\/ask-losses\.ts$|\/packages\/platform\/src\/text-legacy\.ts$/,
+    why: 'the question before a save that loses something, and the encodings other than Unicode a file is saved back in, so a first offline save has both',
   },
 ]
 
