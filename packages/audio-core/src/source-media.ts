@@ -30,6 +30,28 @@ const notes = new WeakMap<Channels, SourceMedia>()
 /** the file behind these channels, if one was noted */
 export const sourceMediaOf = (channels: Channels): SourceMedia | undefined => notes.get(channels)
 
+/** the sound each source is a version of, once one was put in another's place */
+const sounds = new WeakMap<Channels, object>()
+
+/** `next` takes the place of `old`: from now on they are two versions of one sound */
+export function keepVersion(old: Channels, next: Channels): void {
+  const sound = sounds.get(old) ?? {}
+  sounds.set(old, sound).set(next, sound)
+}
+
+/**
+ * The source a pasted clip plays (docs/spec/audio.md, Score tracks): its own, but where the
+ * project plays another version of that sound, a new source of the same samples and file.
+ */
+export function pastedSource(source: Channels, played: readonly Channels[]): Channels {
+  const sound = sounds.get(source)
+  if (!sound || played.includes(source) || !played.some((s) => sounds.get(s) === sound))
+    return source
+  const own = [...source]
+  const media = notes.get(source)
+  return media ? keepSourceMedia(own, media) : own
+}
+
 /** note the file behind these channels (the channels the clips will hold); returns them */
 export function keepSourceMedia(channels: Channels, media: SourceMedia): Channels {
   notes.set(channels, media)

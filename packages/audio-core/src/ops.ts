@@ -234,6 +234,8 @@ export interface AudioOpModules {
   ceiling?: typeof import('./loudness-ceiling').loudnessWithCeiling
   /** gate and setLength (./gate) */
   length?: typeof import('./gate').applyLengthOp
+  /** the samples of the batch's one effect, made in a Worker: it only puts them in place */
+  made?: Channels
   /** the lazily loaded effects the batch uses (./ops-effects) */
   effects?: Partial<Record<LazyEffectName, RangeEffect>>
 }
@@ -356,7 +358,7 @@ function fileOf(state: State, op: AudioOp): Channels {
 }
 
 /** how an effect plays the range's own sound at other times, so the labels in it go with it */
-export const timing = (op: string): 'stretched' | 'reversed' | undefined =>
+const timing = (op: string): 'stretched' | 'reversed' | undefined =>
   op === 'reverse' ? 'reversed' : op === 'tempo' || op === 'speed' ? 'stretched' : undefined
 
 /** an effect on the range, one result of any length in its place; the range is selected */
@@ -368,7 +370,7 @@ function effect(
 ): string {
   const { doc } = state
   const { id, a, b, implied } = rangeOf(state, op)
-  const out = fn(doc.renderTrack(id, a, b), doc.sampleRate)
+  const out = state.modules.made ?? fn(doc.renderTrack(id, a, b), doc.sampleRate)
   doc.replace(id, a, b, out, timing(op.op))
   const length = out[0]?.length ?? 0
   state.selection = { track: id, start: a, end: a + length }
@@ -641,13 +643,17 @@ function applyOne(state: State, op: AudioOp): string {
       const min = (op.minLength as number | undefined) ?? 0.5
       const { id, a, b } = rangeOf(state, op)
       const { curves } = doc.track(id)
+      const end = doc.trackEnd(id)
+      // a silence the track ends with takes the curve's end along, as Delete does
+      const after = (to: number) => (to >= end ? Infinity : to)
       // the curves move by the stretches taken out, not by the range as one
       const quiet = curves ? quietStretches(doc.renderTrack(id, a, b), rate, db, min) : []
       const said = effect(state, op, 'removed silence from', (c, r) => removeSilence(c, r, db, min))
       if (curves)
         doc.setTrack(id, {
           curves: quiet.reduceRight<TrackCurves | undefined>(
-            (moved, [from, to]) => movedCurves(moved, { from: a + from, to: a + to, length: 0 }),
+            (moved, [from, to]) =>
+              movedCurves(moved, { from: a + from, to: after(a + to), length: 0 }),
             curves,
           ),
         })

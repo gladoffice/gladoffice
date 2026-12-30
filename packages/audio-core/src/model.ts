@@ -11,7 +11,7 @@ import { goneLabels, movedLabels, movesSound, type Moved } from './label-moves'
 import { firstChars, LIMITS } from './project-fields'
 import { remap } from './resample'
 import type { ProjectMeta } from './project-meta'
-import { sourceMediaOf } from './source-media'
+import { keepVersion, pastedSource, sourceMediaOf } from './source-media'
 import { movedCurves, type TrackCurves } from './track-curves'
 
 /** one Float32Array per channel, all the same length */
@@ -501,7 +501,9 @@ export class AudioDoc {
 
   paste(id: string, at: number, clip: Clipboard): void {
     const clips = at >= this.trackEnd(id) ? clipsTo(clip.clips, clip.length) : clip.clips
-    const placed = clips.map((c) => ({ ...c, at: c.at + at }))
+    const played = this.#tracks.flatMap((t) => t.clips.map((c) => c.source))
+    const sources = new Map(clips.map((c) => [c.source, pastedSource(c.source, played)]))
+    const placed = clips.map((c) => ({ ...c, source: sources.get(c.source)!, at: c.at + at }))
     this.#withClips(id, [...opened(this.track(id).clips, at, clip.length), ...placed], {
       from: at,
       to: at,
@@ -593,6 +595,7 @@ export class AudioDoc {
    * imported twice is one sound, as it is once the project was saved.
    */
   replaceSource(old: Channels, next: Channels): void {
+    keepVersion(old, next)
     const file = sourceMediaOf(old)?.bytes
     const played = new Set([old])
     for (const { source } of file ? this.#tracks.flatMap((t) => t.clips) : []) {

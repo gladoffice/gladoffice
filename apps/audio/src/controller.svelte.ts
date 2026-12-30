@@ -16,7 +16,6 @@ import {
 import {
   applyAudioOpsSync,
   prepareAudioOps,
-  timing,
   type AudioOpEnv,
   type AudioOpModules,
   type AudioOpsResult,
@@ -221,8 +220,8 @@ export class AudioController {
   }
 
   /** ops with all they need at hand, as one undo step; false when one failed */
-  #do(ops: Record<string, unknown>[], modules?: AudioOpModules): boolean {
-    return !('failure' in this.#took(applyAudioOpsSync(this.doc, ops, this.#env(), modules)))
+  #do(ops: Record<string, unknown>[], modules?: AudioOpModules, env = this.#env()): boolean {
+    return !('failure' in this.#took(applyAudioOpsSync(this.doc, ops, env, modules)))
   }
 
   /** ops that need no code or file loaded (the edit commands); false when one failed */
@@ -597,31 +596,31 @@ export class AudioController {
     this.stop()
     this.message = ''
     const op = effectOp(effect, values)
+    const env = () => this.#env({ selection: { track, start: a, end: b } })
     const clips = () => this.doc.tracks.find((t) => t.id === track)?.clips
     const before = clips()
     try {
-      const out = await this.runTask(
+      const { ops, modules } = await this.runTask(
         () => this.t('applyingEffect', { effect: this.t(effect.id) }),
-        async (signal, progress) =>
-          (await effectRun()).runEffect(
-            {
-              part: this.doc.renderTrack(track, a, b),
-              rate: this.rate,
-              op,
-              ...(this.noiseProfile ? { noiseProfile: this.noiseProfile } : {}),
-            },
-            { signal, progress },
-          ),
+        async (signal, progress) => {
+          const batch = await prepareAudioOps([op], env())
+          if ('failure' in batch) throw new Error(batch.failure.error)
+          const job = {
+            part: this.doc.renderTrack(track, a, b),
+            rate: this.rate,
+            op,
+            ...(this.noiseProfile ? { noiseProfile: this.noiseProfile } : {}),
+          }
+          const made = await (await effectRun()).runEffect(job, { signal, progress })
+          return { ops: batch.ops, modules: { ...batch.modules, made } }
+        },
       )
       // Undo, Cut or Paste meanwhile: the result fits no part of the track any more
       if (clips() !== before) {
         this.message = this.t('effectOutdated', { effect: this.t(effect.id) })
         return false
       }
-      this.doc.replace(track, a, b, out, timing(op.op))
-      this.#changed()
-      this.select({ track, start: a, end: a + (out[0]?.length ?? 0) })
-      return true
+      return this.#do(ops, modules, env())
     } catch (error) {
       if (!cancelled(error)) this.message = error instanceof Error ? error.message : String(error)
       return false
