@@ -1,14 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Node as PmNode } from '@tiptap/pm/model'
-import {
-  cssAutoLineMult,
-  cssFontFamily,
-  cssGridSpacingPt,
-  cssLeadTop,
-  cssLineHeight,
-  isCjkFontName,
-} from '../../line-metrics'
+import { cssFontFamily, cssGridSpacingPt, isCjkFontName } from '../../line-metrics'
 import { t } from '../../i18n/locale'
 import type {
   AnchorPlacement,
@@ -39,7 +32,7 @@ import {
   quarterTurnInsetPx,
   quarterTurnMarginCss,
 } from '../image-rotation'
-import type { DomSpec } from './block-attrs'
+import { lineDecls, spaceDecls, type DomSpec } from './block-attrs'
 import { strayLineCss, strayTabCss, anchorLineSpec } from './list-numbering'
 import {
   pictureFilterCss,
@@ -59,16 +52,6 @@ import {
   textboxBandTop,
   wrapSliverGuardCss,
 } from './protected-box-spec'
-
-/** direct paragraph spacing beats the document default the wrapper inherits */
-function directSpacing(display: FieldDisplay | FormulaDisplay): string[] {
-  const { spaceBeforeTwips, spaceAfterTwips } = display
-  const styles: string[] = []
-  if (spaceBeforeTwips != null) styles.push(`margin-top:${cssGridSpacingPt(spaceBeforeTwips / 20)}`)
-  if (spaceAfterTwips != null)
-    styles.push(`margin-bottom:${cssGridSpacingPt(spaceAfterTwips / 20)}`)
-  return styles
-}
 
 /** shared DOM spec for protected blocks (renderHTML + node view) */
 export function protectedDomSpec(node: PmNode): DomSpec {
@@ -726,7 +709,12 @@ export function protectedDomSpec(node: PmNode): DomSpec {
       if (field.deleted && field.markDeleted) attrs.class += ' doc-para-del-collapse'
       if (field.kind === 'text') attrs.class += ' doc-protected-field-text'
       if (field.kind === 'tocLine') attrs.class += ' doc-protected-field-toc'
-      const styles = directSpacing(field)
+      // direct paragraph geometry beats the document default the wrapper inherits
+      const styles: string[] = []
+      if (field.spaceBeforeTwips != null)
+        styles.push(`margin-top:${cssGridSpacingPt(field.spaceBeforeTwips / 20)}`)
+      if (field.spaceAfterTwips != null)
+        styles.push(`margin-bottom:${cssGridSpacingPt(field.spaceAfterTwips / 20)}`)
       // a toc line carries its indent on the title cell: the right tab stays on the column edge
       if (field.indentLeftTwips != null && field.kind !== 'tocLine')
         styles.push(`margin-inline-start:${field.indentLeftTwips / 20}pt`)
@@ -736,16 +724,13 @@ export function protectedDomSpec(node: PmNode): DomSpec {
   }
   if ((formulaDisplay as FormulaDisplay | null)?.tokens?.length) {
     const formula = formulaDisplay as FormulaDisplay
-    const { align, lineRule, lineRawTwips, lineSpacing } = formula
+    const { align } = formula
     attrs.class += ' doc-protected-formula'
     if (formula.mathml) attrs.class += ' doc-protected-formula-display'
-    const styles = directSpacing(formula)
-    const line = cssLineHeight(lineRule, lineRawTwips, lineSpacing)
-    if (line) styles.push(`line-height:${line}`)
-    const leadTop = cssLeadTop(lineRule, lineRawTwips, lineSpacing)
-    if (leadTop) styles.push(`--doc-lead-top:${leadTop}`)
-    const mult = cssAutoLineMult(lineRule, lineRawTwips, lineSpacing)
-    if (mult) styles.push(`--doc-line-mult:${mult}`)
+    const own = (node.attrs.anchorLine ?? {}) as Record<string, unknown>
+    const [line, space] = [lineDecls(own), spaceDecls(own)]
+    const styles = [...line.styles, ...space.styles]
+    for (const name of [...line.classes, ...space.classes]) attrs.class += ` ${name}`
     // m:oMathParaPr/m:jc: Word draws a left- or right-justified display equation there,
     // and any other in the centre, whatever the paragraph's style says
     if (align === 'left' || align === 'right') styles.push(`text-align:${align}`)

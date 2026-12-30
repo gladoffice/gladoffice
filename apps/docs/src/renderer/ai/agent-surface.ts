@@ -655,14 +655,13 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
           steps.push(...tr.steps)
         }
       })
-      stage.storage.listNumbering.docDefaults = editor.storage.listNumbering.docDefaults
+      const { docDefaults, styles } = editor.storage.listNumbering
+      Object.assign(stage.storage.listNumbering, { docDefaults, styles })
       const prepared = options.stores?.prepare(stage)
       const access = prepared?.accesses ?? options.getReads?.() ?? {}
       const track = options.getTrack?.()
       if (reference && track)
         Object.assign(stage.storage.trackChanges, { enabled: true, author: track.author })
-      if (call.name === 'update_toc')
-        stage.storage.listNumbering.styles = editor.storage.listNumbering.styles
       const execution = await whileActive(
         Promise.resolve(
           reference && access.references

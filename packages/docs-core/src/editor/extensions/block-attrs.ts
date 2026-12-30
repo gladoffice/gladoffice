@@ -474,6 +474,67 @@ export function clipboardParaAttrs(el: HTMLElement): Record<string, unknown> | n
   return Object.keys(attrs).length > 0 ? attrs : null
 }
 
+type Decls = { styles: string[]; classes: string[] }
+
+/** a paragraph's own line height and snapping to the grid, from its attributes */
+export function lineDecls(attrs: Record<string, unknown>): Decls {
+  const styles: string[] = []
+  const classes: string[] = []
+  const lineRule = (attrs.lineRule as 'auto' | 'atLeast' | 'exact' | null) ?? undefined
+  const lineRawTwips = attrs.lineRawTwips != null ? Number(attrs.lineRawTwips) : undefined
+  const lineSpacing = attrs.lineSpacing ? Number(attrs.lineSpacing) : undefined
+  const lh = cssLineHeight(lineRule, lineRawTwips, lineSpacing)
+  if (lh) styles.push(`line-height:${lh}`)
+  const lhCap = cssExactLineCap(lineRule, lineRawTwips)
+  if (lhCap) styles.push(`--doc-lh-cap:${lhCap}`)
+  const leadTop = cssLeadTop(lineRule, lineRawTwips, lineSpacing)
+  if (leadTop) styles.push(`--doc-lead-top:${leadTop}`)
+  // grid-doc span snapping (doc-style-css): fixed-height lines opt out (atLeast
+  // never snaps, including the line="0" opt-out form), multiples scale
+  if ((lineRule === 'exact' && lineRawTwips) || lineRule === 'atLeast') {
+    classes.push('doc-lh-fixed')
+  } else {
+    const mult =
+      lineSpacing ?? (lineRule === 'auto' && lineRawTwips ? lineRawTwips / 240 : undefined)
+    // explicit single (mult 1) still overrides an inherited style/doc multiple
+    if (mult) styles.push(`--doc-line-mult:${mult}`)
+  }
+  // w:snapToGrid=0: opt this paragraph out of docGrid line snapping (the
+  // round(up) expressions read the pitch var, so a local ~0 disables them;
+  // .doc-nosnap re-declares --doc-line-max as natural x mult on the paragraph
+  // AND its spans — an inline var would not reach spans, which .doc-page *
+  // re-declares per element)
+  if (attrs.snapToGrid === false) {
+    styles.push('--doc-grid-pitch:0.0001px')
+    classes.push('doc-nosnap')
+  }
+  return { styles, classes }
+}
+
+/** a paragraph's own space before and after */
+export function spaceDecls(attrs: Record<string, unknown>): Decls {
+  const styles: string[] = []
+  const classes: string[] = []
+  // explicit 0 must still emit (w:after="0" overrides the style/docDefaults margin)
+  // autospacing replaces the literal with Word's HTML auto value (14pt, measured);
+  // the sp-auto-* classes let CSS collapse it to 0 between two list items (Word)
+  if (attrs.spaceBeforeAuto) {
+    styles.push(`margin-top:${cssGridSpacingPt(WORD_AUTO_SPACING_PT)}`)
+    classes.push('sp-auto-b')
+  } else if (attrs.spaceBefore != null)
+    styles.push(`margin-top:${cssGridSpacingPt(Number(attrs.spaceBefore) / 20)}`)
+  if (attrs.spaceAfterAuto) {
+    styles.push(`margin-bottom:${cssGridSpacingPt(WORD_AUTO_SPACING_PT)}`)
+    classes.push('sp-auto-a')
+  } else if (attrs.spaceAfter != null)
+    styles.push(`margin-bottom:${cssGridSpacingPt(Number(attrs.spaceAfter) / 20)}`)
+  // direct w:contextualSpacing: same-style adjacency suppression / explicit opt-out
+  // (the style-level rules live in doc-style-css and honor these classes)
+  if (attrs.contextualSpacing === true) classes.push('ctx-sp')
+  else if (attrs.contextualSpacing === false) classes.push('ctx-sp-off')
+  return { styles, classes }
+}
+
 /**
  * Word orders a run without w:rtl left-to-right even inside a w:bidi paragraph
  * (probe 2026-09-16: "arabic (LATIN)" keeps the Latin on the right, a leading
@@ -581,41 +642,16 @@ export function blockAttrs(
       styles.push('--doc-line-factor:var(--doc-line-factor-latin,1.2)')
     }
   }
-  const lineRule = (node.attrs.lineRule as 'auto' | 'atLeast' | 'exact' | null) ?? undefined
-  const lineRawTwips = node.attrs.lineRawTwips != null ? Number(node.attrs.lineRawTwips) : undefined
-  const lineSpacing = node.attrs.lineSpacing ? Number(node.attrs.lineSpacing) : undefined
-  const lh = cssLineHeight(lineRule, lineRawTwips, lineSpacing)
-  if (lh) styles.push(`line-height:${lh}`)
+  const add = (more: Decls) => {
+    styles.push(...more.styles)
+    classes.push(...more.classes)
+  }
+  add(lineDecls(node.attrs))
   // w:hideMark cell: its last mark does not size the row (docs-word-fidelity.md, 9)
   // a rule alone there gets no text line either (styles.css .doc-mark-hidden)
   if (node.attrs.markHidden && (!node.textContent || spaceOnly)) {
     styles.push('line-height:0')
     classes.push('doc-mark-hidden')
-    attrs['class'] = classes.join(' ')
-  }
-  const lhCap = cssExactLineCap(lineRule, lineRawTwips)
-  if (lhCap) styles.push(`--doc-lh-cap:${lhCap}`)
-  const leadTop = cssLeadTop(lineRule, lineRawTwips, lineSpacing)
-  if (leadTop) styles.push(`--doc-lead-top:${leadTop}`)
-  // grid-doc span snapping (doc-style-css): fixed-height lines opt out (atLeast
-  // never snaps, including the line="0" opt-out form), multiples scale
-  if ((lineRule === 'exact' && lineRawTwips) || lineRule === 'atLeast') {
-    classes.push('doc-lh-fixed')
-    attrs['class'] = classes.join(' ')
-  } else {
-    const mult =
-      lineSpacing ?? (lineRule === 'auto' && lineRawTwips ? lineRawTwips / 240 : undefined)
-    // explicit single (mult 1) still overrides an inherited style/doc multiple
-    if (mult) styles.push(`--doc-line-mult:${mult}`)
-  }
-  // w:snapToGrid=0: opt this paragraph out of docGrid line snapping (the
-  // round(up) expressions read the pitch var, so a local ~0 disables them;
-  // .doc-nosnap re-declares --doc-line-max as natural x mult on the paragraph
-  // AND its spans — an inline var would not reach spans, which .doc-page *
-  // re-declares per element)
-  if (node.attrs.snapToGrid === false) {
-    styles.push('--doc-grid-pitch:0.0001px')
-    classes.push('doc-nosnap')
     attrs['class'] = classes.join(' ')
   }
   // list items already indent via padding; a margin would double-shift them.
@@ -640,23 +676,7 @@ export function blockAttrs(
     if (listGeometry && firstLine < 0) styles.push(`--li-hang:${-firstLine / 20}pt`)
     else if (!listGeometry || firstLine > 0) styles.push(`text-indent:${firstLine / 20}pt`)
   }
-  // explicit 0 must still emit (w:after="0" overrides the style/docDefaults margin)
-  // autospacing replaces the literal with Word's HTML auto value (14pt, measured);
-  // the sp-auto-* classes let CSS collapse it to 0 between two list items (Word)
-  if (node.attrs.spaceBeforeAuto) {
-    styles.push(`margin-top:${cssGridSpacingPt(WORD_AUTO_SPACING_PT)}`)
-    classes.push('sp-auto-b')
-  } else if (node.attrs.spaceBefore != null)
-    styles.push(`margin-top:${cssGridSpacingPt(Number(node.attrs.spaceBefore) / 20)}`)
-  if (node.attrs.spaceAfterAuto) {
-    styles.push(`margin-bottom:${cssGridSpacingPt(WORD_AUTO_SPACING_PT)}`)
-    classes.push('sp-auto-a')
-  } else if (node.attrs.spaceAfter != null)
-    styles.push(`margin-bottom:${cssGridSpacingPt(Number(node.attrs.spaceAfter) / 20)}`)
-  // direct w:contextualSpacing: same-style adjacency suppression / explicit opt-out
-  // (the style-level rules live in doc-style-css and honor these classes)
-  if (node.attrs.contextualSpacing === true) classes.push('ctx-sp')
-  else if (node.attrs.contextualSpacing === false) classes.push('ctx-sp-off')
+  add(spaceDecls(node.attrs))
   if (classes.length > 0) attrs['class'] = classes.join(' ')
   const shdBg = hexColor(node.attrs.shadingDisplay ?? node.attrs.shadingFill)
   // authored colors stay the declaration; the --dk-* twins feed the dark page (dark-page.ts)

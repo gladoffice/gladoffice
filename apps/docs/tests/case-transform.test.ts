@@ -60,22 +60,32 @@ describe("the document's language", () => {
     return editor
   }
 
-  it("the in-app assistant's Change Case follows it", async () => {
-    const editor = turkish('istanbul')
-    const { surface } = createDocsAgentSurface({
-      getEditor: () => editor,
-      getSourceGeneration: () => 1,
-      edits: editorEdits(editor),
-      editable: () => true,
-      getNumIds: () => ({ bullet: null, ordered: null }),
-    })
-    await surface.inspect({})
-    await surface.beginRun({ runId: 'r', attachmentIds: [] })
-    const ops = [{ op: 'changeCase', target: { blockIndexes: [0] }, mode: 'upper' }]
-    await surface.execute({ runId: 'r', call: { id: 't', name: 'apply_ops', input: { ops } } })
-    expect(editor.state.doc.textContent).toBe('İSTANBUL')
-    editor.destroy()
-  })
+  it.each(['the document', 'a style'])(
+    "the in-app assistant's Change Case follows it: %s",
+    async (by) => {
+      const editor = turkish('istanbul')
+      if (by === 'a style')
+        Object.assign(editor.storage.listNumbering, {
+          docDefaults: { lang: 'en-US' },
+          styles: new Map([
+            ['N', { type: 'paragraph', isDefault: true, display: { lang: 'tr-TR' } }],
+          ]),
+        })
+      const { surface } = createDocsAgentSurface({
+        getEditor: () => editor,
+        getSourceGeneration: () => 1,
+        edits: editorEdits(editor),
+        editable: () => true,
+        getNumIds: () => ({ bullet: null, ordered: null }),
+      })
+      await surface.inspect({})
+      await surface.beginRun({ runId: 'r', attachmentIds: [] })
+      const ops = [{ op: 'changeCase', target: { blockIndexes: [0] }, mode: 'upper' }]
+      await surface.execute({ runId: 'r', call: { id: 't', name: 'apply_ops', input: { ops } } })
+      expect(editor.state.doc.textContent).toBe('İSTANBUL')
+      editor.destroy()
+    },
+  )
 
   it('a text box or a header, an editor of its own, follows it too', () => {
     const main = turkish('ana metin')
