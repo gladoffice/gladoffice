@@ -99,6 +99,7 @@ export const DESIGN_OP_GROUPS = [
       'reorderAnimation',
       'setTransition',
       'setCamera',
+      'setSlideTimeline',
       'autoAnimate',
     ],
   },

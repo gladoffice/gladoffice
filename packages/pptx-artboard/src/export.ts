@@ -558,6 +558,7 @@ async function exportDeck(
   const books = chartBooks(opened)
   for (const [index, raw] of (deck ?? doc).pages.entries()) {
     const page = chained(raw)
+    if (raw.timeline) notice.push({ page: index, kind: 'show-setting', element: 'Timeline' })
     background(opened, opened.deck.slides[index]!, page.background)
     if (page.backgroundImage)
       await backgroundImage(opened, opened.deck.slides[index]!, page.backgroundImage, load)

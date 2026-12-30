@@ -50,6 +50,7 @@
   import PageCamera from './animate/PageCamera.svelte'
   import PageTransition from './animate/PageTransition.svelte'
   import PrintNote from './animate/PrintNote.svelte'
+  import SlideTimeline from './animate/SlideTimeline.svelte'
   import { canvasPreview } from './animate/canvasPreview'
   import { openLivingPanel } from './living-open'
 
@@ -107,7 +108,10 @@
   )
   /** "Show effects anyway" on a print document: the design scope for the session */
   let anyway = $state(false)
-  const found = $derived(motionCategory(editor.doc, templateCategory))
+  // a slide with a timeline plays as a video's scene: no clicks to wait for
+  const found = $derived(
+    editor.page.timeline ? 'video' : motionCategory(editor.doc, templateCategory),
+  )
   const category = $derived(found === 'print' && anyway ? 'design' : found)
 
   const ids = $derived(editor.selection)
@@ -529,6 +533,10 @@
         <span class="stack-label">{t('Camera')}</span>
         <PageCamera {camera} rows={cameraRows} motion={motionUi} {editPage} />
       </div>
+    {/if}
+
+    {#if editor.doc.kind === 'deck'}
+      <div class="stack"><SlideTimeline /></div>
     {/if}
 
     {#if category !== 'print'}

@@ -1447,6 +1447,8 @@ slide step`).
 transition of the Animate panel`, `the video guide's whip-pan transition and loop
 trigger are accepted`, `a step takes the trigger its effect plays with, and a document
 refuses one it lacks`, `setCamera sets, keeps and removes a page camera move`).
+    `setSlideTimeline` puts a deck's slide on a clock with pause points, or takes it off
+    (`length: null`): editors/design-animation.md, Animated presentations.
   - Editor actions and fields (AI parity, 2026-12-07; `agent/action-ops.ts`): each runs the
     editor's own pure edit. `duplicateElement` (⌘D: `cloneElement`, a copy 16 px down and
     right unless `dx`/`dy`, just above the original in its list, number inputs renamed as a

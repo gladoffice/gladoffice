@@ -231,6 +231,8 @@ export const NESTED_FIELDS: Readonly<Record<string, string>> = {
     'absolute constraints grow height margin maxWidth minHeight minWidth pin ratio width',
   'page.responsive.tablet.layout.constraints': 'h v',
   'page.responsive.tablet.layout.margin': 'b l r t',
+  'page.timeline': 'length segments',
+  'page.timeline.segments[]': 'notes start',
   'page.transition': 'duration effect params',
   'page.transitionSound': 'name src',
   'shape.bevel': 'height preset width',

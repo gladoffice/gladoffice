@@ -15,6 +15,10 @@
    */
   let { kind }: { kind: string } = $props()
   let open = $state(true)
+  const segments = $derived.by(() => {
+    const all = editor.page.timeline?.segments ?? []
+    return all.length > 1 ? all : []
+  })
 </script>
 
 <section
@@ -51,14 +55,30 @@
     </button>
   </div>
   {#if open}
-    <textarea
-      data-speaker-notes
-      aria-label={t('Speaker notes')}
-      placeholder={t('Click to add speaker notes')}
-      value={editor.page.notes ?? ''}
-      onblur={() => editor.stopNotes()}
-      oninput={(e) => editor.typeNotes(e.currentTarget.value)}
-      class="artboard-scroll notes"></textarea>
+    <div class="artboard-scroll fields">
+      <textarea
+        data-speaker-notes
+        aria-label={t('Speaker notes')}
+        placeholder={t('Click to add speaker notes')}
+        value={editor.page.notes ?? ''}
+        onblur={() => editor.stopNotes()}
+        oninput={(e) => editor.typeNotes(e.currentTarget.value)}
+        class="artboard-scroll notes"></textarea>
+      {#each segments as s, i (i)}
+        <!-- a segment's notes (docs/spec/editors/design-animation.md, Animated presentations) -->
+        <label class="segment">
+          <span class="segment-start">{(s.start / 1000).toFixed(1)}s</span>
+          <textarea
+            rows="2"
+            data-segment-notes
+            aria-label={t('Notes from {time}', { time: `${(s.start / 1000).toFixed(1)}s` })}
+            value={s.notes ?? ''}
+            onblur={() => editor.stopNotes()}
+            oninput={(e) => editor.typeNotes(e.currentTarget.value, i)}
+            class="artboard-scroll notes"></textarea>
+        </label>
+      {/each}
+    </div>
   {/if}
 </section>
 
@@ -106,8 +126,31 @@
     }
   }
 
-  .notes {
+  .fields {
+    display: flex;
     min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    overflow: auto;
+  }
+
+  .segment {
+    display: flex;
+    flex-shrink: 0;
+    border-top: 1px solid var(--color-ink-100);
+    padding-inline-start: 0.75rem;
+  }
+
+  .segment-start {
+    width: 2.5rem;
+    padding-top: 0.25rem;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-400);
+  }
+
+  .notes {
+    min-height: 2.5rem;
     flex: 1;
     resize: none;
     background-color: transparent;

@@ -1036,6 +1036,16 @@
       "status": "covered"
     },
     {
+      "id": "op.setSlideTimeline",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/slide-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/motion-catalog.test.ts › setSlideTimeline is for decks",
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.autoAnimate",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/action-ops.ts",

@@ -269,11 +269,20 @@ interface PptxLosses {
   workbooks: number
   scaled?: boolean
   leftOut?: string[]
+  settings?: string[]
 }
 
 /** The PowerPoint export's notice as warnings, each loss named (pptx-mapping.md, Lossy on export). */
-export function pptxLossWarnings({ lost, effects, workbooks, scaled, leftOut }: PptxLosses) {
+export function pptxLossWarnings(losses: PptxLosses) {
+  const { lost, effects, workbooks, scaled, leftOut, settings } = losses
   const warnings = []
+  if (settings?.includes('Timeline'))
+    warnings.push({
+      code: 'slide_timeline_as_clicks',
+      message:
+        "PowerPoint has no slide timeline: each pause point is a click, and the notes of the segments joined their slide's notes",
+      suggestion: 'export to HTML (--to html) or a video (--to mp4)',
+    })
   if (scaled)
     warnings.push({
       code: 'pages_scaled',
@@ -613,6 +622,7 @@ function warnFonts(ctx: CommandContext, fonts: FontReport): void {
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
 export const DESIGN_EXPORTS_WARNING_CODES = [
   'animations_changed',
+  'slide_timeline_as_clicks',
   'chart_workbooks_replaced',
   'elements_skipped',
   'fonts_in_picture',

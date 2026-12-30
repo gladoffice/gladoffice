@@ -47,9 +47,11 @@ export const isVideo = (doc: Pick<ArtboardDocument, 'kind'> | null | undefined):
 export const clampSceneLength = (ms: number): number =>
   finite(ms) ? Math.min(SCENE_MAX, Math.max(SCENE_MIN, Math.round(ms))) : SCENE_DEFAULT
 
-/** how long a scene lasts in a video: its `advanceAfter`, else five seconds */
-export const sceneLength = (page: Pick<Page, 'advanceAfter'>): number =>
-  page.advanceAfter === undefined ? SCENE_DEFAULT : clampSceneLength(page.advanceAfter)
+/** how long a scene lasts: a slide's timeline, a video's `advanceAfter`, else five seconds */
+export const sceneLength = (page: Pick<Page, 'advanceAfter' | 'timeline'>): number => {
+  const own = page.timeline?.length ?? page.advanceAfter
+  return own === undefined ? SCENE_DEFAULT : clampSceneLength(own)
+}
 
 /** the whole video's length, ms: its shown scenes one after the other, at most 30 minutes */
 export function videoLength(doc: Pick<ArtboardDocument, 'pages'>): number {

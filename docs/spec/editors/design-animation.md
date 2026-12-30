@@ -364,15 +364,58 @@ and ends on the original text`, `count-up plays in the show and the HTML export`
   `count-up shows the final number with reduced motion`, `count-up exports to PowerPoint
 as a fade`.
 
-### Animated presentations (Beta): the file
+### Animated presentations (Beta)
 
-Fields reserved now (format freeze before Alpha, 2026-11-27) so that the Beta feature
-(TODO.md, Animated presentations) is an additive minor change: a page's `timeline`,
-`{length, segments: [{start, notes?}]}` (docs/format/glad.md, Reserved: a slide's
-timeline). A segment's end is the next segment's `start`, and every `start` after the first
-is a pause point; per-segment speaker notes live in the segment. `advanceAfter` stays
-separate: a self-running show's wait after the last segment. Nothing reads or writes
-`timeline` before Beta; the Beta version raises the `.glad` minor.
+A slide may play on a clock like a video scene and stop at pause points (TODO.md, Animated
+presentations, step 1; 2026-12-30). Decks only; the Video editor's timeline, stage and edits
+are used as they are, and load when such a slide is first shown.
+
+- **The file.** A page's `timeline`: `{length, segments: [{start, notes?}]}`
+  (docs/format/glad.md, A slide's timeline; `.glad` minor 1, written only when a page has
+  one). A segment ends at the next one's `start`; every `start` after the first is a pause
+  point. `animation/slide-timeline.ts` holds the rules (`fitTimeline`, `pausesOf`, `stopsOf`).
+- **Playing.** `buildTimeline` plays such a page as a video's scene (docs/spec/video.md, 1):
+  element times count, a click step plays in its place in the order, an effect a click on an
+  element starts too, and a clip without commands plays from when it shows. `sceneLength` is the timeline's length.
+- **On and off.** Animate panel, page view: **Timeline** (a toggle). On (`toTimeline`): every
+  step takes its start as `at`, and each click becomes a pause point where the build before it
+  ends (a by-paragraph build: one step for each paragraph). Off (`toClicks`): each pause point
+  becomes a click again. Either is one undo step.
+- **The panel** under the canvas is the Video timeline with the current slide as its one
+  scene: ruler, element rows, keyframes, snapping, zoom, playing. It has no scene strip,
+  captions or audio lanes: a slide's sounds are its media elements and its effects' sounds.
+  Nor does it split a clip; a clip trimmed by its left edge plays trimmed in the show and in
+  MP4, and from its start in HTML and PowerPoint.
+  One more button adds a pause point at the playhead, or removes the one there; the marks on
+  the ruler are dragged, and a click on one moves the playhead to it. The preview plays
+  through pause points. A pause point keeps 100 ms from its neighbours and from the ends.
+- **The show** (Present and both windows of presenter view), one `SlideClock`
+  (`components/show/slide-clock.ts`): it plays to the next pause point and waits there, the
+  whole slide standing still (loops and clips too), just before what starts at that moment.
+  Forward while it plays jumps to the pause point and waits (option A); forward while it
+  waits plays on; after the last segment it leaves the slide. Back shows the pause point
+  before, waiting; before the first one it is the previous slide. Coming back to a slide shows
+  its end. At the end loops go on. **Advance after** counts at each stop. Reduced motion
+  keeps every start, so pause points still reveal what they did.
+- **Notes.** `notes` of a segment, beside the slide's own. The notes pane shows a field for
+  each segment, named by its start, once there is a pause point; presenter view lists them
+  under the slide's notes, the one playing (or waiting at its end) highlighted and in view.
+- **Exports.** HTML and PowerPoint get the slide as `toClicks` makes it: a click for each
+  pause point, an element that comes or goes during the slide fading in at once or
+  disappearing. What they cannot do is named: an effect still running at a pause point runs
+  to its end there, and PowerPoint has no segment notes, which join the slide's notes
+  (`PowerPoint leaves out: Timeline`). MP4, GIF, HyperFrames and Remotion play straight
+  through: a pause becomes nothing.
+- **AI, CLI and MCP:** `setSlideTimeline` (page, length or null, segments, element times);
+  `design read` gives the page's `timeline`. Steps are placed with `at` of `addAnimation` and
+  `setAnimation`.
+- **Budget:** 900 lines with tests, no new dependency.
+- **Acceptance:** `a slide's clicks become pause points and come back as clicks`, `a
+by-paragraph build becomes a step for each paragraph`, `a timeline from a file is fitted or
+dropped`, `a file with a slide timeline is minor 1 and any other minor 0`; (`slide-clock.test.ts`)
+  `it plays to the next pause point and waits`, `forward while it plays jumps to the pause
+point`, `back shows the pause point before`; (E2E `slide-timeline.spec.ts`) `a pause point
+stops the show until a click, and Back returns to it`.
 
 ### Video and animated GIF export (Design and Slides)
 

@@ -1553,6 +1553,9 @@ Details for text elements:
 
 These cases go in a short export notice, not in the import report.
 
+A slide's timeline goes as clicks, one for each pause point (editors/design-animation.md, Animated
+presentations), named `Timeline` among what the file leaves out.
+
 The notice lists what the file leaves out (an element of a kind PowerPoint has no place for,
 a clip or a 3D model that could not be written, a picture that could not be read, a SmartArt
 diagram saved as loose shapes) and, apart,

@@ -64,6 +64,7 @@
 
 ### Added
 
+- `design apply` (MCP `design_apply`) `setSlideTimeline`: a deck's slide plays on a clock and waits for a click at each pause point, with speaker notes for each segment; `design read` gives a page's `timeline`. A `.glad` file with one is schema 6, minor 1. `convert` to pptx says so when a slide's timeline became clicks (`slide_timeline_as_clicks`).
 - `gladoffice setup` lets the extension from the Chrome Web Store and from Edge Add-ons connect. Run it once more after the update.
 - MCP `deck_build` takes `force` to write over an existing `out`.
 - `convert` of an `.xls`, `.xlsb` or `.ods` names what the `.xlsx` copy leaves out (`legacy_sheet_loss`).

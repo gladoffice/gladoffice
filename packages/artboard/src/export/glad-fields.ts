@@ -55,6 +55,7 @@ export const PAGE_FIELDS: readonly string[] = [
   'post',
   'responsive',
   'role',
+  'timeline',
   'transition',
   'transitionSound',
 ]

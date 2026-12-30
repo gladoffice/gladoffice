@@ -18,7 +18,7 @@ a file of a newer minor version opens read-only ([README.md](README.md), Status)
 | Media type      | `application/vnd.gladoffice.design+zip`  |
 | Container       | ZIP, or a folder with the same files     |
 | Version fields  | `"format": "glad"`, `"schema": 6` and `"minor"` (absent: 0) in `document.json` |
-| JSON Schema     | [gladoffice.com/schema/glad.json](https://gladoffice.com/schema/glad.json) (this version, pinned: [glad-6.0.json](https://gladoffice.com/schema/glad-6.0.json)) |
+| JSON Schema     | [gladoffice.com/schema/glad.json](https://gladoffice.com/schema/glad.json) (this version, pinned: [glad-6.1.json](https://gladoffice.com/schema/glad-6.1.json)) |
 | Reader, writer  | `readGlad`, `writeGlad` (`packages/artboard/src/export/glad-package.ts`) |
 | The JSON files  | `packageJson`, `assemblePackage` (`packages/artboard/src/export/glad-files.ts`) |
 | Folder form     | `readPackageFolder`, `writePackageFolder`, `packPackage` (`packages/platform/src/package-folder.ts`) |
@@ -669,16 +669,14 @@ post 1080 × 1080.
 [docs/spec/video.md](../spec/video.md) and [docs/spec/motion.md](../spec/motion.md)
 specify the rest.
 
-### Reserved: a slide's timeline
+### A slide's timeline
 
-Reserved for animated presentations (Beta; [docs/spec/editors/design-animation.md](../spec/editors/design-animation.md),
-Animated presentations). This version neither writes nor reads it: it arrives with a higher
-minor, so a file that has it opens read-only here (Versions and extensions). A writer must
-not use the name for anything else.
+Minor 1 (animated presentations, [docs/spec/editors/design-animation.md](../spec/editors/design-animation.md),
+Animated presentations): a reader of minor 0 opens a file that has it read-only.
 
 - **`timeline`** on a page: `{length, segments}`. The slide plays on a clock like a video
   scene; its elements' `time` and their steps' `at` are on that clock.
-  - `length`: the clock's length in milliseconds.
+  - `length`: the clock's length in milliseconds, 500 to 600,000.
   - `segments`: `[{start, notes?}, …]`, sorted by `start`, the first at 0. A segment plays
     from its `start` to the next one's: every later `start` is a **pause point**, where the
     show stops and waits for a click (a click while it plays jumps to the pause point). After
@@ -869,7 +867,7 @@ Each JSON file exactly as GladOffice writes it (Layout, above). `document.json`:
 ## Versions and extensions
 
 The version is `schema`, the major version, 6, and `minor`, the minor version (absent: 0;
-GladOffice writes it only above 0). This version of the format is schema 6, minor 0. The
+GladOffice writes it only above 0). This version of the format is schema 6, minor 1. The
 rule, the same for all four GladOffice formats, is in
 [README.md](README.md) (Versions and extensions):
 
@@ -880,7 +878,7 @@ rule, the same for all four GladOffice formats, is in
   and extensions). Another major is refused too ("Not a valid .glad design file: schema is
   not 6"); nothing was released before schema 6.
 - A writer writes the lowest minor the file actually uses (README.md, Versions and
-  extensions); GladOffice leaves `minor` out, since this version adds nothing above minor 0.
+  extensions); GladOffice writes `"minor": 1` only for a file with a slide's timeline.
 - A file of schema 6 and a higher minor opens: the reader drops the fields it does not
   know (except inside an element of an unknown type), at every level and inside `app`,
   says that the file was made by a newer GladOffice, and keeps the file read-only:

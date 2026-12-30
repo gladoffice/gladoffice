@@ -18,6 +18,7 @@ import { uid } from '../utils/id'
 import { splitClip, trimStart, withClip } from './media-clip'
 import { addClip, refusal, removeClip, updateClip } from './clips'
 import { clampSceneLength, clampTime, sceneLength } from './model'
+import { withLength } from '../animation/slide-timeline'
 import { retime, type StepRef } from './retime'
 import {
   addKeyframeAt,
@@ -56,7 +57,8 @@ export function setSceneLength(index: number, ms: number, from?: Page): void {
     const page = d.pages[index]
     if (!page) return
     const scene = clampSceneLength(ms)
-    page.advanceAfter = scene
+    if (page.timeline) page.timeline = withLength(page.timeline, scene)
+    else page.advanceAfter = scene
     // each element's time fitted to the new length, in the same step (an element past the
     // end would never show)
     const fit = (els: CanvasElement[]) =>

@@ -2,6 +2,7 @@
 // PPTX export: animations, the timing tree and slide transitions (export.ts).
 import {
   buildTimeline,
+  clicksOnly,
   slamSide,
   effectsOf,
   toChain,
@@ -165,6 +166,42 @@ function slidePath(path: string, width: number, height: number): string {
 }
 
 /**
+ * The steps with their delays. A step of a click may start before the one listed before it
+ * (a negative delay, slide-clicks.ts), which PowerPoint's chain cannot say: such a click's
+ * steps are put in the order of their starts.
+ */
+function byStart<T extends { animation: ElementAnimation; on?: number }>(
+  steps: readonly T[],
+): (T & { delay: number })[] {
+  const groups: T[][] = []
+  for (const s of steps) {
+    const last = groups.at(-1)?.[0]
+    const same =
+      last &&
+      s.animation.trigger === 'click' &&
+      last.animation.trigger === 'click' &&
+      last.on === s.on &&
+      last.animation.order === s.animation.order
+    if (same) groups.at(-1)!.push(s)
+    else groups.push([s])
+  }
+  return groups.flatMap((group) => {
+    if (!group.some((s) => s.animation.delay < 0))
+      return group.map((s) => ({ ...s, delay: s.animation.delay }))
+    let at = 0
+    let before: ElementAnimation | null = null
+    const placed = group.map((s) => {
+      // a group's one step comes again for each of its children, at the same start
+      if (s.animation !== before) at += s.animation.delay
+      before = s.animation
+      return { s, at }
+    })
+    placed.sort((a, b) => a.at - b.at)
+    return placed.map(({ s, at }, i) => ({ ...s, delay: at - (placed[i - 1]?.at ?? 0) }))
+  })
+}
+
+/**
  * The page's timeline as PowerPoint's main sequence. Artboard delays count from the
  * start of the step before in the same group, as the engine's `withPrev` delays do (it
  * writes PowerPoint's starts from the click, or the slide, itself). The effects a click on
@@ -207,8 +244,10 @@ function timing(
   ]
   const rank = ({ on, animation }: (typeof items)[number]) =>
     on !== undefined ? 2 + starters.indexOf(on) : animation.trigger === 'click' ? 1 : 0
-  const sorted = items.sort(
-    (a, b) => rank(a) - rank(b) || a.animation.order - b.animation.order || a.index - b.index,
+  const sorted = byStart(
+    items.sort(
+      (a, b) => rank(a) - rank(b) || a.animation.order - b.animation.order || a.index - b.index,
+    ),
   )
   const out: SlideAnimation[] = []
   /** the sound of each effect written, by its place in `out` (its first part only) */
@@ -220,7 +259,7 @@ function timing(
   let last: ElementAnimation | null = null
   /** where each object's effects begin in `out` */
   const begins: { spid: number; at: number }[] = []
-  for (const { spid, animation, media, paragraphs, chart, box, on } of sorted) {
+  for (const { spid, animation, media, paragraphs, chart, box, on, delay } of sorted) {
     const key = animation.trigger === 'click' ? `click ${on ?? ''} ${animation.order}` : 'auto'
     const first = key !== group
     if (first) out.push(...pending.splice(0))
@@ -274,7 +313,7 @@ function timing(
           : {}),
       trigger: !first ? 'withPrev' : key === 'auto' ? 'afterPrev' : 'onClick',
       durationMs: animation.duration,
-      delayMs: again ? 0 : animation.delay,
+      delayMs: again ? 0 : delay,
       ...(media && MEDIA_COMMANDS.has(animation.effect) ? { mediaKind: media } : {}),
     }
     if (animation.effect === 'chart-grow' && chart && chart.categories > 0) {
@@ -443,9 +482,11 @@ export function writeTransition(
 
 /**
  * A page whose automatic steps start at absolute times (`at`, docs/spec/video.md, 1) as a
- * copy whose steps are a chain, which PowerPoint plays; any other page as it is
+ * copy whose steps are a chain, which PowerPoint plays, and a slide with a timeline with its
+ * pause points as clicks; any other page as it is
  */
 export function chained(page: Page): Page {
+  if (page.timeline) return clicksOnly(page)
   const timed = (els: readonly CanvasElement[]): boolean =>
     els.some(
       (el) =>

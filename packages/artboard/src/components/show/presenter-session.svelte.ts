@@ -22,6 +22,7 @@ import { ShowTools, showMove, type ShowMove } from './tools.svelte'
 import { ShowWheel } from './wheel'
 import { ShowClips } from './show-clips'
 import { showEscapeDown, showEscapeUp } from './escape-lock'
+import { SlideClock, stepsFrom } from './slide-clock'
 import {
   firedSteps,
   followLink,
@@ -137,21 +138,50 @@ export class PresenterSession {
     this.elapsed = 0
   }
 
+  /** a slide with a timeline: its clock, and the segment on show */
+  #clock: SlideClock | null = null
+  segment = $state(0)
+  #timed() {
+    this.#clock?.close()
+    this.#clock = null
+    this.segment = 0
+    delete this.show.clock
+    const { timeline } = this.page
+    if (!timeline) return
+    const clock = new SlideClock(
+      timeline,
+      (moment) => {
+        clearTimeout(this.#advance)
+        this.#effects.quiet()
+        this.#effects.steps(stepsFrom(this.timeline.auto, moment))
+        this.show.clock = moment
+        this.segment = clock.segment
+      },
+      () => this.#wait(this.page.advanceAfter),
+    )
+    this.#clock = clock
+  }
+
   /** a page comes in: going forward, its own sound and its automatic steps' sounds */
   arrive = () => {
     this.#effects.quiet()
     clearTimeout(this.#advance)
+    this.#timed()
     this.#appeared = Date.now()
     if (this.show.nav !== 'forward') return
     this.#sounds.play(this.page.transitionSound)
-    this.#effects.steps(this.timeline.auto)
+    if (!this.#clock) this.#effects.steps(this.timeline.auto)
   }
   /** the page and its automatic steps played: Advance Slide › After starts counting */
   played = () => {
+    if (this.#clock) return this.show.nav === 'back' ? this.#clock.finish() : this.#clock.start()
     const wait = this.page.advanceAfter
+    if (wait !== undefined) this.#wait(wait, Math.max(0, wait - (Date.now() - this.#appeared)))
+  }
+  #wait(wait: number | undefined, first = wait) {
     const shown = this.show.index
     clearTimeout(this.#advance)
-    if (wait === undefined) return
+    if (wait === undefined || first === undefined) return
     const tick = (ms: number) => {
       this.#advance = setTimeout(() => {
         if (this.show.index !== shown) return
@@ -163,7 +193,7 @@ export class PresenterSession {
         if (this.show.index === shown && this.show.clicks !== clicks) tick(wait)
       }, ms)
     }
-    tick(Math.max(0, wait - (Date.now() - this.#appeared)))
+    tick(first)
   }
   /** the slides shown and next are readied in idle time (sound-effects.md, Ready before they play) */
   prepare = () => this.#sounds.prepare(nearSounds(this.show.doc, this.show.index))
@@ -188,6 +218,7 @@ export class PresenterSession {
   /** the next click build in both windows, or the next page once the builds are used up */
   forward = () => {
     const back = this.#back
+    if (this.#clock?.forward()) return
     if (this.show.nav === 'forward' && this.show.clicks < this.timeline.clicks.length) {
       this.#effects.steps(this.timeline.clicks[this.show.clicks])
       this.show.clicks += 1
@@ -195,6 +226,10 @@ export class PresenterSession {
       this.#returns = this.#returns.slice(0, -1)
       this.go(back.to, 'back')
     } else if (this.nextIndex !== this.show.index) this.go(this.nextIndex, 'forward')
+  }
+  /** the pause point before on a slide with a timeline, else the previous slide */
+  back = () => {
+    if (!this.#clock?.back()) this.go(this.prevIndex, 'back')
   }
   end = () => this.#end(this.show.index)
   /**
@@ -224,7 +259,7 @@ export class PresenterSession {
   /** what each of the keys' moves does; the wheel's steps are two of them */
   readonly moves: Record<ShowMove, () => void> = {
     next: () => this.forward(),
-    previous: () => this.go(this.prevIndex, 'back'),
+    previous: () => this.back(),
     first: () => this.go(showEnd(this.show.doc.pages, 1, this.show.index, this.order)),
     last: () => this.go(showEnd(this.show.doc.pages, -1, this.show.index, this.order)),
     end: () => this.end(),
@@ -296,6 +331,7 @@ export class PresenterSession {
 
   close() {
     clearInterval(this.#timer)
+    this.#clock?.close()
     this.#effects.quiet()
     clearTimeout(this.#advance)
     this.#sounds.close()

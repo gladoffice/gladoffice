@@ -13,16 +13,19 @@ import { stepSounds } from '../../sound/sounds'
 import { sectionRanges } from '../../sections/sections'
 import type { ArtboardDocument, EffectSound, Page } from '../../types'
 import { safeLinkUrl, slideStep } from '../../utils/links'
+import type { ClockMoment } from './slide-clock'
 
 /** shows started (a `random` transition differs from show to show) and the Mute choice */
 export const showSession = { count: 0, muted: false }
 
 /** the page's timeline as the show plays it: loops bounded, reduced to the motion level */
-export const showTimeline = (doc: ArtboardDocument, page: Page, motion: MotionLevel): Timeline =>
-  reduceTimeline(
-    boundLoops(buildTimeline(page, { ...pageContext(doc, page), triggers: true })),
-    motion,
-  )
+export const showTimeline = (doc: ArtboardDocument, page: Page, motion: MotionLevel): Timeline => {
+  const full = boundLoops(buildTimeline(page, { ...pageContext(doc, page), triggers: true }))
+  const shown = reduceTimeline(full, motion)
+  // on a clock every step keeps its start: a pause point reveals the same with less motion
+  if (page.timeline) shown.auto = shown.auto.map((s, i) => ({ ...s, delay: full.auto[i]!.delay }))
+  return shown
+}
 
 /** the element under a click that starts effects of its own, the innermost one, or null */
 export function triggerAt(at: Element, { triggers }: Timeline): string | null {
@@ -53,6 +56,8 @@ export type ShowStep = {
   clicks: number
   /** the elements clicked on it that start effects of their own, in order */
   fired?: string[]
+  /** a slide with a timeline: where its clock stands */
+  clock?: ClockMoment
   /** a followed zoom brought it: it zooms in instead of its own transition */
   zoomed?: boolean
 }

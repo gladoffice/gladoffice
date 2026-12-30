@@ -56,7 +56,7 @@ export function exportLosses(notice: readonly ExportNotice[]): {
   scaled: boolean
   /** what elements that are in the file are there without */
   leftOut: LeftOut[]
-  /** the slide show settings the deck's presProps part could not take, by their labels */
+  /** what the show loses, by its label: a slide's timeline, a setting the deck could not take */
   settings: string[]
 } {
   const lost = notice
@@ -67,7 +67,9 @@ export function exportLosses(notice: readonly ExportNotice[]): {
   const scaled = notice.some((n) => n.kind === 'scaled')
   const pictures = notice.filter((n) => PICTURED.includes(n.kind)).length
   const leftOut = notice.filter((n) => n.kind === 'left-out').map((n) => n.element as LeftOut)
-  const settings = notice.filter((n) => n.kind === 'show-setting').map((n) => n.element)
+  const settings = [
+    ...new Set(notice.filter((n) => n.kind === 'show-setting').map((n) => n.element)),
+  ]
   return { lost, effects: [...new Set(effects)], workbooks, pictures, scaled, leftOut, settings }
 }
 const PICTURED = ['equation', 'ole']

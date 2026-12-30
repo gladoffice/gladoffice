@@ -290,7 +290,7 @@ export async function exportVideo(
           number: planned.index + 1,
           fonts,
           clicks: planned.clicks,
-          video: isVideo(doc),
+          video: isVideo(doc) || !!page.timeline,
           code: code.run,
           times: pageFrames(plan, i, opts.fps),
           // a deck's fly-through is drawn frame by frame under its fill-less pages (fly-through.ts); a

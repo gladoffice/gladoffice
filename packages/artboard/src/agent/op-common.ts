@@ -191,7 +191,7 @@ export interface OpRecord {
   index?: number
   /** makeRamp: the shades, darkest first */
   colors?: string[]
-  /** addAudioClip: the clip's length, ms */
+  /** addAudioClip, setSlideTimeline: the length, ms */
   duration?: number
   /** addPage with duplicate: each original element id with its copy's id */
   copies?: Record<string, string>

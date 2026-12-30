@@ -10,6 +10,12 @@ newest entry of each format is the version GladOffice reads and writes.
 
 ## .glad
 
+### 6.1
+
+A page's `timeline` (Beta): a slide that plays on a clock with pause points, and speaker
+notes for each segment ([glad.md](glad.md), A slide's timeline). Written as minor 1 only when
+a page has one; a reader of 6.0 opens such a file read-only.
+
 ### 6.0
 
 The first released version (Alpha): the package, the folder form, pages, elements,

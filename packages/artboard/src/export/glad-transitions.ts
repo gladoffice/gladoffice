@@ -6,6 +6,16 @@
  * themselves are animation/effects/transitions.ts, docs/spec/motion.md).
  */
 import { isCatalogName } from '@gladoffice/platform/catalog-name'
+import { fitTimeline } from '../animation/slide-timeline'
+import type { Page } from '../types'
+
+/** a page's camera and timeline from a file: a malformed one is dropped, times are fitted */
+export function sanitizePageMotion(page: Page): void {
+  if (page.camera !== undefined && !validCamera(page.camera)) delete page.camera
+  const fitted = page.timeline && fitTimeline(page.timeline)
+  if (fitted) page.timeline = fitted
+  else delete page.timeline
+}
 
 export const GLAD_TRANSITIONS: ReadonlySet<string> = new Set([
   ...['fade', 'push', 'zoom', 'wipe', 'split', 'circle', 'cover', 'uncover', 'dissolve'],
@@ -33,7 +43,7 @@ export const CAMERA_MOVES: ReadonlySet<string> = new Set([
 const isFiniteNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 
 /** a page camera (docs/spec/motion.md, 5.1), the other page motion a file may name */
-export function validCamera(v: unknown): boolean {
+function validCamera(v: unknown): boolean {
   const c = v as Record<string, unknown> | null
   return (
     typeof c === 'object' &&

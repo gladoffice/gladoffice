@@ -895,6 +895,32 @@ describe('steps at absolute times in PowerPoint (docs/spec/video.md, 1)', () => 
   })
 })
 
+describe('a slide with a timeline in PowerPoint (docs/spec/editors/design-animation.md)', () => {
+  it('each pause point is a click, whose steps start when they did', async () => {
+    const doc = createDocument({ width: 1920, height: 1080 })
+    const at = (ms: number) => ({
+      ...createShape({ shapeId: 'rect', x: ms / 4, width: 200, height: 100 }),
+      animation: fx('fade', { at: ms }),
+    })
+    const page = doc.pages[0]!
+    // the later step of the second segment is the first on the page
+    page.elements = [at(1700), at(1100), at(300)]
+    page.notes = 'Whole'
+    page.timeline = { length: 3000, segments: [{ start: 0 }, { start: 1000, notes: 'Second' }] }
+    const { bytes, notice } = await exportPptx(doc)
+    const anims = getSlideAnimations((await openPptx(bytes)).deck.slides[0]!)
+    expect(anims.map((a) => [a.trigger, a.delayMs])).toEqual([
+      ['afterPrev', 300],
+      ['onClick', 100],
+      ['withPrev', 600],
+    ])
+    expect(exportLosses(notice).settings).toEqual(['Timeline'])
+    const { doc: back } = await importPptx(bytes)
+    expect(back.pages[0]!.notes).toBe('Whole\nSecond')
+    expect(page.timeline).toBeDefined()
+  })
+})
+
 describe("PowerPoint's Zoom, preset 53 (docs/spec/pptx-mapping.md, Animations)", () => {
   /** a title that fades in, and two shapes with a PowerPoint preset (its Zoom), in and out */
   async function zooms(preset = 53) {

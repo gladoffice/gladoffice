@@ -150,6 +150,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     const last = linkedTo(before.get(raw.id) ?? copies.get(raw.id)?.old, inOriginal)
     const asOpened = last && chained(last)
     const page = chained(unrouted(linkedTo(raw, known), asOpened))
+    if (raw.timeline) notice.push({ page: index, kind: 'show-setting', element: 'Timeline' })
     const map: PptxSource['pages'][string]['elements'] = {}
     const entry: PptxSource['pages'][string] = {
       slide: opened.deck.slides[index]!.path,

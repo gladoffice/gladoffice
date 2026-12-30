@@ -214,6 +214,7 @@ export function describeDesign(doc: ArtboardDocument, only?: number): DesignSumm
       ...(p.transitionSound ? { transitionSound: soundSummary(p.transitionSound) } : {}),
       ...(p.advanceAfter !== undefined ? { advanceAfter: p.advanceAfter } : {}),
       ...(p.camera ? { camera: p.camera } : {}),
+      ...(p.timeline ? { timeline: p.timeline } : {}),
       ...animationSteps(p),
       fields: pf,
       ...(p.autoLayout ? { autoLayout: p.autoLayout } : {}),
