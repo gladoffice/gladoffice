@@ -46,7 +46,8 @@ import { toBase64 } from '@gladoffice/platform/base64'
 import type { RemovedLayout } from './import-context'
 import { same, unframed } from './save-compare'
 import { moveFrame, placementOf } from './save-elements'
-import { named, placeAbove, type PptxBase } from './save-slides'
+import { named } from './save-masters'
+import { placeAbove, type PptxBase } from './save-slides'
 
 type MasterSource = NonNullable<PptxBase['source']['masters']>
 

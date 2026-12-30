@@ -262,8 +262,10 @@ in it`, `leaving an empty placeholder keeps its prompt and adds no undo step`.
 - **What the slides get (flattened, then propagated):** slides keep their own copies of
   the master's and their layout's shapes (`master: true`, locked). Closing the view
   replaces those copies on every slide with the current shapes of the master (unless the
-  layout hides them) and of the slide's layout, not their date and slide-number boxes
-  (a slide that hid its background graphics keeps them hidden), moves and
+  layout hides them) and of the slide's layout, not their date, footer and slide-number boxes
+  (a slide that hid its background graphics keeps them hidden, one opened from a file with none
+  too; a date, footer or number the slide shows of its master stays and goes where that has it),
+  moves and
   restyles each placeholder text box to its layout's placeholder of the same role
   (position, size, text size, alignment; the text stays), and gives slides that never
   set their own background the layout's or the master's (fill and picture). With several
@@ -278,12 +280,9 @@ in it`, `leaving an empty placeholder keeps its prompt and adds no undo step`.
   (`listMasterParts`, `parseMasterPart`, the same renderer as slides; the master's
   shapes a layout shows belong to the master page only; a layout's `showMasterSp="0"` is
   `hidesMaster`). Saving onto the original writes
-  back to a changed master or layout part its background and the moves, resizes,
-  deletions and hiding of its own shapes and placeholders, also of one in a group (`tests/masters.test.ts`:
-  `is hidden in the master part, and shown again by a later save`, engine byte surgery, untouched bytes
-  kept). Everything else an edit changed reaches PowerPoint through the slides: a slide
-  whose background graphics changed carries its own copies (`showMasterSp="0"`), and
-  placeholders sit where the slide has them. Export (a deck with no original to save
+  a changed master or layout into its part, its shapes and background, and leaves the slides to
+  it (pptx-mapping.md, Saving a Slide Master edit; hiding there: `tests/masters.test.ts`, `is hidden
+in the master part, and shown again by a later save`). Export (a deck with no original to save
   onto) writes the deck's masters, its own or derived, as real slideMaster and
   slideLayout parts and puts each slide on its layout (pptx-mapping.md, Slide master
   and layouts on export); a deck with neither (every slide on a built-in layout, no

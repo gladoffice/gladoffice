@@ -135,7 +135,7 @@ export function masterOf(masters: readonly MasterPage[], lp?: MasterPage): Maste
 }
 
 /** the background a slide of a layout inherits: the layout's own, else its master's */
-function inheritedBackground(masters: MasterPage[], layout: string | undefined) {
+export function inheritedBackground(masters: MasterPage[], layout: string | undefined) {
   const lp = masters.find((m) => m.kind === 'layout' && m.layout === layout)
   const from = lp?.ownBackground ? lp : masterOf(masters, lp)
   return from && backdrop(from.page)
@@ -149,14 +149,14 @@ function setBackdrop(page: Page, from: ReturnType<typeof backdrop>): void {
   else delete page.backgroundImage
 }
 
-/** the shapes a master or layout draws on its slides (not its placeholders, nor its date
- * and slide-number boxes, which a slide shows only in boxes of its own) */
+/** a date, footer or slide number box of a master or layout */
+export const isFooterBox = (el: CanvasElement): el is TextElement =>
+  el.type === 'text' && !!(el.field || el.footer)
+
+/** the shapes a master or layout draws on its slides (not its placeholders, nor its date,
+ * footer and slide-number boxes: a slide has boxes of its own, or what PowerPoint shows on it) */
 export const graphics = (mp: MasterPage | undefined) =>
-  mp
-    ? mp.page.elements.filter(
-        (el) => !el.hidden && !(el.type === 'text' && (el.placeholder || el.field)),
-      )
-    : []
+  mp ? mp.page.elements.filter((el) => !el.hidden && !isPlaceholder(el) && !isFooterBox(el)) : []
 
 /** its master's shapes (unless the layout hides them), then the layout's own */
 export const layoutGraphics = (masters: MasterPage[], lp: MasterPage | undefined) => [
@@ -269,7 +269,6 @@ export function propagateMasters(doc: ArtboardDocument, before: MasterPage[]): v
     const lp = layoutPage(page.layout)
     // a slide on a layout of no master here is not theirs; one on no layout shows the first's
     if (page.layout && !lp) continue
-    const { master, oldMaster } = both(lp)
     // a slide still on the background it inherited takes the new inherited one
     const was = inheritedBackground(before, page.layout)
     const now = inheritedBackground(masters, page.layout)
@@ -279,19 +278,35 @@ export function propagateMasters(doc: ArtboardDocument, before: MasterPage[]): v
     // layout now shows or hides the master's (hidden ones stay hidden); untouched slides
     // keep their copies as they are
     const oldLayout = before.find((m) => m.kind === 'layout' && m.layout === page.layout)
-    const graphicsChanged =
-      !same(graphics(oldMaster), graphics(master)) ||
-      !same(graphics(oldLayout), graphics(lp)) ||
-      !!oldLayout?.hidesMaster !== !!lp?.hidesMaster
+    const drew = layoutGraphics(before, oldLayout)
+    const graphicsChanged = !same(drew, layoutGraphics(masters, lp))
+    const footerBox = (all: MasterPage[], on: MasterPage | undefined, el: TextElement) =>
+      [on, masterOf(all, on)]
+        .flatMap((mp) => mp?.page.elements ?? [])
+        .find((b) => isFooterBox(b) && b.footer === el.footer && b.field === el.field)
+    // the date, footer and number PowerPoint shows of a master go where that has them now
+    for (const el of [...page.elements]) {
+      if (!el.master || !isFooterBox(el)) continue
+      const old = footerBox(before, oldLayout, el)
+      const at = footerBox(masters, lp, el)
+      if (!old || same(old, at)) continue
+      if (!at || at.hidden) page.elements.splice(page.elements.indexOf(el), 1)
+      else {
+        const { x, y, width, height, rotation } = at
+        Object.assign(el, { x, y, width, height, rotation })
+      }
+    }
     if (graphicsChanged) {
-      const hidden = page.elements.some((el) => el.master && el.hidden)
+      const shown = page.elements.filter((el) => el.master && !isFooterBox(el))
+      // a slide that hid them in PowerPoint has no copies
+      const hidden = shown.some((el) => el.hidden) || (!shown.length && drew.length > 0)
       const copies = layoutGraphics(masters, lp).map((el): CanvasElement => ({
         ...cloneElement(el),
         locked: true,
         master: true,
         ...(hidden ? { hidden: true } : {}),
       }))
-      page.elements = [...copies, ...page.elements.filter((el) => !el.master)]
+      page.elements = [...copies, ...page.elements.filter((el) => !el.master || isFooterBox(el))]
     }
 
     // placeholders follow the layout's box, text size and alignment when those changed

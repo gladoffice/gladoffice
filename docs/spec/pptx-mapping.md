@@ -383,8 +383,7 @@ changes layout.
 - **In a group:** each frame is a shape in the group, or on the slide when the group is
   flattened (Groups below). **Slide masters and layouts:** Export writes a frame
   on a master or layout page the same way (Slide master and layouts on export); a save
-  writes a master's shapes only by moving or deleting them (Saving onto the original), so
-  a frame there keeps its original XML.
+  writes a frame there again only when it changed (Saving a Slide Master edit).
 - **Saving onto the original:** a frame that came from such a shape is written again
   when changed (its original is a frame, not a picture that could not be drawn); a new
   frame, also a new child in a kept group, is written as above.
@@ -1178,10 +1177,10 @@ placeholder where it was`. A text box with a placeholder role (`TextElement.plac
 one included`, `a new slide is saved on its layout, not on the layout of the slide
 before it`, `an edited placeholder, an empty one typed into included, is saved as its
 layout's placeholder`.
+     Background graphics that changed because the master or layout did are the next step's.
   5. A changed slide size is written to `p:sldSz` whether or not any page changed.
      Only the size: the document already holds the geometry the user chose (content
-     scaled or not), so slides and masters are not rescaled again. Layouts are written before their
-     master, as their boxes may take their place from it. Acceptance: `a new
+     scaled or not), so slides and masters are not rescaled again. Acceptance: `a new
 slide size is saved, whether or not the content was scaled`. A motion path in a file is in fractions of
      the slide, so the timing of a slide with one is written again (`a motion path keeps its length on the
 page when the deck is resized`).
@@ -1493,6 +1492,39 @@ Pitfalls the probe hit:
   `generateRunXml` writes `fontFamily` into the latin, ea and cs slots (E/generate.ts:905-913).
   The one exception is a placeholder on a layout the export wrote itself (below).
 
+### Saving a Slide Master edit
+
+What Slide Master view changed is saved in the master and layout parts, and the slides are left
+to them (`src/save-masters.ts`), so the file and the deck agree on what is the master's, and the
+next edit, after a reopen or an undo, starts from the same state.
+
+- **Shapes.** A changed master or layout shape is changed in its part's own XML where that can say
+  it, else written anew in its place; new ones are added, deleted ones go, and the stacking order
+  follows. Of placeholders and of date, footer and slide number boxes only the place, a deletion and
+  hiding are written: their text and its look reach PowerPoint through the slides.
+- **A deleted shape** is remembered in the source map as its XML was, so undoing the deletion after
+  a save puts that XML back. One that names other parts (a picture), or whose number another shape
+  has by then, is written from the page instead.
+- **Slides.** When a layout draws other shapes than at the last save, a slide whose background
+  graphics are those shapes keeps none of its own: it shows the layout's. A slide that hides them
+  stays `showMasterSp="0"`, without copies. Where a shape could not be written (a picture that does
+  not load), the part keeps the old one and the layout's slides carry their own copies, as a slide
+  with other graphics does (step 4 above).
+- **Backgrounds.** A layout's background is written only when it is its own (`ownBackground`), and
+  leaves the part when it stops being so. A slide with no `<p:bg>` gets one only when its page's
+  background is not the one it inherits.
+- **Order.** The parts are made before the slides, which need to know what their layouts draw, and
+  put in the package after them: a slide's placeholders are read with the places they had.
+
+Acceptance (`packages/pptx-artboard/tests/master-saves.test.ts`): `a shape added to a layout and
+deleted comes back into the file when that is undone after a save`, `a deleted placeholder and a
+deleted logo come back as the file had them`, `a logo moved twice, with a save and a reopen between,
+is on its slides once`, `a logo given another colour, and a shape added, are the master’s own in the
+file`, `a slide that hides its background graphics keeps them hidden until it shows them`, `a slide
+number the master shows stays on its slides`, `a slide put on another master’s layout shows that
+one’s logo once`, `a layout and a slide without a background of their own follow their master’s, save
+after save`, `a background a layout got, undone after a save, goes from its part`.
+
 ### Slide master and layouts on export
 
 A deck with masters, its own or derived from its design (`withMasters`, editors/design-editing.md,
@@ -1754,7 +1786,8 @@ packages/pptx-artboard/src/
     export-text.ts      text boxes and paragraphs
     export-timing.ts    animations, the timing tree, transitions
   save.ts           savePptxOnto: changed parts only onto the original
-    save-slides.ts      slide order, layouts, placeholders, new pages, masters
+    save-slides.ts      slide order, layouts, placeholders, new pages
+    save-masters.ts     what Slide Master view changed, and whether a slide leaves it to its layout
     save-elements.ts    element comparison and in-place patches
   index.ts          importPptx(bytes, opts), exportPptx(doc, opts)
 ```

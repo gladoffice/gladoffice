@@ -28,8 +28,6 @@ import {
   withParseMemo,
 } from '@gladoffice/pptx-engine'
 import {
-  background,
-  backgroundImage,
   exportPptx,
   glue,
   loadDataUrl,
@@ -80,17 +78,16 @@ import {
   arrangeSlides,
   fromLayout,
   linkedTo,
-  mastersFit,
   placeAbove,
   placeholderSlots,
   rebindConnectors,
   relinkLayout,
   seedSlide,
   unrouted,
-  writeMasters,
   writeNewPage,
   writeSlideSize,
 } from './save-slides'
+import { mastersFit, stageMasters, writeBackground } from './save-masters'
 import {
   findBySpid,
   followShape,
@@ -167,6 +164,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   if (sized) writeSlideSize(opened, emu(doc.width), emu(doc.height))
   const before = new Map(base.snapshot.pages.map((p) => [p.id, p]))
   const source: PptxSource = { pages: {} }
+  const { redrawn, commit } = await stageMasters(opened, doc, base, load, books)
   // The original has no link to a page it has not got: one that is there now (its deletion
   // undone after a save) makes the element differ, one that is in neither does not.
   const inOriginal = new Set(before.keys())
@@ -199,6 +197,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
         load,
         notice,
         books,
+        redrawn,
       )
       nameCopies(index, page.elements)
       const { members } = grouping(page.elements)
@@ -391,13 +390,26 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     }
     for (const el of page.elements)
       if (el.type === 'group' && kept.has(el.id) && !patched.has(el.id)) keepIds(el.children)
-    // master graphics that are not the new layout's are the slide's own from now on
-    // (a slide that hides the master's shapes, as an earlier save may have made it, shows none)
+    // master graphics the page's layout does not draw are the slide's own from now on
     const hides = opened.deck.slides[index]!.masterSpHidden
-    const fits = relaid && !hides && mastersFit(opened, index, doc, page, base)
+    const graphics = page.elements.filter((e) => e.master)
+    // a slide that hides them stays so: its hidden copies are the layout's too
+    const staysHidden = hides && graphics.length > 0 && graphics.every((e) => e.hidden)
+    const drawn = staysHidden
+      ? { ...page, elements: graphics.map(({ hidden: _, ...e }) => e as CanvasElement) }
+      : page
+    const own = graphics.some(
+      (e) => Array.isArray(from.elements[e.id]) && from.elements[e.id]!.length,
+    )
+    const fits =
+      !own &&
+      (relaid ||
+        redrawn.has(opened.deck.slides[index]!.layoutPath ?? '') ||
+        (hides && graphics.some((e) => !e.hidden))) &&
+      mastersFit(opened, index, doc, drawn, base, redrawn)
     const decorationsChanged =
-      (relaid && !fits) ||
-      old.elements.some((e) => from.elements[e.id] === 'decoration' && !kept.has(e.id))
+      !fits &&
+      (relaid || old.elements.some((e) => from.elements[e.id] === 'decoration' && !kept.has(e.id)))
     // remove what changed or went: only shapes the import brought in, never ones it skipped
     const remove = (spids: number[]) => {
       for (const spid of spids) {
@@ -418,7 +430,8 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     }
     // the master's shapes no longer fit: hide them (whatever the slide said before) and
     // write the slide's own copies
-    if (decorationsChanged) setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, true)
+    if (decorationsChanged || (fits && hides && graphics.length))
+      setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, !fits || !!staysHidden)
     // A new stacking order moves unchanged elements too; otherwise they keep their
     // place among the shapes the import skipped.
     const keptOrder = (ids: string[]) => ids.filter((id) => oldById.has(id) && onPage.has(id))
@@ -430,8 +443,8 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     const rewritten: Written = []
     for (const el of page.elements) {
       const mapped = from.elements[el.id]
-      // a master graphic the new layout draws is the layout's: the slide shows it (review r1)
-      if (fits && !decorationsChanged && el.master && mapped === undefined) {
+      // a master graphic the layout draws is the layout's: the slide shows it (review r1)
+      if (fits && el.master) {
         map[el.id] = 'decoration'
         continue
       }
@@ -502,14 +515,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       return Array.isArray(shapes) && shapes.length === 1 ? shapes[0] : undefined
     })
     rebindConnectors(opened.deck.slides[index]!, page, from, map, children, rewritten)
-    if (
-      !same(page.background, old.background) ||
-      !same(page.backgroundImage, old.backgroundImage)
-    ) {
-      background(opened, opened.deck.slides[index]!, page.background)
-      if (page.backgroundImage)
-        await backgroundImage(opened, opened.deck.slides[index]!, page.backgroundImage, load)
-    }
+    await writeBackground(opened, index, doc, page, old, base, load)
     // the shapes an element is: its children's when it is a group that is none itself
     const shapesOf = (id: string): number[] => {
       const own = map[id] ?? children[id]
@@ -618,7 +624,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     // embedded fonts are kept for the letters of the slides as parsed
     if (inPlace) materializeSlide(opened, index)
   }
-  await writeMasters(opened, doc, base, load, source)
+  commit(source)
   if (Object.keys(layoutParts.added).length)
     Object.assign((source.masters ??= {}), layoutParts.added)
   const inDeck = new Set(doc.masters?.map((m) => m.id))
