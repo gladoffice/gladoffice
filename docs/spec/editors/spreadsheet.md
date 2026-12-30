@@ -1691,8 +1691,9 @@ MiB and decodes the whole file with it` (`csv-import.test.ts`); unit
       `a_worksheet_without_sheet_data_is_an_error_not_an_empty_sheet`.
     - XLS and XLSB keep the workbook date system, including for times and formula results.
       XLSB future functions keep their Excel names, including nested calls. An unreadable
-      call leaves the stored result. Acceptance: `binary_workbooks_keep_the_1904_epoch`,
-      `xlsb_future_functions_and_stored_values`.
+      call leaves the stored result. A time of day and a duration of an XLSB show as such, not as
+      dates; its other number formats are not read. Acceptance: `binary_workbooks_keep_the_1904_epoch`,
+      `xlsb_future_functions_and_stored_values`, `a_time_and_a_duration_of_an_xlsb_are_no_dates`.
     - Formulas and dates the converter carries over (2026-11-19, found by the Sheets
       corpus; `convert_formula.rs`). An ods formula is OpenFormula (`of:=[.A1]*3`,
       `;` between arguments, `[$'Sheet'.A1:.B2]`, `{1;2|3;4}`); it is written in Excel
@@ -3386,6 +3387,9 @@ until the cell is edited`. The fallback that calculates a large workbook without
   says why in the picker. Acceptance:
   - `Find and Replace steps through matches, lists them and replaces from the Replace tab`,
   - `Find and Replace registers its panel with Univer only while revealed`,
+  - The Format pane goes to the chart that is selected, and closes when none is; what was typed in
+    it before is the earlier chart's: `the open Format pane follows the selected chart` (unit and
+    E2E, `sheets.spec.ts`),
   - `the Watch Window lists watched cells and refreshes their values`,
   - `a slicer toggles members, selects all and is removed from its panel`,
   - `a timeline selects a month and Shift extends the range`,
