@@ -6,7 +6,8 @@
   import type { CriticIssue } from '../../agent/critic-types'
   import { t } from '../../i18n'
   import { editor } from '../../store/editorStore.svelte'
-  import type { CanvasElement, Page } from '../../types'
+  import type { Page } from '../../types'
+  import { pathTo } from '../../utils/deep-select'
   import { findElement } from '../../utils/pages'
   import { CHECK_TITLES } from './check-titles'
   import { labelOf } from './elementLabel'
@@ -17,6 +18,8 @@
    */
   let found = $state.raw(new Map<Page, CriticIssue[]>())
   let failed = $state(false)
+  /** the page size the findings are for: a resize can keep the page objects */
+  let size = ''
   const doc = $derived(editor.doc)
   const waiting = $derived(!failed && doc.pages.some((page) => !found.has(page)))
   const lists = $derived(
@@ -29,6 +32,7 @@
   // an edit makes a new page object, so only the pages it changed are checked again
   $effect(() => {
     const now = doc
+    if (size !== (size = `${now.width}×${now.height}`)) found = new Map()
     let stopped = false
     const timer = setTimeout(async () => {
       for (const [index, page] of now.pages.entries()) {
@@ -58,20 +62,15 @@
     return el ? labelOf(el) : ''
   }
 
-  const holds = (el: CanvasElement, id: string): boolean =>
-    el.id === id || (el.type === 'group' && el.children.some((child) => holds(child, id)))
-
   function show(index: number, issue: CriticIssue) {
     if (editor.pageIndex !== index) editor.setPageIndex(index)
     // an element inside a group is shown by its group
-    const tops = editor.page.elements.filter(
-      (el) => !el.locked && issue.ids.some((id) => holds(el, id)),
-    )
-    editor.select(tops.map((el) => el.id))
+    const tops = issue.ids.flatMap((id) => pathTo(editor.page, id)[0] ?? [])
+    editor.select([...new Set(tops.filter((el) => !el.locked).map((el) => el.id))])
   }
 
   function fix(index: number, issue: CriticIssue) {
-    const next = applyFix(editor.doc, issue.ops!)
+    const next = applyFix(editor.doc, index, issue.ops!)
     if (!next) return
     editor.replaceDocument(next, { settled: true })
     show(index, issue)

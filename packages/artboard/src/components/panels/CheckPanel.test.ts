@@ -69,11 +69,20 @@ it('Fix is one undo step and the finding goes', async () => {
   expect(editor.doc.pages[1]!.elements[0]!.x).toBe(1850)
 })
 
+it('another page size checks every page again', async () => {
+  const target = await open()
+  // wider, the pages kept as they are: the text is on the page now
+  editor.replaceDocument({ ...editor.doc, width: 2400 })
+  await settled(target)
+  expect(checked).toEqual([0, 1, 0, 1])
+  expect(target.querySelector('[data-check]')).toBeNull()
+})
+
 it('an edit checks only its page again', async () => {
   const target = await open()
   expect(checked).toEqual([0, 1])
   editor.setPageIndex(0)
-  editor.replaceDocument(applyFix(editor.doc, [{ op: 'move', id: 'good', dx: 40 }])!)
+  editor.replaceDocument(applyFix(editor.doc, 0, [{ op: 'move', id: 'good', dx: 40 }])!)
   await settled(target)
   expect(checked).toEqual([0, 1, 0])
 })

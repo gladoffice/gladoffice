@@ -2351,7 +2351,11 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
 - **Fix ops.** An issue a plain edit can fix has `ops`, a batch for `design_apply` or
   `design apply` (`agent/design-fix.ts`). Each check names the ops it would try, best first; an
   issue gets the first ones that, run on a copy, remove the finding and bring no new error or
-  warning to the page. An op on a locked element is not tried. `overflow` grows or widens the
+  warning to the page. Nothing locked, or inside a locked group, is changed, and nothing moves
+  inside a group that clips. A picture or shape that moves is judged without the measured ground,
+  which shows the page as it was, so a text it would leave on an unmeasured picture speaks
+  against the fix. A second copy of a text goes only when the two are the same in everything but
+  their place and name. The document itself is never changed. `overflow` grows or widens the
   box or lowers the font size, `off-page` moves the text inside, `overlap` moves one of two texts
   apart, brings a covered text to the front or removes a copy, `contrast` takes the nearest
   darker or lighter shade that reads, `small-text` takes the minimum size, `letter-spacing` 0.3
@@ -2361,7 +2365,10 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
   Check design uses the same ops (editors/design-editing.md). Acceptance
   (`packages/artboard/src/agent/design-fix.test.ts`): `a finding with a mechanical fix carries
 ops that remove it`, `a fix that would bring another finding, or change a locked element, is not
-offered`.
+offered`, `a copy of a text goes only when it is the same in everything`, `a fix that only trades
+one overlap for others is not offered`, `inside a locked group or one that clips, nothing is
+moved`, `the measured ground does not vouch for a picture that moves under a text`, `the check
+leaves the document writable`.
 - **Checks** (`check` code: what, severity):
   - `overflow`: a fixed-height text taller than its box (shrinking boxes at the
     smallest shrink step), a line that does not wrap wider than its box (error); a

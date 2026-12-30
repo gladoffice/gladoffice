@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The ops that fix a design critic's finding (docs/spec/agent-editors.md, Design critic, Fix ops).
 import { describe, expect, it } from 'vitest'
-import type { CanvasElement } from '../types'
-import { createDocument, createShape, createText } from '../utils/factory'
+import type { CanvasElement, GroupElement } from '../types'
+import { createDocument, createGroup, createImage, createShape, createText } from '../utils/factory'
 import { estimateLayouter, type CriticCheck } from './critic'
 import { applyFix, critiqueWithFixes } from './design-fix'
 
@@ -24,7 +24,7 @@ function fixed(elements: CanvasElement[], of: CriticCheck) {
   const issue = check(doc).find((i) => i.check === of)
   expect(issue, of).toBeDefined()
   expect(issue!.ops, `${of}: ${issue!.fix}`).toBeDefined()
-  const next = applyFix(doc, issue!.ops!)!
+  const next = applyFix(doc, issue!.page, issue!.ops!)!
   expect(check(next).filter((i) => i.check === of)).toEqual([])
   return next.pages[0]!.elements
 }
@@ -107,6 +107,83 @@ describe('fix ops of the design critic', () => {
     const issue = check(deck(crowd)).find((i) => i.check === 'overlap' && i.ids.includes('c'))
     expect(issue).toBeDefined()
     expect(issue).not.toHaveProperty('ops')
+  })
+
+  it('a copy of a text goes only when it is the same in everything', () => {
+    const [a, b] = [100, 108].map((x) => text({ id: `t${x}`, text: 'Results', x, y: 100 }))
+    const twice = (copy: CanvasElement) =>
+      check(deck([a!, copy])).find((i) => i.message.startsWith('the same text twice'))
+    expect(twice(b!)!.ops).toEqual([{ op: 'removeElement', id: 't108' }])
+    const linked = { ...b!, link: { type: 'url', url: 'https://example.com' } } as CanvasElement
+    expect(twice(linked)).toBeDefined()
+    expect(twice(linked)).not.toHaveProperty('ops')
+  })
+
+  it('a fix that only trades one overlap for others is not offered', () => {
+    const labels = [
+      text({ id: 'r', text: 'Results', x: 1850, y: 100, width: 300 }),
+      text({ id: 't', text: 'Totals', x: 1680, y: 100, width: 300 }),
+      text({ id: 's', text: 'Sales', x: 1680, y: 110, width: 300 }),
+    ]
+    const issue = check(deck(labels)).find((i) => i.check === 'off-page' && i.ids[0] === 'r')
+    expect(issue).toBeDefined()
+    expect(issue).not.toHaveProperty('ops')
+  })
+
+  it('inside a locked group or one that clips, nothing is moved', () => {
+    const inside = (more: Partial<GroupElement>) =>
+      check(
+        deck([
+          createGroup({
+            x: 1600,
+            y: 100,
+            width: 600,
+            height: 100,
+            children: [text({ id: 'a', text: 'Results', x: 250, y: 0, width: 300 })],
+            ...more,
+          }),
+        ]),
+      ).find((i) => i.check === 'off-page')
+    expect(inside({})!.ops).toBeDefined()
+    expect(inside({ locked: true })).toBeDefined()
+    expect(inside({ locked: true })).not.toHaveProperty('ops')
+    // the group draws its left 400 px
+    const clipShape = { inset: [0, 30, 0, 0] } as GroupElement['clipShape']
+    expect(inside({ clipShape })).toBeDefined()
+    expect(inside({ clipShape })).not.toHaveProperty('ops')
+  })
+
+  it('the measured ground does not vouch for a picture that moves under a text', () => {
+    // 2:1, squeezed into a square: at its own shape it reaches the text
+    const src = `data:image/png;base64,${btoa('\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\x03\x20\0\0\x01\x90\b\x02\0\0\0')}`
+    const doc = deck([
+      createImage({
+        id: 'p',
+        src,
+        x: 100,
+        y: 100,
+        width: 400,
+        height: 400,
+        stretch: { l: 0, t: 0, r: 0, b: 0 },
+      }),
+      text({ id: 'a', text: 'On white', x: 600, y: 200, width: 280 }),
+    ])
+    const white = { lo: 1, hi: 1, std: 0 }
+    const issue = critiqueWithFixes(doc, {
+      layouter: estimateLayouter,
+      ground: () => white as never,
+    }).find((i) => i.check === 'stretched')
+    expect(issue).toBeDefined()
+    expect(issue).not.toHaveProperty('ops')
+  })
+
+  it('the check leaves the document writable', () => {
+    const doc = deck([
+      text({ id: 'a', text: 'Results', x: 1850, width: 300 }),
+      text({ id: 'b', text: 'Fine', x: 100, y: 500, width: 300 }),
+    ])
+    check(doc)
+    expect(Object.isFrozen(doc.pages[0]!.elements[1])).toBe(false)
   })
 
   it('the tries stay out of the result', () => {

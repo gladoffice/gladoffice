@@ -1206,10 +1206,11 @@ once the pen is down` (`canvas/cursor.test.ts`), `V puts an armed tool down`
 - **Fix** is there only for a finding with `ops` (agent-editors.md, Fix ops). It runs them as one
   undo step.
 - **It follows the document.** 300 ms after an edit it checks the changed pages again. The
-  others keep their result.
+  others keep their result, unless the page size changed.
+
 - Acceptance (`packages/artboard/src/components/panels/CheckPanel.test.ts`): `Check design lists
 the findings and a press selects the element`, `Fix is one undo step and the finding goes`,
-  `an edit checks only its page again`; E2E (`check-design.spec.ts`): `Check design finds a text
+  `an edit checks only its page again`, `another page size checks every page again`; E2E (`check-design.spec.ts`): `Check design finds a text
 off the slide, shows it and fixes it in one undo step`.
 
 ### Annotate for AI (Design, Website & App, Slides)

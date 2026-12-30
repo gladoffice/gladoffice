@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { sameJson } from '../export/glad-defaults'
 import { clipPoly, polyArea, polyBox, polyHas, polyHolds, sampled, type Pt } from '../utils/polygon'
 import {
   area,
@@ -364,7 +365,8 @@ export function checkOverlaps(c: Ctx, hidden: Set<TextInfo>): void {
           box: cut,
           message: `the same text twice: "${a.text.slice(0, 24)}" (${a.el.id} and ${b.el.id}) on top of each other`,
           fix: `removeElement {"id":"${copy.el.id}"}, the copy drawn above`,
-          tries: [[{ op: 'removeElement', id: copy.el.id }]],
+          // one that differs (a link, an animation) is for a person to choose
+          ...(twins(a.el, b.el) ? { tries: [[{ op: 'removeElement', id: copy.el.id }]] } : {}),
         })
         continue
       }
@@ -378,6 +380,10 @@ export function checkOverlaps(c: Ctx, hidden: Set<TextInfo>): void {
       })
     }
 }
+
+/** two elements that differ in nothing but their place and name */
+const twins = (a: TextInfo['el'], b: TextInfo['el']) =>
+  sameJson({ ...a, id: '', name: '', x: 0, y: 0 }, { ...b, id: '', name: '', x: 0, y: 0 })
 
 /**
  * The fix of two texts that collide, as the op that clears them: the lower one moved down
