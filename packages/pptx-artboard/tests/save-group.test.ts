@@ -702,6 +702,20 @@ describe('a changed group saved onto the original pptx', () => {
     await valid(saved.bytes)
   })
 
+  it('undoing mute after a save restores the volume of a grouped video', async () => {
+    const zip = unzipSync(await videoGroupDeck())
+    zip['ppt/slides/slide1.xml'] = strToU8(
+      strFromU8(zip['ppt/slides/slide1.xml']!).replace('vol="80000" mute="1"', 'vol="70%"'),
+    )
+    const { doc, base, group } = await open(zipSync(zip))
+    const clip = group.children.find((c) => c.type === 'media') as MediaElement
+    clip.volume = 0
+    const first = await savePptxOnto(doc, base)
+    expect(slideOf(first.bytes)).toContain('vol="0"')
+    const saved = await savePptxOnto(base.snapshot, { ...first, snapshot: doc })
+    expect(slideOf(saved.bytes)).toMatch(/vol="(70%|70000)"/)
+  })
+
   it('a changed video in a group keeps the other children and its playback options', async () => {
     const original = await videoGroupDeck()
     await valid(original)

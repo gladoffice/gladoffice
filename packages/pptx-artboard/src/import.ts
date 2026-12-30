@@ -36,7 +36,7 @@ import { buildRenderSlide, type RenderNode } from '@gladoffice/pptx-render'
 import { assertXmlPartsWithinLimit } from '@gladoffice/platform/zip-parts'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
-import { readMediaTiming } from './media-timing'
+import { mediaVolume, PLAIN_VOLUME, readMediaTiming } from './media-timing'
 import { hiddenIds } from './hidden'
 import { masterOfOwnIds, slideOfOwnIds } from './shape-ids'
 import { readTransitionSound } from './sounds'
@@ -353,9 +353,12 @@ async function importDeck(
     }
     glueConnectors(ctx)
     from.triggers = importAnimations(slide, ctx, opened)
-    for (const { spid, loop } of readMediaTiming(slide.bodySuffix)) {
+    for (const { spid, loop, rawXml } of readMediaTiming(slide.bodySuffix, { preserveXml: true })) {
       const el = ctx.bySpid.get(spid)
-      if (el?.type === 'media' && loop) el.loop = true
+      if (el?.type !== 'media') continue
+      if (loop) el.loop = true
+      const volume = mediaVolume(rawXml!)
+      if (volume !== undefined && volume !== PLAIN_VOLUME) el.volume = volume
     }
     markPlaceholders(render.nodes, elements, ctx, deck.size.cy)
     for (const id of Object.keys(from.elements))

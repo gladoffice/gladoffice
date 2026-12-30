@@ -95,7 +95,15 @@ function mediaNodes(xml: string): Array<Span & { kind: MediaTiming['kind']; xml:
   return found
 }
 
-/** Playback starts remain ordinary play animations; read only clip loop options here. */
+/** What PowerPoint gives every clip nobody turned down: a clip here has no volume then. */
+export const PLAIN_VOLUME = 0.8
+
+export function mediaVolume(xml: string): number | undefined {
+  const vol = attribute(/<p:cMediaNode\b[^>]*>/.exec(xml)![0], 'vol')
+  if (vol !== undefined)
+    return vol.endsWith('%') ? Number(vol.slice(0, -1)) / 100 : Number(vol) / 100000
+}
+
 export function readMediaTiming(
   bodySuffix: string,
   { preserveXml = false }: { preserveXml?: boolean } = {},
@@ -111,7 +119,7 @@ export function readMediaTiming(
 }
 
 function mediaNode({ spid, kind, loop, volume }: MediaTiming, id: number): string {
-  const vol = volume === undefined ? 80000 : Math.round(Math.min(1, Math.max(0, volume)) * 100000)
+  const vol = Math.round(Math.min(1, Math.max(0, volume ?? PLAIN_VOLUME)) * 100000)
   return (
     `<p:${kind}><p:cMediaNode vol="${vol}">` +
     `<p:cTn id="${id}" fill="hold" display="0"${loop ? ' repeatCount="indefinite"' : ''}>` +
@@ -170,7 +178,7 @@ function freshTimingIds(xml: string, next: () => number): string {
 }
 
 function playback(xml: string, { loop, volume }: MediaTiming): string {
-  if (volume !== undefined)
+  if (volume !== undefined && volume !== mediaVolume(xml))
     xml = xml.replace(/<p:cMediaNode\b[^>]*>/, (tag) =>
       setAttribute(tag, 'vol', String(Math.round(volume * 100000))),
     )
@@ -221,6 +229,8 @@ export function retargetMediaTiming(
     if (tag.startsWith('<!--') || Number(attribute(tag, 'spid')) !== media.spid) return tag
     return tag.replace(/(\sspid\s*=\s*)(["']).*?\2/s, `$1"${spid}"`)
   })
+  // a clip turned up to full has no volume any more
+  if (rawXml && mediaVolume(rawXml) !== undefined) volume ??= PLAIN_VOLUME
   return { ...media, spid, loop, volume, ...(rawXml ? { rawXml } : {}) }
 }
 
