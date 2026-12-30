@@ -2,7 +2,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { desktopSystemsOf } from '../../../tools/ci/release-gate.mjs'
 
 // the desktop check builds run in the Desktop suite, the platforms' own browser engines in the
 // release suites (docs/testing/ci.md)
@@ -110,13 +109,11 @@ test('a new package is built only when asked for, in a run no release counts or 
     job('macos-x64'),
     /needs: web\n {4}if: contains\(inputs\.new-packages, 'macos-x64'\)\n/,
   )
-  // the gate reads the systems from the run's name
+  // the gate reads the systems from the run's name, and none from this one (release-gate.test.mjs)
   assert.match(
     workflow,
     /^run-name: Desktop suite \(\$\{\{ inputs\.new-packages == 'none' && inputs\.systems \|\| format\('new packages \{0\}', inputs\.new-packages\) \}\}\)$/m,
   )
-  assert.deepEqual(desktopSystemsOf('Desktop suite (linux,windows)'), ['linux', 'windows'])
-  assert.deepEqual(desktopSystemsOf('Desktop suite (new packages rpm,macos-x64)'), [])
   // nor does such a run take the place of a waiting one of the same systems
   assert.match(
     workflow,
