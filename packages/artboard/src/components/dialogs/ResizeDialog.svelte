@@ -22,6 +22,9 @@
   import NumberField from '../ui/NumberField.svelte'
   import Segmented from '../ui/Segmented.svelte'
   import { ui } from '../uiState.svelte'
+  import FoldRow from './FoldRow.svelte'
+  import { onSide } from '../../fold/fold'
+  import type { PageFold } from '../../types-fold'
   import { isVideo } from '../../video/model'
 
   /**
@@ -37,6 +40,9 @@
   let w = $state(0)
   let h = $state(0)
   let scaleContent = $state(true)
+  let fold = $state.raw<PageFold | null>(null)
+  /** an untouched Fold row leaves the pages' own folds */
+  let refold = $state(false)
   let presetId = $state<string | null>(null)
   /** every size shows in this orientation (presentation.md, Size presets) */
   let orientation = $state<Orientation>('portrait')
@@ -60,6 +66,9 @@
       presetId = null
       orientation = startOrientation(w, h)
       scaleContent = true
+      const folded = editor.doc.pages.find((p) => p.fold)?.fold
+      fold = folded ? onSide(folded, false) : null
+      refold = false
       picked = new Set()
     })
   })
@@ -78,7 +87,8 @@
 
   const applyThis = () => {
     const before = editor.doc
-    editor.resizeDoc(Math.round(w), Math.round(h), scaleContent) // the canvas fits a new size
+    // the canvas fits a new size
+    editor.resizeDoc(Math.round(w), Math.round(h), scaleContent, refold ? fold : undefined)
     if (editor.doc !== before) toast(t('Resized'))
     close()
   }
@@ -231,6 +241,16 @@
         }}
       />
     </div>
+
+    {#if large}
+      <FoldRow
+        {fold}
+        onChange={(next) => {
+          fold = next
+          refold = true
+        }}
+      />
+    {/if}
 
     <label class="scale-option">
       <input

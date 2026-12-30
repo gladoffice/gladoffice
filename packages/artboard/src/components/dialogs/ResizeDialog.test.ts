@@ -94,3 +94,40 @@ it("a deck's size typed in inches is the deck's inch, 144 px", async () => {
   expect(width.value).toBe('1440')
   view.unmount()
 })
+
+it('the fold is chosen where the size is, and one undo takes both back', async () => {
+  const doc = { ...createDocument({ width: 794, height: 1123 }), kind: 'design' as const }
+  doc.pages.push({ ...doc.pages[0]!, id: 'inside' })
+  editor.loadDoc(doc)
+  ui.dialog = 'resize'
+  const view = render(ResizeDialog)
+  await settled()
+  const row = document.querySelector<HTMLElement>('[data-fold-row]')!
+  const pick = async (label: string) => {
+    await fireEvent.click(row.querySelector('[data-command="dialog.resize.Fold"]')!)
+    await settled()
+    const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+      (o) => o.textContent!.trim() === label,
+    )!
+    await fireEvent.click(option)
+    await settled()
+  }
+  expect(row.querySelector('.segment')).toBeNull()
+  await fireEvent.click(segment('Landscape'))
+  await fireEvent.click(preset('a4'))
+  await pick('Accordion fold')
+  await fireEvent.click(segment('Horizontal'))
+  const panels = row.querySelector<HTMLInputElement>('input')!
+  expect(panels.value).toBe('4')
+  await fireEvent.input(panels, { target: { value: '5' } })
+  await fireEvent.keyDown(panels, { key: 'Enter' })
+  await settled()
+  await fireEvent.click(document.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!)
+  const fold = { type: 'accordion', direction: 'horizontal', panels: [1, 1, 1, 1, 1] }
+  expect(editor.doc.width).toBe(1123)
+  expect(editor.doc.pages.map((p) => p.fold)).toEqual([fold, { ...fold, side: 'inside' }])
+  editor.undo()
+  expect(editor.doc.width).toBe(794)
+  expect(editor.doc.pages[0]).not.toHaveProperty('fold')
+  view.unmount()
+})

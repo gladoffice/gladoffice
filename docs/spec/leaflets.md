@@ -83,5 +83,6 @@ back`, `a malformed fold is dropped`
 - `fold-ops.test.ts`: `setFold folds every page, outside and inside in turn`, `a read lists the panels`
 - `pdf-marks.test.ts`: `the trim box is the page and the bleed is 3 mm around it`, `a fold line has a
 mark at both ends`, `without marks the page is as before`
-- `resize-fold.test.ts`: `the fold is chosen where the size is`; `fold-layer.test.ts`: `a folded page
+- `ResizeDialog.test.ts`: `the fold is chosen where the size is, and one undo takes both back`;
+  `fold-layer.test.ts`: `a folded page
 shows its lines and names, and the menu hides them`

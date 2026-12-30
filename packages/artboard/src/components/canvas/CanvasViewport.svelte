@@ -49,6 +49,8 @@
   import CanvasOverlays from './CanvasOverlays.svelte'
   import GridAndRuler from './GridAndRuler.svelte'
   import GuidesLayer from './GuidesLayer.svelte'
+  import FoldLayer from './FoldLayer.svelte'
+  import { foldLayout } from '../../fold/fold'
   import CommentBadges from './CommentBadges.svelte'
   import EmptyPageHint from './EmptyPageHint.svelte'
   import PageRenderer from './PageRenderer.svelte'
@@ -336,7 +338,10 @@
           editor.doc.width,
           pageHeight(editor.doc, pg),
           new Set(ids),
-          ui.guides ? editor.doc.guides : [],
+          [
+            ...((ui.guides && editor.doc.guides) || []),
+            ...((ui.foldGuides && foldLayout(editor.doc, pg)?.lines) || []),
+          ],
         )
       },
       onMove: (dx, dy, ev) => {
@@ -968,6 +973,7 @@
     {/if}
     <GridAndRuler height={currentHeight} />
     <GuidesLayer height={currentHeight} />
+    <FoldLayer height={currentHeight} />
     <CommentBadges />
     {#if page.elements.length === 0}<EmptyPageHint height={currentHeight} />{/if}
     <!-- snap guides live in page space -->

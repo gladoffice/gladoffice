@@ -3460,6 +3460,24 @@ export const en = {
   'The map already has {name}': 'The map already has {name}',
   'No city or country called {name} in the map data':
     'No city or country called {name} in the map data',
+  'Half fold': 'Half fold',
+  'Roll fold (trifold)': 'Roll fold (trifold)',
+  'Z fold': 'Z fold',
+  'Gate fold': 'Gate fold',
+  'Accordion fold': 'Accordion fold',
+  'Cross fold (map)': 'Cross fold (map)',
+  'Cover|leaflet': 'Cover|leaflet',
+  'Cover, left half': 'Cover, left half',
+  'Cover, right half': 'Cover, right half',
+  'Back cover': 'Back cover',
+  'Inside flap': 'Inside flap',
+  'Outside {n}': 'Outside {n}',
+  'Inside {n}': 'Inside {n}',
+  'Opening {n}': 'Opening {n}',
+  '{panel} (upside down)': '{panel} (upside down)',
+  'Hide fold guides': 'Hide fold guides',
+  'Show fold guides': 'Show fold guides',
+  'Bleed and crop marks': 'Bleed and crop marks',
 }
 
 export type MessageKey = keyof typeof en
