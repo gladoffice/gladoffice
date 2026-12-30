@@ -453,6 +453,24 @@ test('on a phone the filters fold behind a button', async ({ page }) => {
   }
 })
 
+test('the bar on a phone shows the whole logo, or below that its mark alone', async ({ page }) => {
+  // the mark is as wide as the logo is tall; the wordmark ends at the picture's edge
+  for (const [width, whole] of [
+    [390, true],
+    [360, true],
+    [320, false],
+  ] as const)
+    for (const path of ['/styles/', '/styles/bauhaus']) {
+      await page.setViewportSize({ width, height: 740 })
+      await page.goto(path)
+      const logo = (await page.locator('.shell-bar .gladoffice-logo').boundingBox())!
+      const shown = (await page.locator('.shell-bar .brand-logo').boundingBox())!
+      expect(shown.width, `${path} at ${width}`).toBeCloseTo(whole ? logo.width : logo.height, 0)
+      const slash = (await page.locator('.shell-section-slash').boundingBox())!
+      expect(slash.x, `${path} at ${width}`).toBeGreaterThanOrEqual(shown.x + shown.width)
+    }
+})
+
 // --- style pages: facts, notes, prompt, similar styles -------------------------------------
 
 test("a style page's facts link to Home with their filter", async ({ page }) => {

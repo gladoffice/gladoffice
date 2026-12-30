@@ -257,8 +257,8 @@ and sharing data of Search engines, below.
     switch, Download & storage and GitHub are all in the bar's one Menu (shell.md, Header ›
     Narrow bar; owner decision 2026-11-20), while the search and the contents button stay in
     the bar; on a style page the contents button sits between the site links' menu and the
-    language menu below 1280 px, and before the Menu on a phone (Style page, Contents); at 470 px and narrower the
-    logo shows its mark only, still followed by "/ Styles" in the same link. No page scrolls
+    language menu below 1280 px, and before the Menu on a phone (Style page, Contents); the
+    logo keeps its whole wordmark on phones, and at 340 px and narrower shows its mark only, still followed by "/ Styles" in the same link. No page scrolls
     sideways from 320 px (280 px best effort).
   - _The bar wears the style_ (owner decision, 2026-10-31). On a style page the top bar
     takes the style's colours in both schemes, by redefining the chrome tokens it reads

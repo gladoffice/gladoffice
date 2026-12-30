@@ -231,10 +231,11 @@ body:not(.home) > .shell-bar {
     background: var(--hover);
   }
 }
-/* the narrowest phones: the logo shows its mark only, so the bar keeps every control */
-@media (max-width: 470px) {
+/* the narrowest phones: the logo shows its mark only, so the bar keeps every control. The mark is
+   as wide as the logo is tall; the wordmark starts 3 px after it. */
+@media (max-width: 340px) {
   .brand-section .brand-logo {
-    width: 28px;
+    width: 20px;
     overflow: hidden;
   }
   .brand-section .gladoffice-logo {
