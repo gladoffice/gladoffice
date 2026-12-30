@@ -1689,6 +1689,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] Music, ABC: accents and dynamics of grace notes are named as lost; ABC can hold them (2026-12-30; `graceText`)
 - [ ] Audio: a 3.1 WAV (left, right, centre, LFE) joined to a stereo sound is mixed as four corners, as `remap` sees the number of channels and not the file's channel mask (2026-12-30)
 - [ ] Sheets: a formula copied to other cells that names a sheet with a double quote in its name (`'Q1 "Sales"'!B:B`) reads another sheet (2026-12-30): `splitFormulaForRewrite` takes the quoted part for a text. `offsetFormula` (`glad/move-references.ts`) does it right
+- [ ] Subtitles: Shift on an LRC file with an offset that puts its first cue before the offset leaves that cue late (2026-12-30; `lrc.ts`, the offset tag is kept as it was)
 - [ ] Subtitles: a cue without text goes missing in LRC without a word (2026-12-30)
 - [ ] Packages: `music apply file --out link`, where the link leads to the same newer file, writes it without the refusal that `--out file` gives, and what the newer version added is lost; `image apply` `setDocumentInfo` drops fields of `info` it does not know (2026-12-30)
 - [ ] Subtitles: an LRC offset larger than the first stamp gives cues before 0, and Change speed then refuses (2026-12-24)
