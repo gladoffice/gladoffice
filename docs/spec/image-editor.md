@@ -2910,7 +2910,8 @@ line`.
   Photoshop (the live box shows them past its bottom edge, so nothing typed is lost). Vertical paragraph text wraps at the frame's height into more columns, from the right:
   its place (`x`) is the frame's right edge and the frame runs left from it (a drag's right
   side), its width handles sit on the left edge (Left widens it), sideways Latin runs break
-  between words, and columns past the frame's left edge are not drawn (the first column always is). A vertical
+  between words, and inside a word longer than the frame is high (`a sideways word longer than a
+vertical frame is high breaks inside, as in the box`), and columns past the frame's left edge are not drawn (the first column always is). A vertical
   frame is at least a column wide and a character deep (`frameMin`; a horizontal one a character
   wide and a line deep), for a drag and for the handles. Acceptance: `a vertical paragraph frame
 narrower than a column still draws its first column`, `a narrow vertical drag makes a frame at
@@ -2927,7 +2928,10 @@ least a column wide`. A vertical paragraph
   committed. The handles are in the Tab order after the box (named Width, Height, and both);
   on a focused handle the arrow keys resize the frame by 1 px (10 with Shift), the right edge
   with Left and Right, the bottom with Up and Down, the corner with all four, and the box
-  stays open while the focus is on a handle. A transformed paragraph text shows no handles (its frame changes with Free
+  stays open while the focus is on a handle. For a screen reader a handle is a slider that says
+  the frame's size; its keys never move a selection or choose a tool, and Escape drops the text
+  as in the box (`a paragraph box's handles keep their keys from the selection and the tools, and
+say the frame's size`). A transformed paragraph text shows no handles (its frame changes with Free
   transform). PSD: a paragraph text is written as Photoshop's box text (`shapeType: 'box'`,
   `boxBounds` the frame) and a box text is read back with its frame, so it wraps in both
   programs. The AI's `text` op takes `width` and `height` (both or neither) for paragraph
@@ -2961,8 +2965,9 @@ vertical paragraph frame runs left from its right edge, its width handles on the
   hidden, as Photoshop does. A paragraph text, a text on a path and a vertical text warp
   the same way over their lettering (Photoshop allows warp on point and paragraph text; on
   a path the style is ignored, as Photoshop disables it). Move, Free transform and runs work
-  as before; the warp is applied to the drawn lettering after the text's transform, over its
-  box on the picture (`warpPixels`). PSD: written and read as
+  as before; the warp bends the lettering along its own axes, over its whole box (a part off
+  the canvas too), and the text's transform comes after (`warpInto`; decision 2026-12-31), as in
+  Photoshop. PSD: written and read as
   ag-psd `warp` (`style`, `value` the bend, `perspective` and `perspectiveOther` the
   distortions, `rotate` horizontal or vertical), so Photoshop shows the same text warped,
   and our envelopes are compared with Photoshop's renders by hand (to be checked). A Photoshop
@@ -2974,7 +2979,8 @@ lettering as its envelope says`, `a warped text reopens unwarped in its box and 
 again on commit`, `PSD round trip keeps a text's warp`, `PSD round trip keeps a Photoshop warp we do not draw
 while the text is not redrawn`, `the text op warps text, and editText changes or removes
 the warp`, `the Text options' Warp text dialog warps the active text layer, and None takes it off`,
-  `a warped text is drawn through its warp and keeps it when edited`, `Warp text previews live on
+  `a warped text is drawn through its warp and keeps it when edited`, `a turned text is warped
+along its own axes, as Photoshop does`, `a warped text partly off the canvas keeps its envelope`, `Warp text previews live on
 the canvas and changes the layer only on OK`, `the warp preview warps once a frame however many
 values come in`, `a warp preview that is ready after Cancel shows nothing`, `Warp text OK is its own
 step, and none when the warp is unchanged`, `Warp text is not offered on a text on a path`. The envelopes are our own

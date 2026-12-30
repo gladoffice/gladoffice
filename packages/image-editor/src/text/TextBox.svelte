@@ -59,6 +59,7 @@
       },
     ]
   })
+  const size = $derived([ed.text?.frame?.width ?? 0, ed.text?.frame?.height ?? 0].map(Math.round))
   let resizing: { which: Which; x: number; y: number; width: number; height: number } | null = null
   function grabHandle(e: PointerEvent, which: Which) {
     const frame = ed.text?.frame
@@ -74,6 +75,7 @@
   const heightLabel = $derived(ed.t('height'))
   /** the arrow keys on a focused handle: 1 px a press, 10 with Shift, each edge its own way */
   function keyHandle(e: KeyboardEvent, which: Which) {
+    if (e.key === 'Escape') return keydown(e)
     const t = ed.text
     const step = e.shiftKey ? 10 : 1
     const dx =
@@ -315,9 +317,12 @@
   <!-- a paragraph frame's edge or corner: dragged, it resizes the frame (Tools › Text: Paragraph text) -->
   <div
     class="pe-text-handle"
-    role="button"
+    role="slider"
     tabindex="0"
     aria-label={h.label}
+    aria-orientation={h.which === 's' ? 'vertical' : 'horizontal'}
+    aria-valuenow={h.which === 's' ? size[1] : size[0]}
+    aria-valuetext={`${h.which === 'e' ? size[0] : h.which === 's' ? size[1] : size.join(' × ')} px`}
     data-pe-text-handle={h.which}
     style="left:{h.left}px;top:{h.top}px;cursor:{h.cursor}"
     onkeydown={(e) => keyHandle(e, h.which)}

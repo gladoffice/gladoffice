@@ -26,6 +26,18 @@ function segments(text: string): { text: string; upright: boolean }[] {
   return out
 }
 
+/** `word` whole, or in parts no longer than `most` when it is (the live box's `overflow-wrap: anywhere`) */
+function fitting(word: string, most: number, measure: (text: string) => number): string[] {
+  if (measure(word.trimEnd()) <= most + 0.5) return [word]
+  const parts = ['']
+  for (const ch of word) {
+    const last = parts.length - 1
+    if (parts[last] && measure(parts[last] + ch) > most + 0.5) parts.push(ch)
+    else parts[last] += ch
+  }
+  return parts
+}
+
 /** how a piece is set: on a horizontal line, upright in a column, or on its side in a column (turned a quarter clockwise) */
 type Setting = 'line' | 'upright' | 'sideways'
 /** paints a piece in its run's style (font set already) at (x, y) as fillText takes them; `along`: its length */
@@ -107,7 +119,12 @@ function layout(
       c.font = cssFont(piece.style)
       for (const seg of segments(piece.text)) {
         // sideways runs break between words in a frame
-        const units = seg.upright || !frame ? [seg.text] : (seg.text.match(/\S+\s*|\s+/g) ?? [])
+        const units =
+          seg.upright || !frame
+            ? [seg.text]
+            : (seg.text.match(/\S+\s*|\s+/g) ?? []).flatMap((word) =>
+                fitting(word, frame.height, (text) => c.measureText(text).width),
+              )
         for (const unit of units) {
           const along = seg.upright ? piece.style.size : c.measureText(unit).width
           if (y + along > bottom + 0.5 && y > spec.y) column()

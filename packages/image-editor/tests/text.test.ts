@@ -166,6 +166,22 @@ describe('text pack', () => {
     expect(fills.map((c) => c.at[1])).toEqual([7, 17, 7, 17])
   })
 
+  it('a sideways word longer than a vertical frame is high breaks inside, as in the box', async () => {
+    const doc = new PictureDoc(60, 60, solid(60, 60, [255, 255, 255, 255]))
+    // 5 px a character: "ab " and three parts of at most 4 characters in 20 px columns
+    await commitText(context(doc), {
+      ...spec('ab abcdefghij', { vertical: true }),
+      x: 60,
+      frame: { width: 60, height: 20 },
+    })
+    expect(log.filter((c) => c.op === 'fill').map((c) => c.text)).toEqual([
+      'ab ',
+      'abcd',
+      'efgh',
+      'ij',
+    ])
+  })
+
   it('a vertical paragraph frame narrower than a column still draws its first column', async () => {
     const doc = new PictureDoc(40, 60, solid(40, 60, [255, 255, 255, 255]))
     await commitText(context(doc), {
