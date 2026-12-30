@@ -52,7 +52,11 @@ buttons keep `chain().focus()`: the document never loses focus on their press, s
 that command does nothing late. A Header & Footer distance box that commits because
 the user left it (Tab, a click elsewhere) does not refocus the strip at all: focus
 stays where the user moved it (`distance boxes hand focus on: Tab reaches the next
-box and a body click leaves the header`, `e2e/web/docs-header-footer.spec.ts`).
+box and a body click leaves the header`, `e2e/web/docs-header-footer.spec.ts`). Different First
+Page and Different Odd & Even Pages give the first page's header and the last page's footer
+another text: the open strip shows that one and keeps the caret (`Different First Page and
+Different Odd & Even keep the strip of the first page open for typing`,
+`apps/docs/tests/coverage-b-header-footer.test.ts`).
 
 Full, compact and collapsed densities preserve `gladoffice.docs.ribbonCollapsed`, including
 legacy 0/1 values. Active-tab presses and tab double-clicks preserve the existing
