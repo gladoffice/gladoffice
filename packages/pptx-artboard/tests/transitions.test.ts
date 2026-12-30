@@ -2,7 +2,7 @@
 // Slide transitions (docs/spec/parity/slides-replacement.md, Transitions).
 import { describe, expect, it } from 'vitest'
 import { createDocument, createPage, type TransitionEffect } from '@gladoffice/artboard/model'
-import { openPptx } from '@gladoffice/pptx-engine'
+import { getSections, openPptx, savePptx, setSections } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { compatReasons, exportPptx, importPptx, savePptxOnto } from '../src/index'
 
@@ -59,6 +59,24 @@ describe('sections', () => {
       ['Intro', 0],
       ['Results', 2],
     ])
+  })
+
+  it('swapping slides within Now keeps the empty Later section and both section IDs', async () => {
+    const original = createDocument({ width: 1920, height: 1080, name: 'Sections' })
+    original.pages = [createPage(), createPage(), createPage()]
+    const opened = await openPptx((await exportPptx(original)).bytes)
+    setSections(opened, [
+      { id: '', name: 'Now', slideIndices: [0, 1, 2] },
+      { id: '', name: 'Later', slideIndices: [] },
+    ])
+    const before = getSections(opened)
+    const bytes = await savePptx(opened)
+    const { doc, source } = await importPptx(bytes)
+    const snapshot = structuredClone(doc)
+    const [a, b, c] = doc.pages
+    doc.pages = [a!, c!, b!]
+    const saved = await savePptxOnto(doc, { bytes, source, snapshot })
+    expect(getSections(await openPptx(saved.bytes))).toEqual(before)
   })
 
   it('sections round-trip through PowerPoint', async () => {

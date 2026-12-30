@@ -575,10 +575,10 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     if (inPlace) materializeSlide(opened, index)
   }
   await writeMasters(opened, doc, base, load, source)
-  // sections only when they changed: untouched decks keep presentation.xml as it was
+  // moveSlide already orders each section and keeps empty sections that have no page in the editor.
   const shape = (d: ArtboardDocument) =>
     JSON.stringify(
-      sectionRanges(d).map((r) => [r.section.name, r.pages.map((i) => d.pages[i]!.id)]),
+      sectionRanges(d).map((r) => [r.section.name, r.pages.map((i) => d.pages[i]!.id).sort()]),
     )
   if (shape(doc) !== shape(base.snapshot)) writeSections(opened, doc)
   // the theme only when it changed: untouched decks keep their theme parts
