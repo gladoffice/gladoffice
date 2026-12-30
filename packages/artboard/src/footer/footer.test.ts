@@ -3,8 +3,9 @@
 import { describe, expect, it, vi } from 'vitest'
 import { editor } from '../store/editorStore.svelte'
 import { layoutElements, builtinLayouts } from '../layouts/layouts'
+import { withMasters } from '../masters/derive'
 import { contrastRatio, mixColors } from '../utils/color'
-import { createDocument, createPage, createText } from '../utils/factory'
+import { createDocument, createPage, createShape, createText } from '../utils/factory'
 import { OFFICE_THEME } from '../utils/theme'
 import { withPageNumber } from '../text/field'
 import type { TextElement } from '../types'
@@ -123,6 +124,33 @@ describe('header and footer', () => {
     doc.theme.colors.lt1 = '#101010'
     doc.pages = [{ ...createPage(), background: '#000000' }]
     expect(apply()[0]![0]).toBe(mixColors('#ffd700', '#000000', 0.3))
+    // what covers the page counts, not the page's own colour under it
+    const cover = (fill: string) =>
+      createShape({ shapeId: 'rect', width: 1920, height: 1080, fill })
+    doc.pages = [
+      { ...createPage(), background: '#ffffff', elements: [cover('#000000')] },
+      { ...createPage(), background: '#000000', elements: [cover('#ffffff')] },
+    ]
+    expect(apply().map((c) => c.slice(1))).toEqual([
+      Array(2).fill(mixColors('#ffd700', '#000000', 0.3)),
+      Array(2).fill('#7f7f7f'),
+    ])
+  })
+
+  it("a template's section slide with a subtitle keeps its footer once the deck has masters", () => {
+    const made = createDocument({ width: 1920, height: 1080 })
+    made.kind = 'deck'
+    made.pages = (['title', 'section', 'content'] as const).map((role) => ({
+      ...createPage(),
+      role,
+      elements: [
+        createText({ text: role, role: 'title', x: 80, y: 80, width: 900 }),
+        createText({ text: 'More', role: 'subtitle', x: 80, y: 300, width: 900 }),
+      ],
+    }))
+    const doc = withMasters(made)
+    applyFooter(doc, doc.pages, { date: false, number: true, footer: false, notOnTitle: true })
+    expect(doc.pages.slice(0, 2).map((p) => footerOf(p).number)).toEqual([false, true])
   })
 
   it('header and footer boxes go on every slide but the title', () => {

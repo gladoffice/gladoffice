@@ -41,7 +41,8 @@ Part of [editors.md](../editors.md).
   another size (`a deck's slides move as one piece, centred, and only a full-page background
 fills the new page`; the deck's masters, layouts and guides move with its slides, on the canvas
   and in the saved file: `a deck's masters, layouts and guides move with its slides`, `a resized
-deck saves its master and layouts where its slides have them`; `a 4:3 slide pastes into a 16:9 deck as one piece, centred`). A template's
+deck saves its master and layouts where its slides have them`; comments stay at what they are on, `a comment
+stays at the object it is on`; `a 4:3 slide pastes into a 16:9 deck as one piece, centred`). A template's
   page added to a deck of another size keeps the design rule.
 - **Size presets** (owner decision, 2026-11-17; `data/presets.ts`). One catalogue, each
   size once, filtered by the document's kind (category `video` only in a video,

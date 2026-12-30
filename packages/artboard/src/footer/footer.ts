@@ -6,6 +6,7 @@ import { layoutsOf } from '../layouts/layouts'
 import { sameTree } from '../store/same-tree'
 import { contrastRatio, luminance, mixColors, parseColor } from '../utils/color'
 import { createText } from '../utils/factory'
+import { backdropOf, placedElements } from '../utils/scheme'
 import { themeOf } from '../utils/theme'
 
 export interface FooterOptions {
@@ -21,9 +22,11 @@ export interface FooterOptions {
  * page is on no layout yet; the export puts it on the one of its role (masters/derive.ts).
  */
 function isTitle(doc: ArtboardDocument, page: Page): boolean {
+  const layout = layoutsOf(doc).find((l) => l.id === page.layout)
+  // a template's section slide may have a subtitle
+  if (layout?.name === 'Section Header') return false
   if (page.layout === 'title-slide') return true
   if (page.elements.some((e) => e.type === 'text' && e.placeholder === 'subtitle')) return true
-  const layout = layoutsOf(doc).find((l) => l.id === page.layout)
   if (!layout) return page.role === 'title'
   return layout.name === 'Title Slide' || layout.placeholders.some((p) => p.role === 'subtitle')
 }
@@ -46,10 +49,14 @@ export function footerOf(page: Page): FooterOptions {
   }
 }
 
-/** PowerPoint's grey; on a plain dark colour the theme's text colour that shows there, softened */
-function footerColor(doc: ArtboardDocument, page: Page): string {
-  const ground = page.background
-  if (typeof ground !== 'string' || page.backgroundImage) return '#7f7f7f'
+/** PowerPoint's grey; where `box` lies on a plain dark colour the theme's text colour that shows
+ * there, softened */
+function footerColor(doc: ArtboardDocument, page: Page, box: TextElement): string {
+  const placed = placedElements(page.elements)
+  const under = backdropOf([...placed, { el: box, x: box.x, y: box.y }], placed.length)
+  const own = under ? under.type === 'shape' && !under.fillImage && under.fill : page.background
+  const ground = !under && page.backgroundImage ? false : own
+  if (typeof ground !== 'string') return '#7f7f7f'
   if (!parseColor(ground)?.a || luminance(ground) >= 0.5) return '#7f7f7f'
   const { dk1, lt1 } = themeOf(doc).colors
   const text = contrastRatio(dk1, ground) > contrastRatio(lt1, ground) ? dk1 : lt1
@@ -67,7 +74,7 @@ function footerBox(doc: ArtboardDocument, page: Page, place: TextElement['align'
       : place === 'center'
         ? Math.round((doc.width - width) / 2)
         : Math.round(doc.width - width - 80 * k)
-  return createText({
+  const box = createText({
     text,
     fontSize,
     align: place,
@@ -75,9 +82,9 @@ function footerBox(doc: ArtboardDocument, page: Page, place: TextElement['align'
     y: Math.round(doc.height - 70 * k),
     width,
     height: Math.round(fontSize * 1.4),
-    color: footerColor(doc, page),
     autoHeight: false,
   })
+  return { ...box, color: footerColor(doc, page, box) }
 }
 
 /** The slide number at the footer row's right (Header and Footer, and Text › Slide number). */
