@@ -437,12 +437,14 @@ summary:is(.language-button, .info-button)::-webkit-details-marker {
   flex: 0 1 auto;
   min-width: 0;
   /* the tabs start 2 px below the bar's top and reach over its bottom line, which the active
-     tab covers; the inline padding keeps the first and last tabs' foot curves in the strip */
+     tab covers; the inline padding keeps the first and last tabs' foot curves in the strip.
+     No scrollbar: one that takes room would lift the tabs off that line (bar-extras.ts has
+     the wheel) */
   margin-block-end: -1px;
   margin-inline-start: -8px;
   padding: 2px 8px 0;
   overflow-x: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
 }
 /* The narrowest phones tighten the bar and let its icon buttons narrow (docs/spec/shell.md,
    Header). */

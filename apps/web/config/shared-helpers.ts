@@ -222,7 +222,7 @@ export const commandPalette = /\/apps\/web\/src\/components\/(?:CommandPalette|D
  * (`@gladoffice/platform/search-lexicon`, about 0.3 KB) and the shell's call that provides
  * it (`library-search.ts`) ride along: the shell provides the lexicon after its first paint,
  * so nothing of it is in a first open, and the library views that ask for it load later
- * (docs/spec/libraries.md, 9). The icons' hover motion (`icon-motion.ts`, its stylesheet
+ * (docs/spec/libraries.md, 9). The icons' hover motion (`bar-extras.ts`, its stylesheet
  * about 1.2 KB Brotli; shell.md, Icon hover motion) rides along too: in the shell's first CSS
  * it put Docs' first open over its budget (968,830 B of 946 KiB), and nothing moves before a
  * hover. So does the shell's service worker code (`service-worker.ts`, about 1 KB): it
@@ -232,7 +232,7 @@ export const commandPalette = /\/apps\/web\/src\/components\/(?:CommandPalette|D
  * (`theme-reveal.ts`, 0.8 KB): only a click needs them, and it must not wait for a request.
  */
 export const middleClick =
-  /\/(?:packages\/(?:ui\/src\/in-app-clicks|platform\/src\/(?:search-lexicon|report-page|report-text|format-categories))|apps\/web\/src\/(?:middle-click|library-search|icon-motion|service-worker|lib\/theme-reveal))\.ts$/
+  /\/(?:packages\/(?:ui\/src\/in-app-clicks|platform\/src\/(?:search-lexicon|report-page|report-text|format-categories))|apps\/web\/src\/(?:middle-click|library-search|bar-extras|service-worker|lib\/theme-reveal))\.ts$/
 
 /**
  * The design editor's capability registry (about 1 KB, docs/spec/architecture.md, Artboard
