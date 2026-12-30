@@ -19,7 +19,10 @@ Part of [editors.md](../editors.md).
   The canvas draws the labelled control without accepting form input; the toolbar edits
   its label, field name, initial value, placeholder (text, email, number, textarea),
   checked state (checkbox, radio), step (number, positive, default 1) and options (select,
-  one value per line). Radios with the same field name form one native group. A button's
+  one value per line). Radios with the same field name form one native group. A new field's
+  name is its label in lower case with hyphens (`your-e-mail`, letters of any script), with a
+  number after a name its page already has; a number input's is `input1`, `input2`, …. A ticked
+  box or radio without an initial value sends `on` or its label. A button's
   label is its caption and it exports as `type="button"`. No validation settings, event
   handlers or form JavaScript are added; where a website's forms send is its Website
   settings' form address (Form submission, below).
@@ -48,6 +51,8 @@ Part of [editors.md](../editors.md).
     `app Elements insert every form control with undo and redo`,
     `the form toolbar edits labels, initial settings and styles on the canvas`,
     `form controls save and reopen with their settings`,
+    `a new field is named by its label, once on its page` (`agent/form-ops.test.ts`),
+    `a ticked box or radio without a value of its own sends one`,
     `exact website HTML exports labelled native controls without JavaScript`,
     `responsive website HTML exports labelled native controls without JavaScript`,
     `exact app HTML exports labelled native controls without JavaScript`,

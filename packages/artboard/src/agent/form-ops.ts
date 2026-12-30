@@ -4,7 +4,7 @@ import { OpError } from '@gladoffice/platform/op-catalog'
 import { resolveKind } from '../export/html/kind'
 import type { ArtboardDocument, CanvasElement, FormControlElement, GroupElement } from '../types'
 import { FORM_CONTROLS } from '../types-form'
-import { freeInputName } from '../calc/model'
+import { freeFieldName, freeInputName } from '../calc/model'
 import { createFormControl } from '../utils/factory'
 import { fitFormColours } from '../form/colours'
 import { checkBounds, checkName } from './interactive-ops'
@@ -248,7 +248,7 @@ export function applyFormOp(doc: ArtboardDocument, op: Ops[keyof Ops]): OpRecord
         ...(control === 'number' ? { fieldName: freeInputName(doc), value: '0' } : {}),
       })
       if (id !== undefined) el.id = id
-      if (control !== 'number') el.fieldName = el.id
+      if (control !== 'number') el.fieldName = freeFieldName(page, control, set.label ?? el.label)
       el.width = width ?? Math.min(el.width, Math.round(doc.width * 0.8))
       if (height !== undefined) el.height = height
       // centred in its container unless placed

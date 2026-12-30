@@ -100,15 +100,17 @@ describe('form control ops', () => {
     for (const control of FORM_CONTROLS) {
       const el = form(doc, `f-${control}`)
       // the element the panel inserts: the factory's, with the panel's label and number defaults
-      const number = control === 'number' ? { fieldName: 'input1', value: '0' } : {}
+      const named =
+        control === 'number'
+          ? { fieldName: 'input1', value: '0' }
+          : { fieldName: control === 'text' ? 'text-input' : control }
       expect(el).toEqual(
         createFormControl(control, {
           id: el.id,
-          fieldName: el.id,
           label: PANEL_LABELS[control],
           x: 100,
           y: 600,
-          ...number,
+          ...named,
         }),
       )
     }
@@ -118,10 +120,35 @@ describe('form control ops', () => {
     expect(read.form).toEqual({
       control: 'select',
       label: 'Select',
-      name: 'f-select',
+      name: 'select',
       value: '',
       options: ['1', '2', '3'],
     })
+  })
+
+  it('a new field is named by its label, once on its page', () => {
+    const add = (id: string, label: string, name?: string) => ({
+      op: 'addFormControl',
+      page: 0,
+      control: 'text',
+      id,
+      label,
+      ...(name ? { name } : {}),
+    })
+    const { doc } = run(site(), [
+      add('a', 'Your e-mail:'),
+      add('b', 'Your e-mail'),
+      add('c', '电子邮箱'),
+      add('d', '?'),
+      add('e', 'City', 'town'),
+    ])
+    expect(['a', 'b', 'c', 'd', 'e'].map((id) => form(doc, id).fieldName)).toEqual([
+      'your-e-mail',
+      'your-e-mail-2',
+      '电子邮箱',
+      'text',
+      'town',
+    ])
   })
 
   it('addFormControl takes its settings and look in the same op', () => {

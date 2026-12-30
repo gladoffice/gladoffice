@@ -1252,8 +1252,9 @@ reading order as one hive, in one undo step`, `Honeycomb takes two elements`;
     `value`, `placeholder`, `checked`, `step`, `min`, `max`, `options`, `fontFamily`,
     `fontSize`, `fontWeight`, `color`, `fill`, `stroke`, `strokeWidth`, `radius`) adds one
     control (`text`, `email`, `number`, `textarea`, `checkbox`, `radio`, `select`,
-    `button`) built by the editor's own factory, with the panel's defaults (a number
-    input is named `input1`, `input2`, … and starts at 0; a select starts with options 1, 2, 3).
+    `button`) built by the editor's own factory, with the panel's defaults (a field
+    given no `name` takes it from its label, as website-app.md says; a number input is named
+    `input1`, `input2`, … and starts at 0; a select starts with options 1, 2, 3).
     `parent` puts it inside a group, at `index` of its children (default: last); in a layout
     frame it joins the flow there, so a form field sits in its section's column instead of
     over it; without `parent` on a page laid out by auto layout it joins the page's flow at
