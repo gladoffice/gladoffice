@@ -55,7 +55,7 @@ runs:
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.cargo/bin/wasm-bindgen*
-        key: wasm-bindgen-cli-0.2.114-${{ runner.os }}
+        key: wasm-bindgen-cli-0.2.114-${{ runner.os }}-${{ runner.arch }}
     - name: Install matching WASM bindings generator
       if: steps.wasm.outputs.cache-hit != 'true'
       shell: bash
