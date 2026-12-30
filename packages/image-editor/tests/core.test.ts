@@ -206,7 +206,7 @@ describe('layers', () => {
       size: 30,
       bold: false,
       color: '#000000',
-      box: { css: '' },
+      box: { extra: {}, css: '' },
       frame: { width: 100, height: 60 },
       path: { path: { closed: false, anchors: [anchor, anchor] }, offset: 8 },
     }

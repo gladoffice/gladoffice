@@ -3939,9 +3939,10 @@ second layer says so too`).
   (on). Resizes every layer with high-quality smoothing (`imageSmoothingQuality = 'high'`,
   stepped halving when shrinking below half) through the step that changes the picture's
   size. One undo step. With the proportions kept the text and shape layers keep their sources,
-  scaled (Layer model › Shape layers; Tools › Text stays editable): a text's place and sizes and
-  every length of its Text options (the stroke's width, the shadow's offset and blur), a
-  shape's geometry and stroke. The side typed last is the master (Keep proportions on): its
+  scaled (Layer model › Shape layers; Tools › Text stays editable): a text's place and sizes, its
+  paragraph frame and its path, and every length of its Text options (the stroke's width, the
+  shadow's offset and blur; `a text scaled with its picture keeps its lines: frame and path scale
+too`), a shape's geometry and stroke. The side typed last is the master (Keep proportions on): its
   factor scales the sources and the other side is rounded from it, so 100 × 300 with the height
   200 is 67 × 200 and still a uniform resize (the factor is the dialog's, never worked out again
   from the rounded side). The factor is a fraction (the side typed over the picture's, or the

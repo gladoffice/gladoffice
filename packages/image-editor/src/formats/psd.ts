@@ -367,7 +367,10 @@ export function decodePsd(file: Uint8Array): {
   // scaled down on opening, the content no longer lies in the boards' places or along the guides
   if (layersScale(width, height, layers) < 1) {
     for (const loss of ['artboards', 'guides'] as const) if (undrawn.delete(loss)) loses.add(loss)
-    for (const { psdKept } of layers) delete psdKept?.artboard
+    for (const layer of layers) {
+      const { artboard, ...kept } = layer.psdKept ?? {}
+      if (artboard) layer.psdKept = kept
+    }
   }
   const paper = paperFromXmp(psd.imageResources?.xmpMetadata)
   return {
