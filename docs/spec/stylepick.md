@@ -237,8 +237,8 @@ welded seams, pinched folds and a valve. Not added: a double-exposure style, sin
 pale ground. Their stimulus batch is 8: still and scene in `stimuli/plan.json`, and a person
 picture for `silent-film`, `embroidered-frieze` and `pencil-test` (the other five do not draw
 people), whose prompts go only into the picture package (the plan has the two themes every style
-has). The pictures come from Dot; until they are imported the picker lists the eight without
-pictures, as it did for earlier batches. The pictures hold no lettering: title cards, stitched
+has). The 19 pictures are Dot's STYLES8P, imported on `img2` on 2026-12-30 (8 still, 8 scene,
+3 person). The pictures hold no lettering: title cards, stitched
 captions, frame numbers, seals and scale bars belong to the page, not to the picture. They have
 the same data as the thirteen: everyday aliases, reviewed defaults for all eleven items, a motion
 family, and a never list for `silent-film`, `embroidered-frieze`, `knolling` and `gyotaku` (4.5). Test:
@@ -1289,7 +1289,8 @@ follow.
   landscape for every style, a person for 379), imported into `packages/templates/assets/img/`
   with 600×400 thumbnails in `img/thumb/` and records in `assets/manifest.json` (IMAGES.md ›
   Style pictures). The thirteen styles of 2026-12-02 added 30 (Dot's STYLES14-P on `img2`: 13
-  still, 13 scene, 4 person); the stimuli manifest holds 2,640 rows.
+  still, 13 scene, 4 person) and the eight styles of 2026-12-30 added 19 (Dot's STYLES8P on
+  `img2`: 8 still, 8 scene, 3 person); the stimuli manifest holds 2,659 rows.
 - **Person pictures** (byeskills B43, Tom 2026-10-19; restored 2026-10-21): a third
   stimulus picture for the 379 styles that draw people (the former families photography,
   painting, drawing, printmaking, art movements, animation and comics, genre, and the East
@@ -1659,7 +1660,7 @@ render pitfalls and sound palettes were dropped in that review).
   same in every language, every field optional. A style without an entry has none and its
   prompts stay as they were. `tools/prompts/data.ts` copies them into `StylePromptData`
   (`area`, `type`). The static data ships them once, not per language: the prompt buckets
-  leave them out (an English bucket stays under its 200 KB) and `<hash>/fields/<NN>.json`
+  leave them out (an English bucket stays under its 210 KB: 200 KB until the catalogue grew to 1,134 styles) and `<hash>/fields/<NN>.json`
   (`fieldsPath(id)`, `{ [styleId]: { area?, type? } }`, the same 32 buckets) holds them;
   `createPrompts` reads both and merges them, a missing fields file only dropping the numbers.
   The styles site builds its own buckets from `promptData` and so carries them in each. The

@@ -17219,6 +17219,159 @@
         "tessitura di perline a griglia fitta"
       ],
       "extra": []
+    },
+    "silent-film": {
+      "tr": [
+        "intertitolo decorato",
+        "fotogramma tinto in seppia",
+        "tinta blu per le scene notturne",
+        "inquadratura a iride",
+        "vignettatura nera circolare",
+        "graffi verticali sulla pellicola",
+        "polvere e sfarfallio",
+        "grigi della pellicola ortocromatica",
+        "cinema degli anni 1910",
+        "cinema degli anni 1920",
+        "scritte bianche su cartello nero",
+        "angoli arrotondati del fotogramma",
+        "cinepresa fissa di taglio teatrale",
+        "ripresa con cinepresa a manovella",
+        "grande sala cinematografica d’epoca"
+      ],
+      "extra": []
+    },
+    "inflatable-3d": {
+      "tr": [
+        "vinile gonfiato ad aria",
+        "giunzioni saldate",
+        "brevi pieghe di tensione",
+        "valvola di gonfiaggio",
+        "scritte gonfiabili",
+        "effetto gonfiabile da piscina",
+        "lettere a cuscino metallizzate",
+        "riflessi su plastica lucida",
+        "forme rigonfie",
+        "oggetti gonfiati",
+        "scritta spessa e arrotondata",
+        "rivestimento in plastica teso",
+        "ombra di contatto morbida",
+        "volumi 3D gonfiati ad aria"
+      ],
+      "extra": []
+    },
+    "embroidered-frieze": {
+      "tr": [
+        "lunga fascia di lino",
+        "contorni ricamati in lana",
+        "ricamo a fili posati e fermati",
+        "figure piatte di profilo",
+        "bordura con coppie di animali",
+        "bordura a barrette oblique",
+        "didascalie ricamate in maiuscolo",
+        "lana tinta con coloranti vegetali",
+        "ricamo dell’XI secolo",
+        "racconto da sinistra a destra",
+        "fondo di lino a vista",
+        "fascia figurata medievale",
+        "alberi stilizzati intrecciati",
+        "cronaca ricamata"
+      ],
+      "extra": []
+    },
+    "pencil-test": {
+      "tr": [
+        "carta da animazione perforata",
+        "fori di registro",
+        "numeri dei fotogrammi cerchiati",
+        "linee di costruzione azzurre",
+        "correzioni a matita rossa",
+        "sagome in trasparenza",
+        "tratto di ricerca a matita",
+        "animazione disegnata a mano",
+        "intercalazioni",
+        "fogli sul tavolo luminoso",
+        "tacche del timing",
+        "contorno tremolante",
+        "disegno al tratto incompiuto",
+        "tavolo da disegno dell’animatore"
+      ],
+      "extra": []
+    },
+    "knolling": {
+      "tr": [
+        "oggetti ad angolo retto",
+        "disposizione in parallelo",
+        "spaziature uguali",
+        "vista perfettamente zenitale",
+        "componenti disposti in ordine",
+        "attrezzi in griglia",
+        "contenuto di un kit",
+        "foto del necessario da portare",
+        "luce uniforme senza ombre",
+        "oggetti in ordine",
+        "ingredienti disposti in ordine",
+        "componenti smontati",
+        "foto di prodotto dall’alto",
+        "superficie opaca monocolore"
+      ],
+      "extra": []
+    },
+    "gyotaku": {
+      "tr": [
+        "impronta di un pesce a inchiostro",
+        "texture delle squame",
+        "raggi delle pinne",
+        "occhio dipinto a pennello",
+        "carta washi sottile",
+        "trasferimento per sfregamento a mano",
+        "piccolo sigillo rosso",
+        "scritte a pennello",
+        "inchiostro grigio e nero",
+        "texture d’inchiostro discontinua",
+        "registro delle catture",
+        "foglio quasi vuoto",
+        "stampa naturale giapponese",
+        "stampa per ristorante di pesce"
+      ],
+      "extra": []
+    },
+    "microscopy": {
+      "tr": [
+        "campo visivo circolare",
+        "coloranti fluorescenti",
+        "cellule luminose su fondo nero",
+        "sezione di tessuto colorata",
+        "colorazione rosa e viola",
+        "pareti cellulari e nuclei",
+        "diatomee",
+        "cristalli in luce polarizzata",
+        "barra di scala",
+        "sottili linee di richiamo",
+        "sezione ottica sottile",
+        "sfocatura fuori dal piano focale",
+        "biologia cellulare",
+        "immagine di vetrino da laboratorio"
+      ],
+      "extra": []
+    },
+    "ink-in-water": {
+      "tr": [
+        "nuvola d’inchiostro che si apre",
+        "pennacchi setosi",
+        "veli traslucidi ripiegati",
+        "filamenti sottili in scia",
+        "inchiostro colorato in vasca",
+        "movimento lento congelato",
+        "sfondo bianco puro",
+        "sfondo nero profondo",
+        "indaco e magenta",
+        "colore sospeso",
+        "sommità arricciate dei pennacchi",
+        "foto del moto dei fluidi",
+        "forme liquide astratte",
+        "nucleo denso e vellutato"
+      ],
+      "extra": []
     }
   }
 }

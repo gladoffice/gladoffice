@@ -17223,6 +17223,159 @@
         "tejido de cuentas en cuadrícula densa"
       ],
       "extra": []
+    },
+    "silent-film": {
+      "tr": [
+        "cartela de intertítulo ornamentada",
+        "fotograma teñido en sepia",
+        "tinte azul nocturno",
+        "plano con iris",
+        "viñeta circular negra",
+        "rayas verticales en la película",
+        "polvo y parpadeo",
+        "grises ortocromáticos",
+        "cine de la década de 1910",
+        "cine de la década de 1920",
+        "letras blancas sobre cartela negra",
+        "esquinas redondeadas del fotograma",
+        "cámara fija de encuadre teatral",
+        "película rodada a manivela",
+        "gran sala de cine"
+      ],
+      "extra": []
+    },
+    "inflatable-3d": {
+      "tr": [
+        "vinilo relleno de aire",
+        "costuras soldadas",
+        "pliegues pinzados",
+        "válvula de aire",
+        "letras inflables",
+        "aspecto de juguete de piscina",
+        "letras de lámina metalizada acolchada",
+        "reflejos de plástico brillante",
+        "formas abombadas",
+        "objetos hinchados",
+        "palabra de letras gruesas y redondas",
+        "piel de plástico tirante",
+        "sombra de contacto suave",
+        "volúmenes 3D inflados"
+      ],
+      "extra": []
+    },
+    "embroidered-frieze": {
+      "tr": [
+        "tira larga de lino",
+        "contorno en punto de tallo con lana",
+        "hilos tendidos y sujetos",
+        "figuras planas de perfil",
+        "cenefa de animales emparejados",
+        "cenefa de barras oblicuas",
+        "leyendas bordadas en mayúsculas",
+        "lana teñida con tintes vegetales",
+        "bordado del siglo XI",
+        "relato de izquierda a derecha",
+        "fondo de lino sin bordar",
+        "banda ilustrada medieval",
+        "árboles estilizados entrelazados",
+        "crónica bordada"
+      ],
+      "extra": []
+    },
+    "pencil-test": {
+      "tr": [
+        "papel de animación perforado",
+        "perforaciones de registro",
+        "números de fotograma en círculos",
+        "líneas de construcción azules",
+        "correcciones a lápiz rojo",
+        "imágenes fantasma de papel cebolla",
+        "trazo de lápiz exploratorio",
+        "animación dibujada a mano",
+        "dibujos intermedios",
+        "hojas sobre la mesa de luz",
+        "marcas de temporización",
+        "contorno tembloroso",
+        "dibujo lineal sin terminar",
+        "mesa de animación"
+      ],
+      "extra": []
+    },
+    "knolling": {
+      "tr": [
+        "objetos en ángulo recto",
+        "disposición en paralelo",
+        "separaciones iguales",
+        "vista directamente desde arriba",
+        "piezas dispuestas por separado",
+        "herramientas en cuadrícula",
+        "contenido de un kit",
+        "lista de equipaje en imágenes",
+        "luz uniforme sin sombras",
+        "objetos ordenados",
+        "ingredientes alineados",
+        "piezas desmontadas",
+        "fotografía cenital de producto",
+        "superficie mate de un solo color"
+      ],
+      "extra": []
+    },
+    "gyotaku": {
+      "tr": [
+        "huella de un pez en tinta",
+        "textura de escamas",
+        "radios de las aletas",
+        "ojo pintado a pincel",
+        "papel washi fino",
+        "frotado a mano",
+        "sello rojo pequeño",
+        "letras trazadas a pincel",
+        "tinta gris y negra",
+        "textura de tinta discontinua",
+        "registro de capturas de pesca",
+        "hoja casi vacía",
+        "estampación natural japonesa",
+        "estampa para restaurante de mariscos"
+      ],
+      "extra": []
+    },
+    "microscopy": {
+      "tr": [
+        "campo visual circular",
+        "colorantes fluorescentes",
+        "células luminosas sobre negro",
+        "corte histológico teñido",
+        "tinción rosa y violeta",
+        "paredes celulares y núcleos",
+        "diatomeas",
+        "cristales con luz polarizada",
+        "barra de escala",
+        "líneas de llamada finas",
+        "sección óptica fina",
+        "desenfoque suave en profundidad",
+        "biología celular",
+        "imagen de un portaobjetos"
+      ],
+      "extra": []
+    },
+    "ink-in-water": {
+      "tr": [
+        "nube de tinta que se despliega",
+        "penachos sedosos",
+        "velos translúcidos con pliegues",
+        "estela de hebras finas",
+        "tinta de colores en un tanque",
+        "movimiento detenido en cámara lenta",
+        "fondo blanco puro",
+        "fondo negro profundo",
+        "índigo y magenta",
+        "color ingrávido",
+        "penachos de cabeza enroscada",
+        "fotografía de fluidos en movimiento",
+        "formas líquidas abstractas",
+        "núcleo denso y aterciopelado"
+      ],
+      "extra": []
     }
   }
 }

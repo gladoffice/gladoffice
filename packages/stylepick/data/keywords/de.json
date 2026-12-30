@@ -17231,6 +17231,159 @@
         "Perlenweben im dichten Raster"
       ],
       "extra": []
+    },
+    "silent-film": {
+      "tr": [
+        "verzierte Zwischentiteltafel",
+        "sepiafarbenes Filmbild",
+        "blaue Nachttönung",
+        "Irisblende",
+        "schwarze Kreisvignette",
+        "senkrechte Filmkratzer",
+        "Staub und Flackern",
+        "orthochromatische Grautöne",
+        "Kino der 1910er",
+        "Kino der 1920er",
+        "weiße Schrift auf schwarzer Tafel",
+        "abgerundete Bildecken",
+        "feste Kamera vor der Bühne",
+        "Film mit Handkurbel",
+        "Kinopalast"
+      ],
+      "extra": []
+    },
+    "inflatable-3d": {
+      "tr": [
+        "luftgefülltes Vinyl",
+        "Schweißnähte",
+        "kurze Knickfalten",
+        "Luftventil",
+        "aufblasbarer Schriftzug",
+        "Badespielzeug-Optik",
+        "Buchstaben als Folienkissen",
+        "Glanzlichter auf Kunststoff",
+        "prall gewölbte Formen",
+        "aufgeblasene Objekte",
+        "dicker, rundlicher Schriftzug",
+        "straffe Kunststoffhaut",
+        "weicher Kontaktschatten",
+        "prall aufgepumpte 3D-Formen"
+      ],
+      "extra": []
+    },
+    "embroidered-frieze": {
+      "tr": [
+        "langer Leinenstreifen",
+        "Konturen im Wollstielstich",
+        "Spann- und Überfangstiche",
+        "flächige Figuren in Seitenansicht",
+        "Borte mit Tierpaaren",
+        "Borte mit Schrägstäben",
+        "gestickte Beischriften in Versalien",
+        "pflanzengefärbte Wolle",
+        "Stickerei des elften Jahrhunderts",
+        "Erzählung von links nach rechts",
+        "unbestickter Leinengrund",
+        "mittelalterlicher Bilderstreifen",
+        "stilisierte, verschlungene Bäume",
+        "gestickte Chronik"
+      ],
+      "extra": []
+    },
+    "pencil-test": {
+      "tr": [
+        "gelochtes Trickfilmpapier",
+        "Passlöcher",
+        "eingekreiste Bildnummern",
+        "blaue Konstruktionslinien",
+        "rote Korrekturstriche",
+        "Onion-Skin-Konturen",
+        "suchender Bleistiftstrich",
+        "handgezeichnete Animation",
+        "Zwischenphasenzeichnungen",
+        "Zeichenblätter auf dem Leuchttisch",
+        "Timing-Markierungen",
+        "zittrige Kontur",
+        "unfertige Strichzeichnung",
+        "Zeichentisch für Animation"
+      ],
+      "extra": []
+    },
+    "knolling": {
+      "tr": [
+        "rechtwinklig angeordnete Gegenstände",
+        "parallele Anordnung",
+        "gleiche Abstände",
+        "senkrechte Draufsicht",
+        "ausgelegte Einzelteile",
+        "Werkzeuge im Raster",
+        "Set-Inhalt",
+        "Packliste als Bild",
+        "gleichmäßiges, schattenfreies Licht",
+        "sortierte Gegenstände",
+        "ausgelegte Zutaten",
+        "zerlegte Bauteile",
+        "Produktfotos von oben",
+        "matte einfarbige Unterlage"
+      ],
+      "extra": []
+    },
+    "gyotaku": {
+      "tr": [
+        "Fischabdruck mit Tusche",
+        "Schuppenstruktur",
+        "Flossenstrahlen",
+        "mit dem Pinsel gemaltes Auge",
+        "dünnes Washi-Papier",
+        "von Hand angerieben",
+        "kleines rotes Siegel",
+        "Pinselschrift",
+        "graue und schwarze Tusche",
+        "lückenhafte Tuschestruktur",
+        "Fangdokumentation",
+        "größtenteils freies Blatt",
+        "japanischer Naturselbstdruck",
+        "Fischdruck fürs Fischrestaurant"
+      ],
+      "extra": []
+    },
+    "microscopy": {
+      "tr": [
+        "rundes Sehfeld",
+        "Fluoreszenzfarbstoffe",
+        "leuchtende Zellen auf Schwarz",
+        "gefärbter Gewebeschnitt",
+        "rosa und violette Färbung",
+        "Zellwände und Zellkerne",
+        "Kieselalgen",
+        "Kristalle im polarisierten Licht",
+        "Maßstabsbalken",
+        "feine Hinweislinien",
+        "dünner optischer Schnitt",
+        "weiche Tiefenunschärfe",
+        "Zellbiologie",
+        "Aufnahme eines Objektträgerpräparats"
+      ],
+      "extra": []
+    },
+    "ink-in-water": {
+      "tr": [
+        "sich entfaltende Tintenwolke",
+        "seidige Schwaden",
+        "durchscheinende gefaltete Schleier",
+        "feine nachziehende Fäden",
+        "farbige Tinte im Wasserbecken",
+        "wie in Zeitlupe eingefroren",
+        "reinweißer Hintergrund",
+        "tiefschwarzer Hintergrund",
+        "Indigo und Magenta",
+        "schwerelos schwebende Farbe",
+        "eingerollte Wolkenköpfe",
+        "Foto von Flüssigkeit in Bewegung",
+        "abstrakte Flüssigkeitsformen",
+        "dichter, samtiger Kern"
+      ],
+      "extra": []
     }
   }
 }
