@@ -596,6 +596,13 @@ let reloading = false
 /** the edits the reader agreed to lose with a reload: each tab's revision */
 const givenUp = new WeakMap<Tab, number>()
 
+/** The file is edited in another window: Edit here first (shell.md, Same file in several windows). */
+export function refusedElsewhere(tab: Tab): boolean {
+  if (tab.openElsewhere)
+    notify(() => t('openElsewhereSaveBlocked', { name: tab.title }), { input: true })
+  return tab.openElsewhere
+}
+
 /** Capture unsaved work before a reload the reader has confirmed. */
 export async function prepareReload(): Promise<void> {
   await Promise.allSettled(

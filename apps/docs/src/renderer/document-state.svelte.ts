@@ -367,7 +367,11 @@ export function createDocumentState(options: DocumentControllerOptions, late: Do
     }
   })
   const setLockedElsewhere = (value: boolean): void => {
-    if (value) protectionActions.invalidate()
+    if (value) {
+      protectionActions.invalidate()
+      // a header, text box, cell or equation being typed in is the last edit made here
+      window.dispatchEvent(new CustomEvent('ai-docs-commit-tables', { detail: 'end' }))
+    }
     lockedElsewhere = value
   }
 

@@ -6,7 +6,7 @@
 // `file-lock` chunk with its strip (config/shared-helpers.ts): never in a first open.
 import { platform } from '@gladoffice/platform'
 import { isViewer } from '../../file-kind'
-import { autosave, unsavedEdit } from './save'
+import { autosave, copiesOf, unsavedEdit } from './save'
 import type { Tab } from './state.svelte'
 
 /** a lock this window holds or asked for */
@@ -31,9 +31,10 @@ function lockManager(): LockManager | undefined {
 /** `lost`: another window took editing over, rather than had it first */
 function setElsewhere(tab: Tab, elsewhere: boolean, lost = false): void {
   if (tab.openElsewhere === elsewhere) return
-  tab.lostRev = lost && unsavedEdit(tab) ? tab.editRev : undefined
   tab.openElsewhere = elsewhere
   if (tab.mounted) tab.send({ type: 'read-only', readOnly: elsewhere || tab.readOnly })
+  // after the editor has committed its open drafts, which are edits too
+  tab.lostRev = lost && unsavedEdit(tab) ? tab.editRev : undefined
   // the strip goes, and Edit here, which had the focus, with it
   if (!elsewhere) tab.send({ type: 'focus' })
   // unsaved work is in the recovery copy before the other window edits (shell.md, Data safety)
@@ -127,6 +128,18 @@ export function syncFileLocks(tabs: readonly Tab[]): void {
       claims.set(id, claim)
       ask(locks, id, claim, false)
     }
+}
+
+/**
+ * Whether the stored recovery copy is another window's, made after the last one of this tab: it
+ * stays, and a tab that lost the right to edit does not ask again.
+ */
+export async function leavesCopy(tab: Tab, id: string): Promise<boolean> {
+  const stored = await platform.autosave.get(id).catch(() => undefined)
+  const own = copiesOf(tab).map(({ file }) => file.lastModified)
+  const leaves = !!stored && stored.lastModified > Math.max(0, ...own)
+  if (leaves) tab.lostRev = undefined
+  return leaves
 }
 
 /**

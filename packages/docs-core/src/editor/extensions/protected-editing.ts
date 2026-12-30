@@ -217,13 +217,20 @@ export function wireProtectedInteractionMode(
     if (event.key === 'Enter') startLineBelow(view)
   }
 
+  // a save commits what is typed and leaves it open; a document no longer edited here ends it
+  const onCommit = (event: Event) => {
+    if ((event as CustomEvent).detail === 'end') setEditing(false)
+  }
+
   setEditing(false)
+  window.addEventListener('ai-docs-commit-tables', onCommit)
   dom.addEventListener('mousedown', onMouseDown, true)
   dom.addEventListener('dblclick', onDoubleClick, true)
   dom.addEventListener('click', onClick, true)
   document.addEventListener('mousedown', onDocumentMouseDown, true)
   dom.addEventListener('keydown', onKeyDown, true)
   return () => {
+    window.removeEventListener('ai-docs-commit-tables', onCommit)
     dom.removeEventListener('mousedown', onMouseDown, true)
     dom.removeEventListener('dblclick', onDoubleClick, true)
     dom.removeEventListener('click', onClick, true)

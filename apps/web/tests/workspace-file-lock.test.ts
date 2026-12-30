@@ -120,13 +120,13 @@ const sync = async () => {
 }
 
 /** a page editor whose read-only calls are spied */
-async function mount(tab: Tab) {
+async function mount(tab: Tab, save = async () => tab.file!) {
   let context!: EditorContext
   const setReadOnly = vi.fn()
   await workspace.mountInPage(tab, document.createElement('div'), async () => ({
     mountEditor: async (_container: HTMLElement, given: EditorContext): Promise<EditorHandle> => {
       context = given
-      return { save: async () => tab.file!, setReadOnly, dispose: vi.fn() }
+      return { save, setReadOnly, dispose: vi.fn() }
     },
   }))
   expect(tab.mounted).toBe(true)
@@ -152,6 +152,7 @@ afterEach(async () => {
   }
   vi.unstubAllGlobals()
   setLocks(undefined)
+  f.autosave.get.mockImplementation(async () => undefined)
 })
 
 it('a tab takes the lock of its file and releases it when it closes', async () => {
@@ -260,6 +261,82 @@ it('a read-only tab writes no recovery copy, not even of an edit made in it', as
   await settle()
   await workspace.autosave(tab)
   expect(f.autosave.put).toHaveBeenCalledTimes(1)
+})
+
+it('a draft the editor commits as it becomes read-only is in the recovery copy', async () => {
+  const tab = workspace.createTab('docs', file())
+  const { context, setReadOnly } = await mount(tab)
+  await sync()
+  setReadOnly.mockImplementation(() => context.onDirty(true))
+  otherWindow(manager, 'report', true)
+  await vi.waitFor(() => expect(f.autosave.put).toHaveBeenCalledTimes(1))
+})
+
+it('a copy still being made as editing goes never replaces the newer one of the other window', async () => {
+  const tab = workspace.createTab('code', file())
+  let finish!: () => void
+  const { context } = await mount(tab, async () => {
+    await new Promise<void>((resolve) => (finish = resolve))
+    return { ...file(), lastModified: 20 }
+  })
+  await sync()
+  context.onDirty(true)
+  otherWindow(manager, 'report', true)
+  await vi.waitFor(() => expect(finish).toBeDefined())
+  f.autosave.get.mockResolvedValue({ ...file(), lastModified: 30 })
+  finish()
+  await tab.recovery.pause()
+  tab.recovery.resume()
+  expect(f.autosave.put).not.toHaveBeenCalled()
+  // the edit is in no copy: closing and reloading ask about it
+  expect([tab.dirty, tab.copy]).toEqual([true, undefined])
+})
+
+it("Reload after Edit here leaves the other window's newer copy, unless this tab was edited", async () => {
+  otherWindow(manager, 'report')
+  const tab = workspace.createTab('code', file(), {
+    id: 't1',
+    kind: 'code',
+    fileId: 'report',
+    title: 'notes.txt',
+    dirty: true,
+  })
+  tab.copy = { file: { ...file(), lastModified: 10 }, rev: tab.editRev }
+  const { context } = await mount(tab)
+  await sync()
+  locks.takeOver(tab)
+  await settle()
+  f.autosave.get.mockResolvedValue({ ...file(), lastModified: 30 })
+  const { prepareReload } = await import('../src/lib/workspace/state.svelte')
+  await prepareReload()
+  expect(f.autosave.put).not.toHaveBeenCalled()
+  context.onDirty(true)
+  await prepareReload()
+  expect(f.autosave.put).toHaveBeenCalledTimes(1)
+})
+
+it('a Save over the file is refused if editing went while it ran; one to another file is not', async () => {
+  const tab = workspace.createTab('code', file())
+  await mount(tab)
+  await sync()
+  let own = true
+  f.files.save.mockImplementation((async (
+    saved: unknown,
+    options: { onWrite(own: boolean): void },
+  ) => {
+    if (own) otherWindow(manager, 'report', true)
+    await settle()
+    options.onWrite(own)
+    return saved
+  }) as never)
+  expect(await workspace.saveTab(tab)).toBe(false)
+  const notice = f.notify.mock.calls.at(-1)![0] as () => string
+  expect(notice()).toContain('openElsewhereSaveBlocked')
+  locks.takeOver(tab)
+  await settle()
+  own = false
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  f.files.save.mockImplementation(async (saved: unknown) => saved)
 })
 
 it("a tab reopened in place keeps its window's lock", async () => {

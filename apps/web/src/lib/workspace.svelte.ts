@@ -66,6 +66,7 @@ export {
 } from './workspace/recent'
 export {
   readyToReload,
+  refusedElsewhere,
   reloadRisksWork,
   confirmReload,
   startWorkspace,

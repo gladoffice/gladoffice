@@ -25,6 +25,7 @@ import {
   Tab,
   findTab,
   linkedTabs,
+  refusedElsewhere,
   requests,
   scheduleSession,
   workspace,
@@ -363,6 +364,9 @@ async function persistRecovery(tab: Tab): Promise<void> {
   try {
     let file = recoveryCopy(tab, await serialize(tab, true))
     if (tab.closed) return
+    // asked after the capture, which commits the editor's open drafts
+    if (tab.openElsewhere || (tab.dirty && !unsavedEdit(tab)))
+      if (await (await import('./file-lock')).leavesCopy(tab, file.id)) return
     try {
       await platform.autosave.put(file)
     } catch (error) {
@@ -594,11 +598,7 @@ export async function saveTab(
   } = {},
 ): Promise<boolean> {
   if (unavailable(tab)) return false
-  // the file is edited in another window: Edit here first (shell.md, Same file in several windows)
-  if (tab.openElsewhere) {
-    notify(() => t('openElsewhereSaveBlocked', { name: tab.title }), { input: true })
-    return false
-  }
+  if (refusedElsewhere(tab)) return false
   // an earlier Save As's copy is not what this save wrote, a linked save's included
   tab.savedCopy = undefined
   // a linked tab's Save writes back into its host (docs/spec/shell.md, Linked tabs)
@@ -788,7 +788,10 @@ export async function saveTab(
           // a copy's dialog starts beside the tab's own file (docs/spec/desktop.md)
           ...(copy ? { startFrom: tab.file?.id ?? file.id } : {}),
           onPick: () => choosing(true),
-          onWrite: () => choosing(false),
+          onWrite: (own) => {
+            if (own && refusedElsewhere(tab)) throw new PlatformCancelledError('Save file')
+            choosing(false)
+          },
         },
         options.signal,
         tileKind(tab.kind, tab.docKind),

@@ -3824,7 +3824,15 @@ window is refused and names it`, `apps/web/tests/linked-tabs.test.ts`). The edit
   already has:
   - **Docs** opens its Read mode (the reading view, in which the document is not editable), and
     neither loading a document nor Escape leaves it; its Exit button is not shown. Edit here leaves
-    it again, unless the user had chosen Read mode themselves.
+    it again, unless the user had chosen Read mode themselves. What is still being typed in a
+    header, text box, cell or equation is committed first and its editing ends (`drafts are committed
+before the right to edit goes, and nothing edits the document after`,
+    `apps/docs/tests/read-only-elsewhere.test.ts`; `a text box being typed in ends its editing, with
+its text, as another window edits the file`, `apps/docs/tests/move-mode.test.ts`). From then on the
+    editor refuses every change of the document but loading and layout, whoever asks: Undo by an
+    assistant in another tab, a picture dragged, a field updated in Page Preview. Read mode hides
+    the Find panel, so Ctrl+F there is the browser's own search (`Ctrl+F in Read mode is the
+browser's own search, as the panel is not shown`).
   - **Music** refuses every edit, Undo and Redo and the AI's ops included, as for a file of a
     newer version (music/editor.md, Files of a newer version; `MusicController.lockedElsewhere`),
     with its plain "That change could not be made." (the strip says why).
@@ -3842,7 +3850,14 @@ window is refused and names it`, `apps/web/tests/linked-tabs.test.ts`). The edit
   not; so unsaved work is in the copy by the time the other window edits. After that, and in a tab
   that was read-only from the start, it writes none (2026-12-30): the copy is the editing window's,
   and an edit made in an editor without a read-only mode would replace newer work. Such an edit
-  stays in its tab, closing asks about it, and Edit here lets it be copied and saved. For the moment
+  stays in its tab, closing asks about it, and Edit here lets it be copied and saved. A copy still
+  being made as the lock went, and one made by a tab without an edit since its last copy (a Reload
+  after Edit here), is not written over a stored copy newer than the tab's own (`a copy still being
+made as editing goes never replaces the newer one of the other window`, `Reload after Edit here
+leaves the other window's newer copy, unless this tab was edited`). A Save that was already
+  running asks the lock again just before it writes over the tab's own file; one to a file picked
+  for it goes on, as that file is the user's choice and a picker may have emptied it (`a Save over
+the file is refused if editing went while it ran; one to another file is not`). For the moment
   before a restored tab's lock is refused, a Save that ends without one (cancelled or failed)
   copies nothing its own copy already holds (`a Save cancelled right after Restore leaves the
 editing window's recovery copy`, `apps/web/tests/save-model.test.ts`). Closing it

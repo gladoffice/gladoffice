@@ -604,7 +604,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       ...(handle && isDirectoryHandle(handle) ? { form: 'folder' as const } : {}),
     }
     let method: SaveResult['method']
-    saveOptions.onWrite?.()
+    saveOptions.onWrite?.(own)
     if (handle) {
       let expected: Uint8Array[] | undefined
       if (own && !saveOptions.replace) {
