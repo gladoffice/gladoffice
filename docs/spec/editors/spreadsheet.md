@@ -4229,6 +4229,16 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
   `a header typed after the table was made in the same session names its column`;
   (`table-drag.test.ts`, with rows or columns inserted in the same save)
   `takes a header of a column inserted before, in formulas and names too`.
+- **Typing while the file loads (2026-12-30).** A cell whose content is on screen takes typing at
+  once, also while the rest of the workbook still loads; a cell the file may still bring content for
+  refuses the edit and the status bar says so. What the file brings while a cell is being edited
+  never touches the open editor. Before, the first rows did not count as loaded until their whole
+  sheet was, so in the moment after an opening the first key was refused and the next ones entered
+  alone (`42` became `2`), and rows written a second time, or a window scrolled away and back, reset
+  what was typed. Acceptance (`apps/sheets/tests/typing-while-loading.test.ts`):
+  `a cell on screen can be edited before the whole workbook is loaded, one still to come cannot`,
+  `the file arriving leaves an open cell editor as it is; another write still refreshes it`; E2E
+  (`sheets-csv-save.spec.ts`) `a key pressed the moment a file opens is in the cell`.
 - **Formula bar focus.** A cell edited in the formula bar keeps the focus there: the keys
   typed next edit the formula where the caret is, and only the formula bar shows function
   help. Univer's in-cell editor, open beside it, took the focus in three ways (CI,
