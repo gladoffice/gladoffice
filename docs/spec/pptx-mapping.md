@@ -1503,13 +1503,15 @@ next edit, after a reopen or an undo, starts from the same state.
   follows. Of placeholders and of date, footer and slide number boxes only the place, a deletion and
   hiding are written: their text and its look reach PowerPoint through the slides.
 - **A deleted shape** is remembered in the source map as its XML was, so undoing the deletion after
-  a save puts that XML back. One that names other parts (a picture), or whose number another shape
-  has by then, is written from the page instead.
+  a save puts that XML back, with another number when a shape made since has its own. One that names
+  other parts (a picture) is written from the page instead.
 - **Slides.** When a layout draws other shapes than at the last save, a slide whose background
   graphics are those shapes keeps none of its own: it shows the layout's. A slide that hides them
-  stays `showMasterSp="0"`, without copies. Where a shape could not be written (a picture that does
-  not load), the part keeps the old one and the layout's slides carry their own copies, as a slide
-  with other graphics does (step 4 above).
+  stays `showMasterSp="0"`, without copies. Where a shape cannot be written (a picture that does not
+  load, or that was never shown), the part keeps the old one, at the page's place for it, and the save
+  says so for the first slide that shows it. A date, footer or number box the master shows on a slide
+  (`<p:hf>`) is no graphic of the slide: it follows its box in the master or layout. A slide whose
+  layout has no graphics left cannot say that it hides them: ones added later show on it.
 - **Backgrounds.** A layout's background is written only when it is its own (`ownBackground`), and
   leaves the part when it stops being so. A slide with no `<p:bg>` gets one only when its page's
   background is not the one it inherits.
@@ -1523,7 +1525,12 @@ is on its slides once`, `a logo given another colour, and a shape added, are the
 file`, `a slide that hides its background graphics keeps them hidden until it shows them`, `a slide
 number the master shows stays on its slides`, `a slide put on another master’s layout shows that
 one’s logo once`, `a layout and a slide without a background of their own follow their master’s, save
-after save`, `a background a layout got, undone after a save, goes from its part`.
+after save`, `a background a layout got, undone after a save, goes from its part`, `a picture background a
+layout got and lost leaves no picture in the file`, `a picture that cannot be shown, or does not load,
+leaves the master’s own where the page has it`, `a placeholder comes back when a shape has its number
+by then`, `a new shape keeps its link, and a connector its shapes`, `a layout added to a deck whose
+second master changed shows its own master’s logo`, `a logo moved away and back between saves stays the
+master’s on its slides`, `a footer the master shows stays when its logo moves, and moves with its box`.
 
 ### Slide master and layouts on export
 

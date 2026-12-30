@@ -26,25 +26,34 @@ import {
   background,
   backgroundImage,
   writeElements,
+  writeLinks,
   type ExportNotice,
   type LoadImage,
+  type Written,
 } from './export'
 import type { PptxSource } from './import'
 import { ownBackground } from './import-fill'
 import { hideInPlace } from './hidden'
 import { isPlaceholder, put } from './masters-export'
-import { canonical, graphic, same } from './save-compare'
-import { findBySpid, moveFrame, notWritten, patchGroup, placementOf } from './save-elements'
-import { keepXml } from './save-in-place'
-import { placeAbove, type PptxBase } from './save-slides'
-import { masterOfOwnIds } from './shape-ids'
+import { canonical, graphic, same, unframed } from './save-compare'
+import {
+  findBySpid,
+  fromFrame,
+  hasMissingPicture,
+  moveFrame,
+  notWritten,
+  patchGroup,
+  placementOf,
+} from './save-elements'
+import { keepXml, tidy } from './save-in-place'
+import { glueShapes, grouping, placeAbove, type PptxBase } from './save-slides'
+import { masterOfOwnIds, renumbered } from './shape-ids'
 
 type MasterSource = NonNullable<PptxSource['masters']>
 type Backdrop = Pick<Page, 'background' | 'backgroundImage'>
 
-/** the layouts whose shapes this save changed: what each draws on its slides from now on, null
- * when the file could not take all of it */
-export type Redrawn = ReadonlyMap<string, string | null>
+/** the layouts whose shapes this save changed: what each draws on its slides from now on */
+export type Redrawn = ReadonlyMap<string, string>
 
 /** graphics as compared with a page's copies of them */
 const drawnKey = (els: CanvasElement[]) =>
@@ -71,12 +80,12 @@ export async function stageMasters(
   doc: ArtboardDocument,
   base: PptxBase,
   load: LoadImage,
+  notice: ExportNotice[],
   books: ChartBooks,
 ): Promise<{ redrawn: Redrawn; commit: (source: PptxSource) => void }> {
   const known = base.source.masters
   const masters: MasterSource = {}
   const parts = new Map<string, string>()
-  const partial = new Set<string>()
   for (const mp of known ? (doc.masters ?? []) : []) {
     const from = known![mp.id]
     const old = base.snapshot.masters?.find((m) => m.id === mp.id)
@@ -84,14 +93,20 @@ export async function stageMasters(
     masters[mp.id] = from
     const opening = opened.archive.readText(from.part)
     if (!opening || same({ ...mp, layout: '' }, { ...old, layout: '' })) continue
-    const done = await writePart(opened, doc, mp, old, from, load, books)
+    const own: ExportNotice[] = []
+    const done = await writePart(opened, doc, mp, old, from, load, own, books)
     if (!done) continue
+    // said of the first slide that shows it
+    const page = doc.pages.findIndex((p) => {
+      const lp = doc.masters!.find((m) => m.kind === 'layout' && m.layout === p.layout)
+      return lp === mp || masterOf(doc.masters!, lp) === mp
+    })
+    notice.push(...own.map((n) => ({ ...n, page: Math.max(0, page) })))
     masters[mp.id] = done.source
-    if (done.partial) partial.add(mp.id)
     parts.set(from.part, done.xml)
     put(opened, from.part, opening)
   }
-  const redrawn = new Map<string, string | null>()
+  const redrawn = new Map<string, string>()
   const now = doc.masters ?? []
   const then = base.snapshot.masters ?? []
   for (const lp of now) {
@@ -101,10 +116,7 @@ export async function stageMasters(
       then.find((m) => m.layout === lp.layout),
     )
     const draws = layoutGraphics(now, lp)
-    if (drawnKey(drew) === drawnKey(draws)) continue
-    const master = masterOf(now, lp)
-    const whole = !partial.has(lp.id) && !(master && partial.has(master.id))
-    redrawn.set(lp.layout, whole ? drawnKey(draws) : null)
+    if (drawnKey(drew) !== drawnKey(draws)) redrawn.set(lp.layout, drawnKey(draws))
   }
   return {
     redrawn,
@@ -115,7 +127,8 @@ export async function stageMasters(
   }
 }
 
-/** One master or layout with what changed of it; `partial`: a shape could not be written. */
+/** One master or layout with what changed of it. A shape that cannot be written keeps its original,
+ * where the page has it now. */
 async function writePart(
   opened: OpenedPptx,
   doc: ArtboardDocument,
@@ -123,8 +136,9 @@ async function writePart(
   old: MasterPage,
   from: MasterSource[string],
   load: LoadImage,
+  notice: ExportNotice[],
   books: ChartBooks,
-): Promise<{ xml: string; source: MasterSource[string]; partial: boolean } | null> {
+): Promise<{ xml: string; source: MasterSource[string] } | null> {
   const part = masterOfOwnIds(opened.archive, from.part)
   if (!part) return null
   // the slide writers write onto a slide of the deck: the part stands there meanwhile
@@ -135,23 +149,25 @@ async function writePart(
   let children = { ...from.children }
   let before = old.page.elements
 
-  // a shape an earlier save took out is put back as the file had it, unless another has its
-  // number by now: then it is written from the page, like a new one
+  // a shape an earlier save took out is put back as the file had it, with another number when
+  // that has gone to a shape made since
   const gone = { ...from.gone }
   for (const id of Object.keys(gone).filter((id) => now.has(id))) {
     const { el, xml, above } = gone[id]!
     delete gone[id]
-    const numbers = [...xml.matchAll(/<p:cNvPr\b[^>]*?\sid=["'](\d+)/g)].map((m) => Number(m[1]))
-    if (numbers.some((n) => findBySpid(opened, at, n))) continue
-    appendRawElements(opened, at, [xml])
-    ids[id] = [numbers[0]!]
+    const back = renumbered(slide(), xml)
+    appendRawElements(opened, at, [back.xml])
+    for (const child of grouping([el]).members)
+      if (children[child]) children[child] = children[child].map((n) => back.now.get(n) ?? n)
+    const spid = elementSpid(slide().elements.at(-1)!)!
+    ids[id] = [spid]
     // between the shapes the page has round it, and the ones the import skipped
     const below = mp.page.elements.slice(0, mp.page.elements.indexOf(now.get(id)!)).reverse()
     const last = below.find((e) => before.some((b) => b.id === e.id))?.id
     const place = before.findIndex((b) => b.id === last) + 1
     before = [...before.slice(0, place), el, ...before.slice(place)]
     const known = above !== undefined && findBySpid(opened, at, above)
-    placeAbove(opened, at, numbers[0]!, known ? above : (ids[last ?? '']?.at(-1) ?? null))
+    placeAbove(opened, at, spid, known ? above : (ids[last ?? '']?.at(-1) ?? null))
   }
 
   before = hideInPlace(slide(), mp.page.elements, before, { elements: ids, children })
@@ -173,8 +189,7 @@ async function writePart(
     delete ids[was.id]
   }
 
-  let partial = false
-  const notice: ExportNotice[] = []
+  const rewritten: Written = []
   const on = { opened, index: at, load, pages: doc.pages.map((p) => p.id), notice }
   /** writes the change of a shape into it; false when it has to be written anew */
   const keep = async (el: CanvasElement, was: CanvasElement, spid: number) => {
@@ -215,6 +230,17 @@ async function writePart(
       continue
     }
     if (isPlaceholder(el) || isFooterBox(el)) continue
+    const live = had.length === 1 ? findBySpid(opened, at, had[0]!) : undefined
+    const stays = () => {
+      if (was && live) moveFrame(live, el, was)
+      place(had, moved)
+    }
+    // a picture the page could never show is not taken for one the user took out
+    if (live && hasMissingPicture(el) && !fromFrame(el, live.anchor.originalXml, had)) {
+      notice.push({ page: 0, kind: 'image-source', element: el.name ?? el.id })
+      stays()
+      continue
+    }
     const failures = notice.length
     const written = await writeElements(opened, at, [el], load, notice, on.pages, undefined, books)
     const failed = notWritten(notice, failures)
@@ -224,13 +250,15 @@ async function writePart(
       if (live) deleteElement(opened, slide(), live.id)
     }
     if (failed) {
-      partial = true
-      place(had, moved)
+      stays()
       continue
     }
+    writeLinks(opened, at, on.pages, written)
+    rewritten.push(...written)
     for (const w of written) if (w.el.id !== w.top) children[w.el.id] = [w.spid]
     place((ids[el.id] = written.flatMap((w) => (w.inGroup ? [] : [w.spid]))), true)
   }
+  glueShapes(slide(), mp.page, from, ids, children, rewritten)
 
   if (mp.kind === 'master' || mp.ownBackground) {
     if (!same(backdrop(mp.page), backdrop(old.page)) || !mp.ownBackground !== !old.ownBackground) {
@@ -239,8 +267,13 @@ async function writePart(
         await backgroundImage(opened, slide(), mp.page.backgroundImage, load)
     }
   } else if (old.ownBackground) {
-    slide().bodyPrefix = slide().bodyPrefix.replace(/<p:bg>[\s\S]*?<\/p:bg>/, '')
+    let own = ''
+    slide().bodyPrefix = slide().bodyPrefix.replace(/<p:bg>[\s\S]*?<\/p:bg>/, (bg) => {
+      own = bg
+      return ''
+    })
     slide().structureDirty = true
+    tidy(opened, at, own)
   }
   const [done] = opened.deck.slides.splice(at, 1)
   const xml = patchSlideXml(done!)
@@ -253,7 +286,6 @@ async function writePart(
       ...(Object.keys(children).length ? { children } : {}),
       ...(Object.keys(gone).length ? { gone } : {}),
     },
-    partial,
   }
 }
 
@@ -278,8 +310,13 @@ export function mastersFit(
     return (
       redrawn.get(layout) === drawnKey(page.elements.filter((e) => e.master && !isFooterBox(e)))
     )
+  // a date, footer or number box is where the master has it now
   const key = (p: Page, drawn: (el: CanvasElement) => boolean) =>
-    canonical(p.elements.filter((el) => el.master && drawn(el)).map(graphic))
+    canonical(
+      p.elements
+        .filter((el) => el.master && drawn(el))
+        .map((el) => graphic(isFooterBox(el) ? unframed(el) : el)),
+    )
   const want = key(page, () => true)
   const layoutNow = new Map(doc.pages.map((p) => [p.id, p.layout]))
   let compared = false

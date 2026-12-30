@@ -30,6 +30,7 @@ import {
 import {
   background,
   backgroundImage,
+  glue,
   writeElements,
   writeSlideSettings,
   type ExportNotice,
@@ -358,6 +359,38 @@ export function unrouted(page: Page, was: Page | undefined): Page {
   }
 }
 
+/** the page's groups, nested ones too, and the elements in them */
+export function grouping(els: CanvasElement[]) {
+  const groups = new Map<string, CanvasElement[]>()
+  const members = new Set<string>()
+  const walk = (list: CanvasElement[], inGroup: boolean) => {
+    for (const e of list) {
+      if (inGroup) members.add(e.id)
+      if (e.type !== 'group') continue
+      groups.set(e.id, e.children)
+      walk(e.children, true)
+    }
+  }
+  walk(els, false)
+  return { groups, members }
+}
+
+/**
+ * Glues the connectors of a page once it is written. Those written again glue to shapes written
+ * in another element (a group's connector to a shape outside it) or kept as they were; a group,
+ * however many of its shapes are written, or an element written as several shapes has no one
+ * shape to glue to.
+ */
+export function glueShapes(...on: Parameters<typeof rebindConnectors>): void {
+  const [slide, page, , map, children, rewritten] = on
+  const { groups } = grouping(page.elements)
+  glue(slide, rewritten, (id) => {
+    const shapes = groups.has(id) ? undefined : (children[id] ?? map[id])
+    return Array.isArray(shapes) && shapes.length === 1 ? shapes[0] : undefined
+  })
+  rebindConnectors(...on)
+}
+
 /**
  * Connector glue onto the shapes as saved: PowerPoint's stCxn/endCxn name shape ids, and an
  * element written again has new ones. An end the document glues goes to its element; an
@@ -365,10 +398,10 @@ export function unrouted(page: Page, was: Page | undefined): Page {
  * its shape to the new id, and comes unglued when the shape went. Glue that does not
  * change leaves the connector's XML as it was.
  */
-export function rebindConnectors(
+function rebindConnectors(
   slide: Slide,
   page: Page,
-  from: PptxSource['pages'][string],
+  from: Pick<PptxSource['pages'][string], 'elements' | 'children'>,
   map: PptxSource['pages'][string]['elements'],
   children: Record<string, number[]>,
   rewritten: Written,

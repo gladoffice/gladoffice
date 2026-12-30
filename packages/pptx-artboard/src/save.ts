@@ -29,7 +29,6 @@ import {
 } from '@gladoffice/pptx-engine'
 import {
   exportPptx,
-  glue,
   loadDataUrl,
   writeElements,
   writeLinks,
@@ -80,12 +79,13 @@ import {
   linkedTo,
   placeAbove,
   placeholderSlots,
-  rebindConnectors,
   relinkLayout,
   seedSlide,
   unrouted,
   writeNewPage,
   writeSlideSize,
+  glueShapes,
+  grouping,
 } from './save-slides'
 import { mastersFit, stageMasters, writeBackground } from './save-masters'
 import {
@@ -164,7 +164,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   if (sized) writeSlideSize(opened, emu(doc.width), emu(doc.height))
   const before = new Map(base.snapshot.pages.map((p) => [p.id, p]))
   const source: PptxSource = { pages: {} }
-  const { redrawn, commit } = await stageMasters(opened, doc, base, load, books)
+  const { redrawn, commit } = await stageMasters(opened, doc, base, load, notice, books)
   // The original has no link to a page it has not got: one that is there now (its deletion
   // undone after a save) makes the element differ, one that is in neither does not.
   const inOriginal = new Set(before.keys())
@@ -401,15 +401,16 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     const own = graphics.some(
       (e) => Array.isArray(from.elements[e.id]) && from.elements[e.id]!.length,
     )
+    // other copies than it had, if only by their ids (a graphic moved away and back)
+    const recopied =
+      relaid || old.elements.some((e) => from.elements[e.id] === 'decoration' && !kept.has(e.id))
     const fits =
       !own &&
-      (relaid ||
+      (recopied ||
         redrawn.has(opened.deck.slides[index]!.layoutPath ?? '') ||
         (hides && graphics.some((e) => !e.hidden))) &&
       mastersFit(opened, index, doc, drawn, base, redrawn)
-    const decorationsChanged =
-      !fits &&
-      (relaid || old.elements.some((e) => from.elements[e.id] === 'decoration' && !kept.has(e.id)))
+    const decorationsChanged = !fits && recopied
     // remove what changed or went: only shapes the import brought in, never ones it skipped
     const remove = (spids: number[]) => {
       for (const spid of spids) {
@@ -507,14 +508,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     // a later save finds each child of a group written again by its own id, as a kept group's
     for (const w of rewritten) if (members.has(w.el.id)) children[w.el.id] = [w.spid]
     if (Object.keys(children).length) entry.children = children
-    // connectors written again glue to shapes written in another element (a group's
-    // connector to a shape outside it) or kept as they were; a group, however many of its
-    // shapes are written, or an element written as several shapes has no one shape to glue to
-    glue(opened.deck.slides[index]!, rewritten, (id) => {
-      const shapes = groups.has(id) ? undefined : (children[id] ?? map[id])
-      return Array.isArray(shapes) && shapes.length === 1 ? shapes[0] : undefined
-    })
-    rebindConnectors(opened.deck.slides[index]!, page, from, map, children, rewritten)
+    glueShapes(opened.deck.slides[index]!, page, from, map, children, rewritten)
     await writeBackground(opened, index, doc, page, old, base, load)
     // the shapes an element is: its children's when it is a group that is none itself
     const shapesOf = (id: string): number[] => {
@@ -664,19 +658,3 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
 
 const hasPath = (els: CanvasElement[]): boolean =>
   els.some((e) => effectsOf(e).some((a) => a.path) || (e.type === 'group' && hasPath(e.children)))
-
-/** the page's groups, nested ones too, and the elements in them */
-function grouping(els: CanvasElement[]) {
-  const groups = new Map<string, CanvasElement[]>()
-  const members = new Set<string>()
-  const walk = (list: CanvasElement[], inGroup: boolean) => {
-    for (const e of list) {
-      if (inGroup) members.add(e.id)
-      if (e.type !== 'group') continue
-      groups.set(e.id, e.children)
-      walk(e.children, true)
-    }
-  }
-  walk(els, false)
-  return { groups, members }
-}

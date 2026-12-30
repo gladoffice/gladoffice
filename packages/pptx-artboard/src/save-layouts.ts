@@ -5,6 +5,7 @@
 import {
   deriveTheme,
   graphics,
+  masterOf,
   type ArtboardDocument,
   type CanvasElement,
   type MasterPage,
@@ -106,15 +107,15 @@ export async function writeAddedLayouts(
   const parts = knownParts(doc, base)
   const added: MasterSource = {}
   const known = base.source.masters
-  const master = doc.masters?.find((m) => m.kind === 'master')
-  const masterPart = master && known?.[master.id]?.part
-  if (!known || !masterPart) return { parts, added }
+  if (!known) return { parts, added }
   // every font and colour said, not only those that differ from the master: a save keeps the
   // master part's text styles as the file has them, whatever the deck's master now says
   const style = layoutStyle(undefined, deriveTheme(doc))
   for (const mp of doc.masters!) {
     if (mp.kind !== 'layout' || !mp.layout) continue
     if (known[mp.id]) continue
+    const masterPart = known[masterOf(doc.masters!, mp)?.id ?? '']?.part
+    if (!masterPart) continue
     const first = Math.max(
       0,
       doc.pages.findIndex((p) => p.layout === mp.layout),
