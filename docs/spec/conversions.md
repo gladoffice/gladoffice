@@ -1445,6 +1445,7 @@ Acceptance:
 
 - Unit (`packages/platform/tests/recipes.test.ts`): the round trip through file and link, and what
   a damaged, oversized, newer or unknown recipe is refused with.
+- MCP (`packages/cli/tests/mcp.test.ts`): `the convert tool runs a recipe, and alone it says its steps`.
 - Unit (`apps/pdf/tests/engine/headless-recipe.test.ts`, `packages/image-editor/tests/batch-recipe.test.ts`):
   each step in its core; the watermark is a layer at its place and a tile covers the picture in one.
 - Unit (`apps/web/tests/convert-recipe.test.ts`): `a recipe names the files it does not take, and

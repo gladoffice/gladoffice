@@ -72,6 +72,10 @@ it('steps are added, moved and removed, and an export stays last', () => {
   add(target, 'image-clean')
   expect(listed(target)).toEqual(['image-resize', 'image-clean', 'export'])
   expect(ready).toHaveLength(3)
+  pick(at(target, '[data-recipe-option="to"] button'), 'webp')
+  const format = at(target, '[data-recipe-option="to"]').textContent
+  expect(format).toContain('WebP')
+  expect(format).not.toContain('Animated')
   // a picture recipe offers no PDF step
   click(at(target, '[data-recipe-add]'))
   const offered = [...target.querySelectorAll<HTMLElement>('[role="option"]')].map(

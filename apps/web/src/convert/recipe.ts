@@ -5,6 +5,7 @@
  * kind of file is the runner's, with what the steps made.
  */
 import { recipeKind, recipeTarget, type RecipeStep } from '@gladoffice/platform/recipes'
+import { currentLang } from '../i18n/runtime.svelte'
 import { recipeWord } from './recipe-strings'
 
 /** what the recipe makes of a file by its name, or why it does not take it */
@@ -34,5 +35,8 @@ export async function runSteps(
     return { ...done, mimeType: 'application/pdf' }
   }
   const { runPictureSteps } = await import('@gladoffice/image-editor/batch/recipe-file')
-  return runPictureSteps(file, steps, ext, recipeWord('animated'))
+  return runPictureSteps(file, steps, ext, {
+    lang: currentLang(),
+    animated: recipeWord('animated'),
+  })
 }

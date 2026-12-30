@@ -128,9 +128,11 @@
   const formatJobs = $derived(jobsOf(files, formatMode, allTarget, typeTargets))
   const jobs = $derived(mode === 'recipe' ? recipeJobs() : formatJobs)
   const options = $derived(optionsOf(mode === 'recipe' ? [] : formatJobs.map((job) => job.choice)))
+  const recipeOf = (listed: Listed) =>
+    recipe && listed.category ? recipeFit?.(recipe, listed.file.name) : undefined
   function recipeJobs(): ConvertJob[] {
     return files.flatMap((listed) => {
-      const made = recipe && listed.category && recipeFit?.(recipe, listed.file.name)
+      const made = recipeOf(listed)
       if (!recipe || !made || 'reason' in made) return []
       const choice = made.convertTo ? choiceFor(listed, made.convertTo) : undefined
       return [{ file: listed.file, recipe, ...(choice && { choice }) }]
@@ -206,7 +208,7 @@
   function fileTarget(listed: Listed): string {
     if (!listed.category) return t('convertCannot')
     if (mode === 'recipe') {
-      const made = recipe && recipeFit?.(recipe, listed.file.name)
+      const made = recipeOf(listed)
       if (!made) return ''
       return 'reason' in made ? made.reason : targetLabel(made.convertTo ?? made.ext, [listed])
     }
@@ -786,7 +788,8 @@
     font-size: 14px;
     font-weight: 600;
   }
-  .convert-button {
+  /* global within the panel: the recipe part (convert/RecipePart.svelte) wears them too */
+  .convert-panel :global(.convert-button) {
     padding: 8px 14px;
     border: 1px solid var(--border);
     border-radius: 8px;
@@ -795,11 +798,11 @@
     font: inherit;
     cursor: pointer;
   }
-  .convert-button:hover:not(:disabled) {
+  .convert-panel :global(.convert-button:hover:not(:disabled)) {
     border-color: var(--border-hover);
     background: var(--bg-hover-subtle);
   }
-  .convert-files {
+  .convert-panel :global(.convert-files) {
     align-self: stretch;
     margin: 0;
     padding: 0;
@@ -808,7 +811,7 @@
     border-radius: 11px;
     background: var(--surface);
   }
-  .convert-files li {
+  .convert-panel :global(.convert-files li) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -817,7 +820,7 @@
     min-height: 36px;
     padding: 4px 4px 4px 12px;
   }
-  .convert-files li + li {
+  .convert-panel :global(.convert-files li + li) {
     border-top: 1px solid var(--border);
   }
   .convert-name {
@@ -877,14 +880,14 @@
     gap: 8px;
     cursor: pointer;
   }
-  .convert-field {
+  .convert-panel :global(.convert-field) {
     display: flex;
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
     max-width: 100%;
   }
-  .convert-field > span:first-child {
+  .convert-panel :global(.convert-field > span:first-child) {
     min-width: 96px;
   }
   /* the controls' look: @gladoffice/ui form-controls.css and menu-select.css */

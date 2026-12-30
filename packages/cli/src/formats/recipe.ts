@@ -47,24 +47,20 @@ export function recipeOf(args: ParsedArgs, ctx: CommandContext): Recipe | undefi
 /** `convert --recipe <file>` without files: the recipe is checked and its steps are printed */
 export function recipeSteps({ name, steps }: Recipe): CommandResult {
   const kind = recipeKind(steps)
+  const shown = steps.map(({ step, options }) => ({
+    step,
+    options: { ...options, ...(options.logo ? { logo: '(picture)' } : {}) },
+  }))
   return {
     summary: [
       `${name}: ${steps.length} step(s) for ${{ pdf: 'PDF files', image: 'pictures', any: 'any file' }[kind]}`,
-      ...steps.map(({ step, options }, index) => {
-        const said = Object.entries(options).map(
-          ([option, value]) => `${option}=${option === 'logo' ? '(picture)' : String(value)}`,
-        )
-        return `${index + 1}. ${[step, ...said].join(' ')}`
-      }),
+      ...shown.map(({ step, options }, index) =>
+        [`${index + 1}. ${step}`, ...Object.entries(options).map((pair) => pair.join('='))].join(
+          ' ',
+        ),
+      ),
     ].join('\n'),
-    detail: {
-      name,
-      takes: kind,
-      steps: steps.map(({ step, options }) => ({
-        step,
-        options: { ...options, ...(options.logo ? { logo: '(picture)' } : {}) },
-      })),
-    },
+    detail: { name, takes: kind, steps: shown },
   }
 }
 

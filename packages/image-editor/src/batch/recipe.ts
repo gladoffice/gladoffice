@@ -45,6 +45,7 @@ async function drawMark(doc: PictureDoc, options: RecipeOptions, side: number, e
     })
   }
   const text = options.text as string
+  const letters = (size: number) => Math.min(1000, Math.max(4, size))
   const draw = (size: number) =>
     apply(
       doc,
@@ -54,7 +55,7 @@ async function drawMark(doc: PictureDoc, options: RecipeOptions, side: number, e
           text,
           x: Math.round((doc.width - side) / 2),
           y: Math.round((doc.height - size) / 2),
-          size: Math.min(1000, Math.max(4, size)),
+          size,
           color: options.color,
           bold: true,
         },
@@ -62,9 +63,9 @@ async function drawMark(doc: PictureDoc, options: RecipeOptions, side: number, e
       { text: env.text },
     )
   // drawn once at a size near the right one to measure it, as only the drawing tells its width
-  const near = Math.min(1000, Math.max(4, side / [...text].length))
+  const near = letters(side / [...text].length)
   await draw(near)
-  const exact = (near * side) / longerSide(markBox(doc))
+  const exact = letters((near * side) / longerSide(markBox(doc)))
   doc.removeLayer()
   await draw(exact)
 }

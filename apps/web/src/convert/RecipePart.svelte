@@ -93,13 +93,17 @@
       return step === 'export' ? !ends : kind === 'any' || takes === kind
     }),
   )
+  // a file the recipe takes: its targets are the formats offered and give them their names (a
+  // picture's WebP is "WebP", not the video editor's "Animated WebP")
+  const sample = $derived.by(() => {
+    const name = kind === 'pdf' ? 'a.pdf' : 'a.png'
+    return { file: new File([], name), choices: targetsFor(name) }
+  })
   const formats = $derived([
     ...new Set(
       kind === 'any'
         ? allTargetExtensions()
-        : targetsFor(kind === 'pdf' ? 'a.pdf' : 'a.png').flatMap(({ target }) =>
-            target.via === 'ui' ? [] : [target.ext],
-          ),
+        : sample.choices.flatMap(({ target }) => (target.via === 'ui' ? [] : [target.ext])),
     ),
   ])
   const stepName = (step: StepName) => w(`step ${step}`)
@@ -225,12 +229,9 @@
     const file = fileInput?.files?.[0]
     if (fileInput) fileInput.value = ''
     if (!file) return
-    // its size is checked before it is read
-    const text = file.size > RECIPE_LIMITS.bytes ? undefined : await file.text()
-    take(() => {
-      if (text === undefined) throw new RecipeError('too-large', '')
-      return readRecipe(text)
-    })
+    // never more than a recipe may hold is read; one that goes on is refused
+    const text = await file.slice(0, RECIPE_LIMITS.bytes + 1).text()
+    take(() => readRecipe(text))
   }
   async function copyLink(): Promise<void> {
     const made = recipe()
@@ -246,7 +247,7 @@
 </script>
 
 <div class="recipe" data-recipe>
-  <div class="recipe-field">
+  <div class="convert-field">
     <span id="recipe-picked">{w('recipe')}</span>
     <Select
       value={picked}
@@ -267,7 +268,7 @@
     />
     <button
       type="button"
-      class="recipe-button"
+      class="convert-button"
       {disabled}
       onclick={() => fileInput?.click()}
       data-recipe-open>{w('openFile')}</button
@@ -282,7 +283,7 @@
     />
   </div>
   {#if outside}<p class="recipe-note" data-recipe-outside>{w('fromOutside')}</p>{/if}
-  <label class="recipe-field"
+  <label class="convert-field"
     ><span>{w('name')}</span>
     <input
       type="text"
@@ -293,7 +294,7 @@
     /></label
   >
   {#if steps.length}
-    <ol class="recipe-steps" aria-label={w('steps')}>
+    <ol class="convert-files recipe-steps" aria-label={w('steps')}>
       {#each steps as { step, options }, index (index)}
         <li data-recipe-step={step}>
           <div class="recipe-head">
@@ -329,7 +330,7 @@
           {#each Object.entries(optionRules(step)).filter(([option]) => option in options) as [option, rule] (option)}
             {@const id = `recipe-${index}-${option}`}
             {@const value = options[option]!}
-            <div class="recipe-field" data-recipe-option={option}>
+            <div class="convert-field" data-recipe-option={option}>
               <span id="{id}-label">{recipeName('option', option)}</span>
               {#if rule.type === 'number'}
                 <UnitBox unit={rule.unit ?? ''}>
@@ -366,7 +367,7 @@
               {:else if rule.type === 'logo'}
                 {#if value}<img class="recipe-logo" src={value as string} alt="" />{/if}
                 <!-- a label opens the hidden file field, by pointer and, focused, by keyboard -->
-                <label class="recipe-button"
+                <label class="convert-button recipe-choose"
                   >{w('chooseLogo')}<input
                     type="file"
                     class="recipe-pick"
@@ -406,7 +407,7 @@
                   options={rule.type === 'target'
                     ? formats.map((ext) => ({
                         value: ext,
-                        label: targetName(ext, [], saveFormatLabel),
+                        label: targetName(ext, [sample], saveFormatLabel),
                       }))
                     : rule.values.map((id) => ({ value: id, label: recipeName('value', id) }))}
                   {disabled}
@@ -419,7 +420,7 @@
       {/each}
     </ol>
   {/if}
-  <div class="recipe-field">
+  <div class="convert-field">
     <Select
       value=""
       action
@@ -436,11 +437,11 @@
   {#if missing >= 0}
     <p class="recipe-note" data-recipe-missing>{w('incomplete', { n: missing + 1 })}</p>
   {/if}
-  <div class="recipe-field">
+  <div class="convert-field">
     {#each [['save', save], ['saveFile', saveFile], ['copyLink', copyLink]] as const as [id, act] (id)}
       <button
         type="button"
-        class="recipe-button"
+        class="convert-button"
         disabled={disabled || !steps.length}
         onclick={() => void act()}
         data-recipe-act={id}>{w(id)}</button
@@ -449,7 +450,7 @@
     {#if picked}
       <button
         type="button"
-        class="recipe-button"
+        class="convert-button"
         {disabled}
         onclick={remove}
         data-recipe-act="delete">{w('delete')}</button
@@ -465,42 +466,22 @@
     flex-direction: column;
     gap: 10px;
   }
-  .recipe-field {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    max-width: 100%;
-  }
-  .recipe-field > span:first-child {
-    min-width: 96px;
-  }
-  .recipe-field input[type='text'] {
+  .recipe input[type='text'] {
     flex: 1 1 200px;
     min-width: 0;
     max-width: 360px;
   }
-  .recipe-field input[type='number'] {
+  .recipe input[type='number'] {
     width: 6em;
   }
-  .recipe-steps {
-    margin: 0;
+  .recipe-steps li > div {
+    flex: 1 0 100%;
+    box-sizing: border-box;
+    margin-block: 3px;
+    padding-inline-end: 8px;
+  }
+  .recipe-steps li > .recipe-head {
     padding: 0;
-    list-style: none;
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    background: var(--surface);
-  }
-  .recipe-steps li {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 6px 6px 10px 12px;
-  }
-  .recipe-steps li + li {
-    border-top: 1px solid var(--border);
-  }
-  .recipe-head {
     display: flex;
     align-items: center;
     gap: 4px;
@@ -509,9 +490,6 @@
     flex: 1;
     min-width: 0;
     font-weight: 500;
-  }
-  .recipe-head .icon-button {
-    cursor: pointer;
   }
   .recipe-head .icon-button:disabled {
     cursor: default;
@@ -523,21 +501,10 @@
   .recipe-down :global(svg) {
     transform: rotate(-90deg);
   }
-  .recipe-button {
+  .recipe-choose {
     position: relative;
-    padding: 6px 12px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    cursor: pointer;
   }
-  .recipe-button:hover:not(:disabled) {
-    border-color: var(--border-hover);
-    background: var(--bg-hover-subtle);
-  }
-  .recipe-button:focus-within {
+  .recipe-choose:focus-within {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }

@@ -10,7 +10,7 @@ import { docFrom } from '../doc'
 import { losslessWebp } from '../formats/losses'
 import { install } from '../layers/model'
 import { commitText } from '../text/commit'
-import type { BatchFile } from './batch'
+import { pictureReasons, type BatchFile } from './batch'
 import { applyPictureSteps, keptBytes } from './recipe'
 
 /** `file` after the recipe's picture steps, written as `ext` */
@@ -18,13 +18,15 @@ export async function runPictureSteps(
   file: File,
   steps: readonly RecipeStep[],
   ext: string,
-  /** what an animated picture is refused with: a step would keep one frame of it */
-  animated: string,
+  /** the page's language, and what an animated picture is refused with: a step would keep one frame */
+  { lang, animated }: { lang: string; animated: string },
 ): Promise<Omit<BatchFile, 'name'>> {
   const bytes = new Uint8Array(await file.arrayBuffer())
   const type = typeFor(`.${ext}`)
   const clean = steps.some(({ step }) => step === 'image-clean')
-  const opened = await decode(file, { bytes })
+  const opened = await decode(file, { bytes }).catch(async (error: unknown) => {
+    throw new Error((await pictureReasons(lang))(error))
+  })
   if (isAnimation(opened.layers ?? [])) throw new Error(animated)
   const asked = stepOption(steps, 'image-compress', 'quality') as number | undefined
   const kept = opened.type === type ? keptBytes(bytes, ext, steps) : undefined

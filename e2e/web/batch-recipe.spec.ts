@@ -3,9 +3,9 @@
 // convert page.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { unzipSync } from 'fflate'
-import { fallbackFileApis, pickMenu, repoRoot } from './helpers'
+import { fallbackFileApis, repoRoot } from './helpers'
 
 test.setTimeout(180_000)
 
@@ -13,13 +13,18 @@ const picture = readFileSync(resolve(repoRoot, 'e2e/fixtures/conversion-matrix/p
 /** the width in a PNG's header */
 const widthOf = (png: Uint8Array) => Buffer.from(png).readUInt32BE(16)
 
+const addStep = async (page: Page, step: string) => {
+  await page.locator('[data-recipe-add]').click()
+  await page.locator(`.menu-select-drop [role="option"][data-value="${step}"]`).click()
+  await expect(page.locator(`[data-recipe-step="${step}"]`)).toBeVisible()
+}
+
 test('a recipe is built, saved, run on two pictures and opened from its link', async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/#/convert')
   await page.locator('[data-convert-mode="recipe"]').check()
-  await pickMenu(page.locator('[data-recipe-add]'), 'image-resize')
-  await expect(page.locator('[data-recipe-step="image-resize"]')).toBeVisible()
-  await pickMenu(page.locator('[data-recipe-add]'), 'image-watermark')
+  await addStep(page, 'image-resize')
+  await addStep(page, 'image-watermark')
   // without its text the watermark does not run
   await expect(page.locator('[data-recipe-missing]')).toBeVisible()
   await page
@@ -28,10 +33,7 @@ test('a recipe is built, saved, run on two pictures and opened from its link', a
   await expect(page.locator('[data-recipe-missing]')).toHaveCount(0)
   await page.locator('[data-recipe-name]').fill('Half and marked')
   await page.locator('[data-recipe-act="save"]').click()
-  await expect(page.locator('[data-recipe-picked]')).toHaveAttribute(
-    'data-value',
-    'Half and marked',
-  )
+  await expect(page.locator('[data-recipe-picked]')).toContainText('Half and marked')
 
   await page.locator('[data-convert-input]').setInputFiles([
     { name: 'one.png', mimeType: 'image/png', buffer: picture },

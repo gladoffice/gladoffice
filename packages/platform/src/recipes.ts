@@ -52,6 +52,7 @@ type Rules = Record<string, OptionRule>
 
 const COLOR = { type: 'color', start: '#808080' } as const
 const ANGLE = { type: 'number', min: -180, max: 180, unit: '°' } as const
+const SIDE = { type: 'number', min: 1, max: 16384, unit: 'px', when: ['mode', 'fit'] } as const
 const PERCENT = { type: 'number', min: 1, max: 100, unit: '%' } as const
 
 /** the steps in the order the page offers them, each with the kind of file it takes */
@@ -77,15 +78,8 @@ export const RECIPE_STEPS = {
     options: {
       mode: { type: 'choice', values: ['percent', 'fit'], start: 'percent' },
       percent: { ...PERCENT, max: 400, start: 50, when: ['mode', 'percent'] },
-      width: { type: 'number', min: 1, max: 16384, start: 1920, unit: 'px', when: ['mode', 'fit'] },
-      height: {
-        type: 'number',
-        min: 1,
-        max: 16384,
-        start: 1080,
-        unit: 'px',
-        when: ['mode', 'fit'],
-      },
+      width: { ...SIDE, start: 1920 },
+      height: { ...SIDE, start: 1080 },
     },
   },
   'image-watermark': {
@@ -134,45 +128,47 @@ function onlyFields(raw: Raw, allowed: readonly string[], where: string): void {
 
 /** whether a data URL is a PNG, JPEG or WebP of the size a recipe holds */
 export function isLogo(value: string): boolean {
-  const parts = value.length < RECIPE_LIMITS.logo * 1.4 ? parseDataUrl(value) : null
-  if (!parts?.base64 || !/^image\/(?:png|jpeg|webp)$/.test(parts.type)) return false
-  return /^[A-Za-z0-9+/]+={0,2}$/.test(parts.data) && parts.data.length * 0.75 <= RECIPE_LIMITS.logo
+  const { type, base64, data } = parseDataUrl(value) ?? { type: '', base64: false, data: '' }
+  if (!base64 || !/^image\/(?:png|jpeg|webp)$/.test(type)) return false
+  return /^[A-Za-z0-9+/]+={0,2}$/.test(data) && data.length * 0.75 <= RECIPE_LIMITS.logo
 }
 
 /** what is wrong with an option's value, or undefined */
 function fault(rule: OptionRule, value: unknown): string | undefined {
+  const unless = (fits: boolean, words: string) => (fits ? undefined : words)
+  const text = typeof value === 'string' ? value : undefined
   switch (rule.type) {
-    case 'number':
-      return Number.isInteger(value) &&
-        (value as number) >= rule.min &&
-        (value as number) <= rule.max
-        ? undefined
-        : `a whole number from ${rule.min} to ${rule.max}`
+    case 'number': {
+      const fits = Number.isInteger(value) && Number(value) >= rule.min && Number(value) <= rule.max
+      return unless(fits, `a whole number from ${rule.min} to ${rule.max}`)
+    }
     case 'choice':
-      return rule.values.includes(value as string) ? undefined : `one of ${rule.values.join(', ')}`
+      return unless(rule.values.includes(text!), `one of ${rule.values.join(', ')}`)
     case 'text':
-      return typeof value === 'string' && value.length <= rule.max
-        ? undefined
-        : `a text of at most ${rule.max} characters`
+      return unless(
+        text !== undefined && text.length <= rule.max,
+        `a text of at most ${rule.max} characters`,
+      )
     case 'color':
-      return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)
-        ? undefined
-        : 'a color such as #808080'
+      return unless(/^#[0-9a-f]{6}$/i.test(text ?? ''), 'a color such as #808080')
     case 'logo':
-      return value === '' || (typeof value === 'string' && isLogo(value))
-        ? undefined
-        : `a PNG, JPEG or WebP data URL of at most ${RECIPE_LIMITS.logo / 1000} KB`
+      return unless(
+        text === '' || isLogo(text ?? ''),
+        `a PNG, JPEG or WebP data URL of at most ${RECIPE_LIMITS.logo / 1000} KB`,
+      )
     case 'languages':
-      return Array.isArray(value) &&
-        value.length >= 1 &&
-        value.length <= 3 &&
-        value.every((code) => typeof code === 'string' && /^[a-z]{3}(?:_[a-z]{3})?$/.test(code))
-        ? undefined
-        : 'one to three language codes such as eng'
+      return unless(
+        Array.isArray(value) &&
+          value.length >= 1 &&
+          value.length <= 3 &&
+          value.every((code) => typeof code === 'string' && /^[a-z]{3}(?:_[a-z]{3})?$/.test(code)),
+        'one to three language codes such as eng',
+      )
     case 'target':
-      return allTargetExtensions().includes(value as string)
-        ? undefined
-        : 'a format Batch convert writes, such as pdf'
+      return unless(
+        allTargetExtensions().includes(text!),
+        'a format Batch convert writes, such as pdf',
+      )
   }
 }
 
@@ -255,8 +251,6 @@ export function recipeToLink(recipe: Recipe): string {
 }
 
 export function recipeFromLink(value: string): Recipe {
-  if (value.length > RECIPE_LIMITS.bytes)
-    throw new RecipeError('too-large', 'this recipe is larger than 1 MB')
   let text: string
   try {
     const base64 = value.replaceAll('-', '+').replaceAll('_', '/')
