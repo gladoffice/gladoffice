@@ -364,8 +364,10 @@ export class Process {
   /** until nothing the shell started goes on */
   async settle() {
     let before: number
+    let passes = 0
     do {
       before = this.world.gates
+      passes += 1
       // an import() asks Vitest's other process even for a loaded module, which a busy machine
       // answers late
       await vi.dynamicImportSettled()
@@ -374,7 +376,9 @@ export class Process {
         quiet = this.world.gates === last ? quiet + 1 : 0
         last = this.world.gates
       }
-    } while (this.world.gates !== before)
+      // twice at least: an import() begun in the quiet turns passes no gate, so only the next
+      // pass waits for it
+    } while (this.world.gates !== before || passes < 2)
   }
 
   fire(type: string): boolean {
