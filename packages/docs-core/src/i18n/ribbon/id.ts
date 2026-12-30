@@ -842,6 +842,10 @@ export const id = {
   ribbonGroupTracking: 'Pelacakan',
   ribbonCompare: 'Bandingkan',
   ribbonCompareTip: 'Bandingkan: pilih dokumen lain dan bandingkan perbedaannya per paragraf',
+  ribbonAccessibility: 'Check Accessibility',
+  ribbonAccessibilityTip:
+    'Check Accessibility: find what keeps readers who hear the document or see little from it',
+  ribbonGroupAccessibility: 'Accessibility',
   ribbonProtectDoc: 'Proteksi Dokumen',
   ribbonProtectDocTip:
     'Proteksi dokumen: kata sandi untuk mengubah, pembatasan pengeditan, dan privasi',

@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// `docs check` fake_heading (docs/spec/ai.md, Checks for scripts and CI): a body paragraph that is
+// The fake_heading rule (docs/spec/document-accessibility.md, Part A): a body paragraph that is
 // dressed as a heading (short, alone, bold or enlarged, before body text) but is not one, so the
 // navigation pane, the table of contents and a screen reader's heading list miss it.
-import type { StyleInfo } from '@gladoffice/docx-engine'
-import { headingLevelOf } from '@gladoffice/docs-core/editor/headings'
-import { excerpt, type IssueDraft } from '../check'
-import { documentBlockIds, type OpenDocument } from './docx'
-
-type DocNode = OpenDocument['editor']['state']['doc']
+import type { Node as DocNode } from '@tiptap/pm/model'
+import type { DocDefaults, StyleInfo } from '@gladoffice/docx-engine'
+import { headingLevelOf } from '../editor/headings'
 
 const BODY_STYLE = /^(normal|body text|text body|standard|default( paragraph style)?)$/i
 const MAX_CHARS = 80
@@ -30,8 +27,19 @@ interface Look {
   body: boolean
 }
 
-export function checkFakeHeadings(doc: OpenDocument, issues: IssueDraft[]): void {
-  const { styles, docDefaults } = doc.parsed
+interface FakeHeading {
+  index: number
+  /** the level its place and size give it */
+  level: number
+  /** what makes it look like one */
+  how: string
+}
+
+export function fakeHeadings(
+  top: DocNode,
+  styles: ReadonlyMap<string, StyleInfo>,
+  docDefaults: DocDefaults | undefined,
+): FakeHeading[] {
   const fallback = [...styles.values()].find((s) => s.type === 'paragraph' && s.isDefault)
   const baseSize = fallback?.display?.sizeHalfPoints ?? docDefaults?.sizeHalfPoints ?? 20
   const styleOf = (node: DocNode): StyleInfo | undefined => {
@@ -44,7 +52,6 @@ export function checkFakeHeadings(doc: OpenDocument, issues: IssueDraft[]): void
     const style = styleOf(node)
     return !style || style === fallback || BODY_STYLE.test(style.name)
   }
-  const top = doc.editor.state.doc
   const bodySize = commonBodySize(top, styleOf, baseSize, bodyStyle)
   const looks: Look[] = []
   top.forEach((node, _offset, index) =>
@@ -56,37 +63,21 @@ export function checkFakeHeadings(doc: OpenDocument, issues: IssueDraft[]): void
     const next = looks.slice(i + 1).find((n) => n.text !== '' || !n.body)
     if (next?.body && next.text !== '' && !next.emphasised) found.push(l)
   }
-  if (!found.length) return
   // the largest enlarged size is level 1, the next 2 …; bold-only lines one level below
   const sizes = [
     ...new Set(found.filter((l) => l.size >= bodySize * ENLARGED).map((l) => l.size)),
   ].sort((a, b) => b - a)
-  const ids = documentBlockIds(doc)
-  for (const l of found) {
+  return found.map((l) => {
     const rank = sizes.indexOf(l.size)
     const level = Math.min(6, (rank >= 0 ? rank : sizes.length) + 1)
-    const id = ids[l.index]
     const how = [
       ...(l.bold ? ['bold'] : []),
       ...(l.size >= bodySize * ENLARGED
         ? [`${l.size / 2} pt against ${bodySize / 2} pt body text`]
         : []),
     ].join(', ')
-    issues.push({
-      code: 'fake_heading',
-      level: 'info',
-      path: `block[${l.index}]`,
-      blockIndex: l.index,
-      ...(id ? { blockId: id } : {}),
-      message: `a body paragraph set as a heading (${how}); it is missing from the navigation pane, the table of contents and a screen reader's headings. The suggested op makes it a level-${level} heading`,
-      context: excerpt(l.text, 80),
-      suggest: {
-        op: 'setHeadingLevel',
-        target: id ? { id } : { blockIndexes: [l.index] },
-        level,
-      },
-    })
-  }
+    return { index: l.index, level, how }
+  })
 }
 
 /** a body block's text runs: size and bold of each run with visible text */

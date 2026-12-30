@@ -855,6 +855,10 @@ export const ja = {
   ribbonGroupTracking: '変更履歴',
   ribbonCompare: '比較',
   ribbonCompareTip: '比較:別のドキュメントを選択し、段落ごとに差分を比較',
+  ribbonAccessibility: 'Check Accessibility',
+  ribbonAccessibilityTip:
+    'Check Accessibility: find what keeps readers who hear the document or see little from it',
+  ribbonGroupAccessibility: 'Accessibility',
   ribbonProtectDoc: '文書の保護',
   ribbonProtectDocTip: '文書の保護：書き込みパスワード、編集の制限、プライバシー',
   ribbonGroupProtect: '保護',

@@ -21,6 +21,10 @@ export interface CheckIssue {
   blockIndex?: number
   /** docs: the block's stable id (docs read's `id`), a target that survives index shifts */
   blockId?: string
+  /** docs: the finding also stands in the Docs editor's Check Accessibility */
+  accessibility?: true
+  /** docs: which of a text block's pictures (setAltText's pictureIndex) */
+  pictureIndex?: number
   part?: string
   /** an op for `apply` that fixes the finding */
   suggest?: Record<string, unknown>

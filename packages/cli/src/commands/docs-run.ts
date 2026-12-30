@@ -163,12 +163,13 @@ async function check(
     message: i.message,
   }))
   if (own.some((i) => i.level === 'error')) return checkResult(path, own, DOCS_CHECKS)
-  const doc = await openDocument(
-    gladdoc ? gladdocDocx(gladdoc, path) : (await officePackage(path, password, 'docx')).plain,
-    'read',
-  )
+  const docx = gladdoc
+    ? gladdocDocx(gladdoc, path)
+    : (await officePackage(path, password, 'docx')).plain
+  const info = docsInfo({ docx, ...(gladdoc && { gladdoc }) }, path)
+  const doc = await openDocument(docx, 'read')
   try {
-    return checkResult(path, [...own, ...checkDocument(doc)], DOCS_CHECKS)
+    return checkResult(path, [...own, ...checkDocument(doc, info)], DOCS_CHECKS)
   } finally {
     closeDocument(doc)
   }

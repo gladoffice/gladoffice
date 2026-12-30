@@ -468,6 +468,11 @@ of its section, never a width` (`apps/docs/tests/pagination.test.ts`). The same 
 over a corpus of real files with `tools/docs-fidelity/print-text.mjs` (its README, Printed
 text).
 
+## Tags
+
+Every export as PDF is a tagged PDF: headings, lists, tables, figures and links in reading order, with
+the document's language and title ([document-accessibility.md](document-accessibility.md), Part B).
+
 ## Bookmarks
 
 Audit D6 (2026-11-18): Word writes a PDF's bookmarks from the headings; so does Docs. Alpha

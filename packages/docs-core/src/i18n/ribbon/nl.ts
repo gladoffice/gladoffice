@@ -845,6 +845,10 @@ export const nl = {
   ribbonGroupTracking: 'Bijhouden',
   ribbonCompare: 'Vergelijken',
   ribbonCompareTip: 'Vergelijken: kies een ander document en vergelijk de verschillen per alinea',
+  ribbonAccessibility: 'Check Accessibility',
+  ribbonAccessibilityTip:
+    'Check Accessibility: find what keeps readers who hear the document or see little from it',
+  ribbonGroupAccessibility: 'Accessibility',
   ribbonProtectDoc: 'Document beveiligen',
   ribbonProtectDocTip:
     'Document beveiligen: wachtwoord voor wijzigen, bewerkingsbeperkingen en privacy',

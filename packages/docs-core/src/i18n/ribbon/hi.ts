@@ -840,6 +840,10 @@ export const hi = {
   ribbonCompare: 'तुलना करें',
   ribbonCompareTip:
     'तुलना करें: कोई दूसरा दस्तावेज़ चुनें और अनुच्छेद के अनुसार अंतर की तुलना करें',
+  ribbonAccessibility: 'Check Accessibility',
+  ribbonAccessibilityTip:
+    'Check Accessibility: find what keeps readers who hear the document or see little from it',
+  ribbonGroupAccessibility: 'Accessibility',
   ribbonProtectDoc: 'दस्तावेज़ सुरक्षित करें',
   ribbonProtectDocTip:
     'दस्तावेज़ सुरक्षित करें: संशोधन के लिए पासवर्ड, संपादन प्रतिबंध और गोपनीयता',

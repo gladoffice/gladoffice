@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The field, list, tab-stop, row-height, cover-page, arrange, bookmark-delete and find-replace ops in the op catalog
+ * The field, list, tab-stop, row-height, cover-page, alt-text, arrange, bookmark-delete and find-replace ops in the op catalog
  * (docs/spec/docs-shared-agent.md, List numbering, Laziness and budget): their names and keys
  * from Docs' first open, for the op list and the field checks. Their signatures, guide
  * recipes, checks and changes (`./more-ops`: field-ops, list-ops, tab-ops, table-row-ops, cover-op,
@@ -83,6 +83,11 @@ export const MORE_OP_INFO = {
     keys: ['preset', 'subtitle', 'title', 'author'],
     target: 'none',
   },
+  setAltText: {
+    name: 'setAltText',
+    keys: ['text', 'decorative', 'pictureIndex'],
+    target: 'required',
+  },
   arrangeObject: {
     name: 'arrangeObject',
     keys: ['order'],
@@ -125,6 +130,14 @@ export async function loadMoreOps(): Promise<void> {
 
 /** the Position gallery's place for setImageProperties, once loaded */
 export const loadedPlace = () => loaded?.PICTURE_PLACE
+
+/** check_accessibility's answer (accessibility-tool.ts), which loads with these */
+export async function accessibilityReport(
+  ...args: Parameters<typeof import('./more-ops').accessibilityReport>
+): Promise<string> {
+  await loadMoreOps()
+  return loaded!.accessibilityReport(...args)
+}
 
 /** the ops guide's recipes for these ops; none until their code has loaded */
 export const moreOpRecipes = (): readonly string[] => loaded?.MORE_OP_RECIPES ?? []

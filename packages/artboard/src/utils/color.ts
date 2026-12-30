@@ -4,6 +4,7 @@ import type { ArtboardDocument, CanvasElement, Fill } from '../types'
 import { isGradient } from './fills'
 import { allRuns } from '../text/runs'
 import { formatColor, parseColor } from '@gladoffice/ui/color'
+import { contrastRatio as contrastOf } from '@gladoffice/platform/contrast'
 
 /** Collect distinct colors used across the document (for "document colors") */
 export function documentColors(doc: ArtboardDocument): string[] {
@@ -110,22 +111,13 @@ export function chroma(input: string): number {
   return (Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b)) / 255
 }
 
-/** WCAG relative luminance (alpha ignored) */
-function relativeLuminance(input: string): number {
-  const c = parseColor(input)
-  if (!c) return 0
-  const lin = (v: number) => {
-    const s = v / 255
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
-  }
-  return 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b)
-}
-
-/** WCAG contrast ratio, 1..21 */
+/** WCAG contrast ratio, 1..21 (alpha ignored) */
 export function contrastRatio(a: string, b: string): number {
-  const la = relativeLuminance(a)
-  const lb = relativeLuminance(b)
-  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)
+  const channels = (input: string) => {
+    const c = parseColor(input)
+    return c ? ([c.r, c.g, c.b] as const) : ([0, 0, 0] as const)
+  }
+  return contrastOf(channels(a), channels(b))
 }
 
 /** Blend two colors (t = share of `b`), opaque result */

@@ -1278,9 +1278,12 @@
     "hairpin-open",
     "heading_skip",
     "leading-silence",
+    "link_text",
     "loudness",
+    "low_contrast",
     "media_clip",
     "media_size",
+    "missing_alt_text",
     "missing_image",
     "missing_sheet_ref",
     "mixed_types",
@@ -1319,7 +1322,9 @@
     "motion_transition_kinds",
     "newer_minor",
     "no_camera",
+    "no_language",
     "no_light",
+    "no_title",
     "number_overflow",
     "out-of-range",
     "overlap",
@@ -1330,6 +1335,7 @@
     "schema",
     "silent",
     "slur-open",
+    "table_header",
     "text_numbers",
     "toc_stale",
     "trailing-silence",
@@ -13306,6 +13312,15 @@
           }
         },
         "group": "content"
+      },
+      "setAltText": {
+        "fields": {
+          "decorative": {},
+          "pictureIndex": {},
+          "target": {},
+          "text": {}
+        },
+        "group": "block"
       },
       "setCoverPage": {
         "fields": {

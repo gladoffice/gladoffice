@@ -306,6 +306,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get showComments() {
       return panels.showComments
     },
+    get docInfo() {
+      return panels.docInfo
+    },
     get showStylesPane() {
       return panels.showStylesPane
     },

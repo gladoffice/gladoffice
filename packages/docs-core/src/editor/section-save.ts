@@ -45,12 +45,7 @@ export function applySectPrRewrites(
     const rw = rewrites.get(docxIndex)
     if (!rw) return fb
     if (fb.kind === 'original') {
-      return {
-        kind: 'xml',
-        xml: rw.originalXml.replace(rw.from, () => rw.to),
-        docxIndex,
-        ...(fb.revision ? { revision: fb.revision } : {}),
-      }
+      return { ...fb, kind: 'xml', xml: rw.originalXml.replace(rw.from, () => rw.to) }
     }
     if (fb.kind === 'generated' && fb.block.rawPPr?.includes(rw.from)) {
       return {

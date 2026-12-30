@@ -289,7 +289,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Consistency checks on a .docx: fields not evaluated, broken references, stale TOC, missing images, empty charts, empty headings, bold or large body lines standing in for headings; on a .gladdoc first its files (a merge conflict marker, with file and line); one finding per issue.',
+      'Consistency checks on a .docx: fields not evaluated, broken references, stale TOC, missing images, empty charts, and accessibility (missing alternative text, skipped, empty or fake headings, no table header row, low contrast, vague links, no language or title), with the op that settles a finding in suggest; on a .gladdoc first its files (a merge conflict marker, with file and line); one finding per issue.',
     positionals: [{ key: 'file', description: 'path of the .docx' }],
     options: ['password'],
   },

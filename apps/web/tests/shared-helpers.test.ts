@@ -629,6 +629,16 @@ describe("PDF's idle part", () => {
       )
   })
 
+  it('Docs checks accessibility in the idle chunk, never in its first open', () => {
+    for (const file of ['accessibility', 'accessibility/fake-heading', 'ai/alt-text-op'])
+      expect(sharedLibraryChunk(`/repo/packages/docs-core/src/${file}.ts`), file).toBe('docs-text')
+    for (const file of ['ai/tools', 'ai/more-op-catalog'])
+      expect(
+        readFileSync(resolve(repo, `packages/docs-core/src/${file}.ts`), 'utf8'),
+        file,
+      ).not.toMatch(/^import (?!type )[^\n]*from '[^']*\/accessibility(?:-tool)?'/m)
+  })
+
   it('Docs reads a paste in the idle chunk, never in its first open', () => {
     for (const file of [
       'apps/docs/src/renderer/paste-html.ts',

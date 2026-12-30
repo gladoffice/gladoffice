@@ -113,7 +113,7 @@ gladoffice sheet check book.xlsx --fail-on warning          # exit 5 on a warnin
 gladoffice create --type docx --from report.md --out report.docx   # or --from fragment.html (restricted HTML)
 gladoffice docs read report.docx [--range 0-9] [--html] [--full] [--comments] [--revisions] [--header-footer] --json
 gladoffice docs apply report.docx --ops ops.json [--dry-run]   # target: {"id":"1A2B3C4D"} (docs read's id), blockIndexes, nodeType…
-gladoffice docs check report.docx --json                    # also fake_heading (bold or large body lines), with a setHeadingLevel fix
+gladoffice docs check report.docx --json                    # also accessibility: missing_alt_text, fake_heading, table_header, low_contrast…, with the fixing op in suggest
 echo '[{"op":"setDocumentInfo","title":"Q3 report","authors":[]}]' | gladoffice docs apply report.docx --ops -   # the file's Info (also sheet, slides, design; audio: a project's meta and a sound's tags, with album and date); read gives detail.info
 gladoffice convert report.docx --to gladdoc --out report.gladdoc [--folder]   # a document kept in git (also: convert report.docx report.gladdoc/)
 gladoffice gladdoc check report.gladdoc   # after a git merge: conflict markers, unknown fields, ids, with file and line

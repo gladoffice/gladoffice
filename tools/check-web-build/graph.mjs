@@ -81,7 +81,7 @@ const docsOnUse = new RegExp(
     /packages\/docx-engine\/src\/patch\.ts$/,
     /apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab|SmartArtTab)\.svelte$/,
     /apps\/docs\/src\/web-svelte\/(?:Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog)\.svelte$/,
-    /apps\/docs\/src\/web-svelte\/(?:PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasswordDialog|PageNumberFormat|PasteSpecial|StyleDialog|CropDialog|Ruler|NavigationPane|MarkdownTools|CommentsPanel|StylesPane|ComparePanel|AiAskPopover|InkOverlay|ContextMenu)\.svelte$/,
+    /apps\/docs\/src\/web-svelte\/(?:PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasswordDialog|PageNumberFormat|PasteSpecial|StyleDialog|CropDialog|Ruler|NavigationPane|MarkdownTools|CommentsPanel|StylesPane|ComparePanel|AccessibilityPanel|AiAskPopover|InkOverlay|ContextMenu)\.svelte$/,
     /apps\/docs\/src\/renderer\/(?:navigation-session|markdown-files|html-import|html-export)\.ts$/,
     /apps\/docs\/src\/renderer\/ai\/(?:agent-surface|guide|document-writing)\.ts$|packages\/docs-core\/src\/ai\/(?:protocol|protocol\/(?:context|serialize|parse-html)|doc-writer|tools\/(?:agent-tools|tool-helpers))\.ts$|node_modules\/buffer\/|packages\/platform\/src\/(?:agent-surface|op-catalog)\.ts$/,
     /apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)\.ts$/,

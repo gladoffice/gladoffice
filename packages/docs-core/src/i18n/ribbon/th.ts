@@ -833,6 +833,10 @@ export const th = {
   ribbonGroupTracking: 'การติดตาม',
   ribbonCompare: 'เปรียบเทียบ',
   ribbonCompareTip: 'เปรียบเทียบ: เลือกเอกสารอื่นแล้วเปรียบเทียบความแตกต่างทีละย่อหน้า',
+  ribbonAccessibility: 'Check Accessibility',
+  ribbonAccessibilityTip:
+    'Check Accessibility: find what keeps readers who hear the document or see little from it',
+  ribbonGroupAccessibility: 'Accessibility',
   ribbonProtectDoc: 'ป้องกันเอกสาร',
   ribbonProtectDocTip: 'ป้องกันเอกสาร: รหัสผ่านสำหรับแก้ไข การจำกัดการแก้ไข และความเป็นส่วนตัว',
   ribbonGroupProtect: 'ป้องกัน',

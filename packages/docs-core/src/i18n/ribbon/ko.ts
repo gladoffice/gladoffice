@@ -854,6 +854,10 @@ export const ko = {
   ribbonGroupTracking: '추적',
   ribbonCompare: '비교',
   ribbonCompareTip: '비교: 다른 문서를 선택하여 단락별로 차이 비교',
+  ribbonAccessibility: 'Check Accessibility',
+  ribbonAccessibilityTip:
+    'Check Accessibility: find what keeps readers who hear the document or see little from it',
+  ribbonGroupAccessibility: 'Accessibility',
   ribbonProtectDoc: '문서 보호',
   ribbonProtectDocTip: '문서 보호: 수정 암호, 편집 제한 및 개인 정보 설정',
   ribbonGroupProtect: '보호',

@@ -1,17 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { PLUGIN_CITATION_FIELD_RE, type Block, type FieldDisplay } from '@gladoffice/docx-engine'
+import {
+  PLUGIN_CITATION_FIELD_RE,
+  readPageColor,
+  type Block,
+  type FieldDisplay,
+} from '@gladoffice/docx-engine'
+import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { headingLevelOf } from '@gladoffice/docs-core/editor/headings'
+import { documentLanguage } from '@gladoffice/templates/detect-lang'
 import { excerpt, PLACEHOLDER, type IssueDraft } from '../check'
 import {
   changesLeft,
+  documentBlockIds,
   headerFooterState,
   listComments,
   listRevisions,
   type OpenDocument,
 } from './docx'
 import { blockFieldSpans, fieldSpanName, listFields } from './docx-access'
-import { checkFakeHeadings } from './docx-fake-heading'
 
 export const DOCS_CHECKS = [
   'field_not_evaluated',
@@ -20,9 +27,15 @@ export const DOCS_CHECKS = [
   'content_inside_field',
   'missing_image',
   'chart_empty',
+  'missing_alt_text',
   'empty_heading',
   'heading_skip',
   'fake_heading',
+  'table_header',
+  'low_contrast',
+  'link_text',
+  'no_language',
+  'no_title',
   'unresolved_placeholder',
   'pending_revisions',
   'unresolved_comments',
@@ -44,7 +57,7 @@ interface PmBlock {
   chart?: { series: { values: (number | null)[] }[] }
 }
 
-export function checkDocument(doc: OpenDocument): IssueDraft[] {
+export function checkDocument(doc: OpenDocument, info: DocInfo = {}): IssueDraft[] {
   const blocks = pmBlocks(doc)
   const issues: IssueDraft[] = []
   const blocksByDocx = new Map<number, number>()
@@ -70,27 +83,8 @@ export function checkDocument(doc: OpenDocument): IssueDraft[] {
     if (b.chart && b.chart.series.every((s) => s.values.every((v) => v === null))) {
       issues.push(issue('chart_empty', 'warning', b, 'chart has no data in any series'))
     }
-    if (b.level && !b.text.trim()) {
-      issues.push(issue('empty_heading', 'warning', b, `heading level ${b.level} has no text`))
-    }
   }
-  let lastLevel = 0
-  for (const b of blocks) {
-    if (!b.level || !b.text.trim()) continue
-    if (lastLevel && b.level > lastLevel + 1) {
-      issues.push(
-        issue(
-          'heading_skip',
-          'info',
-          b,
-          `heading level jumps from ${lastLevel} to ${b.level}`,
-          b.text,
-        ),
-      )
-    }
-    lastLevel = b.level
-  }
-  checkFakeHeadings(doc, issues)
+  issues.push(...accessibility(doc, info))
   checkPlaceholders(doc, blocks, issues)
   const revisions = listRevisions(doc)
   if (revisions.length) {
@@ -126,6 +120,33 @@ export function checkDocument(doc: OpenDocument): IssueDraft[] {
   }
   checkCitations(doc, issues)
   return issues
+}
+
+/** the Docs panel's own findings (docs/spec/document-accessibility.md, Part A) */
+function accessibility(doc: OpenDocument, { title, language }: DocInfo): IssueDraft[] {
+  const ids = documentBlockIds(doc)
+  return doc.mods.accessibility
+    .checkEditor(doc.editor, {
+      title,
+      languages: language,
+      pageColor: readPageColor(doc.parsed),
+      textLanguage: documentLanguage(doc.editor.state.doc.textContent, '').lang,
+    })
+    .map(({ rule, message, text, block, picture, fix }) => {
+      const id = block === undefined ? undefined : ids[block]
+      return {
+        code: rule,
+        level: rule === 'empty_heading' ? 'warning' : 'info',
+        accessibility: true,
+        path: block === undefined ? 'document' : `block[${block}]`,
+        ...(block === undefined ? {} : { blockIndex: block }),
+        ...(picture === undefined ? {} : { pictureIndex: picture }),
+        ...(id ? { blockId: id } : {}),
+        message,
+        ...(text ? { context: excerpt(text, 80) } : {}),
+        ...(fix ? { suggest: { ...fix, ...(id ? { target: { id } } : {}) } } : {}),
+      }
+    })
 }
 
 const PLUGINS: Array<[RegExp, string]> = [

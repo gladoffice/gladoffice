@@ -457,6 +457,19 @@
 <div class="ribbon-group">
   <div class="ribbon-group-items">
     {@render action(
+      'ribbonAccessibility',
+      t('ribbonAccessibilityTip'),
+      'Accessibility',
+      !loaded,
+      props.onAccessibility,
+    )}
+  </div>
+  <div class="ribbon-group-label">{t('ribbonGroupAccessibility')}</div>
+</div>
+<div class="ribbon-sep"></div>
+<div class="ribbon-group">
+  <div class="ribbon-group-items">
+    {@render action(
       'ribbonProtectDoc',
       t('ribbonProtectDocTip'),
       'Lock',

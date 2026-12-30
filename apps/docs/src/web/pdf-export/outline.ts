@@ -4,7 +4,7 @@
  * Bookmarks): each heading 1–6 a bookmark to where it starts, nested by level; and the web
  * links a sheet shows. Loaded with the PDF export only.
  */
-import { isWebLink, lineShows, pageLinks } from '@gladoffice/pdf-text'
+import { isWebLink, lineShows, pageLinks, type PageLink } from '@gladoffice/pdf-text'
 import { shownHeadingLevel } from '@gladoffice/docs-core/editor/headings'
 
 /**
@@ -12,7 +12,7 @@ import { shownHeadingLevel } from '@gladoffice/docs-core/editor/headings'
  * which `textContent` still reads into the bookmark (docs-pdf-export.md, Markup). `start` is
  * the first node with words.
  */
-function shownText(heading: HTMLElement): { text: string; start?: Text } {
+export function shownText(heading: HTMLElement): { text: string; start?: Text } {
   const view = heading.ownerDocument.defaultView!
   const walker = heading.ownerDocument.createTreeWalker(
     heading,
@@ -59,6 +59,9 @@ export function sheetHeadings(sheet: HTMLElement): { title: string; level: numbe
   return out
 }
 
-export function sheetLinks(sheet: HTMLElement) {
-  return pageLinks(sheet).filter((link) => isWebLink(link.url))
+export function sheetLinks(
+  sheet: HTMLElement,
+  found?: (link: PageLink, anchor: HTMLAnchorElement) => void,
+) {
+  return pageLinks(sheet, found).filter((link) => isWebLink(link.url))
 }

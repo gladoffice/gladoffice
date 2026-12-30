@@ -5,7 +5,15 @@
  * word is stretched or squeezed to the width the browser gave it, so the text sits where
  * the page picture had it.
  */
-import { type PDFDocument, type PDFFont, PDFHexString, PDFName, type PDFPage } from 'pdf-lib'
+import {
+  type PDFDocument,
+  type PDFFont,
+  PDFHexString,
+  PDFName,
+  type PDFOperator,
+  type PDFPage,
+  type PDFRef,
+} from 'pdf-lib'
 import type { Subsetter } from './subset'
 import type { FaceLoader, PageLink, Word } from './words'
 import { pdfDestination, type PdfPlace } from './outline'
@@ -88,12 +96,16 @@ export async function drawWords(
   words: Word[],
   pxToPt: number,
   faces: Map<string, EmbeddedFace>,
+  /** a tagged PDF (tags.ts): opens the marked content of a run */
+  openRun?: (run: number | undefined) => PDFOperator,
 ): Promise<void> {
   const ops = await import('pdf-lib')
   const height = page.getHeight()
   // one resource name per font and per fill and stroke opacity on the page
   const fontKeys = new Map<PDFFont, PDFName>()
   const alphaKeys = new Map<string, PDFName>()
+  const endRun = ops.PDFOperator.of(ops.PDFOperatorNames.EndMarkedContent)
+  let run: number | undefined | null = null
   for (const word of words) {
     const face = faces.get(word.face.url)
     if (!face) continue
@@ -121,7 +133,12 @@ export async function drawWords(
     const lineWidth = (stroke ? stroke.width * pxToPt : 0) + (word.fakeBold ? sizePt / 30 : 0)
     if (!fills && !lineWidth) continue
     const fillAlpha = fills ? a : 1
-    const draw = [ops.pushGraphicsState()]
+    const draw: PDFOperator[] = []
+    if (openRun && word.run !== run) {
+      if (run !== null) draw.push(endRun)
+      draw.push(openRun((run = word.run)))
+    }
+    draw.push(ops.pushGraphicsState())
     if (word.clip) {
       const c = word.clip
       draw.push(
@@ -204,6 +221,7 @@ export async function drawWords(
     draw.push(ops.popGraphicsState())
     page.pushOperators(...draw)
   }
+  if (run !== null) page.pushOperators(endRun)
 }
 
 /** `parts` as one PDF, with the first one's document properties (conversions.md, Which sheets). */
@@ -233,7 +251,11 @@ export async function joinPdfs(parts: readonly Uint8Array[]): Promise<Uint8Array
   return out.save()
 }
 
-export function addPdfLink(page: PDFPage, target: string | PdfPlace, rect: number[]): void {
+export function addPdfLink(
+  page: PDFPage,
+  target: string | PdfPlace,
+  rect: number[],
+): PDFRef | void {
   const context = page.doc.context
   const annotation = context.obj({
     Type: 'Annot',
@@ -255,7 +277,9 @@ export function addPdfLink(page: PDFPage, target: string | PdfPlace, rect: numbe
       context.obj({ Type: 'Action', S: 'URI', URI: PDFHexString.of(hex) }),
     )
   } else annotation.set(PDFName.of('Dest'), pdfDestination(target))
-  page.node.addAnnot(context.register(annotation))
+  const ref = context.register(annotation)
+  page.node.addAnnot(ref)
+  return ref
 }
 
 export function addLinks(
@@ -263,16 +287,18 @@ export function addLinks(
   links: readonly PageLink[],
   pxToPt: number,
   resolve: (url: string) => string | PdfPlace | undefined = (url) => url,
+  added?: (annotation: PDFRef, link: PageLink) => void,
 ): void {
   const height = page.getHeight()
   for (const link of links) {
     const target = resolve(link.url)
     if (!target) continue
-    addPdfLink(page, target, [
+    const annotation = addPdfLink(page, target, [
       link.left * pxToPt,
       height - link.bottom * pxToPt,
       link.right * pxToPt,
       height - link.top * pxToPt,
     ])
+    if (annotation) added?.(annotation, link)
   }
 }

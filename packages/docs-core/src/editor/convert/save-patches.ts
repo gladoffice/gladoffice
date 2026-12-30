@@ -3,6 +3,7 @@
 import {
   nestedTableXmls,
   ommlFragmentsOf,
+  openedAltOf,
   parseLazyMediaUrl,
   patchTableCellTexts,
   unwrapBlockRevision,
@@ -15,11 +16,13 @@ import {
   type ChartDisplay,
   type ChartPatch,
   type ChartSeriesPatch,
+  type DrawingAlt,
   type FieldDisplay,
   type FieldTextPatch,
   type FormulaDisplay,
   type ImageWrap,
   type NewImage,
+  type SaveBlock,
   type TableCell,
   type TableModel,
   type TextboxDisplay,
@@ -74,6 +77,27 @@ export function imageFromProtectedAttrs(node: PmNode): NewImage | null {
   if (svg) image.svgBase64 = svg[1]
   return image
 }
+
+/** the block with its drawing's alternative text, when that is not what it holds */
+export function withNodeAlt(
+  node: PmNode,
+  block: SaveBlock,
+  opened: ReadonlyMap<number, Block>,
+): SaveBlock {
+  const alt = node.attrs?.alt as DrawingAlt | null | undefined
+  if (!alt) return block
+  const source = 'docxIndex' in block ? opened.get(block.docxIndex!) : undefined
+  const xml = block.kind === 'xml' ? block.xml : (source?.originalXml ?? '')
+  const held =
+    block.kind === 'image'
+      ? { text: block.image.altText ?? '' }
+      : openedAltOf(xml, source?.imageRId)
+  return held && sameAlt(held, alt)
+    ? block
+    : { ...block, drawingAlt: { ...alt, rId: source?.imageRId } }
+}
+
+const sameAlt = (a: DrawingAlt, b: DrawingAlt) => a.text === b.text && a.decorative === b.decorative
 
 /** cloned XML must not repeat the anchor's bookmark/comment/control ids, nor a control's binding */
 export function stripAnchorMarkers(xml: string): string {

@@ -14,6 +14,7 @@ export const docsPanels = {
   comments: lazyPart(() => import('./CommentsPanel.svelte')),
   styles: lazyPart(() => import('./StylesPane.svelte')),
   compare: lazyPart(() => import('./ComparePanel.svelte')),
+  accessibility: lazyPart(() => import('./AccessibilityPanel.svelte')),
   ask: lazyPart(() => import('./AiAskPopover.svelte')),
   ink: lazyPart(() => import('./InkOverlay.svelte')),
 }

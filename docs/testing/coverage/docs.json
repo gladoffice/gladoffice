@@ -655,6 +655,25 @@
       "note": "Headless: docs_apply insertIndex (references group), the same tool after a block."
     },
     {
+      "id": "ai.setAltText",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/alt-text-op.ts",
+      "tests": [
+        "packages/docs-core/tests/accessibility.test.ts › setAltText keeps what else the drawing says, and taking the mark away leaves no empty list",
+        "packages/cli/tests/docs-accessibility.test.ts › docs check lists what the accessibility panel finds, and its suggested ops settle it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.check_accessibility",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/accessibility-tool.ts",
+      "tests": [
+        "apps/docs/tests/accessibility-panel.test.ts › check_accessibility names each finding with its block and the op that settles it"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "ai.setDocumentInfo",
       "surface": "ai-op",
       "defined": "packages/docs-core/src/ai/info-tool.ts",
@@ -3888,6 +3907,16 @@
       ],
       "status": "covered",
       "note": "AI proofread: docs.proofread-selection with a selection, docs.proofread (after the whole-document consent prompt) without"
+    },
+    {
+      "id": "review.ribbonAccessibility",
+      "label": "Accessibility",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/Review.svelte",
+      "tests": [
+        "apps/docs/tests/accessibility-panel.test.ts › the panel lists the findings by rule, and each fix takes its row away until nothing is left"
+      ],
+      "status": "covered"
     },
     {
       "id": "review.ribbonSpellcheckBtn",

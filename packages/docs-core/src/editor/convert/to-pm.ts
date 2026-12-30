@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import {
   blockLocks,
+  openedAltOf,
   effectiveCellBorders,
   effectiveCellFill,
   type Block,
@@ -148,6 +149,7 @@ export function blockToPmNode(
           styleId: block.styleId ?? null,
           label: block.label ?? block.type,
           previewText: block.previewText ?? '',
+          alt: openedAltOf(block.originalXml ?? '', block.imageRId),
           leftOut: block.leftOut ?? null,
           imageHref: block.imageHref ?? null,
           imageDataUrl: block.imageDataUrl ?? null,

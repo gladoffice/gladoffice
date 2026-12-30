@@ -608,7 +608,7 @@ export const docsOnUse: AfterOpenRule[] = [
   },
   {
     module:
-      /\/apps\/docs\/src\/web-svelte\/(?:Ruler|NavigationPane|CommentsPanel|StylesPane|ComparePanel|InkOverlay)\.svelte$/,
+      /\/apps\/docs\/src\/web-svelte\/(?:Ruler|NavigationPane|CommentsPanel|StylesPane|ComparePanel|InkOverlay|AccessibilityPanel)\.svelte$/,
     why: 'the ruler, the ink of a document and panels except Ask AI, which waits for a provider, and Markdown tools, which wait for a Markdown file',
   },
   {

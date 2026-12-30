@@ -7,6 +7,7 @@ import type {
   AnchorPlacement,
   ChartDisplay,
   DiagramDisplay,
+  DrawingAlt,
   FieldDisplay,
   FormulaDisplay,
   ImageEffects,
@@ -69,9 +70,13 @@ export function protectedDomSpec(node: PmNode): DomSpec {
     formulaDisplay,
     chartDisplay,
   } = node.attrs
+  const alt = (node.attrs.alt ??
+    (node.attrs.genImage && { text: node.attrs.genImage.altText })) as DrawingAlt | null
   const attrs: Record<string, string> = {
     'data-doc-protected': String(blockType),
     ...(node.attrs.imageHref ? { 'data-image-href': node.attrs.imageHref } : {}),
+    ...(alt?.text ? { 'data-alt': alt.text } : {}),
+    ...(alt?.decorative ? { 'data-decorative': '1' } : {}),
     'data-idx': docxIndex === null ? '' : String(docxIndex),
     class: `doc-protected doc-protected-${blockType}`,
   }
@@ -550,6 +555,7 @@ export function protectedDomSpec(node: PmNode): DomSpec {
     const imgAttrs: Record<string, string> = {
       src: node.attrs.imageSvg ? svgPictureSrc(String(node.attrs.imageSvg)) : String(imageDataUrl),
       class: 'doc-protected-img',
+      alt: alt?.text ?? '',
     }
     const filterCss = pictureFilterCss(node.attrs.imageEffects as ImageEffects | null)
     if (imageWidthPx) {

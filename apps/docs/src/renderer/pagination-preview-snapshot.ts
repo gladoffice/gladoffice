@@ -468,7 +468,7 @@ export function snapshotPreview(props: PreviewProps) {
       const metas: CloneChild[] = []
       let gapAccum = 0
       const read = flowRects(pm)
-      for (const el of kidEls) {
+      for (const [index, el] of kidEls.entries()) {
         const rect = read(el.getBoundingClientRect())
         if (el.classList.contains('page-gap') || el.classList.contains('page-float-host')) {
           gapAccum += rect.height
@@ -488,7 +488,7 @@ export function snapshotPreview(props: PreviewProps) {
           !el.classList.contains('doc-table-float-flow')
         if (!cssFloat) gapAccum += innerGap
         metas.push({
-          html: cloneBlockHtml(el),
+          html: cloneBlockHtml(el, index),
           vTop,
           vBottom: vTop + h,
           mt: el.matches('.doc-vert-block:not(.doc-vert-lead)') ? 0 : parseFloat(cs.marginTop) || 0,
@@ -502,7 +502,7 @@ export function snapshotPreview(props: PreviewProps) {
       state.html = ''
     } else {
       state.cloneKids = null
-      state.html = Array.from(pm.children, (c) => cloneBlockHtml(c as HTMLElement)).join('')
+      state.html = kidEls.map(cloneBlockHtml).join('')
     }
   } finally {
     if (measureNeutralize) pm.classList.toggle('measuring-columns', wasMeasuring)

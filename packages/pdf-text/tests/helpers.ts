@@ -30,10 +30,10 @@ export async function pdfText(bytes: Uint8Array): Promise<string> {
   return content.items.map((item) => ('str' in item ? item.str : '')).join(' ')
 }
 
-/** The first page's content stream operators, as text. */
-export async function pageOperators(bytes: Uint8Array): Promise<string> {
+/** A page's content stream operators, as text. */
+export async function pageOperators(bytes: Uint8Array, page = 0): Promise<string> {
   const doc = await PDFDocument.load(bytes)
-  const contents = doc.getPage(0).node.Contents()
+  const contents = doc.getPage(page).node.Contents()
   const streams = contents && 'asArray' in contents ? contents.asArray() : [contents]
   return streams
     .map((ref) => doc.context.lookup(ref))

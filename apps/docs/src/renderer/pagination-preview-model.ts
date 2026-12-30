@@ -488,7 +488,12 @@ export function shouldPruneClones(pages: number, elements: number): boolean {
  * (data-base-rowspan): the canvas grows rowspans to bridge the phantom rows,
  * but the clone hides/drops them, so the grown spans would swallow real rows.
  */
-export function cloneBlockHtml(el: HTMLElement): string {
+export function cloneBlockHtml(el: HTMLElement, index: number): string {
+  // the same block on every sheet, for the PDF's tags (document-accessibility.md, Part B)
+  return blockHtml(el).replace(/^<[\w-]+/, (tag) => `${tag} data-pv-block="${index}"`)
+}
+
+function blockHtml(el: HTMLElement): string {
   if (!el.querySelector('tr.page-gap, tr.page-repeat-header, [data-base-rowspan]')) {
     return el.outerHTML
   }

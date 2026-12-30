@@ -90,6 +90,7 @@ export function ribbonProps(editor: Editor, formatState: RibbonFormatState) {
     protectActive: false,
     onProtectDoc: noop,
     onCompare: noop,
+    onAccessibility: noop,
     filePath: null,
     viewMode: 'print' as const,
     onViewMode: noop,

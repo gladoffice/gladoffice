@@ -837,6 +837,10 @@ export const ar = {
   ribbonGroupTracking: 'تعقب',
   ribbonCompare: 'مقارنة',
   ribbonCompareTip: 'مقارنة: اختيار مستند آخر ومقارنة الاختلافات فقرة بفقرة',
+  ribbonAccessibility: 'Check Accessibility',
+  ribbonAccessibilityTip:
+    'Check Accessibility: find what keeps readers who hear the document or see little from it',
+  ribbonGroupAccessibility: 'Accessibility',
   ribbonProtectDoc: 'حماية المستند',
   ribbonProtectDocTip: 'حماية المستند: كلمة مرور للتعديل وقيود التحرير والخصوصية',
   ribbonGroupProtect: 'حماية',

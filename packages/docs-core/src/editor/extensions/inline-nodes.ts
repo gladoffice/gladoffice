@@ -26,7 +26,7 @@ import { t } from '../../i18n/locale'
 import {
   displayMathAlign,
   emptyFieldLabel,
-  runPictureAltOf,
+  drawingAltOf,
   type EqLayout,
   type TextboxListMarker,
 } from '@gladoffice/docx-engine'
@@ -376,11 +376,13 @@ export const DocInlineImage = Node.create({
       if (decls.length > 0) ruleAttrs.style = decls.join(';')
       return ['span', ruleAttrs]
     }
+    const alt = drawingAltOf(String(node.attrs.xml ?? ''))
     const attrs: Record<string, string> = {
       'data-inline-image': '1',
+      ...(alt?.decorative ? { 'data-decorative': '1' } : {}),
       ...(node.attrs.imageHref ? { 'data-image-href': node.attrs.imageHref } : {}),
       class: 'doc-inline-img',
-      alt: runPictureAltOf(node.attrs.xml) ?? '',
+      alt: alt?.text ?? '',
       src: String(node.attrs.dataUrl),
     }
     const w = Number(node.attrs.widthPx)
