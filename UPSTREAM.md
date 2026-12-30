@@ -229,7 +229,7 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
   and link readers as a slide shape (`packages/pptx-artboard/tests/save-group.test.ts`).
 - `src/parse.ts`, `src/placeholder.ts`, `src/theme.ts`: the parser that keeps a master's and a
   theme's tree for every slide. Tests: `tests/glad/parse-memo.test.ts`,
-  `packages/pptx-artboard/tests/save-parses.test.ts`. In `parse.ts` also a SmartArt node filled with a picture. Test:
+  `packages/pptx-artboard/tests/save-parses.test.ts`. In `parse.ts` also a SmartArt node filled with a picture (`tests/glad/diagram-pictures.test.ts`). Test:
   `packages/pptx-artboard/tests/smartart.test.ts`. And a shape's own outline goes over its style's,
   which gives what it does not say (`src/glad/style-outline.ts`). Test:
   `tests/glad/outline-on-style.test.ts`.

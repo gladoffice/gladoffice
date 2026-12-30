@@ -2254,6 +2254,10 @@ export function layoutDiagramFallback(
   }
   for (const arr of bySrc.values())
     arr.sort((a, b) => (parseInt(a['@_srcOrd'], 10) || 0) - (parseInt(b['@_srcOrd'], 10) || 0))
+  const hasPicture = (spPr: any): boolean => {
+    const blip = spPr?.['a:blipFill']?.['a:blip']
+    return !!blipMediaRef(blip, blipEmbedId(blip), ctx)
+  }
   const seen = new Set<string>()
   const build = (id: string, depth = 0): DgmTreeNode[] =>
     (bySrc.get(id) ?? [])
@@ -2268,7 +2272,7 @@ export function layoutDiagramFallback(
           texts: collectDgmTexts(pt),
           ...(sizePt ? { sizePt } : {}),
           ...(style ? { styleLbl: style.lbl, styleIdx: style.idx } : {}),
-          ...(pt?.['dgm:spPr']?.['a:solidFill'] || pt?.['dgm:spPr']?.['a:blipFill']
+          ...(pt?.['dgm:spPr']?.['a:solidFill'] || hasPicture(pt?.['dgm:spPr'])
             ? { spPr: pt['dgm:spPr'] }
             : {}),
           ...(pt?.['@_type'] === 'asst' ? { asst: true } : {}),
@@ -2287,8 +2291,9 @@ export function layoutDiagramFallback(
     labelFills.get('node0') ?? [
       resolveColorNode({ 'a:schemeClr': { '@_val': 'accent1' } }, ctx) ?? '#4472C4',
     ]
-  const colorOf = (node: DgmTreeNode, i: number): string | { spPr: any } => {
-    if (node.spPr) return { spPr: node.spPr }
+  /** `plain`: not its picture, for what is only toned like it */
+  const colorOf = (node: DgmTreeNode, i: number, plain = false): string | { spPr: any } => {
+    if (node.spPr && !(plain && hasPicture(node.spPr))) return { spPr: node.spPr }
     const slot = node.styleLbl ? labelFills.get(node.styleLbl) : undefined
     return slot ? slot[(node.styleIdx ?? 0) % slot.length]! : colors[i % colors.length]!
   }
@@ -2488,13 +2493,14 @@ export function layoutDiagramFallback(
           node.texts.map((tx) => ({ text: tx, lvl: 0, sizePt: t })),
         ),
       )
+      const tone = colorOf(node, i, true)
       node.children.forEach((kid, k) => {
         const y = yTop + bh + k * (vGap + bh)
         const dotD = bh * 0.14
         sps.push(
           dgmSp(
             { x: x + cw / 2 - dotD / 2, y: y + vGap / 2 - dotD / 2, cx: dotD, cy: dotD },
-            base,
+            tone,
             [],
             { prst: 'ellipse' },
           ),
@@ -2503,7 +2509,7 @@ export function layoutDiagramFallback(
         sps.push(
           dgmSp(
             { x, y: y + vGap, cx: cw, cy: bh },
-            baseHex ? dgmTint(baseHex, 0.25) : base,
+            typeof tone === 'string' ? dgmTint(tone, 0.25) : tone,
             kid.texts.map((tx) => ({ text: tx, lvl: 0, sizePt: kt })),
             { textColor: '#404040', prst: 'roundRect', adj: 8000 },
           ),
@@ -2923,7 +2929,7 @@ export function layoutDiagramFallback(
       const circle = (node: DgmTreeNode, cx0: number, cy0: number, rad: number, cap: number) =>
         dgmSp(
           { x: cx0 - rad, y: cy0 - rad, cx: rad * 2, cy: rad * 2 },
-          light,
+          node.spPr ? { spPr: node.spPr } : light,
           node.texts.map((tx) => ({
             text: tx,
             lvl: 0,
@@ -3252,6 +3258,9 @@ export function layoutDiagramFallback(
           { textColor: '#333333', align: 'l', noFill: true, stroke: baseHex },
         ),
       )
+      const pw = Math.min(ih * 0.7, x)
+      if (hasPicture(node.spPr))
+        sps.push(dgmSp({ x: x - pw, y: i * (ih + gap), cx: pw, cy: ih }, base, []))
     })
   } else if (family === 'pictureList') {
     // Picture List: a light container with per-item picture boxes on top,
