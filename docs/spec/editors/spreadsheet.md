@@ -1898,6 +1898,11 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
       a smaller print area on the Page Layout tab."); nothing is cut silently. Acceptance
       (unit, `apps/sheets/tests/print-cells.test.ts`):
       `a print range over 50,000 cells is refused with its cell count`.
+    - **Sides of a cell on paper.** Without an alignment of its own a cell stands where the grid
+      has it: a number, a date and a numeric result on the right, whatever their format, a text
+      and a formula shown in its cell on the left. Acceptance (unit,
+      `apps/sheets/tests/print-cells.test.ts`): `a formatted number, date or result stands on the
+right, a formula shown in its cell on the left`.
     - **Hidden rows and columns on paper.** Print, Export PDF and Export HTML leave out
       hidden rows and columns and the rows a filter hides, as Excel does (they went out as
       ordinary ones until 2026-12-24, salaries in a hidden column included): no cell, no

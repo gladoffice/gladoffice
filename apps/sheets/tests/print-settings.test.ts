@@ -427,10 +427,10 @@ function fakeWorksheet(): PrintWorksheet {
         usedGrid
           .slice(row, row + (numRows ?? 1))
           .map((cells) => cells.slice(column, column + (numColumns ?? 1))),
-      getValues: () =>
+      getCellDatas: () =>
         usedGrid
           .slice(row, row + (numRows ?? 1))
-          .map((cells) => cells.slice(column, column + (numColumns ?? 1))),
+          .map((cells) => cells.slice(column, column + (numColumns ?? 1)).map((v) => ({ v }))),
       getCellStyleData: () => null,
       getCellData: () => null,
     })) as PrintWorksheet['getRange'],
@@ -470,7 +470,7 @@ function tallWorksheet(rows: number): PrintWorksheet {
     getMergedRanges: () => [],
     getRange: ((row: number, _column: number, numRows?: number) => ({
       getDisplayValues: () => Array.from({ length: numRows ?? 1 }, (_, i) => [`R${row + i}`]),
-      getValues: () => Array.from({ length: numRows ?? 1 }, (_, i) => [`R${row + i}`]),
+      getCellDatas: () => Array.from({ length: numRows ?? 1 }, (_, i) => [{ v: `R${row + i}` }]),
       getCellStyleData: () => null,
       getCellData: () => null,
     })) as PrintWorksheet['getRange'],

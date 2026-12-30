@@ -3,6 +3,7 @@
 /// filter hides, stay out as in Excel (docs/spec/editors/spreadsheet.md, Hidden rows and
 /// columns on paper), so merges, pictures and manual page breaks close up over them.
 
+import { cellModelValues } from '@gladoffice/sheets-core/json-table'
 import type { PrintWorksheet } from './print-html'
 import type { PrintVisual } from './print-visuals'
 
@@ -61,7 +62,13 @@ export function rowReader(worksheet: PrintWorksheet, area: PrintArea) {
     if (!read) {
       const columns = area.endColumn - area.startColumn + 1
       const range = worksheet.getRange(row, area.startColumn, 1, columns)
-      read = { display: range.getDisplayValues()[0] ?? [], raw: range.getValues()[0] ?? [] }
+      const display = range.getDisplayValues()[0] ?? []
+      const cells = range.getCellDatas()
+      // the model's, as a formatted number reads as text; a formula shown in its cell is text too
+      const raw = (cellModelValues(cells)[0] ?? []).map((value, at) =>
+        cells[0]?.[at]?.f && display[at]?.startsWith('=') ? null : value,
+      )
+      read = { display, raw }
       rows.set(row, read)
     }
     return read
