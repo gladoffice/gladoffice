@@ -4,6 +4,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, isAbsolute, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { stripPictureMetadata } from '@gladoffice/ooxml-repair/picture'
 import { cutText } from '@gladoffice/platform/cut-text'
 import { ensureDom } from '../dom'
 import { isAllowed, type PathContext } from '../fs'
@@ -113,7 +114,8 @@ async function loadLocalImage(src: string, images?: MarkdownImageSource) {
     .map((c) => (isAbsolute(c) ? c : resolve(dirname(images.file), c)))
     .find((c) => isAllowed(c, images.ctx.env) && existsSync(c))
   if (!path) return null
-  const bytes = await officePicture(new Uint8Array(readFileSync(path)))
+  // without its camera data (docs/spec/office-hidden-data.md)
+  const bytes = await officePicture(stripPictureMetadata(new Uint8Array(readFileSync(path))))
   const size = imageSize(bytes)
   if (!size) return null
   return {

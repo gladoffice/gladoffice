@@ -452,6 +452,8 @@ export default {
   documentInfo: 'ข้อมูลเอกสาร',
   pngTextDamaged: 'ไม่ได้บันทึกรูปภาพ เพราะข้อความหรือโครงสร้าง PNG เสียหาย ({chunk})',
   // English until translated
+  savedTextShadow:
+    'These texts lose their shadow when they are edited in the reopened PSD: {layers}',
   autoTone: 'ปรับโทนอัตโนมัติ',
   autoColor: 'ปรับสีอัตโนมัติ',
   autoEnhance: 'ปรับปรุงภาพอัตโนมัติ…',

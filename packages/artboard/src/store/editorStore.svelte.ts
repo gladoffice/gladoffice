@@ -790,7 +790,7 @@ class EditorStore extends Steps {
     this.duplicateElements(this.selectedElements, 16)
   }
 
-  /** copies of `els`, selected: one in a group beside its original there, else on the page */
+  /** copies of `els`, selected: beside the original in a group or a laid-out page, else on top */
   duplicateElements(els: CanvasElement[], offset = 0) {
     const copies = renameInputCopies(this.doc, cloneElements(els, offset))
     if (!copies.length) return
@@ -798,7 +798,7 @@ class EditorStore extends Steps {
       const page = d.pages[this.pageIndex]!
       const loose = copies.filter((copy, i) => {
         const at = findContainer(page, els[i]!.id)
-        if (!at || at.list === page.elements) return true
+        if (!at || (at.list === page.elements && !page.autoLayout)) return true
         at.list.splice(at.index + 1, 0, copy)
         return false
       })

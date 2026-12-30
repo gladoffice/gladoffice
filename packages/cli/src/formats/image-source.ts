@@ -3,6 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { extname, isAbsolute, resolve } from 'node:path'
 import { MAX_REMOTE_IMAGE_BYTES, fetchRemoteImage, readBodyCapped } from '../remote-image'
+import { stripPictureMetadata } from '@gladoffice/ooxml-repair/picture'
 import { assertAllowed, isAllowed, type PathContext } from '../fs'
 import { imageSize } from './image-size'
 import { officePicture } from './picture-convert'
@@ -11,7 +12,7 @@ interface ImageSource {
   bytes: Uint8Array
   ext: string
   mime: string | null
-  /** the bytes as read, before a WebP or AVIF became PNG or JPEG */
+  /** the picture as it came, before a WebP or AVIF became PNG or JPEG */
   original: Uint8Array
 }
 
@@ -61,9 +62,11 @@ export async function readImageSource(
   return withType(bytes, extname(path).slice(1).toLowerCase())
 }
 
-/** Sniffed type wins over what the name or header claims (a .jpg holding PNG bytes is common).
+/** What an op puts into a file goes without its camera data (docs/spec/office-hidden-data.md).
+ * Sniffed type wins over what the name or header claims (a .jpg holding PNG bytes is common).
  * WebP and AVIF become PNG or JPEG for the Office file (picture-convert.ts). */
-async function withType(source: Uint8Array, declared: string): Promise<ImageSource> {
+async function withType(read: Uint8Array, declared: string): Promise<ImageSource> {
+  const source = stripPictureMetadata(read)
   const bytes = await officePicture(source)
   const mime = imageSize(bytes)?.mime ?? null
   const ext =

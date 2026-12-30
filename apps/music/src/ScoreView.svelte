@@ -29,7 +29,7 @@
   import { platformShortcuts, type Lang, type Params } from '@gladoffice/i18n'
   import { isComposing } from '@gladoffice/ui/composing'
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
-  import { PAGE_MAX, ZOOM_MAX, ZOOM_MIN, fitWidthZoom, layoutWidth, zoomStep, zoomTo } from './zoom'
+  import { ZOOM_MAX, ZOOM_MIN, fitWidthZoom, layoutWidth, zoomStep, zoomTo } from './zoom'
   import { cursorAt, first, glides, halfSpace, slots, staffAt, stepAt, tickAt } from './score-hit'
   import type { Slot } from './score-hit'
   import GhostNote from './GhostNote.svelte'
@@ -1093,12 +1093,7 @@
   <!-- the key summary is the score's description, not a tooltip over the staff -->
   <span id="{uid}-keys" hidden>{platformShortcuts(t('keyboardShortcuts'), lang)}</span>
   <!-- drawn once the area has a size, at the fit zoom: never at a guess the fit then moves -->
-  {#if sized}<div
-      class="music-paper"
-      style:zoom
-      style:--music-zoom={zoom}
-      style:max-width="{PAGE_MAX / zoom}px"
-    >
+  {#if sized}<div class="music-paper" style:zoom style:--music-zoom={zoom}>
       {#if renaming}
         <input
           class="music-title music-title-field"

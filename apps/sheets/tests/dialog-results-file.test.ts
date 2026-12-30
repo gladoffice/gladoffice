@@ -157,7 +157,8 @@ it('a pasted picture keeps its sheet and cell while decoding', async () => {
     f.ribbon.visualContext(),
     new File(['pixels'], 'p.png', { type: 'image/png' }),
   )
-  await vi.waitFor(() => expect(image.src).toContain('data:image/png'))
+  // what cuts the camera data loads first
+  await vi.waitFor(() => expect(image.src).toContain('data:image/png'), { timeout: 10_000 })
   f.select('A1', 'total')
   image.dispatchEvent(new Event('load'))
   await Promise.resolve()

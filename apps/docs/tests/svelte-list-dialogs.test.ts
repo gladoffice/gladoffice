@@ -230,6 +230,20 @@ it.each(['image/png', 'image/jpeg', 'image/gif'])(
   },
 )
 
+// docs/spec/office-hidden-data.md
+it("a picture bullet goes in without the photo's camera data", async () => {
+  // a JPEG with a comment, cut as a camera's Exif is, and without it
+  const cut = [0xff, 0xd8, 0xff, 0xda, 0, 12, 3, 1, 0, 2, 0x11, 3, 0x11, 0, 0x3f, 0, 0, 0xff, 0xd9]
+  const photo = [0xff, 0xd8, 0xff, 0xfe, 0, 6, 0x48, 0x6f, 0x6d, 0x65, ...cut.slice(2)]
+  const view = bullet()
+  click(button(view.target, 'ribbonBulletPicture'))
+  file(view.target, Promise.resolve(new Uint8Array(photo).buffer), 'image/jpeg')
+  await settle()
+  click(button(view.target, 'ribbonOk'))
+  const base64 = Buffer.from(cut).toString('base64')
+  expect(view.apply.mock.calls[0][1]).toEqual({ mime: 'image/jpeg', base64 })
+})
+
 it('Svelte bullet dialog discards superseded, cancelled and failed picture reads', async () => {
   const view = bullet()
   click(button(view.target, 'ribbonBulletPicture'))

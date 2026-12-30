@@ -455,6 +455,8 @@ export default {
   pngTextDamaged:
     'No se guardó la imagen: el texto o la estructura del PNG están dañados ({chunk}).',
   // English until translated
+  savedTextShadow:
+    'These texts lose their shadow when they are edited in the reopened PSD: {layers}',
   autoTone: 'Tono automático',
   autoColor: 'Color automático',
   autoEnhance: 'Mejora automática…',

@@ -260,7 +260,8 @@
   pointer-events: none;
 }
 .music-paper {
-  max-width: 1100px;
+  /* PAGE_MAX (zoom.ts) on the screen at any zoom */
+  max-width: calc(1100px / var(--music-zoom, 1));
   margin: 0 auto;
   padding: var(--space-5) 0 var(--space-6);
   background: var(--music-paper);

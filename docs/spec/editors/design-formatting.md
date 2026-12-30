@@ -73,9 +73,11 @@ replace across the slides` (E2E).
   save); Link; Replace and Crop Image; Set as Default Shape; Size and Position (the
   toolbar's Position popover); Format (the toolbar's Effects popover); Flip; Center; New
   Comment; then Copy and Paste Style, Duplicate, Lock and Delete. The duplicate of an element
-  in a group, also one made by dragging with Alt, stays in that group, right after its original
-  (`a duplicate of an element in a group stays in the group, beside its original`,
-  `store/editorStore.test.ts`).
+  in a group, also one made by dragging with Alt, stays in that group, right after its
+  original, and that of a section of an auto-layout page stands right after the section, as
+  `duplicateElement` puts it (`a duplicate of an element in a
+group stays in the group, beside its original`, `a duplicate of a section of a laid-out page
+stands beside the section`, `store/editorStore.test.ts`).
 - **Edit Points (shapes):** the shape's outline becomes its own path
   (`ShapeElement.path`, absolute M, L, C, Q and Z in the 0 0 100 100 viewBox; arcs become
   curves) with a handle on every vertex. Dragging a vertex moves it with the curve
