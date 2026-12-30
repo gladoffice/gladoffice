@@ -484,6 +484,27 @@ describe('duplicate', () => {
       expect((editor.page.elements[0] as GroupElement).children).toHaveLength(2)
     }
   })
+
+  it('a duplicate of a section of a laid-out page stands beside the section', () => {
+    const doc = createDocument({ width: 800, height: 600 })
+    const section = (id: string, y: number) => createShape({ id, x: 0, y, width: 800, height: 200 })
+    doc.pages[0]!.elements = [section('hero', 0), section('about', 200)]
+    doc.pages[0]!.autoLayout = {
+      direction: 'column',
+      gap: 0,
+      padding: { t: 0, r: 0, b: 0, l: 0 },
+      align: 'start',
+      justify: 'start',
+    }
+    editor.loadDoc(doc)
+    editor.select(['hero'])
+    editor.duplicateSelection()
+    expect(editor.page.elements.map((e) => [e.id, e.y])).toEqual([
+      ['hero', 0],
+      [editor.selection[0], 200],
+      ['about', 400],
+    ])
+  })
 })
 
 describe('alignment & ordering', () => {
