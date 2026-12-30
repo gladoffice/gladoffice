@@ -2,8 +2,9 @@
 //! The ranges of an .xls file's array formulas ({=…} entered with Ctrl+Shift+Enter), per
 //! sheet. calamine 0.39 returns an array formula's text for every cell of its range and keeps
 //! no trace of the range, so the converter would write it into each cell as an ordinary
-//! formula (each one #VALUE!). The BIFF Array record (MS-XLS 2.4.4) names the range; nothing
-//! else of the file is read here.
+//! formula (each one #VALUE!). The BIFF Array record (MS-XLS 2.4.4) names the range. calamine
+//! also reads only the first token of a defined name (OFFSET(Data!$A$1,…) as Data!$A$1), so the
+//! length of each name's formula is read here too (Lbl, 2.4.150).
 
 use std::io::{Cursor, Read};
 
@@ -15,6 +16,7 @@ const BOF: u16 = 0x0809;
 const EOF: u16 = 0x000A;
 const ARRAY: u16 = 0x0221;
 const FILE_PASS: u16 = 0x002F;
+const LBL: u16 = 0x0018;
 
 /// One list per sheet, in the order the workbook lists them (BoundSheet8 records), which is
 /// the order of calamine's `sheet_names`. Empty when the file cannot be read this way
@@ -23,6 +25,21 @@ pub(crate) fn array_ranges(source: &[u8]) -> Vec<Vec<ArrayRange>> {
     workbook_stream(source)
         .map(|stream| ranges_in(&stream))
         .unwrap_or_default()
+}
+
+/// The bytes of each defined name's formula, in the order of calamine's `defined_names`.
+pub(crate) fn name_lengths(source: &[u8]) -> Vec<u16> {
+    workbook_stream(source)
+        .map(|stream| name_lengths_in(&stream))
+        .unwrap_or_default()
+}
+
+fn name_lengths_in(stream: &[u8]) -> Vec<u16> {
+    records(stream, 0)
+        .take_while(|(kind, _)| *kind != EOF)
+        .filter(|(kind, data)| *kind == LBL && data.len() >= 6)
+        .map(|(_, data)| u16::from_le_bytes([data[4], data[5]]))
+        .collect()
 }
 
 fn workbook_stream(source: &[u8]) -> Option<Vec<u8>> {
@@ -199,6 +216,16 @@ mod tests {
         let found = covering(&ranges, &positions);
         assert_eq!(found.len(), 40_000);
         assert_eq!(found[&(19_999, 1)], ((19_999, 0), (19_999, 2)));
+    }
+
+    #[test]
+    fn reads_the_length_of_each_name_of_the_workbook() {
+        let mut stream = record(LBL, &[0, 0, 0, 4, 7, 0, 0, 0]);
+        stream.extend(record(BOUND_SHEET, &[0; 8]));
+        stream.extend(record(LBL, &[0, 0, 0, 4, 29, 0, 0, 0]));
+        stream.extend(record(EOF, &[]));
+        stream.extend(record(LBL, &[0, 0, 0, 4, 11, 0, 0, 0]));
+        assert_eq!(name_lengths_in(&stream), [7, 29]);
     }
 
     #[test]

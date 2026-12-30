@@ -1226,7 +1226,9 @@ notice`, `names at most eight cells, then how many more`; E2E
     `print-html.ts` page.
   - Insert › Screenshot through the browser's screen capture.
   - First step (done): xlsm opens and saves as xlsm; xls, xlsb and ods open
-    as new xlsx copies (the engine's own converter: values, formulas and date formats; of
+    as new xlsx copies (the engine's own converter: values, formulas, date formats, defined names and hidden sheets, a
+    formula with a name that cannot be read (a constant, a formula or a name two sheets have, in an
+    xls) keeping its value; of
     an xls also its cell formats, column widths, row heights, merged cells and pictures, of
     an ods the same without pictures, with the page's margins, header and footer), so the first save asks where and the original stays as it is. `.csv`
     opens in Sheets, not Code & Text. (Where the

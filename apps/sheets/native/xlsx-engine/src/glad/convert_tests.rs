@@ -44,6 +44,7 @@ fn converted_formulas_and_text_keep_a_literal_escape() {
     let elements = FormulaElements {
         source: FormulaSource::Excel,
         arrays: vec![vec![((0, 0), (1, 0))]],
+        names: Default::default(),
     };
     let array = elements.of_cells(0, vec![((0, 0), "\"_x0041_\"".to_owned())]);
     assert_eq!(
@@ -388,6 +389,25 @@ fn binary_workbooks_keep_the_1904_epoch() {
     }
     let bytes = convert_to_xlsx_bytes(&out.finish().unwrap().into_inner()).unwrap();
     assert!(read_entry(&bytes, "xl/workbook.xml").contains(r#"date1904="1""#));
+}
+
+#[test]
+fn a_hidden_sheet_stays_hidden() {
+    use calamine::{Sheet, SheetType, SheetVisible};
+    let states = [
+        SheetVisible::Visible,
+        SheetVisible::Hidden,
+        SheetVisible::VeryHidden,
+    ];
+    let specs = sheet_specs(&states.map(|visible| Sheet {
+        name: "Data".into(),
+        typ: SheetType::WorkSheet,
+        visible,
+    }));
+    assert_eq!(
+        specs.iter().map(|sheet| sheet.state).collect::<Vec<_>>(),
+        [None, Some("hidden"), Some("veryHidden")]
+    );
 }
 
 #[test]
