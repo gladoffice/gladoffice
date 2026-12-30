@@ -1997,7 +1997,8 @@
       "surface": "dialog",
       "defined": "apps/pdf/src/app/stores/uiStore.ts",
       "tests": [
-        "apps/pdf/tests/app/svelte-dialogs.test.ts › PDF properties dialog writes edited metadata and supports undo"
+        "apps/pdf/tests/app/svelte-dialogs.test.ts › PDF properties dialog writes edited metadata and supports undo",
+        "apps/pdf/tests/app/accessibility-report.test.ts › Document Properties lists what a PDF lacks, the title until one is typed"
       ],
       "status": "covered"
     },

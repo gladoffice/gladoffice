@@ -1931,7 +1931,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] Annotate for AI: the PDF editor (2026-10-23)
 - [ ] Render rulers: in-app `render` for PDF, Docs, Sheets and Code (2026-10-23)
 - [ ] Fonts: `RareHan.ttf.gz` and `NotoSans-Regular.ttf` cannot be deleted yet (2026-10-14) — spec: docs/spec/fonts.md
-- [ ] Right-to-left PDF: PDF.js spaces, the base direction of mixed lines (2026-10-15)
+- [ ] Right-to-left PDF we write, known limit of readers: PDF.js may leave out a space between a right-to-left and a left-to-right run, and PDFium guesses the base direction of a mixed line. Our files hold the runs in logical order, with their spaces, at the right places. To try: `/ActualText` over a mixed line, which PDF.js does not read for page text (looked at 2026-12-30) — spec: docs/spec/fonts.md
 - [ ] Font width: kept content is estimated at normal width, PowerPoint drops axes, `fontVariation` has no UI (2026-10-22) — spec: docs/spec/editors.md
 - [ ] WebKit: user-uploaded `<pattern>` SVGs look blurry (2026-10-20)
 - [ ] Sheets: whole-sheet structural rewrites under the 64 MiB limit; saving comments and slicers (2026-10-17)
@@ -1964,7 +1964,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [x] Accessibility of user documents, part B: every PDF export of Docs is tagged (decision 2026-12-30) — spec: docs/spec/document-accessibility.md; commit "Docs: every PDF export is tagged"
 - [ ] Tagged PDF from Docs: check ten files with veraPDF's PDF/UA-1 profile, then decide on the PDF/UA mark in the file; one listening each with NVDA and VoiceOver by a person — spec: docs/spec/document-accessibility.md, Part B
 - [ ] Docs: a picture cut or copied on its own goes to the clipboard as a bare bitmap, so a paste loses its size, place, crop, alternative text and decorative mark (`copyImageToClipboard` in `apps/docs/src/web/mount.ts` leaves out the values it is given) — spec: docs/spec/docs-native-clipboard.md
-- [ ] Accessibility of user documents, part C: the PDF editor reports what a file lacks and fixes what is certain (language, title, field tooltips, Tab order, alt text of a figure), not built (decision 2026-12-30: later) — spec: docs/spec/document-accessibility.md
+- [ ] Accessibility of user documents, part C: the PDF editor reports a missing title, language, tags, field tooltips and Tab order in Document Properties, as `pdf read --with accessibility` does (2026-12-30). Left: setting the Tab order, alt text of a figure, pages without text, tags for text typed into a tagged page — spec: docs/spec/document-accessibility.md
 - [ ] Keyboard (Tab) navigation of exported websites and apps: the tab order follows the visual order, every link, button and form control is reachable without traps, a visible focus ring, a skip-to-content link (2026-11-22: decide at the start of Beta whether to do it)
 - [ ] Presenter remote over the local network (phone scans a QR code; the desktop app serves) (owner, 2026-11-22: decide at the start of Beta whether and which to do)
 - [x] EPUB export from Docs (2026-12-30): authors, title and language from Info, the cover page, notes, styles as one stylesheet, right-to-left and vertical books, and a notice of what is left out, the same in the CLI and MCP — commit "EPUB from Docs", spec: docs/spec/conversions.md, 9
