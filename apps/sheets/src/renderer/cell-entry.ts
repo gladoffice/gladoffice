@@ -13,7 +13,7 @@ import {
 import { IEditorBridgeService } from '@univerjs/sheets-ui'
 import { offsetFormula } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { isManualCalculation } from './calc-options'
-import type { UniverRuntime } from './univer-state'
+import { journalSuppression, type UniverRuntime } from './univer-state'
 
 export interface ActiveCellEditor {
   isCellEditing(): boolean
@@ -47,6 +47,20 @@ export function watchEntries(runtime: UniverRuntime): void {
     return verdict
   }
   fillShownRows(runtime)
+}
+
+/**
+ * The file's cells arrive in the grid more than once: the first rows, all of them, a window scrolled
+ * back to. Univer sets the open cell editor to its cell again after every write, and what was typed
+ * was gone. An edit opens only over a cell that has its content (univer-sync/shown-cells.ts), so
+ * these writes bring it nothing new.
+ */
+export function keepOpenEditThroughLoads(runtime: UniverRuntime): void {
+  const bridge = runtime.univer.__getInjector().get(IEditorBridgeService)
+  const refresh = bridge.refreshEditCellState
+  bridge.refreshEditCellState = () => {
+    if (!journalSuppression.active || !bridge.isVisible().visible) refresh.call(bridge)
+  }
 }
 
 /** Ctrl+Enter leaves the rows a filter hides as they are, as Delete, Ctrl+D and a paste do. */
