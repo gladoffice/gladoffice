@@ -11,6 +11,7 @@
     "./shortcut-list": "./src/shortcut-list.ts",
     "./codec": "./src/convert.ts",
     "./batch": "./src/batch/batch.ts",
+    "./loss-text": "./src/formats/loss-text.ts",
     "./batch/recipe": "./src/batch/recipe.ts",
     "./batch/recipe-file": "./src/batch/recipe-file.ts",
     "./agent/lazy": "./src/agent/lazy.ts",

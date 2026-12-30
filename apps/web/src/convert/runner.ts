@@ -282,8 +282,11 @@ async function convertOne(
       },
       batch.pictureCodec,
     )
-    if (!done.files[0]) throw new Error(done.skipped[0]?.reason)
-    return done.files[0]
+    const [made] = done.files
+    if (!made) throw new Error(done.skipped[0]?.reason)
+    if (!made.animated) return made
+    const { lossText } = await import('@gladoffice/image-editor/loss-text')
+    return { ...made, notes: [await lossText(['frames'], [], currentLang(), false)] }
   }
   const bytes = new Uint8Array(await file.arrayBuffer())
   if (target.via === 'pictures-to-pdf') {

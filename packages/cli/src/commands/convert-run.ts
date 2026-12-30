@@ -36,7 +36,15 @@ import {
   serializeReadable,
   type InterchangeNote,
 } from '@gladoffice/music-core'
-import { extension, readInput, resolveInput, resolveOutput, writeChecked, writeCopy } from '../fs'
+import {
+  extension,
+  guardInputs,
+  readInput,
+  resolveInput,
+  resolveOutput,
+  writeChecked,
+  writeCopy,
+} from '../fs'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
 import { allRoutes, OFFICE_FAMILY } from './convert'
@@ -133,7 +141,8 @@ async function convertFile(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<{ output: string; detail: Record<string, unknown> }> {
-  if (args.flags.recipe !== undefined)
+  guardInputs([input, ...(args.batch?.sources ?? [])])
+  if (args.batch?.recipe)
     return (await import('../formats/recipe')).convertByRecipe(
       convertFile,
       input,
