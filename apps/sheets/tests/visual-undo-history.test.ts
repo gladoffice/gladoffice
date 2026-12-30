@@ -24,11 +24,11 @@ it('a long session: Undo and Redo reach every step that the history has', async 
   expect(last.undoMutations).toMatchObject([
     { id: VISUAL_UNDO_COMMAND_ID, params: { step: {}, direction: 'undo' } },
   ])
-  // the grid keeps 20 entries
-  const reached = Array.from({ length: 20 }, (_, back) => 149 - back)
-  for (let n = 0; n < 25; n++) await press('univer.command.undo')
+  // the grid keeps 100 entries (spreadsheet.md, How far Undo goes back)
+  const reached = Array.from({ length: 100 }, (_, back) => 149 - back)
+  for (let n = 0; n < 105; n++) await press('univer.command.undo')
   expect(log).toEqual(reached.map((at) => `undo ${at}`))
   log.length = 0
-  for (let n = 0; n < 25; n++) await press('univer.command.redo')
+  for (let n = 0; n < 105; n++) await press('univer.command.redo')
   expect(log).toEqual(reached.reverse().map((at) => `redo ${at}`))
 })
