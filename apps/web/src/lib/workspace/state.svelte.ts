@@ -310,6 +310,8 @@ export class Tab {
    * (docs/spec/shell.md, Same file in several windows; workspace/file-lock.ts).
    */
   openElsewhere = $state(false)
+  /** its edit (`editRev`) that no recovery copy held as another window took editing over */
+  lostRev?: number | undefined
   /** opened to look at only: a git folder's Preview (docs/spec/git-folder.md) */
   readOnly = false
   /**

@@ -28,14 +28,16 @@ function lockManager(): LockManager | undefined {
   return (globalThis.navigator as Partial<Navigator> | undefined)?.locks
 }
 
-function setElsewhere(tab: Tab, elsewhere: boolean): void {
+/** `lost`: another window took editing over, rather than had it first */
+function setElsewhere(tab: Tab, elsewhere: boolean, lost = false): void {
   if (tab.openElsewhere === elsewhere) return
+  tab.lostRev = lost && unsavedEdit(tab) ? tab.editRev : undefined
   tab.openElsewhere = elsewhere
   if (tab.mounted) tab.send({ type: 'read-only', readOnly: elsewhere || tab.readOnly })
   // the strip goes, and Edit here, which had the focus, with it
   if (!elsewhere) tab.send({ type: 'focus' })
   // unsaved work is in the recovery copy before the other window edits (shell.md, Data safety)
-  if (elsewhere && unsavedEdit(tab)) void autosave(tab)
+  if (tab.lostRev !== undefined) void autosave(tab)
 }
 
 function ask(locks: LockManager, id: string, claim: Claim, steal: boolean): void {
@@ -53,7 +55,7 @@ function ask(locks: LockManager, id: string, claim: Claim, steal: boolean): void
       // another window's Edit here stole it (AbortError)
       if (!current()) return
       claim.release = undefined
-      setElsewhere(claim.tab, true)
+      setElsewhere(claim.tab, true, true)
     })
 }
 

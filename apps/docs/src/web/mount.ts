@@ -49,7 +49,6 @@ import { setGitFileInfo } from './git-file-info'
 import { documentProperties } from '../renderer/document-properties.svelte'
 import type { MarkdownSaveReceipt } from './markdown-session'
 import { installEditState } from './edit-state'
-import { lockReadMode } from './read-only-elsewhere'
 import {
   docsFormatForName,
   docsFormatOf,
@@ -544,7 +543,6 @@ export async function mountEditor(
     applyAiPanelPrefs(await common.getAiPanelPrefs())
     cleanups.push(installScreenTips())
     cleanups.push(installEditState())
-    const lockedRead = lockReadMode()
     const props = createComponentProps<BrowserDocsProps>({
       host,
       lang: currentLanguage,
@@ -555,7 +553,6 @@ export async function mountEditor(
         controller = value
         agent = createDocsAgentMount(value, context)
         if (agent?.writer) props.agentWriter = agent.writer
-        lockedRead.ready(value)
       },
     })
     live.props = props
@@ -930,7 +927,7 @@ export async function mountEditor(
       saved(file) {
         return saved(file)
       },
-      setReadOnly: lockedRead.set,
+      setReadOnly: (locked) => controller?.setLockedElsewhere(locked),
       // the shell's handle call waits for the language's labels as its event does
       setLang: whenLoaded(setLang),
       setAi(available) {

@@ -306,11 +306,16 @@ export function autosave(tab: Tab): Promise<void> {
   // a viewer never edits its file: nothing to recover (docs/spec/viewers.md)
   if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning || isViewer(tab.kind))
     return Promise.resolve()
-  // a read-only tab never replaces the editing window's newer copy with its own older one
-  // (docs/spec/shell.md, Same file in several windows)
-  if (tab.openElsewhere && !unsavedEdit(tab)) return Promise.resolve()
+  if (tab.openElsewhere && !lostUncopied(tab)) return Promise.resolve()
   return tab.recovery.run(() => persistRecovery(tab))
 }
+
+/**
+ * The copy is the editing window's (docs/spec/shell.md, Same file in several windows): another
+ * writes it only until it holds what was unsaved there as it lost the right to edit.
+ */
+const lostUncopied = (tab: Tab): boolean =>
+  tab.lostRev !== undefined && unsavedEdit(tab) && (tab.copy?.rev ?? -1) < tab.lostRev
 
 /** The tab has an edit its last recovery copy does not hold. */
 export const unsavedEdit = (tab: Tab): boolean => tab.dirty && tab.editRev !== tab.copy?.rev

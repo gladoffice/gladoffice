@@ -227,9 +227,14 @@ it('a tab that loses the lock writes its unsaved edit to its recovery copy', asy
   await vi.waitFor(() => expect(f.autosave.put).toHaveBeenCalledTimes(1))
   expect(tab.openElsewhere).toBe(true)
   expect(tab.dirty).toBe(true)
+  // the copy is the other window's from now on
+  await vi.waitFor(() => expect(tab.copy).toBeDefined())
+  context.onDirty(true)
+  await workspace.autosave(tab)
+  expect(f.autosave.put).toHaveBeenCalledTimes(1)
 })
 
-it('a read-only tab writes no recovery copy without an edit of its own', async () => {
+it('a read-only tab writes no recovery copy, not even of an edit made in it', async () => {
   otherWindow(manager, 'report')
   const tab = workspace.createTab('code', file(), {
     id: 't1',
@@ -246,8 +251,13 @@ it('a read-only tab writes no recovery copy without an edit of its own', async (
   // hiding or reloading the page writes nothing over the other window's newer copy
   await workspace.autosave(tab)
   expect(f.autosave.put).not.toHaveBeenCalled()
-  // an edit made here (an editor without a read-only mode) is kept
+  // an editor without a read-only mode takes one
   context.onDirty(true)
+  await workspace.autosave(tab)
+  expect(f.autosave.put).not.toHaveBeenCalled()
+  // Edit here gives the right to write it
+  locks.takeOver(tab)
+  await settle()
   await workspace.autosave(tab)
   expect(f.autosave.put).toHaveBeenCalledTimes(1)
 })
