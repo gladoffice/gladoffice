@@ -123,6 +123,13 @@ export function guardedText(key: string, emit: (text: string) => void) {
   }
 }
 
+/**
+ * How long an answer that has begun may send nothing. A model that thinks sends events or
+ * comments, and one that sends a tool call whole is silent for a minute or two. Before the
+ * first byte there is no limit: a local model may read a long request for longer.
+ */
+const STALL_MS = 5 * 60_000
+
 /** The reader owns its lock, including mocked bodies that ignore fetch abort. */
 async function readBody(
   response: Response,
@@ -137,6 +144,8 @@ async function readBody(
   signal?.addEventListener('abort', cancel, { once: true })
   const decoder = new TextDecoder('utf-8', { fatal: true })
   let total = 0
+  let stalled = false
+  let stall: ReturnType<typeof setTimeout> | undefined
   try {
     checkAbort(signal)
     while (true) {
@@ -148,6 +157,12 @@ async function readBody(
         throw connectionLost()
       }
       checkAbort(signal)
+      if (stalled) throw connectionLost()
+      clearTimeout(stall)
+      stall = setTimeout(() => {
+        stalled = true
+        cancel()
+      }, STALL_MS)
       if (next.done) {
         consume(decoder.decode())
         return
@@ -163,6 +178,7 @@ async function readBody(
     // Reader failures and callback exceptions may contain provider data.
     throw invalid()
   } finally {
+    clearTimeout(stall)
     signal?.removeEventListener('abort', cancel)
     cancel()
     reader.releaseLock()

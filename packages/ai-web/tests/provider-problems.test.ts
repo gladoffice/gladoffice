@@ -135,6 +135,39 @@ describe('provider failures are classified by status and body', () => {
     ).catch((e: unknown) => e)
     expect(error).toMatchObject({ kind: 'network', problem: 'connection-lost' })
   })
+  it('an answer that stops arriving in the middle is a lost connection, one not begun is waited for', async () => {
+    vi.useFakeTimers()
+    try {
+      let send!: (text: string) => void
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          send = (text) => controller.enqueue(new TextEncoder().encode(text))
+        },
+      })
+      const texts: string[] = []
+      const ended = vi.fn()
+      void readProviderStream(
+        custom,
+        new Response(body, { headers: { 'content-type': 'text/event-stream' } }),
+        (text) => texts.push(text),
+      ).catch(ended)
+      await vi.advanceTimersByTimeAsync(20 * 60_000)
+      send('data: {"choices":[{"index":0,"delta":{"content":"Hi"}}]}\n\n')
+      await vi.advanceTimersByTimeAsync(4 * 60_000)
+      // a comment keeps the connection alive
+      send(': still working\n\n')
+      await vi.advanceTimersByTimeAsync(4 * 60_000)
+      expect(texts).toEqual(['Hi'])
+      expect(ended).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(ended.mock.calls[0]?.[0]).toMatchObject({
+        kind: 'network',
+        problem: 'connection-lost',
+      })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
   it('each problem has a localized text', async () => {
     expect(await providerProblemText('not-found')).toBe(en.problem_notFound)
     expect(await providerProblemText('unreachable', 'en', true)).toBe(en.problem_unreachableDesktop)
