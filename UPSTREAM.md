@@ -17,13 +17,13 @@ The commit above is the clone. The engine packages have moved on since; each has
 | font-metrics | `6f20ab6380`    | 14            |
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
-| pdf2docx     | `6f20ab6380`    | 264           |
-| pptx-engine  | `6f20ab6380`    | 1094          |
+| pdf2docx     | `6f20ab6380`    | 276           |
+| pptx-engine  | `6f20ab6380`    | 1242          |
 | pptx-ops     | `6f20ab6380`    | 78            |
-| pptx-render  | `6f20ab6380`    | 43            |
+| pptx-render  | `6f20ab6380`    | 50            |
 | xlsx-gateway | `6f20ab6380`    | 2888          |
 | xlsx-engine  | `6f20ab6380`    | 7416          |
-| docx-engine  | `6f20ab6380`    | 3883          |
+| docx-engine  | `6f20ab6380`    | 3891          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -187,7 +187,8 @@ that no test misses. A whole engine takes hours.
 
 - `src/hyperlink.ts`, `src/element-action.ts` (`ownCNvPr` exported): an object's link is read from and
   written to its own properties only; the links in its text stay. A zoom's link is on its fallback
-  picture. Tests in `packages/pptx-artboard/tests/script.test.ts` and `zoom.test.ts`.
+  picture. A link on some words is theirs, not their box's. Tests: `tests/run-hyperlink.test.ts`, and
+  `script.test.ts` and `zoom.test.ts` in `packages/pptx-artboard/tests/`.
 - `src/chartex-build.ts` shares title XML and writes unlabelled observations. `src/index.ts`
   gives those observations workbook rows and keeps linked ends in their runs during replacement.
   Tests in `packages/pptx-ops/tests/glad/ops.test.ts`.
@@ -249,7 +250,8 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
   `tests/glad/replacement-patterns.test.ts`.
 - `src/generate.ts`: `show="false"` hides a slide. Test: `tests/glad/hidden-slide.test.ts`.
 - `src/animation.ts`: a deleted chart takes its `p:bldGraphic` along. Test:
-  `tests/glad/animation-chart-build.test.ts`.
+  `tests/glad/animation-chart-build.test.ts`. Deleting the last animated shape keeps a sound that
+  plays on its own. Test: `tests/animation-prune-bounded.test.ts`.
 - `src/chart.ts`: what a series and a label carry beyond upstream's model (`src/glad/chart-style.ts`),
   and the legend of flat horizontal bars, reversed only beside the plot. Tests:
   `tests/chart-series-legend.test.ts`, where upstream reverses it everywhere, and

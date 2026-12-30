@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Run-level hyperlinks: parse-time rId resolution + hlink styling, rels allocation
  * for links set in-session, patch-path <a:hlinkClick> surgery, and live lookup for the show.
