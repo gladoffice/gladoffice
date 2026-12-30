@@ -27,6 +27,7 @@ vi.mock('../src/prefetch', () => ({
 }))
 
 type Shell = typeof import('../src/lib/workspace.svelte')
+let storage: MemoryStorage
 let platform: Platform
 let shell: Shell
 
@@ -53,8 +54,12 @@ async function crash(): Promise<void> {
   await start()
 }
 /** A new document; `made` answers each capture, `began` tells when each was asked for. */
-async function newDocument(kind: EditorKind, made: (text: string) => Promise<string>) {
-  const tab = shell.createTab(kind)
+async function newDocument(
+  kind: EditorKind,
+  made: (text: string) => Promise<string>,
+  opened?: OfficeFile,
+) {
+  const tab = shell.createTab(kind, opened)
   const began: number[] = []
   let context!: EditorContext
   let text = ''
@@ -94,7 +99,8 @@ beforeEach(async () => {
   )
   vi.stubGlobal('requestAnimationFrame', (run: () => void) => setTimeout(run, 0))
   const { createPlatform } = await import('@gladoffice/platform/platform')
-  platform = createPlatform({ storage: new MemoryStorage(), pickers: () => ({}) })
+  storage = new MemoryStorage()
+  platform = createPlatform({ storage, pickers: () => ({}) })
   f.platform = platform
   await start()
 })
@@ -146,6 +152,27 @@ it('a new document whose only copy is older than its first edit is named too', a
   await step(5000)
   await crash()
   expect(said()).toEqual(['openedWithoutChanges Untitled docs'])
+})
+
+it('an opened file edited and lost before its first copy is named too, and stays as it was', async () => {
+  const report: OfficeFile = {
+    id: 'report',
+    name: 'Report.docx',
+    bytes: Uint8Array.from([1]),
+    mimeType: 'application/octet-stream',
+    lastModified: 1,
+  }
+  await storage.write([
+    { store: 'files', key: 'report', value: { id: 'report', file: report, accessedAt: 1 } },
+  ])
+  const { edit } = await newDocument('docs', never, report)
+  // the session stored as it opened does not know of the edit
+  await step(1000)
+  edit('lost')
+  await step(1000)
+  await crash()
+  expect(shell.workspace.tabs.map((tab) => tab.file?.bytes)).toEqual([report.bytes])
+  expect(said()).toEqual(['openedWithoutChanges Report.docx'])
 })
 
 it('typing for a minute into a new document makes four copies: only the first one comes sooner', async () => {

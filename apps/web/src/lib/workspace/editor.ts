@@ -133,10 +133,10 @@ function receive(tab: Tab, data: EditorToShell): void {
     if (rev > tab.editRev) {
       // its save and recovery code, while the host still has it (shell.md, Idle preload)
       void prefetchEditor(tab.kind, 'work')
-      const first = !tab.file && !tab.dirty
+      const first = !tab.dirty
       tab.editRev = rev
       tab.untouched = false
-      // the session names a new document from its first edit on, also if no copy of it comes
+      // the session knows of its edits from the first one on, also if no copy of them comes
       if (first) scheduleSession(true)
       // an edit is input, even from a frame whose keys the shell cannot see
       noteInput()

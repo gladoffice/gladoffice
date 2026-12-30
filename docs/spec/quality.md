@@ -2424,8 +2424,10 @@ drafts of its own.
   edited one after another each have theirs (`new documents edited one after another each have a
 copy within 4 seconds, while the typing goes on`, `typing for a minute into a new document makes
 four copies: only the first one comes sooner`: three before, whatever its size). The stored
-  session names it from its first edit on. If the page goes before a copy with an edit is stored,
-  the document comes back as a tab of its name, empty or as it began, and the notice says that it
+  session names it from its first edit on, and marks an opened file as edited from then on too: lost
+  before its first copy, it shows its file with the same notice (`an opened file edited and lost
+before its first copy is named too, and stays as it was`). If the page goes before a copy with an edit is stored,
+  a new document comes back as a tab of its name, empty or as it began, and the notice says that it
   was opened without the latest changes (`a new document whose copy was not ready comes back after
 a crash as an empty tab of its name, and is named`, `a new document whose only copy is older than
 its first edit is named too`, `apps/web/tests/workspace-new-document.test.ts`). By design a crash
