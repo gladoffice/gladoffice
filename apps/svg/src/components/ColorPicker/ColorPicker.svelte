@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script module lang="ts">
-  import { tick } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import { on } from 'svelte/events'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
 
@@ -51,6 +51,7 @@
     several = false,
     command,
     onChange,
+    onOpen,
   }: {
     paint: Paint
     label: string
@@ -72,6 +73,8 @@
     /** the selected layers' paints differ: shown as Mixed, with no colour to edit */
     mixed?: boolean
     onChange(paint: Paint, mergeKey: string): void
+    /** told as the popover opens, and as it closes or goes with its panel */
+    onOpen?(open: boolean): void
   } = $props()
 
   let open = $state(false)
@@ -116,6 +119,12 @@
   $effect(() => {
     if (!open) return
     return onPressOutside(() => root, close, { capture: false })
+  })
+  $effect(() => {
+    if (!open || !onOpen) return
+    const tell = onOpen
+    untrack(() => tell(true))
+    return () => tell(false)
   })
 
   // The popover stays inside the window and the panel (docs/spec/svg-editor.md, Colour

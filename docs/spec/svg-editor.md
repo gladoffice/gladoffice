@@ -1164,6 +1164,25 @@ opening`).
   angle sets the gradient's line (`from`, `to`, the model is unchanged) through the
   centre of the shape's own box, as long as the box's extent in that direction; without
   a box (the artboard background) it turns the current line about its middle.
+- **Gradient handles:** while the Fill picker of one selected layer is open and its fill is a
+  gradient, the gradient's own points show on the canvas, over the layer's other handles: a
+  linear gradient's start (`from`) and end (`to`) with the line between them, a radial one's
+  centre and a point of its circle, which sets the radius, with the circle. They are shown
+  only then, because the centre handle sits where a press moves the shape. They are points of
+  the shape's own coordinates, so they turn and scale with it. A drag moves the point by the
+  pointer's move (a press alone changes nothing), is one undo step and leaves the picker
+  open; its Angle, Center and Radius fields follow. The radius handle stays where it was let
+  go, and a drag leaves at least 0.1 px of radius; the centre takes the highlight
+  (`focal`) along. Hit targets are those of the other handles (24 px, 44 px with a coarse
+  pointer), and a second finger starts nothing (Look). They are the picker's fields in another
+  form, so the keyboard uses the fields, and the AI, CLI and MCP `setStyle`'s paint. Not in
+  this version: the stops and the highlight on the canvas, the stroke's gradient, a snap of
+  the angle. Tests (`components/CanvasStage/GradientHandles.test.ts`): `a linear gradient's
+start and end are dragged on the canvas as one undo step`, `a radial gradient's centre and
+radius are dragged on the canvas`, `the gradient handles follow a turned and scaled shape`,
+  `the gradient handles show only while the Fill picker is open`; E2E
+  (`svg-handles.spec.ts`): `a gradient's end is dragged on the canvas and the picker stays
+open`.
 - **Gradient stops:** **+ Stop** adds a stop at 50 % in the current colour and selects it,
   so the Stop field and the colour controls then edit the new stop; **Remove** takes the
   selected stop away while more than two are left.

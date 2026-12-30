@@ -440,6 +440,17 @@
           />
         {/if}
       {/if}
+      <!-- above every other handle of the layer: its Fill picker is open (Gradient handles) -->
+      {#if editor.view.fillPickerOpen && handleKit.component}
+        {@const GradientHandles = handleKit.component.GradientHandles}
+        <GradientHandles
+          project={displayProject}
+          {zoom}
+          {coarse}
+          spacePressed={interaction.spacePressed}
+          toProjectPoint={interaction.toProjectPoint}
+        />
+      {/if}
       {#if interaction.snapGuides.length > 0}
         <SnapGuides guides={interaction.snapGuides} />
       {/if}

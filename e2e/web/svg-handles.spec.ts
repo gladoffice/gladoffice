@@ -171,6 +171,27 @@ test('a double-click with the Pen adds its point and closes the shape', async ({
   expect(await path.getAttribute('d')).toMatch(/z\s*$/i)
 })
 
+test("a gradient's end is dragged on the canvas and the picker stays open", async ({ page }) => {
+  const root = await newDrawing(page)
+  await root.locator('[data-command="svg.tool.rect"]').click()
+  await drag(page, await at(root, [0.3, 0.3]), await at(root, [0.6, 0.6]))
+  await expect(root.locator('.artboard [data-node-type="rect"]')).toHaveCount(1)
+  const picker = root.locator('[data-command="svg.paint.fill"]')
+  await picker.click()
+  await root
+    .locator('.color-popover')
+    .getByRole('button', { name: 'Gradient', exact: true })
+    .click()
+  const handle = root.locator('.gradient-handle[data-gradient-handle="to"]')
+  await expect(handle).toBeVisible()
+  const gradient = root.locator('.artboard linearGradient')
+  await expect(gradient).toHaveCount(1)
+  const before = Number(await gradient.getAttribute('y2'))
+  await dragBy(page, handle, 0, 40)
+  await expect.poll(async () => Number(await gradient.getAttribute('y2'))).toBeGreaterThan(before)
+  await expect(picker).toHaveAttribute('aria-expanded', 'true')
+})
+
 test('a Basic shape is inserted and its yellow handle changes it, also when pressed beside the diamond', async ({
   page,
 }) => {

@@ -411,6 +411,8 @@ class TimelineState {
 class ViewState {
   /** View › Show bones: the canvas bone overlay (on by default). */
   showBones = $state(true)
+  /** Properties' Fill picker is open: a gradient fill has its handles on the canvas. */
+  fillPickerOpen = $state(false)
 
   setShowBones(show: boolean): void {
     this.showBones = show
