@@ -116,30 +116,41 @@ const LET_OR_LAMBDA = /(?<![\p{L}\p{N}_])(LET|LAMBDA)\s*\(/iu
 const LET_TOKENS =
   /"[^"]*"|'(?:[^']|'')*'|\[(?:'[^]|[^[\]']|\[(?:'[^]|[^\]'])*\])*\]|[(){},]|(?<=([(,]?)\s*)([\p{L}_\\][\p{L}\p{M}\p{N}_.\\]*)(?=\s*([,(]?))/gu
 
-/** The names a `LET` or `LAMBDA` of the formula gives, in lower case: one may be spelled like a
- *  table. Such a name is the whole of an argument, in a `LET` of every second one. */
-function variablesOf(formula: string): Set<string> {
-  const variables = new Set<string>()
-  if (!LET_OR_LAMBDA.test(formula)) return variables
-  const calls = [{ name: '', at: 0 }]
+/** The calls of `LET` and `LAMBDA` in the formula, with the names each gives, in lower case: one may
+ *  be spelled like a table. Such a name is the whole of an argument, in a `LET` of every second one. */
+function variablesOf(formula: string) {
+  const found: { name: string; at: number; from: number; to: number; names: Set<string> }[] = []
+  if (!LET_OR_LAMBDA.test(formula)) return found
+  const open = (name: string, from: number) => ({
+    name,
+    at: 0,
+    from,
+    to: Infinity,
+    names: new Set<string>(),
+  })
+  const calls = [open('', 0)]
   let called = ''
-  for (const [text, before, name, after] of formula.matchAll(LET_TOKENS)) {
+  for (const { 0: text, 1: before, 2: name, 3: after, index } of formula.matchAll(LET_TOKENS)) {
     const call = calls.at(-1)!
-    if (text === '(' || text === '{') calls.push({ name: called, at: 0 })
-    else if ((text === ')' || text === '}') && calls.length > 1) calls.pop()
+    if (text === '(' || text === '{') {
+      calls.push(open(called, index))
+      found.push(calls.at(-1)!)
+    } else if ((text === ')' || text === '}') && calls.length > 1) calls.pop()!.to = index
     else if (text === ',') call.at += 1
     else if (name && before && after === ',')
       if (call.name === 'LAMBDA' || (call.name === 'LET' && call.at % 2 === 0))
-        variables.add(name.toLowerCase())
+        call.names.add(name.toLowerCase())
     called = name && after === '(' ? name.toUpperCase().replace(/^_XLFN\./, '') : ''
   }
-  return variables
+  return found
 }
 /** The formula with `Items[]` for a table's name alone. */
 export function withBrackets(formula: string, isTable: (name: string) => boolean): string {
-  const variables = variablesOf(formula)
-  return formula.replace(BARE_NAME, (match, name?: string) =>
-    name && isTable(name) && !variables.has(name.toLowerCase()) ? `${name}[]` : match,
+  const calls = variablesOf(formula)
+  const isVariable = (name: string, index: number) =>
+    calls.some(({ from, to, names }) => from < index && index < to && names.has(name))
+  return formula.replace(BARE_NAME, (match, name: string | undefined, index: number) =>
+    name && isTable(name) && !isVariable(name.toLowerCase(), index) ? `${name}[]` : match,
   )
 }
 

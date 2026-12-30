@@ -112,7 +112,7 @@ describe('a copy for .xls', () => {
       'Sales[#Totals]',
       'Sales[Gone]',
       'Other[Amount]',
-      'COLUMNS(Sales)',
+      'COLUMNS(Sales)+LET(Sales,2,Sales)',
     ]
     const row = (r: number) =>
       `<row r="${r}">${formulas.map((f, i) => `<c r="${'EFGHIJKL'[i]}${r}"><f>${f}</f></c>`).join('')}</row>`
@@ -133,7 +133,7 @@ describe('a copy for .xls', () => {
       '#REF!',
       '#REF!',
       'Other[Amount]',
-      'COLUMNS($A$2:$C$3)',
+      'COLUMNS($A$2:$C$3)+LET(Sales,2,Sales)',
     ])
     expect(await read('xl/worksheets/sheet2.xml')).toContain(
       '<f>SUM(Data!$B$2:$B$3)&amp;"Sales[Amount]"</f>',
