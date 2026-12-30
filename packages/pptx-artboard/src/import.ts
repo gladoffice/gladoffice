@@ -60,6 +60,7 @@ import {
   readFontEmbedding,
   type EmbeddedFont,
 } from './embedded-fonts'
+import type { FileEffects } from './file-effects'
 import { readTheme } from './theme'
 import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
 import {
@@ -239,7 +240,8 @@ async function importDeck(
   // the parse, too, gives the page back after each slide (presentation.md, Opening PowerPoint files)
   const parsed = () => (opts.parsed?.(), yieldToMain())
   const opened = await openPptx(bytes, parsed, true)
-  const source: PptxSource = { pages: {} }
+  const effects: FileEffects = { known: {}, told: {} }
+  const source: PptxSource = { pages: {}, effects }
   const { deck, archive } = opened
   // PowerPoint 365 3D models: their reader loads only for a deck with a GLB part, so the
   // deck's code in Slides' first open holds none of it (scene3d-embed.md, Budgets)
@@ -288,6 +290,7 @@ async function importDeck(
       media: archive.entries,
       tableStyles: tableStyleContext(archive, slide.path),
       bySpid: new Map(),
+      effects,
       childSpids: new Map(),
       links: new Map(getSlideLinks(opened, index).map((l) => [l.elementId, l.target])),
       frames,

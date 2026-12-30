@@ -240,7 +240,8 @@ export function writtenAs(a: ElementAnimation, size: Size): Written | null {
   const preset = path && motionPathPresetOf(Number(path[1]))
   if (preset && a.effect === 'path' && a.path === pagePath(preset.path, size))
     return { effect: 'motionPath', motionPath: preset.path, pathPreset: preset.id }
-  const kept = a.pptxPreset && presetOf(a.pptxPreset)
+  const key = a.pptxPreset?.split('#')[0]
+  const kept = key && presetOf(key)
   if (kept && stillSays(kept, a)) {
     const variant = variantOf(kept.kind, a, kept)
     if (variant) return { effect: kept.kind, ...variant }

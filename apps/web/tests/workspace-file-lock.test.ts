@@ -416,3 +416,52 @@ it('without Web Locks every tab stays editable', async () => {
   expect(tab.openElsewhere).toBe(false)
   expect(await workspace.saveTab(tab)).toBe(true)
 })
+
+it('editing that goes, comes back and goes again leaves each time a copy of what was typed since', async () => {
+  const tab = workspace.createTab('code', file())
+  const { context } = await mount(tab, async () => file())
+  await sync()
+  for (const copies of [1, 2]) {
+    context.onDirty(true)
+    otherWindow(manager, 'report', true)
+    await vi.waitFor(() => expect(f.autosave.put).toHaveBeenCalledTimes(copies))
+    await tab.recovery.pause()
+    tab.recovery.resume()
+    locks.takeOver(tab)
+    await settle()
+    expect(tab.openElsewhere).toBe(false)
+  }
+  // nothing typed since: the copy there is, or the other window's, stays
+  otherWindow(manager, 'report', true)
+  await settle()
+  await workspace.autosave(tab)
+  expect(f.autosave.put).toHaveBeenCalledTimes(2)
+})
+
+it('a copy that fails as editing goes is made at the next chance, and only once', async () => {
+  const tab = workspace.createTab('code', file())
+  const { context } = await mount(tab)
+  await sync()
+  context.onDirty(true)
+  f.autosave.put.mockRejectedValueOnce(new Error('storage'))
+  otherWindow(manager, 'report', true)
+  await vi.waitFor(() => expect(f.autosave.put).toHaveBeenCalledTimes(1))
+  await settle()
+  await workspace.autosave(tab)
+  expect(f.autosave.put).toHaveBeenCalledTimes(2)
+  await workspace.autosave(tab)
+  expect(f.autosave.put).toHaveBeenCalledTimes(2)
+})
+
+it('a read-only tab closed with its changes discarded leaves the editing window’s copy', async () => {
+  const tab = workspace.createTab('code', file())
+  const { context } = await mount(tab)
+  await sync()
+  context.onDirty(true)
+  otherWindow(manager, 'report', true)
+  await vi.waitFor(() => expect(tab.copy).toBeDefined())
+  f.autosave.remove.mockClear()
+  await workspace.closeTab(tab)
+  expect(tab.closed).toBe(true)
+  expect(f.autosave.remove).not.toHaveBeenCalled()
+})

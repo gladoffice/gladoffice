@@ -83,3 +83,27 @@ it('Edit here keeps the Read mode the user chose', async () => {
   flushSync()
   expect([controller.readMode, controller.editor.isEditable]).toEqual([true, false])
 })
+
+it('a file loaded again while another window edits it is shown, and edited after Edit here', async () => {
+  const { controller } = await fixture()
+  const { editor } = controller
+  const load = async (words: string) => {
+    const docxBytes = await buildDocx({ bodyXml: BODY.replace('First line', () => words) })
+    const parsed = await parseDocx(docxBytes)
+    await controller.initializeDocument({ file: { id: 's', name: 's.docx' }, docxBytes, parsed })
+    flushSync()
+  }
+  await load('One')
+  controller.setLockedElsewhere(true)
+  await load('Two')
+  editor.commands.insertContentAt(1, 'Late ')
+  expect(editor.getText()).toContain('Two')
+  expect(editor.getText()).not.toContain('Late')
+  controller.setLockedElsewhere(false)
+  flushSync()
+  editor.commands.insertContentAt(1, 'Now ')
+  expect(editor.getText()).toContain('Now Two')
+  editor.commands.undo()
+  expect(editor.getText()).not.toContain('Now')
+  expect(editor.getText()).toContain('Two')
+})
