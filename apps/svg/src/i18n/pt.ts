@@ -676,6 +676,10 @@ export default {
   'bones.treeLabel': 'Árvore de ossos',
   'bones.empty':
     'Nenhum osso ainda. No modo Design, escolha a ferramenta Osso (B) e arraste de uma articulação até a ponta.',
+  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRigHint':
+    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
+  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
   'bones.kind': 'Osso',
   'bones.section': 'Osso',
   'bones.name': 'Nome do osso',

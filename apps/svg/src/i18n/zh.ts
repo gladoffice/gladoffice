@@ -618,6 +618,10 @@ export default {
   'bones.poseNotSaved': '自动关键帧已关闭：此姿势不会保存。',
   'bones.treeLabel': '骨骼树',
   'bones.empty': '还没有骨骼。在设计模式下，选择骨骼工具（B），从关节拖到末端。',
+  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRigHint':
+    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
+  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
   'bones.kind': '骨骼',
   'bones.section': '骨骼',
   'bones.name': '骨骼名称',

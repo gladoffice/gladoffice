@@ -644,6 +644,10 @@ export default {
   'bones.poseNotSaved': 'الإطار الرئيسي التلقائي معطّل: لا يتم حفظ هذه الوضعية.',
   'bones.treeLabel': 'شجرة العظام',
   'bones.empty': 'لا توجد عظام بعد. في وضع التصميم، اختر أداة العظمة (B) واسحب من مفصل إلى طرف.',
+  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRigHint':
+    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
+  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
   'bones.kind': 'عظمة',
   'bones.section': 'عظمة',
   'bones.name': 'اسم العظمة',

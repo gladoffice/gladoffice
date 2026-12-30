@@ -104,4 +104,5 @@ The first released version (Alpha): the project model in `<metadata><gladoffice:
 out for git, with its `info`, the common metadata ([README.md](README.md), Common metadata),
 also carried in the markup as Dublin Core RDF, as
 [docs/spec/svg-editor.md](../spec/svg-editor.md), File format, describes it. Minor 1 adds the
-gallery `shape` layer, minor 2 (2026-12-24) a layer's `origin` (Source coordinates there).
+gallery `shape` layer, minor 2 (2026-12-24) a layer's `origin` (Source coordinates there),
+minor 3 (2026-12-30) a bone's `scaleX` track ([svg-bones.md](../spec/svg-bones.md), Stretch).

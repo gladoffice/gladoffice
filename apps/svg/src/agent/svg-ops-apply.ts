@@ -2,7 +2,15 @@
 // SVG op catalog, part 2 (svg-ops.ts): finding layers, bones and paints, and the pure
 // `project -> project` step of every op (APPLY).
 import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
-import { ikBoneIds, IK_PROPERTIES, ikKeyBoneId, validIk } from '../bones/pose'
+import {
+  BONE_PROPERTIES,
+  ikBoneIds,
+  IK_PROPERTIES,
+  ikKeyBoneId,
+  isBoneProperty,
+  MIN_STRETCH,
+  validIk,
+} from '../bones/pose'
 import { arePathDataCompatible } from '../engine/interpolate'
 import { parsePathData } from '../engine/path'
 import type { AnchorRef } from '../engine/path-edit'
@@ -71,7 +79,7 @@ import { BOOLEAN_MODES, booleanShapes, type Clipper } from './boolean'
 import { breakPathOp, joinPathOp, offsetPaths, reversePathsOp, simplifyPathsOp } from './path-ops'
 import { OFFSET_JOINS, type OffsetJoin } from '../engine/path-ops'
 import { shapeFromOp, updateShape, type ShapeKit } from './shape-ops'
-import { BONE_PROPERTIES, type SvgOpName } from './svg-ops-catalog'
+import type { SvgOpName } from './svg-ops-catalog'
 import { setInfo } from './info-op'
 import { traceImageOp, type Traced } from './trace-op'
 import { importedOp, type Imported } from './lottie-op'
@@ -372,8 +380,7 @@ function keyTarget(project: Project, op: Fields): TrackTarget {
     // both: keep the bone when it can take the property; neither: name a layer
     const boneFits =
       bone !== undefined &&
-      (BONE_PROPERTIES.includes(op.property as AnimatableProperty) ||
-        IK_PROPERTIES.has(op.property as string))
+      (isBoneProperty(op.property as string) || IK_PROPERTIES.has(op.property as string))
     const target = boneFits ? { bone } : { node: node ?? project.rootIds[0] ?? 'layer' }
     throw new OpError(`give either node or bone (one of them).${tryOp(keyOpExample(op, target))}`)
   }
@@ -388,9 +395,9 @@ function keyTarget(project: Project, op: Fields): TrackTarget {
   }
   if (bone !== undefined) {
     boneOf(project, bone)
-    if (!BONE_PROPERTIES.includes(op.property as AnimatableProperty))
+    if (!isBoneProperty(op.property as string))
       throw new OpError(
-        `a bone animates x, y and rotation only, not ${String(op.property)}; to change a part, key its layer.${boneKeyExample(project, op, bone)}`,
+        `a bone animates x, y, rotation and scaleX (its stretch) only, not ${String(op.property)}; to change a part, key its layer.${boneKeyExample(project, op, bone)}`,
       )
     return { boneId: bone }
   }
@@ -429,6 +436,8 @@ function keyValue(
     return value
   }
   if (typeof value !== 'number') throw new OpError(`${property} keys take a number`)
+  if (property === 'scaleX' && typeof target !== 'string' && value < MIN_STRETCH)
+    throw new OpError(`a bone's scaleX keys are at least ${MIN_STRETCH} (1: not stretched)`)
   if (property === 'opacity' && (value < 0 || value > 1))
     throw new OpError('opacity keys are between 0 and 1')
   if (property === 'strokeWidth' && value < 0) throw new OpError('strokeWidth keys are 0 or more')

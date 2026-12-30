@@ -7,8 +7,9 @@
  * is cut (its length stated) unless the layer is asked for by id.
  */
 import { didYouMean } from '@gladoffice/platform/op-catalog'
-import { orderedBoneIds, poseAt, validIk } from '../bones/pose'
+import { orderedBoneIds, poseAt, stretchOf, validIk } from '../bones/pose'
 import { displayProjectAt } from '../engine/apply'
+import { autoRigNames } from '../library/auto-rig'
 import { motionsFor } from '../library/motion'
 import { isPartialEllipse } from '../model/arc'
 import { CHECKS_LISTED, checkAnimation, easingOp } from './animation-check'
@@ -283,12 +284,16 @@ function subtree(project: Project, ids: NodeId[]): Set<NodeId> {
 }
 
 /**
- * The next step of a half-made rig (svg-bones.md, Checks for agents): bones with no part
+ * The next step of a half-made rig (svg-bones.md, Checks for agents): layers named for the
+ * standard rig, bones with no part
  * attached, or IK whose targets have no keys. Null otherwise.
  */
 function rigHint(project: Project): string | null {
   const bones = orderedBoneIds(project)
-  if (bones.length === 0) return null
+  if (bones.length === 0)
+    return autoRigNames(project).missing.length === 0
+      ? 'the layers are named for the standard rig: {"op":"autoRig"} makes its bones and IK, then applyMotion walks it'
+      : null
   if (!Object.values(project.nodes).some((node) => node.boneId)) {
     const layer = project.rootIds.find((id) => project.nodes[id]) ?? 'layer'
     const bone = bones.find((id) => project.bones![id]!.length > 0) ?? bones[0]
@@ -361,6 +366,7 @@ export function describeSvgObject(project: Project, options: DescribeOptions = {
     const boneOut = (id: string): Json => {
       const bone = bones[id]!
       const local = pose?.[id] ?? bone
+      const stretch = stretchOf(pose?.[id])
       const children = order.filter((child) => bones[child]!.parentId === id)
       return {
         id,
@@ -368,6 +374,7 @@ export function describeSvgObject(project: Project, options: DescribeOptions = {
         x: r(local.x),
         y: r(local.y),
         ...(local.rotation ? { rotation: r(local.rotation) } : {}),
+        ...(stretch === 1 ? {} : { scaleX: r(stretch) }),
         ...(bone.length ? { length: r(bone.length) } : {}),
         ...(children.length ? { children: children.map(boneOut) } : {}),
       }

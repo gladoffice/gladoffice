@@ -11,6 +11,7 @@ import {
   ikKeyBoneId,
   poseAt,
   setupPose,
+  stretchedMatrices,
   validIk,
 } from '../bones/pose'
 import type { Pose } from '../bones/types'
@@ -689,9 +690,10 @@ export function applyMotion(
     // the root's rotation is never written (turned leaves it out), so it plays as the base's
     if (c.root) pose[c.root] = { ...pose[c.root], rotation: base[c.root].rotation }
     const world = boneWorldMatrices(project, pose)
+    const stretched = stretchedMatrices(world, pose)
     for (const constraint of written) {
       const last = constraint.boneIds.at(-1)!
-      let tip = applyMatrix(world.get(last)!, { x: c.bones[last].length, y: 0 })
+      let tip = applyMatrix(stretched.get(last)!, { x: c.bones[last].length, y: 0 })
       if (isLeg(constraint) && takes(constraint)) {
         let motionTip = tipAt(i, last, corrections)
         // a mask without the root: the leg moves from its hip where the body stands, not with
@@ -708,7 +710,9 @@ export function applyMotion(
           : { x: lerp(baseTip.x, motionTip.x, w), y: lerp(baseTip.y, motionTip.y, w) }
       }
       const parent = c.bones[constraint.targetId].parentId
-      const local = parent ? applyMatrix(invertMatrix(world.get(parent)!) ?? IDENTITY, tip) : tip
+      const local = parent
+        ? applyMatrix(invertMatrix(stretched.get(parent)!) ?? IDENTITY, tip)
+        : tip
       pose[constraint.targetId] = { ...pose[constraint.targetId], x: local.x, y: local.y }
     }
     return { base, pose, world, baseWorld }

@@ -3,7 +3,14 @@
 // sampler (docs/spec/svg-bones.md, Onion skin and motion paths). Pure: no DOM, no Svelte.
 // Each cache holds the latest document version only (the project object, which every edit
 // replaces): the undo history keeps old versions, never their samples.
-import { boneWorldMatrices, cachedPoseAt, ikBoneIds, poseCache, validIk } from '../bones/pose'
+import {
+  boneWorldMatrices,
+  cachedPoseAt,
+  ikBoneIds,
+  poseCache,
+  stretchedMatrices,
+  validIk,
+} from '../bones/pose'
 import { displayProjectAt } from '../engine/apply'
 import { applyMatrix, getNodeOwnBBox, getNodeWorldMatrix, parentIndex } from '../model/geometry'
 import type { AnimatableProperty, BoneId, NodeId, Project, Vec2 } from '../model/types'
@@ -146,7 +153,8 @@ function keyTimes(project: Project, nodes: Set<NodeId>, bones: Set<BoneId>): num
 }
 
 function boneTip(project: Project, id: BoneId, time: number): Vec2 | null {
-  const matrix = boneWorldMatrices(project, cachedPoseAt(project, time)).get(id)
+  const pose = cachedPoseAt(project, time)
+  const matrix = stretchedMatrices(boneWorldMatrices(project, pose), pose).get(id)
   return matrix ? applyMatrix(matrix, { x: project.bones![id].length, y: 0 }) : null
 }
 

@@ -667,6 +667,10 @@ export default {
   'bones.treeLabel': 'Pohon tulang',
   'bones.empty':
     'Belum ada tulang. Di mode Desain, pilih alat Tulang (B) lalu seret dari sendi ke ujung.',
+  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRigHint':
+    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
+  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
   'bones.kind': 'Tulang',
   'bones.section': 'Tulang',
   'bones.name': 'Nama tulang',

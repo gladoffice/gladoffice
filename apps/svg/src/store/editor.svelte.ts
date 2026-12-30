@@ -2,7 +2,7 @@
 import { getContext, setContext } from 'svelte'
 import { COMPARED, documentEdits } from '@gladoffice/platform/document-edits'
 import { showToast } from '@gladoffice/ui/toast-bus'
-import { boneWorldMatrices, ikBoneIds, poseAt, validIk } from '../bones/pose'
+import { boneWorldMatrices, ikBoneIds, poseAt, stretchedMatrices, validIk } from '../bones/pose'
 import type { Pose, PosePatch } from '../bones/types'
 import { displayProjectAt } from '../engine/apply'
 import type { AnchorRef } from '../engine/path-edit'
@@ -168,6 +168,7 @@ class DocumentState {
       before,
       this.#editor.playback.currentTime,
       this.#editor.timeline.autoKey,
+      this.#editor.mode.mode === 'design' ? null : this.#editor.playback.currentTime,
     )
     const after = effectiveCommand.apply(before)
     if (after === before) {
@@ -645,13 +646,15 @@ export class Editor {
   readonly displayedBones: DisplayedBone[] = $derived.by(() => {
     const project = this.document.project
     if (!project.bones) return []
-    const world = boneWorldMatrices(project, this.displayedPose)
+    const pose = this.displayedPose
+    const world = boneWorldMatrices(project, pose)
+    const stretched = stretchedMatrices(world, pose)
     const targets = new Set(validIk(project).map((constraint) => constraint.targetId))
     const driven = ikBoneIds(project)
     return [...world].map(([id, matrix]) => ({
       id,
       origin: { x: matrix.e, y: matrix.f },
-      tip: applyMatrix(matrix, { x: project.bones![id].length, y: 0 }),
+      tip: applyMatrix(stretched.get(id)!, { x: project.bones![id].length, y: 0 }),
       world: matrix,
       ikTarget: targets.has(id),
       inIk: driven.has(id),

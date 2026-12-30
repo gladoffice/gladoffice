@@ -1,6 +1,15 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { fkPoseAt, ikBoneIds, ikKeyBoneId, ikSettingsAt, setupPose } from '../../bones/pose'
+  import {
+    fkPoseAt,
+    ikBoneIds,
+    ikKeyBoneId,
+    ikSettingsAt,
+    MIN_STRETCH,
+    setupPose,
+    stretchOf,
+    type BoneProperty,
+  } from '../../bones/pose'
   import type { Bone } from '../../model/types'
   import { addIkToBone, editBone, setIkSetting } from '../../store/bone-actions'
   import { RenameBoneCommand, SetIkCommand } from '../../store/bone-commands'
@@ -13,7 +22,7 @@
 
   /**
    * Properties of the selected bone (docs/spec/svg-bones.md, Editing): name, X, Y, rotation
-   * and length; keyframe buttons in Animate mode; Add IK in Design mode; Flip bend in a chain.
+   * and length; in Animate mode keyframe buttons and the stretch (Scale X); Add IK in Design mode; Flip bend in a chain.
    */
   let { bone }: { bone: Bone } = $props()
 
@@ -48,7 +57,7 @@
   }
 
   // the IK mix is keyed on the chain's last bone (svg-bones.md, Model)
-  function keyframe(property: 'x' | 'y' | 'rotation' | 'ikMix'): KeyframeControl {
+  function keyframe(property: BoneProperty | 'ikMix'): KeyframeControl {
     const boneId = property === 'ikMix' && constraint ? ikKeyBoneId(constraint) : bone.id
     const track = project.tracks.find(
       (item) => item.boneId === boneId && item.property === property,
@@ -58,7 +67,12 @@
       animated: (track?.keyframes.length ?? 0) > 0,
       property,
       onSet: () => {
-        const value = property === 'ikMix' ? (settings?.mix ?? 1) : local[property]
+        const value =
+          property === 'ikMix'
+            ? (settings?.mix ?? 1)
+            : property === 'scaleX'
+              ? stretchOf(local)
+              : local[property]
         editor.document.execute(SetKeyframeCommand({ boneId }, property, currentTime, value))
         editor.timeline.revealBone(boneId)
       },
@@ -128,6 +142,18 @@
         onChange={(value, mergeKey) =>
           editBone(editor, bone.id, { length: Math.max(0, value) }, { mergeKey })}
       />
+      {#if !design}
+        <NumericProperty
+          fieldKey="bone-scale-x"
+          label={t('props.scaleX')}
+          value={rounded(stretchOf(local))}
+          step={0.01}
+          min={MIN_STRETCH}
+          suffix="×"
+          keyframe={keyframe('scaleX')}
+          onChange={(value, mergeKey) => editBone(editor, bone.id, { scaleX: value }, { mergeKey })}
+        />
+      {/if}
     </div>
   </section>
 

@@ -26,7 +26,16 @@ import type {
 
 export const IDENTITY: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
 
-const BONE_PROPERTIES = new Set(['x', 'y', 'rotation'])
+/** The properties a bone track animates, beside an IK chain's (`IK_PROPERTIES`). */
+export const BONE_PROPERTIES = ['x', 'y', 'rotation', 'scaleX'] as const
+export type BoneProperty = (typeof BONE_PROPERTIES)[number]
+export const isBoneProperty = (property: string): property is BoneProperty =>
+  (BONE_PROPERTIES as readonly string[]).includes(property)
+
+/** A bone never shrinks to nothing or turns inside out: its matrix stays invertible. */
+export const MIN_STRETCH = 0.01
+export const stretchOf = (local: BoneLocal | undefined): number =>
+  Math.max(MIN_STRETCH, local?.scaleX ?? 1)
 
 /** `translate(x, y) · rotate(rotation)`. */
 export function boneLocalMatrix(local: BoneLocal): Matrix {
@@ -171,8 +180,46 @@ export function setupPose(project: BoneProject): Pose {
   return pose
 }
 
-/** World matrices of every bone, parents first. A bone with a missing parent, or one closing a cycle, is a root. */
+/**
+ * The pose with each bone's `x` as its stretched parent places it: a child keeps its place on
+ * the stretched bone and takes no stretch itself. The same pose when nothing is stretched.
+ */
+export function placedPose(project: BoneProject, pose: Pose): Pose {
+  let placed = pose
+  const bones = project.bones ?? {}
+  for (const id in bones) {
+    const local = pose[id]
+    const parentId = bones[id]!.parentId
+    const stretch = parentId ? stretchOf(pose[parentId]) : 1
+    if (!local || stretch === 1) continue
+    if (placed === pose) placed = { ...pose }
+    placed[id] = { ...local, x: local.x * stretch }
+  }
+  return placed
+}
+
+/**
+ * World matrices of every bone, parents first, without their own stretch
+ * (`stretchedMatrices`). A bone with a missing parent, or one closing a cycle, is a root.
+ */
 export function boneWorldMatrices(project: BoneProject, pose: Pose): Map<BoneId, Matrix> {
+  return chainMatrices(project, placedPose(project, pose))
+}
+
+/** The bones' matrices with each one's own stretch: what its parts and its tip are drawn with. */
+export function stretchedMatrices(worlds: Map<BoneId, Matrix>, pose: Pose): Map<BoneId, Matrix> {
+  let result = worlds
+  for (const [id, matrix] of worlds) {
+    const stretch = stretchOf(pose[id])
+    if (stretch === 1) continue
+    if (result === worlds) result = new Map(worlds)
+    result.set(id, { ...matrix, a: matrix.a * stretch, b: matrix.b * stretch })
+  }
+  return result
+}
+
+/** `boneWorldMatrices` of a pose whose places are worked out already (`placedPose`). */
+export function chainMatrices(project: BoneProject, pose: Pose): Map<BoneId, Matrix> {
   const bones = project.bones ?? {}
   const result = new Map<BoneId, Matrix>()
   const visiting = new Set<BoneId>()
@@ -202,11 +249,12 @@ function solveIk(project: BoneProject, pose: Pose, timeMs: number | null): Pose 
     const { mix, softness, bend } = ikSettingsAt(project, constraint, timeMs)
     if (mix <= 0) continue
     const world = boneWorldMatrices(project, solved)
+    const frames = stretchedMatrices(world, solved)
     const targetWorld = world.get(constraint.targetId)!
     const target = { x: targetWorld.e, y: targetWorld.f }
     const [firstId, secondId] = constraint.boneIds
     const parentId = bones[firstId].parentId
-    const parentWorld = (parentId && world.get(parentId)) || IDENTITY
+    const parentWorld = (parentId && frames.get(parentId)) || IDENTITY
     const first = solved[firstId]
     if (secondId === undefined) {
       solved = {
@@ -222,8 +270,8 @@ function solveIk(project: BoneProject, pose: Pose, timeMs: number | null): Pose 
     const rotations = solveTwoBone(
       parentWorld,
       first,
-      second,
-      bones[secondId].length,
+      { ...second, x: second.x * stretchOf(first) },
+      bones[secondId].length * stretchOf(second),
       target,
       bend,
       softness,
@@ -254,7 +302,7 @@ export function fkPoseAt(project: BoneProject, timeMs: number | null, patch?: Po
   if (timeMs !== null) {
     for (const track of project.tracks) {
       const id = track.boneId
-      if (!id || !bones[id] || !BONE_PROPERTIES.has(track.property) || track.keyframes.length === 0)
+      if (!id || !bones[id] || !isBoneProperty(track.property) || track.keyframes.length === 0)
         continue
       if (track.property === 'rotation' && driven.has(id)) continue
       const value = sampleTrack(track, timeMs)
@@ -280,7 +328,7 @@ export function cachedPoseAt(project: BoneProject, timeMs: number): Pose {
   return poseCache.get(project, timeMs, () => poseAt(project, timeMs))
 }
 
-/** `partMatrix` from bone world matrices already worked out (`now` and the setup ones). */
+/** `partMatrix` from bone matrices already worked out (`now`, stretched, and the setup ones). */
 export function partMatrixWith(
   project: BoneProject,
   nodeId: NodeId,
@@ -304,14 +352,14 @@ export function partMatrixWith(
 
 /**
  * The extra matrix in front of an attached node's own matrix: `P⁻¹ · D · P` with
- * `D = W(pose) · W(setup)⁻¹` and `P` the node's parent group chain. Identity when the node
+ * `D = W(pose) · S(pose) · W(setup)⁻¹` (`S`: the bone's stretch) and `P` the node's parent group chain. Identity when the node
  * is not attached or the bone is in its setup place.
  */
 export function partMatrix(project: BoneProject, nodeId: NodeId, pose: Pose): Matrix {
   return partMatrixWith(
     project,
     nodeId,
-    boneWorldMatrices(project, pose),
+    stretchedMatrices(boneWorldMatrices(project, pose), pose),
     boneWorldMatrices(project, setupPose(project)),
   )
 }
@@ -332,7 +380,8 @@ export function partMatrices(
   if (!project.bones) return result
   const attached = Object.values(project.nodes).filter((node) => node.boneId)
   if (attached.length === 0) return result
-  const now = boneWorldMatrices(project, pose ?? poseAt(project, timeMs, patch))
+  const shown = pose ?? poseAt(project, timeMs, patch)
+  const now = stretchedMatrices(boneWorldMatrices(project, shown), shown)
   const setup = boneWorldMatrices(project, setupPose(project))
   // one index of the groups for every moved part, built on the first one
   let index: Map<NodeId, NodeId> | undefined
@@ -355,7 +404,7 @@ export function nodeChain(project: BoneProject, id: NodeId): NodeId[] {
   return chain
 }
 
-/** Every bone's world matrix in a pose (`now`) and in the setup pose. */
+/** Every bone's matrix in a pose (`now`, stretched) and in the setup pose. */
 export type BoneWorlds = { now: Map<BoneId, Matrix>; setup: Map<BoneId, Matrix> }
 
 /**

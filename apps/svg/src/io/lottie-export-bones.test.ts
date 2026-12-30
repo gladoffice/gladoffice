@@ -3,7 +3,7 @@ import { NO_BACKGROUND } from '../model/background'
 import { describe, expect, it } from 'vitest'
 import { boneAnimation } from '../bones/bake'
 import { partMatrices } from '../bones/pose'
-import { bone, boneTrack, group, makeProject, rect } from '../bones/testing'
+import { bone, boneTrack, group, makeProject, rect, stretchedArm } from '../bones/testing'
 import { sampleProject } from '../engine/sample'
 import { applyMatrix, findParentId, matrixForTransform, multiplyMatrices } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
@@ -207,6 +207,16 @@ function fkProject(): Project {
     ],
   })
 }
+
+it('Lottie stretches a part on a layer of its own below the bone', () => {
+  const project = stretchedArm()
+  const layers = exportedLayers(project)
+  for (const id of ['sleeve', 'cuff', 'glove'])
+    for (let frame = 0; frame <= 30; frame += 1)
+      expect(partError(project, layers, id, (frame * 1000) / 30), `${id} ${frame}`).toBeLessThan(
+        0.2,
+      )
+})
 
 function ikProject(): Project {
   const target = boneTrack('foot', 'x', [

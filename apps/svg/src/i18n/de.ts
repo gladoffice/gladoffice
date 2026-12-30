@@ -684,6 +684,10 @@ export default {
   'bones.treeLabel': 'Knochenhierarchie',
   'bones.empty':
     'Noch keine Knochen. Wählen Sie im Gestaltungsmodus das Knochenwerkzeug (B) und ziehen Sie von einem Gelenk zur Spitze.',
+  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRigHint':
+    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
+  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
   'bones.kind': 'Knochen',
   'bones.section': 'Knochen',
   'bones.name': 'Knochenname',

@@ -82,13 +82,13 @@ describe('SVG file format', () => {
   it('a newer minor whose model cannot be read opens its drawing alone, read-only', () => {
     // a later version's nodes, which this one cannot read
     const text = serializeSvgFile(createDefaultProject())
-      .replace('"schema": 1,', '"schema": 1,\n  "minor": 3,')
+      .replace('"schema": 1,', '"schema": 1,\n  "minor": 9,')
       .replace('"nodes": {', '"nodes": "in a later layout",\n  "laterNodes": {')
     const opened = readSvgFile(text, 'future.svg')
-    expect(opened).toMatchObject({ fromMetadata: false, newer: { schema: 1, minor: 3 } })
+    expect(opened).toMatchObject({ fromMetadata: false, newer: { schema: 1, minor: 9 } })
     expect(opened.newerFormat).toBeUndefined()
     // a minor-0 model that cannot be read stays an ordinary import, editable and writable
-    const broken = readSvgFile(text.replace('  "minor": 3,\n', ''), 'broken.svg')
+    const broken = readSvgFile(text.replace('  "minor": 9,\n', ''), 'broken.svg')
     expect(broken.newer).toBeUndefined()
   })
 
@@ -96,12 +96,12 @@ describe('SVG file format', () => {
     const project = createDefaultProject()
     const text = serializeSvgFile(project).replace(
       '"schema": 1,',
-      '"schema": 1,\n  "minor": 3,\n  "futureSetting": true,',
+      '"schema": 1,\n  "minor": 9,\n  "futureSetting": true,',
     )
     const opened = readSvgFile(text, 'future.svg')
     expect(opened).toMatchObject({
       fromMetadata: true,
-      newer: { schema: 1, minor: 3 },
+      newer: { schema: 1, minor: 9 },
       warnings: [],
     })
     expect(opened.project).toEqual(project)

@@ -26,6 +26,7 @@ import {
   partMatrixWith,
   poseAt,
   setupPose,
+  stretchedMatrices,
 } from './pose'
 import type { BoneWorlds } from './pose'
 import type {
@@ -412,7 +413,10 @@ function shownIn(project: BoneProject, view: BoneView) {
   const pose = poseAt(project, view.setupPose ? null : view.time, view.patch)
   return {
     project: sampledProjectAt(project, view.time),
-    worlds: { now: boneWorldMatrices(project, pose), setup: setupWorld(project) },
+    worlds: {
+      now: stretchedMatrices(boneWorldMatrices(project, pose), pose),
+      setup: setupWorld(project),
+    },
   }
 }
 

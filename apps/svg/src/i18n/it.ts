@@ -680,6 +680,10 @@ export default {
   'bones.treeLabel': 'Albero delle ossa',
   'bones.empty':
     'Ancora nessun osso. In modalità Design, scegli lo strumento Osso (B) e trascina da un’articolazione fino alla punta.',
+  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRigHint':
+    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
+  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
   'bones.kind': 'Osso',
   'bones.section': 'Osso',
   'bones.name': 'Nome dell’osso',

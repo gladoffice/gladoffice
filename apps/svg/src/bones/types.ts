@@ -14,11 +14,17 @@ export type BoneTrack = AnimTrack
 /** The project, as the bone module reads and writes it. */
 export type BoneProject = Project
 
-/** A bone's animatable local values. */
-export interface BoneLocal {
+/** Where a bone lies in its parent's space. */
+export interface BonePlace {
   x: number
   y: number
   rotation: number
+}
+
+/** A bone's animatable local values. */
+export interface BoneLocal extends BonePlace {
+  /** the stretch along the bone's own axis; absent: 1 (svg-bones.md, Stretch) */
+  scaleX?: number
 }
 
 /** Local values per bone at one moment. */

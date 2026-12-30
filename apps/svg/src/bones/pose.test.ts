@@ -17,6 +17,7 @@ import {
   partMatrix,
   poseAt,
   setupPose,
+  stretchedMatrices,
 } from './pose'
 import { bone, boneTrack, expectPoint, group, makeProject, rect, rotateAbout } from './testing'
 import type { IkConstraint } from './types'
@@ -33,6 +34,45 @@ function expectIdentity(matrix: Matrix) {
 }
 
 describe('bones pose', () => {
+  it('a stretched bone stretches its own parts along its axis; a child moves with the tip, unstretched', () => {
+    const project = makeProject({
+      bones: [bone('arm', null, 100, 100, 90, 50), bone('hand', 'arm', 50, 4, 0, 20)],
+      nodes: [rect('sleeve', { x: 90, y: 100 }, 'arm'), rect('glove', { x: 90, y: 150 }, 'hand')],
+      tracks: [boneTrack('arm', 'scaleX', [[0, 2]])],
+    })
+    const at = (id: string, x: number, y: number) =>
+      applyMatrix(
+        multiplyMatrices(
+          partMatrix(project, id, poseAt(project, 0)),
+          matrixForTransform(project.nodes[id]!.transform),
+        ),
+        { x, y },
+      )
+    // down the arm twice as far from its pivot, as wide across it
+    expectPoint(at('sleeve', 0, 0), { x: 90, y: 100 })
+    expectPoint(at('sleeve', 40, 20), { x: 130, y: 140 })
+    // the hand's pivot was 50 down the arm; its part keeps its size
+    expectPoint(at('glove', 0, 0), { x: 90, y: 200 })
+    expectPoint(at('glove', 40, 20), { x: 130, y: 220 })
+    // Design mode shows the setup pose
+    expectIdentity(partMatrix(project, 'sleeve', poseAt(project, null)))
+  })
+
+  it('IK solves a limb with its stretched lengths', () => {
+    const project = makeProject({
+      bones: [
+        bone('thigh', null, 0, 0, 0, 50),
+        bone('shin', 'thigh', 50, 0, 0, 50),
+        bone('foot', null, 0, 130),
+      ],
+      ik: [{ id: 'leg', name: 'leg', boneIds: ['thigh', 'shin'], targetId: 'foot', bend: 1 }],
+      tracks: [boneTrack('thigh', 'scaleX', [[0, 1.4]]), boneTrack('shin', 'scaleX', [[0, 1.4]])],
+    })
+    const pose = poseAt(project, 0)
+    const shin = stretchedMatrices(boneWorldMatrices(project, pose), pose).get('shin')!
+    expectPoint(applyMatrix(shin, { x: 50, y: 0 }), { x: 0, y: 130 })
+  })
+
   it("a child bone's world matrix is its parents' chain", () => {
     const project = makeProject({
       bones: [

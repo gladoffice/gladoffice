@@ -658,6 +658,10 @@ export default {
   'bones.treeLabel': '본 트리',
   'bones.empty':
     '아직 본이 없습니다. 디자인 모드에서 본 도구(B)를 선택하고 관절에서 끝점까지 드래그하세요.',
+  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRigHint':
+    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
+  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
   'bones.kind': '본',
   'bones.section': '본',
   'bones.name': '본 이름',
