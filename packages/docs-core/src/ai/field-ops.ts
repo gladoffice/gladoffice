@@ -9,8 +9,7 @@ import { FIELD_UPDATE } from '../editor/control-locks'
 import { dateResult, switchOf } from '../editor/date-field'
 import { toBase26Letters, toRoman } from '@gladoffice/i18n/numbering'
 import { newFieldId } from '../editor/convert/to-pm-inline'
-import { keptRun } from '../editor/convert/run-kept'
-import { fieldMarks, hasFieldFlag } from '../editor/field-codes'
+import { fieldRuns, inheritedMarks } from '../editor/field-runs'
 import { posAfterText } from './after-text'
 import { blockNumber } from './block-numbers'
 import { validateShape } from './ops/validate'
@@ -47,22 +46,6 @@ const COUNTER_FIELDS = new Set([
   'NUMWORDS',
   'NUMCHARS',
   'PAGEREF',
-])
-/** marks that never carry over onto an inserted field result */
-const NO_INHERIT = new Set([
-  'instrField',
-  'refField',
-  'comment',
-  'bookmark',
-  'ins',
-  'del',
-  'link',
-  'docSym',
-  'ctrlCheckbox',
-  'inlineSdt',
-  'docPtab',
-  'revisionOriginal',
-  'rprChange',
 ])
 const BOOKMARK_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,39}$/
 const SCOPES = ['all', 'SEQ', 'REF', 'DATE'] as const
@@ -306,13 +289,6 @@ function insertionPos(b: TopBlock, op: Op, doc: PmNode): number {
   return where.pos
 }
 
-function inheritedMarks(doc: PmNode, pos: number): readonly Mark[] {
-  const $pos = doc.resolve(pos)
-  const neighbour = $pos.nodeBefore ?? $pos.nodeAfter
-  if (!neighbour?.isText) return []
-  return neighbour.marks.filter((m) => !NO_INHERIT.has(m.type.name))
-}
-
 function singleTextBlock(op: Op, env: RunEnv, name: string): TopBlock {
   const blocks = matchTarget(env.tr.doc, op.target as Target, env.sel)
   if (blocks.length !== 1) {
@@ -369,56 +345,6 @@ function runInsertBookmark(op: Op, env: RunEnv): OpResult {
   } else addBookmark(tr, at, at + b.node.content.size, name)
   markChanged(tr, b.pos, env.ctx)
   return { op: 'insertBookmark', matched: 1, changed: 1, skippedProtected: 0, detail: name }
-}
-
-interface FieldRun {
-  pos: number
-  end: number
-  text: string
-  marks: readonly Mark[]
-  /** the result spans several text nodes (formatting applied to part of it) */
-  split: boolean
-  instr: Mark | undefined
-  ref: Mark | undefined
-  locked: boolean
-}
-
-/**
- * one entry per field: adjacent text nodes carrying an equal field mark are the same field. A
- * tracked deletion is no part of it: it stays for Reject, and Word does not count it.
- */
-export function fieldRuns(doc: PmNode): FieldRun[] {
-  const out: FieldRun[] = []
-  doc.descendants((node, pos) => {
-    const empty = !node.isText
-    const own = fieldMarks(node)
-    const marks = empty && own.length ? [...inheritedMarks(doc, pos), ...own] : own
-    const instr = marks.find((m) => m.type.name === 'instrField')
-    const ref = marks.find((m) => m.type.name === 'refField')
-    const mark = instr ?? ref
-    if (!mark || node.marks.some((m) => m.type.name === 'del')) return true
-    const prev = out[out.length - 1]
-    if (prev && !empty && prev.end === pos && (prev.instr ?? prev.ref)!.eq(mark)) {
-      prev.end += node.nodeSize
-      prev.text += node.text ?? ''
-      prev.split = true
-    } else {
-      out.push({
-        pos,
-        end: pos + node.nodeSize,
-        text: node.text ?? '',
-        marks,
-        split: false,
-        instr,
-        ref,
-        locked: [mark.attrs.code, mark.attrs.simple, keptRun(node.attrs).fldXml].some((xml) =>
-          hasFieldFlag(xml, 'fldLock'),
-        ),
-      })
-    }
-    return true
-  })
-  return out
 }
 
 function runUpdateFields(op: Op, env: RunEnv): OpResult {
@@ -547,7 +473,7 @@ export const FIELD_OP_SIGNATURES: Record<string, string> = {
   insertField:
     '{ op: "insertField", target, type: "SEQ"|"REF"|"PAGEREF"|"DATE"|"TIME"|"MERGEFIELD"|"IF"|"PAGE"|"NUMPAGES"|"AUTHOR"|..., args?: string, result?: string, position?: "start"|"end", afterText?: string }  // insert a Word field into exactly one paragraph, at its end unless position or afterText says otherwise; args is the instruction after the keyword ({ SEQ Figure \\* ARABIC } = type "SEQ", args "Figure \\* ARABIC"). Computed here: SEQ (visible fields with that identifier so far + 1), REF/PAGEREF (the bookmarked text; insertBookmark creates one), DATE/TIME (now, \\@ picture), MERGEFIELD («Name»), IF with literal operands; PAGE/NUMPAGES show "1"; anything else needs result, the text shown until Word updates it. Fields only Word can compute are marked dirty and refresh when the file opens in Word',
   insertBookmark:
-    '{ op: "insertBookmark", target, name, text?, occurrence? }  // bookmark one paragraph or exact text in it (choose a 1-based occurrence for repeated text) (name: letters, digits, underscore, up to 40 characters, unique) so REF / PAGEREF fields can point at it',
+    '{ op: "insertBookmark", target, name, text?: string, occurrence?: n(which match, 1-based) }  // bookmark one paragraph or exact text in it (repeated text needs occurrence) (name: letters, digits, underscore, up to 40 characters, unique) so REF / PAGEREF fields can point at it',
   updateFields:
     '{ op: "updateFields", scope?: "all"|"SEQ"|"REF"|"DATE" }  // recompute the inline fields the editor can: SEQ numbering in document order, REF results from their bookmarks, DATE/TIME to now; with scope "all" every other field (PAGE, NUMPAGES, AUTHOR...) is marked dirty so Word recomputes it on open. For an existing table of contents use the editor tool update_toc',
 }
