@@ -2,6 +2,7 @@
 <script lang="ts">
   import {
     arrange,
+    loadLateOps,
     notesTracks,
     parseKey,
     pitchName,
@@ -75,6 +76,9 @@
     zoom: number
     fitted: boolean
   } = $props()
+
+  // the ops it sends are in its own chunk
+  void loadLateOps()
 
   const uid = $props.id()
   const keyWidth = 96

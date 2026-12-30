@@ -38,8 +38,7 @@
     trackName,
   } from './names'
   import { translate, type MusicKey, type MusicMessage, type MusicStrings } from './strings'
-  import MarksPanel from './MarksPanel.svelte'
-  import MasterPanel from './MasterPanel.svelte'
+  import { late } from './late-parts.svelte'
   import { writtenKeys, writtenLabel } from './written-keys'
   import type { MarkOp, MarkTarget } from './marks'
   import type { Params } from '@gladoffice/i18n'
@@ -82,6 +81,7 @@
   } = $props()
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
+  const lateFailed = (error: unknown) => say({ key: 'editRefused', error })
   const uid = $props.id()
   /** the instruments by group, as the Select lists them */
   const presetOptions = $derived(
@@ -735,9 +735,21 @@
       {/each}
     </div>
   {:else if tab === 'master'}
-    <MasterPanel {doc} {strings} {apply} />
+    {#if late.MasterPanel.need(lateFailed)}
+      <late.MasterPanel.component {doc} {strings} {apply} />
+    {/if}
   {:else if tab === 'marks'}
-    <MarksPanel {strings} target={markTarget} run={runMarks} {onLyrics} {doc} {lang} {apply} />
+    {#if late.MarksPanel.need(lateFailed)}
+      <late.MarksPanel.component
+        {strings}
+        target={markTarget}
+        run={runMarks}
+        {onLyrics}
+        {doc}
+        {lang}
+        {apply}
+      />
+    {/if}
   {:else}
     <div class="music-panel-body" role="tabpanel" aria-label={t('song')}>
       <label class="music-field wide">

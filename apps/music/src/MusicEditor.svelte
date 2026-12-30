@@ -77,7 +77,6 @@
   import { stretchFollower, stretchOps, stretchedSelection } from './note-values.svelte'
   import { isSilent, melodyIsEmpty } from './starter'
   import { durationKey, trackName } from './names'
-  import IssueList from './IssueList.svelte'
   import {
     barsOf,
     displayBars,
@@ -1497,16 +1496,18 @@
       >
     {/if}
     <span class="music-status-end" role="group" aria-label={t('scoreView')}>
-      <IssueList
-        {controller}
-        {focusScore}
-        {strings}
-        {selectBars}
-        onPanel={(tab) => {
-          panelTab = tab
-          panelSheet = true
-        }}
-      />
+      {#if controller.issues.length && late.IssueList.need(lateFailed)}
+        <late.IssueList.component
+          {controller}
+          {focusScore}
+          {strings}
+          {selectBars}
+          onPanel={(tab) => {
+            panelTab = tab
+            panelSheet = true
+          }}
+        />
+      {/if}
       <span
         >{t(controller.doc.global.key.endsWith('minor') ? 'keyMinor' : 'keyMajor', {
           tonic: controller.doc.global.key.split(' ')[0] ?? '',

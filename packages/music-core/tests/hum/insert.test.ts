@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Hum to score › Insert, and the transcribeAudio op (docs/spec/music/hum.md).
-import { describe, expect, it } from 'vitest'
-import { applyMusicOps, audioTranscribeOp } from '../../src'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { applyMusicOps, audioTranscribeOp, loadLateOps } from '../../src'
 import { newScore, type MusicDoc, type NoteEvent } from '../../src/model'
 import { humInsertOps, humSetting, transcribeOps } from '../../src/hum'
 import { ODE, synthHum } from './synth-hum'
+
+beforeAll(loadLateOps)
 
 const pitches = (doc: MusicDoc, bar: number) =>
   (doc.sections[0]!.bars[bar - 1]!.notes.melody ?? []).map((e) => e.pitch)

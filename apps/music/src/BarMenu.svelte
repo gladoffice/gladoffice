@@ -2,6 +2,7 @@
 <!-- The bar menu (right-click or long press on a bar). Its rows are a model here
      (`barMenuRows`), whose keys the command search lists and opens too (bar-menu.ts). -->
 <script module lang="ts">
+  import { loadLateOps } from '@gladoffice/music-core'
   import type { BarMenuAt, BarMenuEnv } from './bar-menu'
 
   /** Each row by its label's key (BAR_MENU_KEYS' order), and what it does on bar `m`. */
@@ -14,7 +15,14 @@
       ['editChord', () => env.editChord(m)],
       [
         'respellNotes',
-        () => env.apply(env.spans(m).map((span) => ({ op: 'respellNotes', ...span }))),
+        () => {
+          const ops = env.spans(m).map((span) => ({ op: 'respellNotes', ...span }))
+          // not loaded: the op is refused, and the status line says so
+          void loadLateOps().then(
+            () => env.apply(ops),
+            () => env.apply(ops),
+          )
+        },
       ],
       ['pasteAsNewBars', () => void env.paste(m.section, m.bar)],
     ] as const

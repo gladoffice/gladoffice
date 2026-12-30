@@ -22,6 +22,7 @@ import {
   lexiconExpand,
   lightfieldEdit,
   middleClick,
+  musicLate,
   musicNoteValues,
   opCheck,
   pdfIdle,
@@ -109,6 +110,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (codeLayer.test(path)) return 'code-layer'
   // Music's Transpose dialog with the stretchRhythm engine, on first use (config/shared-helpers.ts)
   if (musicNoteValues.test(path)) return 'music-note-values'
+  // Music's Marks and Master tabs and problems list, right after the first open
+  if (musicLate.test(path)) return 'music-late'
   // PDF's idle part: the page-side clients of its two workers (config/shared-helpers.ts)
   if (pdfIdle.test(path)) return 'pdf-idle'
   // pdf-text with the page pictures Docs' and Sheets' PDF exports share (config/shared-helpers.ts)

@@ -774,8 +774,9 @@ export const kindBuild = {
         why: 'Export the score as PDF or PNG (File menu)',
       },
       {
-        module: /\/apps\/music\/src\/(ChordEditor|BarMenu)\.svelte$/,
-        why: 'the chord editor and the bar menu (music/editor.md), which the editor loads as soon as it is open',
+        module:
+          /\/apps\/music\/src\/(ChordEditor|BarMenu|IssueList|MarksPanel|MasterPanel)\.svelte$/,
+        why: 'the chord editor, the bar menu, the problems list and the Marks and Master tabs (music/editor.md), which the editor loads as soon as it is open',
       },
       lazySelect("the toolbar's Count-in, the panel's Tracks, Song and Marks fields"),
       ...pdfOutput,

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { flushSync } from 'svelte'
 import { expect, it, vi } from 'vitest'
-import { newScore, playedNotes } from '@gladoffice/music-core'
+import { newScore } from '@gladoffice/music-core'
+import { playedNotes } from '@gladoffice/music-core/played-notes'
 import { en } from '../src/strings'
 import { Player } from '../src/player.svelte'
 import { pick } from './select-helpers'

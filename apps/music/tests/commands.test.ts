@@ -78,13 +78,13 @@ describe('music bar menu', () => {
         .map((bar) => bar.notes.melody![1]!.spelled?.[0] ?? 'G#4')
     expect(await names()).toEqual(['G#4', 'G#4', 'G#4'])
     await menu(ui, 1, en.respellNotes)
-    expect(await names()).toEqual(['G#4', 'Ab4', 'G#4'])
+    await vi.waitFor(async () => expect(await names()).toEqual(['G#4', 'Ab4', 'G#4']))
     flushSync(() => ui.barNumbers()[0]!.click())
     flushSync(() =>
       ui.barNumbers()[2]!.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true })),
     )
     await menu(ui, 2, en.respellNotes)
-    expect(await names()).toEqual(['Ab4', 'Ab4', 'Ab4'])
+    await vi.waitFor(async () => expect(await names()).toEqual(['Ab4', 'Ab4', 'Ab4']))
   })
 
   it('Add a bar before and after put an empty bar on either side of the bar', async () => {

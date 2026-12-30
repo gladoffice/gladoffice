@@ -4,16 +4,15 @@ import {
   durationTicks,
   nudgePitch,
   parseKey,
-  playedNotes,
   sectionContexts,
   voiceEvents,
   type CurveName,
   type CurvePoint,
   type Duration,
   type MusicDoc,
-  type PlayedNote,
   type VoiceNo,
 } from '@gladoffice/music-core'
+import { playedNotes, type PlayedNote } from '@gladoffice/music-core/played-notes'
 import type { Address } from '../controller.svelte'
 import { displayBars } from '../loop'
 

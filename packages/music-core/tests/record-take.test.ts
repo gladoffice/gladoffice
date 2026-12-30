@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-import { expect, it } from 'vitest'
-import { arrange, newScore, playedNotes, secondsAt, type MusicDoc } from '../src'
+import { beforeAll, expect, it } from 'vitest'
+import { arrange, loadLateOps, newScore, secondsAt, type MusicDoc } from '../src'
+import { playedNotes } from '../src/played-notes'
 import { takeNotes, type PlayedKey } from '../src/record-take'
 import { undoable } from './helpers'
+
+beforeAll(loadLateOps)
 
 const setting = { track: 'melody', voice: 1, grid: 16, from: 0 } as const
 /** a key held from beat to beat of the song as played, early or late by `off` seconds */

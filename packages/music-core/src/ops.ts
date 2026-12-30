@@ -18,21 +18,23 @@ import { musicOpCatalogBody, parseOp, rejected } from './ops/catalog'
 import { barSigs, loosePairs, refillChanged } from './ops/helpers'
 import { applyNoteOp } from './ops/apply-notes'
 import { applyStructureOp } from './ops/apply-structure'
-import { applyPlayedOp } from './ops/apply-played'
 import { applyEditOp } from './ops/apply-edits'
 import { applyLyricsOp } from './ops/apply-lyrics'
-import { setTrackCurve } from './ops/apply-curve'
 import { setBarNotes } from './ops/apply-bar-notes'
 import { MusicFileError, serializeReadable } from './file'
 
 /**
- * The stretchRhythm engine, not in Music's first open (editor.md, Transpose): loaded on use,
- * in the Transpose dialog's chunk. The dialog, the AI panel and the command line load it
- * before they send the op; an op sent before is refused, to be sent again.
+ * The ops of the piano roll, the MIDI keyboard, the Transpose dialog and respelling, not in
+ * Music's first open (editor.md, Late ops): loaded on use, in those parts' chunk. Whoever sends
+ * one loads them before; an op sent before is refused, to be sent again.
  */
-let stretchRhythm: (typeof import('./ops/stretch'))['stretchRhythm'] | undefined
-export async function loadStretchRhythm(): Promise<void> {
-  stretchRhythm ??= (await import('./ops/stretch')).stretchRhythm
+let lateOps: typeof import('./ops/late') | undefined
+export async function loadLateOps(): Promise<void> {
+  lateOps ??= await import('./ops/late')
+}
+const late = (op: string) => {
+  if (!lateOps) throw new OpError(`${op} is still loading; send it again.`, 'op_rejected')
+  return lateOps
 }
 
 /**
@@ -124,15 +126,16 @@ function applyOne(
       return applyStructureOp(doc, op)
     case 'addNotesAt':
     case 'reshapeNotes':
-      return applyPlayedOp(doc, op)
+      return late(op.op).applyPlayedOp(doc, op)
     case 'moveNotes':
     case 'deleteNotes':
     case 'clearBars':
     case 'paste':
     case 'harmonize':
     case 'transposePiece':
-    case 'respellNotes':
       return applyEditOp(doc, op)
+    case 'respellNotes':
+      return late(op.op).respellNotes(doc, op)
     case 'setLyric':
     case 'setLyrics':
     case 'addLyricVersion':
@@ -141,11 +144,9 @@ function applyOne(
     case 'selectLyricVersion':
       return applyLyricsOp(doc, op)
     case 'stretchRhythm':
-      if (!stretchRhythm)
-        throw new OpError('stretchRhythm is still loading; send it again.', 'op_rejected')
-      return stretchRhythm(doc, op)
+      return late(op.op).stretchRhythm(doc, op)
     case 'setTrackCurve':
-      return setTrackCurve(doc, op)
+      return late(op.op).setTrackCurve(doc, op)
     case 'setReference': {
       const { op: _op, ...fields } = op
       const { name, hash, size } = { ...doc.reference, ...fields }

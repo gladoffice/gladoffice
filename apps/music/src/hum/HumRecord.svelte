@@ -3,7 +3,7 @@
   import { onDestroy, untrack } from 'svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import type { Params } from '@gladoffice/i18n'
-  import { barTicks, clickBeats } from '@gladoffice/music-core'
+  import { barTicks, clickBeats, loadLateOps } from '@gladoffice/music-core'
   import {
     humInsertOps,
     humSetting,
@@ -53,6 +53,8 @@
   } = $props()
 
   type LateKey = Parameters<typeof lateText>[1]
+  // Insert respells the notes, so a take is shown once that op is there; without it Insert says so
+  const lateOps = loadLateOps().catch(() => {})
   const l = (key: LateKey, params?: Params) => lateText(lang, key, params)
   const titleId = $props.id()
 
@@ -183,6 +185,7 @@
         signal: analysis.signal,
         bpm: setting.bpm,
       })
+      await lateOps
       if (closed) return
       // a new take's octave is the automatic one again
       handOctave = null
@@ -208,6 +211,7 @@
     try {
       const { samples, sampleRate } = await decodeHumFile(picked, name, analysis.signal)
       const notes = await hearTake(samples, sampleRate, { signal: analysis.signal })
+      await lateOps
       if (!closed) phase = { kind: 'preview', notes }
     } catch (error) {
       if (closed) return

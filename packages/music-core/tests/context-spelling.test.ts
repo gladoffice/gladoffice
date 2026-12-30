@@ -1,15 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Respelling (docs/spec/music/format-ops.md). */
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import {
   applyMusicOps,
   exportMidi,
   importMidi,
+  loadLateOps,
   newScore,
   type MusicDoc,
   type NoteEvent,
 } from '../src'
 import { parseKey, parsePitchName, pitchName } from '../src/theory'
+
+beforeAll(loadLateOps)
 
 /** Quarters by name ("+" joins a chord's), four a bar, over one chord symbol. */
 function song(key: string, notes: string, chord?: string): MusicDoc {

@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { limitOps } from '../../../tools/testing/op-limits.mjs'
 import {
   applyMusicOps,
-  loadStretchRhythm,
+  loadLateOps,
   musicOpCatalogBody,
   newScore,
   parseMusicFile,
@@ -26,7 +26,7 @@ const apply = (doc: MusicDoc, ops: unknown[]) => {
 const reopened = (doc: MusicDoc) => parseMusicFile(serializeReadable(doc))
 const bar = (doc: MusicDoc) => doc.sections[0]!.bars[0]!.notes[track]!
 
-beforeAll(() => loadStretchRhythm())
+beforeAll(() => loadLateOps())
 
 describe('every op ends with a score that opens', () => {
   // these need a file the host reads

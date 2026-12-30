@@ -1,20 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
-import { expect, it } from 'vitest'
+import { beforeAll, expect, it } from 'vitest'
 import {
   applyMusicOps,
+  loadLateOps,
   newScore,
   parseMusicFile,
-  playedNotes,
   sectionContexts,
   serialize,
   voiceEvents,
   voicesIn,
   voiceTicks,
   type MusicDoc,
-  type PlayedNote,
 } from '../src'
+import { playedNotes, type PlayedNote } from '../src/played-notes'
 import { mulberry32 } from '../src/synth/prng'
 import { rejected, undoable } from './helpers'
+
+beforeAll(loadLateOps)
 
 const score = (notes: string) =>
   undoable(newScore(), [{ op: 'setBarNotes', section: 'a', bar: 1, notes }])

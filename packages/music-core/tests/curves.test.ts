@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-import { expect, it } from 'vitest'
+import { beforeAll, expect, it } from 'vitest'
 import {
   applyMusicOps,
   exportMidi,
-  loadStretchRhythm,
+  loadLateOps,
   MusicRenderer,
   newScore,
   parseMusicFile,
@@ -13,6 +13,8 @@ import {
   type MusicDoc,
 } from '../src'
 import { undoable } from './helpers'
+
+beforeAll(loadLateOps)
 
 const SR = 8000
 /** one whole note a bar and the pad, at 120 BPM: a bar is 2 seconds */
@@ -144,8 +146,7 @@ it('setTrackCurve writes, replaces and removes the points of its bars', () => {
   expect(refused(curve('pad', 'pan', 1, [{ bar: 3, value: 0 }]))).toContain('bar 3')
 })
 
-it('points stay with their bar and track', async () => {
-  await loadStretchRhythm()
+it('points stay with their bar and track', () => {
   const doc = song([curve('pad', 'volume', 1, [{ value: -6 }, { at: 144, value: 0 }])])
   const bars = (d: MusicDoc) => d.sections[0]!.bars.map((b) => b.curves?.pad?.volume?.length ?? 0)
   expect(bars(undoable(doc, [{ op: 'duplicateBar', section: 'a', bar: 1 }])).slice(0, 3)).toEqual([

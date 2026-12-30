@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import {
   applyMusicOps,
   arrange,
   defaultTracks,
+  loadLateOps,
   musicOpCatalogBody,
   newScore,
   parseMusicFile,
@@ -14,6 +15,8 @@ import {
 } from '../src'
 import { MAX_TRACKS } from '../src/file'
 import { rejected, sample, undoable } from './helpers'
+
+beforeAll(loadLateOps)
 
 const ids = (doc: MusicDoc) => doc.tracks.map((t) => t.id)
 const track = (doc: MusicDoc, id: string) => doc.tracks.find((t) => t.id === id)!

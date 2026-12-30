@@ -12,7 +12,6 @@ import {
 } from '../model'
 import { overwrite, startOf } from '../voice-edit'
 import { suggestChords } from '../harmonize'
-import { respell } from '../context-spelling'
 import { keyName, parseKey, transposeChord, transposeKey, type KeyInfo } from '../theory'
 import type { MusicOp } from './schemas'
 import { rejected } from './catalog'
@@ -41,14 +40,7 @@ export function applyEditOp(
   op: Extract<
     MusicOp,
     {
-      op:
-        | 'moveNotes'
-        | 'deleteNotes'
-        | 'clearBars'
-        | 'paste'
-        | 'harmonize'
-        | 'transposePiece'
-        | 'respellNotes'
+      op: 'moveNotes' | 'deleteNotes' | 'clearBars' | 'paste' | 'harmonize' | 'transposePiece'
     }
   >,
 ): string {
@@ -214,33 +206,6 @@ export function applyEditOp(
         bar.chords = [...(bar.chords ?? []), { beat: c.beat, symbol: c.symbol }]
       }
       return `${section.name} bars ${first}-${last}: ${chords.map((c) => c.symbol).join(' ')}`
-    }
-    case 'respellNotes': {
-      if (op.section === undefined && (op.bar ?? op.toBar) !== undefined)
-        throw rejected('bar and toBar need a section', op.op)
-      const named = op.track === undefined ? undefined : findTrack(doc, op.track, 'notes').id
-      const tracks = notesTracks(doc)
-        .filter((t) => !DRUM_PRESETS.includes(t.instrument.preset))
-        .map((t) => t.id)
-      let changed = 0
-      for (const section of op.section === undefined
-        ? doc.sections
-        : [findSection(doc, op.section)]) {
-        const from = op.bar ?? 1
-        const to = op.toBar ?? op.bar ?? section.bars.length
-        findBar(section, from)
-        findBar(section, to)
-        if (to < from) throw rejected(`toBar ${to} is before bar ${from}`, op.op)
-        changed += respell(doc, section, tracks, {
-          from,
-          to,
-          ...(op.byKey ? { byKey: true } : {}),
-          only: (track, voice) =>
-            (named === undefined || track === named) &&
-            (op.voice === undefined || voice === op.voice),
-        })
-      }
-      return `${changed} events respelled`
     }
     case 'transposePiece': {
       const by = op.semitones

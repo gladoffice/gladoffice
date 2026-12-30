@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { getAbortSignal, untrack } from 'svelte'
-  import { arrange, type VoiceNo } from '@gladoffice/music-core'
+  import { arrange, loadLateOps, type VoiceNo } from '@gladoffice/music-core'
   import { takeNotes, type PlayedKey } from '@gladoffice/music-core/record-take'
   import type { Address, MusicController } from './controller.svelte'
   import type { EditResult } from './entry'
@@ -46,6 +46,9 @@
     say: (message: MusicMessage | null) => void
     notice: MusicMessage | null
   } = $props()
+
+  // the ops it sends are in its own chunk
+  void loadLateOps()
 
   // svelte-ignore state_referenced_locally
   const step = stepEntry(
