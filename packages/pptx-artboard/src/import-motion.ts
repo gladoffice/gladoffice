@@ -231,6 +231,7 @@ function importSequence(
               part.variant === a.variant &&
               part.direction === a.direction &&
               part.durationMs === a.durationMs &&
+              repeats(part.presetXml ?? '') === repeats(a.presetXml ?? '') &&
               (!i || (part.trigger === later && !part.delayMs && !sounds[at + i]))
             )
           })

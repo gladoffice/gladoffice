@@ -6,18 +6,13 @@ import type { ElementAnimation } from '@gladoffice/artboard/model'
 import type { SlideAnimation } from '@gladoffice/pptx-engine'
 import { pagePath, playedAs } from './anim-presets'
 import { canonical } from './save-compare'
-import { repeats } from './triggers'
 
-/** by their ids, which stand after the `#` of their animations' `pptxPreset` */
-export type FileEffects = Record<
-  string,
-  {
-    file: SlideAnimation
-    read: ElementAnimation
-    /** the last save wrote less of it, and said so */
-    less?: boolean
-  }
->
+export interface FileEffects {
+  /** by the ids that stand after the `#` of their animations' `pptxPreset` */
+  known: Record<string, { file: SlideAnimation; read: ElementAnimation }>
+  /** which the last save wrote less of, and said so: element and id */
+  told: Record<string, boolean>
+}
 
 /** it plays as its nearest, and no preset names it */
 const isNearest = (a: SlideAnimation) => {
@@ -32,7 +27,7 @@ export function remember(effects: FileEffects, file: SlideAnimation, read: Eleme
   const text = canonical(file)
   const id = `${fnv1a(text).toString(36)}-${text.length.toString(36)}`
   read.pptxPreset = `${read.pptxPreset ?? ''}#${id}`
-  effects[id] = { file, read: { ...read } }
+  effects.known[id] = { file, read: structuredClone(read) }
 }
 
 /** what an animation does; when and with what sound it starts is written anew */
@@ -44,27 +39,33 @@ const does = (a: ElementAnimation) =>
   })
 
 /**
- * The effect of the file an animation is, to be written as it was (`kept`) while the animation does
- * what it was read as; `less`: what is written instead plays as the same, without all of it, which
- * the file had until now. An effect on a paragraph or another part is never kept, as the parts may
- * be others by now.
+ * The effect of the file an animation of element `of` is, to be written as it was (`kept`) while the
+ * animation does what it was read as; `less`: this save is the first to write it as what the page
+ * has of it. An effect on a paragraph or another part is never kept, as the parts may be others by
+ * now. One of another deck (a page pasted from it) is not known here.
  */
 export function fileEffect(
-  effects: FileEffects,
+  effects: FileEffects | undefined,
+  of: string,
   a: ElementAnimation,
   size: { width: number; height: number },
 ): { kept?: SlideAnimation; less?: boolean } {
-  const id = a.pptxPreset?.split('#')[1] ?? ''
-  const known = effects[id]
-  if (!known) return {}
-  const { file, read } = known
-  // the file's path is in fractions of the slide, which may have another size since
-  const was = read.path === undefined ? read : { ...read, path: pagePath(file.motionPath!, size) }
-  const part =
-    file.paragraph != null || /<p:(?:txEl|graphicEl|subSp|bg)\b/.test(file.presetXml ?? '')
-  const kept = !part && does(was) === does(a)
-  const less =
-    !kept && a.effect === read.effect && (isNearest(file) || repeats(file.presetXml ?? ''))
-  effects[id] = { file, read, less }
-  return kept ? { kept: file } : { less: less && !known.less }
+  const id = a.pptxPreset?.split('#')[1]
+  if (!effects || !id) return {}
+  const key = `${of}#${id}`
+  const said = effects.told[key]
+  effects.told[key] = false
+  const known = effects.known[id]
+  if (known) {
+    const { file, read } = known
+    // the file's path is in fractions of the slide, which may have another size since
+    const was = read.path === undefined ? read : { ...read, path: pagePath(file.motionPath!, size) }
+    const part =
+      file.paragraph != null || /<p:(?:txEl|graphicEl|subSp|bg)\b/.test(file.presetXml ?? '')
+    if (!part && does(was) === does(a)) return { kept: file }
+    // another effect by now is the choice of who edits
+    if (a.effect !== read.effect) return {}
+  }
+  effects.told[key] = true
+  return { less: !said }
 }

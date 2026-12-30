@@ -161,7 +161,10 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   if (sized) writeSlideSize(opened, emu(doc.width), emu(doc.height))
   const before = new Map(base.snapshot.pages.map((p) => [p.id, p]))
   // the save's own: it notes there what it wrote less of
-  const effects = { ...base.source.effects }
+  const effects = base.source.effects && {
+    ...base.source.effects,
+    told: { ...base.source.effects.told },
+  }
   base = { ...base, source: { ...base.source, effects } }
   const source: PptxSource = { pages: {}, effects }
   const { redrawn, commit } = await stageMasters(opened, doc, base, load, notice, books)

@@ -44,6 +44,8 @@ const MEDIA_COMMANDS = new Set(['play', 'pause', 'stop'])
 /** an animated element as the timing writer takes it (a clip says what it is) */
 type Animated = {
   spid: number
+  /** the element's id */
+  of?: string
   animation: ElementAnimation
   media?: 'video' | 'audio'
   /** a By Paragraph build: the paragraphs it plays, in order */
@@ -59,6 +61,7 @@ export const animatedOf = (spid: number, el: CanvasElement): Animated[] =>
     const paragraphs = paragraphBuild(el, animation)
     return {
       spid,
+      of: el.id,
       animation,
       box: { x: el.x, y: el.y, width: el.width, height: el.height },
       ...(el.type === 'media' ? { media: el.kind } : {}),
@@ -213,7 +216,7 @@ function timing(
   note: (effect: string) => void,
   size: { width: number; height: number },
   spidOf: SpidOf,
-  effects: FileEffects,
+  effects: FileEffects | undefined,
 ): {
   anims: SlideAnimation[]
   sounds: (EffectSound | undefined)[]
@@ -261,7 +264,7 @@ function timing(
   let last: ElementAnimation | null = null
   /** where each object's effects begin in `out` */
   const begins: { spid: number; at: number }[] = []
-  for (const { spid, animation, media, paragraphs, chart, box, on, delay } of sorted) {
+  for (const { spid, of = '', animation, media, paragraphs, chart, box, on, delay } of sorted) {
     const key = animation.trigger === 'click' ? `click ${on ?? ''} ${animation.order}` : 'auto'
     const first = key !== group
     if (first) out.push(...pending.splice(0))
@@ -275,9 +278,12 @@ function timing(
       trigger: !first ? 'withPrev' : key === 'auto' ? 'afterPrev' : 'onClick',
       delayMs: again ? 0 : delay,
     } as const
-    const { kept, less } = fileEffect(effects, animation, size)
+    const { kept, less } = fileEffect(effects, of, animation, size)
     if (kept) {
-      const xml = kept.presetXml?.replace(/(<p:spTgt\s[^>]*\bspid=")\d+/g, (_, head) => head + spid)
+      const xml = kept.presetXml
+        ?.replace(/(<p:spTgt\s[^>]*\bspid=")\d+/g, (_, head) => head + spid)
+        // a build group of its own: the file's number may be another effect's by now
+        .replace(/^(<p:par>\s*<p:cTn\b[^>]*?\sgrpId=")\d+/, (_, head) => head + (1e6 + out.length))
       const effect: SlideAnimation = { ...kept, ...step, ...(xml && { presetXml: xml }) }
       if (animation.sound !== undefined) sounds.set(effect, animation.sound)
       out.push(effect)
@@ -385,7 +391,7 @@ export function writeTiming(
   animated: Animated[],
   notice: ExportNotice[],
   spidOf: SpidOf,
-  effects: FileEffects = {},
+  effects?: FileEffects,
 ): void {
   const slide = opened.deck.slides[index]!
   const targets = new Set<number>()
@@ -404,8 +410,9 @@ export function writeTiming(
     animated,
     (effect) => notice.push({ page: index, kind: 'animation-effect', element: effect }),
     {
-      width: opened.deck.size.cx / EMU_PER_PX,
-      height: opened.deck.size.cy / EMU_PER_PX,
+      // whole pixels, as the import has them
+      width: Math.round(opened.deck.size.cx / EMU_PER_PX),
+      height: Math.round(opened.deck.size.cy / EMU_PER_PX),
     },
     spidOf,
     effects,

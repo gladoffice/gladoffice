@@ -238,7 +238,7 @@ async function importDeck(
   // the parse, too, gives the page back after each slide (presentation.md, Opening PowerPoint files)
   const parsed = () => (opts.parsed?.(), yieldToMain())
   const opened = await openPptx(bytes, parsed, true)
-  const effects: FileEffects = {}
+  const effects: FileEffects = { known: {}, told: {} }
   const source: PptxSource = { pages: {}, effects }
   const { deck, archive } = opened
   // PowerPoint 365 3D models: their reader loads only for a deck with a GLB part, so the

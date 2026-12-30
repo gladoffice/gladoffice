@@ -614,9 +614,9 @@ one preset stay apart`).
   after a `#` in `pptxPreset`, and remembers under it (`PptxSource.effects`, handed on by every save) the
   effect and the animation it was read as. An animation with that id that does what it was read as is
   written as the file had it, wherever and whenever it plays now; one that does something else is
-  written as its preset or effect, and the notice names it when the file's had more (a repeat, an old
-  preset). An effect on a paragraph or another part of its shape is always written from the page, as the
-  parts may be others by now, and a fresh Export has no file to take one from.
+  written as its preset or effect, and the first save to do so names it. So does the first save of one
+  pasted from another deck, whose effect this file does not have. An effect on a paragraph
+  or another part of its shape is always written from the page, as the parts may be others by now, and a fresh Export has no file to take one from.
 
   What follows a repeated effect starts on the page after its repeats (`what follows a repeated effect
 waits for its repeats`). Acceptance: `a preset the gallery no longer has, and one set otherwise in
@@ -626,7 +626,7 @@ goes with a notice when its path is another on a wider slide`; `tests/file-effec
 effects that do the same, the one deleted is the one that goes`, `of two effects that do the same,
 each keeps its own repeat in another order`, `a copied object’s effect is the one it was copied from,
 on another slide too`, `an effect changed or deleted comes back as the file had it when that is undone
-after a save`.
+after a save`, `an effect pasted from another deck is named, as its repeat stays behind`.
 
 Acceptance (`packages/pptx-artboard/tests/anim-presets.test.ts`): `every preset, with its options, plays
 as an effect of its class and is saved as it was`, `every preset path keeps its name while its path is
