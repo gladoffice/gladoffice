@@ -34,9 +34,11 @@ export function maySeeThrough(src: string): boolean {
   if (b[0] === 0x89 && b[1] === 0x50) {
     if (b[25] === 4 || b[25] === 6) return true
     const view = new DataView(b.buffer)
-    for (let i = 8; i + 8 <= b.length && name(i + 4) !== 'IDAT'; i += 12 + view.getUint32(i))
+    let i = 8
+    for (; i + 8 <= b.length && name(i + 4) !== 'IDAT'; i += 12 + view.getUint32(i))
       if (name(i + 4) === 'tRNS') return true
-    return false
+    // a palette whose transparency would come after the bytes read
+    return b[25] === 3 && i + 8 > b.length
   }
   if (name(0) === 'RIFF') {
     if (name(12) === 'VP8X') return (b[20]! & 0x10) !== 0

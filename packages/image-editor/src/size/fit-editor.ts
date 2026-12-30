@@ -40,7 +40,11 @@ export function layersScale(
   })
 }
 
-/** a layered file's layers (masks and texts) scaled down together to the editor's limits, and its new size */
+/**
+ * a layered file's layers (masks and texts) scaled down together to the editor's limits, and
+ * its new size; the layers are changed in place, so each one's full pixels are free before the
+ * next is scaled
+ */
 export function fitLayersToEditor<
   L extends { pixels: Pixels; mask?: { pixels: Pixels }; text?: TextSource },
 >(
@@ -49,15 +53,15 @@ export function fitLayersToEditor<
   layers: readonly L[],
 ): { width: number; height: number; layers: L[] } {
   const k = layersScale(width, height, layers)
-  const w = Math.max(1, Math.round(width * k))
-  const h = Math.max(1, Math.round(height * k))
+  // rounded down, so the picture written at this size opens whole the next time
+  const side = (n: number) => Math.max(1, Math.floor(n * k + 1e-6))
+  const [w, h] = [side(width), side(height)]
   const fit = (p: Pixels) => (k < 1 && p.width ? resizePixels(p, w, h) : p)
   return {
     width: w,
     height: h,
     layers: layers.map((l) => {
-      const fitted = {
-        ...l,
+      const fitted = Object.assign(l, {
         pixels: fit(l.pixels),
         ...(l.mask
           ? {
@@ -69,7 +73,7 @@ export function fitLayersToEditor<
             }
           : {}),
         ...(k < 1 && l.text ? { text: scaleSource(l.text, w / width) } : {}),
-      }
+      })
       // a shape's geometry is not scaled with it: a scaled-down shape layer opens as pixels
       if (k < 1) delete (fitted as { shape?: unknown }).shape
       // nor are its pixels outside the canvas (Pixels outside the canvas)

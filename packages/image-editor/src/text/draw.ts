@@ -28,13 +28,15 @@ function segments(text: string): { text: string; upright: boolean }[] {
 
 /** `word` whole, or in parts no longer than `most` when it is (the live box's `overflow-wrap: anywhere`) */
 function fitting(word: string, most: number, measure: (text: string) => number): string[] {
-  if (measure(word.trimEnd()) <= most + 0.5) return [word]
+  const solid = word.trimEnd()
+  if (measure(solid) <= most + 0.5) return [word]
   const parts = ['']
-  for (const ch of word) {
+  for (const ch of solid) {
     const last = parts.length - 1
     if (parts[last] && measure(parts[last] + ch) > most + 0.5) parts.push(ch)
     else parts[last] += ch
   }
+  parts[parts.length - 1] += word.slice(solid.length)
   return parts
 }
 
@@ -127,7 +129,9 @@ function layout(
               )
         for (const unit of units) {
           const along = seg.upright ? piece.style.size : c.measureText(unit).width
-          if (y + along > bottom + 0.5 && y > spec.y) column()
+          // a space at a column's end hangs, as in the box
+          const solid = seg.upright ? along : c.measureText(unit.trimEnd()).width
+          if (y + solid > bottom + 0.5 && y > spec.y) column()
           // the first column always: a frame narrower than one still shows its text
           if (right < leftmost && columns > 1) return
           if (seg.upright) {
@@ -182,6 +186,8 @@ export function drawText(
   sheet.width = out.canvas.width
   sheet.height = out.canvas.height
   const c = sheet.getContext('2d')!
+  const { a, b, c: skew, d, e, f } = out.getTransform()
+  c.setTransform(a, b, skew, d, e, f)
   if (extra.strokeWidth > 0) {
     // twice the width, centred on the outline: the fill covers the inner half
     c.strokeStyle = extra.strokeColor
@@ -199,11 +205,11 @@ export function drawText(
   })
   if (extra.shadow) {
     // Canvas shadow offsets and blur are measured in picture pixels.
-    const { a, b, c, d } = out.getTransform()
     out.shadowColor = rgba(extra.shadowColor, extra.shadowOpacity)
-    out.shadowBlur = extra.shadowBlur * Math.sqrt(Math.abs(a * d - b * c))
-    out.shadowOffsetX = a * extra.shadowX + c * extra.shadowY
+    out.shadowBlur = extra.shadowBlur * Math.sqrt(Math.abs(a * d - b * skew))
+    out.shadowOffsetX = a * extra.shadowX + skew * extra.shadowY
     out.shadowOffsetY = b * extra.shadowX + d * extra.shadowY
   }
+  out.setTransform(1, 0, 0, 1, 0, 0)
   out.drawImage(sheet, 0, 0)
 }

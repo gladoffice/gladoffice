@@ -38,6 +38,19 @@ describe('a layered file', () => {
     expect(layersScale(8000, 6000, [...layers(10), group], chromium)).toBe(1)
   })
 
+  it('a picture written at the size it was scaled to opens whole', () => {
+    for (const [w, h] of [
+      [8000, 6000],
+      [8192, 4096],
+      [8192, 5000],
+      [8192, 2100],
+    ] as const) {
+      const k = layersScale(w, h, layers(40), chromium)
+      const side = (n: number) => Math.floor(n * k + 1e-6)
+      expect(layersScale(side(w), side(h), layers(40), chromium), `${w} × ${h}`).toBe(1)
+    }
+  })
+
   it('never opens smaller than in the other engines', () => {
     expect(layersScale(4096, 4096, layers(100), chromium)).toBe(1)
     expect(layersScale(4096, 4096, layers(100), editorLimits({}))).toBe(1)

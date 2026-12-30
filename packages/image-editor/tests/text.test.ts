@@ -15,8 +15,10 @@ import { pick } from './pick'
 interface Call {
   op: string
   text?: string
-  /** where the call's origin lands on the canvas (the transform applied) */
+  /** where the call's origin lands on the picture */
   at: [number, number]
+  /** where the picture's corner lies on the canvas drawn on (`setTransform`) */
+  corner: [number, number]
   /** the transform's x axis: [1, 0] unturned, [0, 1] turned a quarter clockwise */
   axis: [number, number]
   state: Record<string, unknown>
@@ -25,6 +27,7 @@ interface Call {
 /** a 2D context that records what is drawn (jsdom has no canvas) */
 function recorder(log: Call[], canvas: HTMLCanvasElement) {
   let m = [1, 0, 0, 1, 0, 0]
+  let corner: [number, number] = [0, 0]
   const stack: number[][] = []
   const state: Record<string, unknown> = {
     font: '10px sans-serif',
@@ -41,15 +44,25 @@ function recorder(log: Call[], canvas: HTMLCanvasElement) {
   }
   const states: Record<string, unknown>[] = []
   const point = (x: number, y: number): [number, number] => [
-    m[0]! * x + m[2]! * y + m[4]!,
-    m[1]! * x + m[3]! * y + m[5]!,
+    m[0]! * x + m[2]! * y + m[4]! - corner[0],
+    m[1]! * x + m[3]! * y + m[5]! - corner[1],
   ]
   const record = (op: string, x: number, y: number, text?: string) =>
-    log.push({ op, text, at: point(x, y), axis: [m[0]!, m[1]!], state: { ...state, canvas } })
+    log.push({
+      op,
+      text,
+      at: point(x, y),
+      corner,
+      axis: [m[0]!, m[1]!],
+      state: { ...state, canvas },
+    })
   const size = () => Number(/(\d+(?:\.\d+)?)px/.exec(String(state.font))?.[1] ?? 10)
   const api = {
     canvas,
-    setTransform: (...matrix: number[]) => (m = matrix),
+    setTransform: (...matrix: number[]) => {
+      m = matrix
+      corner = [matrix[4]!, matrix[5]!]
+    },
     getTransform: () => ({ a: m[0], b: m[1], c: m[2], d: m[3], e: m[4], f: m[5] }),
     save: () => (stack.push([...m]), states.push({ ...state })),
     restore: () => ((m = stack.pop() ?? m), Object.assign(state, states.pop() ?? {})),
@@ -180,6 +193,30 @@ describe('text pack', () => {
       'efgh',
       'ij',
     ])
+  })
+
+  it('a space after a broken word takes no column of its own', async () => {
+    const doc = new PictureDoc(60, 60, solid(60, 60, [255, 255, 255, 255]))
+    await commitText(context(doc), {
+      ...spec('abcdefgh abcd', { vertical: true }),
+      x: 60,
+      frame: { width: 37.5, height: 20 },
+    })
+    expect(log.filter((c) => c.op === 'fill').map((c) => c.text)).toEqual(['abcd', 'efgh ', 'abcd'])
+  })
+
+  it('a warped text with effects draws its lettering inside the sheet it is drawn on', async () => {
+    const doc = new PictureDoc(600, 400, solid(600, 400, [255, 255, 255, 255]))
+    const warp = { style: 'arc' as const, bend: 50, h: 0, v: 0 }
+    await commitText(context(doc), { ...spec('Hi', { strokeWidth: 2 }), x: 500, y: 300, warp })
+    const fill = log.find((c) => c.op === 'fill')!
+    const { width, height } = fill.state.canvas as HTMLCanvasElement
+    expect(width).toBeLessThan(100)
+    const [x, y] = [fill.at[0] + fill.corner[0], fill.at[1] + fill.corner[1]]
+    expect(x).toBeGreaterThan(0)
+    expect(x).toBeLessThan(width)
+    expect(y).toBeGreaterThan(0)
+    expect(y).toBeLessThan(height)
   })
 
   it('a vertical paragraph frame narrower than a column still draws its first column', async () => {

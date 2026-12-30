@@ -319,6 +319,15 @@ it('a copy taken before Start drawing never marks the new canvas saved', async (
   expect((await saved(tab)).width).toBe(30)
 })
 
+it('Start drawing after a copy marked saved is a change from it', async () => {
+  const tab = await openTab(undefined, false)
+  const copy = await tab.handle.save({ format: 'tga', copy: true, agent: true })
+  tab.handle.saved!(copy, copy.rev)
+  await startDrawing(tab)
+  await vi.waitFor(() => expect(tab.onEdit.mock.lastCall?.[0]).toBeGreaterThan(copy.rev!))
+  expect((await saved(tab)).width).toBe(30)
+})
+
 it('a Save after Start drawing writes the new canvas, not the one saved before', async () => {
   const tab = await openTab(undefined, false)
   const first = await tab.handle.save({ format: 'tga' })

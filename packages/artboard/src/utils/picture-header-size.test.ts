@@ -29,6 +29,8 @@ it('maySeeThrough reads whether a picture stores transparency from its header', 
     png(6),
     png(4),
     png(3, 'PLTE', 'tRNS', 'IDAT'),
+    // more metadata before tRNS than is read
+    png(3, 'PLTE', ...Array<string>(20_000).fill('tEXt'), 'tRNS', 'IDAT'),
     webp('VP8X', 0x10, 0, 0, 0),
     webp('VP8L', 0x2f, 0, 0, 0, 0x10),
     gif(1),

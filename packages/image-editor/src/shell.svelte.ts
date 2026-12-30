@@ -482,6 +482,7 @@ export async function mountEditor(
         name = file.name
         context.onTitle(name)
         if (!point) return
+        doc.filed = true
         original = file
         converted = unkept = false
         recovered = false
