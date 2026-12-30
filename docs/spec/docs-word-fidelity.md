@@ -752,11 +752,26 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   Enter inserts a mark, joining two paragraphs deletes the first one's. Docs holds the inserted and
   the deleted mark of a paragraph (`paraMarkIns`, `paraMarkDel`: author, date, id; both at once when
   one author inserted and another deleted it), for every paragraph, heading and list item of the
-  body and of its table cells. Nested tables stay as the file has them, and a cell of one that holds
-  tracked changes takes no typing until they are settled, as typing there leaves plain text. A click into such a
-  cell, or into one that holds a further table, says so. Typing in any other nested cell is not recorded
-  with Track Changes on (a known limit, TODO.md). The first such edit in each open document
-  shows a notice: `Track Changes warns once per document when typing in nested cells`.
+  body and of its table cells.
+- **A cell of a nested table** is typed in as plain lines, so its changes come from comparing those
+  lines with the cell's runs (`editor/nested-changes.ts`, loaded with the first click into a nested
+  table or the first cell that holds changes). The cell is one text with a break for each paragraph
+  mark; between the first and the last difference the old is struck and the new put in, a field or
+  symbol whole. One's own insertion goes outright, another author's is struck inside it. Such changes
+  are in the list and in the count, and Next, Accept and Reject take each alone. Without Track
+  Changes, typing leaves the changes already there. The cell shows them as the text does, in each
+  markup view; with balloons, which a nested table has none of, a deletion stays struck in its line. A cell with a tracked change of format, or with a
+  further table, takes no typing, and a click says so. Changes the file came with, in a cell nobody
+  typed in, are settled by Accept All and Reject All only. While the code has not loaded (offline
+  before its first use), an edit is not recorded and a notice says so once per document:
+  `Track Changes warns once per document while the recorder of nested cells has not loaded`. Tests
+  (`apps/docs/tests/nested-cell-tracking.test.ts`):
+  - `a word typed in a nested cell is recorded, and nothing else of the file changes`
+  - `typing on in a cell with one's own and another author's changes`
+  - `an added line and a line taken out are recorded with their paragraph marks`
+  - `Accept All and Reject All, and one change alone, give the expected files; Undo brings each back`
+  - `typing without tracking in a cell with changes keeps the changes of others`
+- **Settling.**
   - A change in the list covers text and the mark after it when one author made both alike; a mark
     alone is a change of its own. For agents a mark reads as `¶`.
   - Accept and Reject settle the text first, then the marks from the last to the first. A mark that

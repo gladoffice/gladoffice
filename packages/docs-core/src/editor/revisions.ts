@@ -15,9 +15,10 @@ import { Extension, type Editor } from '@tiptap/core'
 import type { RevisionInfo } from '@gladoffice/docx-engine'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { CellSelection } from '@tiptap/pm/tables'
-import { Plugin, PluginKey, type Selection, TextSelection } from '@tiptap/pm/state'
+import { NodeSelection, Plugin, PluginKey, type Selection, TextSelection } from '@tiptap/pm/state'
 import { wordNow } from '@gladoffice/platform/wall-time'
 import { t } from '../i18n/locale'
+import { nestedReview } from './nested-review'
 import { recordable, withoutReopened, recordChanges, type TrackedEdit } from './record-changes'
 import {
   isIgnored,
@@ -87,6 +88,12 @@ export function collectRevisions(doc: PmNode): RevisionRange[] {
   })
   doc.descendants((node, pos, parent, index) => {
     const name = node.type.name
+    if (name === 'docNestedTable')
+      nestedReview.changes
+        ?.nestedChanges(node.attrs.model)
+        .forEach(({ text, ...change }, index) =>
+          out.push({ ...change, from: pos, to: pos + 1, nested: { index, text } }),
+        )
     if (name !== 'docTableRow' && name !== 'docTableCell' && name !== 'docTableHeader') return
     const isRow = name === 'docTableRow'
     const rev = (isRow ? node.attrs?.rowRevision : node.attrs?.cellRevision) as {
@@ -252,7 +259,8 @@ export function applyRevisionsBy(editor: Editor, author: string, mode: 'accept' 
 // Different revisions can cover exactly the same text. Moving the caret replaces the selection.
 const navigated = new WeakMap<Selection, RevisionRange>()
 
-function selectionOf(doc: PmNode, { from, to, kind }: RevisionRange) {
+function selectionOf(doc: PmNode, { from, to, kind, nested }: RevisionRange) {
+  if (nested) return NodeSelection.create(doc, from)
   if (kind === 'cellIns') return CellSelection.create(doc, from)
   if (kind === 'rowIns' && doc.nodeAt(from)!.childCount === 1)
     return CellSelection.create(doc, from + 1)
@@ -299,7 +307,11 @@ export function nextRevision(editor: Editor, dir: 1 | -1): RevisionRange | null 
   const target = navigated.get(editor.state.selection)
   if (target) {
     const index = ranges.findIndex(
-      (r) => r.from === target.from && r.to === target.to && r.kind === target.kind,
+      (r) =>
+        r.from === target.from &&
+        r.to === target.to &&
+        r.kind === target.kind &&
+        r.nested?.index === target.nested?.index,
     )
     return ranges[(index + dir + ranges.length) % ranges.length]
   }

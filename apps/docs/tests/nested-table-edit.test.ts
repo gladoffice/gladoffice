@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { parseDocx, saveDocx, type TableModel } from '@gladoffice/docx-engine'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { nestedReview } from '@gladoffice/docs-core/editor/nested-review'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { noteRefsOf } from '@gladoffice/docs-core/editor/extensions/note-numbers'
 import { t } from '@gladoffice/docs-core/i18n/locale'
@@ -872,7 +873,8 @@ describe('nested cell pre-save commit', () => {
     editor.destroy()
   })
 
-  it('Track Changes warns once per document when typing in nested cells', async () => {
+  it('Track Changes warns once per document while the recorder of nested cells has not loaded', async () => {
+    delete nestedReview.changes
     const said: string[] = []
     setToastEmitter(({ text }) => said.push(text))
     const { editor } = await openNestedDoc()

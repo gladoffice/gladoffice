@@ -63,6 +63,8 @@ export function outlivesRow(table: PmNode, index: number, { attrs: { rowspan } }
 }
 
 export interface RevisionRange {
+  /** a change in a cell of a nested table, all of which stand at their table's node: which, and its text */
+  nested?: { index: number; text: string }
   insertedBy?: string
   move?: string
   partner?: RevisionRange

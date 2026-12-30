@@ -114,7 +114,7 @@ it('the text of a kept block is told apart from its hidden and moved-away pieces
 
   const boxed = await open(mixed + box(mixed))
   expect(keptLines(boxed.node)).toEqual(['KEPTKEPTKEPTKEPT', 'KEPTKEPTKEPTKEPT'])
-  const beside = drawn(boxed.doc).querySelector('.doc-left-out[style*="line-through"]')!
+  const beside = drawn(boxed.doc).querySelector('.doc-left-out.doc-del')!
   expect(beside.textContent).toBe('DELETED')
 
   // a piece is found where it stood, not at the first text like it

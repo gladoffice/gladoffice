@@ -14,6 +14,7 @@ import {
   tableEditing,
 } from '@tiptap/pm/tables'
 import type { Decoration } from '@tiptap/pm/view'
+import { wordNow } from '@gladoffice/platform/wall-time'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { t } from '../../i18n/locale'
 import { hexColor } from '../text-color'
@@ -33,6 +34,7 @@ import { constrainTableWidthAtCell } from '../table-sizing'
 import { tableColumnDrag } from '../table-column-drag'
 import { cellBoxesSpec, renderTableSpec } from '../protected-render'
 import { pasteIntoField, tdBlocks, tdParas } from './protected-editing'
+import { holdsChanges, isShown, loadNestedReview, nestedReview } from '../nested-review'
 import {
   tableCellAttrs,
   cellLines,
@@ -564,10 +566,12 @@ export const DocCellBoxes = Node.create({
   },
 })
 
-/** What typing in place would lose, as it leaves plain text: tables in the cell, tracked changes. */
-const holdsMore = ({ nestedTables, richParas }: TableCell): boolean =>
-  !!nestedTables?.length ||
-  !!richParas?.some(({ runs }) => runs.some((run) => run.ins || run.del || run.rPrChange))
+/** What typing in place would lose: tables in the cell, tracked changes of format, and other ones
+ *  until what compares the typed text with them has loaded. */
+const holdsMore = (cell: TableCell): boolean =>
+  !!cell.nestedTables?.length ||
+  !!cell.richParas?.some(({ runs }) => runs.some((run) => run.rPrChange)) ||
+  (!nestedReview.changes && holdsChanges(cell))
 
 /** What a typed line would hold as its text alone, though the page shows it as the text. */
 const holdsMarks = ({ richParas }: TableCell): boolean =>
@@ -758,7 +762,13 @@ export const DocNestedTable = Node.create({
           })
         })
         applyEditable()
+        if (cells.some(holdsChanges)) prepare()
       }
+      const prepare = () =>
+        void loadNestedReview().then(applyEditable, () => {
+          // offline before it was ever loaded: such a cell stays closed, others go unrecorded with a notice
+        })
+      dom.addEventListener('focusin', prepare)
       render()
 
       const commit = () => {
@@ -791,6 +801,17 @@ export const DocNestedTable = Node.create({
             if (sameLines !== false && JSON.stringify(paras) === JSON.stringify(cellTexts(cell))) {
               changed ||= left !== cell
               return left
+            }
+            const { changes } = nestedReview
+            const { enabled, author } = editor.storage.trackChanges
+            if (changes && (enabled || cell.typedRuns || holdsChanges(cell))) {
+              const by = enabled ? { author, date: wordNow() } : null
+              const sources = lineSources ?? paras.map((_, j) => (j ? [] : [0]))
+              const recorded = changes.typedCell(left, paras, sources, by, isShown)
+              if (recorded) {
+                changed ||= recorded !== cell
+                return recorded
+              }
             }
             typed = true
             const next = {

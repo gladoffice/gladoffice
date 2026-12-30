@@ -305,9 +305,13 @@ export function isTypedIn(table: TableModel, opened: TableModel): boolean {
   return (
     now!.length === was!.length &&
     same(table.rowRevisions, opened.rowRevisions) &&
-    now!.every(({ richParas, gonePictures }, i) => {
+    now!.every(({ richParas, gonePictures, typedRuns }, i) => {
       const own = was![i]!.richParas
-      return !richParas || same(richParas, gonePictures ? withoutPictures(own, gonePictures) : own)
+      return (
+        !richParas ||
+        typedRuns ||
+        same(richParas, gonePictures ? withoutPictures(own, gonePictures) : own)
+      )
     })
   )
 }

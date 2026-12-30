@@ -195,6 +195,8 @@ declare module '../types' {
     heldBoxes?: number[]
     /** the paragraphs a cell of a nested table had before it was typed in, for their pictures */
     typedOver?: TableParagraph[]
+    /** typed in with its changes recorded: `richParas` is what it holds, each with its `source` */
+    typedRuns?: true
     /** Opened paragraphs contributing text to each line, in reading order after a join. */
     lineSources?: number[][]
     /** what the cell is written with after its properties; without it that is generated */

@@ -95,18 +95,23 @@ function withTyped(
     rows.flat().filter((cell) => !cell.gridGap),
   )
   const isTyped = now!.map(
-    ({ paras, lineSources }, i) => !!lineSources || !same(paras, was![i]!.paras),
+    ({ paras, lineSources, typedRuns }, i) =>
+      !!lineSources || !!typedRuns || !same(paras, was![i]!.paras),
   )
   if (!isTyped.includes(true) && !now!.some((cell) => cell.gonePictures)) return next
   if (was!.length !== of || then!.length !== cells.length) return null
   const from = new Map(then!.map((cell, i) => [cell, cells[i]!]))
-  // a picture that was settled away: no telling which is which
+  // a picture or a paragraph that was settled away: no telling which is which
   const isUnsure = (cell: TableCell, i: number) =>
-    now![i]!.gonePictures && picturesIn(cell).length !== picturesIn(was![i]!).length
+    now![i]!.typedRuns
+      ? cell.richParas?.length !== was![i]!.richParas?.length
+      : now![i]!.gonePictures && picturesIn(cell).length !== picturesIn(was![i]!).length
   if (then!.some((cell, at) => isUnsure(cell, cells[at]!))) return null
   const settled = (cell: TableCell): TableCell => {
     const i = from.get(cell)
     if (i === undefined) return cell
+    const { typedRuns, paras, richParas } = now![i]!
+    if (typedRuns) return { ...cell, typedRuns, paras, richParas }
     const pictures = picturesIn(was![i]!)
     const gonePictures = now![i]!.gonePictures?.map((at) => picturesIn(cell)[pictures.indexOf(at)]!)
     const left = gonePictures

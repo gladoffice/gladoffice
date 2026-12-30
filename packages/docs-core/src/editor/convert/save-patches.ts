@@ -450,6 +450,24 @@ function nestedTextsDiff(
     return patchableCells(row).map((cell, c): CellTextsPatch | null => {
       const originalCell = origRow[c]
       if (!originalCell || cell.vMerge === 'continue') return null
+      if (cell.typedRuns) {
+        const opened = originalCell.richParas ?? []
+        const look = ({ runs, paraMarkIns, paraMarkDel }: TableParagraph) =>
+          JSON.stringify([runs, paraMarkIns, paraMarkDel])
+        const isPlaced = cell.richParas!.length === opened.length
+        const paras = cell.richParas!.map((p, i): CellParaPatch =>
+          isPlaced && p.source === i && look(p) === look(opened[i]!)
+            ? null
+            : {
+                runs: p.runs,
+                source: p.source,
+                marks: { ins: p.paraMarkIns ?? null, del: p.paraMarkDel ?? null },
+              },
+        )
+        if (paras.every((p) => p === null)) return null
+        changed = true
+        return paras
+      }
       const text = JSON.stringify(cell.paras)
       const richTexts = parsedCellParaTexts(originalCell)
       const plain = cell.richParas ? originalCell.paras : cellTexts(originalCell)
