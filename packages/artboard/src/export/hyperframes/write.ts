@@ -29,8 +29,11 @@ export interface LossyItem {
   id: string
   /** the element's layer name, or its type */
   name: string
-  /** what CSS keyframes could not carry, or a light field: its poster, still (video.md, 14) */
-  what: Lossy | 'lightfield'
+  /**
+   * what CSS keyframes could not carry, a light field (its poster, still; video.md, 14), or a
+   * music clip that no longer ducks under the voice: the format has no volume over time
+   */
+  what: Lossy | 'lightfield' | 'duck'
 }
 
 interface Composition {
@@ -284,6 +287,7 @@ export function writeComposition(doc: ArtboardDocument, opts: CompositionOptions
   sounds.forEach((s, i) => {
     const src = fileOfSound(s.src, s.synth)
     if (!src) return
+    if (s.duck) lossy.push({ id: `sound-${i + 1}`, name: s.name, what: 'duck' })
     const attrs = [
       `id="sound-${i + 1}"`,
       `src="${escapeMarkup(src)}"`,

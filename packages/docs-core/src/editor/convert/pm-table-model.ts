@@ -93,8 +93,10 @@ function inlineFormattingSignature(content: PmNode[] | undefined): string[] {
       node.type === 'docInlineImage'
         ? `${node.attrs?.xml ?? ''}${node.attrs?.replace ? ' replaced' : ''}`
         : ''
-    const style = node.type === 'text' ? marks : `${node.type}${picture}${marks}`
-    if (styles[styles.length - 1] !== style) styles.push(style)
+    // Different equations can have the same text. Let normalizedRuns compare their OMML.
+    const math = node.type === 'docInlineMath' ? node.attrs?.omml : ''
+    const style = node.type === 'text' ? marks : `${node.type}${picture}${math}${marks}`
+    if (node.type === 'docInlineMath' || styles[styles.length - 1] !== style) styles.push(style)
   }
   return styles
 }
@@ -344,14 +346,15 @@ export function pmTableToModel(table: PmNode): TableModel {
   const rowCantSplit: Array<boolean | null> = []
   const rawTrPrs: Array<string | null> = []
   const rowRevisions: TableModel['rowRevisions'] = []
-  // both halves of a split paragraph hold its comment ends: the first writes them,
-  // but an empty one made before the text leaves the text what both hold
+  // oneMarkerPerComment keeps the last end. The first half with text keeps the starts.
   const written = new Set<string>()
   const fresh = (paragraph: PmNode, text?: PmNode) =>
     Object.fromEntries(
       (['commentStarts', 'commentEnds'] as const).flatMap((end) => {
         const ids = nodeBookmarks(paragraph, end)?.filter(
-          (id) => !written.has(end + id) && !(text && nodeBookmarks(text, end)?.includes(id)),
+          (id) =>
+            end === 'commentEnds' ||
+            (!written.has(end + id) && !(text && nodeBookmarks(text, end)?.includes(id))),
         )
         ids?.forEach((id) => written.add(end + id))
         return ids?.length ? [[end, ids]] : []
@@ -438,8 +441,8 @@ export function pmTableToModel(table: PmNode): TableModel {
           nestedModels.push({ ...(n.attrs.model as TableModel), place: n.attrs.place as string })
           nestedAnchors.push(paraCount)
         } else if (n.type === 'docCellBoxes' && Array.isArray(n.attrs?.boxes)) {
-          heldBoxes.push((n.attrs.cellSource as number | null | undefined) ?? -1)
           for (const box of n.attrs.boxes as TextboxDisplay[]) {
+            heldBoxes.push((n.attrs.cellSource as number | null | undefined) ?? -1)
             cellBoxes.push(box)
             cellBoxAnchors.push(paraCount)
           }

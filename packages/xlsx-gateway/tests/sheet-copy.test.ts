@@ -76,6 +76,24 @@ const DRAWING_RELS = {
 }
 
 describe('a copied sheet', () => {
+  it('copying a table leaves a longer accented name in the formula alone', async () => {
+    const file = await workbook({
+      'xl/workbook.xml':
+        `<workbook xmlns="${MAIN}" xmlns:r="${OFFICE}"><sheets><sheet name="Data" sheetId="1" r:id="rId1"/>` +
+        '<sheet name="Other" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="PrixÉté">2</definedName></definedNames></workbook>',
+      'xl/worksheets/Sheet1.xml':
+        `<worksheet xmlns="${MAIN}" xmlns:r="${OFFICE}"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Cost</t></is></c>` +
+        '<c r="B1"><f>SUM(Prix[Cost])*PrixÉté</f></c></row><row r="2"><c r="A2"><v>5</v></c></row></sheetData>' +
+        '<tableParts count="1"><tablePart r:id="rId1"/></tableParts></worksheet>',
+      'xl/worksheets/_rels/Sheet1.xml.rels': rels(['table', '../tables/table1.xml']),
+      'xl/tables/table1.xml': `<table xmlns="${MAIN}" id="1" name="Prix" displayName="Prix" ref="A1:A2"><tableColumns count="1"><tableColumn id="1" name="Cost"/></tableColumns></table>`,
+    })
+    const saved = await copyData(file)
+    const zip = await JSZip.loadAsync(saved.buffer)
+    const copy = saved.addedEntries.find((path) => /^xl\/worksheets\/sheet\d+\.xml$/i.test(path))!
+    expect(await zip.file(copy)!.async('text')).toContain('<f>SUM(Prix_2[Cost])*PrixÉté</f>')
+  })
+
   it("the save moves a copied sheet's sparkline and preserves group settings", async () => {
     const saved = await copyData(await workbook(DRAWING_RELS))
     const op = {

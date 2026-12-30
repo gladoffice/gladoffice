@@ -6,9 +6,9 @@
 # `level` picks what runs:
 # - full: one build with every pack and its bundle check; every e2e/web spec but those that
 #   need another server or local baselines (e2e/web/ci-specs.ts, set `full`) on Chromium,
-#   Firefox and WebKit on Linux, macOS and Windows, eight shards each, against the Linux
-#   build, one merged HTML report per system; then the load-sensitive specs
-#   (LOAD_SENSITIVE) alone on each system and browser; the template-, picture- and
+#   Firefox and WebKit on Linux and macOS and on Chromium and Firefox on Windows (Safari
+#   does not exist there), against the Linux build, one merged HTML report per system;
+#   then the load-sensitive specs (LOAD_SENSITIVE) alone on each system and browser; the template-, picture- and
 #   font-site modes; flow-export, video-glyphs, video-look and video-strokes with the
 #   artboard render harness; the visual diff against the baselines of the last green run;
 #   the UI sweep; Lighthouse on Home and every editor's first open (tools/lighthouse-pages.mjs,
@@ -264,12 +264,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # full: three browsers; lite: Chromium
+        # full: Chromium and Firefox; lite: Chromium. No WebKit: Safari does not exist on Windows,
+        # and Playwright's WebKit there lacks parts of Safari (OffscreenCanvas)
         target: >-
           ${{ fromJSON(inputs.level == 'full' && '[
             {"os": "windows-latest", "name": "windows", "browser": "chromium"},
-            {"os": "windows-latest", "name": "windows", "browser": "firefox"},
-            {"os": "windows-latest", "name": "windows", "browser": "webkit"}
+            {"os": "windows-latest", "name": "windows", "browser": "firefox"}
           ]' || '[
             {"os": "windows-latest", "name": "windows", "browser": "chromium"}
           ]') }}
@@ -341,8 +341,7 @@ jobs:
             {"os": "ubuntu-latest", "name": "linux", "browser": "firefox"},
             {"os": "ubuntu-latest", "name": "linux", "browser": "webkit"},
             {"os": "windows-latest", "name": "windows", "browser": "chromium"},
-            {"os": "windows-latest", "name": "windows", "browser": "firefox"},
-            {"os": "windows-latest", "name": "windows", "browser": "webkit"}
+            {"os": "windows-latest", "name": "windows", "browser": "firefox"}
           ]' || '[
             {"os": "ubuntu-latest", "name": "linux", "browser": "chromium"},
             {"os": "ubuntu-latest", "name": "linux", "browser": "firefox"},

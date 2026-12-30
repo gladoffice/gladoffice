@@ -17,13 +17,13 @@ The commit above is the clone. The engine packages have moved on since; each has
 | font-metrics | `6f20ab6380`    | 14            |
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
-| pdf2docx     | `6f20ab6380`    | 278           |
-| pptx-engine  | `6f20ab6380`    | 1185          |
+| pdf2docx     | `6f20ab6380`    | 290           |
+| pptx-engine  | `6f20ab6380`    | 1364          |
 | pptx-ops     | `6f20ab6380`    | 106           |
-| pptx-render  | `6f20ab6380`    | 43            |
-| xlsx-gateway | `6f20ab6380`    | 3098          |
+| pptx-render  | `6f20ab6380`    | 50            |
+| xlsx-gateway | `6f20ab6380`    | 3121          |
 | xlsx-engine  | `6f20ab6380`    | 7505          |
-| docx-engine  | `6f20ab6380`    | 4056          |
+| docx-engine  | `6f20ab6380`    | 4133          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -185,6 +185,10 @@ that no test misses. A whole engine takes hours.
 
 ### pptx-engine
 
+- `src/hyperlink.ts`, `src/element-action.ts` (`ownCNvPr` exported): an object's link is read from and
+  written to its own properties only; the links in its text stay. A zoom's link is on its fallback
+  picture. A link on some words is theirs, not their box's. Tests: `tests/run-hyperlink.test.ts`, and
+  `script.test.ts` and `zoom.test.ts` in `packages/pptx-artboard/tests/`.
 - `src/chartex-build.ts` shares title XML and writes unlabelled observations. `src/index.ts`
   gives those observations workbook rows and keeps linked ends in their runs during replacement.
   Tests in `packages/pptx-ops/tests/glad/ops.test.ts`.
@@ -252,7 +256,8 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
 - `src/animation.ts`: Auto-reverse, and an amount of Spin or Grow/Shrink other than PowerPoint's own,
   keep the effect's bytes. Test: `packages/pptx-artboard/tests/anim-presets.test.ts`.
 - `src/animation.ts`: a deleted chart takes its `p:bldGraphic` along. Test:
-  `tests/glad/animation-chart-build.test.ts`.
+  `tests/glad/animation-chart-build.test.ts`. Deleting the last animated shape keeps a sound that
+  plays on its own. Test: `tests/animation-prune-bounded.test.ts`.
 - `src/parse.ts`: a SmartArt's own parts for our tree (`src/glad/diagram-data.ts`). Test:
   `packages/pptx-artboard/tests/smartart-diagram.test.ts`, also for `src/resource-cleanup.ts`: its
   stored drawing goes with the last data part that names it.
@@ -547,7 +552,9 @@ grows only its table`).
 - `src/parse.ts`, `src/parse-props.ts`, `src/types.ts`, `src/generate.ts`: carry partial and
   multi-paragraph bookmarks as run boundaries so edits keep their text and original ids.
   Test: apps/docs/tests/bookmark-ranges.test.ts.
-
+- `src/parse-package.ts`, `src/patch.ts`: the levels a list has of its own go with a restart, and a
+  changed level reaches them; `src/generate.ts`, `src/types.ts`: a number taken away stays away where
+  the style has one. Test: `apps/docs/tests/coverage-d-numbering.test.ts`.
 - `src/parse.ts`, `src/glad/link-atoms.ts`, `src/glad/model.ts`, `src/glad/notes.ts`: resolve note
   links in their own part and carry picture click destinations to export.
   Test: packages/cli/tests/docx-html.test.ts.

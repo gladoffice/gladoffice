@@ -98,6 +98,27 @@ describe('hyperlinks and their relationships survive saving', () => {
     host.remove()
   })
 
+  it('changing a link address in a table cell keeps the new destination after reopening', async () => {
+    const { editor, parsed, host } = await openDoc()
+    const href = 'https://example.com/team'
+    editor.state.doc.descendants((node, pos) => {
+      if (node.text === 'team')
+        editor
+          .chain()
+          .setTextSelection({ from: pos, to: pos + node.nodeSize })
+          .setMark('link', { href, rId: null })
+          .run()
+    })
+    const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
+    const bytes = await saveDocx(parsed, plan.saveBlocks)
+    editor.destroy()
+    host.remove()
+    const table = (await parseDocx(bytes)).blocks.find((block) => block.table)!.table!
+    const runs = table.rows[0]![0]!.richParas![0]!.runs
+    expect(runs.find((run) => run.text === 'team')?.link?.href).toBe(href)
+    expect((await partsOf(bytes)).rels).not.toContain('mailto:team@example.com')
+  })
+
   it('patches only the edited nested-cell paragraph and keeps its neighbours', async () => {
     const { parsed, editor, host } = await openDoc()
     const nestedTd = host.querySelector<HTMLElement>('.doc-nested-table td')!

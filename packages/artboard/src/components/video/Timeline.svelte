@@ -42,8 +42,9 @@
   import { addClipMenu } from './addClip'
   import { documentHasSound } from '../../sound/sounds'
   import { waitingClips } from '../template-music-wait.svelte'
+  import { editStamp } from '../../store/edit-stamp'
   import { getEditorConfig } from '../config'
-  import { drag } from './drag'
+  import { activates, drag } from './drag'
   import { clock, rulerLabel, timeline, TIMELINE, timelineRoom } from './state.svelte'
 
   /**
@@ -229,8 +230,9 @@
   // any edit returns to the editing canvas: a change the user makes stamps updatedAt (an
   // undo or redo puts another stamp back); what the canvas measures for the scene it shows
   // under the stage (text heights, picture aspects) is no edit, so playing runs on through
-  // the scenes (docs/spec/video.md, 3, Playhead and preview)
-  const stamp = $derived(editor.doc.updatedAt)
+  // the scenes (docs/spec/video.md, 3, Playhead and preview); a template's music that joins
+  // once it is rendered is none either
+  const stamp = $derived(editStamp(editor.doc))
   $effect(() => {
     void stamp
     untrack(() => timeline.stopPreview())
@@ -242,18 +244,6 @@
   })
 
   const toggle = () => (timeline.playing ? timeline.pause() : timeline.play())
-  /** Space on a button, or on a block or edge reached with the keyboard, is its own; a block
-   *  focused by a press (drag.ts) leaves Space to Play */
-  const activates = (target: EventTarget | null) => {
-    const el = target as Element | null
-    if (el?.closest?.('button')) return true
-    if (!el?.closest?.('[role="button"],[role="slider"]')) return false
-    try {
-      return el.matches(':focus-visible')
-    } catch {
-      return true
-    }
-  }
 
   // a video or audio element added to the scene takes its time from the playhead (video.md, 11)
   $effect(() => {
@@ -730,11 +720,19 @@
     gap: 0.25rem;
   }
 
+  /* time runs left to right in every language, the rows' names at its start: the playhead, the
+     drags and the scrolling count from there */
   .tracks {
     position: relative;
+    direction: ltr;
     min-height: 0;
     flex: 1;
     overflow: auto;
+  }
+  :global([dir='rtl'])
+    .tracks
+    :is(.empty-note, :global([role='dialog']), :global([data-clip-popover])) {
+    direction: rtl;
   }
 
   .tracks-body {

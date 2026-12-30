@@ -44,6 +44,29 @@ function key(target: Element, key: string, init: KeyboardEventInit = {}) {
   flushSync()
 }
 
+it('the slider never covers the buttons of its dialog', () => {
+  const place = (top: number) => {
+    const { field, target, slider } = render()
+    target.setAttribute('role', 'dialog')
+    const actions = target.appendChild(document.createElement('div'))
+    actions.className = 'gladoffice-dialog-actions'
+    actions.getBoundingClientRect = () => new DOMRect(0, top, 300, 32)
+    const box = target.querySelector<HTMLElement>('.gladoffice-slider-box')!
+    box.getBoundingClientRect = () => new DOMRect(200, 200, 74, 28)
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(38)
+    field.focus()
+    flushSync()
+    const at = parseFloat(slider()!.parentElement!.style.top)
+    vi.restoreAllMocks()
+    dispose.splice(0).forEach((cleanup) => cleanup())
+    target.remove()
+    return at
+  }
+  // the buttons far below, then right under the field
+  expect(place(400)).toBe(200 + 28 + 4)
+  expect(place(244)).toBe(200 - 4 - 38)
+})
+
 it('the slider field takes a typed value and ignores a half-typed one', () => {
   const { field, oninput, target } = render({
     fieldAttrs: { 'data-pe-opacity-field': '' },

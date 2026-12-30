@@ -32,6 +32,46 @@ async function open() {
 }
 
 describe('speaker notes', () => {
+  it.each([
+    ['hlinkClick', false],
+    ['hlinkClick', true],
+    ['hlinkMouseOver', false],
+    ['hlinkMouseOver', true],
+  ] as const)(
+    'clearing linked speaker notes removes the private address from the file (%s, linked paragraph end %s)',
+    async (kind, linkedEnd) => {
+      const original = createDocument({ width: 1280, height: 720, name: 'Budget' })
+      original.pages[0]!.notes = 'Review budget'
+      const zip = unzipSync((await exportPptx(original)).bytes)
+      const rels = 'ppt/notesSlides/_rels/notesSlide1.xml.rels'
+      const url = 'https://internal.example/budget'
+      const link = `<a:${kind} r:id="rId3"/>`
+      zip[NOTES] = strToU8(
+        strFromU8(zip[NOTES]!)
+          .replace(/<a:rPr[^>]*\/>/, `<a:rPr>${link}</a:rPr>`)
+          .replace(
+            '</a:r></a:p>',
+            linkedEnd ? `</a:r><a:endParaRPr>${link}</a:endParaRPr></a:p>` : '</a:r></a:p>',
+          ),
+      )
+      zip[rels] = strToU8(
+        strFromU8(zip[rels]!).replace(
+          '</Relationships>',
+          `<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${url}" TargetMode="External"/></Relationships>`,
+        ),
+      )
+      const bytes = zipSync(zip)
+      const { doc, source } = await importPptx(bytes)
+      const snapshot = structuredClone(doc)
+      expect(doc.pages[0]!.notes).toBe('Review budget')
+      doc.pages[0]!.notes = ''
+      const saved = unzipSync((await savePptxOnto(doc, { bytes, source, snapshot })).bytes)
+      expect(strFromU8(saved[NOTES]!)).not.toContain('Review budget')
+      expect(strFromU8(saved[NOTES]!)).not.toContain(kind)
+      expect(strFromU8(saved[rels]!)).not.toContain(url)
+    },
+  )
+
   it('a soft break in the notes is a new line', async () => {
     expect((await open()).page.notes).toBe('Welcome everybody\nSlowly,\nthen faster')
   })

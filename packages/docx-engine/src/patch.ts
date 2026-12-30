@@ -512,6 +512,7 @@ export type SaveBlock = (
       kind: 'xml'
       xml: string
       docxIndex?: number
+      hyperlinks?: string[]
       /** svgBase64: the new bytes as an SVG, written beside the bitmap */
       replaceImage?: { base64: string; mime: NewImage['mime']; svgBase64?: string }
       /** the outside file the fragment's picture is linked to from now on; null breaks the link */
@@ -674,6 +675,7 @@ export interface SaveOptions {
       numId: string
       abstractNumId: string
       startOverrides: Record<number, number>
+      overrideNumId?: string
     }>
     /** replace one w:lvl of an existing abstractNum (Adjust List Indents / define on an existing list) */
     levelEdits?: Array<{ abstractNumId: string; ilvl: number; level: CustomNumberingLevel }>
@@ -863,7 +865,14 @@ function replaceAbstractNumLevel(
     }
     body = body.slice(0, insertAt) + lvlXml + body.slice(insertAt)
   }
-  return xml.replace(abs[0], () => body)
+  // A list's own level takes precedence over the shared one, also on a restart.
+  return xml
+    .replace(abs[0], () => body)
+    .replace(/<w:num\s[^>]*>[\s\S]*?<\/w:num>/g, (num) =>
+      /<w:abstractNumId\b[^>]*\bw:val="([^"]+)"/.exec(num)?.[1] === abstractNumId
+        ? num.replace(lvlRe, (existing) => mergeLevelXml(existing, level, ilvl))
+        : num,
+    )
 }
 
 /**
@@ -1908,19 +1917,19 @@ export async function saveDocx(
     for (const r of options.numbering?.restartNums ?? []) {
       const absId = pendingAbs.get(r.abstractNumId) ?? r.abstractNumId
       if (absId.startsWith('pending-')) continue
-      const overrides = Object.entries(r.startOverrides)
-        .map(
-          ([ilvl, v]) =>
-            `<w:lvlOverride w:ilvl="${ilvl}"><w:startOverride w:val="${v}"/></w:lvlOverride>`,
-        )
+      const levels = r.overrideNumId
+        ? parsed.numbering.get(r.overrideNumId)?.levelOverrides
+        : undefined
+      const overrides = Object.keys({ ...levels?.xml, ...r.startOverrides })
+        .map((ilvl) => {
+          const value = r.startOverrides[Number(ilvl)]
+          const start = value === undefined ? '' : `<w:startOverride w:val="${value}"/>`
+          return `<w:lvlOverride w:ilvl="${ilvl}">${start}${levels?.xml[Number(ilvl)] ?? ''}</w:lvlOverride>`
+        })
         .join('')
       numXmls.push(
         `<w:num w:numId="${r.numId}"><w:abstractNumId w:val="${absId}"/>${overrides}</w:num>`,
       )
-    }
-    for (const edit of options.numbering?.levelEdits ?? []) {
-      if (edit.abstractNumId.startsWith('pending-')) continue
-      xml = replaceAbstractNumLevel(xml, edit.abstractNumId, edit.ilvl, edit.level)
     }
     if ((options.numbering?.picBullets?.length ?? 0) > 0) {
       const relsPath = 'word/_rels/numbering.xml.rels'
@@ -1954,6 +1963,10 @@ export async function saveDocx(
         : xml.replace('</w:numbering>', () => `${absXmls.join('')}</w:numbering>`)
     }
     xml = xml.replace('</w:numbering>', `${numXmls.join('')}</w:numbering>`)
+    for (const edit of options.numbering?.levelEdits ?? []) {
+      if (edit.abstractNumId.startsWith('pending-')) continue
+      xml = replaceAbstractNumLevel(xml, edit.abstractNumId, edit.ilvl, edit.level)
+    }
     numberingXmlOut = xml
   }
   if (removedListStyles.length > 0) {
@@ -2432,6 +2445,11 @@ export async function saveDocx(
     } else if (fb.kind === 'xml') {
       xml = unwrapSlicesByIndex.size > 0 ? stripUnwrappedShell(fb.xml, fb.docxIndex) : fb.xml
       fbDocxIndex = fb.docxIndex
+      if (fb.hyperlinks?.length)
+        xml = xml.replace(
+          /<w:hyperlink r:id="glad:link:(\d+)"/g,
+          (_, i) => `<w:hyperlink r:id="${allocateHyperlinkRel(fb.hyperlinks![i]!)}"`,
+        )
       if (fb.replaceImage) {
         const { svgBase64, ...bitmap } = fb.replaceImage
         xml = retargetImageBlip(

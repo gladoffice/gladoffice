@@ -22,6 +22,7 @@ import {
   applyTranslation,
   canTurn,
   captionProblems,
+  drawnWeight,
   fontsFor,
   hasLanguage,
   isStackedVertical,
@@ -195,6 +196,30 @@ describe('applying a translation', () => {
       expect(opened.pages[0]!.elements[0]!.children[0]!.alt).toBe(alt)
     }
     expect(t.pages[0]!.elements[0]!.children[0]!.alt).toBe('A path through the trees')
+  })
+
+  it('a text given another font takes the nearest weight the font has', () => {
+    const t = fixture()
+    const els = t.pages[0]!.elements as Record<string, unknown>[]
+    const runs = [{ text: 'Spring', fontWeight: 800 }, { text: ' Fair' }]
+    Object.assign(els[0]!, { fontWeight: 700, paragraphs: [{ runs }] })
+    const weights = (family: string) => {
+      const tr = { texts: {}, fonts: { [`p1/${els[0]!.id}`]: family } }
+      const opened = applyTranslation(t, tr, 'zh', readFamilies()) as typeof t
+      const el = opened.pages[0]!.elements[0] as unknown as {
+        fontWeight: number
+        paragraphs: { runs: { fontWeight?: number }[] }[]
+      }
+      return [el.fontWeight, el.paragraphs[0]!.runs.map((r) => r.fontWeight)]
+    }
+    expect(weights('ZCOOL QingKe HuangYou')).toEqual([400, [400, undefined]])
+    expect(weights('Noto Sans SC')).toEqual([700, [800, undefined]])
+    // a variable font draws what lies between two of its weights
+    expect(drawnWeight(650, [400, 500, 600, 700])).toBe(650)
+    expect([500, 550, 600, 900].map((w) => drawnWeight(w, [400, 700]))).toEqual([
+      400, 700, 700, 700,
+    ])
+    expect(drawnWeight(300, [400])).toBe(400)
   })
 
   it('keeps an image alt as written when the translation has no alt key', () => {

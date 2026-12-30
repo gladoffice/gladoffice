@@ -9,6 +9,7 @@ import type {
   ArtboardDocument,
   CanvasElement,
   FormControlElement,
+  Page,
   TextCalc,
   TextElement,
 } from '../types'
@@ -81,6 +82,29 @@ export function freeInputName(
   let n = 1
   while (used.has(`input${n}`)) n++
   return `input${n}`
+}
+
+/**
+ * The name a new field of `page` is sent under (website-app.md, Form controls): its label in
+ * lower case with hyphens, letters of any script kept, and a number after a name already taken.
+ */
+export function freeFieldName(
+  page: Page,
+  control: FormControlElement['control'],
+  label: string,
+): string {
+  const used = new Set<string>()
+  forEachElement(page, (el) => {
+    if (el.type === 'form') used.add(el.fieldName)
+  })
+  const words = label
+    .normalize('NFC')
+    .toLowerCase()
+    .match(/[\p{L}\p{M}\p{N}]+/gu)
+  const base = words?.join('-').slice(0, 48) ?? control
+  let name = base
+  for (let n = 2; used.has(name); n++) name = `${base}-${n}`
+  return name
 }
 
 /**

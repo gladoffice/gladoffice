@@ -28,6 +28,7 @@ Attributes the standard makes optional are optional to the reader (2026-12-24), 
 - `src/functions/lookup_and_reference.rs` — LOOKUP keeps an exact hit over a later smaller key and takes the last duplicate (`excel_scalar_lookup`).
 - `src/functions/statistical/rank_eq_avg.rs` — RANK.EQ accepts a single numeric cell as its reference (`excel_scalar_rank`).
 - `src/functions/statistical/count_and_average.rs` — MINA and MAXA include logical and text cells just as in ranges (`excel_scalar_extrema`).
+- `src/functions/engineering/convert.rs` — CONVERT to Celsius took 273.5 from Kelvin; a temperature goes straight from scale to scale (`everyday_excel`).
 - `src/functions/date_and_time.rs` — EDATE retains day zero in the 1900 system (`excel_scalar_month`).
 - `src/functions/date_and_time.rs` — ISOWEEKNUM follows Excel weekdays before March 1900 (`excel_scalar_week`).
 - `src/functions/gladoffice/excel.rs` — DOLLAR intersects a range with the formula cell (`excel_scalar_currency`).

@@ -8,6 +8,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { afterAll, expect, it } from 'vitest'
+import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { workbookMetadata } from '../src/web/bridge'
 import { requestBatch, withoutFormulaValues } from '../src/web/formula-results'
@@ -57,8 +58,7 @@ async function saved(book: Uint8Array, batch: Batch) {
   try {
     const { edits, structuralOps = [], sheetOps = [], sheetOrder = [] } = batch(meta.sheets)
     const request = {
-      ...saveRequest(meta.sessionId, edits),
-      structuralOps,
+      ...saveRequest(meta.sessionId, edits, structuralOps),
       sheetOps,
       sheetOrder,
     }
@@ -72,6 +72,36 @@ async function saved(book: Uint8Array, batch: Batch) {
     await client.close(meta.sessionId)
   }
 }
+
+it('a number cut from another sheet replaces the array formula after saving', async () => {
+  const file = fixture('12-dynamic-arrays-errors.xlsx')
+  const book = await client.saveArchive(file, {
+    replacements: [
+      '<c r="E1"><f t="array" ref="E1">SUM(A1:A3*B1:B3)</f><v>7</v></c>',
+      '<c r="D1"><v>42</v></c>',
+    ].map((cells, index) => ({
+      name: worksheet(file, index),
+      bytes: new TextEncoder().encode(
+        `<worksheet xmlns="${MAIN}"><sheetData><row r="1">${cells}</row></sheetData></worksheet>`,
+      ),
+    })),
+  })
+  const out = await saved(book, ([main, side]) => ({
+    edits: [],
+    structuralOps: [
+      {
+        sheetId: side!.id,
+        kind: 'move-range',
+        from: parseRange('D1'),
+        toSheet: main!.id,
+        into: [main!.id],
+        to: parseRange('E1'),
+      },
+    ],
+  }))
+  expect(cell(text(out, worksheet(book, 1)), 'D1')).toBeUndefined()
+  expect(cell(text(out, worksheet(book)), 'E1')).toContain('<v>42</v>')
+}, 60_000)
 
 it('a cell written inside a former spill keeps it; the rest lose theirs', async () => {
   const book = await spillBook()

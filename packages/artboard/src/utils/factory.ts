@@ -123,6 +123,9 @@ export function createGroup(partial: Partial<GroupElement> = {}): GroupElement {
   }
 }
 
+/** a new text's colour until it is placed on a fill it does not read on (form/colours.ts) */
+export const NEW_TEXT_COLOR = '#1f232d'
+
 export function createText(partial: Partial<TextElement> = {}): TextElement {
   return {
     id: uid(),
@@ -142,7 +145,7 @@ export function createText(partial: Partial<TextElement> = {}): TextElement {
     align: 'left',
     lineHeight: 1.25,
     letterSpacing: 0,
-    color: '#1f232d',
+    color: NEW_TEXT_COLOR,
     autoHeight: true,
     ...partial,
   }

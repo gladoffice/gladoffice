@@ -2,7 +2,8 @@
 /**
  * Pictures the browser does not draw itself (docs/spec/conversions.md, 8. PDF): AVIF,
  * TIFF, HEIC/HEIF and PSD go through the image editor's decoder, loaded only when such
- * a file comes; every other picture takes the browser's own path.
+ * a file comes, and so does Batch convert's SVG, which may have no size of its own; every
+ * other picture takes the browser's own path.
  */
 import { withoutHiddenColour } from '@gladoffice/cutout/colour';
 import type { ImageInput } from './imagesToPdf';
@@ -32,7 +33,8 @@ export async function pictureToImage<F extends { name: string; bytes: Uint8Array
   browser: (file: F) => Promise<ImageInput>,
   loadDecoder: () => Promise<PictureDecoder>,
 ): Promise<ImageInput> {
-  const type = DECODED_TYPES[file.name.split('.').pop()?.toLowerCase() ?? ''];
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+  const type = ext === 'svg' ? 'image/svg+xml' : DECODED_TYPES[ext];
   if (!type) return withoutHiddenColours(await browser(file));
   const decode = await loadDecoder();
   const { width, height, data } = await decode(new Blob([file.bytes as BlobPart], { type }));

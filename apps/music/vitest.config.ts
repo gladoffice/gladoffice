@@ -8,6 +8,7 @@ export default defineConfig({
   test: {
     setupFiles: [
       '../../packages/ui/tests/setup-popover.ts',
+      '../../packages/ui/tests/patient-waits.ts',
       '../../packages/ui/tests/setup-zoom-group.ts',
       './tests/setup-select.ts',
     ],

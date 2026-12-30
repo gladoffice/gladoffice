@@ -4,11 +4,14 @@
 // savePptxOnto (the Slides editor's open and save onto the original) are that checkout's.
 // Skipped unless RT_LIST names the files to run.
 import { readFileSync } from 'node:fs'
+import { basename } from 'node:path'
 import { describe, it } from 'vitest'
 import { unzipSync } from 'fflate'
 import { digest } from '../../../../packages/pptx-artboard/tests/helpers/corpus-digest'
 import { normalizeParts, packageCheck, pptxDiagramLoss, pptxSlideParts } from '../../checks.mjs'
-import { keepSaved, passwordProtected, runList, timed } from '../worker-loop.mjs'
+import { randomOf } from '../random'
+import { differences, editAtRandom } from '../slides-random'
+import { keepSaved, passwordProtected, randomRuns, runList, timed } from '../worker-loop.mjs'
 
 const repo = process.env.RT_REPO ?? ''
 const MARKER = 'QZXV'
@@ -146,19 +149,72 @@ async function roundTrip(pptx: Any, file: string) {
       keepSaved(file, 'text', out, edited)
     }
   }
+  /** edits, a save, more edits and a save onto that one, as an open deck is saved */
+  const atRandom = async (seed: number) => {
+    const random = randomOf(basename(file), seed)
+    const { doc, source } = await timed(pptx.importPptx(bytes))
+    const before = structuredClone(doc)
+    let base = { bytes, source, snapshot: structuredClone(doc) }
+    const did: string[] = []
+    const problems = new Set<string>()
+    for (let round = 0; round < 2; round++) {
+      const now = editAtRandom(doc, random, pptx.text)
+      if (!now.length) break
+      did.push(...(round ? ['save'] : []), ...now)
+      try {
+        const saved = await timed(pptx.savePptxOnto(doc, base))
+        base = { bytes: saved.bytes, source: saved.source, snapshot: structuredClone(doc) }
+      } catch (error) {
+        problems.add(`save failed: ${String((error as Error)?.message ?? error)}`)
+        break
+      }
+      const parts = normalizeParts(unzipSync(base.bytes))
+      for (const problem of packageCheck('pptx', original, parts, { edited: new Set() }))
+        if (/^(malformed|missing target|unknown r:id|no content type|ids)/.test(problem))
+          problems.add(problem)
+      try {
+        const again = (await timed(pptx.importPptx(base.bytes))).doc
+        for (const problem of differences(before, doc, again, pptx.compare)) problems.add(problem)
+      } catch (error) {
+        problems.add(`does not reopen: ${String((error as Error)?.message ?? error)}`)
+      }
+      if (problems.size) break
+    }
+    keepSaved(file, `random-${seed}`, base.bytes, [...problems])
+    return did.length ? { seed, did, problems: [...problems] } : null
+  }
+  const sequences: { seed: number; did: string[]; problems: string[] }[] = []
+  for (const seed of randomRuns) {
+    const sequence = await atRandom(seed)
+    if (sequence) sequences.push(sequence)
+  }
   return {
     status: 'opened',
     slides: doc.pages.length,
     // the edited box was in a group: a shape with text saves back as two shapes
     grouped: target?.grouped ?? null,
     unchanged,
-    edits: { text: edited },
+    edits: {
+      text: edited,
+      ...(sequences.length
+        ? { random: [...new Set(sequences.flatMap(({ problems }) => problems))] }
+        : {}),
+    },
+    ...(randomRuns.length
+      ? { sequences: sequences.filter(({ problems }) => problems.length) }
+      : {}),
   }
 }
 
 describe.skipIf(!process.env.RT_LIST)('round-trip harness', () => {
   it('pptx files round-trip', { timeout: 0 }, async () => {
-    const pptx: Any = await import(/* @vite-ignore */ `${repo}/packages/pptx-artboard/src/index.ts`)
+    const pptx: Any = {
+      ...(await import(/* @vite-ignore */ `${repo}/packages/pptx-artboard/src/index.ts`)),
+      compare: await import(
+        /* @vite-ignore */ `${repo}/packages/pptx-artboard/src/save-compare.ts`
+      ),
+      text: await import(/* @vite-ignore */ `${repo}/packages/artboard/src/text/runs.ts`),
+    }
     await runList('pptx', (file) => roundTrip(pptx, file))
   })
 })

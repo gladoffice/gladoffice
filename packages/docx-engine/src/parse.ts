@@ -412,6 +412,7 @@ import {
   tracksEquations,
 } from './glad/paragraph-parts'
 import { RUN_PICTURES } from './glad/picture-runs'
+import { itemsOf, partsOf } from './glad/paragraph-merge'
 import { bandsInRow, fillShortRows } from './glad/rows'
 import { tableBeforeXml } from './glad/table-before'
 import { vmlPictureSize, vmlPictureStyle } from './glad/vml-picture'
@@ -7185,6 +7186,7 @@ function extractCell(
       continue
     }
     let p = block
+    let carrier: TextboxDisplay | undefined
     // anchored shapes/textboxes in cell paragraphs (blip images already ride the
     // runs): Word renders them inside the cell and grows the row to hold them
     // (tdf134277). Their w:txbxContent is stripped from the paragraph so the box
@@ -7205,6 +7207,12 @@ function extractCell(
             .length >= 2
         const boxes = extractTextboxes(pXml, ctx, { shapes: true, pictures, docOffset })
         if (boxes.length > 0) {
+          if (rawPXml.includes('<w:txbxContent')) {
+            carrier = boxes[0]
+            carrier.cellDrawings = itemsOf(partsOf(rawPXml)[2])
+              .filter(({ key, xml }) => RUN_PICTURES.has(key) && xml.includes('<w:txbxContent'))
+              .map(({ xml }) => xml)
+          }
           cell.anchoredBoxes = [...(cell.anchoredBoxes ?? []), ...boxes]
           // positionV relativeFrom="paragraph" measures from the anchor
           // paragraph, not the cell top: remember which paragraph hosts each box
@@ -7269,6 +7277,10 @@ function extractCell(
     const runs = cellAnchoredRuns(
       extractRuns(p, ctx, mathFragments, rubyOf(p), true, undefined, { eff: eff0, rctx }, fields),
     )
+    if (carrier?.cellDrawings)
+      carrier.cellDrawings = carrier.cellDrawings.filter(
+        (xml) => !runs.some(({ image }) => image && xml.includes(image.xml)),
+      )
     const eff =
       eff0.indent.chars || eff0.spacing.lines
         ? resolveParagraphProps(pPr, rctx, {

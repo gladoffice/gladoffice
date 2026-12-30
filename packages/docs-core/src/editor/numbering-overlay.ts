@@ -43,7 +43,9 @@ export function pendingNumberingDefs(
     })
   }
   for (const r of pending.restartNums) {
-    const source = [...defs.values()].find((d) => d.abstractNumId === r.abstractNumId)
+    const source = r.overrideNumId
+      ? parsed.get(r.overrideNumId)
+      : [...defs.values()].find((d) => d.abstractNumId === r.abstractNumId && !d.levelOverrides)
     if (source) defs.set(r.numId, { ...source, numId: r.numId, startOverrides: r.startOverrides })
   }
   for (const edit of pending.levelEdits)

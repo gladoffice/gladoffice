@@ -370,7 +370,7 @@ describe('exportPdf', () => {
       linked(20, 30, { url: 'https://example.com/東京' }),
       linked(200, 100, { url: 'mailto:team@example.com' }),
       linked(250, 200, { url: 'javascript:alert(1)' }),
-      linked(20, 200, { page: doc.pages[0]!.id }),
+      linked(20, 200, { page: 'gone' }),
       {
         id: 'group',
         type: 'group',
@@ -406,6 +406,37 @@ describe('exportPdf', () => {
       { subtype: '/Link', rect: [70, 15, 120, 40], url: 'http://example.com/search?q=1)' },
     ])
     vi.unstubAllGlobals()
+  })
+
+  it('links to slides, and links of single words on each of their lines, work in the PDF', async () => {
+    const doc = { ...createDocument({ width: 400, height: 300 }), kind: 'deck' as const }
+    doc.pages = ['one', 'two'].map((id) => ({ ...structuredClone(doc.pages[0]!), id }))
+    const box = (x: number, y: number) => new DOMRect(x, y, 100, 20)
+    vi.mocked(withRenderedPage).mockImplementation(async (page, _w, _h, capture) => {
+      const node = document.createElement('div')
+      if (page.id === 'one')
+        node.innerHTML =
+          '<div data-el-id="a" data-link-page="two"></div><div data-el-id="b"><span data-link-url="https://a.example/">two lines</span></div>'
+      node.getBoundingClientRect = () => new DOMRect(0, 0, 400, 300)
+      const [slide, words] = node.querySelectorAll('[data-link-page],[data-link-url]')
+      if (slide) slide.getBoundingClientRect = () => box(20, 40)
+      if (words)
+        words.getClientRects = () => [box(200, 100), box(20, 120)] as unknown as DOMRectList
+      return await capture(node)
+    })
+    const pdf = await PDFDocument.load(new Uint8Array(await (await exportPdf(doc)).arrayBuffer()))
+    const links = pdf
+      .getPage(0)
+      .node.Annots()!
+      .asArray()
+      .map((ref) => pdf.context.lookup(ref) as PDFDict)
+    expect(links.map((l) => l.get(PDFName.of('Rect'))!.toString())).toEqual([
+      '[ 10 120 60 130 ]',
+      '[ 100 90 150 100 ]',
+      '[ 10 80 60 90 ]',
+    ])
+    expect((links[0]!.get(PDFName.of('Dest')) as PDFArray).get(0)).toBe(pdf.getPage(1).ref)
+    expect(links[1]!.get(PDFName.of('A'))).toBeDefined()
   })
 
   it("each PDF page's progress paints before the next page is drawn", async () => {

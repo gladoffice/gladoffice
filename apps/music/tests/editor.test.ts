@@ -1242,6 +1242,22 @@ describe('music editor interaction fixes', () => {
     expect(panel.classList.contains('sheet-open')).toBe(true)
   })
 
+  it("music the first staff's name stands clear of the chord symbols in every system", async () => {
+    const { host } = await open(newScore())
+    const systems = [...host.querySelectorAll('.music-system')]
+    expect(systems.length).toBeGreaterThan(1)
+    await vi.waitFor(() =>
+      expect(systems.every((system) => system.querySelector('.music-staff-name'))).toBe(true),
+    )
+    for (const system of systems) {
+      const top = (selector: string) =>
+        Number.parseFloat(system.querySelector<HTMLElement>(selector)!.style.top)
+      // the name's 14 px line ends over the chord's; both under the bar numbers (music.css)
+      expect(top('.music-staff-name') + 14).toBeLessThanOrEqual(top('.music-chord'))
+      expect(top('.music-staff-name')).toBeGreaterThanOrEqual(46)
+    }
+  })
+
   it('the tab list holds only tabs and the panel headings follow the title', async () => {
     const { host } = await open()
     // the sheet handle sits beside the tab list, not in it (Lighthouse: aria-required-children)

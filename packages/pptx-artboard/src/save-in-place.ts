@@ -7,6 +7,7 @@ import {
   connectorBox,
   linkHref,
   marksAsRuns,
+  textParagraphs,
   type CanvasElement,
   type ChartElement,
   type ElementLink,
@@ -160,12 +161,17 @@ function linkWriter({ opened, index, pages, made }: Writing): LinkXml {
   }
 }
 
-/** Writes a shape's name and link on its label. A click that also plays a sound keeps it. */
+/** Writes a shape's name and link on its label. */
 function relabel(label: El, el: CanvasElement, was: CanvasElement, link: LinkXml): void {
   if (!same(el.name, was.name)) setAttr(label, 'name', escapeXmlAttr(el.name ?? ''))
-  if (same(el.link, was.link)) return
+  const have = child(label, 'a:hlinkClick')
+  if (same(el.link, was.link) || (!have && onWords(el, was))) return
+  relink(have ?? insertedFirst(label, '<a:hlinkClick/>'), el, link)
+}
+
+/** Gives a click the link of `el`. One that also plays a sound keeps it. */
+function relink(have: El, el: CanvasElement, link: LinkXml): void {
   const markup = el.link && link(linkHref(el.link as ElementLink))
-  const have = child(label, 'a:hlinkClick') ?? insertedFirst(label, '<a:hlinkClick/>')
   if (!markup && !children(have).length) return removeEl(have)
   for (const name of ['r:id', 'action']) removeAttr(have, name)
   carryAttrs(have, undefined, parse(markup ?? NO_LINK)!.root)
@@ -188,6 +194,13 @@ export function relabelled(
   tidy(on.opened, on.index, made.join(''), now)
   return now
 }
+
+/** Whether the link of a text may stand on its words, all of which share it: as the box's own link
+ * it is not on its runs. */
+const onWords = (el: CanvasElement, was: CanvasElement): boolean =>
+  el.type === 'text' &&
+  !!was.link &&
+  !textParagraphs(was as TextElement).some((p) => p.runs.some((r) => r.href))
 
 /** The elements that are one shape: itself, or a shape and its text in a group, whose opacity is
  * multiplied into both, as in Export. */
@@ -405,8 +418,13 @@ async function keep(
   } else if (own.name === 'p:sp' || own.name === 'p:cxnSp') {
     if (!sameLayout(el, was) || !sameWay(own, el, was)) return null
     if (changed && hasEquation(xml) && !now.some((p) => p.type === 'text')) return null
-    for (const [i, part] of now.entries())
+    for (const [i, part] of now.entries()) {
+      const body = child(own, 'p:txBody')
+      if (body && !same(part.link, old[i]!.link) && onWords(part, old[i]!))
+        for (const have of walk(body).filter((k) => k.name === 'a:hlinkClick'))
+          relink(have, part, link)
       if (!(await keepPart(on, own, part, old[i]!, link))) return null
+    }
     // an end glued elsewhere is glued once the page is written (rebindConnectors)
     if (el.type === 'line' && was.type === 'line')
       for (const end of walk(own).filter((k) => /^a:(st|end)Cxn$/.test(k.name))) {

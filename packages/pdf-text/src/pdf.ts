@@ -16,7 +16,7 @@ import {
 } from 'pdf-lib'
 import type { Subsetter } from './subset'
 import type { FaceLoader, PageLink, Word } from './words'
-import { pdfDestination, type PdfPlace } from './outline'
+import { pdfDestination, type PdfPlace, type PdfTarget } from './outline'
 import { embedShapedFont, type EncodedShape } from './shaped-font'
 
 /** An embedded face: the PDF font and where its baseline sits in a line box. */
@@ -253,7 +253,7 @@ export async function joinPdfs(parts: readonly Uint8Array[]): Promise<Uint8Array
 
 export function addPdfLink(
   page: PDFPage,
-  target: string | PdfPlace,
+  target: string | PdfTarget,
   rect: number[],
 ): PDFRef | void {
   const context = page.doc.context

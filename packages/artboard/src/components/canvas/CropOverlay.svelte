@@ -2,7 +2,7 @@
 <script lang="ts">
   import { editor, findElement } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import { cropGeometry } from '../../utils/crop'
+  import { flippedCropGeometry } from '../../utils/crop'
   import { pagePlacement } from '../../utils/transform'
   import { startDrag } from '../../utils/drag'
   import { clamp } from '../../utils/geometry'
@@ -14,7 +14,7 @@
     return found?.type === 'image' ? found : undefined
   })
   const place = $derived(el ? pagePlacement(editor.page, el.id) : null)
-  const crop = $derived(el && cropGeometry(el))
+  const crop = $derived(el && flippedCropGeometry(el))
 
   // cropping in the editor uses the cover-fit crop: a PowerPoint stretch crop goes
   const setCrop = (patch: Partial<ImageElement>) =>
@@ -29,8 +29,8 @@
     const overflowY = crop.imgH - el.height
     startDrag(e, {
       onMove: (dx, dy) => {
-        const pdx = dx / editor.zoom
-        const pdy = dy / editor.zoom
+        const pdx = (el.flipH ? -dx : dx) / editor.zoom
+        const pdy = (el.flipV ? -dy : dy) / editor.zoom
         setCrop({
           cropX: overflowX > 0 ? clamp(startX - pdx / overflowX, 0, 1) : 0.5,
           cropY: overflowY > 0 ? clamp(startY - pdy / overflowY, 0, 1) : 0.5,

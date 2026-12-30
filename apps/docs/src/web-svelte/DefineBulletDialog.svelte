@@ -18,6 +18,7 @@
   import Dropdown from './DialogDropdown.svelte'
   import MarkerFontFields from './ListMarkerFontFields.svelte'
   import LevelPreview from './ListLevelPreview.svelte'
+  import { stripPictureMetadata } from '@gladoffice/ooxml-repair/picture'
   import { toBase64 } from '@gladoffice/platform/base64'
   let {
     ilvl = 0,
@@ -62,7 +63,7 @@
     if (mime !== 'image/png' && mime !== 'image/jpeg' && mime !== 'image/gif') return
     reading = true
     try {
-      const bytes = new Uint8Array(await file.arrayBuffer())
+      const bytes = stripPictureMetadata(new Uint8Array(await file.arrayBuffer()))
       if (disposed || id !== request || !isCurrent()) return
       picture = { base64: toBase64(bytes), mime }
     } catch {

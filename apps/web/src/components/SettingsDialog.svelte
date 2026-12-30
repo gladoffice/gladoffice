@@ -180,7 +180,7 @@
       </section>
     {/if}
     <!-- the one name on comments and PDF annotations (shell.md, Settings › Comments) -->
-    <section class="settings-section" aria-labelledby="settings-comments">
+    <section class="settings-section gladoffice-form" aria-labelledby="settings-comments">
       <h3 id="settings-comments">{s('settingsComments')}</h3>
       <label class="settings-field"
         >{s('settingsCommentName')}<input

@@ -133,6 +133,18 @@ test("a file's own time zone keeps daylight saving time", () => {
   ])
 })
 
+test('a daily rule counts its month days from the end too, and a month named twice is one', () => {
+  const starts = (rule: string) => {
+    const { events } = parseIcs(
+      ics(['BEGIN:VEVENT', 'DTSTART;VALUE=DATE:20260131', `RRULE:${rule}`, 'END:VEVENT']),
+    )
+    const range = [new Date(Date.UTC(2026, 0, 1)), new Date(Date.UTC(2026, 4, 1))] as const
+    return expand(events, ...range).map((o) => o.start.toISOString().slice(5, 10))
+  }
+  expect(starts('FREQ=DAILY;BYMONTHDAY=-1')).toEqual(['01-31', '02-28', '03-31', '04-30'])
+  expect(starts('FREQ=YEARLY;BYMONTH=3,3')).toEqual(['03-31'])
+})
+
 test('an unordered BYMONTH keeps every occurrence', () => {
   const { events } = parseIcs(
     ics([

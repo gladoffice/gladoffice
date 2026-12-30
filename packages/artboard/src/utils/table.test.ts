@@ -24,6 +24,39 @@ import {
 const texts = (t: TableElement) => t.rows.map((r) => r.cells.map((c) => c.text))
 
 describe('table rows and columns insert, delete, merge and split', () => {
+  it('a new row or column looks like the one beside it, not like the header', () => {
+    const t = createTable({ rows: 3, cols: 2 })
+    t.firstRow = true
+    const border = { color: '#123456', width: 2 }
+    const cell = (text: string, fill: string, more = {}) => ({
+      text,
+      fill,
+      borders: { top: border },
+      paragraphs: [
+        { align: 'center' as const, runs: [{ text, color: '#fff', href: 'https://a.example' }] },
+      ],
+      ...more,
+    })
+    t.rows[0]!.cells = [cell('Head', '#000'), cell('Er', '#000')]
+    t.rows[1]!.cells = [cell('Wide', '#eee', { colSpan: 2 }), { text: '', merged: true }]
+    t.rows[2]!.cells = [cell('A', '#ddd', { verticalAlign: 'middle' }), { text: 'B' }]
+    insertRow(t, 0, 'below')
+    const like = (fill: string) => ({
+      text: '',
+      fill,
+      borders: { top: border },
+      paragraphs: [{ align: 'center', runs: [{ text: '', color: '#fff' }] }],
+    })
+    expect(t.rows[1]!.cells).toEqual([like('#eee'), like('#eee')])
+    insertRow(t, 3, 'below')
+    expect(t.rows[4]!.cells).toEqual([{ ...like('#ddd'), verticalAlign: 'middle' }, { text: '' }])
+    insertColumn(t, 0, 'left')
+    expect(t.rows.map((r) => r.cells[0]!.fill)).toEqual(['#000', '#eee', '#eee', '#ddd', '#ddd'])
+    // a copy: changing one leaves the other
+    t.rows[4]!.cells[0]!.borders!.top!.width = 5
+    expect(border.width).toBe(2)
+  })
+
   it('a new table is an even grid that fills its box', () => {
     const t = createTable({ rows: 2, cols: 3, x: 10, y: 20, width: 600, height: 120 })
     expect(t).toMatchObject({ type: 'table', x: 10, y: 20, width: 600, height: 120 })

@@ -32,11 +32,17 @@ vi.mock('../src/pixel/mode', async (actual) => ({
 }))
 // the format worker's answers, on the page (jsdom has no Worker), or no memory for a PSD
 let psdFails = false
+// as if Shadow were set on every text of the file opened
+let shadowed = false
 vi.mock('../src/formats/run', () => ({
   runFormat: async (request: { op: string }) => {
     if (psdFails && request.op === 'encode-psd')
       throw new RangeError('Array buffer allocation failed')
-    return (await import('../src/formats/formats.worker')).answer(request as never)
+    const reply = await (await import('../src/formats/formats.worker')).answer(request as never)
+    if (shadowed && request.op === 'decode-psd')
+      for (const { text } of (reply as unknown as { layers: Layer[] }).layers)
+        if (text) text.spec.box.extra.shadow = true
+    return reply
   },
 }))
 
@@ -64,6 +70,7 @@ beforeEach(() => {
 })
 afterEach(async () => {
   psdFails = false
+  shadowed = false
   for (const handle of tabs.splice(0)) handle.dispose()
   await new Promise((resolve) => setTimeout(resolve))
   vi.restoreAllMocks()

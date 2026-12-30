@@ -72,7 +72,7 @@ import { besideNested, cellsOf, nestedSegments, strayEnds } from './glad/nested-
 import { keptRows, rowMarks, trPrChangeOf, withBookmarksBetween } from './glad/rows'
 import { codeIn, withBookmarkEnds, withMarkupRuns } from './glad/run-markup'
 import { boxContent, boxOrdinals, boxParagraphs } from './glad/textbox-text'
-import { firstElement } from './glad/values'
+import { firstElement, numPrXml } from './glad/values'
 
 export interface GenerateContext {
   /** heading level -> styleId existing in the original styles.xml */
@@ -2809,11 +2809,8 @@ export function generateParagraphXml(block: GeneratedBlock, ctx: GenerateContext
     children.push({ name: 'w:pStyle', xml: `<w:pStyle w:val="${escapeXmlAttr(styleId)}"/>` })
   if (block.type === 'listItem' && block.list) {
     const ilvl = Math.min(Math.max(block.list.ilvl, 0), 8)
-    children.push({
-      name: 'w:numPr',
-      xml: `<w:numPr><w:ilvl w:val="${ilvl}"/><w:numId w:val="${escapeXmlAttr(block.list.numId)}"/></w:numPr>`,
-    })
-  }
+    children.push({ name: 'w:numPr', xml: numPrXml({ ilvl, numId: block.list.numId }) })
+  } else if (block.numberingOff) children.push({ name: 'w:numPr', xml: numPrXml() })
   children.push(...formatPPrChildren(block.format))
   if (block.sectPr) children.push({ name: 'w:sectPr', xml: block.sectPr })
   if (block.pPrChange) {

@@ -246,6 +246,24 @@ describe('Test connection reports key, address and model problems in plain words
     })
     expect(fetch).toHaveBeenCalledTimes(2)
   })
+  it('a provider that never answers counts as not reached after a minute', async () => {
+    const limit = new AbortController()
+    const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(limit.signal)
+    const fetcher = vi.fn(
+      (_url: string, init: RequestInit) =>
+        new Promise<Response>((_, reject) =>
+          init.signal!.addEventListener('abort', () => reject(init.signal!.reason)),
+        ),
+    )
+    vi.stubGlobal('fetch', fetcher)
+    const test = testConnection(custom, new AbortController().signal)
+    await vi.waitFor(() => expect(fetcher).toHaveBeenCalled())
+    expect(timeout).toHaveBeenCalledWith(60_000)
+    limit.abort(new DOMException('', 'TimeoutError'))
+    expect(await test).toEqual({ ok: false, problem: 'unreachable' })
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    timeout.mockRestore()
+  })
   it('falls back to one tiny completion where /models does not exist', async () => {
     const fetch = vi
       .fn()

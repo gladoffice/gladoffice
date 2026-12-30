@@ -6,8 +6,7 @@
   import { untrack } from 'svelte'
   import { canvasWheel } from './wheel'
   import { editor, findElement } from '../../store/editorStore.svelte'
-  import { createText, cloneElements, createShape } from '../../utils/factory'
-  import { renameInputCopies } from '../../calc/model'
+  import { createText, createShape } from '../../utils/factory'
   import { elementAabb, rectsIntersect, unionRects, clamp, type Rect } from '../../utils/geometry'
   import { collectSnapCandidates, snapRect } from '../../utils/snapping'
   import { pagePlacement, deltaToLocal } from '../../utils/transform'
@@ -299,12 +298,10 @@
         if (ev.altKey || deepKey(ev)) {
           // Alt-drag (Canva, Figma) and Ctrl/⌘-drag (PowerPoint) move copies
           const picked = ids.map((id) => findElement(editor.page, id))
-          const copies = cloneElements(
-            picked.filter((el): el is CanvasElement => !!el && !el.locked),
-          )
-          if (copies.length) {
-            editor.addElements(renameInputCopies(editor.doc, copies))
-            ids = copies.map((c) => c.id)
+          const free = picked.filter((el): el is CanvasElement => !!el && !el.locked)
+          if (free.length) {
+            editor.duplicateElements(free)
+            ids = [...editor.selection]
           }
         }
         const pg = editor.page

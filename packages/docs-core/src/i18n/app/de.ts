@@ -99,7 +99,7 @@ export const de = {
   appPrintRangeCustom: 'Benutzerdefinierter Bereich',
   appPrintRangeHint: 'z. B. 1,3,5-8',
   appPrintRangeError: 'Geben Sie Seiten von 1 bis {n} ein, z. B. 1,3,5-8',
-  appPrintPageCount: '{n} Seiten',
+  appPrintPageCount: '{n, plural, one {# Seite} other {# Seiten}}',
   appPrintRendering: 'Vorschau wird erstellt…',
   appPrintFailed: 'Drucken fehlgeschlagen: {error}',
   appPrintPrevPage: 'Vorherige Seite',
@@ -496,7 +496,7 @@ export const de = {
   appGoToNext: 'Weiter',
   appPaginationPreview: 'Seitenvorschau',
   appPvCommented: 'Kommentar',
-  appTotalPagesN: '{n} Seiten',
+  appTotalPagesN: '{n, plural, one {# Seite} other {# Seiten}}',
   appPvHint:
     'Schreibgeschützte Momentaufnahme; nach der Bearbeitung erneut öffnen · Esc zum Schließen',
   appPvExportTip:
@@ -529,13 +529,13 @@ export const de = {
   appDocsFormatSaveUnsupported:
     'Dieses Dokument kann nicht in seinem ursprünglichen Format gespeichert werden. Details: {details}',
   appDocsFormatWarning: 'Hinweise zur Formatkonvertierung: {details}',
-  appFormatNoteFormatting: 'some formatting was left out',
-  appFormatNotePictures: 'some pictures are not included',
-  appFormatNoteContent: 'some content was simplified or left out',
-  appFormatNoteLinks: 'some links were removed',
-  appFormatNoteScripts: 'macros and scripts were removed',
-  appFormatNoteHidden: 'text that was hidden may now show',
-  appFormatNoteFailed: 'the file could not be converted',
+  appFormatNoteFormatting: 'einige Formatierungen wurden weggelassen',
+  appFormatNotePictures: 'einige Bilder sind nicht enthalten',
+  appFormatNoteContent: 'einige Inhalte wurden vereinfacht oder weggelassen',
+  appFormatNoteLinks: 'einige Links wurden entfernt',
+  appFormatNoteScripts: 'Makros und Skripte wurden entfernt',
+  appFormatNoteHidden: 'ausgeblendeter Text ist jetzt möglicherweise sichtbar',
+  appFormatNoteFailed: 'die Datei konnte nicht konvertiert werden',
   appDocsConverterUnavailable:
     'Dieses Format benötigt den Dokumentkonverter, der in diesem Build nicht verfügbar ist.',
   appDocsConverterDownload: 'Dokumentkonverter wird heruntergeladen… {percent}',

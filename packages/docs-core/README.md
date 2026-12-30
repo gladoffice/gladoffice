@@ -43,6 +43,16 @@ GladOffice.` after their SPDX line.
 
 ## Spec
 
+Backspace at the start of a list item and the list button both remove its number.
+If the retained style supplies numbering, save a direct `w:numId` of 0 at level 0
+so Word keeps it off, including on a new paragraph. Otherwise drop the direct
+numbering. Applying a numbered style still gives the paragraph its number.
+The following tests in `apps/docs/tests/coverage-d-numbering.test.ts` cover removal.
+
+- `Backspace removes a heading number across saves and Undo brings it back`
+- `the list button leaves a heading unnumbered after reopening`
+- `a heading added with Enter stays unnumbered after Backspace and reopening`
+
 Under `docs/spec/`: [editors.md](../../docs/spec/editors.md) (Document, First open), [architecture.md](../../docs/spec/architecture.md) (Dependency rules),
 [ai.md](../../docs/spec/ai.md), [docs-writer-controller.md](../../docs/spec/docs-writer-controller.md),
 [docs-layout-fields.md](../../docs/spec/docs-layout-fields.md), [docs-model3d.md](../../docs/spec/docs-model3d.md).

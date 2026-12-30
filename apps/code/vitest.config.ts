@@ -16,7 +16,10 @@ export default defineConfig({
     },
   },
   test: {
-    setupFiles: ['../../packages/ui/tests/setup-popover.ts'],
+    setupFiles: [
+      '../../packages/ui/tests/setup-popover.ts',
+      '../../packages/ui/tests/patient-waits.ts',
+    ],
     include: ['tests/**/*.test.ts'],
     environment: 'jsdom',
     // a file's first mount transforms CodeMirror and the editor's lazy parts: over 5 s when

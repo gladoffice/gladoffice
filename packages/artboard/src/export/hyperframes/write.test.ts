@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import { unzipSync, strFromU8 } from 'fflate'
 import type { ArtboardDocument, CanvasElement, ElementAnimation, Page } from '../../types'
+import type { AudioClip } from '../../types-video'
 import {
   createDocument,
   createImage,
@@ -147,6 +148,16 @@ describe('the HyperFrames export', () => {
     expect(kf).toMatch(/^0%\{opacity:0/)
     expect(kf).toMatch(/100%\{[^}]*translate:0px 0px/)
     expect(rules.some((r) => r[2] === 'custom')).toBe(true)
+  })
+
+  it('a music clip that ducks is named, as HyperFrames cannot carry it', () => {
+    const music = { id: 'm', track: 'music', src: WAV, name: 'Theme', start: 0, duration: 6000 }
+    const voice = { id: 'v', track: 'voice', src: WAV, name: 'Talk', start: 2000, duration: 1000 }
+    const lossy = (audio: object[]) =>
+      write(video([page([], { advanceAfter: 8000 })], { audio: audio as AudioClip[] })).lossy
+    expect(lossy([music, voice])).toEqual([{ id: 'sound-1', name: 'Theme', what: 'duck' }])
+    expect(lossy([{ ...music, duck: false }, voice])).toEqual([])
+    expect(lossy([music])).toEqual([])
   })
 
   it('audio clips export with volume, media start and fades', () => {

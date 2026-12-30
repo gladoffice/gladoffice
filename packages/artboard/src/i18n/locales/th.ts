@@ -2927,6 +2927,7 @@ export default {
   'Remove Living Photo': 'เอาเอฟเฟกต์ภาพถ่ายเคลื่อนไหวออก',
   Horizon: 'เส้นขอบฟ้า',
   'Sun|Living Photo': 'ดวงอาทิตย์',
+  'Light fields are shown still in the video.': 'ริ้วแสงจะแสดงเป็นภาพนิ่งในวิดีโอ',
   'Living photos are shown still: this browser cannot draw them (no WebGL).':
     'ภาพถ่ายเคลื่อนไหวจะแสดงเป็นภาพนิ่ง เนื่องจากเบราว์เซอร์นี้ไม่มี WebGL สำหรับแสดงภาพเคลื่อนไหว',
   'No subject was found next to the water or the sky.': 'ไม่พบตัวแบบใกล้บริเวณน้ำหรือท้องฟ้า',

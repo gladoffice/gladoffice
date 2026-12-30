@@ -111,8 +111,7 @@ function paint(canvas: OffscreenCanvas | HTMLCanvasElement, frame: Frame, clip: 
   }
   // the picture's adjustments, a blur in output px as the page's is in screen px
   if (look.filters) ctx.filter = imageFilterCss({ ...look.filters, blur: look.filters.blur * k })
-  // the runtime draws the box's part of the photo mirrored with the flips (livingCrop); the
-  // box flips it back, as the photo
+  // the runtime draws the box's part of the photo (livingCrop); the box mirrors it
   const w = look.w - 2 * b
   const h = look.h - 2 * b
   ctx.translate(b + w / 2, b + h / 2)

@@ -7,6 +7,7 @@
  *   RT_PROGRESS  each path is appended here before its file starts, so run.mjs can name
  *                the file a hang or a crash of the whole process stopped on
  *   RT_OP_MS     the time limit of one open or save (default 120 s)
+ *   RT_RANDOM    how many random edit sequences each file gets (default 0), RT_SEED the first seed
  *   RT_KEEP      when set, a folder: a save with problems is written there to look at
  *                (`<path hash>-<file name>.<phase>.<ext>`; never inside the repository)
  */
@@ -16,6 +17,12 @@ import { basename, join } from 'node:path'
 import { CorpusTimeout, stackTop, withTimeout } from '../../corpus/corpus.mjs'
 
 const OP_MS = Number(process.env.RT_OP_MS ?? 120_000)
+
+/** the seeds of the random edit sequences each file gets */
+export const randomRuns = Array.from(
+  { length: Number(process.env.RT_RANDOM ?? 0) },
+  (_, i) => Number(process.env.RT_SEED ?? 1) + i,
+)
 
 /** Writes a save with problems to RT_KEEP, when set. */
 export function keepSaved(file, phase, bytes, problems) {

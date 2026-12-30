@@ -226,7 +226,9 @@ control, and a side panel's contents.
 - **Reduced motion:** no pulse and no fade: a steady ring and scrim for the same 2 s.
 - **Follows the target:** its place is read every frame while it shows, so a layout shift
   (a menu placing itself, a panel opening, a smooth scroll) moves it with the target; a
-  target that leaves the document ends it.
+  target that leaves the document ends it. While it shows, a target that stands still out of
+  view is scrolled to again, as a slow page can drop the first, smooth scroll (`a shown control
+whose scroll was dropped is scrolled to again while it is spotlit`).
 - It is in the top layer (`popover="manual"`, shown after any open menu or dialog), so it
   is drawn over menus and dialogs; one spotlight at a time. An editor in a frame draws it in
   the outermost page of the same origin (the shell), its place offset by the frame's, so the
@@ -587,7 +589,8 @@ around the frame too, and a press there ends it` (`packages/ui/tests/spotlight.t
 - `the reset weighs nothing, so a shared component keeps its own look`
   (`packages/artboard/src/styles.test.ts`: the popover was drawn bare in the artboard
   editors, whose reset outweighed its classes)
-- `a closed side panel's controls are listed from its list and showing one opens its panel`
+- `a closed side panel's controls are listed from its list and showing one opens its panel`,
+  `a panel that loads slowly while another is open is waited for`
   (`packages/artboard/src/components/command-search.test.ts`; the per-mode locate test shows
   every one of them) and `every data-command of the <panel> panel is in its list or is a
 library item`, `every listed command is drawn by its panel’s markup`

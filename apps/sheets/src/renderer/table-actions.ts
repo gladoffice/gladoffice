@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import type { TableNow } from './table-references'
 import type { UniverWorksheet } from './univer-state'
 
 export interface TableRegion {
@@ -90,4 +93,37 @@ export function inferContinuousRegion(
   // Need at least header plus one data row
   if (endRow <= startRow) return null
   return { startRow, startColumn, endRow, endColumn }
+}
+
+/** The rows a list command takes for one cell: a table's data rows, or the filled cells around it. */
+export function listAround(
+  worksheet: UniverWorksheet,
+  table: TableNow | null | undefined,
+  cell: { getRow(): number; getColumn(): number },
+): TableRegion | null {
+  return table?.area
+    ? {
+        ...table.area,
+        startRow: table.area.startRow + table.headers,
+        endRow: table.area.endRow - table.totals,
+      }
+    : inferContinuousRegion(worksheet, cell.getRow(), cell.getColumn())
+}
+
+/** Whether the first row names the columns: nothing but text, one of it over numbers alone. A
+ *  hundred rows tell. */
+export function startsWithHeader(worksheet: UniverWorksheet, area: TableRegion): boolean {
+  const { startRow, startColumn, endRow, endColumn } = area
+  const height = Math.min(endRow - startRow, 100) + 1
+  const [first = [], ...below] = worksheet
+    .getRange(startRow, startColumn, height, endColumn - startColumn + 1)
+    .getRawValues()
+  const isNumbers = (at: number) => {
+    const values = below.map((row) => row[at]).filter((value) => value !== null && value !== '')
+    return values.length > 0 && values.every((value) => typeof value === 'number')
+  }
+  return (
+    first.every((value) => value === null || typeof value === 'string') &&
+    first.some((value, at) => value && isNumbers(at))
+  )
 }

@@ -86,8 +86,10 @@ async function open(
   const file = { sessionId: 'test' as never, visuals: [visual] }
   Object.assign(state.file, { visuals: file.visuals })
   const edits: Anchor[] = []
-  const onEdit = (_id: string, changes: { anchor?: Anchor | undefined }) => {
+  const frameSizes: unknown[] = []
+  const onEdit = (_id: string, changes: { anchor?: Anchor | undefined; frameSize?: object }) => {
     if (changes.anchor) edits.push(changes.anchor)
+    frameSizes.push(changes.frameSize)
   }
   const install = (rowsLoaded?: () => boolean) =>
     void installWorkbookVisuals(runtime, file, 'data', undefined, { onEdit }, rowsLoaded)
@@ -125,7 +127,7 @@ async function open(
     host.remove()
     return edits.at(-1)!
   }
-  return { ...f, sheet, visual, file, install, size, printed, drag }
+  return { ...f, sheet, visual, file, install, size, printed, drag, frameSizes }
 }
 type Fixture = ReturnType<typeof ribbonOpsFixture>
 
@@ -332,6 +334,19 @@ it('such a picture moved or resized over hidden lines has its size again when op
     const again = await open(moved, hide)
     expect(again.size()).toEqual(size)
   }
+})
+
+it('a resized picture says its size in the file beside its anchor, a moved one keeps it', async () => {
+  const f = await open(over)
+  const px = (width: number, height: number) => ({
+    width: width * EMU_PER_PIXEL,
+    height: height * EMU_PER_PIXEL,
+  })
+  const { width: frameWidth, height: frameHeight } = px(200, 80)
+  Object.assign(f.visual, { frameWidth, frameHeight })
+  await f.drag(30, 50)
+  await f.drag(125, 50, 'se')
+  expect(f.frameSizes).toEqual([undefined, px(325, 130)])
 })
 
 it('such a picture moved by hand starts at the edge of its first row when that is hidden', async () => {

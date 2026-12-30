@@ -3,10 +3,9 @@ import type { EditorContext } from '@gladoffice/platform'
 import { onLanguageReady } from '../chrome/i18n'
 import { toBase64 } from '@gladoffice/platform/base64'
 
-
 export function createBrowserServices(context: EditorContext) {
   const events = new EventTarget()
-  const subscribe = <T,>(name: string, callback: (detail: T) => void) => {
+  const subscribe = <T>(name: string, callback: (detail: T) => void) => {
     const handler = (event: Event) => callback((event as CustomEvent<T>).detail)
     events.addEventListener(name, handler)
     return () => events.removeEventListener(name, handler)
@@ -32,7 +31,9 @@ export function createBrowserServices(context: EditorContext) {
     onLanguageChanged: onLanguageReady,
     onThemeChanged: (handler: (theme: 'light' | 'dark' | 'system') => void) => {
       queueMicrotask(() =>
-        handler((document.documentElement.dataset.theme as 'light' | 'dark' | undefined) ?? 'system'),
+        handler(
+          (document.documentElement.dataset.theme as 'light' | 'dark' | undefined) ?? 'system',
+        ),
       )
       return subscribe('theme', handler)
     },
@@ -48,9 +49,10 @@ export function createBrowserServices(context: EditorContext) {
   const readImage = async (id: string) => {
     const file = await context.platform.files.get(id)
     if (!file || !/^image\/(png|jpeg|gif)$/.test(file.mimeType)) return null
+    const { stripPictureMetadata } = await import('@gladoffice/ooxml-repair/picture')
     return {
       mediaType: file.mimeType as 'image/png' | 'image/jpeg' | 'image/gif',
-      base64: toBase64(file.bytes),
+      base64: toBase64(stripPictureMetadata(file.bytes)),
     }
   }
   return {

@@ -458,6 +458,55 @@ describe('roles (template-semantics.md)', () => {
   })
 })
 
+describe('duplicate', () => {
+  it('a duplicate of an element in a group stays in the group, beside its original', () => {
+    const item = (id: string, x: number) => createShape({ id, x, y: 0, width: 100, height: 40 })
+    const doc = createDocument({ width: 800, height: 600 })
+    const row = (autoLayout?: object) =>
+      ({
+        ...createShape({ id: 'row', x: 200, y: 300, width: 400, height: 40 }),
+        type: 'group',
+        ...(autoLayout ? { autoLayout } : {}),
+        children: [item('a', 0), item('b', 110)],
+      }) as unknown as GroupElement
+    for (const layout of [undefined, { direction: 'row', gap: 10 }]) {
+      doc.pages[0]!.elements = [row(layout), item('top', 0)]
+      editor.loadDoc(structuredClone(doc))
+      editor.select(['a', 'top'])
+      editor.duplicateSelection()
+      const [group, ...rest] = editor.page.elements as [GroupElement, ...ShapeElement[]]
+      const [first, second] = editor.selection
+      expect(group.children.map((c) => c.id)).toEqual(['a', first, 'b'])
+      expect(rest.map((c) => c.id)).toEqual(['top', second])
+      // the row lays the copy out; elsewhere it is moved aside, as any duplicate
+      expect(group.children.map((c) => c.x)).toEqual(layout ? [0, 110, 220] : [0, 16, 110])
+      editor.undo()
+      expect((editor.page.elements[0] as GroupElement).children).toHaveLength(2)
+    }
+  })
+
+  it('a duplicate of a section of a laid-out page stands beside the section', () => {
+    const doc = createDocument({ width: 800, height: 600 })
+    const section = (id: string, y: number) => createShape({ id, x: 0, y, width: 800, height: 200 })
+    doc.pages[0]!.elements = [section('hero', 0), section('about', 200)]
+    doc.pages[0]!.autoLayout = {
+      direction: 'column',
+      gap: 0,
+      padding: { t: 0, r: 0, b: 0, l: 0 },
+      align: 'start',
+      justify: 'start',
+    }
+    editor.loadDoc(doc)
+    editor.select(['hero'])
+    editor.duplicateSelection()
+    expect(editor.page.elements.map((e) => [e.id, e.y])).toEqual([
+      ['hero', 0],
+      [editor.selection[0], 200],
+      ['about', 400],
+    ])
+  })
+})
+
 describe('alignment & ordering', () => {
   it('aligns a single element to the page', () => {
     const el = createShape({ x: 10, y: 10, width: 100, height: 100 })

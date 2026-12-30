@@ -15,6 +15,7 @@ export default defineConfig({
     setupFiles: [
       './tests/name-worker.ts',
       '../ui/tests/setup-popover.ts',
+      '../ui/tests/patient-waits.ts',
       './dev/src/capabilities.ts',
       './dev/src/toasts.ts',
     ],

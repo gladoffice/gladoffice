@@ -456,7 +456,6 @@ export default {
   makeShape: 'Utwórz kształt',
   documentInfo: 'Informacje o dokumencie',
   pngTextDamaged: 'Nie zapisano obrazu: jego tekst lub struktura PNG są uszkodzone ({chunk}).',
-  // English until translated
   autoTone: 'Automatyczna korekta tonacji',
   autoColor: 'Automatyczna korekta kolorów',
   autoEnhance: 'Automatyczne ulepszanie…',

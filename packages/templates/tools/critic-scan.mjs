@@ -43,6 +43,7 @@ async function scanShard(k, n, file) {
   const layouter = await fontLayouter(join(here, '..', '..', 'fonts', 'hosted'))
   const { docKindFor } = await import('../../artboard/src/utils/pages.ts')
   const { applyTranslation } = await import('../scripts/translations-core.mjs')
+  const { readFamilies } = await import('../scripts/build-translations.mjs')
   const lines = []
   const list = ids().filter((_, i) => i % n === k)
   for (const id of list) {
@@ -54,7 +55,12 @@ async function scanShard(k, n, file) {
       try {
         variants.push([
           lang,
-          applyTranslation(structuredClone(t), JSON.parse(readFileSync(path, 'utf8')), lang),
+          applyTranslation(
+            structuredClone(t),
+            JSON.parse(readFileSync(path, 'utf8')),
+            lang,
+            readFamilies(),
+          ),
         ])
       } catch (err) {
         lines.push(

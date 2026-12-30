@@ -15,7 +15,7 @@ export const DocParagraph = Node.create({
   group: 'block',
   content: 'inline*',
   addAttributes() {
-    return { ...anchorAttrs }
+    return { ...anchorAttrs, unnumberedStyle: { default: null as string | null } }
   },
   parseHTML() {
     // getAttrs null = match with defaults (foreign HTML); data-para restores formatting
@@ -124,6 +124,13 @@ function listTextIndentTw(node: PmNode, editor: Editor): number {
   return (
     styleIndentLeftTw(node.attrs.styleId as string | null, editor) ?? 792 + 432 * Math.min(ilvl, 4)
   )
+}
+
+// A newly applied style should still supply its number.
+function unnumberedStyle(node: PmNode, editor: Editor) {
+  const styleId = node.attrs.styleId as string | null
+  const numbering = styleId && editor.storage.listNumbering.styles?.get(styleId)?.numPr
+  return numbering && numbering !== 'none' ? styleId : null
 }
 
 function paragraphAttrsOfListItem(node: PmNode): Record<string, unknown> {
@@ -241,7 +248,14 @@ export const DocListItem = Node.create({
         (typeOrName, attributes = {}) =>
         ({ state, tr, dispatch }) => {
           const type = getNodeType(typeOrName, state.schema)
-          const attrs = (node: PmNode) => ({ ...node.attrs, ...attributes })
+          const attrs = (node: PmNode) => ({
+            ...node.attrs,
+            ...(type.name === 'docParagraph' &&
+              node.type.name === 'docListItem' && {
+                unnumberedStyle: unnumberedStyle(node, this.editor),
+              }),
+            ...attributes,
+          })
           if (dispatch)
             for (const { $from, $to } of tr.selection.ranges)
               tr.setBlockType($from.pos, $to.pos, type, attrs)
@@ -287,7 +301,8 @@ export const DocListItem = Node.create({
                   $from.before(),
                   node.type.create({
                     ...node.attrs,
-                    docxIndex: null,
+                    // The save wraps both halves of a controlled body item by their shared index.
+                    docxIndex: node.attrs.sdtShell ? node.attrs.docxIndex : null,
                     bookmarks: null,
                     hiddenBookmarks: null,
                     commentStarts: null,
@@ -358,6 +373,7 @@ export const DocListItem = Node.create({
       return this.editor.commands.command(({ tr }) => {
         tr.setNodeMarkup($from.before(), state.schema.nodes.docParagraph, {
           ...paragraphAttrsOfListItem(node),
+          unnumberedStyle: unnumberedStyle(node, this.editor),
           indentLeft: left > 0 || keepZero ? left : null,
         })
         return true

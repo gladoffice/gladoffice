@@ -14,7 +14,7 @@ import {
 } from '@gladoffice/artboard/model'
 import { openPptx, type TableElement as PptxTable } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
-import { exportPptx, importPptx } from '../src/index'
+import { exportPptx, importPptx, savePptxOnto } from '../src/index'
 
 const repo = resolve(import.meta.dirname, '../../..')
 
@@ -35,6 +35,24 @@ function sample(): TableElement {
 }
 
 describe('pptx tables import and export as tables', () => {
+  it('merging B1 through B3 keeps the bottom cell in the merge', async () => {
+    const original = createDocument({ width: 1920, height: 1080, name: 'Tables' })
+    original.pages[0]!.elements.push(
+      createTable({ rows: 3, cols: 2, x: 100, y: 100, width: 400, height: 150 }),
+    )
+    const { bytes } = await exportPptx(original)
+    const { doc, source } = await importPptx(bytes)
+    const snapshot = structuredClone(doc)
+    const table = doc.pages[0]!.elements[0] as TableElement
+    mergeCells(table, 0, 1, 'down')
+    mergeCells(table, 0, 1, 'down')
+    const saved = await savePptxOnto(doc, { bytes, source, snapshot })
+    const slide = (await openPptx(saved.bytes)).deck.slides[0]!
+    expect(slide.originalXml).toContain('rowSpan="3"')
+    expect(slide.originalXml.match(/vMerge="1"/g)).toHaveLength(2)
+    expect(slide.originalXml).not.toContain('hMerge=')
+  })
+
   it('a table exports as a real table and comes back the same', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Tables' })
     const table = sample()

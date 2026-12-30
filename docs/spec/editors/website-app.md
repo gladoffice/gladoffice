@@ -19,7 +19,10 @@ Part of [editors.md](../editors.md).
   The canvas draws the labelled control without accepting form input; the toolbar edits
   its label, field name, initial value, placeholder (text, email, number, textarea),
   checked state (checkbox, radio), step (number, positive, default 1) and options (select,
-  one value per line). Radios with the same field name form one native group. A button's
+  one value per line). Radios with the same field name form one native group. A new field's
+  name is its label in lower case with hyphens (`your-e-mail`, letters of any script), with a
+  number after a name its page already has; a number input's is `input1`, `input2`, …. A ticked
+  box or radio without an initial value sends `on` or its label. A button's
   label is its caption and it exports as `type="button"`. No validation settings, event
   handlers or form JavaScript are added; where a website's forms send is its Website
   settings' form address (Form submission, below).
@@ -48,6 +51,8 @@ Part of [editors.md](../editors.md).
     `app Elements insert every form control with undo and redo`,
     `the form toolbar edits labels, initial settings and styles on the canvas`,
     `form controls save and reopen with their settings`,
+    `a new field is named by its label, once on its page` (`agent/form-ops.test.ts`),
+    `a ticked box or radio without a value of its own sends one`,
     `exact website HTML exports labelled native controls without JavaScript`,
     `responsive website HTML exports labelled native controls without JavaScript`,
     `exact app HTML exports labelled native controls without JavaScript`,
@@ -837,7 +842,9 @@ Two standard page types:
   taxonomy (author, year) and no search page.
 
 Generated pages take from the template: the header and footer bands of the home page (with
-the active state on no link), the page background and colour scheme of the first inner page,
+the active state on no link; a header drawn inside the hero only when it has a ground of its own:
+`a header inside the hero is copied when it has a ground of its own`), the page background and
+colour scheme of the first inner page,
 and the role styles (Role styles, below).
 
 Every website template's footer holds a "Made with GladOffice" text linking to
@@ -866,8 +873,9 @@ back (a generated page copies the home page's footer as it is).
   HTML export writes list and taxonomy pages only when List pages is on **and** the document
   has posts.
 - **No Blog link in the designed header.** When List pages is on, the footer's links of the
-  generated pages include a link to the list page; the designed header is not changed (the
-  user adds a header link if they want one).
+  generated pages include a link to the list page, beside and like the footer's last link, else in
+  the colour of its last text (`the footer's link to the list page reads on the footer`); the
+  designed header is not changed (the user adds a header link if they want one).
 - **Exports include only the pages that are on** (Semantic HTML export, below).
 
 ### The Pages panel and File menu

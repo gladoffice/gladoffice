@@ -75,7 +75,7 @@ export const tableCellAttrs = {
   colwidth: { default: null as number[] | null },
   fill: {
     default: null as string | null,
-    parseHTML: (cell: HTMLTableCellElement) => cssFill(cell, cell.bgColor),
+    parseHTML: (cell: HTMLElement) => cssFill(cell, cell.getAttribute('bgcolor') ?? ''),
   },
   /** the table style's look of this cell: drawn under its own, never saved */
   styleFill: { default: null as string | null },

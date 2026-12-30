@@ -28,7 +28,7 @@ import { rawDocument } from './saveDocument';
 import { blocked, takeTurn, typedCommit, typedIn } from './turns';
 import { runOperation } from './workerOperation';
 import { pdfEdits } from './edits';
-import { errorMessage } from '@/app/error-message';
+import { errorMessage, isInputMistake } from '@/app/error-message';
 
 export { blocked };
 
@@ -181,7 +181,7 @@ async function commitOp(
   } catch (e) {
     if (e instanceof DocumentOpCommittedError || e instanceof DocumentOpRefused) throw e;
     if (!(e instanceof DocumentOpCancelled))
-      uiStore.getState().showError(t('dialogs.error.title'), errorMessage(e));
+      uiStore.getState().showError(t('dialogs.error.title'), errorMessage(e), isInputMistake(e));
     return false;
   }
 }

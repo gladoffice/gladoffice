@@ -180,7 +180,6 @@ export function App({
   /// value counts from whatever happens to be loaded and the apply command is
   /// cancelled, so instead of a silent no-op the user gets an explicit offer
   /// to fully load the workbook first.
-  const fullLoadRunning = useRef(false)
   const [message, setMessage] = useState(t('appReadyInitial'))
   const [openingWorkbook, setOpeningWorkbook] = useState(
     () =>
@@ -491,7 +490,6 @@ export function App({
         pageBreakLayersRef,
         installPageBreakLayers,
         refreshLazyVisuals,
-        fullLoadRunning,
         closeSaveRef,
         visualContext,
         selectionDragRef,
@@ -907,7 +905,6 @@ export function App({
     protectedRangesSnapshot,
     applyProtectedRanges,
     visualContext,
-    fullLoadRunning,
     readContext,
     chartDialog,
     chartEditRef,

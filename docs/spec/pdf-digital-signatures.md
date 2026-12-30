@@ -126,7 +126,9 @@ An unlocked digital ID is kept for one signing: a signature, cancelling or closi
 dialog, or another document (open, close, or any operation that replaces it) forgets it. A
 created ID waits for the next Sign dialog the same way. Creating an ID: when the user
 cancels saving its `.p12` file, nothing is created and the dialog stays open (the key would
-otherwise be lost with the session).
+otherwise be lost with the session). The file is offered under the person's name, in any
+script (`cancelling the digital ID save creates nothing`,
+`apps/pdf/tests/app/svelte-remaining-dialogs.test.ts`).
 
 ## Acceptance
 

@@ -453,7 +453,6 @@ export default {
   makeShape: 'إنشاء شكل',
   documentInfo: 'معلومات المستند',
   pngTextDamaged: 'لم تُحفظ الصورة بسبب تلف النص أو بنية ملف PNG ({chunk}).',
-  // English until translated
   autoTone: 'ضبط الدرجات تلقائيا',
   autoColor: 'ضبط الألوان تلقائيا',
   autoEnhance: 'تحسين تلقائي…',

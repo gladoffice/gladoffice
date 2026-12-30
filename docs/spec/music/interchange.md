@@ -1419,7 +1419,8 @@ the bars' natural widths as on screen.
   and the composer (right) when set; systems never split across pages; each page
   number is centred at the foot. Text is real PDF text in subset Source Serif 4
   (`sfntBytes`, served from our font folder) with the GladOffice script fallback for
-  characters it lacks, so the title is searchable and copyable.
+  characters it lacks, shaped by `@gladoffice/pdf-text` (Arabic letters join, no fi or ffi
+  ligature), so every word is searchable and copyable.
 - **Image:** File › Export › Score image (SVG)… writes the whole score as one tall image:
   the title and composer, then every system, vector with the music glyphs as paths. Score
   image (PNG)… writes the PDF's pages, one image a page laid out as the PDF lays it out
@@ -1435,6 +1436,7 @@ the bars' natural widths as on screen.
   `music score PDF packs systems with print spacing`,
   `music score exports lay the score out as written, with or without accompaniment`,
   `music score PDF opens in pdf.js with its title in the text layer`,
+  `music score PDF keeps Arabic titles and words with ff, fi and fl whole`,
   `music score image draws music glyphs as paths on white paper`,
   `music score PDF turns SVG paths, colours and transforms into PDF geometry`,
   `music score PDF fills the last system and prints one or two staves larger`,

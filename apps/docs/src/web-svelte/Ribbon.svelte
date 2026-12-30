@@ -43,6 +43,7 @@
   import { FEATURE_3D } from '@gladoffice/platform/features'
   import { IS_MAC, platformShortcuts } from '@gladoffice/i18n'
   import { blobToDataUrl } from '@gladoffice/platform/base64'
+  import { withoutCameraData } from '@gladoffice/docs-core/editor/image-actions'
   import type { Model3dCommand } from '../renderer/picture-tab-actions'
   import { createRibbonLayout } from './ribbon-layout.svelte'
   import DocumentMenu from './DocumentMenu.svelte'
@@ -641,7 +642,8 @@
     if (!session.canApply()) return
     try {
       const picked = await props.pickImage()
-      if (picked) await session.apply(`data:${picked.mime};base64,${picked.base64}`)
+      if (picked)
+        await session.apply(await withoutCameraData(`data:${picked.mime};base64,${picked.base64}`))
     } catch (error) {
       if (!disposed && pictureSession === session) report(error)
     } finally {

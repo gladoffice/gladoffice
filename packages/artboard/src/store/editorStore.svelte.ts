@@ -23,13 +23,14 @@ import { setParagraphs } from '../text/runs'
 import { createPage, cloneElements, UNTITLED_DESIGN } from '../utils/factory'
 import { layoutsOf, resetPage } from '../layouts/layouts'
 import { uid } from '../utils/id'
-import { deleteComment } from '../utils/comments'
+import { addComment, deleteComment } from '../utils/comments'
 import { clamp, onDevicePixels } from '../utils/geometry'
+import { takePicture } from '../utils/crop'
 import { copyPages } from '../utils/resize'
 import { foldAfter, resizeFolded } from '../fold/fold'
 import type { PageFold } from '../types-fold'
 import { amended } from './edit-stamp'
-import { stackAdded } from './stack'
+import { stackAdded, stackCopies } from './stack'
 import { copyObjects, type ReadObjects } from './slideClipboard'
 import { copiedSlides, copySlides, dropCopiedSlides, pastedPages } from './slideClipboard'
 import { copiedElements, copyElements, wordsOf } from './shared-copy'
@@ -39,7 +40,7 @@ import { findContainer, findElement, pageHeight, replacePage } from '../utils/pa
 import { absoluteCommands, commandsPath, moveVertex } from '../utils/pathCommands'
 import { shapeGeometry } from '../data/shapes'
 import { withMasters } from '../masters/derive'
-import { placeOnLayout, propagateMasters } from '../masters/masters'
+import { newBackground, placeOnLayout, propagateMasters } from '../masters/masters'
 import {
   addSection as addSectionTo,
   keepSections,
@@ -752,25 +753,17 @@ class EditorStore extends Steps {
    */
   setImageSource(ids: string[], src: string, aspect: number, picture?: string, asset?: string) {
     this.updateElements(ids, (el) => {
-      if (el.type !== 'image') return
-      el.generated = el.slot = el.assetPack = undefined
-      el.src = src
-      el.assetId = asset
-      if (picture) {
-        el.picture = picture
-        if (!el.custom?.includes('picture')) el.custom = [...(el.custom ?? []), 'picture']
-      } else {
-        delete el.picture
-        delete el.pictureOrigin
-      }
-      el.naturalAspect = aspect
-      el.cropX = el.cropY = 0.5
-      el.cropScale = 1
-      delete el.stretch
+      if (el.type === 'image') takePicture(el, src, aspect, picture, asset)
     })
   }
 
-  deleteElements(ids: string[]) {
+  /** of `ids`, what may go: a locked element is unlocked first (design-editing.md, Layers panel) */
+  unlocked(ids: string[]): string[] {
+    return ids.filter((id) => !findElement(this.page, id)?.locked)
+  }
+
+  deleteElements(chosen: string[]) {
+    const ids = this.unlocked(chosen)
     if (!ids.length) return
     this.#mutate((d) => {
       const page = d.pages[this.pageIndex]
@@ -784,8 +777,19 @@ class EditorStore extends Steps {
   }
 
   duplicateSelection() {
-    const copies = cloneElements(this.selectedElements, 16)
-    if (copies.length) this.addElements(renameInputCopies(this.doc, copies))
+    this.duplicateElements(this.selectedElements, 16)
+  }
+
+  /** copies of `els`, selected: beside the original in a group or a laid-out page, else on top */
+  duplicateElements(els: CanvasElement[], offset = 0) {
+    const copies = renameInputCopies(this.doc, cloneElements(els, offset))
+    if (!copies.length) return
+    this.#mutate((d) => {
+      const page = d.pages[this.pageIndex]!
+      stackCopies(page, els, copies)
+      this.placeAdded?.(page, copies, d)
+    })
+    this.selection = copies.map((c) => c.id)
   }
 
   reorderElements(ids: string[], op: ReorderOp) {
@@ -846,15 +850,15 @@ class EditorStore extends Steps {
 
   // ───────────────────────── clipboard
 
-  copySelection() {
-    if (!copyElements(this.selectedElements)) return
+  copySelection(els = this.selectedElements) {
+    if (!copyElements(els)) return
     pasteCount = 0
     // the rail pastes what was copied last
     dropCopiedSlides()
   }
 
   cutSelection() {
-    this.copySelection()
+    this.copySelection(this.selectedElements.filter((el) => !el.locked))
     this.deleteElements(this.selection)
   }
 
@@ -936,9 +940,11 @@ class EditorStore extends Steps {
     // Slide Master view: the pages are the master and its layouts, which stay as they are
     if (this.masterView) return
     const at = Math.min(afterIndex + 1, designedCount(this.doc)) // generated pages stay last
-    const { background, height } = this.page
+    const from = this.page
+    const { height } = from
     this.#mutate((d) => {
-      const page = createPage(typeof background === 'string' ? background : '#ffffff')
+      const page = createPage()
+      newBackground(d, page, from, layout?.id)
       // pages of a long web page stay long
       if (height !== undefined) page.height = height
       foldAfter(page, d.pages[at - 1])
@@ -960,18 +966,8 @@ class EditorStore extends Steps {
 
   /** post a comment on the current page (at the selection's corner, else staggered) */
   addComment(author: string, text: string) {
-    const sel = this.selectedElements[0]
-    const n = this.page?.comments?.length ?? 0
-    const at = sel
-      ? { x: sel.x + sel.width, y: sel.y }
-      : { x: 20 + (n % 8) * 24, y: 20 + (n % 8) * 24 }
-    this.#mutate((d) => {
-      const page = d.pages[this.pageIndex]!
-      page.comments = [
-        ...(page.comments ?? []),
-        { id: uid(), author, text, at: new Date().toISOString(), ...at },
-      ]
-    })
+    const by = this.selectedElements[0]
+    this.#mutate((d) => addComment(d.pages[this.pageIndex]!, author, text, by))
   }
   /** a thread's first comment goes with its replies */
   deleteComment(id: string) {

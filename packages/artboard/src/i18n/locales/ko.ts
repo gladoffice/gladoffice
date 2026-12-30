@@ -2959,6 +2959,7 @@ export default {
   'Remove Living Photo': '움직이는 사진 효과 제거',
   Horizon: '수평선',
   'Sun|Living Photo': '태양',
+  'Light fields are shown still in the video.': '빛의 궤적은 비디오에서 정지 상태로 표시됩니다.',
   'Living photos are shown still: this browser cannot draw them (no WebGL).':
     '이 브라우저는 WebGL을 지원하지 않아 움직이는 사진이 정지 이미지로 표시됩니다.',
   'No subject was found next to the water or the sky.':
