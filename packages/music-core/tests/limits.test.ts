@@ -39,6 +39,8 @@ describe('every op ends with a score that opens', () => {
   const more: Record<string, Record<string, unknown>> = {
     transpose: { semitones: 1 },
     moveNotes: { semitones: 1 },
+    reshapeNotes: { semitones: 1 },
+    addNotesAt: { notes: [{ bar: 1, at: 0, pitch: 67, ticks: 48 }] },
     freezeTrack: { track: 'pad' },
     setSectionMix: { track, gainDb: 1 },
     setTrackPattern: { track: 'pad' },

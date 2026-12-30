@@ -18,6 +18,7 @@ import { musicOpCatalogBody, parseOp, rejected } from './ops/catalog'
 import { barSigs, loosePairs, refillChanged } from './ops/helpers'
 import { applyNoteOp } from './ops/apply-notes'
 import { applyStructureOp } from './ops/apply-structure'
+import { applyPlayedOp } from './ops/apply-played'
 import { applyEditOp } from './ops/apply-edits'
 import { applyLyricsOp } from './ops/apply-lyrics'
 import { setBarNotes } from './ops/apply-bar-notes'
@@ -119,6 +120,9 @@ function applyOne(
     case 'setTrackClef':
     case 'freezeTrack':
       return applyStructureOp(doc, op)
+    case 'addNotesAt':
+    case 'reshapeNotes':
+      return applyPlayedOp(doc, op)
     case 'moveNotes':
     case 'deleteNotes':
     case 'clearBars':

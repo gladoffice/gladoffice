@@ -523,7 +523,7 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
 
 | Group      | Ops                                                                                                                                                                      |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| notes      | `setBarNotes`, `setNote`, `insertNote`, `deleteNote`, `transpose`, `moveNotes`, `addTuplet`, `removeTuplet`, `insertGrace`, `deleteVoice`                                |
+| notes      | `setBarNotes`, `setNote`, `insertNote`, `deleteNote`, `transpose`, `moveNotes`, `addNotesAt`, `reshapeNotes`, `addTuplet`, `removeTuplet`, `insertGrace`, `deleteVoice`  |
 | expression | `setExpression` (dynamic, hairpin, pedal, articulations of an event)                                                                                                     |
 | lyrics     | `setLyric`, `setLyrics`, `addLyricVersion`, `renameLyricVersion`, `deleteLyricVersion`, `selectLyricVersion`                                                             |
 | clipboard  | `paste`, `deleteNotes`, `clearBars`                                                                                                                                      |
@@ -740,6 +740,20 @@ when it is deleted, duplicated or frozen`; (`packages/music-core/tests/synth.tes
   (`packages/music-core/tests/file.test.ts`): `a section mix names known tracks`.
 - `setNote`'s `blend` (`true` or `false`) makes a chord sound as one voice (Lyrics and
   blended chords); a note without a chord cannot blend.
+- `addNotesAt {section, track?, voice?, notes: [{bar, at, pitch, ticks, vel?}]}`
+  writes sounding notes from tick `at` in a bar (48 per quarter). `reshapeNotes
+{section, track?, notes: [{bar, note, voice?, pitch?}], moveTicks?, semitones?,
+lengthen?, vel?, remove?}` edits each selected chain once, all pitches when
+  unspecified. Give at least one change, with `remove` alone. Both take 1–2000
+  entries. `playedNotes` follows ties per pitch and voice within a section, skipping
+  grace notes. Overlapping pitches share a stem and tie independently across cuts
+  and bars. A new attack of the same pitch replaces the overlap and the old tail.
+  Moves carry the note's marks and preceding graces, leaving shared marks on a
+  surviving chord. Use at least 3 ticks and the 64th grid or existing event
+  boundaries. Tuplet events cannot be split. Tests in `played-notes.test.ts`
+  include `a tied chain across bar lines is one played note`, `addNotesAt fills rests and adds to a sounding chord with ties for that pitch only`,
+  `moving a note in time carries its lyric, slur and articulation` and
+  `seeded time edits agree with a list of sounding notes`.
 - `moveNotes {section, notes: [{bar, note, voice?}], track?, steps? | semitones?,
 ticks?}` is the drag of selected notes: `steps` moves each note diatonically in its
   bar's key and `semitones` chromatically (with its chord, tie list and ornament

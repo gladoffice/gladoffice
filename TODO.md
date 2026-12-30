@@ -1940,7 +1940,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] MuseScore `.mscz` import and export, clean-room (2026-10-25) — spec: docs/spec/music/cli-and-acceptance.md#beta-release
 - [ ] Music: slow practice playback (owner, 2026-10-25; zoom and lyrics entry were done in Alpha, 2026-11-13) — spec: docs/research/music-editor-gaps.md
 - [ ] Music library: after lyrics import (MusicXML/MXL lyrics kept by the importer) and the lyrics UI land, import OpenScore Lieder (about 1,300 CC0 art songs) — curated by recognisability, not wholesale (owner, 2026-10-26)
-- [ ] Music editor: Web MIDI input, real-time recording, piano roll, drum grid, manual clefs (2026-10-25; piano roll and MIDI keyboard confirmed for Beta, owner decision, 2026-12-23) — spec: docs/research/music-editor-gaps.md
+- [ ] Music editor: Web MIDI input, real-time recording, piano roll, drum grid, manual clefs (2026-10-25; piano roll and MIDI keyboard confirmed for Beta, owner decision, 2026-12-23) — spec: docs/research/music-editor-gaps.md. Piano roll core (2026-12-30) adds `playedNotes`, `addNotesAt` and `reshapeNotes` in docs/spec/music/format-ops.md. The editor and recording remain open.
 - [ ] Singing voice: a licence-clean robot singer first (2026-10-25) — spec: docs/spec/music/cli-and-acceptance.md#beta-release — branch: feat/music-voice
 - [ ] `.gladsound` declarative sound documents (2026-10-24) — spec: docs/spec/sound-effects.md#later-gladsound-documents
 - [ ] Music: co-editing, guitar tab, more accompaniment styles, AI melody (2026-10-25)

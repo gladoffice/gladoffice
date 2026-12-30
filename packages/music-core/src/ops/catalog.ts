@@ -26,6 +26,8 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
       'deleteNote',
       'transpose',
       'moveNotes',
+      'addNotesAt',
+      'reshapeNotes',
       'addTuplet',
       'removeTuplet',
       'insertGrace',
@@ -161,6 +163,12 @@ const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
   freezeTrack: ['{"op":"freezeTrack","track":"arp"}'],
   moveNotes: [
     '{"op":"moveNotes","section":"a","notes":[{"bar":1,"note":2},{"bar":1,"note":3}],"steps":1}',
+  ],
+  addNotesAt: [
+    '{"op":"addNotesAt","section":"a","notes":[{"bar":1,"at":24,"pitch":"E4","ticks":48}]}',
+  ],
+  reshapeNotes: [
+    '{"op":"reshapeNotes","section":"a","notes":[{"bar":1,"note":1}],"moveTicks":12,"vel":0.8}',
   ],
   paste: [
     '{"op":"paste","section":"a","bar":5,"clip":{"format":"gladmusic-clip","version":1,"kind":"notes","events":[{"pitch":"D5","dur":"4"},{"pitch":"E5","dur":"2"}]}}',

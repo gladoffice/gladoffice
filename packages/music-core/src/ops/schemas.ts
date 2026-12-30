@@ -86,6 +86,38 @@ const timeSig = z.tuple([
 ])
 const finite = z.number().refine(Number.isFinite, 'must be a finite number')
 
+const eventAddress = {
+  section: sectionRef,
+  bar: barNo,
+  note: noteNo,
+  track: trackRef.optional(),
+  voice: voiceNo.optional(),
+}
+const pitchShift = {
+  steps: z.number().int().min(-28).max(28).optional().describe('diatonic steps in the key'),
+  semitones: z
+    .number()
+    .int()
+    .min(-48)
+    .max(48)
+    .optional()
+    .describe('semitones, up (positive) or down'),
+}
+const selectedNote = z.strictObject({
+  bar: barNo,
+  note: noteNo,
+  voice: voiceNo.optional(),
+  pitch: pitch.optional().describe('in a chord, edit only this pitch'),
+})
+const vel = z.number().min(0).max(1).optional().describe('velocity, 0 to 1')
+const timedNote = z.strictObject({
+  bar: barNo,
+  at: z.number().min(0),
+  pitch,
+  ticks: z.number(),
+  vel,
+})
+
 export const OP_SCHEMAS = {
   importScore: z
     .strictObject({
@@ -178,11 +210,7 @@ export const OP_SCHEMAS = {
   setNote: z
     .strictObject({
       op: z.literal('setNote'),
-      section: sectionRef,
-      bar: barNo,
-      note: noteNo,
-      track: trackRef.optional(),
-      voice: voiceNo.optional(),
+      ...eventAddress,
       pitch: pitch.nullable().optional().describe('null makes a rest'),
       chord: z
         .array(pitch)
@@ -191,7 +219,7 @@ export const OP_SCHEMAS = {
         .optional()
         .describe('more pitches struck with it on one stem; null or [] removes'),
       dur: dur.optional(),
-      vel: z.number().min(0).max(1).optional().describe('velocity, 0 to 1'),
+      vel,
       tie: z.boolean().optional(),
       blend: z
         .boolean()
@@ -202,11 +230,8 @@ export const OP_SCHEMAS = {
   insertNote: z
     .strictObject({
       op: z.literal('insertNote'),
-      section: sectionRef,
-      bar: barNo,
+      ...eventAddress,
       note: noteNo.describe('1-based event of the bar to insert before'),
-      track: trackRef.optional(),
-      voice: voiceNo.optional(),
       pitch: pitch.nullable(),
       dur,
     })
@@ -214,11 +239,7 @@ export const OP_SCHEMAS = {
   deleteNote: z
     .strictObject({
       op: z.literal('deleteNote'),
-      section: sectionRef,
-      bar: barNo,
-      note: noteNo,
-      track: trackRef.optional(),
-      voice: voiceNo.optional(),
+      ...eventAddress,
       pitch: pitch
         .optional()
         .describe('in a chord, remove only this pitch (the last one left becomes a rest)'),
@@ -236,24 +257,13 @@ export const OP_SCHEMAS = {
       toNote: noteNo.optional().describe('last event of the last bar (default: its last)'),
       track: trackRef.optional(),
       voice: voiceNo.optional().describe('only this voice (default: all)'),
-      steps: z.number().int().min(-28).max(28).optional().describe('diatonic steps in the key'),
-      semitones: z
-        .number()
-        .int()
-        .min(-48)
-        .max(48)
-        .optional()
-        .describe('semitones, up (positive) or down'),
+      ...pitchShift,
     })
     .describe('Move notes by diatonic steps in the key or by semitones (give one of them)'),
   addTuplet: z
     .strictObject({
       op: z.literal('addTuplet'),
-      section: sectionRef,
-      bar: barNo,
-      note: noteNo,
-      track: trackRef.optional(),
-      voice: voiceNo.optional(),
+      ...eventAddress,
       n: z.number().int().min(2).max(16).optional().describe('notes in the group (default 3)'),
       m: z
         .number()
@@ -269,21 +279,15 @@ export const OP_SCHEMAS = {
   removeTuplet: z
     .strictObject({
       op: z.literal('removeTuplet'),
-      section: sectionRef,
-      bar: barNo,
+      ...eventAddress,
       note: noteNo.describe('1-based event of the bar: any event of the group'),
-      track: trackRef.optional(),
-      voice: voiceNo.optional(),
     })
     .describe("Turn a tuplet group back into plain events of the group's length"),
   insertGrace: z
     .strictObject({
       op: z.literal('insertGrace'),
-      section: sectionRef,
-      bar: barNo,
+      ...eventAddress,
       note: noteNo.describe('1-based event of the bar the grace note goes before'),
-      track: trackRef.optional(),
-      voice: voiceNo.optional(),
       pitch,
       dur: dur.optional().describe('how it is written (default "8")'),
       kind: graceSchema.optional().describe('default acciaccatura'),
@@ -301,11 +305,7 @@ export const OP_SCHEMAS = {
   setExpression: z
     .strictObject({
       op: z.literal('setExpression'),
-      section: sectionRef,
-      bar: barNo,
-      note: noteNo,
-      track: trackRef.optional(),
-      voice: voiceNo.optional(),
+      ...eventAddress,
       dyn: dynamicSchema
         .nullable()
         .optional()
@@ -770,27 +770,9 @@ export const OP_SCHEMAS = {
     .strictObject({
       op: z.literal('moveNotes'),
       section: sectionRef,
-      notes: z
-        .array(
-          z.strictObject({
-            bar: barNo,
-            note: noteNo,
-            voice: voiceNo.optional(),
-            pitch: pitch.optional().describe('in a chord, move only this pitch'),
-          }),
-        )
-        .min(1)
-        .max(256)
-        .describe('the selected notes'),
+      notes: z.array(selectedNote).min(1).max(256).describe('the selected notes'),
       track: trackRef.optional(),
-      steps: z.number().int().min(-28).max(28).optional().describe('diatonic steps in the key'),
-      semitones: z
-        .number()
-        .int()
-        .min(-48)
-        .max(48)
-        .optional()
-        .describe('semitones, up (positive) or down'),
+      ...pitchShift,
       ticks: z
         .number()
         .int()
@@ -800,6 +782,32 @@ export const OP_SCHEMAS = {
         .describe('move the onset of one note in its bar (192 a whole; on the 64th grid)'),
     })
     .describe('Move selected notes by steps or semitones, and one note in time inside its bar'),
+  addNotesAt: z
+    .strictObject({
+      op: z.literal('addNotesAt'),
+      section: sectionRef,
+      track: trackRef.optional(),
+      voice: voiceNo.optional(),
+      notes: z.array(timedNote).min(1).max(2000),
+    })
+    .describe(
+      "Write notes by time. at counts ticks from the bar's start (48 per quarter) and ticks gives the sounding length. Fill rests and add pitches to sounding chords, tying across different lengths and bar lines. A new note cuts short the same pitch.",
+    ),
+  reshapeNotes: z
+    .strictObject({
+      op: z.literal('reshapeNotes'),
+      section: sectionRef,
+      track: trackRef.optional(),
+      notes: z.array(selectedNote).min(1).max(2000),
+      moveTicks: z.number().optional(),
+      semitones: z.number().int().optional(),
+      lengthen: z.number().optional(),
+      vel,
+      remove: z.literal(true).optional(),
+    })
+    .describe(
+      'Move sounding notes by moveTicks and semitones, change their length by lengthen ticks (negative to shorten), set velocity or remove them (remove alone). A tied chain counts once. Omit pitch for every pitch of the event.',
+    ),
   deleteNotes: z
     .strictObject({
       op: z.literal('deleteNotes'),
@@ -857,11 +865,7 @@ export const OP_SCHEMAS = {
   setLyric: z
     .strictObject({
       op: z.literal('setLyric'),
-      section: sectionRef,
-      bar: barNo,
-      note: noteNo,
-      track: trackRef.optional(),
-      voice: voiceNo.optional(),
+      ...eventAddress,
       version: lyricVersionRef.optional(),
       lang: lyricWordsLang.optional(),
       verse: z.number().int().min(1).max(8).optional().describe('1-based verse, default 1'),

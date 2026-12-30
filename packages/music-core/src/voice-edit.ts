@@ -5,6 +5,10 @@
  * the op catalog, the clipboard and freezing an auto track.
  */
 import {
+  DURATION_BASES,
+  TICKS_PER_WHOLE,
+  barTicks,
+  type TimeSig,
   durationFor,
   fillTicks,
   rests,
@@ -16,6 +20,45 @@ import {
   type Duration,
   type NoteEvent,
 } from './model'
+
+/** One beat group: a dotted quarter in compound meters (6/8, 9/8, 12/8), else one beat. */
+export function beatGroup(timeSig: TimeSig): number {
+  const [upper, lower] = timeSig
+  const beat = TICKS_PER_WHOLE / lower
+  return lower >= 8 && upper > 3 && upper % 3 === 0 ? beat * 3 : beat
+}
+
+/** Where a value may start: on its own multiple when it divides the bar, else on a group. */
+export const alignment = (unit: number, timeSig: TimeSig) =>
+  barTicks(timeSig) % unit === 0 ? unit : beatGroup(timeSig)
+
+/**
+ * The rests for a gap from `start` lasting `length` that show the meter: the largest
+ * plain value (or the dotted beat group of a compound meter) that starts where its
+ * value may start (a gap from beat 2 of 4/4 to the end: a quarter, then a half).
+ */
+export function meterRests(start: number, length: number, timeSig: TimeSig): Duration[] {
+  const group = beatGroup(timeSig)
+  const candidates = [
+    ...DURATION_BASES.map((base) => ({ base })),
+    ...(durationFor(group)?.dots ? [durationFor(group)!] : []),
+  ].sort((a, b) => durationTicks(b) - durationTicks(a))
+  const out: Duration[] = []
+  let at = start
+  const end = start + length
+  while (at < end) {
+    const fit = candidates.find((d) => {
+      const ticks = durationTicks(d)
+      return at + ticks <= end && at % alignment(ticks, timeSig) === 0
+    })
+    // an odd gap (inside a tuplet's grid) falls back to the largest rests
+    const next = fit ? [fit] : fillTicks(end - at).slice(0, 1)
+    if (!next.length) break
+    out.push({ ...next[0]! })
+    at += durationTicks(next[0]!)
+  }
+  return out
+}
 
 interface Unit {
   from: number
@@ -79,7 +122,7 @@ export function cutToBar(events: NoteEvent[], barLength: number): NoteEvent[] {
 }
 
 /** Marks that belong to a note's attack: the first piece of a split note keeps them. */
-const ATTACK_MARKS: (keyof NoteEvent)[] = [
+export const ATTACK_MARKS: (keyof NoteEvent)[] = [
   'art',
   'dyn',
   'soundLevel',
@@ -99,7 +142,7 @@ const ATTACK_MARKS: (keyof NoteEvent)[] = [
 ]
 
 /** Durations that write exactly `ticks`: one value when there is one, else the fill. */
-const durationsFor = (ticks: number): Duration[] =>
+export const durationsFor = (ticks: number): Duration[] =>
   durationFor(ticks) ? [durationFor(ticks)!] : fillTicks(ticks)
 
 /**

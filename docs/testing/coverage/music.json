@@ -489,6 +489,24 @@
       "status": "covered"
     },
     {
+      "id": "op.addNotesAt",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schemas.ts",
+      "tests": [
+        "packages/music-core/tests/played-notes.test.ts › addNotesAt fills rests and adds to a sounding chord with ties for that pitch only"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.reshapeNotes",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schemas.ts",
+      "tests": [
+        "packages/music-core/tests/played-notes.test.ts › moving a note in time carries its lyric, slur and articulation"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.deleteNotes",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",

@@ -295,6 +295,8 @@ describe('music editing ops', () => {
       'moveTrack',
       'freezeTrack',
       'moveNotes',
+      'addNotesAt',
+      'reshapeNotes',
       'paste',
       'deleteNotes',
       'clearBars',

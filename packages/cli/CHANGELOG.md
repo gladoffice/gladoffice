@@ -64,6 +64,8 @@
 
 ### Added
 
+- `music apply` (MCP `music_apply`) accepts `addNotesAt` and `reshapeNotes` to layer and edit sounding notes across bar lines. A tied chain counts as one note.
+
 - `gladoffice setup` lets the extension from the Chrome Web Store and from Edge Add-ons connect. Run it once more after the update.
 - MCP `deck_build` takes `force` to write over an existing `out`.
 - `convert` of an `.xls`, `.xlsb` or `.ods` names what the `.xlsx` copy leaves out (`legacy_sheet_loss`).

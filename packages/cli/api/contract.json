@@ -17257,6 +17257,101 @@
         },
         "group": "lyrics"
       },
+      "addNotesAt": {
+        "aliases": [
+          "add_notes_at"
+        ],
+        "fields": {
+          "notes": {
+            "items": {
+              "properties": {
+                "at": {
+                  "minimum": 0,
+                  "required": true,
+                  "type": "number"
+                },
+                "bar": {
+                  "maximum": 9007199254740991,
+                  "minimum": 1,
+                  "required": true,
+                  "type": "integer"
+                },
+                "pitch": {
+                  "anyOf": [
+                    {
+                      "maximum": 127,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ],
+                  "required": true
+                },
+                "ticks": {
+                  "required": true,
+                  "type": "number"
+                },
+                "vel": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 2000,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          },
+          "section": {
+            "required": true,
+            "type": "string"
+          },
+          "track": {
+            "type": "string"
+          },
+          "voice": {
+            "anyOf": [
+              {
+                "const": 1,
+                "type": "number"
+              },
+              {
+                "const": 2,
+                "type": "number"
+              },
+              {
+                "const": 3,
+                "type": "number"
+              },
+              {
+                "const": 4,
+                "type": "number"
+              },
+              {
+                "const": 5,
+                "type": "number"
+              },
+              {
+                "const": 6,
+                "type": "number"
+              },
+              {
+                "const": 7,
+                "type": "number"
+              },
+              {
+                "const": 8,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        "group": "notes"
+      },
       "addSection": {
         "aliases": [
           "add_section"
@@ -19787,6 +19882,112 @@
           }
         },
         "group": "structure"
+      },
+      "reshapeNotes": {
+        "aliases": [
+          "reshape_notes"
+        ],
+        "fields": {
+          "lengthen": {
+            "type": "number"
+          },
+          "moveTicks": {
+            "type": "number"
+          },
+          "notes": {
+            "items": {
+              "properties": {
+                "bar": {
+                  "maximum": 9007199254740991,
+                  "minimum": 1,
+                  "required": true,
+                  "type": "integer"
+                },
+                "note": {
+                  "maximum": 9007199254740991,
+                  "minimum": 1,
+                  "required": true,
+                  "type": "integer"
+                },
+                "pitch": {
+                  "anyOf": [
+                    {
+                      "maximum": 127,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "voice": {
+                  "anyOf": [
+                    {
+                      "const": 1,
+                      "type": "number"
+                    },
+                    {
+                      "const": 2,
+                      "type": "number"
+                    },
+                    {
+                      "const": 3,
+                      "type": "number"
+                    },
+                    {
+                      "const": 4,
+                      "type": "number"
+                    },
+                    {
+                      "const": 5,
+                      "type": "number"
+                    },
+                    {
+                      "const": 6,
+                      "type": "number"
+                    },
+                    {
+                      "const": 7,
+                      "type": "number"
+                    },
+                    {
+                      "const": 8,
+                      "type": "number"
+                    }
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 2000,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          },
+          "remove": {
+            "const": true,
+            "type": "boolean"
+          },
+          "section": {
+            "required": true,
+            "type": "string"
+          },
+          "semitones": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "track": {
+            "type": "string"
+          },
+          "vel": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "group": "notes"
       },
       "selectLyricVersion": {
         "aliases": [
