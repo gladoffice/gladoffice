@@ -89,6 +89,20 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     expect(html).toMatch(/<div[^>]*data-el-id="a"[^>]*flex: ?3 1 0px/)
   })
 
+  it('height fill on a column exports as flex-grow', () => {
+    const fill = { height: 'fill' as const, grow: 2 }
+    const shape = { ...createShape({ id: 'a', height: 70 }), layout: fill }
+    const words = { ...createText({ id: 't', text: 'Words' }), layout: fill }
+    const html = (layout: object) =>
+      page(
+        site([group('col', [shape, words], { autoLayout: al({ direction: 'column' }), layout })]),
+      )
+    const card = html({ height: 'fixed' })
+    expect(card).toMatch(/<div[^>]*data-el-id="a"[^>]*flex: ?2 0 0px/)
+    expect(card).toMatch(/<div[^>]*data-el-id="t"[^>]*flex: ?2 0 auto/)
+    expect(html({ height: 'hug' })).toMatch(/<div[^>]*data-el-id="a"[^>]*flex: ?2 0 70px/)
+  })
+
   it('a fixed box in a column never outgrows its line less its side margins', () => {
     const a = {
       ...createShape({ id: 'a', width: 800 }),

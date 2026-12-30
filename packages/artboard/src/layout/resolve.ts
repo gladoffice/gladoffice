@@ -274,11 +274,31 @@ export function heightOf(el: CanvasElement, width: number, measure: MeasureText)
   })
 }
 
+/** its own content holds a filling element open: a text, or a group with content in flow */
+export const heldOpen = (el: CanvasElement, bp: Width): boolean =>
+  el.type === 'text' || (el.type === 'group' && !!el.autoLayout && !contentless(el, bp))
+
+/** a group whose height is not its content's alone: its filling children share what is left */
+export const hasRoom = (g: GroupElement): boolean =>
+  sizing(g).height !== 'hug' || (sizing(g).minHeight ?? 0) > 0
+
+/**
+ * What a column's filling child takes before it grows: its content, else its minimum, else
+ * nothing; its stored height in a column that only hugs, where it would vanish.
+ */
+function fillBasis(c: CanvasElement, w: number, room: boolean, k: number, ctx: Ctx): number {
+  const { minHeight } = sizing(c)
+  if (heldOpen(c, ctx.bp))
+    return heightAt({ ...c, layout: { ...c.layout, height: 'hug' } } as CanvasElement, w, ctx)
+  return minHeight !== undefined ? minHeight * k : room ? 0 : c.height
+}
+
 /**
  * Lays out an auto-layout container's children inside (x, y, w, h); `h` absent: it hugs.
  * Returns its height. With `record` false it only measures. `whole`: a hugging height is
  * whole pixels, as a page stores it, so the absolute children it stretches are placed in
- * the box the page keeps (else each relayout would move them by the rounding).
+ * the box the page keeps (else each relayout would move them by the rounding). `room`: a
+ * group's `hasRoom`.
  */
 function layoutAuto(
   al: AutoLayout,
@@ -290,6 +310,7 @@ function layoutAuto(
   design: { w: number; h: number },
   ctx: Ctx,
   record: boolean,
+  room: boolean,
   whole = false,
 ): number {
   // desktop spacing shrinks with the viewport below the design width, to 70 % (docs/spec/auto-layout.md)
@@ -335,13 +356,21 @@ function layoutAuto(
         s.width === 'fill' || (al.align === 'stretch' && s.width !== 'fixed')
           ? avail
           : Math.min(clampW(naturalWidth(c, ctx), s), avail)
-      return { c, w: clampW(wide, s), h: heightAt(c, clampW(wide, s), ctx), mm }
+      const width = clampW(wide, s)
+      const grow = s.height === 'fill' ? (s.grow ?? 1) : 0
+      const own = grow ? fillBasis(c, width, room, k, ctx) : heightAt(c, width, ctx)
+      return { c, w: width, h: own, mm, grow }
     })
     const content =
       items.reduce((a, it) => a + it.h + it.mm.t + it.mm.b, 0) +
       Math.max(0, items.length - 1) * al.gap
     height = h ?? content + pad.t + pad.b
-    const free = Math.max(0, height - pad.t - pad.b - content)
+    let free = Math.max(0, height - pad.t - pad.b - content)
+    const grows = items.reduce((a, it) => a + it.grow, 0)
+    if (grows) {
+      for (const it of items) it.h += (free * it.grow) / grows
+      free = 0
+    }
     let cy = y + pad.t
     let between = al.gap
     // a bottom bar takes the free space above it (CSS margin-top: auto)
@@ -564,6 +593,7 @@ function layoutGroup(
         stored,
         ctx,
         record,
+        hasRoom(own),
       )
     } finally {
       closedIds = was
@@ -645,10 +675,23 @@ export function resolveLayout(
         design,
         { ...ctx, boxes: new Map() },
         false,
+        true,
       )
       h = Math.max(content, opts.viewportHeight)
     }
-    const height = layoutAuto(p.autoLayout, page.elements, x0, 0, w, h, design, ctx, true, true)
+    const height = layoutAuto(
+      p.autoLayout,
+      page.elements,
+      x0,
+      0,
+      w,
+      h,
+      design,
+      ctx,
+      true,
+      app,
+      true,
+    )
     return { boxes: ctx.boxes, height }
   }
   const height = page.height ?? opts.designHeight ?? 0

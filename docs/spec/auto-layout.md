@@ -160,7 +160,16 @@ export type VConstraint = 'top' | 'bottom' | 'top-bottom' | 'center' | 'scale'
   `max-width: 100%`).
 - **fill**: on the main axis, a share (`grow`) of the space left after fixed and hug
   children, gaps and margins (CSS `flex: grow 1 0`); on the cross axis, the parent's
-  content size (CSS `align-self: stretch`).
+  content size (CSS `align-self: stretch`). **Height on a column's main axis** (2026-12-30):
+  a text or a group with content in flow starts at its content's height and grows by its share
+  of what the column has left, so nothing in it is cut (CSS `flex: grow 0 auto`); a shape, a
+  picture or a group without content starts at its `minHeight`, else at nothing. A column has
+  room left when its height is fixed, filled, a ratio or stretched by its row, or it hugs with
+  a `minHeight`; in a column that only hugs, a shape or picture set to fill keeps its stored
+  height. A bottom bar's free space goes to the filling children first. Acceptance:
+  `a filling child takes the height a column has left`, `a filling text pushes a card's button
+down to the end of its stretched row` (`resolve.test.ts`), `height fill on a column exports as
+flex-grow` (`flow.test.ts`).
 - **hug**: the size of the content — a text's lines at its width, a group's laid-out
   children plus padding — and at least `minHeight`. A picture or shape cannot hug
   (treated as `fixed`). A group **with no content in flow** (every shown child `absolute`
@@ -184,7 +193,12 @@ export type VConstraint = 'top' | 'bottom' | 'top-bottom' | 'center' | 'scale'
 - **Pins** (`layout.pin`, websites and apps): `top` and `bottom` keep a child of the page at
   the viewport's edge as the page scrolls (`position: sticky`; a bottom one takes the free
   space above it); `stay` keeps a floating child (a floating button) where it was designed on
-  the screen (`position: fixed`, its constraints measured against the viewport).
+  the screen (`position: fixed`, its constraints measured against the viewport). At a
+  breakpoint `none` (the panel's Off, the op's `pin: null`) turns off the pin it would
+  inherit, as `ratio: 0` (Crop ratio › Original, the op's `ratio: null`) does an inherited
+  crop ratio (2026-12-30); an earlier version drops both and inherits. Acceptance:
+  `pinning is a layout field, overridable per breakpoint` (`components/responsive/ops.test.ts`),
+  `setBreakpoint writes the mobile patterns where they apply` (`agent/layout-ops.test.ts`).
 - Constraints, measured from the parent's box (its padding is ignored, as in Figma), with
   the stored desktop geometry as reference (absent: `left` / `top`, except that a child
   covering its parent's whole width or height as designed stretches with it,
@@ -584,7 +598,7 @@ flex-wrap; align-items; justify-content` (`start`/`end` as `flex-start`/`flex-en
   - child: fixed `flex:none; width:Wpx; max-width:100%` (in a column, `max-width:calc(100% -
 side margins)`, as the engine caps it, so a box set in from the edge shrinks under 1440
     instead of overflowing); fill on the main axis
-    `flex:grow 1 0; min-width:0`; hug `flex:none; width:auto` (text: `width:auto` in a
+    `flex:grow 1 0; min-width:0` (a column's height: Sizing); hug `flex:none; width:auto` (text: `width:auto` in a
     row, its content box); cross fill `align-self:stretch`; `ratio` `height:auto;
 aspect-ratio:W/H; min-height:0` (the ratio alone sets the height: without the zero floor a
     stretched box grew to its content's automatic minimum, a 1,440 px square for a wave shape

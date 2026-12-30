@@ -1929,7 +1929,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] Game-music instruments: chiptune set first, then woodwinds, whistle, lute, ambience (2026-10-25)
 - [ ] Music: accompaniment section overrides in the UI; voices 2–4 click editing (2026-10-24)
 - [ ] Ogg Opus in the CLI once Node has an Opus encoder (2026-10-25)
-- [ ] Responsive v2: height Fill on a column's main axis; "Off" at a breakpoint (2026-10-24) — spec: docs/spec/auto-layout.md
+- [x] Responsive v2: height Fill on a column's main axis; "Off" at a breakpoint (2026-10-24) — spec: docs/spec/auto-layout.md — done 2026-12-30: a column's filling children share its free height in the editor and the export; a pin or crop ratio set on a wider width can be turned off (`pin: 'none'`, `ratio: 0`)
 - [ ] Design critic: pictures with transparency count as opaque (2026-10-24)
 - [ ] huashu-design ideas: appearance ledger, template-tic warnings, directions first, brand kit (2026-10-23)
 - [ ] Motion leftovers: `descend`, `axis-wave`, the material effects not yet made, each batch's "kept" items (2026-10-22) — spec: docs/spec/motion.md

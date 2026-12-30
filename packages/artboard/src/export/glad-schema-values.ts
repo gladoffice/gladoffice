@@ -283,10 +283,10 @@ const childLayout = {
       minWidth: atLeast0,
       maxWidth: atLeast0,
       minHeight: atLeast0,
-      ratio: positive,
+      ratio: atLeast0,
       margin: sides(finite),
       absolute: bool,
-      pin: oneOf(['top', 'bottom', 'stay']),
+      pin: oneOf(['top', 'bottom', 'stay', 'none']),
       constraints: obj(
         {
           h: oneOf(['left', 'right', 'left-right', 'center', 'scale']),

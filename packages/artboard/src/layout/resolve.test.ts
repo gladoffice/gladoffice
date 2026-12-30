@@ -103,6 +103,53 @@ describe('resolveLayout', () => {
     expect(xywh(b.get('b'))).toEqual([400, 0, 600, 10])
   })
 
+  it('a filling child takes the height a column has left', () => {
+    const fill = (grow?: number, more: object = {}) => ({
+      layout: { height: 'fill' as const, ...(grow ? { grow } : {}), ...more },
+    })
+    const col = (h: number, children: CanvasElement[], layout: object = {}) => {
+      const b = at(
+        page([group('g', 400, h, children, { autoLayout: al({ gap: 10 }), layout })]),
+        1440,
+      )
+      return children.map((c) => b.get(c.id)!.height).concat(b.get('g')!.height)
+    }
+    const a = box('a', 100, 50)
+    // whatever height it had before: it shrinks as it grows
+    expect(col(400, [a, box('b', 100, 900, fill())])).toEqual([50, 340, 400])
+    expect(col(400, [box('b', 100, 1, fill(1)), box('c', 100, 1, fill(3))])).toEqual([
+      97.5, 292.5, 400,
+    ])
+    // a text grows from its lines, a shape from its minimum
+    expect(col(400, [a, text('t', 60, fill())])).toEqual([50, 340, 400])
+    expect(col(80, [a, text('t', 60, fill())])[1]).toBe(60)
+    expect(col(80, [a, box('b', 100, 1, fill(1, { minHeight: 40 }))])[1]).toBe(40)
+    // a hugging column has room up to its minimum height only
+    const hug = { height: 'hug' }
+    expect(col(1, [a, box('b', 100, 70, fill())], { ...hug, minHeight: 300 })).toEqual([
+      50, 240, 300,
+    ])
+    expect(col(1, [a, box('b', 100, 70, fill())], hug)).toEqual([50, 70, 130])
+  })
+
+  it("a filling text pushes a card's button down to the end of its stretched row", () => {
+    const card = (id: string, words: number) =>
+      group(
+        id,
+        200,
+        1,
+        [text(`${id}-t`, words, { layout: { height: 'fill' } }), box(`${id}-b`, 100, 40)],
+        { autoLayout: al(), layout: { height: 'hug' } },
+      )
+    const row = group('r', 400, 1, [card('one', 20), card('two', 100)], {
+      autoLayout: al({ direction: 'row', align: 'stretch' }),
+      layout: { height: 'hug' },
+    })
+    const b = at(page([row]), 1440)
+    expect(b.get('two')!.height).toBe(140)
+    expect(b.get('one-b')!.y).toBe(b.get('two-b')!.y)
+  })
+
   it('a fixed-height row aligns its children across its own height', () => {
     const row = group('r', 400, 300, [box('a', 50, 50)], {
       autoLayout: al({ direction: 'row', align: 'center' }),

@@ -31,7 +31,13 @@ import {
   overrideAt,
   type Width,
 } from '../../layout/breakpoints'
-import { accordionPairs, contentless, defaultConstraints } from '../../layout/resolve'
+import {
+  accordionPairs,
+  contentless,
+  defaultConstraints,
+  hasRoom,
+  heldOpen,
+} from '../../layout/resolve'
 import { physicalSpacing } from '../../layout/direction'
 import { groundOf } from '../../components/responsive/frame'
 
@@ -215,6 +221,8 @@ function childDecls(
   order: number | undefined,
   parent: AutoLayout | null,
   design: { w: number; h: number },
+  bp: Width,
+  room: boolean,
 ): Decls {
   if (hidden) return { display: 'none' }
   const l = el.layout ?? {}
@@ -258,6 +266,12 @@ function childDecls(
     } else if (h === 'fixed') d.height = px(el.height)
     else if (h === 'fill') {
       if (row) d['align-self'] = 'stretch'
+      else {
+        // before it grows: as the engine's fillBasis
+        const { minHeight } = l
+        const own = minHeight !== undefined ? sp(minHeight) : room ? '0px' : px(el.height)
+        d.flex = `${l.grow ?? 1} 0 ${heldOpen(el, bp) ? 'auto' : own}`
+      }
       d.height = 'auto'
     } else d.height = 'auto'
     if (l.minWidth !== undefined) d['min-width'] = px(l.minWidth)
@@ -728,6 +742,7 @@ export function flowMarkup(
     const least = BPS.map((bp, i) =>
       ordered[i] ? Math.min(0, ...els.map((e, k) => overrideAt(e.responsive, bp).order ?? k)) : 0,
     )
+      const up = parentOf.get(el.id)
     for (const [index, el] of els.entries()) {
       const n = nodes.get(el.id)
       if (!n) continue
@@ -749,6 +764,8 @@ export function flowMarkup(
           const hidden = bp === 'desktop' ? !!el.hidden : (o.hidden ?? !!el.hidden)
           const order = bp === 'desktop' ? undefined : (o.order ?? (ordered[i] ? index : undefined))
           const d = childDecls(
+            bp,
+            up ? hasRoom(effectiveElement(up, bp) as GroupElement) : !!opts.app,
             eff[i]!,
             hidden,
             order === undefined ? undefined : order - least[i]!,

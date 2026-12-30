@@ -732,9 +732,10 @@ export interface LayoutChild {
   absolute?: boolean
   /**
    * a child kept in the viewport: `top` or `bottom` of the page as it scrolls (a top bar, a
-   * tab bar; sticky), `stay` where it was designed on the screen (a floating button; fixed)
+   * tab bar; sticky), `stay` where it was designed on the screen (a floating button; fixed);
+   * at a breakpoint `none` turns an inherited one off
    */
-  pin?: 'top' | 'bottom' | 'stay'
+  pin?: 'top' | 'bottom' | 'stay' | 'none'
   constraints?: { h: HConstraint; v: VConstraint }
 }
 

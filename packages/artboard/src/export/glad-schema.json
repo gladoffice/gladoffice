@@ -5292,7 +5292,7 @@
         },
         "ratio": {
           "type": "number",
-          "exclusiveMinimum": 0,
+          "minimum": 0,
           "maximum": 1.7976931348623157e308
         },
         "margin": {
@@ -5325,7 +5325,7 @@
           "type": "boolean"
         },
         "pin": {
-          "enum": ["top", "bottom", "stay"]
+          "enum": ["top", "bottom", "stay", "none"]
         },
         "constraints": {
           "type": "object",
@@ -5431,7 +5431,7 @@
                 },
                 "ratio": {
                   "type": "number",
-                  "exclusiveMinimum": 0,
+                  "minimum": 0,
                   "maximum": 1.7976931348623157e308
                 },
                 "margin": {
@@ -5464,7 +5464,7 @@
                   "type": "boolean"
                 },
                 "pin": {
-                  "enum": ["top", "bottom", "stay"]
+                  "enum": ["top", "bottom", "stay", "none"]
                 },
                 "constraints": {
                   "type": "object",
@@ -5629,7 +5629,7 @@
                 },
                 "ratio": {
                   "type": "number",
-                  "exclusiveMinimum": 0,
+                  "minimum": 0,
                   "maximum": 1.7976931348623157e308
                 },
                 "margin": {
@@ -5662,7 +5662,7 @@
                   "type": "boolean"
                 },
                 "pin": {
-                  "enum": ["top", "bottom", "stay"]
+                  "enum": ["top", "bottom", "stay", "none"]
                 },
                 "constraints": {
                   "type": "object",
@@ -14887,7 +14887,7 @@
                     },
                     "ratio": {
                       "type": "number",
-                      "exclusiveMinimum": 0,
+                      "minimum": 0,
                       "maximum": 1.7976931348623157e308
                     },
                     "margin": {
@@ -14920,7 +14920,7 @@
                       "type": "boolean"
                     },
                     "pin": {
-                      "enum": ["top", "bottom", "stay"]
+                      "enum": ["top", "bottom", "stay", "none"]
                     },
                     "constraints": {
                       "type": "object",
@@ -15085,7 +15085,7 @@
                     },
                     "ratio": {
                       "type": "number",
-                      "exclusiveMinimum": 0,
+                      "minimum": 0,
                       "maximum": 1.7976931348623157e308
                     },
                     "margin": {
@@ -15118,7 +15118,7 @@
                       "type": "boolean"
                     },
                     "pin": {
-                      "enum": ["top", "bottom", "stay"]
+                      "enum": ["top", "bottom", "stay", "none"]
                     },
                     "constraints": {
                       "type": "object",
