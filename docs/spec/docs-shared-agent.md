@@ -105,8 +105,9 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   the table's section. Distribute Rows measures rendered rows and is not offered.
 - `changeCase {target, mode}` (apply_ops): the Change Case rewrite (`rewriteCase`, shared
   with Shift+F3 and the Home menu), formatting kept, tracked deletions left alone. Turkish and
-  Azeri text (the run's `w:lang`, else the document's, in text boxes and headers too) keeps
-  its own i and ı. A line is read as a whole, so a word or a sentence that crosses runs of
+  Azeri text (the run's `w:lang`, else its character style's, its paragraph style's or the
+  document's, in text boxes and headers too) keeps its own i and ı
+  (`follows the language of a character or paragraph style of a Word file`). A line is read as a whole, so a word or a sentence that crosses runs of
   different formatting keeps its form (`reads a sentence across the runs it is in`). Notes,
   comments and bookmarks stay, and Track Changes records it:
   `keeps notes, comments, bookmarks and struck text, and with tracking can be rejected`

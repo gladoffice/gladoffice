@@ -875,9 +875,7 @@ merge field, the bookmark's name for a REF, nothing for any other. The label is 
   result side by side stay two.
 - **A copy into another document** brings the field by a token (docs-native-clipboard.md).
 - **Limits.** A result put in takes the format of the text beside it, not the one of the field's
-  code; bold over the whole paragraph does not reach an empty field. A header draws no label. A
-  field with a result pasted right against a copy of itself becomes one field with it, its text
-  kept.
+  code; bold over the whole paragraph does not reach an empty field. A header draws no label.
 
 Tests: `apps/docs/tests/empty-fields.test.ts` (each edit with and without Track Changes, and random
 series of edits), `own-copy-paste.test.ts` (`Docs copy and paste twice of a
