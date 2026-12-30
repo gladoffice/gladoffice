@@ -1241,8 +1241,10 @@ file's theme colour`, `Undo of formatting keeps the file's theme colour`).
     - **Line breaks.** A value with line breaks in a cell that does not wrap is kept as the plain
       value: the grid and print draw it on one line, as Excel does, and on its own lines once the
       cell wraps. The cell editor shows its lines, and an edit keeps the other lines
-      (`multiline-text.ts`). Partly formatted text of an .xlsx in such a cell is still held with
-      its lines joined, beside its value (`worksheet-patch.ts`).
+      (`multiline-text.ts`). Partly formatted text of an .xlsx in such a cell is held as a
+      document with its lines, beside its value; only the drawn cell joins them, so an edit and
+      Replace keep the breaks and the formatting (`partly-formatted-lines.test.ts`). Text typed
+      with Alt+Enter still shows its lines without Wrap, which Excel would turn on.
     - **Closing the cell editor without a change never changes the cell** (`untouched-edit.ts`):
       F2 and Enter on the text `007` leave it text, in the cell and in the formula bar. What counts
       is whether anything was typed, not whether the text differs: `100` typed over the text `100`

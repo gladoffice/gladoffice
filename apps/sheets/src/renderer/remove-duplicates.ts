@@ -57,9 +57,7 @@ export function removeDuplicateRows(
             return {
               v,
               ...(cell?.t != null && cell.v !== undefined && cell.v !== null ? { t: cell.t } : {}),
-              ...(cell?.p && (cell.v === undefined || cell.v === null)
-                ? { p: cell.p }
-                : { p: null }),
+              p: cell?.p ?? null,
               f: null,
               si: null,
             }

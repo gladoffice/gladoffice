@@ -33,11 +33,19 @@ describe('closing the cell editor without a change never changes the cell', () =
   it('text with line breaks, plain or partly formatted', async () => {
     const grid = await openedCsv('"l1\r\nl2",end\r\n')
     expect(await enter(grid)).toEqual({ opened: 'l1\rl2\r\n', writes: 0 })
-    // as an .xlsx holds it without wrap: the value beside a document of its joined lines
+    // as an .xlsx holds it: the value beside its document
     const runs = [{ st: 0, ed: 2, ts: { bl: BooleanNumber.TRUE } }]
-    const p = { id: 'd', documentStyle: {}, body: { dataStream: 'l1l2\r\n', textRuns: runs } }
+    const p = {
+      id: 'd',
+      documentStyle: {},
+      body: {
+        dataStream: 'l1\rl2\r\n',
+        paragraphs: [{ startIndex: 2 }, { startIndex: 5 }],
+        textRuns: runs,
+      },
+    }
     grid.sheet.getRange('A1').setValue({ v: 'l1\nl2', t: CellValueType.STRING, p })
-    expect(await enter(grid)).toEqual({ opened: 'l1l2\r\n', writes: 0 })
+    expect(await enter(grid)).toEqual({ opened: 'l1\rl2\r\n', writes: 0 })
     expect(cell(grid)?.v).toBe('l1\nl2')
   })
 
