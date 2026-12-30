@@ -4,6 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { highlight } from '../src/command-search/open'
 import { spotlight } from '../src/spotlight'
 
 const ring = () => document.querySelector<HTMLElement>('.gladoffice-spotlight')
@@ -140,4 +141,20 @@ describe('spotlight', () => {
     button.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }))
     expect(ring()).toBeNull()
   })
+})
+
+it('a shown control whose scroll was dropped is scrolled to again while it is spotlit', async () => {
+  const button = target()
+  const scrolls: ScrollIntoViewOptions[] = []
+  button.scrollIntoView = (options) => void scrolls.push(options as ScrollIntoViewOptions)
+  void highlight(button)
+  await vi.advanceTimersByTimeAsync(1_000)
+  // the first glides; one after it jumps, so nothing drops it
+  expect(scrolls[0]).toEqual({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
+  expect(scrolls[1]).toEqual({ block: 'nearest', inline: 'nearest' })
+  // the person scrolls: the control is left where they put it
+  window.dispatchEvent(new WheelEvent('wheel'))
+  const count = scrolls.length
+  await vi.advanceTimersByTimeAsync(1_000)
+  expect(scrolls).toHaveLength(count)
 })

@@ -226,7 +226,9 @@ control, and a side panel's contents.
 - **Reduced motion:** no pulse and no fade: a steady ring and scrim for the same 2 s.
 - **Follows the target:** its place is read every frame while it shows, so a layout shift
   (a menu placing itself, a panel opening, a smooth scroll) moves it with the target; a
-  target that leaves the document ends it.
+  target that leaves the document ends it. While it shows, a target that stands still out of
+  view is scrolled to again, as a slow page can drop the first, smooth scroll (`a shown control
+whose scroll was dropped is scrolled to again while it is spotlit`).
 - It is in the top layer (`popover="manual"`, shown after any open menu or dialog), so it
   is drawn over menus and dialogs; one spotlight at a time. An editor in a frame draws it in
   the outermost page of the same origin (the shell), its place offset by the frame's, so the
