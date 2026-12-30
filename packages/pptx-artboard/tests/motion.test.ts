@@ -259,7 +259,7 @@ describe('the humour effects in PowerPoint (docs/spec/motion.md, 9.8)', () => {
       el.animation = fx(effect, { order: i, ...extra })
       doc.pages[0]!.elements.push(el)
     })
-    // a dealt group: each child takes the group's preset
+    // a dealt group takes the preset as one
     const a = createShape({ x: 0, y: 0, width: 100, height: 100 })
     const b = createShape({ x: 120, y: 0, width: 100, height: 100 })
     doc.pages[0]!.elements.push({
@@ -280,8 +280,7 @@ describe('the humour effects in PowerPoint (docs/spec/motion.md, 9.8)', () => {
       ['fade', null],
       ['wipe', 'left'],
       ['wipe', 'top'],
-      // the dealt children fly from the bottom, PowerPoint's own side
-      ['flyIn', null],
+      // the dealt group flies from the bottom, PowerPoint's own side
       ['flyIn', null],
       ['teeter', null],
     ])

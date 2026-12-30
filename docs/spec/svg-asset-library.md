@@ -1348,8 +1348,8 @@ dragged is an undo step of its own`). An uploaded asset file is kept in
   recolour rule load with that module too, when the selection is (or is in) an asset group;
   the toolbar itself only checks the selection (`utils/assetGroup.ts`, no imports).
 - Every export draws the elements as it draws shapes and groups today. PowerPoint gets one
-  freeform per shape, in draw order, with its colours, gradient and alpha: its export
-  flattens every group (pptx-mapping.md, Groups), so the parts are not PowerPoint groups.
+  freeform per shape, in draw order, with its colours, gradient and alpha, in groups as here
+  (pptx-mapping.md, Groups).
 - **Pieces of one path** (2026-11-22): every renderer fills a shape's path as SVG does
   (`nonzero` unless `fillRule` is `evenodd`), so where two pieces of one path overlap and
   run in opposite directions the overlap is a hole. The converter keeps one shape per SVG

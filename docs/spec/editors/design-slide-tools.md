@@ -237,11 +237,10 @@ by color makes a transparent picture` (`e2e/web/slides-editing.spec.ts`).
   Organization Chart, Basic Pyramid, Basic Matrix and Basic Venn, each a group of shapes
   with their own text boxes in PowerPoint's default look (Office accents, white text and
   outlines; Venn circles half transparent with dark text), every text "Text" to type over.
-- **PowerPoint:** saved as its shapes and text boxes (groups flatten, as every group
-  does), not as a diagram part. Diagrams in opened files import from their stored
-  drawing as shapes (see PPTX fidelity).
+- **PowerPoint:** saved as a group of its shapes and text boxes, not as a diagram
+  part. Diagrams in opened files import from their stored drawing as shapes (see PPTX fidelity).
 - **Acceptance:** `every layout is a group of shapes with text in its box`, `inserted
-SmartArt round-trips through PowerPoint as its shapes and text`.
+SmartArt round-trips through PowerPoint as a group of its shapes and text`.
 
 ### Equations (Slides P3)
 

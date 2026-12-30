@@ -54,8 +54,8 @@ keep their ids, PowerPoint mapping and behaviour. Changes:
   children, in the group's own box (the player, the video export, `render --time` and
   HyperFrames), and after a wipe out nothing of the group is drawn. With `to: left` the
   edge travels from the left side to the right, so the group's right end goes last (a
-  mid-wipe frame shows that end alone, which is not a leftover). PowerPoint export flattens the group, so there each
-  child is wiped by its own edge (listed as approximate; pptx-mapping.md). Acceptance:
+  mid-wipe frame shows that end alone, which is not a leftover). In PowerPoint a group written as loose shapes
+  (pptx-mapping.md, Groups) has each child wiped by its own edge (listed as approximate). Acceptance:
   `after a wipe out to the left nothing of the group is drawn` (and the other sides),
   `a wipe out to the left clips the whole group by one edge`, `a wipe in from the left on a
 group clips the whole group by one edge`, `a group's exit leaves every child, those with

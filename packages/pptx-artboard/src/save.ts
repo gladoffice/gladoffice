@@ -174,7 +174,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       const { members } = grouping(page.elements)
       const children: Record<string, number[]> = {}
       for (const w of written) {
-        ;((map[w.top] ??= []) as number[]).push(w.spid)
+        if (!w.inGroup) ((map[w.top] ??= []) as number[]).push(w.spid)
         if (members.has(w.el.id)) children[w.el.id] = [w.spid]
       }
       if (Object.keys(children).length) entry.children = children
@@ -436,18 +436,18 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
             notice.push({ page: index, kind, element: el.name ?? el.id })
         remove(mapped)
       }
-      writeLinks(opened, index, doc, written)
-      for (const w of written) {
-        placeAbove(opened, index, w.spid, below)
-        below = w.spid
+      writeLinks(opened, index, pages, written)
+      const spids = written.flatMap((w) => (w.inGroup ? [] : [w.spid]))
+      for (const spid of spids) {
+        placeAbove(opened, index, spid, below)
+        below = spid
       }
-      map[el.id] = written.map((w) => w.spid)
+      map[el.id] = spids
       rewritten.push(...written)
       retimed ||= !!page.camera || hasEffects(el) || hasEffects(oldById.get(el.id))
     }
     const { groups, members } = grouping(page.elements)
-    // a group written again is its children's shapes on the slide: a later save finds each
-    // by its own id, as it finds a kept group's
+    // a later save finds each child of a group written again by its own id, as a kept group's
     for (const w of rewritten) if (members.has(w.el.id)) children[w.el.id] = [w.spid]
     if (Object.keys(children).length) entry.children = children
     // connectors written again glue to shapes written in another element (a group's

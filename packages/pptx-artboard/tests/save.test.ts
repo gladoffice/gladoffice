@@ -602,7 +602,7 @@ describe('saving onto the original pptx', () => {
     for (const anim of anims) expect(spids.has(anim.spid)).toBe(true)
   })
 
-  it('an animation on a new group plays on every shape of the group after a save', async () => {
+  it('an animation on a new flattened group plays on every shape of it after a save', async () => {
     const deck = createDocument({ width: 1920, height: 1080, name: 'Grouped' })
     deck.pages[0]!.elements.push(
       createShape({ shapeId: 'rect', fill: '#111111', x: 0, y: 0 }),
@@ -611,7 +611,7 @@ describe('saving onto the original pptx', () => {
     const { doc, base } = await open((await exportPptx(deck)).bytes)
     const children = doc.pages[0]!.elements.splice(0, 2)
     doc.pages[0]!.elements.push({
-      ...createShape({}),
+      ...createShape({ opacity: 0.5 }),
       type: 'group',
       x: 0,
       y: 0,

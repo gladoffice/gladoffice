@@ -243,7 +243,7 @@ its colours`.
   48 patterns in its order, then Foreground or Background and the colour picker for it. A
   pattern replaces a picture fill; a solid or gradient colour replaces the pattern.
 - **Group fill:** a shape with `<a:grpFill/>` takes its group's fill on import (the engine
-  resolves it); groups are written flattened, so the child keeps that fill.
+  resolves it); a group is written without a fill, each child with its own.
 - **Bevel (schema 3, approx):** `ShapeElement.bevel` (`width`, `height` in px, `preset`,
   PowerPoint's `ST_BevelPresetType`), drawn as a band of the bevel's width inside the
   outline, lit from the top left and shaded to the bottom right; the import report says

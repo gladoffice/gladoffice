@@ -11,6 +11,7 @@ import {
   type ChartElement,
   type ElementLink,
   type GroupElement,
+  type ImageElement,
   type ShapeElement,
   type TableElement,
   type TextElement,
@@ -33,6 +34,7 @@ import {
   escapeXmlAttr,
   generateParagraphXml,
   patchedElementXml,
+  patchPictureSrcRect,
   patchSlideXml,
   setChartData,
   type OpenedPptx,
@@ -42,11 +44,19 @@ import { carry, carryAttrs, insertedFirst, parseIn, put } from './carry'
 import { carryText, type LinkXml } from './carry-text'
 import { writtenData } from './chart'
 import type { ExportNotice, LoadImage } from './export-paint'
-import { connectorFrame, line, presetFor, shape } from './export-shapes'
+import {
+  connectorFrame,
+  line,
+  pictureCrop,
+  pictureGeometryXml,
+  presetFor,
+  shape,
+} from './export-shapes'
 import { engineRunLink, text } from './export-text'
 import { readsBack } from './read-back'
 import { fitsText, same, unlabelled } from './save-compare'
 import { tableXml } from './table'
+import { emu } from './units'
 
 /** The slide an element is on, and what writing on it takes. */
 interface OnSlide {
@@ -287,6 +297,28 @@ async function keepPart(
   return readsBack(on, serialize(own), ...xmls)
 }
 
+/** Gives a picture its opacity, and the outline of its new size: PowerPoint stretches it with the box. */
+function reframe(own: El, el: ImageElement, was: ImageElement): void {
+  const outline = (e: ImageElement) => {
+    const xml = pictureGeometryXml(e, emu(e.width), emu(e.height)) ?? ''
+    return parse(`<p:spPr>${xml}</p:spPr>`)!.root
+  }
+  carry(child(own, 'p:spPr')!, outline(was), outline(el))
+  const blip = walk(own).find((k) => k.name === 'a:blip')
+  if (!blip || el.opacity === was.opacity) return
+  children(blip, 'a:alphaModFix').forEach(removeEl)
+  if (el.opacity < 1)
+    insertedFirst(blip, `<a:alphaModFix amt="${Math.round(el.opacity * 100000)}"/>`)
+}
+
+/** The XML of a picture with the part of it that shows at its new size, which PowerPoint stretches. */
+function recut(xml: string, el: ImageElement, was: ImageElement): string {
+  // the canvas measures the picture's own proportions when it shows it
+  const old = pictureCrop({ ...was, naturalAspect: el.naturalAspect })
+  const now = pictureCrop(el)
+  return same(old, now) ? xml : patchPictureSrcRect(xml, now)
+}
+
 /** Whether a shape's XML holds a PowerPoint equation, which the model has only a picture of
  * unless there are words beside it. */
 export const hasEquation = (xml: string): boolean => /<m:oMath\b/.test(xml)
@@ -322,7 +354,10 @@ async function keep(
   const own = branches[0]!
   const [now, old] = [partsOf(el), partsOf(was)]
   const link = linkWriter(on)
-  const changed = !same(unlabelled(el), unlabelled(was))
+  // a picture's opacity is written on it below
+  const picture = own.name === 'p:pic' && el.type === 'image'
+  const before = picture ? { ...was, opacity: el.opacity } : was
+  const changed = !same(unlabelled(el), unlabelled(before as CanvasElement))
   const resized = !same([el.width, el.height], [was.width, was.height])
   // of a block that is no equation it is the fallback that shows
   if (branches.length > 1 && changed && !hasEquation(xml)) return null
@@ -341,11 +376,11 @@ async function keep(
         const which = end.name === 'a:stCxn' ? 'start' : 'end'
         if (!same(el.connector?.[which], was.connector?.[which])) removeEl(end)
       }
-    // a picture cut to a shape has another outline at a new size (docs/spec/editors.md)
-  } else if (changed || (resized && el.type === 'image' && el.mask)) return null
+  } else if (changed) return null
+  if (picture) reframe(own, el, was as ImageElement)
   for (const branch of branches) {
     const label = children(branch).flatMap((k) => children(k, 'p:cNvPr'))[0]
     if (label) relabel(label, el, was, link)
   }
-  return serialize(root)
+  return picture && resized ? recut(serialize(root), el, was as ImageElement) : serialize(root)
 }

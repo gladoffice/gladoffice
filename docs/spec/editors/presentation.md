@@ -23,7 +23,7 @@ Part of [editors.md](../editors.md).
     rotation (webp re-encoded as PNG; SVG rasterised by the browser, with the SVG itself
     beside it as `asvg:svgBlip`), library shapes (presets, or custom geometry from the
     shape's path), lines with their arrowheads,
-    groups (flattened into their children), links, entrance animations (typewriter
+    groups (pptx-mapping.md, Groups), links, entrance animations (typewriter
     becomes a wipe), transitions and speaker notes. Anything it cannot write is
     counted in a notice, never dropped silently.
 - **Resize by kind** (owner decisions, 2026-11-09 and 2026-11-17). Design's Resize (the top

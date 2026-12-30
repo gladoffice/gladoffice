@@ -607,7 +607,12 @@ describe('a changed group saved onto the original pptx', () => {
     const slide = slideOf(saved.bytes)
     const before = childrenOf(slideOf(original))
     const after = childrenOf(slide)
-    for (const id of [...OBJECTS, '12']) expect(after.get(id), id).toBe(before.get(id))
+    // what fades keeps the rest of its XML
+    const half = /<a:alphaModFix amt="50000"\/>/
+    expect(after.get('10')!.replace(half, '')).toBe(before.get('10'))
+    expect(after.get('10')).toMatch(half)
+    expect(after.get('12')).toMatch(/<a:alpha val="50\d{3}"\/>/)
+    for (const id of ['3', '11']) expect(after.get(id), id).toBe(before.get(id))
     expect(slide).toContain(`<p:grpSpPr>${GROUP}</p:grpSpPr>`)
     // the rectangle takes the opacity in its fill, as Export writes it
     expect(after.get('13')).toMatch(/2E75B6/i)
