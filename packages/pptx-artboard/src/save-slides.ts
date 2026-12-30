@@ -568,6 +568,6 @@ export async function writeNewPage(
       ? placeholderSlots(opened, index, page)
       : undefined
   const written = await writeElements(opened, index, own, load, notice, pages, slots, books)
-  writeSlideSettings(opened, index, doc, page, written, notice)
+  writeSlideSettings(opened, index, doc, page, written, notice, base.source.effects)
   return { written, fits }
 }

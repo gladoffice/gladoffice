@@ -14,12 +14,14 @@ import {
   type Slide,
   type SlideAnimation,
   isMediaEffect,
+  passesOf,
 } from '@gladoffice/pptx-engine'
 import { NATIVE_TRANSITIONS, plainTransition } from './transitions'
 import { normalizedTimingXml } from './media-timing'
 import { readEffectSounds } from './sounds'
 import { type SlideContext, note } from './import-context'
 import { pagePath, playedAs } from './anim-presets'
+import { remember } from './file-effects'
 import { asMain, presets, repeats, triggerSequences } from './triggers'
 
 const DIRECTIONS: Record<string, AnimationEffect> = {
@@ -157,6 +159,8 @@ function importSequence(
         : isMediaEffect(a.effect)
           ? 0
           : a.durationMs
+    // what follows waits for its repeats, which the page does not play
+    const lasts = duration * passesOf(a.presetXml)
     // the engine's delays count from the step before: its start (withPrev) or end (afterPrev)
     const start: number = !prev
       ? a.delayMs
@@ -185,7 +189,7 @@ function importSequence(
     const effect = charted ? 'chart-grow' : el ? animationEffect(a, ctx) : null
     if (!el) note(ctx, 'animation.target', 'lost')
     if (at <= through) {
-      prev = { start, end: start + duration }
+      prev = { start, end: start + lasts }
       continue
     }
     if (el && a.paragraph != null && el.type !== 'text') note(ctx, 'animation.effect', 'approx')
@@ -209,6 +213,7 @@ function importSequence(
       // the preset is written back while the effect stays (Animation presets)
       if (played?.key) animation.pptxPreset = played.key
       if (a.pathPreset) animation.pptxPreset = `path:${a.pathPreset}:0`
+      if (ctx.effects && !charted) remember(ctx.effects, a, animation)
       // a second effect on the same shape is one more of its effects (Add Animation)
       if (el.animation) el.animations = [...(el.animations ?? []), animation]
       else el.animation = animation
@@ -243,7 +248,7 @@ function importSequence(
             : {}),
         }
     }
-    prev = { start, end: start + duration }
+    prev = { start, end: start + lasts }
   }
   return order
 }

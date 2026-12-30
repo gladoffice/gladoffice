@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // PowerPoint's animation presets (docs/spec/pptx-mapping.md, Animation presets).
-import { strFromU8, unzipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import {
   createDocument,
   createShape,
   createText,
   effectOf,
+  type ArtboardDocument,
   type ElementAnimation,
+  type ShapeElement,
 } from '@gladoffice/artboard/model'
 import {
   elementSpid,
@@ -24,7 +26,7 @@ import {
   animVariantsById,
 } from '@gladoffice/pptx-engine/anim-presets'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
-import { exportPptx, importPptx, savePptxOnto } from '../src/index'
+import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
 
 type Effect = Partial<SlideAnimation> & Pick<SlideAnimation, 'effect'>
 
@@ -205,6 +207,162 @@ describe('PowerPoint animation presets (docs/spec/pptx-mapping.md, Animation pre
       { effect: 'wipe-out', params: { to: 'right' } },
       { effect: bold!.effect, duration: 1250 },
     ])
+  })
+
+  it('a preset the gallery no longer has, and one set otherwise in the file, keep their XML in a slide written again', async () => {
+    const zip = unzipSync(
+      await deck([
+        { effect: 'fade' },
+        { effect: 'flyIn' },
+        { effect: 'wedge' },
+        { effect: 'fade' },
+      ]),
+    )
+    const path = 'ppt/slides/slide1.xml'
+    // Flash Once and Crawl In of PowerPoint 2003, and a Wedge that repeats
+    zip[path] = strToU8(
+      strFromU8(zip[path]!)
+        .replace(/presetID="10"/, 'presetID="11"')
+        .replace(/presetID="2"/, 'presetID="7"')
+        .replace(/(presetID="20" )/, '$1repeatCount="3000" '),
+    )
+    const bytes = zipSync(zip)
+    const { doc, source } = await importPptx(bytes)
+    const base = { bytes, source, snapshot: structuredClone(doc) }
+    const [flash, crawl, wedge, last] = doc.pages[0]!.elements as ShapeElement[]
+    // one shape is written again, two effects change places, and the last is another one
+    flash!.fill = '#00aa00'
+    crawl!.animation!.order = 3
+    wedge!.animation!.order = 2
+    last!.animation = { ...last!.animation!, effect: 'zoom' }
+    const saved = await savePptxOnto(doc, base)
+    const [was, now] = [timing(bytes), timing(saved.bytes)].map((parts) =>
+      parts.slice(1).map((p) => p.match(/^<p:cTn[\s\S]*?<\/p:childTnLst><\/p:cTn>/)![0]),
+    )
+    expect(now!.slice(0, 3)).toEqual([was![0], was![2], was![1]])
+    expect(now![3]).toContain('presetID="23"')
+    expect(saved.notice).toEqual([])
+    if (xmllintAvailable()) expect(await validatePptx(saved.bytes)).toEqual([])
+
+    // an effect that no longer does what it did is written as what it plays as
+    crawl!.animation!.duration = 2000
+    const again = await savePptxOnto(doc, base)
+    expect(timing(again.bytes).join('')).not.toContain('presetID="7"')
+  })
+
+  it('an effect with a repeat, Auto-reverse or another amount goes with what it does, not with its place', async () => {
+    const path = 'ppt/slides/slide1.xml'
+    /** two shapes with these effects of the file, the second's a Zoom; `edit` changes the XML */
+    const open = async (effects: Partial<SlideAnimation>[], edit: (xml: string) => string) => {
+      const zip = unzipSync(await deck([{ effect: 'fade' }, { effect: 'zoom' }]))
+      const opened = await openPptx(zipSync(zip))
+      const [one, two] = opened.deck.slides[0]!.elements.map((e) => elementSpid(e)!)
+      const all = [...effects.map((e) => ({ spid: one, ...e })), { spid: two, effect: 'zoom' }]
+      setSlideAnimations(
+        opened.deck.slides[0]!,
+        all.map(
+          (e) => ({ trigger: 'onClick', durationMs: 700, delayMs: 0, ...e }) as SlideAnimation,
+        ),
+      )
+      const out = unzipSync(await savePptx(opened))
+      out[path] = strToU8(edit(strFromU8(out[path]!)))
+      const bytes = zipSync(out)
+      const { doc, source } = await importPptx(bytes)
+      return { doc, base: { bytes, source, snapshot: structuredClone(doc) } }
+    }
+    /** presetID and repeat of each effect the save wrote, after the Zoom got a delay */
+    const saved = async ({ doc, base }: { doc: ArtboardDocument; base: PptxBase }) => {
+      doc.pages[0]!.elements[1]!.animation!.delay += 100
+      const { bytes, notice, source } = await savePptxOnto(doc, base)
+      const xml = strFromU8(unzipSync(bytes)[path]!)
+      const effects = [...xml.matchAll(/<p:cTn [^>]*presetID="(\d+)"[^>]*>/g)].map(
+        (m) => m[1] + (/repeatCount="\d+"|autoRev="1"/.exec(m[0])?.[0] ?? ''),
+      )
+      return { effects, xml, notice, base: { bytes, source, snapshot: structuredClone(doc) } }
+    }
+    const repeat = (n: number) => (xml: string) => {
+      let i = 0
+      return xml.replace(/presetID="8" /g, (m) => (++i === n ? `${m}repeatCount="3000" ` : m))
+    }
+    const spun = '8repeatCount="3000"'
+
+    // played in another order than the page lists them, over two saves
+    const first = await open([{ effect: 'fade' }, { effect: 'spin' }], repeat(1))
+    const one = first.doc.pages[0]!.elements[0]!
+    one.animation!.order = 2
+    one.animations![0]!.order = 1
+    const once = await saved(first)
+    expect(once.effects).toEqual([spun, '10', '23'])
+    expect((await saved({ doc: first.doc, base: once.base })).effects).toEqual([spun, '10', '23'])
+
+    // two that do the same: the second keeps its repeat, until it is taken off
+    const twins = await open([{ effect: 'spin' }, { effect: 'spin' }], repeat(2))
+    expect((await saved(twins)).effects).toEqual(['8', spun, '23'])
+    delete twins.doc.pages[0]!.elements[0]!.animations
+    const left = await saved(twins)
+    expect(left.effects).toEqual(['8', '23'])
+    expect(left.notice).toEqual([])
+
+    // a quarter turn, and a fade there and back
+    const amounts = await open([{ effect: 'spin' }, { effect: 'fade' }], (xml) =>
+      xml
+        .replace('by="21600000"', 'by="5400000"')
+        .replace(/presetID="10" /, 'presetID="10" autoRev="1" '),
+    )
+    const kept = await saved(amounts)
+    expect(kept.effects).toEqual(['8', '10autoRev="1"', '23'])
+    expect(kept.xml).toContain('by="5400000"')
+  })
+
+  it('a repeat stays beside a By Paragraph build, and goes with a notice when its path is another on a wider slide', async () => {
+    const made = createDocument({ width: 960, height: 540 })
+    const lines = createText({ text: 'One\nTwo', x: 0, y: 0, width: 400 })
+    const step = { duration: 700, delay: 0, trigger: 'click' as const }
+    lines.animation = { effect: 'fade', ...step, order: 1, byParagraph: true }
+    lines.animations = [{ effect: 'spin', ...step, order: 3 }]
+    const box = createShape({ shapeId: 'rect', x: 500, y: 100, width: 100, height: 100 })
+    box.animation = { effect: 'path', path: 'M 0 0 L 240 0', ...step, order: 4 }
+    made.pages[0]!.elements = [lines, box]
+    const zip = unzipSync((await exportPptx(made)).bytes)
+    const path = 'ppt/slides/slide1.xml'
+    zip[path] = strToU8(
+      strFromU8(zip[path]!).replace(
+        /(presetID="8"|presetClass="path") /g,
+        '$1 repeatCount="3000" ',
+      ),
+    )
+    const bytes = zipSync(zip)
+    const { doc, source } = await importPptx(bytes)
+    const base = { bytes, source, snapshot: structuredClone(doc) }
+    const repeats = (saved: Uint8Array) =>
+      strFromU8(unzipSync(saved)[path]!).match(/repeatCount="3000"/g)?.length ?? 0
+    const all = repeats(bytes)
+    doc.pages[0]!.elements[1]!.animation!.delay = 100
+    const same = await savePptxOnto(doc, base)
+    expect([repeats(same.bytes), same.notice]).toEqual([all, []])
+
+    doc.width *= 2
+    const wide = await savePptxOnto(doc, base)
+    expect(repeats(wide.bytes)).toBeLessThan(all)
+    expect(wide.notice.map((n) => n.element)).toEqual(['path'])
+    const back = (await importPptx(wide.bytes)).doc.pages[0]!.elements[1]!
+    expect(back.animation!.path).toBe(doc.pages[0]!.elements[1]!.animation!.path)
+  })
+
+  it('what follows a repeated effect waits for its repeats', async () => {
+    const zip = unzipSync(
+      await deck([{ effect: 'spin' }, { effect: 'zoom', trigger: 'afterPrev' }]),
+    )
+    const path = 'ppt/slides/slide1.xml'
+    const xml = strFromU8(zip[path]!)
+    expect(xml).toContain('delay="700"')
+    zip[path] = strToU8(
+      xml
+        .replace('presetID="8" ', 'presetID="8" repeatCount="3000" ')
+        .replace('delay="700"', 'delay="2100"'),
+    )
+    const { doc } = await importPptx(zipSync(zip))
+    expect(doc.pages[0]!.elements[1]!.animation!.delay).toBe(2100)
   })
 
   it('paragraphs with other options of one preset stay apart', async () => {

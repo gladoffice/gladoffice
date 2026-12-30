@@ -25,6 +25,7 @@ import {
 import { NATIVE_TRANSITIONS, P14, P15, setPlainTransition } from './transitions'
 import { normalizedTimingXml, patchMediaTimingXml, readMediaTiming } from './media-timing'
 import { writtenAs } from './anim-presets'
+import { fileEffect, type FileEffects } from './file-effects'
 import { splitTriggers, withoutTriggers } from './triggers'
 import { writeEffectSounds, writeTransitionSound } from './sounds'
 import { EMU_PER_PX } from './units'
@@ -212,6 +213,7 @@ function timing(
   note: (effect: string) => void,
   size: { width: number; height: number },
   spidOf: SpidOf,
+  effects: FileEffects,
 ): {
   anims: SlideAnimation[]
   sounds: (EffectSound | undefined)[]
@@ -268,9 +270,26 @@ function timing(
     // a group's step on its next child plays with the one before, not its delay later
     const again = animation === last
     last = animation
+    const step = {
+      spid,
+      trigger: !first ? 'withPrev' : key === 'auto' ? 'afterPrev' : 'onClick',
+      delayMs: again ? 0 : delay,
+    } as const
+    const { kept, less } = fileEffect(effects, animation, size)
+    if (kept) {
+      const xml = kept.presetXml?.replace(/(<p:spTgt\s[^>]*\bspid=")\d+/g, (_, head) => head + spid)
+      const effect: SlideAnimation = { ...kept, ...step, ...(xml && { presetXml: xml }) }
+      if (animation.sound !== undefined) sounds.set(effect, animation.sound)
+      out.push(effect)
+      continue
+    }
     const preset = written.get(animation)!
     // effects PowerPoint plays as another one; a group's wipe clips each child on its own
-    if (preset.lossy || (again && (preset.effect === 'wipe' || preset.effect === 'wipeOut')))
+    if (
+      preset.lossy ||
+      less ||
+      (again && (preset.effect === 'wipe' || preset.effect === 'wipeOut'))
+    )
       note(animation.effect)
     // a wipe or a fly from the side the element names (docs/spec/motion.md, 2.1, 9.7 and 9.9),
     // a wipe out towards it; so are a dragged window's fly and an annotation's wipe (9.8)
@@ -302,7 +321,7 @@ function timing(
         ? from
         : preset.direction
     const effect: SlideAnimation = {
-      spid,
+      ...step,
       effect: preset.effect,
       ...(direction ? { direction } : {}),
       ...(preset.variant ? { variant: preset.variant } : {}),
@@ -311,9 +330,7 @@ function timing(
         : animation.effect === 'path' && animation.path
           ? { motionPath: slidePath(animation.path, size.width, size.height) }
           : {}),
-      trigger: !first ? 'withPrev' : key === 'auto' ? 'afterPrev' : 'onClick',
       durationMs: animation.duration,
-      delayMs: again ? 0 : delay,
       ...(media && MEDIA_COMMANDS.has(animation.effect) ? { mediaKind: media } : {}),
     }
     if (animation.effect === 'chart-grow' && chart && chart.categories > 0) {
@@ -322,11 +339,11 @@ function timing(
       out.push(...build)
       continue
     }
-    const step = animation.params?.chartStep
-    if (chart && step === 'gridLegend') effect.chart = { step }
-    if (chart && (step === 'ptInSeries' || step === 'ptInCategory'))
+    const chartStep = animation.params?.chartStep
+    if (chart && chartStep === 'gridLegend') effect.chart = { step: chartStep }
+    if (chart && (chartStep === 'ptInSeries' || chartStep === 'ptInCategory'))
       effect.chart = {
-        step,
+        step: chartStep,
         series: Number(animation.params!.series),
         category: Number(animation.params!.category),
       }
@@ -359,7 +376,8 @@ type SpidOf = (id: string) => number | null | undefined
 
 /**
  * The slide's main sequence, and those that clicks on objects start, from these animated
- * shapes (an empty list clears them). Held sequences (triggers.ts) stay as they are.
+ * shapes (an empty list clears them). Held sequences (triggers.ts) stay as they are. `effects`:
+ * those of the file this is saved onto.
  */
 export function writeTiming(
   opened: OpenedPptx,
@@ -367,6 +385,7 @@ export function writeTiming(
   animated: Animated[],
   notice: ExportNotice[],
   spidOf: SpidOf,
+  effects: FileEffects = {},
 ): void {
   const slide = opened.deck.slides[index]!
   const targets = new Set<number>()
@@ -389,6 +408,7 @@ export function writeTiming(
       height: opened.deck.size.cy / EMU_PER_PX,
     },
     spidOf,
+    effects,
   )
   const body = normalizedTimingXml(slide.bodySuffix)
   const rest = withoutTriggers(body)
