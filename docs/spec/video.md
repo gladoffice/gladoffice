@@ -756,9 +756,13 @@ then`). From the count-in's end until the take is added, offered or dropped the 
   `updatedAt`; an undo or redo counts); what the editing canvas writes as it shows the
   next scene under the stage (a text box's measured height, a picture's natural aspect,
   calculated results: no undo step) is not, so it never stops the playback (before, a
-  real video stopped at the first scene change). Reduced motion does not stop a preview
+  real video stopped at the first scene change). Nor is a template's music that joins the
+  document once the whole piece is rendered (1): the playback, which has been playing it from
+  its stream, runs on. Reduced motion does not stop a preview
   the user started. Acceptance (`components/video/Timeline-transport.test.ts`): `Play goes
-on into the next scene while the canvas measures it, and an edit stops it`; E2E
+on into the next scene while the canvas measures it, and an edit stops it`;
+  (`components/video/Timeline-late-music.test.ts`): `music that joins the document while the
+video plays leaves it playing`; E2E
   (`e2e/web/video-timeline.spec.ts`): `Play and Play full screen run on through scenes
 with text to the end of the video`.
 - **Retiming is pure** (`video/retime.ts`): the timeline shows each automatic step's

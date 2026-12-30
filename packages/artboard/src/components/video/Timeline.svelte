@@ -39,6 +39,7 @@
   import { addClipMenu } from './addClip'
   import { documentHasSound } from '../../sound/sounds'
   import { waitingClips } from '../template-music-wait.svelte'
+  import { editStamp } from '../../store/edit-stamp'
   import { getEditorConfig } from '../config'
   import { drag } from './drag'
   import { clock, rulerLabel, timeline, TIMELINE, timelineRoom } from './state.svelte'
@@ -224,8 +225,9 @@
   // any edit returns to the editing canvas: a change the user makes stamps updatedAt (an
   // undo or redo puts another stamp back); what the canvas measures for the scene it shows
   // under the stage (text heights, picture aspects) is no edit, so playing runs on through
-  // the scenes (docs/spec/video.md, 3, Playhead and preview)
-  const stamp = $derived(editor.doc.updatedAt)
+  // the scenes (docs/spec/video.md, 3, Playhead and preview); a template's music that joins
+  // once it is rendered is none either
+  const stamp = $derived(editStamp(editor.doc))
   $effect(() => {
     void stamp
     untrack(() => timeline.stopPreview())
