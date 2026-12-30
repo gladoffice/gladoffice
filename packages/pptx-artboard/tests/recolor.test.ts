@@ -78,6 +78,16 @@ describe('picture recolour', () => {
     expect(xml).toContain('<a:alpha val="0"/>')
   })
 
+  it('a brightness or contrast is reported, and stays in the file of an unchanged picture', async () => {
+    const xml = '<a:lum bright="30000" contrast="-20000"/>'
+    const bytes = await fixture([{ xml, value: effects[0]!.value }])
+    const { doc, source, report } = await importPptx(bytes)
+    expect(JSON.stringify(report)).toContain('picture.recolor')
+    const base = { bytes, source, snapshot: structuredClone(doc) }
+    doc.pages[0]!.elements.at(-1)!.x += 10
+    expect(await slideXml((await savePptxOnto(doc, base)).bytes)).toContain(xml)
+  })
+
   it('picture recolour survives the native document format', () => {
     const doc = createDocument({ width: 1920, height: 1080 })
     doc.pages[0]!.elements = effects.map(({ value }) => createImage({ src: png, recolor: value }))

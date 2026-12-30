@@ -290,19 +290,48 @@ function unmergeAcross(t: TableElement, axis: 'row' | 'col', index: number): voi
   }
 }
 
+/** an empty cell with the look of the one at (row, col): its fill, borders and text style */
+function cellLike(t: TableElement, row: number, col: number): TableCell {
+  const at = spanOwner(t, row, col)
+  const from = t.rows[at.row]?.cells[at.col]
+  if (!from) return { text: '' }
+  const { fill, verticalAlign, borders, paragraphs } = from
+  const { marker: _marker, runs, ...paragraph } = paragraphs?.[0] ?? { runs: [] }
+  const { href: _href, ...run } = runs[0] ?? {}
+  const like: TableCell = {
+    text: '',
+    ...(fill ? { fill } : {}),
+    ...(verticalAlign ? { verticalAlign } : {}),
+    ...(borders ? { borders } : {}),
+    ...(paragraphs ? { paragraphs: [{ ...paragraph, runs: [{ ...run, text: '' }] }] } : {}),
+  }
+  return JSON.parse(JSON.stringify(like)) as TableCell
+}
+
+/** which of `count` rows or columns a new one beside `i` looks like: that one, but the next inner
+ * one beside a header or a total */
+function likeWhich(i: number, before: boolean, count: number, first = false, last = false): number {
+  if (first && !before && i === 0 && count > 1) return 1
+  if (last && before && i === count - 1 && count > 1) return count - 2
+  return Math.min(i, count - 1)
+}
+
 export function insertRow(t: TableElement, row: number, where: 'above' | 'below'): void {
   const at = where === 'above' ? row : row + 1
   unmergeAcross(t, 'row', Math.min(at, t.rows.length - 1))
-  const height = t.rows[Math.min(row, t.rows.length - 1)]?.height ?? 60
-  t.rows.splice(at, 0, { height, cells: t.columns.map(() => ({ text: '' })) })
+  const from = likeWhich(row, where === 'above', t.rows.length, t.firstRow, t.lastRow)
+  const height = t.rows[from]?.height ?? 60
+  t.rows.splice(at, 0, { height, cells: t.columns.map((_, c) => cellLike(t, from, c)) })
   fit(t)
 }
 
 export function insertColumn(t: TableElement, col: number, where: 'left' | 'right'): void {
   const at = where === 'left' ? col : col + 1
   unmergeAcross(t, 'col', Math.min(at, t.columns.length - 1))
-  t.columns.splice(at, 0, t.columns[Math.min(col, t.columns.length - 1)] ?? 200)
-  for (const r of t.rows) r.cells.splice(at, 0, { text: '' })
+  const from = likeWhich(col, where === 'left', t.columns.length, t.firstCol, t.lastCol)
+  const cells = t.rows.map((_, r) => cellLike(t, r, from))
+  t.columns.splice(at, 0, t.columns[from] ?? 200)
+  t.rows.forEach((r, i) => r.cells.splice(at, 0, cells[i]!))
   fit(t)
 }
 

@@ -23,6 +23,9 @@ Slides, and a real PowerPoint table on import and export.
   - Click selects a cell; double-click, Enter or typing edits its text in place (the
     rich-text editor, so bold, italic and runs work); Tab and Shift+Tab move between
     cells.
+  - A new row or column has the fill, borders and text style of the one it goes beside, or of
+    the next inner one beside a header or total (`a new row or column looks like the one beside
+it, not like the header`).
   - The table toolbar: insert a row above or below, a column left or right; delete a
     row or column; merge cells (the selected cell with its right or lower neighbour) and
     split; cell fill; borders (all, none, colour, width); cell vertical alignment.

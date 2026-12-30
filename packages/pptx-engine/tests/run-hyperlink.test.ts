@@ -14,6 +14,7 @@ import {
   cleanupSupersededSlideResources,
   duplicateSlide,
   ensureRunLinkRels,
+  getElementLink,
   getRunLinks,
   getSlideLinks,
   patchSlideXml,
@@ -213,6 +214,49 @@ describe('patch path: hlinkClick surgery without structural change', () => {
     const out = patchTextElementXml(el, el.anchor.originalXml)
     expect(out).toContain(`r:id='rId9'`)
   })
+
+  it('a link on a word is not a link of its element', async () => {
+    const opened = await openPptx(fx('01_standard_business.pptx'))
+    const el = opened.deck.slides[0]!.elements.find((e) => e.id)!
+    expect(
+      setElementLink(opened, 0, el.id, { kind: 'url', url: 'https://q.example/a' }),
+    ).not.toBeNull()
+    const own = /<a:hlinkClick\b[^>]*\/>/.exec(el.anchor.originalXml)![0]
+    el.anchor.originalXml = el.anchor.originalXml
+      .replace(own, '')
+      .replace(
+        '</p:sp>',
+        `<p:txBody><a:p><a:r><a:rPr>${own}</a:rPr><a:t>x</a:t></a:r></a:p></p:txBody></p:sp>`,
+      )
+    expect(el.anchor.originalXml).toContain(own)
+    expect(getSlideLinks(opened, 0).map((l) => l.elementId)).not.toContain(el.id)
+  }, 30000)
+
+  it('a new link of an element leaves the links of its words', async () => {
+    const opened = await openPptx(fx('01_standard_business.pptx'))
+    const { el, pi, ri } = findTextRun(opened)
+    const run = el.text!.paragraphs[pi]!.runs[ri]!
+    run.hyperlink = 'https://q.example/word'
+    ensureRunLinkRels(opened, 0, el.text!.paragraphs)
+    el.dirty = true
+    const spid = /<p:cNvPr\b[^>]*\bid="(\d+)"/.exec(el.anchor.originalXml)![1]
+    const find = () =>
+      opened.deck.slides[0]!.elements.find((e) =>
+        new RegExp(`<p:cNvPr\\b[^>]*\\bid="${spid}"`).test(e.anchor.originalXml),
+      )!
+    setElementLink(opened, 0, el.id, { kind: 'url', url: 'https://q.example/box' })
+    const links = () => find().anchor.originalXml.match(/<a:hlinkClick\b/g) ?? []
+    expect(links()).toHaveLength(2)
+    expect(getElementLink(opened, 0, find().id)).toMatchObject({ url: 'https://q.example/box' })
+    setElementLink(opened, 0, find().id, null)
+    expect(links()).toHaveLength(1)
+    expect(getElementLink(opened, 0, find().id)).toBeNull()
+    const rels = Buffer.from(
+      opened.archive.entries.get(relsPathFor(opened.deck.slides[0]!.path))!,
+    ).toString('utf8')
+    expect(rels).toContain('https://q.example/word')
+    expect(rels).not.toContain('https://q.example/box')
+  }, 30000)
 
   it(`single-quoted r:id/Id resolves after save`, async () => {
     const opened = await openPptx(fx('01_standard_business.pptx'))

@@ -26,6 +26,7 @@ import {
   NO_ACTION,
   SLDJUMP_ACTION,
   SLIDE_REL_TYPE,
+  ownCNvPr,
   resolveHlinkTag,
   type LinkTarget,
 } from './hyperlink'
@@ -146,16 +147,6 @@ const tagRe = (event: ActionEvent): RegExp =>
 const attrOf = (attrs: string, name: string): string | undefined => {
   const m = new RegExp(`(?:^|\\s)${name}=(?:"([^"]*)"|'([^']*)')`).exec(attrs)
   return m ? unescapeXml(m[1] ?? m[2] ?? '') : undefined
-}
-
-/** The object's own cNvPr: where its open tag ends and, unless self-closing, its children. */
-function ownCNvPr(xml: string): { open: RegExpExecArray; inner: string; innerEnd: number } | null {
-  const open = /<p:cNvPr\b((?:"[^"]*"|'[^']*'|[^"'>])*?)(\/?)>/.exec(xml)
-  if (!open) return null
-  const innerStart = open.index + open[0].length
-  if (open[2] === '/') return { open, inner: '', innerEnd: innerStart }
-  const end = xml.indexOf('</p:cNvPr>', innerStart)
-  return end < 0 ? null : { open, inner: xml.slice(innerStart, end), innerEnd: end }
 }
 
 function readAction(

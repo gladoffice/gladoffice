@@ -81,7 +81,7 @@ async function saves(played: string, ...steps: (string[] | ((list: TextElement) 
   expect([...slide.matchAll(/<a:t>(\w+)<\/a:t>/g)].map((m) => m[1]).slice(-lines.length)).toEqual(
     lines,
   )
-  return { timing: /<p:timing>.*<\/p:timing>/s.exec(slide)?.[0], said, parts }
+  return { timing: /<p:timing\b.*<\/p:timing>/s.exec(slide)?.[0], said, parts }
 }
 
 const SEQUENCE = /<p:seq\b.*<\/p:seq>/s
@@ -213,6 +213,13 @@ it('a paragraph removed from a list that builds by paragraph takes its own effec
     'clickEffect',
   ])
   expect(played(await timing('One', 'Three'))).toEqual([0, 1])
+})
+
+it('a timing that carries a namespace is kept up with the paragraphs like any other', async () => {
+  const named = TIMING.replace('<p:timing>', '<p:timing xmlns:p14="urn:p14">')
+  const { timing } = await saves(named, ['Two', 'Three'])
+  expect(timing).toMatch(/^<p:timing xmlns:p14="urn:p14">/)
+  expect(played(timing)).toEqual([0, 1])
 })
 
 it('paragraphs in another order or typed again keep their effects', async () => {

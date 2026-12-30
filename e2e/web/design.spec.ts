@@ -5,7 +5,12 @@ import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { PDFDict, PDFDocument, PDFName } from 'pdf-lib'
-import { createDocument, createImage, createText } from '../../packages/artboard/src/utils/factory'
+import {
+  createDocument,
+  createImage,
+  createShape,
+  createText,
+} from '../../packages/artboard/src/utils/factory'
 import {
   allowClipboard,
   closeActive,
@@ -292,6 +297,32 @@ async function exportDesign(
   await expect(dialog).toBeHidden()
   return new Uint8Array(await readFile(path))
 }
+
+// PNG and PDF draw the page through the same picture (export/rasterize.ts)
+test('a JPG export keeps the soft edges of a shape', async ({ page }, testInfo) => {
+  const doc = createDocument({ width: 400, height: 300 })
+  doc.pages[0]!.elements = [
+    createShape({ x: 100, y: 50, width: 200, height: 200, fill: '#1d4ed8', softEdge: 40 }),
+  ]
+  await dropFile(page, 'Soft.glad', gladBytes(doc), GLAD_MIME)
+  const frame = await designReady(page)
+  const jpg = await exportDesign(page, frame, 'JPG', testInfo)
+  // the red of the middle, and just inside the left and the top edge
+  const reds = await page.evaluate(async (base64) => {
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
+    const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/jpeg' }))
+    const context = new OffscreenCanvas(400, 300).getContext('2d')!
+    context.drawImage(bitmap, 0, 0, 400, 300)
+    return [
+      [200, 150],
+      [103, 150],
+      [200, 53],
+    ].map(([x, y]) => context.getImageData(x!, y!, 1, 1).data[0]!)
+  }, Buffer.from(jpg).toString('base64'))
+  expect(reds[0]).toBeLessThan(45)
+  expect(reds[1]).toBeGreaterThan(200)
+  expect(reds[2]).toBeGreaterThan(200)
+})
 
 test("a JPG export shows the page's own background colour", async ({ page }, testInfo) => {
   const doc = createDocument({ width: 400, height: 300 })

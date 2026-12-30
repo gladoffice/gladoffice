@@ -39,7 +39,7 @@ The parser reads the LaTeX people type in textbooks, papers and Q&A sites:
   an aligned block.
 - **Fonts and text:** `\mathbb` `\mathcal` `\mathscr` `\mathfrak` `\mathbf` `\boldsymbol`
   `\mathit` `\mathrm` `\mathsf` `\mathtt` and the old switches `\bf` `\rm` `\it` `\cal`;
-  `\text` `\mbox` `\textbf` `\textit` (with `$…$` inside read as math).
+  `\text` `\mbox` `\textbf` `\textit` (with `$…$` inside read as math; bold and italic are drawn).
 - **Symbols:** Greek (with the `\var` forms), relations, binary operators, arrows, dots,
   letter-like symbols (with KaTeX's `\R` `\N` `\Z` for ℝ ℕ ℤ), `\#` `\%` `\&` `\$` `\_`
   `\{` `\}`. A control character XML does not allow (U+0000–U+001F other than tab and line

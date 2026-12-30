@@ -115,8 +115,10 @@ file validator keeps a filled background`, `hide background graphics hides the m
   Other text uses its own faces, subset
   (`@gladoffice/pdf-text`, shared with Sheets): selectable, searchable and sharp. Text in a
   face the PDF cannot embed (the web fonts the app serves as WOFF2) stays in the picture.
-  Links on elements stay clickable, including grouped elements
-  (`PDF links preserve Unicode paths and unmatched parentheses`).
+  Links on elements stay clickable, including grouped elements, as do links of single words,
+  and a link to a slide goes to its page where that is exported
+  (`PDF links preserve Unicode paths and unmatched parentheses`, `links to slides, and links of
+single words on each of their lines, work in the PDF`).
 - **Acceptance:** `a page range parses and clamps`, `handouts chunk slides by sheet`,
   `the outline flows onto as many sheets as its text needs`, `the print preview numbers a
 sheet by its place, not 1`, `print shows handouts, notes and ranges` (E2E: the sheets in

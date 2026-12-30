@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
-import type { ArtboardDocument, CanvasElement, Page } from '../types'
+import type { ArtboardDocument } from '../types'
 import { withRenderedPage } from './rasterize'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { pageHeight, pxPerInch } from '../utils/pages'
@@ -90,7 +90,7 @@ export async function exportPdf(
       w,
       h,
       async (node) => {
-        const links = linkBoxes(page, node)
+        const links = linkBoxes(node)
         const leaves = Array.from(
           node.querySelectorAll<HTMLElement>('[data-el-type]:not([data-el-type="group"])'),
           (leaf) => ({
@@ -119,22 +119,29 @@ export async function exportPdf(
     const out = pdf.addPage([w * ptPerPx, h * ptPerPx])
     const picture = await pdf.embedJpg(jpeg)
     out.drawImage(picture, { x: 0, y: 0, width: w * ptPerPx, height: h * ptPerPx })
-    for (const link of links) {
-      const rect = [
+    const linked = links.map((link) => ({
+      ...link,
+      rect: [
         link.x * ptPerPx,
         (h - link.y - link.height) * ptPerPx,
         (link.x + link.width) * ptPerPx,
         (h - link.y) * ptPerPx,
-      ]
-      text.addPdfLink(out, link.url, rect)
-    }
-    drawn.push({ out, words, ptPerPx })
+      ],
+    }))
+    drawn.push({ id: page.id, out, words, ptPerPx, linked })
     // each page's progress paints before the next page is drawn
     if (opts.onProgress) {
       opts.onProgress(++done, indexes.length)
       await nextPaint()
     }
   }
+  // a slide a link names may come after it, or not be exported
+  const pageOf = new Map(drawn.map((d) => [d.id, d.out]))
+  for (const { out, linked } of drawn)
+    for (const { url, page, rect } of linked) {
+      const target = url ?? pageOf.get(page!)
+      if (target) text.addPdfLink(out, target, rect)
+    }
   // each face embedded once, cut to the characters of the whole document
   const all = drawn.flatMap((d) => d.words)
   opts.onPictureTexts?.(text.notInTextLayer(inPicture, all))
@@ -145,30 +152,25 @@ export async function exportPdf(
   return new Blob([bytes as BlobPart], { type: 'application/pdf' })
 }
 
-/** Elements that link to a web address, with their boxes on the rendered page (page px). */
-function linkBoxes(page: Page, node: HTMLElement) {
+/** The elements and words that link to a web address or a page, with their boxes on the rendered
+ * page (page px). The words' come after their element's: in a PDF the later link is on top. */
+function linkBoxes(node: HTMLElement) {
   const origin = node.getBoundingClientRect()
-  const out: { url: string; x: number; y: number; width: number; height: number }[] = []
-  const visit = (els: CanvasElement[]) => {
-    for (const el of els) {
-      if (el.link && 'url' in el.link && /^(https?:|mailto:)/i.test(el.link.url)) {
-        const box = node
-          .querySelector(`[data-el-id="${CSS.escape(el.id)}"]`)
-          ?.getBoundingClientRect()
-        if (box)
-          out.push({
-            url: el.link.url,
-            x: box.left - origin.left,
-            y: box.top - origin.top,
-            width: box.width,
-            height: box.height,
-          })
-      }
-      if (el.type === 'group') visit(el.children)
-    }
-  }
-  visit(page.elements)
-  return out
+  const linked = node.querySelectorAll<HTMLElement>('[data-link-url],[data-link-page]')
+  return [...linked].flatMap((el) => {
+    const { linkUrl: url, linkPage: page } = el.dataset
+    if (!page && !/^(https?:|mailto:)/i.test(url ?? '')) return []
+    // words may run over several lines
+    const boxes = el.dataset.elId ? [el.getBoundingClientRect()] : [...el.getClientRects()]
+    return boxes.map((box) => ({
+      page,
+      url: page ? undefined : url,
+      x: box.left - origin.left,
+      y: box.top - origin.top,
+      width: box.width,
+      height: box.height,
+    }))
+  })
 }
 
 type Box = Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>

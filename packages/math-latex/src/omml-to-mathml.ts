@@ -15,6 +15,7 @@ import {
   readOmml,
   runFont,
   runText,
+  textFace,
   type El,
 } from './omml-tree'
 import {
@@ -295,7 +296,12 @@ function equationArray(n: El): string {
 
 function run(r: El, text = runText(r)): string {
   const f = runFont(r)
-  if (f.nor) return text === '' ? '' : `<mtext>${esc(text)}</mtext>`
+  if (f.nor) {
+    if (text === '') return ''
+    const { bold, italic } = textFace(r)
+    const face = [bold && 'font-weight:bold', italic && 'font-style:italic'].filter(Boolean)
+    return `<mtext${face.length ? ` style="${face.join(';')}"` : ''}>${esc(text)}</mtext>`
+  }
   const font: MathFont = {}
   if (f.scr && f.scr !== 'roman') font.scr = f.scr as MathScript
   if (f.sty) font.sty = f.sty as MathStyle

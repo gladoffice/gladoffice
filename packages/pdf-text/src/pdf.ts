@@ -232,13 +232,15 @@ export async function joinPdfs(parts: readonly Uint8Array[]): Promise<Uint8Array
   return out.save()
 }
 
-export function addPdfLink(page: PDFPage, url: string, rect: number[]): void {
-  let href: string
-  try {
-    href = new URL(url).href
-  } catch {
-    return
-  }
+/** `target`: a web address, or another page of the document */
+export function addPdfLink(page: PDFPage, target: string | PDFPage, rect: number[]): void {
+  let href = ''
+  if (typeof target === 'string')
+    try {
+      href = new URL(target).href
+    } catch {
+      return
+    }
   // URI actions need ASCII, and unmatched parentheses break PDF literal strings.
   const hex = Array.from(href, (c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join('')
   const context = page.doc.context
@@ -247,7 +249,9 @@ export function addPdfLink(page: PDFPage, url: string, rect: number[]): void {
     Subtype: 'Link',
     Rect: rect,
     Border: [0, 0, 0],
-    A: { Type: 'Action', S: 'URI', URI: PDFHexString.of(hex) },
+    ...(typeof target === 'string'
+      ? { A: { Type: 'Action', S: 'URI', URI: PDFHexString.of(hex) } }
+      : { Dest: [target.ref, 'Fit'] }),
   })
   page.node.addAnnot(context.register(annotation))
 }
