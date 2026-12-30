@@ -6,7 +6,7 @@ import { BAND_KEEP_MIN_H, type SliceResume } from './sectioned'
 import { chainDemand, innerBroken } from './keep-chain'
 import { blockNotes, heightOf, leastOf } from './notes'
 import { openPages, type Column } from './pages'
-import { placeFloat } from './place-float'
+import { flowsInText, placeFloat } from './place-float'
 import { placeTable } from './place-table'
 import { type ParaView, hardCutLines, placePara } from './place-para'
 
@@ -336,6 +336,8 @@ export function computeSectionedSlicesF2(
       continue
     }
 
+    if (flowsInText(block, geomOf(block.section ?? s.section).contentHeight))
+      out?.floatFlows?.push({ blockTop: block.top })
     // CSS-floated block (wrapped image / w:tblpPr table): following block boxes
     // stack ignoring it (only their line boxes shorten), so it consumes no column
     // height — counting it would double-book the overlap and break pages early

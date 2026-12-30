@@ -1,18 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { BlockBox, SliceOutputs } from '../pagination-types'
-import { blockNotes, heightOf, leastOf } from './notes'
+import { blockNotes, heightOf, leastOf, ownHeight } from './notes'
 import type { Column, Pages } from './pages'
 import { floatLeadHeight, placeTable } from './place-table'
+
+/** Only a row taller than a page defeats a floating table: it is drawn in the flow, where the row
+ *  itself breaks. Asked of the section's pages, not of the open one, which may be another once the
+ *  table is in the flow. */
+export const flowsInText = ({ floatTable, tableRows }: BlockBox, pageH: number) =>
+  !!floatTable && !!tableRows?.some((r) => !r.vMergeContinue && ownHeight(r) > pageH + 0.01)
 
 /**
  * A floating table or picture stands where the flow has it, and tells the page of each of its
  * parts. One that does not fit splits at row boundaries (Word): the parts before the last fill
  * their pages alone (the anchor paragraph moves with the last one), so they charge the column like
  * in-flow rows; the last part is the float proper and charges nothing: the wrapping text beside it
- * carries the extent. Only a row taller than a page defeats that: report the table for in-flow
- * rendering, where the row itself page-breaks (a zero-height float would clip everything past the
- * first page).
+ * carries the extent.
  */
 export function placeFloat(
   flow: Pages,
@@ -29,11 +33,7 @@ export function placeFloat(
   // the preview draws no pieces in the columns of vertical text
   const pieces = !vertical || s.colCount === 1
   const flowing =
-    !!block.floatTable &&
-    !!out?.floatFlows &&
-    blockH > s.contentH + 0.01 &&
-    !!block.tableRows?.some((r) => !r.vMergeContinue && r.height > s.contentH + 0.01)
-  if (flowing) out!.floatFlows!.push({ blockTop: block.top })
+    !!out?.floatFlows && flowsInText(block, flow.geomOf(block.section ?? s.section).contentHeight)
   // whole-row cuts only: an in-row cut would leave the continuation where
   // it is in the DOM, and the wrapping text follows the real box
   const rows =

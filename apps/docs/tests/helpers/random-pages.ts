@@ -76,6 +76,7 @@ const newOutputs = (): SliceOutputs => ({
   rowFills: [],
   rowSplits: [],
   floatVShifts: [],
+  floatFlows: [],
   floatSplits: [],
 })
 
@@ -89,6 +90,7 @@ export function layOut(
   const state = doc.parts.map(() => ({
     carry: 0,
     dy: 0,
+    flows: false,
     fills: new Map<number, [number, number]>(),
   }))
   for (let round = 0; round < 40; round++) {
@@ -109,16 +111,17 @@ export function layOut(
       })
       const units = part.lines ?? rows!.map(({ height }) => height)
       const own = sum(units) + spaceBeforePx + spaceAfterPx
-      const top = part.float ? Math.max(flow, floats) : flow
-      if (part.float) {
+      const float = part.float && !state[i].flows
+      const top = float ? Math.max(flow, floats) : flow
+      if (float) {
         floats = top + state[i].dy + own
         if (state[i].carry) {
           carried += top + state[i].carry - flow
           flow = top + state[i].carry
         }
       } else flow += own
-      const carryAppliedPx = part.float ? 0 : carried
-      if (!part.float) carried = 0
+      const carryAppliedPx = float ? 0 : carried
+      if (!float) carried = 0
       total = Math.max(total, flow, floats)
       const notes = sum(part.marks.map(({ height }) => height))
       const lineTop = (line: number) => sum(units.slice(0, line))
@@ -131,7 +134,8 @@ export function layOut(
           ? { lineBoxes: units.map((height, l) => ({ offsetInBlock: lineTop(l), height })) }
           : {}),
         ...(rows ? { tableRows: rows } : {}),
-        ...(part.float ? { floated: true, floatTable: true } : {}),
+        ...(part.float ? { floatTable: true } : {}),
+        ...(float ? { floated: true } : {}),
         ...(carryAppliedPx ? { carryAppliedPx } : {}),
         ...(state[i].dy ? { dyAppliedPx: state[i].dy } : {}),
         ...(notes
@@ -170,7 +174,9 @@ export function layOut(
     doc.parts.forEach((part, i) => {
       const mine = <T extends { blockTop: number }>(patches: T[] = []) =>
         patches.filter(({ blockTop }) => blockTop === blocks[i].top)
-      if (part.float) {
+      const flows = mine(out.floatFlows).length > 0
+      if (flows !== state[i].flows) settled = false
+      if (part.float && !state[i].flows) {
         answer(i, 'carry', mine(out.floatSplits)[0]?.carryPx ?? 0)
         answer(i, 'dy', mine(out.floatVShifts)[0]?.dyPx ?? 0)
       } else if (part.rows) {
@@ -187,6 +193,7 @@ export function layOut(
           if (Math.abs(now - Math.max(before.get(r)?.[0] ?? 0, height)) > 0.5) settled = false
         })
       }
+      state[i].flows = flows
     })
     if (settled)
       return { doc, blocks, slices, out, total, endnotes: end && { items, top: end.top } }
